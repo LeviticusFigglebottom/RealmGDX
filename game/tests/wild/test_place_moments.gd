@@ -83,6 +83,18 @@ func _run() -> void:
 			own.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return PlaceMoment.flat(x["pos"], v.player_actor.global_position) < PlaceMoment.flat(y["pos"], v.player_actor.global_position))
 			if not own.is_empty():
 				print("  %s: the nearest, %s at %s" % [k, own[0]["id"], own[0]["pos"]])
+		if not PoiBody.has_body(k):                          # a dungeon's mouth of that kind, or another kind's that wears it
+			var ms: Array = SettlementEntrances.entrances_of(v).filter(func(e: Dictionary) -> bool: return not e.has("body"))
+			var mine: Array = ms.filter(func(e: Dictionary) -> bool: return String(e["poi"]) == k)
+			ms = ms.filter(func(e: Dictionary) -> bool: return String(e["poi"]) not in kinds and not mouths.has(String(e["id"])))
+			if mine.is_empty() and not ms.is_empty():
+				mine = [ms[OS.get_environment("Y_SKIP").to_int() % ms.size()]]
+				print("  %s: none in this country; the mouth of the %s wears it" % [k, mine[0]["poi"]])
+			if not mine.is_empty():
+				var at_m := OS.get_environment("Y_SKIP").to_int() % mine.size()
+				mouths[String(mine[at_m]["id"])] = k
+				todo.append([k, String(mine[at_m]["id"])])
+			continue
 		if own.is_empty() and not free.is_empty():
 			var r: Dictionary = free.pop_front()
 			print("  %s: none in this country; the place of the %s wears it" % [k, r["poi"]])
@@ -91,6 +103,7 @@ func _run() -> void:
 		if not own.is_empty():
 			todo.append([k, String(own[0]["id"])])
 	_dress(pl, v, wear)
+	_dress_mouths(p)
 	var mute := pl.plan_list.filter(func(r: Dictionary) -> bool: return bool(r.get("anchor", false)) and PoiBody.has_body(String(r["poi"])))
 	var lying := mute.filter(func(r: Dictionary) -> bool: return String(pl._place_spec(v, String(r["id"]), {})["body"]).contains(PlaceMoments.card_line(String(r["poi"]), pl.store(v).place(String(r["id"])))) != pl.moments.may_live(r))
 	_gate("PM9", mute.size() >= 4 and lying.is_empty() and mute.any(func(r: Dictionary) -> bool: return pl.moments.may_live(r)) and not mute.all(func(r: Dictionary) -> bool: return pl.moments.may_live(r)),
@@ -108,6 +121,45 @@ func _done(p: Variant) -> void:
 	if p != null and p.v != null:
 		await p.finish()
 	quit(1 if fails > 0 else 0)
+
+
+const RoomT := preload("res://world/wild/moments/moment_room.gd")
+var mouths := {}                         # entrance id -> the kind it is played as
+
+func _dress_mouths(p: Variant) -> void:
+	var pl := _pl(p)
+	var other := false
+	for e: Dictionary in SettlementEntrances.entrances_of(p.v):
+		if mouths.has(String(e["id"])) and String(e["poi"]) != String(mouths[String(e["id"])]):
+			e["poi"] = mouths[String(e["id"])]
+			other = true
+	if other or mouths.keys().any(func(id: String) -> bool: return not pl.moments.built.has(id)):
+		pl._stand_bodies(p.v, p.v.world)
+
+
+func _pos(p: Variant, id: String) -> Vector3:
+	return _pl(p).moments.row_of(id)["pos"] if mouths.has(id) else _pl(p).plan_row(id)["pos"]
+
+
+## A mouth has no card: what people say, and what became of it, he is told as he comes up to it.
+func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
+	if not mouths.has(id):
+		return await super(p, id, wear)
+	var m := await _near_it(p, id, wear)
+	var ms := _pl(p).moments
+	if m == null:
+		return ""
+	ms._greeted.clear()
+	ms.said.clear()
+	await p.walk_keys(m.at(0.0, PlaceMoment.flat(m.spot(), m.over(0.0, 0.0, 0.0)) + 4.5), 1.5, 30.0)
+	for i in 120:
+		if ms._greeted.has(id):
+			break
+		await p.frames(5)
+	for line: String in ms.said:                               # (on the way he may slide over some ice that has a word of its own to say)
+		if line == PlaceMoments.card_line(m.kind, m.state()):
+			return line
+	return ""
 
 
 func _pl(p: Variant) -> ValleyPlaces:
@@ -141,6 +193,9 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 			if how.get_script_method_list().any(func(f: Dictionary) -> bool: return String(f["name"]) == "way") and local_in(m, at):
 				for q2: Vector3 in how.call(&"way", m):             # ... or by the body's own hooks, where every build has another
 					await p.walk_keys(q2, 0.7, 15.0)
+		if mouths.has(m.id) and RoomT.round_to(m, at, 1.0).size() > 2 and PlaceMoment.flat(p.v.player_actor.global_position, at) > 9.0:      # round the piece, not through its stair
+			for q3: Vector3 in RoomT.round_to(m, at, RoomT.side_to(m, at)).slice(0, -1):
+				await p.walk_keys(q3, 1.2, 15.0)
 		var was_at: Vector3 = p.v.player_actor.global_position
 		await p.walk_keys(at, 0.7, minf(secs, 12.0))
 		for round_it in 6:                                       # a trunk or a fence's end in the straight way: he steps round it, as anybody does
@@ -229,7 +284,8 @@ func _near_it(p: Variant, id: String, wear: Dictionary) -> PlaceMoment:
 	pl.ensure_plan(v)
 	if wear.has(id) and String(pl.plan_row(id).get("poi", "")) != String(wear[id]):
 		_dress(pl, v, wear)
-	var at: Vector3 = pl.plan_row(id)["pos"]
+	_dress_mouths(p)
+	var at := _pos(p, id)
 	var q := v.player_actor.global_position
 	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
 		for more in 6:
@@ -268,13 +324,13 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var card := await _card_at(p, id, wear)
 	await p.close_all()
 	var pl := _pl(p)
-	var town := _next_town(pl, v, pl.plan_row(id)["pos"])
+	var town := _next_town(pl, v, _pos(p, id))
 	var used: Dictionary = pl.store(v).slot(int(v.local_slot))["used"]
 	for k: Variant in used.keys():
 		if String(k).begins_with("did|") or String(k).begins_with("told"):
 			used.erase(k)
 	_gate("PM7 " + kind, card != "" and card.contains(PlaceMoments.card_line(kind, {PlaceMoments.TALE: m.tale})) and not card.contains(String(r["after"])) \
-		and PlaceWord.heard(used, pl.wp, pl.plan_list, pl._news_towns(v), int(town["sid"]), ValleyPlaces.today(v) + 1).is_empty(), "planted: before, the card tells what people say, nothing of him, and the town is silent", card.right(140).replace("\n", " "))
+		and PlaceWord.heard(used, pl.wp, pl.told_rows(v), pl._news_towns(v), int(town["sid"]), ValleyPlaces.today(v) + 1).is_empty(), "planted: before, the card tells what people say, nothing of him, and the town is silent", card.right(140).replace("\n", " "))
 	m = await moment(p, id)
 	var first: Array = m.spots()
 	var seen := not first.is_empty() and await to_spot(p, m, String(consts.get("FIRST", first[0]["key"] if not first.is_empty() else "")))
@@ -296,7 +352,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		id = there
 	m = await moment(p, id)
 	r = PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.tale)
-	town = _next_town(_pl(p), v, _pl(p).plan_row(id)["pos"])
+	town = _next_town(_pl(p), v, _pos(p, id))
 	await until(p, func() -> bool: return m.ended() != 0, 4.0)
 	await p.frames(10)
 	var told := card_words(p)
@@ -322,6 +378,10 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			print("  %s: nobody spoke of it on the first day" % kind)
 			await _days(p, 1)
 			said = await _town_talk(p, _pl(p), town, [String(r["heard"])] as Array[String])
+		if said == "":                                               # whose silence is it: does the town not know it, or did nobody get round to it?
+			var u: Dictionary = _pl(p).store(v).slot(int(v.local_slot))["used"]
+			print("  %s: the town would say today: %s; deeds kept: %s" % [kind, PlaceWord.heard(u, _pl(p).wp, _pl(p).told_rows(v), _pl(p)._news_towns(v), int(town["sid"]), ValleyPlaces.today(v)),
+				u.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("did|") or String(k).begins_with("told"))])
 		_gate("PM6 " + kind, said != "", "the next town speaks of it", "%s: %s" % [town.get("name", "?"), said.left(160)])
 	else:
 		print("  PM6 %s: the town was not asked" % kind)

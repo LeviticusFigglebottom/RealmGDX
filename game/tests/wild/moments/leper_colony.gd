@@ -2,6 +2,8 @@ extends RefCounted
 ## A ball thrown past the hat lands among the cabbages; one that comes back and finds nobody under it is lost, and the row with it; five in a
 ## row, thrown to the hat and caught where they come down, and the hat has something to say.
 const END := "over"
+const END_2 := "in"
+const PICK_2 := {"over": "in"}
 const HOUR := 10.0
 const WAY := [[0.0, 13.2]]
 
@@ -57,6 +59,10 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "talk")
 	await p.press_card("over")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:

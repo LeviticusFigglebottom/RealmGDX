@@ -2,6 +2,8 @@ extends RefCounted
 ## The boat. In the cool nothing comes. On the lake whoever stays where he is, when they move, goes over with them; whoever stands on the wrong
 ## side goes over sooner. On the other side from their weight each time, she comes to the far shore.
 const END := "ashore"
+const END_2 := "aboard"
+const PICK_2 := {"ashore": "aboard"}
 const HOUR := 8.0
 
 
@@ -77,6 +79,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			break
 	t._gate("MP6", m.num("over") == 1 and "ashore" in p.card_ids(), "against their weight each time she comes over", "%d times in the clay" % m.num("wet"))
 	await p.press_card("ashore")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:

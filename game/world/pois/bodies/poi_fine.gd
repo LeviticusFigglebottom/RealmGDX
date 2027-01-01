@@ -8,7 +8,7 @@ extends RefCounted
 ##   put(c, what, at, basis, more)   `at` in metres from the canvas's middle and floor; `more`: {role.., size.., "solid": false}
 
 const S := PoiCanvas.S
-const FAR := ["banner", "wheel", "coat", "barrel", "hurdle", "cresset", "lantern", "rower", "shroud", "guardian", "guardian_head"]          # what is still made out from far off
+const FAR := ["banner", "wheel", "coat", "barrel", "hurdle", "cresset", "lantern", "rower", "shroud", "guardian", "guardian_head", "dry_wall"]          # what is still made out from far off
 
 var c: PoiCanvas
 const NECK := 0.768                                            # where the guardian's body ends and its head begins
@@ -125,7 +125,8 @@ func _shape(what: String, more: Dictionary) -> void:
 		"spade": _spade(more)
 		"bones": _bones(more)
 		"cross": _cross(more)
-		"find": PoiFinds.carve(self, more)
+		"find": (load("res://world/pois/bodies/poi_finds.gd") as GDScript).call(&"carve", self, more)
+		"dry_wall": _dry_wall(more)
 		_:                                                       # another's own form, carved with this chisel (WaysideThings)
 			if more.has("draw"):
 				(more["draw"] as Callable).call(self, more)
@@ -143,6 +144,11 @@ func _stop(what: String, more: Dictionary) -> void:
 		"wheel":
 			var r := float(more.get("r", 0.5))
 			box(Vector3.ZERO, Vector3(r * 1.7, r * 1.7, 0.12), "plank")
+		"dry_wall":
+			var wl := float(more.get("long", 2.6))
+			for q in 4:
+				var up := _wall_top(more, (float(q) + 0.5) * 0.25)
+				box(Vector3((float(q) - 1.5) * wl * 0.25, up * 0.5 - 0.1, 0), Vector3(wl * 0.25, up + 0.2, 0.36), "stone")
 		"hurdle":
 			var high := float(more.get("h", 1.0))
 			box(Vector3(0, high * 0.5, 0), Vector3(float(more.get("w", 1.0)), high, 0.10), "plank")
@@ -876,6 +882,42 @@ func _cresset(more: Dictionary) -> void:
 
 
 ## A panel of split rods woven round stakes: along x, its foot at y 0. `drop`: how much lower its far end stands.
+## How high a dry wall stands so far along it (0 to 1): broken down toward its far end.
+static func _wall_top(more: Dictionary, u: float) -> float:
+	return float(more.get("h", 1.0)) * pow(1.0 - 0.82 * u, 0.8) + 0.12
+
+
+## A length of field wall laid without mortar: courses of stones of every length, no joint over a joint, each a little askew, and stones on edge along
+## its top where it still has one.
+func _dry_wall(more: Dictionary) -> void:
+	var l := float(more.get("long", 2.6))
+	if coarse:
+		for q in 5:
+			var up := _wall_top(more, (float(q) + 0.5) * 0.2)
+			box(Vector3((float(q) - 2.0) * l * 0.2, up * 0.5 - 0.1, 0), Vector3(l * 0.2, up + 0.2, 0.34), "stone", 0.9)
+		return
+	var y := -0.14
+	while y < _wall_top(more, 0.0):
+		var h := rr(0.11, 0.19)
+		var x := -l * 0.5 - rr(0.0, 0.16)
+		while x < l * 0.5:
+			var w := rr(0.16, 0.42)
+			var u := clampf((x + w * 0.5) / l + 0.5, 0.0, 1.0)
+			if y + h * 0.6 < _wall_top(more, u):
+				var deep := 0.36 - 0.05 * y + rr(-0.03, 0.03)
+				box(Vector3(x + w * 0.5, y + h * 0.5, rr(-0.015, 0.015)), Vector3(w - 0.012, h - 0.008, deep), "stone" if r01() < 0.8 else "rubble", rr(0.82, 1.12), Basis(Vector3.UP, rr(-0.05, 0.05)) * Basis(Vector3.BACK, rr(-0.03, 0.03)), rr(0.93, 1.0))
+			x += w
+		y += h
+	var s := -l * 0.5
+	while s < l * 0.5 and s < l * 0.05:                         # its coping, where it is whole
+		var w2 := rr(0.08, 0.14)
+		box(Vector3(s + w2 * 0.5, _wall_top(more, s / l + 0.5) + 0.12, 0), Vector3(w2 - 0.01, rr(0.2, 0.28), 0.34), "stone", rr(0.8, 1.1), Basis(Vector3.BACK, rr(0.1, 0.3)), 0.9)
+		s += w2
+	for q in 4:                                                  # what has come off it
+		var r := rr(0.09, 0.17)
+		box(Vector3(l * rr(0.2, 0.6), r * 0.3, rr(-0.5, 0.5)), Vector3(r * 1.7, r, r * 1.3), "stone", rr(0.85, 1.1), Basis(Vector3.UP, rr(0.0, 3.0)) * Basis(Vector3.RIGHT, rr(-0.3, 0.3)), 0.85)
+
+
 func _hurdle(more: Dictionary) -> void:
 	var w := float(more.get("w", 1.0))
 	var h := float(more.get("h", 1.0))

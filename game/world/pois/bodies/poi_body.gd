@@ -17,6 +17,7 @@ const Crag := preload("res://world/pois/bodies/poi_crag.gd")
 const Water := preload("res://world/pois/bodies/poi_water.gd")
 const Roof := preload("res://world/pois/bodies/poi_roof.gd")
 const Gem := preload("res://world/pois/bodies/poi_gem.gd")
+const Finds := preload("res://world/pois/bodies/poi_finds.gd")
 const RockBody := preload("res://world/nature/rock_body.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
@@ -541,7 +542,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
+	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS and not bool(r.get("no_bank", false)) else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
 	c.lived = String(spec["state"]) in ["intact", "occupied"]
@@ -561,7 +562,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		c.set_meta(PoiWorked.META, true)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
-	PoiFinds.lay(c, spec)                                        # what waits here for its first finder
+	Finds.lay(c, spec)                                        # what waits here for its first finder
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
@@ -572,7 +573,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		_fray(c, land, open)
 	PoiFine.stand_in(c)                                          # before the footings: a cask on falling ground has one like all the rest
 	PoiSky.lay(c, spec)
-	_found(c, land, open)
+	_found(c, land, open, not bool(r.get("no_bank", false)))
 	var skinned := OwnGround.of(kind)
 	if bank > 0.0 and not skinned:
 		_bank(c, land, float(spec["water"]))
@@ -585,21 +586,33 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if not skinned and bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
 	# And so is its living rock, where the kind's row names it.
 	var drawn: VoxelVolume = sod.get("vol", c.vol)
+	var finds := Finds.apart(c)
+	var seen: Array = []
 	var crag := {}
 	var rock: Array = []
 	if r.has("crag") or r.has("crag_soft"):
 		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
 		if not crag.is_empty():
 			drawn = _with(c, crag["data"])
+			seen.append(crag.get("near", []))
 			if visuals and bool(r.get("rock", false)) and bool(spec.get("country_rock", false)):      # the hill's own stone, in the ground's own material
 				rock = [_country_rock(crag["near"], float(spec.get("yaw", 0.0))), _country_rock(crag["far"], float(spec.get("yaw", 0.0)))]
 				crag["near"] = []
 				crag["far"] = []
 	var gems := Gem.lay(c, drawn.get_data(), visuals)
+	if not finds.is_empty():
+		(c.get_meta(Gem.META) as Array).append_array(finds)
+	seen.append(gems.get("near", []))
 	if not gems.is_empty():
 		drawn = _with(c, gems["data"])
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
 	out["own"] = own
+	if visuals and bool(r.get("grass", true)) and not OwnGround.off:
+		var free := OwnGround.free_of(c, land)
+		if own:
+			own.measure(free.held)
+		else:
+			out["free"] = free
 	out["rock"] = rock
 	if own:
 		own.land_mat = int(spec.get("land_mat", 0))
@@ -623,6 +636,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			if scr.has_method(&"cut_turf"):                          # what is cut through the turf, sharper than its points lie: [near, far]
 				var white: Array = scr.call(&"cut_turf", c, spec, sod["grid"])
 				out["mesh"] = Sod.onto(out["mesh"], white[0])
+				seen.append(white[0])
 				out["far"] = Sod.onto(out["far"], white[1])
 	if visuals:
 		if c.roles.has("roof") and bool(r.get("roofs", true)) and not scr.has_method(&"skin"):
@@ -658,6 +672,18 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				_wet(pc, made, r)
 			made.merge(p)
 			(out["parts"] as Array).append(made)
+	if not finds.is_empty():
+		var all: Array = c.get_meta(Gem.META)
+		var walked_on: PackedVector3Array = out["faces"]
+		seen.append_array(out.get("drawn", []))
+		if visuals and scr.has_method(&"cut_turf") and not sod.is_empty():       # cut lower than one walks: it lies in the cut
+			seen.append(sod["near"])
+			walked_on = PackedVector3Array()
+		Finds.settle(finds, walked_on, seen, spec)
+		c.set_meta(Gem.META, finds)
+		_add(out, Gem.lay(c, PackedByteArray(), visuals), visuals, false)
+		c.set_meta(Gem.META, all)
+	out.erase("drawn")
 	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
 		out["canvas"] = c
 		out["land"] = land
@@ -729,11 +755,11 @@ static func _wet(c: PoiCanvas, made: Dictionary, r: Dictionary) -> void:
 
 
 ## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
-static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool, earthy := true) -> void:
 	if land.is_empty():
 		c.footing()
 		return
-	if not open:                                                 # a floor of boards goes one board deep: what fills the slope under it is earth
+	if not open and earthy:                                      # a floor of boards goes one board deep: what fills the slope under it is earth
 		for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 			for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 				if c.vol.get_voxel(i, c.gy, k) != 0 and c.vol.get_voxel(i, c.gy - 1, k) == 0 and c.vol.get_voxel(i, c.gy + 1, k) == 0:

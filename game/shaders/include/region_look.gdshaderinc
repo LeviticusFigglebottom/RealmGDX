@@ -418,7 +418,10 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 		float td = 0.0;
 		if (a != b && t > 0.0) {
 			if (gn < 0.0) {
-				gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+				// One land runs into the next in tongues and tufts. (A throw of dice for each half metre laid it out in soft squares, seen
+				// wherever nothing grows: before a dungeon's mouth.)
+				vec2 tuft = floor(wp.xz * 16.0 + 0.002) / 16.0;
+				gn = lk_n(wp.xz / look_grain) * 0.7 + (lk_n(tuft * 1.9 + 23.0) * 0.55 + lk_n(tuft * 6.3 - 11.0) * 0.45) * 0.3;
 			}
 			td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
 			td = smoothstep(0.25, 0.75, td);

@@ -2,6 +2,8 @@ extends RefCounted
 ## As long as the sand runs it is the other day. A wrong door costs sand, and whoever is not quick stands in an old wave; the cook knows where
 ## it knocks, and three pulls draw the bolt.
 const END := "go"
+const END_2 := "with"
+const PICK_2 := {"go": "with"}
 const FIRST := "turn"
 const WAY := [[0.0, 12.0], [0.0, 8.0]]
 
@@ -52,6 +54,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			t._gate("SW4", told and pulled == 3, "the cook knows where, and the third pull draws it", "%.1f s of the sand left" % m.left_s)
 			break
 	await p.press_card("go")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:

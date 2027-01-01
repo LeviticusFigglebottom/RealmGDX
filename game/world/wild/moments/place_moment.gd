@@ -269,7 +269,7 @@ func wind() -> Dictionary:
 
 ## What the weather over it is (PoiSky: {state, acts ...}).
 func sky() -> Dictionary:
-	return pm.pl.sky_of_place(lv, pm.pl.plan_row(id))
+	return pm.pl.sky_of_place(lv, pm.row_of(id)["row"] if pm.built.has(id) else pm.pl.plan_row(id))
 
 
 # ------------------------------------------------------------------ words
@@ -340,6 +340,19 @@ func thing(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: flo
 	return n
 
 
+## The same, drawn as the places' own things are: what slants has no stairs, and `draw` may also carve in true metres with PoiFine.put(c, what, at,
+## basis, {"draw": func(f: PoiFine, more)}): poles, cloth, turned wood, much finer than a voxel. For whatever a hand has made.
+func carved(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: float, draw: Callable, solid := false, sig := 0) -> Node3D:
+	var key := hash([sig, half_m, high, solid, "carved"])
+	if not (_things.has(name) and _made.get(name) == key):
+		gone(name)
+		_things[name] = pm.shape(self, name, half_m, high, draw, solid, true)
+		_made[name] = key
+		node.add_child(_things[name])
+	(_things[name] as Node3D).global_transform = Transform3D(Basis(Vector3.UP, turn_yaw), p)
+	return _things[name]
+
+
 ## A small thing with small parts (a hat, a cup, a stone in the hand): drawn `k` times as large and set down as small as it is, so that a voxel
 ## is a k-th of 1/8 m. `half_m`, `high` its true room; `draw` takes true metres times `k`. Whoever sets its transform later keeps its scale.
 func fine(name: String, p: Vector3, turn_yaw: float, k: float, half_m: Vector2, high: float, draw: Callable, sig := 0) -> Node3D:
@@ -387,12 +400,12 @@ static func _vox(c: PoiCanvas, p: Vector3) -> Vector3:
 
 
 ## One form set down many times in one draw (border stones, prints of hoofs, men at their oars): drawn once as in `thing`, never solid.
-## `put_one` moves a single one; `lies` tells where they are, also without a display.
-func many(name: String, at_all: Array[Transform3D], half_m: Vector2, high: float, draw: Callable, sig := 0) -> void:
+## `fine_cut`: drawn as in `carved`. `put_one` moves a single one; `lies` tells where they are, also without a display.
+func many(name: String, at_all: Array[Transform3D], half_m: Vector2, high: float, draw: Callable, sig := 0, fine_cut := false) -> void:
 	var key := hash([sig, half_m, high, at_all.size()])
 	if not (_things.has(name) and _made.get(name) == key):
 		gone(name)
-		var n := pm.shape_many(self, name, at_all.size(), half_m, high, draw)
+		var n := pm.shape_many(self, name, at_all.size(), half_m, high, draw, fine_cut)
 		node.add_child(n)
 		n.global_transform = Transform3D.IDENTITY
 		_things[name] = n
@@ -465,6 +478,27 @@ func folk(name: String, who: Dictionary, p: Vector3, turn_yaw: float, does := "i
 
 func no_folk(name: String) -> void:
 	folks.drop_person(name)
+	_to_pale.erase(name)
+
+
+## One of the dead: a person in what was worn then, through whom one sees a little, and who throws no shadow.
+const PALE := 0.45
+var _to_pale: Dictionary = {}              # name -> how pale: who has no body yet that could be made so
+
+func ghost(name: String, who: Dictionary, p: Vector3, turn_yaw: float, does := "idle_look", holds := "", pale := PALE) -> void:
+	folk(name, who, p, turn_yaw, does, holds)
+	_to_pale[name] = pale
+
+
+## (PlaceMoments asks it every frame while somebody is still solid.)
+func _make_pale() -> void:
+	for name: String in _to_pale.keys():
+		var r := folks.rig_of(name)
+		if r != null:
+			r.set_fade(float(_to_pale[name]), -9)
+			r.set_pallor(1.0)
+			r.set_casts_shadow(false)
+			_to_pale.erase(name)
 
 
 ## A beast of a built species: its record ("pos" moves it, "shown" hides it), {} without a display.
@@ -479,6 +513,7 @@ func again() -> void:
 	for k: String in _herds.keys():
 		no_host(k)
 	folks.clear()
+	_to_pale.clear()
 	ready()
 
 

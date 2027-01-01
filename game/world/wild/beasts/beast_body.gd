@@ -108,7 +108,8 @@ static func skin(kind: String, spec: Dictionary, visuals: bool) -> Dictionary:
 	var off := shift(kind, spec)
 	var out := {"fine": true, "faces": walls(made, off), "mesh": null, "far": null}
 	if visuals:
-		out["mesh"] = _mesh(made, off)
+		out["drawn"] = []                                    # the near mesh's arrays: whoever has to know how high it lies cannot ask the mesh on a worker
+		out["mesh"] = _mesh(made, off, out["drawn"])
 		out["far"] = _mesh(grown(kind, spec, 1), off)
 	if not bool(spec.get("keep_canvas", false)):             # the canvas is empty then: the digest is of what is drawn
 		out["vdigest"] = _digest(made)
@@ -132,7 +133,7 @@ static func _digest(made: Dictionary) -> String:
 	return c.finish().hex_encode().substr(0, 16)
 
 
-static func _mesh(made: Dictionary, off: Vector3) -> ArrayMesh:
+static func _mesh(made: Dictionary, off: Vector3, drawn := []) -> ArrayMesh:
 	var am := ArrayMesh.new()
 	for part: String in ["arrays", "glow"]:
 		if not made.has(part):
@@ -143,6 +144,7 @@ static func _mesh(made: Dictionary, off: Vector3) -> ArrayMesh:
 		a[Mesh.ARRAY_VERTEX] = Transform3D(Basis.IDENTITY, off) * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		a[Mesh.ARRAY_TEX_UV2] = Transform2D(0.0, Vector2(off.x, off.z)) * (a[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		drawn.append(a)
 		if part == "glow":
 			am.surface_set_name(am.get_surface_count() - 1, "glow")
 	return am

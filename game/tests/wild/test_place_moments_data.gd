@@ -11,6 +11,7 @@ extends SceneTree
 ##   PD9  at the thing itself the key is the moment's
 ##   PD8  planted: a file with a word taken out, an end without its town, a thing nobody knows and two equal tales is caught at each
 
+const StageT := preload("res://tests/wild/test_place_moments_stage.gd")
 var checks := 0
 var fails := 0
 
@@ -33,7 +34,7 @@ func _run() -> void:
 	var missing: Array[String] = []
 	for k in kinds:
 		var g := PlaceMoments.script_of(k)
-		if not PoiBody.has_body(k) or g == null or not g.can_instantiate() or PlaceMoments.doc_of(k).is_empty():
+		if not (PoiBody.has_body(k) or StageT.PIECES.has(k)) or g == null or not g.can_instantiate() or PlaceMoments.doc_of(k).is_empty():
 			missing.append(k)
 		var how := load("res://tests/wild/moments/%s.gd" % k) as GDScript      # the journey's walkthrough: a slip in it is told here, not after five minutes
 		if how == null or not how.can_instantiate() or PlaceMoments.end_no(PlaceMoments.doc_of(k), String(how.get_script_constant_map().get("END", ""))) == 0:
@@ -70,12 +71,8 @@ func _run() -> void:
 				card_ok = card_ok and PlaceMoments.card_line(k, {PlaceMoments.TALE: t, PlaceMoments.ENDED: n}) == String(r["after"]) and String(r["after"]) != open
 				if r.has("heard"):
 					card_ok = card_ok and String(PlaceMoments.word_row(k, "%s%s-%d" % [PlaceMoments.TOLD, r["id"], t])["heard"]) == String(r["heard"])
-	var without := ""                                # some kind that has none (which it is changes as they are built)
-	for k: String in (wild["places"] as Dictionary):
-		if not k in kinds:
-			without = k
-			break
-	_gate("PD7", card_ok and PlaceMoments.word_row("tor", "help").is_empty() and without != "" and PlaceMoments.card_line(without, {}) == "", "the card and the town say what is so; a kind without a moment says nothing", without)
+	var without := "a kind nobody has built"         # (since January all 88 have one)
+	_gate("PD7", card_ok and PlaceMoments.word_row("tor", "help").is_empty() and PlaceMoments.card_line(without, {}) == "", "the card and the town say what is so; a kind without a moment says nothing", without)
 	# The key at a thing: against a rabbit half a step off, and a person he looks in the face.
 	var thing := {"id": "m", "pos": Vector3(0.5, 0, 0), "reach": 1.7, "fixed": true, "bias_deg": ValleyPlaces.MOMENT_DEG}
 	var rabbit := {"id": "r", "pos": Vector3(0.0, 0, 2.6), "reach": 6.0, "fixed": true}
