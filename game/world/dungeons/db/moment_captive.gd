@@ -91,8 +91,9 @@ static func _apart(plan: Dictionary, tree: Dictionary, a: String, b: String) -> 
 static func lay(m: Dictionary, C: Dictionary, out: Dictionary) -> void:
 	var o: Vector3i = C.origin
 	var room := String(m.room)
+	(C.avoid as Array[Vector3]).append(SitePostsLive._mid(C, room))      # the middle is the room's own: a great thing stands there, or is looked at from there
 	var at := SitePostsLive.NOWHERE
-	for apart: float in [34.0, 26.0, 20.0]:
+	for apart: float in [34.0, 26.0]:
 		at = Moments._open_floor(C, room, apart)
 		if at != SitePostsLive.NOWHERE:
 			break
