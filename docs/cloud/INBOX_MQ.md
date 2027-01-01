@@ -937,3 +937,6 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 - **hamlet_board HO6:** not written that I find. Cure: green on MQ's `cloud-mq-tasks`.
 - **pleas_live PL11:** not written that I find. Cure: green on `cloud-mq-tasks` (83 rows).
 - **player_words PW1:** not written that I find. Cure: to be seen on `cloud-mq-tasks`.
+
+### PEOPLE, 1 January: one word in the villages' test library
+hamlet_play_lib.gd:205 prints a.speaker; SettlementCrowd.Agent has only name, so test_hamlet_play goes red (HP9) whenever a stall stands between. All rows of the game are green. Cured with a.name in claude/prod-people-p5-ready 1a87d2ffe2, which goes to SK; please take the same word on cloud-mq-join.
