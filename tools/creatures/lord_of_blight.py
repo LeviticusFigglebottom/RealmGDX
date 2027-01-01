@@ -47,7 +47,7 @@ def _root(k, hip):
     for i, p in enumerate(at):
         k.bone("root%d" % i, p, "root%d" % (i - 1) if i else "hub")
     bones = ["root%d" % i for i in range(len(at))]
-    fat = [2.5, 2.35, 2.1, 1.75, 1.4, 1.0, .62]
+    fat = [1.7, 2.1, 2.55, 2.05, 1.5, 1.05, .62]
     k.tube("root", "root", None, [[p[0], p[1], p[2], f, f * .92] for p, f in zip(at, fat)] + [[0, .9, -46.0, .14, .14]], bones=bones + [bones[-1]], smooth=2)
     for i, (off, lift, f) in enumerate(((1.55, .9, .62), (-1.5, 1.2, .54), (.3, 2.0, .46))):       # the lesser ones, twisted round it
         pts = []
@@ -145,8 +145,6 @@ def boss_blight_source():
     for i, (z, l) in enumerate(((-.4, 1.5), (.35, 1.9), (1.0, 1.3))):                        # the knives; they are clean
         k.block("knife%d" % i, "iron_lite", "sway_bag", [bx - .1, by + 2.0 + l * .5, z], (.09, l * .5, .22), lopsided=True)
     k.mat("iron_lite", "metal", grain=.04)
-    k.coats["asis"] = {}                                               # the first is how one meets him
-    leaves(k, ["bag*", "knife*", "strap"], "sway_bag", [bx, by, .2])
     # ---- shelves of fungus on the shoulder the root came out at
     for i, (x, y, z, s) in enumerate(((-3.6, sy + .9, -1.6, 1.5), (-4.6, sy - .6, -1.0, 1.2), (-2.5, sy + 1.9, -1.9, 1.0), (-4.3, sy + 1.6, .2, .8))):
         k.slices("shelf%d" % i, "fungus", "chest", [(y + .30, x, z, s, s * .9), (y - .16, x, z, s * .62, s * .55)], c=s * .35, lopsided=True)
@@ -154,16 +152,22 @@ def boss_blight_source():
     k.colors["fungus"] = "#8e7448"
     # the neck of the great root: it goes into the back as thick as it lies on the floor, and the coat is torn round it
     zb = fs * .4 - 2.5
-    k.tube("neckroot", "root", None, [[0, hip - 1.2, -2.5, 1.9, 1.7], [0, hip + 1.9, -3.3, 2.45, 2.2], [-.1, wy + .6, zb - .9, 2.35, 2.1], [-.3, cy + .2, zb - .7, 2.15, 1.9], [-.5, cy + 2.2, zb + .1, 1.7, 1.5], [-.6, cy + 3.6, zb + 1.4, 1.0, .9]], bones=["body", "body", "spine", "chest", "chest", "chest"], smooth=2, lopsided=True)
+    k.tube("neckroot", "root", None, [[0, hip - 1.2, -2.5, 1.7, 1.5], [0, hip + 1.9, -3.3, 1.75, 1.6], [-.1, wy + .6, zb - .8, 1.5, 1.4], [-.3, cy + .2, zb - .5, 1.2, 1.15], [-.5, cy + 1.6, zb + .3, .95, .9], [-.6, cy + 2.8, zb + 1.6, .6, .6]], bones=["body", "body", "spine", "chest", "chest", "chest"], smooth=2, lopsided=True)
     for i, (x0, w) in enumerate(((1.1, .6), (-1.3, .5))):                        # lesser ones twisted up it
-        pts = [[math.cos(j * .9 + i * 2.6) * 2.2 - .08 * j, lerp(hip, cy + 3.2, j / 5), zb - 1.0 - abs(math.sin(j * .9 + i * 2.6)) * 1.5, w, w] for j in range(6)]
+        pts = [[math.cos(j * .9 + i * 2.6) * (1.7 - .16 * j) - .08 * j, lerp(hip, cy + 2.4, j / 5), zb - .8 - abs(math.sin(j * .9 + i * 2.6)) * (1.2 - .12 * j), w, w] for j in range(6)]
         k.tube("necktwist%d" % i, "root_lite" if i else "root", None, pts, bones=["body", "body", "spine", "chest", "chest", "chest"], smooth=2, lopsided=True)
     for i in range(11):                                                             # the torn edge of the coat, turned out
         a = math.tau * (i + .5) / 11
-        x, y = -.3 + math.sin(a) * 2.5, cy + .9 + math.cos(a) * 3.3
+        x, y = -.3 + math.sin(a) * 1.75, cy + .5 + math.cos(a) * 2.5
         l = 1.5 + .7 * ((i * 7) % 3)
         b = "chest" if y > wy + 1.2 else "spine"
         k.tube("tear%d" % i, "coat_pale" if i % 3 == 1 else "coat", b, [[x * 1.05, y, zb + .5, .85, .22], [x + math.sin(a) * .9, y + math.cos(a) * .7, zb - .9, .62, .16], [x + math.sin(a) * 1.0, y + math.cos(a) * .6 - .5, zb - .9 - l, .10, .08]], up=[math.sin(a), math.cos(a), 0], lopsided=True)
+    # what holds him: three of them come out of the tear beside the trunk and take him by both shoulders and by the flank, over the coat
+    zc = fs * .8 - 2.55
+    for i, (mat, pts) in enumerate((("root", [[-.9, cy + .6, zb - .2, .80, .7], [-2.4, cy + 2.2, zc - .75, .72, .62], [-3.9, sy + .7, zc + .2, .62, .55], [-4.3, sy + 1.9, fs * .8, .50, .45], [-3.9, sy + .6, fs + 2.5, .34, .32], [-3.0, sy - 1.8, fs + 3.0, .10, .1]]),
+                                    ("root", [[.6, cy + .8, zb - .2, .72, .62], [2.2, cy + 2.5, zc - .7, .64, .55], [3.7, sy + .8, zc + .2, .55, .5], [4.2, sy + 1.8, fs * .8, .42, .4], [3.8, sy + .4, fs + 2.4, .28, .26], [3.2, sy - 1.4, fs + 2.8, .08, .08]]),
+                                    ("root_lite", [[.7, cy - .6, zb - .3, .62, .55], [2.5, wy + 1.6, zb - .35, .54, .48], [3.9, wy + 1.0, zb + 1.9, .44, .4], [3.9, wy + 1.4, fs + 1.4, .28, .26], [3.0, wy + 2.4, fs + 2.6, .08, .08]]))):
+        k.tube("grip%d" % i, mat, "chest", pts, smooth=2, lopsided=True)
     k.tube("backroot", "root", "chest", [[-.6, cy - 2.4, fs * .3 - 2.9, 1.35, 1.2], [-1.6, cy + 1.2, fs * .5 - 3.3, 1.15, 1.0], [-3.0, sy + .6, -1.9, .85, .8], [-3.9, sy + 1.3, .6, .55, .5], [-3.1, sy - .6, fs + 2.4, .36, .34], [-2.0, cy + 2.4, fs + 2.6, .20, .2]], lopsided=True)
     k.tube("backroot1", "root_lite", "chest", [[.8, cy - 2.6, fs * .3 - 2.8, 1.0, .9], [1.5, cy + 1.4, fs * .5 - 3.1, .8, .7], [2.7, sy + 1.0, -1.5, .52, .5], [3.3, sy + 1.6, .5, .30, .3], [2.9, sy + .2, fs + 2.0, .14, .14]], lopsided=True)
     _mask(k, hy, hz, hw, hh, hd)
@@ -178,17 +182,19 @@ def boss_blight_source():
     # ---- what it did to him
     k.tint("coat_pale", .55, ["coat", "skirts", "sleeve_*", "hood", "cape"], spots={"scale": 1.5, "min": .58, "seed": 4, "stretch": [1, .3, 1]})
     k.tint("coat_deep", .7, ["skirts"], y=[3, 7.5])
-    k.tint("moss", .8, ["cape", "brim", "crown", "root", "strand*", "neckroot", "backroot*"], spots={"scale": 1.3, "min": .62, "seed": 21}, n=[0, 1, 0], nmin=.25)
+    k.tint("moss", .8, ["cape", "brim", "crown", "root", "strand*", "neckroot", "backroot*", "grip*"], spots={"scale": 1.3, "min": .62, "seed": 21}, n=[0, 1, 0], nmin=.25)
     k.tint("moss", .6, ["skirts"], y=[3, 6.5], spots={"scale": 1.0, "min": .5, "seed": 9})
     k.tint("stain", .85, ["apron"], spots={"scale": 1.8, "min": .48, "seed": 12, "stretch": [1, .4, 1]})
     k.tint("linen_deep", .6, ["apron"], y=[6, 9.5])
-    k.tint("root_deep", .75, ["root", "strand*", "girdle*", "neckroot", "necktwist*", "legroot*", "feeler*", "backroot*"], spots={"scale": .9, "min": .56, "seed": 3, "stretch": [1, .35, 1]})
+    k.tint("root_deep", .75, ["root", "strand*", "girdle*", "neckroot", "necktwist*", "legroot*", "feeler*", "backroot*", "grip*"], spots={"scale": .9, "min": .56, "seed": 3, "stretch": [1, .35, 1]})
     k.tint("hide_pale", .5, ["mask", "beak"], spots={"scale": 1.0, "min": .6, "seed": 6})
     k.tint("hide_deep", .7, ["beak"], spots={"scale": .8, "min": .66, "seed": 16})
     k.tint("bag_pale", .5, ["bag*"], spots={"scale": .9, "min": .6, "seed": 8})
     k.tint("iron_deep", .6, ["staff*", "prong*"], spots={"scale": .8, "min": .5, "seed": 2})
     k.look = {"rim": .34, "glow_energy": 1.3, "hot_peak": .8}
     k.extra.update(hot=["rear", "strike", "plant", "signature"])
+    k.coats["asis"] = {}                                               # the first is how one meets him
+    leaves(k, ["bag*", "knife*", "strap"], "sway_bag", [bx, by, .2])
     _clips(k)
     return k
 
