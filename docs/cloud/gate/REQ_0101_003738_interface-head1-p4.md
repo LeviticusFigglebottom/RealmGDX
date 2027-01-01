@@ -1,0 +1,5 @@
+# Request 0101_003738_interface-head1-p4
+- lane: interface-head1-p4
+- branch: claude/prod-interface-p4
+- commit: f1b8d51e5dd855b672a379ef97ff362bb826fc08
+- suites: test_book_head test_ten_screens_host test_player_screens test_extra_screens test_quest_pages test_site_readings test_pad_pages test_pad_first_hour test_realm_ledger test_every_script_loads test_hub_window_rule test_valley_polish test_m7_screens test_text_fit_in_world test_map_truth test_hurt_and_fight
