@@ -309,6 +309,9 @@ func day_hunt(_d: int) -> void:
 	await leave()
 
 
+var _alone := true                   # the farm is this week's trade, not one of all
+
+
 func day_farm(d: int) -> void:
 	_keep_grain = true
 	if not land.rented(v.local_slot):
@@ -338,10 +341,13 @@ func day_farm(d: int) -> void:
 		elif offered("fodder"):
 			await work("pen", "fodder", 1.0)
 	await leave()
+	if _alone:
+		await day_forge(d)          # strip and pen take the first hour of his day, and nobody lives by that hour: the rest of it is a shift at the forge
 
 
 ## Everything the land gives, one after another (N_WEEK=all; measured, not in the default list).
 func day_all(d: int) -> void:
+	_alone = false
 	await day_farm(d)
 	_keep_grain = false
 	await day_fish(d)
@@ -434,7 +440,7 @@ func _week(trade_id: String) -> void:
 func _gate_purse() -> void:
 	var m: Dictionary = v.session.surfaces.market
 	var unit := int(v.session.surfaces.sell_price(&"meat_fish"))
-	var have := 40
+	var have := 120                                        # (more than two nights' purse stretches to, also at the glut's lowest price)
 	land._give(v.local_slot, &"meat_fish", have)           # code: a cartload
 	have = land._goods(v.local_slot, &"meat_fish")
 	if hour() >= 19.0 or hour() < 6.0:
