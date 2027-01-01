@@ -101,9 +101,27 @@ func _meet(key: String) -> String:
 			talk.talk_to(v.session.deeds.person_by_key(key))
 			await J.frames(self, 3)
 			return "call"
+		if _i % 10 == 0:
+			print("INFO not met yet: %s, %s" % [key, _state(key)])
+		await LJ.answer_official(self, v)
 		ValleyLawLife.pass_minutes(v, 30)
 		await J.frames(self, 6)
 	return ""
+
+
+## What stands between him and somebody, for the log.
+func _state(key: String) -> String:
+	var a := ValleyTalk.of(v)._residents().agent(key)
+	return "at %s, phase %s, %s; before him %s; card %s, a talk open %s, something open %s; he is at %s, hour %s; charged with: %s" % [a.pos if a != null else null, a.phase if a != null else null,
+		a.zone if a != null else "", v.interact_target(), LJ.card_ids(v), ValleyTalk.of(v).is_open(), v._is_any_modal_open(), v.player_actor.global_position, ValleyOrientation.visible_minute(v) % 1440 / 60,
+		_charged()]
+
+
+## What the watch has against him: none of the three lessons may bring anything.
+func _charged() -> String:
+	var st := v.session.deeds.ensure() as PersonStore
+	return "%s %s" % [ValleyLaw.of(v.session).charge_words(slot, ValleyLaw.of(v.session).open_charges(slot)),
+		ValleyLaw.of(v.session).open_charges(slot).map(func(ch: Dictionary) -> Variant: return st.events.get(int(ch.ev)))]
 
 
 ## Up to them and the kept row `id` said. Somebody with a matter of their own (Marta's slate) is put off first, as a player does.
@@ -312,12 +330,31 @@ func _fan() -> void:
 		name_ = String(sp.get("name", "")) if String(sp.get("name", "")).contains("Fan") else name_
 	var is_ready := name_ != "" and await J.ready(self, v, name_)
 	J.fill(v)
+	_face_away()                             # (it burns whoever stands in it: the first version had Edyth before him, and the watch came)
+	await J.frames(self, 4)
 	var c := await J.cast(self, v)
+	print("INFO after the Fan at %s (in town: %s) he is charged with: %s" % [v.player_actor.global_position, MagicLaw.in_town(v, v.player_actor.global_position), _charged()])
 	_gate("WY5", staffed and is_ready and bool(c.get("ok", false)) and not _w().last_line.contains("@"), "and he can cast it as he walks away", [name_, c, _w().last_line, v._valley_spells().spells_of(slot)])
 	var page: SpellComposerModel = (load("res://ui/ledger/ledger_specs.gd") as GDScript).call(&"make_model", &"spells", {"session": v.session, "slot": slot, "strings": null})
 	var said := " ".join(PackedStringArray(page.preview()["lines"]))
 	_gate("WY11", page.schools() == ["heat", "charge", "water"] and page.forms().size() == 3 and page.forms().has("cone") and said.contains("3 of 7"), "the spell book's page offers what he knows and says how much there is",
 		[page.schools(), page.forms(), said])
+
+
+## To the side where the nearest of the town's people is farthest off.
+func _face_away() -> void:
+	var me := v.player_actor.global_position
+	var best := Vector3.FORWARD
+	var most := -1.0
+	for k in 16:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * float(k) / 16.0)
+		var near := 99.0
+		for a: ValleyResidents.Agent in ValleyTalk.of(v)._residents().agents:
+			near = minf(near, a.pos.distance_to(me + d * 5.0))
+		if near > most:
+			most = near
+			best = d
+	LJ.face(v, me + best * 5.0)
 
 
 func _bow() -> void:
@@ -388,13 +425,19 @@ func _bow() -> void:
 
 
 func _hand() -> void:
+	print("INFO before the box he is charged with: %s" % _charged())
 	var sk := SkillBook.of(v.session)
 	var arc0 := sk.fx(slot, "short.backstab_arc_deg")
 	var met := await _ask("dain_copper", "scene:keep:ways_ask_hand")
 	var how := String(met[0])
 	var asked := bool(met[1])
 	var yes := await _row("scene:row:yes")
-	await _shut()
+	for _i in 200:                            # nothing pressed: the talk gives way to the box by itself
+		if _w().card() != null:
+			break
+		await physics_frame
+	if _w().card() == null:
+		print("INFO no lock after his yes: %s, due %s" % [_state("dain_copper"), _w()._card_due])
 	var side := ""
 	var tries := 0
 	while _w().card() != null and tries < 30:
@@ -451,6 +494,7 @@ func _paper() -> void:
 ## Dain is away with the levy: his box is under Marta's bar, and the whole of it is hers.
 func _levy() -> void:
 	_b()._slots.erase(slot)
+	(_log().ensure_slot(slot)["accepted"] as Dictionary).erase("way:hand")      # (as one who has not had it from Dain)
 	ValleyWays._heist(v)._locks.erase(ValleyWays.LOCK_ID)
 	var st := v.session.deeds.ensure() as PersonStore
 	var dain := int(st.person_by_key(&"dain_copper"))

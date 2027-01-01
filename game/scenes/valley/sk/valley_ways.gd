@@ -27,6 +27,7 @@ const STAG_M := [95.0, 170.0]
 const STAG_HP := 9.0
 const LIMP_MPS := 2.4
 const LOCK_ID := "way_box"
+const LAST_WORD_S := 1.6
 const PLACES := 5
 const SCENES: Array[String] = ["way_marta", "way_edyth", "way_lyra", "way_dain", "way_rowan"]
 
@@ -35,6 +36,7 @@ var _t := 0.0
 var _story: StoryScene = null
 var _card: InteractionCardPresenter = null
 var _card_due := false
+var _card_s := 0.0                      # how long the last word still stands before the talk gives way to the box
 var _heap: Node3D = null
 var _fire_s := 0.0
 var _stag := -1                         # the herd of one, while it is out there
@@ -125,9 +127,19 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var s := _slot(lv)
 	_keep_heap(lv, b.stage(s, "magic") == "taken")
 	_keep_stag(lv, b.stage(s, "bow") == "taken")
+	_card_s -= EVERY_S
+	if _card_due and _card_s <= 0.0 and _done_talking(lv):       # not left to him: the Esc that leaves the talk left the box as well
+		ValleyTalk.of(lv).close()
 	if _card_due and not bool(lv.call(&"_is_any_modal_open")):
 		_card_due = false
 		open_lock(lv)
+
+
+## He still stands at the page where he said yes, and has begun nothing else there.
+func _done_talking(lv: Node) -> bool:
+	var t := ValleyTalk.of(lv)
+	var ts := story(lv).scenes()
+	return t.is_open() and t.talking_key == teacher(lv, "hand") and ts != null and ts.running(_slot(lv), t.talking_key) == ""
 
 
 ## A talk of ours that is shut is over, wherever in it he left: a scene that runs has the person's whole page, and Marta lets beds. The row
@@ -275,6 +287,7 @@ func talk_act(p_slot: int, name: StringName, _person: String) -> Dictionary:
 				return {"ok": false, "to": "", "says": [word("no_room")]}
 		"again":
 			_card_due = true
+			_card_s = LAST_WORD_S
 		"learn":
 			_learn(lv, way)
 		"licence":
@@ -302,6 +315,7 @@ func _take(lv: Node, way: String) -> bool:
 	elif way == "hand":
 		_heist(lv).add_picks(s, 4)
 		_card_due = true
+		_card_s = LAST_WORD_S
 	if b.spot(s, way) == Vector2.INF and way != "hand":
 		b.set_spot(s, way, _find(lv, HEAP_M if way == "magic" else STAG_M, way == "bow"))
 	b.put(s, way, "taken", _now(lv))

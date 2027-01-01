@@ -275,16 +275,14 @@ func into_room(room: String, max_steps := 40, stop := Callable()) -> bool:
 
 
 ## The room's own way in may start a level higher: its lock stands there and the key to it hangs down here (the Crooked Pinnacle, DB, 1 January).
-## With the key in hand back up, whatever opens there opened, and down by another stair than the one he came by.
+## With the key in hand back up, whatever opens there opened (behind it may hang the key of a lock down here), and down again.
 func round_by_the_lock(want: int, room: String, stop := Callable()) -> bool:
-	var came := String(how.get("last", ""))
 	if not await down_to(want - 1):
 		return false
 	var done := {}
 	for _s in 14:
 		if not await _one_step(-1, "", done):
 			break
-	done[came] = true
 	for _s in 20:
 		if level() == want or not await _one_step(want, "", done):
 			break
@@ -337,8 +335,22 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 		if not pts.is_empty() and (best.is_empty() or _length(pts) < _length(best)):
 			best = pts
 			best_id = id
+	# the key of a lock on another floor hangs among the riddle's things, and so does that lock, once he has the key
+	var stage := sd().puzzle_stage(slot)
+	var things: Dictionary = stage.points() if stage != null else {}
+	for id: String in things:
+		var held: Array = stage.state_of(id.get_slice("/", 0)).get("v", []) if id.ends_with("/key0") or id.ends_with("/lock0") else []
+		if held.is_empty() or (id.ends_with("/lock0") and int(held[0]) == 0) or int(done.get("%d:%s" % [int(st.level), id], 0)) >= 2:
+			continue
+		var pts := _back(on_foot, things[id], 1.2)
+		if not pts.is_empty() and (best.is_empty() or _length(pts) < _length(best)):
+			best = pts
+			best_id = id
 	if best_id == "":
-		print("INFO level %d: nothing more to open; the way is shut (points %s)" % [int(st.level) + 1, mps.keys()])
+		var ways := (built.get("link_points", {}) as Dictionary).keys().map(func(id: String) -> String:
+			return "%s to %s%s" % [id, sd().link_target(slot, id).get("level", "-"), "" if not _back(on_foot, sd()._stand_world(slot, built.link_points[id] as Vector3i), 1.2).is_empty() else " (not on foot)"])
+		print("INFO level %d: nothing more to open; the way is shut (points %s, stairs %s, riddles %s, in room %s)" % [int(st.level) + 1, mps.keys(), ways,
+			things.keys().map(func(id: String) -> String: return "%s %s" % [id, stage.state_of(id.get_slice("/", 0))]), sd().room_at(slot, here())])
 		return false
 	var there := await along(best, stop)
 	if not there:
