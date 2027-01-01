@@ -429,10 +429,18 @@ func _unmet() -> void:
 	LJ.stand(v, v.player_actor.global_position + Vector3(80.0, 0.0, 0.0))
 	var seen := []
 	for _h in 40:                                 # till they are about, into the next day if it must be (14 hours ended at five in the morning, indoors)
-		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid):
+		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid) \
+				and not bool(v.world.landscape.call(&"in_tavern", res.agent(key).pos)):         # (in the full taproom others stand up for them)
 			break
-		ValleyOrientation.pass_minutes(v, 60)
-		await _physics(60)
+		# Whoever runs from him runs by seconds of play, and is held for as long: they get those seconds, not hours on the clock.
+		for _i in 40:
+			if not res.external_hold.has(res.agent(key).eid):
+				break
+			await _physics(60)
+		if not res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or res.external_hold.has(res.agent(key).eid) \
+				or bool(v.world.landscape.call(&"in_tavern", res.agent(key).pos)):
+			ValleyOrientation.pass_minutes(v, 60)
+			await _physics(60)
 		var who := res.agent(key)
 		seen.append("%d %s %s %s" % [int(v.session.deeds.store.tick) % 1440 / 60, who.phase, who.activity, res.external_hold.get(who.eid, "")])
 	print("INFO by the hour: %s" % [seen])

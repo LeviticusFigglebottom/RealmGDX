@@ -98,6 +98,7 @@ func _run() -> void:
 
 	# ---- T1: two residents told apart by quirk in their first lines.
 	var firsts := {}
+	TalkMenu.planted = "all"                         # all that they have to say: the page itself is a greeting and one thing more (test_talk_menu)
 	for key: String in ["orin_forge", "wendel_marsh", "odile_vane", "harl_tenpenny"]:
 		var r := talk.talk_to(dl.person_by_key(key))
 		var tics := _lines_of(r, "tic")
@@ -108,6 +109,7 @@ func _run() -> void:
 		print("  %-14s %s quirks=%s tic=\"%s\" (%s)" % [key, String(r.get("speaker", "")), str(quirks), tic, firsts[key].symbol])
 		talk.choose("farewell")
 		talk.close()
+	TalkMenu.planted = ""
 	var a: Dictionary = firsts["orin_forge"]
 	var b: Dictionary = firsts["wendel_marsh"]
 	u.check(a.tic != "" and b.tic != "" and a.tic != b.tic and str(a.lines) != str(b.lines),
@@ -139,13 +141,14 @@ func _run() -> void:
 	var clerk := dl.person_by_key("rowan_ash")
 	var rh := talk.talk_to(clerk)
 	var hook_l := _lines_of(rh, "hook")
+	var offer: Dictionary = talk._hook_quest(clerk)    # (the guild's own work, which only he gives, before the board's: G136)
+	rh = talk.choose("hook:ask")                     # what it is about first, then on asking the work itself (the talk's menu of 31 Dec)
 	var req_l := _lines_of(rh, "request")
 	var menu_ids: Array = (rh.get("menu", []) as Array).map(func(m): return String(m.id))
-	var offer: Dictionary = s.quest_board.hook_quest(0, 0, st.call(&"display_name", clerk))
 	print("  Rowan: hook=\"%s\" request=\"%s\" menu=%s" % [String(hook_l[0].text) if not hook_l.is_empty() else "",
 		String(req_l[0].text) if not req_l.is_empty() else "", str(menu_ids)])
-	u.check(not hook_l.is_empty() and not req_l.is_empty() and String(req_l[0].text).contains(String(offer.get("title", "?"))) and "hook:accept" in menu_ids,
-		"T3 the clerk's request hook names the work on the board and offers to take it", offer.get("title", ""))
+	u.check(not hook_l.is_empty() and not req_l.is_empty() and String(req_l[0].text).contains(String(offer.get("offer", "?")).trim_prefix("\"").left(60)) and "hook:accept" in menu_ids,
+		"T3 the clerk's request hook names the work on the board and offers to take it", [offer.get("objective", ""), offer.get("ask", "")])
 	var j0: int = s.quest_board.journal(0).size()
 	var ra := talk.choose("hook:accept")
 	var acc: Dictionary = ra.get("accept", {})

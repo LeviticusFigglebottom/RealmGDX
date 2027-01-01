@@ -28,7 +28,33 @@ static func begin(tree: SceneTree, tag: String, preset := "old_empire", seed_val
 	var v := launcher.active_world as LivingValley
 	if not bool(j.get("ok", false)) or v == null or v.session == null:
 		return {"ok": false, "launcher": launcher, "v": v, "error": String(j.get("error", "no valley"))}
+	_read_on(tree, launcher)
 	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp, "journey": j}
+
+
+## The first line has cards that only tell him something and ask for nothing but "Go on" (ValleyOrientation: "Marta has been watching the door
+## since I came"). One comes up by itself, a day later if need be, and holds every key until it is sent away: a player reads it and goes on, and so
+## do these journeys. A test about such a card sets this to false before it begins. A card with a choice on it is never answered here.
+static var reads_on := true
+const READ_FRAMES := 60
+
+
+static func _read_on(tree: SceneTree, launcher: RealmLauncher) -> void:
+	var stood := [0]
+	var at: WeakRef = weakref(launcher)                 # (a freed launcher in a lambda is an error every frame)
+	var look := func() -> void:
+		var la := at.get_ref() as RealmLauncher
+		var w: Variant = la.active_world if la != null else null
+		if not reads_on or not (w is LivingValley) or not is_instance_valid(w) or not ValleyOrientation.is_asking(w):
+			stood[0] = 0
+			return
+		stood[0] += 1
+		var card := ValleyOrientation.of(w).get(&"_choice") as RoadChoicePanel
+		if stood[0] >= READ_FRAMES and card != null and card.is_told() and not card.buttons.is_empty():
+			stood[0] = 0
+			print("  (he reads the card, and goes on)")
+			card.buttons[0].pressed.emit()
+	tree.process_frame.connect(look)
 
 
 static func ground(v: LivingValley, p: Vector3) -> Vector3:
@@ -89,7 +115,20 @@ static func action_event(action_id: StringName, pressed := true) -> InputEventAc
 
 
 ## One press and release of an action, as the player's key would send it.
+## Who sees a card that only tells him something reads it before he presses another key (`reads_on`; without this a press
+## in that second was lost, and the suites went red by chance). A card with a choice on it is not waited for.
+static func read_first(tree: SceneTree, v: LivingValley) -> void:
+	for _i in 600:
+		if not reads_on or not ValleyOrientation.is_asking(v):
+			return
+		var card := ValleyOrientation.of(v).get(&"_choice") as RoadChoicePanel
+		if card == null or not card.is_told():
+			return
+		await tree.process_frame
+
+
 static func press(tree: SceneTree, v: LivingValley, action_id: StringName) -> void:
+	await read_first(tree, v)
 	v._unhandled_input(action_event(action_id, true))
 	await tree.process_frame
 	v._unhandled_input(action_event(action_id, false))
@@ -235,6 +274,21 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 		face(v, FlagonHall.of(v).at("bed"))
 		for _f in 45:
 			await tree.process_frame
+		# He comes for the first time by night: then the bed is there at once, and Marta calls him over by herself. He hears her out first.
+		var talk := ValleyTalk.of(v)
+		for _k in 3:
+			if not talk.is_open():
+				break
+			talk.choose("farewell")
+			for _f in 240:
+				if not talk.is_open():
+					break
+				await tree.process_frame
+			if talk.is_open():
+				talk.close()
+			face(v, FlagonHall.of(v).at("bed"))
+			for _f in 45:
+				await tree.process_frame
 		if v.hud.prompt_text().to_lower().contains(words):
 			return true
 		var who := v.interact_target()
@@ -355,6 +409,8 @@ static func press_card(v: LivingValley, id: String) -> bool:
 				return false
 			b.pressed.emit()
 			return true
+	if id != "card:more" and "card:more" in card_ids(v) and press_card(v, "card:more"):      # what does not fit stands on the next page
+		return press_card(v, id)
 	return false
 
 

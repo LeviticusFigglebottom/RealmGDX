@@ -131,7 +131,7 @@ func _run() -> void:
 	if _only.is_empty() or "again" in _only:
 		await _again()
 	print("GEAR ON BACK: %d checks, %d failed" % [_n, _bad])
-	quit(1 if _bad > 0 else 0)
+	_end()
 
 
 ## The board as it lies when it was put away standing, and after all else that may come before.
@@ -449,3 +449,7 @@ func _lies(rig: VoxelRig, place: StringName) -> int:
 	if at != null and at.get_children().any(func(n: Node) -> bool: return GearHolds.model(n) == "crossbow"):
 		return 10 if ArmsWorn.flat_crossbow else 0
 	return [&"arms_hip", &"stow_hip", &"arms_hip_r", &"buckler_belt", &"arms_back", &"stow_back", &"arms_back_l", &"shield_back"].find(place)
+
+
+func _end() -> void:
+	quit(1 if _bad > 0 else 0)
