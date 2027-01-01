@@ -25,6 +25,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 |---|---|---|---|
 | **NEW in this build** | | | |
 | place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`; **DB's `site_after` is not in it yet at 451cd7995e**, DB has asked), **Y's `cloud-y-heard-p4` 084eae42b0, READY**, 51 of 51 by keys twice; DB: 22 of 22 on `cloud-db-heard` c3f7738513 |
+| foes_come FC2, slot 1 (DB, 11:23 UTC) | DB | one ghoul of world 1 (cult shrine, L0R04) stands awake 2 m off and waits past the time allowed while others strike; 17 of 17 on DB's branch before the join; late or never, not known yet | DB looks |
 | pad_first_hour H09 | T | RB + A is lost in a corner by (15, 32); the walker gets stuck on the way | T |
 | town_life_journey, six rows; first_evening_keys and eight more | T | the test's: they ask for the old rooms | T, first |
 | sk_teachers_live TL2, TL6 | SK, PEOPLE | the test's: Marta's lesson stands behind her own matter | none named |
