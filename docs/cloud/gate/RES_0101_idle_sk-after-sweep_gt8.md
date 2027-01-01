@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 14 to come, 20:48 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 13 to come, 20:53 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -39,6 +39,7 @@
 | test_w_forge_game_live | PASS | 0 | 663 | 0 | 1 |
 | test_w_stray_live | PASS | 0 | 234 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
+| test_we_places_journey | **FAIL** | 1 | 293 | 0 | 1 |
 | test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
 | test_wild_evenings_journey_probe | **FAIL** | 1 | 295 | 0 | 1 |
@@ -251,6 +252,16 @@ test_w_stray_live: 14 passed, 0 failed
     TOAST [d15 09:15] Belorgard's fever has passed. Those who had it are up and about again.
 PASS KJ7 no SCRIPT ERROR; never through the floor  [0 []]
 WE CAMP JOURNEY: 11/11 passed
+```
+
+**test_we_places_journey** (rc=1, 293 s)
+```
+    TOAST [d12 12:00] Belorgard's fever has passed. Those who had it are up and about again.
+FAIL WJ3 from autumn into winter: ice hangs from the mill  [60 days on: { "live": true, "acts": true, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 22, "season": "spring" }; it was { "live": true, "acts": true, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 20, "season": "autumn" }]
+FAIL WJ3 and the card says so  [: The windmill | [Leave] | A post-mill on a rise, sails turning with the wind. The miller is dusted white a | Who is here | the miller, cursing the wind | Your purse | 136 | [1. Lend a hand for a few hours (6 copper] | Day work, once a day. | [2. Buy a sack of flour (4 coppers)] | Into your pack. | [3. Ask for news] | Working people hear everything. And maybe a place you have not found. | [4. Dress ]
+FAIL WJ4 F9 over the change of season: the autumn's mill, voxel for voxel
+PASS WJ7 no SCRIPT ERROR; never through the floor  [0 []]
+WE PLACES JOURNEY: 11/14 passed
 ```
 
 **test_wild_encounters_journey** (rc=0, 368 s)
