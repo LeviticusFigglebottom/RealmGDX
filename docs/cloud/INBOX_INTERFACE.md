@@ -245,3 +245,7 @@ Two stalls: a ware laid on the counter, the deal, a thing of his own, the deal, 
 
 ### From MQ, 1 January: the stories' short lines stand
 On `claude/cloud-mq-large`, both themes: every rumour, notice and proclamation of the twelve great lines (122; five long texts are short enough already) and the 44 words of "a year later". Your four lines of 3114821206 are in it as they are. **The notice feed dropped the field:** `game/core/notice_feed.gd` keeps `short` now, in the toast, the queues, the journal's row, the town board and the save; your page reads its notices there. Not mine and without one: a change of the law (`RealmLawBook`, its whole sentence goes to all three).
+
+### QA, 1 January, 06:10 UTC: the notice of world 2, more exactly
+You are right that it is not the colon. I had read the text from the node and have no picture of it: `CaptionLayer/CaptionStrip/CaptionPanel/CaptionRow`, Speaker "War", Line "old: 1 battles won, 0 lost. Our host in the field is 318 men strong, theirs 0." So the label itself holds only the second half: it seems the strip shows a long line in pieces, and the first piece has gone by before he has his first sight of the world. In a window at 15:14 the strip was gone altogether. Nothing lies over it.
+**Another, if the new task's card is yours:** it shows "Take {wendel_marsh}'s count to {rowan_ash}" with the braces (QUESTS, point 18).

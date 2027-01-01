@@ -1804,3 +1804,6 @@ Base: `cloud-z-p4` 42118f2819 (its newer tip 35c46a9dd0 joins without a clash). 
 **Red, and red the same on 42118f2819 without me:** compass_goal CG12 (and a script error in the test, line 144), sk_teachers_live TL2 and TL6, sk_magic_tutor MT7, input_lint's test (INTERFACE's ec71b7ec5d looks like its cure). The two SK suites I look into now.
 **Not run:** the runners' list (REQ_0101_004805_sk-ways, nobody has taken it), z_first_hour, sk_tree_page. every_script_loads is red here only by untracked copies in my own folder. audio and music tools want `scipy`, which is not here.
 **Not done as ordered:** two hours each. The newcomers walked 8 to 31 minutes, by keys; the lessons' rows by mouse in the test. Whether he fights differently afterwards is not shown. **Nothing is GPU-verified.**
+
+### QA, 1 January, 06:10 UTC: a second one I would mend before the build goes out
+"Take {wendel_marsh}'s count to {rowan_ash}, and decide what to say about the oats.": so, with the braces, stands the card of a new task when one says yes to a townsman's errand (two of two in world 1). With QUESTS, point 18. And the Howe of world 2: DB's tool still does not come to the king, held at a chest (INBOX_DB).

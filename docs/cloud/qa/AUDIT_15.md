@@ -14,12 +14,15 @@
 | **4** | **The ruler has nothing to do.** No goal line, and the journal says "Nothing is owed of you yet. Listen at the hearth or check the gate board." His first page speaks of the War Council Table, a ledger, an heir with "business waiting for you"; nothing on the screen leads to any of them in his first five minutes | ruler, world 1 | QUESTS |
 | **5** | **Nobody knows him.** Wendel asks the emperor "Would you carry something for me?", Odile offers him coin for an errand to Edyth. The merchant of the town buys fruit ten paces from home: "They think of you: as a stranger" | ruler, merchant; world 1 | PEOPLE |
 | **6** | **Who comes to the crag first is told of strangers as if he knew them.** He never spoke to Marta. Gorm falls: "The task goes on. Wilkin's Wagon. Gorm Ironhand is dead. There is a wagon at the back of the camp." Who Gorm is, whose wagon, why look? The tally and the boy have words for him who comes first (`para.tally_first`, `para.met_first`); `para.gorm` has none | worlds 1 and 2 | QUESTS |
+| **7** | **Raw names in braces on the screen.** He says yes to a townsman's errand, and the new task's card reads "Take {wendel_marsh}'s count to {rowan_ash}, and decide what to say about the oats."; later "Ask {wendel_marsh} how old he is, for the levy roll. Then tell {rowan_ash} what to write." | world 1, 2 of 2 errands | QUESTS |
+
+**Before the build goes out, in my judgement: 1 and 7.**
 
 ## 2. Smaller
 | What | Seen | Whose |
 | --- | --- | --- |
 | "Behind you a door is barred, and a voice says: Mind the wood at night" while he stands in open country, 360 to 410 m from Belorgard. By reading, `hungry_night.gd` `_tick_wood` says it at the first dark wherever he is | worlds 1 and 2, 21:04 | WE |
-| The first words of world 2 are broken: title "War", text "old: 1 battles won, 0 lost. Our host in the field is 318 men strong, theirs 0.", over the arrival's card. The sentence in `war_words.json` begins "The war of %s with %s is %d days old: ..."; it seems to be cut for the title. And "1 battles" | world 2, each start | INTERFACE, X |
+| The first words he sees in world 2 are the second half of a sentence: "War: old: 1 battles won, 0 lost. Our host in the field is 318 men strong, theirs 0." (the strip for spoken lines; the first half seems to have gone by before he sees the world). And "1 battles" | world 2, each start without a window; not seen in a window ten seconds later | INTERFACE, X |
 | Every keeper "is busy with another customer", at every stall, at every hour I came, while trading with him | worlds 1, 2 and 3 | INTERFACE |
 | "Such things are cheap here this week." stands on the staff and on the apple alike; the one book and the one map are at all three stalls | world 1 | W |
 | The clothes, food and tools he could use are behind row 6 or 7, "Look over the wares"; by mouse he must turn the wheel to reach it. Rows 1 to 3 are raw goods by the measure | worlds 1 and 3 | INTERFACE |
@@ -48,11 +51,14 @@ Played from its start to the barrow's mouth earlier today; here from the mouth o
 ## 6. Three lives: the first five minutes
 | | Who am I? | What have I? | What do I do? |
 | --- | --- | --- | --- |
-| Servant (Katla, labourer) | told well, but two lords (point 3) | 120 coppers, tools, bread: shown | **yes:** "Ask Wendel Marsh for the day's work: in the wheat rows by day, at the market after noon." At the flag no words came up for Wendel; he was not found in five minutes (driver or game: not known) |
+| Servant (Katla, labourer) | told well, but two lords (point 3) | 120 coppers, tools, bread: shown | **yes:** "Ask Wendel Marsh for the day's work: in the wheat rows by day, at the market after noon." Played on: see below |
 | Merchant (Ulf, artisan) | told well, but two lords | 450 coppers; the shop by name, and who minds it | **yes:** "Look in at The Wide Shelf, which is yours." Not entered by me |
 | Ruler (Cedric) | told well, but "councillor" | 4000 coppers, a mare | **no** (points 4 and 5) |
+
+**The servant's first day, played to its end:** Wendel is found at the market, "What is the day's work?" is row 1, water from the well to the drill yard, the buckets are set down, "For an hour. 9 coppers." Every step has its goal line and its flag. On the way Brana comes up by herself: 14 coppers for salt and lamp oil, and the tally is broken. **A day with a shape: who, what, what for, how much.** One flaw: he is told who Brana is only when she asks for the money.
 
 "Brana ... expects to hear from you before the holiday": no day and no matter is given; the map has a mark for her. Each of the three is asked by townsfolk for the same errands as a stranger is.
 
 ## 7. Not done
-The ten minutes about the town took my driver 80 to 90 seconds, for it has no eye for what is pretty: whether the town holds a looker-about is not answered here. Nothing met him on the road by day in three rides; he was not in the wood by night on foot. Only one fall. No life but these three, each in world 1 only. World 3 was still running when this was written.
+The ten minutes about the town took my driver 80 to 90 seconds, for it has no eye for what is pretty: whether the town holds a looker-about is not answered here. Nothing met him on the road by day in three rides; he was not in the wood by night on foot. Only one fall. No life but these three, each in world 1 only. World 3: the same evening, bed, trade and ride; at the crag two of the three fell, and the archer was not reached (broken off by me).
+**The Lamplit Howe, world 2, on this sha:** DB's tool solves both riddles and then stands fast at a chest; the king is again not met (INBOX_DB).
