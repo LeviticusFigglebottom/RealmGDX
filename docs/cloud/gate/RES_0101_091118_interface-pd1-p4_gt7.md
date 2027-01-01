@@ -1,7 +1,7 @@
-# RES 0101_091118_interface-pd1-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 09:23 UTC. claude/prod-interface-p4 b135b75da. **Taken by GT7, 09:15 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_map_country, test_troll_signs, test_mouse_business.** What is not named here is not mine.
+# RES 0101_091118_interface-pd1-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 09:25 UTC. claude/prod-interface-p4 b135b75da. **Taken by GT7, 09:15 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_map_country, test_troll_signs, test_mouse_business.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_stall_window SW10:** a stall shows more than 10 lines now, and then there is no search and no order, which the row wants. Every other row green; test_trade_window and every_script_loads too.
 
@@ -18,3 +18,4 @@
 | test_every_script_loads | b135b75da | pass | 111 | 3.6 | 0 |
 | test_trade_window | b135b75da | pass | 44 | 3.6 | 0 |
 | test_map_country | b135b75da | pass | 257 | 5.5 | 0 |
+| test_mouse_business | b135b75da | pass | 155 | 5.0 | 0 |
