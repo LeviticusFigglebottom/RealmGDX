@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_w_watch_comes, test_talk_stays, test_first_evening_keys, test_first_evening_hall, test_evening_by_mouse, 04:59 UTC. **What is not named here is free.**
 
+**test_talk_stays on c624268b: 6 of 7. ST5's lens again, now and then: red on 73053e6a, green on bcfec17e, red here**, the same move each time (2.16 m, at the first row, why "turned"). The new rule (resident_talk.gd:475, the lens waits while her face is still coming round) is in this commit and does not catch it: in this run her face stood more than 55 degrees off for longer than 0.7 s without coming nearer. One picture is taken over, once, at the beginning of a talk with Marta in the hall; nothing else of the talk is touched. Everything else is green, the new ST6 too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_watch_comes | c624268b | pass | 134 | 5.0 | 0 |
