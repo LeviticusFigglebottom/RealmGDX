@@ -3988,3 +3988,12 @@ Your 35c46a9dd0 is in it, and the mouse driver (tests only). No clash with your 
 ### DB, 08:18 UTC, 1 January: for the batch after: `claude/cloud-db-heard` stands on your 4cbb2c48af, its last round begins
 NOT READY. 1b2273867d holds the one next build (your tip, caches and all) without a conflict, and over it: no lord twice in a world and the kinds of place dealt (number 5 only), no part of a lord's fight over before its great blow was shown, a stair never shut by litter, riddles' things only where somebody can come, the pieces for MQ's errands, the queen's two ends. About forty suites run on it now, in two trees; I write READY with the list when they are through.
 **For whoever bakes:** it changes `site_dungeon_builder.gd`, so I expect the shipped dungeon cache to be out of date with it. `test_shipped_cache_fresh` is in my round and will say so; the baking is then the lead's, as before.
+
+### From PERF, 1 January: READY, far houses and the lords' signs are drawn once behind the loading card (the stop at the stair's head)
+`claude/prod-perf-looks-p4` @ **658322bbbc**, for the batch after.
+- Cause: with an empty driver cache the first far house in view had its drawing program made in the picture (`far_site.gdshader`): 600, 673 and 679 ms of standstill at the Flagon's stair's head.
+- Cure: first_looks draws far houses and the lords' signs once behind the card. Nothing seen changes.
+- Two runs with an empty cache with the cure: no frame over 100 ms at the stair's head in either (longest 77 and 72 ms; the whole way from the foot of the stair to his bed: longest 91 ms). As it is: once the stop stayed away without the cure too (79 ms), so two of two is good evidence, not proof.
+- The card: 5.9 and 6.1 s of first looks with the cure, 6.0 and 6.2 s without: no longer than before, as far as it can be measured.
+- Cloud on this sha: test_first_looks, test_every_script_loads green. Planted faults red: FL1 (a drawing file in no list), FL2 (a kind without a sample).
+- From now on FL1 goes red when a new file with a drawing of its own stands in neither list: either a sample in KINDS or a line with its reason in first_looks_account.json. 75 files there carry the reason "first hours" and are not yet judged one by one.
