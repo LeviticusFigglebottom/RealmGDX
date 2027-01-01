@@ -810,3 +810,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 21:33 UTC (running: 0101_idle_sk-after-sweep_gt4 test_voice_conductor,0101_idle_sk-after-sweep_gt4 test_voice_slips; 25 waiting)
 - heartbeat 2027-01-01 21:51 UTC (running: 0101_idle_sk-after-sweep_gt4 test_w_duties_live,0101_idle_sk-after-sweep_gt4 probe dear_morning, the windows words; 19 waiting)
 - heartbeat 2027-01-01 22:09 UTC (running: 0101_idle_sk-after-sweep_gt4 test_w_road_days_live,0101_idle_sk-after-sweep_gt4 test_w_stray_far_live; 8 waiting)
+- heartbeat 2027-01-01 22:28 UTC (running: 0101_idle_sk-after-sweep_gt4 test_war_lose,0101_idle_sk-after-sweep_gt4 test_war_preset_cities; 60 waiting)
