@@ -592,7 +592,7 @@ func way_to(to: Vector3, stop := 1.0) -> PackedVector3Array:
 		if far > 14.0 and not roof:
 			var w := _seek_way(me, me + (to - me).limit_length(FAR_M) * Vector3(1, 0, 1), 1.0, 1.5, wet)
 			if not w.is_empty() and _comes_there:
-				return w.slice(0, 30)                           # so far he goes, and looks again
+				return w                                        # the whole way round: he keeps to it
 		for cell: float in ([0.25, 0.5] if roof else [0.5, 0.25]):
 			var aim := to if far <= SIGHT_M else me + (to - me).limit_length(SIGHT_M) * Vector3(1, 0, 1)
 			var w := _seek_way(me, aim, cell, maxf(0.3, stop * 0.7) if aim == to else 3.0, wet)
@@ -624,7 +624,7 @@ func _seek_way(me: Vector3, aim: Vector3, cell: float, near: float, wade := fals
 	var best := Vector2i.ZERO
 	var best_h := flat(me, aim)
 	var n := 0
-	while not heap.is_empty() and n < LOOK_MOST:
+	while not heap.is_empty() and n < LOOK_MOST * (2 if cell > 0.9 else 1):
 		var c: Vector2i = _pop(heap)
 		if shut.has(c):
 			continue

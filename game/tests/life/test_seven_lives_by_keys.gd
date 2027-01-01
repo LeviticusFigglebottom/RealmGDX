@@ -208,6 +208,7 @@ func _play() -> void:
 	var moved := false
 	var g_first := g
 	var not_today := false
+	var off := 0
 	for leg in 14:
 		not_today = moved and RegEx.create_from_string("\\btomorrow\\b|\\bin \\w+ (days|sleeps)\\b").search(p.goal()) != null
 		if not_today or p.secs() - t0 > HOUR_S or _done(matter):
@@ -232,6 +233,12 @@ func _play() -> void:
 		if p.goal() != g:
 			moved = true
 			did.append("'%s' done by being there" % g)
+			continue
+		if float(w["left"]) > 6.0 and not p.open():
+			off += 1                              # he is not there yet: what the key offers here is somebody else's business
+			if off >= 3:
+				did.append("could not get to '%s'" % g)
+				break
 			continue
 		if p.mark().is_finite():
 			await p.look_to(p.mark())
