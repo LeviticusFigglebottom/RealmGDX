@@ -172,6 +172,13 @@ func save_sections() -> Dictionary:
 						part = (part as Dictionary).duplicate()
 						for f: String in REAL_TIME_FIELDS[String(k)]:
 							(part as Dictionary).erase(f)
+					if part is Dictionary and String(k) == "road_life" and (part as Dictionary).get("met") is Dictionary:
+						# What a passer-by has told him of who is on the roads: it is told when somebody of the town comes within nine metres, by where
+						# they happen to walk in that second of play (RoadLife._hear), and not by the clock. Whom he has met himself stays.
+						part = (part as Dictionary).duplicate(true)
+						for id: Variant in ((part as Dictionary)["met"] as Dictionary).keys():
+							if String(id).ends_with(":heard") or String(id).begins_with("trade:heard:"):
+								((part as Dictionary)["met"] as Dictionary).erase(id)
 					if part is Dictionary and String(k) == "valley_court":
 						part = _without_the_watch(part as Dictionary)
 					var text := JSON.stringify(part, "", true)

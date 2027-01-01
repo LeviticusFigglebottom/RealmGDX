@@ -17,6 +17,7 @@ Order of 30 December, 15:00 UTC. Base `d972e8f90c`, branch `claude/cloud-t-chanc
 | test_key_as_told KT5 (3.5 m from the bar), KC2 | T: words that came up with the press were hidden again by the card it opened, and the spot was called silent, 7 of 20 rounds. At the spot itself screen and key agreed 24 of 24 | the screen is read in the instant before the press; 20 rounds more about the bar: 0 |
 | test_world_key_receivers KR1, KR3 | T: a tap of the run key is a roll since 31 December, and the press was a tap; an order's line waits for the line before it | held as a run; looked at up to three times. The three suites green 1/1 |
 | test_pleas_left, and whatever sleeps at the Flagon in `story_play_lib` | T: no walker came down the stair | `down_and_out`; whole and green, LF2 too. Also alone on `claude/cloud-t-stair-p4` |
+| test_defeat_frame DF1b | T: red once in four; in one of the two journeys a passer-by came within nine metres and told him who is on the roads, which goes by seconds of play | that hearsay is left out of the comparison, like the other things that count real seconds; whom he met himself stays in it |
 | test_life_regard RG10 | T: a line that waits for its turn on the HUD is not in the journal yet | counted with the waiting ones; 1/1 green |
 | test_key_by_the_look KL2 | T, by reading: it took the first two people who stood there in that instant, and once there was one | it waits for two; 3/3 green |
 | test_pages_after_load PG2 hurried | the same waiting line as RG10 | see below |
