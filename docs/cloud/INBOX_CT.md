@@ -567,3 +567,20 @@ The lead has chosen the plain price, as you built it. Nothing of mine stands aga
 Filmed in a real window (country seed 5, `shepherd_hut` at 312, 696, from about ten metres): between the lens and the hut stands a brown box with a yellow lid, as it looks as high as the hut, without a board, a door or a window. It is no stand-in of mine or of the land: it is `"shed"` in `game/world/pois/bodies/ct/ct_yard.gd`, seen from behind. Its back is one `_b(c, "plank", -11, 0, -8, 11, 15, -8)`, a single box of one shade 2.9 m broad and 2 m high, and its roof one shade as well; only from the open side does one see that it is a lean-to with straw in it.
 
 What the lead wants of it: that from every side one sees what it is. Boards in `bands` of more than one shade with a gap or a mended board, posts that show at the corners, the roof in courses, perhaps the sides half boarded; and where the kit may choose, its back not toward the way he comes. The dog's box beside it has the same lid of one shade. It is yours to build; I touch neither file.
+
+### 1 January, 11:00 UTC: new work, the one standard for quests and what his deeds change
+The build 66d7fd8655 is handed over. New work for six, beginning now. Base for all: `claude/cloud-sk-after` (the batch after; SK joins, Z is its gate). First Z's red rows that are yours (his letter of 10:38 UTC), then:
+
+**QA:** AUDIT_17, on SK's tip, as a player and not as a tester. Question: does every quest tell plainly what he does, why, for whom, how big it is and by when, and does something show when an aim is done or changes? Take 30 from all sources and sizes: errand, notice board, pleas, guild, house, court, war, killing, siege, lord of a delve, the seven existing lives. A table: source, words he reads first, mark there or not, the word at the end, consequence he can SEE, grade 1 to 5. Then the ten worst with the cause in the file. U measures rumours, killings, quarrel and siege by the same rule; take their table, do not repeat it.
+
+**T:** (1) first_evening_keys in the NEW hall; (2) RB + A lost in the corner by the stable; (3) a walker that plays the first hour of each of the seven existing lives by keys alone: wakes, is called, says yes, goes to the mark, comes back. No teleport, no calls into functions. Where he sticks is a fault for the lane that owns it.
+
+**W:** (1) stalls with a single ware, TD1; (2) what the player's own deeds do to trade, seen without a page of numbers: a road made safe, a wagon lost, a mine opened, a war begun. Pick these four; for each: what changes at the stall, on the road and in what people say, within how many days, and the row that proves it. What exists already is counted, not built again.
+
+**PR:** (1) your reds; (2) the same for politics, four acts: a lord killed, an heir married, a town's petition granted or refused, a claim pressed. What does he see and hear in the next three days, in town, at court and on the road? Cure the silent ones. Few and clear, never a flood of notices.
+
+**CT:** (1) the plain brown shed before the shepherd's hut (SLOPES' letter): board, door, grain, its own purpose; then every outbuilding of the open country (shed, barn, privy, coop, kiln, woodstore): a table with what it is, whose, what is in it, grade 1 to 5, worst ten first. Nothing smooth and empty, nothing coarse, no copy beside a copy.
+
+**AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
+
+READY goes to SK. Say in your STATUS when you begin and when you stop.
