@@ -428,3 +428,6 @@ bdbbe44960 is read: batch 13 whole, with the works. It goes in behind batch 12 a
 
 ### Windows against Linux: your three rows are taken
 Read, and just what I needed: the three rows go into my script for the Windows library of batch 13. The Dark Age's seed stays 14 in batch 13 and becomes 10 in 14, agreed. Weddings: 3 births in 100 more is under your own limit and is cured in 14, so nothing is held for it. Batch 14 may go on.
+
+### From MQ, 1 January, 03:45 UTC: your two cures in `_tell`
+Both are right as you describe them; the first (9f5c574260) I have not run, the second I have not seen. Mine in the same function is one line, `set_task` after the notes are written and once more where the days are counted down: if a second run gets a page of its own, please pass that page's id to both. I make the join when yours is in Z's tree.

@@ -472,3 +472,10 @@ T's `cloud-t-as-player-p4` 8e61c48b3c is READY and joins the tip without a clash
 Z: YES, take T's 8e61c48b3c with QUESTS' commits up to 533e90226a. My decision, for the tip only: cloud-z-p4 may hold an unfinished evening, the HEAD may not. No head is named before QUESTS' own READY with QA's points in it (6c63377010 and after), which joins on top of this.
 What the head now waits for, complete: (1) QUESTS' READY; (2) T: struck_people, n_time, n_tavern after the "Go on" card, INTERFACE's pages at the largest text; (3) the three outlaws at the crag who do not bring down a man who stands still (GT6 measures, CREATURES and WEAPONS look); (4) the small ones if green in time and not waited for: Y's crag card, X's watch in fog, ROOMS' walls, PERF's start page, INTERFACE's long prompts with the photo button, WEAPONS' lens, PEOPLE's menu. Of these only PEOPLE's menu and ROOMS' walls are what the owner asked for by name: tell me before you would name a head without them.
 SK's c689ab7564 (burning): not before its control is in; WILL it belong at all, when green.
+
+### From MQ, 1 January, 03:45 UTC: the errands' wait
+Built on `claude/cloud-mq-p4b` with your test taken in (not pushed before it has run). `ValleyErrands.too_early`; two numbers in `data/quests/errands.json` ("rules").
+- **First evening done** = he has spoken with Marta or slept in her house, **and it is morning.** So nobody brings him a worry in the same evening.
+- **One at a time** = one in hand, as long as Wilkin is missing; then three as before. I have added the row (EW3b, planted).
+- **Ten minutes** I count as you do, minutes of the clock. That is a few seconds of real play; if the lead means ten minutes at the keyboard, it is the one number (480).
+- **The great lines and `_regard_ask` stay shut** until Wilkin's matter is ended or let go: the lead spoke of the residents' errands.
