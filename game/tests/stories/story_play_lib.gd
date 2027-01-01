@@ -697,8 +697,9 @@ func sleep_flagon(why := "") -> int:
 	return took
 
 
-## The way up to the rooms of the town's own hall, in sixteenths of a metre of the hall, from the stair's foot to the passage.
-const UPSTAIRS: Array[Vector3] = [Vector3(-84, 0, 44), Vector3(-84, 60, -52), Vector3(-66, 60, -46), Vector3(-62, 60, 4)]
+## The way up to the rooms of the town's own hall, in sixteenths of a metre of the hall, from the stair's foot to his own door and room.
+const UPSTAIRS: Array[Vector3] = [Vector3(-84, 0, 44), Vector3(-84, 60, -52), Vector3(-66, 60, -46), Vector3(-62, 60, 4),
+	Vector3(56, 60, 4), Vector3(56, 60, 28)]
 
 
 ## He woke in his room over the hall: down the stair by W, as a player goes (test_night_in_the_hall NH3), and out at the door. Nothing
