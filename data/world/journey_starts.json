@@ -5,7 +5,7 @@
       "place": "hub",
       "kind": "Village",
       "line": "A village of timber and thatch, with a forest at its back and mountains all round.",
-      "arrive": "You come in at dusk, with the market still out and the inn's lamps lit.",
+      "arrive": "You come in during the afternoon, with the market still out.",
       "picture": "res://scenes/menu/places/belorgard.jpg",
       "lands": {
         "deepwood": "A village of timber and thatch in a clearing, held on every side by very old oaks.",
@@ -30,6 +30,6 @@
     "kind": "Village",
     "kind_by_tier": ["Hamlet", "Village", "Town", "City", "City"],
     "line": "A %s in the %s, with an inn for the night.",
-    "arrive": "You come in by its road at dusk. The inn keeps a bed for travellers."
+    "arrive": "You come in by its road in the afternoon. The inn lets its beds from dusk."
   }
 }
