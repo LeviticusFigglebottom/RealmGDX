@@ -4,6 +4,7 @@ extends SceneTree
 ##   HR2  the days: today, yesterday, earlier this week, before he came (only in his first week), older and farther
 ##   HR3  the page: headings, a sign on every row, the older ones folded with their number; a press opens and closes them, by mouse
 ##   HR4  the sheet tells the whole text and where he has it from, and never says the line twice
+##   HR6  a short line that came with a rumour is saved and read again
 ##   HR5  planted: a line cut by letters alone is found by HR1's rule
 ##   godot --headless --path game --script res://tests/ui/test_heard_and_read.gd
 
@@ -49,6 +50,10 @@ func _go() -> void:
 	var here := v.session.active_settlement_id
 	for r: Array in [["a", now, TOLL], ["b", now, KATLA], ["c", now - 1440, "Nobody knows who shut the sluice."], ["d", now - 1440 * 40, "The old reeve died in his own bed."], ["e", now - 1440 * 41, "A wagon never came down."]]:
 		log.record_rumor(0, {"rumor_id": "hr_" + r[0], "settlement_id": here, "tick": r[1], "text": r[2]})
+	log.record_rumor(0, {"rumor_id": "hr_s", "settlement_id": here, "tick": now, "text": "Whoever crosses the bridge at Belorgard leaves three coppers there.", "short": "Three coppers to cross."})
+	var kept := PlayerQuestLog.new()
+	var back := kept.from_save_dict_checked(JSON.parse_string(JSON.stringify(log.to_save_dict())))
+	h.ok(bool(back.get("ok", false)) and kept.get_rumors(0).any(func(r: Dictionary) -> bool: return String(r.get("short", "")) == "Three coppers to cross.") and kept.get_rumors(0).any(func(r: Dictionary) -> bool: return not r.has("short")), "HR6 his short line is kept with the save, and none is made up")
 	for row: Array in [[1.0, Vector2i(1600, 900)], [1.75, Vector2i(AccessibilityLive.smallest_canvas(1.75))]]:
 		var tag := "%.2f" % row[0]
 		await h.set_row(row[0], row[1])

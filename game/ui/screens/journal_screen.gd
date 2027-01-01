@@ -428,7 +428,7 @@ func refresh() -> void:
 					"event_id": int(b.get("event_id", 0)),
 					"entry_key": bkey,
 					"text": btxt,
-					"short": String(b.get("short", "")),
+					"short": String(b.get("short", b.get("title", ""))),
 					"source": ScreenWords.w("screen.journal.settlement_notice_board"),
 					"player_caused": false,
 				})

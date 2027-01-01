@@ -482,6 +482,8 @@ func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
 		"tick": int(rumor.get("tick", 0)),
 		"text": String(rumor.get("text", "")),
 	})
+	if String(rumor.get("short", "")) != "":        # the teller's own line for a list (the journal); absent where nobody wrote one
+		(list[-1] as Dictionary)["short"] = String(rumor["short"])
 	if list.size() > RUMORS_KEEP:       # cloud Z: the newest only (the save grew with every rumour heard)
 		st["discovered_rumors"] = list.slice(list.size() - RUMORS_KEEP)
 	return true
@@ -774,6 +776,8 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		rd["settlement_id"] = int(rlid_p["value"])
 		rd["tick"] = int(rtk_p["value"])
 		rd["text"] = String(rd.get("text", ""))
+		if rd.has("short"):
+			rd["short"] = String(rd["short"])
 		clean_rums.append(rd)
 
 	var raw_bm: Variant = raw_slot.get("chronicle_bookmarks", {})
