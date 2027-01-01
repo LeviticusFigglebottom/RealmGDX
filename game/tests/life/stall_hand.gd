@@ -106,7 +106,7 @@ static func press(v: LivingValley, id: String) -> bool:
 	var row: Array = (spec(v).get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == id)
 	if w == null or row.is_empty() or not bool((row[0] as Dictionary).get("enabled", true)):
 		return false
-	var also := w.find_child("Also_" + id, true, false) as Button
+	var also := w.find_child("Also_" + id.validate_node_name(), true, false) as Button
 	if also != null:
 		also.pressed.emit()
 		return _card_press(v, "steal") if id == "steal" else true

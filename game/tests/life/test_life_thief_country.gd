@@ -251,7 +251,14 @@ func _run() -> void:
 		if "act:break_in" in c.D.card_ids():
 			var n := told.size()
 			await c.D.click("act:break_in")
+			# Since the locks (cloud X, ledger A30) the row opens the lock's own card and throws no die: he breaks it and takes what is there.
+			# Broken before eyes and then emptied are two deeds, told one by one: the taking is asked about below, when it came to that.
+			await c.D.click("locks:break")
 			await c.D.frames(6)
+			if "locks:take" in c.D.card_ids():
+				n = told.size()
+				await c.D.click("locks:take")
+				await c.D.frames(6)
 			forced = c.card_text().get_slice(" |", 0)
 			say("he forces the shutter: %s" % c.card_text().left(400))
 			c.gate("TH6a", told.slice(n).filter(func(t: String) -> bool: return t.contains("cries") or t.contains("Nobody saw you") or t.contains(" saw you")).size() == 1, "one deed is told once", str(told.slice(n)))

@@ -16,6 +16,9 @@ extends RefCounted
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
+const TownLocks := preload("res://world/townlife/parts/town_locks.gd")
+
+
 static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "about", TownAbout.new())  # cloud CT: ask a keeper about the town (parts/town_about.gd)
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
@@ -31,6 +34,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", TownFronts.PART, TownFronts.new())  # cloud CT: signs and counters before the doors of a country town (parts/town_fronts.gd)
 	(tl as Object).call(&"add_handler", "hamlet", TownHamlet.new())  # cloud MQ: prices after a hamlet's matter (parts/town_hamlet.gd)
 	(tl as Object).call(&"add_handler", "horses", TownHorses.new())  # lane N: the horse market on a town's market day (parts/town_horses.gd)      # theme-lint: ok (part id)
+	(tl as Object).call(&"add_handler", TownLocks.PART, TownLocks.new())  # cloud X: back doors and boxes, by pick, key or a blow (parts/town_locks.gd)
 	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
 	(tl as Object).call(&"add_handler", "duty", TownDuty.new())  # cloud PR: the day's work of one who serves a household (parts/town_duty.gd)
 	(tl as Object).call(&"add_handler", "kin", TownKin.new())  # cloud PR: somebody of the past the player chose, on the first evening (parts/town_kin.gd)

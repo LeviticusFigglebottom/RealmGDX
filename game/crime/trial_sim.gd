@@ -327,7 +327,7 @@ static func _validate_judge(judge: Variant, p_data: CcData = null) -> Dictionary
 	}
 
 
-static func _witness_weight(w: Dictionary) -> float:
+static func witness_weight(w: Dictionary) -> float:
 	if bool(w.get("discredited", false)):
 		return 0.0
 	var hops := int(w.get("hops", 0))
@@ -407,7 +407,7 @@ func begin_trial(
 			"discredited": false,
 			"challenged": false,
 		}
-		entry["weight"] = CcData.round_n(_witness_weight(entry), 2)
+		entry["weight"] = CcData.round_n(witness_weight(entry), 2)
 		clean_w.append(entry)
 
 	var clean_e: Array[Dictionary] = []
@@ -478,7 +478,7 @@ func _compute_case_scores(trial: Dictionary) -> Dictionary:
 	var hearsay_witnesses := 0
 	for w_v: Variant in (trial["witnesses"] as Array):
 		var w: Dictionary = w_v
-		var wt := _witness_weight(w)
+		var wt := witness_weight(w)
 		witness_total += wt
 		if not bool(w["discredited"]):
 			if int(w["hops"]) == 0:
@@ -575,7 +575,7 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			if bool(w.get("challenged", false)):
 				return {"ok": false, "error": "witness_already_challenged"}
 			w["challenged"] = true
-			var old_w := _witness_weight(w)
+			var old_w := witness_weight(w)
 			var is_hearsay := int(w["hops"]) > 0
 			var weak_conf := int(w["confidence"]) < 160 or int(w["distortion"]) >= 40
 			if is_hearsay or weak_conf or bool(ce_p["value"]):
@@ -587,7 +587,7 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			else:
 				var small_cut := clampf(float(sp_p["value"]) * 0.05, 0.0, 4.0)
 				w["credibility"] = maxf(0.5, float(w["credibility"]) - 0.10)
-				w["weight"] = CcData.round_n(_witness_weight(w), 2)
+				w["weight"] = CcData.round_n(witness_weight(w), 2)
 				trial["defense_mitigation"] = CcData.round_n(float(trial["defense_mitigation"]) + small_cut, 2)
 				succeeded = false
 				outcome_note = "Direct eyewitness #%d held firm (minor dent -%.1f)." % [target_id, small_cut]

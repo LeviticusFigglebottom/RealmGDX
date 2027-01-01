@@ -59,26 +59,30 @@
    "{place.settlement} is {place.ruler}'s for as long as {place.ruler} can hold it. So far that's been every day."
   ],
   "world.rule.vast": [
-   "{place.faction} holds more towns than I could name. {place.ruler} will never see this one.",
+   {"t": "{place.faction} holds more towns than I could name. {place.ruler} will never see this one.", "when": ["!world.seat"]},
    "One realm, nearly everywhere you can walk. People ask how long it'll hold.",
-   "{place.ruler} rules from so far off that the orders arrive stale.",
+   {"t": "{place.ruler} rules from so far off that the orders arrive stale.", "when": ["!world.seat"]},
    "My grandfather said {place.faction} would last for ever. He said it less often towards the end.",
-   "The taxes find us from the far end of {place.faction}. Nothing else does.",
-   "A clerk came from the capital once. He asked us what we were called and wrote it down wrong.",
+   {"t": "The taxes find us from the far end of {place.faction}. Nothing else does.", "when": ["!world.seat"]},
+   {"t": "A clerk came from the capital once. He asked us what we were called and wrote it down wrong.", "when": ["!world.seat"]},
    "I've sold wool to a man who'd walked forty days, and he'd never left {place.faction}.",
-   "They change the coins when {place.ruler}'s likeness gets old. That's how we get our news.",
-   "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.",
+   {"t": "They change the coins when {place.ruler}'s likeness gets old. That's how we get our news.", "when": ["!world.new_ruler"]},
+   {"t": "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.", "when": ["!world.seat"]},
    "You can't fall out with {place.faction}. There's nowhere to go and sulk.",
-   "The soldiers pass through twice a year, and each time they ask the way.",
-   "There's a map of {place.faction} at the bench of justice. We're under the fold.",
-   "My cousin went to see the capital. He writes that he's nearly there. That was in spring.",
-   "When {place.ruler} sneezes it takes a month before we wish them good health.",
-   "They count us every ten years. I've been counted twice, and once as a barn.",
+   {"t": "The soldiers pass through twice a year, and each time they ask the way.", "when": ["!world.seat"]},
+   {"t": "There's a map of {place.faction} at the bench of justice. We're under the fold.", "when": ["!world.seat"]},
+   {"t": "My cousin went to see the capital. He writes that he's nearly there. That was in spring.", "when": ["!world.seat"]},
+   {"t": "When {place.ruler} sneezes it takes a month before we wish them good health.", "when": ["!world.seat"]},
+   {"t": "They count us every ten years. I've been counted twice, and once as a barn.", "when": ["!world.seat"]},
    "There are people in {place.faction} who've never seen snow, and they pay the same tax for it.",
-   "Every law comes to us in a good hand, on good paper, and too late.",
-   "We had {place.ruler}'s father's name on the gate until last year. Nobody had told us.",
-   "{place.settlement} is on the maps of {place.faction}, if you know where to look. I had to be shown.",
-   "{place.settlement} is a small name in a big realm. Mostly we like it that way."
+   {"t": "Every law comes to us in a good hand, on good paper, and too late.", "when": ["!world.seat"]},
+   {"t": "We had {place.ruler}'s father's name on the gate until last year. Nobody had told us.", "when": ["!world.seat", "!world.new_ruler"]},
+   {"t": "{place.settlement} is on the maps of {place.faction}, if you know where to look. I had to be shown.", "when": ["!world.seat"]},
+   {"t": "{place.settlement} is a small name in a big realm. Mostly we like it that way.", "when": ["!world.seat"]},
+   {"t": "{place.ruler} sits in our own hall and rules more towns than I could name. The bread costs the same.", "when": ["world.seat"], "w": 3},
+   {"t": "Half the strangers here want something of {place.ruler}. The other half have been told to wait.", "when": ["world.seat"], "w": 3},
+   {"t": "We've the throne in this town. It's good for the innkeepers.", "when": ["world.seat"], "w": 3},
+   {"t": "You'd think the law would come to us first, with the seal made just up the street. It comes when it comes.", "when": ["world.seat"], "w": 3}
   ],
   "world.rule.feuding": [
    "{place.ruler} is our lord this year. There are {world.realms_said} realms, and every one wants its neighbour's mill.",
@@ -88,12 +92,13 @@
    "{place.settlement} stays where it is. It's the lords who come and go. Just now we've {place.ruler}."
   ],
   "world.rule.wide": [
-   "{place.ruler} rules {place.faction}, five days' ride from here. Taxes come late, and so does help.",
-   "There are {world.realms_said} realms in this country, and room between them for {world.realms_said} more. We're {place.faction}'s, by the map.",
-   "I've never seen {place.ruler}, and I don't know anyone who has. It's a big country.",
+   {"t": "{place.ruler} rules {place.faction}, five days' ride from here. Taxes come late, and so does help.", "when": ["!world.seat"]},
+   {"t": "There are {world.realms_said} realms in this country, and room between them for {world.realms_said} more. We're {place.faction}'s, by the map.", "when": ["!world.seat"]},
+   {"t": "I've never seen {place.ruler}, and I don't know anyone who has. It's a big country.", "when": ["!world.seat"]},
    "You could walk for a week and still be {place.faction}'s guest. You'd not meet a soldier of theirs, either.",
    "{place.ruler} has more hills than people to count them. What's under the hills, nobody has counted.",
-   "{place.settlement} is a long way from {place.ruler}. Most days that suits them both."
+   {"t": "{place.settlement} is a long way from {place.ruler}. Most days that suits them both.", "when": ["!world.seat"]},
+   {"t": "{place.ruler} rules {place.faction} from this town. Most of {place.faction} has never seen either.", "when": ["world.seat"], "w": 3}
   ],
   "world.rule.crown": [
    "{place.ruler} rules {place.faction}, and it's one of {world.realms_said} realms. They all watch each other.",
@@ -651,16 +656,22 @@
   "world.hold.shaky": [
    "It was one realm in my mother's day. Now every bailiff has a banner sewn and hidden.",
    "They say {place.faction} can't pay its own soldiers. You didn't hear that from me.",
-   "{place.ruler} gives orders. Fewer people read them each year.",
-   "Towns have walked out before. Someone will be next, and I'd like it not to be us."
+   {"t": "{place.ruler} gives orders. Fewer people read them each year.", "when": ["!world.new_ruler"]},
+   "Towns have walked out before. Someone will be next, and I'd like it not to be us.",
+   {"t": "{place.ruler} is new to it. We wait, and mind what we say till we know what they like to hear.", "when": ["world.new_ruler"], "w": 4},
+   {"t": "New name on the decrees, same tax under it. So far that's all anyone can tell you of {place.ruler}.", "when": ["world.new_ruler"], "w": 4},
+   {"t": "Ask me about {place.ruler} after the first winter. Before that it's all manners.", "when": ["world.new_ruler"], "w": 4}
   ],
   "world.hold.firm": [
-   {"t": "{place.ruler} has a firm hand. You'll not hear loose talk about it here.", "when": ["world.rule != colony"]},
-   {"t": "{place.ruler} keeps the peace with a loud voice and a long table. It has held so far.", "when": ["world.rule == colony"]},
+   {"t": "{place.ruler} has a firm hand. You'll not hear loose talk about it here.", "when": ["world.rule != colony", "!world.new_ruler"]},
+   {"t": "{place.ruler} keeps the peace with a loud voice and a long table. It has held so far.", "when": ["world.rule == colony", "!world.new_ruler"]},
    {"t": "The roads are mended and the taxes are counted twice. That's {place.faction} for you.", "when": ["world.rule != colony"]},
    {"t": "Everybody turned out for the palisade. Nobody had to be asked twice, and I've lived in places where they were.", "when": ["world.rule == colony"]},
-   "Nobody's fool enough to raise a banner against {place.ruler}. Not this year.",
-   "Say what you like about {place.ruler}, the seal still means something."
+   {"t": "Nobody's fool enough to raise a banner against {place.ruler}. Not this year.", "when": ["!world.new_ruler"]},
+   {"t": "Say what you like about {place.ruler}, the seal still means something.", "when": ["!world.new_ruler"]},
+   {"t": "{place.ruler} is new to it. We wait, and mind what we say till we know what they like to hear.", "when": ["world.new_ruler"], "w": 4},
+   {"t": "New name on the decrees, same tax under it. So far that's all anyone can tell you of {place.ruler}.", "when": ["world.new_ruler"], "w": 4},
+   {"t": "Ask me about {place.ruler} after the first winter. Before that it's all manners.", "when": ["world.new_ruler"], "w": 4}
   ],
   "world.quarrel.open": [
    "It's {world.quarrel_a} against {world.quarrel_b}, over {world.quarrel_over}. Don't sit between them.",
