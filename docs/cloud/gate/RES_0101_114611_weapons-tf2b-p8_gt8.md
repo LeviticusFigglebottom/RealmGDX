@@ -1,10 +1,11 @@
-# Result 0101_114611_weapons-tf2b-p8_gt8 (part, 4 to come, 11:54 UTC, by GT8)
+# Result 0101_114611_weapons-tf2b-p8_gt8 (part, 3 to come, 11:54 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0646@3f0d66a2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_big_foe_camera | PASS | 0 | 71 | 0 | 0 |
 | test_room_lens_places | **FAIL** | 1 | 1 | 1 | 0 |
+| test_tall_foe_in_hall | **FAIL** | 2 | 47 | 0 | 0 |
 
 **test_big_foe_camera** (rc=0, 71 s)
 ```
@@ -20,6 +21,21 @@ SCRIPT ERROR: Parse Error: Could not resolve class "res://tools/visual_audit/clo
           at: GDScript::reload (res://actors/player/tests/test_room_lens_places.gd:1)
 ERROR: Failed to load script "res://actors/player/tests/test_room_lens_places.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+**test_tall_foe_in_hall** (rc=2, 47 s)
+```
+  [FAIL] TF1 :: a host without one: 1 of 24 not whole: corner, 3.0 m, 2.1 tall: { "his crest": (-1.3, 0.37) } (arm 1.9, lens 2.8 up, pitch -0.63, fov 61, tight true)
+  [FAIL] TF1 :: a host with its own view: 1 of 24 not whole: corner, 3.0 m, 2.1 tall: { "his crest": (-1.13, 0.38) } (arm 2.3, lens 2.7 up, pitch -0.57, fov 61, tight true)
+(tail)
+       back to the side wall, 3.0 m, 2.1 tall: both whole (arm 3.1, lens 2.8 up, pitch -0.34, fov 61, tight true)
+       back to the side wall, 3.0 m, 2.5 tall: { "his crest": (-0.64, 1.07) } (arm 0.7, lens 3.1 up, pitch -0.76, fov 62, tight true)
+       corner, 1.5 m, 2.1 tall: { "soles": (0.26, -1.04), "his soles": (-0.4, -1.36) } (arm 2.4, lens 2.7 up, pitch -0.33, fov 61, tight true)
+       corner, 1.5 m, 2.5 tall: both whole (arm 0.7, lens 3.1 up, pitch -0.76, fov 61, tight true)
+       corner, 3.0 m, 2.1 tall: { "soles": (0.43, -1.14), "his soles": (-0.78, -1.28), "his crest": (-1.05, -0.01) } (arm 2.4, lens 2.8 up, pitch -0.34, fov 61, tight true)
+       corner, 3.0 m, 2.5 tall: { "his crest": (-1.53, 0.71) } (arm 0.9, lens 3.2 up, pitch -0.82, fov 61, tight true)
+  [PASS] TF4 :: planted: 16 of 24 not whole
+TALL FOE IN HALL: 7 checks, 2 failed
 ```
 
 **Taken by GT8, 11:47 UTC: test_tall_foe_in_hall, test_big_foe_camera, test_room_lens, test_room_lens_places, test_wall_camera, test_tight_camera.** What is not named here is free.
