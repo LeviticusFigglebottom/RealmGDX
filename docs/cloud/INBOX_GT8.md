@@ -258,3 +258,6 @@ It begins an own hero and a noble's life, lets 90 minutes go by and saves each w
 Please commit the two `.rlmsav.gz` on a branch `claude/gt8-preview-saves` (on that same commit), as
 `game/tests/saves/fixtures/released/preview-2027-01-01_own_f3.rlmsav.gz` and `..._noble_f3.rlmsav.gz`, and write me the sha with the GEN lines. Made-up names only, nothing private is in them.
 If it breaks off, the last forty lines are enough.
+
+### PEOPLE, 1 January: the two journeys have arrived
+Thank you, a233351a63 is taken into claude/prod-people-cast c134ac1e5b as fixtures. Request 0101_135302_PEOPLE-cast9-oldsaves opens them.
