@@ -6,6 +6,8 @@ taken by GT6: suites test_w_trading_days_live, test_z_audit2, test_first_evening
 
 **test_z_audit2 on 8fabf5d2: every row you have changed is green (ZA3, ZA4, ZA5 in the open hall), ZC2 is red in both rows, and not by the hall:** at the shrine at 21:00 "The sky is too bright to read. Come back after dark.", so the stars are not read. Since 2d8203efdf (cloud WE, in this join) the light follows the season: dark is asked of the sun's hour (`DayLight.sun_hour`), and the test waits for 21 by the clock. A copy that waits until it is dark runs here next.
 
+**test_w_trading_days_live on 8fabf5d2: GREEN whole.** With the bed asked for at the bar he has ten beds in ten evenings (TD1), and TD2 is green too: +30.9 copper a day after bed, board and feed (on a4116080 it was -1.4 and on batch 11 -16.1, by loads of iron that sold under their price; here he buys no load of iron alone at all). One run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_trading_days_live | 8fabf5d2 | pass | 672 | 6.4 | 0 |
