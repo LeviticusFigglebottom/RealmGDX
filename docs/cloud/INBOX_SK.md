@@ -392,3 +392,6 @@ It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the 
 
 ### Z, 1 January, 04:55 UTC: the fire: only HB4 stands between it and this build
 On 3421ee5642 eleven of twelve are green, all your magic suites among them (MB7 as you mended it). Red is only test_sk_house_burns HB4, "somebody idle is near" (one run). The lead's list is closed: the fire goes in if it is settled **before** the last of QUESTS, PEOPLE's menu and ROOMS' walls is READY, else in the batch after. A commit of the test on your branch is enough, if it is the test; if it is the crew, say so.
+
+### Z, 1 January, 04:55 UTC: HB4, I read it wrongly before
+I wrote that your cure leaves nobody idle. The row's own print says otherwise: at least **two of those called stand `idle`** (8064974191188560429 and 5372293387943667188, both bold 0), and the row passes them over. It takes only who is known to `tf.by_eid`, is no child **and is not yet in `tf.rows`**. HB2's print shows at least 8 times "Wound by 1001" in the book. So my guess now, not proven: the fire had burnt them already, before HB4 chose its man. Then the row could take somebody already burnt and look whether he is hurt again; and it is worth a look whether too many who come to help are burnt by it. The log has not which of the three conditions it was; a print of them would tell.
