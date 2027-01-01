@@ -1,5 +1,7 @@
-# Result 0101_120824_quests-after7_gt3 (FINAL, 12:55 UTC, by GT3)
+# Result 0101_120824_quests-after7_gt3 (FINAL, 12:59 UTC, by GT3)
 - branch: claude/prod-quests-after @ a2008d28b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**FINAL: the whole list GREEN on a2008d28bb, thirteen of thirteen, no SCRIPT ERROR.** test_yard_lessons_near needs 9.1 GB at its peak.
 
 13 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_bout_and_guard, test_first_lesson, test_kin_greets_ruler, test_one_truth, test_own_life
 

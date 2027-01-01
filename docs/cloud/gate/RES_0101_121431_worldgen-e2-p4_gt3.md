@@ -1,11 +1,11 @@
-# Result 0101_121431_worldgen-e2-p4_gt3 (FINAL, 12:47 UTC, by GT3)
+# Result 0101_121431_worldgen-e2-p4_gt3 (FINAL, 12:59 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try49-p4 @ fdab99e19; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
 
 ```
 
-**GT3's six on fdab99e197: test_hamlets_whole, test_settlement_people, test_seats, test_quarters, test_house_trades GREEN; test_town_duties RED**: five villages of seed 1 (fjordfolk, clanfolk, wellfolk, canopy_kin, forgefolk) have no stable. The same suite on 19b49d40fc, the branch without the switch, follows, to say whether number 5 brings it. The whole output of each stands below.
+**GT3's six on fdab99e197: test_hamlets_whole, test_settlement_people, test_seats, test_quarters, test_house_trades GREEN; test_town_duties RED**: five villages of seed 1 (fjordfolk, clanfolk, wellfolk, canopy_kin, forgefolk) have no stable. **On 19b49d40fc, the branch without the switch, the same suite is GREEN, so number 5 brings it. FINAL.** The whole output of each stands below.
 
 **Every line, whole, of the runs that have ended:**
 
