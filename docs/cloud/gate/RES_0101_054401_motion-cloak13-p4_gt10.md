@@ -1,6 +1,6 @@
-# Result 0101_054401_motion-cloak13-p4_gt10 (part, 2 to come, by GT10)
+# Result 0101_054401_motion-cloak13-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-motion-board-p4 @ 7d94d2f1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | test_cloak_under_board [--fixed-fps 60] | 7d94d2f1 | **FAIL** rc=1 | 225 | 3.6 | 0 |
 | test_cloak_falls [--fixed-fps 60] | 7d94d2f1 | **FAIL** rc=1 | 62 | 3.6 | 0 |
 | test_cloak_statures [--fixed-fps 60] | 7d94d2f1 | pass | 90 | 3.7 | 0 |
+| test_every_script_loads | 7d94d2f1 | pass | 132 | 3.5 | 0 |
 | test_cloak_falls (once more) [--fixed-fps 60] | 7d94d2f1 | **FAIL** rc=1 | 62 | 3.6 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 7d94d2f1 (rc=1, 225 s)
