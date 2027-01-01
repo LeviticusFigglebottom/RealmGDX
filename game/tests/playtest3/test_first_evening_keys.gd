@@ -11,6 +11,7 @@ extends SceneTree
 ##   FE7  F9: the charge stands; in again: the dead man's seat is empty
 ##   godot --headless --path game --script res://tests/playtest3/test_first_evening_keys.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/gauges/fun_qa_lib.gd")
 var victim := &"tobble"             # or, when he has gone out, the next of the guests who sits here (_killing)
 
@@ -182,6 +183,14 @@ func _enter() -> bool:
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	p.v = v
 	var how: String = await p.go(door, 0.9, false)
+	for _try in 6:                       # the watch may stop him on the way for the price on his head: he will not go quietly, and runs on
+		if not how.begins_with("keys(interrupted"):
+			break
+		print("INFO stopped on his way: %s, card %s" % [how, str(p.read_card()).left(200)])
+		if not LJ.press_card(v, "arrest:resist"):
+			p.close_all()
+		await _frames(10)
+		how = await p.go(door, 0.9, true)
 	print("INFO to the door: %s; the prompt: %s" % [how, p.hud_prompt()])
 	for _try in 4:
 		await _key(KEY_E)
