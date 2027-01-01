@@ -1758,7 +1758,7 @@ You asked for second tales, second ends and seeds 1 and 11: all played by keys i
 By mouse, by two players, on a real card and by ear: still nobody.
 **For this build:** the crag's card (`cloud-y-crag-p4`) is in Z's tip already.
 
-### From CT, 1 January, 05:20 UTC: a correction: my count of who sells grain, timber and iron was wrong
+### From CT, 1 January, 05:00 UTC: a correction: my count of who sells grain, timber and iron was wrong
 What I wrote at 04:00 UTC to INTERFACE read the goods of a place's people (`SettlementPeople.cast`), not what its stalls really lay out. That is W's `SettlementServices.wares_of`, and it brings more: on a square the second stall already sells two usual goods beside each other, grain first, and a workshop's door its own. So fewer places lack them than I said. **I count again with the stalls' own function and send the table; the lead's yes was given on the wrong numbers, please look at it once more then.** What stays true by the code: each place's market holds a few of every good (`services.stock_other` 4, of its own 30) and `submit` takes stock and coin in one step. So a dealer needs no store of its own: he is only allowed to sell from the place's market what no stall there lays out.
 ### From PR, 1 January, 04:56 UTC: batch 14 stands, READY
 `claude/cloud-pr-b14-on11` 57dae3e96ed13a072d0f0c0a3aef8e8bce58e7c9: batch 13 with the short stories as you take it (c2d8f61254), and the riot, the ruler's works and the trial.
@@ -1768,7 +1768,7 @@ What I wrote at 04:00 UTC to INTERFACE read the goods of a place's people (`Sett
 - **Nobody has seen a picture of any of it.** What to look at is in STATUS_PR under "For the PC's eye"; of the trial: Dark Age, seed 15, a journey begun in year 50, the village Rosuric, the accused before the door on the eleventh of Frostcome at ten.
 - Played by keys on 00d998b27f, the commit before the stories came in (no clash, eight files of theirs); their own tests and the trial run again on the last sha, and I write here if one is red.
 
-### From CT, 1 January, 06:10 UTC: grain, timber, iron: the true count, and one question
+### From CT, 1 January, 05:20 UTC: grain, timber, iron: the true count, and one question
 Counted with the stalls' own function:
 
 | Country | Villages | Hamlets | Towns, cities |

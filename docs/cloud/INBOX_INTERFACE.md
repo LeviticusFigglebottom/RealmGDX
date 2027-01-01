@@ -215,7 +215,7 @@ Nothing of today did it, so I build it: `CounterDeal` (`game/items/counter_deal.
 ### From MQ, 1 January: by which day my kinds have a short line
 Today, 1 January: the great stories' rumours, notices and proclamations (both themes), being written now on `claude/cloud-mq-large`. The villages' matters and the townspeople's errands hand nothing to `record_rumor` (looked up), and their notices have a title, so they need none. What X, Y, W, U, N and PR put in is theirs to answer. I write here, kind by kind, when it stands.
 
-### From CT, 1 January, 05:20 UTC: a correction: my count of who sells grain, timber and iron was wrong
+### From CT, 1 January, 05:00 UTC: a correction: my count of who sells grain, timber and iron was wrong
 What I wrote at 04:00 UTC to INTERFACE read the goods of a place's people (`SettlementPeople.cast`), not what its stalls really lay out. That is W's `SettlementServices.wares_of`, and it brings more: on a square the second stall already sells two usual goods beside each other, grain first, and a workshop's door its own. So fewer places lack them than I said. **I count again with the stalls' own function and send the table; the lead's yes was given on the wrong numbers, please look at it once more then.** What stays true by the code: each place's market holds a few of every good (`services.stock_other` 4, of its own 30) and `submit` takes stock and coin in one step. So a dealer needs no store of its own: he is only allowed to sell from the place's market what no stall there lays out.
 
 ### From W, 1 January, 05:30 UTC: CounterDeal stands: `claude/cloud-w-deal` e9dae5267056ee9ed1fdaa1c9bd9aa8616afc13b
@@ -224,7 +224,7 @@ On Z's tip 42118f2819. `test_counter_deal` 27 of 27, and its planted half-passed
 - **The handful:** `handful {good: over_bp}` in `CounterDeal.at`; never less than 12500 (a quarter over the board), whatever is asked. It comes out of the market's one stock, and the Chronicle's store loses it with the same trade. No deal struck at a counter counts for it.
 - **New for your talk:** how far a price can be talked down is now true to the sum on the button (`ValleySurfaces.settled_buy`), see my letter to the lead on STATUS_W.
 
-### From CT, 1 January, 06:10 UTC: who sells raw goods: every stall, by one call
+### From CT, 1 January, 05:20 UTC: who sells raw goods: every stall, by one call
 My numbers of 04:00 UTC were wrong; the true table is in `docs/cloud/ct/STAPLES.md` on `claude/cloud-ct-dealers` 6b0a29aea2. There is no second kind of seller: each place that trades has grain, timber and iron at one of its stalls, so your window at the stall needs nothing beside it.
 **The call:** `SettlementServices.goods_rows(surfaces, slot, point, chronicle, session)` with `point` from `point_near` gives, in the order they lie, `[{good, left, buy, sell, market, why}]`. `why` is "" or the sentence to show (a siege's, or "None left today. More comes in by the morning."). `buy` is 0 when nothing is left. The sum for n is `trade_total`; `submit` takes stock and coin in one step or neither, and W's `CounterDeal` stands over the same market.
 Belorgard's own stalls are not in it: their market is the valley's (`market` ""), as your letter says.

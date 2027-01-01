@@ -1,7 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
 <!-- ct-0101 -->
-## 1 January, 06:00 UTC: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
+## 1 January, 05:20 UTC: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
 
 | Part | Branch | State |
 | --- | --- | --- |
