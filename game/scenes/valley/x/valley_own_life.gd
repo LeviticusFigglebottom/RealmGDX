@@ -56,6 +56,11 @@ static func group_of(role: String) -> String:
 	return ""
 
 
+## The kinds of shop that are his from before, the first the town has; [] for a life without one.
+static func shop_of(role: String) -> Array:
+	return ((doc().get("lives", {}) as Dictionary).get(group_of(role), {}) as Dictionary).get("shop", [])
+
+
 static func life(rec: Dictionary) -> Dictionary:
 	return (doc().get("lives", {}) as Dictionary).get(String(rec.get("group", "")), {})
 
@@ -67,6 +72,15 @@ static func wake_hour(bg: Dictionary, other: float) -> float:
 
 static func _slot(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
+
+
+## Where a life without a bed of its own begins its day: before its shop, else at the place its row names.
+static func _place(lv: Node, rec: Dictionary) -> Vector3:
+	if not (life(rec).get("shop", []) as Array).is_empty():
+		var b := TownOwn.start_shop(ValleyLife.of(lv).provider("townlife"), lv)
+		if b.get("pos") is Vector3:
+			return b["pos"]
+	return TownDuty._spot(lv, {"at": life(rec).get("wakes_at", ["well", "stand", 0])})
 
 
 ## The slot's record, {} when he began otherwise. Never creates one.
@@ -172,7 +186,7 @@ static func _caller(s: ValleySession, rec: Dictionary, slot: int) -> Dictionary:
 func _wake(lv: Node, rec: Dictionary) -> void:
 	var at := _bed(lv, rec)
 	if not at.is_finite():
-		at = TownDuty._spot(lv, {"at": life(rec).get("wakes_at", ["well", "stand", 0])})
+		at = _place(lv, rec)
 	if not at.is_finite():
 		return
 	var a := lv.get(&"player_actor") as RigActor
@@ -204,7 +218,7 @@ func _stands_at(lv: Node, rec: Dictionary) -> Vector3:
 		var along: Vector3 = (f["out"] as Vector3) * (-1.1 if String(rec["state"]) == "due" or inside else 1.3)
 		var p := (f["door"] as Vector3) + along + (Vector3.ZERO if along.dot(f["out"]) < 0.0 else (f["side"] as Vector3) * 1.2)
 		return p if along.dot(f["out"]) < 0.0 else _ground(lv, p)
-	var at := TownDuty._spot(lv, {"at": life(rec).get("wakes_at", ["well", "stand", 0])})
+	var at := _place(lv, rec)
 	return _ground(lv, at + Vector3(1.7, 0.0, 0.6)) if at.is_finite() else Vector3.INF
 
 
@@ -307,10 +321,10 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"matter": return matter_words(rec)
 		"yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
 		"ask_money", "ask_home", "ask_people", "bye": return _words(rec, String(name), 0)
-		"has_home": return String(rec["home"]) != ""
-		"money": return _of(rec, slot, ["means", "means_low", "debt"], "no_debt")
-		"home": return (_of(rec, slot, ["house", "mount"], "") + " " + _arms(rec, slot)).strip_edges()
-		"people": return _of(rec, slot, ["disliked", "liked", "wed", "wed_far", "heir"], "nobody")
+		"has_home": return _words(rec, "ask_home", 0) != ""
+		"money": return _of(rec, slot, ["treasury", "means", "means_low", "debt"], "no_debt")
+		"home": return (_of(rec, slot, ["house", "shop", "mount"], "") + " " + _arms(rec, slot)).strip_edges()
+		"people": return _of(rec, slot, ["court_grumbles", "court_likes", "disliked", "liked", "wed", "wed_far", "heir"], "nobody")
 	return false
 
 

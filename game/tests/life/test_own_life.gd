@@ -79,16 +79,20 @@ func _run() -> void:
 	await c.seconds(1.5)
 	var o := ValleyOrientation.of(c.v)
 	var r := rec()
-	c.gate("OL0", String(r.get("group", "")) == which and c.hour() >= 6.0 and c.hour() < 8.0 and not o.line().is_active(c.v.local_slot), "it begins in that life, at first light, and on no guided road",
+	c.gate("OL0", String(r.get("group", "")) == ValleyOwnLife.group_of(which) and c.hour() >= 6.0 and c.hour() < 8.0 and not o.line().is_active(c.v.local_slot), "it begins in that life, at first light, and on no guided road",
 		"%s, %.1f h, %s" % [str(r), c.hour(), o.current_step_id()])
 	if r.is_empty():
 		quit(await c.end("OWN LIFE"))
 		return
 	var homes := ValleyHomes.of(c.v.session)
 	var me: Vector3 = c.v.player_actor.global_position
-	if which == "noble":
+	var housed: bool = ValleyOwnLife.life(r).has("house")
+	var shop := TownOwn.start_shop(c.tl(), c.v)
+	if housed:
 		var f := (ValleyLife.of(c.v).provider("property") as ValleyHomesLife).room.frame(c.v, String(r["home"]))
 		c.gate("OL1", homes.homes_of(c.v.local_slot).size() == 1 and not f.is_empty() and ValleyHouseRoom.in_house(f, me), "he wakes in %s, his own" % r["home"], "%s at %s" % [str(homes.homes_of(c.v.local_slot)), str(me)])
+	elif ValleyOwnLife.life(r).has("shop"):
+		c.gate("OL1", not shop.is_empty() and Facts.holds(c.v.session, c.v.local_slot, String(shop["bid"])) and me.distance_to(shop["pos"]) < 3.0, "he wakes before %s, his own" % shop.get("name", "?"), str(me))
 	else:
 		c.gate("OL1", me.distance_to(TownDuty._spot(c.v, {"at": ValleyOwnLife.life(r)["wakes_at"]})) < 2.0 and homes.homes_of(c.v.local_slot).is_empty(), "he wakes at %s, and owns no house" % ValleyOwnLife.life(r)["wakes_at"][0], str(me))
 	var pid := int(String(r["pid"]))
@@ -124,9 +128,9 @@ func _run() -> void:
 	var money := words()
 	print("    MONEY ", money)
 	var sum := VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))
-	var mine: bool = which != "noble" or ValleyMounts.of(c.v).owns_horse(c.v.local_slot)
+	var mine: bool = not ValleyOwnLife.life(r).has("mount") or ValleyMounts.of(c.v).owns_horse(c.v.local_slot)
 	c.gate("OL4", money.contains(sum) and mine, "the sum is his purse, the mare his own", "%s in '%s', mare %s" % [sum, money, str(mine)])
-	if which == "noble":
+	if housed:
 		await press_row("home")
 		print("    HOME ", words())
 		c.gate("OL5h", words().contains(String(homes.house(String(rec()["home"]))["label"])), "the house by its name", words())

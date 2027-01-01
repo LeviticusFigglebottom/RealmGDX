@@ -5,7 +5,8 @@ extends RefCounted
 ## The sentences are data (themes/<theme>/lives/own_life.json, `says`), by the fact's id and the group of the life.
 
 const PRESS := {"siege": 100, "famine": 92, "plague": 85, "war": 75, "war_new": 88, "debt": 60, "trouble": 45, "disliked": 58, "liked": 20, "means_low": 40,
-	"means": 16, "house": 14, "mount": 12, "wed_far": 24, "wed": 18, "heir": 9}
+	"means": 16, "house": 14, "mount": 12, "wed_far": 24, "wed": 18, "heir": 9, "shop": 26, "treasury": 42, "court_likes": 15,
+	"court_grumbles": 62}
 const BREAD_LOW := 30              # days: from here on a town speaks of nothing else
 const MEANS_LOW := 60              # coppers
 const LIKES := 250                 # of 1000: from here on the ruler's opinion is worth a sentence
@@ -54,6 +55,14 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 	for bid: int in (homes.homes_of(slot) if homes != null else []):
 		_add(out, "house", {"house": String(homes.house_by_bid(bid)["label"]), "upkeep": VoiceWords.money(int((homes.house_by_bid(bid)["row"] as Dictionary)["upkeep"]))})
 		break
+	var shop := TownOwn.start_shop(ValleyLife.of(lv).provider("townlife"), lv)
+	if not shop.is_empty() and holds(s, slot, String(shop["bid"])):
+		_add(out, "shop", {"shop": String(shop["name"]), "keeper": String(shop.get("keeper", ""))})
+	if ruler == me and me != 0:
+		_add(out, "treasury", {"sum": str(roundi(float(realm.get("treasury", 0.0)))), "realm": String(realm["name"])})
+		var mean := int((ch.call(&"realm_standing", int(realm["id"]), me) as Dictionary).get("officers_mean", 0)) if ch.has_method(&"realm_standing") else 0
+		if absi(mean) >= LIKES / 2:
+			_add(out, "court_likes" if mean > 0 else "court_grumbles", {"realm": String(realm["name"])})
 	var mounts := ValleyMounts.of(lv)
 	if mounts != null and mounts.owns_horse(slot):
 		_add(out, "mount", {"mount": mounts.own_horse_id(slot).capitalize()})
@@ -81,6 +90,11 @@ static func _told_short(t: String) -> String:
 
 static func _add(out: Array, id: String, with: Dictionary, press := -1) -> void:
 	out.append({"id": id, "press": press if press >= 0 else int(PRESS[id]), "with": with})
+
+
+## Whether that business is his, by the book that keeps them.
+static func holds(s: ValleySession, slot: int, bid: String) -> bool:
+	return (((TownLifeLog.of(s).slot(slot)["parts"] as Dictionary).get("own", {}) as Dictionary).get("owned", {}) as Dictionary).has(bid)
 
 
 static func _me(s: ValleySession) -> int:

@@ -1046,6 +1046,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
 			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
+	var trade: Array = ValleyOwnLife.shop_of(String(bg_in.get("role", ""))) if own_life else []
+	if not trade.is_empty():
+		journey["own_shop"] = trade                  # cloud X: a merchant has his shop whatever way he began, a craftsman a workshop
+		journey["experience_business"] = ""
 
 	if weather_sim != null:      # lane N: the season he chose is the season of the day he arrives
 		weather_sim.begin_at(int(chronicle.call(&"get_tick")))
