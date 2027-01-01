@@ -6,7 +6,7 @@ taken by GT6: suites test_w_saved_for_live, test_sk_schools_live, test_n_rv_word
 
 test_n_rv_words_e2e: superseded by 0101_012802 (a501e123, with REALM_ROOMS=2), where GT6 has it.
 
-test_sk_schools_live: superseded by 0101_015157 (REALM_ROOMS=2), where GT6 has it.
+test_sk_schools_live is green here; it runs again with REALM_ROOMS=2 in 0101_015157.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
