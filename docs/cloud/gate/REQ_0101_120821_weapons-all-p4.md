@@ -1,0 +1,5 @@
+# Request 0101_120821_weapons-all-p4
+- lane: weapons-all-p4
+- branch: claude/prod-weapons-waster-p4
+- commit: 25158f459367e96b148dadd62ad808349e551406
+- suites: test_practice_arms test_item_loop test_spear_stands test_every_script_loads test_weapon_fit test_worn_tools test_hand_grip test_viewmodel_coverage test_homes_inside test_m5_structures_integrated test_m7_structures_integrated test_board_air test_gear_on_back test_town_home_visits test_prop_solids test_valley_life
