@@ -1,14 +1,19 @@
-# Result 0101_071721_people-five-b-p4_gt8 (part, 1 to come, 07:40 UTC, by GT8)
+# Result 0101_071721_people-five-b-p4_gt8 (FINAL, 07:45 UTC, by GT8)
 - branch: claude/prod-people-p4-join@a3292b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_sk_house_burns | PASS | 0 | 218 | 0 | 1 |
+| test_sk_magic_tutor | PASS | 0 | 441 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 430 | 0 | 0 |
 | test_talk_menu | PASS | 0 | 508 | 0 | 1 |
 | test_talk_stays | PASS | 0 | 334 | 0 | 1 |
 
 **test_sk_house_burns** (rc=0, 218 s)
+```
+```
+
+**test_sk_magic_tutor** (rc=0, 441 s)
 ```
 ```
 
