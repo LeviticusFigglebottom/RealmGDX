@@ -8,6 +8,8 @@
 
 **test_w_watch_comes WF4: red here as on a2af0c5b, the same row** (one knows that he burned the granary and does not say so). The base run stands in 0101_001328_people-menu10-p4_gt9.
 
+What is left here runs on the newest 19d5eee4 (column "commit").
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_scenes | c21eafd4 | pass | 199 | 6.6 | 0 |
