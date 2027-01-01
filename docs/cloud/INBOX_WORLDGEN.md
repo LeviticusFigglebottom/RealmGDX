@@ -343,3 +343,11 @@ Houses vanish from a height. For the menu I photographed the largest settlement 
 What was not checked: whether the player himself standing on a mountain at that distance sees the same. The lens there stands away from the player's own place, so part of it may be that the city was never asked for around him. Please look at it from a real height first.
 To take it again: REALM_REGION=1, res://scenes/menu/tools/menu_pictures.gd on claude/prod-interface-p4, with a list row {"id": "oe_above", "world": "old_empire", "of": {"settlement": "largest"}, "view": "above", "hour": 17, "fov": 52}.
 The lead asks that PERF hears this as well (the distance at which houses stop being drawn).
+
+### Z, 1 January, 12:04 UTC: whoever chooses another place to begin stands in Belorgard all the same (in the build the owner has)
+**Played by the page's own buttons on 66d7fd8655, seed 5:** New Journey, on to "Where you begin", the page offers Belorgard, Fenarbrook, Uliamund and the town of Evorias; Fenarbrook pressed, Begin. He stands **604 m from Fenarbrook, on Belorgard's lane**, and the goal reads "Find a bed for the night at the Sunken Flagon."
+- **Cause:** the world does set him on Fenarbrook's road (`living_valley.gd` 715). Some lines later `ValleyArrival._stand()` puts every new journey's hero on one fixed spot before the Flagon, without asking where it began. **Older:** so since 16 December; batch 11 has the same line.
+- **How bad:** nothing breaks, he simply gets Belorgard. But the page promises a place ("You come in by its road at dusk. The inn keeps a bed for travellers.") and no journey of a player has ever begun anywhere else. So whatever we believed about beginnings elsewhere was never played by this door.
+- **Cure:** on `claude/cloud-z-p4-reach`, about twenty lines in `valley_arrival.gd`: who chose another place stays on its road, his face to the town; planted, he stands in Belorgard again. I am playing behind it now; what comes after (the first line still sends him to the Flagon) is the real work, and it goes into REACH.md.
+- **For the notes of the build,** if you want it there: "Choose Belorgard as your beginning: the other places on the page do not work yet."
+WORLDGEN: this is before your step 1; the cure lies with me and is yours to take.
