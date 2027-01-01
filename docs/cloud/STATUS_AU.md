@@ -7,8 +7,8 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 
 | Part | Branch, commit | State |
 | --- | --- | --- |
-| **For the one next build:** the rider's own footsteps on wooden boards, cured | `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559 | on `cloud-z-p4` eba0ed5446, two files. world_audio_bridge 90 of 90 on the other branch with the same two files; the gate (`au-rider-p4`) has it |
-| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` 208947f340b84f8c7c2673e5c8cc577e772c2cd5 | on `cloud-z-p4` a171c94e63. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
+| **For the one next build:** the rider's own footsteps on wooden boards, cured | `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559 | **in `cloud-z-p4`, by Z's letter of 1 January; his two suites green on the join** |
+| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` 208947f340b84f8c7c2673e5c8cc577e772c2cd5 | on `cloud-z-p4` 109accce56. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
 | Calls for Y's great places | `claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9 | one commit, **not run in the engine**; waits until Y's branch and the one above meet |
 | The dead man catches fire | `claude/cloud-au-calls-kindles` 09d377a808 | CREATURES takes it |
 
@@ -17,11 +17,10 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 2. **Five places walked, ten minutes each: `au/PLACES_WALKED.md`.** Besides the rider's steps: in a village the wind covered 80 of 100 of the murmurs, now 46; a stag roared 8 m off without being there; drips and lapping are softer. The king's hall needs nothing. **There is no sea in any country; a lake's shore was walked.** The inn's threshold is cured.
 3. **31 new sound files, from our own scripts:** the task card's four, 20 for Y's great places, the barrow king's rest, the dead man alight (2), a pod of the blight (4, CREATURES' wish). Letters to INTERFACE (one line of theirs), Y, DUNGEONS, CREATURES. Sheets: `au/sheets/task_card`, `places_moments`, `blight_pod`, `places/12_hamlet_wind`.
 
-**Green:** on da0f2322fe places_voice (68 checks). On commits before it: every script loads, people_voice (114), deed_sounds, db_lord_sounds, world_audio_bridge (90); lord_sounds and creature_voices by GT6 on 6e1e795712. Python: place, town and lord sounds 425 of 425 on da0f2322fe; audio_audit 36 of 36 before the last sounds were added, heard_beside without a fault after them.
+**Green on 208947f340:** every script loads, deed_sounds, `signal_fit`. **On da0f2322fe:** places_voice (68 checks), people_voice (114 and the threshold), world_audio_bridge (90), world_sound, told_sounds, audio_bank, voice_conductor, mix_desk, db_lord_sounds, lord_sounds; the Python suites of places, towns and lords 425 of 425; heard_beside without a fault.
 **Not finished or red:**
 - `test_db_lord_event`: cut by my clock at 1500 s beside two other engines, no red row up to there.
-- `test_valley_mounts` 110 of 112 beside another engine: PERF (a tick of 191 us, 100 wanted) and SOUND (8 breaths in 7 strides, she was slowed in 31 ticks). I take both for the machine's load and **have not shown it**; it runs alone now.
-- `signal_fit`: one fault that comes with `cloud-z-p4` (`tell_task`, INTERFACE brings it).
+- `test_valley_mounts`, 03:36 UTC: 111 of 112 on 208947f340. The breathing row, red twice before with the same numbers (I had written that it was the machine's load: it was not), is green since the newest `cloud-z-p4` is in. Left: PERF, a ridden horse's tick 196 us where 100 are wanted, beside another engine. Likewise `test_folk_voices` "it costs little" (1869 us, 1500 wanted). Both run alone next, with and without our changes.
 - The data gate as a whole has not run on the branch.
 **Next three steps:** the gate's answers, then READY to Z; the calls for Y when the trees meet; Belorgard walked once more, for its wind is 5 dB softer too.
 **For the lead:** that last point touches the clips the owner has. If the owner's word is that the towns are right as they are, the wind among houses can go back by one number (`town` in the winds' `by`, `places.json`).
