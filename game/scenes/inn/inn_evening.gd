@@ -213,6 +213,7 @@ var control_oldsettle := false                   # the old debris settle pass (o
 var sweep: Node                                  # tests/fall_sweep.gd in --test-sweep mode
 var _solid_tab := PackedByteArray()
 var _respawns_seen := 0
+var talk_scenes := InnTalkScenes.new(self)       # a story's own talks, and whoever speaks first
 var talk_npc := 0                                # who the open conversation is with (presentation)
 var dialogue_cam: Camera3D                       # the two-shot camera while a conversation is open
 var _view_before_talk := &""              # palette id -> 1 if collision-solid (does not sway)
@@ -1823,11 +1824,13 @@ func _blp_talk_hud() -> void:
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
 	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		if _scene_choice(npc, choice):              # a story's own rows (TalkScenes)
+			return
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
-			panel.show_response(_with_room(ValleyStories.inn_answer(self, npc)))
+			_show_talk(_with_room(ValleyStories.inn_answer(self, npc)))
 			return
 		if choice.begins_with(ValleyErrandTalk.PREFIX):   # cloud MQ: a resident's errand, asked or answered at her bar
-			panel.show_response(_with_room(ValleyErrandTalk.inn_answer(self, npc, choice)))
+			_show_talk(_with_room(ValleyErrandTalk.inn_answer(self, npc, choice)))
 			return
 		if choice.begins_with(FlagonRoom.ASK):
 			_room_choice(choice)
@@ -1835,9 +1838,7 @@ func _blp_talk_hud() -> void:
 		send(&"dialogue_choice", {"npc": npc, "choice": choice}))
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
-			talk_npc = int(resp.get("npc", talk_npc))
-			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, ValleyWaysDown.inn_decorate(self, resp))))))
+			_show_talk(_usual_talk(resp)))
 	hud = HudT.new()
 	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
@@ -2161,6 +2162,7 @@ func _mwh_bind(p: Dictionary) -> void:
 	# Keep OnboardingOverlay non-blocking and automatically suppressed during headless / automated gate runs.
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+		world_hud.onboarding_overlay.put_away(local_slot)
 
 	# Wire mutual suppression with DialoguePanel, PauseMenu, and InnHUD/CaptionStrip.
 	world_hud.connect_dialogue_panel(panel)
@@ -2901,7 +2903,6 @@ func _process(delta: float) -> void:
 			var cause := "talk" if (panel != null and bool(panel.visible)) else ("combat" if (pc.actor != null and pc.actor.fsm != null and pc.actor.fsm.is_busy()) else "roam")
 			ValleyPlayLog.note_spike(dt_ms, "inn", cause)
 	_unsaved_s += delta
-	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
@@ -2910,6 +2911,7 @@ func _process(delta: float) -> void:
 	var tales_open := is_inn_tales_gear_open()
 	sync_modal_input_state()
 	_dialogue_camera(talking)
+	talk_scenes.tick(delta)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
 		if auto_save_timer_enabled and not _is_automated_test_run() and not pause_open and not is_interior():   # inside the Flagon the journey's own saves stand
@@ -2962,6 +2964,8 @@ var _put_down: StringName = &""                  # what their hands were at: the
 func _dialogue_camera(talking: bool) -> void:
 	var n: RigActor = bubble.npcs.get(talk_npc) if talking else null
 	_turn_speakers(n)
+	if talking and talk_npc < 0 and _placed_camera():
+		return
 	if n == null:
 		_shot_key = ""
 		_shot_actor_id = 0
@@ -2992,6 +2996,29 @@ func _dialogue_camera(talking: bool) -> void:
 		if speaker_changed:
 			(dialogue_cam as TalkLens).cut()
 	(dialogue_cam as TalkLens).frame(_shot.at, face_point(n), float(_shot.face_yaw), _panel_top(), head_top(n))
+
+
+## The portrait of somebody a story has put into the room; false when there is no face to show (spoken to through a door).
+func _placed_camera() -> bool:
+	if _shot.is_empty() or _shot_actor_id != talk_npc:
+		_shot = talk_scenes.portrait(talk_npc, head_center(pc.actor), pc.actor.get_rid())
+		if _shot.is_empty():
+			return false
+		_shot_actor_id = talk_npc
+		if dialogue_cam == null:
+			dialogue_cam = TalkLens.new()
+			add_child(dialogue_cam)
+		if not dialogue_cam.current:
+			_view_before_talk = pc.view
+			pc.set_view(&"tp")
+			(dialogue_cam as TalkLens).enter(pc.cam, pc.actor)
+		(dialogue_cam as TalkLens).cut()
+	var rig := talk_scenes.rig_of(talk_npc)
+	if rig == null:
+		return false
+	rig.glance(dialogue_cam.global_position, 0.5)
+	(dialogue_cam as TalkLens).frame(_shot.at, TalkLens.face_of(rig), float(_shot.face_yaw), _panel_top(), 0.3)
+	return true
 
 
 ## The open panel's top edge as a share of the screen's height.
@@ -3291,6 +3318,7 @@ func interaction_candidates() -> Array:
 			continue
 		out.append({"id": "npc:%d" % id, "pos": n.global_position, "reach": 3.0, "fixed": false,
 			"out": {kind = "npc", id = id, name = bubble.store.first_name(id)}})
+	out.append_array(talk_scenes.candidates())
 	for i in _doors.size():
 		var door: DungeonDoor = _doors[i]
 		out.append({"id": "door:%d" % i, "pos": door.handle_position(), "reach": 2.6, "fixed": true,
@@ -3501,7 +3529,6 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
-	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
@@ -3509,6 +3536,63 @@ func _with_room(resp: Dictionary) -> Dictionary:
 	var out := resp.duplicate(false)
 	out["menu"] = FlagonRoom.with_row(resp.get("menu", []))
 	return out
+
+
+## The room's own people and what they know of the town, on the page of a talk.
+func _usual_talk(resp: Dictionary) -> Dictionary:
+	return _with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, ValleyWaysDown.inn_decorate(self, resp))))
+
+
+## Whatever is shown on the talk's page comes through here: a scene's rows stand in place of the usual ones while it runs.
+func _show_talk(resp: Dictionary) -> void:
+	talk_npc = int(resp.get("npc", talk_npc))
+	panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
+	panel.show_response(talk_scenes.dress(resp))
+
+
+## Speak to somebody of the room: on their scene when one is theirs, else as usual.
+func talk_to(npc: int) -> void:
+	var resp := talk_scenes.open(npc)
+	if resp.is_empty():
+		if npc > 0:
+			send(&"dialogue_choice", {"npc": npc, "choice": "open"})
+		return
+	_say_scene(resp)
+
+
+func _say_scene(resp: Dictionary) -> void:
+	var rig := talk_scenes.rig_of(int(resp["npc"]))
+	if rig != null:
+		ResidentTalk.play_lines(rig, int(resp["npc"]), resp["lines"], 0, pc.actor)
+	if int(resp["npc"]) > 0:
+		bubble.npcs[int(resp["npc"])].talk_to = pc.actor      # no command opened this talk, so nothing else keeps her here
+	_show_talk(resp)
+
+
+## True when `choice` was a scene's (TalkScenes) and has been answered.
+func _scene_choice(npc: int, choice: String) -> bool:
+	var resp := talk_scenes.choose(npc, choice)
+	if resp.is_empty():
+		return false
+	if bool(resp["closed"]):
+		panel.close()                      # she keeps her place in it
+		if npc > 0:
+			bubble.npcs[npc].talk_to = null
+	elif resp.has("service"):
+		var ask := String(resp["service"])
+		_marta_resp = resp
+		if ask.begins_with(FlagonRoom.ASK):
+			_room_choice(ask)
+		else:
+			panel.choice_selected.emit(npc, ask)
+	elif resp.has("after"):
+		resp["menu"] = resp["after"]
+		_say_scene(resp)
+	elif bool(resp.get("scene_over", false)) and npc > 0:
+		_say_scene(_usual_talk(resp))
+	else:
+		_say_scene(resp)
+	return true
 
 
 func _room_choice(choice: String) -> void:
@@ -3523,7 +3607,7 @@ func _room_choice(choice: String) -> void:
 	var sf: ValleySurfaces = vs.surfaces if vs != null else null
 	var jp := InnJourneyPurse.find(self)
 	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
-	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID, local_slot) if sf != null else ValleySurfaces.INN_ROOM_RATE,
+	_show_talk(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID, local_slot) if sf != null else ValleySurfaces.INN_ROOM_RATE,
 		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
 		FlagonRoom.refusal(vs, local_slot, minute), ValleyRegard.room_words(vs, local_slot, "room_said") if vs != null else ""))
 
@@ -3658,7 +3742,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			it = {}                       # the HUD has no words for it yet, so the key does nothing
 		match String(it.get("kind", "")):
 			"npc":
-				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
+				talk_to(int(it.id))
 			"door":
 				send(&"use", {"target": "door:%d" % int(it.index)})
 			"hearth", "well", "thatch":
@@ -3674,7 +3758,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()
-		if String(it.get("kind", "")) == "npc":
+		if String(it.get("kind", "")) == "npc" and not bool(it.get("placed", false)):
 			send(&"take_item", {"from": int(it.id), "item": "purse"})
 		elif String(it.get("kind", "")) == "strongbox":
 			send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})

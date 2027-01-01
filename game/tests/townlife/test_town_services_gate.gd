@@ -22,6 +22,7 @@ extends SceneTree
 ##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
 
 const LC := preload("res://tests/life/life_country.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const PARTS := {
 	"1": "5:hearthfolk/village,fjordfolk/town,imperial/village;6:clanfolk/town,fenfolk/village,wellfolk/town;7:steppe_riders/village,canopy_kin/town,hedgefolk/village;8:forgefolk/town,hearthfolk/town,fjordfolk/village",
@@ -446,14 +447,15 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 		c.tl().pay(c.v, 1000)
 	var bought: bool = await c.D.click("home_buy")
 	await c.pass_to_hour(21.0)
-	await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
 	var t0: int = c.tick()
-	var slept: bool = await c.D.click("home_rest")
+	var hs := ValleyHomes.of(c.v.session).house(String(h["site"]))
+	var slept: bool = await LJ.at_home(self, c.v, hs, "bed")      # in by his door, and the bed in the room
 	for _i in 900:
 		if c.hour() >= 5.0 and c.hour() < 12.0:
 			break
 		await c.D.frames(1)
 	out["ok"] = bought and slept and c.tick() - t0 > 180 and ValleyHomes.of(c.v.session).owner_of(int(h["bid"])) == _slot()
+	await LJ.out_of_house(self, c.v, hs)
 	out["how"] = "bought, slept in" if out["ok"] else "bought %s, slept %s" % [bought, slept]
 	return out
 

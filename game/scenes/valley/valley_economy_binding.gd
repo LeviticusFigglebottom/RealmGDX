@@ -902,6 +902,13 @@ static var restore_into_dungeon := true
 ## Puts back what the last load restored: roadside state, loadout, then the player's place (ValleyWorld.restore_place:
 ## the barrow, the hamlet's surface, or the country; where the record does not fit, the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
+	var res := _apply_restored()
+	if session != null and bool(res["loadout"]):
+		session.loft_gone = false        # he and his things are down from the loft; the next save says so
+	return res
+
+
+func _apply_restored() -> Dictionary:
 	var res := {"shared": false, "loadout": false, "position": false}
 	if session == null or session.player_save == null:
 		return res

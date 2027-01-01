@@ -39,6 +39,7 @@
   "a1": {
    "title": "Seven Winters",
    "body": "There is a crowd at the foot of the tall stone, and a knotted string hung over it. {writer} stands a little apart. \"That's mine,\" says {writer}. \"I sent to them. Seven winters ago. Let {home} off its forty sleds of flint, I tied, and I tied in the reason.\" The crowd feels the string again, in case. \"'Forty sleds of flint,' it says. 'Yes.' They have said yes to the flint. We're to bring it by the third day, or whoever tied the knot is to come instead.\" A pause. \"I tied it very well.\"",
+   "task": "ask {writer} about the forty sleds of flint",
    "journal": "Seven winters ago {writer} asked {realm} to let {home} off forty sleds of flint. The answer says yes to the forty sleds. By the third day they are wanted here, or the one who asked goes with the spears.",
    "choices": {
     "clerk": {
@@ -63,7 +64,8 @@
   "a2": {
    "title": "The Strings",
    "body": "{clerk} finds the place at once, which is the worst of it. A finger goes along the string. \"'Begs to be let off forty sleds.' And here, in the Great Fire's own knots: 'Forty sleds. Yes.'\" The finger stops. \"Somebody was tired. One knot. It happens. It can be put right: one sends it back with a gift, and in seven winters...\" {clerk} doesn't finish, and rolls the string up very gently.",
-   "journal": "{clerk} keeps the strings before the chief's lodge, and can feel the mistake as well as anybody.",
+   "task": "ask {clerk} to look up the old asking",
+   "journal": "{writer} says that there's a string for what was asked. {clerk} keeps it, before the chief's lodge.",
    "clock": {
     "text": "The third day has come, and the strings are still rolled up."
    },
@@ -88,7 +90,8 @@
   "a3": {
    "title": "What to Pack",
    "body": "{kin} has a bundle open on the floor with two hides in it, and is taking one of them out again. \"One hide is for a day,\" says {kin}. \"Two is for a moon. If I put in the winter furs, then I know something.\" The furs are on their peg. \"It was about the boy, that asking. The slope came down on him at the quarry, with the last sled. He was nine. We never asked them for shells. We asked them to stop wanting it.\"",
-   "journal": "{kin} is packing for {writer}, at the back hut, and can't decide about the furs.",
+   "task": "ask {kin} what the family means to do",
+   "journal": "{writer}'s family are packing, and {writer} is not to notice. {kin} is at it now, in the back hut.",
    "clock": {
     "text": "The third day has come. The bundle stands by the door-hide, and the furs are in it."
    },
@@ -113,7 +116,9 @@
   "a4": {
    "title": "Forty Sleds, in the Grass",
    "body": "The quarry is a bowl of wind with one old hand in it. {mason} hears you out and walks off, so you follow. Behind the second face the grass is long, and under the grass there are edges. \"Forty sleds,\" says {mason}. \"Dug, split, and marked for {realm}. We had it all ready, that winter, and then we waited for the pullers.\" A heel scrapes the moss off a sun cut in the stone. \"I expect they forgot. It's a big country. I haven't liked to use it.\"",
-   "journal": "{mason} is still at the flint quarry, up the north trail, and may know what became of the forty sleds of seven winters ago.",
+   "task": "ask {mason} what became of the forty sleds",
+   "journal": "You have heard that the forty sleds were filled, seven winters ago. {mason} is still up at the flint quarry, and would know what became of them.",
+    "because": {"a3": "{kin} would like to believe that something can be done. {mason} is still up at the flint quarry, and was there seven winters ago.", "a6": "{clerk}'s strings have the forty sleds down as filled, seven winters ago. {mason}, up at the flint quarry, would know where they went."},
    "clock": {
     "text": "The third day has come, and nobody has been up to the quarry."
    },
@@ -138,7 +143,8 @@
   "a5": {
    "title": "The One Who Carries It Out",
    "body": "{officer} has six spears and an empty sled, and has sat down on the bank to take the hides off both feet. \"From the camp? Good. Is it to be the flint, or the other thing?\" There is a bundle of strings, tied with another string. \"I've eleven of these this moon. One is about a river. I'm to bring it back.\" A long look at the trail. \"I don't tie them. I bring what it says, and somebody counts it, and it's right or it isn't.\"",
-   "journal": "The spears who bring the string to {home} have stopped on the east trail. {officer} leads them.",
+   "task": "speak to {officer} about the string",
+   "journal": "You have found the flint. {officer} brings the string for it, and has stopped with the spears on the east trail.",
    "clock": {
     "text": "The spears have come in off the trail. It is the third day."
    },
@@ -168,7 +174,8 @@
   "a6": {
    "title": "In Their Voice",
    "body": "There is one small lamp of fat behind the drying racks, and {clerk} holds it so that it lights neither of you. The string is good and the big knot is real. \"It has to sound like them,\" says {clerk}. \"Don't be clear, whatever you do. If it's clear, they'll know.\"",
-   "journal": "{clerk} will be behind the drying racks at dusk with a clean string and the big knot. You are to bring the words.",
+   "task": "tell {clerk} what to tie",
+   "journal": "{clerk} has left you a clean string, and will be behind the drying racks at dusk with the big knot. You are to bring the words.",
    "clock": {
     "text": "The lamp behind the drying racks burned down with nobody to tie by it. It is the third day."
    },
@@ -193,7 +200,9 @@
   "a7": {
    "title": "Who Will Carry?",
    "body": "You ask them at dusk, because by day everybody has a reason. {writer} stands beside you and looks at the ground. Forty loads, four sleds, the whole of the night and the next. Somebody at the back says that the Great Fire never warmed them. Somebody else says that {writer} sat up with their mother, the winter she died, and that this isn't the Great Fire.",
-   "journal": "At dusk the camp will be on the dancing ground. Somebody has to ask it to carry forty loads of flint down from the quarry.",
+   "task": "help {writer} ask the camp to carry the flint",
+   "journal": "You said that people could carry it. At dusk the camp will be on the dancing ground, and somebody has to ask them.",
+    "because": {"a4": "There aren't sleds enough, {mason} says, but there are people. At dusk the camp will be on the dancing ground, and somebody has to ask them."},
    "clock": {
     "text": "The camp stood on the dancing ground until dark and nobody asked it anything. It is the third day."
    },
@@ -223,7 +232,8 @@
   "a8": {
    "title": "The Third Day",
    "body": "Six spears, an empty sled, and {officer} with hides on both feet. The whole of {home} stands round the tall stone and looks up at the face on it, since nobody wants to be seen looking at {writer}. \"Forty sleds, or the one who asked,\" says {officer}. \"It's all one to me. I only need to know which way to load.\"",
-   "journal": "By day, on the dancing ground, {officer} will ask for forty sleds of flint, or for {writer}.",
+   "task": "answer {officer} about the forty sleds",
+   "journal": "{officer} has come, with six spears and the string. By day, on the dancing ground, they'll ask for forty sleds of flint, or for {writer}.",
    "clock": {
     "text": "{officer} told the string aloud, twice, as the custom is. Nobody had anything to say."
    },

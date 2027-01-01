@@ -270,7 +270,7 @@ func _ensure_ui() -> void:
 	_win.name = "HubWindow"
 	_win.configure({
 		extra_below = true, scroll_when_low = true,
-		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
+		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, tabs_as = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("screen.hub.close"),
 		reserve_subtitle = true, title_lines = 2,
 	})

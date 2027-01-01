@@ -67,19 +67,25 @@ func _run() -> void:
 	f.talking = true
 	for k in 60:
 		desk.tick(1.0 / 60.0, f)
-	_check(absf(float(desk.offsets[&"Music"]) + 8.0) < 0.1 and absf(float(desk.offsets[&"Ambience"]) + 5.0) < 0.1 and float(desk.offsets[&"Voice"]) == 0.0, "speech: %s" % desk.offsets)
+	_check(absf(float(desk.offsets[&"Music"]) + 10.0) < 0.1 and absf(float(desk.offsets[&"Ambience"]) + 14.0) < 0.1 and float(desk.offsets[&"Voice"]) == 0.0, "a talk: the bed all but goes: %s" % desk.offsets)
 	f.in_fight = true
 	for k in 60:
 		desk.tick(1.0 / 60.0, f)
-	_check(absf(float(desk.offsets[&"Ambience"]) + 5.0) < 0.1, "of two states the deeper one, not the sum: %s" % desk.offsets)
+	_check(absf(float(desk.offsets[&"Ambience"]) + 14.0) < 0.1, "of two states the deeper one, not the sum: %s" % desk.offsets)
 	f.talking = false
 	f.in_fight = false
 	desk.tick(1.0 / 60.0, f)
-	var jump := absf(float(desk.offsets[&"Music"]) + 8.0)
+	var jump := absf(float(desk.offsets[&"Music"]) + 10.0)
 	_check(jump < 0.5, "it comes back slowly, no step: %.2f dB in one frame" % jump)
 	for k in 1200:
 		desk.tick(1.0 / 60.0, f)
 	_check(float(desk.offsets[&"Music"]) == 0.0 and float(desk.offsets[&"Ambience"]) == 0.0, "and all the way: %s" % desk.offsets)
+	for k in 60:                                       # a spoken line without a talk: less room than a talk
+		desk.hold(&"speech", 0.5)
+		desk.tick(1.0 / 60.0, f)
+	_check(absf(float(desk.offsets[&"Music"]) + 8.0) < 0.1 and absf(float(desk.offsets[&"Ambience"]) + 5.0) < 0.1, "a line said aloud: %s" % desk.offsets)
+	for k in 1200:
+		desk.tick(1.0 / 60.0, f)
 	_check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")) == slider, "the slider's volume was not written")
 
 	# --- voices

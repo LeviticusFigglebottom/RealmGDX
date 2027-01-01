@@ -782,6 +782,8 @@ def crowd(name: str, seconds: float, talking: float, near: float, tag: str = "cr
             put(out, lowpass(tool("mug", rng), 3600), rng.uniform(0, seconds - 2), rng.uniform(0.2, 0.7))
         for _ in range(int(seconds / 6)):
             put(out, lowpass(gear("pack", rng), 2500), rng.uniform(0, seconds - 1), 0.4)
+    elif extra == "low":                                 # so dull that nobody takes it for words
+        out = lowpass(lowpass(out, 620), 620)
     elif extra == "battle":
         for _ in range(int(seconds * 3.2)):
             m, w = str(rng.choice(["plate", "shield", "mail", "shield", "wood"])), str(rng.choice(["edge", "blunt", "point"]))
@@ -990,6 +992,8 @@ def cues() -> list[dict]:
                                               ("market", 29.0, 11.0, 0.5, "crowd", "market", -24, "market day: buyers, hawkers, crates"), ("inn", 27.0, 7.0, 0.8, "inn", "inn", -25, "an inn at evening: talk, mugs, laughter"),
                                               ("council", 26.0, 2.1, 0.5, "crowd", "", -29, "a council: one speaks, some murmur"), ("battle", 29.0, 4.0, 0.3, "crowd", "battle", -20, "a battle: shields, shouting")):
         add(f"pe_crowd_{nm}", 1, ["crowd", sec, talk, near, tag, ex], float(l), f"Without words, a loop: {p}", "crowd", [f"crowd:{nm}"], "loop", -4.0, 2.0)
+    for nm, sec, talk, p in (("few", 28.4, 1.15, "two or three who stand together"), ("some", 27.6, 2.4, "half a dozen who stand together")):
+        add(f"pe_murmur_{nm}", 1, ["crowd", sec, talk, 0.9, "crowd", "low"], -29.0, f"A low murmur without a word, a loop: {p}", "crowd", [f"murmur:{nm}"], "loop", -4.0, 2.0)
     add("pe_march", 1, ["march", 25.2, 26], -22.0, "A host on the road, a loop: feet, harness, carts", "war", ["war:march"], "loop", -4.0, 2.0)
 
     for nm, hz, dur in (("small", 740.0, 5.0), ("town", 392.0, 8.0), ("great", 196.0, 9.9)):

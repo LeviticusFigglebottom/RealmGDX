@@ -17,6 +17,7 @@ const STASH_REACH_M := 2.4
 const LED_BEHIND_M := 1.3
 
 ## Tests only (test_life_curfew, the planted fault): true makes the watch look past the curfew, as before.
+static var planted_stale_door := false      # tests: the watchman's body is taken to be where he was last seen
 static var planted_blind_watch := false
 
 ## What the watch's pursuit asks for: the guard who is after the slot (ValleyDeeds.arrest_goal's shape).
@@ -191,6 +192,8 @@ func _comes_out(lv: Node, sid: int) -> Dictionary:
 	var a: SettlementCrowd.Agent = tw.by_key.get(key, null) if tw != null else null
 	if a == null or a.held or a.pos2.distance_to(Vector2(_pos(lv).x, _pos(lv).z)) > OUT_M:
 		return {}
+	if not planted_stale_door:
+		SettlementTalk.crowd_of(lv).stand(a)      # his body is where he was last seen: measured from there, the way to him was "too far" at once
 	return {"id": towns.enrol(_store(lv), tw, a.r), "key": key, "pos": a.pos}
 
 

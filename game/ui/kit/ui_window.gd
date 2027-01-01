@@ -56,6 +56,10 @@ var reserve_subtitle: bool = false
 ## a row of links never cuts the title short.
 var extra_below: bool = false
 
+## The size of the window whose tabs' place this one keeps when it is laid out larger, so that a tab stays under the hand that chose it; ZERO:
+## the tabs go with the window.
+var tabs_as := Vector2.ZERO
+
 var scrim: ColorRect
 var panel: PanelContainer
 var title_label: Label
@@ -69,6 +73,8 @@ var _under: Control                      # the subtitle and the links on their o
 static var planted_close_scrolls := false      # tests only
 var _tab_rod: Panel
 var _tab_box: VBoxContainer
+var _tab_gap: Control
+var _tab_margin: MarginContainer
 var _content: VBoxContainer
 var _tab_scroll: ScrollContainer
 var _one_row := false                    # head_in_one_row
@@ -197,6 +203,10 @@ func _build() -> void:
 	_tab_box.add_theme_constant_override(&"separation", -4)
 	_tab_box.visible = false
 	col.add_child(_tab_box)
+	_tab_gap = Control.new()
+	_tab_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tab_gap.visible = false
+	_tab_box.add_child(_tab_gap)
 	_tab_rod = Panel.new()
 	_tab_rod.name = "TabRod"
 	_tab_rod.custom_minimum_size = Vector2(0, 14)
@@ -206,6 +216,7 @@ func _build() -> void:
 	tab_row.name = "TabRow"
 	tab_row.add_theme_constant_override(&"separation", 6)
 	var tab_margin := MarginContainer.new()
+	_tab_margin = tab_margin
 	tab_margin.add_theme_constant_override(&"margin_left", 18)
 	tab_margin.add_theme_constant_override(&"margin_right", 18)
 	# Larger text: a tab is never narrower than its longest word; when the row is then wider than the window it
@@ -472,6 +483,11 @@ func _layout() -> void:
 		panel.minimum_size_changed.connect(_queue_layout)
 	if fit_height:
 		sz.y = minf(sz.y, ceilf(panel.get_combined_minimum_size().y))
+	var more := ((sz - tabs_as.min(area.size)) * 0.5).max(Vector2.ZERO).round() if tabs_as != Vector2.ZERO else Vector2.ZERO
+	_tab_gap.visible = more.y > 0.0
+	_tab_gap.custom_minimum_size.y = more.y + 4.0          # (the box draws its parts 4 together)
+	for side: StringName in [&"margin_left", &"margin_right"]:
+		_tab_margin.add_theme_constant_override(side, 18 + int(more.x))
 	var pos := area.position + (area.size - sz) * 0.5
 	# On a screen wider than 16:9 a docked window stands at the edge of the middle frame, beside the HUD, not at the far
 	# side of the glass where a player has to turn the head to read it.

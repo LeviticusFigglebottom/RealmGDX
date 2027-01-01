@@ -227,11 +227,12 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	var reading := DelveLive.reading_at(lv, e)
 	_ok("MOUTH", "the move keys carry him to the mouth (%.1f m)" % Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z).distance_to(m), walked)
 	_ok("MOUTH", "the prompt reads the danger: signs, size, danger for him, the setting",
-		prompt.begins_with("[@interact] Go down into") and prompt.contains("\n") and prompt.contains(String(reading.get("size_line", "?")))
-		and prompt.contains(String(reading.get("danger_line", "?"))) and prompt.contains(DelveSettings.name_of(SETTING)) and not (reading.signs as Array).is_empty(),
+		prompt.begins_with("[@interact] Go down into") and prompt.contains("\n") and prompt.to_lower().contains(String(reading.get("size_line", "?")).to_lower())
+		and prompt.to_lower().contains(String(reading.get("danger_line", "?"))) and prompt.contains(DelveSettings.name_of(SETTING)) and not (reading.signs as Array).is_empty(),
 		"band %s ratio %s" % [str(reading.get("band", "")), str(reading.get("ratio", ""))])
 	# IN
 	var items0 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
+	await _wait_unheld(lv, 60.0)           # (the ground he has walked onto may still be coming in: his keys wait with him, on a full machine for seconds)
 	await _press(&"interact")
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 180000:

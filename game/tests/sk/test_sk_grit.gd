@@ -233,6 +233,8 @@ func _run() -> void:
 	var rest_spot: Vector3 = (e2["door"] as Vector3) + (e2["out_dir"] as Vector3) * 2.4
 	LJ.stand(v, rest_spot)
 	await _physics(2)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	var rc0 := int(surf.player_state(slot).get("rest_count", 0))
 	v.action_context_interact()
 	await _frames(10)

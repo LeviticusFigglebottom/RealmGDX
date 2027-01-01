@@ -9,7 +9,7 @@ extends SceneTree
 ##   LA6  inside the Flagon the same question; Save and leave
 ##   LA7  F5 over a talk and every page writes the save and says so; F9 there says what to do, and loads nothing
 ##   LA8  the vault, which keeps no save: Leave or Stay only
-##   LA9  a fight folds the first day's card to its line, and it stays folded; a step begun in the fight is shown after it
+##   LA9  what the first line tells him waits for the end of a fight, and Esc puts it away
 ##   LA10 planted: a scene that does not answer is left without a question (what every menu did)
 ##   godot --headless --path game --script res://tests/ui/test_leaving_asks.gd
 
@@ -90,28 +90,25 @@ func _run() -> void:
 		ori.choose("begin")
 	await _frames(40)
 
-	# ---- LA9 the card in a fight
-	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
-	var full0: bool = not ov.compact_quest and ov._body_lbl.visible
+	# ---- LA9 what he is told waits for the end of a fight
 	var foe: Dictionary = v.combat_encounters._fighters[0]
 	foe["aggro"] = true
 	foe["target_slot"] = 0
-	ori._sync_card()
-	var folded: bool = ov.compact_quest and not ov._body_lbl.visible and ov._title_lbl.text.contains("1 of 8")
-	var line_said := ov._title_lbl.text
+	var fighting: bool = v.is_in_fight()
+	for f: String in ["heard", "yes"]:
+		ori.line().set_fact(0, f)
+	await _play(1.5)
+	var quiet := not ValleyOrientation.is_asking(v)
 	foe["aggro"] = false
-	ori._sync_card()
-	await _frames(3)
-	var stays: bool = ov.compact_quest and not ov._body_lbl.visible
-	foe["aggro"] = true
-	ori._sync_card()
-	ori.line().record(0, "at_flagon")
-	ori._sync_card()
-	var new_folded: bool = ov.compact_quest
-	foe["aggro"] = false
-	ori._sync_card()
-	_ok("LA9", full0 and folded and stays and new_folded and not ov.compact_quest and ov._body_lbl.visible, "in a fight the card is one line; a new step waits for its end",
-		[full0, folded, line_said, stays, new_folded, ov.compact_quest])
+	var told := false
+	for _i in 900:
+		await process_frame
+		told = told or ValleyOrientation.is_asking(v)
+		if told:
+			break
+	await _key(KEY_ESCAPE)
+	await _frames(4)
+	_ok("LA9", fighting and quiet and told and not ValleyOrientation.is_asking(v), "nothing is told in a fight; after it he is, and Esc puts it away", [fighting, quiet, told])
 
 	# ---- LA1
 	await _play(3.0)

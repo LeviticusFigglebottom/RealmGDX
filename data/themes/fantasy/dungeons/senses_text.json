@@ -1,0 +1,11 @@
+{
+ "format": "realm-senses-text",
+ "schema_version": 1,
+ "doc": "What is told when the dwellers of a site dungeon call each other or come out of hiding (docs/cloud/db/SENSES.md; rules in data/dungeons/db/senses.json).",
+ "alarm": {
+  "folk": "A shout runs down the passage. Somebody answers it.",
+  "beast": "It gives tongue, and something further in gives answer.",
+  "hollow": "A dry knocking runs along the wall, and is taken up further in."
+ },
+ "waits": "Something shifts behind you."
+}

@@ -258,6 +258,37 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 	return maxf(g3, w3 - swim_draft_m) if is_finite(w3) else g3
 
 
+## Where a beast stands that is `half` metres long before and behind her middle: (the height under her middle, her pitch in rad, up is +),
+## of the ground all along under her. A road climbs in steps of a quarter of a metre: asked under her middle alone each of them threw
+## her and her rider up in a twentieth of a second. `h`: (x, z) -> height.
+const UNDER := 7                   # places, the middle one under her middle (known already where her height is asked)
+const UNDER_FAR := 3               # ... of a beast nobody looks at from near
+const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
+const UNDER_STEEP := 0.58          # ... or what a slope of 30 degrees makes at that place, if it is more: a steep hill under her long stride at
+                                   # the gallop was cut off for a wall, and she lagged behind her own hill
+
+
+## How far before and behind her middle the ground bears her at `speed`: her legs take up what is shorter than her stride, and at the
+## gallop that is twice as long as she is.
+static func under(half: float, speed: float) -> float:
+	return half + 0.1 * absf(speed)
+
+
+static func stance(h: Callable, x: float, z: float, yaw: float, half: float, places := UNDER) -> Vector2:
+	var mid := float(h.call(x, z))
+	var sum := 0.0
+	var turn := 0.0
+	var long := 0.0
+	for i in places:
+		var s := half * (2.0 * float(i) / float(places - 1) - 1.0)
+		var most := maxf(UNDER_MOST, absf(s) * UNDER_STEEP)
+		var g := mid if s == 0.0 else clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - most, mid + most)
+		sum += g
+		turn += g * s
+		long += s * s
+	return Vector2(sum / float(places), atan(turn / long))
+
+
 ## How the water runs at `p` (m/s, flat); ZERO where it stands.
 func current(p: Vector3) -> Vector3:
 	if _valley != null and is_instance_valid(_valley):

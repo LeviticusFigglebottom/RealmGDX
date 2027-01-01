@@ -22,6 +22,9 @@ instance uniform vec4 round_b_up = vec4(0.0);
 const float VOX = 0.0625;
 
 varying vec3 wp;
+varying vec2 on_face;                     // a worked face (FineCraft, UV.x < 0): the place on it, in voxels, along its length and across
+varying flat float worked;
+varying flat float kind;
 
 // A round wall goes round in steps, and a lamp beside it lit one face of every step and left the other dark: corrugated iron.
 // The faces of the ring itself, and no other, take their light as the curve they stand for. Whatever stands in the room (stairs,
@@ -61,6 +64,28 @@ void vertex() {
 			NORMAL = round_normal(VERTEX, n, round_b, round_b_up);
 		}
 	}
+	worked = UV.x < 0.0 ? 1.0 : 0.0;
+	on_face = UV2;
+	kind = UV.y;
+}
+
+float patch_h(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Small patches of tone on a worked face, as voxel.gdshader has them for the rooms above ground: long narrow ones along the grain of wood,
+// squarish ones on stone. Where a patch is less than a pixel it is its own mean, and nothing shimmers.
+vec3 patches(vec2 p, float k) {
+	bool wood = abs(k - 3.0) < 0.5;
+	bool hard = k > 3.5 && k < 5.5;
+	vec2 cell = wood ? vec2(1.5, 0.5) : (hard ? vec2(1.1, 0.8) : vec2(0.62, 0.55));
+	vec2 q = p / cell;
+	float row = floor(q.y);
+	q.x += patch_h(vec2(row, 3.7)) * 7.0;
+	vec2 big = floor(q * vec2(0.45, 0.34) + vec2(patch_h(vec2(floor(row * 0.34), 9.1)) * 3.0, 0.0));
+	float seen = 1.0 - smoothstep(0.35, 1.0, max(fwidth(p.x) / cell.x, fwidth(p.y) / cell.y));
+	float tone = ((patch_h(vec2(floor(q.x), row)) - 0.5) * 0.30 + (patch_h(big + 31.0) - 0.5) * 0.20) * seen * (hard ? 0.6 : 1.0);
+	return vec3(1.0 + tone) + vec3(0.4, 0.0, -0.5) * tone * tone * 2.0;
 }
 
 // 1 where p stands between the lens and a body whose chest is at `c`.
@@ -102,7 +127,8 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = COLOR.rgb * (1.0 - glow);
+	vec3 tone = worked > 0.5 && glow < 0.5 ? patches(on_face, kind) : vec3(1.0);
+	ALBEDO = COLOR.rgb * tone * (1.0 - glow);
 	EMISSION = COLOR.rgb * glow;
-	ROUGHNESS = 0.94;
+	ROUGHNESS = worked > 0.5 && abs(kind - 4.0) < 0.5 ? 0.55 : 0.94;      // forged things take a dull shine from a lamp
 }

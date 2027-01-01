@@ -6,6 +6,7 @@ extends SceneTree
 ##   ER2  each of the twenty ends played: "completed", the purse moves by what was said, nothing is offered twice
 ##   ER3  days later it is told: by the one it touched when he goes there, else word is sent after him; once, with what goes with it
 ##   ER4  three in hand and nobody asks a fourth; left too long it is over, and the journal says so
+##   ER6  a mod pack's notice without a giver is no townsman's own work (planted: it was, and the talk broke off)
 ##   ER5  saved and read back in the middle: the same
 ##   godot --headless --path game --script res://tests/world/test_errands.gd      (about half a minute)
 
@@ -56,6 +57,9 @@ func _fault(s: ValleySession, r: Dictionary) -> String:
 	return ""
 
 
+const Reader := preload("res://tests/errands/screen_reader.gd")
+
+
 func _initialize() -> void:
 	var s := _world()
 	var book := s.quest_board.errand_book()
@@ -81,6 +85,23 @@ func _initialize() -> void:
 	mute["ways"][1]["after"]["text"] = ""
 	var caught := [one, stranger, mute].map(func(r: Dictionary) -> String: return _fault(s, r))
 	_ok("ER1", rows.size() == 10 and givers.size() == 10 and bad.is_empty() and not caught.has(""), "ten errands of ten people, all sound; three planted faults caught", [rows.size(), bad, caught])
+
+	# ER7: before whoever he goes to for another, each row says which errand it belongs to, and nobody asks him something of their own first
+	var dumb: Array = []
+	for r: Dictionary in rows:
+		for row: Dictionary in (([r["step"]] if r.has("step") else []) + (r["ways"] as Array)):
+			var about := "%s %s %s" % [r["title"], r["objective"], r.get("step", {}).get("objective", "")]
+			if Reader.shared(RegEx.create_from_string("\\{[a-z_]+\\}").sub(String(row["label"]), "", true), RegEx.create_from_string("\\{[a-z_]+\\}").sub(about, "", true)) == 0:
+				dumb.append([r["id"], row["label"]])
+	book.take_asked(0, "the_whistle")
+	var his := book.asks(0, "orin_forge")
+	ValleyErrands.planted_all_at_once = true
+	var both := book.asks(0, "orin_forge")
+	ValleyErrands.planted_all_at_once = false
+	_ok("ER7", dumb.is_empty() and his.is_empty() and not both.is_empty() and Reader.shared("Say that the captain has sent for it", "Get back the whistle") == 0,
+		"every row says what it is about, and one thing at a time; planted: he asks for his rose while one has come for the whistle", [dumb, his.get("id", ""), both.get("id", "")])
+	s = _world()
+	book = s.quest_board.errand_book()
 
 	var ended := 0
 	var wrong: Array = []
@@ -159,5 +180,14 @@ func _initialize() -> void:
 		s.deeds.advance_days(1)
 	var st := in_hand.map(func(id: String) -> String: return String(s.quest_log.get_entry(0, ValleyErrands.quest_id_of(id))["status"]))
 	_ok("ER4", in_hand.size() == 3 and days2 < days0 and st == ["failed", "failed", "failed"] and book.sayings(0, "rowan_ash").is_empty(), "three at a time; left too long they are over", [in_hand, days0, days2, st])
+	# ER6: a mod pack's notice for the board, which names no giver
+	var pack := {"id": "errand_of_a_pack", "goal": {"kind": "bring"}, "reward": {}}
+	book.rows()
+	book._rows.append(pack)
+	var smith := book._giver_rows("orin_forge")
+	ValleyErrands.planted_nobodys = true
+	var before := book._giver_rows("orin_forge")
+	ValleyErrands.planted_nobodys = false
+	_ok("ER6", not (pack in smith) and book.offer_of(0, "orin_forge").get("quest_id", "") != ValleyErrands.quest_id_of("errand_of_a_pack") and pack in before, "a notice without a giver is nobody's own work; planted: it was the smith's", [smith.size(), before.size()])
 	print("ERRANDS: %d/%d passed" % [_checks - _failed, _checks])
 	quit(1 if _failed > 0 else 0)

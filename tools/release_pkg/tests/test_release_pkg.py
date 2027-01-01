@@ -324,7 +324,10 @@ def test_real_repo_passes_strict_audit() -> None:
     assert report["summary"]["checks_passed"] == 6
 
     checks_by_name = {c["name"]: c for c in report["checks"]}
-    assert checks_by_name["project_godot"]["details"]["main_scene"] == "res://scenes/launcher.tscn"
+    # the program's first scene is a page that stands while the launcher is read behind it, and puts it in (PERF, 295e8e7845)
+    assert checks_by_name["project_godot"]["details"]["main_scene"] == "res://scenes/first_page.tscn"
+    page = (REPO_ROOT / "game" / "scenes" / "first_page.gd").read_text(encoding="utf-8")
+    assert 'const LAUNCHER := "res://scenes/launcher.tscn"' in page
     assert checks_by_name["export_presets"]["details"]["architecture"] == "x86_64"
     assert "chronicle.gdextension" in checks_by_name["gdextensions"]["details"]["extensions"]
     assert len(checks_by_name["playable_scenes"]["details"]["scenes"]) == 7
@@ -601,6 +604,26 @@ GUIDE_FORBIDDEN = (
 )
 
 
+def _bakes_checked_before_export(ps1: str) -> bool:
+    """The check of the baked creatures runs after the import and before the export, and its red stops the build."""
+    parts = ps1.split("check_bakes.gd\"\n", 1)
+    return (
+        len(parts) == 2
+        and "--import --path" in parts[0]
+        and "--export-release $PresetName" in parts[1]
+        and parts[1].startswith("if ($LASTEXITCODE -ne 0) {\n    throw ")
+    )
+
+
+def test_no_package_with_stale_creature_bakes() -> None:
+    ps1 = (TOOLS_DIR / "build_windows_release.ps1").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert _bakes_checked_before_export(ps1)
+    assert (REPO_ROOT / "game" / "tools" / "creatures" / "check_bakes.gd").is_file()
+    # planted: without the call, and with its answer unread
+    assert not _bakes_checked_before_export(ps1.replace("check_bakes.gd", "nothing.gd"))
+    assert not _bakes_checked_before_export(ps1.replace("check_bakes.gd\"\nif ($LASTEXITCODE -ne 0)", "check_bakes.gd\"\nif ($false)"))
+
+
 def test_how_to_play_guide_exists_complete_and_clean() -> None:
     guide = TOOLS_DIR / "HOW_TO_PLAY.txt"
     assert guide.is_file()
@@ -754,7 +777,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
         "input=([1-9]\\d*)/\\1",
-        "prefs=46",
+        "prefs=47",
         "--quit-after",
         "valley",
         "inn",

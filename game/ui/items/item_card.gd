@@ -34,7 +34,9 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			other[String(r["key"])] = r
 	var grid := GridContainer.new()
 	grid.name = "CardStats"
-	grid.columns = 3
+	# With nothing to set it against, no empty column takes the words' room; where there is little of it the verdict stands under the number.
+	var under := bool(opts.get("tight", false))
+	grid.columns = 2 if other.is_empty() or under else 3
 	grid.add_theme_constant_override(&"h_separation", 14)
 	grid.add_theme_constant_override(&"v_separation", 1)
 	box.add_child(grid)
@@ -46,8 +48,10 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			r["value"] = float(r["value"]) * share
 			r["text"] = "%.0f" % float(r["value"])
 		grid.add_child(_cell(String(r["label"]), true))
-		grid.add_child(_cell(String(r["text"]), false))
-		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
+		var verdict := "" if other.is_empty() else _against(r, other.get(String(r["key"]), {}))
+		grid.add_child(_cell(String(r["text"]) + ("\n" + verdict if under and verdict != "" else ""), false))
+		if grid.columns == 3:
+			grid.add_child(_cell(verdict, false, true))
 	if not other.is_empty():
 		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": rival.display_name}), "SubtitleLabel"))
 	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
@@ -79,12 +83,21 @@ static func _cell(text: String, grow: bool, small := false) -> Label:
 	if grow and not planted_wide:         # the words give way, not the page: a card as wide as its longest line pushed the list beside it about
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(84, 0)
+		l.ready.connect(_whole_words.bind(l))
 	if small:
 		l.theme_type_variation = &"SubtitleLabel"
 		l.custom_minimum_size = Vector2(64, 0)
 	elif not grow:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	return l
+
+
+## Its words wrap between words and never inside one: with the largest letters "Damage" was wider than its column.
+static func _whole_words(l: Label) -> void:
+	var f := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	for w: String in l.text.split(" ", false):
+		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, ceilf(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) + 1.0)
 
 
 static func _against(r: Dictionary, o: Dictionary) -> String:

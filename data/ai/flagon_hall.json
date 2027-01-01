@@ -7,6 +7,14 @@
     "cask": {"at": [-5.25, -3.28]},
     "book": {"at": [-0.47, -1.72]}
   },
+  "_rooms": "What one can look into in the rooms upstairs (game/scenes/valley/flagon_rooms.gd): the thing's place in the hall's own sixteenths of a metre, as the upper floor is built.",
+  "rooms": {
+    "seat_book": [-62.0, 70.0, 66.8],
+    "dice": [-24.4, 70.0, -52.5],
+    "chart": [75.0, 73.0, -63.0],
+    "accounts": [20.6, 73.0, 61.6],
+    "letter": [60.0, 72.0, 66.0]
+  },
   "warm_min": 30,
   "ale_cp": 3,
   "ale_wind": 18,

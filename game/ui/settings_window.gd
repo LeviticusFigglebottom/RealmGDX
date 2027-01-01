@@ -62,6 +62,7 @@ const PREF_LABELS := {
 	"audio.sfx_volume": "settings.sound_effects_volume",
 	"audio.voice_volume": "settings.audio_voice",
 	"audio.ambience_volume": "settings.world_ambience_volume",
+	"audio.passing_voices": "settings.voices_in_passing",
 	"input.mouse_sensitivity": "settings.input_sensitivity",
 	"input.invert_y": "settings.invert_look_up_and_down",
 	"input.gamepad_deadzone": "settings.controller_stick_deadzone",
@@ -82,6 +83,7 @@ const PREF_LABELS := {
 	"gameplay.aim_assist": "settings.aim_assist",
 	"gameplay.quest_marks": "settings.quest_marks",
 	"gameplay.journal_detail": "settings.journal_detail",
+	"gameplay.blow_marks": "settings.blow_marks",
 	"display.render_distance": "settings.draw_distance",
 	"display.window_mode": "settings.display_window_mode",
 	"display.vsync": "settings.vertical_sync",
@@ -111,6 +113,7 @@ const PREF_DOCS := {
 	"audio.sfx_volume": "settings.footsteps_steel_hearths_and_the",
 	"audio.voice_volume": "settings.spoken_dialogue_and_the_voices",
 	"audio.ambience_volume": "settings.wind_rain_birdsong_and_room",
+	"audio.passing_voices": "settings.a_murmur_without_words_from",
 	"input.mouse_sensitivity": "settings.how_quickly_the_view_turns_when",
 	"input.invert_y": "settings.push_forward_to_look_down_for",
 	"input.gamepad_deadzone": "settings.ignores_slight_thumbstick_drift",
@@ -130,6 +133,7 @@ const PREF_DOCS := {
 	"camera.lock_on_toggle": "settings.press_once_to_lock_onto_a_foe",
 	"gameplay.quest_marks": "settings.shows_where_the_quest_you",
 	"gameplay.journal_detail": "settings.journal_detail_says",
+	"gameplay.blow_marks": "settings.blow_marks_line",
 	"gameplay.aim_assist": "settings.nudges_arrows_and_bolts_toward",
 	"display.render_distance": "settings.how_far_terrain_and_landmarks",
 	"display.window_mode": "settings.windowed_borderless_fullscreen",
@@ -171,6 +175,8 @@ const ENUM_LABELS := {
 	"full": "settings.full",
 	"light": "settings.detail_light",
 	"none": "settings.detail_none",
+	"few": "settings.few",
+	"many": "settings.many",
 }
 const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]

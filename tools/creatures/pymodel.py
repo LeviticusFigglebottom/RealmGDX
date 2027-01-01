@@ -305,6 +305,66 @@ class Mesh:
         return {"wound": True, "v": np.array(vs, np.float32), "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "i": ix}
 
 
+def rounded(m):
+    """The mesh with its `smooth` parts rounded as creature_mesh.gd arrays() draws them; `b2` is [second bone, share] of each point.
+    For looking only (lineup.py): what holds a body to the floor is worked out on the corners."""
+    parts = {}
+    for p in m.spec["parts"]:
+        parts[p["name"]] = parts[other(p["name"]) if other(p["name"]) != p["name"] else p["name"] + "_r"] = (int(p.get("smooth", 1)), p.get("bulge", .7))
+    key = lambda q: tuple(np.round(q * 50).astype(int))
+    at = {}
+    for st in m.strips:
+        a, b, inr = st["a"], st["b"], st["inner"]
+        for i in range(len(a) - 1):
+            n = quad_normal(a[i], b[i], a[i + 1], b[i + 1], (inr[i] + inr[i + 1]) * .5) * max(.01, np.linalg.norm(np.cross(b[i + 1] - a[i], a[i + 1] - b[i])))
+            for q in (a[i], b[i], a[i + 1], b[i + 1]):
+                k = (st["part"], key(q))
+                at[k] = at.get(k, 0) + n
+    vs, ns, uv, bk, b2, ix = [], [], [], [], [], []
+    for st in m.strips:
+        sub, bulge = parts[st["part"]]
+        kind = KINDS.get(m.spec["mats"].get(st["mat"], {}).get("kind", "matte"), 0)
+        a, b, al, bn, inr = st["a"], st["b"], st["along"], st["bone"], st["inner"]
+        x0, x1 = st["x"] / m.size, (st["x"] + st["w"]) / m.size
+        for i in range(len(a) - 1):
+            n = quad_normal(a[i], b[i], a[i + 1], b[i + 1], (inr[i] + inr[i + 1]) * .5)
+            y0, y1 = [(st["y"] + al[j] / al[-1] * st["h"]) / m.size for j in (i, i + 1)]
+            q = [a[i], b[i], b[i + 1], a[i + 1]]
+            cn = [(lambda x: x / max(1e-9, np.linalg.norm(x)))(at[st["part"], key(p)]) for p in q] if sub > 1 else [n] * 4
+            low = min(p[1] for p in q)
+            for back in range(2 if st["two"] else 1):
+                for gv in range(sub):
+                    for gu in range(sub):
+                        base = len(vs)
+                        for cx, cy in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                            u, v = (gu + cx) / sub, (gv + cy) / sub
+                            w = ((1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v)
+                            p = sum(q[j] * w[j] for j in range(4))
+                            if sub > 1:
+                                p = p + (sum((p - cn[j] * np.dot(p - q[j], cn[j])) * w[j] for j in range(4)) - p) * bulge
+                                if low < .8:
+                                    p[1] = max(p[1], low)
+                            vs.append(p * S)
+                            ns.append(-n if back else n)
+                            uv.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * v))
+                            bk.append((bn[i], kind))
+                            b2.append((bn[i + 1], v * v * (3 - 2 * v)))
+                        ix += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
+    vs, ix = np.array(vs, float), np.array(ix, int)
+    turn = np.einsum("ij,ij->i", np.cross(vs[ix[:, 1]] - vs[ix[:, 0]], vs[ix[:, 2]] - vs[ix[:, 0]]), np.array(ns, float)[ix[:, 0]]) < 0
+    ix[turn] = ix[turn][:, ::-1]
+    return {"wound": True, "rest": vs, "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "b2": np.array(b2, float), "i": ix}
+
+
+def posed(m, d, M):
+    """The points of `rounded` as they stand under the bones M."""
+    out = 0
+    for b, w in ((d["bk"][:, 0].astype(int), 1 - d["b2"][:, 1]), (d["b2"][:, 0].astype(int), d["b2"][:, 1])):
+        o = np.array([m.bones[i][2] for i in b], float) * S
+        out = out + (np.einsum("nij,nj->ni", M[b][:, :, :3], d["rest"] - o) + M[b][:, :, 3]) * w[:, None]
+    return out
+
+
 # ---------------------------------------------------------------- paint
 def hash01(x, y, z):
     M = 0x7FFFFFFF

@@ -1467,7 +1467,7 @@ static var planted_no_room := false
 ## A label whose words change under the pointer keeps the height of the longest of them. The name of a sign took a second
 ## line, the signs stepped down from under the pointer, the name went, and they stepped up again: none could be clicked.
 static func _keep_room(l: Label, texts: Array) -> void:
-	if planted_no_room or l.size.x < 1.0:
+	if planted_no_room or l.size.x <= l.custom_minimum_size.x + 1.0:      # not laid out yet: a word a line, and the column would jump
 		return
 	var font := l.get_theme_font(&"font")
 	var px := l.get_theme_font_size(&"font_size")

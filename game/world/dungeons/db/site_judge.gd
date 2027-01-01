@@ -126,7 +126,7 @@ static func _before_boss(plan: Dictionary, boss: String) -> String:
 ## (one the kind's dwellers name as a boss when there is one), so DbBossBook.pick gives the kind its own boss.
 static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
 	var want := String(r.get("boss", ""))
-	if want == "":
+	if want == "" or ((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).has("lord"):      # (a lord was called here: LordHalls)
 		return
 	var def: Dictionary = {}
 	for b: Variant in DbBossBook.data().get("bosses", []):
