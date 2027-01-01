@@ -4,6 +4,8 @@
 
 **Taken by GT9, 10:24 UTC: test_n_family_e2e, test_every_script_loads.** What is not named here is free.
 
+**test_n_family_e2e: CHILD "the spouse's talk has the family's row" is green on this commit, so your cure holds.** The ten rows left are the known camp and what follows from it: he stands there and does not fall (GT6, RES_0101_022200), so there is no heir, and the save has one child where the valley has two (the same in b4500646, 8d9df6db and b55b5ee0).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 9a647eef | **FAIL** rc=10 | 504 | 6.6 | 0 |
