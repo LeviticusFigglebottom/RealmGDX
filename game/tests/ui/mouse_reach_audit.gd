@@ -346,7 +346,13 @@ static func find_button(root: Node, what: String) -> BaseButton:
 
 
 ## The page's own way out for the hand: a button that says so. Null when it has none.
+## A talk is left by its farewell row, and that is known by what it does: since the talk's menu it is worded by the talk ("Goodbye.",
+## "I'll go."), and the search for the word "Farewell" found nothing.
 static func way_out(root: Node) -> BaseButton:
+	for n: Node in root.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if String(b.get_meta(&"choice_id", "")) == "farewell" and b.is_visible_in_tree() and not b.disabled:
+			return b
 	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done", "Later"]:
 		var b := find_button(root, word)
 		if b != null:
