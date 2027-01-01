@@ -282,9 +282,10 @@ static func gazes_fair(g: Dictionary) -> bool:
 	return not g.is_empty() and float(g.open[0]) > 0.0 and float(g.guard[0]) <= 0.0 and float(g.guard[1]) < 0.9 and float(g.away[0]) <= 0.0 and float(g.away[1]) >= 0.99
 
 
-## The parts that ended before they had shown what they owe ([which, shown, owed] each).
+## The parts that ended before they had shown what they owe ([which, shown, owed, let go, roof] each). One in which the roof came down on him is
+## none: what the room does to him counts always (DbBossLive._heard_out; 1 January: pillar_troll and roost_dragon, 4 parts of 234).
 static func too_soon(parts: Array, shows: Array) -> Array:
-	return parts.filter(func(r: Array) -> bool: return int(r[0]) >= 0 and bool(r[2]) and int(r[1]) < int(shows[mini(int(r[0]), shows.size() - 1)]))
+	return parts.filter(func(r: Array) -> bool: return int(r[0]) >= 0 and bool(r[2]) and not bool(r[4]) and int(r[1]) < int(shows[mini(int(r[0]), shows.size() - 1)]))
 
 
 static func only_a_number(def: Dictionary, r: Dictionary) -> bool:
@@ -393,6 +394,7 @@ func _run() -> void:
 	_ok(slow.is_empty(), "DD4 a won fight lasts %d to %d s" % [int(band[0]), int(band[1])], str(slow))
 	_ok(feints[0] == 0 or feints[1] > 0 or not only.is_empty(), "DD5 false strokes come in the fights (%d in the duels of %d bosses that have one)" % [feints[1], feints[0]])
 	_ok(stares.is_empty(), "DD6 a gaze (%d bosses): met openly it hurts, a raised guard gives up wind and no health, a turned face nothing" % stared, str(stares))
+	_ok(too_soon([[0, 1, true, false, false]], [2]).size() == 1 and too_soon([[0, 1, true, false, true]], [2]).is_empty(), "DF7 planted: a part cut short by blows is named, by the roof is not")
 	if told > 0:
 		_ok(cut.is_empty() and let_go * 10 <= told, "DD7 none of %d parts ended before its great blow was shown (%d given up on, a tenth at most)" % [told, let_go], str(cut))
 		_ok(unheard > 0, "DF7 planted: with his health alone to end it, a part is over unheard")

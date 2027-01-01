@@ -649,11 +649,12 @@ var _owes_on := false                    # a great blow is on its way
 var _floor_at := -1.0                    # since when he stands at such a step
 var _let_go := false
 var _part_owes := true
-var parts: Array = []                    # of each part that is over: [which, how often its great blow was shown, whether it was owed, whether he was let go] (tests)
+var _roof_hit := false                   # (what the room does to him counts always, and may end a part unheard: that is the trick of it)
+var parts: Array = []                    # of each part that is over: [which, how often its great blow was shown, whether it was owed, whether he was let go, whether the roof came down on him in it] (tests)
 
 
 func _part() -> Array:
-	return [_part_n, _shown_n, _part_owes, _let_go]
+	return [_part_n, _shown_n, _part_owes, _let_go, _roof_hit]
 
 const FLOOR_AT_MOST_S := 9.0             # (it does not come, whatever the reason: nobody hews at one who cannot be hurt)
 static var planted_unheard := false      # tests only: his health alone ends a part, as before
@@ -672,6 +673,7 @@ func _heard_out(rec: Dictionary, now: float) -> void:
 		_owes_on = false
 		_floor_at = -1.0
 		_let_go = false
+		_roof_hit = false
 	if _owes_on and float(rec.hold_t) <= 0.0:
 		_owes_on = false
 		_shown_n += 1
@@ -1308,6 +1310,7 @@ func _stone(h: Dictionary, rec: Dictionary) -> void:
 		var ai: MonsterAI = rec.ai
 		var rows: Array = best._rows
 		var striker := int((rows[0] as Dictionary).get("slot", 0)) if not rows.is_empty() else 0
+		_roof_hit = true
 		best._damage_occupant(rec, ai.max_hp * float(r.get("boss_hurt_frac", 0.08)), "crush", striker, Vector3.DOWN, 80, "room")
 		_say(DbBossBook.line(card, "room/collapse_boss"))
 	elif not hit_any:
