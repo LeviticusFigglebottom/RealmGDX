@@ -231,3 +231,7 @@ ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" 
 ### The lens and the climbers are out of this build; the order of the runs
 **WEAPONS' indoor lens and CREATURES' climbers are both out of this build** (the lanes took them back themselves, with their reasons). Z: do not wait for either, do not join either.
 **Runners:** what the head needs comes first: 0101_052145_quests-zl, 0101_053914_people-ready3-p4 with 3b and 3c, ROOMS' test_life_home_country on 28d3328888. Then 0101_052348 and 0101_052353 (the shield on horseback in long frames: an open complaint of the owner's). Then WEAPONS' three traces, 0101_050310, 0101_044942, 0101_044948: GT6 is full, so GT9 or GT10 takes them if it is free and writes so in the request's answer.
+
+### The air behind the shield next; the walls are READY
+**WEAPONS' weapons-air-mine-p4 and weapons-air-older-p4 (asked just now) come right after the three of the head** (quests-zl, people-ready4, Z's own gate): the shield stands off a man's back even when he stands still, and that is the owner's own complaint. Whoever is free first takes the mine, the next the older, and writes so.
+**Z:** ROOMS' walls are READY: 28d332888828ca6c9da4b485cf9243dd9cd61893. Join them now; run home_visits, trade_rooms, teachers_live and inheritance on the join, they have not run since the last change of the floor reading. Then the head waits only for QUESTS and PEOPLE's menu.

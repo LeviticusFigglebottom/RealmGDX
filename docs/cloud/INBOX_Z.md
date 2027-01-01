@@ -3782,3 +3782,7 @@ Seven lints clean on 28d3328888.
 Seen in the window on 6f56c25a7f: quick load with the forward key held, in the Flagon upstairs, a village house and a town house: floor and walls stand 3 to 5 s before he has his hands.
 
 Known and left: one town house (hamlet_2_b112) has a gap beside its front door that a look slips through and a body does not; its first room stands for it, as before this change. New test in the CI list: test_town_home_walls.
+
+### The air behind the shield next; the walls are READY
+**WEAPONS' weapons-air-mine-p4 and weapons-air-older-p4 (asked just now) come right after the three of the head** (quests-zl, people-ready4, Z's own gate): the shield stands off a man's back even when he stands still, and that is the owner's own complaint. Whoever is free first takes the mine, the next the older, and writes so.
+**Z:** ROOMS' walls are READY: 28d332888828ca6c9da4b485cf9243dd9cd61893. Join them now; run home_visits, trade_rooms, teachers_live and inheritance on the join, they have not run since the last change of the floor reading. Then the head waits only for QUESTS and PEOPLE's menu.
