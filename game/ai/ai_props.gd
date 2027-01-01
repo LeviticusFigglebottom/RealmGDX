@@ -41,6 +41,8 @@ static func _make(kind: StringName) -> Node3D:
 		return _spear()
 	if kind == &"sack":
 		return _sack()
+	if kind == &"waster":
+		return _waster()
 	var mi := AiVoxelModels.make(String(ALIAS.get(kind, kind)))
 	if mi == null:
 		return null
@@ -50,6 +52,12 @@ static func _make(kind: StringName) -> Node3D:
 	# A worked tool: its head out of the little-finger side of the fist (toward the ground before a bent arm), a haft a
 	# fist can close on, and a place for the other hand (VoxelRig's "GripL", used when the pose carries gear_ik).
 	var fit: Dictionary = FIT[kind]
+	var lift := 0.0
+	if fit.has("arm") and VoxelGear.has_item(String(fit["arm"])):       # the armoury's own, its butt where the prop's was
+		var coarse := mi.mesh.get_aabb().position.z * float(fit.get("long", 1.0))
+		mi.mesh = VoxelGear._mesh(String(fit["arm"]), "iron")
+		lift = coarse - mi.mesh.get_aabb().position.z
+		fit = {}
 	if fit.has("size"):
 		mi.scale = Vector3.ONE * float(TableWare.HELD.get(kind, fit["size"]) if RoomsSwitch.at() else fit["size"])
 	if kind == &"ledger":
@@ -75,7 +83,7 @@ static func _make(kind: StringName) -> Node3D:
 	var in_hand := Basis(Vector3.RIGHT, PI) if down else Basis.IDENTITY
 	in_hand = in_hand * Basis(Vector3(0, 0, 1), deg_to_rad(float(fit.get("roll", 0.0))))
 	mi.basis = holder.basis.inverse() * in_hand * Basis.from_scale(Vector3(thin, thin, float(fit.get("long", 1.0))))
-	mi.position = Vector3(0.0, -float(fit.get("up", 0.0)), 0.0)
+	mi.position = Vector3(0.0, -float(fit.get("up", 0.0)), 0.0) + mi.basis.z.normalized() * lift
 	holder.add_child(mi)
 	if fit.has("grip_l"):
 		var g := Node3D.new()
@@ -91,7 +99,8 @@ static func _make(kind: StringName) -> Node3D:
 ## 1/64 m to their true size and need none). `grip_l`: where the other hand takes
 ## the haft, metres from the fist toward the head (less than 0: behind the fist, toward the butt). `roll`: turned about the haft (degrees). `up`: the fist takes the haft this much nearer the head than the
 ## model's origin (metres), so the head is at the ground and not in it. `size`: the whole model against
-## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp).
+## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp). `arm`: drawn as
+## this weapon of the armoury.
 const HANGING := preload("res://ai/hanging_prop.gd")
 const FIT := {
 	&"tankard": {size = 0.42},
@@ -103,7 +112,7 @@ const FIT := {
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {},
 	&"poker": {thin = 0.6},
-	&"staff": {thin = 0.6},
+	&"staff": {arm = "quarterstaff"},
 }
 
 
@@ -141,10 +150,16 @@ static func _sack() -> Node3D:
 	return out
 
 
+## The practice sword of every drill yard, in the make of the armoury (VoxelGear "waster"), held as a sword is.
+static func _waster() -> Node3D:
+	var n := WeaponMeshFactory.build_item("waster", "arming_sword", "iron")
+	n.name = "Prop_waster"
+	(n.get_node("Mesh") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+
+
 ## The watch carry the armoury's own ash spear: the prop's shaft was a whole voxel thick, more than a fist can close on.
 const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, just clear of the ground
-
-
 static func _spear() -> Node3D:
 	var sp := VoxelGear.build_weapon("ash_spear", "iron")
 	sp.name = "Prop_spear"

@@ -323,7 +323,7 @@ func lend_practice_arms(lender: String, last := "staff") -> int:
 		if GearCatalog.kind(it) == &"weapon":
 			have["throw" if it.base_id.begins_with("wpn.thrown.") else "staff" if GearCatalog.is_focus(it) else ("bow" if GearCatalog.archetype_of(it) == "recurve_bow" else "blade")] = true
 	var n := 0
-	for row: Array in [["blade", "wpn.blunt.club", {"name": "wooden waster", "tier": "iron"}], ["bow", "wpn.ranged.shortbow", {"name": "practice bow", "tier": "iron"}],
+	for row: Array in [["blade", "wpn.blunt.club", {"name": "wooden waster", "tier": "iron", "model": "waster"}], ["bow", "wpn.ranged.shortbow", {"name": "practice bow", "tier": "iron"}],
 			["staff", "wpn.blunt.staff", {"name": "singed practice staff", "tier": "iron", "focus": true}],
 			["throw", "wpn.thrown.javelin", {"name": "practice javelin", "tier": "iron"}], ["throw", "wpn.thrown.javelin", {"name": "practice javelin", "tier": "iron"}]]:
 		if bool(have[row[0]]):
