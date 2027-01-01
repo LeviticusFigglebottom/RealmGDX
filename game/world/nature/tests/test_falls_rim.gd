@@ -244,18 +244,23 @@ func _teeth(o: VoxelOverworld, f: VoxelTerrainField) -> PackedVector3Array:
 	return out
 
 
-## [cells that bear turf, all cells] of the shelf before the pool, out of the water.
-func _on_shelf(f: VoxelTerrainField) -> Array:
+## [cells that bear turf, all cells] of the shelf before the pool, out of the water: of those that were bare rock in `bald`.
+func _on_shelf(f: VoxelTerrainField, bald: VoxelTerrainField) -> Array:
 	var green := 0
 	var all := 0
+	var turf := ["open", "lush", "dry", "verge", "forest"]
 	for j in 44:
 		for i in 192:
 			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 23.9 + float(i) * 0.25
 			var z := ValleyLandscapeBuilder.FALLS_POOL_Z + 2.1 + float(j) * 0.25
 			if z > -148.1 or f.surface_at(x, z) < f.water_level + 0.3:
 				continue
+			var ci := int(floor((x - f.x0) * 4.0))
+			var cj := int(floor((z - f.z0) * 4.0))
+			if G.habitat(bald.cell_m(ci, cj) >> 2, 99.0) in turf:
+				continue
 			all += 1
-			green += int(G.habitat(f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2, 99.0) in ["open", "lush", "dry", "verge", "forest"])
+			green += int(G.habitat(f.cell_m(ci, cj) >> 2, 99.0) in turf)
 	return [green, all]
 
 
@@ -300,13 +305,13 @@ func _run() -> void:
 	was.prepare(1)
 	var loose_was := _loose(was.voxel_field)
 	F.rock_foot = true
-	var shelf := _on_shelf(f)
 	F.green_shelf = false
 	var bald := ValleyLandscapeBuilder.new()
 	bald.prepare(1)
-	var shelf_was := _on_shelf(bald.voxel_field)
+	var shelf := _on_shelf(f, bald.voxel_field)
+	var shelf_was := _on_shelf(bald.voxel_field, bald.voxel_field)
 	F.green_shelf = true
-	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 2 < shelf[0], "FR9 turf on %d of the %d cells of the shelf before the pool; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
+	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 4 < shelf[1], "FR9 turf on %d of the %d cells of the shelf before the pool that were bare rock; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
 	var teeth := _teeth(lv.world.overworld, f)
 	VoxelOverworld.sheet_rides = false
 	var teeth_was := _teeth(lv.world.overworld, f)

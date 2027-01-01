@@ -1125,7 +1125,7 @@ static func _shelf_material(x: float, z: float, h: float, mb: int, s: int) -> in
 ## none on the water's very edge.
 static func _shelf_turf(x: float, z: float, river: float, s: int) -> bool:
 	var n := ValleyLandscapeBuilder._vnoise(x * 0.38 + 6.0, z * 0.38 - 4.0, s + 651) * 0.6 + ValleyLandscapeBuilder._vnoise(x * 1.5 - 2.0, z * 1.5 + 9.0, s + 653) * 0.4
-	return n > 0.36 + 0.5 * (1.0 - _sstep(0.4, 2.6, river)) + 0.4 * (1.0 - _sstep(-160.5, -156.5, z))
+	return n > 0.42 + 0.35 * (1.0 - _sstep(0.2, 1.3, river)) + 0.30 * (1.0 - _sstep(-162.0, -158.5, z))
 
 
 static func _in_falls(x: float, z: float) -> bool:
