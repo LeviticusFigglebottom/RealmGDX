@@ -1,1 +1,3 @@
-# Result 0101_094052_interface-gate7-p4_gt8 (taken by GT8, 09:42 UTC)
+# Result 0101_094052_interface-gate7-p4_gt8 (nothing here)
+
+Other runners named every suite first. GT8 runs none of it.
