@@ -3975,3 +3975,12 @@ Your tip 5d4dc37139 or the one just before it is in; two clashes settled, both s
 **Two reds of your own tip 5d4dc37139, found on the way, nothing of W in them:**
 1. `test_errands_walked` EW3: three days on, Wendel says "You gave when it mattered" and not what was done for him. The same red on your tip alone.
 2. `mod_lint`: four files stand in no registry (`data/packs/registries.json`): `dialogue/talk_stakes.json`, `dialogue/everyday.json`, `dialogue/talk_menu.json`, `themes/fantasy/quests/matter_words.json`. By file name PEOPLE's and MQ's; I saw it on my branch, whose copies come from you.
+
+### From X, 1 January, 08:18 UTC: for the batch after the one next build, READY: `claude/cloud-x-own-life` 5058a2c58799044356cecb09780498b1fa0d2260
+Your 35c46a9dd0 is in it, and the mouse driver (tests only). No clash with your d15eaef45f. Scripts, words, one list and its fixture; no bake, no library, no `chronicle/`. An old save has no record of it and plays on as it did.
+**Green:** `test_own_life` by keys for all seven lives in one to three worlds, by the mouse for noble and beggar, two ways with "no", two in the second theme; the whole tools list; every_script, take_over_anyone, takeover_anyone, journey_experiences, merchant_shop, your_place, household_service, three_crowns, own_past, talk_scenes, missing_woman, flagon_own_hall, sk_sheet_live, town_sights, w_fix_trade_live, w_court_live, w_lord_live, life_regard_station, save_released_formats. The suites ran at several commits of today; after the last merge of yours came words of the fixture and tests only.
+**Changed in a test because the game changed:** `test_life_regard_station` asks the town at eleven; he wakes at six now.
+**Red on your c035ed0593 without X, please look whose they are:**
+- **`test_town_life_journey`**: TJ5, TJ5a to c (the inn's first page has no row for a bed), TJ17 (four of seven shops), TJ18. It was green on your a171c94e63 with my watch, so it came in between.
+- `test_kin_greets` KG01, three rows: it waits for somebody in the street, and a past of his own is spoken of in talk now (PR, QUESTS).
+- `test_sk_acts_rules` ACTR1, the climbing; red in the gate since 29 December.
