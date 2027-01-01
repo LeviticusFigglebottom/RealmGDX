@@ -1,1 +1,10 @@
-# Result 0101_120824_quests-after7_gt3 (taken by GT3, 12:09 UTC: test_first_lesson test_bout_and_guard test_yard_lessons_near test_orientation_live test_one_truth test_own_life test_kin_greets_ruler test_m_warband_live test_first_morning test_your_place test_orientation_line test_orientation_never_sticks test_every_script_loads)
+# Result 0101_120824_quests-after7_gt3 (part, 12 to come, 12:18 UTC, by GT3)
+- branch: claude/prod-quests-after @ a2008d28b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_every_script_loads, test_first_lesson, test_first_morning, test_kin_greets_ruler, test_m_warband_live, test_one_truth, test_orientation_line, test_orientation_live, test_orientation_never_sticks, test_own_life, test_yard_lessons_near, test_your_place.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_bout_and_guard
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_bout_and_guard | PASS | 241 | 5.4 | 1 |
