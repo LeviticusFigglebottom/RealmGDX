@@ -1,12 +1,14 @@
-# Result 0101_idle_z-2b_gt6 (part, 3 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 23 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **14 pass, 0 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose. **What is not named here is free.**
+taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
 Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of preview 2b has had few suites and that the saves were opened before DB, the sword and PERF came in. So: the saves first, then the first evening, the fights, the long journeys and the gear on the tip as it stands (c8fdc7b2). GT10 has the pages, the talks and the hands (0101_idle_z-2b_gt10); nothing of theirs is run twice. As soon as a lane asks for something, that goes first.
 
 **17:08 UTC, the saves on the tip c8fdc7b2, with DB, the sword and PERF in it: five of five green** (save_released_formats, save_scale_recovery_and_migration, map_old_save, save_over_a_card, wild_encounter_save). The sixth, every_store_read_back, follows.
+
+**17:35 UTC: the first thirteen are all green,** the six of the saves (every_store_read_back with them), wolves_wary, every_foe_hurts, town_voices_live (Y's silent towns: three people without a word on older commits, none here), z_audit2, story_town, gear_on_back, board_air, ride_pose. The second helping follows what 2b has changed: gear, arrival, dungeons, houses, the inn's evening, foes in water.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
