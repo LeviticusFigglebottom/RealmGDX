@@ -2,10 +2,10 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**1 January, 03:55 UTC, now:**
-- **The law, three faults a player meets, `claude/cloud-x-watch-p4` a41032cffd, for the one next build (the lead's yes): being finished, not READY.** (1) In fog the watch never set out. (2) **F9 in the middle of a pursuit: the watchman is built anew, nobody holds him, and his day calls him back to his post at every step: he never arrives.** That was Morowyn's red, and it is explained and cured: three runs of three whole, three of six before. (3) The thief's button says what will happen. Each with a planted row. Open: `life_law` LW19 red once (E at the assize opened no card, in disguise); it runs on the base too, to compare. Two lints are red on Z's a171c94e63 already, not X's (`valley_orientation.gd`, `barrow_halls.gd`).
+**1 January, 04:35 UTC, now:**
+- **READY for the one next build (the lead's yes): `claude/cloud-x-watch-p4` d600b42cd2, three faults of the law.** (1) In fog the watch never set out. (2) F9 in the middle of a pursuit: the watchman built anew was held by nobody and called back to his post for ever; that was Morowyn's red. (3) The thief's button says what will happen. What is green, and two lints that are red on the base: INBOX_Z of this hour.
 - **Nobody begins at seventy** (62264471d1) is in `cloud-z-p4`, with X's houses.
-- **Beginning in an existing life, `claude/cloud-x-own-life`, for the batch after: WIP.** Noble and beggar green by keys in three worlds (peace, war, hunger near), the guard too; each hears two true things and one matter of his own. Written and not run: ruler, merchant with his shop, craftsman, priest. To come: what comes of a no, nobody left to come, the mouse, the second theme. Then the lead's film.
+- **Beginning in an existing life, `claude/cloud-x-own-life`, for the batch after: WIP.** Noble and beggar green by keys in three worlds (peace, war, hunger near), the guard too; each hears two true things and one matter of his own, **and one town on one morning sends the three three ways** (a row of the test). Written and not run: ruler, merchant with his shop, craftsman, priest. To come: what comes of a no, nobody left to come, the mouse, the second theme. Then the lead's film.
 - **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df: READY for the batch with W's stall.** Every suite of it is green; its one open row was Morowyn's, whose cause lies in the pursuit and is cured above. By the mouse: 46 rows of the locks pressed, and the witnesses.
 
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769

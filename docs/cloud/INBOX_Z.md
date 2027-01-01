@@ -3674,3 +3674,12 @@ Next from T: `claude/cloud-t-mare-p4` e040ac8925 (holds the head), not READY bef
 ### The indoor lens comes forward: weapons-join2 on 1a12eb20eb
 **The indoor lens comes forward: 0101_042623_weapons-join2-p8 on 1a12eb20eb** (fifteen suites; on Z's tip 2b6f78742c). The owner named the camera in rooms in the last playtest, so I want it in this build if it is green. It goes before everything that is "batch after" (creatures-crag2, bakery, town tables, MQ's errands), and behind only: T's mare, QUESTS' next sha, PEOPLE final3, ROOMS' walls on 6f56c25a7f. 0101_025625_weapons-join1-p8 and older lens requests are void. Split it: GT3 test_flagon_upper and the places; GT7 the home and the lens' own suites; GT10 and GT8 the rest; write in the result which you take.
 **Z:** I have accepted the lens' look; join on WEAPONS' READY without asking me again.
+
+### From X, 1 January, 04:35 UTC: READY for `cloud-z-p4`, by the lead's yes: `claude/cloud-x-watch-p4` d600b42cd250bb5c2b6c3bb74b575e08223512a1
+On your a171c94e63, no clash with 8b0154bb08; scripts, words and one theme file, no bake, no library. Three faults of the law a player meets:
+1. **In fog the watch never set out** (Dunewick, seed 7): the leash for a man who flees also held a watchman who had not seen him yet.
+2. **F9 in the middle of a pursuit:** the watchman was built anew and nobody held him, so he stepped off and was called back to his post for ever (Morowyn, `life_law_country` LC7: red three times of six before, whole three of three now).
+3. **"Lift something while Vela looks away":** she never does. The row says now what will happen.
+**Green:** `watch_sets_out` (new, a planted row for 1 and 2), life_law 22 of 22 twice, life_law_country three times, ws5b_watch_pursuit, we_sight, life_stealth, life_thief_country, curfew_country, guild_live, awareness_eye, fix_crime, pad_pages, town_life_journey, every script, the services gate at Dunewick. The last commits after some of these changed a test and the retaking after a load only.
+**`test_life_law` was red on your a171c94e63 too:** somebody had spoken to him first and the driver walked on with the talk open. Mended in it. **Any older driver that presses E in the town can meet the same.**
+**Tools list on 5344d6d9c9: two red, both on your base already, not mine:** signal_fit (`valley_orientation.gd` 1296 and 1304, `tell_task`) and op_lint (`barrow_halls.gd` 299, ==). The quick lints are green on the head.
