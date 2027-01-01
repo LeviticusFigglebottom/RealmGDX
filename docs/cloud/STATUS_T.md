@@ -1,6 +1,6 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 1 January, 05:00 UTC: where T stands (newest)
+## 1 January, 06:53 UTC: where T stands (newest)
 **All the head waited for from T is in `cloud-z-p4` (42118f2819).** The list for that build is closed.
 | Part | Branch, sha | State |
 | --- | --- | --- |
@@ -10,7 +10,8 @@
 | The address sanitizer | `claude/cloud-t-asan-p4` 68e68c2dd3 | GREEN, 0 reports (core, title, journey 9 of 9); Linux, our three libraries |
 | The title and the body's and chest's pages as a player has them | `claude/cloud-t-as-seen` 94415dd599 | READY for the batch after |
 | One event, one telling | `claude/cloud-t-small-mouse`, on INTERFACE's branch | for the batch after: `_was_just_said` still has to meet INTERFACE's newest |
-| The tests that go red by chance | `claude/cloud-t-chance-p4` 1da52b0de3, joined with today's tip | its neighbours run here now and are asked (`0101_0105xx`); killing_in_the_hall KH6 cured, running to its end |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` fc462e6b27 | **READY for the batch after**; four runs still out at GT3. What was found: `docs/cloud/t/BY_CHANCE.md` |
+| The walker of the long plays comes down the Flagon's stair | `claude/cloud-t-stair-p4` 10480323e5 | tests only, one file; offered to Z for the runs on the tip |
 | How long the town keeps its errands back | MQ has the test and the rule | batch after |
 
 **How a shared journey of the tests begins now** (`test_flagon_door.gd`, `life_journey.gd`): the new hall, one word at the Flagon's door. A suite about the room behind the door calls `as_before()` first. `LJ.stand_for_rest` greets Marta, walks to the bar's end and stands before the bed; by night, when she calls him over by herself, he hears her out first. A card with the one plaque "Go on" is read and sent away (`LJ.reads_on = false` leaves it). `REALM_TEST_AS_BEFORE=1` begins every shared journey the old way.
@@ -18,7 +19,7 @@
 
 **Found on the way, for others:** the crag's three outlaws and the man who stands still (GT6; CREATURES, WEAPONS). Who runs from him runs by seconds of play, however many hours pass (PEOPLE). An outlaw carries four "Bandit Loot" (INTERFACE). RG3, RG3b, NA1, WK01, EW1, ACT1, ACT7 are red the old way too.
 
-**Next:** 1. the E key's neighbours on `cloud-t-chance-p4`, then its READY for the batch after. 2. `_was_just_said` on the next base. 3. ModalCard as an own row (the lead's point 12).
+**Next:** 1. GT3's last four on the chance branch; `test_stories_journey` and `test_errands_walked` with the stair (running here). 2. `_was_just_said` on the next base. 3. The lead's point 12 (ModalCard) needs no suite of its own: `test_hall_pages_by_keys` and `test_every_place_page` with its three sisters already force the card a player sees, in the hall, the hamlet and the Vault.
 
 **After a merge, run the toolchain again** (`tools/ci/cloud_linux_toolchain.sh`) before a suite: with new classes in the tree the old import gives 'nonexistent function' errors and false reds (seen twice today).
 
