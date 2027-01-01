@@ -31,7 +31,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if c.r01() < 0.6:
 		D.hitch(c, -side * 5.4, 8.4, 3.0)
 	_hide(c, side * 5.2, 9.2)
-	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 10.0, 9.2), Vector2(-side * 10.8, 2.6), Vector2(-side * 2.2, 10.6)])
+	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 10.0, 9.2), Vector2(-side * 10.0, 2.8), Vector2(-side * 2.2, 10.6)])
 	_bones(c, -side * 9.6, 5.8)
 	_reeds(c, drinks)
 	c.hook("lurk", Vector3(side * 10.4, 0.0, 2.2))
