@@ -747,3 +747,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 09:51 UTC (running: 0101_093517_people-p5-c_gt4 test_hamlet_play (trial whoever it concerns first, then the strangers),0101_093520_quests-fc3-base_gt4 test_fix_companions (trial Something else pressed on the card); 50 waiting)
 - heartbeat 2027-01-01 10:09 UTC (running: 0101_095724_quests-after4_gt4 test_free_goal,0101_100432_quests-after5_gt4 test_z_one_on_the_way; 53 waiting)
 - heartbeat 2027-01-01 10:27 UTC (running: 0101_100624_people-p5-d_gt4 test_hamlet_play,0101_100432_quests-after5_gt4 test_bed_at_the_bar; 57 waiting)
+- heartbeat 2027-01-01 10:45 UTC (running: 0101_101855_people-p5-e_gt4 test_talk_menu,0101_104049_people-p5-h_gt4 test_life_regard; 61 waiting)
