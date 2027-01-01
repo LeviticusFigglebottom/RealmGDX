@@ -46,12 +46,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var shore := absf(fposmod(d * 5.0, 1.0) - 0.5) < 0.07 and d > 0.45
 			var id := salt[0] if shore else clay[posmod(int(c.h(who.x, who.y, 7) * 53.0), clay.size())]
 			c.vol.set_voxel(c.cx + i, c.gy - 1, c.cz + k, id)
+			c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, id)                 # over the sand, which drifts across anything that lies level with it
 			if next - best < 2.6 and c.h(who.x, who.y, 9) < 0.14:          # curled at its edge
-				c.vol.set_voxel(c.cx + i, c.gy, c.cz + k, id)
+				c.vol.set_voxel(c.cx + i, c.gy + 1, c.cz + k, id)
 	K.front(c, spec, 0.0, 6.9)
 	if PoiBody.did(spec, "ritual"):                                     # it came while he sat: the plates before him are wet
-		c.disc("stone2", c.cx, c.cz, 11.0, c.gy - 1, c.gy - 1, 1)
-		c.disc("water", c.cx, c.cz, 9.0, c.gy - 1, c.gy - 1, 1)
+		c.disc("stone2", c.cx, c.cz, 11.0, c.gy - 1, c.gy, 1)
+		c.disc("water", c.cx, c.cz, 9.0, c.gy - 1, c.gy, 1)
 	match plan:
 		0:
 			_boat(c, Vector3(c.rrange(-3.5, -1.5), 0, c.rrange(-2.0, 0.5)))

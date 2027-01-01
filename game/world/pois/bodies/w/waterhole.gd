@@ -89,11 +89,11 @@ static func _stones(c: PoiCanvas, x: float, z: float) -> void:
 static func _log_trough(c: PoiCanvas, x: float, z: float, full: bool) -> void:
 	var i0 := c.vi(x - 1.9)
 	var i1 := c.vi(x + 1.9)
-	c.taper("bark", Vector3(i0, c.gy + 3, c.vk(z)), Vector3(i1, c.gy + 3, c.vk(z)), 3.6, 3.2)
-	c.clear(i0 + 2, c.gy + 4, c.vk(z) - 2, i1 - 2, c.gy + 7, c.vk(z) + 2)
-	c.fill("water" if c.state != "ruined" else "moss", i0 + 2, c.gy + 4, c.vk(z) - 2, i1 - 2, c.gy + (5 if full else 4), c.vk(z) + 2)
+	c.taper("bark", Vector3(i0, c.gy + 4, c.vk(z)), Vector3(i1, c.gy + 4, c.vk(z)), 4.9, 4.7)
+	c.clear(i0 + 2, c.gy + 5, c.vk(z) - 3, i1 - 2, c.gy + 9, c.vk(z) + 3)
+	c.fill("water" if c.state != "ruined" else "moss", i0 + 2, c.gy + 4, c.vk(z) - 3, i1 - 2, c.gy + (5 if full else 4), c.vk(z) + 3)      # inside its wood: the sides stand over it
 	for s: int in [i0 + 3, i1 - 4]:
-		c.fill("stone", s, c.gy, c.vk(z) - 5, s + 2, c.gy + 1, c.vk(z) + 5)
+		c.fill("stone", s, c.gy, c.vk(z) - 6, s + 2, c.gy + 1, c.vk(z) + 6)
 	c.take(x, z, 2.2, 0.7)
 
 
