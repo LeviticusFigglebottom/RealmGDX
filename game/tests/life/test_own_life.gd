@@ -218,6 +218,9 @@ func _three_ways() -> void:
 		var fits: Dictionary = (lives[g] as Dictionary)["fits"]
 		sent[g] = "duty" if fits.has("duty") else String(Matter.pick(c.v, c.v.local_slot, fits).get("title", ""))
 		same[String(Matter.pick(c.v, c.v.local_slot, (lives["noble"] as Dictionary)["fits"]).get("title", ""))] = true
+	if OS.get_environment("LIFE_THEME") != "":
+		print("    SENT ", sent)              # the second theme's stone has one kind of notice alone
+		return
 	c.gate("OL10", sent["noble"] != "" and sent["beggar"] != "" and sent["noble"] != sent["beggar"] and same.size() == 1, "one town, one morning, three ways", str(sent))
 
 

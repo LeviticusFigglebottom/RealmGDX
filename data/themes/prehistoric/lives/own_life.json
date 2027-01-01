@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses and no shops here: a trader and a knapper begin by the water.",
+ "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -120,10 +120,6 @@
     "heir"
    ],
    "station": "rule",
-   "house": [
-    "cottage_back_se",
-    "cottage_e"
-   ],
    "wakes_at": [
     "well",
     "stand",
@@ -157,7 +153,7 @@
    ],
    "bye": "That's all.",
    "ask_money": "What have we put by?",
-   "ask_home": "What do I have here?",
+   "ask_home": "",
    "ask_people": "Who sits near me, and who doesn't?",
    "leads": {
     "feud": [
@@ -202,10 +198,6 @@
     "ruler"
    ],
    "station": "rule",
-   "house": [
-    "cottage_back_se",
-    "cottage_e"
-   ],
    "wakes_at": [
     "well",
     "stand",
@@ -239,7 +231,7 @@
    ],
    "bye": "Leave me now.",
    "ask_money": "What does the clan have put by?",
-   "ask_home": "And my own fire?",
+   "ask_home": "",
    "ask_people": "Who stands behind me?",
    "leads": {
     "story": [
