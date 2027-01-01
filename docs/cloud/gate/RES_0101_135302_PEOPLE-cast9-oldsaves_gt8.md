@@ -1,9 +1,10 @@
-# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 2 to come, 14:17 UTC, by GT8)
+# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 1 to come, 14:20 UTC, by GT8)
 - branch: claude/prod-people-cast@c134ac1e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_home_cast_old_saves | no verdict (killed) | 143 | 1183 | 0 | 0 |
+| test_save_released_formats | PASS | 0 | 59 | 0 | 0 |
 
 **test_home_cast_old_saves** (rc=143, 1183 s)
 ```
@@ -18,6 +19,11 @@
   [ok] CO4 playtest-2026-12-18_valley: a day goes by
   [ok] CO4 playtest-2026-12-18_valley: it is saved
 Terminated
+```
+
+**test_save_released_formats** (rc=0, 59 s)
+```
+RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
 ```
 
 **Taken by GT8, 13:54 UTC: test_home_cast_old_saves, test_save_released_formats.** What is not named here is free.
