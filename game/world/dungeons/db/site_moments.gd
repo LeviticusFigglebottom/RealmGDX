@@ -64,38 +64,63 @@ static func _asks(kind: String, what: StringName, args: Array) -> Variant:
 	return s.callv(what, args) if s != null and s.get_script_method_list().any(func(f: Dictionary) -> bool: return StringName(f.name) == what) else null
 
 
+static var planted_first := false       # (test: the first kind of the list wins every tie, goes its first way first, and has no second)
+
+
+## Each place its moment: the kind its country has met least, ties by the country's own order, and behind it the other kinds its ground allows
+## (`also`), for whether there is room for one is known only when the plan is drawn. Every one has a way of its own, those dealt first first.
 static func choose(open: Array) -> void:
+	var ks := kinds()
+	if open.is_empty() or ks.is_empty():
+		return
+	var own := 0 if planted_first else absi(hash([int((open[0] as Dictionary).get("seed", 0)), "moments"]))
+	var order: Array[String] = []
+	for i: int in ks.size():
+		order.append(ks[(i + own) % ks.size()])
 	var n := {}
+	var later: Array = []                    # [rec, kind]
 	for rec: Dictionary in open:
 		if String(SiteDungeonPlanner.head(rec).size) == SiteSize.DEN:
 			continue
 		var k := SiteDungeonRoster.kind_of(rec)
-		var best := ""
-		for m: String in kinds():
-			if (rules(m).get("kinds", []) as Array).has(k) and (best == "" or int(n.get(m, 0)) < int(n.get(best, 0))):
+		var can := order.filter(func(m: String) -> bool: return (rules(m).get("kinds", []) as Array).has(k))
+		if can.is_empty():
+			continue
+		var best: String = can[0]
+		for m: String in can:
+			if int(n.get(m, 0)) < int(n.get(best, 0)):
 				best = m
-		if best != "":
-			rec["moment"] = {kind = best, play = int(n.get(best, 0))}
-			n[best] = int(n.get(best, 0)) + 1
+		rec["moment"] = {kind = best, play = own % 3 + int(n.get(best, 0))}
+		n[best] = int(n.get(best, 0)) + 1
+		for m: String in can:
+			if m != best and not planted_first:
+				later.append([rec, m])
+	for l: Array in later:
+		((l[0] as Dictionary).moment.get_or_add("also", []) as Array).append({kind = l[1], play = own % 3 + int(n.get(l[1], 0))})
+		n[l[1]] = int(n.get(l[1], 0)) + 1
 
 
 static func deal(plan: Dictionary, rec: Dictionary) -> void:
 	var m: Dictionary = rec.get("moment", {})
 	if m.is_empty() or planted_none or String(plan.get("preset", "")) != "":
 		return
-	var out := {}
-	match String(m.kind):
+	for x: Dictionary in [m] + (m.get("also", []) as Array):
+		var out := _dealt(plan, String(x.kind), int(x.play))
+		if not out.is_empty():
+			plan["moment"] = out
+			return
+
+
+static func _dealt(plan: Dictionary, kind: String, play: int) -> Dictionary:
+	match kind:
 		"graves":
-			out = _graves(plan, int(m.play))
+			return _graves(plan, play)
 		"gallery":
-			out = _gallery(plan, int(m.play))
+			return _gallery(plan, play)
 		"water":
-			out = _water(plan, int(m.play))
-		_:
-			var v: Variant = _asks(String(m.kind), &"deal", [plan, int(m.play)])
-			out = v if v is Dictionary else {}
-	if not out.is_empty():
-		plan["moment"] = out
+			return _water(plan, play)
+	var v: Variant = _asks(kind, &"deal", [plan, play])
+	return v if v is Dictionary else {}
 
 
 static func of(plan: Dictionary) -> Dictionary:
