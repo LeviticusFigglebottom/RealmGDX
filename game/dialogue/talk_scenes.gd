@@ -188,7 +188,7 @@ func first_words(slot: int, person_key: String) -> Dictionary:
 	return {"scene": id, "call": call, "how": String(f.get("how", HOWS[0])), "within_m": float(f.get("within_m", WITHIN_M)), "opens_m": float(f.get("opens_m", OPENS_M))} if call != "" else {}
 
 
-## The talk's opening, {} when no scene is theirs. `called`: the first sentence has just been said aloud and is not said again.
+## The talk's opening, {} when no scene is theirs.
 func open(slot: int, person_key: String, npc: int, pid: int, speaker: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	var id := running(slot, person_key)

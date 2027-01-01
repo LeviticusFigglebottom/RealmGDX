@@ -505,7 +505,7 @@ func called_away(key: String, why: String) -> void:
 	var says: Array = TalkMenu.doc()["called_away"][why]
 	parted = String(says[posmod(key.hash() + int(Time.get_ticks_msec() / 1000), says.size())])
 	if at != Vector3.INF:
-		BarkLabel.spawn(self, at, parted, 3.4, 90, posmod(key.hash(), 1 << 30) + 1)
+		BarkLabel.spawn(self, at, parted, 3.4, 90, key.hash())
 
 
 ## Above the head of whom he talks with (INF: no body).
