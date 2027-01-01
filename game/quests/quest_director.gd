@@ -1901,14 +1901,22 @@ static func _stance_for_stage(stage: String, quest_state: String) -> String:
 			return "calm_ask"
 
 
+static var planted_log_lines := false      # tests: as it was, the Chronicle's own line with its stamp ("Y80 M02 — Shortage failed in Elarthas")
+
+
+## What closed it, as somebody would say it: no stamp of the calendar, no tag, no state's or kind's name. Of one whose time ran out the
+## words are the data's (director_prose.json, "failed_resolution"): the Chronicle says of it no more than that it failed.
 static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind: String = "", place_name: String = "") -> String:
+	if state_tok == "failed" and not planted_log_lines:
+		var late: Dictionary = _prose("failed_resolution")
+		return String(late.get(sit_kind, late.get("_", "%s"))) % (" in %s" % place_name if not place_name.is_empty() else "")
 	for i in range(1, why_chain.size()):
 		var raw := String(why_chain[i]).strip_edges()
 		if raw.is_empty():
 			continue
 		if raw.find("SITUATION ") != -1 and raw.find(" opens ") != -1:
 			continue
-		return _ChronicleFormat.format_why_line(raw)
+		return _cause_words(raw)
 	if state_tok == "moot":
 		var where := " in %s" % place_name if not place_name.is_empty() else ""
 		var organic: Dictionary = _prose("organic_resolution")
@@ -1916,8 +1924,12 @@ static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind
 	if not why_chain.is_empty():
 		var first := String(why_chain[0]).strip_edges()
 		if not first.is_empty() and not (first.find("SITUATION ") != -1 and first.find(" opens ") != -1):
-			return _ChronicleFormat.format_why_line(first)
-	return "Closed organically (%s)" % state_tok
+			return _cause_words(first)
+	return String((_prose("organic_resolution") as Dictionary).get("_", "%s")) % (" in %s" % place_name if not place_name.is_empty() else "")
+
+
+static func _cause_words(raw: String) -> String:
+	return _ChronicleFormat.format_why_line(raw) if planted_log_lines else _ChronicleFormat.told(raw)
 
 
 static func _parse_int64(v: Variant) -> Dictionary:

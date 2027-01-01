@@ -563,6 +563,8 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 		var head := w.split(":")[0]
 		if not (head in WHEN_KINDS):
 			errs.append("%s: adapt when %s unknown" % [id, w])
+		if a.has("by") and (head != "town_fallen" or String(a["by"]) != "enemy"):
+			errs.append("%s: adapt %s by %s: only the enemy, and only of a town's fall" % [id, w, str(a["by"])])
 		if head == "dead" and not roles.has(w.substr(5)):
 			errs.append("%s: adapt %s names unknown role" % [id, w])
 		var n_do := int(a.has("goto")) + int(a.has("end")) + int(a.has("recast")) + int(a.has("note"))
@@ -769,7 +771,25 @@ func _watch_state(snap: Dictionary, cast: Dictionary) -> Dictionary:
 	var home := StoryCast.settlement(snap, int(snap.get("home", 0)))
 	return {"realm": ours, "enemy": enemy, "at_war": StoryCast.at_war(snap, ours, enemy),
 		"ruler": int(StoryCast.realm_row(snap, ours).get("leader", 0)), "owner": int(home.get("owner", 0)),
-		"fallen": int(home.get("ruined", 0)) != 0}
+		"fallen": planted_burnt_roofs and int(home.get("ruined", 0)) != 0}
+
+
+static var planted_burnt_roofs := false      # tests: as it was, a roof that burnt was a town that fell (`ruined` counts roofs not yet rebuilt)
+
+
+## Has the town fallen since yesterday: others are its masters now. Where the line tells that THE ENEMY stands in it ("by": "enemy" on the
+## rule), only when it is the enemy: a town that changed hands otherwise is not that story's end.
+static func _town_fell(def: Dictionary, was: Dictionary, now: Dictionary) -> bool:
+	if bool(now["fallen"]) and not bool(was.get("fallen", false)):
+		return true
+	var old := int(was.get("owner", 0))
+	var new := int(now["owner"])
+	if old == 0 or new == 0 or new == old:
+		return false
+	for a: Dictionary in def.get("adapt", []):
+		if String(a.get("when", "")) == "town_fallen":
+			return String(a.get("by", "")) != "enemy" or (int(now["enemy"]) == new and new != 0)
+	return true
 
 
 ## Is a line offered in this world? Its "requires" list must all hold (tokens: war, peace, realm, enemy, dungeon...).
@@ -1272,7 +1292,7 @@ func _watch(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 			events.append("dead:" + r)
 	var now := _watch_state(snap, cast)
 	var was: Dictionary = run.get("world", {})
-	if (bool(now["fallen"]) and not bool(was.get("fallen", false))) or (int(was.get("owner", 0)) != 0 and int(now["owner"]) != int(was.get("owner", 0))):
+	if _town_fell(def, was, now):
 		events.append("town_fallen")
 	if int(now["enemy"]) != 0 and int(now["enemy"]) == int(was.get("enemy", 0)):
 		if bool(now["at_war"]) and not bool(was.get("at_war", false)):

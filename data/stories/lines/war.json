@@ -472,7 +472,7 @@
   "adapt": [
     {"when": "peace", "end": "paper_peace"},
     {"when": "war", "note": "War with {enemy} is called in earnest now. The ruler doubles the levy; the line will be thicker.", "effects": [{"do": "var", "set": {"men": 1}}]},
-    {"when": "town_fallen", "end": "fallen"},
+    {"when": "town_fallen", "by": "enemy", "end": "fallen"},
     {"when": "dead:captain", "goto": "command", "note": "{captain} is dead. The army needs a captain by nightfall."},
     {"when": "ruler_changed", "note": "A new hand holds the seal of {realm}. Whatever was promised in the hall will have to be argued again.", "effects": [{"do": "var", "set": {"sworn": 0}}]}
   ]

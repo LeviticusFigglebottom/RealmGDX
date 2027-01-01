@@ -19,6 +19,7 @@ extends SceneTree
 ##   SE8  deterministic: the same snapshots and choices give the same digest
 ##   SE9  planted faults: a forged choice and a choice at a stage not offered are refused and change nothing; a save
 ##        with a bad state or an unknown line is refused
+##   SE10 burnt roofs are not the town's fall; its new masters are (planted: `ruined` as it was)
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
 const SL := preload("res://tests/stories/test_story_lines.gd")
@@ -312,6 +313,8 @@ func _run() -> void:
 			and end_state == ("met" if how == "met" else "passed") and talk == 2 and ew.drain(0).filter(func(o: Dictionary) -> bool: return String(o["line"]) == "past").is_empty()
 	_gate("SE6d", word_ok, "a week on somebody has a word, once, for three weeks; the dead have none; a year on it is talk", said)
 
+	_fallen(snap)
+
 	# ---- SE7 save and load through the session
 	var se := StoryEngine.of(s)
 	se.join(0)
@@ -350,6 +353,47 @@ func _run() -> void:
 	_gate("SE9", not bool(forged.get("ok", true)) and not bool(wrong.get("ok", true)) and ea.digest() == before and not bool(rb.get("ok", true)) and not bool(rb2.get("ok", true)),
 		"planted: a forged choice, a choice from another stage, a bad state and an unknown line are refused; nothing moves", "%s %s %s" % [str(forged), str(rb), str(rb2)])
 	_end(s)
+
+
+## SE10: nine roofs of his town burn: no story takes that for its fall. Others are its masters: the lines that tell of a fall answer; those
+## that tell of the enemy in it only when it is the enemy. Planted: the burnt roofs as it was.
+func _fallen(snap: Dictionary) -> void:
+	var wrong: Array = []
+	var seen := 0
+	var planted := 0
+	for lid: String in StoryEngine.line_ids():
+		var rules: Array = (StoryEngine.line(lid).get("adapt", []) as Array).filter(func(a: Dictionary) -> bool: return String(a["when"]) == "town_fallen")
+		if rules.is_empty():
+			continue
+		seen += 1
+		var by_enemy := String((rules[0] as Dictionary).get("by", "")) == "enemy"
+		for how: String in ["roofs", "roofs_planted", "enemy", "other"]:
+			var e := StoryEngine.new()
+			e.join(0)
+			e.advance(snap)
+			var cast := e.cast_line(snap, lid)
+			var run := {"line": lid, "state": "active", "stage": String(StoryEngine.line(lid)["start"]), "cast": cast, "stage_day": -1, "clock_due": -1, "history": [], "notes": [],
+				"world": e._watch_state(snap, cast)}
+			e.runs(0)[lid] = run
+			var enemy := int((run["world"] as Dictionary)["enemy"])
+			if how == "enemy" and enemy == 0:
+				continue
+			var now: Dictionary = snap.duplicate(true)
+			now.erase("_by_id")
+			var home: Dictionary = (now["settlements"] as Dictionary)[int(now["home"])]
+			if how.begins_with("roofs"):
+				home["ruined"] = 9
+			else:
+				home["owner"] = enemy if how == "enemy" else 987654321
+			StoryEngine.planted_burnt_roofs = how == "roofs_planted"
+			e._watch(now, 0, run, int(snap["day"]) + 1)
+			StoryEngine.planted_burnt_roofs = false
+			var told := String(run["state"]) != "active" or String(run["stage"]) != String(StoryEngine.line(lid)["start"]) or not (run["notes"] as Array).is_empty()
+			if how == "roofs_planted":
+				planted += int(told)
+			elif told != (how == "enemy" or (how == "other" and not by_enemy)):
+				wrong.append([lid, how, told, run["state"]])
+	_gate("SE10", seen >= 10 and wrong.is_empty() and planted == seen, "a burnt roof is no conquest; a town's fall is, and the enemy's only by the enemy (planted: %d of %d ended by a fire)" % [planted, seen], wrong)
 
 
 func _end(s: ValleySession) -> void:

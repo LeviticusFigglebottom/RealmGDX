@@ -1413,6 +1413,7 @@ $godotSuites = @(
     @{ Name = "test_goal_plate"; Script = "res://ui/tests/test_goal_plate.gd" },
     @{ Name = "test_no_template_words"; Script = "res://tests/ui/test_no_template_words.gd" },
     @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
+    @{ Name = "test_card_words"; Script = "res://tests/ui/test_card_words.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
     # Cloud Z, AUDIT_6 no. 5: "A Land at War" names its war: the goal, a notice, and people of the town in their talk (4 min).

@@ -42,10 +42,13 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}
-	if String(e.get("situation_kind", "")) == "shortage" and int(e.get("settlement_id", 0)) != int(s.active_settlement_id):
-		var b := s.quest_board
-		if b != null and b.roads_shut and ValleyQuestBoard.wants_grain(s.quest_director.get_quest(qid)):
-			return {"at": _ground(lv, ValleyDeeds.GRANARY_POS)}         # the carters load there
+	match ValleyCarters.step(s, slot, e):
+		"buy":                                                           # a stall that is kept; by night there is none, and the line says by day
+			return {"stall": "grain", "why": "shut"}                         # (QuestGoal looks for it)
+		"give":                                                          # the carters load there
+			return {"at": _ground(lv, ValleyDeeds.GRANARY_POS)}
+		"rolls":
+			return {"at": {}, "why": "waits"}
 	return {}
 
 

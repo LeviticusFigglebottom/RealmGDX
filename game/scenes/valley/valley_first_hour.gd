@@ -671,6 +671,9 @@ func goal() -> String:
 			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:
 				var now := ((s as Object).get(&"quest_board") as ValleyQuestBoard).errand_book().line_now(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
 				obj = _QuestGoal.Where.said(host, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX), now if now != "" else obj)
+			elif s is ValleySession:
+				var grain := ValleyCarters.line_now(s as ValleySession, slot, e)      # grain for another town: one step at a time
+				obj = grain if grain != "" else obj
 			if obj == "":
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):

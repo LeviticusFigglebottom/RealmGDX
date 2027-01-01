@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-director-prose/1",
  "theme": "fantasy",
- "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32). organic_resolution: the cause line of a quest the world settled alone, per situation kind ('_' for any other; %s is ' in <place>' or ''). bindings.official_fallback: the official named when the quest nouns have none. site_outskirts / site_wolf_ridge: the #site# binding of a threat quest (%s is the place), the second for the wolf threat (finding 55).",
+ "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32). organic_resolution: the cause line of a quest the world settled alone, per situation kind ('_' for any other; %s is ' in <place>' or ''). failed_resolution: the same for one whose time ran out; it stands on the card. bindings.official_fallback: the official named when the quest nouns have none. site_outskirts / site_wolf_ridge: the #site# binding of a threat quest (%s is the place), the second for the wolf threat (finding 55).",
  "complication_titles": {
   "shortage:feud": "Accusations of Hoarding",
   "shortage:heresy": "Doomsday Preacher",
@@ -77,12 +77,21 @@
   "site_wolf_ridge": "The Wolf Ridge above %s"
  },
  "organic_resolution": {
-  "missing_person": "Resolved organically%s — the missing person was found or returned home without player intervention",
-  "shortage": "Resolved organically%s — local trade or stores eased the shortage without player intervention",
-  "threat": "Resolved organically%s — the local watch or shifting conditions ended the threat without player intervention",
-  "feud": "Resolved organically%s — the feuding households settled or parted ways without player intervention",
-  "debt": "Resolved organically%s — the debt was cleared or forgiven without player intervention",
-  "caravan_missing": "Resolved organically%s — the overdue wagons reached safety without player intervention",
-  "_": "Resolved organically%s without player intervention"
+  "missing_person": "Whoever was missing%s came home, or was found by their own people.",
+  "shortage": "The stores%s filled again without you.",
+  "threat": "The watch%s dealt with the danger itself.",
+  "feud": "The two houses%s settled it between them.",
+  "debt": "The debt%s was paid or forgiven.",
+  "caravan_missing": "The late wagons%s came in by themselves.",
+  "_": "It was settled%s without you."
+ },
+ "failed_resolution": {
+  "missing_person": "Nobody found the one who was missing%s in time.",
+  "shortage": "What was asked for%s did not come in time.",
+  "threat": "Nobody dealt with the danger%s in time.",
+  "feud": "The quarrel%s has gone past mending.",
+  "debt": "The day of the debt%s has passed, and nobody had settled it.",
+  "caravan_missing": "Nobody brought the late wagons%s in, and they were given up.",
+  "_": "The time for it%s has run out."
  }
 }

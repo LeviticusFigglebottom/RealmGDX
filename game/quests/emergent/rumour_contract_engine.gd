@@ -766,7 +766,7 @@ func _pick_chronicle_anchor(
 						"source_event_id": int(sit.get("event", 0)),
 						"source_situation_id": int(sit.get("id", 0)),
 						"source_kind": "chronicle_situation:" + sk,
-						"source_summary": ChronicleFormat.format_why_line(trigger_txt),
+						"source_summary": ChronicleFormat.told(trigger_txt),
 						"pressure_score": 850 + int(round(float(sit.get("urgency", 0.5)) * 400.0)),
 					}
 
@@ -819,7 +819,7 @@ func _pick_chronicle_anchor(
 		var car_hint := " (%d active convoys on regional roads)" % ch_caravans.size() if archetype == "caravan_relief" and not ch_caravans.is_empty() else ""
 		src_txt = "Rising local unrest in %s%s" % [String((settlements[best_sid] as Dictionary)["name"]), car_hint]
 	else:
-		src_txt = ChronicleFormat.format_why_line(src_txt)
+		src_txt = ChronicleFormat.told(src_txt)
 
 	return {
 		"settlement_id": best_sid,

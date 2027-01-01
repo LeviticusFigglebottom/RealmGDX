@@ -334,6 +334,44 @@ func _pleas() -> Array:
 	return wrong
 
 
+## QW4: a want of grain of another town, step by step, with the roads shut and open: the stall, the granary's carters, and nothing while a
+## cart has it; the line names one place. Planted: one sentence for all, and no mark.
+func _grain(barn: Vector3) -> void:
+	var s := v.session
+	var ql := s.quest_log
+	ql.pin_quest(0, "t_far")
+	var keeper := _agent("maelis_coin")
+	var places := (v.ai_director.residents as ValleyResidents).places
+	keeper.pos = places.ground(places.anchor("market", "stall_vendor", 2))
+	keeper.activity = "stall_front"
+	keeper.phase = ValleyResidents.PH_AT
+	v.remove_meta(&"goal_stalls_seen")
+	v.remove_meta(&"goal_stall")
+	var out: Array = []
+	var had := s.deeds.pack_grain(0)
+	s.surfaces.credit_goods(0, &"grain", -had)
+	for shut: bool in [true, false]:
+		s.quest_board.roads_shut = shut
+		var buy := [_at("t_far"), _line()]
+		s.surfaces.credit_goods(0, &"grain", 3)
+		var give := [_at("t_far"), _line()]
+		s.surfaces.credit_goods(0, &"grain", -3)
+		var carts := GrainCarts.of(s)
+		carts.send(1, 0, {"settlement_id": int(_entry("t_far")["settlement_id"]), "name": "There"}, 3, {}, 6.0, 0, 0.0)
+		var rolls := [Goal.goal(v, 0).is_empty(), Where.why_none(v, 0, _entry("t_far")), _line()]
+		carts.loads.pop_back()
+		var stall: Vector3 = (v.call(&"_deeds_presenter") as ValleyDeedsPresenter).stall_front_at(2, 0.0)
+		u.check(Goal._flat2(buy[0], stall) < 0.1 and String(buy[1]).contains("stall") and not String(buy[1]).contains("granary") and Goal._flat2(give[0], barn) < 0.1
+			and String(give[1]).contains("granary") and not String(give[1]).contains("market") and rolls[0] and rolls[1] == "waits" and String(rolls[2]).contains("on the road"),
+			"QW4 another town's, the roads %s: the stall, then the carters at the granary, then no mark and it says why" % ("shut" if shut else "open"), [buy, give, rolls])
+		ValleyCarters.planted_no_step = true
+		out.append(Goal.goal(v, 0).is_empty())
+		ValleyCarters.planted_no_step = false
+	s.surfaces.credit_goods(0, &"grain", had)
+	s.quest_board.roads_shut = true
+	u.check(out == [true, true], "QW4 planted: no step, no mark", out)
+
+
 func _go() -> void:
 	u = U.new("quest_where")
 	await _boot()
@@ -377,8 +415,7 @@ func _go() -> void:
 		s.quest_log.accept_quest(0, far, 0)
 	var shut := s.quest_board.roads_shut
 	s.quest_board.roads_shut = true
-	var f := _at("t_far")
-	u.check(Vector2(f.x - barn.x, f.z - barn.z).length() < 0.1, "QW4 another town's, the roads shut: the carters at the granary", f)
+	_grain(barn)
 	s.quest_log.accept_quest(0, _quest("t_far_feud", "feud", home + 1), 0)
 	u.check(not _at("t_far_feud").is_finite() and Where.why_none(v, 0, _entry("t_far_feud")) == "no_way", "QW4 a matter no road leads to has no mark, and it is said why")
 	s.quest_board.roads_shut = shut

@@ -84,5 +84,14 @@
   "debt": "Settled by the band itself%s",
   "caravan_missing": "Settled by the band itself%s",
   "_": "Settled by the band itself%s"
+ },
+ "failed_resolution": {
+  "missing_person": "Nobody found the one who was missing%s in time.",
+  "shortage": "The food that was asked for%s did not come in time.",
+  "threat": "Nobody drove the danger%s off in time.",
+  "feud": "The quarrel%s has gone past mending.",
+  "debt": "The day of the debt%s has passed, and nobody had settled it.",
+  "caravan_missing": "Nobody brought the late carriers%s in, and they were given up.",
+  "_": "The time for it%s has run out."
  }
 }

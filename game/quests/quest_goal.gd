@@ -161,6 +161,8 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 				return _at(w, ValleyStories.anchor_pos(String(m["at"])))
 		return {}
 	var mine := Where.of(lv, slot, e)              # pleas, residents' errands, one person's work, grain by cart, the watch's shift
+	if mine.has("stall"):
+		return _stall(lv, slot, String(mine["stall"]))
 	if mine.has("at"):
 		return mine["at"]
 	var sid := int(e.get("settlement_id", 0))

@@ -252,6 +252,29 @@ static func way_words(roads_shut: bool) -> String:
 	return GrainCarts.word("notice_way" if roads_shut else "notice_way_open")
 
 
+static var planted_no_step := false      # tests: as it was, one sentence with three places in it, and no mark while the roads are open
+
+
+## What is next for whoever has taken a want of grain of another town: "buy" (he carries none), "give" (he does), "rolls" (a cart has it),
+## "" when the entry is none of these, or he stands in that town: there the talk takes it.
+static func step(s: ValleySession, slot: int, e: Dictionary) -> String:
+	if planted_no_step or s == null or s.quest_board == null or s.deeds == null or String(e.get("situation_kind", "")) != "shortage":
+		return ""
+	var sid := int(e.get("settlement_id", 0))
+	if sid == int(s.active_settlement_id) or not ValleyQuestBoard.wants_grain(s.quest_director.get_quest(String(e.get("quest_id", "")))):
+		return ""
+	if s.deeds.pack_grain(slot) > 0:
+		return "give"
+	var g := GrainCarts.of(s)
+	return "rolls" if g != null and g.loads.any(func(l: Dictionary) -> bool: return int(l["slot"]) == slot and int(l["sid"]) == sid) else "buy"
+
+
+## The goal line of that step; "" : the journal's own.
+static func line_now(s: ValleySession, slot: int, e: Dictionary) -> String:
+	var st := step(s, slot, e)
+	return PleaBook.word("grain_" + st, {"town": s.settlement_name(int(e["settlement_id"]))}) if st != "" else ""
+
+
 # ------------------------------------------------------------------ brought by his own hand (another town's talk)
 
 static func _brings(lv: Node, slot: int, sid: int) -> bool:
