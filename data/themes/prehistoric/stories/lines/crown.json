@@ -73,6 +73,7 @@
       "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the thorn, with the air of somebody giving away a hut. \"Going up to the stones? They all come by here. One came down before the new moon with a black eye and a better spear.\" The top terrace is burned black. {farmer} sits down facing it, with a digging stick and a fat-lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
       "task": "ask {farmer} for a dry place to sleep",
       "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
+      "because": {"hand": "They say round the fires that {claimant}'s smoke has been seen by the standing stones, and {hand} wants you to go and look. It is a long way up. {farmer}, on the terraces, knows a dry place to sleep."},
       "choices": {
         "sit": {"text": "Sit up with {farmer}.",
                 "hint": "No sleep before the hills. Every hearth on the terraces will hear that somebody did.",
@@ -95,7 +96,7 @@
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A welcome-gift. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's grandmother held the staff, and the elders sang it to my line. Then they sang it to a gentle fool instead, because gentle is easy. Now {raiders} burn our camps and the fool sends words. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
-    "because": {"hand": "They say round the fires that {claimant}'s smoke has been seen by the standing stones. Go and look, and mind what you say there. {hand} is counting on you."},
+    "because": {"hedge": "They say round the fires that {claimant}'s smoke has been seen by the standing stones. Go and look, and mind what you say there. {hand} is counting on you."},
       "choices": {
         "join": {"text": "\"Yours. If you'll stop the raiders.\"",
                  "hint": "You join a plot against the chief. Plots end with someone put out in the cold, and they don't let go of you.",
