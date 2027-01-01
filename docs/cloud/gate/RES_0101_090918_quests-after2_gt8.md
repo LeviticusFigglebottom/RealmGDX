@@ -1,4 +1,4 @@
-# Result 0101_090918_quests-after2_gt8 (part, 2 to come, 09:20 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (part, 1 to come, 09:25 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_every_script_loads | **FAIL** | 1 | 138 | 2 | 0 |
 | test_one_truth_mended | **FAIL** | 1 | 165 | 0 | 1 |
 | test_orientation_line_mended | **FAIL** | 1 | 51 | 0 | 0 |
+| test_orientation_live | PASS | 0 | 335 | 0 | 0 |
 | test_room_upstairs | PASS | 0 | 149 | 0 | 0 |
 
 **test_bed_at_the_bar** (rc=0, 125 s)
@@ -49,6 +50,10 @@ CHECK ok   WL09 and the wagon begins it all the same ["active", ["tally_first"]]
 CHECK FAIL WL11 untouched for a week it steps back; one word with Marta and it is there again [[false, true], true]
 CHECK ok   WL10 the evening he brought Wilkin home is his still, for three hours [[0, true], [179, true], [180, false]]
 TEST orientation_line FAIL (23 checks, 1 failed)
+```
+
+**test_orientation_live** (rc=0, 335 s)
+```
 ```
 
 **test_room_upstairs** (rc=0, 149 s)
