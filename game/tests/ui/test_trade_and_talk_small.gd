@@ -104,6 +104,7 @@ func _shop(keeper: String) -> void:
 		var what := (mine[0]["items"][0] as ItemModel).display_name
 		var before := _mine(w)
 		why += await _click(mine[0]["row"])
+		print("  SAYS %s '%s': button still %s, he says \"%s\" (seen %s), purse of the day %d, paid out %d, offer %s" % [tag, what, deal.disabled, w._line.text, w._line.is_visible_in_tree(), w.shop.day_purse(), w.shop.paid_today(), w.shop.offer(w.give, w.take)])
 		why += await _click(deal)
 		h.ok(why == "" and int(_mine(w).get(what, 0)) == int(before[what]) - 1, "%s '%s' is sold %s" % [tag, what, why])
 	var why2 := await _click(Mouse.way_out(w.win))
