@@ -8,6 +8,7 @@ taken by GT6: suites test_first_evening_hall, test_orientation_live, test_one_tr
 - OL1, after his promise: she has now [the teachers' row, a bed, goodbye], the test wants [a bed, goodbye], "and no small talk";
 - OL9, after he has refused: her kept rows are now two (the teachers, "I'll look for Wilkin after all."), the test wants the second alone.
 To be decided by QUESTS and SK: shall the question after teachers stand there already in the first evening, beside the bed, while Wilkin is out on the crag? If yes, the two rows of the test take it in; if no, `ways_marta` waits for the end of the line.
+It is SK's on purpose (`valley_ways.gd`, and 89ccb85866 has taught three neighbours' tests the row, test_first_evening_hall among them, green here): test_orientation_live was left out of those.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
