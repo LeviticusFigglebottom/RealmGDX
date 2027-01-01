@@ -3,6 +3,7 @@
 - **9 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 06:03 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_shoulder_closed, test_arm_clear, test_figures, test_every_script_loads.** What is not named here is free.
+Red twice: test_cloak_under_board CB1 (rolls, with the heater and the kite shield) and test_cloak_falls CF7 (two rows, walk), the same rows as before the join (7d94d2f10c). test_gear_on_back is green here and on 84575e1607.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
