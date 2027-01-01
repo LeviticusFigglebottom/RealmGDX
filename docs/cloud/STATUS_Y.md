@@ -1,6 +1,6 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-## HANDOFF, 1 January 2027, 13:40 UTC. Newest; it wins over everything below
+## HANDOFF, 1 January 2027, 13:20 UTC. Newest; it wins over everything below
 ### READY for the batch after: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
 **88 of 88 kinds of place have a moment.** In one tree: the 73, the last fifteen, NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the six great places, the wind stick, and `cloud-sk-after` as of c3bf45a37f. No C++ and no library of mine, no bake; no place, road or ground moves. Design and as built: `y/MOMENTS_5.md`; pictures: `y/moments/last15.jpg` (llvmpipe / NOT GPU-verified); `y/PLACES_TABLE.md` has all 88.
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | the stage: all 88, three tales, every end, a load | c8ce81e8bb | **2475/2475** |
 | the same, the fifteen and the waterhole / AU's six | 85d1be2f8a / 5a0e9d46a6 | 553/553 / 212/212 |
-| by keys from New Journey, seed 5: each of the fifteen, walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | my branch in the course of the day | **all fifteen whole**; in fourteen of them the next town asked and heard, for the sinkhole in its second tale |
+| by keys from New Journey, seed 5: each of the fifteen, walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | my branch in the course of the day | **all fifteen whole**; the sinkhole was walked in its second tale, and the ice cave is clean in its second (in its first two reds of the walkthrough, mended). The next town speaks of each |
 | second ends by keys: mine, sinkhole, lava tube, blight heart, cave mouth, geode, temple, ziggurat, ice cave, barrow | same | whole; crypt, ossuary, buried city: reached, the check of what stays is mended and runs again |
 | NATURE's ships on the join, both ends; waterhole, battlefield | same | 32/32, 32/32, 28/28 |
 | room before the mouths: 36 mouths, seeds 1, 5, 11 (`test_mouth_room`, new, in the list) | 4c72c5c01c | 10/10 |
