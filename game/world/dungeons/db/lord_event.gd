@@ -47,6 +47,12 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 			n = LordSluice.new()
 		"ship":
 			n = (load("res://world/dungeons/db/lord_ship.gd") as GDScript).new() as LordEvent
+		"blight":
+			n = (load("res://world/dungeons/db/lord_blight.gd") as GDScript).new() as LordEvent
+		"sheets":
+			n = (load("res://world/dungeons/db/lord_sheets.gd") as GDScript).new() as LordEvent
+		"writes":
+			n = (load("res://world/dungeons/db/lord_writes.gd") as GDScript).new() as LordEvent
 		"bier":
 			n = (load("res://world/dungeons/db/lord_bier.gd") as GDScript).new() as LordEvent
 	n.live = of_live
@@ -576,6 +582,19 @@ func _comes_to_it(rec: Dictionary, who: Dictionary, now: float) -> bool:
 	return _own_now(rec, who, now)
 
 
+## May he turn to a move of his own now? Between two strokes as well: toe to toe one wind-up follows on the last of the other, and who waited
+## for a moment without either never came to it.
+func _between(rec: Dictionary) -> bool:
+	return float(rec.hold_t) <= 0.0 and live.best.sim_time >= live.turns_until and (float(rec.reel_t) <= 0.0 or float(rec.reel_t) < 0.14 and String(rec.reel_kind) != "staggered")
+
+
+## ... and then his head is out of the stroke that was coming: else it fell without a sign when he was let go.
+func _leaves_it(rec: Dictionary) -> void:
+	rec.reel_t = 0.0
+	if (rec.ai as MonsterAI).state == &"telegraph":
+		(rec.ai as MonsterAI).call("_transition", &"stalk")
+
+
 ## He begins the move he owes. False: it is on its way by another road.
 func _own_now(rec: Dictionary, who: Dictionary, now: float) -> bool:
 	var own := String(live.fight.phase_row().own)
@@ -605,6 +624,26 @@ func _strikes_himself(rec: Dictionary, who: Dictionary, st: String) -> void:
 		rec["blow_knock"] = float(C.get("throws", 6.0))
 	live.best._blow(rec, who.actor as RigActor, float(((rec.ai as MonsterAI).species_data.get("stats", {}) as Dictionary).get("damage", 12.0)))
 	rec.erase("blow_knock")
+
+
+## The stroke that was on his body has fallen: what this part owes is counted, and one he was brought to himself he strikes himself.
+## (For a lord whose event has a tick of its own; `busy`: what is on him now is no stroke of his rounds.)
+func _lets_go(rec: Dictionary, who: Dictionary, busy := false) -> void:
+	var cur := String(live._cur.get("stroke", ""))
+	if busy:
+		_landing = ""
+	elif float(rec.hold_t) > 0.0 and cur != "":
+		_landing = cur
+	elif _landing != "" and float(rec.hold_t) <= 0.0:
+		var st := _landing
+		_landing = ""
+		if _forced:
+			rec["db_seated"] = false
+		if String(rec.reel_kind) != "staggered":
+			if _forced and not who.is_empty():
+				_strikes_himself(rec, who, st)
+			_saw(st)
+		_forced = false
 
 
 ## A blow of a hand's weapon did nothing to him (DungeonBestiary: `blocked`): it sparks and rings, and once it is said why.

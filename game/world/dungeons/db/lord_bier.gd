@@ -3,6 +3,8 @@ extends LordEvent
 ##   every bowl that burns is a ring he cannot come into; whoever stands in it is out of his reach
 ##   his bearers shy at its edge, and for that while he is open; then he leans out and sweeps the bowl out, low, past the bier's side: no
 ##   guard holds it, and whoever is behind the bowl or out of its reach is not touched. That bowl stays out
+##   the blade goes out over the bowl and comes back: one roll is not enough for it, the far side of the bowl is
+##   while his bearers stand firm they take the most of every blow (carried_k); leaning out, shying or struck off his feet he is open
 ##   when nobody draws him to a fire he goes to the nearest and sweeps it out by himself: the lights grow fewer
 ##   then he puts out the rest (LordBowls' dark), and they are kindled from the smallest to the tallest, as everywhere in that place
 ##   the last of them, or blows enough, and the bearers are bones: the bier comes down, and he fights on from where it lies, low
@@ -12,7 +14,7 @@ extends LordEvent
 
 const STROKE := "snuff"
 
-var doing := ""                          # "" | "go" | "shy" | "snuff"
+var doing := ""                          # "" | "go" | "shy" | "snuff" | "back"
 var bier_down := false
 var _at := -1                            # the bowl he is at
 var _floor := 0.0
@@ -73,6 +75,8 @@ func struck() -> void:
 		begin({})
 	if arriving == "up":
 		_until = minf(_until, live.best.sim_time + 0.4)
+	elif not bier_down and guard_k() < 1.0:
+		_say_hall("catch")
 
 
 func _free() -> void:
@@ -137,7 +141,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	if arriving != "":
 		return
 	_keeps_on(rec)
-	_lets_go(rec, who)
+	_lets_go(rec, who, doing != "")
 	if bier_down:
 		rec.cell = _rest
 		_far(rec, who, dt)
@@ -157,41 +161,28 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 		_does(rec, who, now, dt)
 		return
 	_pose(rec)
-	if who.is_empty() or not _can(rec):
+	if who.is_empty():
+		return
+	# at the edge of the light a man stands in they shy before anything else, as soon as his arm is down (else he only struck at the air there)
+	var i := light_at(live.best.world_to_cell((who.actor as Node3D).global_position)) if bool(live.fight.phase_row().get("light", false)) else -1
+	if i >= 0 and not planted_dark_bearers and float(rec.hold_t) <= 0.0 and String(rec.reel_kind) != "staggered" and light_at(rec.cell as Vector3, 1.9 / S) == i:
+		if light_at(rec.cell as Vector3, 0.9 / S) == i:
+			_shies(rec, i, now)
+		else:
+			rec.reel_t = 0.0
+			_goes_to(rec, i, now)                  # (the last steps to its edge: his arm would only meet the air from here)
+		return
+	if not _can(rec):
 		return
 	if not bool(live.fight.phase_row().get("light", false)):
 		_comes_to_it(rec, who, now)
-		return
-	var hero := live.best.world_to_cell((who.actor as Node3D).global_position)
-	var i := light_at(hero)
-	if i >= 0 and light_at(rec.cell as Vector3, 0.9 / S) == i:
-		_shies(rec, i, now)
 	elif now >= _next and _near_bowl(rec) >= 0 or _comes_to_it(rec, who, now):
 		if doing == "":
 			_goes_to(rec, _near_bowl(rec), now)
 
 
-## The stroke that was on his body has fallen: what this part owes is counted, and one he was brought to himself he strikes himself.
-func _lets_go(rec: Dictionary, who: Dictionary) -> void:
-	var cur := String(live._cur.get("stroke", ""))
-	if doing != "":
-		_landing = ""
-	elif float(rec.hold_t) > 0.0 and cur != "":
-		_landing = cur
-	elif _landing != "" and float(rec.hold_t) <= 0.0:
-		var st := _landing
-		_landing = ""
-		if _forced:
-			rec["db_seated"] = false
-		if String(rec.reel_kind) != "staggered":
-			if _forced and not who.is_empty():
-				_strikes_himself(rec, who, st)
-			_saw(st)
-		_forced = false
-
-
 func _can(rec: Dictionary) -> bool:
-	return float(rec.hold_t) <= 0.0 and float(rec.reel_t) <= 0.0 and (rec.ai as MonsterAI).state != &"telegraph" and live.best.sim_time >= live.turns_until
+	return _between(rec)
 
 
 ## What he owes in this part (LordEvent): a fire swept out. With none burning he owes nothing.
@@ -210,6 +201,7 @@ func _goes_to(rec: Dictionary, i: int, now: float) -> void:
 	if i < 0 or live.best.paths == null:
 		return
 	_at = i
+	_leaves_it(rec)
 	doing = "go"
 	_until = now + float(_snuff().get("go_s", 5.0))
 	var to := _bowls[i] + (((rec.cell as Vector3) - _bowls[i]) * Vector3(1, 0, 1)).normalized() * (_ring() + 6.0)
@@ -220,6 +212,7 @@ func _goes_to(rec: Dictionary, i: int, now: float) -> void:
 
 func _shies(rec: Dictionary, i: int, now: float) -> void:
 	_at = i
+	_leaves_it(rec)
 	doing = "shy"
 	var s := float(_snuff().get("shy_s", 1.7))
 	_until = now + s
@@ -249,14 +242,17 @@ func _snuff() -> Dictionary:
 
 func _does(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 	var b := live._bowls()
-	if String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0 or b == null or not b.burns(_at):      # struck out of it, or there is nothing left to put out
+	if String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0 or b == null or doing != "back" and not b.burns(_at):      # struck out of it, or there is nothing left to put out
 		_lets_be(rec)
 		return
 	match doing:
 		"go":
 			_pose(rec)
 			if light_at(rec.cell as Vector3, 0.9 / S) == _at:
-				_sweeps(rec, now)
+				if not who.is_empty() and light_at(live.best.world_to_cell((who.actor as Node3D).global_position)) == _at:
+					_shies(rec, _at, now)
+				else:
+					_sweeps(rec, now)
 			elif now >= _until:
 				_lets_be(rec)
 			else:
@@ -271,21 +267,33 @@ func _does(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 				return
 			b.put_out(_at)
 			_saw(STROKE)
-			for row: Dictionary in live.best._rows:
-				var a := row.get("actor") as RigActor
-				if a != null and is_instance_valid(a) and not a.is_down() and not bool(row.get("untouchable", false)):
-					_strikes_himself(rec, row, STROKE)
+			_hits_all(rec)
 			live._cue(live.fight.phase, "bowl_out")
 			_say_hall("bowl_out")
+			_wear(rec, "strike2", 0.55)
+			doing = "back"
+			_until = now + float(_snuff().get("back_s", 0.6))
+			rec.hold_t = float(_snuff().get("back_s", 0.6))
+			write()
+		"back":
+			if now < _until:
+				return
+			_hits_all(rec)
 			_lets_be(rec)
 			_wear(rec, "strike2", 0.55)
 			rec.reel_t = maxf(float(rec.reel_t), float(_snuff().get("open_s", 1.2)))
 			rec.reel_kind = "recover"
-			write()
+
+
+func _hits_all(rec: Dictionary) -> void:
+	for row: Dictionary in live.best._rows:
+		var a := row.get("actor") as RigActor
+		if a != null and is_instance_valid(a) and not a.is_down() and not bool(row.get("untouchable", false)):
+			_strikes_himself(rec, row, STROKE)
 
 
 func _lets_be(rec: Dictionary) -> void:
-	if doing in ["snuff", "shy"]:
+	if doing in ["snuff", "back", "shy"]:
 		rec.hold_t = 0.0
 	doing = ""
 	_at = -1
@@ -336,7 +344,12 @@ func _far(rec: Dictionary, who: Dictionary, dt: float) -> void:
 
 func guard_k() -> float:
 	var D: Dictionary = H.get("down", {})
-	return float(D.get("arm_k", 0.3)) if bier_down and _far_s > float(D.get("arm_s", 2.0)) else 1.0
+	if bier_down:
+		return float(D.get("arm_k", 0.3)) if _far_s > float(D.get("arm_s", 2.0)) else 1.0
+	if doing == "shy":                                     # (he sways and has to hold on: every blow finds him whole)
+		return float(_snuff().get("shy_k", 1.0))
+	var rec := live.boss_rec()
+	return 1.0 if arriving != "" or float(rec.reel_t) > 0.0 or float(rec.hold_t) > 0.0 else float(H.get("carried_k", 1.0))
 
 
 func ended(rec: Dictionary) -> void:

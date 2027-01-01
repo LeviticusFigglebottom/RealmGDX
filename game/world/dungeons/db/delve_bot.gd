@@ -610,6 +610,8 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 	var hall := bl.event.pieces
 	if _dirty:
 		_refresh()
+	if hall == null:
+		return _by_the_light(bl, by)
 	var b := bl.best
 	var me := b.world_to_cell(hero.global_position)
 	for f: Dictionary in hall.falls:
@@ -652,6 +654,56 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 		_waits_since = t if _waits_since < 0.0 or t - _waits_since > 6.0 else _waits_since
 		return skill.has("see_s") and t - _waits_since < 2.5      # (a person stands there a moment and looks; a bot without pauses goes on)
 	return _close_in(b.cell_to_world(goal), by)
+
+
+## The king who is carried (LordBier), met by one who has understood his bearers (skill `lures`): he stands in the light of a bowl until
+## they shy, strikes while they do, and has the bowl between himself and the blade when it is swept out. True while he walks or waits.
+func _by_the_light(bl: DbBossLive, by: float) -> bool:
+	if bool(skill.get("lures", false)) and bl.event.has_method(&"spares"):      # the source of the blight: past his pod, and off when it glows
+		var go := bl.event.cover(bl.best.world_to_cell(hero.global_position))
+		return go.is_finite() and go.distance_to(bl.best.world_to_cell(hero.global_position)) > 8.0 and _close_in(bl.best.cell_to_world(go), by)
+	if bl.event.has_method(&"hidden"):                 # the one under a sheet: who knows her goes for the one with the wreath; who does not guesses among them
+		if not bool(bl.event.call(&"hidden")) or bool(skill.get("lures", false)):
+			return false
+		var key := "sheet@%d_%d" % [int(bl.event.get(&"rose_n")), int(bl.event.get(&"found_n"))]
+		if not _read_room.has(key):
+			_read_room[key] = R.chance(1.0 / (1.0 + (bl.event.get(&"sheets") as Array).size()))
+		return not bool(_read_room[key])
+	if bl.event.has_method(&"to_blot"):                # the one who writes: two steps out of a line that runs (who reads the sign); who knows him goes for the line
+		var me_at := hero.global_position
+		if bool(bl.event.call(&"in_its_way", me_at)):
+			var l: Dictionary = (bl.event.get(&"lines") as Array).filter(func(x: Dictionary) -> bool: return x.state == "runs")[0]
+			var side := (l.dir as Vector3).cross(Vector3.UP)
+			return _reads("line@%d" % int(bl.event.get(&"_shown_own"))) and _close_in(me_at + side * (2.0 if (me_at - (l.at as Vector3)).dot(side) >= 0.0 else -2.0), by)
+		if not bool(skill.get("lures", false)):        # (who does not know it keeps off from what he cannot read, as from any lit sign)
+			return String(bl.event.get(&"doing")) in ["write", "stands", "close"] and _reads("writes@%d" % int(bl.event.get(&"_shown_own")))
+		var at: Vector3 = bl.event.call(&"to_blot", me_at)
+		return at.is_finite() and DbBossLive._flat(at, me_at) > 0.6 and _close_in(at, by * 1.5)
+	if not bool(skill.get("lures", false)) or not bl.event.has_method(&"light_at") or bl.event.arriving != "" or not bool(bl.fight.phase_row().get("light", false)):
+		return false
+	var b := bl.best
+	var me := b.world_to_cell(hero.global_position)
+	var rec := bl.boss_rec()
+	var doing := String(bl.event.get(&"doing"))
+	if doing == "shy" or (float(rec.reel_t) > 0.3 and doing == ""):
+		return false                                   # now he is open
+	var i := int(bl.event.get(&"_at")) if doing in ["go", "snuff", "back"] else int(bl.event.call(&"light_at", me, 1.0e6))
+	if i < 0:
+		return false
+	var bowl: Vector3 = (bl.event.get(&"_bowls") as Array)[i]
+	var off := (((rec.cell as Vector3) - bowl) * Vector3(1, 0, 1)).normalized()
+	if doing in ["snuff", "back"]:
+		if not _reads("snuff@%d" % i):
+			return false
+		off = -off * 28.0
+	elif doing == "go":
+		return false                                   # it is not he who draws him there
+	else:
+		off *= 18.0
+	var goal := bowl + off
+	if goal.distance_to(me) < 8.0:
+		return doing in ["snuff", "back"]
+	return _close_in(b.cell_to_world(goal), by * (1.5 if doing in ["snuff", "back"] else 1.0))
 
 
 var _waits_since := -1.0

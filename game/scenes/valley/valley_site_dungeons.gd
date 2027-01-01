@@ -683,6 +683,7 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	n.add_child(best)
 	best.pre_planned = prep.get("best_pre", {})
 	var t := Time.get_ticks_usec()
+	best.guests = (load("res://world/dungeons/db/lord_blight.gd") as GDScript).call(&"spares", site_for_slot(slot).get("plan", {}), prep.built)      # (what the blight's source sets on the floor)
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
 	for what: String in best.took:

@@ -153,7 +153,7 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		if r.is_empty() or String(info.get("attacker_id", "")) != bl.boss_id:
 			return
 		var from := maxf(float(r.get("windup_at", 0.0)), float(seen.turned))
-		(seen.tells as Array).append([String(r.get("tell", "")), snappedf(bl.best.sim_time - from, 0.01)])
+		(seen.tells as Array).append([String(r.get("tell", "")), snappedf(bl.best.sim_time - from, 0.01), String(r.get("stroke", ""))])
 		var res := String(info.get("result", ""))
 		seen.results[res] = int((seen.results as Dictionary).get(res, 0)) + 1
 		(seen.opens as Array).append([res, snappedf(float(r.reel_t), 0.01)]))
@@ -242,7 +242,7 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out["hero"] = bot._frac()
 	out["used"] = int(bot.out.supplies_used)
 	out["turned"] = bl.turned_n
-	if bl.event != null:
+	if bl.event != null and bl.event.pieces != null:
 		out["hall"] = bl.event.pieces.state.duplicate()
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)

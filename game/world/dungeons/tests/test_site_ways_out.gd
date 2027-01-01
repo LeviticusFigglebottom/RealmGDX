@@ -72,7 +72,7 @@ func _run() -> void:
 			var p: Dictionary = now[id]
 			if String(p.get("preset", "")) == "":
 				var type := String(p.mission.way_out.type)
-				var k := type if type in ["none", "barred"] else "its own"
+				var k := type if type in ["none", "barred", "bar"] else "its own"
 				count[k] = int(count.get(k, 0)) + 1
 				if k == "none" and bare.size() < 4 and not bare.has(p.kind):
 					bare[p.kind] = p
