@@ -244,9 +244,10 @@ func _hands(fronts: Dictionary, st: Dictionary) -> Dictionary:
 
 func _is_tool(t: StringName) -> bool:
 	var n := AiProps.make_prop(t)
-	if n != null:
-		n.free()
-	return n != null
+	if n == null:
+		return false
+	n.free()
+	return true
 
 
 func _run() -> void:
