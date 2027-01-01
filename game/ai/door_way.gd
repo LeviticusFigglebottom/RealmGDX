@@ -175,8 +175,21 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 		var back := through + room + 0.05 - (to2 - before).dot(inward)      # (and leaves it to the next)
 		if back > 0.0:
 			to2 += inward * minf(back, maxf(pace, deep - (to2 - before).dot(inward)))
+	if room > 0.0:
+		to2 += _tail_off(space, f, to2, y).limit_length(maxf(pace, 1.5 * dt))
 	var on_to := walled(space, a, to2, y, HALF_M + room * 0.6)
 	return Vector3(on_to.x, pos.y, on_to.y)
+
+
+## How far a beast at `p` has to step off, so that its hind end is in no wall, chest or stair behind it.
+static func _tail_off(space: PhysicsDirectSpaceState3D, f: Dictionary, p: Vector2, y: float) -> Vector2:
+	var back := -Vector2(sin(float(f["yaw"])), cos(float(f["yaw"]))) * (LONG_M + 0.1)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.7, p.y), Vector3(p.x + back.x, y + 0.7, p.y + back.y), HitSweeper.WORLD_LAYER))
+	if hit.is_empty():
+		return Vector2.ZERO
+	var n := Vector2(hit["normal"].x, hit["normal"].z).normalized()
+	var deep := p + back - Vector2(hit["position"].x, hit["position"].z)
+	return n * maxf(0.0, -deep.dot(n))
 
 
 ## Nobody but `id` is in the doorway of the house at `c`.

@@ -128,7 +128,10 @@ func _walls(who: Array) -> void:
 		in_windup[f["id"]] = wind
 		if f.has("role"):
 			var mid := (f["pos"] as Vector3) + Vector3(0, 0.75, 0)
-			hind_in += int(not sp.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid - Vector3(sin(float(f["yaw"])), 0, cos(float(f["yaw"]))) * 0.55, HitSweeper.WORLD_LAYER)).is_empty())
+			var tail := sp.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid - Vector3(sin(float(f["yaw"])), 0, cos(float(f["yaw"]))) * 0.55, HitSweeper.WORLD_LAYER))
+			hind_in += int(not tail.is_empty())
+			if not tail.is_empty() and hind_in % 100 == 1:
+				print("      a hind end in the wall: %s %s at %s, yaw %.2f, in by %.2f m; inside %s, waits %s" % [f["id"], f["state"], f["pos"], float(f["yaw"]), 0.55 - mid.distance_to(tail["position"]), WalkRound.of(f).through != Vector2.INF, f.has("door_wait")])
 
 
 func _house(who: Array) -> void:
