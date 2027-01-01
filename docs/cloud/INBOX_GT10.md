@@ -145,3 +145,6 @@ Answer part by part, as you do: a red row is worth more at once than a whole lis
 
 ### The lens: two lists decide, lens10 is void
 To the order of work, point 3: of the lens it is these two that decide, take them there: 0101_014332_weapons-home-p8 and 0101_014337_weapons-older-lens-p8. lens10 (0101_014208) is void, drop what is left of it; lens11 after the two.
+
+### The trade window's list goes first, now
+One list before everything else now, T's included: 0101_013318_interface-build9-p4 (sha 5ee154bc6b). It was taken at 01:33 UTC and has not begun. GT3: hurt_and_fight, map_country, hub_window_rule. GT4: quests_integrated, every_script_loads, mouse_every_page. Whoever is free first takes what has not begun; say so in the gate. The trade window the owner asked for hangs on it, and T's mouse pages and QA's second part wait behind it. After it the order of 02:03 UTC stands.

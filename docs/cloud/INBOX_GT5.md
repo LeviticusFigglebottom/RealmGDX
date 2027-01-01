@@ -201,3 +201,6 @@ ORDER OF WORK until Z has named the head, for all of you:
 3. Then weapons-lens11-p8 (its trace and the same walk on the older code are wanted soon).
 4. Everything else waits: sk-ways, nature, slopes, worldgen-u2 to u5, u-after, au-b12, mq-large, t-chance, motion-cloak11. Nobody need ask why theirs is slow; this is why.
 Answer part by part, as you do: a red row is worth more at once than a whole list later. No limit is raised and nothing is left out to go faster.
+
+### The trade window's list goes first, now
+One list before everything else now, T's included: 0101_013318_interface-build9-p4 (sha 5ee154bc6b). It was taken at 01:33 UTC and has not begun. GT3: hurt_and_fight, map_country, hub_window_rule. GT4: quests_integrated, every_script_loads, mouse_every_page. Whoever is free first takes what has not begun; say so in the gate. The trade window the owner asked for hangs on it, and T's mouse pages and QA's second part wait behind it. After it the order of 02:03 UTC stands.
