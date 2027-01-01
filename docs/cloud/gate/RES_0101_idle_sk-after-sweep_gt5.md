@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:11 UTC, by GT5; 37 of 59)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:12 UTC, by GT5; 38 of 59)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -41,8 +41,9 @@
 | test_structure_registry_132 | PASS | 220 | 3.7 | 0 | 2 |
 | test_tannery_saddlery_integrated | PASS | 87 | 3.7 | 0 | 0 |
 | test_terrain_streamer_integrated | PASS | 81 | 4.4 | 0 | 0 |
+| test_stalls_open | **no end** (cut at 1800 s) | 1800 | 5.3 | 0 | 0 |
 
-Still to come: test_save_memory_again, test_stalls_open, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_save_memory_again, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
@@ -118,6 +119,15 @@ FAIL [HOST] ENVOY: their envoy walks up to the ruler, and the interact key opens
 FAIL SW4 planted: without the peace the pack is on him, and the key says nothing  [[false, [34.6, 37.8, 28.4], "[@interact] Stand still among the stones"]]
 FAIL SW3 once it is held the pack minds its den again  [[false, [36.0, 36.5, 26.7]]]
 PASS SW5 0 SCRIPT ERROR  [[]]
+```
+
+### test_stalls_open: failing lines
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timber_yard, 13 buildings, fenfolk, mixed_forest
+region settlement hamlet_2 "Evilmund" at (500, 180): iron, street round forge_yard, 28 buildings, clanfolk, fen
+region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_square, 27 buildings, clanfolk, mixed_forest
 ```
 
 ## Notes
