@@ -1,4 +1,3 @@
-class_name HeroPageModel
 extends RefCounted
 ## The Character page's first leaf, "You": what stands beside the hero, for every life alike (a newcomer with a purse, a merchant with two
 ## shops, a ruler with thirty holdings). Headless; the page draws it. Every line is asked of the running game at the moment it is read, and a

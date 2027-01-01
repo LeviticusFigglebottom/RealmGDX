@@ -6,6 +6,7 @@ extends SceneTree
 ##   HP4  a line that only counts noughts is not said; one with a number in it is
 ## Run: godot --headless --path game --script res://tests/ui/test_hero_page.gd
 
+const HeroPageModel := preload("res://ui/models/hero_page_model.gd")
 const Page := preload("res://ui/screens_m7/character_screen.gd")
 var fails := 0
 
