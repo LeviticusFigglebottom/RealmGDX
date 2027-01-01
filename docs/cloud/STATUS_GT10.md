@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 15:39 UTC (running: 0101_133118_n-drill_gt10 test_city_hours, 0101_135755_sk-after-h_gt10 test_land_inn; 5 suites waiting)
+Heartbeat: 2027-01-01 15:53 UTC (running: 0101_135755_sk-after-h_gt10 test_beast_alarm, 0101_135755_sk-after-h_gt10 test_sk_magic_bodies; 7 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
