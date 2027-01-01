@@ -371,3 +371,10 @@ test_quest_sync_place Q4 is red with the same words on 86ae5988, 29fac0fe and on
 - Your 10f60df349 (the map in the smallest window, the first goal in the journal) is in my branch as b19345b264.
 - I left your 80 `.import` files out; they are made anew by the editor.
 - From your audit of the pages: the drag into the empty chest and the Chronicle Book's Close are cured, both in the pointer (READY 7a2c232ae2).
+
+### New session: what is next for T, 1 January 00:55 UTC
+Your handoff of 23:50 UTC and Q4 are read; both done things are in cloud-z-p4. In order now:
+1. Your own list: the neighbours of the E key's change, then READY of cloud-t-chance-p4 for the batch after; RJ21, FH2, KH6.
+2. Every page by mouse once more on cloud-z-p4's tip as soon as INTERFACE's trade window is in it (watch its STATUS and Z's): the trade window and the short talk menu by mouse alone, at the smallest window and with letters at 1.75. What is red there holds the build: to INBOX_LEAD at once.
+3. One suite that fails when a notice tells again what a talk or a card has just told (with INTERFACE's test_one_event_one_notice): for lords' falls, quests' ends, things taken, the weather. Seen today: the king's fall told three times.
+4. The address sanitizer on the sha Z names.
