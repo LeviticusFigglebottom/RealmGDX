@@ -1,0 +1,513 @@
+extends "res://tests/qa/pt15/qa_first2h.gd"
+## Cloud SK, the lead's order of 31 December ("your next work", 1): a newcomer who wants to fight in one way, from New Journey, by keys.
+## He knows nothing the screen has not told him. He reads everything; a sentence, a row of a talk, a prompt or a card's button that has a
+## word of his way in it is what he follows, first of all. Else he goes where the goal line sends him, and then talks to whoever is near.
+##   want=mage|archer|thief  start=blade|bow|staff|hybrid  seed=N  minutes=N (of play)  way=guided|sandbox
+## Written down, each with its minute of play:
+##   [way]    a new text with a word of his way: where he read it and what it was
+##   [did]    a row or button of his way that he pressed, and what changed (arms, spells, schools, skills, purse)
+##   [dead]   a row or button of his way that was shut, with its reason
+##   [table]  at the end: the first time for each of the things the lead asks for
+## Needs QA's drivers (claude/cloud-qa-p4b: pt2, pt6, pt10, pt12, pt15) beside it.
+
+const WORDS := {
+	"mage": ["spell", "magic", "staff", "the schools", "wise-woman", "writing table", "casting", "to cast", "flame", "frost", "sorcer", "witch"],
+	"archer": ["bow", "arrow", "archer", "hunt", "fletch", "quiver", "shoot", "deer", "boar"],
+	"thief": ["lock", "purse", "steal", "lift ", "crouch", "thief", "thieves", "fence", "hooded", "light finger", "pocket", "sneak", "burgl", "unseen"],
+}
+const NOT := {"archer": ["elbow", "rainbow", "bowl", "bows ", "bow his", "bow her", "sun hunt"], "mage": ["flagstaff", "staffed", "spelled", "inflame"], "thief": ["clock", "o'clock", "blocks", "block", "flock", "your purse", "locked in for", "a lift", "fenced", "purse:"]}
+const ASKS := ["could teach me something"]          # whoever wants to learn a way presses this, whatever his way is called
+const NO := ["sooner not", "another time", "goodbye", "farewell", "ask about something", "later", "heard any", "tell me about", "small talk", "weather", "rulers here",
+	"gone wrong", "how are things", "trade did you", "(charm)", "(bribe)", "(threaten)", "what do they say", "how's trade"]
+const J := preload("res://tests/sk/sk_magic_journey.gd")
+const NEVER := ["attack", "burn", "threat", "bribe", "report", "quit", "main menu", "abandon", "set aside"]
+
+var want := "mage"
+var start := "blade"
+var seed_ := 1
+var firsts := {}                   # what -> "mm:ss (clock)": the first time
+var seen_way := {}
+var pressed_way := {}
+var was := {}
+var named_people := {}             # full name -> the sentence that sent him
+var spoken := {}
+
+
+func mm() -> String:
+	var s := int(wall())
+	return "%02d:%02d" % [s / 60, s % 60]
+
+
+func first(what: String, how := "") -> void:
+	if not firsts.has(what):
+		firsts[what] = "%s (%s) %s" % [mm(), p.clock_str() if p.v != null else "before the journey", how]
+		print("[first] %s | %s | %s" % [mm(), what, how])
+
+
+func mine(x: String) -> bool:
+	var low := " " + x.to_lower() + " "
+	for n: String in NOT.get(want, []):
+		low = low.replace(n, " ")
+	if ASKS.any(func(w: String) -> bool: return low.contains(w)):
+		return true
+	return (WORDS[want] as Array).any(func(w: String) -> bool: return low.contains(w))
+
+
+func keep(how: String) -> int:
+	for x: String in on_screen() + p.toasts.map(func(z: Dictionary) -> String: return String(z.text)) + [p.hud_prompt()]:
+		if x.length() > 3 and not seen_way.has(x) and mine(x):
+			seen_way[x] = how
+			print("[way] %s | %s | %s | %s" % [mm(), p.clock_str(), how, x.left(420)])
+			first("reads of it for the first time", "%s: %s" % [how, x.left(160)])
+			if not names_.is_empty():
+				for nm: String in names_:
+					if Array(nm.split(" ")).any(func(part: String) -> bool: return part.length() > 3 and not part in ["Matron", "Warden", "Broker", "Factor", "Clerk", "Captain", "Sergeant", "Mistress", "Sister", "Mastersmith", "Caravaner", "Barrow", "Watchman"] and x.contains(part)):
+						named_people[nm] = x
+	return super.keep(how)
+
+
+## His arms, his spells and what he can do: what makes him fight another way.
+func able() -> Dictionary:
+	var out := {}
+	var lv := p.v
+	var c := SpellCraft.of(lv.session)
+	if c != null:
+		out["schools"] = ",".join(PackedStringArray(c.known(0, "schools")))
+		out["forms"] = ",".join(PackedStringArray(c.known(0, "forms")))
+		out["licence"] = c.licensed(0)
+	var led := p.ledger()
+	var arms := []
+	for it: Variant in p.items():
+		var low := String(it).to_lower()
+		if ["bow", "staff", "sword", "dagger", "pick", "axe", "javelin", "knife", "arrow"].any(func(w: String) -> bool: return low.contains(w)):
+			arms.append("%s x%s" % [it, p.items()[it]])
+	arms.sort()
+	out["arms"] = ", ".join(PackedStringArray(arms))
+	var b := LoreSk.book(lv.session)
+	if b != null and b.has_slot(0):
+		for s: String in ["elements", "mysteries", "ranged", "short", "roguery", "scouting", "blade"]:
+			out[s] = b.level(0, s)
+	out["purse"] = p.purse()
+	return out
+
+
+func changed(how: String) -> void:
+	var now := able()
+	var d := PackedStringArray()
+	for k: String in now:
+		if was.get(k) != now[k]:
+			d.append("%s: %s -> %s" % [k, was.get(k, "-"), now[k]])
+	if not d.is_empty() and not was.is_empty():
+		print("[did] %s | %s | %s | %s" % [mm(), p.clock_str(), how, "; ".join(d)])
+		for k: String in ["schools", "forms", "arms", "licence"]:
+			if was.get(k) != now[k]:
+				first("something that changes how he fights", "%s (%s)" % [how, k])
+	was = now
+
+
+# ------------------------------------------------------------------ what he presses
+
+func buttons() -> Array:
+	return root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and b.text.strip_edges().length() > 2)
+
+
+## A page, card or talk is open: every row of his way, one after another, as deep as it goes.
+func read_open(where: String, sent := false) -> bool:
+	var did := false
+	for _k in 9:
+		keep(where)
+		var pick: Button = null
+		for b: Button in buttons():
+			var t := b.text.strip_edges().replace("\n", " ")
+			var low := t.to_lower()
+			var his := mine(t) or (sent and p.panel().contains("talk") and not NO.any(func(w: String) -> bool: return low.contains(w)))      # to whom he was sent he says what there is to say
+			if not his or NEVER.any(func(w: String) -> bool: return t.to_lower().contains(w)):
+				continue
+			if b.disabled:
+				if not pressed_way.has("x" + t):
+					pressed_way["x" + t] = true
+					print("[dead] %s | %s | shut: %s | %s" % [mm(), where, t.left(200), " / ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 12 and x != t)).left(500)])
+					first("a row of his way that is shut", "%s: %s" % [where, t.left(120)])
+				continue
+			if pressed_way.has(t):
+				continue
+			pick = b
+			pressed_way[t] = true
+			break
+		if pick == null:
+			break
+		var tx := pick.text.strip_edges().replace("\n", " ")
+		pick.pressed.emit()
+		await p.idle(1.2)
+		did = true
+		print("[did] %s | %s | presses '%s': %s" % [mm(), where, tx.left(160), " | ".join(on_screen()).left(700)])
+		first("a thing of his way he can press", "%s: %s" % [where, tx.left(120)])
+		changed("%s, '%s'" % [where, tx.left(80)])
+	return did
+
+
+## E on whoever or whatever stands before him.
+func use_here(why: String) -> void:
+	var pr := p.hud_prompt()
+	if pr == "":
+		return
+	await p.key("E")
+	await p.idle(1.2)
+	var w := "%s (%s)" % [pr.replace("[@interact] ", ""), why]
+	print("[meets] %s | %s | %s | %s" % [mm(), p.clock_str(), w, " | ".join(on_screen()).left(900)])
+	menu_()
+	var sent := named_people.keys().any(func(nm: String) -> bool: return pr.contains(nm.get_slice(" ", nm.get_slice_count(" ") - 1)) or " | ".join(on_screen()).contains(nm))
+	await read_open(w, sent)
+	await p.close_all()
+	await box_()
+	changed(w)
+
+
+## The box on its card: he goes by what each try tells him.
+func box_() -> void:
+	await p.idle(1.5)
+	var at := 2
+	for _k in 30:
+		var ids := Array(p.card_ids())
+		if not ids.has("try:0"):
+			return
+		await p.press_card("try:%d" % at)
+		await p.idle(0.6)
+		var tx := " ".join(PackedStringArray(on_screen()))
+		keep("the box")
+		at = clampi(at + (1 if tx.contains("to the right") else (-1 if tx.contains("to the left") else 0)), 0, 4) if tx.contains("to the right") or tx.contains("to the left") else 2
+	print("[did] %s | the box will not open" % mm())
+
+
+## What the goal line of his way asks of his hand.
+func way_goal(g: String) -> bool:
+	var at := goal_at()
+	if at == Vector3.INF or not (g.contains("Burn the straw") or g.contains("wounded stag")):
+		return false
+	print("[goal] %s | %s | '%s', %d m off" % [mm(), p.clock_str(), g, p.v.player_actor.global_position.distance_to(at)])
+	if in_hall():
+		await out_()
+	var left: float = await travel(at, 9.0, 600.0)
+	print("[did] %s | he stands %.0f m from it" % [mm(), left])
+	for k in 10:
+		at = goal_at()
+		if at == Vector3.INF or p.goal() != g:
+			break
+		if g.contains("Burn"):
+			await J.staff(self, p.v)
+			await J.ready(self, p.v, "Flame")
+			await J.look(self, p.v, at + Vector3.UP * 0.3)
+			await p.key("G")
+		else:
+			if p.v.player_actor.global_position.distance_to(at) > 15.0:
+				await p.walk_keys(at, 10.0, 12.0)
+			for q: int in range(1, 8):
+				var it: ItemModel = p.v.valley_gear.gear.item(int(p.v.valley_gear.gear.quick(q).get("item_id", 0)))
+				if it != null and GearCatalog.archetype_of(it) == "recurve_bow" and p.v._active_archetype() != "recurve_bow":
+					await J.press(self, QuickBar.action_of(q))
+					await p.idle(0.5)
+			await J.look(self, p.v, goal_at() + Vector3.UP * 0.8)
+			p.mouse(MOUSE_BUTTON_LEFT, true)
+			await p.idle(0.9)
+			if goal_at() != Vector3.INF:
+				await J.look(self, p.v, goal_at() + Vector3.UP * 0.8)
+			p.mouse(MOUSE_BUTTON_LEFT, false)
+		await p.idle(2.5)
+		keep("his own hand, try %d" % (k + 1))
+	print("[did] %s | %s | after it the goal is '%s'" % [mm(), p.clock_str(), p.goal()])
+	first("one thing of his way done by his own hand", g if p.goal() != g else "NOT DONE")
+	changed("his own hand")
+	return true
+
+
+func up_to(o: Dictionary) -> bool:
+	var id := str(o.id)
+	for _t in 4:
+		var at := where_now(id)
+		if at == Vector3.INF:
+			return false
+		await p.go(at, 1.5, true)
+		at = where_now(id)
+		if at != Vector3.INF and p.v.player_actor.global_position.distance_to(at) < 2.4:
+			p.look_at(at)
+			await p.idle(0.7)
+			return true
+	return false
+
+
+## Whom he looks for next: somebody a sentence of his way has named, else the nearest he has not spoken to today.
+func next_person() -> Dictionary:
+	var best := {}
+	var bd := INF
+	for o: Dictionary in folk_all():
+		if spoken.has(str(o.id)):
+			continue
+		var d := p.v.player_actor.global_position.distance_to(o.pos)
+		for nm: String in named_people:
+			if String(o.get("name", "")).contains(nm.get_slice(" ", nm.get_slice_count(" ") - 1)):
+				d -= 1000.0
+		if d < bd and d < 130.0:
+			bd = d
+			best = o
+	return best
+
+
+func pages() -> void:
+	for k: String in ["I", "K", "J", "M"]:
+		await p.key(k)
+		await p.idle(1.2)
+		var tx := on_screen()
+		print("[page] %s | %s | '%s': %d texts, %d buttons | %s" % [mm(), k, p.panel(), tx.size(), buttons().size(), " | ".join(tx).left(1500)])
+		keep("page " + k)
+		if k == "K":
+			for sub: String in ["Growth", "Skills"]:
+				for b: Button in buttons():
+					if b.text.strip_edges() == sub:
+						b.pressed.emit()
+						break
+				await p.idle(1.0)
+				tx = on_screen()
+				print("[page] %s | K, %s: %d texts, %d words, %d buttons (%d shut) | %s" % [mm(), sub, tx.size(), " ".join(tx).split(" ").size(), buttons().size(),
+					buttons().filter(func(b: Button) -> bool: return b.disabled).size(), " | ".join(tx).left(2600)])
+				keep("page K, " + sub)
+		await p.close_all()
+	var host: Variant = p.v.hud_orchestrator
+	if host != null:
+		await p.key("L")
+		await p.idle(1.2)
+		for b: Button in buttons():
+			if b.text.to_lower().contains("spell") or b.text.to_lower().contains("magic"):
+				b.pressed.emit()
+				await p.idle(1.0)
+				break
+		var tl := on_screen()
+		print("[page] %s | L, spells: %d texts, %d words, %d buttons (%d shut) | %s" % [mm(), tl.size(), " ".join(tl).split(" ").size(), buttons().size(),
+			buttons().filter(func(b: Button) -> bool: return b.disabled).size(), " | ".join(tl).left(2600)])
+		await p.close_all()
+
+
+# ------------------------------------------------------------------ New Journey
+
+func boot_as(experience: String) -> bool:
+	var FD_ := preload("res://tests/slice_ws2/test_flagon_door.gd")
+	var tmp := OS.get_user_data_dir().path_join("ways_%s_%s_%d" % [want, start, seed_])
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var la: RealmLauncher = FD_.make_launcher(self, tmp, "ways")
+	var rs := load("res://world/region/rooms_switch.gd") as GDScript
+	rs.set(&"new_journeys", rs.get_script_constant_map()["NEW_JOURNEYS"])
+	(FlagonDoor as GDScript).set(&"one_verb", true)
+	for _i in 4:
+		await process_frame
+	var menu := la.menu_node
+	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
+	for _i in 3:
+		await process_frame
+	(menu.find_child("SeedSpin", true, false) as SpinBox).value = seed_
+	await process_frame
+	var eb := menu.find_child("Experience_" + experience, true, false) as Button
+	if eb != null:
+		eb.pressed.emit()
+	await process_frame
+	var cv: CharacterCreator = null
+	for _i in 6:
+		cv = menu.find_child("CharacterCreatorView", true, false) as CharacterCreator
+		if cv != null and cv.visible:
+			break
+		(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
+		for _j in 6:
+			await process_frame
+	if cv == null or not cv.visible:
+		print("BOOT FAILED: the creator did not open")
+		return false
+	for _i in 12:
+		if cv.page == "discipline":
+			break
+		(cv.find_child("CreatorNextButton", true, false) as Button).pressed.emit()
+		for _j in 3:
+			await process_frame
+	print("[creator] the ways he may choose from: %s" % " | ".join(on_screen()).left(2500))
+	for x: String in on_screen():
+		if mine(x):
+			first("reads of it in New Journey", x.left(160))
+	(cv.find_child("Discipline_" + start, true, false).find_child("Choose", true, false) as Button).pressed.emit()
+	for _i in 3:
+		await process_frame
+	for _i in 4:
+		if la.active_world != null:
+			break
+		(cv.find_child("CreatorNextButton", true, false) as Button).pressed.emit()
+		for _j in 6:
+			await process_frame
+	for _i in 30:
+		await physics_frame
+	p.v = la.active_world as LivingValley
+	p.j = {"ok": p.v != null, "launcher": la, "v": p.v, "tmp": tmp}
+	if p.v == null or p.v.session == null:
+		print("BOOT FAILED: no valley")
+		return false
+	p.t0_tick = p.tick()
+	await p.frames(90)
+	return true
+
+
+func _run() -> void:
+	(load("res://ui/kit/modal_card.gd") as GDScript).set(&"force", true)          # HARNESS: the card a player with a window sees
+	process_frame.connect(func() -> void:                                          # HARNESS: Ser Aldric is one man, as with a window
+		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
+			p.v.combat_encounters.visuals_built = true)
+	var exp_ := "guided"
+	for a: String in OS.get_cmdline_user_args():
+		var v_ := a.get_slice("=", 1)
+		match a.get_slice("=", 0):
+			"want": want = v_
+			"start": start = v_
+			"seed": seed_ = int(v_)
+			"minutes": minutes = int(v_)
+			"way": exp_ = v_
+	p = Walker.new(self, "ways_%s_%s_%d" % [want, start, seed_])
+	(p as Walker).m = self
+	if not await boot_as(exp_):
+		quit(1)
+		return
+	mm()
+	was = able()
+	print("[begins] %s start, wants to be a %s, seed %d: %s" % [start, want, seed_, str(was)])
+	await p.idle(2.0)
+	print("[arrival] %s | %s" % [str(p.card_ids()), " | ".join(on_screen()).left(1500)])
+	keep("the arrival's card")
+	await p.key("ENTER")
+	await p.idle(1.0)
+	await p.close_all()
+	await pages()
+	await days_()
+	the_end()
+
+
+## The goal line once in every new wording; between two of them the people, whom he asks for his way by reading their rows.
+func days_() -> void:
+	var tried := {}
+	var tired := 0
+	while wall() < minutes * 60.0:
+		if p.v.player_actor.is_down():
+			await p.idle(12.0)
+			await p.close_all()
+		await law_()
+		var h := hour()
+		if h >= 21.0 or h < 5.5:
+			await night_()
+			spoken.clear()
+			continue
+		var g := p.goal()
+		if g != "" and goal_at() != Vector3.INF and int(tried.get(g, 0)) < 1:
+			tried[g] = 1
+			if await way_goal(g):
+				continue
+			if (g.contains("Crag") or g.contains("Barrow")) and not firsts.has("something that changes how he fights") and wall() < minutes * 40.0:
+				print("[goal] %s | %s | '%s': he wants his way first, and stays in the town" % [mm(), p.clock_str(), g])
+				continue
+			print("[goal] %s | %s | '%s'" % [mm(), p.clock_str(), g])
+			if in_hall():
+				await out_()
+			var there := await follow()
+			keep("at the goal's place")
+			if there and p.hud_prompt() != "":
+				await use_here("the goal's place")
+			if g.contains("Flagon") or g.contains("Marta"):
+				await hall_()
+			if g.contains("wagon at the") or g.contains("Crag."):
+				await fight_("the crag")
+			continue
+		if in_hall():
+			await out_()
+		var o := next_person()
+		if o.is_empty():
+			tired += 1
+			if tired > 40:
+				break
+			await wait_key(minf(hour() + 1.0, 21.0))
+			spoken.clear()
+			continue
+		spoken[str(o.id)] = true
+		if await up_to(o):
+			await use_here("somebody by the way")
+		# what lies on his way: a prompt with a word of it
+		if mine(p.hud_prompt()):
+			await use_here("a prompt of his way")
+
+
+func hall_() -> void:
+	if not in_hall():
+		var e := FlagonDoor.of(p.v).entry()
+		var door: Vector3 = e["door"]
+		var od: Vector3 = e["out_dir"]
+		await p.go(door + od * 2.0, 0.5)
+		await p.walk_keys(door - od * 1.6, 0.4, 8.0)
+		await p.idle(1.0)
+	var mp := who_pos("marta")
+	if mp == Vector3.INF:
+		print("[meets] %s | Marta is not in her hall" % mm())
+		return
+	await walk_in(mp, 1.6)
+	p.look_at(who_pos("marta"))
+	await p.idle(0.6)
+	await p.key("E")
+	await p.idle(1.5)
+	print("[meets] %s | %s | Marta: %s" % [mm(), p.clock_str(), " | ".join(on_screen()).left(1200)])
+	menu_()
+	await read_open("Marta")
+	for k: String in ["1", "2", "1"]:                    # her own matter: he says yes to it
+		if p.panel() == "":
+			break
+		await p.key(k)
+		await p.idle(1.2)
+		keep("Marta, row " + k)
+		print("[meets] %s | Marta, row %s: %s" % [mm(), k, " | ".join(on_screen()).left(700)])
+	await read_open("Marta")
+	await p.close_all()
+	await p.key("E")                                     # she has her own matters first; what else may be said to her
+	await p.idle(1.5)
+	menu_()
+	await read_open("Marta")
+	await p.close_all()
+
+
+func out_() -> void:
+	var e := FlagonDoor.of(p.v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await walk_in(door - od * 0.9, 0.4)
+	await p.walk_keys(door + od * 3.0, 0.5, 8.0)
+
+
+func night_() -> void:
+	print("[night] %s | %s | %s" % [mm(), p.clock_str(), str(able())])
+	var e := FlagonDoor.of(p.v).entry()
+	if not in_hall():
+		await p.go((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 1.2, 0.5)
+	await flagon(true)
+	for _k in 3:
+		if hour() > 5.5 and hour() < 20.0:
+			break
+		ValleyOrientation.sleep_until_morning(p.v)          # HARNESS: a bed all the same
+		await p.idle(4.0)
+	keep("the morning")
+	await read_open("the morning")
+	await p.close_all()
+	changed("the night")
+
+
+func fight_(where: String) -> void:
+	var b := able()
+	var r: Dictionary = await p.duel("guard", 120.0, where, 45.0)
+	print("[fight] %s | %s | with %s: %s" % [mm(), where, str(b.get("arms", "")).left(200), str(r).left(600)])
+	if int(r.get("swings", 0)) > 0:
+		first("his first fight", where)
+
+
+func the_end() -> void:
+	print("[table] want %s, start %s, seed %d, %s of play, %s" % [want, start, seed_, mm(), p.clock_str()])
+	for k: String in firsts:
+		print("[table]   %s | %s" % [k, firsts[k]])
+	print("[table]   at the end: %s" % str(able()))
+	print("[table]   people his way was named with: %s" % JSON.stringify(named_people).left(1500))
+	super.the_end()
