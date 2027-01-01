@@ -294,7 +294,7 @@ func _world(preset: String, sd: int, years: int, long: bool) -> void:
 	s.active_settlement_id = home
 	_knob(s, home, tag)
 	_same_again(s, home, tag)
-	_turned_to(s, sid, tag)
+	_turned_to(s, home, tag)
 	if long:
 		_death_and_save(s, ch, home, tag)
 
