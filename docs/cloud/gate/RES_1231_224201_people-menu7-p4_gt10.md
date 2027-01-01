@@ -4,6 +4,7 @@
 
 **Taken by GT10, 22:54 UTC: test_talk_named, test_life_regard, test_take_over_servant, test_take_over_lord, test_opening, test_valley_memory_journey.** What is not named here is free.
 test_life_regard takes 44 minutes and is not repeated: RG3, RG3b and RG5 were red on d5184c24d7 as well.
+test_valley_memory_journey is repeated on the newer ea6e93ccfd (0101_000127_people-menu9-p4).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
