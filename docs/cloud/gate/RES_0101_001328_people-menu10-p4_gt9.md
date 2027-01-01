@@ -1,12 +1,14 @@
-# Result 0101_001328_people-menu10-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_001328_people-menu10-p4_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-people-p4-menu2 @ a2af0c5b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
 **Taken by GT9, 00:18 UTC: test_talk_menu, test_talk_face_hamlet, test_watch_comes, test_flagon_first_minute.** What is not named here is free.
 
 There is no test_watch_comes on a2af0c5b; I take it that test_w_watch_comes (game/tests/life) is meant, and run that.
+
+**test_w_watch_comes WF4:** of the eight asked, one knows that it was he who burned the granary, and that one does not name him (0 of 1). Green on 8622dc8d (30 December, GT4). It hangs on who is asked, so it runs once more here ("again") and on the base fab4e31a.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
