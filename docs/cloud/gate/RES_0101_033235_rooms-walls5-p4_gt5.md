@@ -16,3 +16,6 @@ Still to come: test_life_inheritance
 FAIL HC11 s216172782113783841:settlement_hamlet_3_b53: at 1836 places round it he is not in it, at 1836 within he is  [told in [(-1.5, -0.0625, 0.25), (-1.5, -0.0625, 0.5), (-1.5, -0.0625, 0.75), (-1.5, -0.0625, 1.0), (-1.5, -0.0625, 1.25), (-1.5, -0.0625, 1.5)], offered { "room": (-1.25, -0.0625, 0.25), "hearth": (-1.25, -0.0625, 0.75), "out": (-0.75, -0.0625, 0.75), "piece": (0.25, -0.0625, 1.5), "chest": (0.25, -0.0625, 3.25), "bed": (1.25, -0.0625, 3.0) }, lost within [(-0.5, -0.0625, 3.5), (-0.5, -0.0625, 3.75), (-0.5, -0.0625, 4.0), (-0.5, -0.0625, 4.25), (-0.5, -0.0625, 4.5), (-0.5, -0.0625, 4.75)]]
 LIFE HOME COUNTRY: 1 FAILED
 ```
+
+## Notes
+- test_life_home_country, whole to its end: HC11 at the village house (hamlet_3_b53) is the only red row, 17 rows green, as GT3 has it. **Its figures bear out that the walls were not up yet when the test walked:** the walk begun outside and the one begun inside count the same 1,836 places, so they are one and the same walk, straight through where the wall should be; at the town house they are 993 and 380. ROOMS' cd23bdbe, whose test waits for the walls, runs with GT3 (0101_035008_rooms-country-p4). house_inside, town_home_journey and sk_teachers_live are green; inheritance runs.
