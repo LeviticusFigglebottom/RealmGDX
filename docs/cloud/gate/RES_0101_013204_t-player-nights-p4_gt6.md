@@ -1,6 +1,6 @@
-# Result 0101_013204_t-player-nights-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_013204_t-player-nights-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_n_evening_e2e, test_sit_in_inns, test_n_tavern_e2e, test_n_family_e2e, 02:05 UTC. **What is not named here is free.**
 
@@ -10,5 +10,12 @@ test_sit_in_inns, test_n_tavern_e2e: on T's newer eb1142ca.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_n_tavern_e2e [--fixed-fps 60] | eb1142ca | **FAIL** rc=4 | 157 | 5.1 | 0 |
 
-
+**test_n_tavern_e2e [--fixed-fps 60]** @ eb1142ca (rc=4, 157 s)
+```
+  [FAIL] TV05 :: the crowd hears which it is -- ["You clear your throat; 11 folk drift over to hear.", "You strike up \"Long Live Cedric of Selibrook\", and everybody goes quiet for the first verse.", "You give his name its full weight, and a pike butt beats the time.", "You end on a merry one, and the hat goes round."]
+  [FAIL] TV05 :: the guard minds the mockery and likes the praise; the folk laugh -- { "praise": { "sung": true, "guard": 30, "folk": 20, "ng": 1, "nf": 4, "heard": true }, "mock": { "sung": false, "guard": 0, "folk": 0, "ng": 1, "nf": 7, "heard": true } }
+  [FAIL] TV04 :: F5 and F9: the shut table and the songs are remembered -- 36200 ["praise"]
+  [FAIL] TV04 :: some days later the table is open to him again
+```
