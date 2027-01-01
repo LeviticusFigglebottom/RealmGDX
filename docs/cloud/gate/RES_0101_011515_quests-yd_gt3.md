@@ -1,1 +1,3 @@
-# Result 0101_011515_quests-yd_gt3 (taken by GT3, 01:15 UTC: test_to_the_crag test_orientation_live)
+# Result 0101_011515_quests-yd_gt3 (FINAL, by GT3)
+
+**FINAL. Both superseded by 0101_012450_quests-yf (fab4e2cf3), where GT3 runs them next.**
