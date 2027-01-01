@@ -8,6 +8,8 @@
 
 **test_every_place_page, one row:** on the smallest window at the largest text (1.75, 914x514) the hub's "Chronicle Book" button, in the header row, is reached by no d-pad press. All the other pages and sizes are green. The newest commit, cf3875d6, is the one that made the title and Close stand still outside the scrolling part, so it is the first to look at (green on cce2f211, GT7; only 3d502849, 07886948 and cf3875d6 lie between).
 
+**Answer for the map: not b19345b2.** The two CM16 rows are red in the same way, with the same town and the same 16 names, on 56c21c6b before it. What is left between that and the last green run is 9c9b6232 ("the marks on the map take a click"), or something outside the map's file.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | cf3875d6 | **FAIL** rc=1 | 297 | 5.4 | 0 |
