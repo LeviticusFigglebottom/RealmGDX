@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 5 to come, 10:27 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 6 to come, 10:28 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -36,4 +36,8 @@ SUMMARY 0/0
 **test_n_household_e2e does not exist on 451cd799,** so it is not run.
 
 **test_sk_teachers_live 9/11 (TL2, TL6): the test's fault, not the game's.** Same two rows as on a5ad306e: only Marta's `teach:charm` is missed, because it stands behind `menu:more` and the test presses only `menu:questions` and `menu:group:lessons`. Probes and the reason: RES_0101_075222_people-p5-a_gt8. A mended copy of the test, which also turns the page, is queued here on 451cd799; its result follows.
+
+**test_sk_teachers_live, mended copy, on 451cd799: green (rc 0, 452 s).** The cure for the test is in its loop of pages: press `TalkMenu.QUESTIONS`, `TalkMenu.GROUP + "lessons"`, `"menu:more"`, `TalkMenu.GROUP + "lessons"`, and stop as soon as a button with `ValleyTeachers.ASK + skill` is there. No change to the game is needed.
+
+**test_talk_stays 7 of 8: ST5's first row is red, and by the record the lens did not move.** Marta stays (0.0 m, seven rows and the hour). The one "move" is from "no picture yet" to the first picture (distance inf, its own word "speaker", 0.00 s). So one second after the talk opened the portrait had not been composed, and it came within the first answer. Green on a5ad306e here and on 5c9bd12e at GT10. Whether this is a slow frame on a full box or a late portrait I measure next, with a probe; result follows.
 
