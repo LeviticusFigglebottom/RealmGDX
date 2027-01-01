@@ -18,6 +18,7 @@ func _initialize() -> void:
 func _walk_all(world: Node, list: Dictionary, shut_all: Callable) -> void:
 	if place == "valley":
 		_more(world as LivingValley, list)
+		await _planted_question()
 	for row: Dictionary in [{"text": 1.0, "canvas": Vector2i(1600, 900)}, {"text": 1.75, "canvas": Vector2i(AccessibilityLive.smallest_canvas(1.75))}]:
 		if OS.get_environment("PLACE_TEXT") != "" and not is_equal_approx(float(OS.get_environment("PLACE_TEXT")), float(row["text"])):
 			continue
@@ -67,6 +68,43 @@ func _more(v: LivingValley, list: Dictionary) -> void:
 				sw.call(&"open", tab), func() -> Control: return v.pause_menu.settings_window()]
 
 
+## The page's own way out for the hand. Since the first evening the start choice is no question any more but a card to read: its one
+## plaque answers it ("Plaque_told"; RoadChoicePanel: "every way of answering gives told"), and it has no "later" beside it. A
+## question with two plaques is still asked for its own button: neither plaque puts it away without an answer.
+static func _way_out(page: Control) -> BaseButton:
+	var card := page as RoadChoicePanel
+	if card != null and card.is_told():
+		return card.buttons[0] if card.buttons.size() == 1 else null
+	return Mouse.way_out(page)
+
+
+static func _words_on(b: Node) -> String:
+	for l: Node in b.find_children("*", "Label", true, false):
+		if (l as Label).text != "":
+			return (l as Label).text
+	return "no words"
+
+
+## Planted: a question that lost its "later" has no way out, though it has plaques; a card to read has its plaque.
+func _planted_question() -> void:
+	for told: bool in [false, true]:
+		var c := RoadChoicePanel.new()
+		c.configure({"title": "T", "body": "B", "told": "Read"} if told else {"title": "T", "body": "B", "begin": "One", "skip": "Two"})
+		h.vp.add_child(c)
+		c.open()
+		await h.settle(4)
+		var whole := _way_out(c)
+		var later := c.find_child("LaterButton", true, false)
+		if later != null:
+			later.get_parent().remove_child(later)
+			later.queue_free()
+		var bare := _way_out(c)
+		h.ok((whole == c.buttons[0] and bare == whole) if told else (whole != null and whole == later and bare == null),
+			"PLANTED %s" % ("the card to read goes by its one plaque" if told else "the question without its 'later' has no way out, whatever its plaques say"))
+		c.queue_free()
+		await h.settle(2)
+
+
 func _page(what: String, how: Array, shut_all: Callable) -> void:
 	(how[0] as Callable).call()
 	await h.settle(6)
@@ -91,8 +129,10 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 		print("  KEYCAP %s | %s" % [what, k])
 	var out: BaseButton = null
 	if is_instance_valid(page):
-		out = Mouse.way_out(page)
-	var said := String((out as Button).text) if out is Button else "nothing"
+		out = _way_out(page)
+	var said := "nothing"
+	if out is Button:
+		said = (out as Button).text if (out as Button).text != "" else _words_on(out)
 	var why := await Mouse.click(h.vp, out)
 	await h.settle(4)
 	if what.contains("talk"):                       # the last word stands for two seconds, then the panel goes

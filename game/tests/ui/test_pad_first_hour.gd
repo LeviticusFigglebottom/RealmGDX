@@ -20,6 +20,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/ui/test_pad_first_hour.gd   (exit = failures)
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 
 var _passed := 0
@@ -498,7 +499,37 @@ func _stall(i: int) -> bool:
 			break
 		await _tap(JOY_BUTTON_B)
 		await _frames(4)
-	return _card() != null
+	return _card() != null or StallHand.is_open(v)
+
+
+## The stall's window by the pad (X opens it since ValleyDeedsPresenter.stall_straight): the d-pad to a ware he can pay, A lays it on the
+## counter, the d-pad to the deal's button, A strikes it; B shuts the window. True when the purse has moved.
+func _buy_in_the_window(i: int) -> bool:
+	var w := StallHand.window(v)
+	var c0 := _coin()
+	var row: Control = null
+	for p: Dictionary in w.get(&"_their_rows"):
+		if String(p["no"]) == "" and int(p["price"]) > 0 and int(p["price"]) <= c0:
+			row = p["row"]
+			break
+	var what := String(row.get(&"words")) if row != null else ""
+	if not _ok("H06", row != null, "the stall's window has a ware he can pay", StallHand.ids(v)):
+		return false
+	_ok("H06", await _pad_to(row), "the d-pad reaches '%s'" % what, _fname())
+	await _tap(JOY_BUTTON_A)
+	await _frames(4)
+	var act := w.find_child("ActButton", true, false) as Button
+	_ok("H06", act != null and await _pad_to(act), "the d-pad reaches the deal's button", _fname())
+	await _tap(JOY_BUTTON_A)
+	await _frames(4)
+	_ok("H06", _coin() < c0, "A buys '%s' at stall %d (purse %d -> %d)" % [what, i, c0, _coin()])
+	for _i in 3:
+		if not StallHand.is_open(v):
+			break
+		await _tap(JOY_BUTTON_B)
+		await _frames(2)
+	_ok("H06", not StallHand.is_open(v), "B closes the stall's window")
+	return _coin() < c0
 
 
 ## One visit round the stalls, nearest first: buys at the first kept one. False when every counter is empty.
@@ -513,6 +544,9 @@ func _buy_at_a_kept_stall() -> bool:
 	for i: int in order:
 		if not await _stall(i):
 			continue
+		if StallHand.is_open(v):
+			bought = await _buy_in_the_window(i)
+			break
 		var buy := _first_choice(["buy"])
 		_note("stall %d card: %s" % [i, str(_card_ids())])
 		if buy == "":
@@ -814,7 +848,33 @@ func _toast() -> String:
 	return lbl.text if lbl != null else ""
 
 
+## The way with the most free ground before him, seen from where he stands (up to 12 m).
+func _open_way() -> Vector3:
+	var p := v.player_actor.global_position
+	var sp := v.player_actor.get_world_3d().direct_space_state
+	var best := Vector3.FORWARD
+	var most := -1.0
+	for i in 16:
+		var dir := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		var free := 12.0
+		for side: float in [-0.35, 0.0, 0.35]:             # as broad as he is
+			for h: float in [0.35, 1.0]:
+				var from := p + Vector3.UP * h + dir.cross(Vector3.UP) * side
+				var q := PhysicsRayQueryParameters3D.create(from, from + dir * 12.0)
+				q.exclude = [v.player_actor.get_rid()]
+				var hit := sp.intersect_ray(q)
+				if not hit.is_empty():
+					free = minf(free, from.distance_to(hit["position"]))
+		if free > most:
+			most = free
+			best = dir
+	_note("the open way from %s: %.1f m" % [str(p), most])
+	return p + best * 10.0
+
+
 func _save() -> void:
+	# A way of its own: where the ride set him down he may face a wall, and a walk of nothing measures no load (0.1 and 0.4 m).
+	await _turn_to(_open_way())
 	var path := v.quick_save_path()
 	var had := FileAccess.file_exists(path)
 	var p0 := v.player_actor.global_position      # where he is saved: a moment later he may have been moved a metre (by what, H11 does not ask), and the load is true to this
