@@ -1,9 +1,11 @@
-# Result 0101_005142_perf-weather_gt4 (part, 01:15 UTC, 5 to come)
+# Result 0101_005142_perf-weather_gt4 (part, 01:17 UTC, 3 to come)
 - branch: claude/prod-perf-card-p4; run on fd582e65; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_we_open_sky | - | PASS | 60 | 3.2 | 0 | - | fd582e65 |
+| test_we_settlement_sky | - | PASS | 136 | 3.6 | 0 | - | fd582e65 |
+| test_we_land_snow | - | PASS | 61 | 3.2 | 0 | - | fd582e65 |
 
-To come: test_we_settlement_sky, test_we_hamlet_sky, test_we_land_snow, test_we_road_ahead, test_we_underfoot
+To come: test_we_hamlet_sky, test_we_road_ahead, test_we_underfoot
