@@ -20,6 +20,8 @@ So where the kit is lifted off the horse it also goes off his back, most of all 
 
 **test_gear_on_back (the short one) on 96d9333e is red in two rows of the same kind, at a gallop:** the kite on the tall man in plate 14.6, the short man's bow 13.9.
 
+**test_board_air on 96d9333e: one thing red (told twice): BA2, the heater over a cloak, the horse standing (halt), 6.9 cm of it in what is beneath.** 13 known ones open; the gallops with a cloak much better than their known numbers (39.2 to 8.9, 34.8 to 6.3, 26.1 to 6.8, 32.9 to 8.0). GT7 has the same commit for MOTION (0101_122927) with the same rc.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 96d9333e | **FAIL** rc=1 | 207 | 3.9 | 0 |
