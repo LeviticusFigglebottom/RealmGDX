@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (FINAL, complete, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **16 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -28,7 +28,7 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 **test_siege_town very likely the same** (declared@391 is 06:31; the battle, the siege and the word over the wall all fall on 20:00 of the same day, so no runner has time to come): its run on f6866677 follows.
 
 **test_siege_town is GREEN on f6866677 (502 s), so its three reds are this join's as well.** There the ruler wakes in the afternoon, a runner comes with the word of the battle, their host rings the town after one night, and their envoy sets out 46 m off and is heard. On 64174805 battle, siege and the word over the wall fall on one tick, and the envoy sets out 0 m off. It fits the early waking (declared 06:31, the same day's march), but that link is read from the times, not tried: to prove it, begin this journey at 15:00 (`start_hour`).
-**test_stairs_walked green on 64174805. This list is complete: 14 suites green, three red (told_in_play by the test, war_recall and siege_town by the join).**
+**test_stairs_walked green on 64174805. This list is complete: 12 suites green, three red (told_in_play by the test, war_recall and siege_town by the join).**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
