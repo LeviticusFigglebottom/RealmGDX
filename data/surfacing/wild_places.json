@@ -876,7 +876,13 @@
   "last_chalk": "a stump of chalk",
   "margrets_bell": "a small cracked bell",
   "spoon_receipt": "a receipt for one spoon",
-  "stone_pear": "a small stone pear"
+  "stone_pear": "a small stone pear",
+  "count_page": "a page of the count",
+  "counts_gloves": "Brother Count's gloves",
+  "counts_pencil": "Brother Count's pencil",
+  "head_ticket": "a pawn ticket for one head",
+  "oak_ear": "an ear of oak",
+  "sunday_button": "a button from a Sunday coat"
  },
  "templates": {
   "shrine": {
