@@ -1,15 +1,15 @@
 # STATUS PR
 
-## Now: 31 December, 23:48 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 01:08 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
 |---|---|---|
 | Batch 12 | `claude/cloud-pr-third-day` ae5e6d872f, `claude/cloud-pr-log-owed` 2590eee742, `claude/cloud-pr-weddings` b539dc8dd1 (new library) | **READY**, as in the handoff |
 | Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
-| Batch 13 | `claude/cloud-pr-works-seen` 228e2be45ed775cf94795f2a096159febe07bb51 (on b13); joined on batch 11: `claude/cloud-pr-works-on11` 6473da8cd2 | the crown's works are seen, and he may lend a hand: its gate is green, TW1 to TW9, by keys in a village, laid out in three near places and two walled towns; every one of them is there by nine. **Red on the joined sha:** by keys one of four called never comes, for he has gone to the next village that day; the laid part and every script are green. In work |
+| Batch 13 | `claude/cloud-pr-works-on11` ea6020d25bb1e5a702608e203fd4e5c1c1431dbb (b13-on11 with the crown's works seen; replaces works-seen) | the crown's works are seen, and he may lend a hand. The red of the first join (one called had gone to the next village that day) is cured: laid part and the journey by keys green on this sha, every script loads (3891). The tools list runs; so far its one red is `dll_lint`, the Windows library |
 | Batch 13, for MQ to read first | `claude/cloud-pr-owed` | *Owed*: who asks for him now says at what hours; endings being played |
-| Batch 14, new library | `claude/cloud-pr-trial` | WIP: the one who spoke for a risen town before the bench; the Chronicle's half stands with its own gate, the game's half is being built |
+| Batch 14, new library | `claude/cloud-pr-trial` 442a51ad0d | WIP: the one who spoke for a risen town before the bench. The Chronicle's half stands with its own gate; the game's half is being played. **A fault of my own found on the way:** weddings in his town brought 3 to 4 births in 100 too many (`town_year` Y5 1.050, limit 1.05). Cured at the cause, limit untouched, now 1.013. `cloud-pr-weddings` and b13 still have it, within their gate there. The whole `chronicle_ci` runs again |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
