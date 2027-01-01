@@ -71,18 +71,45 @@ func _hall(words: Dictionary) -> void:
 			await process_frame
 			var now: Vector3 = vt.shot.get("at", Vector3.INF)
 			if at.distance_to(now) > 0.001:
-				moves.append([next, "%s %.0f" % [vt.shot_why, vt._away_from], snappedf(at.distance_to(now), 0.001)])
+				moves.append([next, vt.shot_told, snappedf(at.distance_to(now), 0.001)])
 				at = now
 	for _i in 6:
 		ValleyOrientation.pass_minutes(v, 10)
 		await c.seconds(0.6)
 		var now: Vector3 = vt.shot.get("at", Vector3.INF)
 		if at.distance_to(now) > 0.001:
-			moves.append(["the hour", "%s %.0f" % [vt.shot_why, vt._away_from], snappedf(at.distance_to(now), 0.001)])
+			moves.append(["the hour", vt.shot_told, snappedf(at.distance_to(now), 0.001)])
 			at = now
 	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return String(m2[1]).begins_with("stood") or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
+	# One slow frame as she comes round to him, by its length in ms: does the lens go elsewhere?
+	var slow: Array = []
+	for whole: bool in [false, true]:
+		ResidentTalk.planted_slow = whole
+		for ms: int in [0, 300, 900]:
+			_near(vt, m.pos)
+			await c.seconds(0.5)
+			m.yaw = ResidentTalk.yaw_toward(v.player_actor.global_position, m.pos)      # her back to him
+			await process_frame
+			vt.talking_key = ""
+			vt.use_key(m.key)
+			await process_frame
+			await process_frame
+			var was: Vector3 = vt.shot.get("at", Vector3.INF)
+			OS.delay_msec(ms)
+			var went := ""
+			for _i in 90:
+				await process_frame
+				var now: Vector3 = vt.shot.get("at", Vector3.INF)
+				if was.distance_to(now) > 0.05:
+					went += "%.2f m %s; " % [was.distance_to(now), vt.shot_told]
+					was = now
+			slow.append([ms, went])
+			vt.close()
+			await c.seconds(0.3)
+	ResidentTalk.planted_slow = false
+	_ok("ST5", slow.slice(0, 3).all(func(x: Array) -> bool: return x[1] == "") and slow.slice(3).any(func(x: Array) -> bool: return x[1] != ""), "one slow frame as she turns to him does not move the lens; planted: it does", slow)
 	var ends: Array = []
 	for why: String in ["fight", "fire"]:
 		_near(vt, m.pos)
@@ -135,9 +162,15 @@ func _card_waits(talk: SettlementTalk, key: String) -> Array:
 	var early := String(o.call(&"told_text")).contains("Told while he spoke.") and (o._choice == null or o._choice.is_visible_in_tree())
 	talk.close()
 	var came := false
-	for _i in 16:
+	var seen: Array = []                       # (they come one after another, twelve seconds each: whatever else the journal told goes first)
+	for _i in 100:
 		await c.seconds(0.5)
+		if not String(o.call(&"told_text")) in seen + [""]:
+			seen.append(String(o.call(&"told_text")))
 		came = came or String(o.call(&"told_text")).contains("Told while he spoke.")
+		if came:
+			break
+	print("ST6 the cards after the talk: %s | before its end: %s" % [seen, early])
 	if o._choice != null:
 		o._close_road_choice()
 	return out + [came and not early]
