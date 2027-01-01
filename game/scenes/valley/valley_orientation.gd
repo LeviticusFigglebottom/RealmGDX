@@ -402,7 +402,9 @@ func _apply_journey_road(l: OrientationLine) -> void:
 	var j: Variant = s.get(&"journey") if s != null else null
 	var road := String(((j as Dictionary).get("experience", {}) as Dictionary).get("road", "")) if j is Dictionary and (j as Dictionary).get("experience") is Dictionary else ""
 	_road_applied = true
-	if road != "sandbox" and takeover_info().is_empty():      # whoever takes over a life has a bed, and begins in that life: the guided road is a stranger's
+	# Who begins in another settlement is no guest of the Flagon's: the guided road lies in Belorgard alone, and while it runs it holds back
+	# that town's own matters, errands and news (docs/cloud/z/REACH.md). It waits for him there, as in the open world.
+	if road != "sandbox" and ValleyArrival.elsewhere(host).is_empty() and takeover_info().is_empty():      # whoever takes over a life has a bed, and begins in that life: the guided road is a stranger's
 		ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 		l.begin(slot)
 		return
@@ -523,6 +525,9 @@ func way_words() -> Dictionary:
 	var id := String(exp.get("id", "guided"))         # nothing chosen: a newcomer's beginning, told like any other
 	if not place.is_empty():
 		id = "takeover_guided" if String(exp.get("road", "")) == "guided" else "takeover"
+	var there := ValleyArrival.elsewhere(host)
+	if place.is_empty() and not there.is_empty():
+		id = "elsewhere"                               # no word of Belorgard's square, inn or serjeant to one who never was there
 	if not (ways.get(id) is Dictionary):
 		return {}
 	var w: Dictionary = ways[id]
@@ -535,7 +540,7 @@ func way_words() -> Dictionary:
 		if t.begins_with("quest."):
 			return ScreenWords.w(t)
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
-			.replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
+			.replace("{town}", String(there.get("name", ""))).replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
 	return {"title": fill.call(String(w.get("title", ""))), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": fill.call(String(w.get("act", ""))),
 		"told_hint": fill.call(String(w.get("hint", "")))}
 

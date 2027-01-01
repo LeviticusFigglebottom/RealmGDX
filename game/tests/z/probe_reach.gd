@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud Z, the lead's order of 1 January: the first evening and the first morning where it is NOT Belorgard. New Journey by its buttons, the
 ## place pressed on the page; then by feet and E through every kind of business of the town, its people, its beds, a save and a load. It
 ## judges nothing: it writes down what is there (REACH lines) and every word on the screen that speaks of Belorgard (HOME-WORD lines).
-##   godot --headless --path game --script res://tests/z/probe_reach.gd -- --seed=5 --place=hamlet_1 [--arrival-only=1] [--planted=1]
+##   godot --headless --path game --script res://tests/z/probe_reach.gd -- --seed=5 --place=hamlet_1 [--life=0] [--arrival-only=1] [--planted=1]
 ## --planted=1: every journey begins on Belorgard's lane, as it did until 1 January.
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -56,6 +56,15 @@ func _begin() -> bool:
 	E.look("the page")
 	var offered: Array = menu.find_children("Place_*", "", true, false).map(func(n: Node) -> String: return String(n.name))
 	say("PAGE offers", offered)
+	if opt["place"] in ["town", "village"]:       # by its size: the greatest the page offers, or the first village that is not Belorgard
+		var ranks := ["Hamlet", "Village", "Town", "City"]
+		var all: Array = (menu.call(&"open_start_places", menu.call(&"_start_roster")) as Array).filter(func(p: Dictionary) -> bool: return String(p["place"]) != "hub")
+		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return ranks.find(String(a["kind"])) > ranks.find(String(b["kind"])))
+		if opt["place"] == "village":
+			all = all.filter(func(p: Dictionary) -> bool: return String(p["kind"]) in ["Village", "Hamlet"])
+		if all.is_empty():
+			return false
+		opt["place"] = String(all[0]["place"])
 	if opt["place"] != "hub":
 		var card := menu.find_child("Place_" + String(opt["place"]), true, false)
 		var pick := card.find_child("Choose", true, false) as Button if card != null else null
@@ -65,6 +74,17 @@ func _begin() -> bool:
 		pick.pressed.emit()
 		await D.frames(3)
 		say("PAGE chosen", menu.call(&"start_place"))
+	await D.frames(6)
+	E.look("the page, chosen")
+	if opt.has("life"):                   # the life of somebody of that place, by the button on his card: a grown one with a trade, if the page has him
+		var cards: Array = menu.find_children("Takeover_*", "", true, false)
+		say("PAGE lives", [cards.size(), cards.slice(0, 8).map(func(n: Node) -> String: return " ".join(n.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)))])
+		if cards.is_empty():
+			return false
+		((cards[mini(int(opt["life"]), cards.size() - 1)] as Node).find_child("Choose", true, false) as Button).pressed.emit()
+		await D.frames(6)
+		say("PAGE life", [menu.call(&"_taking_over"), menu.find_child("ChosenLife", true, false) != null])
+		E.look("the page, a life chosen")
 	(menu.find_child("WizardQuickBeginButton", true, false) as Button).pressed.emit()
 	await D.frames(8)
 	for _i in 30:
@@ -211,3 +231,116 @@ func _town() -> void:
 	await D.wait_ground()
 	say("REACH save and load", [sv.get("ok"), ld.get("ok"), "%.1f m off" % v.player_actor.global_position.distance_to(p0)])
 	E.look("after the load")
+	await _morning(mine, tl)
+
+
+## Opens the card of the town's first business of `kind` and clicks through `path`, reading each page; false when a step was not there.
+func _at(mine: Dictionary, kind: String, path: Array) -> bool:
+	var b: Dictionary = TD.kinds_of(mine).get(kind, {})
+	if b.is_empty():
+		say("REACH at", [kind, "none in this place"])
+		return false
+	await _shut()
+	await D.go_to(b)
+	await D.press(&"interact")
+	await D.frames(4)
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	for id: String in path:
+		if not _card().has(id):
+			say("REACH at", [kind, "no '%s' on the card" % id, _card()])
+			return false
+		var ok: bool = await D.click(id)
+		await D.frames(10)
+		say("REACH at", [kind, id, ok, "card", _card(), String(tl.last_card.get("body", "")).left(300)])
+		E.look("%s %s" % [kind, id])
+	return true
+
+
+## The morning after: a meal, a lesson, the notices, the healer, a theft, the map, the journal, a horse, a dungeon and back.
+func _morning(mine: Dictionary, tl: TownLife) -> void:
+	await D.press(&"rest_wait")                     # the shops open at nine and ten
+	await D.frames(2)
+	var rq := ValleyRest.of(v)
+	for id: String in ["wait_midday", "wait_hour"]:
+		if rq.card_open() and rq.choice_ids().has(id):
+			rq._card.choice_selected.emit(id)
+			await D.frames(6)
+			break
+	say("REACH waited", "%.1f h" % TownLife.hour_of(v))
+	var inn := "inn" if TD.kinds_of(mine).has("inn") else "tavern"
+	var p0 := TownLife.money_of(v.session, v.local_slot)
+	var meals: Array = ["buy:hot_supper"] if inn == "inn" else ["buy:meat_pie"]
+	await _at(mine, inn, ["buy"] + meals)
+	say("REACH meal", ["purse", p0, TownLife.money_of(v.session, v.local_slot)])
+	await _at(mine, inn, ["about:town"])
+	for k: String in TD.kinds_of(mine):             # whoever teaches
+		await _at(mine, k, [])
+		if _card().has("school:ask"):
+			await D.click("school:ask")
+			await D.frames(6)
+			say("REACH lesson", [k, _card(), v.hud_orchestrator.interaction_card.call(&"is_open")])
+			E.look("lesson %s" % k)
+			break
+	await _at(mine, "apothecary", ["service:healer"])
+	await _at(mine, "town_hall", ["act:read_notices"])
+	await _at(mine, "guard_tower", ["service:watch"])
+	await _shut()
+	# ---- the map and the journal, by their keys
+	for key: StringName in [&"map", &"quest_log", &"inventory", &"codex"]:
+		if not InputMap.has_action(key):
+			say("REACH page", [key, "no such key"])
+			continue
+		await D.press(key)
+		await D.frames(30)
+		var got: PackedStringArray = E.look("page %s" % key)
+		say("REACH page", [key, got.size(), " | ".join(got).left(1200)])
+		for _i in 4:
+			if not v._is_any_modal_open():
+				break
+			await D.press(&"ui_cancel")
+			await D.frames(8)
+	# ---- a horse
+	var st: Dictionary = TD.kinds_of(mine).get("stable", {})
+	var near := 0
+	for h: Node in get_root().find_children("*", "HorseBody", true, false):
+		if not st.is_empty() and (h as Node3D).global_position.distance_to(st["pos"]) < 60.0:
+			near += 1
+	say("REACH horse", ["a stable", st.get("name", "none"), "horses within 60 m of it", near, "owned", ValleyMounts.of(v).owns_horse(v.local_slot)])
+	# ---- stealing in the open, and what the law says
+	var law := ValleyLaw.of(v.session)
+	say("REACH law before", [law.bounty(v.local_slot) if law != null else "no law", RealmLawLife.realm_of(v, int(rec["settlement_id"]))])
+	await _at(mine, "smith", ["act:pinch_tools"])
+	say("REACH law after", [law.bounty(v.local_slot) if law != null else "no law", v.hud.goal_text()])
+	await _shut()
+	# ---- a dungeon and back
+	var c := Vector2(rec["pos"])
+	var mouths: Array = SettlementEntrances.entrances_of(v).filter(func(e: Dictionary) -> bool: return int(e.get("slot", 0)) > 0)
+	mouths.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).distance_to(c) < (b["mouth"] as Vector2).distance_to(c))
+	say("REACH dungeons", mouths.slice(0, 4).map(func(e: Dictionary) -> String: return "%s %.0f m" % [SettlementEntrances.site_name(e), (e["mouth"] as Vector2).distance_to(c)]))
+	if mouths.is_empty():
+		return
+	var m: Dictionary = mouths[0]
+	var out := SettlementEntrances.exit_point(m, v.world)
+	await D.run_to(out, Vector3(m["mouth"].x, out.y, m["mouth"].y))
+	await D.wait_ground()
+	await D.frames(30)
+	say("REACH at the mouth", [D.prompt(), v.hud.goal_text()])
+	E.look("the dungeon's mouth")
+	await D.press(&"interact")
+	for _i in 1800:
+		if v._in_dungeon and not SiteDescent.is_waiting(v):
+			break
+		await process_frame
+	await D.frames(60)
+	say("REACH below", [v._in_dungeon, D.prompt(), v.player_actor.global_position])
+	E.look("below")
+	if v._in_dungeon:
+		v.action_toggle_dungeon()
+		await D.frames(60)
+		await D.wait_ground()
+		say("REACH back above", [not v._in_dungeon, "%.0f m from the mouth" % Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z).distance_to(m["mouth"]), v.hud.goal_text()])
+		E.look("above again")
+	# ---- and home to bed, a second evening with the whole world about him
+	await D.run_to(LJ.ground(v, Vector3(c.x, 0.0, c.y)))
+	await D.frames(60)
+	say("REACH at the end", [v.hud.goal_text(), "%.1f h" % TownLife.hour_of(v), OrientationLine.of(v.session).status(0)])
