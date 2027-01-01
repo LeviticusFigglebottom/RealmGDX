@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_own_ground, test_place_signs, 08:19 UTC. **What is not named here is free.**
 
+**test_own_ground on 57a47779: nothing new. The same census as on 46ed7f8b, 8fa131d5 and 85a1fa87: 73 failed (64 kinds lay earth in voxels, 10 water, 35 a bank).** Every other row green, OG4 to OG8 and OG11 at the waterhole and the windmill on all three slopes among them.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_own_ground | 57a47779 | **FAIL** rc=1 | 297 | 3.3 | 0 |
