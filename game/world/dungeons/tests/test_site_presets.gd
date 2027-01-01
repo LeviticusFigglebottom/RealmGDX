@@ -179,7 +179,7 @@ func _worlds() -> void:
 		gen += n[2]
 	_ok(bad.is_empty(), "P6a", "eight real regions: at most one of each a world, only where it fits, the same twice, the region's own digest untouched",
 		str(bad.slice(0, 4)) if not bad.is_empty() else "%d laid by hand, %d generated, seen %s" % [laid, gen, str(seen)])
-	_ok(_fits("made_bearers_fire_1", {poi = "barrow", tier = 3}) and not _fits("made_bearers_fire_1", {poi = "sunken_temple", tier = 3}) and not _fits("made_no_such_idea_1", {poi = "barrow", tier = 3}),
+	_ok(_fits("made_bearers_fire_1", {poi = "barrow", tier = 3}) and not _fits("made_bearers_fire_1", {poi = "lava_tube", tier = 3}) and not _fits("made_no_such_idea_1", {poi = "barrow", tier = 3}),
 		"P6c", "planted: a composed place on a ground that leads nowhere like it is named")
 	_ok(gen > laid and laid > 0, "P6b", "generated dungeons fill the rest", "%d of %d" % [gen, gen + laid])
 	# many made-up rosters: every POI the presets name, every depth
