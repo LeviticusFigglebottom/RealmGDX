@@ -1,7 +1,7 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, 2 to come, 14:58 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 1 to come, 15:01 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -70,6 +70,13 @@ FAIL EP4 fenfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: th
 PASS EP5 a seat without a wall has a line round its ground
 PASS EP6 and keeps its ground, where one with a wall is drawn in to its houses
 test_every_people: FAIL (10)
+```
+
+test_every_script_loads
+```
+PASS ES0 4416 scripts load  []
+PASS ES0b no script on the known list loads by now (take it off)  []
+PASS ES1 planted: a script that calls what is not there is caught
 ```
 
 test_home_place
@@ -147,11 +154,12 @@ PASS LM3 planted: one texel that differs is caught
 test_look_map: PASS
 ```
 
-1 pass, 2 not; SCRIPT ERROR lines 10; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR lines 10; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk | **red** | 550 | 3.7 | 2 |
+| test_every_script_loads | PASS | 170 | 3.6 | 2 |
 | test_home_place | **red** | 1393 | 3.7 | 2 |
 | test_look_map | PASS | 262 | 3.9 | 2 |
 
