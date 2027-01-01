@@ -11,6 +11,7 @@ extends SceneTree
 ##   ... -- --place=bearers_fire [--whole]      a place SiteComposer laid out, where it stands in the journey (SiteMade), nothing put behind
 ##     its mouth and nobody set down before it: he asks Marta for rumours, walks out of the village by the roads with W, goes down,
 ##     through it to its lord, and out. --whole: his health is given back all the while (the way is asked, not the fight).
+##   ... -- --site=site_12 --seed=1 [--whole]   the place behind that mouth of that world, as the journey has it; he is set down before the mouth.
 ## Prints one line PLAY_ROW {json}.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -64,7 +65,7 @@ func _new_journey(tag: String) -> bool:
 	await _idle(3)
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin is SpinBox:
-		(spin as SpinBox).value = int(_arg("seed", "1")) if _arg("place") != "" else 1      # (a place that stands in the journey is asked of the world named)
+		(spin as SpinBox).value = int(_arg("seed", "1")) if _arg("place") + _arg("site") != "" else 1      # (a place that stands in the journey is asked of the world named)
 	await _idle(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	if qb == null:
@@ -128,13 +129,14 @@ func _run() -> void:
 	vw.arrival_timeout_s = 280.0
 	var ent := {}
 	var place := _arg("place")
+	var at_site := _arg("site")                       # --site=site_12: the place that stands there in the world of --seed, as it is, from its mouth
 	whole = OS.get_cmdline_user_args().has("--whole")
 	var since := Time.get_ticks_msec()               # (on a slow machine the country is still being laid when the first frames are over)
 	while vw.region != null and vw.region.design.entrances.is_empty() and Time.get_ticks_msec() - since < 240000:
 		await p.frames(10)
 	print("PLAY_MOUTHS after %d s: %s" % [(Time.get_ticks_msec() - since) / 1000, (vw.region.design.entrances.map(func(e: Dictionary) -> String: return "%s %s" % [e["plan_site"], e.get("made", "")]) if vw.region != null else "no country")])
 	for e: Dictionary in vw.region.design.entrances if vw.region != null else []:
-		if int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place):
+		if String(e["plan_site"]) == at_site if at_site != "" else (int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place)):
 			ent = e
 	if ent.is_empty():
 		var d := vw.region.design if vw.region != null else null
@@ -158,6 +160,7 @@ func _run() -> void:
 			p.finish()
 			quit(0)
 			return
+	slot = int(ent["slot"])
 	# the kind and size asked for, behind this mouth
 	var roster: Dictionary = p.v.session.ensure_site_dungeon_roster(vw.region.design.plan)
 	var sid := ""
@@ -167,7 +170,7 @@ func _run() -> void:
 	var plan: Dictionary = (roster.plans_by_site_id as Dictionary).get(sid, {})
 	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 7000 + int(_arg("seed", "11")) * 131, kind = kind, tier = tier, size = size})
 	rec["size"] = size                         # (from_dict keeps no size; a record's own size wins: SiteSize.band_of)
-	if place == "":
+	if place == "" and at_site == "":
 		plan = SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 		(roster.plans_by_site_id as Dictionary)[sid] = plan
 		sd = vw.site_dungeons
@@ -497,9 +500,9 @@ func _use(id: String, kind: String) -> void:
 		(m.read as Dictionary)[id] = true
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			if _arg("place") != "":
+			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
 				await _riddle(id.substr(7))
-			for _k in 14 if _arg("place") == "" else 0:                          # the key alone: look, then strike it where it can be forced
+			for _k in 14 if _arg("place") + _arg("site") == "" else 0:                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")
