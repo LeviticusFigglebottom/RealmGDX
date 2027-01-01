@@ -260,13 +260,13 @@ var _piece: Node3D = null
 
 
 ## A dungeon's mouth on the stage: DB's own piece of that kind (drawn for pictures only), looking another way for every seed.
-func _mouth(kind: String, key: int) -> void:
+func _mouth(kind: String, key: int, who := "") -> void:
 	var piece := SiteMouths.piece({"seed": key}, {"entrance": PIECES[kind], "tier": 2, "size": "hold"})
 	var rot := key % 4
 	var out := SitePlanT.turn(rot, Vector2(0, 1))
 	var h: Vector2 = piece["half"]
 	pl.moments.set_mouths([{"id": "p1", "poi": kind, "pos": Vector2.ZERO, "rot": rot, "y": 0.0, "mouth": out * float(piece["mouth_m"]), "out": out}],
-		[{"id": "p1", "kind": "entrance", "half": h if rot & 1 == 0 else Vector2(h.y, h.x)}], key, func(_x: float, _z: float) -> String: return "hearthfolk", func(_x: float, _z: float) -> String: return "temperate_meadow")      # land: ok, the stage's own meadow
+		[{"id": "p1", "kind": "entrance", "half": h if rot & 1 == 0 else Vector2(h.y, h.x)}], key, func(_x: float, _z: float) -> String: return who if who != "" else "hearthfolk", func(_x: float, _z: float) -> String: return LAND.get(who, "temperate_meadow"))      # land: ok, the stage's own meadow
 	if is_instance_valid(_piece):
 		_piece.free()
 	_piece = null
@@ -310,7 +310,7 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 	var who := PlaceMoments.people_of(tale)
 	pl.bodies.set_rows(pl.plan_list, func(_x: float, _z: float) -> String: return who if who != "" else "hearthfolk", func(_x: float, _z: float) -> String: return LAND.get(who, "temperate_meadow"))      # land: ok, the stage's own meadow
 	if mouth:
-		_mouth(kind, key)
+		_mouth(kind, key, who)
 	elif is_instance_valid(_piece):
 		_piece.free()
 	pl.kept.place("p1")[PlaceMoments.TALE] = tale
