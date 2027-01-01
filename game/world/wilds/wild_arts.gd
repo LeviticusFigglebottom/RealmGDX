@@ -268,10 +268,11 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 			rec.doing = "rest"
 			return
 		b._face(rec, b.stops[int(r.i)][1] as Vector3)
-		rec.seen_clip = "knock"
-		rec.seen_s = KNOCK_S
-		rec.seen_t = 0.0
-		r.due = KNOCK_AT
+		if b.door_shut.is_valid() and bool(b.door_shut.call(String(b.stops[int(r.i)][2]))):      # else he only stands before it a while
+			rec.seen_clip = "knock"
+			rec.seen_s = KNOCK_S
+			rec.seen_t = 0.0
+			r.due = KNOCK_AT
 		r.wait = KNOCK_S + float(k.waits_s)
 		r.i = int(r.i) + 1
 		return
