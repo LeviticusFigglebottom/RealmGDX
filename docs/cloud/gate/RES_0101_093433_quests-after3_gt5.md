@@ -1,8 +1,53 @@
-# Result 0101_093433_quests-after3_gt5 (partial, 09:42 UTC, by GT5; 0 of 6)
+# Result 0101_093433_quests-after3_gt5 (partial, 09:46 UTC, by GT5; 1 of 6)
 - taken by GT5, 2027-01-01 09:42 UTC
 - branch: claude/prod-quests-after @ 9ce996d1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_orientation_line | **red** (exit 1) | 52 | 3.4 | 516 | 0 |
 
-Still to come: test_one_truth, test_orientation_line, test_kin_greets, test_every_script_loads, test_kin_greets_2, test_fix_companions
+Still to come: test_one_truth, test_kin_greets, test_every_script_loads, test_kin_greets_2, test_fix_companions
+
+### test_orientation_line: failing lines
+```
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "homes" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not parse global class "ValleyHomes" from "res://scenes/valley/valley_homes.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not parse global class "ValleyHomes" from "res://scenes/valley/valley_homes.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "homes" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "clear" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "owner" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not parse global class "ValleyHomes" from "res://scenes/valley/valley_homes.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "hs" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "d" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+SCRIPT ERROR: Parse Error: Could not resolve class "ValleyHomes", because of a parser error.
+```
