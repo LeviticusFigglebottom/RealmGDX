@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 5 to come, 15:00 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (part, 4 to come, 15:01 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_at_ease | **FAIL** | 1 | 227 | 0 | 0 |
 | test_guild_stall_live | PASS | 0 | 213 | 0 | 0 |
 | test_law_tasks | PASS | 0 | 133 | 0 | 0 |
+| test_n_own_tasks | PASS | 0 | 122 | 0 | 0 |
 
 **test_at_ease** (rc=1, 227 s)
 ```
@@ -24,6 +25,12 @@ SUMMARY 9/9
 **test_law_tasks** (rc=0, 133 s)
 ```
 LAW_TASKS_SUMMARY: passed=10 failed=0
+```
+
+**test_n_own_tasks** (rc=0, 122 s)
+```
+  [PASS] OT5 :: the share of whoever was passed over -- [{ "aim": "Pay Wren 30 coppers, or leave it unpaid.", "who": "Wren", "why": "Wren had the first claim to the road you took up.", "scale": 0, "due": -1, "due_hour": -1, "due_what": "", "if_late": "", "gain": "", "loss": "While it is unpaid Wren stays cold to you.", "fresh": false, "quest_id": "own:share:heir_1_1@721", "title": "The share of Wren", "quest_kind": "own", "tracked": true }, "Wren has the share, and holds nothing against you."]
+N_OWN_TASKS_SUMMARY: passed=9 failed=0
 ```
 
 **Taken by GT8, 14:36 UTC: test_guild_stall_live, test_w_stall_day_live, test_siege_asked_live, test_n_own_tasks, test_law_tasks, test_at_ease, test_falls_footing, test_falls_rim.** What is not named here is free.
