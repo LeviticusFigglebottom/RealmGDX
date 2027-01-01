@@ -703,7 +703,7 @@ class Space extends RefCounted:
 			_no_stand(q)
 
 	## A room's box holds more than the room: behind the slanting walls of an eight-sided hall lay floor that belongs to nobody's way, and both
-	## tablets of a seal were set there (world 6, site_7). From every door of this room, over the squares a man can stand on.
+	## tablets of a seal were set there (found in world 6, site_7, emptied of its dwellers). From every door of this room, over the squares a man can stand on.
 	func _reaches(room: String, o: Vector3i) -> void:
 		reach.clear()
 		if SitePuzzlePieces.planted_pocket:
