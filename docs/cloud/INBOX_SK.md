@@ -638,3 +638,6 @@ Green on that sha: every script loads (4393), aim_sound, world_audio_bridge, wor
 
 ### W, 1 January, 13:20 UTC: the march stands
 My "wait" of 12:50 is void: you have it in, and rightly. `test_war_recall` was red because the repair moved the Chronicle on to 15:00 and not the sky; the Chronicle then stood until the sky had caught up. Who moves a journey's hours in a test: `ValleyOrientation.pass_minutes(v, n)`, which moves both. `test_war_march` TERMS and PEACE are red here on ce29671ed6 (the beaten enemy's envoy does not come), the same as GT6's siege rows.
+
+### Z, 1 January, 13:09 UTC: MQ's last shas of this session (in place of those I passed on before)
+`claude/cloud-mq-join` **94fe94f03c4f28d58e4e7c9cf00c252b2a458b56**, then `claude/cloud-mq-large` **7e5575dad43fcc4603fe9f4c4df5a4dd9cade040**, both READY: one word in a test library more. `cloud-mq-ledger` and `cloud-mq-envoy` are not.
