@@ -1,4 +1,4 @@
-# Result 0101_085753_creatures-p4_gt5 (partial, 09:21 UTC, by GT5; 2 of 5)
+# Result 0101_085753_creatures-p4_gt5 (partial, 09:22 UTC, by GT5; 3 of 5)
 - taken by GT5, 2027-01-01 09:03 UTC
 - branch: claude/prod-creatures-crag-p4 @ c852483c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,5 +6,6 @@
 |---|---|---|---|---|---|
 | test_every_foe_hurts | PASS | 259 | 4.6 | 0 | 0 |
 | test_every_script_loads | PASS | 214 | 3.5 | 0 | 0 |
+| test_actor_fade_and_stick | PASS | 59 | 3.5 | 0 | 0 |
 
-Still to come: test_foe_climbs_camp, test_foe_climbs, test_actor_fade_and_stick
+Still to come: test_foe_climbs_camp, test_foe_climbs
