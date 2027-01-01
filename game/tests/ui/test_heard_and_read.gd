@@ -6,6 +6,7 @@ extends SceneTree
 ##   HR4  the sheet tells the whole text and where he has it from, and never says the line twice
 ##   HR6  a short line that came with a rumour is saved and read again
 ##   HR7  counted, not judged: the kinds of news without a short line of their own
+##   HR8  told, not filed: sentences begin large, no figures in brackets, no list of names in the short line
 ##   HR5  planted: a line cut by letters alone is found by HR1's rule
 ##   godot --headless --path game --script res://tests/ui/test_heard_and_read.gd
 
@@ -35,6 +36,13 @@ func _go() -> void:
 	for t: String in [TOLL, KATLA, LONG_NAME, LONG, "Short."]:
 		var s := W.short_of({"text": t})
 		h.ok(s.length() <= W.MOST * 2 and whole(s, t), "HR1 \"%s\"" % s)
+	var clerk := "the Empire of Osuric is at war (1): the watch doubles its shifts. nobody sleeps."
+	h.ok(W.told(clerk) == "The Empire of Osuric is at war: the watch doubles its shifts. Nobody sleeps." and W.told("He sold it (the cart) to St. Ann's.") == "He sold it (the cart) to St. Ann's.", "HR8 sentences begin large and a clerk's figures in brackets are left out: %s" % W.told(clerk))
+	var levy := "38 of Belorgard's men and women are away with the levy of the Empire of Osuric (309 under arms of 14,563 souls, 2.1%): Caravaner Tessa Merrow, Broker Dain Holloway and 36 others."
+	h.ok(W.short_of({"text": levy}) == "38 of Belorgard's men and women are away with the levy of the Empire of Osuric.", "HR8 a list of names is left at its colon: %s" % W.short_of({"text": levy}))
+	W.planted_raw = true
+	h.ok(W.told(clerk) == clerk, "HR8 planted: a clerk's line goes through as it is")
+	W.planted_raw = false
 	h.ok(not whole(LONG_NAME.left(46) + " ...", LONG_NAME) and not whole("The toll at the.", TOLL), "HR5 planted: a line cut off, with dots or without, is found")
 	h.ok(W.group_of(100, 100) == &"today" and W.group_of(99, 100) == &"yesterday" and W.group_of(95, 100) == &"week" and W.group_of(93, 100) == &"older", "HR2 by the day")
 	h.ok(W.group_of(80, 100, 98) == &"before" and W.group_of(80, 106, 98) == &"older" and W.group_of(99, 100, 98, false) == &"older" and W.group_of(5, -1) == &"today", "HR2 before he came, and far away")

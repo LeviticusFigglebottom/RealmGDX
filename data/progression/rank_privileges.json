@@ -8,7 +8,7 @@
   "realm_changes": {
     "new_ruler_trust_bp": 2500,
     "new_ruler_text": "A new ruler holds {realm}: the court does not know you yet (trust {before} -> {after}).",
-    "war_text": "{realm} is at war ({wars}): the watch doubles its paid shifts.",
+    "war_text": "{realm} is at war, and the watch has twice as many paid shifts to give.",
     "peace_text": "{realm} is at peace again.",
     "conquest_text": "{place} now answers to {realm}: your standing there begins again."
   },
