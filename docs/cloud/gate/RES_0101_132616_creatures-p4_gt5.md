@@ -1,12 +1,13 @@
-# Result 0101_132616_creatures-p4_gt5 (partial, 14:05 UTC, by GT5; 1 of 2)
+# Result 0101_132616_creatures-p4_gt5 (FINAL, 14:07 UTC, by GT5; 2 of 2)
 - taken by GT5, 2027-01-01 13:31 UTC
 - branch: claude/prod-creatures-doors-p4 @ 4d59d1f7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_foe_doors_life | **red** (exit 1) | 408 | 4.9 | 0 | 1 |
+| test_every_script_loads | PASS | 176 | 3.5 | 0 | 0 |
 
-Still to come: test_every_script_loads
+
 
 ### test_foe_doors_life: failing lines
 ```
