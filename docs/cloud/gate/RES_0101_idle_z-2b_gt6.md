@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 14 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 13 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **23 pass, 4 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **23 pass, 5 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -48,6 +48,7 @@ Besides green: orientation_never_sticks, wagon_and_boy.
 | test_z_one_on_the_way | c8fdc7b2 | **FAIL** rc=1 | 193 | 5.7 | 0 |
 | test_db_site_after | c8fdc7b2 | pass | 50 | 3.7 | 0 |
 | test_db_loot_rules | c8fdc7b2 | pass | 44 | 3.7 | 0 |
+| test_hamlet_play (the_named_head) | 66d7fd86 | **FAIL** rc=1 | 795 | 6.1 | 0 |
 | test_every_script_loads (2b_with_MQs_join) | 4b08fcdd | pass | 136 | 3.7 | 0 |
 
 **test_hamlet_play** @ c8fdc7b2 (rc=1, 849 s)
@@ -77,4 +78,14 @@ SUMMARY 1/2
 **test_z_one_on_the_way** @ c8fdc7b2 (rc=1, 193 s)
 ```
 FAIL OW3 then the next, and only the next; the first still answers -- [["stray hound", "companion comp_alden"], { "companions": -9, "companions#comp_alden": -9, "pets": 22 }]
+```
+
+**test_hamlet_play (the_named_head)** @ 66d7fd86 (rc=1, 795 s)
+```
+FAIL HP3 one who has no part in it says whom to ask; the journal has it, and its place  [ | ]
+FAIL HP4 the goal led him to its people, outside, and into Uliamund  [{ "quarrier": 6, "hewer": 1, "trace": 1 } marks ["rich", "returned", "met_quarrier", "knew", "met_hewer", "found"]]
+FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["cart_body", "rubble", "rubble", "rubble"]]
+ok   HP9 no SCRIPT ERROR  [[]]
+HAMLET PLAY seed 5: 3 FAILED
+SUMMARY 6/9
 ```
