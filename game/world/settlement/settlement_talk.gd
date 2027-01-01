@@ -254,6 +254,13 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 			resp["grave"] = true                       # (nothing after this adds a word either: ResidentTalk._show)
 			_note_met()
 			return resp
+	var heard := (resp.get("lines", []) as Array).size()
+	var who := crowd().agent(talking_key) if crowd() != null else null
+	if who != null and who.age != "child" and host is LivingValley:      # cloud PR: somebody of a risen town is called before the bench
+		resp = TownTrial.talk(host, resp, talking_key, who.name, _here_sid(), who.town.rec["pos"], opening)
+		if (resp.get("lines", []) as Array).size() > heard:
+			_note_met()
+			return resp
 	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
@@ -268,6 +275,11 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var ag := crowd().agent(talking_key) if crowd() != null else null
 	var child := ag != null and ag.age == "child"
+	var risen := TownRiot.talk_line(host, ag) if opening else ""      # cloud PR: a hungry town stands before its granary, here or near by
+	if risen != "":
+		lines.append({"who": npc, "text": risen, "kind": "place", "place": _cur})
+		resp["lines"] = lines
+		return resp
 	if opening and ag != null:
 		lines = _greeting(npc, ag, b, lines)
 		resp["lines"] = lines
@@ -465,6 +477,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return ValleySchools.talk_choice(self)
 	if choice.begins_with("family:"):                  # lane N
 		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
+	if choice.begins_with(TownTrial.PREFIX):         # cloud PR
+		return TownTrial.say(host, talking, choice, last_response)
 	if choice.begins_with(TownSavedFor.PREFIX):      # cloud W
 		return last_response.duplicate(true).merged({"lines": TownSavedFor.told(host, talking_key).map(func(t: String) -> Dictionary: return {"who": talking, "text": t, "kind": "topic"})}, true)
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ

@@ -227,6 +227,9 @@ $godotSuites = @(
     @{ Name = "test_town_sights"; Script = "res://tests/pr/test_town_sights.gd" },
     @{ Name = "test_town_year"; Script = "res://tests/pr/test_town_year.gd" },
     @{ Name = "test_town_works"; Script = "res://tests/pr/test_town_works.gd" },
+    @{ Name = "test_town_riot"; Script = "res://tests/pr/test_town_riot.gd" },
+    @{ Name = "test_town_trial"; Script = "res://tests/pr/test_town_trial.gd" },
+    @{ Name = "test_town_riot_home"; Script = "res://tests/pr/test_town_riot_home.gd" },
     @{ Name = "test_town_sights_walk"; Script = "res://tests/pr/test_town_sights_walk.gd" },
     @{ Name = "test_town_sights_walk_dark"; Script = "res://tests/pr/test_town_sights_walk_dark.gd" },
     @{ Name = "test_own_story"; Script = "res://tests/pr/test_own_story.gd" },
@@ -926,6 +929,7 @@ $godotSuites = @(
     @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
+    @{ Name = "test_own_works"; Script = "res://tests/war/test_own_works.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
     @{ Name = "test_war_worlds_same"; Script = "res://tests/war/test_war_worlds_same.gd" },
     @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },

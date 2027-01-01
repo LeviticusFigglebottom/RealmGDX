@@ -323,7 +323,13 @@ u64 partner_for(World& w, EntityId sid, EntityId nh, EntityId parents) {
             const Tick age = w.tick - m.birth_tick, gap = m.birth_tick > me.birth_tick ? m.birth_tick - me.birth_tick : me.birth_tick - m.birth_tick;
             if (m.promoted_id || m.birth_tick <= b2 || age < 18 * TICKS_PER_YEAR || age >= 46 * TICKS_PER_YEAR || gap > 10 * TICKS_PER_YEAR || (m.sex == me.sex) != same) continue;
             const u64 k = (mix64(mix64(hid ^ nh) + (u64)m.birth_tick + m.twin_index) >> 1) | (done ? 0 : 1ull << 63);
-            if (k < bk) { bk = k; bh = hid; bi = i; }
+            if (k >= bk) continue;
+            if (can_have_children(w, h.members)) {                    // the only woman or man of a house stays: no house is left without children for a wedding
+                std::vector<Member> left = h.members;
+                left.erase(left.begin() + i);
+                if (!can_have_children(w, left)) continue;
+            }
+            bk = k; bh = hid; bi = i;
         }
     }
     if (!bh) return 0;
@@ -333,7 +339,10 @@ u64 partner_for(World& w, EntityId sid, EntityId nh, EntityId parents) {
     Member m = h.members[bi];
     h.members.erase(h.members.begin() + bi);
     m.role = w.household(nh).role;
-    w.household(nh).members.push_back(m);
+    Household& house = w.household(nh);
+    const bool before = can_have_children(w, house.members);
+    house.members.push_back(m);
+    if (!before && can_have_children(w, house.members)) house.flags |= HF_WED;
     return p.name_seed ? p.name_seed : 1;
 }
 } // namespace
@@ -367,6 +376,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
+    if (c.op == OP_P_TRIAL) { apply_player_trial(w, c); return; }
+    if (c.op == OP_P_RIOT) { apply_player_riot(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
     if (c.op == OP_P_SEAT) { apply_player_seat(w, c); return; }
     if (c.op == OP_P_SUCCEED) { apply_player_succeed(w, c); return; }

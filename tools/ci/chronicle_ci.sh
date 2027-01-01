@@ -11,6 +11,7 @@
 #   (4c) M3 sites and buildings invariants / history / tokens
 #   (4d)-(4h) M4 valley, directives, tax, caravan delay, world sites (POI/dungeon view)
 #   (5a) tools/config_fuzz pytest suite
+#   (5a2) tools/world_vitality pytest suite, with the CLI just built (--player must reach the world)
 #   (5b) tools/config_fuzz seed-1 fast pass (50 samples, 6 sims x 10 y -> /tmp/chronicle_fuzz.json)
 #   (5d) tools/gauges: world events and same history catch their planted faults
 # Skipped: the MinGW cross-build (Windows half), fire outcome stats (informational, no gate) and perf (timing
@@ -107,6 +108,9 @@ fi
 
 echo "== (5a) config_fuzz pytest suite"
 (cd "$ROOT" && $PY -B -m pytest -q -p no:cacheprovider tools/config_fuzz/tests) || { echo "FAILED: config_fuzz tests"; rc=1; }
+
+echo "== (5a2) world_vitality pytest suite (its --player against the CLI built here)"
+(cd "$ROOT" && $PY -B -m pytest -q -p no:cacheprovider tools/world_vitality/tests) || { echo "FAILED: world_vitality tests"; rc=1; }
 
 echo "== (5b) config_fuzz seed-1 matrix + short sims (report: $FUZZ_OUT)"
 (cd "$ROOT" && $PY -I -B tools/config_fuzz/fuzz_configs.py --seed 1 --samples 50 --sim-samples 6 --sim-years 10 \

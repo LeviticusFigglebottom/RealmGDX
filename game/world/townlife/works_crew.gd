@@ -69,8 +69,10 @@ static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, 
 ## his place and his tool while he is away (of three to five as good as two were gone some days, and the heap was one man's).
 static func today(crew: Dictionary, st: Dictionary) -> Dictionary:
 	var out := {}
-	if crew.is_empty() or bool(st.get("feast", false)) or bool(st.get("rest", false)) \
-			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in (rules()["spared"] as Array)):
+	var risen := RiotCrew.is_crowd(crew)      # hunger keeps no feast (RiotCrew), nor does the bench (TownTrial)
+	var spared: Array = (RiotCrew.rules() if risen else rules()).get("spared", [])
+	if crew.is_empty() or (not risen and (bool(st.get("feast", false)) or bool(st.get("rest", false)))) \
+			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in spared):
 		return out
 	var away: Dictionary = (st.get("absent", {}) as Dictionary).merged(NeighbourWalk.gone(st))
 	var next: Array = (crew.get("next", []) as Array).filter(func(id: String) -> bool: return not away.has(id))

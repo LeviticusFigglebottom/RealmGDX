@@ -409,6 +409,16 @@ std::string describe(const World& w, const Event& e) {
                       (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
         break;
     }
+    case EK_TRIAL: {
+        static const char* kHow[] = {"stands before the bench", "is called before the bench", "is let go", "is fined", "is sent away"};
+        std::snprintf(b, sizeof b, "TRIAL     %s, who spoke for %s, %s%s%s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), kHow[e.subkind <= TRIAL_SENT_AWAY ? e.subkind : 0],
+                      e.subkind == TRIAL_SENT_AWAY && e.payload[0] ? " to " : "", e.subkind == TRIAL_SENT_AWAY && e.payload[0] ? town(w, (EntityId)e.payload[0]).c_str() : ""); break;
+    }
+    case EK_RIOT: {
+        static const char* kHow[] = {"is out in the street", "stands before its granary, and bread is at %lld in 100 of its price", "is heard, and goes home", "is not heard, and goes home", "has bread again, and goes home", "is given bread by one who came by", "has broken open its granary", "is driven from its square by the watch"};
+        char how[96]; std::snprintf(how, sizeof how, kHow[e.subkind <= RIOT_CLEARED ? e.subkind : 0], (long long)e.payload[0]);
+        std::snprintf(b, sizeof b, "RIOT      %s %s", town(w, e.place).c_str(), how); break;
+    }
     case EK_RELIEF:
         if (e.subkind == RELIEF_CAME) std::snprintf(b, sizeof b, "RELIEF    wagons from %s bring %lld measures of grain to %s", town(w, A(1)).c_str(), (long long)e.payload[0], town(w, e.place).c_str());
         else std::snprintf(b, sizeof b, "RELIEF    %s sends grain from %s to hungry %s: %lld measures, %lld day%s on the road", person_name(w, A(2)).c_str(), town(w, A(1)).c_str(),

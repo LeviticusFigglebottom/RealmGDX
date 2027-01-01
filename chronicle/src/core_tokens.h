@@ -184,7 +184,22 @@ enum Op : u16 {
     // A player's place (places.cpp, SIM_CONTRACT §20.19): target = the place (0 for PLA_FOUND), the journal entry's ext
     // carries {target, PlaceAction, its words...}. Never emitted by the simulation.
     OP_P_PLACE,
+    // A player at a town that has risen for bread (cloud PR; SIM_CONTRACT §20.28): target = the town, a0 = RiotWay,
+    // a1 = BREAD: whole units of grain he gives / WORD: copper pennies he answers for / CROWD, WATCH: 1 his side won, 0 it lost.
+    OP_P_RIOT,
+    // How the case of whoever spoke for a risen town ends by a player's doing (cloud PR; SIM_CONTRACT §20.30): target = the town, a0 = TrialStep
+    // (LET_GO, FINED or SENT_AWAY: the bench is the host's), a1 = TrialSide, a2 = copper pennies when he paid the fine.
+    OP_P_TRIAL,
 };
+// EK_TRIAL.subkind: he is called before the bench (payload = {the day it sits, what the town did: RiotStep}), and how it ends (payload = {the town he
+// was sent to, TrialSide}; actors[3] the player whose doing it was). APPEND-ONLY.
+enum TrialStep : u8 { TRIAL_CALLED = 1, TRIAL_LET_GO = 2, TRIAL_FINED = 3, TRIAL_SENT_AWAY = 4 };
+enum TrialSide : u8 { TSIDE_NONE = 0, TSIDE_FOR = 1, TSIDE_AGAINST = 2, TSIDE_PAID = 3 };
+// OP_P_TRIAL rejections (diagnostics reason = 800 + code). APPEND-ONLY.
+enum TrialReject : u8 { TX_OK = 0, TX_NO_ACTOR = 1, TX_BAD_TOWN = 2, TX_BAD_VERDICT = 3, TX_BAD_SIDE = 4, TX_BAD_AMOUNT = 5, TX_NO_TRIAL = 6, TX_NOT_TODAY = 7, TX_COUNT };
+// OP_P_RIOT ways and rejections (diagnostics reason = 700 + code). APPEND-ONLY.
+enum RiotWay : u8 { RWAY_NONE = 0, RWAY_BREAD = 1, RWAY_WORD = 2, RWAY_CROWD = 3, RWAY_WATCH = 4, RWAY_COUNT };
+enum RiotReject : u8 { RX_OK = 0, RX_NO_ACTOR = 1, RX_BAD_TOWN = 2, RX_BAD_WAY = 3, RX_BAD_AMOUNT = 4, RX_NO_RIOT = 5, RX_NO_CART = 6, RX_COUNT };
 // OP_P_PLACE actions and rejections (diagnostics reason = 600 + code). APPEND-ONLY.
 //   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
 //   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
@@ -214,6 +229,11 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
+// EK_RIOT.subkind: a hungry town whose ruler sent nothing (riot_day, §20.27): it rises; and how it ends three days later. APPEND-ONLY.
+// payload of the rising = {the price of bread in hundredths of its base, RiotWhy: why nothing came}.
+enum RiotWhy : u8 { RW_PURSE = 1, RW_BARNS = 2, RW_UNTOLD = 3 };   // his purse was empty; no barn within reach had any, or no cart; the town was not yet so low that he heard
+// GIVEN, OPENED and CLEARED are a player's doing (OP_P_RIOT; he is actors[3]): his bread, the granary broken open, the square emptied by the watch.
+enum RiotStep : u8 { RIOT_ROSE = 1, RIOT_HEARD = 2, RIOT_UNHEARD = 3, RIOT_FED = 4, RIOT_GIVEN = 5, RIOT_OPENED = 6, RIOT_CLEARED = 7 };
 enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
 // What a lord holds against his ruler as his own wrong (grudge_of, §20.22). EK_PLOT_FORMED.payload[0] of a plot begun for it; the event it
 // comes from is the plot's first cause. APPEND-ONLY.
@@ -250,6 +270,8 @@ enum DirectiveKind : u8 {
     // The answers to an embassy at a player's court (a1 = a town of the realm that sent it): the tribute paid, or the embassy sent
     // home (an offered pact is taken by DIR_ENVOY_PACT). Five days' silence sends it home too.
     DIR_PAY_DEMAND = 19, DIR_SEND_HOME = 20,
+    // A ruler sees to one of his towns (cloud PR, §20.29): a1 = the town; the kind is TownWork's, 21 the roofs to 25 the bridge. At once, never held in World::directives.
+    DIR_WORKS_ROOFS = 21, DIR_WORKS_GRANARY = 22, DIR_WORKS_WELL = 23, DIR_WORKS_ROAD = 24, DIR_WORKS_BRIDGE = 25,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -262,6 +284,7 @@ enum DirectiveReject : u8 {
     DR_NO_PARTNER = 17,   // nobody would answer the call to a league
     DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
     DR_COLD = 19,         // their ruler does not think well enough of this one for a pact
+    DR_NOTHING_TO_MEND = 20,   // no burnt house there to roof
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the

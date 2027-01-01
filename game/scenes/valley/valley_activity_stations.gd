@@ -46,6 +46,7 @@ const STATION_STATE_TAG := 0x6B00000000000000
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
 const WAR_STANDS := "war_stands"         # cloud U: "How does the war stand?" (WarStands), on a card of the campaign's
+const WORKS_OPEN := "own_works"        # cloud PR: a ruler's works in his towns (WorksDesk), on a card of the campaign's
 const ENVOYS_OPEN := "envoys"           # cloud U: gifts and pacts (EnvoyDesk), on a card of the campaign's
 const DECREE_PREFIX := "decree_"
 ## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
@@ -1818,13 +1819,15 @@ func _ensure_modal_built() -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
-	if choice_id == WAR_STANDS or choice_id == ENVOYS_OPEN:
+	if choice_id in [WAR_STANDS, ENVOYS_OPEN, WORKS_OPEN]:
 		var asked := _active_slot_id
 		close_station(true)
 		var wc: Node = get_parent().get_node_or_null(ValleyWarCampaign.NODE_NAME)
 		if wc is ValleyWarCampaign:
 			if choice_id == WAR_STANDS:
 				(wc as ValleyWarCampaign).show_stands(asked)
+			elif choice_id == WORKS_OPEN:
+				(wc as ValleyWarCampaign).show_works(asked)
 			else:
 				(wc as ValleyWarCampaign).show_envoys(asked)
 		return
@@ -2042,6 +2045,7 @@ func _refresh_modal() -> void:
 			choices.append({"id": WAR_STANDS, "text": ValleyWarCampaign.words("stands.choice"), "hint": ValleyWarCampaign.words("stands.choice_hint"), "enabled": true})
 			if desk.is_ruler(_active_slot_id):
 				choices.append({"id": ENVOYS_OPEN, "text": ValleyWarCampaign.words("envoys.choice"), "hint": ValleyWarCampaign.words("envoys.choice_hint"), "enabled": true})
+				choices.append({"id": WORKS_OPEN, "text": ValleyWarCampaign.words("own_works.choice"), "hint": ValleyWarCampaign.words("own_works.choice_hint"), "enabled": true})
 		if pdesk != null:
 			var ruler := pdesk.is_ruler(_active_slot_id)
 			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),

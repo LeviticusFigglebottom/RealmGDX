@@ -1004,7 +1004,7 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_OFFICE_GRANTED: return leader_of(w, e.actors[1].id);
     case EK_HEAVY_TAXES: return e.actors[1].id;
     case EK_PLOT_REVEALED: return leader_of(w, e.actors[0].id);
-    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT: case EK_RELIEF:
+    case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT: case EK_RELIEF: case EK_RIOT: case EK_TRIAL:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
     case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
@@ -1052,6 +1052,12 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
     case EK_SIEGE_LIFTED:
         if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
         return p.liege == e.actors[1].id ? (i8)-10 : 0;
+    case EK_RIOT:                                // before the granary, and then what came of it
+        if (!home) return 0;
+        return e.subkind == RIOT_UNHEARD ? (i8)-cl(45 - t[T_LOYAL] / 5) : e.subkind == RIOT_HEARD ? (i8)10 : e.subkind == RIOT_ROSE ? (i8)-15 : e.subkind >= RIOT_GIVEN ? (i8)-cl(30 - t[T_LOYAL] / 5) : (i8)0;
+    case EK_TRIAL:                               // one of ours before his bench
+        if (!home) return 0;
+        return e.subkind == TRIAL_SENT_AWAY ? (i8)-cl(35 - t[T_LOYAL] / 5) : e.subkind == TRIAL_FINED ? (i8)-cl(20 - t[T_LOYAL] / 5) : e.subkind == TRIAL_LET_GO ? (i8)10 : (i8)-15;
     case EK_RELIEF: return home ? (i8)cl(25 + t[T_LOYAL] / 5) : 0;   // bread in the worst week
     case EK_EXECUTION:
         if (p.liege && kin_of(p, w, e.actors[0].id) && vast_realm(w, p.liege)) return (i8)-90;

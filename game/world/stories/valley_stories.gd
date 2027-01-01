@@ -1070,7 +1070,11 @@ static func _town_says(talk: Object, out: Dictionary, npc: int) -> void:
 	var snap := snapshot(lv.session)
 	var t := e.town_line(slot, snap, String(out.get("speaker", "")))
 	if t.is_empty():
-		t = {"text": TownYear.line(e, slot, lv.session.chronicle, int(snap.get("home", 0)), String(out.get("speaker", "")))}   # the town's own cradles and burials
+		var risen := TownRiot.part_of(lv)                    # a hungry town before its granary, here or in the next one
+		var at := lv.player_actor.global_position if lv.player_actor != null else Vector3.ZERO
+		t = {"text": risen.word_of(lv, int(snap.get("home", 0)), Vector2(at.x, at.z), npc) if risen != null else ""}
+		if String(t["text"]) == "":
+			t = {"text": TownYear.line(e, slot, lv.session.chronicle, int(snap.get("home", 0)), String(out.get("speaker", "")))}   # the town's own cradles and burials
 		if String(t["text"]) == "":
 			return
 	else:

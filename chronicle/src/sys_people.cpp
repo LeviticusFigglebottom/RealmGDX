@@ -697,6 +697,17 @@ bool town_by_days(const World& w, EntityId town, Tick t) {
     for (const TownDays& r : w.town_days) if (r.town == town) return r.since < town_year_begin(town, t);
     return false;
 }
+// A mother and a father of an age for it, as demography asks it.
+bool can_have_children(const World& w, const std::vector<Member>& members) {
+    const bool named = w.P.politics_living && !w.elders_only;
+    bool mother = false, father = false;
+    for (const Member& m : members) {
+        const Tick age = w.tick - m.birth_tick;
+        if (age < 16 * TICKS_PER_YEAR || (m.promoted_id && !named)) continue;
+        if (m.sex == 1) mother |= age < 46 * TICKS_PER_YEAR; else father |= age < 66 * TICKS_PER_YEAR;
+    }
+    return mother && father;
+}
 int town_day_of(EntityId household) { return (int)((mix64(household ^ 0x544F574E44415953ull) >> 16) % 360); }
 
 namespace {
@@ -808,6 +819,20 @@ void demography(Ctx& c, int from, int to) {
     const Tick bt40 = tick - Y40, bt46 = tick - Y46, bt55 = tick - Y55, bt65 = tick - Y65;
     const Tick bt66 = tick - Y66, bt75 = tick - Y75, bt85 = tick - Y85;
     const bool young_named = w.P.politics_living && !w.elders_only;
+    // Who moves out in a player's town does so with somebody (§20.23), elsewhere alone or with brothers and sisters. Weddings are there to be
+    // seen, not to fill the land: a house that can have children only for its wedding (HF_WED) adds no births to the town, they are spread over all
+    // that can have them. tests/town_year Y5.
+    fx birth_here = birth_q;
+    bool weddings = false;
+    for (EntityId hid : s.households) if (w.household(hid).flags & HF_WED) { weddings = true; break; }
+    if (weddings) {
+        i64 wed = 0, others = 0;
+        for (EntityId hid : s.households) {
+            const Household& h = w.household(hid);
+            if (can_have_children(w, h.members)) ++((h.flags & HF_WED) ? wed : others);
+        }
+        if (wed) birth_here = fx_mul(birth_q, FXR(others, others + wed));
+    }
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         w.prefetch_household_ahead(s.households, hi);
         const EntityId hid = s.households[hi];
@@ -842,7 +867,7 @@ void demography(Ctx& c, int from, int to) {
         u32 births = 0, sexbits = 0;
         if (fem && male && survivors < MAX_MEMBERS) {
             const u64 bpre = mix64(mix64(heh ^ bsalt_tag) ^ (u64)tick);
-            if ((fx)(mix64(bpre) >> 48) < birth_q) {
+            if ((fx)(mix64(bpre) >> 48) < birth_here) {
                 births = 1;
                 sexbits = (u32)((((u64)(u32)(mix64(bpre ^ 1ull) >> 32)) * 2u) >> 32);
                 if ((fx)(mix64(bpre ^ 2ull) >> 48) < F(2, 100) && survivors + 2 <= MAX_MEMBERS) {

@@ -151,6 +151,26 @@ build/linux/works_test: tests/works_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/works_test.cpp $(LIB_LOBJ) -o $@ -pthread
 works_test: build/linux/works_test
 .PHONY: works_test
+build/linux/riot_test: tests/riot_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/riot_test.cpp $(LIB_LOBJ) -o $@ -pthread
+riot_test: build/linux/riot_test
+.PHONY: riot_test
+build/linux/riot_play_test: tests/riot_play_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/riot_play_test.cpp $(LIB_LOBJ) -o $@ -pthread
+riot_play_test: build/linux/riot_play_test
+.PHONY: riot_play_test
+build/linux/trial_test: tests/trial_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/trial_test.cpp $(LIB_LOBJ) -o $@ -pthread
+trial_test: build/linux/trial_test
+.PHONY: trial_test
+build/linux/own_works_test: tests/own_works_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/own_works_test.cpp $(LIB_LOBJ) -o $@ -pthread
+own_works_test: build/linux/own_works_test
+.PHONY: own_works_test
 
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

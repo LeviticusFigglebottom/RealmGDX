@@ -171,6 +171,7 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var in_arms := false                # he stands in a fighting body for the while, and his own is not drawn (TownRiot)
 	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
@@ -898,7 +899,7 @@ func _dist(a: Agent, viewers: Array) -> float:
 func _assign_tiers() -> void:
 	var order: Array = []
 	for a: Agent in _all:
-		if a.phase != PH_INDOORS or a.held:
+		if (a.phase != PH_INDOORS or a.held) and not a.in_arms:
 			order.append(a)
 	# Whoever is drawn keeps their place against one no more than TIER_HYST_M nearer: in a crowd past the caps the two
 	# used to change places at every sweep, coming and going before one's eyes.
@@ -1704,7 +1705,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var wst: Array = tw.working["stands"]
 		var wto: Array = tw.working["tools"]
 		var wp: Vector2 = wst[int(id) % wst.size()]
-		return {"anchor": "works:" + String(tw.working["id"]), "apt": wat + (tw.working["face"] as Vector2) * 2.6, "pt": wp, "yaw": atan2(wat.x - wp.x, wat.y - wp.y), "indoors": false,
+		var wya: Array = tw.working.get("yaws", [])                # a crowd before a door: the watch looks the other way (RiotCrew)
+		return {"anchor": "works:" + String(tw.working["id"]), "apt": wat + (tw.working["face"] as Vector2) * 2.6, "pt": wp, "yaw": float(wya[int(id)]) if int(id) < wya.size() else atan2(wat.x - wp.x, wat.y - wp.y), "indoors": false,
 			"kind": kind, "tool": StringName(String(wto[int(id) % wto.size()]))}
 	if kind == "lost":                      # nowhere to be met: out of the picture where he is, never on the square
 		var lb: Dictionary = bmap.get(id, {})

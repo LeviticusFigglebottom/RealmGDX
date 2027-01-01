@@ -147,6 +147,7 @@ void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migrati
 Tick town_year_begin(EntityId town, Tick t);                          // the last own day of the town, today's included
 bool town_by_days(const World& w, EntityId town, Tick t);             // is this year of the town's reckoned by days?
 int town_day_of(EntityId household);                                  // 0..359, from the town's own day
+bool can_have_children(const World& w, const std::vector<Member>& members);   // a mother and a father of an age for it, as demography asks
 void intent_town_day(Ctx&);     // P8 daily    : the households whose day it is
 void intent_town_rest(Ctx&);    // P8          : all whose day is still to come this year (he has left)
 void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
@@ -245,6 +246,23 @@ const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refus
 // holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
 struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
 TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// A town that has risen (sys_economy.cpp, OP_P_RIOT, §20.28). Diagnostics reason = 700 + RiotReject. riot_state is what the bindings show:
+// the rising (0: the town is quiet), and the cart that would leave tonight if the ruler were moved with `pledge_cp` on top of his purse (0: none).
+struct RiotState { EventId rose = 0; Tick since = 0, until = 0; EntityId ruler = 0, from = 0; i64 load = 0, days = 0; };
+RiotState riot_state(const World& w, EntityId town, i64 pledge_cp);
+RiotReject riot_check(const World& w, EntityId actor, EntityId town, i64 way, i64 amount);
+void apply_player_riot(World& w, const Command& c);
+const char* riot_reject_token(u8 reason);         // "no_riot" | "none_to_send" | ...
+// Whoever spoke for a risen town before the bench (trials.cpp, §20.30). riot_voice: {household, member} of who speaks for the town that rose with `rose`,
+// as of `at` (nobody is raised by asking). trial_weight: what it weighs against him, of a hundred, when nobody comes. Diagnostics reason = 800 + TrialReject.
+struct TrialState { EventId called = 0; EntityId who = 0, ruler = 0; i64 day = 0; u16 how = 0; i32 weight = 0; };
+std::pair<EntityId, u32> riot_voice(const World& w, EntityId town, EventId rose, Tick at);
+i32 trial_weight(const World& w, const Event& called);
+TrialState trial_state(const World& w, EntityId town);
+TrialReject trial_check(const World& w, EntityId actor, EntityId town, i64 verdict, i64 side, i64 amount);
+void apply_player_trial(World& w, const Command& c);
+void trial_day(World& w, Tick t);                 // daily, serial, after riot_day
+const char* trial_reject_token(u8 reason);
 // Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
@@ -307,6 +325,12 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
 void relief_day(World& w, Tick t);        // sys_economy.cpp: a ruler sends grain to a hungry town (§20.21)
+// A ruler's own works (sys_economy.cpp, §20.29): what a month's work in the town costs his chest, and whether it can be begun now.
+fxl works_cost(const World& w, EntityId town);
+DirectiveReject works_check(const World& w, EntityId town, u16 work);
+void apply_works(World& w, EntityId ruler, EntityId town, u16 work);
+u16 works_wanted(const World& w, EntityId town);  // what the town lacks most, as works_month sees it (TownWork)
+void riot_day(World& w, Tick t);          // sys_economy.cpp: a hungry town whose ruler sent nothing rises (§20.27)
 void works_month(World& w, Tick t);       // sys_economy.cpp: what lies over a crown's reserve is paid out as wages (§20.26)
 fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
 const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"

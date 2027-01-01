@@ -9,6 +9,7 @@ extends SceneTree
 ##        nor for one who moved out alone
 ##   TY07 the crown's works (EK_TOWN_WORKS): told once while they last and once when they are done, with who pays
 ##   TY08 the board has it for its days, and only in the town it is in
+##   TY09 a player who rules and pays for it is told so to his face
 ##   godot --headless --path game --script res://tests/pr/test_town_year.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -17,6 +18,8 @@ const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth", "wed", "we
 
 class Ch extends RefCounted:
 	var rows: Array = []
+	var crown := 0                                            # who the player of slot 0 is
+	func players() -> Array: return [{"slot": 0, "person": crown}]
 	func event_count() -> int: return rows.size()
 	func events_since(a: int, b: float, _m: bool) -> Array: return rows.slice(a).filter(func(e: Dictionary) -> bool: return float(e["importance"]) >= b)
 
@@ -101,6 +104,16 @@ func _go() -> void:
 		"TY07 the crown's work is told once while it lasts, and once when it is done", [worded, told7])
 	u.check(String(board[0]).contains("Odo") and String(board[0]).contains("eight days") and String(board[1]).contains("tomorrow") and String(board[2]).contains("this evening") and board[3] == ""
 		and board.all(func(x: String) -> bool: return not x.contains("{")) and TownWorks.now(ch, 8, 100).size() == 1 and TownWorks.now(ch, 9, 100).is_empty(), "TY08 the board says it for its days, and only that town's", board)
+	var e9 := StoryEngine.new()
+	e9.join(0)
+	ch.crown = 55
+	var told9: Array = []
+	for d: int in [100, 108]:
+		e9.day = d
+		told9.append(TownYear.line(e9, 0, ch, 7))
+	ch.crown = 0
+	u.check((TownYear.doc()["own_works"] as Array).any(func(x: String) -> bool: return x.format({"what": "the road"}) == told9[0]) and String(told9[1]).begins_with("The road") and not str(told9).contains("{") and not str(told9).contains("Odo"),
+		"TY09 who pays for it himself is told so to his face, not of a stranger", told9)
 	var s := ValleySession.new()
 	var ok := bool(s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0], "threads": 2}).get("ok", false))
 	var c: Object = s.chronicle

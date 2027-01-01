@@ -109,16 +109,22 @@ static func line(e: StoryEngine, s: int, ch: Object, home: int, speaker := "") -
 			best = r
 	if best.is_empty():
 		return ""
-	var pool: Array = doc().get("wed_tonight" if String(best["kind"]) == "wed" and int(best["day"]) == e.day else String(best["kind"]), [])
+	var own := best.has("work") and _pays(ch, s, int(best["payer"]))      # he rules, and it is his coin: said to his face
+	var pool: Array = doc().get("own_done" if own and String(best["kind"]).begins_with("done_") else "own_works", []) if own else doc().get("wed_tonight" if String(best["kind"]) == "wed" and int(best["day"]) == e.day else String(best["kind"]), [])
 	if pool.is_empty():
 		return ""
 	kept["day"] = e.day
 	told.append(str(best["id"]))
 	while told.size() > 24:
 		told.pop_front()
-	var a := {"who": String(best["who"]), "with": String(best.get("with", "")), "age": age_words(int(best["age"]))}
+	var a := {"what": String(((doc().get("hand", {}) as Dictionary).get("what", {}) as Dictionary).get(String(best.get("work", "")), "")), "who": String(best["who"]), "with": String(best.get("with", "")), "age": age_words(int(best["age"]))}
 	return StoryEngine.begin_well(String(pool[posmod(int(str(best["id"])), pool.size())]), a).format(a)
 
 
 static func _weight(r: Dictionary) -> int:
 	return int(r["day"]) + (2 if String(r["kind"]) in ["child", "grown", "old"] else 0)
+
+
+## Whether the player of slot `s` is the person `who`.
+static func _pays(ch: Object, s: int, who: int) -> bool:
+	return who != 0 and ch.has_method(&"players") and (ch.call(&"players") as Array).any(func(p: Dictionary) -> bool: return int(p.get("slot", -1)) == s and int(p.get("person", 0)) == who)
