@@ -180,11 +180,18 @@ func _doors() -> void:
 		return bid != "empty"
 	b.life = WildArts.round_of_doors.bind(b)
 	var knocked: Array = []
+	var when: Array = []
+	b.warned.connect(func(_sp: String, _at: Vector3, how: String) -> void: when.append([how, b.sim_time]))
 	_go(b, 230.0, AT + Vector3(0, 0, -200))
 	for r: Array in _said:
 		if r[0] == "knock":
 			knocked.append((r[1] as Vector3) - AT)
 	_ok(knocked.size() >= 2 and absf((knocked[0] as Vector3).x - 37.0) < 0.8 and absf((knocked[1] as Vector3).x - 47.0) < 0.8, "WA3 he goes to the doors and knocks once at each, round the house too: %s" % str(knocked))
+	var over := INF
+	for i in range(1, when.size()):
+		if when[i][0] == "dog" and when[i - 1][0] == "knock":
+			over = minf(over, float(when[i][1]) - float(when[i - 1][1]))
+	_ok(over > 4.0 and over < INF, "WA3 no dog whines over his knock: %.1f s between at the least" % over)
 	_ok(asked.has("empty") and not knocked.any(func(p: Vector3) -> bool: return p.z > 10.0), "WA3 where nobody is in he does not knock")
 	b.by_day = true
 	_go(b, 150.0, AT + Vector3(0, 0, -200))
