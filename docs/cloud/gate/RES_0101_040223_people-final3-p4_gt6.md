@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_w_watch_comes, test_talk_stays, test_first_evening_keys, test_evening_by_mouse, 04:04 UTC. **What is not named here is free.**
 
+**test_w_watch_comes: 9 of 9 on bcfec17e.** WF4 is cured: who knows that he burnt the granary says so again (1 of 1).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_watch_comes | bcfec17e | pass | 138 | 5.0 | 0 |
