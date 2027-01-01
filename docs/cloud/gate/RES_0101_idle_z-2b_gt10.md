@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 4 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 5 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 4 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **44 suites green, 4 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 1 name(s) not on the commit asked, not run.
 
@@ -24,6 +24,8 @@ test_stall_window: no such suite on this commit.
 **test_mouse_business MB7 is not 2b's: the same row is red on the named head 66d7fd8655.** The test looks for a button "Farewell" in the talk it opens and finds none ("not there"); the four greens of today are on branches without PEOPLE's newest menu, so the word on the button, or the row, has changed with it. For PEOPLE or INTERFACE: does the talk of the first evening still have a way out by a click?
 test_leaving_early, the repeat: LE3 red again, LE6 green (so LE6 is the clock).
 test_town_services_gate runs a seed at a time: whole, it outgrew the memory after 25 minutes (31 rows green by then, one red: Evorias, seed 5, witness, 1 of 2 said so).
+**test_map_country CM16 and CM13 are red on the named head 66d7fd8655 too:** not 2b's.
+**For WORLDGEN, PEOPLE and Z: test_town_services_gate, seed 5, on the named head 66d7fd8655, 7 rows red; on 2b's tip that seed had one (witness).** In Uliamund (gaol, court, houses for sale) and Evorias (healer, watch, stable) the prompt at the door is right, E opens no card, and the last card that stood is still "counter, sleep, chest, leave". The same kind of red was on PEOPLE's menu branch last night (6b2a4c5aec) and green on its join. It runs once more on the head, to see whether it holds.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
