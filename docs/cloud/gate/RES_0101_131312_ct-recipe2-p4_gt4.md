@@ -1,8 +1,11 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 13:55 UTC, 16 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 13:59 UTC, 16 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 16 pass, 0 not green; SCRIPT ERROR 0
 
 **GT4 has the whole list, house_fill in four parts.** Whoever is free may take from its end: name it, and I drop it.
+
+**So far: every script, house_fill in all four parts, house_kinds, house_recipe, house_recipe_live, house_use_live, keepers, own_rooms, two_rooms, homes_inside, place_works, town_duties, town_model are green.**
+**test_town_every_house (still running) has two red rows at Draamere:** EHa2, one of 47 doors: The Kiwiru Bequest (library) has no card, the words there are "[@interact] Trade with Kiwiru Kana"; EHa4: the bakery (04-14, The Sign of the Peel) and the cooper (07-18, The Tight Hoop) were not used all day without a reason.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
