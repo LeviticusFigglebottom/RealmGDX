@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:33 UTC, by GT5; 53 of 60)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:34 UTC, by GT5; 54 of 60)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -57,8 +57,9 @@
 | test_town_crisis_unrest | **red** (exit 1) | 884 | 6.1 | 0 | 1 |
 | test_town_joins_a | PASS | 786 | 5.6 | 0 | 1 |
 | test_town_joins_b | **red** (exit 1) | 187 | 4.8 | 0 | 0 |
+| test_town_fair_day | **no end** (cut at 1800 s) | 1800 | 5.3 | 0 | 0 |
 
-Still to come: test_town_fair_day, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
@@ -177,6 +178,25 @@ FAIL CM7 Dunenwyn speaks of it when asked, and the matter rests
 ### test_town_joins_b: failing lines
 ```
 FAIL JB1 a city of the country keeps an inn and the five joined kinds  [[]]
+```
+
+### test_town_fair_day: failing lines
+```
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.2 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.3 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.4 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.5 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.6 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.6 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.7 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.8 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 16.9 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.0 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.1 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.2 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.3 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.4 h
+  no wait: refusal '', window open true, card false ["wait_hour", "wait_beds", "wait_dusk", "leave"], 17.5 h
 ```
 
 ## Notes
