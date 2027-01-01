@@ -26,6 +26,8 @@ const HEM_TURN := 0.10
 const LATE := 0.06
 const SLANT := {"walk": Vector2(5.0, 16.0), "trot": Vector2(18.0, 31.0), "run": Vector2(30.0, 42.0)}      # degrees, of the line from shoulder to
                                    # hem: as on the sheet the lead accepted on 30 December, a third less at a walk
+                                   # (the walk is RED, 16.9 and CURVE 1.8: the chain of three links was seen in film beside the played cloak and
+                                   # accepted by the lead on 1 January 2027; the line stands, it is not moved to what came out)
 const CURVE := {"walk": 2.0, "trot": 6.0, "run": 6.0}      # degrees
 const AHEAD_S := 0.12              # s
 const AHEAD_WALK := 0.03           # m
