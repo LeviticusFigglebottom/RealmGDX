@@ -6,6 +6,13 @@
 
 On the older code the suite does not load even then: lines 75, 77, 199-206 and 472 name `ArmsWorn.flat_crossbow` and `GearSeat.on_a_copy`, two switches for planted faults that this code does not have yet. In my copy they do nothing; the probe does not use them, so what it measures is the older code itself.
 
+**The board's air, newer code (b610d2a2) against the older (e6c5e914), way 0, 48 rows in both:**
+- **Without a bow the two are the same to a few millimetres** (kite, standing: foot 25.1 cm on both; heater 28.1 on both). So what stands off at the foot of a man who wears only the shield is old, and the new code has not touched it.
+- **With a bow under it the newer code brings the shield nearer in every state:** kite and bow, standing, foot 48.6 to 31.4 cm, its middle 17.4 to 14.0 from his back; heater and bow 44.1 to 31.7, middle 18.9 to 14.0; with a cloak as well, kite 35.6 to 11.5, heater 22.3 to 13.9.
+- **What it costs: the shield is deeper in what lies beneath** (kite and bow 0.0 to 2.7 cm standing, 10.7 walking; at the gallop with a cloak 18.7 to 42.9). "way 1" on the newer code is the older one's number again.
+
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | probe_board_air | --fixed-fps 60 | RED (exit 1) | 3 | 0 | 1 | - | e6c5e914 |
