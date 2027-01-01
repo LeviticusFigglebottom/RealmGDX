@@ -32,3 +32,4 @@ Added on 31 December 2026:
 - `plans.sh NUMBER file...`: worldgen's plan files from /tmp/plans to claude/cloud-gt6-plans.
 - `free.sh` and the date patterns in `watch.sh` hold the days of this session: change them.
 - Look at the lanes' newer requests before a claim gets old: `move.py` takes rows not begun to the newer commit. A suite that was killed for memory counts as begun there; move it by hand.
+- `test_walk_smooth`, `test_ride_smooth` and `test_ride_smooth_144` start a second game of their own for each part: count 7.2 GB, not 3.4. Beside them at most one game.
