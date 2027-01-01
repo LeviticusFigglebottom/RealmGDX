@@ -97,8 +97,7 @@
       "title": "Under the Hedge",
       "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the hedge, with the air of somebody letting a room. \"Going up to the stones? They all come by here. One came down last week with a black eye and a promotion.\" The top terrace is burned stubble. {farmer} sits down facing it, with a hayfork and a lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
       "task": "ask {farmer} for a dry place to sleep",
-      "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
-      "because": {"hand": "They say in the lanes that {claimant}'s fires have been seen by the standing stones, and {hand} wants you to go and look. It is a long way up. {farmer}, on the terraces, knows a dry place to sleep."},
+      "journal": "They say in the lanes that {claimant}'s fires have been seen by the standing stones, and {hand} wants you to go and look. It is a long way up. {farmer}, on the terraces, knows a dry place to sleep.",
       "choices": [
         {"id": "sit", "text": "Sit up with {farmer}.",
          "hint": "No sleep before the hills. The whole terrace will hear that somebody did.",

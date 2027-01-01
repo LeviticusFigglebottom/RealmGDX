@@ -72,8 +72,7 @@
       "title": "Under the Thorn",
       "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the thorn, with the air of somebody giving away a hut. \"Going up to the stones? They all come by here. One came down before the new moon with a black eye and a better spear.\" The top terrace is burned black. {farmer} sits down facing it, with a digging stick and a fat-lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
       "task": "ask {farmer} for a dry place to sleep",
-      "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
-      "because": {"hand": "They say round the fires that {claimant}'s smoke has been seen by the standing stones, and {hand} wants you to go and look. It is a long way up. {farmer}, on the terraces, knows a dry place to sleep."},
+      "journal": "They say round the fires that {claimant}'s smoke has been seen by the standing stones, and {hand} wants you to go and look. It is a long way up. {farmer}, on the terraces, knows a dry place to sleep.",
       "choices": {
         "sit": {"text": "Sit up with {farmer}.",
                 "hint": "No sleep before the hills. Every hearth on the terraces will hear that somebody did.",

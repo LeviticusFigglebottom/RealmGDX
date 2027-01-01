@@ -81,7 +81,7 @@
   },
   "seat": {
    "title": "The Log Beside the High Furs",
-   "journal": "{heir} wants to know what {late} knotted.",
+   "journal": "You have {late}'s cord, and {heir} has heard of it and wants to know what is knotted in it.",
    "body": "{heir} isn't sitting in the high furs. There's a log beside them, and the log is quite worn. \"I keep meaning to,\" says {heir}. \"All these winters. They've got the shape of somebody else.\" The hand that's held out for the cord isn't quite steady. \"Is it about me?\"",
    "choices": {
     "give": {
@@ -109,7 +109,7 @@
   },
   "door": {
    "title": "The Eleventh",
-   "journal": "One of the eleven is alive: {last}, by the back huts.",
+   "journal": "You know the eleven names now, and one of them is alive: {last}, by the back huts. Somebody ought to go and say it.",
    "body": "{last} opens the door-hide a hand's breadth. Behind there's a sleeping place, a rack and one of everything. You say what you've come to say, and that it's from {late}. It takes less time than you'd have thought. {last} listens with one hand on the door-hide. \"Thirty-one winters,\" says {last}. \"I had a speech. I used to say it to the cooking stones.\" The door-hide falls open. \"I can't remember how it began.\"",
    "choices": {
     "kettle": {

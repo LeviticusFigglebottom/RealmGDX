@@ -87,7 +87,7 @@
   },
   "stones": {
    "title": "Somebody Looking at a Reindeer",
-   "journal": "{bride} was last seen riding toward the standing stones.",
+   "journal": "{aunt} says that {bride} rode north two days ago, toward the standing stones, and that nobody else need know it yet.",
    "body": "The reindeer is grazing between the stones. {bride} is lying in the grass with a cap over the face and speaks from under it. \"If you're from my aunt, I'm dead. If you're from the other side, I'm not here yet.\" The cap comes off. \"I'm not unhappy. I only wanted to be two days where nobody was told what I'm for. It's a peace, you know. I'm a peace. Have you ever tried to be one?\"",
    "choices": {
     "back": {

@@ -136,7 +136,7 @@
       "title": "Somebody Counting",
       "body": "{sergeant} has somebody by the collar: a boy of nine or so, with a basket on his arm and one egg in it. \"Found this in the ditch. Selling eggs, he says. He's sold eleven, and he's looked at every fire we've got.\" The boy's lips are moving. He has got to nineteen. \"He's theirs. He'll be home by midnight, and by morning {foe} knows how many we are. So.\" {sergeant} looks at you, not at the boy. \"I've had my supper. You think of something.\"",
       "task": "ask {sergeant} about the boy who counts the fires",
-      "journal": "The levy lies by the south road tonight. {sergeant} has caught somebody counting the fires.",
+      "journal": "You go on with the levy, and it lies by the south road tonight. {sergeant} has caught somebody counting the fires, and wants you there.",
       "choices": [
         {"id": "twice", "text": "Walk him round the fires twice, by different ways. Then let him go.",
          "hint": "He'll count everybody double. {foe} may lose heart in the morning, if anybody believes a boy.",
@@ -212,7 +212,7 @@
       "title": "Digging In",
       "body": "You are digging a ditch round somebody else's town. {recruit} digs beside you and talks to the wall. \"There's one up there in a red hat. Four, five years old. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes down the wall on a rope. There is a pair of wool socks in it, and a note with a drawing of salt. \"There's an old woman on the other end of that. She does it all day. Socks for salt. {captain} says anyone who trades gets the lash. {captain}'s wearing the socks.\"",
       "task": "dig the ditch with {recruit}",
-      "journal": "The levy digs in before {enemy}'s wall. {recruit} has found out that people live there.",
+      "journal": "You go on with the levy to {enemy}'s wall, and it digs in there. {recruit} has found out that people live behind it.",
       "choices": [
         {"id": "salt", "text": "Put salt in the basket. Take the socks.",
          "hint": "Five copper of salt. You'll see by what they still give away how long they can hold out. That is worth a word in the hall.",
@@ -236,7 +236,7 @@
       "body": "Three days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "You go on with the levy to {enemy}'s wall, and sit down outside it. {foe} commands inside, and would sooner talk than starve.",
-    "because": {"command": "With their stores burned, {enemy}'s army has gone home, and you go after it with the levy. {foe} holds the wall there, and wants to talk."},
+    "because": {"ditch": "You have dug in before {enemy}'s wall. {foe} commands inside, and would sooner talk than starve.", "command": "With their stores burned, {enemy}'s army has gone home, and you go after it with the levy. {foe} holds the wall there, and wants to talk."},
       "choices": [
         {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
          "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",

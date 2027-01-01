@@ -101,7 +101,7 @@
       "title": "Somebody Counting",
       "body": "{sergeant} has somebody by the neck-fur: a boy of nine winters or so, with a basket on his arm and one egg in it. \"Found this in the gully. Swapping eggs, he says. He's swapped eleven, and he's looked at every fire we've got.\" The boy is folding down his fingers. He has been round them nearly twice. \"He's theirs. He'll be home before the moon's down, and by first light {foe} knows how many we are. So.\" {sergeant} looks at you, not at the boy. \"I've had my meat. You think of something.\"",
       "task": "ask {sergeant} about the boy who counts the fires",
-      "journal": "The band lies by the south trail tonight. {sergeant} has caught somebody counting the fires.",
+      "journal": "You go on with the band, and it lies by the south trail tonight. {sergeant} has caught somebody counting the fires, and wants you there.",
       "choices": {
         "twice": {"text": "Walk him round the fires twice, by different ways. Then let him go.",
                   "hint": "He'll count everybody double. {foe} may lose heart in the morning, if anybody believes a boy.",
@@ -161,7 +161,7 @@
       "title": "Digging In",
       "body": "You are digging a ditch round somebody else's hill. {recruit} digs beside you and talks to the stakes. \"There's one up there in a red cap. Four winters, five. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes over the stakes on a cord. There is a pair of felt foot-wraps in it, and a lump of clay with a finger-mark licked into it. \"That means salt. There's an old woman on the other end. She does it all day. Foot-wraps for salt. {captain} says anyone who swaps gets the switch. {captain}'s wearing the foot-wraps.\"",
       "task": "dig the ditch with {recruit}",
-      "journal": "The band digs in before {enemy}'s stakes. {recruit} has found out that people live there.",
+      "journal": "You go on with the band to {enemy}'s stakes, and it digs in there. {recruit} has found out that people live behind them.",
       "choices": {
         "salt": {"text": "Put salt in the basket. Take the foot-wraps.",
                  "hint": "Five shells' worth of salt. You'll see by what they still give away how long they can hold out. That is worth a word at the chief's fire.",
@@ -181,7 +181,7 @@
       "body": "Three days outside their ring of stakes on the hill. Under a white hide, {foe} comes out to talk: alone, thin, very calm. \"Your war leader wants to rush us. You'll lose half your people in the ditch, then do things among our huts your songs leave out.\" A glance at the red stripe on your arm. \"Or you carry terms back to your chief. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "You go on with the band to {enemy}'s palisade, and sit down outside it. {foe} leads inside, and would sooner talk than starve.",
-    "because": {"command": "With their stores burned, {enemy}'s spears have gone home, and you go after them with the band. {foe} holds the palisade there, and wants to talk."},
+    "because": {"ditch": "You have dug in before {enemy}'s palisade. {foe} leads inside, and would sooner talk than starve.", "command": "With their stores burned, {enemy}'s spears have gone home, and you go after them with the band. {foe} holds the palisade there, and wants to talk."},
       "choices": {
         "storm": {"text": "Tell {foe} the answer is the ditch.",
                   "hint": "Their hill falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",

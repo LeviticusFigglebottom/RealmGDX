@@ -144,7 +144,7 @@
       "wait_days": 1,
       "hours": "day",
       "title": "The Stool Beside the Chair",
-      "journal": "{heir} wants to know what {late} wrote.",
+      "journal": "You have {late}'s letter, and {heir} has heard of it and wants to know what it says.",
       "body": "{heir} isn't sitting in the chair. There's a stool beside it, and the stool is quite worn. \"I keep meaning to,\" says {heir}. \"All these years. It's got the shape of somebody else.\" The hand that's held out for the letter isn't quite steady. \"Is it about me?\"",
       "choices": [
         {
@@ -204,7 +204,7 @@
       "who": "last",
       "wait_days": 1,
       "title": "The Eleventh",
-      "journal": "One of the eleven is alive: {last}, on the back lane.",
+      "journal": "You know the eleven names now, and one of them is alive: {last}, on the back lane. Somebody ought to go and say it.",
       "body": "{last} opens the door as far as the chain. Behind there's a bed, a table and one of everything. You say what you've come to say, and that it's from {late}. It takes less time than you'd have thought. {last} listens with one hand on the door. \"Thirty-one years,\" says {last}. \"I had a speech. I used to say it to the kettle.\" The chain comes off. \"I can't remember how it began.\"",
       "choices": [
         {
