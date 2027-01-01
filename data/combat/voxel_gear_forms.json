@@ -592,6 +592,44 @@
  ]
 },
 
+"poker": {
+ "kind": "tool", "socket": "weapon_r", "length_vox": 15, "cell_m": 0.0104166667, "doc": "A smith's hearth poker: a square bar twisted for the hand, its butt turned into an eye to hang by, a point for the log and a spur to draw it.", "markers": {"pivot": [0, 14], "Tip": [0, 90]}, "bounds": [[-4, -8, -1], [4, 5, 92]],
+ "parts": [
+  {"name": "eye", "op": "tube", "role": "dark", "pts": [[0, 0, 8], [0, 2.1, 6], [0, 2.4, 3], [0, 0, 1], [0, -2.4, 3], [0, -2.1, 6], [0, 0, 8]], "r": 0.6, "s": 1.0},
+  {"name": "hand", "op": "loft", "role": "dark", "shape": "oct", "r": [[7.5, 0.9, 0.9], [10, 1.2, 1.2], [20, 1.2, 1.2], [23, 0.85, 0.85]], "s": {"k": "wrap", "pitch": 3.2, "gap": 0.4, "s": [0.4, 2.2]}},
+  {"name": "collar", "op": "loft", "role": "dark", "r": [[22.5, 1.5, 1.5], [24, 1.5, 1.5]], "s": 0.3},
+  {"name": "shank", "op": "loft", "role": "dark", "r": [[24, 0.8, 0.8], [74, 0.72, 0.72]], "s": {"k": "grain", "rate": 0.5, "s": [1.2, 1.8, 0.8], "len": 9, "cols": 5}},
+  {"name": "burnt end", "op": "loft", "role": "dark", "r": [[74, 0.75, 0.75], [82, 0.85, 0.85], [90, 0.45, 0.45]], "s": {"k": "grain", "rate": 0.6, "s": [2.4, 3.0, 1.8], "len": 4, "cols": 5}},
+  {"name": "spur", "op": "tube", "role": "dark", "pts": [[0, 0, 76], [0, -2.2, 78.5], [0, -4.4, 81], [0, -5.2, 85]], "r": [[0, 0.75], [1, 0.45]], "s": 2.4}
+ ]
+},
+
+"broom": {
+ "kind": "tool", "socket": "weapon_r", "length_vox": 24, "cell_m": 0.0104166667, "doc": "A besom: birch twigs bound twice round a crooked ash pole worn smooth where the hands go, its ends swept ragged.", "markers": {"pivot": [0, 45], "GripL": [0, 86], "Tip": [0, 143]}, "bounds": [[-10, -8, -1], [10, 8, 145]],
+ "parts": [
+  {"name": "pole", "op": "loft", "role": "wood", "r": [[0, 1.1, 1.1], [2, 1.4, 1.4], [60, 1.3, 1.35], [110, 1.5, 1.5]], "smooth": true, "path": [[0, 0.6, 0.4], [30, 0.2, -0.3], [45, 0, 0], [86, 0, 0], [110, 0, 0]], "s": {"k": "grain", "rate": 0.6, "s": [1.2, 1.8, 2.6], "len": 20}},
+  {"name": "knot", "op": "ball", "role": "wood", "at": [0.5, 0.8, 27], "r": [1.4, 1.2, 1.8], "s": 2.5},
+  {"name": "heart of the twigs", "op": "loft", "role": "oak", "r": [[102, 1.9, 1.8], [107, 2.6, 2.3], [112, 2.5, 2.2], [126, 4.9, 3.4], [136, 5.4, 3.5], [137.5, 4.6, 2.8]], "s": {"k": "grain", "rate": 0.8, "s": [2.1, 3.0, 1.2], "len": 9, "cols": 12}, "sides": 12},
+  {"name": "twig 0", "op": "tube", "smooth": false, "sides": 4, "role": "yew", "pts": [[1.9, 0.0, 118], [2.92, 0.0, 128], [4.06, 0.0, 139.1]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.6, 2.6], [1, 1.8]]},
+  {"name": "twig 1", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[-1.4, 1.08, 118], [-2.41, 1.59, 128], [-3.35, 1.9, 137.98]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 2", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[0.17, -1.59, 118], [0.31, -2.52, 128], [0.43, -3.01, 141.23]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 3", "op": "tube", "smooth": false, "sides": 4, "role": "yew", "pts": [[1.16, 1.27, 118], [2.25, 2.12, 128], [3.13, 2.53, 137.47]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.6, 2.6], [1, 1.8]]},
+  {"name": "twig 4", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[-1.87, -0.28, 118], [-3.81, -0.49, 128], [-5.29, -0.58, 140.48]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 5", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[1.6, -0.86, 118], [3.39, -1.56, 128], [4.71, -1.86, 139.38]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 6", "op": "tube", "smooth": false, "sides": 4, "role": "yew", "pts": [[-0.49, 1.55, 118], [-1.08, 2.9, 128], [-1.5, 3.45, 137.38]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.6, 2.6], [1, 1.8]]},
+  {"name": "twig 7", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[-0.88, -1.42, 118], [-1.97, -2.74, 128], [-2.74, -3.27, 140.3]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 8", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[1.78, 0.55, 118], [4.13, 1.09, 128], [5.74, 1.3, 137.24]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 9", "op": "tube", "smooth": false, "sides": 4, "role": "yew", "pts": [[-1.76, 0.61, 118], [-4.17, 1.24, 128], [-5.79, 1.48, 139.82]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.6, 2.6], [1, 1.8]]},
+  {"name": "twig 10", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[0.81, -1.45, 118], [1.96, -3.02, 128], [2.72, -3.6, 137.45]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 11", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[0.57, 1.53, 118], [1.41, 3.25, 128], [1.96, 3.88, 137.59]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 12", "op": "tube", "smooth": false, "sides": 4, "role": "yew", "pts": [[-1.64, -0.8, 118], [-4.17, -1.74, 128], [-5.79, -2.08, 139.76]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.6, 2.6], [1, 1.8]]},
+  {"name": "twig 13", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[1.86, -0.34, 118], [4.79, -0.76, 128], [6.66, -0.91, 142.37]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "twig 14", "op": "tube", "smooth": false, "sides": 4, "role": "oak", "pts": [[-1.09, 1.31, 118], [-2.87, 2.95, 128], [-3.99, 3.52, 137.8]], "r": [[0, 0.9], [0.6, 0.75], [1, 0.55]], "s": [[0.5, 1.9], [1, 0.9]]},
+  {"name": "binding", "op": "loft", "role": "cord", "r": [[105, 2.9, 2.6], [108, 2.9, 2.6]], "s": {"k": "wrap", "pitch": 1.5, "s": [1.2, 2.8]}},
+  {"name": "binding 2", "op": "loft", "role": "cord", "r": [[112, 3.1, 2.7], [114.5, 3.3, 2.8]], "s": {"k": "wrap", "pitch": 1.5, "s": [1.2, 2.8]}}
+ ]
+},
+
 "waster": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.arming", "hands": 1, "length_vox": 14, "family": "blade", "cell_m": 0.0104166667,
  "doc": "The practice sword of every drill yard: one stave shaved to a sword's width, its edges left round, a pegged oak guard, a grip wound with raw hide and a knob of a pommel. Weathered dark by the hand, pale and dented where it is struck. In no catalogue of arms: who is lent one fights with its weight.",

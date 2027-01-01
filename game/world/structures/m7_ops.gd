@@ -611,20 +611,26 @@ static func weapon_rack(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	c.box_t(Vector3i(-9, 1, -2), Vector3i(9, 2, 2), false, plank_g)
 	c.box_t(Vector3i(-9, 12, -2), Vector3i(9, 13, 0), false, timber_g)
 	c.box_t(Vector3i(-9, 20, -2), Vector3i(9, 21, -1), false, timber_g)
-	# What stands in it (the same arms people carry) leans on the rails: a long axe on both, swords on the lower one, a shield before them.
+	# What stands in it (the same arms people carry): a shaft at each end or a buckler, butt on the foot board, swords between
+	# them point down, all on the lower rail.
 	var face := Vector3(c.f)
 	var tier := "steel" if posmod(c.seed_val, 3) == 0 else "iron"
+	var shafts: Array = []
 	var swords: Array = []
 	match posmod(c.seed_val, 97) % 3:
 		0:
-			c.arms.append(RackArms.lean("great_dane_axe", c.at(-7.4, 3.0, 2.2), c.at(-7.4, 14.0, 0.85), -face, c.lp(-7, 13, 0), false, tier))
-			swords = [["arming_sword", -0.4], ["falchion", 5.5]]
+			shafts = [["great_dane_axe", -7.4, 0.85, -face], ["ash_spear", 6.9, 0.97, face]]
+			swords = [["falchion", 1.6]]
 		1:
-			c.arms.append(RackArms.lean("quarterstaff", c.at(6.9, 3.0, 2.2), c.at(6.9, 14.0, 0.97), face, c.lp(7, 13, 0), false, tier))
+			shafts = [["quarterstaff", 6.9, 0.97, face]]
 			swords = [["arming_sword", -5.5], ["bastard_longsword", 0.9]]
 		2:
-			c.arms.append(RackArms.hang("heater_shield", c.at(-2.4, 14.0, 1.75), face, c.lp(-2, 13, 0), tier))
-			swords = [["arming_sword", 5.8]]
+			shafts = [["ash_spear", 6.9, 0.97, face]]
+			swords = [["arming_sword", 1.6]]
+			c.arms.append(RackArms.hang("buckler", c.at(-5.0, 10.0, -0.21), face, c.lp(-5, 13, 0), tier))
+	for sh: Array in shafts:
+		var x := float(sh[1])
+		c.arms.append(RackArms.lean(String(sh[0]), c.at(x, 3.0, 2.2), c.at(x, 14.0, float(sh[2])), sh[3], c.lp(roundi(x), 13, 0), false, tier))
 	for sw: Array in swords:
 		var x := float(sw[1])
 		c.arms.append(RackArms.lean(String(sw[0]), c.at(x, 3.0, 1.9), c.at(x, 14.0, 0.82), face, c.lp(roundi(x), 13, 0), true, tier))

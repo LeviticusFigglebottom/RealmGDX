@@ -1,7 +1,7 @@
 extends SceneTree
 ## What people drill and walk with is made as the armoury's weapons are, not of 1/16 m blocks.
 ##   godot --headless --path game --script res://rig/tests/test_practice_arms.gd [-- plant=1]
-##   PA1  a practice sword, a spear and a staff from AiProps: the armoury's mesh, no face wider than 12 cm across the thing, and
+##   PA1  a practice sword, a spear, a staff, a poker and a broom from AiProps: the armoury's mesh, no face wider than 12 cm across the thing, and
 ##        the grip (the fist's own place) inside it
 ##   PA2  a loan whose maker says "waster" is drawn as one, in the hand and put away; a plain club stays a club
 ##   PA3  the yard's rack holds them in every town's yard: three swords and two staves stand on its foot and lean on its rails,
@@ -34,7 +34,7 @@ func _initialize() -> void:
 
 
 func _props() -> void:
-	for kind: StringName in [&"waster", &"spear", &"staff"]:
+	for kind: StringName in [&"waster", &"spear", &"staff", &"poker", &"broom"]:
 		var n: Node3D = AiVoxelModels.make(String(kind)) if _plant else AiProps.make_prop(kind)
 		var mi := (n if n is MeshInstance3D else n.get_node("Mesh")) as MeshInstance3D
 		var a := mi.mesh.surface_get_arrays(0)
@@ -44,10 +44,16 @@ func _props() -> void:
 			shades[c.to_rgba32()] = true
 		var thin := INF
 		var near := 0
-		for p: Vector3 in v:
-			if absf(p.z) < 0.08:
-				near += 1
-				thin = minf(thin, maxf(absf(p.x), absf(p.y)))
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var lies := mi.transform if mi != n else Transform3D(VoxelGear.FORM_TO_ITEM, Vector3.ZERO)      # the thing runs along the holder's y, the fist at 0
+		for i in range(0, ix.size(), 3):
+			for k in 3:
+				var p0 := lies * v[ix[i + k]]
+				var p1 := lies * v[ix[i + (k + 1) % 3]]
+				if minf(p0.y, p1.y) < 0.04 and maxf(p0.y, p1.y) > -0.04 and absf(p0.y - p1.y) > 0.001:
+					near += 1
+					var q := p0.lerp(p1, clampf(-p0.y / (p1.y - p0.y), 0.0, 1.0))
+					thin = minf(thin, maxf(absf(q.x), absf(q.z)))
 		_ok(v.size() > 300 and shades.size() >= 5, "PA1 %s has the armoury's faces" % kind, "%d points, %d shades" % [v.size(), shades.size()])
 		_ok(near > 0 and thin < 0.03, "PA1 %s lies in the fist" % kind, "%d points by the grip, the nearest %.3f m from its line" % [near, thin])
 		n.free()
@@ -75,8 +81,9 @@ func _rack() -> void:
 		for e: Array in pen.arms:
 			counts[e[0]] = int(counts.get(e[0], 0)) + 1
 		var j := _judge(pen.arms, pen.vol)
+		var low := float(j["low"]) - pen.gy
 		_ok(counts == {"waster": 3, "quarterstaff": 2}, "PA3 yard %d: its arms" % sd, str(counts))
-		_ok(float(j["low"]) > 3.9 and float(j["low"]) < 4.2, "PA3 yard %d: they stand on the ledge" % sd, "lowest at %.2f of 4" % j["low"])
+		_ok(absf(low - 4.0) < 0.2, "PA3 yard %d: they stand on the ledge" % sd, "lowest at %.2f of 4" % low)
 		_told("PA3 yard %d" % sd, j)
 	var yard := craft.build_prop("training_yard", 1)
 	_ok((yard["mesh"] as Mesh).get_surface_count() > 1 if yard.has("mesh") else (yard.get("surfaces", []) as Array).size() > 1, "PA3 the yard is drawn with its rack")

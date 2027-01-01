@@ -53,11 +53,11 @@ static func _make(kind: StringName) -> Node3D:
 	# fist can close on, and a place for the other hand (VoxelRig's "GripL", used when the pose carries gear_ik).
 	var fit: Dictionary = FIT[kind]
 	var lift := 0.0
-	if fit.has("arm") and VoxelGear.has_item(String(fit["arm"])):       # the armoury's own, its butt where the prop's was
-		var coarse := mi.mesh.get_aabb().position.z * float(fit.get("long", 1.0))
+	if fit.has("arm") and VoxelGear.has_item(String(fit["arm"])):       # the armoury's own, its butt (or its head) where the prop's was
+		var coarse := mi.mesh.get_aabb()
 		mi.mesh = VoxelGear._mesh(String(fit["arm"]), "iron")
-		lift = coarse - mi.mesh.get_aabb().position.z
-		fit = {}
+		var fine := mi.mesh.get_aabb()
+		lift = coarse.end.z - fine.end.z if fit.has("head") else coarse.position.z - fine.position.z
 	if fit.has("size"):
 		mi.scale = Vector3.ONE * float(TableWare.HELD.get(kind, fit["size"]) if RoomsSwitch.at() else fit["size"])
 	if kind == &"ledger":
@@ -100,18 +100,18 @@ static func _make(kind: StringName) -> Node3D:
 ## the haft, metres from the fist toward the head (less than 0: behind the fist, toward the butt). `roll`: turned about the haft (degrees). `up`: the fist takes the haft this much nearer the head than the
 ## model's origin (metres), so the head is at the ground and not in it. `size`: the whole model against
 ## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp). `arm`: drawn as
-## this weapon of the armoury.
+## this thing of the armoury's forms (VoxelGear), its butt, or with `head` its far end, where the model's was.
 const HANGING := preload("res://ai/hanging_prop.gd")
 const FIT := {
 	&"tankard": {size = 0.42},
 	&"ledger": {size = 1.0},
 	&"lantern": {size = 0.55, hang = true},
 	&"pail": {size = 0.45, hang = true},
-	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
+	&"broom": {arm = "broom", head = true, down = true, grip_l = 0.46, up = 0.5},
 	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0, roll = 90.0},
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {},
-	&"poker": {thin = 0.6},
+	&"poker": {arm = "poker", head = true},
 	&"staff": {arm = "quarterstaff"},
 }
 

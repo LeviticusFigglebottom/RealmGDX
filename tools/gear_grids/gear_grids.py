@@ -201,6 +201,9 @@ def point3(m):
     return [0.0, float(m[0]), float(m[1])] if len(m) == 2 else [float(k) for k in m]
 
 
+PLAIN = ("arrow", "quiver", "tool")          # no row in the arms' data, one look for every tier
+
+
 def validate(data, weapons=None, shields=None):
     """Return a list of (level, item_id, message); level is 'error' or 'warn'."""
     out = []
@@ -226,7 +229,7 @@ def validate(data, weapons=None, shields=None):
             continue
         src = shields if kind == "shield" else weapons
         drow = _find_row(src, item.get("data_row")) if item.get("data_row") else None
-        if drow is None and kind not in ("arrow", "quiver"):
+        if drow is None and kind not in PLAIN:
             err("data row %s not found" % item.get("data_row"), "warn")
         if kind in ("weapon", "bow"):
             reach = (drow or {}).get("reach_m", item.get("proposed_reach_m"))
@@ -297,7 +300,7 @@ def validate(data, weapons=None, shields=None):
                     err("%s: %.1f cm deep (limit %.1f)" % (tier, v.shape[2] * g, MAX_BOARD))
         seen = {}
         for tier, look in looks.items():
-            if kind in ("arrow", "quiver"):
+            if kind in PLAIN:
                 continue
             key = json.dumps(look[0]) + str(look[1:])
             if key in seen:

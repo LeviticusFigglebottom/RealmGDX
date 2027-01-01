@@ -1970,7 +1970,7 @@ func _weapon_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 	rack.append_array([
 		RackArms.lean("quarterstaff", at.call(1.1, 0.0, 0.0), at.call(1.1, 2.1, 22.0), face, rest, false),
 		RackArms.lean("arming_sword", at.call(5.5, 2.0, 10.85), at.call(5.5, 2.0, 20.0), face, rest),
-		RackArms.hang("buckler", at.call(14.2, 1.55, 14.0), face, rest)])
+		RackArms.hang("buckler", at.call(14.2, 3.2, 18.0), face, rest)])
 
 
 ## A harness on its stand (13 x 8 x 34), facing the room: legs, breastplate, shoulders, a plumed helmet.
