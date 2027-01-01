@@ -33,3 +33,49 @@ goes back to what he followed before. Everything may be refused and taken up lat
 - **The straw and the stag lie in the open:** nothing of the world within eleven metres that would take the shot, if there is such a place; seen on the way: the
   first spot lay behind a tree, and Flame went into its trunk at arm's length.
 - **A box opened for its owner is no crime,** and his picks do not run out while he is at it.
+
+## Three newcomers, before and after
+
+From New Journey by its buttons, the guided beginning, by keys; he reads all there is on the screen and follows, before everything else, whatever has a word of his
+way in it. Minutes are of play (a real second of walking and talking is a second; reading is not counted), so quarter of an hour of play is a day and a half of the
+clock. **Not two hours each, as ordered:** 8 to 17 minutes, by when each had either found his way or spoken with nearly everybody in the town. What he does after two
+hours was not seen. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hub, over QA's drivers.
+
+| Who, start, seed | Learns that the way exists | From whom | First thing that changes how he fights | Done by his own hand | What nobody told him |
+| --- | --- | --- | --- | --- | --- |
+| **before:** mage, sword and shield, 1 | 0:10, one line on the Growth page; 5:21, the last but two of seventeen rows of Edyth's talk | nobody: he happened to stand before her | **none in 14 minutes and 37 talks** | nothing | that a staff is sold at a table in the north-west lanes; that the row is shut because he lacks practice, and that practice wants a staff |
+| **before:** archer, the bow, 1 | he has one from the start | - | **none in 17 minutes and 45 talks** | nothing | Lyra, the warden, spoken with twice, has no word on the bow; the one row of his way was the clerk's, a licence to hunt for 60 coppers |
+| **before:** thief, sword and shield, 1 | 2:03, a stall's button | nobody | **none in 17 minutes** | seven lifts at the stalls, **seven times seen**; twice at law within four minutes | to go low, to keep out of the light, to come from behind. New Journey has no start for him at all |
+| **after:** mage, sword and shield, 1 | 1:01 | Marta | 2:22, Edyth's staff | 2:58, the straw burns; 5:45, his name is in the clerk's roll | - |
+| **after:** mage, the staff, 5 | 1:01 | Marta | 4:17, the licence; 6:10, Frost | - (the walker refused "I'll burn it": its fault, mended) | - |
+| **after:** archer, sword and shield, 5 | 1:02 | Marta | 1:57, Lyra's bow | 3:28, the stag; 3:53, the quicker draw | - |
+| **after:** thief, sword and shield, 5 | 1:02 | Marta, for Dain, who is at the war | see below | see below | that the button "while she looks away" does not mean it (letter to X) |
+
+**Found by the walks and cured here:** in seed 5 Dain is with the levy before the first evening, and the thief's way was shut in that world: his box lies under Marta's bar
+then, and the scene is hers. Whoever walked away in the middle of one of these talks had taken the person's whole page with him, and Marta's bed with it: a talk that is shut is over now, and its row stands again, on Edyth's healer's card too. With a full belt the lent bow lay unseen in the pack: it is put into his
+hand. Her opening words stood on the page still when he had said yes.
+
+## What stands on the pages before he has chosen anything
+
+| Page | Texts | Words | Buttons | Of them shut |
+| --- | --- | --- | --- | --- |
+| K, Overview | 74 | | 35 | |
+| K, Growth | 39 | 247 | 21 | 6 |
+| K, Skills | 67 | 390 | 46 | 1 |
+| L, the Realm Ledger as it opens | 35 | 199 | 26 | 1 |
+
+`SkillTreeModel.now(3)` gives what is open to him now, each with what he will feel, and when nothing is, the choice that comes next; INTERFACE has the proposal. The spell
+book's page offered all seven schools and seven shapes to everybody; it offers what he was taught and says how many there are (WY11).
+
+## Proof
+
+`test_sk_ways` (New Journey, seed 11; rows and the lock with a real mouse), `test_sk_now` (no valley; planted fault caught). **NOT GPU-verified.** Not proved: the walk of a
+player who refuses everything; a second player at the machine; the look of the straw, its fire and the lent arms.
+
+## Photo list (PC)
+
+1. Marta's page after her own matter: the first row, and the page it opens.
+2. The heap of straw at ten paces by day and at dusk; then alight, and ten seconds later.
+3. The stag lying up, and the shot.
+4. Dain's box on its card; Marta's, with Dain at the war.
+5. Rowan's page with the four rows.

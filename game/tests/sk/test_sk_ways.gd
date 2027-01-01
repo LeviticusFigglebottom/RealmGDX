@@ -17,7 +17,7 @@ extends SceneTree
 ##   WY11 the spell book's page (Realm Ledger) offers the schools and shapes he was taught, not all there are
 ##   WY10 every row and every button of it all was pressed with a real mouse
 ## Planted (SK_WAYS_FAULT): cold (any school lights the straw) -> WY3; deaf (the save forgets) -> WY4; dead (the dead are named) -> WY9;
-##   step (no step is given) -> WY6, WY7
+##   holds (a talk he walks away from keeps their page) -> WY1, WY2; step (no step is given) -> WY6, WY7
 ##   godot --headless --path game --script res://tests/sk/test_sk_ways.gd [-- only=magic,bow,hand,paper,dead]
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -179,6 +179,7 @@ func _beat() -> void:
 
 
 func _run() -> void:
+	ValleyWays.planted_holds = fault == "holds"
 	var j: Dictionary = await J.begin(self, "sk_ways", "blade")
 	v = j.get("v")
 	if not bool(j.get("ok", false)):
@@ -223,6 +224,7 @@ func _magic() -> void:
 	var told := await _row("scene:row:magic")
 	var words := _said()
 	await _shut()
+	_gate("WY1", ts.running(slot, ValleyWays.MARTA) == "", "he walks off in the middle, and her page is her own again: she lets beds", ts.running(slot, ValleyWays.MARTA))
 	var e := _log().get_entry(slot, "way:magic")
 	_gate("WY1", how != "" and asked and page.has("scene:row:bow") and page.has("scene:row:hand") and told and words.contains("Edyth") and not words.contains("{")
 		and String(e.get("status", "")) == "active" and String(e.get("giver_name", "")).contains("Edyth") and _log().get_pinned_quest_id(slot) in [pin0, "way:magic"] and (pin0 == "" or _log().get_pinned_quest_id(slot) == pin0),
@@ -238,9 +240,9 @@ func _magic() -> void:
 	LJ.stand(v, ValleyTalk.of(v)._residents().agent("edyth_barrow").pos + Vector3.RIGHT * 1.2)
 	await J.frames(self, 3)
 	var on := ValleyWays.healer_rows(v, "edyth_barrow")
-	ValleyWays.open_kept(v, "edyth_barrow", ValleyWays.GO_ON)
+	ValleyWays.open_kept(v, "edyth_barrow", "scene:keep:ways_ask_magic")
 	await J.frames(self, 4)
-	_gate("WY2", on.size() == 1 and String(on[0]["id"]) == ValleyWays.GO_ON and _ids().has("scene:row:yes"), "a talk broken off goes on from her healer's card", [on, _ids()])
+	_gate("WY2", on.size() == 1 and String(on[0]["id"]) == "scene:keep:ways_ask_magic" and _ids().has("scene:row:yes"), "a talk broken off goes on from her healer's card", [on, _ids()])
 	var yes := await _row("scene:row:yes")
 	var left := _ids()
 	await _shut()

@@ -28,7 +28,7 @@ const STAG_HP := 9.0
 const LIMP_MPS := 2.4
 const LOCK_ID := "way_box"
 const PLACES := 5
-const GO_ON := TalkScenes.KEPT + "go_on"
+const SCENES: Array[String] = ["way_marta", "way_edyth", "way_lyra", "way_dain", "way_rowan"]
 
 var last_line := ""                     # tests: the last thing said to the player here
 var _t := 0.0
@@ -119,6 +119,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _t > 0.0 or lv.get(&"session") == null or book(lv) == null:
 		return
 	_t = EVERY_S
+	_let_go(lv)
 	_rows(lv)
 	var b := book(lv)
 	var s := _slot(lv)
@@ -127,6 +128,20 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _card_due and not bool(lv.call(&"_is_any_modal_open")):
 		_card_due = false
 		open_lock(lv)
+
+
+## A talk of ours that is shut is over, wherever in it he left: a scene that runs has the person's whole page, and Marta lets beds. The row
+## that opens it stands there as before.
+func _let_go(lv: Node) -> void:
+	if planted_holds or ValleyTalk.of(lv).is_open():
+		return
+	var ts := story(lv).scenes()
+	for id: String in (SCENES if ts != null else ([] as Array[String])):
+		if ts.running(_slot(lv), String(ts.doc(id).get("who", ""))) == id:
+			ts.finish(_slot(lv), id)
+
+
+static var planted_holds := false       # tests: as it was, a talk he walks away from keeps their page
 
 
 ## Who has something to say to him now: written only where it changes.
@@ -233,8 +248,6 @@ static func healer_rows(lv: Node, key: String) -> Array:
 	var me: Variant = lv.get(&"player_actor") if lv != null else null
 	if at.is_empty() or not (me is Node3D) or (me as Node3D).global_position.distance_to(at["pos"]) > ValleyMagicLife.SEEN_M:
 		return []
-	if ts.running(_slot(lv), key) != "":                # a talk he walked away from in the middle: it goes on from here too
-		return [{"id": GO_ON, "text": word("go_on"), "enabled": true, "hint": ""}]
 	return ts.kept(_slot(lv), key).map(func(r: Dictionary) -> Dictionary: return {"id": r["id"], "text": r["label"], "enabled": true, "hint": ""})
 
 
@@ -243,8 +256,7 @@ static func open_kept(lv: Node, key: String, row: String) -> void:
 	var t := ValleyTalk.of(lv)
 	t.talking_key = key
 	t.talk_to(int((lv.get(&"session") as ValleySession).deeds.person_by_key(StringName(key))))
-	if row != GO_ON:
-		t.choose(row)
+	t.choose(row)
 
 
 func talk_act(p_slot: int, name: StringName, _person: String) -> Dictionary:
