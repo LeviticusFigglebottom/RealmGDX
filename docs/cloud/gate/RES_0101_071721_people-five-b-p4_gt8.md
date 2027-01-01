@@ -1,4 +1,4 @@
-# Result 0101_071721_people-five-b-p4_gt8 (FINAL, 07:45 UTC, by GT8)
+# Result 0101_071721_people-five-b-p4_gt8 (FINAL, 07:53 UTC, by GT8)
 - branch: claude/prod-people-p4-join@a3292b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -39,4 +39,6 @@ SUMMARY 0/0
 **test_talk_menu and test_talk_stays are green on a3292b54**, the sha with "one matter a visit" and "later ends the scene" in it.
 
 **test_sk_teachers_live: 9 of 11; TL2 and TL6 are red for one person only, Marta and her charm.** In both rows she is met and her talk opens, and the row that asks for her lesson is not there ("met": true, "row": ""). The other eleven lessons of TL6 have their person and their row, the smith's in TL1 and TL2 as well. So the cure for the lessons (ba75789d) holds for everybody but her. Nor did TL2 get her lesson past the talk: the card that stood open was still the smith's ("Your arm's done for today"), nothing was learnt. She is the one who has a matter of her own in this journey (Wilkin), and the test knows that: where her scene stands in front it presses "later" (scene:row:later or refuse), closes the talk and asks again (test_sk_teachers_live.gd, _ask). Just this is what the two rules of this join changed, "one matter a visit" and "later ends the scene", so look first at what her talk holds the second time; read from the code and the output, not probed. A player who wants to learn charm from her would not find the question. On 9c5667d7 TL1 to TL4 were red for many (GT3).
+
+**test_sk_house_burns and test_sk_magic_tutor are green: four of five.** Newer: a5ad306e (0101_075222, 0101_075224).
 
