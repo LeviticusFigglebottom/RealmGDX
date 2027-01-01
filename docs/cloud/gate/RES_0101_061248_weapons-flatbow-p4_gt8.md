@@ -1,4 +1,4 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 6 to come, 06:20 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 6 to come, 06:21 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
