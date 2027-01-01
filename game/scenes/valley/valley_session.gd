@@ -973,6 +973,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		RegionLay.register(self).give_rows(RegionLay.key_of(world_seed, req_setl), opts["country_rows"])
 	LoadTrace.add("boot.pick", lt)
 	lt = Time.get_ticks_usec()
+	var whose := {}
+	HomeCast.begin(whose, opts, preset_name, own_rules, world_seed, settlement_culture(active_settlement_id), settlement_name(active_settlement_id))   # who holds the town's posts
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
@@ -1013,7 +1015,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 
 	LoadTrace.add("boot.join", lt)
 	lt = Time.get_ticks_usec()
-	journey = {}
+	journey = whose
 	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
@@ -4337,6 +4339,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_election_state = (vs["election_state"] as Dictionary).duplicate(true) if (vs.has("election_state") and vs["election_state"] is Dictionary) else {}
 		restored_gather_state = (vs["gather_state"] as Dictionary).duplicate(true) if (vs.has("gather_state") and vs["gather_state"] is Dictionary) else {}
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
+		HomeCast.play(_session.journey)
 		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
 		if cerr != "":
 			return {"ok": false, "error": cerr}

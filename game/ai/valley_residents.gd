@@ -1158,7 +1158,7 @@ func _look_person(a: Agent) -> Dictionary:
 static func look_person(key: String, p_seed: int, p_culture: StringName) -> Dictionary:
 	for p: Dictionary in AiData.load_doc("belorgard_residents").get("residents", []):
 		if String(p["key"]) == key:
-			return look_of(p, p_seed, p_culture)
+			return look_of(p if not HomeCast.on() else p.merged({"look": HomeCast.dressed(key, p.get("look", {}))}, true), p_seed, p_culture)
 	return {}
 
 
@@ -1166,7 +1166,7 @@ static func look_of(person: Dictionary, p_seed: int, p_culture: StringName) -> D
 	var lk: Dictionary = person.get("look", {}) as Dictionary
 	var gen := int(person.get("gen", 0))
 	return {
-		named = String(person["key"]) if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		named = String(person["key"]) if gen < 2 and not HomeCast.on() else "",            # an heir has a face of their own (TownLives.dress)
 		person_seed = p_seed * 7919 + (AiData.key_id(String(person["key"])) & 0xFFFFFF) + (gen >> 1) * 104729,
 		lineage_seed = (AiData.key_id(String(lk.get("lineage", person.get("home", "")))) & 0xFFFF) + 1,
 		culture = p_culture,

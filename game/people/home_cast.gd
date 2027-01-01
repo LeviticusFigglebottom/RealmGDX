@@ -1,0 +1,246 @@
+class_name HomeCast
+extends RefCounted
+## Who holds the posts of the home town. The hand-written people of Belorgard belong to the journey begun the preset way (the
+## guided beginning in its own town). In every other journey (somebody's life taken over, a hero of one's own under another way
+## to begin, another start time, another world) the same posts are held by people of that world: names by the town's own culture,
+## natures, kin, friends and rivals of their own. Drawn once when the journey begins and kept in it (`journey["home_cast"]`);
+## a journey without that record, and so every save from before, has the hand-written people to the letter.
+##
+## A post's KEY stays ("orin_forge" keeps the forge, whoever that is: the rule of TownLives), so scenes, schedules, stalls and
+## saves go on by key. Whoever needs a post asks `key_of(office)`; whoever needs its holder asks `of_office(office)`. Both are the
+## one seam for a town that answers with other holders (docs/cloud/HOME_ANYWHERE.md, step 2).
+##
+## Static like RoomsSwitch: one journey is played at a time, and tables built off the session ask here.
+
+const ValleyNames := preload("res://people/valley_names.gd")
+const DOC := "home_cast"
+const KEY := "home_cast"
+const DEFAULT_PRESET := "old_empire"
+const DEFAULT_JUMP := 2
+## Rules that are another start time.
+const TIME_RULES := ["history.epoch_years", "history.start_mode"]
+
+## Off until what they read and say is theirs too (never half a cast). Tests set it.
+static var new_journeys := false
+## The record of the journey being played, {} with the hand-written people.
+static var _now: Dictionary = {}
+
+## Tests only, the planted fault: one post keeps its hand-written holder.
+static var planted_keeps := ""
+
+
+static func cfg() -> Dictionary:
+	return AiData.load_doc(DOC)
+
+
+static func play(journey: Dictionary) -> void:
+	var r: Variant = journey.get(KEY)
+	_now = r as Dictionary if r is Dictionary else {}
+
+
+## Whether the posts are held by this world's own people.
+static func on() -> bool:
+	return not _now.is_empty()
+
+
+static func key_of(office: String) -> String:
+	return String(((cfg()["offices"] as Dictionary).get(office, {}) as Dictionary).get("key", ""))
+
+
+## {name, speaker, first, sex} of who held `key`'s post when the journey began; {} with the hand-written people.
+static func holder(key: String) -> Dictionary:
+	return (_now.get("people", {}) as Dictionary).get(key, {})
+
+
+static func of_office(office: String) -> Dictionary:
+	return holder(key_of(office))
+
+
+## True for the journey the hand-written people belong to: the guided beginning, or none chosen (it asks the road on arrival),
+## as oneself, in the town of its own, at its own time, in its own world.
+static func preset_way(opts: Dictionary, preset: String, own_rules: Dictionary) -> bool:
+	var exp: Dictionary = opts["experience"] if opts.get("experience") is Dictionary else {}
+	var bg: Dictionary = opts["background"] if opts.get("background") is Dictionary else {}
+	var way := String(exp.get("id", ""))
+	if not way in ["", "guided"] or int(opts.get("adopt_person", 0)) > 0 or bool(bg.get("takeover", false)):
+		return false
+	if preset != DEFAULT_PRESET or TIME_RULES.any(func(k: String) -> bool: return own_rules.has(k)):
+		return false
+	return String(own_rules.get("start.place", JourneyPlaces.HUB)) == JourneyPlaces.HUB
+
+
+## At the start of a new journey: draws the cast into `journey` when it is not the preset's, and plays it.
+static func begin(journey: Dictionary, opts: Dictionary, preset: String, own_rules: Dictionary, seed: int, culture: String, town: String) -> void:
+	if new_journeys and not preset_way(opts, preset, own_rules) and not _theme_has_own():
+		journey[KEY] = draw(seed, culture, town)
+	play(journey)
+
+
+## A theme with a cast of its own (people/names.json `cast`) names these posts itself.
+static func _theme_has_own() -> bool:
+	return FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel("people/names.json"))) \
+		and not (ThemeData.table("people/names.json").get("cast", {}) as Dictionary).is_empty()
+
+
+# ------------------------------------------------------------------ the draw
+
+static func _draw(seed: int, what: String, i: int, lo: int, hi: int) -> int:
+	return RealmRng.draw_int_range(seed, AiData.key_id("home_cast:" + what), RealmRng.STREAM_GEN_NAME, i, 0, lo, hi)
+
+
+## The whole record, the same on every run of this world: {v, culture, town, people, ties}.
+static func draw(seed: int, culture: String, town: String) -> Dictionary:
+	var doc := cfg()
+	var offices: Dictionary = doc["offices"]
+	var keys: Array = []
+	for o: String in offices:
+		keys.append(String((offices[o] as Dictionary)["key"]))
+	var ties := _ties(seed, keys.filter(func(k: String) -> bool: return not k in (doc["no_ties"] as Array)), doc)
+	var family := {}                       # kin share one
+	for t: Array in ties:
+		if "kin" in (t[4] as Array):
+			family[String(t[0])] = String(t[1]) if not family.has(t[1]) else String(family[t[1]])
+	var used := {}
+	for first: String in ValleyNames.hand_first_names():
+		used[first] = true                 # nobody is taken for one of the preset's people
+	var people := {}
+	for o: String in offices:
+		var row: Dictionary = offices[o]
+		var key := String(row["key"])
+		if key == planted_keeps:
+			continue
+		var sex := String(row.get("sex", "any"))
+		if sex == "any":
+			sex = "f" if _draw(seed, "sex:" + key, 0, 0, 1) == 0 else "m"
+		var h := {}
+		for attempt in 24:
+			h = AwayTown.holder(seed, 0, culture, "home:" + key, sex, attempt)
+			if not used.has(String(h["first"])) and not _hand_family(String(h["name"])):
+				break
+		var first := String(h["first"])
+		used[first] = true
+		var head := String(family.get(key, ""))
+		var sur := String(h["name"]).substr(first.length() + 1)
+		if head != "":
+			sur = String((people[head] as Dictionary)["family"]) if people.has(head) else sur
+		var title := String((row.get("title", {}) as Dictionary).get(sex, ""))
+		var who := {"first": first, "family": sur, "sex": sex, "speaker": "%s %s" % [first, sur]}
+		if String(row.get("style", "")) == "ser":
+			who["speaker"] = "%s %s" % [title, first]
+			who["name"] = "%s %s of %s" % [title, first, town]
+		else:
+			who["name"] = ("%s %s" % [title, who["speaker"]]).strip_edges()
+		people[key] = who
+	# The head of a house may come after the kin in the list: the kin takes that name now.
+	for key: String in family:
+		var k: Dictionary = people.get(key, {})
+		var of: Dictionary = people.get(String(family[key]), {})
+		if k.is_empty() or of.is_empty() or String(k["family"]) == String(of["family"]):
+			continue
+		for f: String in ["speaker", "name"]:
+			k[f] = String(k[f]).trim_suffix(String(k["family"])) + String(of["family"])
+		k["family"] = of["family"]
+	return {"v": 1, "culture": culture, "town": town, "people": people, "ties": ties}
+
+
+static func _hand_family(full: String) -> bool:
+	var last := full.get_slice(" ", full.get_slice_count(" ") - 1)
+	return (ValleyNames.canon().get("people", []) as Array).any(func(p: Variant) -> bool: return String(p).ends_with(" " + last))
+
+
+## Rows as `relationships` of valley_cast.json: [from, to, opinion, familiarity, bonds], both ways.
+static func _ties(seed: int, keys: Array, doc: Dictionary) -> Array:
+	var rule: Dictionary = doc["ties"]
+	var no_kin: Array = doc["no_kin"]
+	var out: Array = []
+	var met := {}
+	for f: Array in doc["fixed"]:
+		met["%s>%s" % f] = true
+		met["%s>%s" % [f[1], f[0]]] = true
+	var i := 0
+	var kin := {}
+	for kind: String in ["kin", "rival", "friend"]:
+		var span: Array = rule[kind + "_opinion"]
+		var left := int(rule[kind])
+		var pool: Array = keys.filter(func(k: String) -> bool: return not (kind == "kin" and k in no_kin))
+		while left > 0 and i < 400:
+			i += 1
+			var a := String(pool[_draw(seed, "tie_a", i, 0, pool.size() - 1)])
+			var b := String(pool[_draw(seed, "tie_b", i, 0, pool.size() - 1)])
+			if a == b or met.has("%s>%s" % [a, b]) or (kind == "kin" and (kin.has(a) or kin.has(b))):
+				continue
+			met["%s>%s" % [a, b]] = true
+			met["%s>%s" % [b, a]] = true
+			if kind == "kin":
+				kin[a] = true
+				kin[b] = true
+			var bonds: Array = [kind] if kind != "friend" else []
+			for pair: Array in [[a, b], [b, a]]:
+				out.append([pair[0], pair[1], _draw(seed, "tie_op", out.size(), int(span[0]), int(span[1])), 230 if kind == "kin" else 205, bonds])
+			left -= 1
+	return out
+
+
+# ------------------------------------------------------------------ into the tables
+
+## The valley's store seed (valley_cast.json, flagon_house.json) with this journey's people; itself with the preset's.
+## `with_ties`: the drawn ties stand in place of the written ones (the town's own file); otherwise the written ones are left out.
+static func cast_doc(doc: Dictionary, seed: int, with_ties: bool) -> Dictionary:
+	if not on():
+		return doc
+	var c := doc.duplicate(true)
+	var quirks: Array = cfg()["quirks"]
+	for p: Dictionary in c.get("people", []):
+		var key := String(p["key"])
+		var h := holder(key)
+		if h.is_empty():
+			continue
+		p["name"] = h["name"]
+		p["first"] = h["first"]
+		p["sex"] = h["sex"]
+		var tr: Array = []
+		for i in 8:                        # half the work's, half their own
+			tr.append((int((p["traits"] as Array)[i]) + _draw(seed, "trait:" + key, i, -60, 70)) / 2)
+		p["traits"] = tr
+		p["quirks"] = [quirks[_draw(seed, "quirk:" + key, 0, 0, quirks.size() - 1)]]
+	var known := {}
+	for p: Dictionary in c.get("people", []):
+		known[String(p["key"])] = true
+	var keep: Array = []
+	for f: Array in cfg()["fixed"]:
+		keep.append("%s>%s" % f)
+	var rel: Array = (c.get("relationships", []) as Array).filter(func(r: Array) -> bool: return "%s>%s" % [r[0], r[1]] in keep)
+	for t: Array in _now.get("ties", []):
+		# A tie to somebody of the other file is laid by the file that comes second (ValleyPeople.add_house).
+		if (known.has(t[0]) and known.has(t[1])) if with_ties else (known.has(t[0]) or known.has(t[1])):
+			rel.append(t.duplicate(true))
+	c["relationships"] = rel
+	if not with_ties:
+		c["events"] = []                   # an old matter among the hand-written four is theirs
+	return c
+
+
+## The residents drawn in the town: names, and the look that goes with them.
+static func recast(table: ResidentScheduleTable) -> int:
+	if table == null or not on():
+		return 0
+	var n := 0
+	for p: Dictionary in table.people:
+		var h := holder(String(p["key"]))
+		if h.is_empty():
+			continue
+		p["name"] = h["name"]
+		p["speaker"] = h["speaker"]
+		p["look"] = dressed(String(p["key"]), p["look"])
+		n += 1
+	return n
+
+
+## `look` as this journey's holder of `key` has it.
+static func dressed(key: String, look: Dictionary) -> Dictionary:
+	var h := holder(key)
+	if h.is_empty():
+		return look
+	var lk := look.duplicate(true)
+	lk["sex"] = h["sex"]
+	return lk

@@ -21,7 +21,7 @@ const SEATED_EYE_M := 1.1
 ## A PersonStore for Belorgard at `start_tick` (a Chronicle tick: 1 tick = 1 minute). Deterministic per seed.
 static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -> Object:
 	var s: Object = Store.new(seed, knob_overrides)
-	var c: Dictionary = themed_cast(D.local(CAST))
+	var c: Dictionary = HomeCast.cast_doc(themed_cast(D.local(CAST)), seed, true)
 	s.set_tick(start_tick)
 	var se: Dictionary = c.settlement
 	s.settlement_id = s.add_place(E.T_SETTLEMENT, &"settlement", se.name, 0, StringName(se.key))
@@ -69,6 +69,7 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 ## More people of the town for a store that stands already (data/ai/flagon_house.json): persons and what they are to each other,
 ## each once. Whoever has died, or whose post an heir has, is in the town's lives and is not made again. Returns how many came.
 static func add_house(s: Object, doc: Dictionary) -> int:
+	doc = HomeCast.cast_doc(doc, int(s.seed), false)
 	var base: Dictionary = (s.lives as Dictionary).get("base", {})
 	var fresh: Array = []
 	for p: Dictionary in doc.get("people", []):

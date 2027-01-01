@@ -1,0 +1,123 @@
+extends SceneTree
+## Who holds the home town's posts (HomeCast). HC1 the preset way keeps the hand-written people to the letter; HC2 every other
+## way, time and world has its own; HC3 no name of the preset's in any of the six worlds, all told apart, kin of one name; HC4 the
+## same on every run; HC5 store and residents carry them, with faces of their own; HC6 a save without the record is the preset's.
+## Planted: one post keeps its hand-written holder (HC3 red).
+
+const ValleyNames := preload("res://people/valley_names.gd")
+const CULTURES := ["hearthfolk", "fjordfolk", "fenfolk", "hedgefolk", "imperial", "steppe_riders", "forgefolk", "clanfolk", "wellfolk", "goblin_warren", "canopy_kin"]
+
+var _fails := 0
+var _n := 0
+
+
+func _check(ok: bool, what: String, got: Variant = "") -> void:
+	_n += 1
+	if not ok:
+		_fails += 1
+	print("  [%s] %s%s" % ["ok" if ok else "FAIL", what, "" if ok else " -- " + str(got).left(600)])
+
+
+func _initialize() -> void:
+	HomeCast.new_journeys = true
+	var bare := _store_sum()
+	_ways()
+	_names()
+	HomeCast.planted_keeps = "orin_forge"
+	var bad := HomeCast.draw(7, "hearthfolk", "Hallow")
+	_check(not (bad["people"] as Dictionary).has("orin_forge"), "planted: a post left to its hand-written holder is found by the row of HC3")
+	HomeCast.planted_keeps = ""
+	_tables()
+	HomeCast.play({})
+	_check(_store_sum() == bare, "HC6 without the record the store is the hand-written one to the letter")
+	HomeCast.new_journeys = false
+	print("TEST home_cast %s (%d of %d)" % ["PASS" if _fails == 0 else "FAIL", _n - _fails, _n])
+	quit(0 if _fails == 0 else 1)
+
+
+func _store_sum() -> String:
+	var st: Object = ValleyPeople.build(991, 500000)
+	ValleyPeople.add_house(st, AiData.load_doc("flagon_house"))
+	return (st.call(&"snapshot") as PackedByteArray).hex_encode().sha256_text()
+
+
+func _ways() -> void:
+	var P := HomeCast.DEFAULT_PRESET
+	_check(HomeCast.preset_way({}, P, {}) and HomeCast.preset_way({"experience": {"id": "guided", "road": "guided"}}, P, {"player.needs": "off"}),
+		"HC1 the guided beginning, and none chosen, are the preset's")
+	var others := [
+		[{"experience": {"id": "sandbox"}}, P, {}], [{"experience": {"id": "guided"}, "adopt_person": 12}, P, {}],
+		[{"background": {"takeover": true}}, P, {}], [{}, "dark_age", {}], [{}, P, {"history.epoch_years": 20}], [{}, P, {"start.place": "north_ford"}]]
+	for o: Array in others:
+		_check(not HomeCast.preset_way(o[0], o[1], o[2]), "HC2 %s is cast anew" % str(o).left(70))
+	var j := {}
+	HomeCast.begin(j, {}, P, {}, 7, "hearthfolk", "Belorgard")
+	_check(j.is_empty() and not HomeCast.on(), "HC1 nothing is written in the preset's journey", j)
+	HomeCast.begin(j, {"experience": {"id": "sandbox"}}, P, {}, 7, "hearthfolk", "Belorgard")
+	_check(j.has(HomeCast.KEY) and HomeCast.on(), "HC2 the other journey keeps its cast")
+	HomeCast.new_journeys = false
+	var k := {}
+	HomeCast.begin(k, {"experience": {"id": "sandbox"}}, P, {}, 7, "hearthfolk", "Belorgard")
+	_check(k.is_empty(), "the switch off: nobody is cast", k)
+	HomeCast.new_journeys = true
+
+
+func _names() -> void:
+	var hand := {}
+	for p: String in ValleyNames.canon()["people"]:
+		for w: String in p.split(" "):
+			if not w in (ValleyNames.canon()["titles"] as Array) and not w in ["of", "the", "Belorgard", "Crag", "Oakhaven"]:
+				hand[w] = true
+	var keys := (HomeCast.cfg()["offices"] as Dictionary).size()
+	for c: String in CULTURES:
+		for seed: int in [1, 7, 4242]:
+			var r := HomeCast.draw(seed, c, "Hallow")
+			var people: Dictionary = r["people"]
+			var wrong: Array = []
+			var firsts := {}
+			for key: String in people:
+				var h: Dictionary = people[key]
+				firsts[h["first"]] = true
+				for w: String in String(h["name"]).split(" "):
+					if hand.has(w) or w.contains("~") or w == "":
+						wrong.append([key, h["name"]])
+				if String(h["speaker"]).strip_edges() != String(h["speaker"]) or String(h["family"]) == "":
+					wrong.append([key, h])
+			_check(wrong.is_empty() and people.size() == keys and firsts.size() == keys, "HC3 %s %d: %d people, no name of the preset's, no two alike" % [c, seed, people.size()], [wrong, firsts.size()])
+			var kin: Array = (r["ties"] as Array).filter(func(t: Array) -> bool: return "kin" in t[4])
+			_check(kin.size() == 4 and kin.all(func(t: Array) -> bool: return people[t[0]]["family"] == people[t[1]]["family"]
+				and String(people[t[0]]["speaker"]).ends_with(String(people[t[0]]["family"]))), "HC3 %s %d: kin bear one name" % [c, seed], kin)
+			if seed == 7:
+				print("    ", people.values().map(func(h: Dictionary) -> String: return h["name"]))
+			_check(JSON.stringify(HomeCast.draw(seed, c, "Hallow")) == JSON.stringify(r), "HC4 %s %d: the same again" % [c, seed])
+
+
+func _tables() -> void:
+	var j := {HomeCast.KEY: HomeCast.draw(7, "fjordfolk", "Hallow")}
+	# As a save keeps it: numbers come back from JSON as floats.
+	HomeCast.play(JSON.parse_string(JSON.stringify(j)))
+	var st: Object = ValleyPeople.build(991, 500000)
+	ValleyPeople.add_house(st, AiData.load_doc("flagon_house"))
+	var table := ResidentScheduleTable.new(7, true)
+	table.add_rows(AiData.load_doc("flagon_house")["residents"])
+	_check(HomeCast.recast(table) == table.people.size(), "HC5 every resident is cast", table.people.size())
+	var wrong: Array = []
+	for p: Dictionary in table.people:
+		var key := String(p["key"])
+		var h := HomeCast.holder(key)
+		if p["name"] != h["name"] or p["speaker"] != h["speaker"] or p["look"]["sex"] != h["sex"]:
+			wrong.append(p)
+		var id := int(st.call(&"person_by_key", StringName(key)))
+		if id != 0 and String(st.call(&"first_name", id)) != String(h["first"]):
+			wrong.append([key, st.call(&"first_name", id)])
+		if ValleyResidents.look_of(p, 7, &"fjordfolk")["named"] != "":
+			wrong.append([key, "the preset's face"])
+	_check(wrong.is_empty(), "HC5 store, residents and faces are of this cast", wrong)
+	_check(ValleyResidents.look_person("ser_aldric", 7, &"fjordfolk")["named"] == "", "HC5 the swordsman at his drill too")
+	var tied := 0
+	for t: Array in HomeCast._now["ties"]:
+		var a := int(st.call(&"person_by_key", StringName(String(t[0]))))
+		var b := int(st.call(&"person_by_key", StringName(String(t[1]))))
+		if a != 0 and b != 0 and not (st.call(&"rel", a, b) as Dictionary).is_empty():
+			tied += 1
+	_check(tied == (HomeCast._now["ties"] as Array).size(), "HC5 all ties are in the store", [tied, HomeCast._now["ties"]])
