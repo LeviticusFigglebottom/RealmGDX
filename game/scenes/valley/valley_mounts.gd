@@ -26,6 +26,7 @@ const Field := preload("res://world/grammar/voxel_terrain_field.gd")
 const PAVED: Array[int] = [Field.Mat.COBBLE, Field.Mat.COBBLE_Z, Field.Mat.FLAG, Field.Mat.KERB]
 const STABLE_ANCHOR := "belorgard_stable"
 const S := 1.0 / 16.0
+const StableLook := preload("res://world/interiors/stable_look.gd")
 const HungLanternT := preload("res://rendering/hung_lantern.gd")
 const TICK_S := 0.2
 const STABLE_REACH_M := 2.8
@@ -58,6 +59,9 @@ var last_toast := ""
 var restored_echo: Dictionary = {}   # slot -> the record as applied by the last load (the save gate reads it)
 
 var _stable_node: MeshInstance3D = null
+var _look_task := -1
+var _look_made := {}
+var _loft_lights: Array[OmniLight3D] = []
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _accum := 0.0
@@ -221,6 +225,7 @@ func _clear() -> void:
 
 
 func _exit_tree() -> void:
+	_wait_for_look()                       # nothing is drawn for a valley that is gone
 	var sess := _session()
 	var ad := ValleyMountSave.adapter_of(sess) if sess != null else null
 	if ad != null:
@@ -339,18 +344,45 @@ func _place_stable() -> void:
 	# Later props and the residents' make-way keep off it.
 	var c := xf * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
 	gp._keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
+	var foot := xf * ((StableLook.LADDER[0] as Vector3 + StableLook.M) * S)
+	ClimbLine.put(self, foot, xf * ((StableLook.LADDER[1] as Vector3 + StableLook.M) * S), xf.basis * Vector3.LEFT, &"ladder", 0.55)
 	if visuals:
-		lt = Time.get_ticks_usec()
-		var me := AiVoxelModels.merged(ValleyGroundedProps.parts_of(String(spec["id"])))
-		LoadTrace.add("mounts.stable_mesh", lt)
-		if me != null:
-			_stable_node = MeshInstance3D.new()
-			_stable_node.name = "Prop_belorgard_stable"
-			_stable_node.mesh = me
-			_stable_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_stable_node.transform = xf
-			add_child(_stable_node)
+		_stable_node = MeshInstance3D.new()
+		_stable_node.name = "Prop_belorgard_stable"
+		_stable_node.transform = xf
+		add_child(_stable_node)
+		_look_task = WorkerThreadPool.add_task(func() -> void: _look_made = StableLook.draw(), true, "harrow's stable")
 		_hang_lantern(xf)
+
+
+## The stable is drawn on a worker while the journey loads; here it is put up.
+func _show_stable() -> void:
+	if _look_task < 0 or not WorkerThreadPool.is_task_completed(_look_task):
+		return
+	_wait_for_look()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _look_made["arrays"])
+	mesh.surface_set_material(0, world.overworld.material())
+	if not (_look_made["lit"] as Array).is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _look_made["lit"])
+		mesh.surface_set_material(1, world.overworld.glow_material())
+	_stable_node.mesh = mesh
+	for l: Array in _look_made["lights"]:
+		var o := OmniLight3D.new()
+		o.position = l[0]
+		o.light_color = Color("#ffb866")  # theme-lint: ok (a lamp's light)
+		o.omni_range = float(l[2])
+		o.visible = false
+		o.set_meta(&"energy", float(l[1]))
+		_stable_node.add_child(o)
+		_loft_lights.append(o)
+	_look_made = {}
+
+
+func _wait_for_look() -> void:
+	if _look_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_look_task)
+		_look_task = -1
 
 
 ## A point of the stable's frame (voxels) in the world, on the ground there.
@@ -403,6 +435,8 @@ func _make_stable_body(xf: Transform3D) -> StaticBody3D:
 	b.collision_layer = 1
 	b.collision_mask = 0
 	b.transform = xf
+	boxes = boxes.duplicate()              # the model's are kept for the process
+	boxes.append_array(StableLook.loft_boxes())
 	for i in boxes.size():
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -1993,9 +2027,13 @@ func _burn_lantern() -> void:
 	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		_lantern.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
+		for o in _loft_lights:
+			o.visible = _lantern.night > 0.01
+			o.light_energy = float(o.get_meta(&"energy")) * _lantern.night
 
 
 func _process(dt: float) -> void:
+	_show_stable()
 	_burn_lantern()
 	_drive_camera(_slot(), dt)
 	if terrain != null:
