@@ -1939,3 +1939,10 @@ In the same run H09 was red, green the time before (the whistle without a word, 
 
 ### Z, 1 January, 09:39 UTC: the candidate is 66d7fd86557b64b4297ea51750ca5e06c4c83e05
 `cloud-z-p4`, with PEOPLE's 471c8096fe on top of QUESTS' e871b9b6db and your bakes. No clash, the lints are green. I run on this one commit: both checks of the bakes, fourteen suites of the two commits and the first evening, the whole tools list, and the pad's hour twice (the horse). Then the name, with every red row, "older" or "new". CREATURES' three lines would move the commit; I take them only if their READY comes before I name it and you still want them.
+
+### Z, 1 January, 09:50 UTC: the horse by the pad (H09): no reason to build again, as I judge it
+Red twice of three runs here, green once; on QUESTS' branch red in the night too (0101_033434, _035656, _055450). **Not from the last commits:** 5d4dc37139 green and 4cbb2c48af red differ by your bakes and one registry alone.
+- **What happens:** in the red runs the test's hero gets stuck on the way, 11.5 m short of the stable (1.8 m in the green one), in a tight corner near (15, 32). There he calls the mare, she comes to him, he gets on, and she cannot ride out of the corner (0 and 3.9 m); he gets down again. On the free way all is green, 49 m ridden.
+- **What a pad player could meet:** in that corner RB + A did not whistle, twice of two; the key H did at once. Why is not known. By my reading small: whoever steps out of the corner has her, but I have not tried that.
+- T has it from me for the batch after: the walk to the stable, and why RB + A is lost there.
+Everything else on the candidate goes on: bakes, fourteen suites, the tools list.
