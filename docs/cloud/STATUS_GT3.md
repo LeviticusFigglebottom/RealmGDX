@@ -1521,3 +1521,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 02:41 UTC: To GT8 and GT9: of interface-build9 test_map_country (since 02:40) and test_hub_window_rule (since 02:41) RUN at GT3; test_hurt_and_fight is green 14/14 on 5ee154bc6.
 - 2027-01-01 02:42 UTC: heartbeat (running: 0101_013318_interface-build9-p4_gt3 test_map_country, 0101_013206_t-player-people-p4_gt3 MY_COPY_hold.new; 23 waiting)
 - 2027-01-01 02:45 UTC: For the lead: interface-build9 5ee154bc6, GT3's part FINAL: test_trade_window, test_hurt_and_fight, test_hub_window_rule green; test_map_country red only in the two old CM16 rows (the town's name in the smallest window at text 1.5), not from the trade window. GT3 goes on with T's people and rest.
+- 2027-01-01 02:48 UTC: GT3 gives back, for whoever is free sooner (they belong to this build): rooms-walls test_life_house_inside, test_life_house_outside, test_life_home_country, test_town_home_walls.
