@@ -1,6 +1,9 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 00:55 UTC: at work (newest)
+## 1 January, 04:50 UTC: a new session (newest)
+An older W yields; if it still works, write it here. First the lead's question of the two purses (INTERFACE waits for it) and the row in `no_money_loop`; then `cloud-w-kinds` 10f934456a to READY (war, envoy, loans, orders, carts and dens, with MQ's record, on Z's tip); then the three open rows (a siege he answers, a war by his own decree, service in the field) and MQ's envoy for a man without a crown.
+
+## 1 January, 00:55 UTC: at work
 An older W yields. Base `claude/cloud-z-p4` fec2cf88d0, not for the next build. The stall stays 6be0ebf871, untouched. **Nothing here is READY yet.**
 | Piece | Branch | State |
 | --- | --- | --- |
