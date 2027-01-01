@@ -55,7 +55,7 @@ The road's numbers are one look each and move with the hour. The watch: its capt
 | The table offers a league **against** one who stands beside him in this very war | U |
 | Refusing cost some 110 coppers more than paying; (823 to 633 coin, where the tribute was 81); the end does not set the two side by side. That is the one sentence that would make the small matter felt | U or W, wants the lead's word: one more line |
 | "The Empire of Loriholt declares war on ..." in a neighbour's mouth is a chronicler's sentence | U |
-| A week after the peace the innkeeper still says "iron and leather cost twice what they did, with the war on"; iron costs 9 | W; not traced (the word hangs on the realm being at war, which it should not have been) |
+| A week after the peace the innkeeper still said "iron and leather cost twice what they did, with the war on"; iron cost 9 | **Cured** (W, on `cloud-w-standard`): the keeper looked at what the trouble was and not at whether it is over (`TownTalk.presses`, TT10 planted) |
 
 ## For MQ's table of kinds
 | Kind | Cause | Link | Notice | Scale | Deadline | End told | End seen |
