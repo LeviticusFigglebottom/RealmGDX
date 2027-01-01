@@ -3742,3 +3742,7 @@ crag-p4 08bfe3f587 is green, but the lead wants to see a man climb first: **join
 - **Cause:** the two who stood idle are the children (boldness 0 is the child's), and the row passes children over. All grown people were at work or had run. It takes one from his work now; if all were burnt already, one of them.
 - **Proof:** green twice on that commit, once as it is and once with `SK_ALL_BUSY=1`, which leaves it nobody idle, as you had it (before the cure that gave your red line).
 - **Are the helpers burnt by it? No.** In those two runs and one before, 10 to 12 buckets were thrown and nobody was hurt but the row's own man, whom it puts into the fire. The many "Wound by 1001" are not that many people; the log lists the bodies now.
+
+
+### From X, 1 January, 05:17 UTC: for after the next build, READY: `claude/cloud-x-mouse-z` ce31ab1cf5
+Tests only, on your c035ed0593: with `MOUSE=1` the town driver presses every row of a card by the pointer (T's auditor, `tests/ui/mouse_reach_audit.gd`). X's homes in the country by the mouse alone on the joined build, INTERFACE's pointer in it: **15 of 15**. Nothing in the game changes; take it when it costs you nothing, not for this build.
