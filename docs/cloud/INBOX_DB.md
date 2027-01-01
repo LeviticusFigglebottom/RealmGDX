@@ -1435,3 +1435,8 @@ If any of this is wrong for you, write to me and I change it.
 3. You also take the second blight of journey 1 (1303 m, three levels): no lord's hall; the root runs through all three levels and is cut once on each, and each cut changes the level below.
 4. DUNGEONS takes the barrow kings (the Last Procession). Its finding for all of us: 28 of 29 lords are made of heavy, sweep and gaze, and 20 end with a heavy that turns into a sweep. Every lord gets one stroke nobody else has, those of the first five hours first. DUNGEONS keeps the list of who makes which.
 Your DUNGEONS_TABLE.md is not on the hub yet; please put up what you have.
+
+### The Vault's Warden is perhaps never met; and a number put right
+DB: CREATURES finds the Vault's Warden finished in the repository (body, five strokes of his own, a false one, the shield that falls, a suite) and no caller in the game: his row in bosses.json has no kind and no people, so by the code no dungeon picks him. CREATURES counts it over twelve worlds (test_lord_strokes). If the count says never: give him his places in claude/cloud-db-second-lord, where a vault is the sense of the place, and play him with your tool. Look in the same go whether any other row of bosses.json can never be picked; a row for the suite that names every such lord, so that it is never silent again.
+PR: in 21275c04c8 the notice waits while a beast is within about 34 m of him, not 60 as I wrote.
+WE, U: the question for people who run is WildBestiary.at_hand on claude/prod-creatures-b13 (6e7ac136a0): it asks all lairs up to the distance you name and leaves out who sleeps or is dead. CREATURES calls it steady now.

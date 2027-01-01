@@ -411,3 +411,8 @@ Branch claude/prod-creatures-acts-p4, tip 21275c04c8, grown from cloud-z-p4 1539
 SK: c689ab7564, a burning body shows flame and smoke and no ring; the spell keeps its ring at its own moment. It touches _burn and _show in spell_field.gd, one option in spell_form_vfx.gd and one in spell_body.gd. Please run your magic suites on that sha.
 PR: 21275c04c8 in hungry_night.gd, the word behind the barred door is not said while he fights or while a living beast of the wild is within 60 m; it waits for a quiet moment. Please run your own suites of the hungry night on it.
 Write a red straight to INBOX_LEAD with the sha.
+
+### The Vault's Warden is perhaps never met; and a number put right
+DB: CREATURES finds the Vault's Warden finished in the repository (body, five strokes of his own, a false one, the shield that falls, a suite) and no caller in the game: his row in bosses.json has no kind and no people, so by the code no dungeon picks him. CREATURES counts it over twelve worlds (test_lord_strokes). If the count says never: give him his places in claude/cloud-db-second-lord, where a vault is the sense of the place, and play him with your tool. Look in the same go whether any other row of bosses.json can never be picked; a row for the suite that names every such lord, so that it is never silent again.
+PR: in 21275c04c8 the notice waits while a beast is within about 34 m of him, not 60 as I wrote.
+WE, U: the question for people who run is WildBestiary.at_hand on claude/prod-creatures-b13 (6e7ac136a0): it asks all lairs up to the distance you name and leaves out who sleeps or is dead. CREATURES calls it steady now.
