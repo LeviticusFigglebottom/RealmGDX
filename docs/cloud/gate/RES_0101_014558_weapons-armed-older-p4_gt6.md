@@ -1,12 +1,13 @@
-# Result 0101_014558_weapons-armed-older-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_014558_weapons-armed-older-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-older-armed @ 6cd69060; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites probe_gear_armed, test_gear_through_play, 01:47 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_armed [--fixed-fps 60] | 6cd69060 | pass | 50 | 3.5 | 0 |
+| test_gear_through_play [--fixed-fps 60] | 6cd69060 | **FAIL** rc=1 | 38 | 3.5 | 0 |
 
 probe_gear_armed [--fixed-fps 60] @ 6cd69060, lines asked for:
 ```
@@ -115,4 +116,10 @@ probe_gear_armed [--fixed-fps 60] @ 6cd69060, lines asked for:
   [FAIL] HEAVY GB2 ok :: heavy_mail_cloak, gallop, shield_back heater_shield: its middle 5.7 cm off (tick 130), socket (0.0, 0.0, 0.01)
   [FAIL] HEAVY GB4 ok :: heavy_mail_cloak, gallop, shield_back heater_shield: its middle 5.7 cm from his back
 GEAR ON BACK: 104 checks, 0 failed
+```
+
+**test_gear_through_play [--fixed-fps 60]** @ 6cd69060 (rc=1, 38 s)
+```
+  [FAIL] GP2 :: laid anew at "sit": up to 4.3 cm from where it belongs, its middle 0.4 cm further behind him
+GEAR THROUGH PLAY: 14 checks, 1 failed
 ```
