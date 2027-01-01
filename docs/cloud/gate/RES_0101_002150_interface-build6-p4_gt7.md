@@ -1,9 +1,9 @@
 # RES 0101_002150_interface-build6-p4_gt7
 - **in work, 3 to go**, GT7, 2027-01-01 01:30 UTC. claude/prod-interface-build c46dc4d61. **Taken by GT7, 00:35 UTC: test_quests_integrated, test_map_country, test_every_place_page, test_map_truth, test_mouse_every_page.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**test_quests_integrated INT-SAV, two rows: a loaded journal does not hash as the one that was saved. Nothing of the player's is lost.** `PlayerQuestLog` reads a slot back with `"hinted": {}` always (line 742), while `ensure_slot` (line 60) makes a slot without that key, and `slot_hash` is taken over the whole slot. It came with fc997945c ("What is said once in a journey ..."); the newest build commit 44b075da4 has the same code. Mend, one line in `ensure_slot`: `"hinted": {},`. A copy of 44b075da4 with that line runs here.
+**test_quests_integrated INT-SAV, two rows: a loaded journal does not hash as the one that was saved. Nothing of the player's is lost.** `PlayerQuestLog` reads a slot back with `"hinted": {}` always (line 742), while `ensure_slot` (line 60) makes a slot without that key, and `slot_hash` is taken over the whole slot. It came with fc997945c ("What is said once in a journey ..."); the newest build commit 44b075da4 has the same code. Mend, one line in `ensure_slot`: `"hinted": {},`. **A copy of 44b075da4 with that line: 64 of 64 green;** plain fab4e31a8 is 64 of 64 too (01:30 UTC).
 
 ## Red
 - `test_quests_integrated` rc 1, 60 s, 0 SCRIPT ERROR, peak 3226 MB, 1 beside at start
@@ -22,3 +22,4 @@
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_every_place_page | c46dc4d61 | pass | 243 | 4.9 | 0 |
+| test_quests_integrated -- mended copy of 44b075da4, hinted in ensure_slot | 44b075da4 | pass | 70 | 3.2 | 0 |
