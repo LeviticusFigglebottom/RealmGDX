@@ -1039,9 +1039,11 @@ func _hold_tick(dt: float) -> void:
 	var a := r.agent(held_key) if r != null else null
 	if a == null or not _talk_slots(r, _held_eid).has(player_slot):
 		var by: Variant = r.external_hold.get(a.eid, null) if a != null else null
+		var crew: ValleyFireCrew = host.get(&"_fire_crew") as ValleyFireCrew if host != null else null
+		var fire := a != null and crew != null and crew.wants(a.eid)
 		_held_eid = 0                # another holder took them over (the watch's pursuit, a fight): leave them be
 		held_key = ""
-		called_away(talking_key, "fight" if by is Dictionary and (by as Dictionary).has("town_fight") else "other")
+		called_away(talking_key, "fight" if by is Dictionary and (by as Dictionary).has("town_fight") else "fire" if fire else "other")
 		return
 	a.speed_now = 0.0
 	# Two players talking to one resident: the lowest slot is faced.
