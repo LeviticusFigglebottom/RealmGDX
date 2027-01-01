@@ -57,7 +57,7 @@ static func parts(school: String, form: int) -> Array:
 				5: [["shaft", 30, 0.75], ["glow", 14, 0.7]], 6: [["shaft", 10, 0.6], ["glow", 14, 0.45]], 8: [["shaft", 14, 1.3], ["glow", 7, 2.0], ["ring", 3, 2.0]]}.get(form, [])
 
 
-## Hangs the body of cast `e` (SpellFormVfx's entry) under its node. `p`: {aim, normal, flight, radius, floor_y, life}.
+## Hangs the body of cast `e` (SpellFormVfx's entry) under its node. `p`: {aim, normal, flight, radius, floor_y, life, ring: false for none}.
 static func dress(e: Dictionary, look: Dictionary, p: Dictionary, rand: Callable) -> void:
 	var form := int(e.form)
 	var ramp: Array = look.get("ramp", ["#ffffff", "#ffffff", "#808080", "#202020"])
@@ -69,6 +69,8 @@ static func dress(e: Dictionary, look: Dictionary, p: Dictionary, rand: Callable
 		var what := String(part[0])
 		var trail := what.ends_with(":trail")
 		what = what.trim_suffix(":trail")
+		if what == "ring" and not bool(p.get("ring", true)):
+			continue                         # (something burns: no spell is being cast)
 		var m := ShaderMaterial.new()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
