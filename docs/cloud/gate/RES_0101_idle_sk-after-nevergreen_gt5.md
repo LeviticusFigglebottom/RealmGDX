@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 15:56 UTC, by GT5; 3 of 17)
+# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:00 UTC, by GT5; 4 of 17)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,11 +7,17 @@
 | test_camp_wrong_e2e | PASS | 227 | 4.4 | 0 | 0 |
 | test_common_things | PASS | 101 | 3.6 | 0 | 0 |
 | test_db_barrow_e2e | **red** (exit 1) | 236 | 5.2 | 0 | 0 |
+| test_dg_bodies_steep | **red** (exit 1) | 474 | 3.9 | 0 | 0 |
 
-Still to come: test_db_barrow_e2e_again, test_dg_bodies_steep, test_dg_perils_beasts_e2e, test_ease_after_bout, test_guild_live, test_kin_greets_servant, test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
+Still to come: test_db_barrow_e2e_again, test_dg_perils_beasts_e2e, test_ease_after_bout, test_guild_live, test_kin_greets_servant, test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
 
 ### test_db_barrow_e2e: failing lines
 ```
   [FAIL] BE2 in the room before his hall E reads what lies there -- [@interact] Read a grave-warden's tally, wrapped in oilcloth (0.6 m from it, learnt true)
 SUMMARY: 13/14 PASS, 1 FAIL
+```
+
+### test_dg_bodies_steep: failing lines
+```
+FAIL ST2 hillfort down_back 112 to its things  [act:read at (1.4, 3.0, 19.8), he at (2.2, 2.1, 10.9)]
 ```
