@@ -25,7 +25,7 @@
 | The kin | lost_child, lost_heir, lost_apprentice, missing_party, ransom, forgotten_prisoner, family_curse, manor_inheritance, lost_hold, ancestor_blade, fey_bargain, frozen_expedition | a resident of fitting age; the same person from the first word to the last |
 | The healer | plague_source | healer, else the innkeeper |
 
-The asker is chosen once, when the place is first named, from people who live there, and kept by person id. No such trade there: the next row down, at last the innkeeper. The fourth of each kind's words are about a person by name, so the lost child has a name and is that person's child only where the Chronicle has such a child; otherwise "a child of this street".
+The asker is chosen once, when the place is first named, from people who live there, and kept by person id. No such trade there: the next row down, at last the innkeeper. The words name people, so the lost child has a name, and is that person's child only where the Chronicle has such a child; otherwise "a child of this street".
 
 ## Who builds what
 | | MQ | DB |
