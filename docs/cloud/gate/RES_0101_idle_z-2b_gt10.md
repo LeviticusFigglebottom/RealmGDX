@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 14 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **35 suites green, 0 red at the first run, 14 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **36 suites green, 0 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip has had few suites. These are the suites of its section 2, step 3, on the tip as it stands, without the arrows, then those last run before DB, the sword and PERF came in. db_after_reach, practice_arms and first_evening_keys are Z's own on this tip and are not run again.
 **Taken by GT10, 15:57 UTC: test_every_script_loads, test_reach_evening, test_talk_menu, test_leaving_early, test_first_page, test_launcher, test_item_loop, test_worn_tools, test_arms_worn, test_hand_grip, test_spear_stands, test_viewmodel_coverage, test_weapon_fit, test_yard_lessons_near, test_prop_solids.** What is not named here is free.
@@ -39,6 +39,7 @@ Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip h
 | test_config_menu_offer | c8fdc7b2 | pass | 70 | 3.7 | 0 |
 | probe_reach -- --seed=11 --place=town | c8fdc7b2 | pass | 592 | 6.1 | 0 |
 | probe_reach -- --seed=23 --place=town | c8fdc7b2 | pass | 881 | 6.3 | 0 |
+| probe_reach -- --seed=42 --place=town | c8fdc7b2 | pass | 654 | 6.2 | 0 |
 | test_evening_by_mouse | c8fdc7b2 | pass | 385 | 5.7 | 0 |
 | test_bed_at_the_bar | c8fdc7b2 | pass | 138 | 4.6 | 0 |
 | test_compass_goal | c8fdc7b2 | pass | 163 | 5.0 | 0 |
@@ -442,6 +443,255 @@ FOUND [["inn about:town", ["Maud"]], "Ithormere is known for a table with everyb
 FOUND [["town_hall act:read_notices", ["Belorgard"]], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: a great pack lairs at the boar wallow in the alders, big as horses. A good walk east, off the road, by Belorgard.\n\nThe door is barred: it is the day of rest, and Dagrid Svenling keeps it. The Long Hall opens again tomorrow at 10:00."]
 FOUND [["page open_map", ["Belorgard"]], "Ithormere. 600 paces west of Belorgard."]
 FOUND [["page open_inventory", ["Belorgard"]], "Made by Maren Salt-Smither of Belorgard, year 100"]
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+probe_reach -- --seed=42 --place=town @ c8fdc7b2, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+PAGE step [4, true, ["hub Belorgard (Village)", "hamlet_1 Rosunwyn (Hamlet)", "hamlet_2 Corawick (Village)", "hamlet_3 Zanigard (Village)"]]
+HOME-WORD at the page: ["Belorgard"] in "Belorgard"
+HOME-WORD at the page: ["Aldric"] in "It answers to the Empire of Fenumund, under Aldric of Lorarfell."
+HOME-WORD at the page: ["Sunken Flagon"] in "The Sunken Flagon"
+HOME-WORD at the page: ["Marta"] in "The inn on the square. Marta keeps the fire, the beds and the news."
+HOME-WORD at the page: ["Belorgard"] in "A newcomer to Belorgard"
+HOME-WORD at the page: ["Belorgard"] in "Step into the life of someone in Belorgard: their household, standing and history become yours."
+HOME-WORD at the page: ["Maud"] in "Maud of Pelluholt"
+HOME-WORD at the page: ["Belorgard"] in "Beginning in Belorgard as a newcomer"
+PAGE offers ["Place_hub", "Place_hamlet_1", "Place_hamlet_2", "Place_hamlet_3"]
+PAGE button ["hamlet_2", true]
+PAGE chosen hamlet_2
+HOME-WORD at the page, chosen: ["Belorgard"] in "Only in Belorgard can you step into the life of someone who already lives there."
+region settlement hamlet_1 "Rosunwyn" at (-220, -580): timber, green round timber_yard, 9 buildings, hearthfolk, birch_hills
+region settlement hamlet_2 "Corawick" at (-560, 180): iron, street round forge_yard, 28 buildings, hearthfolk, fen
+region settlement hamlet_3 "Zanigard" at (140, 600): fish, cross round well_square, 29 buildings, hearthfolk, temperate_meadow
+ValleyWorld arrival: Actor1001 held at (-556.00, 15.80, 168.00) until the ground there is live
+journey start.place hamlet_2 -> (-556.0, 15.8, 168.0), player at (-556.0, 15.8, 168.0)
+ValleyWorld arrival: Actor1001 set down at (-556.00, 15.80, 168.00) after 17.5 s
+ARRIVAL ["chosen", "Corawick", "village", "he stands 13 m from its middle, 581 m from Belorgard\'s"]
+  SCREEN Steel arming sword
+  SCREEN Visit Radwald the Smith
+  SCREEN Corawick has work for willing hands, at Dagna's Goods: Ask for an odd job (an hour's carrying).
+FIRST LINE ["waiting", "", "goal", "Corawick has work for willing hands, at Dagna\'s Goods: Ask for an odd job (an hour\'s carrying).", "hour 15.3"]
+PEOPLE [true, 79]
+HUD in the middle ["Corawick has work for willing hands, at Dagna\'s Goods: Ask for an odd job (an hour\'s carrying).", ""]
+REACH shop ["general_shop", "Dagna\'s Goods", "15.4 h", "prompt", "[@interact] Shop at Dagna\'s Goods", "card", ["buy", "sell", "act:haggle", "act:gossip", "act:odd_job", "act:lift", "about:town", "own:buy:s216172782113783827:general_shop", "own:lease:s216172782113783827:general_shop", "pledge:open", "rhythm:market:s216172782113783827:general_shop", "service:loom", "service:wheel", "service:buyer", "leave"], "\"Everyone wants rope and oil this month. I wonder why.\""]
+  wares ["buy:trail_bread", "buy:lamp_oil", "buy:rope", "buy:grain_sack", "buy:cloth_bolt", "buy:spice_twist", "buy:cheese_wedge", "back"]
+REACH shop ["smith", "Radwald the Smith", "15.4 h", "prompt", "[@interact] Visit Radwald the Smith", "card", ["buy", "sell", "act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:pride_chain_link", "act:pinch_tools", "about:town", "hamlet:settlement_hamlet_2_p3", "own:buy:s216172782113783827:smith", "own:lease:s216172782113783827:smith", "school:ask", "saved_for:see:steel", "service:forge", "leave"], "On two pegs over Radwald Hedgeford\'s fire hangs a sword with nothing on it at all, no gilt and no name.\n\n\"The lord\'s steward wants every blade in town. Prices are his doing, not mine.\""]
+  wares ["buy:knife", "buy:hand_axe", "buy:iron_bar", "buy:sharpen", "buy:steeled_blade", "buy:gate_hinges", "buy:door_horseshoe", "buy:billhook", "back"]
+REACH shop ["temple", "The Bell Chapel", "15.5 h", "prompt", "[@interact] Enter The Bell Chapel", "card", ["buy", "sell", "act:pray", "act:cast_lots", "act:ring_bell", "act:vigil", "act:alms", "act:rob_box", "about:town", "own:buy:s216172782113783827:temple", "own:lease:s216172782113783827:temple", "school:ask", "leave"], "\"We bless the swords and we bury the men who carried them. Both, every week.\""]
+  wares ["buy:votive_candle", "buy:prayer_token", "buy:holy_water", "buy:willow_tonic", "buy:dole_loaf", "buy:silver_icon", "buy:relic_touch", "buy:corn_dolly", "back"]
+REACH shop ["guard_tower", "The Crow\'s Perch", "15.5 h", "prompt", "[@interact] Climb The Crow\'s Perch", "card", ["talk", "buy", "sell", "act:night_watch", "act:climb_view", "act:spot_contest", "act:pinch_horn", "about:town", "own:buy:s216172782113783827:guard_tower", "own:lease:s216172782113783827:guard_tower", "service:watch", "leave"], "\"Double watch. Banners on the ridge two days ago, and the brazier\'s kept hot.\""]
+  wares ["buy:brazier_coals", "buy:watchmans_tea", "buy:signal_horn", "buy:spyglass_hire", "buy:old_spyglass", "back"]
+REACH shop ["inn", "The Perkin Arms", "15.5 h", "prompt", "[@interact] Take a room at The Perkin Arms", "card", ["talk", "beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "about:town", "own:buy:s216172782113783827:inn", "own:lease:s216172782113783827:inn", "service:kitchen", "service:ferry", "service:bed", "leave"], "\"The muster took half the rooms. Officers don\'t pay, you know.\""]
+  wares ["buy:hot_supper", "buy:mulled_cup", "buy:hot_bath", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:harvest_supper", "back"]
+REACH shop ["stable", "Lambert\'s Livery", "15.6 h", "prompt", "[@interact] Visit Lambert\'s Livery", "card", ["talk", "buy", "sell", "act:race_bet", "act:ride_the_unbroken", "act:muck_out", "act:steal_tack", "about:town", "own:buy:s216172782113783827:stable", "own:lease:s216172782113783827:stable", "leave"], "\"Requisitioned, every one with four legs. I\'m feeding the lame ones.\""]
+  wares ["buy:oat_feed", "buy:groom_full", "buy:stall_night", "buy:new_shoes", "buy:saddle_oil", "buy:barding_polish", "buy:carrot_bunch", "back"]
+REACH shop ["apothecary", "Yvain, Apothecary", "15.6 h", "prompt", "[@interact] Consult Yvain, Apothecary", "card", ["buy", "sell", "act:diagnosis", "act:guess_the_jar", "act:gather_for_keeper", "act:palm_vial", "about:town", "own:buy:s216172782113783827:apothecary", "own:lease:s216172782113783827:apothecary", "service:bench", "service:healer", "leave"], "\"The army surgeons bought my yarrow. Come back next week.\""]
+  wares ["buy:willow_tonic", "buy:broth_tincture", "buy:silverleaf", "buy:sleep_draught", "buy:theriac", "buy:silk_bandage", "buy:chamomile_twist", "back"]
+REACH shop ["tavern", "Harkin\'s Alehouse", "15.7 h", "prompt", "[@interact] Drink at Harkin\'s Alehouse", "card", ["buy", "sell", "act:knucklebones", "act:arm_wrestle", "act:sing_for_supper", "act:skim_till", "about:town", "matter:tell:s216172782113783827", "own:buy:s216172782113783827:tavern", "own:lease:s216172782113783827:tavern", "service:table", "service:barrel", "leave"], "\"The recruiting sergeant buys rounds by the bar. Don\'t take his shilling.\""]
+  wares ["buy:brown_ale", "buy:strong_ale", "buy:meat_pie", "buy:small_beer", "buy:fine_wine", "buy:game_pie", "buy:rough_cider", "buy:ploughmans", "back"]
+REACH shop ["town_hall", "Gwenett\'s Hall", "15.7 h", "prompt", "[@interact] Gwenett\'s Hall (shut: opens at 10:00)", "card", ["talk", "act:petition", "act:pay_taxes", "act:read_notices", "act:council_lottery", "act:break_in", "about:town", "own:buy:s216172782113783827:town_hall", "own:lease:s216172782113783827:town_hall", "own:found:s216172782113783827", "leave"], "The door is barred. Gwenett\'s Hall opens at 10:00."]
+REACH shop ["brewery", "Merith and Daughters, Brewers", "15.8 h", "prompt", "[@interact] Merith and Daughters, Brewers (shut: opens at 09:00)", "card", ["talk", "act:tasting_flight", "act:barrel_roll", "act:turn_the_mash", "act:brew_cask", "act:lay_down", "act:feast_pour", "act:break_in", "about:town", "own:buy:s216172782113783827:brewery", "own:lease:s216172782113783827:brewery", "leave"], "The door is barred. Merith and Daughters, Brewers opens at 09:00."]
+REACH shop ["noble_house", "The Old Harric Place", "15.8 h", "prompt", "[@interact] The Old Harric Place (shut: opens at 10:00)", "card", ["talk", "act:audience", "act:dinner", "act:petition", "act:break_in", "about:town", "own:buy:s216172782113783827:noble_house", "own:lease:s216172782113783827:noble_house", "leave"], "The door is barred. The Old Harric Place opens at 10:00."]
+ValleyWorld arrival: a plant stands at (-262.92, 21.33, 70.37); set down beside it at (-262.17, 21.30, 70.37)
+ValleyWorld arrival: a plant stands at (-262.81, 21.33, 70.34); set down beside it at (-262.06, 21.30, 70.34)
+ValleyWorld arrival: a plant stands at (-262.70, 21.33, 70.31); set down beside it at (-261.95, 21.30, 70.31)
+ValleyWorld arrival: a plant stands at (-262.58, 21.34, 70.28); set down beside it at (-261.83, 21.30, 70.28)
+ValleyWorld arrival: a plant stands at (-262.47, 21.34, 70.25); set down beside it at (-261.72, 21.30, 70.25)
+ValleyWorld arrival: a plant stands at (-262.36, 21.34, 70.22); set down beside it at (-261.61, 21.30, 70.22)
+ValleyWorld arrival: a plant stands at (-262.25, 21.34, 70.19); set down beside it at (-261.50, 21.30, 70.19)
+ValleyWorld arrival: a plant stands at (-262.13, 21.35, 70.16); set down beside it at (-261.38, 21.30, 70.16)
+ValleyWorld arrival: a plant stands at (-301.93, 16.32, 97.32); set down beside it at (-301.18, 16.40, 97.32)
+ValleyWorld arrival: a plant stands at (-302.04, 16.30, 97.36); set down beside it at (-301.29, 16.38, 97.36)
+ValleyWorld arrival: a plant stands at (-302.15, 16.28, 97.39); set down beside it at (-301.40, 16.36, 97.39)
+ValleyWorld arrival: a plant stands at (-302.26, 16.26, 97.43); set down beside it at (-301.51, 16.35, 97.43)
+ValleyWorld arrival: a plant stands at (-302.37, 16.24, 97.46); set down beside it at (-301.62, 16.33, 97.46)
+ValleyWorld arrival: a plant stands at (-302.48, 16.22, 97.50); set down beside it at (-301.73, 16.31, 97.50)
+ValleyWorld arrival: a plant stands at (-302.60, 16.20, 97.54); set down beside it at (-301.85, 16.29, 97.54)
+ValleyWorld arrival: a plant stands at (-302.71, 16.18, 97.57); set down beside it at (-302.06, 16.26, 97.95)
+ValleyWorld arrival: a plant stands at (-302.82, 16.16, 97.61); set down beside it at (-302.17, 16.24, 97.98)
+ValleyWorld arrival: a plant stands at (-302.93, 16.14, 97.64); set down beside it at (-302.28, 16.22, 98.02)
+ValleyWorld arrival: a plant stands at (-303.04, 16.12, 97.68); set down beside it at (-302.39, 16.20, 98.05)
+ValleyWorld arrival: a plant stands at (-303.15, 16.10, 97.71); set down beside it at (-302.50, 16.17, 98.09)
+ValleyWorld arrival: a plant stands at (-319.58, 12.76, 103.02); set down beside it at (-318.83, 12.86, 103.02)
+ValleyWorld arrival: a plant stands at (-319.69, 12.74, 103.05); set down beside it at (-318.94, 12.84, 103.05)
+ValleyWorld arrival: a plant stands at (-319.80, 12.71, 103.09); set down beside it at (-319.05, 12.82, 103.09)
+ValleyWorld arrival: a plant stands at (-343.79, 7.85, 110.82); set down beside it at (-343.04, 7.95, 110.82)
+ValleyWorld arrival: a plant stands at (-343.90, 7.83, 110.86); set down beside it at (-343.15, 7.93, 110.86)
+ValleyWorld arrival: a plant stands at (-344.01, 7.81, 110.89); set down beside it at (-343.26, 7.91, 110.89)
+ValleyWorld arrival: a plant stands at (-344.12, 7.78, 110.93); set down beside it at (-343.37, 7.88, 110.93)
+ValleyWorld arrival: a plant stands at (-344.23, 7.76, 110.97); set down beside it at (-343.48, 7.86, 110.97)
+ValleyWorld arrival: a plant stands at (-344.34, 7.73, 111.00); set down beside it at (-344.99, 7.53, 110.63)
+ValleyWorld arrival: a plant stands at (-344.45, 7.71, 111.04); set down beside it at (-345.20, 7.48, 111.04)
+ValleyWorld arrival: a plant stands at (-344.56, 7.68, 111.07); set down beside it at (-345.21, 7.49, 111.45)
+ValleyWorld arrival: a plant stands at (-344.68, 7.65, 111.11); set down beside it at (-345.33, 7.46, 111.48)
+ValleyWorld arrival: a plant stands at (-344.79, 7.63, 111.15); set down beside it at (-345.16, 7.51, 111.79)
+ValleyWorld arrival: a plant stands at (-344.90, 7.61, 111.18); set down beside it at (-345.27, 7.48, 111.83)
+ValleyWorld arrival: a plant stands at (-345.01, 7.58, 111.22); set down beside it at (-345.01, 7.54, 111.97)
+ValleyWorld arrival: a plant stands at (-345.12, 7.56, 111.25); set down beside it at (-345.12, 7.52, 112.00)
+ValleyWorld arrival: a plant stands at (-408.07, 1.46, 131.56); set down beside it at (-407.32, 1.36, 131.56)
+ValleyWorld arrival: a plant stands at (-408.19, 1.47, 131.60); set down beside it at (-407.44, 1.36, 131.60)
+ValleyWorld arrival: a plant stands at (-408.30, 1.47, 131.63); set down beside it at (-407.55, 1.37, 131.63)
+ValleyWorld arrival: a plant stands at (-408.41, 1.48, 131.67); set down beside it at (-407.66, 1.37, 131.67)
+ValleyWorld arrival: a plant stands at (-408.52, 1.49, 131.70); set down beside it at (-407.77, 1.38, 131.70)
+ValleyWorld arrival: a plant stands at (-408.63, 1.49, 131.74); set down beside it at (-409.38, 1.50, 131.74)
+ValleyWorld arrival: a plant stands at (-408.74, 1.50, 131.77); set down beside it at (-409.39, 1.49, 132.15)
+ValleyWorld arrival: a plant stands at (-408.85, 1.51, 131.81); set down beside it at (-409.23, 1.46, 132.46)
+ValleyWorld arrival: a plant stands at (-408.96, 1.52, 131.85); set down beside it at (-409.34, 1.47, 132.50)
+ValleyWorld arrival: a plant stands at (-409.07, 1.52, 131.88); set down beside it at (-409.07, 1.44, 132.63)
+ValleyWorld arrival: a plant stands at (-409.19, 1.53, 131.92); set down beside it at (-409.19, 1.45, 132.67)
+ValleyWorld arrival: a plant stands at (-409.30, 1.54, 131.95); set down beside it at (-409.30, 1.45, 132.70)
+ValleyWorld arrival: a plant stands at (-499.90, 8.30, 161.18); set down beside it at (-499.15, 8.20, 161.18)
+ValleyWorld arrival: a plant stands at (-500.01, 8.31, 161.21); set down beside it at (-499.26, 8.20, 161.21)
+ValleyWorld arrival: a plant stands at (-500.12, 8.32, 161.25); set down beside it at (-499.37, 8.21, 161.25)
+ValleyWorld arrival: a plant stands at (-500.23, 8.33, 161.29); set down beside it at (-499.48, 8.22, 161.29)
+REACH bed card ["[@interact] Take a room at The Perkin Arms", ["talk", "evening:sit", "beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "about:town", "own:buy:s216172782113783827:inn", "own:lease:s216172782113783827:inn", "service:kitchen", "service:ferry", "service:bed", "leave"], "18.1 h"]
+  beds ["buy:private_room", "buy:groom_loft", "buy:feather_suite", "back"]
+REACH slept ["776 minutes", "7.0 h", (-577.5089, 15.5002, 186.2119)]
+HOME-WORD at after the night: ["Belorgard"] in "The stone caravan from Corawick to Belorgard is held up near Belorgard by brigands: 2 days late."
+FIRST LINE next morning ["waiting", "", "Corawick: Radwald is asleep on both feet, with a hammer in one hand. Go and ask."]
+region settlement hamlet_1 "Rosunwyn" at (-220, -580): timber, green round timber_yard, 9 buildings, hearthfolk, birch_hills
+region settlement hamlet_2 "Corawick" at (-560, 180): iron, street round forge_yard, 28 buildings, hearthfolk, fen
+region settlement hamlet_3 "Zanigard" at (140, 600): fish, cross round well_square, 29 buildings, hearthfolk, temperate_meadow
+ValleyWorld arrival: @CharacterBody3D@13003 held at (-577.51, 15.55, 186.21) until the ground there is live
+ValleyWorld arrival: @CharacterBody3D@13003 set down at (-577.51, 15.55, 186.21) after 4.5 s
+REACH save and load [true, true, "0.0 m off"]
+REACH waited 12.0 h
+REACH at ["inn", "buy", true, "card", ["buy:hot_supper", "buy:mulled_cup", "buy:hot_bath", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:harvest_supper", "back"], ""]
+REACH at ["inn", "buy:hot_supper", true, "card", ["buy:hot_supper", "buy:mulled_cup", "buy:hot_bath", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:harvest_supper", "back"], "You buy a hot supper of stew, bread and gravy for 15 coppers."]
+REACH meal ["purse", 113, 98]
+REACH at ["inn", "about:town", true, "card", ["board:find", "board:trade", "back"], "Corawick is known for the chain every smith adds a link to, and for its ale.\n\nThere is no bakery in Corawick, nor anywhere close.\n\nLost something? Then go to Zanigard and tell a stone. It\'ll be under your bed.\n\nThey\'ve a cheese in Rosunwyn that\'s older than their mayor, and has more sense.\n\nA strang"]
+REACH lesson ["smith", ["act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:pride_chain_link", "act:break_in", "about:town", "hamlet:settlement_hamlet_2_p3", "own:buy:s216172782113783827:smith", "own:lease:s216172782113783827:smith", "school:ask", "leave"], true]
+REACH at ["apothecary", "service:healer", true, "card", ["leave"], "\"The army surgeons bought my yarrow. Come back next week.\""]
+REACH at ["town_hall", "act:read_notices", true, "card", ["act:petition", "act:pay_taxes", "act:read_notices", "act:council_lottery", "act:break_in", "about:town", "own:buy:s216172782113783827:town_hall", "own:lease:s216172782113783827:town_hall", "own:found:s216172782113783827", "leave"], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: the dead walk at the gibbet cage every night. A good walk north-east along the road to Belorgard.\n\nThe door is barred: it is the day of rest, and Gwenett Hedgeford keeps it. Gwenett\'s Hall opens again tom"]
+HOME-WORD at town_hall act:read_notices: ["Belorgard"] in "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: the dead walk at the gibbet cage every night. A good walk north-east along the road to Belorgard. /  / The door is barred: it is"
+REACH at ["guard_tower", "service:watch", true, "card", ["buy", "sell", "act:night_watch", "act:climb_view", "act:spot_contest", "act:pinch_horn", "about:town", "own:buy:s216172782113783827:guard_tower", "own:lease:s216172782113783827:guard_tower", "service:watch", "leave"], "Lettly Harbertson looks through the roll and shuts it. \"Nothing here in your name.\"\n\n\"Double watch. Banners on the ridge two days ago, and the brazier\'s kept hot.\""]
+REACH page [&"open_map", 35, "Local Survey | Close | Q / E  Pages | Chronicle Book | Worldline | Realm Ledger | World Codex | Journal | Inventory | Map | Market | Crafting | Chronicle | Realm > | Chart | Near | Whole country | Hide notes | Last quarter moon, rain. | You | Town | Drag to move, wheel for closer. [H] back to you. | Where you stand | Corawick. 190 paces south-west of The gibbet cage. | The weather closes in: you can see for 80 paces. | Nothing new | You have seen 3% of the country. | Mark this spot | A town. There is trouble there. | Temperate Meadow · Hearthfolk · 6,186 souls | Word from the road | ! Conflict: Hear ye! The Empire of Fenumund has been at war with the Free City of Varilstead these 46 days, since Day 1 of Reapmoon, Year 100. The Free City of Varilstead holds 1 towns and 1,675 souls; the Empire of Fenumund holds 33 and 26,912. | Travel here | Set my pin | Charted places"]
+REACH page [&"open_journal", 12, "Things Owed · 0 open, 1 settled | Active (1) | Settled (1) | Rumours & Notices (26) | Places (0) | HINTS | Full | Light | None | Active situations | You are Gareth Wainwright, and you come up the road to Corawick with the afternoon half gone. Nobody here has heard of you, and nobody is waiting. | The inn lets its beds from dusk. Ask at any door that stands open: somebody will have work, or know who does."]
+HOME-WORD at page open_inventory: ["Belorgard"] in "Made by Sigrid Coal-Browed of Belorgard, year 97"
+REACH page [&"open_inventory", 29, "Satchel and Belt | 98 coppers, carrying 16.0 of 40 kg | All | Weapons | Armour | Provisions | Belongings | Load 16.0 / 40 kg | Turns cuts 28%, points 23%, blows 25% | In the pack | Quick bar | One-handed weapon, fine work | Damage | 24 | Reach | 0.9 m | Blows a minute | 103 | Bites armour | 10% | Turns a blow | 75% | Weight | 1.1 kg | Made by Sigrid Coal-Browed of Belorgard, year 97 | Charcoal forge, water-quenched, straw-tempered, 2 folds | Put away | Off quick bar | Lay down"]
+REACH page [&"open_character", 70, "Gareth Wainwright | 1 perk earned | Character | Companions | Council | Crime | < Journey | Overview | Growth | Skills | Factions | Honours | To spend: 0 attribute, 0 focus | Might   3 of 10 | Blades   25 of 115 | Heavy Weapons   0 of 85 | Polearms   0 of 85 | Finesse   2 of 10 | Short Blades   0 of 65 | Bows and Throwing   0 of 65 | Riding   10 of 95 | Grit   3 of 10 | Brawling   5 of 85 | Athletics   20 of 115 | Smithing   5 of 85 | Wits   2 of 10 | Roguery   0 of 65 | Scouting   9 of 65 | Tactics   0 of 65 | Engineering   0 of 65 | Presence   2 of 10 | Charm   0 of 65 | Leadership   0 of 65 | Trade   0 of 65 | Lore   2 of 10 | Medicine   0 of 65 | Stewardship   5 of 65 | Elements   0 of 65 | Mysteries   0 of 65 | You grew up on a farm at the end of a lane, and drove cattle on the old roads when you were young. | You sold your sword to whoever paid, and learned to fight with sword and shield. | You came here to keep a vow you made at a graveside. | Few people in Corawick know you yet. | To the Empire of Fenumund you are an outsider. | How you are | You are whole. | You are soaked. | Health: 100 of 100 | Stamina: 100 of 100 | What you are good at | Blades: you know the work (level "]
+REACH horse ["a stable", "Lambert\'s Livery", "horses within 60 m of it", 0, "owned", false]
+REACH law before [0, "the Empire of Fenumund"]
+REACH at ["smith", "no \'act:pinch_tools\' on the card", ["act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:pride_chain_link", "act:break_in", "about:town", "hamlet:settlement_hamlet_2_p3", "own:buy:s216172782113783827:smith", "own:lease:s216172782113783827:smith", "school:ask", "leave"]]
+REACH law after [0, "Corawick: Radwald is asleep on both feet, with a hammer in one hand. Go and ask."]
+REACH dungeons ["Blight Heart 308 m", "Haunted Manor 421 m", "Sinkhole 457 m", "Sinkhole 742 m"]
+ValleyWorld arrival: a plant stands at (-695.15, 23.19, 256.58); set down beside it at (-694.40, 23.08, 256.58)
+ValleyWorld arrival: a plant stands at (-695.25, 23.20, 256.64); set down beside it at (-694.50, 23.09, 256.64)
+ValleyWorld arrival: a plant stands at (-718.63, 24.88, 270.94); set down beside it at (-717.88, 24.69, 270.94)
+ValleyWorld arrival: a plant stands at (-718.73, 24.90, 271.00); set down beside it at (-717.98, 24.70, 271.00)
+ValleyWorld arrival: a plant stands at (-718.83, 24.93, 271.06); set down beside it at (-718.08, 24.72, 271.06)
+ValleyWorld arrival: a plant stands at (-718.93, 24.95, 271.12); set down beside it at (-718.18, 24.74, 271.12)
+ValleyWorld arrival: a plant stands at (-719.03, 24.97, 271.18); set down beside it at (-718.28, 24.76, 271.18)
+ValleyWorld arrival: a plant stands at (-719.13, 24.99, 271.25); set down beside it at (-718.38, 24.78, 271.25)
+ValleyWorld arrival: a plant stands at (-719.23, 25.01, 271.31); set down beside it at (-718.48, 24.80, 271.31)
+ValleyWorld arrival: a plant stands at (-719.33, 25.03, 271.37); set down beside it at (-718.58, 24.82, 271.37)
+ValleyWorld arrival: a plant stands at (-719.43, 25.05, 271.43); set down beside it at (-718.78, 24.86, 271.80)
+ValleyWorld arrival: a plant stands at (-719.53, 25.08, 271.49); set down beside it at (-718.88, 24.88, 271.86)
+ValleyWorld arrival: a plant stands at (-719.63, 25.10, 271.55); set down beside it at (-718.98, 24.91, 271.93)
+ValleyWorld arrival: a plant stands at (-719.73, 25.12, 271.61); set down beside it at (-719.08, 24.93, 271.99)
+ValleyWorld arrival: a plant stands at (-719.83, 25.14, 271.67); set down beside it at (-719.08, 24.93, 271.67)
+ValleyWorld arrival: a plant stands at (-719.93, 25.17, 271.73); set down beside it at (-719.18, 24.95, 271.73)
+ValleyWorld arrival: a plant stands at (-720.03, 25.19, 271.79); set down beside it at (-719.28, 24.97, 271.79)
+ValleyWorld arrival: a plant stands at (-803.71, 34.20, 322.98); set down beside it at (-802.96, 33.99, 322.98)
+ValleyWorld arrival: a plant stands at (-803.81, 34.22, 323.04); set down beside it at (-803.06, 34.01, 323.04)
+ValleyWorld arrival: a plant stands at (-803.91, 34.23, 323.10); set down beside it at (-803.16, 34.03, 323.10)
+ValleyWorld arrival: a plant stands at (-804.01, 34.25, 323.16); set down beside it at (-803.26, 34.04, 323.16)
+ValleyWorld arrival: a plant stands at (-804.10, 34.27, 323.22); set down beside it at (-803.35, 34.06, 323.22)
+ValleyWorld arrival: a plant stands at (-804.20, 34.28, 323.28); set down beside it at (-804.58, 34.26, 323.93)
+ValleyWorld arrival: a plant stands at (-804.30, 34.30, 323.34); set down beside it at (-804.68, 34.27, 323.99)
+ValleyWorld arrival: a plant stands at (-804.40, 34.31, 323.40); set down beside it at (-804.78, 34.29, 324.05)
+ValleyWorld arrival: a plant stands at (-804.50, 34.33, 323.46); set down beside it at (-804.50, 34.22, 324.21)
+ValleyWorld arrival: a plant stands at (-804.60, 34.34, 323.52); set down beside it at (-804.60, 34.23, 324.27)
+REACH at the mouth ["[@interact] Go down into The Unhallowed Hollow of Stileside\nA fair match for you.\nTracks in the dirt going in, none coming out.\nA blight heart; a hold, one level down: under the half hour", "Zanigard, east by the road: somebody cuts the nets there, every night."]
+FIRST_LOOKS { "kinds": 17, "doll_frames": 0, "make_ms": 189, "ms": 189 }
+REACH below [true, "[@interact] Climb back up", (8184.656, 2.500977, 1046.156)]
+ValleyWorld arrival: @CharacterBody3D@13003 held at (-825.00, 36.55, 336.00) until the ground there is live
+ValleyWorld arrival: @CharacterBody3D@13003 set down at (-825.00, 36.55, 336.00) after 2.5 s
+REACH back above [true, "1 m from the mouth", "Zanigard, east by the road: somebody cuts the nets there, every night."]
+ValleyWorld arrival: a plant stands at (-804.49, 34.29, 323.93); set down beside it at (-804.12, 34.10, 324.58)
+ValleyWorld arrival: a plant stands at (-804.39, 34.27, 323.87); set down beside it at (-804.02, 34.09, 324.52)
+ValleyWorld arrival: a plant stands at (-804.29, 34.26, 323.81); set down beside it at (-803.92, 34.07, 324.46)
+ValleyWorld arrival: a plant stands at (-804.19, 34.24, 323.75); set down beside it at (-803.82, 34.06, 324.40)
+ValleyWorld arrival: a plant stands at (-804.09, 34.23, 323.69); set down beside it at (-803.44, 34.01, 324.07)
+ValleyWorld arrival: a plant stands at (-803.99, 34.21, 323.63); set down beside it at (-803.24, 34.00, 323.63)
+ValleyWorld arrival: a plant stands at (-803.89, 34.19, 323.57); set down beside it at (-803.14, 33.98, 323.57)
+ValleyWorld arrival: a plant stands at (-803.79, 34.18, 323.51); set down beside it at (-803.04, 33.97, 323.51)
+ValleyWorld arrival: a plant stands at (-803.69, 34.16, 323.45); set down beside it at (-802.94, 33.95, 323.45)
+ValleyWorld arrival: a plant stands at (-803.59, 34.14, 323.39); set down beside it at (-802.84, 33.93, 323.39)
+ValleyWorld arrival: a plant stands at (-803.49, 34.13, 323.34); set down beside it at (-802.74, 33.92, 323.34)
+ValleyWorld arrival: a plant stands at (-779.86, 29.78, 309.43); set down beside it at (-779.49, 29.61, 310.08)
+ValleyWorld arrival: a plant stands at (-779.76, 29.76, 309.37); set down beside it at (-779.39, 29.58, 310.02)
+ValleyWorld arrival: a plant stands at (-779.66, 29.75, 309.31); set down beside it at (-779.29, 29.56, 309.96)
+ValleyWorld arrival: a plant stands at (-779.56, 29.73, 309.25); set down beside it at (-779.56, 29.62, 310.00)
+ValleyWorld arrival: a plant stands at (-779.46, 29.71, 309.19); set down beside it at (-779.46, 29.61, 309.94)
+ValleyWorld arrival: a plant stands at (-779.36, 29.69, 309.13); set down beside it at (-778.61, 29.48, 309.13)
+ValleyWorld arrival: a plant stands at (-779.26, 29.68, 309.07); set down beside it at (-778.51, 29.47, 309.07)
+ValleyWorld arrival: a plant stands at (-779.16, 29.66, 309.01); set down beside it at (-778.41, 29.45, 309.01)
+ValleyWorld arrival: a plant stands at (-779.06, 29.64, 308.95); set down beside it at (-778.31, 29.44, 308.95)
+ValleyWorld arrival: a plant stands at (-778.96, 29.63, 308.90); set down beside it at (-778.21, 29.42, 308.90)
+ValleyWorld arrival: a plant stands at (-778.86, 29.61, 308.84); set down beside it at (-778.11, 29.41, 308.84)
+ValleyWorld arrival: a plant stands at (-774.53, 29.05, 306.29); set down beside it at (-773.88, 28.92, 306.67)
+ValleyWorld arrival: a plant stands at (-774.43, 29.04, 306.23); set down beside it at (-773.78, 28.91, 306.61)
+ValleyWorld arrival: a plant stands at (-774.33, 29.03, 306.17); set down beside it at (-773.68, 28.90, 306.55)
+ValleyWorld arrival: a plant stands at (-774.23, 29.02, 306.11); set down beside it at (-773.58, 28.89, 306.49)
+ValleyWorld arrival: a plant stands at (-774.13, 29.01, 306.05); set down beside it at (-773.48, 28.87, 306.43)
+ValleyWorld arrival: a plant stands at (-774.03, 29.00, 306.00); set down beside it at (-773.38, 28.86, 306.37)
+ValleyWorld arrival: a plant stands at (-773.93, 28.99, 305.94); set down beside it at (-773.18, 28.84, 305.94)
+ValleyWorld arrival: a plant stands at (-773.83, 28.98, 305.88); set down beside it at (-773.08, 28.83, 305.88)
+ValleyWorld arrival: a plant stands at (-773.73, 28.97, 305.82); set down beside it at (-772.98, 28.81, 305.82)
+ValleyWorld arrival: a plant stands at (-773.63, 28.96, 305.76); set down beside it at (-772.88, 28.80, 305.76)
+ValleyWorld arrival: a plant stands at (-773.53, 28.94, 305.70); set down beside it at (-772.78, 28.79, 305.70)
+ValleyWorld arrival: a plant stands at (-773.43, 28.93, 305.64); set down beside it at (-772.68, 28.78, 305.64)
+ValleyWorld arrival: a plant stands at (-773.33, 28.92, 305.58); set down beside it at (-772.58, 28.77, 305.58)
+ValleyWorld arrival: a plant stands at (-734.62, 26.17, 282.80); set down beside it at (-733.87, 26.04, 282.80)
+ValleyWorld arrival: a plant stands at (-734.52, 26.16, 282.74); set down beside it at (-733.77, 26.02, 282.74)
+ValleyWorld arrival: a plant stands at (-734.42, 26.15, 282.68); set down beside it at (-733.67, 26.01, 282.68)
+ValleyWorld arrival: a plant stands at (-734.32, 26.14, 282.62); set down beside it at (-733.57, 26.00, 282.62)
+ValleyWorld arrival: a plant stands at (-734.22, 26.12, 282.56); set down beside it at (-733.47, 25.98, 282.56)
+ValleyWorld arrival: a plant stands at (-734.12, 26.11, 282.50); set down beside it at (-733.37, 25.97, 282.50)
+ValleyWorld arrival: a plant stands at (-734.02, 26.10, 282.44); set down beside it at (-733.27, 25.95, 282.44)
+ValleyWorld arrival: a plant stands at (-733.92, 26.08, 282.38); set down beside it at (-733.17, 25.94, 282.38)
+ValleyWorld arrival: a plant stands at (-698.63, 23.37, 261.61); set down beside it at (-698.26, 23.32, 262.26)
+ValleyWorld arrival: a plant stands at (-698.53, 23.37, 261.55); set down beside it at (-698.16, 23.31, 262.20)
+ValleyWorld arrival: a plant stands at (-698.43, 23.37, 261.49); set down beside it at (-698.06, 23.31, 262.14)
+ValleyWorld arrival: a plant stands at (-698.33, 23.37, 261.43); set down beside it at (-697.96, 23.31, 262.08)
+ValleyWorld arrival: a plant stands at (-698.23, 23.36, 261.37); set down beside it at (-698.23, 23.31, 262.12)
+ValleyWorld arrival: a plant stands at (-698.13, 23.36, 261.31); set down beside it at (-697.75, 23.31, 261.96)
+ValleyWorld arrival: a plant stands at (-698.03, 23.36, 261.25); set down beside it at (-697.65, 23.31, 261.90)
+ValleyWorld arrival: a plant stands at (-697.93, 23.35, 261.20); set down beside it at (-697.55, 23.31, 261.85)
+ValleyWorld arrival: a plant stands at (-697.83, 23.35, 261.14); set down beside it at (-697.08, 23.29, 261.14)
+ValleyWorld arrival: a plant stands at (-697.73, 23.35, 261.08); set down beside it at (-696.98, 23.29, 261.08)
+ValleyWorld arrival: a plant stands at (-697.63, 23.35, 261.02); set down beside it at (-696.88, 23.28, 261.02)
+ValleyWorld arrival: a plant stands at (-697.53, 23.34, 260.96); set down beside it at (-696.78, 23.28, 260.96)
+ValleyWorld arrival: a plant stands at (-697.43, 23.34, 260.90); set down beside it at (-696.68, 23.27, 260.90)
+ValleyWorld arrival: a plant stands at (-632.38, 20.51, 222.61); set down beside it at (-631.73, 20.40, 222.99)
+ValleyWorld arrival: a plant stands at (-632.28, 20.51, 222.55); set down beside it at (-631.63, 20.40, 222.93)
+ValleyWorld arrival: a plant stands at (-632.18, 20.51, 222.49); set down beside it at (-631.53, 20.39, 222.87)
+ValleyWorld arrival: a plant stands at (-632.08, 20.51, 222.43); set down beside it at (-631.33, 20.41, 222.43)
+ValleyWorld arrival: a plant stands at (-631.98, 20.51, 222.37); set down beside it at (-631.23, 20.41, 222.37)
+ValleyWorld arrival: a plant stands at (-631.88, 20.51, 222.31); set down beside it at (-631.13, 20.40, 222.31)
+ValleyWorld arrival: a plant stands at (-631.78, 20.50, 222.25); set down beside it at (-631.03, 20.40, 222.25)
+ValleyWorld arrival: a plant stands at (-631.68, 20.50, 222.20); set down beside it at (-630.93, 20.40, 222.20)
+ValleyWorld arrival: a plant stands at (-631.58, 20.50, 222.14); set down beside it at (-630.83, 20.40, 222.14)
+ValleyWorld arrival: a plant stands at (-626.65, 20.39, 219.24); set down beside it at (-625.90, 20.30, 219.24)
+ValleyWorld arrival: a plant stands at (-626.55, 20.38, 219.18); set down beside it at (-625.80, 20.30, 219.18)
+ValleyWorld arrival: a plant stands at (-626.45, 20.38, 219.12); set down beside it at (-625.70, 20.29, 219.12)
+REACH at the end ["Corawick: Radwald is asleep on both feet, with a hammer in one hand. Go and ask.", "13.9 h", "waiting"]
+FOUND [["the page", ["Belorgard"]], "Belorgard"]
+FOUND [["the page", ["Aldric"]], "It answers to the Empire of Fenumund, under Aldric of Lorarfell."]
+FOUND [["the page", ["Sunken Flagon"]], "The Sunken Flagon"]
+FOUND [["the page", ["Marta"]], "The inn on the square. Marta keeps the fire, the beds and the news."]
+FOUND [["the page", ["Belorgard"]], "A newcomer to Belorgard"]
+FOUND [["the page", ["Belorgard"]], "Step into the life of someone in Belorgard: their household, standing and history become yours."]
+FOUND [["the page", ["Maud"]], "Maud of Pelluholt"]
+FOUND [["the page", ["Belorgard"]], "Beginning in Belorgard as a newcomer"]
+FOUND [["the page, chosen", ["Belorgard"]], "Only in Belorgard can you step into the life of someone who already lives there."]
+FOUND [["after the night", ["Belorgard"]], "The stone caravan from Corawick to Belorgard is held up near Belorgard by brigands: 2 days late."]
+FOUND [["town_hall act:read_notices", ["Belorgard"]], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: the dead walk at the gibbet cage every night. A good walk north-east along the road to Belorgard.\n\nThe door is barred: it is the day of rest, and Gwenett Hedgeford keeps it. Gwenett\'s Hall opens again tomorrow at 10:00."]
+FOUND [["page open_inventory", ["Belorgard"]], "Made by Sigrid Coal-Browed of Belorgard, year 97"]
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
