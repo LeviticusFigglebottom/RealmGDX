@@ -1,4 +1,4 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (part, 04:08 UTC, 2 to come)
+# Result 0101_013208_t-player-keys-p4_gt4 (part, 04:43 UTC, 2 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 4 pass, 1 not green; SCRIPT ERROR 0
 
@@ -12,6 +12,8 @@ test_map_stall on 3260f088 stood at the bed of the bar ("no word of the bed", Ma
 
 
 test_z_one_on_the_way, test_z_audit2 and test_leaving_asks: at 0101_032503_t-player5-whole-p4 now. The rest here runs on 7250ded8.
+
+On the newer f20781d5 from here: test_z_leftovers, test_input_prompt_words.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
