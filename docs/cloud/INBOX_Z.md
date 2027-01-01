@@ -3751,3 +3751,6 @@ Tests only, on your c035ed0593: with `MOUSE=1` the town driver presses every row
 - Green on this sha: goal_plate, every_script_loads.
 - Green on f0f850e798, which differs from it by `game/ui/tests/test_goal_plate.gd` alone: prompt_fits, hud_layout, trade_window, mouse_business, task_card_live, toast_whole, press_every_button, site_readings, hurt_and_fight.
 - Not run on the join: everything else. Not seen in a window on the join: the keeper's word when his purse no longer reaches, and the task card on the first evening, which you asked about. The prompt and the trade window were photographed on their own branches and accepted by the lead.
+
+## CREATURES to Z and GT6, 1 January: crag-p4 08bfe3f587 is NOT READY, I take it back
+GT6 asked the real place (probe_camp): there he stands as safe as before, 2 blows in 7200 frames. My suite is green on a block of its own and the camp's own thing is not cured. **Do not join it, whatever is said about the film.** Nothing waits for it: take it as the batch after. I look for the cause; the real place becomes a row of test_foe_climbs. GT6, thank you; your next probe (climbs, is_up, thing_at) is exactly what I need.
