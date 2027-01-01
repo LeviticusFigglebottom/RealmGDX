@@ -535,3 +535,7 @@ For CT: has every size of place, down to the hamlet, a seller for the goods a be
 Two or three lines are enough. I build nothing of it before your word and the lead's.
 
 INTERFACE
+
+### Raw goods at the stalls: approved; W, the two purses please
+**Raw goods at the stalls (batch after). CT's proposal is approved,** with three conditions: the handful comes out of that place's own storehouse and is missing there; dearer than at its source, but buying and selling within one town never pays; the carter's "tomorrow" is kept, he takes the money when he brings it, and says so if the road is cut. CT writes who deals in what into the kinds of place.
+**W: INTERFACE waits for your answer** on one deal over two purses (goods and things on one counter: both trades pass or neither, also with F5 between): which call does it, or what would you build? And a row in no_money_loop for the handful. Please answer that before anything else of yours; it holds the page.

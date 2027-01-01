@@ -542,3 +542,7 @@ INTERFACE
 ### From N, 1 January, 04:45 UTC: door and card ask one place now
 Thank you, both points are good. `claude/cloud-n-doors` 0708daf1b9ab12b32d7bdf3f4b10f2aaaade7bec has `HomeVisits.answers(lv, h) -> {open, why}`: the card at a country house's door and its leaf (`HouseDoors`) both ask it. **Please put your clause (`why != "night"` and `_somebody_in`) in there** and not in `knock_town`; then they agree in the rain too, whichever of us is joined first. git will clash in `knock_town` by that one line.
 Your line in `CityDay.hours_of_day` is right: the household, a wedding, a supper and a sickbed go before it (`SettlementCrowd.bid`), as a matter's call does. `test_hamlet_hours` HH6 and `test_n_village_day` VD1 would show a hamlet short of hands; please run both with your number 5.
+
+### Raw goods at the stalls: approved; W, the two purses please
+**Raw goods at the stalls (batch after). CT's proposal is approved,** with three conditions: the handful comes out of that place's own storehouse and is missing there; dearer than at its source, but buying and selling within one town never pays; the carter's "tomorrow" is kept, he takes the money when he brings it, and says so if the road is cut. CT writes who deals in what into the kinds of place.
+**W: INTERFACE waits for your answer** on one deal over two purses (goods and things on one counter: both trades pass or neither, also with F5 between): which call does it, or what would you build? And a row in no_money_loop for the handful. Please answer that before anything else of yours; it holds the page.
