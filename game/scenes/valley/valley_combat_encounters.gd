@@ -3033,8 +3033,12 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var round_it := WalkRound.of(f)
 	_after_him_up(f, round_it, was, player_pos if engaged and has_target and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF)      # (who runs, begs or is sent somewhere climbs on nothing)
 	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
+	var by_door := _by_the_door(f, round_it, was, pos, player_pos if engaged and has_target and not is_ranged and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF, speed * dt if state in ["chase", "return", "flee"] else 0.0, dt)
 	if door != Vector2.INF and state == "chase":
 		pos = _at_the_mouth(f, was, door, speed, dt)
+		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+	elif by_door != Vector3.INF:
+		pos = by_door
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 	else:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
@@ -3087,7 +3091,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	f["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		pos = round_it.next(pos, pos + step, 0.0)
+		pos = _in_the_room(round_it, pos, round_it.next(pos, pos + step, 0.0), pos.y)
 		if fw != null:
 			pos = fw._hold(f["pos"], pos)
 		pos = _feet_on(f, f["pos"], pos, dt) if not actor.is_swimming else Vector3(pos.x, actor.global_position.y, pos.z)
@@ -3124,8 +3128,27 @@ func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3
 		return
 	f["climbs"] = true
 	f["up_y"] = him.y
-	if rock or WalkRound.thing_at(Vector2(him.x, him.z)) != Vector2.INF:      # (a house's floor is no such thing: its walls stand)
+	if rock or WalkRound.thing_at(Vector2(him.x, him.z)) != Vector2.INF:      # (a house's floor is no such thing: its walls stand, and DoorWay leads in)
 		round_it.up_at = Vector2(him.x, him.z)
+
+
+## One step of a hunter through an open door after him, or out again (DoorWay); INF: he has nothing to do with a house now.
+func _by_the_door(f: Dictionary, round_it: WalkRound, was: Vector3, pos: Vector3, him: Vector3, pace: float, dt: float) -> Vector3:
+	if _world == null or not is_instance_valid(_world) or not _world.is_inside_tree():
+		return Vector3.INF
+	var to := DoorWay.step(_world.get_world_3d().direct_space_state, f, round_it, was, pos, him, pace, dt, sim_time)
+	if round_it.through != Vector2.INF and him.is_finite():       # the floor in there may lie higher than the ground before it
+		f["climbs"] = climbs_after
+		f["up_y"] = him.y
+	return to
+
+
+## The rest of a step his own blow carries him, while he is in a house: no wall lets him through.
+func _in_the_room(round_it: WalkRound, was: Vector3, pos: Vector3, y: float) -> Vector3:
+	if round_it.through == Vector2.INF or _world == null or not _world.is_inside_tree():
+		return pos
+	var q := DoorWay.walled(_world.get_world_3d().direct_space_state, Vector2(was.x, was.z), Vector2(pos.x, pos.z), y)
+	return Vector3(q.x, pos.y, q.y)
 
 
 ## `pos` with the feet on what is under them: the ground, and for one who climbs (or is still up there) the top of the thing. Where that
@@ -3579,7 +3602,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
 	_after_him_up(w, WalkRound.of(w, false), w["pos"], player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF)
-	pos = WalkRound.of(w, false).next(w["pos"], pos, dt)
+	var in_by := _by_the_door(w, WalkRound.of(w, false), w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, (4.0 * dt) if String(w["state"]) in ["circle", "chase", "stalk", "return", "patrol", "flee"] else 0.0, dt)
+	pos = in_by if in_by != Vector3.INF else WalkRound.of(w, false).next(w["pos"], pos, dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
 	var fw := water()

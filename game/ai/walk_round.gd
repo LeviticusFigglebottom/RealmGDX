@@ -30,6 +30,7 @@ var path := PackedVector2Array()
 var bent := false                  # the last step was turned from its straight way
 var hands := true                  # false: a beast, which opens no door and climbs no fence (lane DG, HandBars)
 var up_at := Vector2.INF            # where his quarry stands on a thing low enough to climb: near it, it is no wall to him (whoever walks him sets it)
+var through := Vector2.INF          # the middle of a house he is going in or out of by its open door (DoorWay): no block to him now
 var _over := false                 # the way they are on leads over a fence, or up out of a pit
 var _wait := 0.0
 var _late := 0                     # how often they have let another go first with a search
@@ -234,7 +235,7 @@ func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3
 	bent = false
 	if not on:
 		return to
-	var climbs := up_at != Vector2.INF and up_at.distance_to(Vector2(from.x, from.z)) < UP_NEAR_M
+	var climbs := through != Vector2.INF or (up_at != Vector2.INF and up_at.distance_to(Vector2(from.x, from.z)) < UP_NEAR_M)
 	if rock_fn.is_valid() and not climbs:
 		var past := by_rock(Vector2(from.x, from.z), Vector2(to.x, to.z))
 		if past != Vector2(to.x, to.z):
@@ -298,6 +299,8 @@ func _clear_of(a: Vector2, b: Vector2, dt: float) -> Vector2:
 func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
 	var n := nav(a)
 	var but := thing_at(up_at) if up_at != Vector2.INF and up_at.distance_to(a) < UP_NEAR_M else Vector2.INF
+	if through != Vector2.INF:
+		but = through
 	for _i in 3:
 		var i := n.box_index_at(b, BODY_M, but)
 		if i < 0:
