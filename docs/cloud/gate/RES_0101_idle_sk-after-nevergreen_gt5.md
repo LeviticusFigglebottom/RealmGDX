@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 17:14 UTC, by GT5; 18 of 18)
+# Result 0101_idle_sk-after-nevergreen_gt5 (FINAL, 17:47 UTC, by GT5; 19 of 18)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -22,8 +22,9 @@
 | test_n_hall_board | PASS | 67 | 3.7 | 0 | 0 |
 | test_pleas_left | PASS | 667 | 5.6 | 0 | 1 |
 | test_pack_whole_e2e | **red** (exit 1) | 390 | 5.5 | 0 | 0 |
+| test_pleas_chronicle | **red** (exit 4) | 530 | 5.2 | 0 | 0 |
 
-Still to come: test_pleas_chronicle
+
 
 ### test_db_barrow_e2e: failing lines
 ```
@@ -80,6 +81,15 @@ CHECK FAIL PW3 the prompt names the place and its kind: [@interact] Go down into
 TEST pack_whole_play FAIL (31 checks, 1 failed)
 CHECK FAIL part play, a start of its own with the mod on: ends with 1 after 389 s 
 TEST pack_whole_e2e FAIL (1 checks, 1 failed)
+```
+
+### test_pleas_chronicle: failing lines
+```
+FAIL PC1 feud: never opened here -- 
+FAIL PC1 missing_person: never opened here -- 
+FAIL PC1 debt: never opened here -- 
+FAIL PC3 ["debt"]: a week later -- 
+PASS PL9 0 SCRIPT ERROR -- []
 ```
 
 ## Notes
