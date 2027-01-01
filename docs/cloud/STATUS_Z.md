@@ -16,9 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET, by the lead's word:** the old card "A Warm Door Before the Holiday" can stand on a player's screen in the Flagon (FE2 of test_first_evening_keys, in it since be69cf8a42). QUESTS has the cure on `prod-quests-p4`; it goes in first at READY.
+**NO HEAD IS NAMED YET, by the lead's word, before two things are in:** (1) QUESTS' cure of the old card "A Warm Door Before the Holiday", which can stand on a player's screen (FE2; in it since be69cf8a42; 515a81046d on `prod-quests-p4`, not READY yet); (2) T's first answer on the journeys that begin as a player's do.
 
-### OPEN: `claude/cloud-z-p4` b679e4967c6b574faf3687d42abb711621157fcc
+**What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
+
+### OPEN: `claude/cloud-z-p4` eba0ed5446dc434e748304e5ade8f0dfc1fedb28
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
