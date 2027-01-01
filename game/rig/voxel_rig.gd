@@ -1187,11 +1187,11 @@ const CLOAK_TURNS_TO := 2.0                 # m/s: who runs does not wait for a 
 ## Pushed out at once, each link swings back in as a thing that hangs, the lower the later; no faster than this (rad/s) while he goes, for
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
-const CLOAK_DAMPS := 0.45
+const CLOAK_DAMPS := 0.42
 const CLOAK_BACK_IN := Vector3(9.0, 0.5, 0.36)      # rad/s: standing, walking, running
 const CLOAK_FREE := 0.10                   # m: from so far under its hem a foot begins to bear on it
 const CLOAK_MEETS_WALK := 0.3              # (a walker's: it was thrown up off his calf at each step)
-const CLOAK_MEETS := 0.75                  # so much of its pace it keeps then
+const CLOAK_MEETS := 0.85                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
 ## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
 const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and at most (rad)

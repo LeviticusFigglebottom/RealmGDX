@@ -72,7 +72,7 @@ func _run() -> void:
 				r.ahead = maxi(r.ahead, o.ahead)
 				r.by_far = maxf(r.by_far, o.by_far)
 			_ok("CF11", r.ahead * DT <= AHEAD_S and (pace != "walk" or r.by_far <= AHEAD_WALK), "%s, %s: a boot is outside the cloak for %.2f s at most, by up to %.0f mm" % [who, pace, r.ahead * DT, r.by_far * 1000.0])
-			_ok("CF7", _slants(r, pace), "%s, %s: it slants %.0f degrees, its last link %.0f more than its first; the hem swings %.0f mm" % [who, pace, r.slant, r.curve, (r.hi - r.lo) * 1000.0])
+			_ok("CF7", _slants(r, pace), "%s, %s: it slants %.1f degrees, its last link %.1f more than its first; the hem swings %.0f mm" % [who, pace, r.slant, r.curve, (r.hi - r.lo) * 1000.0])
 			_ok("CF8", _settles(r), "%s, from a %s: %s" % [who, pace, r.stops])
 			VoxelRig.cloak_stiff = true
 			var stiff := _go(a, PACES[pace], 0.0)
@@ -206,7 +206,7 @@ func _settles(r: Dictionary) -> bool:
 	for x in h:
 		low = minf(low, x)
 		past = maxf(past, x - low)
-	r.stops = "from %.0f mm out it begins to fall after %.2f s, hangs after %.2f s, %.0f mm out, and swings out again by %.0f mm" % [h[0] * 1e3, begun * DT, near * DT, rest * 1e3, past * 1e3]
+	r.stops = "from %.0f mm out it begins to fall after %.2f s, hangs after %.2f s, %.0f mm out, and swings out again by %.1f mm" % [h[0] * 1e3, begun * DT, near * DT, rest * 1e3, past * 1e3]
 	return begun * DT <= BEGINS and near * DT <= 1.0 and past >= PAST.x and past <= PAST.y
 
 

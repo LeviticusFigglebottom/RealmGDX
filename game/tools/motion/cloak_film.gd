@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane prod-motion: a cloak while its wearer stands, walks, runs, stops, sits down, gets up, turns on the spot and goes up
 ## and down a flight of stairs, from the side and from behind at once. They really go over the ground, for the cloak hangs by how fast that is (VoxelRig._cloak_chain).
-##   godot --path game --fixed-fps 60 --script res://tools/motion/cloak_film.gd -- out=<dir> [only=townsman,least_girl,heavy,laden (shield and bow on his back)]
+##   godot --path game --fixed-fps 60 --script res://tools/motion/cloak_film.gd -- out=<dir> [only=townsman,least_girl,heavy,laden (shield and bow on his back)] [acts=walk,run]
 ## <dir>/<who>/0000.jpg ...: thirty pictures a second.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -18,12 +18,16 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out := "user://cloak"
+	var acts := PackedStringArray()
 	var only := PackedStringArray(["townsman", "least_girl", "heavy", "laden"])
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("out="):
 			out = s.substr(4)
 		elif s.begins_with("only="):
 			only = s.substr(5).split(",")
+		elif s.begins_with("acts="):
+			acts = s.substr(5).split(",")
+	var acts_of := PLAY.filter(func(p: Array) -> bool: return acts.is_empty() or String(p[0]) in acts)
 	DisplayServer.window_set_size(Vector2i(640, 360))
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -78,7 +82,10 @@ func _run() -> void:
 		for i in 150:
 			a._pose(a.anim.evaluate(DT))
 			await process_frame
-		for act: Array in PLAY:
+		var since := Time.get_ticks_msec()               # (its body is made beside the game: without it there is no cloak to see)
+		while not a.rig._full and DisplayServer.get_name() != "headless" and Time.get_ticks_msec() - since < 15000:
+			await process_frame
+		for act: Array in acts_of:
 			a.anim.sit = &"sit" if act[0] == &"sit" else &""
 			stool.visible = act[0] in [&"sit", &"up"]
 			if act[0] == &"stairs":                    # (his own body with its collision walks here)
@@ -118,7 +125,7 @@ func _run() -> void:
 						one.convert(Image.FORMAT_RGB8)
 						im.blit_rect(one, Rect2i(Vector2i.ZERO, SIZE), Vector2i(SIZE.x * q, 0))
 					im.save_jpg("%s/%s/%04d.jpg" % [out, who, n / 2], 0.88)
-			print("CLOAK FILM %s %s: to picture %d; links %s, hem %.2f m out" % [who, act[0], n / 2, a.rig._cloak_a, a.rig._cloak_off.x])
+			print("CLOAK FILM %s %s: to picture %d; links %s, hem %.2f m out; shield at %s, it gives %.2f" % [who, act[0], n / 2, a.rig.get(&"_cloak_a"), a.rig._cloak_off.x, a.rig.held(&"weapon_l").get_parent().name if a.rig.held(&"weapon_l") != null else &"none", float(a.rig.get(&"_board_out")) if a.rig.get(&"_board_out") != null else 0.0])
 		a.queue_free()
 		await process_frame
 	quit()
