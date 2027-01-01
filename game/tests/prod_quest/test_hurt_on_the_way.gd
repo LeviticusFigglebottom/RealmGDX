@@ -48,6 +48,13 @@ func _health(share: float) -> void:
 	await _frames(40)
 
 
+## Until the words "you are well again" have had their time, by the clock and not by frames: 20 s at the most, or HU4 is red.
+func _well_said() -> void:
+	var until := Time.get_ticks_msec() + 20000
+	while float(ValleyOrientation.of(v).get(&"_well_s")) > 0.0 and Time.get_ticks_msec() < until:
+		await process_frame
+
+
 func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("hurt_on_the_way")
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -77,7 +84,7 @@ func _run() -> void:
 	for sid: String in ["crag", "barrow"]:
 		LineAt.put(l, s, sid, o)
 		await _health(1.0)
-		await _frames(660)                                   # the words "you are well again" have had their time (HU5)
+		await _well_said()
 		var own := l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440))
 		_ok("HU4", o.goal_line() == own and due.call(ValleyMounts.MASTER_KEY) != "wilkin_hurt_maud", "sound, at '%s' he is sent on" % own, o.goal_line())
 		await _health(0.17)
@@ -101,7 +108,7 @@ func _run() -> void:
 	_ok("HU4", o.badly_hurt(), "half mended he is not sent on yet", o.goal_line())
 	await _health(0.7)
 	_ok("HU5", o.goal_line() == WilkinLine.words("aim.well", {"aim": l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440))}), "the aim's place says once that he is well: '%s'" % o.goal_line(), "")
-	await _frames(660)
+	await _well_said()
 	_ok("HU4", not o.badly_hurt() and o.goal_line() == l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440)), "mended, the aim is the line's own", o.goal_line())
 
 	# KN: what the card at the king's fall says of the way on
