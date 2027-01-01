@@ -75,8 +75,10 @@ static func _good(r: Dictionary) -> bool:
 
 
 func _run() -> void:
+	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the rooms a player has, not the shared drivers' old ones
 	c = LC.new()
 	await c.boot_seed(self, "look", 1, {})
+	FlagonDoor.one_verb = true
 	var v: LivingValley = c.v
 	v.rebuild_combat_encounters(true)
 	v._mount_ai_stack(true)       # the bodies too (headless boots without them)

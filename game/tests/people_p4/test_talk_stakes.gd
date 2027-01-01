@@ -265,7 +265,9 @@ func _asleep() -> void:
 
 
 func _go() -> void:
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS               # the rooms a player has
 	var j := await LJ.begin(self, "talk_stakes")
+	FlagonDoor.one_verb = true
 	if not bool(j.ok):
 		_ok("TS1", false, "New Journey", j.error)
 		quit(1)

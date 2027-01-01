@@ -98,6 +98,7 @@ func _run() -> void:
 	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the player's rooms, not the shared drivers' old ones
 	c = LC.new()
 	await c.boot_seed(self, "stays", 1, {})
+	FlagonDoor.one_verb = true
 	var v: LivingValley = c.v
 	await c.pass_to_hour(10.0)
 	if ValleyOrientation.of(v) != null:

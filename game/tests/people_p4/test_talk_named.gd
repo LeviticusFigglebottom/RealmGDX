@@ -123,6 +123,7 @@ func _town(gid: String, v: LivingValley, talk: ResidentTalk, agents: Array) -> v
 
 
 func _country() -> RefCounted:
+	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the rooms a player has, not the shared drivers' old ones
 	var c := LC.new()
 	if not await c.boot_seed(self, "talk_named", 1, {}):
 		_ok("TN1", false, "setup: a journey")
@@ -131,6 +132,7 @@ func _country() -> RefCounted:
 
 ## In the Flagon: Marta before the lens, his back to her, a guest before his body.
 func _inn() -> void:
+	# The room behind the door, as journeys begun before the hall still have it.
 	var sc: Node = load("res://scenes/inn/inn_evening.tscn").instantiate()
 	sc.call(&"apply_session_config", {"via": "door", "interior": "sunken_flagon", "interior_minute": 1200, "interior_day_tick": 0, "local_place": "Belorgard"})
 	root.add_child(sc)
