@@ -1,6 +1,6 @@
-# Result 0101_095724_quests-after4_gt6 (part, 4 to come, by GT6)
+# Result 0101_095724_quests-after4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-quests-after @ f2cd6525; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_hall, test_orientation_live, test_one_truth, test_orientation_never_sticks, test_orientation_line, test_talk_scenes, 09:58 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ It is SK's on purpose (`valley_ways.gd`, and 89ccb85866 has taught three neighbo
 |---|---|---|---|---|---|
 | test_first_evening_hall | f2cd6525 | pass | 299 | 5.9 | 0 |
 | test_orientation_live | f2cd6525 | **FAIL** rc=1 | 297 | 5.7 | 0 |
+| test_one_truth | f2cd6525 | pass | 171 | 5.3 | 0 |
 
 **test_orientation_live** @ f2cd6525 (rc=1, 297 s)
 ```
