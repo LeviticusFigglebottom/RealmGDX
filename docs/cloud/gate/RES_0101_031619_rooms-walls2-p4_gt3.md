@@ -1,7 +1,5 @@
-# Result 0101_031619_rooms-walls2-p4_gt3 (part, 2 to come, 03:29 UTC, by GT3)
+# Result 0101_031619_rooms-walls2-p4_gt3 (FINAL, 03:33 UTC, by GT3)
 - branch: claude/prod-rooms-inside-p4 @ c5b633b64; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: MY_COPY_trade_rooms, test_town_trade_rooms.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has all four of this list, on c5b633b647.**
 
@@ -17,9 +15,9 @@ FAIL VR2 farmstead_barn inside; Joan Ashdown at work 3.0 m from the door
 FAIL VR3 farmstead_barn the keeper's own card, and one job done:   ['[@interact] Look at the stalls' ]
 ```
 
-Next, at once: the same suite on 16d9bf7e2f (what this branch stands on, before its change to HomeVisits.inside_of), and a second run on c5b633b647 that prints where he stands and what the house says of itself.
+**It comes with this branch.** The same suite on 16d9bf7e2f, the commit this branch stands on, is green, 33 of 33 (test_town_trade_rooms.base below): there the smith's card says "Visit Dray's Forge", the barn's "Visit The Horseshoe Yard", and a job is done at each. A run that prints floor, tries and place on c5b633b647 is on its way.
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
+4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -27,6 +25,7 @@ Next, at once: the same suite on 16d9bf7e2f (what this branch stands on, before 
 | test_town_home_visits | PASS | 34 | 3.5 | 1 |
 | test_town_home_walls | PASS | 254 | 4.9 | 1 |
 | test_town_trade_rooms | **red** | 217 | 5.1 | 1 |
+| test_town_trade_rooms.base | PASS | 226 | 5.1 | 1 |
 
 test_town_trade_rooms:
 ```
