@@ -5,6 +5,7 @@
 **Taken by GT10, 01:45 UTC: test_first_page, test_release_readiness, test_unified_playable_audit, test_grand_full_game_e2e, test_launcher, test_every_script_loads.** What is not named here is free.
 test_launcher and test_every_script_loads go on with 3baf074f71 (0101_025359_perf-start2). The same two long suites run on the base fd582e65f4 in RES_0101_023832_perf-audit-base_gt10.md.
 test_unified_playable_audit (BOOT, MENU_UX, ROUNDTRIP): the same three rows are red on the base fd582e65f4: not this branch's.
+test_grand_full_game_e2e: the same six rows (G02, G23, G29, G30, G34, G35) are red on the base fd582e65f4: not this branch's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
