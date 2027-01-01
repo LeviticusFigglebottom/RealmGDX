@@ -1,0 +1,22 @@
+#!/bin/bash
+# lints.sh REPO : the source lints, three at a time; op_lint and signal_fit (minutes) only with "all"
+cd $1; export PYTHONDONTWRITEBYTECODE=1; L=$(mktemp -d)
+r(){ n=$1; shift; timeout 600 python3 -I -B "$@" >$L/$n 2>&1; c=$?; echo "$([ $c = 0 ] && echo ok || echo RED) $n: $(tail -1 $L/$n | cut -c1-200)"; [ $c = 0 ] || grep -iE 'error|stale|FAIL' $L/$n | head -6 | cut -c1-260; }
+export -f r; export L
+cat <<X > $L/jobs
+theme tools/theme_lint/theme_lint.py check
+literal tools/l10n_lint/literal_lint.py check
+l10n tools/l10n_lint/l10n_lint.py --strict
+keys tools/l10n_lint/key_usage.py
+voice tools/voice_lint/voice_lint.py check
+listguard tools/ci/test_list_guard/test_list_guard.py
+shader tools/shader_lint/shader_lint.py
+bus tools/audio_bus_lint/audio_bus_lint.py
+dll tools/dll_lint/dll_lint.py
+fork tools/fork_drift/fork_drift.py --root . --no-git --quiet --check docs/FORK_DRIFT.md
+input tools/input_lint/input_lint.py --strict-raw --data data/input/actions.json --scan game spikes/hamlet
+saves tools/save_audit/save_audit.py --check docs/SAVES.md
+datalint tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+X
+[ "$2" = all ] && printf 'op tools/op_lint/op_lint.py\nsignal tools/signal_fit/signal_fit.py\n' >> $L/jobs
+xargs -a $L/jobs -P 3 -I{} bash -c 'r {}'

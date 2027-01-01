@@ -1,0 +1,11 @@
+#!/bin/bash
+# bakes.sh REPO : check_bakes and shipped_cache_check in one slot; lines into results.txt
+S=$(dirname $0); R=$1; export GODOT=/home/user/.cache/realmgdx-cloud/godot/godot
+while :; do exec 8>$S/slot1; flock -n 8 && break; exec 8>$S/slot2; flock -n 8 && break; sleep 1; done
+while [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -lt 6500 ]; do sleep 5; done
+sha=$(git -C $R rev-parse --short=10 HEAD); l=$S/logs/check_bakes@${sha}_$(date +%H%M%S).log; X=$(mktemp -d $S/xdg.XXXX)
+XDG_DATA_HOME=$X timeout 1200 $GODOT --headless --path $R/game --script res://tools/creatures/check_bakes.gd > $l 2>&1; rc=$?; rm -rf $X
+echo "$([ $rc = 0 ] && echo PASS || echo FAIL) rc=$rc $(grep -m1 'BAKES:' $l) $l" >> $S/results.txt
+l=$S/logs/shipped_cache_check@${sha}_$(date +%H%M%S).log; t0=$SECONDS
+timeout 2400 bash $R/tools/ci/shipped_cache_check.sh > $l 2>&1; rc=$?
+echo "$([ $rc = 0 ] && echo PASS || echo FAIL) rc=$rc $((SECONDS-t0))s $(tail -1 $l) $l" >> $S/results.txt

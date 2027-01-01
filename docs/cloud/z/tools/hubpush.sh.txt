@@ -1,0 +1,8 @@
+#!/bin/bash
+for f in "${@:2}"; do [ -s "/home/user/hub/$f" ] || { echo "REFUSED: $f is empty"; exit 1; }; done
+# hubpush.sh "message" files... : commit on the hub worktree and push, pulling first
+cd /home/user/hub; m=$1; shift; git add "$@"; git commit -qm "$m
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UPFyEADoTMZ8evAdmgQykF"
+for i in 1 2 3 4 5 6; do timeout 40 git pull -q --rebase origin claude/cloud-hub; timeout 40 git push origin HEAD:claude/cloud-hub >/tmp/p 2>&1 && { tail -1 /tmp/p; exit 0; }; done; tail -3 /tmp/p; exit 1

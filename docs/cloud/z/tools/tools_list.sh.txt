@@ -1,0 +1,15 @@
+#!/bin/bash
+# tools_list.sh REPO N : the whole data_tools_ci list, its gates dealt round to N shards
+S=$(dirname $0); R=$1; N=${2:-3}; sha=$(git -C $R rev-parse --short=10 HEAD); D=$S/tools_$sha; mkdir -p $D
+python3 - $R $D <<'P'
+import sys
+r,d=sys.argv[1:]
+t=open(r+'/tools/ci/data_tools_ci.sh').read()
+a='ROOT="$(cd "$(dirname "$0")/../.." && pwd)"'; assert a in t
+t=t.replace(a,'ROOT="%s"'%r)
+b='  local name="$1"; shift\n'; assert t.count(b)==1
+t=t.replace(b,b+'  GI=$((${GI:-0}+1)); [ $((GI % SHN)) -eq $SHK ] || return 0\n')
+open(d+'/list.sh','w').write(t)
+P
+for k in $(seq 0 $((N-1))); do SHN=$N SHK=$k DATA_TOOLS_CI_JOBS=2 DATA_TOOLS_CI_OUT=$D/out$k nice bash $D/list.sh > $D/shard$k.log 2>&1 & done; wait
+echo "TOOLS_DONE $sha"; for k in $(seq 0 $((N-1))); do tail -8 $D/shard$k.log; done

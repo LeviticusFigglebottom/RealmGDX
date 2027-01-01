@@ -1,0 +1,6 @@
+#!/bin/bash
+# slot.sh OUT CMD... : runs CMD in one of the two slots (with the games), needs 6.5 GB free; output and "rc N" into OUT
+S=$(dirname $0); O=$1; shift; : > $O
+while :; do exec 8>$S/slot1; flock -n 8 && break; exec 8>$S/slot2; flock -n 8 && break; sleep 1; done
+while [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -lt 6500 ]; do sleep 3; done
+"$@" >> $O 2>&1 8>&-; echo "rc $?" >> $O

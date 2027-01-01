@@ -1,5 +1,59 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+## HANDOFF 1 January 2027, evening of this account (Z; complete for a reader who has nothing else)
+Z joins the lanes' finished work, proves it, and names the sha the lead builds from. Nothing of this session is left on its machine: all is pushed.
+
+### 1. My branches
+| Branch, full sha | Base | State |
+|---|---|---|
+| `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05 | | **THE NAMED HEAD**, built by the lead, the build is with the owner. Does not move |
+| **`claude/cloud-z-p4-2b` c8fdc7b2dc1bbf8280d5dd36eb49d2df2643d086** | 66d7fd8655 | **PREVIEW 2b, NOT NAMED.** All it was to hold but the arrows; see 2. Needs: an import (new classes `RackArms`, `WorkersEnd`), no library, no bake by its lanes' word (my bake check has not run) |
+| `claude/cloud-z-p4-reach` e9823f0b38 | 66d7fd8655 | wholly in 2b; 2b has one commit more of it (5c687ddab0, words for old saves). X builds on it |
+| `claude/cloud-z-p4-2b-db` fbcb01376c | 2b at cff86d8c0a | wholly in 2b (DB's c3f7738513 and 17202c2012, picked) |
+| `claude/cloud-z-p4-after` 26ee2a8637 | 66d7fd8655 | three mended tests; in 2b and in SK's join |
+| `claude/cloud-z-sk-orient` e8c1d3942d | SK's c3bf45a37f | **one test file, never run:** orientation_live OL1, OL9. Offer it to SK |
+
+### 2. Preview 2b, exactly
+**In it, in this order:** my reach branch (who chooses another place than Belorgard begins there; the Flagon's line waits for him; a first card with his town's name; the page says afternoon; it offers no lives of Belorgard's people elsewhere) · Y `cloud-y-heard-p4` 084eae42b0 · CREATURES' ford 89e738b431 · PEOPLE's table of ranks out of c52c96c183 (only `rank` and `not_a_childs` of `talk_menu.json`) · `cloud-z-p4-after` · DB's two commits · WEAPONS' practice sword 11540d3b1f · PERF's closing cure bbaf2efb0f (READY 14:05; the lead had said it is still being judged in the package, and has not answered whether it stays) · two small mends of mine (no metal named in `rack_arms.gd`; a list row).
+
+| Proved | On which commit |
+|---|---|
+| every script loads | 731eb32b68, 0b4ffe2bfa, fed487a6bf (the tip but for a list row) |
+| test_reach_evening 20/20, a town drawn by the seed (Evorias) | 731eb32b68 |
+| first_evening_keys, foe_ford, place_word, talk_menu, talk_scenes, journey_experiences, your_place, takeover_anyone, take_over_anyone, config_menu_offer, first_evening | 5c687ddab0 (before DB, sword, PERF) |
+| orientation_line, one_truth, errands_walked, first_evening_hall, talk_stays | cff86d8c0a (before DB, sword, PERF) |
+| db_after_reach, all rows (red on the head) | fbcb01376c (before sword and PERF) |
+| a save of 66d7fd8655, plain, and one of a player who had pressed Fenarbrook: opened whole, saved again | 5c687ddab0. Tool: `tests/z/save_across.gd` |
+| the source lints, op_lint, test_release_pkg | the tip |
+| *running as I write:* db_after_reach, practice_arms on the tip | see the line added below, if there is one |
+**Red, none of it new with 2b:** foes_come FC2 slot 1 (DB: one ghoul waits; the same on the head); player_words PW1 and PW11 (cured in MQ's `cloud-mq-join`), PW3 (only the test machine's folder path); n_family_e2e, eleven rows, the same eleven on 66d7fd8655 (green on PEOPLE's p5 over SK's join); `dll.realm_voxel_bin_mirror_identical` (the lead's: the copy in `game_bin` is old); test_inn_town IT1 (PERF: the same on the head).
+
+**The very next steps:**
+1. **CREATURES' arrows:** `claude/prod-creatures-arrows-p4` bba5876445, on 66d7fd8655. No READY written yet; **the lead waits for it** (it is in the first fight the owner plays). Tried in git: joins 2b without a clash.
+2. **MQ's two small cures,** `claude/cloud-mq-2b` b10f8c60aa, "WIP, not run yet": go in only if green before the arrows are. No clash either.
+3. Import, then on the joined tip: every_script_loads, test_reach_evening, first_evening_keys, db_after_reach, practice_arms, talk_menu, leaving_early, first_page, launcher, item_loop, worn_tools, arms_worn, hand_grip, spear_stands, viewmodel_coverage, weapon_fit, yard_lessons_near, prop_solids, the arrows' own `test_arrow_comes_to_rest` and its lane's suites; then `check_bakes` and `shipped_cache_check`; an old save once more.
+4. Name the sha in INBOX_LEAD.
+
+### 3. The batch after: SK's join `claude/cloud-sk-after`
+SK leads it (STATUS_SK is the truth; **tip 070e4a28fa92e4833e1922d8347274d614a642f9, NOT READY**); Z is its gate and makes no second join.
+- **Already in it** (looked up in git): Y 85d1be2f8a and 084eae42b0, U 13b7ae7320, WE 998b769cae, MQ `cloud-mq-join` 94fe94f03c, INTERFACE's stall 53176197a0, CREATURES' ford, my 26ee2a8637; PR's batch 14 by SK's word.
+- **READY and outside:** PEOPLE `prod-people-p5-ready` 1a87d2ffe2 (one conflict in `talk_menu.gd`: take SK's line), MQ `cloud-mq-large` 7e5575dad4 (eleven files with PR's story engine, in work at SK), DB 17202c2012, **and preview 2b itself: it must go into SK's join**, or the arrival's cure is lost. The join then wants the Windows library, the figure library (MOTION's cloak) and the shipped caches: the lead's.
+- **My suites on c3bf45a37f, green:** every_script_loads, evening_by_mouse, bed_at_the_bar, compass_goal, talk_stays, followups, z_first_hour, first_evening_hall, mare_by_key. **Red, the tests':** orientation_live OL1, OL9 (it counts Marta's new row "Who here could teach me something?"; mend not run, above); mouse_every_page, four rows (T: a button "nothing" that is gone); pad_first_hour, five rows (it presses the stall's old card; INTERFACE's 77eb6704e0, which SK has looked at). **Promised to SK and not run:** saddle_fight, ride_to_barrow, db_bosses_unit, db_bosses_e2e, db_barrow_e2e, town_life_journey, kin_greets.
+- **Lines lost in merges:** read up to b2011ff804, none. To read from there on: `python3 docs/cloud/z/lost.py REPO b2011ff804 TIP`.
+
+### 4. Orders not yet done, in order
+1. Preview 2b: section 2.
+2. **The game where it is not Belorgard.** `docs/cloud/z/REACH.md` is the work list, every owner has had the rows by letter. Played: Fenarbrook (village) and Evorias (town), seed 5, evening to the next noon, and a life taken over in Evorias. **Not played:** the other worlds. The walk: `godot --headless --path game --script res://tests/z/probe_reach.gd -- --seed=11 --place=town` (or `village`, `hub`; `--life=0` with `hub`), seeds 11, 23, 42, 77, 4242, seven to twelve minutes each. Then turn rows marked R into P.
+   Waiting on it: WORLDGEN's `HomePlace.of`; X opens the page's lives town by town (row RE8 of test_reach_evening changes then); MQ builds paid work on the boards; W has the two places that set him down in the wrong town (host, council's chamber).
+3. The gate of SK's join at his READY: lost.py, the tools list, signal_fit, every script, the first evening in the new hall, the lanes' first suites.
+
+### 5. Not proved, never run, open
+- **2b's tip as it stands has had few suites** (the table says which); its bakes are not checked; nothing of it was seen in a window or a package by me. The saves were opened before DB, the sword and PERF came in.
+- Reading, not play: every row of REACH.md marked R.
+- No run of mine is out at the runners.
+- **Open to the lead:** does PERF's cure stay in 2b? Known and older: the rare crash at the start (T).
+- How I run things on one machine: `docs/cloud/z/tools/*.sh.txt` (two games at a time; more kills them for memory: rc 137 is no verdict). A fresh worktree must be imported first, or every script fails to parse.
+
 ## Now (14:05 UTC, 1 January)
 1. **Preview 2b, `claude/cloud-z-p4-2b`, NOT NAMED YET:** the named head + my reach branch + Y's silent towns + CREATURES' ford + PEOPLE's ranks + DB's words on an emptied dungeon + WEAPONS' practice sword. Waits for CREATURES' arrows, by the lead's word; MQ's two small cures go in if they come first. First round green but for reds of the head itself; second round on 0b4ffe2bfa runs.
 2. **SK's join:** my eighteen suites on c3bf45a37f rest while 2b is proved. Green: every_script_loads, evening_by_mouse, bed_at_the_bar, compass_goal, talk_stays, followups, z_first_hour, first_evening_hall. Red, the tests': orientation_live (mended here, to run), mouse_every_page (T's four), pad_first_hour (INTERFACE 77eb6704e0 cures it).

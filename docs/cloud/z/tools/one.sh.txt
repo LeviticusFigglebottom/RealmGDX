@@ -1,0 +1,16 @@
+#!/bin/bash
+# one.sh REPO SPEC ; SPEC = path/to/test.gd[#args with +]
+REPO=$1; spec=$2; S=$(dirname $0); f=${spec%%#*}; extra=""; [ "$f" != "$spec" ] && extra="-- ${spec#*#}" && extra=${extra//+/ }
+G=/home/user/.cache/realmgdx-cloud/godot/godot
+sha=$(git -C $REPO rev-parse --short=10 HEAD); n=$(basename $f .gd)
+log=$S/logs/${n}@${sha}_$(date +%H%M%S).log
+fps=$(head -80 $REPO/$f | grep '^##' | grep "$n" | grep -oE -- '--fixed-fps [0-9]+' | head -1)
+# never more than two games on this machine: one of two slots is held for the whole run
+while :; do exec 8>$S/slot1; flock -n 8 && break; exec 8>$S/slot2; flock -n 8 && break; sleep 3; done
+sha=$(git -C $REPO rev-parse --short=10 HEAD); log=$S/logs/${n}@${sha}_$(date +%H%M%S).log
+while [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -lt 6500 ]; do sleep 5; done
+X=$(mktemp -d $S/xdg.XXXX); t0=$SECONDS
+XDG_DATA_HOME=$X timeout --kill-after=10 ${TMO:-1500} $G --headless $fps --path $REPO/game --script res://${f#game/} $extra >$log 2>&1 </dev/null; rc=$?
+rm -rf $X
+se=$(grep -c '^SCRIPT ERROR' $log); st=PASS; [ $rc -ne 0 -o $se -gt 0 ] && st=FAIL
+echo "$st rc=$rc se=$se $((SECONDS-t0))s $log" | tee -a $S/results.txt

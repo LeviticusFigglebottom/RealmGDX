@@ -1,0 +1,8 @@
+# listrow.py NAME RESPATH ... : adds suites to the core list behind test_talk_scenes
+import sys
+p='tools/ci/run_godot_headless_ci.ps1'; b=open(p,'rb').read(); nl=b'\r\n' if b'\r\n' in b else b'\n'
+k=b'    @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },'; assert b.count(k)==1
+add=b''
+for f in sys.argv[1:]:
+    n=f.rsplit('/',1)[1][:-3]; add+=nl+('    @{ Name = "%s"; Script = "res://%s" },'%(n,f[5:])).encode()
+open(p,'wb').write(b.replace(k,k+add))
