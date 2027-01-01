@@ -1,0 +1,5 @@
+# Request 0101_003809_people-menu14-p4
+- lane: people-menu14-p4
+- branch: claude/prod-people-p4-menu2
+- commit: 5686cd1d1272f2d0e426ad10c294a9147ee256ce
+- suites: test_n_rv_words_e2e test_talk_stays test_sk_house_burns test_talk_look test_talk_named test_talk_stakes test_look_choices test_ws3_talk test_ws3_hamlet_talk_live test_town_givers test_life_regard test_take_over_servant test_take_over_lord test_z_one_teacher test_kin_greets test_first_evening_keys test_valley_memory_journey test_life_companions test_sk_schools_live test_w_saved_for_live test_watch_comes test_talk_face_valley
