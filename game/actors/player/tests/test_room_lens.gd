@@ -243,9 +243,12 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 
-	RoomLens.before = 1
-	await _round_the_house(arena, at, false)
-	_ok("RL7", _s.leap > STEP_M, "planted: a lens that hears late of the post is seen to leap, %.2f m (%s)" % [_s.leap, _s.leap_at])
+	for way: int in [2, 8, 32]:
+		RoomLens.before = way
+		await _round_the_house(arena, at, false)
+		print("       HOUSE way %d: his eyes %d of %d, %d changes, %d turning, leap %.2f %s" % [way, _s.out, _s.ticks, _s.changes, _s.turning, _s.leap, _s.where])
+		if way == 32:
+			_ok("RL7", _s.turning > 1, "planted: a lens that rises late over him loses him while he looks round, %d changes" % _s.turning)
 	RoomLens.before = 4
 	await _round_the_house(arena, at, false)
 	RoomLens.before = 0
@@ -256,6 +259,8 @@ func _run() -> void:
 		var in_corner := await _player(arena, at + Vector3(-1.6, 0, 1.8), false)
 		await _go(in_corner, Vector3.ZERO, TAU / 5.0, 15.0, "looks round in the corner")
 		print("       CORNER way %d: his eyes %d of %d, %d changes %s" % [way, _s.out, _s.ticks, _s.changes, _s.where])
+		if way == 16:
+			_ok("RL7", _s.leap > STEP_M, "planted: a post met at its corner is a wall, and the lens leaps %.2f m" % _s.leap)
 		await _done(in_corner)
 	RoomLens.before = 0
 

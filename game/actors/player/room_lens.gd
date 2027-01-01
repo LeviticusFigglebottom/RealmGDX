@@ -28,6 +28,7 @@ const PASSAGE_M := 0.95
 const BETWEEN := 0.35
 const LEAST_M := 0.58             # with less it looks for another place
 const HOLD_M := 0.42              # with less in every place ROOM is not held, and after OUT_S his own eyes take over
+const AT_HEAD_M := 0.75            # at his head (he is not drawn) no more than this is no room
 const TOUCH_M := 0.12             # (nearer than this it does not come to his head; he is not drawn then, PlayerController)
 const BACK_FROM_M := 0.75
 const OUT_S := 0.35
@@ -72,7 +73,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
-static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there, 16 a post met at its corner is a wall to his eyes' line, and no wall is heard coming there)
+static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there, 16 a post met at its corner is a wall to his eyes' line, and no wall is heard coming there, 32 it goes higher over him only when it stands closer yet)
 static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
@@ -317,7 +318,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	# nor there: over him, no steeper than it must; down again when there is room behind him
 	if _want_raise > 0.0 and here >= NEAR_M:
 		_want_raise = 0.0
-	elif tight and not over_there:
+	elif (tight or at_his_head and got < AT_HEAD_M and not before & 32) and not over_there:       # (so near that he is not drawn: higher, before his own eyes take over)
 		var best := got
 		for r: float in RAISES:
 			var a := _free(space, from, _way(yaw, minf(level + r, maxf(UP_MOST, level)), _want_side, slant), [])
@@ -339,7 +340,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, (4.5 if before & 4 else SIDE_RATE) * dt) if not snap else to_side
 	# the state
-	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
+	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < AT_HEAD_M else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
 	_much_t = _much_t + dt if got >= MUCH_M and (then >= MUCH_M or before & 2) else 0.0
 	# (who looks round and will have room in a moment waits for it a little longer)
@@ -355,6 +356,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	elif out and got < HOLD_M:
 		_out_at = feet                  # (room is counted from the last place that had none)
 	room_m = got
+	why = "%s got %.2f then %.2f there %.2f (%s) tight %s want %.0f raise>%.2f wide>%.0f bad %.2f much %.2f was %.2f" % ["OUT" if out else "room", got, then, there, over_there, tight, _want_side, _want_raise, _want_wide, _bad_t, _much_t, arm]
 	got = maxf(got, TOUCH_M)
 	var arm_was := arm
 	if snap:
@@ -391,6 +393,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M if i < 3 else minf(arm, arm_was - IN_STEP_M))      # (one step in a tick, whoever asks for it)
+	why += ", eye %.2f, raise %.2f side %.2f his %s" % [arm, _raise, side, at_his_head]
 	_head_was = head
 	lens = from + way * arm * size
 	begins = from
@@ -485,6 +488,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+var why := ""
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
 var _turning := 0.0                # rad a second
