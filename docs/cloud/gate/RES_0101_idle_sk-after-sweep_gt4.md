@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 22:33 UTC, 61 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 22:37 UTC, 60 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 91 pass, 14 not green; SCRIPT ERROR 771
+- 91 pass, 15 not green; SCRIPT ERROR 771
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -132,6 +132,7 @@
 | test_war_preset_bound | - | PASS | 384 | 4.9 | 0 | - | 070e4a28 |
 | test_war_lose | - | RED (exit 1) | 896 | 5.3 | 0 | - | 070e4a28 |
 | test_onward_data | - | PASS | 53 | 3.6 | 0 | - | 070e4a28 |
+| test_war_preset_cities | - | RED (exit 1) | 629 | 5.4 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -264,4 +265,12 @@ test_war_lose, the failing lines:
 FAIL [LOSE] with no setup, by the crown chosen on New Journey: the battle before his own door is lost, and the end is told there  ({  })
 ```
 
-To come: test_war_preset_cities, test_onward_journey, test_onward_start, test_opening_habits, test_own_story, test_own_story_dark, test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, test_war_lose (again)
+test_war_preset_cities, the failing lines:
+```
+FAIL [CITIES] BEGIN: the ruler lives away from the capital, the card said so, and the journey begins in that town  (walked town 216172782113783818, capital 216172782113783818)
+FAIL [CITIES] PACT: the neighbour bound by a pact is refused in words that say what can be done  ([])
+FAIL [CITIES] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 45 m off, alone true, opened by itself false, card '', state 'coming', pending ["terms"])
+FAIL [CITIES] TERMS: after the battle a card offers terms that end the war  ( [])
+```
+
+To come: test_onward_journey, test_onward_start, test_opening_habits, test_own_story, test_own_story_dark, test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, test_war_lose (again)
