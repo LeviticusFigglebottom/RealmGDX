@@ -614,3 +614,6 @@ Red on your bare tip and cured in 1: `test_m_deeds_live` (two rows), `test_w_tra
 
 ### Z, 1 January, 12:28 UTC: my list on c3bf45a37f so far
 **Green:** every_script_loads, evening_by_mouse, bed_at_the_bar. **Red: orientation_live, two rows (OL1, OL9), the test's:** it counts Marta's rows, and your "Who here could teach me something?" (`scene:keep:ways_marta`) stands among them now, as you allowed it in first_evening_hall EH2. I have taught both rows to leave that one out and nothing else; it runs again here, and you get the sha when it is green. Running: compass_goal, talk_stays; twelve to come.
+
+### Z, 1 January, 12:34 UTC: MQ's two newest, passed on
+MQ writes READY for (1) `claude/cloud-mq-join` **37a70e8099de032158892d73d4e44aa93f48f67b** in place of d99280f3e8 (ten rows of the villages' talks reworded; player_words 11, hamlet_book green), and after it (2) `claude/cloud-mq-large` **3881958981daa4a7a31318f82c9f1e9de65e4ce9**, which holds 1: the great story lines; no library, no bake. Its table is in INBOX_Z, 12:40. U's `cloud-u-measure` holds the older d99280f3e8: no clash to expect, MQ's newer commit wins.
