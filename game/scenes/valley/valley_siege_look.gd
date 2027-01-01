@@ -44,6 +44,7 @@ const WATCH_DIST := [30.0, 28.0, 33.0, 26.0, 36.0, 24.0]
 var host: Node = null
 var on := false                     # what is drawn now
 var shut := false
+var owed := false                   # the siege is over, and the serjeant waits to thank him (SiegeWatch)
 var bare: Array = []                # the stalls given up for good (bare_stalls)
 var _bare_t := 0
 ## What stands now, for tests and the PC's pictures: {bunting: [ids hidden], stalls: [ids packed], shutters: [{site,
@@ -203,7 +204,10 @@ func step() -> void:
 	if _bare_t <= 0:                       # who lives here changes by the month: asked every ten seconds
 		_bare_t = 50
 		want_bare = bare_stalls(s)
-	if _first or want != on or want_shut != shut or want_bare != bare:
+	var vs := ValleySiege.of(host)
+	var want_owed := vs.asks.owes(vs.local_slot())
+	if _first or want != on or want_shut != shut or want_bare != bare or want_owed != owed:
+		owed = want_owed
 		bare = want_bare
 		var changed := not _first or want
 		_first = false
@@ -282,10 +286,10 @@ func _place_watch() -> void:
 			c.queue_free()
 	look["watch"] = []
 	look.erase("gate")
-	if not on:
+	if not on and not owed:
 		return
 	var vs := ValleySiege.of(host)
-	var d := vs.dir()
+	var d := vs.dir() if on else vs.last_dir()
 	var side := Vector3(d.z, 0.0, -d.x)
 	var nav: Variant = null
 	var ai: Variant = host.get(&"ai_director")
@@ -304,6 +308,8 @@ func _place_watch() -> void:
 		var at := _ground(gate + side * (1.8 if i == 0 else -1.8))
 		h.person("watch_%d" % i, {"role": &"guard", "gear_kit": &"watch", "wealth": &"common"}, at, face, &"idle_look", &"spear")
 		(look["watch"] as Array).append({"id": "watch_%d" % i, "pos": at, "yaw": face})
+	if not on:
+		return
 	var bar := h.prop("patrol_barrier", _ground(gate + d * 1.4), face, true)
 	if bar != null:
 		bar.set_meta(&"siege_watch", true)

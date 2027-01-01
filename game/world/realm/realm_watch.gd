@@ -394,7 +394,7 @@ func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bo
 			"dist": _dist_text(_dist_vox(v, gs) if not gs.is_empty() else d_here)}
 		var concerned: Array[int] = [int(a.get("owner", 0)), int(gs.get("owner", 0))]
 		if besieging:
-			n += _herald("siege|%d|%d" % [goal, int(a.id)], "siege", vars, 0, now, 0.75, "event.Siege", concerned, reach)
+			n += _herald("siege|%d|%d" % [goal, int(a.id)], "siege", vars, 0, now, 0.75, "event.Siege", concerned, reach, _ringed(goal))
 		elif goal != 0:
 			n += _herald("army|%d|%d" % [int(a.id), goal], "army_near", vars, 0, now, 0.6, "event.ArmyNear", concerned, reach)
 	# Refugees: captured, sacked, besieged, starving.
@@ -835,7 +835,7 @@ static func fill(tpl: String, vars: Dictionary) -> String:
 ## A herald: once per `hid`, a proclamation on the board and a notice to every slot whose settlement belongs to
 ## `realm` (realm != 0), or to one of `concerned` realms, or lies within `reach`.
 func _herald(hid: String, tpl: String, vars: Dictionary, realm: int, now: int, importance: float, entry_key: String,
-		concerned: Array[int] = [], reach: Dictionary = {}) -> int:
+		concerned: Array[int] = [], reach: Dictionary = {}, seen_by: Array[int] = []) -> int:
 	if proclaimed.has(hid):
 		return 0
 	proclaimed[hid] = now
@@ -849,10 +849,21 @@ func _herald(hid: String, tpl: String, vars: Dictionary, realm: int, now: int, i
 		var here := _slot_here(slot)
 		var prid := int(w_owner.get(here, 0))
 		var tell := (realm != 0 and prid == realm) or (prid != 0 and prid in concerned) or reach.has(here)
-		if tell:
+		if tell and not slot in seen_by:
 			_notify(slot, entry_key, text, here, now, importance)
 	_log(hid, tpl, title, text, now, realm, {})
 	return 1
+
+
+## The slots that stand in town `sid` while the host lies before it: ValleySiege told them when it came.
+func _ringed(sid: int) -> Array[int]:
+	var out: Array[int] = []
+	var st := ValleySiege.state_of(session)
+	if st != null and not ValleySiege.planted_told_twice and not st.siege.is_empty() and int(st.siege.sid) == sid:
+		for slot: int in _slots():
+			if _slot_here(slot) == sid:
+				out.append(slot)
+	return out
 
 
 func _post_board(hid: String, kind: String, title: String, text: String, now: int) -> void:

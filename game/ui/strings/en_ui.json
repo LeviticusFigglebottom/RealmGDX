@@ -9256,7 +9256,7 @@
     "valley.land_dead.shut_for_good": "It is cold in there, and the door is nailed shut. {name} is dead, and nobody here knows the work.",
     "valley.land_dead.dog_barks": "A dog has found what lies here, and will not stop barking. Somewhere a bolt is drawn.",
     "valley.land_dead.told_dog": "{name} stands there with a light, looks at you, and at what lies at your feet. \"{dead}!\"",
-    "valley.land_dead.told_blood": "{name} looks at your sleeve, and then at your face. \"{dead} was found at first light. Whose blood is that?\"",
+    "valley.land_dead.told_blood": "{name} looks at your sleeve, and then at your face. \"{dead} was found at first light. That has seen no water yet. Whose blood is it?\"",
     "valley.land_dead.told_loot": "{name} looks at the purse in your hand. \"That is {dead}'s. I was there when it was sewn.\"",
     "valley.land_dead.kin_answered": " A breath. \"They tell me you have answered for it. Not to me.\"",
     "valley.land_dead.mourned": "{name} was found dead. Nobody knows whose hand it was.",

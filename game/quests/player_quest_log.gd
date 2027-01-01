@@ -243,7 +243,8 @@ func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 		false,
 		title_txt
 	)
-	told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
+	if not bool(quest.get("heard", false)):           # "heard": somebody has just said it to him, and he said yes: nothing comes up
+		told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
 	return true
 
 
