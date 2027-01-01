@@ -1,7 +1,7 @@
-# Result 0101_121431_worldgen-e2-p4_gt3 (part, 3 to come, 12:40 UTC, by GT3)
+# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:41 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try49-p4 @ fdab99e19; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_quarters, test_seats, test_town_duties.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_town_duties.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -34,6 +34,37 @@ PASS HT6 a country of number 3 has none
 test_house_trades: PASS
 ```
 
+test_seats
+```
+  hearthfolk: 264 houses, seat [P: (-38.0, -766.0), S: (56.0, 52.0)], misses { "taken": 4642, "street": 1460, "outline": 91, "row": 16, "wet": 38, "wall_wet": 1 }
+  fjordfolk: 253 houses, seat [P: (-418.0, -432.0), S: (60.0, 60.0)], misses { "street": 850, "taken": 5295, "relief": 26, "outline": 31 }
+  imperial: 218 houses, seat [P: (-180.0, 452.0), S: (60.0, 56.0)], misses { "street": 1617, "taken": 5155, "outline": 108, "relief": 27, "row": 10 }
+  clanfolk: 230 houses, seat [P: (-37.0, -777.0), S: (64.0, 64.0)], misses { "taken": 6769, "street": 1107, "outline": 197, "wet": 25, "wall_wet": 1 }
+  fenfolk: 221 houses, seat [P: (-447.0, -227.0), S: (60.0, 52.0)], misses { "taken": 4842, "street": 1354, "relief": 4, "row": 13, "outline": 127 }
+  wellfolk: 252 houses, seat [P: (-185.0, 456.0), S: (60.0, 48.0)], misses { "street": 630, "taken": 3762, "outline": 46, "relief": 9, "row": 31, "wall_wet": 1 }
+  steppe_riders: 212 houses, seat [P: (-20.0, -765.0), S: (60.0, 60.0)], misses { "taken": 6523, "street": 1040, "outline": 132, "wet": 6 }
+  canopy_kin: 236 houses, seat [P: (-418.0, -432.0), S: (60.0, 60.0)], misses { "street": 726, "taken": 5643, "relief": 30, "outline": 55 }
+  hedgefolk: 215 houses, seat [P: (-181.0, 444.0), S: (62.0, 62.0)], misses { "street": 1404, "taken": 5286, "outline": 111, "row": 26, "relief": 23 }
+  forgefolk: 234 houses, seat [P: (-40.0, -757.0), S: (60.0, 44.0)], misses { "taken": 4097, "street": 674, "outline": 76, "row": 33, "wet": 44 }
+PASS SE1 10 of 10 seats
+PASS SE2 10 of 10 seats
+PASS SE3 10 of 10 seats
+PASS SE4 10 of 10 seats
+PASS SE6 10 of 10 seats
+PASS SE8 10 of 10 seats
+PASS SE5 ten lines of wall and ten halls  [20]
+PASS SE7 a town is laid as it was  [2]
+PASS planted the seat they are planted in has none of its own  [[]]
+PASS planted a gap in the wall is seen
+PASS planted a wall across the gates is seen
+PASS planted arms inside a house are seen
+PASS planted a seat without its hall is seen
+PASS planted a second castle is seen
+PASS planted the poor at the castle's foot are seen
+PASS planted the common ward is seen
+test_seats: PASS
+```
+
 test_settlement_people
 ```
 ok   the design has settlements
@@ -62,10 +93,12 @@ PASS
 SUMMARY 20/20
 ```
 
-3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_hamlets_whole | PASS | 383 | 3.7 | 1 |
 | test_house_trades | PASS | 138 | 3.7 | 1 |
+| test_quarters | PASS | 296 | 3.7 | 1 |
+| test_seats | PASS | 253 | 3.6 | 1 |
 | test_settlement_people | PASS | 155 | 3.6 | 2 |
