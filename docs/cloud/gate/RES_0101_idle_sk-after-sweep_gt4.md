@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 21:53 UTC, 19 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 74 pass, 13 not green; SCRIPT ERROR 771
+- 74 pass, 12 not green; SCRIPT ERROR 771
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -20,6 +20,7 @@
   Both green on 6cde8006, without the menu. Cause by the code and the printed talks; the cure is not tried.
 - **test_valley_player_words W1: the test's, old.** It wants to have read more than ten toasts written out in the scripts, to be sure that it reads at all; five are left, for the words have gone into the string table. None of the five is bad. Let it read the table's entries, or ask for one and more. Red on 86ae5988 and 8e72c007 already.
 - **test_voice_slips VS1: the suite's; proven.** In a journey's first hour the town's new things come one at a time (ValleyFirstHour), so of its five spots the yard, the sellswords and the stable have no word yet. With the first line let go and the first hour behind him all five show the key and their words. Cure, before VS1: `ValleyOrientation.of(v).choose("skip")` and `ValleyFirstHour.of(v).start_min -= 60`.
+- **test_w_dear_morning DM3, for W: the suite's; printed.** It looks for a text with "Deals in", the old card's; a stall opens the trade window now. What it asks is there: at 48 coppers the window of Marta's stall says "I know what I am asking for grain.", at 3 coppers "Look as long as you like. It costs nothing." Cure: take the window's words. It ends after this row, the others were not played.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -109,7 +110,6 @@
 | test_w_dear_morning | - | RED (exit 1) | 127 | 4.9 | 0 | - | 070e4a28 |
 | test_w_feared_roads | - | PASS | 51 | 3.6 | 0 | - | 070e4a28 |
 | test_w_duties_live | - | PASS | 181 | 5.2 | 0 | - | 070e4a28 |
-| probe: dear_morning, the window's words | - | RED (exit 1) | 122 | 4.9 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -229,18 +229,6 @@ FAIL VS1 at all five the screen shows the bound key 'E' and the words, never the
 
 test_w_dear_morning, the failing lines:
 ```
-FAIL DM3 the stall says so where it is paid for, and only then  [["", ""]]
-```
-
-probe: dear_morning, the window's words, the failing lines:
-```
-FAIL DM3 the stall says so where it is paid for, and only then  [["", ""]]
-```
-
-probe: dear_morning, the window's words, the lines asked for:
-```
-PROBE Marta's Stall | “I know what I am asking for grain.” | For bread and beer. | Price: 48 coppers. | You pay 48 coppers. | 130 coppers in your purse. 16 of 40 kg. | [The dog whines happily]
-PROBE Marta's Stall | “I know what I am asking for grain.” | For bread and beer. | Price: 48 coppers. | You pay 48 coppers. | 130 coppers in your purse. 16 of 40 kg. | Marta's Stall | “Look as long as you like. It costs nothing.” | For bread and beer. | Price: 3 coppers. | You pay 3 coppers. | 130 coppers in your purse. 16 of 40 kg. | [The dog whines happily]
 FAIL DM3 the stall says so where it is paid for, and only then  [["", ""]]
 ```
 
