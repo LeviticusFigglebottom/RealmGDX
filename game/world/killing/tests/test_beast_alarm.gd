@@ -277,7 +277,11 @@ func _belorgard() -> void:
 				var who: ValleyResidents.Agent = x["a"]
 				print("INFO %d s: %s %s %s at %s, door %s, wolf %.0f m, run %s" % [_i / 60, who.speaker, x["st"], who.phase, who.pos, x.get("door", "none"), who.pos.distance_to(_beast()), str(tf.runs.get(who.eid, {}).get("what", "none"))])
 			was[(x["a"] as ValleyResidents.Agent).key] = was.get((x["a"] as ValleyResidents.Agent).key, "") if String(x["st"]) != "in" else "in"
-	var got_in: Array = was.keys().filter(func(k: String) -> bool: return was[k] == "in" or res.agent(k).pos.distance_to(_beast()) > BeastFear.num("clear_m"))
+	for k: String in was.keys():
+		if tf._is_guard(res.agent(k)):
+			was.erase(k)                              # the watch stands: BA3
+	print("INFO how far off they are: %s" % str(was.keys().map(func(k: String) -> String: return "%s %.0f m" % [k, res.agent(k).pos.distance_to(_beast())])))
+	var got_in: Array = was.keys().filter(func(k: String) -> bool: return was[k] == "in" or res.agent(k).pos.distance_to(_beast()) >= BeastAlarm.ON_M - 1.0)
 	var doors := was.values().count("in")
 	c.gate("BA9", was.size() >= 1 and doors >= 1 and got_in.size() == was.size(), "they run, and get behind doors or well away", "%d startled, %d of them safe, %d behind doors; now %s" % [was.size(), got_in.size(), doors, str(tf.beasts.stirred.values().map(func(x: Dictionary) -> String: return "%s %s, door %s" % [(x["a"] as ValleyResidents.Agent).speaker, x["st"], x.get("door", "none")]))])
 	_gone()
