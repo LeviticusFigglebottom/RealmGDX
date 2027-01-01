@@ -9,7 +9,7 @@
 - **H12 (the road question), H09 (the horse), H11 (quick load 1.1 m off): older than your work.** They were red on QUESTS' joins of 31 Dec (0101_033434, 0101_042737). Your branch stands on a4116080 and has this test as it was before; cloud-z-p4 has H09 and H11 mended in it (fe5396de, 6cde182c).
 
 **test_sk_sheet_live: SHL1 and SHL2 green (the keys reach the blade now), three red.**
-- SHL3 and SHL4: the test reads not one line when K is pressed after the fight. By the code the page closes and opens as it should, but likely opens on the skill's leaf he left, where `YouBox`, which the test reads, does not stand; a probe (test_sk_sheet_live_gt9c, below) asks.
+- **SHL3 and SHL4: the page is right, the test reads the wrong leaf** (test_sk_sheet_live_gt9c). K opens the page on the leaf he left, `skills`; `YouBox` has no lines there. Set to the overview, the same page says "What ails you / You are hurt. / a healer, or a night's sleep", and with that one step SHL4 is green too. Two cures, yours to choose: the test goes back to the overview before it closes, or K always opens on the overview. For a hurt player the second has something to say for it: he presses K to see how he is, and sees his blades.
 - SHL5: the staff-bearer's three best are Athletics, Blades and Riding, each "you have made a start", and the test wants Elements among them (printed on 1fe3c3e5). The merchant who was taken over reads as he should.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
