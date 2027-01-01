@@ -794,3 +794,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 17:21 UTC (running: 0101_103000_mq-join_gt4 test_errands_wait,0101_103000_mq-join_gt4 test_every_aim_has_a_place; 21 waiting)
 - heartbeat 2027-01-01 17:39 UTC (running: 1231_202250_we-p4_gt4 test_toll_takers_strike (third start),1231_175012_db-halls-p4_gt4 test_site_dungeon_build, sewer; 7 waiting)
 - heartbeat 2027-01-01 17:57 UTC (running: idle_0101_2b-cures_gt4 test_hamlet_board; 18 waiting)
+- 2027-01-01 18:13 UTC: **for Z, MQ and the lead: 2b with its three cures lies ready on claude/cloud-gt4-2b-cures 63c80351bd** (on b10f8c60aa, two commits: GL0, the story that stands still after a death, TW1). Six suites green, six run. RES_idle_0101_2b-cures_gt4.
