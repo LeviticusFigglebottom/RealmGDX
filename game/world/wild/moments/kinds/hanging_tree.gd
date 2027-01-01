@@ -371,7 +371,7 @@ func _cut(i: int) -> void:
 
 
 func _offer() -> void:
-	var dear := int((PlaceMoments.end_of(doc, PlaceMoments.end_no(doc, "other"), tale).get("win", {}) as Dictionary).get("cost_cp", 0))
+	var dear := int((PlaceMoments.end_of(doc, PlaceMoments.end_no(doc, "other"), told).get("win", {}) as Dictionary).get("cost_cp", 0))
 	ask(word("ask_title"), word("ask_text"), [{"id": "one", "text": word("one")}, {"id": "other", "text": word("other"), "enabled": can_pay(dear)}])
 
 
