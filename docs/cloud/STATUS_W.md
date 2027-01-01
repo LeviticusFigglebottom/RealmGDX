@@ -1,11 +1,11 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 12:25 UTC (newest): the work of 11:00 UTC is done but for one word of yours
+## 1 January, 13:20 UTC (newest): the work of 11:00 UTC is done but for one word of yours; REACH under way
 | Piece | Branch | State |
 | --- | --- | --- |
-| **Stalls with a single ware; TD1, TD2; what his deeds do to trade** | `claude/cloud-w-deeds` cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c, on `cloud-sk-after` c3bf45a37f. It holds `cloud-w-thin-stalls`, which nobody needs to take | **READY**, no `chronicle/` |
-| **A war declared at half past six marched at eight the same day** (SK's letter) | `claude/cloud-w-march` f11d5acf3356859060a15c79b93498b14da30d6e, on `cloud-sk-after` ce29671ed6 | **not READY yet** (see below), one line of `chronicle/`: **DLLs want a rebuild**. Goldens 6 of 6 and 18 of 18 unchanged, `war_terms` green |
-| **Three places that took another town for the home town** (Z's REACH.md) | `claude/cloud-w-right-town` b7fc8831c28545690a7ca07f13b1c58fb8e1be00, on top of `cloud-w-deeds` | **in test**: `test_w_right_town`, `test_m_realm_watch` W9 and `test_town_council_hall` green, all planted; every script, realm_watch_valley and talk_menu still run |
+| **Stalls with a single ware; TD1, TD2; what his deeds do to trade** | `claude/cloud-w-deeds` cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c, on `cloud-sk-after` c3bf45a37f. It holds `cloud-w-thin-stalls`, which nobody needs to take | joined by SK, no `chronicle/` |
+| **A war declared at half past six marched at eight the same day** (SK's letter) | `claude/cloud-w-march` f11d5acf3356859060a15c79b93498b14da30d6e, on `cloud-sk-after` ce29671ed6 | joined by SK, one line of `chronicle/`: **DLLs want a rebuild**. Goldens 6 of 6 and 18 of 18 unchanged, `war_terms` green |
+| **REACH: what took another town for the home town** (your letter, Z's page) | `claude/cloud-w-right-town` e73df8a7c1d2d5be8954f705860118be4cffbfc0, on `cloud-sk-after` b2011ff804 | rows green, the wider suites run; **not READY yet** |
 
 **For the lead:**
 1. **The single wares** (`w/THIN_STALLS.md`): 53 of 78 keepers in two cities had one ware, 40 of them only a handful of it. Now none: bread and meat, cloth and fine things, timber and stone, iron and tools lie side by side, out of the place's own market. The second ware is a handful too.
@@ -16,7 +16,15 @@
 
 **Green on the commits just before the last merge (a talk's line and a comment apart):** travel_live, country_run_live, no_money_loop, road_post_pays, staples, feared_roads, grounded_props, ws7_economy, town_talk, trading_days. **On cc1a9a8c6a itself:** every script, deeds_felt, stall_row, road_den_live; m_deeds_live, errands_walked. talk_menu was green two commits earlier (MU25 with it); its run on this one was killed for memory by my other games and is repeated.
 **Red in the lints and not of this work:** theme_lint (heard_mark, scale_mark, journal_screen, player_screens_host, valley_rumours), voice_lint (`WHAT YOU HAVE READ`), op_lint (living_valley's lambdas).
-**`cloud-w-march` in the game itself:** X agrees with it. `test_war_march` runs; `test_war_recall` is **red** in three rows (the envoys' card does not come within four hours of the afternoon). Whether that is this line or SK's tip is being run; do not join it before I have written which.
+**`cloud-w-march` in the game itself:** the hosts march at 08:00 of the day after, seen in `test_war_march`. There the envoy of the beaten enemy does not come to the ruler (TERMS, PEACE: 6 rows red, on ce29671ed6): GT6 has the same rows under its hands in `test_siege_town`; not proved to be older than the join. `test_war_recall` was red for the test's repair (only the Chronicle was moved on to the afternoon and not the sky, so it stood still); SK has taken that out, its run on the new tip is going.
+**What `cloud-w-right-town` holds** (each planted, `test_w_right_town` unless named):
+| Row of REACH | Now |
+| --- | --- |
+| marching with the host | he falls in at the edge of the town he stands in, by the world's own teleport (RT3) |
+| the council's chamber | he comes up where he went down; loaded in the chamber: on the road outside the town he is in (RT1, RT2) |
+| the levy's news | it is the home town's wherever he reads it; before: "13 of Osebrook's men", and then Belorgard's people by name (`test_m_realm_watch` W9) |
+| the way to the realm's hall, the recruiting serjeant, war's first goal | told with the town, "under the banner by the square in Belorgard", to who is elsewhere (RT5) |
+| **sellswords; caravans to guard on foot** | **not built.** My proposal, smallest first: (a) the keepers of the other towns tell that a company camps by Belorgard's yard, and for what pay; (b) any carter met on the open country's roads can be walked with, as by Belorgard. A camp in every town I would not build: one company, one camp |
 **Not run:** Windows, a real card, two players; the robbery on the road card by keys; the shipped caches' check. No pictures made.
 
 ## 1 January, 07:45 UTC
