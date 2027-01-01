@@ -20,6 +20,15 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 12:05 UTC: new session started** (the sixteenth). The drill yards of all other towns (the newest letters in the inbox): `claude/cloud-n-drill`, on `claude/prod-worldgen-five`, where the plan notes the yard. Then the table of what a town elsewhere lacks of a day at home, the worst first. If the fifteenth still runs, say so here.
 
+## Now, sixteenth session (1 January; kept true)
+| Part | Branch | State |
+| --- | --- | --- |
+| the drill yard of every town | `claude/cloud-n-drill`, on `claude/prod-worldgen-five` 19b49d40fc | WIP. Rules green in six towns of four worlds; by keys the lesson asked of the leader in two towns. Runs again on its newest state |
+| everybody at work has the tool and the motion of their trade (40 kinds of house), the first hand at CT's anvil, counter or bench | the same | WIP; green in `test_n_city_day` (CD11) |
+| the night's watch carries lantern and spear, two and two | the same | WIP; green (CD12) |
+| **cured, and older:** in a large city the bread line stood empty till eight and people were met on the street hours after the curfew's bell; an innkeeper was given a second house to mind, which stood open and empty | the same | `test_n_city_day` 23 of 23; on the untouched base 17 of 21 |
+What a town elsewhere lacks of a day at home, the worst first: `n/DRILL.md`. Nothing was seen on a card, a GPU or Windows.
+
 ## HANDOFF, fifteenth session (1 January, 10:50 UTC): finished. Nothing runs any more; all is pushed. For a new session, start here
 | Branch, full sha | For | State |
 | --- | --- | --- |
