@@ -225,6 +225,8 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 	var words := ScreenWordsT.w("valley.hall.prompt_bed").to_lower()
 	if FlagonDoor.of(v).first_visit():
 		await meet_marta(tree, v)
+	if absf(v.player_actor.global_position.y - float(e["floor_y"])) > 1.5 and (v.player_actor.global_position - door).dot(od) < 0.0:
+		stand(v, door - od * 1.4)          # he woke in his room upstairs: set down in the taproom (test_night_in_the_hall walks the stair by W)
 	for _t in tries:
 		if (v.player_actor.global_position - door).dot(od) > -0.5:         # from the street: in by the door
 			await walk_to(tree, v, door + od * 2.0, 0.0)
