@@ -210,6 +210,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_Layout.prompt_over = 0.0
 	var vp := get_viewport()
 	if vp != null and vp.size_changed.is_connected(_on_viewport_resized):
 		vp.size_changed.disconnect(_on_viewport_resized)
@@ -515,7 +516,69 @@ func _apply_prompt(raw: String) -> void:
 		_prompt_lbl.tooltip_text = _prompt_text
 		_prompt_key.set_key(key)
 		_prompt_key.visible = key != ""
+		_fit_prompt()
 	_sync_ambient_visibility()
+
+
+## Tests only (test_prompt_fits.gd): a prompt is one row however long it is, as it was.
+static var planted_one_row := false
+
+
+## The words get the room there is between the bars and the quick bar, and go on in a second row. What needs more stands above both, as
+## wide as it can be read. Pinned to one side of the band a long row ran the other way over the bars and off the picture, and its first
+## words were lost.
+const PROMPT_WIDEST := 900.0
+func _fit_prompt() -> void:
+	if _prompt_panel == null or _prompt_lbl == null or _weapon_box == null or not _prompt_panel.is_inside_tree():
+		return
+	var font := _prompt_lbl.get_theme_font(&"font")
+	var px := _prompt_lbl.get_theme_font_size(&"font_size")
+	var rim := _prompt_lbl.get_theme_stylebox(&"normal").get_minimum_size() + Vector2(2.0, 0.0)
+	var beside := _prompt_panel.get_theme_stylebox(&"panel").get_minimum_size().x + rim.x
+	if _prompt_key.visible:
+		beside += _prompt_key.get_combined_minimum_size().x + 10.0
+	var band := _Layout.region_local(_Layout.PROMPT, _frame.size)
+	var from := _frame.get_global_rect().position
+	var bars := _vitals_box.get_global_rect()
+	var quick := _weapon_box.get_global_rect()
+	var left := maxf(band.position.x, bars.end.x - from.x + _Layout.GAP)
+	var right := minf(band.end.x, quick.position.x - from.x - _Layout.GAP)
+	var wide := font.get_multiline_string_size(_prompt_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var room := right - left - beside
+	var rows := _prompt_rows(font, px, room)
+	var spot := Rect2(left, band.position.y, maxf(1.0, right - left), band.size.y)
+	if planted_one_row:
+		spot = band
+		room = wide
+	elif rows > 2:
+		var w := minf(PROMPT_WIDEST, _frame.size.x)
+		var foot := minf(bars.position.y, quick.position.y) - from.y - _Layout.GAP
+		spot = Rect2((_frame.size.x - w) * 0.5, foot - band.size.y, w, band.size.y)
+		room = w - beside
+		rows = _prompt_rows(font, px, room)
+	var wraps := wide > room
+	_prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	_prompt_lbl.custom_minimum_size = Vector2(room + rim.x if wraps else 0.0, 0.0)
+	var h := _holder(_Layout.PROMPT)
+	h.position = spot.position
+	h.size = spot.size
+	_pin(_prompt_panel, _prompt_panel.anchor_left, 1.0, Vector2.ZERO)
+	var high := rows * font.get_height(px) + (rows - 1) * _prompt_lbl.get_theme_constant(&"line_spacing") + rim.y + _prompt_panel.get_theme_stylebox(&"panel").get_minimum_size().y
+	var over := maxf(0.0, band.position.y - (spot.end.y - high)) if _prompt_text != "" else 0.0
+	if not is_equal_approx(over, _Layout.prompt_over):
+		_Layout.prompt_over = over
+		_lift_feedback()
+
+
+func _prompt_rows(font: Font, px: int, room: float) -> int:
+	if room < px * 4.0:
+		return 99
+	return maxi(1, roundi(font.get_multiline_string_size(_prompt_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, room, px).y / font.get_height(px)))
+
+
+func _lift_feedback() -> void:
+	var h := _holder(_Layout.FEEDBACK)
+	h.position.y = _Layout.region_local(_Layout.FEEDBACK, _frame.size).position.y - _Layout.prompt_over
 
 
 func show_location_banner(location_title: String, subtitle: String = "", duration_s: float = LOCATION_BANNER_DURATION_S) -> void:
@@ -2423,6 +2486,9 @@ func _layout() -> void:
 		var rr := _Layout.region_local(id, r.size)
 		h.position = rr.position
 		h.size = rr.size
+	_fit_prompt()
+	_fit_prompt.call_deferred()                   # the bars and the quick bar have their places a moment later
+	_lift_feedback()
 	if controls_help != null:
 		controls_help.layout_in(canvas)
 
