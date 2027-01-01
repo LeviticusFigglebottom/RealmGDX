@@ -66,6 +66,9 @@ func _boot() -> void:
 	for _i in 30:
 		await physics_frame
 	v = la.active_world as LivingValley
+	if v != null:
+		ValleyOrientation.of(v).choose("skip")           # the first evening's own matter holds villages and errands back (OrientationLine.holds): he goes his own way
+		await _frames(240)                                # the villages post their first notice
 
 
 func _agent(key: String) -> ValleyResidents.Agent:
@@ -426,7 +429,7 @@ func _go() -> void:
 	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
 	clean.call()
 	var w16 := _came_for(book)
-	u.check((w16[0] as Array).is_empty() and int(w16[2]) >= 2 and (w16[1] as Array).size() == int(w16[2]), "QW16 what he was sent for stands first in the talk (%d quests); planted: the row added last" % int(w16[2]), w16)
+	u.check((w16[0] as Array).is_empty() and int(w16[2]) >= 3 and (w16[1] as Array).size() == int(w16[2]), "QW16 what he was sent for stands first in the talk (%d quests); planted: the row added last" % int(w16[2]), w16)
 	clean.call()
 
 	var w15 := _records(book)
