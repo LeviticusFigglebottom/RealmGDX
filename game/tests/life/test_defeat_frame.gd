@@ -15,6 +15,8 @@ extends SceneTree
 ##   DF3  A's longest frame from the fall to 60 frames after the wake is under 0.1 s, with an autosave waiting; the
 ##        last is out of the barrow and over a midnight (the stair, the pages, the music, the day's board)
 ##   DF4  PLANTED FAULT: the same measure on B with the save let go in the wake is over it
+##   DF6  when the card goes, nothing the wake asked for is still to come (the pages' dress, the people's places, the snow). PLANTED: the
+##        card goes at once
 ##   DF5  that waiting autosave was not lost: it is written after the grace, with the defeat in it
 ## Interruptions, each in the middle of the hours (the Chronicle half way), in A:
 ##   DI1  a second blow and a second wake call: one defeat, one row, four hours
@@ -232,6 +234,10 @@ func _defeat(after := 60) -> Dictionary:
 	var at := -1
 	var n := 0
 	var left := after
+	var ran := false
+	var wholes := 0
+	var gone := -1
+	var settled := -1                      # -1 the card has not gone, 1 when it went nothing of the wake was still to come, 0 it was
 	while n < 2000 and left > 0:
 		var f := await _frame()
 		n += 1
@@ -241,7 +247,16 @@ func _defeat(after := 60) -> Dictionary:
 		worst["cpu"] = maxf(worst["cpu"], f["cpu"])
 		if not v.last_defeat.is_empty():
 			left -= 1
-	return {"ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
+		if settled < 0 and ran and not ValleyPassage.is_running(v):
+			settled = int(v._pages_laid and not v.ai_director.clock.jumped() and absi(ValleyOpenSky.of(v)._land_snow._tick - tick()) < WeLandSnow.LEAP_TICKS
+				and absf(v.ai_director.clock.day() * 1440.0 + v.ai_director.clock.minute_f() - v.ai_director.weather_life._clock_at) < 45.0)
+			gone = n
+		if ValleyPassage.is_running(v):
+			wholes = v.hud.wholes
+		elif gone >= 0 and n == gone + 2 and v.hud.wholes != wholes:
+			settled = 0                       # the first frame he saw had to ask for all that is in reach
+		ran = ran or ValleyPassage.is_running(v)
+	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
 		"hours_ms": int(v.living_clock.perf_report()["max_step_usec"]) / 1000.0, "minutes": tick() - t0}
 
 
@@ -385,6 +400,7 @@ func _run() -> void:
 	# ---- the frame, with a save waiting, and up the barrow's stair ----
 	var worst := {"wall": 0.0, "cpu": 0.0, "hours": 0.0}
 	var ok := true
+	var settled := PackedInt32Array()
 	var saves0 := 0
 	var rows0 := 0
 	for barrow: bool in [false, true]:         # both over midnight, the heaviest four hours; the barrow last (DF5 reads on)
@@ -401,6 +417,7 @@ func _run() -> void:
 			rows0 = rows()
 			var d := await _defeat()
 			ok = ok and bool(d["ok"]) and int(d["minutes"]) == HOURS * 60 and not v._in_dungeon
+			settled.append(d["settled"])
 			print("    %s over midnight, a save waiting: %d frames, longest %.0f ms (cpu %.0f, frame %d)" % [
 				"out of the barrow" if barrow else "in the open", d["frames"], d["wall"], d["cpu"], d["at"]])
 			if float(d["cpu"]) < float(best["cpu"]):
@@ -410,6 +427,7 @@ func _run() -> void:
 		_worse(worst, best)
 	_gate("DF3", ok and under(worst), "no frame of the defeat or the wake over %.0f ms" % LIMIT_MS,
 		"longest, best of up to %d: cpu %.0f ms, clock %.0f ms, an hour's step %.1f ms" % [REPEATS, worst["cpu"], worst["wall"], worst["hours"]])
+	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed, everybody stands where the new hour has them, the snow lies as it does then and the words for what is in reach are asked", str(settled))
 	planted["hours"] = 0.0
 	_gate("DF4", not under(planted), "PLANTED FAULT: a save let go in the wake is over the limit",
 		"cpu %.0f ms, clock %.0f ms" % [planted["cpu"], planted["wall"]])
@@ -422,6 +440,13 @@ func _run() -> void:
 	var f_auto := _in_file(String((hist.back() as Dictionary).get("path", ""))) if hist.size() > saves0 else {"ok": false}
 	_gate("DF5", waited and bool(f_auto["ok"]) and file_is_whole(f_auto, tick(), rows0 + 1), "the waiting autosave comes after the grace, with the defeat in it",
 		"waited %s, %s, tick %d rows %d" % [str(waited), str(f_auto), tick(), rows()])
+
+	ValleyPassage.planted_no_settling = true
+	v.action_toggle_dungeon()
+	await _frames(30)
+	var hasty := await _defeat()
+	ValleyPassage.planted_no_settling = false
+	_gate("DF6p", int(hasty["settled"]) == 0, "PLANTED FAULT: a card that goes with the wake itself is seen", str(hasty["settled"]))
 
 	await _interruptions()
 

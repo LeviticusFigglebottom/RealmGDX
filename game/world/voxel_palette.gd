@@ -456,15 +456,25 @@ func apply_to(volume: VoxelVolume) -> void:
 
 ## The group a part is made of in the active theme (structures/material_roles.json: "metal" for bands, hinges and
 ## lantern caps), and what stands in where this palette has no such group. No planner names a metal of its own.
+## It only reads: many workers build with one palette, and two of them first at once would both have filled its dictionary.
 func made_of(part: StringName) -> StringName:
-	if not _roles.has(part):
-		var got := StringName()
-		for g: Variant in ThemeData.table(ROLES_REL).get("roles", {}).get(String(part), []):
-			if groups.has(StringName(String(g))):
-				got = StringName(String(g))
-				break
-		_roles[part] = got if got != &"" else (groups.keys()[0] if not groups.is_empty() else &"")
-	return _roles[part]
+	return _roles[part] if _roles.has(part) else _role(part)
+
+
+## Looks every part up once. Whoever hands the palette to many tasks calls this first (VoxelCraft, HamletStamper); without it
+## made_of looks its part up each time.
+func settle_roles() -> void:
+	var made := {}
+	for part: Variant in ThemeData.table(ROLES_REL).get("roles", {}):
+		made[StringName(String(part))] = _role(StringName(String(part)))
+	_roles = made
+
+
+func _role(part: StringName) -> StringName:
+	for g: Variant in ThemeData.table(ROLES_REL).get("roles", {}).get(String(part), []):
+		if groups.has(StringName(String(g))):
+			return StringName(String(g))
+	return groups.keys()[0] if not groups.is_empty() else &""
 
 
 ## A group's second colour, or its only one: a biome's ground may have a single shade (asking for the second ended a wall half built).

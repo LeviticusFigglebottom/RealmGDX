@@ -32,6 +32,7 @@ extends RefCounted
 const PROVIDER := "places"
 const CAND := "places:"
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
+const OTHERS_M := 4.0          # standing at the thing of a moment, the card of a place farther off than this does not take the key
 const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)
 const ACTS_REL := "surfacing/nature_acts.json"
@@ -408,6 +409,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 	var t0 := Time.get_ticks_usec()
 	var c := WildCountry.new(p_wp)
 	c.first = s != null and RegionSwitch.first(s.country_rev)
+	t.fronts = not c.first
 	var n := WildCountryNests.new(c)
 	var list: Array = []
 	var dens: Array = []
@@ -449,10 +451,12 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 	var said := lay.said(lay_key, "nests") if lay != null else ""
 	if said != "":
 		return wcn.from_kept(RegionLay.rows_of(said))
-	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # and clear of where a camp stands in another season
-	if s != null and RegionSwitch.first(s.country_rev):
-		leave_bare(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows, s)
-	lay_bodies(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows)
+	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # off every ground a camp will move to as well (Z: WN1, seed 11)
+	var on := WildCountry.RegionTerrain.new(t.d, t.hamlet_places)
+	on.fronts = not (s != null and RegionSwitch.first(s.country_rev))
+	if not on.fronts:
+		leave_bare(on, rows, s)
+	lay_bodies(on, rows)
 	if lay != null:
 		lay.say(lay_key, "nests", WildCountryNests.to_keep(rows))
 	return rows
@@ -774,9 +778,10 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
 	_mouth_bodies = mouth_rows(d.get(&"entrances") if d != null and d.get(&"entrances") is Array else [])
-	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies,
-		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
-		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
+	var people := func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk")
+	var land_at := func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land)
+	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies, people, land_at)
+	moments.set_built(plan_list, _seed(lv), people, land_at)
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
@@ -898,6 +903,8 @@ func body_state(id: String, lv: Node) -> Dictionary:
 			if not marks.has("found"):
 				marks["found"] = {}
 			marks["found"][k.trim_prefix(WildPlaces.FIRST)] = true
+	for k2: String in PlaceMoments.body_marks(String(p["poi"]), pst):      # what his moment there left of the place
+		marks["did"][k2] = 0
 	var rites := OldRites.done(String(p["poi"]), pst)     # cloud SK magic: once done, seen for good
 	if not rites.is_empty():
 		marks["rites"] = rites
@@ -923,7 +930,7 @@ var _years := {}                    # place id -> [day, how many years since wha
 func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
 	var id := String(p["id"])
 	if not _years.has(id) or int(_years[id][0]) != day:
-		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+		_years[id] = [day, battle_years(lv, p)]
 	return int(_years[id][1])
 
 
@@ -1136,6 +1143,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var pz := pos.z
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
+	var at_moment := false                              # ... and the cards of others round about wait as well: turned to the ring of stones he could not howl
 	var doing := moments.candidates(pos)                # a moment of the place, at the thing itself
 	for h: Dictionary in doing:
 		var mp: Vector3 = h["pos"]
@@ -1143,6 +1151,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": MOMENT_DEG if here else -25.0})
 		if here:
 			at_thing[String(h["id"])] = true
+			at_moment = true
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
 			var hid := String(h["id"])
@@ -1166,7 +1175,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			reach = run_m
 		if dx * dx + dz * dz <= reach * reach:
 			var pid := String(p["id"])
-			if has_thing and at_thing.has(pid):
+			if has_thing and at_thing.has(pid) or at_moment and dx * dx + dz * dz > OTHERS_M * OTHERS_M:
 				continue
 			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
@@ -1175,7 +1184,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = n["pos"]
 		var dx := at.x - px
 		var dz := at.z - pz
-		var reach := _nest_reach[i]
+		var reach := _nest_reach[i] if not at_moment else minf(_nest_reach[i], OTHERS_M)
 		if dx * dx + dz * dz <= reach * reach:
 			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true})
 	for r: Dictionary in nature_near(lv, pos):
@@ -1652,7 +1661,10 @@ func is_discovered(lv: Node, id: String) -> bool:
 
 # ------------------------------------------------------------------ the story the Chronicle gives
 
+var lore_asked := 0                    # tests: how often all of it was read
+
 func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
+	lore_asked += 1
 	var out := {}
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
@@ -1667,7 +1679,7 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	var hx := Vector2(float(home.get("x", 0)), float(home.get("z", 0)))
 	var site: Dictionary = p.get("site", {})
 	# a battle: the place's own site, else the battlefield nearest the town
-	var bat := site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+	var bat := _battle_of(ch, site, hx)
 	if not bat.is_empty():
 		var src: Dictionary = bat.get("source", {})
 		var sides: Array = src.get("sides", [])
@@ -1776,6 +1788,22 @@ static func hear(used: Dictionary, line: String, day: int) -> void:
 ## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
 static func event_words(ev: Dictionary) -> String:
 	return ChronicleFormat.told(String(ev.get("text", "")))
+
+
+## The battle a place tells of: its own site's, else the one nearest the town.
+func _battle_of(ch: Object, site: Dictionary, hx: Vector2) -> Dictionary:
+	return site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+
+
+## `lore_facts`' battle_years_ago alone, -1 for none: a battlefield's body asks it each new day, and the news and the town's history that
+## stand beside it there are read out of 1200 events (35 ms a battlefield).
+func battle_years(lv: Node, p: Dictionary) -> int:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return -1
+	var home := _settlement_row(lv)
+	var bat := _battle_of(s.chronicle, p.get("site", {}), Vector2(float(home.get("x", 0)), float(home.get("z", 0))))
+	return -1 if bat.is_empty() else _battle_years_ago(lv, p, bat, int(s.chronicle.call(&"get_year")) if s.chronicle.has_method(&"get_year") else 0)
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
@@ -1971,7 +1999,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
-	var moment := PlaceMoments.card_line(poi, ctx["st"]) if PoiBody.stands(p) else ""
+	var moment := PlaceMoments.card_line(poi, ctx["st"]) if moments.may_live(p) else ""
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + moment if moment != "" else "") + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
@@ -2018,16 +2046,17 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 ## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
 ## Since 25 Dec (QA: nine names, one effect): calm (how well beasts find him), roots (what a rest mends), footing (the share of mud's and
 ## snow's hold he is spared), awe (a den's bite), call (how far his whistle carries), patience (how long a fish lets him wait), nose (how far
-## off a den or a ground is found).
+## off a den or a ground is found). Cloud W: a thing he saved for (TownSavedFor) does the same by the same numbers, and beside a blessing no
+## more than one of them; dry (the share of the rain that wets him) is so far a cloak's alone.
 const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0], "calm": [1.0, 0.7], "roots": [1.0, 1.5],
-	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6]}
+	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6], "dry": [1.0, 0.4]}
 
 static func felt(lv: Node, slot: int, what: String) -> float:
 	var f: Array = FELT[what]
 	if not lv is LivingValley or slot != _slot(lv):
 		return f[0]
 	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
-	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) else f[0]
+	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) or TownSavedFor.felt(lv, slot, what) else f[0]
 
 
 func _unfound_left(lv: Node) -> bool:
@@ -2338,6 +2367,8 @@ func _rumour(lv: Node, rid: String, text: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	if String(_open.get("type", "")) == "moment":      # (a row taken has emptied _open before: this is Esc)
+		moments.put_away()
 	_open = {}
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
@@ -2396,8 +2427,10 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
+	var den_poi := String(wn.rec(id).get("poi", ""))
+	var moment := PlaceMoments.card_line(den_poi, store(lv).places.get(id, {})) if is_instance_valid(bodies) and bodies.rows.has(id) else ""
 	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "",
-		"body": (WildPlaces.fill(String(w.get(body_key, "{sign}")), vars) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, String(wn.rec(id).get("poi", "")), day)).strip_edges(),
+		"body": (WildPlaces.fill(String(w.get(body_key, "{sign}")), vars) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, den_poi, day)).strip_edges() + ("\n" + moment if moment != "" else ""),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	if ValleyHuntingLaw.of(lv) != null:
 		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
@@ -2609,7 +2642,7 @@ func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
 
 
 ## A driven-off pack lies low: the valley's own wolves break off and do not start on anyone who walks by until the
-## pause is over (they still answer a blow); nor while a great story's meeting stands open beside the den (ValleyStories.keeps_peace). Read from the den's state every tick, so a save and a load keep it.
+## pause is over (they still answer a blow); nor while a great story's meeting stands open beside the den (ValleyStories.keeps_peace), or a place's moment keeps the peace there (PlaceMoments). Read from the den's state every tick, so a save and a load keep it.
 func _calm_pack(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"set_wolves_lie_low"):
@@ -2617,7 +2650,7 @@ func _calm_pack(lv: Node) -> void:
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep"))
-				or ValleyStories.keeps_peace(lv, pos_of(lv, id)))
+				or ValleyStories.keeps_peace(lv, pos_of(lv, id)) or moments.keeps_peace(pos_of(lv, id)))
 			if ce.has_method(&"set_wolves_wary"):
 				ce.call(&"set_wolves_wary", _rests_now(lv), _lure_of(lv))
 

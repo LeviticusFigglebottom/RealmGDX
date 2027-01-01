@@ -354,6 +354,7 @@ func _run() -> void:
 		home_names.append(String((v.session.progression.companion_party.catalog[cid] as Dictionary).get("name", cid)))
 	await p.close_all()
 	await p.frames(120)
+	var hour0 := ValleyOrientation.visible_minute(v) % 1440
 	var home0 := await _survey()
 	_gate("VW0", not AwayTown.is_away(v) and (home0["waiting"] as Array).size() > 0 and not _of_home(home0).is_empty() and ValleyVillages.entry(v).is_empty(),
 		"at home the home town's people are met and no elder", "%d names, waiting %s, %d prompts" % [home_names.size(), str(home0["waiting"]), (home0["words"] as Dictionary).size()])
@@ -423,13 +424,21 @@ func _run() -> void:
 		"two towns: other people, other words", "%s / %s, shared %s | %s | %s" % [a.get("who"), b.get("who"), str(shared), String(a.get("trouble", "")).left(140), String(b.get("trouble", "")).left(140)])
 	await _take_road(0)
 	await p.frames(120)
+	# At the hour of the first look: whoever has a house of their own sleeps in it by night (ValleyHomes.sleeps_at_home).
+	var late: Array = (await _survey())["waiting"]
+	var came: String = p.clock_str()
+	var abed: Array = (home0["waiting"] as Array).filter(func(cid: String) -> bool: return ValleyHomes.sleeps_at_home(v, cid))
+	var up: Array = (home0["waiting"] as Array).filter(func(cid: String) -> bool: return cid not in abed)
+	ValleyLawLife.pass_minutes(v, posmod(hour0 - ValleyOrientation.visible_minute(v), 1440))
+	await p.frames(120)
 	var home1 := await _survey()
+	print("INFO VW7: he comes home at %s, waiting %s; at %s, the hour he left: %s; before %s" % [came, late, p.clock_str(), home1["waiting"], home0["waiting"]])
 	var back: Array[String] = []
 	for who: String in home0["people"]:
 		if not (who in home1["people"]):
 			back.append(who)
-	_gate("VW7", not AwayTown.is_away(v) and back.is_empty() and home1["waiting"] == home0["waiting"] and _villages().interact_candidates(v, Vector3(-33, 0, 6), Vector3.FORWARD).is_empty(),
-		"home again: its people are back in place and the elder is not", "missing %s, waiting %s" % [str(back), str(home1["waiting"])])
+	_gate("VW7", not AwayTown.is_away(v) and back.is_empty() and late == up and home1["waiting"] == home0["waiting"] and _villages().interact_candidates(v, Vector3(-33, 0, 6), Vector3.FORWARD).is_empty(),
+		"home again: at the hour he left its people are back in place, whoever is not in bed waits when he comes, and the elder is gone", "missing %s, waiting %s; when he came %s, in bed %s" % [str(back), str(home1["waiting"]), str(late), str(abed)])
 	# Two days go by (the clock run on by code; everything else by keys), then the first town again by the road.
 	ValleyLawLife.pass_minutes(v, 2 * 1440 - (p.tick() % 1440) + 8 * 60)
 	await p.frames(30)

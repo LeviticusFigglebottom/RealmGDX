@@ -53,6 +53,12 @@ func _front() -> Vector3:
 ## Five places before the pit with nothing on them, from the left. The same body gives the same five.
 func _places() -> Array[Vector3]:
 	var out: Array[Vector3] = []
+	for i in STAKES:                      # the body keeps five places clear, in newer countries
+		var h := hook("stake:%d" % i)
+		if not h.is_empty():
+			out.append(foot(h["pos"]))
+	if out.size() < STAKES:
+		out.clear()
 	for tight: bool in [true, false]:     # (should there not be five free ones, the rest stand where they can)
 		for q: Array in MAYBE:
 			if out.size() >= STAKES:

@@ -63,6 +63,14 @@ var _x := 0.0                     # where in OVER_* he is
 var _put := Vector3.INF
 var _own := Vector2.ZERO          # how far before his middle his right and his left ankle were as he stood there
 var _hit: Dictionary = {}
+const HIPS_SAT := Vector3(0.0, 8.5, -2.0)
+const HANDS_UP_S := 0.55
+const HANDS_S := 0.9              # s from his side to where they rest
+var _edge := Vector2(INF, INF)   # the table before him (SeatedArms)
+var _edge_known := false
+var _sat_s := 0.0
+var _rests := 0.0
+var _dt := 0.0
 var _let_go := false              # the key he came with is up: from now on a step is a step
 
 
@@ -157,11 +165,12 @@ func step(a: RigActor, dt: float) -> bool:
 	var struck := not is_same(_hit, a.last_hit)
 	_hit = a.last_hit
 	_t += dt
+	_dt = dt
 	if phase == GOES:
 		if asks or struck or a.is_down():
 			return false
 		return _walk(a, dt)
-	if phase != UP and (asks or struck or a.is_down() or a.sitting == &"" ):
+	if phase != UP and (asks or struck or a.is_down() or a.yielded or a.sitting == &"" ):
 		rise(a, struck or a.is_down(), a.move_dir if asks else Vector3.ZERO)
 	var u := clampf(_t / _long, 0.0, 1.0)
 	match phase:
@@ -346,6 +355,12 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 		return
 	var hip := (rig.rest[&"hips"] as Vector3).y + (rig.rest[&"upper_leg_l"] as Vector3).y      # (the thigh hangs on the hips)
 	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
+	if not _edge_known and phase != GOES and rig.is_inside_tree():
+		_edge_known = true
+		_edge = SeatedArms.edge_before(rig.get_world_3d().direct_space_state, at, yaw, [])
+	_sat_s += _dt
+	if phase != SITS:                      # (it hangs by its own weight while he bends, and does not stand off like a board)
+		pose[&"cloak_heavy"] = Vector3(sin(PI * clampf(_t / _long, 0.0, 1.0)), 0.0, 0.0)
 	pose[&"hips_offset"] = ho.lerp(Vector3(0.0, ((SEAT_VOX + 0.6) * RigActor.S / maxf(rig.scale.y, 0.01) - hip) / maxf(rig.leg_k, 0.01), -2.0 * RigActor.S / maxf(rig.leg_k, 0.01)), k)
 	var lean := deg_to_rad(24.0) * sin(PI * k)
 	pose[&"torso"] = (pose.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(lean, 0.0, 0.0)
@@ -353,6 +368,28 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	if _over and phase != SITS:
 		_legs_over(pose, rig)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
+	if phase == UP or k > 0.15:            # (who is only helped off a bench had his hands elsewhere)
+		_rests = move_toward(_rests, 0.0 if phase == UP else 1.0, _dt / (HANDS_UP_S if phase == UP else HANDS_S))
+	SeatedArms.lay(pose, _edge, _rests, _sat_s,
+		["r", "l"].filter(func(s: String) -> bool: return _loose(rig, s)), ["r", "l"].filter(func(s: String) -> bool: return _girt(rig, s)), _risen(rig) if phase == UP else Vector3.INF)
+
+
+## Nothing in that hand: what is put away hangs at him, though it is still what he holds.
+static func _loose(rig: VoxelRig, side: String) -> bool:
+	var it := rig.held(StringName("weapon_" + side))
+	return it == null or it.has_meta(&"in_hand") or it.get_parent() != null and it.get_parent().name in [&"shield_back", &"buckler_belt"]
+
+
+## How far his hips are from where they were as he sat, in body voxels and his own axes.
+func _risen(rig: VoxelRig) -> Vector3:
+	var hips := (rig.bones[&"hips"] as Node3D).global_position - at
+	return Basis(Vector3.UP, yaw).inverse() * hips / (RigActor.S * maxf(rig.scale.y, 0.01)) - HIPS_SAT
+
+
+static func _girt(rig: VoxelRig, side: String) -> bool:
+	return (["stow_hip", "arms_hip"] if side == "l" else ["arms_hip_r"]).any(func(s: String) -> bool:
+		var at := rig.sockets.get(StringName(s)) as Node3D
+		return at != null and at.get_child_count() > 0)
 
 
 ## However high the seat: as he sits his legs are bent so far that his soles lie flat on the floor (the pose by itself holds them 4 cm over it).

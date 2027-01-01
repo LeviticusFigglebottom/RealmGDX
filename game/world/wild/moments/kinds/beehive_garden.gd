@@ -171,7 +171,7 @@ func near(dt: float, p: Vector3) -> void:
 			r.rotation.z = sin(time * 40.0) * 0.06 * maxf(1.0 - (time - _hum_from) / 4.0, 0.0)
 	if num("ribbons") == 0:
 		return
-	if pace() <= rule("fast_mps") or not _among(p):
+	if legs() <= rule("fast_mps") or not _among(p):
 		_fast = 0.0
 		return
 	_fast += dt

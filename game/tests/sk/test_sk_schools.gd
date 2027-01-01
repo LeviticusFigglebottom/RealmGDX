@@ -30,10 +30,11 @@ func _initialize() -> void:
 	_drill()
 	_saves()
 	_dark()
+	_road()
 	_words()
 	_hollow()
 	print("SK schools: %d/%d checks passed" % [checks - fails, checks])
-	quit(1 if fails > 0 or checks < 9 else 0)
+	quit(1 if fails > 0 or checks < 10 else 0)
 
 
 static func plant() -> void:
@@ -243,6 +244,46 @@ func _saves() -> void:
 	_gate("SC6", same and back and clean and kept, "a book keeps its teachers, and an older one its bytes", [same, back, clean, kept])
 
 
+## SC10: in a country without a city a master of Frost and Earth travels: always one, a week in each place that has an inn, the same person;
+## none where a city has its mages' house. PLANTED (planted_no_road): nobody teaches them.
+func _road() -> void:
+	var bad: Array = []
+	var stops := {}
+	for sd in SEEDS:
+		var trio: Array = range(3).map(func(k: int) -> Dictionary: return _place(sd + 1, "village" if k < 2 else "town", sd * 3 + k).merged({"residents": []}))
+		var inns := trio.filter(func(e: Dictionary) -> bool: return (e["businesses"] as Array).any(func(b: Dictionary) -> bool: return b["kind"] in ["inn", "tavern"])).size()
+		var seen := {}
+		var who := {}
+		for week in 3:
+			var on: Array = []
+			var all := TownSchools.plan_all(sd + 1, trio, {}, week * 7 + 3)
+			for p: Array in all.values():
+				on.append_array(p.filter(func(t: Dictionary) -> bool: return t["id"] == TownSchools.ROAD_ID))
+			if on.size() != int(inns > 0) or on.any(func(t: Dictionary) -> bool: return t["magic"] != ["cold", "earth"] or t["who"] == "" or t["house"] == ""):
+				bad.append([sd, week, on.size(), inns])
+			for t: Dictionary in on:
+				seen[t["sid"]] = true
+				who[t["who"]] = true
+		stops[sd] = seen.size()
+		if inns >= 2 and seen.size() < 2 or who.size() > 1:
+			bad.append([sd, "stays", seen.size(), who.size()])
+	var with_mages := 0
+	for sd2 in SEEDS:
+		var mages := false
+		var road := false
+		for p: Array in TownSchools.plan_all(sd2 + 1, [_place(sd2 + 1, "city", 1).merged({"residents": []}), _place(sd2 + 1, "village", 2).merged({"residents": []})]).values():
+			mages = mages or p.any(func(t: Dictionary) -> bool: return t["school"] == "mages")
+			road = road or p.any(func(t: Dictionary) -> bool: return t["id"] == TownSchools.ROAD_ID)
+		with_mages += int(mages)
+		if road == mages:
+			bad.append([sd2, "city's mages", mages, "road", road])
+	TownSchools.planted_no_road = true
+	var trio2: Array = range(3).map(func(k: int) -> Dictionary: return _place(1, "village", k).merged({"residents": []}))
+	var none := not TownSchools.plan_all(1, trio2).values().any(func(p: Array) -> bool: return p.any(func(t: Dictionary) -> bool: return (t["magic"] as Array).has("cold")))
+	TownSchools.planted_no_road = false
+	_gate("SC10", bad.is_empty() and with_mages > 0 and with_mages < SEEDS and none, "Frost and Earth are taught in every country: by a city's mages, else by a master who travels", [bad.slice(0, 4), stops, "cities with mages, of %d" % SEEDS, with_mages, "planted", none])
+
+
 func _dark() -> void:
 	var b := _book()
 	var t := _teacher({"id": "s1:pawnbroker", "skills": ["roguery"], "dark": true})
@@ -277,7 +318,7 @@ func _words() -> void:
 		if k != ".theme" and String((all[1] as Dictionary).get(k, "missing")) != String(all[0][k]) or String(all[0][k]) == "EMPTY":
 			bad.append("%s: %s, %s" % [k, all[0][k], (all[1] as Dictionary).get(k, "missing")])
 	var w := TownSchools.words()
-	for s: Dictionary in (TownSchools.rules()["schools"] as Array) + (TownSchools.rules()["hamlet"] as Array):
+	for s: Dictionary in (TownSchools.rules()["schools"] as Array) + (TownSchools.rules()["hamlet"] as Array) + [TownSchools.rules()["road"]]:
 		if not (w["schools"] as Dictionary).has(String(s["id"])):
 			bad.append("no words for %s" % s["id"])
 		for k2: String in (s["skills"] as Array) + (s.get("magic", []) as Array):

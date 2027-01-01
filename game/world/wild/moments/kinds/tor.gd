@@ -17,8 +17,11 @@ func ready() -> void:
 	var h := hook("act:ritual")
 	var from: Vector3 = h["pos"] if not h.is_empty() else at(0.0, 0.0)
 	_to = yaw + PI                         # away from him, over the drop
-	var p := from + Vector3(sin(_to), 0.0, cos(_to)) * 1.05      # on the seat itself: half a step on is the drop
-	_at = foot(Vector3(p.x, from.y + 1.0, p.z))
+	for far: float in [1.05, 0.85, 0.65, 0.45]:      # on the seat itself: half a step on is the drop, and some seats are narrow
+		var p := from + Vector3(sin(_to), 0.0, cos(_to)) * far
+		_at = foot(Vector3(p.x, from.y + 1.0, p.z))
+		if absf(_at.y - from.y) < 0.9:
+			break
 	thing(STONE, _at, _to, HALF, 1.3, func(c: PoiCanvas) -> void:
 		lump(c, "rubble", Vector3(0.0, 0.62, 0.0), Vector3(0.86, 0.6, 0.66), 0.25), true)
 	swing = 0.0

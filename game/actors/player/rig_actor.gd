@@ -821,6 +821,8 @@ func on_seat() -> bool:
 
 ## Where he stands, or would stand if he got up now: what a save writes.
 func stand_place() -> Vector3:
+	if is_riding() and carrier.has_method(&"stand_place"):      # borne through the air (the upward falls): what bears him knows the ground
+		return carrier.call(&"stand_place")
 	return bench.stand_place(self) if bench != null else global_position
 
 
@@ -1201,7 +1203,14 @@ func _line_step(dt: float) -> void:
 		velocity = out * 1.8 + Vector3.UP * 2.0
 		return
 	var was := l.s
+	var slid := l.slides
 	var ended := l.step(push, want_crouch, vitals.is_winded(), dt)
+	if l.caught and l.line.stuff != &"":
+		noise.emit(StringName("rung_%s" % l.line.stuff), global_position + Vector3.UP)
+	if l.slides != slid and ended == &"":
+		noise.emit(&"slide_on" if l.slides else &"slide_off", global_position)
+	elif slid and ended != &"":
+		l.slides = true                              # (`_leave_line` ends it)
 	vitals.spend(minf(vitals.stamina, (maxf(l.s - was, 0.0) * float(LineClimb.WIND[l.line.kind]) + float(LineClimb.HOLD_WIND[l.line.kind]) * dt) * (1.0 + l.kg / 45.0)))
 	var to := l.where()
 	if l.held() < 1.0:
@@ -1230,6 +1239,9 @@ func _line_step(dt: float) -> void:
 
 func _leave_line(how: StringName) -> void:
 	var c := on_line.line
+	if on_line.slides:
+		on_line.slides = false
+		noise.emit(&"slide_off", global_position)
 	_line_was = on_line
 	_line_fade = on_line.held()
 	on_line = null
@@ -1962,6 +1974,7 @@ func _animate(dt: float) -> void:
 	anim.saddle = saddle
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
+	anim.heading = rotation.y
 	_swim_look(dt)
 	anim.aim_pitch = aim_pitch
 	_aim_along(dt)
@@ -1970,6 +1983,7 @@ func _animate(dt: float) -> void:
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
 	_step_room()
+	anim.tired = 1.0 if vitals.is_winded() else smoothstep(0.45, 0.1, vitals.stamina / maxf(vitals.max_stamina, 1.0))
 	var pose := anim.evaluate(dt)
 	if work_pose != &"":
 		var trunk := (rig.bones[&"torso"] as Node3D).global_position
@@ -2556,11 +2570,11 @@ func _edge_roll() -> void:
 ## blade turns in the fist, as a haft does.
 func _blade_roll(sock: Node3D) -> void:
 	var ang := _planned_roll()
-	if is_nan(ang) or absf(ang) < 1e-5:
+	if is_nan(ang):
 		return
 	var hand := rig.bones[&"hand_r"] as Node3D
 	var axis := weapon.global_transform.basis.orthonormalized().y
-	var roll := _wrist_kept(hand, axis, ang)
+	var roll := _wrist_eased(hand, axis, ang)
 	slip_most = maxf(slip_most, absf(ang - roll))
 	_let_slip(ang - roll)
 	_wrist_roll(hand, sock, axis, roll)
@@ -2578,6 +2592,8 @@ func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void
 	var share := 1.0
 	var good := 0.0
 	var bad := 1.0
+	var best := -INF
+	var best_share := 0.0
 	for i in 8:
 		if i > 0:
 			up.transform = was[0]
@@ -2587,15 +2603,46 @@ func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void
 		var r := Transform3D(Basis(axis, roll * share), Vector3.ZERO)
 		hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
 		rig.arm_after_hand(&"_r")
-		if lo.global_basis.y.normalized().dot(hand.global_basis.y.normalized()) >= most:
+		var straight := lo.global_basis.y.normalized().dot(hand.global_basis.y.normalized())
+		var clear := not eased or _arm_in_body(up, lo, hand) <= ARM_IN_VOX
+		if straight > best:
+			best = straight
+			best_share = share
+		if straight >= most and clear:
 			if i == 0 or i == 7:
 				break
 			good = share
 		else:
 			bad = share
-		share = good if i == 6 else (good + bad) * 0.5
+		share = (good if best >= most or not eased else best_share) if i == 6 else (good + bad) * 0.5      # (none is sound: the least bent)
 	if share < 1.0:
 		_let_slip(roll * (1.0 - share))            # (taken back before the next pose, _face_turn: it was left, and blow by blow the blade lay further round)
+
+
+## How deep the line of the right arm (shoulder to elbow to wrist) lies in the body's box, in voxels; the first of it, at the
+## shoulder, is the joint. The elbow follows the hand's roll, and in the bastard longsword's heavy cut from the left it went in.
+const ARM_IN_VOX := 0.9           # (test_arm_clear allows 1.0)
+
+func _arm_in_body(up: Node3D, lo: Node3D, hand: Node3D) -> float:
+	var tm := rig.meshes.get(&"torso", null) as MeshInstance3D
+	if tm == null or tm.mesh == null:
+		return 0.0
+	var inv := tm.global_transform.affine_inverse()
+	var bb := tm.mesh.get_aabb()
+	var mid := bb.get_center()
+	var half := bb.size * 0.5
+	var vox := 0.0625 * rig.global_transform.basis.get_scale().y
+	var sh := up.global_position
+	var el := lo.global_position
+	var deep := 0.0
+	for i in 12:
+		var p := sh.lerp(el, float(i) / 5.0) if i < 6 else el.lerp(hand.global_position, float(i - 6) / 5.0)
+		if p.distance_to(sh) < 2.5 * vox:
+			continue
+		var q := (inv * p - mid).abs()
+		if q.x < half.x and q.y < half.y and q.z < half.z:
+			deep = maxf(deep, minf(half.x - q.x, minf(half.y - q.y, half.z - q.z)))
+	return deep / vox
 
 
 const PLAN_DT := 0.004
@@ -2733,6 +2780,33 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
+## The wrist's own part of a planned roll `ang` for a blade that may turn in the fist: _wrist_kept, and where the keyed pose has
+## the wrist beyond its limit, as far back as brings it within. The blade lies as planned either way (the grip gives the rest):
+## with that, and with the least bent share when none is sound (_wrist_roll), the bastard longsword's cut from the left is within
+## it: it kept the keyed wrist, 118 degrees.
+func _wrist_eased(hand: Node3D, axis: Vector3, ang: float) -> float:
+	var kept := _wrist_kept(hand, axis, ang)
+	var c0 := style.clip(fsm.clip)
+	var a0 := float(c0.active[0])
+	var a1 := float(c0.active[1])
+	var w := smoothstep(a0 * 0.3, a0, fsm.clip_t) * (1.0 - smoothstep(a1, lerpf(a1, float(c0.length), 0.6), fsm.clip_t))      # (as _planned_roll)
+	if not eased or w <= 0.0:
+		return kept
+	var fore := (rig.bones[&"lower_arm_r"] as Node3D).global_basis.y.normalized()
+	var hy := hand.global_basis.y.normalized()
+	var fp := fore - axis * fore.dot(axis)
+	var hp := hy - axis * hy.dot(axis)
+	var r := fp.length() * hp.length()
+	if r < 1e-4:
+		return kept
+	var t0 := fp.signed_angle_to(hp, axis)
+	var c := (cos(deg_to_rad(EDGE_WRIST_DEG)) - fore.dot(axis) * hy.dot(axis)) / r
+	var room := acos(clampf(c, -1.0, 1.0))
+	var free := signf(t0) * room - t0 if absf(t0) > room else clampf(t0 + ang, -room, room) - t0
+	return lerpf(kept, free, w)
+
+
+static var eased := true        # (test_hand_grip keyed=1 and cut_frames.gd old=1 set false: the wrist as the keys have it)
 var poses_made := 0             # how often, for test_swing_cost
 
 

@@ -835,6 +835,13 @@ func _shift() -> void:
 	for i in 480:
 		pv.tick(1.0 / 60.0, f)
 	_check(pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"own_work").is_empty(), "planted: at the world's origin, 33 m off, he hears none of it")
+	for row: Array in [["work:field_till", "pe_tool_hoe", 6], ["work:field_water", "pe_tool_pour", 2], ["work:no_such", "", 0]]:
+		pv.said.clear()
+		pv.hear(String(row[0]), Vector3.INF)
+		for i in 480:
+			pv.tick(1.0 / 60.0, f)
+		var got := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"own_work")
+		_check(got.size() == int(row[2]) and got.all(func(r: Dictionary) -> bool: return String(r["base"]) == String(row[1])), "%s: %d strokes%s" % [row[0], got.size(), " (planted: a work nobody wrote down)" if int(row[2]) == 0 else ""])
 	bank.body_fn = ground
 	bank.unbridge_material_audio(ma)
 	f.pos = Vector3.ZERO

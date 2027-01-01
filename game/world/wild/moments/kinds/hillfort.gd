@@ -35,6 +35,9 @@ func _outward() -> float:
 
 ## Beside the way's end along the bank, on that side where the bank goes on level.
 func _basket_at() -> Vector3:
+	var iron := hook("beacon")            # the fort's own basket, in countries whose bodies have one
+	if not iron.is_empty():
+		return foot(iron["pos"]) if _own_foot(iron["pos"]) else iron["pos"]
 	var v := view()
 	var o := _outward()
 	var best := v
@@ -45,6 +48,11 @@ func _basket_at() -> Vector3:
 			least = absf(p.y - v.y)
 			best = p
 	return best
+
+
+## Is what one would stand on there the crest, and not the iron's own rim?
+func _own_foot(p: Vector3) -> bool:
+	return absf(foot(p).y - p.y) < 0.6
 
 
 func beside() -> Vector3:                 # where whoever came stands: a step back from the basket, inside
@@ -108,6 +116,19 @@ func _iron() -> void:
 		n = int(rule("need"))
 	elif ended() != 0:
 		n = 0
+	if not hook("beacon").is_empty():      # there the iron stands already: only what lies in it, and the fire
+		thing("basket", _basket + Vector3(0.0, 2.1, 0.0), _outward(), Vector2(0.6, 0.6), 1.6, func(c: PoiCanvas) -> void:
+			for q in n:
+				c.fill("deadwood", c.cx - 2, c.gy + q * 2, c.cz - 1 + q % 2, c.cx + 2, c.gy + 1 + q * 2, c.cz + q % 2)
+			if n == 0:
+				c.fill("dark", c.cx - 1, c.gy, c.cz - 1, c.cx + 1, c.gy, c.cz + 1)
+			if burning():
+				c.flame(Vector3(0.0, 0.6, 0.0), 0.8), false, n + (10 if burning() else 0) + (20 if full else 0) + 40)
+		if burning():
+			lamp("blaze", _basket + Vector3(0.0, 2.9, 0.0), "ember", 3.4, 16.0)
+		else:
+			gone("blaze")
+		return
 	thing("basket", _basket, _outward(), Vector2(0.6, 0.6), 2.2, func(c: PoiCanvas) -> void:
 		c.fill("iron", c.cx, c.gy, c.cz, c.cx, c.gy + 7, c.cz)      # theme-lint: ok (a palette role, or this place's own names)
 		for q in 6:

@@ -125,3 +125,13 @@ def test_kit_brings_a_story_and_a_kind_of_dungeon(tmp_path):
     write(p, doc)
     code, text, _ = run([str(kit), "--strict"], tmp_path, "bad")
     assert code != 0 and "pitch" in text, text
+
+
+def test_kit_brings_a_kind_of_beast(tmp_path):
+    """Its row, its way of living, its lair, its body and the land it lives in; a beast without its body is told of (planted)."""
+    code, text, _ = run([KIT, "--strict"], tmp_path)
+    assert code == 0 and "creatures/smoulderback.json" in text and "smoulder_bed" in text and "heath_smoulderer" in text, text
+    kit = copy_kit(tmp_path)
+    (kit / "data" / "creatures" / "smoulderback.json").unlink()
+    code, text, _ = run([str(kit), "--strict"], tmp_path, "bodiless")
+    assert code != 0 and "nobody will ever meet it" in text, text

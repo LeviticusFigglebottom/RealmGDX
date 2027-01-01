@@ -8,6 +8,7 @@ extends SceneTree
 ##   BB7  round every `dig` the ground is bare and level for 0.9 m, in every state: the earth there is the player's spade's
 ##   BB5  each state is seen, and each thing that befell it (searched, tended, burnt ...); the measure of blood too
 ##   BB6  on its own lands triangles, palette and time stay in the contract's bounds
+##   BB8  the same three as its great moment leaves it (marks `mo_...`, world/wild/moments): the village that has got up, the bed without its ship
 ##   BBx  planted: each of these checks catches the fault it is there for
 ## KINDS=a,b picks kinds. Exit code = failures.
 ## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd
@@ -19,11 +20,11 @@ const FACTS := {
 	"shipwreck": {"tall": [6.5, 11.9], "hooks": ["act:search", "act:view", "act:read", "inside", "dig", "person:salvager"], "states": ["abandoned", "occupied", "ruined"],
 		"befell": ["robbed", "tended", "burnt"], "lands": [["hearthfolk", "coastal_cliffs"], ["fenfolk", "salt_marsh"], ["canopy_kin", "archipelago"]]},
 	"drowned_village": {"tall": [8.5, 14.4], "hooks": ["act:search", "act:view", "act:read", "inside", "bell", "person:fisher"], "states": ["abandoned", "occupied", "ruined"],
-		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "lakeland"], ["imperial", "river_delta"], ["canopy_kin", "mangrove"], ["hearthfolk", "salt_marsh"]]},
+		"befell": ["robbed", "tended", "burnt", "mo_up", "mo_told"], "blood": false, "lands": [["fenfolk", "lakeland"], ["imperial", "river_delta"], ["canopy_kin", "mangrove"], ["hearthfolk", "salt_marsh"]]},
 	"bandit_camp": {"tall": [7.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "person:lookout", "person:leader", "person:outlaw", "beast:horse"], "states": ["occupied", "abandoned", "ruined"],
 		"befell": ["cleared", "burnt"], "lands": [["hearthfolk", "mixed_forest"], ["clanfolk", "highland_moor"], ["wellfolk", "redrock_canyon"], ["steppe_riders", "badlands"]]},
 	"frozen_ship": {"tall": [5.0, 10.9], "hooks": ["act:search", "act:view", "act:read", "inside", "dig"], "states": ["abandoned", "ruined"],
-		"befell": ["robbed", "tended", "burnt"], "lands": [["fjordfolk", "glacier"], ["fjordfolk", "taiga"], ["steppe_riders", "tundra"]]},
+		"befell": ["robbed", "tended", "burnt", "mo_up", "mo_went", "mo_home", "mo_sit"], "lands": [["fjordfolk", "glacier"], ["fjordfolk", "taiga"], ["steppe_riders", "tundra"]]},
 	"stilt_village_ruin": {"tall": [6.0, 11.7], "hooks": ["act:search", "act:view", "act:read", "inside", "person:fisher"], "states": ["abandoned", "occupied", "ruined"],
 		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "fen"], ["canopy_kin", "mangrove"]]},
 	"sand_swallowed_caravan": {"tall": [3.0, 8.4], "hooks": ["act:search", "act:view", "act:read", "dig"], "states": ["abandoned", "ruined"],
@@ -407,6 +408,17 @@ func _run() -> void:
 		_ok("BB3", bad["BB3"].is_empty(), "%s: nothing hangs in the air" % kind, bad["BB3"])
 		_ok("BB4", bad["BB4"].is_empty(), "%s: he walks to all it offers and out again" % kind, bad["BB4"])
 		_ok("BB7", bad["BB7"].is_empty(), "%s: bare ground where one may dig" % kind, bad["BB7"])
+		var after: Array = []
+		for u: String in (f["befell"] as Array).filter(func(x: String) -> bool: return x.begins_with("mo_")):
+			for sd: int in SEEDS:
+				var m2 := _grow(kind, sd, 0, states[0], u)
+				var hang2 := _hanging(m2["all"], m2["land"], water_of(kind))
+				var w2 := _walk(m2["canvas"], m2["land"], level)
+				var far2 := _out_of_reach(m2["canvas"], (f["hooks"] as Array).filter(func(x: String) -> bool: return not x.begins_with("person")), w2["seen"])
+				if int(hang2[0]) > 0 or not far2.is_empty() or not (w2["held"] as Array).is_empty():
+					after.append([sd, u, hang2, far2, (w2["held"] as Array).size()])
+		if (f["befell"] as Array).any(func(x: String) -> bool: return x.begins_with("mo_")):
+			_ok("BB8", after.is_empty(), "%s: as its moment leaves it nothing hangs, and he comes to all of it" % kind, after)
 		var un := _unseen(kind, f)
 		_ok("BB5", un.is_empty(), "%s: what befell it is seen" % kind, un)
 		_ok("BB6", bad["BB6"].is_empty(), "%s: in its budget (near, far, walls, ms)" % kind, "%s %s" % [most, bad["BB6"]])

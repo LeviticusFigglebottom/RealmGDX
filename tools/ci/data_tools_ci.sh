@@ -41,7 +41,7 @@
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21c) land_lint tests + check        whoever names a land or a climate to the player asks LandOf
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
-#       dll_lint tests + check           the Windows voxel libraries were built from this tree's gdx/src
+#       dll_lint tests + check           the Windows libraries were built from this tree's own sources (voxel, chronicle, figure)
 #       shader_lint tests + check        every shader with its includes opened: nothing defined twice (no headless run compiles one)
 #       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
@@ -348,7 +348,7 @@ gate "land_lint check (one voice for the land)"                   $PY -I -B tool
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
 gate "dll_lint tests"                                             pytest_suite tools/dll_lint/tests
-gate "dll_lint check (the Windows library is of this tree's gdx/src)" $PY -I -B tools/dll_lint/dll_lint.py
+gate "dll_lint check (the Windows libraries are of this tree's sources)" $PY -I -B tools/dll_lint/dll_lint.py
 gate "shader_lint tests"                                          pytest_suite tools/shader_lint/tests
 gate "shader_lint check (nothing twice in one shader)"          $PY -I -B tools/shader_lint/shader_lint.py
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
@@ -371,6 +371,8 @@ gate "chronicle_balance tests"                                    pytest_suite t
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
 gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
 gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
+gate "place voices: nine planted faults (cloud Y)"                   $PY -I -B tools/moments/voices_check.py --self-test
+gate "place voices: every row whole"                              $PY -I -B tools/moments/voices_check.py
 gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
 gate "l10n key_usage (B9: every en_ui key used or allow-listed)"   $PY -I -B tools/l10n_lint/key_usage.py --json "$OUT/l10n_key_usage.json"
 gate "l10n literal_lint (A79: no new player words in code)"         $PY -I -B tools/l10n_lint/literal_lint.py check

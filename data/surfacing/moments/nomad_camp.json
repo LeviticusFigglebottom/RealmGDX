@@ -1,0 +1,77 @@
+{
+ "doc": "The nomad camp: do as the dog does. He goes the `round` (each tale its own), waits wait_s at each station; the guest goes it after him in the same order. Then he may sit, and is asked one question with two answers (one, other).",
+ "round": ["mare", "door", "fire", "felt"], "cues": {"mare": "horse_nicker_1", "fire": "pe_tool_pour_1", "door": "pe_door_knock_1", "felt": "pe_step_cloth_common_1", "slip": "horse_snort_1"}, "wait_s": 2.2, "dog_mps": 2.4, "lost_m": 40.0,
+ "said": "People say that they never tell you what you have done wrong. They only look at the sky.",
+ "words": {
+  "dog": "Look at the old dog", "dog_again": "Look at the old dog again", "sit": "Sit down on the felt",
+  "do_mare": "Greet the old mare", "do_door": "Knock at the painted door, and stay outside", "do_fire": "Pour a little on the ground by the fire", "do_felt": "Sit down on the felt",
+  "shows": "He is old, and rust red, and he has watched a great many guests. He gets up with a sigh, looks at you, and goes. It seems that you are meant to watch.",
+  "shows_again": "The old dog sighs more loudly than he need. Once more, then, from the beginning.",
+  "dog_mare": "He goes to the horse lines and puts his nose to the oldest mare's. Hers first.",
+  "dog_door": "At the painted door he stands and wags, and sets no foot on the sill.",
+  "dog_fire": "By the fire he stops, and drips from his beard on the ground, and looks almost devout.",
+  "dog_felt": "On the red felt he sits, very straight, with his back to nobody.",
+  "your_turn": "He lies down again and closes one eye. The other is on you. Everybody else is looking at the sky.",
+  "did_mare": "She breathes into your collar. Somebody behind you stops talking.",
+  "did_door": "You knock and stay where you are. From inside comes a sound like a laugh that has been told to be quiet.",
+  "did_fire": "It hisses. A small girl nods, and is pulled back by the plait.",
+  "did_felt": "You sit, with your back to nobody.",
+  "slip": "Nobody says anything. They look at the sky, all of them, as if there were something on it. The dog has put his paw over his nose.",
+  "ask_title": "A guest",
+  "ask_text": "There is milk in your hand before you have thought of it. They ask no more than one question, the old woman says, and one may lie, but the milk will turn. Everyone leans forward a little. \"Who waits for you?\"",
+  "one": "Say a name", "other": "\"Nobody.\""
+ },
+ "ends": [
+  {"id": "one", "title": "A name",
+   "text": "You say it. It is quite some time since you said it aloud. The old woman says it after you, to have it right, and then it goes round the fire, each of them says it once, the small girl twice. \"Good,\" says the old woman. \"Now there are eleven of us who would know her if she came by.\" The milk is sweet to the bottom.",
+   "win": {"item": "red_felt_strip", "count": 1, "boon": "guest_right", "boon_days": 8},
+   "after": "A cushion with a white mark lies by their fire. It is yours. In the evening they say a name there that they have from you.",
+   "heard": "The horse people were in to trade, and they asked after somebody. By name. I said, never heard of her. \"She may come by,\" they said. \"If she does, there is milk.\""},
+  {"id": "other", "title": "Nobody",
+   "text": "They look at the milk. It does not turn. That seems to be worse, for the old woman gets up, which takes her some time, and goes to the tent, and comes back with a cushion. \"Then somebody has to,\" she says. She beats the dust out of it as if it had done something. \"We are here in spring and in autumn. If you are late, we shall be angry.\"",
+   "win": {"item": "red_felt_strip", "count": 1, "boon": "humble_heart", "boon_days": 8},
+   "after": "A cushion with a white mark lies by their fire. Nobody else sits on it. If you are late, they are angry.",
+   "heard": "They've kept a place free, the horse people, on the windless side. I went to sit there and a girl of six told me that it was taken. By whom? \"By somebody who's late,\" she says."}
+ ],
+ "tales": [
+  {},
+  {"round": ["door", "fire", "mare", "felt"],
+   "said": "People say that two sisters in that camp have not spoken for a year, and that there is a foal in it.",
+   "words": {
+    "ask_text": "There is milk in your hand before you have thought of it. Two women sit down before you, one on each side, and each looks past the other. There is a foal. It was found between their two mares after a storm, and both mares have milk. \"A guest has no cousins,\" says the old woman. \"You say it. Whose?\" The foal has its head in your sleeve.",
+    "one": "\"Whoever lets go of it first, when it cries.\"", "other": "\"It is mine, then. I lend it to you both.\""},
+   "ends": {
+    "one": {"title": "Whoever lets go",
+     "text": "They know that story, it turns out. Everybody knows that story. Both of them let go at once, and stand there with their hands in the air, and the foal, which nobody is holding any longer, falls over. The younger begins to laugh. The elder says that this is not funny at all, and then she has to sit down as well. It is the first thing that she has said to her sister since the storm.",
+     "win": {"item": "foal_bell", "count": 1, "boon": "guest_right", "boon_days": 8},
+     "after": "A cushion with a white mark lies by their fire. The foal goes from one mare to the other, and is getting very fat.",
+     "heard": "The two sisters from the horse people have been in, arm in arm, buying one bridle. *One*. And they wanted it with two names on it."},
+    "other": {"title": "Lent",
+     "text": "It is very quiet. Then the old woman begins to shake, and you think that she is ill, but she is laughing, and has no breath for it. \"He has a horse,\" she says. \"He has been here for as long as it takes to boil milk, and he has a *horse*.\" The sisters look at each other for the first time in a year, over your head, and it is plain that they are of one mind about you.",
+     "win": {"item": "foal_bell", "count": 1, "boon": "small_wish", "boon_days": 8},
+     "after": "A cushion with a white mark lies by their fire. The foal is yours. They have it on loan, and it is not to be spoken of in front of the foal.",
+     "heard": "You're the one with the horse! The one that you haven't got! They tell it at every market. They do your face, too."}}},
+  {"round": ["fire", "mare", "felt", "door"],
+   "said": "People say that there is a child in that camp that has no name yet, and that they are waiting for somebody.",
+   "words": {
+    "dog_door": "Last of all he goes to the painted door, and stands and wags, and looks round to see whether you have understood.",
+    "ask_text": "There is milk in your hand before you have thought of it, and then a child, eight days old, wrapped like a loaf. \"The first guest who comes in properly gives the name,\" says the old woman. \"He is the fifth guest since.\" She does not say anything about the other four. They all look at you, and so does the child, with an expression of great patience.",
+    "one": "Give him a name out of your own house", "other": "Give him the name of the dog"},
+   "ends": {
+    "one": {"title": "Out of your own house",
+     "text": "You say it, and tell them who had it before, and what he was like. You have not thought of it for years, how he used to hold a door with his foot. They want to know everything. Did he sing? Badly? Good. When you have done, the old woman bends down and says it to the child's ear, so that he shall hear it before anyone else does, and he holds his foot out, straight, against her arm, as if there were a door.",
+     "win": {"item": "red_felt_strip", "count": 1, "boon": "ancestors_nod", "boon_days": 8},
+     "after": "A cushion with a white mark lies by their fire. There is a child there with a name out of your house. He is said to hold doors with his foot.",
+     "heard": "The horse people have a baby with them with a name from nowhere near here. I asked what it means. \"It means somebody who sang badly,\" they said, and were as proud as anything."},
+    "other": {"title": "The one with manners",
+     "text": "You ask what the dog is called. There is a pause. \"Khulan,\" says the old woman slowly. \"He was my grandfather's dog's grandson.\" You say that he seemed to be the one here who knew how to behave. The old dog, by the door, has lifted his head. There is another pause, and then a kind of roar, and somebody beats you on the back until the milk is gone. The dog comes and lies down by the child, and there he stays.",
+     "win": {"item": "dogs_collar_ring", "count": 1, "boon": "fair_meeting", "boon_days": 8},
+     "after": "A cushion with a white mark lies by their fire. When they call \"Khulan!\" two come, one on four legs and one on his way to two.",
+     "heard": "They've named their baby after the *dog*. Some guest's idea! And the grandmother told me, quite seriously, that it was that or a man who'd put his boots on the felt."}}}
+ ],
+ "items": {
+  "red_felt_strip": {"name": "a strip of red felt with a white mark", "desc": "The same mark is on a cushion somewhere on the grass. It moves twice a year.", "value": 12},
+  "foal_bell": {"name": "a foal's bell", "desc": "So that one hears it at night, and knows which side of the camp it is on.", "value": 10},
+  "dogs_collar_ring": {"name": "a ring from an old dog's collar", "desc": "Worn thin on one side by guests' fingers. He knew how to behave.", "value": 9}
+ }
+}

@@ -19,7 +19,7 @@ extends RefCounted
 ##   "country": false           the open country beyond the valley is not this theme's: the valley stands alone
 ##   "offers": ["talk:*", ...]  the interact key offers only what one of these patterns names (InteractPick candidate
 ##            ids; the old uses are "act:<name>"; "!pattern" takes one back; the talk panel's lines and rows and the
-##            notices ask as "line:<kind>", "talk_row:<id>", "notice:<kind>", New Journey's parts as "new_journey:<experience|origin>", its rules as "rule:<key>"). A thing nobody has made right for the theme is then not offered.
+##            notices ask as "line:<kind>", "talk_row:<id>", "notice:<kind>", New Journey's parts as "new_journey:<experience|origin|world>", its rules as "rule:<key>"). A thing nobody has made right for the theme is then not offered.
 ##   "keys": ["move_*", ...]    the only input actions the theme's world answers (ThemeKeyGate)
 ##   "systems": ["traffic", ...]   the systems of the walked town that run (`runs(name)`); the rest stay quiet
 ##

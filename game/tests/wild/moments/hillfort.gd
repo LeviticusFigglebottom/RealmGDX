@@ -2,6 +2,8 @@ extends RefCounted
 ## The fire on the hill: two bundles at once lie on the ground again, one bundle is a flash and gone, three burn; a light answers, and in the
 ## morning somebody stands by the basket and is asked to stay.
 const END := "stays"
+const END_2 := "home"
+const PICK_2 := {"stay": "home"}
 const HOUR := 20.0
 const FIRST := "wood"
 

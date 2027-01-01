@@ -13,6 +13,7 @@ const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const FieldWall := preload("res://world/grammar/field_wall.gd")
@@ -31,6 +32,7 @@ func _init() -> void:
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.settle_roles()              # here, before the workers share it
 
 
 # ------------------------------------------------------------------ pen
@@ -51,6 +53,8 @@ class Pen:
 	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
 	var sd := 0
+	var shown: VoxelVolume = null       # what is drawn, when it is less than `vol`: the body stays, `fine` is seen in its place
+	var fine: RefCounted = null         # FineCraft: joiner's work finer than a voxel
 
 	func _init(p: VoxelPalette, sx: int, sy: int, sz: int, seed_v: int) -> void:
 		pal = p
@@ -226,14 +230,22 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
-## Marks in the meshes what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there.
+## Told of every volume marked, on the thread that marks it (tests/test_one_mark.gd); nobody else sets it.
+static var mark_watch := Callable()      # op_lint: static ok, set by a test alone before anything is marked
+
+
+## Marks what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there in the meshes made after it.
+## It WRITES the volume: whoever owns the volume calls it once, when it is grown and before anything meshes it. Never from the tasks of a
+## group that share it: eleven workers marking the title's village at once broke the heap (30 Dec).
 static func mark_cover(vol: VoxelVolume) -> void:
+	if mark_watch.is_valid():
+		mark_watch.call(vol)
 	if vol.has_method(&"mark_cover"):
 		vol.call(&"mark_cover")
 
 
+## Reads the volume only, so any number of threads may mesh one volume. The owner has marked it (mark_cover).
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
-	mark_cover(vol)
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
@@ -244,8 +256,8 @@ var surfaces_only := false
 
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	mark_cover(vol)
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		mark_cover(vol)
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 
@@ -295,7 +307,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
+	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
@@ -305,8 +317,13 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
 		_add_fine(p, made)
+	if is_instance_valid(p.fine):
+		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
+		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
+		made["cast"] = p.fine.call(&"caster")
+		made["panes"] = p.fine.get(&"panes")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	if not p.waters.is_empty():
 		made["waters"] = p.waters.map(func(w: Dictionary) -> Dictionary:
 			var moved := w.duplicate(true)
@@ -355,15 +372,17 @@ func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	_add_surface(made, arr)
 
 
-## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
-static func _add_surface(made: Dictionary, arr: Array) -> void:
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if `lit` says so, or, not told, if the first one does.
+static func _add_surface(made: Dictionary, arr: Array, lit: int = -1) -> void:
 	if made.has("surfaces"):
 		var surfs: Array = made["surfaces"]
-		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		surfs.append([arr, lit == 1 if lit >= 0 else (not surfs.is_empty() and bool(surfs[0][1]))])
 		return
 	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	if mesh.get_surface_count() > 1:
+	if lit >= 0:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if lit == 1 else "")
+	elif mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
@@ -2999,6 +3018,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 			if d <= 3.2:
 				p.vol.fill_box(at, at + Vector3i(wid + 5, 0, 0), oak)
 	var off := Vector3(-float(wid + 6) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+	mark_cover(p.vol)
 	return mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 
@@ -3255,6 +3275,8 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
 	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
+	if fitted:
+		FlagonLook.dress(p, TAVERN_TABLES)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two

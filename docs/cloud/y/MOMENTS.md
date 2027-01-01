@@ -119,3 +119,47 @@ By keys from a New Journey: walked up to, done wrong once, done right, F5 and F9
 | natural arch | the hour follows the game's sun and the arch's own turn, so it can fall at noon |
 
 **What NATURE's bodies would do better, in the order I would build it:** the great spruce, its neighbour and a place for them at the woodcutters' camp; the cage as a part that turns, with a hook at the post's foot; the floodgate's wheel as a part, a pond that empties, and steps where the land lies low; five clear places for stakes at the plague pit (tub, barrow and heaps crowd the front); a beacon basket on the hillfort's crest; hooks for rail, judge's place and worn boards at the execution square; a bog with nobody in it; the waterhole without its two deer once the truce is broken; the mammoth graveyard without living mammoths by night; a pale coat for stag and mammoth.
+
+# The kinds he meets most often (30 December, second session; `claude/cloud-y-great`)
+
+WORLDGEN counted 112 places in eight new countries. Chosen by how often a kind stands there, out of those that had no moment. Each is worked in a way none of the first twenty is.
+
+| kind | in how many of 8 | he remembers | how it is worked | the three tales | what stays |
+|---|---|---|---|---|---|
+| hermit | 8 | "I followed his goat." | keep six or seven steps behind her: nearer she bolts, farther she waits | thirty-one unopened letters; eighteen carved people, one with his back turned; a second hermit who is quite alone | a second stool |
+| oracle | 7 | "She said what I would do, and I tried not to." | the prophecy is small and exact; it comes true or it does not, by his doing | her ring in his hand; fifty paces without standing still; the man who will dig his grave | the ring in the bowl or on the stone; a stone where he stood; leeks |
+| standing stones | 6 | "One of them only moves when you don't look." | count three times, then lead it home backwards | the youngest stone; the dancer with half a tune; the one who ran | the stone by the way in, or out in the land |
+| gallows hill | 5 | "I ran, and was in time, for once." | by night from the last-words place: hoofs, a fall, a drum; there and back before it stops | the refusal; the brother's letter; the hangman's bill. Read what is written, or what ought to be | the paper on a post |
+| nomad camp | 4 | "Their dog has better manners than I." | the dog goes a round of four stations; the same round after him | who waits for you; whose foal; the child's name | his cushion by the fire |
+| windmill | 4 | "I stopped the sails, and the whole valley came with cake." | the brake, by ear: just short of the top is joy, just past it mourning | a daughter; the dead rival; the reeve and the pigs | a wreath by the brake |
+| elder tree | 4 | "I planted a horseshoe." | out of the shade, tied the next day, a tree the day after | an acorn; a horseshoe; a wooden bird | the young tree, for good |
+| shepherd | 2 | "Six went out and seven came in." | walk behind the flock, not at it; then let them past one by one | an old wolf; the tanner's boy; the ewe who died in the snow | seven in the fold, or six |
+
+**New in the engine:** `way_out` and `way_cost` (a dry, even, open way out into the land, asked of the ground and of the walls), `cue` (a sound its file names), `host_of`, `many`, `bear`, `body_marks`, `live_m`, `seen_m`.
+
+**What bodies, beasts and sound would do better:** the windmill's sails and brake as they are read here (its own sails obey the moment already); a black goat's own coat (now a tint); a horse that falls; a rope brake one sees move; one standing stone of the body's own make, so that the walking one is no stranger among them; a wolf that walks like a sheep.
+
+# Twelve more (30 December, evening; `claude/cloud-y-next`)
+
+| kind | he remembers | how it is worked | the three tales | what stays |
+|---|---|---|---|---|
+| slot canyon | "I rode a door out of the canyon." | hand on the rock till it hums, then on to the door before the water comes; of two things that float up he can catch one | cradle or chest; pig or hat; coffin or cross | the door at the mouth, with what he caught |
+| toll bridge | "I minded the bar and said nothing, and they told me everything." | whoever is looked at in silence admits more, and pays a copper for each thing; looked at too long he goes home | the king leaving; nineteen years of burnt soup; the keeper in a false beard | a slate under the board |
+| obsidian quarry | "Through the blade I saw who was not there." | go round the block till it winks, and strike from there; three good blows | the old knapper at nineteen; the one inside the wall; the one behind one's back | the flakes in a row |
+| mausoleum row | "Somebody lives in number four." | a light flees in slippers from gate to gate; chain them one by one, then knock | the schoolmaster; the man in the wrong tomb; the sexton's wife | a mat, and a light in the evenings |
+| plague village | "They have talked through the doors all this time." | carry a word from door to door; who lives where one only hears | they stay in for the others' sake; a wedding; the reeve who asks whether it was right | the doors open, or lights before them |
+| charcoal burners | "I kept the clamp, and he slept." | yellow smoke wants a sod, white the pole; six times, on the right side, in time | thirty years without a night's sleep; the wooden horse; the dead lad who knows where it breaks next | a bed, a likeness, a stool on one leg |
+| ruined tower | "I walked up a stair of birds." | at dusk, standing still: a crow settles on the next step that is not there, and there it bears | the girl waiting to be called; the stargazer one step short; the lord who knocked his stair away | the stair in the air, or its last step |
+| hot spring | "One cannot lie in that water." | they ask what is in his purse and how much he has brought to an end, and the game knows; at a lie it boils | the driver who no longer sees; the box that goes to and fro; the toll-keeper without his hat | a peg of his own |
+| caravanserai | "I told them about a goat, and by the gate it was a dragon." | what he says goes round the court from mouth to mouth and grows; stand where it goes next and set it right, or let it grow | a goat on a roof; a blue cap, and a wife who has waited seven years; a dead pigeon in a well | a chalk drawing by the gate |
+| troll bridge | "The answer was my own shadow." | the riddle's answer is not said but laid on the stone | his shadow; silence, while the voice does all it can; seven steps | what lay there, or two hats |
+| leper colony | "I played ball over that wall for an hour." | throw to the straw hat, run to where it comes down, five in a row | the girl with nobody to play with; Corvin of the Seven Balls; the husband on the road every Sunday | chalk strokes, worn grass, the ball |
+| hunting lodge | "I was the stag." | three ribbons out of the land with five hounds on his own track, which puzzles them where it crosses itself | the man in the cage; the old hound who waits; the hind who ran beside him | antlers on a board with his name |
+| dragon's bones | "A dead dragon took me for her egg." | by night in the warm soot a heart beats and ribs close; out only while it beats, a step in the pause and one is put back | the fifth egg; her spent hoard; the knight who had gone for bread | the ribs closed round what he left, or open for good |
+| shipwreck | "I drew a bolt sixty years ago." | turn the ship's half-hour glass: while the sand runs it is the day she struck, and somebody knocks behind one of three doors | the orphan with the fifteenth bowl; the prisoner; the captain's mother | who was drowned and is not, or walks out today |
+| cliff dwellings | "I followed one hand up the walls, and somebody let the ladder down." | a child's hand by the door, found again among strangers' hands, which hold on | the one who stayed to sweep; the one who led the raiders away; the thirty-first with six fingers | the ladder down, or up |
+| mushroom hollow | "I trod on the baker." | a town as high as one's boot, two rings of houses, a thing to carry to its square | whether he is somebody or the weather; the tenant's mother; the peace of the two walls | the houses he broke, mended crooked |
+| termite cathedral | "I fed a hill until it told me a story backwards." | warm pebbles laid on their road just before they come home; what went in first comes out last | a murder that was a birth; two who think the hill writes to them; things he has not lost yet | what he gave back, or told |
+| bone pit | "I rolled in it, and they took me for one of theirs." | an old hound's four signs, to be answered as a hound would | a wooden leg; a lost dog's collar; a saint's knee | what she has kept, or given |
+
+**50 and three:** 53 of the 88 kinds have a moment. The other 35 are the fifteen mouths of dungeons (their worth lies below, lane DB) and twenty I had judged at 13 or more, which have something of their own to do already.

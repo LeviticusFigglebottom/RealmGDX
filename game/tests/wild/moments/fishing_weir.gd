@@ -1,6 +1,8 @@
 extends RefCounted
 ## Grandmother: he snatches at a false nod and is in the river; he stirs and she is gone; he waits for the float to go under, and lets her go.
 const END := "freed"
+const END_2 := "sold"
+const PICK_2 := {"free": "sell"}
 const WAY := [[0.0, 9.0], [0.0, 4.8]]      # the walk's own steps
 
 
@@ -44,3 +46,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("back") and not m.has_thing("float")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.has_thing("hat") and not m.has_thing("back") and not m.has_thing("float")

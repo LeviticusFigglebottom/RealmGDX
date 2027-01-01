@@ -10,8 +10,8 @@ extends RefCounted
 const DIR := "surfacing/moments/"
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 const LIVE_M := 95.0
-const DROP_M := 120.0
-const LIVE_MOST := 3
+const DROP_MORE_M := 25.0
+const LIVE_MOST := 6                     # (three were too few at home: lodge, ring and shrine had them, and the den he stood at had none)
 const LOOK_S := 0.4
 const REACH_M := 1.7
 const TALE := "mo_tale"
@@ -87,6 +87,27 @@ static func end_of(doc: Dictionary, n: int, tale: int) -> Dictionary:
 	return r
 
 
+## How far off a kind lives.
+static func live_m(doc: Dictionary) -> float:
+	return float(doc.get("live_m", LIVE_M))
+
+
+## How far off what it sets down is still drawn: a ship out there is seen from further than he need be near (`seen_m`).
+static func seen_m(doc: Dictionary) -> float:
+	return maxf(live_m(doc), float(doc.get("seen_m", 0.0)))
+
+
+## What the place's body is to know of its moment: "mo_<name>" for each of the file's `shows` that is its end, or a number that is not 0.
+static func body_marks(kind: String, pst: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var doc := doc_of(kind)
+	var how := String(end_of(doc, int(pst.get(ENDED, 0)), int(pst.get(TALE, 0))).get("id", ""))
+	for k: String in doc.get("shows", []):
+		if k == how or int(pst.get(PlaceMoment.PRE + k, 0)) != 0:
+			out.append(PlaceMoment.PRE + k)
+	return out
+
+
 static func end_no(doc: Dictionary, how: String) -> int:
 	var ends: Array = doc.get("ends", [])
 	for i in ends.size():
@@ -142,6 +163,8 @@ func tick(p_lv: Node, dt: float) -> void:
 		var m: PlaceMoment = live[id]
 		m.time += dt
 		m.near(dt, at)
+		if not m._herds.is_empty() and pl.bodies.visuals:
+			_draw_herds(m, dt, at)
 	if carried.has("what"):                                  # (his kind tends it on the road: carry(pm, lv, dt))
 		script_of(String(carried.get("kind", "wayshrine"))).call(&"carry", self, p_lv, dt)
 	elif is_instance_valid(_hand):
@@ -152,21 +175,90 @@ func tick(p_lv: Node, dt: float) -> void:
 func _look(p_lv: Node, at: Vector3) -> void:
 	for id: String in live.keys():
 		var m: PlaceMoment = live[id]
-		var r: Dictionary = pl.bodies.rows.get(id, {})
-		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > DROP_M:
+		var r := row_of(id)
+		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not (built.has(id) or pl.bodies.is_up(id)) or PlaceMoment.flat(at, r["pos"]) > live_m(m.doc) + DROP_MORE_M:
 			drop(id)
-		elif absf(float(r["floor"]) - m.floor_y) > 0.05:         # its ground came, and it was set down anew
+		elif absf(float(r["floor"]) - m.floor_y) > 0.05 and (built.has(id) or _is_solid(id)):         # its ground came, and it was set down anew
 			_lie(m, r)
 			m.again()
 	if live.size() >= LIVE_MOST:
 		return
-	for id: String in pl.bodies.rows:
-		var r: Dictionary = pl.bodies.rows[id]
-		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > LIVE_M or not pl.bodies.is_settled(id):
+	var near_ones: Array = []
+	for id: String in pl.bodies.rows.keys() + built.keys():
+		var r := row_of(id)
+		if live.has(id) or doc_of(String(r["kind"])).is_empty():
 			continue
-		_begin(p_lv, id, r)
-		if live.size() >= LIVE_MOST:
-			return
+		var d := PlaceMoment.flat(at, r["pos"])
+		if d <= live_m(doc_of(String(r["kind"]))) and (_ground_is_in(p_lv, r) if built.has(id) else pl.bodies.is_settled(id) and _is_solid(id)):
+			near_ones.append([d, id])
+	near_ones.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))      # where many lie together, the one he stands at comes first
+	if not near_ones.is_empty():                             # one a look: what it sets down is drawn in this frame
+		_begin(p_lv, String(near_ones[0][1]), row_of(String(near_ones[0][1])))
+
+
+## The valley's own hand-built places (its shrine, its ring of stones) have no body of the contract, and are the first he meets. `built` of
+## _moments.json says of those that can carry a moment where their middle, front and things are; the others have none, and their card
+## promises none. id -> a row as the bodies have them, with its own `half`, `hooks` and `rules`.
+var built: Dictionary = {}
+
+
+func set_built(plan: Array, world_key: int, culture_at: Callable, biome_at: Callable) -> void:
+	built = {}
+	var how: Dictionary = common_doc().get("built", {})
+	for p: Dictionary in plan:
+		if not bool(p.get("anchor", false)) or not how.has(String(p["id"])):
+			continue
+		var id := String(p["id"])
+		var h: Dictionary = how[id]
+		var at: Vector3 = p["pos"]
+		var yaw := deg_to_rad(float(h["front_deg"]))
+		var mid := Vector2(at.x + float(h["mid"][0]), at.z + float(h["mid"][1]))
+		built[id] = {"id": id, "kind": String(p["poi"]), "pos": at, "floor": at.y, "lie": {"mid": mid, "yaw": yaw}, "seed": PoiBodyStand.seed_of(world_key, id), "row": p,
+			"half": Vector2(float(h["half"][0]), float(h["half"][1])), "hooks": h.get("hooks", {}), "rules": h.get("rules", {}),
+			"culture": String(culture_at.call(at.x, at.z)), "biome": String(biome_at.call(at.x, at.z))}
+
+
+func row_of(id: String) -> Dictionary:
+	return built[id] if built.has(id) else pl.bodies.rows.get(id, {})
+
+
+## Can a moment of its kind live at this place of the plan?
+func may_live(p: Dictionary) -> bool:
+	return built.has(String(p["id"])) if bool(p.get("anchor", false)) else PoiBody.stands(p)
+
+
+## The hooks of a place by name, a body's own or those the valley's own places are told to have.
+func hooks_at(id: String, name: String) -> Array:
+	if not built.has(id):
+		return pl.bodies.hooks_of(id, name)
+	var r: Dictionary = built[id]
+	var h: Array = (r["hooks"] as Dictionary).get(name, [])
+	if h.is_empty():
+		return []
+	var yaw := float(r["lie"]["yaw"])
+	var q: Vector2 = (r["lie"]["mid"] as Vector2) + PoiBody.turn(Vector2(float(h[0]), float(h[2])), yaw)
+	return [{"kind": name, "pos": Vector3(q.x, float(r["floor"]) + float(h[1]), q.y), "yaw": yaw}]
+
+
+static func _ground_is_in(p_lv: Node, r: Dictionary) -> bool:
+	var w: Variant = p_lv.get(&"world")
+	var at: Vector3 = r["pos"]
+	return not (w is Object and (w as Object).has_method(&"ground_live_at")) or bool((w as Object).call(&"ground_live_at", at.x, at.z))
+
+
+var _stood: Dictionary = {}               # place id -> [its body's node, the physics frame it was first seen in]
+
+## A body set down in this frame is no ground yet: a ray goes through it until physics has taken a step, and what a moment lays on a seat
+## would lie on the land below it. So it waits until the body has stood for two.
+func _is_solid(id: String) -> bool:
+	var n := pl.bodies.node_of(id)
+	var who := n.get_instance_id() if n != null else 0
+	var now := Engine.get_physics_frames()
+	var was: Array = _stood.get(id, [0, 0])
+	if int(was[0]) != who:
+		_stood[id] = [who, now]
+		return false
+	return now - int(was[1]) >= 2
 
 
 func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
@@ -176,10 +268,10 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	m.lv = p_lv
 	m.id = id
 	m.kind = kind
-	m.doc = doc_of(kind)
+	m.doc = doc_of(kind) if not r.has("rules") else doc_of(kind).merged(r["rules"], true)
 	var st: Dictionary = pl.store(p_lv).place(id)
 	if not st.has(TALE):
-		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list, kind)
+		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list), kind)
 	m.tale = int(st[TALE])
 	m.node = Node3D.new()
 	m.node.name = "Moment_" + kind
@@ -195,7 +287,7 @@ func _lie(m: PlaceMoment, r: Dictionary) -> void:
 	m.mid = r["lie"]["mid"]
 	m.yaw = float(r["lie"]["yaw"])
 	m.floor_y = float(r["floor"])
-	m.half = PoiBody.half_of(m.kind)
+	m.half = r["half"] if r.has("half") else PoiBody.half_of(m.kind)
 
 
 ## How many places of this kind have a tale already: the next one's number.
@@ -208,12 +300,16 @@ static func next_tale(places: Dictionary, plan: Array, kind: String) -> int:
 
 
 func drop(id: String) -> void:
+	if not live.has(id):
+		return
 	var m: PlaceMoment = live[id]
 	live.erase(id)
 	if _asking == m:
 		_asking = null
 	for k: String in m._things.keys():                       # its walls at once: after a load the same thing is set down in the same frame
 		m.gone(k)
+	for k: String in m._herds.keys():
+		m.no_host(k)
 	if is_instance_valid(m.folks):
 		m.folks.clear()
 	if is_instance_valid(m.node):
@@ -230,6 +326,20 @@ func clear() -> void:
 	beacons.clear()
 
 
+const FIRE_M := 6.0                       # so near a moment's fire he stands at it
+const PEACE_M := 160.0                    # a pack at home so near is of that wood
+
+
+## Does he stand at a fire that some moment keeps?
+func at_a_fire(p: Vector3) -> bool:
+	return live.values().any(func(m: PlaceMoment) -> bool: return m.fire().is_finite() and PlaceMoment.flat(m.fire(), p) <= FIRE_M)
+
+
+## Does a moment keep the peace round `p` just now?
+func keeps_peace(p: Vector3) -> bool:
+	return live.values().any(func(m: PlaceMoment) -> bool: return PlaceMoment.flat(p, m.over(0.0, 0.0, 0.0)) <= PEACE_M and m.peace())
+
+
 # ------------------------------------------------------------------ lights that are seen from afar
 
 ## The beacon of a place, if it ended with one: {role, y_m, m}, {} for none.
@@ -241,8 +351,8 @@ func beacon_of(p_lv: Node, id: String, kind: String) -> Dictionary:
 ## A place that ended with a light has it by night, seen over the land from as far as its row says; as large to the eye at 600 m as at 60.
 func _tend_beacons(p_lv: Node, at: Vector3) -> void:
 	var dark := ValleyPlaces.darkness(ValleyPlaces.hour(p_lv))
-	for id: String in pl.bodies.rows:
-		var r: Dictionary = pl.bodies.rows[id]
+	for id: String in pl.bodies.rows.keys() + built.keys():
+		var r := row_of(id)
 		var b := beacon_of(p_lv, id, String(r["kind"]))
 		if b.is_empty():
 			continue
@@ -303,6 +413,11 @@ func open_card(m: PlaceMoment, title: String, text: String, rows: Array) -> void
 	_asking = m
 	pl.open_moment(m.lv, m.id, {"title": title, "subtitle": "", "body": text, "facts": [], "choices": rows.map(func(r: Dictionary) -> Dictionary:
 		return {"id": String(r["id"]), "text": String(r["text"]), "hint": String(r.get("hint", "")), "enabled": bool(r.get("enabled", true))}), "show_hints": true})
+
+
+## That card was put away with no row taken (Esc): whoever waited for the answer goes on. Without this the stone never walked again.
+func put_away() -> void:
+	_asking = null
 
 
 ## A row of that card was taken. The card is closed first; the moment may open another.
@@ -404,7 +519,7 @@ func sound(cue: String, p: Vector3, db: float, pitch: float, far: float) -> void
 
 ## The shades of the land and people a place lies in.
 func _style(m: PlaceMoment) -> Dictionary:
-	var r: Dictionary = pl.bodies.rows[m.id]
+	var r := row_of(m.id)
 	var key := "%s|%s" % [r["culture"], r["biome"]]
 	if not _styles.has(key):
 		_styles[key] = PoiStyle.make(String(r["culture"]), String(r["biome"]))
@@ -423,7 +538,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var shown: bool = pl.bodies.visuals
 	if not shown and not solid and not prove:
 		return n
-	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int((pl.bodies.rows[m.id] as Dictionary)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
+	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int(row_of(m.id)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
 	draw.call(c)
 	c.clear_border()
 	if prove:
@@ -437,8 +552,8 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
 	if shown:
 		var mats: Array = pl.bodies._mats()
-		PoiBodyStand._meshes(n, made, mats[0], mats[1], LIVE_M)
-		Green.stand(n, c.plants, c.ribbons, mats[2], shown, LIVE_M, false)      # the woods' own trees, and no walls: a moment's tree comes down
+		PoiBodyStand._meshes(n, made, mats[0], mats[1], seen_m(m.doc))
+		Green.stand(n, c.plants, c.ribbons, mats[2], shown, seen_m(m.doc), false)      # the woods' own trees, and no walls: a moment's tree comes down
 		for f: Dictionary in c.flames:
 			var fl := VoxelFlame.new()
 			fl.size = float(f["size"])
@@ -453,3 +568,58 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 			b.add_child(cs)
 		n.add_child(b)
 	return n
+
+
+## The one form of a `many`: a MultiMesh of `n`, an empty one without a display.
+func shape_many(m: PlaceMoment, name: String, n: int, half_m: Vector2, high: float, draw: Callable) -> Node3D:
+	var one := shape(m, name, half_m, high, draw, false)
+	var near := one.get_node_or_null(^"Near") as MeshInstance3D
+	var out := MultiMeshInstance3D.new()
+	out.name = name
+	if near != null:
+		var mesh := near.mesh as ArrayMesh
+		for si in mesh.get_surface_count():
+			mesh.surface_set_material(si, near.get_surface_override_material(si))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = n
+		out.multimesh = mm
+		out.visibility_range_end = seen_m(m.doc)
+	one.free()
+	return out
+
+
+func _draw_herds(m: PlaceMoment, dt: float, eye: Vector3) -> void:
+	for name: String in m._herds:
+		var h: Dictionary = m._herds[name]
+		var rows: Array = h["rows"]
+		if h["crowd"] == null:
+			if not CreatureLibrary.has(String(h["species"])):
+				continue
+			var made := CreatureCrowd.make("Herd_" + name, String(h["species"]), [], rows.size())
+			m.node.add_child(made)
+			made.global_transform = Transform3D.IDENTITY
+			h["crowd"] = made
+		var crowd: CreatureCrowd = h["crowd"]
+		crowd.begin()
+		for r: Dictionary in rows:
+			var p: Vector3 = r["pos"]
+			if not bool(r.get("shown", true)) or p.distance_to(eye) > float(h["seen"]):
+				r.erase("_at")                                       # comes back where it is then, not at a run
+				continue
+			if not r.has("_play"):
+				r["_play"] = CreatureCrowd.Play.new()
+				(r["_play"] as CreatureCrowd.Play).phase = fposmod(p.x * 0.37 + p.z * 0.21, 1.0)
+			var step: Vector3 = p - (r.get("_at", p) as Vector3)
+			r["_at"] = p
+			step.y = 0.0
+			var metres := step.length() if step.length() < 2.0 else 0.0
+			r["_mps"] = lerpf(float(r.get("_mps", 0.0)), metres / maxf(dt, 0.001), minf(1.0, dt * 10.0))
+			var mps := float(r["_mps"])
+			var clip := String(r.get("clip", "stand"))
+			if mps > 0.25:
+				clip = "gallop" if mps > 7.0 and crowd.has_clip("gallop") else ("canter" if mps > 4.5 and crowd.has_clip("canter") else ("run" if mps > 2.6 and crowd.has_clip("run") else "walk"))
+			crowd.advance(r["_play"], clip if crowd.has_clip(clip) else "stand", dt, metres)
+			crowd.add(Transform3D(Basis(Vector3.UP, float(r["yaw"])).scaled(Vector3.ONE * float(r.get("scale", 1.0))), p), r["_play"], int(r.get("coat", 0)) % maxi(1, crowd.model.coats.size()), r.get("tint", Color.WHITE))
+		crowd.finish()

@@ -353,6 +353,9 @@ func _ensure_ui() -> void:
 ## The page `sid`, built now if it is not yet (null for an unknown id).
 func _scr(sid: StringName, opening := false) -> Control:
 	if _screens.has(sid):
+		if _undressed.erase(sid):
+			_apply_skin_one(sid)
+			_floor_dirty = true
 		_fill_held(sid, opening)
 		return _screens[sid] as Control
 	if not SCREEN_TYPES.has(sid):
@@ -421,7 +424,7 @@ func build_first() -> void:
 ## opening builds one. True when every page is built.
 func prebuild_step() -> bool:
 	for sid: StringName in PREBUILD_ORDER:
-		if _screens.has(sid):
+		if _screens.has(sid) or not ThemeTown.offers("page:" + String(sid)):      # B5: a page the theme's town has not is never opened
 			continue
 		if not _pre_made.has(sid):
 			var t := Time.get_ticks_usec()
@@ -433,7 +436,7 @@ func prebuild_step() -> bool:
 		else:
 			_scr(sid)
 		return false
-	if not _book_ahead and _screens.has(&"journal"):
+	if not _book_ahead and _screens.has(&"journal") and ThemeTown.offers("page:journal.chronicle"):
 		_book_ahead = true
 		journal_screen.get_chronicle_summary()          # the last piece: the book behind the journal's chronicle tab
 		return false
@@ -517,6 +520,9 @@ func _fill_held(sid: StringName, opening := false) -> void:
 		page.call(&"refresh")
 
 
+var _undressed := {}               # pages built and closed whose dress is of the place he was in before
+## Tests only: closed pages are dressed on the spot, as before.
+static var planted_dress_at_once := false
 var _held := {}                    # page -> key -> what fills it when it is next asked for
 ## Tests only: closed pages are filled on the spot, as before.
 static var planted_fill_at_once := false
@@ -542,6 +548,8 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 					chronicle_screen.set_settlement(site)
 				open_screen(&"chronicle")
 			)
+		&"map":
+			(scr as MapScreen).close_asked.connect(close)
 		&"crafting":
 			(scr as CraftingScreen).item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
 				if _screens.has(&"inventory"):
@@ -849,7 +857,7 @@ func set_culture_context(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
-	_apply_all_skins()
+	_apply_all_skins(true)
 
 
 func open_screen(screen_id: StringName) -> bool:
@@ -867,6 +875,7 @@ func open_screen(screen_id: StringName) -> bool:
 	_restore_page_theme(screen_id)
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
+	_give_room()
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
@@ -1210,12 +1219,19 @@ func _format_tab_text(spec: Dictionary) -> String:
 	return "%s [%s]" % [String(spec["label"]), _resolved_hotkey_label(spec)]
 
 
-func _apply_all_skins() -> void:
+## `closed_wait`: a page nobody looks at is dressed when it is next asked for (_scr). At each door and each wake all ten were
+## dressed again in one frame. The journal is not left out: the closed window wears its skin (_sync_host_skin_to_active).
+func _apply_all_skins(closed_wait := false) -> void:
 	if not _ui_built:
 		return
 	for sid: StringName in SCREEN_ORDER:
-		if _screens.has(sid):
-			_apply_skin_one(sid)
+		if not _screens.has(sid):
+			continue
+		if closed_wait and not planted_dress_at_once and sid != &"journal" and not (_open and _active_screen_id == sid):
+			_undressed[sid] = true
+			continue
+		_undressed.erase(sid)
+		_apply_skin_one(sid)
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
@@ -1372,6 +1388,12 @@ func _sync_host_skin_to_active() -> void:
 	skin_updated.emit(player_slot, sid, active_skin_id)
 
 
+## The whole country on the map has the window to itself (map_screen.gd wants_window); every other page keeps title and tabs.
+func _give_room() -> void:
+	var scr := _screens.get(_active_screen_id, null) as Control
+	_win.give_page_all(scr != null and scr.has_method(&"wants_window") and bool(scr.call(&"wants_window")))
+
+
 func _sync_window_titles() -> void:
 	if _win == null:
 		return
@@ -1455,6 +1477,7 @@ func _process(dt: float) -> void:
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
+	_give_room()
 	_fit_page_height(_floor_dirty)
 	if _floor_dirty:
 		_floor_dirty = false

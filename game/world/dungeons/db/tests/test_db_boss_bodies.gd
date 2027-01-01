@@ -238,8 +238,15 @@ func _run() -> void:
 	_ok("BB5", int(low.low.phase) == 1 and int(low.low.wound_up) > 0 and int(low.his.phase) == 1 and int(low.his.wound_up) > 0, "and in a low hall the fight goes on into its phases")
 	# BB3
 	_stand()
+	var own_figure: Variant = bl.boss_rec().get("figure", "")
+	var has_face := MonsterLook.clips(String(own_figure)).has("signature")      # the lords' bodies have faces now: he is asked in a body that has none
+	bl.boss_rec()["figure"] = "brown_bear"
 	var plain := _new_phase(1.0)
 	var was_kind := String(plain.kind)
+	bl.boss_rec()["figure"] = own_figure
+	if has_face:
+		_stand()
+		_ok("BB3", String(_new_phase(1.0).kind) == "" and bl.turns_until > 0.0, "his own body has one, and turns it instead (%s)" % own_figure)
 	var f := Faces.new()
 	DbBossLive.faces = f
 	_stand()

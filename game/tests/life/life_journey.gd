@@ -168,6 +168,16 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 				return true
 		var who := v.interact_target()
 		print("  no word of the rest at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
+		if String(who.get("id", "")).ends_with("kin:caller"):     # one who has called him asks until he is heard: he hears him out, and puts it off
+			Input.parse_input_event(action_event(&"interact", true))
+			await tree.physics_frame
+			await tree.physics_frame
+			Input.parse_input_event(action_event(&"interact", false))
+			for _f in 10:
+				await tree.process_frame
+			press_card(v, "leave")
+			for _f in 240:
+				await tree.process_frame
 		for _f in 60:
 			await tree.process_frame
 	return false
@@ -297,7 +307,7 @@ static func press_card(v: LivingValley, id: String) -> bool:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
 		return false
-	for i in 12:
+	for i in (card.call(&"choice_ids") as PackedStringArray).size():      # however many it has: a shop's card in Belorgard has fourteen now
 		var b: Button = card.call(&"choice_button_at", i) as Button
 		if b != null and String(b.get_meta(&"choice_id", "")) == id:
 			if b.disabled:

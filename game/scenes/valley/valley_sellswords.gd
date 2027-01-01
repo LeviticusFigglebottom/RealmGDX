@@ -223,7 +223,7 @@ func near_captain() -> bool:
 	var cp := captain_pos()
 	var reach := float((SellswordContract.doc().get("camp", {}) as Dictionary).get("reach_m", 2.4))
 	var d := Vector2(a.global_position.x - cp.x, a.global_position.z - cp.z).length()
-	return d <= reach and not company().is_empty() and not ValleyKeyGate.yields(host, d, "soldiers")   # cloud Z: one press, one owner
+	return d <= reach and not company().is_empty() and not ValleyKeyGate.yields(host, d, "soldiers", false, ValleyKeyGate.looks_at(host, cp))   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:

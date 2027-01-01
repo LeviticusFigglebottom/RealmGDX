@@ -342,3 +342,23 @@ func _test_labels() -> void:
 			all_ok = false
 			print("    %.2f -> %s (want %s)" % [h, AtmosphereRigT.time_of_day_label_for_hour(h), String(want[h])])
 	_ok("LABEL", all_ok, "the label follows the hour with the banner's existing wording (12 hours checked)", "ok=%s" % str(all_ok))
+	# The banner itself, under the place's name: starlight and a high sun are for a clear sky.
+	var place := _Place.new()
+	place.atmosphere_rig = _new_rig()
+	var hud := ValleyHUD.new()
+	place.add_child(hud)
+	var said := {}
+	for st: String in ["clear"] + ValleyHUD.SKIES:
+		for h: float in [0.0, 12.5]:
+			place.atmosphere_rig.apply_snapshot(_midnight_tick_snapshot(400, st), {"apply_shader_globals": false})
+			place.atmosphere_rig.set_hour(h)
+			said["%s %s" % [st, h]] = hud._banner_time_of_day(null)
+	var lies: Array = said.keys().filter(func(k: String) -> bool: return not k.begins_with("clear") and (said[k] in ["Starlit Night", "High Sun"] or String(said[k]).contains("valley.hud")))
+	_ok("SKY", lies.is_empty() and said["clear 0.0"] == "Starlit Night" and said["clear 12.5"] == "High Sun" and said["rain 0.0"] == "Night, rain" and said["storm 12.5"] == "Midday, storm",
+		"in rain and under cloud the banner names the hour and the weather, and no stars", str(said))
+	_free_rig(place.atmosphere_rig)
+	place.free()
+
+
+class _Place extends Node:
+	var atmosphere_rig: AtmosphereRig

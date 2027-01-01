@@ -80,7 +80,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.tufts(c, mc.x, mc.y, r * 1.05, 90, "ground", 3, up)
 	_crown(c, mc, spec)
 	var gp := Vector2(side * 1.9, zf + 1.5)
-	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"))
+	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"), D.used(spec, "mo_seen"))
 	_file(c, side, zf, D.wear(spec), D.used(spec, "read"))
 	var row := c.rrange(-0.5, 0.9)
 	for q2 in c.rint(0, 5):
@@ -220,7 +220,7 @@ static func _strip(c: PoiCanvas, at: Vector3, ln: int, role: String) -> void:
 
 ## The stone guardian: a broad figure on a sunk plinth, both hands at a cup before its belly, a belt with a long knife, a
 ## braid down its back, and a face the weather has taken.
-static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false) -> void:
+static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false, face := false) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
@@ -241,6 +241,11 @@ static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false
 	# The head: a blank oval under a cap with a rolled brim.
 	c.fill_id(body, i - 3, g + sh + 3, k - 2, i + 2, g + n - 2, k + 2)
 	c.fill_id(body, i - 2, g + sh + 2, k - 1, i + 1, g + n - 2, k + 3)
+	if face:                                                # washed (its moment, "mo_seen"): two eyes under one brow, a nose, a mouth that is about to say something
+		c.fill("dark", i - 2, g + n - 4, k + 3, i - 2, g + n - 4, k + 3)
+		c.fill("dark", i + 1, g + n - 4, k + 3, i + 1, g + n - 4, k + 3)
+		c.fill("stone2", i - 1, g + n - 5, k + 3, i, g + n - 4, k + 4)
+		c.fill("dark", i - 1, g + sh + 2, k + 3, i, g + sh + 2, k + 3)
 	c.fill("stone2", i - 3, g + n - 1, k - 2, i + 2, g + n - 1, k + 3)
 	c.fill("stone2", i - 2, g + n, k - 1, i + 1, g + n, k + 2)
 	c.fill("stone2", i - 1, g + n + 1, k, i, g + n + 1, k + 1)

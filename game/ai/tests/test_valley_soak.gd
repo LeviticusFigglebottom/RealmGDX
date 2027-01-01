@@ -131,6 +131,13 @@ func _run() -> void:
 							at = a.pos + Vector3(2.0, 0.0, 2.0)
 							break
 					lv.world.teleport_player(lv.player_actor, Vector3(at.x, lv.world.ground_y_at(at.x, at.z) + 0.4, at.z))
+		if phase == "wolves":
+			# By day in a calm world the pack starts on nobody (cloud Y, 25 December): it fought only when his first cut happened to land.
+			# This row is about a fight, so the rest is called off, as test_wolves_wary WW5 does.
+			var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+			if pl != null:
+				pl._rests = ["%d:%d:%d" % [lv.session.get_instance_id(), ValleyPlaces.today(lv), int(ValleyPlaces.hour(lv) * 2.0)], false]
+			ce.call(&"set_wolves_wary", false)
 		# In a fight the hero takes four-second turns: swinging, parrying, dodging, holding his guard.
 		var want_guard := false
 		if phase == "bandits" or phase == "wolves":

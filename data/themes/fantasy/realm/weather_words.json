@@ -28,6 +28,10 @@
       "any": ["Swallows fly low today.", "Smell that? Rain.", "Rain {when}, I'd say.", "Rooks are going home."],
       "old": ["My knee says rain.", "Rain {when}. Mark me."]
     },
+    "sleet": {
+      "any": ["Sleet {when}. Get under a roof.", "It'll come down half ice.", "Raw, isn't it? That's sleet."],
+      "old": ["My knee says sleet.", "Sleet {when}. Mark me."]
+    },
     "storm": {
       "any": ["The rooks went home early.", "Sky's stacking up.", "Cattle are restless.", "Storm {when}, I'd say."],
       "old": ["My knee says storm.", "Storm {when}. Mark me."]
@@ -67,6 +71,7 @@
     "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though.", "Cloud {when}, {hours}. It'll look worse than it is.", "It dulls over {when}, {hours}. Good weather for digging."],
     "fog": ["The wind's dying. Fog {when}, {hours}. Keep to the road then.", "Fog {when}, {hours}. You won't see the gate from the well."],
     "rain": ["Rain {when}, {hours}. The swallows are down low already.", "It'll rain {when}, {hours}. Get your washing in.", "You'll want a hood {when}, {hours}. It's coming up from the river.", "Rain {when}, {hours}. The cows have lain down, and they're not often wrong.", "Wet {when}, {hours}. I've put the buckets under the thatch already.", "I make it rain {when}, {hours}. My hay's in, so I don't mind.", "There's rain in that wind. I'd say {when}, {hours}.", "Rain {when}, {hours}. My bread won't rise, and that's how I know.", "It'll come down {when}, {hours}. The smoke's lying flat.", "Rain {when}, and plenty. I'd look for it {hours}.", "The well's gone cloudy. Rain {when}, {hours}.", "Wet boots {when}, for anyone out. It starts {hours}.", "Rain {when}, {hours}. The cat's washing behind her ears.", "The hills look near enough to touch, so it's rain {when}, {hours}.", "I'd be home by then: rain {when}, {hours}.", "It'll patter {when}, {hours}. Good sleeping weather.", "The gnats are biting. Rain {when}, {hours}.", "Rain {when}, {hours}. The beans will be glad of it."],
+    "sleet": ["Sleet {when}, {hours}. Get under a roof. It wets you like rain and chills you like snow.", "Rain {when}, {hours}, and it'll come down half ice. I'd sooner have snow.", "Sleet {when}, {hours}. No coat keeps that out for long."],
     "storm": ["Storm {when}, {hours}. The rooks have gone home. Do the same.", "There's thunder in it. Storm {when}, {hours}. Don't be under a tree."],
     "snow": ["Snow {when}, {hours}. You can smell it.", "It'll snow {when}, {hours}. See to your boots."],
     "blizzard": ["A white wind {when}, {hours}. People die in those. Be indoors.", "Blizzard {when}, {hours}. If you must travel, go now or not at all."],
@@ -78,6 +83,7 @@
     "overcast": ["Grey, and it'll stay grey. Nothing falling, not for half a day.", "It'll sit there and sulk. No rain for half a day."],
     "fog": ["This fog's settled in. Half a day of it yet, or more."],
     "rain": ["It's set in. Rain for half a day yet, or more.", "More of the same. Wet for half a day and maybe longer."],
+    "sleet": ["Sleet, and more of it: half a day yet. Stay under a roof, and dry what you have on."],
     "storm": ["It isn't done. Half a day more of this, or longer. Stay in."],
     "snow": ["It'll go on snowing. Half a day yet, or more."],
     "blizzard": ["It has half a day in it yet, or more. Stay by a fire."],
@@ -146,6 +152,7 @@
     "says_ahead": "As for the {0} ahead: {1}",
     "coming": {
       "rain": "Swallows hunt low over the grass. Rain {0}.",
+      "sleet": "Sleet on the way, {0}. Get under a roof.",
       "storm": "The birds have gone to ground, and the cloud piles up. Thunder {0}.",
       "fog": "The wind has dropped and the far hills are going grey. Fog {0}.",
       "snow": "There is a ring round the sun, and the air smells of iron. Snow {0}.",

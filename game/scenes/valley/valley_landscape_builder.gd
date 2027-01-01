@@ -1289,8 +1289,14 @@ func _register_tavern_entry(st: Dictionary, gy: float) -> void:
 		"out_dir": Vector3(od.x, 0.0, od.y), "yaw_out": atan2(-od.x, -od.y),
 		"door_width": TAVERN_DOOR_W, "door_height": TAVERN_DOOR_H,
 		"floor_y": floor_y, "loft_y": gy + TAVERN_LOFT_Y,
-		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "rot": rot,
+		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "top_y": gy + TAVERN_LOFT_Y + 3.0, "rot": rot,
 	}
+
+
+## The rooms of this landscape one can walk into, for RoomSight (their walls, and what can be looked through: the door
+## stands open, the panes are solid).
+func walled_rooms() -> Array:
+	return [] if tavern_entry.is_empty() else [tavern_entry]
 
 
 ## True when `p` (a hero's feet) is inside the Flagon's taproom walls, either floor.

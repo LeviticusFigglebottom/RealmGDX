@@ -67,6 +67,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var o := D.Frame.new(e, f.at, f.b)
 	c.take(0.0, 5.0, 2.4, 6.0)
 	_floe(c, e, spec, f.at.x, way, gone)
+	if D.used(spec, "mo_up") or D.used(spec, "mo_went"):
+		_bed(c, f, l, great(spec))
+		D.settle(c, e, gone)
+		return
 	var salt := c.seed_v
 	var holes := func(u: float, h: float, side: float) -> bool:
 		return h > 0.45 and VoxelVolume.value_noise(floorf(u * 14.0), float(int(h * 5.0)) * 1.9 + side * 30.0, salt) < (gone - 0.45) * 0.9
@@ -91,6 +95,26 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.scorch(c, 0.5)
 		D.scorch(e, 0.55)
 	D.settle(c, e, gone)
+
+
+## Where she lay, when she has gone (world/wild/moments/kinds/frozen_ship.gd): the shape of a hull in the ice, dark, and nothing in it. What was
+## done aboard her has its place there, on the ground.
+static func _bed(c: PoiCanvas, f: D.Frame, l: D.Lines, big := false) -> void:
+	for q in 61:
+		var u := lerpf(-0.97, 0.97, float(q) / 60.0)
+		var a := f.w(l.at(u, 0.7, 1.0))
+		var b := f.w(l.at(u, 0.7, -1.0))
+		D.box(c, "dark", a.x - 0.2, 0.0, minf(a.z, b.z) + 0.2, a.x + 0.2, 0.06, maxf(a.z, b.z) - 0.2)
+		for p: Vector3 in [a, b]:
+			D.box(c, "ice" if q % 3 != 0 else "deep", p.x - 0.2, 0.0, p.z - 0.15, p.x + 0.2, 0.12, p.z + 0.15)
+	var aft := ABOARD * l.ln * 0.5
+	var told: Array = [["way", aft + 0.1, 0.0], ["inside", -0.6, 0.0], ["act:search", aft - 0.35, 0.0]]
+	if big:
+		told = [["way", WAIST * l.ln * 0.5 + 0.1, 0.0], ["inside", 5.0, 0.0], ["act:search", l.at(-0.74, 0.9, 1.0).z + 1.25, 0.0], ["stern", -l.ln * 0.5, 0.0], ["bow", l.ln * 0.5, 0.0]]
+	for h: Array in told:
+		var p2 := f.w(Vector3(0.0, 0.0, float(h[1])))
+		c.hook(String(h[0]), Vector3(p2.x, 0.0, p2.z), float(h[2]))
+	c.hook("act:read", Vector3(1.7 if f.at.x > 0.0 else -1.7, 0.0, 7.4), PI)
 
 
 ## The ice about her: slabs thrown up on edge along both sides, plates lying flat, the look-out slab, a cold light.
@@ -212,12 +236,18 @@ static func _crew(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 				# A light for each of them.
 				o.box("lamp", Vector3(side * 0.7 - 0.07, ICE + 0.42, z - 0.07), Vector3(side * 0.7 + 0.07, ICE + 0.7, z + 0.07))
 			if c.r01() > 0.12 + gone * 0.2:
-				_rower(o, spec, Vector3(x, ICE + 0.42, z), side, q)
+				if D.used(spec, "mo_home"):                       # they were brought to land, each has his cairn
+					o.c.r01()                                    # (as many draws as for a man, from the same canvas: the rest of her stays as it was)
+				else:
+					_rower(o, spec, Vector3(x, ICE + 0.42, z), side, q)
 			if c.r01() > 0.1 + gone * 0.35:
 				var hand := Vector3(x, ICE + 1.02, z - 0.5)
 				var out := Vector3(side * (l.half(u, 1.0) + 2.6), l.rail(u) - 1.15, z - 1.2)
 				if absf(f.w(out).x) < 2.4 and f.w(out).z > 0.0:
 					out = out.lerp(hand, 0.5)                    # by the drift they stand short in the snow
+				if D.used(spec, "mo_sit"):                       # shipped: they lie inboard, along her side
+					hand = Vector3(side * (hw - 0.05), ICE + 1.0, z + 0.9)
+					out = Vector3(side * (hw - 0.1), ICE + 0.95, z - 1.0)
 				o.bar("timber", hand, out, 0.11)
 				o.box("plank", out - Vector3(0.12, 0.16, 0.2), out + Vector3(0.12, 0.16, 0.2))
 			var sh := l.at(u, 1.0, side) + Vector3(side * 0.12, -0.02, 0.45)
@@ -248,7 +278,7 @@ static func _rower(o: D.Frame, spec: Dictionary, p: Vector3, side: float, q: int
 		return
 	b.box("flesh" if c.gore == "full" else "ice", Vector3(-0.12, 0.68, -0.14), Vector3(0.12, 0.93, 0.12))
 	b.box("ice", Vector3(-0.12, 0.62, -0.2), Vector3(0.12, 0.76, -0.1))
-	if D.used(spec, "tended"):
+	if D.used(spec, "tended") or D.used(spec, "mo_sit"):
 		b.box("canvas", Vector3(-0.17, 0.62, -0.22), Vector3(0.17, 1.1, -0.1))
 	for s: float in [-1.0, 1.0]:
 		o.bar(cloak, p + Vector3(s * 0.22, 0.5, -0.1), p + Vector3(s * 0.1 + side * 0.05, 0.6, -0.52), 0.14)
@@ -294,7 +324,9 @@ static func _stern(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: 
 	var z := l.at(-0.74, 0.9, 1.0).z
 	# He never sat down.
 	var s := Vector3(0.62, ICE, z)
-	if great(spec) and PoiFine.on(c):
+	if D.used(spec, "mo_home"):
+		pass                                                        # (he has gone home with them)
+	elif great(spec) and PoiFine.on(c):
 		PoiFine.put(c, "rower", o.w(s + Vector3(0.0, 0.86, 0.0)), o.b, {"cloak": "hide", "bent": 0.12, "stands": true, "face": 0 if c.gore == "off" else (2 if c.gore == "full" else 1),
 			"covered": D.used(spec, "tended") and c.gore != "off", "metal": D.METAL})
 	else:

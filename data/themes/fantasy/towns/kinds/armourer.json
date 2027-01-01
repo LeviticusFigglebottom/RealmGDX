@@ -67,8 +67,8 @@
    "label": "Close rings at the bench for an afternoon",
    "hint": "Ten thousand rings make a shirt. A few hundred of them can be yours. Steady fingers pay.",
    "once_per_day": true,
-   "effects": [{"coin": 8}, {"friend": 3}, {"tire": 60.0}],
-   "text": "Punch, flatten, rivet. Again. Again. By evening your fingers are black and you have eight copper."
+   "effects": [{"coin": 14}, {"friend": 3}, {"tire": 60.0}],
+   "text": "Punch, flatten, rivet. Again. Again. By evening your fingers are black and you have fourteen copper."
   }
  ],
  "thief": {

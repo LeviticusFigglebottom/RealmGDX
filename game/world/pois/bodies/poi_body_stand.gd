@@ -31,6 +31,7 @@ var state_of := Callable()               # (place id) -> {state, marks, facts}: 
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
+var elsewhere: Dictionary = {}           # "<id>/<hook>" -> msec until: a moment (PlaceMoment) has them somewhere else just now
 var _night := 0.0
 var _hour := 12.0
 var _wind := WIND_CALM
@@ -156,10 +157,17 @@ func acts_near(pos: Vector3) -> Array:
 	return out
 
 
+## Tests only: all that are to be grown are begun in one call, as before.
+static var planted_all_at_once := false
+
+
 func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 	_night = night
 	_hour = hour
 	_wind = wind_now()
+	var next := ""                                    # the nearest that is to be grown, now or anew
+	var next_sp := {}
+	var next_d := INF
 	for id: String in rows:
 		var r: Dictionary = rows[id]
 		var d := _far_from(eyes, r["pos"])
@@ -170,10 +178,18 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			continue
 		if d < seen and not _busy.has(id):
 			var sp := spec_for(id)
-			if not _up.has(id) or int(_up[id]["sig"]) != _sig(sp) or (d < SOLID_M and _ground_moved(r)):
-				_start(id, sp)
+			if _up.has(id) and d < SOLID_M and int(_up[id]["sig"]) == _sig(sp) and not r.has("moved") and _ground_moved(r):
+				r["moved"] = true                         # kept: `_ground_moved` says some of it a single time
+			if (d < next_d or planted_all_at_once) and (not _up.has(id) or int(_up[id]["sig"]) != _sig(sp) or r.has("moved")):
+				next = id
+				next_sp = sp
+				next_d = d
+				if planted_all_at_once:
+					_start(id, sp)
 		if _up.has(id):
 			_tend_one(id, d)
+	if next != "" and not planted_all_at_once:
+		_start(next, next_sp)                         # one a call, as one is set down a call: the ground and the colours are read for it here, up to 15 ms
 	for id: String in _busy.keys():
 		var b: Dictionary = _busy[id]
 		if bool(b.get("done", false)) or WorkerThreadPool.is_task_completed(int(b["task"])):
@@ -307,6 +323,7 @@ func _all_live(r: Dictionary) -> bool:
 
 func _start(id: String, spec: Dictionary) -> void:
 	var r: Dictionary = rows[id]
+	r.erase("moved")
 	var lie: Dictionary = r["lie"]
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
@@ -687,7 +704,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
 		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
-				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false))) \
+				and int(elsewhere.get(pid, 0)) < Time.get_ticks_msec()
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():

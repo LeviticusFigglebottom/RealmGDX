@@ -59,6 +59,21 @@ func _live(w: DelveBotWorld) -> DbBossLive:
 	return w.site_dungeons.state(SLOT).get("boss", null) as DbBossLive
 
 
+## What of a trophy is to be seen at `at`: "stand-in", "body" (a dead one whose own file draws it, and his thing is there), else "nothing".
+func _lies_there(live: DbBossLive, w: DelveBotWorld, at: Vector3) -> String:
+	var si := live.get_node_or_null(^"SiteTrophy") as Node3D
+	var b: Variant = w.site_dungeons.state(SLOT).get("bestiary")
+	var on_him := false
+	if b is DungeonBestiary and is_instance_valid(b):
+		for rec: Dictionary in (b as DungeonBestiary).occupants:
+			var fig := String(rec.get("figure", rec.species))
+			if not bool(rec.alive) and not bool(rec.get("taken", false)) and String(SiteTrophy.body_row(fig).get("piece", "")) != "" and rec.get("lies_at") is Transform3D:
+				on_him = on_him or SiteTrophy.lies(fig, rec.lies_at, bool(rec.get("alone", false))).distance_to(at) < 1.0
+	if si != null:
+		return "both" if on_him else ("stand-in" if si.global_position.distance_to(at) < 0.05 else "nothing")
+	return "body" if on_him else "nothing"
+
+
 func _strike_down(live: DbBossLive) -> Dictionary:
 	var rec := live.boss_rec()
 	for _i in 200:
@@ -182,7 +197,9 @@ func _boss(id: String) -> void:
 	_ok(_items(vs).size() > hoard0 and _items(vs, "trophy").is_empty() and SiteLootBook.boss_taken(save, sid) and live.reach.has(rel) and at.distance_to(fell) < 5.0,
 		"TR2 %s falls: %d things of the hoard in the pack, the trophy not; it lies %.1f m from him on a floor to stand on" % [id, _items(vs).size() - hoard0, at.distance_to(fell)])
 	_ok(blank == "" and String(t.state) == "open" and int(t.level) == lv and live.lines.any(func(l: String) -> bool: return l.contains("by hand")), "TR7 %s: \"\" before, then open: %s (%s) on level %d; \"%s\"" % [id, t.item, t.name, lv, live.lines.back()])
-	_ok(live.get_node_or_null(^"SiteTrophy") != null and live.get_node(^"SiteTrophy").global_position.distance_to(at) < 0.05, "TR2 %s: a stand-in lies at the point while no figure draws it" % id)
+	var body := String(t.piece) != ""
+	var there := _lies_there(live, w, at)
+	_ok(there == ("body" if body else "stand-in"), "TR2 %s: %s at the point (%s)" % [id, "his own body has the thing on it" if body else "a stand-in lies", there])
 	# TR3/TR4: out, saved, a week, another session, the level built anew
 	var shared: Variant = JSON.parse_string(JSON.stringify(save.save_shared_dict()))
 	var mine: Variant = JSON.parse_string(JSON.stringify(save.to_dict(0)))
@@ -199,6 +216,14 @@ func _boss(id: String) -> void:
 	var gone := live2 != null and live2.boss_rec().is_empty()
 	var at2: Vector3 = live2.use_points().get("trophy", Vector3.INF) if live2 != null else Vector3.INF
 	_ok(gone and at2.distance_to(at) < 0.05, "TR4 %s: a week later, no body there, it lies where it lay" % id)
+	there = _lies_there(live2, w2, at2)
+	_ok(there == ("body" if body else "stand-in"), "TR4 %s: and it is to be seen there, not only taken (%s)" % [id, there])
+	if body:                                                   # planted: nobody fielded for it, and the key says there is something where nothing lies
+		var best2: DungeonBestiary = w2.site_dungeons.state(SLOT).bestiary
+		var kept := best2.occupants
+		best2.occupants = []
+		_ok(_lies_there(live2, w2, at2) == "nothing", "TF2 %s: planted, his body not fielded: seen that nothing lies there" % id)
+		best2.occupants = kept
 	# TF3: a point that follows the body (as the endings' do) is gone with it
 	live2.points["planted"] = {kind = "planted", follow = true}
 	_ok(gone and not live2.use_points().has("planted") and live2.use_points().has("trophy"), "TF3 %s: planted, a trophy that hangs on the body: lost; this one is not" % id)

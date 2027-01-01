@@ -8,7 +8,8 @@ extends SceneTree
 ##   TM02 WAIT_HOUR   "Wait an hour" moves the clock the player sees one hour, and the Chronicle with it
 ##   TM03 ASK_DAY     E on "Rest at the Tavern" by day asks on a card and sleeps nobody: no room by day, the clock and
 ##                    the purse do not move (QA: E slept 8 h at 07:00 and by day, no question)
-##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to 18:00
+##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to 18:00, the card left standing for
+##                    20 of the sky's minutes before the button (the length was counted when it opened: 18:20)
 ##   TM05 ASK_NIGHT   by night E asks first: the card offers the room, nothing happens before the click
 ##   TM06 SLEEP       the click sleeps until first light: 07:00 the next day, the room's rate paid once
 ##   TM07 ONE_NIGHT   at 07:00 after the night the Flagon lets no room (one sleep a night)
@@ -230,16 +231,21 @@ func _run() -> void:
 	await key(KEY_E)
 	await _frames(8)
 	ids = card_ids()
+	var t_card := Time.get_ticks_msec()
 	_ok("TM03", "E on '%s' by day asks on a card and sleeps nobody" % hp,
 		hp.contains("Rest") and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
 		"via %s, %s, card %s, clock +%d, purse %+d, rests %+d" % [via, hm(tick()), str(ids), tick() - t0, purse() - p0, rests() - r0])
 
-	# TM04: sit until dusk.
+	# TM04: sit until dusk, the card left standing for 20 of the sky's minutes first.
+	var stood := tick()
+	while ids.has("wait_dusk") and tick() - stood < 20 and Time.get_ticks_msec() - t_card < 90000:
+		await process_frame
+	stood = tick() - stood
 	if ids.has("wait_dusk"):
 		await press_card("wait_dusk")
 	await close_all()
 	var m := posmod(tick(), 1440)
-	_ok("TM04", "'until dusk' brings the clock to 18:00", m >= 18 * 60 and m <= 18 * 60 + 2, hm(tick()))
+	_ok("TM04", "'until dusk' brings the clock to 18:00, however long the card stood", stood >= 20 and m >= 18 * 60 and m <= 18 * 60 + 2, "%s, the card stood %d minutes" % [hm(tick()), stood])
 
 	# TM05/TM06: by night E asks, and the click sleeps to first light.
 	await to_flagon()

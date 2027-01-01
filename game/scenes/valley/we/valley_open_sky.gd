@@ -164,6 +164,17 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_storm(lv, s, w, a, open)
 
 
+## After hours that passed behind a card (LivingValley.wake_settles): the snow on every land, before the card goes. True when
+## the clock had leapt; the next look finds it done.
+func settle_hour(lv: Node) -> bool:
+	var s := lv.get(&"session") as ValleySession
+	var w := lv.get(&"world") as ValleyWorld
+	if s == null or s.weather_sim == null or w == null or w.region == null or w.region.look == null or not _land_snow.leapt(w.region.look, s.weather_sim):
+		return false
+	_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), WeLandSnow.SEND_S, s.home_biome())
+	return true
+
+
 func _rest(a: RigActor) -> void:
 	heat_load = 0.0
 	pending = {}
@@ -446,7 +457,10 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		_sign(lv, "sleet", day, word("sleet"))
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
-	if not c.is_empty():
+	var sl := WeatherActs.sleet_in_h(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
+	if sl > 0.0:                                     # before any other: it is what he should be under a roof for
+		_sign(lv, "coming:sleet", roundi((float(now) + sl * 60.0) / 360.0), String(_row("coming").get("sleet", "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), sl)]))
+	elif not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
 	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):

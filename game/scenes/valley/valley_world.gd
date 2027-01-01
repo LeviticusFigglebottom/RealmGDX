@@ -154,6 +154,7 @@ var players: Array[RigActor] = []    # All player slots (zero player singletons!
 var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
+var light_here := LightHere.new()    # how bright it is at a place, for the rules (who sees whom, what shuns a flame)
 var dungeon_walk_report: Dictionary = {}
 var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
 var barrow_end: BarrowEnd = null          # the hero's chest, his stone and the way out of the barrow
@@ -210,6 +211,8 @@ var _hold_pin: _ArrivalPin = null
 
 func _ready() -> void:
 	process_physics_priority = 10
+	light_here.daylight = _daylight_at
+	light_here.solid = _stone_at
 	_init_materials()
 
 
@@ -1826,7 +1829,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
-		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+		var save: SiteDungeonSave = ValleySiteDungeons.save_of(session)
+		var other: bool = save != null and site_dungeons != null and save.moved.has(String(site_dungeons.site_for_slot(dungeon_slot_at(pos)).get("site_id", "")))
+		if other or not dungeon_stand_ok(pos):    # saved where the level had floor before it changed its shape, or in another level (a mod's)
 			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
@@ -1987,6 +1992,44 @@ func _physics_process(dt: float) -> void:
 ## The ground as its blocks are drawn (SwimController.drawn_ground); -INF outside the valley.
 func _drawn_ground_at(x: float, z: float) -> float:
 	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
+
+
+## What the sky gives a place: nothing under the ground, the hour's light above it (the moon leaves a little).
+func _daylight_at(p: Vector3) -> float:
+	if in_dungeon(p):
+		return 0.0
+	var tod := fposmod(float(int(session.chronicle.call(&"get_tick"))) / 60.0, 24.0) if session != null and session.chronicle != null else 12.0
+	return maxf(0.08, clampf((sin((tod - 6.0) / 12.0 * PI) + 0.08) / 0.35, 0.0, 1.0))
+
+
+## Whether stone or earth stands at a place (a wall between a light and who looks).
+func _stone_at(p: Vector3) -> bool:
+	if not in_dungeon(p):
+		return ground_can_be_at(p.x, p.z) and p.y < ground_y_at(p.x, p.z)
+	var ds := dungeon_slot_at(p)
+	var built := dungeon_built
+	var c := Vector3.ZERO
+	if site_dungeons != null and site_dungeons.has_site(ds):
+		built = site_dungeons.state(ds).built
+		c = site_dungeons.world_cell(ds, p)
+	elif ds == 0 and not dungeon_built.is_empty():
+		c = (p - DUNGEON_WORLD_OFFSET) / S - (dungeon_built.get("local_off", Vector3.ZERO) as Vector3)
+	else:
+		return false
+	var v := Vector3i(c.floor())
+	var vol := built.volume as VoxelVolume
+	var sz := vol.get_size()
+	return v.x < 0 or v.y < 0 or v.z < 0 or v.x >= sz.x or v.y >= sz.y or v.z >= sz.z or vol.get_voxel(v.x, v.y, v.z) != 0
+
+
+func _barrow_lights(off: Vector3) -> Array:
+	var out: Array = []
+	for v: Variant in (dungeon_built.get("anchors", {}) as Dictionary).get("torches", []):
+		if v is Vector3:
+			out.append({pos = DUNGEON_WORLD_OFFSET + ((v as Vector3) + off) * S, reach_m = 9.0, strength = 1.0})
+	for l: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
+		out.append({pos = DUNGEON_WORLD_OFFSET + ((l.pos as Vector3) + off) * S, reach_m = float(l.range) * 1.4, strength = clampf(float(l.energy) / 3.0, 0.1, 1.0)})
+	return out
 
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
@@ -2159,12 +2202,24 @@ func _draw_levels() -> void:
 				vis.visible = seen.has(dungeon_slot_at((ch as Node3D).global_position))
 
 
+var _watch_t := 0.0
+
+## At a bell the watch changes in the dungeons that keep one (DungeonWatch.kept). The barrow of the home does not.
+func _change_watch() -> void:
+	if site_dungeons != null:
+		site_dungeons.change_watch()
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
 	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
+	_watch_t += dt
+	if _watch_t >= 2.0:
+		_watch_t = 0.0
+		_change_watch()
 	if granary_mesh != null:
 		granary_mesh.poll()
 
@@ -2279,10 +2334,12 @@ func _build_embedded_dungeon() -> void:
 	var dsz := dvol.get_size()
 	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
 	dungeon_built["local_off"] = d_off
+	light_here.set_group("d0", _barrow_lights(d_off))
 	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	dungeon_bestiary.light_here = light_here
 	barrow = DbBarrow.new(self)
 	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
@@ -2745,6 +2802,7 @@ func _build_environment() -> void:
 	sun.light_color = Color(1.0, 0.92, 0.78)
 	sun.light_energy = 1.48
 	sun.shadow_enabled = true
+	sun.add_to_group(FigureModel.SUNS)
 	sun.directional_shadow_max_distance = 160.0
 	sun.shadow_bias = 0.04
 	_env_root.add_child(sun)

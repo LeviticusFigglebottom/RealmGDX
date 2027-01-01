@@ -57,6 +57,33 @@ func turn(id: String, yaw: float) -> void:
 		_people[id]["yaw_to"] = yaw
 
 
+## Somebody who is on the way: where they are now, which way they face and how fast they go. Whoever owns them moves them every
+## frame and says 0 when they stand; the legs go by it.
+func move_person(id: String, at: Vector3, yaw: float, mps: float) -> void:
+	var w: Dictionary = _people.get(id, {})
+	if w.is_empty():
+		return
+	w["pos"] = at
+	w["yaw"] = yaw
+	w["mps"] = mps
+	var rig := rig_of(id)
+	if rig != null:
+		rig.global_position = at
+		rig.rotation.y = yaw
+
+
+## Whoever is moved goes sideways at so many metres a second (more than 0: to the left): people who dance look at one another, not where they go.
+func step_aside(id: String, mps: float) -> void:
+	if _people.has(id):
+		_people[id]["side"] = mps
+
+
+## They sit on what stands there, or get up again.
+func seat(id: String, on := true) -> void:
+	if _people.has(id):
+		_people[id]["sit"] = &"sit" if on else &""
+
+
 func drop_person(id: String) -> void:
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
@@ -219,11 +246,21 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
-	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
+	var mps := float(w.get("mps", 0.0))
+	var side := float(w.get("side", 0.0))
+	(w["anim"] as RigAnimator).speed = maxf(absf(mps), absf(side))
+	(w["anim"] as RigAnimator).local_vel = Vector3(side, 0.0, mps)
+	(w["anim"] as RigAnimator).sit = w.get("sit", &"")
+	(w["anim"] as RigAnimator).heading = float(w["yaw"])
+	var due := rig.pose_due(float(w["owed"]))
 	w["owed"] = 0.0
+	if due <= 0.0:
+		return
+	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(due)
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
-	ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
+	if mps < 0.1:
+		ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
 	if d < LOOK_M:                                   # whoever comes up is looked at, as far as a neck turns
 		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
@@ -256,6 +293,8 @@ func _build(id: String, w: Dictionary) -> void:
 	var anim := RigAnimator.new(_style).fit(rig)
 	anim.on_floor = true
 	anim.ready = false
+	if w["kind"] == &"sit":                          # on a seat of a chair's height, which its owner sets under him
+		anim.sit = &"sit"
 	w["rig"] = rig
 	w["look"] = got["look"]
 	w["anim"] = anim

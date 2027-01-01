@@ -12,6 +12,7 @@ const FIX := "res://tests/saves/fixtures/old_fences_2026-12-25.json"
 const SEED := 20261223
 const GROUND := 3
 const COUNTRY := 2
+const RAILED := 3               # RegionSwitch.GROUNDED, by number: the build that made the fixture has no such word
 
 var fails := 0
 
@@ -108,7 +109,7 @@ func _run() -> void:
 		for k: String in got:
 			var d := apart((want as Dictionary)[k], got[k])
 			_ok(d.is_empty() and not (got[k] as Array).is_empty(), "OF1 %s: %d as they were, %d not %s" % [k, (got[k] as Array).size(), d.size(), str(d.slice(0, 5))])
-	cfg["country_rev"] = RegionSwitch.GROUNDED
+	cfg["country_rev"] = RAILED
 	var fresh: LivingValley = await Lib.open(self, tmp, cfg)
 	var today := said(fresh)
 	await Lib.close(self, fresh)

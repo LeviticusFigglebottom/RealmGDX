@@ -7,11 +7,12 @@ extends RefCounted
 ##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
 ##                      `person`: pos is a living body and moves with it. `way`: "" the place itself, "out" the way up
 ##                      out of the dungeon the hero is in, when the goal is above ground.
-##   pin(lv, slot)      the player's own mark from the map, or {}.
+##   pin(lv, slot)      the player's own mark from the map, or {}; in a dungeon the stone that a riddle he has looked at speaks of.
 ## Read from the world when asked; only the stall he was sent to is remembered, while it is kept: a load, a new tracked quest or a finished step show at once.
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const RiddleMemory := preload("res://ui/hud/riddle_memory.gd")
 const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
@@ -68,7 +69,10 @@ static func sleeps(lv: Node, slot: int) -> String:
 	var w: Variant = lv.get(&"world")
 	if e.is_empty() or not is_instance_valid(w):
 		return ""
-	var who: Dictionary = place(lv, slot, e).get("who", {})
+	var at := place(lv, slot, e)
+	if String(at.get("at_home", "")) != "":
+		return UiPanelModel.shared_strings().tr_key("hud.goal.at_home", {"who": String(at["at_home"]).get_slice(" ", 0)})
+	var who: Dictionary = at.get("who", {})
 	if not bool(who.get("asleep", false)):
 		return ""
 	return UiPanelModel.shared_strings().tr_key("hud.goal.asleep", {"who": String(who["name"]).get_slice(" ", 0), "until": int(who["until"])})
@@ -283,6 +287,9 @@ static func _stall(lv: Node, slot: int) -> Dictionary:
 
 
 static func pin(lv: Node, slot: int) -> Dictionary:
+	var who: Variant = lv.get(&"player_actor")
+	if is_instance_valid(who) and ValleyWorld.dungeon_slot_at((who as Node3D).global_position) > 0:      # below, the stone a riddle he has looked at speaks of
+		return RiddleMemory.pin(lv, slot)
 	var s: Variant = lv.get(&"session")
 	var mk := MapKnowledge.of(s as Object) if s is Object else null
 	if mk == null or not mk.has_slot(slot) or (mk.slot(slot)["pins"] as Array).is_empty():

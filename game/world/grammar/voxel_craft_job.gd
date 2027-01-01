@@ -540,6 +540,23 @@ static func _pf_decode(v: Variant) -> Variant:
 static func _sources_hash() -> String:
 	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
 		return ""
+	# The scripts do not change while the game runs, and other data has another key: read once, whoever else asks waits for it.
+	var of := "%s|%s|%d" % [DataRoot.dir(), DataPacks.content_key(), DataRoot.shared_version]
+	_sources_lock.lock()
+	if _sources_of != of:
+		_sources_said = _read_sources()
+		_sources_of = of
+	var said := _sources_said
+	_sources_lock.unlock()
+	return said
+
+
+static var _sources_lock := Mutex.new()
+static var _sources_of := "-"           # op_lint: static ok, under _sources_lock
+static var _sources_said := ""          # op_lint: static ok, under _sources_lock
+
+
+static func _read_sources() -> String:
 	var files: Array[String] = []
 	_collect("res://world", ".gd", files)
 	if files.size() < 20:

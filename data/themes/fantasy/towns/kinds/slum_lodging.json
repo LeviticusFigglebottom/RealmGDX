@@ -75,9 +75,9 @@
    "hint": "The hiring boss takes who's at the gate by dawn. Hard, cheap, and honest.",
    "once_per_day": true,
    "chance": {"p": 0.6, "friend_bp": 20,
-    "win": [{"coin": 7}, {"tire": 240.0}, {"friend": 2}],
+    "win": [{"coin": 24}, {"tire": 240.0}, {"friend": 2}],
     "lose": [{"tire": 60.0}],
-    "win_text": "Sacks off a barge from dawn to the noon bell. Seven copper, a sore back, and the docker's nod.",
+    "win_text": "Sacks off a barge from dawn to the noon bell. Twenty-four copper, a sore back, and the docker's nod.",
     "lose_text": "The hiring boss looks past you to the next man. You walk back up the hill with nothing."}
   }
  ],

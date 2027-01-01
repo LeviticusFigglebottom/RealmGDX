@@ -63,6 +63,10 @@ func _find() -> void:
 		var c: Vector3 = crow["pos"]
 		_post = Vector3(c.x, floor_y, c.z) - x * 0.5 * s
 	_legs = flat(_post, ground) < 0.6
+	var told := hook("post:foot")
+	if not told.is_empty():                # (three legs: the nearest leg's)
+		_post = Vector3((told["pos"] as Vector3).x, floor_y, (told["pos"] as Vector3).z)
+		return
 	if _legs:                              # (the first leg's foot, ct/gibbet_cage.gd)
 		var q := PoiBody.turn(Vector2(cos(0.5), sin(0.5)) * 2.0, yaw)
 		_post = ground + Vector3(q.x, 0.0, q.y)

@@ -348,6 +348,7 @@ func _build_meshes() -> void:
 	meshes.resize(chunks.size())
 	var vol := _vol
 	var off := -_anchor
+	CraftT.mark_cover(vol)            # once, here: the tasks share the volume and only read it
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		var cr := chunks[i]
 		meshes[i] = CraftT.mesh_of(vol, cr.position, cr.end, S, off),       # runs of equal faces as one: the same picture

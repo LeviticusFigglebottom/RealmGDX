@@ -710,6 +710,7 @@ func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
 	var def := line(line_id)
 	var cast := {}
 	var taken := {}
+	StoryCast.names_taken(snap, {}, taken)
 	var role_ids: Array = (def.get("roles", {}) as Dictionary).keys()
 	role_ids.sort()
 	for r: String in role_ids:
@@ -720,6 +721,7 @@ func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
 		cast[r] = e
 		if String(e.get("kind", "")) == "person":
 			taken[int(e["ref"])] = true
+		StoryCast.names_taken(snap, {r: e}, taken)
 	return cast
 
 
@@ -1231,6 +1233,7 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 			for e: Dictionary in (run["cast"] as Dictionary).values():
 				if String(e.get("kind", "")) == "person":
 					taken[int(e["ref"])] = true
+			StoryCast.names_taken(snap, run["cast"], taken)
 			var ne := StoryCast.cast_role(snap, String(run["line"]), role, spec, taken)
 			if not bool(spec.get("no_recast", false)) and String(ne.get("kind", "")) != "" and String(ne.get("name", "")) != old_name:
 				(run["cast"] as Dictionary)[role] = ne
@@ -1724,12 +1727,20 @@ func board(s: int) -> Array:
 		var nt: Dictionary = lead.get("notice", {})
 		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 			continue
-		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
-		if not _untouched(run):
-			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
 		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else stage_of(run).get("journal", nt["text"]))), "objective": fmt(s, run, String(nt["objective"])),
-			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
+			"days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
 	return out
+
+
+## The days this line still waits for the player: the stage's own clock, or before the first meeting the day it settles without
+## him (lead.settles); -1 where nothing presses.
+func days_open(run: Dictionary) -> int:
+	var by := int(run.get("clock_due", -1))
+	var alone := int(((line(String(run["line"])).get("lead", {}) as Dictionary).get("settles", {}) as Dictionary).get("days", 0)) if _untouched(run) else 0
+	if alone > 0:
+		var gone := int(run.get("started", day)) + alone
+		by = mini(by, gone) if by >= 0 else gone
+	return maxi(0, by - day) if by >= 0 else -1
 
 
 ## A lead, or a line taken off the board whose first meeting has not been had yet.
@@ -1795,7 +1806,7 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
-			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": maxi(0, int(run.get("clock_due", -1)) - day) if int(run.get("clock_due", -1)) >= 0 else -1,
+			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
