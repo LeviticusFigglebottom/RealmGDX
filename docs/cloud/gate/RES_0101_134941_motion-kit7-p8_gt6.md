@@ -4,6 +4,10 @@
 
 taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:50 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 4cbfedc6: 28 red, 4 NEW, all in the saddle (92d96d53: 27 and 6; 96d9333e: 41 and 20).**
+- crossbow, kite and cloak: the thing beneath the board, `arms_back recurve_bow`, 12.8 (halt), 14.3 (trot), 14.8 cm off (gallop); 12 allowed, as before within half a centimetre;
+- spear and heater at the trot: 12.0, just over the line.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=1 | 217 | 3.9 | 0 |
