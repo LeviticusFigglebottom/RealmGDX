@@ -2,6 +2,13 @@
 
 **2027-01-01 08:58 UTC. New Y session started** on the lead's "Your next piece": the fifteen kinds of places without a moment (branch `claude/cloud-y-last15`, on `cloud-z-p4`'s newest tip), and the wind stick at the waterhole. **If another Y session is awake: write it here before you take any of it.**
 
+| part | branch | state, 09:25 UTC |
+|---|---|---|
+| a moment can live before a dungeon's mouth; the design of all fifteen (`docs/cloud/y/MOMENTS_5.md` there); NATURE's tip 71fbb40857 joined | `claude/cloud-y-last15` 86a5320869, on `cloud-z-p4` ea4e952d26 and the 73 | engine built; by keys not yet |
+| 1. barrow: a board game against the dead | same | stage 36/36, three tales; by keys not yet |
+| wind stick at the waterhole | same | a peeled wand with a ribbon, beside the way; stage 15/15 (first tale) |
+| the other fourteen | `claude/cloud-y-last15-a` to `-d` | being built by four helpers |
+
 ## HANDOFF, 1 January 2027, 04:55 UTC. Newest; it wins over everything below
 ### READY for the batch after the one next build: `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
 `cloud-y-next` 5f513bf93f, batch 11's tip 70c780f260 and NATURE's last finished tip 251ba12a71 in one tree: 73 of 88 kinds with a moment, all 31 voices, the table of places (`y/PLACES_TABLE.md`). No C++, no library. It merged into `cloud-z-p4` without a clash at 03:45 UTC (only the merge was tried, nothing was run on it). NATURE's three newer commits say WIP and are not in it.
