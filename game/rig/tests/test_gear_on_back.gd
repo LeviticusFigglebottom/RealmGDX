@@ -121,6 +121,7 @@ func _run() -> void:
 				var w: Dictionary = worst[k]
 				if String(k).begins_with("arms_") and worst.has("stow_" + String(k).substr(5)):
 					continue                           # (the scabbard of the sword that is in it: one thing, nearest where the sword is)
+				_deep(who, st, k, w)
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
@@ -131,7 +132,7 @@ func _run() -> void:
 	if _only.is_empty() or "again" in _only:
 		await _again()
 	print("GEAR ON BACK: %d checks, %d failed" % [_n, _bad])
-	quit(1 if _bad > 0 else 0)
+	_end()
 
 
 ## The board as it lies when it was put away standing, and after all else that may come before.
@@ -432,10 +433,13 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 			gaps.sort()
 			var mid := gaps[gaps.size() / 2] if not gaps.is_empty() else 0.0
 			var key := "%s %s" % [place, it.get_meta(&"shield_kind", it.get_meta(&"archetype", it.name))]
-			var w: Dictionary = worst.get_or_add(key, {gap = -INF, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
+			var w: Dictionary = worst.get_or_add(key, {gap = -INF, deep = INF, deep_at = 0, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
 			if gap > w.gap:
 				w.gap = gap
 				w.at = f
+			if gap < w.deep:
+				w.deep = gap
+				w.deep_at = f
 			w.off = maxf(w.off, far[far.size() / 2] if not far.is_empty() else 0.0)
 			if mid > w.mid:
 				w.mid = mid
@@ -449,3 +453,11 @@ func _lies(rig: VoxelRig, place: StringName) -> int:
 	if at != null and at.get_children().any(func(n: Node) -> bool: return GearHolds.model(n) == "crossbow"):
 		return 10 if ArmsWorn.flat_crossbow else 0
 	return [&"arms_hip", &"stow_hip", &"arms_hip_r", &"buckler_belt", &"arms_back", &"stow_back", &"arms_back_l", &"shield_back"].find(place)
+
+
+func _end() -> void:
+	quit(1 if _bad > 0 else 0)
+
+
+func _deep(_who: String, _st: String, _k: String, _w: Dictionary) -> void:
+	pass
