@@ -1216,7 +1216,8 @@ const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.34),
 const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
 var croup_y := NAN                         # how high her croup is, in the world (HorseBody)
-const CROUP_LINED := 0.02                  # m, the cloth's own thickness over it
+var back_y := NAN                          # ... and her back behind the saddle, where the foot of a board comes
+const CROUP_LINED := 0.03                  # m, the cloth's own thickness over it
 const CROUP := 1.6                         # voxels under his hips her croup is: what is left of the cloak lies on it
 const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
 const RIDE_FLUTTERS := [0.0, 0.10, 0.38]      # rad: at the gallop a wave runs down it, the hem beats most and last
@@ -2396,8 +2397,9 @@ func _swing_hung() -> void:
 		return
 	var t := _body.transform * _body_space(bones[&"torso"] as Node3D)
 	var floor_y := HUNG_OFF_GROUND
-	if astride and not saddle_dead and not is_nan(croup_y) and is_inside_tree():      # (in the saddle that is her croup)
-		floor_y = (croup_y - global_position.y) / global_transform.basis.y.length() + ON_CROUP
+	var rides := astride and not saddle_dead and not is_nan(back_y) and is_inside_tree()
+	if rides:                                          # (in the saddle that is her back)
+		floor_y = (back_y - global_position.y) / global_transform.basis.y.length() + (ON_HER.y if cloaked else ON_HER.x)
 	var beneath := Vector2(-9.0, 0.0)
 	for name in _back_order():
 		var at := sockets.get(name) as Node3D
@@ -2410,8 +2412,8 @@ func _swing_hung() -> void:
 		var low := (t * (base * _foot_of(at))).y
 		var up := clampf((floor_y - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
-		if up > (SHORT if floor_y == HUNG_OFF_GROUND else SHORT_ASTRIDE) and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
-			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * (smoothstep(SHORT, 0.3, up) if floor_y == HUNG_OFF_GROUND else smoothstep(SHORT_ASTRIDE, SHORT_ASTRIDE + 0.25, up))
+		if up > (0.0 if rides else SHORT) and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * (smoothstep(SHORT, 0.3, up) if not rides else smoothstep(0.0, TURNS_BY, up) * _gains(at, SLANT if name == &"shield_back" else BOW_SLANT))
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2422,14 +2424,19 @@ func _swing_hung() -> void:
 		base.origin.y += up
 		var line := GearSeat.follow(self, at, &"torso", Vector3.FORWARD, base, laid, -0.05, beneath)
 		at.transform = Transform3D(Basis(Vector3.RIGHT, -atan(line.y)) * base.basis, base.origin + Vector3.FORWARD * line.x)
-		if up > 0.0:
-			_off_ground(at, t, floor_y - HUNG_OFF_GROUND)
+		if up > 0.0 and rides:                                # (leant as he bears it, it is the shorter: down again onto her)
+			low = INF
+			for p in _corners_of(at):
+				low = minf(low, (t * (at.transform * p)).y)
+			at.position += (t.basis.inverse() * Vector3.UP).normalized() * clampf(floor_y - low, -up, 0.2)
+		elif up > 0.0:
+			_off_ground(at, t)
 		if line.x + 0.3 * absf(line.y) > beneath.x + 0.3 * absf(beneath.y):
 			beneath = line
 
 
-const ON_CROUP := 0.03                # m over her croup: the cloth lies between
-const SHORT_ASTRIDE := 0.25          # ... and in the saddle: there it hangs higher, behind his head
+const ON_HER := Vector2(0.01, 0.03)   # m over her back; and with a cloak between
+const TURNS_BY := 0.16                # m her back may push it up before it is turned as far as it goes: higher, its head stands off where his neck is
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
 const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
@@ -2437,6 +2444,24 @@ const BOW_SLANT := -0.8               # (on over the way it leans already: the o
 
 func _is_bow(at: Node3D) -> bool:
 	return at.get_child_count() > 0 and String(at.get_child(0).get_meta(&"archetype", "")) == "recurve_bow"
+
+
+## Whether what hangs at `at` is the shorter for being turned aslant (a heater and a kite stand on a point, a square board on its corner): 0..1.
+func _gains(at: Node3D, by: float) -> float:
+	var it := at.get_child(0) as Node3D
+	var key := [it.transform, it.get_instance_id()]
+	if it.get_meta(&"gains_as", []) != key:
+		var was := Vector2(INF, -INF)
+		var box := AABB()
+		for p in _corners_of(at):
+			box = AABB(p, Vector3.ZERO) if was.x == INF else box.expand(p)
+			was = Vector2(minf(was.x, p.y), 0.0)
+		var least := INF
+		for p in _corners_of(at):
+			least = minf(least, ((p - box.get_center()).rotated(Vector3.BACK, by)).y + box.get_center().y)
+		it.set_meta(&"gains", clampf((least - was.x) / 0.05, 0.0, 1.0))
+		it.set_meta(&"gains_as", key)
+	return float(it.get_meta(&"gains"))
 
 
 ## `base` with what hangs at `at` turned about its own middle, flat to his back.
@@ -2455,11 +2480,11 @@ func _shares(place: StringName) -> bool:
 
 
 ## Near the ground no part of what hangs at `at` is in it, guard and edge as well.
-func _off_ground(at: Node3D, g: Transform3D, floor_y := 0.0) -> void:
+func _off_ground(at: Node3D, g: Transform3D) -> void:
 	var under := INF
 	for p in _corners_of(at):
 		under = minf(under, (g * (at.transform * p)).y)
-	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(floor_y + 0.012 - under, 0.0, 0.2)
+	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(0.012 - under, 0.0, 0.2)
 
 
 ## How far (m) a thigh's middle stands out `way` in the hips' space, more than at rest. (On a small rider the middle is higher: a grown

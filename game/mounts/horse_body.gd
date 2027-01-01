@@ -69,6 +69,8 @@ const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist f
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
 const REIN_REACH := 9.0
 const CALF := 2.4                    # voxels from the middle of his shin to where the leather lies on it
+const BACK_AT := Vector3(0.0, 25.3, -5.5)          # ... and her back behind the saddle, where the foot of a board comes
+const CROUP_NEAR := Vector3(0.0, 26.3, -8.8)     # ... and where that of a small rider does: she is highest there
 const CROUP_AT := Vector3(0.0, 25.8, -11.2)      # voxels, on her hind part: the top of her croup, where the hem of a cloak lies
 const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated hips, until it is measured
 ## mount-b: when in the stride (phase 0..1, one `_a`/`_b` frame pair) each hoof lands. Beat 0 is on the swap to the
@@ -1498,7 +1500,8 @@ func _place_rider() -> void:
 	var quiet := rider.anim.ride_quiet() if rider.anim != null else 0.0
 	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h + bob * quiet, 0.0))
 	if rider.rig != null and rig != null:
-		rider.rig.croup_y = rig.on_bone("hind", CROUP_AT).y
+		rider.rig.croup_y = rig.on_bone("hind", CROUP_AT.lerp(CROUP_NEAR, clampf((1.0 - rider.rig._cloak_size().y) / 0.1, 0.0, 1.0))).y
+		rider.rig.back_y = rig.on_bone("body", BACK_AT).y
 	rider.borne_bob = bob * (1.0 - quiet)
 	rider.velocity = velocity()
 	rider.face_yaw = heading
