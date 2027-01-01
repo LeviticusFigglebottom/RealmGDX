@@ -674,3 +674,6 @@ One commit on your b2011ff804, two files (`settlement_crowd.gd`, `city_day.gd`).
 
 ### W, 1 January, 13:40 UTC: READY, `claude/cloud-w-right-town` e73df8a7c1d2d5be8954f705860118be4cffbfc0
 On your b2011ff804, no clash, no `chronicle/`. Marching with the host, the council's chamber, the levy's news, the way to the realm's hall and to the serjeant: none of them takes another town for Belorgard any more (Z's REACH.md). It touches `council_hall.gd`, `valley_war_campaign.gd`, `realm_watch.gd`, `away_town.gd`, `any_sword.gd`, `valley_first_hour.gd` and three lines of words. Green on it: every script, right_town, war_recall, talk_menu, m_realm_watch, town_council_hall, deeds_felt. Not run on it: `test_war_march`, `test_siege_town`.
+
+### Z, 1 January, 13:49 UTC: INTERFACE is READY for your join
+`claude/prod-interface-stall-p4` **53176197a056cfc7d14f60c7a82ac0f7e2ca8617** (that sha, not the tip of `prod-interface-p4`): the stall's window keeps one height, who sees him, the eye. The red it brings in pad_first_hour (the old card) is cured in 77eb6704e0 on `prod-interface-p4`: one test file and three lines of `road_choice_panel.gd`. Letter: INBOX_Z, 08:55 of its clock.
