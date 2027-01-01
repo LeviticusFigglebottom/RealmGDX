@@ -50,7 +50,7 @@
    ],
    "bye": "That will be all.",
    "ask_money": "How do I stand for money?",
-   "ask_home": "And the house?",
+   "ask_home": "What do I have here?",
    "ask_people": "Who wishes me well, and who doesn't?",
    "fits": {
     "feud": 80,
@@ -62,7 +62,9 @@
     "ambition_blocked": 45,
     "threat": 40,
     "threat_wolves": 40,
-    "lost_item": 10
+    "lost_item": 10,
+    "shortage": 5,
+    "errand": 5
    },
    "leads": {
     "feud": [
@@ -131,9 +133,11 @@
    "fits": {
     "lost_item": 80,
     "errand": 70,
-    "missing_person": 45,
-    "story": 30,
-    "debt": 15
+    "missing_person": 60,
+    "story": 45,
+    "hamlets": 30,
+    "caravan_missing": 20,
+    "below": 15
    },
    "leads": {
     "lost_item": [
@@ -150,6 +154,9 @@
     ],
     "any": [
      "I heard something. Might feed you."
+    ],
+    "hamlets": [
+     "A paper came in from one of the villages. I had it read to me. They don't say nobles only."
     ]
    },
    "says": {
@@ -185,6 +192,109 @@
     ],
     "no_debt": [
      "You owe nobody. Who'd lend to you?"
+    ],
+    "war_new": [
+     "It's war, with {foe}. They cried it from the steps. Soldiers give, on the way out."
+    ]
+   }
+  },
+  "guard": {
+   "roles": [
+    "guard",
+    "soldier"
+   ],
+   "station": "serve",
+   "wakes_at": [
+    "yard",
+    "recruit",
+    0
+   ],
+   "callers": [
+    "soldier",
+    "guard",
+    "laborer"
+   ],
+   "looks": "guard",
+   "wealth": "common",
+   "sir": "",
+   "sir_f": "",
+   "call": [
+    "On your feet, {name}. It's getting light.",
+    "{name}. You're on before me this morning."
+   ],
+   "yes": "I'm going.",
+   "no": "They can do without me this once.",
+   "yes_said": [
+    "Good. I'll keep the soup on the side of the fire.",
+    "Then go by the street side. You look less asleep there."
+   ],
+   "no_said": [
+    "They can. They'll also write it down.",
+    "I didn't hear that, and you didn't say it."
+   ],
+   "none": [
+    "No round for you today. Sleep, or don't, but not where people can see it."
+   ],
+   "bye": "Right.",
+   "ask_money": "What have I got?",
+   "ask_home": "",
+   "ask_people": "Who thinks well of me here?",
+   "fits": {
+    "duty": 100,
+    "threat": 60,
+    "threat_wolves": 60,
+    "missing_person": 40,
+    "feud": 30,
+    "caravan_missing": 30,
+    "story": 20
+   },
+   "leads": {
+    "duty": [
+     ""
+    ],
+    "threat": [
+     "There's been trouble, and trouble is ours."
+    ],
+    "threat_wolves": [
+     "There's been trouble, and trouble is ours."
+    ],
+    "missing_person": [
+     "Somebody's gone missing. They'll ask us before they ask the priest."
+    ],
+    "any": [
+     "There's a thing nobody's picked up yet."
+    ]
+   },
+   "says": {
+    "means": [
+     "You've {sum} put by. I'd not say that loudly in here."
+    ],
+    "means_low": [
+     "You've {sum}. Payday's a rumour."
+    ],
+    "famine": [
+     "There's bread in {town} for {days} days. When it's ten they put us before the granary."
+    ],
+    "war": [
+     "Still at war with {foe}. {days} days. Keep your boots by you."
+    ],
+    "siege": [
+     "There's an army before {town}, and {days} days of bread behind us."
+    ],
+    "liked": [
+     "{ruler} knows your name. In a good way, I mean."
+    ],
+    "disliked": [
+     "{ruler} knows your name, and I wish you'd been quicker with the other fellow's."
+    ],
+    "nobody": [
+     "Nobody's complained. From here that's praise."
+    ],
+    "no_debt": [
+     "You owe nobody. Keep it so, they ask about that."
+    ],
+    "war_new": [
+     "It's war with {foe}. It isn't two days old. Keep your boots by you."
     ]
    }
   }
@@ -200,7 +310,8 @@
   "gone": [
    "That's settled already. Somebody was quicker."
   ],
-  "bye": "That's all."
+  "bye": "That's all.",
+  "duty": "{boss} has the day's work for you. Look {find}."
  },
  "says": {
   "siege": [
@@ -234,13 +345,16 @@
    "There's {sum} in the purse. I've counted it again, and it doesn't grow."
   ],
   "means": [
-   "There's {sum} in the purse."
+   "There's {sum} in the purse.",
+   "The purse holds {sum}. I counted it twice."
   ],
   "house": [
-   "{house} is yours and it's dry. It eats {upkeep} a week."
+   "{house} is yours and it's dry. It eats {upkeep} a week.",
+   "{house} stands, and is yours. {upkeep} a week, and worth it while the roof holds."
   ],
   "mount": [
-   "{mount} is at Harrow's Stable, and has forgiven us for the last shoe."
+   "{mount} is at Harrow's Stable, and has forgiven us for the last shoe.",
+   "{mount} is at Harrow's Stable. She's been asking after you, in her way."
   ],
   "wed": [
    "{wed} was up before you."
@@ -258,7 +372,15 @@
    "Nobody's spoken against you, {sir}. Nobody's spoken for you either."
   ],
   "no_debt": [
-   "You owe nothing to anybody, and nobody owes you."
+   "You owe nothing to anybody, and nobody owes you.",
+   "No debts, yours or theirs. It's a quiet feeling."
+  ],
+  "war_new": [
+   "It's war, {sir}. With {foe}. It isn't two days old.",
+   "They cried it from the steps: we're at war with {foe}."
+  ],
+  "no_arms": [
+   "There isn't a blade in the house that's yours."
   ]
  },
  "read_out": [

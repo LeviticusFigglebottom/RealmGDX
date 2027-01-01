@@ -9,12 +9,15 @@ extends SceneTree
 ##   OL6  F5 and F9 in the middle of it: the same house, the same person, the same matter
 ##   OL7  yes: the matter stands in his journal and has its mark
 ##   OL8  whoever came is found again by day, and says how things stand
+##   OL5a his arms by name, as his pack has them
+##   OL10 three stations in one town on one morning are sent three ways; planted: with one row of weights for all they are not
 ##   OL9  PLANTED: a house told of and not handed over; one who died does not come
 ##   LIFE=beggar LIFE_SEED=2 godot --headless --path game --script res://tests/life/test_own_life.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
 const LC := preload("res://tests/life/life_country.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const Matter := preload("res://world/ownlife/own_life_matter.gd")
 const Facts := preload("res://world/ownlife/own_life_facts.gd")
 
 const QuestGoal := preload("res://quests/quest_goal.gd")
@@ -87,7 +90,7 @@ func _run() -> void:
 		var f := (ValleyLife.of(c.v).provider("property") as ValleyHomesLife).room.frame(c.v, String(r["home"]))
 		c.gate("OL1", homes.homes_of(c.v.local_slot).size() == 1 and not f.is_empty() and ValleyHouseRoom.in_house(f, me), "he wakes in %s, his own" % r["home"], "%s at %s" % [str(homes.homes_of(c.v.local_slot)), str(me)])
 	else:
-		c.gate("OL1", me.distance_to(TownDuty._spot(c.v, {"at": ["granary", "queue", 0]})) < 2.0 and homes.homes_of(c.v.local_slot).is_empty(), "he wakes at the granary's door, and owns no house", str(me))
+		c.gate("OL1", me.distance_to(TownDuty._spot(c.v, {"at": ValleyOwnLife.life(r)["wakes_at"]})) < 2.0 and homes.homes_of(c.v.local_slot).is_empty(), "he wakes at %s, and owns no house" % ValleyOwnLife.life(r)["wakes_at"][0], str(me))
 	var pid := int(String(r["pid"]))
 	var who: Array = ((c.v.session.chronicle.get_notables(0) as Array) + (c.v.session.chronicle.commoners(c.v.session.active_settlement_id) as Array)).filter(func(n: Dictionary) -> bool: return int(n["id"]) == pid)
 	var to: Vector3 = ol().figure.global_position if is_instance_valid(ol().figure) else Vector3.INF
@@ -105,13 +108,14 @@ func _run() -> void:
 	var first := words()
 	print("    FIRST ", first)
 	print("    ROWS ", rows().map(func(q: Dictionary) -> String: return String(q["label"])))
-	var facts := Facts.rows(c.v, c.v.local_slot, "rule" if which == "noble" else "beg")
+	var facts := Facts.rows(c.v, c.v.local_slot, String(ValleyOwnLife.life(r)["station"]))
 	var missing: Array = []
 	for i in 2:
 		var s: String = ol().said(c.v, rec(), c.v.local_slot, i)
 		if s != "" and not first.contains(s):
 			missing.append(s)
 	c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
+	_three_ways()
 	var before := rec().duplicate(true)
 	if not ValleyTalk.of(c.v).is_open() or not is_instance_valid(ol().figure):
 		quit(await c.end("OWN LIFE"))
@@ -126,6 +130,7 @@ func _run() -> void:
 		await press_row("home")
 		print("    HOME ", words())
 		c.gate("OL5h", words().contains(String(homes.house(String(rec()["home"]))["label"])), "the house by its name", words())
+		c.gate("OL5a", Facts.arms(c.v.session, c.v.local_slot) != "" and words().contains(Facts.arms(c.v.session, c.v.local_slot)), "his arms by name", words())
 	await press_row("people")
 	print("    PEOPLE ", words())
 	c.gate("OL5", words() != "" and words() != money, "who wishes him well", words())
@@ -144,7 +149,7 @@ func _run() -> void:
 	var took := await press_row("yes")
 	var e: Dictionary = c.v.session.quest_log.get_entry(c.v.local_slot, String(rec()["matter"]))
 	var tracked: Dictionary = QuestGoal.tracked(c.v, c.v.local_slot)
-	c.gate("OL7", took and String(rec()["answer"]) == "yes" and not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty(), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
+	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
 	ValleyTalk.of(c.v).close()
 	await _planted()
 	quit(await c.end("OWN LIFE"))
@@ -170,3 +175,14 @@ func _planted() -> void:
 	ValleyOwnLife.planted = ""
 	r["pid"] = keep
 	c.gate("OL9", gone and comes, "PLANTED: whoever is dead does not come")
+
+
+func _three_ways() -> void:
+	var lives: Dictionary = ValleyOwnLife.doc()["lives"]
+	var sent := {}
+	var same := {}
+	for g: String in ["noble", "beggar", "guard"]:
+		var fits: Dictionary = (lives[g] as Dictionary)["fits"]
+		sent[g] = "duty" if fits.has("duty") else String(Matter.pick(c.v, c.v.local_slot, fits).get("title", ""))
+		same[String(Matter.pick(c.v, c.v.local_slot, (lives["noble"] as Dictionary)["fits"]).get("title", ""))] = true
+	c.gate("OL10", sent["noble"] != "" and sent["beggar"] != "" and sent["noble"] != sent["beggar"] and same.size() == 1, "one town, one morning, three ways", str(sent))

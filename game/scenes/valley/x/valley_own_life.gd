@@ -309,7 +309,7 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"ask_money", "ask_home", "ask_people", "bye": return _words(rec, String(name), 0)
 		"has_home": return String(rec["home"]) != ""
 		"money": return _of(rec, slot, ["means", "means_low", "debt"], "no_debt")
-		"home": return _of(rec, slot, ["house", "mount"], "arms")
+		"home": return (_of(rec, slot, ["house", "mount"], "") + " " + _arms(rec, slot)).strip_edges()
 		"people": return _of(rec, slot, ["disliked", "liked", "wed", "wed_far", "heir"], "nobody")
 	return false
 
@@ -319,6 +319,9 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 	match String(name):
 		"take":
 			var m := _matter(rec)
+			if String(m.get("kind", "")) == "duty":              # whoever gives it gives it himself: the line on the screen leads to him
+				rec["answer"] = "yes"
+				return {"ok": true, "says": [_words(rec, "yes_said", 1)]}
 			var ok: bool = not m.is_empty() and bool((_lv.get(&"session") as ValleySession).quest_board.accept(slot, String(m["quest_id"])).get("ok", false))
 			rec["answer"] = "yes" if ok else ""
 			return {"ok": ok, "says": [_words(rec, "yes_said" if ok else "gone", 1)]}
@@ -331,12 +334,15 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 ## The matter is chosen once, when it is first asked for, and stands while it runs.
 func _matter(rec: Dictionary) -> Dictionary:
 	var s: ValleySession = _lv.get(&"session")
+	var his_work := String((doc().get("words", {}) as Dictionary).get("duty", ""))
+	if String(rec["matter"]) == "duty":
+		return Matter.duty(_lv, 1, his_work) if String(rec["answer"]) == "" else {}
 	for n: Dictionary in s.quest_board.notices(_slot(_lv)):
 		if String(n["quest_id"]) == String(rec["matter"]) and not bool(n.get("accepted", false)):
 			return _as_matter(s, n)
 	if String(rec["matter"]) != "" or String(rec["answer"]) != "":
 		return {}
-	var m := Matter.pick(_lv, _slot(_lv), life(rec).get("fits", {}))
+	var m := Matter.pick(_lv, _slot(_lv), life(rec).get("fits", {}), his_work)
 	if not m.is_empty():
 		rec["matter"] = String(m["quest_id"])
 		rec["title"] = String(m["title"])
@@ -358,8 +364,8 @@ func matter_words(rec: Dictionary) -> String:
 	var offer := String(m["offer"]).strip_edges()
 	if String(m["kind"]) in (doc().get("read_out", []) as Array):      # written by its people in their own voice: it is read to him, not said
 		offer = "\"%s\"" % offer
-	return "%s %s%s" % [_pick(rec, lead.get(String(m["kind"]), lead.get("any", [""])), 2).format(_who(rec)), offer,
-		" " + _pick(rec, (doc()["words"] as Dictionary)["days_one" if by == 1 else "days"], 3).format({"days": by}) if by > 0 and by < 30 else ""]
+	return ("%s %s%s" % [_pick(rec, lead.get(String(m["kind"]), lead.get("any", [""])), 2).format(_who(rec)), offer,
+		" " + _pick(rec, (doc()["words"] as Dictionary)["days_one" if by == 1 else "days"], 3).format({"days": by}) if by > 0 and by < 30 else ""]).strip_edges()
 
 
 # ------------------------------------------------------------------ sentences
@@ -383,9 +389,14 @@ func _of(rec: Dictionary, slot: int, ids: Array, other: String) -> String:
 			var w := sentence(rec, String(f["id"]), f["with"])
 			if w != "":
 				out.append(w)
-	if out.size() < 2:
-		out.append(sentence(rec, other, {"arms": Facts.arms(_lv.get(&"session"), slot)}))
+	if out.size() < 2 and other != "":
+		out.append(sentence(rec, other, {}))
 	return " ".join(PackedStringArray(out.filter(func(t: String) -> bool: return t != "")))
+
+
+func _arms(rec: Dictionary, slot: int) -> String:
+	var has := Facts.arms(_lv.get(&"session"), slot)
+	return sentence(rec, "arms" if has != "" else "no_arms", {"arms": has})
 
 
 ## The fact `id` as this caller says it: the life's own wording, else the one for everybody.

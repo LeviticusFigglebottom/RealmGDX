@@ -4,7 +4,7 @@ extends RefCounted
 ##   rows(lv, slot, group) -> [{id, press (0..100), with: {word: value}}], what presses hardest first
 ## The sentences are data (themes/<theme>/lives/own_life.json, `says`), by the fact's id and the group of the life.
 
-const PRESS := {"siege": 100, "famine": 92, "plague": 85, "war": 75, "debt": 60, "trouble": 45, "disliked": 58, "liked": 20, "means_low": 40,
+const PRESS := {"siege": 100, "famine": 92, "plague": 85, "war": 75, "war_new": 88, "debt": 60, "trouble": 45, "disliked": 58, "liked": 20, "means_low": 40,
 	"means": 16, "house": 14, "mount": 12, "wed_far": 24, "wed": 18, "heir": 9}
 const BREAD_LOW := 30              # days: from here on a town speaks of nothing else
 const MEANS_LOW := 60              # coppers
@@ -36,7 +36,8 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 		_add(out, "plague", {"town": name})
 	var foes: PackedInt64Array = realm.get("at_war_with", PackedInt64Array())
 	if not foes.is_empty() and by_id.has(int(foes[0])):
-		_add(out, "war", {"foe": String((by_id[int(foes[0])] as Dictionary)["name"]), "days": maxi(0, (int(ch.call(&"get_tick")) - int((realm["war_since"] as PackedInt64Array)[0])) / 1440)})
+		var since := maxi(0, (int(ch.call(&"get_tick")) - int((realm["war_since"] as PackedInt64Array)[0])) / 1440)
+		_add(out, "war_new" if since < 2 else "war", {"foe": String((by_id[int(foes[0])] as Dictionary)["name"]), "days": since})
 	for d: Dictionary in ValleyDebtCollector.debts(s, slot).slice(0, 1):
 		_add(out, "debt", {"house": ValleyDebtCollector.place_of(s, d)})
 	var told := TownReasons.rows(ch, sid)
