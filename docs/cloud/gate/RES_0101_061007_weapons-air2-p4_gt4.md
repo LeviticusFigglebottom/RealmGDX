@@ -1,8 +1,14 @@
-# Result 0101_061007_weapons-air2-p4_gt4 (FINAL)
+# Result 0101_061007_weapons-air2-p4_gt4 (final)
 - branch: claude/prod-weapons-p4; run on b610d2a2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 2 not green; SCRIPT ERROR 1
 
 **probe_board_air does not load, here as with GT3, GT8 and GT10, and the cause is not the probe: `game/rig/tests/test_gear_on_back.gd:299` says `FigureOps.BONES`, and FigureOps has no such list** ("Cannot find member BONES in base FigureOps", seen with --check-only on that file; the probe extends it and only says that it cannot resolve it). BONES is in RigParts; the cloak and skirt bones the loop looks for are all in `FigureOps.EXTRA`, so that is the word to put there. **The same line stands on the tip of claude/prod-weapons-p4 (65d6c248e0): every suite built on test_gear_on_back is down with it.** Both halves run here now with that one word changed in my copy; the lines follow.
+
+**probe_board_air on b610d2a2, all its lines below.** Short, the shield on his back, standing (top / middle / foot, cm of air):
+- kite 3.8 / 4.7 / 25.1; with a cloak 10.0 / 2.0 / 5.0; with a bow 7.6 / 2.7 / 31.4; with both 11.2 / 2.6 / 11.5
+- heater 6.5 / 6.7 / 28.1; with a cloak -1.2 / 2.9 / 12.1; with a bow 1.4 / 3.6 / 31.7; with both 0.7 / 3.8 / 13.9
+- **"way 1", the string off him, makes it worse at the foot:** kite and bow 48.6 (from 31.4), heater and bow 44.1 (from 31.7); what it cures is the depth in what lies beneath (kite and bow 2.7 to 0.0).
+- **The round shield is not in the table:** the third block says `heater_shield` again with the heater's own numbers, so "round_shield" falls back to the heater somewhere on the way to his arm.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
