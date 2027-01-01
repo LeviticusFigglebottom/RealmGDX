@@ -19,6 +19,9 @@ const SIGHT_M := 0.36                                # nobody's axis this near t
 const HEAD_R := 0.36                                 # half a head and its hat
 const OTHER_LENS_M := 0.95                           # nobody else this near the lens
 const LISTENER_LENS_M := 1.2
+const BULK_MAX := 0.2                                # half the angle (rad) a bystander's head and hat may take: 1.8 m off
+const BULK_COST := 8.0
+const SIDE_OF_PICTURE := 0.75                        # rad from the middle to the picture's side
 const TOP_M := 0.50                                  # the picture: from this far over the middle of the face (since faces speak, a third closer)...
 const FOOT_M := 0.44                                 # ...to this far under it (the shoulders)
 const FOV_MAX := 84.0
@@ -214,6 +217,7 @@ static func judge(space: PhysicsDirectSpaceState3D, at: Vector3, face: Vector3, 
 	var d := at.distance_to(face)
 	var near := INF
 	var crossed := false
+	var bulk := 0.0                                   # ...or so near that it fills a side of it
 	var crowd := 0.0                                  # a head or hat leaning into the picture beside the face
 	for h_v: Variant in others:
 		var h: Vector3 = h_v
@@ -223,10 +227,11 @@ static func judge(space: PhysicsDirectSpaceState3D, at: Vector3, face: Vector3, 
 		crossed = crossed or _in_line(at, face, h)
 		var dh := at.distance_to(h)
 		if dh < d and dh > 0.1:
+			bulk = maxf(bulk, _bulk(at, face, h))
 			crowd = maxf(crowd, HEAD_R * 1.5 * (1.0 / dh + 1.0 / d) - (h - at).angle_to(face - at))
 	var dl := at.distance_to(listener)
 	crossed = crossed or _in_line(at, face, listener)
-	var cost := maxf(0.0, off - 26.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 4.0
+	var cost := maxf(0.0, off - 26.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 4.0 + bulk * BULK_COST
 	var out := {"at": at, "face_yaw": fy, "off_face": off, "hidden": 0, "shoulders": 2, "wall_clear": true,
 		"other_near": near, "crossed": crossed, "d": d, "ok": false, "cost": cost}
 	if crossed or near < OTHER_LENS_M or dl < 0.7 or off > OFF_FACE_MAX:
@@ -253,6 +258,17 @@ static func judge(space: PhysicsDirectSpaceState3D, at: Vector3, face: Vector3, 
 	out.ok = int(out.hidden) == 0 and int(out.shoulders) == 2 and bool(out.wall_clear) and not crossed and near >= OTHER_LENS_M \
 		and dl >= 0.7 and off <= OFF_FACE_MAX
 	return out
+
+
+## How much of the picture a head nearer than the face takes, over what is let pass (rad): nothing when it is out of the picture.
+static func _bulk(at: Vector3, face: Vector3, head: Vector3) -> float:
+	var r := HEAD_R / maxf(at.distance_to(head), 0.1)
+	return maxf(0.0, r - BULK_MAX) if (head - at).angle_to(face - at) < SIDE_OF_PICTURE + r else 0.0
+
+
+## Somebody who was not there when the place was chosen stands in the picture now: before the face, or filling a side of it.
+static func in_the_way(at: Vector3, face: Vector3, heads: Array) -> bool:
+	return heads.any(func(h: Vector3) -> bool: return h.distance_to(face) >= 0.3 and at.distance_to(h) < at.distance_to(face) and (_in_line(at, face, h) or _bulk(at, face, h) > 0.06))
 
 
 ## Someone whose head is at `head` stands between the lens and the face, or their head covers part of it.

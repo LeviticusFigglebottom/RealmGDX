@@ -153,6 +153,17 @@ func _said(giver: String, how: String, t: String) -> String:
 	return w.replace("{first}", words[maxi(0, words.size() - 2)] if not words.is_empty() else "").replace("{offer}", t)
 
 
+## The work as its giver speaks of it in a talk: `first` what it is about, `reply` what he may ask then, `ask` the work itself. A deputy
+## says first whose list it is.
+func asked_aloud(giver: String, quest_id: String) -> Dictionary:
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	var whose := _said(String(r["giver"]), away(String(r["giver"])), "").strip_edges()
+	var out := {"first": (whose.trim_prefix("\"").trim_suffix("\"") + " " + String(r.get("first", ""))).strip_edges(), "ask": String(r["offer"])}
+	if r.has("reply"):                   # (a pack's row may leave both out: the common words stand for them)
+		out["reply"] = String(r["reply"])
+	return out
+
+
 ## Whether `giver` (a cast key) has work of their own to give, now or ever.
 func is_giver(giver: String) -> bool:
 	return not _giver_rows(giver).is_empty()
