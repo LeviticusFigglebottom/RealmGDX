@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 04:38 UTC, 2 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 04:43 UTC, 2 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 5 pass, 3 not green; SCRIPT ERROR 0
 
@@ -17,6 +17,11 @@ From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_nig
 The run as before was stopped at T's word; the suite goes on at 7e7a381e, 0101_033200_t-player6-p4.
 
 **test_martas_room on 7250ded8: red, and it cannot end; stopped by me.** MR6's first half is green, then it presses interact at the Flagon's door and waits for the scene "inn" (line 72); a new journey has none, `inn.panel` is asked of the valley (script error, line 76) and the suite stands still without a quit. It is about the old room: `FD.as_before()`. The run with REALM_TEST_AS_BEFORE=1 is next. What MR1 to MR3 say (the price named, the night paid once, too light a purse) then needs its row at the new bar too; test_night_in_the_hall has the night, with the price 0.
+
+
+On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
+
+**test_martas_room with REALM_TEST_AS_BEFORE=1: green (332 s).** So the game is sound, the suite wants `FD.as_before()`.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
