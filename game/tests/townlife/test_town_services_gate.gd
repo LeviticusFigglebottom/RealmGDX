@@ -263,11 +263,13 @@ func _witness(rec: Dictionary) -> Dictionary:
 	var towns: ValleyLawTowns = c.life().towns_of(c.v)
 	var tw := towns.town(int(rec["settlement_id"]))
 	var skip := {}
+	var grave := {}
 	for _t in 6:
 		if not await _theft(rec, skip):
 			return {"ok": false, "how": "nothing to steal in sight of anybody"}
 		var store: Object = c.v.session.deeds.store
-		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS)
+		# Whoever has a matter of the place on his mind says that alone for the day (SettlementTalk.grave_only): he is not asked (`grave` below).
+		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS and not grave.has(a.key))
 		# A quiet village may have one pair of eyes near its stalls all morning (Osustead: 15 of 114 out of doors, one within 14 m). From the
 		# fourth theft on that one is enough, and must say so.
 		var want := 2 if _t < 3 else 1
@@ -292,17 +294,26 @@ func _witness(rec: Dictionary) -> Dictionary:
 				await c.D.frames(3)
 				await c.D.click("talk")              # a keeper at their stall: "A word with ..."
 				if talk.is_open() or not c.tl().card_open() and (c.D.card_ids() as PackedStringArray).is_empty():
-					if talk.is_open():
+					if talk.is_open() and talk.talking_key == a.key:
 						break
+					if talk.is_open():               # the key was his neighbour's
+						talk.close()
+						await c.D.frames(20)
+						continue
 				_why("no talk with %s" % a.name, Vector3(a.pos2.x, 0.0, a.pos2.y))
 				await _leave()
 				SettlementServices.of(c.v).close_card()
 			if talk.is_open():
+				if bool(talk.last_response.get("grave", false)):
+					grave[a.key] = true
 				for l: Dictionary in talk.last_response.get("lines", []):
 					if String(l.get("kind", "")) == "witness" and not said.any(func(s: String) -> bool: return s.begins_with(talk.talking_key)):
 						said.append("%s: %s" % [talk.talking_key, l["text"]])
 				talk.close()
 				await c.D.frames(3)
+		if said.size() < want and saw.any(func(a: SettlementCrowd.Agent) -> bool: return grave.has(a.key)):
+			print("  WHY again: on the mind of %s is a matter of the place" % str(grave.keys()))
+			continue
 		if said.size() >= want:
 			return {"ok": true, "how": "%d of %d say so" % [said.size(), saw.size()], "saw": str(said)}
 		return {"ok": false, "how": "%d saw it, %d said so" % [saw.size(), said.size()], "saw": str(said) + str(store.extra.size())}

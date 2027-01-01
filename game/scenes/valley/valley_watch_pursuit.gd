@@ -15,6 +15,7 @@ const CHASE_MPS := 3.7           # after a player who is walking off (RigActor w
 const CHASE_SPEED_MPS := 0.6     # the player is walking off when they move faster than this
 const LEASH_M := 120.0           # a player this far from him has left his beat: he goes back to his rounds until they are near
 const SENT_M := 200.0            # he who has been told of it and has not had him in view yet comes from this far: a town's width
+const TOLD_AGAIN_MIN := 60.0     # so long after he lost him in the weather somebody of the town tells him again where he stands
 const STOP_M := 1.7              # where he stops, facing the player
 const REPATH_S := 1.0            # a new route at most once a second ...
 const REPATH_MOVE_M := 1.5       # ... and only when the player has moved this far from the last one's end
@@ -34,17 +35,20 @@ var pace := 0.0                  # m/s now
 var prey_mps := 0.0              # how fast the player moves over the ground, eased
 var _prey_at := Vector2.INF
 var _in_view := false            # he has had him before his eyes in this pursuit
-var _lost_cause := 0             # the crime over which he has lost him once: the witnesses' word no longer brings him there
+var _lost_cause := 0             # the crime over which he has lost him once: for TOLD_AGAIN_MIN the witnesses' word no longer brings him there
+var _lost_at := 0.0              # the minute of it
 ## Tests only: the leash of a hunt holds him before he has set out, as until 1 January.
 static var planted_never_sent := false
 ## Tests only: a guard built anew by a load is not taken again, as until 1 January.
 static var planted_let_go := false
+## Tests only: once lost over a crime nobody ever tells him of it again, as it was.
+static var planted_never_told := false
 
 
 ## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
 ## `sight` (cloud WE: the share of his sight the weather and the dark leave him) shortens how far off he keeps you in
-## view. Returns {pursuing, guard_key, distance}; {pursuing: false, lost: true} when only the weather lost you to him.
-func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sight := 1.0) -> Dictionary:
+## view. `now`: the town's minute. Returns {pursuing, guard_key, distance}; {pursuing: false, lost: true} when only the weather lost you to him.
+func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sight := 1.0, now := 0.0) -> Dictionary:
 	var g: Dictionary = deeds.arrest_goal(player_slot) if deeds != null else {}
 	if g.is_empty() or (crowd == null and (residents == null or not is_instance_valid(residents))) or player_pos == Vector3.INF:
 		release(residents)
@@ -62,11 +66,14 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 	var view := WeatherActs.loses_at(LEASH_M, sight, "watch_loses")
 	_in_view = guard_key != "" and _in_view or dist <= view
 	# The leash is for a man he has seen: in fog the nearest watchman stood 118 m off, and never came to a thief who waited in the square.
-	var sent := not _in_view and _lost_cause != int(g.get("cause", 0)) and not planted_never_sent
+	# Lost in it once, he was lost for good: a thief could stand in the square for hours and nobody came (Dunewick's lock-up again, N's run).
+	var told := _lost_cause != int(g.get("cause", 0)) or (now - _lost_at >= TOLD_AGAIN_MIN and not planted_never_told)
+	var sent := not _in_view and told and not planted_never_sent
 	if dist > (SENT_M if sent else view):
 		var lost := guard_key != "" and dist <= LEASH_M
 		if guard_key != "":
 			_lost_cause = int(g.get("cause", 0))
+			_lost_at = now
 		release(residents)
 		return {"pursuing": false, "lost": lost}
 	# After a load the town's people are built anew: the one of that name is no longer held, and his day called him back to his post at every
