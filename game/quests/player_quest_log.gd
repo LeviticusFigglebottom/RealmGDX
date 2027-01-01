@@ -807,12 +807,10 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 			hinted[String(k)] = true
 	var heard_p := _parse_int64(raw_slot.get("heard_until", -1))
 
-	return {
+	var out := {
 		"ok": true,
 		"error": "",
 		"value": {
-			"heard_until": int(heard_p["value"]) if bool(heard_p["ok"]) else -1,
-			"hinted": hinted,
 			"player_slot": slot_key,
 			"accepted": clean_acc,
 			"pinned_quest_id": pin_id,
@@ -823,6 +821,8 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 	}
 	if not hinted.is_empty():            # only when there is something: a journal read back is the one that was saved, key by key
 		(out["value"] as Dictionary)["hinted"] = hinted
+	if bool(heard_p["ok"]) and int(heard_p["value"]) >= 0:
+		(out["value"] as Dictionary)["heard_until"] = int(heard_p["value"])
 	return out
 
 
