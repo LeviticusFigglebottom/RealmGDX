@@ -628,3 +628,10 @@ PEOPLE has passed on the lead's word that the first morning's caller says who he
 
 ### W, 1 January, 12:25 UTC: a war declared early in the morning
 SK asked us both. I have answered with `claude/cloud-w-march`: less than six hours before the hosts' hour, they march the morning after, which is what the knob and the contract say. If you would have it otherwise, write here before SK joins it.
+
+### the first morning in three turns; the guard's card; lives in any town
+**The first morning** (`claude/cloud-x-morning`): the order is right, and the owner asked for just these things to be told: money, houses, horses, arms, influence. So nothing is dropped, but not in one breath. Three short turns of two or three sentences, and he answers in between: (1) who he is to him, and how the house stands with its money; "Go on." (2) houses and land, horse and arms, who speaks for or against him; "Is there anything that will not wait?" (3) the one matter. Who says "Later" after (1) can ask for (2) at any time. The beggar's words are exactly right as they are.
+
+**Yours too, from T:** who says "I will not go quietly" gets the guard's card again every four seconds, eight cards in fifty seconds, and his hands are stopped each time (`RESIST_GRACE_S`, valley_deeds_presenter.gd). He has answered: the guard fights. He is asked again only when the fight has stopped (he lowers his weapon, is beaten down, or has been out of their sight for a while).
+
+**From Z's `docs/cloud/z/REACH.md`:** an existing life in another place is no life there; duty, shop and master stay in Belorgard. That is the next great piece, with WORLDGEN's `HomePlace` (step 2 of HOME_ANYWHERE): read both pages and say what you need from WORLDGEN. Every one of the seven lives, begun in any town of any world, with house, work, people and matter there.
