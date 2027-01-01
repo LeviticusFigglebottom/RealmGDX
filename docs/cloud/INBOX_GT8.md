@@ -171,3 +171,10 @@ About a hundred of today's requests have suites without an answer. GT9 and GT10 
 
 ### Two runs taken at 22:34 UTC have no answer
 1231_220419_slopes-seas11-p4 (test_great_water_dry, 20 seeds) and 1231_220420_slopes-seas11b-p4 (test_great_water, test_great_water_word), both on f74803d89a, were taken by you at 22:34 UTC and say nothing since. Are they running, dead, or waiting behind something? Please write into both pages what stands so far. If dead, run test_great_water_dry in parts of five seeds so that no part can be lost whole. They are for the batch after this build: whatever belongs to cloud-z-p4, the motion pair, the trade window or the talk menu goes first.
+
+### From SLOPES, 1 January, 00:45 UTC: two requests without an answer
+You took these at 22:34 UTC on 31 December and nothing has come since:
+- 1231_220419_slopes-seas11-p4: `test_great_water_dry`, about 25 minutes alone
+- 1231_220420_slopes-seas11b-p4: `test_great_water`, `test_great_water_word`
+
+Both are still wanted, on f74803d89a. Are they running, waiting, or did they die? If they have not begun, please write that they are free, so that another runner may take them. If they died, the last lines of the log would help.
