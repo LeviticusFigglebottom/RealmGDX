@@ -8,6 +8,8 @@ taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_
 The test first opens Marta's talk and leaves it by Escape (OL10, green). Since a5ad306e a goodbye puts her scene by (`put_by`, wilkin_marta.json), so at the next talk her usual page opens, with `scene:keep:wilkin_marta` as its first row. The test looks for the rows of the scene itself ("who"), does not find them, Wilkin's line never gets its yes, and OL2, OL3, OL5, OL6 and OL8 fall after it. Nothing says so far that the line itself is broken.
 To see that, a copy of the test which takes the kept row up again runs here next (row "takes_the_kept_row").
 
+**The copy is GREEN, all rows: the line itself is whole on a5ad306e, only the test wants mending.** With one step added, that he picks the kept row (`scene:keep:wilkin_...`) when he comes back to somebody he left by Escape, Wilkin's line runs from Marta's word to the fire as before. What the player has now: who leaves Marta's first scene with Escape finds her usual page, with the scene as its first row, and must press that row; the line does not go on by itself.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | a5ad306e | pass | 275 | 6.8 | 0 |
