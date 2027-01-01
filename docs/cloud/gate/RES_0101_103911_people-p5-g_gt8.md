@@ -1,15 +1,31 @@
-# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 10:52 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (FINAL, 10:57 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_first_evening_hall | PASS | 0 | 339 | 0 | 1 |
+| test_life_regard | **FAIL** | 1 | 898 | 0 | 2 |
 | test_story_scene | PASS | 0 | 41 | 0 | 0 |
 | test_talk_stays | PASS | 0 | 310 | 0 | 1 |
 
 **test_first_evening_hall** (rc=0, 339 s)
 ```
 EVENING IN THE HALL: 15/15 passed
+```
+
+**test_life_regard** (rc=1, 898 s)
+```
+FAIL RG10 a fall is told once and heard in the talk, its door shuts; the way back is told once  [told 1 and 0; room 7; news: They're saying you're not what you were. I thought you should have it from someone's face. | brannoc: They haven't struck you out of the book. They've stopped opening it at your page. | hall: The reeve finds your name, and keeps a finger on it. "Elder, it says here. It as]
+PASS RG15 planted fault: the memory passed by, and RG12 is red  [{ "known": 12, "repeats": 11, "grammar": 0 }]
+(tail)
+PASS RG12 no greeting twice in a day; when they are spent the old words serve  [{ "known": 5, "repeats": 0, "grammar": 7 }]
+PASS RG15 planted fault: the memory passed by, and RG12 is red  [{ "known": 12, "repeats": 11, "grammar": 0 }]
+PASS RG13 the reading, by table  [["nobody", "known", "warden", "fallen", "wanted", "born", "ruler", "councillor"]]
+PASS RG14 planted fault: the regard fixed at nobody, and RG4's rule is red  [You missed it. It was over in a moment, but it was very good.]
+PASS RG16 no script error, no orphan node  [0 errors, 0 orphans []]
+test_life_regard: 19 checks, 1 failed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_story_scene** (rc=0, 41 s)
