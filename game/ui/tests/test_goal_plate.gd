@@ -114,7 +114,18 @@ func _run() -> void:
 ## Every goal the data holds, cut as ValleyFirstHour cuts it: the longest, at the largest text.
 func _gp3() -> void:
 	var all: Array[String] = []
-	_goals(JSON.parse_string(FileAccess.get_file_as_string("res://quests/data/orientation.json")), all)
+	_goals(DataRoot.load_json("quests/errands.json"), all)
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ui/strings/en_ui.json"))["strings"]
+	var aims := 0                                       # the first line's goals are in the string table
+	for k: String in table:
+		if k.begins_with("quest.wilkin.aim."):
+			all.append(table[k])
+			aims += 1
+	for i in all.size():                                # a name as long as the town's longest where the row leaves one open
+		all[i] = RegEx.create_from_string("\\{[^}]*\\}").sub(all[i], "Marta Quillfeather", true)
+	ok(aims >= 8 and all.size() - aims >= 8, "GP3 the goals are found where they are written: %d of the first line, %d of the errands" % [aims, all.size() - aims])
+	if all.is_empty():
+		return
 	all.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var most := 0
 	var bad: Array = []
