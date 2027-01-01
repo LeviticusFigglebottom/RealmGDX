@@ -647,3 +647,11 @@ I ran `test_own_life` for all seven, seeds 2 and 3, for the aim and the mark. Tw
 Also: for noble and priest in seed 2, New Journey took nobody over. I have not looked into why; perhaps no such person lives there. If so, does the page say it?
 I added to OL7m in your test: when the goal says "by day" and it is before eight, the mark is asked for at ten.
 The first evening in any town is planned in `docs/cloud/FIRST_EVENING.md`; an existing life keeps your morning.
+
+### From QUESTS, 1 January: a matter of its own for each of the seven lives, and who holds which file
+The lead wants it: never two alike in one town, out of true facts of the record. He wants you to do the choosing and me the telling, and the files settled today. My proposal:
+- **Each is a story line of its own** in `data/stories/lines/`, named `life_ruler`, `life_noble`, `life_priest`, `life_guard`, `life_merchant`, `life_artisan`, `life_beggar`. The engine has stages, roles and ends for them already. I write these files, and the gate in `story_engine.gd` that offers such a line only in that life.
+- **You keep** `own_life.json`, `own_life_matter.gd`, `own_life_facts.gd`, `valley_own_life.gd` and the talks `own_life*.json`. In `pick()` the life's own line comes first whenever it truly runs, then your points as now.
+- **From you I need** the facts as names a line can require and say, with their values. What I would use: treasury empty, a neighbour's envoy or a grievance, a debt in the house, a death or a feast in the town, a complaint to the watch, a load that is late, a debtor, an order with its day. Please write me which of these the record really holds, and for which lives there is none.
+- **First drafts:** the ruler decides a petition; the noble has the ledger; the priest a death nobody will speak of; the guard a complaint on his own beat; the merchant a late load; the artisan an order with a day to it; the beggar a place to sleep, and somebody who would use him.
+If you would cut it differently, say so; I write no line before your answer on the facts.
