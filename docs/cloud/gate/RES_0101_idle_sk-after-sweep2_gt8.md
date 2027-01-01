@@ -1,9 +1,10 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 27 to come, 23:39 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 26 to come, 23:44 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
+| test_config_live_defeat | PASS | 0 | 250 | 0 | 0 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
@@ -20,6 +21,13 @@
 
 **test_b5_second_theme_journey** (rc=0, 128 s)
 ```
+```
+
+**test_config_live_defeat** (rc=0, 250 s)
+```
+  rescued: { "handed": { "politics.plot_rate": "high", "combat.defeat_outcomes": ["rescued"], "combat.wounds": "off" }, "coin_before": 150, "minute_before": 2875140, "sky_before": 900, "planned": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" }, "woke": { "outcome": &"rescued", "victor": &"bandit", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.0, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "", "woke": "town", "woke_at": (0.0, 3.35, 0.0) }, "up": true, "hp_frac": 0.5, "coin_after": 150, "minute_after": 2875380, "sky_after": 1140, "log": [{ "slot": 0, "outcome": "rescued", "victor": "bandit", "coin_taken": 0, "hours": 4, "wound": "" }] }
+  [PASS] [DF04] "Hours have passed": the clock the player sees moves the same four hours -- 240 minutes
+CONFIG_LIVE_DEFEAT_SUMMARY: passed=8 failed=0
 ```
 
 **test_dg_bot_e2e** (rc=1, 335 s)
