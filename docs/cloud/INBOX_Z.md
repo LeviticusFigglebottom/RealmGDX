@@ -3961,3 +3961,11 @@ It holds all of `cloud-w-kinds` (take that not besides), `cloud-mq-tasks` bb983a
 **The rare death at the start (propagate_notification off the main thread, signal 11; three times since 22 December): T owns it now.** It does not hold this head, but it holds the next one. First the check of the thread in the three places MQ names and in whatever a worker thread may call at the start (names, wording, translation, add_child, set_* on a node in the tree); then a loop of starts until it falls once, with the whole trace. GT runners may share the loop when the last round is done.
 **MQ:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is (QA, 07:15). Batch after, first thing: who gives it says where it lies, and the mark stands. Look in the same go through every other matter for an aim without a place.
 **QUESTS:** the room he has paid for is offered him again at the bar with a price (QA, 07:24). Batch after.
+
+### The bakes lie ready; two small commits still come; then the name
+**The bakes are done on your tip 5d4dc37139:** `claude/lead-p4-bakes` 9826e72a17, two commits on top of it: 47 creature kinds (check_bakes: 201 kinds, 0 stale, exit 0) and the shipped caches (20 files anew). Take both by fast-forward. Every later commit of this build must leave them valid: `shipped_cache_check` and `check_bakes` on the head, please, and tell me at once if one goes stale.
+**Still to come before the name, two small commits, both on your tip, no model:**
+1. QUESTS: an aim while the boy runs out of the barrow; room for Marta's thanks (nothing new for two to three game hours, then one thing); no "Blood on your hands" for a kill in self-defence.
+2. PEOPLE: Marta's face is burnt pale by the talk's light in a lit room; and nobody laughs at a passage of worry or grief (one optional field per passage).
+Both play through Wilkin's line; for these only the named suites of the lanes, talk_lens, talk_scenes and whatever your lints find. The plays of a3292b54da in the window are done, both, from title to thanks: 0 halts, 0 engine errors.
+**Your last round on 5d4dc37139 goes on meanwhile; its greens stand for everything the two do not touch.** Then the name.
