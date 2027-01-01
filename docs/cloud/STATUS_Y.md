@@ -1,5 +1,48 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+## HANDOFF 1 January 2027, evening of this account (written 14:30 UTC). For a reader who has nothing else; it wins over everything below
+Lane Y: what one does and meets at the 88 kinds of wild places, villains, encounters. Brief: `CLOUD_BRIEF_Y.md`. Everything I have is pushed; nothing lies only in my container.
+
+### 1. Branches
+| branch | sha | base | state | needs |
+|---|---|---|---|---|
+| `claude/cloud-y-last15` | **f6f037275474662e3940f95c2fe07c28cd6960d5** | p4 66d7fd8655, `cloud-sk-after` c3bf45a37f, `prod-nature-join` 2ecc4d3a18 | **READY at 85d1be2f8a** (SK takes that one). One commit more: the ladder cure and three rows of walkthroughs, **not proved by keys** | an import (new scripts); no library, no bake |
+| `claude/cloud-y-heard-p4` | 084eae42b0157ebc55c568b62137c86d12f96cf2 | p4 66d7fd8655 | READY; **in `cloud-sk-after`** already | nothing |
+| `claude/cloud-y-looks-sk` | 62a85da3e897d37c9ccf7b0f76205f29f748e3fa | `cloud-sk-after` 1c8fc6d1ea | READY; **in `cloud-sk-after`** already | nothing |
+| `claude/cloud-y-villain-task` | ab53326193 | `cloud-mq-tasks` | the bounty as a goal, 21/21, goes with MQ's join | MQ |
+| `claude/cloud-y-last15-a` to `-e`, `-nature-join`, `-crag-p4`, `-voices-*`, `-next*`, `-rest*`, `-b11` | | | contained in last15 or in p4; nothing to take from them | |
+
+**What ran green, and on what:** on c8ce81e8bb the stage of all 88 kinds 2475/2475; on 4c72c5c01c moments data 93/93, mouth room 10/10, place word 7/7, finds 5/5, great forms 16/16, country places 8/8, nests 8/8, dens 34/34, places data 21/21, every script loads (4425); on 85d1be2f8a (4c72c5c01c and test files) the stage of the fifteen and the waterhole 553/553; on f6f0372754 only the stage of the cliff dwellings, 58/58, and what the table below says. By keys: the next part.
+
+### 2. What the keys said (seed 5 where nothing else stands), and what is red
+- **Whole, first end:** all fifteen new kinds; shipwreck, frozen ship, waterhole, battlefield, tor. Seed 11: blight heart, sunken temple, lava tube 45/45, barrow.
+- **Whole, second end:** mine, sinkhole, lava tube, blight heart, cave mouth, geode, temple, ziggurat, ice cave, barrow, tower, sulphur vent, crypt (tales 1 and 2), shipwreck, frozen ship, leper colony, dragon's bones.
+- **Reached, and only my own check of what stays was wrong; mended in f6f0372754, NOT run again:** buried city, ossuary, sacrificial altar (second ends).
+- **A real fault, `cliff_dwellings` CD3:** he hung at the first rung of the ladder, something over his head; the moment had never asked for room above him. Cure in f6f0372754 (`_find_ladder`). **Not proved by keys yet:** the run is going while I write this.
+- **Cut off, no result:** second ends of mirage pool and stilt village; seed 1 (altar, ice cave, mine); third tales of mine, cave mouth, geode, ziggurat.
+- Reds of the tools list, all in files of others: in the section below (13:20).
+
+**The very next step:** run these, one at a time (each 3 to 6 minutes, 5 to 6 GB):
+`Y_MOMENTS=cliff_dwellings Y_TALE=0 Y_END=2 Y_NO_TOWN=1 godot --headless --path game --script res://tests/wild/test_place_moments.gd`; the same with `buried_city` `Y_TALE=1`, with `ossuary,sacrificial_altar` `Y_TALE=2`, with `mirage_pool,stilt_village_ruin` `Y_TALE=0`. If green, tell SK to take f6f0372754 instead of 85d1be2f8a.
+
+### 3. Orders received and not done, in this order
+1. **One small sign beforehand that the counting brother of the ossuary's third tale is dead himself,** which a careful eye can catch (the lead said yes to the tale on that condition). `kinds/ossuary.gd`, `data/surfacing/moments/ossuary.json` tale 2. An idea: every guest's breath or shadow but his; he throws none.
+2. **The same place twice** in one country or in a second journey: the ten kinds met most often must differ by land and people in place, people, tale and end. First a table of what is the same today, word for word. Nothing begun. (`tests/wild/tools/near_start.gd` counts what lies near a start.)
+3. The ten kinds nearest to the start by keys on NATURE's new bodies, both ends (NATURE's letter of today), then the rest. Ships done, waterhole first end done.
+4. The 31 voices, once PEOPLE reads `data/surfacing/place_voices.json` (`y/VOICES_NEEDS.md`): the ten nearest first, by keys and by mouse.
+5. MQ's table `mq/TASKS_30.md`: the three rows of villains still have question marks (a villain's messenger, a rising: no goal yet).
+6. Two of the six great places in every new country, one within two days' ride: WORLDGEN's rule is not written; then somebody near the start must have heard of it.
+
+### 4. Runs still out at the runners
+None of mine.
+
+### 5. Never run, never seen, not proved
+Any of the fifteen by mouse; two players; a real card (all pictures are llvmpipe / NOT GPU-verified: `y/moments/last15.jpg`); sound (AU's calls ran on the stage only); that no pipeline is built in play (`test_first_looks` is headless). `mod_lint tests`: cut off by my time limit. The older kinds on NATURE's new bodies, by keys, but for those named. The battlefield's cost (AU's red, 439 to 582 us) I never saw here.
+
+### 6. Questions open to the lead
+None. (The brother: answered, see 3.1.)
+
+
 **2027-01-01 14:00 UTC. New Y session started** on the lead's letter "the same place twice": the ten kinds met most often, a table first of what is the same today word for word, then the cure. Branch `claude/cloud-y-twice`, on `cloud-sk-after` afa7445b05 (it holds `cloud-y-last15`). The sign for the dead brother in the ossuary goes with it. **If another Y session is awake: write it here before you take any of it.**
 
 ## HANDOFF, 1 January 2027, 13:20 UTC. Newest; it wins over everything below
