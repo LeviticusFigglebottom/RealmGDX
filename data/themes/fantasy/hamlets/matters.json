@@ -363,7 +363,7 @@
     {
      "id": "burn",
      "at": "keeper",
-     "label": "Burn it. All of it, in the open.",
+     "label": "Burn the rye. All of it, in the open.",
      "if": [
       "owned"
      ],
@@ -398,7 +398,7 @@
     {
      "id": "sell",
      "at": "keeper",
-     "label": "Sell the rest, a long way from here. I never saw it. ({pay})",
+     "label": "Sell the rest of the rye, a long way from here. I never saw it. ({pay})",
      "if": [
       "owned"
      ],
@@ -835,7 +835,7 @@
     {
      "id": "tell",
      "at": "fisher",
-     "label": "It was {elder}. Let me tell you why.",
+     "label": "It was {elder} who cut the nets. Let me tell you why.",
      "if": [
       "owned"
      ],
@@ -848,7 +848,7 @@
     {
      "id": "hush",
      "at": "elder",
-     "label": "I'll tell them the water's bad there. They'll cast further down.",
+     "label": "I'll tell the fishers the water's bad there. They'll cast further down.",
      "if": [
       "owned"
      ],
@@ -858,7 +858,7 @@
     {
      "id": "blame",
      "at": "fisher",
-     "label": "It was {other}. I saw them on the water. ({pay})",
+     "label": "It was {other} that cut the nets. I saw them on the water. ({pay})",
      "if": [
       "cut"
      ],
@@ -1283,7 +1283,7 @@
     {
      "id": "pull",
      "at": "sawyer",
-     "label": "Then we pull them out again. Every one, today.",
+     "label": "Then we pull the spikes out again. Every one, today.",
      "if": [
       "owned"
      ],
@@ -1324,7 +1324,7 @@
     {
      "id": "tell",
      "at": "mate",
-     "label": "It was {sawyer} who drove them in.",
+     "label": "It was {sawyer} who drove the spikes in.",
      "if": [
       "owned"
      ],
@@ -1802,7 +1802,7 @@
     {
      "id": "hush",
      "at": "hewer",
-     "label": "I never heard it say 'tock'. ({pay})",
+     "label": "I never heard the stone say 'tock'. ({pay})",
      "if": [
       "knew"
      ],
@@ -3243,7 +3243,7 @@
     {
      "id": "tell",
      "at": "waiting",
-     "label": "He won't come. I found him.",
+     "label": "The driver won't come. I found him.",
      "if": [
       "found"
      ],
@@ -3298,7 +3298,7 @@
     {
      "id": "halve",
      "at": "trader",
-     "label": "They're asking for half. They don't want any trouble.",
+     "label": "They're asking for half of what's on the cart. They don't want any trouble.",
      "if": [
       "twice",
       "told"
