@@ -1,6 +1,6 @@
 # Result 0101_115409_interface-pm1-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-interface-p4 @ afaa8731; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **7 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT9, 12:01 UTC: test_every_script_loads, test_hero_page, test_hub_empty_states, test_m7_screens, test_msaa_told, test_screen_jargon_scrub, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
@@ -20,6 +20,7 @@
 | test_sk_sheet_live | afaa8731 | **CUT at 542 s** | 542 | 5.3 | 1 |
 | test_sk_tree_page | afaa8731 | pass | 181 | 5.5 | 0 |
 | test_ten_screens_host [--fixed-fps 30] | afaa8731 | **FAIL** rc=1 | 66 | 3.7 | 0 |
+| test_sk_sheet_live_gt9 (probe_what_stands_on_the_right) | afaa8731 | **FAIL** rc=1 | 165 | 4.8 | 0 |
 
 **test_msaa_told** @ afaa8731 (rc=1, 46 s)
 ```
@@ -73,4 +74,58 @@ broken off at the SCRIPT ERROR below, stopped after 7 silent minutes
     [SKIN FAIL] screen=inventory skin=imperial got=imperial
     [SKIN FAIL] screen=map skin=imperial got=imperial
     [SKIN FAIL] screen=crafting skin=imperial got=imperial
+```
+
+**test_sk_sheet_live_gt9 (probe_what_stands_on_the_right)** @ afaa8731 (rc=1, 165 s)
+```
+... last lines:
+GT9 focus 27 Skill_riding
+GT9 focus 28 Skill_riding
+GT9 focus 29 Skill_riding
+GT9 reached false tab overview focus Skill_riding:<Button#4300285740483>
+GT9 hand 
+ERROR: Index p_index = -1 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+   at: get_child (scene/main/node.cpp:1879)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/sk/test_sk_sheet_live_gt9.gd:120)
+       [1] frames (res://tests/sk/sk_magic_journey.gd:11)
+GT9 the last one is no Label
+sk_sheet_live: 1 checks, 0 failed
+```
+
+test_sk_sheet_live_gt9 (probe_what_stands_on_the_right) @ afaa8731, lines asked for:
+```
+GT9 focus 0 HeroFigure
+GT9 focus 1 Skill_riding
+GT9 focus 2 Skill_riding
+GT9 focus 3 Skill_riding
+GT9 focus 4 Skill_riding
+GT9 focus 5 Skill_riding
+GT9 focus 6 Skill_riding
+GT9 focus 7 Skill_riding
+GT9 focus 8 Skill_riding
+GT9 focus 9 Skill_riding
+GT9 focus 10 Skill_riding
+GT9 focus 11 Skill_riding
+GT9 focus 12 Skill_riding
+GT9 focus 13 Skill_riding
+GT9 focus 14 Skill_riding
+GT9 focus 15 Skill_riding
+GT9 focus 16 Skill_riding
+GT9 focus 17 Skill_riding
+GT9 focus 18 Skill_riding
+GT9 focus 19 Skill_riding
+GT9 focus 20 Skill_riding
+GT9 focus 21 Skill_riding
+GT9 focus 22 Skill_riding
+GT9 focus 23 Skill_riding
+GT9 focus 24 Skill_riding
+GT9 focus 25 Skill_riding
+GT9 focus 26 Skill_riding
+GT9 focus 27 Skill_riding
+GT9 focus 28 Skill_riding
+GT9 focus 29 Skill_riding
+GT9 reached false tab overview focus Skill_riding:<Button#4300285740483>
+GT9 hand 
+GT9 the last one is no Label
 ```
