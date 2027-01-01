@@ -9,7 +9,7 @@ extends SceneTree
 ##   HR7  a business that took a home took one of its own trade, where there is one
 ##   HR8  the grown houses have room for it: the work place in most, the odd thing in all but a few; and nothing got worse for whoever walks
 ##        planted: a thing set in the doorway
-##   godot --headless --path game --script res://world/settlement/tests/test_house_recipe.gd -- [only=old_empire:1] [grow=0|1] [part=0 of=1]
+##   godot --headless --path game --script res://world/settlement/tests/test_house_recipe.gd -- [only=old_empire:1] [grow=0|1] [part=0 of=1] [every=1: every prefab, not one a kind]
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -151,13 +151,13 @@ static func _stamp(vol: VoxelVolume, spots: Array) -> void:
 		vol.fill_box(Vector3i(int(s[1]) - half.x, int(s[2]), int(s[3]) - half.y), Vector3i(int(s[1]) + half.x - 1, int(s[2]) + 20, int(s[3]) + half.y - 1), 5)
 
 
-func _grow(d: RegionDesign, part: int, of: int) -> void:
+func _grow(d: RegionDesign, part: int, of: int, every: bool) -> void:
 	var rows := {}
 	for st: Dictionary in d.sites:
 		for p: Dictionary in st["parts"]:
 			var style: Dictionary = p.get("look", p.get("style", {})) if p.has("look") else p.get("style", {})
 			if int(style.get("spots", 0)) > 0 and String(p["kind"]) == "structure":
-				rows["%s|%s|%d" % [p["type"], style.get("culture", ""), int(style.get("wealth", 1))]] = [p, style]
+				rows["%s|%s|%d%s" % [p["type"], style.get("culture", ""), int(style.get("wealth", 1)), "|%d" % int(p["seed"]) if every else ""]] = [p, style]
 	var keys := rows.keys()
 	keys.sort()
 	var craft := Craft.new()
@@ -207,14 +207,14 @@ func _grow(d: RegionDesign, part: int, of: int) -> void:
 
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
-	var arg := {"only": "old_empire:1", "grow": "1", "part": "0", "of": "1"}
+	var arg := {"only": "old_empire:1", "grow": "1", "part": "0", "of": "1", "every": "0"}
 	for a: String in OS.get_cmdline_user_args():
 		arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	_table()
 	for j: String in String(arg["only"]).split(","):
 		var d := _country(j)
 		if arg["grow"] == "1":
-			_grow(d, int(arg["part"]), int(arg["of"]))
+			_grow(d, int(arg["part"]), int(arg["of"]), arg["every"] == "1")
 	var old: RegionDesign = JourneyCountry.lay(1, "old_empire", RegionSwitch.GROUNDED)
 	_ok("HR5", old.settlement_recs.all(func(r: Dictionary) -> bool: return (r["buildings"] as Array).all(func(b: Dictionary) -> bool: return not b.has(HouseRecipe.ODD)))
 		and old.sites.all(func(s: Dictionary) -> bool: return (s["parts"] as Array).all(func(p: Dictionary) -> bool: return not (p.get("style", {}) as Dictionary).has("spots"))), "a country of number 3 has none of it")
