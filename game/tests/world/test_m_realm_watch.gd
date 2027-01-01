@@ -247,7 +247,7 @@ func _test_journey_start(j: Dictionary) -> Dictionary:
 		kinds[String(rec.kind)] = rec
 		print("     herald %-12s %s | %s" % [String(rec.kind), String(rec.title), String(rec.text)])
 	var war: Dictionary = kinds.get("war_ongoing", kinds.get("war_new", {}))
-	_ok("W1", not war.is_empty() and String(war.text).contains("at war with") and String(war.text).contains("souls"),
+	_ok("W1", not war.is_empty() and String(war.text).contains("at war with") and String(war.text).contains("Towns: "),      # cloud W: the reason stands where the heads were counted
 		"the war already running is proclaimed: %s" % String(war.get("text", "")), "war")
 	var siege: Dictionary = kinds.get("siege", {})
 	_ok("W1", not siege.is_empty() and String(siege.text).contains("besieged by") and String(siege.text).contains("walk from"),

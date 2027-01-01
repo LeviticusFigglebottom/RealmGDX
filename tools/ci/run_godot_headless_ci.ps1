@@ -929,6 +929,8 @@ $godotSuites = @(
     @{ Name = "test_war_brought"; Script = "res://tests/war/test_war_brought.gd" },
     @{ Name = "test_war_reasons"; Script = "res://tests/war/test_war_reasons.gd" },
     @{ Name = "test_war_prices"; Script = "res://tests/war/test_war_prices.gd" },
+    # Cloud W (docs/cloud/w/WAR_PLAYED.md): a tribute refused, the war of it, its battle, its peace and the week after, the screen read at every step (about 7 min).
+    @{ Name = "test_war_small_matter"; Script = "res://tests/war/test_war_small_matter.gd" },
     # The affairs a long prologue settled are history, not quests (a 52 MB quick save that could not be read back). About 1 min.
     @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
