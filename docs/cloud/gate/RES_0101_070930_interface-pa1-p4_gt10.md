@@ -1,10 +1,17 @@
 # Result 0101_070930_interface-pa1-p4_gt10 (part, 6 to come, by GT10)
 - branch: claude/prod-interface-p4 @ 65c32f75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 0 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 suites green, 1 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 07:10 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_map_stall, test_life_wanted, test_valley_matters, test_w_haggle_live.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 65c32f75 | pass | 124 | 3.3 | 0 |
+| test_stall_window | 65c32f75 | **FAIL** rc=3 | 116 | 4.5 | 0 |
 
+**test_stall_window** @ 65c32f75 (rc=3, 116 s)
+```
+  FAIL: SW11 the last line, framed, stands whole in the list: [P: (82.0, 277.0), S: (362.0, 82.0)] in [P: (82.0, 146.0), S: (372.0, 209.0)]
+  FAIL: SW14 what an old journey sold here lies at the first stall he comes to
+  FAIL: SW14 what he sells to one, the next keeper knows nothing of
+```
