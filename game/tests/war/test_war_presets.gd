@@ -156,7 +156,7 @@ func _journey_old() -> void:
 	var old := _told("war_old")
 	var war: Dictionary = v.session.directive_desk().wars(v.local_slot)[0]
 	_ok("OLD", "the war is told once with its age and its battles, and no battle is told as news", old.size() == 1 and _told("battle").is_empty()
-		and String(old[0].text).contains("%d battles won, %d lost" % [int(war.won), int(war.lost)]), "%s | %s" % [str(old), str(_told("battle"))])
+		and String(old[0].text).contains(ValleyWarCampaign.battles_told(int(war.won), int(war.lost))), "%s | %s" % [str(old), str(_told("battle"))])
 	_ok("OLD", "the terms it has earned are on a card", _wc().card_kind() == "terms", "%s %s" % [_wc().card_kind(), str(_card_ids())])
 	var t0 := _treasury()
 	var way := ""

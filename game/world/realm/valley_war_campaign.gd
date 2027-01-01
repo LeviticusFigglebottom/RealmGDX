@@ -30,6 +30,8 @@ extends Node
 ## Saved per slot by WarCampaignLog (GameSession subsystem `war_campaign`, PLYR): what has been told (capped), the
 ## war's treasury at its start, the march in progress. Ticked from ValleyWarBand.frame. MULTIPLAYER_READY: per slot.
 
+const TaskWords := preload("res://ui/kit/task_words.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyWarCampaign"
 const TOLD_CAP := 96
 const VOX_PER_M := 16.0
@@ -600,7 +602,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 			# not news. Told once with its count; the terms the count gives are offered as after any battle.
 			_mark(slot, "battles|%s|%d|%d" % [key, int(war.won), int(war.lost)])
 			@warning_ignore("integer_division")
-			_tell(slot, "war_old", words("war_old") % [vars.realm, vars.enemy, (_now() - int(war.since)) / 1440, int(war.won), int(war.lost), vars.men, vars.their_men])
+			_tell(slot, "war_old", words("war_old") % [vars.realm, vars.enemy, TaskWords.days((_now() - int(war.since)) / 1440), battles_told(int(war.won), int(war.lost)), vars.men, vars.their_men])
 			_offer_terms(slot, w, war, "old|" + key)
 		elif bool((war.row as Dictionary).get("brought", false)):
 			_offer_brought(slot, w, war, words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day] + _after(why_war(war.row)))
@@ -1272,3 +1274,12 @@ func _caption(text: String) -> void:
 	var cs: Variant = host.get(&"caption_strip") if host != null else null
 	if cs != null and is_instance_valid(cs) and (cs as Object).has_method(&"push_caption"):
 		(cs as Object).call(&"push_caption", &"war", text, SoundBank.BUS_VOICE, "", false)
+
+
+## How the fighting stands, as people count it: "won three battles and lost one", "won one battle and lost none".
+static func battles_told(won: int, lost: int) -> String:
+	return ScreenWords.w("war.battles_one" if won == 1 else "war.battles", {"won": _count_told(won), "lost": _count_told(lost)})
+
+
+static func _count_told(n: int) -> String:
+	return ScreenWords.w("war.none") if n <= 0 else (ScreenWords.w("war.one") if n == 1 else (ScreenWords.w("task.number_%d" % n) if n <= 12 else str(n)))

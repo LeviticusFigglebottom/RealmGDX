@@ -8,7 +8,36 @@ const GROUPS: Array[StringName] = [&"today", &"yesterday", &"week", &"before", &
 ## Its own short line where the teller wrote one (`short`); until then what comes first and is whole. Nothing ever ends in dots.
 static func short_of(row: Dictionary, most := MOST) -> String:
 	var own := String(row.get("short", "")).strip_edges()
-	return own if own != "" else clause(first_sentence(String(row.get("text", ""))), most * 2)
+	return told(own) if own != "" else clause(first_sentence(told(String(row.get("text", "")))), most * 2)
+
+
+static var planted_raw := false      # tests only: as it was written down
+
+
+## As somebody would say it: every sentence begins large, and what stands in brackets with figures ("(1)", "(309 of 14,563, 2.1%)") is a
+## clerk's note that nobody reads out.
+static func told(text: String) -> String:
+	var t := text.strip_edges()
+	if planted_raw or t == "":
+		return t
+	var at := t.find("(")
+	while at >= 0:
+		var end := t.find(")", at)
+		if end < 0:
+			break
+		var inside := t.substr(at + 1, end - at - 1)
+		if inside.left(1).is_valid_int():
+			t = t.left(at).strip_edges(false, true) + t.substr(end + 1)
+			at = t.find("(", at - 1 if at > 0 else 0)
+		else:
+			at = t.find("(", end)
+	var out := t.left(1).to_upper() + t.substr(1)
+	at = out.find(". ")
+	while at >= 0:
+		if at >= 4 and out.substr(at - 3, 3) != " St":
+			out = out.left(at + 2) + out.substr(at + 2, 1).to_upper() + out.substr(at + 3)
+		at = out.find(". ", at + 2)
+	return out
 
 
 static func first_sentence(text: String) -> String:
@@ -24,8 +53,10 @@ static func clause(line: String, most := MOST * 2) -> String:
 	if line.length() <= most:
 		return line
 	var at := -1
-	for mark: String in [", ", "; ", ": "]:
-		at = maxi(at, line.rfind(mark, most - 1))
+	for mark: String in [": ", "; ", ", "]:      # a list of names is left at its colon, not in its middle
+		at = line.rfind(mark, most - 1)
+		if at >= most / 2:
+			break
 	return line.left(at) + "." if at >= most / 2 else line
 
 

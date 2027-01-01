@@ -1222,9 +1222,9 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 
 	var dtitle := Label.new()
 	dtitle.theme_type_variation = "HeadingLabel"
-	var whole := PlayerWords.our_names(String(item.get("text", ""))).strip_edges()
+	var whole := HeardWords.told(PlayerWords.our_names(String(item.get("text", ""))))
 	dtitle.name = "NewsTitle"
-	dtitle.text = PlayerWords.our_names(String(item.get("short", ""))).strip_edges()      # a teller's own line heads the page; a whole sentence does not
+	dtitle.text = HeardWords.told(PlayerWords.our_names(String(item.get("short", ""))))      # a teller's own line heads the page; a whole sentence does not
 	dtitle.visible = dtitle.text != "" and dtitle.text != whole
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
