@@ -89,6 +89,8 @@ class Lay extends RefCounted:
 		size_y = int(geo.get("level_height", 128))
 		side_rng = geo.get("side_w", side_rng)
 		boss_rng = geo.get("boss_half", boss_rng)
+		if int(K.get("lord_more", 0)) > 0:       # cloud DB: LordHalls
+			boss_rng = [int(boss_rng[0]) + int(K.lord_more), int(boss_rng[1]) + int(K.lord_more)]
 		floors = (K.get("floors", [24]) as Array).duplicate()
 		ceil_rng = K.get("ceil", [44, 56])
 		half_rng = K.get("room_half", [16, 24])
@@ -846,8 +848,9 @@ class Lay extends RefCounted:
 					hx = mini(hx, maxi(R.ir(boss_rng), half_rng[1]))
 					hz = mini(hz, maxi(R.ir(boss_rng), half_rng[1]))
 					# walled in, it cuts a little into the rock round its cell: its neighbours stand back in theirs
-					hx = maxi(hx, DungeonSpace.BOSS_R + 6)
-					hz = maxi(hz, DungeonSpace.BOSS_R + 6)
+					var least := maxi(DungeonSpace.BOSS_R + 6, mini(DungeonSpace.BOSS_R + 20 + int(K.get("lord_more", 0)), pitch / 2 - 8)) if K.has("lord_h") else DungeonSpace.BOSS_R + 6      # cloud DB: LordHalls
+					hx = maxi(hx, least)
+					hz = maxi(hz, least)
 					hx_max = maxi(hx_max, hx)
 					hz_max = maxi(hz_max, hz)
 			if String(r.shape) in ["chasm", "cistern"] or (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "chasm_edge", "chasm_bridge"]):
@@ -874,6 +877,8 @@ class Lay extends RefCounted:
 			var fy := int(r.floor_y)
 			if String(r.role) == "boss":             # a lord stands up in it (creatures: the tallest of them needs 4.8 m)
 				ch = maxi(ch, int(K.get("boss_ceil", BOSS_CEIL)))
+				if K.has("lord_h"):
+					r["lord_h"] = int(K.lord_h)      # cloud DB: the air over the floor he is fought on (LordHalls.kind)
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)
 			r.h = Vector2i(hx, hz)
@@ -951,6 +956,8 @@ class Lay extends RefCounted:
 				role = String(r.role), purpose = "", zone = 0, depth = 0, tags = (r.tags as Array).duplicate(),
 				features = (r.features as Array).duplicate(true), cell = r.block,
 			}
+			if r.has("lord_h"):
+				rooms_out[r.id]["lord_h"] = r.lord_h
 		return {size = size, rooms = rooms_out, edges = out_edges, entry = entry, exit_down = exit_down, boss = boss,
 			cols = cols, rows = rows, pitch = pitch, floors = floors.duplicate(), variant = variant}
 
@@ -3115,7 +3122,10 @@ static func _roost(L: Lay) -> Dictionary:
 	add.call(ids[0], "entrance", Vector2i(xs[0], row_z), Vector2i(76, 74), 62, ["quiet"], Vector2i(1, 1))
 	add.call(ids[1], "room", Vector2i(xs[1], row_z), Vector2i(76, 74), 70, [], Vector2i(2 if east else 0, 1))
 	add.call(ids[2], "side", Vector2i(xs[2], row_z), Vector2i(74, 72), 56, [], Vector2i(0 if east else 2, 1))
-	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), DungeonSpace.ROOST_H + 10, ["great", "roost"], Vector2i(1, 0))
+	var air: int = DungeonSpace.ROOST_HIGH if L.K.has("lord_h") else DungeonSpace.ROOST_H      # (a new journey: LordHalls)
+	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), air + 10, ["great", "roost"], Vector2i(1, 0))
+	if L.K.has("lord_h"):
+		rooms[ids[3]]["lord_h"] = air
 	var edges_out: Array = []
 	var tie := func(a: int, b: int, pts: Array, w: int, main: bool) -> void:
 		edges_out.append({id = "%sE%02d" % [L.prefix, edges_out.size()], a = ids[a], b = ids[b], kind = "open", w = w, h = L.corridor_h, path = pts,
@@ -3125,7 +3135,7 @@ static func _roost(L: Lay) -> Dictionary:
 	tie.call(0, 1, [Vector3i(cx + d1 * 76, fy, row_z), Vector3i(int(xs[1]) - d1 * 76, fy, row_z)], w, true)
 	tie.call(0, 2, [Vector3i(cx - d1 * 76, fy, row_z), Vector3i(int(xs[2]) + d1 * 74, fy, row_z)], w, false)
 	tie.call(1, 3, [Vector3i(int(xs[1]), fy, row_z - 74), Vector3i(int(xs[1]), fy, ROOST_LEDGE + 2 * ROOST_HALF)], w, true)
-	return {size = Vector3i(2 * cx, fy + DungeonSpace.ROOST_H + 26, row_z + 74 + 14), rooms = rooms, edges = edges_out, entry = ids[0], exit_down = "", boss = ids[3],
+	return {size = Vector3i(2 * cx, fy + air + 26, row_z + 74 + 14), rooms = rooms, edges = edges_out, entry = ids[0], exit_down = "", boss = ids[3],
 		cols = 3, rows = 2, pitch = 216, floors = [fy], variant = "roost"}
 
 

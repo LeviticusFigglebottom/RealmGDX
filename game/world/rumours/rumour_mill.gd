@@ -91,6 +91,10 @@ func pick_subject(seed: int, teller: Dictionary, subjects: Array, known: Diction
 	var tp: Vector3 = teller.get("pos", Vector3.ZERO)
 	var cands: Array = []
 	var weights: Array = []
+	if bool(row.get("knows_first", false)):          # the one thing every stranger is told before the draw
+		for sb: Dictionary in subjects:
+			if bool(sb.get("first", false)) and int(sb.get("level", 0)) > 0 and not known.has(String(sb["id"])) and Vector2(sb["pos"].x - tp.x, sb["pos"].z - tp.z).length() <= reach:
+				return sb
 	for sv: Variant in subjects:
 		var sb: Dictionary = sv
 		if known.has(String(sb["id"])) or int(sb.get("level", 0)) <= 0:
@@ -240,7 +244,7 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	if sb.is_empty():
 		return {}
 	var kind := String(teller.get("kind", "townsfolk"))
-	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
+	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) and not (bool(sb.get("first", false)) and bool(teller_row(kind).get("knows_first", false))) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)

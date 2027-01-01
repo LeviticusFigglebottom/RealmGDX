@@ -14,6 +14,9 @@ extends SceneTree
 ##        bounds on purse and hours, and is the same twice
 ##   DS09 DelveRecord: supplies once a level, falls counted, the save round-trips; a save without them is unchanged
 ##   DS10 cry for help: the sleeping bodies within call_m answer, capped; none in a setting without a cry
+##   DS11 a beginner is told before he goes in: places of tier 3 read as a stern test, of tier 4 and 5 as beyond him and as his death, and
+##        there the warning comes first, a sentence of its own, on a row of its own, one sign and the size under it, no row wider than ROW
+##        letters (the prompt grows to the left, and what is too long loses its beginning off the picture); planted: mumbled last, as it was
 ##   PF   planted faults the lint catches: health only, an axis left the same, out of bounds, a shower of supplies,
 ##        an unknown thing, a ladder out of order, missing theme words
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_delve_settings.gd   (exit = failures)
@@ -234,6 +237,28 @@ func _run() -> void:
 		_ok(n == mini(want, 9) and again == 0, "DS10 %s: a cry carries %.0f m and %d answer (once)" % [id, float(crier.call_m), n])
 	_ok(DelveWits.flanks({flank_mode = "never"}, true) == false and DelveWits.flanks({flank_mode = "always"}, false) and DelveWits.flanks({}, true),
 		"DS10 flanking: never | the species' data | always")
+	# DS11
+	var told := func() -> Array:
+		var wrong: Array = []
+		for tier: int in [1, 2, 3, 4, 5]:
+			for k in 12:
+				var pl := _plan(tier, 900 + k * 17, ["barrow", "sunken_temple", "crypt"][k % 3])
+				if DelveNumbers.worst_pack(pl, "cut") > 1.01:          # (a pack worse than its tier is read as what it is)
+					continue
+				var r11 := DelveDanger.reading(pl, DelveSettings.profile(def), 1, 8, "Deep", "cut")        # (8: what the hero of a new journey has in his best weapon)
+				var want: Array = [[0, 1], [0, 1], [2], [3], [4] if (pl.levels as Array).size() > 4 else [3, 4]][tier - 1]
+				var first := String(r11.danger_line)
+				first = first.left(1).to_upper() + first.substr(1) + "."
+				if not want.has(int(r11.band)) or not _stands_in_rows(String(r11.line), first) \
+						or int(r11.band) >= 2 and not String(r11.line).contains(String((r11.signs as Array)[0]).substr(1)):
+					wrong.append([tier, r11.band, r11.line])
+		return wrong
+	var mute: Array = told.call()
+	_ok(mute.is_empty(), "DS11 the mouth says the danger first, a beginner is warned from tier 4, and it is three rows: %s" % str(mute).left(400))
+	DelveDanger.planted_mumbled = true
+	var mumbled: Array = told.call()
+	DelveDanger.planted_mumbled = false
+	_ok(not mumbled.is_empty(), "DS11 planted: one long row, the danger last of all, and the row is red (%d places)" % mumbled.size())
 	# PF planted faults
 	var plant := func(edit: Callable) -> Array[String]:
 		var d2: Dictionary = D.duplicate(true)
@@ -262,3 +287,11 @@ func _run() -> void:
 	(t2.settings as Dictionary).erase("old_blood")
 	var pf8 := DelveSettings.lint_text(D, t2)
 	_ok(str(pf8).contains("taken_prisoner") and str(pf8).contains("old_blood"), "PF missing theme words are caught: %s" % str(pf8))
+
+
+const ROW := 84
+
+
+func _stands_in_rows(line: String, first: String) -> bool:
+	var rows := line.split("\n")
+	return rows.size() == 3 and rows[0] == first and Array(rows).all(func(r: String) -> bool: return r.length() <= ROW)

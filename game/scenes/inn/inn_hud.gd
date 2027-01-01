@@ -758,8 +758,9 @@ func update_from(a: RigActor, delta: float) -> void:
 	match String(it.get("kind", "")):
 		"npc":
 			# Lead's ruling (round seven): the pickpocket's prompt shows only to someone sneaking (crouched).
-			pairs = [[&"interact", ScreenWords.w("inn.hud.talk_to", {"nm": nm})]]
-			if a.crouched:
+			var calls: bool = scene.talk_scenes.first.calling(scene.talk_scenes.key_of(int(it.get("id", 0)))) != ""
+			pairs = [[&"interact", ScreenWords.w("talk.scene.answer_inn" if calls else "inn.hud.talk_to", {"nm": nm})]]
+			if a.crouched and not bool(it.get("placed", false)):
 				pairs.append([&"steal", ScreenWords.w("inn.hud.lift_s_purse", {"nm": nm})])
 		"door":
 			if bool(it.get("locked", false)) and not bool(it.get("open", false)):

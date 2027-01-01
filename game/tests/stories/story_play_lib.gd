@@ -693,7 +693,29 @@ func sleep_flagon(why := "") -> int:
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
 	await idle(2.5)                                    # he wakes and looks about him: the stories look at the clock once a second, the goal line is written twice
+	await down_and_out()
 	return took
+
+
+## The way up to the rooms of the town's own hall, in sixteenths of a metre of the hall, from the stair's foot to his own door and room.
+const UPSTAIRS: Array[Vector3] = [Vector3(-84, 0, 44), Vector3(-84, 60, -52), Vector3(-66, 60, -46), Vector3(-62, 60, 4),
+	Vector3(56, 60, 4), Vector3(56, 60, 28)]
+
+
+## He woke in his room over the hall: down the stair by W, as a player goes (test_night_in_the_hall NH3), and out at the door. Nothing
+## to do where he wakes below. Every walk of the next days ended in that room until 1 January (GT3, test_pleas_left).
+func down_and_out() -> void:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	if not FlagonDoor.of(v).own_hall() or pos().y - float(e["floor_y"]) < 1.5 or (pos() - door).dot(od) > 0.0:
+		return
+	await LJ.read_first(tree, v)
+	for i in range(UPSTAIRS.size() - 1, -1, -1):
+		await walk_keys(FlagonHall.of(v).in_hall(UPSTAIRS[i] / 16.0), 0.35, 12.0)
+	await walk_keys(door - od * 1.2, 0.5, 15.0)
+	await walk_keys(door + od * 2.5, 0.8, 8.0)
+	step("down the stair and out", "at %s, the door at %s" % [pos().snappedf(0.1), door.snappedf(0.1)])
 
 
 ## Passes time by the wait key (lane N, `rest_wait`, N by default): opens the wait card anywhere out of a fight and

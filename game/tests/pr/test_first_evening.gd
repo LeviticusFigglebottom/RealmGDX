@@ -70,7 +70,7 @@ func _go() -> void:
 		v.session.journey["experience"] = {"id": "sandbox", "road": "sandbox"}
 		var chosen := String(o.way_words().get("body", ""))
 		v.session.journey["experience"] = had
-		got[p] = {"card": String(o.road_offer().get("body", "")), "seen": o.world_seen(), "chosen": chosen, "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
+		got[p] = {"card": String(o.way_offer().get("body", "")), "seen": o.world_seen(), "chosen": chosen, "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
 			"refugees": rc.refugees.map(func(g: Dictionary) -> String: return "%s from %s" % [", ".join(PackedStringArray(g["names"])), g["place"]]), "hunger": hunger, "wolf": [wolf0, float(ce._wolves[0]["attack_damage"])],
 			"day": WildEncounters.rate_of(v.session), "world": st.settlement_info.get("world", {}), "date": String(v.session.chronicle.call(&"get_date"))}
 		var ch: Object = v.session.chronicle
@@ -93,8 +93,8 @@ func _go() -> void:
 	var oe: Dictionary = got["old_empire"]
 	var sp: Dictionary = got["shattered_provinces"]
 	var da: Dictionary = got["dark_age"]
-	u.check(WORLDS.all(func(p: String) -> bool: return got[p]["seen"] != "" and String(got[p]["card"]).contains(got[p]["seen"]) and String(got[p]["card"]).ends_with("?"))
-		and oe["seen"] != sp["seen"] and sp["seen"] != da["seen"] and oe["seen"] != da["seen"], "FE01 the card says one thing of this world", [oe["seen"], sp["seen"], da["seen"]])
+	u.check(WORLDS.all(func(p: String) -> bool: return got[p]["seen"] != "" and String(got[p]["chosen"]).contains(got[p]["seen"]))
+		and oe["seen"] != sp["seen"] and sp["seen"] != da["seen"] and oe["seen"] != da["seen"], "FE01 the open world's card says one thing of this world", [oe["seen"], sp["seen"], da["seen"]])
 	u.check(WORLDS.all(func(p: String) -> bool: return str(got[p]["first"]).contains("town: ")) and str(oe["first"]) != str(da["first"]), "FE02 the first stranger speaks of it", [oe["first"], sp["first"], da["first"]])
 	u.check((oe["refugees"] as Array).is_empty() == (int(oe["world"].get("wars", 0)) == 0) and (sp["refugees"] as Array).size() == 1 and (da["refugees"] as Array).size() == 1, "FE03 people come in", [oe["refugees"], sp["refugees"], da["refugees"]])
 	u.check(is_equal_approx(oe["hunger"], 1.0) and oe["wolf"][0] == oe["wolf"][1] and da["hunger"] > 1.5 and da["wolf"][1] > da["wolf"][0]

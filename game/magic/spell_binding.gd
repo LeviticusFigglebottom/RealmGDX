@@ -257,7 +257,7 @@ static func on_blow(host: Object, slot: int, res: Dictionary, dir: Vector3) -> D
 	if int(n["left"]) == 0:
 		c.let_go(slot, String(b["seal"]))
 		if ml != null:
-			ml._say(lv, word("spent", {"weapon": it.display_name.to_lower(), "school": ValleyMagicLife.school_name(school)}))
+			ml._say(lv, word("spent", {"weapon": GearCatalog.plain(it).to_lower(), "school": ValleyMagicLife.school_name(school)}))
 	return {"school": school, "left": int(n["left"])}
 
 

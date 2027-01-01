@@ -1,7 +1,7 @@
 extends SceneTree
 ## 29 December: the first evening as a new player plays it, by keys, from New Journey to the morning after a killing.
 ##   FE1  New Journey by the title's own buttons; the goal says to go into the Flagon; W and E take him in
-##   FE2  the card inside asks for Marta; E and the number keys talk through every row she has; the card has moved on when
+##   FE2  E and the number keys talk through every row Marta has, her own scene's first; the line has moved on when
 ##        she has welcomed him (it said "be welcomed by Marta" for the whole evening)
 ##   FE3  the lens is set once for a conversation and not again while nobody has moved
 ##   FE4  the opening's own card never names nobody
@@ -11,6 +11,7 @@ extends SceneTree
 ##   FE7  F9: the charge stands; in again: the dead man's seat is empty
 ##   godot --headless --path game --script res://tests/playtest3/test_first_evening_keys.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/gauges/fun_qa_lib.gd")
 var victim := &"tobble"             # or, when he has gone out, the next of the guests who sits here (_killing)
 
@@ -27,6 +28,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://tests/slice_ws2/test_flagon_door.gd").as_before()      # this suite plays the room behind the Flagon's door, as journeys begun before the hall have it
 	AudioServer.set_bus_mute(0, true)
 	_go.call_deferred()
 
@@ -157,7 +159,11 @@ func _walk(to: Vector3, stop: float) -> String:
 	away.y = 0.0
 	a.global_position = _free_beside(a, Vector3(to.x, a.global_position.y, to.z), away.normalized(), stop)
 	a.velocity = Vector3.ZERO
-	await _frames(6)
+	for _i in 180:                     # he came down from the height he was set at while the talk opened, and the lens went after him (AU's trace, FE3)
+		await physics_frame
+		if a.is_on_floor():
+			break
+	await _frames(20)
 	_face(to)
 	await _frames(4)
 	return "set down (%.1f m short)" % best
@@ -177,6 +183,14 @@ func _enter() -> bool:
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	p.v = v
 	var how: String = await p.go(door, 0.9, false)
+	for _try in 6:                       # the watch may stop him on the way for the price on his head: he will not go quietly, and runs on
+		if not how.begins_with("keys(interrupted"):
+			break
+		print("INFO stopped on his way: %s, card %s" % [how, str(p.card_text()).left(200)])
+		if not LJ.press_card(v, "arrest:resist"):
+			p.close_all()
+		await _frames(10)
+		how = await p.go(door, 0.9, true)
 	print("INFO to the door: %s; the prompt: %s" % [how, p.hud_prompt()])
 	for _try in 4:
 		await _key(KEY_E)
@@ -242,6 +256,7 @@ func _talk(key: StringName) -> Dictionary:
 		var at: Vector3 = (inn.get(&"_shot") as Dictionary).get("at", Vector3.INF)
 		if last != Vector3.INF and at.distance_to(last) > 0.05:
 			out.shots += 1
+			print("INFO the lens went from %s to %s; speaking: %s at %s, he at %s; asked %s" % [last, at, panel.get(&"npc"), _npc(key).global_position, (inn.get(&"pc") as PlayerController).actor.global_position, asked.keys()])
 		last = at
 		out.rows.append(String(panel.call(&"speech_text")).right(160))
 		var menu: Array = panel.get(&"_menu")
@@ -284,16 +299,16 @@ func _go() -> void:
 		await _end()
 		return
 
-	var card0 := _card()
-	print("INFO inside: card '%s', horizon %s" % [card0, _horizon()])
+	print("INFO inside: card '%s', horizon %s" % [_card(), _horizon()])
 	var no_name: Array = []
 	var m := await _talk(&"marta")
 	print("INFO marta: ", m)
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
-	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
-	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
+	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and _card() == "", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
+	var ln := OrientationLine.of((_launcher().get(&"_parked_valley") as LivingValley).session)
+	_ok("FE2", ln.fact(0, "yes") == 1 and ln.current_step_id(0) == "aldric", "her own scene was gone through by its rows: he has heard of Wilkin and will go", [ln.facts(0), ln.current_step_id(0)])
 	await _stuck_save()
 	if inn != null and "room" in OS.get_cmdline_user_args():
 		await _nobody_stares()
@@ -928,7 +943,7 @@ func _stuck_save() -> void:
 	var v := _launcher().active_world as LivingValley
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
 	var line := ValleyOrientation.of(v).line()
-	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "rest", "saved in her room after her welcome, the journey goes on from there when it is loaded",
+	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "aldric", "saved in her room after her talk, the journey goes on from there when it is loaded",
 		[line.current_step_id(0), line.marta_knows(0)])
 	_ok("FE8", await _enter(), "and he comes in again by E")
 

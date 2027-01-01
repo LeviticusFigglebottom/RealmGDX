@@ -35,7 +35,7 @@
   }
  },
  "tutor": {
-  "ask": "Would you teach me one of the schools?",
+  "ask": "Would you teach me magic?",
   "subtitle": "A lesson in the schools",
   "teaches": "Who teaches the schools",
   "none": "nobody in town, now",
@@ -282,5 +282,19 @@
    "rot": "Black mushroom",
    "sanctity": "Altar linen"
   }
+ },
+ "mended": {
+  "title": "What You Had Learned",
+  "subtitle": "Read back from your own book",
+  "body": "This save was written by an earlier build, which lost what you had learned of magic when a journey was continued. The spells you wrote were kept, and from them you know these again.",
+  "back": "You know again",
+  "lost": "Gone, if you had it",
+  "learned": "what you had learned and never written with",
+  "licence": "your casting licence",
+  "pouch": "what was in your reagent pouch",
+  "bound": "spells bound to your blades",
+  "older": "To have it all",
+  "older_v": "load a save of this journey from before that, if you have one: it is read whole now",
+  "ok": "Good"
  }
 }

@@ -817,10 +817,22 @@ func _ensure_ui() -> void:
 	_next_btn.pressed.connect(next_page)
 	foot.add_child(_next_btn)
 
+	# The window's own head is put away for the book's boards: the button that shuts it lies at its foot.
+	_close_btn = Button.new()
+	_close_btn.name = "Close"
+	_close_btn.text = ScreenWords.w("settings.close")
+	_close_btn.pressed.connect(func() -> void: shut.emit())
+	foot.add_child(_close_btn)
+
+
+var _close_btn: Button
+signal shut                         ## the book is to be put away (whoever holds it does it; nobody listening, no button)
+
 
 func _render_ui() -> void:
 	if not _ui_built or book_data.is_empty():
 		return
+	_close_btn.visible = not shut.get_connections().is_empty()
 	var sname := String(book_data.get("settlement_name", ScreenWords.w("book.valley")))
 	var rname := String(book_data.get("realm_name", ""))
 	_title_label.text = ScreenWords.w("book.the_chronicle_of", {"sname": sname})

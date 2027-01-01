@@ -53,6 +53,8 @@ func _run() -> void:
 	# Walk, then open the journal over the vault.
 	d._toggle_walk()
 	var walking_before: bool = d._walking
+	var old := hud.onboarding_overlay.get_current_beat(d.local_slot) if hud != null else {"title": "no HUD"}
+	_gate("H1b", old.is_empty(), "no arrival card down here", str(old.get("title", "")))
 	var opened := hud.open_screen(&"journal") if hud != null else false
 	await process_frame
 	var stopped: bool = not d._walking

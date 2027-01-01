@@ -285,6 +285,11 @@ func bark_captions_enabled(slot: int) -> bool:
 	return bool(_prefs.get_pref(slot, "accessibility.bark_captions"))
 
 
+## How much of the made-up voices of people in passing the player wants to hear: "off" (the default), "few" or "many".
+func passing_voices(slot: int) -> String:
+	return String(_prefs.get_pref(slot, "audio.passing_voices")) if _prefs != null else "off"
+
+
 func caption_speaker_names_enabled(slot: int) -> bool:
 	if _prefs == null:
 		return true
@@ -1742,6 +1747,10 @@ func _on_material_bark_voiced(ev: Dictionary) -> void:
 	var text := String(ev.get("text", ""))
 	if bark_fn.is_valid():                             # FolkVoices: a voice made beforehand, or none; nothing is made here
 		bark_fn.call(speaker, profile, text, slot)
+		if text.strip_edges() != "":
+			emit_caption(slot, StringName("voice_%s" % (speaker.to_lower() if speaker != "" else "line")), text, BUS_VOICE, speaker, false)
+		return
+	if passing_voices(slot) == "off":                  # the words are shown, no voice is made up for them
 		if text.strip_edges() != "":
 			emit_caption(slot, StringName("voice_%s" % (speaker.to_lower() if speaker != "" else "line")), text, BUS_VOICE, speaker, false)
 		return

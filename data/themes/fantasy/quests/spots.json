@@ -1,0 +1,25 @@
+{
+ "format": "realm-town-spots/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Where somebody of the town is to be met, as people say it (QuestWhere.said): by the zone of data/ai/belorgard_places.json they stand in or are walking to. `line` is the goal line of an errand that leads to a person: {where} is one of `zones`, {task} what he is to do there, with their full name in it.",
+ "line": "{where}: {task}",
+ "zones": {
+  "market": "at the market",
+  "east_road": "on the caravan road",
+  "forge": "at the forge",
+  "fields": "in the fields",
+  "yard": "in the drill yard",
+  "granary": "by the granary",
+  "jetty": "at the jetty",
+  "inn_bar": "at the Flagon",
+  "inn_tables": "at the Flagon",
+  "mill": "at the mill",
+  "burying": "at the burying ground",
+  "well": "by the well",
+  "crossroads": "at the crossroads",
+  "shrine": "at the shrine",
+  "patrol": "on the rounds",
+  "homes": "by their own door"
+ }
+}

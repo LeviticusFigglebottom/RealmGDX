@@ -3,8 +3,9 @@ extends SceneTree
 ## tools/gauges/fun.py starts this and counts the journal; run it by hand only to look at one journey:
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/gauges/fun_play.gd -- \
 ##       who=goal|wander preset=old_empire seed=11 days=2 out=/abs/journal.jsonl [plant=repeat|empty] [max_s=5400]
-## goal    does what the goal line on the screen says, step by step; when a step will not be done after three tries he
-##         looks round the town for an hour and tries again. After the road he takes a notice from the board and goes to
+## goal    does what the goal line on the screen says, step by step: a story's or a village's line when it stands there, by the mark on
+##         his compass and at the hour it names (follow_line), else the guided road's step; when a step will not be done after three
+##         tries he looks round the town for an hour and tries again. After the road he takes a notice from the board and goes to
 ##         the mark on his map. Marta's inn at night.
 ## wander  says "I know these roads", never opens the journal, walks to one place after another (town first, then the
 ##         valley) and presses E on every prompt he has not tried; on a card he takes a choice he has not taken before.
@@ -13,6 +14,8 @@ extends SceneTree
 ## plant=repeat shows him one and the same notice every eight seconds for ten minutes; plant=empty walks him up and down a field
 ## for ten minutes of play with nothing on the screen. Both are faults the gauge must name.
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
+const Reader := preload("res://tests/errands/screen_reader.gd")
 const EYES := preload("res://tests/gauges/fun_eyes.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 ## QA's walks: the first-timer's town round (qa_play_firsttimer.gd TOWN), the explorer's and fighter's places (PLAY_1.md).
@@ -30,6 +33,9 @@ var taken := {}
 var tries := {}
 var bouts := 0
 var met := {}
+var line_tries := {}                   # goal line -> how often he went where it sends him
+var under_line := {}                   # goal line -> {row id: how often he took it while the line said so}
+var line_rest := {}                    # goal line -> let be until this played minute
 var spot_i := 0
 var _thefts := {}
 
@@ -204,6 +210,10 @@ func cards(depth: int) -> void:
 		if tk.is_open():
 			await talk(tk.panel)
 			return
+		var vt := SettlementTalk.of(p.v)
+		if vt != null and vt.is_open():
+			await village_talk()
+			return
 		var got := p.open_cards()
 		if got.is_empty():
 			if p.v.hud_orchestrator.is_notice_board_open():
@@ -219,6 +229,14 @@ func cards(depth: int) -> void:
 		if id == "":
 			return
 		await p.click_choice(c, id)
+
+
+## What he is about, in the words he has read: the goal line and the journal's page of what it speaks of. "" on the guided road.
+func about() -> String:
+	if not p.in_valley():
+		return ""
+	var e := QuestGoal.tracked(p.v, p.v.local_slot)
+	return "" if e.is_empty() or String(e.get("quest_id", "")).begins_with("orient_") else "%s %s %s" % [p.goal(), e.get("title", ""), e.get("objective", "")]
 
 
 ## The acts of the town's businesses that are a thief's, or that the law may answer: the town's own data says which.
@@ -245,6 +263,13 @@ func choose_on(c: Dictionary) -> String:
 		if bool(x.get("enabled", true)) and not NOT_A_CHOICE.any(func(w: String) -> bool: return id == w or id.begins_with(w + "_")) \
 				and not CRIMES.any(func(w: String) -> bool: return id.contains(w)) and not thefts().has(id):
 			open_.append(id)
+	if String(opt.who) == "goal" and about() != "":               # he looks for the row that has to do with what the line asks (S32)
+		var r := Reader.choose((c.choices as Array).filter(func(x: Dictionary) -> bool: return open_.has(String(x.get("id", "")))).map(func(x: Dictionary) -> Array:
+			return [String(x["id"]), String(x.get("text", "")) + " " + String(x.get("hint", ""))]), about(), under_line.get_or_add(p.goal(), {}))
+		if int(r[1]) > 0:
+			var id0 := String(r[0][0])
+			under_line[p.goal()][id0] = int(under_line[p.goal()].get(id0, 0)) + 1
+			return id0
 	var fresh := open_.filter(func(id: String) -> bool: return not taken.has(String(c.title) + id))
 	if fresh.is_empty():
 		return ""
@@ -273,6 +298,10 @@ func talk(pn: DialoguePanel) -> void:
 			for w: String in ["maud:earn", "hook:accept", "topic:work", "topic:rumours", "topic:town", "topic:your_deeds"]:
 				if ids.has(w) and want == "":
 					want = w
+			if about() != "":                        # what the line asks goes before the news
+				var r := Reader.choose(pn._menu.filter(func(m: Dictionary) -> bool: return ids.has(String(m.id))).map(func(m: Dictionary) -> Array: return [String(m.id), String(m.label)]), about(), {})
+				if int(r[1]) > 0:
+					want = String(r[0][0])
 		if want == "":
 			want = ids[pick(ids.size())]
 		said[want] = true
@@ -525,7 +554,76 @@ func wander_step() -> void:
 		await p.pass_s(3.0)                      # he looks about
 
 
+## The goal line when it speaks of something else than the guided road's step: he does what it says. To the mark on his compass, at the
+## hour the line names, E, and what is asked of him there. Three tries at one line, then it rests for three hours. false: not his line.
+func follow_line() -> bool:
+	var g := p.goal()
+	var e := QuestGoal.tracked(p.v, p.v.local_slot)
+	if e.is_empty() or String(e.get("quest_id", "")).begins_with("orient_") or QuestGoal.goal(p.v, p.v.local_slot).is_empty():
+		return false
+	var said := String(e["quest_id"]) + g.get_slice(",", 0)
+	if int(line_tries.get(said, 0)) >= 3:
+		if p.played_min() < int(line_rest.get(said, 0)):
+			return false
+		line_tries.erase(said)
+	if not Reader.now_fits(g, p.v.atmosphere_rig.get_hour()):
+		p.doing = "goal line: waits for its hour"
+		await wait_card(["wait_hour"])
+		return true
+	line_tries[said] = int(line_tries.get(said, 0)) + 1
+	line_rest[said] = p.played_min() + 180
+	p.doing = "goal line: " + g.left(60)
+	for _i in 14:                                   # a village lies some hundred metres off: by legs, and whatever stops him is answered
+		var to: Vector3 = QuestGoal.goal(p.v, p.v.local_slot).get("pos", Vector3.INF)
+		if not to.is_finite() or done() or night() or p.v._in_dungeon:
+			return true
+		var here := p.v.player_actor.global_position
+		var left := Vector2(to.x - here.x, to.z - here.z).length()
+		if left <= 2.2:
+			break
+		await p.go(to if left < 120.0 else here + (to - here) / left * 100.0, 1.6)
+		if await trouble() or p.v._is_any_modal_open():
+			await up()
+	var at: Vector3 = QuestGoal.goal(p.v, p.v.local_slot).get("pos", Vector3.INF)
+	if at.is_finite() and p.in_valley():
+		p.look_at(at)
+		await p.wait_frames(30)
+	if p.hud_prompt() != "":
+		await use()
+	p.ev("followed", {"line": g, "then": p.goal()})
+	return true
+
+
+## A talk in a village: whatever the errand has to ask or to say there, then goodbye.
+func village_talk() -> void:
+	var tk := SettlementTalk.of(p.v)
+	var pn: DialoguePanel = tk.panel
+	var said := {}
+	await p.read(pn.speech_text())
+	for _n in 4:
+		if not tk.is_open():
+			return
+		var ids: Array = pn._menu.map(func(m: Dictionary) -> String: return String(m.id)).filter(func(id: String) -> bool: return id.begins_with("hamlet:") and not said.has(id))
+		if ids.is_empty():
+			break
+		said[ids[0]] = true
+		var label := ""
+		for m: Dictionary in pn._menu:
+			if String(m.id) == String(ids[0]):
+				label = String(m.label)
+		p.last_press = p.sim_s
+		p.ev("press", {"key": "click", "prompt": "talk: " + label})
+		pn._pick(String(ids[0]), label)
+		await p.wait_frames(20)
+		if is_instance_valid(pn) and pn.visible:
+			await p.read(pn.speech_text())
+	if tk.is_open():
+		tk.close()
+
+
 func goal_step() -> void:
+	if await follow_line():
+		return
 	var s := step()
 	p.doing = "goal: " + (s if s != "" else p.goal())
 	var n := int(tries.get(s, 0)) + 1
@@ -607,7 +705,12 @@ func free_goal() -> void:
 	if bd > 500.0:
 		p.ev("too_far", {"mark": best.label, "m": roundi(bd)})
 		return
-	await stroll(Vector3(to.x, 0, to.y), 3.0)
+	await stroll(Vector3(to.x, 0, to.y), 1.8)        # as near as one stands to speak: a word is offered from 2.6 m, and at 3 he never saw it
+	if p.in_valley() and not p.v._in_dungeon and p.v.player_actor.global_position.distance_to(Vector3(to.x, p.v.player_actor.global_position.y, to.y)) < 4.0:
+		p.look_at(Vector3(to.x, p.v.player_actor.global_position.y, to.y))
+		await p.wait_frames(20)
+		if p.fresh_prompt() != "":
+			await use()
 
 
 func market() -> void:

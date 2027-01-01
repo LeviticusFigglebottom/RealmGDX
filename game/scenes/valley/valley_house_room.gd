@@ -37,7 +37,7 @@ var _child_bodies: StandIns = null
 # ------------------------------------------------------------------ the house in the world
 
 ## {door (the sill), out, side, looks, centre, half, w, h} of the house at `site`; {} for one without an inside here. A house of the
-## country's towns stands at any angle: its floor is `box` (along the wall, inward), and `outside` the step before its door.
+## country's towns stands at any angle: its first room is `box` (along the wall, inward), what lies behind that is read (HouseFloor), and `outside` the step before its door.
 func frame(lv: Node, site: String) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
 	if w == null or w.landscape == null or w.landscape.site_plan == null:
@@ -46,7 +46,9 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames.clear()
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
-		return _frames[site]
+		var kept: Dictionary = _frames[site]
+		HouseFloor.read(lv, kept)
+		return kept
 	if site.contains(":"):
 		return _country_frame(lv, site)
 	var h: Dictionary = w.home_inside(site)
@@ -58,6 +60,7 @@ func frame(lv: Node, site: String) -> Dictionary:
 			var o: Vector3 = h["out"]
 			h["side"] = Vector3(-o.z, 0.0, o.x)
 			_frames[site] = h
+			HouseFloor.read(lv, h)
 			return h
 	return {}
 
@@ -75,6 +78,7 @@ func _country_frame(lv: Node, site: String) -> Dictionary:
 	f["box"] = Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z)))
 	var mid := to_world(f, Vector3((f["box"] as Rect2).get_center().x, 0.0, (f["box"] as Rect2).get_center().y))
 	f["centre"] = Vector2(mid.x, mid.z)
+	f["half"] = Vector2.ONE * (f["box"] as Rect2).size.length() * 0.5        # it stands at any angle
 	_frames[site] = f
 	return f
 
@@ -89,13 +93,19 @@ static func to_world(f: Dictionary, q: Vector3) -> Vector3:
 	return (f["door"] as Vector3) + (f["side"] as Vector3) * q.x + Vector3(0.0, q.y, 0.0) - (f["out"] as Vector3) * q.z
 
 
-## `p` stands inside the walls (or by a piece in the wing), not merely beside the house.
+## `p` stands inside the walls, not merely beside the house.
 static func in_house(f: Dictionary, p: Vector3) -> bool:
 	if f.is_empty():
 		return false
 	if f.has("box"):
 		var q := to_house(f, p)
-		return q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y)))
+		if q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y))):
+			return true
+		return q.z > 0.1 and f.has("floor") and HouseFloor.holds(f, p)        # the room behind the first one is his too
+	if f.has("floor"):
+		return HouseFloor.holds(f, p)
+	if int(f.get("reads", 0)) == 0 and not f.has("by_plot"):
+		return false                          # not read yet: a moment later
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]
 	if to_house(f, p).z > 0.2 and absf(p.x - c.x) < half.x and absf(p.z - c.y) < half.y:
@@ -152,7 +162,7 @@ func spot(lv: Node, f: Dictionary, kind: String) -> Dictionary:
 	if pc == null or f.is_empty() or kind == "":
 		return {"fits": false, "why": "room"}
 	var p := pc.global_position
-	var fwd := Vector3(sin(pc.face_yaw), 0.0, cos(pc.face_yaw))
+	var fwd := KeyChoice.look_in(lv, pc)
 	var look := Vector2(fwd.dot(f["side"] as Vector3), -fwd.dot(f["out"] as Vector3))    # along the wall, inward
 	# Its long side across his arms: a quarter turn when he looks along the front wall.
 	var turn := (1 if look.x > 0.0 else 3) if absf(look.x) > absf(look.y) else (0 if look.y > 0.0 else 2)

@@ -33,12 +33,12 @@ const ROWS_MOVE := [
 	[[&"crouch"], "hud.help.crouch"],
 	[[&"toggle_view"], "hud.help.first_or_third_person"],
 ]
-const LOOK := &"@look"            # no action: the mouse itself, or the pad's right stick
+const ROLL := &"dodge"            # shown as the run key tapped, or as its own key where a tap of the other does not roll
 const ROWS_FIRST := [
 	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "hud.help.move"],
-	[[LOOK], "hud.help.look_around"],
 	[[&"attack"], "hud.help.strike"],
 	[[&"block"], "hud.help.block"],
+	[[ROLL], "hud.help.roll_tap"],
 	[[&"interact"], "hud.help.talk_open_use"],
 	[[&"open_map"], "hud.help.map"],
 ]
@@ -46,7 +46,7 @@ const TO := "to"                   # a row's third field: its two keys are the e
 const ROWS_FIGHT := [
 	[[&"attack"], "hud.help.strike_hold_heavy"],
 	[[&"block"], "hud.help.block"],
-	[[&"dodge"], "hud.help.dodge"],
+	[[ROLL], "hud.help.roll_tap"],
 	[[&"shove"], "hud.help.shove"],
 ]
 
@@ -213,7 +213,7 @@ func _apply_style() -> void:
 
 ## The keys of a first evening: those of ROWS_FIRST the scene answers at all.
 static func first_rows(p_scene_id: StringName, scene: Object = null) -> Array:
-	var known := {LOOK: true}
+	var known := {}
 	for row: Array in entries_for(p_scene_id, scene):
 		for a: Variant in row[0]:
 			known[StringName(a)] = true
@@ -274,7 +274,7 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 static func _answered(rows: Array) -> Array:
 	var out: Array = []
 	for row: Array in rows:
-		var left: Array = (row[0] as Array).filter(func(a: Variant) -> bool: return a == LOOK or ThemeTown.answers_key(String(a)))
+		var left: Array = (row[0] as Array).filter(func(a: Variant) -> bool: return ThemeTown.answers_key(String(a)))
 		if left.is_empty():
 			continue
 		var r := row.duplicate()
@@ -325,8 +325,12 @@ func _make_row(actions: Array, words: String, hs: float, between := "") -> Contr
 	var movement := actions.size() == 4 and StringName(actions[0]) == &"move_forward"
 	if movement and _pad:
 		keys.append(ScreenWords.w("hud.help.l_stick"))
-	elif StringName(actions[0]) == LOOK:
-		keys.append(ScreenWords.w("hud.help.r_stick") if _pad else "@mouse")
+	elif StringName(actions[0]) == ROLL:
+		var tap := not _pad and not _run_is_a_switch()
+		var c := _KeyCapT.action_caps(&"sprint" if tap else &"dodge", _pad)
+		if not c.is_empty():
+			keys.append(c[0])
+		words = words if tap else ScreenWords.w("hud.help.dodge")
 	else:
 		for a: Variant in actions:
 			var c := _KeyCapT.action_caps(StringName(a), _pad)
@@ -356,6 +360,12 @@ func _make_row(actions: Array, words: String, hs: float, between := "") -> Contr
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(lbl)
 	return row
+
+
+func _run_is_a_switch() -> bool:
+	var pc: Variant = _scene.get(&"player_ctrl") if _scene != null and is_instance_valid(_scene) else null
+	var ib: InputBinder = (pc as PlayerController).input_binder if pc is PlayerController else null
+	return ib != null and ib.is_toggle_mode(player_slot, "sprint")
 
 
 func _words_label(words: String, hs: float) -> Label:

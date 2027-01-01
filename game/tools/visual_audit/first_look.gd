@@ -6,6 +6,7 @@ extends SceneTree
 ##     [seed=N] [preset=<creator preset>] [only=arrival,choice,walk,hours,land,yard,talk] [hours=5.5,6.5,12,17,18,...]
 ## Shots: `<tag>_<shot>.jpg`. Nothing is staged before Begin; after it every shot names what moved the hero.
 
+const LineAt := preload("res://quests/tests/line_at.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const PATHS := {
 	"blade": ["raised.market_town", "youth.poacher", "became.hunter", "drive.debt"],
@@ -1046,40 +1047,26 @@ func _creator_faces(cc: CharacterCreator) -> void:
 	print("first_look: creator faces, %d presets" % n)
 
 
-## `only=choice,quest`: The Road In from its first step to its last: at each step's place, the card and the marker as the
-## player has them; then the step's own counters are recorded (the acts themselves have their own tests) and on to the next.
+## `only=choice,quest`: the first line at each of its steps: the place, the aim and the marker as the player has them, then what he
+## is told next (the acts themselves have their own tests).
 func _quest(v: LivingValley) -> void:
-	var o: Node = v.get_node_or_null("ValleyOrientation")
+	var o: ValleyOrientation = v.get_node_or_null("ValleyOrientation")
 	if o == null:
 		return
-	var l: OrientationLine = o.call(&"line")
-	var slot := int(o.get("slot"))
-	if not l.is_active(slot):
-		o.call(&"choose", "begin")
-		await _seconds(0.6)
-	v.atmosphere_rig.set_hour(18.0)
-	var places: Dictionary = l.places
+	var l := o.line()
+	var slot := o.slot
+	v.atmosphere_rig.set_hour(10.0)
 	var n := 0
-	while l.is_active(slot) and n < 12:
-		var sid := l.current_step_id(slot)
-		var at: Vector3 = l.place_pos(String(l.step_def(sid).get("place", "")))
+	for sid: String in WilkinLine.STEPS:
+		LineAt.put(l, slot, sid, o)
+		var at: Vector3 = l.place_pos(String(WilkinLine.PLACE[sid]))
 		var from := at + (Vector3(2.0, 0.0, 5.0) - at).limit_length(9.0)     # nine metres short of it, on the side of the square
-		if sid == "yard":
+		if sid == "aldric":
 			from = Vector3(27.0, 0.0, 12.5)             # the lane into the yard: the straight line ends against the smithy's wall
-		if sid == "rest" or sid == "errand":
-			v.atmosphere_rig.set_hour(8.0)              # the night at the Flagon is behind her
 		await _stand(v, Vector3(from.x, 0.0, from.z), Vector3(at.x, 0.0, at.z), -0.10, 2.5)
 		await _seconds(1.2)
-		await _save("70_quest_%d_%s" % [n, sid], "checklist=%s" % str(l.checklist(slot)))
-		for c: Dictionary in l.checklist(slot):
-			l.record(slot, String(c["counter"]), int(c["need"]) - int(c["have"]))
-		await _seconds(1.0)
-		if l.current_step_id(slot) == sid and l.is_active(slot):
-			push_error("first_look: step %s did not complete" % sid)
-			break
+		await _save("70_line_%d_%s" % [n, sid], "aim=%s" % o.goal_line())
 		n += 1
-	await _seconds(0.8)
-	await _save("70_quest_%d_done" % n, "status=%s" % l.status(slot))
 
 
 func _place(v: LivingValley) -> void:

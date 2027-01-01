@@ -408,6 +408,8 @@ func lower(hold_frames: int = 3) -> void:
 		for i in (mini(hold_frames, 1) if sweep_on_lower else hold_frames):
 			await get_tree().process_frame
 		if sweep_on_lower:
+			for n: Node in get_tree().get_nodes_in_group(&"first_looks"):      # what can appear suddenly there (FirstLooks): once a journey
+				await n.call(&"draw_once")
 			await prewarm_pipelines()
 	if raised != mine:
 		return                    # another place is being loaded behind the card already: its own lower() takes it down (the world stayed grey)

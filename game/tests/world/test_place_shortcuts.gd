@@ -215,8 +215,12 @@ func _battles(wild: ValleyPlaces) -> Array:
 			bad.append([p["id"], wild.battle_years(lv, p), years])
 	wild._years.clear()
 	var read := wild.lore_asked
-	for p: Dictionary in wild.plan_list:
+	var own := wild.plan_list
+	wild.plan_list = rows                       # the laid ones too: batch 11's country has no battlefield of its own, and the half would ask nothing
+	for p: Dictionary in rows:
 		wild.body_state(String(p["id"]), lv)
+	wild.plan_list = own
+	wild._sync_plan_index()                     # its tables again, for the planted row spoils them by hand
 	if wild.lore_asked != read:
 		bad.append(["the bodies' states read the lore", wild.lore_asked - read])
 	return [rows.size(), bad, of_one, wild._years.size()]

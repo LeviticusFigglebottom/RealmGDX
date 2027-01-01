@@ -175,7 +175,7 @@ func corrode(slot: int, it: ItemModel, by: String) -> bool:
 		return false
 	led.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": maxi(1, roundi(float(it.condition.get("max_durability_hits", 1)) * WEAR_SHARE)),
 		"place": ScreenWords.w("dungeon.vault_journey.the_sunken_vault")})
-	corroded.append({"item_id": it.item_id, "name": it.display_name, "steps": int(it.condition["corrosion_steps"]), "by": by})
+	corroded.append({"item_id": it.item_id, "name": GearCatalog.plain(it), "steps": int(it.condition["corrosion_steps"]), "by": by})
 	return true
 
 
@@ -188,9 +188,9 @@ func _on_struck(hit: Dictionary) -> void:
 	if it == null:
 		return
 	if corrode(slot, it, "blade"):
-		tell_once("ooze_bites_blade", it.display_name)
+		tell_once("ooze_bites_blade", GearCatalog.plain(it))
 	elif not eats(it):
-		tell_once("ooze_no_bite", it.display_name)
+		tell_once("ooze_no_bite", GearCatalog.plain(it))
 
 
 ## Its blow on the hero: the metal armour over his chest, or whatever metal he held it off with.
@@ -206,7 +206,7 @@ func _on_touched(info: Dictionary) -> void:
 	if res in TOUCHED:
 		var it := _worn_metal(g)
 		if it != null and corrode(slot, it, "armour"):
-			tell_once("ooze_bites_armour", it.display_name)
+			tell_once("ooze_bites_armour", GearCatalog.plain(it))
 	elif res in ["blocked", "parried", "guard_break"]:
 		var off := g.worn("off_hand")
 		var held := off if off != null and eats(off) else in_hand(slot)

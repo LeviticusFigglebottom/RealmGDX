@@ -164,6 +164,12 @@
     "lobby_hint": "The sworn may speak to a councillor before a vote.",
     "act_hint": "Your rank lets you do this. It is done at once.",
     "claim_row": "What do they say of {who}?",
+    "claim_news": [
+      "There's a price on a name at the wanted post. {who}. Means to have the chair of {realm}, and says so out loud.",
+      "You've not heard? {who} wants {ruler}'s seat. It's on the wanted post, with a sum under it.",
+      "{who}, they're all saying. Gathering people, somewhere out there. It's {ruler}'s chair that's wanted.",
+      "Somebody called {who} wants to rule {realm}. {ruler} doesn't care for the idea."
+    ],
     "claim_welcome": [
       "{first}? On the board, wanted, and I'd still open my door. Don't look at me like that.",
       "They say {who} means to have the chair of {realm}. Could be worse. Is worse, some days.",
@@ -180,7 +186,7 @@
     ],
     "runner_asks": "\"{who} sent me. {Title}, it's about. It would help if somebody the realm knows heard them all out, before it's settled.\"",
     "runner_eve": "\"It's settled tomorrow, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
-    "event_row": "What do you say of {title}?",
+    "event_row": "There's talk of {title}. What do you say of it?",
     "side_row_event": "I see it as you do.",
     "crier_call": "Hear ye! ",
     "feast_tomorrow": "tomorrow",
@@ -245,7 +251,7 @@
     "doc": "What a townsman adds about somebody's nearest tie to a third (PeopleTies): by bond, else by a strong liking or dislike. {first} is who was asked about.",
     "now": ["Just now it's {title}, with {other}.", "Ask about {title} and you'll hear {other}'s name with it."],
     "rival": ["Don't seat {first} next to {third}.", "{first} and {third} can't share a room.", "If {third} says yes, {first} says no. It's quicker that way."],
-    "kin": ["{third} is family to {first}.", "{first} and {third} are kin. It shows at table."],
+    "kin": ["{third} is family to {first}.", "{first} and {third} are kin. It shows at table.", "{first} and {third} are kin. They fall out every winter, and in spring they borrow each other's spade.", "That's one family, {first} and {third}. You'll hear it in how they laugh.", "{third} is family. Speak well of {first} there, or don't speak.", "You can't invite {first} without {third}. It's the same family."],
     "spouse": ["{first} is married to {third}."], "mentor": ["{third} taught {first} the trade."], "debt": ["There's money owing between {first} and {third}."],
     "oath": ["{first} and {third} are sworn friends."], "likes": ["{first} would do anything for {third}.", "You'll often see {first} with {third}.", "{first} thinks the world of {third}."],
     "dislikes": ["{first} has no time for {third}."]

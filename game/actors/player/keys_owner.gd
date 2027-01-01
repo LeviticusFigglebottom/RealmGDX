@@ -7,10 +7,15 @@ extends Node
 ## left up), a controller left deaf with no holder at all, a tree left standing with no menu open: after GONE_S the name goes to the
 ## log, the holder is told to let go, and the player walks again. He should never need it; the log says when he did.
 
+##
+## Who has the keys has the cursor too (MouseCaptureOwner), so a page named here can be used by the mouse and none can be
+## forgotten. The few that hold him with nothing to point at are in NOTHING_TO_POINT_AT.
+
 signal given_back(who: StringName)
 
 const LOOK_S := 0.25
 const GONE_S := 1.5
+const NOTHING_TO_POINT_AT: Array[StringName] = [&"anvil", &"the road", &"rest"]
 
 var stands := Callable()              # (name: StringName) -> bool: that holder is really there. Unset: believed
 var let_go := Callable()              # (name: StringName) -> void: takes the holder's flag down
@@ -19,6 +24,7 @@ var pc: PlayerController
 ## Off where a script drives the game (`--script`: film and measuring tools stop the tree and the controller by hand, on purpose).
 var watch_nameless := Engine.get_main_loop() == null or Engine.get_main_loop().get_script() == null
 var _held: Array[StringName] = []
+var _freed: Array[StringName] = []    # the names the cursor is free for
 var _gone := {}                       # name -> seconds it has held without standing there
 var _look := 0.0
 
@@ -43,7 +49,24 @@ func hold(claims: Dictionary) -> bool:
 		if claims[n]:
 			_held.append(n)
 	pc.input_enabled = _held.is_empty()
+	_free_cursor()
 	return not _held.is_empty()
+
+
+func _free_cursor() -> void:
+	var mo := MouseCaptureOwner.of(self, pc.slot)
+	if mo == null:
+		_freed.clear()                    # out of the tree the cursor's owner has let go of them already
+		return
+	for n: StringName in _freed.duplicate():
+		if not _held.has(n):
+			mo.set_reason(n, self, false)
+			_freed.erase(n)
+	for n: StringName in _held:
+		if not n in NOTHING_TO_POINT_AT:
+			mo.set_reason(n, self, true)
+			if not _freed.has(n):
+				_freed.append(n)
 
 
 func names() -> Array[StringName]:
@@ -64,6 +87,7 @@ func _process(dt: float) -> void:
 			if let_go.is_valid():
 				let_go.call(n)
 			pc.input_enabled = _held.is_empty()
+			_free_cursor()
 			_say(n, "held the keys, and stands nowhere any more")
 	if _overdue(&"nobody", watch_nameless and _held.is_empty() and not pc.input_enabled, t):
 		pc.input_enabled = true

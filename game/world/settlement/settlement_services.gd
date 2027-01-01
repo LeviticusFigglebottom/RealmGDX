@@ -587,7 +587,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	if _at_stall(pt) != "":              # cloud X: who stands at it all day can be spoken to, as at the home market (ValleyMatters)
 		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
-		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+		var away: bool = not ll.towns_of(host).minds_stall(pt)      # the words say what will happen: under the seller's eyes it is always seen
+		choices.append({"id": "steal", "text": word("steal_away" if away else "steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_away_hint" if away else "steal_hint")})
 	choices.append_array(house_rows(pt))
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}

@@ -1,0 +1,39 @@
+{
+ "id": "wilkin_hurt_torwald",
+ "who": "torwald_reed",
+ "owner": "wilkin",
+ "starts_when": [
+  "badly_hurt == true",
+  "hurt_told == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "Hold on. Sit down before you fall down.",
+    "{healer} has bandages, and the Flagon has a bed. Whatever you're after up there, you won't get it like this."
+   ],
+   "rows": [
+    {
+     "id": "will",
+     "say": "I'll have it seen to first.",
+     "ends": true,
+     "answer": [
+      "Do that. I've buried enough brave ones."
+     ]
+    },
+    {
+     "id": "worse",
+     "say": "It looks worse than it is.",
+     "ends": true,
+     "answer": [
+      "That's what they all say. Get it seen to."
+     ]
+    }
+   ]
+  }
+ }
+}

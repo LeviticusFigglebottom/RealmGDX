@@ -387,11 +387,15 @@ func _turn_to_chosen() -> void:
 	var foot := _inspector_box.get_node_or_null("Foot") as Control
 	if rule == null or foot == null:
 		return
-	var high := _inspector_scroll.size.y
-	var full := foot.position.y - _inspector_box.get_theme_constant("separation")
-	foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
-	await get_tree().process_frame
-	if is_instance_valid(rule):
+	for _i in 4:                                  # a wrapping line may find its height a frame later and push the section on
+		var high := _inspector_scroll.size.y
+		var full := foot.position.y - _inspector_box.get_theme_constant("separation")
+		foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
+		await get_tree().process_frame
+		if not is_instance_valid(rule) or not rule.is_inside_tree():
+			return
+		if absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0:
+			return
 		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
@@ -952,7 +956,7 @@ func _ensure_ui() -> void:
 	_map_canvas.name = "CartographicCanvas"
 	_map_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map_canvas.custom_minimum_size = Vector2(220, 160)
+	_map_canvas.custom_minimum_size = Vector2(CHART_LEAST, 160)
 	_map_canvas.site_clicked.connect(select_site)
 	_map_canvas.land_clicked.connect(_on_land_clicked)
 	_map_canvas.held_changed.connect(_say_keys)
@@ -1040,11 +1044,33 @@ func fold_column(on: bool) -> void:
 ## frame is, and what the frame leaves goes to the column. Near, the chart has all the breadth beside the two. With the column folded away the
 ## chart has all of it.
 static var planted_legend_below := false      # tests: the legend under the chart, as it was near
+static var planted_legend_beside := false     # tests: beside it in every window, as it was until 30 December
+const CHART_LEAST := 220.0
+
+
+## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
+func _room_px() -> float:
+	var ends := _split.get_global_rect().end.x
+	var past := 0.0
+	var up := _split.get_parent()
+	while up is Control:
+		if (up as Control).clip_contents or up is ScrollContainer:
+			past = maxf(past, ends - (up as Control).get_global_rect().end.x)
+		up = up.get_parent()
+	return _split.size.x - past
 
 
 func _shape_page() -> void:
 	var square := wants_window()
-	var beside := _chart.has("finer") and not planted_legend_below
+	var side := 120.0
+	for c: Control in _legend_box.get_children():
+		side = maxf(side, c.get_combined_minimum_size().x)
+	# Beside the chart the legend leaves it its height, where all three have room; in a small window at a large text the page grew past
+	# the window's edge with them, and there it stands under the chart.
+	var gap := float(_split.get_theme_constant("separation"))
+	var column := 0.0 if _folded else _inspector_panel.get_combined_minimum_size().x + gap
+	var room := _room_px() >= CHART_LEAST + _canvas_panel.get_combined_minimum_size().x - _map_canvas.get_combined_minimum_size().x + gap + side + column
+	var beside := _chart.has("finer") and not planted_legend_below and (room or planted_legend_beside)
 	if beside != _side.visible:
 		_side.visible = beside
 		for c: Control in [_legend_box, _keys_lbl]:
@@ -1053,13 +1079,9 @@ func _shape_page() -> void:
 	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
 	var wide := 0.0
-	if beside:
-		var side := 0.0
-		for c: Control in _legend_box.get_children():
-			side = maxf(side, c.get_combined_minimum_size().x)
-		_side.custom_minimum_size.x = maxf(side, 120.0)
+	_side.custom_minimum_size.x = side if beside else 0.0
 	if square and not _folded:
-		wide = maxf(220.0, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
+		wide = maxf(CHART_LEAST, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
 	if _left.custom_minimum_size.x != wide:
 		_left.custom_minimum_size.x = wide
 
@@ -1385,6 +1407,25 @@ func _said(node_name: String, small := true) -> Label:
 	return l
 
 
+## Tests only (test_mouse_business.gd): the words over the signs take what room they need, as they did.
+static var planted_no_room := false
+
+
+## A label whose words change under the pointer keeps the height of the longest of them. The name of a sign took a second
+## line, the signs stepped down from under the pointer, the name went, and they stepped up again: none could be clicked.
+static func _keep_room(l: Label, texts: Array) -> void:
+	if planted_no_room or l.size.x <= l.custom_minimum_size.x + 1.0:      # not laid out yet: a word a line, and the column would jump
+		return
+	var font := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	var most := 0
+	for t: String in texts:
+		most = maxi(most, roundi(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, px).y / maxf(1.0, font.get_height(px))))
+	var need := ceilf(most * font.get_height(px) + maxi(0, most - 1) * l.get_theme_constant(&"line_spacing"))
+	if not is_equal_approx(l.custom_minimum_size.y, need):
+		l.custom_minimum_size.y = need
+
+
 ## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
 func _survey_shape() -> Array:
 	var ids: Array = [_chart.has("sight"), task_name() != ""]
@@ -1417,6 +1458,8 @@ func _offer_survey() -> void:
 		var full := (_chart["marks"] as Array).size() >= MapKnowledge.NOTES_MAX
 		if full:                                           # none of his own gives way to a new one: he is told, and lifts one himself
 			_said("MarksFull").text = _words("marks_full")
+		var said: Array = MARK_KINDS.map(func(k: String) -> String: return "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
+		head.resized.connect(func() -> void: _keep_room(head, said))
 		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
 		row.add_theme_constant_override("separation", 4)

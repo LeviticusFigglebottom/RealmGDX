@@ -4,7 +4,8 @@ extends RefCounted
 ## compass can point there; a step with no place says so on purpose). QuestGoal.place asks here first.
 ##   of(lv, slot, e)   {} when the journal entry `e` is none of these (QuestGoal knows the others);
 ##                     {"at": {pos, person, tall}} its place now; {"at": {}, "why": word} none now, and why:
-##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to. Whoever is at home
+##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to,
+##                     "shut" nobody sells what it wants at this hour. Whoever is at home
 ##                     has their own door for a place, and the word "indoors" beside it
 ##   people(lv, slot, e)  the residents (their keys) an errand's present step can be done with; [] for every other entry
 ##   why_none(...)     the same word for any entry whose place is empty, "" when nobody can say: the gate's fault
@@ -89,6 +90,31 @@ static func _keys(s: ValleySession, slot: int, id: String) -> Array:
 	return [tell] if tell != "" else []
 
 
+const SPOTS_REL := "quests/spots.json"
+static var planted_no_spot := false      # tests: as it was, the errand's sentence with a first name in it, and no word of who that is or where
+
+
+## The errand's sentence with where it leads to now, and the one who is there by their full name: "At the forge: get Garren's whistle back
+## from Orin Hartley." A newcomer knows neither the first name nor the place. The sentence alone when nobody can be met now (the line then
+## says from when).
+static func said(lv: Node, slot: int, id: String, task: String) -> String:
+	var s := lv.get(&"session") as ValleySession
+	var a := _nearest(lv, _keys(s, slot, id)) if s != null else null
+	var doc: Dictionary = ThemeData.table(SPOTS_REL)
+	var spot := String((doc.get("zones", {}) as Dictionary).get(a.zone, "")) if a != null else ""
+	if spot == "" or planted_no_spot or task == "":
+		return task
+	var named := task
+	if not task.contains(a.speaker):
+		for part: String in a.speaker.split(" "):              # "Orin", or "Aldric" of Ser Aldric: whatever the sentence calls them by
+			var i := task.find(part)
+			if i >= 0 and part.length() > 2:
+				named = task.left(i) + a.speaker + task.substr(i + part.length())
+				break
+	var first := named.get_slice(" ", 0)
+	return String(doc["line"]).format({"where": spot.left(1).to_upper() + spot.substr(1), "task": named if a.speaker.split(" ").has(first) else first.to_lower() + named.substr(first.length())})
+
+
 ## The work of a theme's own days: where its good is to be had until he carries enough, then the nearest place it can be ended at.
 static func _theme_work(lv: Node, s: ValleySession, slot: int) -> Dictionary:
 	var ts := ThemeSites.of(lv)
@@ -112,26 +138,34 @@ static func _theme_work(lv: Node, s: ValleySession, slot: int) -> Dictionary:
 	return {"at": _ground(lv, best)} if best != Vector3.INF else {"at": {}, "why": "away"}
 
 
-## The nearest of these residents who can be met now; when none can, why.
-static func _with(lv: Node, keys: Array) -> Dictionary:
+static func _res(lv: Node) -> ValleyResidents:
 	var ai: Variant = lv.get(&"ai_director")
-	var res := (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
+	return (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
+
+
+## The nearest of these residents who can be met now, null when none can.
+static func _nearest(lv: Node, keys: Array) -> ValleyResidents.Agent:
+	var res := _res(lv)
 	var hero := lv.get(&"player_actor") as Node3D
 	var best: ValleyResidents.Agent = null
-	var home: ValleyResidents.Agent = null
 	for k: String in keys:
 		var a := res.agent(k) if res != null else null
-		if a == null or a.phase == ValleyResidents.PH_AWAY:
-			continue
-		if a.phase == ValleyResidents.PH_INDOORS:
-			if home == null and not planted_no_door:
-				home = a
-			continue
-		if best == null or a.pos.distance_squared_to(hero.global_position) < best.pos.distance_squared_to(hero.global_position):
+		if a != null and not (a.phase in [ValleyResidents.PH_AWAY, ValleyResidents.PH_INDOORS]) and (best == null or a.pos.distance_squared_to(hero.global_position) < best.pos.distance_squared_to(hero.global_position)):
 			best = a
-	if best == null:
-		return {"at": {"pos": home.pos, "at_home": home.speaker}, "why": "indoors"} if home != null else {"at": {}, "why": "away"}      # his own door
-	return {"at": {"pos": best.pos, "person": true, "tall": (best.rig.height if best.rig != null else 1.7) * (0.74 if best.seated else 1.0)}}
+	return best
+
+
+## The same as a place for the mark; when none can be met, the door of the first who is at home, or why not.
+static func _with(lv: Node, keys: Array) -> Dictionary:
+	var best := _nearest(lv, keys)
+	if best != null:
+		return {"at": {"pos": best.pos, "person": true, "tall": (best.rig.height if best.rig != null else 1.7) * (0.74 if best.seated else 1.0)}}
+	var res := _res(lv)
+	for k: String in keys:
+		var a := res.agent(k) if res != null else null
+		if a != null and a.phase == ValleyResidents.PH_INDOORS and not planted_no_door:
+			return {"at": {"pos": a.pos, "at_home": a.speaker}, "why": "indoors"}      # his own door
+	return {"at": {}, "why": "away"}
 
 
 static func _ground(lv: Node, p: Vector3) -> Dictionary:
@@ -147,6 +181,8 @@ static func why_none(lv: Node, slot: int, e: Dictionary) -> String:
 	if qid.begins_with("story:"):
 		var se := StoryEngine.of(s)
 		return "waits" if se != null and not se.run_of(slot, qid.trim_prefix("story:")).is_empty() else ""       # days off, or the news has to come
+	if s.quest_board != null and s.quest_board.errand_book().still_wanted(slot, qid) != "":
+		return "shut"                                      # no stall that sells it is kept at this hour
 	var sid := int(e.get("settlement_id", 0))
 	if sid != 0 and sid != AwayTown.home_of(s) and s.quest_board != null and s.quest_board.roads_shut:
 		return "no_way"

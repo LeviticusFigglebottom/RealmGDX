@@ -30,6 +30,7 @@ if HERE not in sys.path:
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_fronts  # noqa: E402
+import aip_lair  # noqa: E402
 import aip_mounts  # noqa: E402
 import aip_places  # noqa: E402
 import aip_prides  # noqa: E402
@@ -90,6 +91,8 @@ SHEETS = [
     *aip_places.SHEETS,
     # What a square holds because of the world it lies in (aip_squares.py, cloud PR).
     *aip_squares.SHEETS,
+    # The land about a great dragon (aip_lair.py, cloud DB).
+    *aip_lair.SHEETS,
     # The one thing each town is proud of (aip_prides.py, cloud CT).
     *aip_prides.SHEETS,
     # What stands before a business's door: its sign and its front (aip_fronts.py, cloud CT).
@@ -107,6 +110,7 @@ def build_all():
     models.update(aip_stations.build())
     models.update(aip_places.build())
     models.update(aip_squares.build())
+    models.update(aip_lair.build())
     models.update(aip_prides.build())
     models.update(aip_fronts.build())
     models.update(aip_table.build())

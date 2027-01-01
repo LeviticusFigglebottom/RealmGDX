@@ -51,10 +51,28 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 	return out
 
 
+## Where the room is one he walks up to, her "yes" row gives him the key and no night: it does not speak of sleep.
+static func row_for_key(resp: Dictionary, rate: int) -> void:
+	for r: Dictionary in resp.get("menu", []):
+		if String(r["id"]) == TAKE:
+			r["label"] = _words("take_key", rate)
+
+
+static func words_of(id: String) -> String:
+	return _words(id)
+
+
 ## Her words are data (quests/data/orientation.json `room`).
-static func _words(id: String, rate := 0, have := 0, wake := "") -> String:
+static func _words(id: String, rate := -1, have := 0, wake := "") -> String:
+	if rate == 0 and id in ["offer", "take", "take_key"]:      # he looks for her boy, or has brought him home
+		return WilkinLine.words("room_" + id, {"wake": wake})
 	var d: Dictionary = OrientationLine.data().get("room", {})
 	return String(d.get(id, "")).format({"rate": rate, "wake": wake, "have": String(d.get("nothing", "")) if have <= 0 else str(have)})
+
+
+## "I'll take it" at another price (TalkStakes).
+static func take_label(rate: int, wake: String) -> String:
+	return _words("take", rate, 0, wake)
 
 
 ## The hour a night begun at `minute` of the day ends ("07:00").

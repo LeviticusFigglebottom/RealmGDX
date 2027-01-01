@@ -7,6 +7,10 @@ extends Node3D
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const KIND := "flagon_hall"
+const Upper := preload("res://world/grammar/flagon_upper.gd")
+const HIS_BED := "his_bed"
+const BED_AT := Vector3(5.25, 4.4, 1.25)       # the hall's own metres: the bed in the last room upstairs; one stands and wakes at Upper.USES["guest_bed"]
+const BOARDS_Y := 3.75
 const NODE_NAME := "FlagonHall"
 
 var host: Node = null
@@ -72,21 +76,101 @@ func at(id: String) -> Vector3:
 	return (e["door"] as Vector3) + out * float(o[0]) + Vector3(-out.z, 0.0, out.x) * float(o[1])
 
 
+## The rooms over the hall (FlagonUpper): the last of them is the one Marta lets to him. Older journeys have a bare loft, or neither.
+func has_rooms() -> bool:
+	return _lv() != null and _lv().session != null and _lv().session.rooms_rev >= RoomsSwitch.UPPER_FLOOR and FlagonDoor.of(host).own_hall()
+
+
+## `at` (the hall's own metres) in the valley.
+func in_hall(at_m: Vector3) -> Vector3:
+	return _frame() * at_m
+
+
+func _frame() -> Transform3D:
+	var land := _lv().world.landscape
+	for st: Dictionary in land.site_plan.sites:
+		if String(st.get("id", "")) == String(FlagonDoor.of(host).entry().get("site_id", "")):
+			var p: Vector2 = st["pos"]
+			return Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(p.x, float(st["y"]) if st.has("y") else land.voxel_field.height_at(p.x, p.y), p.y))
+	return Transform3D.IDENTITY
+
+
+func bedside() -> Vector3:
+	var u: Vector2i = Upper.USES["guest_bed"]
+	return in_hall(Vector3(u.x / 16.0, BOARDS_Y + 0.02, u.y / 16.0))
+
+
+## Has he paid for a night he has not slept yet?
+func has_key() -> bool:
+	if _lv() == null or _lv().session == null:       # a talk with no valley round it
+		return false
+	var sf := _lv().session.surfaces
+	var r: Dictionary = sf.player_state(_slot()).get("rented_room", {}) if sf.has_player(_slot()) else {}
+	return bool(r.get("active", false)) and String(r.get("inn_id", "")) == String(FlagonRoom.INN_ID)
+
+
+## Marta's key: the night is paid for, and he goes up to his bed himself.
+func take_key() -> bool:
+	if not has_rooms() or has_key():
+		return has_key()
+	var sf := _lv().session.surfaces
+	sf.submit(_slot(), &"rent_room", {inn_id = FlagonRoom.INN_ID, nights = 1})
+	sf.flush()
+	return has_key()
+
+
+## In the morning he stands beside the bed he paid for, and looks at the window.
+func wake_in_his_room() -> void:
+	if not has_rooms() or _lv().player_actor == null:
+		return
+	var hero := _lv().player_actor
+	_lv().world.teleport_player(hero, bedside())
+	hero.velocity = Vector3.ZERO
+	var out := _frame().basis.z
+	hero.face_yaw = atan2(out.x, out.z)
+	if _lv().player_ctrl != null:
+		_lv().player_ctrl.cam_yaw = hero.face_yaw + PI
+
+
+func _lie_down() -> void:
+	var say := ""
+	if not has_key():
+		say = "valley.hall.bed_not_his"
+	elif not ValleyOrientation.may_sleep(host):
+		say = "valley.hall.bed_by_day"
+	if say != "":
+		_lv().hud.show_toast(ScreenWords.w(say))
+		return
+	_lv().action_rest_tavern()
+
+
 func interact_candidates(pos: Vector3) -> Array:
 	var out: Array = []
 	if _store() == null or _lv()._in_dungeon or AwayTown.is_away(host) or not FlagonDoor.of(host).own_hall():
 		return out
+	out.append_array(FlagonRooms.candidates(self, pos))
+	var first := FlagonDoor.of(host).first_visit()         # by day the first word in her hall is Marta's, and the bed is hers to let
 	for id: String in AiData.load_doc("flagon_hall")["things"]:
+		if first and id == "bed":
+			continue
 		var p := at(id)
 		if absf(p.y - pos.y) < 2.0 and Vector2(p.x - pos.x, p.z - pos.z).length() <= num("reach_m") + 0.5:
 			out.append({"id": "hall:" + id, "kind": KIND, "ref": id, "pos": Vector3(p.x, pos.y, p.z), "reach": num("reach_m"), "fixed": true})
+	if has_rooms():
+		var b := in_hall(BED_AT)
+		if absf(b.y - 0.65 - pos.y) < 1.2 and Vector2(b.x - pos.x, b.z - pos.z).length() <= num("reach_m") + 0.5:
+			out.append({"id": "hall:" + HIS_BED, "kind": KIND, "ref": HIS_BED, "pos": Vector3(b.x, pos.y, b.z), "reach": num("reach_m"), "fixed": true})
 	return out
 
 
 func prompt_for(t: Dictionary) -> String:
+	if FlagonRooms.has(String(t.get("ref", ""))):
+		return FlagonRooms.prompt(String(t["ref"]))
 	match String(t.get("ref", "")):
 		"bed":
 			return "[@interact] " + ScreenWords.w("valley.hall.prompt_bed")
+		HIS_BED:
+			return "[@interact] " + ScreenWords.w("valley.hall.prompt_his_bed" if has_key() else "valley.hall.prompt_a_bed")
 		"kettle":
 			return "[@interact] " + ScreenWords.w("valley.hall.prompt_kettle")
 		"cask":
@@ -100,13 +184,16 @@ func interact(t: Dictionary) -> bool:
 	if String(t.get("ref", "")) == "bed":        # at the bar's end by the door: the room is asked for on its own card
 		ValleyRest.of(host).ask_inn()
 		return true
+	if String(t.get("ref", "")) == HIS_BED:
+		_lie_down()
+		return true
 	return open_card(String(t.get("ref", "")))
 
 
 # ------------------------------------------------------------------ the card
 
 func open_card(id: String) -> bool:
-	if not (id in ["kettle", "cask", "book"]):
+	if not (id in ["kettle", "cask", "book"] or FlagonRooms.has(id)):
 		return false
 	_open = id
 	if _card == null or not is_instance_valid(_card):
@@ -168,6 +255,8 @@ func company() -> Array:
 
 
 func card_spec(id: String) -> Dictionary:
+	if FlagonRooms.has(id):
+		return FlagonRooms.card(id)
 	var have := _coin()
 	var rows: Array = []
 	var title := ""
@@ -221,6 +310,8 @@ static func _line(i: int) -> String:
 # ------------------------------------------------------------------ what he does
 
 func choose(id: String) -> Dictionary:
+	if id == FlagonRooms.THROW:
+		return FlagonRooms.throw_dice(self)
 	for r: Dictionary in card_spec("cask" if id in ["ale", "round"] else ("book" if id == "sign" else "kettle"))["choices"]:
 		if String(r["id"]) == id and not bool(r["enabled"]):
 			return {"ok": false, "line": String(r["hint"])}

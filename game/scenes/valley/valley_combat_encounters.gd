@@ -499,7 +499,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		"spar_active": false,
 		"pos": dpos,
 		"patrol_points": [dpos],
-		"person_seed": world_seed * 131 + 701,
+		"person": ValleyResidents.look_person("ser_aldric", world_seed, _world.culture_id if _world != null else &"hearthfolk"),
 		"with_trail": true,
 	})
 	_fighters.append(duelist)
@@ -632,7 +632,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 
 	# The body: a RigActor in its kit (bandits in the outlaw kit: hide jack, rag sleeves, one rusted spaulder,
 	# kerchief), built headless too, because its weapon segment and hurtboxes are what a blow is resolved with.
-	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for({
+	var own: Dictionary = spec.get("person", {})            # one of the town: his own face and build, in this fight's dress
+	var person := {
 		person_seed = int(spec.get("person_seed", 701)),
 		lineage_seed = int(spec.get("person_seed", 701)) / 3,
 		culture = spec.get("culture", &"hearthfolk"),       # lane M battle: the enemy line in its own realm's dress
@@ -641,7 +642,10 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		wealth = &"wealthy" if kind == "duelist" else &"common",
 		sex = spec.get("sex", &"m"),
 		age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	}
+	for k: StringName in [&"named", &"person_seed", &"lineage_seed", &"culture", &"wealth", &"sex", &"age_band"]:
+		person[k] = own.get(k, person.get(k, ""))
+	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for(person, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
@@ -739,6 +743,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"foe_no": foe_no,
 		"loot_dropped": false,
 		"node": actor,
+		"look": look,
 		"actor": actor,
 		"rig": actor.rig,
 		"anim": actor.anim,
@@ -2518,6 +2523,11 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
 	if forced_id == "":
 		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		if String(f.get("teach", "")) == "roll":
+			forced_id = "sweep"
+			every = {}
+		elif f.get("teach", "") != "":
+			every = {}
 		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
 		for e: String in every:
 			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
@@ -2537,7 +2547,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
-	if forced_id == "":
+	if forced_id == "" and String(f.get("teach", "")) == "":
 		_brain_react(f)
 	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
 
@@ -3141,7 +3151,7 @@ func _step_aside(f: Dictionary, dir: Vector3) -> void:
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
-	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ""
+	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ("lesson" if String(f.get("teach", "")) == "over" else "")
 	var near := INF
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)):
@@ -3457,7 +3467,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		frame = String(w["wary_frame"])
 		pos += step * dt
 		move_spd = step.length()
-		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 3.0 else yaw_to_p, 5.0 * dt)
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 0.1 else yaw_to_p, 5.0 * dt)
 	else:
 		_wolf_tokens.release(id, sim_time)
 		var ppts: Array = w["patrol_points"] as Array
@@ -3541,50 +3551,92 @@ const WARY_LOOK_S := 9.0         # so long they look at one who stands his groun
 const WARY_GONE_M := 42.0        # gone off, they lie down again this far from him
 
 
+const WARY_RUN_S := 4.0          # one stretch of its going off
+const WARY_FIRST_S := 7.0        # the first may be longer: he has walked up to it, and it wants its room before it looks back
+const WARY_GAIN_M := 9.0         # ... or shorter, once it has so much more room than it wants
+const WARY_BACK_S := 2.4         # so long it stands then and looks back
+
+
 ## The pack by day in a calm world. It stands up at the wood's edge and looks, its alpha gives voice once; it goes off when he comes on,
-## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. True while it has eyes for him;
-## leaves its step (m/s) and look in the record.
+## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. It goes off as a scout does: a stretch,
+## then it stops, looks back and growls; followed again and again it bends round toward its den, and let be it goes home past him, sideways.
+## True while it has eyes for him; leaves its step (m/s), its look and what it says in the record.
 func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
-	var mood := String(w.get("wary", ""))
 	var away: Vector3 = (w["pos"] as Vector3) - from
 	away.y = 0.0
 	away = away.normalized() if away.length_squared() > 0.0001 else Vector3(0.0, 0.0, 1.0)
 	w["wary_step"] = Vector3.ZERO
 	w["wary_frame"] = "stand"
-	if mood == "":
+	w["wary_says"] = ""
+	if String(w.get("wary", "")) == "":
 		if dist > WARY_SEE_M:
 			return false
-		w["wary"] = "look"
-		w["wary_t"] = 0.0
+		_wary_to(w, "look")
+		w["wary_came"] = 0
 		wary_seen += 1 if role == "alpha" else 0
-		mood = "look"
 	w["wary_t"] = float(w["wary_t"]) + dt
+	var t := float(w["wary_t"])
 	var keep := WARY_KEEP_M * (1.0 - 0.5 * clampf(wolf_lure, 0.0, 1.0)) + (0.0 if role == "alpha" else 2.5)
-	if mood == "look":
-		if role == "alpha" and float(w["wary_t"]) < float(_brain.pack("deepwood").get("howl_s", 1.2)):
-			w["wary_frame"] = "howl"
-		elif dist < keep - 3.0 or (float(w["wary_t"]) > WARY_LOOK_S and wolf_lure < 0.5):
-			for o: Dictionary in _wolves:                   # one goes, all go
-				if not o.has("pack") and String(o.get("wary", "")) != "":
-					o["wary"] = "off"
-		elif dist > keep + 1.0 and wolf_lure >= 0.5:
-			w["wary_step"] = -away * 1.9
-		elif dist > WARY_SEE_M + 8.0:
-			w["wary"] = ""
-	if String(w["wary"]) == "off":
-		w["wary_frame"] = "stand"
-		if dist >= WARY_GONE_M:                              # they lie down there and let him be until he has been out of their sight a while
-			w["wary_t"] = 0.0
-			w["wary"] = "rest"
-		else:
-			w["wary_step"] = away * (4.2 if dist < WARY_KEEP_M else 2.2)
-	elif String(w["wary"]) == "rest":
-		if dist < WARY_KEEP_M:
-			w["wary"] = "off"
-		elif dist > WARY_GONE_M + 25.0 or float(w["wary_t"]) > 90.0:
-			w["wary"] = ""
-			return false
+	var home := ((w["home_pos"] as Vector3) - (w["pos"] as Vector3)) * Vector3(1, 0, 1)
+	match String(w["wary"]):
+		"look":
+			if role == "alpha" and t < float(_brain.pack("deepwood").get("howl_s", 1.2)):
+				w["wary_frame"] = "howl"
+				w["wary_says"] = "howl"
+			elif dist < keep - 3.0 or (t > WARY_LOOK_S and wolf_lure < 0.5):
+				for o: Dictionary in _wolves:                   # one goes, all go
+					if not o.has("pack") and String(o.get("wary", "")) == "look":
+						_wary_to(o, "off")
+			elif dist > keep + 1.0 and wolf_lure >= 0.5:
+				w["wary_step"] = -away * 1.9
+			elif dist > WARY_SEE_M + 8.0:
+				w["wary"] = ""
+		"off":
+			if dist >= WARY_GONE_M:                              # it lies down there and lets him be until he has been out of its sight a while
+				_wary_to(w, "rest")
+			elif (dist >= keep + WARY_GAIN_M and t > 0.8) or (t > (WARY_RUN_S if int(w.get("wary_came", 0)) > 0 else WARY_FIRST_S) and dist > 9.0):
+				_wary_to(w, "back")
+				w["wary_from"] = dist
+			else:
+				var go := away
+				if int(w.get("wary_came", 0)) >= 2 or home.length() > 35.0:      # he does not let it be: round him, to where it lives
+					var side := Vector3(-away.z, 0.0, away.x)
+					side = -side if side.dot(home) < 0.0 else side
+					go = (away * (0.7 if dist > 11.0 else (1.3 if dist > 7.5 else 4.0)) + side).normalized()
+				w["wary_step"] = go * (4.2 if dist > 11.0 else (6.5 if dist > 7.5 else 8.0))
+		"back":
+			if role == "alpha" and t > 0.5 and dist < WARY_SEE_M:
+				w["wary_says"] = "growl"
+			if dist < minf(keep - 2.0, float(w["wary_from"]) - 4.0) or dist < 7.0 or (t > WARY_BACK_S and dist < float(w["wary_from"]) - 1.5):
+				w["wary_came"] = int(w.get("wary_came", 0)) + 1
+				_wary_to(w, "off")
+			elif t > WARY_BACK_S:
+				_wary_to(w, "home")
+		"home":
+			var there := (w["home_pos"] as Vector3) - from
+			if home.length() < 3.0 or Vector2(there.x, there.z).length() < keep + 2.0:      # at home, or he stands in its door
+				_wary_to(w, "rest")
+			elif dist < keep - 2.0:
+				_wary_to(w, "off")
+			else:
+				var way := home.normalized()
+				var at_him := -way.dot(away)
+				if dist < keep + 6.0 and at_him > 0.0:          # not through him: past him
+					way += away * at_him
+					way = way.normalized() if way.length() > 0.2 else Vector3(-away.z, 0.0, away.x)
+				w["wary_step"] = way * 2.2
+		"rest":
+			if dist < minf(keep, WARY_KEEP_M):
+				_wary_to(w, "off")
+			elif dist > WARY_GONE_M + 25.0 or t > 90.0:
+				w["wary"] = ""
+				return false
 	return true
+
+
+func _wary_to(w: Dictionary, mood: String) -> void:
+	w["wary"] = mood
+	w["wary_t"] = 0.0
 
 
 var wary_seen := 0               # how often a pack stood up so (tests, the overlay)
@@ -3890,6 +3942,33 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 	return {"ok": false, "error": "unknown_interactable:%s" % interactable_id}
 
 
+## Ser Aldric teaches one thing at a time (ValleyOrientation, the first line's lesson), in a bout like any other of his: "block" he
+## strikes plain blows a guard holds, "roll" only the wide cut that none does, "open" he stands off balance and is there to be
+## hit, "over" he has done. "" when no bout is on.
+func teach(what: String) -> bool:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty() or not bool(f.get("spar_active", false)):
+		return false
+	f["teach"] = what
+	f["spar_t"] = 0.0
+	f["said_sweep"] = true                  # the lesson has its own words for it
+	if what == "open":
+		_stagger_target(f, OPEN_S)
+	elif what != "over" and _brain != null and f.has("brain_ready") and not (String(f["state"]) in ["windup", "active"]):
+		_brain_select_attack(f, "")
+	return true
+
+
+const OPEN_S := 6.0
+
+
+## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
+func duelist_at() -> Dictionary:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)),
+		"here": not f.is_empty() and bool(f.get("alive", false)) and bool(f.get("present", true)) and String(f["state"]) != "parted"}
+
+
 func start_sparring_duel() -> Dictionary:
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if duelist.is_empty():
@@ -3901,6 +3980,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["teach"] = ""
 	duelist["said_press"] = false
 	duelist["said_sweep"] = false
 	duelist["swings"] = 0

@@ -1,23 +1,15 @@
 class_name ValleyOrientation
 extends Node
-## The orientation questline "The Road In" in the living valley (lane prod-quest; docs/slice/prod-quest/README.md).
-## One node under LivingValley (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It feeds the
-## line (OrientationLine, the session's "orientation" subsystem) from real game events only:
-##   arrival  the player at the Sunken Flagon's door (FlagonDoor's entry)
-##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta under its
-##            roof (ValleyTalk); a word with her in the street does not count
-##   rest     a night's rest at the Flagon (`after_rest`, the hook in action_rest_tavern, or hours slept inside) and
-##            the clock past first light
-##   errand   a purchase on the one purse (ValleySurfaces journal "Bought") and the notice board read (its card, or
-##            the hub's notice board)
-##   yard     Ser Aldric's yard: combat_hit on a straw man or Aldric (light / heavy melee by the swing, arrows, spell
-##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
-##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
-##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
-##   barrow   mounted within BARROW_REACH_M of the archway of the Hollowbone Barrow, or gone down into it
-## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
-## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
-## Per player slot (the scene's local slot); no singletons; no RNG.
+## The first line, "Wilkin's Wagon" (OrientationLine, WilkinLine), in the living valley: one node under LivingValley
+## (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It tells the line what is so, from real events only:
+##   at_flagon         the player at the Sunken Flagon's door (FlagonDoor's entry), or back out of it
+##   gorm, crag        the Watchtower Crag's outlaws down (ValleyCombatEncounters' targets)
+##   the boy's week    the clock; it waits while he is on the crag or in Hollowbone
+##   what is said      the talks' own acts
+## and it shows what the line says: the aim (ValleyFirstHour's goal line, `goal_line`), the mark (QuestGoal), and each new
+## paragraph of the journal as a pop-up (`_pop`): one at a time, never in a fight, in a talk, over a page or on the way in.
+## Beside it: Ser Aldric's yard, a course for whoever asks (combat_hit, parry_triggered, enemy_attack_resolved), and the hours
+## that pass on purpose (sleep, waiting). Per player slot (the scene's local slot); no singletons; no RNG.
 
 const NODE_NAME := "ValleyOrientation"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -25,28 +17,26 @@ const LineT := preload("res://quests/orientation/orientation_line.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const UiKeycapT := preload("res://ui/kit/ui_keycap.gd")
 const AT_FLAGON_M := 4.5
-const BARROW_REACH_M := 12.0
 const CRAG_OUTLAWS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
+const GORM := "bandit_cleaver"
 const DUELIST_ID := "duelist_ser_aldric"
+const NIGHT_INSIDE_MIN := 360
 const YARD_KINDS: Array[String] = ["dummy", "duelist"]
 const WAKE_HOUR := 7
 ## A rest counts as a night when it is slept through to first light; inside the Flagon, this many minutes.
-const NIGHT_INSIDE_MIN := 360
-const FIRST_LIGHT_MIN := 5 * 60
 
 var host: Node = null
 var slot := 0
-var last_events: Array = []            # newest last, capped: [{tick, step, counter}] (tests and the README read it)
+var last_events: Array = []            # newest last, capped: [{tick, step, counter}] (tests read it)
 var _booted := false
 var _session_ref: WeakRef = null
 var _encounters_ref: WeakRef = null
-var _talk_ref: WeakRef = null
 var _mounts: Object = null
-var _beat_sig := ""
+var _pops: Array[Dictionary] = []       # what is still to be said: [{title, body, aim}]
+var _pop_s := 0.0                       # how long the pop-up on the screen has stood
+var _card_quiet := false
 var _objective_min := -1
 var _journal_wired: WeakRef = null
-var _overlay_wired: WeakRef = null
-const QuestGoalT := preload("res://quests/quest_goal.gd")
 const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
 static var planted_old_words := false         # planted fault for the tests: the side buttons named and the hour not told, as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
@@ -69,8 +59,7 @@ static func of(valley: Node) -> ValleyOrientation:
 # ------------------------------------------------------------------ hooks called from LivingValley
 
 ## The door-out hook (FlagonDoor.arrive_from_interior): runs on both a rebuilt valley and a parked valley
-## (RealmLauncher.park_valley_at_door) so walking back out of the Sunken Flagon always counts Marta's welcome and any
-## full night slept inside.
+## (RealmLauncher.park_valley_at_door), so walking back out of the Sunken Flagon counts as having been there.
 static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 	if valley == null or not is_instance_valid(valley):
 		return
@@ -83,12 +72,10 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 		o._booted = false
 	if not o._booted:
 		o._boot()
-	o._event("at_flagon")
-	o._event("welcomed")
+	o._fact("at_flagon")
 	if elapsed_min >= NIGHT_INSIDE_MIN:
-		o._event("rested")
+		o._saw_her_watch()
 	o._poll_facts()
-	o._sync_card()
 
 
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
@@ -106,11 +93,11 @@ static func after_rest(valley: Node, rest_count_before: int, then := Callable(),
 		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	if at_flagon:
 		var o := of(valley)
-		o._event("at_flagon")
-		o._event("welcomed")
+		o._fact("at_flagon")
 		if o.line() != null:
+			o._saw_her_watch()
 			o.line().marta_learns(sl, LineT.MARTA_GUEST)
-	return sleep_until_morning(valley, _woken.bind(valley, then))
+	return sleep_until_morning(valley, _woken.bind(valley, then), "valley.hall.night" if at_flagon and FlagonHall.of(valley).has_rooms() else SLEEP_LINE)
 
 
 static func _woken(valley: Node, then: Callable) -> void:
@@ -122,7 +109,6 @@ static func _woken(valley: Node, then: Callable) -> void:
 		vit.set(&"hp", float(vit.get(&"max_hp")))
 		vit.set(&"stamina", float(vit.get(&"max_stamina")))
 	var o := of(valley)
-	o._event("rested")
 	o._poll_facts()
 	if then.is_valid():
 		then.call()
@@ -158,8 +144,8 @@ var _marta_heard: Dictionary = {}        # the people (a store's instance id) in
 ## the player sees (`visible_minute`). Lane N (QA audit 1 item 8): it used to add the sky's minute to the Chronicle's
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
-static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
-	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(SLEEP_LINE), then)
+static func sleep_until_morning(valley: Node, then := Callable(), line := SLEEP_LINE) -> Dictionary:
+	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(line), then)
 
 
 ## The card over a night's sleep, and over hours waited.
@@ -363,7 +349,7 @@ static func _set_sky(valley: Node, target: int, day := -1) -> int:
 
 
 ## The one-line hook in LivingValley._process.
-func tick(_dt: float) -> void:
+func tick(dt: float) -> void:
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
 	var s := _session()
@@ -379,24 +365,36 @@ func tick(_dt: float) -> void:
 	var l := line()
 	if l == null:
 		return
-	if l.read_anew.erase(slot) and l.marta_knows(slot) == LineT.MARTA_KNOWS:
-		_event("at_flagon")          # saved in her room after she had welcomed him: the save stood still at that step. Asked at every
-		_event("welcomed")           # reading and not in _boot: a quick load reads it into the session that runs
+	if l.read_anew.erase(slot):      # asked at every reading and not in _boot: a quick load reads it into the session that runs
+		_pops.clear()
+		story().fresh()
+		_wire_line(l)
+		l.settle_old(slot)
 	_apply_journey_road(l)
+	_word_for_the_barrow()
+	if _well_s > 0.0 and not bool(host.call(&"_is_any_modal_open")):
+		_well_s -= dt
 	_poll_facts()
 	var vm := visible_minute(host)
-	var now := step_now()
-	if vm != _objective_min or now != String(l.step_now.get(slot, "")):   # the goal's words follow the hour, in the journal too
+	if vm != _objective_min:              # the aim's words follow the hour, in the journal too
 		_objective_min = vm
-		l.step_now[slot] = now
+		l.aldric_seen_in[slot] = aldric_in() and _in_the_hall()
 		l.sync_objective(slot, posmod(vm, 1440))
-	_sync_card()
-	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
-		_close_road_choice()      # answered elsewhere (the journal, the card)
+		if l.see_the_week(slot, vm, on_the_way(l)):
+			_log("week", "sergeant")
+	_quiet_card()
+	_behind_talk()
+	_tick_loan(l)
+	_tick_teach()
+	_tick_talks(l)
+	if _card_due and not bool(host.call(&"_is_any_modal_open")):
+		_card_due = false
+		mounts().call(&"open_stable_card", slot)
+	_tick_pop(dt)
 
 
-## VISION P2: a journey begun with a way to begin (New Journey's "How you want to begin") has already answered the
-## start choice: "guided" begins The Road In, "sandbox" sets it aside. Once per session; older journeys still ask.
+## A journey begun with a way to begin (New Journey's "How you want to begin"): "sandbox" asks nothing of him. Every other way,
+## and a journey that names none, wants a bed for the night. Once per session. There is no question in the valley.
 func _apply_journey_road(l: OrientationLine) -> void:
 	if _road_applied or not l.offer_pending(slot):
 		return
@@ -404,14 +402,34 @@ func _apply_journey_road(l: OrientationLine) -> void:
 	var j: Variant = s.get(&"journey") if s != null else null
 	var road := String(((j as Dictionary).get("experience", {}) as Dictionary).get("road", "")) if j is Dictionary and (j as Dictionary).get("experience") is Dictionary else ""
 	_road_applied = true
-	if road == "guided":
-		choose("begin")
-	elif road == "sandbox":
-		choose("skip")
-		var place := takeover_info()
-		if not place.is_empty() and not ValleyArrival.is_arriving(host):    # the arrival's card says it instead (way_offer)
-			var tk: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary)
-			_toast(String(tk.get("toast", "")).replace("{name}", String(place.name)).replace("{duty}", place_duty(place)))
+	if road != "sandbox" and takeover_info().is_empty():      # whoever takes over a life has a bed, and begins in that life: the guided road is a stranger's
+		ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
+		l.begin(slot)
+		return
+	l.wait_for_him(slot)
+	var place := takeover_info()
+	if not place.is_empty() and not ValleyArrival.is_arriving(host):    # the arrival's card says it instead (way_offer)
+		var tk: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary)
+		_toast(String(tk.get("toast", "")).replace("{name}", String(place.name)).replace("{duty}", place_duty(place)))
+
+
+## Is he on the crag, or in Hollowbone? Then he is looking for the boy, whatever the calendar says: nobody is told that he came
+## too late while he is coming.
+func on_the_way(l: OrientationLine) -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	if not (pa is Node3D) or not is_instance_valid(pa):
+		return false
+	var p := (pa as Node3D).global_position
+	if ValleyWorld.dungeon_slot_at(p) >= 0:
+		return true
+	for id: String in ["crag", "barrow"]:
+		var at := l.place_pos(id)
+		if Vector2(p.x - at.x, p.z - at.z).length() <= ON_THE_WAY_M:
+			return true
+	return false
+
+
+const ON_THE_WAY_M := 60.0
 
 
 ## VISION P4(d): who the journey took over, when it took over someone who already lives here ({} otherwise):
@@ -498,11 +516,11 @@ func way_words() -> Dictionary:
 		return ThemeLife.arrival(host)      # B5: the theme's own first words
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
-	if String(exp.get("id", "")) == "":
+	if j.is_empty():
 		return {}
 	var ways: Dictionary = LineT.data().get("offer_ways", {}) as Dictionary
 	var place := takeover_info()
-	var id := String(exp["id"])
+	var id := String(exp.get("id", "guided"))         # nothing chosen: a newcomer's beginning, told like any other
 	if not place.is_empty():
 		id = "takeover_guided" if String(exp.get("road", "")) == "guided" else "takeover"
 	if not (ways.get(id) is Dictionary):
@@ -514,9 +532,11 @@ func way_words() -> Dictionary:
 	if place.is_empty() and seen != "":
 		hook = (seen + " " + hook).strip_edges()
 	var fill := func(t: String) -> String:
+		if t.begins_with("quest."):
+			return ScreenWords.w(t)
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
-			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
-	return {"title": String(w.get("title", "")), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": String(w.get("act", "")),
+			.replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
+	return {"title": fill.call(String(w.get("title", ""))), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": fill.call(String(w.get("act", ""))),
 		"told_hint": fill.call(String(w.get("hint", "")))}
 
 
@@ -529,34 +549,6 @@ static func _one_lord(t: String) -> String:
 func world_seen() -> String:
 	var k := TownWorld.arrival_key(TownWorld.of_session(_session())) if _session() != null else ""
 	return String((LineT.data().get("world_arrival", {}) as Dictionary).get(k, "")) if k != "" else ""
-
-
-## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
-## place lets you do (VISION P4(d)).
-func road_offer() -> Dictionary:
-	var base: Dictionary = (LineT.data().get("offer", {}) as Dictionary).duplicate(true)
-	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
-	var place := takeover_info()
-	if place.is_empty():
-		if world_seen() != "":
-			var b := String(base.get("body", ""))
-			var cut := b.rfind(" Would you")                      # before the question the card ends on
-			base["body"] = b.insert(cut, " " + world_seen()) if cut > 0 else b + " " + world_seen()
-		return base
-	var tk: Dictionary = LineT.data().get("offer_takeover", {}) as Dictionary
-	var body := String(place.summary).strip_edges()
-	var j: Dictionary = _session().get(&"journey") as Dictionary
-	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
-	for part: String in [hook, String(tk.get("question", ""))]:
-		if part.strip_edges() != "":
-			body = (body + " " if body != "" else "") + part.strip_edges()
-	base["title"] = String(tk.get("title", base.get("title", "")))
-	base["body"] = _one_lord(_walked_names(body))
-	for k: String in ["begin", "begin_hint", "skip"]:
-		base[k] = String(tk.get(k, base.get(k, "")))
-	base["skip_hint"] = place_duty(place)
-	base["takeover"] = true
-	return base
 
 
 # ------------------------------------------------------------------ the line and its places
@@ -574,14 +566,6 @@ func current_step_id(p_slot: int = -1) -> String:
 	return l.current_step_id(slot if p_slot < 0 else p_slot) if l != null else ""
 
 
-## For prod-mount: whether this slot has earned Bramble (the crag cleared on the line) and Maud's reason.
-func stable_terms(p_slot: int = -1) -> Dictionary:
-	var l := line()
-	var sl := slot if p_slot < 0 else p_slot
-	var earned := l != null and ("road" in (l.state(sl).get("done", []) as Array) or "road" in (l.state(sl).get("set_aside", []) as Array))
-	return {"earned": earned, "reason": ScreenWords.w("valley.orientation.the_crag_rats_had_two_of_my") if earned else ""}
-
-
 func _boot() -> void:
 	_booted = true
 	slot = int(host.get(&"local_slot"))
@@ -590,31 +574,31 @@ func _boot() -> void:
 	if l == null:
 		return
 	l.places = _places()
-	l.grant_horse = Callable(self, &"_grant_horse_for_line")
-	if not l.step_started.is_connected(_on_step_started):
-		l.step_started.connect(_on_step_started)
-		l.step_completed.connect(_on_step_completed)
-		l.line_finished.connect(_on_line_finished)
+	_wire_line(l)
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
 		l.offer(slot, resolve_flavour(), resolve_drive(), _rest_count(), _bought_count())
-	if l.is_resident(slot):
-		var mine := road_offer()                # the same words on the corner card and in the journal (cloud PR)
-		l.resident_offer[slot] = {"title": String(mine.get("title", "")), "body": String(mine.get("body", ""))}
-	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
+	# A horse the older road gave is his (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):
 		var m := mounts()
 		if m != null and not bool(m.call(&"owns_horse", slot)):
 			m.call(&"grant_horse", slot, "bramble", "earned")
-	if l.current_step_id(slot) == "stable":
-		_offer_stable(true)
-	# Back out through the Flagon's door: the player went in (and Marta saw them), perhaps for the night.
-	if String(cfg.get("arrive_at", "")) == FlagonDoor.ARRIVE_FLAGON:
-		_event("at_flagon")
-		_event("welcomed")
-		if int(cfg.get("interior_elapsed_min", 0)) >= NIGHT_INSIDE_MIN:
-			_event("rested")
+	if String(cfg.get("arrive_at", "")) == FlagonDoor.ARRIVE_FLAGON:      # back out through the Flagon's door
+		_fact("at_flagon")
+
+
+func _wire_line(l: OrientationLine) -> void:
+	l.names["town"] = market_town()
+	if not l.told_him.is_connected(_on_told):
+		l.told_him.connect(_on_told)
+		l.line_finished.connect(_on_line_finished)
+
+
+## Where the Flagon buys its oil: the nearest place in the country with a market of its own.
+func market_town() -> String:
+	var t := ValleyHamlets.nearest_market(host)
+	return t if t != "" else WilkinLine.words("some_town")
 
 
 func _should_offer(cfg: Dictionary) -> bool:
@@ -687,63 +671,96 @@ func mounts() -> Object:
 	_mounts = ValleyMounts.of(host)   # prod-mount (docs/slice/prod-mount/QUEST_HOOKS.md)
 	if _mounts == null:
 		return null
-	for pair: Array in [[&"mount_acquired", _on_mount_acquired], [&"quest_offer_taken", _on_quest_offer_taken], [&"mounted", _on_mounted]]:
+	for pair: Array in [[&"quest_offer_taken", _on_quest_offer_taken]]:
 		if _mounts.has_signal(pair[0]) and not _mounts.is_connected(pair[0], pair[1]):
 			_mounts.connect(pair[0], pair[1])
 	return _mounts
 
 
-func _grant_horse_for_line(p_slot: int) -> bool:
-	var m := mounts()
-	if m == null:
-		return false
-	_offer_stable(false, p_slot)
-	if not horse_is_theirs():
-		return false                 # the road was set aside, not ridden: she stays Maud's to sell
-	var r: Variant = m.call(&"grant_horse", p_slot, "bramble", "earned")
-	return r is Dictionary and bool((r as Dictionary).get("ok", false))
-
-
-func _offer_stable(on: bool, p_slot: int = -1) -> void:
-	var m := mounts()
-	if m != null and m.has_method(&"set_quest_offer"):
-		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
-
-
-func _on_mount_acquired(p_slot: int, _horse_id: String, _how: String) -> void:
-	if p_slot == slot:
-		_fact("horse", 1)
-
-
+## He asks Maud how a stranger might earn the mare (her talk; the stable's card has no such row). Who looks for the boy gets her on loan
+## until he is home, as she offered; who has rid her of the crag's men without that has earned her. Else she says what it takes.
 func _on_quest_offer_taken(p_slot: int, horse_id: String) -> void:
-	# The crag came first in the line: whoever stands at Maud's door on this step has earned her.
-	if p_slot == slot and current_step_id() == "stable" and bool(stable_terms().get("earned", false)):
+	var l := line()
+	if p_slot != slot or l == null or not l.has_slot(slot):
+		return
+	if l.is_open(slot) and WilkinLine.taken_up(l.facts(slot)) and not WilkinLine.is_up(l.facts(slot)):
+		_fact("maud")
+		talk_act(slot, &"lend", ValleyMounts.MASTER_KEY)
+	elif l.fact(slot, "crag") > 0 or _crag_down() == CRAG_OUTLAWS.size():
 		mounts().call(&"grant_horse", p_slot, horse_id, "earned")
 
 
-func _on_mounted(p_slot: int, _horse_id: String) -> void:
-	if p_slot == slot:
-		_poll_facts()
+## The card at the king of Hollowbone's fall asks where he goes from there: the line's own aim, while the line has one for him.
+func _word_for_the_barrow() -> void:
+	var w: Variant = host.get(&"world")
+	var b: Variant = (w as Object).get(&"barrow") if w is Object else null
+	if b is Object and &"next_word" in (b as Object) and not ((b as Object).get(&"next_word") as Callable).is_valid():
+		(b as Object).set(&"next_word", next_word)
+
+
+func next_word(p_slot: int) -> String:
+	var l := line()
+	if l == null or not l.is_open(p_slot) or not (WilkinLine.taken_up(l.facts(p_slot)) or l.fact(p_slot, "sent") > 0):
+		return ""
+	return l.aim(p_slot, posmod(visible_minute(host), 1440))
+
+
+## How many of the crag's three are dead.
+func _crag_down() -> int:
+	var ce := _encounters()
+	return 0 if ce == null else CRAG_OUTLAWS.filter(func(id: String) -> bool:
+		var t: Dictionary = ce.call(&"get_target_status", id)
+		return not t.is_empty() and not bool(t.get("alive", true))).size()
+
+
+# ------------------------------------------------------------------ badly hurt
+
+const HURT_BELOW := 0.35               # the character page says "badly hurt" from here ...
+const HURT_UNTIL := 0.6                # ... and he is sent on again from here
+const HURT_SCENES: Array[String] = ["wilkin_hurt_maud", "wilkin_hurt_torwald"]
+const TORWALD := "torwald_reed"
+const WELL_S := 8.0                    # so long the aim's place says that he is well again, once nothing covers it
+var _hurt := false
+var _well_s := 0.0
+
+
+## Is he too badly hurt to be sent on to the crag or into the barrow? Not in a fight, and not below the ground: there he sees to himself.
+func badly_hurt() -> bool:
+	return _hurt
+
+
+func _see_hurt(l: OrientationLine) -> void:
+	var pa := host.get(&"player_actor") as RigActor
+	if pa == null or not pa.is_inside_tree():
+		_hurt = false
+		return
+	var share := pa.hp / maxf(1.0, pa.max_hp)
+	var was := _hurt
+	_hurt = l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
+		and ValleyWorld.dungeon_slot_at(pa.global_position) < 0 and (_hurt or not bool(host.call(&"is_in_fight")))   # theme-lint: ok (ids of the line's steps)
+	_well_s = 0.0 if _hurt else WELL_S if was and share >= HURT_UNTIL else _well_s
+
+
+## Who binds wounds in this town: "Matron Edyth", or whoever has come after her; "" when nobody has.
+func healer() -> String:
+	var n := ValleyNeeds.of(host)
+	return "" if n == null or n.healer_gone() else String(n.home_names()["healer"])
 
 
 # ------------------------------------------------------------------ events
 
-func _event(counter: String, amount: int = 1) -> Array[String]:
-	var l := line()
-	if l == null or not l.is_active(slot):
-		return []
-	if not l.wants(slot, counter):
-		return []
-	_log(l.current_step_id(slot), counter)
-	return l.record(slot, counter, amount)
+## A night under her roof, and he has not answered her yet: the bed is found, and he has seen her look up at the door.
+func _saw_her_watch() -> void:
+	if line() != null and line().current_step_id(slot) in WilkinLine.EVENING:
+		_fact("watch")
 
 
-func _fact(counter: String, value: int) -> Array[String]:
+func _fact(name: String, value: int = 1) -> bool:
 	var l := line()
-	if l == null or not l.wants(slot, counter):
-		return []
-	_log(l.current_step_id(slot), counter)
-	return l.set_fact(slot, counter, value)
+	if l == null or not l.set_fact(slot, name, value):
+		return false
+	_log(l.current_step_id(slot), name)
+	return true
 
 
 func _log(step: String, counter: String) -> void:
@@ -754,37 +771,61 @@ func _log(step: String, counter: String) -> void:
 		last_events.remove_at(0)
 
 
-func _poll_facts() -> void:
-	var l := line()
-	if l == null or not l.is_active(slot):
-		return
-	_poll_step(l, l.current_step_id(slot))
-	_poll_n += 1
-	if _poll_n % POLL_AHEAD_FRAMES == 0:                # what a later step will ask for counts now too, and the evening passes
-		_poll_evening(l)
-		for sid: String in ["errand", "road", "stable", "barrow"]:
-			if l.is_open(slot, sid) and l.current_step_id(slot) != sid:
-				_poll_step(l, sid)
-
-
-const POLL_AHEAD_FRAMES := 20
-const NIGHT_OVER_MIN := 4 * 60          # this long after first light the first evening is behind him, slept or not
+const POLL_FRAMES := 20
 var _poll_n := 0
 
 
-## A night slept anywhere is a night slept, and the evening does not come back: read from what the save knows (nights slept,
-## the calendar), so that a journey saved with its card stuck goes on after loading.
-func _poll_evening(l: OrientationLine) -> void:
-	if not l.is_open(slot, "rest"):
+## What the valley shows of itself: is he at the door, who lies dead on the crag.
+func _poll_facts() -> void:
+	var l := line()
+	_poll_n += 1
+	if l == null or not l.is_open(slot) or (_poll_n % POLL_FRAMES != 0 and _poll_n > 1):
 		return
-	var st := l.state(slot)
-	if _rest_count() > int(st.get("rest_base", 0)):
-		_event("rested")
-	var came := int(st.get("arrival_tick", -1))
-	if came < 0:
-		came = int(st.get("offered_tick", 0))
-	if int(_session().get(&"chronicle").call(&"get_tick")) >= came - posmod(came, 1440) + 1440 + FIRST_LIGHT_MIN + NIGHT_OVER_MIN:
-		l.night_is_over(slot)
+	if l.fact(slot, "at_flagon") <= 0 and _at_the_flagon():
+		_fact("at_flagon")
+	if l.fact(slot, "marta_gone") <= 0 and l.is_gone(LineT.MARTA):
+		_fact("marta_gone", 1 if _killed_her() else 2)
+	if l.current_step_id(slot) == "aldric" and _at_the_crag():
+		_fact("near")                              # what Marta told him was enough for him: the aim goes with him
+	var ce := _encounters()
+	if ce != null and l.fact(slot, "crag") <= 0:
+		var down := 0
+		for id: String in CRAG_OUTLAWS:
+			var t: Dictionary = ce.call(&"get_target_status", id)
+			if not t.is_empty() and not bool(t.get("alive", true)):
+				down += 1
+				if id == GORM:
+					_fact("gorm")
+		if down == CRAG_OUTLAWS.size():
+			_fact("crag")
+	_see_hurt(l)
+
+
+## Did the hero kill Marta, and did anybody know him?
+func _killed_her() -> bool:
+	var dl := (_session() as ValleySession).deeds as ValleyDeeds
+	var her := dl.person_by_key(LineT.MARTA)
+	return dl.log.any(func(r: Dictionary) -> bool:
+		return String(r.get("kind", "")) == "Kill" and int(r.get("slot", -1)) == slot and int(r.get("victim", 0)) == her and bool(r.get("identified", false)))
+
+
+func _at_the_crag() -> bool:
+	var a := host.get(&"player_actor") as Node3D
+	var c := line().place_pos("crag")
+	return a != null and is_instance_valid(a) and Vector2(a.global_position.x - c.x, a.global_position.z - c.z).length() <= ON_THE_WAY_M
+
+
+func _at_the_flagon() -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	if not (pa is Node3D) or not is_instance_valid(pa):
+		return false
+	var pos := (pa as Node3D).global_position
+	var door := FlagonDoor.of(host)
+	var e := door.entry()
+	for k: String in ["outside", "door"]:
+		if e.get(k) is Vector3 and Vector2(pos.x - (e[k] as Vector3).x, pos.z - (e[k] as Vector3).z).length() <= AT_FLAGON_M:
+			return true
+	return not door.last_enter.is_empty()
 
 
 func _rest_count() -> int:
@@ -792,63 +833,6 @@ func _rest_count() -> int:
 	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
 		return 0
 	return int(((s.get(&"surfaces") as Object).call(&"player_state", slot) as Dictionary).get("rest_count", 0))
-
-
-func _poll_step(l: OrientationLine, step: String) -> void:
-	var pa: Variant = host.get(&"player_actor")
-	var pos: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.INF
-	match step:
-		"arrival":
-			var door := FlagonDoor.of(host)
-			var e := door.entry()
-			var near := false
-			for k: String in ["outside", "door"]:
-				if e.get(k) is Vector3 and Vector2(pos.x - (e[k] as Vector3).x, pos.z - (e[k] as Vector3).z).length() <= AT_FLAGON_M:
-					near = true
-			if near or not door.last_enter.is_empty():
-				_event("at_flagon")
-		"rest":
-			var st := l.state(slot)
-			var arrived := int(st.get("arrival_tick", -1))
-			var s := _session()
-			var now := int(s.get(&"chronicle").call(&"get_tick"))
-			var first_light := arrived - posmod(arrived, 1440) + 1440 + FIRST_LIGHT_MIN
-			if arrived >= 0 and now >= first_light:
-				_fact("morning", 1)
-		"errand":
-			if _bought_count() > int(l.state(slot).get("bought_base", 0)):
-				_event("bought")
-			var dp: Variant = host.get(&"deeds_presenter")
-			var board_open: bool = dp != null and is_instance_valid(dp) and (dp as Object).call(&"is_card_open") and String((dp as Object).get(&"_card_kind")) == "board"
-			var orch: Variant = host.get(&"hud_orchestrator")
-			if orch != null and is_instance_valid(orch) and (orch as Object).has_method(&"is_notice_board_open") and bool((orch as Object).call(&"is_notice_board_open")):
-				board_open = true
-			if board_open:
-				_event("board_read")
-		"road":
-			var ce := _encounters()
-			if ce != null:
-				var down := 0
-				for id: String in CRAG_OUTLAWS:
-					var t: Dictionary = ce.call(&"get_target_status", id)
-					if not t.is_empty() and not bool(t.get("alive", true)):
-						down += 1
-				if down == CRAG_OUTLAWS.size():
-					_fact("crag_clear", 1)
-		"stable":
-			var m := mounts()
-			if m != null and bool(m.call(&"owns_horse", slot)):
-				_fact("horse", 1)
-		"barrow":
-			var m2 := mounts()
-			var w: Variant = host.get(&"world")
-			var in_barrow := bool(host.get(&"_in_dungeon"))
-			var at_mouth := false
-			if w != null and is_instance_valid(w) and pos != Vector3.INF:
-				var bp: Vector3 = (w as Object).get(&"barrow_pos")
-				at_mouth = Vector2(pos.x - bp.x, pos.z - bp.z).length() <= BARROW_REACH_M
-			if in_barrow or (at_mouth and m2 != null and bool(m2.call(&"is_mounted", slot))):
-				_event("barrow_reached")
 
 
 func _bought_count() -> int:
@@ -879,21 +863,14 @@ func _wire_signals() -> void:
 		var l := line()
 		if l != null:
 			l.places = _places()
-			if l.current_step_id(slot) == "yard" and l.needs(slot, "yard").has("throw"):
-				_yard_arms(true)            # a save from the days when the forbidden spell was the lesson here
-	var talk := host.get_node_or_null("ValleyTalk")
-	var lt := line()
-	if talk == null and lt != null and lt.is_active(slot) and host.get(&"hud_orchestrator") != null:
-		# WS3 mounts its talk on the first interact and talks in the same call: mount it first so the very first
-		# conversation (Marta's welcome) is heard.
-		talk = ValleyTalk.of(host)
-	if talk != null and (_talk_ref == null or _talk_ref.get_ref() != talk) and talk.has_signal(&"responded"):
-		_talk_ref = weakref(talk)
-		talk.connect(&"responded", _on_talk_responded)
+			if l.in_course(slot):
+				_yard_arms(true)            # a pupil read from a save: his master's practice arms are in his hands again
 	_wire_ui()
 
 
 func _on_combat_hit(h: Dictionary) -> void:
+	if _teach == 3 and String(h.get("target_kind", "")) == "duelist" and bool(h.get("hit", true)):
+		_taught()
 	if not _yard_open() or not (String(h.get("target_kind", "")) in YARD_KINDS) or not bool(h.get("hit", true)):
 		return
 	var src := String(h.get("source", "melee"))
@@ -910,11 +887,20 @@ func _on_combat_hit(h: Dictionary) -> void:
 
 
 func _on_parry(p: Dictionary) -> void:
+	if _teach == 1 and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
+		_taught()
 	if _yard_open() and _teaches(String(p.get("attacker_id", ""))) and _for_me(p):
 		_lesson("parry")
 
 
 func _on_enemy_attack(ev: Dictionary) -> void:
+	if _teach > 0 and String(ev.get("attacker_id", "")) == DUELIST_ID and _for_me(ev):
+		var res := String(ev.get("result", ""))
+		if _teach == 1 and res == "blocked":
+			_taught()
+		elif _teach == 2 and res != "dodged":
+			_rolled = false
+			_aldric_says("lesson.again")
 	if _yard_open() and _teaches(String(ev.get("attacker_id", ""))) and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
 
@@ -924,10 +910,10 @@ func _teaches(attacker: String) -> bool:
 	return attacker == DUELIST_ID or line().giver_gone("yard")
 
 
-## Ser Aldric's lessons count from the first day on, whatever the card is at.
+## Ser Aldric's lessons count whenever they are done, asked for or not.
 func _yard_open() -> bool:
 	var l := line()
-	return l != null and l.is_open(slot, "yard")
+	return l != null and l.yard_open(slot)
 
 
 func _for_me(ev: Dictionary) -> bool:
@@ -939,71 +925,339 @@ func _lesson(lesson: String) -> void:
 	var l := line()
 	if l == null or not l.wants(slot, lesson):
 		return
-	var fl := l.flavour(slot)
 	var need := int(l.needs(slot, "yard").get(lesson, 1))
 	var had := l.count(slot, "yard", lesson)
-	_event(lesson)
-	if had + 1 >= need:
-		_toast(LineT.lesson_text(lesson, "done", "gone" if l.giver_gone("yard") else fl))
+	var last := l.record(slot, lesson)
+	_log("yard", lesson)
+	if had + 1 >= need and (l.in_course(slot) or last):       # who only fights him is not told what he has learnt
+		_toast(LineT.lesson_text(lesson, "done", "gone" if l.giver_gone("yard") else l.flavour(slot)))
+	if last:
+		_yard_arms(false)
+	elif had + 1 >= need and l.in_course(slot):
+		_say_lesson(l)
 
 
-# ------------------------------------------------------------------ talk (WS3's ValleyTalk, when it is there)
-
-## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
-## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
-func talk_lines(speaker_key: String, npc: int = 0) -> Array:
-	if not ThemeTown.runs("road"):
-		return []
+## He asks to be taught the whole of it, or has had enough.
+func take_course(on: bool) -> void:
 	var l := line()
-	if l == null or not l.is_active(slot) or l.is_gone(speaker_key):      # an heir has not the dead one's words
-		return []
-	var out: Array = []
-	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
-		out.append({"who": npc, "text": String(t), "kind": "orientation"})
-	return out
+	if l != null:
+		l.take_course(slot, on)
+		_yard_arms(on)
+		if l.in_course(slot):
+			_say_lesson(l)
 
 
-## The player stands under the Flagon's roof (the valley's own taproom; the inn scene counts as he walks back out).
-func _in_the_flagon() -> bool:
-	var pa: Variant = host.get(&"player_actor")
-	var w: Variant = host.get(&"world")
+## What the pupil is to do next, in his teacher's words, with the keys as they are bound.
+func _say_lesson(l: OrientationLine) -> void:
+	_toast(_resolve_tokens(LineT.lesson_text(l.next_lesson(slot), "teach", l.flavour(slot))))
+
+
+## The player stands under the Flagon's roof (the valley's own hall).
+static func in_the_flagon(valley: Node) -> bool:
+	var pa: Variant = valley.get(&"player_actor")
+	var w: Variant = valley.get(&"world")
 	var ls: Variant = (w as Object).get(&"landscape") if w is Object and is_instance_valid(w) else null
 	return pa is Node3D and is_instance_valid(pa) and ls is Object and (ls as Object).has_method(&"in_tavern") \
 		and bool((ls as Object).call(&"in_tavern", (pa as Node3D).global_position))
 
 
-func _on_talk_responded(resp: Dictionary) -> void:
-	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
-	if talk == null:
-		return
-	var key := String(talk.get(&"talking_key"))
-	if key == "":
-		return
-	var extra := talk_lines(key, int(resp.get("npc", 0)))
-	if key == "marta_quillfeather" and _in_the_flagon():     # "Go into the Flagon": a word in the street is not it
-		_event("welcomed")
-	if extra.is_empty() or bool(resp.get("orientation_lines", false)):
-		return
-	var out := resp.duplicate(true)
-	var lines: Array = out.get("lines", [])
-	lines.append_array(extra)
-	out["lines"] = lines
-	out["orientation_lines"] = true
-	var panel: Variant = talk.get(&"panel")
-	if panel != null and is_instance_valid(panel) and (panel as Object).has_method(&"show_response"):
-		(panel as Object).call(&"show_response", out)
-	talk.set(&"last_response", out)
+# ------------------------------------------------------------------ the lesson against the axe (two minutes, for the asking)
+
+# Three things, one at a time, and the next only when he has done the one before: a blow on the guard, out from under the one no
+# guard holds, and a blow of his own while the other finds his feet. The aim's line names the key as it is bound on the device in
+# his hand ("quest.wilkin.lesson.do_<n>"), Ser Aldric says the rest.
+var _teach := 0                         # 0 none, 1 block, 2 out from under, 3 strike back
+var _card_due := false
+var _bout_due := false                  # asked for: it begins when the talk is shut
+var _teach_due := false                 # asked for: it begins when the talk is shut
+var _rolled := false
+var _swung := false
+
+func _aldric_says(key: String) -> void:
+	_toast(WilkinLine.words("lesson.aldric", {"words": WilkinLine.words(key)}))
 
 
-# ------------------------------------------------------------------ the card, the journal, toasts
+func _teach_stage(n: int) -> void:
+	_teach = n
+	_rolled = false
+	_swung = false
+	(_encounters() as ValleyCombatEncounters).teach(["over", "block", "roll", "open"][n])
+	_aldric_says("lesson.say_%d" % n if n > 0 else "lesson.done")
+
+
+## He has done the thing he was shown.
+func _taught() -> void:
+	_fact("lesson", _teach)
+	if _teach < 3:
+		_teach_stage(_teach + 1)
+		return
+	_teach_stage(0)
+	line().keepsake(slot)
+	_yard_arms(false)
+
+
+func _tick_teach() -> void:
+	var ce := _encounters() as ValleyCombatEncounters
+	if ce == null:
+		return
+	if _teach_due and not bool(host.call(&"_is_any_modal_open")):
+		_teach_due = false
+		_yard_arms(true)
+		if bool(ce.start_sparring_duel().get("ok", false)):
+			_teach_stage(1)
+		else:
+			_yard_arms(false)
+	if _bout_due and not bool(host.call(&"_is_any_modal_open")):
+		_bout_due = false
+		_toast(String(ce.start_sparring_duel().get("notice", "")))
+	if _teach <= 0:
+		return
+	var at := ce.duelist_at()
+	if not bool(at["spar"]):                # he walked away, or lies on the ground: the row stands with Ser Aldric still
+		_teach = 0
+		_yard_arms(false)
+		return
+	if _teach == 3 and String(at["state"]) != "staggered":
+		ce.teach("open")
+	if _teach == 2:
+		# A roll out of its reach is never touched by the blade, so the blow's own report says nothing of it: seen here.
+		var pa: Variant = host.get(&"player_actor")
+		var swings: bool = String(at["attack"]) == "sweep" and String(at["state"]) in ["windup", "active"]
+		if swings:
+			_swung = true
+			_rolled = _rolled or (pa is Object and is_instance_valid(pa) and ((pa as Object).get(&"fsm") as ActionFSM).state == ActionFSM.State.DODGE)
+		elif _swung:
+			_swung = false
+			if _rolled:
+				_taught()
+
+
+# ------------------------------------------------------------------ the mare on loan
+
+## Bramble goes with him until the boy is home. Then she is his; or the line has ended another way, and she goes back to Maud
+## (once he has got down).
+func _tick_loan(l: OrientationLine) -> void:
+	if l.fact(slot, "lent") != 1 or _poll_n % POLL_FRAMES != 0:
+		return
+	var m := mounts() as ValleyMounts
+	if m == null or not m.is_lent(slot):
+		return
+	if l.fact(slot, "home") > 0:
+		m.grant_horse(slot, "bramble", "earned")
+	elif not WilkinLine.taken_up(l.facts(slot)):
+		m.take_back(slot)
+
+
+# ------------------------------------------------------------------ the talks (data/quests/talks/wilkin_*.json; TalkScenes)
+
+## The journey's talks that a story owns (PEOPLE's TalkScenes, a GameSession subsystem); null where the session has none.
+func scenes() -> Object:
+	var gs: Variant = (_session() as Object).get(&"game_session") if _session() != null else null
+	return (gs as GameSession).get_subsystem("talk_scenes") if gs is GameSession else null
+
+
+const MARTA_SCENES := ["wilkin_marta", "wilkin_marta_neighbour", "wilkin_marta_watching"]      # while the men sit on the crag
+const ASKS := "wilkin_marta_asks"
+const AFTER_ALL := "wilkin_marta_yes_after_all"
+
+## Who has begun to speak has spoken: the talks tell the line, and the line ends the talks that its own steps have overtaken.
+func _tick_talks(l: OrientationLine) -> void:
+	var ts := scenes()
+	if ts == null or _poll_n % POLL_FRAMES != 0:
+		return
+	_kept_rows(l)
+	l.see_the_howe(slot)
+	if not l.is_open(slot):
+		return
+	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC, ValleyMounts.MASTER_KEY, TORWALD])
+	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric" and (is_asking(host) or not bool(host.call(&"_is_any_modal_open"))):
+		story().overtaken(["wilkin_aldric"])        # his first words are the whole of it, however the talk ends
+	var f := l.facts(slot)
+	var found: bool = WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
+	if WilkinLine.has(f, "crag") or found:
+		story().overtaken(MARTA_SCENES)
+	if found:
+		story().overtaken(["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"])
+	if WilkinLine.has(f, "sent"):
+		story().overtaken([ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"])
+	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
+		ts.call(&"begin", slot, ASKS)
+
+
+## The rows of the line that stand with people beside their scenes, as its facts have them now.
+func _kept_rows(l: OrientationLine) -> void:
+	var ts := scenes()
+	if ts == null:
+		return
+	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
+	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	if not l.is_open(slot):
+		return
+	var f := l.facts(slot)
+	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
+	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
+	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
+	_keep(ts, "wilkin_asked", may_ask and not l.is_resident(slot), LineT.MARTA, "wilkin_marta_watching")
+	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
+	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
+
+
+func guided(l: OrientationLine) -> bool:
+	return l.is_active(slot) and not l.is_resident(slot)
+
+
+## Does Ser Aldric still offer to show him what to do about the axe?
+func _axe_row(l: OrientationLine) -> bool:
+	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC) \
+		and not aldric_in()
+
+
+## He stands in his yard and may be asked for a bout: a row of his talk, and not what the key does beside him.
+func _bout_row() -> bool:
+	var ce := _encounters() as ValleyCombatEncounters
+	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0 and not aldric_in()
+
+
+## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.
+func aldric_in() -> bool:
+	var ai := host.get(&"ai_director") as Node
+	var rs: Object = ai.get(&"residents") if ai != null else null
+	var a: Object = rs.call(&"agent", LineT.ALDRIC) if rs != null else null
+	return a != null and FlagonDoor.of(host).hall_box().has_point(a.get(&"pos"))
+
+
+var _story: StoryScene = null
+
+func story() -> StoryScene:
+	if _story == null:
+		_story = StoryScene.new(host, "wilkin", self, slot)
+		_story.heard.connect(_heard_from)
+	return _story
+
+
+func _keep(_ts: Object, id: String, on: bool, who: String, scene: String) -> void:
+	story().keep(id, on, who, WilkinLine.words("keep." + id), scene)
+
+
+## `answered`: he has said something in it. Who opens a talk and leaves by Escape has met Marta, found the boy, or heard Ser Aldric; he
+## has not come home to her with him.
+func _heard_from(scene: String, answered := false) -> void:
+	if scene.begins_with("wilkin_marta") and scene != ASKS:
+		line().marta_learns(slot, LineT.MARTA_KNOWS)
+		_fact("spoke")
+	elif scene == ValleyWilkin.SCENE:
+		_fact("met")
+	elif scene == "wilkin_aldric":
+		_fact("aldric")
+	elif scene in HURT_SCENES:
+		_fact("hurt_told")                                # one of them says it, once
+	elif not answered:
+		return
+	elif scene == "wilkin_home_marta" or scene == "wilkin_fire" and line().is_gone(LineT.MARTA) and line().fact(slot, "sent") > 0:
+		_fact("home")                                     # told, by her or, where she is dead, by himself
+	elif scene == "wilkin_maud":
+		_fact("maud")
+
+
+## What a talk asks before it shows a row, and the names in its sentences.
+func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
+	var l := line()
+	var f := l.facts(p_slot) if l != null and l.has_slot(p_slot) else {}
+	var closed := l == null or not (l.is_open(p_slot) or WilkinLine.is_up(f))      # a line that is closed asks for nobody
+	if closed:
+		f = {}
+	match String(name):
+		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
+		"leads": return not closed                                 # TalkScenes: the line goes before every other matter and never waits
+		"over": return closed or WilkinLine.over(f)
+		"howe_here": return l != null and l.howe_site() != ""
+		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
+		"by_his_hand": return int(f.get("marta_gone", 0)) == 1
+		"by_fire": return WilkinLine.is_up(f)
+		"behind_door": return ValleyWilkin.behind_door(host)
+		"guard_dead": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).guard_dead(host)
+		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
+		"late": return WilkinLine.is_late(visible_minute(host))
+		"badly_hurt": return _hurt and not closed
+		"healer": return healer() if healer() != "" else WilkinLine.words("name_healer")
+		"guided": return l != null and guided(l)
+		"aldric_in": return aldric_in()
+		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
+		"maud_dead": return mounts() == null or (mounts() as ValleyMounts).master_dead()
+		"own_horse": return mounts() != null and bool(mounts().call(&"owns_horse", p_slot))
+		"roomed":                # he has her key and has not slept yet; where there is no room to walk up to, the bed can be asked for any night
+			var hall := FlagonHall.of(host)
+			return hall != null and hall.has_rooms() and hall.has_key()
+		"asks_today": return WilkinLine.taken_up(f) and not WilkinLine.has(f, "sent") and WilkinLine.has(f, "yes") \
+			and l.term_day(p_slot) - WilkinLine.DAYS + ASKS_FROM_DAY <= visible_minute(host) / 1440 and int(f.get("last_seen_day", 0)) < visible_minute(host) / 1440
+		"town": return market_town()
+		"term": return term_words(l, p_slot)
+		"rate": return VoiceWords.money(((_session() as ValleySession).surfaces).room_rate(FlagonRoom.INN_ID, p_slot))
+		"name": return String(takeover_info().get("name", "")).get_slice(" ", 0)
+	return WilkinLine.has(f, String(name))
+
+
+const ASKS_FROM_DAY := 3
+
+
+## "the 24th of Ciderfall": the day the sergeant goes himself. Before the week has begun: a week from now.
+func term_words(l: OrientationLine, p_slot: int) -> String:
+	var d := l.term_day(p_slot)
+	var at := CalendarHud.decompose_tick((d if d >= 0 else visible_minute(host) / 1440 + WilkinLine.DAYS) * 1440)
+	return WilkinLine.words("term", {"day": ChronicleFormat.ordinal(int(at["day"])), "month": String(at["month_name"])})
+
+
+## What a row does.
+func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
+	var l := line()
+	if l == null or p_slot != slot:
+		return {"ok": false}
+	match String(name):
+		"asked":
+			_fact("last_seen_day", visible_minute(host) / 1440)
+		"yes":
+			_fact("heard")
+			_fact("yes")
+		"no":
+			_fact("no")
+		"lesson":
+			_teach_due = true
+		"bout":
+			_bout_due = true
+		"course":
+			take_course(true)
+		"lend":
+			_fact("lent", 1)
+			(mounts() as ValleyMounts).grant_horse(slot, "bramble", ValleyMounts.LENT)
+			(mounts() as ValleyMounts).saddle_horse(slot)
+		"send":
+			_fact("sent")
+			ValleyWilkin.of(host).send(host)
+		"howe", "pour":
+			_fact("howe" if name == &"howe" else "pours", 1)
+		"howe_no", "pour_no":
+			_fact("howe" if name == &"howe_no" else "pours", 2)
+		"walk":
+			_fact("lent", 2)
+		"price":
+			_fact("lent", 2)
+			_card_due = true                # Maud's card, when the talk is shut
+		_:
+			_fact(String(name))
+	_kept_rows(l)                               # her next rows come with this very answer: none he has just settled
+	return {"ok": true, "to": "", "says": []}
+
+
+# ------------------------------------------------------------------ what he is told
 
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
-		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
+		"{block}": "block", "{dodge}": "dodge", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": ScreenWords.w("valley.orientation.right_mouse"), "attack": ScreenWords.w("valley.orientation.left_mouse"),
-		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N"}
+		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N", "dodge": "Alt"}   # l10n: ok (the names of keys)
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -1044,52 +1298,54 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 	return out
 
 
-func card_beat() -> Dictionary:
+## Is a lesson on the straw men the next one of a pupil's course? (LivingValley, CombatEncounters.pupil_fn)
+func at_the_straw() -> bool:
 	var l := line()
-	if l == null or not l.has_slot(slot):
-		return {}
-	if l.card_hidden(slot):
-		return {"hidden": true}
-	return l.beat(slot, Callable(self, &"_resolve_tokens"))
+	return l != null and l.in_course(slot) and not l.giver_gone("yard") and l.next_lesson(slot) in LineT.ON_STRAW
 
 
-## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
-##   rest    "early" while no bed is let yet (from dusk: may_sleep)
-##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
-##           "_read" when the board has been read already
-##   yard    "straw" while the lesson is one for the straw men
-func step_now() -> String:
-	var l := line()
-	if l == null or not l.has_slot(slot) or not l.is_active(slot) or planted_old_words:
-		return ""
-	var sid := l.current_step_id(slot)
-	match sid:
-		"welcome":
-			return "within" if _in_the_flagon() and FlagonDoor.of(host).own_hall() else ""      # he need not be told to go in
-		"rest":
-			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
-		"errand":
-			if l.count(slot, sid, "bought") > 0 or not QuestGoalT.kept_stalls(host).is_empty():
-				return ""
-			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
-			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
-		"yard":
-			if l.giver_gone(sid):
-				return "gone"
-			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
-		"stable":
-			return "gone" if mounts() != null and mounts().master_dead() else ""
-	return ""
-
-
-## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
-## road is not being walked (set aside, finished, or the start choice not answered yet).
+## The aim, one line for the HUD's goal line (ValleyFirstHour): the lesson a pupil is at, else the line's; "" when nothing is
+## asked of him.
 func goal_line() -> String:
 	var l := line()
-	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
+	if l == null or not l.has_slot(slot):
 		return ""
-	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440), step_now()))) if sid != "" else ""
+	if _teach > 0:
+		return _resolve_tokens(WilkinLine.words("lesson.do_%d" % _teach))
+	if l.in_course(slot) and _in_the_yard(l):
+		return LineT.lesson_text(l.next_lesson(slot), "label", l.flavour(slot))
+	if _hurt:
+		var h := healer()
+		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
+	if l.current_step_id(slot) in WilkinLine.EVENING and _before_the_door():
+		return WilkinLine.words("aim.flagon_door")
+	var aim := _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+	return WilkinLine.words("aim.well", {"aim": aim}) if _well_s > 0.0 and aim != "" else aim
+
+
+const DOOR_M := 7.0
+
+## He stands before the Flagon's open door: the mark is at it, and nothing else would tell him to walk in.
+func _before_the_door() -> bool:
+	var fd := FlagonDoor.of(host)
+	var pa := host.get(&"player_actor") as Node3D
+	var d: Variant = fd.entry().get("door")
+	return pa != null and d is Vector3 and fd.own_hall() and not _in_the_hall() and pa.global_position.distance_to(d) <= DOOR_M
+
+
+func _in_the_hall() -> bool:
+	var pa := host.get(&"player_actor") as Node3D
+	return pa != null and FlagonDoor.of(host).hall_box().has_point(pa.global_position)
+
+
+const YARD_M := 14.0
+
+func _in_the_yard(l: OrientationLine) -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	if not (pa is Node3D) or not is_instance_valid(pa):
+		return false
+	var d := (pa as Node3D).global_position - l.place_pos("yard")
+	return Vector2(d.x, d.z).length() <= YARD_M
 
 
 func _overlay() -> Object:
@@ -1100,32 +1356,76 @@ func _overlay() -> Object:
 	return ov as Object if ov != null and is_instance_valid(ov) else null
 
 
-func _sync_card() -> void:
+## The guided day's card in the corner is gone: the aim, the mark and the journal say it. The overlay's own first beats stay off
+## in the valley (LivingValley._bind_hud_orchestrator).
+func _quiet_card() -> void:
+	if _card_quiet:
+		return
 	var ov := _overlay()
-	if ov == null or not ov.has_method(&"set_quest_beat"):
-		return
-	if ov.has_method(&"set_in_fight") and host.has_method(&"is_in_fight"):
-		ov.call(&"set_in_fight", bool(host.call(&"is_in_fight")))
-	var b := card_beat()
-	if ValleyArrival.is_arriving(host):
-		b = {}                    # the first sight of the village is the village; the start choice has its own panel
-	var sig := JSON.stringify(b)
-	if sig == _beat_sig:
-		return
-	_beat_sig = sig
+	if ov != null and ov.has_method(&"set_quest_beat"):
+		_card_quiet = true
+		ov.call(&"set_quest_beat", slot, {})
+		ov.call(&"set_suppressed_reason", &"live_clean_start", true)
+
+
+const POP_S := 12.0                      # a pop-up nobody answers goes by itself; the journal keeps it
+const POP_AFTER_S := 0.6                 # and none comes in the same breath as what it speaks of
+
+## Paragraphs that somebody has just said to his face, or that he has said himself: the aim and the journal keep them, and no card
+## says it a second time. A card is for what nobody tells him: a leader dead, a letter read, a term run out, a night slept.
+const SAID_TO_HIM: Array[String] = ["yes", "no", "let_go", "aldric", "met_first", "sent", "home", "howe"]
+
+func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
-	if l != null and l.has_slot(slot):
-		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
-		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
-		# owns the card it is shown, and it goes quiet again when the line ends.
-		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot) or ValleyArrival.is_arriving(host))
+	if p_slot == slot and l != null and not para in SAID_TO_HIM:
+		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
+		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+
+
+## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.
+func tell_card(card: Dictionary) -> void:
+	_pops.append(card)
+	_pop_s = 0.0
+
+
+## What the pop-up on the screen says, "" while none is up.
+func told_text() -> String:
+	var tc := _task_card()
+	if tc != null and not (tc.call(&"current") as Dictionary).is_empty():
+		return String(tc.call(&"current")["paragraph"])
+	return String(_choice.get_meta(&"pop")) if _choice != null and _choice.has_meta(&"pop") else ""
+
+
+## The journal's own card for a task begun, moved on or ended (WorldHudOrchestrator.tell_task); null in a build without it.
+func _task_card() -> Object:
+	var orch: Object = host.get(&"hud_orchestrator")
+	return orch.get(&"task_card") if orch != null and orch.has_method(&"tell_task") else null
+
+
+## The next one, when nothing else has his eyes or his hands.
+func _tick_pop(dt: float) -> void:
+	_pop_s += dt
+	if _task_card() != null:                                 # it knows by itself when he is free to read
+		for t: Dictionary in _pops:
+			(host.get(&"hud_orchestrator") as Object).call(&"tell_task", t["title"], t["body"], "" if t["kind"] in [&"done", &"lost"] else t["aim"], t["kind"])
+		_pops.clear()
+	if _choice != null:
+		if _choice.is_told() and _choice.has_meta(&"pop") and _pop_s >= POP_S:
+			_close_road_choice()
+		return
+	if _pops.is_empty() or _pop_s < POP_AFTER_S or ValleyArrival.is_arriving(host) or bool(host.call(&"_is_any_modal_open")) \
+			or (host.has_method(&"is_in_fight") and bool(host.call(&"is_in_fight"))) or not (host.get(&"hud_orchestrator") is Node):
+		return
+	var p: Dictionary = _pops.pop_front()
+	_show_card({"title": p["title"], "body": p["body"], "told": WilkinLine.words("go_on"), "told_hint": p["aim"]})
+	_choice.set_meta(&"pop", String(p["body"]))
+	_pop_s = 0.0
+	var orch: Object = host.get(&"hud_orchestrator")
+	if orch.has_method(&"play_ui_foley"):
+		orch.call(&"play_ui_foley", &"parchment_turn")
 
 
 func _wire_ui() -> void:
-	var ov := _overlay()
-	if ov != null and (_overlay_wired == null or _overlay_wired.get_ref() != ov) and ov.has_signal(&"quest_beat_action"):
-		_overlay_wired = weakref(ov)
-		ov.connect(&"quest_beat_action", _on_card_action)
 	var orch: Variant = host.get(&"hud_orchestrator")
 	if orch == null or not is_instance_valid(orch):
 		return
@@ -1135,6 +1435,9 @@ func _wire_ui() -> void:
 		_journal_wired = weakref(js)
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
 		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
+		(js as Object).set(&"goal_words", func() -> String:
+			var hud: Variant = host.get(&"hud") if is_instance_valid(host) else null
+			return String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else "")
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
 		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
@@ -1145,65 +1448,61 @@ func journal_unlived(entry: Dictionary) -> bool:
 	return String(entry.get("quest_kind", "")) == LineT.QUEST_KIND and String(entry.get("outcome_note", "")) == String(LineT.data().get("skip_outcome", ""))
 
 
-## JournalScreen.quest_actions_provider: the orientation's own entries offer the skip while the line runs.
+## JournalScreen.quest_actions_provider: he may let the boy go while he is still to be found. It pays nothing.
 func journal_actions(p_slot: int, entry: Dictionary) -> Array:
 	var l := line()
-	if l == null or p_slot != slot or String(entry.get("quest_kind", "")) != LineT.QUEST_KIND or not l.is_active(slot):
+	if l == null or p_slot != slot or not l.is_active(slot) or String(entry.get("quest_id", "")) != LineT.QUEST_PREFIX + WilkinLine.ENTRY \
+			or not WilkinLine.taken_up(l.facts(slot)) or l.fact(slot, "sent") > 0:
 		return []
-	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", ScreenWords.w("valley.orientation.set_the_guided_road_aside")))}]
+	return [{"id": LET_GO, "label": WilkinLine.words("let_it_go")}]
 
+
+const LET_GO := "orientation:let_go"
 
 func _on_journal_action(p_slot: int, _quest_id: String, action_id: String) -> void:
-	if p_slot == slot and action_id == "orientation:skip":
-		choose("skip")
+	if p_slot == slot and action_id == LET_GO and line() != null:
+		line().let_go(slot)
 
 
-func _on_card_action(p_slot: int, action_id: String) -> void:
-	if p_slot == slot:
-		choose(action_id)
-
-
-## The player's choices on the card and in the journal: "begin" (Show me the valley), "skip" (I know these roads /
-## Set the guided road aside), "hide" (the card steps aside until the next step), "journal" (opens it).
+## For tools that walk the valley and want nothing said to them: the arrival's card is read, and nothing is asked of him.
 func choose(action_id: String) -> bool:
-	var l := line()
-	if l == null:
+	if action_id == "begin" and line() != null:            # his way to begin is read on the first frames; at once, for a tool
+		_road_applied = true
+		ValleyFirstHour.of(host).shown_round = true
+		return line().begin(slot)
+	if action_id != "skip" or line() == null:
 		return false
-	match action_id:
-		"begin":
-			ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
-			return l.begin(slot)
-		"skip":
-			return l.skip(slot)
-		"hide":
-			l.set_card_hidden(slot, true)
-			_sync_card()
-			return true
-		"journal":
-			if host.has_method(&"action_open_realm_hub"):
-				return bool(host.call(&"action_open_realm_hub", &"journal"))
-	return false
+	_way_told = true
+	_road_applied = true
+	line().wait_for_him(slot)
+	_pops.clear()
+	_close_road_choice()
+	return true
 
 
-## Whether the arrival still has something to say: the start choice, or the card of a chosen way not read yet.
+## Has the arrival something to say still: the card of the chosen way to begin.
 func has_question() -> bool:
-	var l := line()
-	return l != null and not is_asking(host) and (l.offer_pending(slot) or not way_offer().is_empty())
+	return line() != null and not is_asking(host) and not way_offer().is_empty()
 
 
-## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of
-## a captured cursor). Nothing to ask once it is answered; the card and the journal keep it if the player puts it off.
+## The card a journey opens with (ValleyArrival, once he stands before the town). It asks nothing.
 func ask_road_choice() -> bool:
 	var l := line()
 	if l != null:
-		_apply_journey_road(l)   # a journey begun with a way to begin has answered it already
+		_apply_journey_road(l)
 	var orch: Variant = host.get(&"hud_orchestrator")
-	var offer := road_offer() if l != null and l.offer_pending(slot) else way_offer()
+	var offer := way_offer()
 	if l == null or offer.is_empty() or is_asking(host) or not (orch is Node) or not is_instance_valid(orch) \
 			or bool(host.call(&"_is_any_modal_open")):
 		return false
+	_show_card(offer)
+	return true
+
+
+## One card to read in the middle of play, with one plaque: the arrival's, and the line's pop-ups.
+func _show_card(offer: Dictionary) -> void:
 	_choice = RoadChoicePanel.new()
-	_choice.configure(offer, float((orch as Object).get(&"text_scale")))
+	_choice.configure(offer, float((host.get(&"hud_orchestrator") as Object).get(&"text_scale")))
 	var layer := CanvasLayer.new()
 	layer.name = "RoadChoiceLayer"
 	layer.layer = UiMetricsT.LAYER_WINDOW
@@ -1212,21 +1511,32 @@ func ask_road_choice() -> bool:
 	_choice.chosen.connect(_on_road_choice)
 	_choice.open()
 	host.call(&"sync_modal_input_state", true)
-	return true
 
 
-## True while the start choice is on the screen (a modal: LivingValley frees the cursor and holds the hero still).
+## True while such a card is on the screen (a modal: LivingValley frees the cursor and holds the hero still).
 static func is_asking(valley: Node) -> bool:
 	var o := valley.get_node_or_null(NODE_NAME) as ValleyOrientation
 	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
 
 
-func _on_road_choice(id: String) -> void:
-	_close_road_choice()
-	if id == "told":
+## A card to read or a question of the road's stands aside while somebody speaks with him, and comes back after.
+func _behind_talk() -> void:
+	if not is_asking(host):
+		return
+	var out_there := host.get_node_or_null(SettlementTalk.NODE_NAME) as SettlementTalk      # (the villages' people too, not only the town's)
+	var talk := ValleyTalk.of(host).is_open() or (out_there != null and out_there.is_open())
+	if talk:
+		_pop_s = 0.0                    # (a pop-up nobody can see does not run down meanwhile)
+	var layer := _choice.get_parent() as CanvasLayer
+	if layer.visible == talk:
+		layer.visible = not talk
+		_choice.set_process_input(not talk)
+
+
+func _on_road_choice(_id: String) -> void:
+	if not _choice.has_meta(&"pop"):
 		_way_told = true
-	elif id != "later":
-		choose(id)
+	_close_road_choice()
 
 
 func _close_road_choice() -> void:
@@ -1243,25 +1553,6 @@ func _toast(msg: String) -> void:
 		(hud as Object).call(&"show_toast", msg, 5.0)
 
 
-func _on_step_completed(p_slot: int, step_id: String) -> void:
-	if p_slot != slot:
-		return
-	var l := line()
-	if step_id == "stable":
-		_offer_stable(false)
-	if step_id == "yard":
-		_yard_arms(false)
-	_toast(l.done_words(slot, step_id) if l != null else LineT.step_text(step_id, "done", "blade"))
-
-
-func _on_step_started(p_slot: int, step_id: String) -> void:
-	if p_slot != slot:
-		return
-	_offer_stable(step_id == "stable")          # also off again when a step was passed over (OrientationLine._pass_step)
-	_yard_arms(step_id == "yard")
-	_beat_sig = ""
-
-
 ## Ser Aldric teaches with his own practice arms: a pupil who owns no blade, bow or staff is lent one for the lesson and
 ## hands it back when it is done (owner, 2026-12-21: nobody is given a weapon that is not theirs).
 func _yard_arms(lend: bool) -> void:
@@ -1274,11 +1565,6 @@ func _yard_arms(lend: bool) -> void:
 			(vg as ValleyGear).return_loans()
 
 
-func _on_line_finished(p_slot: int, how: String) -> void:
-	if p_slot != slot:
-		return
-	_offer_stable(false)
-	_yard_arms(false)
-	_toast((_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))) + " " + ValleyHamlets.way_out(host)).strip_edges())      # cloud MQ: and somewhere to go
-	_beat_sig = ""
-	_sync_card()
+func _on_line_finished(p_slot: int, _how: String) -> void:
+	if p_slot == slot:
+		_hurt = false

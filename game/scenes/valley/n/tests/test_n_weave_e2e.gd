@@ -459,8 +459,13 @@ func _court_day(lv: LivingValley, vf: ValleyFamily) -> void:
 				continue
 			if not await _talk_to(lv, a.key):
 				continue
-			await _bye(lv)                       # courting is offered from the second talk on
-			if not await _talk_to(lv, a.key):
+			for _t in 6:                          # courting is offered once they know each other a little
+				if _has_row(talk.last_response, "family:court"):
+					break
+				await _bye(lv)
+				if not await _talk_to(lv, a.key):
+					break
+			if not talk.is_open():
 				continue
 			if not _has_row(talk.last_response, "family:court"):
 				await _bye(lv)

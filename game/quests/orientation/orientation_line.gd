@@ -1,19 +1,19 @@
 class_name OrientationLine
 extends RefCounted
-## The orientation questline "The Road In" (lane prod-quest; docs/slice/prod-quest/README.md): eight authored steps
-## from the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
-## player's journal (PlayerQuestLog, the journal screen's source, `quest_kind = "orientation"`), pinned on the map the
-## way ValleyQuestBoard pins (ValleySurfaces `add_map_pin`), and pays through the one purse (ValleySurfaces +
-## ValleyPurse) and the slot's ItemLedger. This class holds the line's per-slot progress and its rules; the scene
-## glue (ValleyOrientation) feeds it counters from real game events (`record`, `set_fact`).
+## The first line of a journey, "Wilkin's Wagon", as a slot keeps it (its rules: WilkinLine). Not a second quest engine: it is one
+## entry in the player's journal (PlayerQuestLog, `quest_kind = "orientation"`) that grows by a paragraph with each thing he
+## learns, marked on the map (ValleySurfaces `add_map_pin`) and paid through the one purse and the slot's ItemLedger. The scene
+## glue (ValleyOrientation) feeds it facts from the valley (`set_fact`). Ser Aldric's yard (`record`) is a course beside it.
+## Until 31 December 2026 this was "The Road In", eight steps in a fixed order; journeys saved on it are read as before and
+## go on from where they stood (`from_dict`, `settle_old`).
 ##
 ## A GameSession subsystem ("orientation", chunk PLYR, per slot), registered by ValleySession so Continue, the
 ## autosave ring and realm-travel snapshots carry it. Whole numbers and strings only (JSON keeps them exact; item ids
 ## as hex). Per player slot; no singletons; no RNG.
 
-signal step_started(slot: int, step_id: String)
-signal step_completed(slot: int, step_id: String)
-signal line_finished(slot: int, how: String)
+signal fact_set(slot: int, name: String)
+signal told_him(slot: int, paragraph: String)       # a new paragraph in his journal: the pop-up says it
+signal line_finished(slot: int, how: String)        # "home" | "sergeant"
 
 const SUB_NAME := "orientation"
 const SCHEMA_VERSION := 1
@@ -22,10 +22,14 @@ const FLAVOURS: Array[String] = ["blade", "bow", "staff", "hybrid"]
 const QUEST_PREFIX := "orient_"
 const QUEST_KIND := "orientation"
 ## Status values of a slot's line.
-const ST_OFFERED := "offered"      # the start card is up (Show me / I know these roads)
+const ST_OFFERED := "offered"
 const ST_ACTIVE := "active"
+const ST_WAITING := "waiting"      # nothing is asked of him: the open world, or he said no. The line can still begin
 const ST_COMPLETE := "complete"
-const ST_SKIPPED := "skipped"
+const ST_SKIPPED := "skipped"      # set aside in a journey from before Wilkin
+const LINE_ID := "wilkin"
+const MARTA := "marta_quillfeather"
+const ALDRIC := "ser_aldric"
 
 static var _data_cache: Dictionary = {}
 
@@ -34,8 +38,6 @@ var _session_ref: WeakRef = null
 var _road_tracked: Dictionary = {}      # slot -> the step just closed was the quest he tracked (between two steps only)
 ## Live world positions of the line's places (id -> Vector3), set by the scene; data fallbacks otherwise.
 var places: Dictionary = {}
-## A horse grant for the skip and the earn path: Callable(slot) -> bool (ValleyOrientation wires prod-mount's API).
-var grant_horse: Callable = Callable()
 
 var session: Object:
 	get:
@@ -116,43 +118,6 @@ static func is_dark(minute_of_day: int) -> bool:
 	return m >= DARK_FROM_MIN or m < DARK_UNTIL_MIN
 
 
-## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
-## says "before full dark" is never still asked for at night (QA audit 2 #5). `now` (ValleyOrientation.step_now): what
-## stands in the step's way at this hour, or which part of it is on; the step's `objective_<now>` when it has one.
-static func objective_at(step_id: String, flavour: String, minute_of_day: int, now := "") -> String:
-	var held := step_text(step_id, "objective_" + now, flavour) if now != "" else ""
-	if held != "":
-		return held
-	if is_dark(minute_of_day):
-		var late := step_text(step_id, "objective_after_dark", flavour)
-		if late != "":
-			return late
-	return step_text(step_id, "objective", flavour)
-
-
-## Is the good the step sends the player to buy dear today (cloud W: a world that opens in a dearth)? Then the step's
-## "dear" words are said instead (dear_good, dear_at_bp of its base price), and who sent him pays what it cost.
-func is_dear(sid: String) -> bool:
-	var good := String(step_def(sid).get("dear_good", ""))
-	var surf: Object = session.get(&"surfaces") as Object if session != null else null
-	if good == "" or surf == null:
-		return false
-	var mult: Dictionary = (surf.get(&"market") as Dictionary).get("price_mult_bp", {})
-	return int(mult.get(StringName(good), 0)) >= int(step_def(sid).get("dear_at_bp", 25000))
-
-
-## The key the step's words are picked by: the player's own flavour, or "dear" on a step whose errand is dear today
-## (a field without a "dear" line falls back to its default).
-## One who lives here already is not spoken to as one off the road, on the steps that have words for it (`resident`).
-func words_key(slot: int, sid: String) -> String:
-	if is_dear(sid):
-		return "dear"
-	var body: Variant = step_def(sid).get("body")
-	if body is Dictionary and (body as Dictionary).has("gone") and giver_gone(sid):
-		return "gone"
-	return "resident" if is_resident(slot) and body is Dictionary and (body as Dictionary).has("resident") else flavour(slot)
-
-
 ## Whoever gives step `sid` is dead (somebody else may have the post by now): its `gone` words are said instead.
 func giver_gone(sid: String) -> bool:
 	return is_gone(String(step_def(sid).get("giver_key", "")))
@@ -168,34 +133,8 @@ func is_resident(slot: int) -> bool:
 	return String((_slots.get(slot, {}) as Dictionary).get("drive", "")) == "resident"
 
 
-## slot -> {title, body} of the start choice for one who lives here (ValleyOrientation.road_offer); not saved.
-var resident_offer: Dictionary = {}
-
-
-## The dear good itself is in the player's pack: only then is it paid for, and thanked for.
-func brought_dear(slot: int, sid: String) -> bool:
-	return is_dear(sid) and int((session.get(&"surfaces") as Object).call(&"goods_of", slot, StringName(String(step_def(sid).get("dear_good", ""))))) > 0
-
-
-func done_words(slot: int, sid: String) -> String:
-	var done: Variant = step_def(sid).get("done")
-	var home := is_resident(slot) and done is Dictionary and (done as Dictionary).has("resident")
-	return step_text(sid, "done", "dear" if brought_dear(slot, sid) else ("resident" if home else flavour(slot)))
-
-
-## Slot -> the present part of its step (ValleyOrientation.step_now), set by the valley every tick; not saved.
-var step_now := {}
 ## Slots whose state has just been read from a save (ValleyOrientation looks at them once and takes them out); not saved.
 var read_anew := {}
-
-
-## Keeps the open step's line in the journal the same as the goal on the screen.
-func sync_objective(slot: int, minute_of_day: int) -> void:
-	var sid := current_step_id(slot)
-	var s := session
-	if sid == "" or s == null or s.get(&"quest_log") == null:
-		return
-	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day, String(step_now.get(slot, ""))))
 
 
 static var _hours_cache := {}
@@ -400,9 +339,32 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 						dc[String(kk)] = int((v as Dictionary)[kk])
 				st[k] = dc
 	st["flavour"] = normalize_flavour(String(st["flavour"]))
+	if not dd.has("line"):
+		_from_the_road(st, dd)
 	_slots[s] = st
 	read_anew[s] = true
 	return {"ok": true, "error": ""}
+
+
+const LINE_FROM_ROAD := "road"         # read from an older save; its journal is still the road's (settle_old)
+const ROAD_YARD := 4                   # the yard's place among the old road's eight steps
+
+## A journey saved on "The Road In": where it stood becomes where it stands with Wilkin. One that had finished the road, or set it
+## aside, keeps that and never hears of him.
+static func _from_the_road(st: Dictionary, old: Dictionary) -> void:
+	st["pinned"] = []                                     # they were steps; the places are marked anew as he is told of them
+	if String(st["status"]) in [ST_COMPLETE, ST_SKIPPED]:
+		return
+	var i := int(old.get("step", 0))
+	st["line"] = LINE_FROM_ROAD
+	st["status"] = ST_ACTIVE
+	# The road's sixth step was also passed over by who had only seen Hollowbone's door: then the men may still be on the crag
+	# (a real save of 30 December). Who lies dead there the valley says itself (ValleyOrientation._poll_facts).
+	st["facts"] = WilkinLine.from_the_road(i, "road" in (old.get("done", []) as Array))
+	if i == ROAD_YARD:                                    # in the middle of his lessons: they go on, for the asking
+		st["course"] = 1
+		for k: Variant in (old.get("progress", {}) as Dictionary):
+			(st["ahead"] as Dictionary)["yard." + String(k)] = int(old["progress"][k])
 
 
 static func _canonical(st: Dictionary) -> Dictionary:
@@ -452,26 +414,26 @@ func _new_state(flavour: String) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"status": ST_OFFERED,
+		"line": LINE_ID,          # absent in a journey from before Wilkin (from_dict)
+		"facts": {},              # WilkinLine.FACTS: what is so
+		"told": [],               # the paragraphs in his journal, in the order he learnt them
+		"clock_tick": -1,         # when the boy's week began for him
+		"course": 0,              # 1: he learns the whole of Ser Aldric's yard
 		"flavour": normalize_flavour(flavour),
-		"step": 0,
-		"progress": {},           # counters of the current step
-		"ahead": {},              # "step.counter" -> amount: what was done before its step was on the card
-		"rest_base": 0,           # nights slept and things bought before the line began (what comes after counts)
+		"ahead": {},              # "yard.<lesson>" -> how often it is done
+		"rest_base": 0,           # nights slept and things bought before the journey
 		"bought_base": 0,
-		"night_over": 0,          # 1 once the first morning is well up: the evening's steps are behind him
 		"offered_tick": 0,
 		"started_tick": -1,
-		"step_tick": -1,
 		"arrival_tick": -1,       # when the player reached the Flagon (the night's rest is counted from it)
 		"finished_tick": -1,
-		"done": [],               # step ids completed by play
-		"set_aside": [],          # step ids closed by the skip
-		"rewarded": [],           # step ids whose reward was paid
+		"done": [],               # "yard" when its lessons are all learnt (older journeys: the road's steps)
+		"set_aside": [],          # older journeys: the road's steps that were set aside
+		"rewarded": [],           # what was paid: "yard", "home", with the captain's for the crag (older journeys: the road's steps)
 		"items": [],              # granted item ids (hex)
 		"coin_cp": 0,             # coin paid by the line, total
-		"pinned": [],             # step ids pinned on the map
-		"card_hidden": false,
-		"offer_pending": true,    # the start choice is still on the card (Show me the valley / I know these roads)
+		"pinned": [],             # places marked on the map
+		"offer_pending": true,    # New Journey's way to begin is not read yet
 		"drive": "",              # the creator's lifepath drive (why you came), for the arrival's line
 		"marta": MARTA_NEW,       # what Marta knows of him
 		"met": {},                # the first hour's new systems he has met -> played minute (ValleyFirstHour); absent in older saves
@@ -510,12 +472,10 @@ func is_finished(slot: int) -> bool:
 	return status(slot) in [ST_COMPLETE, ST_SKIPPED]
 
 
+## Where the line stands (WilkinLine.step_of), "" when it asks nothing of him.
 func current_step_id(slot: int) -> String:
-	if not is_active(slot):
-		return ""
-	var i := int(_slots[slot]["step"])
-	var ids := step_ids()
-	return ids[i] if i >= 0 and i < ids.size() else ""
+	return WilkinLine.step_of(_facts(slot), is_gone(ALDRIC)) if is_active(slot) else ""
+
 
 
 func state_hash(slot: int) -> String:
@@ -531,10 +491,9 @@ func _tick() -> int:
 	return 0
 
 
-# ------------------------------------------------------------------ offer, begin, skip
+# ------------------------------------------------------------------ offer, begin, let go
 
-## Starts the line for `slot` (a New Journey) with the start choice on the card: the first step is already live, so
-## walking to the Flagon is the same as "Show me the valley". Returns false when the slot already has a line.
+## Starts the line for `slot` (a New Journey): he wants a bed for the night. Returns false when the slot already has a line.
 func offer(slot: int, p_flavour: String, drive: String = "", rest_base: int = 0, bought_base: int = 0) -> bool:
 	if slot < 0 or _slots.has(slot):
 		return false
@@ -546,11 +505,12 @@ func offer(slot: int, p_flavour: String, drive: String = "", rest_base: int = 0,
 	st["rest_base"] = rest_base
 	st["bought_base"] = bought_base
 	_slots[slot] = st
-	_start_step(slot, 0)
+	_accept(slot, WilkinLine.ENTRY_BED, bed_words(slot))
+	_pin(slot, "flagon")
 	return true
 
 
-## "Show me the valley": the start choice leaves the card; the line goes on.
+## New Journey has said how he wants to begin (there is no question in the valley any more): the line goes on.
 func begin(slot: int) -> bool:
 	if not is_active(slot) or not offer_pending(slot):
 		return false
@@ -558,8 +518,21 @@ func begin(slot: int) -> bool:
 	return true
 
 
+## True until New Journey's way to begin has been read (ValleyOrientation._apply_journey_road).
 func offer_pending(slot: int) -> bool:
 	return bool((_slots.get(slot, {}) as Dictionary).get("offer_pending", false))
+
+
+## The open world, and whoever takes over a life: nothing is asked of him, and nothing is taken away. The wagon still stands where it
+## stands, Marta tells him when he asks her, and the line begins with one of them.
+func wait_for_him(slot: int) -> bool:
+	if not is_active(slot) or WilkinLine.begun(_facts(slot)):
+		return false
+	var st: Dictionary = _slots[slot]
+	st["status"] = ST_WAITING
+	st["offer_pending"] = false
+	_close_bed(slot)
+	return true
 
 
 func first_met(slot: int) -> Dictionary:
@@ -571,170 +544,247 @@ func set_first_met(slot: int, met: Dictionary) -> void:
 		_slots[slot]["met"] = met.duplicate()
 
 
-## Marta's welcome is behind him: had, passed over with the evening, or set aside with the road.
+## Marta has spoken with him, or his first evening is behind him another way.
 func is_welcomed(slot: int) -> bool:
-	if not is_active(slot) or marta_knows(slot) != MARTA_NEW:
-		return true
-	var st: Dictionary = _slots[slot]
-	return "welcome" in (st["done"] as Array) or "welcome" in (st["set_aside"] as Array) or int(st["night_over"]) > 0 or count(slot, "welcome", "welcomed") > 0
+	return not is_active(slot) or marta_knows(slot) != MARTA_NEW or fact(slot, "spoke") > 0 or fact(slot, "watch") > 0 or WilkinLine.taken_up(_facts(slot))
 
 
-## "I know these roads" (at the start), or "Set the guided road aside" (in the journal): every step not yet done is
-## closed as set aside, every reward not yet paid is paid, the horse is granted, and the line ends in the same end
-## state a full run reaches.
-func skip(slot: int) -> bool:
-	if not _slots.has(slot) or is_finished(slot):
+## He lets it go in the journal. Nothing is paid for it (the older road paid all it had), what he has stays his, and Marta can
+## still be told that he will go after all.
+func let_go(slot: int) -> bool:
+	return is_active(slot) and WilkinLine.taken_up(_facts(slot)) and fact(slot, "sent") <= 0 and set_fact(slot, "no", 2)
+
+
+## Is the first line's own business still open, so that nobody else may stop him with theirs? THE one rule for it, asked by
+## the great lines (StoryEngine), what a person asks of him unbidden (ValleyTalk._regard_ask) and the residents' errands
+## (ValleyErrands.asks). Why: in playtest 3 four people wanted something of a newcomer before he had a bed (Marta's coppers, her
+## slate, "What You Left Behind" at her very door, a lead by the board), and he could follow none of it. One worry at a time:
+## theirs come when Wilkin's matter is ended, refused or let go. What he goes and asks for himself is never held.
+func holds_others(slot: int) -> bool:
+	return is_active(slot) and not planted_all_at_once
+
+
+static var planted_all_at_once := false      # tests: everybody at once, as it was
+
+
+static func holds(p_session: Object, slot: int) -> bool:
+	var l := of(p_session)
+	return l != null and l.holds_others(slot)
+
+
+# ------------------------------------------------------------------ facts
+
+func _facts(slot: int) -> Dictionary:
+	return (_slots.get(slot, {}) as Dictionary).get("facts", {}) as Dictionary
+
+
+func facts(slot: int) -> Dictionary:
+	return _facts(slot).duplicate()
+
+
+func fact(slot: int, name: String) -> int:
+	return int(_facts(slot).get(name, 0))
+
+
+## Does the line still go on for him, asked for or not? (A line finished or set aside in an older journey never does.)
+func is_open(slot: int) -> bool:
+	return status(slot) in [ST_ACTIVE, ST_WAITING]
+
+
+## `name` (WilkinLine.FACTS) is so. What it brings follows here and nowhere else: the journal's paragraph with its pop-up, the
+## mark on the map, the pay, the end. False when it was so already, or the line is over (but Wilkin and the Howe are spoken of
+## after the end: WilkinLine.AFTER).
+func set_fact(slot: int, name: String, value: int = 1) -> bool:
+	if value <= 0 or not (name in WilkinLine.FACTS) or not (is_open(slot) or (status(slot) == ST_COMPLETE and name in WilkinLine.AFTER)):
+		return false
+	var f := _facts(slot)
+	var had := fact(slot, name)
+	if had == value or (had > value and name in WilkinLine.GROWS) or (had > 0 and not (name in WilkinLine.GROWS) and not (name in WilkinLine.CHOICES)):
 		return false
 	var st: Dictionary = _slots[slot]
-	var tick := _tick()
-	if st["started_tick"] < 0:
-		st["started_tick"] = tick
-	var ids := step_ids()
-	var outcome := String(data().get("skip_outcome", "Set aside."))
-	for i in ids.size():
-		var sid := ids[i]
-		if sid in (st["done"] as Array) or sid in (st["set_aside"] as Array):
-			continue
-		_journal_accept(slot, sid, tick)
-		_journal_complete(slot, sid, tick, outcome)
-		_pin(slot, sid)
-		(st["set_aside"] as Array).append(sid)
-		_pay_reward(slot, sid)
-	if grant_horse.is_valid():
-		grant_horse.call(slot)
-	st["status"] = ST_SKIPPED
-	st["offer_pending"] = false
-	st["step"] = ids.size()
-	st["progress"] = {}
-	st["finished_tick"] = tick
-	line_finished.emit(slot, ST_SKIPPED)
+	f[name] = value
+	var after_no := name in ["tally", "met"] and int(f.get("no", 0)) == 1      # the line is his again, and a card says so; he may
+	if name == "yes" or after_no:                                              # let it go in the journal, and that stands (no = 2)
+		f.erase("no")                                    # he thought better of it, in words or by looking into the wagon
+	if name == "no":
+		f.erase("yes")
+	if name == "crag":
+		f["gorm"] = 1
+	if name == "at_flagon" and int(st["arrival_tick"]) < 0:
+		st["arrival_tick"] = _tick()
+	if int(st["clock_tick"]) < 0 and WilkinLine.begun(f):
+		st["clock_tick"] = _tick()                       # the boy's week: from when he hears of it, or finds it
+	if name in ["watch", "yes", "tally", "met", "no"]:         # (her first word finds him no bed yet)
+		_close_bed(slot)
+	if status(slot) == ST_WAITING and WilkinLine.taken_up(f):
+		st["status"] = ST_ACTIVE
+	var para := name + "_after_no" if after_no else WilkinLine.paragraph(f, name)
+	if para != "":
+		_tell(slot, para)
+	if name == "no":
+		st["status"] = ST_WAITING
+		if _log() != null and _log().get_pinned_quest_id(slot) == QUEST_PREFIX + WilkinLine.ENTRY:
+			_log().pin_quest(slot, "")
+	if name == "howe" and value == 1:
+		_open_howe(slot)
+	if name in WilkinLine.ENDS:
+		_finish(slot, name)
+	elif is_active(slot):
+		_pin(slot, current_step_id(slot))
+	fact_set.emit(slot, name)
 	return true
 
 
-func set_card_hidden(slot: int, hidden: bool) -> void:
-	if _slots.has(slot):
-		_slots[slot]["card_hidden"] = hidden
+# ------------------------------------------------------------------ the Lamplit Howe, if this journey has one
+
+const HOWE_KEEPER := "res://world/dungeons/db/howe_keeper.gd"      # DUNGEONS' own: site_of(session), buyer_known(session), ending(session)
+
+## The keeper's script; null in a build that has no such place.
+static func _keeper() -> GDScript:
+	return load(HOWE_KEEPER) as GDScript if ResourceLoader.exists(HOWE_KEEPER) else null
 
 
-func card_hidden(slot: int) -> bool:
-	return bool((_slots.get(slot, {}) as Dictionary).get("card_hidden", false))
+## The id of the howe among this journey's places, "" where there is none: then the line ends with the boy at home, and nobody
+## speaks of a light.
+func howe_site() -> String:
+	var k := _keeper()
+	return String(k.call(&"site_of", session)) if k != null and session != null else ""
 
 
-# ------------------------------------------------------------------ events
+## Where it lies, INF where there is none.
+func howe_pos() -> Vector3:
+	var site := howe_site()
+	var plan: Dictionary = ((session.get(&"site_dungeon_roster") as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site, {}) if site != "" else {}
+	return Vector3((plan["pos"] as Vector2).x, 0.0, (plan["pos"] as Vector2).y) if plan.get("pos") is Vector2 else Vector3.INF
 
-# The card must never stick (QA AUDIT_PLAYTEST_2, row 4): a deed counts whenever it is done. What a later step asks for is
-# remembered (`ahead`) and is there when that step comes; the steps of the first evening ("evening" in the data: reach the
-# Flagon, be welcomed, sleep) are passed over once their evening is behind him, and a step a later deed makes idle with
-# that deed ("past_with"). What is left can be done on any day.
 
-## The first step from the current one on that still needs `counter`, "" when none does.
-func _step_wanting(slot: int, counter: String) -> String:
-	if not is_active(slot):
-		return ""
+## The sequel's aim, with the way: the old man's light went out in a place he has never been.
+func howe_aim() -> String:
+	var dir := HorseStock.dir_word(place_pos("yard"), howe_pos()) if howe_pos().is_finite() else ""
+	return say("aim.howe_at").replace("{dir}", dir) if dir != "" else say("aim.howe")
+
+
+## Has the man who bought the oil owned to it?
+func buyer_known() -> bool:
+	var k := _keeper()
+	return k != null and session != null and bool(k.call(&"buyer_known", session))
+
+
+## Will Wilkin pour for the man who bought the oil? 1: he will, 2: he will not, 0: nobody has asked him. (For that man's own talk.)
+static func wilkin_pours(p_session: Object, slot: int) -> int:
+	var l := of(p_session)
+	return l.fact(slot, "pours") if l != null else 0
+
+
+func _open_howe(slot: int) -> void:
+	var site := howe_site()
+	if site == "" or _log() == null or not _log().get_entry(slot, QUEST_PREFIX + WilkinLine.ENTRY_HOWE).is_empty():
+		return
+	_accept(slot, WilkinLine.ENTRY_HOWE, say("para.howe"))
+	if howe_pos().is_finite():
+		_mark("howe", howe_pos(), slot)
+	told_him.emit(slot, "howe")
+
+
+## The howe is quiet, whichever way: its entry is done. The place's own journal tells how.
+func see_the_howe(slot: int) -> void:
+	var k := _keeper()
+	var qid := QUEST_PREFIX + WilkinLine.ENTRY_HOWE
+	if k != null and _log() != null and String(_log().get_entry(slot, qid).get("status", "")) == "active" and String(k.call(&"ending", session)) != "":
+		_log().complete_quest(slot, qid, _tick(), "", [], true, slot)
+
+
+func _finish(slot: int, how: String) -> void:
 	var st: Dictionary = _slots[slot]
-	var ids := step_ids()
-	for i in range(int(st["step"]), ids.size()):
-		var req := needs(slot, ids[i])
-		if req.has(counter) and count(slot, ids[i], counter) < int(req[counter]):
-			return ids[i]
-	return ""
+	if how == "home":
+		_pay_reward(slot, "home")
+		if fact(slot, "crag") > 0 and not ("road" in (st["rewarded"] as Array)):      # (the older road paid for them at the crag)
+			pay(slot, int((data().get("captain", {}) as Dictionary).get("coin_cp", 0)))      # for the three, as she says
+	st["status"] = ST_COMPLETE
+	st["finished_tick"] = _tick()
+	if _log() != null:
+		if how == "home":
+			_log().complete_quest(slot, QUEST_PREFIX + WilkinLine.ENTRY, _tick(), "", [], true, slot)
+		else:
+			_log().fail_quest(slot, QUEST_PREFIX + WilkinLine.ENTRY, _tick(), "")
+	line_finished.emit(slot, how)
 
 
-## How often `counter` of step `sid` is done so far, on the card or ahead of it.
+## The sergeant goes himself when the week is out (WilkinLine.sergeant_goes). `on_his_way`: the hero stands on the crag or in
+## Hollowbone. True when it happened now.
+func see_the_week(slot: int, now: int, on_his_way: bool) -> bool:
+	return is_open(slot) and WilkinLine.sergeant_goes(_facts(slot), int(_slots[slot]["clock_tick"]), now, on_his_way) and set_fact(slot, "sergeant")
+
+
+## The day the sergeant goes, -1 while the boy's week has not begun.
+func term_day(slot: int) -> int:
+	var t := int((_slots.get(slot, {}) as Dictionary).get("clock_tick", -1))
+	return WilkinLine.term_day(t) if t >= 0 else -1
+
+
+## Marta asks him for nothing for the bed: while he looks for her boy, and for good when he has brought him home.
+func room_is_free(slot: int) -> bool:
+	return fact(slot, "home") > 0 or (is_active(slot) and WilkinLine.taken_up(_facts(slot)))
+
+
+# ------------------------------------------------------------------ Ser Aldric's yard: a course for whoever wants it
+
+# The guided road once held him in the yard until six lessons were done. They are Ser Aldric's still, for the asking; they
+# count whenever they are done, and what he gives a pupil is given once.
+
+## Is there something left to learn there?
+func yard_open(slot: int) -> bool:
+	return has_slot(slot) and not ("yard" in (_slots[slot]["done"] as Array)) and not ("yard" in (_slots[slot]["set_aside"] as Array))
+
+
+## Has he asked for the course?
+func in_course(slot: int) -> bool:
+	return yard_open(slot) and int(_slots[slot]["course"]) > 0
+
+
+func take_course(slot: int, on := true) -> void:
+	if yard_open(slot):
+		_slots[slot]["course"] = int(on)
+
+
+## How often lesson `counter` of the yard is done.
 func count(slot: int, sid: String, counter: String) -> int:
-	var st: Dictionary = _slots.get(slot, {})
-	if st.is_empty():
-		return 0
-	return int((st["progress"] as Dictionary).get(counter, 0)) if sid == current_step_id(slot) else int((st["ahead"] as Dictionary).get("%s.%s" % [sid, counter], 0))
+	return int(((_slots.get(slot, {}) as Dictionary).get("ahead", {}) as Dictionary).get("%s.%s" % [sid, counter], 0))
 
 
-## Is `sid` the current step or one still to come?
-func is_open(slot: int, sid: String) -> bool:
-	return is_active(slot) and step_index(sid) >= int(_slots[slot]["step"])
+## Does the yard still want `lesson`?
+func wants(slot: int, lesson: String) -> bool:
+	return yard_open(slot) and needs(slot, "yard").has(lesson) and count(slot, "yard", lesson) < int(needs(slot, "yard")[lesson])
 
 
-func _set_count(slot: int, sid: String, counter: String, value: int) -> void:
-	var st: Dictionary = _slots[slot]
-	if sid == current_step_id(slot):
-		(st["progress"] as Dictionary)[counter] = value
-	else:
-		(st["ahead"] as Dictionary)["%s.%s" % [sid, counter]] = value
-
-
-## The first morning is well up: whatever of the evening's steps is still open is behind him.
-func night_is_over(slot: int) -> Array[String]:
-	var none: Array[String] = []
-	if not is_active(slot) or int(_slots[slot]["night_over"]) != 0:
-		return none
-	_slots[slot]["night_over"] = 1
-	return _advance_while_done(slot)
-
-
-## A step whose purpose is past: an evening step once he has slept or the night went by without him in a bed; any other
-## once a later deed that makes it idle ("past_with" in the data: who cleared the crag needs no yard) is done in full.
-func _is_past(slot: int, sid: String) -> bool:
-	for later: Variant in step_def(sid).get("past_with", []):
-		var req := needs(slot, String(later))
-		var all := not req.is_empty()
-		for c: String in req:
-			all = all and count(slot, String(later), c) >= int(req[c])
-		if all:
-			return true
-	if not bool(step_def(sid).get("evening", false)):
+## One lesson done once more. True when that was the last of them all.
+func record(slot: int, lesson: String, amount: int = 1) -> bool:
+	if amount <= 0 or not wants(slot, lesson):
 		return false
-	return int(_slots[slot]["night_over"]) != 0 or (sid != "rest" and count(slot, "rest", "rested") > 0)
+	((_slots[slot] as Dictionary)["ahead"] as Dictionary)["yard." + lesson] = mini(count(slot, "yard", lesson) + amount, int(needs(slot, "yard")[lesson]))
+	if next_lesson(slot) != "":
+		return false
+	(_slots[slot]["done"] as Array).append("yard")
+	_slots[slot]["course"] = 0
+	_pay_reward(slot, "yard")
+	return true
 
 
-## Counts one game event toward the first step that still needs it, the current one or a later one. Returns the ids of
-## the steps that completed (a step that is already satisfied on entry completes too).
-func record(slot: int, counter: String, amount: int = 1) -> Array[String]:
-	var done: Array[String] = []
-	if not is_active(slot) or amount <= 0:
-		return done
-	var sid := _step_wanting(slot, counter)
-	if sid == "":
-		return done
-	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(needs(slot, sid)[counter])))
-	return _advance_while_done(slot)
+## Ser Aldric's keepsake for the lesson against the axe: the same one the whole course gives, once.
+func keepsake(slot: int) -> void:
+	if has_slot(slot):
+		_pay_reward(slot, "yard")
 
 
-## Sets a world fact (`crag_clear`, `horse`, `morning`) for the first step that needs it: the counter is the value, capped.
-func set_fact(slot: int, counter: String, value: int) -> Array[String]:
-	var done: Array[String] = []
-	if not is_active(slot):
-		return done
-	var sid := _step_wanting(slot, counter)
-	if sid == "":
-		return done
-	var v := clampi(value, 0, int(needs(slot, sid)[counter]))
-	if count(slot, sid, counter) >= v:
-		return done
-	_set_count(slot, sid, counter, v)
-	return _advance_while_done(slot)
-
-
-## Whether the current step or a later one needs `counter` still (the scene asks before it reads an expensive fact).
-func wants(slot: int, counter: String) -> bool:
-	return _step_wanting(slot, counter) != ""
-
-
-## The current step's checklist: [{counter, label, have, need}] in data order (lessons in the flavour's order).
+## The yard's checklist: [{counter, label, have, need}] in the flavour's order.
 func checklist(slot: int) -> Array:
 	var out: Array = []
-	if not is_active(slot):
+	if not has_slot(slot):
 		return out
-	var sid := current_step_id(slot)
-	var fl := flavour(slot)
-	var req := needs(slot, sid)
-	var prog: Dictionary = _slots[slot]["progress"]
-	var keys: Array = lessons_for(slot) if bool(step_def(sid).get("lessons", false)) else req.keys()
-	var labels: Dictionary = step_def(sid).get("checklist", {})
-	for k: Variant in keys:
-		var key := String(k)
-		if not req.has(key):
-			continue
-		var label := lesson_text(key, "label", fl) if bool(step_def(sid).get("lessons", false)) else String(labels.get(key, key))
-		out.append({"counter": key, "label": label, "have": int(prog.get(key, 0)), "need": int(req[key])})
+	var req := needs(slot, "yard")
+	for k: Variant in lessons_for(slot):
+		if req.has(String(k)):
+			out.append({"counter": String(k), "label": lesson_text(String(k), "label", flavour(slot)), "have": count(slot, "yard", String(k)), "need": int(req[String(k)])})
 	return out
 
 
@@ -742,149 +792,152 @@ func checklist(slot: int) -> Array:
 const ON_STRAW := ["light", "heavy", "bow", "spell", "throw"]
 
 
-## The lesson the yard teaches now: the first of his order that is not learnt yet; "" outside the yard's step.
+## The first of his order that is not learnt yet, "" when he has them all.
 func next_lesson(slot: int) -> String:
-	if not is_active(slot) or not bool(step_def(current_step_id(slot)).get("lessons", false)):
-		return ""
-	for c: Dictionary in checklist(slot):
+	for c: Dictionary in checklist(slot) if yard_open(slot) else []:
 		if int(c["have"]) < int(c["need"]):
 			return String(c["counter"])
 	return ""
 
 
-func _step_done(slot: int) -> bool:
-	var sid := current_step_id(slot)
-	if sid == "":
-		return false
-	var req := needs(slot, sid)
-	var prog: Dictionary = _slots[slot]["progress"]
-	for k: Variant in req.keys():
-		if int(prog.get(k, 0)) < int(req[k]):
-			return false
-	return true
-
-
-func _advance_while_done(slot: int) -> Array[String]:
-	var done: Array[String] = []
-	var guard := 0
-	while is_active(slot) and guard < 16:
-		guard += 1
-		var sid := current_step_id(slot)
-		if _step_done(slot) or (sid == "arrival" and count(slot, "welcome", "welcomed") > 0):    # who is welcomed there has arrived
-			_complete_step(slot, sid)
-			done.append(sid)
-		elif _is_past(slot, sid):
-			_pass_step(slot, sid)
-		else:
-			break
-	return done
-
-
-## Closes a step whose hour is past, as setting the road aside does: the journal says so, what it would have given is given.
-func _pass_step(slot: int, sid: String) -> void:
-	var st: Dictionary = _slots[slot]
-	if sid == "arrival" and int(st["arrival_tick"]) < 0:
-		st["arrival_tick"] = maxi(int(st["started_tick"]), int(st["offered_tick"]))      # the night is counted from the evening he came
-	st["offer_pending"] = false
-	_journal_complete(slot, sid, _tick(), String(data().get("pass_outcome", "")))
-	(st["set_aside"] as Array).append(sid)
-	_pay_reward(slot, sid)
-	_start_step(slot, int(st["step"]) + 1)
-
-
-func _start_step(slot: int, i: int) -> void:
-	var st: Dictionary = _slots[slot]
-	var ids := step_ids()
-	if i >= ids.size():
-		st["status"] = ST_COMPLETE
-		st["step"] = ids.size()
-		st["progress"] = {}
-		st["finished_tick"] = _tick()
-		line_finished.emit(slot, ST_COMPLETE)
-		return
-	st["step"] = i
-	st["progress"] = {}
-	for k: String in (st["ahead"] as Dictionary).keys():
-		if k.begins_with(ids[i] + "."):
-			(st["progress"] as Dictionary)[k.trim_prefix(ids[i] + ".")] = int(st["ahead"][k])
-			(st["ahead"] as Dictionary).erase(k)
-	st["step_tick"] = _tick()
-	st["card_hidden"] = false
-	var sid := ids[i]
-	_journal_accept(slot, sid, int(st["step_tick"]))
-	_pin(slot, sid)
-	step_started.emit(slot, sid)
-
-
-func _complete_step(slot: int, sid: String) -> void:
-	var st: Dictionary = _slots[slot]
-	var tick := _tick()
-	if sid == "arrival":
-		st["arrival_tick"] = tick
-	st["offer_pending"] = false
-	_journal_complete(slot, sid, tick, done_words(slot, sid))
-	(st["done"] as Array).append(sid)
-	_pay_reward(slot, sid, true)
-	step_completed.emit(slot, sid)
-	_start_step(slot, int(st["step"]) + 1)
-
-
 # ------------------------------------------------------------------ journal, pins, rewards (the existing systems)
 
-## A step's text for `slot`: its flavour's body, and on the arrival the line for why the player came (the creator's
-## lifepath drive).
-func step_body(slot: int, sid: String) -> String:
-	var body := step_text(sid, "body", words_key(slot, sid))
+## The names the line's words are told with ({town}: where the oil is bought), set by the valley.
+var names := {}
+
+func say(key: String, params := {}) -> String:
+	var all := {"town": WilkinLine.words("some_town")}
+	all.merge(names, true)
+	all.merge(params, true)
+	return WilkinLine.words(key, all)
+
+
+## Has he paid for a room at the Flagon that he has not slept in, in a journey whose Flagon has one upstairs?
+func _has_key(slot: int) -> bool:
+	if not session is ValleySession or (session as ValleySession).rooms_rev < RoomsSwitch.UPPER_FLOOR:
+		return false
+	var sf := (session as ValleySession).surfaces
+	return sf != null and sf.has_player(slot) and bool((sf.player_state(slot).get("rented_room", {}) as Dictionary).get("active", false))
+
+
+## slot -> he and Ser Aldric are both in the Flagon this evening (ValleyOrientation says so each minute; not saved).
+var aldric_seen_in := {}
+
+## The aim now, one short sentence; "" when the line asks nothing.
+func aim(slot: int, minute_of_day: int) -> String:
+	var k := WilkinLine.aim_key(_facts(slot), current_step_id(slot), minute_of_day)
+	if k.begins_with("aim.flagon") and is_resident(slot):
+		k = "aim.flagon_day"                             # he has a bed of his own
+	elif k == "aim.flagon" and _has_key(slot):
+		k = "aim.flagon_key"
+	elif k == "aim.aldric_night" and bool(aldric_seen_in.get(slot, false)):
+		k = "aim.aldric_in"
+	return say(k) if k != "" else ""
+
+
+## The journal's entry the line stands in now.
+func entry_id(slot: int) -> String:
+	return QUEST_PREFIX + (WilkinLine.ENTRY_BED if ((_slots.get(slot, {}) as Dictionary).get("told", []) as Array).is_empty() else WilkinLine.ENTRY)
+
+
+func _minute() -> int:
+	return posmod(_tick(), 1440)
+
+
+## Why he came to Belorgard, for the first entry: his own reason (the creator's lifepath), or that he lives here.
+func bed_words(slot: int) -> String:
 	var drive := String((_slots.get(slot, {}) as Dictionary).get("drive", ""))
-	if sid == "arrival" and drive == "resident":       # a life taken over: nobody's road brought them here
-		body = step_text(sid, "body", "resident")
-	elif sid == "arrival" and drive != "":
-		body += " " + String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
-	return body.strip_edges()
+	if drive == "resident":
+		return say("bed.resident")
+	var j: Variant = session.get(&"journey") if session != null else null
+	var tie: Variant = (j as Dictionary).get("opening") if j is Dictionary else null
+	if tie is Dictionary and String((tie as Dictionary).get("partner_key", "")) != "":
+		return (say("bed.text") + " " + String((tie as Dictionary).get("hook", ""))).strip_edges()      # his past, in the creator's own words
+	return (say("bed.text") + " " + String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))).strip_edges()
 
 
-func quest_dict(slot: int, sid: String) -> Dictionary:
+func quest_dict(slot: int, entry: String, text: String) -> Dictionary:
 	var s := session
-	var fl := flavour(slot)
 	var sett := int(s.get(&"active_settlement_id")) if s != null else 0
-	var sname := String(s.call(&"settlement_name", sett)) if s != null and s.has_method(&"settlement_name") else "Belorgard"
-	var body := step_body(slot, sid)
 	return {
-		"quest_id": QUEST_PREFIX + sid,
-		"quest_kind": QUEST_KIND,
-		"situation_kind": "",
-		"state": "active",
-		"state_token": "open",
-		"settlement_id": sett,
-		"settlement_name": sname,
-		"giver_name": "" if giver_gone(sid) else String(step_def(sid).get("giver", data().get("giver_default", ""))),
-		"template_id": String(data().get("line_id", "the_road_in")),
-		"surfaces": {"title": step_text(sid, "title", fl), "objective": step_text(sid, "objective", fl), "journal_full": body},
+		"quest_id": QUEST_PREFIX + entry, "quest_kind": QUEST_KIND, "situation_kind": "", "state": "active", "state_token": "open",
+		"settlement_id": sett, "settlement_name": String(s.call(&"settlement_name", sett)) if s != null and s.has_method(&"settlement_name") else "Belorgard",
+		"giver_name": "" if entry == WilkinLine.ENTRY_BED or is_gone(MARTA) else String(data().get("giver_default", "")),
+		"template_id": String(data().get("line_id", "")),
+		"surfaces": {"title": say(entry + ".title"), "objective": howe_aim() if entry == WilkinLine.ENTRY_HOWE else aim(slot, _minute()), "journal_full": text},
 		"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"},
 	}
 
 
-func _journal_accept(slot: int, sid: String, tick: int) -> void:
+func _log() -> PlayerQuestLog:
 	var s := session
-	if s == null or s.get(&"quest_log") == null:
+	return s.get(&"quest_log") as PlayerQuestLog if s != null else null
+
+
+## The bed is found, or no longer what he is after.
+func _close_bed(slot: int) -> void:
+	var qid := QUEST_PREFIX + WilkinLine.ENTRY_BED
+	if _log() != null and String(_log().get_entry(slot, qid).get("status", "")) == "active":
+		_road_tracked[slot] = _log().get_pinned_quest_id(slot) == qid
+		_log().complete_quest(slot, qid, _tick(), "", [], true, slot)
+
+
+func _accept(slot: int, entry: String, text: String) -> void:
+	var ql := _log()
+	if ql == null:
 		return
-	var ql: PlayerQuestLog = s.get(&"quest_log")
-	if ql.get_entry(slot, QUEST_PREFIX + sid).is_empty():
-		ql.accept_quest(slot, quest_dict(slot, sid), tick)
-	# The road's next step is tracked while the road is; a quest he chose to follow in the journal stays chosen.
-	var cur := ql.get_pinned_quest_id(slot)
+	if ql.get_entry(slot, QUEST_PREFIX + entry).is_empty():
+		ql.accept_quest(slot, quest_dict(slot, entry, text), _tick())
+	var cur := ql.get_pinned_quest_id(slot)             # what he chose to follow in the journal stays chosen
 	if cur == "" or cur.begins_with(QUEST_PREFIX) or bool(_road_tracked.get(slot, false)):
-		ql.pin_quest(slot, QUEST_PREFIX + sid)
+		ql.pin_quest(slot, QUEST_PREFIX + entry)
 	_road_tracked.erase(slot)
 
 
-func _journal_complete(slot: int, sid: String, tick: int, outcome: String) -> void:
-	var s := session
-	if s == null or s.get(&"quest_log") == null:
+## A new paragraph of the one entry. It is also what the pop-up says (`told_him`).
+func _tell(slot: int, para: String) -> void:
+	var told: Array = _slots[slot]["told"]
+	var again := para in told
+	if again and not (para in ["yes", "no", "let_go"]):
 		return
-	var ql: PlayerQuestLog = s.get(&"quest_log")
-	_road_tracked[slot] = ql.get_pinned_quest_id(slot) == QUEST_PREFIX + sid
-	ql.complete_quest(slot, QUEST_PREFIX + sid, tick, outcome, [], true, slot)
+	if not again:
+		told.append(para)
+	var ql := _log()
+	var qid := QUEST_PREFIX + WilkinLine.ENTRY
+	if ql != null:
+		if ql.get_entry(slot, qid).is_empty():
+			_accept(slot, WilkinLine.ENTRY, say("para." + para))
+		else:
+			(ql.accepted_entry(slot, qid)["notes"] as Array).append(say("para." + para))
+			if not (para in ["no", "let_go", "gorm_no"]) and ql.get_pinned_quest_id(slot) == "":
+				ql.pin_quest(slot, qid)
+		ql.set_objective(slot, qid, say("aim.none") if fact(slot, "no") > 0 else aim(slot, _minute()))
+	told_him.emit(slot, para)
+
+
+## Keeps the open entry's line in the journal the same as the aim on the screen.
+func sync_objective(slot: int, minute_of_day: int) -> void:
+	if _log() != null and current_step_id(slot) != "":
+		_log().set_objective(slot, entry_id(slot), aim(slot, minute_of_day))
+
+
+## A journey from before Wilkin, once after it is read: the old road's open entry is closed in its own words, and what Marta's
+## face says takes its place. What the road had given him he keeps.
+func settle_old(slot: int) -> bool:
+	var ql := _log()
+	if ql == null or not is_active(slot) or String(_slots[slot]["line"]) != LINE_FROM_ROAD:
+		return false
+	_slots[slot]["line"] = LINE_ID
+	for e: Dictionary in ql.get_entries(slot, "active"):
+		var qid := String(e.get("quest_id", ""))
+		if qid.begins_with(QUEST_PREFIX):
+			_road_tracked[slot] = ql.get_pinned_quest_id(slot) == qid or bool(_road_tracked.get(slot, false))
+			ql.complete_quest(slot, qid, _tick(), String(data().get("pass_outcome", "")), [], true, slot)
+	if fact(slot, "watch") <= 0:
+		_accept(slot, WilkinLine.ENTRY_BED, bed_words(slot))
+	else:
+		_tell(slot, "old_crag" if fact(slot, "crag") > 0 else "old")
+	return true
 
 
 func place_pos(place_id: String) -> Vector3:
@@ -894,50 +947,54 @@ func place_pos(place_id: String) -> Vector3:
 	return Vector3(float(p[0]), 0.0, float(p[1]))
 
 
-static func pin_label(sid: String, flavour_id: String = "default") -> String:
-	return "%s: %s" % [String(data().get("line_title", "The Road In")), step_text(sid, "title", flavour_id)]
-
-
+## The mark on his map, once for each place, when he has been told of it.
 func _pin(slot: int, sid: String) -> void:
+	var place := String(WilkinLine.PLACE.get(sid, ""))
+	if place != "":
+		_mark(place, place_pos(place), slot)
+
+
+func _mark(place: String, p: Vector3, slot: int) -> void:
 	var st: Dictionary = _slots[slot]
-	if sid in (st["pinned"] as Array):
+	if place in (st["pinned"] as Array):
 		return
 	var s := session
-	if s == null or s.get(&"surfaces") == null or not (s.get(&"surfaces") as Object).call(&"has_player", slot):
+	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
 		return
-	var p := place_pos(String(step_def(sid).get("place", "")))
 	var surf: Object = s.get(&"surfaces")
-	surf.call(&"submit", slot, &"add_map_pin", {pos = Vector2i(roundi(p.x), roundi(p.z)),
-		label = pin_label(sid, flavour(slot)), confidence = 100})
+	surf.call(&"submit", slot, &"add_map_pin", {pos = Vector2i(roundi(p.x), roundi(p.z)), label = say("pin." + place), confidence = 100})
 	surf.call(&"flush")
-	(st["pinned"] as Array).append(sid)
+	(st["pinned"] as Array).append(place)
 
 
-## `done`: the step was carried out, not set aside or passed by.
-func _pay_reward(slot: int, sid: String, done := false) -> void:
+## What `step` pays ("yard": the pupil's keepsake; "home": Marta's coin and her latch-token), once.
+func _pay_reward(slot: int, step: String) -> void:
 	var st: Dictionary = _slots[slot]
-	if sid in (st["rewarded"] as Array):
+	if step in (st["rewarded"] as Array):
 		return
-	(st["rewarded"] as Array).append(sid)
-	var r := step_reward(sid, flavour(slot))
-	var s := session
-	if s == null:
-		return
-	var coin := int(r.get("coin_cp", 0))
-	if done and bool(r.get("dear_covers", false)) and brought_dear(slot, sid):       # she asked for it at such a price, so she pays it
-		coin += int((s.get(&"surfaces") as Object).call(&"buy_price_for", slot, StringName(String(step_def(sid).get("dear_good", "")))))
-	if coin > 0 and s.get(&"surfaces") != null and (s.get(&"surfaces") as Object).call(&"has_player", slot):
-		(s.get(&"surfaces") as Object).call(&"credit_coin", slot, coin)
-		if s.get(&"purse") != null:
-			(s.get(&"purse") as Object).call(&"reconcile", slot)
-		if s.get(&"deeds") != null and (s.get(&"deeds") as Object).has_method(&"reconcile_purse"):
-			(s.get(&"deeds") as Object).call(&"reconcile_purse", slot)   # WS5c: the people's ledger follows the purse
-		st["coin_cp"] = int(st["coin_cp"]) + coin
+	(st["rewarded"] as Array).append(step)
+	var r := step_reward(step, flavour(slot))
+	pay(slot, int(r.get("coin_cp", 0)))
 	var item_key := String(r.get("item", ""))
-	if item_key != "" and not giver_gone(sid):         # a keepsake from the hand of the dead is none
+	if step == "home" and "rest" in (st["rewarded"] as Array):
+		return                                          # the older road's first night has given him her token
+	if item_key != "" and not giver_gone(step):         # a keepsake from the hand of the dead is none
 		var iid := _grant_item(slot, item_key)
 		if iid != 0:
 			(st["items"] as Array).append(RealmRng.to_hex64(iid))
+
+
+## `coin` coppers into the one purse.
+func pay(slot: int, coin: int) -> void:
+	var s := session
+	if coin <= 0 or s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
+		return
+	(s.get(&"surfaces") as Object).call(&"credit_coin", slot, coin)
+	if s.get(&"purse") != null:
+		(s.get(&"purse") as Object).call(&"reconcile", slot)
+	if s.get(&"deeds") != null and (s.get(&"deeds") as Object).has_method(&"reconcile_purse"):
+		(s.get(&"deeds") as Object).call(&"reconcile_purse", slot)   # WS5c: the people's ledger follows the purse
+	_slots[slot]["coin_cp"] = int(_slots[slot]["coin_cp"]) + coin
 
 
 func _grant_item(slot: int, item_key: String) -> int:
@@ -964,119 +1021,16 @@ func _grant_item(slot: int, item_key: String) -> int:
 	return int(res.get("item_id", 0)) if bool(res.get("ok", false)) else 0
 
 
-## What the line leaves behind for `slot`, for comparing a full run with a skip: the journal's closed steps, the
-## rewards paid (coin and item kinds), the pins and the status class.
-func end_state(slot: int) -> Dictionary:
-	var st: Dictionary = _slots.get(slot, {})
-	var out := {"finished": is_finished(slot), "rewarded": [], "coin_cp": int(st.get("coin_cp", 0)), "item_kinds": [],
-		"journal_closed": [], "pinned": []}
-	var rew: Array = (st.get("rewarded", []) as Array).duplicate()
-	rew.sort()
-	out["rewarded"] = rew
-	var pins: Array = (st.get("pinned", []) as Array).duplicate()
-	pins.sort()
-	out["pinned"] = pins
-	var s := session
-	if s != null and s.get(&"quest_log") != null:
-		var closed: Array = []
-		for sid in step_ids():
-			if String((s.get(&"quest_log") as PlayerQuestLog).get_entry(slot, QUEST_PREFIX + sid).get("status", "")) == "completed":
-				closed.append(sid)
-		out["journal_closed"] = closed
-		var m9: Object = s.get(&"m9_world")
-		var led: ItemLedger = m9.get(&"item_ledger") as ItemLedger if m9 != null else null
-		var kinds: Array = []
-		if led != null and led.is_slot_active(slot):
-			for h: Variant in st.get("items", []):
-				var it := led.get_item(slot, int(RealmRng.from_hex64(String(h)).get("value", 0)))
-				if it != null:
-					kinds.append(it.base_id)
-		kinds.sort()
-		out["item_kinds"] = kinds
-	return out
-
-
-# ------------------------------------------------------------------ the card
-
-## What the orientation card shows for `slot` (OnboardingOverlay.set_quest_beat): eyebrow, title, body, a hint with
-## its key tokens resolved by `resolve` (Callable(String) -> String), the checklist lines, step n of N. {} when the
-## line has nothing to show.
+## The open entry for the journal's page and the compass in the inn: {step_id, title, body, aim}. {} when nothing is asked of him.
 func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
-	if not is_active(slot):
-		return {}
 	var sid := current_step_id(slot)
-	var fl := flavour(slot)
-	if offer_pending(slot):
-		var o: Dictionary = data().get("offer", {})
-		if is_resident(slot):              # the card and the journal say it as the arrival's panel does
-			var tk: Dictionary = data().get("offer_takeover", {})
-			o = o.merged({"title": tk.get("title", ""), "body": tk.get("question", ""), "card": tk.get("question", ""), "begin": tk.get("begin", ""), "skip": tk.get("skip", "")}, true)
-			o.merge(resident_offer.get(slot, {}) as Dictionary, true)
-		var oh := String(o.get("choose_hint", ""))
-		return {
-			"quest_line": String(data().get("line_id", "the_road_in")), "step_id": "offer",
-			"eyebrow": step_text(sid, "eyebrow", fl), "title": String(o.get("title", "")),
-			"body": String(o.get("body", "")), "card": String(o.get("card", "")) if is_resident(slot) else String(o.get("body", "")), "checklist": "",
-			"hint_resolved": "◆ " + (String(resolve.call(oh)) if resolve.is_valid() else oh),
-			"next_label": String(o.get("begin", "")), "next_action": "begin",
-			"dismiss_label": String(o.get("skip", "")), "dismiss_action": "skip",
-			"step_index": 0, "step_count": step_count(),
-		}
-	var held := String(step_now.get(slot, ""))
-	var hint := step_text(sid, "hint_" + held, fl) if held != "" else ""
-	if hint == "" and FlagonDoor.marked(session):
-		hint = step_text(sid, "hint_hall", fl)      # the journey's Flagon is the hall in the town: nothing to press at its door
-	if hint == "":
-		hint = step_text(sid, "hint", fl)
-	var body := step_body(slot, sid)
-	var lessons := bool(step_def(sid).get("lessons", false))
-	var parts: Array[String] = []
-	var next_teach := ""
-	var lesson := ""
-	var note := ""
-	for c: Dictionary in checklist(slot):
-		var have := int(c.have)
-		var need := int(c.need)
-		var label := lesson_text(String(c.counter), "short", fl) if lessons else String(c.label)
-		var count := (" %d/%d" % [mini(have, need), need]) if need > 1 and have < need else ""
-		parts.append("%s %s%s" % ["✓" if have >= need else "◇", label, count])
-		if next_teach == "" and lessons and have < need:
-			next_teach = lesson_text(String(c.counter), "teach", fl)
-			lesson = String(c.counter)
-			note = label + count
-	if next_teach != "":
-		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
-		body = next_teach if giver_gone(sid) else "Ser Aldric: " + next_teach
-	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
-	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
-	var card := body if lessons else step_text(sid, "card", words_key(slot, sid))
-	var drive := String((_slots[slot] as Dictionary).get("drive", ""))
-	if sid == "arrival" and drive == "resident":
-		card = body
-	elif sid == "arrival" and drive != "":
-		card = String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
-	if card == "":
-		card = body
-	if resolve.is_valid():
-		hint = String(resolve.call(hint))
-		body = String(resolve.call(body))
-		card = String(resolve.call(card))
-	return {
-		"quest_line": String(data().get("line_id", "the_road_in")),
-		"step_id": sid,
-		"eyebrow": step_text(sid, "eyebrow", fl),
-		"title": step_text(sid, "title", fl),
-		"body": body,
-		"card": card,
-		"lesson": lesson,
-		"title_note": note,
-		"checklist": "" if lessons or parts.size() < 2 else "  ·  ".join(PackedStringArray(parts)),
-		"hint_resolved": "◆ " + hint,
-		"next_label": "Journal", "next_action": "journal",
-		"dismiss_label": "Hide", "dismiss_action": "hide",
-		"step_index": int(_slots[slot]["step"]),
-		"step_count": step_count(),
-	}
+	if sid == "":
+		return {}
+	var told: Array = _slots[slot]["told"]
+	var body := say("para." + String(told[-1])) if not told.is_empty() else bed_words(slot)
+	return {"quest_line": String(data().get("line_id", "")), "step_id": sid,
+		"title": say((WilkinLine.ENTRY if not told.is_empty() else WilkinLine.ENTRY_BED) + ".title"),
+		"body": String(resolve.call(body)) if resolve.is_valid() else body, "aim": aim(slot, _minute())}
 
 
 ## The line's state for `slot` as saved in an envelope file (a save, or the valley's realm-travel snapshot), {} when

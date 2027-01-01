@@ -1618,9 +1618,36 @@
    ]
   },
   {
+   "id": "dialogue.everyday",
+   "match": "dialogue/everyday.json",
+   "collections": []
+  },
+  {
    "id": "dialogue.quirk_hooks",
    "match": "dialogue/quirk_hooks.json",
    "collections": []
+  },
+  {
+   "id": "dialogue.talk_menu",
+   "match": "dialogue/talk_menu.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.talk_stakes",
+   "match": "dialogue/talk_stakes.json",
+   "collections": [
+    {
+     "path": "stakes",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "dialogue.topics",
@@ -2289,6 +2316,20 @@
    ]
   },
   {
+   "id": "quests.talks",
+   "match": "quests/talks/*.json",
+   "document": {
+    "required": [
+     "id",
+     "who",
+     "owner",
+     "nodes"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
+  {
    "id": "themes.quests.town_work",
    "match": "themes/*/quests/town_work.json",
    "collections": [
@@ -2306,6 +2347,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.quests.spots",
+   "match": "themes/*/quests/spots.json",
+   "collections": []
   },
   {
    "id": "quests.director",
@@ -2972,6 +3018,11 @@
    ]
   },
   {
+   "id": "themes.quests.matter_words",
+   "match": "themes/*/quests/matter_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.quests.nouns",
    "match": "themes/*/quests/nouns.json",
    "collections": [
@@ -3584,6 +3635,31 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_sounds",
+   "match": "themes/*/dungeons/boss_sounds.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.lord_tops",
+   "match": "dungeons/db/lord_tops.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []
@@ -3691,6 +3767,22 @@
    "collections": [
     {
      "path": "rhythms",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.composer",
+   "match": "themes/*/dungeons/composer.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.ideas",
+   "match": "themes/*/dungeons/ideas.json",
+   "collections": [
+    {
+     "path": "ideas",
      "kind": "map",
      "required": []
     }

@@ -324,7 +324,10 @@ def test_real_repo_passes_strict_audit() -> None:
     assert report["summary"]["checks_passed"] == 6
 
     checks_by_name = {c["name"]: c for c in report["checks"]}
-    assert checks_by_name["project_godot"]["details"]["main_scene"] == "res://scenes/launcher.tscn"
+    # the program's first scene is a page that stands while the launcher is read behind it, and puts it in (PERF, 295e8e7845)
+    assert checks_by_name["project_godot"]["details"]["main_scene"] == "res://scenes/first_page.tscn"
+    page = (REPO_ROOT / "game" / "scenes" / "first_page.gd").read_text(encoding="utf-8")
+    assert 'const LAUNCHER := "res://scenes/launcher.tscn"' in page
     assert checks_by_name["export_presets"]["details"]["architecture"] == "x86_64"
     assert "chronicle.gdextension" in checks_by_name["gdextensions"]["details"]["extensions"]
     assert len(checks_by_name["playable_scenes"]["details"]["scenes"]) == 7
@@ -774,7 +777,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
         "input=([1-9]\\d*)/\\1",
-        "prefs=46",
+        "prefs=47",
         "--quit-after",
         "valley",
         "inn",

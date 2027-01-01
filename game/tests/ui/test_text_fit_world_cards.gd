@@ -108,7 +108,7 @@ func _talk() -> void:
 		await h.fit("TD1 talk / %s" % pick, root_c)
 	h.ok(said.size() >= 2, "TD1 %d things said and answered" % said.size())
 	if talk.is_open():
-		var offer: Dictionary = _json("res://quests/data/orientation.json")["offer"]
+		var offer := _told()
 		var paths: Dictionary = _json("res://people/data/creator/lifepaths.json")
 		var menu: Array = []
 		for st: Dictionary in paths["stages"]:
@@ -295,9 +295,14 @@ func _open_cards() -> void:
 	h.ok(_cards >= 25, "TC2 %d cards stood open and were measured" % _cards)
 
 
+## Two paragraphs of the first line, as the journal keeps them one after the other: as long as the old road's card was.
+static func _told() -> Dictionary:
+	return {"body": WilkinLine.words("para.yes") + " " + WilkinLine.words("para.aldric")}
+
+
 ## The longest real words the game holds, all on one card; then the two planted faults.
 func _longest_card() -> void:
-	var offer: Dictionary = _json("res://quests/data/orientation.json")["offer"]
+	var offer := _told()
 	var stages: Array = _json("res://people/data/creator/lifepaths.json")["stages"]
 	var choices: Array = []
 	for o: Dictionary in stages[3]["options"]:
@@ -343,7 +348,11 @@ func _longest_card() -> void:
 
 func _road_choice() -> void:
 	var o := v.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
-	for row: Array in [["TR1 road choice", o.road_offer()], ["TR1 way to begin", _json("res://quests/data/orientation.json")["offer_ways"]["sandbox"]]]:
+	var rows: Array = [["TR1 the arrival's card", o.way_offer()], ["TR1 way to begin", _json("res://quests/data/orientation.json")["offer_ways"]["sandbox"]]]
+	var l := o.line()
+	for para: String in ["yes", "aldric", "gorm", "gorm_first", "gorm_no", "tally_after_no", "met_after_no", "tally", "tally_first", "met_first", "sent", "sergeant", "old_crag"]:      # what the first line tells him
+		rows.append(["TR1 told: " + para, {"title": l.say("wilkin.title"), "body": l.say("para." + para), "told": WilkinLine.words("go_on"), "told_hint": l.say("aim.aldric_night")}])
+	for row: Array in rows:
 		var offer: Dictionary = row[1]
 		if not h.ok(not offer.is_empty(), "%s: the journey has it to ask" % row[0]):
 			continue
