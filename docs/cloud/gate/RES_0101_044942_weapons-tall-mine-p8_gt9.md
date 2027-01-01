@@ -8,6 +8,8 @@ By the lead's word of 05:44 UTC taken over from GT6, who had not begun it.
 
 **In number:** without a view of its own 30 of 1238 ticks are not whole, 0.17 s on end at most; with one 43 of 1238, 0.22 s. TF1, TF3 and the planted TF4 are as they should be. Where the ticks are stands in the TFS lines; 737 and 775, at the end wall (-2, -5), come in both.
 
+The same on the joined tree: 917 and 740 ticks (0101_044948_weapons-tall-tip-p8_gt9).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 2ab072c6 | **FAIL** rc=2 | 44 | 3.6 | 0 |
