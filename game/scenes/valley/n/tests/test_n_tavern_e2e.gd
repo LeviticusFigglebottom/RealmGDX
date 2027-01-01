@@ -94,12 +94,15 @@ func _sing(id: String) -> bool:
 		return false
 	await _do("act:ballad")
 	if not await _do("song:" + id):
+		print("  '%s' is not to be sung: the card %s, the words '%s', a talk open %s, a card to read %s" % [id, LJ.card_ids(v), v.hud.prompt_text(), ValleyTalk.of(v).is_open(), ValleyOrientation.is_asking(v)])
 		return false
 	for _i in 900:
 		if not fam.set_playing():
 			break
 		await _frames(1)
 	await _frames(3)
+	if fam.set_playing() or not bool((fam.last_set.get("result", {}) as Dictionary).get("ok", false)):
+		print("  '%s' was not sung to its end: still playing %s, %s" % [id, fam.set_playing(), fam.last_set])
 	var ok := not fam.set_playing() and bool((fam.last_set.get("result", {}) as Dictionary).get("ok", false))
 	await _do("leave")
 	return ok
