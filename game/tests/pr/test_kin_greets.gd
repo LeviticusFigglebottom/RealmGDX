@@ -9,6 +9,8 @@ extends SceneTree
 ##   KG02 the card says his name, the caller's name and what is between them, and the first card of the journey named the
 ##        same person (a life with a lord over it: the one he is wed to, or whom his household owes)
 ##   KG03 the want can be met by what he has or can walk to, and is: coppers change hands, the caller and the town think better
+##        (A past made in the creator is with one of the walked town's own; KG02 to KG06 and KG09 are staged with a tie of the Chronicle, `_far`.)
+##   KG01 for a life taken over: nobody on the first evening, and on the evening after only the one he is wed to
 ##   KG04 it can be refused: worse thought of, nothing paid; the next evening the caller remembers, and it can be made good
 ##   KG05 put off or taken up, F5 and F9 keep it, and it can be finished after the load
 ##   KG06 the guided road's goal stays first; a word given has a goal line of its own where there is none
@@ -244,6 +246,9 @@ func _hailed() -> String:
 func _hello(label: String) -> void:
 	var j: Dictionary = v.session.journey
 	var key := String((j["opening"] as Dictionary).get("partner_key", ""))
+	if not OneVoice.held(v):
+		print("CHECK .... %s: he has no first worry, and hears at once what is between them" % label)
+		return
 	if key == OrientationLine.MARTA:
 		print("CHECK .... %s: his past is with Marta, who greets him in her own hall" % label)
 		return
@@ -320,20 +325,36 @@ func _go() -> void:
 ## A way to begin that takes a life over, or leaves the guided road to the player.
 func _life(way: String, sd: int) -> void:
 	if await _begin(sd, "", way):
+		if String(v.session.journey.get("kin", "")) == TownKin.WED_ONLY:
+			var none := await _wait_for_caller(17.05, 15.0)
+			u.check(none < 0.0 and _rec().is_empty(), "KG01 %s seed %d: a life taken over, and nobody calls on its first evening" % [way, sd], [none, _rec()])
+			if TownKin._wed_to(v.session).is_empty():
+				var still := await _wait_for_caller(17.05, 15.0)
+				u.check(still < 0.0 and _rec().is_empty(), "KG01 %s seed %d: wed to nobody here, and nobody comes the evening after" % [way, sd], [still, _rec()])
+				return
+			await _whole("%s seed %d, the evening after" % [way, sd], true)
+			return
 		if way == "guided":
 			await _hello("%s seed %d" % [way, sd])
+			_far()
 		await _whole("%s seed %d" % [way, sd], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
 	else:
 		u.check(false, "KG00 %s seed %d: the journey begins" % [way, sd], "")
 
 
-## The tie only the creator's fifth drive has.
-func _compass() -> void:
-	await _begin(11, "history_forged")
+## STAGED: his past is with somebody of the Chronicle and not with one of the walked town's own: who comes to him in the street then.
+func _far(bg: Dictionary = {}) -> void:
 	var j: Dictionary = v.session.journey
 	(TownLifeLog.of(v.session).slot(v.local_slot)["parts"] as Dictionary).erase(TownKin.PART)
 	j["kin"] = "due"
-	j["opening"] = JourneyStart_.resolve_opening_tie(v.session.chronicle, int(v.session.active_settlement_id), int(j["person_id"]), {"archetype": "nobody", "id": "nobody"})
+	j.erase("kin_hello")
+	j["opening"] = JourneyStart_.resolve_opening_tie(v.session.chronicle, int(v.session.active_settlement_id), int(j["person_id"]), j["background"] if bg.is_empty() else bg)
+
+
+## The tie only the creator's fifth drive has.
+func _compass() -> void:
+	await _begin(11, "history_forged")
+	_far({"archetype": "nobody", "id": "nobody"})
 	await _whole("the compass, seed 11")
 	var led: ItemLedger = v.session.m9_world.item_ledger
 	u.check(led.list_items(v.local_slot).any(func(it: ItemModel) -> bool: return it.base_id == "kit.compass"), "KG03 the compass is in his pack", "")
@@ -344,6 +365,7 @@ const JourneyStart_ := preload("res://scenes/valley/journey_start.gd")
 
 func _refusal() -> void:
 	await _begin(11, "culture_kin")
+	_far()
 	await _wait_for_caller()
 	await _hear()
 	var p0 := _purse()
@@ -370,20 +392,16 @@ func _refusal() -> void:
 	u.check(did and String(_rec()["state"]) == "done", "KG05 finished after the load", _rec())
 
 	await _begin(11, "", "guided")
-	await _hour(17.05)
-	LJ.stand(v, Vector3(4.9, 0, 9.0), Vector3.ZERO)
-	for _i in 4000:
-		await process_frame
-		if (v.get_node_or_null(KinCaller.NODE_NAME) as KinCaller) != null and (v.get_node(KinCaller.NODE_NAME) as KinCaller).state == "here":
-			break
+	_far()
+	await _hello("somebody of the Chronicle")
+	var fh := v.get_node("ValleyFirstHour") as ValleyFirstHour
 	var road := ValleyOrientation.of(v).goal_line()
+	var with_road := fh.goal()
+	await _wait_for_caller()
 	await _hear()
 	var ids2 := LJ.card_ids(v)
 	await _press("accept" if ids2.has("accept") else "later")
 	await _close()
-	var fh := v.get_node("ValleyFirstHour") as ValleyFirstHour
-	var with_road := fh.goal()
-	ValleyOrientation.of(v).choose("skip")
 	await _frames(10)
 	var alone := fh.goal()
 	u.check(road != "" and with_road == road, "KG06 the road's goal stays first", [road, with_road])
@@ -398,7 +416,7 @@ func _refusal() -> void:
 	var old := await _wait_for_caller(17.05, 15.0)
 	u.check(old < 0.0 and _rec().is_empty(), "KG07 an older save plays on without it", [old, _rec()])
 
-	v.session.journey["opening"] = {"kind": "debt_owed", "partner_id": 0, "partner_name": ""}
+	v.session.journey["opening"] = {"kind": "heirloom", "partner_id": 0, "partner_name": ""}
 	v.session.journey["kin"] = "due"
 	var in_s := await _wait_for_caller()
 	rec = _rec()

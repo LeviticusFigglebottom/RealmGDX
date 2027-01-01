@@ -5,8 +5,8 @@ extends SceneTree
 ## the words on his screen are read.
 ##   OW1  before the welcome, five spots: the words of one of them only
 ##   OW2  after a quick save and a quick load it is still that one (the pacing was forgotten by a load)
-##   OW3  after the welcome, and the gap, the next one comes up (the hound), and the story waits its own gap; the first
-##        one still answers, and so do his fellows (companions are one system)
+##   OW3  after the welcome, and the gap, the next one comes up (the hound); no great story stands there while Wilkin's matter is his;
+##        the first one still answers, and so do his fellows (companions are one system)
 ##   OW6  by day, until the welcome, the Flagon's door has one verb, "Enter", as far out as it speaks; from dusk or once he is
 ##        welcomed the bed is offered too
 ##   OW5  before the welcome he stops before a second companion: after a moment they answer, and passing by they still do not
@@ -92,7 +92,7 @@ func _verbs() -> Dictionary:
 		for d: float in [2.8, 2.4, 2.0, 1.4]:
 			var od: Vector3 = e["out_dir"]
 			LJ.stand(v, (e["door"] as Vector3) + od * d + Vector3(-od.z, 0.0, od.x) * side, e["door"])
-			for _i in 4:
+			for _i in 40:
 				await process_frame
 			var w := v.hud.prompt_text()
 			for verb: String in ["enter", "rest"]:
@@ -136,8 +136,9 @@ func _go() -> void:
 	var says := func(still: float, turn: float) -> bool:
 		_fh()._still_s = still
 		var t := _fh().pick(InteractPick.new(), [door], me, Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, deg_to_rad(turn)))
-		_fh().met = kept
+		_fh().met = kept.duplicate()
 		return not t.is_empty()
+	_fh().met = kept.duplicate()
 	var reads := [says.call(0.0, 0.0), says.call(2.0, 0.0), says.call(2.0, 30.0)]
 	ValleyFirstHour.planted_dumb_doors = true
 	reads.append(says.call(2.0, 0.0))
@@ -178,7 +179,7 @@ func _go() -> void:
 		if who.begins_with("story "):
 			story = who
 	var after := await _walk(["stray hound", story, String(up[0]) if not up.is_empty() else "barrel"])
-	_ok("OW3", story != "" and after == ["stray hound", up[0] if not up.is_empty() else ""], "then the next, and only the next; the first still answers", [after, _fh().met])
+	_ok("OW3", story == "" and after == ["stray hound", up[0] if not up.is_empty() else ""], "then the next, and only the next; the first still answers", [after, _fh().met])
 
 	ValleyFirstHour.planted_no_pacing = true
 	var all := await _walk()
