@@ -5,12 +5,16 @@ extends SceneTree
 ##        (SiteDungeonLint, SiteJudge)
 ##   LD3  no journey of the countries 0 to 2 is asked, and in a new one every other place comes out as it did, to the digest
 ##   LD4  GONE of the changed places are built and gone through in their voxels, lock by lock, to him
+##   LD6  the lords nobody can ever meet are named: LATENT and no other
+##   LD7  who holds a place is known before it is planned (SiteDungeonPlanner.holder_of), and a place whose kind's own lord is not of its
+##        people ends at the lord of those who hold it, where the data has one and he is not met already
 ##   LD5  planted: without the rule the lords come back
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_deal.gd [-- --worlds=N]
 
 const Play := preload("res://world/dungeons/tests/test_site_dungeon_play.gd")
 const WORLDS := 12
 const GONE := 5
+const LATENT := ["vault_warden"]      # theme-lint: ok (the id of a row; his places are still to be given him)
 
 var fails := 0
 var passes := 0
@@ -48,6 +52,8 @@ func _run() -> void:
 	var sent := 0
 	var gone := 0
 	var twice := [0, 0]
+	var guess: Array = []
+	var held := 0
 	for w in range(1, n + 1):
 		var now := roster(w, LordDeal.FROM)
 		LordDeal.planted_nobody = true
@@ -69,10 +75,18 @@ func _run() -> void:
 			for id3: String in (here[l3] as Array):      # of those who are met twice all but one must have had nobody else
 				var p3: Dictionary = now.plans_by_site_id[id3]
 				var left := LordDeal.others(String(p3.kind)).filter(func(x: String) -> bool: return not here.has(x))
-				if not left.is_empty() and String(p3.get("preset", "")) == "" and LordDeal.own_of(String(p3.kind)) == l3 and id3 != String(here[l3][0]) and not p3.has("other_lord") and _drawn(here[l3], now) > 1:
+				if not left.is_empty() and String(p3.get("preset", "")) == "" and id3 != String(here[l3][0]) and String(p3.kind) != LordHalls.HERS and not LordHalls.called(now.records_by_site_id[id3]) and _drawn(here[l3], now) > 1:
 					idle.append("world %d %s %s: %s, and %s was free" % [w, id3, p3.kind, l3, str(left)])
 		for id4: String in now.plans_by_site_id:
 			var p4: Dictionary = now.plans_by_site_id[id4]
+			if String(p4.get("preset", "")) == "":
+				if SiteDungeonPlanner.holder_of(now.records_by_site_id[id4]) != String(p4.faction):
+					guess.append("world %d %s: %s said, %s holds it" % [w, id4, SiteDungeonPlanner.holder_of(now.records_by_site_id[id4]), p4.faction])
+				var fit: Array = LordDeal.at_home(String(p4.kind), String(p4.faction))
+				if not fit.is_empty() and String(fit[0]) != LordDeal.own_of(String(p4.kind)) and not LordHalls.called(now.records_by_site_id[id4]):
+					held += int(fit.has(lord(p4)))
+					if not fit.has(lord(p4)) and not here.has(String(fit[0])):
+						guess.append("world %d %s %s held by %s ends at %s" % [w, id4, p4.kind, p4.faction, lord(p4)])
 			if not p4.has("other_lord"):
 				if String(p4.digest) != String((was.plans_by_site_id[id4] as Dictionary).digest):
 					moved.append("world %d %s" % [w, id4])
@@ -101,6 +115,8 @@ func _run() -> void:
 	_ok(wrong.is_empty() and sent > 0, "LD2 %d places have another lord: he is there, by his own card and with a way of his own to end it" % sent, str(wrong.slice(0, 4)))
 	_ok(moved.is_empty(), "LD3 no older journey and no other place of a new one changes", str(moved.slice(0, 6)))
 	_ok(shut.is_empty() and gone > 0, "LD4 %d of them can be gone through in their voxels to him" % gone, str(shut))
+	_ok(LordDeal.never_met() == LATENT, "LD6 nobody but %s waits in the data and can never be met" % str(LATENT), str(LordDeal.never_met()))
+	_ok(guess.is_empty() and held > 0, "LD7 %d places end at the lord of the people who hold them, not at their kind's" % held, str(guess.slice(0, 5)))
 	_ok(twice[0] >= n, "LD5 planted: without the rule the lords come back (%d times)" % twice[0])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)

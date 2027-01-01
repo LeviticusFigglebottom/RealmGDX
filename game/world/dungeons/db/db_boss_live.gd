@@ -591,6 +591,7 @@ func step() -> void:
 
 ## What a raised guard does to him (his row's `shield`): blow upon blow held by it, and he takes the stroke no guard holds; a guard
 ## he has broken he does not wait for.
+var fallen_card := ""                  # what was told when he fell
 var name_hold := false                 # the key is being held to speak his name (DbBarrow)
 var _held_in_row := 0
 var _follows := false
@@ -894,7 +895,7 @@ func _finish(_rec: Dictionary) -> void:
 	if _falling.is_empty():
 		_say(DbBossBook.line(card, "slain"))
 	if hosted:
-		_household_falls()
+		_household_falls()                    # (his own words say that they fall with him)
 	fall = LordFall.make(self)
 	if fall.begin(_rec, add_ids) > 0 and not hosted:
 		_say(DbBossBook.line(card, "fallen/people"))
@@ -905,8 +906,12 @@ func _finish(_rec: Dictionary) -> void:
 	_hear("slain")
 	var all := " ".join(PackedStringArray(_falling))
 	_falling = null
-	if all != "":
-		best.notice_alone.emit(all)
+	var got := DbBossEnd.relic_of(_session(), site_id)
+	var card_lines := [all, DbBossBook.line(card, "holds", {"relic": got.trim_suffix(" of " + String(card.place)).trim_suffix(" of the " + String(card.place))}) if got != "" else "", (sd as DbBarrow).what_now(_here_slot()) if hosted and sd is DbBarrow else ""]
+	card_lines = card_lines.filter(func(t: String) -> bool: return t != "")
+	if not card_lines.is_empty():
+		fallen_card = "\n".join(PackedStringArray(card_lines))      # he is down; what you hold; where to go now
+		best.notice_alone.emit(fallen_card)
 	_leave_trophy()
 
 
@@ -925,8 +930,6 @@ func _household_falls() -> void:
 			a.hold_t = 0.0
 			a.special = ""
 			n += 1
-	if n > 0:
-		_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("fall_with_him", "")))
 
 
 static func _bones_whole(rec: Dictionary) -> bool:
@@ -956,7 +959,10 @@ func _leave_trophy() -> void:
 		_trophy_rec = rec
 		_show_trophy()
 		_left_line = SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near))
-		_say(_left_line)
+		if hosted:
+			_left_line = ""                     # (the card of his fall has told it)
+		else:
+			_say(_left_line)
 
 
 ## The place built again after he was slain: SiteTrophy.with_alone had his body fielded so that his figure can show the
@@ -1571,7 +1577,7 @@ func _may_end(ending: String) -> bool:
 ## Thrown out of his guard: broken, parried, or between two parts of the fight.
 func stands_open() -> bool:
 	var rec := boss_rec()
-	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0
+	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and float(rec.reel_t) > 0.0 and (String(rec.reel_kind) == "staggered" or best.sim_time < turns_until)
 
 
 ## The phase from which an ending stands open in this hall; -1 where the hall says nothing.

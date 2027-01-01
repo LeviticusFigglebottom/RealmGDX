@@ -157,6 +157,20 @@ static func head(record: Dictionary) -> Dictionary:
 	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = entrance_of(TH, kind, String(record.poi))}
 
 
+## Who holds the place of `record`, by the draw `_draw` makes (the faction's id).
+static func holder_of(record: Dictionary) -> String:
+	var TH := theme_kinds()
+	if String(record.get("faction", "")) != "" and (TH.factions as Dictionary).has(String(record.faction)):
+		return String(record.faction)
+	var family := String(record.get("family", ""))
+	if family == "":
+		family = biome_family(String(record.biome))
+	var R := SiteRng.new(int(record.seed), 0x51D3)
+	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
+	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
+	return String(R.fork(K_FACTION).pick_w(((TH.kinds as Dictionary)[kind] as Dictionary).get("factions", {})))
+
+
 ## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
 static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, theme: Dictionary, again: int) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
