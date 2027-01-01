@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 8 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **19 pass, 9 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -73,6 +73,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_gt6_cost (where_the_time_goes) | 64174805 | **FAIL** rc=-6 | 710 | 5.6 | 1 |
 | test_gt6_cost (where_the_time_goes) | f6866677 | pass | 257 | 4.9 | 0 |
 | test_gt6_cost2 (by_kinds_of_node) | 64174805 | **FAIL** rc=-9 | 664 | 5.7 | 0 |
+| test_gt6_cost3 (inside_the_traps) | 64174805 | **FAIL** rc=-9 | 496 | 5.4 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -303,4 +304,62 @@ GT6 without hero_preview.gd (1 of them): 330.5 ms in place of 337.6
 GT6 without mouse_capture_owner.gd (1 of them): 227.4 ms in place of 248.5
 GT6 without pad_layer_router.gd (1 of them): 259.8 ms in place of 334.8
 GT6 at the end: engine says process 404.6 ms, physics 3.0 ms; 6085 physics steps in 2635 frames
+```
+
+**test_gt6_cost3 (inside_the_traps)** @ 64174805 (rc=-9, 496 s)
+```
+... last lines:
+GT6 turn 1, db_barrow_traps.gd: working 140.3 ms, standing 69.2 ms
+GT6 turn 2, db_barrow_traps.gd: working 124.9 ms, standing 199.5 ms
+GT6 turn 3, db_barrow_traps.gd: working 259.5 ms, standing 140.3 ms
+GT6 turn 4, db_barrow_traps.gd: working 221.7 ms, standing 213.0 ms
+GT6 turn 5, db_barrow_traps.gd: working 138.1 ms, standing 182.3 ms
+GT6 turn 0, realm_arrivals_view.gd: working 126.3 ms, standing 192.7 ms
+GT6 turn 1, realm_arrivals_view.gd: working 177.9 ms, standing 128.2 ms
+GT6 turn 2, realm_arrivals_view.gd: working 160.9 ms, standing 104.0 ms
+GT6 turn 3, realm_arrivals_view.gd: working 107.5 ms, standing 126.4 ms
+GT6 turn 4, realm_arrivals_view.gd: working 201.5 ms, standing 142.8 ms
+GT6 turn 5, realm_arrivals_view.gd: working 190.2 ms, standing 190.5 ms
+GT6 at the end: engine says process 696.0 ms, physics 2.1 ms; 3979 physics steps in 1969 frames
+```
+
+test_gt6_cost3 (inside_the_traps) @ 64174805, lines asked for:
+```
+GT6 frames 0 to 14: 20.6 ms each
+GT6 frames 15 to 29: 18.1 ms each
+GT6 frames 30 to 44: 18.4 ms each
+GT6 frames 45 to 59: 258.0 ms each
+GT6 frames 60 to 74: 252.6 ms each
+GT6 frames 75 to 89: 174.4 ms each
+GT6 frames 90 to 104: 133.7 ms each
+GT6 frames 105 to 119: 101.1 ms each
+GT6 slow now: engine says process 707.2 ms, physics 2.0 ms; 3288 physics steps in 1617 frames
+GT6 tweens 0; who waits for process_frame: 0, physics_frame: 0
+GT6 web web:0: spent false, burning false, burn_t <null>, left <null> of <null>, lit by <null>
+GT6 web web:1: spent false, burning false, burn_t <null>, left <null> of <null>, lit by <null>
+GT6 web web:2: spent false, burning false, burn_t <null>, left <null> of <null>, lit by <null>
+GT6 sprung []; drops 1; rows 0; he is down below: false
+GT6 lap 163.58 ms a frame :: outside _process
+GT6 lap 0.81 ms a frame :: T:before
+GT6 lap 0.23 ms a frame :: T:outside the arrivals
+GT6 lap 0.03 ms a frame :: T:arrivals _seek_player
+GT6 lap 0.01 ms a frame :: T:arrivals _move toll_keeper toll_keeper
+GT6 lap 0.02 ms a frame :: T:arrivals _draw and _solidify
+GT6 lap 0.05 ms a frame :: T:arrivals _move collector:36197 collector
+GT6 lap 0.01 ms a frame :: T:_as_saved
+GT6 lap 0.00 ms a frame :: T:_show_drop
+GT6 lap 0.04 ms a frame :: T:arrivals _sync
+GT6 turn 0, db_barrow_traps.gd: working 143.5 ms, standing 217.2 ms
+GT6 turn 1, db_barrow_traps.gd: working 140.3 ms, standing 69.2 ms
+GT6 turn 2, db_barrow_traps.gd: working 124.9 ms, standing 199.5 ms
+GT6 turn 3, db_barrow_traps.gd: working 259.5 ms, standing 140.3 ms
+GT6 turn 4, db_barrow_traps.gd: working 221.7 ms, standing 213.0 ms
+GT6 turn 5, db_barrow_traps.gd: working 138.1 ms, standing 182.3 ms
+GT6 turn 0, realm_arrivals_view.gd: working 126.3 ms, standing 192.7 ms
+GT6 turn 1, realm_arrivals_view.gd: working 177.9 ms, standing 128.2 ms
+GT6 turn 2, realm_arrivals_view.gd: working 160.9 ms, standing 104.0 ms
+GT6 turn 3, realm_arrivals_view.gd: working 107.5 ms, standing 126.4 ms
+GT6 turn 4, realm_arrivals_view.gd: working 201.5 ms, standing 142.8 ms
+GT6 turn 5, realm_arrivals_view.gd: working 190.2 ms, standing 190.5 ms
+GT6 at the end: engine says process 696.0 ms, physics 2.1 ms; 3979 physics steps in 1969 frames
 ```
