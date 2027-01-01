@@ -1,5 +1,5 @@
 # RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 12:25 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 12:30 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -9,6 +9,7 @@ PASS OG12 shepherd_hut: faces of footings that look out of the ground, by role: 
 FAIL OG12 waterhole: faces of footings that look out of the ground, by role: [{  }, {  }, { "soil": [1, (12.1, -2.9, 2.3)] }]; planted, without its floor: { "water": [31, (-8.7, -2.9, 0.1)], "stone": [37, (4.4, -2.9, 1.6)], "bone": [1, (10.8, -2.9, 5.7)], "bark": [34, (2.6, -2.9, 5.9)], "timber": [10, (4.1, -2.9, 8.400001)], "plank": [13, (8.7, -2.9, 9.3)] }
 PASS OG12 windmill: faces of footings that look out of the ground, by role: [{ "bark": [728, (-8.8, -2.9, -5.1)], "stone": [16, (6.4, -2.9, -0.3)], "plank": [6, (-8.6, -2.9, 5.1)], "canvas": [16, (3.6, -2.9, 5.1)], "timber": [2, (-1.8, -2.9, 6.7)] }, { "stone": [45, (-0.3, -2.9, -2.6)], "timber": [46, (0.6, -2.9, 0.1)], "plank": [26, (7.2, -2.9, -0.1)], "path": [9, (0.8, -2.9, 0.9)], "deadwood": [19, (-6.7, -2.9, 1.2)], "canvas": [4, (3.2, -2.9, 1.7)], "logwall": [1, (5.2, -2.9, 4.4)], "soil": [2, (5.4, -2.9, 5.3)] }, { "stone": [46, (-8.8, -2.9, -5.3)], "canvas": [7, (3.6, -2.9, 3.8)], "bone": [4, (8.1, -2.9, 4.6)], "accent": [2, (6.9, -2.9, 4.7)] }]
 ```
+**test_place_bodies, PB2 hillfort is the clock and not the place:** its size is within the bounds; one seed took 2533 ms to grow where 2500 are allowed, with other games beside it. The same row has come from other runners at 2519 to 2993 ms.
 
 ## Red
 - `test_own_ground` rc 1, 435 s, 0 SCRIPT ERROR, peak 3805 MB, 1 beside at start
