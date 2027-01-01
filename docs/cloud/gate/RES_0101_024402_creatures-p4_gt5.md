@@ -1,4 +1,4 @@
-# Result 0101_024402_creatures-p4_gt5 (partial, 16:53 UTC, by GT5; 5 of 7)
+# Result 0101_024402_creatures-p4_gt5 (partial, 16:57 UTC, by GT5; 6 of 7)
 - taken by GT5, 2027-01-01 16:44 UTC
 - branch: claude/prod-creatures-procession-p4 @ ec2284f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,13 +9,19 @@
 | test_monster_forms | PASS | 60 | 3.4 | 0 | 0 |
 | test_boss_signs | PASS | 59 | 3.4 | 0 | 0 |
 | test_every_script_loads | PASS | 205 | 3.5 | 0 | 0 |
+| test_lord_bodies | **red** (exit 1) | 229 | 3.5 | 0 | 0 |
 
-Still to come: test_lord_bodies, test_lord_strokes
+Still to come: test_lord_strokes
 
 ### test_db_boss_bodies: failing lines
 ```
   [FAIL] [BB7] 23 bodies named, gone: ["boss_blight_source: no bake"]
 SUMMARY: 22/23 PASS, 1 FAIL
+```
+
+### test_lord_bodies: failing lines
+```
+  [FAIL] NAMED :: every lord has the body he is given - 23 named; gone: ["boss_blight_source: no bake"]
 ```
 
 ## Notes
