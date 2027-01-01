@@ -211,6 +211,21 @@ func _test_rig_actor_combat_and_movement() -> void:
 	a.landing_impact = 0.3
 	a.noise.emit(&"land", a.global_position)
 	_check(bridge.event_log().size() == 1, "actor.a_fall_is_heard", "count=%d" % bridge.event_log().size())
+	# In the saddle his legs go with the horse and make no steps (until 1 January they did, on boards: he sits high over the ground).
+	var horse := Node3D.new()
+	root.add_child(horse)
+	var own := {}
+	for ridden: bool in [false, true]:
+		a.carrier = horse if ridden else null
+		bridge.clear_event_log()
+		for _f in 6:
+			a.anim.speed = 3.0
+			a.anim.phase += PI
+			bridge.tick(1.0 / 60.0)
+		own[ridden] = _find_receipts(bridge.event_log(), &"footstep").size()
+	a.carrier = null
+	horse.queue_free()
+	_check(a.is_on_floor() and int(own[false]) >= 5 and int(own[true]) == 0, "actor.a_rider_takes_no_steps", "on foot %d, in the saddle %d" % [own[false], own[true]])
 	_rec("actor_steps_cue", String(steps[0]["resolved_name"]) if not steps.is_empty() else "none")
 
 	# Whoever walks at a man steps round him: he ends beside him, and a guard covers 60 degrees to either side. Beside him the blow

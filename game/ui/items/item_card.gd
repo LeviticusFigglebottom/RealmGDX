@@ -13,16 +13,20 @@ const BY_HAND := {"sew": "items.item_card.sewn_by_hand", "carve": "items.item_ca
 const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.item_card.plain_work", "fine": "items.item_card.fine_work", "masterwork": "items.item_card.a_masters_work"}
 
 
-## opts: {rival: ItemModel (what is worn in its place), count, price: String, note: String, slot: int}
+## opts: {rival: ItemModel (what is worn in its place), count, price: String, why: String (the price in a line), note: String, slot: int}
 static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> void:
 	var slot := int(opts.get("slot", 0))
+	var top: VBoxContainer = opts.get("head", box)      # the name and the price may stand beside a picture
 	var head := Page.line(GearCatalog.title(it) + (" (%d)" % int(opts["count"]) if int(opts.get("count", 1)) > 1 else ""), "HeadingLabel")
 	head.name = "CardItemTitle"
-	box.add_child(head)
-	box.add_child(Page.line(kind_line(it), "SubtitleLabel"))
+	top.add_child(head)
+	top.add_child(Page.line(kind_line(it), "SubtitleLabel"))
 	if String(opts.get("price", "")) != "":
-		box.add_child(Page.line(String(opts["price"])))
-	box.add_child(HSeparator.new())
+		top.add_child(Page.line(String(opts["price"])))
+	if String(opts.get("why", "")) != "":
+		top.add_child(Page.line(String(opts["why"]), "SubtitleLabel"))
+	if top == box:
+		box.add_child(HSeparator.new())
 	var rival: ItemModel = opts.get("rival", null)
 	var other := {}
 	if rival != null and rival != it and GearCatalog.kind(rival) == GearCatalog.kind(it):
@@ -65,10 +69,16 @@ static func work_words(s: String) -> String:
 	return line.substr(0, 1).to_upper() + line.substr(1)
 
 
+static var planted_wide := false      # tests only: as it was
+
+
 static func _cell(text: String, grow: bool, small := false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if grow else Control.SIZE_SHRINK_END
+	if grow and not planted_wide:         # the words give way, not the page: a card as wide as its longest line pushed the list beside it about
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(84, 0)
 	if small:
 		l.theme_type_variation = &"SubtitleLabel"
 		l.custom_minimum_size = Vector2(64, 0)
