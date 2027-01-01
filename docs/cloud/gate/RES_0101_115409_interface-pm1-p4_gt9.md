@@ -8,6 +8,8 @@
 
 **test_sk_sheet_live: SHL1 is green, then the test breaks off at line 117 (SCRIPT ERROR) and only waits, so my runner stopped it.** `last` is null: the last child of `RightBox` is no Label (a button row, a container or an empty page), so the cast fails. That line is new in afaa8731. **The keys had not opened the skill** (test_sk_sheet_live_gt9): the first ui_down goes from `HeroFigure` to `Skill_riding`, and 29 more stay there; `Skill_blade` never has the focus, the page is still `overview` and the right side is empty. 1fe3c3e5 mends the cast (the last child may be a row of buttons), but not this, so SHL2 is likely red there too; whether the arrow up reaches the blade from there, a probe on 1fe3c3e5 prints (RES_0101_124738).
 
+**test_ten_screens_host, one check of 20 (SKIN, all skins): a name, not a skin** (test_ten_screens_host_gt9 prints each condition). Skin, order, keys, theme and uprightness hold everywhere; only `get_tab_button_texts()` differs from what it was at the start: there the Companions button has the text "", and from the moment the Character page has been shown once it is "Companions". `get_tab_button(&"companions")` gives the leaf button since afaa8731, and that one seems to get its words only when the leaves of its page are laid out (read from the code, not traced). So the test compares with a start at which one name was still missing. Two cures: the leaf button has its words from the building of the host, or the test opens the Character page once before it takes `base_labels`. The first also serves whoever asks the host for its names before that page was open.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | afaa8731 | pass | 142 | 3.7 | 0 |
