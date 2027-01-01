@@ -12,6 +12,10 @@
 
 The eight DEATH rows and "the heir, the lineage, the children and the pet" are the known camp: he stands there and does not fall (GT6, RES_0101_022200). "The family's records come back the same" is new against ea4e952d, not against older runs in which he did not fall either (b4500646, 8d9df6db): before the save there are two children, after it one.
 
+**test_talk_menu, two things:**
+- **MU21 "whoever is married": the game's half is green** (her house on the first page, awake and asleep), **the planted half does not bite.** The rows `stake:x` and `stake:y`, meant to push "Our family" off, stand on none of the four pages: `_holds` drops a stake row unless `_at_stake` knows it, and these two are made up. So one matter, a horse and a bed are all that stands before it, and it fits though it is put behind. Two stakes that count, or two more matters or hearts, would make the plant bite.
+- **Three SCRIPT ERRORs in the Flagon's room** (part MU11; `age_band`, `npc` and `role` on an empty Dictionary; dialogue_service.gd 250 and 557, dialogue_panel.gd 622): a talk was opened with somebody of whom `c.speaker` is empty. There were none in my runs on 471c8096 and 5c9bd12e, and from 5c9bd12e to here only talk_menu.gd, its table and its test changed, none of which fills `c.speaker`. So probably chance (who sat there), but it is the game's own path, not the test's. Not traced.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family | b55b5ee0 | **NOT RUN** | 0 |  | 0 |
