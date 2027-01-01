@@ -88,13 +88,15 @@ def run(j):
                     time.sleep(2)
                     try: q=[x.split() for x in subprocess.run(['ps','-o','pid=,rss=','--sid',str(pr.pid)],capture_output=True,text=True).stdout.splitlines()]; pids|={x[0] for x in q}; peak=max(peak,sum(int(x[1]) for x in q))
                     except Exception: pass
+                    # a script error in _run leaves the game standing for ever: 8 minutes without a line after one, and it is ended
+                    if time.time()-os.path.getmtime(out)>480 and pr.poll() is None and scripterr(out): res['stood']=True; os.killpg(pr.pid,signal.SIGKILL); pr.wait(); break
                     if time.time()-t>to and pr.poll() is None: cut=True; os.killpg(pr.pid,signal.SIGKILL); pr.wait(); break
             if pr.returncode==0 or peak>2.5e6: learn(j['suite'],peak/1e6)
             if pr.returncode!=0 and not cut and (oomkilled()-o0)&pids and tries.get(j['id'],0)<2:
                 tries[j['id']]=tries.get(j['id'],0)+1; learn(j['suite'],peak/1e6+1.5); shutil.rmtree(xdg,ignore_errors=True)
                 with lk: running.pop(j['id'],None)
                 log('OOM during',j['id'],'rc',pr.returncode,'- run again'); return
-            rc=pr.returncode
+            rc=98 if res.get('stood') else pr.returncode
             if rc==0 and scripterr(out): rc=99     # a SCRIPT ERROR counts as red, as in the CI
             res.update(rc=rc,secs=round(time.time()-t),cut=cut,peak=round(peak/1e6,1),log=out)
         shutil.rmtree(xdg,ignore_errors=True)
@@ -105,8 +107,9 @@ def run(j):
     if res['rc'] not in (0,-1,-2) and j.get('chain'):      # red: once more alone-ish, then on the base, to say whose it is
         k=dict(j); step=k['chain'][0]; k['chain']=k['chain'][1:]
         if step=='again': k['tag']='once more'
+        elif step=='before': k['tag']='REALM_TEST_AS_BEFORE=1'; k['env']=';'.join(x for x in (k.get('env',''),'REALM_TEST_AS_BEFORE=1') if x)
         else: k['commit']=step; k['tag']='base'
-        k['prio']=4; k['id']='|'.join([k['req'],k['commit'][:8],k['suite'],k.get('args',''),k['tag']])
+        k['prio']=1 if step=='before' else 4; k['id']='|'.join([k['req'],k['commit'][:8],k['suite'],k.get('args',''),k['tag']])
         with lk:
             with open(H+'/jobs.jsonl','a') as f: f.write(json.dumps(k)+'\n')
     try: render(j['req'])
@@ -122,7 +125,7 @@ def render(req):
     done=[j for j in js if j['id'] in rs]; todo=len(js)-len(done)
     f=HUB+'/docs/cloud/gate/RES_%s.md'%req
     base=H+'/state/base_'+req+'.md'          # what another session had written: kept
-    head=open(base).read().rstrip()+'\n\n---\n\n## Carried on by the new GT10 session, %s\n'%js[0].get('since','') if os.path.exists(base) else '# Result %s (%s, by GT10)\n'%(req,'part, %d to come'%todo if todo else 'complete')
+    head=open(base).read().rstrip()+'\n\n---\n\n## Carried on by the new GT10 session, %s\n'%js[0].get('since','') if os.path.exists(base) else '# Result %s (%s, by GT10)\n'%(req,'part, %d to come'%todo if todo else 'FINAL, complete')
     red=[j for j in done if rs[j['id']]['rc'] not in (0,-2)]; miss=[j for j in done if rs[j['id']]['rc']==-2]
     se=0; rows=[]; blocks=[]; leaks=0; rowfile=[]
     for j in done:
@@ -130,7 +133,7 @@ def render(req):
         n=sum('SCRIPT ERROR' in l and not re.search(r'\b(0|no) SCRIPT ERROR|\[PASS\]',l) for l in L); se+=n
         k=[l for l in L if re.search(r'ObjectDB instances (were )?leaked|orphan|resources still in use',l,re.I)]; leaks+=len(k)
         nm=j['suite']+(' -- '+j['args'] if j.get('args') else '')+(' (%s)'%j['tag'] if j.get('tag') else '')+(' [--fixed-fps %s]'%r['fps'] if r.get('fps') else '')
-        v=('pass' if not re.search(r'REGION=0|parent|only_|waits|copy',str(j.get('tag',''))) else '(green so; no row for seen.py)') if r['rc']==0 else ('**CUT at %d s**'%r['secs'] if r.get('cut') else ('**NOT RUN**' if r['rc'] in(-1,-2) else '**FAIL** rc=%d'%r['rc']))
+        v=('pass' if not re.search(r'REGION=0|parent|only_|waits|copy',str(j.get('tag',''))) else '(green so; no row for seen.py)') if r['rc']==0 else ('**CUT at %d s**'%r['secs'] if r.get('cut') else ('**NOT RUN**' if r['rc'] in(-1,-2) else ('**FAIL**, a script error left it standing; ended by the runner' if r['rc']==98 else '**FAIL** rc=%d'%r['rc'])))
         rows.append('| %s | %s | %s | %d | %s | %d |'%(nm,j['commit'][:8],v,r['secs'],r.get('peak',''),n))
         if r['rc']!=0:
             if r.get('err'): b=[r['err']]
@@ -147,7 +150,7 @@ def render(req):
     if os.path.exists(H+'/notes/%s.md'%req): note=open(H+'/notes/%s.md'%req).read().rstrip()+'\n\n'
     b0=js[0]
     s=head+'- branch: %s @ %s; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly\n'%(b0['branch'],b0['commit'][:8])
-    F=[j for j in done if j.get('tag') not in('once more','base') and 'probe' not in str(j.get('tag'))]; fr=[j for j in F if rs[j['id']]['rc'] not in(0,-2)]
+    F=[j for j in done if j.get('tag') not in('once more','base','REALM_TEST_AS_BEFORE=1') and 'probe' not in str(j.get('tag'))]; fr=[j for j in F if rs[j['id']]['rc'] not in(0,-2)]
     s+='- **%d suites green, %d red at the first run, %d runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: %d; leak or orphan lines: %d\n\n%s'%(len([j for j in F if rs[j['id']]['rc']==0]),len(fr),todo,se,leaks,('%d name(s) not on the commit asked, not run.\n\n'%len(miss) if miss else '')+note)
     s+='| suite | commit | verdict | s | peak GB | SCRIPT ERROR |\n|---|---|---|---|---|---|\n'+'\n'.join(rows)+'\n\n'+'\n'.join(blocks)
     with lk: open(f,'w').write(s)
@@ -190,7 +193,7 @@ def main():
                     if n>=MAXJ: break
                     if n>0 and (used+need(j)>MEM or availgb()<need(j)+0.7):
                         if j.get('prio',5)<=0: break       # what is wanted at once keeps the room that comes free
-                        if time.time()-skipped.setdefault(j["id"],time.time())>3600: break   # a big one is not starved by small ones
+                        if time.time()-skipped.setdefault(j["id"],time.time())>14400: break   # a big one is not starved by small ones
                         continue
                     if j['commit'] in prepping or os.path.exists(H+'/state/prepping_'+j['commit'][:8]):
                         if j.get('prio',5)<=0: break

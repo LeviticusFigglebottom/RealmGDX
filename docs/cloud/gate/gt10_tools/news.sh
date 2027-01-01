@@ -13,14 +13,14 @@ while [ $(date +%s) -lt $END ]; do
        *) out+="CHANGED $f"$'\n';; esac
     done < <(echo "$T" | grep -E 'REQ_|QUEUE.md|INBOX_GT10')
   else echo "$(date -u) fetch failed" >> logs/news.log; fi
-  V=$(./verdicts.py | grep -vxFf state/reds.seen); [ -n "$V" ] && { out+="REDS SETTLED: $V"$'\n'; echo "$V" >> state/reds.seen; }
-  N=$(python3 round2.py 20); [ -n "$N" ] && ! grep -qxF "$(echo "$N" | sed -E "s/ [0-9]+ min,//" | md5sum)" state/r2 2>/dev/null && { echo "$N" | sed -E "s/ [0-9]+ min,//" | md5sum >> state/r2; out+="ROUND2 $(echo "$N" | sed -E 's/ [0-9]+ min,//')"$'\n'; }
+  V=$(./verdicts.py | grep -vxFf state/reds.seen); [ $(echo "$V" | grep -c .) -ge 3 ] && { out+="REDS SETTLED: $V"$'\n'; echo "$V" >> state/reds.seen; }
+  N=""; [ -n "$N" ] && ! grep -qxF "$(echo "$N" | sed -E "s/ [0-9]+ min,//" | md5sum)" state/r2 2>/dev/null && { echo "$N" | sed -E "s/ [0-9]+ min,//" | md5sum >> state/r2; out+="ROUND2 $(echo "$N" | sed -E 's/ [0-9]+ min,//')"$'\n'; }
   W=$(python3 -c "
 import json;d={json.loads(l)['id'] for l in open('results.jsonl')};print(sum(json.loads(l)['id'] not in d for l in open('jobs.jsonl')))")
-  if [ $W -le 8 ]; then O=$(python3 round2.py 0 all | sed -E 's/ [0-9]+ min,//'); h=$(echo "$O" | md5sum)
+  if [ $W -le 6 ]; then O=$(python3 round2.py 0 all | sed -E 's/ [0-9]+ min,//'); h=$(echo "$O" | md5sum)
     [ -n "$O" ] && ! grep -qxF "$h" state/open_seen 2>/dev/null && { echo "$h" >> state/open_seen; out+="OPEN: $O"$'\n'; }; fi
   if [ $W -eq 0 ]; then [ -f state/idle ] || { touch state/idle; out+="NOTHING LEFT TO RUN"$'\n'; }; else rm -f state/idle; fi
-  pgrep -f 'runner.py$' >/dev/null || out+="RUNNER IS DOWN"$'\n'
+  [ ! -f state/ready_d5184c24 ] || pgrep -f "runner.py$" >/dev/null || out+="RUNNER IS DOWN"$'\n'
   tail -n 3 logs/runner.log | grep -q 'PUSH FAILED' && out+="PUSH FAILED"$'\n'
   [ -n "$out" ] && { date -u; echo "$out"; exit 0; }
   sleep 180

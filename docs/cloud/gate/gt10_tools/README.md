@@ -20,3 +20,9 @@ it in the background), `verdicts.py` (a red with its repeat and its base run), `
 has named, newest of each lane), `open_core.py` (rows of a full batch without a verdict), `grab.sh REQ suites...` (name and enter),
 `reds.sh [minutes]`. A red queues its own repeat and base run (`CHAIN` of `add.py`); a new tree is seeded from the first one, so its
 import takes two minutes. The runner's budget is 12.3 GB: at 12.8 the kernel killed two games.
+
+Added on 31 December and 1 January: `go.sh DIR REQ PRIO suites...` (moves a free tree to the request's commit, names the suites and
+enters them; `probe_` and `table_` scripts are printed whole and not repeated), `claim.sh` (the same for a commit given by hand),
+`st.sh` and `look2.sh` (what ran, what is red, what is new). `runner.py`: a game that prints nothing for 8 minutes after a SCRIPT
+ERROR is ended (rc 98); `CHAIN=before` repeats a red with REALM_TEST_AS_BEFORE=1; finished pages say FINAL. `round2.py` leaves out
+what its lane has withdrawn. data_tools needs scipy: `python3 -m pip install scipy`. Read a request to its end before naming it.
