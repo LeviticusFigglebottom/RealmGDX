@@ -4,6 +4,7 @@
 **Part two is played on cbfbd58e7c: `qa/AUDIT_15.md`,** pictures `qa/look15/` (software renderer, NOT GPU-verified). Somebody who does not follow the line (worlds 1, 2; world 3 begun), three existing lives (world 1), trade and bed by mouse, the first line from the barrow to its end. No error of the game.
 **First of all:** in the barrow the goal line vanishes and the compass leads out, away from the boy. Letters with QUESTS, INTERFACE, WE, PEOPLE, LEAD.
 **Second of all:** the card of a new errand shows raw names, "Take {wendel_marsh}'s count to {rowan_ash}"; all 15 objectives of `errands.json` have braces (QUESTS, point 18).
+**07:15 UTC: a first look at 9c5667d79d:** both are cured there, and the first line goes from arrival to end (AUDIT_15, section 8; branch `claude/cloud-qa-p4e`, use this one now).
 **Blocked, and by what:** the AFTER waits for Z's sha in INBOX_QA (QUESTS' READY, PEOPLE's menu, ROOMS' walls). The Howe of world 2 waits for DB (the tool is held at a chest).
 **Taken back:** "the crag is lost every time" (only behind the guard).
 **Next, in this order:** (1) the AFTER, both parts, on the sha Z writes to INBOX_QA when QUESTS' READY, PEOPLE's menu, ROOMS' walls and T's mare are in, and no earlier; count Marta's rows again. (2) The first line without help from arrival to end, the refusal, the sergeant. (3) The Howe in world 2. (4) Servant and merchant beyond five minutes.

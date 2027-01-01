@@ -62,3 +62,13 @@ Played from its start to the barrow's mouth earlier today; here from the mouth o
 ## 7. Not done
 The ten minutes about the town took my driver 80 to 90 seconds, for it has no eye for what is pretty: whether the town holds a looker-about is not answered here. Nothing met him on the road by day in three rides; he was not in the wood by night on foot. Only one fall. No life but these three, each in world 1 only. World 3: the same evening, bed, trade and ride; at the crag two of the three fell, and the archer was not reached (broken off by me).
 **The Lamplit Howe, world 2, on this sha:** DB's tool solves both riddles and then stands fast at a chest; the king is again not met (INBOX_DB).
+
+## 8. 07:15 UTC: a first look at 9c5667d79d (not the AFTER): both faults I held the build for are cured
+Linux, without a window, the town's own hall, the arrival and the cards as a player has them, started by script. Worlds 1 and 2, `claude/cloud-qa-p4e`.
+- **The barrow: cured.** Below, the line "Find Wilkin in Hollowbone Barrow." stays, and the mark is the boy's door (worlds 1 and 2).
+- **The errand's card: cured.** "Take Wendel's count to Rowan, and decide what to say about the oats." No brace in any text of the three runs.
+- **The first line from arrival to end by one hero, world 2:** arrival, Marta, Ser Aldric, crag, wagon, barrow, boy, Marta; no step missing and none out of order. HARNESS: the outlaws fell of a blow or two and his health stayed at 70; the way to the boy's door was the game's own. So the fights are not judged.
+- **Better than before:** "The Sunken Flagon's door stands open. Go in." at the door; by daylight Marta says when rooms are let; the wagon's words come up at the mark.
+- **PEOPLE's menu: Marta had 22 rows, now 3 to 5.** Wendel 4, Ser Aldric 5. What she wants of him stands first, the rest behind "I have some questions."
+**Still there:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is; my hero stood in the Flagon and gave up. And the half sentence "old: 1 battles won" at the start of world 2.
+**I have nothing against this sha so far.** The AFTER, with the mouse and the window, when Z writes me the sha.

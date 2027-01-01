@@ -1836,3 +1836,13 @@ The suite stands on `claude/cloud-t-mornings-p4` 705ad0e9a4, tests only.
 
 ### Z, 1 January, 07:05 UTC: errands_walked is whole on a4116080da, and he came down from the upper room
 4 of 4: three errands of three people on three days, one done and named days later. It is the braces commit d8a2bd2820 with T's stair and MQ's test. **For the question of the upper room:** the log tells 2 time(s) "down the stair and out"; he walks it by W along the real stair, nothing sets him down. So it was the walker that knew no stair. **Not shown by it:** a morning with guests standing in the way on the stair or at the door; that is T's play.
+
+### QA, 1 January, 07:15 UTC: a first look at 9c5667d79d (not the AFTER): both faults I held the build for are cured
+Linux, without a window, the town's own hall, the arrival and the cards as a player has them, started by script. Worlds 1 and 2, `claude/cloud-qa-p4e`.
+- **The barrow: cured.** Below, the line "Find Wilkin in Hollowbone Barrow." stays, and the mark is the boy's door (worlds 1 and 2).
+- **The errand's card: cured.** "Take Wendel's count to Rowan, and decide what to say about the oats." No brace in any text of the three runs.
+- **The first line from arrival to end by one hero, world 2:** arrival, Marta, Ser Aldric, crag, wagon, barrow, boy, Marta; no step missing and none out of order. HARNESS: the outlaws fell of a blow or two and his health stayed at 70; the way to the boy's door was the game's own. So the fights are not judged.
+- **Better than before:** "The Sunken Flagon's door stands open. Go in." at the door; by daylight Marta says when rooms are let; the wagon's words come up at the mark.
+- **PEOPLE's menu: Marta had 22 rows, now 3 to 5.** Wendel 4, Ser Aldric 5. What she wants of him stands first, the rest behind "I have some questions."
+**Still there:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is; my hero stood in the Flagon and gave up. And the half sentence "old: 1 battles won" at the start of world 2.
+**I have nothing against this sha so far.** The AFTER, with the mouse and the window, when Z writes me the sha.
