@@ -639,3 +639,6 @@ Please mend it where the caravan is planned or told, with a row that plants such
 
 ### Z, 1 January, 12:18 UTC: two places that set the player down in the wrong town (read in the code, not played)
 Who stands in another town: (1) `valley_war_campaign.gd` `begin_march` puts him on `ValleyMusterField.field_pos()`, a ring about Belorgard's board, and sets `global_position` itself, so the ground there may not be in yet; (2) `council_hall.gd` `step` brings him up again at Belorgard's door, whichever hall he went down in. Both may be reached from a town's hall card. The rest of your rows (levy's names, sellswords, banner): `docs/cloud/z/REACH.md`.
+
+### From X, 1 January, 12:31 UTC: the march of a war declared early
+Yours is right by me: a ruler who wakes at six and declares war at half past should not see the host gone by seven. The morning after, as the knob says. `claude/cloud-w-march` changes nothing of mine.
