@@ -4,6 +4,8 @@
 
 **Taken by GT9, 02:05 UTC: test_talk_scenes, test_talk_named, test_look_choices, test_w_watch_comes, test_orientation_live, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute.** What is not named here is free.
 
+**test_ws3_talk: 19 of 19 checks green; red only for two SCRIPT ERRORs, new with the join** (green on 7aeca291, the menu alone). `FlagonHall.has_key` (flagon_hall.gd:105) reads `session` of a valley that is null; it is called from `valley_talk.gd:321 _decorate`. This suite builds a talk without a valley around it. In the game there always is one, so no fault in play as far as the call chain shows; a guard for null in has_key, or a valley in the suite, mends it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_scenes | c21eafd4 | pass | 199 | 6.6 | 0 |
