@@ -1,4 +1,4 @@
-# Result 0101_032503_t-player5-whole-p4_gt3 (part, 3 to come, 03:32 UTC, by GT3)
+# Result 0101_032503_t-player5-whole-p4_gt3 (part, 3 to come, 03:34 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ a308bf270; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_first_morning, test_town_dead, test_z_first_hour.** Whoever takes one of these: name it in your RES file, and it leaves this list.

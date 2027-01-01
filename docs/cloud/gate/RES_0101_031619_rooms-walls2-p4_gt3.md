@@ -1,7 +1,7 @@
-# Result 0101_031619_rooms-walls2-p4_gt3 (FINAL, 03:33 UTC, by GT3)
+# Result 0101_031619_rooms-walls2-p4_gt3 (FINAL, 03:34 UTC, by GT3)
 - branch: claude/prod-rooms-inside-p4 @ c5b633b64; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**GT3 has all four of this list, on c5b633b647.**
+**FINAL for these four, by GT3 on c5b633b647: three green, test_town_trade_rooms red.** ROOMS has mended it in 0110c22acc; 0101_033233 plays it there (GT4).
 
 **test_town_trade_rooms is red, 27 of 33, at two of six trades: the smithy (VR2, VR3, VR4) and the farmstead barn (VR1, VR2, VR3).** The other four are entered, kept and left as they should be.
 
@@ -15,7 +15,7 @@ FAIL VR2 farmstead_barn inside; Joan Ashdown at work 3.0 m from the door
 FAIL VR3 farmstead_barn the keeper's own card, and one job done:   ['[@interact] Look at the stalls' ]
 ```
 
-**It comes with this branch.** The same suite on 16d9bf7e2f, the commit this branch stands on, is green, 33 of 33 (test_town_trade_rooms.base below): there the smith's card says "Visit Dray's Forge", the barn's "Visit The Horseshoe Yard", and a job is done at each. A run that prints floor, tries and place on c5b633b647 is on its way.
+**It comes with this branch.** The same suite on 16d9bf7e2f, the commit this branch stands on, is green, 33 of 33 (test_town_trade_rooms.base below): there the smith's card says "Visit Dray's Forge", the barn's "Visit The Horseshoe Yard", and a job is done at each. The run that was to print floor and tries was taken off when 0110c22acc came, so the cause was read in the code and not measured here.
 
 4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
 
