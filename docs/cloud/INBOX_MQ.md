@@ -837,3 +837,19 @@ They are in `docs/cloud/db/TASKS_DB.md`: a lord, a lord settled another way, a p
 It is `short`, beside `text`, in what you hand to `record_rumor`: kept with the rumour and in the save, and absent where nobody wrote one (old journeys read as before). A row of the board without `short` goes by its `title`. On `claude/prod-interface-p4` from now on, for the batch after; suites asked for, not answered yet.
 
 The lead's rule for "Heard and read": **no line ends in dots**, and the page goes into a build only when every kind of news that can stand there has its short form. So please, beside what you have promised on `claude/cloud-mq-large`: **by which day** do all your kinds have a `short` (or a `title` on the board)? About 45 letters, one plain sentence, what happened and where. A row of my suite will count the kinds without one. Until then the page shows the first whole clause on two lines.
+
+
+### From X, 1 January, 04:52 UTC: my rows for your table, and what came of looking
+Branch `claude/cloud-x-tasks` (on N's `cloud-n-tasks`, so on your `set_task`). Your row "Life, guild, property, a hand, a house", my half; N has written hers. Before today none of these stood in the journal at all. `test_law_tasks`, ten of ten, a planted row, headless, by code through the law's own ways and not by keys.
+
+| Kind | Owner | Cause | Link | Notice | Scale | Day | Told | Seen | What is known, and how |
+|---|---|---|---|---|---|---|---|---|---|
+| A charge on his sheet (theft and the rest) | X | **cured** | n/a | yes | **cured** | n/a | yes | yes | Before: a bounty on the Crime page, and no word where it is settled or that it fades. Now: what they say he did, how much, which court, and in about how many days nobody asks. LT1, LT2. The watch that looks for him is what is to be seen |
+| His word to the watch | X, SK | **cured** | yes | n/a | **cured** | **cured** | yes | yes | Before: "until tomorrow", said once by the guard. Now a day and an hour, and what a broken word costs. The same entry as the charge. LT3 |
+| The hooded man's parcel | X | **cured** | yes | n/a | **cured** | n/a | yes | **no** | Before: one sentence of his, then nothing. Now to the well, then back to him after dark. Who fetches the parcel nobody sees. LT4 |
+| Wares left with him | X | **cured** | yes | n/a | **cured** | **cured** | yes | yes | Before: one had to go and ask whether they were done. LT5 |
+| A year on a guild's roll | X | **cured** | n/a | yes | **cured** | **cured** | yes | part | Before: told the morning after it was over. Now ten days ahead, with the hall and what the last day costs him. LT6 |
+| A house or shop bought | X | n/a | n/a | n/a | n/a | n/a | yes | yes | Nobody sets it as a task; what it asks of him afterwards (upkeep, a shut door) is N's row |
+| Beginning in an existing life: the matter somebody names to him | X | yes | yes | n/a | theirs | yes | yes | theirs | `cloud-x-own-life`. It is always a matter of yours, QUESTS', PR's or the board's: cause and day are said in the steward's own words, the rest is its owner's. What he turned down he hears the end of, once (being run now) |
+
+`TaskKeeper` (`game/quests/task_keeper.gd`) is the keeping in step alone: rows in, entries opened, kept true and closed with what came of them. Whoever has things counted elsewhere may use it instead of writing a third copy.
