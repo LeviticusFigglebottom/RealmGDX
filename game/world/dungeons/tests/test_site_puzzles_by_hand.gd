@@ -284,7 +284,11 @@ func _locks(world: DelveBotWorld, plans: Dictionary) -> void:
 	var bad: Array = []
 	var stairs := 0
 	var sd := world.site_dungeons
-	for dl: Array in doors.slice(0, 6):
+	# three on a first level, three deeper down in places that were drawn, on a level a stair leads to (not a rope, a lift or a drop): only those have a stair back to ask
+	var deep_ones := doors.filter(func(d: Array) -> bool: return int(d[1].level) > 0 and String((plans[d[0]] as Dictionary).get("preset", "")) == "" \
+		and ((plans[d[0]] as Dictionary).get("links", []) as Array).any(func(l: Dictionary) -> bool: return String(l.kind) in ["stair", "spiral"] and int(l.to_level) == int(d[1].level)))
+	var asked: Array = doors.filter(func(d: Array) -> bool: return not deep_ones.has(d)).slice(0, 3) + deep_ones.slice(0, 3)
+	for dl: Array in asked:
 		var name := String(dl[0])
 		var lock: Dictionary = dl[1]
 		_mount(world, plans[name], "lk_" + name, int(lock.level))
@@ -308,7 +312,7 @@ func _locks(world: DelveBotWorld, plans: Dictionary) -> void:
 				var rise := (built.link_points[String(l.id)] as Vector3i).y - int((built.rooms[String(l.to_room)] as Dictionary).floor_y)
 				if rise < 8 or not sd.use_prompt(1, {kind = "link", id = String(l.id)}).contains("Climb"):
 					bad.append([name, l.id, "rises %d" % rise, sd.use_prompt(1, {kind = "link", id = String(l.id)})])
-	_ok(bad.is_empty() and not doors.is_empty() and (stairs > 0 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH7 %d locks: offered while shut, silent once open; %d stairs back lead up and say so" % [mini(doors.size(), 6), stairs], str(bad.slice(0, 3)))
+	_ok(bad.is_empty() and not doors.is_empty() and (stairs > 0 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH7 %d locks: offered while shut, silent once open; %d stairs back lead up and say so" % [asked.size(), stairs], str(bad.slice(0, 3)))
 
 
 func _bells(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void:
