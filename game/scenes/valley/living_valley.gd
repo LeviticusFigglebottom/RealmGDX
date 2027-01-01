@@ -4552,6 +4552,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
+		SiteDescent.drop(self)
 		_forget_defeat()
 		ValleyWarBand.of(self).forget_bodies()
 		_unsaved_s = 0.0
