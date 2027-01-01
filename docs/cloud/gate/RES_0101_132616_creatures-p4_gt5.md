@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_foe_doors_life, test_every_script_loads
+
+## Notes
+- test_foe_doors: not run: green on d15eea2f, nothing that reaches it changed. 
