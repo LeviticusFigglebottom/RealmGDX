@@ -1,7 +1,7 @@
-# Result 1231_233408_dungeons-t43-p4_gt3 (part, 3 to come, 00:46 UTC, by GT3)
+# Result 1231_233408_dungeons-t43-p4_gt3 (part, 2 to come, 00:47 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 9b3883521; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_boss_encounters_integrated, test_db_lord_halls, test_howe_keeper.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_boss_encounters_integrated, test_db_lord_halls.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the barrow half: test_db_barrow_e2e (all three), test_barrow_halls, test_ws8b_barrow_save, test_ws8c_barrow_fire_save, test_ws8_valley_dungeon_combat, test_life_dungeon_defeat, test_barrow_by_world, test_db_barrow_refuge.** GT4 has seven more; free is what neither of us names.
 
@@ -15,7 +15,7 @@ Free for all again: test_db_boss_duels (14 minutes, 5.8 GB); if nobody names it,
 
 Cause, read and counted in the sources, not tried: they are the two new wall torches of the king's hall (`BarrowHalls.wall_lights`, this commit), not the chamber. The row excuses that hall from 34 voxels over its floor upward ("his ceiling is clear now"); the torches are set at floor + 34, and a torch's bracket and shaft reach six voxels below its place: 12 voxels each below that line, two torches, 24. So the row's line wants to be six voxels lower (floor + 28) or the torches six higher. The other 14 rows are green, the walk to the chamber, the door and the save among them.
 
-12 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_db_barrow_e2e__style_dodge_journey_1
+13 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_db_barrow_e2e__style_dodge_journey_1
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@ Cause, read and counted in the sources, not tried: they are the two new wall tor
 | test_db_barrow_refuge | **red** | 1020 | 3.8 | 2 |
 | test_db_lord_roost | PASS | 221 | 4.3 | 2 |
 | test_db_mouths | PASS | 303 | 3.5 | 2 |
+| test_howe_keeper | PASS | 99 | 4.1 | 1 |
 | test_life_dungeon_defeat | PASS | 429 | 5.9 | 2 |
 | test_site_made | PASS | 59 | 3.3 | 2 |
 | test_ws8_valley_dungeon_combat | PASS | 121 | 4.6 | 2 |
