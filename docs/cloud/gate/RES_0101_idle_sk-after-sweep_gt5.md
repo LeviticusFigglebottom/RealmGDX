@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:56 UTC, by GT5; 48 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:56 UTC, by GT5; 48 of 62)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -53,7 +53,7 @@
 | test_town_crises | PASS | 62 | 3.6 | 0 | 0 |
 | test_town_crisis_matters | **red** (exit 1) | 488 | 5.6 | 0 | 1 |
 
-Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_town_crisis_matters_again, test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
