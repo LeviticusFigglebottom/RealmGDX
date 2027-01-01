@@ -1,6 +1,6 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:00 UTC, 7 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:15 UTC, 6 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 24 pass, 1 not green; SCRIPT ERROR 0
+- 24 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has the whole list, house_fill in four parts.** Whoever is free may take from its end: name it, and I drop it.
 
@@ -35,6 +35,7 @@
 | test_settlement_people | - | PASS | 103 | 3.7 | 0 | - | 04d6c84a |
 | test_settlement_doors | --fixed-fps 60 | PASS | 303 | 7.0 | 0 | - | 04d6c84a |
 | test_settlement_tiers | - | PASS | 412 | 3.8 | 0 | - | 04d6c84a |
+| test_town_towns_journey | - | RED (exit 1) | 892 | 6.0 | 0 | 2 | 04d6c84a |
 
 test_town_every_house, the failing lines:
 ```
@@ -44,4 +45,11 @@ FAIL EHc2 Keliawyn: every one of 29 doors has its keeper and its words  [["The K
 TOWN EVERY HOUSE: 12/15 passed
 ```
 
-To come: test_town_variants, test_small_village, test_town_sizes, test_settlement_planner, test_hamlet_hours, test_town_towns_journey, test_n_village_day
+test_town_towns_journey, the failing lines:
+```
+FAIL TT3 keepers are the town's own folk by their culture's names; nobody from Belorgard (planted: 10 of Belorgard's own keepers caught)  [[]["s216172782113783848:warehouse: Wynric Tanner"]]
+FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon."]]
+SUMMARY 16/18
+```
+
+To come: test_town_variants, test_small_village, test_town_sizes, test_settlement_planner, test_hamlet_hours, test_n_village_day
