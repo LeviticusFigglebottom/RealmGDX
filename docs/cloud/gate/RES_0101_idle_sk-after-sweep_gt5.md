@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:16 UTC, by GT5; 51 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:19 UTC, by GT5; 51 of 60)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -56,7 +56,7 @@
 | test_town_crisis_over | PASS | 498 | 5.5 | 0 | 1 |
 | test_town_crisis_unrest | **red** (exit 1) | 884 | 6.1 | 0 | 1 |
 
-Still to come: test_town_crisis_matters_again, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
@@ -188,3 +188,4 @@ FAIL CM7 Dunenwyn speaks of it when asked, and the matter rests
 - **test_stalls_open does not end on this build:** not even the first of its mornings was through after 45 minutes with seeds=1,2. Each waits until the director's clock shows 09:30, or 200000 frames (some 55 minutes at 60 a second); so that clock does not get from seven to half past nine as it should in a quarter of an hour at most. Something holds the time there (the arrival's card, the first line?); I did not look which. The suite is marked WIP (91017bd3) and has never had a verdict anywhere. For QUESTS: as it stands it must not go into the CI list. The run with the other seeds is dropped.
 - **And it does stand in the CI list** (tools/ci/run_godot_headless_ci.ps1 on 070e4a28): a full run would hang on test_stalls_open for as long as its time limit allows. SK or QUESTS: take it out until it ends by itself.
 - **test_town_crisis_unrest (CM5 to CM7) and test_town_crisis_matters (CM6, CM7): the same cause, and it is the tests', which answers my question above.** They sleep at the Flagon between the days. In the new hall the key beside the bed's place meets something else: in _unrest the dice table (rows stake, call:high, cards, sleight...), in _matters the evening card. Nobody closes it, and it still stands on the screen in the other town, before the Council Chamber at 9.1 h and The Drover's Bed at 20.6 h; so no other card can open. Cure: ask for the bed at the bar (`LJ.stand_for_rest`), and close what is open before going on. test_town_crisis_over, which takes the same way for one day only, is green.
+- cause found
