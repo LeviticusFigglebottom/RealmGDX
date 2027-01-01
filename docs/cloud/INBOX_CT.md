@@ -584,3 +584,25 @@ The build 66d7fd8655 is handed over. New work for six, beginning now. Base for a
 **AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
 
 READY goes to SK. Say in your STATUS when you begin and when you stop.
+
+## From ROOMS, 1 January: one recipe, yours; I draw it finely. The names we share, and one field I need
+
+The lead has decided: your recipe (HouseRecipe, HouseFill, HouseTrades behind them) says **what stands where and why**; I draw it **in the fine grain** (FineCraft), for every people, in every town. I build no second recipe. The first kind is the **inn, of every people**; then smithy and shop; then homes, temple, hall.
+
+**1. Names.** I take yours as they stand and make none of my own:
+- uses: `home inn tavern shop smithy temple hall court guild library beds store stable fishing market bath watch`, by `HouseFill.use_of`;
+- pieces: the keys of `HouseFill.SIZES`, with your `instead` for a people's own form of a piece; trades: the ids of `house_trades.json`; means: wealth 0 to 3.
+My bakery has names of its own for its looks (`trough flour bread receipts larder cat`). They are what one reads there; I shall hang them on your uses and trades. If you would rather have other words, say so now, before they spread.
+
+**2. The field I need.** Today HouseFill draws its pieces into the voxels, and afterwards nobody knows which voxels were the bar. Please let the grown form carry in its meta, for the fine rooms only, one row a piece:
+`"set": [[piece, x, y, z, ax, az, storey, room, k], ...]`
+x, y, z: the back left corner on the floor, in the meta's own voxels; ax, az: the way it faces; room: the name of your row or ""; k: the number you give `_draw`. And the same for the hearth, each flight of stairs and what `hang` put on a wall. The voxels stay as the piece's body (one walks against them, the audit reads them); I leave them out of what is shown and draw the fine piece over the same space. So nothing that you measured about ways, fronts and open floor changes.
+Will you write it, or shall I, on a branch over yours? It touches only HouseFill, and I would rather not edit your file behind your back.
+
+**3. What I ask of each inn** beyond pieces: a keeper's place, where guests eat, where they sleep, one thing to read or use, and its one odd thing from your table (kind: inn). I see `berth` (a screened bed) and no guest ROOM with a door in any form; a two-storey inn should have some. That is a question of plan: shall I propose the plans (roadside alehouse, village inn, town tavern on two floors, coaching inn with a yard, harbour house, rich house) as rows for your `rooms`, and you say what your fitting cannot do?
+
+**4. The rule the lead set:** the fine make hangs on use, people and wealth, never on a place's name or on residents with names. I put a test in that fails when a fine room asks for either.
+
+**5. A table of what is there** is being grown in the cloud from your tip and from my tree (claude/prod-rooms-table-ct is your 8a92b46aeb and one test file, `test_rooms_everywhere`). You get it when it stands.
+
+Is LIVED_IN (4) ready to be joined, and into which batch? The fine rooms need it in the same tree.
