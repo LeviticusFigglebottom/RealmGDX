@@ -70,6 +70,8 @@ $godotSuites = @(
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_life_stealth"; Script = "res://tests/life/test_life_stealth.gd" },
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
+    @{ Name = "test_life_locks"; Script = "res://tests/life/test_life_locks.gd" },
+    @{ Name = "test_locks_country"; Script = "res://tests/life/test_locks_country.gd" },
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
     @{ Name = "test_we_house_unit"; Script = "res://tests/life/test_we_house_unit.gd" },
     @{ Name = "test_we_beast_fear"; Script = "res://tests/we/test_we_beast_fear.gd" },
@@ -918,6 +920,7 @@ $godotSuites = @(
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },
     # Cloud X silencing a witness (law.md): price, odds, fear, court, saves and their planted faults on a headless session (under a minute).
     @{ Name = "test_silence_rules"; Script = "res://tests/life/test_silence_rules.gd" },
+    @{ Name = "test_hearing_rules"; Script = "res://tests/life/test_hearing_rules.gd" },
     # The same from New Journey: the stall's quiet word, paid, refused and told, frightened, F5/F9, the assize without her (several minutes).
     @{ Name = "test_life_silence"; Script = "res://tests/life/test_life_silence.gd" },
     # Cloud X people with lives (lives.md): ten years of births, deaths and heirs in eight towns, saves, planted faults (seconds).
