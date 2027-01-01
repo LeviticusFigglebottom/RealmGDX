@@ -1,10 +1,11 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 9 to come, 06:16 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 8 to come, 06:19 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | probe_board_air | **FAIL** | 1 | 0 | 1 | 0 |
 | test_arms_worn | PASS | 0 | 43 | 0 | 0 |
+| test_at_ease | PASS | 0 | 206 | 0 | 0 |
 | test_board_air | **FAIL** | 1 | 1 | 1 | 0 |
 
 **probe_board_air** (rc=1, 0 s)
@@ -18,6 +19,10 @@ ERROR: Failed to load script "res://rig/tests/probe_board_air.gd" with error "Pa
 ```
 
 **test_arms_worn** (rc=0, 43 s)
+```
+```
+
+**test_at_ease** (rc=0, 206 s)
 ```
 ```
 
