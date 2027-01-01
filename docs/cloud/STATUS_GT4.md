@@ -803,3 +803,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 19:45 UTC (running: 0101_idle_sk-after-sweep_gt4 test_measured_ride,0101_idle_sk-after-sweep_gt4 test_manor_estates_integrated; 13 waiting)
 - heartbeat 2027-01-01 20:03 UTC (running: 0101_idle_sk-after-sweep_gt4 test_n_heirs_e2e,0101_idle_sk-after-sweep_gt4 test_n_home_pen_e2e,0101_idle_sk-after-sweep_gt4 test_n_horse_market; 7 waiting)
 - heartbeat 2027-01-01 20:21 UTC (running: 0101_idle_sk-after-sweep_gt4 test_measured_ride (again, with room); 61 waiting)
+- heartbeat 2027-01-01 20:39 UTC (running: 0101_idle_sk-after-sweep_gt4 test_measured_ride (again, with room); 61 waiting)
