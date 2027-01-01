@@ -212,4 +212,4 @@ static func _stand_by(vm: ValleyMounts, hb: HorseBody, door: Vector3) -> void:
 static func whistle_word(vm: ValleyMounts, slot: int, hid: String, near: bool) -> String:
 	if planted_deaf or not _his(vm, slot, hid) or vm.keep_of(slot, hid).has("fetch"):
 		return ""
-	return ((word("whistle", {"name": String(MountData.horse(hid).get("name", hid))}) + " ") if near else "") + word("where")
+	return ((word("whistle", {"name": String(MountData.horse(hid).get("name", hid))}) + " ") if near else "") + word("where", vm.home_words(slot, hid))

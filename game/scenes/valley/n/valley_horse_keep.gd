@@ -9,7 +9,7 @@ extends RefCounted
 ## of it. Hungry to the last she tells him so, and only a day after that walks home to Harrow's Stable and waits there.
 ## Her shoes wear by the metre ridden, faster on hard road; the farrier fits new ones at the stable.
 ## Off with player.needs = off. Data: data/ai/mounts.json `keep`. The rules here are pure; ValleyMounts holds the records and
-## saves them with her (ValleyMountSave `keep`): {belly 0..100, shoes (metres left), owed (copper), day, fed (day the last
+## saves them with her (ValleyMountSave `keep`): {home (cloud WE: the stable that is hers, where it is not Harrow's), belly 0..100, shoes (metres left), owed (copper), day, fed (day the last
 ## measure of grain lasts to), told (1: she has said she will go home), nag (last day a word was said)}; and, only while somebody is
 ## out for her or is owed for it, `fetch` and `fee` (ValleyHorseFetch).
 
@@ -112,6 +112,21 @@ static func wear(rec: Dictionary, metres: float, hard: bool, carry: Dictionary) 
 	return shoe_word(rec) != was
 
 
+## Cloud WE: the record's `home`: the stable of another town that is hers (absent: Harrow's). Whole centimetres, as her own place.
+static func home_of(sid: String, stable: String, keeper: String, door: Vector3) -> Dictionary:
+	return {"sid": sid, "stable": stable, "keeper": keeper, "at": [roundi(door.x * 100.0), roundi(door.y * 100.0), roundi(door.z * 100.0)]}
+
+
+static func door_of(home: Dictionary) -> Vector3:
+	var a: Array = home["at"]
+	return Vector3(float(a[0]), float(a[1]), float(a[2])) / 100.0
+
+
+static func _home_ok(h: Variant) -> bool:
+	return h is Dictionary and ["sid", "stable", "keeper"].all(func(k: String) -> bool: return (h as Dictionary).get(k) is String) and (h as Dictionary).get("at") is Array \
+		and ((h as Dictionary)["at"] as Array).size() == 3 and ((h as Dictionary)["at"] as Array).all(func(v: Variant) -> bool: return ValleyMountSave._whole(v) and absf(float(v)) < 1.0e8)
+
+
 static func validate(d: Variant) -> String:
 	if not (d is Dictionary):
 		return "keep must be a Dictionary"  # l10n: ok (a save's fault, for the log)
@@ -120,6 +135,8 @@ static func validate(d: Variant) -> String:
 			return "keep.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	if int(d["belly"]) < 0 or int(d["belly"]) > FULL or int(d["shoes"]) < 0 or int(d["owed"]) < 0:
 		return "keep is out of bounds"  # l10n: ok (a save's fault, for the log)
+	if (d as Dictionary).has("home") and not _home_ok(d["home"]):
+		return "keep.home must name a stable and its place"  # l10n: ok (a save's fault, for the log)
 	return ValleyHorseFetch.validate(d as Dictionary)
 
 
@@ -129,5 +146,8 @@ static func read(d: Dictionary) -> Dictionary:
 		out[k] = int(d[k])
 	out["shoes"] = mini(int(out["shoes"]), num("shoes_m"))
 	out["owed"] = mini(int(out["owed"]), num("slate_max_cp"))
+	if d.has("home"):
+		out["home"] = {"sid": String(d["home"]["sid"]), "stable": String(d["home"]["stable"]), "keeper": String(d["home"]["keeper"]),
+			"at": (d["home"]["at"] as Array).map(func(v: Variant) -> int: return int(v))}
 	ValleyHorseFetch.read(d, out)
 	return out

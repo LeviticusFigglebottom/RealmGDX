@@ -9,7 +9,41 @@
     "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.8, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
     "cob":    {"culture": "fjordfolk",     "speed": 0.9,  "drain": 0.8,  "turn": 0.92, "seat": 8.0,  "load_kg": 48.0},
     "courser":{"culture": "imperial",      "speed": 1.1,  "drain": 1.25, "turn": 1.0,  "seat": 3.0,  "load_kg": 24.0},
-    "garron": {"culture": "clanfolk",      "speed": 0.94, "drain": 0.85, "turn": 1.1,  "seat": 4.0,  "load_kg": 38.0}
+    "garron": {"culture": "clanfolk",      "speed": 0.94, "drain": 0.85, "turn": 1.1,  "seat": 4.0,  "load_kg": 38.0},
+    "sandfoot": {"culture": "wellfolk",    "speed": 1.05, "drain": 0.7,  "turn": 1.02, "seat": -3.0, "load_kg": 20.0},
+    "wader":  {"culture": "fenfolk",       "speed": 0.92, "drain": 0.9,  "turn": 1.06, "seat": 5.0,  "load_kg": 34.0},
+    "pit":    {"culture": "forgefolk",     "speed": 0.88, "drain": 0.84, "turn": 0.96, "seat": 11.0, "load_kg": 54.0},
+    "lane":   {"culture": "hedgefolk",     "speed": 0.97, "drain": 0.9,  "turn": 1.16, "seat": -2.0, "load_kg": 26.0}
+  },
+  "yards": {
+    "doc": "The horses in the stables of the country (StableYard; docs/cloud/we/stables.md). A box holds one horse for stay_days, then another; a horse is a function of the seed, the town, the box and its turn, and her id says what she is. boxes: by what the house is and how large the place; people: that many more or fewer by who lives there. own: the share of a yard's horses that are its people's own breed; land: what stands there besides, by a word of the land's name; else `common`. price: copper for a sound one in her prime, by breed; season, crisis: basis points on the asking price. levy_left: what the levy leaves standing. hire: pledge and a day's price as shares of her worth, days: how long, grace_days: before somebody comes for her. friend: known so well, he leaves no pledge. old_from: from this age she is slower and cheaper. hamlet: an old mare, in so many of ten hamlets, and so many of those who have one would part with her.",
+    "boxes": {"stable": {"village": 2, "town": 4, "city": 5, "metropolis": 6, "capital": 6}, "inn": {"village": 1, "town": 1, "city": 2, "metropolis": 2, "capital": 2}},
+    "people": {"steppe_riders": 2, "canopy_kin": -2, "fenfolk": -1, "wellfolk": 1},
+    "most": 8, "stay_days": [16, 38], "empty_p": 0.12, "own": 0.62,
+    "land": {"steppe": ["runner", "runner", "vale"], "savanna": ["runner", "sandfoot"], "desert": ["sandfoot"], "oasis": ["sandfoot"], "dunes": ["sandfoot"], "badlands": ["sandfoot", "garron"], "canyon": ["sandfoot", "garron"],
+      "fen": ["wader", "cob"], "marsh": ["wader"], "delta": ["wader", "vale"], "mangrove": ["wader"], "jungle": ["wader"], "lakeland": ["wader", "cob"], "moor": ["garron"], "upland": ["garron", "cob"], "alpine": ["garron", "pit"], "hills": ["garron", "vale"],
+      "karst": ["pit", "garron"], "taiga": ["cob"], "tundra": ["cob"], "glacier": ["cob"], "cliffs": ["cob", "garron"], "meadow": ["vale", "courser"], "forest": ["lane", "vale"], "witchwood": ["lane"], "deepwood": ["lane", "garron"], "blossom": ["lane", "vale"]},
+    "common": ["vale", "vale", "garron", "cob"],
+    "price": {"vale": 200, "runner": 250, "cob": 190, "courser": 290, "garron": 185, "sandfoot": 265, "wader": 170, "pit": 180, "lane": 195},
+    "price_lo_bp": 9300, "price_hi_bp": 11200,
+    "season": {"spring": 1000, "summer": 0, "autumn": -1000, "winter": 300},
+    "crisis": {"war": 2500, "siege": 4000, "famine": -1200},
+    "levy": ["war", "siege"], "levy_left": 1, "lean": ["famine"], "lean_left": 2,
+    "age": [4, 18], "old_from": 14, "old": {"speed": 0.96, "drain": 1.12, "seat": 3.0, "worth": 0.62},
+    "fault_p": 0.55,
+    "faults": {
+      "stiff":  {"speed": 0.95, "worth": 0.84},
+      "shy":    {"seat": -7.0, "worth": 0.88},
+      "hard":   {"turn": 0.88, "worth": 0.88},
+      "roarer": {"drain": 1.22, "worth": 0.8},
+      "cinch":  {"load_kg": 0.6, "worth": 0.9},
+      "idle":   {"speed": 0.94, "seat": 3.0, "worth": 0.9},
+      "bites":  {"worth": 0.93}
+    },
+    "hire": {"pledge": 0.4, "day": 0.02, "least_day_cp": 3, "days": 7, "grace_days": 2, "friend": 30, "late_friend": -6, "fetched_friend": -18, "not_before_him_m": 40.0},
+    "hamlet": {"has": 0.6, "parts": 0.5, "stay_days": 45, "age": [15, 21]},
+    "buy_back_bp": 11000, "stands_days": 20,
+    "show": {"most": 4, "seen_m": 75.0, "gone_m": 110.0, "reach_m": 2.8, "apart_m": 2.5, "door_m": 3.5}
   },
   "horses": [
     {"id": "sale_runner", "breed": "runner", "coat": "dun", "price_cp": 240, "for_sale": true},

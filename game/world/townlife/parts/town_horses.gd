@@ -165,7 +165,7 @@ static func _his_to_sell(lv: Node, vm: ValleyMounts, slot: int) -> Array:
 	var out: Array = []
 	var dl := ValleyHorseDealings.of(lv)
 	for hid: String in (vm.owned.get(slot, {}) as Dictionary).keys():
-		if bool(HorseStock.horse(hid).get("market", false)) and String(vm.owned[slot][hid]) != ValleyMounts.TAKEN and String(vm.riding.get(slot, "")) != hid \
+		if (bool(HorseStock.horse(hid).get("market", false)) or bool(HorseStock.horse(hid).get("yard", false))) and not String(vm.owned[slot][hid]) in [ValleyMounts.TAKEN, ValleyMounts.LENT] and String(vm.riding.get(slot, "")) != hid \
 				and not vm.is_gone(slot, hid) and (dl == null or dl.bag_kg(lv, slot, hid) <= 0.0):
 			out.append(hid)
 	return out

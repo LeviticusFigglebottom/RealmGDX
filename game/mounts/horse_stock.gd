@@ -33,6 +33,8 @@ static func word(group: String, key: String, vars: Dictionary = {}) -> String:
 ## A horse sold here or belonging to somebody, with the fields MountData.horse has ({} for one nobody knows). The
 ## stable's own first horse (mounts.json) is not here.
 static func horse(id: String) -> Dictionary:
+	if id.begins_with(StableYard.PREFIX):          # one of a country stable's: her id says what she is
+		return StableYard.horse(id)
 	for h_v: Variant in (doc().get("horses", []) as Array):
 		var h: Dictionary = h_v
 		if String(h.get("id", "")) == id:
@@ -59,6 +61,8 @@ static func breed_of(id: String) -> String:
 
 static func breed(id: String) -> Dictionary:
 	var b: Variant = (doc().get("breeds", {}) as Dictionary).get(breed_of(id), {})
+	if id.begins_with(StableYard.PREFIX) and b is Dictionary:
+		return StableYard.as_she_is(id, b)         # her breed, less her years and her fault
 	return b if b is Dictionary else {}
 
 
@@ -68,7 +72,7 @@ static func load_kg(id: String) -> float:
 
 ## The marks a line about horse `id` may use: {name, mark, mark_cap, breed, of, told}.
 static func vars_of(id: String) -> Dictionary:
-	var h: Dictionary = words("horses").get(id, {})
+	var h: Dictionary = StableYard.words_of(id) if id.begins_with(StableYard.PREFIX) else words("horses").get(id, {})
 	var b: Dictionary = words("breeds").get(breed_of(id), {})
 	var mark := String(h.get("mark", ""))
 	return {"name": String(h.get("name", id)), "mark": mark, "mark_cap": mark.substr(0, 1).to_upper() + mark.substr(1),

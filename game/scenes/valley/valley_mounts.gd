@@ -509,9 +509,10 @@ func stall_again(slot: int, horse_id: String) -> void:
 ## A line about horse `horse_id`: the stable's own for its first horse (mounts.json), the theme's for any other.
 func _horse_line(slot: int, key: String, horse_id: String) -> String:
 	if horse_id == "bramble":
-		return MountData.prompt(key)
+		return MountData.prompt(key).format(home_words(slot, horse_id))
 	var taken := String((owned.get(slot, {}) as Dictionary).get(horse_id, "")) == TAKEN
 	var v := _dealings().vars(host, horse_id) if _dealings() != null else HorseStock.vars_of(horse_id)
+	v["stable"] = home_words(slot, horse_id)["stable"]
 	return HorseStock.word("horse", "mount_taken" if key == "mount" and taken else key, v)
 
 
@@ -656,7 +657,7 @@ func _stall(hb: HorseBody) -> void:
 	var first := true
 	for k: Variant in mine:
 		var o := mine[k] as HorseBody
-		if o.mode == &"stabled":
+		if o.mode == &"stabled" and _at_home_stable(o):       # one put up in another town stands there in plain sight
 			show_horse(o, first)
 			first = false
 
@@ -765,6 +766,52 @@ func take_back(slot: int, horse_id: String = "bramble") -> bool:
 		hb.owner_slot = -1
 		_stall(hb)
 	return true
+
+
+## Cloud WE: she is his no longer (sold, or given back to who lent her): out of his sight and out of his book, wherever she stood.
+func let_go(slot: int, horse_id: String) -> bool:
+	if String(riding.get(slot, "")) == horse_id or not (owned.get(slot, {}) as Dictionary).has(horse_id):
+		return false
+	(owned[slot] as Dictionary).erase(horse_id)
+	_keep.erase("%d:%s" % [slot, horse_id])
+	_wear_carry.erase("%d:%s" % [slot, horse_id])
+	var hb := (bodies.get(slot, {}) as Dictionary).get(horse_id) as HorseBody
+	if hb != null:
+		hb.owner_slot = -1
+		hb.mode = &"idle"                     # not stabled: she must not count as one that stands at home
+		show_horse(hb, false)
+	var b := _book()
+	if b != null and String(b.st(slot)["active"]) == horse_id:
+		b.st(slot)["active"] = ""
+	return true
+
+
+## Cloud WE: the stable that is hers, and who keeps it: where she was bought, or where he last left her in care; the valley's own until then.
+## {name (hers), stable, keeper}, for the words about her.
+func home_words(slot: int, horse_id: String) -> Dictionary:
+	var h: Dictionary = keep_of(slot, horse_id).get("home", {})
+	return {"name": String(MountData.horse(horse_id).get("name", "")), "stable": String(h.get("stable", MountData.stable().get("name", ""))),
+		"keeper": String(h.get("keeper", String(MountData.master().get("name", "")).get_slice(" ", 0)))}
+
+
+## Cloud WE: makes the stable whose door is at `door` her home ({} for the valley's own).
+func set_home(slot: int, horse_id: String, home: Dictionary) -> void:
+	if home.is_empty():
+		keep_of(slot, horse_id).erase("home")
+	else:
+		keep_of(slot, horse_id)["home"] = ValleyHorseKeep.home_of(String(home["sid"]), String(home["stable"]), String(home["keeper"]), home["door"])
+
+
+## She walks home: into her own stall, or to the stable of another town that is hers.
+func _walk_home(slot: int, horse_id: String, hb: HorseBody) -> void:
+	var h: Dictionary = keep_of(slot, horse_id).get("home", {})
+	if h.is_empty():
+		_stall(hb)
+		return
+	hb.comes = null
+	hb.mode = &"stabled"
+	show_horse(hb, true)
+	_stand_by(hb, ValleyHorseKeep.door_of(h))
 
 
 ## Buys the horse with the one purse: ValleySurfaces is debited, then every mirror is reconciled (ValleyPurse) and
@@ -1254,7 +1301,7 @@ func call_horse(slot: int, horse_id: String = "") -> Dictionary:
 		return {"ok": false, "error": "not_owned"}
 	if riding.has(slot):
 		return {"ok": false, "error": "mounted"}
-	if hb.mode == &"stabled" and _at_home_stable(hb):
+	if hb.mode == &"stabled":                # in any town's stable: a halter and a shut door
 		_toast(_horse_line(slot, "call_stabled", horse_id))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
@@ -1301,6 +1348,7 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		if not bool(r.get("ok", false)):
 			return r
 	_stall(hb)
+	set_home(slot, horse_id, {})
 	horse_stabled.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -1312,7 +1360,7 @@ func _at_home_stable(hb: HorseBody) -> bool:
 
 ## Cloud X roles: puts her up in a town's stable, whose door is at `door` (TownDuties' stable row takes the price). Ridden or
 ## near. She stands by its wall till she is led out; a load finds her there (apply_restored).
-func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionary:
+func put_up(slot: int, door: Vector3, horse_id: String = "bramble", home := {}) -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
@@ -1324,6 +1372,8 @@ func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionar
 			return r
 	hb.mode = &"stabled"
 	_stand_by(hb, door)
+	if not home.is_empty():                # cloud WE: who has her in care has her slate, and she knows the way there
+		set_home(slot, horse_id, home)
 	horse_stabled.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -1332,6 +1382,7 @@ func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionar
 func lead_out(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
 	var hb := body(slot, horse_id)
 	hb.mode = &"idle"
+	show_horse(hb, true)
 	hb.befriend(_actor(slot))
 	_stand_by(hb, door)
 
@@ -1895,7 +1946,7 @@ func _present_card(notice: Dictionary) -> void:
 		facts = [{"k": ValleyHorseKeep.word("fact_belly", {"name": String(MountData.horse(hid).get("name", ""))}), "v": ValleyHorseKeep.word("v_" + ValleyHorseKeep.belly_word(kr))},
 			{"k": ValleyHorseKeep.word("fact_shoes"), "v": ValleyHorseKeep.word("s_" + ValleyHorseKeep.shoe_word(kr))}]
 		if int(kr["owed"]) > 0:
-			facts.append({"k": ValleyHorseKeep.word("fact_slate"), "v": VoiceWords.money(int(kr["owed"]))})
+			facts.append({"k": ValleyHorseKeep.word("fact_slate", home_words(slot, hid)), "v": VoiceWords.money(int(kr["owed"]))})
 		if String(master_entry.get("at", "x")) != "" and not master_dead():
 			body_line = ValleyHorseKeep.word("slate_full") if int(kr["owed"]) >= ValleyHorseKeep.num("slate_max_cp") else body_line + " " + ValleyHorseKeep.word("keep")
 	_card.present(named_now({
@@ -2390,13 +2441,13 @@ func _keep_days(slot: int, hid: String, hb: HorseBody, rec: Dictionary, today: i
 				rec["told"] = 1                     # not from under him: she waits till he is off her back
 				said = "hungry"
 			else:
-				_stall(hb)
+				_walk_home(slot, hid, hb)
 	if has and sess.purse != null:
 		sess.purse.reconcile(slot)
 	if said != "":
-		_keep_tell(slot, hid, ValleyHorseKeep.word(said))
+		_keep_tell(slot, hid, ValleyHorseKeep.word(said, home_words(slot, hid)))
 	elif paid > 0:
-		_keep_tell(slot, hid, ValleyHorseKeep.word("boy", {"price": VoiceWords.money(paid)}))
+		_keep_tell(slot, hid, ValleyHorseKeep.word("boy", {"name": String(MountData.horse(hid).get("name", "")), "price": VoiceWords.money(paid)}))
 
 
 ## A word about her, in the journal and to the local player.
@@ -2417,7 +2468,7 @@ func _ridden(slot: int, hid: String, hb: HorseBody, dt: float) -> void:
 	if not _wear_carry.has(k):
 		_wear_carry[k] = {}
 	if ValleyHorseKeep.wear(keep_of(slot, hid), absf(hb.speed) * dt, hb.on_road, _wear_carry[k]):
-		_keep_tell(slot, hid, ValleyHorseKeep.word(ValleyHorseKeep.shoe_word(keep_of(slot, hid))))
+		_keep_tell(slot, hid, ValleyHorseKeep.word(ValleyHorseKeep.shoe_word(keep_of(slot, hid)), home_words(slot, hid)))
 
 
 ## In the saddle she lets him know what she lacks (once a day), with a snort.
@@ -2430,7 +2481,7 @@ func _keep_says(slot: int, hid: String) -> void:
 	if what == "" or int(rec["nag"]) == _today():
 		return
 	rec["nag"] = _today()
-	_toast(ValleyHorseKeep.word(what))
+	_toast(ValleyHorseKeep.word(what, home_words(slot, hid)))
 	var hb := body(slot, hid)
 	if hb != null:
 		play_mount(&"horse_snort_1", hb.global_position + hb.forward() * 1.3 + Vector3(0.0, 1.5, 0.0), slot, -4.0, 20.0, 0.9)
@@ -2462,8 +2513,8 @@ func _keep_rows(slot: int, hid: String, awake: bool) -> Array:
 		out.append({"id": "shoe" + tail, "text": ValleyHorseKeep.word("shoe", {"name": hname, "price": VoiceWords.money(price)}), "enabled": awake and near and have >= price,
 			"hint": MountData.line("shut_hint") if not awake else (ScreenWords.w("valley.mounts.bring_her_to_the_yard_first") if not near else (ValleyHorseKeep.word("shoe_hint") if have >= price
 				else ValleyHorseKeep.word("shoe_short", {"price": VoiceWords.money(price), "have": VoiceWords.money(have)})))})
-	if int(rec["owed"]) > 0:
-		out.append({"id": "settle" + tail, "text": ValleyHorseKeep.word("settle", {"price": VoiceWords.money(int(rec["owed"]))}), "enabled": awake and have > 0,
+	if int(rec["owed"]) > 0 and not rec.has("home"):        # what stands on another stable's slate is paid there
+		out.append({"id": "settle" + tail, "text": ValleyHorseKeep.word("settle", home_words(slot, hid).merged({"price": VoiceWords.money(int(rec["owed"]))})), "enabled": awake and have > 0,
 			"hint": ValleyHorseKeep.word("settle_hint", {"n": int(rec["owed"]) / maxi(1, ValleyHorseKeep.num("stable_day_cp"))}) if awake else MountData.line("shut_hint")})
 	return out
 
@@ -2497,8 +2548,7 @@ func settle_slate(slot: int, horse_id: String = "bramble") -> Dictionary:
 	_keep_pay(slot, cp)
 	rec["owed"] = int(rec["owed"]) - cp
 	var left := int(rec["owed"])
-	return {"ok": true, "error": "", "paid": cp, "line": ValleyHorseKeep.word("settled", {"price": VoiceWords.money(cp)}) if left == 0
-		else ValleyHorseKeep.word("settled_part", {"price": VoiceWords.money(cp), "left": VoiceWords.money(left)})}
+	return {"ok": true, "error": "", "paid": cp, "line": ValleyHorseKeep.word("settled" if left == 0 else "settled_part", home_words(slot, horse_id).merged({"price": VoiceWords.money(cp), "left": VoiceWords.money(left)}))}
 
 
 # ------------------------------------------------------------------ saving
@@ -2573,6 +2623,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 				if not stable.is_empty() and ValleyMountSave.horse_pos(h).distance_to(stable_anchor()) > STABLE_NEAR_M:
 					hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))      # another town's stable has her
+					show_horse(hb, true)
 			_:
 				hb.mode = &"idle"
 				show_horse(hb, true)

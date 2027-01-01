@@ -830,7 +830,7 @@ func _present_buy(lv: Node, extra: String, beds_only := false) -> Dictionary:
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
 		var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs)
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
-		var shut := bed if TownModel.sleeps(r.get("use", {})) else ""
+		var shut := bed if TownModel.sleeps(r.get("use", {})) else TownStables.no_use(lv, b, r)
 		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price and shut == "",
 			"hint": shut if shut != "" else _with_note(lv, b, TownModel.fill(TownCatalog.word("short" if left > 0 and money < price else "buy_row_hint"), v), price, row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs, TownGuild.PART))})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
@@ -977,6 +977,8 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("short"), {"price": price, "money": mw})}
 	if TownModel.sleeps(r.get("use", {})) and no_bed(lv) != "":      # asked before the money is taken
 		return {"ok": false, "text": no_bed(lv)}
+	if TownStables.no_use(lv, b, r) != "":
+		return {"ok": false, "text": TownStables.no_use(lv, b, r)}
 	pay(lv, -price)
 	(st["stock"] as Dictionary)[row_id] = left - 1
 	st["till"] = int(st.get("till", 0)) + price
@@ -1243,6 +1245,7 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 			"buff":
 				var bd: Dictionary = v
 				log.add_buff(slot, String(bd.get("id", "")), String(bd.get("label", "")), now_min(lv) + float(bd.get("hours", 1)) * 60.0)
+				TownStables.served(lv, b, String(bd.get("id", "")))      # cloud WE: oats and shoes do his horse the good they are sold for
 			"bless":
 				var got := TownBlessing.pray(lv, String(v))
 				ok = bool(got["ok"])

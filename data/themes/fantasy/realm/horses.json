@@ -1,11 +1,15 @@
 {
   "doc": "Cloud WE, horses as goods: the names, breeds and every line of game/scenes/valley/we/valley_horse_dealings.gd. Theme data: another theme ships its own copy. {name} the horse, {mark} what she is known by, {breed} her breed, {owner} whose she is, {first} the owner's first name, {price}/{n} money in words, {dir} where, {far} how far, {who} the speaker.",
   "breeds": {
-    "vale": {"name": "vale mare", "of": "bred in this valley", "told": "A vale mare. Nothing about her will surprise you, and that's worth more than people think."},
+    "vale": {"name": "vale mare", "of": "bred in the low valleys", "told": "A vale mare. Nothing about her will surprise you, and that's worth more than people think."},
     "runner": {"name": "steppe runner", "of": "from the grass country, where they ride before they walk", "told": "A steppe runner. Nothing on this road will catch her. She'll carry you and a blanket, no more, and she'll shy from a slammed door."},
     "cob": {"name": "fjord cob", "of": "out of the fjord farms", "told": "A fjord cob. Slow, and she knows it. She'll carry your bags and mine till the sun goes down, and she'd stand still in a battle."},
     "courser": {"name": "old road courser", "of": "of the old imperial post line", "told": "An old road courser. Their riders changed horses every ten miles, and that's the trouble with them: ten miles."},
-    "garron": {"name": "hill garron", "of": "from the clans' high pastures", "told": "A hill garron. Not quick. Turns on a coin, eats what a goat leaves, and gets home when better horses don't."}
+    "garron": {"name": "hill garron", "of": "from the clans' high pastures", "told": "A hill garron. Not quick. Turns on a coin, eats what a goat leaves, and gets home when better horses don't."},
+    "sandfoot": {"name": "well country mare", "of": "from the dry lands, foaled within sight of a well", "told": "A well country mare. She'll go all day on one drink and remember where she had it. Light in the bone. Don't ask her to carry your furniture."},
+    "wader": {"name": "dyke pony", "of": "out of the wet lands, where the roads move about", "told": "A dyke pony. Broad feet, no opinions. She isn't fast, but then nothing is, out there."},
+    "pit": {"name": "pit pony", "of": "from the deep halls, bred to pull in the dark", "told": "A pit pony. She has heard a mountain come down and gone on chewing. Slow. She'll carry an anvil and not mention it."},
+    "lane": {"name": "hedge pony", "of": "from behind the high hedges", "told": "A hedge pony. Turns in her own shadow. Never comb the knots out of her mane: somebody tied those."}
   },
   "horses": {
     "bramble": {"name": "Bramble", "mark": "a bay with a white blaze"},
@@ -18,6 +22,65 @@
     "market_runner": {"name": "Moth", "mark": "a black runner, light in the bone"},
     "market_vale": {"name": "Pewter", "mark": "a grey, quiet as a wall"},
     "market_garron": {"name": "Thistle", "mark": "a dun garron, broad in the chest"}
+  },
+  "yard": {
+    "names": {
+      "vale": ["Bess", "Clover", "Dapple", "Honey", "Marigold", "Nettle", "Plum", "Posy", "Rosie", "Sorrel", "Tansy", "Barley", "Hazel", "Mabel", "Daisy", "Quince"],
+      "runner": ["Arrow", "Burn", "Far Smoke", "Grass Fire", "Kestrel", "Lark", "No Rope", "Seven Rivers", "Skylark", "Swift", "Tall Wind", "Third Daughter", "Thunderhead", "White Ear", "Windfall", "Long Shadow"],
+      "cob": ["Anvil", "Brine", "Butter", "Dumpling", "Gull", "Herring", "Hilda", "Kettle", "Loaf", "Porridge", "Puffin", "Sledge", "Snowdrift", "Stubb", "Tarry", "Turnip"],
+      "courser": ["Aurelia", "Ninth Milestone", "Cassia", "Claudia", "Decima", "Empress", "Fortuna", "Julia", "Laurel", "Livia", "Octavia", "Prima", "Severa", "Silvia", "Valeria", "Vesper"],
+      "garron": ["Ailsa", "Bracken", "Burr", "Cairn", "Corrie", "Gorse", "Heather", "Islay", "Juniper", "Mist", "Morag", "Peat", "Rowan", "Rush", "Sleet", "Una"],
+      "sandfoot": ["Amber", "Blessing", "Cistern", "Date", "Dune", "Evening", "Fig", "First Cup", "Jasmine", "Mirage", "Moonwell", "Saffron", "Salt", "Sesame", "Shade", "Silk"],
+      "wader": ["Bittern", "Coot", "Duckweed", "Eel", "Flag", "Heron", "Leech", "Mallow", "Moorhen", "Osier", "Puddle", "Reed", "Sedge", "Snipe", "Teal", "Withy"],
+      "pit": ["Basalt", "Bellows", "Cinder", "Clinker", "Cobble", "Coal", "Flint", "Gravel", "Hob", "Iron Meg", "Lantern", "Marl", "Rivet", "Slate", "Soot", "Tongs"],
+      "lane": ["Acorn", "Bluebell", "Cobweb", "Crab Apple", "Dock", "Elder", "Foxglove", "Ivy", "Lintel", "Moonpenny", "Never Mind", "Not Yours", "Robin", "Sloe", "Spindle", "Wren"]
+    },
+    "marks": {
+      "bramble": ["a bay with a white blaze", "a bay, white behind to the fetlock", "a bay, black in the mane and white down the nose"],
+      "chestnut": ["a chestnut, red as a brick", "a chestnut, the same colour all through", "a chestnut with a light mane"],
+      "black": ["a black, brown where the sun has been at her", "a black without a white hair on her", "a black who shows up best against snow"],
+      "grey": ["a grey, dark at the knees", "a grey the colour of a wet road", "a grey who was darker once, by her own account"],
+      "dun": ["a dun with a black mane", "a dun, dark to the knee", "a dun the colour of old rope"],
+      "skewbald": ["a brown and white, like a map of islands", "a brown and white with a pale mane", "a brown and white who is mostly white by now"]
+    },
+    "faults": {
+      "stiff": {
+        "fact": "stiff behind",
+        "told": "She's stiff behind of a morning. Walk her till she forgets it."
+      },
+      "shy": {
+        "fact": "shies",
+        "told": "She shies at washing on a line. Any washing. She'll see it before you do."
+      },
+      "hard": {
+        "fact": "hard in the mouth",
+        "told": "Hard in the mouth. You'll ask her to turn, and she'll think it over."
+      },
+      "roarer": {
+        "fact": "short of breath",
+        "told": "Listen to her after a gallop: like a saw in wet wood. She was ridden badly once. She has breath for half of what she wants to do."
+      },
+      "cinch": {
+        "fact": "won't be loaded",
+        "told": "She'll take you. She won't take your bags, or not full ones. She breathes in when you buckle, and then she lies down."
+      },
+      "idle": {
+        "fact": "idle",
+        "told": "Idle. Not ill, not old. Idle. I've known bishops with more go in them."
+      },
+      "bites": {
+        "fact": "bites",
+        "told": "She bites. She doesn't mean it. She doesn't mean it about twice a week."
+      }
+    },
+    "sound": {
+      "fact": "none that will show",
+      "told": "Nothing wrong with her. I've looked. It worries me."
+    },
+    "fault": "Fault",
+    "age": "Age",
+    "age_v": "{n} years",
+    "old": "She's {n}, and has earned an easy road."
   },
   "traits": {
     "pace": "Pace", "wind": "Wind", "nerve": "Nerve", "load": "Load",
@@ -37,7 +100,7 @@
     "mount": "Mount {name}", "mount_taken": "Mount {name}, {owner}'s horse", "bags": "Open {name}'s saddlebags",
     "untie": "{name}, {owner}'s horse", "tie_back": "Tie {name} up again at {owner}'s rail",
     "tracks": "Look at the hoofprints", "den": "{name}, and the man who has her",
-    "call": "You whistle for {name}.", "call_far": "{name} is too far away to hear you.", "call_stabled": "{name} is in her stall at Harrow's Stable.",
+    "call": "You whistle for {name}.", "call_far": "{name} is too far away to hear you.", "call_stabled": "{name} is in her stall at {stable}.",
     "call_held": "{dir}, a horse answers. You know that voice: it is {name}.",
     "call_gone": "You whistle, and only the wind answers. {name} is nowhere near."
   },
