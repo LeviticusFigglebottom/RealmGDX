@@ -758,3 +758,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 12:33 UTC (running: 0101_121431_worldgen-e2-p4_gt4 test_db_mouths,0101_121431_worldgen-e2-p4_gt4 test_culture_halls,0101_121431_worldgen-e2-p4_gt4 test_street_net; 84 waiting)
 - heartbeat 2027-01-01 12:51 UTC (running: 0101_123447_t-newhall-c_gt4 test_first_ten_minutes,0101_123447_t-newhall-c_gt4 test_n_hall_keys; 86 waiting)
 - heartbeat 2027-01-01 13:09 UTC (running: 0101_125601_worldgen-h1-p4_gt4 test_home_place (trial two words changed in home_place.gd),0101_123447_t-newhall-c_gt4 test_first_evening_keys; 89 waiting)
+- heartbeat 2027-01-01 13:27 UTC (running: 0101_131312_ct-recipe2-p4_gt4 test_house_kinds,0101_131312_ct-recipe2-p4_gt4 test_house_recipe; 71 waiting)
