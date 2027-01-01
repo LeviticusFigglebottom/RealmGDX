@@ -1,4 +1,4 @@
-# Result 0101_090918_quests-after2_gt8 (part, 5 to come, 09:19 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (part, 2 to come, 09:20 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -68,4 +68,8 @@ GT8 plays both as copies with the second name changed (`at_once_now`, `began_slo
 **test_room_upstairs: 15 of 15.** A man who slept upstairs wakes beside his bed on the boards at first light, in the new rooms and in the older ones; the room is sold once and has no price the second time.
 
 **test_one_truth (the mended copy): 35 green, OT13 red by its plant alone.** What the game does is right in that row: step "home", below ground, the aim visible, "Go back to Marta at the Sunken Flagon." With `ValleyFirstHour.planted_no_way_home` set, a second later the aim still stands, and the row wants it gone. So the plant does not reach what shows the aim any more; "the aim follows his step at once" in this commit may set it on a second way past the planted one (read, not probed).
+
+**test_orientation_line (the mended copy): 22 of 23, WL11 is red and it is the game's rule, not the renamed variable** (the loop above it measures right: [false, true]). "Untouched for a week it steps back; one word with Marta and it is there again": it steps back, and after `spoke` it stays back. The cause by reading: `OrientationLine.rests()` (orientation_line.gd:479) says in its comment "and never spoke to Marta" and asks `WilkinLine.begun()`, which looks at `heard`, `tally` and `met` only (wilkin_line.gd:70), never at `spoke`. So a man who let it lie for a week and then only greets her does not get the line back on screen and compass until he hears of the boy. If a greeting is meant to be enough, `rests()` wants `spoke` (or `taken_up`) in it; if not, the test and the comment want "heard". Yours to say.
+
+test_bed_at_the_bar is green. GT3 has compass_goal (green), fix_companions and task_card_live.
 
