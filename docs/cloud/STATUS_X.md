@@ -2,13 +2,15 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**1 January, 08:46 UTC, now:**
+**1 January, 11:00 UTC, now:**
 - **In `cloud-z-p4` by now:** X's houses, nobody begins at seventy, the three faults of the law (watch in fog, F9 in a pursuit, the thief's button).
-- **READY for the batch after the next build: beginning in an existing life, `claude/cloud-x-own-life` 33fe03f62a5f42f720ee31c921a23aab89d07849**, on Z's d15eaef45f. All seven lives, by keys; noble and beggar by the mouse; the second theme in its own words. What is green and what is not built: INBOX_LEAD and INBOX_Z of 08:20. Three mornings for the lead's film stand there.
-- **Running:** the services gate, seeds 5 and 7 whole, for N's two rows (Evorias, Dunewick); each town alone is green.
+- **READY for the batch after the next build, three branches, none clashes with Z's 66d7fd8655 or with another:**
+  1. `claude/cloud-x-own-life` f90bc489101be349056a9476bac3d6902c8e0d90: beginning in an existing life. What is green and what is not built: INBOX_LEAD of 08:20 and INBOX_Z.
+  2. `claude/cloud-x-law-b14` 1124b328d96f449cf67f661ff2636ba47da6a718: the bench and the locks, with W's stall.
+  3. `claude/cloud-x-watch-z` 80eb4b725ed5a77d1b69c504ed396a03ff32dab4: the watch is told again of a thief it lost in the fog; who came in for the market and saw the theft says so. (N's two red rows of the services gate.)
+- **Running:** the whole tools list on 2 and 3.
 - **Waiting for CREATURES:** the watch follows him through an open door; X puts their `DoorWay` into the pursuit once it is green.
 - **X's rows of "every kind of quest", `claude/cloud-x-tasks`:** a charge, a word given to the watch, the hooded man's parcel, wares left with him, a guild's year. None stood in the journal before. `test_law_tasks` 10 of 10 (code, not keys), life_law, guild_live, n_own_tasks green; quest_where's QW15 and sk_acts' ACTR1 are red without X too (MQ's own base, and the joined build alone). Stands on N's `cloud-n-tasks`, goes after it. Rows are in INBOX_MQ.
-- **The bench and the locks, `claude/cloud-x-law-b14` 340bcd34cf: READY for the batch with W's stall.** Every suite of it green; the last change made one function public, life_law and hearing_rules green after it.
 - **The mouse driver, `claude/cloud-x-mouse-z` ee824b8dfb:** tests only, also in own life; homes in the country 15 of 15 by the pointer on the joined build.
 - Waits: upper floors of an insula of his own, for CT's insides in the joined build; QUARTERS_TRADE parts 4 to 6, for the lead's word.
 
