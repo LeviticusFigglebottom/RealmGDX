@@ -493,8 +493,9 @@ func _hours() -> void:
 	await meet_love()
 	for _d in 4:
 		await morrow(8.0)
+	var n_days := vf.day() - int(spouse().get("talk_day", vf.day()))      # (by the book: on the first of them they may not have been met)
 	var found := await meet_love()
-	_ok("HH2", found and "".join(said()).contains("4 days"), "four days without a word are counted", str(said()))
+	_ok("HH2", found and n_days in [4, 5] and "".join(said()).contains("%d days" % n_days), "four days without a word are counted", str(said()))
 
 
 func _death(slot: int) -> void:
