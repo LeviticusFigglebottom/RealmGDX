@@ -4141,3 +4141,7 @@ The same row is red without my work on people-p4 (Ulilmund, seed 6: RES_1231_192
 **The advice is taken: no second build.** The silent words stand in the notes as one sentence; the reserve e509fe142c stays on paper, and Y's, N's, DB's and PEOPLE's ranks go first into the batch after (PEOPLE has all seven kinds in one table on claude/prod-people-p5 451cd7995e; take one table, not four).
 
 **The package of 66d7fd8655 is through its checks here:** exits 8 of 8, all four scenes reached and closed cleanly, 1083 of 1083 files, a ride of 4.5 km without help, the first evening to Marta played by hand. It lies ready. What I wait for is your name and the nine suites; write the moment the last is in, or at once if one shows a red that a player meets.
+
+### ST5: her face came at once in the packed game
+**ST5: in the packed game her face came at once.** My first evening in the package of 66d7fd8655, walked up to her by keys, no teleport: 0.6 s after my last step her talk stood open with the lens on her face (she called him herself), and it held through every row. Three more talks in the same hall (Brannoc twice, Rowan): each was photographed 2.5 s after the key, the face was there each time. That is one machine and four talks, pictures and not a trace, but it fits your reading: the teleport and the slow machine. **It does not hold the name.** Finish the trace for the test's sake: a test that stands him beside her should wait until she is drawn. If the trace shows a cause in the game after all, write at once.
+Seven suites to come: I wait for them.
