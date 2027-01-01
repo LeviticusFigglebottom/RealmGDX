@@ -144,7 +144,7 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		return out
 	# what he saw and what it left open, blow by blow, off the fight itself: how long each stroke stood on the body before it
 	# landed (a false one: since it turned), and how long the lord then stood open
-	var seen := {turned = -1.0, tells = [], opens = [], results = {}}
+	var seen := {turned = -1.0, tells = [], opens = [], results = {}, by = {}}
 	bl.cue.connect(func(k: String, _s: String, _v: String) -> void:
 		if k.begins_with("tell_") or k.begins_with("stroke_"):
 			seen.turned = bl.best.sim_time)
@@ -156,6 +156,11 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		(seen.tells as Array).append([String(r.get("tell", "")), snappedf(bl.best.sim_time - from, 0.01), String(r.get("stroke", ""))])
 		var res := String(info.get("result", ""))
 		seen.results[res] = int((seen.results as Dictionary).get(res, 0)) + 1
+		var by := String(r.get("stroke", ""))
+		by = by if by != "" else "plain" if String(r.get("tell", "")) == "" else String(r.get("tell", ""))
+		var row: Dictionary = (seen.by as Dictionary).get_or_add(by, {})
+		row[res] = int(row.get(res, 0)) + 1
+		row["hp"] = int(row.get("hp", 0)) + roundi(float(info.get("hp_lost", 0.0)))
 		(seen.opens as Array).append([res, snappedf(float(r.reel_t), 0.01)]))
 	seen["deeds"] = []                            # what he did beside his strokes, and when
 	bl.cue.connect(func(k: String, _s: String, _v: String) -> void:
@@ -241,6 +246,7 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out.ended = "won" if out.won else ("fell" if bot.hero.is_down() else "stood")
 	out["hero"] = bot._frac()
 	out["used"] = int(bot.out.supplies_used)
+	out["own"] = bl.event.tally() if bl.event != null else {}
 	out["turned"] = bl.turned_n
 	if bl.event != null and bl.event.pieces != null:
 		out["hall"] = bl.event.pieces.state.duplicate()

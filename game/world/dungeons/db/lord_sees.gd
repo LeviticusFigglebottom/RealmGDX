@@ -20,6 +20,14 @@ var wrong_n := 0
 var _next := 0.0
 var _looked := 0
 var _met := false
+var looks_n := 0
+var times_n := 0
+
+
+func tally() -> Dictionary:
+	return {times = times_n, eyes = looks_n, hit = met_n, sways = wrong_n}
+
+
 var _steps := {}                         # slot -> [[t, world], ...]
 static var planted_here := false         # (test: the eye opens where he is, not where he goes)
 
@@ -72,6 +80,7 @@ func _bends(rec: Dictionary, now: float) -> void:
 	_leaves_it(rec)
 	rec["db_seated"] = true
 	doing = "bends"
+	times_n += 1
 	_until = now + float(_look().get("bends_s", 2.4))
 	_looked = 0
 	_met = false
@@ -162,6 +171,7 @@ func _looks(now: float) -> void:
 	for row: Dictionary in _heroes():
 		var at := will_be(int(row.get("slot", 0)), falls)
 		if at.is_finite():
+			looks_n += 1
 			spots.append({at = at, lands = now + falls, hit = {}, node = _draws(at, falls)})
 	live._cue(live.fight.phase, "eye_opens")
 

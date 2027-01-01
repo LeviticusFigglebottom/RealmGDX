@@ -558,7 +558,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		if made != "":                          # a place SiteComposer laid out: people talk of it (ValleyRumours)
 			(out[-1] as Dictionary)["made"] = made
 		if design.country_rev >= RegionSwitch.TOWNED:      # what lies below it (second_mouths.gd)
-			(out[-1] as Dictionary)["below"] = String((heads.get(String(spec.id), {}) as Dictionary).get("kind", ""))
+			(out[-1] as Dictionary)["below"] = SiteSecondMouth.below(heads.get(String(spec.id), {}) as Dictionary)
 		if piece.has("body"):
 			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down

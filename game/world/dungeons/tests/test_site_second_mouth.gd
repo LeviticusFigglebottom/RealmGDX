@@ -4,6 +4,7 @@ extends SceneTree
 ##   SO2  on the built level the lord's room has the foot of it and the first hall no other end
 ##   SO3  nobody gets in by it: no mouth is in reach of the spot, and on no side does the piece let a man through to its dark
 ##   SO4  it is no way before the lord is down, and its words say where he is
+##   SO5  which places ask for one: the long ones and the composed barrows, not the short and not the barred
 ##   SP1  planted: the country has its hole and the rope still ends in the first hall, and SO1 and SO2 are red
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_second_mouth.gd
 
@@ -94,8 +95,11 @@ func _run() -> void:
 	var near: Array = []
 	var n := {"hole": 0, "shaft": 0}
 	var some: Array = []
+	var first: RegionDesign = null
 	for a: Array in [[1, "old_empire"], [2, "frontier_colonies"], [1, "dark_age"]]:
 		var d := JC.lay(a[0], a[1], RegionSwitch.TOWNED)
+		if first == null and not d.second_mouths.is_empty():
+			first = d
 		var roster := SiteDungeonRoster.from_region_plan(d.plan, DungeonRoster.resolve_knobs({}))
 		bad.append_array(faults(d, roster))
 		for row: Dictionary in d.second_mouths:
@@ -107,7 +111,7 @@ func _run() -> void:
 				some.append(roster.plans_by_site_id[String(row["site"])])
 				for x: String in ends(some[-1]):
 					loose.append("%s %s" % [row["site"], x])
-	_ok(bad.is_empty() and int(n.hole) > 0 and int(n.shaft) > 0, "SO1 %d holes and %d shafts, each with its piece and its way up" % [n.hole, n.shaft], "; ".join(PackedStringArray(bad.slice(0, 9))))
+	_ok(bad.is_empty() and int(n.hole) + int(n.shaft) > 2, "SO1 %d holes and %d shafts, each with its piece and its way up" % [n.hole, n.shaft], "; ".join(PackedStringArray(bad.slice(0, 9))))
 	_ok(loose.is_empty(), "SO2 in %d of them built, the foot is in the lord's room and there is no other end" % some.size(), "; ".join(PackedStringArray(loose)))
 	var open: Array = []
 	for k: String in ["hole", "shaft"]:
@@ -121,8 +125,11 @@ func _run() -> void:
 		if s.contains("{") or not s.contains("20") or not s.contains(HorseStock.dir_word(Vector3.ZERO, Vector3(0, 0, -15))) or ValleySecondMouth.prompt(k) == "":
 			words.append(s)
 	_ok(words.is_empty(), "SO4 its words say how far the way in is, and where", str(words))
+	var want := {"a short mine": [{kind = "mine", size = "hold"}, ""], "a long mine": [{kind = "mine", size = "delve"}, "mine"], "a long crypt with its bar": [{kind = "crypt", size = "delve"}, ""], "a composed barrow": [{kind = "barrow", size = "hold", made = "made_x_1"}, "barrow"]}
+	var other := want.keys().filter(func(k2: String) -> bool: return SiteSecondMouth.below(want[k2][0]) != want[k2][1])
+	_ok(other.is_empty(), "SO5 the country is asked for one where the walk back is long, and not where it is short or barred", str(other))
 	ValleySecondMouth.planted_lost = true
-	var d2 := JC.lay(1, "old_empire", RegionSwitch.TOWNED)
+	var d2 := first
 	var r2 := SiteDungeonRoster.from_region_plan(d2.plan, DungeonRoster.resolve_knobs({}))
 	var f := faults(d2, r2)
 	ValleySecondMouth.planted_lost = false

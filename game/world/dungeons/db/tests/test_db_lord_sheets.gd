@@ -93,7 +93,7 @@ func _run() -> void:
 			when.append(bl.best.sim_time))
 	_ok(bl.fight.phase == 2 and seen[0] >= 3 and when.size() == 2 and float(when[1]) - float(when[0]) < 11.0, "LG4 in her last part %d empty ones, and unfound she is back after %.1f s" % [seen[0], float(when[1]) - float(when[0]) if when.size() == 2 else -1.0])
 	bot._teardown()
-	var won := {"answers": 0, "misses": 0}
+	var won := {"answers": 0, "learner": 0, "misses": 0}
 	for i in fights:
 		Duels.shift = i
 		var pl := Duels.plan_for(d, 2, knobs)
@@ -105,6 +105,7 @@ func _run() -> void:
 			won[how] += int(bool(r.won))
 			print("    fight %d %s: %s in %.0f s, hero %.2f, lord %.2f, taken %d, %s, parts %s" % [i, how, r.ended, r.seconds, float(r.get("hero", 0.0)), r.hp, int(r.get("taken", 0)), str((r.get("seen", {}) as Dictionary).get("results", {})),
 				str((r.get("seen", {}) as Dictionary).get("phases", {}))])
-	_ok(int(won.answers) > int(won.misses), "LG5 who looks for the wreath wins %d of %d, who guesses %d" % [won.answers, fights, won.misses])
+			print("    by %d %s: %s, strokes %s" % [i, how, str(r.get("own", {})), str((r.get("seen", {}) as Dictionary).get("by", {}))])
+	_ok(int(won.answers) > int(won.misses), "LG5 who looks for the wreath wins %d of %d, who guesses %d; who learns it there %d" % [won.answers, fights, won.misses, won.learner])
 	print("SUMMARY: %d PASS, %d FAIL" % [_good, _bad])
 	quit(1 if _bad > 0 else 0)

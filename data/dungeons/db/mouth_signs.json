@@ -1,7 +1,7 @@
 {
  "format": "realm-mouth-signs",
  "schema_version": 1,
- "doc": "What stands about a dungeon's mouth in the country, by what has become of the place (SiteAfter's states; docs/cloud/db/MOUTHS.md). Each thing: model (data/ai/voxel_props.json), at [metres to the side of the way, metres out from the mouth: negative is towards the piece], yaw in degrees against the way out (0 looks out along it), light (a lantern or fire: colour, energy, range, height). way_clear_m: nothing stands nearer to the way's middle than this. see_m: from how far they are set up. `new`: a place nobody has touched. `land`: what the country about a great lord's mouth shows (a kind of place -> things: model, how many, from and to how many metres off), scattered by the place's own number, off the ways, the water and the yards, not steeper than steep_m over a thing's width, and way_deg to either side of the way out left free; new journeys only (LordHalls.hers).",
+ "doc": "What stands about a dungeon's mouth in the country, by what has become of the place (SiteAfter's states; docs/cloud/db/MOUTHS.md). Each thing: model (data/ai/voxel_props.json), at [metres to the side of the way, metres out from the mouth: negative is towards the piece], yaw in degrees against the way out (0 looks out along it), light (a lantern or fire: colour, energy, range, height). way_clear_m: nothing stands nearer to the way's middle than this. see_m: from how far they are set up. `new`: a place nobody has touched. `warned`: what stands at the mouth of a place that is beyond whoever comes to it, by the band DelveDanger reads for him (3 beyond you, 4 death waits; `from` the country number of his journey, `in` the states it goes with); of the lists of a band the place's own seed takes one, `solid` [wide, high, deep] in metres is what he cannot walk through, `lies` a thing that lies as the ground does. `land`: what the country about a great lord's mouth shows (a kind of place -> things: model, how many, from and to how many metres off), scattered by the place's own number, off the ways, the water and the yards, not steeper than steep_m over a thing's width, and way_deg to either side of the way out left free; new journeys only (LordHalls.hers).",
  "way_clear_m": 1.5,
  "see_m": 140.0,
  "drop_m": 170.0,
@@ -13,6 +13,24 @@
     {"model": "burnt_snag", "many": 9, "from_m": 9.0, "to_m": 70.0},
     {"model": "herd_bones", "many": 7, "from_m": 8.0, "to_m": 60.0},
     {"model": "burnt_fence", "many": 4, "from_m": 45.0, "to_m": 90.0}
+   ]
+  }
+ },
+ "warned": {
+  "from": 5,
+  "in": ["new", "entered", "reinforced"],
+  "bands": {
+   "3": [
+    [{"model": "warn_post", "at": [2.4, 3.2], "yaw": -12, "solid": [0.3, 1.8, 0.3]},
+     {"model": "tried_knight", "at": [-3.0, 1.9], "yaw": 24, "solid": [1.1, 0.7, 0.9]}],
+    [{"model": "warn_post", "at": [-2.4, 3.2], "yaw": 12, "solid": [0.3, 1.8, 0.3]},
+     {"model": "tried_bowman", "at": [3.0, 2.6], "yaw": 14, "lies": true}]
+   ],
+   "4": [
+    [{"model": "warn_post", "at": [2.5, 3.8], "yaw": -12, "solid": [0.3, 1.8, 0.3]},
+     {"model": "tried_knight", "at": [-3.1, 1.7], "yaw": 24, "solid": [1.1, 0.7, 0.9]},
+     {"model": "tried_heap", "at": [2.9, 0.9], "yaw": -30, "lies": true},
+     {"model": "tried_bowman", "at": [-2.9, 4.6], "yaw": -16, "lies": true}]
    ]
   }
  },

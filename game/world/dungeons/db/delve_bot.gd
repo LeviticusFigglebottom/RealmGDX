@@ -663,13 +663,13 @@ func _by_the_light(bl: DbBossLive, by: float) -> bool:
 		var go := bl.event.cover(bl.best.world_to_cell(hero.global_position))
 		return go.is_finite() and go.distance_to(bl.best.world_to_cell(hero.global_position)) > 8.0 and _close_in(bl.best.cell_to_world(go), by)
 	if bl.event.has_method(&"hidden"):                 # the one under a sheet: who knows her goes for the one with the wreath; who does not guesses among them
-		if not bool(bl.event.call(&"hidden")) or bool(skill.get("lures", false)):
+		if not bool(bl.event.call(&"hidden")) or _knows(bl):
 			return false
 		var key := "sheet@%d_%d" % [int(bl.event.get(&"rose_n")), int(bl.event.get(&"found_n"))]
 		if not _read_room.has(key):
 			_read_room[key] = R.chance(1.0 / (1.0 + (bl.event.get(&"sheets") as Array).size()))
 		return not bool(_read_room[key])
-	if bl.event.has_method(&"eye_near"):               # the one who sees where he goes: who knows her steps where no eye is; who does not backs away from her as she rises, and goes on
+	if bl.event.has_method(&"eye_near"):               # the one who sees where he goes: who knows her steps where no eye is; who has read nothing walks on and strikes
 		return _out_of_the_eye(bl, by)
 	if bl.event.has_method(&"to_blot"):                # the one who writes: two steps out of a line that runs (who reads the sign); who knows him goes for the line
 		var me_at := hero.global_position
@@ -708,17 +708,15 @@ func _by_the_light(bl: DbBossLive, by: float) -> bool:
 	return _close_in(b.cell_to_world(goal), by * (1.5 if doing in ["snuff", "back"] else 1.0))
 
 
+## Has he understood this lord: he read it on his way (`lures`), or he has seen it done to him so often (`learns_by`) in this fight.
+func _knows(bl: DbBossLive) -> bool:
+	return bool(skill.get("lures", false)) or skill.has("learns_by") and int(bl.event.tally().get("times", 0)) > int(skill.learns_by)
+
+
 func _out_of_the_eye(bl: DbBossLive, by: float) -> bool:
 	var me := hero.global_position
 	var eye: Dictionary = bl.event.call(&"eye_near", me, 0.35)
-	if not bool(skill.get("lures", false)) and String(bl.event.get(&"doing")) in ["rises", "looks"] and _reads("rises@%d" % int(bl.event.get(&"_shown_own"))):
-		var off := (me - bl.best.cell_to_world(bl.boss_rec().cell)) * Vector3(1, 0, 1)
-		off = off.normalized() if off.length() > 0.1 else Vector3(0, 0, 1)
-		for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
-			var on := me + off.rotated(Vector3.UP, turn) * 2.0
-			if _can_reach(on):
-				return _close_in(on, by)
-	if eye.is_empty() or not _reads("eye@%.2f" % float(eye.lands)):
+	if not _knows(bl) or eye.is_empty() or not _reads("eye@%.2f" % float(eye.lands)):
 		return false
 	for far: float in [1.2, 1.8, 2.6]:
 		for k in 12:

@@ -1364,7 +1364,7 @@ static func near_cells(p_plan: Dictionary, p_built: Dictionary, lv: int, sorted:
 	if lv == 0:
 		want.append(entry)
 	if lv == int(pk.get("level", 0)):
-		var ante := _antechamber(rooms, String(pk.get("room", "")), entry)
+		var ante := record_room(p_plan, rooms, String(pk.get("room", "")), entry)
 		if not want.has(ante):
 			want.append(ante)
 	var out := {}
@@ -1428,7 +1428,7 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 	if level != int(card.level):
 		return
 	if from.has("record"):
-		var br := _antechamber(rooms, String(card.room), entry)
+		var br := record_room(plan, rooms, String(card.room), entry)
 		var c3 := _cell_in(cells, br, rooms, origin, avoid, 40.0)
 		if c3.x > -9999:
 			points["record"] = {kind = "record", cell = c3}
@@ -1444,6 +1444,51 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 		else:
 			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), cell = dais + Vector3i(k * 26, 0, 0)}
 			k += 1
+
+
+## The room his book lies in. From country number 5 on it is the last one on the level that nobody can go round: whoever comes to him has
+## been through it. Before that, the one whose middle is nearest to his, which may be a side room behind a wall.
+static func record_room(p_plan: Dictionary, rooms: Dictionary, boss_room: String, entry: String) -> String:
+	if RegionSwitch.number() < RegionSwitch.TOWNED or planted_aside or String(p_plan.get("site_id", "")) == DbBarrow.site_id_of():
+		return _antechamber(rooms, boss_room, entry)
+	var G := SiteMission.graph(p_plan)
+	if not G.has(entry) or not G.has(boss_room):
+		return _antechamber(rooms, boss_room, entry)
+	var way := [boss_room]                       # the shortest way in, loops and all, within this level
+	var from := {entry: ""}
+	var q: Array = [entry]
+	while not q.is_empty():
+		var cur: String = q.pop_front()
+		for nb: Array in G[cur]:
+			if not from.has(nb[0]) and rooms.has(nb[0]):
+				from[nb[0]] = cur
+				q.append(nb[0])
+	if not from.has(boss_room):
+		return _antechamber(rooms, boss_room, entry)
+	while String(way[0]) != entry:
+		way.push_front(from[way[0]])
+	for i in range(way.size() - 2, 0, -1):
+		if not reached_without(G, rooms, entry, boss_room, String(way[i])):
+			return String(way[i])
+	return entry
+
+
+## Can he come from `entry` to `to` on this level and never set foot in `without`?
+static func reached_without(G: Dictionary, rooms: Dictionary, entry: String, to: String, without: String) -> bool:
+	var been := {entry: true}
+	var q: Array = [entry]
+	while not q.is_empty():
+		for nb: Array in G[q.pop_front()]:
+			if String(nb[0]) == without or been.has(nb[0]) or not rooms.has(nb[0]):
+				continue
+			if String(nb[0]) == to:
+				return true
+			been[nb[0]] = true
+			q.append(nb[0])
+	return false
+
+
+static var planted_aside := false          # (test: the book where it lay, in the nearest room, wherever the way goes)
 
 
 ## The room next to the boss room (its nearest other than the entry when it can be), where its book lies.

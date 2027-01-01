@@ -4,7 +4,7 @@ extends RefCounted
 ## shaft up the slope. Where one may stand is the country's (RegionDesign.second_mouths), what stands there is SiteSecondMouth, and the
 ## rope in the lord's room leads up to it. He comes out there and is told where the way in lies; his horse, if she waits by it, comes
 ## round to him. From without there is nothing to press: the hole is choked and the grate shut, for the locks below must be gone through.
-##   mark(roster, design)        each plan with such a spot: its way out goes up there (also where the walk back is short), and its
+##   mark(roster, design)        each plan with such a spot: its way out goes up there (in place of its rope or hoist), and its
 ##                               other end is no longer in the first hall
 ##   take(valley, slot, target)  the way out used; false when `target` (ValleySiteDungeons.link_target) is no such way
 ##   row_of(design, site_id)     the country's row, {} none
@@ -46,7 +46,7 @@ static func mark(roster: Dictionary, design: Variant) -> void:
 ## `plan`'s way out ends under the open sky. Nothing happens the second time.
 static func lead_up(plan: Dictionary, kind: String) -> void:
 	var mission: Dictionary = plan.get("mission", {})
-	if String((mission.get("way_out", {}) as Dictionary).get("type", "")) == kind or String(plan.get("preset", "")) != "":
+	if String((mission.get("way_out", {}) as Dictionary).get("type", "")) == kind:
 		return
 	var boss := String((mission.get("boss", {}) as Dictionary).get("room", ""))
 	if boss == "":

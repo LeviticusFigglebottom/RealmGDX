@@ -23,13 +23,16 @@ const MOMENTS := {
 	"pods": {"tell_heavy": 0.7, "plant": 1.4, "swell": 3.0, "ripe": 0.6, "pod_bursts": 0.12, "pod_hits_him": 0.5, "tell_sweep": 0.7, "two": 0.5},
 	"lich": {"tell_heavy": 0.7, "write": 0.8, "stands": 0.6, "line_runs": 0.3, "line_blotted": 0.4, "tell_sweep": 0.7, "page": 0.5, "page_runs": 0.7},
 	"lady": {"tell_heavy": 0.7, "sinks": 1.0, "slides": 1.2, "lies": 0.8, "rises": 0.7, "sheet_torn": 0.4, "tell_sweep": 0.5, "many": 0.6},
+	"naga": {"tell_heavy": 0.6, "goes_bends": 1.4, "goes_rises": 0.8, "eye": 0.45, "water_leaps": 0.12, "tell_sweep": 0.6, "eyes": 0.3, "sways": 0.8},
 	"queen": {"sits": 0.5, "gets_up": 0.9, "tell_cutlass": 0.5, "tell_chain": 0.6, "water_1": 4.0, "water_2": 9.0, "swings_over": 0.55, "hangs": 1.5, "sinks": 1.5},
 }
 
 ## Lords whose play needs no hall of its own (country number 5) -> the boss of bosses.json; the carried king lies in the Last Procession.
-const PLAYS := {"bier": "last_procession", "pods": "blight_source", "lich": "bone_lich", "lady": "grey_lady"}
+const PLAYS := {"bier": "last_procession", "pods": "blight_source", "lich": "bone_lich", "lady": "grey_lady", "naga": "naga_oracle"}
 
 const STROKES := {"tell_heavy": 0.35, "late_heavy": 0.9, "tell_sweep": 0.35, "late_sweep": 0.9, "tell_plain": 0.35, "turned": 0.3}
+## The founder's blow comes down again and again in one beat: by the time since it began.
+const OWN_STROKES := {"house_founder": {"toll_1": 0.9, "toll_2": 1.7, "toll_3": 2.3, "toll_4": 2.8}}
 
 
 func _run() -> void:
@@ -109,7 +112,7 @@ func _kind(kind: String) -> void:
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	_lv.call("action_select_weapon_slot", 1)
 	await _frames(20)
-	var want: Dictionary = (MOMENTS.get(kind, STROKES) as Dictionary).duplicate()
+	var want: Dictionary = (MOMENTS.get(kind, STROKES) as Dictionary).merged(OWN_STROKES.get(kind, {}) as Dictionary)
 	var began := {}
 	var heard := {}
 	bl.cue.connect(func(k: String, _s: String, _v: String) -> void: heard[k] = true)
@@ -200,8 +203,16 @@ func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool
 		return bl.turned_n > 0 and float(rec.hold_t) > 0.0
 	if m.begins_with("tell_") or m.begins_with("late_"):
 		return float(rec.hold_t) > 0.0 and String(rec.get("tell", "")) == ("" if m == "tell_plain" else m.get_slice("_", 1)) and (bl.event == null or bl.event.arriving == "")
+	if m.begins_with("toll_"):
+		return float(rec.hold_t) > 0.0 and String(rec.get("tell", "")) == "heavy"
+	if m.begins_with("goes_"):
+		return str(bl.event.get(&"doing")) == m.trim_prefix("goes_")
 	match m:
-		"bowl_out", "pod_bursts", "pod_hits_him", "line_runs", "line_blotted", "sheet_torn":
+		"eye", "eyes":
+			return (bl.event.get(&"spots") as Array).size() >= (1 if m == "eye" else 2)
+		"sways":
+			return String(rec.get("reel_kind", "")) == "staggered" and float(rec.get("reel_t", 0.0)) > 0.0
+		"bowl_out", "pod_bursts", "pod_hits_him", "line_runs", "line_blotted", "sheet_torn", "water_leaps":
 			return heard.has(m)
 		"swell", "ripe":                                       # (what his pods show)
 			return (bl.event.get(&"pods") as Array).any(func(p: Dictionary) -> bool: return LordEvent.clip_of(bl.best.find(String(p.id))) == m)

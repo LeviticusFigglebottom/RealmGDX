@@ -4,6 +4,7 @@ extends RefCounted
 ## RegionDesign.second_mouths): a heap of dug earth with a robbers' hole in it, or a shaft's kerb with a windlass and an iron grate.
 ## Both are shut from without and say so: the hole is choked with the stones they pushed out behind them, the grate is barred below.
 ##   parts(row)      the one part RegionSites builds at the spot
+##   below(head)     what the country is told lies there: the kind, and "" where no second mouth is wanted
 ##   prefab(part)    the grown piece {mesh or surfaces, col, lights, flames, size}, as SiteMouths.prefab
 ## Piece space: he stands at the middle and looks along +z; the piece lies behind him, from 1.5 m to 3.6 m.
 ## Pure and worker-safe.
@@ -23,6 +24,18 @@ const WOOD := &"wood"                    # theme-lint: ok
 const IRON := &"iron"                    # theme-lint: ok
 const ROPE := &"rope"                    # theme-lint: ok
 const ROOT := &"trunk"                   # theme-lint: ok
+
+
+## Half a minute back to the way in asks for nothing (measured over six countries: every place of one or two levels is there or under it),
+## and a house of the dead that a family kept has its barred door (judge.json `barred`). What is left: the long ones, and the barrows the
+## composer lays out (47 s), where the robbers were before him. `head`: SiteMouths.heads.
+static func below(head: Dictionary) -> String:
+	var kind := String(head.get("kind", ""))
+	if String(head.get("made", "")) != "":
+		return kind
+	if not String(head.get("size", "")) in ["delve", "deep_delve"] or ((SiteJudge.data().get("barred", {}) as Dictionary).get("kinds", []) as Array).has(kind):
+		return ""
+	return kind
 
 
 static func parts(row: Dictionary) -> Array:

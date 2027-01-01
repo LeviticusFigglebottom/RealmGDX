@@ -38,6 +38,7 @@ import aip_squares  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_table  # noqa: E402
 import aip_waystones  # noqa: E402
+import aip_warned  # noqa: E402
 import aip_things  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -92,6 +93,8 @@ SHEETS = [
     *aip_squares.SHEETS,
     # The land about a great dragon (aip_lair.py, cloud DB).
     *aip_lair.SHEETS,
+    # The mouth of a place beyond him (aip_warned.py, cloud DB).
+    *aip_warned.SHEETS,
     # The one thing each town is proud of (aip_prides.py, cloud CT).
     *aip_prides.SHEETS,
     # What stands before a business's door: its sign and its front (aip_fronts.py, cloud CT).
@@ -110,6 +113,7 @@ def build_all():
     models.update(aip_places.build())
     models.update(aip_squares.build())
     models.update(aip_lair.build())
+    models.update(aip_warned.build())
     models.update(aip_prides.build())
     models.update(aip_fronts.build())
     models.update(aip_table.build())

@@ -1640,6 +1640,7 @@ $godotSuites = @(
     @{ Name = "test_db_lord_writes"; Script = "res://world/dungeons/db/tests/test_db_lord_writes.gd" },
     @{ Name = "test_db_lord_sheets"; Script = "res://world/dungeons/db/tests/test_db_lord_sheets.gd" },
     @{ Name = "test_db_lord_sees"; Script = "res://world/dungeons/db/tests/test_db_lord_sees.gd" },
+    @{ Name = "test_db_lord_told"; Script = "res://world/dungeons/db/tests/test_db_lord_told.gd" },
     @{ Name = "test_db_lord_strokes"; Script = "res://world/dungeons/db/tests/test_db_lord_strokes.gd" },
     @{ Name = "test_site_second_mouth"; Script = "res://world/dungeons/tests/test_site_second_mouth.gd" },
     @{ Name = "test_second_mouth_walked"; Script = "res://scenes/valley/tests/test_second_mouth_walked.gd" },

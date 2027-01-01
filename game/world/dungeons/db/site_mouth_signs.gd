@@ -7,6 +7,8 @@ extends Node3D
 ##   tick(valley, pos)       LivingValley._dungeon_ahead_tick, twice a second in the open country: sets up what is near `pos`,
 ##                           takes down what is far, and changes what stands where a place's state has changed
 ##   land(kind, e, ground, bare)   what the country about a great lord's mouth shows: trees burnt standing, the bones of the herd
+##   warned(state, band, id) what stands there besides when the place is beyond him: the post with the scratched board and the last who
+##                           tried, whose gear was better than his and is broken (mouth_signs.json `warned`)
 ##   plan(state, e, ground)  where each thing of a state stands about the mouth of entrance `e` (pure)
 
 const NODE_NAME := "SiteMouthSigns"
@@ -14,7 +16,7 @@ const DATA_REL := "dungeons/db/mouth_signs.json"
 
 static var _data: Dictionary = {}
 
-var standing: Dictionary = {}          # entrance id -> {state, node}
+var standing: Dictionary = {}          # entrance id -> {state, band, node}
 var lands: Dictionary = {}             # entrance id -> Node3D, null where the country about it shows nothing
 
 
@@ -32,19 +34,39 @@ static func state_of(session: Object, site_id: String) -> String:
 	return s if s != "" else "new"
 
 
-## [{model, xf: Transform3D, light}] for the things of `state` about entrance `e`; `ground` (x, z) -> height.
-static func plan(state: String, e: Dictionary, ground: Callable) -> Array:
+## The rows that warn him at the mouth `id` of a place in `state` that reads as danger band `band` for him; [] where nothing does.
+static func warned(state: String, band: int, id: String) -> Array:
+	var W: Dictionary = data().get("warned", {})
+	var sets: Array = (W.get("bands", {}) as Dictionary).get(str(band), [])
+	if sets.is_empty() or RegionSwitch.number() < int(W.get("from", 0)) or not (W.get("in", []) as Array).has(state):
+		return []
+	return sets[posmod(hash("warned:%s" % id), sets.size())]
+
+
+## [{model, xf: Transform3D, light, solid}] for the things of `state` about entrance `e`, and of `band` (warned); `ground` (x, z) -> height.
+static func plan(state: String, e: Dictionary, ground: Callable, band := -1) -> Array:
 	var out: Array = []
 	var m: Vector2 = e["mouth"]
 	var o: Vector2 = e["out"]
 	var side := Vector2(-o.y, o.x)
 	var face := atan2(o.x, o.y)
-	for t: Dictionary in (data().get("states", {}) as Dictionary).get(state, []):
+	for t: Dictionary in (data().get("states", {}) as Dictionary).get(state, []) + warned(state, band, String(e.get("plan_site", ""))):
 		var at: Array = t.at
 		var p := m + side * float(at[0]) + o * float(at[1])
-		out.append({"model": String(t.model), "light": t.get("light", {}),
-			"xf": Transform3D(Basis(Vector3.UP, face + deg_to_rad(float(t.get("yaw", 0)))), Vector3(p.x, float(ground.call(p.x, p.y)), p.y))})
+		var b := Basis(Vector3.UP, face + deg_to_rad(float(t.get("yaw", 0))))
+		if bool(t.get("lies", false)):
+			b = _as_it_lies(p, ground) * b
+		out.append({"model": String(t.model), "light": t.get("light", {}), "solid": t.get("solid", []),
+			"xf": Transform3D(b, Vector3(p.x, float(ground.call(p.x, p.y)), p.y))})
 	return out
+
+
+## The turn that lays a flat thing down on the ground about `p`, twenty degrees at most.
+static func _as_it_lies(p: Vector2, ground: Callable) -> Basis:
+	var n := Vector3(float(ground.call(p.x - 0.8, p.y)) - float(ground.call(p.x + 0.8, p.y)), 1.6,
+		float(ground.call(p.x, p.y - 0.8)) - float(ground.call(p.x, p.y + 0.8))).normalized()
+	var a := Vector3.UP.angle_to(n)
+	return Basis.IDENTITY if a < 0.01 else Basis(Vector3.UP.cross(n).normalized(), minf(a, deg_to_rad(20.0)))
 
 
 ## [{model, xf}] for the country about a mouth of kind `kind`, the same at every visit. `bare` (x, z) -> bool: nothing of anybody's there,
@@ -97,10 +119,11 @@ static func tick(valley: Node, pos: Vector3) -> void:
 		n.name = NODE_NAME
 		(w as Node3D).add_child(n)
 	n.refresh(ents, pos, session, func(x: float, z: float) -> float: return float(w.call(&"ground_y_at", x, z)),
-		func(x: float, z: float) -> bool: return float(w.call(&"road_edge_at", x, z)) > 2.0 and float(w.call(&"river_edge_at", x, z)) > 2.5 and (w.get(&"region") == null or int((w.get(&"region") as Object).get(&"design").call(&"pads_mat", x, z)) < 0))
+		func(x: float, z: float) -> bool: return float(w.call(&"road_edge_at", x, z)) > 2.0 and float(w.call(&"river_edge_at", x, z)) > 2.5 and (w.get(&"region") == null or int((w.get(&"region") as Object).get(&"design").call(&"pads_mat", x, z)) < 0),
+		func(e: Dictionary) -> int: return int(DelveLive.reading_at(valley, e).get("band", -1)))
 
 
-func refresh(ents: Array, pos: Vector3, session: Object, ground: Callable, bare := Callable()) -> void:
+func refresh(ents: Array, pos: Vector3, session: Object, ground: Callable, bare := Callable(), reads := Callable()) -> void:
 	if bare.is_valid():
 		_lands_about(ents, pos, session, ground, bare)
 	var see := float(data().get("see_m", 140.0))
@@ -117,8 +140,9 @@ func refresh(ents: Array, pos: Vector3, session: Object, ground: Callable, bare 
 		var state := state_of(session, String(e.get("plan_site", "")))
 		if String(have.get("state", "")) == state:
 			continue
+		var band := int(have.get("band", int(reads.call(e)) if reads.is_valid() else -1))      # (as it was when he came: nothing goes before his eyes)
 		_down(id)
-		standing[id] = {"state": state, "node": _raise(state, e, ground)}
+		standing[id] = {"state": state, "band": band, "node": _raise(state, e, ground, band)}
 
 
 func _lands_about(ents: Array, pos: Vector3, session: Object, ground: Callable, bare: Callable) -> void:
@@ -157,17 +181,28 @@ func _down(id: String) -> void:
 	standing.erase(id)
 
 
-func _raise(state: String, e: Dictionary, ground: Callable) -> Node3D:
+func _raise(state: String, e: Dictionary, ground: Callable, band := -1) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Mouth_%s" % String(e["id"])
 	add_child(root)
-	for t: Dictionary in plan(state, e, ground):
+	for t: Dictionary in plan(state, e, ground, band):
 		var mi := AiVoxelModels.make(String(t.model), true)
 		if mi == null:
 			continue
 		mi.transform = (t.xf as Transform3D) * mi.transform
 		mi.visibility_range_end = float(data().get("drop_m", 170.0))
 		root.add_child(mi)
+		var solid: Array = t.solid
+		if not solid.is_empty():
+			var body := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(float(solid[0]), float(solid[1]), float(solid[2]))
+			cs.shape = box
+			cs.position.y = box.size.y * 0.5
+			body.add_child(cs)
+			body.transform = t.xf
+			root.add_child(body)
 		var l: Dictionary = t.light
 		if not l.is_empty():
 			var ol := OmniLight3D.new()

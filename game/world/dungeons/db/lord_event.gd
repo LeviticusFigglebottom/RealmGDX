@@ -495,6 +495,11 @@ static var planted_bold := false         # (test: he never does)
 ## goes back out of reach. The end comes down in steps, a showing at a time (of two: half the part's health before the second), so that every
 ## opening pays (CREATURES, 30 December). What the room does to him counts always: that is the player's own doing.
 var _part_from := 1.0                    # his health as this part began, a share of the whole
+## What a fight says of itself afterwards, in numbers (the bots' tables); `times`: how often his own move was begun.
+func tally() -> Dictionary:
+	return {}
+
+
 var _shown_own := 0                      # how often this part's own move has been carried out
 static var planted_cut_short := false    # (test: the parts end by his health alone)
 

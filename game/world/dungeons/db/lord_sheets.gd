@@ -21,6 +21,13 @@ var _again := false
 static var planted_never_found := false  # (test: a blow on her cloth is a blow like any)
 
 
+var times_n := 0
+
+
+func tally() -> Dictionary:
+	return {times = times_n, torn_out = found_n, rose = rose_n}
+
+
 func _sheet() -> Dictionary:
 	return H.get("sheet", {})
 
@@ -87,6 +94,7 @@ func _sinks(rec: Dictionary, who: Dictionary, now: float) -> void:
 	_leaves_it(rec)
 	rec["db_seated"] = true
 	doing = "sinks"
+	times_n += 1
 	var s := float(_sheet().get("sinks_s", 1.6))
 	_until = now + s
 	_show(rec, "sinks", s)

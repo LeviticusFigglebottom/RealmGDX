@@ -456,7 +456,53 @@ func _signs(d: RegionDesign) -> void:
 	n.refresh([e], at + Vector3(500, 0, 0), told, ground)
 	_ok(seen == want and n.standing.is_empty(), "MO6 they change with the place, and are taken down when he is far", "%s, wanted %s, left %d" % [seen, want, n.standing.size()])
 	n.free()
+	_warned(e)
 	_land(e)
+
+
+## MO11 a place beyond him says so with things: the post and the last who tried from "beyond you" upwards, none below; nothing of it in the
+## way or in another's ground, all gone when the place is won, none in a journey of an older country, and it stays while he looks.
+func _warned(e: Dictionary) -> void:
+	var was := RegionSwitch.number()
+	RegionSwitch.play(RegionSwitch.TOWNED)
+	var flat := func(_x: float, _z: float) -> float: return float(e.y)
+	var bad: Array = []
+	var many: Array = []
+	for band in 5:
+		var rows := SiteMouthSigns.warned("new", band, String(e.plan_site))
+		many.append(rows.size())
+		for id in 40:
+			var r2 := SiteMouthSigns.warned("new", band, "site_%d" % id)
+			bad.append_array(_in_the_way("band %d" % band, r2))
+			for i in r2.size():
+				for k in i:
+					var gap := Vector2(float(r2[i].at[0]) - float(r2[k].at[0]), float(r2[i].at[1]) - float(r2[k].at[1])).length()
+					var need := 0.5 * (minf(AiVoxelModels.size_m(r2[i].model).x, AiVoxelModels.size_m(r2[i].model).z) + minf(AiVoxelModels.size_m(r2[k].model).x, AiVoxelModels.size_m(r2[k].model).z))
+					if gap < need:
+						bad.append("%s in %s" % [r2[i].model, r2[k].model])
+	_ok(many[0] == 0 and many[1] == 0 and many[2] == 0 and many[3] == 2 and many[4] == 4 and bad.is_empty(), "MO11 beyond him stand a post and the last who tried, and four where death waits", "%s %s" % [many, bad.slice(0, 4)])
+	_ok(SiteMouthSigns.warned("cleared", 4, "x").is_empty(), "MO11 a place that is won warns nobody")
+	RegionSwitch.play(RegionSwitch.QUARTERED)
+	_ok(SiteMouthSigns.warned("new", 4, "x").is_empty(), "MO11 a journey of an older country finds its mouths as they were")
+	RegionSwitch.play(RegionSwitch.TOWNED)
+	var n := SiteMouthSigns.new()
+	root.add_child(n)
+	var at := Vector3((e.mouth as Vector2).x, float(e.y), (e.mouth as Vector2).y)
+	var told := Told.new()
+	var band_now := [4]
+	var reads := func(_e: Dictionary) -> int: return band_now[0]
+	n.refresh([e], at, told, flat, Callable(), reads)
+	var first: Node3D = (n.standing[String(e.id)] as Dictionary).node
+	var solid := first.get_children().filter(func(c: Node) -> bool: return c is StaticBody3D).size()
+	band_now[0] = 1
+	n.refresh([e], at, told, flat, Callable(), reads)
+	var same: bool = (n.standing[String(e.id)] as Dictionary).node == first
+	n.refresh([e], at + Vector3(500, 0, 0), told, flat, Callable(), reads)
+	n.refresh([e], at, told, flat, Callable(), reads)
+	var after := ((n.standing[String(e.id)] as Dictionary).node as Node3D).get_child_count()
+	_ok(solid == 2 and same and after == 0, "MO11 they stay while he looks; grown past it, he finds the mouth bare", "%d solid, same %s, then %d" % [solid, same, after])
+	n.free()
+	RegionSwitch.play(was)
 
 
 func _land(e: Dictionary) -> void:
