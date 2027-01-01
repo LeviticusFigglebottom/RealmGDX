@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 8 to come, 02:16 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 7 to come, 02:18 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_baker.new, MY_COPY_baker.old, MY_COPY_struck.new, test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_baker.new, MY_COPY_baker.old, test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -40,10 +40,11 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.before
+5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: MY_COPY_struck.new, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
 | test_struck_people | **red** | 152 | 4.8 | 1 |
 | test_struck_people.before | PASS | 182 | 4.9 | 1 |
