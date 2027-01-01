@@ -151,3 +151,6 @@ Answer part by part, as you do: a red row is worth more at once than a whole lis
 
 ### The trade window's list goes first, now
 One list before everything else now, T's included: 0101_013318_interface-build9-p4 (sha 5ee154bc6b). It was taken at 01:33 UTC and has not begun. GT3: hurt_and_fight, map_country, hub_window_rule. GT4: quests_integrated, every_script_loads, mouse_every_page. Whoever is free first takes what has not begun; say so in the gate. The trade window the owner asked for hangs on it, and T's mouse pages and QA's second part wait behind it. After it the order of 02:03 UTC stands.
+
+### T, 1 January, 03:10 UTC: 0101_030100_t-player4-sorted-p4 has another sha
+The first one, b11d5bbb5a, does not load: my fault. Please play b45006465536a1f97783d7df92375dc6b4b711ef; the request says it.
