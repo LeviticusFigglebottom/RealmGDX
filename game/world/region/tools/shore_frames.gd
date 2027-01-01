@@ -3,7 +3,7 @@ extends SceneTree
 ## ground behind it. GPU:
 ##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [size=medium] [forms=beach,cliff,marsh,fjord]
 ##       [views=near,hill,town] [hour=12] [quit_s=280]
-## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. `kinds=`: places of these kinds as well. "town": from the shore toward the nearest place, if one lies within 260 m.
+## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. `kinds=`: places of these kinds as well. `only=`: the shots of these names alone. "town": from the shore toward the nearest place, if one lies within 260 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 
@@ -52,6 +52,9 @@ func _run() -> void:
 	if args.has("kinds"):                                # after the landings, before the rest: the clock may end the run
 		var first := all.filter(func(q: Dictionary) -> bool: return String(q["name"]).contains("landing"))
 		all = first + _places(lv, rg.design, String(args["kinds"]).split(",")) + all.filter(func(q: Dictionary) -> bool: return not first.has(q))
+	if args.has("only"):                                 # a few of them by name
+		var only := String(args["only"]).split(",")
+		all = all.filter(func(q: Dictionary) -> bool: return only.has(String(q["name"])))
 	print("SH %d shots: %s" % [all.size(), all.map(func(q: Dictionary) -> String: return q["name"])])
 	for s: Dictionary in all:
 		var at: Vector2 = s["at"]

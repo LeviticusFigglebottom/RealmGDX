@@ -236,9 +236,17 @@ func _run() -> void:
 			for k in range(0, isles.size(), 5):
 				var n6 := 0
 				var here := Vector2(isles[k], isles[k + 1])
-				if maxf(absf(here.x), absf(here.y)) - isles[k + 2] > d.half and d.design_height(here.x, here.y) < lv:
-					beyond += 1                              # laid past the country's bounds, where its water has no ground: nobody comes there, and nothing stands out of it
-					continue
+				if maxf(absf(here.x), absf(here.y)) - isles[k + 2] > d.half:
+					# Laid past the country's bounds: it is none only if nothing of it stands out, in the ground one swims to and in the far view.
+					var top6 := -INF
+					for r6 in range(0, int(isles[k + 2]) + 12, 2):
+						for q6 in 24:
+							var w6 := here + Vector2.from_angle(TAU * q6 / 24.0) * r6
+							top6 = maxf(top6, maxf(d.design_height(w6.x, w6.y), d.sample_vista_height(w6.x, w6.y)) - lv)
+					print("     %s: an isle laid %.0f m past the bounds at %s: its highest point %.1f m over the water" % [label, maxf(absf(here.x), absf(here.y)) - d.half, here.round(), top6])
+					if top6 < 0.0:
+						beyond += 1
+						continue
 				for j6 in range(0, ls.size(), 5):
 					n6 += 1 if Vector2(ls[j6], ls[j6 + 1]).distance_to(here) <= isles[k + 2] + 1.0 else 0
 				poor += 1 if n6 < 2 else 0
