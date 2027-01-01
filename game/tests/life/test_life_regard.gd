@@ -316,6 +316,9 @@ func _run() -> void:
 		return
 	slot = v.local_slot
 	await _frames(6)
+	# His standing is a matter of weeks. While the first line is open nobody asks a shift of him, the town's other doors come up one
+	# at a time, and one who stands before the hall has no key there: so here the line waits (by code).
+	ValleyOrientation.of(v).choose("skip")
 	var fid := council().home(slot)
 	v.session.surfaces.credit_coin(slot, 400)          # by code: the dues and the nights
 	v.session.purse.reconcile(slot)
