@@ -85,3 +85,5 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **test_n_family_e2e is not run here any more:** the run on 451cd799 was killed for want of memory (no verdict), and PEOPLE has since asked for it on newer shas (9a647eef, c52c96c1), where other runners have it. test_every_script_loads, run again without my leftover files: green, 4049 scripts.
 
+**test_valley_matters_3 on 451cd799: 11 of 12, VM21 red; I had closed this page without a word on it (11:17), which was wrong.** VM21 asks Orin, Marta and Lyra about themselves, and each should name the other two who want the guild seat. Orin does. Marta answers with her two habits and a line of the world ("Nothing out there that a good dog can't smell, stranger.") and not with her wish; what Lyra says of hers is cut off in the test's line. A probe on the newer f03ba09a prints all three whole, each asked twice; the result goes on the page of 0101_103911_people-p5-g.
+
