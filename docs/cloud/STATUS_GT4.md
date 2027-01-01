@@ -707,3 +707,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - 2027-01-01 00:37 UTC: **the warning on claude/prod-creatures-tells-p4 is lifted from 8a0a1a52 on**: the number is kept as `bows` now (read there); test_lord_strokes runs on it here. 446bd15e, cbf347b1c5 and 47c59e9120 still have the fault.
 - heartbeat 2027-01-01 00:40 UTC (running: 1231_202250_we-p4_gt4 test_toll_takers_strike (anew),0101_003525_creatures-p4_gt4 test_lord_strokes; 50 waiting)
 - heartbeat 2027-01-01 00:58 UTC (running: 1231_233408_dungeons-t43-p4_b_gt4 test_db_lord_halls,1231_233408_dungeons-t43-p4_b_gt4 test_db_boss_duels; 61 waiting)
+- heartbeat 2027-01-01 01:16 UTC (running: 0101_005142_perf-weather_gt4 test_we_settlement_sky,0101_005142_perf-weather_gt4 test_we_hamlet_sky,0101_005142_perf-weather_gt4 test_we_land_snow; 54 waiting)
