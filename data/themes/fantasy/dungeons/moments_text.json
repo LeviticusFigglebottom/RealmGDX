@@ -127,5 +127,37 @@
    "gone": ["A man with a brand on his hand came through from {site}, ate for three and paid with a good knife. He said somebody had let him out. I hope somebody knew what he was doing."],
    "dead": ["They carried one of ours up out of {site}. The cage was open, and he had got as far as the passage. Somebody tried, at least."]
   }
+ },
+ "gate": {
+  "cut": "[@interact] Cut the rope",
+  "did_cut": "The rope goes slack and runs away along the wall. Over the way in something settles, and stays where it is.",
+  "falls": "The gate comes down behind you. And those who were asleep are on their feet: they never slept.",
+  "falls_watch": "One of them pulls the rope, and the gate comes down behind you.",
+  "falls_empty": "The gate comes down behind you. Nobody comes. There is nobody left to come.",
+  "winch": "[@interact] Turn the winch, and stay at it until the gate is up",
+  "turns": "The winch turns, hard and slowly. Stay with it.",
+  "slips": "You let go, and the gate drops back.",
+  "up": "The gate is up, and the pawl holds it.",
+  "chain": "[@interact] Pull the chain beside the gate",
+  "cross": {
+   "look": "[@interact] Look at the rope along the wall",
+   "sign": "A rope, taut as a string, runs along the wall from the gate over the way in to a plank in the middle of the floor. The sleepers lie with their boots on.",
+   "took": ""
+  },
+  "bait": {
+   "look": "[@interact] Look at the rope along the wall",
+   "sign": "A rope, taut as a string, runs from the gate over the way in, along the wall and under the floor to the purse that lies there in the middle, where nobody would leave one.",
+   "took": "",
+   "take": "[@interact] Take the purse"
+  },
+  "watch": {
+   "look": "[@interact] Look at the rope along the wall",
+   "sign": "A rope runs along the wall from the gate over the way in, with a loop in reach of every bench. Whoever of them sees you first will pull it.",
+   "took": ""
+  },
+  "town": {
+   "up": ["They let the gate fall behind you at {site}, I hear, and it was they who did not come out. That trick has cost this town three good people."],
+   "cut": ["Somebody cut the rope at {site} before the gate could fall. My cousin would be alive if he had looked at the walls."]
+  }
  }
 }

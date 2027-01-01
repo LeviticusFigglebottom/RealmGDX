@@ -65,6 +65,21 @@ Out by any way with him near: he goes home, and the village says so; or that he 
 
 Signals: calls, key, unlocks, hasp, hurt, falls.
 
+## Gate: it drops behind him (hideout, hold, warren, cove)
+
+A hall where some of them lie, a gate drawn up over the way in, and a taut rope along the wall. The rope cut first, nothing ever falls.
+
+| way | what lets it fall |
+| --- | --- |
+| cross | he crosses the middle; the sleepers were awake |
+| bait | he takes the purse in the middle; the sleepers were awake |
+| watch | the first of them who notices him pulls the rope; kill or pass them unseen and it stays up |
+
+In every way: also as soon as one of them is awake while he is in the hall. The winch stands at the far end: four seconds at it raise the
+gate for good, whoever lets go starts again. From outside a chain raises it at once. Out by any other way, or carried out, it is up when he comes back.
+
+Signals: rope, drops, winch, slips, rises.
+
 ## The joint: how another kind is added
 
 One row in `moments.json`, its words in `moments_text.json`, and one script `game/world/dungeons/db/moment_<kind>.gd` that

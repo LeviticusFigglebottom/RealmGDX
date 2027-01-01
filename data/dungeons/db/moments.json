@@ -57,5 +57,18 @@
    {"id": "nail", "key": "nail", "mps": 1.3},
    {"id": "own", "key": "belt", "mps": 3.0, "alone": true}
   ]
+ },
+ "gate": {
+  "kinds": ["ruin_hideout", "delve_hold", "warren", "smugglers_cove"],
+  "minds": ["goblinkin", "outlaw_band", "cult"],
+  "rooms": ["feast_hall", "great_hall", "mess", "barracks", "sleeping_burrow", "tidal_quay", "yard", "cook_pit", "trophy_den"],
+  "raise_s": 4.0,
+  "raise_m": 2.6,
+  "town": [["up", "up"], ["cut", "cut"]],
+  "plays": [
+   {"id": "cross", "sleep": true},
+   {"id": "bait", "sleep": true},
+   {"id": "watch"}
+  ]
  }
 }
