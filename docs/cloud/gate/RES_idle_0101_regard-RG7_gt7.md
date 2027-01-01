@@ -8,7 +8,7 @@
 **RG5, the room at half, comes and goes:** two runs here of the same commit, the same up to RG7, one red (7 copper), one green.
 The plain run beside it is for comparison.
 The run with the switch ended after 799 s with three rows red: RG3, RG3b (old) and RG12 (known 2, grammar 10: two greetings out of what they know of him, then the old words).
-**RG4, RG5 and RG6 come and go together, and why (11:00 UTC):** in the plain run beside it, same commit and same up to that point, he never became a Warden: the room costs 7, guard and trader greet him as anyone, no word through the bark gate, and RG7 then has no Warden to ask. In the run with the switch he was one, and all three are green. So one thing flips, the test's `_rise(3)` at the hall (walk there, E, press "rank" until he stands at rank 3). RG5 does not say which half of it failed, since `warden` is only one of its conditions. I have not found which step fails.
+**RG4, RG5 and RG6 come and go together, and what flips (10:38 UTC):** in the plain run beside it, same commit and same up to that point, he never became a Warden: the room costs 7, guard and trader greet him as anyone, no word through the bark gate, and RG7 then has no Warden to ask. In the run with the switch he was one, and all three are green. So one thing flips, the test's `_rise(3)` at the hall (walk there, E, press "rank" until he stands at rank 3). RG5 does not say which half of it failed, since `warden` is only one of its conditions. I have not found which step fails.
 **Takes back:** my remark in RES_0101_063127 that the switch costs him his standing. It was this chance, not the switch.
 **Would help:** a line in RG5's text with `warden`, `LJ.card_ids(v)` and the rank reached.
 
