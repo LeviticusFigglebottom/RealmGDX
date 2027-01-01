@@ -6,7 +6,7 @@ extends "res://world/dungeons/db/site_moments_live.gd"
 ##   own     he is one of theirs, locked up by them: he names the back way, walks out by himself, and no guard lays a hand on him
 ## How it stands: key | freed | forced | out (with him, into the daylight) | gone (own) | dead. The cage is stone to every way from first to
 ## last, and stands where one goes round it. He never stands in a way himself, for nobody's body touches his.
-## sounded: calls | key | unlocks | hasp | hurt | falls
+## sounded (AU's names): far (he calls) | near (he speaks) | key | opens | broken | guard (they have heard it) | hurt | falls
 
 const DOOR := "moment:cage"
 const HALF := 11                         # the cage: 1.4 m square
@@ -224,7 +224,7 @@ func _call(hero: Vector3) -> void:
 		return
 	_said_at = best.sim_time
 	_calls += 1
-	sounded.emit("calls", _cage_w())
+	sounded.emit("far", _cage_w())
 	_tell(Moments.words("captive/calls"))
 
 
@@ -396,16 +396,18 @@ func use(id: String, player_slot: int) -> Dictionary:
 		"cage":
 			if stands("key"):
 				if _does("freed", player_slot, out):
-					sounded.emit("unlocks", at("cage"))
+					sounded.emit("opens", at("cage"))
 					out.text = Moments.words("captive/%s/free" % P.id) + " " + _back()
 					_step_out(Vector3((points.cage.cell as Vector3i) - (_origin())))
 			elif not _spoke:
 				_spoke = true
+				sounded.emit("near", at("cage"))
 				out.text = Moments.words("captive/%s/sign" % P.id, {guard = _room(String(m.guard))})
 			elif _does("forced", player_slot, out):
-				sounded.emit("hasp", at("cage"))
+				sounded.emit("broken", at("cage"))
 				out.text = Moments.words("captive/broke")
-				_heard(player_slot)
+				if _heard(player_slot) > 0:
+					sounded.emit("guard", at("key"))
 				_step_out(Vector3((points.cage.cell as Vector3i) - (_origin())))
 	if String(out.text) != "":
 		lines.append(String(out.text))
