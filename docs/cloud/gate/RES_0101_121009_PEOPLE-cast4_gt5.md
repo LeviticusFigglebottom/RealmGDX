@@ -1,12 +1,13 @@
-# Result 0101_121009_PEOPLE-cast4_gt5 (partial, 12:18 UTC, by GT5; 1 of 4)
+# Result 0101_121009_PEOPLE-cast4_gt5 (partial, 12:29 UTC, by GT5; 2 of 4)
 - taken by GT5, 2027-01-01 12:15 UTC
 - branch: claude/prod-people-cast @ 9add78b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_home_cast | **red** (exit 1) | 56 | 3.6 | 0 | 0 |
+| test_talk_menu | PASS | 668 | 6.5 | 0 | 1 |
 
-Still to come: test_talk_menu, test_life_regard, test_every_script_loads
+Still to come: test_life_regard, test_every_script_loads
 
 ### test_home_cast: failing lines
 ```
