@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 14:14 UTC (running: 0101_inbox_people-evenings2_gt10 evening, 0101_135953_creatures-p4_gt10 test_overhaul_p6a_weapons; 29 suites waiting)
+Heartbeat: 2027-01-01 14:28 UTC (running: 0101_133118_n-drill_gt10 test_n_city_e2e, 0101_133118_n-drill_gt10 test_n_villages_e2e; 23 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
