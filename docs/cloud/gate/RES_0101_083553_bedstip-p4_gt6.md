@@ -1,8 +1,12 @@
-# Result 0101_083553_bedstip-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_083553_bedstip-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-db-heard @ a4116080; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named here is free.**
+
+**test_w_trading_days_live on a4116080: TD1 and TD2 red, NEW since batch 11, and very likely the test's.** His first night in Belorgard (the sixth) finds no bed: "no card at The Sunken Flagon", the key says "Look into the guest book", three tries each evening; from then on he stays there and TD2 (-1.0 a day) falls with it. TD3 and TD4 green; every night elsewhere (five) he has his bed.
+**Why:** since eb1142ca43 no bed is offered at the bar's end before Marta has greeted him on his first visit by day (flagon_hall.gd:150, `first_visit()`). The shared journeys greet her first (`life_journey.gd`, `meet_marta`); this test has its own way to a bed (`_night`) and does not. The same red stands on INTERFACE's ec367fd6, which has that commit too (0101_080729).
+A copy that greets her first runs here next (row "greets_marta_first").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
