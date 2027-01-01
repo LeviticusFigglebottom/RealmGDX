@@ -1722,3 +1722,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 14:13 UTC: GT3 takes of 0101_141500_mq-2b (b10f8c60): data_tools. Results in RES_0101_141500_mq-2b_gt3.md.
 - 2027-01-01 14:14 UTC: GT3 has of 0101_141500_mq-2b nine: loads, carters, grain_carts, pleas_board, pleas_chronicle, plea_book, theme_data, quests_integrated, data_tools (data_tools runs). rooms-joinhi: life_house_inside GREEN, HI0 cured.
 - 2027-01-01 14:21 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house, 0101_134926_rooms-joinhi-p4_gt3 test_z_belorgard_fit, 0101_141500_mq-2b_gt3 data_tools; 38 waiting)
+- 2027-01-01 14:23 UTC: GT3, number 5 on 86f7e759f4: test_town_every_house has no script error any more (41 minutes), but two rows are RED: EHa2 (two of 58 doors in Draamere without a card) and EHb1 (one farmstead dark in Yrestead). The second town runs again, GT3's memory ran out there.
