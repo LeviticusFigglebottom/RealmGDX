@@ -498,7 +498,44 @@ func _stall(i: int) -> bool:
 			break
 		await _tap(JOY_BUTTON_B)
 		await _frames(4)
-	return _card() != null
+	return _card() != null or _trade_window() != null
+
+
+## The stall's own window (TradeWindow), or null.
+func _trade_window() -> Control:
+	for n: Node in root.find_children("*", "TradeWindow", true, false):
+		if (n as Control).is_visible_in_tree():
+			return n as Control
+	return null
+
+
+## In the stall's window: A lays the thing in focus on the counter, the d-pad finds the deal, A strikes it, B goes.
+func _deal_by_pad(i: int) -> bool:
+	var w := _trade_window()
+	await _frames(6)
+	var c0 := _coin()
+	var deal := func() -> Button: return w.find_child("ActButton", true, false) as Button
+	if (deal.call() as Button).disabled:
+		await _tap(JOY_BUTTON_A)
+		await _frames(4)
+		var lay := w.find_child("LayDown", true, false) as Button      # several of a kind: how many
+		if lay != null and lay.is_visible_in_tree() and await _pad_to(lay):
+			await _tap(JOY_BUTTON_A)
+			await _frames(4)
+	_note("stall %d window: focus %s, deal '%s'%s" % [i, _fname(), (deal.call() as Button).text, " (off)" if (deal.call() as Button).disabled else ""])
+	if not (deal.call() as Button).disabled and await _pad_to(deal.call()):
+		await _tap(JOY_BUTTON_A)
+		await _frames(6)
+	var paid := _coin() < c0
+	if paid:
+		_ok("H06", true, "the pad lays a thing down and strikes the deal at stall %d (purse %d -> %d)" % [i, c0, _coin()])
+	for _i in 4:
+		if _trade_window() == null:
+			break
+		await _tap(JOY_BUTTON_B)
+		await _frames(4)
+	_ok("H06", _trade_window() == null, "B closes the stall's window")
+	return paid
 
 
 ## One visit round the stalls, nearest first: buys at the first kept one. False when every counter is empty.
@@ -512,6 +549,10 @@ func _buy_at_a_kept_stall() -> bool:
 	var bought := false
 	for i: int in order:
 		if not await _stall(i):
+			continue
+		if _trade_window() != null:
+			if await _deal_by_pad(i):
+				return true
 			continue
 		var buy := _first_choice(["buy"])
 		_note("stall %d card: %s" % [i, str(_card_ids())])
@@ -718,7 +759,10 @@ func _magic() -> void:
 
 func _horse() -> void:
 	var m := _mounts()
-	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's (Bramble, from the road's start)"):
+	if not m.owns_horse(v.local_slot):       # given: the road's story brings her later than this hour
+		m.grant_horse(v.local_slot)
+		await _frames(10)
+	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's (Bramble; given)"):
 		return
 	await _rail()
 	if _card_button("saddle") != null:

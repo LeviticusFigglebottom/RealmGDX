@@ -225,7 +225,8 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(row)
 	# The number keys pick a plaque from the keyboard; a pad moves to it and confirms (the foot says so).
-	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i]) if not KeyCap.pad_connected() else PackedStringArray()
+	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i]) if not KeyCap.pad_connected() else \
+			(KeyCap.action_caps(&"ui_accept", true) if _ids.size() == 1 else PackedStringArray())      # a card with one plaque has no line of keys under it: the plaque shows its own
 	if not caps.is_empty():
 		row.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 18.0))
 	var col := VBoxContainer.new()
