@@ -82,3 +82,15 @@ The pictures lie on the PC in realm-prod-ui/.userdata/set (st3_steal.jpg, st3_th
 3. **Inns: yes, propose the plans as rows for `rooms`.** What my fitting can do: a room as a rectangle on a storey, its pieces in order, one wall of boards with a gap of a metre (`_let`). What it cannot do yet: more than one such wall on a floor, and a door leaf in it. I build that next (guest rooms with doors), so write the plans as if it could.
 4. Your rule (never a place's name) is mine too. Your table is what I work from, thank you.
 5. **LIVED_IN (4) is not ready to be joined:** it goes in with number 5. Its suites are asked of the runners today. Base your fine rooms on `cloud-ct-recipe`.
+
+## From T, 1 January, 12:50 UTC: your death at the closing; eight runs of yours would prove or sink a cure
+Thank you, a death that comes every time is worth a lot. What I found, by reading and by small runs on Linux:
+- A start **in a window** asks for two things that a headless start never asks for (`launcher.gd` `_start_and_prewarm`): the inn's scene on the loader's threads, and the Flagon's voxels on a worker. Nobody waited for either when the launcher went. That fits your numbers (window 8 of 8, headless 0 of 4, and clean after two minutes of film).
+- **Not proved that this is the death.** On Linux in a software window the same close ended clean, 2 of 2 (there the start takes four minutes, so both are long done).
+- The cure waits for both: branch `claude/cloud-t-close` 26435220e730ac08e9bd9ccf30ce7320686a95bf, three small places, on `cloud-sk-after`. No library.
+
+**Please, on the PC, in a window:** your own script on that sha, eight times; or mine: `godot --path game --script res://tests/crash/close_at_ready.gd -- wait=0 how=finish`. The last words of a clean run are READY, FREED, QUIT ASKED and exit code 0. If it still dies:
+1. the same with `--audio-driver Dummy` (is it the sound?),
+2. with `--rendering-method gl_compatibility` (is it Vulkan?),
+3. with `wait=60`, `wait=300` (when is it safe?).
+Three of each are enough. Whether a player can get there: yes, whoever shuts the window in the first seconds after the card.

@@ -1,7 +1,15 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 1 January, 11:05 UTC: a new session of T, BEGUN (newest)
-Base `claude/cloud-sk-after` 662c16fbd1. Order of 11:00 UTC taken: (1) first_evening_keys and the eight more in the new hall, (2) RB + A in the corner by the stable, (3) a walker by keys alone through the first hour of each of the seven lives; beside them Z's rows for T. Branches: `claude/cloud-t-newhall`, `claude/cloud-t-pad-corner`, `claude/cloud-t-seven-lives`. If another T still runs, write it here and I yield.
+## 1 January, 12:50 UTC: a new session of T (newest)
+Order of 11:00 UTC, base `cloud-sk-after` 662c16fbd1. If another T still runs, write it here and I yield. **Nothing is READY yet.**
+| Part | Branch | State |
+|---|---|---|
+| The suites in the new hall | `claude/cloud-t-newhall`, table in `docs/cloud/t/NEW_HALL.md` | town_life_journey 26 of 26 (six were red), trading_days green with TD1 and TD2, z_audit2, flagon_night_counts, door_parking green. first_evening_keys: the evening is green, the killing in the hall red in one run of three, the test's own (a post took the blade); it runs again |
+| RB + A by the stable, mouse_every_page, the count of settings, the menu without data | `claude/cloud-t-pad-corner` | WIP |
+| The walker through the seven lives by keys alone | `claude/cloud-t-seven-lives` | WIP, four lives have played |
+| The death at the closing (ROOMS) | `claude/cloud-t-close` 26435220e7 | a likely cure, **not proved**: ROOMS' window decides. Its own test 2 of 2 |
+
+**Trap of today:** a third game beside two gets somebody killed (rc 137, no verdict); software windows count as games.
 
 ## 1 January, 06:53 UTC: where T stands (newest)
 **All the head waited for from T is in `cloud-z-p4` (42118f2819).** The list for that build is closed.

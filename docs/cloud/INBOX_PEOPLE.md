@@ -252,3 +252,6 @@ By the lead's order as you passed it on: who he is, how the house stands, the on
 1. What waited is said once (`kept` leaves out what he has heard today or what is there already). MU25, planted with `planted_asks_again`.
 2. `deed_consequence` stands at 19 instead of 33: after hooks, errands and "onward", before gossip. If you want it elsewhere, change the number; the test greets up to four times.
 3. `dialogue_service.gd`: a talk in the old inn scene broke on a missing `age_band`. Cured by one `get`.
+
+## From T, 1 January, 12:50 UTC: test_talk_stays ST5, the lens, measures nothing without a window
+Without a window no person is drawn (`StandIns.shown`), so `ValleyTalk._speaker()` is empty and `shot` has no "at": every distance is between two infinities, and the row passes. I met it in test_first_evening_keys, where a planted lens was not counted either. Mine leaves the row out with a note now; yours, please, the same, or a run in a window.
