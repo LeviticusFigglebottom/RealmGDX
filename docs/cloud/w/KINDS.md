@@ -14,8 +14,8 @@ By the one standard; seen in the running game (the suite beside it prints what h
 | The thing he saves for | yes | yes | yes | yes | n/a | yes | yes | Before: on the map only. WW4, WW5 |
 | A load carried for its price (the road post) | part | yes | n/a | **no** | **no** | yes | yes | A hint, not a task: the post names what to carry, the other town's card what it fetched. Left so on purpose |
 | Falling on a cart | n/a | n/a | n/a | n/a | n/a | yes | yes | His own deed, no task: the cart lies stripped, a bounty, dearer goods |
-| A siege he can answer | yes | yes | yes | yes | no | yes | yes | Before: no row at all. Now from the day he has stood at the lines: whose side, what today, how far it is done; kept or lost with the town. No day, nobody knows it. `test_siege_task`, on `cloud-w-bearer`; **not played by keys** |
-| His own war by decree | yes | yes | ? | yes | yes | yes | ? | The row names the foe, that it is his, and 08:00 of the march. A check is written into `test_war_recall`, not run yet |
+| A siege he can answer | yes | yes | yes | yes | no | yes | yes | Before: no row at all. Now from the day he has stood at the lines: whose side, what today, how far it is done; kept or lost with the town. No day, nobody knows it. `test_siege_task`; played by the interact key and the card's buttons in `test_siege_newcomer` (the host, the ransom and the fight's end by hand) |
+| His own war by decree | yes | yes | ? | yes | yes | yes | ? | The row names the foe, that it is his, and 08:00 of the march. `test_war_recall`, green |
 | The answer carried to a neighbour's envoy (new; MQ writes the words) | yes | ? | ? | ? | yes | yes | yes | The Chronicle's half: `EnvoyBearer`, `test_envoy_bearer`. The war that follows names him |
 | Service in the field | | | | | | | | U's: `docs/cloud/u/TASKS_U.md` |
 

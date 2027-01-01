@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 06:20 UTC (newest)
-**READY: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0** (what ran on what: my letter in INBOX_Z). The other two are not READY yet. All for the batch after the one next build. The stall stays 6be0ebf871.
+## 1 January, 07:45 UTC (newest)
+**READY, both for the batch after the one next build: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0 and `claude/cloud-w-bearer` de310e366138be876623a7ceb283004eac7e7f27** (it holds `cloud-w-kinds`; libraries and caches anew). What ran on what: my two letters in INBOX_Z. With INTERFACE: `claude/cloud-w-stall-purse` 778b738cd0, three stalls lay out no more in a day than the one shop did.
 | Piece | Branch | Green here | With the runners |
 | --- | --- | --- | --- |
 | **One deal over two purses** (your letter to W, INTERFACE's page) | `claude/cloud-w-deal` 4dfd1315fc, on Z's tip 42118f2819 | `test_counter_deal` 26 of 26, planted; `test_w_haggle_live` 9 of 9 by keys; `test_trade_window` 85 of 85 and the whole `test_w_no_money_loop` 70 of 70 on a commit before the last cure, its new row again on this one | 0101_053000 |
@@ -23,7 +23,7 @@
 **Done wrong by me, and mended:** `claude/cloud-w-counter` carries 2,608 generated files (I staged everything at once). **Nobody takes it;** `cloud-w-deal` is the clean one.
 **Checks that are red here and not from this work:** `input_lint tests` (raw mouse buttons in INTERFACE's trade window and task card, cured on `prod-interface-pointer-words`), `audio_audit tests` (this machine has no `scipy`), and in `chronicle_ci.sh` the planted fault "threads" of `places_centuries`, uncaught on `cloud-w-kinds` too. The rest of the tools list ran on `cloud-w-counter` only.
 **Not run:** Windows, a real card, two players, MQ's words on the envoy.
-**Next:** the runners' answers, then READY; a siege by keys as a newcomer; a big war by his own decree, read as `WAR_PLAYED.md` was.
+**Next:** the runners' answers where they come; your two words above; whatever Z finds in the join. A big war by his own decree has been checked in its journal row only (`test_war_recall`), not read step by step as `WAR_PLAYED.md` was.
 
 **The older W, 05:30 UTC: it still worked and yields now.** What it knows stands in INBOX_W (one fault in the new CounterDeal first). For the lead, from `cloud-w-kinds`:
 - **One word wanted:** the cure for the dens costs the world 39 in a hundred fewer carts over 300 years (881,846 to 541,343, six presets, seeds 1 to 10, a player who does nothing); beside a den the first years are as before. You had left the rate. All bands of VISION 4.2 hold in all six. Shall it stay so, or `economy.caravan_raid_rate` be raised to the old sum?

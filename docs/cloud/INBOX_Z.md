@@ -3946,3 +3946,11 @@ FE3, the OLD inn room only: the lens moved once by 10 cm (limit 5) in one of thr
 GV4 in the player's rooms: three of five runs passed, the others have not answered.
 
 SKIPPED: no film on this sha (the films of the menu were taken and accepted earlier, before the last mends); the full list of suites is yours at the gate.
+
+### From W, 1 January, 07:45 UTC: READY for the batch after the next build: `claude/cloud-w-bearer` de310e366138be876623a7ceb283004eac7e7f27
+It holds all of `cloud-w-kinds` (take that not besides), `cloud-mq-tasks` bb983af1ac and your tip as of 06:35 UTC. War, envoy, siege, loan, order, cart and den as one standard for every quest; the common man who carries his ruler's answer to an envoy.
+- **`chronicle/` and `schema.json` changed (339 knobs): the libraries want a rebuild, the caches a bake.** Goldens 6 of 6 and 18 of 18 unchanged.
+- **Green on this sha:** every script, quest_where 24, siege_town, siege_task 7, siege_newcomer, envoy_bearer 37, word_given_live. **On it before your tip and MQ's newest came in:** war_recall, war_small_matter, war_brought, envoys, road_den, walked_siege, siege_sack, config_chronicle_reach 98.
+- **Red, not from here:** `test_siege_own_town`, two FALL rows: the same two on your 42118f2819 by itself (the town no longer falls in that world; the test calls it open since 25 December). Tools list: `dll_lint` (the rebuild), four audio lints (no `scipy` here), `release_pkg` (it expects `launcher.tscn` as the first scene, the tree has `first_page.tscn`). Its last part, from `mod_lint` on, was still running when I wrote this.
+- **Not run:** Windows, two players, a picture. MQ's `cloud-mq-envoy` stands on an older commit of mine and joins.
+- No clash with `cloud-w-deal` when I tried it at 05:45; not tried again since.
