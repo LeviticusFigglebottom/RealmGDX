@@ -169,7 +169,10 @@ func projectile_sweep(from: Vector3, to: Vector3, proj: Object = null) -> Dictio
 	var n := seg.length()
 	if n < 1.0e-5:
 		return best
+	var valley := ValleyHunt.here(self)
 	for b: Dictionary in beasts_near(from, to):
+		if b.has("w") and valley != null and not ValleyHunt.kind(String(b.kind)).is_empty():
+			continue                      # the home valley's deer, boar and rabbits: their ground's count, the lord's claim and the trail hang on that hunt
 		var hit := _meets(b, from, seg, n)
 		if not hit.is_empty() and (best.is_empty() or float(hit.t) < float(best.t)):
 			best = hit

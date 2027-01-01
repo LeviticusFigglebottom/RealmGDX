@@ -14,6 +14,9 @@ extends Node3D
 const PREFIX := "carcass:"
 const KEEP_MIN := 1440               # game minutes a carcass lies before the crows have it
 const MAX_CULLED := 160
+const GROUP := &"valley_hunt"
+
+static var planted_two_hunts := false      # tests: both hunts take the arrow, as before
 
 var land: ValleyLand = null
 var hp: Dictionary = {}              # beast id -> {hp, bleed (seconds it still bleeds)}
@@ -28,7 +31,13 @@ static func make(p_land: ValleyLand) -> ValleyHunt:
 	h.land = p_land
 	p_land.add_child(h)
 	h.add_to_group(RangedArrowProjectile.TARGET_GROUP)
+	h.add_to_group(GROUP)
 	return h
+
+
+## The valley's hunt where there is one. BeastHunt asks: an arrow at a beast of the valley's herds is this one's, and only this one's.
+static func here(by: Node) -> ValleyHunt:
+	return by.get_tree().get_first_node_in_group(GROUP) as ValleyHunt if by.is_inside_tree() and not planted_two_hunts else null
 
 
 static func cfg() -> Dictionary:

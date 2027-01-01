@@ -10,6 +10,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   HU06 OTHERS   the rest of the herd takes fright; a songbird is no game
 ##   WK06 ERRORS   0 script errors
 ## Planted (N_HUNT_PLANT=air): the beasts are air to an arrow, as they were: HU02 must go red.
+## Planted (N_HUNT_PLANT=two): BeastHunt takes the arrow too, as it did until 1 January: HU02 must go red.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_hunt_e2e.gd
 
 
@@ -94,6 +95,7 @@ func _run() -> void:
 	var sl := v.local_slot
 	if OS.get_environment("N_HUNT_PLANT") == "air":
 		land.hunt.remove_from_group(RangedArrowProjectile.TARGET_GROUP)
+	ValleyHunt.planted_two_hunts = OS.get_environment("N_HUNT_PLANT") == "two"
 	await _frames(30)
 	var w := land.hunt.herds()
 	var deer := _beast("deer")
