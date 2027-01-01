@@ -1,6 +1,6 @@
-# Result 0101_133838_weapons-round-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_133838_weapons-round-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-waster-p4 @ 8f9e2e32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test_at_ease, 13:41 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=1 | 207 | 3.7 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 8f9e2e32 | pass | 60 | 3.7 | 0 |
+| test_board_air [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=8 | 68 | 3.7 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 8f9e2e32 (rc=1, 207 s)
 ```
@@ -47,4 +48,17 @@ table_gear_on_back [--fixed-fps 60] @ 8f9e2e32, lines asked for:
 ```
   [FAIL] NEW GB6 :: round, swim, stow_hip arming_sword: 6.0 cm under his skin (tick 45)
 GEAR ON BACK: 1294 checks, 27 failed
+```
+
+**test_board_air [--fixed-fps 60]** @ 8f9e2e32 (rc=8, 68 s)
+```
+  [FAIL] BA3 :: buckler, stand: the sword at his hip is 1.9 cm in the board
+  [FAIL] BA3 :: buckler, walk: the sword at his hip is 5.8 cm in the board
+  [FAIL] BA3 :: buckler, halt: the sword at his hip is 1.8 cm in the board
+  [FAIL] BA3 :: buckler, gallop: the sword at his hip is 2.0 cm in the board
+  [FAIL] BA3 :: buckler +bow, stand: the sword at his hip is 2.1 cm in the board
+  [FAIL] BA3 :: buckler +bow, walk: the sword at his hip is 2.0 cm in the board
+  [FAIL] BA3 :: buckler +bow, halt: the sword at his hip is 2.2 cm in the board
+  [FAIL] BA1 :: buckler +bow +cloak, stand: air under it 7.5 cm at the top, 2.1 in the middle, 15.3 at the foot; with no bow 0.6, 3.4, 18.8
+BOARD AIR: 97 checks, 8 failed, 7 open and known
 ```
