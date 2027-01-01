@@ -1,6 +1,6 @@
-# Result 0101_004159_people-join2-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_004159_people-join2-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-people-p4-join @ 81029ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_evening_by_mouse, test_first_evening_keys, 00:42 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_evening_by_mouse, test_first_evening_keys, 00:42 UTC. 
 |---|---|---|---|---|---|
 | test_evening_by_mouse | 81029ceb | **FAIL** rc=1 | 175 | 4.9 | 0 |
 | test_first_evening_keys | 81029ceb | **FAIL** rc=1 | 269 | 6.8 | 0 |
+| test_first_evening_keys_gt6copy | 81029ceb | **FAIL** rc=1 | 281 | 6.5 | 0 |
 
 **test_evening_by_mouse** @ 81029ceb (rc=1, 175 s)
 ```
@@ -25,4 +26,18 @@ FAIL STOP the driver waits for: the arrival's card to close -- ["", "", "", (3.5
 ```
 FAIL FE2 E opens Marta's talk, the number keys go through it, Esc ends it -- ["set down (2.2 m short)", ["scene:row:who", "scene:row:look", "scene:row:bed", "scene:row:go", "flagon:room", "topic:rumours", "menu:questions", "stories:ask", "people:72057594037927939", "topic:self", "topic:prices", "menu:back"], "", 2, true]
 FAIL FE3 one place for the lens in each conversation -- [1, 0, 0]
+```
+
+**test_first_evening_keys_gt6copy** @ 81029ceb (rc=1, 281 s)
+```
+FAIL FE2 E opens Marta's talk, the number keys go through it, Esc ends it -- ["set down (2.1 m short)", ["scene:row:who", "scene:row:look", "scene:row:bed", "scene:row:go", "flagon:room", "topic:rumours", "menu:questions", "stories:ask", "people:72057594037927939", "topic:self", "topic:prices", "menu:back"], "", 2, true]
+```
+
+test_first_evening_keys_gt6copy @ 81029ceb, lines asked for:
+```
+PROBE card after her talk: { "id": "arrival_hearth", "eyebrow": "First evening · arrival", "title": "A Warm Door Before the Holiday", "body": "Dusk settles over the yard, and the common room is already loud with dice, song, and hearth-smoke. Watch a moment — folk here tell you who they are before you ask.", "hint_template": "◆ Walk the room ({move}) and listen to the tables.", "actions": ["move", "look_around", "enter_inn", "hear_bark", "arrival_hearth"], "step_index": 0, "step_count": 5, "is_contextual": false, "hint_resolved": "◆ Walk the room (WASD) and listen to the tables." } her id 72057594037927937
+FAIL FE2 E opens Marta's talk, the number keys go through it, Esc ends it -- ["set down (2.1 m short)", ["scene:row:who", "scene:row:look", "scene:row:bed", "scene:row:go", "flagon:room", "topic:rumours", "menu:questions", "stories:ask", "people:72057594037927939", "topic:self", "topic:prices", "menu:back"], "", 2, true]
+PASS FE2 her own scene was gone through by its rows: he has heard of Wilkin and will go -- [{ "at_flagon": 1, "heard": 1, "spoke": 1, "yes": 1 }, "aldric"]
+PASS FE3 E opens the talk of whom the prompt names, two more guests -- ["Odile", "Harl", "", ""]
+PASS FE3 one place for the lens in each conversation -- [0, 0, 0]
 ```
