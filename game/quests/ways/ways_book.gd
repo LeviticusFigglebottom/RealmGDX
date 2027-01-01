@@ -10,11 +10,12 @@ const SUB_NAME := "ways"
 const META := &"ways_book"
 const SCHEMA_VERSION := 1
 const WAYS: Array[String] = ["magic", "bow", "hand"]
-const TEACHER := {"magic": "edyth_barrow", "bow": "lyra_fenwick", "hand": "dain_copper"}
+const TEACHER := {"magic": "edyth_barrow", "bow": "lyra_fenwick", "hand": "dain_copper"}   # theme-lint: ok (residents' keys)
 ## told: somebody has told him who it is; taken: he said that he would do it; did: it is done by his own hand; done: he has heard what
 ## it was worth; lent: he had no arm of that kind and was given one.
 const FACTS: Array[String] = ["told", "taken", "did", "done", "lent"]
 const QUEST := "way:"
+const KIND := "way"                  # the journal entry's quest_kind
 
 var _slots: Dictionary = {}          # slot -> {way: {fact: minute, "x_cm", "z_cm"}}
 

@@ -70,13 +70,17 @@ func _meet(key: String) -> String:
 			LJ.face(v, talk._residents().agent(key).pos)
 			await J.frames(self, 3)
 			var t := v.interact_target()
-			if String(t.get("key", "")) != key:
+			if String(t.get("key", "")) != key and not (key == "edyth_barrow" and String(t.get("id", "")) == "needs:healer"):
 				continue
 			await J.press(self, &"interact")
 			await J.frames(self, 3)
 			if talk.is_open() and talk.talking_key == key:
 				return "key"
+			if Array(LJ.card_ids(v)).any(func(i: String) -> bool: return i.begins_with("scene:keep:")):
+				return "key"                       # the healer's card, with the same rows on it
 			talk.close()
+			LJ.press_card(v, "leave")
+			await J.frames(self, 2)
 		var b := talk._residents().agent(key)
 		if b != null and FlagonDoor.of(v).hall_box().has_point(b.pos) and key == ValleyWays.MARTA:
 			talk.talking_key = key
@@ -88,8 +92,25 @@ func _meet(key: String) -> String:
 	return ""
 
 
+## Up to them and the kept row `id` said. Somebody with a matter of their own (Marta's slate) is put off first, as a player does.
+func _ask(key: String, id: String) -> Array:
+	var how := await _meet(key)
+	if not _ids().has(id) and not Array(LJ.card_ids(v)).has(id):
+		for put: String in ["scene:row:later", "scene:row:refuse"]:
+			if _ids().has(put):
+				await _row(put)
+				break
+		await _shut()
+		how = await _meet(key)
+	return [how, await _row(id)]
+
+
 ## The row's button, pressed. False when it is not there.
 func _row(id: String) -> bool:
+	if not ValleyTalk.of(v).is_open() and Array(LJ.card_ids(v)).has(id):
+		LJ.press_card(v, id)
+		await J.frames(self, 8)
+		return ValleyTalk.of(v).is_open()
 	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id:
 			b.pressed.emit()
@@ -148,8 +169,9 @@ func _magic() -> void:
 		and not is_instance_valid(_w()._heap) and _w()._beast(v) == null, "one row each, nothing else", rows)
 
 	var pin0 := _log().get_pinned_quest_id(slot)
-	var how := await _meet(ValleyWays.MARTA)
-	var asked := await _row("scene:keep:ways_marta")
+	var met := await _ask(ValleyWays.MARTA, "scene:keep:ways_marta")
+	var how := String(met[0])
+	var asked := bool(met[1])
 	var page := _ids()
 	var told := await _row("scene:row:magic")
 	var words := _said()
@@ -224,8 +246,9 @@ func _magic() -> void:
 func _bow() -> void:
 	var sk := SkillBook.of(v.session)
 	var draw0 := sk.fx(slot, "ranged.draw_mult")
-	var how := await _meet("lyra_fenwick")
-	var asked := await _row("scene:keep:ways_ask_bow")
+	var met := await _ask("lyra_fenwick", "scene:keep:ways_ask_bow")
+	var how := String(met[0])
+	var asked := bool(met[1])
 	var yes := await _row("scene:row:yes")
 	var words := _said()
 	await _shut()
@@ -277,8 +300,9 @@ func _bow() -> void:
 func _hand() -> void:
 	var sk := SkillBook.of(v.session)
 	var arc0 := sk.fx(slot, "short.backstab_arc_deg")
-	var how := await _meet("dain_copper")
-	var asked := await _row("scene:keep:ways_ask_hand")
+	var met := await _ask("dain_copper", "scene:keep:ways_ask_hand")
+	var how := String(met[0])
+	var asked := bool(met[1])
 	var yes := await _row("scene:row:yes")
 	await _shut()
 	var side := ""
@@ -312,8 +336,9 @@ func _paper() -> void:
 	v.session.surfaces.credit_coin(slot, 5 - c.coin(slot))
 	v.session.purse.reconcile(slot)
 	await _beat()
-	var how := await _meet(ValleyWays.CLERK)
-	var asked := await _row("scene:keep:ways_licence")
+	var met := await _ask(ValleyWays.CLERK, "scene:keep:ways_licence")
+	var how := String(met[0])
+	var asked := bool(met[1])
 	var poor := _ids()
 	await _row("scene:row:without")
 	var without := _said()
@@ -340,8 +365,7 @@ func _dead() -> void:
 	if fault != "dead":
 		st.persons[id].flags = int(st.persons[id].flags) & ~PersonStore.E.P_ALIVE
 	await _beat()
-	var how := await _meet(ValleyWays.MARTA)
-	await _row("scene:keep:ways_marta")
+	var how := String((await _ask(ValleyWays.MARTA, "scene:keep:ways_marta"))[0])
 	var page := _ids()
 	await _shut()
 	_gate("WY9", how != "" and page.has("scene:row:magic") and page.has("scene:row:hand") and not page.has("scene:row:bow"), "nobody is sent to the dead", page)

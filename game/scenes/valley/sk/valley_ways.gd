@@ -15,7 +15,7 @@ const SPOTS_REL := "quests/spots.json"
 const MARTA := "marta_quillfeather"
 const CLERK := "rowan_ash"
 const EVERY_S := 0.4
-const KEEP := {"magic": ["edyth_barrow", "way_edyth"], "bow": ["lyra_fenwick", "way_lyra"], "hand": ["dain_copper", "way_dain"]}
+const KEEP := {"magic": ["edyth_barrow", "way_edyth"], "bow": ["lyra_fenwick", "way_lyra"], "hand": ["dain_copper", "way_dain"]}   # theme-lint: ok (residents' keys)
 const AFTER := {"magic": "burnt", "bow": "fallen", "hand": "open"}      # the talk's node once he has done it
 const STEP := {"bow": "ranged", "hand": "short"}                        # the step of a skill it leaves him (data/progression/schools.json)
 const PRACTICE := {"magic": ["elements", 60.0], "bow": ["ranged", 60.0], "hand": ["roguery", 60.0]}
@@ -189,6 +189,25 @@ static func _names(c: SpellCraft, regs: Array) -> String:
 		func(s: String) -> String: return ValleyMagicLife.school_name(s))))
 
 
+## The healer's own card (ValleyNeeds) has the interact key as often as her talk: the rows a story keeps with her stand there too, while
+## she is before him.
+static func healer_rows(lv: Node, key: String) -> Array:
+	var ts := TalkScenes.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
+	var at: Dictionary = QuestGoal._by_key(lv, key) if ts != null else {}
+	var me: Variant = lv.get(&"player_actor") if lv != null else null
+	if at.is_empty() or not (me is Node3D) or (me as Node3D).global_position.distance_to(at["pos"]) > ValleyMagicLife.SEEN_M or ts.running(_slot(lv), key) != "":
+		return []
+	return ts.kept(_slot(lv), key).map(func(r: Dictionary) -> Dictionary: return {"id": r["id"], "text": r["label"], "enabled": true, "hint": ""})
+
+
+## Her talk in the card's place, at the row he pressed there.
+static func open_kept(lv: Node, key: String, row: String) -> void:
+	var t := ValleyTalk.of(lv)
+	t.talking_key = key
+	t.talk_to(int((lv.get(&"session") as ValleySession).deeds.person_by_key(StringName(key))))
+	t.choose(row)
+
+
 func talk_act(p_slot: int, name: StringName, _person: String) -> Dictionary:
 	var lv := _lv()
 	var no := {"ok": false, "to": "", "says": []}
@@ -291,7 +310,7 @@ func _journal(lv: Node, way: String, at: String) -> void:
 	var aim := word("aim.%s.%s" % [way, at])
 	var para := word("para.%s.%s" % [way, at])
 	if ql.get_entry(s, q).is_empty():
-		ql.accept_quest(s, {"quest_id": q, "quest_kind": "way", "situation_kind": "", "state": "active", "state_token": "open", "player_linked": true,
+		ql.accept_quest(s, {"quest_id": q, "quest_kind": WaysBook.KIND, "situation_kind": "", "state": "active", "state_token": "open", "player_linked": true,
 			"settlement_id": int(se.get(&"active_settlement_id")), "giver_name": word("who." + way),
 			"surfaces": {"title": word("title." + way), "objective": aim, "journal_full": para},
 			"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"}}, _now(lv))
@@ -401,6 +420,8 @@ static func on_cast(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: 
 	if me == null or slot != _slot(lv) or String(recipe.get("substance", "")) != "heat" or not is_instance_valid(me._heap) or me._fire_s > 0.0:
 		return
 	var h := me._heap.global_position + Vector3.UP * 0.4
+	if OS.has_environment("SK_WAYS_DBG"):
+		print("DBG cast from %s to %s heap %s" % [from, to, h])
 	var hit := to.distance_to(h) <= HEAP_R
 	if not hit and from.is_finite() and to.is_finite():          # a fan, a line or a bolt goes through what it meets on its way
 		hit = Geometry3D.get_closest_point_to_segment(h, from, to).distance_to(h) <= HEAP_R * 0.75
@@ -444,8 +465,11 @@ static func _herds(lv: Node) -> WildlifeHerds:
 
 func _beast(lv: Node) -> WildlifeHerds.Animal:
 	var w := _herds(lv)
-	var ms: Array = w.herd_members(_stag) if w != null and _stag >= 0 else []
-	return ms[0] as WildlifeHerds.Animal if not ms.is_empty() else null
+	if w != null and _stag >= 0:
+		for a: WildlifeHerds.Animal in w.animals:
+			if a.herd == _stag:
+				return a
+	return null
 
 
 ## It lies up where she saw it, with little blood left, and cannot run as a whole one does.
