@@ -77,3 +77,5 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **Taken by GT8, 05:59 UTC: probe_gear_slow_ride.** What is not named here is free.
 
+**Old against new, both on this box, one after the other (new: 678aacd2, 0101_055735).** In the eight planted rows, where his body is drawn anew during a ride, everything that hangs on him is 12.8 to 21.3 cm off on the old code (ea416092): shield, scabbard, sword and dagger together, at 7.8 and 12.2 m/s, "skin not listed". On the new code the same rows say 0.0. In the other 32 rows both say 0.0. So the fault of the old code is the redrawn body at speed, not the long frames by themselves, and the new code has it cured.
+
