@@ -5,8 +5,9 @@ extends SceneTree
 ##   RN3 a real journey: its ruler is killed by the player's deed; the day after the herald says killed, and not "is no more"; once only; the board has it
 ##   RN4 the crier's list and the clerk's line tell the same, and some on the road do, others not; after the days are over nobody does
 ##   RN5 years of a real world: whatever it makes by itself is told in whole sentences; how often, printed
+##   RN7 what the home council granted or refused is told on the road, and not twice at the hall
 ##   RN6 after a load nothing is cried again
-##   godot --headless --path game --script res://tests/pr/test_realm_news.gd [-- years=6 preset=old_empire seed=12]   (exit = failures)
+##   godot --headless --path game --script res://tests/pr/test_realm_news.gd [-- years=10 preset=old_empire seed=12]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const DAY := 1440
@@ -113,10 +114,10 @@ func _made_up() -> void:
 	var doc := RealmNews.doc(null)
 	var holes := []
 	for w: String in RealmNews.ORDER:
-		for where: String in ["cried", "road", "court"]:
+		for where: String in ["cried", "road", "court"] if not w.begins_with("motion_") else ["road"]:
 			if not (doc[where] as Dictionary).has(w):
 				holes.append(where + "." + w)
-		if w != "crisis" and not (doc["titles"] as Dictionary).has(w):      # a rival's herald is the watch's own
+		if w != "crisis" and not w.begins_with("motion_") and not (doc["titles"] as Dictionary).has(w):      # a rival's herald is the watch's own
 			holes.append("titles." + w)
 	u.check(holes.is_empty(), "RN2 no kind without words", holes)
 
@@ -137,7 +138,7 @@ func _realm(s: ValleySession, id: int) -> Dictionary:
 
 func _go() -> void:
 	u = U.new("realm_news")
-	var years := 6
+	var years := 10
 	var preset := "old_empire"
 	var seed_v := 12
 	for a in OS.get_cmdline_user_args():
@@ -199,6 +200,18 @@ func _go() -> void:
 	for _d in 15:
 		ch.call(&"advance_days", 1)
 	u.check(RealmNews.of(s, sid, 14).filter(func(r: Dictionary) -> bool: return String(r["what"]) == "slain").is_empty(), "RN4 after two weeks nobody speaks of it", RealmNews.of(s, sid, 14))
+	# RN7: the home council said yes, and no.
+	var c := ValleyCouncil.of(s)
+	var heard := []
+	for yes: bool in [true, false]:
+		c.outcomes.clear()
+		c._outcome("sitting", c.town_faction(), "m1", "fund_watch", "Fund Town Watch", "", c.today())["passed"] = yes
+		var l7 := RealmNews.road_line(s, sid, _one_who_tells(s, sid))
+		heard.append(l7)
+	var away := RealmNews.of(s, sid + 1, 3).filter(func(r: Dictionary) -> bool: return String(r["what"]).begins_with("motion_"))
+	u.check(String(heard[0]).contains("Fund Town Watch") and String(heard[1]).contains("said no") and ValleyFactionHall.court_news(s) == "" and away.is_empty(),
+		"RN7 the road knows what the home council granted and refused; the hall does not say it twice; planted: no other town's people tell it as theirs", heard)
+	c.outcomes.clear()
 	host.free()
 	# RN5
 	var count := {}
@@ -237,6 +250,13 @@ func _go() -> void:
 	u.check(all > 0 and slips.is_empty(), "RN5 what the world makes by itself is told in whole sentences", slips.slice(0, 4))
 	s.release()
 	quit(u.finish())
+
+
+func _one_who_tells(s: ValleySession, sid: int) -> String:
+	for i in 40:
+		if RealmNews.road_line(s, sid, "party%d" % i) != "":
+			return "party%d" % i
+	return ""
 
 
 class _Host extends Node:

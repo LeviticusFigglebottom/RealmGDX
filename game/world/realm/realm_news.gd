@@ -5,14 +5,19 @@ extends RefCounted
 ##   a lord killed      a ruler gone and how (died | slain | battle | gallows | coup | claim | voted), a lesser lord (lord_slain | lord_fell | lord_hanged)
 ##   an heir married    wed (an heir or ruler of this realm) | pact (two realms bound by it)
 ##   a petition         heard | unheard: a town that stood before its granary, and what its ruler did (EK_RIOT)
+##                      motion_passed | motion_failed: what was put before the home town's council; the hall and the town have words of their own
+##                      for it (ValleyCouncil), so these are for the road alone
 ##   a claim pressed    crisis (a rival at a succession) | blood (another realm claims ours by descent)
 ## Words: data/surfacing/realm_news.json, or a theme's own themes/<theme>/realm/news.json. Pure reads; no draws; nothing is saved.
 ## A secret event is never read. A lord who dies in bed is no news of state: the town's own talk has it.
 
+const _Enums := preload("res://people/people_enums.gd")
+
 const DEFAULT := "surfacing/realm_news.json"
 const THEME_REL := "themes/%s/realm/news.json"
 const DAY := 1440
-const BACK := 1500                    # events looked at: some weeks of a busy world
+const BACK := 4000                    # events looked at, at most: some weeks of a busy world
+const STEP := 120
 const FLOOR := 0.19                   # the Chronicle's weight of the least of them (a town heard); what is under it is not even put into words
 const T_PERSON := 1                   # an actor's `type` (chronicle/src/ids.h)
 const T_REALM := 5
@@ -23,7 +28,8 @@ const RIOT_UNHEARD := 3
 const INHERITANCE := "Inheritance"
 const UNION := "UNION"
 ## The gravest first: where there is room for one thing only, it is this one.
-const ORDER: Array[String] = ["slain", "gallows", "battle", "coup", "claim", "voted", "died", "crisis", "blood", "lord_slain", "lord_hanged", "lord_fell", "pact", "wed", "unheard", "heard"]
+const ORDER: Array[String] = ["slain", "gallows", "battle", "coup", "claim", "voted", "died", "crisis", "blood", "lord_slain", "lord_hanged", "lord_fell", "pact", "wed", "unheard", "heard", "motion_passed", "motion_failed"]
+const MATTERS: Array[String] = ["Succession", "SuccessionCrisis", "Execution", "FellInBattle", "Death", "Married", "MarriagePact", "Inheritance", "Riot"]
 const THRONE: Array[String] = ["died", "slain", "battle", "gallows", "coup", "claim", "voted"]
 
 static var _rx := {}  # op_lint: static ok, compiled patterns
@@ -31,7 +37,7 @@ static var _docs := {}  # op_lint: static ok, words read once a theme
 
 
 static func doc(session: Object) -> Dictionary:
-	var theme := String(session.get(&"theme_id")) if session != null and session.get(&"theme_id") != null else "fantasy"
+	var theme := String(session.get(&"theme_id")) if session != null and session.get(&"theme_id") != null else "fantasy"      # theme-lint: ok (the theme of a session without one, as RealmWatch._texts)
 	if not _docs.has(theme):
 		var d: Variant = DataRoot.load_json(THEME_REL % theme)
 		if not (d is Dictionary):
@@ -50,13 +56,38 @@ static func of(session: Object, sid: int, days: int) -> Array:
 		setl[int(s["id"])] = s
 	RealmWatch.name_towns(session, setl)
 	var realm := int((setl.get(sid, {}) as Dictionary).get("owner", 0))
-	return of_realm(ch, realm, setl, days)
+	return of_realm(ch, realm, setl, days) + _council(session, sid, int((ch as Object).call(&"get_tick")), days)
+
+
+static func _council(session: Object, sid: int, now: int, days: int) -> Array:
+	var out: Array = []
+	var c := ValleyCouncil.of(session)
+	if c == null or sid != int(session.get(&"active_settlement_id")):
+		return out
+	for o: Dictionary in c.last_outcomes():
+		var ago := now / DAY - int(o.get("day", -999999))
+		if String(o.get("kind", "")) == "sitting" and ago >= 0 and ago <= days:
+			out.push_front({"what": "motion_passed" if bool(o["passed"]) else "motion_failed", "event": -int(o["seq"]), "tick": int(o["day"]) * DAY, "days": ago, "place": sid,
+				"by_player": 0, "vars": {"place": c.place_name(), "title": String(o["title"]), "realm": c.realm_name(String(o["faction_id"]))}})
+	return out
 
 
 static func of_realm(ch: Object, realm: int, setl: Dictionary, days: int) -> Array:
 	if realm == 0:
 		return []
-	var evs: Array = ch.call(&"events_since", maxi(0, int(ch.call(&"event_count")) - BACK), FLOOR, false)
+	# From the end backwards, in growing steps, until the days asked for are covered (and one more: what a thing was caused by): three days of a
+	# busy world are some dozens of events, and each one read is put into words.
+	var total := int(ch.call(&"event_count"))
+	var since := int(ch.call(&"get_tick")) - (days + 1) * DAY
+	var evs: Array = []
+	var step := STEP
+	while true:
+		evs = ch.call(&"events_since", maxi(0, total - step), FLOOR, false)
+		if step >= mini(total, BACK) or (not evs.is_empty() and int((evs[0] as Dictionary)["tick"]) < since):
+			break
+		step *= 3
+	if not evs.any(func(e: Dictionary) -> bool: return int(e["tick"]) >= since and MATTERS.has(_kind(e))):
+		return []                                  # most days: nothing of state, and nothing more is asked
 	var names := {}
 	for r: Dictionary in ch.call(&"get_realms"):
 		names[int(r["id"])] = String(r["name"])
@@ -223,7 +254,8 @@ static func road_line(session: Object, sid: int, who: String, told := {}) -> Str
 
 
 static func _kind(e: Dictionary) -> String:
-	return String(DirectiveDesk._event_kind_name(int(e.get("kind", 0))))
+	var k := int(e.get("kind", 0))
+	return String(_Enums.EVENT_KINDS[k]) if k >= 0 and k < _Enums.EVENT_KINDS.size() else ""
 
 
 static func _ids(e: Dictionary) -> Array[int]:
@@ -249,7 +281,7 @@ static func _player_in(ids: Array, players: Array[int]) -> int:
 
 
 static func _throne(text: String) -> Dictionary:
-	for p: String in ["^CROWN\\s+(?<new>.+) succeeds (?<old>.+?) in ", "^COUP\\s+(?<new>.+) seizes the rule of .+ from (?<old>.+)$",
+	for p: String in ["^CROWN\\s+(?<new>.+) succeeds (?<old>.+?) in ", "^COUP\\s+(?<new>.+) seizes the rule of .+ from (?<old>.+)$",      # theme-lint: ok (the Chronicle's own event tags)
 			"^CLAIM\\s+(?<new>.+) takes the rule of .+ from (?<old>.+), raised by ", "^VOTE\\s+(?<new>.+) takes the seat of (?<old>.+?) in "]:
 		var m := _cut(text, p)
 		if not m.is_empty():

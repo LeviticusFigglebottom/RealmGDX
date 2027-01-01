@@ -5,6 +5,7 @@ extends "res://tests/roadlife/test_road_life_journey.gd"
 ##   NE2  at court: the key before the hall's door opens its card, and the clerk speaks of it
 ##   NE3  on the road: of those he asks for news by the key, somebody tells it, in words with both names; not everybody
 ##   NE4  F5 and F9: the clerk still tells it, and the herald does not cry it again
+##   NE5  three days later the realm's own colours hang at the hall again
 ##   godot --headless --path game --script res://tests/pr/test_realm_news_e2e.gd   (exit = failures)
 
 const ASKED := 8
@@ -78,6 +79,8 @@ func _run() -> void:
 		await process_frame
 	var hall := await _hall_card(v)
 	_gate("NE2", hall.contains(was) and hall.contains(rules), "the clerk at the hall speaks of it", hall)
+	var colours := v.get_node_or_null(String(ValleyFactionHall.PROPS_NODE) + "/Colours")
+	_gate("NE2", ValleyFactionHall.mourns(s) and colours != null and (v.get_node(String(ValleyFactionHall.PROPS_NODE)) as Node).get_child_count() == 1 and bool((ValleyLife.of(v).provider(ValleyFactionHall.NAME) as ValleyFactionHall).get(&"_mourns")), "the colours by its door are black, one pole and not two")
 	v._mount_ai_stack(true)
 	for _i in 3:
 		await process_frame
@@ -112,4 +115,10 @@ func _run() -> void:
 	s.realm_watch.update(false)
 	var hall2 := await _hall_card(v)
 	_gate("NE4", hall2.contains(was) and _cries(s).slice(n0).size() == 1, "after F5 and F9 the clerk tells it still, and the herald is quiet", hall2.right(200))
+	for _n in 60:
+		v.living_clock.call(&"advance_minutes", 60)
+		await process_frame
+	for _i in 10:
+		await process_frame
+	_gate("NE5", not ValleyFactionHall.mourns(s) and not bool((ValleyLife.of(v).provider(ValleyFactionHall.NAME) as ValleyFactionHall).get(&"_mourns")), "three days after the cry the realm's own colours hang there again")
 	await _end(j)

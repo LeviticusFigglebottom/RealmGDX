@@ -55,7 +55,9 @@
     "wed": ["\"There was a wedding at {place}. {who} and {whom}. I've carried geese there and nothing but geese, for a week.\"", "\"{who} has married {whom}. They threw coppers. I got two, and a button.\""],
     "pact": ["\"{who} has married {whom}, so now {realm} and {other} are family. Well, my family fights too. But the road's been better.\"", "\"No war with {other} for a while. They've married us.\""],
     "heard": ["\"They stood before the granary at {place} till the ruler sent grain. I passed the carts. It worked, then. I'd not have thought so.\""],
-    "unheard": ["\"{place} asked for bread, and was told no. I had half a cheese. I didn't have it when I left.\""]
+    "unheard": ["\"{place} asked for bread, and was told no. I had half a cheese. I didn't have it when I left.\""],
+    "motion_passed": ["\"The council at {place} sat, and it went through. '{title}', it says on the door. I'd have bet my boots against it. I did, in fact.\"", "\"They asked the council at {place} for something, and got it. '{title}'. Nobody knows whom to thank, so they thank each other.\""],
+    "motion_failed": ["\"The council at {place} said no. '{title}', the paper was called. They'll ask again. They've nothing else to do in the evenings.\""]
   },
   "court": {
     "died": "The clerk is scraping {old} out of the book and writing in {ruler}. \"It's the same book,\" says the clerk. \"It's had nine of them.\"",
