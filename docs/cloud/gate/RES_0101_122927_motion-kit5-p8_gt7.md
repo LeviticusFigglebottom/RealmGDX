@@ -1,11 +1,34 @@
 # RES 0101_122927_motion-kit5-p8_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 13:19 UTC. claude/prod-motion-kitseat-p8 96d9333e7. **Taken by GT7, 12:30 UTC: test_kit_rider, table_gear_on_back, test_gear_on_back, test_cloak_rider, test_cloak_under_board, test_board_air, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 13:22 UTC. claude/prod-motion-kitseat-p8 96d9333e7. **Taken by GT7, 12:30 UTC: test_kit_rider, table_gear_on_back, test_gear_on_back, test_cloak_rider, test_cloak_under_board, test_board_air, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_gear_on_back: two rows of GB2 red, both at the gallop, the thing's middle 14 to 15 cm off its place on his back.** The suite was all green here on 10182a888 (weapons-flatbow4) this morning.
 **test_cloak_under_board:** 11 rows of rolls red (you know 11), 0 other.
 **test_board_air:** one row red, twice: BA2, heater_shield with the cloak, at the halt, 6.9 cm of it in what is beneath.
+**table_gear_on_back (199 s, not an hour):** 41 red lines, 20 of them NEW by the table's own reckoning; these whole:
+```
+NEW GB2 :: crossbow_and_kite_cloak, halt, shield_back kite_shield: its middle 14.0 cm off (tick 115), socket (0.0, 0.22, 0.04)
+NEW GB2 :: crossbow_and_kite_cloak, trot, shield_back kite_shield: its middle 13.6 cm off (tick 55), socket (0.0, 0.23, 0.04)
+NEW GB2 :: crossbow_and_kite_cloak, gallop, shield_back kite_shield: its middle 15.0 cm off (tick 95), socket (0.0, 0.22, 0.04)
+NEW GB2 :: kite_cloak, halt, shield_back kite_shield: its middle 14.0 cm off (tick 115), socket (0.0, 0.22, 0.04)
+NEW GB2 :: kite_cloak, trot, shield_back kite_shield: its middle 13.5 cm off (tick 45), socket (0.0, 0.23, 0.04)
+NEW GB2 :: kite_cloak, gallop, shield_back kite_shield: its middle 15.0 cm off (tick 95), socket (0.0, 0.22, 0.04)
+NEW GB2 :: kite_tall_plate, halt, shield_back kite_shield: its middle 14.6 cm off (tick 30), socket (0.0, 0.24, 0.04)
+NEW GB2 :: kite_tall_plate, trot, shield_back kite_shield: its middle 14.6 cm off (tick 15), socket (0.0, 0.22, 0.04)
+NEW GB2 :: kite_tall_plate, gallop, shield_back kite_shield: its middle 14.4 cm off (tick 65), socket (0.0, 0.22, 0.04)
+NEW GB2 :: heater_short, halt, shield_back heater_shield: its middle 16.3 cm off (tick 15), socket (0.0, 0.25, 0.04)
+NEW GB2 :: heater_short, trot, shield_back heater_shield: its middle 12.5 cm off (tick 30), socket (0.0, 0.19, 0.04)
+NEW GB2 :: spear_heater, halt, shield_back heater_shield: its middle 16.2 cm off (tick 20), socket (0.0, 0.26, 0.04)
+NEW GB2 :: spear_heater, trot, shield_back heater_shield: its middle 14.0 cm off (tick 35), socket (0.0, 0.19, 0.04)
+NEW GB2 :: spear_heater, gallop, shield_back heater_shield: its middle 16.6 cm off (tick 40), socket (0.0, 0.14, 0.01)
+NEW GB2 :: bow_short, halt, stow_back recurve_bow: its middle 13.9 cm off (tick 15), socket (0.0, 0.25, 0.04)
+NEW GB2 :: bow_and_kite, halt, shield_back kite_shield: its middle 26.8 cm off (tick 20), socket (0.13, 0.16, 0.04)
+NEW GB4 :: bow_and_kite, halt, shield_back kite_shield: its middle 31.3 cm from his back
+NEW GB2 :: bow_and_kite, trot, shield_back kite_shield: its middle 23.6 cm off (tick 50), socket (0.0, 0.25, 0.02)
+NEW GB4 :: bow_and_kite, trot, shield_back kite_shield: its middle 26.9 cm from his back
+NEW GB2 :: bow_and_kite, gallop, shield_back kite_shield: its middle 14.9 cm off (tick 60), socket (0.0, 0.22, 0.0)
+```
 
 ## Lines asked for
 
