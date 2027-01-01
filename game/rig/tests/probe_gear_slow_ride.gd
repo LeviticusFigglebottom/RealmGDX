@@ -55,6 +55,12 @@ func _saddle(lv: LivingValley) -> void:
 			_where = "long frames, rides on after it"
 			await _seconds(8.0)
 			await _walk_on(lv, 8.0, true)
+		_where = "PLANTED, his body drawn anew at a ride, %d" % round_
+		for i in 4:
+			lv.player_actor.rig.set_part_layers(PlayerController.FP_HIDE_PARTS, PlayerController.FP_HIDE_LAYER)
+			await _walk_on(lv, 0.75, true)
+			lv.player_actor.rig.set_part_layers(PlayerController.FP_HIDE_PARTS, 1)
+			await _walk_on(lv, 0.75, true)
 		_where = "long frames, gets off, %d" % round_
 		vm.dismount(slot, true)
 		await _seconds(5.0)

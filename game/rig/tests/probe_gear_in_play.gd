@@ -9,6 +9,7 @@ const HANGS: Array[StringName] = [&"arms_back", &"stow_back", &"arms_back_l", &"
 var _where := ""
 var _most := {}                     # doing, place -> [off, behind, what]
 var _others := {}
+var _saw := {}                      # doing -> [frames, on TickSmooth's list, moved by it, his skin in the list, the near body, most it moved him]: is there anything to see
 
 
 func _ride() -> void:
@@ -33,6 +34,13 @@ func _every_frame() -> void:
 		for e: Array in b.list:
 			if is_instance_valid(e[0]):
 				listed[(e[0] as Node).get_instance_id()] = int(e[1])
+	var c: Array = _saw.get_or_add(_where, [0, 0, 0, 0, 0, 0.0])
+	c[0] += 1
+	c[1] += int(b != null)
+	c[2] += int(move.origin.length() > 0.001 or not move.basis.is_equal_approx(Basis.IDENTITY))
+	c[3] += int(listed.has(rig.skins[0].get_instance_id()))
+	c[4] += int(rig._full)
+	c[5] = maxf(c[5], (move * a.global_position).distance_to(a.global_position))
 	for place in HANGS:
 		var at := rig.sockets.get(place) as Node3D
 		if at == null or not is_instance_valid(at) or at.get_child_count() == 0:
@@ -90,6 +98,9 @@ func _tell(what: String) -> void:
 	for k: String in _others:
 		print("  [FAIL] PLAY others till %s, %s :: behind the trunk %.1f to %.1f cm (%s)" % [what, k, _others[k][3] * 100.0, _others[k][2] * 100.0, _others[k][4]])
 	_most.clear()
+	for k: String in _saw:
+		print("  [FAIL] PLAY saw, %s :: %d frames, smoothed %d, moved by it %d (at most %.1f cm), his skin in the list %d, the near body %d" % [k, _saw[k][0], _saw[k][1], _saw[k][2], _saw[k][5] * 100.0, _saw[k][3], _saw[k][4]])
+	_saw.clear()
 
 
 func _kit(lv: LivingValley) -> void:
