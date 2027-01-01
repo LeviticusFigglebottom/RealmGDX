@@ -1,6 +1,6 @@
-# Result 0101_042623_weapons-join2-p8_gt9 (part, 2 to come, by GT9)
+# Result 0101_042623_weapons-join2-p8_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-p8-join2 @ 1a12eb20; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 04:27 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade.** What is not named here is free.
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | test_whole_or_gone | 1a12eb20 | pass | 172 | 3.7 | 0 |
 | test_room_lens | 1a12eb20 | **FAIL** rc=5 | 215 | 3.7 | 0 |
+| test_tight_camera | 1a12eb20 | **FAIL** rc=1 | 106 | 3.7 | 0 |
 | test_wall_camera | 1a12eb20 | pass | 56 | 3.7 | 0 |
 | test_canopy_fade | 1a12eb20 | pass | 42 | 3.7 | 0 |
 
@@ -23,4 +24,10 @@
   [FAIL] RL9 :: the leaf of a door on its wall gives way, with a room behind it
   [FAIL] RL1 :: the Flagon's upper floor: 2399 ticks, his own eyes 5 %, 4 changes (2 while he looks round) looks round in the passage's end after 1.97 s: his eyes; looks round in the passage's end after 3.93 s: in the picture; to the merchant's room after 0.00 s: his eyes; to the merchant's room after 0.60 s: in the picture; 
 ROOM LENS: 59 checks, 5 failed
+```
+
+**test_tight_camera** @ 1a12eb20 (rc=1, 106 s)
+```
+  [FAIL] TC2 :: 1.5 m shaft, open, his back: he came or went 1 times under a still camera
+TIGHT CAMERA: 37 checks, 1 failed
 ```
