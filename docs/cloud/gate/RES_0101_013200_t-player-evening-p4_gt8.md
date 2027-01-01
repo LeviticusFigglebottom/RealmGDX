@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 3 to come, 02:05 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 2 to come, 02:07 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_first_evening_keys_as_before | PASS | 0 | 303 | 0 | 0 |
 | test_first_half | PASS | 0 | 863 | 0 | 0 |
 | test_first_ten_minutes | **FAIL** | 1 | 185 | 0 | 0 |
+| test_orientation_card_moves_on | PASS | 0 | 150 | 0 | 1 |
 
 **test_evening_by_mouse** (rc=0, 321 s)
 ```
@@ -73,6 +74,10 @@ FIRST EVENING: 15/15 passed
   [FAIL] [TM02] the Flagon's door takes the player in -- scene=valley
   [FAIL] [TM02] the Flagon's door takes the player in -- scene=valley
 SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=3 failed=2 total=5
+```
+
+**test_orientation_card_moves_on** (rc=0, 150 s)
+```
 ```
 
 **Taken by GT8, 01:35 UTC: test_first_evening, test_first_evening_keys, test_first_evening_hall, test_evening_by_mouse, test_to_the_crag, test_first_half, test_orientation_card_moves_on, test_first_ten_minutes.** What is not named here is free.
