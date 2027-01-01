@@ -121,7 +121,7 @@ func _run() -> void:
 	var prompt := lv.interact_prompt()
 	print("     prompt: %s" % prompt)
 	var title := SiteDungeonStory.title_name(plan, reader.site_for_slot(slot).get("near", {}))
-	_ok(prompt.begins_with("[@interact] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
+	_ok(prompt.begins_with("[@interact] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 3), plan),
 		"DK2 the mouth's prompt names the site by its title, and the kind and the size band in the reading under it")
 	# DK10: his stores, read at the mouth
 	var gear: PlayerGear = lv.valley_gear.gear
@@ -140,10 +140,12 @@ func _run() -> void:
 	gear.set_quick(cell, {})
 	var again := lv.interact_prompt()
 	gear.set_quick(cell, had)
-	print("     stores: '%s' | '%s'" % [bare.get_slice("; ", bare.get_slice_count("; ") - 1), packed.get_slice("; ", packed.get_slice_count("; ") - 1)])
-	_ok(String(LW.get("none", "")) != "" and bare.contains(String(LW["none"])) and packed.contains(String(LW["in_pack"])) and ready == prompt.replace("; " + String(LW["none"]), "").replace("; " + String(LW["in_pack"]), ""),
-		"DK10 the mouth tells him that he carries nothing to eat or to bind with, or has it out of reach, and else nothing")
-	_ok(again.contains(String(LW["in_pack"])), "DK10 planted: the bread off the bar again is told")
+	print("     stores: '%s' | '%s'" % [bare.get_slice("\n", 2), packed.get_slice("\n", 2)])
+	var reads := DelveLive.reading_at(lv, pick)
+	var rows := func(s: String) -> bool: return s.count("\n") == 3 and s.get_slice("\n", 1).to_lower().begins_with(String(reads.danger_line))
+	_ok(String(LW.get("none", "")) != "" and bool(reads.calm) and bare.to_lower().contains(String(LW["none"])) and packed.to_lower().contains(String(LW["in_pack"])) and ready == "%s\n%s" % [prompt.get_slice("\n", 0), String(reads.line)]
+		and [prompt, bare, packed, ready].all(rows), "DK10 where there is nothing to warn of the mouth tells him that he carries nothing to eat or to bind with, or has it out of reach, in place of the sign, and never more than three rows")
+	_ok(again.to_lower().contains(String(LW["in_pack"])), "DK10 planted: the bread off the bar again is told")
 	# DK3: in by the key
 	var sd: ValleySiteDungeons = vw.site_dungeons
 	_ok(sd != null, "DK2 walking up to the mouth made the world's site dungeons (prefetch)")

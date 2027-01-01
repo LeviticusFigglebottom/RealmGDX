@@ -141,7 +141,9 @@ func _run() -> void:
 func _test_1_project_entry_and_startup_controls() -> void:
 	print("-- 1. Project Entry (project.godot -> launcher.tscn), --check-boot & --nodata --")
 	var main_scene := String(ProjectSettings.get_setting("application/run/main_scene", ""))
-	_ok("BOOT", main_scene == LAUNCHER_SCENE, "project.godot run/main_scene points to res://scenes/launcher.tscn", main_scene)
+	var page := load("res://scenes/first_page.gd") as GDScript
+	_ok("BOOT", main_scene == "res://scenes/first_page.tscn" and String(page.get_script_constant_map().get("LAUNCHER", "")) == LAUNCHER_SCENE,
+		"project.godot starts with the first page, and the first page puts in res://scenes/launcher.tscn", main_scene)
 
 	var game_dir := ProjectSettings.globalize_path("res://").simplify_path()
 	var exe := OS.get_executable_path()

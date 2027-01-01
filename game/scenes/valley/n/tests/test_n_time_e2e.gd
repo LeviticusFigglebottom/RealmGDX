@@ -112,6 +112,7 @@ func hud_prompt() -> String:
 # ------------------------------------------------------------------ hands (QA's)
 
 func key(kc: Key, hold_frames := 1) -> void:
+	await LJ.read_first(self, v)
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = kc
@@ -174,9 +175,17 @@ func go(to: Vector3, stop := 0.8) -> String:
 	return "keys+step"
 
 
+## What the HUD says where the night is asked for.
+func _bed_words() -> String:
+	return preload("res://ui/kit/screen_words.gd").w("valley.hall.prompt_bed") if FlagonDoor.of(v).own_hall() else "Rest"
+
+
 ## To the Flagon's forecourt as QA's sleep_flagon goes, but where the HUD offers the rest (two steps out from its door,
 ## inside the prompt's 3 m), looking away from the door.
+## In a journey of the town's own hall: in by the door, and to the bar's end, where the bed is asked for.
 func to_flagon() -> String:
+	if FlagonDoor.of(v).own_hall():
+		return "bar" if await LJ.stand_for_rest(self, v) else "no bar"
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -233,7 +242,7 @@ func _run() -> void:
 	ids = card_ids()
 	var t_card := Time.get_ticks_msec()
 	_ok("TM03", "E on '%s' by day asks on a card and sleeps nobody" % hp,
-		hp.contains("Rest") and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
+		hp.contains(_bed_words()) and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
 		"via %s, %s, card %s, clock +%d, purse %+d, rests %+d" % [via, hm(tick()), str(ids), tick() - t0, purse() - p0, rests() - r0])
 
 	# TM04: sit until dusk, the card left standing for 20 of the sky's minutes first.
@@ -296,7 +305,7 @@ func _run() -> void:
 	await _frames(3)
 	await to_flagon()
 	t0 = tick()
-	if not hud_prompt().to_lower().contains("rest at the tavern"):      # somebody stands in the way: a player waits for the words
+	if not hud_prompt().contains(_bed_words()):      # somebody stands in the way: a player waits for the words
 		await LJ.stand_for_rest(self, v)
 		t0 = tick()
 	var c_before := chron()

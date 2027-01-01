@@ -666,10 +666,10 @@
         },
         {
           "from": "08:00",
-          "to": "13:00",
+          "to": "17:30",
           "zone": "yard",
           "activity": "drilling_recruits",
-          "why": "Spec 12:00; on his post through the forenoon, as the quest card says (lead's ruling, 12-17). NpcBrain's noble would pray and browse the market.",
+          "why": "Spec 12:00; on his post as long as it is light: Marta sends people to his yard until five in the afternoon, and a new journey comes in at three (QA, 1 January: the yard stood empty). NpcBrain's noble would pray and browse the market.",
           "inferred_window": true
         },
         {

@@ -524,8 +524,13 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 		for word: String in b4.text.split(" ", false):
 			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
 	for b3: Button in btns:
+		if not planted_unlaid_rows:       # a row never laid out yet counts its lines at no width, one letter each: the box stood four screens high
+			b3.size.x = w
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
+
+
+static var planted_unlaid_rows := false      # tests only: as it was, in the talk after a farewell
 
 
 ## How wide the words want to be: a short answer on its own line, a long one in lines of a comfortable length, wider again
@@ -605,8 +610,15 @@ func show_response(resp: Dictionary) -> void:
 	# A person's name, never a role id ("merchant" reads "Merchant"); same rule as the caption strip.
 	_name.text = CaptionStrip.display_speaker(String(resp.speaker))
 	_portrait.set_speaker(_name.text)
+	if not (resp.lines as Array).is_empty():           # only what is said now stands there: what was said before has been read
+		_history.clear()
+	elif not _history.is_empty() and String(_history[-1].kind) == "player":
+		_history.pop_back()
 	for l in resp.lines:
 		var t := String(l.text)
+		if String(l.get("kind", "")) == "note":           # what came of it, not said by anybody
+			_history.append({"kind": "emote", "text": t.replace("[", "(")})
+			continue
 		var safe := t.replace("[", "(")
 		if safe.begins_with("*") and safe.ends_with("*") and safe.count("*") == 2:
 			# "Marta hums tunelessly.", not a bare "Hums tunelessly"; a one-word habit is left to the figure to act.
@@ -618,12 +630,6 @@ func show_response(resp: Dictionary) -> void:
 			if line != "":
 				_history.append({"kind": "line", "text": line})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
-	if sits_low:
-		# The question just asked and its answer: what was said before it has been read.
-		for k in range(_history.size() - 1, 0, -1):
-			if String(_history[k].kind) == "player":
-				_history = _history.slice(k)
-				break
 	_render_history()
 
 	_menu = resp.get("menu", [])
@@ -636,7 +642,7 @@ func show_response(resp: Dictionary) -> void:
 		var b := Button.new()
 		b.name = "Choice%d" % i
 		b.text = ("%d. " % i if i <= CHOICE_ACTIONS.size() else "") + VoiceWords.say(String(m.label))
-		b.tooltip_text = String(m.label)
+		# (No hint: a row breaks into as many lines as it needs and is always readable whole.)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"
@@ -653,7 +659,7 @@ func show_response(resp: Dictionary) -> void:
 	_link_focus()
 
 	var has_menu: bool = not _menu.is_empty()
-	_leave.visible = has_menu and not _menu.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == "farewell" or String(r.get("id", "")).begins_with("arrest:"))
+	_leave.visible = has_menu and not _menu.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) in ["farewell", TalkMenu.BACK] or String(r.get("id", "")).begins_with("arrest:"))
 	_choice_scroll.visible = has_menu
 	_choice_col.visible = has_menu
 	selected = 0 if has_menu else -1
@@ -912,6 +918,9 @@ class ChoiceList extends Container:
 			if next > room and h > 0.0:
 				break
 			h = next
+		for r: float in _rows():            # a longer row further down must fit whole as well, or no key ever brings it all into sight
+			if r <= room:
+				h = maxf(h, r)
 		return h
 
 	func _notification(what: int) -> void:

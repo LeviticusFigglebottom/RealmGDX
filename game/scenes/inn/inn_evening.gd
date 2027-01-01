@@ -1824,6 +1824,10 @@ func _blp_talk_hud() -> void:
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
 	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		var turned := talk_scenes.turn_page(npc, choice, _offered)      # the page's own rows (TalkMenu)
+		if not turned.is_empty():
+			_show_talk(turned)
+			return
 		if _scene_choice(npc, choice):              # a story's own rows (TalkScenes)
 			return
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
@@ -2162,6 +2166,7 @@ func _mwh_bind(p: Dictionary) -> void:
 	# Keep OnboardingOverlay non-blocking and automatically suppressed during headless / automated gate runs.
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+		world_hud.onboarding_overlay.put_away(local_slot)
 
 	# Wire mutual suppression with DialoguePanel, PauseMenu, and InnHUD/CaptionStrip.
 	world_hud.connect_dialogue_panel(panel)
@@ -2910,6 +2915,7 @@ func _process(delta: float) -> void:
 	var tales_open := is_inn_tales_gear_open()
 	sync_modal_input_state()
 	_dialogue_camera(talking)
+	_called_away()
 	talk_scenes.tick(delta)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
@@ -3542,11 +3548,30 @@ func _usual_talk(resp: Dictionary) -> Dictionary:
 	return _with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, ValleyWaysDown.inn_decorate(self, resp))))
 
 
+var _offered: Dictionary = {}          # what the talk now offers, all of it; the page shows what TalkMenu makes of it
+
+
 ## Whatever is shown on the talk's page comes through here: a scene's rows stand in place of the usual ones while it runs.
 func _show_talk(resp: Dictionary) -> void:
+	var opening := not panel.visible or talk_npc != int(resp.get("npc", talk_npc))
 	talk_npc = int(resp.get("npc", talk_npc))
 	panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-	panel.show_response(talk_scenes.dress(resp))
+	_offered = resp if bool(resp.get("turned", false)) else talk_scenes.dress(resp)
+	panel.show_response(talk_scenes.page(_offered, opening))
+
+
+## Whoever must fight, flee or put out a fire ends the talk and says so.
+func _called_away() -> void:
+	var n: RigActor = bubble.npcs.get(talk_npc) if panel != null and panel.visible and talk_npc > 0 else null
+	if n == null or bool(_offered.get("closed", false)) or ResidentTalk.planted_mute:
+		return
+	var mode := StringName(n.get(&"mode"))
+	if not mode in [&"fight", &"flee", &"fire"]:
+		return
+	panel.close()
+	n.set(&"talk_to", null)            # nobody keeps them any more: they come back to their place by themselves
+	var says: Array = TalkMenu.doc()["called_away"]["fire" if mode == &"fire" else "fight"]
+	BarkLabel.spawn(bubble, n.global_position + Vector3.UP * 1.9, String(says[posmod(talk_npc, says.size())]), 3.4, 90, talk_npc)
 
 
 ## Speak to somebody of the room: on their scene when one is theirs, else as usual.

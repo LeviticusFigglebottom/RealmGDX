@@ -60,6 +60,11 @@ func tell(title: String, paragraph: String, aim := "", kind: StringName = &"move
 	var c := {"title": title.strip_edges(), "paragraph": paragraph.strip_edges(), "aim": aim.strip_edges(), "kind": kind if KIND_WORDS.has(kind) else &"moved"}
 	if String(c["title"]) == "" or c == _now or _waiting.has(c):
 		return false
+	# What he has read the half of and is past already does not come back behind the new word of the same task; nor does a
+	# step of it that still waited (QA 14: "Look into the wagon.", when he had).
+	if not visible and String(_now.get("title", "")) == String(c["title"]):
+		_end()
+	_waiting.assign(_waiting.filter(func(o: Dictionary) -> bool: return o["title"] != c["title"] or o["kind"] != &"moved"))
 	_waiting.append(c)
 	return true
 
@@ -223,7 +228,7 @@ func _lay() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _age < DEAF_S or not event.is_pressed() or event.is_echo():
 		return
-	var gone := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var gone := InputBinder.pointer_press(event) == &"left"
 	for a: StringName in CLOSE_ACTIONS:
 		gone = gone or (InputMap.has_action(a) and event.is_action_pressed(a))
 	if gone:

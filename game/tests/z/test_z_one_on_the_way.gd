@@ -13,6 +13,7 @@ extends SceneTree
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
+const FDoor := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var _failed := 0
@@ -27,7 +28,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
-	RoomsSwitch.new_journeys = RoomsSwitch.OLD      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
+	FDoor.as_before()      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	_go.call_deferred()
 
 

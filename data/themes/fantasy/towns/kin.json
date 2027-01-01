@@ -23,6 +23,14 @@
  "tally_roles": ["merchant", "artisan", "farmer", "fisher", "herder", "laborer"],
  "high_roles": ["ruler", "heir", "noble"],
  "townsmen": {"debt_owed": ["marta_quillfeather", "harl_tenpenny"], "kin": ["wendel_marsh", "edyth_barrow"], "mentor": ["odile_vane", "edyth_barrow"], "rival": ["harl_tenpenny", "dain_copper"], "heirloom": ["dain_copper", "harl_tenpenny"], "counsel": ["rowan_ash", "ser_aldric"], "tally": ["marta_quillfeather", "maelis_coin"]},
+ "beside": {
+  "mentor": "You're the one {who} taught. {who} always said you asked too many questions. Do you still?",
+  "kin": "You're {who}'s kin. You have the chin. I held you when you were a baby, and you were sick on me.",
+  "debt_owed": "Hold on, I know your face. You owe {who} money, and you owe me too. A hundred and twenty coppers.",
+  "debt_due": "There you are. {who} owes you money, I hear, and so do I. A hundred and twenty coppers. I haven't forgotten.",
+  "rival": "You again. {who} said you'd turn up. I haven't forgotten the last time either, so watch your step.",
+  "heirloom": "You've come about your grandfather's compass. {who} has it. I only ever saw it on the table."
+ },
  "kinds": {
   "debt_owed": {
    "tie": "You owe money to {caller}",

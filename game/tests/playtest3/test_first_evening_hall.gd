@@ -78,7 +78,6 @@ func _click(b: Control) -> void:
 	if DisplayServer.get_name() == "headless":
 		w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	await p.frames(2)
-	await _wheel_to(vp, b)
 	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
 	await _pointer(vp, at)
 	var h := vp.gui_get_hovered_control()
@@ -87,31 +86,6 @@ func _click(b: Control) -> void:
 	clicked.append(String(b.name))
 	await _press(vp, at)
 	w.content_scale_mode = was
-
-
-## A row below the edge of its list is brought into sight as a player does it: the pointer over the list, and the wheel.
-func _wheel_to(vp: Viewport, b: Control) -> void:
-	var list: Node = b.get_parent()
-	while list != null and not list is ScrollContainer:
-		list = list.get_parent()
-	if list == null:
-		return
-	var box := (list as Control).get_global_rect()
-	for _i in 40:
-		var mid := b.get_global_rect().get_center().y
-		if mid > box.position.y + 4.0 and mid < box.end.y - 4.0:
-			return
-		var at := (list as Control).get_global_transform_with_canvas() * (box.size * 0.5)
-		await _pointer(vp, at)
-		for down: bool in [true, false]:
-			var e := InputEventMouseButton.new()
-			e.button_index = MOUSE_BUTTON_WHEEL_DOWN if mid >= box.end.y - 4.0 else MOUSE_BUTTON_WHEEL_UP
-			e.pressed = down
-			e.factor = 1.0
-			e.position = at
-			e.global_position = at
-			vp.push_input(e, true)
-		await p.frames(3)
 
 
 func _pointer(vp: Viewport, at: Vector2) -> void:
@@ -399,7 +373,7 @@ func _go() -> void:
 	var late := WilkinLine.is_late(posmod(p.tick(), 1440))
 	var m := await _talk_with("marta_quillfeather", ["who", "look", "go_late" if late else "go"], "marta")
 	print("INFO marta: ", m)
-	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 7,
+	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 6,
 		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
 	_ok("EH2", String(m.words).begins_with("Wilkin?") and m.get("after", []) == [FlagonRoom.ASK, "farewell"], "her call stands on the page too, and after his promise there is a bed and a goodbye", [m.get("called", ""), m.get("words", ""), m.get("after", [])])
 	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))

@@ -3063,14 +3063,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = by_door
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 	else:
-<<<<<<< 66e29581b96207564acac0361366323ed3298e5a
-		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
+		pos = round_it.next(was, pos, dt, round_goal if round_goal.is_finite() else player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if f.has("door_wait"):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(f["door_wait"]), 10.0 * dt)
 	elif round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
-=======
-		pos = round_it.next(was, pos, dt, round_goal if round_goal.is_finite() else player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
-	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	if SkFoeActs.pinned(f):
 		pos = f["pos"]                              # cloud SK acts: an arrow through his foot
@@ -3163,7 +3159,6 @@ func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3
 		round_it.up_at = Vector2(him.x, him.z)
 
 
-<<<<<<< 66e29581b96207564acac0361366323ed3298e5a
 ## One step of a hunter through an open door after him, or out again (DoorWay); INF: he has nothing to do with a house now.
 func _by_the_door(f: Dictionary, round_it: WalkRound, was: Vector3, pos: Vector3, him: Vector3, pace: float, dt: float) -> Vector3:
 	if _world == null or not is_instance_valid(_world) or not _world.is_inside_tree():
@@ -3359,7 +3354,6 @@ func _cover_from(at: Vector2, him: Vector2, within: float, far: float, f: Dictio
 		return best
 	var away := (at - him).normalized() if at.distance_to(him) > 0.1 else Vector2(0, 1)
 	return WalkRound.outside(him + away.rotated((fposmod(int(f["eid"]) * 0.618034, 1.0) - 0.5) * 1.2) * far)
->>>>>>> ceff3ae1dbe1797bb64bc0fc053509645280bc8c
 
 
 ## `pos` with the feet on what is under them: the ground, and for one who climbs (or is still up there) the top of the thing. Where that
@@ -3370,6 +3364,14 @@ func _feet_on(f: Dictionary, was: Vector3, pos: Vector3, dt: float) -> Vector3:
 		pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 		return pos
 	var way := Vector3(pos.x - was.x, 0.0, pos.z - was.z)
+	if climbs and f.has("role") and String(f["state"]) == "active":      # a beast that springs at him rises on the way: at the edge the spring was spent
+		var land := pos + (f["lunge_dir"] as Vector3) * minf(float(f.get("lunge_left", 0.0)), 1.6)
+		var up := _top_at(land, float(f["up_y"]) + 1.6, _ground_y(land.x, land.z, was.y))
+		var under := _top_at(pos, float(f["up_y"]) + 1.6, _ground_y(pos.x, pos.z, was.y))
+		if up - was.y <= CLIMB_M and up <= float(f["up_y"]) + 0.5 and up > was.y + 0.05:
+			var y := minf(up, was.y + 1.5 * CLIMB_MPS * dt)
+			f["is_up"] = true
+			return Vector3(pos.x, maxf(y, under), pos.z) if under - y < 0.2 else Vector3(was.x, y, was.z)
 	for turn: float in UP_TURNS:
 		var to := was + way.rotated(Vector3.UP, turn)
 		var ground := _ground_y(to.x, to.z, was.y)
@@ -4270,7 +4272,8 @@ const OPEN_S := 6.0
 ## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
 func duelist_at() -> Dictionary:
 	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
-	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false))}
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)),
+		"here": not f.is_empty() and bool(f.get("alive", false)) and bool(f.get("present", true)) and String(f["state"]) != "parted"}
 
 
 func start_sparring_duel() -> Dictionary:

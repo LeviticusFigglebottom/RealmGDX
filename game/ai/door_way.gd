@@ -21,6 +21,7 @@ const AGAIN_S := 1.0                  # doors are opened and shut: an opening is
 const TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]
 
 static var _pass: Dictionary = {}     # op_lint: static ok, a house's middle -> [who is in its doorway, when]; cleared when it grows
+static var _inside: Dictionary = {}   # op_lint: static ok, a house's middle -> {who is in the room: [when, where]}; who is gone goes out by himself
 static var _waits: Dictionary = {}    # op_lint: static ok, a house's middle -> {who waits beside it: [when, his place]}; cleared with it
 static var _leaves: Array[RID] = []   # op_lint: static ok, set only while shut_way looks: the door leaves its rays go through
 static var _shut: Dictionary = {}     # op_lint: static ok, a house's middle -> [when, before, behind]; cleared when it grows
@@ -170,7 +171,8 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 	var in_line := absf((a - before).dot(inward.orthogonal())) < 0.3
 	var id := String(f.get("id", ""))
 	var passing := in_line and deep > -0.1 and deep < through + room
-	if not passing and not (inside and not way.is_empty()) and not _free(t["c"], id, now) and (inside or a.distance_to(before) < 3.5):
+	var full := not inside and not (passing and deep > 0.35) and _others(t["c"], id, now).size() >= _holds(t["box"], room > 0.0)
+	if (not passing or deep < 0.35) and not (inside and not way.is_empty()) and (full or not _free(t["c"], id, now)) and (inside or a.distance_to(before) < 3.5):
 		if inside:                                        # somebody goes through just now: a door lets one through at a time
 			return was
 		var wait := _beside(t["c"], id, now)              # he waits beside it with his eyes on the opening, not on the wall
@@ -187,6 +189,7 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 		var by := _round(t["box"], a, before)
 		var far := by - a
 		var to := a + far.normalized() * minf(pace, far.length())
+		f["door_wait"] = atan2(far.x, far.y)               # his eyes on his way, not on the wall he is behind
 		return r.next(was, Vector3(to.x, was.y, to.y), dt, Vector3(by.x, was.y, by.y))
 	r.through = t["c"]
 	r.bent = false
@@ -207,7 +210,48 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 		if back > 0.0:
 			to2 += inward * minf(back, maxf(pace, deep - (to2 - before).dot(inward)))
 	var on_to := walled(space, a, to2, y, HALF_M + room * 0.6)
+	if deep > through - 0.3:                             # in the room: off the wall behind it, and out of each other
+		var off := _tail_off(space, f, on_to, y) if room > 0.0 else Vector2.ZERO
+		if String(f.get("state", "")) != "active":
+			for o: Vector2 in _others(t["c"], id, now):
+				var d := on_to - o
+				var gap := 0.65 + room * 0.3 - d.length()
+				if gap > 0.0:
+					off += (d.normalized() if d.length() > 0.01 else inward.orthogonal()) * gap
+		if off.length() > 0.001:
+			on_to = walled(space, on_to, on_to + off.limit_length(maxf(pace, 1.5 * dt)), y)
+		(_inside.get_or_add(t["c"], {}) as Dictionary)[id] = [now, on_to]
 	return Vector3(on_to.x, pos.y, on_to.y)
+
+
+## How far a beast at `p` has to step off, so that its hind end is in no wall, chest or stair behind it.
+static func _tail_off(space: PhysicsDirectSpaceState3D, f: Dictionary, p: Vector2, y: float) -> Vector2:
+	var back := -Vector2(sin(float(f["yaw"])), cos(float(f["yaw"]))) * (LONG_M + 0.1)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.7, p.y), Vector3(p.x + back.x, y + 0.7, p.y + back.y), HitSweeper.WORLD_LAYER))
+	if hit.is_empty():
+		return Vector2.ZERO
+	var n := Vector2(hit["normal"].x, hit["normal"].z).normalized()
+	var deep := p + back - Vector2(hit["position"].x, hit["position"].z)
+	return n * maxf(0.0, -deep.dot(n))
+
+
+## Where the others stand who are in the house at `c`.
+static func _others(c: Vector2, id: String, now: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var h: Dictionary = _inside.get(c, {})
+	for o: String in h.keys():
+		if now - float(h[o][0]) > 0.3 or now < float(h[o][0]):
+			h.erase(o)
+		elif o != id:
+			out.append(h[o][1])
+	if h.is_empty():
+		_inside.erase(c)
+	return out
+
+
+## So many hunters have room in there beside him; the others wait at the door.
+static func _holds(box: Dictionary, beasts: bool) -> int:
+	return maxi(1, int(4.0 * float(box["hx"]) * float(box["hz"]) / (8.5 if beasts else 6.0)))
 
 
 ## Nobody but `id` is in the doorway of the house at `c`.
