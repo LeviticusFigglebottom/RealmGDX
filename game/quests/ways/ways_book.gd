@@ -7,7 +7,7 @@ extends RefCounted
 ## GameSession subsystem `ways` (PLYR, per slot).
 
 const SUB_NAME := "ways"
-const META := &"ways_book"
+const META := &"ways_book"              # theme-lint: ok (a meta name)
 const SCHEMA_VERSION := 1
 const WAYS: Array[String] = ["magic", "bow", "hand"]
 const TEACHER := {"magic": "edyth_barrow", "bow": "lyra_fenwick", "hand": "dain_copper"}   # theme-lint: ok (residents' keys)

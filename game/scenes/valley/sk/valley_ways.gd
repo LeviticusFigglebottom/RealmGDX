@@ -21,6 +21,7 @@ const STEP := {"bow": "ranged", "hand": "short"}                        # the st
 const PRACTICE := {"magic": ["elements", 60.0], "bow": ["ranged", 60.0], "hand": ["roguery", 60.0]}
 const HEAP_M := [70.0, 130.0]           # from the market cross: past the town's own law on spells (MagicLaw.in_town)
 const HEAP_R := 1.7                     # a spell that comes down this near it has met it
+const CLEAR_M := 11.0                   # open ground round the thing, so that it can be hit from any side
 const STAG_M := [95.0, 170.0]
 const STAG_HP := 9.0
 const LIMP_MPS := 2.4
@@ -352,7 +353,7 @@ func _did(lv: Node, way: String) -> void:
 
 # ------------------------------------------------------------------ the straw
 
-## Open ground of a walker's kind round the town, so far from the market cross: the same spot for the same world.
+## Open ground round the town, clear of trees, so far from the market cross: the nearest of it to him.
 func _find(lv: Node, span: Array, woods: bool) -> Vector2:
 	var w := lv.get(&"world") as ValleyWorld
 	var hero := lv.get(&"player_actor") as Node3D
@@ -373,10 +374,28 @@ func _find(lv: Node, span: Array, woods: bool) -> Vector2:
 			for d: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]:
 				rough += absf(w.ground_y_at(p.x + d.x, p.y + d.y) - y)
 			var s := rough * 20.0 + p.distance_to(hp) * (0.4 if not woods else 0.15)
+			if s >= least:
+				continue
+			for r_m: float in [CLEAR_M, CLEAR_M * 0.5]:      # a trunk or a bush before the hand takes the spell and the arrow
+				s += 60.0 * in_the_way(lv, p, r_m)
 			if s < least:
 				least = s
 				best = p
 	return best
+
+
+## How many bodies of the world stand within `r_m` of this spot at the height a shot goes: trunks, bushes, walls, rising ground.
+static func in_the_way(lv: Node, p: Vector2, r_m: float) -> int:
+	var hero := lv.get(&"player_actor") as CollisionObject3D
+	var q := PhysicsShapeQueryParameters3D.new()
+	var c := CylinderShape3D.new()
+	c.radius = r_m
+	c.height = 0.8
+	q.shape = c
+	q.collision_mask = 1
+	q.exclude = [hero.get_rid()]
+	q.transform = Transform3D(Basis(), Vector3(p.x, (lv.get(&"world") as ValleyWorld).ground_y_at(p.x, p.y) + 1.5, p.y))
+	return hero.get_world_3d().direct_space_state.intersect_shape(q, 8).size()
 
 
 func _keep_heap(lv: Node, on: bool) -> void:
@@ -463,6 +482,12 @@ static func _herds(lv: Node) -> WildlifeHerds:
 	return h.herds() if h != null else null
 
 
+## The open country's hunt (BeastHunt): its arrows meet the valley's own beasts too.
+static func _wild_hunt(lv: Node) -> BeastHunt:
+	var ai: Variant = lv.get(&"ai_director")
+	return (ai as AiDirector).hunt if ai is AiDirector and is_instance_valid(ai) else null
+
+
 func _beast(lv: Node) -> WildlifeHerds.Animal:
 	var w := _herds(lv)
 	if w != null and _stag >= 0:
@@ -482,7 +507,8 @@ func _keep_stag(lv: Node, on: bool) -> void:
 		return
 	var a := _beast(lv)
 	if a == null:
-		if _stag >= 0 and h.carcasses.has((1 << 40) + _stag * 32):
+		var was := (1 << 40) + _stag * 32
+		if _stag >= 0 and (h.carcasses.has(was) or _wild_hunt(lv) != null and _wild_hunt(lv).is_fallen("v%d" % was)):      # whichever of the two hunts it fell in
 			_did(lv, "bow")
 			_stag = -1
 			return
@@ -493,6 +519,8 @@ func _keep_stag(lv: Node, on: bool) -> void:
 		a = _beast(lv)
 		if a == null:
 			return
+	if _wild_hunt(lv) != null:
+		_wild_hunt(lv).weaken("v%d" % a.id, STAG_HP)
 	h.hp[a.id] = {"hp": minf(STAG_HP, float((h.hp.get(a.id, {"hp": STAG_HP}) as Dictionary)["hp"])), "bleed": 0.0}
 	a.flee_speed = minf(a.flee_speed, LIMP_MPS)
 

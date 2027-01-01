@@ -105,6 +105,15 @@ func _ask(key: String, id: String) -> Array:
 	return [how, await _row(id)]
 
 
+## What the crosshair rests on, for the log.
+func _under() -> String:
+	var ray := v._player_aim_ray()
+	var ap := AimSolver.aim_point(v.player_actor.get_world_3d().direct_space_state, ray["origin"], (ray["forward"] as Vector3).normalized(), v._player_shot_exclude(),
+		v.player_actor.global_position + Vector3(0.0, 1.2, 0.0))
+	var c: Variant = ap.get("collider")
+	return "%s (%s) at %s, he at %s" % [(c as Node).get_path() if c is Node else str(c), (c as Node).get_class() if c is Node else "", ap.get("point"), v.player_actor.global_position]
+
+
 ## The row's button, pressed. False when it is not there.
 func _row(id: String) -> bool:
 	if not ValleyTalk.of(v).is_open() and Array(LJ.card_ids(v)).has(id):
@@ -211,6 +220,8 @@ func _magic() -> void:
 	var heap := _w()._heap.global_position
 	var from := heap + (Vector3(-heap.x, 0.0, -heap.z)).normalized() * 7.0
 	await LJ.walk_to(self, v, from, 0.3)
+	var near := ValleyWays.in_the_way(v, Vector2(heap.x, heap.z), 7.5)
+	_gate("WY3", near == 0, "nothing stands about the straw that would take a spell", near)
 	var staffed := await J.staff(self, v)
 	var ok_t := await J.ready(self, v, "Tide")
 	await J.look(self, v, heap + Vector3.UP * 0.3)
@@ -226,6 +237,7 @@ func _magic() -> void:
 	var n := 0
 	while n < 3 and _b().stage(slot, "magic") == "taken":
 		await J.look(self, v, heap + Vector3.UP * 0.3)
+		print("INFO under the crosshair: ", _under())
 		J.fill(v)
 		c2 = await J.cast(self, v)
 		await _beat()
@@ -264,7 +276,7 @@ func _bow() -> void:
 		var it := g.item(int(g.quick(c).get("item_id", 0)))
 		if it != null and GearCatalog.archetype_of(it) == "recurve_bow":
 			bow = c
-	while shots < 14 and _b().stage(slot, "bow") == "taken":
+	while shots < (3 if OS.has_environment("SK_WAYS_DBG") else 14) and _b().stage(slot, "bow") == "taken":
 		a = _w()._beast(v)
 		if a == null:
 			await _beat()
@@ -277,12 +289,23 @@ func _bow() -> void:
 			await J.press(self, QuickBar.action_of(bow))
 			await J.frames(self, 15)
 		await J.look(self, v, p + Vector3.UP * 0.8)
-		Input.parse_input_event(LJ.action_event(&"attack", true))
-		for _i in 75:
+		v.last_projectile_fired = {}
+		Input.action_press(&"attack")
+		for k in 55:
 			await physics_frame
 			speed = maxf(speed, a.flee_speed)
-		await J.look(self, v, Vector3(a.pos.x, a.y + 0.8, a.pos.y))
-		Input.parse_input_event(LJ.action_event(&"attack", false))
+			if k in [30, 50]:                      # the lens goes out over his shoulder as he draws: the crosshair is laid on again
+				await J.look(self, v, Vector3(a.pos.x, a.y + 0.8, a.pos.y))
+		var ray := v._player_aim_ray()
+		var o: Vector3 = ray["origin"]
+		print("INFO under the crosshair: ", _under(), "; the beast at ", Vector3(a.pos.x, a.y, a.pos.y), " state ", a.state, "; by the eye ",
+			ValleyWays._hunt(v).projectile_sweep(o, o + (ray["forward"] as Vector3).normalized() * 30.0), "; shot ", v._solve_shot(34.0, 9.8))
+		Input.action_release(&"attack")
+		await J.frames(self, 30)
+		var pr: Variant = v.last_projectile_fired.get("projectile")
+		print("INFO shot %d: in hand %s, let go %s, it stands %.1f m off, met %s" % [shots, v._active_archetype(), v.last_projectile_fired.get("variant", "nothing"),
+			Vector2(a.pos.x - v.player_actor.global_position.x, a.pos.y - v.player_actor.global_position.z).length(),
+			str((pr as RangedArrowProjectile).last_hit_info).left(160) if is_instance_valid(pr) else "?"])
 		shots += 1
 		await _beat()
 		await _beat()
@@ -295,6 +318,7 @@ func _bow() -> void:
 	_gate("WY6", how == "key,key" and asked and yes and not words.contains("{") and _b().has(slot, "bow", "lent") and bow > 0 and fell == "did" and speed <= ValleyWays.LIMP_MPS + 0.01 and back
 		and sk.fx(slot, "ranged.draw_mult") > draw0 and String(_log().get_entry(slot, "way:bow").get("status", "")) == "completed", "the stag falls to his arrow; the string comes sooner",
 		{"met": how, "said": words, "cell": bow, "shots": shots, "stage": fell, "speed": speed, "draw": [draw0, sk.fx(slot, "ranged.draw_mult")], "hit": ValleyWays._hunt(v).last_hit})
+	_gate("WY6", shots <= 2, "the first arrow that meets it ends it", shots)
 
 
 func _hand() -> void:
