@@ -1,5 +1,5 @@
 # RES 0101_065518_people-two-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 06:58 UTC. claude/prod-people-p4-join ba75789d9. **Taken by GT7, 06:58 UTC: test_talk_menu.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 06:59 UTC. claude/prod-people-p4-join ba75789d9. **Taken by GT7, 06:58 UTC: test_talk_menu.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
