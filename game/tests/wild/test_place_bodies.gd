@@ -10,6 +10,7 @@ extends SceneTree
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB17 where a place leaves its ground alone the meadow's grass may grow (OwnGround.free_of), and nowhere through what stands there
 ##   PB18 ground trodden into the land as it lies is seen on rolling land (planted: the land read too coarsely, and the turf covers it)
+##   PB20 the weir's hut stands on its bank, door and all, however the bank rises
 ##   PB19 a place's smooth ground tells the shader where it is bare and of what (planted: a mesh that tells nothing; the page's turf was painted over it)
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
@@ -181,6 +182,24 @@ static func _trodden_seen(kind: String, n: int) -> Vector2i:
 	return out
 
 
+## Of weirs on banks that rise by `rise` m: how far the land lies over the sill of the hut's door at worst (m), and how many doors were asked.
+static func _buried(rise: float) -> Vector2:
+	var out := Vector2(-INF, 0.0)
+	for sd in [11, 112, 213, 314, 415, 516]:
+		var spec := PoiBody.spec_of("fishing_weir", sd, LANDS[0][0], LANDS[0][1], {"water": 0.0, "state": "occupied"})      # a door says where it is only where somebody lives
+		var reach := PoiBody.half_of("fishing_weir") + Vector2.ONE * PoiBody.RELIEF_PAST_M
+		var n := int(PoiBody.row("fishing_weir").get("relief", PoiBody.RELIEF))
+		var known := PackedFloat32Array()
+		for j in n:
+			for i in n:
+				known.append(clampf(((float(j) / float(n - 1) * 2.0 - 1.0) * reach.y - 3.5) * rise / 6.0, -1.5, rise))
+		spec["relief"] = known
+		for h: Dictionary in PoiBody.make(spec)["hooks"]:
+			if String(h["kind"]) == "door":
+				out = Vector2(maxf(out.x, PoiBody.land_at(spec, h["pos"].x, h["pos"].z) - h["pos"].y), out.y + 1.0)
+	return out
+
+
 ## Cells of a place's ground whose mesh tells the shader what lies there, and all that were asked: bare ones among bare ones, turf among turf.
 static func _told(g: OwnGround, arr: Array) -> Vector2i:
 	var out := Vector2i.ZERO
@@ -326,6 +345,10 @@ func _one(kind: String, wp: WildPlaces) -> void:
 		var coarse := _trodden_seen(kind, PoiBody.RELIEF)
 		_gate("PB18", fine.y > 300 and fine.x >= 0.9 * fine.y and coarse.x < 0.9 * coarse.y, kind + ": its trodden ground lies on the turf, and no step over it",
 			"%d of %d cells seen; planted, the land read at %d points a side: %d of %d" % [fine.x, fine.y, PoiBody.RELIEF, coarse.x, coarse.y])
+	if kind == "fishing_weir":
+		for rise: float in [0.9, 2.6, 3.4]:
+			var sill := _buried(rise)
+			_gate("PB20", sill.y > 0.0 and sill.x < 0.3, kind + ": its hut's door is not buried where the bank rises %.1f m" % rise, "%d doors, the land %.2f m over the sill at worst" % [int(sill.y), sill.x])
 	var out: Array = [{}]
 	var spec: Dictionary = (made[0]["spec"] as Dictionary).duplicate(true)
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: out[0] = PoiBody.make(spec)))

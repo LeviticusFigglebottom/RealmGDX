@@ -7,6 +7,8 @@ extends RefCounted
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 const BED := 1.25            # how far the stakes go down: wading depth and a foot of mud
 const HALF_X := 15.0
+const RISE := 28            # voxels the land may have risen where a thing stands on the bank
+const HUT_TOP := 5.5       # the hut's land and its walls together are no higher (m): over them the body still needs room for the roof
 const EDGE := 3.5            # the water's edge (m from the middle, towards the way in)
 
 
@@ -32,6 +34,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if not bank:
 		D.patch(c, "path", 0.0, EDGE + 4.2, 10.5, 3.0)
 	var hut := {"w": c.rrange(3.4, 5.4), "d": c.rrange(2.8, 4.2), "h": c.rrange(2.0, 3.6), "walls": ["timber", "log", "culture"][c.rint(0, 2)], "windows": 2, "round": D.of_seed(spec, 81) < 0.2, "roof": "gable" if c.r01() < 0.7 else "hip"}
+	if bank:
+		hut["h"] = clampf(HUT_TOP - _land(spec, Vector2(hx, 9.2), 2.4, true), 2.0, float(hut["h"]))
 	_on_land(c, spec, bank, Vector2(hx, 9.2), 2.4, true, func() -> void: D.put(c, "hut", hx, 9.2, 0, hut))
 	_on_land(c, spec, bank, Vector2(side * 7.4, 8.8), 1.6, false, func() -> void: _nets(c, side * 7.4, 8.8))
 	if D.of_seed(spec, 82) < 0.6:
@@ -60,14 +64,26 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.way(c, spec)
 
 
-## Draws a thing as high as the land lies about `at` (`r` metres round): at its lowest there, or with `high` at its highest, on footings. All it
-## brings with it, its hooks and lamps and what is carved, comes up too.
-static func _on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r: float, high: bool, draw_it: Callable) -> void:
+## The land about `at`, `r` metres round: where it is lowest, or with `high` where it is highest.
+static func _land(spec: Dictionary, at: Vector2, r: float, high: bool) -> float:
 	var y := INF if not high else -INF
 	for q: Vector2 in [Vector2.ZERO, Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
 		var l := PoiBody.land_at(spec, at.x + q.x, at.y + q.y)
 		y = maxf(y, l) if high else minf(y, l)
-	var up := clampi(int(roundf(y * PoiCanvas.INV)), 0, 14) if bank else 0
+	return y
+
+
+static func _lift(c: PoiCanvas, at: Vector2, r: float, by: int) -> void:
+	for k in range(maxi(c.vk(at.y - r), 0), mini(c.vk(at.y + r), c.sz)):
+		for i in range(maxi(c.vi(at.x - r), 0), mini(c.vi(at.x + r), c.sx)):
+			c.stand[i + k * c.sx] += by
+
+
+## Draws a thing as high as the land lies about `at` (`r` metres round): at its lowest there, or with `high` at its highest, on footings. All it
+## brings with it, its hooks and lamps and what is carved, comes up too.
+static func _on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r: float, high: bool, draw_it: Callable) -> void:
+	var y := _land(spec, at, r, high)
+	var up := clampi(int(roundf(y * PoiCanvas.INV)), 0, RISE) if bank else 0
 	if up == 0:
 		draw_it.call()
 		return
@@ -76,7 +92,9 @@ static func _on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r:
 	var gems: Array = c.get_meta(PoiGem.META, [])
 	var had_gems := gems.size()
 	c.gy += up
+	_lift(c, at, r + 2.0, up)                       # what asks the ground where to stand has to hear the same
 	draw_it.call()
+	_lift(c, at, r + 2.0, -up)
 	c.gy -= up
 	var by := Vector3(0.0, float(up) * PoiCanvas.S, 0.0)
 	for n in 3:
