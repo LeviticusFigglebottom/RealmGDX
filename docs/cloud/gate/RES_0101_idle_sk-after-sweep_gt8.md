@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 10 to come, 21:05 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 9 to come, 21:19 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -38,6 +38,7 @@
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
 | test_town_election_day_probe | **FAIL** | 1 | 167 | 0 | 1 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
+| test_w_fix_ruler_live | **FAIL** | 1 | 1130 | 0 | 1 |
 | test_w_forge_game_live | PASS | 0 | 663 | 0 | 1 |
 | test_w_stray_live | PASS | 0 | 234 | 0 | 0 |
 | test_w_table_live | PASS | 0 | 1065 | 0 | 0 |
@@ -429,6 +430,21 @@ TOWN ELECTION DAY: 2/5 passed
 **test_two_journeys** (rc=0, 409 s)
 ```
 SUMMARY test_two_journeys: 9 passed, 0 failed
+```
+
+**test_w_fix_ruler_live** (rc=1, 1130 s)
+```
+  [FAIL] [R7] a shut stall names the keepers who march with the levy -- gone []; Nobody minds the stall just now. Its keeper is about the square; come back when someone stands behind the counter.
+W_FIX_RULER_SUMMARY: passed=19 failed=1 total=20
+(tail)
+region settlement hamlet_3 "Beliawyn" at (-340, 540): grain, green round green, 30 buildings, fenfolk, temperate_meadow
+  [PASS] [R4] F5 then F9: the band, its wages paid ahead and every decree in force come back -- band ["Elfled Longstride", "Bram Ironheel", "Sister Maren"]; in force ["lower_taxes", "muster", "build_wall", "declare_war"] -> ["lower_taxes", "muster", "build_wall", "declare_war"]; toasts ["Journey sav
+[w_fix_ruler] BUCKETS (per 10 in-game minutes) [{"from_min":10,"keys":2,"markers":0,"new_words":0,"panels":0,"prompts":0,"quests":0,"toasts":0},{"from_min":90,"keys":31,"markers":1,"new_words":69,"panels":5,"prompts":4,"quests":1,"toasts":8},{"from_min":100,"keys":1,"markers":0,"new_words":0,"panels
+[w_fix_ruler] NOTES []
+QA_JSON_w_fix_ruler {"tag":"w_fix_ruler","boot":{"new_game_button":true,"ways":["","","","","",""],"seed_typed":11,"experience_button":true,"preset":"old_empire","pitch":"Rule a Realm. Press it again to leave it open.","experience_id":"ruler","begin_button":true,"boot_ms":84531,"status":"The Old Emp
+W_FIX_RULER_SUMMARY: passed=19 failed=1 total=20
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_w_forge_game_live** (rc=0, 663 s)
