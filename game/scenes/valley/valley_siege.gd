@@ -480,7 +480,7 @@ func _closed(s: Object, sg: Dictionary, outcome: String) -> Dictionary:
 	elif outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
 		outcome = "yielded"
 	var sev := maxf(severity(s), 0.6 if outcome in ["taken", "sacked"] else 0.3)      # no siege leaves the larders as they were
-	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome,
+	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome, "besieger_realm": int(sg.get("besieger_realm", 0)),
 		"severity_bp": roundi(sev * 10000.0), "dir_mx": int(sg.get("dir_mx", 1000)), "dir_mz": int(sg.get("dir_mz", 0))}
 
 
@@ -876,6 +876,10 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var st := state()
 	var br := _realm_name(s, int(st.siege.besieger_realm))
 	var town := String(s.call(&"settlement_name", int(st.siege.sid)))
+	if command.side(slot) == "" and int(st.slot_state(slot).get("lines", -1)) < int(st.siege.since_tick):
+		if int(st.slot_state(slot).get("lines", -1)) >= 0:
+			st.slot_state(slot)["sided"] = ""        # another siege: nobody's man yet
+		st.slot_state(slot)["lines"] = _tick_of(s)          # from now on it is a matter of his (WordGiven, the journal)
 	if command.side(slot) != "":
 		_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": command.body(slot), "facts": command.facts(slot),
 			"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})

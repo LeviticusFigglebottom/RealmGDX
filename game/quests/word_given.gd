@@ -9,6 +9,8 @@ extends RefCounted
 ##   wish    the thing he has set his heart on (TownSavedFor): what it costs, where it hangs, how much is wanting
 ##   envoy   a ruler let a neighbour's envoy wait for his answer: what he asks, and the day he goes home with none
 ##   war     a ruler's realm is at war and he has been told: against whom, why, when the hosts march; over with the peace
+##   siege   he has stood at the siege lines of a town and is no captain there: whose side, what he can do today, how far it has gone;
+##           won or lost with the town, as the side he took would have it
 ##   escort  a minute and a half beside a cart: the goal line and the mark while it lasts, no journal entry
 ## Per player slot; nothing saved here (the journal saves its entries). Words: data/surfacing/word_given.json.
 
@@ -53,6 +55,7 @@ static func sync(lv: Node) -> void:
 	_orders(s, slot, now)
 	_wish(lv, s, slot, now)
 	_realm(lv, s, slot, now)
+	_siege(s, slot, now)
 
 
 static func _enter(s: ValleySession, slot: int, qid: String, kind: String, sid: int, a: Dictionary, left: int, now: int, aim := "aim") -> void:
@@ -188,6 +191,57 @@ static func _realm(lv: Node, s: ValleySession, slot: int, now: int) -> void:
 			s.quest_log.complete_quest(slot, q, now, word("war", "kept"))
 
 
+## A siege he has been to the lines of (ValleySiege). The record is the siege's own; `lines` is the minute he first had their card.
+@warning_ignore("integer_division")
+static func _siege(s: ValleySession, slot: int, now: int) -> void:
+	var st := ValleySiege.state_of(s)
+	var on := {}
+	for sg: Dictionary in ([st.siege] if not st.siege.is_empty() else []) + st.away:
+		var ss := st.slot_state(slot)
+		var qid := QUEST + "siege_%d_%d" % [int(sg.sid), int(sg.since_tick)]
+		on[qid] = true
+		if int(ss.get("lines", -1)) < int(sg.since_tick) or (sg != st.siege and not _open(s, slot, qid)):
+			continue
+		var theirs := String(ss.get("sided", "")) == "besiegers"
+		var side := "_for" if theirs else ""
+		var a := _siege_args(s, sg)
+		var aim := "aim" + side
+		if not theirs and int(ss.get("truce_until_tick", -1)) > now:
+			aim = "aim_truce"
+			a["when"] = day_words(int(ss["truce_until_tick"]))
+		elif int(sg.get("assault_day", -1)) == now / TPD:
+			aim += "_waits"
+		if s.quest_log.accepted_entry(slot, qid).is_empty():
+			s.quest_log.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "realm", "settlement_id": int(sg.sid), "settlement_name": a["town"],
+				"player_linked": true, "surfaces": {"title": word("siege", "title", a), "objective": word("siege", aim, a), "journal_full": word("siege", "why" + side, a)}}, now)
+		if not _open(s, slot, qid):
+			continue
+		s.quest_log.set_objective(slot, qid, word("siege", aim, a))
+		s.quest_log.set_task(slot, qid, {"aim": word("siege", aim, a), "who": word("siege", "who" + side, a), "why": word("siege", "why" + side, a), "scale": PlayerQuestLog.SCALE_TOWN,
+			"due": -1, "if_late": word("siege", "if_late" + side, a)})
+	for q: String in _active(s, slot, "siege_"):
+		if on.has(q):
+			continue
+		for h: Dictionary in st.history:
+			if q == QUEST + "siege_%d_%d" % [int(h.sid), int(h.since_tick)]:
+				var end := String(h.outcome) if String(h.outcome) in ["taken", "sacked"] else "raised"
+				var a := _siege_args(s, h)
+				if (end == "raised") != (String(st.slot_state(slot).get("sided", "")) == "besiegers"):
+					s.quest_log.complete_quest(slot, q, now, word("siege", end, a))
+				else:
+					s.quest_log.fail_quest(slot, q, now, word("siege", end, a))
+		if _open(s, slot, q):
+			s.quest_log.mark_moot(slot, q, now, "", "")      # so long ago that no record of its end is left
+
+
+static func _siege_args(s: ValleySession, sg: Dictionary) -> Dictionary:
+	var realm := ""
+	for r: Dictionary in s.chronicle.call(&"get_realms"):
+		if int(r.id) == int(sg.get("besieger_realm", 0)):
+			realm = String(r.name)
+	return {"town": s.settlement_name(int(sg.sid)), "realm": realm, "done": roundi(float(int(sg.get("done_bp", 0))) / 100.0)}
+
+
 ## One row of the realm's size: `way` picks the sentences, `due` a tick or -1.
 @warning_ignore("integer_division")
 static func _realm_row(s: ValleySession, slot: int, qid: String, kind: String, way: String, sid: int, a: Dictionary, due: int, now: int) -> void:
@@ -237,6 +291,9 @@ static func quest_at(lv: Node, qid: String, sid: int) -> Vector3:
 	var w := lv.get(&"world") as ValleyWorld
 	if w == null or sid != int(s.active_settlement_id) or qid.begins_with(QUEST + "war_") or qid.begins_with(QUEST + "envoy_"):
 		return Vector3.INF
+	if qid.begins_with(QUEST + "siege_"):
+		var vs := ValleySiege.of(lv)
+		return vs.lines_pos() if vs != null and vs.is_besieged() else Vector3.INF
 	if qid.begins_with(QUEST + "owed_"):
 		var at: Variant = ValleyTravelPlaces.ensure(lv).use_point(word("owed", "point"))
 		return at if at is Vector3 else Vector3.INF
