@@ -586,6 +586,65 @@ runs, because of how far the region had streamed in.
   craft job by hand without `keys`, and my user-cache lookup read `keys[i]`. Fixed (a hand-filled job skips the
   user cache, as before it). The shipped cache check still passes.
 
+## A first start, with and without the first looks (December 31)
+
+What the graphics driver has never seen it builds in the frame that first shows it. On this PC its cache is never empty, so the stops
+of a first start were not seen here before. One process can be given an empty one: `USERPROFILE` and `LOCALAPPDATA` set to a new folder
+for that process alone, and the driver writes its caches there. The machine's own cache is not touched.
+
+Three runs from source, 1600x900, High, `play_session.gd only=quick` (the card, the Flagon, the inventory, a first fight, four first
+spells), on 08742dcd7b. Nothing else drew on the PC; one headless test on one core ran beside all three. One run each. The engine's own
+count of pipelines is the same with a full driver cache; only the time shows what an empty one costs.
+
+| longest frame, ms (frames of 100 ms or more) | first start, `first_looks_none` | first start | second start |
+|---|---|---|---|
+| the Flagon | 676 (1) | 89 (0) | 50 (0) |
+| the inventory | 2651 (2) | 645 (2) | 69 (0) |
+| set down at the camp | 314 (1) | 253 (1) | 217 (1) |
+| the first fight | 684 (2) | 84 (0) | 59 (0) |
+| four first spells | 798 (2) | 65 (0) | 44 (0) |
+| the seconds after the card | 121 (2) | 3163 (3), behind the card | 599 (1), behind the card |
+| what the list takes behind the card | none | 5289 | 894 |
+
+The stops "after the card" belong to the card: `is_veiled()` turns false before `lower()`, and `lower()` waits for the list before it
+fades. So the card stands still there for up to 3.2 s on a first start. In all three runs its own longest stand-still was 7.5 to 7.9 s.
+
+Left: the inventory on a first start builds two more pipelines after the doll (645 ms).
+
+## At a dungeon's wall (December 31): what a body pays for small faces, and what did not help
+
+A body is stopped by faces, and a dungeon's wall is many small ones: 0 to some 200 triangles lie within half a metre of a man there, 1272 at one
+place in a blight (that level: 451 thousand in all). Counted headless on a busy PC: the counts are firm, the times rough.
+
+| pressed at | moves tried a tick by the step (before) | one tried move |
+|---|---|---|
+| open ground | 0 | - |
+| a plain box | 16 | 0.016 ms |
+| barrow | 12 to 14 | 0.3 to 0.8 ms |
+| catacomb | 14 | 0.8 to 2.8 ms |
+| blight | 1 to 11 | 4 to 14 ms |
+
+**Cured: the step.** `RigActor._step_up` tried every length of step at every height, each tick, in vain. Straight at a wall it now asks first whether
+the shortest is barred (`_barred`, two overlap questions). `tests/perf/test_wall_step.gd` takes each step the old way and the new from one stand.
+
+**Tried and dropped: fewer faces to walk against.** Do not try it again without a new idea.
+- Flat neighbours in one plane are joined already, whatever they are made of (`VoxelVolume.collision_from_grid`).
+- Closing the pits of 2 or of 4 voxels (a prototype, 24 places by the walls of blight, catacomb, barrow and cave), one `move_and_slide` in ms where he
+  touches the wall:
+
+| place | faces: true / 2 closed / 4 closed | ms: true / 2 closed / 4 closed |
+|---|---|---|
+| blight 1 | 8814 / 5306 / 2534 | 3.3 / 3.2 / 6.3 |
+| catacomb 1 | 708 / 570 / 384 | 2.0 / 2.0 / 1.0 |
+| catacomb 3 | 588 / 424 / 332 | 2.0 / 0.9 / 0.7 |
+| catacomb 4 | 696 / 518 / 354 | 0.2 / 1.1 / 0.2 |
+| catacomb 5 | 1986 / 724 / 368 | 1.0 / 2.3 / 2.0 |
+| barrow 1 | 468 / 400 / 294 | 1.2 / 1.1 / 1.1 |
+| cave 1 | 7812 / 5542 / 3238 | 11.3 / 11.5 / 9.4 |
+
+  Fewer faces, no steady gain in time, and he stands up to 7 cm elsewhere. Where he touches nothing a move costs 0.01 to 0.3 ms with any of them.
+- A ray costs 0.001 to 0.009 ms among the same faces: the lens and whatever else asks by rays does not pay for them. Bodies do, foes too.
+
 ## Round six (December 17, night): the 1% lows at their source, Continue 10.3 s
 
 Same conditions as round five: windowed, 1920x1080, High, through `gdrun.sh -m`. Total CPU load is given as avg /

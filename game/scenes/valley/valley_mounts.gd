@@ -996,7 +996,7 @@ func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
 		var wy := terrain.water_y(q)
-		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6 and not (absf(gy - c.y) <= SLOPE_STEP_M and _even_slope(c, q)):
 			refused.append("%.1f m under or over her" % (gy - c.y))      # l10n: ok (why a spot was refused, for the tests)
 		elif world != null and not world.is_walkable(q):
 			refused.append("not walkable")      # l10n: ok (why a spot was refused, for the tests)
@@ -1007,6 +1007,19 @@ func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 		else:
 			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+## Beside her on a hill the ground lies up to so much lower or higher, and he steps down onto it all the same: a slope is no ledge.
+const SLOPE_STEP_M := 1.0
+const SLOPE_EVEN_M := 0.2
+
+## Does the land run evenly from `c` to `q`, without a step?
+func _even_slope(c: Vector3, q: Vector3) -> bool:
+	for u: float in [0.25, 0.5, 0.75]:
+		var p := c.lerp(q, u)
+		if absf(_floor_at(p, maxf(c.y, q.y)) - p.y) > SLOPE_EVEN_M:
+			return false
+	return true
 
 
 ## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
@@ -1085,6 +1098,9 @@ func dismount(slot: int, force := false) -> Dictionary:
 	if at == Vector3.INF:
 		if not force:
 			var there := place_near(hb)
+			if not there.is_empty() and int(there["dist"]) <= LAST_STEPS_M and not _last.has(slot):
+				_last[slot] = {"dir": there["dir"], "way": there["way"], "left_s": LAST_STEPS_S}
+				return {"ok": false, "error": "no_room", "walks": true}
 			_toast(MountData.prompt("no_room" if there.is_empty() else "no_room_%s" % there["way"]))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
@@ -1109,6 +1125,28 @@ func dismount(slot: int, force := false) -> Dictionary:
 	return {"ok": true, "error": "", "at": at}
 
 
+## No room beside her, and room a few steps off: she takes them, and he gets off there. Any step of his own ends it.
+const LAST_STEPS_M := 5
+const LAST_STEPS_S := 6.0
+var _last := {}                        # slot -> {dir, way, left_s}
+
+func _last_steps(slot: int, hb: HorseBody, a: RigActor, dt: float) -> void:
+	if not _last.has(slot):
+		return
+	var w: Dictionary = _last[slot]
+	w["left_s"] = float(w["left_s"]) - dt
+	if a.move_dir.length_squared() > 0.01:
+		_last.erase(slot)
+	elif float(w["left_s"]) <= 0.0:
+		_last.erase(slot)
+		_toast(MountData.prompt("no_room_%s" % w["way"]))
+	elif dismount_spot(slot) == Vector3.INF:
+		hb.led = w["dir"]
+	elif absf(hb.speed) < 0.05:
+		dismount(slot)
+		_last.erase(slot)
+
+
 static func _hips_world(a: RigActor) -> Vector3:
 	if a.rig != null and a.rig.bones.has(&"hips"):
 		return (a.rig.bones[&"hips"] as Node3D).global_position
@@ -1116,6 +1154,7 @@ static func _hips_world(a: RigActor) -> Vector3:
 
 
 func _release_rider(slot: int) -> void:
+	_last.erase(slot)
 	var hb := body(slot, String(riding.get(slot, "bramble"))) if terrain != null else null
 	var a := _actor(slot)
 	if hb != null:
@@ -1541,7 +1580,7 @@ func _answer(slot: int, topic: String) -> Dictionary:
 			return {"lines": [String(earn.get("owned", ""))], "trade": false}
 		choose(slot, "earn")
 		var got := (owned.get(slot, {}) as Dictionary).has("bramble")
-		return {"lines": [String(earn.get("given" if got else "how", ""))], "trade": false, "earned": got}
+		return {"lines": [String(earn.get("lent" if is_lent(slot) else "given" if got else "how", ""))], "trade": false, "earned": got}
 	return {"lines": [_topic_line(slot, talk, topic)], "trade": false}
 
 
@@ -2054,6 +2093,9 @@ func _physics_process(dt: float) -> void:
 				_on_the_way(slot, on, a, hb)
 				if not riding.has(slot):
 					return
+			_last_steps(slot, hb, a, dt)
+			if not riding.has(slot):
+				return
 			_react_residents(hb)
 			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
