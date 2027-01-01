@@ -94,11 +94,12 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 
 ## How it stands with the lord of `plan`'s place, for whoever has to answer to it (MQ's errands, docs/cloud/mq/LEDGER_ERRANDS.md). It only reads:
 ##   {site_id, lord: whether the place has one, how: "" (he is up) | "slain" | "gone" | "sealed" (he starves in there, no end yet),
-##    tag: the ending it came to ("" for the sword alone), by: the player slots that had a hand in it, cleared: the whole place is empty}
+##    tag: the ending it came to ("" for the sword alone), by: the player slots that had a hand in it, cleared: the whole place is empty,
+##    took_cp: coppers he was given to let the lord go (bosses.json, an ending whose `cost_cp` is below nothing), 0 for any other way}
 static func ended_in(save: SiteDungeonSave, plan: Dictionary) -> Dictionary:
 	var sid := String(plan.get("site_id", ""))
 	var pk := DbBossBook.boss_pack(plan)
-	var out := {site_id = sid, lord = not pk.is_empty(), how = "", tag = "", by = [], cleared = false}
+	var out := {site_id = sid, lord = not pk.is_empty(), how = "", tag = "", by = [], cleared = false, took_cp = 0}
 	if save == null or sid == "":
 		return out
 	var st := save.site_state(sid)
@@ -113,6 +114,9 @@ static func ended_in(save: SiteDungeonSave, plan: Dictionary) -> Dictionary:
 		out.how = "slain"
 	elif String(out.tag) != "":
 		out.how = "gone"
+		for e: Variant in DbBossBook.pick(plan).get("endings", []):
+			if String((e as Dictionary).get("id", "")) == String(out.tag):
+				out.took_cp = maxi(0, -int((e as Dictionary).get("cost_cp", 0)))
 	elif sealed:
 		out.how = "sealed"
 	if out.how in ["slain", "gone"] and not pk.is_empty():

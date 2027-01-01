@@ -662,6 +662,13 @@ func _ended() -> void:
 	var want := {"up": ["", "", [], true, true], "slain": ["slain", "", [1], true, true], "gone": ["gone", "leave_it_the_lake", [0], true, true],
 		"sealed": ["sealed", "", [], true, true], "starved": ["gone", "starved", [0], true, true], "trick": ["slain", "bring_the_roof", [2], true, true]}
 	_ok(str(got) == str(want), "BU21 up, slain, gone, sealed, starved and tricked are told apart, by whom, and asking changes nothing %s" % str(got))
+	var took := {}
+	for of: Array in [["smugglers_cove", "take_a_cut"], ["ruin_hideout", "pay_off"]]:
+		var q := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "took", seed = 4131, kind = of[0], tier = 2}), DungeonRoster.resolve_knobs({}))
+		var s2 := SiteDungeonSave.new()
+		s2.end_boss(0, "took", String(of[1]), SiteDungeonSave.pack_key(DbBossBook.boss_pack(q)), false, "", q)
+		took[of[1]] = int(DbBossEnd.ended_in(s2, q).took_cp)
+	_ok(took == {"take_a_cut": 40, "pay_off": 0}, "BU21 whoever was given money to let a lord go is known by it, whoever paid him is not %s" % str(took))
 	var nobody := DbBossEnd.ended_in(SiteDungeonSave.new(), {"site_id": "nowhere"})
 	_ok(not bool(nobody.lord) and String(nobody.how) == "" and not bool(nobody.cleared), "BU21 a place without a lord, or none at all, has no end of one")
 
