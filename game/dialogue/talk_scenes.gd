@@ -94,11 +94,28 @@ func begin(slot: int, scene: String, node := "start") -> bool:
 func running(slot: int, person_key: String) -> String:
 	var out := ""
 	for id: String in _ids(_of(slot)["scenes"]):
-		if not bool(_state(slot, id)["over"]) and String(doc(id).get("who", "")) == person_key and _live(slot, id) and not _waits(slot, person_key, id):
+		if not bool(_state(slot, id)["over"]) and not _state(slot, id).has("by") and String(doc(id).get("who", "")) == person_key and _live(slot, id) and not _waits(slot, person_key, id):
 			if _leads(slot, id):
 				return id
 			out = id if out == "" else out
 	return out
+
+
+## He goes with a goodbye out of a scene whose file has words for taking it up again (`put_by`): from now on their usual page opens, with
+## what they sell and teach, and the scene is one row of it. Without such words the scene goes on at the next talk.
+func put_by(slot: int, person_key: String) -> void:
+	var id := running(slot, person_key)
+	if id != "" and doc(id).has("put_by") and not planted_holds_page:
+		_state(slot, id)["by"] = true
+
+
+static var planted_holds_page := false             # tests only: as it was, the scene had the whole page until he answered it
+
+
+## The scenes put by with this person that can still be opened.
+func _put_by(slot: int, person_key: String) -> Array:
+	return _ids(_of(slot)["scenes"]).filter(func(id: String) -> bool:
+		return _state(slot, id).has("by") and not bool(_state(slot, id)["over"]) and String(doc(id).get("who", "")) == person_key and _live(slot, id))
 
 
 ## One matter a visit: what another story wants of him through the same person waits until he has been away and come again, or an hour
@@ -245,6 +262,11 @@ func open(slot: int, person_key: String, npc: int, pid: int, speaker: String) ->
 func choose(slot: int, person_key: String, npc: int, pid: int, speaker: String, choice: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	if choice.begins_with(KEPT):
+		var by := choice.trim_prefix(KEPT)
+		if _put_by(slot, person_key).has(by):
+			_state(slot, by).erase("by")
+			_hear(slot, person_key, by)
+			return _page(slot, person_key, by, npc, pid, speaker, _enter(slot, by))
 		for k: Dictionary in _of(slot)["keep"]:
 			if String(k["id"]) == choice.trim_prefix(KEPT) and String(k["who"]) == person_key and begin(slot, String(k["scene"]), String(k["node"])):
 				_hear(slot, person_key, String(k["scene"]))
@@ -328,10 +350,11 @@ func dress(slot: int, person_key: String, resp: Dictionary) -> Dictionary:
 
 ## The rows kept for this person, whose scenes can still be opened.
 func kept(slot: int, person_key: String) -> Array:
-	var out: Array = []
+	var by := _put_by(slot, person_key)
+	var out: Array = by.map(func(id: String) -> Dictionary: return {"id": KEPT + id, "label": " ".join(PackedStringArray(_said(slot, id, doc(id)["put_by"])))})
 	for k: Dictionary in _of(slot)["keep"]:
 		var d := doc(String(k["scene"]))
-		if String(k["who"]) == person_key and not d.is_empty() and _owner(d) != null and (d["nodes"] as Dictionary).has(String(k["node"])):
+		if not by.has(String(k["scene"])) and String(k["who"]) == person_key and not d.is_empty() and _owner(d) != null and (d["nodes"] as Dictionary).has(String(k["node"])):
 			out.append({"id": KEPT + String(k["id"]), "label": _filled(slot, String(k["scene"]), String(k["say"]))})
 	return out
 
@@ -651,6 +674,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			var seen: Variant = (r as Dictionary).get("seen", [])
 			all["scenes"][String(id)] = {"node": String((r as Dictionary).get("node", "start")), "over": bool((r as Dictionary).get("over", false)),
 				"used": (used as Array).map(func(x: Variant) -> String: return str(x)) if used is Array else [], "seen": (seen as Array).map(func(x: Variant) -> String: return str(x)) if seen is Array else []}
+			if (r as Dictionary).get("by", false) == true:
+				all["scenes"][String(id)]["by"] = true
 	for k: Variant in (dd["keep"] as Array):
 		if k is Dictionary and ["id", "who", "say", "scene", "node"].all(func(f: String) -> bool: return (k as Dictionary).get(f) is String):
 			(all["keep"] as Array).append((k as Dictionary).duplicate())

@@ -32,6 +32,9 @@ const GROUP := "menu:group:"
 const MOST := 6                       # rows on a page, the last of them the way out
 const MOST_MATTERS := 2
 const MOST_STAKES := 2
+
+static var planted_house_behind := false     # tests only: as it was, "Our family" gave way to whatever else was wanted
+static var planted_wants_first := false      # tests only: what they want stands before what he has to keep quiet
 const MOST_NAMES := 2                 # people one is asked about at a time: those he heard of last
 const KEEP_DAYS := 2                  # a line kept back is told within these days, or it is old
 const MOST_KEPT := 4
@@ -45,11 +48,12 @@ const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
-static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn)
+static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn), "beginner" (a life taken over is offered a beginner's rows first)
 
 var _slots: Dictionary = {}           # slot -> {names, words, asked, said, kept}
 var _now: Dictionary = {}             # slot -> {key, view, skip, follow, offers}: the talk going on; not saved
-var unknown: Dictionary = {}          # ids the table does not know (the test reads it)
+var unknown: Dictionary = {}          # ids the table does not know, and kinds of line a talk opened with that have no rank (the test reads them)
+var unranked: Dictionary = {}
 
 
 # ------------------------------------------------------------------ the session's own
@@ -128,13 +132,16 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	var own := _own_page(menu)
 	if own.size() > 1:
 		return own
-	var by := {"matter": [], "service": [], "stake": [], "heart": [], "question": [], "answer": []}
+	var by := {"matter": [], "service": [], "stake": [], "heart": [], "house": [], "question": [], "answer": []}
+	var settled := planted != "beginner" and not KnownHere.of(ctx["store"], int(ctx["pid"])).is_empty()
 	for r: Dictionary in menu:
 		var id := String(r["id"])
 		var ru := rule(id)
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
+		if settled and String(ru["class"]) != "question" and (((doc()["a_life_taken_over"] as Dictionary)["questions"]) as Array).has(id):
+			ru = ru.merged({"class": "question", "order": 9}, true)
 		var sent := bool(r.get("sent", false)) and planted != "sent"
 		# `anew`: whoever put the row there knows that this one has something new to tell of it, though he asked this morning.
 		if by.has(String(ru["class"])) and (sent and bool(r.get("anew", false)) or _holds(ctx, now, r, ru)):
@@ -156,6 +163,9 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if not _was_asked(ctx, SORRY, {}):
 			his.append({"id": SORRY, "label": ScreenWords.w("talk.menu.sorry", {"dead": (ctx["store"] as Object).call(&"first_name", int(grief["dead"]))})})
 		return his.map(_plain) + [{"id": "farewell", "label": ScreenWords.w("talk.menu.in_peace")}]
+	if planted_house_behind:
+		by["heart"] = (by["house"] as Array) + (by["heart"] as Array)
+		by["house"] = []
 	var quiet := bool(ctx.get("asleep", false)) or TalkStakes.deaf(ctx)        # one who was asleep, or cannot stand him, answers no questions
 	if quiet:
 		by["question"] = []
@@ -165,10 +175,14 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		(by[k] as Array).sort_custom(_before)
 	var over: Array = (by["matter"] as Array).slice(MOST_MATTERS) + (by["stake"] as Array).slice(MOST_STAKES)
 	var services := _grouped(by["service"])
-	var first: Array = (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + (by["stake"] as Array).slice(0, MOST_STAKES) + (by["heart"] as Array)
+	var stakes: Array = (by["stake"] as Array).slice(0, MOST_STAKES)
+	# What stands between the two of them (they saw him steal) goes before whatever else they wanted of him.
+	var between: Array = [] if planted_wants_first else stakes.filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("attitude:"))
+	var first: Array = between + (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + stakes.filter(func(r: Dictionary) -> bool: return not between.has(r)) + (by["heart"] as Array)
 	over.append_array(services.slice(1))
-	over.append_array(first.slice(MOST - 2))
-	first = first.slice(0, MOST - 2)
+	var room := MOST - 2 - (by["house"] as Array).size()
+	over.append_array(first.slice(room))
+	first = first.slice(0, room) + (by["house"] as Array)      # (his own house has its place, whatever else they want of him)
 	var view := String(now["view"])
 	if view.begins_with(GROUP):
 		var g := view.trim_prefix(GROUP)
@@ -199,7 +213,7 @@ static func _own_page(menu: Array) -> Array:
 	var back := menu.filter(func(r: Dictionary) -> bool: return String(r["id"]) in ["topic:menu", "family:back"])
 	if back.is_empty():
 		return []
-	return menu.filter(func(r: Dictionary) -> bool: return not (String(rule(String(r["id"])).get("class", "")) in ["question", "service", "stake", "heart", "page", "gone"])).map(_plain) + [_plain(back[0])]
+	return menu.filter(func(r: Dictionary) -> bool: return not (String(rule(String(r["id"])).get("class", "")) in ["question", "service", "stake", "heart", "house", "page", "gone"])).map(_plain) + [_plain(back[0])]
 
 
 ## At most MOST rows with the way out; what does not fit comes after "Something else".
@@ -446,6 +460,8 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		if (sf["greets"] as Array).has(k):
 			greets.append(l)
 			continue
+		if not rank.has(k):                  # it would wait behind all idle talk, and mostly never be said (the condolences, a deed at a far place)
+			unranked[k] = String(l["text"])
 		if bool(l.get("fresh", false)) and not planted_stale:
 			k = FRESH
 		elif bool(l.get("voice", false)) and not planted_stale:
@@ -453,12 +469,12 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
 			if String(l["kind"]) == "deed_consequence":
 				k = HIS if not said.has(HIS) else k
-			elif planted_thanks or day - int(said.get(HIS + String(l.get("deed", "")), -9)) > KEEP_DAYS:
+			elif planted_thanks or day - int(said.get(_deed(l), -9)) > KEEP_DAYS:
 				k = HIS                      # (the town's word for it is another each time: by each of them once, and not again while something may wait)
 		var h := str(String(l["text"]).hash())
-		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
+		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k in ["hook", "errand"] and not planted_asks_again):      # he has heard it from them today; what they want has its row
 			continue
-		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
+		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k and (k != HIS or _deed(pieces[-1]["lines"][0]) == _deed(l)) or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)
 			continue
 		pieces.append({"kind": k, "lines": [l], "day": day, "rank": int(rank.get(k, 50))})
@@ -497,7 +513,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	if not pieces.is_empty() and String(pieces[0]["kind"]) == HIS:
 		var told_him: Dictionary = (me["said"] as Dictionary).get_or_add(who, {})
 		told_him[HIS] = day
-		told_him[HIS + String((pieces[0]["lines"][0] as Dictionary).get("deed", ""))] = day
+		told_him[_deed(pieces[0]["lines"][0])] = day
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
@@ -521,6 +537,11 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 
 static var planted_asks_again := false   # planted fault: the same wish in the same words each time he comes by
 static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
+
+
+## What of his a line speaks of: the deed it names, else its kind (what came of an errand, of a village).
+static func _deed(l: Dictionary) -> String:
+	return HIS + String(l.get("deed", l.get("kind", "")))
 
 
 ## What this one has kept back of a kind is not theirs to tell any more.

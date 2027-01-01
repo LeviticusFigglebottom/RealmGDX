@@ -681,10 +681,15 @@ static var planted_says_nothing := false  # tests: as it was, the journal learnt
 static var planted_all_know := false      # tests: as it was, a stranger's first talk in the village had a question about it
 
 
-## Does he know that there is a matter at all? He took its notice, or one of those it concerns has spoken to him, or he found the thing. Before
+## Does he know that there is a matter at all? He took its notice, or one of those it concerns has spoken to him, or he overheard two of them, or he found the thing. Before
 ## that nobody else is asked about it (U, 31 December: twelve people, three of them children, were to be asked about a saw he had never heard of).
 static func heard_of(run: Dictionary) -> bool:
-	return planted_all_know or String(run.get("state", "")) == "asked" or not (run.get("marks", []) as Array).is_empty()
+	return planted_all_know or String(run.get("state", "")) == "asked" or int(run.get("heard", 0)) > 0 \
+		or (run.get("marks", []) as Array).any(func(m: String) -> bool: return not (m in WEALTH) or planted_wealth_tells)
+
+
+const WEALTH := ["poor", "rich"]             # what the village is, marked as the matter begins: nobody told him that
+static var planted_wealth_tells := false     # tests only: as it was, he knew of every matter of a rich or a poor village
 
 
 ## What the journal keeps of it: what was said of the village, then each thing he has learnt there, in the order he learnt it (QA AUDIT_14: the

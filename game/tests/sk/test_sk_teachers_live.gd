@@ -120,7 +120,9 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 			var row := ""
 			if talk.is_open() and talk._resident_key(talk.talking) == key:
 				out["met"] = true
-				for turn: String in [TalkMenu.QUESTIONS, TalkMenu.GROUP + "lessons"]:      # lessons stand behind the questions (the talk's menu of 31 Dec)
+				for turn: String in [TalkMenu.QUESTIONS, TalkMenu.GROUP + "lessons", TalkMenu.MORE, TalkMenu.GROUP + "lessons", TalkMenu.MORE, TalkMenu.GROUP + "lessons"]:      # lessons stand behind the questions (the talk's menu of 31 Dec), with many of them on the next leaf
+					if talk.panel.choice_buttons().any(func(b: Button) -> bool: return String(b.get_meta(&"choice_id", "")) == ValleyTeachers.ASK + skill):
+						break
 					for btn: Button in talk.panel.choice_buttons():
 						if String(btn.get_meta(&"choice_id", "")) == turn:
 							btn.pressed.emit()
@@ -139,6 +141,12 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 					await J.frames(self, 10)
 					out["met"] = false
 					continue
+				var bye := talk.panel.choice_buttons().filter(func(btn: Button) -> bool: return String(btn.get_meta(&"choice_id", "")) == "farewell")
+				if row == "" and String(talk.last_response.get("scene", "")) != "" and not bye.is_empty():      # her own scene: a goodbye, and the next time it is her usual page
+					(bye[0] as Button).pressed.emit()
+					await J.frames(self, 10)
+					out["met"] = false
+					continue
 			elif _pick(_spec(), ValleyTeachers.ASK + skill).size() > 0:      # the healer's own card has the key
 				out["met"] = true
 				row = String(_pick(_spec(), ValleyTeachers.ASK + skill)["text"])
@@ -154,6 +162,8 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 					await _code(KEY_ESCAPE)
 			await J.frames(self, 2)
 			if bool(out["met"]):
+				if not bool(out["card"]):
+					print("INFO no lesson row at %s: %s, %s" % [key, talk.last_response.get("scene", ""), (talk.last_response.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))])
 				return out
 		ValleyLawLife.pass_minutes(v, 30)
 		await J.frames(self, 6)

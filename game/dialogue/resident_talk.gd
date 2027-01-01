@@ -311,6 +311,8 @@ func _scene_owns(choice: String) -> Dictionary:
 		return {}
 	if choice == "farewell" and (talking < 0 or last_response.has("after") or sc.running(player_slot, talking_key) != ""):
 		var bye := {"npc": talking, "player": _player_person(), "speaker": _speaker_name(talking), "lines": [], "menu": [], "closed": true, "outcome": ""}
+		if talking_key != "":
+			sc.put_by(player_slot, talking_key)
 		close()                            # she keeps her place in it: nothing is said over his shoulder
 		return bye
 	if not choice.begins_with(TalkScenes.PREFIX):

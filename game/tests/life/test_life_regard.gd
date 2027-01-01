@@ -320,6 +320,9 @@ func _run() -> void:
 		return
 	slot = v.local_slot
 	await _frames(6)
+	# His standing is a matter of weeks. While the first line is open nobody asks a shift of him, the town's other doors come up one
+	# at a time, and one who stands before the hall has no key there: so here the line waits (by code).
+	ValleyOrientation.of(v).choose("skip")
 	var fid := council().home(slot)
 	v.session.surfaces.credit_coin(slot, 400)          # by code: the dues and the nights
 	v.session.purse.reconcile(slot)
@@ -560,6 +563,9 @@ func _run() -> void:
 	var heard12 := await _hear_as_played()
 	_gate("RG12", int(heard12["talks"]) >= 12 and int(heard12["mute"]) == 0 and int(heard12["repeats"]) == 0 and int(heard12["known"]) >= 1,
 		"as the player hears it, the menu's own rules on: twelve talks, each opens with a word, none of them said twice", str(heard12))
+	print("  the same day, after those twelve talks: ", await _hear_twelve())
+	await _night()                            # (a day's greetings of his rank are few, and those twelve talks have used them up)
+	await _until_about("common", 2)
 	var r12 := await _hear_twelve()
 	_gate("RG12", int(r12["known"]) >= 3 and int(r12["repeats"]) == 0 and int(r12["grammar"]) >= 1, "no greeting twice in a day; when they are spent the old words serve", str(r12))
 	LineMemory.planted_off = true

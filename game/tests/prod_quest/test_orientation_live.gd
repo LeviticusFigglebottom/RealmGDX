@@ -89,6 +89,13 @@ func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 	var out := {"first": [], "missing": "", "scene": String(r.get("scene", ""))}
 	for l: Dictionary in r.get("lines", []):
 		said.append(String(l["text"]))
+	# He left her scene with a goodbye before: now it is one row of her usual page, the first, and he takes it up again there.
+	var page: Array = r.get("menu", [])
+	if out.scene == "" and not rows.is_empty() and not page.is_empty() and String(page[0]["id"]).begins_with(TalkScenes.KEPT + "wilkin_marta"):
+		out.scene = String(page[0]["id"]).trim_prefix(TalkScenes.KEPT)
+		t.choose(String(page[0]["id"]))
+		for l1: Dictionary in t.last_response.get("lines", []):
+			said.append(String(l1["text"]))
 	for row: String in rows:
 		await _frames(2)
 		var menu: Array = (t.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
@@ -176,7 +183,7 @@ func _run() -> void:
 	await _escape("marta_quillfeather", "ask")
 	var m := await _talk("marta_quillfeather", ["who", "look", "go"])
 	_ok("OL1", m.missing == "" and m.scene == "wilkin_marta" and (m.first as Array).size() <= 7 and _line().current_step_id(s) == "aldric", "Marta's own scene, and he will go", [m, _line().facts(s)])
-	_ok("OL1", m.last == [FlagonRoom.ASK, "farewell"], "after his promise she has a bed for him and a goodbye, and no small talk", m.last)
+	_ok("OL1", (m.last as Array).filter(func(id: String) -> bool: return id != "scene:keep:ways_marta") == [FlagonRoom.ASK, "farewell"], "after his promise she has a bed for him, whom he may ask for a lesson, and a goodbye, and no small talk", m.last)
 	await _saved("after Marta")
 
 	# of an evening he sits in the Flagon: he speaks of the crag there, and shows nobody the axe
@@ -277,7 +284,7 @@ func _run() -> void:
 	var n := await _talk("marta_quillfeather", ["who", "no"])
 	ts = ValleyOrientation.of(v).scenes() as TalkScenes
 	_ok("OL9", n.missing == "" and _line().status(s) == LineT.ST_WAITING and _line().current_step_id(s) == "" and ts.first_words(s, "marta_quillfeather").is_empty()
-		and ts.kept(s, "marta_quillfeather").size() == 1, "refused: no aim, she calls no more, and her row stays", [n, _line().status(s), ts.kept(s, "marta_quillfeather")])
+		and ts.kept(s, "marta_quillfeather").filter(func(k: Dictionary) -> bool: return String(k["id"]) != "scene:keep:ways_marta").size() == 1, "refused: no aim, she calls no more, and her row stays", [n, _line().status(s), ts.kept(s, "marta_quillfeather")])
 	# what counts is what he has heard and where he goes
 	_line().set_fact(s, "yes")
 	await _frames(40)

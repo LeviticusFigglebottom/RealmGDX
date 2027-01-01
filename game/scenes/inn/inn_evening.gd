@@ -3580,7 +3580,7 @@ func _called_away() -> void:
 func talk_to(npc: int) -> void:
 	var resp := talk_scenes.open(npc)
 	if resp.is_empty():
-		if npc > 0:
+		if npc > 0 and bubble.store.persons.has(npc):          # (one the town's book has let go of has nothing to say: the page would be empty)
 			send(&"dialogue_choice", {"npc": npc, "choice": "open"})
 		return
 	_say_scene(resp)

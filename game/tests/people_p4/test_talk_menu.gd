@@ -112,7 +112,7 @@ func _judge(talk: ResidentTalk, who: String) -> void:
 		_wrong("MU2", [who, i])
 	if TalkMenu._is_kid(ctx):
 		for x: String in i:
-			if TalkMenu.rule(x).get("class", "") in ["question", "service", "stake", "heart"] and not bool(TalkMenu.rule(x).get("kid", false)) and x != "menu:questions":
+			if TalkMenu.rule(x).get("class", "") in ["question", "service", "stake", "heart", "house"] and not bool(TalkMenu.rule(x).get("kid", false)) and x != "menu:questions":
 				_wrong("MU3", ["child", who, x])
 
 
@@ -252,6 +252,9 @@ func _run() -> void:
 	if part != "town":
 		await _country()
 	_ok("MU8", TalkMenu.register(c.v.session).unknown.is_empty(), "the table knows every row", TalkMenu.register(c.v.session).unknown)
+	_ok("MU8", TalkMenu.register(c.v.session).unranked.is_empty(), "every kind of line a talk opened with has its rank", TalkMenu.register(c.v.session).unranked)
+	var ranks: Dictionary = TalkMenu.doc()["said_first"]["rank"]
+	_ok("MU8", ["family", "remembrance", "horse", "keepsake", "villain_word", "place_word", "lives"].all(func(k: String) -> bool: return int(ranks.get(k, 50)) < int(ranks["voice"])), "what concerns him, his house or the dead goes before idle talk")
 	print("TALK MENU: %s (%d checks, %d failed; %d talks, %d pages, %d rows at most)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed, met, pages, most])
 	print("THE LONGEST PAGE: ", longest)
 	await c.end("TALK MENU")
@@ -409,6 +412,13 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 			var r := talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "Would you carry a word for me?", "kind": "hook"}],
 				"menu": [{"id": "hook:ask", "label": "You wanted something of me."}, {"id": "farewell", "label": "Goodbye."}]}, true)
 			wish.append([said(r).has("Would you carry a word for me?"), ids(r["menu"]).has("hook:ask"), said(r).size() > 0])
+	for asks: bool in [false, true]:           # and so with one who has an errand for him
+		TalkMenu.planted_asks_again = asks
+		talk.menus().from_dict(0, {})
+		for _visit in 2:
+			var r := talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "Can you ask a man for money?", "kind": "errand"}],
+				"menu": [{"id": "errand:ask", "label": "What is it?"}, {"id": "farewell", "label": "Goodbye."}]}, true)
+			wish.append([said(r).has("Can you ask a man for money?"), ids(r["menu"]).has("errand:ask"), said(r).size() > 0])
 	TalkMenu.planted_asks_again = false
 	var came: Array = []                       # what came of his errand, and their thanks for a gift, worded anew each time: three talks in one day, then one a day
 	for always: bool in [false, true]:
@@ -427,13 +437,43 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 			came.append(at)
 	TalkMenu.planted_thanks = false
 	_ok("MU21", came[0].slice(0, 2) == ["gift", "errand"] and came[1].slice(0, 2) == ["gift", "errand"], "thanked for a gift, he hears by the second talk what came of his errand, the same day or the next", came.slice(0, 2))
+	talk.menus().from_dict(0, {})              # as the game gives it, the errand's word is his too: each of the two alone, both by the second talk
+	var both: Array = []
+	for visit in 2:
+		var lines: Array = [{"who": npc, "text": "You gave when it mattered %d." % visit, "kind": "town", "his": true, "deed": "gave"}]
+		if visit == 0:
+			lines.append({"who": npc, "text": "You never said a word about the oats.", "kind": "errand", "his": true})
+		both.append(said(talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": lines, "menu": [{"id": "farewell", "label": "Goodbye."}]}, true)))
+	_ok("MU21", both.all(func(x: Array) -> bool: return x.size() == 1) and both[0][0] != both[1][0] and str(both).contains("oats") and str(both).contains("gave"), "the gift and the errand, one at a time", both)
 	_ok("MU21", not came[2].has("errand") and not came[3].has("errand"), "planted: the thanks go first every time, and it is never said", came.slice(2))
+	var home: Array = []                       # the one he is wed to, with two matters, a bed, goods and something at stake beside: and as one who cannot stand him
+	for behind: bool in [false, true]:
+		TalkMenu.planted_house_behind = behind
+		for asleep: bool in [false, true]:
+			talk.menus().from_dict(0, {})
+			var ctx := talk.menu_ctx()
+			ctx["asleep"] = asleep
+			home.append(ids(talk.menus().page(ctx, {"speaker": "Orin", "lines": [], "menu": [{"id": "hook:turn_in", "label": "It is done."}, {"id": "horse:x", "label": "About the horse."}, {"id": "flagon:room", "label": "A bed."},
+				{"id": "stake:x", "label": "About the door."}, {"id": "stake:y", "label": "About the wall."}, {"id": "topic:rumours", "label": "What is new?"}, {"id": "topic:self", "label": "How are you?"}, {"id": "family:household", "label": "Our family."}, {"id": "farewell", "label": "Goodbye."}]}, true)["menu"]))
+	TalkMenu.planted_house_behind = false
+	_ok("MU21", home.slice(0, 2).all(func(m: Array) -> bool: return m.has("family:household") and m.size() <= TalkMenu.MOST) and not home[3].has("family:household"),
+		"whoever is married finds his own house on the first page, also when nothing else is asked of them now; planted: gone with the rest", home)
+	var tops: Array = []                       # a matter he put by stands first on the page, the same day, the day after, and when the book has been saved and read
+	talk.menus().from_dict(0, {})
+	for visit in 3:
+		var ctx := talk.menu_ctx()
+		ctx["now"] = TalkMenu.now_of(ctx) + maxi(visit - 1, 0) * 1440
+		if visit == 2:
+			talk.menus().from_dict(0, JSON.parse_string(JSON.stringify(talk.menus().to_dict(0))))
+		tops.append(ids(talk.menus().page(ctx, {"speaker": "Orin", "lines": [{"who": npc, "text": "Would you carry a word for me?", "kind": "hook"}], "menu": [{"id": "topic:rumours", "label": "What is new?"}, {"id": "hook:turn_in", "label": "It is done."},
+			{"id": "hook:ask", "label": "You wanted something of me."}, {"id": TalkScenes.KEPT + "x", "label": "About your boy."}, {"id": "farewell", "label": "Goodbye."}]}, true)["menu"])[0])
+	_ok("MU21", tops.all(func(t: String) -> bool: return t == TalkScenes.KEPT + "x"), "a matter he put by is the first row whenever he comes", tops)
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
 	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"] and got[0][4] == ["town!"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
 	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"] and got[1][2] != ["town"], "planted: fresh news sinks", got[1])
 	_ok("MU21", rose[0] == [["hook"], ["greetwarden"], ["hook"]] and rose[1][1] == ["hook"], "that he has risen here is said, and not lost where somebody has more to say; planted: lost", rose)
-	_ok("MU21", wish == [[true, true, true], [false, true, true], [true, true, true], [true, true, true]], "what somebody wants is said once a day, and its row stays; planted: the same words each time he comes by", wish)
+	_ok("MU21", wish == [[true, true, true], [false, true, true], [true, true, true], [true, true, true], [true, true, true], [false, true, true], [true, true, true], [true, true, true]], "what somebody wants is said once a day, and its row stays; planted: the same words each time he comes by", wish)
 	_ok("MU21", put[0][0] == 2 and put[1][0] == 1 and (put[0][1] as Array).has("regard:no"), "yes and no never stand there without the question; planted: only the news is said", put)
 
 
@@ -524,6 +564,25 @@ func _of_the_town(talk: ResidentTalk, folk: Array) -> void:
 			talk.close()
 			await process_frame
 		results.append([asked, wrong.size(), wrong.slice(0, 5)])
+	# The rows of a first journey (who could teach me?): first for a newcomer, among the questions of one who has lived here all along.
+	var ways: Array = []
+	for how: Array in [[true, ""], [true, "beginner"], [false, ""]]:
+		if how[0]:
+			KnownHere.apply(st, pid, {"background": {"archetype": "adopt_notable", "adopt_person": 7, "station": "rule", "sex": "f"}})
+		else:
+			(st.get(&"extra") as Dictionary)[pid].erase("known_here")
+		TalkMenu.planted = how[1]
+		talk.close()
+		talk.menus().from_dict(0, {})
+		talk.talk_to(orin)
+		var page: Dictionary = talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [], "menu": [{"id": "scene:keep:ways_marta", "label": "Who here could teach me something?"},
+			{"id": "scene:keep:wilkin_marta", "label": "About your boy."}, {"id": "topic:self", "label": "What do you do here?"}, {"id": "farewell", "label": "Goodbye."}]}, true)
+		ways.append(ids(page["menu"]))
+		talk.close()
+	TalkMenu.planted = ""
+	_ok("MU18", not (ways[0] as Array).has("scene:keep:ways_marta") and (ways[0] as Array).has("menu:questions") and (ways[0] as Array).has("scene:keep:wilkin_marta") and (ways[2] as Array).has("scene:keep:ways_marta"),
+		"who took over a life has a beginner's row among his questions, a newcomer has it first", ways)
+	_ok("MU18", (ways[1] as Array).has("scene:keep:ways_marta"), "planted: the beginner's row stands on his first page", ways[1])
 	st.set(&"rels", was)
 	_ok("MU18", results[0][0] >= 3 and results[0][1] == 0, "one of the town: known to all, and asks by name about his brother from the first moment", results[0])
 	_ok("MU18", results[1][1] > 0, "planted: without the mark he is a stranger to them", results[1])
@@ -617,6 +676,19 @@ func _subjects() -> void:
 	var btns := p2.choice_buttons()
 	var list: Control = p2.get(&"_choices")
 	_ok("MU22", btns.size() == 5 and not more.visible, "five rows, two of them long, stand whole on the first page that is shown", [btns.size(), more.visible, list.size, (p2.get(&"_choice_scroll") as Control).size])
+	var cols: Array = []
+	for plant: bool in [false, true]:             # six short questions: one under the other, as they fit
+		DialoguePanel.planted_two_columns = plant
+		p2.show_response({"npc": 5, "player": p2.player_id, "speaker": "Orin", "lines": [{"who": 5, "text": "Ask, then."}], "menu": ["What's the news?", "Is there any work?", "How do I find the smith?", "Who is Wilkin?", "What's this town like?"].map(
+			func(s: String) -> Dictionary: return {"id": s, "label": s}) + [{"id": "farewell", "label": "Goodbye."}]})
+		for _i in 4:
+			await process_frame
+		cols.append([p2.choice_buttons().size(), (p2.get(&"_choices") as Control).get(&"columns"), more.visible])
+	DialoguePanel.planted_two_columns = false
+	_ok("MU22", cols == [[6, 1, false], [6, 2, false]], "six questions that fit stand in one column; planted: two", cols)
+	p2.show_response({"npc": 5, "player": p2.player_id, "speaker": "Orin", "lines": [{"who": 5, "text": "Not a day ago you walked off with my purse."}], "menu": [
+		{"id": "a", "label": "You wanted something of me."}, {"id": "b", "label": "Pay him to forget what you took from him (59 coppers) [even: it's a good deal of money]"},
+		{"id": "c", "label": "Make him afraid to speak of what you took from him [even: he isn't easily frightened]"}, {"id": "d", "label": "I have some questions."}, {"id": "farewell", "label": "Goodbye."}]})
 	p2.text_scale = 1.75                         # the largest letters: longer than its column, and the keys reach every row
 	p2.call(&"_fit")
 	for _i in 4:
