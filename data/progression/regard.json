@@ -805,7 +805,7 @@
    ]
   },
   "motion_put": {
-   "yes": "I'll put it to the council.",
+   "yes": "I'll put it to the council. It costs me only my name.",
    "no": "I won't put my name to that.",
    "lower_tariff": [
     "You may put a thing before the council. Then put this: the market toll is eating us. Bring it down.",
@@ -831,7 +831,7 @@
    ]
   },
   "motion_back": {
-   "yes": "I'll speak for it.",
+   "yes": "I'll speak for it. A word costs me nothing.",
    "no": "I'll not meddle in it.",
    "lines": [
     "The council has '{title}' before it. A word from you would carry. Will you speak for it?",
@@ -851,7 +851,7 @@
    ]
   },
   "watch": {
-   "yes": "I'll stand it.",
+   "yes": "I'll stand it. One paid shift, by tomorrow night.",
    "no": "Find somebody else.",
    "title": "A turn for the watch",
    "objective": "Take a paid guard shift at the road watch's checkpoint before tomorrow night.",
