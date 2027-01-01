@@ -123,7 +123,8 @@ func _gp3() -> void:
 			aims += 1
 	for i in all.size():                                # a name as long as the town's longest where the row leaves one open
 		all[i] = RegEx.create_from_string("\\{[^}]*\\}").sub(all[i], "Marta Quillfeather", true)
-	if not ok(aims >= 8 and all.size() - aims >= 8, "GP3 the goals are found where they are written: %d of the first line, %d of the errands" % [aims, all.size() - aims]):
+	ok(aims >= 8 and all.size() - aims >= 8, "GP3 the goals are found where they are written: %d of the first line, %d of the errands" % [aims, all.size() - aims])
+	if all.is_empty():
 		return
 	all.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var most := 0
