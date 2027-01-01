@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 23 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 22 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **58 pass, 21 red, 23 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 23
+- **59 pass, 21 red, 22 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 23
 
 taken by GT6, 19:48 UTC: test_war_preset_dark, test_war_preset_frontier, test_war_preset_wide, test_war_prices, test_war_reasons, test_war_start_own, test_war_walls, test_watch_and_century, test_water_query_wired, test_wave9_realm_travel, test_we_fire_weather, test_we_house_unit, test_we_ice_e2e, test_we_ice_lands, test_we_poaching_e2e, test_we_road_meet_e2e, test_we_sickness_unit, test_we_water_e2e, test_we_wind_shot, test_web_view_stub, test_wide_country_down, test_wild_country_places, test_wild_evenings_journey_2, test_wild_places_change, test_wild_places_data, test_wild_places_reach, test_wild_scenic, test_wild_scenic_forms, test_wild_scenic_forms_d, test_wild_scenic_reach, test_works_unit, test_world_days_follow, test_world_errands, test_world_grammar, test_world_living_economy, test_world_living_politics, test_world_sound, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_people_save, test_ws5c_granary_lights, test_ws8b_ranged_spells, test_ws8b_valley_barrow, test_ws9_census_dungeon, test_ws9_census_hamlet, test_ws9_census_inn, test_ws9_census_valley, test_z_stations_kept, test_z_stations_purse, test_z_view_kept. **What is not named here is free or GT3's.**
 
@@ -107,6 +107,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_n_upland_unit | 070e4a28 | pass | 131 | 3.9 | 0 |
 | test_life_births_deaths_gt6copy (says_how_many) | 070e4a28 | **FAIL** rc=1 | 590 | 5.3 | 0 |
 | test_living_den_gt6copy (who_is_asked) | 070e4a28 | pass | 167 | 4.9 | 0 |
+| test_n_bread_eases_gt6copy (asks_for_the_card) [--fixed-fps 60] | 070e4a28 | pass | 199 | 5.1 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -361,4 +362,17 @@ GT6   by 72057594037927945 role.priest: ''
 GT6   by 72057594037927946 role.noble: ''
 GT6   by 72057594037927947 role.guard: ''
 GT6   by 72057594037927948 role.guard: ''
+```
+
+test_n_bread_eases_gt6copy (asks_for_the_card) [--fixed-fps 60] @ 070e4a28, lines asked for:
+```
+  [PASS] BE07 :: the rule: on the road, robbed, come, another town's or a merchant's cart, old news, a loss that was no relief, another after a lost one -- ["coming 9 2", "lost 9 0", "came 9 0", " 0 0", " 0 0", " 0 0", "coming 9 2"]
+  [PASS] BE01 :: before the fire nobody speaks of bread coming down -- ratio 0.81, trend 0.01
+  [PASS] BE02 :: the fire makes grain dear -- 0.81 before, 4.04 at the top
+  [PASS] BE03 :: while it is dear and falls the keeper has a word for it -- on 3 of 3 such days; a silent one: []
+  [PASS] BE03 :: the rule: dear and falling yes; dear and rising, dear and still, cheap and falling no
+  [PASS] BE04 :: and he never says that it comes down when it went up -- 0
+  [PASS] BE05 :: it comes down again, and then he speaks of it no more -- 1.00 on day 50
+  [PASS] BE07 :: whenever a ruler's grain is on the road the keeper tells of it -- 7 days with a cart on the road
+  [PASS] BE06 :: planted: the rule turned round is caught
 ```
