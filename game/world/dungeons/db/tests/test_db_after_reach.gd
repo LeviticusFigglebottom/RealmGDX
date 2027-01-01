@@ -217,6 +217,22 @@ func _play(lv: LivingValley) -> void:
 	heard = await _hears(lv, sid, title)
 	print("     heard: %s" % heard)
 	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.to_lower().contains(title.to_lower()), "title=%s" % title)
+	# AR9: a word that had to give way to a more pressing one is not told: the next asks for it gets it again; planted, it is used up
+	var gave: Array = []
+	for lost: bool in [false, true]:
+		SiteAfterLive.planted_lost = lost
+		s.remove_meta(SiteAfterLive.TALK_META)
+		var heard_n := 0
+		for _i in 6:
+			var nw := SiteAfterLive.news(s, lv.local_slot, "")
+			if nw.is_empty():
+				break
+			heard_n += 1
+			SiteAfterLive.put_back(s, [{kind = "site_after", site_id = nw.site_id, text = nw.text}], [])
+		gave.append(heard_n)
+	SiteAfterLive.planted_lost = false
+	s.remove_meta(SiteAfterLive.TALK_META)
+	_ok("AR9", "a word of the town that had to give way is offered again (planted: after %d times it is used up, and nobody has said it)" % int(gave[1]), int(gave[0]) == 6 and int(gave[1]) < 6, str(gave))
 	# AR6: back at the mouth
 	await _to_mouth(lv, e_pick)
 	var p1 := lv.interact_prompt()

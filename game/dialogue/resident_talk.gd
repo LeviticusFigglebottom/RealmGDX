@@ -688,6 +688,8 @@ func _put(out: Dictionary, opening: bool) -> Dictionary:
 		var pg := tm.page(menu_ctx(), out, opening)
 		if opening and host_node() is LivingValley and PlaceWord.put_back(host_node(), out.get("lines", []), pg.get("lines", [])):      # cloud Y: somebody else tells it, not this one tomorrow
 			tm.forget_kept(menu_ctx(), PlaceWord.KIND)
+		if opening and host_node() is LivingValley and SiteAfterLive.put_back(host_node().get(&"session") as Object, out.get("lines", []), pg.get("lines", [])):      # cloud DB: the same with what the town says of a dungeon
+			tm.forget_kept(menu_ctx(), "site_after")
 		out["lines"] = pg.get("lines", [])
 		out["page"] = pg.get("menu", [])
 	else:
