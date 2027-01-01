@@ -1,7 +1,33 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## 1 January, 13:58 UTC: new U session (this one counts; kept true)
-**Started on the lead's letter "a week that begins somewhere else".** Branch `claude/cloud-u-week` = `cloud-sk-after` afa7445b05 with `cloud-z-p4-2b` cff86d8c0a merged in (two clashes, being settled). The toolchain is being built; nothing has run yet. In order: three worlds, three beginnings that are not Belorgard (hamlet, town, city), seven days each by keys; one table (`u/WEEK.md`); then the cures in U's files, worst first, the rest as letters. If an older U session still runs, it yields to this one.
+## HANDOFF 1 January 2027, evening of this account (U; 14:40 UTC; this wins over everything below)
+**In short:** everything READY of U's is already in SK's join. The last order, "a week that begins somewhere else", is **begun and not finished**: no whole week has run. It has given three cures so far, on one branch that is **not READY**. Nothing was looked at in a picture, nothing ran on Windows or a card. No `chronicle/`, `gdx/`, library or bake in any of it.
+
+**1. Branches**
+| Branch, full sha | Base | State | Green on exactly that sha |
+|---|---|---|---|
+| `claude/cloud-u-week-cures` 8b3888053d467d715469d925b456d22cfb44f4c2 | `cloud-u-week`, and through it `cloud-sk-after` 070e4a28fa + `cloud-z-p4-2b` cff86d8c0a | **NOT READY**, three cures | `test_rumours_land`: 11 of 12 on an earlier commit (the red: four pieces of news to an answer, cured since); **its run on the cure had not ended when this was written.** `test_plot_elsewhere` 14 of 14 (planted) ran just before the commits ae258135df and this one: the same game code but for the talk's count of news, the sold map's row and one comment. datalint, input_lint, fork_drift clean on ae258135df |
+| `claude/cloud-u-week` fc1c678823b241698820aef0733c6a9e0b1fec45 | the same | tools only: `probe_week.gd`, `tools/week/week_table.py` | nothing to be green |
+| `claude/cloud-u-measure` 13b7ae7320, `cloud-u-after` ffddd3ab52, `cloud-u-fear` a799e6a54d, `cloud-u-graves-look` a0aaed2a2a | see below | READY, **all four are in `cloud-sk-after` 070e4a28fa** | sections below |
+
+A fresh tree needs the Linux toolchain and an `--import` (new class `TownWays`). The join of the two bases had two clashes: SK's ranks of a talk stay (a deed's consequence 19, not 33); the first card has the town's name and his own morning both.
+
+**What the three cures do:** (a) outside Belorgard whoever he speaks with can tell of a place near by, its way, a mark on his map; they ask later how it was; who trades or keeps the inn sells a map of the roads about that town; (b) the plot's people stand by the board and on the road of the town he is in, and say so; (c) a rider who is let wait stands by that town's inn. Table of all faults found: `u/WEEK.md`.
+
+**2. Half done, and the very next step**
+- Next: `test_rumours_journey` (15), `test_plot_join` (30), `test_talk_menu_country`, `test_war_brought`, `test_reach_evening`, every_script_loads on `cloud-u-week-cures`: **none of them has run on it** (every_script_loads was green on its first version). The cures touch the code Belorgard uses too. Then READY to SK.
+- Then the three weeks, two games at once at most, with the command and the three worlds in `u/WEEK.md`; then its table of days.
+- Red by name: `theme_lint` 5 T01 on the base, none of them in U's new lines; two stand in U's file `valley_rumours.gd` (`stall_papers`, INTERFACE's window). Open from before: `test_land_inn` red once in five with no cause found; `test_we_beast_fear_e2e` was never whole green here and was 20 of 20 three times with WE.
+
+**3. Orders not done yet, in order**
+1. "A week that begins somewhere else": the three weeks, the table, the cures worst first, the rest as letters. Measure: alive, never overwhelming, every matter told by somebody with what, why, how large, by when.
+2. SK's three points of 10:55 UTC: answered on `cloud-u-measure` and `cloud-u-graves-look`, which SK has joined. I have not run them on SK's tip.
+3. Z's line on `siege_own_town` FALL: cured in `cloud-u-after` (18 of 18 there), joined since; not run on SK's tip.
+
+**4. Runs out at the runners:** none of U's.
+**5. Never run, never seen, not proved:** any whole week; killings, quarrels, the siege and the map in a week elsewhere; the whole plot played in another town (its stage was set by the test); the map for sale in a hamlet; a second theme; Windows; any picture.
+**Questions to the lead:** if the player goes to another town in the middle of a plot, the plotters now wait in that one, and the journal names it. Right so, or shall they stay where he was asked? And still open: shall the watch fight a beast, or only stand before it?
+**Traps:** a game takes 5 to 6 GB; a third program beside two had one killed. `--fixed-fps` runs past the page's planning of the country, so a test that presses a place on New Journey runs without it (the probe waits by itself). `git add game` takes three thousand generated `.uid` files: stage by name.
 
 ## 1 January, 08:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's letter "Your next piece, one each".** Every matter of mine that asks something of him (rumours, killings, the quarrel, the siege) against the one standard: a table first, then the cures, worst first. Branch `claude/cloud-u-measure` = `cloud-u-after` ffddd3ab52 with `cloud-z-p4` ea4e952d26 merged in (one clash, `road_life.gd` `_hear`: both sides kept). `cloud-u-after` and `cloud-u-fear` stay READY as they are, nothing new goes into them. If an older U session still runs, it yields to this one.
