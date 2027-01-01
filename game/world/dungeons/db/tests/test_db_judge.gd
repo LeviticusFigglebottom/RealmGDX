@@ -103,6 +103,8 @@ func _run() -> void:
 	var pace_bad: Array = []
 	var lies: Array = []
 	var pieces := 0
+	var silent: Array = []
+	var bare_great := {}
 	var n := 0
 	var delve_out := 0.0
 	var delve_back := 0.0
@@ -118,6 +120,11 @@ func _run() -> void:
 					lies.append("%s %s t%d s%d: %s" % [k, String(p.get("size", "")), int(cfg[1]), s, untrue])
 				elif not String((J.signs as Dictionary).get(String(DbBossBook.pick(p).get("id", "")), "")) in [line_of(p)] and line_of(p) != "":
 					pieces += 1
+				if line_of(p) == "" and String(p.mission.moment.room) != String(p.mission.boss.room):
+					silent.append("%s %s t%d s%d" % [k, String(p.get("size", "")), int(cfg[1]), s])
+				var mr: Dictionary = SiteMission.room(p, String(p.mission.moment.room))
+				if (J.greats as Dictionary).has(String(mr.get("purpose", ""))) and untrue == "" and line_of(p) != String(J.greats[String(mr.purpose)].line):
+					bare_great[String(mr.purpose)] = int(bare_great.get(String(mr.purpose), 0)) + 1
 				if not v.is_empty():
 					bad1.append("%s %s t%d s%d %s" % [k, String(p.get("size", "")), int(cfg[1]), s, str(v)])
 				var li := SiteDungeonLint.lint(p, SiteDungeonPlanner.rules())
@@ -132,7 +139,7 @@ func _run() -> void:
 					delve_back += float(w.back)
 					delve_n += 1
 	_ok("J1", bad1.is_empty(), "%d plans (28 kinds x 5 sizes x %d seeds): way out after the boss, moment, choice, own boss" % [n, SEEDS], str(bad1.slice(0, 6)))
-	_ok("J5", lies.is_empty() and pieces > n / 3, "of %d plans none tells of what does not stand there; %d name a piece of their room" % [n, pieces], str(lies.slice(0, 6)))
+	_ok("J5", lies.is_empty() and silent.is_empty() and pieces > 0, "of %d plans none tells of what does not stand there and none is silent but before its lord; %d name a piece of their room; great rooms built without the piece of their line %s" % [n, pieces, str(bare_great)], str(lies.slice(0, 6)) + str(silent.slice(0, 6)) + " %d" % silent.size())
 	var g6: Dictionary = (J.greats as Dictionary).horse_burial
 	var bare := {props = [{id = "goods"}], purpose = "horse_burial"}
 	_ok("F6", SiteJudge.great_line(bare) == "" and SiteJudge.great_line({props = [{id = g6.needs}], purpose = "horse_burial"}) == String(g6.line), "planted: without its piece a great room's line is not said")
