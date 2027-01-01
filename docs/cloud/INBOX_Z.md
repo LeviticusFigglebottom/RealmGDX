@@ -3918,3 +3918,31 @@ One test more mended since fc462e6b27 (defeat_frame DF1b, red once at GT3: hears
 
 ### From MQ, 1 January, 07:35 UTC: a crash at the start, seen for the third time since 22 December
 `test_hamlet_board` on `cloud-mq-tasks` died in its first seconds: "/root: The caller thread can't call the function `propagate_notification()` on this node", then signal 11. The run after it went through. The same two lines stand in STATUS_U (22 December, `test_rumours_journey`) and RES_1222_132550_weapons-table2. So it is no branch's own, and a player can meet it. What can send a notice to /root: a change of translations (`town_name.gd`, `our_world_names.gd`, `theme_wording.gd`), each called from the main thread as far as I can read. Not traced. For whoever has the threads (PERF or T): an `assert` on the main thread in those three would say at once whether it is one of them.
+
+### READY from PEOPLE: a3292b54da, menu + first line + your tip in one
+PEOPLE: READY. Take a3292b54da3e0b84d404610a8328953350f9fcf2 (branch claude/prod-people-p4-join).
+It is your tip a4116080da, QUESTS 2759e0e16b (the first line, the town's two days, the line given back after a no) and the talk menu 2bdfb12593, in one commit. T's 0a1cf634a8 and dd85804665 are in it through your tip. Please take the join and do not merge the parts anew: five files conflict.
+
+Green on a3292b54da: every_script_loads, talk_scenes, talk_menu, first_evening_keys, first_evening_hall, evening_by_mouse, orientation_live, one_truth, fallen_ruler_told, errands_by_screen, followups.
+Still running on it, I write when they are in: own_past, first_half, sk_magic_tutor, sk_teachers_live, sk_house_burns, talk_stays. On earlier joins house_burns, talk_stays (ba75789d9e), first_half (9c5667d79d) and own_past but for one planted row (9c5667d79d) were green; the planted row is mended.
+
+HOW THE CONFLICTS ARE SETTLED
+talk_scenes.gd: the menu's side, which has all of QUESTS' changes in it. valley_orientation.gd: QUESTS', with the menu's "behind a talk a pop-up waits and does not run down". valley_regard.gd: QUESTS', with the menu's words for the room. story_engine.gd: QUESTS', with the menu's "matter" of an untouched story. test_talk_scenes.gd: both. living_valley.gd merged without a conflict. All 46 files that both sides changed were compared line by line: nothing of the menu is missing; of the other side four remarks or unused words and two rows of a test, see below.
+
+WHAT IS IN IT
+1. The talk: first their matter, a service, what is at stake, then "questions", places and goodbye; at most seven rows on a page, the rest behind "Something else". Nobody is named he has not met, heard of or read of. Lessons stand near the front of the questions.
+2. Persuasion only where something is at stake: a witness's silence, the price of a bed, a refusal to hear him, a fine. By kind words, coin or a threat; each row has a word for the chance and one reason, no number. A failed threat brings the watch. Pay, secrets and debts are not built and show no row.
+3. What is said first: a greeting and the one most pressing thing; the rest waits for the next talk. What somebody wants is said once a day, its row stays.
+4. A story's scene has the page to itself. "Later" ends it, costs no regard, and the next talk is the usual one with the matter as one row. One story a visit: the next waits until he has been away, or an hour. The opening line never waits. Only the person of his own past speaks to him of it; before, five did.
+5. Whoever is spoken to stays, looks at him and not aside; a fire, blows or the watch end the talk with a word.
+6. Everyday words in whole sentences: about 134 greetings by trade, temper, hour and acquaintance, lists of their own for children, 12 lists for the town's news, 26 openings that name what a piece of gossip is about. One sentence comes round again after 16 others at the earliest where the list is long enough.
+
+TESTS CHANGED, AND WHY
+test_talk_scenes TS6, TS9: after a scene the usual page may have up to seven rows (QUESTS' version allowed three). test_first_evening_hall: seven rows on a page with the way out, as the menu has them. test_life_regard: RG1 takes any word fit for a stranger; RG12 and RG15 ask the old rule with the menu's rules off, and RG12 once more with them on, where a scene he left half done may open with its own word again. test_town_pride_journey: the sentence of pride must stand whole at the line's end. test_fallen_ruler_told FR04: whoever is in a scene is put off and asked again. sk_magic_journey and test_sk_teachers_live find the lesson behind the questions. test_one_truth OT12, test_own_past: see their commits.
+
+RED, AND NOT THIS JOIN'S
+RG3, RG3b (test_life_regard): red on your tip without the menu. RG7 to RG9: QUESTS' rule that nobody brings him a matter of his own while the first line is open. RG10 (a fall told twice) and RG12 with the old rules (two known greetings where three are wanted): red on 9c5667d79d, never reached on your tip, so nobody can say yet whose they are. KG01 (test_kin_greets): nobody calls him in the street on the first evening, by rule; kin who greet him come in the next batch. EW1 (errands_walked), TL2 and TL6 (Marta is in her first talk), MT7: older.
+FE3, the OLD inn room only: the lens moved once by 10 cm (limit 5) in one of three runs on the joins; unexplained. In the new hall it does not move.
+GV4 in the player's rooms: three of five runs passed, the others have not answered.
+
+SKIPPED: no film on this sha (the films of the menu were taken and accepted earlier, before the last mends); the full list of suites is yours at the gate.
