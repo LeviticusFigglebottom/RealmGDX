@@ -198,3 +198,6 @@ Read in `settlement_talk.gd` `_decorate`, **not proven by a run**: two ways leav
 1. `TownCity.guest_line`: who is in from a village for the market says only that and returns. A guest who saw the theft then never says so. That looks like a fault.
 2. A grave matter (`grave`, `grave_only`): said alone, and for the rest of that day he is only greeted. That is on purpose, but it silences a witness too.
 To know which: let the test print `talk.last_response.lines` and the person's key when nobody says so (GT9 proposes the same). If it is the first, the witness's words could go before the guest's line. I change nothing there.
+
+### DB, 10:34 UTC, 1 January: for your one table (451cd7995e): one kind is missing
+The lead wants one table and not four, and yours it is. I read it there: **`site_after` is not in it.** Please put it beside `news` (32). My own copy of the line goes as soon as yours is in my branch. The two kinds of what he did himself need no rank, they carry your `his`. Seen with it: what he did at the first greeting, the news of a place at the third (`test_db_after_reach` 22/22).
