@@ -1,0 +1,31 @@
+# One large line, held against the opening: the Crown
+
+MQ, 1 January, for the lead's letter of 00:55, point 3. **Why this one:** W has taken the war from a small matter to a week after its peace (`docs/cloud/w/WAR_PLAYED.md` on `cloud-w-warplay`), so the succession is mine and we do not build the same thing twice. Branch: `claude/cloud-mq-large`.
+
+**The line in one sentence:** an old man's petition about stolen flocks leads to the question of who shall rule: a kind king who writes letters, a claimant with a knife, or the king's hard hand; or a council of five.
+
+**How each row is known:** *played* = by the screen player (New Journey, seed 5, Dark Age, 31 December: begun by hand, every step found from the line under the sky, choices by mouse); *test* = a test with a planted fault; *read* = in the code and the data only.
+
+## Step by step
+| The opening does this | The Crown, before | Now |
+|---|---|---|
+| **A cause in one sentence, and why him** | The elder asks whoever is young. The line came by its number in a list, two days after the last one ended (*read*) | It comes out of something small **he ended himself**: the band on the road, the wolves, the eleven sheep of a village. Next morning somebody asks for him and says so first: "You got to the bottom of eleven sheep, over in Alenbrook. Good. I've a great many more to ask about." (SE11, *test*). If he did none of them it still comes in its turn |
+| **A person says each step** | Yes, all eleven (*played*) | the same |
+| **Each step comes out of the one before** | Yes since 31 December: the reason goes by the answer that led there. One gap: he loses at the cage, wakes, and ten hours later reads that the one who beat him asks for him | The hand says at the cage why he is let live ("They'd make a song of you. I've no use for songs."), and the next step knows it (SE12, *test*). All seven great fights and the town's one now end in words of their own, won and lost |
+| **A way out** | No at the start, or "put aside" at any step | the same, and now it has a price, see below |
+| **What changes when he acts** | A new ruler is truly seated in the Chronicle (*crowned*), prices, mood, a song, a proclamation, one thing that stays to be seen for each of six ends. But *The Iron Hand* proclaimed "curfew at dark", and no lane was any emptier (*read*) | The curfew is a law of the realm: the crier calls it, the bell rings, the watch stops him. It goes when that ruler goes (SE14, *test*; no night of it has been walked) |
+| **What changes when he does not** | **Nothing, ever.** He said no, and king, claimant and hand stood still for good | A month after his no, or after he put it aside, the hand rules without him, with everything that end does to the town. Not if one of them has died or the realm has another ruler: then the Chronicle has settled it (SE15, *test*) |
+| **The end is told** | On the card; a week later by somebody who lives with it; the town speaks of it for twelve days (*played*) | the same |
+| **A month later** | Only the thing that stays. Nobody said a word between the third week and the year | One sentence from the town for each of the six ends, four weeks on, once: "A month, and the five have agreed on a bridge. Not on where. But on a bridge." (SE13, *test*) |
+| **How big, by when** | No | In the record: a realm's matter; a day only at the two steps that have a clock, with what happens then |
+
+## What is still missing
+1. **The raids are only told.** "Riders had the terrace flocks again": nobody can see a stolen flock, and a neighbour who raids in the story does nothing of the kind in the Chronicle. W's carts and U's raids are real. Wanted: the realm named in the petition is one that truly raids or is at odds with his own, and where there is none the line waits. *W or U would have to say what the Chronicle can answer.*
+2. **The king, the hand and the claimant stand at their marks and nowhere else.** One meets the hand at the granary when the line wants it, and never by chance. PEOPLE and CT.
+3. **The cage is a card.** The boy is not there to be seen; the cage that stays after *The Iron Hand* is. Wanted: a cage by the cottage while that step is open. Mine, next.
+4. **Nobody fears him or thanks him by name** among the lords afterwards: the realm's standing moves only in some ends. Mine with X (`OWN_LIFE.md`).
+5. **Only the Crown goes on without him.** The other six still stand still when he says no. The rule is one line of data each (`lead.goes_on`), but each needs an end that is true without him. Mine.
+6. **Small into large exists for six lines** (the Crown, the War, the Thing Below, the Faith, the Guilds, the Wild; 15 causes). *Your Own Past* needs none. What W found for the embassy (81 coppers refused, war eighteen hours later) is better than any of them, for there it is the Chronicle that grows, not a story: where a real war comes, mine should step back. To be settled with W.
+
+## Plays
+See the end of this page; filled in as they finish.

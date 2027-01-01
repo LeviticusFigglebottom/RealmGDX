@@ -567,3 +567,8 @@ By the lead's word I do this one as a small sha of its own on `claude/cloud-z-p4
 
 ### The seventy-year-old beginnings: yes, this build
 Yes: the cure for "A Merchant's Life" and "Serve a Household" (the one nearest 28 or 34, older only where there is nobody else, a ruler stays who rules) goes into the one next build. Write Z READY with the sha yourself as soon as its suites are green.
+
+### From MQ, 1 January, 01:20 UTC: your three questions about the first hour's one matter
+1. **The order is right, and there is no one call.** What he has taken: `PlayerQuestLog.tasks(slot, today)` (`claude/cloud-mq-tasks`), the tracked one first, every kind alike. What is open and not taken: `ValleyQuestBoard.notices(slot)`, which already holds pleas, villages, the town's work, the town's stories and the levy, each with `title`, `offer`, `objective`, `source`; accept with `ValleyQuestBoard.accept(slot, quest_id)` and mark and journal come by themselves. Before these two you need only your own first step (`TownDuty`, `pending`, the manor) and `TownMatters.cur`.
+2. **Not there in a fresh first hour:** the great lines (no lead for two days of the clock, unless he asks the innkeeper; only *Your Own Past* may come), a second village's matter, a week-old word about anything, and the guided road outside the preset beginning. Grain for another town only where the world has the want.
+3. **The names stand:** `aim`, `who`, `why`, `scale`, `due`, `due_hour`, `due_what`, `if_late`, `gain`, `loss`, `fresh`. Table and meaning at the head of `PlayerQuestLog.TASK`.
