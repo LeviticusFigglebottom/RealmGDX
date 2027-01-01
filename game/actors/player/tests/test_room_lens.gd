@@ -10,7 +10,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL10 the lens never turns his view: his yaw is as he left it, and the picture looks along it ("forward" goes into it); planted (turns): seen
 ##   RL5  a post behind him does not move the lens
 ##   RL6  a niche that leaves no room: his own eyes, once, and ROOM again only a stride away and a second later
-##   RL7  planted (RoomLens.on false): RL1 or RL2 is red
+##   RL7  planted (RoomLens.on false): RL1 or RL2 is red; and the three ways of before (RoomLens.before), each by the row that saw it
 ## Run: godot --headless --path game --script res://actors/player/tests/test_room_lens.gd   (exit = failed checks)
 
 const RoomLens := preload("res://actors/player/room_lens.gd")
@@ -128,6 +128,19 @@ func _round_the_house(arena: Node3D, at: Vector3, view: bool) -> void:
 	await _done(pc)
 
 
+func _round_upstairs(arena: Node3D, u: Vector3) -> void:
+	var pc := await _player(arena, u + Vector3(-68, 0, -40) / 16.0, false)
+	_reset()
+	pc.cam_yaw = PI
+	pc.update_camera(0.0)
+	for leg: Array in [["the landing", [Vector2(-68, 4)]], ["the passage", [Vector2(12, 4)]], ["the drovers' room", [Vector2(12, -12), Vector2(4, -34)]], ["the passage's end", [Vector2(12, -10), Vector2(12, 4), Vector2(56, 4)]],
+			["Marta's room", [Vector2(56, -12), Vector2(70, -36)]], ["the hero's room", [Vector2(56, -10), Vector2(56, 18), Vector2(56, 40)]], ["the merchant's room", [Vector2(56, 14), Vector2(50, 4), Vector2(0, 4), Vector2(0, 18), Vector2(-4, 44)]]]:
+		for p: Vector2 in leg[1]:
+			await _to(pc, u, p, "to " + String(leg[0]))
+		await _go(pc, Vector3.ZERO, TAU / 4.0, 4.0, "looks round in " + String(leg[0]))
+	await _done(pc)
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var arena := RigArena.new()
@@ -219,21 +232,24 @@ func _run() -> void:
 	set_.position.y = -60.0
 	_upper(u, up)
 	await physics_frame
-	pc = await _player(arena, u + Vector3(-68, 0, -40) / 16.0, false)
-	_reset()
-	pc.cam_yaw = PI
-	pc.update_camera(0.0)
-	for leg: Array in [["the landing", [Vector2(-68, 4)]], ["the passage", [Vector2(12, 4)]], ["the drovers' room", [Vector2(12, -12), Vector2(4, -34)]], ["the passage's end", [Vector2(12, -10), Vector2(12, 4), Vector2(56, 4)]],
-			["Marta's room", [Vector2(56, -12), Vector2(70, -36)]], ["the hero's room", [Vector2(56, -10), Vector2(56, 18), Vector2(56, 40)]], ["the merchant's room", [Vector2(56, 14), Vector2(50, 4), Vector2(0, 4), Vector2(0, 18), Vector2(-4, 44)]]]:
-		for p: Vector2 in leg[1]:
-			await _to(pc, u, p, "to " + String(leg[0]))
-		await _go(pc, Vector3.ZERO, TAU / 4.0, 4.0, "looks round in " + String(leg[0]))
+	await _round_upstairs(arena, u)
 	_judge("the Flagon's upper floor")
-	await _done(pc)
+	RoomLens.before = 2
+	await _round_upstairs(arena, u)
+	RoomLens.before = 0
+	_ok("RL7", _s.changes > CHANGES, "planted: room that counts while he turns is seen, %d changes upstairs" % _s.changes)
 	up.position.y = -60.0
 	set_.position.y = 0.0
 	await physics_frame
 	await physics_frame
+
+	RoomLens.before = 1
+	await _round_the_house(arena, at, false)
+	_ok("RL7", _s.leap > STEP_M, "planted: a lens that hears late of the post is seen to leap, %.2f m (%s)" % [_s.leap, _s.leap_at])
+	RoomLens.before = 4
+	await _round_the_house(arena, at, false)
+	RoomLens.before = 0
+	_ok("RL7", _s.middle * 10 > _s.ticks, "planted: slow from shoulder to shoulder he is seen in the middle, %d of %d ticks" % [_s.middle, _s.ticks])
 
 	RoomLens.on = false
 	await _round_the_house(arena, at, false)

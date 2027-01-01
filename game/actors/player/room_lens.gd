@@ -66,6 +66,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
+static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder)
 static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
@@ -213,7 +214,7 @@ func _is_thin(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3, deep:
 	var across := way.cross(Vector3.UP).normalized()
 	for e: Vector3 in [across, across.cross(way).normalized()]:
 		var free := true
-		for s: float in [THIN_ROUND_M, -THIN_ROUND_M]:
+		for s: float in ([0.34, -0.34] if before & 1 else [THIN_ROUND_M, -THIN_ROUND_M]):
 			free = free and _ray(space, at + e * s - way * 0.12, at + e * s + way * (deep + 0.12)) == INF
 		if free:
 			return true
@@ -265,7 +266,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var level := up
 	var here := _free(space, from, _way(yaw, level, _want_side, slant), []) if _want_raise > 0.0 else 0.0
 	up = minf(level + _raise, maxf(UP_MOST, level))
-	slant /= lerpf(1.0, RAISED_OUT, minf(_raise, 1.0))      # (seen from above he goes to the middle)
+	slant /= (maxf(cos(_raise), 0.55) if before & 4 else lerpf(1.0, RAISED_OUT, minf(_raise, 1.0)))      # (seen from above he goes to the middle)
 	var past := []
 	var got := reach
 	for look in LOOKS:
@@ -321,11 +322,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
 	_narrow = move_toward(_narrow, float(narrow), 5.0 * dt) if not snap else float(narrow)
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
-	side = move_toward(side, to_side, SIDE_RATE * dt) if not snap else to_side
+	side = move_toward(side, to_side, (4.5 if before & 4 else SIDE_RATE) * dt) if not snap else to_side
 	# the state
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
-	_much_t = _much_t + dt if got >= MUCH_M and steady else 0.0
+	_much_t = _much_t + dt if got >= MUCH_M and (steady or before & 2) else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
@@ -352,7 +353,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
 	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)) * (1.0 - _hall), soft.call(5.0))
 	up = minf(level + _raise, maxf(UP_MOST, level))
-	slant = third * (1.0 - _hall) / lerpf(1.0, RAISED_OUT, minf(_raise, 1.0))
+	slant = third * (1.0 - _hall) / (maxf(cos(_raise), 0.55) if before & 4 else lerpf(1.0, RAISED_OUT, minf(_raise, 1.0)))
 	var way := _way(yaw, up, side, slant)
 	if not into_walls:                    # (it has gone on to the side since it was asked)
 		var on_way := []
