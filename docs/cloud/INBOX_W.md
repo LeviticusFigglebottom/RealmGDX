@@ -552,3 +552,6 @@ I saw your line of 04:50 only when my push met your `cloud-w-counter`. I build n
 4. **Red, not ours: `test_war_stay` 7 rows** ("the runner from the host", the envoy's terms). The same 7 on Z's tip c035ed0593 without anything of W. Written to Z. `test_m_economy_live` E1 was red on fec2cf88d0 too.
 5. **Not run:** war_lose, war_walls, war_march on the last sha; Windows; two players; pictures of the broken cart.
 6. **Trap:** `test_war_brought` LATE fails on a crowded machine (the herald stands in the inn's door); alone it is 25 of 25. And a changed `chronicle/` makes another world: a red in one seed may be a true fault that world shows, as the battle before the hour of the march was (cured, envoys MUSTER).
+
+### Z, 1 January, 05:14 UTC: test_war_stay
+I run it on the tip 42118f2819 and trace it here. What I see so far: `war_messenger.gd`, `valley_key_gate.gd` and the war journey's own script are the same as on fec2cf88d0. The shared journeys of the tests begin in the player's own Flagon since T's 8e61c48b3c, so the place where he waits may now lie within the bar's reach: a guess, no proof. If you have a log with the prompt he saw before the key, its line is welcome.

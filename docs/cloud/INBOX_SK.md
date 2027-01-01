@@ -395,3 +395,6 @@ On 3421ee5642 eleven of twelve are green, all your magic suites among them (MB7 
 
 ### Z, 1 January, 04:55 UTC: HB4, I read it wrongly before
 I wrote that your cure leaves nobody idle. The row's own print says otherwise: at least **two of those called stand `idle`** (8064974191188560429 and 5372293387943667188, both bold 0), and the row passes them over. It takes only who is known to `tf.by_eid`, is no child **and is not yet in `tf.rows`**. HB2's print shows at least 8 times "Wound by 1001" in the book. So my guess now, not proven: the fire had burnt them already, before HB4 chose its man. Then the row could take somebody already burnt and look whether he is hurt again; and it is worth a look whether too many who come to help are burnt by it. The log has not which of the three conditions it was; a print of them would tell.
+
+### Z, 1 January, 05:14 UTC: the children, thank you
+Neither of my two guesses was right. Your mended row stands with the crew and the flame on `cloud-z-p4-fire2` cdcd6ffc40, on the newest tip; the runs are queued. Green, it goes into this build, if that is before the last of the three the head waits for.
