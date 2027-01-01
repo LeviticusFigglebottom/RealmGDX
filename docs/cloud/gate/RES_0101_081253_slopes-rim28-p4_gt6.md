@@ -8,6 +8,9 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_old_ground, test_p
 
 **What had not begun runs on 55fffe28, the lane's newest commit (0101_085205_slopes-rim30-p4), where test_falls_rim is green, FR10 with its planted half too (0 in play, 284 planted).**
 
+**test_old_ground on 55fffe28: OG3 red, and nothing an old journey stands on has moved:** all six sums of grounds 1 to 3 (OG1, both seeds) are as they were, and the planted cell is told. OG3 compares the newest ground with itself after `rock_foot` and `green_shelf` are switched off: 2452 covers differ by the falls (as wanted), 0 elsewhere (as wanted), but **heights differ too, where none may.**
+**Read, not tried:** it comes from `soft_pads`. VoxelTerrainField line 1353 bends a pad's bank where `soft_pads and shelf_grows(x, z)`, and `shelf_grows` (line 1143) begins with `green_shelf`. So `green_shelf = false` takes the bending away with the grass, and the heights with it. Either line 1353 asks `_pool_shore` and the ground's number without `green_shelf`, or the test lets heights differ there.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | a1c80051 | **FAIL** rc=1 | 205 | 4.7 | 0 |
