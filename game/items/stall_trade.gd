@@ -9,7 +9,7 @@ const MOST := 60                      # so many measures of one good lie ready; 
 var lays: Array = []                  # the goods this stall lays out
 var seller := ""
 var says := ""                        # the keeper's own first word ("": the plain one)
-var others: Array = []                # what else can be done here (also)
+var other := ""                       # the word on the button for what else can be done here (also)
 var most_of: Callable = Callable()    # (good) -> int: how many measures of it he lets go today, where food is short; unset: all he has
 var sold: Callable = Callable()       # (good, n): told after each purchase
 var _mine := {}                       # stand-in id (below zero) -> ItemModel
@@ -40,7 +40,8 @@ func _stand_in(good: StringName) -> ItemModel:
 	_next -= 1
 	it.base_id = PREFIX + String(good)
 	it.template_kind = "good"
-	it.display_name = ValleySurfaces.display_name(good)
+	it.display_name = ValleySurfaces.display_name(good).replace(" & ", " and ")
+	it.weight_kg = 0.0
 	return it
 
 
@@ -77,8 +78,8 @@ func heading() -> Dictionary:
 	return {"title": ScreenWords.w("items.stall.title", {"name": seller}) if seller != "" else ScreenWords.w("items.stall.title_bare"), "says": says if says != "" else ScreenWords.w("items.stall.says")}
 
 
-func also() -> Array:
-	return others
+func also() -> String:
+	return other
 
 
 func thing(iid: int) -> ItemModel:

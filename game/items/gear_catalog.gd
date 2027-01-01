@@ -316,7 +316,8 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 				out.append(_row("food", "Fills you", food, "%.0f", 1))
 			if t.has("heal"):
 				out.append(_row("heal", "Mends", float(t["heal"]), "%.0f health", 1))
-	out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
+	if kind(it) != &"good":               # goods by the measure are no part of what the pack weighs
+		out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
 	return out
 
 

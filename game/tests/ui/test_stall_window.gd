@@ -6,7 +6,7 @@ extends SceneTree
 ##   SW4  his own goods sell the same way, and the button always says what it does
 ##   SW5  a button that stands still says why (no coin), and nothing moves
 ##   SW6  the window shut, the card stands there again
-##   SW8  the other way in (stall_straight, off in play): no card between, and what else it offered stands in one row
+##   SW8  the other way in (stall_straight, off in play): no card between; "Something else" brings the card with only the rest
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
@@ -140,11 +140,13 @@ func _go() -> void:
 	await h.settle(5)
 	var n: ExchangeWindow = v.valley_gear._exchange
 	h.ok(v.valley_gear.is_exchange_open() and dp._card_kind == "", "SW8 E opens the window at once")
-	var more: Array = n.find_child("Also", true, false).get_children().map(func(c: Node) -> String: return (c as Button).text)
-	h.ok(more.size() >= 3, "SW8 what else the card offered stands in one row: %s" % [more])
-	var other := n.find_child("Also_haggle", true, false) as Button
-	var why2: String = await Mouse.click(h.vp, other, false) if other != null else "no such button"
+	var why2: String = await Mouse.click(h.vp, n.find_child("Else", true, false) as Button, false)
 	await h.settle(4)
-	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "haggle", "SW8 a press there goes on as from the card (%s %s)" % [why2, dp._card_kind])
+	var ids := Array(v.hud_orchestrator.interaction_card.call(&"choice_ids"))
+	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "stall" and "haggle" in ids and "steal" in ids, "SW8 \"Something else\" brings the card (%s %s)" % [why2, ids])
+	h.ok(not ids.any(func(i: String) -> bool: return i == "buy_grain" or i.begins_with("buy:") or i.begins_with("sell:")), "SW8 and only what the window does not do")
+	dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	await h.settle(4)
+	h.ok(v.valley_gear.is_exchange_open(), "SW8 and E brings the window back")
 	ValleyDeedsPresenter.stall_straight = false
 	quit(await h.finish("test_stall_window"))

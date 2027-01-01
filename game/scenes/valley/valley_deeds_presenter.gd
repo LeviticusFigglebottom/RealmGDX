@@ -479,7 +479,7 @@ func open_board() -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
-func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
+func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictionary:
 	var dl := _deeds()
 	var s := _session()
 	var nm: String = dl.store.display_name(keeper)
@@ -583,10 +583,12 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		facts.append(law_book.market_fact())     # cloud U laws: the law the prices stand under
 	if not notice.is_empty():
 		spec["notice"] = notice
-	if stall_straight and by_the_window() and manner != "refuse":
+	var no_trade := func(c: Dictionary) -> bool: return not (String(c["id"]) == "buy_grain" or String(c["id"]).begins_with("buy:") or String(c["id"]).begins_with("sell:"))
+	if rest:                            # asked for from the window: only what it does not do itself
+		spec["choices"] = choices.filter(no_trade)
+	elif stall_straight and by_the_window() and manner != "refuse":
 		var word := dearth.strip_edges() if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")
-		open_counter(keeper, &"grain", false, word, choices.filter(func(c: Dictionary) -> bool:
-			return not (String(c["id"]) == "buy_grain" or String(c["id"]).begins_with("buy:") or String(c["id"]).begins_with("sell:"))))
+		open_counter(keeper, &"grain", false, word, ScreenWords.w("items.stall.else") if choices.any(no_trade) else "")
 		return spec
 	return _card.present(spec)
 
@@ -851,7 +853,7 @@ static var stall_straight := false
 
 
 ## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
-func open_counter(keeper: int, good: StringName, mine := false, word := "", others: Array = []) -> ExchangeWindow:
+func open_counter(keeper: int, good: StringName, mine := false, word := "", other := "") -> ExchangeWindow:
 	var most := func(g: StringName) -> int:
 		var f: Dictionary = HungryNight.doc().get("food", {})
 		if not String(g) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(_session())).is_empty() \
@@ -865,17 +867,14 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 		_deeds().reconcile_purse(player_slot)
 	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most, sold)
 	shop.set(&"says", word)
-	shop.set(&"others", others)
+	shop.set(&"other", other)
 	close_card()
 	_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())      # (the card forgets it as it goes) what they struck holds in the window too
 	var w := (valley.get("valley_gear") as ValleyGear).open_goods(shop, good, mine)
 	w.changed.connect(func() -> void: _deeds().reconcile_purse(player_slot))
-	w.connect(&"asked_else", func(id: String) -> void:      # the window makes way, and what he asked for goes on as from the card
+	w.connect(&"asked_else", func() -> void:      # the window makes way for the card with the rest
 		w.close()
-		_card_kind = "stall"
-		_card_ctx = {"keeper": keeper}
-		_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())
-		_on_choice(id))
+		open_stall(keeper, {}, true))
 	w.closed.connect(func() -> void:
 		_session().surfaces.counters.erase(player_slot)
 		if not stall_straight and _player_pos().distance_to(stall_front_at(maxi(0, shut_stall_near(_player_pos())), _player_pos().y)) <= STALL_REACH_M:

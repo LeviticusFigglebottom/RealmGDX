@@ -8,7 +8,7 @@ const UiArtT := preload("res://ui/kit/ui_art.gd")
 const Row := preload("res://ui/items/trade_row.gd")
 const Stage := preload("res://ui/items/thing_stage.gd")
 
-signal asked_else(id: String)
+signal asked_else      # what can be done here besides trade (ItemTrade.also)
 
 const KINDS := {
 	"all": [], "weapons": [&"weapon"], "armour": [&"shield", &"armour"], "clothes": [&"clothing"],  # theme-lint: ok (item kind token)
@@ -90,6 +90,12 @@ func _build() -> void:
 		var here: Array = _tabs.get_meta(&"here", ["all"])
 		_to_tab(here[wrapi(here.find(tab) + 1, 0, here.size())]))
 	tools.add_child(_kind_btn)
+	if shop.also() != "":
+		var other := Button.new()
+		other.name = "Else"
+		other.text = shop.also()
+		other.pressed.connect(func() -> void: asked_else.emit())
+		tools.add_child(other)
 	_find = LineEdit.new()
 	_find.name = "Find"
 	_find.placeholder_text = ScreenWords.w("items.trade_window.find")
@@ -118,19 +124,6 @@ func _build() -> void:
 	row.add_child(_middle())
 	_mine = _side(row, &"Mine", 1)
 	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
-	var more := Page.WordRow.new()            # what else can be done here than trade, in one quiet row
-	more.name = "Also"
-	more.separation = 8
-	body_box.add_child(more)
-	for c: Dictionary in shop.also():
-		var b := Button.new()
-		b.name = "Also_" + String(c["id"]).validate_node_name()
-		b.text = String(c["text"])
-		b.tooltip_text = String(c.get("hint", ""))
-		b.disabled = not bool(c.get("enabled", true))
-		b.pressed.connect(func() -> void: asked_else.emit(String(c["id"])))
-		more.add_child(b)
-	more.visible = more.get_child_count() > 0
 	_foot = HBoxContainer.new()               # small screens: the balance and the deal stand here, whatever scrolls above
 	_foot.name = "Foot"
 	_foot.add_theme_constant_override(&"separation", 10)
@@ -329,6 +322,8 @@ func _fit_cols() -> void:
 		c.visible = not small
 	for c: Control in [_kind_btn, _side_btn]:
 		c.visible = small
+	if (_tabs.get_meta(&"here", ["all"]) as Array).size() < 2:
+		_kind_btn.visible = false
 	(_theirs.get_meta(&"side") as Control).visible = not small or not showing_mine
 	(_mine.get_meta(&"side") as Control).visible = not small or showing_mine
 	for l: Label in [_purse_hdr, _pack_hdr]:
@@ -461,6 +456,9 @@ func _draw_tabs(a: Array[Dictionary], b: Array[Dictionary]) -> void:
 		if String(c.name) == "Kind_" + tab:
 			_kind_btn.text = (c as Button).text
 		(c as Button).theme_type_variation = &"PrimaryButton" if String(c.name) == "Kind_" + tab else &""
+		(c as Button).disabled = here.size() < 2
+	_tabs.modulate.a = 1.0 if here.size() > 1 else 0.0      # one leaf: nothing to turn, and the tools keep their place
+	_kind_btn.visible = small and here.size() > 1
 
 
 func _to_tab(id: String) -> void:

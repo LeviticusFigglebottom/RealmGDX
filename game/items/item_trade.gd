@@ -249,9 +249,9 @@ func heading() -> Dictionary:
 	return ItemSources.doc()["keepers"][keeper]
 
 
-## What else can be done at this counter than trade: [{id, text, enabled, hint}], one button each at the window's foot.
-func also() -> Array:
-	return []
+## The word on the button for what else can be done at this counter ("": nothing).
+func also() -> String:
+	return ""
 
 
 func _day() -> int:
@@ -437,7 +437,7 @@ func why(it: ItemModel, mine: bool) -> String:
 		return "You sold him this just now. He lets it go again for the same coin."
 	var had := bought_alike(it)
 	if mine and had > 0:
-		return "He has bought %s like it from you this week, and gives less for each." % VoiceWords.count(had, "piece")
+		return "You have sold %s like it here this week, so each brings less now." % VoiceWords.count(had, "piece")
 	var st := String(it.condition.get("state", "sound"))
 	if st in ["damaged", "broken"]:
 		return "It is %s, and that takes most of its worth away." % ("broken" if st == "broken" else "badly worn")
