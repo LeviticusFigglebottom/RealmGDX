@@ -4,6 +4,8 @@
 
 test_every_script_loads, test_n_known_e2e: superseded by 0101_001328_people-menu10-p4, run there on a2af0c5b.
 
+**test_talk_menu on ea6e93cc: 37 of 39 (green on 7aeca2914).** MU21: a greeting and a long piece of idle news come out as `["hook"]` where `["greet", "news"]` is wanted. MU12: in the country one greeting comes twice within eight ("Here you are again.", 48 heard, 33 different). a2af0c5b has changed talk_menu.gd and this test since; it runs there at GT9.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_talk_menu | - | RED (exit 1) | 737 | 5.5 | 0 | - | ea6e93cc |
