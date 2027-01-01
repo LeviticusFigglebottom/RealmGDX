@@ -159,6 +159,14 @@ var _pads := PackedFloat64Array()
 var _gaps := PackedFloat64Array()
 # Whether the sides of passes and gorges are broken (`_rise`): a journey begun before ground 4 keeps the smooth ones it has walked.
 var broken_sides := true
+## A pool lies level: how far (m) the ground round it may lie over or under its water before it grows smaller, and no pool on a steep slope;
+## its uphill bank is a slope and not a cut. And it is laid into the ground the great water has shaped, clear of the strand. 0: as in the
+## countries before QUARTERED, where a pool on a hillside was cut in as a pit with walls up to 9 m.
+var pool_lean := 0.0
+const POOL_LEAN_M := 1.2
+const POOL_LEAST_M := 2.0                # a pool that would be smaller than this is none
+const POOL_BANK := 0.6                   # its uphill bank rises so much a metre
+const POOL_SEA_M := 110.0                # from a pool's bank to the great water's edge
 var _gtab := PackedFloat64Array()
 # How far in from the bounds the mountains' foot stands (m), on a FOOT_CELL_M lattice over the bounds: seeded
 # shoulders, held off the plan's roads, hamlets, sites and river (`_setup_foot`).
@@ -246,6 +254,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_use_native = use_native
 	seed_val = p_seed
 	broken_sides = p_bel.land_rev >= VoxelTerrainField.SPRAY_REV
+	pool_lean = POOL_LEAN_M if country_rev >= RegionSwitch.QUARTERED else 0.0
 	biome_id = p_bel.biome_id
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed, [], 0, {}, "?", country_rev, p_bel.land_rev)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
@@ -309,7 +318,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
 	native = null
-	if use_native and RegionPageField.kernel_ok() and (_gw.is_empty() or ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge")):
+	if use_native and RegionPageField.kernel_ok() and (_gw.is_empty() or ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge")) and (pool_lean <= 0.0 or ClassDB.class_has_method(&"RegionDesignKernel", &"pool_lean")):
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
 	_end_landings()
@@ -388,7 +397,7 @@ func _kernel_data() -> Dictionary:
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
-		"broken": broken_sides, "gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
+		"broken": broken_sides, "pool_lean": pool_lean, "gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
 		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s, "gw": _gw, "gwt": _gwt}
 
 
@@ -2449,6 +2458,8 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 			var mbz := maxf(absf(mz) - HALF_B, 0.0)
 			if md2 < mlim * mlim and absf(mx) <= half - 160.0 and absf(mz) <= half - 160.0 and mbx * mbx + mbz * mbz >= BLEND_MAX_M * BLEND_MAX_M:
 				var mcen := _pool_centre(mx, mz)
+				if pool_lean > 0.0 and _sea_near(mx, mz, POOL_SEA_M + mlim):
+					mcen[3] = 0.0
 				if mcen[3] > mg:
 					var mrim := _lfk[K_POOL_RIM]
 					var mrad := mcen[4] / mcen[3]
@@ -2460,6 +2471,8 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 					var mr := sqrt(md2)
 					if mr < mro + mrim * 2.0:
 						in_mire = true
+						if pool_lean > 0.0 and mr >= mre:
+							h = minf(h, mlv + 0.25 + (mr - mre) * POOL_BANK)
 					if mr < mre:
 						var isl := _vnoise(x * 0.11 + 5.1, z * 0.11 - 2.3, seed_val + 519) * 0.7 + _vnoise(x * 0.31 - 1.4, z * 0.31 + 6.6, seed_val + 521) * 0.3
 						var th := _lfk[K_MIRE_ISLE]
@@ -2516,10 +2529,24 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	var rad2 := c[1] / c[0] * (0.55 + 0.7 * _hash2(ii, jj, seed_val + 503))
 	if rad2 * 1.25 > lim - rim * 2.0:
 		rad2 = (lim - rim * 2.0) / 1.25
+	if pool_lean > 0.0:
+		if _sea_near(cx, cz, POOL_SEA_M + lim):
+			return h
+		var q := rad2 * 1.25 + rim
+		var off := absf(_pool_ground(cx - q, cz, c[5]) - c[2])
+		off = maxf(off, absf(_pool_ground(cx + q, cz, c[5]) - c[2]))
+		off = maxf(off, absf(_pool_ground(cx, cz - q, c[5]) - c[2]))
+		off = maxf(off, absf(_pool_ground(cx, cz + q, c[5]) - c[2]))
+		if off > pool_lean:
+			rad2 = rad2 * (pool_lean / off)
+			if rad2 < POOL_LEAST_M:
+				return h
 	var ro2 := rad2 * 1.25
 	var re2 := rad2 * (0.75 + 0.5 * _vnoise(x * 0.23 + 2.2, z * 0.23 - 6.1, seed_val + 505))
 	var lv2 := floorf(c[2] * 4.0) * 0.25
 	var r2 := sqrt(pd2)
+	if pool_lean > 0.0 and r2 >= re2 and r2 < ro2 + rim * 2.0:
+		h = minf(h, lv2 + 0.25 + (r2 - re2) * POOL_BANK)
 	if r2 < re2:
 		var bot2 := lv2 - _lfk[K_POOL_DEPTH] * (1.0 - _ss(0.3, 1.0, r2 / re2))
 		if h > bot2:
@@ -2545,7 +2572,7 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 ## density, mire density x radius], or densities 0 where a road,
 ## the river or a hamlet's pad is too near for a pool.
 func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
-	var out := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])
+	var out := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_river(cx, cz, o)
@@ -2574,7 +2601,35 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 		out[2] = maxf(out[2], _lattice(_floor, _en, _eorg, _ecell, cx, cz))
 	out[3] = o[O_MA]
 	out[4] = o[O_MS]
+	out[5] = o[O_ROUGH]
+	if pool_lean > 0.0:
+		out[2] = _pool_ground(cx, cz, out[5])
 	return out
+
+
+## The ground a pool is laid into (`pool_lean`): `_height`'s without landforms, as the great water has shaped it.
+func _pool_ground(x: float, z: float, rough: float) -> float:
+	var meso := _fb(x * 0.0071 + 41.0, z * 0.0071 - 23.0, 3, 211) - 0.5
+	var med := _fb(x * 0.019 + 7.4, z * 0.019 - 5.2, 3, 229) - 0.5
+	var fine := _fb(x * 0.048 - 1.8, z * 0.048 + 9.1, 2, 253) - 0.5
+	var g := _elev(x, z) + rough * (meso * 6.0 + med * 2.4) + fine * 0.35
+	if not _floor.is_empty():
+		g = maxf(g, _lattice(_floor, _en, _eorg, _ecell, x, z))
+	if not _gw.is_empty():
+		var gf := PackedFloat64Array()
+		gf.resize(GreatWater.T_N)
+		var ge := GreatWater.edge(_gw, _gwt, x, z, gf)
+		if ge < GreatWater.NEAR_M:
+			g = GreatWater.shape(_gw, gf, g, ge, _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601), _vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed_val + 603), 1.0)
+	return g
+
+
+func _sea_near(x: float, z: float, m: float) -> bool:
+	if _gw.is_empty():
+		return false
+	var gf := PackedFloat64Array()
+	gf.resize(GreatWater.T_N)
+	return GreatWater.edge(_gw, _gwt, x, z, gf) < m
 
 
 ## Has the ground at a point changed since the country had shape `v`? Every change of shape says here where; one that says nothing
@@ -2802,7 +2857,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 			if edge < BANK_M:
 				var bed := level - depth
 				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5 - bar, BANK_M - bar, edge)
-	if lf_on:
+	if lf_on and pool_lean <= 0.0:
 		h = _basins(x, z, h, o)
 	if ge < GreatWater.NEAR_M:
 		var n1 := _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601)
@@ -2816,6 +2871,8 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		o[O_DRY] = o[O_DRY] + (3.0 - o[O_DRY]) * strand
 		if ge > 0.0:                          # bare rock on a cliff's edge, scree on a fjord's fans
 			o[O_ROCK] = o[O_ROCK] + (1.0 - o[O_ROCK]) * (gf[GreatWater.T_CLIFF] * (1.0 - _ss(14.0, 30.0, ge)) + 0.6 * gf[GreatWater.T_FJORD] * GreatWater.scree(n1) * (1.0 - _ss(26.0, 46.0, ge)))
+	if lf_on and pool_lean > 0.0:
+		h = _basins(x, z, h, o)
 	if t < 1.0:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
 		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a

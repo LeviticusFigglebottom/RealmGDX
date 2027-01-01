@@ -40,6 +40,7 @@ inline double hash2(int64_t ix, int64_t iz, int64_t s) {
 
 constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0,
 		WALL_M = 72.0, CRAG_ALONG0 = 90.0, CRAG_ALONG1 = 220.0, CRAG_M = 55.0, BENCH_M = 27.0;
+constexpr double POOL_LEAST_M = 2.0, POOL_BANK = 0.6, POOL_SEA_M = 110.0;
 constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
@@ -58,6 +59,7 @@ inline double mind(double a, double b) { return a < b ? a : b; }
 void RegionDesignKernel::setup(const Dictionary &p) {
 	seed = p["seed"];
 	broken = (bool)p.get("broken", true);
+	lean = (double)p.get("pool_lean", 0.0);
 	half = p["half"]; skirt = p["skirt"]; depth = p["depth"];
 	el = p["el"]; en = p["en"]; ecell = p["ecell"]; eorg = p["eorg"];
 	bio = p["bio"]; bn = p["bn"]; bcell = p["bcell"]; borg = p["borg"]; bk = p["bk"]; bparam = p["bparam"];
@@ -527,7 +529,8 @@ double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double 
 	}
 }
 
-void RegionDesignKernel::pool_centre(double cx, double cz, double out[5]) const {
+void RegionDesignKernel::pool_centre(double cx, double cz, double out[6]) const {
+	out[5] = 0.0;
 	out[0] = 0.0;
 	out[1] = 0.0;
 	out[2] = 0.0;
@@ -556,6 +559,23 @@ void RegionDesignKernel::pool_centre(double cx, double cz, double out[5]) const 
 	if (floor_.size() > 0) out[2] = maxd(out[2], lattice(floor_.ptr(), en, eorg, ecell, cx, cz));
 	out[3] = o.ma;
 	out[4] = o.ms;
+	out[5] = o.rough;
+	if (lean > 0.0) out[2] = pool_ground(cx, cz, out[5]);
+}
+
+// RegionDesign._pool_ground: the ground a pool is laid into, as the great water has shaped it.
+double RegionDesignKernel::pool_ground(double x, double z, double rough) const {
+	double meso = fb(x * 0.0071 + 41.0, z * 0.0071 - 23.0, 3, 211) - 0.5;
+	double med = fb(x * 0.019 + 7.4, z * 0.019 - 5.2, 3, 229) - 0.5;
+	double fine = fb(x * 0.048 - 1.8, z * 0.048 + 9.1, 2, 253) - 0.5;
+	double g = elev(x, z) + rough * (meso * 6.0 + med * 2.4) + fine * 0.35;
+	if (floor_.size() > 0) g = maxd(g, lattice(floor_.ptr(), en, eorg, ecell, x, z));
+	if (gw.size() > 0) {
+		double gf[7];
+		double ge = gw_edge(x, z, gf);
+		if (ge < GW_NEAR_M) g = gw_shape(gf, g, ge, vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed + 601), vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed + 603), 1.0);
+	}
+	return g;
 }
 
 double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
@@ -599,8 +619,9 @@ double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
 			double md2 = qx * qx + qz * qz;
 			double mbx = maxd(std::fabs(mx) - HALF_B, 0.0), mbz = maxd(std::fabs(mz) - HALF_B, 0.0);
 			if (md2 < mlim * mlim && std::fabs(mx) <= half - 160.0 && std::fabs(mz) <= half - 160.0 && mbx * mbx + mbz * mbz >= BLEND_MAX_M * BLEND_MAX_M) {
-				double mcen[5];
+				double mcen[6];
 				pool_centre(mx, mz, mcen);
+				if (lean > 0.0 && great_edge(mx, mz) < POOL_SEA_M + mlim) mcen[3] = 0.0;
 				if (mcen[3] > mg) {
 					double mrim = K[K_POOL_RIM];
 					double mrad = mcen[4] / mcen[3];
@@ -610,6 +631,7 @@ double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
 					double mlv = std::floor(mcen[2] * 4.0) * 0.25;
 					double mr = std::sqrt(md2);
 					if (mr < mro + mrim * 2.0) in_mire = true;
+					if (in_mire && lean > 0.0 && mr >= mre) h = mind(h, mlv + 0.25 + (mr - mre) * POOL_BANK);
 					if (mr < mre) {
 						double isl = vnoise(x * 0.11 + 5.1, z * 0.11 - 2.3, seed + 519) * 0.7 + vnoise(x * 0.31 - 1.4, z * 0.31 + 6.6, seed + 521) * 0.3;
 						double th = K[K_MIRE_ISLE];
@@ -648,16 +670,29 @@ double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
 	if (std::fabs(cx) > half - 160.0 || std::fabs(cz) > half - 160.0) return h;
 	double cbx = maxd(std::fabs(cx) - HALF_B, 0.0), cbz = maxd(std::fabs(cz) - HALF_B, 0.0);
 	if (cbx * cbx + cbz * cbz < BLEND_MAX_M * BLEND_MAX_M) return h;
-	double c[5];
+	double c[6];
 	pool_centre(cx, cz, c);
 	if (c[0] * (0.3 + 1.4 * vnoise(cx * 0.011 + 1.7, cz * 0.011 - 4.2, seed + 501)) <= gate) return h;
 	double rim = K[K_POOL_RIM];
 	double rad2 = c[1] / c[0] * (0.55 + 0.7 * hash2(ii, jj, seed + 503));
 	if (rad2 * 1.25 > lim - rim * 2.0) rad2 = (lim - rim * 2.0) / 1.25;
+	if (lean > 0.0) {
+		if (great_edge(cx, cz) < POOL_SEA_M + lim) return h;
+		double q = rad2 * 1.25 + rim;
+		double off = std::fabs(pool_ground(cx - q, cz, c[5]) - c[2]);
+		off = maxd(off, std::fabs(pool_ground(cx + q, cz, c[5]) - c[2]));
+		off = maxd(off, std::fabs(pool_ground(cx, cz - q, c[5]) - c[2]));
+		off = maxd(off, std::fabs(pool_ground(cx, cz + q, c[5]) - c[2]));
+		if (off > lean) {
+			rad2 = rad2 * (lean / off);
+			if (rad2 < POOL_LEAST_M) return h;
+		}
+	}
 	double ro2 = rad2 * 1.25;
 	double re2 = rad2 * (0.75 + 0.5 * vnoise(x * 0.23 + 2.2, z * 0.23 - 6.1, seed + 505));
 	double lv2 = std::floor(c[2] * 4.0) * 0.25;
 	double r2 = std::sqrt(pd2);
+	if (lean > 0.0 && r2 >= re2 && r2 < ro2 + rim * 2.0) h = mind(h, lv2 + 0.25 + (r2 - re2) * POOL_BANK);
 	if (r2 < re2) {
 		double bot2 = lv2 - K[K_POOL_DEPTH] * (1.0 - ss(0.3, 1.0, r2 / re2));
 		if (h > bot2) h = bot2;
@@ -773,7 +808,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 			}
 		}
 	}
-	if (lf_on) h = basins(x, z, h, o);
+	if (lf_on && lean <= 0.0) h = basins(x, z, h, o);
 	if (ge < GW_NEAR_M) {
 		const double lv = (double)gw.ptr()[G_LEVEL];
 		const double n1 = vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed + 601);
@@ -784,6 +819,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		o.dry = o.dry + (3.0 - o.dry) * strand;
 		if (ge > 0.0) o.rock = o.rock + (1.0 - o.rock) * (gf[T_CLIFF] * (1.0 - ss(14.0, 30.0, ge)) + 0.6 * gf[T_FJORD] * (1.0 - ss(0.26, 0.36, n1)) * (1.0 - ss(26.0, 46.0, ge)));
 	}
+	if (lf_on && lean > 0.0) h = basins(x, z, h, o);
 	if (t < 1.0) {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
@@ -874,5 +910,6 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
 	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
 	ClassDB::bind_method(D_METHOD("great_edge", "x", "z"), &RegionDesignKernel::great_edge);
+	ClassDB::bind_method(D_METHOD("pool_lean"), &RegionDesignKernel::pool_lean);
 	ClassDB::bind_method(D_METHOD("height_values", "x", "z"), &RegionDesignKernel::height_values);
 }

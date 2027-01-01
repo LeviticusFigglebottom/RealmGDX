@@ -39,6 +39,7 @@ class RegionDesignKernel : public RefCounted {
 	PackedFloat64Array gtab;
 	int gnt = 1, fn = 1;
 	bool broken = true;               // RegionDesign.broken_sides
+	double lean = 0.0;                // RegionDesign.pool_lean
 	double gstep = 16, forg = 0, fcell = 40, foot_max = 300;
 
 protected:
@@ -64,7 +65,8 @@ public:
 	double rise(double x, double z) const;
 	double lf_shape(int q, double x, double z, double a, double sc) const;
 	double basins(double x, double z, double h, Out &o) const;
-	void pool_centre(double cx, double cz, double out[5]) const;
+	void pool_centre(double cx, double cz, double out[6]) const;
+	double pool_ground(double x, double z, double rough) const;
 	double level_f(double s) const;
 	double gw_edge(double x, double z, double form[7]) const;
 	double gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const;
@@ -77,6 +79,7 @@ public:
 	PackedFloat64Array node_values(double x, double z) const;
 	double height_at(double x, double z) const;
 	double great_edge(double x, double z) const;
+	double pool_lean() const { return lean; }
 	PackedFloat64Array height_values(double x, double z) const;
 };
 
