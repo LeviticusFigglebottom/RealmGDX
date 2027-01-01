@@ -1,6 +1,6 @@
-# Result 0101_094945_people-p5-house_gt9 (part, 1 to come, by GT9)
+# Result 0101_094945_people-p5-house_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-people-p5 @ b55b5ee0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 3
+- **1 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -22,6 +22,7 @@ The eight DEATH rows and "the heir, the lineage, the children and the pet" are t
 | test_n_family_e2e | b55b5ee0 | **FAIL** rc=11 | 453 | 6.6 | 0 |
 | test_talk_menu | b55b5ee0 | **FAIL** rc=1 | 473 | 6.5 | 3 |
 | test_n_family_unit | b55b5ee0 | pass | 112 | 4.9 | 0 |
+| test_n_family_e2e_gt9 (probe_what_she_offers) | b55b5ee0 | **FAIL** rc=1 | 180 | 5.3 | 0 |
 
 **test_n_family** @ b55b5ee0 (rc=-2, 0 s)
 ```
@@ -51,4 +52,23 @@ SCRIPT ERROR: Invalid access to property or key 'role' on a base object of type 
   [FAIL] MU21 :: whoever is married finds his own house on the first page; planted: behind another -- [["hook:turn_in", "horse:x", "flagon:room", "family:household", "menu:questions", "farewell"], ["hook:turn_in", "horse:x", "flagon:room", "family:household", "farewell"], ["hook:turn_in", "horse:x", "flagon:room", "family:household", "menu:questions", "farewell"], ["hook:turn_in", "horse:x", "flagon:room", "farewell"]]
 TALK MENU: FAIL (51 checks, 1 failed; 116 talks, 1456 pages, 18 rows at most)
 SUMMARY 0/0
+```
+
+**test_n_family_e2e_gt9 (probe_what_she_offers)** @ b55b5ee0 (rc=1, 180 s)
+```
+  [FAIL] CHILD :: the spouse's talk has the family's row
+```
+
+test_n_family_e2e_gt9 (probe_what_she_offers) @ b55b5ee0, lines asked for:
+```
+  [PASS] CHILD :: a child is born over the nights -- nights=2
+  [PASS] CHILD :: the child is the heir
+  [PASS] CHILD :: the child is one of the town's people, the player's kin
+  [FAIL] CHILD :: the spouse's talk has the family's row
+GT9 hour ? key odile_vane lines [{ "who": 72057594037927945, "text": "Stand in the light. Yes. Maren. I taught you your letters, and you held the pen like a spade.", "kind": "scene" }, { "who": 72057594037927945, "text": "You can do something for me with them. My eyes are going, and the board at the granary has my name on it for sacks I never had. Would you read it, and tell me the number?", "kind": "scene" }]
+GT9 menu ["scene:row:accept=I\'ll read it for you.", "scene:row:refuse=Ask somebody else.", "scene:row:vow=I made a promise at a grave.", "farewell=Goodbye."]
+GT9 scene past_teacher
+GT9 ctx { "slot": 0, "npc": 72057594037927945, "key": "odile_vane", "place": "belorgard", "place_name": "Belorgard", "svc": <RefCounted#-9223370221392223258>, "pid": 72057594037927959, "trade": "priest", "world": LivingValley:<Node3D#1618548368185>, "rec": {  }, "folk": [{ "key": "wilkin", "name": "Wilkin", "pos": (8196.281, 2.51875, -0.21875), "role": "", "age": "adult", "activity": "", "placed": true, "reach": 2.5 }, { "key": "orin_forge", "name": "Orin Hartley", "pos": (23.50864, 3.0, 14.11679), "role": "blacksmith", "age": "adult", "activity": "lighting_forge" }, { "key": "tessa_road", "name": "Tessa Merrow", "pos": (22.4, 2.75, -20.6), "role": "merchant", "age": "adult", "activity": "loading_cart" }, { "key": "wendel_marsh", "name": "Wendel Marsh", "pos": (136.5888, 6.670375, 44.0), "role": "farmer", "age": "elder", "activity": "farmer_rows" }, { "key": "harl_tenpenny", "name": "Harl Tenpenny", "pos": (18.6, 2.972222, -20.4), "role": "merchant", "age": "adult", "activity": "hitching_mule" }, { "key": "odile_vane", "name": "Odile Vane", "pos": (88.0, 3.51493, -13.6), "role": "priest", "age": "adult", "activity": "kneeling_prayer" }, { "key": "ser_aldric", "name": "Ser Aldric", "pos": (35.5, 2.75, 16.0), "role": "noble", "age": "adult", "activity": "drilling_alone" }, { "key": "torwald_reed", "name": "Torwald Reed", "pos": (-9.618815, 3.25, -18.66621), "role": "guard", "age": "adult", "activity": "watch_patrol" }, { "key": "garren_pike", "name": "Garren Pike", "pos": (20.24432, 2.
+GT9 book { "schema_version": 1, "names": { "Bed": { "how": "read", "by": "", "day": 36196, "seq": 1 }, "Flagon": { "how": "read", "by": "", "day": 36196, "seq": 2 }, "Night": { "how": "read", "by": "", "day": 36196, "seq": 3 }, "Odile": { "how": "read", "by": "", "day": 36196, "seq": 4 }, "Sister": { "how": "read", "by": "", "day": 36196, "seq": 5 }, "Sunken": { "how": "read", "by": "", "day": 36196, "seq": 6 }, "Vane": { "how": "read", "by": "", "day": 36196, "seq": 7 }, "Orin": { "how": "met", "by": "", "day": 36196, "seq": 8 }, "Hartley": { "how": "met", "by": "", "day": 36196, "seq": 9 }, "Belorgard": { "how": "met", "by": "", "day": 36196, "seq": 10 }, "Caelenwyn": { "how": "told", "by": "Orin Hartley", "day": 36196, "seq": 11 }, "Empire": { "how": "told", "by": "Orin Hartley", "day": 36196, "seq": 12 }, "Farewell": { "how": "told", "by": "Orin Hartley", "day": 36196, "seq": 13 }, "Edyth": { "how": "told", "by": "Odile Vane", "day": 36196, "seq": 14 }, "Matron": { "how": "told", "by": "Odile Vane", "day": 36196, "seq": 15 }, "Oh": { "how": "told", "by": "Odile Vane", "day": 36196, "seq": 16 }, "Marta": { "how": "met", "by": "", "day": 36196, "seq": 17 }, "Quillfeather": { "how": "met", "by": "", "day": 36196, "seq": 18 }, "No": { "how": "told", "by": "Marta Quillfeather", "day": 36196, "seq": 19 }, "Wagon": { "how": "read", "by": "", "day": 36197, "seq": 20 }, "Wilkin": { "how": "read", "by": "", "day": 36197, "seq": 21 }, "Yes": { "how": "told", "by": "Odile Vane", "day": 36197, "seq": 22 }, "Maren": { "how": "told", "by": "Odile Vane", "day": 36200, "seq": 23 } }, "asked": {  }, "said": { "belorgard|odile_vane": { "greeted": 36200, "2459182400": 36200, "2311395657": 36200 } }, "kept": { "belorgard|odile_vane": [{ "kind": "matters", "day": 36197, "rank": 24, "lines": [{ "text": "If you want peace, don\'t mention the guild seat near Orin. Or Marta. Or Lyra.", "kind": "matters", "feel": "" }] }] }, "turn": { "first|commoner": 14, "again|commoner": 3, "first|commoner|pious": 6, "known|priest": 2 }, "log": { "orient_bed": 2857893121, "orient_wilkin": 3783494857 }, "tries": {  }, "stood": { "belorgard|orin_forge": "nobody", "belorgard|odile_vane": "nobody" }, "lately": [4125318192, 364884838, 1192742931, 9313004, 4261540814, 2604748705, 2725278928, 1529216092, 843431431, 1004303792, 1293301099], "seq": 23, "today": 36200, "sets": [["Bed", "Flagon", "Night", "Odile", "Sister", "Sunken", "Vane"], ["Caelenwyn", "Empire"], ["Edyth", "Matron"], ["Marta", "No"], ["Marta
+  [PASS] CHILD :: and names the heir
 ```
