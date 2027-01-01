@@ -1,4 +1,4 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 10 to come, 09:30 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 10 to come, 09:34 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_db_lord_why, test_howe_rumour, test_rumours_journey, test_second_mouth_walked, test_site_second_mouth, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
