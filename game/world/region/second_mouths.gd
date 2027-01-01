@@ -7,6 +7,7 @@ extends RefCounted
 ## Planned by RegionSites.plan after houses, roads and set pieces, before the wild places, which keep off it as trees and rocks do.
 
 const F := preload("res://world/region/region_page_field.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const HOLE_M: Array[float] = [16.0, 20.0, 25.0, 30.0, 36.0]                          # from the mouth's gate, behind its body
 const SHAFT_M: Array[float] = [42.0, 50.0, 60.0, 75.0, 90.0, 110.0, 130.0, 150.0]
 const AROUND := 24
