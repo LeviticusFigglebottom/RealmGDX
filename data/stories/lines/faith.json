@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "faith",
+  "scale": 1,
   "title": "The Faith",
   "summary": "A hungry town, a full granary, and a barefoot saint handing out bread from a basket that never empties. Whether it is a miracle is never settled; who eats is.",
   "lead": {"priority": 50},

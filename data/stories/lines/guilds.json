@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "guilds",
+  "scale": 1,
   "title": "The Guilds and the Knife",
   "summary": "Money, crime and who really runs {home}: the guild and the Knife turn out to be one purse, and the reeve is paid by both.",
   "lead": {"priority": 45},
