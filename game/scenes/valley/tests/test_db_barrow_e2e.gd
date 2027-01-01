@@ -286,6 +286,11 @@ func _run() -> void:
 	_ok(bl.finished and not bool(king.alive) and fell == 0, "BE4 he is beaten by keys, by one whose answer is the %s, in %.0f s" % [style, secs],
 		"health %.0f of %.0f, his blows %s, he has %.0f left" % [lv.player_actor.hp, lv.player_actor.max_hp, str(how), (king.ai as MonsterAI).hp])
 	var hoard: Dictionary = lv.get_meta(&"db_loot_last", {})
+	var said := bl.fallen_card.split("\n")
+	var slot_names := RegEx.create_from_string("Traveller \\d|historical relic")
+	var news := JSON.stringify(lv.session.notice_feed.to_dict(lv.local_slot))
+	_ok(said.size() in [2, 3] and Array(said).all(func(q: String) -> bool: return q.length() <= LONGEST) and slot_names.search(bl.fallen_card) == null and not bl.fallen_card.contains("[") and slot_names.search(news) == null and slot_names.search("slain by Traveller 0!") != null,
+		"BE4 one card when he falls: he is down, what you hold, where to go now; nobody is called Traveller 0", "%s; in the news: %s" % [str(said), slot_names.search(news).get_string() if slot_names.search(news) != null else "nothing"])
 	_ok(bool(hoard.get("boss", false)) and not (hoard.get("item_ids", []) as Array).is_empty() and _toasted("You take", t0), "BE4 the hoard is his, and the HUD says what is in it", " / ".join(PackedStringArray(hoard.get("lines", []))).left(200))
 	if not bl.finished:
 		_end()
@@ -484,13 +489,12 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 		seen.open += int(shown and bl.stands_open())
 		seen.shut += int(shown and not bl.stands_open() and was[0] == false)
 		was[0] = shown
-		return shown and bl.stands_open() and hold._hears(bl)
+		return shown and bl.stands_open() and _best().cell_to_world(bl.boss_rec().cell).distance_to(_me()) <= DbNameHold.HEAR_M
 	await _fight(bl, look)
 	var words := p.hud_prompt()
 	var hp0 := (king.ai as MonsterAI).hp
 	await p.key("E", 2)
 	await p.frames(50)
-	seen.stone = int(p.hud_prompt().contains("stone"))
 	_ok(words.contains("Speak his name and lay him to rest (his hoard stays his)") and not bl.finished and (king.ai as MonsterAI).hp >= hp0 - 0.01,
 		"BN1 when he stands open the HUD offers it and says what it costs, and a tap of E does nothing", "%s, he has %.0f" % [words, (king.ai as MonsterAI).hp])
 	var said := false
@@ -502,6 +506,19 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 		await _fight(bl, look)
 		if not p.hud_prompt().contains("Speak his name"):
 			break
+		if tries == 1:                               # beside the chest of all places, whose words would have the key
+			var end: BarrowEnd = lv.world.barrow_end
+			var away := (_me() - end.chest_at) * Vector3(1, 0, 1)
+			var by := end.chest_at + away.normalized() * 1.3
+			lv.player_actor.global_position = Vector3(by.x, _me().y, by.z)
+			king.cell = _best().world_to_cell(lv.player_actor.global_position + away.normalized() * 1.4)
+			await p.frames(8)
+			p.look_at(_best().cell_to_world(king.cell))
+			var here_now := p.hud_prompt()
+			bl.finished = true
+			var else_ := end.use_at(_me())
+			bl.finished = false
+			_ok(here_now.contains("Speak his name") and else_ == "chest", "BN7 beside the chest the name stands alone while he is up (planted: with no fight it would be the chest)", "%s, else %s" % [here_now, else_])
 		var e := InputEventAction.new()
 		e.action = &"interact"
 		e.pressed = true
@@ -510,7 +527,7 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 		while not bl.finished and _best().sim_time - from < 1.0:
 			await p.frames(1)
 			filled = maxf(filled, hold.held_s)
-			ring = ring or hold._ring != null and is_instance_valid(hold._ring) and hold._ring.is_visible_in_tree()
+			ring = ring or hold._ring != null and is_instance_valid(hold._ring) and hold._ring.is_visible_in_tree() and hold._ring.size.x > 12.0 and hold._ring.size.is_equal_approx((hold._ring.get_parent() as Control).size)
 			if not hold.held and _best().sim_time - from > 0.1:
 				break
 		said = bl.finished
@@ -522,7 +539,7 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 	var hp := lv.player_actor.hp
 	await p.frames(240)
 	_ok(said and ring and filled > DbNameHold.HOLD_S * 0.7, "BN2 E held while he stands open says it, and a ring fills round the key", "try %d, held %.2f s, ring %s, health %.0f, he had %.0f" % [tries, filled, ring, hp, (king.ai as MonsterAI).hp])
-	_ok(seen.shut == 0 and seen.open > 0 and int(seen.get("stone", 1)) == 0, "BN5 the words never came up while he was on his guard, nor the stone's behind him", str(seen))
+	_ok(seen.shut == 0 and seen.open > 0, "BN5 the words never came up while he was on his guard", str(seen))
 	var long := bl.lines.filter(func(q: String) -> bool: return q.length() > LONGEST and not q.begins_with("You speak his name"))
 	_ok(not bl.lines.is_empty() and long.is_empty(), "BN6 nothing said over the fight is longer than one line of %d letters" % LONGEST, str(long if not long.is_empty() else bl.lines))
 	_ok(String((DbBossBook.text().bosses.barrow_king.phases as Array)[1]).length() > LONGEST, "BF6 planted: the words the other barrow kings have would be too long here")

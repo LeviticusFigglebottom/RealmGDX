@@ -23,6 +23,7 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const WAIT_MS := 300000
 const MAX_NIGHTS := 12
+const TAKEN_NIGHTS := 40          # three places draw lots among taken, looted, held and quiet: in twelve nights it may fall on none (1 January: looted, guarded, looted)
 
 var _passed := 0
 var _failed := 0
@@ -302,7 +303,7 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	_ok("AR8", "the other mouths' sites cleared by the mouth's key and the CommandBus (%d, at most 3)" % by_slot.size(), by_slot.size() >= 1)
 	var taken := -1
 	var nights := 0
-	while taken < 0 and nights < MAX_NIGHTS:
+	while taken < 0 and nights < TAKEN_NIGHTS:
 		lv.action_rest_tavern()
 		nights += 1
 		await _frames(4)
