@@ -1,6 +1,6 @@
-# Result idle_0101_2b-cures_gt4 (part, 18:12 UTC, 6 to come)
+# Result idle_0101_2b-cures_gt4 (part, 18:15 UTC, 5 to come)
 - branch: claude/cloud-gt4-2b-cures; run on cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 6 pass, 0 not green; SCRIPT ERROR 0
+- 7 pass, 0 not green; SCRIPT ERROR 0
 
 **An offer for MQ and Z: MQ's 2b (b10f8c60aa) with its three cures on it, on claude/cloud-gt4-2b-cures, 63c80351bd, two commits, nothing else changed.** Not asked for by anybody; take it, or the lines, or leave it.
 1. 98bd7d43ce: MQ's own 6c2de967aa picked onto 2b (GL0: who goes his own way hears of the villages at once; in test_hamlet_board MQ's newer HO1 taken whole).
@@ -16,5 +16,6 @@
 | test_hamlet_board | - | PASS | 1109 | 6.1 | 0 | - | cures |
 | test_hamlet_book | - | PASS | 298 | 3.6 | 0 | - | cures |
 | test_free_goal | - | PASS | 487 | 6.4 | 0 | 2 | cures |
+| test_every_script_loads | - | PASS | 176 | 3.5 | 0 | - | cures |
 
-To come: test_errands_walked, test_every_script_loads, test_stories_journey, test_story_play_war, test_quest_where, test_card_words
+To come: test_errands_walked, test_stories_journey, test_story_play_war, test_quest_where, test_card_words
