@@ -86,9 +86,12 @@ def one(sid):
         if "tucked" in d:
             d["clips"]["rest"]["pose"].update(d.pop("tucked"))       # how it lays its own neck when it sleeps
         return mk.dump(d)
+    import lord_event_clips
     import tuck                                           # a great one: nothing that hangs on it goes into the floor, and how far it reaches
     tuck.dress(d)
     d = tuck.clear_fall(falls.dress(d))
+    if "glide" in d["clips"]:
+        lord_event_clips.leap(d)
     if "strike2" in d["clips"]:
         d["reach"] = tuck.reaches(d)
         d["needs"] = tuck.needs(d)

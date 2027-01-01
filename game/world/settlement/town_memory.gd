@@ -142,6 +142,15 @@ func knows(slot: int, sid: int, who: String) -> int:
 	return out
 
 
+## How often `who` has had to do with him in good part: talks, trades, a drink, a lesson, a bed.
+func times(slot: int, sid: int, who: String) -> int:
+	var n := 0
+	var kinds: Dictionary = town(slot, sid).get(who, {})
+	for kind: String in ["met", "bought", "sold", "slept", "drank", "taught", "helped"]:
+		n += int((kinds.get(kind, [0]) as Array)[0])
+	return n
+
+
 ## Whether `who` has asked his name: over a drink, a lesson, a bed.
 func has_name(slot: int, sid: int, who: String) -> bool:
 	var mind: Dictionary = town(slot, sid).get(who, {})

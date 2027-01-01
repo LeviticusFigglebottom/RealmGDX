@@ -179,19 +179,48 @@ func _doors() -> void:
 		asked.append(bid)
 		return bid != "empty"
 	b.life = WildArts.round_of_doors.bind(b)
+	b.door_shut = func(_bid: String) -> bool: return true
 	var knocked: Array = []
+	var when: Array = []
+	b.warned.connect(func(_sp: String, _at: Vector3, how: String) -> void: when.append([how, b.sim_time]))
 	_go(b, 230.0, AT + Vector3(0, 0, -200))
 	for r: Array in _said:
 		if r[0] == "knock":
 			knocked.append((r[1] as Vector3) - AT)
 	_ok(knocked.size() >= 2 and absf((knocked[0] as Vector3).x - 37.0) < 0.8 and absf((knocked[1] as Vector3).x - 47.0) < 0.8, "WA3 he goes to the doors and knocks once at each, round the house too: %s" % str(knocked))
+	_ok(b.up_near(b.cell_to_world(rec.cell) + Vector3(20, 0, 0), 25.0) and not b.up_near(b.cell_to_world(rec.cell) + Vector3(30, 0, 0), 25.0), "WA3 who walks his round is at hand for whoever asks within 25 m")
+	rec.alive = false
+	_ok(not b.up_near(b.cell_to_world(rec.cell), 25.0), "WA3 planted: a dead one is not")
+	rec.alive = true
+	var over := INF
+	for i in range(1, when.size()):
+		if when[i][0] == "dog" and when[i - 1][0] == "knock":
+			over = minf(over, float(when[i][1]) - float(when[i - 1][1]))
+	_ok(over > 4.0 and over < INF, "WA3 no dog whines over his knock: %.1f s between at the least" % over)
 	_ok(asked.has("empty") and not knocked.any(func(p: Vector3) -> bool: return p.z > 10.0), "WA3 where nobody is in he does not knock")
 	b.by_day = true
 	_go(b, 150.0, AT + Vector3(0, 0, -200))
 	_ok(Vector3(rec.cell).distance_to(home) * b.S < 1.0 and String(rec.get("doing", "")) == "rest", "WA3 by day he lies at home")
 	_go(b, 60.0, AT + Vector3(0, 0, -200))
 	_ok(_said.filter(func(r: Array) -> bool: return r[0] == "knock").size() == knocked.size(), "WA3 and knocks no more")
+	_ok(not b.up_near(b.cell_to_world(rec.cell), 25.0), "WA3 who lies at home by day is not at hand")
 	_wild.send_away(b)
+	# a door that stands open, and one nobody can tell about (as it is until the houses say so): he comes, the dog whines, nobody knocks
+	for how: String in ["open", "unknown"]:
+		_said.clear()
+		var o := _band("vrykolakas", 1, 31)
+		o.by_day = false
+		o.reach_m = 100.0
+		o.stops = [[AT + Vector3(37, 0, 0), AT + Vector3(38, 0, 0), "a"]]
+		o.life = WildArts.round_of_doors.bind(o)
+		if how == "open":
+			o.door_shut = func(_bid: String) -> bool: return false
+		var near := INF
+		for i in 9:
+			_go(o, 10.0, AT + Vector3(0, 0, -200))
+			near = minf(near, o.cell_to_world(o.occupants[0].cell).distance_to(AT + Vector3(37, 0, 0)))
+		_ok(_count("knock") == 0 and _count("dog") >= 1 and near < 30.0, "WA3 no knock at a door that is %s (%d dogs, nearest %.1f m)" % [how, _count("dog"), near])
+		_wild.send_away(o)
 
 
 func _water() -> void:
@@ -242,7 +271,24 @@ func _of_fire() -> void:
 	_ok(first.contains("fire") and first.contains("torch") and told[0] == 40 and told[1] == 0, "WA15 whoever tells of him tells of the fire, and truly (%d of 40; planted, without it: %d)" % told)
 	var land := FlatLand.new()
 	var burnt := GraveDress.lay_out(land, AT, 0.0, 7).filter(func(q: Array) -> bool: return (q[1] as Color).get_luminance() < 0.112)
-	_ok(burnt.size() > 60, "WA15 burnt grass and burnt-out torches lie about his grave (%d pieces)" % burnt.size())
+	_ok(burnt.size() >= 8, "WA15 burnt-out torches stand about his grave (%d pieces)" % burnt.size())
+	var cols := GraveDress.columns(AT, 0.0)
+	var buf := PackedFloat32Array()
+	for c: Vector2i in cols:
+		for n: float in [0.05, 0.9]:
+			buf.append_array([1, 0, 0, (c.x + 0.5) * 0.25, 0, 1, 0, 0, 0, 0, 1, (c.y + 0.5) * 0.25, 0.1, 0.2, 0.05, n])
+	var left := GroundCarpet.charred(buf, 16, cols, true)
+	var mid := [0, 0.0, 0.0]
+	var rim := [0, 0.0, 0.0]
+	for o in range(0, left.size(), 16):
+		var d := float(cols[Vector2i(floori(left[o + 3] * 4.0), floori(left[o + 11] * 4.0))])
+		var of: Array = mid if d < 0.4 else rim if d > 0.9 else []
+		if not of.is_empty():
+			of[0] += 1
+			of[1] += left[o + 5]
+			of[2] += left[o + 13]
+	_ok(cols.size() > 100 and left.size() < buf.size() and mid[0] > 0 and rim[0] > 0 and mid[1] / mid[0] < 0.5 and rim[1] / rim[0] > 0.7 and mid[2] / mid[0] < 0.03 and rim[2] / rim[0] > 0.12
+		and GroundCarpet.charred(buf, 16, {}, true).size() == buf.size(), "WA15 the grass there is thin, short and black, and green again outward (%d columns; middle %s, edge %s)" % [cols.size(), mid, rim])
 	land.free()
 
 
@@ -262,7 +308,7 @@ func _told() -> void:
 
 ## WA14: from the call to the line on the screen, by the way the game itself takes.
 func _read_on_screen() -> void:
-	var prefs := ClientPrefsStore.new(false)
+	var prefs := ClientPrefsStore.new(true)
 	prefs.set_pref(0, "accessibility.bark_captions", true)
 	var bank := SoundBank.new()
 	root.add_child(bank)
@@ -410,6 +456,7 @@ func _torch() -> void:
 	var b := _band("vrykolakas", 1, 71)
 	b.by_day = true
 	b.life = WildArts.round_of_doors.bind(b)
+	b.door_shut = func(_bid: String) -> bool: return true
 	_go(b, 30.0, AT + Vector3(0, 0, -200))
 	var rec: Dictionary = b.occupants[0]
 	var by := b.cell_to_world(rec.cell) + Vector3(0, 0, 1.2)
@@ -482,6 +529,7 @@ func _at_night(key: int, art := true) -> Array:
 	b.by_day = false
 	b.stops = [[AT + Vector3(20, 0, 0), AT + Vector3(21, 0, 0), "a"]]
 	b.life = WildArts.round_of_doors.bind(b)
+	b.door_shut = func(_bid: String) -> bool: return true
 	b.arts = b.arts.duplicate()
 	if not art:
 		b.arts.erase("grave")

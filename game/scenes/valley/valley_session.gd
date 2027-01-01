@@ -82,6 +82,8 @@ var home_land_seed: int = HOME_LAND
 var country_rev: int = RegionSwitch.for_new()
 ## Which rooms its houses have (RoomsSwitch): the same way.
 var rooms_rev: int = RoomsSwitch.for_new()
+## The save just read had the loft where the rooms over the taproom are now: true until its hero and his things are set down.
+var loft_gone := false
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
@@ -167,6 +169,7 @@ var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var before_save := Callable()              # set by the clock that runs this session
 var after_load := Callable()               # likewise: a journey was loaded into this session
+var quests_later := Callable()             # likewise: the quests of every place, in the frames that come (LivingClock.refresh_quests)
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -268,7 +271,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_wire_live_hooks()
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
-	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	OrientationLine.register(self)  # prod-quest: the first line, Wilkin's Wagon (PLYR, per slot)
 	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
@@ -758,6 +761,7 @@ func _register_session_subsystems() -> void:
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
+	SpellCraft.register(self)  # what he was taught of magic, his licence and his pouch (PLYR, spell_craft): asked for only later, a load would drop it
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)
@@ -794,6 +798,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
 	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
+	TalkScenes.register(self)  # the talks a story owns: where each stands, the rows kept (PLYR, talk_scenes)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -2628,6 +2633,29 @@ func sync_place() -> Dictionary:
 	return q_sync
 
 
+static var planted_deed_syncs_all := false      # op_lint: static ok, a planted fault for test_deed_frame: a deed words every quest of the realm at once
+
+## A deed was done at `sid`. The place he stands in and the deed's own are brought up to the minute now; every other settlement's
+## quests follow in the clock's small shares from the next frame on, as after a journey (test_quest_sync_place Q4). A captain's
+## last blow did sync_all twice in one physics step. No clock runs this session (tools, tests): all at once, as ever.
+func sync_deed(sid: int) -> Dictionary:
+	if planted_deed_syncs_all or not quests_later.is_valid():
+		return sync_all()
+	var q_sync := sync_place()
+	if sid != 0 and sid != active_settlement_id:
+		var was := quest_director.skip_settled_closed
+		quest_director.skip_settled_closed = true
+		var there := quest_director.sync(chronicle, quest_log, sid)
+		quest_director.skip_settled_closed = was
+		if quest_board != null:
+			quest_board.on_sync(there)
+		for k: String in there:
+			if there[k] is Array and q_sync.get(k) is Array:
+				(q_sync[k] as Array).append_array(there[k])
+	quests_later.call()
+	return q_sync
+
+
 func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	if chronicle == null:
 		return
@@ -2724,7 +2752,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		sid = active_settlement_id
 	var days := int(opts.get("advance_days", 3))
 	var ev_before := int(chronicle.call(&"event_count"))
-	var hash_before := String(chronicle.call(&"state_hash"))
+	var told := not bool(opts.get("caller_syncs", false))      # the fingerprints are for tools and tests, and cost 30 ms each: not in a blow's frame
+	var hash_before := String(chronicle.call(&"state_hash")) if told else ""
 	var pb_before := price_board(sid)
 	var map_before := valley_map.map_state_hash()
 
@@ -2790,7 +2819,10 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 	if days > 0:
 		chronicle.call(&"advance_days", days)
 		advance_world_days(days)
-	sync_all()
+	if not told:
+		valley_map.sync_from_chronicle(chronicle, structure_states)      # ValleyDeeds runs the Chronicle on until it has taken the deed in, and syncs then
+	else:
+		sync_deed(sid)
 
 	# Gather newly emitted Worldline events & why() causal chains.
 	var view: Object = chronicle.call(&"view")
@@ -2905,6 +2937,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					"traced": true,
 				})
 
+	var hash_after := String(chronicle.call(&"state_hash")) if told else ""
 	var rec := {
 		"ok": true,
 		"deed": deed_kind,
@@ -2914,8 +2947,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
 		"state_hash_before": hash_before,
-		"state_hash_after": String(chronicle.call(&"state_hash")),
-		"diverged": String(chronicle.call(&"state_hash")) != hash_before,
+		"state_hash_after": hash_after,
+		"diverged": hash_after != hash_before,
 		"prices_before": pb_before,
 		"prices_after": pb_after,
 		"map_hash_before": map_before,
@@ -2924,6 +2957,9 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"companion_reactions": companion_reactions,
 		"crime_record": crime_record,
 	}
+	if not told:
+		for k: String in ["state_hash_before", "state_hash_after", "diverged"]:      # not asked for: not claimed either
+			rec.erase(k)
 	if deed_kind != "none":
 		deed_history.append({
 			"deed": deed_kind,
@@ -3357,6 +3393,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
 	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
+	SpellCraft.begin_load(self)  # cloud SK: a save from before magic teaches him nothing of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
@@ -3553,6 +3590,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		lands_told = false
 		country_rev = RegionSwitch.UNSAID
 		rooms_rev = RoomsSwitch.OLD
+		loft_gone = false
 	if country_rev == RegionSwitch.UNSAID:
 		var lay := RegionLay.register(self)
 		country_rev = RegionSwitch.of_save(country_rev, lay != null and not lay.records.is_empty())
@@ -3583,6 +3621,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		var pbr := RealmRng.parse_json_safe(_valley_adapter.restored_m9_bridge_json)
 		if bool(pbr.get("ok", false)):
 			m9_spell_bridge.import_state_dict(pbr["value"])
+			for sl_k in valid_slots.keys():
+				SpellCraft.of(self).mend_from_book(int(sl_k))
 	if livelihoods != null and _valley_adapter.restored_livelihoods_json != "":
 		var pliv := RealmRng.parse_json_safe(_valley_adapter.restored_livelihoods_json)
 		if bool(pliv.get("ok", false)):
@@ -3884,6 +3924,8 @@ func record_site_dungeon_progress(
 			res = save.loot_reward(player_slot, site_id, String(arg), plan)
 		"slay":
 			res = save.slay(player_slot, site_id, String(arg), plan)
+		"slay_body":
+			res = save.slay_body(site_id, String(arg))
 		"visit_level":
 			res = save.visit_level(player_slot, site_id, int(arg))
 		"read_clue":   # cloud S: a clue, mark or lore note read (SiteLive)
@@ -3896,10 +3938,14 @@ func record_site_dungeon_progress(
 			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
 		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
 			res = save.learn_boss(player_slot, site_id, String(arg))
+		"boss_stroke":  # what this player has learnt of one of the boss's strokes (BossLessons)
+			res = save.learn_stroke(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)
 			res = save.set_boss_phase(site_id, String(arg).to_int())
+		"boss_hall":    # cloud DB: how the pieces of a lord's hall stand, and he himself when he is one of them (LordEvent)
+			res = save.set_boss_hall(site_id, String(arg))
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
 		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)
@@ -4184,7 +4230,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.country_rev = int(vs.get(RegionSwitch.KEY, RegionSwitch.UNSAID))
-		_session.rooms_rev = int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # a save from before the number
+		var had := int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # OLD: a save from before the number
+		_session.rooms_rev = RoomsSwitch.of_save(had)
+		_session.loft_gone = _session.rooms_rev != had
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))

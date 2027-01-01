@@ -181,7 +181,7 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
 - Each phase's cue (sound and look ids below) at the moment it is said; the signature wind-ups: heavy (overhead, held),
   sweep (low, wide), gaze (eyes kindle, a cone): `DbBossLive.cue` signal (kind, sound, visual).
 - Held escort: today they stand idle in the boss room; they should wait in niches or behind the walls and step out.
-- Stones (`hazards`, kind collapse: a dust column at each spot for `warn_s`, then a falling block) and fire patches.
+- Stones (`hazards`, kind collapse: a dust column at each spot for `warn_s`, then a falling block) and fire patches. **Built on 30 December as stand-ins (`BossSigns`: shadow, grit, the stone; smouldering ground, flames); until then nothing was drawn. A better look is welcome, the times stay.**
 - The ward: pale-fire anchors at `points` `anchor:i`; the record (a lectern, slate or bundle) and the survivor (a
   sitting figure) at their points; the dark (the boss room's own lights only).
 

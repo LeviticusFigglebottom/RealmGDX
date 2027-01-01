@@ -27,6 +27,7 @@ var sky := "clear"                     # the weather now (WildMonsters.sky)
 var reach_m := REACH_M                 # ground further out than this is not theirs
 var stops: Array = []                  # before which doors one that knocks stands: [stand, door, building id], the points in the world
 var at_home := Callable()              # (building id) -> bool (WildMonsters.at_home)
+var door_shut := Callable()            # (building id) -> bool (WildMonsters.door_shut)
 var within := Callable()               # (Vector3) -> String: the house he stands in, "" for none (WildMonsters.within)
 var sign_t := 0.0                      # until it gives itself away again (WildArts `sign`)
 var signs := 0
@@ -399,6 +400,22 @@ func hurt_before(by: float, slot: int) -> void:
 	ai.hp = maxf(1.0, ai.hp - by)
 	rec.hurt_by_slot = maxi(0, slot)
 	_turn_on_him()
+
+
+## Whether a beast of the wild that is up and about (it hunts, or walks its round; not one asleep, nor a dead one) is within `m` of
+## `pos`. What can wait waits then (a notice), and who has feet uses them. Asked of the lairs that stand now, a handful: cheap.
+const QUIET_M := 60.0
+static func at_hand(lv: Node, pos: Vector3, m := QUIET_M) -> bool:
+	var w: Variant = lv.get(&"world") if is_instance_valid(lv) else null
+	var wild: Variant = (w as Object).get(&"wild_monsters") if w is Object and is_instance_valid(w) else null
+	return wild is WildMonsters and is_instance_valid(wild) and (wild as WildMonsters).all().any(func(b: WildBestiary) -> bool: return b.up_near(pos, m))
+
+
+func up_near(pos: Vector3, m: float) -> bool:
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) and (bool(rec.awake) or String(rec.get("doing", "rest")) in ["walk", "stand"]) and cell_to_world(rec.cell).distance_to(pos) < m:
+			return true
+	return false
 
 
 ## Metres from `p` to the nearest of them alive (INF when none is).

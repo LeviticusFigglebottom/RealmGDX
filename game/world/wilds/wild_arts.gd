@@ -246,10 +246,11 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 			b.warned.emit(b.species, b.cell_to_world(rec.cell), "knock")
 	while int(r.i) < b.stops.size() and float(r.since) == 0.0 and b.at_home.is_valid() and not bool(b.at_home.call(String(b.stops[int(r.i)][2]))):
 		r.i = int(r.i) + 1                    # nobody is in: there he does not knock
-	if b.arts.has("grave") and not b.by_day and int(r.i) < b.stops.size() and int(r.get("whined", -1)) != int(r.i) \
+	if b.arts.has("grave") and not b.by_day and float(r.wait) <= 0.0 and float(r.due) < 0.0 and int(r.i) < b.stops.size() and int(r.get("whined", -1)) != int(r.i) \
 			and b.cell_to_world(rec.cell).distance_to(b.stops[int(r.i)][0] as Vector3) < float((b.arts.grave as Dictionary).whines_m):
 		r["whined"] = int(r.i)
 		b.warned.emit(b.species, b.stops[int(r.i)][1] as Vector3, "dog")
+		# (not while he stands at a door yet: the next house is often nearer than a dog hears, and its whine went over his knock)
 	var homeward := b.by_day or int(r.i) >= b.stops.size()
 	if float(r.wait) > 0.0 and not (b.by_day and int(r.i) < b.stops.size()):
 		r.wait = float(r.wait) - dt
@@ -267,10 +268,11 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 			rec.doing = "rest"
 			return
 		b._face(rec, b.stops[int(r.i)][1] as Vector3)
-		rec.seen_clip = "knock"
-		rec.seen_s = KNOCK_S
-		rec.seen_t = 0.0
-		r.due = KNOCK_AT
+		if b.door_shut.is_valid() and bool(b.door_shut.call(String(b.stops[int(r.i)][2]))):      # else he only stands before it a while
+			rec.seen_clip = "knock"
+			rec.seen_s = KNOCK_S
+			rec.seen_t = 0.0
+			r.due = KNOCK_AT
 		r.wait = KNOCK_S + float(k.waits_s)
 		r.i = int(r.i) + 1
 		return

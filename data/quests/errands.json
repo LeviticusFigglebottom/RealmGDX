@@ -34,7 +34,7 @@
     {
      "id": "quiet",
      "at": "rowan_ash",
-     "label": "Hand over the count and say nothing",
+     "label": "Hand over {wendel_marsh}'s count and say nothing",
      "says": "He runs a finger down the page and stops near the end. \"Hm. Good. Tell him it is in order.\" He does not sound sure.",
      "did": "You gave the clerk the count and said nothing about the oats.",
      "deed": {
@@ -54,7 +54,7 @@
     {
      "id": "tell",
      "at": "rowan_ash",
-     "label": "Hand it over and tell him to ask about the oats",
+     "label": "Hand over {wendel_marsh}'s count, and tell him to ask about the oats",
      "says": "He looks up slowly. \"He told you not to say that, I think.\" He counts some money out for you, and then he puts on his hat and goes to see the granary.",
      "did": "You told the clerk to ask about the oats.",
      "pay": 12,
@@ -73,7 +73,7 @@
    "title": "A Slate at the Flagon",
    "hook": "\"You have an honest face. Can you ask a man for money without starting a fight?\"",
    "ask": "\"{garren_pike} has a slate here as long as his arm. Eighteen, it comes to. I cannot ask him, he is the watch. You can. Or shut it some other way. I only want it wiped.\"",
-   "objective": "Get {garren_pike}'s slate at the Flagon settled: ask him for it, or pay it yourself.",
+   "objective": "Get {garren_pike}'s slate at the Flagon settled. Ask him for the money, or pay it yourself.",
    "days": 8,
    "goal": {},
    "reward": {},
@@ -132,7 +132,7 @@
     {
      "id": "name",
      "at": "odile_vane",
-     "label": "Tell her that it is {edyth_barrow}",
+     "label": "Tell her that {edyth_barrow} leaves the bread",
      "says": "\"{edyth_barrow}? But she tells everyone that she does not pray.\" {odile_vane} is quiet. \"I will not say that I know. Thank you.\"",
      "did": "You told Sister Odile who leaves the bread.",
      "pay": 10,
@@ -145,7 +145,7 @@
     {
      "id": "keep",
      "at": "odile_vane",
-     "label": "Say that {lyra_fenwick} saw nobody",
+     "label": "Say that {lyra_fenwick} saw nobody at the shrine",
      "says": "\"Nobody.\" She smiles a little. \"Then it is a gift, and I should stop asking.\"",
      "did": "You told Sister Odile that nobody was seen.",
      "deed": {
@@ -174,9 +174,9 @@
    "reward": {},
    "step": {
     "at": "garren_pike",
-    "label": "Ask where he was on those nights",
+    "label": "Ask where he was, the two nights his post was empty",
     "says": "\"Who wants to know? Him?\" He rubs his eyes. \"My mother is ill. She is worst after midnight. There. Now you know it, and I wish you did not.\"",
-    "objective": "{garren_pike} sat up with his sick mother. Speak with {torwald_reed}."
+    "objective": "Tell {torwald_reed} that {garren_pike} sits up with a sick mother, or cover for him."
    },
    "ways": [
     {
@@ -196,7 +196,7 @@
     {
      "id": "cover",
      "at": "torwald_reed",
-     "label": "Say that he was at his post and it was dark",
+     "label": "Say that {garren_pike} was at his post and it was dark",
      "says": "\"Dark,\" he says. \"Yes. Night often is.\" He does not pay you, and he does not ask again.",
      "did": "You told the captain that the sergeant was at his post.",
      "deed": {
@@ -226,7 +226,7 @@
     {
      "id": "pay",
      "at": "orin_forge",
-     "label": "Pay what he owes for the buckle (8)",
+     "label": "Pay what {garren_pike} owes for the buckle, and take the whistle (8)",
      "says": "\"That is all I wanted.\" He takes the whistle down from a nail, blows the soot out of it, and both of you jump.",
      "did": "You paid for the sergeant's buckle and got his whistle back.",
      "cost": 8,
@@ -244,7 +244,7 @@
     {
      "id": "bluff",
      "at": "orin_forge",
-     "label": "Say that the captain has sent for it",
+     "label": "Say that the captain has sent for the whistle",
      "says": "He goes pale and hands it over at once. \"I did not know that it was the captain's business. Tell him that I never blew it.\"",
      "did": "You frightened the smith with the captain's name, and got the whistle.",
      "pay": 6,
@@ -281,7 +281,7 @@
     {
      "id": "return",
      "at": "ser_aldric",
-     "label": "Give him the knife",
+     "label": "Give him the knife that {lyra_fenwick} found",
      "says": "He holds it across both palms. \"I gave this to a boy who carried my shield. He went home along the highroad.\" He puts it away inside his coat, not at his belt.",
      "did": "You gave the knife back to Ser Aldric.",
      "deed": {
@@ -298,7 +298,7 @@
     {
      "id": "sell",
      "at": "orin_forge",
-     "label": "Sell it back to him for the iron",
+     "label": "Sell the knife back to him for the iron",
      "says": "He weighs it, and does not look at you. \"It is a good blade. I will not melt it. But I will pay you for it, if that is what you want.\"",
      "did": "You sold the knife to the smith.",
      "pay": 20,
@@ -317,13 +317,13 @@
    "title": "Fifty-Nine or Sixty",
    "hook": "\"How old would you say that {wendel_marsh} is? No, do not guess. Ask him.\"",
    "ask": "\"A man of sixty is off the levy roll. {wendel_marsh} says sixty. My book says fifty-nine. I am a clerk, I cannot write what I would like to. Ask him, and tell me a number, and I will write it.\"",
-   "objective": "Ask {wendel_marsh} how old he is. Then tell {rowan_ash} what to write.",
+   "objective": "Ask {wendel_marsh} how old he is, for the levy roll. Then tell {rowan_ash} what to write.",
    "days": 8,
    "goal": {},
    "reward": {},
    "step": {
     "at": "wendel_marsh",
-    "label": "Ask how old he is",
+    "label": "Ask how old he is, for the levy roll",
     "says": "\"Sixty.\" He looks at the sky. \"At harvest. If you count from when my mother told people, it is sixty now.\"",
     "objective": "Tell {rowan_ash} what to write. {wendel_marsh} is sixty at harvest, and fifty-nine today."
    },
@@ -331,7 +331,7 @@
     {
      "id": "sixty",
      "at": "rowan_ash",
-     "label": "Tell him to write sixty",
+     "label": "Tell him to write sixty for {wendel_marsh}",
      "says": "He dips the pen and writes it at once, rather large. \"There. It is in ink. Ink is always right.\"",
      "did": "You had the clerk write sixty.",
      "deed": {
@@ -348,7 +348,7 @@
     {
      "id": "fifty_nine",
      "at": "rowan_ash",
-     "label": "Tell him to write fifty-nine",
+     "label": "Tell him to write fifty-nine for {wendel_marsh}",
      "says": "He writes it and blots it. \"It is the truth, then. He will be sixty at harvest, if there is a harvest.\" He pays you the town's fee for a witness.",
      "did": "You had the clerk write fifty-nine.",
      "pay": 14,
@@ -375,7 +375,7 @@
     {
      "id": "warn",
      "at": "ser_aldric",
-     "label": "Say what it is, and that it is very bitter",
+     "label": "Give him {edyth_barrow}'s tea, and say that it is very bitter",
      "says": "\"Bitter,\" he says. He looks at the yard, where people are watching, and drinks it standing up. One eye closes by itself.",
      "did": "You told Ser Aldric what was in the cup, and he drank it.",
      "pay": 10,
@@ -388,7 +388,7 @@
     {
      "id": "trick",
      "at": "ser_aldric",
-     "label": "Say that it is a cup of good broth",
+     "label": "Give him {edyth_barrow}'s bitter tea, and say that it is good broth",
      "says": "He takes a great mouthful. There is a silence. He swallows it, since a knight does not spit. \"Broth,\" he says.",
      "did": "You told Ser Aldric that the tea was broth.",
      "deed": {
@@ -419,7 +419,7 @@
     {
      "id": "say",
      "at": "marta_quillfeather",
-     "label": "Say that {orin_forge} made it",
+     "label": "Give her the iron rose, and say that {orin_forge} made it",
      "says": "\"{orin_forge} did?\" She turns it round and pricks her thumb. \"It has thorns. He put thorns on it. That man thinks of everything except how to come in and sit down.\"",
      "did": "You told Marta who made the rose.",
      "deed": {
@@ -436,7 +436,7 @@
     {
      "id": "hide",
      "at": "marta_quillfeather",
-     "label": "Say that it was left on the step",
+     "label": "Give her the iron rose, and say that it was left on the step",
      "says": "\"On my step?\" She looks out of the door both ways, and then puts the rose behind the bar, where people can see it. She pays you for carrying it in.",
      "did": "You told Marta that the rose was left on the step.",
      "pay": 8,
@@ -469,7 +469,7 @@
     {
      "id": "truth",
      "at": "ser_aldric",
-     "label": "Tell him that his sister is ill and asks for him",
+     "label": "Tell him what the letter says: his sister is ill, and asks for him",
      "says": "He stands very straight. \"I see. And the road is long.\" He asks you to say it again, and you do. Then he thanks you and gives you more than you wanted.",
      "did": "You told Ser Aldric what was in the letter.",
      "pay": 15,
@@ -482,7 +482,7 @@
     {
      "id": "kind",
      "at": "ser_aldric",
-     "label": "Tell him that all is well at home",
+     "label": "Tell him that by the letter all is well at home",
      "says": "\"Ah.\" His shoulders come down. \"Good. Good. She always did fuss.\" He folds the letter small and puts it away.",
      "did": "You told Ser Aldric that all was well.",
      "deed": {

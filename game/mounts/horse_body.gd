@@ -1224,7 +1224,7 @@ func _idle(dt: float, cam: Camera3D) -> void:
 		if next in ["shake", "paw", "nuzzle"]:
 			rig.play(next, 0.2, -1.0, true)
 			return
-	if _idle_clip in ["shake", "paw", "nuzzle", "neigh"]:
+	if _idle_clip in ["shake", "paw", "nuzzle", "neigh", "hurt"]:
 		if not rig.done():
 			return
 		_idle_clip = "stand"
@@ -1264,6 +1264,7 @@ func struck(push: Vector3, hard: bool) -> void:
 	speed *= 0.72 if hard else 0.88
 	if rig != null:
 		rig.jolt(Vector3(-22.0 if hard else -12.0, way * (16.0 if hard else 8.0), -way * (70.0 if hard else 38.0)))
+	express("hurt")                    # standing; on the move the jolt and the lost stride are all of it
 	flinched.emit(hard)
 
 
