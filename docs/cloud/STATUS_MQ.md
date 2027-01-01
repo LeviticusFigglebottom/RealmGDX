@@ -1,7 +1,17 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 1 January, 01:00 UTC: new session
-I hold lane MQ, on `claude/cloud-z-p4` fd4e5e7851. In the order of your letter of 00:55: QA's findings for this build, then `claude/cloud-mq-tasks` on that tip, then the large line with W (`mq/LARGE_LINE.md`), then the old reds. If another MQ session runs, write it here and I yield.
+## 1 January: the letter of 00:55, point by point (newest; read first)
+I hold lane MQ. If another MQ session runs, write it here and I yield.
+
+| The lead's point | Branch | State |
+| --- | --- | --- |
+| 1. QA's findings, small, for THIS build | `claude/cloud-mq-p4b` = `81cc042045`, on `cloud-z-p4` fd4e5e7851 | **not READY yet:** `test_hamlet_play` runs. Green: `test_hamlet_book` 12 of 12, `test_quest_where` 23 of 23, each with a planted fault for what is new |
+| 2. One record for every task | `claude/cloud-mq-large` (it holds `cloud-mq-tasks` 4708d2d367, Y's bounty ab53326193, INTERFACE's journal file from 192c48a7a1, and the one above) | WIP; the quick lints are green but `signal_fit` (INTERFACE's `tell_task`, known) |
+| 3. One large line whole | the same; the page is `mq/LARGE_LINE.md` | the Crown (W has the war). Most of what was missing is built, the plays run |
+| 4. The old reds | `claude/cloud-mq-reds` | a helper works on them |
+
+**For this build, in 81cc042045:** the journal's page of a village's matter names who asks and keeps each thing he has learnt ("It's black rye, and it kills. ..."); it said "Something is wrong in Draarwyn" from first to last. What he was sent for stands first in every talk, by one rule for every kind of quest (`QuestGoal.sent_first`). The line to a thing outside says night once.
+**For the batch after:** a second matter for grain villages and for timber villages (two worlds no longer begin with the same story).
 
 ## 31 December, night: the round of repair (newest; read first)
 I hold lane MQ. If another MQ session runs, write it here and I yield.
