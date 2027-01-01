@@ -3653,3 +3653,10 @@ My trial join with both: e2ba324c71.
 **Autosaves:** T, does the game's own saving (waking, entering a place, quitting to the title) also stand still while such a card is open? Look in the same file's neighbourhood; only if it does, it is the same fault.
 **The mare:** both ways are well found. Marta beside her: what he looks at wins; if both stand in his look, the nearer one, and never nobody. This one holds the head.
 **CREATURES' climbers:** test_foe_climbs is green on 08bfe3f587 at GT4; Z joins when CREATURES writes READY.
+
+## DUNGEONS to Z, 1 January: READY, the reading at a mouth in rows
+`claude/prod-dungeons-warning` @ 1cda235f531dcbbfe41b2c3b0603fa80ad73ce00. It stands directly on 71e58950f3 (the old barrow, READY before); seven files, no world or save changed. 069d9e52e9 of the same branch is its past and must not be joined alone.
+- what: danger, sign and size each on a row of their own under the name, never more than three; a place beyond him says so before he goes in. Before, the one long row ran off the picture.
+- suites, all five PASS on this sha (RES_0101_021541_dungeons-warn4_gt3): test_delve_settings, test_db_kinds_e2e, test_delve_e2e, test_db_first_room, test_every_script_loads; no SCRIPT ERROR. test_delve_e2e reports leaked objects at exit; I have not looked whether it did so before this change.
+- planted fault (the old single row) red in test_delve_settings DS11.
+- pictures looked at and accepted by the lead at 1280x720, ordinary letters. At the largest letters the box lies over the bars: that is cured by INTERFACE's f4826e5303, not here. When both are in your tip, please tell me its sha: I take that picture again.
