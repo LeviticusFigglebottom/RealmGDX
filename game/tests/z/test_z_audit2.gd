@@ -106,6 +106,20 @@ func _wait_until(hour: int) -> void:
 		await p.frames(5)
 
 
+## And on, an hour at a time, until the sun is down for good: the light follows the season (DayLight), and at the harvest 21:00 is dusk.
+func _wait_until_dark() -> void:
+	for _i in 4:
+		var h := DayLight.sun_hour(float(posmod(ValleyOrientation.visible_minute(p.v), 1440)) / 60.0)
+		if h >= 21.0 or h < 4.0:
+			return
+		await p.press(&"rest_wait")
+		await p.frames(3)
+		if await p.click_choice(["wait_hour"]) == "":
+			return
+		await p.close_all()
+		await p.frames(5)
+
+
 func _key(kc: Key) -> void:
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
@@ -319,6 +333,7 @@ func _shrine() -> void:
 			sid = String(r.id)
 	var at := pl.pos_of(v, sid)
 	await _wait_until(21)
+	await _wait_until_dark()
 	var words := {}
 	var kneel := at + Vector3(0.0, 0.0, -1.4)
 	for i in 12:

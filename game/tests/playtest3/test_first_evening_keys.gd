@@ -71,13 +71,15 @@ func _until_evening() -> void:
 ## E at `a`, then every row once by its number key; what was said, and how often the lens was set anew while neither of them moved.
 ## `plant`: the lens is set elsewhere once, as it was before the cure; that has to be counted.
 func _talk_through(a: ValleyResidents.Agent, plant := false) -> Dictionary:
-	var out := {"open": false, "shots": 0, "said": [], "asked": []}
+	var out := {"open": false, "shots": 0, "said": [], "asked": [], "by_himself": false}
 	var t := ValleyTalk.of(p.v)
 	for _try in 4:
 		out["how"] = await p.go(a.pos, 1.5, false)
 		p.look_at(a.pos)
 		await p.frames(45)                   # (he stops before them: first_hour.json stands_s)
-		if not t.is_open():
+		if t.is_open():
+			out.by_himself = t.talking_key == a.key      # who has something to say to him begins by himself (Ser Aldric, of the crag)
+		else:
 			out["named"] = p.hud_prompt()
 			await p.key("E")
 			await p.frames(40)
@@ -97,10 +99,11 @@ func _talk_through(a: ValleyResidents.Agent, plant := false) -> Dictionary:
 		if not t.is_open():
 			break
 		var at: Vector3 = (t.get(&"shot") as Dictionary).get("at", Vector3.INF)
-		if plant and turn == 1:
+		if plant and turn % 2 == 1:
 			at += Vector3(0.4, 0.0, 0.0)
 		var now := {"lens": at, "he": p.v.player_actor.global_position, "they": a.pos}
-		if not was.is_empty() and (was.lens as Vector3).is_finite() and at.distance_to(was.lens) > 0.05 \
+		out["lens_seen"] = int(out.get("lens_seen", 0)) + int(at.is_finite())
+		if not was.is_empty() and (was.lens as Vector3).is_finite() and at.is_finite() and at.distance_to(was.lens) > 0.05 \
 				and (now.he as Vector3).distance_to(was.he) < 0.05 and (now.they as Vector3).distance_to(was.they) < 0.05:
 			out.shots += 1
 			print("INFO the lens went from %s to %s while %s speaks; asked %s" % [was.lens, at, a.key, asked.keys()])
@@ -137,7 +140,8 @@ func _nobody_named() -> Array:
 	return all.filter(_names_nobody)
 
 
-static func _names_nobody(s: String) -> bool:
+static func _names_nobody(line: String) -> bool:
+	var s := line.replace("   [@", " [@")           # (two keys on one line stand three spaces apart)
 	return s.begins_with(" ") or s.contains("Someone Here") or s.contains("  ") or s.contains("{") or s.contains("<null>") or s.begins_with(": ") or s.contains("with .")
 
 
@@ -155,6 +159,25 @@ func _aim(a: ValleyResidents.Agent) -> Vector3:
 	var eye: Vector3 = p.v.player_actor.global_position + Vector3.UP * 1.5
 	p.v.player_ctrl.cam_pitch = -atan2(eye.y - (at.y + h), maxf(Vector2(at.x - eye.x, at.z - eye.z).length(), 0.2))
 	return at
+
+
+## Out by the door on his own feet, as one who knows the room: to the middle of it, to the door's line, out. "keys" when W did it all.
+func _out(door: Vector3, od: Vector3) -> String:
+	var e := FlagonDoor.of(p.v).entry()
+	var how := "keys"
+	for to: Vector3 in [e["room_center"], door - od * 2.2, door + od * 2.5]:
+		for _try in 4:                     # the watch's card, or somebody in the way, stops him: he goes on
+			var left: float = await p.walk_keys(to, 0.6, 15.0, true)
+			if left <= 1.1:
+				break
+			if p.panel() == "":            # a table, a guest: a step to the side and on
+				var side: Vector3 = (to - p.v.player_actor.global_position).cross(Vector3.UP).normalized() * (1.0 if _try % 2 == 0 else -1.0)
+				await p.walk_keys(p.v.player_actor.global_position + side * 1.5, 0.3, 1.2, false)
+			await _no_arrest()
+		p.v.player_actor.vitals.hp = p.v.player_actor.vitals.max_hp
+	if _in_hall():
+		how = "not out: %s" % p.v.player_actor.global_position.snappedf(0.1)
+	return how
 
 
 ## The watch's card holds his hands: he will not go quietly, by its own button.
@@ -178,6 +201,7 @@ func _strike_dead(a: ValleyResidents.Agent) -> Dictionary:
 		if Vector2(at.x - me.x, at.z - me.z).length() > 1.35:
 			await p.walk_keys(at, 1.15, 4.0, false)
 			at = _aim(a)
+		var far := Vector2(at.x - p.v.player_actor.global_position.x, at.z - p.v.player_actor.global_position.z).length()
 		await p.click_left()
 		out.clicks = int(out.clicks) + 1
 		for _i in 40:
@@ -185,6 +209,9 @@ func _strike_dead(a: ValleyResidents.Agent) -> Dictionary:
 			p.observe()
 			if p.v.player_actor.fsm.state == ActionFSM.State.IDLE:
 				break
+		var row: Dictionary = (p.v.town_fighters() as TownFighters).row_of(a.key)
+		print("INFO click %d at %.1f s: %s %.2f m off, %s, hp %s; it met %s; %d are in it" % [out.clicks, p.sim_s - t0, a.key, far, row.get("f", {}).get("state", "no fight"), row.get("f", {}).get("hp", "-"),
+			str({"hit": p.v.last_melee_swing.get("hit"), "whom": p.v.last_melee_swing.get("target_id", p.v.last_melee_swing.get("targets"))}).left(120), (p.v.town_fighters() as TownFighters).rows.size()])
 		for key: String in there:             # the others step in: whoever falls dead first is the dead man of this row
 			if not _alive(key):
 				out.dead = key
@@ -206,6 +233,12 @@ func _go() -> void:
 	_ok("FE1", goal.contains("Flagon") and way == "keys" and way_in == "keys" and FlagonDoor.of(p.v).own_hall() and p.v.get_instance_id() == valley_id,
 		"from New Journey into the town's own hall by W", [goal, way, way_in])
 
+	if "part=killing" in OS.get_cmdline_user_args():       # that part alone, for whoever mends it
+		await _talk_with(MARTA, ["who", "go"], "marta")
+		await _until_evening()
+		await _killing(door, od)
+		quit(1 if _fails > 0 else 0)
+		return
 	var late := WilkinLine.is_late(posmod(p.tick(), 1440))
 	var m := await _talk_with(MARTA, ["who", "look", "go_late" if late else "go"], "marta")
 	print("INFO marta: ", m)
@@ -229,9 +262,9 @@ func _go() -> void:
 		print("INFO talked: ", r)
 		talked.append(r)
 	var spoke: Array = talked.filter(func(r: Dictionary) -> bool: return bool(r.open))
-	_ok("FE3", spoke.size() == 2 and spoke.all(func(r: Dictionary) -> bool: return bool(r.named_them) and bool(r.closed) and not (r.asked as Array).is_empty()), "E opens the talk of whom the prompt names, two more guests, and Esc ends it",
+	_ok("FE3", spoke.size() == 2 and spoke.all(func(r: Dictionary) -> bool: return (bool(r.named_them) or bool(r.by_himself)) and bool(r.closed) and not (r.asked as Array).is_empty()), "E opens the talk of whom the prompt names, two more guests, and Esc ends it",
 		talked.map(func(r: Dictionary) -> Array: return [r.key, r.open, r.get("named", ""), (r.asked as Array).size(), r.get("got", "")]))
-	_ok("FE3", spoke.size() > 0 and spoke.all(func(r: Dictionary) -> bool: return int(r.shots) == 0), "one place for the lens in each conversation", spoke.map(func(r: Dictionary) -> Array: return [r.key, r.shots, (r.said as Array).size()]))
+	_ok("FE3", spoke.size() > 0 and spoke.all(func(r: Dictionary) -> bool: return int(r.shots) == 0 and int(r.lens_seen) >= 2), "one place for the lens in each conversation", spoke.map(func(r: Dictionary) -> Array: return [r.key, r.shots, r.lens_seen, (r.said as Array).size()]))
 	if not spoke.is_empty() and _res().agent(String(spoke[0].key)) != null:
 		var again := await _talk_through(_res().agent(String(spoke[0].key)), true)
 		_ok("FE3", int(again.shots) > 0, "PLANTED: a lens set elsewhere in the middle of a talk is counted", [again.shots, (again.said as Array).size()])
@@ -294,16 +327,10 @@ func _killing(door: Vector3, od: Vector3) -> void:
 	await p.key("F5")
 	await p.frames(40)
 	print("INFO F5 after it: ", str(p.v.get(&"last_quicksave_result")).left(300))
-	var out := ""
-	for _try in 6:                           # the watch may stop him on the way for the price on his head
-		out = await p.go(door + od * 2.5, 0.8, true)
-		p.v.player_actor.vitals.hp = p.v.player_actor.vitals.max_hp
-		if not _in_hall():
-			break
-		await _no_arrest()
+	var out := await _out(door, od)
 	var law := ValleyLaw.of(p.v.session)
 	var price := law.bounty(0)
-	_ok("FE6", not _in_hall() and price >= 200, "out by the door, and the price of a killing is on his head", [out, price, p.v.player_actor.global_position.snappedf(0.1)])
+	_ok("FE6", out == "keys" and not _in_hall() and price >= 200, "out by the door, and the price of a killing is on his head", [out, price, p.v.player_actor.global_position.snappedf(0.1)])
 	await _no_arrest()
 	await p.key("F9")
 	await _loaded()
@@ -311,8 +338,8 @@ func _killing(door: Vector3, od: Vector3) -> void:
 	_ok("FE7", law.bounty(0) >= 200 and not _alive(k.dead), "loaded again: the charge stands, and the dead is dead", [law.bounty(0), _alive(k.dead), str(p.v.get(&"last_quickload_result")).left(160)])
 	law.answer_all(0)          # (he is wanted out here, and whether the watch stops him before the door hangs on how fast the box is: this row is about the hall)
 	await _no_arrest()
-	await p.go(door + od * 2.0, 0.8, false)
-	await p.go(door - od * 1.6, 0.6, false)
+	var back := await _out(door, od)
+	var in_left: float = await p.walk_keys(door - od * 2.2, 0.6, 15.0, false)
 	await p.frames(120)
 	var dead := _res().agent(k.dead)
-	_ok("FE7", _in_hall() and (dead == null or not (dead.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or (p.v.town_fighters() as TownFighters).is_floored(k.dead)), "in again: nobody of his name sits at his place", [_in_hall(), k.dead, dead.phase if dead != null else "gone"])
+	_ok("FE7", back == "keys" and in_left < 1.1 and _in_hall() and (dead == null or not (dead.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or (p.v.town_fighters() as TownFighters).is_floored(k.dead)), "in again: nobody of his name sits at his place", [back, in_left, k.dead, dead.phase if dead != null else "gone"])

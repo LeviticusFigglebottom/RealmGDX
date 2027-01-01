@@ -5,7 +5,7 @@ extends SceneTree
 ## the words on his screen are read.
 ##   OW1  before the welcome, five spots: the words of one of them only
 ##   OW2  after a quick save and a quick load it is still that one (the pacing was forgotten by a load)
-##   OW3  after the welcome, and the gap, the next one comes up (the hound), and the story waits its own gap; the first
+##   OW3  after the welcome, and the gap, the next one comes up (the hound), and what comes third (a great story, or the barrel) waits its own gap; the first
 ##        one still answers, and so do his fellows (companions are one system)
 ##   OW6  in the hall a new journey has, the Flagon's door stands open and asks for no key, by day, at dusk and after the welcome: he walks
 ##        in. The bed is asked for at the bar's end: by day, until Marta has welcomed him, no words for it stand there; from dusk or once
@@ -179,8 +179,10 @@ func _go() -> void:
 	for who: String in _spots():
 		if who.begins_with("story "):
 			story = who
-	var after := await _walk(["stray hound", story, String(up[0]) if not up.is_empty() else "barrel"])
-	_ok("OW3", story != "" and after == ["stray hound", up[0] if not up.is_empty() else ""], "then the next, and only the next; the first still answers", [after, _fh().met])
+	# (No great story stands on the way in the first evening any more, by QUESTS' rule: where there is none the barrel is the one that waits.)
+	var waits := story if story != "" else "barrel"
+	var after := await _walk(["stray hound", waits, String(up[0]) if not up.is_empty() else waits])
+	_ok("OW3", waits not in up and after == ["stray hound", up[0] if not up.is_empty() else ""], "then the next, and only the next; the first still answers", [after, waits, _fh().met])
 
 	ValleyFirstHour.planted_no_pacing = true
 	var all := await _walk()

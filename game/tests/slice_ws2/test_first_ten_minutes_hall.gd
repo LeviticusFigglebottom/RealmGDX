@@ -17,9 +17,8 @@ var _bad := {}                # a template's words -> where
 var _eyes: Object = null
 
 
-func _look() -> void:
-	for d: Dictionary in p.v.hud._said_over:
-		_heard[String(d["who"])] = String(d["text"])
+func _hears(speaker: String, line: String, _opts: Dictionary) -> void:
+	_heard[speaker] = line
 
 
 ## How many said something of their own.
@@ -102,11 +101,12 @@ func _go() -> void:
 	await _talk_with(MARTA, ["who", "go"], "marta")
 	await p.close_all()
 	await _until_evening()
-	process_frame.connect(_look)
+	var gate: AmbientBarkGate = p.v.ai_director.gate      # what it lets through stands over a head or on the strip, and has a voice
+	gate.said.connect(_hears)
 	var t0: float = p.sim_s
 	while p.sim_s - t0 < 30.0:
 		await p.frames(1)
-	process_frame.disconnect(_look)
+	gate.said.disconnect(_hears)
 	_ok("HT1", _voices(_heard) >= 2, "half a minute in the hall at dusk, and two of them have said something", _heard)
 	_ok("HT1", _voices({"Harl": "Cold out.", "Vela": "Cold out."}) == 1 and _voices({"Harl": "Cold out.", "Vela": ""}) == 1, "PLANTED: two with the same words are one voice", "")
 
