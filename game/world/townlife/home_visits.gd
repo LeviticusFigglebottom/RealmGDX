@@ -207,11 +207,11 @@ func inside_of(lv: Node, p: Vector3) -> String:
 
 
 ## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}): on its floor. Until that is read he is in none; a
-## house that does not close (an open smithy) is asked by its plot.
+## house that did not close when it was read (an open smithy) is asked by its plot, and nobody is a trespasser there.
 static func within(h: Dictionary, p: Vector3) -> bool:
 	if h.has("floor"):
 		return HouseFloor.holds(h, p)
-	return h.has("open") and by_plot(h, p)
+	return int(h.get("reads", 0)) > 0 and by_plot(h, p)
 
 
 ## `p` stands on the plot of `h` or a metre beside it, or by one of its pieces, wall or no wall.

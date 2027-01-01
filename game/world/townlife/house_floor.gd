@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## `f` is the house as ValleyWorld.home_inside tells it, with its `centre` and `half` (HomeVisits.footprint): {door, out, looks, w, ..}. read()
 ## adds `floor`, the squares one comes to from its door (and by its pieces) without going through a wall, `up`, those of the floor over it,
-## and `side`. Once, in many small steps, off what stands there; a house that does not close (an open smithy) gets none, `open` then says so.
+## and `side`. Once, in many small steps, off what stands there; a house that does not close (an open smithy) gets none: `reads` counts how often
+## it was found so, and `open` says that it is asked no more.
 
 const CELL_M := 0.25
 const READ_AT: Array[float] = [1.7, 0.9]      # over the tables, or under a slope of the roof

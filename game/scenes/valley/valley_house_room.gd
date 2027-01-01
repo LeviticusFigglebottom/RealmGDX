@@ -102,7 +102,7 @@ static func in_house(f: Dictionary, p: Vector3) -> bool:
 		return q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y)))
 	if f.has("floor"):
 		return HouseFloor.holds(f, p)
-	if not f.has("open") and not f.has("by_plot"):
+	if int(f.get("reads", 0)) == 0 and not f.has("by_plot"):
 		return false                          # not read yet: a moment later
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]

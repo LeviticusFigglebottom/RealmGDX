@@ -7,6 +7,7 @@ extends SceneTree
 ##   HW4  a house's floor is read in small steps, none of them felt, and known within two seconds of his coming; a house that does not close
 ##        (the open smithy) is a trade where nobody sleeps, and never makes a trespasser
 ##   HW6  until the floor is read he is in no house, and nothing is said or done to him
+##   HW7  a house that does not close is known at the first reading, and whoever goes in is in it
 ##   HW5  by night, under the wall of a house asleep: no Trespass, and nobody wakes
 ##   HW5p planted: the same place counted to the floor, the same wait is one
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_home_walls.gd
@@ -115,6 +116,7 @@ func _run() -> void:
 		_gate("HW4", steps < 120 and sum / steps < 4.0 and (closed or HomeVisits.trade_of(site) != ""), "%s: %d squares below, %d above, in %d steps of %.1f ms (the longest %.1f)%s" % [site, (h.get("floor", {}) as Dictionary).size(),
 			(h.get("up", {}) as Dictionary).size(), steps, sum / steps, most, "" if closed else ", an open house"])
 		if not closed:
+			_gate("HW7", hv.inside_of(v, deep) == site, "%s does not close: by its plot he is in it as soon as that is found" % site)
 			continue
 		var round := _walk(h, Vector3(0.0, 0.0, -1.5), true)
 		var told: Array[Vector3] = []
