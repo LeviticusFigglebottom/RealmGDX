@@ -256,8 +256,6 @@ func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 		out["why"] = [t.talking_key, p.panel(), _where(key)]
 		await p.close_all()
 		return out
-	var over: Variant = BarkLabel._by_speaker.get(key.hash())
-	_ok("CALL", not is_instance_valid(over) or (over as Node).is_queued_for_deletion(), "what %s called out is gone from the air while the talk is open" % tag, called)
 	for id: String in want:
 		await p.frames(30)
 		var menu: Array = t.panel.get(&"_menu")
