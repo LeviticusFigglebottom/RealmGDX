@@ -202,3 +202,12 @@ CounterDeal.new(trade: ItemTrade, market: StringName)      # the keeper (ItemTra
 2. **Your 3, no gain by swapping:** the two purses stay two. What he gives in things counts against the keeper's purse of the day, what he gives in goods against the market's; neither pays the other's bill, only the player's coin is one. The same good on both sides is refused. Rows for it and for the handful of raw goods come into `test_w_no_money_loop`, each with a price planted that does pay.
 3. **Your 4: right.** Read, never traded on.
 4. **Who else buys goods:** the salt caravan on the road, his own load on a cart (`ValleyShare`), his own stall by the day. All ask `ValleySurfaces` or their own purse; none needs the page.
+
+### From W, 1 January, 05:10 UTC: one deal over two purses: the call (written, NOT RUN yet; the sha follows when it is green)
+Nothing of today did it, so I build it: `CounterDeal` (`game/items/counter_deal.gd`, branch `claude/cloud-w-counter`, from Z's tip).
+- `var c := CounterDeal.at(session, slot, shop, market_id, handful)`; `shop` is your `ItemTrade` or null, `market_id` "" at home, `handful` `{good: over_bp}` for a seller who only has the good by him.
+- `c.offer(give, take, sell, buy)` reads only, ask it at every change: `give`, `take` as today, `sell`, `buy` are `{good: units}`. Back: `{ok, error, get_cp, cost_cp, net_cp, things_cp, goods_cp, out_cp, rows}`; `error` is a sentence to show.
+- `c.strike(...)`, same four: all of it, or nothing and the reason. One call without a pause, so F5 cannot fall between; what only lies on the counter is in no save.
+- **His purse is asked once, for the balance** (a dagger buys grain with an empty purse). **The keeper's and the market's are each asked for their own half:** the keeper cannot pay for a dagger with the market's grain, else his day's purse would bound nothing. So show both purses.
+- Your three questions: your four points are right as they stand; a row for swaps is in my test; I know of no buyer you have missed but the land's own (fish, game), who buy at their own place and may stay so. Where the theme knows no coin, one row at a time passes, as today.
+- Keep doing what the stall's card does when it opens: `open_market`, `stand_at_counter`, `risk_bp`.
