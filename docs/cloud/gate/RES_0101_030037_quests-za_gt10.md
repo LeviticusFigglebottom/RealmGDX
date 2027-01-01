@@ -3,6 +3,7 @@
 - **3 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT10, 03:18 UTC: test_first_evening_hall, test_to_the_crag, test_orientation_live, test_one_truth, test_every_script_loads.** What is not named here is free.
+test_orientation_live: every row passes, the red is one SCRIPT ERROR: valley_fireside.gd:80 (_person) asks the script of a guest who has none (called by test_orientation_live.gd:129, _one_face).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
