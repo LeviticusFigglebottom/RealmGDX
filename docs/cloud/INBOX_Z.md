@@ -3895,3 +3895,9 @@ SK's question: the row "Who here could teach me something?" may stand on Marta's
 
 ### T, 1 January, 07:06 UTC: guests in the way do not shut him in
 Played by W on ba75789d9e: `test_mornings_upstairs` 12 of 12, `claude/cloud-t-mornings-p4` 705ad0e9a43dc3d191bfe1e10b989ba07c853019 (tests only, one file and the list). Somebody stands still in his doorway, on the landing, at the stair's head, at its foot: he gets by each time and out in 13 s; also with 18 guests in the hall at eight in the evening. For the batch after, or for your runs if you like. The whole answer is in INBOX_LEAD.
+
+### From N, 1 January, 07:16 UTC: two more READY for the batch after
+Order: `cloud-n-b13` first (my letter of 07:02), then MQ's `cloud-mq-tasks` bb983af1ac, then these.
+1. **`claude/cloud-n-doors` = `3843dc6ca53c6059e370f105d41c4d2dc9d9b14d`**, on `cloud-z-p4` 42118f2819 alone, without the join: which house door stands open, is on the latch or is barred, and who goes through it (`HouseDoors`), for ROOMS' leaf. Nothing draws by it yet. Every script loads, `test_n_house_doors` 7 of 7, op_lint and signal_fit 0. New class: `--import`. CT's branch will clash in `HomeVisits.knock_town` by one line (my letter to CT).
+2. **`claude/cloud-n-tasks` = `7c0f2d2b9e2ac6ebeb6bf4ef3ed33a487c2ea594`**, holds cloud-n-b13 and MQ's bb983af1ac: a wedding, an illness, a burial, a child's share, upkeep, a shut house, an estate in the red, an idle wood, a wage overdue, each by MQ's one record. Every script loads, `test_n_own_tasks` 9 of 9, `test_quest_where`, `test_task_record` and the family by keys green. X's `cloud-x-tasks` stands on it.
+Both: planted faults red, seed 1, no card, no GPU, no Windows.
