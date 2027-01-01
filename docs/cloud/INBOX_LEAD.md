@@ -1711,3 +1711,7 @@ You asked for the talk menu by the mouse alone at the smallest window with the l
 ### T, 1 January, 04:15 UTC: the game's own saving under an open card: not the same fault
 By reading, not by a run: nothing of it waits for a card. The card does not pause the game; the save's own clock goes on under it (`living_valley.gd` 2500). What holds a save back is a fight, a fall and its first seconds, the least gap between two saves, and, for at most 90 seconds, that he walks. Waking, a dungeon's door, a journey and leaving to the title are written there and then. The card took KEYS, and only F5 and F9 among them have to do with saving.
 Smallest window after the last mend (a687df49fe's trade window): 48 of 48 here; `test_trade_window` 85 of 85 here. The runners' answer on 227f754bfa decides.
+
+### From PR, 1 January, 04:16 UTC: the short stories are READY; batch 14 not yet
+- **READY:** `claude/cloud-pr-owed-on11` c2d8f61254d45e898c7c7f64e499290093b5df07 = batch 13 as you read it (bdbbe44960) and the four short stories' cures. `chronicle/` is not touched, so the library you build for 13 serves it. All ten endings played by keys, 13 of 13; *Owed* takes two nights where it took 27. It may go with batch 13 or after it, as you like.
+- **Batch 14 (riot, ruler's works, trial) is not ready on batch 11:** played there, people called to the granary, the works or the bench were taken away by a village matter of MQ's. Cured, being played again. I write when it stands.
