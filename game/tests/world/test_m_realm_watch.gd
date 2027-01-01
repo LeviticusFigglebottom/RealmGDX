@@ -463,6 +463,33 @@ func _test_realm_changes(j: Dictionary) -> void:
 		keys[String(t.entry_key)] = true
 	_ok("W7", keys.has("event.Succession") and keys.has("event.SuccessionCrisis") and keys.has("event.Peace"),
 		"each is told on screen to slot 0 (Succession and Peace are next_visit entries, told now for the own realm)", "toasts")
+	# W7b: towns that break away are cried, with how many, once, on both sides; after a load not again; planted: a save without the list tells nothing old
+	var mine: Array[int] = [vrealm]
+	rw._watch_breaks(w, mine, now, true)
+	var n1 := rw.log.size()
+	var new_id := 72057594037927936 + 999
+	w.realms[new_id] = {"id": new_id, "alive": true, "origin": vrealm, "settlements": 14, "name": "the Duchy of Test", "leader_name": "Isolde of Test", "capital": s.active_settlement_id}
+	rw._watch_breaks(w, mine, now, false)
+	var lost: Array = rw.log.slice(n1)
+	rw.from_save_dict(rw.to_save_dict())
+	rw._watch_breaks(w, mine, now, false)
+	var twice := rw.log.size() - n1
+	rw.realms_seen.erase(new_id)
+	rw.proclaimed.clear()
+	rw._watch_breaks(w, [new_id] as Array[int], now, false)
+	var ours: Array = rw.log.slice(n1 + twice)
+	rw.proclaimed.clear()
+	rw.realms_seen.clear()
+	var n2 := rw.log.size()
+	rw._watch_breaks(w, mine, now, false)
+	for x3: Dictionary in lost + ours:
+		print("     %s | %s" % [String(x3.title), String(x3.text)])
+	_ok("W7b", lost.size() == 1 and String(lost[0].text).contains("14 of its %d towns" % (int(r["settlements"]) + 14)) and String(lost[0].text).contains("Duchy of Test") and twice == 1
+		and ours.size() == 1 and String(ours[0].text).contains("with 13 towns more") and rw.log.size() == n2, "towns that break away are cried once, with how many; and where the town itself has gone", "broke")
+	var k8 := {}
+	for t8: Dictionary in s.notice_feed.get_toasts(0) + s.notice_feed.get_pending_toasts(0):
+		k8[String(t8.entry_key)] = true
+	_ok("W7b", k8.has("event.Revolt"), "told on screen as well", "toast")
 	rw.from_save_dict(snap)
 
 
