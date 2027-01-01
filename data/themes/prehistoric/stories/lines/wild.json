@@ -12,9 +12,9 @@
   },
   "hook": {"call": "Come and look at this dirt.", "town": {"0": "Somebody pulls {farmer}'s stakes up every night, and stacks them. Neatly! That's what gets me.", "1": "There's a man been measuring the deepwood with a cord. The trees didn't like it. Don't ask me how I know.", "2": "{farmer} says it's a field. The wood-people say it's a wood. I say it's raining, and I went home."}},
   "roles": {
-    "farmer": {"label": "the sower"},
-    "speaker": {"label": "the one who speaks for the wood"},
-    "buyer": {"label": "the log trader"},
+    "farmer": {"label": "the sower", "about": {"sells": {"say": "{farmer} has seed to swap, this year, and keeps looking round for whoever's turn it is. \"Black soil. You push the stick in and it goes.\" A pause. \"The spring by the top patch has gone cloudy. It'll settle.\""}, "names": {"say": "\"Two in for one down,\" says {farmer}, with mud to the elbows and a bundle of saplings. \"I've planted more wood than seed since the moon turned. My youngest has given them names.\""}, "gate": {"say": "{farmer} is digging for the low terrace. It's under there. \"Found the fence yesterday,\" says {farmer}. \"Tied. My father always said to tie it.\""}, "seed": {"say": "{farmer} is swapping a hide for seed, and picks the split ones out of it. The other one lets it happen. \"Third summer,\" says {farmer}. \"I know most of them by now.\""}}},
+    "speaker": {"label": "the one who speaks for the wood", "about": {"running": {"say": "\"Still running,\" says {speaker}, of the river, and seems to think that covers it. Then, when you've nearly gone: \"The wolves say thanks. They don't. But somebody ought to.\" The stones are wet to the top."}, "knee": {"say": "{speaker} has been in to swap snares for salt, and stands at the crossing looking at the water. \"It came to my knee here, when I was half this high.\" The bank is a good way up. \"Nobody feeds you for remembering that.\""}}},
+    "buyer": {"label": "the log trader", "about": {"oak": {"say": "{buyer} raps on a hut's post, listens, and goes on to a drying rack. \"Pine. Pine. Oh, that's oak, that's wasted on herrings.\" The rack's owner puts an arm round it."}}},
     "miner": {"label": "the digger"},
     "land": {"label": "the old place of the wood"}
   },

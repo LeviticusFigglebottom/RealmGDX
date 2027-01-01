@@ -18,11 +18,21 @@
   },
   "roles": {
     "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer",
-      "look": {"role": "farmer", "wealth": "poor"}, "holds": "hoe"},
+      "look": {"role": "farmer", "wealth": "poor"}, "holds": "hoe",
+      "about": [
+        {"id": "sells", "at": "granary", "from": 8, "to": 10, "every": 2, "end": "plough", "say": "{farmer} is selling, this year, and keeps looking round for whoever's turn it is. \"Black soil. You push the stick in and it goes.\" A pause. \"The spring by the top field's gone cloudy. It'll settle.\""},
+        {"id": "names", "at": "green", "from": 8, "to": 10, "every": 2, "end": "covenant", "say": "\"Two in for one down,\" says {farmer}, with mud to the elbows and a bundle of saplings. \"I've planted more wood than wheat this week. My youngest has given them names.\""},
+        {"id": "gate", "at": "terraces", "from": 9, "to": 12, "every": 1, "end": "revenge", "say": "{farmer} is digging for the low terrace. It's under there. \"Found the gate yesterday,\" says {farmer}. \"Shut. My father always said to shut it.\""},
+        {"id": "seed", "at": "granary", "from": 8, "to": 10, "every": 2, "until": "w7", "say": "{farmer} is buying seed by the cup, and picks the split ones out of it. The seller lets it happen. \"Third year,\" says {farmer}. \"I know most of them by now.\""}]},
     "speaker": {"rule": "woodfolk", "fallback": "figure:woodfolk", "label": "the speaker for the wood", "no_recast": true,
-      "look": {"role": "herder", "wealth": "poor"}},
+      "look": {"role": "herder", "wealth": "poor"},
+      "about": [
+        {"id": "running", "at": "bridge", "from": 9, "to": 11, "every": 2, "end": "kept", "say": "\"Still running,\" says {speaker}, of the river, and seems to think that covers it. Then, when you've nearly gone: \"The wolves say thanks. They don't. But somebody ought to.\""},
+        {"id": "knee", "at": "bridge", "from": 9, "to": 11, "every": 3, "until": "w8", "say": "{speaker} has been in to swap snares for salt, and stands on the bridge looking at the water. \"It came to my knee here, when I was half this high.\" The bank is a good way up. \"Nobody pays you for remembering that.\""}]},
     "buyer": {"rule": "merchant", "fallback": "figure:merchant", "label": "the timber buyer",
-      "look": {"role": "merchant", "wealth": "comfortable"}},
+      "look": {"role": "merchant", "wealth": "comfortable"},
+      "about": [
+        {"id": "oak", "at": "green", "from": 13, "to": 15, "every": 2, "until": "w9", "say": "{buyer} raps on the side of a cart, listens, and goes on to a barrel. \"Pine. Pine. Oh, that's oak, that's wasted on herrings.\" The barrel's owner puts an arm round it."}]},
     "miner": {"rule": "miner", "fallback": "figure:miner", "label": "the digger",
       "look": {"role": "miner", "wealth": "poor"}, "holds": "pick"},
     "land": {"rule": "wild_site", "fallback": "figure:woodfolk", "label": "the old place of the wood", "no_recast": true}

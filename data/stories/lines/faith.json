@@ -12,11 +12,22 @@
   "orphan": "starved",
   "args": {},
   "roles": {
-    "zealot": {"rule": "zealot", "fallback": "figure:zealot", "label": "the saint", "no_recast": true, "look": {"wealth": "poor"}},
-    "cleric": {"rule": "cleric", "fallback": "figure:cleric", "label": "the priest of the old faith"},
+    "zealot": {"rule": "zealot", "fallback": "figure:zealot", "label": "the saint", "no_recast": true, "look": {"wealth": "poor"},
+      "about": [
+        {"id": "staves", "at": "green", "from": 10, "to": 12, "every": 1, "end": "church", "say": "{zealot} still has no shoes. The two who walk behind have staves, and look at what other people are carrying. 'They worry about me,' says {zealot}. One of them asks when you last fasted."},
+        {"id": "feet", "at": "fountain", "from": 8, "to": 10, "every": 2, "until": "f8", "say": "{zealot} is washing an old man's feet at the fountain, and has got to the second one. 'Sit, if yours hurt.' Nobody has given {zealot} any shoes. Several people are explaining to each other why not."}]},
+    "cleric": {"rule": "cleric", "fallback": "figure:cleric", "label": "the priest of the old faith",
+      "about": [
+        {"id": "sixty", "at": "fountain", "from": 13, "to": 15, "every": 1, "end": "absorbed", "say": "'Sixty this morning,' says {cleric}. 'Forty years, and I never had sixty.' It's a tired face, and it looks well. 'They come for the basket. I've put the singing before the bread. One learns.'"},
+        {"id": "bell", "at": "green", "from": 13, "to": 15, "every": 2, "until": "f8", "say": "{cleric} holds the handbell by its tongue, so that it can't ring. 'I look first, these days. If there are three of them, I ring it. If it's only old Bet, I go and sit with her.'"}]},
     "doubter": {"rule": "doubter", "fallback": "figure:scholar", "label": "the doubter"},
-    "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer", "look": {"wealth": "poor"}},
-    "merchant": {"rule": "merchant", "fallback": "figure:merchant", "label": "the granary keeper", "look": {"wealth": "rich"}},
+    "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer", "look": {"wealth": "poor"},
+      "about": [
+        {"id": "turnip", "at": "green", "from": 15, "to": 17, "every": 1, "end": "starved", "say": "{farmer} is going home with a turnip, carried in both hands. 'I said I'd bring something,' says {farmer}."}]},
+    "merchant": {"rule": "merchant", "fallback": "figure:merchant", "label": "the granary keeper", "look": {"wealth": "rich"},
+      "about": [
+        {"id": "door", "at": "granary", "from": 10, "to": 12, "every": 1, "end": "opened", "say": "{merchant} is having a thicker door hung. 'You'll remember the old one. You had your shoulder to it.' The carpenter becomes very interested in a nail."},
+        {"id": "lock", "at": "granary", "from": 10, "to": 12, "every": 2, "until": "f6", "say": "{merchant} tries the granary's lock, which holds, and then the hinges. 'People look at me as if I'd eaten it all,' says {merchant}. There's an apple in each pocket."}]},
     "faith_site": {"rule": "faith_site", "label": "the holy place"}
   },
   "start": "f1",

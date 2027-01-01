@@ -17,7 +17,11 @@
     "captain": {"rule": "army_captain", "fallback": "figure:officer", "label": "the captain",
                 "look": {"role": "soldier", "gear_kit": "officer", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
     "sergeant": {"rule": "hard_soldier", "fallback": "figure:soldier", "label": "the sergeant",
-                 "look": {"role": "soldier", "gear_kit": "soldier", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
+                 "look": {"role": "soldier", "gear_kit": "soldier", "wealth": "poor"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "nothing", "at": "fountain", "from": 10, "to": 12, "every": 1, "end": "peace_made", "say": "{sergeant} sits in the sun with nothing to count. \"Peace,\" says {sergeant}, as one might say rain. \"I've polished that drum twice. Do you know what a sergeant does all day? Nor do I.\""},
+        {"id": "knee", "at": "bridge", "from": 10, "to": 12, "every": 2, "end": "deserter", "say": "\"I'm not looking for you today,\" says {sergeant}, looking at you. \"I've a bad knee today.\" There's an apple, nearly done. \"It gets better overnight, as a rule.\""},
+        {"id": "spring", "at": "green", "from": 10, "to": 12, "every": 2, "end": "endless", "say": "{sergeant} measures a boy against the drum stand with the flat of a hand. \"He'll do in spring.\" The mother has him by the collar. \"I said spring,\" says {sergeant}."}]},
     "recruit": {"rule": "labourer", "fallback": "figure:soldier", "label": "your fellow recruit",
                 "look": {"role": "labourer", "gear_kit": "levy", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
     "enemy": {"rule": "enemy_realm", "fallback": "near_town", "label": "the enemy"},

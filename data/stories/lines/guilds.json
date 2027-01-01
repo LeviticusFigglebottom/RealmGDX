@@ -20,13 +20,25 @@
     "pip": {"rule": "figure:child", "label": "the cutpurse", "no_recast": true,
       "look": {"role": "child", "wealth": "poor"}, "pose": "idle_look"},
     "smith": {"rule": "honest_merchant", "fallback": "figure:townsfolk", "label": "the craftsman", "no_recast": true,
-      "look": {"role": "artisan", "wealth": "poor"}, "holds": "hammer"},
+      "look": {"role": "artisan", "wealth": "poor"}, "holds": "hammer",
+      "about": [
+        {"id": "second", "at": "green", "from": 10, "to": 12, "every": 1, "end": "commune", "say": "{smith} has a new hinge in one hand and a heel of bread in the other. \"The second came round, and nobody with it.\" A bite. \"I keep standing behind the door. You get used to a knock.\""}]},
     "master": {"rule": "merchant", "fallback": "figure:merchant", "label": "the guild master",
-      "look": {"role": "merchant", "wealth": "rich"}},
+      "look": {"role": "merchant", "wealth": "rich"},
+      "about": [
+        {"id": "lamps", "at": "fountain", "from": 10, "to": 12, "every": 1, "end": "guild_rules", "say": "{master} has stopped to look up at a lamp. It has the guild's mark on it. So has the next. \"You see? Lamps.\" A gloved finger counts them down the lane. \"Each house pays for its own, and a little for the hall's.\""},
+        {"id": "fined", "at": "fountain", "from": 10, "to": 12, "every": 1, "end": "justice", "say": "{master} bows to you, not as low as before. \"A dreadful business. I had no idea. I've paid a fine for having no idea.\" The hands are bare. \"One rises again, you know. I've been rising since breakfast.\""},
+        {"id": "friend", "at": "fountain", "from": 10, "to": 12, "every": 2, "after": "g3", "until": "g9", "say": "\"Ah, my capable friend.\" {master} has a ring for every finger and one to spare. \"I never see you in the back lane, of course. Nor you me. It's the light down there. One sees so little.\""},
+        {"id": "first", "at": "fountain", "from": 10, "to": 12, "every": 2, "until": "g3", "say": "{master} is telling two shopkeepers about the lamps that are coming to the back lane. They've heard about the lamps. \"Before winter,\" says {master}. One of them asks which."}]},
     "boss": {"rule": "criminal", "fallback": "figure:criminal", "label": "the Knife",
-      "look": {"role": "criminal", "wealth": "comfortable"}},
+      "look": {"role": "criminal", "wealth": "comfortable"},
+      "about": [
+        {"id": "gloves", "at": "green", "from": 13, "to": 15, "every": 1, "end": "knife_rules", "say": "{boss} has good gloves on, made for somebody with longer fingers. \"I go round by day now. My mother likes it better.\" A baker runs out with a loaf nobody asked for, and runs in again. \"See? Nobody shouted. It's a nice town.\""},
+        {"id": "eggs", "at": "green", "from": 13, "to": 15, "every": 2, "until": "g10", "say": "{boss} is carrying eggs home for an old woman, very carefully. \"My mother. She thinks I'm in barrels.\" The old woman says something about a haircut. Everybody else on the green has found something to look at."}]},
     "reeve": {"rule": "official", "fallback": "figure:official", "label": "the reeve",
-      "look": {"role": "official", "wealth": "comfortable"}},
+      "look": {"role": "official", "wealth": "comfortable"},
+      "about": [
+        {"id": "shutter", "at": "granary", "from": 14, "to": 16, "every": 2, "until": "g8", "say": "{reeve} is looking at a broken shutter as one looks at somebody else's baby. \"I'll write it down.\" It's a short word, whatever it is. \"There's a good deal of wind about, this time of year.\""}]},
     "lord": {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the lord",
       "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}}
   },

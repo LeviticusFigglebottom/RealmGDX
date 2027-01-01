@@ -7,11 +7,11 @@
   "summary": "A hungry camp, a full winter store, and a barefoot dreamer handing out meat from a hide bag that never empties. Whether it is a sign from the spirits is never settled; who eats is.",
   "hook": {"call": "You. Do you believe in signs?", "town": {"0": "Meat's gone up again. {farmer}'s youngest came home with half a strip, though, and won't say from where. Well. Will say. That's the trouble.", "1": "There's somebody barefoot out at the spirit stone, giving out meat. In this weather. Without hides!", "2": "You should ask {farmer} about the strip. Up at the terraces. I had a bit of the end. It was good."}},
   "roles": {
-    "zealot": {"label": "the barefoot dreamer"},
-    "cleric": {"label": "the old drum-speaker"},
+    "zealot": {"label": "the barefoot dreamer", "about": {"staves": {"say": "{zealot} still has no foot-skins. The two who walk behind have clubs, and look at what other people are carrying. 'They worry about me,' says {zealot}. One of them asks when you last went hungry for the spirits."}, "feet": {"say": "{zealot} is washing an old man's feet at the spring, and has got to the second one. 'Sit, if yours hurt.' Nobody has given {zealot} any foot-skins. Several people are explaining to each other why not."}}},
+    "cleric": {"label": "the old drum-speaker", "about": {"sixty": {"say": "'Sixty this morning,' says {cleric}. 'Forty winters, and I never had sixty.' It's a tired face, and it looks well. 'They come for the basket. I've put the drumming before the food. One learns.'"}, "bell": {"say": "{cleric} holds the drum against the belly, so that it can't sound. 'I look first, these days. If there are three of them, I beat it. If it's only the old blind one, I go and sit with her.'"}}},
     "doubter": {"label": "the doubter"},
-    "farmer": {"label": "the gatherer"},
-    "merchant": {"label": "the store-keeper"},
+    "farmer": {"label": "the gatherer", "about": {"turnip": {"say": "{farmer} is going home with a root, carried in both hands. 'I said I'd bring something,' says {farmer}."}}},
+    "merchant": {"label": "the store-keeper", "about": {"door": {"say": "{merchant} is having a heavier log rolled before the store. 'You'll remember the old one. You had your shoulder to it.' The one who is rolling it becomes very interested in the log."}, "lock": {"say": "{merchant} pulls at the knots on the store's door, which hold, and ties one more. 'People look at me as if I'd eaten it all,' says {merchant}, with a cheek full of nuts."}}},
     "faith_site": {"label": "the spirit place"}
   },
   "stages": {

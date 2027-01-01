@@ -13,10 +13,10 @@
   "hook": {"call": "Something small and cold has just gone into your pouch.", "town": {"0": "Mind your pouch by the spring. The little ones have had a bad moon. Shares are up.", "1": "I give to the Ring so I won't be robbed, and then I give so the Ring won't mind. Don't tell anyone I said.", "2": "{pip} was crying behind the drying racks. When I looked again it was only counting."}},
   "roles": {
     "pip": {"label": "the little thief"},
-    "smith": {"label": "the knapper"},
-    "master": {"label": "the head trader"},
-    "boss": {"label": "the Knife"},
-    "reeve": {"label": "the watch-elder"},
+    "smith": {"label": "the knapper", "about": {"second": {"say": "{smith} has a new flint in one hand and a strip of meat in the other. \"Sharing day came round, and nobody with it.\" A bite. \"I keep standing behind the door-hide. You get used to being shouted for.\""}}},
+    "master": {"label": "the head trader", "about": {"lamps": {"say": "{master} has stopped to look at a torch on a pole. It has the traders' mark on it. So has the next. \"You see? Light.\" A ringed finger counts them along the huts. \"Each hut gives for its own, and a little for the lodge's.\""}, "fined": {"say": "{master} bows to you, not as low as before. \"A dreadful business. I had no idea. I've given nine hides for having no idea.\" The fingers are bare. \"One rises again, you know. I've been rising since sun-up.\""}, "friend": {"say": "\"Ah, my capable friend.\" {master} has a shell ring for every finger and one to spare. \"I never see you by the back huts, of course. Nor you me. It's the smoke down there. One sees so little.\""}, "first": {"say": "{master} is telling two knappers about the torches that are coming to the back huts. They've heard about the torches. \"Before the snow,\" says {master}. One of them asks which snow."}}},
+    "boss": {"label": "the Knife", "about": {"gloves": {"say": "{boss} has a good fur on, cut for somebody with longer arms. \"I go round by day now. My mother likes it better.\" A woman runs out with a fish nobody asked for, and runs in again. \"See? Nobody shouted. They're nice people.\""}, "eggs": {"say": "{boss} is carrying eggs home for an old woman, very carefully. \"My mother. She thinks I'm in furs.\" The old woman says something about washing. Everybody else on the dancing ground has found something to look at."}}},
+    "reeve": {"label": "the watch-elder", "about": {"shutter": {"say": "{reeve} is looking at a torn door-hide as one looks at somebody else's baby. \"I'll cut a notch for it.\" It's a small notch. \"There's a good deal of wind about, this time of year.\""}}},
     "lord": {"label": "the chief"}
   },
   "stages": {
