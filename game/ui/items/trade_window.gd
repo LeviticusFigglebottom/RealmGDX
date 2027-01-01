@@ -657,8 +657,21 @@ func frame(base_id: String, mine := false) -> bool:
 			_choose(p["items"][0], mine)
 			_fit_cols()
 			(_acts.get_node(^"ActButton") as Button).grab_focus.call_deferred()
+			_bring_up.call_deferred(_focus)
 			return true
 	return false
+
+
+## A framed line stands whole in its list.
+func _bring_up(key: String) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not _socks.has(key) or not is_instance_valid(_socks[key]):
+		return
+	var at: Node = (_socks[key] as Control).get_parent()
+	while at != null and not at is ScrollContainer:
+		at = at.get_parent()
+	if at != null:
+		(at as ScrollContainer).ensure_control_visible(_socks[key])
 
 
 func strike() -> Dictionary:
@@ -913,13 +926,13 @@ func _draw_acts() -> void:
 	(_acts.get_node("SpareButton") as Button).disabled = spare_things().is_empty()
 	(_acts.get_node("SpareButton") as Button).visible = not small and not shop.one_at_a_time()
 	var hag := _acts.get_node_or_null(^"Also_haggle") as Button
-	if hag != null and small:              # one of the two has something to do: talk of the price before, clear the counter after
+	if hag != null:              # one of the two has something to do: talk of the price before, clear the counter after
 		var bare := give.is_empty() and take.is_empty()
+		var clear := _acts.get_node("ClearButton") as Button
+		if (hag if not bare else clear).has_focus():
+			(_acts.get_node("ActButton") as Button).grab_focus()
 		hag.visible = bare
-		(_acts.get_node("ClearButton") as Button).visible = not bare
-	elif hag != null:
-		hag.visible = true
-		(_acts.get_node("ClearButton") as Button).visible = true
+		clear.visible = not bare
 	_acts_wide()
 
 
@@ -978,8 +991,11 @@ func _draw_card() -> void:
 		if no == "" and shop.past_purse(_pick):
 			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_today())})
 	else:
-		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
+		var laid := take.filter(func(i: ItemModel) -> bool: return shop.pile_key(i) != "" and shop.pile_key(i) == shop.pile_key(_pick)).size() if shop.one_at_a_time() else 0
+		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask_next(_pick, laid))})
 		note = shop.why(_pick, false)
+	if shop.one_at_a_time() and small:      # the foot says it
+		price = ""
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})
 
 

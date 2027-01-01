@@ -594,6 +594,7 @@ func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictiona
 		for c: Dictionary in choices:
 			if String(c["id"]) in ["haggle", "steal", "wares"] and bool(c.get("enabled", true)):
 				more.append({"id": c["id"], "text": ScreenWords.w("items.stall." + String(c["id"])), "deal": String(c["id"]) == "haggle"})
+		more.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) > String(b["id"]))      # the wares first, stealing after them
 		if not words.is_empty():
 			more.append({"id": "rest", "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
 		open_counter(keeper, &"grain", false, _first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)

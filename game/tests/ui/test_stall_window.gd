@@ -179,6 +179,13 @@ func _go() -> void:
 			if bt.is_visible_in_tree() and not n.win.get_global_rect().encloses(bt.get_global_rect()):
 				out.append(bt.name)
 		h.ok(out.is_empty(), "SW11 and every button in it %s" % [out])
+		n.call(&"frame", String((n._their_rows[-1]["items"][0] as ItemModel).base_id))
+		await h.settle(5)
+		var last := n._socks[n._focus] as Control
+		var well: Node = last.get_parent()
+		while not well is ScrollContainer:
+			well = well.get_parent()
+		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s" % [last.get_global_rect(), (well as Control).get_global_rect()])
 		n.close()
 		await h.settle(3)
 	ValleyDeedsPresenter.stall_straight = false

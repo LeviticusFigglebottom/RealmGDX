@@ -25,7 +25,7 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 		top.add_child(Page.line(String(opts["price"])))
 	if String(opts.get("why", "")) != "":
 		top.add_child(Page.line(String(opts["why"]), "SubtitleLabel"))
-	if top == box:
+	if top == box and not GearCatalog.stat_rows(it).is_empty():
 		box.add_child(HSeparator.new())
 	var rival: ItemModel = opts.get("rival", null)
 	var other := {}
