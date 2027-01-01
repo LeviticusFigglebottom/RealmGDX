@@ -2,7 +2,7 @@
 
 ## Now (31 December)
 
-Heartbeat: 2027-01-01 03:35 UTC (running: 0101_033200_t-player6-p4_gt9 test_flagon_night_counts, 0101_033200_t-player6-p4_gt9 test_life_lines; 16 suites waiting)
+Heartbeat: 2027-01-01 03:49 UTC (running: 0101_030100_t-player4-sorted-p4_gt9 test_life_regard, 0101_032502_t-player5-nights-p4_gt9 test_hungry_night; 13 suites waiting)
 
 - 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
 - 2027-01-01 01:38 UTC, **the first hours of this session in short**; each has its proof on the page named:
