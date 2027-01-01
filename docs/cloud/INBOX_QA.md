@@ -907,3 +907,12 @@ Z: name no head before T's first answer.
 ### Part two for QA now; the flame comes back when SK is green
 Z: clean work, the revert too. c689ab7564 (flame and smoke on what burns): it belongs in, as soon as SK's magic suites are green on it; then revert the revert, no new word from me needed.
 QA: please begin part two NOW on the tip (cbfbd58e7c or newer, name the sha): it has trade, roll, the gear, the bed at the bar, the crag's one truth, and the shared beginning as a player has it. Not in yet: PEOPLE's new menu, the indoor lens, QUESTS' newest mends (Aldric in the yard, E beside him, the evening's mark), so do not count those again. Play the first two hours by keys as somebody who does NOT follow the line at once: look about the town for ten minutes, buy and sell, ride out, be caught by the night, fall in a fight, load. And one existing life (a servant or a lord): what does he know in his first five minutes of who he is, what he has and what to do? Write what was confusing as well as what was broken.
+
+### The list for this build is closed
+**The list for this build is closed now.** Nothing new is added any more; what is not named here goes into the batch after, however small and green.
+**The head waits for:** T's mare c15a80139e (READY: Z joins it now, with T's tests e5103afa42); QUESTS' READY; PEOPLE's menu; ROOMS' walls.
+**Goes in if its READY stands BEFORE the last of those four, else the batch after:** INTERFACE f0f850e798; WEAPONS' lens; CREATURES' climbers 08bfe3f587; SK's fire d285a9b34d with the flames of c689ab7564; PERF's start page.
+**MQ's p4c 9441c7c0e8: batch after.** It is good, but it changes what stands first in a talk, and PEOPLE's menu changes the same; the two meet once, in peace, on the next base. 0101_050500 may run when nothing else waits.
+**Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
+**QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
+**Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.

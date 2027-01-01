@@ -162,3 +162,12 @@ The head of the build now waits for few things; please take them in this order:
 3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
 4. weapons-lens (the newest number only; the older are void).
 All else after these.
+
+### The list for this build is closed
+**The list for this build is closed now.** Nothing new is added any more; what is not named here goes into the batch after, however small and green.
+**The head waits for:** T's mare c15a80139e (READY: Z joins it now, with T's tests e5103afa42); QUESTS' READY; PEOPLE's menu; ROOMS' walls.
+**Goes in if its READY stands BEFORE the last of those four, else the batch after:** INTERFACE f0f850e798; WEAPONS' lens; CREATURES' climbers 08bfe3f587; SK's fire d285a9b34d with the flames of c689ab7564; PERF's start page.
+**MQ's p4c 9441c7c0e8: batch after.** It is good, but it changes what stands first in a talk, and PEOPLE's menu changes the same; the two meet once, in peace, on the next base. 0101_050500 may run when nothing else waits.
+**Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
+**QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
+**Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.

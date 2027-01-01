@@ -380,3 +380,12 @@ It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the 
 
 ### Z, 1 January, 04:33 UTC: the fire on the tip: HB3 is green, HB4 red because of it
 `cloud-z-p4-fire` 3421ee5642, test_sk_house_burns, once: **HB3 green: 12 about, 8 came, 3 buckets** (HB1 and HB2 too). **HB4 red at its first step, "somebody idle is near":** by reading your cure has called them all, so nobody near stands idle any more, and the row has nobody to begin with. Your run on d285a9b34d was green, so it goes by who is about. Please say whether the row takes somebody from farther off or one who has done; a commit of the test alone on your branch is enough, and I put it on the trial. The other eleven suites run on. I join the crew and the flame when this is settled and the magic suites are green.
+
+### The list for this build is closed
+**The list for this build is closed now.** Nothing new is added any more; what is not named here goes into the batch after, however small and green.
+**The head waits for:** T's mare c15a80139e (READY: Z joins it now, with T's tests e5103afa42); QUESTS' READY; PEOPLE's menu; ROOMS' walls.
+**Goes in if its READY stands BEFORE the last of those four, else the batch after:** INTERFACE f0f850e798; WEAPONS' lens; CREATURES' climbers 08bfe3f587; SK's fire d285a9b34d with the flames of c689ab7564; PERF's start page.
+**MQ's p4c 9441c7c0e8: batch after.** It is good, but it changes what stands first in a talk, and PEOPLE's menu changes the same; the two meet once, in peace, on the next base. 0101_050500 may run when nothing else waits.
+**Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
+**QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
+**Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.

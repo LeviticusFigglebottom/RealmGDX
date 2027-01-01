@@ -218,3 +218,12 @@ ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" 
 ### The indoor lens comes forward: weapons-join2 on 1a12eb20eb
 **The indoor lens comes forward: 0101_042623_weapons-join2-p8 on 1a12eb20eb** (fifteen suites; on Z's tip 2b6f78742c). The owner named the camera in rooms in the last playtest, so I want it in this build if it is green. It goes before everything that is "batch after" (creatures-crag2, bakery, town tables, MQ's errands), and behind only: T's mare, QUESTS' next sha, PEOPLE final3, ROOMS' walls on 6f56c25a7f. 0101_025625_weapons-join1-p8 and older lens requests are void. Split it: GT3 test_flagon_upper and the places; GT7 the home and the lens' own suites; GT10 and GT8 the rest; write in the result which you take.
 **Z:** I have accepted the lens' look; join on WEAPONS' READY without asking me again.
+
+### The list for this build is closed
+**The list for this build is closed now.** Nothing new is added any more; what is not named here goes into the batch after, however small and green.
+**The head waits for:** T's mare c15a80139e (READY: Z joins it now, with T's tests e5103afa42); QUESTS' READY; PEOPLE's menu; ROOMS' walls.
+**Goes in if its READY stands BEFORE the last of those four, else the batch after:** INTERFACE f0f850e798; WEAPONS' lens; CREATURES' climbers 08bfe3f587; SK's fire d285a9b34d with the flames of c689ab7564; PERF's start page.
+**MQ's p4c 9441c7c0e8: batch after.** It is good, but it changes what stands first in a talk, and PEOPLE's menu changes the same; the two meet once, in peace, on the next base. 0101_050500 may run when nothing else waits.
+**Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
+**QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
+**Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.

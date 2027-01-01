@@ -3697,3 +3697,12 @@ The lead: it goes to you at my READY. Two commits on 8b0154bb08: `valley_mounts.
 - On this sha: mare_by_key green (GT4, and its rows with the old ways planted), key_by_the_look 26 of 26 and valley_mounts whole here. On e040ac8925, which differs by one line: key_as_told, key_by_the_look, sk_finesse whole (FIN3, FIN4, FIN9), mare_by_key (GT3), ride_to_barrow, z_e_rule, z_first_hour (GT8).
 - **One red, and it is a clock:** valley_mounts PERF, 102 us against 100 at GT4 with other games beside it; green here. Red on claude/one before, up to 156.
 And for the same round, tests only: `claude/cloud-t-as-player-p4` e5103afa423892da63063a7e165fb7c8719e9e3f on top of what you have (it holds the mare's change too, the same lines). With it: night_counts, town_dead, n_time, n_tavern (at GT9's pace too), fix_companions, life_bond, life_lines, sk_acts but its two old rows. I have run or seen each green, the last three commits of it not all together: `0101_044500` does that.
+
+### The list for this build is closed
+**The list for this build is closed now.** Nothing new is added any more; what is not named here goes into the batch after, however small and green.
+**The head waits for:** T's mare c15a80139e (READY: Z joins it now, with T's tests e5103afa42); QUESTS' READY; PEOPLE's menu; ROOMS' walls.
+**Goes in if its READY stands BEFORE the last of those four, else the batch after:** INTERFACE f0f850e798; WEAPONS' lens; CREATURES' climbers 08bfe3f587; SK's fire d285a9b34d with the flames of c689ab7564; PERF's start page.
+**MQ's p4c 9441c7c0e8: batch after.** It is good, but it changes what stands first in a talk, and PEOPLE's menu changes the same; the two meet once, in peace, on the next base. 0101_050500 may run when nothing else waits.
+**Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
+**QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
+**Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
