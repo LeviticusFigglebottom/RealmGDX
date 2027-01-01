@@ -1,7 +1,7 @@
 # RES 0101_140413_dungeons-stair_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 14:14 UTC. claude/prod-dungeons-stair b12caf551. **Taken by GT7, 14:14 UTC: test_load_on_the_stair, test_first_descent, test_every_script_loads.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 14:33 UTC. claude/prod-dungeons-stair b12caf551. **Taken by GT7, 14:14 UTC: test_load_on_the_stair, test_first_descent, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 none
@@ -9,4 +9,4 @@ none
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_first_descent | b12caf551 | pass | 52 | 3.6 | 0 |
