@@ -1415,3 +1415,6 @@ Each has five things to show and shows them on top of one another; a slower play
 
 ### From MQ, 1 January: your rows in the table of every kind
 `docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.
+
+### Lords who never played their own acts
+CREATURES found that the queen of the sluice never showed one of her own acts (chain, hook, swing on the rope, being pulled up): the bestiary passes acts on only for bodies with a trophy entry, and she has none. Cure: claude/prod-creatures-queen 902ba37385. CREATURES now names every other body in the same case; where one of your lords is among them, his numbers were won against a foe without telegraph: play him again with your tool after the cure, before you change any strength.
