@@ -1153,6 +1153,8 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# (Held by the stance his arms hung dead beside him while his legs ran.)
 	var hands: Vector2 = RUN_HANDS.get(ws, Vector2.ZERO) if weapon_stance == ws else Vector2.ZERO
 	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w)))
+	_pumps = minf(pumps, _pumps + dt / PUMPS_IN_S) if dt > 0.0 else pumps      # (the guard takes them at once, the run only by and by)
+	pumps = _pumps
 	if pumps > 0.001 and hands != Vector2.ZERO:
 		wsp = wsp.duplicate()
 		for i in 2:
@@ -2380,6 +2382,8 @@ const RUN_ARM := Vector2(0.25, -22.0)
 const RUN_HANDS := {
 	&"blade_1h": Vector2(0.4, 1.0), &"dagger": Vector2(0.4, 1.0), &"shield_guard": Vector2(0.4, 0.25), &"sling": Vector2(0.4, 1.0),
 	&"polearm": Vector2(0.0, 1.0), &"staff_channel": Vector2(0.0, 1.0), &"bow_draw": Vector2(1.0, 0.1)}     # (more, and the bow's lower end meets the ground)
+const PUMPS_IN_S := 0.4
+var _pumps := 0.0
 var _runs := Vector3.ZERO                    # how much he runs, and how far his right and his left arm swing now (degrees)
 static var run_reaches := false              # a planted fault: as it was
 
