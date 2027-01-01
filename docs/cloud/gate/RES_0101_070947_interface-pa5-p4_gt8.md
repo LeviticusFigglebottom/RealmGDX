@@ -1,3 +1,14 @@
-# Result 0101_070947_interface-pa5-p4_gt8 (taken by GT8, 07:09 UTC)
+# Result 0101_070947_interface-pa5-p4_gt8 (part, 6 to come, 07:21 UTC, by GT8)
+- branch: claude/prod-interface-p4@65c32f75; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_country_errand | PASS | 0 | 589 | 0 | 1 |
+
+**test_country_errand** (rc=0, 589 s)
+```
+SUMMARY 8/8
+```
 
 **Taken by GT8, 07:10 UTC: test_w_trading_days_live, test_siege_seen, test_country_errand, test_life_law_country, test_life_thief_country, test_town_services_gate, test_town_market_day.** What is not named here is free.
+
