@@ -33,6 +33,8 @@ static func make(data: CraftingData, base_id: String, ctx: Dictionary, opts: Dic
 		return null
 	if opts.has("tier"):
 		it.craft_spec["tier"] = String(opts["tier"])
+	if opts.has("model"):
+		it.craft_spec[GearCatalog.MODEL_KEY] = String(opts["model"])
 	if bool(opts.get("focus", false)):
 		it.craft_spec[GearCatalog.FOCUS_KEY] = true
 		it.display_name = "spell staff"

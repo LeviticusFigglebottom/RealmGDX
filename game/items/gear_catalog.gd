@@ -7,6 +7,7 @@ extends RefCounted
 
 const DATA := "res://items/data/items.json"
 const CUT_KEY := "cut"                      ## craft_spec key: a named cut of a garment (items.json `cuts`)
+const MODEL_KEY := "model"                  ## craft_spec key: drawn as this thing (a VoxelGear item), not as its base
 const FOCUS_KEY := "focus"                  ## craft_spec key: a staff that answers to spells
 const BAND_MULT := {"crude": 0.92, "common": 1.0, "fine": 1.08, "masterwork": 1.15}
 const STATE_MULT := {"sound": 1.0, "worn": 0.95, "damaged": 0.82, "broken": 0.5}
@@ -141,7 +142,8 @@ static func weapon_view(it: ItemModel, shield: ItemModel = null) -> Dictionary:
 		var m := WeaponMeshFactory.model_of(it.base_id, arch)
 		if it.base_id == "wpn.blunt.staff" and not is_focus(it):
 			m = "quarterstaff" if VoxelGear.has_item("quarterstaff") else "spell_staff"
-		out["model"] = m
+		var own := String(it.craft_spec.get(MODEL_KEY, ""))
+		out["model"] = own if own != "" and VoxelGear.has_item(own) else m
 	if is_instance_valid(shield) and hands_of(it) == 1:
 		out["shield_id"] = shield.base_id
 		out["shield_kind"] = WeaponMeshFactory.map_shield_id_to_kind(shield.base_id)

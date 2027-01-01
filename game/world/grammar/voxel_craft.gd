@@ -50,6 +50,7 @@ class Pen:
 	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
 	var plants: Array = []              # [kind, at, scale, yaw]: plant()
+	var arms: Array = []                # [VoxelGear item, tier, where it lies in metres]: arm()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
@@ -168,6 +169,20 @@ class Pen:
 	## One of the meadow's own plants (PlantMeshes.KINDS), rooted at `at` (prop coords), `k` times its size.
 	func plant(kind: String, at: Vector3, k := 1.0, yaw := 0.0) -> void:
 		plants.append([kind, at, k, yaw])
+
+	## A weapon of the armoury's own make, leaning: its lower end at `foot`, the line of it through `over` (prop coords), its flat to
+	## `face`; `point` down, or its butt. The same thing people carry, and no collision.
+	func arm(item: String, foot: Vector3, over: Vector3, face: Vector3, point := true, tier := "iron") -> void:
+		var it := VoxelGear.item(item)
+		if it.is_empty():
+			return
+		var tip := float((it["markers"]["Tip"] as Array)[2])
+		var butt := INF
+		for k: String in (it["meshes"] as Dictionary):
+			butt = minf(butt, float((it["meshes"][k]["origin"] as Array)[2]))
+		var y := (foot - over if point else over - foot).normalized()
+		var x := (face - y * face.dot(y)).normalized()
+		arms.append([item, tier, Transform3D(Basis(x, y, x.cross(y)), foot * S - y * (tip if point else butt))])
 
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
 	## With `foot` set (a pen that has its own things below the ground) it goes that deep, and only under what has none.
@@ -316,7 +331,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
 		_add_poles(p, made, col)
-	if not (p.hung.is_empty() and p.plants.is_empty()):
+	if not (p.hung.is_empty() and p.plants.is_empty() and p.arms.is_empty()):
 		_add_fine(p, made)
 	if is_instance_valid(p.fine):
 		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
@@ -430,6 +445,7 @@ func _add_fine(p: Pen, made: Dictionary) -> void:
 			for q in 3:
 				fm.n[o + q] = soft
 	_plants_into(p.plants, fm)
+	_arms_into(p.arms, fm)
 	_add_surface(made, fm.result()["arrays"])
 
 
@@ -439,6 +455,24 @@ func _add_plants(list: Array, mesh: ArrayMesh, fm: FineMesh) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fm.result()["arrays"])
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
+
+
+func _arms_into(list: Array, fm: FineMesh) -> void:
+	for e: Array in list:
+		var a := VoxelGear.arrays(e[0], e[1])
+		if a.is_empty():
+			continue
+		var at: Transform3D = (e[2] as Transform3D) * Transform3D(VoxelGear.FORM_TO_ITEM, Vector3.ZERO)
+		var o := fm.v.size()
+		var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i in av.size():
+			fm.v.append(at * av[i])
+			fm.n.append(at.basis * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)[i])
+			fm.c.append((a[Mesh.ARRAY_COLOR] as PackedColorArray)[i])
+			fm.uv.append(Vector2(0.0, (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[i].y))
+			fm.uv2.append(Vector2.ZERO)
+		for i2: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			fm.ix.append(o + i2)
 
 
 func _plants_into(list: Array, fm: FineMesh) -> void:
@@ -2014,12 +2048,7 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"oak", x - 8, 20, -52, x + 10, 22, -50)
 		p.slab(&"straw", x - 2, 10, -54, x + 4, 26, -48, 4)
 		p.box(&"canvas", x - 1, 27, -53, x + 3, 31, -49)
-	p.box(&"oak", 50, 0, 70, 51, 26, 71)
-	p.box(&"oak", 76, 0, 70, 77, 26, 71)
-	p.box(&"oak", 50, 22, 70, 77, 23, 71)
-	p.box(&"oak", 50, 8, 70, 77, 9, 71)
-	for k in 4:
-		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
+	_yard_rack(p)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
 	p.box(&"oak", 2, 0, 68, 4, 7, 74)
@@ -2027,6 +2056,22 @@ func _training_yard(sd: int) -> Dictionary:
 	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
+
+
+## The drill yard's rack, to be taken from: practice swords on their points against the lower rail, staves against the upper one.
+func _yard_rack(p: Pen) -> void:
+	p.box(&"oak", 50, 0, 70, 51, 26, 71)
+	p.box(&"oak", 76, 0, 70, 77, 26, 71)
+	p.box(&"oak", 50, 22, 70, 77, 23, 71)
+	p.box(&"oak", 50, 12, 70, 77, 13, 71)
+	p.box(&"oak", 50, 2, 67, 77, 3, 71)
+	for k in 3:
+		var at := 54.6 + 4.6 * float(k)
+		var slip := (p.r(40 + k) - 0.5) * 1.6
+		p.arm("waster", Vector3(at + slip, 4.0, 67.9), Vector3(at, 14.0, 69.2), Vector3.BACK)
+	for k2 in 2:
+		var at2 := 68.8 + 4.4 * float(k2)
+		p.arm("quarterstaff", Vector3(at2 + p.r(50 + k2), 4.0, 67.4), Vector3(at2, 24.0, 69.05), Vector3.BACK, false)
 
 
 func _lamp_post(sd: int) -> Dictionary:
