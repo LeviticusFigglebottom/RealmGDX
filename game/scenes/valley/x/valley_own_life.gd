@@ -159,7 +159,7 @@ func _hand_over(lv: Node, rec: Dictionary) -> void:
 	var homes := ValleyHomes.of(s)
 	for site: Variant in (l.get("house", []) as Array if planted != "no_house" else []):
 		var h := homes.house(String(site))
-		if not h.is_empty() and homes.give(slot, int(h["bid"])):
+		if not h.is_empty() and homes.hand_down(slot, int(h["bid"])):
 			rec["home"] = String(site)
 			break
 	var mounts := ValleyMounts.of(lv)

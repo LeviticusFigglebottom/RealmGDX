@@ -183,7 +183,7 @@ func now(most := 3) -> Dictionary:
 	for p: Dictionary in b.pending(player_slot):
 		var s := String(p["skill"])
 		all.append({"kind": "perk", "skill": s, "title": t("skilltree.now.perk", {"name": b.word("skills", s)}), "feel": "",
-			"a": _perk_row(b, String(p["a"])), "b": _perk_row(b, String(p["b"])), "act": ["choose", s, int(p["tier"])]})
+			"a": _perk_row(b, String(p["a"]), true), "b": _perk_row(b, String(p["b"]), true), "act": ["choose", s, int(p["tier"])]})
 	var does := b.skill_order.duplicate()            # what he has practised most first; the book's own order between equals
 	does.sort_custom(func(x: String, y: String) -> bool:
 		var dx := b.xp(player_slot, x) - b.xp(player_slot, y)
@@ -208,7 +208,7 @@ func now(most := 3) -> Dictionary:
 			if tier <= b.tier_count():
 				var pr := b.pair(s, tier)
 				out["next"] = {"skill": s, "title": t("skilltree.now.next", {"name": b.word("skills", s), "level": tier * b.tier_step(), "have": b.level(player_slot, s)}),
-					"level": b.level(player_slot, s), "at": tier * b.tier_step(), "a": _perk_row(b, String(pr[0])), "b": _perk_row(b, String(pr[1]))}
+					"level": b.level(player_slot, s), "at": tier * b.tier_step(), "a": _perk_row(b, String(pr[0]), false), "b": _perk_row(b, String(pr[1]), false)}
 				break
 	return out
 
