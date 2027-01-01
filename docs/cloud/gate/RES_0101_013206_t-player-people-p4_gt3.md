@@ -1,12 +1,12 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 8 to come, 02:08 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 8 to come, 02:09 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen, test_struck_people.before, test_taken_by_the_watch, test_town_dead.before.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
-**test_town_dead, read while its second run waits (02:12 UTC):** seven of its nine reds are one: TD10 wants to strike the one grown person who is in no book yet, the baker Berta Lowe, and waits up to 40 hours of the game until she is about (at work or on her way). In this run she never was: "the save is made with baker at phase indoors, minute 420". Indoors no blow reaches her, and every TD10 row after it falls. **So the question for the hall is: does the baker leave her house at all in a journey that begins as a player's does?** The two TD1 reds (no key offered over Marta while two fight him) are known to swing.
-For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231_204319_people-dead-p4_gt3, old beginning): "the save is made with baker at phase at, minute 660", at (-5.5, 3.25, -10.75), and all ten TD10 rows green. Here she is at (-17.0, 3.0, 17.6), indoors, and forty hours later still.
+**test_town_dead, read while its second run waits (02:12 UTC):** seven of its nine reds are one: TD10 wants to strike the one grown person who is in no book yet, the baker Berta Lowe, and waits up to 40 hours of the game until she is about (at work or on her way). In this run she never was: "the save is made with baker at phase indoors, minute 420". Indoors no blow reaches her, and every TD10 row after it falls. **So the question is: does the baker leave her house at all in this tree?** The new rooms change only the tavern, so the cause may as well be something else that joined; the run with REALM_TEST_AS_BEFORE=1 tells. The two TD1 reds (no key offered over Marta while two fight him) are known to swing.
+For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231_204319_people-dead-p4_gt3, old beginning): "the save is made with baker at phase at, minute 660", at (-5.5, 3.25, -10.75), and all nine TD10 rows green. Here she is at (-17.0, 3.0, 17.6), indoors, and forty hours later still.
 
 **test_struck_people: red (exit 1, SCRIPT ERROR 0) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
 
