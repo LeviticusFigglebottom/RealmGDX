@@ -22,7 +22,7 @@ const REACH_M := 2.6
 const POLL_S := 1.0
 const ASK := "below:ask"
 const ASK_DEEP := 2
-const WALK_M := 600.0             # as far as anybody sends a stranger to one of the town's own old places
+const HOME_M := 300.0             # so near the map's middle one is in Belorgard, whose own old places are told of in its own words ("on the south road")
 const TOLD_N := 3
 
 static var planted_middle := false      # a test's fault: the old order, by the distance from the map's middle
@@ -536,7 +536,7 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 				if String((out["lines"][i] as Dictionary).get("kind", "")) == "greet":
 					at = i + 1
 			(out["lines"] as Array).insert(at, {"who": npc, "text": t, "kind": "town"})
-	if TownWorld.deep_of(s) >= ASK_DEEP:
+	if TownWorld.deep_of(s) >= ASK_DEEP or not SettlementEntrances.entrances_of(lv).is_empty():      # (in a land with few of them there are mouths all the same)
 		out["menu"] = _with_ask(out.get("menu", []), (WaysDown.state(s, _slot(lv))["known"] as Array).size() > 0)
 	return out
 
@@ -575,10 +575,8 @@ static func doors_near(lv: Node) -> Array:
 	var at := _stands(lv)
 	var out: Array = (WaysDown.doc()["doors"] as Dictionary).keys()
 	var ents := SettlementEntrances.entrances_of(lv).duplicate()
-	if not ents.is_empty() and not planted_middle:
-		out = out.filter(func(d: String) -> bool:
-			var p := door_pos(lv, d)
-			return Vector2(p.x, p.z).distance_to(at) <= WALK_M)
+	if not planted_middle and not ents.is_empty() and (at.length() > HOME_M or TownWorld.deep_of(_session(lv)) < ASK_DEEP):
+		out = []
 	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).distance_squared_to(at) < (b["mouth"] as Vector2).distance_squared_to(at))
 	for e: Dictionary in ents.slice(0, TOLD_N):
 		out.append("site:" + String(e["id"]))
@@ -596,7 +594,7 @@ static func _stands(lv: Node) -> Vector2:
 ## SettlementTalk._decorate hook: anybody grown, in any town of the country, can be asked as in Belorgard.
 static func far_ask(lv: Node, resp: Dictionary) -> Dictionary:
 	var s := _session(lv)
-	if s == null or bool(resp.get("closed", false)) or WaysDown.state(s, _slot(lv)).is_empty() or TownWorld.deep_of(s) < ASK_DEEP or SettlementEntrances.entrances_of(lv).is_empty():
+	if s == null or bool(resp.get("closed", false)) or WaysDown.state(s, _slot(lv)).is_empty() or SettlementEntrances.entrances_of(lv).is_empty():
 		return resp
 	resp["menu"] = _with_ask(resp.get("menu", []), doors_near(lv).any(func(d: String) -> bool: return (WaysDown.state(s, _slot(lv))["known"] as Array).has(d)))
 	return resp
