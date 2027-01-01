@@ -85,6 +85,13 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 			var kr: Variant = sc.call("set_knob", k, knobs[k]) if sc != null else {}
 			info["knob:" + k] = kr is Dictionary and bool((kr as Dictionary).get("ok", false))
 		await frames(2)
+	if experience_id == "ruler":              # the crowns to choose from are counted in the world's own time; the first is chosen
+		for _i in 1800:
+			if menu.find_child("CrownRow", true, false) != null:
+				break
+			await tree.process_frame
+		await frames(4)
+		info["crown"] = menu.chosen_crown().get("capital_name", "")
 	if takes != "":
 		menu.prepare_spawn_picker()
 		var where := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))

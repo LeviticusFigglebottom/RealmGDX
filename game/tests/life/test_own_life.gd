@@ -70,10 +70,11 @@ func press_row(id: String) -> bool:
 func _run() -> void:
 	c = LC.new()
 	c.D = TD.new(self, "own_life")
-	c.D.takes = which
-	var j: Dictionary = await c.D.boot("", int(OS.get_environment("LIFE_SEED")) if OS.get_environment("LIFE_SEED") != "" else 3, {"preset": OS.get_environment("LIFE_PRESET") if OS.get_environment("LIFE_PRESET") != "" else "old_empire"})
+	var crowned := which == "ruler"          # he lives in his capital: that way to begin chooses the town as well
+	c.D.takes = "" if crowned else which
+	var j: Dictionary = await c.D.boot("ruler" if crowned else "", int(OS.get_environment("LIFE_SEED")) if OS.get_environment("LIFE_SEED") != "" else 3, {"preset": OS.get_environment("LIFE_PRESET") if OS.get_environment("LIFE_PRESET") != "" else "old_empire"})
 	c.v = c.D.v
-	if not c.gate("OL0a", bool(j.get("ok", false)) and bool(j.get("takes", false)), "New Journey takes over a %s" % which, str(j)):
+	if not c.gate("OL0a", bool(j.get("ok", false)) and (crowned or bool(j.get("takes", false))), "New Journey takes over a %s" % which, str(j)):
 		quit(await c.end("OWN LIFE"))
 		return
 	await c.seconds(1.5)
@@ -151,6 +152,10 @@ func _run() -> void:
 		await c.seconds(0.5)
 	print("    AGAIN ", words(), " ", ids())
 	var took := await press_row("yes")
+	for _i in 180:                           # a story writes itself into the journal at its next look round, within a second or two
+		if not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty():
+			break
+		await c.D.frames(1)
 	var e: Dictionary = c.v.session.quest_log.get_entry(c.v.local_slot, String(rec()["matter"]))
 	var tracked: Dictionary = QuestGoal.tracked(c.v, c.v.local_slot)
 	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
