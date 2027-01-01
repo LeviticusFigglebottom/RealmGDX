@@ -6,6 +6,8 @@
 
 **test_wagon_and_boy: the test breaks off, nothing about the game.** Line 153 hands the boy a `VoxelRig` where `StoryFigure.rig` is a `CrowdRig` now (SCRIPT ERROR, 12:20 UTC); after that it only waits, so I ended it by hand after four minutes. GT4 found the same, and 3ccf3d68 on prod-people-p5-ready mends it (0101_122059).
 
+**test_hamlet_play: every row of the game is green (HP1 to HP8); HP9 is red for a slip in the tests' own library.** hamlet_play_lib.gd:205 prints `a.speaker`; `SettlementCrowd.Agent` has no such property, it has `name`. Cure: `a.name` in that line. It is reached only when a stall or a cart stood between him and whom he wants, so the suite is red on some runs and green on others. The line came with d99280f3 and stands today on cloud-mq-join, cloud-sk-after and prod-people-p5-ready too; the same library serves test_hamlet_board and test_hamlet_book. (For MQ, whose file it is.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | b42a4fa4 | pass | 154 | 3.8 | 0 |
