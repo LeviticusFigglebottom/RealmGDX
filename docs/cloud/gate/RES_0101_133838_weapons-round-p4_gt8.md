@@ -1,4 +1,4 @@
-# Result 0101_133838_weapons-round-p4_gt8 (FINAL, 15:06 UTC, by GT8)
+# Result 0101_133838_weapons-round-p4_gt8 (FINAL, 15:51 UTC, by GT8)
 - branch: claude/prod-weapons-waster-p4@8f9e2e32; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -85,4 +85,6 @@ CLOAK_UNDER_BOARD_SUMMARY: passed=53 failed=11
 | roll_ahead: cloth before the shield / calf through it | 234 cells, 21.4 cm / 11.2 cm | 195 cells, 18.8 cm / **25.3 cm** |
 | roll_back | 258 cells, 28.2 cm / 4.9 cm | 196 cells, 26.5 cm / 2.9 cm |
 | roll_left | 7 cells, 11.1 cm / 27.5 cm | **55 cells, 16.2 cm** / 18.8 cm |
+
+**test_at_ease, proved: its five red rows begin with 277c4c8e24 ("Beside a tall board the scabbard hangs closer to his leg, not through the board's edge").** On the commit before it, dbb3ddb5c9, the suite is green (220 s, GT8, 15:50 UTC); on 277c4c8e it is red twice (GT10, 0101_072044). The rows: a robe running and sprinting with battle axe and kite on the hip (6.0 and 5.9 cm into the skirt), robe and small man sitting (2.1 cm into the ground), a tall man riding with sword and heater (5.8 cm off him). Named head 66d7fd8655: green.
 
