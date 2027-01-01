@@ -2,6 +2,8 @@ extends RefCounted
 ## By day it beats once and no more. By night whoever walks as he likes is put back; whoever goes only while it beats is out, and has
 ## something to say to it.
 const END := "stay"
+const END_2 := "open"
+const PICK_2 := {"stay": "open"}
 const HOUR := 22.0
 const FIRST := "lie"
 const WAY := [[0.0, 14.5], [0.0, 8.0]]
@@ -50,6 +52,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("DS4", m.num("out") == 1 and m.mode == m.QUIET, "going when it beats and standing when it does not he is out", "%d times put back on the way" % (m.num("back") - was))
 	await t.do(p, m, "look", 20.0)
 	await p.press_card("stay")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
