@@ -135,10 +135,11 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
-		if by.has(String(ru["class"])) and _holds(ctx, now, r, ru):
+		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
+		if by.has(String(ru["class"])) and (sent or _holds(ctx, now, r, ru)):
 			var w := _worded(ctx, now, r, ru)
 			var cl := String(ru["class"])
-			if bool(r.get("sent", false)) and planted != "sent":        # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
+			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
 				w["order"] = -1
 				cl = "matter" if cl != "answer" else cl
 			(by[cl] as Array).append(w)
