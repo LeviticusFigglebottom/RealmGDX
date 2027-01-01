@@ -2,6 +2,8 @@ extends RefCounted
 ## Three mouths. Thrown when one or two breathe the hat comes back and nothing with it; the wrong breath counts for nothing; when all three
 ## breathe at once it brings up what lay at the bottom.
 const END := "hush"
+const END_2 := "all"
+const PICK_2 := {"hush": "all"}
 const HOUR := 10.0
 
 
@@ -44,6 +46,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await p.frames(4)
 	await t.do(p, m, "answer")                                   # put away, the question is asked again
 	await p.press_card("hush")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, p: Variant, m: PlaceMoment) -> bool:

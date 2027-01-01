@@ -72,6 +72,7 @@ const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
+static var PACES: Dictionary = _paces()      # how each age walks beside a grown man (VillageDay reckons the way home by it)
 const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
@@ -110,6 +111,7 @@ class Town extends RefCounted:
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
 	var rehomed := false           # somebody of it lives in another house than the one they were laid in (rehome)
+	var bidden := {}               # lane N: and whom his family's day has elsewhere (bid): a wedding, a supper, a sickbed
 	var asked := {}                # and who has given him his word to be somewhere (ask_out)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
@@ -126,6 +128,10 @@ class Town extends RefCounted:
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
+	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_core): laid once, never changed after
+	var village: Town = null       # and such a hamlet's own look at it, while its day is laid
+	var way_home := PackedVector2Array()      # and from such a hamlet's middle to its village's, by the road (setup)
+	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
 	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
 
@@ -167,6 +173,9 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var elsewhere := false              # cloud U: held, and their body stands for them (LandFolk), or they hide: not drawn
+	var pose: StringName = &""          # cloud U: held, and what they do there (kneeling by the dead)
+	var roomed := Vector3.INF           # lane N: indoors where the player sees them, on this spot of the floor (in_room); INF: behind their door
 	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
@@ -211,6 +220,7 @@ var _scan_i := 0
 var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
+var _lanes_lock := Mutex.new()
 var _design: Object = null
 var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
 var _errands := {}            # town index -> its errands to the next places (errands_of)
@@ -271,6 +281,15 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			warmed[cul] = true
 			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
 				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	var net := {}
+	for tw0: Town in towns:
+		var ct := core_of(tw0)
+		if ct != null:
+			ct.hamlets.append(tw0)
+			if _design is RegionDesign:
+				if net.is_empty():
+					net = NeighbourWalk.net(_design as RegionDesign)
+				tw0.way_home = NeighbourWalk.between(net, _node_of(tw0), _node_of(ct))
 	_invite()
 	if visuals and _rigs == null:
 		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
@@ -301,7 +320,7 @@ static func at_stall(a: Agent) -> bool:
 ## Whether a place among the drawn is kept for him: a keeper behind his stall, and whom a matter has called to be met (the goal line may
 ## lead to him: he stood undrawn at fifty metres while the green was full).
 static func kept_place(a: Agent) -> bool:
-	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and a.town.called.has(a.key))
+	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and (a.town.called.has(a.key) or a.place_kind == "wedding"))
 
 
 ## Whether `a` sits on a bench of the square now.
@@ -406,6 +425,17 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 		s = _spot(tmp, null, ri, String(plan[h][0]), String(plan[h][1]), bmap, tw.rec.get("centre_pieces", []), 0)
 		out["pos"] = s["pt"]
 	out["indoors"] = bool(s["indoors"]) and not bool(out["walking"])
+	if s.has("row"):
+		out["row"] = String(s["row"])
+	if String(s["kind"]) == "core" and s.has("what"):       # in the village he belongs to
+		out["what"] = String(s["what"])
+		out["in"] = String(s["in"])
+		var ct := core_of(tw)
+		for b2: Dictionary in (ct.rec["buildings"] if ct != null and String(s["house"]) != "" else []):
+			if String(b2["id"]) == String(s["house"]):
+				out["building"] = String(b2["id"])
+				out["type"] = String(b2["type"])
+				out["y"] = float(b2["y"])
 	out["stall"] = int(s.get("stall", -1))
 	var an := String(s["anchor"])
 	if an.begins_with("b:") and bmap.has(an.substr(2)):
@@ -476,10 +506,12 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty() or not tw.asked.is_empty():
-		var out := tw.called.duplicate()
+	if not tw.called.is_empty() or not tw.asked.is_empty() or not tw.bidden.is_empty():
+		var out := tw.bidden.duplicate()
+		for key0: String in tw.called:            # what is bidden gives way to a matter
+			out[key0] = (tw.bidden.get(key0, []) as Array) + (tw.called[key0] as Array)
 		for key: String in tw.asked:              # the later row of an hour holds: his word that morning, the matter for the rest of the day
-			out[key] = (tw.called.get(key, []) as Array) + (tw.asked[key] as Array)
+			out[key] = (out.get(key, []) as Array) + (tw.asked[key] as Array)
 		st = st.merged({"called": out})
 	if tw.day == st and ctx.is_empty():
 		return
@@ -525,6 +557,33 @@ func rehome(sid: int, who: Dictionary) -> void:
 			_lay_begin(tw)
 
 
+## Cloud U: whoever was killed is gone, and who came after them has the place (LandDead). Asked again whenever the book has changed.
+func take_after(book: LandDead) -> void:
+	for tw: Town in towns:
+		if tw.lay_task >= 0:                       # the worker reads the cast
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		for key: String in book.dress(tw.cast["residents"]):
+			var a: Agent = tw.by_key.get(key)
+			if a == null:
+				continue
+			if _rigs != null:
+				_rigs.forget(_rig_id(a))
+			a.name = String(a.r["name"])
+			a.age = String(a.r["age_band"])
+			if a.rig != null and is_instance_valid(a.rig):
+				a.rig.queue_free()
+			a.rig = null
+			a.anim = null
+			a.look = null
+			a.drawn = false
+			a.held = false
+			a.elsewhere = false
+			a.roomed = Vector3.INF
+			a.synced = false
+
+
 ## What a knock at a door answers goes by the services' own copy of the cast, which outlives this crowd: it is told too, and set right when the crowd goes.
 func _tell_visits(tw: Town, who: Dictionary) -> void:
 	tw.rehomed = not who.is_empty()
@@ -540,6 +599,87 @@ func ask_out(sid: int, who: Dictionary) -> void:
 			var st := tw.day.duplicate()
 			st.erase("called")
 			day_of_town(tw.idx, st)
+
+
+## The same for the day of his family there (ValleyHousehold): the guests of a wedding, a supper at home. A matter's hours and his word go before it.
+func bid(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.bidden != who:
+			tw.bidden = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
+
+
+## Lane N: the children of his house in settlement `sid`, `rows` in the cast's shape (each with "of_him"); whoever was so before and is not among
+## them is of the town no more. They stand last in the cast, so nobody else's hours or draws move. Nothing of it is saved.
+func take_in(sid: int, rows: Array) -> void:
+	for tw: Town in towns:
+		if sid == 0 or int(tw.rec.get("settlement_id", 0)) != sid:
+			continue
+		var res: Array = tw.cast["residents"]
+		var had := res.filter(func(r: Dictionary) -> bool: return r.has("of_him"))
+		if had == rows:
+			return
+		if tw.waking:
+			return                                 # asked again when they are awake
+		if tw.lay_task >= 0:                       # the worker reads the cast
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		var same := had.size() <= rows.size() and range(had.size()).all(func(i: int) -> bool: return String(had[i]["id"]) == String(rows[i]["id"]))
+		if not same:
+			for r0: Dictionary in had:
+				_forget_agent(tw, String(r0["id"]))
+				res.erase(r0)
+			had = []
+		for i in rows.size():
+			var row: Dictionary = rows[i]
+			if i >= had.size():
+				res.append(row.duplicate(true))
+				continue
+			var a: Agent = tw.by_key.get(String(row["id"]))
+			var older := String((had[i] as Dictionary)["age_band"]) != String(row["age_band"])
+			(had[i] as Dictionary).merge(row.duplicate(true), true)
+			if a != null and older:               # grown: the same face, older
+				a.age = String(row["age_band"])
+				_undress(a)
+		tw.day_asked += 1
+		if not tw.live:
+			return
+		if tw.agents.size() == res.size():        # nobody new: their day is laid out beside the game
+			_lay_begin(tw)
+			return
+		_lay_look(tw, true)
+		for a2: Agent in tw.agents:                # everybody else walks on from where they are
+			_lay_day(a2, clock.minute_f(), true)
+		var n0 := tw.agents.size()
+		tw.wake_pieces = tw.pieces
+		_wake_some(tw, -1)
+		_all.append_array(tw.agents.slice(n0))
+
+
+## The body of `a` goes; it is described anew when they are next in view.
+func _undress(a: Agent) -> void:
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	if a.rig != null and is_instance_valid(a.rig):
+		a.rig.queue_free()
+	a.rig = null
+	a.anim = null
+	a.look = null
+	a.drawn = false
+
+
+func _forget_agent(tw: Town, key: String) -> void:
+	var a: Agent = tw.by_key.get(key)
+	if a == null:
+		return
+	_undress(a)
+	tw.agents.erase(a)
+	tw.by_key.erase(key)
+	_all.erase(a)
+	_drawn.erase(a)
 
 
 func _lay_begin(tw: Town) -> void:
@@ -710,9 +850,9 @@ func errands_ready() -> bool:
 		_errands_asked = true
 		var out := _errands
 		if _threads():
-			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out), false, "who walks to the next place")
+			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out, towns.map(func(t: Town) -> Dictionary: return day_opts(t, false))), false, "who walks to the next place")
 		else:
-			_lay_errands(out)
+			_lay_errands(out, towns.map(func(t: Town) -> Dictionary: return day_opts(t, false)))
 	if _errand_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_errand_task):
 			return false
@@ -722,7 +862,7 @@ func errands_ready() -> bool:
 
 
 ## Worker: it reads the plan, the records and the casts, which stay as they are.
-func _lay_errands(out: Dictionary) -> void:
+func _lay_errands(out: Dictionary, opts: Array) -> void:
 	if not _design is RegionDesign:
 		return
 	var net := NeighbourWalk.net(_design as RegionDesign)
@@ -733,7 +873,7 @@ func _lay_errands(out: Dictionary) -> void:
 		casts.append(t.cast)
 	for i in recs.size():
 		if VillageDay.has_day(recs[i]):
-			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val))
+			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val, opts[i]))
 			for row: Dictionary in rows:
 				row["key"] = "%d/%d" % [i, int(row["row"])]
 			out[i] = rows
@@ -968,7 +1108,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		a.vel = a.led
 	_ground(a)
 	a.dist = _dist(a, viewers)
-	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held)
+	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held) and not a.elsewhere
 	if not want:
 		_hide(a)
 		return
@@ -1012,9 +1152,10 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if not is_nan(a.talk_look):
 		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
 	a.head_yaw = ValleyResidents._turn(a.head_yaw, want_head, ValleyResidents.HEAD_SLEW * pdt)
-	if absf(a.head_yaw) > 0.001:
+	var talks := not is_nan(a.talk_look) and not ValleyResidents.planted_looks_aside and not a.rig.in_gesture()
+	if absf(a.head_yaw) > 0.001 or talks:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
-		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+		pose[&"head"] = Vector3(h.x, clampf((0.0 if talks else h.y) + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 	a.rig.glide(wait + dt if wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pallor(ResidentPoses.ILL_PALLOR if a.ill else 0.0)
 	a.rig.set_pose(pose)
@@ -1024,6 +1165,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	if a.pose != &"":
+		return a.pose
 	if a.tool_held == &"lantern" and not a.ill:
 		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
@@ -1035,6 +1178,7 @@ func _busy_with(a: Agent) -> StringName:
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
 		"yard": return (a.spots[a.entry] as Dictionary).get("does", &"")
+		"part": return StringName(String((a.spots[a.entry] as Dictionary).get("does", "")))
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1045,6 +1189,8 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif a.place_kind == "part" and a.phase == PH_AT and not a.held and a.entry < a.spots.size():
+		want = StringName(String((a.spots[a.entry] as Dictionary).get("tool", "")))
 	elif has_lantern(a):
 		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
@@ -1171,9 +1317,16 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
 	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
-	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
+	if asks == &"" or a.under_roof < 0 or a.on_duty:
 		return out
 	for h in 24:
+		var his: Dictionary = a.spots[out[h]]
+		if his.has("sky") and not bool(his["indoors"]):      # the quarter's work says itself what weather it bears (QuarterDay)
+			if not _braves(String(his["sky"]), asks):
+				out[h] = int(a.within.get(out[h], a.under_roof))
+			continue
+		if asks == &"wet" and not a.idle:
+			continue
 		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
 			continue
 		var kind := String((a.spots[out[h]] as Dictionary)["kind"])
@@ -1183,6 +1336,11 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 
 
 const ILL_OUT_H := [11, 14]
+
+
+## Whether work of the sort `sky` (QuarterDay's table) goes on in weather that asks `asks`.
+static func _braves(sky: String, asks: StringName) -> bool:
+	return sky == "any" or QuarterDay.planted == "wet" or (sky == "wet" and asks != &"hard")
 
 
 ## Cloud WE: who is sick in the settlement `idx` today ({}: nobody) and whether a plague is on it. They go in, or come
@@ -1198,6 +1356,13 @@ func ail(idx: int, plague: bool, sick: Dictionary) -> void:
 		a.hours = _hours_under(a, sky_asks)
 		a.hours_was = _hours_under(a, sky_asked)
 		a.hour_at = -1
+
+
+static func _paces() -> Dictionary:
+	var out := {}
+	for age: Variant in WALK_SPEED:
+		out[String(age)] = float(WALK_SPEED[age]) / NeighbourWalk.PACE_MPS
+	return out
 
 
 func _pace(a: Agent) -> float:
@@ -1306,9 +1471,16 @@ func stand(a: Agent) -> void:
 
 
 func _ground(a: Agent) -> void:
+	if a.roomed.is_finite():
+		a.pos2 = Vector2(a.roomed.x, a.roomed.z)
+		a.pos = a.roomed
+		return
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
+		var here: Dictionary = a.spots[a.entry] if a.entry < a.spots.size() else {}
+		if here.has("deck_y") and (a.pos2 - (here["apt"] as Vector2)).dot((here["pt"] as Vector2) - (here["apt"] as Vector2)) > 0.0 and a.pos2.distance_to(here["pt"]) <= (here["apt"] as Vector2).distance_to(here["pt"]):
+			a.y = maxf(a.y, float(here["deck_y"]))
 		for s: Dictionary in a.spots:                  # up the steps of a house on piles, and down them
 			var an := String(s.get("anchor", ""))
 			if an.begins_with("b:") and a.town.doors.has(an.substr(2)):
@@ -1546,11 +1718,17 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var in_by: Vector2 = at.call(SettlementStall.BEHIND)
 		return {"anchor": "stall:%d" % own, "apt": in_by, "pt": at.call(SettlementStall.KEEP_AT), "via": [in_by], "yaw": turn, "indoors": false, "kind": kind, "stall": own}
 	if kind == "centre" and id == BENCH:
+		var kept: Array = tw.ctx.get("seats", [])  # the old who are always there have their places kept, or in a large village others hold them who come later
+		var his := kept.has(ri) or planted == "no_place_kept"
+		var seat := 0
 		for pi0 in pieces.size():                 # a bench with a free place: he sits, and looks where it looks
 			if String(pieces[pi0]["type"]) != BENCH or planted == "standing":
 				continue
 			var bt := float(int(pieces[pi0].get("rot", 0))) * PI * 0.5
 			for bx: float in BENCH_X:
+				seat += 1
+				if seat <= kept.size() and not his:
+					continue
 				var bp0: Vector2 = pieces[pi0]["pos"]
 				var sit3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, BENCH_Z)
 				var in3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.9)
@@ -1575,7 +1753,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.5, 5.0)
 			var pt := pp + d * rad
 			for turn in range(1, 24):
-				if _room(tw, "piece:%d" % pick, pt):
+				if _room(tw, "piece:%d" % pick, pt) and not QuarterDay._in_a_house(tw.rec, pt, 0.3):      # (a common thing may stand near a wall)
 					break
 				di = (di + 5) % (dirs.size() * 2)
 				d = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
@@ -1647,14 +1825,22 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			# (by the water on the landward side only)
 			var out6 := (-yf).rotated((float(k6 % 8) - 3.5) / 8.0 * PI) if bool(yd["water"]) else yf.rotated(float(k6 % 8) / 8.0 * TAU)
 			yp = ya + out6 * lerpf(float(yr["from_m"]), float(yr["to_m"]), float(k6 % 3) * 0.5)
-			if _room(tw, "yard:" + id, yp) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
+			if _room(tw, "yard:" + id, yp) and not (tw.ctx.get("parts", []) as Array).any(func(p7: Dictionary) -> bool: return p7.has("pt") and (p7["pt"] as Vector2).distance_to(yp) < 0.9) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
 					and not (tw.rec.get("centre_pieces", []) as Array).any(func(p6: Dictionary) -> bool: return (p6["pos"] as Vector2).distance_to(yp) < 1.1):
 				break
 		_stand(tw, "yard:" + id, yp)
 		var to_it := ya - yp
 		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind,
 			"does": &"" if at_well and hands.find(ri) > 0 else YARD_DOES[hands.find(ri) % YARD_DOES.size()]}
-	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
+	if kind == "part" and int(id) < (tw.ctx.get("parts", []) as Array).size():      # lane N: what a quarter lives by (QuarterDay)
+		var pt0: Dictionary = tw.ctx["parts"][int(id)]
+		var own0 := {"sky": pt0["sky"], "does": pt0["does"], "tool": pt0["tool"], "row": pt0["row"]}
+		if pt0.has("ref"):
+			return _spot(tw, a, ri, String(pt0["ref"][0]), String(pt0["ref"][1]), bmap, pieces, i).merged(own0).merged({"kind": kind}, true)
+		return pt0.merged(own0, true).merged({"anchor": "part:" + id, "indoors": false, "kind": kind}, true)
+	if kind == "core":                    # and what a hamlet has in its village
+		return _in_core(tw, ri, id)
+	if kind == "mourn" or kind == "rite" or kind == "wedding":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
 		var face := Vector2(0, 1) if hb.is_empty() else (m0 - Vector2(hb["pos"])).normalized()
@@ -1688,6 +1874,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			pt = door + out * (1.6 + 0.9 * float(turn2 / 3)) + side * lat
 		_stand(tw, "b:" + id, pt)
 		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+	if kind == "step":                      # lane N: before his own door, where a small child plays
+		var sf := door - Vector2(b["pos"])
+		sf = sf.normalized() if sf.length() > 0.01 else Vector2(0, 1)
+		var sn := (tw.stood.get_or_add("step:" + id, []) as Array).size()
+		var sp1 := door + sf * 1.9 + Vector2(-sf.y, sf.x) * (1.2 * float((sn + 1) >> 1) * (1.0 if sn % 2 == 0 else -1.0) + 0.9)
+		_stand(tw, "step:" + id, sp1)
+		return {"anchor": "b:" + id, "apt": door, "pt": sp1, "yaw": atan2(sf.x, sf.y), "indoors": false, "kind": kind}
 	if kind == "queue":                     # lane N: in line along the front of the house, the first at the door
 		var fro := door - Vector2(b["pos"])
 		fro = fro.normalized() if fro.length() > 0.01 else Vector2(0, 1)
@@ -1753,6 +1946,121 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 	out["via"] = by + inner
 	out["inner"] = inner
 	return out
+
+
+## The streets of `ct` with nobody in them, to find a way by and to stand in. The graph is laid once and shared; what is written goes into the new one.
+func _lanes_of(ct: Town) -> Town:
+	_lanes_lock.lock()
+	if not ct.lanes is Town:
+		var g := Town.new()
+		g.rec = ct.rec
+		_build_graph(g)
+		for b: Dictionary in g.rec["buildings"]:
+			g.pieces[String(b["id"])] = b
+		ct.lanes = g
+	_lanes_lock.unlock()
+	var out := Town.new()
+	out.rec = ct.rec
+	out.doors = ct.doors
+	out.live = true
+	out.pieces = ct.lanes.pieces
+	out.nodes = ct.lanes.nodes
+	out.adj = ct.lanes.adj
+	out.wts = ct.lanes.wts
+	out.segs = ct.lanes.segs
+	return out
+
+
+## Lane N: the settlement a hamlet belongs to (rec.of), null when it stands alone.
+func core_of(tw: Town) -> Town:
+	var of := String(tw.rec.get("of", ""))
+	for t: Town in towns:
+		if of != "" and String(t.rec.get("hamlet_id", "")) == of:
+			return t
+	return null
+
+
+## Its knot in the country's roads.
+func _node_of(tw: Town) -> String:
+	for h: Dictionary in (_design as RegionDesign).plan.get("hamlets", []):
+		if String(h["id"]) == String(tw.rec.get("hamlet_id", "")):
+			return String(h.get("node", h["id"]))
+	return ""
+
+
+## Metres through the lanes from the inn of `tw` to each of its houses, by house: a round or a crooked lane is no straight line.
+func _inn_ways(tw: Town) -> Dictionary:
+	var tap := VillageDay.tap_of(tw.cast)
+	var out := {}
+	if tap == "" or tw.nodes.is_empty():
+		return out
+	var tree := {}
+	var from := {}
+	for pass_: int in 2:
+		for b: Dictionary in tw.rec["buildings"]:
+			if (String(b["id"]) == tap) != (pass_ == 0):
+				continue
+			var d: Dictionary = tw.doors.get(String(b["id"]), {})
+			var o: Vector2 = Vector2((d["outside"] as Vector3).x, (d["outside"] as Vector3).z) if d.has("outside") else b["pos"]
+			var an := _anchor(tw, "way_in:" + String(b["id"]), o)
+			if pass_ == 0:
+				from = an
+				tree = _search(tw, an)
+			elif not tree.is_empty():
+				var p := _path_between(tw, from, an, tree)
+				var l := o.distance_to(an["q"]) + (from["pt"] as Vector2).distance_to(from["q"])
+				for i in range(1, p.size()):
+					l += p[i].distance_to(p[i - 1])
+				out[String(b["id"])] = l
+	return out
+
+
+## What VillageDay.context is told of a place beside its own record.
+## `walked`: with the true ways to its inn, which only a place that is awake knows; the errands to the next places are laid out for all at once and
+## must be the same whoever is awake, so they go without.
+func day_opts(tw: Town, walked := true) -> Dictionary:
+	var c := core_of(tw)
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": QuarterDay.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm(), "paces": PACES, "ways": _inn_ways(tw) if walked else {}}
+
+
+## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of
+## the other, and through its streets, as its own people would go. On a worker like the rest of a day; the village may be asleep.
+func _in_core(tw: Town, ri: int, what: String) -> Dictionary:
+	var c: Vector2 = tw.rec["pos"]
+	var pa: Dictionary = tw.ctx.get("core", {})
+	var home := {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": true, "kind": "core"}
+	var ct := core_of(tw)
+	if pa.is_empty() or not ct is Town:
+		return home
+	if not tw.village is Town:
+		tw.village = _lanes_of(ct)
+	var there := tw.village
+	var bmap := there.pieces
+	var pieces: Array = there.rec.get("centre_pieces", [])
+	# Its own people stand there already: the hamlet's stand behind them, each beside the next of his own.
+	var mine: Array = tw.stood.get_or_add("core:" + what, [])
+	var kind := "centre"
+	var id := String(pa["green"])
+	match what:
+		"tap":
+			kind = CityDay.INN
+			id = String(pa["tap"])
+		"stall": id = SettlementStall.TYPE
+		"rite":
+			kind = "rite"
+			id = String(pa["holy"])
+			for k in int(ceilf(float(pa["folk"]) * 0.75 / 9.0)) * 9 + mine.size():
+				_stand(there, "mourn", Vector2(INF, INF))
+	if kind == "centre":
+		for pi in pieces.size():
+			for q: Vector2 in mine:
+				_stand(there, "piece:%d" % pi, q)
+	var s := _spot(there, null, 50000 + tw.idx * 1000 + ri, kind, id, bmap, pieces, 0)
+	mine.append(s["pt"])
+	var by: Array = Array(pa["way"] as PackedVector2Array)
+	var inner: Array = Array(way(there, by[by.size() - 1], s["apt"])) + (s.get("via", []) as Array)
+	return {"anchor": "core:" + what, "apt": c, "pt": s["pt"], "yaw": s["yaw"], "via": by + inner, "inner": inner, "inner_of": "core", "indoors": s["indoors"], "kind": "core",
+		"what": what, "in": String(ct.rec["id"]), "house": id if bmap.has(id) else ""}
 
 
 ## Lane N: where one of the watch stands ("gate:<i>" just inside it, "b:<building>" before its door, "square"), and the place down
@@ -1904,7 +2212,7 @@ func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 			tw.trees[String(sa["anchor"])] = tree
 		mid = _path_between(tw, pa, pb, tree)
 	var pts := PackedVector2Array([sa["pt"]])
-	var both := sa.has("inner") and sb.has("inner")      # from the one to the other within the place he has walked to
+	var both := sa.has("inner") and sb.has("inner") and String(sa.get("inner_of", "")) == String(sb.get("inner_of", ""))      # from the one to the other within the place he has walked to
 	var back: Array = (sa["inner" if both else "via"] as Array).duplicate() if both or sa.has("via") else []
 	back.reverse()                               # out by the way he would come in
 	for p: Vector2 in back + (sb["inner"] as Array if both else Array(mid) + (sb.get("via", []) as Array)):
@@ -1953,6 +2261,7 @@ func _build_graph(tw: Town) -> void:
 		var pts: PackedVector2Array = streets[si]["points"]
 		var hw := float(streets[si].get("half_width", 1.5))
 		var last := -1
+		var first := -1
 		for i in pts.size():
 			if i > 0:
 				var a := pts[i - 1]
@@ -1973,7 +2282,13 @@ func _build_graph(tw: Town) -> void:
 			if last >= 0:
 				_link(tw, last, n)
 				tw.segs.append_array(PackedInt32Array([last, n]))
+			if i == 0:
+				first = n
 			last = n
+		# A lane that goes round ends where it began: closed there too. (Its ends were two knots on one spot and no way between them: whoever lived
+		# fifty metres off along the ring went the other way about, two hundred.)
+		if pts.size() > 2 and pts[0].distance_to(pts[pts.size() - 1]) < 0.5 and planted != "open_ring":
+			_link(tw, first, last)
 	# Joins between streets: a grid of JOIN cells.
 	var cell := 6.0
 	var grid := {}
@@ -2186,7 +2501,7 @@ func _path_between(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	return "settlement:" + a.key
+	return "settlement:" + a.key + ("#%d" % int(a.r["gen"]) if int(a.r.get("gen", 0)) != 0 else "")
 
 
 func _wealth_of(a: Agent) -> StringName:
@@ -2201,9 +2516,10 @@ func _look_person(a: Agent) -> Dictionary:
 	if strict < 1.0 and float((a.eid * 2654435761) & 0xFFFF) / 65536.0 >= strict:
 		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
 		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (a.eid & 0x3FF) % 3
+	var gen := int(a.r.get("gen", 0))            # cloud U: who came after one that was killed has a face of their own (LandDead)
 	return {
-		named = a.key,
-		person_seed = pseed,
+		named = a.key if gen == 0 else "",
+		person_seed = pseed + gen * 104729,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
 		role = StringName(String(a.r.get("calling", LOOK_ROLE.get(role, role)))),
@@ -2301,9 +2617,41 @@ func hold(key: String, on: bool) -> bool:
 		if a.walk != null:
 			a.walk.v = 0.0                 # off again from a stand when it is over
 	elif a.held:
-		a.held = false
+		a.held = a.roomed.is_finite()      # (whoever stands in the room with him stays there after the talk)
 		a.talk_look = NAN
 	return true
+
+
+## Whether the hour has `key` under the roof of the house `building` of their town, and they are in (not on the way there still).
+func due_in(key: String, building: String) -> bool:
+	var a := agent(key)
+	if a == null or a.phase != PH_INDOORS:
+		return false
+	var s: Dictionary = a.spots[a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)]]
+	return bool(s["indoors"]) and String(s["anchor"]) == "b:" + building
+
+
+## Lane N: `key` is at home while he is in the room with them (ValleyHouseRoom): they stand at `at` on its floor, to be seen and spoken with; INF lets
+## them go back to their day, behind their door.
+func in_room(key: String, at: Vector3, yaw := 0.0) -> void:
+	var a := agent(key)
+	if a == null or a.roomed == at:
+		return
+	a.roomed = at
+	a.held = at.is_finite()
+	a.led = Vector2.ZERO
+	a.walk = null
+	a.speed_now = 0.0
+	if at.is_finite():
+		a.phase = PH_INDOORS
+		a.yaw = yaw
+		_ground(a)
+		_assign_tiers()
+		return
+	a.synced = false
+	a.y_at = Vector2(INF, INF)
+	_at(a, a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+	_ground(a)
 
 
 ## The way along the town's streets from `from` to `to` (one search; nothing is kept). Straight when the town is asleep.

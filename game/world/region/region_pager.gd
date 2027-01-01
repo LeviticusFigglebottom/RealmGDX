@@ -421,6 +421,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
+		_page_mat.set_shader_parameter(&"snow_thins", 1.0 if design.broken_sides else 0.0)
 		_page_mat.set_shader_parameter(&"real_rock", 1.0 if design.broken_sides and RockBody.on else 0.0)
 		var ring := overworld.get_node_or_null(^"MountainHorizonVista2km") as MeshInstance3D
 		if ring != null and overworld.ring_look != null:

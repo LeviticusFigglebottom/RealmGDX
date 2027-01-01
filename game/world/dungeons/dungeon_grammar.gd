@@ -90,6 +90,7 @@ class Plan extends DungeonPlan:
 	var lairs: Dictionary = {}           # species -> room id
 	var roster: Array = []               # occupant lines of this site (DungeonOccupants.ROSTER when empty)
 	var burrows: Array = []              # {lo, hi, n, home}
+	var refuge: Dictionary = {}          # the chamber somebody can shut himself in (BarrowHalls.dig_refuge); never written out
 	var lair_lights: Array = []          # {pos, color, energy, range}, voxel coordinates
 
 	func _init() -> void:
@@ -1616,11 +1617,16 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 		if str(r.get("ceiling_style", &"rock")) == "plank":
 			continue
 		var rid_salt := _str_salt(String(rid))
+		if rid == &"hero_room" and BarrowHalls.clear_air(plan):
+			BarrowHalls.drape_edges(b, r, profile, plan.seed + rid_salt)
+			continue
 		b.drape_life(r.lo, r.hi, float(profile.hmoss_chance), &"hmoss", 8, plan.seed + rid_salt)
 		b.drape_life(r.lo, r.hi, float(profile.root_chance), &"root", 6, plan.seed + 97 + rid_salt)
 
 	# Pass 7: Dark / Gore pass (strictly confined to dark_anchors bounding boxes!).
 	_apply_dark_anchors(b, k, plan)
+	if not plan.lairs.is_empty():
+		BarrowHalls.dig_refuge(b, plan)          # last: nothing of the place is laid otherwise for it
 
 	var vhash := _voxel_hash(b.volume.get_data())
 
@@ -2170,8 +2176,11 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 
 	var lx := int(pool_rec.cx)
 	var lz := int(pool_rec.cz)
-	k.cold_lantern(Vector3i(lx - (36 if along_x else 0), hi.y - 1, lz - (0 if along_x else 36)), 10)
-	k.lantern(Vector3i(lx + (36 if along_x else 0), hi.y - 1, lz + (0 if along_x else 36)), 8)
+	if BarrowHalls.clear_air(plan):                 # over the floor he fights on nothing hangs: from below a lamp is a pale square by the roof, and burns on in his dark
+		BarrowHalls.wall_lights(b, r, Vector2i(lx, lz), along_x)
+	else:
+		k.cold_lantern(Vector3i(lx - (36 if along_x else 0), hi.y - 1, lz - (0 if along_x else 36)), 10)
+		k.lantern(Vector3i(lx + (36 if along_x else 0), hi.y - 1, lz + (0 if along_x else 36)), 8)
 
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(11.0, 5.0, 11.0))
 	var fcount := 6 + int(profile.fungus_extra) * 2

@@ -91,6 +91,10 @@ func pick_subject(seed: int, teller: Dictionary, subjects: Array, known: Diction
 	var tp: Vector3 = teller.get("pos", Vector3.ZERO)
 	var cands: Array = []
 	var weights: Array = []
+	if bool(row.get("knows_first", false)):          # the one thing every stranger is told before the draw
+		for sb: Dictionary in subjects:
+			if bool(sb.get("first", false)) and int(sb.get("level", 0)) > 0 and not known.has(String(sb["id"])) and Vector2(sb["pos"].x - tp.x, sb["pos"].z - tp.z).length() <= reach:
+				return sb
 	for sv: Variant in subjects:
 		var sb: Dictionary = sv
 		if known.has(String(sb["id"])) or int(sb.get("level", 0)) <= 0:
@@ -104,6 +108,7 @@ func pick_subject(seed: int, teller: Dictionary, subjects: Array, known: Diction
 			continue
 		if String(sb.get("source", "")) == "heard":
 			w *= float(row.get("heard_bonus", 1.0))
+		w *= float(sb.get("press", 1.0))    # (what could cost him his life is on everybody's tongue)
 		w *= 1.0 + (reach - d) / reach      # nearer things are talked of more
 		cands.append(sb)
 		weights.append(w)
@@ -240,10 +245,16 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	if sb.is_empty():
 		return {}
 	var kind := String(teller.get("kind", "townsfolk"))
-	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
+	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) and not bool(sb.get("plain", false)) and not (bool(sb.get("first", false)) and bool(teller_row(kind).get("knows_first", false))) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)
+	if String(c["topic"]) == String(sb["topic"]):
+		text += String(sb.get("because", ""))      # why it is so, where the game knows it; a tale of something else has no such reason
 	var way := way_text(teller.get("pos", Vector3.ZERO), sb["pos"], String(sb.get("road", "")), where_of(teller, sb))
+	var line := voice_line(kind, text, way, seed, String(teller.get("id", "")), day)
+	var own: Array = sb.get("says", [])                  # what is said of this one and no other (the lands' own beasts); a liar has only his lie
+	if not own.is_empty() and String(c["topic"]) == String(sb["topic"]):
+		line = "%s %s." % [RealmRng.pick_from(own, seed, hash_id(String(teller.get("id", ""))), STREAM, day * 64 + 61, _noise()), cap(way)]
 	return {"subject": sb, "honesty": hon, "claim_topic": String(c["topic"]), "claim_level": int(c["level"]), "intended": String(c["intended"]),
-		"text": text, "way": way, "line": voice_line(kind, text, way, seed, String(teller.get("id", "")), day), "mark": mark_words(kind, text)}
+		"text": text, "way": way, "line": line, "mark": mark_words(kind, text)}

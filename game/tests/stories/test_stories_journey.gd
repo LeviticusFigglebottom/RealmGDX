@@ -98,6 +98,14 @@ func _run() -> void:
 	var vs := _vs(v)
 	await _frames(90)
 	var e := StoryEngine.of(s)
+	# The first evening's own matter holds every story back (OrientationLine.holds). This one came for the open world, and says so.
+	var held := e.meetings(0).is_empty()
+	OrientationLine.planted_all_at_once = true
+	var crowd := e.meetings(0).size()
+	OrientationLine.planted_all_at_once = false
+	ValleyOrientation.of(v).choose("skip")
+	await _frames(70)
+	_gate("SJ0b", held and crowd == 1 and e.meetings(0).size() == 1, "nobody asks for him while the first evening has him; he goes his own way, and one does; planted: both at once", [held, crowd, e.meetings(0).size()])
 
 	# ---- SJ1 the lead
 	var ms := e.meetings(0)
@@ -130,7 +138,9 @@ func _run() -> void:
 	var first_evening: bool = not e.ready(e.run_of(0, "past"))
 	await _until_due(v)
 	var road := ValleyOrientation.of(v)
-	var on_road := road.choose("begin")                  # the guided road is on, with its own errand
+	for f: String in ["heard", "yes"]:                       # he has told Marta that he will look for her boy: the first line is on, with its own errand
+		road.line().set_fact(0, f)
+	var on_road := road.line().is_active(0)
 	await _frames(70)
 	var due_goal := v.hud.goal_text()
 	ValleyStories.planted_no_way = true
@@ -246,9 +256,12 @@ func _run() -> void:
 	vs._tell_when_due(v, e, wrun, row)
 	vs._tell_when_due(v, e, wrun, row)
 	_gate("SJ9", stage != "" and at_once == 0 and early == 0 and int(told.call()) == 1, "a meeting he waited for is told when its day comes, once", [stage, at_once, early, told.call()])
-	var den := ValleyStories.next_words({"kind": "site", "name": "the den in the hills"}, {"kind": "person", "name": "Hab Stonecutter"}, "the quarry road", ", tomorrow")
-	var man := ValleyStories.next_words({"kind": "person", "name": "Hab Stonecutter"}, {"kind": "person", "name": "Hab Stonecutter"}, "the mill", "")
-	_gate("SJ10", den.begins_with("Next is Hab Stonecutter. The quarry road, tomorrow.") and man.contains("Look for me"), "a place does not talk: the next meeting is told, not said by the den", [den, man])
+	var why := "The den was empty, and {who} says that you had better hear why."
+	var says := ValleyStories.next_words(why, {"kind": "person", "name": "Hab Stonecutter"}, "on the quarry road, tomorrow")
+	ValleyStories.planted_no_cause = true
+	var bare := ValleyStories.next_words(why, {"kind": "person", "name": "Hab Stonecutter"}, "on the quarry road, tomorrow")
+	ValleyStories.planted_no_cause = false
+	_gate("SJ10", says.begins_with(why + "\n\n") and says.contains("Hab Stonecutter, on the quarry road, tomorrow.") and not bare.contains("empty"), "the card says why he is to go there, then to whom, where and when; planted: only whom and where", [says, bare])
 
 	# ---- SJ11 he goes along with a line's people: the days pass, he is fed, and stands before the one he is to meet
 	e.runs(0).erase("war")

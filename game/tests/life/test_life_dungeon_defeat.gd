@@ -105,8 +105,8 @@ func _run() -> void:
 		return
 	_gate("LD2", String(plan.get("victor", "")) in ["undead", "beast", "monster_intelligent"] or how1.begins_with("by code"), "what fell upon him has its own name (goblins rob, bones do not)", String(plan.get("victor", "")))
 	var posts := at_posts()
-	_gate("LD3", not bool(w.dungeon) and String(plan.get("woke", "")) == "barrow_stair" and not bool(w.downed) and float(w.hp_frac) >= 0.25
-		and bool(posts.ok) and dead_below() == dead0, "up the stair, on his feet; the living at their posts, the dead dead",
+	_gate("LD3", not bool(w.dungeon) and String(plan.get("woke", "")) == "barrow_stair" and not bool(w.downed) and float(w.hp_frac) >= 0.74
+		and bool(posts.ok) and dead_below() == dead0, "up the stair, on his feet, three quarters whole; the living at their posts, the dead dead",
 		"woke %s, hp %.0f%%, %s, dead %d (%d)" % [String(plan.get("woke", "")), float(w.hp_frac) * 100.0, String(posts.who), dead_below(), dead0])
 	struck.awake = true
 	struck.hurt_by_slot = v.local_slot

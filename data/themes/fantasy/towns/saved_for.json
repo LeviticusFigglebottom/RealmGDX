@@ -138,7 +138,7 @@
   "sleep_hint": "Yours for life. There is a bowl on the table first.",
   "no_sleep": "Your bed is kept for you.",
   "about": "{town} has a thing one can only get there: {a}, for {price} {money}. {keeper} has it.",
-  "ask_owner": "Where does one get {a}?",
+  "ask_owner": "Is there {a} to be had here?",
   "owner_tells": "Go to {keeper}, at {house} in {town}. {price} {money}, and not a copper less, so do not waste your breath.",
   "marked": "{house} in {town} is on your map now."
  }

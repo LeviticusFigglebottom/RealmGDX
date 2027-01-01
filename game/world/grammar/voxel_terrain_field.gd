@@ -199,7 +199,7 @@ func _ship_identity(pad_list: Array) -> String:
 ## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
 ## the second read the first one's cells.
 func _rev_key() -> String:
-	return "|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped"
+	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot")
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1259,9 +1259,11 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					pad_mat = int(pd[4])
 			var rock := Vector2i(-1, -1)      # a block of the falls' cliff: its height in units, its material and shade
 			var by_cliff := land_rev >= SPRAY_REV and not on_road and not padded and absf(x - CLIFF_C.x) < CLIFF_HALF.x and absf(z - CLIFF_C.y) < CLIFF_HALF.y
-			var stone := stone_at(x, z) if land_rev >= SPRAY_REV and not on_road else -1000
+			var stone := stone_at(x, z) if land_rev >= SPRAY_REV and not on_road and not grown_cliff else -1000
 			if stone > -1000:
 				rock = Vector2i(stone, Mat.WET * 4 + (1 if _h2(int(x * 2.0), int(z * 2.0), 113) > 0.3 else 2))
+			elif by_cliff and grown_cliff:
+				unit = 1                                  # the hill's own slope: the rock that stands in it is a body (FallsRock)
 			elif by_cliff:
 				rock = _cliff_cell(x, z, h, river, s)
 				if rock.y < 0 and river > 1.0:
@@ -1274,6 +1276,12 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 			if by_stream and river < 0.5:
 				# The bed comes down to the lip in tongues, not in bars across the stream.
 				h = design(d_h, x, z + riffle(x, z) + (ValleyLandscapeBuilder._vnoise(x * 1.3, z * 0.7, 6317) - 0.5) * 2.4)
+			if by_cliff and grown_cliff and x > -77.4 and x < -68.0 and z > -184.0 and z < -175.0 and h < 11.25:
+				# The stream's right bank down to the lip: the ground lay a hand under the water there, which ran out over the cliff's head and
+				# ended in a ruled edge.
+				var edge := -76.9 + (ValleyLandscapeBuilder._vnoise(z * 0.8, 3.0, 6318) - 0.5) * 1.1
+				var up := smoothstep(edge - 0.5, edge + 0.7, x) * smoothstep(-184.0, -181.5, z) * (1.0 - smoothstep(-176.4, -175.0, z))
+				h = lerpf(h, 11.25, up)
 			var q := int(round(h * INV_CELL / float(unit))) * unit if rock.y < 0 else rock.x
 			hq[lj * w + li] = q
 			if rock.y >= 0:
@@ -1287,9 +1295,20 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				if bank and ((mb >> 2) == Mat.SAND or (mb >> 2) == Mat.GRAVEL):
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
-				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
+				if slopes and _pool_shore(x, z) and h > water_level + (-0.6 if grown_cliff and land_rev >= SPRAY_REV else 0.1) and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
-				if by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
+				if grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) in [Mat.MOSS, Mat.SCREE]:
+					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
+				if by_cliff and grown_cliff and x > -95.0 and x < -74.5 and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.5 and (mb >> 2) != Mat.WET:
+					mb = Mat.ROCK * 4 + 2                 # one stone down to the pool's bed: a square of silt and moss stood in the wall. (WET is the same stone to the eye: voxel_terrain.gdshader, falls_rock)
+				elif by_cliff and grown_cliff and rock_foot and (mb >> 2) in LOOSE and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.2 + 2.0 * ValleyLandscapeBuilder._vnoise(x * 0.5 + 2.0, z * 0.5, 6321):
+					mb = Mat.ROCK * 4 + 2                 # ... and beside the sheet to both sides: the pool's gravel and silt went up the cliff's foot there, pale, with a saw's edge
+				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
+					mb = Mat.ROCK * 4 + 2                 # too steep for turf
+				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:
+					# Turf, and the same as on the hill beside it (_material): bare wet ground lay there as a black patch with a saw's edge.
+					mb = (Mat.FOREST if _forest_floor(x, z) > 0.3 + ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517) * 0.45 else Mat.DRY) * 4 + (mb & 3)
+				elif by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
 					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
 				if not _retold.is_empty() and _retold.has(mb >> 2):
 					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
@@ -1300,6 +1319,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				if not slopes:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					continue
+				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = maxi(bend_flag(mb >> 2), LIES_BENT)
@@ -1365,9 +1387,26 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 	return [out, mm, rr]
 
 
+## (ground 4) Whether the falls' sheet leaves this place of the river's breadth bare: the rock on both sides of it, the bed above its lip and
+## the pool's. Under the sheet the ledges keep their steps, as the water is laid over them.
+static func _beside_sheet(x: float, z: float) -> bool:
+	return x > -78.1 or x < -91.4 or z < ValleyLandscapeBuilder.FALLS_LIP_Z - 1.0 or z > ValleyLandscapeBuilder.FALLS_POOL_Z + 1.0
+
+
+## (ground 4) How steep turf still holds on the falls' cliff: less by the water, more toward the slopes beside it, and unevenly everywhere,
+## so that the rock comes out of the grass in tongues and ends before its own rectangle does.
+static func _turf_holds(x: float, z: float, river: float, s: int) -> float:
+	var out := maxf(absf(x - CLIFF_C.x) / CLIFF_HALF.x, absf(z - CLIFF_C.y) / CLIFF_HALF.y)
+	var uneven := ValleyLandscapeBuilder._vnoise(x * 0.16 + 3.0, z * 0.16 - 8.0, s + 661) * 0.65 + ValleyLandscapeBuilder._vnoise(x * 0.62 - 4.0, z * 0.62 + 2.0, s + 673) * 0.35 - 0.5
+	return 0.80 + uneven * 1.5 * _sstep(1.0, 5.0, river) + 4.0 * _sstep(0.45, 1.0, out + uneven * 0.55) + 9.0 * _sstep(0.93, 1.0, out)
+
+
 ## The cliff the falls come over (ground 4): blocks a stride and more wide in beds of uneven thickness, broad enough to read as rock from
 ## the pool. Rounded cell by cell its face was a comb of ribs a hand wide wherever it does not run along the axes. Toward the slopes beside
 ## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
+static var grown_cliff := true           # false: the cliff in blocks, as it was before it had a body of rock (tests)
+static var rock_foot := true             # false: the pool's gravel and silt lie on the cliff's foot (tests)
+const LOOSE: Array[int] = [Mat.GRAVEL, Mat.SAND, Mat.SILT, Mat.SOIL, Mat.MUD, Mat.SCREE]
 const CLIFF_C := Vector2(-82.0, -173.0)
 const CLIFF_HALF := Vector2(34.0, 14.0)
 const RIFFLE_C := Vector2(-84.0, -215.0)      # the stream above the falls, from near the border to the lip's water

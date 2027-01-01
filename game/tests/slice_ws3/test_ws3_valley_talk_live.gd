@@ -159,7 +159,7 @@ func _run() -> void:
 	u.check(talk.is_open() and orch.is_dialogue_open() and talk.talking_key == target.key and String(resp.get("speaker", "")) != "",
 		"L2 E in front of a resident opens the talk panel through the orchestrator", [talk.talking_key, resp.get("speaker", "")])
 	u.check(not lv.player_ctrl.input_enabled and orch.is_hud_suppressed(), "L2 the player's movement and the HUD step aside while talking")
-	u.check(mo == null or mo.has_reason(&"dialogue"), "L2 the slot's cursor is held for the panel (clickable choices)")
+	u.check(mo == null or mo.has_reason(&"talk panel"), "L2 the slot's cursor is held for the panel (clickable choices)")
 
 	# ---- L3: a choice, and the S09 measures live.
 	var btns := talk.panel.choice_buttons()
@@ -179,8 +179,14 @@ func _run() -> void:
 		"L3 S09 in the live valley: portrait cell, vertical choices, text fits, upright, contrast >= 4.5", "panel %s du, contrast %.2f" % [str(m.panel_du), worst])
 
 	# ---- L4: E while talking; the close key.
+	# The place-finder looks round once in a while, and he was set down here a moment ago: what he sees from this spot is written
+	# into his journal and on his map now, before the key, and the finder's next look falls into the key's own frame.
+	var finder := ValleyLife.of(lv).provider(ValleyPlaces.PROVIDER) as ValleyPlaces
+	finder._acc = ValleyPlaces.TICK_S
+	await _settle(1)
 	var snap2 := _snapshot(lv)
 	var key_before := talk.talking_key
+	finder._acc = ValleyPlaces.TICK_S
 	lv.action_context_interact()
 	await _settle(1)
 	u.check(talk.is_open() and talk.talking_key == key_before and _snapshot(lv) == snap2, "L4 E while talking does nothing more")
@@ -195,7 +201,7 @@ func _run() -> void:
 		if not talk.is_open():
 			break
 	await _settle(2)
-	u.check(not talk.is_open() and not orch.is_dialogue_open() and lv.player_ctrl.input_enabled and (mo == null or not mo.has_reason(&"dialogue")),
+	u.check(not talk.is_open() and not orch.is_dialogue_open() and lv.player_ctrl.input_enabled and (mo == null or not mo.has_reason(&"talk panel")),
 		"L4 the close key says farewell and the panel shuts, giving the keys back", farewell)
 
 	# ---- L5: teardown.

@@ -26,7 +26,7 @@ var ears := PeopleEars.new()
 var now := 0.0
 var facts := SoundFacts.new(0)
 var said: Array[Dictionary] = []           # what was played, newest last (tests, the gauge): {t, cls, base, cue, pos, db, pitch, key}
-var refused := {"voices": 0, "gap": 0, "far": 0, "max": 0, "unread": 0}
+var refused := {"voices": 0, "gap": 0, "far": 0, "max": 0, "unread": 0, "talk": 0}
 var captions: Array[Dictionary] = []       # {t, key, text}
 var ground_fn := Callable()                # (at: Vector3) -> [surface, material, metres above the land]; null: the valley's
 var ears_off := false                      # a test fills `ears` itself
@@ -48,6 +48,7 @@ var _begun := 0                            # sounds begun in this frame
 var _wait := 0.0
 var _half: Dictionary = {}                 # who -> the half cycle of his gait he was in
 var _hand: Dictionary = {}                 # who -> [pose, time in it]
+var _sat: Dictionary = {}                  # who, near him -> whether they sat at the last look
 var _bouts: Dictionary = {}                # workplace -> when its next bout begins
 var _throat: Dictionary = {}               # throat's number -> when it last spoke
 var _voice_at := 0.0
@@ -62,6 +63,9 @@ var _was_place: StringName = &""
 var _was_kind := ""
 var _swing := -1                           # the hero's swing that has already struck something
 var _hero_blow := -10.0
+var _murmurs: Array[Dictionary] = []       # near and afar: the entries of _loops that are a murmur's: {.., who, near}
+var _trade := ""                           # whose work is heard now: "hand:<eid>" or "house:<id>", "" nobody's
+var _was_talking := false
 
 
 func setup(p_ws: WorldSound) -> void:
@@ -76,8 +80,9 @@ func setup(p_ws: WorldSound) -> void:
 	for i in FAR_PLAYERS + BELL_PLAYERS:
 		_far.append(_player("%s_%d" % ["Far" if i < FAR_PLAYERS else "Bell", i], SoundBank.BUS_SFX))
 		_far_till.append(0.0)
-	for i in 2:
-		_loops.append({"player": _player("Loop_%d" % i, SoundBank.BUS_AMBIENCE), "cue": "", "db": -80.0, "want": "", "want_db": -80.0, "lin": 0.0, "top": 0.05})
+	for i in 3:                                       # a murmur near, what befalls, a murmur afar
+		_loops.append({"player": _player("Loop_%d" % i, SoundBank.BUS_AMBIENCE), "cue": "", "db": -80.0, "want": "", "want_db": -80.0, "lin": 0.0, "top": 0.05, "who": null, "near": 1.0})
+	_murmurs = [_loops[0], _loops[2]]
 	if ws.bridge != null:
 		ws.bridge.people = self
 
@@ -117,7 +122,7 @@ func _read_manifest() -> void:
 
 
 static func _first(cue: String) -> int:
-	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") else 2)
+	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") or cue.begins_with("pe_murmur") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") or cue.begins_with("pe_pull") else 2)
 
 
 # ------------------------------------------------------------------ the files, on the loader's threads
@@ -207,6 +212,9 @@ func pick(base: String) -> String:
 ## gap), reach, cue (this very one), slot, now (its way through the air is already behind it). Answers the bank's kind of
 ## receipt; {"ok": false} when it is not to be heard.
 func play(c: StringName, base: String, pos: Vector3, opt := {}) -> Dictionary:
+	if facts.talking and String(c) in (_town_cfg().get("not_under_a_talk", []) as Array):
+		refused["talk"] += 1
+		return _none(base, pos)
 	var k := _cls(c)
 	var d := facts.pos.distance_to(pos)
 	var reach := float(opt.get("reach", k.get("reach", 24.0)))
@@ -242,7 +250,7 @@ func play(c: StringName, base: String, pos: Vector3, opt := {}) -> Dictionary:
 	var out: Dictionary
 	var st: AudioStream = _streams[cue]
 	if bool(k.get("far", false)):
-		out = _play_far(c, cue, st, pos, db, pitch, d, reach, float(k.get("unit", 10.0)), slot, shut_in)
+		out = _play_far(c, cue, st, pos, db, pitch, d, reach, float(k.get("unit", 10.0)), slot, shut_in, float(opt.get("top_db", 3.0)))
 	elif bank != null:
 		var unit_db := 20.0 * log(float(k.get("unit", 2.5)) / 2.5) / log(10.0)
 		out = bank.play_3d(StringName(cue), pos, SoundBank.BUS_SFX, 0, slot, pitch, db + unit_db, reach)
@@ -315,7 +323,7 @@ func voices() -> int:
 	return n
 
 
-func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: float, pitch: float, d: float, reach: float, unit: float, slot: int, shut_in: bool) -> Dictionary:
+func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: float, pitch: float, d: float, reach: float, unit: float, slot: int, shut_in: bool, top_db := 3.0) -> Dictionary:
 	var idx := _far_player(c == &"bell", pitch)
 	if idx < 0:
 		refused["voices"] += 1
@@ -327,6 +335,7 @@ func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: fl
 	p.volume_db = clampf(db, -80.0, 12.0)
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
 	p.unit_size = unit
+	p.max_db = top_db                                # so loud at the most, right beside it
 	p.max_distance = reach
 	p.attenuation_filter_cutoff_hz = cut_hz(d, reach, shut_in)
 	if p.is_inside_tree():
@@ -369,6 +378,9 @@ func tick(dt: float, f: SoundFacts) -> void:
 		return
 	now += dt
 	_begun = 0
+	if f.talking and not _was_talking:
+		_fall_silent()
+	_was_talking = f.talking
 	if not (_ask.is_empty() and _asked.is_empty()):
 		_load_some()
 	_run_queue()
@@ -378,17 +390,37 @@ func tick(dt: float, f: SoundFacts) -> void:
 		if ws != null and ws.host != null and not ears_off:
 			ears.read(ws.host, f, cfg)
 		_door_steps()
+		_pick_trade()
+		_seats()
 		_crowd(f)
 		_work_behind_walls()
 		_bells(f)
 		_host(f)
 		_ways(f)
-		_arrows()
 		_matter()
+	_arrows()                                   # every frame: from near by an arrow is in the ground before the ears look again
 	_feet(dt)
 	_hands(dt)
 	_wild_swing()
+	_follow_murmurs()
 	_fade_loops(dt)
+
+
+func _town_cfg() -> Dictionary:
+	return cfg.get("town", {})
+
+
+## A talk opens: what the others do is not begun any more, and what they had begun ends.
+func _fall_silent() -> void:
+	var quiet: Array = _town_cfg().get("not_under_a_talk", [])
+	for i in range(_queue.size() - 1, -1, -1):
+		if String(_queue[i]["cls"]) in quiet:
+			_queue.remove_at(i)
+	for i in range(_live.size() - 1, -1, -1):
+		var l: Dictionary = _live[i]
+		if String(l["cls"]) in quiet and not bool(l["far"]) and float(l["until"]) > now:
+			bank.hush(int(l["index"]), l["stream"])
+			_live.remove_at(i)
 
 
 func _run_queue() -> void:
@@ -487,13 +519,16 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 	var fast := actor is RigActor and is_instance_valid(actor) and (actor as RigActor).sprint
 	var weight := String(ears.load.get("weight", "common"))
 	if what == "land":
-		if not has_base("pe_land_" + gr):
+		if not has_base("pe_land_" + _trodden(gr)):
 			return {}
-		return _own(play(&"hero_step", "pe_land_" + gr, pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0}))
-	var base := _step_base(gr, weight, fast)
+		var down := play(&"hero_step", "pe_land_" + _trodden(gr), pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0})
+		_wet(down, gr, pos, "land:%d" % slot, weight, slot)
+		return _own(down)
+	var base := _step_base(_trodden(gr), weight, fast)
 	if not has_base(base):
 		return {}
-	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": (0.95 if weight == "heavy" else 1.0) if fast else 1.0})
+	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": ((0.95 if weight == "heavy" else 1.0) if fast else 1.0) * _damp_pitch(gr)})
+	_wet(r, gr, pos, "hero:%d" % slot, weight, slot, low)
 	_gear(String(ears.load.get("gear", "")), pos, 900000 + slot, low)
 	return _own(r)
 
@@ -501,6 +536,29 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 ## Damp earth takes the crack out of a step: so much quieter it is.
 func _damp_db(ground: String) -> float:
 	return float((cfg.get("steps", {}) as Dictionary).get("damp_db", -3.5)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 0.0
+
+
+## ... and the dry grit out of it: so much lower it is.
+func _damp_pitch(ground: String) -> float:
+	return float((cfg.get("steps", {}) as Dictionary).get("damp_pitch", 0.92)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 1.0
+
+
+## Slush is wet ground (ground_at says mud), but a foot crushes snow in it: the snow's step, and _wet() lays the water under it.
+func _trodden(ground: String) -> String:
+	return "snow" if ground == "mud" and facts.lies == WeatherActs.LIES_SLUSH else ground
+
+
+## What wet ground does to a step beside the step itself. Mud holds the other foot: a moment after this one is down it is drawn out. In slush
+## there is water. `trod`: the step's receipt (one that was refused leaves nothing behind). `who`: the key that nobody else has.
+func _wet(trod: Dictionary, ground: String, pos: Vector3, who: Variant, weight := "common", slot := -1, low := false) -> void:
+	if ground != "mud" or not bool(trod.get("ok", false)):
+		return
+	var st: Dictionary = cfg.get("steps", {})
+	var opt := {"key": who, "db": float((st.get("wet_db", {}) as Dictionary).get(weight, 0.0)) + (float(st.get("crouch_db", -6.0)) if low else 0.0), "slot": slot if slot >= 0 else facts.slot}
+	if facts.lies == WeatherActs.LIES_SLUSH:
+		play(&"slush", "pe_step_water_common", pos, opt)
+	elif pos.distance_to(facts.pos) <= float(_cls(&"pull").get("reach", 12.0)):
+		later(float(st.get("pull_after_s", 0.12)), &"pull", "pe_pull_mud", pos, opt)
 
 
 func _step_base(ground: String, weight: String, run: bool) -> String:
@@ -533,8 +591,8 @@ func ground_at(at: Vector3, told := "dirt") -> String:
 		above = float(v[2])
 	elif facts.place != SoundFacts.DUNGEON and ws != null and ws.host != null and ws.host.get(&"world") is ValleyWorld:
 		var w := ws.host.get(&"world") as ValleyWorld
-		surf = ValleyGround.surface_at(w, at)
-		mat = w.ground_mat_at(at.x, at.z)
+		surf = ValleyGround.underfoot(w, at)
+		mat = w.ground_mat_at(at.x, at.z) if surf != VoxelPalette.Surface.WOOD else -1      # (boards: what lies under them is not trodden)
 		above = at.y - w.ground_y_at(at.x, at.z)
 	if surf < 0:
 		return told
@@ -599,7 +657,8 @@ func _feet(dt: float) -> void:
 		var guard := prop in (st.get("guard_props", []) as Array)
 		var weight := "heavy" if guard or prop in (st.get("load_props", []) as Array) else ("light" if String(a.get(&"age")) in ["child", "elder"] else "common")
 		var gr := ground_at(p)
-		play(&"step", _step_base(gr, weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr)})
+		var trod := play(&"step", _step_base(_trodden(gr), weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr), "pitch": _damp_pitch(gr)})
+		_wet(trod, gr, p, id, weight)
 		if guard:
 			_gear("mail", p, id)
 
@@ -618,7 +677,8 @@ static func pose_of(a: Object) -> String:
 ## only moments a sound can begin.
 func _hands(dt: float) -> void:
 	var strokes: Dictionary = cfg.get("strokes", {})
-	var left := int((cfg.get("hands", {}) as Dictionary).get("others", 3))
+	var indoors := facts.place == SoundFacts.INSIDE
+	var left := int((cfg.get("hands", {}) as Dictionary).get("others", 3)) if indoors else 1
 	for a: Object in ears.folk:
 		if left <= 0:
 			break
@@ -626,7 +686,7 @@ func _hands(dt: float) -> void:
 			continue
 		var kind := pose_of(a)
 		var id := int(a.get(&"eid"))
-		if not strokes.has(kind):
+		if not strokes.has(kind) or not indoors and _trade != "hand:%d" % id:
 			_hand.erase(id)
 			continue
 		var s: Dictionary = strokes[kind]
@@ -657,13 +717,46 @@ static func stroke_between(s: Dictionary, t0: float, t1: float) -> bool:
 	return false
 
 
+## Out of doors one trade is heard, the one he passes: whose hands or whose house is nearest and within its reach. It
+## stays his until another is nearer by `trade_keep_m`, so that two neighbours do not take turns.
+func _pick_trade() -> void:
+	var was := _trade
+	_trade = ""
+	if facts.place in [SoundFacts.INSIDE, SoundFacts.DUNGEON]:
+		return
+	var keep := float(_town_cfg().get("trade_keep_m", 2.0))
+	var strokes: Dictionary = cfg.get("strokes", {})
+	var best := INF
+	for a: Object in ears.folk:
+		if not is_instance_valid(a):
+			continue
+		var row: Dictionary = strokes.get(pose_of(a), {})
+		var d := (a.get(&"pos") as Vector3).distance_to(facts.pos)
+		if row.is_empty() or d > float(row.get("reach", _cls(&"tool").get("reach", 16.0))):
+			continue
+		var key := "hand:%d" % int(a.get(&"eid"))
+		d -= keep if key == was else 0.0
+		if d < best:
+			best = d
+			_trade = key
+	for r: Dictionary in ears.works:
+		var d := (r["pos"] as Vector3).distance_to(facts.pos)
+		if d > float(_cls(&"work").get("reach", 16.0)) or not (cfg.get("works", {}) as Dictionary).has(String(r["kind"])):
+			continue
+		var key := "house:%s" % r["id"]
+		d -= keep if key == was else 0.0
+		if d < best:
+			best = d
+			_trade = key
+
+
 ## Work indoors, in bouts: so many strokes, then a pause.
 func _work_behind_walls() -> void:
 	var w: Dictionary = cfg.get("works", {})
 	for r: Dictionary in ears.works:
 		var row: Array = w.get(String(r["kind"]), [])
 		var id := String(r["id"])
-		if row.is_empty():
+		if row.is_empty() or _trade != "house:%s" % id:
 			continue
 		if not _bouts.has(id):
 			_bouts[id] = now + _between(id, row[3]) * 0.5
@@ -692,6 +785,27 @@ func _door_steps() -> void:
 		if door("open", at, {"key": key}).get("player_index", -1) != -1:
 			later(_between(key, d.get("shut_after_s", [1.1, 1.9])), &"door", "pe_door_shut", at, {"key": key})
 	ears.doors.clear()
+
+
+## Who sits down on a bench near him, or gets up from one: one in a look, so that an hour that is slept away is no clatter.
+func _seats() -> void:
+	var now_sat: Dictionary = {}
+	var told := false
+	for a: Object in ears.folk:
+		if not is_instance_valid(a):
+			continue
+		var p: Vector3 = a.get(&"pos")
+		if p.distance_to(facts.pos) > float(cfg.get("seats_m", 9.0)):
+			break
+		if not a.get(&"seated") is bool:                 # (the country's townsfolk have no such word)
+			continue
+		var id := int(a.get(&"eid"))
+		var sits := bool(a.get(&"seated"))
+		now_sat[id] = sits
+		if _sat.has(id) and bool(_sat[id]) != sits and not told and ws != null and ws.host != null:
+			told = true
+			WorldAudioBridge.told(ws.host, "seat.takes" if sits else "seat.lets_go", p + Vector3.UP * 0.45)
+	_sat = now_sat
 
 
 ## He goes under ground or comes up again: what closes behind him, by what the place is.
@@ -766,6 +880,9 @@ func _arrows() -> void:
 	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
+			var there := p as RangedArrowProjectile
+			if there.state == RangedArrowProjectile.State.LODGED and there.flight_time < 0.2 and not there.last_hit_info.is_empty():
+				_on_arrow(there.last_hit_info)          # shot at a wall before him: it struck before anybody could listen
 
 
 func _on_arrow(hit: Dictionary) -> void:
@@ -823,29 +940,148 @@ func _on_broken(_name: StringName, box: Dictionary, by: WeakRef) -> void:
 
 # ------------------------------------------------------------------ talk and crowds
 
+## Two murmurs at the most, one near and one afar, each at the mouth of somebody who stands with others and whom he could
+## see; both are gone at `gone_m`. Under a talk none. Beyond that somebody may say a few syllables, if the player has asked
+## for passing voices at all (audio.passing_voices: off, few, many).
 func _crowd(f: SoundFacts) -> void:
 	var c: Dictionary = cfg.get("crowd", {})
-	var want := ""
-	var db := -80.0
-	var n := maxi(ears.folk_n, ears.folk_wide / 2)
-	var at := ears.folk_at + Vector3.UP * 1.6
-	var mk: Dictionary = c.get("market", {})
-	if f.market_day and f.hour >= float(mk.get("from", 8)) and f.hour < float(mk.get("until", 16)) and n >= int(mk.get("min", 8)):
-		want = String(mk["cue"])
-		db = float(mk["db"]) + crowd_db(n, 20)
-	else:
-		for row: Array in c.get("loops", []):
-			if n >= int(row[0]):
-				want = String(row[1])
-				db = float(row[2]) + crowd_db(n, int(row[0]))
-	var talk_duck := ws.conductor.crowd_loop_duck_db() if (ws != null and ws.conductor != null) else (VoiceConductor.CROWD_DUCK_DB if f.talking else 0.0)
-	_loops[0]["want"] = want if f.place != SoundFacts.DUNGEON else ""
-	_loops[0]["want_db"] = db + float(c.get("night_db", -8.0)) * f.night + talk_duck
-	_set_loop_at(_loops[0], at, float(c.get("unit_m", 9.0)), float(c.get("reach_m", 80.0)))
+	var t := _town_cfg()
+	var mode: Dictionary = (t.get("voices", {}) as Dictionary).get(passing(), {})
 	var busy_talk := f.talking or (ws != null and ws.conductor != null and ws.conductor.dialogue_busy())
-	if want == "" and not busy_talk and ears.folk_n >= int(c.get("few", 3)) and now >= _voice_at:
-		_voice_at = now + _between("talk", c.get("voice_every_s", [2.2, 6.5])) * (1.0 + 2.0 * f.night)
-		_someone_speaks(c)
+	var most := int(mode.get("murmurs", 0)) if f.place in [SoundFacts.OPEN, SoundFacts.TOWN] and not busy_talk else 0
+	var chosen := _one_near_one_afar(groups_near(f.pos)) if most > 0 else ([] as Array[Dictionary])
+	for l: Dictionary in _murmurs:
+		l["want"] = ""
+	for g: Dictionary in chosen.slice(0, most):
+		var l: Dictionary = g["l"]
+		if l.is_empty():                                  # a new one: by a voice that is free. None is: that one ends first, no murmur walks from mouth to mouth
+			for free: Dictionary in _murmurs:
+				if free["who"] == null and float(free["lin"]) <= 0.0:
+					l = free
+					break
+			if l.is_empty():
+				continue
+		l["who"] = g["who"]
+		var afar := float(t.get("afar_db", 0.0)) if float(g["d"]) >= float(t.get("near_m", 5.0)) else 0.0
+		for row: Array in t.get("murmur", []):
+			if int(g["n"]) >= int(row[0]):
+				l["want"] = String(row[1])
+				l["want_db"] = float(row[2]) + afar
+		if f.market_day and int(g["n"]) >= int((c.get("market", {}) as Dictionary).get("min", 8)) and f.hour >= float(c["market"].get("from", 8)) and f.hour < float(c["market"].get("until", 16)):
+			l["want"] = String(c["market"]["cue"])
+			l["want_db"] = float(c["market"]["db"]) + afar
+		l["want_db"] = float(l["want_db"]) + float(c.get("night_db", -8.0)) * f.night
+	if not mode.has("every_s") or busy_talk or ears.folk_n < 2 or now < _voice_at:
+		return
+	_voice_at = now + _between("talk", mode["every_s"]) * (1.0 + 2.0 * f.night)
+	_someone_speaks(c)
+
+
+## What the player wants of made-up voices in passing: "off", "few" or "many".
+func passing() -> String:
+	return bank.passing_voices(facts.slot) if bank != null else "off"
+
+
+## Who stands together within `gone_m` of `at`: [{who, pos, d, n}], the nearest first. Only drawn bodies, only who stands, and
+## nobody twice.
+func groups_near(at: Vector3) -> Array[Dictionary]:
+	var t := _town_cfg()
+	var gone := float(t.get("gone_m", 10.0))
+	var together := float(t.get("together_m", 2.6))
+	var still := float(t.get("still_ms", 0.25))
+	var stand: Array[Object] = []
+	for a: Object in ears.folk:                       # (nearest first)
+		if not is_instance_valid(a):
+			continue
+		if (a.get(&"pos") as Vector3).distance_to(at) > gone + together:
+			break
+		if a.get(&"drawn") != false and float(a.get(&"speed_now")) <= still:
+			stand.append(a)
+	var out: Array[Dictionary] = []
+	var taken := {}
+	for a: Object in stand:
+		var p: Vector3 = a.get(&"pos")
+		if taken.has(a) or p.distance_to(at) > gone:
+			continue
+		var with: Array[Object] = []
+		for b: Object in stand:
+			if b != a and not taken.has(b) and (b.get(&"pos") as Vector3).distance_to(p) <= together:
+				with.append(b)
+		if with.is_empty():                           # nobody talks to himself
+			continue
+		taken[a] = true
+		for b: Object in with:
+			taken[b] = true
+		out.append({"who": a, "pos": p, "d": p.distance_to(at), "n": with.size() + 1, "with": with})
+	return out
+
+
+## Of `groups` (nearest first) one within near_m and one beyond it, each such that he could see it. A group whose murmur sounds
+## keeps it, from afar to near and away again, at the mouth it began at. Each gets "l": its murmur's entry, or {}.
+func _one_near_one_afar(groups: Array[Dictionary]) -> Array[Dictionary]:
+	var mid := float(_town_cfg().get("near_m", 5.0))
+	for g: Dictionary in groups:
+		g["l"] = {}
+		for l: Dictionary in _murmurs:
+			var who: Variant = l["who"]
+			if who != null and (is_same(who, g["who"]) or (g["with"] as Array).any(func(b: Object) -> bool: return is_same(b, who))):
+				g["l"] = l
+				g["who"] = who
+				g["d"] = ((who as Object).get(&"pos") as Vector3).distance_to(facts.pos)
+				g["pos"] = (who as Object).get(&"pos")
+				break
+	var out: Array[Dictionary] = []
+	var full := [false, false]
+	for held: bool in [true, false]:
+		for g: Dictionary in groups:
+			var ring := 0 if float(g["d"]) < mid else 1
+			if ((g["l"] as Dictionary).is_empty() == held) or full[ring] or not _in_sight(g["pos"]):
+				continue
+			full[ring] = true
+			out.append(g)
+	return out
+
+
+## Could he see who stands at `at`? One ray from head to head past the walls; a crown of leaves hides nobody.
+func _in_sight(at: Vector3) -> bool:
+	var me: Variant = ws.host.get(&"player_actor") if ws != null and ws.host != null else null
+	if not (me is CollisionObject3D) or not (me as Node3D).is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(facts.pos + Vector3.UP * 1.6, at + Vector3.UP * 1.6, 1, [(me as CollisionObject3D).get_rid()])
+	var hit := (me as Node3D).get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or SoundFacts._is_crown(hit["collider"])
+
+
+## Every frame: a murmur is at its body's mouth, and as loud as he is near; at `gone_m` it is nothing.
+func _follow_murmurs() -> void:
+	var t := _town_cfg()
+	var c: Dictionary = cfg.get("crowd", {})
+	var room: Dictionary = _loops[1]                    # a room's murmur goes the same way: he is out of it before it has faded by itself
+	room["near"] = 1.0
+	for k: String in ["inn", "council"]:
+		var row: Dictionary = c.get(k, {})
+		if String(room["cue"]) != "" and String(room["cue"]) == String(row.get("cue", "")):
+			var within := float(row.get("within_m", 10.0))
+			room["near"] = near_gain((room["player"] as Node3D).global_position.distance_to(facts.pos), within * 0.6, within)
+	for l: Dictionary in _murmurs:
+		if not is_instance_valid(l["who"]):
+			l["who"] = null
+			l["near"] = 0.0
+			continue
+		var at: Vector3 = (l["who"] as Object).get(&"pos")
+		l["near"] = near_gain(at.distance_to(facts.pos), float(t.get("full_m", 2.5)), float(t.get("gone_m", 10.0)))
+		var p: AudioStreamPlayer3D = l["player"]
+		p.unit_size = float(t.get("unit_m", 3.0))
+		p.max_db = float(t.get("top_db", 3.0))
+		p.max_distance = float(t.get("gone_m", 10.0)) + 14.0      # (the ear is his lens, some metres behind him; near_gain has made it nothing before)
+		if p.is_inside_tree():
+			p.global_position = at + Vector3.UP * 1.55
+		if float(l["lin"]) <= 0.0 and String(l["want"]) == "":
+			l["who"] = null
+
+
+static func near_gain(d: float, full: float, gone: float) -> float:
+	return 1.0 - smoothstep(full, gone, d)
 
 
 ## Louder by the number: ten people are 3 dB below twenty.
@@ -866,6 +1102,9 @@ func _someone_speaks(c: Dictionary) -> void:
 		if is_instance_valid(a) and (a.get(&"pos") as Vector3).distance_to(facts.pos) < float(_cls(&"voice").get("reach", 16.0)):
 			near.append(a)
 	if near.size() < 2:                                # nobody talks to himself
+		return
+	near = near.filter(func(a: Object) -> bool: return a.get(&"drawn") != false and _in_sight(a.get(&"pos")))
+	if near.is_empty():
 		return
 	var a := near[mini(int(_u("who") * near.size()), near.size() - 1)]
 	if ws != null and ws.conductor != null:
@@ -914,6 +1153,9 @@ func _fade_loops(dt: float) -> void:
 	var rate := dt / maxf(float((cfg.get("crowd", {}) as Dictionary).get("fade_s", 2.5)), 0.05)
 	for l: Dictionary in _loops:
 		var p: AudioStreamPlayer3D = l["player"]
+		var murmur: bool = l["near"] != 1.0 or l["who"] != null
+		if facts.talking and String(l["want"]) == "":      # a talk has opened: quickly
+			l["lin"] = move_toward(float(l["lin"]), 0.0, dt / maxf(float(_town_cfg().get("under_talk_s", 0.35)), 0.05) * float(l["top"]))
 		var same: bool = String(l["cue"]) == String(l["want"])
 		var to := db_to_linear(float(l["want_db"])) if same and String(l["want"]) != "" else 0.0
 		if to > 0.0:
@@ -922,12 +1164,24 @@ func _fade_loops(dt: float) -> void:
 		if float(l["lin"]) <= 0.0001 and not same:
 			p.stop()
 			l["cue"] = ""
-			if String(l["want"]) != "" and _streams.has(String(l["want"])):
+			if String(l["want"]) != "" and _streams.has(String(l["want"])) and not (_is_murmur(String(l["want"])) and _murmurs_on() >= 2):      # (at an inn's threshold the street's two go out first, then the room comes)
 				l["cue"] = l["want"]
 				p.stream = _streams[String(l["cue"])]
 				if p.is_inside_tree():
 					p.play(_u("from") * p.stream.get_length() * 0.9)      # a round thing may begin anywhere
-		p.volume_db = linear_to_db(maxf(float(l["lin"]), 0.0001))
+		p.volume_db = linear_to_db(maxf(float(l["lin"]) * (float(l["near"]) if murmur else 1.0), 0.0001))
+
+
+static func _is_murmur(cue: String) -> bool:
+	return (cue.begins_with("pe_murmur") or cue.begins_with("pe_crowd")) and cue != "pe_crowd_battle"
+
+
+## Murmurs that sound now, the room's too.
+func _murmurs_on() -> int:
+	var n := 0
+	for l: Dictionary in _loops:
+		n += int(_is_murmur(String(l["cue"])))
+	return n
 
 
 # ------------------------------------------------------------------ bells
@@ -952,7 +1206,7 @@ func _bells(f: SoundFacts) -> void:
 	var h := floori(f.hour)
 	if _hour >= 0 and h != _hour and posmod(h - _hour, 24) == 1 and f.place != SoundFacts.DUNGEON:
 		var t := _nearest_bell(f)
-		if not t.is_empty() and not siege:                       # (a town besieged keeps its bells for that)
+		if not t.is_empty() and not siege and not f.talking:     # (a town besieged keeps its bells for that; and no hour is begun into a talk)
 			if h == 21 and ears.curfew and t["id"] == "home":
 				ring("curfew", t)
 			elif h == 10 and ears.feast != "" and t["id"] == "home":
@@ -1000,7 +1254,7 @@ func ring(pattern: String, t: Dictionary, count := 0) -> bool:
 	var at: Vector3 = t["bell"]
 	var way := facts.pos.distance_to(at) / float(cfg.get("speed_of_sound", 343.0))
 	for s: Array in strokes:
-		later(way + float(s[0]), &"bell", "pe_%s_%s" % [row[0], t["size"]], at, {"pitch": s[1]})
+		later(way + float(s[0]), &"bell", "pe_%s_%s" % [row[0], t["size"]], at, {"pitch": s[1], "top_db": float(b.get("hour_top_db", -9.0)) if hour else 3.0})
 	if not hour:
 		caption("bell_" + pattern, at, way)
 		if pattern in ["alarm", "siege"]:
@@ -1098,17 +1352,22 @@ func _host(f: SoundFacts) -> void:
 		caption("march", near["pos"])
 		return
 	var cn: Dictionary = c.get("council", {})
-	if not ears.council.is_empty() and f.hour >= float(cn.get("from", 10)) and f.hour < float(cn.get("until", 13)):
+	if not ears.council.is_empty() and _in_room(ears.council["pos"], cn) and f.hour >= float(cn.get("from", 10)) and f.hour < float(cn.get("until", 13)):
 		_set_loop_at(l, (ears.council["pos"] as Vector3) + Vector3.UP * 1.6, 4.0, 40.0)
 		l["want"] = String(cn["cue"])
 		l["want_db"] = float(cn.get("db", -14.0))
 		return
 	var i: Dictionary = c.get("inn", {})
-	if not ears.inn.is_empty() and f.hour >= float(i.get("from", 17)) and f.hour < float(i.get("until", 23)) and int(ears.inn["n"]) >= int(i.get("min", 2)):
+	if not ears.inn.is_empty() and _in_room(ears.inn["pos"], i) and f.hour >= float(i.get("from", 17)) and f.hour < float(i.get("until", 23)) and int(ears.inn["n"]) >= int(i.get("min", 2)):
 		var talk_duck2 := ws.conductor.crowd_loop_duck_db() if (ws != null and ws.conductor != null) else (VoiceConductor.CROWD_DUCK_DB if f.talking else 0.0)
 		_set_loop_at(l, (ears.inn["pos"] as Vector3) + Vector3.UP * 1.6, 5.0, 45.0)
 		l["want"] = String(i["cue"])
 		l["want_db"] = float(i.get("db", -14.0)) + crowd_db(int(ears.inn["n"]), int(i.get("full", 10))) + talk_duck2
+
+
+## A room's murmur is for who is in the room: through the wall he would see nobody it comes from.
+func _in_room(at: Vector3, row: Dictionary) -> bool:
+	return facts.place == SoundFacts.INSIDE and not facts.talking and facts.pos.distance_to(at) <= float(row.get("within_m", 14.0))
 
 
 func _nearest_host() -> Dictionary:
@@ -1206,4 +1465,4 @@ func way_to(at: Vector3) -> String:
 
 ## For the gauge.
 func row() -> Dictionary:
-	return {"voices": voices(), "loaded": _streams.size(), "folk": ears.folk.size(), "crowd": _loops[0]["cue"], "event": _loops[1]["cue"], "queue": _queue.size(), "refused": refused}
+	return {"voices": voices(), "loaded": _streams.size(), "folk": ears.folk.size(), "crowd": _loops[0]["cue"], "afar": _loops[2]["cue"], "trade": _trade, "event": _loops[1]["cue"], "queue": _queue.size(), "refused": refused}

@@ -328,7 +328,9 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		rain_now = hard_now
 	if camps and camp_now and bool(spec.get("indoors", false)):
 		return {}                                        # behind a door till morning; then it goes on from there
-	var a := moving_min(d, tau, T, camps, shelters, pauses, halt, spec)
+	# Cloud WE: a flight it has come back from (`turn`) cost it `lost` minutes of its way; while one lasts its way stands still.
+	var fd: Dictionary = fled.get(sid, {})
+	var a := maxf(0.0, moving_min(d, tau, T if fd.is_empty() or fd.has("turn") else minf(T, float(fd.get("t", T))), camps, shelters, pauses, halt, spec) - float(fd.get("lost", 0.0)))
 	var place := pick_place(road, spec, seed, ent, n)
 	var rt := bool(spec.get("round_trip", false))
 	var s := -1.0
@@ -357,9 +359,8 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		else:
 			return {}
 	var state := "moving"
-	if fled.has(sid):
-		var fd: Dictionary = fled[sid]
-		var fv := RoadLifeMix.m_per_game_min(float((d.get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6)))
+	if not fd.is_empty() and not fd.has("turn"):
+		var fv := RoadLifeMix.m_per_game_min(flee_mps(d, fd))
 		var hd := float(fd.get("heading", -heading))
 		s = float(fd.get("s", s)) + hd * fv * maxf(0.0, T - float(fd.get("t", T)))
 		heading = hd
@@ -393,7 +394,18 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		"trades": bool(spec.get("trades", false)), "chronicle": false, "speed_mps": float(spec.get("speed_mps", 1.0)),
 		"round_trip": rt, "came_on": tau, "role": String(spec.get("role", "commoner")), "prop": String(spec.get("prop", "")),
 		"teller": String(spec.get("teller", "traveller")), "walk_pose": String(spec.get("walk_pose", "")), "walk_pose_all": bool(spec.get("walk_pose_all", false)),
-		"night_pose": String(spec.get("night_pose", "")), "lantern": bool(spec.get("lantern", false))}
+		"flee_mps": flee_mps(d, fd), "night_pose": String(spec.get("night_pose", "")), "lantern": bool(spec.get("lantern", false))}
+
+
+## How fast one runs: from a beast as its flight says, from people as ever.
+static func flee_mps(d: Dictionary, fd: Dictionary) -> float:
+	return float(fd.get("mps", (d.get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6)))
+
+
+## Cloud WE: the minutes of its way a party `p` (as the model has it now) has lost when it stops running and stands at `stood`: the time it did not
+## walk and the way it has to walk again, less what it ran ahead.
+static func lost_min(p: Dictionary, stood: float) -> float:
+	return (float(p["s"]) - stood) * float(p["heading"]) / maxf(0.001, RoadLifeMix.m_per_game_min(float(p["speed_mps"])))
 
 
 ## Which of the road's places a party of this kind is bound for (or comes from).

@@ -18,6 +18,7 @@
     "petition": {
       "title": "Three Chiefs and a Pig",
       "body": "{elder} is on the long hearth's bench with a knotted cord nobody has tied off but everybody has wept on. \"Raiders from {raiders} took the terrace goats again. Third time since the berry moon.\" A dry look. \"I've outlived two chiefs and a pig I liked better than either. This one, {king}, means well. Means well the way a single ember means to warm a cave. Somebody young should carry this to the chief's lodge. My knees have opinions.\"",
+      "task": "hear {elder}'s plea about the raids",
       "journal": "{elder} has a plea for {king} about the raids from {raiders}.",
       "choices": {
         "carry": {"text": "Carry the plea-cord to the chief's lodge.",
@@ -35,7 +36,8 @@
     "king": {
       "title": "A Kind Chief",
       "body": "{king} hears the plea standing, then sits down as if the cord weighed something. \"I've sent word to {raiders}. Twice. Firm word.\" A pause. \"There's also {claimant}, in the hills, telling people I'm too soft to lead. It's hard to argue with a hungry gatherer. I'd like to send a gift of welcome. Come home, eat at my fire, let's be kin again. Would you carry it?\"",
-      "journal": "{king} wants peace with {claimant} and has no answer for the raids.",
+      "task": "bring {king} the plea about the raids",
+      "journal": "{elder}'s plea has to go to {king}, and you said you would carry it up to the lodge.",
       "choices": {
         "pardon": {"text": "Carry the welcome-gift to {claimant}.",
                    "hint": "A long walk to the hills, and a welcome that depends on the claimant's mood.",
@@ -51,7 +53,9 @@
     "hand": {
       "title": "The Hunter at the Racks",
       "body": "{hand} is watching the share-count at the drying racks. A man who kept back his share is tied to a post nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raid because {king} sends words. {claimant} grows because {king} sends words. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
-      "journal": "{hand} keeps order at the drying racks, and wants to find {claimant}'s camp.",
+      "task": "ask {hand} what can be done about the raids",
+      "journal": "Fair words haven't stopped {raiders}. {hand} might: that is who {king} leaves such things to, at the drying racks.",
+    "because": {"petition": "{elder} says that {hand} is the one who acts. You'll find {hand} at the drying racks, seeing to what {king} leaves undone."},
       "choices": {
         "map": {"text": "Find the claimant's camp for {hand}.",
                 "hint": "You go to the hills as a watcher. What {hand} does with the way there is not your concern. Is it?",
@@ -67,7 +71,9 @@
     "hills": {
       "title": "The Camp at the Stones",
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A welcome-gift. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's grandmother held the staff, and the elders sang it to my line. Then they sang it to a gentle fool instead, because gentle is easy. Now {raiders} burn our camps and the fool sends words. Sit. Eat. Then tell me which side of this fire you're on.\"",
-      "journal": "{claimant} holds a camp at the standing stones and wants to know whose side you're on.",
+      "task": "tell {claimant} whose side you're on",
+      "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
+    "because": {"hand": "They say round the fires that {claimant}'s smoke has been seen by the standing stones. Go and look, and mind what you say there. {hand} is counting on you."},
       "choices": {
         "join": {"text": "\"Yours. If you'll stop the raiders.\"",
                  "hint": "You join a plot against the chief. Plots end with someone put out in the cold, and they don't let go of you.",
@@ -84,7 +90,8 @@
     "cage": {
       "title": "The Back Hut",
       "body": "A boy of maybe twelve, in a cage of lashed poles outside the back hut. Acorn crumbs down the shirt. \"Carried cakes to the stones,\" {hand} says. \"Tomorrow the boy goes past the stakes with no fire and no hide, and no one in {home} will carry so much as a crumb to {claimant} again.\" Quietly: \"It's not cruelty. It's counting. One boy, against a war. You think I'm a monster. Show me the cheaper count.\"",
-      "journal": "{hand} means to put out a boy who carried food to {claimant}'s camp.",
+      "task": "speak to {hand} about the one who was caught",
+      "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with food.",
       "choices": {
         "allow": {"text": "Let it happen. One boy against a war.",
                   "hint": "The hills go hungry and the camp learns fear. You will be standing at the stakes when it happens.",
@@ -103,7 +110,9 @@
     "oath": {
       "title": "The Deepwood Trail",
       "body": "{claimant} walks the trail with you, out of earshot of the camp. \"The feast at the lodge. The back flap, a friend inside, us in the night. {king} taken alive.\" A beat. \"Probably alive. Hunters get excited.\" {claimant} stops. \"I'll be honest because you'll find out anyway: a living old chief is a painted pole for the next fool to rally round. I'd rather not. I'd also rather win.\"",
-      "journal": "{claimant} plans to take the chief's lodge at the feast. {king}'s life is a 'probably'.",
+      "task": "hear what {claimant} means to do",
+      "journal": "{claimant} knows now that you can be talked to, and means to do something soon. It will only be told out on the deepwood trail.",
+    "because": {"cage": "You broke {hand}'s cage, and {claimant} has heard of it. They want to see you, out on the deepwood trail.", "raid": "{farmer} says to fetch {claimant}, then, if they're so ready to come. {claimant} is on the deepwood trail, and means to do something soon.", "green": "You carry the camp's word to {claimant}, who is out on the deepwood trail, and means to do something soon."},
       "choices": {
         "agree": {"text": "\"Then let's win.\"",
                   "hint": "You're in the rising. Whatever happens to {king} happens with your hands on the flap.",
@@ -124,7 +133,8 @@
     "raid": {
       "title": "The Seed Terraces",
       "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet hide while the {raiders} raiders vanish over the ridge with somebody's goats. \"Oh, now you come.\" Spit. \"Three of them arguing over a staff in the lodge. A chief who sends words. A claimant who talks. A hunter who puts children out in the cold. And not one of them here.\" A hide shoved at you. \"Make yourself useful or get off my patch.\"",
-      "journal": "Raiders from {raiders} burned the terraces. {farmer} is putting out the fires.",
+      "task": "help {farmer} put out the fires",
+      "journal": "The raiders from {raiders} were quicker than you or {hand}, and there is smoke over the terraces. {farmer}'s patch is the first one there.",
       "choices": {
         "help": {"text": "Take the hide. Beat out the fire.",
                  "hint": "A day lost to smoke. The terraces will speak for you when it matters.",
@@ -141,7 +151,8 @@
     "green": {
       "title": "The Camp's Word",
       "body": "Half of {home} on the dancing ground, the other half pretending not to listen. {elder} raps a stick on the spring-stone. \"Here's the word. We don't care whose head wears the antlers. We care who comes when the raiders come, and who doesn't put our children out for carrying food.\" The stick points at you. \"You've been to the lodge and the hills. Choose where this camp's voice goes. Then live with it, same as us.\"",
-      "journal": "{elder} has gathered the camp on the dancing ground. Its word is yours to carry.",
+      "task": "hear the camp's word from {elder}",
+      "journal": "{home} is tired of waiting for the chief. {elder} is calling everybody to the dancing ground, and wants you there too.",
       "choices": {
         "steward": {"text": "Carry the word to {steward}.",
                     "hint": "A circle of elders, slow and honest. The raiders won't wait for the talking to end.",
@@ -158,7 +169,8 @@
     "council": {
       "title": "The Fire-Keeper's Hide",
       "body": "{steward} has the circle of elders painted on a hide in three colours of ochre, because one colour was not careful enough. \"{king} keeps the antlers and the feasts. A circle of five keeps the clan. The hills get a place at the fire. {hand} gets a share of every hunt and a long way to walk.\" A small, tired smile. \"Nobody will love it. Nothing anyone loves has ever been led well. I need the hearth-heads at the fire, and {king} to press a hand to it.\"",
-      "journal": "{steward} has painted a circle of elders and needs {king}'s red hand on it.",
+      "task": "look at the circle {steward} has painted",
+      "journal": "There is a third way, which is neither {claimant} nor {hand}: a circle of elders. {steward} has been painting one.",
       "choices": {
         "sign": {"text": "Witness it. Take it to {king}.",
                  "hint": "On to the last flap. {king} must give away the clan to keep the antlers.",
@@ -177,7 +189,9 @@
     "feast": {
       "title": "The Night of the Feast",
       "body": "Moon on the weir. {claimant}'s people at the fish weir in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest that {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
-      "journal": "The rising goes tonight. {claimant} has given you the flint for the lodge's back flap.",
+      "task": "meet {claimant} at the weir on the night of the feast",
+      "journal": "{claimant} rises on the night of the feast. The people meet at the weir, and somebody has to hold the lodge's back flap: you.",
+    "because": {"council": "If it's to be one staff, {claimant} means to take it, on the night of the feast. They are gathering at the weir, and want you there."},
       "choices": {
         "open": {"text": "Cut the lacing. Don't look.",
                  "hint": "{king} dies tonight, and the staff changes hands for real. You will always know whose flint it was.",
@@ -197,7 +211,8 @@
     "hour": {
       "title": "The Hunter's Hour",
       "body": "Spears at every flap. {king} is 'resting'. {hand} stands on the spear ground with a tally stick, notching it now and then. \"Stand with me. In a year no goat goes missing among {realm}. Meat shared at one measure. Raiders staked out at the ridge.\" The flint pauses. \"Some people on this stick will be unhappy. Fewer than the raiders make unhappy. I've done that count too.\"",
-      "journal": "{hand} has taken the chief's lodge in all but name, and asks you to stand on the spear ground.",
+      "task": "tell {hand} whether you stand with them",
+      "journal": "{hand} has doubled the watchers, and it is said that {king} is 'resting'. You are asked for, at the spear ground.",
       "choices": {
         "serve": {"text": "Stand with {hand}. Order is order.",
                   "hint": "Safe trails, steady meat, cages on the dancing ground. The songs will stop, and so will you, sometimes, at night.",
@@ -213,7 +228,8 @@
     "last": {
       "title": "The Last Flap",
       "body": "{king} sits alone in the lodge in a plain tunic, the antler headdress on a mat like a bowl nobody wants to scrape. \"I never wanted it. You know that. But I'm not sure the others would be kinder. Only quicker.\" A small laugh. \"You've been everywhere this moon. The hills, the racks, the dancing ground. So tell me honestly: do I keep it, give it away, or hand it to someone who scares me?\"",
-      "journal": "{king} waits alone in the chief's lodge for your honest answer.",
+      "task": "tell {king} honestly what to do with the staff",
+      "journal": "{king} still has the staff, for now, and wants to see you alone in the lodge, to ask what should become of it.",
       "choices": {
         "keep": {"text": "\"Keep it. Lead badly, but lead.\"",
                  "hint": "A gentle chief, a weak clan. The raiders will keep coming, and the hills keep growling.",
@@ -263,7 +279,7 @@
       "later": "A year on, no goat goes missing among {realm}. Meat is shared at the same measure every week. The cage still stands on the dancing ground, empty mostly, and children walk around it. The long hearth is very quiet; songs got some people notched.",
       "after": {"title": "Fine Weather",
         "body": "{elder} takes the long way round the cage. \"Seven sleeps, and nobody's lost so much as a fish-hook. I ought to be pleased.\" The stick taps a bar. \"The story-singer was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the lodge flap. \"Fine weather. If anyone asks, that's all I said.\""},
-      "town": {"0": "You stood with {hand}, didn't you? No, no. Very wise. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
+      "town": {"0": "{hand} has it all in hand now. No, no, I'm glad of it. Very glad. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
       "mark": {"prop": "palisade", "prompt": "Look at the cage", "title": "Room at the Bottom", "look": "The cage stands open, with clean rushes in it. A knotted cord hangs from the bars, a knot for each name. {hand} ties a very even knot, and has left a good arm's length of cord."},
       "effects": {
         "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward."},

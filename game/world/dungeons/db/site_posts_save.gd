@@ -6,6 +6,8 @@ extends RefCounted
 ##   pried:<room>         the prize was taken by force: it lies open, and the noise was heard
 ##   dark:L<nn>           the fires of that level are out for good
 ##   rest:L<nn>:<k>       the k-th rest by that level's fire (its watch has come)
+##   fill:L<nn>:s<slot>:<n>  the n-th time the hearth of that level filled that player's draughts
+##   load:<id>            the stones hung in a place laid out by hand are down (SiteHungLoad)
 ##   den:<kind>:<how>     what the den asked is settled: trap:hit|miss, riddle:right|wrong
 ## Written by the bus op site_dungeon_progress, action "post", arg the tag (ValleySession.record_site_dungeon_progress).
 ## Everything is checked against the plan here: a tag the place does not have, or a price that cannot be paid, is refused.
@@ -27,6 +29,14 @@ static func rests(save: SiteDungeonSave, site_id: String, level: int) -> int:
 		if String(t).begins_with("rest:L%02d:" % level):
 			n += 1
 	return n
+
+
+static func filled(save: SiteDungeonSave, site_id: String, level: int, slot: int) -> int:
+	return tags(save, site_id).filter(func(t: Variant) -> bool: return String(t).begins_with("fill:L%02d:s%d:" % [level, slot])).size()
+
+
+static func fill_key(save: SiteDungeonSave, site_id: String, level: int, slot: int) -> String:
+	return "fill:L%02d:s%d:%d" % [level, slot, filled(save, site_id, level, slot) + 1]
 
 
 static func watch_key(level: int, k: int) -> String:
@@ -103,8 +113,15 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 			if parts.size() != 3 or not (posts.rests as Array).any(func(r: Dictionary) -> bool: return int(r.level) == lv):
 				return _no("no_such_post")
 			var n := rests(save, site_id, lv)
-			if n >= int(SitePosts.rules("rest").get("times", 1)) or int(parts[2]) != n + 1:
+			if n >= SitePosts.times_of(posts, lv) or int(parts[2]) != n + 1:
 				return _no("burnt_out")
+		"fill":
+			var fl := int(parts[1].trim_prefix("L"))
+			if parts.size() != 4 or not SitePosts.is_hearth(posts, fl) or tag != fill_key(save, site_id, fl, slot) or filled(save, site_id, fl, slot) > DelveRecord.falls(save, slot, site_id):
+				return _no("no_such_post")
+		"load":
+			if not (posts.get("loads", []) as Array).any(func(l: Dictionary) -> bool: return String(l.id) == parts[1]):
+				return _no("no_such_post")
 		"den":
 			var den: Dictionary = posts.den
 			if parts.size() != 3 or den.is_empty() or String(den.kind) != parts[1] or den_said(save, site_id) != "":

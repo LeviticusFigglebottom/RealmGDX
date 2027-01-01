@@ -193,7 +193,7 @@ func look(lv: Node) -> void:
 	if int(_st.get("plot", 0)) != 0 and int(_st.plot) == int(t.plot):
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
-	if PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
+	if not OneVoice.held(lv) and PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
 		_someone(lv, s, th, now)
 	match String(t.stage):
 		"task":
@@ -970,6 +970,27 @@ func _journal(lv: Node, s: int, t: Dictionary) -> void:
 		ql.call(&"pin_quest", s, qid)
 	elif String((acc[qid] as Dictionary).get("status", "")) == "active":
 		(acc[qid] as Dictionary)["objective"] = line
+	if ql.has_method(&"set_task"):
+		ql.call(&"set_task", s, qid, _task_of(lv, t))
+
+
+## What the card says of it (PlayerQuestLog.TASK): only what he was told, and a day only where the plot has one. Who leads it, never more names.
+static var planted_no_day := false      # op_lint: static ok, tests only (test_plot_join JOIN): the card knows no day
+
+func _task_of(lv: Node, t: Dictionary) -> Dictionary:
+	var v := _vars()
+	var out := {"who": _name(lv, int(t.by)) if int(t.by) != 0 else String(v.leader), "why": W("task_why", v), "scale": PlayerQuestLog.SCALE_REALM, "gain": W("fact.gain_v", v),
+		"loss": W("task_loss." + String(_st.get("fate", "gallows"))), "due": -1, "due_hour": -1, "due_what": "", "if_late": ""}
+	var at := -1
+	match String(t.stage):
+		"offer": at = int(t.due)
+		"task": at = int(t.until)
+		"meet": at = int(t.due)
+		"strike": at = int(t.due)
+	if at >= 0 and not planted_no_day:
+		@warning_ignore("integer_division")
+		out.merge({"due": at / PlotThread.DAY, "due_hour": posmod(at, PlotThread.DAY) / 60, "due_what": W("due_what." + String(t.stage)), "if_late": W("if_late." + String(t.stage), v.merged({"name": _name(lv, int(t.target))}, true))}, true)
+	return out
 
 
 func _journal_over(lv: Node, s: int, plot: int, now: int) -> void:

@@ -1,0 +1,161 @@
+{
+ "id": "wilkin_marta_neighbour",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "say": "Do I? It's Wilkin, {name}. You'll have heard.",
+     "feel": "worried"
+    }
+   ],
+   "again": [
+    {
+     "say": "Sit down, {name}.",
+     "feel": "worried"
+    }
+   ],
+   "rows": [
+    {
+     "id": "who",
+     "say": "What about him?",
+     "do": "heard",
+     "answer": [
+      {
+       "say": "I sent him to {town} with the wagon, for lamp oil and salt, and he should have been back the day before yesterday. There are men up on the crag, by the south road. They've stopped two wagons since spring. Those drivers walked home. Wilkin hasn't.",
+       "feel": "worried"
+      }
+     ]
+    },
+    {
+     "id": "look",
+     "say": "Has nobody gone to look?",
+     "after": [
+      "who"
+     ],
+     "answer": [
+      {
+       "say": "Ser Aldric went. They shot at him before he reached the bend. They know him, and they know his horse. I don't think they'd know you.",
+       "feel": "worried"
+      }
+     ],
+     "when": [
+      "aldric_dead == false"
+     ]
+    },
+    {
+     "id": "look_dead",
+     "say": "Has nobody gone to look?",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "aldric_dead == true"
+     ],
+     "answer": [
+      {
+       "say": "There's nobody left to ask. Ser Aldric would have gone. They'd know anybody from here before he reached the bend. They don't know you.",
+       "feel": "sad"
+      }
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed",
+     "then": [
+      {
+       "say": "Forgive me if I watch the door.",
+       "feel": "worried"
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "late == false",
+      "aldric_dead == false"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      {
+       "say": "You would? There's light left. Ask Ser Aldric first, he's seen their camp. His yard is on the far side of the green. And there's a bed here tonight, whatever you find.",
+       "feel": "relieved"
+      },
+      {
+       "say": "The sergeant says he'll go himself, on {term}. I don't want to wait that long.",
+       "feel": "worried"
+      }
+     ]
+    },
+    {
+     "id": "go_late",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "late == true",
+      "aldric_dead == false"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      {
+       "say": "You would? Then not tonight, or I'll have two of you to wait for. Sleep here, and put your purse away. In the morning ask Ser Aldric what he saw. His yard is on the far side of the green.",
+       "feel": "relieved"
+      },
+      {
+       "say": "The sergeant says he'll go himself, on {term}. I don't want to wait that long.",
+       "feel": "worried"
+      }
+     ]
+    },
+    {
+     "id": "go_alone",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "aldric_dead == true"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      {
+       "say": "You would? They sit in the old watchtower on the crag, south of town. There's a bed here for you, before or after, and put your purse away.",
+       "feel": "relieved"
+      },
+      {
+       "say": "The sergeant says he'll go himself, on {term}. I don't want to wait that long.",
+       "feel": "worried"
+      }
+     ]
+    },
+    {
+     "id": "no",
+     "say": "I'm sorry. I can't.",
+     "after": [
+      "who"
+     ],
+     "do": "no",
+     "ends": true,
+     "answer": [
+      {
+       "say": "No. I know. You have your own house to see to.",
+       "feel": "sad"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

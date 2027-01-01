@@ -155,8 +155,8 @@ static func told(where: int, day: int, hour: float, name_of: Callable) -> String
 
 
 ## Where the carts stand in the place `rec`: up to `stands` free spots round the middle of its square, [Vector2, ...]: clear of every
-## house, of what stands on the square, and of the streets' middle line.
-static func spots(rec: Dictionary) -> Array:
+## house, of what stands on the square, and of the streets' middle line. `n`: that many instead (the carts' own come first).
+static func spots(rec: Dictionary, n := 0) -> Array:
 	var out: Array = []
 	var c: Vector2 = rec["pos"]
 	var gap := float(doc().get("gap_m", 3.2))
@@ -170,6 +170,6 @@ static func spots(rec: Dictionary) -> Array:
 			free = free and p.distance_to(q2["pos"]) > gap
 		if free:
 			out.append(p)
-		if out.size() >= int(doc().get("stands", 2)):
+		if out.size() >= (n if n > 0 else int(doc().get("stands", 2))):
 			break
 	return out

@@ -327,18 +327,15 @@ func _journey_fallen(was: Dictionary) -> void:
 	var held := _charges().size()
 	await _save("fall")
 	# Who ends the siege decides what becomes of the town: a realm at the limit its land sets sacks it and goes (cloud PR), one with room keeps
-	# it. So from the same save one enemy after another has the strong host, until one of them takes it.
+	# it. Only those with room have a strong host here (SETUP), and the world was looked for with that in mind (WW.home_falls).
 	var h := 0
-	for nth: int in [3]:                            # OPEN (25 Dec): at seed 7 all five enemies tried sack it and go; the row wants a world where one has room
-		await _load("fall")
-		h = 0
-		while int(_row().get("owner", 0)) == realm and h < 24 * 24:
-			WW.one_host(_ch(), realm, HOST_MEN, nth, FEW)
-			await _hours(1)
-			h += 1
-		print("  the %d. enemy strong: after %d hours the town is %d's, besieged %s, %.2f done" % [nth + 1, h, int(_row().get("owner", 0)), _row().get("besieged"), float(_row().get("siege_progress", 0.0))])
-		if int(_row().get("owner", 0)) != realm:
-			break
+	var room := 0
+	var share := WW.share_of(PRESET)
+	while int(_row().get("owner", 0)) == realm and h < 24 * 40:
+		room = WW.keepers(_ch(), realm, HOST_MEN, share, FEW)
+		await _hours(1)
+		h += 1
+	print("  after %d hours the town is %d's, %d hosts with room, besieged %s, %.2f done" % [h, int(_row().get("owner", 0)), room, _row().get("besieged"), float(_row().get("siege_progress", 0.0))])
 	var fell := int(_row().get("owner", 0)) != realm
 	await _hours(24 * 7)
 	await _save("fallen")

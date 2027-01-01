@@ -1618,9 +1618,36 @@
    ]
   },
   {
+   "id": "dialogue.everyday",
+   "match": "dialogue/everyday.json",
+   "collections": []
+  },
+  {
    "id": "dialogue.quirk_hooks",
    "match": "dialogue/quirk_hooks.json",
    "collections": []
+  },
+  {
+   "id": "dialogue.talk_menu",
+   "match": "dialogue/talk_menu.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.talk_stakes",
+   "match": "dialogue/talk_stakes.json",
+   "collections": [
+    {
+     "path": "stakes",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "dialogue.topics",
@@ -2289,6 +2316,20 @@
    ]
   },
   {
+   "id": "quests.talks",
+   "match": "quests/talks/*.json",
+   "document": {
+    "required": [
+     "id",
+     "who",
+     "owner",
+     "nodes"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
+  {
    "id": "themes.quests.town_work",
    "match": "themes/*/quests/town_work.json",
    "collections": [
@@ -2306,6 +2347,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.quests.spots",
+   "match": "themes/*/quests/spots.json",
+   "collections": []
   },
   {
    "id": "quests.director",
@@ -2972,6 +3018,11 @@
    ]
   },
   {
+   "id": "themes.quests.matter_words",
+   "match": "themes/*/quests/matter_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.quests.nouns",
    "match": "themes/*/quests/nouns.json",
    "collections": [
@@ -3120,6 +3171,21 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.beast_fear",
+   "match": "surfacing/beast_fear.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.wild_dress",
+   "match": "themes/*/structures/wild_dress.json",
+   "collections": []
+  },
+  {
+   "id": "world.killing",
+   "match": "world/killing.json",
+   "collections": []
   },
   {
    "id": "world.roadside_vignettes",
@@ -3345,6 +3411,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "world.house_doors",
+   "match": "world/house_doors.json",
+   "collections": []
   },
   {
    "id": "world.settlement_people",
@@ -3584,6 +3655,31 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_sounds",
+   "match": "themes/*/dungeons/boss_sounds.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.lord_tops",
+   "match": "dungeons/db/lord_tops.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []
@@ -3691,6 +3787,22 @@
    "collections": [
     {
      "path": "rhythms",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.composer",
+   "match": "themes/*/dungeons/composer.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.ideas",
+   "match": "themes/*/dungeons/ideas.json",
+   "collections": [
+    {
+     "path": "ideas",
      "kind": "map",
      "required": []
     }
@@ -3987,6 +4099,16 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_den",
+   "match": "surfacing/road_den.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.word_given",
+   "match": "surfacing/word_given.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
    "collections": []
@@ -3999,6 +4121,17 @@
   {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.road_weather",
+   "match": "surfacing/road_weather.json",
    "collections": [
     {
      "path": "kinds",
@@ -4319,6 +4452,11 @@
    ]
   },
   {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_family",
    "match": "ai/valley_family.json",
    "collections": [
@@ -4341,6 +4479,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_holdings",
+   "match": "ai/valley_holdings.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_household",
+   "match": "ai/valley_household.json",
+   "collections": []
   },
   {
    "id": "ai.valley_weave",
@@ -4877,6 +5025,11 @@
    "collections": []
   },
   {
+   "id": "themes.lives.own_life",
+   "match": "themes/*/lives/own_life.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -4933,6 +5086,11 @@
    ]
   },
   {
+   "id": "themes.towns.locks",
+   "match": "themes/*/towns/locks.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duties",
    "match": "themes/*/towns/duties.json",
    "collections": []
@@ -4940,6 +5098,11 @@
   {
    "id": "themes.settlements.voices",
    "match": "themes/*/settlements/voices.json",
+   "collections": []
+  },
+  {
+   "id": "themes.law.testimony",
+   "match": "themes/*/law/testimony.json",
    "collections": []
   },
   {
@@ -5111,6 +5274,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.towns.stand",
+   "match": "themes/*/towns/stand.json",
+   "collections": []
   },
   {
    "id": "themes.towns.sizes",
@@ -5376,6 +5544,11 @@
   {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_day",
+   "match": "world/quarter_day.json",
    "collections": []
   },
   {

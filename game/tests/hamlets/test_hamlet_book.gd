@@ -11,6 +11,8 @@ extends SceneTree
 ##   HB7  the work of his own hands: every matter has some, no two the same; begun, half done and saved, done to the last piece, it comes to
 ##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
+##   HB10 nobody is asked about a matter he has not heard of (HamletBook.heard_of; planted: they were)
+##   HB11 the journal's page of a matter grows with each thing he learns (HamletBook.learnt; planted: it said the same to the end)
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -96,6 +98,7 @@ func _run() -> void:
 	var trades: Array = (SettlementPlanner.rules()["trades"] as Array).map(func(t: Dictionary) -> String: return t["id"])
 	var none: Array = trades.filter(func(t: String) -> bool: return HamletBook.matter_of_trade(t).is_empty())
 	_gate("HB1", errs.is_empty() and none.is_empty() and props.size() > 50, "%d matters without a fault, one for each of %d trades" % [(d["matters"] as Array).size(), trades.size()], str(errs) + str(none) + str(props.size()))
+	_heard()
 	_planted(d, props)
 	var all := {}
 	var whole := 0
@@ -156,6 +159,7 @@ func _run() -> void:
 	_work(ds2, casts2)
 	_left(all.values()[0])
 	_saved(all)
+	_pages(all)
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
@@ -221,6 +225,7 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 func _work(d: RegionDesign, casts: Dictionary) -> void:
 	var bad: Array = []
 	var done := 0
+	var two := 0
 	for m: Dictionary in HamletBook.data()["matters"]:
 		var rec: Dictionary = (d.settlement_recs[0] as Dictionary).duplicate()
 		rec["trade"] = m["trade"]
@@ -245,6 +250,12 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 					bad.append(HamletBook.objective(run))
 				if String(HamletBook.goal(run)["who"]) != HamletBook.HANDS or over != "" or HamletBook.ways(run, String(w["at"])).any(func(x: Dictionary) -> bool: return x["id"] == w["id"]):
 					bad.append("%s: not in hand at piece %d" % [m["id"], i])
+				var beside := func() -> bool: return ((run["people"] as Dictionary).keys() + [HamletBook.TRACE]).any(func(r: String) -> bool: return HamletBook.ways(run, r).any(func(x: Dictionary) -> bool: return x["end"] != ""))
+				if beside.call():
+					bad.append("%s: another end stands open while his work waits" % m["id"])
+				HamletBook.planted_both_ends = true
+				two += int(beside.call())
+				HamletBook.planted_both_ends = false
 				if i == 1:
 					run = PleaBook._whole(JSON.parse_string(JSON.stringify(run)))
 				var got := HamletBook.lend_a_hand(run, 5)
@@ -267,6 +278,7 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 	var nm := String(HamletBook.args(about)[(about["people"] as Dictionary).keys()[0]])
 	if not HamletBook.names_them(about, String(one["key"]), nm + " did it.") or HamletBook.names_them(about, "somebody", nm + " did it."):
 		bad.append("who speaks of themselves as of another is not found")
+	_gate("HB7", two > 0, "planted: he can sell the grain he is burning", str(two))
 	_gate("HB7", bad.is_empty() and done >= 7, "%d ways are done by his own hands, piece by piece, saved half way, to the same end; the village speaks of every end the same evening" % done, str(bad))
 
 
@@ -341,6 +353,34 @@ func _saved(all: Dictionary) -> void:
 
 
 ## Each fault once, in a copy of the data.
+func _heard() -> void:
+	var fresh := {"state": "posted", "marks": []}
+	var before := HamletBook.heard_of(fresh)
+	HamletBook.planted_all_know = true
+	var old := HamletBook.heard_of(fresh)
+	HamletBook.planted_all_know = false
+	_gate("HB10", not before and old and HamletBook.heard_of({"state": "asked", "marks": []}) and HamletBook.heard_of({"state": "seen", "marks": ["met_smith"]}),
+		"others are asked about a matter only once he has heard of it; planted: at once", str([before, old]))
+
+
+## HB11: the journal's page grows with what he learns, names who spoke of it, and says each thing in words.
+func _pages(all: Dictionary) -> void:
+	var bad: Array = []
+	for planted: bool in [false, true]:
+		HamletBook.planted_says_nothing = planted
+		for id: String in all:
+			var r: Dictionary = (all[id] as Dictionary).duplicate(true)
+			var was := HamletBook.learnt(r).size()
+			var given: Array = (HamletBook.matter(id)["learnt"] as Dictionary).keys()
+			for k: String in given:
+				HamletBook.mark(r, k)
+			var page := HamletBook.learnt(r)
+			if was != 1 or page.size() != 1 + given.size() or HamletBook.asker(r) == "" or page.any(func(l: String) -> bool: return l.contains("{") or l.length() > 190):
+				bad.append([planted, id, page])
+	HamletBook.planted_says_nothing = false
+	_gate("HB11", bad.size() == all.size() and bad.all(func(b: Array) -> bool: return b[0]), "the journal keeps each thing he learns (%d matters); planted: the same line from first to last" % all.size(), str(bad.filter(func(b: Array) -> bool: return not b[0])))
+
+
 func _planted(d: Dictionary, props: Array) -> void:
 	var missed: Array = []
 	var spoil := {
@@ -359,8 +399,10 @@ func _planted(d: Dictionary, props: Array) -> void:
 		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
 		"no step next door": func(m: Dictionary) -> void: m["goal"] = (m["goal"] as Array).filter(func(r: Dictionary) -> bool: return String((m["people"].get(String(r["who"]), {}) as Dictionary).get("in", "")) != "other"),
 		"a mark nobody gives": func(m: Dictionary) -> void: (m["goal"][0] as Dictionary)["if"] = ["nobody_says"],
+		"nobody sends him on": func(m: Dictionary) -> void: m["trace"]["say"] = "Turf has been cut here and laid back. Under it is rye.",
 		"a prop nobody made": func(m: Dictionary) -> void: (m["sight"][0] as Array)[0] = "no_such_thing",
 		"the village as it was": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["look"] = m["sight"],
+		"a page that learns nothing": func(m: Dictionary) -> void: (m["learnt"] as Dictionary).erase("found"),
 		"a price not told": func(m: Dictionary) -> void:
 			for w: Dictionary in m["ways"]:
 				w["label"] = String(w["label"]).replace("{pay}", "").replace("{cost}", ""),

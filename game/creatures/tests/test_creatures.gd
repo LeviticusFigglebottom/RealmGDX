@@ -12,6 +12,7 @@ extends SceneTree
 ##   NAMES   no part of an outfit has the name of a part of the animal that wears it (they would be merged into one: the pack
 ##           mule's pannier lids hung from her eyelids); one that means to change a part says "over": true
 ##   PACK    a species and an outfit from another folder load and build like the game's own
+##   SEAM    a horse on a skeleton is one skin: no crack where a smooth part goes from bone to bone
 ##   ORPHANS none
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
 
@@ -45,6 +46,7 @@ func _run() -> void:
 	_baked()
 	_names()
 	_pack()
+	_seams()
 	var rig := CreatureRig.new()
 	rig.setup("horse", [], "bramble")
 	root.add_child(rig)
@@ -61,6 +63,58 @@ func _run() -> void:
 	_ok("ORPHANS", "no orphan nodes", orphans == 0, "orphans=%d" % orphans)
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)
+
+
+## The horse as her skeleton draws her: what is one point at rest stays one point in every clip.
+func _seams() -> void:
+	for outfits: Array in [[], ["riding_tack"]]:
+		var rig := CreatureRig.new()
+		rig.setup("horse", outfits, "bramble")
+		var made := CreatureModel.skin_arrays(rig.model.arrays, rig._rest)
+		_ok("SEAM", "horse %s: her skin has no crack in any clip" % [outfits], rig.model.bends() and _crack(rig, made) < 0.002, "widest %.1f mm" % (_crack(rig, made) * 1000.0))
+		var one := made.duplicate()                       # planted: every point on one bone only, as it once was
+		var w := (made[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).duplicate()
+		for i in w.size():
+			w[i] = float(i % 4 == 0)
+		one[Mesh.ARRAY_WEIGHTS] = w
+		_ok("SEAM", "horse %s: skin on one bone is seen to crack" % [outfits], _crack(rig, one) > 0.01, "%.1f mm" % (_crack(rig, one) * 1000.0))
+		rig.free()
+
+
+static func _crack(rig: CreatureRig, a: Array) -> float:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var bi: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var bw: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var cu: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var ends := {}                        # [bone, place]: where a smooth stretch has wholly come to that bone, and what goes on from there
+	for i in vs.size():
+		if fposmod(cu[i * 4 + 3] + 0.0005, 1.0) > 0.95:
+			var at := [int(cu[i * 4 + 3] + 0.0005), Vector3i((vs[i] * 2000.0).round())]
+			if not ends.has(at):
+				ends[at] = PackedInt32Array()
+			ends[at].append(i)
+	var met := 0
+	for i in vs.size():
+		var at := [bi[i * 4], Vector3i((vs[i] * 2000.0).round())]
+		if ends.has(at):
+			ends[at].append(i)
+			met += 1
+	if met < 20:
+		return INF                          # nothing was looked at
+	var worst := 0.0
+	for c in rig.motion.clip_list:
+		for t in 8:
+			rig.motion.begin()
+			rig.motion.add(c, t / 8.0)
+			rig.motion.solve()
+			for at: Array in ends:
+				var first := Vector3.INF
+				for i: int in ends[at]:
+					var p := rig._for_skin(bi[i * 4], rig.motion.xf[bi[i * 4]]) * vs[i] * bw[i * 4] + rig._for_skin(bi[i * 4 + 1], rig.motion.xf[bi[i * 4 + 1]]) * vs[i] * bw[i * 4 + 1]
+					if first == Vector3.INF:
+						first = p
+					worst = maxf(worst, p.distance_to(first))
+	return worst
 
 
 ## How fast (m/s) the planted feet of a walking rig go over the ground at worst, on the mean of the steps.
@@ -273,6 +327,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var allow := FLOOR_M * (maxf(1.0, float((spec["stature"] as Dictionary)["height"]) / 1.4) * 1.6 if monster else 1.0)
 	var arm := {}
 	var sinks := bool(spec.get("sinks", false))
+	var burrows := bool(spec.get("burrows", false))
 	for st: Dictionary in (spec.get("parts", []) as Array):
 		# Held: on a hand and on that one only. What is mirrored is the hand itself: fists, thumbs, claws.
 		if String(st.get("bone", "")).begins_with("hand_") and not bool(st.get("mirror", false)):
@@ -285,6 +340,8 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var from := 12 if bool(spec.get("hovers", false)) else 6      # one that flew has till its end to come down
 	var hangs := ""
 	for c in m.clip_list:
+		if burrows and c.name in [&"rest", &"notice"]:         # it lies in the ground and gets up out of it
+			continue
 		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead") or bool(spec.get("afloat", false)):      # in the air, in the water, on a trunk; `afloat`: y 0 is the water's face
 			continue
 		var lo := INF

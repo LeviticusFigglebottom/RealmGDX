@@ -237,7 +237,7 @@ func _call_out(lv: Node) -> void:
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
-## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## the current meeting (what he is to do, where, at what hour, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
@@ -257,13 +257,16 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
-			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
+		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
+		var left := int(j["clock_days"])
+		var task := {"aim": StoryEngine.word("journal.aim", {"task": String(j["task"]), "spot": String(j["spot"])}), "who": String(j["who"]), "why": String(j["why"]), "scale": int(j["scale"]),
+			"due": e.day + left if left >= 0 else -1, "if_late": StoryEngine.word("if_late") if left >= 0 else "", "fresh": bool(j["sent"])}
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = obj
 				_clock(accepted[qid], int(j["clock_days"]))
+				ql.call(&"set_task", slot, qid, task.merged({"fresh": false}, true))
 			continue
 		_told[key] = true
 		if state == "active":
@@ -282,6 +285,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
+			ql.call(&"set_task", slot, qid, task)
 		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 			if state == "done":
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
@@ -313,6 +317,22 @@ static func pin_when(e: StoryEngine, run: Dictionary) -> String:
 	return ""
 
 
+## Who of the great lines asks for the local player now, in the words he was told it with; "" for nobody.
+static func calling(lv: Node) -> String:
+	var e := StoryEngine.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
+	if e == null:
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	for j: Dictionary in e.journal(slot):
+		if String(j["state"]) == "lead" and not e.hushed(slot, String(j["line"])) and not StoryEngine.beside(String(j["line"])):
+			return _lead_words(j)
+	return ""
+
+
+static func _lead_words(j: Dictionary) -> String:
+	return StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])})
+
+
 ## Play (docs/cloud/mq/PLAY.md): a way to every meeting. One map mark per line (MapKnowledge, id "story:<line>") at
 ## the anchor of its current meeting, or of the lead's first, named "who (title)"; faded when the line closes. A new
 ## lead is told once ("X is asking for you, at Y", paced by the first hour's gate). The compass ribbon's goal mark
@@ -338,7 +358,9 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
 				mk.confirm(slot, id, "faded", "", tick)
 			continue
-		if state == "lead" and e.quiet(slot) and not bool((StoryEngine.line(line_id).get("lead", {}) as Dictionary).get("first_hour", false)):
+		if state == "lead" and e.hushed(slot, line_id):
+			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
+				mk.confirm(slot, id, "faded", "", tick)      # marked on the first tick, before his own line had begun
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it
@@ -352,10 +374,12 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
 		if state == "lead":
 			lead_point = where
+			if goal != "" and _lead_words(j).begins_with(goal):
+				point = where
 			var tkey := "lead:%s:%d" % [line_id, int(e.run_of(slot, line_id).get("started", 0))]
 			if not _told.has(tkey) and (e.active_count(slot) == 0 or not e.story_day(slot)):      # not over a meeting of the line he is in
 				_told[tkey] = true
-				ValleyFirstHour.tell(lv, StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])}), "story")
+				ValleyFirstHour.tell(lv, _lead_words(j), "story")
 		elif goal != "" and goal.begins_with(String(j["title"]) + ":"):
 			point = where
 		if state == "active":
@@ -372,10 +396,14 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		(hud as Object).set(&"goal_point", point)
 
 
-## Where to go next, said by the one he spoke to. A place says nothing (the den in the hills): then it is only told.
-static func next_words(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
-	var id := "next_meeting_told" if String(spoke.get("kind", "")) == "site" else ("next_meeting_self" if spoke.get("name", "") == next.get("name", "") else "next_meeting")
-	return StoryEngine.word(id, {"speaker": String(spoke.get("name", "")), "who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+## Where to go next, and because of what: the stage's journal sentence says who sends him or which deed of his leads there (`why`), then who,
+## where and when. The one he spoke to does not say it: half of them would never have ("Look for ...", said the man he had just fought).
+static func next_words(why: String, next: Dictionary, where: String) -> String:
+	var way := StoryEngine.word("next_meeting", {"who": String(next.get("name", "")), "where": where})
+	return way if why == "" or planted_no_cause else why + "\n\n" + way
+
+
+static var planted_no_cause := false      # tests: as it was, the next one's name and place, and no reason to go there
 
 
 ## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
@@ -850,11 +878,8 @@ func choose(lv: Node, id: String) -> Dictionary:
 			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
 			var nst := e.stage_of(nrun)
 			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
-			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
-			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
-			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, e.due_day(nrun) - e.day)
-			var j := next_words(spk, ncast, where, when_words(wait_left))
+			var j := next_words(e.fmt(slot, nrun, e.why_of(nrun)), ncast, StoryEngine.spot_of(nst, wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
 			if not al.is_empty() and wait_left > 0:

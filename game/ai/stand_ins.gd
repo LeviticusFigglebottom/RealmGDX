@@ -84,6 +84,17 @@ func seat(id: String, on := true) -> void:
 		_people[id]["sit"] = &"sit" if on else &""
 
 
+## Cloud WE: all of them are afraid of what is at `of` (FearActs: &"startled", &"flees"; &"" for no more); with `mps` they run from it, each his own way.
+func frighten(what: StringName, of: Vector3, mps := 0.0) -> void:
+	for id: String in _people:
+		var w: Dictionary = _people[id]
+		var from := ((w["pos"] as Vector3) - of) * Vector3(1.0, 0.0, 1.0)
+		from = from.normalized() if from.length() > 0.1 else Vector3.BACK
+		w["fear"] = what
+		w["run"] = from.rotated(Vector3.UP, (float(absi(hash(id)) % 7) - 3.0) * 0.09) * mps
+		w["yaw_to"] = atan2(from.x, from.z) if mps > 0.0 else atan2(-from.x, -from.z)
+
+
 func drop_person(id: String) -> void:
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
@@ -232,6 +243,9 @@ func _process(dt: float) -> void:
 
 
 func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
+	var run: Vector3 = w.get("run", Vector3.ZERO)
+	if run != Vector3.ZERO:
+		w["pos"] = low_ground(host.get(&"world") as Object, (w["pos"] as Vector3) + run * dt)
 	var d := (w["pos"] as Vector3).distance_to(pp)
 	if w["rig"] == null:
 		if d <= DRAW_M:
@@ -240,18 +254,21 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var rig := w["rig"] as CrowdRig
 	rig.visible = d <= DRAW_M and bool(w.get("shown", true))
 	if w.has("yaw_to") and absf(angle_difference(float(w["yaw"]), float(w["yaw_to"]))) > 0.01:
-		w["yaw"] = lerp_angle(float(w["yaw"]), float(w["yaw_to"]), minf(1.0, dt * 3.0))
+		w["yaw"] = lerp_angle(float(w["yaw"]), float(w["yaw_to"]), minf(1.0, dt * (3.0 if not w.has("fear") else 9.0)))
 		rig.rotation.y = float(w["yaw"])
+	if run != Vector3.ZERO:
+		rig.global_position = w["pos"]
 	w["t"] = float(w["t"]) + dt
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
 	var mps := float(w.get("mps", 0.0))
 	var side := float(w.get("side", 0.0))
-	(w["anim"] as RigAnimator).speed = maxf(absf(mps), absf(side))
-	(w["anim"] as RigAnimator).local_vel = Vector3(side, 0.0, mps)
-	(w["anim"] as RigAnimator).sit = w.get("sit", &"")
+	(w["anim"] as RigAnimator).speed = maxf(maxf(absf(mps), absf(side)), run.length())
+	(w["anim"] as RigAnimator).local_vel = Vector3(side, 0.0, mps) if run == Vector3.ZERO else Vector3(0.0, 0.0, run.length())
+	(w["anim"] as RigAnimator).sit = w.get("sit", &"") if run == Vector3.ZERO else &""
 	(w["anim"] as RigAnimator).heading = float(w["yaw"])
+	(w["anim"] as RigAnimator).fear = w.get("fear", &"")
 	var due := rig.pose_due(float(w["owed"]))
 	w["owed"] = 0.0
 	if due <= 0.0:
@@ -259,9 +276,9 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(due)
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
-	if mps < 0.1:
+	if mps < 0.1 and run == Vector3.ZERO:
 		ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)
-	if d < LOOK_M:                                   # whoever comes up is looked at, as far as a neck turns
+	if d < LOOK_M and not w.has("fear"):             # whoever comes up is looked at, as far as a neck turns
 		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))

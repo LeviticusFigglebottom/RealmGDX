@@ -2,6 +2,7 @@ extends SceneTree
 ## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/GENERATED.md). A player from the title's
 ## New Journey (tests/stories/story_play_lib.gd: W and Shift, E, clicks on rows; no teleport): each day he walks up to somebody
 ## out of doors, reads what they say first, asks, takes it, and passes the night.
+##   EW0  the first evening's own matter goes before every errand; once he goes his own way they may ask
 ##   EW1  three days, three errands of three people, each taken in talk and written in the journal
 ##   EW2  one of them is ended by going to the one it is about and choosing: the journal says "completed"
 ##   EW3  days later (the clock put on by the test) what he did is named: by the one it touched, or by somebody sent after him
@@ -106,29 +107,42 @@ func _end(r: Dictionary, log: Array) -> bool:
 
 func _run() -> void:
 	p = Play.new(self, "errands")
+	p.own_way = false                                 # (EW0 lets the first evening go)
 	if not await p.boot(11):
 		_ok("EW1", false, "New Journey", "")
 		return
+	# The first evening's own matter holds every errand back till it is ended, refused or let go (OrientationLine.holds): this hero came
+	# for the open world, and nobody asks him anything before that is said.
+	var early: Array = ABOUT.filter(func(k: String) -> bool: return not p.v.session.quest_board.errand_book().asks(0, k).is_empty())
+	ValleyOrientation.of(p.v).choose("skip")
+	ValleyOrientation.pass_minutes(p.v, 12)            # (ten minutes the town leaves everybody alone: test_errands_wait)
+	await p.idle(1.0)
+	_ok("EW0", early.is_empty() and not OrientationLine.holds(p.v.session, 0), "while the first evening has him nobody asks an errand of him; the open world lets them", early)
 	var taken: Array = []
 	var days: Array = []
 	for day in 3:
 		var book := p.v.session.quest_board.errand_book()
-		for key: String in ABOUT:
-			var r := book.asks(0, key)
-			if r.is_empty():
-				continue
-			var words := await _greet(key)
-			if words == "":
-				continue
-			var hinted: bool = words.contains(book.named(String(r["hook"])).trim_prefix("\"").trim_suffix("\"").left(30))
-			await _click(ValleyErrandTalk.PREFIX + "ask")
-			var got := await _click(ValleyErrandTalk.PREFIX + "take:")
-			await p.close_all()
-			if got != "" and String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(String(r["id"]))).get("status", "")) == "active":
-				taken.append(String(r["id"]))
-				days.append([p.day(), r["title"], "said first: %s" % hinted])
-				print("  day %d: %s" % [p.day(), r["title"]])
+		for round_ in 4:                                  # whoever is indoors at seven is met later in the day (a feast, a late riser)
+			if taken.size() > day:
 				break
+			if round_ > 0:
+				await p._hour_to(minf(float(posmod(p.chron(), 1440)) / 60.0 + 2.0, 17.0))
+			for key: String in ABOUT:
+				var r := book.asks(0, key)
+				if r.is_empty():
+					continue
+				var words := await _greet(key)
+				if words == "":
+					continue
+				var hinted: bool = words.contains(book.named(String(r["hook"])).trim_prefix("\"").trim_suffix("\"").left(30))
+				await _click(ValleyErrandTalk.PREFIX + "ask")
+				var got := await _click(ValleyErrandTalk.PREFIX + "take:")
+				await p.close_all()
+				if got != "" and String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(String(r["id"]))).get("status", "")) == "active":
+					taken.append(String(r["id"]))
+					days.append([p.day(), r["title"], "said first: %s" % hinted])
+					print("  day %d: %s" % [p.day(), r["title"]])
+					break
 		if day < 2:
 			var today := p.day()
 			for t in 6:
@@ -163,14 +177,20 @@ func _run() -> void:
 	p.v.living_clock.flush_jobs()
 	await p.frames(10)
 	var told := ""
+	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	for hour in 4:
-		told = await _greet(String(a["who"]))
-		await p.close_all()
+		for again in 2:                                   # one thing at a time (TalkMenu): what else there is to say waits for the next talk
+			var st: Dictionary = p.v.session.quest_board.asked_state.get("0:" + id, {}) as Dictionary
+			print("  after %s days, %s: %s" % [a["days"], p.clock_str(), JSON.stringify(st).left(300)])
+			told += await _greet(String(a["who"]))
+			print("    they had to say: %s" % JSON.stringify((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [l.get("kind"), l.get("his", false), String(l.get("text", "")).left(70)])))
+			await p.close_all()
+			if told.contains(want):
+				break
 		if told != "":
 			break
 		p.v.living_clock.advance_minutes(150)             # not about just now
 		p.v.living_clock.flush_jobs()
 		await p.frames(10)
-	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
 	await p.finish()

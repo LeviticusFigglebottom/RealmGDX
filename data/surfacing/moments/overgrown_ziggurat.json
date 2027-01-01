@@ -1,0 +1,227 @@
+{
+ "doc": "The overgrown ziggurat: the forest's knot (kinds/overgrown_ziggurat.gd). Seven roots, numbered as they come out of the ground from one side to the other (names). exits: by which place of the stone's edge each goes over it (0 low on the one side, 3 on top, 6 low on the other): two that change places cross. order: who lies over whom, from the topmost to the lowest; only one that no other of those still there lies over can be had off (one or two at a time, however he goes about it, and the lowest is always the last). Pulled at another they draw tight, and the last one off comes back. Two ends: free (the last one goes as well), left (the last one stays). Tale 0 a sleeping face, 1 a wheel of days, 2 another face.",
+ "exits": [
+  3,
+  4,
+  5,
+  0,
+  6,
+  1,
+  2
+ ],
+ "order": [
+  4,
+  2,
+  3,
+  1,
+  6,
+  5,
+  0
+ ],
+ "names": [
+  "the white root",
+  "the black root",
+  "the red root",
+  "the green root",
+  "the yellow root",
+  "the brown root",
+  "the grey root"
+ ],
+ "said": "There is a king asleep in the stone by the steps, and he left word to be woken when the forest got as far as the third one. It got there long ago, and it has tied him in, and nobody has dared.",
+ "words": {
+  "look": "Go up to the stone face",
+  "pull": "Pull at {a}",
+  "pull_last": "Pull off {a} as well",
+  "let": "Leave him the last one",
+  "met_title": "Wake me at the third step",
+  "met_text": "It is a face, twice as tall as you are, with a crown on it, and its eyes are shut. Seven roots lie across it, over and under one another, as if somebody had tucked it in and meant it. Under the chin stands in old letters: WAKE ME WHEN THE WOOD IS AT THE THIRD STEP. IT IS IMPORTANT. Behind you the wood is at the eleventh. Each of the seven comes out of the ground somewhere here in the half round, white, black, red, green, yellow, brown and grey, and there one can take hold of it. You try it with one hand. It is a knot, and it is like any other knot: only the one that *nothing lies over* will come. Look where they cross. Whichever is on top everywhere, pull that, and it goes. Pull at one that is held, and they all draw tight, and hold faster than before. \"Hm,\" says the stone.",
+  "off0": "It comes! {a} runs back over the stone and into the ground like the tail of a cat.",
+  "off1": "{a} gives way, and is gone into the ground, with a small indignant rustle.",
+  "off2": "{a} lets go all along its length, and the ground takes it in.",
+  "tight": "They all draw tight at once, and the stone breathes in. Something lies over {a}.",
+  "hint": "They all draw tight. Look along it, from the ground up over the stone: {b} lies over {a}. That one would have to be off first.",
+  "tight_back": "They all draw tight at once, and {c} comes out of the ground again and lies down where it was. Something lies over {a}.",
+  "hint_back": "They all draw tight, and {c} is back. Look along it, from the ground up over the stone: {b} lies over {a}. That one would have to be off first.",
+  "one_left": "There is one left, and it lies across him from the chin to the crown. \"Five more minutes,\" says the stone, quite distinctly."
+ },
+ "ends": [
+  {
+   "id": "free",
+   "title": "What year is it?",
+   "text": "The last one goes, and you hear it in the ground for some time yet. Then there is a grinding, as of a mill that has stood all winter, and two stone lids go up. They look at the sky, and at the wood, and at you. \"At the *third*,\" says the king. You tell him how it is. He hears it out like a king: that his city is a hill, and his road a brook, and that nobody has asked after him. He thinks about that for as long as a cloud takes. \"Then who is seeing to it all?\" he says. You say that on the whole it sees to itself. \"*Does* it,\" says the king. One can watch a great weight go off him. He had lain awake over it for a hundred years before he could get to sleep. He does not want to rise. He would only like to look for a while; he had never had the time.",
+   "win": {
+    "item": "kings_sleep_sand",
+    "count": 1,
+    "boon": "ancestors_nod",
+    "boon_days": 9
+   },
+   "after": "The face beside the steps has its eyes open and looks at the wood. Somebody has hung a bird box on its ear, and it holds quite still.",
+   "heard": "I've told the king by the steps about my brother-in-law. One can tell him anything. He doesn't *say* much. But at the part with the ladder, I'll swear, there was a bit of gravel came down. My wife says I should have asked his advice. I did! \"Let him sleep on it,\" he said."
+  },
+  {
+   "id": "left",
+   "title": "Five more minutes",
+   "text": "You lay the last one straight for him. It had slipped a little from one shoulder. The stone breathes out, and goes on breathing out for so long that the leaves on the eleventh step all turn over. IT IS IMPORTANT, it says under the chin. You consider that. Whatever it was has been done by somebody else in the meantime, or has turned out not to matter, and one can think of few things of which one may not say that. You write it underneath with a bit of chalk, so that the next one knows: HAS BEEN SEEN TO. And as you go something comes down over the steps behind you and lays itself over you like a hand. It is only sleep; there is so much of it here, and he can spare some. That night you do not dream of anything at all.",
+   "win": {
+    "item": "spare_sleep",
+    "count": 1,
+    "heal": 0.3,
+    "boon": "stone_calm",
+    "boon_days": 9
+   },
+   "after": "The face beside the steps is asleep under a single root. HAS BEEN SEEN TO, it says under its chin, in chalk, and by now in three other hands as well.",
+   "heard": "We take the baby up there now when it won't settle. One leans the pram against his chin. It takes as long as that, and then there are two of them at it, and usually my mother. The *schoolmaster* goes up as well. He says it's the inscription that interests him."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "exits": [
+    5,
+    1,
+    6,
+    0,
+    2,
+    3,
+    4
+   ],
+   "order": [
+    6,
+    5,
+    0,
+    4,
+    1,
+    3,
+    2
+   ],
+   "said": "By the steps leans the old calendar, a wheel of stone with all the days there are, and as far as anybody can read it the last of them is tomorrow. The rest is under the roots. The town would like to know, and does not want to look.",
+   "words": {
+    "look": "Go up to the wheel of days",
+    "let": "Leave the last one where it is",
+    "met_title": "Tomorrow",
+    "met_text": "It is a wheel, twice as tall as you are. Round the sun, who is putting out her tongue, run the days, ring in ring, each with its little sign, and somebody has gone over them with a finger for a very long time, for they are worn smooth as far as today. Then there is one more. Then there is a root. The town has read it too: on the way up here you met a man who had given away his hens. Seven roots lie across the stone, over and under one another, and each comes out of the ground somewhere here in the half round, white, black, red, green, yellow, brown and grey, where one can take hold of it. It is a knot like any other knot: only the one that *nothing lies over* will come. Look where they cross. Whichever is on top everywhere, pull that, and it goes. Pull at one that is held, and they all draw tight, and hold faster than before. The sun looks on. She could tell you, one thinks, if it were not for the tongue.",
+    "tight": "They all draw tight at once, and the wheel creaks by half a day. Something lies over {a}.",
+    "one_left": "There is one left. It lies exactly where the days go on, if they do. You could look. Nobody has said that you have to."
+   },
+   "ends": {
+    "free": {
+     "title": "In a smaller hand",
+     "text": "It goes, and there is moss under it, and you have to use your thumbnail. There is a day under the moss. There is another beside it. He had simply run out of room! One sees him, whoever it was, with the chisel in his hand, standing back, and counting, and saying a word. And then he goes on, in a smaller hand, under the wheel, in rows; and the rows get closer and closer, and run round the edge; and on the back, where the ferns are, it goes on again, as small as writing, down to the ground, and there it says: SEE OVER. You dig a little. There is a second stone. You go down to the town with moss on your nose and tell them. They are quiet for a while. Then the man asks whether anybody thinks that he could have his hens back.",
+     "win": {
+      "item": "day_after_tomorrow",
+      "count": 1,
+      "boon": "far_sight",
+      "boon_days": 9
+     },
+     "after": "The wheel of days by the steps is free, and under it the days go on in a smaller hand. Somebody comes up every morning to find today, and every morning finds it.",
+     "heard": "Well, there's to be a day after tomorrow, so I've *planted* something after all. Leeks. And my neighbour has married! He'd only asked her because of the calendar. Now he's got her, and it's turning out quite well, he says. He sounds surprised."
+    },
+    "left": {
+     "title": "It may be",
+     "text": "You take your hand away. You go down and say that you could not get the last one off, and that it may be tomorrow and it may not. They nod. They had thought as much. That evening every table in the town is carried into the street. People say things to one another that they had been saving. Somebody forgives somebody a fence. And in the morning it is quite an ordinary morning, with rain in it, and they stand in the doors and look at the sky, and at one another, a little embarrassed. \"So it's *tomorrow*, then,\" says somebody. Nobody can find any fault with that. They have left the tables where they were.",
+     "win": {
+      "item": "last_days_wine",
+      "count": 1,
+      "boon": "fair_meeting",
+      "boon_days": 9
+     },
+     "after": "Across the wheel of days by the steps lies one last root, just where it would be worth looking. Round about, the grass is trodden flat by people who came up to look, and then did not.",
+     "heard": "It's tomorrow again! So we're eating outside. It's been tomorrow since the summer, and I've never in my life eaten so well, or been so well *spoken* to. My husband has told me every evening that he loves me. He says it's only in case."
+    }
+   }
+  },
+  {
+   "exits": [
+    2,
+    4,
+    5,
+    0,
+    6,
+    1,
+    3
+   ],
+   "order": [
+    4,
+    2,
+    6,
+    3,
+    0,
+    5,
+    1
+   ],
+   "said": "Beside the steps somebody in the stone is asking the people who go by whether they have a moment. She has tied herself in, she says, and it is her own fault, and her nose itches.",
+   "words": {
+    "look": "Go up to the one who asks",
+    "let": "Leave her the last one",
+    "met_title": "Have you a moment?",
+    "met_text": "It is a face, twice as tall as you are, with leaves where others have hair, and its eyes are shut. \"Have you a moment?\" it says. \"I'm the gardener.\" She had planted the seven herself, to hold the steps together, and had brought them up in a wreath, over one and under the next, because it looked pretty. \"And then I leaned back to see,\" says the gardener, \"and was *pleased* for a while.\" It must have been four hundred years. Each of them comes out of the ground somewhere here in the half round, white, black, red, green, yellow, brown and grey, and there one can take hold of it. \"They're good children, you mustn't tear at them,\" she says. \"Only the one that *nothing lies over* will come. Look where they cross. Whichever is on top everywhere, pull that, and it goes. If you take one that's held, they all hold on to each other. They've got that from me.\" She screws up her nose, and some moss comes down. \"And if you could hurry a little,\" she says.",
+    "off0": "{a} runs home into the ground like the tail of a cat. \"Good girl,\" says the gardener.",
+    "off1": "{a} lets go, and is gone. \"That one was always the sensible one,\" says the gardener.",
+    "off2": "{a} gives way all along its length. \"Oh, that's *lovely*,\" says the gardener, and means her neck.",
+    "tight": "They all draw tight. \"No, no, they hold together,\" says the gardener, a little out of breath. Something lies over {a}.",
+    "hint": "They all draw tight. \"Look along it from the ground up,\" says the gardener. \"There {b} lies over {a}, I did that one on a Tuesday. That would have to be off first.\"",
+    "tight_back": "They all draw tight, and {c} is out of the ground again and has her round the ear. \"It thought that we were starting again,\" says the gardener. Something lies over {a}.",
+    "hint_back": "They all draw tight, and {c} is back. \"Look along it from the ground up,\" says the gardener. \"There {b} lies over {a}, I did that one on a Tuesday. That would have to be off first.\"",
+    "one_left": "There is one left, and it lies over her shoulder like a shawl. \"Ah, *that* one,\" says the gardener. \"I'd got so used to her.\" She has not said what you are to do."
+   },
+   "ends": {
+    "free": {
+     "title": "Under the chin",
+     "text": "\"Go on, then,\" says the gardener to the black one. \"You're big now.\" It does not want to. It runs as far as the ground and looks back, if one can say that, and then it is gone. For a moment the face is quite bare, and quite young. Then something comes up behind the stone that you had taken for the hillside, and it is a hand. It scratches the nose. It does that for a long time and thoroughly, and she groans so that the birds get up for miles. When she opens her eyes they are green all through. \"Now,\" says the gardener, \"where was I?\" She looks along the steps, and at the eleven rows of trees on them, every one of which is growing wrong. You have never seen anybody so pleased. She puts something in your hand before she begins, out of her hair.",
+     "win": {
+      "item": "gardeners_seed",
+      "count": 1,
+      "boon": "deep_roots",
+      "boon_days": 10
+     },
+     "after": "The face beside the steps has its eyes open, and they are green. Every time that one comes by the trees stand otherwise, and in better order.",
+     "heard": "Don't leave your beans standing about near the steps. Mine were up there on the cart, for an *hour*, and when I came back she'd taken them off it and planted them. All up the one side, with a bow. They've never done so well. But they were my *dinner*."
+    },
+    "left": {
+     "title": "She may stay up",
+     "text": "You leave it. You only lift it a little to one side, so that it does not tickle, and there you find the nose, and you take both hands, and a stick, and you scratch. It is a great nose, and there are four hundred years in it. When you have done there is a tear as large as a bucket in the corner of one eye. \"You're an angel,\" says the gardener. And then, to the black one: \"All right. *You* may stay up. But you're not to tell the others.\" It wriggles in under her chin. You can feel them through your boots, the six of them, down in the ground, and every one of them has heard it. By evening a small white tip is looking out beside the steps. She sees it. She says nothing, she only makes room.",
+     "win": {
+      "item": "root_bracelet",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 9
+     },
+     "after": "The face beside the steps is smiling in its sleep, with one root round its shoulders. Beside it lie six small tips, just out of the ground, like noses under a blanket.",
+     "heard": "My girl went up and asked her if *she* could have a root to take home. And she's got one. It sleeps at the foot of the bed. In the mornings it's round the bedpost, and one has to undo it, before school, and only the one on top comes. She's never late. I don't know how they do it."
+    }
+   }
+  }
+ ],
+ "items": {
+  "kings_sleep_sand": {
+   "name": "sand out of a king's eye",
+   "desc": "A hundred years awake and some hundreds asleep. It is as coarse as gravel.",
+   "value": 19
+  },
+  "spare_sleep": {
+   "name": "a leaf from the eleventh step",
+   "desc": "It turned over when he breathed out. Whoever lays it on his eyes is gone until morning.",
+   "value": 12
+  },
+  "day_after_tomorrow": {
+   "name": "a stone chip with a day on it",
+   "desc": "It is the day after tomorrow, in a very small hand.",
+   "value": 17
+  },
+  "last_days_wine": {
+   "name": "a bottle that was being saved",
+   "desc": "They had it out for the last day, and there was so much else to drink.",
+   "value": 15
+  },
+  "gardeners_seed": {
+   "name": "a seed out of her hair",
+   "desc": "She did not say what of. She said where: \"Anywhere. It'll tell you.\"",
+   "value": 20
+  },
+  "root_bracelet": {
+   "name": "a bracelet of root",
+   "desc": "It has gone round your wrist by itself, over and under, and holds on a little.",
+   "value": 10
+  }
+ }
+}

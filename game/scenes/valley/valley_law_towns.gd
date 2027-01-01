@@ -176,13 +176,19 @@ func _make_room(store: Object) -> void:
 func observers(store: Object) -> Array:
 	var out: Array = []
 	var sid := int(here().sid)
-	var tw := town(sid)
-	if tw == null or not tw.live or planted_blind:
+	if town(sid) == null or planted_blind:
 		return out
+	for tw: SettlementCrowd.Town in _crowd().towns:              # cloud U: a parish has outlying hamlets under the same id, and they have eyes as well
+		if tw.live and int(tw.rec.get("settlement_id", 0)) == sid:
+			_observers_of(store, tw, out)
+	return out
+
+
+func _observers_of(store: Object, tw: SettlementCrowd.Town, out: Array) -> void:
 	var known := _known(store)
 	var at := (_valley().get(&"player_actor") as Node3D).global_position
 	for a: SettlementCrowd.Agent in tw.agents:
-		if (a.phase == SettlementCrowd.PH_INDOORS and not a.held) or a.age == "child" or a.pos2.distance_to(Vector2(at.x, at.z)) > SEE_M:
+		if (a.phase == SettlementCrowd.PH_INDOORS and (not a.held or a.elsewhere)) or a.age == "child" or a.pos2.distance_to(Vector2(at.x, at.z)) > SEE_M:
 			continue
 		var feet := a.pos if a.drawn else Vector3(a.pos2.x, _crowd().ground_y(a.pos2.x, a.pos2.y, at.y), a.pos2.y)
 		var id := int(known.get(a.key, 0))
@@ -192,7 +198,6 @@ func observers(store: Object) -> Array:
 			row["enrol"] = enrol.bind(store, tw, a.r)
 			row["watch"] = is_watch(tw, a.r)
 		out.append(row)
-	return out
 
 
 # ------------------------------------------------------------------ who keeps which duty
@@ -229,7 +234,14 @@ func duty_people(tw: SettlementCrowd.Town, what: String) -> Array:
 var _watch: Dictionary = {}         # settlement id -> {resident key: true}
 
 
+## Cloud U: a farmstead or a hamlet has no watch, it has neighbours (LandHorn; data/world/killing.json own_law).
+static func has_watch(tw: SettlementCrowd.Town) -> bool:
+	return not (String(tw.rec.get("tier", "")) in ((LandDead.doc()["own_law"] as Dictionary)["no_watch"] as Array))
+
+
 func is_watch(tw: SettlementCrowd.Town, r: Dictionary) -> bool:
+	if not has_watch(tw):
+		return false
 	var sid := int(tw.rec["settlement_id"])
 	if not _watch.has(sid):
 		var ks := {}
@@ -256,7 +268,7 @@ static func keeper_of(tw: SettlementCrowd.Town, building_id: String, keeper: Str
 func watch_key(sid: int) -> String:
 	var tw := town(sid)
 	var store: Object = _store()
-	if tw == null or store == null:
+	if tw == null or store == null or not has_watch(tw):
 		return ""
 	var body: Variant = _valley().get(&"player_actor")
 	var at := Vector2((body as Node3D).global_position.x, (body as Node3D).global_position.z) if body is Node3D else Vector2.ZERO
@@ -446,7 +458,7 @@ func _presenter() -> ValleyDeedsPresenter:
 
 ## A crime at a business's door card (TownLife's thief acts): `caught`, its keeper cries out and knows the face; else he was
 ## none the wiser, and it is for the street to have seen it. False when it is no crime.
-func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
+func business_deed(b: Dictionary, kind: String, caught: bool, eyes: Array = []) -> bool:
 	var tw := town(int(here().sid))
 	var store := _store()
 	var pr := _presenter()
@@ -454,7 +466,7 @@ func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
 		return false
 	var k := keeper_of(tw, String(b.get("building_id", "")), String(b.get("keeper", "")))
 	var rec: Dictionary = pr._deeds().record(pr.player_slot, StringName(kind), {"victim": enrol(store, tw, k) if not k.is_empty() else 0,
-		"pos": pr._player_pos(), "observers": pr.observers(), "los": pr._los, "magnitude": 0.6, "subkind": "town_" + String(b["kind"]),
+		"pos": pr._player_pos(), "observers": eyes if not eyes.is_empty() else pr.observers(), "los": pr._los, "magnitude": 0.6, "subkind": "town_" + String(b["kind"]),
 		"flags": 0 if caught else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM, "cries": caught})
 	var now := TownMemory.tick_of(_valley().get(&"session"))
 	pr._done(rec, _told_of == [b["bid"], now])      # a lock and a theft at one shutter are one cry
@@ -481,6 +493,14 @@ func _kept_in_mind(tw: SettlementCrowd.Town, rec: Dictionary, victim: String, kn
 		TownMemory.note(s, slot, sid, TownMemory.ALL, "loss", SettlementVoice._the(what))
 
 
+## Whether the seller stands by their stall: then a hand in it is always seen (the card says so beforehand).
+func minds_stall(pt: Dictionary) -> bool:
+	var tw := town(int((pt["rec"] as Dictionary).get("settlement_id", 0)))
+	var a: SettlementCrowd.Agent = tw.by_key.get(String((pt["stall"] as Dictionary).get("seller", "")), null) if tw != null else null
+	var at: Vector3 = _presenter()._player_pos() if _presenter() != null else Vector3.INF
+	return a != null and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SELLER_NEAR_M
+
+
 ## Lifting something from a stall of the country (SettlementServices' card), by the same hand as at Belorgard's stalls: a
 ## share of what the seller holds and one ware. A seller who is not by his stall sees nothing.
 func steal_from_stall(pt: Dictionary) -> Dictionary:
@@ -498,13 +518,16 @@ func steal_from_stall(pt: Dictionary) -> Dictionary:
 	var sf: ValleySurfaces = (_valley().get(&"session") as Object).get(&"surfaces")
 	var m := sf.market_of(SettlementServices.market_id(pt["rec"]))
 	((store.get(&"persons") as Dictionary)[id] as Dictionary)["wealth"] = int(m.merchant_coin) * ValleyDeeds.E.FX_ONE
-	var a: SettlementCrowd.Agent = tw.by_key.get(key, null)
 	var at := pr._player_pos()
-	var minds := a != null and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SELLER_NEAR_M
+	var minds := minds_stall(pt)
 	var rec: Dictionary = pr._deeds().steal_from_stall(pr.player_slot, at, pr.observers(), pr._los, -1,
 		{"keeper": id, "flags": 0 if minds else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM})
 	if bool(rec.get("ok", false)):
 		m.merchant_coin = maxi(0, int(m.merchant_coin) - int(rec.get("coin", 0)))
 		_kept_in_mind(tw, rec, String(who["name"]), minds, "%s's stall" % String(who["name"]).get_slice(" ", 0))
 	pr._done(rec)
+	if bool(rec.get("ok", false)) and bool(rec.get("identified", true)) and (minds or not (rec.get("witnesses", []) as Array).is_empty()):
+		var tl := ValleyLife.of(_valley()).provider("townlife") as TownLife
+		if tl != null and tl.handlers.has(TownGuild.PART):       # the guild of what lay on the stall hears of it too
+			(tl.handlers[TownGuild.PART] as TownGuild).stall_robbed(tl, _valley(), "s%d" % int((pt["rec"] as Dictionary).get("settlement_id", 0)), (pt["stall"] as Dictionary).get("goods", []))
 	return rec

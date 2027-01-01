@@ -24,6 +24,7 @@ var _words := [-1, -1]
 var _beat := 0.0
 var _winner := 0
 var _fell := 0
+var _tick := 0                            # frames: who is asked for what in this one, and who in the next
 
 
 func ready() -> void:
@@ -294,6 +295,7 @@ func near(dt: float, p: Vector3) -> void:
 		_lie_down()
 		say("dawn")
 		return
+	_tick += 1
 	var since := time - began
 	match mode:
 		RISE:
@@ -320,22 +322,34 @@ func _wait(dt: float, p: Vector3) -> void:
 	if _beat <= 0.0:
 		_beat = 5.0
 		sound("pe_drum_war_2", stone(), -8.0, 0.6, 60.0)
+		sound("mist_breathes", p + (stone() - p).limit_length(6.0), 6.0, 1.0, 40.0)
 	for side in 2:
 		if absf(local(p).y - (_stone.y + (-1.0 if side == 0 else 1.0) * (FRONT_M + 2.5))) > 9.0:
 			continue
-		for r: Dictionary in host_rows("host%d" % side):
-			var d := flat(p, r["pos"])
-			var want := _faces(side)
-			if d < 4.0:
-				want += clampf(angle_difference(want, StandIns.yaw_to(r["pos"], p)), -0.8, 0.8)
-			r["yaw"] = lerp_angle(float(r["yaw"]), want, minf(dt * 3.0, 1.0))
+		var rows := host_rows("host%d" % side)
+		var ahead := _faces(side)
+		for n in range(_tick % 3, rows.size(), 3):             # a third of them a frame, three times as far: nobody sees a head lag by a thirtieth of a second
+			var r: Dictionary = rows[n]
+			var q: Vector3 = r["pos"]
+			var dx := p.x - q.x
+			var dz := p.z - q.z
+			var want := ahead
+			if dx * dx + dz * dz < 16.0:
+				want += clampf(angle_difference(want, atan2(dx, dz)), -0.8, 0.8)
+			elif r["yaw"] == ahead:
+				continue
+			var now := lerp_angle(float(r["yaw"]), want, minf(dt * 9.0, 1.0))
+			r["yaw"] = ahead if want == ahead and absf(angle_difference(now, ahead)) < 0.005 else now
 
 
-## Along the body's own ground, without a ray for each: the height goes over to the land's in a few metres.
-func _step(r: Dictionary, by: Vector2, dt: float) -> void:
+## Along the body's own ground, without a ray for each: the height goes over to the land's in a few metres. The land is asked every fourth
+## frame, another quarter of them in each (it costs more than all the rest).
+func _step(r: Dictionary, by: Vector2, dt: float, n: int) -> void:
 	var v := PoiBody.turn(by, yaw) * dt
 	var q: Vector3 = r["pos"] + Vector3(v.x, 0.0, v.y)
-	q.y = move_toward(q.y, PlaceMoments.ground(lv, q), dt * 0.5)
+	if (n + _tick) % 4 == 0 or not r.has("land"):
+		r["land"] = PlaceMoments.ground(lv, q)
+	q.y = move_toward(q.y, float(r["land"]), dt * 0.5)
 	r["pos"] = q
 	r["yaw"] = lerp_angle(float(r["yaw"]), atan2(v.x, v.y), minf(dt * 5.0, 1.0))
 
@@ -353,7 +367,7 @@ func _homewards(dt: float, since: float) -> void:
 			var z := (-1.0 if side == 0 else 1.0) * (-1.0 if over_to else 1.0)
 			var from := 1.0 + float(n / FILES) * -0.2 + VoxelVolume.hash3(n, side, 3) * 0.8
 			if since > from:
-				_step(rows[n], Vector2(0.0, z * 1.5), dt)
+				_step(rows[n], Vector2(0.0, z * 1.5), dt, n)
 			if since > rule("away_s") * (0.55 + 0.45 * VoxelVolume.hash3(n, side, 5)):
 				rows[n]["shown"] = false
 	if since > rule("away_s"):
@@ -374,7 +388,7 @@ func _finish(dt: float, since: float) -> void:
 			var falls := side != _winner or VoxelVolume.hash3(n, 1, 9) < 0.45
 			var when := 5.0 + float(n / FILES) * 1.1 + VoxelVolume.hash3(n, side, 5) * 4.0
 			if since < 4.6 + float(n / FILES) * 0.3:
-				_step(r, Vector2(0.0, (1.0 if side == 0 else -1.0) * 1.9), dt)
+				_step(r, Vector2(0.0, (1.0 if side == 0 else -1.0) * 1.9), dt, n)
 			elif falls and since > when:
 				r["clip"] = "dead"
 				fallen += 1
@@ -412,7 +426,7 @@ func _march(dt: float, since: float) -> void:
 			var l := local(r["pos"])
 			var lane := (float(n % 2) + 2.0 * float(side) - 1.5) * 0.9 - _stone.x * 1.4      # past him, not through him
 			var on := Vector2(clampf((lane - l.x) * 1.2, -2.2, 2.2), 1.1 if absf(lane - l.x) > 1.5 else 2.3)
-			_step(r, on, dt)
+			_step(r, on, dt, n)
 			if l.y > rule("road_m"):
 				r["shown"] = false
 	if since > rule("march_s"):

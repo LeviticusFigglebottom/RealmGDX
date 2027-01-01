@@ -56,6 +56,9 @@ func _frames(n: int) -> void:
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
 ## `seed_val` 0: the first world whose crown can do what the journey asks of it (WarWorlds): the great one wins the war it begins,
 ## the beset one loses it, the middling one is at peace.
+const OPENED_MIN := 15 * 60
+
+
 func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
 	if seed_val == 0:
 		seed_val = _world(crown, preset)
@@ -71,6 +74,13 @@ func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
 	v.enable_autosave = false
 	await _frames(20)
 	await p.survey("arrival")
+	# A ruler wakes at six in his own life (cloud X). These wars were fought beforehand on a copy of the world from the afternoon a journey opened
+	# on, and go by it: declared at half past six the hosts march at eight, and no hourly look ever sees the envoys' card between.
+	var early := OPENED_MIN - int(v.session.chronicle.call(&"get_tick")) % 1440
+	if early > 0:
+		(v.living_clock as LivingClock).advance_minutes(early)
+		(v.living_clock as LivingClock).flush_jobs()
+		await _frames(30)
 	return true
 
 
@@ -300,6 +310,7 @@ func _hear(gate: String) -> void:
 			from = m.pos
 		if m.last_prompt != "" and m.state == "here":
 			break
+		await _turn_to_him()
 	var said := m.last_prompt
 	var board0: int = (v.session.quest_board.get(&"proclamations") as Array).size()
 	await _press(&"interact")
@@ -311,6 +322,16 @@ func _hear(gate: String) -> void:
 	await _click("messenger_go")
 	await _frames(6)
 	_ok(gate, "MESSENGER: heard once; then the board has it", not _told("word_heard").is_empty() and (v.session.quest_board.get(&"proclamations") as Array).size() >= board0 and not m.is_card_open(), str(_told("word_heard")).left(200))
+
+
+## Whoever stands before him with something to say, and no prompt: he has his eyes on the bar or a door, which has the key then
+## (ValleyKeyGate.yields). He turns to him, as a player does.
+func _turn_to_him() -> void:
+	var m := _wc().messenger
+	var w := m.walker()
+	if w != null and w.state == "here" and m.last_prompt == "" and not v._is_any_modal_open():
+		LJ.face(v, w.pos)
+		await _frames(4)
 
 
 ## Somebody brings the war's card `kind` (WarMessenger.ROLES): he sets out where the player does not see him, walks up, says
@@ -342,6 +363,9 @@ func _hear_person(kind: String, says: String, sec := 120.0, off_m := 15.0) -> Di
 		if m.last_prompt.contains(says):
 			break
 		here_ms = Time.get_ticks_msec() if here_ms == 0 else here_ms
+		await _turn_to_him()
+		if m.last_prompt.contains(says):
+			break
 		if Time.get_ticks_msec() - here_ms > 1500:          # something else has the key where he stands: a few steps on
 			here_ms = 0
 			await _walk(v.player_actor.global_position + Vector3(4.0, 0.0, 0.0), 0.0)
@@ -667,6 +691,10 @@ func _journey_recall() -> void:
 	if (await _declare("RECALL")).is_empty():
 		await _quit_journey()
 		return
+	await _frames(90)
+	var war: Array = v.session.quest_log.tasks(v.local_slot).filter(func(t: Dictionary) -> bool: return String(t["quest_id"]).begins_with("word_war_"))      # cloud W: one standard for every quest
+	_ok("RECALL", "a war of his own stands in his journal: against whom, that it is his, and when the hosts march", war.size() == 1 and String(war[0]["why"]).begins_with("You made this war") and int(war[0]["due"]) >= 0
+		and int(war[0]["due_hour"]) == 8 and String(war[0]["if_late"]) != "", str(war))
 	var leg0 := float(_pol().get("legitimacy", 0.0))
 	if await _envoys("RECALL"):
 		var got := await _click("terms_recall_war:")
@@ -674,6 +702,8 @@ func _journey_recall() -> void:
 		print("  clicked '%s': %s" % [got, str(v.session.directive_desk().last_result(v.local_slot)).left(400)])
 	_ok("RECALL", "the heralds are called back: no war, and the crown's standing pays", int(_pol().get("wars", 0)) == 0 and float(_pol().get("legitimacy", 0.0)) < leg0,
 		"wars %s, legitimacy %.3f -> %.3f" % [str(_pol().get("wars")), leg0, float(_pol().get("legitimacy", 0.0))])
+	await _frames(90)
+	_ok("RECALL", "and it is closed there when there is peace", not war.is_empty() and String(v.session.quest_log.accepted_entry(v.local_slot, String(war[0]["quest_id"])).get("status", "")) == "completed")
 	await _quit_journey()
 
 

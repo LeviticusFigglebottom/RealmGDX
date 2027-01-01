@@ -1,0 +1,5812 @@
+{
+ "doc": "What SiteComposer lays a place out of: frames (rooms by beat, ways, windows, links), rows of rooms by beat for each group of kinds, and each idea's riddles. Made for new journeys only.",
+ "schema_version": 1,
+ "frames": {
+  "shaft": {
+   "doc": "Round and round a great shaft, seen from the first hall, and out at its foot; then the lord's floor below it.",
+   "levels": [
+    {
+     "size": [
+      840,
+      216,
+      700
+     ],
+     "entry": "arrive",
+     "exit": "down1",
+     "rooms": {
+      "arrive": {
+       "beat": "threshold",
+       "at": [
+        110,
+        110
+       ],
+       "half": [
+        84,
+        72
+       ],
+       "floor": 104,
+       "ceil": 88
+      },
+      "promise": {
+       "beat": "promise",
+       "at": [
+        390,
+        110
+       ],
+       "half": [
+        130,
+        72
+       ],
+       "floor": 104,
+       "ceil": 72
+      },
+      "shaft": {
+       "beat": "turn",
+       "at": [
+        390,
+        330
+       ],
+       "half": [
+        76,
+        76
+       ],
+       "floor": 24,
+       "ceil": 146,
+       "shape": "round"
+      },
+      "lesson": {
+       "beat": "lesson",
+       "at": [
+        690,
+        110
+       ],
+       "half": [
+        80,
+        70
+       ],
+       "floor": 96,
+       "ceil": 72
+      },
+      "fight1": {
+       "beat": "fight",
+       "at": [
+        690,
+        350
+       ],
+       "half": [
+        84,
+        90
+       ],
+       "floor": 72,
+       "ceil": 52
+      },
+      "trial": {
+       "beat": "trial",
+       "at": [
+        690,
+        590
+       ],
+       "half": [
+        96,
+        70
+       ],
+       "floor": 56,
+       "ceil": 64
+      },
+      "quiet": {
+       "beat": "quiet",
+       "at": [
+        390,
+        590
+       ],
+       "half": [
+        90,
+        66
+       ],
+       "floor": 40,
+       "ceil": 56
+      },
+      "side": {
+       "beat": "side",
+       "at": [
+        150,
+        590
+       ],
+       "half": [
+        60,
+        50
+       ],
+       "floor": 40,
+       "ceil": 50
+      },
+      "down1": {
+       "beat": "down",
+       "at": [
+        545,
+        330
+       ],
+       "half": [
+        44,
+        50
+       ],
+       "floor": 24,
+       "ceil": 52
+      }
+     },
+     "edges": [
+      {
+       "a": "arrive",
+       "b": "promise",
+       "w": 52,
+       "at_a": -16,
+       "at_b": -16
+      },
+      {
+       "a": "arrive",
+       "b": "promise",
+       "w": 36,
+       "at_a": 38,
+       "at_b": 38,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "promise",
+       "b": "lesson",
+       "w": 52
+      },
+      {
+       "a": "lesson",
+       "b": "fight1",
+       "w": 52,
+       "lock": "lesson",
+       "kind": "lever_gate"
+      },
+      {
+       "a": "fight1",
+       "b": "trial",
+       "w": 52,
+       "at_a": -24,
+       "at_b": -24
+      },
+      {
+       "a": "fight1",
+       "b": "trial",
+       "w": 36,
+       "at_a": 34,
+       "at_b": 34,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "trial",
+       "b": "quiet",
+       "w": 52,
+       "lock": "trial",
+       "kind": "door"
+      },
+      {
+       "a": "quiet",
+       "b": "shaft",
+       "w": 52
+      },
+      {
+       "a": "quiet",
+       "b": "side",
+       "w": 40
+      },
+      {
+       "a": "shaft",
+       "b": "down1",
+       "w": 52
+      },
+      {
+       "a": "side",
+       "b": "shaft",
+       "w": 36,
+       "side_a": "n",
+       "side_b": "w",
+       "loop": true
+      }
+     ],
+     "views": [
+      {
+       "kind": "window",
+       "from": "promise",
+       "to": "shaft",
+       "lo": [
+        362,
+        108,
+        168
+       ],
+       "hi": [
+        418,
+        142,
+        256
+       ]
+      }
+     ]
+    },
+    {
+     "size": [
+      800,
+      196,
+      700
+     ],
+     "entry": "up2",
+     "exit": "up2",
+     "rooms": {
+      "up2": {
+       "beat": "up",
+       "at": [
+        110,
+        110
+       ],
+       "half": [
+        52,
+        58
+       ],
+       "floor": 88,
+       "ceil": 52
+      },
+      "fight2": {
+       "beat": "fight",
+       "at": [
+        320,
+        120
+       ],
+       "half": [
+        104,
+        84
+       ],
+       "floor": 88,
+       "ceil": 52
+      },
+      "mastery": {
+       "beat": "mastery",
+       "at": [
+        560,
+        120
+       ],
+       "half": [
+        90,
+        90
+       ],
+       "floor": 88,
+       "ceil": 72
+      },
+      "lord": {
+       "beat": "lord",
+       "at": [
+        560,
+        470
+       ],
+       "half": [
+        200,
+        196
+       ],
+       "floor": 24,
+       "ceil": 150,
+       "shape": "octagon",
+       "steps": {
+        "side": "n",
+        "rise": 32
+       }
+      },
+      "hoard": {
+       "beat": "hoard",
+       "at": [
+        180,
+        420
+       ],
+       "half": [
+        70,
+        60
+       ],
+       "floor": 56,
+       "ceil": 56
+      },
+      "secret": {
+       "beat": "secret",
+       "at": [
+        180,
+        590
+       ],
+       "half": [
+        36,
+        32
+       ],
+       "floor": 56,
+       "ceil": 46
+      }
+     },
+     "edges": [
+      {
+       "a": "up2",
+       "b": "fight2",
+       "w": 52,
+       "at_a": -20,
+       "at_b": -30
+      },
+      {
+       "a": "up2",
+       "b": "fight2",
+       "w": 36,
+       "at_a": 34,
+       "at_b": 24,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "fight2",
+       "b": "mastery",
+       "w": 52,
+       "at_a": -24,
+       "at_b": -24
+      },
+      {
+       "a": "fight2",
+       "b": "mastery",
+       "w": 36,
+       "at_a": 34,
+       "at_b": 34,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "mastery",
+       "b": "lord",
+       "w": 52,
+       "lock": "mastery",
+       "kind": "door"
+      },
+      {
+       "a": "fight2",
+       "b": "hoard",
+       "w": 40,
+       "side_a": "s",
+       "at_a": -60,
+       "side_b": "n",
+       "kind": "door",
+       "h": 44
+      },
+      {
+       "a": "hoard",
+       "b": "secret",
+       "w": 36,
+       "h": 40,
+       "secret": true
+      }
+     ]
+    }
+   ],
+   "links": [
+    [
+     "down1",
+     "up2",
+     "stair"
+    ],
+    [
+     "lord",
+     "arrive",
+     "lift"
+    ]
+   ],
+   "sees": [
+    "promise",
+    "shaft"
+   ],
+   "short": [
+    "arrive",
+    "up2"
+   ],
+   "fire": "quiet",
+   "hearth": "up2",
+   "short_words": "Far below a grate falls open under a ladder."
+  },
+  "rift": {
+   "doc": "A long rift, crossed three times, each time lower: from the first bank he sees the bridges he will come over.",
+   "levels": [
+    {
+     "size": [
+      850,
+      204,
+      740
+     ],
+     "entry": "arrive",
+     "exit": "down1",
+     "rooms": {
+      "arrive": {
+       "beat": "threshold",
+       "at": [
+        110,
+        105
+       ],
+       "half": [
+        80,
+        70
+       ],
+       "floor": 104,
+       "ceil": 88
+      },
+      "promise": {
+       "beat": "lesson",
+       "at": [
+        330,
+        105
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 104,
+       "ceil": 72
+      },
+      "across": {
+       "beat": "watch",
+       "at": [
+        570,
+        105
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 104,
+       "ceil": 72
+      },
+      "fight1": {
+       "beat": "trial",
+       "at": [
+        570,
+        335
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 80,
+       "ceil": 64
+      },
+      "side": {
+       "beat": "side",
+       "at": [
+        768,
+        335
+       ],
+       "half": [
+        52,
+        52
+       ],
+       "floor": 80,
+       "ceil": 50
+      },
+      "quiet": {
+       "beat": "quiet",
+       "at": [
+        330,
+        335
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 80,
+       "ceil": 64
+      },
+      "den": {
+       "beat": "hoard",
+       "at": [
+        124,
+        335
+       ],
+       "half": [
+        70,
+        60
+       ],
+       "floor": 56,
+       "ceil": 56
+      },
+      "mastery": {
+       "beat": "mastery",
+       "at": [
+        330,
+        565
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 76,
+       "ceil": 72
+      },
+      "last": {
+       "beat": "fight",
+       "at": [
+        570,
+        565
+       ],
+       "half": [
+        76,
+        85
+       ],
+       "floor": 76,
+       "ceil": 64
+      },
+      "down1": {
+       "beat": "down",
+       "at": [
+        768,
+        565
+       ],
+       "half": [
+        52,
+        66
+       ],
+       "floor": 76,
+       "ceil": 60
+      },
+      "rift": {
+       "beat": "deep",
+       "at": [
+        450,
+        335
+       ],
+       "half": [
+        44,
+        315
+       ],
+       "floor": 16,
+       "ceil": 56
+      }
+     },
+     "edges": [
+      {
+       "a": "arrive",
+       "b": "promise",
+       "w": 52
+      },
+      {
+       "a": "across",
+       "b": "promise",
+       "w": 48,
+       "kind": "bridge",
+       "drop": 88,
+       "lock": "lesson"
+      },
+      {
+       "a": "across",
+       "b": "fight1",
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "across",
+       "b": "fight1",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "fight1",
+       "b": "side",
+       "w": 40
+      },
+      {
+       "a": "quiet",
+       "b": "fight1",
+       "w": 48,
+       "kind": "bridge",
+       "drop": 64,
+       "lock": "trial"
+      },
+      {
+       "a": "quiet",
+       "b": "mastery",
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "quiet",
+       "b": "mastery",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "quiet",
+       "b": "den",
+       "w": 40,
+       "kind": "door",
+       "h": 44
+      },
+      {
+       "a": "last",
+       "b": "mastery",
+       "w": 48,
+       "kind": "bridge",
+       "drop": 60,
+       "lock": "mastery"
+      },
+      {
+       "a": "last",
+       "b": "down1",
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "last",
+       "b": "down1",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "rift",
+       "b": "mastery",
+       "w": 36,
+       "side_a": "s",
+       "side_b": "s",
+       "via": [
+        [
+         450,
+         713
+        ],
+        [
+         330,
+         713
+        ]
+       ],
+       "loop": true
+      }
+     ],
+     "voids": [
+      {
+       "lo": [
+        414,
+        16,
+        22
+       ],
+       "hi": [
+        486,
+        176,
+        648
+       ]
+      }
+     ]
+    },
+    {
+     "size": [
+      900,
+      196,
+      660
+     ],
+     "entry": "up2",
+     "exit": "up2",
+     "rooms": {
+      "up2": {
+       "beat": "up",
+       "at": [
+        90,
+        310
+       ],
+       "half": [
+        52,
+        66
+       ],
+       "floor": 56,
+       "ceil": 52
+      },
+      "fight2": {
+       "beat": "fight",
+       "at": [
+        280,
+        310
+       ],
+       "half": [
+        84,
+        92
+       ],
+       "floor": 56,
+       "ceil": 60
+      },
+      "lord": {
+       "beat": "lord",
+       "at": [
+        640,
+        310
+       ],
+       "half": [
+        212,
+        204
+       ],
+       "floor": 24,
+       "ceil": 150,
+       "shape": "octagon",
+       "steps": {
+        "side": "w",
+        "rise": 32
+       }
+      },
+      "side2": {
+       "beat": "side",
+       "at": [
+        280,
+        540
+       ],
+       "half": [
+        64,
+        56
+       ],
+       "floor": 56,
+       "ceil": 50
+      },
+      "secret": {
+       "beat": "secret",
+       "at": [
+        110,
+        540
+       ],
+       "half": [
+        34,
+        34
+       ],
+       "floor": 56,
+       "ceil": 46
+      }
+     },
+     "edges": [
+      {
+       "a": "up2",
+       "b": "fight2",
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "up2",
+       "b": "fight2",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "fight2",
+       "b": "lord",
+       "w": 52,
+       "kind": "door"
+      },
+      {
+       "a": "fight2",
+       "b": "side2",
+       "w": 40
+      },
+      {
+       "a": "side2",
+       "b": "secret",
+       "w": 36,
+       "h": 40,
+       "secret": true
+      }
+     ]
+    }
+   ],
+   "links": [
+    [
+     "down1",
+     "up2",
+     "stair"
+    ],
+    [
+     "lord",
+     "arrive",
+     "lift"
+    ]
+   ],
+   "sees": [
+    "promise",
+    "across"
+   ],
+   "short": [
+    "arrive",
+    "up2"
+   ],
+   "fire": "quiet",
+   "hearth": "up2",
+   "short_words": "Far below a grate falls open under a ladder."
+  },
+  "window": {
+   "doc": "The lord is seen from the second room, through a slot; the way to him goes down, under his hall and up to it again.",
+   "levels": [
+    {
+     "size": [
+      930,
+      204,
+      680
+     ],
+     "entry": "arrive",
+     "exit": "down1",
+     "rooms": {
+      "arrive": {
+       "beat": "threshold",
+       "at": [
+        120,
+        110
+       ],
+       "half": [
+        90,
+        80
+       ],
+       "floor": 104,
+       "ceil": 88
+      },
+      "promise": {
+       "beat": "promise",
+       "at": [
+        500,
+        110
+       ],
+       "half": [
+        220,
+        70
+       ],
+       "floor": 96,
+       "ceil": 84
+      },
+      "lesson": {
+       "beat": "lesson",
+       "at": [
+        850,
+        110
+       ],
+       "half": [
+        64,
+        64
+       ],
+       "floor": 96,
+       "ceil": 92
+      },
+      "down1": {
+       "beat": "down",
+       "at": [
+        850,
+        270
+       ],
+       "half": [
+        52,
+        50
+       ],
+       "floor": 96,
+       "ceil": 52
+      },
+      "up1": {
+       "beat": "up",
+       "at": [
+        130,
+        602
+       ],
+       "half": [
+        58,
+        48
+       ],
+       "floor": 56,
+       "ceil": 52
+      },
+      "mastery": {
+       "beat": "mastery",
+       "at": [
+        130,
+        430
+       ],
+       "half": [
+        92,
+        92
+       ],
+       "floor": 56,
+       "ceil": 80
+      },
+      "lord": {
+       "beat": "lord",
+       "at": [
+        500,
+        430
+       ],
+       "half": [
+        212,
+        208
+       ],
+       "floor": 24,
+       "ceil": 150,
+       "shape": "octagon",
+       "steps": {
+        "side": "w",
+        "rise": 32
+       }
+      }
+     },
+     "edges": [
+      {
+       "a": "arrive",
+       "b": "promise",
+       "w": 52,
+       "at_a": -16,
+       "at_b": -16
+      },
+      {
+       "a": "arrive",
+       "b": "promise",
+       "w": 36,
+       "at_a": 46,
+       "at_b": 46,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "promise",
+       "b": "lesson",
+       "w": 52
+      },
+      {
+       "a": "lesson",
+       "b": "down1",
+       "w": 52,
+       "lock": "lesson",
+       "kind": "lever_gate"
+      },
+      {
+       "a": "up1",
+       "b": "mastery",
+       "w": 52,
+       "at_a": -20,
+       "at_b": -20
+      },
+      {
+       "a": "up1",
+       "b": "mastery",
+       "w": 36,
+       "at_a": 34,
+       "at_b": 34,
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "mastery",
+       "b": "lord",
+       "w": 52,
+       "lock": "mastery",
+       "kind": "door"
+      },
+      {
+       "a": "mastery",
+       "b": "arrive",
+       "w": 40,
+       "kind": "oneway",
+       "out": "mastery",
+       "at_b": 10
+      }
+     ],
+     "views": [
+      {
+       "kind": "window",
+       "from": "promise",
+       "to": "lord",
+       "lo": [
+        470,
+        102,
+        176
+       ],
+       "hi": [
+        530,
+        142,
+        228
+       ]
+      }
+     ]
+    },
+    {
+     "size": [
+      1010,
+      196,
+      640
+     ],
+     "entry": "up2",
+     "exit": "down2",
+     "rooms": {
+      "up2": {
+       "beat": "up",
+       "at": [
+        72,
+        110
+       ],
+       "half": [
+        50,
+        50
+       ],
+       "floor": 88,
+       "ceil": 52
+      },
+      "fight1": {
+       "beat": "fight",
+       "at": [
+        260,
+        110
+       ],
+       "half": [
+        112,
+        88
+       ],
+       "floor": 88,
+       "ceil": 48
+      },
+      "trial": {
+       "beat": "trial",
+       "at": [
+        470,
+        110
+       ],
+       "half": [
+        60,
+        98
+       ],
+       "floor": 88,
+       "ceil": 72
+      },
+      "deep": {
+       "beat": "deep",
+       "at": [
+        574,
+        110
+       ],
+       "half": [
+        44,
+        98
+       ],
+       "floor": 16,
+       "ceil": 56
+      },
+      "across": {
+       "beat": "watch",
+       "at": [
+        690,
+        106
+       ],
+       "half": [
+        72,
+        88
+       ],
+       "floor": 88,
+       "ceil": 72
+      },
+      "side": {
+       "beat": "side",
+       "at": [
+        410,
+        340
+       ],
+       "half": [
+        44,
+        38
+       ],
+       "floor": 56,
+       "ceil": 48
+      },
+      "shaft": {
+       "beat": "turn",
+       "at": [
+        880,
+        150
+       ],
+       "half": [
+        64,
+        64
+       ],
+       "floor": 24,
+       "ceil": 136,
+       "shape": "round"
+      },
+      "quiet": {
+       "beat": "quiet",
+       "at": [
+        820,
+        345
+       ],
+       "half": [
+        140,
+        72
+       ],
+       "floor": 24,
+       "ceil": 64
+      },
+      "fight2": {
+       "beat": "fight",
+       "at": [
+        540,
+        500
+       ],
+       "half": [
+        96,
+        108
+       ],
+       "floor": 24,
+       "ceil": 56
+      },
+      "hoard": {
+       "beat": "hoard",
+       "at": [
+        830,
+        530
+       ],
+       "half": [
+        66,
+        60
+       ],
+       "floor": 24,
+       "ceil": 56
+      },
+      "secret": {
+       "beat": "secret",
+       "at": [
+        628,
+        345
+       ],
+       "half": [
+        26,
+        32
+       ],
+       "floor": 24,
+       "ceil": 46
+      },
+      "down2": {
+       "beat": "down",
+       "at": [
+        300,
+        500
+       ],
+       "half": [
+        52,
+        50
+       ],
+       "floor": 24,
+       "ceil": 52
+      }
+     },
+     "edges": [
+      {
+       "a": "up2",
+       "b": "fight1",
+       "w": 52
+      },
+      {
+       "a": "fight1",
+       "b": "trial",
+       "w": 52
+      },
+      {
+       "a": "across",
+       "b": "trial",
+       "w": 48,
+       "kind": "bridge",
+       "drop": 72,
+       "lock": "trial"
+      },
+      {
+       "a": "deep",
+       "b": "side",
+       "w": 36,
+       "side_a": "s",
+       "side_b": "e"
+      },
+      {
+       "a": "side",
+       "b": "fight1",
+       "w": 36,
+       "side_a": "w",
+       "side_b": "s"
+      },
+      {
+       "a": "across",
+       "b": "shaft",
+       "w": 48,
+       "side_a": "e",
+       "at_a": -68,
+       "side_b": "e",
+       "via": [
+        [
+         980,
+         38
+        ],
+        [
+         980,
+         150
+        ]
+       ]
+      },
+      {
+       "a": "shaft",
+       "b": "quiet",
+       "w": 52,
+       "side_a": "s",
+       "side_b": "n",
+       "at_b": 60
+      },
+      {
+       "a": "across",
+       "b": "quiet",
+       "w": 36,
+       "side_a": "s",
+       "at_a": -54,
+       "side_b": "n",
+       "at_b": -34,
+       "via": [
+        [
+         636,
+         234
+        ],
+        [
+         786,
+         234
+        ]
+       ],
+       "h": 44,
+       "loop": true
+      },
+      {
+       "a": "quiet",
+       "b": "fight2",
+       "w": 52,
+       "side_a": "s",
+       "at_a": -100,
+       "side_b": "e",
+       "at_b": -40
+      },
+      {
+       "a": "quiet",
+       "b": "hoard",
+       "w": 40,
+       "kind": "door",
+       "side_a": "s",
+       "at_a": 10,
+       "side_b": "n",
+       "h": 44
+      },
+      {
+       "a": "fight2",
+       "b": "down2",
+       "w": 52
+      },
+      {
+       "a": "hoard",
+       "b": "fight2",
+       "w": 36,
+       "side_a": "w",
+       "side_b": "e",
+       "at_b": 76,
+       "at_a": 40
+      },
+      {
+       "a": "trial",
+       "b": "side",
+       "w": 36,
+       "side_a": "s",
+       "at_a": -40,
+       "side_b": "n",
+       "at_b": 20
+      },
+      {
+       "a": "quiet",
+       "b": "secret",
+       "w": 36,
+       "side_a": "w",
+       "side_b": "e",
+       "h": 40,
+       "secret": true
+      }
+     ],
+     "voids": [
+      {
+       "lo": [
+        538,
+        16,
+        14
+       ],
+       "hi": [
+        610,
+        156,
+        206
+       ]
+      }
+     ]
+    }
+   ],
+   "links": [
+    [
+     "down1",
+     "up2",
+     "stair"
+    ],
+    [
+     "up1",
+     "down2",
+     "stair"
+    ],
+    [
+     "lord",
+     "arrive",
+     "lift"
+    ]
+   ],
+   "sees": [
+    "promise",
+    "lord"
+   ],
+   "short": [
+    "arrive",
+    "trial"
+   ],
+   "fire": "trial",
+   "hearth": "up1",
+   "short_words": "Behind you a grate falls open, and a ladder goes up to the daylight."
+  }
+ },
+ "groups": {
+  "dead": {
+   "kinds": [
+    "barrow",
+    "crypt",
+    "catacomb"
+   ],
+   "stone": [
+    [
+     "drock",
+     "rough"
+    ],
+    [
+     "sbasalt",
+     "ashlar"
+    ],
+    [
+     "dplaster",
+     "plaster"
+    ],
+    [
+     "dcobble",
+     "cobble"
+    ],
+    [
+     "sashlar",
+     "ashlar"
+    ]
+   ],
+   "foes": [
+    "skeleton",
+    "skeleton",
+    "mummy",
+    "barrow_wight"
+   ],
+   "guard": "skeleton",
+   "sleeper": "skeleton",
+   "ghost": "restless_ghost",
+   "threshold": [
+    {
+     "label": "the forecourt",
+     "shapes": [
+      [
+       "carved"
+      ],
+      [
+       "daylight",
+       "c",
+       0.52,
+       0.5,
+       24,
+       0.16
+      ],
+      [
+       "doorstone",
+       "c",
+       0.62,
+       0.3,
+       "s",
+       56
+      ],
+      [
+       "offerings",
+       "c",
+       0.72,
+       0.78
+      ],
+      [
+       "skull",
+       "row:e",
+       2,
+       10,
+       48
+      ],
+      [
+       "stone",
+       "row:n",
+       2,
+       12,
+       38
+      ],
+      [
+       "stone",
+       "row:s",
+       2,
+       12,
+       30
+      ],
+      [
+       "harness",
+       "s",
+       0.5,
+       10
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4a5a78",
+       0.42
+      ],
+      "glow": [
+       [
+        0.52,
+        0.55,
+        0.5,
+        "cfe0ff",
+        3.0,
+        7
+       ],
+       [
+        0.95,
+        0.4,
+        0.4,
+        "ffa050",
+        4.2,
+        8
+       ],
+       [
+        0.12,
+        0.5,
+        0.5,
+        "ffb468",
+        2.2,
+        6
+       ]
+      ],
+      "sky": [
+       24,
+       0.52,
+       0.5
+      ]
+     },
+     "stone": 0,
+     "purpose": "forecourt",
+     "great": [
+      "downsteps",
+      56,
+      64
+     ]
+    },
+    {
+     "label": "the fallen porch",
+     "shapes": [
+      [
+       "carved"
+      ],
+      [
+       "daylight",
+       "c",
+       0.5,
+       0.5,
+       20,
+       -0.14
+      ],
+      [
+       "fallen",
+       "row:s",
+       1,
+       30,
+       44
+      ],
+      [
+       "bearer",
+       "n",
+       0.8,
+       14,
+       40,
+       0
+      ],
+      [
+       "offerings",
+       "c",
+       0.7,
+       0.25
+      ],
+      [
+       "heap",
+       "c",
+       0.85,
+       0.85,
+       15,
+       "drock"
+      ],
+      [
+       "coil",
+       "c",
+       0.88,
+       0.15
+      ],
+      [
+       "cloth",
+       "n",
+       0.3,
+       2,
+       60,
+       9,
+       30
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c5c7c",
+       0.4
+      ],
+      "glow": [
+       [
+        0.5,
+        0.55,
+        0.5,
+        "cfe0ff",
+        3.0,
+        7
+       ],
+       [
+        0.95,
+        0.4,
+        0.6,
+        "ffa050",
+        4.2,
+        8
+       ],
+       [
+        0.12,
+        0.5,
+        0.5,
+        "ffb468",
+        2.2,
+        6
+       ]
+      ],
+      "sky": [
+       20,
+       0.5,
+       0.5
+      ]
+     },
+     "stone": 3,
+     "purpose": "forecourt",
+     "great": [
+      "downsteps",
+      56,
+      64
+     ]
+    }
+   ],
+   "promise": [
+    {
+     "label": "the way of the bearers",
+     "shapes": [
+      [
+       "aisles"
+      ],
+      [
+       "bearer",
+       "pairs",
+       3,
+       12,
+       44,
+       1
+      ],
+      [
+       "runner"
+      ],
+      [
+       "cloth",
+       "row:*",
+       3,
+       2,
+       62,
+       9,
+       40
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.2
+      ],
+      [
+       "wax",
+       "c",
+       0.8,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "3c4c6c",
+       0.55
+      ],
+      "glow": [
+       [
+        0.95,
+        0.4,
+        0.5,
+        "ffb060",
+        3.4,
+        10
+       ],
+       [
+        0.5,
+        0.75,
+        0.95,
+        "9fc4ff",
+        2.4,
+        9
+       ]
+      ]
+     },
+     "stone": 1,
+     "purpose": "processional"
+    },
+    {
+     "label": "the hall of stones",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       40,
+       40,
+       1,
+       "drock"
+      ],
+      [
+       "stone",
+       "c",
+       0.5,
+       0.5,
+       "s",
+       68
+      ],
+      [
+       "stone",
+       "pairs",
+       4,
+       14,
+       40
+      ],
+      [
+       "runner"
+      ],
+      [
+       "dead",
+       "c",
+       0.8,
+       0.8
+      ],
+      [
+       "wax",
+       "c",
+       0.38,
+       0.5
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c5674",
+       0.6
+      ],
+      "glow": [
+       [
+        0.5,
+        0.85,
+        0.5,
+        "cfdcff",
+        6.0,
+        12
+       ],
+       [
+        0.95,
+        0.4,
+        0.5,
+        "ffb060",
+        3.2,
+        9
+       ]
+      ]
+     },
+     "stone": 4,
+     "purpose": "processional"
+    }
+   ],
+   "lesson": [
+    {
+     "label": "the bearers' chapel",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       34,
+       34,
+       2,
+       "cstone"
+      ],
+      [
+       "bearer",
+       "c",
+       0.5,
+       0.5,
+       "s",
+       70,
+       1
+      ],
+      [
+       "inlay"
+      ],
+      [
+       "wax",
+       "c",
+       0.72,
+       0.2
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.78
+      ],
+      [
+       "stone",
+       "row:*",
+       2,
+       6,
+       28
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5a5264",
+       0.7
+      ],
+      "glow": [
+       [
+        0.5,
+        0.9,
+        0.5,
+        "ffbe68",
+        6.0,
+        12
+       ],
+       [
+        0.1,
+        0.6,
+        0.1,
+        "8fb0e0",
+        2.0,
+        8
+       ]
+      ]
+     },
+     "stone": 2,
+     "shape": "round"
+    },
+    {
+     "label": "the lamp room",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       32,
+       32,
+       1,
+       "dflag"
+      ],
+      [
+       "lamptree",
+       "c",
+       0.5,
+       0.5,
+       52
+      ],
+      [
+       "stone",
+       "row:*",
+       2,
+       8,
+       30
+      ],
+      [
+       "wax",
+       "c",
+       0.15,
+       0.15
+      ],
+      [
+       "wax",
+       "c",
+       0.85,
+       0.85
+      ],
+      [
+       "cloth",
+       "*",
+       0.2,
+       2,
+       52,
+       9,
+       34
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6a5a60",
+       0.7
+      ],
+      "glow": [
+       [
+        0.5,
+        0.62,
+        0.5,
+        "ffbe68",
+        5.0,
+        10
+       ],
+       [
+        0.1,
+        0.5,
+        0.9,
+        "8fb0e0",
+        1.8,
+        7
+       ]
+      ]
+     },
+     "stone": 2
+    }
+   ],
+   "trial": [
+    {
+     "label": "the four fires",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       25,
+       25,
+       1,
+       "dcobble"
+      ],
+      [
+       "ashring",
+       "c",
+       0.5,
+       0.5,
+       15
+      ],
+      [
+       "bearer",
+       "row:*",
+       2,
+       12,
+       36,
+       0
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4a6484",
+       0.9
+      ],
+      "glow": [
+       [
+        0.5,
+        0.3,
+        0.5,
+        "ff8a3c",
+        3.2,
+        8
+       ],
+       [
+        0.8,
+        0.75,
+        0.2,
+        "b8d4ff",
+        3.4,
+        10
+       ]
+      ]
+     },
+     "stone": 0
+    },
+    {
+     "label": "the ember room",
+     "shapes": [
+      [
+       "sunk",
+       "c",
+       0.5,
+       0.5,
+       32,
+       32,
+       2,
+       ""
+      ],
+      [
+       "ashring",
+       "c",
+       0.5,
+       0.5,
+       18
+      ],
+      [
+       "cage",
+       "c",
+       0.5,
+       0.5,
+       46
+      ],
+      [
+       "skull",
+       "row:*",
+       2,
+       8,
+       48
+      ],
+      [
+       "heap",
+       "c",
+       0.12,
+       0.85,
+       11,
+       "drock"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "503c40",
+       0.75
+      ],
+      "glow": [
+       [
+        0.5,
+        0.12,
+        0.5,
+        "ff7a34",
+        5.0,
+        10
+       ],
+       [
+        0.9,
+        0.8,
+        0.15,
+        "9ab8e8",
+        2.4,
+        9
+       ]
+      ]
+     },
+     "stone": 4
+    }
+   ],
+   "mastery": [
+    {
+     "label": "the hall of draughts",
+     "shapes": [
+      [
+       "crown",
+       "c",
+       0.5,
+       0.5,
+       56,
+       24
+      ],
+      [
+       "dais",
+       "c",
+       0.24,
+       0.76,
+       34,
+       34,
+       1,
+       "drock"
+      ],
+      [
+       "heap",
+       "c",
+       0.12,
+       0.88,
+       11,
+       "drock"
+      ],
+      [
+       "cloth",
+       "row:*",
+       3,
+       2,
+       60,
+       9,
+       40
+      ],
+      [
+       "stone",
+       "row:*",
+       2,
+       8,
+       30
+      ],
+      [
+       "wax",
+       "c",
+       0.8,
+       0.2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5878a0",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.9,
+        0.5,
+        "cfe2ff",
+        6.0,
+        13
+       ],
+       [
+        0.85,
+        0.35,
+        0.5,
+        "ffb060",
+        2.8,
+        8
+       ]
+      ]
+     },
+     "stone": 4,
+     "shape": "rect"
+    },
+    {
+     "label": "the turning wind",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.24,
+       0.24,
+       36,
+       36,
+       1,
+       "drock"
+      ],
+      [
+       "windmast",
+       "c",
+       0.24,
+       0.24,
+       56
+      ],
+      [
+       "stone",
+       "row:*",
+       2,
+       10,
+       40
+      ],
+      [
+       "dead",
+       "c",
+       0.85,
+       0.85
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c7c98",
+       1.3
+      ],
+      "glow": [
+       [
+        0.5,
+        0.85,
+        0.5,
+        "cfe2ff",
+        7.5,
+        13
+       ],
+       [
+        0.92,
+        0.4,
+        0.5,
+        "ffb060",
+        3.0,
+        8
+       ]
+      ]
+     },
+     "stone": 1
+    }
+   ],
+   "fight": [
+    {
+     "label": "the low shelves",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       56,
+       56,
+       1,
+       ""
+      ],
+      [
+       "dead",
+       "c",
+       0.3,
+       0.65
+      ],
+      [
+       "dead",
+       "c",
+       0.75,
+       0.25
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.15
+      ],
+      [
+       "coil",
+       "c",
+       0.5,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c6450",
+       0.6
+      ],
+      "glow": [
+       [
+        0.5,
+        0.4,
+        0.1,
+        "ffc080",
+        3.2,
+        8
+       ],
+       [
+        0.9,
+        0.6,
+        0.8,
+        "88c0a0",
+        1.6,
+        7
+       ]
+      ]
+     },
+     "stone": 3,
+     "play": "sleep",
+     "great": [
+      "bonewall",
+      14,
+      120,
+      34
+     ],
+     "trim": [
+      0,
+      0,
+      60
+     ],
+     "features": [],
+     "niches": 3
+    },
+    {
+     "label": "the gravewright's shop",
+     "shapes": [
+      [
+       "sunkhall"
+      ],
+      [
+       "coffin_hung",
+       "c",
+       0.5,
+       0.5,
+       48
+      ],
+      [
+       "coffin",
+       "row:*",
+       3,
+       14,
+       3
+      ],
+      [
+       "coil",
+       "c",
+       0.9,
+       0.12
+      ],
+      [
+       "heap",
+       "c",
+       0.1,
+       0.9,
+       10,
+       "straw"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6c5040",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.45,
+        0.5,
+        "ff9a48",
+        4.6,
+        11
+       ],
+       [
+        0.1,
+        0.7,
+        0.1,
+        "88a8d8",
+        2.0,
+        8
+       ]
+      ]
+     },
+     "stone": 3,
+     "play": "work",
+     "great": [
+      "sawbench",
+      34,
+      96
+     ],
+     "trim": [
+      0,
+      0,
+      84
+     ]
+    },
+    {
+     "label": "the bone store",
+     "shapes": [
+      [
+       "sunkhall"
+      ],
+      [
+       "mound",
+       "c",
+       0.12,
+       0.12,
+       14,
+       14,
+       "bone"
+      ],
+      [
+       "mound",
+       "c",
+       0.88,
+       0.88,
+       12,
+       12,
+       "bone"
+      ],
+      [
+       "skull",
+       "row:*",
+       3,
+       6,
+       48
+      ],
+      [
+       "dead",
+       "c",
+       0.8,
+       0.2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4a5064",
+       0.7
+      ],
+      "glow": [
+       [
+        0.14,
+        0.7,
+        0.14,
+        "ffb468",
+        4.0,
+        10
+       ],
+       [
+        0.7,
+        0.85,
+        0.7,
+        "b8ccf0",
+        3.4,
+        11
+       ]
+      ]
+     },
+     "stone": 1,
+     "play": "odds",
+     "great": [
+      "bonewall",
+      14,
+      110,
+      40
+     ],
+     "niches": 3
+    }
+   ],
+   "watch": [
+    {
+     "label": "the far bank",
+     "shapes": [
+      [
+       "wheel",
+       "e",
+       0.9,
+       24,
+       26
+      ],
+      [
+       "stone",
+       "row:n",
+       2,
+       8,
+       34
+      ],
+      [
+       "cloth",
+       "s",
+       0.5,
+       2,
+       60,
+       9,
+       40
+      ],
+      [
+       "coil",
+       "c",
+       0.8,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6f8ca0",
+       1.8
+      ],
+      "glow": [
+       [
+        0.8,
+        0.5,
+        0.2,
+        "ffd8a0",
+        3.4,
+        10
+       ]
+      ]
+     },
+     "stone": 0,
+     "play": "round",
+     "features": []
+    }
+   ],
+   "quiet": [
+    {
+     "label": "the horses' grave",
+     "shapes": [
+      [
+       "wagon",
+       "c",
+       0.6,
+       0.62,
+       "w"
+      ],
+      [
+       "horse",
+       "c",
+       0.22,
+       0.42,
+       "w"
+      ],
+      [
+       "horse",
+       "c",
+       0.22,
+       0.75,
+       "w"
+      ],
+      [
+       "skull",
+       "row:n",
+       2,
+       8,
+       48
+      ],
+      [
+       "harness",
+       "s",
+       0.85,
+       10
+      ]
+     ],
+     "light": {
+      "fill": [
+       "a8946a",
+       1.7
+      ],
+      "glow": [
+       [
+        0.4,
+        0.8,
+        0.4,
+        "dfe8ff",
+        5,
+        14
+       ]
+      ]
+     },
+     "stone": 0,
+     "purpose": "horse_burial",
+     "sky": 30
+    },
+    {
+     "label": "the king's kitchen for the dead",
+     "shapes": [
+      [
+       "banquet",
+       "c",
+       0.5,
+       0.42,
+       "n",
+       86
+      ],
+      [
+       "bowl",
+       "c",
+       0.1,
+       0.2
+      ],
+      [
+       "heap",
+       "c",
+       0.92,
+       0.12,
+       10,
+       "drock"
+      ],
+      [
+       "cloth",
+       "row:*",
+       2,
+       2,
+       42,
+       9,
+       30
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6a5448",
+       0.75
+      ],
+      "glow": [
+       [
+        0.5,
+        0.3,
+        0.85,
+        "ff9440",
+        5.0,
+        11
+       ],
+       [
+        0.1,
+        0.7,
+        0.15,
+        "9ab8e8",
+        1.8,
+        8
+       ]
+      ]
+     },
+     "stone": 2,
+     "great": [
+      "range",
+      22,
+      64
+     ]
+    }
+   ],
+   "side": [
+    {
+     "label": "the robbers' hole",
+     "shapes": [
+      [
+       "cavein",
+       "c",
+       0.5,
+       0.42,
+       20
+      ],
+      [
+       "crates",
+       "c",
+       0.15,
+       0.8,
+       "n",
+       2
+      ],
+      [
+       "coil",
+       "c",
+       0.85,
+       0.8
+      ],
+      [
+       "wax",
+       "c",
+       0.3,
+       0.75
+      ],
+      [
+       "straw",
+       "c",
+       0.8,
+       0.25,
+       "w"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c4a40",
+       0.7
+      ],
+      "glow": [
+       [
+        0.3,
+        0.35,
+        0.75,
+        "ffb060",
+        3.4,
+        7
+       ],
+       [
+        0.5,
+        0.9,
+        0.4,
+        "a8c0ec",
+        2.6,
+        8
+       ]
+      ]
+     },
+     "stone": 0,
+     "trim": [
+      58,
+      56,
+      46
+     ]
+    },
+    {
+     "label": "the child's place",
+     "shapes": [
+      [
+       "toybier",
+       "c",
+       0.5,
+       0.42,
+       "s"
+      ],
+      [
+       "wax",
+       "c",
+       0.18,
+       0.2
+      ],
+      [
+       "wax",
+       "c",
+       0.82,
+       0.2
+      ],
+      [
+       "stone",
+       "row:*",
+       1,
+       6,
+       22
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c6c94",
+       0.9
+      ],
+      "glow": [
+       [
+        0.5,
+        0.75,
+        0.4,
+        "cfdcff",
+        3.6,
+        7
+       ],
+       [
+        0.15,
+        0.2,
+        0.2,
+        "ffb468",
+        1.8,
+        5
+       ]
+      ]
+     },
+     "stone": 2,
+     "trim": [
+      56,
+      54,
+      44
+     ]
+    }
+   ],
+   "hoard": [
+    {
+     "label": "the bearers' hoard",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       44,
+       44,
+       1,
+       ""
+      ],
+      [
+       "coffer",
+       "c",
+       0.5,
+       0.5,
+       "w"
+      ],
+      [
+       "skull",
+       "row:n",
+       2,
+       8,
+       48
+      ],
+      [
+       "wax",
+       "c",
+       0.15,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6a5434",
+       0.7
+      ],
+      "glow": [
+       [
+        0.5,
+        0.75,
+        0.5,
+        "ffd070",
+        5.0,
+        10
+       ],
+       [
+        0.1,
+        0.5,
+        0.1,
+        "86a4d8",
+        1.6,
+        7
+       ]
+      ]
+     },
+     "stone": 1,
+     "shape": "octagon",
+     "trim": [
+      62,
+      58,
+      60
+     ]
+    }
+   ],
+   "turn": [
+    {
+     "label": "the round well",
+     "shapes": [
+      [
+       "sunk",
+       "c",
+       0.5,
+       0.5,
+       34,
+       34,
+       3,
+       "dwater"
+      ],
+      [
+       "bier_hung",
+       "c",
+       0.5,
+       0.5,
+       42
+      ],
+      [
+       "heap",
+       "c",
+       0.5,
+       0.5,
+       11,
+       "bone"
+      ],
+      [
+       "stone",
+       "row:*",
+       4,
+       10,
+       34
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.4
+      ]
+     ],
+     "light": {
+      "fill": [
+       "7088b0",
+       1.2
+      ],
+      "glow": [
+       [
+        0.5,
+        0.75,
+        0.5,
+        "cfe4ff",
+        7,
+        16
+       ],
+       [
+        0.2,
+        0.15,
+        0.4,
+        "ffb060",
+        2.2,
+        6
+       ]
+      ],
+      "sky": 22
+     },
+     "stone": 0
+    }
+   ],
+   "deep": [
+    {
+     "label": "the bottom of the drop",
+     "shapes": [
+      [
+       "wreck",
+       "c",
+       0.5,
+       0.25,
+       "s",
+       60
+      ],
+      [
+       "mound",
+       "c",
+       0.35,
+       0.85,
+       10,
+       6,
+       "bone"
+      ],
+      [
+       "dead",
+       "c",
+       0.6,
+       0.5
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4f86a0",
+       2.4
+      ],
+      "glow": [
+       [
+        0.5,
+        1,
+        0.5,
+        "8fc4e0",
+        2.4,
+        10
+       ],
+       [
+        0.5,
+        0.4,
+        0.9,
+        "ffb060",
+        2.2,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "secret": [
+    {
+     "label": "the groom's place",
+     "shapes": [
+      [
+       "scratched",
+       "n",
+       0.4,
+       1,
+       26
+      ],
+      [
+       "dead",
+       "c",
+       0.35,
+       0.4
+      ],
+      [
+       "harness",
+       "e",
+       0.5,
+       10
+      ],
+      [
+       "straw",
+       "c",
+       0.7,
+       0.75,
+       "n"
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.15
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6c5a4c",
+       0.8
+      ],
+      "glow": [
+       [
+        0.3,
+        0.4,
+        0.3,
+        "ffb468",
+        2.4,
+        6
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "lord": [
+    {
+     "label": "the king's hall",
+     "shapes": [
+      [
+       "sunkhall"
+      ],
+      [
+       "runner"
+      ],
+      [
+       "rowers"
+      ],
+      [
+       "tiers"
+      ],
+      [
+       "goods",
+       "row:*",
+       3,
+       18
+      ],
+      [
+       "arms",
+       "row:*",
+       5,
+       2,
+       2
+      ],
+      [
+       "cloth",
+       "row:*",
+       3,
+       2,
+       104,
+       11,
+       52
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6a4630",
+       0.7
+      ],
+      "glow": [
+       [
+        0.86,
+        0.16,
+        0.5,
+        "ffa24a",
+        10.0,
+        9
+       ],
+       [
+        0.86,
+        0.55,
+        0.5,
+        "ff9a48",
+        5.0,
+        10
+       ],
+       [
+        0.7,
+        0.95,
+        0.18,
+        "a8c4ff",
+        9.0,
+        15
+       ],
+       [
+        0.7,
+        0.95,
+        0.82,
+        "a8c4ff",
+        9.0,
+        15
+       ],
+       [
+        0.98,
+        0.97,
+        0.5,
+        "b8d0ff",
+        7.0,
+        9
+       ],
+       [
+        0.2,
+        0.6,
+        0.22,
+        "6c8cc8",
+        4.0,
+        14
+       ],
+       [
+        0.2,
+        0.6,
+        0.78,
+        "6c8cc8",
+        4.0,
+        14
+       ]
+      ]
+     },
+     "stone": 1,
+     "niches": 3,
+     "purpose": "chieftain_tomb",
+     "great": [
+      "ship",
+      108,
+      128
+     ],
+     "features": []
+    }
+   ],
+   "down": [
+    {
+     "label": "the stair down",
+     "shapes": [
+      [
+       "arch"
+      ],
+      [
+       "wax",
+       "c",
+       0.12,
+       0.15
+      ],
+      [
+       "wax",
+       "c",
+       0.88,
+       0.15
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5a4c48",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.9,
+        0.2,
+        "9fc4ff",
+        2.0,
+        8
+       ]
+      ]
+     },
+     "stone": 3
+    }
+   ],
+   "up": [
+    {
+     "label": "the foot of the stair",
+     "shapes": [
+      [
+       "spilled"
+      ],
+      [
+       "stone",
+       "*",
+       0.2,
+       8,
+       34
+      ],
+      [
+       "wax",
+       "c",
+       0.85,
+       0.2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "50688c",
+       0.9
+      ],
+      "glow": [
+       [
+        0.8,
+        0.4,
+        0.8,
+        "ffb060",
+        2.4,
+        7
+       ]
+      ]
+     },
+     "stone": 4
+    }
+   ]
+  },
+  "wet": {
+   "kinds": [
+    "sewer",
+    "smugglers_cove",
+    "flooded_depth"
+   ],
+   "stone": [
+    [
+     "dcobble",
+     "cobble"
+    ],
+    [
+     "sbasalt",
+     "ashlar"
+    ],
+    [
+     "drock",
+     "rough"
+    ],
+    [
+     "sashlar",
+     "ashlar"
+    ],
+    [
+     "ddirt",
+     "dirt"
+    ]
+   ],
+   "foes": [
+    "giant_rat",
+    "smugglers",
+    "wreckers",
+    "giant_rat"
+   ],
+   "guard": "smugglers",
+   "sleeper": "smugglers",
+   "ghost": "giant_rat",
+   "threshold": [
+    {
+     "label": "the grate",
+     "shapes": [
+      [
+       "fall",
+       "c",
+       0.36,
+       0.34,
+       90
+      ],
+      [
+       "pipe",
+       "n",
+       0.5,
+       1,
+       40,
+       120
+      ],
+      [
+       "crates",
+       "s",
+       0.15,
+       10,
+       2
+      ],
+      [
+       "coil",
+       "c",
+       0.1,
+       0.85
+      ]
+     ],
+     "light": {
+      "fill": [
+       "7c98a8",
+       1.5
+      ],
+      "glow": [
+       [
+        0.5,
+        0.85,
+        0.5,
+        "dfeaf0",
+        7,
+        13
+       ],
+       [
+        0.9,
+        0.4,
+        0.8,
+        "ffb060",
+        2.6,
+        7
+       ]
+      ],
+      "sky": 44
+     },
+     "stone": 0,
+     "purpose": "street_grate"
+    }
+   ],
+   "promise": [
+    {
+     "label": "the great drain",
+     "shapes": [
+      [
+       "aisles"
+      ],
+      [
+       "gutter"
+      ],
+      [
+       "cage",
+       "c",
+       0.35,
+       0.25,
+       48
+      ],
+      [
+       "cage",
+       "c",
+       0.7,
+       0.75,
+       48
+      ],
+      [
+       "crates",
+       "s",
+       0.9,
+       10,
+       2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "48706c",
+       1.0
+      ],
+      "glow": [
+       [
+        0.95,
+        0.5,
+        0.5,
+        "ffb868",
+        4.4,
+        11
+       ],
+       [
+        0.1,
+        0.7,
+        0.5,
+        "a8e0d0",
+        3.0,
+        11
+       ]
+      ]
+     },
+     "stone": 1,
+     "purpose": "storm_drain"
+    }
+   ],
+   "lesson": [
+    {
+     "label": "the two tanks",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.55,
+       34,
+       30,
+       1,
+       "sashlar"
+      ],
+      [
+       "crates",
+       "s",
+       0.85,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c7470",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.55,
+        0.35,
+        "ffc888",
+        4.2,
+        9
+       ],
+       [
+        0.1,
+        0.6,
+        0.8,
+        "a0dcd4",
+        2.4,
+        9
+       ]
+      ]
+     },
+     "stone": 3,
+     "great": [
+      "tanks",
+      34,
+      84
+     ]
+    }
+   ],
+   "trial": [
+    {
+     "label": "the pipe floor",
+     "shapes": [
+      [
+       "pipe",
+       "row:*",
+       2,
+       1,
+       44,
+       60
+      ],
+      [
+       "wheel",
+       "w",
+       0.8,
+       22,
+       16
+      ],
+      [
+       "net",
+       "c",
+       0.5,
+       0.5,
+       58
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c7474",
+       1.1
+      ],
+      "glow": [
+       [
+        0.4,
+        0.6,
+        0.4,
+        "cfeee0",
+        4.2,
+        10
+       ],
+       [
+        0.9,
+        0.4,
+        0.85,
+        "ffb868",
+        2.4,
+        8
+       ]
+      ]
+     },
+     "stone": 1
+    }
+   ],
+   "mastery": [
+    {
+     "label": "the pump house",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       52,
+       30,
+       1,
+       "sashlar"
+      ],
+      [
+       "pipe",
+       "n",
+       0.5,
+       1,
+       56,
+       80
+      ],
+      [
+       "crates",
+       "c",
+       0.08,
+       0.9,
+       "e",
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6c6450",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.6,
+        0.5,
+        "ffc888",
+        4.6,
+        11
+       ],
+       [
+        0.1,
+        0.5,
+        0.3,
+        "98dcd0",
+        2.8,
+        9
+       ]
+      ]
+     },
+     "stone": 3,
+     "great": [
+      "beam",
+      28,
+      84
+     ]
+    }
+   ],
+   "fight": [
+    {
+     "label": "the packing floor",
+     "shapes": [
+      [
+       "net",
+       "c",
+       0.5,
+       0.5,
+       56
+      ],
+      [
+       "crates",
+       "c",
+       0.1,
+       0.12,
+       "e",
+       3
+      ],
+      [
+       "crates",
+       "c",
+       0.9,
+       0.88,
+       "n",
+       3
+      ],
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       54,
+       40,
+       1,
+       "dplank"
+      ],
+      [
+       "coil",
+       "c",
+       0.9,
+       0.1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "80603c",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.5,
+        0.5,
+        "ffb468",
+        4.4,
+        11
+       ],
+       [
+        0.08,
+        0.7,
+        0.85,
+        "98d0e0",
+        2.4,
+        9
+       ]
+      ]
+     },
+     "stone": 3,
+     "play": "work"
+    },
+    {
+     "label": "the sleeping berths",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       50,
+       50,
+       1,
+       "dplank"
+      ],
+      [
+       "cloth",
+       "*",
+       0.5,
+       2,
+       42,
+       9,
+       30
+      ],
+      [
+       "coil",
+       "c",
+       0.1,
+       0.1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c5040",
+       0.7
+      ],
+      "glow": [
+       [
+        0.5,
+        0.35,
+        0.5,
+        "ff9a50",
+        3.4,
+        9
+       ],
+       [
+        0.9,
+        0.7,
+        0.1,
+        "88b8d0",
+        2.0,
+        9
+       ]
+      ]
+     },
+     "stone": 4,
+     "play": "sleep",
+     "great": [
+      "bunks",
+      26,
+      100
+     ]
+    },
+    {
+     "label": "the silt beds",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.35,
+       0.4,
+       40,
+       34,
+       1,
+       "silt"
+      ],
+      [
+       "dais",
+       "c",
+       0.7,
+       0.65,
+       38,
+       42,
+       1,
+       "silt"
+      ],
+      [
+       "dead",
+       "c",
+       0.5,
+       0.5
+      ],
+      [
+       "pipe",
+       "n",
+       0.5,
+       1,
+       42,
+       100
+      ]
+     ],
+     "light": {
+      "fill": [
+       "587048",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.6,
+        0.5,
+        "c8f0b0",
+        3.8,
+        11
+       ],
+       [
+        0.95,
+        0.35,
+        0.1,
+        "ffb060",
+        2.0,
+        7
+       ]
+      ]
+     },
+     "stone": 0,
+     "play": "odds",
+     "great": [
+      "ribs",
+      54,
+      96
+     ]
+    }
+   ],
+   "watch": [
+    {
+     "label": "the lookout",
+     "shapes": [
+      [
+       "wheel",
+       "e",
+       0.9,
+       24,
+       26
+      ],
+      [
+       "net",
+       "c",
+       0.4,
+       0.5,
+       56
+      ],
+      [
+       "crates",
+       "n",
+       0.5,
+       10,
+       2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "54788c",
+       1.1
+      ],
+      "glow": [
+       [
+        0.75,
+        0.5,
+        0.4,
+        "ffc888",
+        4.4,
+        11
+       ],
+       [
+        0.15,
+        0.7,
+        0.7,
+        "a8d8f0",
+        3.0,
+        10
+       ]
+      ]
+     },
+     "stone": 2,
+     "play": "round"
+    }
+   ],
+   "quiet": [
+    {
+     "label": "the boat that never left",
+     "shapes": [
+      [
+       "ribs",
+       "c",
+       0.5,
+       0.45,
+       "w",
+       92
+      ],
+      [
+       "coil",
+       "c",
+       0.1,
+       0.15
+      ],
+      [
+       "crates",
+       "n",
+       0.9,
+       10,
+       2
+      ],
+      [
+       "cloth",
+       "s",
+       0.5,
+       2,
+       44,
+       9,
+       36
+      ]
+     ],
+     "light": {
+      "fill": [
+       "50808c",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.85,
+        0.4,
+        "dff4f8",
+        5.6,
+        14
+       ],
+       [
+        0.9,
+        0.3,
+        0.85,
+        "ffb060",
+        2.6,
+        7
+       ]
+      ],
+      "sky": 24
+     },
+     "stone": 2,
+     "sky": 24
+    }
+   ],
+   "side": [
+    {
+     "label": "the keeper's corner",
+     "shapes": [
+      [
+       "bunks",
+       "c",
+       0.5,
+       0.3,
+       "s",
+       68
+      ],
+      [
+       "crates",
+       "e",
+       0.8,
+       10,
+       1
+      ],
+      [
+       "wax",
+       "c",
+       0.5,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "8c6440",
+       0.8
+      ],
+      "glow": [
+       [
+        0.45,
+        0.4,
+        0.5,
+        "ffb468",
+        3.2,
+        7
+       ],
+       [
+        0.9,
+        0.5,
+        0.9,
+        "88b4c8",
+        1.4,
+        5
+       ]
+      ]
+     },
+     "stone": 4,
+     "trim": [
+      54,
+      48,
+      56
+     ]
+    },
+    {
+     "label": "the rope store",
+     "shapes": [
+      [
+       "winch",
+       "c",
+       0.5,
+       0.35,
+       "s"
+      ],
+      [
+       "coil",
+       "c",
+       0.15,
+       0.85
+      ],
+      [
+       "coil",
+       "c",
+       0.85,
+       0.8
+      ]
+     ],
+     "light": {
+      "fill": [
+       "806044",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.45,
+        0.5,
+        "ffb468",
+        3.2,
+        7
+       ],
+       [
+        0.1,
+        0.5,
+        0.1,
+        "88b4c8",
+        1.6,
+        6
+       ]
+      ]
+     },
+     "stone": 2,
+     "trim": [
+      52,
+      46,
+      44
+     ]
+    }
+   ],
+   "hoard": [
+    {
+     "label": "the queen's store",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       42,
+       40,
+       1,
+       "dplank"
+      ],
+      [
+       "coffer",
+       "c",
+       0.5,
+       0.5,
+       "s"
+      ],
+      [
+       "crates",
+       "row:n",
+       2,
+       12,
+       3
+      ]
+     ],
+     "light": {
+      "fill": [
+       "806034",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.65,
+        0.5,
+        "ffd070",
+        4.8,
+        10
+       ],
+       [
+        0.1,
+        0.5,
+        0.9,
+        "88b4c8",
+        1.6,
+        7
+       ]
+      ]
+     },
+     "stone": 4,
+     "trim": [
+      62,
+      58,
+      60
+     ]
+    }
+   ],
+   "turn": [
+    {
+     "label": "the overflow",
+     "shapes": [
+      [
+       "fall",
+       "c",
+       0.36,
+       0.34,
+       200
+      ],
+      [
+       "pipe",
+       "n",
+       0.5,
+       14,
+       70,
+       40
+      ],
+      [
+       "mound",
+       "c",
+       0.15,
+       0.85,
+       14,
+       5,
+       "silt"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "60949c",
+       1.4
+      ],
+      "glow": [
+       [
+        0.5,
+        0.7,
+        0.5,
+        "d0f0f4",
+        7,
+        16
+       ],
+       [
+        0.9,
+        0.35,
+        0.15,
+        "ffb060",
+        2.2,
+        7
+       ]
+      ],
+      "sky": 22
+     },
+     "stone": 0
+    }
+   ],
+   "deep": [
+    {
+     "label": "the bottom of the drain",
+     "shapes": [
+      [
+       "wreck",
+       "c",
+       0.5,
+       0.3,
+       "s",
+       60
+      ],
+      [
+       "mound",
+       "c",
+       0.35,
+       0.8,
+       12,
+       6,
+       "silt"
+      ],
+      [
+       "dead",
+       "c",
+       0.6,
+       0.55
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4f9088",
+       2.2
+      ],
+      "glow": [
+       [
+        0.5,
+        1,
+        0.5,
+        "90e0d0",
+        2.6,
+        10
+       ],
+       [
+        0.5,
+        0.4,
+        0.9,
+        "ffb060",
+        2,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "secret": [
+    {
+     "label": "the drowned man's box",
+     "shapes": [
+      [
+       "ribs",
+       "c",
+       0.5,
+       0.4,
+       "w",
+       62
+      ],
+      [
+       "crates",
+       "s",
+       0.8,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4c7078",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.5,
+        0.4,
+        "ffb868",
+        2.8,
+        7
+       ]
+      ]
+     },
+     "stone": 2,
+     "trim": [
+      46,
+      40,
+      44
+     ]
+    }
+   ],
+   "lord": [
+    {
+     "label": "the sluice hall",
+     "shapes": [
+      [
+       "aisles"
+      ],
+      [
+       "pipe",
+       "n",
+       0.5,
+       14,
+       84,
+       120
+      ],
+      [
+       "cloth",
+       "row:s",
+       2,
+       2,
+       84,
+       9,
+       50
+      ]
+     ],
+     "light": {
+      "fill": [
+       "48706c",
+       1.2
+      ],
+      "glow": [
+       [
+        0.5,
+        0.7,
+        0.5,
+        "b0ece0",
+        6.5,
+        18
+       ],
+       [
+        0.85,
+        0.4,
+        0.5,
+        "ffb060",
+        5.0,
+        13
+       ]
+      ]
+     },
+     "stone": 1,
+     "purpose": "great_cistern"
+    }
+   ],
+   "down": [
+    {
+     "label": "the ladder shaft",
+     "shapes": [
+      [
+       "sluice"
+      ],
+      [
+       "coil",
+       "c",
+       0.88,
+       0.88
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c7470",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.7,
+        0.4,
+        "a8e0d8",
+        2.6,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    },
+    {
+     "label": "the wet stair",
+     "shapes": [
+      [
+       "windlass"
+      ],
+      [
+       "crates",
+       "*",
+       0.85,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "50706c",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.7,
+        0.4,
+        "a8e0d8",
+        2.4,
+        8
+       ]
+      ]
+     },
+     "stone": 1
+    }
+   ],
+   "up": [
+    {
+     "label": "the landing",
+     "shapes": [
+      [
+       "mooring"
+      ],
+      [
+       "crates",
+       "*",
+       0.15,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "607478",
+       1.2
+      ],
+      "glow": [
+       [
+        0.3,
+        0.4,
+        0.6,
+        "ffb868",
+        2.8,
+        7
+       ]
+      ]
+     },
+     "stone": 3
+    },
+    {
+     "label": "the drain stair",
+     "shapes": [
+      [
+       "mooring"
+      ],
+      [
+       "pipe",
+       "*",
+       0.5,
+       1,
+       38,
+       40
+      ]
+     ],
+     "light": {
+      "fill": [
+       "706450",
+       1.0
+      ],
+      "glow": [
+       [
+        0.6,
+        0.4,
+        0.5,
+        "ffb060",
+        2.4,
+        7
+       ]
+      ]
+     },
+     "stone": 2
+    }
+   ]
+  },
+  "rock": {
+   "kinds": [
+    "cave",
+    "mine",
+    "lair"
+   ],
+   "stone": [
+    [
+     "drock",
+     "rough"
+    ],
+    [
+     "ddirt",
+     "dirt"
+    ],
+    [
+     "drock",
+     "rough"
+    ],
+    [
+     "dcobble",
+     "cobble"
+    ],
+    [
+     "ddirt",
+     "dirt"
+    ]
+   ],
+   "foes": [
+    "goblin_tribe",
+    "giant_spider",
+    "wolf",
+    "goblin_tribe"
+   ],
+   "guard": "goblin_tribe",
+   "sleeper": "wolf",
+   "ghost": "giant_spider",
+   "threshold": [
+    {
+     "label": "the mouth",
+     "shapes": [
+      [
+       "cart",
+       "c",
+       0.5,
+       0.5,
+       "w",
+       "drock"
+      ],
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       46,
+       40,
+       1,
+       "ddirt"
+      ],
+      [
+       "prop",
+       "row:e",
+       2,
+       16,
+       46
+      ],
+      [
+       "mound",
+       "c",
+       0.15,
+       0.2,
+       18,
+       10,
+       "drock"
+      ],
+      [
+       "coil",
+       "c",
+       0.85,
+       0.25
+      ]
+     ],
+     "light": {
+      "fill": [
+       "8898b0",
+       1.4
+      ],
+      "glow": [
+       [
+        0.5,
+        0.85,
+        0.4,
+        "e4eeff",
+        7,
+        12
+       ],
+       [
+        0.9,
+        0.45,
+        0.7,
+        "ffb060",
+        2.6,
+        7
+       ]
+      ],
+      "sky": 50
+     },
+     "stone": 0,
+     "shape": "blob"
+    }
+   ],
+   "promise": [
+    {
+     "label": "the first gallery",
+     "shapes": [
+      [
+       "prop",
+       "pairs",
+       3,
+       14,
+       56
+      ],
+      [
+       "cart",
+       "c",
+       0.32,
+       0.3,
+       "w",
+       ""
+      ],
+      [
+       "dais",
+       "c",
+       0.6,
+       0.55,
+       40,
+       34,
+       1,
+       "ddirt"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5a6c84",
+       1.0
+      ],
+      "glow": [
+       [
+        0.9,
+        0.6,
+        0.5,
+        "ffb868",
+        4.6,
+        11
+       ],
+       [
+        0.15,
+        0.7,
+        0.5,
+        "b4d0ff",
+        3.0,
+        10
+       ]
+      ]
+     },
+     "stone": 0,
+     "shape": "blob"
+    }
+   ],
+   "lesson": [
+    {
+     "label": "the bank of the rift",
+     "shapes": [
+      [
+       "winch",
+       "c",
+       0.5,
+       0.24,
+       "s"
+      ],
+      [
+       "prop",
+       "row:n",
+       2,
+       14,
+       54
+      ],
+      [
+       "coil",
+       "c",
+       0.15,
+       0.2
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c7488",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.5,
+        0.3,
+        "ffc078",
+        3.8,
+        9
+       ],
+       [
+        0.7,
+        0.8,
+        0.7,
+        "bcdcff",
+        4.0,
+        12
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "trial": [
+    {
+     "label": "the propped roof",
+     "shapes": [
+      [
+       "cavein",
+       "c",
+       0.5,
+       0.5,
+       24
+      ],
+      [
+       "prop",
+       "row:*",
+       4,
+       14,
+       50
+      ]
+     ],
+     "light": {
+      "fill": [
+       "7c7464",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.6,
+        0.5,
+        "ffc078",
+        4.4,
+        10
+       ],
+       [
+        0.1,
+        0.6,
+        0.1,
+        "a8c4f0",
+        2.2,
+        9
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "mastery": [
+    {
+     "label": "the bad ground",
+     "shapes": [
+      [
+       "net",
+       "c",
+       0.5,
+       0.5,
+       56
+      ],
+      [
+       "cart",
+       "c",
+       0.07,
+       0.9,
+       "n",
+       "ddirt"
+      ],
+      [
+       "prop",
+       "row:*",
+       3,
+       14,
+       58
+      ],
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       40,
+       40,
+       1,
+       "drock"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6c7c8c",
+       1.2
+      ],
+      "glow": [
+       [
+        0.5,
+        0.6,
+        0.5,
+        "dfe8ff",
+        4.4,
+        11
+       ],
+       [
+        0.15,
+        0.45,
+        0.85,
+        "ffb060",
+        2.6,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "fight": [
+    {
+     "label": "the goblins' kitchen",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       54,
+       54,
+       1,
+       "ddirt"
+      ],
+      [
+       "skull",
+       "row:*",
+       2,
+       6,
+       48
+      ],
+      [
+       "crates",
+       "c",
+       0.88,
+       0.88,
+       "n",
+       2
+      ],
+      [
+       "heap",
+       "c",
+       0.12,
+       0.85,
+       10,
+       "bone"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "8c5434",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.4,
+        0.5,
+        "ff8a3a",
+        3.0,
+        10
+       ],
+       [
+        0.9,
+        0.7,
+        0.1,
+        "a8c4f0",
+        2.2,
+        9
+       ]
+      ]
+     },
+     "stone": 0,
+     "play": "work",
+     "great": [
+      "spit",
+      32,
+      62
+     ]
+    },
+    {
+     "label": "the sleeping hollow",
+     "shapes": [
+      [
+       "nest",
+       "c",
+       0.18,
+       0.2,
+       19
+      ],
+      [
+       "nest",
+       "c",
+       0.85,
+       0.75,
+       15
+      ],
+      [
+       "dead",
+       "c",
+       0.6,
+       0.7
+      ],
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       50,
+       50,
+       1,
+       "ddirt"
+      ],
+      [
+       "drip",
+       "c",
+       0.8,
+       0.12,
+       9,
+       28
+      ]
+     ],
+     "light": {
+      "fill": [
+       "48608c",
+       1.0
+      ],
+      "glow": [
+       [
+        0.3,
+        0.7,
+        0.3,
+        "b8ccff",
+        4.0,
+        11
+       ],
+       [
+        0.9,
+        0.35,
+        0.85,
+        "ffb060",
+        1.8,
+        6
+       ]
+      ]
+     },
+     "stone": 0,
+     "shape": "blob",
+     "play": "sleep"
+    },
+    {
+     "label": "the web",
+     "shapes": [
+      [
+       "web",
+       "c",
+       0.5,
+       0.5,
+       66
+      ],
+      [
+       "nest",
+       "c",
+       0.14,
+       0.82,
+       16
+      ],
+      [
+       "drip",
+       "c",
+       0.88,
+       0.15,
+       10,
+       40
+      ],
+      [
+       "dead",
+       "c",
+       0.5,
+       0.4
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c6c70",
+       0.7
+      ],
+      "glow": [
+       [
+        0.5,
+        0.75,
+        0.5,
+        "e8f4f4",
+        4.4,
+        11
+       ],
+       [
+        0.12,
+        0.3,
+        0.85,
+        "a0e080",
+        1.6,
+        6
+       ]
+      ]
+     },
+     "stone": 2,
+     "shape": "blob",
+     "play": "odds",
+     "trim": [
+      0,
+      0,
+      100
+     ]
+    }
+   ],
+   "watch": [
+    {
+     "label": "the far bank",
+     "shapes": [
+      [
+       "wheel",
+       "e",
+       0.9,
+       24,
+       26
+      ],
+      [
+       "prop",
+       "row:n",
+       2,
+       14,
+       52
+      ],
+      [
+       "cart",
+       "c",
+       0.12,
+       0.88,
+       "e",
+       "iron"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "6c7c8c",
+       1.1
+      ],
+      "glow": [
+       [
+        0.8,
+        0.5,
+        0.3,
+        "ffc078",
+        4.4,
+        11
+       ],
+       [
+        0.2,
+        0.75,
+        0.8,
+        "b4d4ff",
+        3.0,
+        11
+       ]
+      ]
+     },
+     "stone": 3,
+     "play": "round"
+    }
+   ],
+   "quiet": [
+    {
+     "label": "the pool under the root",
+     "shapes": [
+      [
+       "root",
+       "c",
+       0.5,
+       0.4,
+       90
+      ],
+      [
+       "mound",
+       "c",
+       0.85,
+       0.85,
+       14,
+       5,
+       "dmoss"
+      ],
+      [
+       "drip",
+       "c",
+       0.12,
+       0.85,
+       8,
+       26
+      ]
+     ],
+     "light": {
+      "fill": [
+       "48785f",
+       1.2
+      ],
+      "glow": [
+       [
+        0.4,
+        0.85,
+        0.4,
+        "d8ffe8",
+        6.0,
+        14
+       ],
+       [
+        0.9,
+        0.35,
+        0.85,
+        "ffb868",
+        1.8,
+        6
+       ]
+      ],
+      "sky": 26
+     },
+     "stone": 0,
+     "shape": "blob",
+     "features": [
+      "pool"
+     ]
+    }
+   ],
+   "side": [
+    {
+     "label": "the miner's corner",
+     "shapes": [
+      [
+       "cart",
+       "c",
+       0.5,
+       0.4,
+       "e",
+       "drock"
+      ],
+      [
+       "dead",
+       "c",
+       0.82,
+       0.82
+      ],
+      [
+       "coil",
+       "c",
+       0.15,
+       0.85
+      ]
+     ],
+     "light": {
+      "fill": [
+       "946844",
+       0.8
+      ],
+      "glow": [
+       [
+        0.3,
+        0.5,
+        0.4,
+        "ffb468",
+        3.4,
+        7
+       ],
+       [
+        0.9,
+        0.4,
+        0.9,
+        "9cb8e8",
+        1.4,
+        5
+       ]
+      ]
+     },
+     "stone": 1,
+     "trim": [
+      52,
+      48,
+      44
+     ]
+    },
+    {
+     "label": "the blocked drift",
+     "shapes": [
+      [
+       "cavein",
+       "c",
+       0.55,
+       0.4,
+       17
+      ],
+      [
+       "berth",
+       "s",
+       0.25,
+       12
+      ]
+     ],
+     "light": {
+      "fill": [
+       "60585c",
+       0.8
+      ],
+      "glow": [
+       [
+        0.3,
+        0.45,
+        0.8,
+        "ffb868",
+        3.0,
+        7
+       ],
+       [
+        0.8,
+        0.5,
+        0.2,
+        "9cb8e8",
+        1.8,
+        6
+       ]
+      ]
+     },
+     "stone": 2,
+     "trim": [
+      50,
+      50,
+      46
+     ]
+    }
+   ],
+   "hoard": [
+    {
+     "label": "what the goblins took",
+     "shapes": [
+      [
+       "dais",
+       "c",
+       0.5,
+       0.5,
+       40,
+       40,
+       1,
+       "ddirt"
+      ],
+      [
+       "cart",
+       "c",
+       0.5,
+       0.5,
+       "n",
+       "gold"
+      ],
+      [
+       "crates",
+       "row:n",
+       1,
+       12,
+       2
+      ],
+      [
+       "skull",
+       "row:s",
+       2,
+       6,
+       48
+      ]
+     ],
+     "light": {
+      "fill": [
+       "806034",
+       0.8
+      ],
+      "glow": [
+       [
+        0.5,
+        0.65,
+        0.5,
+        "ffd070",
+        4.8,
+        10
+       ],
+       [
+        0.1,
+        0.5,
+        0.1,
+        "90acd8",
+        1.6,
+        7
+       ]
+      ]
+     },
+     "stone": 0,
+     "trim": [
+      62,
+      58,
+      60
+     ]
+    }
+   ],
+   "turn": [
+    {
+     "label": "the chimney",
+     "shapes": [
+      [
+       "cavein",
+       "c",
+       0.5,
+       0.5,
+       22
+      ],
+      [
+       "drip",
+       "c",
+       0.15,
+       0.8,
+       11,
+       38
+      ],
+      [
+       "heap",
+       "c",
+       0.85,
+       0.2,
+       12,
+       "drock"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "7490b8",
+       1.5
+      ],
+      "glow": [
+       [
+        0.5,
+        0.8,
+        0.5,
+        "dcecff",
+        7,
+        16
+       ],
+       [
+        0.15,
+        0.35,
+        0.2,
+        "ffb060",
+        2.0,
+        6
+       ]
+      ],
+      "sky": 24
+     },
+     "stone": 0
+    }
+   ],
+   "deep": [
+    {
+     "label": "the bottom of the rift",
+     "shapes": [
+      [
+       "drip",
+       "c",
+       0.4,
+       0.2,
+       10,
+       30
+      ],
+      [
+       "mound",
+       "c",
+       0.6,
+       0.45,
+       16,
+       8,
+       "drock"
+      ],
+      [
+       "wreck",
+       "c",
+       0.5,
+       0.65,
+       "s",
+       60
+      ],
+      [
+       "dead",
+       "c",
+       0.5,
+       0.85
+      ],
+      [
+       "mound",
+       "c",
+       0.35,
+       0.92,
+       12,
+       6,
+       "bone"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "4f7898",
+       2.2
+      ],
+      "glow": [
+       [
+        0.5,
+        1,
+        0.2,
+        "90c4e8",
+        2.8,
+        12
+       ],
+       [
+        0.5,
+        1,
+        0.55,
+        "90c4e8",
+        2.8,
+        12
+       ],
+       [
+        0.5,
+        0.6,
+        0.95,
+        "ffb060",
+        2,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "secret": [
+    {
+     "label": "the seam",
+     "shapes": [
+      [
+       "cart",
+       "c",
+       0.6,
+       0.5,
+       "n",
+       ""
+      ],
+      [
+       "dead",
+       "c",
+       0.25,
+       0.3
+      ],
+      [
+       "wax",
+       "c",
+       0.2,
+       0.7
+      ]
+     ],
+     "light": {
+      "fill": [
+       "705c48",
+       0.9
+      ],
+      "glow": [
+       [
+        0.6,
+        0.4,
+        0.5,
+        "ffc070",
+        2.8,
+        6
+       ]
+      ]
+     },
+     "stone": 2,
+     "trim": [
+      42,
+      40,
+      42
+     ]
+    }
+   ],
+   "lord": [
+    {
+     "label": "the hall on four pillars",
+     "shapes": [
+      [
+       "heap",
+       "c",
+       0.9,
+       0.5,
+       16,
+       "bone"
+      ],
+      [
+       "skull",
+       "row:w",
+       2,
+       14,
+       48
+      ],
+      [
+       "aisles"
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c6c84",
+       1.1
+      ],
+      "glow": [
+       [
+        0.5,
+        0.75,
+        0.5,
+        "dfe8f4",
+        6.5,
+        18
+       ],
+       [
+        0.85,
+        0.4,
+        0.5,
+        "ff9a50",
+        5.0,
+        13
+       ]
+      ]
+     },
+     "stone": 0,
+     "purpose": "tally_hall"
+    }
+   ],
+   "down": [
+    {
+     "label": "the crack down",
+     "shapes": [
+      [
+       "windlass"
+      ],
+      [
+       "prop",
+       "*",
+       0.15,
+       12,
+       42
+      ]
+     ],
+     "light": {
+      "fill": [
+       "506480",
+       1.0
+      ],
+      "glow": [
+       [
+        0.5,
+        0.8,
+        0.4,
+        "b4d0ff",
+        2.6,
+        8
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "up": [
+    {
+     "label": "the foot of the crack",
+     "shapes": [
+      [
+       "hauled"
+      ],
+      [
+       "prop",
+       "*",
+       0.85,
+       12,
+       42
+      ]
+     ],
+     "light": {
+      "fill": [
+       "5c6474",
+       1.1
+      ],
+      "glow": [
+       [
+        0.3,
+        0.4,
+        0.6,
+        "ffb868",
+        2.8,
+        7
+       ]
+      ]
+     },
+     "stone": 0
+    }
+   ],
+   "rough": 6
+  }
+ },
+ "ideas": {
+  "bearers_fire": {
+   "yard": "oil_cart",
+   "group": "dead",
+   "body": "barrow_wight",
+   "frame": "shaft",
+   "boss": "barrow_king",
+   "faction": "restless_dead",
+   "kind": "barrow",
+   "culture": [
+    "steppe_riders",
+    620
+   ],
+   "lord": "bowls",
+   "choice": "rest",
+   "way_out": [
+    "hoist",
+    "[@interact] Climb out by the bearers' ropes",
+    "Ropes hang here from a slot in the roof. They go up to the daylight."
+   ],
+   "lesson": {
+    "family": "bearers_fires",
+    "n": 2,
+    "shut": 0,
+    "name": "Two bearers",
+    "intro": "Two bearers in lime on the wall, a small one and a tall one, and a cold bowl under each.",
+    "solved": "Somewhere under the floor a weight lets go.",
+    "clue": "The small one goes first."
+   },
+   "trial": {
+    "family": "bearers_fires",
+    "n": 4,
+    "shut": 0,
+    "name": "Four bearers",
+    "intro": "Four bearers over four bowls, and no two of them are of a height.",
+    "solved": "A bar slides in the door.",
+    "clue": "From the smallest to the tallest."
+   },
+   "mastery": {
+    "family": "bearers_fires",
+    "n": 4,
+    "shut": 2,
+    "name": "The bearers in the wind",
+    "intro": "Four bearers, and a wind that lies across two of the bowls.",
+    "solved": "No flame moves. The seal lets go.",
+    "clue": "From the smallest to the tallest, and out of the wind."
+   }
+  },
+  "pumps": {
+   "group": "wet",
+   "body": "smugglers",
+   "frame": "window",
+   "boss": "smuggler_queen",
+   "faction": "smugglers",
+   "kind": "smugglers_cove",
+   "culture": [
+    "",
+    210
+   ],
+   "lord": "quays",
+   "choice": "take_a_cut",
+   "way_out": [
+    "climb",
+    "[@interact] Climb the keeper's ladder",
+    "The keeper's ladder goes up here, to a grate with daylight in it."
+   ],
+   "lesson": {
+    "family": "sluice_pools",
+    "params": {
+     "caps": [
+      5,
+      3
+     ],
+     "inlets": [
+      0
+     ],
+     "outlets": [
+      1
+     ],
+     "sluices": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "goal_pool": 0,
+     "goal_level": 4
+    },
+    "start": [
+     0,
+     0
+    ],
+    "slot": "goal",
+    "name": "Two tanks",
+    "intro": "A large tank and a small one. A white line is cut in the large one, four hands up.",
+    "solved": "The float knocks, and the gate goes up.",
+    "clue": "A white line, four hands up."
+   },
+   "trial": {
+    "family": "water_channels",
+    "params": {
+     "w": 3,
+     "h": 2,
+     "src_row": 0,
+     "sink_row": 1,
+     "base": [
+      10,
+      12,
+      5,
+      3,
+      3,
+      10
+     ],
+     "rot_cells": [
+      1,
+      4,
+      5
+     ]
+    },
+    "start": [
+     1,
+     2,
+     1
+    ],
+    "slot": "goal",
+    "name": "The turned pipes",
+    "intro": "Pipes in a frame, and three of them have been turned out of the line.",
+    "solved": "The water finds the wheel, and the bridge comes round.",
+    "clue": "From the inlet to the wheel."
+   },
+   "mastery": {
+    "family": "sluice_pools",
+    "params": {
+     "caps": [
+      7,
+      4
+     ],
+     "inlets": [
+      0
+     ],
+     "outlets": [
+      1
+     ],
+     "sluices": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "goal_pool": 0,
+     "goal_level": 6
+    },
+    "start": [
+     0,
+     0
+    ],
+    "slot": "goal",
+    "name": "Her two tanks",
+    "intro": "A tank of seven hands and one of four, and the white line is at six.",
+    "solved": "The gate goes up under its own weight.",
+    "clue": "A white line, six hands up."
+   }
+  },
+  "undermining": {
+   "group": "rock",
+   "body": "cave_troll",
+   "frame": "rift",
+   "boss": "pillar_troll",
+   "faction": "goblins",
+   "kind": "mine",
+   "culture": [
+    "",
+    0
+   ],
+   "lord": "pillars",
+   "choice": "seal_it_in",
+   "way_out": [
+    "climb",
+    "[@interact] Climb out over the fallen roof",
+    "Daylight comes down over the heap. It can be climbed."
+   ],
+   "lesson": {
+    "family": "statue_push",
+    "params": {
+     "w": 5,
+     "h": 5,
+     "walls": [],
+     "plate": 14
+    },
+    "start": [
+     10,
+     12
+    ],
+    "slot": "goal",
+    "name": "The stone on the string",
+    "intro": "A squared stone, and a hollow in the floor that would take it. A rope runs from the hollow to the bridge.",
+    "solved": "The stone settles, the rope runs, and the bridge comes down.",
+    "clue": "The stone belongs in the hollow."
+   },
+   "trial": {
+    "family": "statue_push",
+    "params": {
+     "w": 5,
+     "h": 5,
+     "walls": [
+      6,
+      8,
+      16,
+      18
+     ],
+     "plate": 12
+    },
+    "start": [
+     2,
+     11
+    ],
+    "slot": "goal",
+    "name": "Four posts and a stone",
+    "intro": "Four posts hold the roof here, and the hollow is between them.",
+    "solved": "Something heavy lets go across the rift.",
+    "clue": "The stone belongs in the hollow between the posts."
+   },
+   "mastery": {
+    "family": "counterweight_scales",
+    "params": {
+     "masses": [
+      9,
+      7,
+      4,
+      2
+     ],
+     "target": 11
+    },
+    "start": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "slot": "goal",
+    "name": "What holds the bridge",
+    "intro": "The last bridge hangs on a beam, and the beam wants weight.",
+    "solved": "The beam comes level, and the bridge lies down.",
+    "clue": "Eleven stones' weight is cut in the beam."
+   },
+   "hung": {
+    "over": "across",
+    "by": "promise",
+    "bottom": 16,
+    "words": {
+     "far": "[@interact] Let the rope go. (Broken rock hangs over the far bank. Nobody is under it now.)",
+     "under": "[@interact] Let the rope go: it is under the rock!",
+     "hit": "The rock comes down on it. Nothing gets up.",
+     "miss": "The rock comes down on bare floor and rolls into the rift.",
+     "done": "The rope is slack. The rock is down."
+    }
+   }
+  }
+ },
+ "words": {
+  "prompts": {
+   "fire.out": "Strike a light to it",
+   "fire.torch": "Light it from your torch",
+   "sign": "Look at the bearers",
+   "lever.down": "Pull the shutter down"
+  },
+  "told": {
+   "gust": "The draught takes that flame as soon as it stands."
+  },
+  "bowls": {
+   "dark_s": 45,
+   "intro": "\"Who carries fire to me?\"",
+   "prompt": "[@interact] Kindle the bearer's bowl",
+   "early": "A smaller bearer is still dark.",
+   "lit": "",
+   "done": "The king throws his arm before his face.",
+   "glance": "The blade slides off him. The cold bowls flare.",
+   "waited": "The bowls take fire again by themselves."
+  },
+  "bearers_fire": {
+   "reason": "wight_rising",
+   "name": "the Lamplit Howe",
+   "title": "The Lamplit Howe",
+   "short": "A grave dug round a shaft. There was light in it every night since spring, and now there is none.",
+   "entrance": "A mound with its cap broken in. It is dark inside, and the air that comes out smells of lamp oil.",
+   "notice": "{near}: there was light in the old howe every night since spring, and now it has gone out. We would pay to know why.",
+   "rumours": [
+    "There was light in the howe every night since spring. Now it's gone out, and I don't like that any better.",
+    "They lit him down the shaft, the smallest bearer first."
+   ],
+   "journal_open": "There was light in the howe near {near} every night since spring, and now it has gone out.",
+   "journal_done": "Nothing walks in the howe near {near} any more.",
+   "journal_end_slain": "The king under the howe near {near} is cut down. The bowls in his hall have gone cold, and nobody has to light them again.",
+   "journal_end_rest": "He lies still, with the light of the four bowls on him.",
+   "keeper_look": "[@interact] Read what is scratched into the wall",
+   "keeper_wall": "One name, over and over, in three different hands: {given}.",
+   "keeper_oil": "About the oil for the howe.",
+   "history": [
+    "The riders of the steppe dug a shaft here and laid a king at the foot of it."
+   ],
+   "moment": "Far down the shaft something with a crown lifts its head to the light.",
+   "tell": "A breath of cold comes through this wall.",
+   "note": "Scratched in the lime: 'Behind the hoard, where the draught is. He would not leave them.'",
+   "floors": [
+    "the great shaft",
+    "the king's floor"
+   ]
+  },
+  "pumps": {
+   "reason": "smugglers",
+   "name": "the Low Drain",
+   "title": "The Low Drain",
+   "short": "The old town's great drain, and somebody has set its pumps to work again.",
+   "entrance": "A grate, forced, and a smell of tar and wet rope.",
+   "notice": "{near}: goods go in at the old drain by night and never come up again. The watch will pay.",
+   "rumours": [
+    "She fights with the tide, and she knows the hour."
+   ],
+   "journal_open": "Somebody works the pumps under {near}.",
+   "journal_done": "The pumps under {near} stand still.",
+   "history": [
+    "The drain was dug when the town was rich, and shut when it was not."
+   ],
+   "moment": "The water goes down off the stair, step by step.",
+   "tell": "The wall sweats here, and nowhere else.",
+   "note": "A tally in chalk: 'One box more than the book has. Behind the boat.'",
+   "floors": [
+    "the old drain",
+    "the pump floor"
+   ]
+  },
+  "undermining": {
+   "reason": "missing_party",
+   "name": "the Hanging Bridges",
+   "title": "The Hanging Bridges",
+   "short": "A rift in the hill, three bridges over it, and a roof that one of them down there should not have touched.",
+   "entrance": "A cave mouth with a prop in it, and boot marks going in.",
+   "notice": "{near}: four went into the rift to prop the roof. None came out. Something down there breaks props.",
+   "rumours": [
+    "He has no patience, and the roof stands on four pillars."
+   ],
+   "journal_open": "Four are missing in the rift near {near}.",
+   "journal_done": "The roof is down in the rift near {near}, and nobody else will go there.",
+   "history": [
+    "Miners from the village followed the rift down, and propped it as they went."
+   ],
+   "moment": "Something under the floor strikes stone, slowly, and dust falls from the roof at each blow.",
+   "tell": "Dust runs out of a crack here, as if somebody breathed behind it.",
+   "note": "On a prop, in charcoal: 'Good seam behind the store, west. Tell nobody.'",
+   "floors": [
+    "the three bridges",
+    "the hollow under them"
+   ]
+  }
+ }
+}

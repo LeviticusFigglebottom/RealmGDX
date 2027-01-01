@@ -384,6 +384,59 @@ func _run() -> void:
 	var bad_v := v.duplicate()
 	bad_v["view_cone_deg"] = 0.0
 	_pair("RL14", "in sight: ahead within hide_m; not behind, not far", sight_ok, RoadLifeView.in_sight(bad_v, eye, fwd, Vector3(10, 0, 40)))
+	# A party comes into being forty metres before him: it has no body in that frame nor in any later one until he looks away, and has it then.
+	# Planted: a party that was there when he came is seen at once.
+	var watched := RoadLifeView.new()
+	watched._v = v
+	var newcomer := {"sid": "new", "pos": Vector3(0, 0, 40), "people": 0}
+	var there := {"sid": "old", "pos": Vector3(5, 0, 40), "people": 0}
+	watched.update(0.1, [there], eye, fwd)
+	var stood := watched._bodies.has("old")
+	var seen := 0
+	for _i in 10:
+		watched.update(0.1, [there, newcomer], eye, fwd)
+		seen += 1 if watched._bodies.has("new") else 0
+	var waited := watched.waits("new")
+	watched.update(0.1, [there, newcomer], eye, -fwd)
+	_gate("RL14b", seen == 0 and waited and stood and watched._bodies.has("new") and not watched.waits("new"),
+		"who comes into being in plain sight waits for as long as he looks there", "seen in %d frames of 10, there when he came: %s, once he looked away: %s" % [seen, stood, watched._bodies.has("new")])
+	watched.free()
+	# Six stand there already, the cap. A seventh comes into being before him, then one of the six is gone: the seventh does not
+	# take the empty place under his eyes. (Until 31 December it did: left out by the cap it counted as known.)
+	var crowded := RoadLifeView.new()
+	crowded._v = v
+	var six: Array = []
+	for i in int(v["max_parties_drawn"]):
+		six.append({"sid": "s%d" % i, "pos": Vector3(float(i) * 3.0, 0, 40), "people": 0})
+	crowded.update(0.1, six, eye, fwd)
+	var seventh := {"sid": "seventh", "pos": Vector3(-6, 0, 50), "people": 0}
+	crowded.update(0.1, six + [seventh], eye, fwd)
+	var left := six.slice(1)
+	crowded.update(0.1, left + [seventh], eye, fwd)
+	(crowded._bodies as Dictionary).erase("s0")          # its ghost has walked off
+	var up := 0
+	for _i in 6:
+		crowded.update(0.1, left + [seventh], eye, fwd)
+		up += 1 if crowded._bodies.has("seventh") else 0
+	var held := crowded.waits("seventh")
+	crowded.update(0.1, left + [seventh], eye, -fwd)
+	_gate("RL14c", up == 0 and held and crowded._bodies.has("seventh"), "nor does one the caps had left out come up when a place is free",
+		"seen in %d frames of 6; once he looked away: %s" % [up, crowded._bodies.has("seventh")])
+	# He is carried to another place where six others are: they stand there at once, though the caps were full of the first six.
+	var there2: Array = []
+	for i in int(v["max_parties_drawn"]):
+		there2.append({"sid": "t%d" % i, "pos": Vector3(1000.0 + float(i) * 3.0, 0, 40), "people": 0})
+	crowded.arrive()
+	crowded.update(0.1, there2, Vector3(1000, 0, 0), fwd)
+	_gate("RL14d", there2.all(func(q: Dictionary) -> bool: return crowded._bodies.has(q["sid"]) and not crowded.waits(q["sid"])),
+		"who is there where he comes to is seen at once", str(crowded._bodies.keys()))
+	var untold := RoadLifeView.new()
+	untold._v = v
+	untold.update(0.1, six, eye, fwd)
+	untold.update(0.1, there2, Vector3(1000, 0, 0), fwd)
+	_gate("RL14dp", there2.any(func(q: Dictionary) -> bool: return untold.waits(q["sid"])), "planted fault caught: an arrival nobody tells the view of leaves them unseen")
+	untold.free()
+	crowded.free()
 	var many: Array = []
 	for i in 30:
 		many.append({"sid": "p%d" % i, "pos": Vector3(float(i), 0, 10), "people": 3, "animals": 4, "rides": i % 5 == 0})

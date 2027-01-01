@@ -17,6 +17,7 @@ extends SceneTree
 const SLOT := 1
 const STYLES := ["parry", "dodge", "guard"]
 static var shift := 0
+static var _nth := 0
 
 var _passed := 0
 var _failed := 0
@@ -108,7 +109,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	var reader := style != "stranger"
 	var w0 := Time.get_ticks_msec()
 	var plan := plan0.duplicate(true)
-	plan.site_id = "%s_%s" % [String(plan0.site_id), style]
+	_nth += 1                                   # a place of its own each time: the save remembers who was slain and how far a fight had come
+	plan.site_id = "%s_%s_%d" % [String(plan0.site_id), style, _nth]
 	world.set_sites([{site_id = plan.site_id, plan = plan, slot = SLOT}])
 	var c := cfg.duplicate(true)
 	var D: Dictionary = cfg.get("duels", {})
@@ -117,6 +119,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	(c.skills as Dictionary)["duel"] = sk
 	var bot := DelveBot.new(world, String(plan.site_id), "duel", c, {}, seed_v)
 	bot._spawn_hero()
+	if sk.has("draughts"):
+		bot.kit = {"healing_draught": int(sk.draughts)}
 	var lv := int(DbBossBook.boss_pack(plan).get("level", 0))
 	var out := {won = false, seconds = 0.0, hp = 0.0, phase = 0, phases = 0, sigs = {}, rooms = {}, ends = 0, ended = "no_level", weapon = bot._arch()}
 	# the level is prepared once a boss (the workers do it) and stands anew for each duel
@@ -138,7 +142,32 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		out.ended = "no_boss"
 		bot._teardown()
 		return out
-	if reader:
+	# what he saw and what it left open, blow by blow, off the fight itself: how long each stroke stood on the body before it
+	# landed (a false one: since it turned), and how long the lord then stood open
+	var seen := {turned = -1.0, tells = [], opens = [], results = {}}
+	bl.cue.connect(func(k: String, _s: String, _v: String) -> void:
+		if k.begins_with("tell_") or k.begins_with("stroke_"):
+			seen.turned = bl.best.sim_time)
+	bl.best.enemy_attack_resolved.connect(func(info: Dictionary) -> void:
+		var r := bl.boss_rec()
+		if r.is_empty() or String(info.get("attacker_id", "")) != bl.boss_id:
+			return
+		var from := maxf(float(r.get("windup_at", 0.0)), float(seen.turned))
+		(seen.tells as Array).append([String(r.get("tell", "")), snappedf(bl.best.sim_time - from, 0.01)])
+		var res := String(info.get("result", ""))
+		seen.results[res] = int((seen.results as Dictionary).get(res, 0)) + 1
+		(seen.opens as Array).append([res, snappedf(float(r.reel_t), 0.01)]))
+	seen["deeds"] = []                            # what he did beside his strokes, and when
+	bl.cue.connect(func(k: String, _s: String, _v: String) -> void:
+		if k in ["gives_ground", "goes_back", "charge", "roof_down", "wall"] or k.begins_with("piece_"):
+			(seen.deeds as Array).append("%s@%.0f" % [k, bot.t - float(seen.get("t0", bot.t))]))
+	seen["phases"] = {}                          # when each phase began (the first at 0)
+	bl.cue.connect(func(_k: String, _s: String, _v: String) -> void:
+		var ph := str(bl.fight.phase)
+		if not (seen.phases as Dictionary).has(ph):
+			seen.phases[ph] = snappedf(bot.t - float(seen.get("t0", bot.t)), 0.1))
+	out["seen"] = seen
+	if reader and bool(sk.get("learns", true)):
 		var src := String(((bl.card.def as Dictionary).weakness as Dictionary).from[0])
 		world.session.submit_sim_command(bot.pslot, &"site_dungeon_progress", {site_id = String(plan.site_id), action = "boss_learn", arg = src})
 	# he stands in the boss's room, some way from it
@@ -160,10 +189,17 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		out["gaze"] = _three_gazes(bot, bl)
 		bot._teardown()
 		return out
+	if bl.event is LordRoost:                    # it is not there yet: he goes to the middle, and does not put it back
+		bot.hero.global_position = bl._centre_world()
+		for _i in 600:
+			bot._tick(0.05)
+			if (bl.event as LordRoost).mode == "ground":
+				break
 	bot._force_id = bl.boss_id
 	var w1 := Time.get_ticks_msec()
 	var t0 := bot.t
-	for _round in 12:
+	seen["t0"] = t0
+	for _round in (80 if bl.event != null else 12):          # (one that flies breaks the fight off again and again)
 		if bot.hero.is_down() or bl.finished:
 			break
 		bot._ignored.clear()
@@ -171,6 +207,11 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		var dt := float((cfg.get("pace", {}) as Dictionary).get("fight_dt", 0.05))
 		var walk_until := bot.t + 20.0
 		while bot._foes().is_empty() and not bl.finished and not bot.hero.is_down() and bot.t < walk_until:
+			if bl.event is LordRoost and (bl.event as LordRoost).mode != "ground":      # it is in the air
+				if not bot._hides(dt) and bot._burning_underfoot():
+					bot._boss_moves(dt)
+				bot._tick(dt)
+				continue
 			if not bot._close_in(bl.best.cell_to_world(bl.boss_rec().cell), float((cfg.pace as Dictionary).get("walk_mps", 2.6)) * 1.6 * dt):
 				break
 			bot._tick(dt)
@@ -201,6 +242,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out["hero"] = bot._frac()
 	out["used"] = int(bot.out.supplies_used)
 	out["turned"] = bl.turned_n
+	if bl.event != null:
+		out["hall"] = bl.event.pieces.state.duplicate()
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":

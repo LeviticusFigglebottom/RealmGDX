@@ -8,8 +8,8 @@ extends SceneTree
 ##   TM02 WAIT_HOUR   "Wait an hour" moves the clock the player sees one hour, and the Chronicle with it
 ##   TM03 ASK_DAY     E on "Rest at the Tavern" by day asks on a card and sleeps nobody: no room by day, the clock and
 ##                    the purse do not move (QA: E slept 8 h at 07:00 and by day, no question)
-##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to 18:00, the card left standing for
-##                    20 of the sky's minutes before the button (the length was counted when it opened: 18:20)
+##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to dusk, by the sun of that day (DayLight), the card left standing for
+##                    20 of the sky's minutes before the button (the length was counted when it opened: 20 minutes late)
 ##   TM05 ASK_NIGHT   by night E asks first: the card offers the room, nothing happens before the click
 ##   TM06 SLEEP       the click sleeps until first light: 07:00 the next day, the room's rate paid once
 ##   TM07 ONE_NIGHT   at 07:00 after the night the Flagon lets no room (one sleep a night)
@@ -112,6 +112,7 @@ func hud_prompt() -> String:
 # ------------------------------------------------------------------ hands (QA's)
 
 func key(kc: Key, hold_frames := 1) -> void:
+	await LJ.read_first(self, v)
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = kc
@@ -174,9 +175,17 @@ func go(to: Vector3, stop := 0.8) -> String:
 	return "keys+step"
 
 
+## What the HUD says where the night is asked for.
+func _bed_words() -> String:
+	return preload("res://ui/kit/screen_words.gd").w("valley.hall.prompt_bed") if FlagonDoor.of(v).own_hall() else "Rest"
+
+
 ## To the Flagon's forecourt as QA's sleep_flagon goes, but where the HUD offers the rest (two steps out from its door,
 ## inside the prompt's 3 m), looking away from the door.
+## In a journey of the town's own hall: in by the door, and to the bar's end, where the bed is asked for.
 func to_flagon() -> String:
+	if FlagonDoor.of(v).own_hall():
+		return "bar" if await LJ.stand_for_rest(self, v) else "no bar"
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -233,7 +242,7 @@ func _run() -> void:
 	ids = card_ids()
 	var t_card := Time.get_ticks_msec()
 	_ok("TM03", "E on '%s' by day asks on a card and sleeps nobody" % hp,
-		hp.contains("Rest") and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
+		hp.contains(_bed_words()) and not ids.is_empty() and not ids.has("sleep") and ids.has("wait_dusk") and tick() - t0 <= 2 and purse() == p0 and rests() == r0,
 		"via %s, %s, card %s, clock +%d, purse %+d, rests %+d" % [via, hm(tick()), str(ids), tick() - t0, purse() - p0, rests() - r0])
 
 	# TM04: sit until dusk, the card left standing for 20 of the sky's minutes first.
@@ -245,7 +254,9 @@ func _run() -> void:
 		await press_card("wait_dusk")
 	await close_all()
 	var m := posmod(tick(), 1440)
-	_ok("TM04", "'until dusk' brings the clock to 18:00, however long the card stood", stood >= 20 and m >= 18 * 60 and m <= 18 * 60 + 2, "%s, the card stood %d minutes" % [hm(tick()), stood])
+	var dusk := ValleyRest.dusk_minute()
+	_ok("TM04", "'until dusk' brings the clock to that day's dusk (%s), however long the card stood" % ValleyRest.clock_text(dusk), stood >= 20 and not is_nan(DayLight.today) and m >= dusk and m <= dusk + 2,
+		"%s, the card stood %d minutes" % [hm(tick()), stood])
 
 	# TM05/TM06: by night E asks, and the click sleeps to first light.
 	await to_flagon()
@@ -285,6 +296,8 @@ func _run() -> void:
 		await press_card(wid)
 		await close_all()
 	for _h in 5:
+		if posmod(tick(), 1440) > 22 * 60 + 5:           # (dusk was later than 18:00: fewer hours are left)
+			break
 		await key(KEY_N)
 		await press_card("wait_hour")
 		await close_all()
@@ -296,7 +309,7 @@ func _run() -> void:
 	await _frames(3)
 	await to_flagon()
 	t0 = tick()
-	if not hud_prompt().to_lower().contains("rest at the tavern"):      # somebody stands in the way: a player waits for the words
+	if not hud_prompt().contains(_bed_words()):      # somebody stands in the way: a player waits for the words
 		await LJ.stand_for_rest(self, v)
 		t0 = tick()
 	var c_before := chron()
@@ -307,9 +320,11 @@ func _run() -> void:
 		var to_wake := posmod(7 * 60 - sky, 1440)
 		plant_target = c_before - posmod(c_before, 1440) + sky + to_wake   # the old sleep_until_morning arithmetic
 	p0 = purse()
+	var asked := hud_prompt()
+	var who_had := str(v.interact_target().get("id", "nothing"))
 	await key(KEY_E)
 	await _frames(8)
-	var at_door := "HUD '%s', card %s" % [hud_prompt(), str(card_ids())]
+	var at_door := "before the key '%s' (%s), after it '%s', card %s" % [asked, who_had, hud_prompt(), str(card_ids())]
 	if card_ids().has("sleep"):
 		await press_card("sleep")
 	await _frames(10)

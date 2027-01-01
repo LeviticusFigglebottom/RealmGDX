@@ -243,6 +243,20 @@ func _run() -> void:
 	_gate("SE5b", String(e3.run_of(0, "fixture_orphan")["state"]) == "done" and String(e3.run_of(0, "fixture_orphan")["ending"]) == "one",
 		"a dead no_recast role ends the line in its orphan ending", e3.run_of(0, "fixture_orphan").get("ending", ""))
 
+	_gate("SE5c", int(e3.run_of(0, "fixture_orphan").get("untold", 0)) == 1 and not e3.untold(0).is_empty(), "what the world ended while he was elsewhere waits to be told to him")
+	var told: Array = []
+	for planted: bool in [false, true]:
+		StoryEngine.planted_untold_end = planted
+		var e5 := StoryEngine.new()
+		e5.join(0)
+		e5.advance(snap)
+		var ft := {"line": "war", "state": "active", "stage": "camp", "cast": e5.cast_line(snap, "war"), "vars": {}, "started": e5.day, "stage_day": e5.day, "clock_due": -1, "history": [], "ending": "", "notes": [], "world": {}, "seen": e5.day}
+		e5.runs(0)["war"] = ft
+		e5._answer(snap, 0, ft, StoryEngine.line("war"), "town_fallen", e5.day)
+		told.append([ft["state"], int(ft.get("untold", 0)), StoryEngine.last_note(ft)])
+	StoryEngine.planted_untold_end = false
+	_gate("SE5c", told[0][0] == "done" and told[0][1] == 1 and String(told[0][2]).contains("fell") and told[1][1] == 0, "the town falls while he is with the levy: he is told so; planted: over without a word", told)
+
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()
 	e4.join(0)

@@ -2,6 +2,8 @@ extends RefCounted
 ## The oars. By day the drum brings nothing; beaten too quickly the oars foul. At nine even beats she goes; whoever looks straight ahead runs into
 ## the hunters' tent and stands in the snow. Broken off by a load it begins again. Steered past the tent she comes to the open water.
 const END := "went"
+const END_2 := "home"
+const PICK_2 := {"went": "home"}
 const HOUR := 14.0
 const FIRST := "oar"
 const WAY := [[0.0, 8.6], [0.0, 4.5], [0.0, 1.0], [0.0, -1.5]]      # up the drift to the gap in her rail
@@ -118,6 +120,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await p.frames(12)
 	t._gate("FS9", m._there and "went" in p.card_ids(), "steered past the tent she comes to the open water, and they ask him", "%.0f m of %.0f" % [m._along(m._at), m._way_m])
 	await p.press_card("went")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:

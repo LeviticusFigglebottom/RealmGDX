@@ -274,3 +274,22 @@ func _horse_answers() -> void:
 			"%.1f from %.1f m/s, %.1f degrees away from it" % [st.hb.speed, v0, rad_to_deg(st.hb.heading - h0)])
 		st.free_all()
 		await process_frame
+	for has: bool in [true, false]:              # standing, the whole of her shows it. Planted: a horse without the clip stands as if nothing were
+		var st := _stage("arming_sword")
+		st.run(0.5)
+		var clip: Variant = st.hb.rig.motion.clips["hurt"]
+		if not has:
+			st.hb.rig.motion.clips.erase("hurt")
+		var head := st.hb.rig.on_bone("head", Vector3.ZERO)
+		st.rider.receive_hit(_from(st, -PI * 0.5))
+		var shows := st.hb.rig.clip() == "hurt"
+		var most := 0.0
+		for i in 12:
+			st.step()
+			most = maxf(most, st.hb.rig.on_bone("head", Vector3.ZERO).distance_to(head))
+		_ok("HORSE", "%sstruck as she stands she throws up her head" % ("" if has else "planted, without the clip: not "), shows == has, "%.2f m" % most)
+		st.run(1.5)
+		_ok("HORSE", "and stands quietly again", st.hb.rig.clip() != "hurt", st.hb.rig.clip())
+		st.hb.rig.motion.clips["hurt"] = clip
+		st.free_all()
+		await process_frame

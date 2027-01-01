@@ -178,7 +178,7 @@ static func _resolve_gore(raw: Variant) -> StringName:
 ## Deterministic time-of-day solidity gate for `mirage_shrine`.
 ## Solid ONLY in the hour after dawn [06:00, 07:00) and the hour before dusk [18:00, 19:00).
 static func mirage_phase_for_hour(hour_of_day: float) -> Dictionary:
-	var h := fposmod(hour_of_day, 24.0) if is_finite(hour_of_day) else 12.0
+	var h := DayLight.sun_hour(hour_of_day) if is_finite(hour_of_day) else 12.0
 	if h >= MIRAGE_DAWN_START and h < MIRAGE_DAWN_END:
 		return {
 			"hour": h,

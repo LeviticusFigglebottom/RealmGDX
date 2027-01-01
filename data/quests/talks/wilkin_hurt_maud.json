@@ -1,0 +1,48 @@
+{
+ "id": "wilkin_hurt_maud",
+ "who": "maud_harrow",
+ "owner": "wilkin",
+ "starts_when": [
+  "badly_hurt == true",
+  "hurt_told == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "say": "Sit down before you fall down. You're bleeding on my yard.",
+     "feel": "worried"
+    },
+    {
+     "say": "{healer} has bandages, and the Flagon has a bed. The boy is no better off with two of you lying up there.",
+     "feel": "worried"
+    }
+   ],
+   "rows": [
+    {
+     "id": "will",
+     "say": "I'll have it seen to first.",
+     "ends": true,
+     "answer": [
+      "Good. Then go back up there."
+     ]
+    },
+    {
+     "id": "worse",
+     "say": "It looks worse than it is.",
+     "ends": true,
+     "answer": [
+      {
+       "say": "It never does. Have it seen to.",
+       "feel": "stern"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

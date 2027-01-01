@@ -71,6 +71,12 @@ static func _chamfer(d: PackedFloat32Array, side: int, rows: int, carry: PackedF
 				carry[k] = carry[from]
 
 
+## Whether this piece of the lattice lies by the home valley's falls.
+static func _by_cliff(f: VoxelTerrainField, li0: int, lj0: int, side: int, rows: int) -> bool:
+	var at := Rect2(float(li0 - G) * 0.5 + f.x0, float(lj0 - G) * 0.5 + f.z0, float(side) * 0.5, float(rows) * 0.5)
+	return at.intersects(Rect2(VoxelTerrainField.CLIFF_C - VoxelTerrainField.CLIFF_HALF, VoxelTerrainField.CLIFF_HALF * 2.0))
+
+
 ## The skin over the steps, at the lattice's corners ((side + 1) x (rows + 1), corner k is cell k's low corner):
 ## [height or NONE, cover 0..1, the water's level there]. Every corner is at or over the ground of the 16 cells round it; from
 ## each it falls away at a slope of its own, so a lip of turf runs out into the water as a bank.
@@ -170,6 +176,22 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 						m += 1
 				if m > 0:
 					s[c] = maxf(h[c], lerpf(was[c], sum / float(m), 0.6))
+	# Beside the falls' rock the turf thins out in tongues: it ended everywhere so far from the stone, in one straight cut down the bank.
+	var by_rock := PackedFloat32Array()    # metres to it
+	if f.land_rev >= VoxelTerrainField.SPRAY_REV and VoxelTerrainField.grown_cliff and bare.is_valid() and _by_cliff(f, li0, lj0, side, rows):
+		by_rock.resize(n)
+		for c in n:
+			by_rock[c] = 0.0 if shut[c] == 1 else 99.0
+		for back in 2:
+			for a in n:
+				var c := a if back == 0 else n - 1 - a
+				var i := c % cw
+				var j := c / cw
+				var sg := -1 if back == 0 else 1
+				if i + sg >= 0 and i + sg < cw:
+					by_rock[c] = minf(by_rock[c], by_rock[c + sg] + 0.5)
+				if j + sg >= 0 and j + sg <= rows:
+					by_rock[c] = minf(by_rock[c], by_rock[c + sg * cw] + 0.5)
 	var cover := PackedFloat32Array()
 	cover.resize(n)
 	for c in n:
@@ -191,6 +213,9 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 		# It ends where it lies flat on the turf; over a step by the water it is whole, or the step's dark face shows through.
 		var hides := smoothstep(0.05, 0.2, s[c] - low[c]) * (1.0 - smoothstep(3.0, 5.0, far[c]))
 		cover[c] = maxf(1.0 - smoothstep(0.28, 0.68, over + ragged), hides) * smoothstep(-1.5, -0.7, over)
+		if not by_rock.is_empty() and by_rock[c] < 4.0:
+			var tongue := 0.3 + 2.6 * ValleyLandscapeBuilder._vnoise(x * 0.8 + 5.0, z * 0.8 - 3.0, 6179)
+			cover[c] *= smoothstep(tongue - 0.6, tongue + 0.6, by_rock[c])
 	# A corner that is covered with bare rock on all sides but one drew a torn triangle of turf by itself on the edge of the stone.
 	var laid := cover.duplicate()
 	for j in range(1, rows):

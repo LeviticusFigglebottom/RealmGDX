@@ -1,13 +1,13 @@
 extends "res://scenes/valley/n/tests/test_n_known_e2e.gd"
 ## Lane N: courting, wedding and marriage in a village of the country, by keys (docs/cloud/n/reach/country_family.md). From New Journey; he is set
 ## down beside whom he looks for (code), the days go by (code: a night is test_n_time_e2e's); E, the talk's rows, the card's buttons, F5, F9 are his.
-##   CW1 FIRST    nobody is to be courted in the first talk; from the second on somebody free is, and no husband or wife is
+##   CW1 FIRST    nobody is to be courted in the first talk nor the second; once they know each other somebody free is, and no husband or wife is
 ##   CW2 COURT    a walk and a gift a day, once each; after some days the question may be asked, and is answered
 ##   CW3 WED      the next morning before all the village: the prompt names the place, the card, the vows; the one store knows them as wed
 ##   CW4 KEPT     after F5 and F9 the talk with husband or wife has "Our family"; nobody else is to be courted
 ##   CW5 CHILD    in the days after a child is born to them, or taken in where husband or wife is old
 ##   CW6 HOUSE    he buys the empty house of that village at its door: husband or wife lives there now, goes in there by night, keeps their work,
-##                and meets him at the door; the town is told once
+##                and stands in its room when he comes in; the town is told once
 ##   CW7 KEPT     the same after F5 and F9
 ##   CW8 SEIZED   the house shut for upkeep: they sleep in the old house again; paid, and they are back (the notice of the bailiff is set by code)
 ## Planted: N_COUNTRY_PLANT=stays (husband or wife stays where they were): CW6 to CW8 red.
@@ -119,6 +119,7 @@ func _play() -> void:
 	var wrong := PackedStringArray()
 	var love := ""
 	var not_looking := 0
+	var second := 0
 	await hour_to(10.0)
 	var tried := 0
 	for a: SettlementCrowd.Agent in tw.agents:
@@ -133,6 +134,10 @@ func _play() -> void:
 			at_first.append(a.name)
 		if not await speak(a.key):
 			continue
+		second += int(rows().has("family:court"))
+		for _t in (5 if free else 2):         # once they know each other a little, not at the second talk (who is wed: three talks will do)
+			if rows().has("family:court") or not await speak(a.key):
+				break
 		var offered := rows().has("family:court")
 		var hh: Dictionary = (tw.cast["households"] as Array).filter(func(h: Dictionary) -> bool: return String(h["id"]) == String(a.r["household"]))[0]
 		var is_wed := (hh["members"] as Array).find(a.key) < 2 and not bool(a.r.get("lodger", false))
@@ -148,7 +153,7 @@ func _play() -> void:
 				not_looking += 1
 			else:
 				love = a.key
-	_ok("CW1", love != "" and tried > 0 and at_first.is_empty() and wrong.is_empty(), "not in the first talk; then somebody free is to be courted, and no husband or wife", "%s; %d not looking; at first: %s; wed: %s" % [love, not_looking, ", ".join(at_first), ", ".join(wrong)])
+	_ok("CW1", love != "" and tried > 0 and at_first.is_empty() and second == 0 and wrong.is_empty(), "not in the first talk; then somebody free is to be courted, and no husband or wife", "%s; %d not looking; at the second talk %d; at first: %s; wed: %s" % [love, not_looking, second, ", ".join(at_first), ", ".join(wrong)])
 	if love == "":
 		return
 	var days := 0
@@ -273,10 +278,33 @@ func _own_house(slot: int, key: String) -> void:
 	await hour_to(22.5)                                  # they walk home to it on their own feet, or are in already
 	await D.frames(240)
 	var w := SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
-	var card := await home_door(h)
-	var name := String((vf.state(slot)["spouse"] as Dictionary)["name"])
-	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and card.contains(name) and card.contains("meets you at the door") and tells == 1,
-		"by night they are in it, and meet him at the door; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, card.left(200)]))
+	var on_way := str(w)
+	var late := 0                                        # they may still be on the way at half past ten: how long is told, and a minute of ours is the end of it
+	while not bool(w.get("indoors", false)) and late < 60:
+		await D.frames(60)
+		late += 1
+		w = SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
+	# The house has a room now (reach/wishes.md): the key at its door is the way in, and whoever lives there stands within (before: a card at the door).
+	var room := (ValleyLife.of(v).provider("property") as ValleyHomesLife).room
+	var f := {}
+	for _i in 900:
+		f = room.frame(v, String(h["site"]))
+		if not f.is_empty():
+			break
+		await physics_frame
+	var within := false
+	for _t in 5:
+		await shut()
+		await D.run_to((f.get("door", h["door"]) as Vector3) + (h["out"] as Vector3) * 0.9, h["door"], 0.3)
+		await D.frames(20)
+		await D.press(&"interact")
+		await D.frames(60)
+		var at := SettlementTalk.crowd_of(v).agent(key)
+		within = not f.is_empty() and ValleyHouseRoom.in_house(f, v.player_actor.global_position) and at != null and ValleyHouseRoom.in_house(f, at.pos)
+		if within:
+			break
+	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and within and tells == 1,
+		"by night they are in it, and stand in its room when he comes in; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, within, "in after %d s more, till %.2f h; first %s" % [late, TownLife.hour_of(v), on_way]]))
 	var same := ValleyWeave.find(v).get_instance_id()
 	await reload()
 	vf = ValleyFamily.of(v)

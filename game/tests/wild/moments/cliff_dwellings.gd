@@ -1,6 +1,8 @@
 extends RefCounted
 ## A stranger's hand is cold; the one he met by the first door is warm, four times; then a ladder comes down, and he climbs it.
 const END := "down"
+const END_2 := "up"
+const PICK_2 := {"down": "up"}
 const FIRST := "h0_0"
 
 
@@ -66,6 +68,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		t._gate("CD3", m.me().y > m.head_at.y - 0.3, "he goes up it on his own hands and feet", "%.2f m over its foot, the edge is at %.2f" % [m.me().y - m.foot_at.y, m.head_at.y - m.foot_at.y])
 	await t.do(p, m, "last", 12.0)
 	await p.press_card("down")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:

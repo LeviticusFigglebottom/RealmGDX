@@ -34,6 +34,8 @@ func _sc() -> StationCraft:
 func _row(id: String) -> Dictionary:
 	for ch: Dictionary in p.read_card().get("choices", []):
 		if String(ch.id).begins_with(id):
+			var text := String(ch.text)                  # the card numbers its rows by their key ("3. Order ..."): that number is no price
+			ch["text"] = text.get_slice(". ", 1) if text.get_slice(". ", 0).is_valid_int() else text
 			return ch
 	return {}
 

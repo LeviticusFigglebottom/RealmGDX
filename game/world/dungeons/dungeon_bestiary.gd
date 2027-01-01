@@ -21,6 +21,8 @@ signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
 signal notice_hint(text: String)                      # said just before the same line comes by `notice`: what can be seen of a place, not what happens
+signal notice_sign(text: String, lands_s: float)      # cloud DB: said just before the same line comes by `notice`: it is a blow's sign or a roof's, and worth nothing once `lands_s` have gone by
+signal notice_alone(text: String)      # cloud DB: a lord falls: that is all there is to read just now
 signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
@@ -28,6 +30,7 @@ signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
 const LordFireT := preload("res://creatures/lord_fire.gd")
+const LordWounds := preload("res://creatures/lord_wounds.gd")
 const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
@@ -151,6 +154,7 @@ var delve: Dictionary = {}
 ## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
 ## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
 var guests: Array = []
+var took := {}                          # what each part of setup took, in microseconds (ValleySiteDungeons.step_ms)
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -192,14 +196,21 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 			if _walls.get_voxel(mid.x, mid.y, mid.z) != 0:
 				paths.shut_door(String(bk.id), lo, hi)
 	add_to_group(PROJECTILE_GROUP)
+	var at := [Time.get_ticks_usec()]
+	var lap := func(what: String) -> void:
+		took[what] = Time.get_ticks_usec() - int(at[0])
+		at[0] = Time.get_ticks_usec()
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
+	lap.call("arenas")
 	_ledge = RoostBeast.ledge_of(built)
 	_spawn_occupants()
 	_put_to_bed(built)
+	lap.call("bodies")
 	_vol = null
 	if build_visuals:
 		_build_visuals(pal)
+	lap.call("looks")
 	return summary()
 
 
@@ -378,6 +389,8 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 const WAY_ROUND := 1.6
 
 func _knows_of(rec: Dictionary, row: Dictionary, hero_w: Vector3) -> bool:
+	if rec.has("sense") and not bool(rec.get("lurk", false)):
+		return SiteSense.knows(self, rec, row, hero_w)
 	var hero := world_to_cell(hero_w)
 	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or not wall_between(Vector3(rec.cell), hero):
 		return true
@@ -406,6 +419,8 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 	var q := _nearest_quarry(rec, rows)
 	if q.is_empty() or bool(rec.get("lurk", false)) or paths.graph.get_point_count() == 0:
 		return false
+	if rec.has("sense") and SiteSense.lost(self, rec, q, rows):
+		return true
 	var hero := world_to_cell((q.actor as RigActor).global_position)
 	if wall_between(Vector3(rec.cell), hero):
 		var w := _way_to(rec, hero)
@@ -586,6 +601,9 @@ const LOOK_UP_S := 0.35
 const HURRY := 1.6               # a body that hunts him round a corner goes at a run ...
 const HURRY_M := 3.0             # ... until this near, by the way it takes
 
+const TO_AND_FRO := 16.0           # cells walked and the next place of the way no nearer: it does not get there as wide as it is
+static var planted_to_and_fro := false      # (test: sliding along the wall is walking, however long it goes on)
+
 ## One step along a way (`w` as _way_to makes it) at `mps`. False when it stands where the way ends, or cannot go on.
 func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var pts: PackedVector3Array = w.way
@@ -594,6 +612,32 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var at := me
 	if not pts.is_empty():
 		w.i = paths.ahead(at, pts, int(w.i), _wide(rec))
+	# A corner narrower than itself turns every step it takes aside, now to the left and now to the right: it walks and gets nowhere
+	# (a troll that owed his charge stood so for twenty seconds before the man). Then it squeezes by, as far as the next place.
+	var squeezes := false
+	if _wide(rec) > DungeonPaths.TIGHT and not pts.is_empty() and not planted_to_and_fro:
+		var off := Vector2(pts[int(w.i)].x - at.x, pts[int(w.i)].z - at.z).length()
+		if int(w.get("near_i", -1)) != int(w.i) or off < float(w.near_d) - 0.5:
+			if int(w.get("near_i", -1)) != int(w.i) and int(w.get("anew", 0)) < 4 or float(w.get("fro", 0.0)) <= TO_AND_FRO:
+				w["fro"] = 0.0
+			elif int(w.get("near_i", -1)) != int(w.i):
+				w["fro"] = TO_AND_FRO + 0.1
+			w["near_i"] = int(w.i)
+			w["near_d"] = off
+		else:
+			w["fro"] = float(w.fro) + left
+			if float(w.fro) > TO_AND_FRO * 2.0 and int(w.get("anew", 0)) < 8:
+				# squeezing did not do it either: the place he makes for is no longer one he can go straight to. He looks for the way
+				# again from where he has come to, and in the end for one a man would take
+				w["anew"] = int(w.get("anew", 0)) + 1
+				var again := paths.way(at, pts[-1], _wide(rec) if int(w.anew) < 4 else DungeonPaths.TIGHT)
+				if not again.is_empty():
+					w["way"] = again
+					w["i"] = 0
+					w["near_i"] = -1
+					w["fro"] = TO_AND_FRO + 0.1 if int(w.anew) >= 4 else 0.0
+					pts = again
+		squeezes = float(w.fro) > TO_AND_FRO
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
 			w.i = paths.ahead(at, pts, int(w.i) + 1, _wide(rec))
@@ -602,7 +646,7 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		if to.length() < 0.5:
 			break
 		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
-		var next := _move_clamped(rec, at, at + step)
+		var next := _move_clamped(rec, at, at + step) if not squeezes else at
 		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
 			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
 			rec["room_c"] = DungeonPaths.TIGHT
@@ -1046,7 +1090,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 		t = EncounterTuning.kind(String(ai.species_data.get("archetype_id", "")))
 		if t.is_empty():
 			return
-		rec.pace = maxf(0.1, float(t.get("pace_mps", AI_WALK_MPS)) / AI_WALK_MPS)
+	if t.has("pace_mps"):
+		rec.pace = maxf(0.1, float(t.pace_mps) / AI_WALK_MPS)
 	if t.has("windup_s"):
 		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
 	rec.recover_s = float(t.get("recover_s", rec.recover_s))
@@ -1069,6 +1114,8 @@ func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
 	if bool(_rec.get("abed", false)):
 		return RoostBeast.WAKES_M
 	var base := float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	if _rec.has("sense"):                            # cloud DB: a place with senses (SiteSense)
+		base = SiteSense.wake(self, _rec, _row, base)
 	return PostHold.wake(self, _rec, _row, base) if _rec.has("asleep") or _rec.has("unaware") or _rec.has("post") else base   # cloud DB: a sleeper, a back turned
 
 
@@ -1262,7 +1309,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 ## skip it and no lock marker is drawn on it) until it drops; then the row, and the marker, follow its body.
 ## Its drop wind-up is still telegraphed: `telegraph_valid` is true while any live body winds up (see
 ## telegraph_shown), and a lurking row's `feet` are on the ground under it, where the ring is drawn.
-func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
+func get_lock_on_candidates(slot: int = 0, _lockable_only := true) -> Array:
 	var out: Array = []
 	for rec: Dictionary in occupants:
 		var ai: MonsterAI = rec.ai
@@ -1286,7 +1333,9 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"fallen": not bool(rec.alive),
 			"lurking": lurking,
 			"leaping": float(rec.get("leap_t", -1.0)) >= 0.0,
+			"unhurt": bool(rec.get("unhurt", false)),
 			"telegraph_valid": bool(rec.alive) and winding,
+			"mark": int(rec.get("mark_off", -1)) != slot,       # a lord's stroke this player has learnt, or wants no hints of (BossLessons)
 			"kind": String(rec.species),
 			"name": String(rec.display_name),
 			"hp": ai.hp,
@@ -1319,6 +1368,11 @@ static func telegraph_shown(row: Dictionary) -> bool:
 	return (bool(row.get("valid", false)) or bool(row.get("telegraph_valid", false))) and String(row.get("state", "")) == "windup"
 
 
+## Whether the arc of that wind-up is drawn over his head for the player who asked for the row; its sound comes either way.
+static func mark_shown(row: Dictionary) -> bool:
+	return telegraph_shown(row) and bool(row.get("mark", true))
+
+
 func _height_of(rec: Dictionary) -> float:
 	if float(rec.get("height_m", 0.0)) > 0.0:
 		return float(rec.height_m) * (0.4 if bool(rec.get("abed", false)) else 1.0)      # (it lies)
@@ -1332,6 +1386,15 @@ func blood_of(target_id: String) -> Dictionary:
 			var who := rec.get("person") as PersonFoe
 			return {"species": String(rec.species), "rig": who.rig if who != null and who.shown else null, "record": rec}
 	return {}
+
+
+## A blade has opened occupant `target_id` at `at` (the hall's metres), going `dir`, its edge along `swing`: a lord shows it there (LordWounds).
+func cut_at(target_id: String, at: Vector3, dir: Vector3, swing: Vector3, share: float) -> void:
+	for rec: Dictionary in occupants:
+		if String(rec.id) == target_id and rec.has("lies_at") and rec.has("drawn_by"):
+			var crowd: CreatureCrowd = _crowds.get(rec.drawn_by)
+			if crowd != null:
+				LordWounds.cut(rec, crowd.model, crowd.global_transform * (rec.lies_at as Transform3D), at, dir, swing, share, sim_time)
 
 
 func _impact_of(rec: Dictionary) -> String:
@@ -1464,21 +1527,6 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		float(moveset.get("poise_damage", 1.0)) * 18.0, moveset.get("contact_point", null))
 
 
-## An arrow finds a body that had noticed nobody: it cries out as one that has seen him does (it was awake at once, so it never
-## did), and those by it who can see it struck come too. Without this a room was shot empty one by one, the others standing by.
-const STRUCK_SEEN_M := 9.0
-static var planted_deaf := false      # (tests)
-
-func _struck_from_the_dark(rec: Dictionary, slot: int) -> void:
-	if planted_deaf:
-		return
-	DelveWits.call_for_help(occupants, rec, slot, S, "wake")
-	for o: Dictionary in occupants:
-		if o != rec and bool(o.alive) and not bool(o.awake) and not bool(o.get("lurk", false)) and int(o.get("called_slot", -1)) < 0 \
-				and (Vector3(o.cell) - Vector3(rec.cell)).length() * S <= STRUCK_SEEN_M and not parted(Vector3(rec.cell), Vector3(o.cell)):
-			o["called_slot"] = slot
-
-
 func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0, contact: Variant = null) -> Dictionary:
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
@@ -1491,15 +1539,26 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
-	if source != "melee" and source != "room" and source != "matter":
+	var from_afar := source != "melee" and source != "room" and source != "matter"
+	var knew := bool(rec.awake)
+	if from_afar:
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
-		if not bool(rec.awake) and bool(rec.alive):
-			_struck_from_the_dark(rec, slot)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
 	raw *= float(rec.get("sf_taken", 1.0))            # cloud SK magic: a hide or armour eaten away
+	var least := float(rec.get("hp_floor", 0.0))      # cloud DB: a lord's part of the fight does not end before its own move has been seen (LordEvent)
+	if least > 0.0 and source != "room":
+		raw = minf(raw, maxf(0.0, ai.hp - least) / maxf(ai.damage_multiplier(dtype), 0.05))
+	var hp_before := ai.hp
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
+	if least > 0.0 and source != "room" and ai.hp > 0.0:
+		ai.hp = maxf(ai.hp, least)
+	var turned := least > 0.0 and source != "room" and hp_before - ai.hp < 0.05      # it did nothing to him: it sparks and rings, and does not shake him
+	if turned:
+		dealt = 0.0
+		poise_dmg = 0.0
+	var whole := hp_before > 0.0 and hp_before - ai.hp < 0.05
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
@@ -1529,9 +1588,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
 		loot = _roll_loot(rec, slot)
 		_schedule_rise(rec, dtype)
+	if not knew:
+		SiteSense.struck(self, rec, slot, from_afar)       # cloud DB: it cries, and who sees it struck comes
 	_hit_seq += 1
 	var h := _height_of(rec)
+	var unhurt := source != "room" and not defeated and not staggered and (whole or bool(rec.get("shut_off", false)))      # it did nothing to him, or next to nothing (a ward): heard so
+	rec["unhurt"] = unhurt
 	var res := {
+		"unhurt": unhurt,
 		"hit": true,
 		"hit_seq": _hit_seq,
 		"target_id": String(rec.id),
@@ -1543,14 +1607,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"damage_type": dtype,
 		"hp": snappedf(ai.hp, 0.1),
 		"max_hp": ai.max_hp,
-		"blocked": false,
+		"blocked": turned,
 		"guard_broken": false,
 		"staggered": staggered,
 		"is_headshot": false,
 		"defeated": defeated,
 		"hit_stop_ms": hit_stop_ms,
 		"spark_pos": contact if contact is Vector3 else cell_to_world(rec.cell) + Vector3(0.0, h * 0.6, 0.0),
-		"impact_material": _impact_of(rec),
+		"impact_material": String(rec.get("turned_as", "metal")) if turned else _impact_of(rec),
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
@@ -1559,7 +1623,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	combat_hit.emit(res)
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	if defeated and float(rec.rise_at) >= 0.0:
 		_say("bones", "The bones twitch on the flagstones. Smash them or burn them, or they will rise.")
 	return res
@@ -1608,24 +1674,22 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 
 
 static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
-	var bits: Array[String] = []
+	# cloud DB: the same thing several times over is said once with its number ("2 × 2 × resonant shard" stood on the screen)
+	var many := {}
 	for c: Dictionary in loot.get("commodities", []):
-		var nm := String(c.get("id", "")).replace("_", " ")
-		bits.append(("%d × %s" % [int(c.get("count", 1)), nm]) if int(c.get("count", 1)) > 1 else nm)
+		var what := String(c.get("id", "")).replace("_", " ")
+		many[what] = int(many.get(what, 0)) + maxi(int(c.get("count", 1)), 1)
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
-			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+			var thing := (it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " ")
+			many[thing] = int(many.get(thing, 0)) + 1
 	var said: Array[String] = []
-	for b: String in bits:
-		if not said.has(b):
-			said.append(b)
-	for i in said.size():
-		var n := bits.count(said[i])
-		if n > 1:
-			said[i] = "%d × %s" % [n, said[i]]
+	for w: String in many:
+		said.append("%d × %s" % [many[w], w] if int(many[w]) > 1 else w)
+	if rec.has("db_boss"):                     # (how a lord fell is told once, by his own words: DbBossLive._finish)
+		return "You take: %s." % ", ".join(said) if not said.is_empty() else ""
 	var nm := String(rec.display_name)
-	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower().trim_prefix("the ")
+	var who := "The " + nm.to_lower().trim_prefix("the ")
 	if said.is_empty():
 		return "%s falls. It carried nothing of worth." % who
 	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
@@ -1759,8 +1823,10 @@ func _keep_apart() -> void:
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
-	if not bool(rec.alive) or bool(rec.get("db_seated", false)):      # cloud DB: a boss on his seat waits for who comes in
+	if not bool(rec.alive) or bool(rec.get("db_seated", false)) or bool(rec.get("db_leaves", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
+	if _gathers(rec):
+		_circle(rec, rows)
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.get("leap_t", -1.0)) >= 0.0:
 		return false
 	if String(rec.special) != "":
@@ -1815,6 +1881,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
+		if rec.has("sense") and (rec.get("hunt", {}) as Dictionary).is_empty() and SceneParts.idle(self, rec, rows):
+			return false                      # cloud DB: it heard a call, it lies in wait, or it has a quarrel of its own
 		if not LightTemper.seeks(self, rec):
 			_search(rec)
 		return false
@@ -1829,7 +1897,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		rec.seen_clip = "signature" if first else "notice"
 		rec.seen_s = float((shows["signature"] as Dictionary).get("cycle_s", NOTICE_S)) if first else NOTICE_S
 	if not bool(rec.awake) and first_slot >= 0:
-		DelveWits.call_for_help(occupants, rec, first_slot, S, "wake")   # cloud DB: a cry wakes its kin (call_m 0: none)
+		if rec.has("sense"):
+			SiteSense.alarm(self, rec, first_slot)
+		else:
+			DelveWits.call_for_help(occupants, rec, first_slot, S, "wake")   # cloud DB: a cry wakes its kin (call_m 0: none)
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
 		if not bool(rec.get("abed", false)):
@@ -1884,8 +1955,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		rec.cell = _move_clamped(rec, before, wanted)
 	else:
 		_walk(rec, before, wanted)
-	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	var st := String(res.get("state", "idle"))
+	if rec.has("circles_mps") and not st in ["telegraph", "flee"] and before.distance_to(Vector3(rec.cell)) < 0.05:
+		_circle(rec, rows)
+	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	_at_bay(rec, rows, st)
 	if st == "flee" and ai.target_slot >= 0:
 		DelveWits.call_for_help(occupants, rec, ai.target_slot, S, "flee")   # cloud DB: it falls back crying for its kin
@@ -1893,7 +1966,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
 		var tell := DelveWits.callout_line(rec)   # cloud DB: a kind setting calls the heavy blow
 		if tell != "":
-			_say("delve_tell", tell)
+			_say_sign("delve_tell", tell, float(rec.hold_t))
 		rec["blows"] = int(rec.get("blows", 0)) + 1
 		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.swing_n = int(rec.swing_n) + 1
@@ -2102,7 +2175,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
 	if cone > 0.0:
 		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
-	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
+	if off_line or (bool(rec.get("blow_low", false)) and tp.y - at.y > 0.6) or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
 			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
@@ -2129,7 +2202,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
-		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
+		knock = float(rec.get("blow_knock", 0.9)), guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 		victor_kind = DefeatRules.victor_of((rec.ai as MonsterAI).species_data),
@@ -2303,8 +2376,35 @@ func _flank_step(rec: Dictionary, rows: Array) -> void:
 		return
 
 
+## His blow is spent, and SPENT_S later such a one has his blade up again and goes on round the hero, though it is a while yet before
+## he can strike.
+const SPENT_S := 0.55
+
+static func _gathers(rec: Dictionary) -> bool:
+	return rec.has("circles_mps") and bool(rec.awake) and float(rec.reel_t) > 0.0 and String(rec.reel_kind) == "recover" and float(rec.reel_t) < float(rec.recover_s) - SPENT_S \
+		and float(rec.attack_t) < 0.0
+
+
+## One who is on his guard between two blows (`circles_mps`, a lord's) does not stand: he goes round the hero slowly, as near as he is,
+## the other way round after every second blow.
+func _circle(rec: Dictionary, rows: Array) -> void:
+	if float(rec.hold_t) > 0.0 or float(rec.attack_t) >= 0.0 or float(rec.reel_t) > 0.0 and not _gathers(rec) or float(rec.hurt_t) >= 0.0:
+		return
+	var hp := _nearest_pos(rec, rows)
+	var me := cell_to_world(rec.cell)
+	var from := Vector3(me.x - hp.x, 0.0, me.z - hp.z)
+	var d := from.length()
+	if d < 0.3 or d > CIRCLE_M:
+		return
+	var way := 1.0 if int(rec.swing_n) / 2 % 2 == 0 else -1.0
+	var to := from.rotated(Vector3.UP, way * float(rec.circles_mps) / AI_HZ / d) - from
+	rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + to / S)
+	rec.yaw = atan2(hp.x - me.x, hp.z - me.z)
+
+
 ## P3: whoever waits for his turn stands off at WAIT_M, not against the hero's chest, so the one who comes in to
 ## strike is the one the player sees coming.
+const CIRCLE_M := 4.0
 const WAIT_M := 2.3
 const WAIT_SPEED_MPS := 1.3
 
@@ -2385,8 +2485,15 @@ static func _row_for(rows: Array, slot: int) -> Dictionary:
 func _say(kind: String, text: String) -> void:
 	if sim_time < float(_notice_cool.get(kind, -1.0)):
 		return
-	_notice_cool[kind] = sim_time + 6.0
+	_notice_cool[kind] = sim_time + (INF if kind in ["bones", "rise"] else 6.0)      # what bones do is told once a level: after that he sees it
 	notice.emit(text)
+
+
+## A line that is the sign of a blow or a fall to come (cloud DB; INTERFACE shows it at once and drops it when it has landed): each time one
+## comes, however lately the last of its kind was told. `_say` after it is for a screen that knows no signs, and keeps its pause.
+func _say_sign(kind: String, text: String, lands_s: float) -> void:
+	notice_sign.emit(text, lands_s)
+	_say(kind, text)
 
 
 # ------------------------------------------------------------------ WS8b: M5 species hooks (reassembles, web_shot, drop)
@@ -2632,7 +2739,7 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 		if d <= float(drop.get("reach_m", 6.0)) + DROP_WARN_M and float(rec.get("stir_t", -1.0)) < 0.0:
 			rec["stir_t"] = sim_time
 			stirring.emit(String(rec.id), _body_pos(rec))
-			_say("stir", "Something moves on the web above you.")
+			_say_sign("stir", "Something moves on the web above you.", DROP_WARN_S + float(rec.windup_s))
 		if d <= DROP_MIN_M:
 			if not _may_drop(rec):
 				return true
@@ -2948,7 +3055,9 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 		"loot_drop": loot, "attacker_slot": slot, "blocked": false, "staggered": false, "is_headshot": false})
 	if bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	else:
 		_say("burned", "The %s burns in its own bedding." % String(rec.display_name).to_lower())
 
@@ -3578,6 +3687,8 @@ func _quarry_gap(rec: Dictionary) -> float:
 
 ## The animal-kit occupants. The rearing tell fills the wind-up; the last STRIKE_S of it is the drop, so the fangs
 ## arrive (STRIKE_LANDS of the clip) on the instant the rules resolve the blow, stepping in as far as its quarry stands.
+const GUARD_M := 9.0          # so near his quarry a body that has a guard goes about on it
+
 func _sync_crowds(dt: float) -> void:
 	var ears: Array = []
 	for row: Dictionary in _rows:
@@ -3602,7 +3713,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
-		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)))
+		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)), (rec.get("cuts", []) as Array).size())
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at
@@ -3625,6 +3736,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		var shown := LordShow.event(shows, rec, sim_time) if lord else []
+		if shown.is_empty() and rec.has("show"):
+			LordShow.nobody_draws(shows, String(rec.figure), String((rec.show as Dictionary).get("clip", "")))
 		if not shown.is_empty():
 			clip = String(shown[0])
 			phase = float(shown[1])
@@ -3662,8 +3775,11 @@ func _sync_crowds(dt: float) -> void:
 			else:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
+		elif rec.has("lies"):                              # he lies where he was laid, until he sits up (LordShip)
+			clip = "rest"
 		elif float(rec.get("leap_t", -1.0)) >= 0.0:
-			clip = "fly"
+			clip = "leap" if crowd.has_clip("leap") else "fly"      # out from under the rock with its wings laid, and only over the edge open
+			phase = clampf(float(rec.leap_t) / RoostBeast.LEAP_S, 0.0, 1.0)
 		elif lurking:
 			clip = "lurk"
 		elif float(rec.attack_t) >= 0.0:
@@ -3674,9 +3790,11 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = maxf(float(rec.get("reel_all", 0.0)), float(rec.reel_t))
 			clip = "reel"
 			phase = 1.0 - float(rec.reel_t) / float(rec.reel_all)
-		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0:
+		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0 and not _gathers(rec):
 			clip = "stand"                                # his blow is spent: he gathers himself, he is not struck
-		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false))):   # cloud DB: a held escort stands, it does not cower
+		elif crowd.has_clip("burns") and LightTemper.burns(rec):      # it beats at the flames on it, and goes back
+			clip = "burns_back" if metres > 0.004 else "burns"
+		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false)) and not _gathers(rec)):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:
@@ -3689,6 +3807,14 @@ func _sync_crowds(dt: float) -> void:
 			clip = String(rec.shows)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
+			if clip == "walk" and bool(rec.awake) and crowd.has_clip("guard_walk") and _quarry_gap(rec) < GUARD_M:      # near him the blade stays between them
+				var to_left := Vector2(at.x - was.x, at.z - was.z).dot(Vector2(cos(float(rec.drawn_yaw)), -sin(float(rec.drawn_yaw))))
+				var ahead := Vector2(at.x - was.x, at.z - was.z).dot(Vector2(sin(float(rec.drawn_yaw)), cos(float(rec.drawn_yaw))))
+				var side_on := absf(to_left) > absf(ahead)
+				clip = "guard_side" if side_on else "guard_walk"
+				metres = to_left if side_on else ahead
+		elif bool(rec.awake) and crowd.has_clip("guard") and _quarry_gap(rec) < GUARD_M:
+			clip = "guard"
 		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 			if clip != "rest" and crowd.has_clip("idle"):      # now and then it sniffs, preens, mutters: each in its own time
@@ -3703,7 +3829,7 @@ func _sync_crowds(dt: float) -> void:
 		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
 		var turn := 0.0
 		if sgn != 0.0 and clip == "rear":
-			turn = smoothstep(0.0, 0.5, phase)
+			turn = smoothstep(0.0, LordShow.turned_by(_cur_windup(rec) - OccupantBody.STRIKE_S), phase)
 		elif sgn != 0.0 and clip == "strike":
 			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
 		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
@@ -3732,6 +3858,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["stump"] = bool(off[2])
 		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
+		if bool(rec.alive) and float(rec.hold_t) > OccupantBody.STRIKE_S:
+			phase = LordShow.wound(clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
 		if not crowd.has_clip(clip):
 			clip = "stand"
 		# It glides back from the lunge rather than snapping home.
@@ -3739,7 +3867,7 @@ func _sync_crowds(dt: float) -> void:
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
 		rec["clip"] = clip
-		crowd.advance(play, clip, dt, paces, 0.05 if clip == "strike" else 0.1)
+		crowd.advance(play, clip, dt, paces, (0.05 if clip == "strike" else 0.1) if not rec.has("rises") else float((rec.rises as Dictionary).s) * 0.9)
 		if phase >= 0.0:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:
@@ -3755,6 +3883,8 @@ func _sync_crowds(dt: float) -> void:
 		var wears := int(rec.coat)
 		if lord:
 			rec["lies_at"] = Transform3D(basis, at)
+			rec["drawn_by"] = key
+			LordWounds.show_on(crowd, rec, sim_time)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
 			if shows.has("fire"):
@@ -3811,6 +3941,10 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 			m = minf(m, actor.global_position.distance_to(me))
 	if not who.near(m):
 		return false
+	var act := PersonFoe.act_of(rec, sim_time, _cur_windup(rec))
+	if not act.is_empty():
+		clip = act[0]
+		phase = act[1]
 	who.set_layers((_crowds[sid] as CreatureCrowd).layers)
 	who.show(xf, clip, phase, STRIKE_LANDS, dt, float(rec.get("gait_mps", 0.0)), int(rec.swing_n), Vector3.ZERO, m)
 	return true

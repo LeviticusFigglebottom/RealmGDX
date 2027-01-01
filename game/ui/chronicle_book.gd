@@ -464,10 +464,14 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 
 
 ## Turns to the leaf of the annals on which a kept event stands (its index in the Chronicle's log). False when it is not in the book.
+## It is the plain record that opens ("what the rolls hold"): there the event stands in the words he has just read. A writer puts
+## the matters in an order of their own and passes some over, so a leaf counted in the record is another leaf in their telling.
 func show_event(index: int) -> bool:
 	var annals: Array = (book_data.get("chapters", {}) as Dictionary).get("annals", [])
 	for i in annals.size():
 		if int((annals[i] as Dictionary).get("index", -1)) == index:
+			hand = 0
+			asking_why = not hands.is_empty()
 			set_chapter(0)
 			set_page(int(float(i) / float(ITEMS_PER_PAGE["annals"])))
 			return true
@@ -817,10 +821,22 @@ func _ensure_ui() -> void:
 	_next_btn.pressed.connect(next_page)
 	foot.add_child(_next_btn)
 
+	# The window's own head is put away for the book's boards: the button that shuts it lies at its foot.
+	_close_btn = Button.new()
+	_close_btn.name = "Close"
+	_close_btn.text = ScreenWords.w("settings.close")
+	_close_btn.pressed.connect(func() -> void: shut.emit())
+	foot.add_child(_close_btn)
+
+
+var _close_btn: Button
+signal shut                         ## the book is to be put away (whoever holds it does it; nobody listening, no button)
+
 
 func _render_ui() -> void:
 	if not _ui_built or book_data.is_empty():
 		return
+	_close_btn.visible = not shut.get_connections().is_empty()
 	var sname := String(book_data.get("settlement_name", ScreenWords.w("book.valley")))
 	var rname := String(book_data.get("realm_name", ""))
 	_title_label.text = ScreenWords.w("book.the_chronicle_of", {"sname": sname})

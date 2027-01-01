@@ -51,6 +51,8 @@ vec4 lk_texel(ivec2 i) {
 
 // Where snow drifts and where the wind keeps the ground bare, 0..1. Plain sines, so that a tree asks the very same drift
 // (RegionBiomeLook.drift_at): the two must stay alike.
+uniform float snow_thins = 0.0;       // 1 (ground 4 and newer): a drift runs out in tongues along the wind; 0: in a speckle of its own grain
+
 float lk_drift(vec2 p) {
 	return 0.5 + 0.22 * sin(p.x * 0.115 + 2.1 * sin(p.y * 0.047 + 0.6)) + 0.19 * sin(p.y * 0.141 + 1.8 * sin(p.x * 0.063 + 2.0))
 		+ 0.11 * sin((p.x + p.y) * 0.33 + 1.3 * sin(p.x * 0.21 - p.y * 0.17));
@@ -322,6 +324,17 @@ vec3 lk_lay_snow(vec3 col, vec3 snow, float much, int ms, vec3 wp, float px, out
 	float grain = mix(lk_n(wp.xz * 21.0) * 0.6 + lk_n(wp.xz * 6.3 + 4.0) * 0.4, 0.5, smoothstep(0.03, 0.12, px));
 	float veil = smoothstep(-0.62, 0.02, near) * smoothstep(0.0, 0.10, much);
 	float thin = mix(smoothstep(0.80 - 0.62 * veil, 1.02 - 0.55 * veil, grain), veil * veil * 0.8, smoothstep(0.03, 0.12, px)) * 0.85;
+	if (snow_thins > 0.5) {
+		// The wind draws the drift's edge out: long tongues, broad at their root, each thinning to a film the ground shows through.
+		vec2 bend = (vec2(lk_n(wp.xz * 0.31 + 11.0), lk_n(wp.xz * 0.31 - 23.0)) - 0.5) * 1.5;
+		vec2 w = vec2(dot(wp.xz, vec2(0.83, 0.56)), dot(wp.xz, vec2(-0.56, 0.83))) + bend;
+		float tongue = lk_n(w * vec2(0.30, 1.15)) * 0.62 + lk_n(w * vec2(0.85, 3.4) + 7.0) * 0.26 * (1.0 - smoothstep(0.12, 0.5, px))
+			+ lk_n(w * vec2(2.6, 11.0) - 5.0) * 0.12 * (1.0 - smoothstep(0.04, 0.14, px)) + 0.19 * smoothstep(0.12, 0.5, px) + 0.06 * smoothstep(0.04, 0.14, px);
+		float lies = smoothstep(0.92 - 0.95 * veil, 1.24 - 0.95 * veil, tongue + 0.12);
+		thin = max(lies * (0.55 + 0.45 * veil), veil * veil * 0.55);
+		thin *= 0.95 + 0.10 * (lk_n(wp.xz * 9.0) - 0.5) * (1.0 - smoothstep(0.05, 0.2, px));
+		white = max(white, clamp(thin, 0.0, 1.0));      // its shades and its shine come in with it: they began at a line
+	}
 	return mix(col, snow * (0.94 + 0.02 * float(3 - (ms - ms / 4 * 4))), max(white, thin));
 }
 

@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "drum",
+  "scale": 1,
   "title": "Nine to a File",
   "summary": "The town's own file is one short, and the drum beats tomorrow. Over the water stand nine others who used to be neighbours, and both lords want the mill. Offered only where the borders shift and no lord is large.",
   "lead": {
@@ -8,6 +9,7 @@
     "first_hour": true,
     "beside": true,
     "notice": {
+      "matter": "The town's own file is one short, and the drum beats tomorrow.",
       "title": "Eight, and the drum beats tomorrow",
       "text": "The town's file wants a ninth, for one day, at the bridge. No oath, no roll, no marching. {file} is by the stakes on the south road, and would sooner not say more on paper.",
       "objective": "Hear what {file} wants a ninth for, by the stakes on the south road."
@@ -94,6 +96,7 @@
       "who": "file",
       "title": "Eight",
       "body": "There are eight of them in a row, by the stakes, and a gap. {file} walks along the row and stops at the gap each time, as if somebody had spoken. \"Nine to a file,\" says {file}. \"I don't know why it's nine. You only feel it when it's eight.\" The two on either side of the gap don't look at it. \"That was Colm. He didn't go anywhere. The border did; it went past his house in the spring, and now he's one of theirs. Tomorrow they beat the drum, and we go down and stand at the bridge. One day. If you want to be a soldier there's a serjeant with a banner for that. I only want somebody for the gap.\"",
+      "task": "ask {file} why they want a ninth",
       "journal": "{home}'s own file is one short, and tomorrow the drum beats. {file} is by the stakes, and wants a ninth, for one day, at the bridge.",
       "choices": [
         {
@@ -132,7 +135,8 @@
       "who": "miller",
       "title": "Two Receipts",
       "body": "{miller} has nailed them up beside the door, next to each other, so that nobody need ask. One says that the mill has paid its due to {realm}. The other says that the mill has paid its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the step. They were very civil. One held the door.\" Behind the wall something large is turning over in its sleep. \"I grind for both. It's the same flour. I put it in two kinds of sack, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
-      "journal": "{miller} keeps the mill beyond the bridge, and has paid for it twice.",
+      "task": "ask {miller} why two lords want the mill",
+      "journal": "{file} says that it's always about the mill. {miller} keeps it, just beyond the bridge, and would know why.",
       "choices": [
         {
           "id": "stand",
@@ -182,7 +186,8 @@
       "hours": "dusk",
       "title": "What They Sing Over There",
       "body": "The file has the long table, and there's room left on the bench for one. {drummer} is outside, with the drum on both knees, rubbing butter into it with a thumb. \"It was a goat,\" says {drummer}. \"I knew the goat.\" Inside they're singing something with a great many verses. \"They sing that over there, too. My aunt does. We've all got somebody. {across} leads theirs, and {file} held the ring at the wedding.\" The thumb goes round. \"We used to do the chorus across the water, of an evening. They always came in late. You could hear how far it was.\"",
-      "journal": "The town's file is at the Flagon, the evening before the drum. {drummer} is sitting outside with it.",
+      "task": "sit with {drummer} the evening before the drum",
+      "journal": "The drum beats tomorrow. Tonight {file}'s people are at the Flagon, and {drummer} is sitting outside with it.",
       "choices": [
         {
           "id": "learn",
@@ -227,7 +232,8 @@
       "hours": "morning",
       "title": "The Drum",
       "body": "It isn't loud. It is only in every street. Doors open, and eight people come out of eight of them with bread in their mouths, and walk down to the water, and you're there. {file} looks along the row. \"Nine,\" says {file}. \"Good. Now listen. I put my hand up. As long as it's up, nobody does anything. When it comes down, you throw, and you go in after it.\" Over the water there are nine of them, with the sun in their eyes. One of them has begun to wave, and thinks better of it. \"Where do you want to be?\"",
-      "journal": "When the drum has beaten, the file goes down to the stone bridge. {file} wants all nine there in the morning.",
+      "task": "stand in the file with {file}",
+      "journal": "You have sat with them, and so you're counted. When the drum has beaten, {file} wants all nine at the stone bridge.",
       "choices": [
         {
           "id": "front",
@@ -272,7 +278,8 @@
       "who": "across",
       "title": "The Hand Is Up",
       "body": "{file}'s hand is up. So is {across}'s, on the bridge, some ten steps off. It's quiet; one can hear the mill. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
-      "journal": "Both hands are up at the stone bridge, and somebody has thrown a stone.",
+      "task": "talk to {across} before it comes to blows",
+      "journal": "{file}'s hand is up at the stone bridge, and so is {across}'s. Nobody has moved yet, and neither arm can stay up for ever.",
       "choices": [
         {
           "id": "down",
@@ -370,7 +377,8 @@
       "who": "drummer",
       "title": "Straw",
       "body": "There's straw on the bridge, and somebody's shoe. {drummer} is sitting on the wall of it, with the drum and no sticks. \"We were eight,\" says {drummer}. \"They could see that. One of them pointed. They came in at the gap. Well, you would.\" Nobody's dead. {drummer} says so twice, with some surprise. \"But they've got the mill, and {file} has one arm. And {file} wants to go over there again tonight, with a torch and a can of oil. So that nobody has it. {file} says that's fair.\"",
-      "journal": "They stood at the bridge with eight, and lost it, and the mill. {drummer} is still down there.",
+      "task": "ask {drummer} what is left to do",
+      "journal": "They stood at the bridge without you, and lost it, and the mill. {drummer} is still down there.",
       "choices": [
         {
           "id": "talk",
@@ -411,7 +419,8 @@
       "who": "miller",
       "title": "It Has Never Got This Far",
       "body": "Nobody knows what comes next. Eighteen people have walked down to the mill together, since that's what was there, and {miller} has put out everything that can be sat on. {file} and {across} have the two ends of the plank, with a cup each, and are being careful not to mention the wedding. Colm has a wet cloth on his ear, and is showing it to people. \"They'll have to write something,\" says {miller}, low. \"The both of them. There's two lords sitting at home and waiting to hear who won.\"",
-      "journal": "Both files are at the mill, on the same bench. {miller} says that something will have to be written to two lords before tomorrow.",
+      "task": "help {miller} write to the two lords",
+      "journal": "You stopped it, and both files have walked to the mill together. {miller} says that something will have to be written to two lords.",
       "choices": [
         {
           "id": "days",
@@ -461,7 +470,8 @@
       "hours": "day",
       "title": "One Name",
       "body": "{envoy} has come from the lord, and has a list, and something to stand on. \"A stone was thrown,\" says {envoy}. \"Good. And then there was lunch.\" {file} is there with hat in hand, and the rest behind. Round about them some forty people are only passing, and have been for an hour. \"My lord isn't unreasonable. It may even be signed, about the days. But somebody was the first to stop. I'm to bring one name home. One. For the paper.\" The file looks straight ahead. It's what they're good at.",
-      "journal": "The lord's messenger is on the green, by day, and wants the name of the one who stopped the fight at the bridge.",
+      "task": "tell {envoy} who stopped the fight",
+      "journal": "{miller} sent word to the two lords, and now {envoy} is on the green, by day, asking who it was that stopped the fight.",
       "choices": [
         {
           "id": "me",

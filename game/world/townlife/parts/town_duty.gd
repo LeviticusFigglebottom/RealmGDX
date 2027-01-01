@@ -11,6 +11,7 @@ extends RefCounted
 ## fresh journey whose person serves (`journey.service`, ValleySession.boot_new_game); an older save has neither and
 ## plays on without it. Days are TownLife.today. No draws: the task is the day's turn. MULTIPLAYER_READY.
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ThemeData = preload("res://themes/theme_data.gd")
 const SUB := "towns/duty.json"
@@ -164,6 +165,17 @@ static func goal(tl: Object, lv: Node, idle := false) -> String:
 		return ""
 	var g := word(lv, rec, "goal_ask")
 	return g if g.length() <= GOAL_LETTERS else word(lv, rec, "goal_ask_short")
+
+
+## Where that line sends him: the open step's place, else the one who gives the work (INF while they are not about).
+static func goal_pos(lv: Node) -> Vector3:
+	var rec := record(lv)
+	var st := step_of(rec)
+	if not st.is_empty():
+		return _spot(lv, st)
+	var r := _residents(lv)
+	var a := r.agent(String(rec.get("boss", ""))) if r != null else null
+	return a.pos if a != null and a.phase != ValleyResidents.PH_AWAY else Vector3.INF
 
 
 ## What his place means on the card he begins with ("" for everybody else).
@@ -330,4 +342,5 @@ func answer(tl: Object, lv: Node, choice: String) -> Array:
 	var tasks: Array = line_of(String(rec["role"])).get("tasks", [])
 	var task: Dictionary = tasks[posmod(today + TownLife._seed(lv.get(&"session")), tasks.size())]
 	rec["task"] = {"id": String(task["id"]), "day": today, "step": 0}
+	QuestGoal.word_given(lv, TownLife._slot(lv))
 	return [out + [say(lv, rec, String(task["order"]))], "duty_order"]

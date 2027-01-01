@@ -14,6 +14,11 @@ extends Node
 ##     MouseCaptureOwner.hold(self, &"pause", true)     # open
 ##     MouseCaptureOwner.hold(self, &"pause", false)    # close
 ##
+## Whether a page wants the cursor is asked in one place, here (`page_up`), and no scene keeps a list of its pages for it.
+## Two things answer, and a new page is always one of them: every window of the kit and every page a pad can walk is in
+## PAGES by itself (UiWindow, PadNav), looked at each frame while it shows; and whatever takes the player's keys frees his
+## cursor with them (KeysOwner), under the same name.
+##
 ## A reason whose holder leaves the tree is dropped by itself, so a freed modal cannot leak a free cursor.
 ## After the window regains focus (or after Esc), the first mouse press recaptures and is consumed, and
 ## `swallowing_buttons()` stays true until every mouse button is up, so that click never swings a weapon.
@@ -22,6 +27,11 @@ extends Node
 signal mode_changed(slot: int, mode: int)
 
 const GROUP := &"mouse_capture_owner"
+const PAGES := &"pages_with_a_cursor"   # Controls that want the cursor free for as long as they show
+const A_PAGE := &"page"
+
+## Tests only: nothing frees the pointer, as on every shared card until 31 December.
+static var planted_deaf := false
 
 var slot := 0
 var writes_os_cursor := true          # false for gamepad-only slots
@@ -120,6 +130,7 @@ func pop_all_for(holder: Object) -> void:
 
 ## Idempotent hold: at most one entry per (holder, reason).
 func set_reason(reason: StringName, holder: Object, on: bool) -> void:
+	on = on and not planted_deaf
 	var hid := holder.get_instance_id() if holder != null else 0
 	var at := -1
 	for i in _reasons.size():
@@ -187,6 +198,31 @@ func _apply() -> void:
 	if mode != _last_mode:
 		_last_mode = mode
 		mode_changed.emit(slot, mode)
+
+
+func _process(_dt: float) -> void:
+	set_reason(A_PAGE, self, page_up() != null)
+
+
+## The page of this slot that stands on the screen, or null.
+func page_up() -> Control:
+	if not is_inside_tree():
+		return null
+	for n: Node in get_tree().get_nodes_in_group(PAGES):
+		if n is Control and (n as Control).is_visible_in_tree() and not n.is_queued_for_deletion() and _slot_of(n) == slot:
+			return n as Control
+	return null
+
+
+## Whose page it is: the nearest above it that says whose HUD it is on. Nobody says so: the first player's.
+static func _slot_of(n: Node) -> int:
+	while n != null:
+		for k: StringName in [&"player_slot", &"local_slot"]:
+			var s: Variant = n.get(k)
+			if s is int:
+				return s
+		n = n.get_parent()
+	return 0
 
 
 func _on_holder_exiting(holder_id: int) -> void:

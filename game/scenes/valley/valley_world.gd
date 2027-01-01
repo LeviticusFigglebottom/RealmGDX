@@ -50,6 +50,7 @@ const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _FallNetT := preload("res://actors/player/fall_net.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
@@ -2051,6 +2052,10 @@ func query_water_y(w_pos: Vector3) -> float:
 				if reach > -INF:
 					return reach
 		var vf := landscape.voxel_field
+		if vf != null and wz < -176.0 and vf.land_rev >= VoxelTerrainField.SPRAY_REV and overworld != null and absf(wx - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+			# Above the falls: who swims, wades, steps or rides there asks the very cells that are drawn (from ground 4 on).
+			var still := overworld.water_top_at(wx, wz)
+			return still if still > -999.0 and vf.surface_at(wx, wz) < still - 0.05 else -INF
 		if vf != null and not vf.d_river.is_empty():
 			if vf.d_river[int(wz + 256.0) * 513 + int(wx + 256.0)] > 3.5:
 				return -INF
@@ -2344,6 +2349,8 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	if build_visuals_enabled and _dungeon_pre_mesh.size() > 1 and _dungeon_pre_mesh[1] is Array and not (_dungeon_pre_mesh[1] as Array).is_empty():
+		dungeon_view = InteriorView.new()          # before the barrow's own things stand: they are drawn with its material
 	barrow.stand(_dungeon_root, dungeon_bestiary, dungeon_built, d_off, d_seed, build_visuals_enabled)
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
@@ -2378,7 +2385,8 @@ func _build_embedded_dungeon() -> void:
 			cs.shape = sh
 			d_col_body.add_child(cs)
 	if want_vis and d_vis_holder != null and not vis_meshes.is_empty():
-		dungeon_view = InteriorView.new()
+		if dungeon_view == null:
+			dungeon_view = InteriorView.new()
 		for vi in vis_meshes.size():
 			if vis_meshes[vi] == null:
 				continue
@@ -2558,6 +2566,10 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 ## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
 ## Only for a save from an older ground (ValleySession.GROUND_REV).
 func settled(pos: Vector3) -> Vector3:
+	if session != null and session.loft_gone and pos.is_finite():
+		var down := _from_the_loft(pos)
+		if down != pos:
+			return down
 	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
 		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):
@@ -2587,6 +2599,22 @@ const COUNTRY_LOOK_M := 24.0              # so far round a place in the country 
 ## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
 ## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
 ## his horse has no way out of. A swimmer swims on.
+## A place in the loft the hall had before its upper floor, on the landing there is now; any other place as it is.
+func _from_the_loft(pos: Vector3) -> Vector3:
+	if landscape == null or landscape.site_plan == null:
+		return pos
+	for st: Dictionary in landscape.site_plan.sites:
+		if String(st["type"]) != "tavern_hall":  # theme-lint: ok (a key: the kind of building or piece)
+			continue
+		var at: Vector2 = st["pos"]
+		var y := float(st["y"]) if st.has("y") else landscape.voxel_field.height_at(at.x, at.y)
+		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(at.x, y, at.y))
+		var here := xf.affine_inverse() * pos
+		var there := FlagonUpper.on_the_landing(here)
+		return pos if there == here else xf * there
+	return pos
+
+
 func _settled_in_country(pos: Vector3) -> Vector3:
 	var d: RegionDesign = region.design
 	if session == null or not d.moved_since(pos.x, pos.z, session.saved_country_shape):

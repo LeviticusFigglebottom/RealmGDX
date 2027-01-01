@@ -14,7 +14,10 @@ extends RefCounted
 
 const TICK_S := 1.0
 const BOX_REACH_M := 1.9
-const PLACES := 5                 # where a pin can be tried: 18, 54, 90, 126, 162 degrees
+const PLACES := 5                 # where a pin of a plain lock can be tried: 18, 54, 90, 126, 162 degrees (places_of)
+const LOCKS := "towns/locks.json"
+const KEY := "box_key"
+const WARE := "ware:"             # a thing off a house's shelf: ware:<kind of house>:<row>
 const BOX_ID := "stall_box_%d"
 
 static var _kinds: Dictionary = {}
@@ -24,6 +27,7 @@ var last_odds := 0.0              # tests: the odds of the last pocket tried
 var _card: InteractionCardPresenter = null
 var _kind := ""
 var _mark := ""                   # the key of whose pockets the card shows
+var _stood_low := false           # he was crouched before a house's card came up
 var _low := false                 # he was crouched when the card opened: he stays so while it is up
 var _t := 0.0
 var _box: Node3D = null
@@ -56,7 +60,84 @@ static func kind_of(id: String) -> Dictionary:
 				_kinds[String(it["id"])] = {"name": String(it["name"]), "value": int(it["value"])}
 		for g: StringName in ValleySurfaces.BASE_PRICES:
 			_kinds[String(g)] = {"name": ValleySurfaces.display_name(g).to_lower(), "value": int(ValleySurfaces.BASE_PRICES[g])}
+	if id.begins_with(WARE) and not _kinds.has(id):
+		_kinds[id] = _ware(id.get_slice(":", 1), id.get_slice(":", 2))
 	return _kinds.get(id, {})
+
+
+## A row of a town house's shelf as the fence knows it: its own words, half its price, never above ware_max.
+static func _ware(house: String, row: String) -> Dictionary:
+	var k := TownCatalog.kind(house)
+	var rows: Array = (k.get("stock", []) as Array).duplicate()
+	for more: Variant in (k.get("wealth", []) as Array) + (k.get("culture", {}) as Dictionary).values():
+		rows.append_array((more as Dictionary).get("add", []) as Array)
+	for r: Dictionary in rows:
+		if String(r.get("id", "")) == row:
+			return {"name": String(r["words"]), "value": clampi(int(r["price"]) / 2, 1, int(lock_doc().get("ware_max", 20)))}
+	return {}
+
+
+# ------------------------------------------------------------------ locks, whoever's they are (this box, a town's houses: TownLocks)
+
+static func lock_doc() -> Dictionary:
+	var d: Variant = ThemeData.cached_json(LOCKS)
+	return d as Dictionary if d is Dictionary else {}
+
+
+## The lock somebody of these means pays for: "plain" or "fine".
+static func tier_of(means: int) -> String:
+	return "fine" if means >= int(lock_doc().get("fine_from", 1 << 30)) else "plain"
+
+
+static func tier(name: String) -> Dictionary:
+	return (lock_doc().get("tiers", {}) as Dictionary).get(name, {}) as Dictionary
+
+
+static func lock_word(key: String, vars := {}) -> String:
+	return String((lock_doc().get("words", {}) as Dictionary).get(key, "")).format(vars)
+
+
+## In how many places the pick is tried at a lock of the model's tier `t`: as few as leave none of its catches out of reach.
+static func places_of(t: String) -> int:
+	var half := int((LockpickTrapStealthSim.LOCK_TIERS[t] as Dictionary)["sweet_half_mdeg"]) + int((LockpickTrapStealthSim.PICK_TIERS["iron_pick"] as Dictionary)["forgiveness_mdeg"])
+	for n: int in [PLACES, 7, 9]:
+		if 90000 / n <= half:
+			return n
+	return 9
+
+
+## One try of the pick at place `i` of the lock `id`: the sim's own answer {ok, outcome}, with `line`: what his fingers tell him.
+static func probe(lv: Node, id: String, i: int) -> Dictionary:
+	var h := _heist(lv)
+	var before := h.get_lock_state(id)
+	var t := String(before["tier"])
+	var pin: Dictionary = (before["pins"] as Array)[int(before["active_pin_index"])]
+	var n := places_of(t)
+	var deg := (90000 + 180000 * clampi(i, 0, n - 1)) / n
+	var r := h.apply_lockpick_tension(_slot(lv), id, deg, int((LockpickTrapStealthSim.LOCK_TIERS[t] as Dictionary)["ideal_torque_milli"]))
+	match String(r.get("outcome", "")):
+		"":
+			r["line"] = ValleyStealth.word("try_none")
+		"SET_PIN":
+			r["line"] = ValleyStealth.word("try_set", {"n": int(r["pin_count"]) - int(r["pins_set"])})
+		"UNLOCKED", "ALREADY_UNLOCKED":
+			r["line"] = ValleyStealth.word("try_open")
+		"PICK_SNAP":
+			r["line"] = ValleyStealth.word("try_snap")
+		"FALSE_SET":
+			r["line"] = ValleyStealth.word("try_false")
+		_:
+			r["line"] = ValleyStealth.word("try_right" if int(pin["sweet_spot_mdeg"]) > deg else "try_left")
+	return r
+
+
+## The card's rows for a lock of tier `t`: every place to try, `prefix` before its number.
+static func try_rows(t: String, picks: int, prefix := "try:") -> Array:
+	var out: Array = []
+	var n := places_of(t)
+	for i in n:
+		out.append({"id": "%s%d" % [prefix, i], "text": ValleyStealth.word_at("try" if n == PLACES else "try_%d" % n, i), "enabled": picks > 0, "hint": ""})
+	return out
 
 
 static func _list(parts: Array) -> String:
@@ -73,22 +154,33 @@ static func _their(store: Object, pid: int, form: int) -> String:      # 0 her, 
 # ------------------------------------------------------------------ whose pocket
 
 ## The person close by whom he could reach now: {agent, pid, ok, why}. `ok`: crouched and behind them. {} with nobody.
-static func mark(lv: Node) -> Dictionary:
+## It is `want` (their key) while they are in reach: whom the words named. Else whom the prompt beside it names ("Talk to
+## Harl"), else the one he looks at.
+static func mark(lv: Node, want := "") -> Dictionary:
 	var a := ValleyStealth.body_of(lv)
 	var r := _residents(lv)
 	var dl := _dl(lv)
 	if a == null or r == null or dl == null or dl.store == null or a.is_riding() or a.is_down() or bool(lv.get(&"_in_dungeon")):
 		return {}
 	var at := a.global_position
-	var fwd := Vector2(sin(a.face_yaw), cos(a.face_yaw))
+	var fwd := KeyChoice.look_in(lv, a)
 	var best: ValleyResidents.Agent = null
-	var bd := ValleyStealth.num("purse", "reach_m", 1.8)
+	var reach := ValleyStealth.num("purse", "reach_m", 1.8)
+	var bd := INF
+	var beside: Dictionary = lv.get(&"last_interact_target") if lv.get(&"last_interact_target") is Dictionary else {}
+	if want == "" and String(beside.get("kind", "")) == "talk":
+		want = String(beside["key"])
 	for g: ValleyResidents.Agent in r.agents:
 		if (g.phase != ValleyResidents.PH_AT and g.phase != ValleyResidents.PH_WALK) or g.age == "child":
 			continue
 		var to := Vector2(g.pos.x - at.x, g.pos.z - at.z)
-		if to.length() < bd and absf(g.pos.y - at.y) < 1.5 and to.normalized().dot(fwd) > 0.3:
-			bd = to.length()
+		if to.length() >= reach or absf(g.pos.y - at.y) >= 1.5:
+			continue
+		if g.key == want:
+			best = g
+			break
+		if to.normalized().dot(Vector2(fwd.x, fwd.z)) > 0.3 and KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd) < bd:
+			bd = KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd)
 			best = g
 	if best == null:
 		return {}
@@ -102,14 +194,19 @@ static func mark(lv: Node) -> Dictionary:
 	return out
 
 
+static var _worded := ""               # whom the prompt last offered to lift from: the key goes for them
+
+
 ## The words of the interact key with the steal key's beside them, when crouched behind somebody.
 static func with_steal(lv: Node, use_words: String) -> String:
 	var a := ValleyStealth.body_of(lv)
+	_worded = ""
 	if a == null or not a.crouched:
 		return use_words
 	var m := mark(lv)
 	if m.is_empty() or not bool(m["ok"]):
 		return use_words
+	_worded = (m["agent"] as ValleyResidents.Agent).key
 	var w := ValleyStealth.word("prompt_lift", {"who": _dl(lv).store.first_name(int(m["pid"]))})
 	return w if use_words == "" else use_words + "   " + w
 
@@ -122,7 +219,7 @@ func steal_key(lv: Node) -> void:
 	if at_box(lv):
 		open_box(lv)
 		return
-	var m := mark(lv)
+	var m := mark(lv, _worded)
 	if m.is_empty():
 		return
 	if not bool(m["ok"]):
@@ -151,6 +248,9 @@ static func pockets(lv: Node, pid: int) -> Array[Dictionary]:
 	for i in mini(int(p.get("items", 2)), all.size()):
 		var it: Dictionary = all[(first + i) % all.size()]
 		out.append({"item_id": String(it["id"]), "name": String(it["name"]), "value_cp": int(it["value"]), "weight_kg": float(it["kg"])})
+	var th := _state(lv)
+	if pid == box_owner(lv) and not bool(th["box_open"]) and int(th["box_key"]) != int(th["box_n"]):      # whose the strongbox is has its key about them
+		out.append({"item_id": KEY, "name": ValleyStealth.word("key_name"), "value_cp": 1, "weight_kg": 0.05})      # (a pocket with a worthless thing in it is no pocket to the sim)
 	return out
 
 
@@ -193,6 +293,8 @@ func open_pockets(lv: Node, m: Dictionary) -> Dictionary:
 			"hint": ValleyStealth.word_at("odds", 0 if c >= 0.75 else (1 if c >= 0.5 else 2))})
 	choices.append({"id": "leave", "text": ValleyStealth.word("lift_leave"), "enabled": true, "hint": ValleyStealth.word("lift_leave_hint")})
 	_mark = (m["agent"] as ValleyResidents.Agent).key
+	var me := ValleyStealth.body_of(lv)
+	me.face_yaw = ResidentTalk.yaw_toward(me.global_position, (m["agent"] as ValleyResidents.Agent).pos)
 	return _present(lv, "pockets", {"title": ValleyStealth.word("lift_title", {"who": who}), "subtitle": ValleyStealth.word("lift_sub"),
 		"body": ValleyStealth.word("lift_body", {"who": who}) + " " + ValleyStealth.word_at("looking", ValleyStealth.look(lv)), "choices": choices})
 
@@ -203,7 +305,7 @@ func lift(lv: Node, item_id: String) -> Dictionary:
 	var st: Object = dl.store
 	var law := _law(lv)
 	var slot := _slot(lv)
-	var m := mark(lv)
+	var m := mark(lv, _mark)
 	var g := _residents(lv).agent(_mark)
 	if m.is_empty() or m["agent"] != g or not bool(m["ok"]):
 		_say(lv, ValleyStealth.word("walked_on", {"who": g.speaker.trim_prefix("Watchman ").get_slice(" ", 0) if g != null else ""}))
@@ -238,6 +340,8 @@ func lift(lv: Node, item_id: String) -> Dictionary:
 		return rec
 	if purse:
 		dl.pocket_coin(rec, coin, ValleyStealth.word("lift_title", {"who": who}), ValleyStealth.word("lifted", {"who": who, "what": what}))
+	elif item_id == KEY:
+		_state(lv)["box_key"] = int(_state(lv)["box_n"])
 	else:
 		law.pocket(slot, item_id, 1, float(it["weight_kg"]))
 	_will_miss(lv, rec, what if not purse else VoiceWords.money(coin))
@@ -269,6 +373,11 @@ func _missed(lv: Node) -> void:
 		list.erase(m)
 		var st: Object = dl.store
 		var who := int(m["who"])
+		if who == 0 and String(m.get("by", "")) != "":      # a house of the town (TownLocks): its keeper by name
+			var found := lock_word("missed", {"who": String(m["by"]).get_slice(" ", 0), "what": String(m["what"])})
+			_say(lv, found)
+			law._journal(_slot(lv), ValleyStealth.word("missed_title"), found)
+			continue
 		if not st.persons.has(who) or not st.events.has(int(m["ev"])) or (int(st.persons[who].flags) & ValleyDeeds.E.P_ALIVE) == 0:
 			continue
 		st.add_info(who, int(m["ev"]), 0, 200, 0, 0, 200)      # he knows he was robbed; the deed names nobody
@@ -335,7 +444,8 @@ static func _lock(lv: Node) -> String:
 	var h := _heist(lv)
 	if h.get_lock_state(id).is_empty():
 		var b := box_at(lv)
-		h.add_lock(id, String(_bcfg().get("lock", "padlock_iron")), int(b.x * 1000.0), int(b.z * 1000.0), String(_dl(lv).store.first_name(box_owner(lv))))
+		var t := tier(tier_of(int(_dl(lv).store.persons[box_owner(lv)].wealth) / ValleyDeeds.E.FX_ONE))
+		h.add_lock(id, String(t.get("lock", _bcfg().get("lock", "padlock_iron"))), int(b.x * 1000.0), int(b.z * 1000.0), String(_dl(lv).store.first_name(box_owner(lv))))
 	return id
 
 
@@ -406,11 +516,12 @@ func open_box(lv: Node, line := "") -> Dictionary:
 	var lk := _heist(lv).get_lock_state(_lock(lv))
 	var left := int(lk["pin_count"]) - int(lk["active_pin_index"])
 	var picks := picks_left(lv)
-	spec["body"] = ValleyStealth.word("box_body") + " " + (line if line != "" else (ValleyStealth.word("try_first", {"n": left}) if picks > 0 else ValleyStealth.word("try_none")))
+	spec["body"] = ValleyStealth.word("box_body" if places_of(String(lk["tier"])) == PLACES else "box_body_fine", v) + " " + (line if line != "" else (ValleyStealth.word("try_first", {"n": left}) if picks > 0 else ValleyStealth.word("try_none")))
 	spec["facts"] = [{"k": ValleyStealth.word("fact_picks"), "v": str(picks)}, look]
 	var choices: Array = []
-	for i in PLACES:
-		choices.append({"id": "try:%d" % i, "text": ValleyStealth.word_at("try", i), "enabled": picks > 0, "hint": ""})
+	if int(th["box_key"]) == int(th["box_n"]):
+		choices.append({"id": "key", "text": lock_word("key_row"), "enabled": true, "hint": lock_word("key_hint_taken")})
+	choices.append_array(try_rows(String(lk["tier"]), picks))
 	choices.append({"id": "break", "text": ValleyStealth.word("box_break"), "enabled": true, "hint": ValleyStealth.word("box_break_hint")})
 	choices.append({"id": "leave", "text": ValleyStealth.word("box_leave"), "enabled": true, "hint": ""})
 	spec["choices"] = choices
@@ -419,27 +530,14 @@ func open_box(lv: Node, line := "") -> Dictionary:
 
 ## One try of the pick at place `i`. What it tells is the sim's own answer; each try is heard as far as the sim's noise.
 func try_lock(lv: Node, i: int) -> Dictionary:
-	var h := _heist(lv)
-	var id := _lock(lv)
-	var before := h.get_lock_state(id)
-	var pin: Dictionary = (before["pins"] as Array)[int(before["active_pin_index"])]
-	var deg := 18000 + 36000 * clampi(i, 0, PLACES - 1)
-	var r := h.apply_lockpick_tension(_slot(lv), id, deg, int((LockpickTrapStealthSim.LOCK_TIERS[String(before["tier"])] as Dictionary)["ideal_torque_milli"]))
+	var r := probe(lv, _lock(lv), i)
+	var line := String(r["line"])
 	if not bool(r.get("ok", false)):
-		open_box(lv, ValleyStealth.word("try_none"))
+		open_box(lv, line)
 		return r
 	var out := String(r["outcome"])
-	var line := ""
-	match out:
-		"SET_PIN":
-			line = ValleyStealth.word("try_set", {"n": int(r["pin_count"]) - int(r["pins_set"])})
-		"UNLOCKED", "ALREADY_UNLOCKED":
-			_opened(lv)
-			line = ValleyStealth.word("try_open")
-		"PICK_SNAP":
-			line = ValleyStealth.word("try_snap")
-		_:
-			line = ValleyStealth.word("try_right" if int(pin["sweet_spot_mdeg"]) > deg else "try_left")
+	if out in ["UNLOCKED", "ALREADY_UNLOCKED"]:
+		_opened(lv)
 	var th := _state(lv)
 	var seen := {}
 	if int(th["box_seen"]) != int(th["box_n"]):      # seen at the lock: one charge for one lock
@@ -474,13 +572,22 @@ func _opened(lv: Node) -> void:
 	th["box_day"] = _law(lv).today()
 
 
+## The witness rows of those who would see him at it here and now, after `noise_m` made them look round; [] when nobody does.
+static func eyes_on(lv: Node, noise_m: float, upright: bool) -> Array:
+	var dl := _dl(lv)
+	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
+	var at := ValleyStealth.body_of(lv).global_position
+	var rows := ValleyStealth.turned(pr.observers(false, upright), at, noise_m)
+	return [] if CrimeWitness.witnesses(dl.ensure(), dl.join_slot(_slot(lv)), 0, at, rows, pr._los).is_empty() else rows
+
+
 ## A deed at the box that only counts when somebody saw it ({} when nobody did): those within `noise_m` look round first.
 func _seen_at(lv: Node, kind: StringName, noise_m: float, upright: bool) -> Dictionary:
 	var dl := _dl(lv)
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
 	var at := ValleyStealth.body_of(lv).global_position
-	var rows := ValleyStealth.turned(pr.observers(false, upright), at, noise_m)
-	if CrimeWitness.witnesses(dl.ensure(), dl.join_slot(_slot(lv)), 0, at, rows, pr._los).is_empty():
+	var rows := eyes_on(lv, noise_m, upright)
+	if rows.is_empty():
 		return {}
 	return dl.record(_slot(lv), kind, {"victim": box_owner(lv), "pos": at, "observers": rows, "los": pr._los, "magnitude": 0.4,
 		"subkind": "lockbox", "place_key": "market", "by_stealth": true})
@@ -598,6 +705,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 		"lock":
 			if id == "break":
 				break_box(lv)
+			elif id == "key":
+				_opened(lv)
+				open_box(lv, lock_word("key_turn"))
 			else:
 				try_lock(lv, int(id.get_slice(":", 1)))
 		"open_box":
@@ -632,13 +742,18 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## The keys are the card's while it is up, so the crouch he holds is let go: he stays down till it closes, and then his
 ## own key says again how he stands.
 func _hold_low(lv: Node) -> void:
+	var a := ValleyStealth.body_of(lv)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	var at_door := tl != null and tl.card_open()      # at a house's back door (TownLocks) as at the strongbox
+	_low = _low or (at_door and _stood_low)
+	if not at_door and not is_open():
+		_stood_low = a != null and a.crouched
 	if not _low:
 		return
-	var a := ValleyStealth.body_of(lv)
 	if a == null:
 		_low = false
 		return
-	if is_open():
+	if is_open() or at_door:
 		a.want_crouch = true
 		return
 	_low = false

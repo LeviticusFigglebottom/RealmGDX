@@ -15,6 +15,7 @@ extends RefCounted
 ## Per player slot (lv.local_slot); the bodies are drawn only with a display (headless keeps the rules alone).
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const Hearing := preload("res://scenes/valley/valley_hearing.gd")
 const TAKEN_H := 4               # the hours he lies there, struck down by the watch
 const CELL_R := 1.6            # the pen: the body is kept within this of its middle while serving
 const CELL_REACH_M := 3.0
@@ -292,7 +293,8 @@ func open_cell(lv: Node) -> Dictionary:
 	return _present(lv, "cell", spec)
 
 
-func open_court(lv: Node) -> Dictionary:
+## `notice`: what a witness just answered, read above the charges.
+func open_court(lv: Node, notice := {}) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	lw.sync_warrant(slot)
@@ -322,6 +324,8 @@ func open_court(lv: Node) -> Dictionary:
 		var quiet := lw.silent_witnesses(slot)
 		if quiet > 0:
 			facts.append({"k": ScreenWords.w("valley.law_life.will_not_speak"), "v": ScreenWords.wp("valley.law_life.who_know", quiet, {"others": VoiceWords.count(quiet, "other")})})
+		if not Hearing.next(lw, slot).is_empty():
+			choices.append({"id": "hear", "text": ScreenWords.w("valley.law_life.hear_the_witnesses"), "enabled": true, "hint": ScreenWords.w("valley.law_life.each_may_be_answered_once")})
 		choices += [
 			{"id": "plead_guilty", "text": ScreenWords.w("valley.law_life.plead_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_court_is_gentler_with_the")},
 			{"id": "plead_not_guilty", "text": ScreenWords.w("valley.law_life.plead_not_guilty"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_witnesses_are_heard_if_they")},
@@ -329,19 +333,40 @@ func open_court(lv: Node) -> Dictionary:
 		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
 	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
-	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}), "body": body, "facts": facts,
-		"choices": choices, "realm_material": "manuscript"})
+	var spec := {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}), "body": body, "facts": facts,
+		"choices": choices, "realm_material": "manuscript"}
+	if not notice.is_empty():
+		spec["notice"] = notice
+	return _present(lv, "court", spec)
+
+
+## The next of the witnesses who are called has the floor (valley_hearing.gd); with none left, the bench again.
+func open_hearing(lv: Node, notice := {}) -> Dictionary:
+	var lw := law(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var w := Hearing.next(lw, slot)
+	if w.is_empty():
+		return open_court(lv, notice)
+	var p := Hearing.chance(lw, w)
+	var spec := {"title": String(w["name"]), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}), "body": Hearing.speech(lw, w),
+		"choices": [
+			{"id": "sway", "text": Hearing.ask_words(lw, w), "enabled": true, "hint": ScreenWords.w("valley.law_life.sway_likely" if p >= 0.65 else ("valley.law_life.sway_even" if p >= 0.35 else "valley.law_life.sway_unlikely"))},
+			{"id": "let_stand", "text": ScreenWords.w("valley.law_life.let_it_stand"), "enabled": true, "hint": ScreenWords.w("valley.law_life.their_word_weighs_as_it_did")}],
+		"realm_material": "manuscript"}
+	if not notice.is_empty():
+		spec["notice"] = notice
+	return _present(lv, "hearing", spec)
 
 
 ## Play review item 28: what the court decided is said on the court's own card (its notice), where the player is
 ## looking when they plead, not only in a toast that a crowd's shouts can bury. One button puts the card away.
-func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictionary:
+func open_verdict(lv: Node, title: String, line: String, jailed: bool, said: Array = []) -> Dictionary:
 	if line == "":
 		return {}
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	return _present(lv, "verdict", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}),
-		"body": ScreenWords.w("valley.law_life.puts_down_the_pen", {"lw": String(lw.magistrate().name)}),
+		"body": "\n\n".join(PackedStringArray(said + [ScreenWords.w("valley.law_life.puts_down_the_pen", {"lw": String(lw.magistrate().name)})])),
 		"notice": {"title": title, "text": line},
 		"facts": [{"k": ScreenWords.w("valley.law_life.bounty_on_you"), "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]},
 			{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": "%d %s" % [lw.purse(slot), ValleyLaw.COIN_WORD]}],
@@ -453,6 +478,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			if id == "report_night":
 				open_verdict(lv, ScreenWords.w("valley.law_life.the_clerks_roll"), ValleyNightLife.of(lv).report_at_court(lv), false)
 				return
+			if id == "hear":
+				open_hearing(lv)
+				return
 			if id == "plead_hunger":
 				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
 				_say(lv, hl)
@@ -468,9 +496,19 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				# The stocks stand by the court: the hours pass here and now, and you walk away from them.
 				pass_hours(lv, lw.minutes_left(slot), func() -> void:
 					lw.release(slot, true)
-					open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), String(r.get("line", "")), false))
+					open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), String(r.get("line", "")), false, r.get("said", [])))
 				return
-			open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), String(r.get("line", "")), jailed)
+			open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), String(r.get("line", "")), jailed, r.get("said", []))
+		"hearing":
+			var w := Hearing.next(lw, slot)
+			if w.is_empty():
+				open_court(lv)
+				return
+			if id == "sway":
+				open_hearing(lv, {"title": String(w["name"]), "text": String(Hearing.answer(lw, slot, w)["line"])})
+				return
+			lw.note_hearing(slot, Hearing.key_of(w), 0)
+			open_hearing(lv)
 		"verdict":
 			pass                                        # read: the card is put away
 		"alley", "fence":
@@ -556,6 +594,10 @@ static var planted_goes_free := false      # op_lint: static ok, tests only: he 
 static func taken_plan(lv: LivingValley, by: Object, plan: Dictionary) -> Dictionary:
 	var lw := ValleyLaw.of(lv.session)
 	var r := lv.town_fighters().row_by(by) if by != null and lv.town_fighters() != null else {}
+	if r.is_empty() and by != null:
+		r = lv.land_fighters().row_by(by)              # cloud U: the watch of a town of the country, or the neighbours of a hamlet
+	if r.is_empty() and by != null:
+		r = lv.road_fighters().row_by(by)              # cloud U: a patrol on the road
 	if lw == null or r.is_empty() or planted_goes_free or lw.serving(lv.local_slot):
 		return plan
 	lw.sync_warrant(lv.local_slot)

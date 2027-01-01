@@ -541,10 +541,11 @@ static func turf(c: PoiCanvas) -> Dictionary:
 	return out
 
 
-## Bare earth of `role` at a column, worn into the land as it lies there; not where something stands. `grass`: turf().
+## Bare earth of `role` at a column, worn into the land as it lies there; not where something stands, nor where the land has fallen away
+## under what the canvas reaches (its lowest voxel stood there as a wall of earth). `grass`: turf().
 static func worn(c: PoiCanvas, spec: Dictionary, grass: Dictionary, i: int, k: int, role: String) -> void:
 	var y := c.vy(PoiBody.land_at(spec, (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S))
 	var t := c.vol.get_column_top(i, k)
-	if t > y or t >= 0 and not grass.has(c.vol.get_voxel(i, t, k)):
+	if y < 2 or t > y or t >= 0 and not grass.has(c.vol.get_voxel(i, t, k)):
 		return
 	c.vol.fill_column(i, k, maxi(y - 1, 1), y, earth(c, role, i, k))

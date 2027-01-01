@@ -483,7 +483,7 @@ func _eight(p: Vector3) -> void:
 		return
 	_rung += 1
 	_next = time + rule("stroke_s")
-	sound("pl_bell_far_1", over(0.0, -1.0, -3.0), 6.0, 0.72, 80.0)
+	sound("bell_under", over(0.0, -1.0, -3.0), 8.0, 1.0, 160.0)
 	if _rung == 1:
 		say("first")
 	elif _rung == 8:

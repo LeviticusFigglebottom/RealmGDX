@@ -782,6 +782,8 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var land_at := func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land)
 	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies, people, land_at)
 	moments.set_built(plan_list, _seed(lv), people, land_at)
+	if d != null and d.get(&"entrances") is Array:
+		moments.set_mouths(d.get(&"entrances"), d.get(&"sites"), _seed(lv), people, land_at)
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
@@ -918,6 +920,8 @@ func body_state(id: String, lv: Node) -> Dictionary:
 		"ruin", "battle", "grave", "haunt":
 			state = "ruined" if tpl == "ruin" else "abandoned"
 		"camp":
+			if marks["cleared"] and CragCamp.held(lv, p):
+				marks["cleared"] = false
 			state = "occupied" if not marks["cleared"] and (poi != "bandit_camp" or _camp_occupied(lv)) else "abandoned"
 		"dweller", "work", "war_camp", "siege_lines", "border_post":
 			state = "occupied"
@@ -974,7 +978,8 @@ func _tend_scenic(lv: Node) -> void:
 
 
 ## How dark it is out of doors, 0 to 1, for the lamps.
-static func darkness(h: float) -> float:
+static func darkness(at_hour: float) -> float:
+	var h := DayLight.sun_hour(at_hour)
 	return clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0)
 
 
@@ -1164,6 +1169,12 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				var hdz := hp.z - pz
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
+	if CragCamp.at_wagon(lv, pos):                      # at Wilkin's wagon the key is the wagon's
+		for p: Dictionary in plan_list:
+			if String(p["poi"]) == "bandit_camp" and CragCamp.is_it(lv, p):
+				var own := CAND + String(p["id"])
+				at_thing[String(p["id"])] = true
+				out = out.filter(func(c: Dictionary) -> bool: return not String(c["id"]).begins_with(own))
 	var has_thing := not at_thing.is_empty()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
@@ -1349,6 +1360,9 @@ func _track_speed(lv: Node, dt: float) -> void:
 var _day_people: Array[String] = []     # StandIns ids of those who work or live at a place, there by day
 
 
+var crag := CragCamp.new()               # the outlaws' camp on the crag: its card and its men say the same
+
+
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
 	_track_speed(lv, dt)
@@ -1364,6 +1378,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_watch_wolves(lv)
 	_calm_pack(lv)
 	_send_pack(lv)
+	crag.tick(lv, self)
 	_tend_scenic(lv)
 	_tend_bodies(lv)
 	memory.tick(lv, self, darkness(hour(lv)))
@@ -1922,8 +1937,12 @@ func _ctx(lv: Node, p: Dictionary) -> Dictionary:
 	facts["prosperity"] = wf["prosperity"]
 	if String(p.get("poi", "")) == "bandit_camp":
 		facts["occupied"] = _camp_occupied(lv)
+	var pst: Dictionary = st.place(String(p["id"]))
+	if pst.has("cleared_until") and CragCamp.held(lv, p):      # (raided on its card, before the card knew of the men)
+		pst = pst.duplicate()
+		pst.erase("cleared_until")
 	return {"day": today(lv), "hour": hour(lv), "money": _money(lv),
-		"st": st.place(String(p["id"])), "slot_st": st.slot(_slot(lv)), "facts": facts}
+		"st": pst, "slot_st": st.slot(_slot(lv)), "facts": facts}
 
 
 ## The crag's outlaws are the valley's own (ValleyCombatEncounters): the camp is empty while none of them stands.
@@ -1990,6 +2009,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var barred := PoiSky.shut(poi, String(c["id"]), sky)
 		var why := String(no[1]) if String(no[1]) != "" else barred
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if why == "" else why, "enabled": String(no[0]) == "" and barred == ""})
+	CragCamp.rows(lv, self, p, choices)
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
 		var washed := PlaceMagic.wash_row(lv)
 		for wr: Dictionary in washed:
@@ -2122,9 +2142,14 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		return {"ok": false, "text": barred, "weather": true}
 	if choice_id == PlaceTrade.LOAD:
 		return PlaceTrade.buy(lv, _slot(lv), p, ctx["st"], int(ctx["day"]), wp.in_hours("day", float(ctx["hour"])))
+	var at_crag := CragCamp.chosen(lv, self, p, choice_id)
+	if not at_crag.is_empty():
+		return at_crag
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
+	if choice_id == "pay":
+		CragCamp.paid(lv, self, p, int(r.get("boon_days", 1)))
 	if bool(r.get("sky", false)):                 # only a reading that is granted is made (it teaches a star shape)
 		var ws: Variant = lv.get(&"wilderness_sites")
 		if ws is ValleyWildernessSites and is_instance_valid(ws):
@@ -2713,6 +2738,7 @@ func clear_nest(lv: Node, id: String, by_player := true) -> void:
 			ls.clear_lair(ref, _slot(lv), 0, by_player and not bool(wn.rec(id).get("history", false)))
 	if s != null and bool(wn.rec(id).get("history", false)) and s.deeds != null and by_player:
 		ns["history_den"] = ""                          # his own work: no news to him that it is empty
+		RoadDen.by_him(s, _slot(lv))
 		s.deeds.den_cleared(_slot(lv))
 
 

@@ -91,6 +91,8 @@ func riposte_context(row: Dictionary) -> Dictionary:
 	}
 
 
+const UNHURT := "blow.unhurt"
+
 ## The hero's blow is resolved (`hit_info` from apply_player_melee_hit / register_projectile_hit, the combat_hit
 ## signal). Returns the resolved feel. `ctx`: {archetype, heavy, riposte, dir}.
 func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
@@ -131,7 +133,12 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
 	if kind != "blocked_by_enemy":
 		_bleed(hit_info, arch, bool(ev.heavy), at, dir, ctx.get("swing_dir", dir) as Vector3)
-	_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
+	if bool(hit_info.get("unhurt", false)):
+		# He cannot be hurt just now: one sound of its own, none of a wound, a shield or a parry (deeds.json blow.unhurt).
+		feel.audio = [{"cue": "blow_dead", "pitch": 1.0, "vol_db": 0.0}]
+		WorldAudioBridge.told(host, UNHURT, at)
+	else:
+		_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
 	if bool(ev.riposte):
@@ -210,7 +217,10 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 		last_riposte_window_s = float(rule.get("riposte_window_s", 1.25)) + sk_add
 		_riposte_until = clock + last_riposte_window_s
 		_riposte_on = attacker
-		_open(attacker, float(rule.get("opening_s", 1.25)) + sk_add)
+		var sk_hold := SkWeaponFx.fx(host, slot, ".parry_hold_s")      # cloud SK: the arm caught (unarmed)
+		if not SkFoeActs.hold(_prop("combat_encounters") as ValleyCombatEncounters, attacker, sk_hold):
+			sk_hold = 0.0
+		_open(attacker, float(rule.get("opening_s", 1.25)) + sk_add + sk_hold)
 		if vfx_ok:
 			var vd: Dictionary = CombatImpactFeel.doc().get("vfx", {})
 			var rr: Dictionary = vd.get("riposte_ring", {})
@@ -416,6 +426,8 @@ func _bleed(hit_info: Dictionary, arch: String, heavy: bool, at: Vector3, dir: V
 	if made > 0 and of.get("record") is Dictionary:
 		var rec: Dictionary = of["record"]
 		rec["blood"] = minf(1.0, float(rec.get("blood", 0.0)) + 0.18 + share)
+		if (foes as Object).has_method(&"cut_at"):                    # a great body shows the wound where the blade went
+			foes.call(&"cut_at", tid, at, dir, swing, share)
 
 
 func _hero_bleeds(event_info: Dictionary, at: Vector3, heavy: bool) -> void:

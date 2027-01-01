@@ -749,10 +749,11 @@ func _present_card(notice: Dictionary) -> void:
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	var no_escort := caravans.escort_refused(_slot(), _card_tid)
+	var asks := RoadDen.ask(host, String(carters[0]) if not carters.is_empty() else ScreenWords.w("valley.economy_binding.a_weathered_carter")) if notice.is_empty() and not raided else ""
 	_card.present({
 		"title": ScreenWords.w("valley.economy_binding.a_caravan_on_the_road") if not bool(p["wagon"]) else ScreenWords.w("valley.economy_binding.a_tilt_wagon_on_the_road"),
 		"subtitle": ScreenWords.w("valley.economy_binding.road", {"road": String(p["road"]).replace("_", " ").capitalize()}),
-		"body": ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
+		"body": asks if asks != "" else ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
 			else ScreenWords.w("valley.economy_binding.the_cart_stands_stripped_by_the"),
 		"facts": facts,
 		"notice": notice,
@@ -902,6 +903,13 @@ static var restore_into_dungeon := true
 ## Puts back what the last load restored: roadside state, loadout, then the player's place (ValleyWorld.restore_place:
 ## the barrow, the hamlet's surface, or the country; where the record does not fit, the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
+	var res := _apply_restored()
+	if session != null and bool(res["loadout"]):
+		session.loft_gone = false        # he and his things are down from the loft; the next save says so
+	return res
+
+
+func _apply_restored() -> Dictionary:
 	var res := {"shared": false, "loadout": false, "position": false}
 	if session == null or session.player_save == null:
 		return res

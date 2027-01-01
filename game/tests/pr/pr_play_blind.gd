@@ -103,7 +103,9 @@ func _texts(n: Node, into: Array, cap: int, twice := false) -> void:
 func card_words() -> Array:
 	var w: Array = []
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
-	if card != null and bool(card.call(&"is_open")):
+	if QP.LJ.StallHand.is_open(v):
+		_texts(QP.LJ.StallHand.window(v), w, 80, true)
+	elif card != null and bool(card.call(&"is_open")):
 		_texts(card, w, 80, true)
 	return w
 
@@ -376,7 +378,9 @@ func _wares() -> void:
 	for it: ItemModel in w.their_things():
 		var nm := it.display_name.to_lower()
 		if nm.contains("bread") or nm.contains("loaf"):
-			w._choose(it, false)
+			for k: Variant in (w._socks as Dictionary).values():      # he presses the ware, then the button
+				if is_instance_valid(k) and (k as ItemSocket).item == it:
+					(k as ItemSocket).pressed.emit()
 			await p.frames(2)
 			var b := w.find_child("ActButton", true, false) as Button
 			if b != null:

@@ -11,6 +11,15 @@ const STAKES := 14
 const PALISADE_M := 2.25           # one run of the palisade model
 
 
+static var planted_sunk := false      # op_lint: static ok, tests only (test_siege_ruins_stand)
+
+
+## How far `model` reaches below its own zero: a thing made to be carried has it at the fist (the sack), and stands so much higher on the ground.
+static func lift(model: String) -> float:
+	var me := AiVoxelModels.mesh(model) if AiVoxelModels.has_model(model) and not planted_sunk else null
+	return maxf(0.0, -me.get_aabb().position.y) if me != null else 0.0
+
+
 static func _model(parent: Node3D, model: String, at: Vector3, yaw: float, nm: String) -> MeshInstance3D:
 	var mi := AiVoxelModels.make(model, true)
 	if mi == null:
@@ -177,7 +186,7 @@ static func ruins(owner_node: Node3D, wall: Vector3, dir: Vector3, breaches: int
 		var p: Vector3 = wall + (r[1] as Vector3)
 		if not bool(clear.call(p.x, p.z)) or not AiVoxelModels.has_model(String(r[0])):
 			continue
-		p.y = _low(ground, p, 0.8)
+		p.y = _low(ground, p, 0.8) + lift(String(r[0]))
 		_model(root, String(r[0]), p, atan2(dir.x, dir.z) + float(r[2]), String(r[0]))
 	return root
 

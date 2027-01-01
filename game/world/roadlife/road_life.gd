@@ -28,6 +28,8 @@ const PROVIDER := "roadlife"
 const ID_PREFIX := "roadlife:"
 ## How often the parties near the player are worked out again (real seconds); between, they walk on by their speed.
 const TICK_S := 0.25
+const ARRIVES_M := 40.0
+const ARRIVES_MIN := 10.0
 ## How often the world's facts and the Chronicle's parties are read again (real seconds).
 const FACTS_S := 8.0
 ## Who set out hangs on the world's facts: when one turns (dusk, a storm, a war), every road near him draws its people anew. The facts are
@@ -53,6 +55,8 @@ var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
+var _list_at := Vector3.INF          # where and when `_near` was last read
+var _list_min := 0.0
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
@@ -68,11 +72,15 @@ var _rain_open := -1.0
 var _rain_now := false
 var _hard_now := false               # cloud WE: weather nobody walks in who need not (WeatherActs.shelter)
 var _halts: Dictionary = {}          # sid -> minutes stopped; sid + ":now" -> true while stopped
+var _fright: Dictionary = {}            # sid -> {since, beast, calm, at}: who has seen a beast of the wild and does not run (yet)
+var _calm: Dictionary = {}              # sid -> seconds nothing has been near one who ran
 var _fled_enc: Dictionary = {}       # encounter id -> true (one flight per encounter)
 var _card: InteractionCardPresenter = null
 var _card_slot := -1
 var _talk: Dictionary = {}           # the party on the card
 var _talk_mode := ""
+var stopped: Dictionary = {}          # sid -> true: somebody has hold of one of them (RoadFighters), the party stands
+var broken: Dictionary = {}           # sid -> its record: struck down and scattered, no party any more, but its people and beasts are still in sight
 var held_sid := ""                    # lane N waking: the party standing over a sleeper stops while he answers it
 var _no_card := false                # answer(): the words come back, this lane's own card stays shut
 var _home_vox := Vector2.ZERO
@@ -109,7 +117,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
 			return out
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) in ["flee", "broken", "startled", "stand"] or stopped.has(String(p["sid"])) or view != null and is_instance_valid(view) and view.waits(String(p["sid"])):
 			continue
 		var bp := _body_pos(p)
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:
@@ -131,7 +139,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var p := _party_by_target(t)
-	if p.is_empty() or String(p.get("state", "")) == "flee":
+	if p.is_empty() or String(p.get("state", "")) in ["flee", "broken", "startled", "stand"]:
 		return false
 	open_card(lv, p)
 	return true
@@ -163,18 +171,19 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var talk_sid := String(_talk.get("sid", "")) if not _talk.is_empty() and _card_open() else ""
 		for p: Dictionary in _near:
 			var sid := String(p["sid"])
-			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid)
+			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid) or stopped.has(sid)
 			var bp := _body_pos(p)
 			var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
 			var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < halt_side_m
 			if way.x >= 0.0 and way.x < aside_from_m and absf(way.y) < 2.5:
 				_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
-			if talking or blocked:
+			if talking or blocked or _fright.has(sid):       # (who stands for fright loses those minutes as well)
 				_halts[sid] = float(_halts.get(sid, 0.0)) + mins
 				_halts[sid + ":now"] = true
 			else:
 				_halts.erase(sid + ":now")
 	_t_acc += dt
+	var came := false
 	if _t_acc < TICK_S:
 		_draw_ahead(lv, dt)
 	else:
@@ -190,6 +199,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear(lv, pos, T)
 		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
 		_near = parties_near(lv, pos, reach)
+		# Between two lists he has not walked or ridden so far, nor has it grown so late: he was carried, loaded or slept.
+		came = _list_at == Vector3.INF or pos.distance_to(_list_at) > ARRIVES_M or absf(T - _list_min) > ARRIVES_MIN
+		_list_at = pos
+		_list_min = T
+		_beasts(lv, pos, T)
+		_near.append_array(broken.values())
 		_look_ahead(lv, pos, T, reach)
 		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
 			_draw_ahead(lv, dt)
@@ -197,9 +212,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_ensure_view(lv)
 	if view != null:
 		var fwd := _look_fwd(lv)
-		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
+		var dark := WildWorldRead.is_night(hour_of(lv))
 		for p: Dictionary in _near:
 			p["night"] = dark
+		if came:
+			view.arrive()
 		view.update(dt, _near, pos, fwd)
 
 
@@ -228,6 +245,7 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	var m_off := clk.market_day_offset if clk != null else 6
 	var fl: Dictionary = log.slot(slot)["fled"]
 	var has_fled := not fl.is_empty()
+	var gone := LandDead.of(s).road if s != null else RoadDead.new()      # who was struck down walks no more, nor do those who were with them
 	var pauses := _pauses.duplicate() if _rain_open >= 0.0 else _pauses
 	if _rain_open >= 0.0:
 		pauses.append([_rain_open, INF, _hard_now])
@@ -249,11 +267,13 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 			"fled": fled, "chronicle": _chron.get(id, [])}
 		for p_v: Variant in RoadParties.parties_on(d, r, ctx):
 			var p: Dictionary = p_v
+			if gone.has(String(p["sid"])):
+				continue
 			_world_place(lv, r, p)
 			var pp: Vector3 = p["pos"]
 			var dx := pp.x - px
 			var dz := pp.z - pz
-			if dx * dx + dz * dz <= r2:
+			if dx * dx + dz * dz <= r2 and not bool(p.get("inside", false)):
 				if String(p["kind"]) == "carter":
 					_load_carter(p)
 				out.append(p)
@@ -547,32 +567,41 @@ func errands() -> Dictionary:
 	return _errands
 
 
-## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met.
+static var planted_hear_at_once := false      # test plant: no first evening's quiet, and no one a day
+
+## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met: one
+## such notice a day, and none before ValleyFirstHour.road_news_open.
 func _hear(lv: Node, pos: Vector3, T: float) -> void:
 	var r: Dictionary = WorldErrands.doc().get("hear", {})
 	var h := fposmod(T, 1440.0) / 60.0
 	if (_errands.is_empty() and _trades.is_empty()) or h < float(r.get("from_h", 8)) or h >= float(r.get("to_h", 19)) or not _somebody_by(lv, pos, float(r.get("reach_m", 9.0))):
 		return
+	var fh := ValleyFirstHour.of(lv)
 	var log := RoadLifeLog.of(lv.get(&"session"))
+	var today := "trade:heard:%d" % floori(T / 1440.0)
+	if not planted_hear_at_once and (fh != null and not fh.road_news_open() or not log.memory_of(_slot(lv), today).is_empty()):
+		return
+	var gone := LandDead.of(lv.get(&"session")).road
 	for id: int in _errands:
 		var recs: Array = _errands[id]
 		var told := (recs[0] as Dictionary).duplicate()
 		told["sid"] = String(told["sid"]) + ":heard"
 		var on := errand_on(id, T)
-		if on.is_empty() or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
+		if on.is_empty() or gone.has(String((recs[0] as Dictionary)["sid"])) or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
 			continue
+		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
+		told["sid"] = today
 		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
 		ValleyFirstHour.tell(lv, _errand_word(on, "hear"), "story")
 		return
 	# A day without strangers: who brings what to this very town, or takes what it makes (one a day, each carter once).
-	var today := "trade:heard:%d" % floori(T / 1440.0)
 	var hr: Dictionary = TradeRuns.doc().get("hear", {})
 	if h < float(hr.get("from_h", 9)) or h >= float(hr.get("to_h", 17)) or not log.memory_of(_slot(lv), today).is_empty():
 		return
 	for id: int in _trades:
 		var tr: Dictionary = (_trades[id] as Array)[0]
 		var t: Dictionary = tr["trade"]
-		if bool(t["back"]) or not _town_sid(lv) in [int(t["maker"]), int(t["buyer"])] or not log.memory_of(_slot(lv), String(tr["sid"])).is_empty():
+		if bool(t["back"]) or gone.has(String(tr["sid"])) or not _town_sid(lv) in [int(t["maker"]), int(t["buyer"])] or not log.memory_of(_slot(lv), String(tr["sid"])).is_empty():
 			continue
 		var note := tr.duplicate()
 		note["sid"] = today
@@ -629,7 +658,7 @@ func _plan_trade(lv: Node) -> void:
 		return
 	var s: Object = lv.get(&"session")
 	var home := _town_sid(lv)
-	for r: Dictionary in dz.settlement_recs:
+	for r: Dictionary in dz.settlement_recs + TradeRuns.parishes(dz.settlement_recs):      # the village last, as its whole parish: not a hamlet that bears its name
 		_places_by_name[String(r.get("name", ""))] = r
 	_trade_pairs = TradeRuns.pairs(dz.settlement_recs, {"settlement_id": home, "name": String(s.call(&"settlement_name", home)), "pos": Vector2.ZERO} if s != null and s.has_method(&"settlement_name") else {})
 	for p: Dictionary in _trade_pairs:
@@ -821,7 +850,7 @@ func _dangers(lv: Node, pos: Vector3, T: float) -> void:
 	var sight := we.eyes() if we != null else 1.0        # cloud WE: fog, rain and the dark: they see him, and the danger, later
 	var radius := float(td.get("flee_radius_m", 70.0)) * sight
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) in ["flee", "broken"]:
 			continue
 		var pp: Vector3 = p["pos"]
 		var mem := log.memory_of(slot, String(p["sid"]))
@@ -833,6 +862,123 @@ func _dangers(lv: Node, pos: Vector3, T: float) -> void:
 			if Vector2(pp.x - dp.x, pp.z - dp.z).length() <= radius:
 				flee(lv, p, T, String(sv[1]), String(sv[2]))
 				break
+
+
+## Cloud WE (docs/cloud/we/fear.md): a beast of the wild near them. Who sees or hears it (BeastFear) is startled; then most run, to a door if one is
+## near, else along the road away from it; who bears arms stands before it, and the Chronicle's own (a caravan has its guards) too. When it is over
+## they go on from where they ran to. Called once a look, on the records as the model gives them.
+func _beasts(lv: Node, pos: Vector3, T: float) -> void:
+	var log := RoadLifeLog.of(lv.get(&"session"))
+	var slot := _slot(lv)
+	var fl: Dictionary = log.slot(slot)["fled"]
+	var seen := {}
+	for p: Dictionary in _near:
+		var sid := String(p["sid"])
+		var at: Vector3 = p["pos"]
+		seen[sid] = true
+		if stopped.has(sid):
+			continue                                             # he has raised a hand to them: that is another fright (RoadFighters)
+		if String(p["state"]) == "flee":
+			p["beast"] = String((fl.get(sid, {}) as Dictionary).get("beast", ""))
+			p["lamp_out"] = p["beast"] != "" and BeastFear.near(lv, at, BeastFear.num("lamp_m"), true).is_empty()
+			continue
+		var f: Dictionary = _fright.get(sid, {})
+		if f.is_empty():
+			var b := BeastFear.near(lv, at)
+			if b.is_empty():
+				continue
+			f = {"since": _real_t, "beast": b, "calm": 0.0, "at": _real_t}
+			_fright[sid] = f
+		var still := BeastFear.near(lv, at, BeastFear.num("clear_m"), true)
+		f["calm"] = float(f["calm"]) + _real_t - float(f["at"]) if still.is_empty() else 0.0
+		f["at"] = _real_t
+		if not still.is_empty():
+			f["beast"] = still
+		if float(f["calm"]) >= BeastFear.num("clear_s"):
+			_fright.erase(sid)                                   # it has gone its way: they go theirs
+			continue
+		var stands := bool(p.get("chronicle", false)) or BeastFear.answer(String(p.get("role", ""))) == BeastFear.STAND
+		if not stands and _real_t - float(f["since"]) >= BeastFear.num("startled_s"):
+			_fright.erase(sid)
+			_run_from(lv, p, T, f["beast"])
+			continue
+		var it: Vector3 = (f["beast"] as Dictionary)["pos"]
+		p["state"] = "startled" if _real_t - float(f["since"]) < BeastFear.num("startled_s") else "stand"
+		p["vel"] = Vector3.ZERO
+		p["yaw"] = atan2(it.x - at.x, it.z - at.z)
+	for sid: String in _fright.keys():
+		if not seen.has(sid):
+			_fright.erase(sid)
+	# Whoever ran: when nothing is near them for a while they turn back to their way. Also those who are behind a door, and out of his sight.
+	for sid: String in fl:
+		var fd: Dictionary = fl[sid]
+		if String(fd.get("beast", "")) == "" or fd.has("turn"):
+			continue
+		var where := _flown_to(lv, fd, T)
+		if not where.is_finite() or Vector2(where.x - pos.x, where.z - pos.z).length() < 400.0 and not BeastFear.over(lv, where):
+			_calm[sid] = 0.0
+			continue
+		_calm[sid] = float(_calm.get(sid, 0.0)) + TICK_S
+		if float(_calm[sid]) >= BeastFear.num("clear_s"):
+			_calm.erase(sid)
+			_turn_back(lv, sid, fd, T, where)
+
+
+## They run: the flight is a saved delta like any other, and is told like any other.
+func _run_from(lv: Node, p: Dictionary, T: float, b: Dictionary) -> void:
+	var log := RoadLifeLog.of(lv.get(&"session"))
+	var slot := _slot(lv)
+	var sid := String(p["sid"])
+	var at: Vector3 = p["pos"]
+	var h := float(p.get("heading", 1.0))
+	var rp := road_point(_roads[String(p["road"])], float(p["s"]))
+	var dir := (rp["d"] as Vector2) * h
+	var on := BeastFear.away(at, Vector3(dir.x, 0.0, dir.y), b["pos"])
+	var before: Dictionary = (log.slot(slot)["fled"] as Dictionary).get(sid, {})
+	var fd := {"road": String(p["road"]), "t": T, "s": float(p["s"]), "heading": h * on, "mps": BeastFear.num("ride_mps" if bool(p.get("rides", false)) else "run_mps"),
+		"beast": String(b["species"]), "lost": float(before.get("lost", 0.0))}
+	var door := BeastFear.refuge(lv, at, b["pos"])
+	if not door.is_empty():
+		fd["door"] = [at.x, at.z, (door["pos"] as Vector3).x, (door["pos"] as Vector3).z]
+	log.set_fled(slot, sid, fd)
+	p["state"] = "flee"
+	p["beast"] = fd["beast"]
+	p["flee_mps"] = fd["mps"]
+	_tell_flight(lv, p, T, String(b["species"]), "beast:%d" % int(b["id"]), BeastFear.word(String(b["species"])))
+
+
+## Where one who ran is at `T` (INF: on no road this country has).
+func _flown_to(lv: Node, fd: Dictionary, T: float) -> Vector3:
+	var r: Dictionary = _roads.get(String(fd.get("road", "")), {})
+	if r.is_empty():
+		return Vector3.INF
+	if fd.has("door"):
+		var q := _to_door(fd, T)
+		return Vector3(q.x, _ground(lv, q.x, q.y), q.y)
+	var pt: Vector2 = road_point(r, _ran_to(r, fd, T))["p"]
+	return Vector3(pt.x, _ground(lv, pt.x, pt.y), pt.y)
+
+
+static func _ran_to(r: Dictionary, fd: Dictionary, T: float) -> float:
+	return clampf(float(fd["s"]) + float(fd["heading"]) * RoadLifeMix.m_per_game_min(float(fd["mps"])) * maxf(0.0, T - float(fd["t"])), 0.0, float(r["len"]))
+
+
+static func _to_door(fd: Dictionary, T: float) -> Vector2:
+	var l: Array = fd["door"]
+	var from := Vector2(float(l[0]), float(l[1]))
+	return from.move_toward(Vector2(float(l[2]), float(l[3])), RoadLifeMix.m_per_game_min(float(fd["mps"])) * maxf(0.0, T - float(fd["t"])))
+
+
+## It is over: from here its way goes on, and the minutes it lost are its own from now on.
+func _turn_back(lv: Node, sid: String, fd: Dictionary, T: float, where: Vector3) -> void:
+	var r: Dictionary = _roads[String(fd["road"])]
+	var stood := float(fd["s"]) if fd.has("door") else _ran_to(r, fd, T)
+	fd["turn"] = T
+	BeastFear.got_away(lv, where, String(fd["beast"]))
+	for p: Dictionary in parties_near(lv, where, 3000.0):
+		if String(p["sid"]) == sid:
+			fd["lost"] = float(fd["lost"]) + RoadParties.lost_min(p, stood)
+			return
 
 
 ## Party `p` runs back the way it came. `what` is the danger; `key` (once per danger) reports it: the road thins,
@@ -848,14 +994,21 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	for q: Dictionary in _near:
 		if String(q["sid"]) == String(p["sid"]):
 			q["state"] = "flee"
+	_tell_flight(lv, p, T, what, key, String((td.get("danger_words", {}) as Dictionary).get(what, "danger")))     # words, not the encounter's id
+
+
+func _tell_flight(lv: Node, p: Dictionary, T: float, what: String, key: String, words: String) -> void:
 	if key == "" or _fled_enc.has(key):
 		return
 	_fled_enc[key] = true
+	var log := RoadLifeLog.of(lv.get(&"session"))
+	var slot := _slot(lv)
+	var td := _talk_doc()
 	var pp: Vector3 = p["pos"]
 	log.add_danger(slot, {"road": String(p["road"]), "s": float(p["s"]), "x": pp.x, "z": pp.z, "t": T, "level": float(td.get("danger_level", 1.0)),
 		"what": what}, int(td.get("danger_cap", 24)))
 	var v := vars_of(p)
-	v["what"] = String((td.get("danger_words", {}) as Dictionary).get(what, "danger"))     # words, not the encounter's id
+	v["what"] = words
 	ValleyFirstHour.tell(lv, fill(String(td.get("toast_fled", "")), v), "road")   # the road's talk: paced
 	var vl := ValleyLife.of(lv)
 	var rum: Object = vl.provider("rumours") if vl != null else null
@@ -1169,12 +1322,18 @@ func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
 		var other := (rp["p"] as Vector2) - right * off
 		if _on_a_place(lv, q) and not _on_a_place(lv, other):
 			q = other
+	var fd: Dictionary = (RoadLifeLog.of(lv.get(&"session")).slot(_slot(lv))["fled"] as Dictionary).get(String(p["sid"]), {}) if String(p.get("state", "")) == "flee" else {}
+	if fd.has("door"):                                         # to a door, and in
+		var l: Array = fd["door"]
+		q = _to_door(fd, now_min(lv))
+		dir = (Vector2(float(l[2]), float(l[3])) - Vector2(float(l[0]), float(l[1]))).normalized()
+		p["inside"] = q.distance_to(Vector2(float(l[2]), float(l[3]))) < 0.3
 	p["pos"] = Vector3(q.x, _ground(lv, q.x, q.y), q.y)
 	p["yaw"] = atan2(dir.x, dir.y)
 	var sp := 0.0
 	match String(p.get("state", "")):
 		"moving": sp = float(p.get("speed_mps", 1.0))     # valley metres per valley minute x valley minutes per real second
-		"flee": sp = float(_talk_doc().get("flee_speed_mps", 2.6))
+		"flee": sp = float(p.get("flee_mps", _talk_doc().get("flee_speed_mps", 2.6)))
 	p["vel"] = Vector3(dir.x, 0.0, dir.y) * sp
 
 
@@ -1443,9 +1602,20 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	return out
 
 
+## Of one who was killed on the road (RoadDead): the first time he asks them for news. "" when there is nothing of that kind, or they have told it.
+func _killing_news(lv: Node, p: Dictionary) -> String:
+	var s: Object = lv.get(&"session")
+	if s == null or "news" in (RoadLifeLog.of(s).memory_of(_slot(lv), String(p["sid"])).get("did", []) as Array):
+		return ""
+	return LandDead.of(s).road.told(String(p["sid"]), String(p.get("road", "")), TownMemory.tick_of(s))
+
+
 func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	if p.has("errand") and not bool(p.get("over", false)):
 		return _errand_word(p, "news")
+	var kd := _killing_news(lv, p)
+	if kd != "":
+		return kd
 	var tn := _trade_news(lv, p)
 	if tn != "":
 		return tn
@@ -1453,6 +1623,9 @@ func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
 	if hm != "":
 		return hm
+	var dl := RoadDen.road_line(lv, String(v.get("name", "")))      # cloud W: beasts have stopped a cart by the town, or he ended it
+	if dl != "":
+		return dl
 	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
 	if not th.is_empty() and SettlementVoice.road_line(th) != "":
 		return SettlementVoice.road_line(th)

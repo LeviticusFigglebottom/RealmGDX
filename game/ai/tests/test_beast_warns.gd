@@ -117,6 +117,15 @@ func _run() -> void:
 	_go(p, 3.0, 6.0)
 	_ok(bool(p.occupants[0].awake) and p.mood == "", "planted: without its rule it does not warn, and the gate above would say so")
 	_wild.send_away(p)
+	# 9 who burrows lies in the ground by day and feels a tread: he may walk by, creep close, or run past and have it up; at night it is about
+	for at: Array in [[true, 7.0, "walk", false], [true, 3.5, "sneak", false], [true, 4.0, "walk", true], [true, 8.0, "run", true], [false, 9.0, "walk", true]]:
+		var g := _beast("giant_scorpion", 950 + int(at[1] * 2.0))
+		g.by_day = bool(at[0])
+		_go(g, 1.5, 40.0)
+		var lay := String(g.occupants[0].get("doing", "")) == "rest"
+		_go(g, 1.5, float(at[1]), 0.0, String(at[2]))
+		_ok(lay == bool(at[0]) and bool(g.occupants[0].awake) == bool(at[3]), "the garden: %s, %s at %.1f m, %s" % ["by day" if at[0] else "at night", at[2], at[1], "it gets up" if at[3] else "it lies still"])
+		_wild.send_away(g)
 	_hero.queue_free()
 	_wild.teardown()
 	print("BEAST WARNS: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passed, fails])

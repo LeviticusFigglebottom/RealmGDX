@@ -24,6 +24,11 @@ static func pieces(pz: Dictionary) -> Array[Dictionary]:
 		"flip_ring":
 			for i in start.size():
 				out.append(_p("fire", i))
+		"train":
+			for i in int(P.n):
+				out.append(_p("fire", i))
+			for i in start.size() - int(P.n):
+				out.append(_p("lever", i))
 		"balance":
 			out.append(_p("pan", 0))
 			out.append(_p("pan", 1))
@@ -67,6 +72,11 @@ static func pieces(pz: Dictionary) -> Array[Dictionary]:
 				if (P.outlets as Array).has(i):
 					out.append(_p("plug", i))
 	return out
+
+
+## Where a puzzle's levers begin in its state (the shutters of a train of fires come after its bowls).
+static func lever_from(pz: Dictionary) -> int:
+	return int((pz.params as Dictionary).n) if String(pz.model) == "train" else 0
 
 
 static func _p(kind: String, n: int) -> Dictionary:
@@ -345,6 +355,7 @@ static func way_from(pz: Dictionary, s: Dictionary) -> Array:
 		return []
 	if String(pz.model) == "plates" and int(now.hold) < 0:
 		out.append(["plate%d" % int((pz.start as Array)[0]), Vector2.ZERO])
+	var lying := int((now.v as Array)[1]) if String(pz.model) == "plates" else 0      # which plates lie sunk along that way
 	for m: String in sol.path:
 		var a := m.split(":")
 		match a[0]:
@@ -360,7 +371,13 @@ static func way_from(pz: Dictionary, s: Dictionary) -> Array:
 			"pour": out.append(["gate%d" % (a[1].to_int() * 8 + a[2].to_int()), Vector2.ZERO])
 			"take_key": out.append(["key0", Vector2.ZERO])
 			"use_key": out.append(["lock0", Vector2.ZERO])
-			"step": out.append(["plate" + a[1], Vector2.ZERO])
+			"step":
+				out.append(["plate" + a[1], Vector2.ZERO])
+				if (lying >> a[1].to_int()) & 1 == 1:      # they all come up, and he begins again where the foot is cut
+					out.append(["plate%d" % int((pz.start as Array)[0]), Vector2.ZERO])
+					lying = 1 << int((pz.start as Array)[0])
+				else:
+					lying |= 1 << a[1].to_int()
 			"put":
 				out.append(["weight" + a[1], Vector2.ZERO])
 				out.append(["pan0" if a[2] == "l" else "pan1", Vector2.ZERO])

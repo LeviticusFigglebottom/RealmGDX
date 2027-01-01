@@ -271,6 +271,7 @@ func _gale(a: RigActor, o: ValleyOpenSky) -> void:
 	var w := WeatherActs.wind_ms(v.session)
 	o.said.clear()
 	o._told.clear()
+	o._picture_at = -INF                 # and that he was shown a sky a moment ago (they stand four minutes apart)
 	var into := -w.normalized()
 	v.player_ctrl.cam_yaw = atan2(-into.x, -into.z)
 	Input.action_press(&"move_forward")
@@ -324,7 +325,7 @@ func _road() -> void:
 		return
 	rl.open_card(v, ps[0])
 	await _frames(4)
-	var c := WeatherActs.coming(v, 12)
+	var c := WeWeatherLife.coming_said(v, 12)      # (sleet is said by its name, and before the state turns)
 	var ids := LJ.card_ids(v)
 	var pressed := LJ.press_card(v, "sky")
 	await _frames(4)
@@ -360,6 +361,7 @@ func _lands(a: RigActor, o: ValleyOpenSky) -> void:
 		return
 	o.said.clear()
 	o._told.clear()
+	o._picture_at = -INF                 # and that he was shown a sky a moment ago (they stand four minutes apart)
 	o._quiet = 0.0
 	LJ.stand(v, spot["p"], (spot["p"] as Vector3) + (spot["w"] as Vector3) * 5.0)
 	await _until(func() -> bool: return ws.surface_land() == String(spot["here"]) and not v.world.is_held(a), 60.0)
@@ -372,13 +374,16 @@ func _lands(a: RigActor, o: ValleyOpenSky) -> void:
 	_gate("OJ7", entered and o.said.filter(func(t: String) -> bool: return t.begins_with(nm + ". ")).size() == 1, "the land he comes into is named with its sky, once", str(o.said))
 	_gate("OJ7", (told or WeatherActs.state(ws) == String(spot["over"])) and String(o.ahead.get("state", spot["over"])) == ws.land_state_now(String(spot["land"])),
 		"what stands over the land ahead is told, and it is what blows there", "%s -> %s" % [str(spot), want])
-	_gate("OJ7", o.cap != null and o.cap.state == String(spot["over"]), "and is there to be seen", o.cap.state if o.cap != null else "no cap")
+	var fr := ValleyFront.of(v)                # (the ring of the lands about is looked round in some three seconds)
+	var seen := await _until(func() -> bool: return fr.lands.any(func(l: Dictionary) -> bool: return String(l["state"]) == String(spot["over"])) and not fr.drawn().is_empty(), 12.0)
+	_gate("OJ7", seen, "and is there to be seen", str([fr.lands, fr.drawn()]))
 	# the same moment, two greetings: the place he has just left speaks first, the land's word when that one is gone; neither is lost
 	for fault: bool in [false, true]:
 		o.planted_over = fault
 		await _until(func() -> bool: return v.hud._status_toast_timer <= 0.0 and v.hud._location_timer <= 0.0, 20.0)
 		o.said.clear()
 		o._told.clear()
+		o._picture_at = -INF                 # and that he was shown a sky a moment ago (they stand four minutes apart)
 		o._land = ""
 		o._quiet = 0.0
 		v.hud.show_toast("You come out of the House That Counts Its Dead.")

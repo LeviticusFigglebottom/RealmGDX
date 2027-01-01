@@ -129,6 +129,14 @@ static func turn(st: Dictionary, du: Dictionary, p: float, ov: Dictionary, world
 	return out
 
 
+## Owed, and free to come (not passed unspoken-to within the hour, `barred`): what would come out of its turn stands back for it, but no longer
+## than `most_min` minutes of his day after the window began.
+static func is_waited_for(st: Dictionary, barred: Array, now: float, most_min: float) -> bool:
+	var e: Dictionary = st.get("evening", {})
+	var from := float(e.get("from_min", -1))
+	return bool(e.get("due", false)) and not String(e.get("kind", "")) in barred and (from < 0.0 or now - from < most_min)
+
+
 ## The meeting stands on the road.
 static func placed(st: Dictionary, kind: String) -> void:
 	if is_own(kind) and not (st.get("evening", {}) as Dictionary).is_empty():

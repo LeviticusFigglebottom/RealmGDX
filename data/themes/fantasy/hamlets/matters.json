@@ -1,7 +1,7 @@
 {
  "format": "realm-hamlet-matters",
  "schema_version": 1,
- "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth.",
+ "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. learnt: for each mark, what the journal keeps of it. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth.",
  "rules": {
   "left_days": 10,
   "asked_days": 16,
@@ -42,16 +42,21 @@
  "words": {
   "person_prompt": "[@interact] Speak with {who}",
   "posted": "From {village}",
-  "out_there": "Ask about {village}, {dir} of here: {breath}. Their notice hangs on the board.",
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
   "free_called": "{village}, {dir} by the road: {breath}.",
-  "objective_hands": "{place}: {why} ({done} of {all}).",
+  "objective_hands": "{place}{way}: {why} ({done} of {all}).",
   "pin_hands": "{title}: {why}",
   "card_talk": "Speak with {who} about {about}",
   "card_talk_hint": "Not about the shop.",
   "keep_prompt": "[@interact] Look at {thing}",
   "free_road": "{village} is the nearest place from here, {dir} by the road.",
-  "errand_objective": "{who}, in {village}: {why}.",
+  "errand_objective": "{village}{way}: {why}{when}.",
+  "free_here": "{arrive} Go and ask.",
+  "goal_way": ", {dir} of here",
+  "goal_by_day": ", by day",
+  "goal_till": ", before {to} in the evening",
+  "goal_from": ", after {from} in the morning",
+  "clock_7": "seven", "clock_8": "eight", "clock_12": "twelve", "clock_18": "six", "clock_19": "seven",
   "errand_paid": "{title}: done, and {pay} for it.",
   "ask": "Ask about {about}",
   "hint_head": "Even {head} has asked, and got no further.",
@@ -63,10 +68,10 @@
   "back": "Ask about something else.",
   "pin": "{who}: {title}",
   "pin_trace": "By {place}: {title}",
-  "objective": "{who}, in {where}: {why}.",
-  "objective_trace": "By {place}: {why}.",
+  "objective": "{where}{way}: {why}{when}.",
+  "objective_trace": "By {place}{way}, day or night: {why}.",
   "journal": "{village}: {title}",
-  "seen": "Something is wrong in {village}.",
+  "if_late": "If nobody helps them, they'll find an end to it by themselves, and not the best one.",
   "called": "{who} would like a word with you.",
   "done": "{title}: settled."
  },
@@ -88,7 +93,7 @@
    ],
    "title": "A letter nobody will carry",
    "offer": "It has lain at the Flagon for nine days, and it's for {who} in {village}, {dir} of here. {pay} on delivery. It isn't heavy. It only looks at you.",
-   "why": "a letter from the Flagon is for {who}",
+   "why": "give {who} the letter from the Flagon",
    "label": "There's a letter for you.",
    "say": "{who} reads it standing. \"It's from my brother. He says I mustn't open the other letter.\" A long look at you, and at your pockets. \"What other letter?\""
   },
@@ -100,7 +105,7 @@
    ],
    "title": "One whetstone, borrowed",
    "offer": "From {who} of {village}, two years ago. We're ashamed to bring it back ourselves. Whoever goes {dir} anyway: {pay}, and not a word about who it was.",
-   "why": "somebody's ashamed to bring back {who}'s whetstone",
+   "why": "give {who} the borrowed whetstone back",
    "label": "I've brought your whetstone back.",
    "say": "\"Two years!\" {who} weighs it in one hand. \"I bought another.\" The thumb goes along the edge of it. \"This was the better one. Who had it? No. Don't tell me, or I'll have to stop liking them.\""
   },
@@ -112,7 +117,7 @@
    ],
    "title": "Is {who} still alive?",
    "offer": "My aunt in {village} writes every month. This month nothing came. {Dir} of here, half a day there and back. {pay} for a true answer.",
-   "why": "somebody here wants to know whether {who} is alive",
+   "why": "see whether {who} is still alive",
    "label": "They want to know whether you're alive.",
    "say": "\"I'd nothing to say this month,\" says {who}. \"Is that forbidden?\" You both think about it. \"Tell them I'm dead. No, don't. They'd come.\""
   },
@@ -124,7 +129,7 @@
    ],
    "title": "To settle a bet",
    "offer": "Does the innkeeper of {village} water the beer, or is that the river? Two of us have stopped speaking over it. Ask {who}, {dir} of here, to the face. {pay} from the loser.",
-   "why": "two people here have a bet about {who}'s beer",
+   "why": "ask {who} whether the beer is watered",
    "label": "Do you water the beer?",
    "say": "{who} puts the jug down, very gently. \"Who's asking? The fat one or the one with the ear?\" You say that you can't tell. \"Then you may tell them this: yes. But only for the two of them.\""
   },
@@ -135,7 +140,7 @@
    ],
    "title": "The wrong hat",
    "offer": "After the last market I went home to Belorgard with somebody else's hat. Mine is green. This one belongs to {who} of {village}, {dir} of here: it's in the lining. {pay}, and bring me word how mine is.",
-   "why": "{who}'s hat has been hanging in the wrong town",
+   "why": "ask {who} about the wrong hat",
    "label": "Is this your hat?",
    "say": "\"So that's where it was.\" {who} is wearing a green one and makes no move to take it off. \"Tell him his fits me better. He can keep mine. Tell him we've both improved.\""
   },
@@ -147,7 +152,7 @@
    ],
    "title": "A warning for {who}",
    "offer": "The tooth-puller sets out for {village} tomorrow, and {who} is on his list. We think it only fair that somebody should walk {dir} and say so. {pay}. The tooth-puller mustn't hear of this.",
-   "why": "the tooth-puller has {who} on his list",
+   "why": "warn {who} that the tooth-puller is coming",
    "label": "The tooth-puller's coming. Tomorrow.",
    "say": "{who} shuts the mouth at once and doesn't open it again. There's some pointing: at you, at the heart, at a purse. Then {who} goes in, and you hear a bolt."
   },
@@ -159,7 +164,7 @@
    ],
    "title": "A wedding, and no answer",
    "offer": "We invited the whole of {village}. Nobody has answered. Are we to bake for forty or for four? {who} would know, {dir} of here. {pay}, and a place at the table.",
-   "why": "a wedding here still waits for {village}'s answer",
+   "why": "ask {who} whether they come to the wedding",
    "label": "Are you coming to the wedding or not?",
    "say": "\"But we answered!\" says {who}. \"We told your cousin.\" Whose cousin? {who} thinks, and goes rather pale. \"Somebody's cousin. He ate with us. He stayed for four days. Forty, tell them. Say forty.\""
   },
@@ -171,7 +176,7 @@
    ],
    "title": "Wanted: a secret",
    "offer": "The cheese from {village} is better than ours, and it's the same cow. Whoever gets it out of {who}, {dir} of here, how it's done, has {pay} from me and may name the first wheel.",
-   "why": "somebody here would give a lot for {who}'s secret",
+   "why": "ask {who} how the cheese is made",
    "label": "How do you make that cheese?",
    "say": "{who} looks up the street and down it. \"We forget it,\" whispers {who}. \"In the cellar. That's all. My mother forgot one, and hers did. You have to really forget it, mind. It can tell.\""
   }
@@ -238,13 +243,20 @@
     ]
    ],
    "hint": "The granary? It was shut from one day to the next. {keeper} has the key, and {mother} has an opinion.",
+   "learnt": {
+    "heard_cart": "{mother}'s youngest ate of the new bread and talked to the wall all night. {keeper} barred the door. At night a handcart goes out by {place}.",
+    "found": "By {place} a cartload of rye lies under the turf, with black horns in it and two dead crows on top.",
+    "owned": "It's black rye, and it kills. {keeper} hid it, for fear of a hungry winter.",
+    "bought": "{baker} of {other} has forty sacks of {village}'s rye, and means to bake for the children first.",
+    "warned": "{baker} has been told, and won't bake with it."
+   },
    "says": {
     "keeper": [
      {
       "if": [
        "found"
       ],
-      "say": "\"You've been out by {place}. Well. Then I needn't look for the words.\" {keeper} sits down on the nearest sack and gets up again at once. \"Black rye. The wet got into it in June. One loaf, and you see your dead grandmother; three, and you join her. If I say it aloud we eat nettles till spring. And that's not the worst. {other} bought forty sacks before I knew.\"",
+      "say": "\"You've been out by {place}. Well. Then I needn't look for the words.\" {keeper} sits down on the nearest sack and gets up again at once. \"Black rye. The wet got into it in June. One loaf, and you see your dead grandmother; three, and you join her. If I say it aloud we eat nettles till spring. And that's not the worst. {other} bought forty sacks before I knew, and {baker} does the baking there.\"",
       "marks": [
        "owned"
       ]
@@ -304,7 +316,7 @@
       0
      ]
     ],
-    "say": "Turf has been cut here and laid back, by somebody in a hurry, and the crows have had it open again. Under it is rye, a cartload of it, and between the grains stand long black horns. Two crows lie dead on top. A third is walking in a circle, very carefully, as if the ground might leave.",
+    "say": "Turf has been cut here and laid back, by somebody in a hurry, and the crows have had it open again. Under it is rye, a cartload of it, and between the grains stand long black horns. Two crows lie dead on top. A third is walking in a circle, very carefully, as if the ground might leave. Whoever dug this had the key to the granary, and {keeper} has it.",
     "marks": [
      "found"
     ]
@@ -390,7 +402,7 @@
    "goal": [
     {
      "who": "keeper",
-     "why": "burn the rye, or thresh {other}'s barley with them. It's for you to say",
+     "why": "tell {keeper} what is to be done with the rye",
      "if": [
       "warned",
       "found"
@@ -398,28 +410,28 @@
     },
     {
      "who": "baker",
-     "why": "they have forty sacks of the black rye, and must be told before they bake",
+     "why": "warn {baker} about the black rye, before they bake",
      "if": [
       "owned"
      ]
     },
     {
      "who": "keeper",
-     "why": "{keeper} knows what lies under the turf",
+     "why": "ask {keeper} what lies under the turf",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "a handcart went out there by night, twice",
+     "why": "see what the handcart brought there",
      "if": [
       "heard_cart"
      ]
     },
     {
      "who": "mother",
-     "why": "{keeper} says nothing; {mother} might"
+     "why": "ask {mother} about the barred granary"
     }
    ],
    "ends": {
@@ -716,10 +728,17 @@
     ]
    ],
    "hint": "The nets? That's {fisher}'s to tell, at the water. And don't trouble {elder} with it. {elder} takes things to heart.",
+   "learnt": {
+    "cut": "Three nights, three nets, all cut with a knife. {fisher} would like it to be {other}. {elder} lives nearest and says nothing was heard.",
+    "hinted": "{elder} saw nobody, says so too quickly, and wants nobody to look by {place}.",
+    "found": "By {place} is a small grave without a name. A cut net lies folded on it, and a boot.",
+    "owned": "{elder}'s youngest took {fisher}'s boat out in the storm and drowned. {elder} cuts the nets, for fear of what they might bring up.",
+    "boat": "{finder} of {other} found a boat in the reeds after the storm. Nobody has asked for it."
+   },
    "says": {
     "fisher": [
      {
-      "say": "\"Three nights, three nets. Not torn. Cut, and by a hand that knows which cord carries the others.\" {fisher} has a knife in the belt that isn't for fish. \"They tell me it was {other}. I'd like it to be {other}. It would be so much simpler.\"",
+      "say": "\"Three nights, three nets. Not torn. Cut, and by a hand that knows which cord carries the others.\" {fisher} has a knife in the belt that isn't for fish. \"They tell me it was {other}. I'd like it to be {other}. It would be so much simpler.\" {fisher} looks along the water. \"{elder} lives nearest, and says nothing was heard. Three nights! {elder} never sleeps.\"",
       "marks": [
        "cut"
       ]
@@ -730,7 +749,7 @@
       "if": [
        "found"
       ],
-      "say": "{elder} looks at your boots, and the earth on them, and knows. \"The storm in the autumn. My youngest took a boat out that wasn't ours, to show that he could. The nets brought up a boot first. Then the rest. I buried what there was, and I told them he'd gone to his uncle's, because the boat was {fisher}'s. Every time they cast there I think: what will it bring up today?\"",
+      "say": "{elder} looks at your boots, and the earth on them, and knows. \"The storm in the autumn. My youngest took a boat out that wasn't ours, to show that he could. The nets brought up a boot first. Then the rest. I buried what there was, and I told them he'd gone to his uncle's, because the boat was {fisher}'s. Every time they cast there I think: what will it bring up today?\" {elder} rubs at the earth on your sleeve. \"There's {finder}, over in {other}, who walks the bank every morning. If the boat's anywhere, ask there.\"",
       "marks": [
        "owned"
       ]
@@ -770,7 +789,7 @@
       0
      ]
     ],
-    "say": "A grave without a name, dug shallow and kept very neat. On it lies a coil of cut net, folded the way you'd fold a shirt, and one boot. It's a small boot. Somebody has greased the leather.",
+    "say": "A grave without a name, dug shallow and kept very neat. On it lies a coil of cut net, folded the way you'd fold a shirt, and one boot. It's a small boot. Somebody has greased the leather. It's the way {elder} has with things.",
     "marks": [
      "found"
     ]
@@ -843,7 +862,7 @@
    "goal": [
     {
      "who": "finder",
-     "why": "the boy's boat was never found. Ask who has seen it",
+     "why": "ask {finder} about the boy's boat",
      "if": [
       "owned"
      ],
@@ -853,35 +872,35 @@
     },
     {
      "who": "fisher",
-     "why": "{fisher} is sharpening a knife. Say whose boat it was, and where it lies",
+     "why": "tell {fisher} whose boat it was, and where it lies",
      "if": [
       "owned"
      ]
     },
     {
      "who": "elder",
-     "why": "{elder} knows who lies there",
+     "why": "ask {elder} who lies in the small grave",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "{elder} would rather nobody looked there",
+     "why": "see what {elder} would rather nobody saw",
      "if": [
       "hinted"
      ]
     },
     {
      "who": "elder",
-     "why": "{elder} sleeps badly, they say, and lives near the water",
+     "why": "ask {elder} who sleeps badly by the water",
      "if": [
       "cut"
      ]
     },
     {
      "who": "fisher",
-     "why": "{fisher} has the cut nets"
+     "why": "ask {fisher} who cuts the nets"
     }
    ],
    "ends": {
@@ -1170,6 +1189,14 @@
     ]
    ],
    "hint": "Nobody saws. {sawyer} will tell you about iron in the trees. {mate} can show you what it does.",
+   "learnt": {
+    "spikes": "Somebody drove iron into {sawyer}'s best trees. It broke the blade and cost {mate} three fingers.",
+    "square": "The spikes are new and square. They're made like that in {other}, and not here. {other}'s people were up by {place} with a cord.",
+    "found": "By {place} stand {other}'s stakes, straight through the wood, and a pail half full of square spikes.",
+    "bought": "It was {sawyer} who bought the square spikes, two pails of them, from {smith}.",
+    "owned": "{other} had bought the wood, and {sawyer} spiked it so that they'd never cut it. Nobody had told {mate}.",
+    "pulled": "The spikes are out again, every one."
+   },
    "says": {
     "sawyer": [
      {
@@ -1236,7 +1263,7 @@
       20
      ]
     ],
-    "say": "Under a root stands a pail, half full of new square spikes. From here a line of stakes runs straight through the trees, and every stake has the mark of {other} cut into it. The spikes and the stakes don't belong together. Whoever drove the stakes wants the wood. Whoever drove the spikes would sooner see it spoilt.",
+    "say": "Under a root stands a pail, half full of new square spikes. From here a line of stakes runs straight through the trees, and every stake has the mark of {other} cut into it. The spikes and the stakes don't belong together. Whoever drove the stakes wants the wood. Whoever drove the spikes would sooner see it spoilt. Square ones are made in {other}, and {smith} would know who bought two pails.",
     "marks": [
      "found"
     ]
@@ -1256,7 +1283,7 @@
      "marks": [
       "pulled"
      ],
-     "say": "It took until your hands wouldn't close. A hundred and six. Now somebody would have to talk to {other}.",
+     "say": "It took until your hands wouldn't close. A hundred and six. Now somebody would have to talk to {other}. It was {smith} who bought the wood.",
      "hands": {
       "at": "trace",
       "n": 5,
@@ -1315,42 +1342,42 @@
    "goal": [
     {
      "who": "smith",
-     "why": "{other} bought the wood; they could still share it",
+     "why": "ask {smith} whether {other} will share the wood",
      "if": [
       "pulled"
      ]
     },
     {
      "who": "sawyer",
-     "why": "{sawyer} has something to say about two pails of spikes",
+     "why": "settle with {sawyer} what is to be done about the spikes",
      "if": [
       "bought"
      ]
     },
     {
      "who": "smith",
-     "why": "somebody in {other} sells square spikes",
+     "why": "ask {smith} who buys square spikes",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "people of {other} went up there with a cord",
+     "why": "see what {other}'s people did there with a cord",
      "if": [
       "square"
      ]
     },
     {
      "who": "mate",
-     "why": "{mate} was hurt at the saw",
+     "why": "ask {mate} about the hurt hand",
      "if": [
       "spikes"
      ]
     },
     {
      "who": "sawyer",
-     "why": "{sawyer} has hung up the saw"
+     "why": "ask {sawyer} why the saw hangs still"
     }
    ],
    "ends": {
@@ -1624,19 +1651,27 @@
     ]
    ],
    "hint": "It came this morning. The driver from {other} tipped it out and left without a word. {quarrier} cut that stone. {hewer} hauled it.",
+   "learnt": {
+    "returned": "{quarrier}'s stone stood four days in a gable in {other}. Then it was sent back.",
+    "knew": "{hewer} could hear in spring that the stone was bad. The good stone lies by {place}, and nobody will dig there.",
+    "hurt": "The gable in {other} came down on {mason}'s brother. He'll live, they say.",
+    "found": "By {place} the good stone has been struck once. It lies among old graves.",
+    "owned": "{quarrier} knew the stone was bad and cut it all the same: the good stone lies under the dead of the fever year.",
+    "willing": "{quarrier} would go to {other} and build the gable up again."
+   },
    "says": {
     "quarrier": [
      {
       "if": [
        "found"
       ],
-      "say": "{quarrier} listens until you've finished with the old graves. \"The best stone in the whole hill, and it lies under the fever year. My mother's down there. We struck one block, one, and it rang like a bell, and I went home and couldn't eat.\" A nod at the heap. \"So I cut the bad face again. And I knew it. You needn't say it.\"",
+      "say": "{quarrier} listens until you've finished with the old graves. \"The best stone in the whole hill, and it lies under the fever year. My mother's down there. We struck one block, one, and it rang like a bell, and I went home and couldn't eat.\" A nod at the heap. \"So I cut the bad face again. And I knew it. You needn't say it.\" Then, not looking up: \"{mason} built with it, over there. Was there anybody under it? Nobody'll tell me.\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"Stone for a gable, over in {other}. It stood four days.\" {quarrier} hasn't touched the heap. \"I don't know what they expect. Am I to put it back in the hill?\"",
+      "say": "\"Stone for a gable, over in {other}. It stood four days.\" {quarrier} hasn't touched the heap. \"I don't know what they expect. Am I to put it back in the hill?\" Then, more quietly: \"Ask {hewer}, who hauled it. {hewer} said something about it at the time, and I didn't listen.\"",
       "marks": [
        "returned"
       ]
@@ -1652,7 +1687,7 @@
     ],
     "mason": [
      {
-      "say": "\"It came down at supper. My brother was sitting where he always sits.\" {mason} is picking slates out of the rubble and doesn't stop. \"He'll live, they tell me. They say it as if I ought to clap. That stone split like old bread, and somebody who cut it knew that.\"",
+      "say": "\"It came down at supper. My brother was sitting where he always sits.\" {mason} is picking slates out of the rubble and doesn't stop. \"He'll live, they tell me. They say it as if I ought to clap. That stone split like old bread, and somebody who cut it knew that.\" One slate goes on the pile. \"You may ask {quarrier} what's to be done about it. I don't trust myself to.\"",
       "marks": [
        "hurt"
       ]
@@ -1684,7 +1719,7 @@
       0
      ]
     ],
-    "say": "The turf has been rolled back here and one block struck out, clean as cheese. The stone rings under your knuckles. In the wall of the cut you can see how the ground was filled, long ago and all at once, and what it was filled with. Somebody has put flowers in the hole. They're a week old.",
+    "say": "The turf has been rolled back here and one block struck out, clean as cheese. The stone rings under your knuckles. In the wall of the cut you can see how the ground was filled, long ago and all at once, and what it was filled with. Somebody has put flowers in the hole. They're a week old. {quarrier} is the only one here who cuts stone.",
     "marks": [
      "found"
     ]
@@ -1704,7 +1739,7 @@
      "marks": [
       "willing"
      ],
-     "say": "\"With what? With that?\" {quarrier} looks at the heap and then toward the hill. \"There's the one good block. And there's the front step of this house, that rings too. My grandfather laid it. There's a front step at every house here.\" A pause. \"They'll set the dogs on me. Will you go first?\""
+     "say": "\"With what? With that?\" {quarrier} looks at the heap and then toward the hill. \"There's the one good block. And there's the front step of this house, that rings too. My grandfather laid it. There's a front step at every house here.\" A pause. \"They'll set the dogs on me. Will you go first?\" The nod goes toward {other}. \"It's {mason} who has to say yes.\""
     },
     {
      "id": "let",
@@ -1771,14 +1806,14 @@
    "goal": [
     {
      "who": "mason",
-     "why": "{mason} has to let {quarrier} come",
+     "why": "ask {mason} to let {quarrier} come",
      "if": [
       "willing"
      ]
     },
     {
      "who": "quarrier",
-     "why": "shut the bad face, dig up the graves, or build the gable again",
+     "why": "settle with {quarrier} what is to be done about the stone",
      "if": [
       "owned",
       "hurt"
@@ -1786,7 +1821,7 @@
     },
     {
      "who": "mason",
-     "why": "a wall of that stone fell there. Ask who was under it",
+     "why": "ask {mason} who was under the wall that fell",
      "if": [
       "owned"
      ],
@@ -1796,28 +1831,28 @@
     },
     {
      "who": "quarrier",
-     "why": "{quarrier} knows what lies in the cut",
+     "why": "ask {quarrier} what lies in the cut",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "there's better stone out there, and nobody will dig it",
+     "why": "look at the good stone that nobody will dig",
      "if": [
       "knew"
      ]
     },
     {
      "who": "hewer",
-     "why": "{hewer} hauled that stone",
+     "why": "ask {hewer} about the stone",
      "if": [
       "returned"
      ]
     },
     {
      "who": "quarrier",
-     "why": "{quarrier} cut the stone that was sent back"
+     "why": "ask {quarrier} why the stone was sent back"
     }
    ],
    "ends": {
@@ -2126,19 +2161,26 @@
     ]
    ],
    "hint": "Every night, from dusk till the cock crows. Ask {smith}, and then ask {neighbour}, who lives next to it, and see if it's the same story.",
+   "learnt": {
+    "shoes": "{smith} hammers all night and says it's horseshoes. There isn't one to be seen.",
+    "seen": "{neighbour} has seen what it is: long, thin, with a hook at the end. Somebody leaves a bag for it out by {place}.",
+    "blade": "{host} of {other} has been robbed on the road and at the door. The blade that broke there has a hook, and a smith's mark.",
+    "found": "By {place}, under a flat stone: a bag of coins, a strip with eleven notches, nine of them crossed through, and a lock of grey hair.",
+    "owned": "Robbers have {smith}'s father. Eleven blades, and he walks home. Nine are made."
+   },
    "says": {
     "smith": [
      {
       "if": [
        "found"
       ],
-      "say": "{smith} sees the red thread in your fingers and puts the hammer down for the first time today. \"That's my father's hair. There's a lock with every bag, so I'll know they still have him. Eleven blades, they said, and he walks home. I've made nine.\" {smith} wipes both hands, and goes on wiping them. \"I know what they do with them. I'm not stupid. I hammer all night, so they hear me at it. I'm as slow as I dare to be.\"",
+      "say": "{smith} sees the red thread in your fingers and puts the hammer down for the first time today. \"That's my father's hair. There's a lock with every bag, so I'll know they still have him. Eleven blades, they said, and he walks home. I've made nine.\" {smith} wipes both hands, and goes on wiping them. \"I know what they do with them. I'm not stupid. I hammer all night, so they hear me at it. I'm as slow as I dare to be.\" The hammer is picked up again. \"{host}, in {other}, has been robbed with one. I haven't dared to ask.\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"Horseshoes.\" The answer is there before the question. \"A large order. At night you see the colour of the iron better, any smith'll tell you that.\" It's true, too. There isn't a single horseshoe in sight.",
+      "say": "\"Horseshoes.\" The answer is there before the question. \"A large order. At night you see the colour of the iron better, any smith'll tell you that.\" It's true, too. There isn't a single horseshoe in sight. Behind the wall somebody laughs, not kindly. That's {neighbour}, who lives next door.",
       "marks": [
        "shoes"
       ]
@@ -2180,7 +2222,7 @@
       20
      ]
     ],
-    "say": "A flat stone with a hollow under it. In the hollow are a bag of coins, a strip of leather with eleven notches, nine of them crossed through, and a lock of grey hair tied with red thread. The grass has been trodden flat by people who stood here and waited, and weren't in any hurry.",
+    "say": "A flat stone with a hollow under it. In the hollow are a bag of coins, a strip of leather with eleven notches, nine of them crossed through, and a lock of grey hair tied with red thread. The grass has been trodden flat by people who stood here and waited, and weren't in any hurry. There was thread like it in the smithy, by {smith}'s window.",
     "marks": [
      "found"
     ]
@@ -2247,7 +2289,7 @@
    "goal": [
     {
      "who": "host",
-     "why": "ask what blades the robbers carry, on the road to {other}",
+     "why": "ask {host} what blades the robbers carry",
      "if": [
       "owned"
      ],
@@ -2257,35 +2299,35 @@
     },
     {
      "who": "smith",
-     "why": "make the last two, spoil them, or go up and fetch the old man",
+     "why": "settle with {smith} what is to be done about the last two blades",
      "if": [
       "owned"
      ]
     },
     {
      "who": "smith",
-     "why": "{smith} will know whose hair that is",
+     "why": "ask {smith} whose hair that is",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "somebody leaves a bag for {smith} there",
+     "why": "look for the bag somebody leaves for {smith}",
      "if": [
       "seen"
      ]
     },
     {
      "who": "neighbour",
-     "why": "{neighbour} has a window on the smithy",
+     "why": "ask {neighbour} what goes on in the smithy by night",
      "if": [
       "shoes"
      ]
     },
     {
      "who": "smith",
-     "why": "{smith} hammers all night"
+     "why": "ask {smith} what is hammered every night"
     }
    ],
    "ends": {
@@ -2614,6 +2656,12 @@
     ]
    ],
    "hint": "We're wool people, we can all count sheep. There are eleven too many. {shepherd} says fog. {lender} says something else, and says it every evening.",
+   "learnt": {
+    "fog": "{shepherd} says the sheep came in with the fog, and stands so that nobody sees the fold.",
+    "debt": "{lender} lent money against eleven sheep in {other}. They were gone the night before they were due. There's wool on the thorns by {place}.",
+    "found": "By {place} somebody penned eleven sheep for a night, and cut the mark of a house in {other} out of their ears.",
+    "owned": "The sheep are {weaver}'s. Without them there's nothing to put on the loom. {shepherd} opened the gate that night and asked nothing."
+   },
    "says": {
     "shepherd": [
      {
@@ -2623,7 +2671,7 @@
       "say": "\"So {weaver} told you.\" {shepherd} breathes out. \"I didn't ask, that night. You hear a flock in the lane at three in the morning, and somebody crying who doesn't want to be heard. You open the gate. What would you do, ask for a paper?\""
      },
      {
-      "say": "\"They came in with the fog. Sheep do that.\" {shepherd} stands so that you can't see the fold, or thinks so. \"I've told everybody. If somebody misses eleven sheep, somebody can come and say it.\"",
+      "say": "\"They came in with the fog. Sheep do that.\" {shepherd} stands so that you can't see the fold, or thinks so. \"I've told everybody. If somebody misses eleven sheep, somebody can come and say it.\" A look down the lane. \"{lender} says it every evening. Go and listen to {lender}, if you've the time.\"",
       "marks": [
        "fog"
       ]
@@ -2677,7 +2725,7 @@
       0
      ]
     ],
-    "say": "Somebody wove a pen here out of living branches, for one night. There's wool on every thorn. On a stake hang eleven scraps of ear on a thread, side by side and all with the same notch, the mark of a house in {other}. Whoever did it cut as little as possible. There's a rag, too, with salve on it.",
+    "say": "Somebody wove a pen here out of living branches, for one night. There's wool on every thorn. On a stake hang eleven scraps of ear on a thread, side by side and all with the same notch, the mark of a house in {other}. Whoever did it cut as little as possible. There's a rag, too, with salve on it. The thread is a weaver's, and in {other} the weaver is {weaver}.",
     "marks": [
      "found"
     ]
@@ -2734,35 +2782,35 @@
    "goal": [
     {
      "who": "shepherd",
-     "why": "hide the flock, or see {lender} paid. It's for you to say",
+     "why": "tell {shepherd} to hide the flock, or see {lender} paid",
      "if": [
       "owned"
      ]
     },
     {
      "who": "weaver",
-     "why": "the notch is a weaver's mark, from {other}. Ask whose sheep they are",
+     "why": "ask {weaver} whose sheep have a notch in the ear",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "there's wool on the thorns there",
+     "why": "look at the wool on the thorns",
      "if": [
       "debt"
      ]
     },
     {
      "who": "lender",
-     "why": "{lender} has another story than the fog",
+     "why": "ask {lender} about the eleven sheep",
      "if": [
       "fog"
      ]
     },
     {
      "who": "shepherd",
-     "why": "{shepherd} has eleven sheep too many"
+     "why": "ask {shepherd} whose the eleven sheep are"
     }
    ],
    "ends": {
@@ -3039,19 +3087,28 @@
     ]
    ],
    "hint": "It came in at dawn two days ago, by itself. The mule knew the way. {trader} has the goods, and {porter} had the washing of the cart.",
+   "learnt": {
+    "goods": "A mule brought the cart to {trader}'s door, and nobody with it. {trader} is unpacking the goods.",
+    "blood": "{porter} washed blood off the brake. The mule hasn't a scratch, but it was wet to the belly, and only the way by {place} is as wet as that.",
+    "pot": "{waiting} of {other} is waiting for the driver, and has put the pot on twice.",
+    "found": "The driver sits dead by {place}. In his coat are a bill, to be paid in {other}, and a wooden horse, not quite finished.",
+    "owned": "The load was sold already, to {other}. {waiting}'s name stands on the bill.",
+    "told": "{waiting} knows that he won't come.",
+    "buried": "He lies buried where he sat. You have the wooden horse."
+   },
    "says": {
     "trader": [
      {
       "if": [
        "found"
       ],
-      "say": "{trader} reads the bill twice, although it's short. \"To be paid in {other}. So he'd already sold it.\" The crates behind {trader} are half unpacked, and very neatly. \"I said to myself, he'll have run off. They do run off. I said it several times a day.\"",
+      "say": "{trader} reads the bill twice, although it's short. \"To be paid in {other}. So he'd already sold it.\" The crates behind {trader} are half unpacked, and very neatly. \"I said to myself, he'll have run off. They do run off. I said it several times a day.\" Under the sum on the bill stands a name. \"{waiting}. Do they know? I haven't sent word. You might.\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"It came by itself. The mule walked in at dawn and stood before my door, so I ask you, whose is it?\" {trader} is ticking off a list. \"Some of it spoils. Should I let it rot, out of respect? Respect for whom?\"",
+      "say": "\"It came by itself. The mule walked in at dawn and stood before my door, so I ask you, whose is it?\" {trader} is ticking off a list. \"Some of it spoils. Should I let it rot, out of respect? Respect for whom?\" The pen stops. \"{porter} washed the cart. There was nothing to see. You can ask {porter}.\"",
       "marks": [
        "goods"
       ]
@@ -3108,7 +3165,7 @@
       40
      ]
     ],
-    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a bill for the whole load, to be paid in {other}, and a wooden horse, not quite finished. He'd got as far as the ears.",
+    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a bill for the whole load, to be paid in {other}, and a wooden horse, not quite finished. He'd got as far as the ears. It's the load that {trader} is unpacking.",
     "marks": [
      "found"
     ]
@@ -3143,7 +3200,7 @@
      "marks": [
       "told"
      ],
-     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\""
+     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\" You have seen that load. It stands behind {trader}, half unpacked."
     },
     {
      "id": "send",
@@ -3199,7 +3256,7 @@
    "goal": [
     {
      "who": "trader",
-     "why": "the winter of {other} is in those crates. Say what becomes of it",
+     "why": "tell {trader} where the winter goods belong",
      "if": [
       "found",
       "told"
@@ -3207,35 +3264,35 @@
     },
     {
      "who": "waiting",
-     "why": "somebody in {other} is waiting for him; and {trader} has the goods",
+     "why": "tell {waiting} what became of the driver",
      "if": [
       "owned"
      ]
     },
     {
      "who": "trader",
-     "why": "{trader} should see the bill",
+     "why": "ask {trader} about the bill",
      "if": [
       "found"
      ]
     },
     {
      "who": "trace",
-     "why": "the mule was wet to the belly, and only that way is so wet",
+     "why": "look for the driver, where the mule got wet",
      "if": [
       "blood"
      ]
     },
     {
      "who": "porter",
-     "why": "{porter} washed the cart",
+     "why": "ask {porter} who washed the cart",
      "if": [
       "goods"
      ]
     },
     {
      "who": "trader",
-     "why": "{trader} is unloading a cart that nobody came with"
+     "why": "ask {trader} who came with the cart"
     }
    ],
    "ends": {

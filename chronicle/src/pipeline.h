@@ -204,6 +204,7 @@ Envoy envoy_check(const World& w, EntityId faction, EntityId other, u8 kind);   
 std::vector<EntityId> pact_friends(const World& w, EntityId faction);           // the realms a TK_PACT binds to it
 struct Embassy { EntityId from = 0; bool demand = false; i64 coin = 0; Tick since = 0, until = 0; EventId event = 0; };
 std::vector<Embassy> embassies(const World& w, EntityId faction);                // those that wait for a player's answer
+bool court_pays(const World& w, EntityId faction, const Embassy& e);           // what a ruler who is no player answers to a tribute asked
 void court_initiative(World& w, Tick t);                        // monthly, serial: a neighbour's court turns to a player's
 void embassies_lapse(World& w, Tick t);                         // daily, serial: five days without an answer
 std::vector<WarCall> war_calls(const World& w, EntityId faction);

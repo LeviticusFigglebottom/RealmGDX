@@ -120,11 +120,25 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 			var row := ""
 			if talk.is_open() and talk._resident_key(talk.talking) == key:
 				out["met"] = true
+				for turn: String in [TalkMenu.QUESTIONS, TalkMenu.GROUP + "lessons"]:      # lessons stand behind the questions (the talk's menu of 31 Dec)
+					for btn: Button in talk.panel.choice_buttons():
+						if String(btn.get_meta(&"choice_id", "")) == turn:
+							btn.pressed.emit()
+							break
+					await J.frames(self, 3)
 				for btn: Button in talk.panel.choice_buttons():
 					if String(btn.get_meta(&"choice_id", "")) == ValleyTeachers.ASK + skill:
 						row = btn.text
 						btn.pressed.emit()
 						break
+				var put := talk.panel.choice_buttons().filter(func(btn: Button) -> bool: return String(btn.get_meta(&"choice_id", "")) in ["scene:row:later", "scene:row:refuse"])
+				if row == "" and not put.is_empty():          # a matter of their own comes first (Marta's slate): put off, as a player does, and asked again
+					(put[0] as Button).pressed.emit()
+					await J.frames(self, 5)
+					talk.close()
+					await J.frames(self, 10)
+					out["met"] = false
+					continue
 			elif _pick(_spec(), ValleyTeachers.ASK + skill).size() > 0:      # the healer's own card has the key
 				out["met"] = true
 				row = String(_pick(_spec(), ValleyTeachers.ASK + skill)["text"])
@@ -193,6 +207,9 @@ func _smith() -> void:
 	_regard(_npc("marta_quillfeather"), 0)
 	var level := b.level(slot, "charm")
 	var other := await _ask("marta_quillfeather", "charm")
+	_regard(_npc("marta_quillfeather"), 0)        # (put off over her slate she thinks a little less of him; this row is about the day, not that)
+	_t()._show_lesson(v)
+	print("INFO her lesson: %s, '%s', %s coppers" % [_pick(_spec(), "learn"), _spec().get("body", ""), _coin()])
 	var second := await _click("learn")
 	b.note_taught(slot, _day(), "somebody")
 	var third := SkillTeachers.check(b, slot, SkillTeachers.row_of("riding"), {"key": "x", "level": 70, "regard": 0, "wanted": false, "day": _day(), "coin": 999, "goods": 0})
@@ -288,6 +305,9 @@ func _books_held() -> Array[ItemModel]:
 	return out
 
 
+var _wants := ""                       # the book the market has that day
+
+
 ## The minutes until ten in the morning of the first day on which the market has such a book (0: now; -1: never).
 func _until_a_book() -> int:
 	var shop := ItemTrade.open(v.session, slot, "market")
@@ -296,6 +316,7 @@ func _until_a_book() -> int:
 		var week := shop._week() + k
 		var plan := ItemSources.shop_plan("market", shop.place & 0x7FFFFFFF, week, v.session.world_seed, shop.population(), String(ctx["biome"]), String(ctx["culture"]))
 		if plan.any(func(e: Dictionary) -> bool: return SkillTeachers.book_of(String(e["base"])) != ""):
+			_wants = "kit." + String((plan.filter(func(e: Dictionary) -> bool: return SkillTeachers.book_of(String(e["base"])) != "")[0] as Dictionary)["base"])
 			var day := maxi(week * ItemSources.DAYS, shop.p_day() + (0 if ValleyLawLife.of(v).minute_of_day(v) < 600 else 1))
 			if day / ItemSources.DAYS == week:
 				return day * 1440 + 600 - _tick()
@@ -312,7 +333,7 @@ func _stall_book() -> void:
 	ValleyLawLife.pass_minutes(v, posmod(600 - ValleyLawLife.of(v).minute_of_day(v), 1440))
 	await J.frames(self, 80)
 	_purse(500)
-	var w := await _any_boards()
+	var w := await _any_boards(_wants)      # the market's boards are shared out among its stalls: the one that lays the book
 	var opened := w != null
 	var key := ""
 	if w != null:

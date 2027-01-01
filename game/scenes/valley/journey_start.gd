@@ -186,6 +186,19 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	}
 
 
+## The tie of a past made in the creator: with the one of the walked town its words name (`own` in the theme's towns/kin.json), so
+## that the creator, the opening card, the journal and the talk tell of one person and one sum. {} for a kind the theme has none for.
+static func own_town_tie(preset_id: String, character_name: String) -> Dictionary:
+	var kind := String((_Opening.preset(preset_id).get("tie", {}) as Dictionary).get("kind", ""))
+	var v: Variant = ThemeData.load_json("towns/kin.json")
+	var o: Dictionary = ((v as Dictionary).get("own", {}) as Dictionary).get(kind, {}) if v is Dictionary else {}
+	if o.is_empty():
+		return {}
+	return {"preset": preset_id, "kind": kind, "partner_id": 0, "partner_key": String(o["key"]), "partner_name": String(o["name"]),
+		"partner_role": String(o["role"]), "source": "own_town", "sum_cp": int(o.get("sum", 0)),
+		"hook": ScreenWords.w("quest.past.hook." + kind), "background_id": preset_id, "background_title": "", "character_name": character_name}
+
+
 static func _anchor_day_of_year(anchor: Dictionary) -> int:
 	# Same rule as CalendarSeasonHud._anchor_to_day_of_year, so the HUD's countdown agrees with the start date.
 	if anchor.has("year_frac"):
@@ -240,7 +253,8 @@ static func start_hour_from_config(cfg: Dictionary) -> float:
 
 ## What the loading card says of the road's end, by the hour the journey opens at (QA LOOK_1: it spoke of dusk and lit lamps,
 ## and the curtain rose on a sunny afternoon). The bounds are the light's own: AtmosphereRig.night_factor_for_hour.
-static func opening_line(hour: float) -> String:
+static func opening_line(at_hour: float) -> String:
+	var hour := DayLight.sun_hour(at_hour)
 	if hour < 4.5 or hour >= 20.5:
 		return ScreenWords.w("valley.journey_start.the_road_ends_in_the_dark")
 	if hour < 6.5:

@@ -201,6 +201,31 @@ func _go() -> void:
 		quit(u.finish())
 		return
 
+	# MT3 with somebody asking for him in the Flagon and his quest there too (QA: its name stood on a house over the road)
+	var inn: Dictionary = (canvas.get(&"places") as Array).filter(func(r: Dictionary) -> bool: return String(r["name"]) == Source.words("place.tavern_door"))[0]
+	var on_roofs := {}
+	for planted: bool in [true, false]:
+		(canvas.get_script() as GDScript).set(&"planted_on_a_house", planted)
+		on_roofs[planted] = []
+		for shape: Vector2 in SHAPES:
+			for scale: float in [1.0, 1.5]:
+				var c: Control = (canvas.get_script() as GDScript).new()
+				for k: String in ["ground", "places", "hero", "name_font", "small_font", "words"]:
+					c.set(k, canvas.get(k))
+				c.set(&"near", true)
+				c.set(&"text_scale", scale)
+				c.set(&"goal", {"at": inn["at"], "title": "Down the Meadow Road"})
+				c.set(&"pins", [{"at": inn["at"], "label": "Delia of Osiagard asks for you", "id": "story:x", "kind": "mark"}] as Array[Dictionary])
+				c.size = shape
+				var rows: Array = c.call(&"layout")
+				var roofs: Array = c.call(&"_roofs", rows)
+				for r: Dictionary in rows:
+					if String(r["text"]) == Source.words("place.tavern_door") and (r["label"] as Rect2).has_area() and roofs.any(func(q: Rect2) -> bool: return q.intersects(r["label"])):
+						(on_roofs[planted] as Array).append([shape, scale, r["label"]])
+				c.free()
+	u.check((on_roofs[false] as Array).is_empty(), "MT3: its name never stands on another house, whoever asks for him there", on_roofs[false])
+	print("  INFO before: on another house in ", on_roofs[true])
+
 	# MT4, MT6 in several shapes
 	var bad: Array = []
 	var named := 0

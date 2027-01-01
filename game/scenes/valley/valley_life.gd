@@ -53,6 +53,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
+	add_provider("graves", GraveFire.new())  # lane creatures: a dead man asleep in his grave, and a light in the hand (game/world/wilds/grave_fire.gd)
+	add_provider("fireside", ValleyFireside.new())  # who sits by the Flagon's fire because of what the hero did (valley_fireside.gd)
 	add_provider("habits", ValleyHabits.new())  # cloud MQ: quirks seen and heard of an evening (game/world/matters)
 	add_provider("hamlets", ValleyHamlets.new())  # cloud MQ: what is going on in each hamlet of the near country (game/world/hamlets)
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
@@ -67,18 +69,21 @@ func register_all(_lv: Node) -> void:
 	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)
 	add_provider("named", ValleyNamed.new())  # cloud MQ: the day after, somebody names what he did (game/world/matters)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
+	add_provider("front", ValleyFront.new())  # cloud WE: weather one can read from afar, and it comes (scenes/valley/we)
 	add_provider("open_sky", ValleyOpenSky.new())  # cloud WE: heat, lightning on a height, gales and the signs of them in the open country (scenes/valley/we)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("pleas", ValleyPleas.new())  # cloud MQ: the people a notice is about, and the deed done with them (game/world/pleas)
 	add_provider("plots", PlotLife.new())  # cloud U plot: the realm's plot as people who come to the player (game/world/realm/plot_life.gd)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
+	add_provider("road_den", RoadDen.new())  # cloud W: the den whose beasts stop the town's carts (game/world/roadlife/road_den.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
 	add_provider("shelter", ValleyShelter.new())  # cloud WE: a roof as a reason to stop, and who else is under it (scenes/valley/we)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
 	add_provider("schools", ValleySchools.new())  # cloud SK: who teaches in the country's places, and the drill he does before them (game/scenes/valley/sk/valley_schools.gd)
+	add_provider("ways", ValleyWays.new())  # cloud SK: the first lesson of magic, of the bow and of the light hand, each a small scene (game/scenes/valley/sk/valley_ways.gd)
 	add_provider("teachers", ValleyTeachers.new())  # cloud SK: lessons in a skill from the people of the town, and books that teach (game/scenes/valley/sk/valley_teachers.gd)
 	add_provider("town_sights", ValleyTownSights.new())  # cloud PR: what the square holds because of the world it lies in, and its one custom (game/world/townlife/town_sights.gd)
 	add_provider("stealth", ValleyStealth.new())  # cloud X stealth: seen or not, and the eye on the HUD (x/valley_stealth.gd)
@@ -87,9 +92,15 @@ func register_all(_lv: Node) -> void:
 	add_provider("stories", ValleyStories.new())  # cloud MQ: the great stories, cast from the living world (game/world/stories/)
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)
 	add_provider("villages", ValleyVillages.new())  # cloud Y: the towns down the road, each with its own people and trouble (game/world/wild/villages)
+	add_provider("way_meets", ValleyWayMeets.new())  # cloud WE: what the weather makes of the road between two places (scenes/valley/we)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
+	add_provider("word_given", WordGiven.new())  # cloud W: loans, orders and a cart he walks beside, in the journal and on the goal line (game/quests/word_given.gd)
+	add_provider("pines", CountryPines.new())  # lane N: a stand of wood by a town of the country (docs/cloud/n/reach/wishes.md)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
+	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
+	add_provider(ValleyOwnLife.NAME, ValleyOwnLife.new())  # cloud X: a journey that takes over a life begins in it (x/valley_own_life.gd)
+	add_provider("wilkin_wagon", ValleyWagon.new())  # the first line: the Flagon's wagon on the crag and what is written in it (valley_wagon.gd)
 
 
 func add_provider(name: String, p: Object) -> void:
@@ -240,7 +251,7 @@ func tick(lv: Node, dt: float) -> void:
 				ms.append_array(wild.place_edges_m(lv, places, pos))
 			quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
-		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible() and not ValleyMounts.is_saddle_words((hud as ValleyHUD).prompt_text()):
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for p: Object in _tick_list:
 		p.call(&"on_valley_tick", lv, dt)

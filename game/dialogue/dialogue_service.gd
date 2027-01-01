@@ -247,12 +247,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		(lines[-1] as Dictionary)["by_name"] = true          # ValleyTalk's greeting by rank leaves this one be
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
-	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
+	var child := String(c.speaker.age_band) == "child"            # (who rules and what the harvest does to prices is their elders' talk)
+	var world_first := first_meeting and not hostile and not child and not (c.get("world", {}) as Dictionary).is_empty() \
 		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
 		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
 	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
 	# The first person he ever talks to here says what marks this world instead.
-	var fate := {} if hostile or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
+	var fate := {} if hostile or child or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
 	if not fate.is_empty():
 		world_first = false
 		_tell_fate(player_id, npc, c, fate, lines, "town")
@@ -262,11 +263,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			(lines[-1] as Dictionary)["to_known"] = _world_word(c, npc, player_id, true)
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
-		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
+		if first_meeting and not hostile and not child and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
 			tl = {"text": _world_word(c, npc, player_id, home != ""), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":
+				if not lines.is_empty() and String((lines[-1] as Dictionary).get("kind", "")) == "town":
+					(lines[-1] as Dictionary).merge({"his": true, "deed": String(tl.deed)})      # what he himself did about it, to his face: no small talk (TalkMenu)
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
@@ -367,6 +370,9 @@ func deed_what_symbol(kind_name: String, subkind: String = "") -> String:
 	return sym if grammar.has_symbol(sym) else "deeds.what._generic"
 
 
+static var _twice_there: RegEx = null
+
+
 ## One spoken deed line (deed_surfacing.json line_template):
 ## [when] [source] what [hedge]. reaction
 func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> String:
@@ -414,7 +420,9 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 	var first_person := int(c.fact.get("victim_id", 0)) == npc or (not Judge.is_harmful(kind_sn) and int(c.fact.get("target_id", 0)) == npc)
 	if first_person:
 		out = _first_person_rewrite(out)
-	return out
+	if _twice_there == null:
+		_twice_there = RegEx.create_from_string("\\b(the [\\w' ]+?) (?:at|in|by) \\1\\b")
+	return _twice_there.sub(out, "$1")           # ("the tithe granary at the tithe granary")
 
 
 static func _join_deed_part(parts: Array, piece: String, names: Array) -> String:
@@ -496,11 +504,47 @@ func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
 	return "gossip"
 
 
+## The usual menu of `npc` with no word said: a scene that owned the talk (TalkScenes) is over, and the talk goes on.
+func resume(player_id: int, npc: int) -> Array:
+	if not sessions.has(_key(player_id, npc)):
+		sessions[_key(player_id, npc)] = {"player": player_id, "npc": npc, "turn": 1, "strikes": 0, "topic": "greet", "last_fact": {}, "first_meeting": false}
+		_converse(player_id, npc, 6, 0)
+		memory(player_id).mark_talk(npc, store.day_of(store.tick))
+	var sess: Dictionary = sessions[_key(player_id, npc)]
+	return _menu(player_id, npc, _ctx(player_id, npc, sess), sess)
+
+
+## Whether `npc`, who cannot stand him, agreed to hear him out (TalkStakes): whom -> the journey's day it was, and the day it is now (TalkMenu says so at every page).
+var hearing: Dictionary = {}
+var journey_day := -1
+
+
+func hears(player_id: int, npc: int) -> bool:
+	return int(hearing.get(_key(player_id, npc), -2)) == journey_day
+
+
+## The chance, and what it is made of, that `npc` gives way to `verb`: the one sum there is (attitude_p, silence_p).
+func odds(player_id: int, npc: int, verb: String, silence := false) -> Dictionary:
+	var c := _ctx(player_id, npc, sessions.get(_key(player_id, npc), {}))
+	var st := _stake(player_id, npc, verb, sessions.get(_key(player_id, npc), {})) if silence else {}
+	var extra := {}
+	if verb == "bribe" and not st.is_empty():
+		extra = {"r": minf(float(st.price) / maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5), 4.0)}
+	return {"p": silence_p(verb, player_id, npc, c, st) if silence and not st.is_empty() else attitude_p(verb, player_id, npc, c, extra),
+		"terms": attitude_terms(verb, player_id, npc, c, extra)}
+
+
+## Whether `npc` is a guard who has come to take this player: no other matter stands before that.
+func takes_him(player_id: int, npc: int) -> bool:
+	var goal: Dictionary = store.goals_of(npc)
+	return StringName(goal.get("goal", "")) == &"arrest" and int(goal.get("target", 0)) == player_id
+
+
 # ---------------------------------------------------------------- menu and choices
 
 func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 	var m: Array = []
-	var hostile := int(c.rel.opinion) <= -70
+	var hostile := int(c.rel.opinion) <= -70 and not hears(player_id, npc)
 	if not hostile:
 		m.append({"id": "topic:rumours", "label": _label(c, "menu.rumours", "Rumours?")})
 		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
@@ -607,6 +651,31 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
 
 
+## Whether "What's the news?" would tell this player something from `npc` he has not had from them (TalkMenu): the conditions of
+## _topic_rumours, without a word said.
+func has_news(player_id: int, npc: int) -> bool:
+	if not _fate_untold(player_id, npc).is_empty():
+		return true
+	var mem := memory(player_id)
+	var t: Array = store.persons[npc].traits
+	for r: Dictionary in store.info_of(npc):
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or mem.was_told(npc, int(r.event)) or (int(ev.origin) == E.O_CHRONICLE and E.EVENT_KINDS[int(ev.kind)] in FATE_KINDS and fates_fn.is_valid()):
+			continue
+		var agent := _actor(ev, E.R_AGENT)
+		if agent == player_id or (agent == npc and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)])) or ((int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40):
+			continue
+		if bool(Ctx.fact(store, npc, r, player_id, grammar).get("told", true)):
+			return true
+	return store.open_situations().any(func(sit: Dictionary) -> bool: return not mem.was_told(npc, int(sit.event)) \
+		and (not store.info_row(npc, int(sit.causes[0])).is_empty() or npc in sit.wanting))
+
+
+## Whether something hangs on it now that this player bribes, threatens or wins over `npc` (TalkMenu shows no row for nothing).
+func at_stake(player_id: int, npc: int, verb: String) -> bool:
+	return sessions.has(_key(player_id, npc)) and not _stake(player_id, npc, verb, sessions[_key(player_id, npc)]).is_empty()
+
+
 # ---------------------------------------------------------------- topics
 
 func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines: Array) -> void:
@@ -694,6 +763,7 @@ func _tell_fate(player_id: int, npc: int, c: Dictionary, f: Dictionary, lines: A
 	_line(lines, npc, _say(cc, "fate.%s" % String(f.line), _seed(npc, "fate", int(f.event)), player_id, {"quirk_tics": false, "address": false}), kind, String(FEEL_OF_FATE.get(String(f.what), "")))
 	if lines.size() > n:
 		lines[n]["fate"] = int(f.event)
+		lines[n]["fresh"] = true
 	memory(player_id).mark_told(npc, -int(f.event))
 
 
@@ -994,8 +1064,15 @@ func _topic_why(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines
 	var lf: Dictionary = sess.get("last_fact", {})
 	var cause := int(lf.get("cause_event", 0))
 	var row: Dictionary = store.info_row(npc, cause)
-	if cause != 0 and not row.is_empty():
-		c.fact = Ctx.fact(store, npc, store.info_row(npc, int(lf.event)), player_id, grammar)
+	var known: Dictionary = Ctx.fact(store, npc, store.info_row(npc, int(lf.event)), player_id, grammar) if cause != 0 and not row.is_empty() else {}
+	var of: Dictionary = known.get("cause", {})
+	var who_and_whom := String(of.get("kind", "")).begins_with("deed.") and not [0, npc].has(int(of.get("agent_id", 0))) and int(of.get("victim_id", 0)) != 0
+	if not of.is_empty() and not who_and_whom:       # a thing nobody did to anybody by name: whole sentences for the kind, or nothing known
+		c.fact = known
+		var sym := "why.event" if grammar.has_symbol("why.event") and grammar.any_holds("why.event", c) else "why.guess.default"
+		_line(lines, npc, _say(c, sym, _seed(npc, "why", cause), player_id), "why")
+	elif not of.is_empty():
+		c.fact = known
 		_line(lines, npc, _say(c, "why.known", _seed(npc, "why", cause), player_id), "why")
 	else:
 		var g := "why.guess.default"
@@ -1011,22 +1088,30 @@ func _topic_why(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines
 
 ## p(success) = clamp(0.5 + score/200, 0.03, 0.97) / dialogue.persuasion_difficulty (attitudes.json doc).
 func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
+	var score := 0.0
+	for t: Array in attitude_terms(verb, player_id, npc, c, extra):
+		score += float(t[1])
+	return score
+
+
+## What the score of `verb` is made of: [["offset", -35], ["speech", 13.5], ["opinion", 9] ...], the table's own terms.
+func attitude_terms(verb: String, player_id: int, _npc: int, c: Dictionary, extra: Dictionary = {}) -> Array:
 	var spec: Dictionary = {}
 	for v: Dictionary in attitudes.get("verbs", []):
 		if String(v.id) == verb:
 			spec = v
 	if spec.is_empty():
-		return 0.0
+		return []
 	var pl: Dictionary = store.persons[player_id]
-	var vars := {"speech": speech_of(player_id), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
+	var vars := {"speech": speech_of(player_id), "arms": skilled(player_id, ARMS), "sleight": skilled(player_id, SLEIGHT), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
 		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
 		"bribe_against_liege": String(c.speaker.role) in ["role.guard", "role.soldier"]}   # he is sworn to the lord whose law it is
-	var score := float(spec.score.get("offset", 0))
+	var out: Array = [["offset", float(spec.score.get("offset", 0))]]
 	for term: Dictionary in spec.score.get("terms", []):
-		score += _term(String(term.from), vars, c) * float(term.w)
-	return score
+		out.append([String(term.from), _term(String(term.from), vars, c) * float(term.w)])
+	return out
 
 
 ## The attitude verbs' "speech" (0..100): what anybody has (30), and the player's charm on top (SkillBook, learnt by talking).
@@ -1040,6 +1125,19 @@ func speech_of(player_id: int) -> float:
 	if sl < 0 or not skill_book.has_slot(sl):
 		return SPEECH_BASE
 	return clampf(SPEECH_BASE + (100.0 - SPEECH_BASE) * float(skill_book.level(sl, "charm")) / SPEECH_FULL_AT, SPEECH_BASE, 100.0)
+
+
+## What the threat and the bribe read beside it (0..100, the best of `skills`; 0 with no book): a threat is believed of somebody
+## who can plainly carry it out, a bribe taken from one who knows how it is done.
+const ARMS: Array[String] = ["blade", "heavy", "polearm", "short", "ranged", "unarmed"]
+const SLEIGHT: Array[String] = ["roguery"]
+
+
+func skilled(player_id: int, skills: Array[String]) -> float:
+	var sl := int(store.slot_of(player_id)) if skill_book != null and store.has_method(&"slot_of") else -1
+	if sl < 0 or not skill_book.has_slot(sl):
+		return 0.0
+	return clampf(100.0 * float(skills.map(func(k: String) -> int: return int(skill_book.level(sl, k))).max()) / SPEECH_FULL_AT, 0.0, 100.0)
 
 
 func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:

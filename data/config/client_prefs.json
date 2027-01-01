@@ -141,6 +141,20 @@
       "doc": "Biome weather beds, room tone, and environmental ambience gain relative to master (GAPS G-26)."
     },
     {
+      "key": "audio.passing_voices",
+      "type": "enum",
+      "default": "off",
+      "values": [
+        "off",
+        "few",
+        "many"
+      ],
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How often people in passing are given a made-up voice without words (off = never, their words are only shown; few; many). At the most one at a time, never beyond ten metres, never under a talk. A cry of danger is heard at every setting."
+    },
+    {
       "key": "input.mouse_sensitivity",
       "type": "float",
       "default": 1.0,
@@ -564,6 +578,29 @@
       "scope": "per_player",
       "per_player": true,
       "doc": "Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only."
+    },
+    {
+      "key": "gameplay.journal_detail",
+      "type": "enum",
+      "default": "full",
+      "values": [
+        "full",
+        "light",
+        "none"
+      ],
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How much the journal spells out of a task (full = the next step too; light = without it; none = only whom it is for and by when). Presentation only."
+    },
+    {
+      "key": "gameplay.blow_marks",
+      "type": "bool",
+      "default": true,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "The arc over a foe that fills while a blow is on its way (LivingValley._tick_combat_feedback). Off: over nobody, a lord neither. On: over a lord only until his stroke is learnt, and as the journal's hints say (BossLessons). The sound of the blow comes either way. Presentation only."
     },
     {
       "key": "gameplay.aim_assist",

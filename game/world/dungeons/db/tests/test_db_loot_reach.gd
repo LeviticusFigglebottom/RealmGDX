@@ -261,7 +261,8 @@ func _run() -> void:
 	var kslot := int(keep.e.slot)
 	var in2 := await _enter(lv, vw, keep.e)
 	# down its stairs to the keepsake's level (none when it lies on the first)
-	for want in range(1, int(keep.level) + 1):
+	# (not every place goes straight down: a hold of three levels may climb again before its last stair)
+	for want: int in _levels_to(sd.state(kslot).plan, int(keep.level)):
 		var link := ""
 		for lid: Variant in (sd.state(kslot).built.get("link_points", {}) as Dictionary).keys():
 			if int(sd.link_target(kslot, String(lid)).get("level", -1)) == want:
@@ -337,3 +338,24 @@ func _end(lv: LivingValley = null) -> void:
 		OS.move_to_trash(d)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## The levels one goes through from the first to level `goal`, by the ways that are gone both ways: [1, 0, 2].
+func _levels_to(plan: Dictionary, goal: int) -> Array:
+	var from := {0: -1}
+	var q: Array = [0]
+	while not q.is_empty():
+		var at: int = q.pop_front()
+		for l: Dictionary in plan.get("links", []):
+			if int(l.from_level) < 0 or bool(l.oneway):
+				continue
+			for way: Array in [[int(l.from_level), int(l.to_level)], [int(l.to_level), int(l.from_level)]]:
+				if way[0] == at and not from.has(way[1]):
+					from[way[1]] = at
+					q.append(way[1])
+	var out: Array = []
+	var k := goal
+	while k > 0 and from.has(k):
+		out.push_front(k)
+		k = from[k]
+	return out

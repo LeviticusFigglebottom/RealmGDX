@@ -11,6 +11,7 @@ extends SceneTree
 ##   VJ7  challenge the chief at the lookout and cut them down: DEED_KILL_BANDIT_CAPTAIN names the person, who is
 ##        dead in the Chronicle; the villain is slain
 ##   VJ8  save and load keep the villains, the grudges and the evidence
+##   VJ10 a bounty taken up at the post is a goal in the journal; VJ11 done by his own hand, the watch pays it, once
 ##   VJ9  planted fault: a forged choice id is refused and changes nothing
 ##   godot --headless --path game --script res://tests/wild/test_villains_journey.gd   (exit = failures)
 
@@ -156,6 +157,26 @@ func _run() -> void:
 	LJ.press_card(v, "close")
 	await _frames(2)
 
+	# ---- VJ10 the bounty is a goal: taken up at the post, it stands in the journal with whom, for whom, why and what it pays
+	t = await _approach(v, ValleyVillains.WANTED_POS)
+	await LJ.press(self, v, &"interact")
+	for _k in 4:
+		if String(vv._ctx.get("vid", "")) == chief:
+			break
+		LJ.press_card(v, "board:next")
+		await _frames(1)
+	var ql: PlayerQuestLog = s.quest_log
+	var none_yet: bool = ValleyVillains.open_bounty(v, chief).is_empty()
+	var took := LJ.press_card(v, "board:bounty")
+	await _frames(2)
+	var mine: Array = ql.tasks(0).filter(func(k: Dictionary) -> bool: return String(k["quest_id"]) == ValleyVillains.bounty_task(chief))
+	var task: Dictionary = mine[0] if not mine.is_empty() else {}
+	_gate("VJ10a", none_yet and took and task.get("tracked", false) and ["aim", "who", "why", "if_late", "gain", "loss"].all(func(k: String) -> bool: return String(task.get(k, "")) != "" and not String(task[k]).contains("{")) \
+		and int(task["scale"]) == PlayerQuestLog.SCALE_TOWN, "taken up, it is the goal he follows, with every word of the record; planted: before, there is none", str(task.get("aim", "")))
+	_gate("VJ10b", not "board:bounty" in LJ.card_ids(v), "it is not offered twice", str(LJ.card_ids(v)))
+	LJ.press_card(v, "close")
+	await _frames(2)
+
 	# ---- VJ7 the fight
 	var person := int(roll.villains[chief]["person"])
 	t = await _approach(v, ValleyVillains.LOOKOUT_POS, Vector3(0, 0, -1))
@@ -192,6 +213,21 @@ func _run() -> void:
 	for n: Variant in s.chronicle.call(&"get_notables", 0):
 		alive_after = alive_after or int((n as Dictionary).get("id", 0)) == person
 	_gate("VJ7c", not alive_after, "the Chronicle person is dead")
+
+	vv.sync(v)
+	var aim := String((ValleyVillains.open_bounty(v, chief).get("task", {}) as Dictionary).get("aim", ""))
+	_gate("VJ11a", aim == VillainRoll.word("board.task_claim", vv.args_of(v, roll, chief).merged({"cost": VillainRoll.BOUNTY_CP})), "dead by his hand, the goal leads back to the watch", aim)
+	t = await _approach(v, ValleyVillains.WANTED_POS)
+	await LJ.press(self, v, &"interact")
+	var had := ValleyManor.of(s).purse_of(0)
+	var claim := LJ.press_card(v, "board:claim")
+	await _frames(2)
+	_gate("VJ11b", claim and ValleyManor.of(s).purse_of(0) == had + VillainRoll.BOUNTY_CP and ValleyVillains.open_bounty(v, chief).is_empty() and String(ql.get_entry(0, ValleyVillains.bounty_task(chief)).get("status", "")) == "completed",
+		"the watch pays what it promised, and the matter is closed", "%d -> %d" % [had, ValleyManor.of(s).purse_of(0)])
+	vv._ctx = {"spot": "board", "vid": chief}
+	_gate("VJ11c", not bool(vv.choose(v, "board:claim").get("ok", false)) and ValleyManor.of(s).purse_of(0) == had + VillainRoll.BOUNTY_CP, "planted: asked a second time it pays nothing")
+	LJ.press_card(v, "close")
+	await _frames(2)
 
 	# ---- VJ8 save and load
 	var path := ProjectSettings.globalize_path("user://villains_journey.rlmsav")

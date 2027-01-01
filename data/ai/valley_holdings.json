@@ -1,0 +1,44 @@
+{
+ "doc": "Lane N: what he owns, for the page of it (game/scenes/valley/n/valley_holdings.gd). Money is a filled {x|money}. Every danger says what stops it, where and by when.",
+ "by": {
+  "0": "today",
+  "1": "by tomorrow",
+  "n": "within {n} days"
+ },
+ "house_late": "The upkeep of {name}, {owed|money}, is to be paid at its door {by}, or the town shuts it.",
+ "house_shut": "The town has shut {name}. {owed|money} at its door, and it is yours again.",
+ "estate_debt": "{name} owes the exchequer {owed|money}, to be paid at {where} {by}, or the deed is gone.",
+ "at_house": "your table in {house}",
+ "at_stone": "the exchequer's stone in {town}",
+ "at_papers": "the house in {town} that keeps the papers",
+ "wood": "The wood by {town}",
+ "wood_left": "Nobody works the wood by {town}. Take on a hand at the stack {by}, or it is let to somebody else.",
+ "wood_seal": "Nothing may leave the wood by {town} until the new lord has his {sum|money}, paid at the stack.",
+ "cart_valley": "A load on Tessa's cart",
+ "cart_caravan": "A load with the caravan",
+ "cart_upland": "Timber on Tessa's cart",
+ "cart_village": "A load with the carter of {town}",
+ "cart_loading": "Standing in the yard, bound for {to}",
+ "cart_road": "On the road to {to} and home again",
+ "cart_home": "Back, and waiting for you",
+ "cart_lost": "Lost on the road",
+ "strip": "The strip and the pen",
+ "plot": "The house on your plot",
+ "hand_late": "{who} has waited {owed|money} for the wage, to be paid {where} {by}, or goes.",
+ "at_bench": "at the hiring bench",
+ "at_stack": "at the stack",
+ "roles": {
+  "steward": "steward",
+  "watchman": "watchman",
+  "cook": "cook",
+  "groom": "groom"
+ },
+ "traits": {
+  "slow": "slow and steady",
+  "quick": "quick",
+  "honest": "honest",
+  "greedy": "careful with a coin",
+  "timid": "timid",
+  "bold": "afraid of nothing"
+ }
+}

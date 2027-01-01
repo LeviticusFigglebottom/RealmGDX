@@ -27,6 +27,7 @@ const FLAGON := "sunken_flagon_tavern"
 var checks := 0
 var fails := 0
 var _orphans0 := 0
+var _valley: LivingValley
 
 
 class NoHouse extends ValleyWeave:
@@ -72,6 +73,7 @@ func _press(action_id: StringName) -> void:
 
 
 func _use() -> void:
+	(_valley.hud as ValleyHUD).ask_prompt_now()        # (he reads the screen where he stands: LifeJourney.press)
 	await _press(&"interact")
 	await _frames(2)
 
@@ -197,8 +199,13 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 		for a: ValleyResidents.Agent in v.ai_director.residents.agents:
 			if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
 				continue
-			await _bye(v)                            # courting is offered from the second talk on
-			if not await _talk_to(v, a.key):
+			for _t in 6:                             # courting is offered once they know each other a little
+				if _has_row(talk.last_response, "family:court"):
+					break
+				await _bye(v)
+				if not await _talk_to(v, a.key):
+					break
+			if not talk.is_open():
 				continue
 			if _has_row(talk.last_response, "family:court") and String(talk.choose("family:court").get("outcome", "")) != "refused":
 				key = a.key
@@ -218,6 +225,12 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 		if int(vf._suitor(slot, npc).get("approval", 0)) >= 80:
 			break
 		var found: bool = talk.is_open() or await _talk_to(v, key)
+		for _h in 12:                            # who keeps indoors at this hour is out at another
+			if found or _agent(v, key).phase != ValleyResidents.PH_INDOORS:
+				break
+			ValleyLawLife.pass_minutes(v, 60)
+			await _frames(30)
+			found = await _talk_to(v, key)
 		var ag := _agent(v, key)
 		print("  day %d: %s %s, approval %d, purse %d%s" % [_day, key, "met" if found else "not met", int(vf._suitor(slot, npc).get("approval", 0)), v.session.surfaces.coin_of(slot),
 			"" if found else " (phase %s, %s, talk '%s')" % [str(ag.phase) if ag != null else "gone", str(ag.act) if ag != null else "", str(talk.last_response.get("lines", [])).left(200)]])
@@ -263,6 +276,7 @@ func _run() -> void:
 	_orphans0 = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var j: Dictionary = await LJ.begin(self, "life_family_home")
 	var v: LivingValley = j.get("v")
+	_valley = v
 	_gate("FH0", bool(j.get("ok", false)), "New Journey boots the valley", String(j.get("error", "")))
 	if not bool(j.get("ok", false)):
 		_end(j)
@@ -353,7 +367,7 @@ func _run() -> void:
 		told = 0             # a weave built anew has told nothing yet
 	said = await _door_text(v, east)
 	_gate("FH5", vf.spouse_home(slot) == LOT and said.contains(spouse) and int((vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -2)) == moved_day
-		and w.moved_in == told, "a save and reload keep the family there; not told again", "home=%s moved=%d" % [vf.spouse_home(slot), w.moved_in])
+		and w.moved_in == told, "a save and reload keep the family there; not told again", "home=%s moved=%d told %d, the day %s was %d; the door: %s; the words '%s'" % [vf.spouse_home(slot), w.moved_in, told, (vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -2), moved_day, said, LJ.prompt(v)])
 	await _card(v, "home_leave")
 
 	# Three weeks unpaid (code: an empty purse, the days run at once), the reckoning by the valley's own tick.
@@ -376,11 +390,13 @@ func _run() -> void:
 
 	_credit(v, slot, 200)
 	await _go_door(v, east)
+	var at_door := "'%s' for %s" % [LJ.prompt(v), v.interact_target().get("id", "nothing")]
 	await _use()
+	at_door += ", then the card %s, a talk %s" % [LJ.card_ids(v), ValleyTalk.of(v).is_open()]
 	var paid := await _card(v, "home_pay")
 	await _ticks()
 	_gate("FH7", paid and homes.door_open_for(slot, bid) and vf.spouse_home(slot) == LOT and w.last_toast.contains("back in Eastgate Cottage"),
-		"paid at the door: the family is home again, said", "home=%s toast=%s" % [vf.spouse_home(slot), w.last_toast])
+		"paid at the door: the family is home again, said", "home=%s toast=%s; at the door %s, paid %s" % [vf.spouse_home(slot), w.last_toast, at_door, paid])
 	ValleyLife.of(v).provider("property").call(&"close_card")
 	await _frames(2)
 	said = await _door_text(v, east)

@@ -3674,7 +3674,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+        "res://tests/config_live/test_config_live_phase_b_reach.gd",
+        "res://tests/sk/test_sk_magic_marks.gd"
       ]
     },
     {
@@ -7278,6 +7279,24 @@
       "proof": [
         "res://world/weather/tests/test_weather_acts.gd"
       ]
+    },
+    {
+      "key": "politics.court_subjects",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "How often, against politics.court_initiative, a strong neighbour asks a tribute of the ruler a player serves, so that his answer can be carried to the envoy by a common man. 0: never.",
+      "range": [
+        0,
+        4
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

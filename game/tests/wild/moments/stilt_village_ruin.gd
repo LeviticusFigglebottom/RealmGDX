@@ -1,6 +1,8 @@
 extends RefCounted
 ## The names are read; by day nobody answers; the roll is called, a wrong name named, called again, and the right one.
 const END := "tell"
+const END_2 := "hush"
+const PICK_2 := {"tell": "hush"}
 const HOUR := 21.0
 const FIRST := "names"
 const WAY := [[0.0, 13.0], [0.0, 9.6], [0.0, 6.2]]
@@ -66,6 +68,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "say")
 	await p.press_card("n%d" % m.odd())
 	await p.press_card("tell")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return String(m.end_row().get("id", "")) == END_2 and m.spots().is_empty() and m.num("end_day", -1) >= 0
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:

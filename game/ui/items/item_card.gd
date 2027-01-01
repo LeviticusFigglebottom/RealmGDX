@@ -13,16 +13,20 @@ const BY_HAND := {"sew": "items.item_card.sewn_by_hand", "carve": "items.item_ca
 const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.item_card.plain_work", "fine": "items.item_card.fine_work", "masterwork": "items.item_card.a_masters_work"}
 
 
-## opts: {rival: ItemModel (what is worn in its place), count, price: String, note: String, slot: int}
+## opts: {rival: ItemModel (what is worn in its place), count, price: String, why: String (the price in a line), note: String, slot: int}
 static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> void:
 	var slot := int(opts.get("slot", 0))
+	var top: VBoxContainer = opts.get("head", box)      # the name and the price may stand beside a picture
 	var head := Page.line(GearCatalog.title(it) + (" (%d)" % int(opts["count"]) if int(opts.get("count", 1)) > 1 else ""), "HeadingLabel")
 	head.name = "CardItemTitle"
-	box.add_child(head)
-	box.add_child(Page.line(kind_line(it), "SubtitleLabel"))
+	top.add_child(head)
+	top.add_child(Page.line(kind_line(it), "SubtitleLabel"))
 	if String(opts.get("price", "")) != "":
-		box.add_child(Page.line(String(opts["price"])))
-	box.add_child(HSeparator.new())
+		top.add_child(Page.line(String(opts["price"])))
+	if String(opts.get("why", "")) != "":
+		top.add_child(Page.line(String(opts["why"]), "SubtitleLabel"))
+	if top == box and not GearCatalog.stat_rows(it).is_empty():
+		box.add_child(HSeparator.new())
 	var rival: ItemModel = opts.get("rival", null)
 	var other := {}
 	if rival != null and rival != it and GearCatalog.kind(rival) == GearCatalog.kind(it):
@@ -30,7 +34,9 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			other[String(r["key"])] = r
 	var grid := GridContainer.new()
 	grid.name = "CardStats"
-	grid.columns = 3
+	# With nothing to set it against, no empty column takes the words' room; where there is little of it the verdict stands under the number.
+	var under := bool(opts.get("tight", false))
+	grid.columns = 2 if other.is_empty() or under else 3
 	grid.add_theme_constant_override(&"h_separation", 14)
 	grid.add_theme_constant_override(&"v_separation", 1)
 	box.add_child(grid)
@@ -42,8 +48,10 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			r["value"] = float(r["value"]) * share
 			r["text"] = "%.0f" % float(r["value"])
 		grid.add_child(_cell(String(r["label"]), true))
-		grid.add_child(_cell(String(r["text"]), false))
-		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
+		var verdict := "" if other.is_empty() else _against(r, other.get(String(r["key"]), {}))
+		grid.add_child(_cell(String(r["text"]) + ("\n" + verdict if under and verdict != "" else ""), false))
+		if grid.columns == 3:
+			grid.add_child(_cell(verdict, false, true))
 	if not other.is_empty():
 		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": rival.display_name}), "SubtitleLabel"))
 	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
@@ -65,16 +73,31 @@ static func work_words(s: String) -> String:
 	return line.substr(0, 1).to_upper() + line.substr(1)
 
 
+static var planted_wide := false      # tests only: as it was
+
+
 static func _cell(text: String, grow: bool, small := false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if grow else Control.SIZE_SHRINK_END
+	if grow and not planted_wide:         # the words give way, not the page: a card as wide as its longest line pushed the list beside it about
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(84, 0)
+		l.ready.connect(_whole_words.bind(l))
 	if small:
 		l.theme_type_variation = &"SubtitleLabel"
 		l.custom_minimum_size = Vector2(64, 0)
 	elif not grow:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	return l
+
+
+## Its words wrap between words and never inside one: with the largest letters "Damage" was wider than its column.
+static func _whole_words(l: Label) -> void:
+	var f := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	for w: String in l.text.split(" ", false):
+		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, ceilf(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) + 1.0)
 
 
 static func _against(r: Dictionary, o: Dictionary) -> String:
@@ -84,10 +107,12 @@ static func _against(r: Dictionary, o: Dictionary) -> String:
 	if absf(d) < 0.05 * maxf(0.2, absf(float(o["value"]))):
 		return "same"
 	var better := d * float(r["better"]) > 0.0
-	return "%s %s" % ["▲" if d > 0.0 else "▼", "better" if better else "worse"]
+	return "▲ better" if better else "▼ worse"      # the arrow says what the word says, not which number is the larger
 
 
 static func kind_line(it: ItemModel) -> String:
+	if it.has_meta(&"about"):            # goods and papers say what they are good for
+		return String(it.get_meta(&"about"))
 	var k := GearCatalog.kind(it)
 	var out := String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), ""))
 	if k == &"weapon":

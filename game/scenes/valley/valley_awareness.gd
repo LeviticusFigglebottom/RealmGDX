@@ -8,6 +8,7 @@ extends Node
 const NODE_NAME := "ValleyAwareness"
 const EVERY_S := 0.2
 const DEED_S := 6.0
+static var planted_says_it_too := false      # tests only: the eye repeats the notice's words
 
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
@@ -117,3 +118,5 @@ func _look_at_deeds() -> void:
 		return                          # an outlaw's death is no wrong
 	_deed = Awareness.deed_reading(dl.store, rec.get("witnesses", []), bool(rec.get("identified", true)))
 	_deed_left = DEED_S
+	if String(host.call(&"_deeds_presenter").get(&"last_stand")) != "" and not planted_says_it_too:
+		_deed["line"] = ""                    # the deed's notice names who saw it; the eye only stands open

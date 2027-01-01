@@ -1154,7 +1154,7 @@ func _apply_experience(sid: int) -> void:
 	if experience_id == "":
 		return                  # no way chosen: the place's lives stay as the player leaves them
 	var exp := JourneyExperiences.find(experience_id)
-	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot))
 	if pid > 0:
 		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
 	elif _taking_over():
@@ -1241,7 +1241,7 @@ func launch_new_world() -> Dictionary:
 		"mode": "new_game",
 		"scene": "valley",
 		# Lead decision Q4: the journey opens at JourneyStart.START_HOUR on the OPENING date (valley_session / WS4 living clock read it).
-		"start_hour": float(JourneyStartT.START_HOUR),
+		"start_hour": ValleyOwnLife.wake_hour(join_res.get("background", {}) as Dictionary, float(JourneyStartT.START_HOUR)),      # cloud X: a life taken over wakes at first light
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
 		"theme_registry_hash": String(active_pack.get("registry_hash", "")),
@@ -2482,6 +2482,9 @@ func _restore_wizard_focus(path: NodePath, step: int) -> void:
 	if step != current_wizard_step or not is_inside_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
 	var c := _wizard_body.get_node_or_null(path) as Control
+	var called := String(path.get_name(path.get_name_count() - 1)) if path.get_name_count() > 0 else ""
+	if c == null and called != "" and not called.begins_with("@"):      # a box above it was built without a name and has another now (the list's pager lost the keys after its first turn)
+		c = _wizard_body.find_child(called, true, false) as Control
 	if c != null and c.is_visible_in_tree():
 		c.grab_focus()
 

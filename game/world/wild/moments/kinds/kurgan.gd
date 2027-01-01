@@ -284,6 +284,7 @@ func _come_out() -> void:
 	lamp("inside", at(0.0, 6.0) + Vector3(0.0, 1.2, 0.0), "ember", 1.6, 7.0)
 	lamp("pale", lord_stands() + Vector3(0.0, 2.4, 0.0), "bone", 0.9, 9.0)
 	sound("pl_door_deep_1", at(0.0, 5.0), 2.0, 0.8, 80.0)
+	sound("hoofs_under", mound(), 2.0, 1.0, 80.0)
 	say("comes")
 
 
@@ -380,7 +381,7 @@ func _start() -> void:
 	gone("pale")
 	_mark()
 	_lend()
-	sound("pe_horn_bone_2", lord_stands(), 2.0, 0.8, 90.0)
+	sound("horn_steppe", lord_stands(), 7.0, 1.0, 90.0)
 	say("off" if num("late") == 0 else "off_wide")
 
 

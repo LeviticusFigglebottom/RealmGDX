@@ -467,6 +467,9 @@ func _ask(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief
 
 func _bid(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int, deal_bp := BP) -> int:
 	var unit := _no_loop(_stall_pays(good, after_bp, sell_ratio_bp), _perk_price(player_slot, good, after_bp, relief_bp))
+	if deal_bp > BP and not planted_two_keepers:      # talked up: never over where the talks meet, nor under what his skill alone fetches
+		var plain := _bid(player_slot, good, now_bp, after_bp, relief_bp)
+		return maxi(plain, mini(_perk_price(player_slot, good, now_bp, relief_bp) * DEAL_MID_BP / BP, struck_cp(plain, deal_bp)))
 	var m := skill_book.fx(player_slot, "trade.sell_mult") if skill_book != null and skill_book.has_slot(player_slot) else 1.0
 	m *= float(deal_bp) / BP      # what he struck with this keeper (ValleyHaggle)
 	if m == 1.0:
@@ -492,9 +495,36 @@ func _own_price(player_slot: int, good: StringName, market_id: StringName, k: in
 	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:
 		return unit
-	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
-	var least := (sell_price_for(player_slot, good, market_id, k) * 11 + 9) / 10
+	return _struck_buy(player_slot, good, market_id, k, unit, bp)
+
+
+## What he pays for the first of `good` once he and this keeper have settled on `bp` of the price: what the talk may promise.
+func settled_buy(player_slot: int, good: StringName, market_id: StringName, bp: int) -> int:
+	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, 0), _mult(&"buy", good, market_id, 1), _relief(market_id))
+	return (_struck_buy(player_slot, good, market_id, 0, unit, bp) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+## The same for what the keeper pays him.
+func settled_sell(player_slot: int, good: StringName, market_id: StringName, bp: int) -> int:
+	return _bid(player_slot, good, _mult(&"sell", good, market_id, 0), _mult(&"sell", good, market_id, 1), _relief(market_id), bp)
+
+
+## Talk makes no coin by itself (cloud W: one keeper talked down and the next talked up paid 82 coppers a round, as often as he liked;
+## test_w_no_money_loop NL13). The two talks meet at DEAL_MID_BP of what he pays undealt: no keeper is talked up over it (_bid), and none
+## down to it, nor to what his own skill alone would fetch for the unit once he has it.
+const DEAL_MID_BP := 8700
+
+
+func _struck_buy(player_slot: int, good: StringName, market_id: StringName, k: int, unit: int, bp: int) -> int:
+	var after := _mult(&"buy", good, market_id, k + 1)
+	var relief := _relief(market_id)
+	var least := maxi(_bid(player_slot, good, after, after, relief), _perk_price(player_slot, good, after, relief) * DEAL_MID_BP / BP) + 1
+	if planted_two_keepers:
+		least = (_bid(player_slot, good, _mult(&"sell", good, market_id, k), _mult(&"sell", good, market_id, k + 1), relief) * 11 + 9) / 10
 	return maxi(1, maxi(mini(unit, least), struck_cp(unit, bp)))
+
+
+static var planted_two_keepers := false      # tests: the bound as it was, against a keeper nobody has talked with
 
 
 ## Cloud SK: what the stall pays `player_slot` for the `k`-th unit of a trade, his trade perk and his deal in it.
@@ -677,7 +707,7 @@ var room_terms: Callable = Callable()
 ## A night's price at `inn_id`; with a slot, what that slot pays.
 func room_rate(inn_id: StringName, player_slot := -1) -> int:
 	var rate := int((inns[inn_id] as Dictionary).get("rate", INN_ROOM_RATE)) if inns.has(inn_id) else maxi(1, INN_ROOM_RATE * inn_rate_bp / BP)      # guest right (cloud U)
-	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
+	return maxi(0, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
 func _place_name(id: StringName) -> String:
@@ -800,6 +830,24 @@ func flush() -> int:
 	return bus.flush()
 
 
+var _as_one := false
+var _told_after: Array[Dictionary] = []
+
+
+## Several trades as one (cloud W, CounterDeal): what `trades` submits passes against the market as it stood when it was called; who
+## listens (the glut, the Chronicle, the skills) hears of each of them afterwards, in their order. One by one, the market was laid out
+## anew after every sale, and the next good of the same deal met another stock and another price than he had been told.
+func as_one(trades: Callable) -> void:
+	_as_one = true
+	trades.call()
+	flush()
+	_as_one = false
+	var told := _told_after
+	_told_after = []
+	for rec: Dictionary in told:
+		command_applied.emit(rec)
+
+
 ## Direct SIM-command entrypoint for external routers (e.g., GameSession) sharing a CommandBus.
 func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	tick += 1
@@ -818,7 +866,10 @@ func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	if command_log.size() > COMMAND_LOG_KEEP:       # cloud Z: in memory for replay tests; the newest only in a long game
 		command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	if bool(res.ok):
-		command_applied.emit(rec)
+		if _as_one:
+			_told_after.append(rec)
+		else:
+			command_applied.emit(rec)
 	else:
 		command_rejected.emit(cmd.slot, cmd.op, rec.reason)
 	return res
@@ -843,7 +894,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
 			var cost := room_rate(inn_id, s) * nights
-			if cost <= 0 or int(p.coin) < cost:
+			if cost < 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost
 			var leases: Dictionary = p.leases
@@ -853,9 +904,11 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
-			audio.play_sfx(s, &"coin_clink")
-			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), WilkinLine.words("room_free") if cost == 0 else "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
+			if cost > 0:
+				audio.play_sfx(s, &"coin_clink")
+			if not bool(a.get("quiet", false)):      # (he lies down the same moment: the words would come in the morning)
+				audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
 
 		&"rest":

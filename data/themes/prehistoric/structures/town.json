@@ -160,7 +160,7 @@
   "dev_console"
  ],
  "systems": [
-  "weave",
+  "life:own_life", "weave",
   "needs"
  ]
 }

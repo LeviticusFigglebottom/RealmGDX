@@ -37,10 +37,15 @@ func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, str(detail).left(700)])
 
 
+## `n` steps of the game, and the frame they are in to its end: on a slow box several steps fall into one frame, and to count
+## frames was to wait five times as long there.
 func _physics(n: int) -> void:
-	for _i in n:
+	var till := Engine.get_physics_frames() + n
+	while true:
 		await physics_frame
 		await process_frame
+		if Engine.get_physics_frames() >= till:
+			return
 
 
 func _kills() -> Array:
@@ -54,6 +59,8 @@ func _lives(key: String) -> bool:
 
 ## Before `at`, looking at it (down at whoever lies there).
 func _before(at: Vector3, m := 1.1) -> void:
+	if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():      # the watch has come up to him meanwhile
+		await _answered()
 	for k in 8:
 		LJ.stand(v, at + Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0)) * m, at)
 		await _physics(3)
@@ -78,6 +85,20 @@ func _answered() -> void:
 	if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():
 		v._deeds_presenter().close_card()
 	await _physics(4)
+
+
+## Nobody is after him: the watch has had its word, and whoever goes for him has given up. (A foe on his feet is met before one who lies
+## there, and a guard who comes for the first blow stands between them, or does not, by how fast the box is.)
+func _let_be() -> void:
+	await _answered()
+	for _i in 40:
+		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
+		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
+		if chase.is_empty():
+			break
+		for r: Dictionary in chase:
+			r["last_at"] = -1000.0
+		await _physics(10)
 
 
 ## Where they lie: the middle of the body, which is not where their feet stood.
@@ -194,6 +215,19 @@ func _needed() -> void:
 		await _before(marta.pos)
 		await _blow()
 	ok("TD3", _lives("marta_quillfeather") and _kills().is_empty() and tf.dead._told.has(marta.key), "five cuts over her, and she lives; it was said why", what)
+	for _i in 6:                       # in her hall others stand up for her: they are met first, and then he bends down to her
+		var by: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return r["a"] != marta and bool(r["f"]["aggro"]) and String(r["f"]["state"]) != "floored")
+		if by.is_empty():
+			break
+		print("INFO %s stands up for her: brought down %s" % [(by[0]["a"] as ValleyResidents.Agent).key, await _fell(by[0]["a"])])
+		await _physics(30)
+	await _before(_lies(marta))                # (at her, where she lies: where she stood the cask is as near)
+	for _i in 600:
+		if ValleyKeyGate.fight_on(v) == &"":
+			break
+		if not tf.row_of(marta.key).is_empty():
+			tf.row_of(marta.key)["f"]["state_t"] = 0.0
+		await _physics(1)
 	_who_has_the_key("over Marta")
 	ok("TD1", v.interact_prompt().contains(marta.speaker), "the key offers her a hand", v.interact_prompt())
 	await LJ.press(self, v, &"interact")
@@ -252,6 +286,7 @@ func _killed() -> void:
 	ok("TD2", _lives(a.key) and int(f["actor"].get(&"finish_cuts")) == 0, "a cut that is not for them does them nothing")
 	var n := 0
 	while _lives(a.key) and n < 4:
+		await _let_be()
 		await _before(_lies(a))
 		await _blow()
 		n += 1
@@ -411,11 +446,26 @@ func _unmet() -> void:
 		ok("TD10", false, "somebody of the town is in no book yet, or this row proves nothing")
 		return
 	var key := (unmet[0] as ValleyResidents.Agent).key
+	# He is far off meanwhile: whoever comes by him and the dead runs, and runs on for as many seconds of play as it takes, however many hours
+	# go by on the clock (the baker came to the hall at six and was held until the next day's noon and on).
+	LJ.stand(v, v.player_actor.global_position + Vector3(80.0, 0.0, 0.0))
+	var seen := []
 	for _h in 40:                                 # till they are about, into the next day if it must be (14 hours ended at five in the morning, indoors)
-		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid):
+		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid) \
+				and not bool(v.world.landscape.call(&"in_tavern", res.agent(key).pos)):         # (in the full taproom others stand up for them)
 			break
-		ValleyOrientation.pass_minutes(v, 60)
-		await _physics(60)
+		# Whoever runs from him runs by seconds of play, and is held for as long: they get those seconds, not hours on the clock.
+		for _i in 40:
+			if not res.external_hold.has(res.agent(key).eid):
+				break
+			await _physics(60)
+		if not res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or res.external_hold.has(res.agent(key).eid) \
+				or bool(v.world.landscape.call(&"in_tavern", res.agent(key).pos)):
+			ValleyOrientation.pass_minutes(v, 60)
+			await _physics(60)
+		var who := res.agent(key)
+		seen.append("%d %s %s %s" % [int(v.session.deeds.store.tick) % 1440 / 60, who.phase, who.activity, res.external_hold.get(who.eid, "")])
+	print("INFO by the hour: %s" % [seen])
 	print("INFO the save is made with %s at phase %s, minute %d" % [key, res.agent(key).phase, int(v.session.deeds.store.tick) % 1440])
 	v.action_quick_save(true)
 	await _physics(5)

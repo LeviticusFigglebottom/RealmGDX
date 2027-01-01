@@ -160,7 +160,7 @@ func _rooms(report: bool, seeds: String) -> void:
 			var by := {}
 			for plant: String in ["", "green"]:
 				VillageDay.planted = plant
-				sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+				sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, sc.seed_val, sc.day_opts(tw)))
 				for h: float in [18.8, 20.5, 22.5]:
 					clock.set_minute(h * 60.0)
 					var rows := sc.roster_at(h * 60.0)
@@ -439,7 +439,7 @@ func _kept() -> void:
 	var word := {"kind": "deed", "text": "If I say it aloud we eat nettles till spring."}
 	var first := SettlementTalk.grave_only([hello, word, {"kind": "place", "text": "x"}], 1, book, "a")
 	var again := SettlementTalk.grave_only([hello, {"kind": "town", "text": "bread is dear"}], 2, book, "a")
-	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))
+	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty() and SettlementTalk.grave_only([hello], 1, book, "a", 1).is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))
 	# ... and what is told once only is not lost with it: his deed as they saw it, a ruler's fate. Planted: kept back only where it was not said
 	var deed := {"kind": "deed", "text": "You drove off the wolves."}
 	var fate := {"kind": "town", "text": "The king is dead.", "fate": 12}
