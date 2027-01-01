@@ -4,6 +4,8 @@
 
 **Taken by GT9, 11:41 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_stays, test_hamlet_play, test_hamlet_book, test_quest_where, test_own_past, test_wagon_and_boy, test_place_word, test_grammar_fixes, test_life_regard, test_talk_face.** What is not named here is free.
 
+**test_wagon_and_boy: the test breaks off, nothing about the game.** Line 153 hands the boy a `VoxelRig` where `StoryFigure.rig` is a `CrowdRig` now (SCRIPT ERROR, 12:20 UTC); after that it only waits, so I ended it by hand after four minutes. GT4 found the same, and 3ccf3d68 on prod-people-p5-ready mends it (0101_122059).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | b42a4fa4 | pass | 154 | 3.8 | 0 |
