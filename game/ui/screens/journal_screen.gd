@@ -30,6 +30,9 @@ const BookLib := preload("res://ui/chronicle_book.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"places", &"chronicle"]
+## The two words over the page. What is done or lost is the last line of the task list, what he has read below ground stands on the map,
+## the chronicle on the shelf of books.
+const WORDS: Array[StringName] = [&"active", &"rumours"]
 const HINT_LEVELS: PackedStringArray = ["full", "light", "none"]
 
 var player_slot: int = 0
@@ -78,7 +81,6 @@ var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _title_lbl: Label
 var _slot_badge_lbl: Label
-var _hint_buttons: Dictionary = {}       # level: String -> Button
 ## Optional: Callable(player_slot: int, entry: Dictionary) -> Array of {id, label}: extra buttons on a quest's page
 ## (prod-quest: the orientation's "Set the guided road aside").
 var quest_actions_provider: Callable = Callable()
@@ -238,6 +240,7 @@ func select_tab(tab_id: StringName) -> bool:
 		return false
 	_active_tab = tab_id
 	_selected_id = ""
+	_on_leaf = false
 	clear_error()
 	_render_current_view()
 	return true
@@ -250,7 +253,6 @@ func set_hint_level(level: String) -> bool:
 		return false
 	_hint_level = norm
 	clear_error()
-	_sync_hint_buttons()
 	_render_detail_pane()
 	hint_level_changed.emit(player_slot, _hint_level)
 	return true
@@ -258,6 +260,7 @@ func set_hint_level(level: String) -> bool:
 
 func select_entry_by_id(entry_id: String) -> bool:
 	_selected_id = entry_id
+	_on_leaf = true
 	_render_current_view()
 	return not _selected_entry.is_empty()
 
@@ -557,43 +560,18 @@ func _ensure_ui() -> void:
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 
-	# One toolbar: the four sections, then how much the journal spells out.
-	var tab_row := Page.WordRow.new()
+	var tab_row := HBoxContainer.new()
 	tab_row.name = "JournalTabRow"
-	tab_row.separation = 6
+	tab_row.add_theme_constant_override("separation", 22)
 	root_v.add_child(tab_row)
+	_word_row = tab_row
 
-	for tid: StringName in TAB_ORDER:
+	for tid: StringName in WORDS:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.size_flags_stretch_ratio = 1.5 if tid == &"rumours" else 1.0
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
 		_tab_buttons[tid] = tb
-
-	var hint_cap := Label.new()
-	hint_cap.name = "HintCaption"
-	hint_cap.theme_type_variation = "SectionLabel"
-	hint_cap.text = ScreenWords.w("screen.journal.hints")
-	hint_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tab_row.add_child(hint_cap)
-
-	var hint_row := Page.WordRow.new()
-	hint_row.name = "HintLevelRow"
-	hint_row.separation = 4
-	hint_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint_row.size_flags_stretch_ratio = 2.0
-	tab_row.add_child(hint_row)
-
-	for lvl: String in HINT_LEVELS:
-		var hb := Button.new()
-		hb.name = "Hint_%s" % lvl
-		hb.text = tr_key("screen.journal.hint_" + lvl)
-		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hb.pressed.connect(set_hint_level.bind(lvl))
-		hint_row.add_child(hb)
-		_hint_buttons[lvl] = hb
 
 	# Inline error banner (hidden unless non-empty)
 	_error_panel = PanelContainer.new()
@@ -665,19 +643,10 @@ func _update_header_text() -> void:
 		return
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
 	_slot_badge_lbl.text = ScreenWords.w("screen.journal.hints_2", {"hint_level": _hint_level})
-	_sync_hint_buttons()
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 10, px_v: int = 5) -> void:
 	Page.compact(btn, page_theme(), px_h, px_v)
-
-
-func _sync_hint_buttons() -> void:
-	for lvl: String in HINT_LEVELS:
-		if _hint_buttons.has(lvl):
-			var b: Button = _hint_buttons[lvl]
-			Page.toolbar_button(b, page_theme(), text_scale, lvl == _hint_level)
-			b.tooltip_text = ScreenWords.w("screen.journal.how_much_the_journal_spells_out")
 
 
 func _sync_error_banner() -> void:
@@ -697,22 +666,15 @@ func _render_current_view() -> void:
 	if not _ui_built:
 		return
 	_sync_error_banner()
-	_sync_hint_buttons()
 
-	# Update tab labels with live counts
-	var counts := {
-		&"active": _cached_active.size(),
-		&"settled": _cached_settled.size(),
-		&"rumours": _cached_rumours.size(),
-		&"places": _cached_places.size(),
-	}
-	for tid: StringName in TAB_ORDER:
+	if _active_tab == &"rumours":
+		_heard_all()
+	for tid: StringName in WORDS:
 		var tb: Button = _tab_buttons[tid]
-		var base_lbl: String = tr_key("screen.journal.tab_" + String(tid))
-		var cnt: int = int(counts.get(tid, 0)) + (1 if tid == &"active" and _aim() != "" else 0)
-		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
+		var fresh := unseen() if tid == &"rumours" else 0
+		tb.text = tr_key("screen.journal.tab_" + String(tid)) + (" (%d)" % fresh if fresh > 0 else "")
 		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
-		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
+		Page.word_tab(tb, page_theme(), text_scale, tid == _active_tab or (tid == &"active" and _active_tab == &"settled"))
 
 	_clear_container(_left_list)
 	var rows: Array[Dictionary] = []
@@ -731,8 +693,11 @@ func _render_current_view() -> void:
 			rows = _cached_places
 		&"chronicle":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_chronicle")
+			_left_sec_lbl.visible = true
 			_render_chronicle_tab()
+			_show_leaf()
 			return
+	_left_sec_lbl.visible = not _active_tab in WORDS       # the word over the page has said it
 
 	# Resolve selection deterministically
 	_selected_entry = {}
@@ -773,6 +738,56 @@ func _render_current_view() -> void:
 		_left_list.add_child(_over_button())
 
 	_render_detail_pane()
+	_show_leaf()
+
+
+## What he has not looked at yet of the news and the talk of the road.
+func unseen() -> int:
+	if _quest_log == null:
+		return 0
+	var until := _quest_log.heard_until(player_slot)
+	return _cached_rumours.filter(func(r: Dictionary) -> bool: return int(r["tick"]) > until).size()
+
+
+func _heard_all() -> void:
+	if _quest_log != null and is_visible_in_tree():
+		for r: Dictionary in _cached_rumours:
+			_quest_log.note_heard(player_slot, int(r["tick"]))
+
+
+## In a window too small for two leaves beside each other one is open at a time: first what he has chosen, and "All tasks" leads to the list.
+var one_leaf := false:
+	set(v):
+		if v != one_leaf:
+			one_leaf = v
+			_on_leaf = true
+			if _ui_built:
+				_render_current_view()
+var _on_leaf := true
+var _word_row: HBoxContainer
+
+
+func _show_leaf() -> void:
+	var leaf := one_leaf and _on_leaf and not _selected_entry.is_empty() and _active_tab != &"chronicle"
+	(_left_sec_lbl.get_parent() as Control).visible = not leaf
+	_right_panel.visible = leaf or not one_leaf or _active_tab == &"chronicle" or (_selected_entry.is_empty() and _active_tab == &"active" and opening_words.is_valid())
+	_word_row.visible = not leaf
+	if not leaf:
+		return
+	var back := Button.new()
+	back.name = "BackToList"
+	back.text = ScreenWords.w("screen.journal.all_tasks" if _active_tab in [&"active", &"settled"] else "screen.journal.all_heard")
+	Page.word_tab(back, page_theme(), text_scale, false)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(func() -> void:
+		_on_leaf = false
+		_render_current_view()
+		var first := _left_list.find_child("Row*", true, false) as Button
+		if first != null:
+			first.grab_focus())
+	_right_box.add_child(back)
+	_right_box.move_child(back, 0)
+	_right_scroll.scroll_vertical = 0
 
 
 func _task(r: Dictionary) -> Dictionary:
@@ -1036,16 +1051,21 @@ func _render_quest_detail(q: Dictionary) -> void:
 
 ## A place below ground: riddle by riddle what he has read there, those still open first.
 func _render_place_detail(place: Dictionary) -> void:
-	_right_box.add_child(Page.line(String(place.get("title", "")), "HeadingLabel"))
+	write_place(_right_box, place)
+
+
+## (the map's column says it with the same words)
+static func write_place(box: Container, place: Dictionary) -> void:
+	box.add_child(Page.line(String(place.get("title", "")), "HeadingLabel"))
 	var texts: Array = place.get("texts", [])
 	for part: String in ["open", "solved", "lore"]:
 		var of: Array = texts.filter(func(t: Dictionary) -> bool: return (part == "lore") == (String(t.riddle) == "") and (part == "lore" or bool(t.solved) == (part == "solved")))
 		if of.is_empty():
 			continue
-		_right_box.add_child(HSeparator.new())
-		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
+		box.add_child(HSeparator.new())
+		box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
 		for t: Dictionary in of:
-			_right_box.add_child(_reading(t))
+			box.add_child(_reading(t))
 
 
 const READING_GAP := 12                  # between one riddle's texts and the next one's
@@ -1053,7 +1073,7 @@ const SOLVED_ALPHA := 0.68               # a solved riddle steps back and can st
 
 
 ## One riddle's texts (or one other text), each under the room it was read in.
-func _reading(t: Dictionary) -> Control:
+static func _reading(t: Dictionary) -> Control:
 	var col := VBoxContainer.new()
 	col.name = "Reading"
 	if bool(t.solved):

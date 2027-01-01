@@ -1392,6 +1392,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 				screens_host.is_rot_site,
 				text_scale
 			)
+			var detail := String(prefs_store.get_pref(player_slot, "gameplay.journal_detail"))
+			screens_host.with_screen(&"journal", func(s: Control) -> void: s.call(&"set_hint_level", detail), "detail")
 			if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 				calendar_season_hud.apply_client_prefs(prefs_store, player_slot)
 			if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):

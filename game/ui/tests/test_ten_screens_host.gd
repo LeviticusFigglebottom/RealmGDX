@@ -501,11 +501,10 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 	await process_frame
 
 	var expected_order: Array[StringName] = [
-		&"journal", &"inventory", &"map", &"market", &"crafting", &"chronicle",
-		&"character", &"companions", &"council", &"crime",
+		&"journal", &"inventory", &"map", &"crafting", &"character", &"companions", &"market", &"council", &"crime", &"chronicle",
 	]
 	_ok("TEN", host.get_tab_order() == expected_order and host.get_tab_button_texts().size() == 10,
-		"PlayerScreensHost exposes all 10 tabs in canonical order (6 core + 4 Realm/M7/M8)")
+		"PlayerScreensHost exposes all 10 pages in the order of its seven sections")
 
 	# Open all 10 screens and verify live data bindings
 	var opened_all := true
@@ -560,7 +559,7 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 	var cycled: Array[StringName] = []
 	for _step in 10:
 		cycled.append(host.cycle_tab(1))
-	var cycle_wraps: bool = cycled[9] == &"journal" and cycled[5] == &"character" and cycled[8] == &"crime"
+	var cycle_wraps: bool = cycled[9] == &"journal" and cycled[3] == &"character" and cycled[7] == &"crime" and cycled[8] == &"chronicle"
 	host.open_screen(&"journal")
 	host.journal_screen.show_on_map_requested.emit(0, int(fx["sid2"]), "q_bandit_watch")
 	var j2m: bool = host.active_screen_id() == &"map"

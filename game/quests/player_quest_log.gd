@@ -96,6 +96,16 @@ func note_hinted(player_slot: int, key: String) -> void:
 	st["hinted"] = h
 
 
+## Up to which tick he has looked at the news and the talk of the road (the journal's second leaf); -1: never.
+func heard_until(player_slot: int) -> int:
+	return int(_slots[int(player_slot)].get("heard_until", -1)) if has_slot(player_slot) else -1
+
+
+func note_heard(player_slot: int, tick: int) -> void:
+	if int(player_slot) >= 0 and tick > heard_until(player_slot):
+		ensure_slot(player_slot)["heard_until"] = tick
+
+
 func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 	if int(player_slot) < 0:
 		return -1
@@ -683,6 +693,8 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 	if not hinted.is_empty():
 		hinted.sort()
 		out["hinted"] = hinted
+	if int(st.get("heard_until", -1)) >= 0:
+		out["heard_until"] = int(st["heard_until"])
 	return out
 
 
@@ -793,11 +805,13 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 	if raw_hinted is Array:
 		for k: Variant in raw_hinted:
 			hinted[String(k)] = true
+	var heard_p := _parse_int64(raw_slot.get("heard_until", -1))
 
 	return {
 		"ok": true,
 		"error": "",
 		"value": {
+			"heard_until": int(heard_p["value"]) if bool(heard_p["ok"]) else -1,
 			"hinted": hinted,
 			"player_slot": slot_key,
 			"accepted": clean_acc,

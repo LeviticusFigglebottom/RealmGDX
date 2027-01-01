@@ -81,6 +81,7 @@ const PREF_LABELS := {
 	"camera.lock_on_toggle": "settings.toggle_target_lock",
 	"gameplay.aim_assist": "settings.aim_assist",
 	"gameplay.quest_marks": "settings.quest_marks",
+	"gameplay.journal_detail": "settings.journal_detail",
 	"display.render_distance": "settings.draw_distance",
 	"display.window_mode": "settings.display_window_mode",
 	"display.vsync": "settings.vertical_sync",
@@ -128,6 +129,7 @@ const PREF_DOCS := {
 	"camera.tp_distance_m": "settings.how_far_behind_your_hero_the",
 	"camera.lock_on_toggle": "settings.press_once_to_lock_onto_a_foe",
 	"gameplay.quest_marks": "settings.shows_where_the_quest_you",
+	"gameplay.journal_detail": "settings.journal_detail_says",
 	"gameplay.aim_assist": "settings.nudges_arrows_and_bolts_toward",
 	"display.render_distance": "settings.how_far_terrain_and_landmarks",
 	"display.window_mode": "settings.windowed_borderless_fullscreen",
@@ -167,6 +169,8 @@ const ENUM_LABELS := {
 	"directional": "settings.directional",
 	"low": "settings.low",
 	"full": "settings.full",
+	"light": "settings.detail_light",
+	"none": "settings.detail_none",
 }
 const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]
