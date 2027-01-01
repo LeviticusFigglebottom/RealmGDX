@@ -72,6 +72,7 @@ $godotSuites = @(
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
     @{ Name = "test_we_house_unit"; Script = "res://tests/life/test_we_house_unit.gd" },
+    @{ Name = "test_we_beast_fear"; Script = "res://tests/we/test_we_beast_fear.gd" },
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
@@ -417,6 +418,7 @@ $godotSuites = @(
     @{ Name = "test_we_hamlet_sky"; Script = "res://tests/we/test_we_hamlet_sky.gd" },
     @{ Name = "test_we_hamlet_sky_journey"; Script = "res://tests/we/test_we_hamlet_sky_journey.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
+    @{ Name = "test_we_beast_fear_e2e"; Script = "res://tests/we/test_we_beast_fear_e2e.gd" },
     @{ Name = "test_we_saddle_quiet"; Script = "res://tests/we/test_we_saddle_quiet.gd" },
     @{ Name = "test_we_signs_quiet"; Script = "res://tests/we/test_we_signs_quiet.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },

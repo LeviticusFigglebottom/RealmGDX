@@ -141,6 +141,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if rs_v is RegionRoadside and bool(opts.get("ai_roadside", true)):
 		roadside_travellers = RoadsideTravellerView.new()
 		add_child(roadside_travellers)
+		roadside_travellers.fright.lv = valley as Node
 		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
 	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
 		poi_people = PoiPeopleView.new()
@@ -174,6 +175,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		add_child(traffic)
 		var t_opts := common.duplicate()
 		t_opts["bandits_cleared"] = bool(opts.get("bandits_cleared", false))
+		traffic.fright.lv = valley as Node
 		traffic.setup(world, clock, gate, t_opts)
 	if bool(opts.get("ai_wildlife", true)):
 		wildlife = WildlifeHerds.new()
