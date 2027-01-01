@@ -35,6 +35,15 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 **test_siege_town, 12:50 UTC: the early waking is NOT its whole cause; I had written "very likely the same".** With `wake_hour` put back (he wakes at 15:00) the days fall as on the base again (battle @780 the next day, the siege after one night, their envoy sets out 42 m off), and still the same three rows are red: for 90 seconds no messenger has set out to him (state ''), and the envoy is on his way ("coming") when the test's time is up. Both waits run by the wall clock, and this tree needs about twice the time of its base for the same suite (1063 s against 502 s, a game beside each), so they may only be late. A copy that waits four times as long and counts frames runs on both trees next.
 
+**13:05 UTC, THE SECOND CAUSE of test_siege_town, and it weighs more than the test: on this join the game runs TEN TIMES SLOWER there.** The same copy on both trees, the ruler in the Flagon's hall on the second day of his war, 13:00, nothing open, both with a game beside:
+
+| | 600 frames take | the messenger |
+|---|---|---|
+| f6866677 (the base) | 9.2 s | sets out at once, stands before him after 940 frames |
+| 64174805 (the join) | **89.2 s, and 94.5 s for the next 600** | has not set out after 1200 frames and 184 s |
+
+A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looked for now.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
