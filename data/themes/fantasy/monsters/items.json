@@ -1118,7 +1118,25 @@
   "polished_soup_spoon": {"name": "Soup spoon polished for eighty years", "desc": "One can see oneself in it, upside down and well looked after."},
   "rattling_poppy_head": {"name": "Poppy head that rattles", "desc": "There are a good many afternoons in it."},
   "unbidden_feather": {"name": "Feather out of a duster", "desc": "Nobody told it to."},
-  "used_thursday": {"name": "Thursday, used", "desc": "A leaf from a calendar. It has been folded and unfolded rather often."}
+  "used_thursday": {"name": "Thursday, used", "desc": "A leaf from a calendar. It has been folded and unfolded rather often."},
+  "biscuit_tin": {"name": "Tin that stood on the top shelf", "desc": "Painted with a windmill. Everything that matters in that house is kept above the height of the water."},
+  "blank_tag": {"name": "Cat's tag with nothing on it", "desc": "It is not worn off. Whoever reads it nods, and has already forgotten."},
+  "button_on_wrong_side": {"name": "Your own button, polished", "desc": "It has been in a cheek, on a roof and in a song. It is not worth anything, and you would not sell it."},
+  "census_stylus": {"name": "Census clerk's stylus", "desc": "Pointed at one end, flat at the other, for what one would rather not have written. The flat end is as good as new."},
+  "cold_shut_hammer": {"name": "Small listening hammer", "desc": "For asking iron how it is. It was used once a week, on the wrong side of the head."},
+  "fourth_chalk": {"name": "Piece of chalk, hardly used", "desc": "It made three marks at a time for twenty-two years, and then one that went round the corner."},
+  "girth_buckle": {"name": "Silver girth buckle", "desc": "Let out by three holes over the years, each of them punched with great reluctance."},
+  "good_bottle_empty": {"name": "Good bottle, empty", "desc": "Thirty years old when it was opened. It still smells of peat, and of not saying anything."},
+  "horn_cup_two_marks": {"name": "Horn cup with two marks in the foot", "desc": "One burnt over the other, and neither crossed out. It was made for somebody who sits down third."},
+  "lark_tablet": {"name": "Tablet of larks", "desc": "\"Estimated, 11 to 12.\" Signed twice, by two people who do not agree."},
+  "ninth_link_filing": {"name": "Curl of iron from the ninth link", "desc": "Bright as on the day. Flick it with a nail and it sings for longer than one would think proper."},
+  "outlaws_knife": {"name": "Outlaw's whittling knife", "desc": "Worn hollow in one place by stone. It has never cut a stroke too few."},
+  "ox_arm_ring": {"name": "Arm ring that has been on a horn", "desc": "Silver, a little oval now. An oath was sworn on it, and it has been outside the law for twenty-nine years."},
+  "red_cord_knot": {"name": "Red cord in a present knot", "desc": "Tied by a left hand. He had it before his eyes for nine years and was careful not to see it."},
+  "reeves_key": {"name": "Key of a low sluice", "desc": "It has been turned once. He had it on him every day after that, in case anybody asked."},
+  "second_latch": {"name": "First latch of somebody's first house", "desc": "It did not shut. He kept it, since he was rather proud of it until then."},
+  "silver_receipt": {"name": "Receipt in a silver hand", "desc": "\"Returned on demand, in good condition.\" It is signed with something that is not quite a name."},
+  "well_sand_flask": {"name": "Flask of the first water", "desc": "Cloudy, from nineteen cubits down. It has cleared, and there is a finger's breadth of fine sand at the bottom."}
  },
  "instance_grammar": {
   "victim_belongings": [

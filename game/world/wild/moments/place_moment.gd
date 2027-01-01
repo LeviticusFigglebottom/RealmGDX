@@ -478,7 +478,7 @@ func lamp(name: String, p: Vector3, role := "lamp", energy := 1.4, reach := 6.0)
 
 ## Somebody who stands there (StandIns.person): `who` {role, sex, age_band}.
 func folk(name: String, who: Dictionary, p: Vector3, turn_yaw: float, does := "idle_look", holds := "") -> void:
-	folks.person(name, who if who.has("culture") or people() == "" else who.merged({"culture": StringName(people())}), p, turn_yaw, StringName(does), StringName(holds))
+	folks.person(name, PoiBodyStand.dressed(who, people()), p, turn_yaw, StringName(does), StringName(holds))
 
 
 func no_folk(name: String) -> void:
@@ -520,6 +520,7 @@ func again() -> void:
 	folks.clear()
 	_to_pale.clear()
 	ready()
+	PlaceMoments.Marks.lay(self)
 
 
 # ------------------------------------------------------------------ what it costs and gives

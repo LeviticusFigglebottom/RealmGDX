@@ -5,6 +5,7 @@ extends "res://tests/wild/test_place_moments_stage.gd"
 ##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [ends=a,b] [out=<dir>]
 ##        [views=1: the walkthrough's own pictures, `static func views(t, p, m)`, which stands him somewhere and calls t.view(m, name, from, to)]
 ##        (ends: also what the walkthrough's `lasting(m)` points at)
+##        (with views, tale= takes several: 0,1,2 or a people's name, own, all; the pictures are named by the tale's number)
 ##        [play=1: only what the walkthrough's own `pictures(t, p, m, name)` shows of it while it goes on; it calls `snap`]
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
@@ -49,6 +50,12 @@ func _run() -> void:
 				await to_hour(p, float(a.get("hour", how.get_script_constant_map().get("HOUR", 10.0))))
 				await _shots_of_people(mp)
 				await how.call(&"pictures", self, p, mp, out.path_join("%s_t%s" % [kind, ts]))
+			continue
+		if a.has("views") and a.has("tale"):                # several tales one after another: numbers, peoples' names, own, all
+			for t: int in _tales(kind, String(a["tale"])):
+				var mv := await _set_up(kind, t, int(a.get("seed", 101)))
+				await to_hour(p, float(a.get("hour", how.get_script_constant_map().get("HOUR", 10.0))))
+				await how.call(&"views", self, p, mv)
 			continue
 		var m := await _set_up(kind, int(a.get("tale", 0)), int(a.get("seed", 101)))
 		if m == null:

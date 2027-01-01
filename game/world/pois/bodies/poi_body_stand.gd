@@ -699,6 +699,11 @@ func working(id: String) -> bool:
 	return _hour >= 6.0 and _hour < 19.5 and String((_up[id]["made"] as Dictionary).get("state", "intact")) not in ["ruined", "abandoned"]
 
 
+## Whoever belongs to a place wears what is worn in that people's land, not in the town he last walked in.
+static func dressed(look: Dictionary, people: String) -> Dictionary:
+	return look if look.has("culture") or people in ["", "goblin_warren"] else look.merged({"culture": StringName(people)})
+
+
 func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	var r: Dictionary = rows[id]
 	var made: Dictionary = u["made"]
@@ -715,7 +720,7 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 			if _people == null:
 				_people = StandIns.make(self, "BodyPeople")
 				_people.host = get_parent()
-			_people.person(pid, w.get("look", {}), at[0]["pos"], float(at[0]["yaw"]), StringName(String(w.get("does", "idle_look"))), StringName(String(w.get("holds", ""))))
+			_people.person(pid, dressed(w.get("look", {}), String(r.get("culture", ""))), at[0]["pos"], float(at[0]["yaw"]), StringName(String(w.get("does", "idle_look"))), StringName(String(w.get("holds", ""))))
 			(u["people"] as Array).append(pid)
 			(u["spots"] as Dictionary)[pid] = {"pos": at[0]["pos"], "yaw": float(at[0]["yaw"]), "role": String((w.get("look", {}) as Dictionary).get("role", "")),
 				"age": String((w.get("look", {}) as Dictionary).get("age_band", "adult")), "still": String(w.get("does", "")) in ["sleep", "lie", "doze"]}

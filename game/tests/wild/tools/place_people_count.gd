@@ -35,6 +35,12 @@ func _one(world: String, seed_n: int) -> void:
 	var rows: Array = d.places.map(func(p: Dictionary) -> Array: return [String(p["poi"]), Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z)] if p["pos"] is Vector3 else [String(p["poi"]), p["pos"]])
 	for e: Dictionary in d.entrances:
 		rows.append([String(e["poi"]), e["mouth"]])
+	# The valley's own, in the land of the home town's people.
+	var vp := ValleyPlaces.new()
+	var home := s.settlement_culture(int(h["settlement_id"]))
+	for r: Dictionary in vp.layout(land, s)["places"]:
+		var at: Vector3 = r["pos"]
+		print("PLACE %s %d %s %s %s %.0f" % [world, seed_n, r["poi"], home, "valley", Vector2(at.x, at.z).length()])
 	print("JOURNEY %s %d home %s, %s; %d places" % [world, seed_n, s.settlement_culture(int(h["settlement_id"])), h["biome"], rows.size()])
 	for r: Array in rows:
 		var q: Vector2 = r[1]

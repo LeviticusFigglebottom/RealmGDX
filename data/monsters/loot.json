@@ -2799,7 +2799,25 @@
   "polished_soup_spoon": {"tags": ["luxury"], "value": 26.0, "uses": ["trophy"], "doc": "One can see oneself in it, upside down and well looked after.", "stack": 20, "unique": true},
   "rattling_poppy_head": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "There are a good many afternoons in it.", "stack": 20, "unique": true},
   "unbidden_feather": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Nobody told it to.", "stack": 20, "unique": true},
-  "used_thursday": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "A leaf from a calendar. It has been folded and unfolded rather often.", "stack": 20, "unique": true}
+  "used_thursday": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "A leaf from a calendar. It has been folded and unfolded rather often.", "stack": 20, "unique": true},
+  "biscuit_tin": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Painted with a windmill. Everything that matters in that house is kept above the height of the water.", "stack": 20, "unique": true},
+  "blank_tag": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It is not worn off. Whoever reads it nods, and has already forgotten.", "stack": 20, "unique": true},
+  "button_on_wrong_side": {"tags": ["luxury"], "value": 3.0, "uses": ["trophy"], "doc": "It has been in a cheek, on a roof and in a song. It is not worth anything, and you would not sell it.", "stack": 20, "unique": true},
+  "census_stylus": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Pointed at one end, flat at the other, for what one would rather not have written. The flat end is as good as new.", "stack": 20, "unique": true},
+  "cold_shut_hammer": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "For asking iron how it is. It was used once a week, on the wrong side of the head.", "stack": 20, "unique": true},
+  "fourth_chalk": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It made three marks at a time for twenty-two years, and then one that went round the corner.", "stack": 20, "unique": true},
+  "girth_buckle": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Let out by three holes over the years, each of them punched with great reluctance.", "stack": 20, "unique": true},
+  "good_bottle_empty": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Thirty years old when it was opened. It still smells of peat, and of not saying anything.", "stack": 20, "unique": true},
+  "horn_cup_two_marks": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "One burnt over the other, and neither crossed out. It was made for somebody who sits down third.", "stack": 20, "unique": true},
+  "lark_tablet": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "\"Estimated, 11 to 12.\" Signed twice, by two people who do not agree.", "stack": 20, "unique": true},
+  "ninth_link_filing": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "Bright as on the day. Flick it with a nail and it sings for longer than one would think proper.", "stack": 20, "unique": true},
+  "outlaws_knife": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Worn hollow in one place by stone. It has never cut a stroke too few.", "stack": 20, "unique": true},
+  "ox_arm_ring": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Silver, a little oval now. An oath was sworn on it, and it has been outside the law for twenty-nine years.", "stack": 20, "unique": true},
+  "red_cord_knot": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Tied by a left hand. He had it before his eyes for nine years and was careful not to see it.", "stack": 20, "unique": true},
+  "reeves_key": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has been turned once. He had it on him every day after that, in case anybody asked.", "stack": 20, "unique": true},
+  "second_latch": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It did not shut. He kept it, since he was rather proud of it until then.", "stack": 20, "unique": true},
+  "silver_receipt": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "\"Returned on demand, in good condition.\" It is signed with something that is not quite a name.", "stack": 20, "unique": true},
+  "well_sand_flask": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Cloudy, from nineteen cubits down. It has cleared, and there is a finger's breadth of fine sand at the bottom.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

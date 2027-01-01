@@ -11,6 +11,7 @@ extends RefCounted
 
 const DIR := "surfacing/moments/"
 const Green := preload("res://world/pois/bodies/poi_green.gd")
+const Marks := preload("res://world/wild/moments/moment_marks.gd")
 const LIVE_M := 95.0
 const DROP_MORE_M := 25.0
 const LIVE_MOST := 6                     # (three were too few at home: lodge, ring and shrine had them, and the den he stood at had none)
@@ -346,6 +347,7 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	_lie(m, r)
 	live[id] = m
 	m.ready()
+	Marks.lay(m)
 
 
 func _lie(m: PlaceMoment, r: Dictionary) -> void:

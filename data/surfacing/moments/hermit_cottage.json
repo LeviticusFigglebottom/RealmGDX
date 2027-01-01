@@ -1,10 +1,28 @@
 {
- "doc": "The hermit: follow the goat. She stands before the yard, leads far_m metres off (the first number the ground allows), at goat_mps; nearer than near_m she bolts, after `frights` times she is home; farther behind than far_m_off she waits, past lost_m she goes home. Where she stops lies why he left people (tale: letters, carved people of whom there are `carved`, a neighbour `other`). Two answers to him: tell, keep.",
- "far_m": [58.0, 46.0, 34.0], "near_m": 3.0, "far_m_off": 15.0, "lost_m": 55.0, "goat_mps": 2.1, "bolt_mps": 5.5, "frights": 3, "carved": 17,
- "other": {"role": "commoner", "sex": "f", "age_band": "old", "wealth": "poor"},
+ "doc": "The hermit: follow the goat. She stands before the yard, leads far_m metres off (the first number the ground allows), at goat_mps; nearer than near_m she bolts, after `frights` times she is home; farther behind than far_m_off she waits, past lost_m she goes home. Where she stops lies why he left people (tale: letters, carved people of whom there are `carved`, a neighbour `other`). Two answers to him: tell, keep. A people's own tale (peoples): guide {species, coat, shade, scale, rests, waits (clips), voice [call, other, last, alarm]}, walk (follow, stands, driven, call), lies (what lies at the end, drawn by hermit_cottage_lies.gd), and the numbers of that way: still_mps, wrong_m, here_m, sulk_s, loud_mps, hears_m, calls_s.",
+ "far_m": [
+  58.0,
+  46.0,
+  34.0
+ ],
+ "near_m": 3.0,
+ "far_m_off": 15.0,
+ "lost_m": 55.0,
+ "goat_mps": 2.1,
+ "bolt_mps": 5.5,
+ "frights": 3,
+ "carved": 17,
+ "other": {
+  "role": "commoner",
+  "sex": "f",
+  "age_band": "old",
+  "wealth": "poor"
+ },
  "said": "People say that nobody knows why he left, and that his black goat does.",
  "words": {
-  "goat": "See what the black goat is chewing", "look": "Look under the root", "him": "Sit down by the hermit",
+  "goat": "See what the black goat is chewing",
+  "look": "Look under the root",
+  "him": "Sit down by the hermit",
   "goes": "Paper, with writing on it. She lets you see that much. Then she sets off to the {dir}, stops, and looks round at you as one looks at somebody slow.",
   "goes_again": "She has another piece of it. She looks you over, and decides to try once more.",
   "bolts": "Too near. She goes off sideways like a kicked stool, and stands there, offended.",
@@ -16,23 +34,41 @@
   "look_text": "Letters. The goat has eaten the corners. Thirty-one of them, one for each year, all in the same hand and all to him, and not one has been opened. The newest is dry on top. The last one lies open now, for she has had the seal off: \"... and the pear is still bearing, on your side as well. I have never picked those. I would not know whom to ask. Your brother.\"",
   "him_title": "One stool",
   "him_text": "There is only the one, and he is on it, so you take the block. He looks at your boots. There are bits of leaf on them, of the sort that lies under that root. He goes on with what he is doing, a good deal more slowly.",
-  "tell": "\"He has never picked your side of the pear.\"", "keep": "Say nothing. Pass him the next piece of wood."
+  "tell": "\"He has never picked your side of the pear.\"",
+  "keep": "Say nothing. Pass him the next piece of wood."
  },
  "ends": [
-  {"id": "tell", "title": "His side of the pear",
+  {
+   "id": "tell",
+   "title": "His side of the pear",
    "text": "He puts down the knife. \"It was about a fence,\" he says after some time. It is clear that this is the first time in thirty-one years that he has heard it aloud, and that it has not become any longer in between. He asks you how many there are. Then he goes in, and one hears him looking for something, and he comes out with a second stool, which he must have had all along.",
-   "win": {"item": "goat_letter", "count": 1, "boon": "humble_heart", "boon_days": 5},
+   "win": {
+    "item": "goat_letter",
+    "count": 1,
+    "boon": "humble_heart",
+    "boon_days": 5
+   },
    "after": "There are two stools before the hermit's door. He opens one letter a day, he says, in the right order. He has got as far as the wedding.",
-   "heard": "You'll not believe who came down for ink. The hermit! He stood there with the penny in his hand and asked how one begins. \"Dear brother,\" says my wife. He wrote it on his sleeve so as not to forget."},
-  {"id": "keep", "title": "The next piece of wood",
+   "heard": "You'll not believe who came down for ink. The hermit! He stood there with the penny in his hand and asked how one begins. \"Dear brother,\" says my wife. He wrote it on his sleeve so as not to forget."
+  },
+  {
+   "id": "keep",
+   "title": "The next piece of wood",
    "text": "You pass it. He takes it. You work until the stack is as high as the sill, and he does not say a word, and neither do you, and when you get up he holds you by the sleeve for a moment. \"I know what they say in them,\" he says. \"That's why.\" In the evening you see him walk over there with a stone under his arm, a flat one, against the goat.",
-   "win": {"item": "hermit_knife", "count": 1, "boon": "hermit_advice", "boon_days": 5},
+   "win": {
+    "item": "hermit_knife",
+    "count": 1,
+    "boon": "hermit_advice",
+    "boon_days": 5
+   },
    "after": "A flat stone leans before the root, where the goat used to go. It is put back every day. There is no dust on it.",
-   "heard": "The hermit nodded to me. On the road, just like that! Thirty years I've brought him his salt. I asked what had got into him, and he said, somebody who can hold his tongue."}
+   "heard": "The hermit nodded to me. On the road, just like that! Thirty years I've brought him his salt. I asked what had got into him, and he said, somebody who can hold his tongue."
+  }
  ],
  "tales": [
   {},
-  {"said": "People say that he was a carver once, and did the whole market square of some town in lime wood, and that they laughed at it.",
+  {
+   "said": "People say that he was a carver once, and did the whole market square of some town in lime wood, and that they laughed at it.",
    "words": {
     "goat": "See what the black goat is chewing",
     "goes": "A wooden hand, no longer than your thumb, with a ring on it. She chews it thoughtfully. Then she sets off to the {dir}, stops, and looks round.",
@@ -41,19 +77,38 @@
     "look_title": "Seventeen and one",
     "look_text": "People, knee high, in a ring, talking. There is a baker with flour in his eyebrows, a woman who has just thought of an answer, two boys and something behind their backs. Each has been oiled this year, and each has a face that you would know again in the street. The eighteenth stands three steps off with his back to them. He has a goat. He is the only one that is rough, as if whoever made him had not cared to look closely.",
     "him_text": "He looks at your hands to see whether you have brought one of them away, and sees that you have not. \"She takes people there,\" he says. \"I've spoken to her.\" It is quiet. The knife lies on his knee, with lime wood on it, quite fresh.",
-    "tell": "\"Somebody ought to turn that one round.\"", "keep": "\"I followed a goat. I saw nothing but trees.\""},
+    "tell": "\"Somebody ought to turn that one round.\"",
+    "keep": "\"I followed a goat. I saw nothing but trees.\""
+   },
    "ends": {
-    "tell": {"title": "Turned round",
+    "tell": {
+     "title": "Turned round",
      "text": "\"He is not finished,\" he says. You say that the others do not seem to mind. He walks there with you, faster than you had thought he could, and stands in front of them like somebody who has come late. Then he takes hold of the eighteenth by the shoulders, lifts him over, and sets him down inside. He moves the woman by a finger's breadth. Now she has thought of the answer to *him*.",
-     "win": {"item": "lime_hand", "count": 1, "boon": "humble_heart", "boon_days": 5},
+     "win": {
+      "item": "lime_hand",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 5
+     },
      "after": "The carved man with the goat stands among the others now, and somebody has begun to work on his face. Before the door there are two stools.",
-     "heard": "The hermit has been in the square all morning. Just looking at people! He asked the baker to turn his head to the light. The baker did it, too. Nobody has ever asked him that."},
-    "keep": {"title": "Nothing but trees",
+     "heard": "The hermit has been in the square all morning. Just looking at people! He asked the baker to turn his head to the light. The baker did it, too. Nobody has ever asked him that."
+    },
+    "keep": {
+     "title": "Nothing but trees",
      "text": "He lets out his breath. \"Good trees,\" he says, and cuts a long curl off the lime wood. When you leave he puts something in your hand and closes your fingers over it with both of his. It is you, no longer than a thumb, walking behind a goat, and trying not to look as if you were. You did not see him do it.",
-     "win": {"item": "thumb_you", "count": 1, "boon": "hermit_advice", "boon_days": 5},
+     "win": {
+      "item": "thumb_you",
+      "count": 1,
+      "boon": "hermit_advice",
+      "boon_days": 5
+     },
      "after": "In the ring among the trees there are nineteen now. The new one stands beside the one with the goat, a little behind him, and looks the same way.",
-     "heard": "Is it you who was up at the hermit's? He's carved you. He won't show it. He says it is very like, and that you keep secrets as a sieve keeps soup, but that you try."}}},
-  {"said": "People say that there are two smokes up there. He says that there is one. He says it very quickly.",
+     "heard": "Is it you who was up at the hermit's? He's carved you. He won't show it. He says it is very like, and that you keep secrets as a sieve keeps soup, but that you try."
+    }
+   }
+  },
+  {
+   "said": "People say that there are two smokes up there. He says that there is one. He says it very quickly.",
    "words": {
     "goes": "A piece of knitting, grey, with the needle still in it. That is not his. She sets off to the {dir}, stops, and looks round.",
     "goes_again": "She has the rest of the sleeve. She looks you over, and decides to try once more.",
@@ -61,25 +116,748 @@
     "look_title": "Quite alone",
     "look_text": "\"I live quite alone here,\" she says at once. \"Eleven years. There is nobody for miles.\" Behind you, over the bushes, his smoke goes up as thick as a tree. She looks a little to the left of it. \"One hears an axe sometimes,\" she says. \"That will be the wind.\" The goat puts its head in her lap. It has worn a path between the two of them that a cart could use.",
     "him_text": "\"Alone,\" he says, before you have asked anything. \"That's what I came for. Eleven years, and never a soul.\" He is mending a mitten. It is grey, and he has got the thumb of it from somewhere, and he sees you look at it.",
-    "tell": "\"She drops a stitch at every thumb. She could do with somebody to hold the wool.\"", "keep": "\"It is a very lonely spot. I met nobody at all.\""},
+    "tell": "\"She drops a stitch at every thumb. She could do with somebody to hold the wool.\"",
+    "keep": "\"It is a very lonely spot. I met nobody at all.\""
+   },
    "ends": {
-    "tell": {"title": "The wind has an axe",
+    "tell": {
+     "title": "The wind has an axe",
      "text": "He goes red up to where his hair used to be. \"She'll think that I've been listening,\" he says. You say that she thinks he is the wind. He considers that for some time, and it seems to please him. Then he gets up, brushes his knees, takes the smaller of the two cabbages and puts it back, and takes the larger. The goat walks ahead. It does not look round once.",
-     "win": {"item": "left_mitten", "count": 1, "boon": "humble_heart", "boon_days": 5},
+     "win": {
+      "item": "left_mitten",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 5
+     },
      "after": "There are two stools before the hermit's door. He lives quite alone here, he says, and so does she, and they mostly do it together.",
-     "heard": "The hermits have been to market. Both of them! She did the talking and he carried. And when I said \"your husband\" they both said \"who?\" and laughed till the goat sat down."},
-    "keep": {"title": "Nobody at all",
+     "heard": "The hermits have been to market. Both of them! She did the talking and he carried. And when I said \"your husband\" they both said \"who?\" and laughed till the goat sat down."
+    },
+    "keep": {
+     "title": "Nobody at all",
      "text": "\"There you are,\" he says, very much relieved, and gives you a cheese. On your way down a woman steps out from behind a bush, looks a little to the left of you, says to the air that some people know how to behave, and gives you another. They are the same cheese. It is the same goat.",
-     "win": {"item": "two_cheeses", "count": 1, "boon": "hermit_advice", "boon_days": 5},
+     "win": {
+      "item": "two_cheeses",
+      "count": 1,
+      "boon": "hermit_advice",
+      "boon_days": 5
+     },
      "after": "Two smokes stand over the wood, and between them runs a path that nobody has made. Ask either, and there is nobody for miles.",
-     "heard": "Alone! Him! I've been bringing up lamp oil for one, and it's been burning for two. I said so to his face. He said, \"That's the goat.\""}}}
+     "heard": "Alone! Him! I've been bringing up lamp oil for one, and it's been burning for two. I said so to his face. He said, \"That's the goat.\""
+    }
+   }
+  }
  ],
  "items": {
-  "goat_letter": {"name": "a letter without its corners", "desc": "\"I would not know whom to ask.\" The goat has had the date, the greeting and the wax.", "value": 6},
-  "hermit_knife": {"name": "a hermit's whittling knife", "desc": "Worn thin by one thumb over thirty years. It wants to go where he would have gone.", "value": 14},
-  "lime_hand": {"name": "a small wooden hand with a ring", "desc": "Lime wood, no longer than a thumb, a little chewed. You could swear that it is about to point at something.", "value": 9},
-  "thumb_you": {"name": "yourself, carved, thumb high", "desc": "Walking behind a goat, and trying not to look as if you were. It is very like.", "value": 11},
-  "left_mitten": {"name": "a grey mitten, the left one", "desc": "The thumb is by another hand, and better meant than made. There is a right one, and somebody else has it.", "value": 5},
-  "two_cheeses": {"name": "two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill.", "value": 8}
+  "goat_letter": {
+   "name": "a letter without its corners",
+   "desc": "\"I would not know whom to ask.\" The goat has had the date, the greeting and the wax.",
+   "value": 6
+  },
+  "hermit_knife": {
+   "name": "a hermit's whittling knife",
+   "desc": "Worn thin by one thumb over thirty years. It wants to go where he would have gone.",
+   "value": 14
+  },
+  "lime_hand": {
+   "name": "a small wooden hand with a ring",
+   "desc": "Lime wood, no longer than a thumb, a little chewed. You could swear that it is about to point at something.",
+   "value": 9
+  },
+  "thumb_you": {
+   "name": "yourself, carved, thumb high",
+   "desc": "Walking behind a goat, and trying not to look as if you were. It is very like.",
+   "value": 11
+  },
+  "left_mitten": {
+   "name": "a grey mitten, the left one",
+   "desc": "The thumb is by another hand, and better meant than made. There is a right one, and somebody else has it.",
+   "value": 5
+  },
+  "two_cheeses": {
+   "name": "two cheeses of one goat",
+   "desc": "From two people who have never met. They taste of the same hill.",
+   "value": 8
+  },
+  "ox_arm_ring": {
+   "name": "an arm ring that has been on a horn",
+   "desc": "Silver, a little oval now. An oath was sworn on it, and it has been outside the law for twenty-nine years.",
+   "value": 18
+  },
+  "outlaws_knife": {
+   "name": "an outlaw's whittling knife",
+   "desc": "Worn hollow in one place by stone. It has never cut a stroke too few.",
+   "value": 12
+  },
+  "horn_cup_two_marks": {
+   "name": "a horn cup with two marks in the foot",
+   "desc": "One burnt over the other, and neither crossed out. It was made for somebody who sits down third.",
+   "value": 11
+  },
+  "good_bottle_empty": {
+   "name": "the good bottle, empty",
+   "desc": "Thirty years old when it was opened. It still smells of peat, and of not saying anything.",
+   "value": 6
+  },
+  "reeves_key": {
+   "name": "the key of a low sluice",
+   "desc": "It has been turned once. He had it on him every day after that, in case anybody asked.",
+   "value": 13
+  },
+  "biscuit_tin": {
+   "name": "a tin that stood on the top shelf",
+   "desc": "Painted with a windmill. Everything that matters in that house is kept above the height of the water.",
+   "value": 8
+  },
+  "census_stylus": {
+   "name": "a census clerk's stylus",
+   "desc": "Pointed at one end, flat at the other, for what one would rather not have written. The flat end is as good as new.",
+   "value": 14
+  },
+  "lark_tablet": {
+   "name": "a tablet of larks",
+   "desc": "\"Estimated, 11 to 12.\" Signed twice, by two people who do not agree.",
+   "value": 9
+  },
+  "well_sand_flask": {
+   "name": "a flask of the first water",
+   "desc": "Cloudy, from nineteen cubits down. It has cleared, and there is a finger's breadth of fine sand at the bottom.",
+   "value": 12
+  },
+  "fourth_chalk": {
+   "name": "a piece of chalk, hardly used",
+   "desc": "It made three marks at a time for twenty-two years, and then one that went round the corner.",
+   "value": 9
+  },
+  "ninth_link_filing": {
+   "name": "a curl of iron from the ninth link",
+   "desc": "Bright as on the day. Flick it with a nail and it sings for longer than one would think proper.",
+   "value": 16
+  },
+  "cold_shut_hammer": {
+   "name": "a small listening hammer",
+   "desc": "For asking iron how it is. It was used once a week, on the wrong side of the head.",
+   "value": 13
+  },
+  "girth_buckle": {
+   "name": "a silver girth buckle",
+   "desc": "Let out by three holes over the years, each of them punched with great reluctance.",
+   "value": 15
+  },
+  "second_latch": {
+   "name": "the first latch of somebody's first house",
+   "desc": "It did not shut. He kept it, since he was rather proud of it until then.",
+   "value": 7
+  },
+  "silver_receipt": {
+   "name": "a receipt in a silver hand",
+   "desc": "\"Returned on demand, in good condition.\" It is signed with something that is not quite a name.",
+   "value": 17
+  },
+  "blank_tag": {
+   "name": "a cat's tag with nothing on it",
+   "desc": "It is not worn off. Whoever reads it nods, and has already forgotten.",
+   "value": 8
+  },
+  "red_cord_knot": {
+   "name": "a red cord in a present knot",
+   "desc": "Tied by a left hand. He had it before his eyes for nine years and was careful not to see it.",
+   "value": 10
+  },
+  "button_on_wrong_side": {
+   "name": "your own button, polished",
+   "desc": "It has been in a cheek, on a roof and in a song. It is not worth anything, and you would not sell it.",
+   "value": 3
+  }
+ },
+ "peoples": {
+  "fjordfolk": {
+   "as": 0,
+   "lies": "winters",
+   "near_m": 5.0,
+   "frights": 2,
+   "goat_mps": 1.5,
+   "bolt_mps": 3.0,
+   "guide": {
+    "species": "musk_ox",
+    "coat": 1,
+    "rests": "graze",
+    "waits": "alert",
+    "voice": [
+     "musk_ox_roar_1",
+     "musk_ox_roar_2",
+     "musk_ox_roar_1",
+     "musk_ox_roar_2"
+    ]
+   },
+   "said": "People say that the Thing gave him three winters in the woods for a man's death. They have not seen him since, and nobody can say how many winters that makes.",
+   "words": {
+    "goat": "Look at the silver on the old ox's horn",
+    "goes": "An arm ring, pushed over the horn and grown tight there. The ox breathes on you, decides, and sets off to the {dir} at the pace of something that has never once been late. Do not crowd it. It is wider than the path.",
+    "goes_again": "It looks at you sideways for a good while. Then it goes again, and you are to keep your distance.",
+    "bolts": "Too close. It swings round with its whole front and lowers its head, and you discover that you can walk backwards.",
+    "home": "Twice is enough for an ox. It has gone back to the yard, and stands there like a shut door.",
+    "lost": "It did not notice that you had gone. It went home because it was noon.",
+    "waits": "The ox has stopped. It does not call you. It lets you feel that it has stopped.",
+    "there": "It stops before a grey stone and begins to rub its neck on the edge, where the edge is already quite round.",
+    "look": "Count the strokes on the stone",
+    "look_title": "Three, and then",
+    "look_text": "Three long strokes, cut deep, as the law speaker cuts them: one for each winter outside the law. Under them are others, short ones, in rows, cut with a knife by somebody who had got into the habit. You count twenty-six. The last is fresh, and the dust of it still lies on the moss.",
+    "him_title": "Nobody's guest",
+    "him_text": "He stays on his feet until you have sat down, and he sits so that the door is behind you and not behind him. It is how a man sits whom anybody may kill. He has sat like that for so long that the bench is worn on one side only.",
+    "tell": "\"Your three winters are up. They have been up for twenty-six years.\"",
+    "keep": "Say that it was a hard winter, and leave it at that"
+   },
+   "ends": {
+    "tell": {
+     "title": "Inside the law",
+     "text": "\"Three were for him,\" he says. \"The others were mine. I did not think that three was very much, for Ketil.\" It is the first time that he has said the name, and one sees him look whether the roof will come down. It does not. You say that at the Thing they would have to ask *you*, now, and that you have no more winters to give. He thinks it over as one tries a plank. Then he gets up, and sits down again on the other side of the bench, with his back to the door.",
+     "win": {
+      "item": "ox_arm_ring",
+      "count": 1,
+      "boon": "safe_passage",
+      "boon_days": 7
+     },
+     "after": "One red stroke goes through all the others on the stone. The hermit sits with his back to the open door, and whittles, and lets in the cold.",
+     "heard": "He came to the hall. He stood on the threshold till somebody said come in, and nobody did, because we'd all forgotten that he needed it! It was Ketil's own daughter who got up in the end. She put him by the fire. She said she'd got tired of hating a man she'd never met."
+    },
+    "keep": {
+     "title": "A hard winter",
+     "text": "\"It was,\" he says. You talk about the snow on the roof, and about the wolves, who came as far as the wood pile, and both of you step round the thing that lies in the middle of the room. When you go he walks with you to the edge of the trees and no farther. You look back once. He is standing there with his knife in his hand and is looking at a stone that you cannot see from here, and is counting.",
+     "win": {
+      "item": "outlaws_knife",
+      "count": 1,
+      "boon": "patience",
+      "boon_days": 7
+     },
+     "after": "There is one more short stroke on the stone, paler than the rest. The ox has begun to rub at that as well.",
+     "heard": "You've talked to him? And did he say how long he means to stay out there? No. Well. My father was one of the twelve that judged him. He always said that the sentence was three, and that the man was a poor counter. He never went and told him, though."
+    }
+   }
+  },
+  "clanfolk": {
+   "as": 0,
+   "lies": "well_cups",
+   "walk": "driven",
+   "goat_mps": 3.6,
+   "wrong_m": 6.0,
+   "here_m": 4.5,
+   "sulk_s": 9.0,
+   "guide": {
+    "species": "dog",
+    "coat": 0,
+    "rests": "lie",
+    "waits": "sit",
+    "voice": [
+     "dog_bark_1",
+     "dog_bark_2",
+     "dog_whine_1",
+     "dog_bark_3"
+    ]
+   },
+   "said": "People say that he swore before the whole clan to find his man and not to come home without him. That was thirty years ago. They say that the glen is a large one.",
+   "words": {
+    "goat": "Hold your hand out to the sheepdog",
+    "goes": "She smells your hand, and then she is behind you, and her nose is in the back of your knee. You are to go to the {dir}. She has nobody else to drive today.",
+    "goes_again": "She gives a sigh, goes round behind you, and begins once more at the knee.",
+    "bolts": "Wrong way. She sits down. You are, it appears, a stupid sheep. To the {dir}!",
+    "home": "She gives you up. Some sheep are like that. She trots home and lies down with her back to you.",
+    "lost": "When you look round there is no dog. You were walking faster than any sheep she would care to own.",
+    "waits": "She sits down again, and barks, once, in the direction that she means: {dir}.",
+    "there": "The nose leaves your knee. She lies down with her chin on her paws. You have been put where you belong.",
+    "look": "Look at the two cups by the well",
+    "look_title": "Rim to rim",
+    "look_text": "A small well with a clean stone beside it, and on the stone two horn cups, rim to rim. Each has a mark burnt in the foot. One is the mark over the hermit's door. You know the other as well: in these glens every child learns both of them, the one to sing about and the one to spit at. They are equally worn. The grass is pressed flat in two places, opposite one another, and not a yard between them.",
+    "him_title": "Any sign of him?",
+    "him_text": "\"You'll have come over the hill,\" he says. \"You'll not have seen him. A big red man, grey now. I'd know him anywhere.\" He says it in one breath, as one says grace. The dog comes in, lies down across both your feet and looks from you to him with great interest.",
+    "tell": "\"There are two cups at the well, and both of them are yours. Go home, the pair of you.\"",
+    "keep": "\"No sign of him. It is a large glen.\""
+   },
+   "ends": {
+    "tell": {
+     "title": "Both of them",
+     "text": "He opens his mouth to swear at you, and what comes out is a laugh, a very rusty one. \"The first year I had him,\" he says. \"On his back, with the knife at his neck. And he asked me whose turn it was to fetch the water.\" It is their grandfathers' quarrel, and it was about a cow. He turns his cup round and round. \"If I go home I'll have to say that I found him,\" he says. Then, slowly: \"I could say where I found him. I could say that he was having a drink.\"",
+     "win": {
+      "item": "horn_cup_two_marks",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 7
+     },
+     "after": "Two cups stand apart at the well with a jug between them, and now and then there is a third. They have begun to quarrel about the cow.",
+     "heard": "Two old men came down into the market arm in arm, each with the *other* one's plaid on, and the whole square went quiet, and somebody's hand went to his belt. And one of them says, \"He's found me.\" And the other says, \"It was me that found him.\" And then they argued about it till the ale was gone."
+    },
+    "keep": {
+     "title": "A large glen",
+     "text": "\"It is,\" he says. \"It is that.\" He looks at you very straight while he says it, and there is a question in it, and you let him see the answer and do not say it. He goes to the shelf and gets down the good bottle. \"I'll not give up, mind,\" he says. \"You can tell them that, below. Say that I'm on his track. Say that it's warm.\" Outside somebody whistles, two notes. \"That'll be the wind,\" he says, and reaches for his bonnet.",
+     "win": {
+      "item": "good_bottle_empty",
+      "count": 1,
+      "boon": "hermit_advice",
+      "boon_days": 7
+     },
+     "after": "The two cups stand rim to rim by the well, washed. The hunt goes on. He tells everybody who asks that he is close.",
+     "heard": "Any news of the old hunter? Is he near his man? Aye, I thought so. I pray for it every night. My cousin across the water, she prays for theirs, that he'll get ours. We've talked about it. We both hope it takes them a good while yet."
+    }
+   }
+  },
+  "fenfolk": {
+   "as": 0,
+   "lies": "water_mark",
+   "walk": "call",
+   "lost_m": 45.0,
+   "here_m": 4.5,
+   "loud_mps": 4.2,
+   "hears_m": 45.0,
+   "calls_s": 5.0,
+   "guide": {
+    "species": "goat",
+    "rests": "graze",
+    "voice": [
+     "pl_bittern_1",
+     "pl_bittern_2",
+     "pl_bittern_1",
+     "pl_bittern_2"
+    ]
+   },
+   "said": "People say that he was reeve of the dike in the year of the water, and that he slept. They say it quietly, and then they talk of something else.",
+   "words": {
+    "goat": "Stand still, and listen to the reeds",
+    "goes": "A bird that nobody ever sees booms somewhere to the {dir}, like breath over a bottle. Behind the shutter the hermit has stopped moving. It booms again. He is listening to it as one listens to somebody reading out a list.",
+    "goes_again": "You stand, and wait, and it begins again, to the {dir}.",
+    "bolts": "You are running, and the whole fen hears it. The bird holds its breath. Wait, and go softly.",
+    "home": "Too loud once too often. Now there is only the wind in the reeds, and your own boots.",
+    "lost": "It is a long way behind you now, and then it is not there at all. You have come out on the wrong side of the sound.",
+    "waits": "There. It booms, to the {dir}, some {dist} m off.",
+    "there": "It booms once, quite close, from the foot of a black post, and after that it is silent, and there is no bird. Only the post.",
+    "look": "Look at the clogs under the post",
+    "look_title": "Fourteen pair",
+    "look_text": "The post is tarred, and high over your head a band of bone is nailed round it: so high stood the water. Underneath are clogs, in a row, heels together, fourteen pair, and four of them small. They have been scrubbed. On the back of the post, where one only sees it from the fen, stands in neat letters: \"Opened the low sluice at two in the night. It was my own field that it went over, and the Maes's, and the Maes's house was not empty. The town stayed dry. H., reeve.\"",
+    "him_title": "Dry enough",
+    "him_text": "\"Dry enough for you?\" he says, and pushes the mat over with his foot. It is a clean room, everything in it hangs on a nail, and nothing stands on the floor. There is nothing at all on the floor, up to the height of your chest.",
+    "tell": "\"They say that you slept. It ought to be said that you did not.\"",
+    "keep": "\"Dry enough,\" say you, and wipe your feet"
+   },
+   "ends": {
+    "tell": {
+     "title": "Who opened it",
+     "text": "He shuts the window first. \"If I slept,\" he says, \"then it was the sea that did it, and the Maes's girl goes to church with the rest of them and hates nobody. If I did not sleep, then she has somebody to hate, and she has to buy her bread from people who are alive because of it.\" He looks at you in the friendliest way. \"So you see that I slept.\" You say that she is forty now, and might like to be asked. This had not occurred to him. He takes a pair of clogs off its nail and turns them over, and over.",
+     "win": {
+      "item": "reeves_key",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 7
+     },
+     "after": "On the front of the black post there is a board now with two names on it, his and the Maes's. There are thirteen pair of clogs. Somebody has come and fetched one.",
+     "heard": "She went out there. In the fog, by herself. She was gone all day, and she won't say what was said, and she's had the sluice key hung up in church, in the *front*. My husband says that we all knew. I said, well then, why did we never say so? And he went out to look at the dike."
+    },
+    "keep": {
+     "title": "Dry enough",
+     "text": "He nods. He gives you coffee, and a biscuit from a tin that is on the top shelf. You both look out at the land, which is as flat as a table and lies a good deal lower than the sea. \"One has to look after it,\" he says. Nothing else is said about anything. When you leave he comes to the gate, and there he does something that, as you learn later, nobody has ever seen him do: he takes off his cap.",
+     "win": {
+      "item": "biscuit_tin",
+      "count": 1,
+      "boon": "deep_roots",
+      "boon_days": 7
+     },
+     "after": "The clogs under the post have been scrubbed again. One pair stands a little apart and has your size.",
+     "heard": "You were at the reeve's? And? Ah. He gave you a *biscuit*. No, no. I'm not asking. Only, we've a saying here, say little and dig deep, and I've often thought that there's a good deal dug in round that house."
+    }
+   }
+  },
+  "imperial": {
+   "as": 0,
+   "lies": "tablets",
+   "walk": "stands",
+   "goat_mps": 2.4,
+   "near_m": 2.6,
+   "lost_m": 42.0,
+   "still_mps": 0.3,
+   "guide": {
+    "species": "mule",
+    "rests": "graze",
+    "waits": "stand",
+    "voice": [
+     "mule_bray_1",
+     "mule_bray_2",
+     "mule_bray_1",
+     "mule_bray_2"
+    ],
+    "carries": "satchel",
+    "back_m": 1.12
+   },
+   "said": "People say that he once counted the whole province, and that the sum was right. They say that this is what was the matter with him.",
+   "words": {
+    "goat": "Read the brass plate on the mule's satchel",
+    "goes": "CENSUS. DO NOT HINDER. The mule looks at your feet. She has learned to walk while the clerk stands and writes, and to stand while he walks. To the {dir}, then: stand, and she goes. Walk, and she stops.",
+    "goes_again": "She looks at your feet again. Stand, and she goes. Walk, and she stops. It is not difficult.",
+    "bolts": "You have walked into an officer of the census. She steps aside with her ears back, and makes, one feels, a note.",
+    "home": "Three times is obstruction. She has gone back to the yard, and there she will stay until you come through the proper entrance.",
+    "lost": "She went on by herself, for as long as it took, and then home. The day's work was done by her reckoning.",
+    "waits": "She has stopped, because you are walking. Stand a while, and she will go.",
+    "there": "She stops of her own accord, since here somebody always stood and wrote for a long time, and falls asleep.",
+    "look": "Read the uppermost tablet",
+    "look_title": "Item",
+    "look_text": "Tablets, hundreds of them, in stacks as straight as a street. \"Item, oaks, 4112. Item, stones over one foot, 41206. Item, larks, estimated.\" It is his hand from the first to the last. At the very bottom lies the one with which it begins, the return for his own village, sealed and never sent. \"Hearths, 31. Souls, 118.\" The 118 is struck out, and 117 stands over it, and is struck out, and under that, small: \"There is one that I cannot account for.\"",
+    "him_title": "Name, and place of birth",
+    "him_text": "He has dipped the pen before you have sat down. \"Name,\" he says, and writes it. \"Passing through,\" he says, and writes that. He blots it and looks up, and now that you have been counted he is quite at ease. \"One gets so few,\" he says.",
+    "tell": "\"A hundred and eighteen. You forgot to count the man who was counting.\"",
+    "keep": "\"Larks, estimated?\""
+   },
+   "ends": {
+    "tell": {
+     "title": "One hundred and eighteen",
+     "text": "He puts the pen down. \"A hundred and seventeen,\" he says. \"I went round three times. They were all at table. I looked in at each window and I wrote them down, all of them, and then it was dark, and I was standing in the road with the book.\" For a moment he is young, and has wet feet. You take the pen and turn the book round and write a name in it. You have to ask him what it is. He spells it. Then he looks at it for a long time, and it is correct.",
+     "win": {
+      "item": "census_stylus",
+      "count": 1,
+      "boon": "clear_head",
+      "boon_days": 7
+     },
+     "after": "A tablet lies open beside the stacks, with one line in it struck out and a name over it. He no longer counts stones. He has written to his village to ask what they have for supper on Thursdays.",
+     "heard": "We've had a correction. From the *census!* After thirty-four years! Plus one, it says. The magistrate has had it read out on the steps, and then the old man himself comes up the street behind his mule, and the baker says, \"That'll be him.\""
+    },
+    "keep": {
+     "title": "Estimated",
+     "text": "He goes a little pink. \"They will not keep still,\" he says. He takes you out behind the house, where one can lie on one's back, and shows you how it is done: one chooses a piece of sky and is strict with oneself. He makes it eleven. You make it twelve. Neither gives way, and it is the best afternoon that either of you has had for some time. \"Estimated,\" he says at last, and writes it down, and both of you sign.",
+     "win": {
+      "item": "lark_tablet",
+      "count": 1,
+      "boon": "far_sight",
+      "boon_days": 7
+     },
+     "after": "There is a new stack beside the others, one tablet high. \"Item, guests, 1. Returned my greeting. Counts well.\"",
+     "heard": "You're down in the book up there, you know. My boy has seen it. Under G, for guests. There's only you. He asked whether he could be in it too, and he was told to come back on a Tuesday, with his full name."
+    }
+   }
+  },
+  "wellfolk": {
+   "as": 0,
+   "lies": "dug_well",
+   "near_m": 6.0,
+   "far_m_off": 24.0,
+   "lost_m": 70.0,
+   "goat_mps": 2.9,
+   "bolt_mps": 5.0,
+   "frights": 2,
+   "guide": {
+    "species": "camel",
+    "coat": 2,
+    "rests": "graze",
+    "waits": "stand",
+    "voice": [
+     "camel_groan_1",
+     "camel_groan_2",
+     "camel_groan_1",
+     "camel_groan_2"
+    ],
+    "carries": "skins",
+    "back_m": 1.7
+   },
+   "said": "People say that he kept the best house on the caravan road, and that no guest of his ever had cause to complain. They say it was the fourth day that did it.",
+   "words": {
+    "goat": "See what the pale camel carries",
+    "goes": "Two water skins, full, and no rider. She rises, hind legs first, looks over your head, and sets off to the {dir} with long steps. She is used to somebody a good way behind, and she would rather have it so.",
+    "goes_again": "She groans like a door, and gets up, and goes. You are to stay well back.",
+    "bolts": "She has been crowded, and she spits. She has practised this. You will want to give her room, as much as a house.",
+    "home": "She has lain down again in the yard, with her face to the wall. There are limits to what a guest may do.",
+    "lost": "She came over the next rise and you did not. She has gone home to drink.",
+    "waits": "She stands on the rise, very large against the sky, and waits without showing it.",
+    "there": "She folds up, front, back, and front again, beside a ring of stones with three poles over it, and lets out her breath.",
+    "look": "Drop a stone into the well",
+    "look_title": "Nineteen cubits",
+    "look_text": "It is a well, dug by one man: the steps in its side are all for the same length of leg. By it stands a jar with a cup, and full, and that is odd, for the skins that fill it come from the house, every day, all this way. You read on the kerb: \"Here died Samir, who was my guest for three days. On the fourth I showed him the door, as the law is. He had not said that his camel was lame.\" You let a stone fall, to hear how deep it is dry. You count. And far down something says: *plop*.",
+    "him_title": "The first day",
+    "him_text": "Bread, salt, and the cushion by the wall. \"Peace on your coming,\" he says. \"This is the first day.\" He makes a mark with chalk on the doorpost. You see that there are a great many marks, always three together, and never a fourth, and that nobody has sat on this cushion for a very long time.",
+    "tell": "\"There is water in it.\"",
+    "keep": "Ask whether you may stay for four days"
+   },
+   "ends": {
+    "tell": {
+     "title": "Who gives without counting",
+     "text": "He asks you to say it once more. Then he is out of the door without his shoes. When you come up he lies on his belly over the kerb, and has let down the bucket, and is listening. It comes up half full and the colour of milk. He does not drink. He carries it round to the stone with the name on it and pours it out there, all of it, and then he sits back on his heels. \"Twenty-two years,\" he says. \"I had only meant to have somewhere to be tired.\" The second bucket is for you.",
+     "win": {
+      "item": "well_sand_flask",
+      "count": 1,
+      "boon": "clear_head",
+      "boon_days": 8
+     },
+     "after": "A full bucket stands on the kerb of a well where there was none, and the caravans have begun to go round by it. On the doorpost of the house somebody has chalked a fourth mark, and a fifth.",
+     "heard": "There's water on the long stretch! Sweet, and it's free, and there is an old man there who won't let you leave. He keeps asking how your camel is. Each leg. My brother was there for nine days, and he says that he's never been so well treated in his life, or so late."
+    },
+    "keep": {
+     "title": "The fourth day",
+     "text": "The chalk stops. \"Three,\" he says. \"The law is three.\" You say that you know it is, and that you had thought of four. He has turned away and is doing something to the lamp. You stay. On the second day you learn about the well, and on the third he sings. On the fourth morning you hear him get up early, and stand before the door for a long time; and then he comes in, and has brought you breakfast. It is the longest mark on the post, and it goes round the corner.",
+     "win": {
+      "item": "fourth_chalk",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 8,
+      "minutes": 240
+     },
+     "after": "On the doorpost there is a fourth mark, and it goes round the corner. A lid lies on the dry well. He says that one can be tired at home just as well.",
+     "heard": "You stayed for the *fourth*? With him? And he let you? Sit down. No, here, here is the shade. My father always told us the other story, and I've told it to mine, and now I shall have to tell them that it goes on."
+    }
+   }
+  },
+  "forgefolk": {
+   "as": 0,
+   "lies": "bridge_link",
+   "walk": "driven",
+   "goat_mps": 2.6,
+   "wrong_m": 7.0,
+   "here_m": 4.5,
+   "sulk_s": 9.0,
+   "guide": {
+    "species": "mule",
+    "shade": 0.42,
+    "rests": "stand",
+    "waits": "stand",
+    "voice": [
+     "mule_bray_2",
+     "mule_bray_1",
+     "horse_breath_1",
+     "mule_bray_1"
+    ]
+   },
+   "said": "People say that his mark is on the chain of the great bridge, and that he left on the night before it was opened. They say that nobody asked him why, and that he would have told them.",
+   "words": {
+    "goat": "Lay a hand on the old pit mule",
+    "goes": "She is blind, as they get, below. She lays her chin over your shoulder from behind, warm and heavy, and leans: to the {dir}. You are to be the eyes.",
+    "goes_again": "The chin comes down on your shoulder once more. She is patient. She used to do this in the dark.",
+    "bolts": "The chin is gone. She stands like a wall and will not come: this is not the way, and she knows it without seeing it. To the {dir}.",
+    "home": "She has turned round by herself and gone home, one hoof before the other, along a path that she wore there.",
+    "lost": "You were too quick for her. She has felt her way back to the yard.",
+    "waits": "She stands. Her ears point to the {dir}, and that is the only thing about her that you need to read.",
+    "there": "The weight goes off your shoulder. She puts out her nose, finds cold iron, and breathes on it.",
+    "look": "Strike the iron",
+    "look_title": "Bad iron sings false",
+    "look_text": "One link of a chain, as long as your arm, on a block, and no rust on it: it is oiled every week. His mark is on it, and cut in the block beneath stands: \"The twin of the ninth. Cold shut in the weld. I heard it when it cooled. I said so to nobody, and they had hung the other.\" There is a small hammer. You strike it. You are no smith, but you know what a cracked pot sounds like. This goes on, and on, as clear as water, and the mule lifts her head.",
+    "him_title": "How is the bridge?",
+    "him_text": "\"You'll have come over the bridge,\" he says. He looks at his hands while he asks. \"Many carts on it?\" His own face is carved over the door, as is proper, with his father's above it. He has cut his name out from under it. It is very neat work.",
+    "tell": "\"I struck it. It rings true.\"",
+    "keep": "\"A great many carts. Nobody even looks down.\""
+   },
+   "ends": {
+    "tell": {
+     "title": "Once more",
+     "text": "He shakes his head. He has been deaf on that side for thirty years, he says, from the trade; it happened in that very week. Then he hears what he has said. The two of you go out together. He puts his good ear down on the block, the left, which he has never used for it because a smith listens with the right, and you strike. You see it arrive. \"That is a good weld,\" he says after a time, in the voice in which one would say it about somebody else's. Then he has to sit down. \"That is *my* weld.\"",
+     "win": {
+      "item": "ninth_link_filing",
+      "count": 1,
+      "boon": "stone_calm",
+      "boon_days": 7
+     },
+     "after": "The link hangs from a beam where the wind can get at it, and one hears it as far as the road. His name is back under his face. He has cut it a little deeper.",
+     "heard": "He has walked over the bridge! He went to the ninth link, and put his head against it like a man with a cow, and stood there, with the carts going round him. Then he paid his toll. They didn't want to take it. He said, a thing that holds ought to be paid for."
+    },
+    "keep": {
+     "title": "Nobody looks down",
+     "text": "\"Nobody looks down,\" he repeats, as if he were trying its weight. Thirty years of carts. He gets up and puts more coal on, and works the bellows for a while without needing to. It is not that he believes it holds. It is that every evening since then it has held for one more day, and he likes to be told. He gives you ale. \"If you go back that way,\" he says, \"you might walk over it quite slowly. For me.\"",
+     "win": {
+      "item": "cold_shut_hammer",
+      "count": 1,
+      "boon": "careful_step",
+      "boon_days": 7
+     },
+     "after": "Sacking lies over the link. He asks everybody who comes by how the bridge is, and everybody has begun to say: still there.",
+     "heard": "We've taken to telling him, whoever goes up. \"Bridge is still there, Durn.\" It costs nothing. He gives you a beer for it. I did once have a good look at the ninth, as it happens, and it's the best one on the whole chain. But he's never asked me that."
+    }
+   }
+  },
+  "steppe_riders": {
+   "as": 0,
+   "lies": "saddle",
+   "near_m": 5.0,
+   "far_m_off": 20.0,
+   "lost_m": 70.0,
+   "goat_mps": 3.0,
+   "bolt_mps": 8.0,
+   "frights": 3,
+   "guide": {
+    "species": "horse",
+    "coat": 3,
+    "rests": "graze",
+    "waits": "alert",
+    "voice": [
+     "horse_nicker_1",
+     "horse_neigh_1",
+     "horse_breath_1",
+     "horse_snort_1"
+    ]
+   },
+   "said": "People say that there is a man of the Horse Clans up there who lives between four walls. They lower their voices for it. They say that he has a *chair*.",
+   "words": {
+    "goat": "Look at the grey mare's back",
+    "goes": "Brushed, every hair of her, and not one mark of a girth. She has not been ridden for years. She tosses her head and goes off to the {dir} at a walk that other horses would call a trot. Do not come up close behind her.",
+    "goes_again": "She comes round in a half circle, blows at you, and is off once more.",
+    "bolts": "One ought not to come at a horse from behind. She is thirty lengths away before you have finished thinking so, and looks back, very tall.",
+    "home": "She has gone home at a gallop, purely for pleasure, and has forgotten what she wanted to show you.",
+    "lost": "She was out of sight before she noticed that you have only two legs. She has gone home.",
+    "waits": "She has stopped on the rise and stamps. By her measure you are standing still.",
+    "there": "She stops before a rail in the grass and lays her head over it, as one lays it over somebody's shoulder.",
+    "look": "Look at the saddle on the rail",
+    "look_title": "Oiled",
+    "look_text": "A saddle on a rail, far from any stable. Its silver is bright and its leather is as soft as an ear, and the girth has been let out by one hole, and another, and then a third, as a man grows older. The grass before the rail is trodden bare: somebody comes here at night, brings it a pot of fat, and stands. By the stirrup there are marks of a boot that was lifted, and set down again beside it. There are a great many of them, and all of them are the same boot.",
+    "him_title": "The chair",
+    "him_text": "He sits on it very upright, with his heels drawn back, as one sits on something that might move. One leg is a little shorter than the other. \"It is a good house,\" he says at once. \"It has a door. One goes in and out.\" Outside the mare puts her head in at the window, and he does not look round, and his hand goes up and finds her forehead.",
+    "tell": "\"She would go at a walk. She has been showing me how.\"",
+    "keep": "\"It is a good house.\""
+   },
+   "ends": {
+    "tell": {
+     "title": "At a walk",
+     "text": "\"I fell,\" he says. \"At the Three Games, before nine hundred people, from a horse that stood still.\" So that was it. One may be thrown, killed, dragged through a river. He had been getting *off*. You go out with him in the evening, when nobody could possibly be looking, and you look the other way all the same. There is a long silence, then a creak. When you turn round the rail is empty, and out on the grass somebody very tall goes by at a walk, and has no walls anywhere near him.",
+     "win": {
+      "item": "girth_buckle",
+      "count": 1,
+      "boon": "light_feet",
+      "boon_days": 8
+     },
+     "after": "The rail in the grass is bare. The door of the house stands open, and a hen has the chair.",
+     "heard": "A rider came by at sunset on a grey, an old man, quite slowly, singing as if somebody had hit him. And he bowed to my gate! Down to the mane! We've never had one of *them* bow to a gate before. My wife says that he was showing off. I said, yes, but to whom?"
+    },
+    "keep": {
+     "title": "A good house",
+     "text": "\"It is,\" he says, and breathes out. He shows you all of it. The shelf. The latch, which he made himself, twice. How the smoke goes up and not about. He is proud of it and ashamed of it in equal parts, and there is nobody to whom he could have said that it is pleasant to hear rain when one is not in it. \"The sky sees it, of course,\" he says. You say that the sky has probably seen houses. That makes him laugh till the mare pulls her head out of the window.",
+     "win": {
+      "item": "second_latch",
+      "count": 1,
+      "boon": "warm_bones",
+      "boon_days": 8
+     },
+     "after": "On the saddle on the rail a sparrow has built, and he goes round it on his toes. Over the house door hangs a strip of blue cloth. He has invited the sky in.",
+     "heard": "My cousin rides with the clans, and I told him about the one with the house. He spat, of course. And then he asked me what it's like when it rains. And then whether there's really a *shelf*. He asked quite a lot of questions for somebody who had spat."
+    }
+   }
+  },
+  "hedgefolk": {
+   "as": 0,
+   "lies": "name_jar",
+   "walk": "stands",
+   "goat_mps": 1.9,
+   "near_m": 1.8,
+   "lost_m": 38.0,
+   "still_mps": 0.3,
+   "guide": {
+    "species": "black_cat",
+    "coat": 2,
+    "rests": "wash",
+    "waits": "sit",
+    "voice": [
+     "cat_meow_1",
+     "cat_meow_2",
+     "cat_purr_1",
+     "cat_hiss_1"
+    ]
+   },
+   "said": "People say: *you know, him, at the end of the lane.* They have all known him from a child. It is odd that nobody can think what he is called.",
+   "words": {
+    "goat": "Pay no attention to the cat",
+    "goes": "She has a ribbon round her neck with a tag on it, and the tag is blank. It happens that she is going to the {dir}. It has nothing to do with you. She will go while you stand about; if you come after her she will sit down and wash.",
+    "goes_again": "It happens that she is going there again. Stand about. Look at a tree.",
+    "bolts": "You have been caught being interested. She is up the bank, and looks at you as if you had read her letters.",
+    "home": "No. She lies on the sill again and has never seen you in her life.",
+    "lost": "She went where she was going, and came back, and you were still looking at the wrong tree.",
+    "waits": "She has sat down to wash a paw that was perfectly clean. Stand still, and it will be done with.",
+    "there": "She jumps on a root, walks once round a jar without touching it, and looks at you for the first time.",
+    "look": "Hold the jar up to the light",
+    "look_title": "Something small and dry",
+    "look_text": "A jar between the roots, tied down with cloth and nine knots. In it lies a slip of paper, folded once, and it moves a little, as a moth does when one has just stopped looking. There is writing on the outside, in a silver hand: \"Received with thanks, in the matter of one child's fever: one name, in good condition, little used. To be kept for as long as nobody asks.\" It is dated forty-one years ago, on Bargain Night. Nobody has asked.",
+    "him_title": "At the end of the lane",
+    "him_text": "\"Ah,\" he says, \"it's you,\" and then stops politely, where a name would come if he had learned yours, or you his. One sees that he has got used to there being a small hole at this point in every conversation, and steps over it. The kettle is on. There is a child's shoe on the sill, out of which somebody grew up.",
+    "tell": "Ask him what he is called",
+    "keep": "\"It's me,\" say you, and take the cup"
+   },
+   "ends": {
+    "tell": {
+     "title": "Somebody asked",
+     "text": "He opens his mouth, and there is nothing there, as there has been nothing for forty-one years, and he is just about to make the joke that he always makes. And from a long way off, out of the wood, comes a very small sound: *tick*, like a lid. He shuts his mouth. He opens it again. \"Tobias,\" he says. Something goes round the room and sits down where it used to sit. \"Tobias Quill! Good heavens! What a name!\" He says it to the cat. He says it to the shoe. The cat has always known.",
+     "win": {
+      "item": "silver_receipt",
+      "count": 1,
+      "boon": "fey_luck",
+      "boon_days": 7
+     },
+     "after": "The jar in the roots stands open, and a wren has looked into it. On the gate at the end of the lane is a name, painted so large that it goes over on to the post.",
+     "heard": "*Tobias!* Tobias Quill! It came to me over the washing, and I ran out into the lane, and there was the whole street already, all shouting it at one another! And my sister sat down on the step and cried, because it was *her* fever. He'd never told her. He'd only said that it had cost him something and nothing."
+    },
+    "keep": {
+     "title": "It's me",
+     "text": "\"So it is,\" he says, delighted. It turns out that one can spend an entire evening in the company of somebody without either knowing what the other is called, and that one talks otherwise then: about the thing itself. He tells you what it is like. People lose his letters. He has never been in a list. And he sleeps, he says, like a stone that nobody has noticed. \"She had a boy of her own in spring,\" he says, and turns the little shoe round. \"It was cheap.\"",
+     "win": {
+      "item": "blank_tag",
+      "count": 1,
+      "boon": "small_wish",
+      "boon_days": 7
+     },
+     "after": "A flat stone lies on the jar in the roots, against the wind and the curious. At the end of the lane one is given tea, and asked nothing.",
+     "heard": "Were you at, you know. His place. At the end. I do wish I could think of it! It's on the tip of my tongue, it has been since I was seven. I was very ill that year, and when I got up again everybody had got a little vague about him. He's the kindest man."
+    }
+   }
+  },
+  "canopy_kin": {
+   "as": 0,
+   "lies": "canoe",
+   "near_m": 3.0,
+   "far_m_off": 17.0,
+   "goat_mps": 2.6,
+   "bolt_mps": 6.5,
+   "frights": 3,
+   "guide": {
+    "species": "monkey",
+    "coat": 0,
+    "rests": "sit",
+    "waits": "sit",
+    "voice": [
+     "pl_monkey_1",
+     "pl_monkey_2",
+     "pl_monkey_1",
+     "monkey_howl_1"
+    ]
+   },
+   "said": "People say that he is called Father-of, and that they stop there, for the rest of it went down the river. They will not sing you that verse.",
+   "words": {
+    "goat": "Ask the monkey for your button",
+    "goes": "She has it. You did not even feel it. She shows it to you, puts it in her cheek, and makes off to the {dir} on three hands, looking back under her arm.",
+    "goes_again": "She has your other button now. To the {dir}, and not too near: she is carrying valuables.",
+    "bolts": "You nearly had her, and that is the wrong game. She shrieks, leaps aside, and has to be admired from a distance again.",
+    "home": "She has taken your button home, and sits on the ridge of the roof with it, and tries it against her own chest.",
+    "lost": "It is no fun without anybody behind her. She has gone home and dropped the button in the rain jar.",
+    "waits": "She sits, and holds your button up to the light, so that you can see what you are missing.",
+    "there": "She spits out the button, quite clean, sets it on a log beside something else, and looks from the one to the other: she collects these.",
+    "look": "Look at the paddles by the boat",
+    "look_title": "Nine paddles",
+    "look_text": "A canoe on two logs, half hewn, grey with years: somebody stopped in the middle of a stroke. And in the mud beside it a row of paddles, standing upright, nine of them, each a little longer than the last. \"Floods bring them,\" somebody has cut in the log, in big careful letters, like a thing that one has to tell oneself. \"Every year, with the high water.\" You look at the red cord on the newest. It is tied in the knot with which the Kin tie up a present. All of them are.",
+    "him_title": "Father-of",
+    "him_text": "\"Climb up, climb up,\" he says. \"Mind the third rung.\" The third rung is very low, and there is a fourth between it and the next that no grown man needs. \"I am Father-of,\" he says, and bows, and there is a place in the air after it, where you are kind enough not to look.",
+    "tell": "\"Floods do not tie knots.\"",
+    "keep": "Sing him the verse as far as it goes"
+   },
+   "ends": {
+    "tell": {
+     "title": "Floods do not tie knots",
+     "text": "He has the last paddle across his knees before you have done speaking, and his thumb goes over the cord, once round, twice round, and under. It is a left-handed knot. He makes a sound that you would not like to hear again and would not have missed. \"Ilo,\" he says. \"She went down with the brown water. She was *six*.\" He measures the paddle against himself. It comes up to his chin. \"Look at her,\" he says. \"Look how tall she is.\" And he goes to find his adze, for the high water is in eleven days.",
+     "win": {
+      "item": "red_cord_knot",
+      "count": 1,
+      "boon": "far_dream",
+      "boon_days": 7
+     },
+     "after": "The canoe is finished, and has its eye. He keeps watch by it with a lamp, all through the brown water, and he has told everybody his whole name.",
+     "heard": "Father-of-*Ilo!* They've sung it on both banks. She's got a house down at the mouth, she's got *boys*, she'd thought that he was the one who'd drowned! And every year she sent a paddle up with the traders, for the grave. And they were too shy to tell him who it was from. Traders! Shy!"
+    },
+    "keep": {
+     "title": "As far as it goes",
+     "text": "You have a voice like a wet rope, and you know only the first half. He lets you get as far as the river. Then he comes in underneath, very low, and carries it on past the place where everybody stops, and it turns out that the verse has an end. He made it himself. In it she paddles. She has been paddling for nine years, and has got a good way, and the moon holds the other side of the boat. The monkey has put your button back. She has put it on the wrong side.",
+     "win": {
+      "item": "button_on_wrong_side",
+      "count": 1,
+      "boon": "fair_meeting",
+      "boon_days": 7
+     },
+     "after": "There is a tenth paddle by the grey canoe, with a red cord, and he has hung a little roof over them all. People sing the verse to the end now when they pass.",
+     "heard": "They've started singing the whole of it, on the water. About the girl. I'd never heard that there was any more of it. It made my passenger cry, a woman from the river mouth, and she asked me where I had it from, and then she got out. In the *middle*. She's walking up there now."
+    }
+   }
+  }
  }
 }
