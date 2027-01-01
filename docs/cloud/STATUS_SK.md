@@ -1,5 +1,61 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+## HANDOFF 1 January 2027, evening of this account (written 15:00 UTC; begin here, it wins over everything below)
+**SK's work is the join of the batch after ("2c"): one tree out of every lane's READY branches.** Z is its gate when SK writes READY, and keeps 2b (STATUS_Z); nothing of 2b is SK's.
+
+### 1. Branches
+| Branch, full sha | State | What it is |
+|---|---|---|
+| **`claude/cloud-sk-after` 070e4a28fa92e4833e1922d8347274d614a642f9** | **NOT READY, whole but for the list in 2** | base: the named head 66d7fd8655. Every branch of the table below (38 rows) is in it |
+| **`claude/cloud-sk-after-pr` bb3ea0100e5c7498784a434961a994b9eb49c830** | **WIP, the next step** | a tip of the one above with MQ's `cloud-mq-large` 7e5575dad4 joined into PR's story engine. Its last commit is a test, **not run**. Verdicts: 2b below |
+
+**070e4a28fa needs:** the Chronicle's library (`chronicle/` changed: W's bearer and march, PR's batch 13 and 14; schema 339 knobs), `--import` (new classes), the figure library (MOTION's cloak), the shipped caches. **I baked nothing. Nothing is GPU-verified, nothing ran on Windows.**
+
+**Green on exactly 070e4a28fa** (one run each): every_script_loads (4489), war_recall, two_cards_a_door, talk_menu, stall_window, n_city_day, own_life; at the runners: first_evening_keys, talk_scenes, first_lesson, sk_ways, quest_where, every_store_read_back, errands_walked, compass_goal, own_works, stories_journey, story_season, we_shelter_journey, gear_on_back, cloak_rider.
+**Green on an older tip** (8c18115ad0, c3bf45a37f, 662c16fbd1, 64174805; many joins came after): sk_acts, sk_acts_rules, sk_teachers_live TL8 to TL10, told_in_play, one_truth, first_evening_hall, every_foe_hurts, foe_ford, wolves_wary, life_law, life_inheritance, home_visits, home_walls, place_moments, place_word, any_sword, every_aim_has_a_place, story_engine, hall_sounds, siege_task, envoy_bearer, work_free, stairs_walked, falls_rim, falls_footing, place_moments_stage, land_killed, road_life_journey, road_killed_country, beast_alarm, run_arms, country_errand, map_stall, sk_magic_tutor, trade_window, counter_deal, staples, n_house_doors, n_own_tasks.
+
+### 2. Half done
+**a. Red on 070e4a28fa, each with its cause and owner**
+1. **A hitch a player meets, found by GT6, NOT CURED, first of all (X, or PEOPLE).** Who begins in an existing life and stands still before he has heard the one who comes to him: 84 to 260 ms a frame, headless. `TalkFirst` asks several times a second who would speak first, and for it `TalkScenes.first_keys` works out everything that presses in the town anew. Cure tried and proved by GT6 on a copy (12 to 25 ms; 13 without such a life): `OwnLifeFacts.rows` kept for the Chronicle's minute, and `first_keys` kept for the minute and until a scene of his changes; the lines stand in `gate/RES_0101_094651_sk-after-c_gt6.md`. **With it `test_siege_town` is green (20 of 20), and most likely `test_war_march` too (8 red: the battle does not end in the test's 240 s).** To weigh: whose word falls due within the minute comes up to a minute of the town's clock later.
+2. `test_sk_perks_felt` PF1: **the test's, mine.** The wall it finds first (2.23 m) everybody climbs now; the perk shows only in time and wind. It must go on to a wall that he cannot climb without it (`_the_climb`: try each of `high` WITHOUT the perk first).
+3. `test_one_truth` OT8: 90 frames after he went below the aim cannot be read; afterwards it can. QUESTS.
+4. `test_orientation_live` OL6: now and then 110 coppers are missing at the end of the first line; once red, twice green. Cause not known: GT5's page `RES_0101_135755_sk-after-f_gt5`. QUESTS.
+5. `test_siege_own_town`, two FALL rows: older, known since 25 December. U.
+6. `test_first_looks` FL1, eight files: NATURE `nature_spindrift`, `poi_fall`, `trodden_way` (shaders), `poi_green.gd`, `poi_water.gd`; CREATURES `grave_dress.gd`, `wild_smoke.gd` and its shader. Letters are out.
+7. Tools list on a tip just before (afa7445b05, 111 of 120): theme_lint and its test, voice_lint (INTERFACE's files); **op_lint: `world/grammar/voxel_craft.gd` 1050, an open `*` in worker code, can crash (came with SLOPES or Y's join of NATURE)**; copy_write_lint: `test_field_wall.gd` 62 (NATURE); dll_lint twice (the PC's library). signal_fit was red only by my clashed pick, which 070e4a28fa cures. Not run again whole.
+
+**b. `cloud-sk-after-pr`:** the verdicts follow here as soon as the worker's report is in.
+
+**The very next step:** merge `claude/cloud-sk-after-pr` into `claude/cloud-sk-after`, run every_script_loads, story_lines, story_engine, story_season, hamlet_book, stories_journey; then 2a.1 and 2a.2; then the READY branches that wait, below; then the tools list, the sweep of 4, and READY to Z.
+
+**c. READY and not in yet, in this order**
+| Branch, sha | Remark |
+|---|---|
+| PEOPLE `prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd | one clash, `talk_menu.gd`, the `continue` for what was said today: keep the join's. Ranks: PEOPLE's table with `rumour_end` 8 (U), `horse` 5 (WE), `deed_consequence` 19 (W), `owed` 4 (PR) |
+| PR `cloud-pr-duty` 24dba77c122b1665b178327bc9695fb0b4b2cf4f | holds `cloud-pr-bed`, which is in |
+| W `cloud-w-grain-steps` c075351c3e1f3ddc9a811248d02d417c34ff56be | `test_carters` CA7 red there and on right-town, cause not known |
+| PERF `prod-perf-ends-p4` bbaf2efb0f | READY for 2b; comes with 2b or here |
+| what 2b holds beyond 66d7fd8655 | see STATUS_Z |
+**Not READY by their authors:** AU `cloud-au-peoples`, DB `cloud-db-heard`, MQ `cloud-mq-ledger` and `-envoy`, WORLDGEN `prod-worldgen-five` (number 5 wants its own base), CT's recipe, INTERFACE's `prod-interface-p4` past 53176197a0, MOTION's seat with a shield, WEAPONS' lens and sword, SLOPES' waterhole, CREATURES' crag.
+
+### 3. Orders received and not done, in order
+1. The join of the batch after, to READY (the lead, 08:52 UTC): no clash settled by one side; each joined file compared with both parents; every script after each join.
+2. Ranks of the talk's menu only from PEOPLE's table (10:35). 3. What is given to Z goes with a table of what ran. 4. INTERFACE's answer on the head of the skills page; longer walks with magic and bow (handoff of 06:03, below).
+
+### 4. Still out at the runners, all on 070e4a28fa
+REQ_0101_135755_sk-after-f (GT4, GT9: two to come), -g (GT8 one, GT5 nine: town_riot, town_trial, town_works, first_seeds, n_evening_e2e, valley_memory_journey, world_opening, fallen_ruler_told, hamlet_road, goal_deeds), -h (GT10, 15: the road, the killed, magic, bosses, ride_to_barrow), -i (GT6, GT7, GT8: law, stalls, body). On the older c3bf45a37f: -d and -e of 0101_115840, not worth finishing.
+
+### 5. Never run, never seen
+The whole core list on the join; any window, card or Windows; two players; the shipped caches against the new data; the first evening by the mouse on this tip. **To look at on the PC:** the house's row among the words of a stall's window (long names); the trodden way and the falls with NATURE's bodies; the cloak with WEAPONS' scabbard (`test_at_ease` had five red rows on 662c16fbd1, both lanes have the letter).
+**Questions open to the lead:** none that hold the work.
+
+### Traps
+- Tools of the join: `docs/cloud/z/lost.py`, and in `docs/cloud/sk/join/`: `joincheck.py` (lines lost in a merge), `samefunc.py` (functions both sides changed), `dupdef.py` (one name twice in a script: **git does not see it, and the script does not load**), `rank3.py` (the one line of ranks, key by key), `gates.sh` (the tools list in shards), `q.sh` (suites with their own user folder).
+- **Never `git commit -a` after a pick or a merge without looking for clash marks.** I did it once (afa7445b05) and pushed it; cured in 070e4a28fa.
+- One game beside another worker's is all that 16 GB bear; three were killed for memory today.
+- A suite green on its lane and red here is mostly one of: the talk's menu (rows behind "I have some questions"), the stall's one window (`tests/life/stall_hand.gd`), a ruler who wakes at six (move the hours with `ValleyOrientation.pass_minutes`, which moves sky and Chronicle both), a first line that holds the town back.
+
+
 ## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
 New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip `claude/cloud-sk-after`, 13:55 UTC: NOT READY, and nearly whole: PR's batch 14 is in.** Every row of the table is in one tree.
 
