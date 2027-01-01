@@ -62,10 +62,20 @@ func _said() -> String:
 	return " ".join((ValleyTalk.of(v).last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
 
 
+## The realm's levy marches again as the days of this test go by: whoever is looked for is home, as peace has it.
+func _home() -> void:
+	var rw: Object = v.session.get(&"realm_watch")
+	if not (rw.get(&"absent_keys") as Dictionary).is_empty():
+		(rw.get(&"absent_keys") as Dictionary).clear()
+		rw.call(&"_apply_absence")
+
+
 ## Up to `key` and E. "key" when the key opened their talk, "call" when the test had to open it, "" when they cannot be met.
 func _meet(key: String) -> String:
 	var talk := ValleyTalk.of(v)
 	for _i in 40:
+		if key != ValleyWays.MARTA:
+			_home()
 		for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			var a := talk._residents().agent(key)
 			if a == null or not a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or FlagonDoor.of(v).hall_box().has_point(a.pos):
@@ -177,9 +187,7 @@ func _run() -> void:
 		await J.frames(self, 30)
 		slot = v.local_slot
 		LJ.dry_sky(v)
-		var rw: Object = v.session.get(&"realm_watch")                  # the levy that is away as this world begins is home (as in teachers_live)
-		(rw.get(&"absent_keys") as Dictionary).clear()
-		rw.call(&"_apply_absence")
+		_home()                                       # the levy that is away as this world begins (as in teachers_live)
 		await _beat()
 		var only := ""
 		for a: String in OS.get_cmdline_user_args():
