@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "doc": "What the sound bridge plays for a deed that has no data file of its own (WorldAudioBridge.deed): when -> [cue, decibels, heard to so many metres]. The cues are game/audio/deed_sounds.json. shove: what a shove meets a body with, the shield on the arm or shoulder and palms. earth: a blow that sticks in the ground, and the weapon drawn out of it. climb: one hold on a ladder's rung or a rope, by what it is made of; slides goes on as long as he slides. fall: a body that comes down, by its height (heavy_m on: great). light: what is carried in the hand; burns, gutters go on. lord: what a lord's body does; open, hum go on. site.opens: a way that was shut lets go; locked: a hand at what will not open; key: taken from its nail; disarms: a trap made safe. trap.bell: the wire's bell. hand: things taken up, set down, a bandage, a draught, a mug put down.",
+  "doc": "What the sound bridge plays for a deed that has no data file of its own (WorldAudioBridge.deed): when -> [cue, decibels, heard to so many metres]. The cues are game/audio/deed_sounds.json. shove: what a shove meets a body with, the shield on the arm or shoulder and palms. earth: a blow that sticks in the ground, and the weapon drawn out of it. climb: one hold on a ladder's rung or a rope, by what it is made of; slides goes on as long as he slides. fall: a body that comes down, by its height (heavy_m on: great). light: what is carried in the hand; burns, gutters go on. dead.kindles: a torch sets one alight who is dry as tinder. pod: a pod of the blight fills for two seconds (the sign), ripe goes on while it shakes, bursts. roof: a roof that will come down: grit goes on for the whole warning, where it will fall; stone, falls: it lands. pillar: struck by a body that runs into it, cracks, goes, wrenched out by hand. blow.unhurt: a blow on one who cannot be hurt just now, in place of every sound of a wound. leap: a great beast throws itself off, and its wings beat. lord: what a lord's body does; open, hum go on. site.opens: a way that was shut lets go; locked: a hand at what will not open; key: taken from its nail; disarms: a trap made safe. trap.bell: the wire's bell. hand: things taken up, set down, a bandage, a draught, a mug put down, a line written. body: he goes on his knees, sits down on the ground, gets up; struck_down: his voice as he is felled and not killed; falls: his body meets the ground. seat: a bench takes somebody's weight, and is rid of it. town.cries: one who saw a murder and runs.",
   "shove.board": ["shove_board", 0.0, 30.0],
   "shove.hands": ["shove_hands", 0.0, 24.0],
   "earth.bites": ["earth_bites", 0.0, 34.0],
@@ -20,10 +20,18 @@
   "lord.arm_breaks": ["wight_arm_breaks", 0.0, 40.0],
   "lord.open": ["wight_open", 0.0, 34.0],
   "lord.mends": ["wight_mends", 0.0, 36.0],
-  "lord.creak": ["wight_creak", 0.0, 24.0],
+  "lord.creak": ["wight_creak", 7.0, 24.0],
   "lord.hum": ["queen_hum", 0.0, 40.0],
-  "lord.wings_last": ["queen_wings_last", 0.0, 34.0],
+  "lord.wings_last": ["queen_wings_last", 1.5, 34.0],
   "site.opens": ["hand_solved", 0.0, 34.0], "site.locked": ["hand_no", 0.0, 18.0], "site.key": ["hand_key", 0.0, 16.0], "site.disarms": ["hand_metal", 0.0, 20.0], "trap.bell": ["hand_bell", 0.0, 60.0],
   "hand.takes": ["hand_lift", 0.0, 12.0], "hand.sets": ["hand_lift", -3.0, 12.0], "hand.binds": ["thud_cloth", -10.0, 10.0], "hand.drinks": ["sip", 0.0, 10.0], "hand.mug": ["mug_set", 0.0, 12.0], "hand.scoops": ["splash", -8.0, 14.0],
-  "floor.burns": ["matter_ignite", -8.0, 12.0], "post.looses": ["wpn_ranged_release", 0.0, 40.0], "body.kneels": ["thud_cloth", -4.0, 20.0]
+  "dead.kindles": ["dead_kindles", 2.0, 50.0],
+  "pod.swells": ["pod_swells", 3.0, 36.0], "pod.ripe": ["pod_ripe", 3.0, 36.0], "pod.bursts": ["pod_bursts", 3.0, 50.0],
+  "roof.grit": ["roof_grit", 6.0, 36.0], "roof.stone": ["spell_earth_impact", 3.0, 44.0], "roof.falls": ["gallery_fall", 6.0, 70.0],
+  "pillar.struck": ["spell_earth_impact", 2.0, 50.0], "pillar.cracks": ["pillar_cracks", 4.0, 50.0], "pillar.goes": ["pillar_goes", 4.0, 60.0], "pillar.wrenched": ["stone_grate", 4.0, 44.0],
+  "lord.stunned": ["musk_ox_roar", -2.0, 44.0], "blow.unhurt": ["blow_dead", 0.0, 30.0],
+  "leap.off": ["beast_leaps", 2.0, 80.0], "leap.wings": ["wings_great", 4.0, 80.0],
+  "floor.burns": ["matter_ignite", -8.0, 12.0], "post.looses": ["wpn_ranged_release", 0.0, 40.0], "body.kneels": ["thud_cloth", -4.0, 20.0],
+  "body.sits": ["thud_cloth", -9.0, 12.0], "body.rises": ["pe_gear_leather", 6.0, 10.0], "body.struck_down": ["actor_humanoid_hurt", -1.0, 30.0], "body.falls": ["pe_fall", 0.0, 26.0],
+  "seat.takes": ["bench_takes", 0.0, 12.0], "seat.lets_go": ["bench_lets_go", 2.0, 12.0], "town.cries": ["pe_alarm_shout", 8.0, 60.0], "hand.writes": ["pe_tool_quill", 6.0, 8.0]
 }

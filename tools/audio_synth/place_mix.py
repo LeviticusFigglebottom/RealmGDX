@@ -21,7 +21,7 @@ DATA = ROOT / "data" / "audio" / "places.json"
 AUDIO = ROOT / "game" / "audio"
 AGREE = AUDIO / "world" / "tests" / "places_agree.json"
 NAMES = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege", "hearth", "room",
-         "hush", "level", "swell", "ebb", "mouth"]
+         "hush", "level", "swell", "ebb", "mouth", "asleep"]
 MOMENTS = {"spring dawn": {"hour": 5.5, "season": "spring"}, "summer noon": {"hour": 13.0, "season": "summer"},
            "autumn dusk": {"hour": 19.5, "season": "autumn"}, "summer night": {"hour": 1.0, "season": "summer"}, "winter day": {"hour": 11.0, "season": "winter"}}
 
@@ -89,20 +89,40 @@ def turn(row: dict, key: str, season: str, night: float) -> float:
     return 1.0 if t is None else t.get(season, {}).get(key, 1.0) * (1.0 + (t.get("night", {}).get(key, 1.0) - 1.0) * night)
 
 
-def layers(d: dict, place: str) -> dict:
+def air_of(d: dict, place: str, room: list[str]) -> str:
+    """The row of `airs` a room has: the first in the order of the data whose name is among what the room is known by."""
+    if not recipe(d, place)[1]:
+        return ""
+    return next((key for key in d.get("airs", {}) if key in room), "")
+
+
+def layers(d: dict, place: str, air: str = "") -> dict:
     row, under = recipe(d, place)
     out = {} if under else {n: [float(w), 1.0] for n, w in d["sky"].items()}
     for n, w in row["layers"].items():
         out[n] = [float(w[0]), float(w[1])] if isinstance(w, list) else [float(w), 1.0]
+    a = d.get("airs", {}).get(air)
+    if a:
+        out = {n: [w[0] * a.get("bed", 1.0), w[1]] for n, w in out.items()}
+        for n, w in a.get("layers", {}).items():
+            out[n] = [float(w[0]), float(w[1])] if isinstance(w, list) else [float(w), out[n][1] if n in out else 1.0]
     return {n: w for n, w in out.items() if w[0] > 0.0}
 
 
-def gains(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear") -> dict:
+def calls_of(d: dict, place: str, air: str = "") -> dict:
+    out = dict(recipe(d, place)[0]["calls"])
+    a = d.get("airs", {}).get(air)
+    if a:
+        out = {n: w * a.get("say", 1.0) for n, w in out.items()} | a.get("calls", {})
+    return {n: float(w) for n, w in out.items() if w > 0.0}
+
+
+def gains(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear", air: str = "") -> dict:
     """layer -> amplitude, before the loudest `max_loops` are chosen."""
     own, under = recipe(d, place)
     r = d["rule"]
     out = {}
-    for n, (w, _p) in layers(d, place).items():
+    for n, (w, _p) in layers(d, place, air).items():
         row = d["layers"][n]
         g = w * _by(row, x, season, weather) * 10.0 ** (row.get("db", 0) / 20.0) * turn(own, n, season, x["night"])
         if under:
@@ -120,10 +140,10 @@ def heard(d: dict, g: dict, town: float = 0.0) -> dict:
     return dict(sorted(g.items(), key=lambda kv: (-kv[1], kv[0]))[:most])
 
 
-def calls(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear") -> dict:
+def calls(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear", air: str = "") -> dict:
     row, _ = recipe(d, place)
     out = {}
-    for n, w in row["calls"].items():
+    for n, w in calls_of(d, place, air).items():
         c = d["calls"][n]
         g = float(w) * turn(row, n, season, x["night"]) * _by(c, x, season, weather) * _by(d["rule"]["kinds"][c["kind"]], x, season, weather)
         if g > 0.0:
@@ -153,12 +173,12 @@ def spectrum(cue: str) -> tuple:
     return tuple(float(np.sum(p[(f >= a) & (f < b)])) * float(f[1]) for a, b in zip(EDGES, EDGES[1:]))
 
 
-def bed(d: dict, place: str, x: dict, season: str, weather: str = "clear") -> np.ndarray:
+def bed(d: dict, place: str, x: dict, season: str, weather: str = "clear", air: str = "") -> np.ndarray:
     """The bed's bands in dB: the layers' powers added (they do not know of each other), each at its pitch."""
     at = np.arange(24.0)
     tot = np.full(24, 1e-9)
-    w = layers(d, place)
-    for n, g in heard(d, gains(d, place, x, season, weather), x["town"]).items():
+    w = layers(d, place, air)
+    for n, g in heard(d, gains(d, place, x, season, weather, air), x["town"]).items():
         s = np.array(spectrum(d["layers"][n]["cue"]))
         shift = 24.0 * math.log(w[n][1]) / math.log(EDGES[-1] / EDGES[0])
         tot += g * g * np.interp(at - shift, at, s)
@@ -263,6 +283,14 @@ def agree_rows(d: dict) -> list[dict]:
         x = facts(d, f, t)
         out.append({"place": p, "facts": f, "season": s, "weather": w, "t": t, "gust": round(x["gust"], 5),
                     "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, s, w), x["town"]).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, s, w).items()}})
+    kinds = list(d["dungeons"])
+    for i, key in enumerate([*d.get("airs", {}), "no_such_room"]):                  # a room's own air over a kind's bed, each in two kinds
+        for p in (kinds[i % len(kinds)], kinds[(i * 7 + 3) % len(kinds)]):
+            f = {"hush": float(r.choice([0, 0, 0.1, 1])), "level": int(r.integers(0, 4)), "asleep": round(float(r.uniform(0, 1)), 2)}
+            t, room = round(float(r.uniform(0, 400)), 2), ["what_nobody_wrote_down", key]
+            x, a = facts(d, f, t), air_of(d, p, room)
+            out.append({"place": p, "room": room, "facts": f, "season": "summer", "weather": "clear", "t": t, "gust": round(x["gust"], 5),
+                        "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, air=a)).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, air=a).items()}})
     return out
 
 
