@@ -4,6 +4,8 @@
 
 **Taken by GT9, 05:23 UTC: test_n_family_e2e.** What is not named here is free.
 
+**The answer: NO. "Standing in the bandit camp the player falls" stays red with the cure on Z's tip,** and with it the nine rows that follow from it. So the cure does not reach the thing in the crag's own camp; GT6 found the same by a probe on 08bfe3f5 (RES_0101_034229_creatures-p4_gt6, 05:30 UTC) and is looking for the reason. This branch holds 08bfe3f5's three game files as the request says; everything before the camp is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 8d9df6db | **FAIL** rc=10 | 431 | 6.6 | 0 |
