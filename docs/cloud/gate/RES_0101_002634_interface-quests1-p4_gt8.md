@@ -1,4 +1,4 @@
-# Result 0101_002634_interface-quests1-p4_gt8 (part, 2 to come, 00:49 UTC, by GT8)
+# Result 0101_002634_interface-quests1-p4_gt8 (part, 1 to come, 01:24 UTC, by GT8)
 - branch: claude/prod-interface-p4@3e4cec4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_riddle_memory | PASS | 0 | 205 | 0 | 0 |
 | test_room_words | **FAIL** | 1 | 45 | 0 | 0 |
 | test_task_card_live | PASS | 0 | 145 | 0 | 0 |
+| test_toast_whole | PASS | 0 | 51 | 0 | 0 |
 
 **test_hurt_and_fight** (rc=2, 122 s)
 ```
@@ -61,6 +62,11 @@ SUMMARY: 8/9 PASS, 1 FAIL
 **test_task_card_live** (rc=0, 145 s)
 ```
 TASK_CARD_SUMMARY: passed=32 failed=0 cut=0
+```
+
+**test_toast_whole** (rc=0, 51 s)
+```
+SUMMARY: 35/35 PASS, 0 FAIL
 ```
 
 **Taken by GT8, 00:27 UTC: test_toast_whole, test_room_words, test_riddle_memory, test_killing_in_the_hall, test_one_event_one_notice, test_hurt_and_fight, test_quest_pages, test_task_card_live.** What is not named here is free.
