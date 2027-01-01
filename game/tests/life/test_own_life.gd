@@ -118,6 +118,7 @@ func _run() -> void:
 		if ValleyTalk.of(c.v).is_open():
 			break
 		await c.D.frames(1)
+	print("    SPOKE FIRST ", ValleyTalk.of(c.v).is_open())
 	if not ValleyTalk.of(c.v).is_open():
 		await c.D.press(&"interact")
 	await c.seconds(1.0)
@@ -187,7 +188,7 @@ func _to_them(at: Vector3) -> void:
 	var d := Vector3(me.x - at.x, 0.0, me.z - at.z)
 	if d.length() > 1.6:
 		var to := at + d.normalized() * 1.5
-		c.v.world.teleport_player(c.v.player_actor, Vector3(to.x, me.y, to.z))      # STAGED: across his own floor, not walked
+		c.v.world.teleport_player(c.v.player_actor, Vector3(to.x, at.y + 0.05, to.z))      # STAGED: across his own floor, not walked
 	LJ.face(c.v, at)
 	await c.seconds(0.6)
 
