@@ -1,11 +1,11 @@
 extends SceneTree
 ## Cloud CT (the lead, 31 December: "name one seed, preset and house for each form that stands in a journey from New Journey"; "use before form"):
-## the houses house_census.gd names are the houses the journey has, and what is set up in them is walked into by a body.
+## the houses house_census.gd names are the houses the journey has, and he walks into one of them and up its stairs.
 ##   HU1  New Journey by the menu's buttons: every house of a people's own form stands where the census says, in that form, used as it says
 ##        planted: a country laid by RegionDesign.make_plan(seed) alone, as older tools lay it, names houses this journey does not have
-##   HU2  the inn in a people's form: its door is open to a body, there is a bar in it, and no home beside it has one
-##   HU3  up its stairs: the body is pushed, with the house's own collision, from the door to the floor over the taproom
-## Said plainly: the body is pushed along a way found in the grown voxels, not steered by keys.
+##   HU2  the inn in a people's form: there is a bar in it, and no home beside it has one
+##   HU3  up its stairs by the move key, from before the door to the floor over the taproom
+## Said plainly: the lens is turned along a way found in the grown voxels; the legs, the steps and the walls are the game's.
 ##   godot --headless --path game --script res://tests/townlife/test_house_use_live.gd [-- preset=old_empire] [seed=2]
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -46,18 +46,50 @@ static func unlike(a: Dictionary, b: Dictionary) -> Array:
 	return out
 
 
-## The way through the grown house from inside its door to `to` (voxels), a body three quarters of a metre wide, a step of 4 voxels.
+## Whether a body whose half width is `half` voxels has air at `p`.
+static func _free(data: PackedByteArray, sz: Vector3i, p: Vector3i, half: int) -> bool:
+	var lay := sz.x * sz.z
+	for dx: int in [-half, 0, half]:
+		for dz: int in [-half, 0, half]:
+			for up: int in [5, 9, 14, 20, 30]:
+				if data[p.x + dx + sz.x * (p.z + dz) + lay * (p.y + up)] != 0:
+					return false
+	return true
+
+
+## Whether there is floor under both his shoulders, no more than a tread higher or lower: not the open edge of a stair.
+static func _borne(data: PackedByteArray, sz: Vector3i, p: Vector3i) -> bool:
+	var lay := sz.x * sz.z
+	for d: Vector2i in [Vector2i(-6, 0), Vector2i(6, 0), Vector2i(0, -6), Vector2i(0, 6)]:
+		var held := false
+		for y in range(maxi(p.y - 6, 1), p.y + 8):
+			held = held or data[p.x + d.x + sz.x * (p.z + d.y) + lay * y] != 0
+		if not held:
+			return false
+	return true
+
+
+## The way through the grown house from inside its door to `to` (voxels): a body as wide as the hero (RigActor.RADIUS, 4.5), a step of 4 voxels,
+## and by the middle of a way rather than along its edge, as one walks.
 static func way(vol: VoxelVolume, fd: Array, to: Vector3i) -> Array[Vector3i]:
 	var sz := vol.get_size()
 	var data := vol.get_data()
 	var lay := sz.x * sz.z
 	var start := Vector3i(int(fd[0]), int(fd[1]), int(fd[2]) - 12)
 	var from := {start: start}
-	var q: Array[Vector3i] = [start]
-	var h := 0
-	while h < q.size():
-		var c := q[h]
-		h += 1
+	var done := {}
+	var price := {start: 0}
+	var at_cost: Array = [[start]]
+	var cost := 0
+	while cost < at_cost.size():
+		var q: Array = at_cost[cost]
+		if q.is_empty():
+			cost += 1
+			continue
+		var c: Vector3i = q.pop_back()
+		if done.has(c):
+			continue
+		done[c] = true
 		if absi(c.y - to.y) <= 1 and Vector2(c.x - to.x, c.z - to.z).length() < 6.0:
 			var out: Array[Vector3i] = [c]
 			while from[c] != c:
@@ -67,20 +99,19 @@ static func way(vol: VoxelVolume, fd: Array, to: Vector3i) -> Array[Vector3i]:
 		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
 			var x := c.x + d.x
 			var z := c.z + d.y
-			if x < 7 or z < 7 or x >= sz.x - 7 or z > int(fd[2]) - 6:
+			if x < 9 or z < 9 or x >= sz.x - 9 or z > int(fd[2]) - 6:
 				continue
 			for py in range(c.y + 4, c.y - 6, -1):
-				if py > 0 and py + 30 < sz.y and data[x + sz.x * z + lay * (py - 1)] != 0 and data[x + sz.x * z + lay * py] == 0:
+				if py > 0 and py + 31 < sz.y and data[x + sz.x * z + lay * (py - 1)] != 0 and data[x + sz.x * z + lay * py] == 0:
 					var n := Vector3i(x, py, z)
-					if not from.has(n):
-						var free := true
-						for dx: int in [-6, 0, 6]:
-							for dz: int in [-6, 0, 6]:
-								for up: int in [5, 9, 14, 20, 28]:
-									free = free and data[x + dx + sz.x * (z + dz) + lay * (py + up)] == 0
-						if free:
+					if not done.has(n) and _free(data, sz, n, 5):
+						var next := cost + (1 if _free(data, sz, n, 7) else 6) + (0 if _borne(data, sz, n) else 9)
+						while at_cost.size() <= next:
+							at_cost.append([])
+						(at_cost[next] as Array).append(n)
+						if not price.has(n) or next < int(price[n]):
+							price[n] = next
 							from[n] = c
-							q.append(n)
 					break
 	return []
 
@@ -112,7 +143,7 @@ func _run() -> void:
 	for r: Dictionary in design.settlement_recs:
 		for b: Dictionary in r["buildings"]:
 			var p := SettlementDoors.part_of(design, b)
-			if part.is_empty() and String(p.get("use", "")) == "inn" and not (HouseFill.rows()[p["type"]].get("floors", []) as Array).is_empty():
+			if part.is_empty() and String(p.get("use", "")) in ["inn", "tavern"] and not (HouseFill.rows()[p["type"]].get("floors", []) as Array).is_empty():
 				part = p
 				rec = b
 	_ok("HU2", not part.is_empty(), "an inn in a people's own form, with a floor over it, stands in this country", part.get("id", ""))
@@ -127,7 +158,7 @@ func _inn(drive: RefCounted, part: Dictionary, rec: Dictionary) -> void:
 	var ctx: Dictionary = (part.get("style", {}) as Dictionary).merged({"rooms": part["rooms"], "use": part["use"]})
 	var g := Craft.new().grow_structure(String(part["type"]), int(part["seed"]), ctx)
 	var things: Array = g["meta"].get("filled", [])
-	_ok("HU2", things.any(func(s: Array) -> bool: return s[0] in ["bar", "casks"]), "%s, %s used as an inn: there is a bar in it" % [part["id"], part["type"]], things.map(func(s: Array) -> String: return s[0]))
+	_ok("HU2", things.any(func(s: Array) -> bool: return s[0] in ["bar", "casks"]), "%s, %s used as an %s: there is a bar in it" % [part["id"], part["type"], part["use"]], things.map(func(s: Array) -> String: return s[0]))
 	var plain := Craft.new().grow_structure(String(part["type"]), int(part["seed"]), ctx.merged({"use": "home"}, true))
 	_ok("HU2", not (plain["meta"].get("filled", []) as Array).any(func(s: Array) -> bool: return s[0] in ["bar", "casks"]), "the same house as a home has none")
 	var up: Array = things.filter(func(s: Array) -> bool: return s[0] == "stairs")
@@ -148,32 +179,36 @@ func _inn(drive: RefCounted, part: Dictionary, rec: Dictionary) -> void:
 		var dr := SettlementDoors.find(SettlementServices.design_of(v), String(rec["id"]), v.world.region)
 		if bool(dr.get("walk_in", false)):
 			break
+	# His own legs from here: the move key held, the lens turned to where the way goes, up the treads by his own step (RigActor._step_up).
 	var p := v.player_actor
-	var from: Vector3 = world.call(Vector3i(int(fd[0]), int(fd[1]) + 1, int(fd[2]) + 4))
-	p.global_position = from + Vector3.UP * 0.1
-	p.velocity = Vector3.ZERO
-	await physics_frame
-	var stuck := 0
-	var far := 0
-	for i in pts.size():
-		var to: Vector3 = world.call(pts[i])
-		for _s in 12:
-			var d := Vector3(to.x - p.global_position.x, 0, to.z - p.global_position.z)
-			if d.length() < 0.06:
-				break
-			var step := d.normalized() * minf(0.06, d.length())
-			var c := p.move_and_collide(step)
-			if c != null:
-				p.move_and_collide(Vector3.UP * 0.3)
-				p.move_and_collide(c.get_remainder() + step * 0.5)
-			p.move_and_collide(Vector3.DOWN * 0.34)
-		if Vector2(to.x - p.global_position.x, to.z - p.global_position.z).length() > 0.45:
-			stuck += 1
-			if stuck > 12:
-				break
-		else:
-			far = i
-		if i % 12 == 0:
-			await physics_frame
+	var at := 0
+	var best := 0
+	var since := 0
+	var ground: float = (world.call(pts[0]) as Vector3).y
+	Input.action_press(&"move_forward")
+	for _t in 60 * 40:
+		var here := p.global_position
+		for i in range(at, mini(at + 9, pts.size())):
+			var q: Vector3 = world.call(pts[i])
+			if Vector2(q.x - here.x, q.z - here.z).length() < 0.3 and absf(q.y - here.y) < 0.6:
+				at = i
+		if at >= pts.size() - 2:
+			break
+		since = 0 if at > best else since + 1
+		best = maxi(best, at)
+		if since > 300:
+			break                                                # five seconds on one spot
+		var to: Vector3 = world.call(pts[mini(at + 3, pts.size() - 1)])
+		v.player_ctrl.cam_yaw = atan2(-(to.x - here.x), -(to.z - here.z))
+		await physics_frame
+	if at < pts.size() - 2:                                  # what stopped him, in the house's own voxels
+		var loc := xf.affine_inverse() * p.global_position * 16.0 + Vector3(sz.x * 0.5, y0, sz.z * 0.5)
+		print("     he stands at %s on the way %s; seed %s wealth %s" % [loc, str(pts.slice(maxi(at - 2, 0), at + 8)), part["seed"], (part.get("style", {}) as Dictionary).get("wealth")])
+		for n in p.get_slide_collision_count():
+			var sc := p.get_slide_collision(n)
+			print("     touches %s at %s, normal %s" % [sc.get_collider(), xf.affine_inverse() * sc.get_position() * 16.0 + Vector3(sz.x * 0.5, y0, sz.z * 0.5), sc.get_normal()])
+	Input.action_release(&"move_forward")
+	await drive.frames(10)
 	var want: Vector3 = world.call(pts[-1])
-	_ok("HU3", p.global_position.distance_to(want) < 0.6, "the body stands %.2f m over the taproom's floor, where the stairs end" % (p.global_position.y - from.y), [far, pts.size(), p.global_position - want])
+	var end := p.global_position
+	_ok("HU3", Vector2(end.x - want.x, end.z - want.z).length() < 1.2 and absf(end.y - want.y) < 0.4, "by the move key he stands %.2f m over the taproom's floor, where the stairs end" % (end.y - ground), [best, pts.size(), end - want])

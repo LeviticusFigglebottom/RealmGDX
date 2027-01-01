@@ -60,18 +60,19 @@ static func worse(a: Dictionary, b: Dictionary) -> Array:
 	return out
 
 
-## Square metres one comes to on the floor at `y`, by a body half a metre wide that starts inside the door and lifts its foot by 4 voxels.
+## Square metres one comes to on the floor at `y`, by a body half a metre wide that starts inside the door and
+## lifts itself by 4 voxels to take a step of 4: it needs that much more over its head (without it HF7 passed stairs on which the hero stuck).
 static func climbed(vol: VoxelVolume, meta: Dictionary, y: int) -> float:
 	var sz := vol.get_size()
 	var data := vol.get_data()
 	var lay := sz.x * sz.z
 	var fd: Array = meta["front_door"]
 	var fits := func(x: int, py: int, z: int) -> bool:
-		if x < 4 or z < 4 or x >= sz.x - 4 or z >= sz.z - 4 or py < 1 or py + 27 >= sz.y:
+		if x < 4 or z < 4 or x >= sz.x - 4 or z >= sz.z - 4 or py < 1 or py + 31 >= sz.y:
 			return false
 		for dx: int in [-4, 0, 4]:
 			for dz: int in [-4, 0, 4]:
-				for h: int in [4, 9, 14, 20, 26]:
+				for h: int in [4, 9, 14, 20, 26, 30]:
 					if data[x + dx + sz.x * (z + dz) + lay * (py + h)] != 0:
 						return false
 		return true

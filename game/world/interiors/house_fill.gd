@@ -21,6 +21,7 @@ const FIRE := 9                  # cells round the fire
 const USE := 6                   # cells round where somebody stands to his work
 const NARROW := 6                # stairs where a metre has no room: 0.75 m
 const FOOT := 5                  # cells of floor before the first tread and after the last
+const HEADWAY := 39              # over a tread: his height, the lift of his next step, and two treads more, since his shoulders are still over the last ones
 const TREAD := 4                 # up and on: the cottages' stairs (CottageGrammar)
 const MOST := 16
 
@@ -424,7 +425,7 @@ func _draw_flight(at: Array, n: int, up: int) -> void:
 	for u in length:
 		var tread := mini(u / TREAD, n - 1)
 		var y := level + (tread + 1) * TREAD - 1                       # its upper voxel
-		var hole := y + BODY + 5 > up - 4                    # from here on a head would meet the floor above
+		var hole := y + HEADWAY > up - 4                    # from here on a head would meet the floor above
 		for v in wide:
 			var c: Vector2i = cell.call(u, v)
 			if hole:
@@ -439,7 +440,7 @@ func _draw_flight(at: Array, n: int, up: int) -> void:
 	f._piece(&"rail")
 	var first := length
 	for u2 in length:
-		if level + (mini(u2 / TREAD, n - 1) + 1) * TREAD - 1 + BODY + 5 > up - 4:
+		if level + (mini(u2 / TREAD, n - 1) + 1) * TREAD - 1 + HEADWAY > up - 4:
 			first = mini(first, u2)
 	for u3 in range(first - 1, length):
 		for v2: int in ([-1, wide] if u3 >= first else range(-1, wide + 1)):
