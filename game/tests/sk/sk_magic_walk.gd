@@ -316,6 +316,7 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 				done["link:%d:%s" % [lv0, id]] = true
 			else:
 				how.stairs += 1
+				how["ups"] = int(how.get("ups", 0)) + (1 if level() < lv0 else 0)
 				how["last"] = "link:%d:%s" % [lv0, id]
 			return true
 	elif room != "":

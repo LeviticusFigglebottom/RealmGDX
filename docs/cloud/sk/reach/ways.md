@@ -46,7 +46,7 @@ hours was not seen. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hu
 | **before:** mage, sword and shield, 1 | 0:10, one line on the Growth page; 5:21, the last but two of seventeen rows of Edyth's talk | nobody: he happened to stand before her | **none in 14 minutes and 37 talks** | nothing | that a staff is sold at a table in the north-west lanes; that the row is shut because he lacks practice, and that practice wants a staff |
 | **before:** archer, the bow, 1 | he has one from the start | - | **none in 17 minutes and 45 talks** | nothing | Lyra, the warden, spoken with twice, has no word on the bow; the one row of his way was the clerk's, a licence to hunt for 60 coppers |
 | **before:** thief, sword and shield, 1 | 2:03, a stall's button | nobody | **none in 17 minutes** | seven lifts at the stalls, **seven times seen**; twice at law within four minutes | to go low, to keep out of the light, to come from behind. New Journey has no start for him at all |
-| **after:** mage, sword and shield, 1 | 1:01 | Marta | 2:22, Edyth's staff | 2:58, the straw burns; 5:45, his name is in the clerk's roll | - |
+| **after:** mage, sword and shield, 1 (two walks) | 1:01; 1:00 | Marta | 2:22; 4:22, Edyth's staff | 2:58; 4:36, the straw burns; then the Fan is his; the first also had his licence at 5:45 | - |
 | **after:** mage, the staff, 5 | 1:01 | Marta | 4:17, the licence; 6:10, Frost | - (the walker refused "I'll burn it": its fault, mended) | - |
 | **after:** archer, sword and shield, 5 | 1:02 | Marta | 1:57, Lyra's bow | 3:28, the stag; 3:53, the quicker draw | - |
 | **after:** thief, sword and shield, 5 | 1:02 | Marta, for Dain, who is at the war | see below | see below | that the button "while she looks away" does not mean it (letter to X) |
@@ -69,7 +69,8 @@ book's page offered all seven schools and seven shapes to everybody; it offers w
 
 ## Proof
 
-`test_sk_ways` (New Journey, seed 11; rows and the lock with a real mouse), `test_sk_now` (no valley; planted fault caught). **NOT GPU-verified.** Not proved: the walk of a
+`test_sk_ways` (New Journey, seed 11; rows and the lock with a real mouse), `test_sk_now` (no valley; planted fault caught). **NOT GPU-verified.** `test_sk_magic_lich` goes back up with the key of the riddle's lock.
+Not proved: the walk of a
 player who refuses everything; a second player at the machine; the look of the straw, its fire and the lent arms.
 
 ## Photo list (PC)

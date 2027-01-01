@@ -267,8 +267,8 @@ func _meet() -> void:
 	var began := await _next_cast(7.0)
 	var line := String(live.lines[-1]) if not live.lines.is_empty() else ""
 	var stood := await _through()
-	_gate("ML1", w.how.stairs == w.level() and began and float(stood.shown) >= 1.0 and FoeCaster.word("tell", "cold").split("}")[1] in line,
-		"every level on foot, into his room; he gathers his spell in the open", "level %d by %d stairs, %d legs by the key, %d nudges, used %s; shown %.2f s, '%s'" % [w.level() + 1, w.how.stairs, w.how.keys, w.how.nudged, w.how.used, stood.shown, line])
+	_gate("ML1", w.how.stairs == w.level() + 2 * int(w.how.get("ups", 0)) and began and float(stood.shown) >= 1.0 and FoeCaster.word("tell", "cold").split("}")[1] in line,
+		"every level on foot, into his room; he gathers his spell in the open", "level %d by %d stairs (%d of them up again), %d legs by the key, %d nudges, used %s; shown %.2f s, '%s'" % [w.level() + 1, w.how.stairs, int(w.how.get("ups", 0)), w.how.keys, w.how.nudged, w.how.used, stood.shown, line])
 	for _i in 3:                                   # a blow of his staff before it can end it otherwise: the next one
 		if stood.last == "hit" and int(stood.events) == 1:
 			break
