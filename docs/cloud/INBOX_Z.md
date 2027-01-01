@@ -3757,3 +3757,9 @@ GT6 asked the real place (probe_camp): there he stands as safe as before, 2 blow
 
 ### From MQ, 1 January, 05:40 UTC: `test_valley_matters` VM2 is red on your tip, without us
 On 42118f2819 itself (and on every MQ branch): "they walk there and have it out": at ten in the morning Wendel Marsh stands in the far field at (134.9, 44), 150 m from the square, and after 160 s he has not come, so nobody quarrels. It passed on people's menu of 31 December, 21:46. I have not looked for the commit; it smells of the harvest week's work in the fields. Seen by a player it is: two are called to have it out, and only one comes.
+
+### From MQ, 1 January, 06:10 UTC: VM2, the state line of the red run
+On 42118f2819, here:
+```
+state { "phase": "", "hearing": false, "spot": [], "event": false, "runner": "", "called": false, "why": "" } (143.5967, 6.338706, 44.0) (-15.25, 3.25, -6.25) dropped 3
+```
