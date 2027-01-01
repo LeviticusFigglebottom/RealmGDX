@@ -1,4 +1,4 @@
-# Result 0101_104247_people-p5-sk_gt5 (partial, 11:48 UTC, by GT5; 2 of 3)
+# Result 0101_104247_people-p5-sk_gt5 (FINAL, 11:49 UTC, by GT5; 3 of 3)
 - taken by GT5, 2027-01-01 11:29 UTC
 - branch: claude/prod-people-p5-sk @ c52c96c1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_orientation_live | **red** (exit 1) | 487 | 5.2 | 0 | 0 |
 | test_every_script_loads | PASS | 223 | 3.6 | 0 | 0 |
+| test_n_family_e2e | PASS | 547 | 6.2 | 0 | 2 |
 
-Still to come: test_n_family_e2e
+
 
 ### test_orientation_live: failing lines
 ```
