@@ -1,12 +1,13 @@
-# Result 0101_123447_t-newhall-c_gt4 (part, 12:46 UTC, 10 to come)
+# Result 0101_123447_t-newhall-c_gt4 (part, 12:48 UTC, 9 to come)
 - branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 **GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 26435220 (test_close_settles_loads, test_region_close, test_flagon_door).**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_first_ten_minutes_hall | - | PASS | 252 | 5.6 | 0 | - | ab2dc55a |
+| test_z_one_on_the_way | - | PASS | 216 | 5.0 | 0 | - | ab2dc55a |
 
 test_first_ten_minutes_hall, the lines asked for:
 ```
@@ -22,4 +23,9 @@ INFO page songs: 'card:The performer's barrel', 10 texts
 INFO engine errors: 0 []
 ```
 
-To come: test_z_one_on_the_way, test_first_ten_minutes, test_n_hall_keys, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
+test_z_one_on_the_way, the lines asked for:
+```
+PASS OW2 and the same one after a load -- [["companion comp_alden"], { "companions#comp_alden": 1, "companions": 1 }, { "ok": true, "path": "xdg/0101_123447_t-newhall-c_gt4__test_z_one_on_the_way/godot/app_userdata/Realm/life_tmp_z_one_way/z_one_way_saves/world-000000000000000b/quick.rlmsav", "format_version": 3, "theme_id": "fantasy", "chunks": ["KNOB", "PERS", "HOUS", "SETL", "BLDG", "PROV", "FCTN", "PRTY", "SITE", "EVNT", "INFO", "RELN", "SITU", "ANML", "PSLT", "SCHD", "JRNL", "KEYF", "VOXD", "BUBL", "LDGR", "PLYR", "QDIR", "DUNG", "GATH", "LAIR", "NOTB", "CRIM", "PROG", "TRVL", "ECON", "RSCH"], "chronicle_state_hash": "0x9dd1d999802985f5", "tick": 2875140, "date": "y  5 m07", "envelope": { "format_version": 3, "cont
+```
+
+To come: test_first_ten_minutes, test_n_hall_keys, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
