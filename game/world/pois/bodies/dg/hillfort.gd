@@ -186,6 +186,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var door := homes[1] + face * (radii[1] + 1.1)
 	D.hook(c, "act:search", door.x, door.y)
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
+	_beacon(c, spec, vp, (vp - mid).normalized(), side)
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
 	if foot.x != g2:
@@ -194,6 +195,20 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.hook(c, "way", w.x, w.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
 	D.hook(c, "way", door.x, door.y)
+
+
+## The beacon on the inner crest, a few steps along from where one looks out: `beacon` for whoever lights it (cloud Y).
+static func _beacon(c: PoiCanvas, spec: Dictionary, vp: Vector2, out: Vector2, side: float) -> void:
+	if int(spec.get("rev", RegionSwitch.GROUNDED)) < RegionSwitch.GROUNDED or not PoiFine.on(c):
+		return
+	var at := vp
+	for q: float in [1.6, -1.6, 2.2, -2.2]:                        # along the crest, where it is as high as he stands
+		at = vp + out.orthogonal() * q * side
+		if absi(c.ground_m(at.x, at.y) - c.ground_m(vp.x, vp.y)) <= 3 and c.is_free(at.x, at.y, 0.5, 0.5):
+			break
+	PoiFine.put(c, "cresset", c.at_m(c.vi(at.x), c.ground_m(at.x, at.y) + 1, c.vk(at.y)), PoiFine.stood(c.h(7, 91) * TAU, 0.05), {"high": 2.5})
+	c.take(at.x, at.y, 0.6, 0.6)
+	D.hook(c, "beacon", at.x, at.y)
 
 
 static func _bank(d: float, hv: float, w: float) -> float:

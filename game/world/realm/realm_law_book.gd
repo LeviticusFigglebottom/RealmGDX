@@ -343,9 +343,9 @@ func apply_market(market: Dictionary) -> void:
 			stock[g] = maxi(1, int(stock[g]) * (BP + sb) / BP)
 
 
-func market_law() -> String:
+func market_law(rid: int = 0) -> String:
 	for t: String in ["open_market", RealmLaws.CHARTER]:
-		if stands(t):
+		if stands(t, rid):
 			return t
 	return ""
 

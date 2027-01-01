@@ -442,6 +442,7 @@ struct Params {
     fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2), war_floor = 0;
     i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6, war_league_max = 3;
     fx court_initiative = FX_ONE;                                 // how often a neighbour's court turns to a player's by itself
+    fx court_subjects = FX_ONE;                                    // and to the ruler a player serves, as a share of that (cloud W)
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
     fx gov_mix[5] = {FX_ONE, 0, 0, 0, 0};   // politics.government_mix (monarchy, council, theocracy, free_city, chiefdom), living politics

@@ -7,6 +7,7 @@ extends SceneTree
 ##   OP4  he pays, or does what is asked, and it is over: the row is gone, the coppers are gone or given
 ##   OP5  money owed is recorded as Trade, never as a Gift, and no companion's terms are met by it
 ##   OP6  once the line is let go they speak of it first
+##        and nobody else of the five speaks to him of a past with them; planted: they all do
 ##   OP7  saved and read again it stands where it stood
 ##   P    planted: the same payment recorded as a Gift does meet Ser Alden's terms (so OP5 can fail)
 ##   OP8  begun without the creator, his debt has one creditor too
@@ -109,7 +110,9 @@ func _run() -> void:
 ## A journey begun without the creator owes one of the Chronicle's people, as before; then nobody else of the town claims a debt of him.
 func _one_creditor() -> void:
 	print("-- without the creator")
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	var j: Dictionary = await LJ.begin(self, "own_past")
+	FlagonDoor.one_verb = true
 	v = j.get("v") as LivingValley
 	_ok("OP8", bool(j.get("ok", false)), "a journey begins", j.get("error", ""))
 	if not bool(j.get("ok", false)):
@@ -126,6 +129,15 @@ func _one_creditor() -> void:
 			claims.append(String(((r["lines"] as Array)[0] as Dictionary)["text"]))
 	_ok("OP8", claims.is_empty() and ValleyOpening.of(v).partner_key(s) in ["", String(op.get("partner_key", ""))], "and nobody else of the walked town says he owes them too", [claims, ValleyOpening.of(v).partner_key(s), op])
 	await LJ.finish(self, j)
+
+
+## Planted: without the rule the others speak to him of it as well.
+func _down_planted(others: Callable) -> void:
+	TownKin.planted_everybody = true
+	TownKin.record(v)["state"] = "due"
+	var all: Array = others.call()
+	TownKin.planted_everybody = false
+	_ok("P", all.size() >= 3, "without the rule the others claim him too", all)
 
 
 func _one(drive: String) -> void:
@@ -184,7 +196,19 @@ func _one(drive: String) -> void:
 	await _frames(2)
 	if drive == "drive.debt":
 		_ok("OP4", not _ids(t).has(TalkScenes.ROW + "pay") or coin >= 120, "no row to pay with coppers he has not got", [coin, _ids(t)])
+		var regard := func() -> int: return int((v.session.deeds.ensure().call(&"rel", v.session.deeds.person_by_key(key), v.session.deeds.join_slot(s)) as Dictionary).get("opinion", 0))
+		v.session.deeds.ensure().call(&"set_rel", v.session.deeds.person_by_key(key), v.session.deeds.join_slot(s), 200, 150, 0)     # (she thinks well of him: what would be lost can be seen)
+		var before: int = regard.call()
 		t.choose(TalkScenes.ROW + "later")
+		_ok("OP4", regard.call() == before, "putting it off costs nothing", [before, regard.call()])
+		t.close()
+		TownKin.planted_reset = true
+		((ValleyLife.of(v).provider("townlife") as TownLife).handlers["kin"] as TownKin)._met(v, _rec())
+		_ok("P", regard.call() != before, "as it was, hearing her out cost him her regard", [before, regard.call()])
+		TownKin.planted_reset = false
+		v.session.deeds.ensure().call(&"set_rel", v.session.deeds.person_by_key(key), v.session.deeds.join_slot(s), before, 150, 0)
+		t = await _open(key)
+		_ok("OP4", String(t.last_response.get("scene", "")) == "" and _ids(t).has(TalkScenes.KEPT + TownKin.OWNER), "put off, she gives him the usual page with the slate as one row", _ids(t))
 		t.close()
 		v.session.surfaces.credit_coin(s, 200)
 		v.session.purse.adopt(s)
@@ -243,5 +267,8 @@ func _one(drive: String) -> void:
 	t = await _open(key)
 	_ok("OP6", not OneVoice.held(v) and String(t.last_response.get("scene", "")) == String(who[3]), "with the line let go they speak of it first", [t.last_response.get("scene", ""), _said(t)])
 	t.close()
+	var others := func() -> Array: return DRIVES.values().map(func(r: Array) -> String: return String(r[0])).filter(func(k: String) -> bool: return k != key and TalkScenes.of(v.session).speaks(s, k))
+	_ok("OP6", others.call().is_empty(), "and nobody else of the five claims a past with him", others.call())
+	_down_planted(others)
 	_ok("OP6", ValleyFirstHour.of(v).feed_gate({"entry_key": "event.Married", "text": "A wedding.", "seq": 900002, "importance": 0.4}) != NoticeToastBar.GATE_DROP, "and the news of the country is let in again")
 	await _down()

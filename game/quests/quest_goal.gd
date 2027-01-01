@@ -50,6 +50,38 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+static var planted_any_row := false        # tests: as it was, whatever lane added its row last stood first
+
+
+## The rows of a talk with what he came for on top (QA AUDIT_14, point 7): those of the quest the goal line speaks of, marked "sent". The
+## others keep their order. Every talk ends its rows with this, so that no kind of quest needs a rule of its own.
+static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
+	if menu.is_empty() or lv == null or planted_any_row:
+		return menu
+	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	var his: Array = []
+	var rest: Array = []
+	for r: Dictionary in menu:
+		var id := String(r.get("id", "")) + ":"
+		if keys.any(func(k: String) -> bool: return id.begins_with(k)):
+			r["sent"] = true
+			his.append(r)
+		else:
+			r.erase("sent")
+			rest.append(r)
+	return his + rest
+
+
+## With what the ids of the rows begin that belong to the quest `qid`.
+static func row_keys(qid: String) -> Array[String]:
+	if qid.begins_with(HamletBook.QUEST):
+		var h := qid.trim_prefix(HamletBook.QUEST)
+		return [ValleyHamlets.DO + h + ":", ValleyHamlets.ASK + h + ":", ValleyHamlets.ERRAND + h + ":"]
+	if ValleyErrands.is_errand_quest(qid):
+		return [ValleyErrandTalk.PREFIX + "say:" + qid.trim_prefix(ValleyErrands.ERRAND_PREFIX) + ":", "hook:turn_in:"]
+	return []
+
+
 static func _flat2(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -78,7 +110,7 @@ static func given(lv: Node, slot: int, resting := false) -> Dictionary:
 		var g := TownDuty.goal(tl, lv, resting)
 		if g != "":
 			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
-	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) == LineT.QUEST_KIND:
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) in [LineT.QUEST_KIND, WaysBook.KIND]:      # (what he has just said yes to)
 		return {}
 	var k := TownKin.goal(lv)
 	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}
@@ -88,6 +120,9 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	var e := tracked(lv, slot)
 	var w: Variant = lv.get(&"world")
 	var hero: Variant = lv.get(&"player_actor")
+	var beside := WordGiven.cart(lv) if ValleyStories.due_quest(lv, slot) == "" else {}      # cloud W: the line speaks of the cart he walks beside
+	if not beside.is_empty() and is_instance_valid(w) and is_instance_valid(hero):
+		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:beside", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
 	if is_instance_valid(w) and is_instance_valid(hero):
 		var word := given(lv, slot)
 		if word.is_empty() and e.is_empty():
@@ -150,6 +185,8 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var qid := String(e.get("quest_id", ""))
 	var s: Object = lv.get(&"session")
 	var w := lv.get(&"world") as ValleyWorld
+	if qid == LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE:
+		return _at(w, _line(lv).howe_pos()) if _line(lv) != null else {}
 	if qid.begins_with(LineT.QUEST_PREFIX):
 		return _step_place(lv, slot)
 	if qid.begins_with(STORY_PREFIX):
@@ -210,7 +247,17 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld
 	var l := _line(lv)
 	var sid := l.current_step_id(slot) if l != null else ""
+	var o := lv.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+	if o != null and o.badly_hurt():                     # the aim says: have it seen to first
+		var edyth := _by_key(lv, ValleyNeeds.HEALER_KEY) if o.healer() != "" else {}
+		if not edyth.is_empty():
+			return edyth
+		sid = "flagon"
 	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
+		if o != null and o.aldric_in() and ValleyOrientation.in_the_flagon(lv):
+			var him := _by_key(lv, LineT.ALDRIC)          # the aim says: he is here tonight
+			if not him.is_empty():
+				return him
 		sid = "flagon"                                   # the aim says: sleep first
 	match String(WilkinLine.PLACE.get(sid, "")):
 		"flagon":
@@ -222,9 +269,13 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 				return _at(w, d["door"])
 		"yard":
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
+			if al.is_empty() and sid == "aldric":
+				al = _by_key(lv, LineT.ALDRIC)            # on his way there: the mark is where he is
 			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
-			return _at(w, l.place_pos("crag"))           # the wagon, not the nearest of the men who stand about it
+			return _at(w, ValleyWagon.place(lv))         # the wagon, not the nearest of the men who stand about it
+		"barrow" when ValleyWilkin.heard_at(lv) != Vector3.INF:      # theme-lint: ok (a place id of orientation.json); he is down there himself, and so is the one he looks for
+			return {"pos": ValleyWilkin.heard_at(lv)}
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
 	return {}

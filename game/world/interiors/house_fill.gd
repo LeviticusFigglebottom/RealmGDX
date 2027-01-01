@@ -24,6 +24,8 @@ const FOOT := 5                  # cells of floor before the first tread and aft
 const HEADWAY := 39              # over a tread: his height, the lift of his next step, and two treads more, since his shoulders are still over the last ones
 const TREAD := 4                 # up and on: the cottages' stairs (CottageGrammar)
 const MOST := 16
+const FEW := 3
+const SMALL: Array[String] = ["stool", "basket", "lampstand", "jar", "stool"]      # what a room takes that has no place for anything larger
 const RING := 26                 # the logs round the fire, and a voxel
 
 const HomeSpots := preload("res://world/grammar/home_spots.gd")
@@ -41,6 +43,7 @@ const SIZES := {
 	"cushions": Vector3i(26, 12, 5), "table": Vector3i(28, 30, 13), "low_table": Vector3i(24, 24, 8),
 	"couches": Vector3i(48, 38, 9), "accounts": Vector3i(40, 27, 32), "counter": Vector3i(48, 28, 32), "bar": Vector3i(48, 28, 32), "berth": Vector3i(18, 26, 26), "wall_table": Vector3i(28, 18, 16), "casks": Vector3i(30, 9, 23),
 	"high_seat": Vector3i(18, 16, 28), "stalls": Vector3i(30, 14, 12), "tally": Vector3i(26, 17, 26),
+	"little_bar": Vector3i(28, 20, 24), "little_counter": Vector3i(26, 18, 26),
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "tack": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
@@ -49,6 +52,7 @@ const SIZES := {
 ## Who serves stands behind or at a piece: along it and out from its wall, in voxels (the table's `keeper` names the piece).
 const STANDS := {"counter": Vector2i(40, 13), "bar": Vector2i(40, 13), "tally": Vector2i(13, 21), "beast_stalls": Vector2i(20, 34), "towels": Vector2i(6, 13), "weigh_beam": Vector2i(14, 17), "tub": Vector2i(12, 22)}
 const UNDER_EAVES: Array[String] = ["beast_stalls"]      # its manger stands where the roof comes down: cut to the roof
+const SMALLER := {"bar": "little_bar", "counter": "little_counter", "high_seat": "stool", "table": "wall_table", "berth": "bed", "hot_hearth": "arms"}      # where the large one finds no place
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
 const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table", "towels"]      # what may stand before a window: it takes little of its light
 const FREE: Array[String] = ["table", "low_table"]
@@ -72,6 +76,8 @@ var open_rect := Rect2i()            # ... as it was kept, cells
 var eaves := false                   # its roof comes down to the floor: low things stand under it, where nobody can
 var under := PackedByteArray()       # ... there
 var wet := PackedByteArray()         # by voxel id: water is no floor (fill_built)
+var ringed := false              # logs lie round its fire and a pot stands on it (_ring)
+var told: Array = []             # where each piece stands, for who draws it finer (ROOMS): see _tell
 var feet: Array = []             # [the height of a floor, the floor before the stairs that begin there]
 
 
@@ -126,7 +132,17 @@ static func fill(form: CultureForms, kind: String, use := "home", bare := false,
 	me.wet = water
 	if not bare:
 		me._ring(row, use)
-	return me._fill(row, use, bare)
+	var out := me._fill(row, use, bare)
+	form.set_rows = me.told
+	return out
+
+
+## Writes down where the piece last drawn stands: [piece, x, y, z, ax, az, storey, room, k], voxels of the form's own frame (the meta's `set` has
+## them in its own). (x, y, z): its corner (u 0, v 0 of _b), at its back, on the floor; (ax, az): the way it faces, out of its wall. `u` runs along
+## it toward +x, or +z where it faces along x. `k`: the number _draw had. "stairs": the first tread's corner, facing the way up, `k` the treads;
+## "hearth" and "pot": the middle of the fire; "hanging", "pegs": its lower corner on the wall (pegs: `k` has a digit for each of the three things, or two); "boards": where the way through the wall begins.
+func _tell(what: String, x: int, y: int, z: int, face: Vector2i, storey: int, room: String, k: int) -> void:
+	told.append([what, x, y, z, face.x, face.y, storey, room, k])
 
 
 ## The same for a house of the older builders (M7, M8), which is no CultureForms: `v` as it was built, `res` what its builder told, the front door
@@ -162,7 +178,16 @@ static func fill_built(v: VoxelVolume, res: Dictionary, led: RoomPieces, kind: S
 				water[id] = 1
 	out["filled"] = fill(form, kind, use, false, water)
 	out["uses"] = form.uses
+	out["set"] = above(form.set_rows, CultureForms.Y0)
 	return out
+
+
+## The same rows, their floor `up` voxels higher.
+static func above(rows_of: Array, up: int) -> Array:
+	return rows_of.map(func(r: Array) -> Array:
+		var o := r.duplicate()
+		o[2] = int(o[2]) + up
+		return o)
 
 
 ## The rooms of storey `i`: [{name, at: [x0, z0, x1, z1] or none for the whole floor, pieces}].
@@ -184,6 +209,25 @@ func _rooms_of(row: Dictionary, use: String, i: int) -> Array:
 	return [{"name": use, "pieces": pieces_of}]
 
 
+## What a room's list becomes by what its people can pay and by the house's own seed: the table's `means`. The first piece stays: it tells the room.
+func _by_means(list: Array, use: String, row: Dictionary, storey: int) -> Array:
+	var t := _Theme.table(TABLE)
+	var of: Array = t.get("means", [])
+	if list.size() < 2 or not use in (t.get("means_for", []) as Array) or f.wealth >= of.size():
+		return list
+	var m: Dictionary = of[f.wealth]
+	var theirs: Dictionary = m.get("instead", {})
+	var people: Dictionary = row.get("instead", {})
+	var rest: Array = list.slice(1).map(func(p: String) -> String: return String(theirs.get(p, p)))
+	var pool: Array = (m.get("also", []) as Array).duplicate()
+	var draw := func(n: int, k: int) -> int: return mini(int(VoxelVolume.hash3(f.sd, storey * 17 + k, 907) * n), n - 1)
+	for k in mini(int(m.get("n", 0)), pool.size()):
+		var extra := String(pool.pop_at(int(draw.call(pool.size(), k))))
+		rest.insert(int(draw.call(mini(rest.size(), 3) + 1, k + 7)), String(people.get(extra, extra)))      # early enough to find a place
+	var turn: int = draw.call(3, 31)                  # ... and not every house begins with the same
+	return [list[0]] + rest.slice(turn) + rest.slice(0, turn)
+
+
 func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 	var out: Array = []
 	var d: Array = f.door                             # [x, y, z, w, h], it looks to +z
@@ -201,10 +245,15 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 		if top.y < 0:
 			break
 		out.append(["stairs", top.x, top.z, top.y, ""])
+		told[-1][6] = landings.size()
 		landings.append(top)
 		from = top
+	if f.hearth.x >= 0:
+		_tell("hearth", f.hearth.x, f.hearth.y, f.hearth.z, Vector2i.ZERO, 0, "", 0)
 	if bare:
 		return out
+	if ringed:
+		_tell("pot", f.hearth.x, f.hearth.y, f.hearth.z, Vector2i.ZERO, 0, use, 0)
 	for st: Array in row.get("above", []):            # floors its builder gave stairs to: where one steps off them
 		landings.append(Vector3i(int(st[0]), int(st[1]), int(st[2])))
 	from = Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
@@ -214,10 +263,25 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 			continue
 		var here := _rooms_of(row, use, i)
 		if i > 0 and i == landings.size() and use == "home" and bool(row.get("let", false)):
-			here = _let(out)
+			here = _let(out, _Theme.table(TABLE).get("tenants", []))
+		elif i > 0 and i == landings.size() and use == "inn":
+			var two := _let(out, _Theme.table(TABLE).get("guest_rooms", []), true)
+			if two.size() == 2:
+				here = two
+			for t: Array in told:
+				if String(t[0]) == "boards":
+					t[6] = i
 		for zone: Dictionary in here:
+			if not zone.has("who"):
+				zone = zone.merged({"pieces": _by_means(zone["pieces"], use, row, i)}, true)
 			_furnish(zone, i, out)
-			_hang(String(row.get("hang", "")), int(zone.get("hang", 2)), out)
+			_hang(String(row.get("hang", "")), int(zone.get("hang", 2)), out, i, String(zone.get("name", "")))
+		if use in (_Theme.table(TABLE).get("pegs_for", []) as Array):
+			within = Rect2i(0, 0, nx, nz)
+			var had := out.size()
+			_hang("pegs", 1 + int(f.wealth >= 2), out, i)
+			if out.size() == had:                          # no straight wall of three quarters of a metre: two things on a shorter rail
+				_hang("pegs2", 1 + int(f.wealth >= 2), out, i)
 		if i == 0 and String(row.get("floor", "")) != "":
 			_lay_floor(String(row["floor"]))
 	_keeper(String(((_Theme.table(TABLE).get("uses", {}) as Dictionary).get(use, {}) as Dictionary).get("keeper", "")))
@@ -241,29 +305,43 @@ func _furnish(zone: Dictionary, storey: int, out: Array) -> void:
 	var room := float(cells) * float(shares[clampi(f.wealth, 0, shares.size() - 1)]) * float(zone.get("share", 1.0))
 	var list: Array = (zone["pieces"] as Array).duplicate()
 	list.append_array(list.filter(func(p: String) -> bool: return p in MANY))      # once each as written; of stores a second time
+	var few := list.size()
+	if not list.is_empty():                           # (a room its row leaves as it is stays so)
+		list.append_array(SMALL if f.wealth > 0 else ["stool", "basket", "jar"])
 	var k := storey * 40 + within.position.x
 	var n := 0
 	for what: String in list:
 		k += 1
-		if n >= MOST or room <= 0.0:
+		if k - storey * 40 - within.position.x > few and n >= FEW:
+			break
+		if n >= MOST or room <= 0.0 and n >= FEW + f.wealth:      # the smallest house has a few things all the same, if they find a place
 			break
 		var at := _spot(what, k)
+		if at.is_empty() and SMALLER.has(what):
+			what = SMALLER[what]
+			at = _spot(what, k)
 		if at.is_empty():
 			continue
 		_draw(what, at, k)
 		if STANDS.has(what) and not stood.has(what) and storey == 0:
 			stood[what] = _spot_at(STANDS[what])
+		_keep_front(at, what)
 		var s: Vector3i = SIZES[what]
 		room -= float(s.x * s.y) / float(E * E)
 		out.append([what, int(at["x"]), int(at["z"]), level, String(zone.get("name", ""))])
+		var corner := _spot_at(Vector2i.ZERO)
+		var back: Vector2i = at["back"]
+		_tell(what, int(corner[0]), level, int(corner[1]), -back if back != Vector2i.ZERO else Vector2i(0, 1), storey, String(zone.get("name", "")), k)
 		n += 1
 
 
 ## What hangs on, or is painted on, a room's straight walls: a finger deep, over head-height of who sits, never over a window. No floor is lost.
-func _hang(sort: String, n: int, out: Array) -> void:
+func _hang(sort: String, n: int, out: Array, storey := 0, room := "") -> void:
 	if sort == "":
 		return
-	var w := 22
+	var pegs := sort.begins_with("pegs")
+	var w := 22 if not pegs else (12 if sort == "pegs" else 8)
+	var high := 31 if pegs else 37
 	var spots: Array = []
 	for b: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
 		var along := Vector2i(b.y, b.x).abs()
@@ -287,13 +365,19 @@ func _hang(sort: String, n: int, out: Array) -> void:
 		var flat := true
 		for u in range(-1, w + 1):
 			var c := at + al * u + b2 * (deep - 1)
-			for y in range(level + 15, level + 37, 3):
+			for y in range(level + 15, level + high, 3):
 				if not _air(c.x, y, c.y) or _air(c.x + b2.x, y, c.y + b2.y) or not _air(c.x - b2.x * 2, y, c.y - b2.y * 2):
 					flat = false
 					break
 			if not flat:
 				break
 		if not flat:
+			continue
+		if pegs:
+			var code := _peg_rail(at + b2 * (deep - 1), al, hung.size(), storey, w / 4)
+			hung.append(at)
+			out.append(["hanging", at.x, at.y, level, ""])
+			_tell("pegs", at.x + b2.x * (deep - 1), level + 16, at.y + b2.y * (deep - 1), -b2, storey, room, code)
 			continue
 		f._piece(&"tapestry")
 		var cloth: StringName = _pick([&"tunic", &"rpaint", &"bluewash"], hung.size())
@@ -313,6 +397,31 @@ func _hang(sort: String, n: int, out: Array) -> void:
 		f._done()
 		hung.append(at)
 		out.append(["hanging", at.x, at.y, level, ""])
+		_tell("hanging", at.x + b2.x * (deep - 1), level + 16, at.y + b2.y * (deep - 1), -b2, storey, room, hung.size() - 1)
+
+
+## Three things on a rail of pegs, by the house's seed and what it can pay: the tightest house has a wall for it. Returns which, a digit each.
+func _peg_rail(at: Vector2i, al: Vector2i, n: int, storey: int, many := 3) -> int:
+	# a thing: its columns left to right, each [from, to, stuff] under the rail (0 is the peg)
+	var all := [
+		[[1, 5, &"rope"], [1, 1, &"rope"], [1, 5, &"rope"]], [[1, 8, &"ochre"], [0, 0, &"ochre"], [0, 0, &"ochre"]], [[1, 2, IRON], [1, 9, &"oak"], [1, 2, IRON]],
+		[[1, 7, &"linen"], [1, 8, &"linen"], [1, 7, &"linen"]], [[1, 10, &"tunic"], [0, 11, &"belt"], [1, 10, &"tunic"]], [[0, 0, IRON], [1, 6, IRON], [5, 8, IRON]],
+		[[2, 5, &"ochre"], [0, 5, &"lamp"], [2, 5, &"ochre"]], [[1, 9, &"rpaint"], [0, 11, &"ochre"], [1, 9, &"rpaint"]], [[1, 4, &"straw"], [0, 5, &"straw"], [1, 4, &"straw"]]]
+	var pool: Array = [[0, 1, 2, 8, 5], [0, 1, 2, 3, 5, 8], [2, 3, 4, 5, 6], [3, 4, 6, 7]][f.wealth]
+	f._piece(&"peg_rail")
+	for u in many * 4:
+		f.put(at.x + al.x * u, level + 29, at.y + al.y * u, &"oak")
+	var code := 0
+	for k in many:
+		var which: int = pool[mini(int(VoxelVolume.hash3(f.sd, n * 5 + k, storey + 313) * pool.size()), pool.size() - 1)]
+		code = code * 10 + which
+		for c in 3:
+			var col: Array = all[which][c]
+			for y in range(int(col[0]), int(col[1]) + 1):
+				var u2 := k * 4 + c
+				f.put(at.x + al.x * u2, level + 28 - y, at.y + al.y * u2, col[2])
+	f._done()
+	return code
 
 
 ## The open middle of the house has a floor worth looking at: another stone or a woven field in place of the floor's own voxels.
@@ -332,8 +441,7 @@ func _lay_floor(sort: String) -> void:
 
 
 ## The top floor of a house with rooms to let: a wall of boards across it with a way through, and two who rent, each with what they live by.
-func _let(out: Array) -> Array:
-	var who: Array = _Theme.table(TABLE).get("tenants", [])
+func _let(out: Array, who: Array, leaf := false) -> Array:
 	if who.size() < 2:
 		return []
 	var lo := Vector2i(nx, nz)
@@ -345,7 +453,7 @@ func _let(out: Array) -> Array:
 	var mx := (lo.x + hi.x) / 2
 	var first := f.sd % who.size()
 	var second := (first + 1 + (f.sd / 7) % (who.size() - 1)) % who.size()
-	var whole := [{"name": who[first]["who"], "pieces": who[first]["pieces"]}]
+	var whole := [{"who": true, "name": who[first]["who"], "pieces": who[first]["pieces"]}]
 	for step in range(0, 12):
 		for mx2: int in [mx + step, mx - step]:
 			var line := true
@@ -367,7 +475,10 @@ func _let(out: Array) -> Array:
 					_walk = _sums(stand)
 					continue
 				_boards(mx2, lo.y - 1, hi.y + 1, gap)
+				if leaf:
+					_leaf(mx2, gap, hi.y)
 				out.append(["boards", mx2 * E, gap * E, level, ""])
+				_tell("boards", mx2 * E, level, gap * E, Vector2i(1, 0), 0, "", 0)
 				for z3 in range(maxi(gap - 1, 0), mini(gap + WIDE + 2, nz)):      # the way through stays free on both sides
 					for x3 in range(mx2 - FRONT, mx2 + FRONT + 1):
 						kept[x3 + nx * z3] = 1
@@ -375,9 +486,28 @@ func _let(out: Array) -> Array:
 					if z4 < gap or z4 >= gap + WIDE + 1:
 						wall[mx2 + nx * z4] = 1
 						place[mx2 + nx * z4] = 0
-				return [{"name": who[first]["who"], "at": [lo.x * E, lo.y * E, (mx2 - 1) * E, hi.y * E], "pieces": who[first]["pieces"]},
-					{"name": who[second]["who"], "at": [(mx2 + 1) * E, lo.y * E, hi.x * E, hi.y * E], "pieces": who[second]["pieces"]}]
+				return [{"who": true, "name": who[first]["who"], "at": [lo.x * E, lo.y * E, (mx2 - 1) * E, hi.y * E], "pieces": who[first]["pieces"]},
+					{"who": true, "name": who[second]["who"], "at": [(mx2 + 1) * E, lo.y * E, hi.x * E, hi.y * E], "pieces": who[second]["pieces"]}]
 	return whole
+
+
+## The door in such a wall, folded back against the boards on its right-hand side: ledges, a latch, and a number cut over the way through.
+func _leaf(cx: int, gap: int, last: int) -> void:
+	var z0 := (gap + WIDE + 1) * E
+	var on_far := z0 + 14 > last * E                 # no boards behind it there: it hangs on the near side
+	if on_far:
+		z0 = gap * E - 15
+	f._piece(&"door")
+	for z in range(z0, z0 + 15):
+		for y in range(level + 1, level + 30):
+			if _air(cx * E + 1, y, z):
+				f.put(cx * E + 1, y, z, &"oak" if y - level in [6, 22] else &"plank")
+	f.put(cx * E + 2, level + 15, z0 + (1 if on_far else 13), IRON)
+	f._done()
+	for z2 in range(z0 / E, (z0 + 15) / E + 1):
+		for x2 in range(cx, cx + 2):
+			if z2 >= 0 and z2 < nz:
+				place[x2 + nx * z2] = 0
 
 
 func _boards(cx: int, z0: int, z1: int, gap: int) -> void:
@@ -396,6 +526,7 @@ func _ring(row: Dictionary, use: String) -> void:
 	if not bool(row.get("ring", false)) or use != String(row.get("own", "home")) or f.hearth.x < 0:
 		return
 	var h := f.hearth
+	ringed = true
 	for q in 4:
 		f._piece(&"log_seat")
 		for step in range(-9, 10):
@@ -498,6 +629,8 @@ func _draw_flight(at: Array, n: int, up: int) -> void:
 	# along: u from the foot, across: v
 	var cell := func(u: int, v: int) -> Vector2i:
 		return Vector2i(x0 + (u if dir.x > 0 else lx - 1 - u), z0 + v) if dir.x != 0 else Vector2i(x0 + v, z0 + (u if dir.y > 0 else lz - 1 - u))
+	var c0: Vector2i = cell.call(0, 0)
+	_tell("stairs", c0.x, level, c0.y, dir, 0, "", n)
 	f._piece(&"stairs")
 	for u in length:
 		var tread := mini(u / TREAD, n - 1)
@@ -945,6 +1078,20 @@ func _clear_over(t: Array, high: int, cut := false) -> bool:
 	return true
 
 
+## Nothing is set within half a metre before a piece: one opens it, and whoever looks at it sees it.
+func _keep_front(at: Dictionary, what: String) -> void:
+	var back: Vector2i = at["back"]
+	if what in FREE or back == Vector2i.ZERO:
+		return
+	var r := Rect2i(int(at["x"]) / E, int(at["z"]) / E, int(at["w"]) / E, int(at["d"]) / E)
+	r.position += -back * (r.size if back != Vector2i.ZERO else Vector2i.ZERO)
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var deep := (x - r.position.x if back.x < 0 else r.end.x - 1 - x) if back.x != 0 else (z - r.position.y if back.y < 0 else r.end.y - 1 - z)
+			if deep < 4 and x >= 0 and z >= 0 and x < nx and z < nz:
+				kept[x + nx * z] = 1
+
+
 func _take(t: Array) -> void:
 	for z in range(int(t[2]), int(t[2]) + int(t[4])):
 		for x in range(int(t[1]), int(t[1]) + int(t[3])):
@@ -1014,7 +1161,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "little_bar": "counter", "little_counter": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1341,6 +1488,33 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(3, 7, 2, u - 3, 8, v - 2, &"bluewash")
 			_b(2, 7, 3, 2, 8, v - 3, &"bluewash")
 			_b(u - 2, 7, 3, u - 2, 8, v - 3, &"bluewash")
+		"little_bar":                                    # two casks on a cradle and a board before them: a house that sells its own ale
+			for c20 in 2:
+				var c21 := 2 + c20 * 13
+				_b(c21, 1, 0, c21 + 10, 1, 7, &"oak")
+				_b(c21 + 1, 2, 0, c21 + 9, 10, 7, &"plank")
+				for y21: int in [3, 9]:
+					_b(c21 + 1, y21, 8, c21 + 9, y21, 8, IRON)
+				_b(c21 + 5, 4, 8, c21 + 5, 5, 9, IRON)
+			_b(0, 15, v - 5, u, 16, v, &"plank")
+			for x22: int in [0, u - 1]:
+				_b(x22, 0, v - 4, x22 + 1, 14, v - 1, &"oak")
+			_b(2, 4, v - 2, u - 2, 5, v - 2, &"oak")
+			for m22 in 3:
+				_b(4 + m22 * 7 + k % 3, 17, v - 3, 5 + m22 * 7 + k % 3, 19, v - 2, [&"ochre", IRON, &"oak"][(m22 + k) % 3])
+			_b(u - 1, 17, 0, u, 23, 0, &"oak")
+		"little_counter":                                # a chest-high board on trestles, a balance, goods in a tray, a shelf of them behind
+			_b(0, 20, 0, u, 20, 4, &"plank")
+			for g23 in 5:
+				_b(1 + g23 * 5, 21, 1, 3 + g23 * 5, 22 + (g23 + k) % 4, 3, [&"straw", &"linen", &"rpaint", &"ochre", &"tunic"][(g23 + k) % 5])
+			for x23: int in [0, u]:
+				_b(x23, 0, 0, x23, 19, 0, &"oak")
+			_b(0, 14, v - 6, u, 15, v, &"plank")
+			for x24: int in [1, u - 2]:
+				_b(x24, 0, v - 5, x24 + 1, 13, v - 1, &"oak")
+			_b(2, 16, v - 4, 10, 16, v - 1, &"oak")
+			_b(3, 17, v - 3, 9, 17, v - 2, cloth)
+			_scales(u - 7, 16, v - 3)
 		"lampstand":
 			_b(1, 0, 1, u - 1, 1, v - 1, IRON)
 			_b(3, 2, 3, 4, 16, 4, IRON)

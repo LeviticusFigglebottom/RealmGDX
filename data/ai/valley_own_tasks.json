@@ -1,0 +1,78 @@
+{
+ "doc": "Lane N: what his own house, land and family ask of him, as the one record every task has (game/scenes/valley/n/valley_own_tasks.gd; PlayerQuestLog.TASK). Each kind: title, aim (begins with a verb), why (one sentence), loss (what he may lose), if_late, due_what; done and lost are what came of it, one line for the journal. What he is told at the time is said where it happens, never here a second time.",
+ "wedding": {
+  "title": "Your wedding",
+  "aim": "Go to {place} and say your vows to {who}.",
+  "why": "{who} said yes, and the neighbours have been told.",
+  "due_what": "the wedding",
+  "gain": "You and {who} are wed before everybody.",
+  "if_late": "If you are late, the neighbours go home, and {who} waits alone.",
+  "done": "You and {who} are wed.",
+  "lost": "There will be no wedding with {who}."
+ },
+ "ill": {
+  "title": "{who} lies ill",
+  "aim": "Sit with {who} for an hour, or send for the healer.",
+  "aim_sat": "Come back to {who} tomorrow. You have sat there today.",
+  "why": "Those who are cared for mostly get up again.",
+  "loss": "{who} may die of it.",
+  "done": "{who} is up again.",
+  "lost": "{who} has died."
+ },
+ "burial": {
+  "title": "The burial of {who}",
+  "aim": "Stand with the others when {who} is buried, at {place}.",
+  "why": "{who} was wed to you.",
+  "due_what": "the burial",
+  "if_late": "If you do not come, they bury {who} without you.",
+  "done": "You stood there when {who} was buried.",
+  "lost": "{who} was buried without you."
+ },
+ "share": {
+  "title": "The share of {who}",
+  "aim": "Pay {who} {sum|money}, or leave it unpaid.",
+  "why": "{who} had the first claim to the road you took up.",
+  "loss": "While it is unpaid {who} stays cold to you.",
+  "done": "{who} has the share, and holds nothing against you.",
+  "lost": "Nobody asks for the share of {who} any more."
+ },
+ "house": {
+  "title": "What you owe for {name}",
+  "aim": "Pay {sum|money} at the door of {name}.",
+  "loss": "The town shuts {name} to you.",
+  "due_what": "the town's last day for it",
+  "done": "The upkeep of {name} is paid.",
+  "lost": "{name} is no longer yours."
+ },
+ "house_shut": {
+  "title": "{name} is shut to you",
+  "aim": "Pay {sum|money} at the door of {name}.",
+  "gain": "{name} is open to you again.",
+  "done": "{name} is open to you again.",
+  "lost": "{name} is no longer yours."
+ },
+ "estate": {
+  "title": "The debt of {name}",
+  "aim": "Pay {sum|money} for {name}.",
+  "loss": "The exchequer takes {name}.",
+  "due_what": "the exchequer's last day for it",
+  "done": "The books of {name} are out of the red.",
+  "lost": "{name} is no longer yours."
+ },
+ "wood": {
+  "title": "{name} stands idle",
+  "aim": "Take on a hand for {name}.",
+  "loss": "{name} is let to somebody else.",
+  "due_what": "the last day for it",
+  "done": "{name} is worked again.",
+  "lost": "{name} is no longer yours."
+ },
+ "wage": {
+  "title": "The wage of {who}",
+  "aim": "Pay {who} {sum|money}.",
+  "loss": "{who} leaves your service.",
+  "due_what": "the last day {who} waits for it",
+  "done": "{who} has the wage.",
+  "lost": "{who} has left your service."
+ }
+}

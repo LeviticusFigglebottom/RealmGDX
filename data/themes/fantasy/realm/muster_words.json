@@ -7,6 +7,8 @@
   "title_roll": "Any sword: the roll of {realm} is open",
   "offer_war": "{wage} coppers a day, {bounty} when you sign, and nobody asks where you learned it. The recruiting serjeant stands under the banner, east of the training yard.",
   "offer_roll": "There is a war on, and it may be ours by the time you read this. {wage} coppers a day, {bounty} when you sign. The recruiting serjeant stands under the banner, east of the training yard.",
+  "who": "the recruiting serjeant",
+  "if_late": "When the war is over the notice comes down, and nobody wants men.",
   "clock": "It hangs for as long as the war does",
   "objective": "Any sword: speak with the recruiting serjeant under the banner, east of the training yard.",
   "pin": "The recruiting serjeant (any sword)",

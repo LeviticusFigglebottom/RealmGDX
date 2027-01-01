@@ -1,0 +1,149 @@
+{
+ "doc": "The waterfall grotto: a voice from up the river comes out behind the curtain, and only at one place at the foot of the fall or in the hollow are all its words whole. sentences: three to a tale, spoken one after another, each at another place; ~1 to ~4 before a run of words: from which step on it is heard (4: at the place itself). steps_m: how near he must be for 4, 3, 2 and 1; every_s: how often it is said; dwell_s: so long he stands there before it counts; poor: after so many sentences with holes he is told more. Two answers: one, other. stays: what lies there afterwards; echo: what he hears there from then on.",
+ "steps_m": [0.8, 1.5, 2.5, 8.0],
+ "every_s": 5.0,
+ "dwell_s": 0.7,
+ "poor": 3,
+ "apart": 0.55,
+ "again_s": 40.0,
+ "stays": "cushion",
+ "cues": {"voice": "pl_murmur_1", "whole": "pl_drip_2", "turns": "pl_far_water", "says": "pl_gurgle_1"},
+ "said": "People say that on Sundays the river talks behind the waterfall, and that it is always about somebody's hands.",
+ "sentences": [
+  "~3Marthe. ~1I have ~2always ~4thought that ~3your ~1hands ~4are the most beautiful hands ~2in the ~1whole valley.",
+  "~3Marthe. ~1You ~4are like a mill to me. You ~1never stop, ~2and I ~4mean that ~3kindly, ~2and ~1the whole house shakes.",
+  "~3Marthe. I have ~1a roof, ~4and a bed, ~2and two goats, ~4and one of them is yours. ~2No. Both. ~1Oh, heavens. ~4Will you?"
+ ],
+ "words": {
+  "listen": "Somebody is talking behind the falling water",
+  "met_title": "With holes in it",
+  "met_text": "There is a man's voice in the waterfall, and there is no man. It comes down with the river from somewhere far up the bank, and the rock behind the curtain catches it, as a hand catches crumbs. Out here one gets a word of it now and then. The water has the rest. But one can wade about in there up to the knee, and behind the curtain it is even dry; and when you take a step towards it there is one word more, and when you take one to the side, one fewer. Somewhere there, at the foot of the fall or in behind it, must be the place where none is missing. One would only have to stand still in it.",
+  "turns1": "Then somebody up there groans, and walks a few steps, and begins again. Now the place has moved.",
+  "turns2": "One hears him kick a stone into the water. He walks on a little, and takes a breath. The place has moved again.",
+  "more1": "It pays to take a step while he is speaking. Where there are more words in it, one is nearer; where there are fewer, one has gone wrong.",
+  "more2": "It seems to you that there was more in it {way}.",
+  "way_in": "farther in, towards the rock",
+  "way_out": "farther out, towards the light",
+  "way_left": "to the left, as one comes in",
+  "way_right": "to the right, as one comes in",
+  "all_said": "That was all of it, and none of it was missing. He is waiting up there. One could say something back, into the rock.",
+  "answer": "Say something back, into the rock",
+  "ask_title": "Every word",
+  "ask_text": "He has said it three times, and each time it was worse, and now he is standing up there and waiting, as one waits when one has put a question to a river. It comes to you that this must go both ways. Where all of his words come out, all of yours go in. The moss is worn just here. On the ledge beside you lies a cushion, and on the cushion half a stocking, with the needles still in it, and it is not wet.",
+  "one": "\"Yes,\" you say into the rock",
+  "other": "\"Stop at the goats,\" you say into the rock"
+ },
+ "ends": [
+  {
+   "id": "one",
+   "title": "Yes",
+   "text": "It goes up through the rock and comes out beside his boots. For a long time one hears nothing. Then one hears a splash, and that one is not the river's. He comes down over the edge with it, feet first, and sits in the pool up to his chin, quite unhurt, with a bunch of flowers in his fist, and looks at you. \"That was *you*?\" he says. \"I'd thought that it was rather deep.\" Behind him on the bank stands a woman who has come for her knitting. She has heard him every Sunday since the thaw. It had got worse and worse, she says, and she had been looking forward to the goats all week. \"Well?\" she says. He says it. It is much the worst yet. She says yes too, a good deal higher than you did, and wades in with her shoes on.",
+   "win": {"item": "fall_nosegay", "count": 1, "boon": "fey_luck", "boon_days": 6},
+   "echo": "You say something into the rock, to see. \"Yes,\" says the rock.",
+   "after": "Behind the waterfall there is a place where one gets an answer, whatever one says. It is always yes. People have begun to be careful what they ask.",
+   "heard": "Marthe's getting married! He asked her in the middle of the pool, wet to the skin. My sister says that's the most romantic thing she's ever heard. I said, he *fell* in. She says, that's what she means."
+  },
+  {
+   "id": "other",
+   "title": "At the goats",
+   "text": "Up there it is so quiet that he must have taken off his hat. \"At the goats,\" he says slowly. \"Thank you.\" He means the river. Since the thaw he has come here every Sunday to practise, where nobody can hear him, and now it turns out that the river has been listening all the time, and has taste. One hears him go off down the valley at a trot. Towards evening he stands at her door. \"Marthe,\" he says. \"I've got two goats.\" And there he stops, as he was told. They look at one another. \"Which is mine?\" she says in the end; for she has sat behind that water with her knitting for nine Sundays, and knew what came next.",
+   "win": {"item": "fall_nosegay", "count": 1, "boon": "clear_head", "boon_days": 6},
+   "echo": "Water. You listen for a while all the same. It has nothing to add.",
+   "after": "Behind the waterfall the river says nothing but river. On the bank above it two goats are grazing, and they answer to the same name.",
+   "heard": "He's got Marthe! And do you know who told him how? The *river*. Now there's a whole row of them up there of a Sunday, with their hats in their hands. It doesn't say a word to them. I expect it only does the hopeless ones."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "said": "People say that somebody's bad conscience lives behind the waterfall, and that it has a cough.",
+   "stays": "cup",
+   "sentences": [
+    "~3Berta, ~1it is ~4about ~2your cock. ~4The one who ~3crows ~2so ~1beautifully ~3at four.",
+    "~2Eleven years ago ~1a stone ~4slipped out of my hand, ~2in the dark, ~3and I have ~1never ~3thrown ~4so well ~1since.",
+    "~4Since then ~2it has been ~4me, Berta. ~1Every morning, ~3in all weathers, ~1behind your woodpile. ~3One gets ~4used to it. One gets ~2quite good."
+   ],
+   "words": {
+    "met_text": "There is a voice in the waterfall, a man's, and rather hoarse, and there is no man. It comes down with the river from somewhere far up the bank, and the rock behind the curtain catches it, as a hand catches crumbs. Out here one gets a word of it now and then, and a cough. The water has the rest. But one can wade about in there up to the knee, and behind the curtain it is even dry; and when you take a step towards it there is one word more, and when you take one to the side, one fewer. Somewhere there, at the foot of the fall or in behind it, must be the place where none is missing. One would only have to stand still in it.",
+    "turns1": "Then he coughs, and walks up and down, and takes a run at it. Now the place has moved.",
+    "turns2": "For a time there is only water. That was the hard part, you think; and then he says, much lower, that it was not. The place has moved again.",
+    "ask_text": "So that is how it is. He threw a stone in the dark at a cock that had woken him at four, and hit it, and it was the only one that she had. And so that she should not notice, a grown man has stood behind a woodpile every morning at four, for eleven years, and has done it himself. Now he is waiting up there, and blowing his nose. Where all of his words come out, all of yours go in. In a crack beside you stands a cup, with a little soup dried on to the bottom of it. Somebody seems to have followed him out here with it, once.",
+    "one": "\"Tell her,\" you say into the rock",
+    "other": "Crow"
+   },
+   "ends": {
+    "one": {
+     "title": "The second morning",
+     "text": "He goes. You have it from a pedlar who was in the kitchen at the time, to sell her a comb. He said the whole of it, on the threshold, with his hat in both hands, and Berta went on stirring. \"I know,\" she said. \"Since the second morning. A cock doesn't cough.\" He had to hold on to the doorpost. \"And you never said?\" \"For eleven years somebody gets up for me at four,\" said Berta. \"What should I have said? *Stop*?\" And then she asked him who he thought had been putting hot soup out on that woodpile. He had thought that it was for the cock.",
+     "win": {"item": "woodpile_cup", "count": 1, "boon": "true_answer", "boon_days": 6},
+     "echo": "You say something into the rock, to see. \"I know,\" says the rock. \"Since the second morning.\"",
+     "after": "Behind the waterfall there is a place where one gets an answer. It says, \"I know.\" People come out from there with red eyes and a much better colour.",
+     "heard": "Nobody crows at Berta's any more, and so this whole side of the valley oversleeps. *He* sleeps till seven now, and she won't have him woken. She goes round the house on tiptoe. Berta! You could hear that woman put down a spoon."
+    },
+    "other": {
+     "title": "At four",
+     "text": "You have never done it before, and you do it with all your heart. It goes up through the rock. Up there it is so quiet that one hears the water again. Then he answers. It is magnificent. It begins low, and breaks in the middle, where an old one breaks, and it has eleven winters in it. From a farm across the valley comes a third. Behind the hill there is a fourth, a little late. And not one of them, you could swear, is a cock. \"And I'd thought that I was the only one,\" says the voice, quite whole, quite near, and blows its nose. He goes home with a light step, and early to bed. He has to be up at four.",
+     "win": {"item": "woodpile_cup", "count": 1, "boon": "light_feet", "boon_days": 6},
+     "echo": "Water. And then, up on the bank, somebody clears his throat, and thinks better of it.",
+     "after": "Behind the waterfall the river says nothing but river. But now and then, towards noon, somebody up on the bank crows, for practice, and from across the valley he is told what he might do better.",
+     "heard": "There's not one cock left on our side of the valley, my husband says. The fox has had them all, years ago. I said, what nonsense, I hear ours every morning! And he looks at me, and he's got *such* a cold, and goes out to see to the fence."
+    }
+   }
+  },
+  {
+   "said": "People say that there is a number behind the waterfall, and that when they were children it was smaller.",
+   "stays": "prints",
+   "sentences": [
+    "~2Three hundred and ~1seventy-eight million ~4and eleven. ~3Three hundred and seventy-eight million ~4and twelve. ~3And I'm ~1not looking.",
+    "~4Three hundred and ~3seventy-eight million ~2and nineteen. ~1Ulle ~4always hides ~2in the baker's flour chest. ~1I'm not supposed ~3to know.",
+    "~2Three hundred and seventy-eight million ~4and twenty-seven. ~3They have all ~1gone in ~2to supper, ~4I think. ~1But nobody has said ~3that it's ~4over."
+   ],
+   "words": {
+    "met_text": "There is a voice in the waterfall, a child's, and there is no child. It comes down with the river from somewhere up the bank, and the rock behind the curtain catches it, as a hand catches crumbs. It is in no trouble; it is only very busy. Out here one gets a word of it now and then, and the water has the rest. But one can wade about in there up to the knee, and behind the curtain it is even dry; and when you take a step towards it there is one word more, and when you take one to the side, one fewer. Somewhere there, at the foot of the fall or in behind it, must be the place where none is missing. One would only have to stand still in it.",
+    "turns1": "It takes a breath, and goes on to the next one. Now the place has moved.",
+    "turns2": "It loses its place, says a word that it has from its father, and finds it again. The place has moved again.",
+    "more1": "It pays to take a step while it is counting. Where there are more words in it, one is nearer; where there are fewer, one has gone wrong.",
+    "all_said": "That was all of it, and none of it was missing. It is listening now, one can tell. One could say something back, into the rock.",
+    "ask_text": "It is a girl of eight or nine, very strict with herself, with her face against something and both hands over her eyes; one hears that in the words. There is nobody up there. There is an old stump by the river where they used to count, and sixty years of grass round it. She who stood at it keeps a shop in the town, and has a bad hip. But she had shut her eyes and given her word, and the rock took it down; and in sixty years nobody has thought of telling the *rock*. Where all of its words come out, all of yours go in.",
+    "one": "\"Here I am,\" you say. \"You've found me.\"",
+    "other": "\"It's over,\" you say. \"They're all home.\""
+   },
+   "ends": {
+    "one": {
+     "title": "That's one",
+     "text": "For the length of one breath there is no number. Then somebody shrieks with joy, and small bare feet run past you and out through the curtain; you see the prints come on the wet stones, one after another, and nobody in them. That is one! There are the others still to find, and she finds them. In the town that evening an old man is sitting at table when something taps him on the shoulder, and he lays down his spoon and says, \"Oh, *bother*.\" The priest has it in the middle of a sentence. Ulle, who is seventy, and a master baker, is fetched out of the flour chest by his wife. He had only wanted to see, he says, whether he still fitted in.",
+     "win": {"item": "flour_button", "count": 1, "boon": "light_feet", "boon_days": 6},
+     "echo": "Somebody laughs, quite near. Then small feet run off to hide. It seems to be your turn to count.",
+     "after": "Behind the waterfall there is a place where somebody laughs if one stands quite still. Small wet prints lead out from it over the stones, and they never dry before evening.",
+     "heard": "My father is seventy-one. Yesterday he gets up from the table, as red as anything, and says that he's been caught. By whom? He won't say. But he's *whistling*. And today he wants to know from everybody he meets who's It."
+    },
+    "other": {
+     "title": "All of them home",
+     "stays": "strokes",
+     "text": "It stops. One hears how hard that is, in the middle of a number. \"Did they all get home?\" \"All of them,\" you say, and as far as you know it is true: the smith, the priest, the two from the mill; and Ulle has the bakery now. \"Did I win?\" You say that as long as there has been this game nobody has ever counted so far. The rock thinks about that. Then she takes her hands from her eyes. One cannot hear such a thing, but it grows lighter in there, as it does in a room when somebody wakes up in it. \"It's got late,\" she says. And after that there is only water, and it sounds like a great deal of water that has been let off something.",
+     "win": {"item": "flour_button", "count": 1, "boon": "clear_head", "boon_days": 6},
+     "echo": "Water. It is only water, and it takes its time.",
+     "after": "Behind the waterfall the river says nothing but river. In the rock somebody has scratched a very long number, and under it a line, as one does under a sum.",
+     "heard": "The old woman at the shop has slept till noon! For the first time in sixty years, she says. She's always lain there and moved her lips, and never knew what it was. And this morning she couldn't for the life of her think what comes after twenty-seven."
+    }
+   }
+  }
+ ],
+ "items": {
+  "fall_nosegay": {
+   "name": "a nosegay that came over a waterfall",
+   "desc": "It is rather flat. He would have wanted it back if he had noticed. He has not noticed anything since.",
+   "value": 7
+  },
+  "woodpile_cup": {
+   "name": "a soup cup from behind a woodpile",
+   "desc": "For eleven years it was full at four and empty at five, and each of them thought that the other one did not know.",
+   "value": 8
+  },
+  "flour_button": {
+   "name": "a small button, white with flour",
+   "desc": "It lay at the bottom of a flour chest. Somebody once sat in there for a very long time and did not sneeze.",
+   "value": 6
+  }
+ }
+}

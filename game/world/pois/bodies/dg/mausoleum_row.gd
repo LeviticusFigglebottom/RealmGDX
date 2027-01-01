@@ -5,6 +5,7 @@ extends RefCounted
 ## entered: shelves for the dead, the chest of stone in the middle. By seed three or four to a side, which are open, which have
 ## lost their roof. Robbed: that lid lies on the floor. Tended: lamps lit along the street.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 const LANE := 2.0               # half the street
@@ -108,6 +109,7 @@ static func _tomb(c: PoiCanvas, at: Vector2, s: float, w: float, dp: float, hv: 
 		else:
 			_roof(c, x0, z0, x1, z1, hv + 0.25, kind, s)
 		_door(c, fx, at.y, s, ajar)
+		c.hook("gate", Vector3(fx, 0.25, at.y), -s * PI * 0.5)       # its front, on the sill (the moment of the row goes from gate to gate)
 		if is_open:
 			_chamber(c, x0, z0, x1, z1, hv, at.y, s, robbed)
 		# The name over the door.
@@ -298,17 +300,9 @@ static func _steep(c: PoiCanvas, tended: bool) -> void:
 	_table(c, tended)
 
 
-## A dressed yew, black and narrow, in half-metre clumps.
+## The dark tree of the dead, whatever that is in the land.
 static func _tree(c: PoiCanvas, x: float, z: float, hv: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	c.fill("bark", i - 1, g - 3, k - 1, i, g + 7, k)
-	var n := int(hv)
-	for t in n:                                             # clumps a metre high, widest a third of the way up
-		var u := float(t) / float(n)
-		var r := [5, 6, 6, 5, 4, 4, 3, 2, 1][mini(int(u * 9.0), 8)] as int
-		c.fill_id(c.shade("leaf", t / 3, i), i - r, g + 4 + t * 8, k - r, i + r - 1, g + 11 + t * 8, k + r - 1)
+	Green.put(c, "dark", x, z, hv)
 	c.take(x, z, 0.8, 0.8)
 
 

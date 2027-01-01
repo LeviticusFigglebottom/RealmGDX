@@ -8,6 +8,8 @@ extends SceneTree
 ##   PI3  trees, shrubs, stones: none in water, in a house, in the air or buried, no bough through a house's wall
 ##   PI4  from country number 3 on: no burnt stand, field of the slain or dead tree by a settlement (nature_places.json `far_from_homes`); in
 ##        the journeys before it they are named, not judged
+##   PI6  the heaps of leaves under a tree lie in its lee, and what PI1 and PI2 ask of a plant holds for them; an old journey has none
+##   PI7  along the walls of a country's houses weeds come up
 ##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|burnt|crown|water|bodies]
 ## plant=wade: the carpet asks nothing of the water, as before; plant=crown: the houses
 ## are 5 m wider than they are; plant=water: every water stands 1.5 m higher. plant=bodies: the cells are not gone over.
@@ -18,7 +20,9 @@ const Lib := preload("res://tests/saves/home_land_lib.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const WALL_M := 3.2                   # so high a house's wall is certain
-const BED := ["pebbles", "shells", "flints"]      # these lie on the bed
+const WALL := ["nettle", "dock", "foxglove", "ivy"]
+var n_wall := 0
+const BED := ["pebbles", "shells", "flints", "bank_stones", "bank_roots"]      # these lie on the bed (the last two at a stream's waterline, half under)
 const RINGS := ["near", "mid", "far"]
 
 var fails := 0
@@ -146,11 +150,14 @@ func _run() -> void:
 		_ok(n_small > 50000 and _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water") == 0, "PI1 of the small plants none is drowned, none of dry ground stands in water")
 		_ok(_count(bad, "small in a house") + _count(bad, "leaves off the water") + _count(bad, "small on a road") == 0, "PI2 none grows in a house, on a trodden road, and lilies lie on the water")
 		_ok(_count(bad, "small off the ground") * 100000 <= n_small, "PI2 not one in a hundred thousand stands off its ground: %d" % _count(bad, "small off the ground"))
+		_ok((n_wall > 200) == (d.country_rev >= 3), "PI7 nettles, docks and what else grows at a wall stand along the houses' walls, in an old journey not: %d" % n_wall)
 	if _num("home", 1) == 1:
 		_ok(_count(bad, "home, inside a body") + _count(bad, "home, in water") == 0, "PI5 in Belorgard none grows inside anything solid or under water")
 	_ok(["big in water", "big in a house", "big in the air", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house or in the air, no bough in a wall")
 	# (On a step of a metre a bush or two stands with its foot in the bank. It has a body, so the journeys that have it keep it.)
 	_ok(_count(bad, "big buried") * 10000 <= n_big, "PI3 not one in ten thousand of them stands in a bank to its knees: %d" % _count(bad, "big buried"))
+	if _num("small", 1) == 1:
+		_ok((n_heaps > 200) == (d.country_rev >= 3) and (n_heaps == 0) == (d.country_rev < 3) and _count(bad, "leaves out of the lee") == 0, "PI6 fallen leaves lie in heaps in the lee of a tree, in an old journey nowhere: %d" % n_heaps)
 	if d.country_rev >= 3:
 		_ok(_count(bad, "dead ground by a home") == 0, "PI4 no burnt stand, no field of the slain by a settlement")
 	if _num("small", 1) == 1 and args.all(func(a: String) -> bool: return not a.begins_with("plant=")):
@@ -197,6 +204,8 @@ func _home(lv: LivingValley, carpet: GroundCarpet, bad: Dictionary) -> int:
 						var top := f.water_level
 						if not d.bel_reach.is_empty():
 							top = maxf(top, RegionPager.Water.reach_top(d, f, floori((at.x - f.x0) * 2.0), floori((at.z - f.z0) * 2.0)))
+						if f.land_rev >= VoxelTerrainField.SPRAY_REV and at.z > -184.0 and at.z < -174.0 and absf(at.x + 84.75) < 14.0:
+							top = maxf(top, 10.95)                       # the sheet above the falls
 						if top - at.y > 0.075:
 							wet += 1
 							var over := float(_high[kind]) * buf[o + 5] - (top - at.y)
@@ -336,10 +345,24 @@ func _big(rg: RegionPager, f: RegionPageField, pid: Vector2i, br: Rect2, houses:
 	return n
 
 
+var n_heaps := 0                      # drifts of leaves
+
+
+## The heaps of fallen leaves of one cell, of a tree at `at`: each near it, and none upwind.
+func _heaps(buf: PackedFloat32Array, at: Vector2, bad: Dictionary) -> int:
+	for o in range(0, buf.size(), 16):
+		var off := Vector2(buf[o + 3], buf[o + 11]) - at
+		if off.length() > GroundCarpet.LEAF_M or cos(off.angle() - 0.6) < cos(1.3 + 0.46):
+			_add(bad, "leaves out of the lee", "leaf_drift", Vector3(buf[o + 3], buf[o + 7], buf[o + 11]), off.length())
+	return floori(buf.size() / 16.0)
+
+
 func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2, houses: Array, bad: Dictionary, seen: Dictionary) -> int:
 	var n := 0
 	var n_wet := 0
 	var lies := 0
+	for h0: Dictionary in carpet._habitats.values():          # as if a tree that sheds stood in each cell, in every land
+		h0["leaves"] = 1.0
 	var c0 := Vector2i((pr.position / GroundCarpet.CELL).round())
 	var m := int(round(pr.size.x / GroundCarpet.CELL))
 	for j in m:
@@ -352,7 +375,8 @@ func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2
 			if not wet and by_house.is_empty() and posmod(c.x * 7 + c.y * 13, 16) != 0:
 				continue
 			for ring: String in RINGS:
-				var got := carpet.cell_plants(ring, c, f, false, 1.0)
+				var got := carpet.cell_plants(ring, c, f, false, 1.0, PackedVector3Array([Vector3(mid.x, mid.y, 1.0)]) if ring == "near" else PackedVector3Array())
+				n_heaps += _heaps(got.get("leaf_drift", PackedFloat32Array()), mid, bad)
 				for kind: String in got:
 					if kind.begins_with("fly_") or kind == GroundCarpet.SHAFT:
 						continue
@@ -384,6 +408,8 @@ func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2
 						for h: Array in by_house:
 							if (h[0] as Rect2).has_point(Vector2(at.x, at.z)):
 								_add(bad, "small in a house", kind, at, sy)
+							elif kind in WALL and (h[0] as Rect2).grow(1.2).has_point(Vector2(at.x, at.z)):
+								n_wall += 1
 	print("     %d small plants stand in water, %d lie on it" % [n_wet, lies])
 	return n
 

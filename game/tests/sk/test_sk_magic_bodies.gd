@@ -355,6 +355,10 @@ func _run() -> void:
 	await _until(func() -> bool: return not v.combat_encounters.is_player_in_combat(slot), 12.0)
 	var r0 := br.standing("rune")
 	var w1 := br.standing("ward")
+	if ValleyOrientation.is_asking(v):             # a word of the first evening over the crag: read and put away, as a player must before F9
+		await J.press(self, &"ui_cancel")
+		await J.frames(self, 20)
+	print("INFO before the save: a page open %s, asked %s, a fight %s" % [v._is_any_modal_open(), ValleyOrientation.is_asking(v), v.combat_encounters.is_player_in_combat(slot)])
 	await J.press(self, &"quick_save")
 	await J.frames(self, 30)
 	br._runes.clear()

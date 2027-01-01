@@ -370,8 +370,10 @@ func tick(dt: float) -> void:
 		story().fresh()
 		_wire_line(l)
 		l.settle_old(slot)
-		_offer_stable(l.fact(slot, "watch") > 0 and l.fact(slot, "crag") > 0)
 	_apply_journey_road(l)
+	_word_for_the_barrow()
+	if _well_s > 0.0 and not bool(host.call(&"_is_any_modal_open")):
+		_well_s -= dt
 	_poll_facts()
 	var vm := visible_minute(host)
 	if vm != _objective_min:              # the aim's words follow the hour, in the journal too
@@ -381,6 +383,7 @@ func tick(dt: float) -> void:
 		if l.see_the_week(slot, vm, on_the_way(l)):
 			_log("week", "sergeant")
 	_quiet_card()
+	_behind_talk()
 	_tick_loan(l)
 	_tick_teach()
 	_tick_talks(l)
@@ -502,8 +505,9 @@ func place_duty(place: Dictionary) -> String:
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
+## (Not for a life taken over that begins in its own morning: somebody of it says all this, ValleyOwnLife. The journal keeps the words.)
 func way_offer() -> Dictionary:
-	return {} if _way_told else way_words()
+	return {} if _way_told or ValleyOwnLife.begins(host) else way_words()
 
 
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
@@ -532,7 +536,7 @@ func way_words() -> Dictionary:
 		if t.begins_with("quest."):
 			return ScreenWords.w(t)
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
-			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
+			.replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
 	return {"title": fill.call(String(w.get("title", ""))), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": fill.call(String(w.get("act", ""))),
 		"told_hint": fill.call(String(w.get("hint", "")))}
 
@@ -674,18 +678,74 @@ func mounts() -> Object:
 	return _mounts
 
 
-func _offer_stable(on: bool, p_slot: int = -1) -> void:
-	var m := mounts()
-	if m != null and m.has_method(&"set_quest_offer"):
-		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
-
-
-## A journey that had cleared the crag on the older road was promised the mare for it: Maud keeps the promise.
+## He asks Maud how a stranger might earn the mare (her talk; the stable's card has no such row). Who looks for the boy gets her on loan
+## until he is home, as she offered; who has rid her of the crag's men without that has earned her. Else she says what it takes.
 func _on_quest_offer_taken(p_slot: int, horse_id: String) -> void:
 	var l := line()
-	if p_slot == slot and l != null and l.fact(slot, "watch") > 0 and l.fact(slot, "crag") > 0:
+	if p_slot != slot or l == null or not l.has_slot(slot):
+		return
+	if l.is_open(slot) and WilkinLine.taken_up(l.facts(slot)) and not WilkinLine.is_up(l.facts(slot)):
+		_fact("maud")
+		talk_act(slot, &"lend", ValleyMounts.MASTER_KEY)
+	elif l.fact(slot, "crag") > 0 or _crag_down() == CRAG_OUTLAWS.size():
 		mounts().call(&"grant_horse", p_slot, horse_id, "earned")
-		_offer_stable(false)
+
+
+## The card at the king of Hollowbone's fall asks where he goes from there: the line's own aim, while the line has one for him.
+func _word_for_the_barrow() -> void:
+	var w: Variant = host.get(&"world")
+	var b: Variant = (w as Object).get(&"barrow") if w is Object else null
+	if b is Object and &"next_word" in (b as Object) and not ((b as Object).get(&"next_word") as Callable).is_valid():
+		(b as Object).set(&"next_word", next_word)
+
+
+func next_word(p_slot: int) -> String:
+	var l := line()
+	if l == null or not l.is_open(p_slot) or not (WilkinLine.taken_up(l.facts(p_slot)) or l.fact(p_slot, "sent") > 0):
+		return ""
+	return l.aim(p_slot, posmod(visible_minute(host), 1440))
+
+
+## How many of the crag's three are dead.
+func _crag_down() -> int:
+	var ce := _encounters()
+	return 0 if ce == null else CRAG_OUTLAWS.filter(func(id: String) -> bool:
+		var t: Dictionary = ce.call(&"get_target_status", id)
+		return not t.is_empty() and not bool(t.get("alive", true))).size()
+
+
+# ------------------------------------------------------------------ badly hurt
+
+const HURT_BELOW := 0.35               # the character page says "badly hurt" from here ...
+const HURT_UNTIL := 0.6                # ... and he is sent on again from here
+const HURT_SCENES: Array[String] = ["wilkin_hurt_maud", "wilkin_hurt_torwald"]
+const TORWALD := "torwald_reed"
+const WELL_S := 8.0                    # so long the aim's place says that he is well again, once nothing covers it
+var _hurt := false
+var _well_s := 0.0
+
+
+## Is he too badly hurt to be sent on to the crag or into the barrow? Not in a fight, and not below the ground: there he sees to himself.
+func badly_hurt() -> bool:
+	return _hurt
+
+
+func _see_hurt(l: OrientationLine) -> void:
+	var pa := host.get(&"player_actor") as RigActor
+	if pa == null or not pa.is_inside_tree():
+		_hurt = false
+		return
+	var share := pa.hp / maxf(1.0, pa.max_hp)
+	var was := _hurt
+	_hurt = l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
+		and ValleyWorld.dungeon_slot_at(pa.global_position) < 0 and (_hurt or not bool(host.call(&"is_in_fight")))   # theme-lint: ok (ids of the line's steps)
+	_well_s = 0.0 if _hurt else WELL_S if was and share >= HURT_UNTIL else _well_s
+
+
+## Who binds wounds in this town: "Matron Edyth", or whoever has come after her; "" when nobody has.
+func healer() -> String:
+	var n := ValleyNeeds.of(host)
+	return "" if n == null or n.healer_gone() else String(n.home_names()["healer"])
 
 
 # ------------------------------------------------------------------ events
@@ -739,6 +799,7 @@ func _poll_facts() -> void:
 					_fact("gorm")
 		if down == CRAG_OUTLAWS.size():
 			_fact("crag")
+	_see_hurt(l)
 
 
 ## Did the hero kill Marta, and did anybody know him?
@@ -908,6 +969,7 @@ static func in_the_flagon(valley: Node) -> bool:
 # his hand ("quest.wilkin.lesson.do_<n>"), Ser Aldric says the rest.
 var _teach := 0                         # 0 none, 1 block, 2 out from under, 3 strike back
 var _card_due := false
+var _bout_due := false                  # asked for: it begins when the talk is shut
 var _teach_due := false                 # asked for: it begins when the talk is shut
 var _rolled := false
 var _swung := false
@@ -946,6 +1008,9 @@ func _tick_teach() -> void:
 			_teach_stage(1)
 		else:
 			_yard_arms(false)
+	if _bout_due and not bool(host.call(&"_is_any_modal_open")):
+		_bout_due = false
+		_toast(String(ce.start_sparring_duel().get("notice", "")))
 	if _teach <= 0:
 		return
 	var at := ce.duelist_at()
@@ -1001,12 +1066,11 @@ func _tick_talks(l: OrientationLine) -> void:
 	var ts := scenes()
 	if ts == null or _poll_n % POLL_FRAMES != 0:
 		return
-	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l), LineT.ALDRIC, "wilkin_aldric_course")
-	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	_kept_rows(l)
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
 		return
-	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC])
+	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC, ValleyMounts.MASTER_KEY, TORWALD])
 	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric" and (is_asking(host) or not bool(host.call(&"_is_any_modal_open"))):
 		story().overtaken(["wilkin_aldric"])        # his first words are the whole of it, however the talk ends
 	var f := l.facts(slot)
@@ -1017,14 +1081,27 @@ func _tick_talks(l: OrientationLine) -> void:
 		story().overtaken(["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"])
 	if WilkinLine.has(f, "sent"):
 		story().overtaken([ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"])
+	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
+		ts.call(&"begin", slot, ASKS)
+
+
+## The rows of the line that stand with people beside their scenes, as its facts have them now.
+func _kept_rows(l: OrientationLine) -> void:
+	var ts := scenes()
+	if ts == null:
+		return
+	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
+	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	if not l.is_open(slot):
+		return
+	var f := l.facts(slot)
 	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
 	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
 	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
 	_keep(ts, "wilkin_asked", may_ask and not l.is_resident(slot), LineT.MARTA, "wilkin_marta_watching")
 	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
 	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
-	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
-		ts.call(&"begin", slot, ASKS)
 
 
 func guided(l: OrientationLine) -> bool:
@@ -1035,6 +1112,12 @@ func guided(l: OrientationLine) -> bool:
 func _axe_row(l: OrientationLine) -> bool:
 	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC) \
 		and not aldric_in()
+
+
+## He stands in his yard and may be asked for a bout: a row of his talk, and not what the key does beside him.
+func _bout_row() -> bool:
+	var ce := _encounters() as ValleyCombatEncounters
+	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0 and not aldric_in()
 
 
 ## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.
@@ -1068,6 +1151,8 @@ func _heard_from(scene: String, answered := false) -> void:
 		_fact("met")
 	elif scene == "wilkin_aldric":
 		_fact("aldric")
+	elif scene in HURT_SCENES:
+		_fact("hurt_told")                                # one of them says it, once
 	elif not answered:
 		return
 	elif scene == "wilkin_home_marta" or scene == "wilkin_fire" and line().is_gone(LineT.MARTA) and line().fact(slot, "sent") > 0:
@@ -1085,6 +1170,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		f = {}
 	match String(name):
 		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
+		"leads": return not closed                                 # TalkScenes: the line goes before every other matter and never waits
 		"over": return closed or WilkinLine.over(f)
 		"howe_here": return l != null and l.howe_site() != ""
 		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
@@ -1094,6 +1180,8 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"guard_dead": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).guard_dead(host)
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
 		"late": return WilkinLine.is_late(visible_minute(host))
+		"badly_hurt": return _hurt and not closed
+		"healer": return healer() if healer() != "" else WilkinLine.words("name_healer")
 		"guided": return l != null and guided(l)
 		"aldric_in": return aldric_in()
 		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
@@ -1136,6 +1224,8 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_fact("no")
 		"lesson":
 			_teach_due = true
+		"bout":
+			_bout_due = true
 		"course":
 			take_course(true)
 		"lend":
@@ -1156,6 +1246,7 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_card_due = true                # Maud's card, when the talk is shut
 		_:
 			_fact(String(name))
+	_kept_rows(l)                               # her next rows come with this very answer: none he has just settled
 	return {"ok": true, "to": "", "says": []}
 
 
@@ -1224,7 +1315,23 @@ func goal_line() -> String:
 		return _resolve_tokens(WilkinLine.words("lesson.do_%d" % _teach))
 	if l.in_course(slot) and _in_the_yard(l):
 		return LineT.lesson_text(l.next_lesson(slot), "label", l.flavour(slot))
-	return _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+	if _hurt:
+		var h := healer()
+		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
+	if l.current_step_id(slot) in WilkinLine.EVENING and _before_the_door():
+		return WilkinLine.words("aim.flagon_door")
+	var aim := _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+	return WilkinLine.words("aim.well", {"aim": aim}) if _well_s > 0.0 and aim != "" else aim
+
+
+const DOOR_M := 7.0
+
+## He stands before the Flagon's open door: the mark is at it, and nothing else would tell him to walk in.
+func _before_the_door() -> bool:
+	var fd := FlagonDoor.of(host)
+	var pa := host.get(&"player_actor") as Node3D
+	var d: Variant = fd.entry().get("door")
+	return pa != null and d is Vector3 and fd.own_hall() and not _in_the_hall() and pa.global_position.distance_to(d) <= DOOR_M
 
 
 func _in_the_hall() -> bool:
@@ -1273,7 +1380,7 @@ func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
 	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
-		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
 
 
 ## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.
@@ -1333,8 +1440,24 @@ func _wire_ui() -> void:
 			var hud: Variant = host.get(&"hud") if is_instance_valid(host) else null
 			return String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else "")
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
+		(js as Object).set(&"came_on", func() -> int:
+			var first := ValleyFirstHour.of(host).start_min if host is LivingValley else -1
+			return first / 1440 if first >= 0 else -1)
+		(js as Object).set(&"place_known", _journal_knows)
 		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
+
+
+## The place where he is, or one whose ground he has seen.
+func _journal_knows(sid: int) -> bool:
+	var s: Variant = host.get(&"session") if is_instance_valid(host) else null
+	var w: Variant = host.get(&"world") if is_instance_valid(host) else null
+	if not (s is Object) or sid == int((s as Object).get(&"active_settlement_id")) or not (w is ValleyWorld):
+		return true
+	for h: Dictionary in (w as ValleyWorld).hamlet_places:
+		if int(h["settlement_id"]) == sid:
+			return MapKnowledge.of(s).is_revealed(int(host.get(&"local_slot")), (h["pos"] as Vector2).x, (h["pos"] as Vector2).y)
+	return false
 
 
 ## True for a step of the guided road that was set aside and never walked: the journal does not call it settled.
@@ -1413,6 +1536,20 @@ static func is_asking(valley: Node) -> bool:
 	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
 
 
+## A card to read or a question of the road's stands aside while somebody speaks with him, and comes back after.
+func _behind_talk() -> void:
+	if not is_asking(host):
+		return
+	var out_there := host.get_node_or_null(SettlementTalk.NODE_NAME) as SettlementTalk      # (the villages' people too, not only the town's)
+	var talk := ValleyTalk.of(host).is_open() or (out_there != null and out_there.is_open())
+	if talk:
+		_pop_s = 0.0                    # (a pop-up nobody can see does not run down meanwhile)
+	var layer := _choice.get_parent() as CanvasLayer
+	if layer.visible == talk:
+		layer.visible = not talk
+		_choice.set_process_input(not talk)
+
+
 func _on_road_choice(_id: String) -> void:
 	if not _choice.has_meta(&"pop"):
 		_way_told = true
@@ -1447,4 +1584,4 @@ func _yard_arms(lend: bool) -> void:
 
 func _on_line_finished(p_slot: int, _how: String) -> void:
 	if p_slot == slot:
-		_offer_stable(false)
+		_hurt = false

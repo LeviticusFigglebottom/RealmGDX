@@ -556,6 +556,10 @@ static var planted_goes_free := false      # op_lint: static ok, tests only: he 
 static func taken_plan(lv: LivingValley, by: Object, plan: Dictionary) -> Dictionary:
 	var lw := ValleyLaw.of(lv.session)
 	var r := lv.town_fighters().row_by(by) if by != null and lv.town_fighters() != null else {}
+	if r.is_empty() and by != null:
+		r = lv.land_fighters().row_by(by)              # cloud U: the watch of a town of the country, or the neighbours of a hamlet
+	if r.is_empty() and by != null:
+		r = lv.road_fighters().row_by(by)              # cloud U: a patrol on the road
 	if lw == null or r.is_empty() or planted_goes_free or lw.serving(lv.local_slot):
 		return plan
 	lw.sync_warrant(lv.local_slot)

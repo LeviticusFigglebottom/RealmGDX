@@ -19,6 +19,7 @@ extends RefCounted
 ## Every stop is logged with the clock, the place, the prompt, what was pressed, and what changed.
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const ZF := preload("res://tests/z/test_z_belorgard_fit.gd")      # side_answers: the systems that read E themselves
 const RUN_MPS := 7.0
@@ -346,6 +347,8 @@ func card() -> Control:
 
 
 func card_open() -> bool:
+	if StallHand.is_open(v):
+		return true
 	var c := card()
 	return c != null and bool(c.call(&"is_open"))
 
@@ -354,6 +357,10 @@ func card_open() -> bool:
 func read_card() -> Dictionary:
 	if not card_open():
 		return {}
+	if StallHand.is_open(v):
+		var s := StallHand.spec(v)
+		return {"title": s["title"], "body": s["body"], "notice": "", "choices": (s["choices"] as Array).map(func(r: Dictionary) -> Dictionary:
+			return {"id": String(r["id"]), "text": String(r["text"]), "on": bool(r.get("enabled", true)), "hint": String(r.get("hint", ""))})}
 	var c := card()
 	var spec: Dictionary = c.get(&"_spec")
 	var ch: Array = []
@@ -422,6 +429,8 @@ func click_choice(want: Array) -> String:
 
 
 func _press_on(c: Control, id: String) -> bool:
+	if StallHand.is_open(v):
+		return StallHand.press(v, id)
 	if c == null:
 		return false
 	for i in 16:
@@ -430,6 +439,7 @@ func _press_on(c: Control, id: String) -> bool:
 			if b.disabled:
 				return false
 			b.pressed.emit()
+			LJ.through_counter(v)
 			return true
 	return false
 

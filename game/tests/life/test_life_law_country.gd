@@ -15,6 +15,7 @@ extends SceneTree
 ##   LC5  paid: the purse is lighter by the fine, the sheet is clean and the warrant closed
 ##   in the town:
 ##   LC6  the next theft is charged there; F5 and F9 keep the sheet, the place and the warrant
+##   LC3w the theft's row says beforehand whether the seller will see it
 ##   LC7  going quietly is a cell by the town's own lock-up; its card names the town
 ##   LC8  F5 and F9 in the cell keep the sentence and the place; sat out, he is let out there
 ##   LC9  another theft; the court is a row on the card of the town's own court house; a plea is heard and closes the sheet
@@ -78,12 +79,22 @@ func _steal(rec: Dictionary, skip := {}) -> bool:
 	for row: Array in rows.slice(0, 6):
 		var pt2: Dictionary = row[1]
 		await c.walk_and_press(pt2["pos"], 1.0)
+		if c.D.LJ.StallHand.is_open(v):             # the window's Steal asks first: what it says there is what will happen
+			(c.D.LJ.StallHand.window(v).find_child("Also_steal", true, false) as Button).pressed.emit()
+			await c.D.frames(3)
+		var row_b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", "steal") as Button if svc.is_card_open() else null
+		var row_says := row_b.text if row_b != null else ""
 		if svc.is_card_open() and await c.D.click("steal"):
+			var told: Dictionary = (v.session.deeds.log as Array).back() if not (v.session.deeds.log as Array).is_empty() else {}
+			var under := row_says.contains("under")
+			var knows: bool = not (v.session.deeds.store.info_row(int(told.get("victim", 0)), int(told.get("event", 0))) as Dictionary).is_empty()
+			c.gate("LC3w", row_says != "" and under == knows, "the row said beforehand whether the seller would see it", "'%s', the seller knows %s" % [row_says, str(knows)])
 			skip[pt2["id"]] = true
 			last_theft = "stall %s, %d near" % [pt2["id"], int(row[0])]
 			return v.session.deeds.next_seq() != seq0 or (v.session.deeds.log as Array).size() != n0
 		if c.tl().card_open():
 			await c.D.click("leave")
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 	for b: Dictionary in c.tl().businesses(v):
 		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]) or skip.has(b["bid"]):
@@ -125,7 +136,19 @@ func _arrested(limit_s := 160.0) -> bool:
 		if i == int(limit_s):
 			ValleyLawLife.pass_minutes(c.v, 61)
 		await c.seconds(0.5)
+	_where_the_watch_is()
 	return false
+
+
+## Why nobody came: whom the warrant names, where he is and what he does.
+func _where_the_watch_is() -> void:
+	var pr: Object = c.v._deeds_presenter()
+	var g: Dictionary = c.v.session.deeds.arrest_goal(_slot())
+	var a: Object = pr._body_of(String(g.get("guard_key", "")))
+	var me: Vector3 = c.v.player_actor.global_position
+	var we := WeWeatherLife.on(c.v)
+	print("    WATCH %s; body %s; he at %s; law holds %s; fight %s; card %s; sight %.2f; pursuit %s, %d of %s, lost over %s; charges %s" % [str(g), "none" if a == null else "%s, %.1f m, phase %s, pace %s" % [str(a.pos), me.distance_to(a.pos), str(a.phase), str(a.speed_now)],
+		str(me), str(c.law().holds_watch(_slot(), me, Vector3.INF)), str(pr._in_a_fight()), str(c.D.card_ids()), (we.eyes() if we != null else 1.0) * ValleyStealth.share(c.v), str(pr.pursuit.guard_key), pr.pursuit.path_i, str(pr.pursuit.path).left(200), str(pr.pursuit._lost_cause), str(c.law().charges_here(_slot()))])
 
 
 func _run() -> void:
@@ -274,6 +297,7 @@ func _keepers(rec: Dictionary) -> Array:
 		var good := StringName(String(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), rec)[0]))
 		var asked := v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec))
 		var sells: bool = Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
 			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10, "rounding": 10})

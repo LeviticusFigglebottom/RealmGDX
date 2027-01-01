@@ -1618,9 +1618,36 @@
    ]
   },
   {
+   "id": "dialogue.everyday",
+   "match": "dialogue/everyday.json",
+   "collections": []
+  },
+  {
    "id": "dialogue.quirk_hooks",
    "match": "dialogue/quirk_hooks.json",
    "collections": []
+  },
+  {
+   "id": "dialogue.talk_menu",
+   "match": "dialogue/talk_menu.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.talk_stakes",
+   "match": "dialogue/talk_stakes.json",
+   "collections": [
+    {
+     "path": "stakes",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "dialogue.topics",
@@ -2991,6 +3018,11 @@
    ]
   },
   {
+   "id": "themes.quests.matter_words",
+   "match": "themes/*/quests/matter_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.quests.nouns",
    "match": "themes/*/quests/nouns.json",
    "collections": [
@@ -3139,6 +3171,21 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.beast_fear",
+   "match": "surfacing/beast_fear.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.wild_dress",
+   "match": "themes/*/structures/wild_dress.json",
+   "collections": []
+  },
+  {
+   "id": "world.killing",
+   "match": "world/killing.json",
+   "collections": []
   },
   {
    "id": "world.roadside_vignettes",
@@ -3364,6 +3411,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "world.house_doors",
+   "match": "world/house_doors.json",
+   "collections": []
   },
   {
    "id": "world.settlement_people",
@@ -4052,6 +4104,16 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_den",
+   "match": "surfacing/road_den.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.word_given",
+   "match": "surfacing/word_given.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
    "collections": []
@@ -4064,6 +4126,17 @@
   {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.road_weather",
+   "match": "surfacing/road_weather.json",
    "collections": [
     {
      "path": "kinds",
@@ -4175,6 +4248,26 @@
      ]
     }
    ]
+  },
+  {
+   "id": "surfacing.place_voices",
+   "match": "surfacing/place_voices.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.place_kin",
+   "match": "surfacing/place_kin.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments_list",
+   "match": "surfacing/moments/_moments.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments",
+   "match": "surfacing/moments/*.json",
+   "collections": []
   },
   {
    "id": "surfacing.bodies",
@@ -4364,6 +4457,11 @@
    ]
   },
   {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_family",
    "match": "ai/valley_family.json",
    "collections": [
@@ -4386,6 +4484,21 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_holdings",
+   "match": "ai/valley_holdings.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_household",
+   "match": "ai/valley_household.json",
+   "collections": []
   },
   {
    "id": "ai.valley_weave",
@@ -4922,6 +5035,11 @@
    "collections": []
   },
   {
+   "id": "themes.lives.own_life",
+   "match": "themes/*/lives/own_life.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -5166,6 +5284,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.towns.stand",
+   "match": "themes/*/towns/stand.json",
+   "collections": []
   },
   {
    "id": "themes.towns.sizes",
@@ -5431,6 +5554,11 @@
   {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_day",
+   "match": "world/quarter_day.json",
    "collections": []
   },
   {

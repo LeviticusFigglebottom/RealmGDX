@@ -9,8 +9,10 @@ extends RefCounted
 ## The record of such a place has in rec["compounds"] a row {id: "seat", rect, rot, seat: <people>, serves: {rule: building id, ..},
 ## arms: [[Vector2, quarter turns], ..], gates: [[Vector2, dir], ..], walls: its own pieces, as in rec["walls"]}. Tests: test_seats; the data: tools/town_life/seats_lint.py.
 
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const TABLE := "lands/seats.json"
 const ID := "seat"
+const WARD := "castle"                 # theme-lint: ok (an id of the rules' compounds)
 const GREAT := ["capital", "metropolis", "city"]
 const SMALL := ["town", "village"]
 
@@ -79,8 +81,12 @@ static func on_bodies(r: Dictionary, culture: String) -> Dictionary:
 
 
 ## The seat as a compound {id, rule, items, uses}: what the plan has already of its houses is taken out of `work`, the rest is raised too.
-static func compound(r: Dictionary, culture: String, work: Array, small := false, tight := false) -> Dictionary:
+static func compound(r: Dictionary, culture: String, work: Array, small := false, tight := false, tower := "") -> Dictionary:
 	var rule: Dictionary = of(r, culture, small).duplicate()
+	if tower != "":
+		var spot := tower_spot(r, rule)
+		if spot.is_finite():
+			rule["props"] = (rule.get("props", []) as Array) + [[tower, spot.x, spot.y, 0]]
 	rule["district"] = r["seats"]["gather"]["at"]
 	rule["reliefs"] = r["seats"]["relief_m"]
 	rule["relief_m"] = float((rule["reliefs"] as Array)[-1])
@@ -120,7 +126,8 @@ static func drawn_in(r: Dictionary, rule: Dictionary) -> void:
 		for c: Vector2 in [h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
 			hold.append(Vector2(float(it[1]), float(it[2])) + c)
 	for pr: Array in rule.get("props", []):
-		for c2: Vector2 in [Vector2(2, 2), Vector2(-2, 2), Vector2(2, -2), Vector2(-2, -2)]:
+		var ph := TOWER_HALF + 1.6 if String(pr[0]).begins_with("great_") else 2.0
+		for c2: Vector2 in [Vector2(ph, ph), Vector2(-ph, ph), Vector2(ph, -ph), Vector2(-ph, -ph)]:
 			hold.append(Vector2(float(pr[1]), float(pr[2])) + c2)
 	for q2: Array in (rule.get("inner", {}) as Dictionary).get("ring", []):
 		var v := Vector2(float(q2[0]), float(q2[1]))
@@ -193,6 +200,149 @@ static func gather(r: Dictionary, districts: Array, design: RegionDesign, seat: 
 
 
 ## The walls of a ring as spans in the seat's own metres: [middle, outward, length, is a gate]. A gate stands in the middle of its edge.
+## The mound a great lord's ward stands on (number 5 on), by its town's rank: a village's hall stands on the village's ground, a capital's is
+## seen from the next valley. Its side falls MOUND_SIDE metres for every one it is high, before a gate MOUND_WAY.
+const MOUND := {"town": 2.0, "city": 3.0, "metropolis": 4.0, "capital": 4.5}
+## The tower that stands in such a ward, by people; a capital's is half as high again and more (its `_high`). Who builds none has his hall alone.
+const TOWERS := {"clanfolk": "great_round", "hearthfolk": "great_square", "forgefolk": "great_dark", "imperial": "great_pale",
+	"fjordfolk": "great_stave", "canopy_kin": "great_stave", "wellfolk": "great_slim"}      # theme-lint: ok (ids of peoples and forms)
+const TOWER_HALF := 3.5
+const MOUND_SIDE := 1.6
+const MOUND_WAY := 3.6
+const MOUND_RISE := 1.1                # ... and is no higher over its way's foot than so many times itself
+const WAY_MORE := 10.0                  # so much longer than its mound's height asks may a way up be
+const WAY_FLAT := 3.25                # before a gate the top lies level a little farther: as far as the gate's own floor is laid
+const MOUND_FLAT := 2.5                # so far outside the line of its wall the top still lies level
+
+
+## How high the mound is of a seat with this rule: none where it has no wall, or a house of its own outside it.
+static func mound_m(rule: Dictionary, tier: String) -> float:
+	var ring := PackedVector2Array()
+	for q: Array in rule.get("ring", []):
+		ring.append(Vector2(float(q[0]), float(q[1])))
+	if ring.size() < 3 or (rule["items"] as Array).any(func(it: Array) -> bool: return not Geometry2D.is_point_in_polygon(Vector2(float(it[1]), float(it[2])), ring)):
+		return 0.0
+	return float(MOUND.get(tier, 0.0))
+
+
+## The common castle ward of a city no realm is ruled from, told as a seat is: with the line of its wall, and its lord's tower.
+static func ward(r: Dictionary, cp: Dictionary, tower: String) -> Dictionary:
+	var rule: Dictionary = (cp["rule"] as Dictionary).duplicate()
+	var x := float(rule["half"][0]) - 2.0
+	var y := float(rule["half"][1]) - 2.0
+	rule["ring"] = [[-x, y], [x, y], [x, -y], [-x, -y]]
+	rule["gates"] = [0]
+	if tower != "":
+		var told := rule.merged({"items": (cp["items"] as Array).map(func(it: Array) -> Array: return [String(it[0]["type"]), it[1][1], it[1][2], it[1][3]])}, true)
+		var spot := tower_spot(r, told)
+		if spot.is_finite():
+			rule["props"] = (rule.get("props", []) as Array) + [[tower, spot.x, spot.y, 0]]
+	return rule
+
+
+## Which tower the lord of this town has: a city's and a capital's castle have one.
+static func tower_of(culture: String, tier: String) -> String:
+	if not TOWERS.has(culture) or float(MOUND.get(tier, 0.0)) < float(MOUND["city"]):
+		return ""
+	return String(TOWERS[culture]) + ("_high" if float(MOUND[tier]) >= float(MOUND["metropolis"]) else "")
+
+
+## Where in the ward it stands: clear of every house, thing, rack of arms and the ward's own street, as near the great hall as that allows.
+static func tower_spot(r: Dictionary, rule: Dictionary) -> Vector2:
+	var ring := PackedVector2Array()
+	for q: Array in rule.get("ring", []):
+		ring.append(Vector2(float(q[0]), float(q[1])))
+	if ring.size() < 3:
+		return Vector2.INF
+	var solid: Array[Rect2] = []
+	for it: Array in rule["items"]:
+		var type := String(it[0])
+		var fp: Array = (r["footprints"] as Dictionary).get(String((rule.get("forms", {}) as Dictionary).get(type, type)), [3.6, 4.2])
+		var h: Vector2 = SettlementPlanner._world_half(Vector2(float(fp[0]), float(fp[1])), int(it[3]))
+		solid.append(Rect2(Vector2(float(it[1]), float(it[2])) - h, h * 2.0).grow(0.8))
+		var face := SitePlan.turn(int(it[3]), Vector2(0, 1))                    # and the step before its door
+		solid.append(Rect2(Vector2(float(it[1]), float(it[2])) + face * (absf(face.x) * h.x + absf(face.y) * h.y + 1.5) - Vector2(1.5, 1.5), Vector2(3, 3)))
+	for pr: Array in rule.get("props", []):
+		solid.append(Rect2(Vector2(float(pr[1]), float(pr[2])) - Vector2(1.6, 1.6), Vector2(3.2, 3.2)))
+	for a: Array in rule.get("arms", []):
+		solid.append(Rect2(Vector2(float(a[0]), float(a[1])) - Vector2(1, 1), Vector2(2, 2)))
+	var hw := float(rule.get("way_half_m", 2.0)) + 0.6
+	var way_end := float(rule.get("way", -4.0))
+	solid.append(Rect2(-hw, way_end, hw * 2.0, 99.0))
+	var walls: Array = []
+	for line: Dictionary in [rule, rule.get("inner", {})]:
+		var pts: Array = line.get("ring", [])
+		for i in pts.size():
+			walls.append([Vector2(float(pts[i][0]), float(pts[i][1])), Vector2(float(pts[(i + 1) % pts.size()][0]), float(pts[(i + 1) % pts.size()][1]))])
+	var hall := Vector2(float(rule["items"][0][1]), float(rule["items"][0][2]))
+	var best := Vector2.INF
+	for i in range(-60, 61):
+		for j in range(-60, 61):
+			var p := Vector2(i, j) * 0.5
+			if not Geometry2D.is_point_in_polygon(p, ring) or best.is_finite() and p.distance_to(hall) >= best.distance_to(hall) - 0.01:
+				continue
+			var own := Rect2(p - Vector2(TOWER_HALF, TOWER_HALF), Vector2(TOWER_HALF, TOWER_HALF) * 2.0)
+			if solid.any(func(s: Rect2) -> bool: return s.intersects(own)):
+				continue
+			if walls.all(func(w: Array) -> bool: return SettlementPlanner.seg_dist(p, w[0], w[1]) > TOWER_HALF + 1.8):
+				best = p
+	return best
+
+
+## The seat's rule with ground enough round it for its mound: what _place_compound looks for.
+static func with_room(rule: Dictionary, m: float) -> Dictionary:
+	var h: Array = rule["half"]
+	var aside: float = MOUND_WAY if (rule.get("gates", []) as Array).size() > 1 else MOUND_SIDE
+	return rule.merged({"half": [float(h[0]) + aside * m, float(h[1]) + MOUND_WAY * m], "made": true}, true)
+
+
+## A mound as the ground knows it (SettlementPlanner._Ctx.mounds): the line its top reaches to, its level, how wide its side is, and its ways up.
+static func mound(rule: Dictionary, p: Vector2, rot: int, y: float, m: float) -> Dictionary:
+	var ring := PackedVector2Array()
+	for q: Array in rule["ring"]:
+		ring.append(p + SitePlan.turn(rot, Vector2(float(q[0]), float(q[1]))))
+	var ways: Array = []
+	for sp: Array in spans(rule, 7.4):
+		if bool(sp[3]):
+			ways.append([p + SitePlan.turn(rot, sp[0]), SitePlan.turn(rot, sp[1])])
+	return {"ring": ring, "y": y, "side": m * MOUND_SIDE, "way": m * MOUND_WAY, "ways": ways}
+
+
+## How long this way up it is: on a slope the one to the low side is longer.
+static func way_m(mo: Dictionary, w: Array) -> float:
+	return float(w[2]) if w.size() > 2 else float(mo["way"])
+
+
+## The ground at `p`, where without the mound it lay at `h`.
+static func mound_y(mo: Dictionary, p: Vector2, h: float) -> float:
+	var t := 0.0
+	var ring: PackedVector2Array = mo["ring"]
+	if not Geometry2D.is_point_in_polygon(p, ring):
+		var off := INF
+		for i in ring.size():
+			off = minf(off, SettlementPlanner.seg_dist(p, ring[i], ring[(i + 1) % ring.size()]))
+		t = clampf((off - MOUND_FLAT) / float(mo["side"]), 0.0, 1.0)
+		for w: Array in mo["ways"]:
+			var d := p - (w[0] as Vector2)
+			var on := d.dot(w[1])
+			var by := absf(d.dot((w[1] as Vector2).orthogonal()))
+			if on > 0.0 and by < 7.0:
+				t = lerpf(minf(t, clampf((on - WAY_FLAT) / way_m(mo, w), 0.0, 1.0)), t, smoothstep(3.0, 7.0, by))
+	return lerpf(float(mo["y"]), h, t)
+
+
+## All the ground a mound takes: its foot, and before each gate the foot of the way up.
+static func foot_of(mo: Dictionary) -> PackedVector2Array:
+	var all := TownQuarters.grown(mo["ring"], MOUND_FLAT + float(mo["side"]))
+	for w: Array in mo["ways"]:
+		var end := (w[0] as Vector2) + (w[1] as Vector2) * (WAY_FLAT + way_m(mo, w))
+		for s: float in [-3.5, 3.5]:
+			all.append(end + (w[1] as Vector2).orthogonal() * s)
+	all = Geometry2D.convex_hull(all)
+	all.remove_at(all.size() - 1)
+	return all
+
+
 static func spans(ring: Dictionary, gate_m: float) -> Array:
 	var out: Array = []
 	var pts: Array = ring.get("ring", [])

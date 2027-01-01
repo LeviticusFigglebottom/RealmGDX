@@ -10,6 +10,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   HU06 OTHERS   the rest of the herd takes fright; a songbird is no game
 ##   WK06 ERRORS   0 script errors
 ## Planted (N_HUNT_PLANT=air): the beasts are air to an arrow, as they were: HU02 must go red.
+## Planted (N_HUNT_PLANT=two): BeastHunt takes the arrow too, as it did until 1 January: HU02 must go red.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_hunt_e2e.gd
 
 
@@ -94,6 +95,7 @@ func _run() -> void:
 	var sl := v.local_slot
 	if OS.get_environment("N_HUNT_PLANT") == "air":
 		land.hunt.remove_from_group(RangedArrowProjectile.TARGET_GROUP)
+	ValleyHunt.planted_two_hunts = OS.get_environment("N_HUNT_PLANT") == "two"
 	await _frames(30)
 	var w := land.hunt.herds()
 	var deer := _beast("deer")
@@ -107,7 +109,7 @@ func _run() -> void:
 	var m0 := ValleyOrientation.visible_minute(v)
 	var meat0 := land._goods(sl, &"meat_fish")
 	var r := await _dress(id0)
-	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and not w.animals.has(deer) and int(r.get("qty", 0)) in [2, 3] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
+	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and not w.animals.has(deer) and int(r.get("qty", 0)) in [3, 4] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
 		and land.stock("hunt") == stock0 - 1 and ValleyOrientation.visible_minute(v) - m0 >= 40 and not land.places.has(ValleyHunt.PREFIX + str(id0)), "%d beasts; %s" % [n0, String(r.get("line", ""))])
 	_ok("HU06", "the rest of the herd is off; a songbird is no game", w.flee_events > fright0 and ValleyHunt.kind("birds").is_empty() and ValleyHunt.kind("fox").is_empty(), "%d frights" % (w.flee_events - fright0))
 

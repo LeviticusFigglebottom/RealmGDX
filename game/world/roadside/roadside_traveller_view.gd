@@ -29,7 +29,12 @@ var lag := 0.0                       # seconds of the roster's clock lost so (th
 var _clock_was := -1.0
 var waits := false                   # cloud WE: hard weather. All but a patrol stand at the verge, their beasts by them, until it has gone by
 var _aside := {}                     # group id -> 0 on the road .. 1 at the verge
+var fright := RoadFright.new()    # cloud WE: who sees a beast of the wild (its `lv` is set by the AiDirector)
+var afraid := {}                       # group id -> what RoadFright says of it now, for those near him
 var _stood := {}                     # group id -> seconds of the roster's clock it has stood so
+var struck := {}                     # cloud U: group id -> true: somebody has hold of one of them, or they are scattered: it stands where it is (RoadFolk)
+var gone := {}                       # cloud U: group id -> true: struck down or scattered, on no road any more (RoadDead)
+var turns := {}                      # cloud U: group id -> how often others have come in their place
 const VERGE_M := 2.6
 const VERGE_S := 5.0
 
@@ -79,11 +84,15 @@ func tick(dt: float, viewers: Array) -> void:
 	var draw_m := float(_pool.get("draw_m", 140.0))
 	var drop_m := float(_pool.get("drop_m", 165.0))
 	drawn = []
+	afraid = {}
+	fright.tick(dt)
 	var near: Array = []
 	for i in tv.roster.size():
 		var gid := String((tv.roster[i] as Dictionary)["id"])
+		if gone.has(gid) and not struck.has(gid):
+			continue
 		var stands := waits and String((tv.roster[i] as Dictionary)["kind"]) != "patrol"
-		if stands:
+		if stands or struck.has(gid):
 			_stood[gid] = float(_stood.get(gid, 0.0)) + gone_by
 		var ms: Array = tv.members(i, last_t - float(_stood.get(gid, 0.0)))
 		if ms.is_empty():
@@ -95,6 +104,19 @@ func tick(dt: float, viewers: Array) -> void:
 				var fw: Vector2 = m0["fwd"]
 				m0["pos"] = (m0["pos"] as Vector2) + Vector2(-fw.y, fw.x) * VERGE_M * smoothstep(0.0, 1.0, side)
 		var p: Vector2 = ms[0]["pos"]
+		if viewers.any(func(v: Variant) -> bool: return Vector2((v as Vector3).x, (v as Vector3).z).distance_to(p) <= drop_m):
+			var ag0: Dictionary = tv.roster[i]
+			var on: Vector2 = ms[0]["fwd"]
+			var f := fright.of(i, Vector3(p.x, _ground(p.x, p.y), p.y), Vector3(on.x, 0.0, on.y), "guard" if String(ag0["kind"]) == "patrol" else String(ag0["role"]))
+			if not f.is_empty():                       # (they walk to and fro by the clock: what they lose of it is where they are)
+				afraid[gid] = f
+				var run := BeastFear.num("run_mps") / maxf(0.1, float(ag0["speed"])) * float(f["way"])
+				if not stands:
+					_stood[gid] = float(_stood.get(gid, 0.0)) + gone_by
+				_stood[gid] = float(_stood.get(gid, 0.0)) - gone_by * run
+				var look := RoadFright.faces(f, Vector3(p.x, 0.0, p.y))
+				for m1: Dictionary in ms:
+					m1["fwd"] = Vector2(sin(look), cos(look)) if run == 0.0 else (m1["fwd"] as Vector2) * signf(run)
 		var d := INF
 		for v: Variant in viewers:
 			var vp := v as Vector3
@@ -177,10 +199,24 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		var r: CrowdRig = rec["rig"]
 		var p: Vector2 = m["pos"]
 		var f: Vector2 = m["fwd"]
+		var led: Dictionary = rec.get("led", {})
+		if not led.is_empty():                # cloud U: led by whoever has hold of them
+			p = Vector2((led["pos"] as Vector3).x, (led["pos"] as Vector3).z)
+			f = Vector2(sin(float(led["yaw"])), cos(float(led["yaw"])))
+		r.visible = led.is_empty() or not bool(led["hide"])
 		r.position = Vector3(p.x, _ground(p.x, p.y), p.y)
 		r.rotation.y = atan2(f.x, f.y)
 		var anim: RigAnimator = rec["anim"]
-		var going := 0.0 if waits and String(ag["kind"]) != "patrol" else float(ag["speed"]) * pace
+		var f0: Dictionary = afraid.get(String(ag["id"]), {})
+		var going := 0.0 if waits and String(ag["kind"]) != "patrol" or struck.has(ag["id"]) else float(ag["speed"]) * pace
+		if not f0.is_empty() and not struck.has(ag["id"]):
+			going = 0.0 if float(f0["way"]) == 0.0 else BeastFear.num("run_mps")
+		if not led.is_empty():
+			going = float(led["speed"])
+		rec["at"] = p
+		rec["yaw"] = r.rotation.y
+		rec["going"] = going
+		anim.fear = &"" if f0.is_empty() or String(f0["phase"]) == "stand" else (&"startled" if going <= 0.0 else &"flees")
 		anim.speed = going
 		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
@@ -198,8 +234,35 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		r.set_pose(pose)
 
 
+const TURN := 0x4000003          # so far apart are the numbers of those who came and those who come after them
+
+## Others in place of group `id` (cloud U): the same way at the same hours, other faces.
+func others(id: String, turn: int) -> void:
+	if int(turns.get(id, 0)) == turn:
+		return
+	turns[id] = turn
+	for k: String in _people.keys():
+		if k.begins_with("roadside:%s:" % id):
+			if _people[k].get("rig") != null and is_instance_valid(_people[k]["rig"]):
+				(_people[k]["rig"] as Node).queue_free()
+			_people.erase(k)
+			if _rigs != null:
+				_rigs.forget(k)
+
+
+## The people of group `ag` as they are drawn now, [] while one of them is not made yet: [{rig, look, anim, at, yaw, going, led}].
+func drawn_people(ag: Dictionary) -> Array:
+	var out: Array = []
+	for i in int(ag["people"]):
+		var rec: Dictionary = _people.get(_key(ag, i), {})
+		if rec.get("rig") == null or not rec.has("at"):
+			return []
+		out.append(rec)
+	return out
+
+
 func _look(ag: Dictionary, k: int) -> Dictionary:
-	var pid := absi(String(ag["id"]).hash()) % 1000003 * 4 + k
+	var pid := absi(String(ag["id"]).hash()) % 1000003 * 4 + k + int(turns.get(ag["id"], 0)) * TURN
 	return {
 		person_seed = world_seed * 7907 + pid,
 		lineage_seed = pid + 1,
@@ -234,7 +297,11 @@ func _draw_animals(herd: Array, dt: float) -> void:
 			_plays[key] = CreatureCrowd.Play.new()
 		var p: Vector2 = m["pos"]
 		var f: Vector2 = m["fwd"]
-		crowd.advance(_plays[key], "stand" if waits else "walk", dt, 0.0 if waits else float(ag["speed"]) * pace * dt, 0.3)
+		var f1: Dictionary = afraid.get(String(ag["id"]), {})
+		var goes := 0.0 if waits or struck.has(ag["id"]) else float(ag["speed"]) * pace
+		if not f1.is_empty() and not struck.has(ag["id"]):
+			goes = 0.0 if float(f1["way"]) == 0.0 else BeastFear.num("run_mps")
+		crowd.advance(_plays[key], "stand" if goes <= 0.0 else ("run" if goes > 2.6 and crowd.has_clip("run") else "walk"), dt, goes * dt, 0.3)
 		crowd.add(Transform3D(Basis(Vector3.UP, atan2(f.x, f.y)), Vector3(p.x, _ground(p.x, p.y), p.y)), _plays[key], int(m["n"]) % 2)
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()

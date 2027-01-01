@@ -112,7 +112,7 @@ func healer_said(text: String) -> String:
 	return TownLives.renamed(dl.store.lives, HEALER_KEY, text) if dl != null and dl.store != null else text
 
 
-func _healer_gone() -> bool:
+func healer_gone() -> bool:
 	var dl := _deeds_of_town()
 	return dl != null and dl.store != null and (dl.store.lives.get("empty", {}) as Dictionary).has(HEALER_KEY)
 
@@ -544,7 +544,7 @@ static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
 	return 1.0 - (1.0 - mult) * LoreSk.fx(b, slot, "medicine.sick_slow_mult", 1.0)
 
 
-## cloud SK: Matron Edyth's price to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
+## cloud SK: Matron Edyth's price, for a remedy or a dressing, to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
 static func price_for(b: SkillBook, slot: int, base: int) -> int:
 	return maxi(1, int(round(float(base) * LoreSk.fx(b, slot, "medicine.remedy_price_mult", 1.0)))) if base > 0 else base
 
@@ -611,7 +611,7 @@ func _cold_of(slot: int) -> Dictionary:
 ## With needs = wet_cold a chilled hero gets his breath back more slowly (with full it is in the needs' own pace).
 func _cold_mult(slot: int) -> float:
 	var st := _cold_of(slot)
-	return clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0
+	return pace_for(LoreSk.book(_session()), slot, clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0)) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0      # cloud SK
 
 
 ## Told once as it comes on, once if it goes further, once when he is warm again.
@@ -871,7 +871,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		var pt: Dictionary = _points[id]
 		if not full and String(pt["kind"]) != "healer":
 			continue     # needs not full: only the healer (she dresses wounds in every journey)
-		if String(pt["kind"]) == "healer" and _healer_gone():
+		if String(pt["kind"]) == "healer" and healer_gone():
 			continue     # nobody has the post today
 		var at: Vector3 = pt["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
@@ -1122,7 +1122,7 @@ func dressing_price(slot: int) -> int:
 	var missing := float(vit.get(&"max_hp")) - float(vit.get(&"hp"))
 	if missing < 1.0:
 		return 0
-	return maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP)))
+	return price_for(LoreSk.book(_session()), slot, maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP))))      # cloud SK
 
 
 ## Cleans and dresses the wounds: paid, half an hour passes, the body (and the purse's record of it) whole again.
@@ -1268,6 +1268,7 @@ func card_choices(slot: int) -> Array:
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
 			out.append({"id": "dress", "text": ScreenWords.put(ScreenWords.w(L["dress"]), [dp]), "hint": ScreenWords.w(L["dress_hint"]), "enabled": have >= dp})
+		out.append_array(ValleyWays.healer_rows(host, HEALER_KEY))          # cloud SK: what a story has to say to her, which stands in her talk
 		out.append_array(ValleyMagicLife.healer_rows(host, HEALER_KEY))     # cloud SK: she teaches too, and this card may have the key before her talk
 		out.append_array(ValleyTeachers.healer_rows(host, HEALER_KEY))
 	out.append({"id": "leave", "text": ScreenWords.w(L["leave"]), "hint": "", "enabled": true})
@@ -1318,6 +1319,10 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "room":
 		_card.dismiss()
 		choose(_card_slot, choice_id)
+		return
+	if choice_id.begins_with(TalkScenes.KEPT):
+		_card.dismiss()
+		ValleyWays.open_kept.call_deferred(host, HEALER_KEY, choice_id)
 		return
 	if choice_id == ValleyMagicLife.ASK:
 		_card.dismiss()

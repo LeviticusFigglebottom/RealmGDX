@@ -96,12 +96,22 @@ func at_door(rec: Dictionary, bz: Dictionary) -> void:
 	var o: Vector3 = dr["outside"]
 	LJ.stand(v, Vector3(o.x, 0, o.z))
 	await D.frames(30)
-	for _i in 180:                                  # off the seat of the hour before, by the body's own ticks: thirty drawn frames may hold none of them
-		await physics_frame
-		if v.player_actor.bench == null:
-			break
+	await _off_the_seat()
 	await D.run_to(o, dr["door"])
 	await D.frames(10)
+
+
+## Off the seat, as a player goes: a step, and the bench lets him go, whether he sat, was sitting down or was still on his way to it (a card
+## shut early leaves him walking there, and set down beside somebody he walked back to his seat; waiting alone never gets him up).
+func _off_the_seat() -> void:
+	var a := LJ.action_event(&"move_forward", true)
+	for _i in 180:
+		if v.player_actor.bench == null:
+			break
+		Input.parse_input_event(a)
+		await physics_frame
+	Input.parse_input_event(LJ.action_event(&"move_forward", false))
+	await physics_frame
 
 
 ## E at the door until the house's card is up, then its row to the table. Which rows are there to press.
@@ -316,6 +326,7 @@ func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
 		# in at the door by the table's own way, then up to him
 		await to_table()
 		await leave()
+		await _off_the_seat()
 		var q: Vector3 = ev.seated[key]["pos"]
 		await D.run_to(Vector3(q.x, 0.0, q.z), q, 1.0)
 		await D.frames(20)

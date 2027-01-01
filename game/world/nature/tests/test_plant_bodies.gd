@@ -288,7 +288,7 @@ func _in_and_out(ats: Array[Vector3], shut: bool, no_slip := false) -> PackedInt
 	for i in men.size():
 		there.append(men[i].actor.global_position)
 		for k in (12 if shut else 0):
-			ring.append(_body([[Vector3(0, 1, 0), Vector3(0.5, 2, 0.5)]], there[i] + Vector3(sin(TAU * k / 12.0), 0, cos(TAU * k / 12.0))))
+			ring.append(_body([[Vector3(0, 3, 0), Vector3(0.6, 6, 0.6)]], there[i] + Vector3(sin(TAU * k / 12.0), 0, cos(TAU * k / 12.0))))
 	var out := PackedInt32Array()
 	out.resize(men.size())
 	out.fill(-1)

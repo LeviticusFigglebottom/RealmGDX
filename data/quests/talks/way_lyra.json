@@ -1,0 +1,89 @@
+{
+ "id": "way_lyra",
+ "doc": "Cloud SK: the first lesson of the bow (ValleyWays).",
+ "who": "lyra_fenwick",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "It's nothing. It's a shoulder.",
+    "Some fool shot a stag in the belly two days ago, and went home to his supper. It's still out there. I can't draw a bow with this."
+   ],
+   "again": [
+    "It's still out there."
+   ],
+   "rows": [
+    {
+     "id": "mend",
+     "say": "Won't it mend by itself?",
+     "answer": [
+      "No. It'll take a week to die, and it'll do it in pain."
+     ]
+    },
+    {
+     "id": "whose",
+     "say": "Whose stag is it?",
+     "answer": [
+      "The lord's. I'm the lord's warden, and I say it's to be done."
+     ]
+    },
+    {
+     "id": "never",
+     "say": "I've never shot anything.",
+     "when": [
+      "!bow_own"
+     ],
+     "answer": [
+      "Then get close, and go low for the last of it. Hold until the string is at your cheek.",
+      "You'll have my bow."
+     ]
+    },
+    {
+     "id": "yes",
+     "say": "I'll finish it.",
+     "do": "take_bow",
+     "answer": [
+      "It lies up {stag_dir} of here. It can't run far. Be quick about it, for its sake."
+     ],
+     "ends": true
+    },
+    {
+     "id": "no",
+     "say": "I'd sooner not.",
+     "answer": [
+      "No. Nobody would."
+     ],
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "fallen": {
+   "says": [
+    "I heard it go quiet. Thank you.",
+    {
+     "when": [
+      "bow_lent"
+     ],
+     "say": "Keep the bow. I've another, and it'll be spring before I can use either."
+    },
+    "One thing, before you get used to doing it wrong. You're pulling with your arm."
+   ],
+   "again": [
+    "You're pulling with your arm."
+   ],
+   "rows": [
+    {
+     "id": "learn",
+     "say": "How should I pull?",
+     "do": "learn_bow",
+     "answer": [
+      "With your back. Elbow high, and push your shoulder blades together. There. You see how much sooner it comes?",
+      "The stag's yours too, if you can use it. Nobody else has a better claim."
+     ],
+     "ends": true
+    }
+   ]
+  }
+ }
+}

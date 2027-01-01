@@ -1,0 +1,203 @@
+{
+ "doc": "The kurgan, the last ride (docs/cloud/y/GREAT_SIX.md 2). The guardian is washed three times and looks at the first of nine border stones; with a hand laid on it he is expected, and within `hours` the lord comes out when he is within near_m of the goal. The ride: touch_m counts a stone (and wider_m more after each ride that late_s has ended), the lord goes mps, and where the tale `waits` slow_mps when far ahead and fast_mps when far behind; late_s: then it is broken off. stops: at these stones (0 to 8) the horse in front stands until he has come and put out his hand; empty 1: nobody is in its saddle; coat: the front horse's (0 bay, 1 chestnut, 2 black, 3 grey, 4 dun, 5 skewbald).",
+ "live_m": 150.0,
+ "hours": [
+  21.0,
+  4.0
+ ],
+ "near_m": 24.0,
+ "touch_m": 7.0, "wider_m": 7.0,
+ "mps": 8.0,
+ "slow_mps": 5.8,
+ "fast_mps": 10.0,
+ "late_s": 240.0,
+ "waits": 1,
+ "empty": 0,
+ "coat": 2,
+ "tint": [
+  0.86,
+  0.92,
+  1.0
+ ],
+ "shows": [
+  "seen"
+ ],
+ "said": "People say that he rides at night. They say that he always leads a second horse, saddled, and that nobody has ever been told for whom.",
+ "words": {
+  "wash0": "Wash the guardian's face",
+  "wash1": "Wash it again",
+  "wash2": "And once more",
+  "stone": "Lay your hand on the stone",
+  "speak": "Go up to the rider",
+  "hand": "Hold out your hand to the horse",
+  "down": "Get down",
+  "washed1": "Lichen comes off, and three hundred summers of dust. Under it is stone. You could have sworn that there was the edge of a lip.",
+  "washed2": "A nose, this time, and a brow. You go more gently now, as one does with a child that has been crying.",
+  "washed3": "There. She has a face, broad, about forty, with a small scar through one eyebrow, and she has been wanting to look at something for a very long time.",
+  "looks": "She looks past you, to the {dir}, at something low in the grass. It must be {dist} paces off.",
+  "stone_title": "The first of nine",
+  "stone_text": "A stone as high as your hip, set by somebody. The sign on it is a wheel with a knot. From here you can make out the next one, and then the next: nine of them, in a wide ring about the mound. The grass between them is a shade darker than the rest, as it is where horses have run. Under your hand the stone is warm on the side towards the hill. Come back when it is dark, it says, as plainly as a stone can.",
+  "comes": "Under the hill somebody rides at a walk. It comes nearer. Then the slab is only a dark place with a glow behind it, and out of it, ducking, comes a horse.",
+  "waits": "He stops before the guardian, and holds a second horse by the rein. He does not look round to see whether you are coming.",
+  "meet_title": "He holds a second horse by the rein",
+  "meet_text": "He is not tall. His coat was good once, and so was his face. \"Nine stones,\" he says. \"In their order, and home to my aunt.\" That is the guardian. \"I have never lost. I should tell you that before you get up, it would not be fair otherwise.\" The grey has already put her nose into your hand.",
+  "ride": "Get up",
+  "stirrup": "Hold the stirrup for him instead",
+  "not_yet": "Not yet",
+  "off": "He gives a click of his tongue, no more, and the night begins to move. There is a light on the first stone.",
+  "off_wide": "The night begins to move again. Round the first stone the light lies wider in the grass than before, as if near it would do.",
+  "missed": "Not that one yet. You have left one out: to the {dir}, where the light is.",
+  "half_way": "Four. You had forgotten that one can hear grass.",
+  "homeward": "Nine! And now home, to the guardian. He has stopped being polite.",
+  "lord_home": "By the guardian a horse blows out its breath. He is home. He sits there and waits, turned towards you.",
+  "goes_on": "She breathes into your palm, and thinks it over. No. But it was a kind hand. She goes on.",
+  "stops": "The horse in front has stopped. It stands by the stone with its head up.",
+  "got_down": "You stand in wet grass, and hold a rein that is not there. By the hill, at a walk, two horses come out again.",
+  "late": "The lights on the stones go out, one after the other. When you look round you are standing in the grass on your own feet. By the hill, at a walk, two horses come out again.",
+  "dawn": "A lark. The slab is a slab, and there is dew on it."
+ },
+ "ends": [
+  {
+   "id": "won",
+   "title": "By a neck",
+   "text": "You are past the guardian before you know it. Behind you it is quiet; then he laughs, out loud, with his head back, and it takes years off him: several hundred. \"So that is what it looks like from here,\" he says. \"One sees much more.\" He gets down, for the first time you suppose, and cuts a knot out of the grey's tail for you. \"Keep her,\" he says. \"She has always wanted to know what there is behind the ninth stone.\"",
+   "win": {
+    "item": "grey_tail_knot",
+    "count": 1,
+    "boon": "light_feet",
+    "boon_days": 7
+   },
+   "after": "The guardian has a face. On some nights a grey horse stands on the mound, without a rein, and comes down to whoever once won on her. By day she is not there.",
+   "heard": "There's a grey mare loose up by the old mound. My lad went after her with a halter, and she let him come quite close, he says, and then he had walked right through. He's given up horses."
+  },
+  {
+   "id": "beaten",
+   "title": "A length behind",
+   "text": "You come in second, with all nine behind you, and he has waited. He looks at the grey, at her mouth, at her flanks. \"You left none out,\" he says. \"You did not pull at her. Most of them say that the light was bad.\" He takes off his saddle, there and then, and hangs it over his aunt's arm. \"That is yours, for when you come over to us. There is no hurry whatever.\" In your hand is a pebble. It is as smooth as if it had been ridden home on by nine hundred people.",
+   "win": {
+    "item": "ninth_pebble",
+    "count": 1,
+    "boon": "ancestors_nod",
+    "boon_days": 7
+   },
+   "after": "The guardian has a face, and over her arm hangs a saddle of felt and wood. It is dry in any weather. Nobody has had the nerve to try it.",
+   "heard": "You're the one that lost to him! Come in, sit down. There's not many can say so. My great-uncle never even got as far as the start; the horse smelt that he was going to be difficult."
+  },
+  {
+   "id": "stirrup",
+   "title": "You hold the stirrup",
+   "text": "He looks down at your hands. Nobody has done that for him since the people who could. \"Ordu,\" he says, after a while. \"It was cut in the stone, under the cup. My sons' sons wore it off, by touching it.\" Then he rides the round alone, not fast, the grey beside him, and at every stone he lifts his cap. When he has gone in, one of his stirrups is still in your hand.",
+   "win": {
+    "item": "bronze_stirrup",
+    "count": 1,
+    "boon": "quiet_dead",
+    "boon_days": 7
+   },
+   "after": "The guardian has a face, and over her arm hangs a saddle. Under the cup one can read a name again: Ordu.",
+   "heard": "Ordu. It is Ordu! My grandmother had us guess every winter, and we never had it. I ran and told her. I mean, I went to where she lies, and said it."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "said": "People say that the lord in the hill was a small man with narrow hands, and that he never took his cap off, not even to be buried.",
+   "waits": 0,
+   "mps": 8.3,
+   "coat": 0,
+   "words": {
+    "comes": "Under the hill somebody rides at a trot, and somebody swears at the slab, in a clear voice. Then there is only a dark place with a glow behind it, and out of it comes a horse, sideways.",
+    "waits": "She stops before the guardian. For it is a woman, if one looks, and she has let you look. She holds a second horse by the rein.",
+    "meet_title": "She holds a second horse by the rein",
+    "meet_text": "\"They buried me as his son,\" she says. \"I led his riders for eleven years as his son, and won every race on these stones, and there was not one of them who did not hold back a little at the end. For the lord's son!\" She spits, neatly. \"I shall not wait for you. I shall not hold back. If you do it, I'll know. Will you do me the kindness to ride as if you could not bear me?\"",
+    "stirrup": "Tell her that you know who she is, and hold her stirrup",
+    "off": "She is gone before the word is out. There is a light on the first stone.",
+    "half_way": "Four. She has not looked round once.",
+    "homeward": "Nine! And now home, to the guardian. You see her lie down on his neck.",
+    "lord_home": "By the guardian a horse is pulled up so hard that it sits. She is home. She waits with her cap in her hand.",
+    "goes_on": "The horse goes on."
+   },
+   "ends": {
+    "won": {
+     "title": "Honestly",
+     "text": "She comes in a neck behind you, and says nothing until her horse has stopped shaking. \"Again,\" she says; and then, \"No. Not again. It was right.\" She pulls off her cap. A plait falls out of it, long, still plaited for a wedding that she did not go to. \"Nobody has ever done that to me,\" she says, and one cannot remember when one last saw anybody so happy. She cuts a knot from the grey's tail for you. \"Take her with you. I have what I wanted.\"",
+     "after": "The guardian has a face, and her cap is off: a plait lies over one shoulder, in stone, and nobody recalls that it was not always there. On some nights a grey horse stands on the mound.",
+     "heard": "It's a woman! Up there, in the mound! All those songs about him, and it's her. My wife has known it all along, she says. From the way he looked after his horses."
+    },
+    "beaten": {
+     "title": "She was better",
+     "text": "She has waited. She looks at the foam on the grey, and at your face, and is quite sure. \"You did not hold back,\" she says. \"No,\" you say, as soon as you can speak. \"I was just better!\" She says it twice more, to hear it. She unbuckles her saddle and slings it over the guardian's arm. \"My mother,\" she says. \"She always knew. She had to stand here and keep that face.\" You find a pebble in your glove, warm.",
+     "after": "The guardian has a face, and over her arm hangs a saddle, rather small. She seems pleased, for a stone.",
+     "heard": "I hear that you were beaten, properly, out at the stones, and by a girl. No, no, it's only that I should like to shake your hand. We have three daughters."
+    },
+    "stirrup": {
+     "title": "You know who she is",
+     "text": "She is silent for so long that the horses begin to graze. \"Say it, then,\" she says. \"Not lord. The other.\" You say it: lady. You hold the stirrup, and she gets up like somebody who has been carrying two buckets for eleven years and has set down both. She rides the round alone, with her cap in her belt and her hair loose. \"Tomyr,\" she calls, at every stone, so that they know. A stirrup is in your hand, narrow, made for a small foot.",
+     "after": "The guardian has a face, and over her arm hangs a saddle. Under the cup stands a name, Tomyr, and before it a word that is only used of daughters.",
+     "heard": "Tomyr. My sister has called her girl that, this morning, straight off. The priest asked what sort of a name it was. The best sort, she said, it's been waited for."
+    }
+   }
+  },
+  {
+   "said": "People say that at night one hears a horse up there, only the one, going round and round, and stopping, and going on.",
+   "empty": 1,
+   "coat": 4,
+   "stops": [
+    2,
+    5
+   ],
+   "slow_mps": 6.0,
+   "words": {
+    "comes": "Under the hill a horse walks up and down, up and down, as they do in a stall when nobody has come. Then the slab is only a dark place with a glow behind it, and out of it steps a horse, and waits, and looks back in.",
+    "waits": "Nobody else comes. A dun with a saddle on, and a grey beside him, tied to his ring. Both look at you.",
+    "speak": "Go up to the horses",
+    "meet_title": "There is nobody in the saddle",
+    "meet_text": "The dun's reins are knotted on his neck, as one does who will be back in a moment. He looks at your hands, your boots, your face. You are not the one. He sighs, from very far down. Then he turns his head to the first stone, where a light is, and back to you, and stamps. The grey can be ridden, he means. He has to go and look, and it goes better with two.",
+    "ride": "Get up on the grey, and help him look",
+    "stirrup": "Take the dun's saddle off",
+    "off": "He goes off at once, with his ears forward. There is a light on the first stone.",
+    "stops": "The dun has stopped by the stone. He calls, loudly, over the grass, and listens. He will not go on like that. Somebody ought to go to him.",
+    "half_way": "Four. He looks behind every stone, on both sides, and once more.",
+    "homeward": "Nine, and nobody behind it. The dun has broken into a gallop. There is one place left where he has not looked: where they started.",
+    "lord_home": "By the guardian the dun has stopped, so suddenly that the turf flies.",
+    "got_down": "You stand in wet grass, and hold a rein that is not there. By the hill, at a walk, two horses come out again. The dun looks round for you, too, now."
+   },
+   "ends": {
+    "won": {
+     "title": "You are there first",
+     "text": "You are there first, and so you see him first: a man in a felt coat sits against the guardian's foot, on the side where one never looks, with a bridle over his knee. He has dozed off. \"I only wanted to mend this,\" he says. \"Has he been much trouble?\" Then the dun is there, and there is nothing more to say for anybody. The man cuts a knot from the grey's tail for you. \"She will miss the running,\" he says. \"Look in on her.\"",
+     "after": "The guardian has a face, and looks down, at a place by her foot where the grass has been sat flat. On some nights a grey horse stands on the mound, and comes down to whoever is there.",
+     "heard": "It's stopped, did you notice? The one that went round and round. My old dog has lifted his head every night for twelve years, and last night he slept through. I lay awake myself, listening for it."
+    },
+    "beaten": {
+     "title": "He has found him",
+     "text": "When you come in the dun is standing quite still, with his head in somebody's arms. A man in a felt coat sits against the guardian's foot, on the side where one never looks. \"I only sat down to mend the bridle,\" he says into the mane. \"It can't have been long.\" The dun pushes him so that he nearly falls over. They will not need the saddle; it hangs on the guardian's arm. They walk into the hill, side by side. A pebble lies where he sat, polished by waiting.",
+     "after": "The guardian has a face, and over her arm hangs a saddle. By her foot the grass has been sat flat, and next to it are the prints of a horse that stood very close.",
+     "heard": "My girl says that the horse has found his man. I never told her that he was looking. How do they know such things? She says that it was obvious."
+    },
+    "stirrup": {
+     "title": "The saddle comes off",
+     "text": "The girth is stiff, and it takes your teeth. Under the saddle the hair is white with old sweat. He shakes himself from the ears to the tail, twice, as they do; and then he lies down on the guardian's feet like a dog, with all his weight, and shuts his eyes. He has not lain down since. Towards morning you hear somebody say a word to him, low, and he gets up. You did not see who. One stirrup came off in your hand.",
+     "after": "The guardian has a face, and over her arm hangs a saddle. The grass at her feet is pressed flat, about the size of a horse asleep.",
+     "heard": "You took his saddle off? In all these years nobody has thought of that. We put out hay. We even put out songs. Of course he could not lie down."
+    }
+   }
+  }
+ ],
+ "items": {
+  "grey_tail_knot": {
+   "name": "a knot of grey horsehair",
+   "desc": "From the tail of a mare who has been dead for a thousand years and does not hold it against anyone. On some nights it is damp, as if she had been running.",
+   "value": 22
+  },
+  "ninth_pebble": {
+   "name": "a pebble from the ninth stone",
+   "desc": "Smooth and always a little warm. All nine, it means, and none left out.",
+   "value": 12
+  },
+  "bronze_stirrup": {
+   "name": "a bronze stirrup",
+   "desc": "Worn thin on one side. Whoever rode with it leaned a little to the left, towards somebody.",
+   "value": 20
+  }
+ }
+}

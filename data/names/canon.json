@@ -1,6 +1,7 @@
 {
   "format": "realm-names-canon/1",
   "doc": "The one spelling list for the walked valley (docs/cloud/x/VOICE.md section 6). `places` is each place's id and its one spelling. `people` is every hand-written person a player can meet in Belorgard and its interiors (residents, the Flagon's people, the faction hall, companions, the stable, the boat post, the crag bandits, the sellsword captains, the fallback knights and lords); no two of them share a first name, and a generated name (resident name pools, road walkers, hired retainers, manor retainers, quest stand-ins) never takes one of their first names (ValleyNames, game/people/valley_names.gd). `titles` are the words before a first name that are not part of it. `misspellings` maps a wrong spelling to the right one; tools/voice_lint and game/tests/voice/test_voice_names.gd read this file.",
+  "twin": "Far %s",
   "places": {
     "belorgard": "Belorgard",
     "draidor": "Draidor",

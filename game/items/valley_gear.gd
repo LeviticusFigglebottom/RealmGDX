@@ -241,6 +241,11 @@ func use(iid: int) -> Dictionary:
 	return r
 
 
+## What a dressing he puts on himself mends (medicine's Clean Bindings; no book: as it is).
+static func bind_heal_for(book: SkillBook, player_slot: int, heal: float) -> float:
+	return heal * book.fx(player_slot, "medicine.bind_mult") if book != null else heal
+
+
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
@@ -254,6 +259,8 @@ func _body_uses(r: Dictionary) -> void:
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
 		var v := actor.vitals
 		var heal := float(r.get("heal", 0.0)) + float(r.get("food", 0.0)) * 0.25
+		if String(r.get("use", "")) == "bind":
+			heal = bind_heal_for(SkillBook.of(host.get("session")), slot, heal)      # cloud SK
 		v.hp = minf(v.max_hp, v.hp + heal)
 		if float(r.get("food", 0.0)) > 0.0:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))
@@ -305,7 +312,7 @@ func _wear(it: ItemModel, broke: String) -> void:
 	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": 1})
 	if String(r.get("state", "")) == "broken" and String(r.get("prev_state", "")) != "broken":
 		gear.unequip(gear.slot_of(it.item_id))
-		_say(broke % it.display_name)
+		_say(broke % GearCatalog.plain(it))
 	elif String(r.get("state", "")) != String(r.get("prev_state", "")):
 		_hand_sig = ""
 
@@ -375,16 +382,29 @@ func disarmed() -> void:
 	var it := gear.in_hand() if gear != null else null
 	if it != null:
 		drop(it.item_id)
-		_say("Your %s is struck from your hand!" % it.display_name)
+		_say("Your %s is struck from your hand!" % GearCatalog.plain(it))
 
 
 # ------------------------------------------------------------------------------------------- bodies, chests, shops
 
+const TradeWindow := preload("res://ui/items/trade_window.gd")
+
 var _exchange: ExchangeWindow
+## Tests only (test_loot_by_hand.gd): the page a player sees, without a screen too.
+static var page_always := false
 
 
 func is_exchange_open() -> bool:
 	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
+
+
+## Tests only: the page over a body or a chest comes up without a window too, as a player has it (test_body_and_chest_pages.gd).
+static var pages_without_window := false
+
+
+## No page, everything at once: where nobody could work it.
+func _without_page() -> bool:
+	return DisplayServer.get_name() == "headless" and not (pages_without_window or page_always) or bool((host.get("session_config") as Dictionary).get("loot_without_page", false))
 
 
 ## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
@@ -394,7 +414,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
 		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		var r := b.take_all(slot)
 		_done_with(id)
 		r["kind"] = "loot_drop"
@@ -431,15 +451,26 @@ func kept_in(id: String) -> Array[ItemModel]:
 
 func open_found(id: String, fill: Callable) -> Dictionary:
 	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
 	_exchange.closed.connect(func() -> void: b.take_purse(slot))
 	return {"ok": true, "opened": true}
 
 
-func open_shop(keeper: String, place := 0) -> ExchangeWindow:
-	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
+func open_shop(keeper: String, place := 0, who := "", lies_here := Callable(), called := "") -> ExchangeWindow:
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place, who, lies_here, called)
+	return _open(w._start(self, host.get("session"), slot, _text_scale()))
+
+
+## A stall's counter with raw goods (stall_trade.gd), the line of `good` framed: one press buys a measure of it.
+func open_goods(shop: ItemTrade, good: StringName, mine := false) -> ExchangeWindow:
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = shop
+	_open(w._start(self, host.get("session"), slot, _text_scale()))
+	w.call(&"frame", "good." + String(good), mine)
+	return w
 
 
 func open_chest(place: int) -> ExchangeWindow:
@@ -680,7 +711,7 @@ func take_heap(heap_id: String) -> int:
 	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
 		if bool(gear.take_up(it.item_id).get("ok", false)):
 			n += 1
-			what = "the %s" % it.display_name
+			what = "the %s" % GearCatalog.plain(it)
 			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
 				gear.equip(it.item_id)
 			if _is_thrown(it) and not _on_a_key(it.base_id):      # the last of them left its key empty as it flew: it is thrown from there again

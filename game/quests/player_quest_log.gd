@@ -10,6 +10,10 @@ extends RefCounted
 const _Rng = preload("res://core/rng.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
 
+## Something was written into the journal of `player_slot`: a task begun, moved on, done or lost, with the paragraph as it
+## stands there. Whoever listens shows it (LivingValley: the journal's pop-up); while somebody does, no toast says it too.
+signal told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String)
+
 const SCHEMA_VERSION := 1
 
 var _slots: Dictionary = {}              # player_slot: int -> Dictionary
@@ -77,6 +81,31 @@ func slot_ids() -> Array[int]:
 	return ids
 
 
+## A hint that is said once in a journey: whether it was said, and that it is now. Kept with the slot's journal, which every
+## kind of start has (the guided road's own save is there only for who takes that road).
+func was_hinted(player_slot: int, key: String) -> bool:
+	return has_slot(player_slot) and (_slots[int(player_slot)].get("hinted", {}) as Dictionary).has(key)
+
+
+func note_hinted(player_slot: int, key: String) -> void:
+	if int(player_slot) < 0 or key.is_empty():
+		return
+	var st := ensure_slot(player_slot)
+	var h: Dictionary = st.get("hinted", {})
+	h[key] = true
+	st["hinted"] = h
+
+
+## Up to which tick he has looked at the news and the talk of the road (the journal's second leaf); -1: never.
+func heard_until(player_slot: int) -> int:
+	return int(_slots[int(player_slot)].get("heard_until", -1)) if has_slot(player_slot) else -1
+
+
+func note_heard(player_slot: int, tick: int) -> void:
+	if int(player_slot) >= 0 and tick > heard_until(player_slot):
+		ensure_slot(player_slot)["heard_until"] = tick
+
+
 func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 	if int(player_slot) < 0:
 		return -1
@@ -93,6 +122,65 @@ func set_objective(player_slot: int, quest_id: String, objective: String) -> voi
 	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
 	if objective != "" and accepted.has(quest_id) and String((accepted[quest_id] as Dictionary).get("status", "")) == "active":
 		(accepted[quest_id] as Dictionary)["objective"] = objective
+
+
+# ------------------------------------------------------------------ a task, the same for every kind of quest
+
+## What the card on the screen and the journal say of an open task, whatever kind it is (the lead, 31 December: one standard for every
+## quest). The owner of a kind writes what it knows with `set_task`; INTERFACE draws `tasks`. It lies in the entry under "task" and is
+## saved with it; a field nobody wrote has its default here.
+##   aim       what to do now, begins with a verb ("" : the entry's objective)          who, why   who wants it, and why, one sentence
+##   scale     0 an errand, 1 a town's matter, 2 a realm's; may rise                      gain, loss what he may win or lose, "" where he cannot know
+##   due       the world's day it must be done by, -1: time does not count                due_hour  the hour of that day, -1: any
+##   due_what  what falls on that day ("the hearing")                                     if_late   what happens if he does not come
+##   fresh     the step changed and nobody has just said so to him: a notice may come up
+const TASK := {"aim": "", "who": "", "why": "", "scale": 0, "due": -1, "due_hour": -1, "due_what": "", "if_late": "", "gain": "", "loss": "", "fresh": false}
+const SCALE_ERRAND := 0
+const SCALE_TOWN := 1
+const SCALE_REALM := 2
+
+
+## Writes `fields` (of TASK) into the open entry of `quest_id`; what is not named stays. False when there is no open entry, or a name or a
+## type is not TASK's: then nothing is written.
+func set_task(player_slot: int, quest_id: String, fields: Dictionary) -> bool:
+	var e := accepted_entry(player_slot, quest_id)
+	if e.is_empty() or String(e.get("status", "")) != "active":
+		return false
+	for k: Variant in fields:
+		if not TASK.has(k) or typeof(fields[k]) != typeof(TASK[k]):
+			push_warning("PlayerQuestLog.set_task: %s: '%s' is no field of a task, or not of its type" % [quest_id, k])
+			return false
+	var had: Dictionary = e.get("task", {})
+	var grown := not had.is_empty() and int(fields.get("scale", 0)) > int(had.get("scale", 0))
+	(e.get_or_add("task", {}) as Dictionary).merge(fields, true)
+	if grown:
+		told.emit(player_slot, &"grown", e, String(e["task"].get("why", "")))      # an errand has become a town's matter: a card says so
+	return true
+
+
+## Every open task of the slot, the tracked one first: {quest_id, title, quest_kind, tracked, and every field of TASK}. `today`, the world's
+## day, makes a due day of the days an entry counts down where its owner has written none (an owner who knows of no day writes -1).
+func tasks(player_slot: int, today := -1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var pin := get_pinned_quest_id(player_slot) if has_slot(player_slot) else ""
+	for e: Dictionary in get_entries(player_slot, "active"):
+		var t: Dictionary = TASK.merged(e.get("task", {}), true)
+		for k: String in ["scale", "due", "due_hour"]:
+			t[k] = int(t[k])                              # read back from a file a number may be a float
+		if String(t["aim"]) == "":
+			t["aim"] = String(e.get("objective", ""))
+		if String(t["who"]) == "":
+			t["who"] = String(e.get("giver_name", ""))
+		if String(t["why"]) == "" and not (e.get("notes", []) as Array).is_empty():
+			t["why"] = String((e["notes"] as Array)[0])
+		if not (e.get("task", {}) as Dictionary).has("due") and today >= 0 and String(e.get("clock_kind", "none")) != "none" and int(e.get("days_remaining", 0)) > 0:
+			t["due"] = today + int(e["days_remaining"])
+		t.merge({"quest_id": String(e["quest_id"]), "title": String(e.get("title", "")), "quest_kind": String(e.get("quest_kind", "")), "tracked": String(e["quest_id"]) == pin}, true)
+		if bool(t["tracked"]):
+			out.push_front(t)
+		else:
+			out.append(t)
+	return out
 
 
 ## Marks an active entry with a tick under `key` (an errand's word was given). Saved with the entry. False when there is none.
@@ -169,6 +257,19 @@ func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 		false,
 		title_txt
 	)
+	told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
+	return true
+
+
+## An active entry grows by a paragraph, and its aim with it: the task moved on. False when there is no such task.
+func add_paragraph(player_slot: int, quest_id: String, text: String, aim := "") -> bool:
+	var entry := accepted_entry(player_slot, quest_id)
+	if String(entry.get("status", "")) != "active" or text.strip_edges() == "" or text in (entry["notes"] as Array):
+		return false
+	(entry["notes"] as Array).append(text)
+	if aim != "":
+		entry["objective"] = aim
+	told.emit(player_slot, &"moved", entry, text)
 	return true
 
 
@@ -195,6 +296,7 @@ func update_active_quest_snapshot(player_slot: int, quest: Dictionary) -> void:
 			var tagged := "[Complication] " + note
 			if not (tagged in notes):
 				notes.append(tagged)
+				told.emit(player_slot, &"moved", entry, note)
 
 
 func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note: String, why: Array = [], player_linked: bool = true, resolved_by_slot: int = -1, deed_kind: String = "") -> bool:
@@ -227,6 +329,7 @@ func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note:
 	if not deed_kind.is_empty():
 		_emit_slot_deed_notice(slot_key, deed_kind, setl_id, ev_id, int(tick), 0.75, player_linked, outcome_note)
 	_emit_slot_situation_notice(slot_key, sit_kind, "closed", setl_id, ev_id, int(tick), 0.75, player_linked, outcome_note)
+	told.emit(slot_key, &"done", entry, outcome_note)
 	return true
 
 
@@ -257,6 +360,7 @@ func fail_quest(player_slot: int, quest_id: String, tick: int, reason: String, w
 	var ev_id := int(entry.get("situation_id", 0))
 	var fail_stage := _resolve_fail_stage(sit_kind)
 	_emit_slot_situation_notice(slot_key, sit_kind, fail_stage, setl_id, ev_id, int(tick), 0.70, false, reason)
+	told.emit(slot_key, &"lost", entry, reason)
 	return true
 
 
@@ -290,6 +394,7 @@ func mark_moot(player_slot: int, quest_id: String, tick: int, moot_cause: String
 	var setl_id := int(entry.get("settlement_id", 0))
 	var ev_id := int(entry.get("situation_id", 0))
 	_emit_slot_situation_notice(slot_key, sit_kind, "closed", setl_id, ev_id, int(tick), 0.50, false, moot_line if not moot_line.is_empty() else moot_cause)
+	told.emit(slot_key, &"lost", entry, moot_line)
 	return true
 
 
@@ -377,6 +482,8 @@ func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
 		"tick": int(rumor.get("tick", 0)),
 		"text": String(rumor.get("text", "")),
 	})
+	if String(rumor.get("short", "")) != "":        # the teller's own line for a list (the journal); absent where nobody wrote one
+		(list[-1] as Dictionary)["short"] = String(rumor["short"])
 	if list.size() > RUMORS_KEEP:       # cloud Z: the newest only (the save grew with every rumour heard)
 		st["discovered_rumors"] = list.slice(list.size() - RUMORS_KEEP)
 	return true
@@ -575,7 +682,7 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		b["chapter"] = int(b.get("chapter", 0))
 		b["page"] = int(b.get("page", 0))
 		bm_out[String(bk)] = b
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"player_slot": slot_key,
 		"accepted": acc_out,
@@ -584,6 +691,13 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		"chronicle_bookmarks": bm_out,
 		"next_seq": int(st.get("next_seq", 1)),
 	}
+	var hinted: Array = (st.get("hinted", {}) as Dictionary).keys()
+	if not hinted.is_empty():
+		hinted.sort()
+		out["hinted"] = hinted
+	if int(st.get("heard_until", -1)) >= 0:
+		out["heard_until"] = int(st["heard_until"])
+	return out
 
 
 func _build_all_raw_dict() -> Dictionary:
@@ -662,6 +776,8 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		rd["settlement_id"] = int(rlid_p["value"])
 		rd["tick"] = int(rtk_p["value"])
 		rd["text"] = String(rd.get("text", ""))
+		if rd.has("short"):
+			rd["short"] = String(rd["short"])
 		clean_rums.append(rd)
 
 	var raw_bm: Variant = raw_slot.get("chronicle_bookmarks", {})
@@ -688,18 +804,27 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		if not clean_acc.has(pin_id) or String((clean_acc[pin_id] as Dictionary).get("status", "")) != "active":
 			pin_id = _first_active_quest_id(clean_acc)
 
-	return {
-		"ok": true,
-		"error": "",
-		"value": {
-			"player_slot": slot_key,
-			"accepted": clean_acc,
-			"pinned_quest_id": pin_id,
-			"discovered_rumors": clean_rums,
-			"chronicle_bookmarks": clean_bm,
-			"next_seq": int(next_seq_p["value"]),
-		},
+	var hinted: Dictionary = {}
+	var raw_hinted: Variant = raw_slot.get("hinted", [])
+	if raw_hinted is Array:
+		for k: Variant in raw_hinted:
+			hinted[String(k)] = true
+	var heard_p := _parse_int64(raw_slot.get("heard_until", -1))
+
+	var value := {
+		"player_slot": slot_key,
+		"accepted": clean_acc,
+		"pinned_quest_id": pin_id,
+		"discovered_rumors": clean_rums,
+		"chronicle_bookmarks": clean_bm,
+		"next_seq": int(next_seq_p["value"]),
 	}
+	# Only when there is something: a journal read back is the one that was saved, key by key (QuestIntegration INT-SAV hashes it).
+	if not hinted.is_empty():
+		value["hinted"] = hinted
+	if bool(heard_p["ok"]) and int(heard_p["value"]) >= 0:
+		value["heard_until"] = int(heard_p["value"])
+	return {"ok": true, "error": "", "value": value}
 
 
 func _resolve_fail_stage(sit_kind: String) -> String:
@@ -743,6 +868,7 @@ func _emit_slot_situation_notice(
 		"importance": clampf(importance, 0.05, 1.0),
 		"player_caused": player_caused,
 		"text": text,
+		"told": not told.get_connections().is_empty(),
 	})
 
 

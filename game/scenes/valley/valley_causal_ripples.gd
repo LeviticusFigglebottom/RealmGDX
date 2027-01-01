@@ -620,7 +620,7 @@ static func on_site_dungeon_event(
 				if bool(add_res.get("ok", false)):
 					item_added_id = it.item_id
 					details["loot_item_id"] = it.item_id
-					details["loot_item_name"] = it.display_name
+					details["loot_item_name"] = GearCatalog.plain(it)
 
 		_credit_coin(session, slot, hoard_cp)
 		_reconcile_purse(session, slot)
@@ -1998,8 +1998,8 @@ static func _on_legendary_item_promoted(
 		item_id = it.item_id
 		if it.custom_name != "":
 			item_name = it.custom_name
-		elif it.display_name != "":
-			item_name = it.display_name
+		elif GearCatalog.plain(it) != "":
+			item_name = GearCatalog.plain(it)
 		value_cp = _item_value_cp(it)
 	if item_name == "":
 		item_name = ScreenWords.w("valley.causal_ripples.renowned_work")
@@ -2069,7 +2069,7 @@ static func _item_value_cp(it: ItemModel) -> int:
 static func _register_family_heirloom(session: Object, slot: int, it: ItemModel) -> bool:
 	if it == null:
 		return false
-	var label := it.custom_name if it.custom_name != "" else it.display_name
+	var label := it.custom_name if it.custom_name != "" else GearCatalog.plain(it)
 	if label == "":
 		label = ScreenWords.w("valley.causal_ripples.heirloom", {"item_id": int(it.item_id)})
 	return _register_family_heirloom_raw(session, slot, "item_%d" % it.item_id, label, _item_value_cp(it))

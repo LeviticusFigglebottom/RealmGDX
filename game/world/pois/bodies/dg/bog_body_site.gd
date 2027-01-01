@@ -147,8 +147,8 @@ static func _idol(c: PoiCanvas, x: float, z: float, hv: float, q: int, clean: bo
 	D.line(c, "bark", Vector3(i - 1, g + fork - 1, k), pts, 3)
 	var hx := int(pts.x)
 	var hy := int(pts.y)
-	c.fill("bark", hx, hy, k, hx + 2, hy + 8, k + 2)
-	c.fill("bark", hx + 1, hy + 9, k, hx + 1, hy + 11, k + 1)
+	c.disc("bark", hx + 1, k + 1, 2.0, hy, hy + 8, 9)              # a round trunk's end for a head, hewn to a point
+	c.cone("bark", hx + 1, k + 1, hy + 9, 4, 1.9, 0.5)
 	var eye := "bone" if clean else "deadwood"
 	c.fill(eye, hx, hy + 5, k + 3, hx, hy + 5, k + 3)
 	c.fill(eye, hx + 2, hy + 5, k + 3, hx + 2, hy + 5, k + 3)

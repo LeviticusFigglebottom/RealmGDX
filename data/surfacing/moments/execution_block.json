@@ -1,0 +1,94 @@
+{
+ "doc": "Who was it: the same morning heard from three places, the worn boards beside the block (`knot`), the rail (`rail`) and the judge's stone (`seat`). Each tale: `scenes` {place: [lines]}, `recap` {place: what is said there in short, on the card at the block}, `names` [{who, note (why it was or was not they: for whoever writes here, never shown)}], `truth` (whose name is right, 0 to 2). signs_s: letters read in a second of a line, line_s: and so long besides; leave_m: so far off it breaks off.",
+ "signs_s": 24.0, "line_s": 1.4, "leave_m": 1.8,
+ "said": "People say that three stood close by that morning, and that each of them heard something else. They say that the block would like to have it settled.",
+ "words": {
+  "rail": "Lean where the crowd leaned", "seat": "Stand at the judge's stone", "knot": "Stand on the worn boards",
+  "again_rail": "Listen once more at the rail", "again_seat": "Listen once more at the judge's stone", "again_knot": "Listen once more on the worn boards",
+  "block": "Lay your hand on the block", "name": "Say to the block who it was", "wet": "Lay your hand on the block",
+  "hint": "Old wood, with a question worn into it. There are three places here where people stood: on these boards, at the rail, by the judge's stone.",
+  "broken": "You take a step, and it is any day, and a square with weeds in it.",
+  "one": "It is quiet again. That was one of them.", "two": "It is quiet again. That was two of them.", "three": "It is quiet again. Now you have heard all three, and they do not agree. On the scaffold the block creaks.",
+  "title": "Who was it?", "ask": "Three stood here that morning.",
+  "from_knot": "On the boards: {what}", "from_rail": "At the rail: {what}", "from_seat": "In the judge's ear: {what}",
+  "wrong": "{who}, you say aloud. Nothing answers. Under your hand the block is wet, and it has not rained.",
+  "wet_say": "Still wet, and cold as a nose. Not today. Another day one might listen again, to all three, and better."
+ },
+ "ends": [
+  {"id": "righted", "title": "The boards tick",
+   "text": "Anselm Crake, you say, not loudly. The scaffold ticks all over, as wood does when a load comes off it. On the side of the block there are letters, a finger deep, and the cuts are white and fresh. In the last one something is wedged, and shines. The judge was paid with a ring. It seems that he brought it back.",
+   "win": {"item": "judges_ring", "count": 1, "boon": "humble_heart", "boon_days": 5},
+   "after": "The name of Anselm Crake is cut into the side of the block. His family has had it planed off twice. It is back by morning.",
+   "heard": "My name is Pell. We have said it quietly in this town, for three generations. (And off comes his hat.) Good morning. That was all. I wanted to say it at the usual loudness."}
+ ],
+ "tales": [
+  {"truth": 2,
+   "names": [
+    {"who": "Jory Pell, the miller's boy", "note": "locked in the church tower all that night by the priest himself"},
+    {"who": "Dorrit Vane, the miller's widow", "note": "in childbed from dusk to daylight, the midwife held her hands"},
+    {"who": "Anselm Crake, who built the new mill", "note": "bought the pitch before the fire, gains by it, paid the judge"}],
+   "scenes": {
+    "knot": ["A voice beside you reads it out, very loud: \"Jory Pell, for setting fire to the old mill by night, with pitch. He has confessed.\"",
+     "An old voice, close, on the other side: \"I locked you into the church tower myself that evening, boy, for ringing the bell for fun. I let you out in the morning. The mill was ash by then. I have told the judge so. I have told him twice.\"",
+     "Then a drum; and you see, very clearly, that there is a knot in these boards, and that it looks like an eye."],
+    "rail": ["An elbow in your ribs. \"It was the widow, if you ask me. Dorrit Vane. She never could bear the noise of that mill.\"",
+     "\"Dorrit Vane was having her child that night,\" says a woman behind you. \"I had hold of both her hands, from dusk to daylight. We saw it burn from the bed.\"",
+     "\"Confessed? The boy has not said one word,\" somebody says. \"Not in three weeks.\" Then everybody breathes in."],
+    "seat": ["Breath in your ear. It smells of cloves. \"He has confessed, my lord. That is his cross. That he can write is neither here nor there.\"",
+     "\"Master Crake begs that it may be over by noon. He lays the first stone of his own mill at one. He had the pitch for its roof delivered a week before the fire. A careful man.\"",
+     "Something small and cold is put into your palm. \"From a friend of the new mill, my lord.\" It is a ring."]},
+   "recap": {
+    "knot": "Jory Pell is to die for the burning of the mill, with pitch, by night. The priest had locked him into the church tower till morning.",
+    "rail": "some say that it was Dorrit Vane, the widow. The midwife held her hands from dusk to daylight.",
+    "seat": "Master Crake is in a hurry. He is building a mill, and had his pitch a week before the fire. There is a ring."}},
+  {"said": "People say that a well was poisoned here once, and that somebody died for it on the block, and that everybody was thirsty and nobody asked much.",
+   "truth": 0,
+   "names": [
+    {"who": "Corm Sallow, the brewer", "note": "lifts a barrel on each shoulder, sold beer at four times the price, paid the judge"},
+    {"who": "Maud Tansy, the herb wife", "note": "her hands have been useless for nine years; the lid takes a very strong back"},
+    {"who": "Piers Lobb, the tanner", "note": "eight days at the coast, with a witness"}],
+   "scenes": {
+    "knot": ["A voice beside you reads it out, very loud: \"Maud Tansy, for putting death into the town well. She heaved off the stone lid by night, alone. She has confessed.\"",
+     "The headsman, quite low: \"Give me your hands, mother. How long have they been like that?\" And you hear yourself say: \"Nine years. The girl next door has to hold my spoon.\"",
+     "\"I'll do the knot,\" he says. \"You just stand.\""],
+    "rail": ["\"I helped to put that lid back,\" says a man in front of you. \"There were three of us. Whoever had it off alone is built like an ox.\"",
+     "\"Then it was Lobb. The tanner. Look at the arms on him.\" \"Lobb was at the coast with his hides that week, eight days. I was with him. We came home to a street of shut doors.\"",
+     "\"She cursed the judge, did you hear?\" \"She wished him good morning.\""],
+    "seat": ["Breath in your ear. It smells of cloves. \"She has cursed you, my lord. I have written it down.\"",
+     "\"Corm Sallow sends his respects. When nobody could drink the water he carried his beer up to the square himself, a barrel on each shoulder. At four times the price, my lord, yes. He says that one has to think of the upkeep.\"",
+     "Something small and cold is put into your palm. \"From one who is glad that it is settled.\" It is a ring."]},
+   "recap": {
+    "knot": "Maud Tansy is to die for the well. She is said to have heaved off the stone lid alone. For nine years she has not been able to hold a spoon.",
+    "rail": "it took three men to put the lid back. Lobb the tanner has the arms for it, but he was at the coast for eight days, and not alone.",
+    "seat": "Corm Sallow the brewer carries a barrel on each shoulder, and sold beer at four times the price while the well was foul. There is a ring."},
+   "ends": {"righted": {"title": "The boards sigh",
+    "text": "Corm Sallow, you say. It is a while before anything comes. Then the whole scaffold lets out its breath, and there is a smell of beer, very old, very flat. The letters stand on the side of the block, a finger deep. In the last one a ring is wedged. The judge drank water for the rest of his life, people say. Now you know from which well he had it fetched.",
+    "after": "The name of Corm Sallow is cut into the side of the block. Dogs stop there. Beer goes flat within ten paces of it.",
+    "heard": "Tansy, that is me. Her sister's grandson. (He has his hat in his hand, and turns it.) We never grew so much as mint, you know. In case somebody saw. My wife put some in yesterday. By the front door."}}},
+  {"said": "People say that the town's seal was stolen once, and that somebody lost his head over it, and that the seal was back in its chest before the head was in the basket.",
+   "truth": 1,
+   "names": [
+    {"who": "Tam Reed, the clerk", "note": "lame: he had to be carried up the steps; the thief climbed forty feet of ivy"},
+    {"who": "Dame Ysolt Marr, who has the meadow", "note": "climbs, gained the common meadow by the false deed, paid the judge"},
+    {"who": "Osk Bram, captain of the gate", "note": "at dice from dusk to dawn, with a witness who has his boots"}],
+   "scenes": {
+    "knot": ["A voice beside you reads it out, very loud: \"Tam Reed, clerk, for stealing the town's seal. He climbed the ivy to the tower window, forty feet, by night, and in the morning there was a false deed. He has confessed.\"",
+     "The headsman, not loud: \"Forty feet? You? With that foot? I have just had to carry you up seven steps.\"",
+     "He puts you down on the boards with care, as one puts down a chair for a guest."],
+    "rail": ["\"It was Captain Bram,\" says somebody with onions on his breath. \"He was on duty that night. Who else could?\"",
+     "\"He was on duty with me,\" says another. \"From dusk to dawn, and we played at dice the whole of it. Those are his boots.\" He holds up a foot. They are very good boots.",
+     "\"The clerk was crying,\" they say afterwards. \"The clerk was whistling,\" they say as well."],
+    "seat": ["Breath in your ear. It smells of cloves. \"The seal is back in the chest, my lord. Nobody need ask how it came there.\"",
+     "\"Dame Marr thanks your lordship. The deed gives her the common meadow, as it turns out. She remembers you as a boy, she says, under the apple trees. You held the basket. She was always the one who climbed.\"",
+     "Something small and cold is put into your palm. \"It was her mother's,\" says the voice. It is a ring."]},
+   "recap": {
+    "knot": "Tam Reed is to die for the seal. The thief went up forty feet of ivy. Tam Reed is lame, and was carried up seven steps.",
+    "rail": "some say that it was Captain Bram. He sat at dice from dusk to dawn, and the man who sat with him has his boots.",
+    "seat": "the false deed gives Dame Marr the common meadow. As a girl she was the one who climbed. There is a ring."},
+   "ends": {"righted": {"title": "The boards creak, seven times",
+    "text": "Ysolt Marr, you say. Seven creaks go down the steps behind you, one after another, and one of the feet drags a little. He takes his time. Nobody has to carry him. On the side of the block stands the name, a finger deep, in a clerk's beautiful hand, and in the tail of the last letter hangs a ring.",
+    "after": "The name of Ysolt Marr is cut into the side of the block, in a beautiful hand. Somebody has let the cows on to the meadow.",
+    "heard": "Reed. (He takes off his hat.) My grandfather was the clerk's brother. He would not have a pen in the house. I can't write, you see, and I've always been rather proud of it, and now I don't know. Is it hard?"}}}
+ ],
+ "items": {"judges_ring": {"name": "the ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money.", "value": 22}}
+}

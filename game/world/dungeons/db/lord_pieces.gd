@@ -24,6 +24,7 @@ var state: Dictionary = {}                 # id -> its state
 ## What is on its way down, stone by stone: {id (whose roof), key, roof: [lo, hi] (the floor it comes down on), from (sim time: its shadow
 ## is there), at (it lands), heap (with it the piece's heap lies there, and `fell` is told), his (it is meant for the lord alone)}.
 var falls: Array = []
+var landed: Dictionary = {}                # id -> where (world) the stone that brought its heap came down
 var _org := Vector3i.ZERO
 var _floor := 0
 var _off := Vector3.ZERO
@@ -263,15 +264,37 @@ func tick(now: float, hurt: Callable) -> void:
 	for f: Dictionary in falls.duplicate():
 		if now >= float(f.from) and not f.has("seen"):
 			f["seen"] = true
+			f["warned"] = now
+			f["voice"] = live.grit_runs(_spot(f.roof as Array))      # (each stone has its own grit, from its shadow on)
 			_shade(String(f.key), f.roof as Array, float(f.at) - now)
 		if now < float(f.at):
+			DbBossLive.grit_nears(f.get("voice"), float(f.at) - now, float(f.at) - float(f.get("warned", now)))
 			continue
 		falls.erase(f)
+		DbBossLive.grit_ends(f.get("voice"))
+		var spot := _spot(f.roof as Array)
+		if bool(f.heap):
+			landed[String(f.id)] = spot
+		else:
+			live.tells("roof.stone", spot)
 		var got: Array = hurt.call(String(f.id), f.roof, bool(f.his))
 		_lies(String(f.key))
 		if bool(f.heap):
 			_clear(String(f.id))
 			fell.emit(String(f.id), got)
+
+
+## The middle of the floor (world) on which the roof of `id` comes down; of a piece without one, its own.
+func roof_world(id: String) -> Vector3:
+	var b := _rect((specs[id] as Dictionary).get("roof", {}))
+	if b.is_empty():
+		b = _box(specs[id])
+	return _spot(b)
+
+
+## The middle of `b` (cells) on the floor, in the world.
+func _spot(b: Array) -> Vector3:
+	return ValleyWorld.dungeon_origin(live.slot) + (Vector3((b[0].x + b[1].x) * 0.5, _floor, (b[0].y + b[1].y) * 0.5) + _off) * S
 
 
 ## The heap is there: whoever stands in it is set beside it.
@@ -469,8 +492,7 @@ func _draw_piece(n: Node3D, p: Dictionary, st: String, b: Array) -> void:
 func _shade(key: String, b: Array, secs: float) -> void:
 	if not _drawn or not is_inside_tree():
 		return
-	var at := ValleyWorld.dungeon_origin(live.slot) + (Vector3((b[0].x + b[1].x) * 0.5, _floor, (b[0].y + b[1].y) * 0.5) + _off) * S
-	_shades[key] = BossSigns.stone(self, at, Vector2(b[1] - b[0]) * S, (_ceil - 4) * S, secs, rock_colour(), key.hash() & 0xffff)
+	_shades[key] = BossSigns.stone(self, _spot(b), Vector2(b[1] - b[0]) * S, (_ceil - 4) * S, secs, rock_colour(), key.hash() & 0xffff)
 
 
 func rock_colour() -> Color:

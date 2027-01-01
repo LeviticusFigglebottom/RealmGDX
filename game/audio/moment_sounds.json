@@ -776,6 +776,249 @@
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "mist_breathes",
+   "kind": "sfx",
+   "seconds": 3.3,
+   "prompt": "Two hosts in the mist breathe, one and then the other, no voice, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hoofs_under",
+   "kind": "sfx",
+   "seconds": 3.4,
+   "prompt": "A horse gallops inside a hill, heard through the earth, and comes nearer, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hoof_great_1",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "One hoof of a very great horse on turf, crumbs of chalk fall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hoof_great_2",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "One hoof of a very great horse on turf, crumbs of chalk fall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hoof_great_3",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "One hoof of a very great horse on turf, crumbs of chalk fall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "horn_steppe",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "A long horn of hide and wood, one leant note and a fall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bell_under",
+   "kind": "sfx",
+   "seconds": 5.5,
+   "prompt": "A church bell rung under water, without its front, bubbles rising, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "oars_beat_1",
+   "kind": "sfx",
+   "seconds": 1.7,
+   "prompt": "Thirty oars on one beat in slush and ice, the pins knock, the hull answers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "oars_beat_2",
+   "kind": "sfx",
+   "seconds": 1.7,
+   "prompt": "Thirty oars on one beat in slush and ice, the pins knock, the hull answers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "oars_beat_3",
+   "kind": "sfx",
+   "seconds": 1.7,
+   "prompt": "Thirty oars on one beat in slush and ice, the pins knock, the hull answers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crank_click_1",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "One iron tooth of a crank goes by its pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crank_click_2",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "One iron tooth of a crank goes by its pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crank_click_3",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "prompt": "One iron tooth of a crank goes by its pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hull_rock",
+   "kind": "sfx",
+   "seconds": 3.2,
+   "prompt": "A ship strikes a reef far out, is lifted and set down, planks go, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "saw_two_1",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "One draw of a two-handed saw through a trunk, there and back, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "saw_two_2",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "One draw of a two-handed saw through a trunk, there and back, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "saw_two_3",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "One draw of a two-handed saw through a trunk, there and back, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "clapper_wood_1",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A leper's wooden clapper strikes once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "clapper_wood_2",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A leper's wooden clapper strikes once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "clapper_wood_3",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "prompt": "A leper's wooden clapper strikes once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "king_rests",
+   "kind": "sfx",
+   "seconds": 5.2,
+   "prompt": "He in mail hears his name: a blade's point on stone, a long breath out of dry ribs, then he is let down, bones after him, his sword along him, dust, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_swells",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "A wet hide is stretched from within, faster and higher for two seconds, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_ripe",
+   "kind": "loop",
+   "seconds": 2.5,
+   "prompt": "Stretched to its end it trembles, high and tight, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_bursts_1",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "It bursts dully, and what was in it falls about, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_bursts_2",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "It bursts dully, and what was in it falls about, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "dead_kindles_1",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "Dry linen and old skin catch fire at once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "dead_kindles_2",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "Dry linen and old skin catch fire at once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
   }
  ]
 }

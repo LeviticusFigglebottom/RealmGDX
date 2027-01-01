@@ -70,6 +70,7 @@ class _Cx:
 	var solid: Array = []          # [Rect2, tag]
 	var paths: Array = []          # [a, b, building id]
 	var out := {}                  # site id -> dress dict
+	var dug := {}                  # building id -> how far behind it its garden's tree stands, 0: none (TownQuarters.beds)
 	var gardens := {}              # building id -> how deep its garden runs (rec.town_gardens)
 	var lined := {}                # quarter id -> true: it has an edge of its own, its homes no yard rings
 	var rings := {}                # home id -> its yard ring's Rect2 (the rings pass)
@@ -475,6 +476,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 		for ck: String in cul:
 			cx.tr[ck] = cul[ck]
 	for gd: Dictionary in rec.get("town_gardens", []):
+		if gd.has("beds"):                       # dug already, in rows (TownQuarters.beds)
+			cx.dug[String(gd["of"])] = float(gd.get("tree", 0.0))
 		cx.gardens[String(gd["of"])] = (gd["poly"] as PackedVector2Array)[1].distance_to((gd["poly"] as PackedVector2Array)[2])
 	cx.c = rec["pos"]
 	cx.gy = float(rec["ground_y"])
@@ -1156,7 +1159,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			if cx.clear(Rect2(bench - bh, bh * 2.0).grow(0.2), 0.3, id + "_own"):
 				cx.put("bench", bench, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 				break
-	if String(b["type"]) == "smithy" and String(b.get("district", "")) == "outside":      # the first house on the road out: a trough and a rail
+	if String(b.get("district", "")) == "outside" and String(b["type"]) == String(Quarter.plan_words()["first_out"]):      # the first house on the road out: a trough and a rail
 		for thing: String in ["water_trough", "hitching_rail"]:
 			for off: float in [0.0, 0.6, 1.2]:
 				if cx.lean(thing, b, ["front", "right", "left"], 0.4, Rect2(), off, 1.5):
@@ -1200,6 +1203,10 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(["flower_tubs", "barrels", "crates", "bench"][s1 % 4], b, ["front", "back", "left", "right"], 0.3)
 		var deep := float(cx.gardens.get(id, 0.0))
 		var row := 3.2
+		if cx.dug.has(id):
+			if float(cx.dug[id]) > 0.0:
+				cx.lean("tree_ring", b, ["back"], 0.4, Rect2(), float(cx.dug[id]))
+			row = deep
 		while row + 4.6 < deep:                           # the garden itself: beds one behind the other, a hive or the washing at its end
 			cx.lean(String(["garden", "garden", "washing_line", "garden", "beehive_garden"][int(cx.f() * 4.99)]), b, ["back"], 0.4, Rect2(), row)
 			row += 4.8

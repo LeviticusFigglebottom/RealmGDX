@@ -40,13 +40,18 @@ func _leg(what: String, there: Callable, not_by: Callable, rise := 4) -> Array:
 	var why := ""
 	var way: Array[Vector3i] = []
 	var held: Array[Vector3i] = []             # where something stood in his way that the stone does not show: he goes round it
-	for _try in 6:
+	var off := 0
+	for _try in 12:
 		way = _way(_on_floor_cell(_cell(hero.global_position)), there, func(c: Vector3i) -> bool: return bool(not_by.call(c)) or held.any(func(h: Vector3i) -> bool: return Vector2(h.x - c.x, h.z - c.z).length() < 7.0), rise)
 		if way.is_empty():
 			return [false, "%s: no way of %d-cell rises from cell %s, held up at %s" % [what, rise, _cell(hero.global_position), str(held)]]
 		why = await _walk(way, rise > 4, 12 + int(way.size() * S / 2.0))
-		if why == "" or hero.is_down():
+		if why == "" or hero.is_down() or _try - off >= 5:
 			break
+		if why == OFF:                          # thrown off it by a blow: from where he stands now, and nothing there is in the way
+			off += 1
+			print("     thrown off the way, at cell %s" % _cell(hero.global_position))
+			continue
 		var c := _cell(hero.global_position)
 		var f := Vector2(-sin(pc.cam_yaw), -cos(pc.cam_yaw)) * 8.0
 		held.append(c + Vector3i(roundi(f.x), 0, roundi(f.y)))
@@ -119,6 +124,7 @@ func _run() -> void:
 	var t := 0.0
 	var drawn := 0.0
 	var breaths := 0
+	var away := off
 	var least := 100.0
 	while t < 90.0 and not best.caught and not hero.is_down():
 		t += 1.0 / 60.0
@@ -127,8 +133,10 @@ func _run() -> void:
 		if String(wight.special) == COLD.COLD:
 			if drawn == 0.0:
 				breaths += 1
+				var at := Vector3(_cell(hero.global_position))         # out of its line is wherever he does not stand: from the brink to the dry
+				away = brink if at.distance_to(Vector3(off)) < at.distance_to(Vector3(brink)) else off      # side and back, or he waits there for every breath
 			drawn += 1.0 / 60.0
-			goal = off if drawn > 0.6 else _cell(hero.global_position)       # he sees it draw, and goes
+			goal = away if drawn > 0.6 else _cell(hero.global_position)       # he sees it draw, and goes
 		else:
 			drawn = 0.0
 			if gap < 2.0 and float(wight.hold_t) <= 0.0:      # too near: he gives ground, to whichever place is farther from it
@@ -144,9 +152,14 @@ func _run() -> void:
 		var on := Vector2(w.x - hero.global_position.x, w.z - hero.global_position.z).length() > 0.2
 		_face(w if on else best.cell_to_world(Vector3(wight.cell)))
 		_go(on)
+		if on and drawn > 0.6:                 # out of the line at a run: at a walk every breath caught him, and a long fight killed him
+			Input.action_press(&"sprint")
+		else:
+			Input.action_release(&"sprint")
 		await physics_frame
 		least = minf(least, _hp())
 	_go(false)
+	Input.action_release(&"sprint")
 	Input.action_release(&"block")
 	_ok("VK2", best.caught and vf.lodgers.said.has(VaultLodgers.line("eel_caught")) and not hero.is_down(), "after %.0f s at the brink and %d breaths the eel is shut in the wight's ice; health %.0f of %.0f" % [t, breaths, _hp(), hp0])
 	# VK3 asks after the way, not the fight: he climbs with his shield down and the wight at his heels, and in one run of three it

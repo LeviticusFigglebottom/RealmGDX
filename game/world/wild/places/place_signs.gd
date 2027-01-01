@@ -10,6 +10,8 @@ extends Node3D
 const REL := "surfacing/place_signs.json"
 const SEG_M := 5.0                       # a piece of the way as the grass is told of it (under the size that counts as a place's yard)
 const CELL := 0.5
+const RAGGED := 0.5                      # how far beyond half_m a tongue of the way reaches at the most (trodden_way.gdshader)
+const STEP_M := 0.45                     # ground that rises more than this over a piece is a step and no slope
 const WET_M := 1.0
 const FADE_M := 12.0
 const FORK_M := 25.0                     # how far apart the spots are where a far way may leave its road
@@ -27,6 +29,7 @@ var _ways: Dictionary = {}               # id -> MultiMeshInstance3D
 var _skies: Dictionary = {}              # id -> Node3D
 
 static var _doc: Dictionary = {}
+static var _way_mat: ShaderMaterial = null
 
 
 static func doc() -> Dictionary:
@@ -224,6 +227,7 @@ func tend(eyes: Array[Vector3], hour: float) -> void:
 func _what(id: String, r: Dictionary, hour: float) -> String:
 	if String(r["sign"]["sign"]) == "smoke" and _lived(id, r):
 		return "smoke"
+	hour = DayLight.sun_hour(hour)
 	return "birds" if hour >= float(part("birds").get("from_h", 5.5)) and hour < float(part("birds").get("to_h", 20.0)) else ""
 
 
@@ -242,38 +246,63 @@ func _live(way: PackedVector2Array) -> bool:
 	return bool(world.call(&"ground_live_at", way[-1].x, way[-1].y))
 
 
-## Trodden earth, a flat piece on the top of each half-metre of ground he would step on; its edge is ragged and it is broken here and there.
+## Trodden earth: a piece on each half-metre of ground the way touches, laid with the slope. Each piece knows how far its corners are from the
+## way's middle; the edge, the tufts and the stones are the shader's (trodden_way.gdshader).
 func _lay(way: PackedVector2Array, salt: int) -> MultiMeshInstance3D:
 	var half := float(part("way").get("half_m", 0.6))
-	var cells := {}
-	for p in way:
-		var c0 := Vector2i(int(floorf(p.x / CELL)), int(floorf(p.y / CELL)))
-		for dx in range(-2, 3):
-			for dz in range(-2, 3):
-				var c := c0 + Vector2i(dx, dz)
-				var mid := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
-				if mid.distance_to(p) < half * (0.65 + 0.7 * VoxelVolume.hash3(c.x, c.y, salt)):
-					cells[c] = mid
-	var keys: Array = cells.keys().filter(func(c: Vector2i) -> bool: return VoxelVolume.hash3(c.x, c.y, salt + 1) > 0.08)
+	var rim := half + RAGGED
+	var corners: Dictionary[Vector2i, float] = {}             # corner of the half-metre lattice -> metres from the middle of the way
+	for i in range(1, way.size()):
+		var a := way[i - 1]
+		var b := way[i]
+		var lo := Vector2i(((a.min(b) - Vector2.ONE * (rim + CELL)) / CELL).floor())
+		var hi := Vector2i(((a.max(b) + Vector2.ONE * (rim + CELL)) / CELL).ceil())
+		for x in range(lo.x, hi.x + 1):
+			for z in range(lo.y, hi.y + 1):
+				var q := Vector2(x, z) * CELL
+				var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b))
+				if d < rim + CELL:
+					corners[Vector2i(x, z)] = minf(d, corners.get(Vector2i(x, z), INF))
+	var keys: Array[Vector2i] = []
+	for c in corners:
+		if corners.has(c + Vector2i(1, 0)) and corners.has(c + Vector2i(0, 1)) and corners.has(c + Vector2i.ONE) \
+			and minf(minf(corners[c], corners[c + Vector2i(1, 0)]), minf(corners[c + Vector2i(0, 1)], corners[c + Vector2i.ONE])) < rim:
+			keys.append(c)
 	var quad := PlaneMesh.new()
 	quad.size = Vector2.ONE * CELL
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	quad.material = mat
+	if _way_mat == null:
+		_way_mat = ShaderMaterial.new()
+		_way_mat.shader = load("res://world/wild/places/trodden_way.gdshader")
+		_way_mat.set_shader_parameter(&"half_m", half)
+	quad.material = _way_mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	mm.use_custom_data = true
 	mm.mesh = quad
 	mm.instance_count = keys.size()
-	var earth := _earth(way[way.size() / 2])
+	var earth := _earth(way[way.size() / 2]) * (0.94 + 0.1 * VoxelVolume.hash3(salt, 1, 2))
 	var pieces := PackedVector3Array()
+	var high: Dictionary[Vector2i, float] = {}
 	for i in keys.size():
-		var q: Vector2 = cells[keys[i]]
-		pieces.append(Vector3(q.x, float(world.call(&"ground_y_at", q.x, q.y)) + 0.015, q.y))
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, pieces[i]))
-		mm.set_instance_color(i, earth * (0.86 + 0.24 * VoxelVolume.hash3((keys[i] as Vector2i).x, (keys[i] as Vector2i).y, salt + 2)))
+		var c := keys[i]
+		var y := PackedFloat32Array()
+		for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i.ONE]:
+			if not high.has(c + o):
+				high[c + o] = float(world.call(&"ground_y_at", float(c.x + o.x) * CELL, float(c.y + o.y) * CELL))
+			y.append(high[c + o])
+		var mid := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
+		var east := Vector3(1.0, (y[1] + y[3] - y[0] - y[2]) * 0.5 / CELL, 0.0)
+		var south := Vector3(0.0, (y[2] + y[3] - y[0] - y[1]) * 0.5 / CELL, 1.0)
+		var turn := Basis(east, south.cross(east).normalized(), south)          # (its middle column only turns the light)
+		var h := (y[0] + y[1] + y[2] + y[3]) * 0.25
+		if maxf(maxf(y[0], y[1]), maxf(y[2], y[3])) - minf(minf(y[0], y[1]), minf(y[2], y[3])) > STEP_M:      # a step in the ground: flat on it, as one treads
+			h = float(world.call(&"ground_y_at", mid.x, mid.y))
+			turn = Basis.IDENTITY
+		pieces.append(Vector3(mid.x, h + 0.015, mid.y))
+		mm.set_instance_transform(i, Transform3D(turn, pieces[i]))
+		mm.set_instance_color(i, earth)
+		mm.set_instance_custom_data(i, Color(corners[c], corners[c + Vector2i(1, 0)], corners[c + Vector2i(0, 1)], corners[c + Vector2i.ONE]))
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "Way"
 	mi.set_meta(&"pieces", pieces)                            # without a screen a MultiMesh forgets where it put them

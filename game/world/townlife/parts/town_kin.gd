@@ -25,6 +25,7 @@ const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _PlayerWords = preload("res://ui/kit/player_words.gd")
 const SUB := "towns/kin.json"
 const PART := "kin"
+const WED_ONLY := "wed"           # journey.kin of a life that began by taking over somebody (ValleyOwnLife)
 const VERSION := 1
 const CARD_NAME := "KinCard"
 const CALL_NEAR_M := 9.0
@@ -76,7 +77,7 @@ static func record(lv: Node) -> Dictionary:
 	if s == null:
 		return {}
 	var r: Dictionary = (TownLifeLog.of(s).slot(TownLife._slot(lv))["parts"] as Dictionary).get(PART, {}) as Dictionary
-	for k: String in ["v", "op", "step", "start", "day", "quiet"]:      # JSON numbers come back as floats
+	for k: String in ["v", "op", "step", "start", "day", "quiet", "told"]:      # JSON numbers come back as floats
 		if r.has(k):
 			r[k] = int(r[k])
 	return r
@@ -92,7 +93,13 @@ func _begin(lv: Node) -> void:
 	var j: Variant = s.get(&"journey")
 	if planted_nobody or not (j is Dictionary) or String((j as Dictionary).get("kin", "")) == "":
 		return
-	var who := caller_of(s, lv)
+	var life := ValleyOwnLife.record(lv)
+	if String((j as Dictionary)["kin"]) == WED_ONLY and (life.is_empty() or TownLife.today(lv) <= int(life["day"])):
+		return                                  # cloud X: who wakes in an existing life was met that morning; the evening after is for the one he is wed to
+	var who := caller_of(s, lv) if String((j as Dictionary)["kin"]) != WED_ONLY else _wed_to(s)
+	if String((j as Dictionary)["kin"]) == WED_ONLY and (who.is_empty() or str(int(who["pid"])) == String(life["pid"])):
+		(j as Dictionary)["kin"] = ""            # nobody, or they stood at his bed already; and a debt nobody has is not made up
+		return
 	if who.is_empty() or not who.has("own") and OneVoice.held(lv):
 		return                                  # nobody lives here yet: next tick; or he has his first worry still, and is called by nobody
 	(j as Dictionary)["kin"] = ""
@@ -148,6 +155,18 @@ static func caller_of(s: Object, lv: Node) -> Dictionary:
 	return {}
 
 
+## The one he is wed to, where they live in this town; {} for nobody.
+static func _wed_to(s: Object) -> Dictionary:
+	var me := int((s.get(&"journey") as Dictionary).get("person_id", 0))
+	var all: Array = s.get(&"chronicle").call(&"get_notables", 0)
+	for n: Dictionary in all:
+		if int(n["id"]) == me and int(n.get("spouse", 0)) != 0:
+			for p: Dictionary in all:
+				if int(p["id"]) == int(n["spouse"]) and int(p.get("residence", 0)) == int(s.get(&"active_settlement_id")) and not LostPeople.is_lost(s.get(&"chronicle"), int(p["id"])):
+					return _row("wed_high" if String(n.get("role", "")) in (doc().get("high_roles", []) as Array) else "wed", p)
+	return {}
+
+
 static func _row(kind: String, p: Dictionary) -> Dictionary:
 	return {"kind": kind, "pid": int(p["id"]), "name": String(p.get("name", "")), "role": String(p.get("role", ""))}
 
@@ -180,6 +199,12 @@ static func is_own(rec: Dictionary) -> bool:
 ## What is asked of him, in coppers: the tie's own sum, else its kind's.
 static func sum_of(rec: Dictionary) -> int:
 	return int(rec["sum"]) if int(rec.get("sum", 0)) > 0 else int(kind_doc(rec).get("pay", 0))
+
+
+## The sum as it is said in a talk: in the words its kind has for it, else in coins.
+static func sum_words(rec: Dictionary) -> String:
+	var said := String(((doc()["own"] as Dictionary).get(String(rec["kind"]), {}) as Dictionary).get("sum_words", ""))
+	return said if said != "" else VoiceWords.money(sum_of(rec))
 
 
 static func word(lv: Node, rec: Dictionary, key: String) -> String:
@@ -548,7 +573,18 @@ func _met(lv: Node, rec: Dictionary) -> int:
 			"age_band": "adult", "sex": "x", "wealth": 20, "job": String(rec["role"]).replace("_", " "), "home": st.get(&"venue"), "location": st.get(&"venue")}))
 	var me := int(dl.call(&"join_slot", TownLife._slot(lv)))
 	var was: Dictionary = st.call(&"rel", id, me)
-	st.call(&"set_rel", id, me, int(rec["op"]) * 10, maxi(150, int(was.get("familiarity", 0))), int(was.get("bonds", 0)))
+	# One of the walked town thinks of him already: a friend of old no less than the book says, and then only what he does here is
+	# added. To hear them out or to put them off costs nothing.
+	var start := int(((doc()["kinds"] as Dictionary).get(String(rec["kind"]), {}) as Dictionary).get("op", 0))
+	var thinks := int(rec["op"]) * 10
+	if is_own(rec) and not planted_reset:
+		thinks = int(was.get("opinion", 0))
+		if not rec.has("told"):
+			thinks = maxi(thinks, start * 10)
+			rec["told"] = start if String(rec["state"]) in ["due", "asked"] or int(rec["day"]) == TownLife.today(lv) else int(rec["op"])
+		thinks += (int(rec["op"]) - int(rec["told"])) * 10
+		rec["told"] = int(rec["op"])
+	st.call(&"set_rel", id, me, thinks, maxi(150, int(was.get("familiarity", 0))), int(was.get("bonds", 0)))
 	st.call(&"advance_ticks", 0)
 	return id
 
@@ -608,17 +644,19 @@ func _square(lv: Node) -> void:
 		sit["state"] = PeopleEnums.S_CLOSED
 
 
+static var planted_reset := false          # tests only: as it was, hearing them out set their regard back to what the book says
+static var planted_everybody := false      # tests only: as it was, all five of the book spoke to him of a past with them
 var _node := ""                       # where the kept row opens their talk
 
 
 ## What their talk asks: where the matter stands, what is in his purse, and the names in the sentences.
-func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
+func talk_fact(slot: int, name: StringName, person_key: String) -> Variant:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv) or slot != TownLife._slot(lv):
 		return null
 	var rec := record(lv)
-	if not is_own(rec):
-		return null
+	if not is_own(rec) or person_key != String(rec["key"]) and not planted_everybody:
+		return null                                # the other four of the book have no such thing with him
 	match String(name):
 		"raised": return String(rec["state"]) == "due" and not OneVoice.held(lv)      # they speak of it once his first worry is over
 		"open": return String(rec["state"]) in ["due", "asked", "taken", "refused", "late"]
@@ -626,15 +664,15 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"found": return String(rec["state"]) == "taken" and int(rec["step"]) > 0
 		"can_pay": return _purse(lv) >= sum_of(rec)
 		"boy_home": return WilkinLine.has(OrientationLine.of(lv.get(&"session")).facts(slot), "home")
-		"sum": return String(((doc()["own"] as Dictionary)[String(rec["kind"])] as Dictionary).get("sum_words", ""))
+		"sum": return sum_words(rec)
 		"gift", "name", "full": return say(lv, rec, "{%s}" % name)
 	return null
 
 
-func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
+func talk_act(slot: int, name: StringName, person_key: String) -> Dictionary:
 	var lv := _lv
 	var rec := record(lv) if lv != null and is_instance_valid(lv) and slot == TownLife._slot(lv) else {}
-	if not is_own(rec):
+	if not is_own(rec) or person_key != String(rec["key"]) and not planted_everybody:
 		return {"ok": false}
 	_met(lv, rec)
 	if String(rec["state"]) == "due":

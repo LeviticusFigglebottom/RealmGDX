@@ -7,7 +7,7 @@ extends RefCounted
 ##   SIGHT    eyes() / scent(): the share of their sight those who look at the player keep now (people; beasts by the
 ##            better of eyes and nose). A torch or lantern in his hand undoes the dark. Read by the witnesses
 ##            (ValleyDeedsPresenter.observers), the watch's pursuit, the crag's men, wolves, stags, lairs, herds, places.
-##   PEOPLE   when the weather turns, ResidentScheduleTable.sky_turned moves people (town_acts "weather_wet" and
+##   PEOPLE   when the weather turns, or a front is so near that it is time to go (WeFront.asks), ResidentScheduleTable.sky_turned moves people (town_acts "weather_wet" and
 ##            "weather_hard"), each a few minutes apart; children are called in, two keepers cover their stalls and go,
 ##            the others trade on under the awning; hens, dogs and cats go under a wall; lamps burn in a gloom.
 ##   SIGNS    before a change people remark on it in passing, the old more than others; asked in a talk, anyone answers.
@@ -32,6 +32,8 @@ static var _doc: Dictionary = {}
 var director: AiDirector = null
 var weather := "clear"
 var shelter: StringName = &""
+var early := false                   # they go in before it is here: they have seen it come
+var planted_blind := false           # tests: nobody sees it come
 var foul_ahead := false              # rain or worse within SIGN_H hours: the birds fly low
 var said: Array[String] = []         # what was shown to the player here (tests)
 
@@ -103,6 +105,11 @@ static func _slot(v: Object) -> int:
 	return int(n) if n is int else 0
 
 
+## The valley's minute, absolute (a bare host without a journey: the hour of the day).
+func _absolute(v: Node) -> int:
+	return ValleyOrientation.visible_minute(v) if v != null and v.get(&"session") is ValleySession else int(_minute())
+
+
 func _minute() -> float:
 	return director.clock.minute_f() if director != null and director.clock != null else 720.0
 
@@ -158,10 +165,12 @@ func read(first := false) -> void:
 		r.gloomy = WeatherActs.gloom(v)
 	for y: YardAnimals in (director._yards() if director != null else []):
 		y.sheltering = shelter != &""
-	var now := WeatherActs.shelter(v)
+	var at := _absolute(v)
+	var now := WeFront.asks(v, at) if not planted_blind else WeatherActs.shelter(v)      # what is here, or stands over the land and is here before one is home
+	early = now != WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
 		director.settlements.sky(crowd_asks(now), m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
-	_send_beasts(now, first or _leapt > 0.0)
+	_send_beasts(WeFront.asks(v, at, true) if not planted_blind else now, first or _leapt > 0.0)
 	if now == shelter and not first:
 		return
 	var was := shelter
@@ -184,8 +193,8 @@ func read(first := false) -> void:
 	if now == &"":
 		_calls.append({"lines": doc().get("passed", []), "who": "any", "left": CALL_FOR_S * 2.0})
 	elif was != &"hard":
-		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(String(now), []), "who": "mother", "left": CALL_FOR_S})
-		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing", []), "who": "any", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(("before_" if early else "") + String(now), []), "who": "mother", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing_before" if early else "washing", []), "who": "any", "left": CALL_FOR_S})
 		if now == &"hard":
 			_calls.append({"lines": doc().get("goods", []), "who": "keeper", "left": CALL_FOR_S})
 
@@ -465,7 +474,7 @@ func shut_stall_line() -> String:
 			still.append(a.speaker.get_slice(" ", 0))
 	if gone.is_empty():
 		return ""
-	var h := WeatherActs.fair_in_h(_valley())
+	var h := WeFront.fair_in_h(_valley())
 	var at := float(m) / 60.0 + h
 	var w: Dictionary = doc().get("when", {})
 	var back := String(w.get("morning", "")) if h < 0.0 or at >= STALLS_TO_H else when_word(float(m), h)

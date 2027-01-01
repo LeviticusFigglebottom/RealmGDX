@@ -305,7 +305,7 @@
       "town": {"0": "Their spears give shells for their meat. I'd sooner they stole it. Then I'd know where I was.", "1": "Everything costs more with their share on top. I gave it. You gave it. That's how it goes, isn't it."},
       "mark": {"prop": "banner_red", "prompt": "Look at the painted hide", "title": "The Old Pegs", "look": "The other clan's hide by the lodge flap. They used the old pegs. One corner has come loose, and it flaps. Three people have offered to see to it, and then not seen to it."},
       "effects": {
-        "3": {"text": "{home} fell to {enemy} after the meat ran out."},
+        "3": {"text": "{home} is in {enemy}'s hands. One night, they say, and one gap in the stakes."},
         "4": {"text": "Fifteen days if we eat the dogs, / and then the stakes, and then the fogs."}
       }
     },

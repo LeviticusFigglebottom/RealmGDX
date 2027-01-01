@@ -296,6 +296,107 @@ def beast_drops(n, rng):
     return x, 0.15
 
 
+# ------------------------------------------------------------------ a lord's hall (claude/cloud-db-fall)
+
+def roof_grit(n, rng):
+    """The roof over him lets go of its dust before it lets go of its stones: sand and gravel run out of the joints and patter
+    on the flagstones, and now and then a pebble ticks and hops. No weight in it, nothing under 500 Hz: that is what the fall
+    has. A loop; the game makes it louder as the fall comes nearer."""
+    x = grit(n, rng, 1500, 7800, 1500, 0.3) + 0.9 * grit(n, rng, 700, 2900, 320, 0.05)
+    t = np.arange(n) / SR
+    x *= 1.0 + 0.22 * np.sin(2 * math.pi * 1.7 * t + 1.0) + 0.16 * np.sin(2 * math.pi * 2.9 * t)      # it runs by gushes
+    for at in np.arange(0.05, n / SR - 0.4, 0.21):
+        at = at + rng.uniform(0, 0.13)
+        size = rng.uniform(0.010, 0.022)
+        a = rng.uniform(0.1, 0.3)
+        for hop in range(3):                                           # ticks, hops, hops lower
+            put(x, stone(size, rng), at, a * 0.55 ** hop)
+            at += 0.075 * 0.62 ** hop
+    return x, 0.0
+
+
+def pillar_cracks(n, rng):
+    """A stone fist goes into a stone pillar a metre thick: the knock is dull and short, the split runs up it in a fifth of a
+    second (dry tears, closer and closer, higher and higher as the wedge thins), chips drop off at its foot. It stands."""
+    x = np.zeros(n)
+    put(x, stone(0.7, rng, 0.5), 0.0, 0.9)
+    put(x, ps.thud(105, 58, 0.16, rng, 1.6, 0.25), 0.0, 0.6)
+    at = 0.012
+    for i in range(15):
+        u = i / 14
+        put(x, ps.burst(0.03, 500 + 1300 * u, 3600 + 5200 * u, 0.0035, rng, 0.0003), at, (1.0 - 0.55 * u) * rng.uniform(0.6, 1.0))
+        put(x, stone(0.2 - 0.13 * u, rng), at, 0.32 * (1 - 0.6 * u))
+        at += 0.021 * (1 - 0.72 * u) * rng.uniform(0.7, 1.3)
+    ms.roll(x, 0.24, 0.6, 14, (0.012, 0.07), 0.3, rng)
+    return x + 0.35 * grit(n, rng, 1200, 6500, 700) * ramp(n, (0, 0), (0.1, 1), (0.5, 0.5), (1, 0)), 0.15
+
+
+def pillar_goes(n, rng):
+    """The split pillar gives: it bursts at the middle with one hard crack, its drums grind off each other and strike the floor,
+    three of them, each half a tonne, and lie. Over in a second and a third: the grit over it must be heard again before the
+    roof comes."""
+    x = np.zeros(n)
+    t = np.arange(n) / SR
+    for i in range(5):
+        put(x, ps.burst(0.05, 420, 6800, 0.006, rng, 0.0003), 0.008 * i * rng.uniform(0.7, 1.3), 1.0 - 0.13 * i)
+    put(x, stone(0.6, rng, 0.4), 0.0, 0.9)
+    slide = g.sos_filter(g.colored_noise(n, "brown", rng), 160, 1500, order=2)
+    x += 0.4 * slide / np.max(np.abs(slide)) * np.interp(t, [0, 0.05, 0.25, 0.42], [0, 1, 0.7, 0])
+    for at, size, a in ((0.26, 0.55, 0.8), (0.47, 0.75, 1.0), (0.74, 0.5, 0.6)):
+        at += rng.uniform(-0.015, 0.015)
+        put(x, stone(size, rng, 0.45), at, a)
+        put(x, ps.thud(88, 44, 0.22, rng, 1.7, 0.3), at, 0.75 * a)
+    ms.roll(x, 0.3, 0.85, 26, (0.03, 0.2), 0.38, rng)
+    return x + 0.5 * grit(n, rng, 900, 6000, 1100) * np.interp(t, [0, 0.25, 0.6, n / SR], [0, 1, 0.45, 0]), 0.2
+
+
+def blow_dead(n, rng):
+    """A blow that does nothing: the weapon comes to a dead stop on what does not give, and skids off it. One short hard knock
+    between 300 and 1200 Hz that dies in a fiftieth of a second, the steel chattering dry along it for a tenth, choked in his hand.
+    No ring (a parry and a shield's iron ring), no hollow board (a shield), nothing soft and no weight behind it (a wound)."""
+    x = np.zeros(n)
+    put(x, ps.modes(0.09, [rng.uniform(300, 340), 512, 705, 1130], [0.016, 0.012, 0.008, 0.005], rng, amps=[1.0, 0.8, 0.5, 0.35]), 0.0, 1.0)
+    put(x, ps.burst(0.04, 900, 5200, 0.004, rng, 0.0004), 0.0, 0.6)
+    at, gap = 0.028, 0.017
+    for i in range(6):                                                 # it skids: small dry knocks, closing up
+        put(x, ps.burst(0.02, 1500, 5600, 0.0028, rng, 0.0004), at, 0.5 * 0.8 ** i)
+        put(x, ps.modes(0.04, [rng.uniform(620, 760), 1480], [0.006, 0.004], rng), at, 0.3 * 0.8 ** i)
+        at += gap * rng.uniform(0.8, 1.2)
+        gap *= 0.88
+    return x, 0.05
+
+
+def beast_leaps(n, rng):
+    """A great beast throws itself off its ledge: a deep breath's grunt as the haunches bunch, claws rake the stone, four together,
+    and let go; the stone is pushed away under it with a low shove, scales of it run down after. No landing in it."""
+    x = np.zeros(n)
+    m = int(0.42 * SR)
+    put(x, 0.5 * av.call(0.42, [(0, 48), (0.5, 66), (1, 52)], [(0, [(230, 170, 1.0), (560, 260, 0.5), (1200, 500, 0.14)])], [(0, 0), (0.2, 1), (0.6, 0.7), (1, 0)],
+                         rng, tilt=5.0, breath=0.7, rough_hz=21, rough=0.6, jitter=0.05)[:m], 0.0, 0.6)
+    for i in range(4):                                                 # each claw catches and lets go some 100 times a second, faster and faster
+        s = rng.uniform(0.2, 0.27)
+        rake = ps.stick_slip(s, [(0, 70), (1, 190)], [640, 1270, 2350, 3900], [0.008, 0.006, 0.004, 0.003], rng)
+        put(x, rake, 0.17 + 0.022 * i, 0.42)
+    put(x, ps.burst(0.3, 1700, 7400, 0.09, rng, 0.05), 0.2, 0.22)
+    put(x, ps.thud(70, 38, 0.3, rng, 1.8, 0.3), 0.36, 1.0)
+    put(x, ps.swell(0.5, 90, 700, 0.35, rng, "pink"), 0.36, 0.4)
+    ms.roll(x, 0.44, 0.6, 16, (0.012, 0.06), 0.24, rng)
+    return x, 0.2
+
+
+def wings_great(n, rng):
+    """One beat of a wing ten metres long: the skin fills with a clap as the stroke turns, the air is driven down under it, a rush
+    that swells and sinks inside half a second with nothing sharp in it, and the fold creaks as it is drawn up again."""
+    x = np.zeros(n)
+    put(x, ps.swell(0.62, 45, 330, 0.42, rng, "brown"), 0.02, 1.0)
+    put(x, ps.swell(0.55, 240, 1500, 0.4, rng, "pink"), 0.03, 0.6)
+    put(x, ps.thud(92, 55, 0.12, rng, 1.6, 0.5), 0.07, 0.55)               # the clap of the skin, slack no more
+    put(x, ps.burst(0.12, 260, 2300, 0.022, rng, 0.004, "pink"), 0.07, 0.5)
+    put(x, ps.swell(0.34, 500, 2600, 0.5, rng, "pink"), 0.56, 0.22)          # drawn up, half folded
+    put(x, ps.stick_slip(0.22, [(0, 34), (1, 58)], [310, 720, 1250], [0.012, 0.008, 0.005], rng), 0.58, 0.12)
+    return x, 0.15
+
+
 # ------------------------------------------------------------------ puzzle pieces with a sound of their own (puzzle_hands.json)
 
 def hand_tilt(n, rng):
@@ -459,6 +560,38 @@ def ladder_slides(n, rng):
     return (breath(n, rng, 260, 1300) + 0.45 * breath(n, rng, 1300, 5200)) * flut * (1 + 0.15 * np.sin(2 * math.pi * 9.7 * t)) + 0.3 * grit(n, rng, 900, 4200, 500), None
 
 
+# ------------------------------------------------------------------ a bench and who sits on it (the Flagon's hall)
+
+SEAT = [(118, 0.05, 1.0), (207, 0.042, 0.8), (331, 0.03, 0.55), (548, 0.02, 0.35), (890, 0.012, 0.2)]
+
+
+def bench_takes(n, rng):
+    """Somebody lets himself down on an oak bench: thighs in wool meet the plank (broad and soft, no knock), the plank bends
+    and answers low, choked by the body that lies on it; then the pegged legs take the load and give one short creak."""
+    x = np.zeros(n)
+    put(x, ps.burst(0.12, 220, 1900, 0.028, rng, 0.008, "pink"), 0.0, 0.9)
+    put(x, ps.thud(172, 118, 0.11, rng, 1.5, 0.2), 0.004, 0.45)
+    put(x, tone(int(0.3 * SR), SEAT, rng, rng.uniform(1.0, 1.12), 0.7), 0.008, 0.6)
+    s = rng.uniform(0.13, 0.19)
+    m = int(s * SR)
+    creak = groan((m + 0.5) / SR, [(0, rng.uniform(34, 46)), (1, 19)], BEAM, rng, 0.4)[:m]
+    put(x, creak * ramp(m, (0, 0), (0.2, 1), (1, 0)), rng.uniform(0.1, 0.14), 0.3)
+    put(x, ps.burst(0.12, 900, 4200, 0.04, rng, 0.02, "pink"), 0.16, 0.12)            # the cloth settles
+    return x, 0.06
+
+
+def bench_lets_go(n, rng):
+    """He gets up: the joints creak back first, faster as the load leaves them, his clothes come off the wood with a rub, and
+    the freed plank springs back and rings a little longer and higher than it did under him."""
+    x = np.zeros(n)
+    m = int(rng.uniform(0.15, 0.2) * SR)
+    creak = groan((m + 0.5) / SR, [(0, 21), (1, rng.uniform(44, 58))], BEAM, rng, 0.4)[:m]
+    put(x, creak * ramp(m, (0, 0), (0.5, 1), (1, 0)), 0.0, 0.32)
+    put(x, ps.burst(0.2, 700, 4600, 0.06, rng, 0.05, "pink"), 0.06, 0.4)
+    put(x, tone(int(0.3 * SR), SEAT, rng, rng.uniform(1.25, 1.4), 1.2), 0.2, 0.5)
+    return x, 0.06
+
+
 # ------------------------------------------------------------------ the lantern in the hand (claude/prod-light)
 
 def lantern_lit(n, rng):
@@ -485,11 +618,70 @@ def lantern_out(n, rng):
     return x, 0.05
 
 
+# ------------------------------------------------------------------ the journal's card (claude/prod-interface-build, ui/hud/task_card.gd)
+# One sheet of parchment over an oak board, four times: what is done to the sheet says what became of the task. No bell and no tune, so
+# that none is taken for the music or for a thing in the world; short, and under the loudness of a voice.
+
+OAK = [(212, 0.050, 1.0), (395, 0.034, 0.8), (640, 0.022, 0.5), (1130, 0.012, 0.28), (1890, 0.007, 0.15)]
+
+
+def sheet(dur: float, rng, folds: int, env, stiff: float = 1.0) -> np.ndarray:
+    """Parchment moving: its thin crackle, a few sharper folds, and the low flap of its whole face."""
+    n = int(dur * SR)
+    e = ramp(n, *env)
+    x = (grit(n, rng, 1500, 7800, 1500, 0.5) + 0.7 * breath(n, rng, 380, 1500)) / 0.15 * e
+    for t in np.sort(rng.uniform(0.06, 0.88, folds)):
+        f = stiff * rng.uniform(1400, 2600)
+        put(x, ps.modes(0.03, [f, f * 1.9, f * 3.1], [0.005, 0.003, 0.002], rng, drift=0.08), t * dur, 0.9 * float(e[int(t * n)]))
+    return x / max(1e-9, float(np.max(np.abs(x))))
+
+
+def oak(rng, scale: float = 1.0, soft: float = 0.0) -> np.ndarray:
+    """A knuckle or a stamp on an oak board; `soft` 1: through a sheet, without its edge."""
+    x = tone(int(0.3 * SR), OAK, rng, scale)
+    put(x, ps.burst(0.02, 900, 5200, 0.003, rng), 0.0, 0.35 * (1.0 - soft))
+    return g.sos_filter(x, None, 5200 - 3600 * soft, order=2)
+
+
+def task_begun(n, rng):
+    """A sheet is unfolded and laid down, and patted flat once."""
+    x = np.zeros(n)
+    put(x, sheet(0.46, rng, 5, [(0, 0.15), (0.3, 1), (0.7, 0.6), (1, 0)]), 0.0, 0.55)
+    put(x, oak(rng, 1.0, 0.6), 0.5, 0.8)
+    return x, 0.1
+
+
+def task_moved(n, rng):
+    """One leaf is turned, and a quill makes one short stroke."""
+    x = np.zeros(n)
+    put(x, sheet(0.25, rng, 2, [(0, 0.1), (0.55, 1), (1, 0)], 1.2), 0.0, 0.6)
+    m = int(0.13 * SR)
+    put(x, breath(m, rng, 2300, 6800) * ramp(m, (0, 0), (0.25, 1), (0.7, 0.55), (1, 0)) * (1 + 0.5 * np.sin(g.TWO_PI * 62 * np.arange(m) / SR)), 0.31, 1.1)
+    return x, 0.06
+
+
+def task_done(n, rng):
+    """The sheet is folded once, and a wooden stamp comes down on it, twice: the second is higher and firm."""
+    x = np.zeros(n)
+    put(x, sheet(0.2, rng, 3, [(0, 0.3), (0.4, 1), (1, 0)]), 0.0, 0.42)
+    put(x, oak(rng, 1.12, 0.35), 0.26, 0.6)
+    put(x, oak(rng, 1.5, 0.1), 0.44, 1.0)
+    return x, 0.1
+
+
+def task_lost(n, rng):
+    """The sheet is crushed in the hand, slowly, and let fall on the board: one low knock with no edge."""
+    x = np.zeros(n)
+    put(x, sheet(0.55, rng, 13, [(0, 0.2), (0.2, 0.8), (0.65, 1), (1, 0)], 0.7), 0.0, 0.6)
+    put(x, oak(rng, 0.66, 1.0), 0.62, 0.75)
+    return x, 0.12
+
+
 def several(base: str, count: int, row: tuple) -> dict:
     return {f"{base}_{i}": row for i in range(1, count + 1)}
 
 
-LOOPS = {"ladder_slides"}
+LOOPS = {"ladder_slides", "roof_grit"}
 # name: (maker, seconds, LUFS, category, what it is)
 CUES = {
     **several("axe_tree", 3, (axe_tree, 0.5, -17.0, "matter", "An axe bites into the green wood of a standing tree")),
@@ -521,15 +713,28 @@ CUES = {
     **several("rung_iron", 4, (rung_iron, 0.34, -26.0, "actor", "A hand and a sole on a wet iron rung")),
     **several("rope_grip", 3, (rope_grip, 0.34, -28.0, "actor", "A hand closes on a hemp rope and it takes his weight")),
     "ladder_slides": (ladder_slides, 3.3, -27.0, "actor", "Palms and soles slide down a ladder's rails, a loop"),
+    **several("bench_takes", 3, (bench_takes, 0.42, -26.0, "actor", "Somebody sits down on an oak bench, the plank takes him and a joint creaks")),
+    **several("bench_lets_go", 3, (bench_lets_go, 0.5, -28.0, "actor", "Somebody gets up from an oak bench, a joint creaks and the plank springs back")),
     "lantern_lit": (lantern_lit, 0.5, -28.0, "dungeon", "A lantern's glass door, a flint, a small wick takes"),
     "lantern_out": (lantern_out, 0.5, -30.0, "dungeon", "A lantern's door, a breath, the wick goes out"),
+    "task_begun": (task_begun, 0.85, -26.0, "ui", "A sheet of parchment is unfolded and laid on an oak board"),
+    "task_moved": (task_moved, 0.48, -27.0, "ui", "A leaf of parchment is turned, one stroke of a quill"),
+    "task_done": (task_done, 0.8, -25.0, "ui", "A sheet is folded and stamped twice with wood"),
+    "task_lost": (task_lost, 0.98, -26.0, "ui", "A sheet is crushed in the hand and let fall on the board"),
+    "roof_grit": (roof_grit, 4.1, -23.0, "dungeon", "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop"),
+    **several("pillar_cracks", 2, (pillar_cracks, 1.0, -16.0, "dungeon", "A stone pillar is struck and splits from foot to head, chips drop")),
+    "pillar_goes": (pillar_goes, 1.35, -14.0, "dungeon", "A split pillar bursts and its drums strike the floor"),
+    **several("blow_dead", 3, (blow_dead, 0.24, -18.0, "combat", "A weapon stops dead on what does not give and skids off")),
+    **several("beast_leaps", 2, (beast_leaps, 1.15, -15.0, "actor", "A great beast rakes the stone and throws itself off it")),
+    **several("wings_great", 2, (wings_great, 0.95, -16.0, "actor", "One beat of a great leather wing")),
 }
 
 
 # Low cut in dB below 150 Hz. A blow's first measure had nine tenths of its energy under 120 Hz, which a small loudspeaker
 # does not give at all: what tells wood from earth from a shield stands between 200 and 3000 Hz. Great falls keep theirs.
 LEAN = {"axe_tree": 14, "tree_creaks": 5, "tree_goes": 3, "tree_crash": 5, "tree_trim": 12, "bite_hide": 12, "horse_throws": 6, "rider_thrown": 9, "shove_board": 10, "shove_hands": 11,
-        "earth_bites": 7, "earth_lets_go": 5, "beast_falls": 4, "beast_drops": 8, "hand_tilt": 9, "hand_wheel": 5, "hand_lever": 9, "hand_strain": 11, "hand_peg": 6, "rung_wood": 6, "rung_iron": 6}
+        "earth_bites": 7, "earth_lets_go": 5, "beast_falls": 4, "beast_drops": 8, "hand_tilt": 9, "hand_wheel": 5, "hand_lever": 9, "hand_strain": 11, "hand_peg": 6, "rung_wood": 6, "rung_iron": 6, "bench_takes": 13, "bench_lets_go": 5,
+        "roof_grit": 12, "pillar_cracks": 7, "pillar_goes": 5, "blow_dead": 10, "beast_leaps": 5, "wings_great": 4}
 
 
 def make(name: str) -> np.ndarray:
@@ -602,7 +807,7 @@ def main() -> int:
         total += k.write(by[name], ROOT / "game/audio/sfx" / f"{name}.ogg", 4.0, mono=True)
         m = k.measure(by[name])
         print(f"{name:16s} {m['s']:5.2f} s {m['lufs']:6.1f} LUFS peak {m['peak_db']:5.1f} centre {m['bands']['centre_hz']} Hz {m['bands']}")
-    k.manifest(ROOT / "game/audio/deed_sounds.json", "What hands, axes, horses and great bodies do (trees, shoves, falls, puzzle pieces, ladders, the lantern); made by tools/audio_synth/deed_sounds.py, mono.", rows)
+    k.manifest(ROOT / "game/audio/deed_sounds.json", "What hands, axes, horses and great bodies do (trees, shoves, falls, puzzle pieces, ladders, the lantern, a lord's hall); made by tools/audio_synth/deed_sounds.py, mono.", rows)
     if a.sheet:
         sheet = [{"x": x, "say": f"{nm}, {CUES[nm][4]}", "gap": 0.7} for nm, x in by.items()]
         print(k.sheet(sheet + ([] if a.only else runs(by)), a.sheet, "Deeds: trees, a horse, a shove, a blow in the earth, a great fall, puzzle pieces, ladders, a lantern",

@@ -62,6 +62,8 @@ const THING_SIZES := {
 	&"conduit_house": Vector3i(88, 104, 92), &"arcade": Vector3i(160, 78, 64), &"weigh_beam": Vector3i(84, 72, 56), &"guild_boards": Vector3i(124, 76, 44),      # theme-lint: ok, ids of forms
 	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
 	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
+	&"great_round": Vector3i(88, 300, 88), &"great_round_high": Vector3i(108, 470, 108), &"great_square": Vector3i(88, 300, 88), &"great_square_high": Vector3i(108, 470, 108), &"great_dark": Vector3i(88, 300, 88), &"great_dark_high": Vector3i(108, 470, 108),
+	&"great_pale": Vector3i(88, 300, 88), &"great_pale_high": Vector3i(108, 470, 108), &"great_stave": Vector3i(88, 300, 88), &"great_stave_high": Vector3i(108, 470, 108), &"great_slim": Vector3i(88, 300, 88), &"great_slim_high": Vector3i(108, 470, 108),      # theme-lint: ok, ids of forms (GreatTowers)
 }
 
 const STREETS := "res://world/structures/street_houses.gd"      # what stands wall to wall in a town: the same strokes again
@@ -69,6 +71,7 @@ const STREETS := "res://world/structures/street_houses.gd"      # what stands wa
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
 const THINGS := "res://world/structures/quarter_things.gd"      # what is worked at in a quarter: the same strokes again
+const TOWERS := "res://world/structures/great_towers.gd"      # the tower of a castle, by people and rank
 const COMMONS := "res://world/structures/common_things.gd"      # what stands on a village's and a town's common ground
 
 ## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
@@ -83,6 +86,9 @@ var wealth := 1
 var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
 var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
 var own_things: Array = []            # where its people's own things stand (HomeSpots), found before the rest is set out
+var set_rows: Array = []            # where HouseFill set its pieces (HouseFill._tell)
+var homely := true                   # somebody lives here: false in a house used as something else, which needs its floor (HouseFill)
+var turned := false                  # its bed stands right of the fire and its chest left (HouseFill's `turn`)
 var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
@@ -115,6 +121,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		f = (load(COMMONS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(STREETS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(TOWERS) as GDScript).new() as CultureForms
 	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx, told)
 
 
@@ -126,6 +134,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
 	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t), String(ctx.get("use", "home")))
+	f.homely = f.rooms < RoomsSwitch.LIVED_IN or f.sold or not HouseFill.takes(String(t)) or String(ctx.get("use", "home")) == "home"
+	f.turned = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and seed_v % 2 == 1 and bool((HouseFill.rows().get(String(t), {}) as Dictionary).get("turn", false))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -181,6 +191,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		meta["fit"] = set_out
 	if not filled_with.is_empty():
 		meta["filled"] = filled_with
+	if not f.set_rows.is_empty():
+		meta["set"] = HouseFill.above(f.set_rows, gy)      # where each piece stands and the way it looks, for who draws it finer (ROOMS)
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
@@ -499,14 +511,16 @@ func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 	put(x, y + 1, z, &"ember")
 	rod(Vector3(x - 3, y + 1, z - 2), Vector3(x + 3, y + 2, z + 2), 0.6, &"char")
 	_done()
+	if not homely:
+		return
 	# bed against the back, left; a chest, right; a stool: each as far out as the walls let it, so the floor stays open
-	var b0 := shove(Vector3i(x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(-1, -1))
+	var b0 := shove(Vector3i(x + 7 if turned else x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(1 if turned else -1, -1))
 	_piece(&"bed")
 	box(b0.x, y, b0.z, b0.x + 11, y + 4, b0.z + 22, &"plank")
 	box(b0.x + 1, y + 5, b0.z + 1, b0.x + 10, y + 6, b0.z + 21, cloth)
 	box(b0.x + 1, y + 7, b0.z + 1, b0.x + 10, y + 8, b0.z + 5, &"linen")
 	_done()
-	var c0 := shove(Vector3i(x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(1, -1))
+	var c0 := shove(Vector3i(x - 19 if turned else x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(-1 if turned else 1, -1))
 	_piece(&"chest")
 	box(c0.x, y, c0.z, c0.x + 12, y + 7, c0.z + 7, &"oak")
 	box(c0.x, y + 4, c0.z + 8, c0.x + 12, y + 4, c0.z + 8, &"iron")

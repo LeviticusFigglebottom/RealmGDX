@@ -85,14 +85,14 @@ func _live() -> void:
 	_gate("LS7", unknown and not ValleyNight.unknown_deed(v.session, int(af["ev"])), "a theft nobody told of is no case; told of, it is one")
 	var cell: Vector3 = ValleyLawLife.of(v).places(v)["cell_door"]
 	var d0 := Vector2(from.x - cell.x, from.z - cell.z).length()
-	var t0 := Time.get_ticks_msec()
+	var t0 := Engine.get_physics_frames()          # (the game's seconds: a full machine drops steps, and he walks by the steps)
 	var trail: Array = []                # each two metres of the way: seconds, how far from the door, from the player, still held, the walk's end
 	var said_at := Vector3.INF
-	while String(af["step"]) == "led" and Time.get_ticks_msec() - t0 < 140000:
+	while String(af["step"]) == "led" and Engine.get_physics_frames() - t0 < 140 * Engine.physics_ticks_per_second:
 		if said_at == Vector3.INF or a.pos.distance_to(said_at) > 2.0:
 			said_at = a.pos
 			var h: Dictionary = night()._held.get(who, {})
-			trail.append([snappedf((Time.get_ticks_msec() - t0) / 1000.0, 0.1), roundi(Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()),
+			trail.append([snappedf(float(Engine.get_physics_frames() - t0) / Engine.physics_ticks_per_second, 0.1), roundi(Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()),
 				roundi(a.pos.distance_to(v.player_actor.global_position)), not h.is_empty(), h.get("done")])
 		await _frames(10)
 	print("INFO LS1b from %s to the door %s, the step now '%s' after %.0f s of the game, the affair %s, trail %s" % [from, cell, af["step"], night()._at, night().affair(v).get("who", 0) == who, trail])

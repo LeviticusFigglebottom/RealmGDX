@@ -40,7 +40,9 @@ func _try(sd: int) -> Dictionary:
 	process_frame.connect(p._frame)                 # its own seconds run from here on
 	var tmp := OS.get_user_data_dir().path_join("first_half")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	var la: RealmLauncher = FD.make_launcher(self, tmp, "half")
+	FlagonDoor.one_verb = true
 	await p.wait_frames(4)
 	FD.wizard_journey(la, String(opt.preset), sd, 0, "culture_kin")
 	await p.wait_frames(40)

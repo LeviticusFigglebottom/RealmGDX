@@ -425,6 +425,13 @@ func _tt10(u: Object) -> void:
 	for fr: Dictionary in svc.grammar.symbols["town.price.famine"]:
 		price_lines.append(String(fr.t))
 	u.check((p.lines as Array).size() >= 2 and first in price_lines, "TT10 the merchant's prices start with the famine", p.lines)
+	for st: String in ["here", "easing", "over"]:
+		_stage(s, "war", st)
+		var said := String(Talk.line(s, svc.grammar, merch, 0, "prices", 7).get("symbol", ""))
+		u.check(said == ("town.price.war" if st == "here" else "town.price.quiet"), "TT10 a war, %s: whether the keeper blames it for the prices" % st, said)
+	Talk.planted_ever_dear = true
+	u.check(String(Talk.line(s, svc.grammar, merch, 0, "prices", 7).get("symbol", "")) == "town.price.war", "TT10 planted: as it was, a war that is over still makes things dear")
+	Talk.planted_ever_dear = false
 
 
 # ------------------------------------------------------------------ TT11

@@ -28,9 +28,21 @@ static func may(lv: Node, who: String) -> bool:
 	return e.active_count(slot) == 0 or not came(lv, "onward" if who == "matters" else "matters")
 
 
-## Has he still his first worry, so that nobody else brings him one?
+const ALONE_MIN := 2 * 1440              # so long the town leaves a newcomer alone who has not taken Wilkin's matter up
+
+## Has he still his first worry, so that nobody else brings him one? Who walks past Marta, or has not answered her, hears of the
+## town again after two days: her door must not shut everybody's mouth for good. (The great lines wait on: StoryEngine.holds.)
 static func held(lv: Node) -> bool:
-	return not planted_crowd and OrientationLine.holds(lv.get(&"session"), int(lv.get(&"local_slot")))
+	var l := OrientationLine.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
+	var slot := int(lv.get(&"local_slot")) if lv != null else 0
+	if planted_crowd or l == null:
+		return false
+	var since := l.home_for(slot)
+	if not l.holds_others(slot):        # the day he brought Wilkin home one matter comes to him: none while a great line's caller is there
+		return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(lv) != ""
+	if since >= 0:
+		return true                     # just home: Marta's thanks have the evening
+	return WilkinLine.taken_up(l.facts(slot)) or int((lv.get(&"session") as Object).call(&"_current_chronicle_tick")) - int(l.state(slot).get("offered_tick", 0)) < ALONE_MIN
 
 
 ## Has `who` come to him today already?

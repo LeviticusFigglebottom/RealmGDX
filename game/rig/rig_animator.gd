@@ -947,6 +947,16 @@ func _base(dt: float) -> Dictionary:
 	var s_arm := sin(phase - 0.18)
 	var s_elbow_r := sin(phase - 0.65)
 	var s_elbow_l := sin(phase + PI - 0.65)
+	# A runner's arm goes further back than forward, and its elbow closes as it comes forward and opens behind him, the other way round
+	# than a walker's: bent least in front, the forearm lay level before him and he ran as if he reached for something.
+	var runs := run_w * w if not run_reaches else 0.0
+	var arm_r := arm * s_arm * fwd
+	var arm_l := -arm_r
+	arm_r *= 1.0 - runs * RUN_ARM.x * float(arm_r < 0.0)
+	arm_l *= 1.0 - runs * RUN_ARM.x * float(arm_l < 0.0)
+	elbow += RUN_ARM.y * runs
+	var turns := 1.0 - 2.0 * runs
+	_runs = Vector3(runs, arm_r, arm_l)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
 	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
 	var sway := minf(float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k), 1.8)      # (more rolls the hip into what hangs on it)
@@ -960,10 +970,10 @@ func _base(dt: float) -> Dictionary:
 		&"lower_leg_l": Vector3(kl, 0.0, 0.0),
 		&"foot_r": Vector3(foot_r_x, 0.0, 0.0),
 		&"foot_l": Vector3(foot_l_x, 0.0, 0.0),
-		&"upper_arm_r": Vector3(arm * s_arm * fwd, 0.0, -3.5 * w - 2.0 * run_w),
-		&"upper_arm_l": Vector3(-arm * s_arm * fwd, 0.0, 3.5 * w + 2.0 * run_w),
-		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_r)), 0.0, 0.0),
-		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_l)), 0.0, 0.0),
+		&"upper_arm_r": Vector3(arm_r, 0.0, -3.5 * w - 2.0 * run_w),
+		&"upper_arm_l": Vector3(arm_l, 0.0, 3.5 * w + 2.0 * run_w),
+		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_r)), 0.0, 0.0),
+		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_l)), 0.0, 0.0),
 		&"hand_r": Vector3(arm * 0.14 * s_elbow_r * fwd, 0.0, 0.0),
 		&"hand_l": Vector3(arm * 0.14 * s_elbow_l * fwd, 0.0, 0.0),
 		&"hips": Vector3(3.0 * run_w * fwd * w, hip_yaw, hip_roll + rad_to_deg(move_bank_rad) * 0.25 * (1.0 - sit_w)),
@@ -973,6 +983,8 @@ func _base(dt: float) -> Dictionary:
 			g.g(&"torso_twist", 6.0) * float(walk.get("arm", 1.0)) * s * w * 0.8, hip_roll * 0.2),
 		&"hips_offset": Vector3(pelvis_x, pelvis_y, 0.0),
 	}
+	if runs > 0.5:
+		p[&"soft_hands"] = Vector3.ONE * 2.0      # his hands are closed, as a runner's are
 	var stand := _scaled_pose(&"crouch", crouch_w)
 	for b in stand:
 		_add(p, b, stand[b])
@@ -1137,6 +1149,22 @@ func _stance(p: Dictionary, dt: float) -> void:
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
 	var led := free_w > 0.0 and free_w < 1.0 and sit_w <= 0.0 and not reach_plain and ws != &"fists"
+	# He runs with his weapon out and no foe near: an empty hand is a runner's, and what he carries goes along with him a little.
+	# (Held by the stance his arms hung dead beside him while his legs ran.)
+	var hands: Vector2 = RUN_HANDS.get(ws, Vector2.ZERO) if weapon_stance == ws else Vector2.ZERO
+	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w)))
+	_pumps = minf(pumps, _pumps + dt / PUMPS_IN_S) if dt > 0.0 else pumps      # (the guard takes them at once, the run only by and by)
+	pumps = _pumps
+	if pumps > 0.001 and hands != Vector2.ZERO:
+		wsp = wsp.duplicate()
+		for i in 2:
+			if hands[i] >= 1.0:
+				for b: StringName in ARMS:
+					if wsp.has(b) and String(b).ends_with("_r" if i == 0 else "_l"):
+						wsp[b] = (wsp[b] as Vector3).lerp(p.get(b, Vector3.ZERO), pumps)
+			else:
+				var b := &"upper_arm_r" if i == 0 else &"upper_arm_l"
+				wsp[b] = (wsp[b] as Vector3) + Vector3(_runs[1 + i] * hands[i] * pumps, 0.0, 0.0)
 	if led:                                  # the hands fill or empty: each goes its way, not joint by joint
 		for side in [-1, 1]:
 			if wsp.has(&"upper_arm_r" if side < 0 else &"upper_arm_l"):
@@ -2345,6 +2373,19 @@ func begin_down() -> GettingOn:
 	down_walks = false
 	_down_w = 1.0
 	return getting_down
+
+
+## How much less far forward a runner's arm goes, and how much more its elbow is bent (degrees). (No further back: there are the hilt at
+## his hip and the shield behind him, test_at_ease.)
+const RUN_ARM := Vector2(0.25, -22.0)
+## ... and how much of it his right and his left have with a weapon out: 1 an empty hand, less what carries something, none what has to keep still.
+const RUN_HANDS := {
+	&"blade_1h": Vector2(0.4, 1.0), &"dagger": Vector2(0.4, 1.0), &"shield_guard": Vector2(0.4, 0.25), &"sling": Vector2(0.4, 1.0),
+	&"polearm": Vector2(0.0, 1.0), &"staff_channel": Vector2(0.0, 1.0), &"bow_draw": Vector2(1.0, 0.1)}     # (more, and the bow's lower end meets the ground)
+const PUMPS_IN_S := 0.4
+var _pumps := 0.0
+var _runs := Vector3.ZERO                    # how much he runs, and how far his right and his left arm swing now (degrees)
+static var run_reaches := false              # a planted fault: as it was
 
 
 func _down_layer(p: Dictionary, dt: float) -> void:

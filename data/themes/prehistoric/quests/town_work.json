@@ -4,7 +4,7 @@
  "schema_version": 1,
  "layer": "over_default",
  "doc": "The prehistoric theme's words for the town's own work on the board (quests/town_work.json): merged over the default theme's rules; the rows are its own.",
- "words": {"late": "The camp found it elsewhere.", "pay_goods": "{n} measures of food", "days_one": "one day", "days_many": "{n} days", "where": "The trading ground has it by day.", "goal_buy": "Trade for {n} on the trading ground, by day, for the camp.", "goal_hand": "Hand in {n} at the notice stone. The camp gives what it promised."},
+ "words": {"if_late": "If you don't bring it, the camp will find it elsewhere.", "late": "The camp found it elsewhere.", "pay_goods": "{n} measures of food", "days_one": "one day", "days_many": "{n} days", "where": "The trading ground has it by day.", "goal_buy": "Trade for {n} on the trading ground, by day, for the camp.", "goal_hand": "Hand in {n} at the notice stone. The camp gives what it promised."},
  "work": [
   {"id": "timber", "good": "timber", "unit": ["bundle of poles", "bundles of poles"], "title": "Poles for the huts",
    "none": "By the camp's count there are no poles left.", "short": "By the camp's count there are poles for {days}.", "steady": "There are poles enough for now. The huts will want more before the cold.",

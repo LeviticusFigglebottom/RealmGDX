@@ -215,7 +215,7 @@ func _run() -> void:
 		print("  COUNTRY %s %s at (%d, %d) biome %s, %.0f m off the road, n %s" % [r["kind"], r["id"], roundi(at.x), roundi(at.z), r["biome"], float(r["road_m"]),
 			str((st.nests.get(String(r["id"]), {}) as Dictionary).get("n"))])
 	_gate("WN0", rows.size() >= int(pl.wcn.rules["count"][0]) and rows.size() <= int(pl.wcn.rules["count"][1]) and alive and pl.nest_list.size() == rows.size() + 5 and st.nests.has_all(pl.wn.ids),
-		"the country has its own few dens and grounds, alive, beside the basin's five", "%d %s, planned in %.1f ms (tried %d)" % [rows.size(), str(kinds), float(pl.wcn.stats.get("ms", 0.0)), int(pl.wcn.stats.get("tried", 0))])
+		"the country has its own few dens and grounds, alive, beside the basin's five", "%d %s, %s" % [rows.size(), str(kinds), "planned in %.1f ms (tried %d)" % [float(pl.wcn.stats["ms"]), int(pl.wcn.stats["tried"])] if pl.wcn.stats.has("ms") else "taken from the journey's own record"])
 	var t := WildCountry.RegionTerrain.new(d, w.hamlet_places, w.wild_monsters)
 	var bad: Array = []
 	for r: Dictionary in rows:
@@ -300,8 +300,11 @@ func _run() -> void:
 	_gate("WN2", known0 == 0 and found.has(id) and found_at > 0.0 and found_at <= sight + STEP_M and not told.is_empty() and p.markers().size() > pins0,
 		"unknown at the start, found when it comes in sight, said and pinned", "known at the start %d; found from about %.0f m (sight %.0f); told %s; pins %d -> %d" % [known0, found_at, sight, str(told.slice(0, 1)), pins0, p.markers().size()])
 
+	if nest:                                                # its grown beasts are live (BeastLairs): walked at upright they are on him before its words can be read, so he creeps, as the place's own prompt says
+		Input.action_press(&"crouch")
 	var dist: float = await approach(p, at, pl.reach_of(id)) if not lost else INF
 	var prompt: String = p.hud_prompt()
+	print("  at the den: fight on '%s', its beasts live %s, pick %s" % [str(ValleyKeyGate.fight_on(v)), str(pl.dens.is_live(id)), str(v.last_interact_target.get("kind", ""))])
 	await p.key("E")
 	await p.frames(6)
 	var card: String = p.panel()
@@ -334,6 +337,7 @@ func _run() -> void:
 		_gate("WN4", (now == 1) == strong and ((after == 0) if drove else (after == now)), "a den presses on the road by its numbers; driven off, it does not",
 			"pressing %s: %d on the road; drive %s: %d; %s" % [str(strong), now, str(drove), after, String(pl.last_outcome.get("text", ""))])
 
+	Input.action_release(&"crouch")
 	await p.close_all()
 	var trunk := await _hidden_by(v, pl, 0.5)
 	var wall_h := await _hidden_by(v, pl, 8.0)
