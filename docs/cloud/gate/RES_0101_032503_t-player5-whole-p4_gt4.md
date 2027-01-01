@@ -1,4 +1,4 @@
-# Result 0101_032503_t-player5-whole-p4_gt4 (part, 08:23 UTC, 2 to come)
+# Result 0101_032503_t-player5-whole-p4_gt4 (part, 08:28 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 7250ded8, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
@@ -9,6 +9,8 @@ On the newer f20781d5 from here: test_z_one_on_the_way, test_z_audit2, test_leav
 - **OW6b** is an old one (the enter verb at the step is missed when the walk waits 4 frames at each spot; a copy with 40 was green, another runner, z lists).
 
 **test_z_audit2 on f20781d5: red in ZA2 ("the first goal is asked for by day"), and mended since: on QUESTS' c474b01f it is green (GT4, 0101_052145_quests-zl, 422 s), and the build's sha a3292b54da has that commit.**
+
+**test_leaving_asks on f20781d5: LA9 red, then it cannot end; stopped by me.** After the fight nothing is told within 900 frames (`told` false), so the suite's Esc finds no card, opens the pause menu, the play clock stands, and `_play(3.0)` waits for ever. The suite should close the menu, or quit, when nothing was told. Whether the card stays away because of the new beginning (he has not greeted Marta) the run as before will say; it is next.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -31,4 +33,4 @@ FAIL ZA4 a word with Marta in the street does not meet 'Go into the Flagon ...' 
 Z AUDIT2: 27/30 passed
 ```
 
-To come: test_leaving_asks, test_z_audit2 (as before)
+To come: test_leaving_asks (as before)
