@@ -4,7 +4,9 @@
   "scale": 1,
   "title": "The Guilds and the Knife",
   "summary": "Money, crime and who really runs {home}: the guild and the Knife turn out to be one purse, and the reeve is paid by both.",
-  "lead": {"priority": 45},
+  "lead": {"priority": 45, "grows": [
+    {"of": "plea:debt", "say": "\"You settled it between {whom} and the one with the loom. They talk about that in the back lane.\" That explains why it was your purse."},
+    {"of": "errand:the_lost_knife", "say": "\"You had that knife off the highroad. The Knife wasn't pleased. It isn't that sort of knife. Still.\""}]},
   "hook": {"told": true, "call": "Something small and cold has just gone into your purse.", "town": ["Mind your purse by the fountain. The little ones have had a bad week. Dues are up.", "I pay the guild so I won't be robbed, and then I pay so the guild won't mind. Don't write that down.", "{pip} was crying behind the smokehouse. When I looked again it was only counting."]},
   "requires": [],
   "material": "forge_iron",
@@ -131,7 +133,7 @@
     "because": {"g9": "{master} has set the Knife on you. {boss} is waiting in the back lane after dark, and it's better to go than to be fetched."},
       "choices": [
         {"id": "fight", "text": "Fight. Here.", "hint": "Win and the ledger is yours to read. Lose and you wake in the lock-up.",
-          "fight": {"role": "boss", "hp": 90, "damage": 13, "win": "g7", "lose": "g8"}},
+          "fight": {"role": "boss", "hp": 90, "damage": 13, "win": "g7", "lose": "g8", "won": "{boss} looks at the empty hand as if somebody had robbed it. The two shapes in the doorway have gone home. The ledger is lying in the mud.", "lost": "{boss} wipes the knife on your sleeve, not unkindly. \"A body costs money. The lock-up's free.\" Somebody whistles for the watch."}},
         {"id": "sword", "text": "I've done this for pay. Name a price.", "hidden": true, "needs": {"var": {"past": "sellsword"}},
           "hint": "Your old trade buys you a talk instead of a knife. You will owe the Knife.",
           "result": "{boss} looks at how you stand, and the knife goes away. \"Professional. Lovely. Come and see me properly.\"", "next": "g10"},

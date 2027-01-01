@@ -3,6 +3,7 @@
   "id": "war",
   "_doc": "Prehistoric words for data/stories/lines/war.json (StoryEngine.themed; docs/cloud/mq/STORIES.md \"Theme words\"). Words only: structure stays the base line's.",
   "title": "The Raid-War",
+  "lead": {"grows": {"0": {"say": "So it was you who settled how old Wendel is. I'm a spear short because of it, one way or the other. I've thought of one."}, "1": {"say": "You were in {there}, about those spearheads. Then you've seen what the other side is after."}, "2": {"say": "You got those sledges in when nobody else would go and look. I could use somebody who goes and looks."}}},
   "summary": "Press your hand in the ochre and join the war band: the spear ground, the long walk, a fight in the open, a siege at a palisade from both sides, orders you may refuse, the cold road for runaways, and a peace you can make or wreck.",
   "hook": {"call": "You! Two arms? Over here.", "town": {"0": "They've beaten that drum since first light. I know there's a war on. I'd like to know there's food on.", "1": "My sister's boy put his hand in the ochre yesterday. He's never even won at stones.", "2": "{sergeant} wants forty hands, and has got nineteen, and one of them's a paw. Somebody was drunk."}},
   "roles": {
@@ -185,7 +186,7 @@
       "journal": "You ran. The band casts people out for that, and {sergeant} is good at finding them. The stone crossing is the way home.",
     "because": {"lost": "You left {recruit} and ran. The band casts people out for that. {sergeant} is good at finding them, and hasn't let you get far."},
       "choices": {
-        "fight": {"text": "Take up your spear. Get past {sergeant}.",
+        "fight": {"fight": {"won": "{sergeant} stays down and looks at the sky. \"Go on, then. I never saw which way.\"", "lost": "{sergeant} sits on you and finishes the apple. \"The war leader would have put you out in the cold. Remember that, when you're counting meat.\""}, "text": "Take up your spear. Get past {sergeant}.",
                   "hint": "Win and you're free, and hunted. Lose and you're dragged back to the stakes with a thong for a collar.",
                   "result": "{sergeant} sighs, puts the apple down carefully, and stands."},
         "bribe": {"text": "Everything in your pouch says you were never here.",

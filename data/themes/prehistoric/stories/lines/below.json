@@ -3,6 +3,7 @@
   "id": "below",
   "_doc": "Prehistoric words for data/stories/lines/below.json (StoryEngine.themed). Words only.",
   "title": "The Thing Below",
+  "lead": {"grows": {"0": {"say": "They say that when {whom} had somebody missing, you went out and looked. I've somebody missing, too. He has been gone rather longer."}, "1": {"say": "You found what {whom} had lost. Would you look at something that somebody wanted lost?"}}},
   "summary": "Something in the deepest cave under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the steps you decide which of them was right, and what it costs.",
   "args": {
     "deepest": "The deepest chamber",
@@ -143,7 +144,7 @@
       "task": "face the thing that has {wearer}'s name",
       "journal": "Something down here has heard you coming. It stands in the passage ahead, and doesn't move aside.",
       "choices": {
-        "fight": {"text": "Put it back in the ground.",
+        "fight": {"fight": {"won": "It folds up like a wet hide, and there is nobody in it. The black slab stands behind.", "lost": "It goes over you as if you were a stone in the way. It wasn't interested in you. It was interested in up."}, "text": "Put it back in the ground.",
                   "hint": "A hard fight in a narrow place. Lose, and it walks up into {home}."},
         "toll": {"text": "Pay it the shells for its eyes.",
                  "hint": "The old toll of the dead. It may let you by. It will remember you paid.",

@@ -120,7 +120,7 @@
          "result": "{hunter} weighs the purse, then you. \"Never's a long time. But all right.\""},
         {"id": "talk", "text": "The debt's not mine, and here's who'll swear to it.", "check": {"base": 0.25, "vars": {"knows_truth": 0.2, "confessed": 0.2, "leverage": 0.25, "elder_friend": 0.1, "stood": 0.1}, "win": "s9", "lose": "s7", "won": "{hunter} hears all of it, looking at the water. \"{elder} said that? Huh.\" A long breath. \"Then I've walked nine years after the wrong back.\"", "lost": "\"That's a good story,\" says {hunter}. \"I'll go and ask {tie} how it ends.\" And off back to town, not even hurrying."},
          "hint": "Words, the truth, and whatever you know about them. Better odds the more you have learned."},
-        {"id": "fight", "text": "Draw, then.", "fight": {"role": "hunter", "hp": 85, "damage": 13, "win": "s9", "lose": "s7"},
+        {"id": "fight", "text": "Draw, then.", "fight": {"role": "hunter", "hp": 85, "damage": 13, "win": "s9", "lose": "s7", "won": "{hunter} sits down in the road and waves you off. \"Enough. They don't pay me enough for this.\"", "lost": "{hunter} lets you get up. \"I'm paid for a name, not for a body. So now I ask in the loud way.\""},
          "hint": "They have done this more often than you. Probably."},
         {"id": "comrade", "text": "We both bled for the company once. Walk away.", "hidden": true, "needs": {"var": {"past": "sellsword", "knows_hunter": true}}, "next": "s9",
          "hint": "An old oath, if it still means anything to them.", "result": "{hunter} spits over the rail. \"Damn you. Fine. I'll tell them you were dead.\""},
@@ -136,7 +136,7 @@
       "choices": [
         {"id": "stand", "text": "I'll stand in front of the hall.", "effects": [{"do": "deed", "kind": "YIELD", "on": "reeve"}], "next": "end:answered",
          "hint": "A fine, a bad name for a season, and the thing finally said out loud.", "result": "{elder} hands you the broom. \"Then you can start with this,\" and walks up to the hall beside you, all the way."},
-        {"id": "again", "text": "One more try with {hunter}. Alone.", "fight": {"role": "hunter", "hp": 70, "damage": 13, "win": "s9", "lose": "s10"},
+        {"id": "again", "text": "One more try with {hunter}. Alone.", "fight": {"role": "hunter", "hp": 70, "damage": 13, "win": "s9", "lose": "s10", "won": "{hunter} sits down where the blood is and waves you off. \"Enough. They don't pay me enough for this.\"", "lost": "{hunter} is bleeding as badly as you, and stops first. \"Go away,\" {hunter} says. \"Just go away somewhere.\""},
          "hint": "They are hurt too. So are you."},
         {"id": "go", "text": "Slip away at dusk. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before.", "result": "{elder} goes on looking at the ground. \"I'll say I didn't see you. I'm old. They'll believe it.\""}
       ]

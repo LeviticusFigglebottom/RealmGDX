@@ -119,7 +119,7 @@
         "pay_full": {"text": "Eighty, and you never come back.", "hint": "The price went up. It always does.",
                      "result": "{hunter} weighs the pouch, then you. \"Never's a long time. But all right.\""},
         "talk": {"text": "The debt's not mine, and here's who'll swear to it.", "hint": "Words, the truth, and whatever you know about them. Better odds the more you have learned.", "check": {"won": "{hunter} hears all of it, looking at the water. \"{elder} said that? Huh.\" A long breath. \"Then I've walked nine years after the wrong back.\"", "lost": "\"That's a good story,\" says {hunter}. \"I'll go and ask {tie} how it ends.\" And off back to the camp, not even hurrying."}},
-        "fight": {"text": "Take up your spear, then.", "hint": "They have done this more often than you. Probably."},
+        "fight": {"fight": {"won": "{hunter} sits down on the stones and waves you off. \"Enough. They don't give me enough for this.\"", "lost": "{hunter} lets you get up. \"They want a name from me, not a body. So now I ask in the loud way.\""}, "text": "Take up your spear, then.", "hint": "They have done this more often than you. Probably."},
         "comrade": {"text": "We both bled for the old band once. Walk away.", "hint": "An old oath, if it still means anything to them.",
                     "result": "{hunter} spits into the river. \"Curse you. Fine. I'll tell them you were dead.\""},
         "wait": {"text": "Not yet.", "hint": "Every day costs. Count the days."}
@@ -136,7 +136,7 @@
       "journal": "Somebody was hurt because of your old name. {elder} is on the dancing ground, and is the one who has to clean it up.",
       "choices": {
         "stand": {"text": "I'll stand at the judging fire.", "hint": "A heavy share to give, a bad name for a season, and the thing finally said out loud.", "result": "{elder} hands you the bundle of twigs. \"Then you can start with this,\" and walks up to the lodge beside you, all the way."},
-        "again": {"text": "One more try with {hunter}. Alone.", "hint": "They are hurt too. So are you."},
+        "again": {"fight": {"won": "{hunter} sits down where the blood is and waves you off. \"Enough. They don't give me enough for this.\"", "lost": "{hunter} is bleeding as badly as you, and stops first. \"Go away,\" {hunter} says. \"Just go away somewhere.\""}, "text": "One more try with {hunter}. Alone.", "hint": "They are hurt too. So are you."},
         "go": {"text": "Slip away at dusk. Let them think me dead.", "hint": "Easy to do once. You know; you did it before.", "result": "{elder} goes on looking at the ground. \"I'll say I didn't see you. I'm old. They'll believe it.\""}
       }
     },

@@ -96,7 +96,30 @@ static func snapshot(session: Object) -> Dictionary:
 			lost[int(q["subject_ids"][0])] = true
 	return {"missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
-		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
+		"done": done_by(session), "notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
+
+
+## The small matters each slot has ended himself, out of which a great line may grow: {slot: [{of, end, day, there, whom}]}. A notice
+## of the board ("plea:<kind>"), a village's matter ("village:<matter>"), a resident's errand ("errand:<id>"). What others ended, and what he let be, is none.
+static func done_by(session: Object) -> Dictionary:
+	var out := {}
+	var qb: Object = session.get(&"quest_board") as Object
+	var eng := StoryEngine.of(session)
+	for slot: int in (eng.slots.keys() if eng != null else []):
+		var l: Array = []
+		for r: Dictionary in PleaBook.of(session).runs(slot).values():
+			if String(r.get("end", "")) != "" and int(r.get("end_day", -1)) >= 0:
+				var asks: Dictionary = (r["people"] as Dictionary).get(String((PleaBook.run_def(r).get("first", [""]) as Array)[0]), {})
+				l.append({"of": "plea:" + String(r["scene"]), "end": String(r["end"]), "day": int(r["end_day"]), "there": "", "whom": String(asks.get("name", "")).get_slice(" ", 0)})
+		for r: Dictionary in HamletBook.of(session).runs(slot).values():
+			if HamletBook.over(r) and String(r["end"]) != HamletBook.LEFT:
+				l.append({"of": "village:" + String(r["matter"]), "end": String(r["end"]), "day": int(r["end_day"]), "there": String(r["v"]["village"]), "whom": ""})
+		for k: String in (qb.get(&"asked_state") as Dictionary if qb != null else {}):
+			var st: Dictionary = qb.get(&"asked_state")[k]
+			if k.get_slice(":", 0).to_int() == slot and st.has("done") and st.has("way"):
+				l.append({"of": "errand:" + k.get_slice(":", 1), "end": String(st["way"]), "day": int(st["done"]), "there": "", "whom": ""})
+		out[slot] = l
+	return out
 
 
 ## The stories' lasting price term (StoryEngine.price_bp, within +-25%) on every good of the town's price board, after
@@ -766,6 +789,9 @@ func card_spec(lv: Node) -> Dictionary:
 			since.append(String(n.get("text", "")))
 	if not since.is_empty():
 		body = StoryEngine.word("since", {"text": " ".join(since)}) + "\n\n" + body
+	var him := e.why_him(slot, run)
+	if him != "":
+		body = him + "\n\n" + body
 	if String(last_result.get("text", "")) != "" and String(last_result.get("line", "")) == line_id:
 		body = String(last_result["text"]) + "\n\n" + body
 	var choices: Array = []
@@ -1275,7 +1301,7 @@ func _watch_fight(lv: Node) -> void:
 		_fight = {}
 		var r := e.fight_over(slot, line_id, won)
 		apply_effects(lv, r.get("effects", []))
-		last_result = {"line": line_id, "text": StoryEngine.word("fight.won" if won else "fight.lost")}
+		last_result = {"line": line_id, "text": String(r.get("text", ""))}
 		ValleyFirstHour.tell(lv, "%s: %s" % [String(StoryEngine.line(line_id).get("title", "")), String(last_result["text"])], "story")
 		sync(lv)
 

@@ -46,6 +46,8 @@ const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
+const MONTH_DAYS := 28           # from four weeks after an ending on, for as long again, somebody says how it has turned out ("month"), once
+const GROWN_DAYS := 20           # so long after a small matter he ended a great line may begin because of it ("lead": "grows")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
@@ -61,6 +63,7 @@ const STAGES_MIN := 8
 const STAGES_MAX := 12
 const ENDINGS_MIN := 3
 const PACK_STAGES_MIN := 2       # a mod's story may be short (V177)
+const GROWS_OF: Array[String] = ["plea", "village", "errand"]      # the small matters a great line may come of (ValleyStories.done_by)
 const BUILTIN_ENDS: Array[String] = ["refused", "left"]
 const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
@@ -203,11 +206,13 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+static var planted_mute_fight := false      # tests: as it was, a fight ended in the same words everywhere
+static var planted_by_list := false         # tests: as it was, the next great line came by its number, whatever he had done
 static var planted_untold_end := false      # tests: as it was, a story the world ended was over without a word
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
@@ -469,10 +474,10 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 							errs.append("%s: %s choice %s %s has no %s" % [id, where, cid, part, k])
 						else:
 							check_target.call("%s choice %s" % [where, cid], String(p[k]))
-					if part == "check":
+					if part in ["check", "fight"]:
 						for k: String in ["won", "lost"]:
 							check_text.call("%s choice %s %s" % [where, cid, k], String(p.get(k, "")))
-						if String(c.get("result", "")) == "" and (String(p.get("won", "")) == "" or String(p.get("lost", "")) == ""):
+						if part == "check" and String(c.get("result", "")) == "" and (String(p.get("won", "")) == "" or String(p.get("lost", "")) == ""):
 							errs.append("%s: %s choice %s: the dice say nothing (a result, or won and lost)" % [id, where, cid])
 					if part == "fight" and not roles.has(String(p.get("role", ""))):
 						errs.append("%s: %s choice %s fights unknown role" % [id, where, cid])
@@ -501,6 +506,11 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 	if not refusable:
 		errs.append("%s: the first stage offers no way to refuse (end:refused)" % id)
 	var lead_spec: Variant = def.get("lead", {})
+	for g: Variant in (lead_spec as Dictionary).get("grows", []) if lead_spec is Dictionary else []:
+		if not (g is Dictionary) or not (String((g as Dictionary).get("of", "")).get_slice(":", 0) in GROWS_OF) or String((g as Dictionary).get("say", "")) == "":
+			errs.append("%s: the lead grows out of nothing known, or nobody says so" % id)
+			continue
+		check_text.call("lead grows", String(g["say"]).replace("{there}", "").replace("{whom}", ""))
 	if lead_spec is Dictionary and (lead_spec as Dictionary).has("first_hour"):
 		if not ((lead_spec as Dictionary)["first_hour"] is bool):
 			errs.append("%s: lead first_hour is not true/false" % id)
@@ -539,6 +549,13 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if not (x is String) or String(x) == "" or String(x).length() > 180:
 				errs.append("%s: ending %s has an empty word for the other places, or one over 180 characters" % [id, en])
 			check_text.call("ending %s abroad" % en, String(x))
+		if String(e.get("month", "")).length() > 140:
+			errs.append("%s: ending %s: the word a month later is over 140 characters" % [id, en])
+		check_text.call("ending %s month" % en, String(e.get("month", "")))
+		var dc: Dictionary = e.get("decree", {})
+		if not dc.is_empty() and (RealmLaws.template(String(dc.get("law", ""))).is_empty() or not roles.has(String(dc.get("in_name_of", ""))) or String(dc.get("reason", "")) == ""):
+			errs.append("%s: ending %s gives a law nobody knows, in nobody's name, or without a reason" % [id, en])
+		check_text.call("ending %s decree" % en, String(dc.get("reason", "")))
 		var mk: Dictionary = e.get("mark", {})
 		if not anc.has(String(mk.get("at", ""))) or not (mk.get("off") is Array) or (mk["off"] as Array).size() != 2 or String(mk.get("prop", "")) == "":
 			errs.append("%s: ending %s leaves no mark with a known at, an off and a prop (something to see)" % [id, en])
@@ -1132,6 +1149,13 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 			return {}
 		var ended := int(run.get("ended", day))
 		var wait := 0 if own and String(stage_of(run).get("hours", "")) == "day" else 1
+		var turned := String((((line(lid).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})) as Dictionary).get("month", ""))
+		if String(run.get("state", "")) == "done" and turned != "" and not bool(run.get("month_told", false)) and day - ended >= MONTH_DAYS and day - ended < MONTH_DAYS * 2 and ended > newest:
+			var said := fmt(s, run, turned)
+			if (speaker == "" or not said.contains(speaker)) and _still_so(snap, run, (line(lid)["endings"] as Dictionary)[String(run["ending"])], turned):
+				best = {"line": lid, "n": -1, "text": said, "month": true}
+				newest = ended
+			continue
 		if String(run.get("state", "")) != "done" or day - ended < wait or day - ended > TOWN_DAYS or ended <= newest:
 			continue
 		var en: Dictionary = (line(lid).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
@@ -1197,7 +1221,10 @@ func called(s: int, line_id: String) -> void:
 func town_told(s: int, t: Dictionary) -> void:
 	var run := run_of(s, String(t.get("line", "")))
 	if not run.is_empty():
-		run["hook_n" if bool(t.get("hook", false)) else "town_n"] = int(t["n"]) + 1
+		if bool(t.get("month", false)):
+			run["month_told"] = true
+		else:
+			run["hook_n" if bool(t.get("hook", false)) else "town_n"] = int(t["n"]) + 1
 		run["town_day"] = day
 
 
@@ -1392,24 +1419,22 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	var sl := _slot(s)
 	var cur := String(sl.get("lead", ""))
 	if cur != "" and String(run_of(s, cur).get("state", "")) == "lead":
-		return
+		if run_of(s, cur).has("grew") or bool(run_of(s, cur).get("called", false)) or _grown(snap, s, cur, d).is_empty() and not line_ids().any(func(l: String) -> bool: return run_of(s, l).is_empty() and _may_come(snap, s, l, d) and not _grown(snap, s, l, d).is_empty()):
+			return
+		runs(s).erase(cur)               # nobody has spoken to him of it yet: what he has done himself goes first, and this one waits its turn
 	sl["lead"] = ""
 	if active_count(s) >= MAX_ACTIVE or d < int(sl.get("next_lead_day", -1)):
 		return
 	if held(s):
 		return
-	var at := d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
 		if not run_of(s, lid).is_empty() or beside(lid) or lid in (_passed.get(s, []) as Array):
 			continue
-		var def := line(lid)
-		if not requires_met(snap, def):
+		if not _may_come(snap, s, lid, d):
 			continue
-		if hushed(s, lid, at):
-			continue
-		var p := int((def.get("lead", {}) as Dictionary).get("priority", 50))
+		var p := int((line(lid).get("lead", {}) as Dictionary).get("priority", 50)) - (0 if _grown(snap, s, lid, d).is_empty() else 1000)
 		if p < best_p:
 			best_p = p
 			best = lid
@@ -1419,8 +1444,43 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		return
 	if best == "":
 		return
+	var grew := _grown(snap, s, best, d)
 	_begin_run(snap, s, best, d)
 	sl["lead"] = best
+	if not grew.is_empty():
+		run_of(s, best)["grew"] = grew
+
+
+func _may_come(snap: Dictionary, s: int, lid: String, d: int) -> bool:
+	var at := d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1
+	return requires_met(snap, line(lid)) and not hushed(s, lid, at) and not beside(lid)
+
+
+## The small matter he ended himself that line `lid` comes of ("lead": "grows": [{of, ends, say}]), the latest one: {n, there, whom}; {} for
+## none. `snap["done"]` (ValleyStories.done_by): slot -> [{of: "plea:threat", end, day, there, whom}].
+func _grown(snap: Dictionary, s: int, lid: String, d: int) -> Dictionary:
+	var out := {}
+	var newest := -1
+	var rows: Array = (line(lid).get("lead", {}) as Dictionary).get("grows", [])
+	for done: Dictionary in ((snap.get("done", {}) as Dictionary).get(s, []) as Array if not planted_by_list else []):
+		var since := d - int(done["day"])
+		if since < 0 or since > GROWN_DAYS or int(done["day"]) <= newest:
+			continue
+		for n in rows.size():
+			if String(rows[n]["of"]) == String(done["of"]) and (not rows[n].has("ends") or String(done["end"]) in (rows[n]["ends"] as Array)):
+				newest = int(done["day"])
+				out = {"n": n, "there": String(done["there"]), "whom": String(done["whom"])}
+				break
+	return out
+
+
+## Why him: what the one who asks says of the small matter before anything else. "" for a line that came by itself, and after the first meeting.
+func why_him(s: int, run: Dictionary) -> String:
+	var g: Dictionary = run.get("grew", {})
+	var rows: Array = (line(String(run.get("line", ""))).get("lead", {}) as Dictionary).get("grows", [])
+	if g.is_empty() or int(g["n"]) >= rows.size() or String(run.get("stage", "")) != String(line(String(run["line"])).get("start", "")):
+		return ""
+	return fmt(s, run, String(rows[int(g["n"])]["say"]), {"there": g["there"], "whom": g["whom"]})
 
 
 func _begin_run(snap: Dictionary, s: int, best: String, d: int) -> void:
@@ -1770,12 +1830,18 @@ func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
 		return {"ok": false, "why": "no_fight"}
 	run.erase("fight")
 	_hist(run, day, String(f["stage"]), "won" if won else "lost")
-	_note(s, run, day, word("fight.won" if won else "fight.lost"))
+	var said := ""                                # the writer's own word for how it went: why he was let live, what the other did then
+	for c: Dictionary in (stage_of(run).get("choices", []) as Array if String(run["stage"]) == String(f["stage"]) else []):
+		if String(c["id"]) == String(f["choice"]):
+			said = fmt(s, run, String((c.get("fight", {}) as Dictionary).get("won" if won else "lost", "")))
+	if said == "" or planted_mute_fight:
+		said = word("fight.won" if won else "fight.lost")
+	_note(s, run, day, said)
 	_go(s, run, String(f["win"] if won else f["lose"]), day)
 	if String(run["state"]) == "done":
 		run["untold"] = 1                        # no card was open as the last blow fell: how it ended is told to him once
 	var effs := drain_line(s, line_id) if String(run["state"]) == "done" else []
-	return {"ok": true, "won": won, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
+	return {"ok": true, "won": won, "text": said, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
 
 
 ## Takes the queued world effects of one line out of the outbox (an ending reached by a choice is applied at once).
@@ -1904,6 +1970,18 @@ func journal(s: int) -> Array:
 	return out
 
 
+## The law an ending has laid on the realm ("decree": {"law", "in_name_of", "reason"}), the newest: {tag, ruler, reason}; {} for none. RealmLawBook
+## asks, and keeps it as long as that ruler rules.
+func decree() -> Dictionary:
+	for e: Dictionary in endings:
+		var dc: Dictionary = ((line(String(e["line"])).get("endings", {}) as Dictionary).get(String(e["ending"]), {}) as Dictionary).get("decree", {})
+		if not dc.is_empty():
+			var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", ""))}
+			a.merge(e.get("names", {}), true)
+			return {"tag": String(dc["law"]), "ruler": String((e.get("names", {}) as Dictionary).get(String(dc["in_name_of"]), "")), "reason": begin_well(String(dc["reason"]), a).format(a)}
+	return {}
+
+
 ## What the world looks like after the stories (the bots' "a year later" and the doc): marks, mood, price, songs.
 func world_report() -> Dictionary:
 	return {"marks": marks.duplicate(true), "mood": mood, "price_bp": price_bp, "good_bp": good_bp.duplicate(), "songs": songs.size(), "endings": endings.size()}
@@ -2001,6 +2079,8 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 		for f: String in _RUN_INTS:
 			if r.has(f):
 				r[f] = int(r[f])
+		if r.get("grew") is Dictionary:
+			r["grew"]["n"] = int((r["grew"] as Dictionary).get("n", 0))
 		for role: Variant in (r.get("cast", {}) as Dictionary).keys():
 			var ce: Dictionary = (r["cast"] as Dictionary)[role]
 			ce["ref"] = int(ce.get("ref", 0))

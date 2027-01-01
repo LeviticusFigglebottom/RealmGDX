@@ -3,6 +3,7 @@
   "id": "guilds",
   "_doc": "Prehistoric words for data/stories/lines/guilds.json (StoryEngine.themed). Words only.",
   "title": "The Flint Ring and the Knife",
+  "lead": {"grows": {"0": {"say": "\"You settled it between {whom} and the one with the loom. They talk about that in the back lane.\" That explains why it was your pouch."}, "1": {"say": "\"You had that flint off the long trail. The Knife wasn't pleased. It isn't that sort of knife. Still.\""}}},
   "summary": "Shells, theft and who really runs the gathering place at {home}: the flint traders and the knife-sharers turn out to be one pouch, and the watch-elder is fed by both.",
   "args": {
     "guild": "the Flint Ring",
@@ -105,7 +106,7 @@
       "journal": "{boss} has a quarrel with you now, and wants you on the back path after dark. Hide, and they'll come to your fire.",
     "because": {"g9": "{master} has set the Knife on you. {boss} is waiting on the back path after dark, and it's better to go than to be fetched."},
       "choices": {
-        "fight": {"text": "Fight. Here.", "hint": "Win and the tally sticks are yours to read. Lose and you wake in the pit."},
+        "fight": {"fight": {"won": "{boss} looks at the empty hand as if somebody had robbed it. The two shapes in the doorway have gone home. The tally sticks are lying in the mud.", "lost": "{boss} wipes the flint on your sleeve, not unkindly. \"A body wants digging under. The pit's dug already.\" Somebody whistles for the watch."}, "text": "Fight. Here.", "hint": "Win and the tally sticks are yours to read. Lose and you wake in the pit."},
         "sword": {"text": "I've done this for hire. Name a price.",
                   "hint": "Your old trade buys you a talk instead of a knife. You will owe the Knife.",
                   "result": "{boss} looks at how you stand, and the knife goes away. \"A wanderer. Lovely. Come and see me properly.\""},

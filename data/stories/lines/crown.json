@@ -4,7 +4,10 @@
   "scale": 2,
   "title": "The Crown",
   "summary": "A good king too weak to keep the riders off, a claimant with a real claim and a ready knife, and the king's hard hand who would make the realm safe by making it afraid. No clean side.",
-  "lead": {"priority": 20},
+  "lead": {"priority": 20, "grows": [
+    {"of": "plea:threat", "say": "It was you who saw to the band on the road. That was thieves. These are riders, and somebody sends them."},
+    {"of": "plea:threat_wolves", "say": "You're the one who saw to the wolves. These ones have horses."},
+    {"of": "village:eleven_sheep", "say": "You got to the bottom of eleven sheep, over in {there}. Good. I've a great many more to ask about."}]},
   "hook": {"call": "You there! Young knees! Here.", "town": ["Riders had the terrace flocks again. {elder} is at the Flagon with a paper about it, and won't be told to go home.", "My cousin's lost eleven sheep. The hall said it was sorry. You can't eat sorry.", "{elder}'s still on that bench. There's a queue to sign, and nobody to carry it."]},
   "requires": ["realm"],
   "material": "forge_iron",
@@ -138,7 +141,9 @@
         {"id": "break", "text": "Break the cage open. Now.",
          "hint": "You stand against {hand} in the open. Win and you run for the hills; lose and you're in {hand}'s pocket.",
          "result": "{hand} steps back, sighs, and draws a thin blade nobody saw.",
-         "fight": {"role": "hand", "hp": 85, "damage": 13, "win": "oath", "lose": "hour"}}
+         "fight": {"role": "hand", "hp": 85, "damage": 13, "win": "oath", "lose": "hour",
+            "won": "{hand} goes down on one knee and looks at the cut with interest. By then the boy is over the wall.",
+            "lost": "{hand} puts the blade to your throat, and takes it away again. \"They'd make a song of you. I've no use for songs.\" When you can stand, the cage is gone, and the boy with it."}}
       ]
     },
     "oath": {
@@ -275,6 +280,7 @@
       "body": "Guards on every door. {king} is 'resting'. {hand} stands in the training yard reading a list, crossing out a name now and then. \"Stand with me. In a year no hen goes missing in {realm}. Bread at one price. Riders hanged at the border.\" The pen pauses. \"Some people on this list will be unhappy. Fewer than the riders make unhappy. I've done that sum too.\"",
       "task": "tell {hand} whether you stand with them",
       "journal": "{hand} has doubled the guard, and it is said that {king} is 'resting'. You are asked for, at the training yard.",
+      "because": {"cage/lost": "{hand} beat you at the cage and let you live. That wasn't kindness: the dead get songs. Now {king} is 'resting', and you are asked for, at the training yard."},
       "choices": [
         {"id": "serve", "text": "Stand with {hand}. Order is order.",
          "hint": "Safe roads, steady bread, cages on the green. The songs will stop, and so will you, sometimes, at night.",
@@ -283,7 +289,9 @@
         {"id": "fight", "text": "Draw on {hand}, here, in the yard.",
          "hint": "Win and the hand's grip breaks; {king} has to choose. Lose and {hand} rules, and remembers.",
          "result": "{hand} folds the list carefully into a pocket before drawing.",
-         "fight": {"role": "hand", "hp": 100, "damage": 15, "win": "last", "lose": "end:iron"}},
+         "fight": {"role": "hand", "hp": 100, "damage": 15, "win": "last", "lose": "end:iron",
+            "won": "{hand} sits down against the wall, quite slowly, and the list falls open in the mud. The guards at the doors look at each other, and go home.",
+            "lost": "{hand} steps over you to pick up the list. \"Take them home. Somebody should be able to say how it went.\""}},
         {"id": "river", "text": "Get {king} out by water, the old way.",
          "hint": "Your old trade. {king} lives free to raise a banner, and the realm splits between the hand and the crown.",
          "result": "A flat boat, no lamp, a ruler in a borrowed coat, very seasick and very grateful.",
@@ -318,6 +326,7 @@
   },
   "endings": {
     "old_king": {
+      "month": "A month of it. {king} came out to see the terraces, and wept. It was kindly meant. It was still our wheat.",
       "title": "The Good King Kept",
       "text": "{king} rules on, kindly and badly. Nobody is hanged for bread. Nobody stops the riders either.",
       "later": "A year on, the terraces are half sown and {raiders} riders water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
@@ -335,6 +344,7 @@
       ]
     },
     "crowned": {
+      "month": "A month now, and not one rider on the ridge. {claimant} asked me my name last week. I gave my brother's.",
       "title": "The Crown in Blood",
       "text": "{king} dies in the hall in a nightshirt, still asking for someone to be reasonable. By morning {claimant}'s banner hangs over the door, and the people on the green don't know whether to cheer.",
       "later": "A year on, the riders are gone: {claimant} burned two of {raiders}' villages to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
@@ -355,6 +365,8 @@
       ]
     },
     "iron": {
+      "month": "A month, and {hand}'s list has been read out twice. Flour's cheap. You can hear a cart three streets off.",
+      "decree": {"law": "curfew", "in_name_of": "king", "reason": "{hand} signs for {king} now, and wants the lanes empty after dark."},
       "title": "The Iron Hand",
       "text": "{hand} governs. {king} smiles at feasts and signs what is put in front of the seal. The riders hang at the border, and so do some others.",
       "later": "A year on, no hen goes missing in {realm}. Bread costs the same every week. The cage still stands on the green, empty mostly, and children walk around it. The Flagon's porch is very quiet; songs got some people listed.",
@@ -374,6 +386,7 @@
       ]
     },
     "council": {
+      "month": "A month, and the five have agreed on a bridge. Not on where. But on a bridge.",
       "title": "The Table of Five",
       "text": "{king} keeps the crown and the feasts. {steward}'s council keeps the realm, slowly, with minutes. {claimant} takes a seat and sulks magnificently. {hand} rides away with a pension and a look.",
       "later": "A year on, nothing is quick and little is cruel. The council took four months to pay for riders, and then the riders came. {elder} complains about the minutes on the Flagon bench, and has read every one.",
@@ -394,6 +407,7 @@
       ]
     },
     "torn": {
+      "month": "My cousin lives in the other half now. She hasn't moved.",
       "title": "The Realm Torn",
       "text": "Both sides draw. By morning there are two banners in {realm} and a lot of people who don't know which one their cousin follows.",
       "later": "A year on, {realm} is two realms that both claim the name. The roads have tolls on both ends. {raiders} raids whichever half looks weaker that week. The green has a new grave every month and nobody agrees whose side the dead were on.",
@@ -411,6 +425,7 @@
       ]
     },
     "passed": {
+      "month": "A month since the hall changed hands. I went to complain about the old one, out of habit.",
       "title": "The Crown Passed Without You",
       "text": "The crown changed heads in a room you were never in. Everything you carried this month is suddenly a paper about someone else.",
       "later": "A year on, the hall has a new seat and the same old riders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",

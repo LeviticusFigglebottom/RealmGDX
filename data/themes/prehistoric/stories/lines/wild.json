@@ -3,6 +3,7 @@
   "id": "wild",
   "_doc": "Prehistoric words for data/stories/lines/wild.json (StoryEngine.themed). Words only.",
   "title": "The Wild",
+  "lead": {"grows": {"0": {"say": "You were in {there}, where there was flint in the trees. So you know how a thing like this ends, if nobody talks."}, "1": {"say": "You settled where {whom}'s ground stops. Come and settle where mine does."}}},
   "summary": "The land's own side against the axe and the first fields: a sower needs ground, a trader needs logs, the wood needs nobody, and the land answers.",
   "args": {
     "stag": "the white stag",
