@@ -1,10 +1,11 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 20:07 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 20:16 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_at_ease | PASS | 0 | 267 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
+| test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
@@ -15,6 +16,13 @@
 
 **test_every_script_loads** (rc=0, 134 s)
 ```
+```
+
+**test_keys_photo** (rc=1, 157 s)
+```
+  [FAIL] PH2 :: station: it frees the mouse, and then gives it back -- ["activity"], then []
+  [FAIL] PH2 :: tales_gear: it frees the mouse, and then gives it back -- ["tales"], then []
+=== test_keys_come_back, flagon, alone 1 of 2: 11 passed, 2 failed ===
 ```
 
 **test_town_election_day** (rc=1, 197 s)
