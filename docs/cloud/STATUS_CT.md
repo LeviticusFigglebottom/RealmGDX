@@ -1,7 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
 <!-- ct-0101 -->
-## 1 January, 05:20 UTC: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
+## 1 January, 06:30 UTC, handoff: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
 
 | Part | Branch | State |
 | --- | --- | --- |
@@ -27,6 +27,10 @@ Market hall: public scales with their keeper's place, sacks, crates, the clerk u
 ### Proved
 On 7ab4507a49 (the joined commit): every script loads; `test_house_fill` whole (three parts); `test_house_recipe` in Old Empire 1, Shattered Provinces 3 and Free Cities 2; the live walk `test_house_recipe_live` from New Journey through the door (a nail maker's house in Free Cities 2, a herb woman's in Old Empire 1). `test_keepers` and `test_keepers_live` on the shells' own last commit 9d52cad105. All new rows have their planted fault. Lints green but for WORLDGEN's (below).
 After it only the two tests changed: the live walk knocks when somebody is in (25d34d2956, green whole), and the homes test leaves out boat sheds (8a92b46aeb, Free Cities 2 green). `mod_lint` whole.
+
+**Regressions run here on 8a92b46aeb, green:** house trades, settlement people, doors and tiers, town sizes, variants and forms, homes inside, own rooms, a house for sale, the houses by their use (live). **Red, and not by the recipe:**
+- `test_town_towns_journey`: TT3 (the known "Wynric Tanner", cured in batch 12's `cloud-ct-first-seat`). TTaA (at most two notices on arriving) gave 3, then 1 on the same sha, and 2 on the staples branch: chance. TTcB (the square of Varaholt) red in one of two runs here and red on the staples branch, which has none of the recipe: chance too. **Both want a cure of their own.**
+- `test_n_village_day` VD3, VD4, VD7: countries of number 3, which the recipe does not touch; N named the same three on 25 December. Not run on the bare base today.
 
 ### Not proved, not done
 - **No picture from a real window.** Three rooms in software only (`docs/cloud/ct/recipe/three_homes_llvmpipe_NOT_GPU.jpg`, NOT GPU-verified): there the scribe's shelf covers half of a woven hanging.
