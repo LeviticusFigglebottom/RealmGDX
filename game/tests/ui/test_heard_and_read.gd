@@ -71,7 +71,7 @@ func _go() -> void:
 		var heads := js._left_list.find_children("Day_*", "Label", false, false)
 		var fold := js.find_child("OlderButton", true, false) as Button
 		h.ok(heads.size() >= 2 and fold != null and rows.all(func(b: Button) -> bool: return b.get_node_or_null(^"HeardMark") != null), "HR3 %s: %d days, %d rows, each with its sign" % [tag, heads.size(), rows.size()])
-		h.ok(rows.all(func(b: Button) -> bool: return b.text.length() <= W.MOST + 2 or not b.text.ends_with("...")) and not rows.any(func(b: Button) -> bool: return b.text.contains("RUMOUR") or b.text.contains("Year")), "HR3 %s: no date and no rank in a line" % tag)
+		h.ok(rows.all(func(b: Button) -> bool: return b.text.length() <= js._letters() + 2 or not b.text.ends_with("...")) and not rows.any(func(b: Button) -> bool: return b.text.contains("RUMOUR") or b.text.contains("Year")), "HR3 %s: no date and no rank in a line" % tag)
 		if row[0] == 1.0:
 			h.ok(rows.all(func(b: Button) -> bool: return b.size.y < 48.0), "HR3 %s: one line each" % tag)
 			h.ok(await Mouse.click(h.vp, fold) == "", "HR3 %s: the pointer gets hold of the fold" % tag)
@@ -85,8 +85,12 @@ func _go() -> void:
 		await h.settle(6)
 		var from := js.find_child("From", true, false)
 		var body := js.find_child("Whole", true, false) as Label
-		var title := body.get_parent().get_child(body.get_index() - 2) as Label
-		h.ok(from != null and (from.get_child(1) as Label).text.contains("today") and TOLL.begins_with(title.text) and (title.text + " " + body.text).strip_edges() == TOLL, "HR4 %s: %s / %s / %s" % [tag, (from.get_child(1) as Label).text, title.text, body.text])
+		var title := js.find_child("NewsTitle", true, false) as Label
+		h.ok(from != null and (from.get_child(1) as Label).text.contains("today") and not title.visible and body.text == TOLL, "HR4 %s: %s / %s / %s" % [tag, (from.get_child(1) as Label).text, title.text, body.text])
+		js.select_entry_by_id("rumor:hr_s:%d" % now)
+		await h.settle(6)
+		title = js.find_child("NewsTitle", true, false) as Label
+		h.ok(title.visible and title.text == "Three coppers to cross." and (js.find_child("Whole", true, false) as Label).text.begins_with("Whoever"), "HR4 %s: the teller's own line heads the page" % tag)
 		hub.close()
 		await h.settle(4)
 	quit(await h.finish("HEARD_AND_READ_SUMMARY"))

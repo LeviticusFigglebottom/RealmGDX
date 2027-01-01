@@ -10,9 +10,9 @@ const LEADS := ["of", "the", "a", "an", "in", "on", "at", "to", "by", "and", "or
 
 
 ## Its own short line where the teller wrote one (`short`); until then the first sentence, ended at a whole word and never inside a name.
-static func short_of(row: Dictionary) -> String:
+static func short_of(row: Dictionary, most := MOST) -> String:
 	var own := String(row.get("short", "")).strip_edges()
-	return own if own != "" else cut(first_sentence(String(row.get("text", ""))))
+	return own if own != "" else cut(first_sentence(String(row.get("text", ""))), most)
 
 
 static func first_sentence(text: String) -> String:

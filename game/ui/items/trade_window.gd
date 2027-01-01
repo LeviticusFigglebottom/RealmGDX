@@ -482,7 +482,7 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		if GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] and out.any(func(o: Dictionary) -> bool: return o != p and GearCatalog.title(o["items"][0]) == r.words and GearCatalog.band(o["items"][0]) != GearCatalog.band(it)):  # theme-lint: ok (item kind token)
 			r.words += ", " + ScreenWords.w(ItemCard.BAND_WORDS[GearCatalog.band(it)])      # two lines of one name: what tells them apart
 		r.price = str(p["price"]) if String(p["no"]) == "" else ""
-		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(it.effective_weight_kg())})
+		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(it.effective_weight_kg())}) if it.effective_weight_kg() >= 0.05 else ""
 		r.worn = mine and gear.slot_of(it.item_id) != ""
 		r.quiet = String(p["no"]) != ""
 		r.chosen = it == _pick

@@ -309,7 +309,7 @@ func _frame_it(key: String) -> void:
 
 
 func _weight(it: ItemModel) -> String:
-	return ScreenWords.w("items.trade_window.kilos", {"n": "%.1f" % it.effective_weight_kg()})
+	return ScreenWords.w("items.trade_window.kilos", {"n": "%.1f" % it.effective_weight_kg()})  if it.effective_weight_kg() >= 0.05 else ""
 
 
 ## The coin is what is framed: nothing else is chosen.

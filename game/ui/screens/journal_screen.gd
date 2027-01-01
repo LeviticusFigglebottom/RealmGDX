@@ -96,6 +96,7 @@ var unlived: Callable = Callable()
 var came_on: Callable = Callable()
 var place_known: Callable = Callable()
 var _older_open := false
+var _letters_shown := 0
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _tab_buttons: Dictionary = {}        # StringName -> Button
@@ -621,6 +622,7 @@ func _ensure_ui() -> void:
 	var left_well: Dictionary = Page.well("LeftWell", "InnerRecessPanel", 2)
 	_left_scroll = left_well["scroll"]
 	_left_scroll.name = "LeftScroll"
+	_left_scroll.resized.connect(_on_list_width, CONNECT_DEFERRED)
 	_left_list = left_well["list"]
 	_left_list.name = "LeftEntries"
 	left_col.add_child(left_well["panel"] as Control)
@@ -864,10 +866,16 @@ func _list_by_day(rows: Array[Dictionary]) -> void:
 	var older := rows.filter(func(r: Dictionary) -> bool: return r["_group"] == &"older")
 	var open: bool = _older_open or older.size() == rows.size() or _selected_entry.get("_group", &"") == &"older"
 	var last := &""
+	_letters_shown = _letters()
 	for r: Dictionary in rows:
 		if r["_group"] == &"older":
 			break
 		if r["_group"] != last:
+			if last != &"":
+				var air := Control.new()       # the next day stands apart from the one before
+				air.custom_minimum_size.y = 8.0
+				air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_left_list.add_child(air)
 			last = r["_group"]
 			var head := Page.line(tr_key("screen.journal.heard_" + String(last)), "SectionLabel")
 			head.name = "Day_%s" % last
@@ -973,7 +981,18 @@ func _format_row_button_text(r: Dictionary) -> String:
 
 ## A piece of news in one breath.
 func _said_short(r: Dictionary) -> String:
-	return HeardWords.short_of({"short": PlayerWords.our_names(String(r.get("short", ""))), "text": PlayerWords.our_names(String(r.get("text", "")))})
+	return HeardWords.short_of({"short": PlayerWords.our_names(String(r.get("short", ""))), "text": PlayerWords.our_names(String(r.get("text", "")))}, _letters())
+
+
+## How many letters a line of the list has room for, as wide as the list is now.
+func _letters() -> int:
+	var px := float(Page.body_px(text_scale))
+	return clampi(int((_left_scroll.size.x - px - 62.0) / (px * 0.45)), 30, 90) if _left_scroll.size.x > 120.0 else HeardWords.MOST
+
+
+func _on_list_width() -> void:
+	if _active_tab == &"rumours" and is_visible_in_tree() and _letters() != _letters_shown:
+		_render_current_view()
 
 
 func _render_detail_pane() -> void:
@@ -1195,8 +1214,9 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	var dtitle := Label.new()
 	dtitle.theme_type_variation = "HeadingLabel"
 	var whole := PlayerWords.our_names(String(item.get("text", ""))).strip_edges()
-	var short := _said_short(item)
-	dtitle.text = HeardWords.first_sentence(whole) if short.ends_with(" ...") else short
+	dtitle.name = "NewsTitle"
+	dtitle.text = PlayerWords.our_names(String(item.get("short", ""))).strip_edges()      # a teller's own line heads the page; a whole sentence does not
+	dtitle.visible = dtitle.text != "" and dtitle.text != whole
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
@@ -1205,7 +1225,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 
 	var body := Label.new()
 	body.name = "Whole"
-	body.text = whole.trim_prefix(dtitle.text).strip_edges()
+	body.text = whole
 	body.visible = body.text != ""
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(80, 0)
