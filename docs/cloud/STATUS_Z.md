@@ -16,11 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET (06:16 UTC, 1 January). It waits for two things: QUESTS' READY with QA's points, and PEOPLE's menu.** In since the night: T's mare and the played suites, INTERFACE 808ab223fe (input_lint is green), ROOMS' walls 28d3328888, SK's fire with the flame. Goes in only if READY before the last of the two: PERF's start page. Out of this build: WEAPONS' lens, CREATURES' climbers, MQ's tasks. After the last join: one more round on that one commit, the whole tools list, then the name; the lead's bake is asked for with it.
+**NO HEAD IS NAMED YET (06:16 UTC, 1 January). It waits for two things: QUESTS' READY with QA's points, and PEOPLE's menu.** In since the night: T's mare and the played suites, INTERFACE 808ab223fe (input_lint is green), ROOMS' walls 28d3328888, SK's fire with the flame. Goes in only if READY before the last of the two: PERF's start page, WEAPONS' flat bow. Out of this build: WEAPONS' lens, CREATURES' climbers, MQ's tasks. After the last join: one more round on that one commit, the whole tools list, then the name; the lead's bake is asked for with it.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 6d4fe634444d4fdd798234a133dd68a9bad794f7
+### OPEN: `claude/cloud-z-p4` 9e92948a46bf9d62fbaa37ffc5e1ce7f9593ca73
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -71,6 +71,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | INTERFACE `prod-interface-on-tip` at 808ab223fe, READY | the keeper says it before his purse is empty, no raw mouse button, goal line and quick bar in the smallest picture | **input_lint is green with it**: all quick lints and op_lint 0; trade_window and trade_and_talk_small on the join as the lead asked, queued |
 | ROOMS `prod-rooms-inside-p4` at 28d3328888, READY (the void c5b633b647 is its past, cured by its child 0110c22acc) | whoever walks by a house is not in it | quick lints and op_lint 0; on the join run now: home_visits, trade_rooms, teachers_live, inheritance (the lead's four), town_home_walls, house_inside, house_outside, home_country |
 | SK's fire: d285a9b34d, the flame c689ab7564 put back, d69c82c7b3, READY, the lead's yes | who sees a house on fire comes with water; what burns shows flame and smoke | six of six green on 42118f2819 with it (`cloud-z-p4-fire2` cdcd6ffc40); sk_magic_core, _foes, _town, _bodies_keys, magic_on_the_fallen and people_harm green on the first trial, and once more in the last round |
+| INTERFACE d8a2bd2820 alone, by cherry-pick, the lead's word | an errand's card tells names, no braces | quick lints and op_lint 0; test_errands and test_errands_walked run now |
 
 **What runs (04:55 UTC):** 26 suites on 42118f2819. The eighteen I announced for c035ed0593 **never ran**: I had given the list a wrong path. They are in this round.
 **The fire trial 3421ee5642 is through: eleven of twelve green** (valley_fire_crew, matter_watch_moves, door_burn, all five magic suites, magic_on_the_fallen, people_harm, monster_forms). Red: sk_house_burns HB4, run once; SK is asked. It is not in the tip.
@@ -81,7 +82,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 **The fire is in** (table).
 **CREATURES' climbers 08bfe3f587: NOT READY, taken back by CREATURES; not in this build.** GT6 (05:28 UTC noted): in the crag's camp itself, for which it was written, the hero stands as safe as before; no harm seen.
 **Red rows by name, "older", from GT6:** test_n_week_e2e WK01, WK04, WK07; test_sk_acts ACT1, ACT7; test_valley_memory_journey MJ3. **New, the test's own order:** test_z_audit2 ZA4 (QUESTS fe5396de, not in the tip).
-**The red MQ found, `test_valley_matters` VM2: it was the test's, mended in 35c46a9dd0** (05:53 UTC). Nobody is called while QUESTS' first line is open, on purpose; he says no to it (new row VM2a) and Wendel comes from the same far field in 50 s, every row green. Its planted run is red in VM2a alone. **Asked of QUESTS and the lead:** the hold has no end by time, so by reading who ignores Wilkin's matter is never called.
+**The red MQ found, `test_valley_matters` VM2: it was the test's, mended in 35c46a9dd0** (05:53 UTC). Nobody is called while QUESTS' first line is open, on purpose; he says no to it (new row VM2a) and Wendel comes from the same far field in 50 s, every row green. Its planted run is red in VM2a alone. **The hold's missing end, asked of QUESTS and the lead: answered.** With QUESTS' next sha the town comes after two days of the clock.
 **Not run on the tip: `test_loot_by_hand`.** The lead asked for it on the join of T and INTERFACE; it is only on `prod-interface-p4` (the loot page, the batch after) and there is no such file here.
 **Tried for clashes only, nothing joined** (heads as of now against c035ed0593): T's mare c15a80139e, QUESTS fe5396dec8, pointer-words f29b213ace, MQ `cloud-mq-p4b` e6e63516e6 and CREATURES' climbers 08bfe3f587 go in clean; PEOPLE's menu c91375b291 clashes in five files (talk_scenes, valley_orientation, valley_regard, test_talk_scenes, story_engine), PEOPLE merges the tip first. Each still waits for its READY.
 

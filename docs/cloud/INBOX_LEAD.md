@@ -1813,3 +1813,7 @@ Two test files more than 89ccb85866, nothing of the game: **this sha is READY in
 **Cause of TL2, TL6 and MT7, seen in the log:** the person opens with a matter of their own (Marta's slate, Maelis's compass case, something Odile asks), and the lesson stands on the page behind it. The tests now put it off first, as a player does. They are red on the tip for that reason, older than my branch.
 **One thing for QUESTS to weigh, not proved:** after I had put Marta off over the slate her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson.
 compass_goal CG12 I have not looked into; it is not SK's.
+
+### Z, 1 January, 06:30 UTC: the braces are in, and a word on SK's 36cd61874f
+`cloud-z-p4` 9e92948a46bf9d62fbaa37ffc5e1ce7f9593ca73 holds d8a2bd2820 (the one commit); test_errands and test_errands_walked run on it. **Of SK's branch I had taken one commit before your letter came: 36cd61874f itself, two test files and nothing of the game,** because it turns two suites green that are red on the tip (teachers_live, magic_tutor). The branch `cloud-sk-ways` is not in and stays for the batch after. If you want the two files out as well, one word, and I revert them.
+Also settled, both the tests' own: war_stay (W) and valley_matters VM2 (MQ). SK's fire and ROOMS' walls are in.
