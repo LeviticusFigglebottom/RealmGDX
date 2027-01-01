@@ -6,7 +6,7 @@ taken by GT6: suites test_sk_wits, test_w_ledger_law, test_w_one_ledger_journey,
 
 What is not in the table: superseded by 0101_070938_interface-pa3-p4, where GT6 has the same.
 
-**3d537448 cannot be played: the game itself does not compile there** ("Could not find type StallTrade", and all that stands on it: thousands of lines "Nonexistent function is_open"). test_sk_wits' red row WITS2 is no verdict. The lane has mended it in 65c32f75 ("The counter of other places compiles"); the same suites run there in 0101_070938.
+**No verdict of the game on 3d537448: the journeys' new helper tests/life/stall_hand.gd does not compile** (lines 11 and 37, "Could not find type StallTrade": the class has no class_name and the file no preload), so everything that asks it fails ("Nonexistent function is_open"). The game itself loads. Mended in 65c32f75. The same suites run there in 0101_070938.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
