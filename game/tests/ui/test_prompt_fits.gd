@@ -6,6 +6,8 @@ extends SceneTree
 ##   PF2  what is said above it (the feedback line, a caption) steps up and does not lie on it, and steps down again after
 ##   PF3  a short prompt is one row, where it was
 ##   PF5  the journal's card never stands across half a prompt: where they would meet, the prompt is not drawn while the card is up
+##   PF6  the goal line gives way where a prompt or a notice would lie over it, and is there again after
+##   PF7  the quick bar stands beside the health bars, never over them
 ##   PF4  planted: one row however long it is, and it runs over the bars or off the picture
 ##   godot --headless --path game --script res://tests/ui/test_prompt_fits.gd
 
@@ -83,6 +85,10 @@ func _go() -> void:
 		await h.set_row(row[0], row[1])
 		v.hud.forget_toasts()
 		v.sync_modal_input_state(true)
+		await h.settle(3)
+		var low_row: Dictionary = v.hud.ambient_panel_rects()
+		h.ok(not (low_row["vitals_cluster"] as Rect2).grow(-1.0).intersects(low_row["weapon_strip"]) and Rect2(Vector2.ZERO, Vector2(h.CANVAS)).encloses(low_row["weapon_strip"]),
+			"PF7 %.2f %s: the quick bar stands beside the health bars (%s %s)" % [row[0], row[1], low_row["vitals_cluster"], low_row["weapon_strip"]])
 		for planted: bool in [false, true]:
 			ValleyHUD.planted_one_row = planted
 			var bad := []
@@ -111,6 +117,11 @@ func _go() -> void:
 		var r := v.hud.ambient_panel_rects()
 		var up: Rect2 = r.get("action_feedback", Rect2())
 		h.ok(up.has_area() and low.has_area() and not up.grow(-1.0).intersects(r["context_prompt"]) and not up.grow(-1.0).intersects(r["compass_ribbon"]), "PF2 %s: the line above it lies clear of it and of the compass (%d up; %s %s %s)" % [tag2, roundi(low.position.y - up.position.y), r["compass_ribbon"], up, r["context_prompt"]])
+		v.hud.set_goal("Find work in town: the notice board by the market cross, or ask at the Flagon.")
+		await h.settle(4)
+		var goal: Control = v.hud._goal_panel
+		var meets: bool = goal.get_global_rect().grow(-4.0).intersects(r["context_prompt"]) or goal.get_global_rect().grow(-4.0).intersects(up)
+		h.ok(goal.visible and (goal.modulate.a == 0.0) == meets, "PF6 %s: the goal line %s" % [tag2, "would lie over the words and is not drawn" if meets else "stands clear"])
 		var tc: Control = v.hud_orchestrator.task_card
 		tc.held = func() -> bool: return false
 		tc.tell("The Dry Mill", "Osric the miller has had no water since the steward shut the sluice. He asks you to speak for him.", "Speak to the lord's steward about the sluice.", &"begun")
@@ -127,4 +138,7 @@ func _go() -> void:
 		v.hud.show_prompt("")
 		await h.settle(3)
 		h.ok(LayoutT.prompt_over == 0.0, "PF2 %s: and comes down again" % tag2)
+		v.hud.forget_toasts()
+		await h.settle(3)
+		h.ok(goal.modulate.a == 1.0 and goal.visible, "PF6 %s: and the goal line is there" % tag2)
 	quit(await h.finish("PROMPT_FITS_SUMMARY"))

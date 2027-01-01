@@ -197,7 +197,10 @@ func _run() -> void:
 	st = v.session.deeds.store
 	pid = v.session.deeds.person_of(slot)
 	var after: Dictionary = svc.call(&"memory", pid).get(&"spoken")
-	_gate("LN7", before.size() > 100 and after == before, "F5, forgotten, F9: the sentences heard today are known again", "%d, %d" % [before.size(), after.size()])
+	# All he had heard is there. Somebody in the hall may have said a word between the key and this look (seen: one or two more).
+	var lost := before.keys().filter(func(k: Variant) -> bool: return not after.has(k))
+	var more := after.keys().filter(func(k: Variant) -> bool: return not before.has(k))
+	_gate("LN7", before.size() > 100 and lost.is_empty() and more.size() <= 5, "F5, forgotten, F9: the sentences heard today are known again", "%d, %d, lost %s, more %s" % [before.size(), after.size(), lost.slice(0, 5), more.slice(0, 5)])
 
 	# LN2: the next day, the same hours, nothing remembered across mouths.
 	ValleyLawLife.pass_minutes(v, posmod(13 * 60 - FlagonDoor.valley_minute_of_day(v), 1440))
