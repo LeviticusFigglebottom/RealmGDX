@@ -45,7 +45,7 @@ static func _run(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var held := 0
-	for tries in 4:
+	for tries in 5:
 		await _run(t, p, m)
 		held = maxi(held, m.held_up)
 		if m.num("won") != 0:

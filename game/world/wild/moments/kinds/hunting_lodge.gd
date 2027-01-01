@@ -133,6 +133,11 @@ static func _draw_ribbon(c: PoiCanvas) -> void:
 	c.fill("canvas", c.cx - 2, c.gy + 9, c.cz + 1, c.cx - 2, c.gy + 16, c.cz + 1)
 
 
+## How long they are held: whoever has been had is counted for more slowly the next time (on fenced land nobody gets home in five).
+func lead_s() -> float:
+	return rule("lead_s") + 2.5 * float(mini(num("caught"), 4))
+
+
 func spots() -> Array:
 	if ended() != 0 or mode == RUNS:
 		return []
@@ -187,7 +192,7 @@ func _go() -> void:
 		host_of("old", "dog", [{"pos": _by(ribbons[2], 1.2), "yaw": yaw, "clip": "sit", "coat": 1}])
 	cue("horn", post(), 3.0, 1.0, 160.0)
 	var d: Array = ribbons.map(func(r: Vector3) -> String: return pm.pl._dir_word(post(), r))
-	say("off", {"a": d[0], "b": d[1], "c": d[2]})
+	say("off" if num("caught") == 0 else "off_again", {"a": d[0], "b": d[1], "c": d[2]})
 
 
 func _by(p: Vector3, m: float) -> Vector3:
@@ -212,7 +217,7 @@ func near(dt: float, p: Vector3) -> void:
 		say("lost")
 		_stop()
 		return
-	if _clock > rule("lead_s"):
+	if _clock > lead_s():
 		_hunt(t)
 		if dog_s >= _far[-1] - 1.2:
 			_have_him(p)

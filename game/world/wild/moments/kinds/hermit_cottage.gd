@@ -20,7 +20,7 @@ var _warned := false
 func ready() -> void:
 	if end_at == Vector3.INF or _floor != floor_y:      # (its ground has come)
 		_floor = floor_y
-		_start = at(1.2, half.y + 1.2)
+		_start = clear_of_spot([at(1.2, half.y + 1.2), at(4.2, half.y + 1.4), at(-4.2, half.y + 1.4), at(1.2, half.y + 4.6)] as Array[Vector3])
 		end_at = way_out(_start, doc["far_m"])
 	mode = STANDS if num("found") != 0 and ended() == 0 else WAITS
 	fright = 0
