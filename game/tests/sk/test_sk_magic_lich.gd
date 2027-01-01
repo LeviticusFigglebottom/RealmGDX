@@ -121,9 +121,9 @@ func _run() -> void:
 	var room := String(t.card.room)
 	var there := false
 	if live != null:
-		there = await w.into_room(room, 40, func() -> bool: return live.engaged)
+		there = await w.into_room(room, 40, func() -> bool: return _woken(w))
 		if not there and not live.engaged:
-			there = await w.round_by_the_lock(want, room, func() -> bool: return live.engaged)
+			there = await w.round_by_the_lock(want, room, func() -> bool: return _woken(w))
 			live = w.sd().state(w.slot_here()).get("boss", live) as DbBossLive
 		var t0 := Time.get_ticks_msec()
 		while not live.engaged and Time.get_ticks_msec() - t0 < 4000:
@@ -258,6 +258,12 @@ func _through(each := Callable()) -> Dictionary:
 		"shown": snappedf(shown, 0.01), "far": snappedf(W.flat(_him(), here()), 0.1), "reel": String(_rec().get("reel_kind", "")), "reel_t": snappedf(float(_rec().reel_t), 0.01)}
 	keep_well = true
 	return out
+
+
+## The lord of the level he is on now is awake (each level has its own record: one kept over a stair is freed).
+func _woken(w: RefCounted) -> bool:
+	var now := w.sd().state(w.slot_here()).get("boss", null) as DbBossLive if w.slot_here() >= 0 else null
+	return now != null and now.engaged
 
 
 func _meet() -> void:
