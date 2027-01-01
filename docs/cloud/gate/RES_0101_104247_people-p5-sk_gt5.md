@@ -1,12 +1,13 @@
-# Result 0101_104247_people-p5-sk_gt5 (partial, 11:43 UTC, by GT5; 1 of 3)
+# Result 0101_104247_people-p5-sk_gt5 (partial, 11:48 UTC, by GT5; 2 of 3)
 - taken by GT5, 2027-01-01 11:29 UTC
 - branch: claude/prod-people-p5-sk @ c52c96c1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_orientation_live | **red** (exit 1) | 487 | 5.2 | 0 | 0 |
+| test_every_script_loads | PASS | 223 | 3.6 | 0 | 0 |
 
-Still to come: test_n_family_e2e, test_every_script_loads
+Still to come: test_n_family_e2e
 
 ### test_orientation_live: failing lines
 ```
