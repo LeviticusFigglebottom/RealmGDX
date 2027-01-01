@@ -15,9 +15,6 @@ const ROOT_NODE := "ValleyHouseRoom"
 const GRID_M := 1.0 / 16.0
 const HOLD_GAP_M := 0.45             # the near edge of a carried piece is this far before him
 const FLOOR_STEP_M := 0.35
-const CELL_M := 0.25                 # the floor is read in squares so wide (_read_floor)
-const READ_AT: Array[float] = [1.7, 0.9]      # over the tables, or under a slope of the roof
-const READ_AGAIN_MS := 500          # a house whose walls did not stand yet is asked again
 const S := 1.0 / 16.0
 
 ## The piece in his arms ("" none) and the house it belongs to.
@@ -50,8 +47,8 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
 		var kept: Dictionary = _frames[site]
-		if not kept.has("box") and not kept.has("floor") and Time.get_ticks_msec() >= int(kept.get("read_again", 0)):
-			_read_floor(lv, kept)
+		if not kept.has("box"):
+			HouseFloor.read(lv, kept)
 		return kept
 	if site.contains(":"):
 		return _country_frame(lv, site)
@@ -64,73 +61,9 @@ func frame(lv: Node, site: String) -> Dictionary:
 			var o: Vector3 = h["out"]
 			h["side"] = Vector3(-o.z, 0.0, o.x)
 			_frames[site] = h
-			_read_floor(lv, h)
+			HouseFloor.read(lv, h)
 			return h
 	return {}
-
-
-## What of a house of the walked town lies within its walls: `floor`, the squares one comes to from its door (and by its pieces) without
-## going through a wall, and `up`, those of the floor over it. The plan's `half` is the plot, eaves and all, half a metre past the wall:
-## asked by that, the street beside the house was a room to furnish. Read once, off what stands there; left out when the walls do not.
-func _read_floor(lv: Node, f: Dictionary) -> void:
-	f["read_again"] = Time.get_ticks_msec() + READ_AGAIN_MS
-	var w := lv.get(&"world") as ValleyWorld
-	if w == null or not w.is_inside_tree():
-		return
-	var pc := lv.get(&"player_actor") as CollisionObject3D
-	var space := w.get_world_3d().direct_space_state
-	var out: Array[Dictionary] = [{}, {}]
-	for up in 2:
-		var from: Array[Vector3] = []
-		if up == 0:
-			from.append(Vector3(0.0, 0.0, 0.7))
-		for lk: Dictionary in f["looks"]:
-			var q := to_house(f, lk["pos"])
-			if (q.y > HomeVisits.FLOOR_H_M) == (up == 1):
-				from.append(q)
-		for s: Vector3 in from:
-			for high: float in READ_AT:
-				if not _flood(f, space, pc, s, high, out[up]):
-					return
-	if out[0].is_empty():
-		return
-	f["floor"] = out[0]
-	f["up"] = out[1]
-
-
-## Adds the squares one comes to from `s` (house space), looking `high` over its floor; false when that leads past the house: a wall is
-## wanting. Each height by itself: a square in the light of a window is wall at the height of the table, and out of a wall a ray goes free.
-static func _flood(f: Dictionary, space: PhysicsDirectSpaceState3D, pc: CollisionObject3D, s: Vector3, high: float, into: Dictionary) -> bool:
-	var c0 := _square(s)
-	var open := func(a: Vector3, b: Vector3) -> bool:
-		var q := PhysicsRayQueryParameters3D.create(a, b, 1)
-		if pc != null:
-			q.exclude = [pc.get_rid()]
-		var hit := space.intersect_ray(q)
-		return hit.is_empty() or hit["collider"] is CharacterBody3D
-	var seen := {}
-	var centre: Vector2 = f["centre"]
-	var most: Vector2 = (f["half"] as Vector2) + Vector2.ONE * HomeVisits.ANNEX_M
-	seen[c0] = true
-	var todo: Array[Vector2i] = [c0]
-	while not todo.is_empty():
-		var c: Vector2i = todo.pop_back()
-		var a := to_world(f, Vector3((float(c.x) + 0.5) * CELL_M, s.y + high, (float(c.y) + 0.5) * CELL_M))
-		if absf(a.x - centre.x) > most.x or absf(a.z - centre.y) > most.y:
-			return false
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n := c + d
-			if seen.has(n) or ((float(n.y) + 0.5) * CELL_M < 0.2 and absf(float(n.x) + 0.5) * CELL_M < float(f["w"]) * 0.5 + CELL_M):
-				continue                     # not out by the doorway; a wing may stand forward of it (Alden's Cottage)
-			if open.call(a, to_world(f, Vector3((float(n.x) + 0.5) * CELL_M, s.y + high, (float(n.y) + 0.5) * CELL_M))):
-				seen[n] = true
-				todo.append(n)
-	into.merge(seen)
-	return true
-
-
-static func _square(q: Vector3) -> Vector2i:
-	return Vector2i(floori(q.x / CELL_M), floori(q.z / CELL_M))
 
 
 ## The same for a house in a town of the country, once it has grown (ValleyHomesCountry, OwnRoom).
@@ -168,9 +101,9 @@ static func in_house(f: Dictionary, p: Vector3) -> bool:
 		var q := to_house(f, p)
 		return q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y)))
 	if f.has("floor"):
-		var q2 := to_house(f, p)
-		var at := _square(q2)
-		return q2.y > -1.2 and q2.y < 6.0 and ((f["floor"] as Dictionary).has(at) or (q2.y > 1.2 and (f["up"] as Dictionary).has(at)))
+		return HouseFloor.holds(f, p)
+	if not f.has("open") and not f.has("by_plot"):
+		return false                          # not read yet: a moment later
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]
 	if to_house(f, p).z > 0.2 and absf(p.x - c.x) < half.x and absf(p.z - c.y) < half.y:

@@ -140,6 +140,7 @@ func _run() -> void:
 		var old := f.duplicate()
 		old.erase("floor")
 		old.erase("up")
+		old["by_plot"] = true
 		var was: Array[Vector3] = []
 		for p3: Vector3 in round:
 			if ValleyHouseRoom.in_house(old, p3):

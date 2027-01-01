@@ -9,6 +9,8 @@ extends SceneTree
 ##        gets warm; a stool he bought stands where he set it, also after F5 and F9 in the room; out again by its doorway, on the ground
 ##   HC4p PLANTED: before he bought it his body did not get through that doorway
 ##   HC5  a second house in the town; both are on the roll, and a week later the upkeep of both is paid
+##   HC11 round the house he bought in the village and the one in the town, as near as a body comes, he is nowhere in it and nothing of
+##        its room is offered; within, wherever he comes to from the door, he is in it (planted: a step wider, and the walk round finds it)
 ##   HC6  PLANTED FAULT: a house whose people live there is not for sale (the vacancy emptied, no row is made)
 ##   HC7  Belorgard's three rows are as they were
 ##   HC8  the realm's hall: in a town that has a fitting house, a row on its card opens the hall's card
@@ -181,6 +183,7 @@ func _village(rec: Dictionary) -> void:
 	var put := await _stool(hs, f)
 	await c.save_load()
 	hs = homes().house(String(hs["site"]))
+	_round(hs)
 	f = hl().room.frame(c.v, String(hs["site"]))
 	var there := ValleyHouseRoom.in_house(f, c.v.player_actor.global_position) and hl().room.piece_count(String(hs["site"])) == 1
 	await LJ.out_of_house(self, c.v, hs)
@@ -189,6 +192,59 @@ func _village(rec: Dictionary) -> void:
 	var ground := absf(p.y - float(c.v.world.ground_y_at(p.x, p.z)))
 	c.gate("HC4b", warm and put and there and not ValleyHouseRoom.in_house(f, p) and ground < 0.6, "warm by the fire, a stool set down and there after F9, out on the ground again",
 		"warm %s put %s there %s, %.2f m over the ground, %s" % [warm, put, there, ground, hl().last_text])
+
+
+## Where a body walks from `from` (house space) without crossing the doorway; each place on what lies under it.
+func _walk(f: Dictionary, from: Vector3) -> Array[Vector3]:
+	var most := (f["box"] as Rect2).grow(2.4)
+	var s0 := Vector2i(roundi(from.x * 4.0), roundi(from.z * 4.0))
+	var seen := {s0: true}
+	var out: Array[Vector3] = []
+	var todo: Array[Vector2i] = [s0]
+	while not todo.is_empty():
+		var s: Vector2i = todo.pop_back()
+		var q := Vector3(float(s.x) * 0.25, 1.1, float(s.y) * 0.25)
+		if (absf(q.x) < float(f["w"]) * 0.5 + 0.3 and q.z > -0.3 and q.z < 0.5) or not most.has_point(Vector2(q.x, q.z)):
+			continue
+		var top := ValleyHouseRoom.to_world(f, q)
+		var ray := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 3.5, 1)
+		ray.exclude = [c.v.player_actor.get_rid()]
+		var hit: Dictionary = c.v.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty() or not _stands(hit["position"]):
+			continue
+		out.append(hit["position"])
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not seen.has(s + d):
+				seen[s + d] = true
+				todo.append(s + d)
+	return out
+
+
+func _round(hs: Dictionary) -> void:
+	var site := String(hs["site"])
+	var f := hl().room.frame(c.v, site)
+	var wide := f.duplicate()
+	wide["box"] = (f["box"] as Rect2).grow(1.0)
+	var told: Array = []
+	var was := 0
+	var offered := {}
+	var round := _walk(f, Vector3(0.0, 0.0, -1.25))
+	for p: Vector3 in round:
+		was += int(ValleyHouseRoom.in_house(wide, p))
+		if ValleyHouseRoom.in_house(f, p):
+			told.append(ValleyHouseRoom.to_house(f, p))
+		for look: Vector3 in [f["out"], -(f["out"] as Vector3), f["side"], -(f["side"] as Vector3)]:
+			for t: Dictionary in hl().interact_candidates(c.v, p, look):
+				if String(t.get("site", "")) == site and String(t.get("do", "")) in ["room", "bed", "chest", "hearth", "piece", "put", "out"]:
+					offered[String(t["do"])] = ValleyHouseRoom.to_house(f, p)
+	var lost: Array = []
+	var inner := _walk(f, Vector3(0.0, 0.0, 0.75))
+	for p2: Vector3 in inner:
+		if not ValleyHouseRoom.in_house(f, p2):
+			lost.append(ValleyHouseRoom.to_house(f, p2))
+	c.gate("HC11", round.size() > 60 and told.is_empty() and offered.is_empty() and inner.size() > 15 and lost.is_empty(), "%s: at %d places round it he is not in it, at %d within he is" % [site, round.size(), inner.size()],
+		"told in %s, offered %s, lost within %s" % [told.slice(0, 6), offered, lost.slice(0, 6)])
+	c.gate("HC11p", was > 0, "PLANTED: a metre wider, %d of them are in it" % was)
 
 
 ## Buys a stool on the free floor and sets it down where the words offer it.
@@ -278,3 +334,5 @@ func _town(rec: Dictionary) -> void:
 		owed += int(homes().deed(bid).get("tax_arrears_cp", 0))
 	c.gate("HC5", bool(b["ok"]) and mine.size() == 2 and done > weeks and owed == 0, "a second house in %s; the week is paid for both" % rec["name"],
 		"%s weeks %d -> %d, owed %d, %s" % [str(mine), weeks, done, owed, hl().last_text])
+	if bool(b["ok"]):
+		_round(b["h"])
