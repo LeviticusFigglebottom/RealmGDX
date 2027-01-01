@@ -1,7 +1,5 @@
-# Result 0101_130145_dungeons-truth_gt3 (part, 2 to come, 16:04 UTC, by GT3)
+# Result 0101_130145_dungeons-truth_gt3 (FINAL, 16:06 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 4de843922; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_every_script_loads, test_lord_rooms.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 4de8439222**; test_mouth_walks stands on RES_0101_095459 (a3896c308b) and is not run again, as the request allows.
 
@@ -17,7 +15,12 @@ SUMMARY: 92/94 PASS, 2 FAIL, 326.7 s
 ```
 P6a is red on 5c687ddab0 too (RES_0101_131224). P6d (other tiers than were drawn, in four of twelve worlds) is a row that base does not have yet, so there is nothing to compare it with. test_db_lord_sees and test_db_lord_sheets (--fights=8) GREEN.
 
-7 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_lord_rooms RED in LM7 alone, 1292 of 1293:** two new lords have no row of their own (the measure of the body a hall is built for). test_lord_roofs, composer, way_out, site_made, howe_rumour GREEN; the loads are the last to come.
+```
+  [FAIL] LM7 :: 22 bodies measured, 22 asked; without a row: ["boss_blight_source", "boss_last_procession"]; without a hall: []
+```
+
+8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -25,8 +28,10 @@ P6a is red on 5c687ddab0 too (RES_0101_131224). P6d (other tiers than were drawn
 | test_db_judge_live | **red** | 51 | 3.8 | 1 |
 | test_db_lord_sees__fights_8 | PASS | 401 | 4.2 | 1 |
 | test_db_lord_sheets__fights_8 | PASS | 343 | 4.3 | 1 |
+| test_every_script_loads | PASS | 165 | 3.5 | 1 |
 | test_howe_rumour | PASS | 50 | 3.5 | 2 |
 | test_lord_roofs | PASS | 481 | 5.8 | 1 |
+| test_lord_rooms | **red** | 599 | 5.7 | 1 |
 | test_site_composer | PASS | 284 | 4.0 | 1 |
 | test_site_made | PASS | 70 | 3.5 | 2 |
 | test_site_presets | **red** | 378 | 4.6 | 1 |
@@ -40,6 +45,11 @@ test_db_judge:
 test_db_judge_live:
 ```
   [FAIL] [W5] what stands in the moment's room is told once, there only, and nothing that does not happen -- ||
+```
+
+test_lord_rooms:
+```
+  [FAIL] LM7 :: 22 bodies measured, 22 asked; without a row: ["boss_blight_source", "boss_last_procession"]; without a hall: []
 ```
 
 test_site_presets:
