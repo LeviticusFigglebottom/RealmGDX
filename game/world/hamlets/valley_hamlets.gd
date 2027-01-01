@@ -210,6 +210,11 @@ func sync(lv: Node) -> void:
 			if asked:
 				s.quest_log.mark_moot(slot, HamletBook.QUEST + hid, _tick(s), "left", String(run["sum"]))
 		_way_there(lv, s, slot, run, day)
+	for e: Dictionary in b.errands(slot):
+		if String(e["state"]) == "taken":
+			var qid := HamletBook.QUEST + String(e["id"])
+			var to: Variant = (quest_at(lv, slot, qid).get("at", {}) as Dictionary).get("pos", Vector3.INF)
+			s.quest_log.set_objective(slot, qid, HamletBook.errand_objective(e, way_to(lv, to), WildEncounters.hour_of(lv)))
 
 
 func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int) -> void:
@@ -220,8 +225,8 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 	var at := Vector3.INF
 	if String(run["state"]) == "asked":
 		var g := HamletBook.goal(run)
-		s.quest_log.set_objective(slot, qid, HamletBook.objective(run))
 		at = goal_pos(lv, run)
+		s.quest_log.set_objective(slot, qid, HamletBook.objective(run, way_to(lv, at), WildEncounters.hour_of(lv)))
 		if String(g["who"]) == HamletBook.HANDS:
 			words = HamletBook.word("pin_hands", a.merged({"why": g["why"]}))
 		else:
@@ -237,6 +242,17 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 			mk.confirm(slot, ID + String(run["hid"]), "faded", "", _tick(s))
 	elif m.is_empty() or String(m.get("state", "")) == "faded" or String(m.get("words", "")) != words:
 		mk.mark(slot, {"id": ID + String(run["hid"]), "kind": "story", "pos": at, "words": words, "source": NAME, "state": "known", "tick": _tick(s)})
+
+
+const HERE_M := 150.0
+
+
+## Which way that is from where he stands, for the goal line; "" when he is as good as there, or nobody knows.
+static func way_to(lv: Node, at: Vector3) -> String:
+	var hero := _hero(lv)
+	if hero == null or not at.is_finite() or _flat(hero.global_position).distance_to(_flat(at)) <= HERE_M:
+		return ""
+	return _dir(lv, _flat(hero.global_position), _flat(at))
 
 
 ## Where the next step is (QuestWhere): the person where they stand, or where they will stand at their hour; the thing outside.
@@ -461,7 +477,7 @@ static func free_goal(lv: Node) -> String:
 		var run := book(lv).run_of(_slot(lv), vh._in)
 		for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
 			if String(t.rec["hamlet_id"]) == vh._in:
-				return HamletBook.fill(run, String(HamletBook.def(run)["arrive"])) if HamletBook.open(run) else ""      # over: its houses that have work (free_goal.gd)
+				return HamletBook.word("free_here", {"arrive": HamletBook.fill(run, String(HamletBook.def(run)["arrive"]))}) if HamletBook.open(run) else ""      # over: its houses that have work (free_goal.gd)
 	if at.distance_to(HOME) < HOME_M:
 		return _words_of_nearest(lv, "free_home")
 	var called := _called(lv)
@@ -565,7 +581,8 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	var menu: Array = (resp.get("menu", []) as Array).duplicate()
 	var narrow: bool = not menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk")
 	var lines: Array = resp.get("lines", [])
-	var rows: Array = []
+	var rows: Array = []                                  # what he came for, then what this one knows of
+	var asks: Array = []
 	var day := today(lv)
 	for run: Dictionary in _runs_here(b, slot, rec_id):
 		var role := HamletBook.role_of(run, key)
@@ -578,8 +595,8 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 				vh._journal(lv, run)
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
-			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id):
-				rows.append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
+			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
+				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
@@ -590,6 +607,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	for e: Dictionary in b.errands(slot):
 		if String(e["state"]) == "taken" and String(e["key"]) == key:
 			rows.append({"id": ERRAND + String(e["id"]), "label": HamletBook.errand_text(e, "label")})
+	rows.append_array(asks)
 	resp["lines"] = lines
 	if rows.is_empty() or narrow:                         # a narrower talk (who they know, an arrest) has no room for a row of ours
 		return resp
@@ -1074,3 +1092,12 @@ func _sync_bodies(lv: Node, at: Vector2) -> void:
 	_bodies = StandIns.make(lv, "HamletThings%d" % (Time.get_ticks_msec() % 100000))
 	for t: Dictionary in near:
 		_bodies.prop(String(t["model"]), StandIns.low_ground(lv.get(&"world"), t["pos"], 0.5), float(t["yaw"]), true)
+
+
+## The name of the nearest place of the country that is more than a hamlet, "" where none is walked: where the town's people send
+## a wagon for what they do not make.
+static func nearest_market(lv: Node) -> String:
+	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
+		if String(t.rec.get("tier", "")) != "hamlet" and String(t.rec.get("name", "")) != "":
+			return String(t.rec["name"])
+	return ""

@@ -114,9 +114,13 @@ var turn_rate := 12.0         # rad/s
 const SWIM_TURN := Vector2(7.0, 4.2)         # the fastest he comes round in the water, upright and lying flat (rad/s)
 var aim_pitch := 0.0
 var sitting := &""
+var borne_bob := 0.0          # m of the mount's bounce that is in his place now: a lens that follows him leaves it out
 var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
 	set(v):
 		carrier = v
+		borne_bob = 0.0
+		if v == null and anim != null:
+			anim.ride_lift = 0.0
 		if v == null and saddle != null:
 			saddle.drop()
 			saddle = null
@@ -833,6 +837,9 @@ var _held_down := false
 
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
+		if step_smooth != 0.0:                 # (got on from a stair's edge: what was left of that step stayed on him for the whole ride)
+			step_smooth = 0.0 if absf(step_smooth) < 0.001 else step_smooth * exp(-14.0 * dt)
+			rig.position.y = step_smooth
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
 		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return

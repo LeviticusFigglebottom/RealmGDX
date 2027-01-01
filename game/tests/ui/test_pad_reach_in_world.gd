@@ -56,7 +56,7 @@ func _audit(tag: String, screen: Control, walk_root: Control = null) -> void:
 	var r: Dictionary = await Reach.reach(screen, root, EXEMPT, walk_root)
 	var un: Array = r["unreachable"]
 	var stuck: Array = r["stuck"]
-	_ok(r["start"] != null and un.is_empty() and stuck.is_empty() and (r["interactive"] as Array).size() > 0,
+	_ok(r["start"] != "" and un.is_empty() and stuck.is_empty() and (r["interactive"] as Array).size() > 0,
 		"%s: %d controls, all reached by the pad (%d reached; exempt: %s)%s%s" % [tag, (r["interactive"] as Array).size(),
 			(r["reached"] as Array).size(), ", ".join(r["exempted"]),
 			(" UNREACHABLE: " + Reach.names(un, screen)) if not un.is_empty() else "",

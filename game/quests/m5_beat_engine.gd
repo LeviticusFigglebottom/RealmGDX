@@ -1160,12 +1160,23 @@ func _build_resolution_options(sit_kind: String, sid: int, bindings: Dictionary,
 	return out
 
 
+## Tests only: the asker may have the name of the one who stands in the way, as it was.
+static var planted_namesakes := false
+
+
 ## Whom and what the words of quest `sid` name when its situation names nobody: the two it concerns and the lost thing
 ## (ValleyPleas puts the same people before the player). Drawn, not kept: the same quest always names the same.
-func drawn_names(sid: int) -> Dictionary:
+## Nobody shares a first name with `giver` ("I've made Yvain three offers," says Yvain).
+func drawn_names(sid: int, giver := "") -> Dictionary:
+	var other := func(pool: Array, which: int) -> String:
+		for again in 8:
+			var nm := String(_Rng.pick_from(pool, world_seed, sid, _Rng.STREAM_QST_BEAT, which, again))
+			if giver == "" or planted_namesakes or nm.get_slice(" ", 0) != giver.get_slice(" ", 0):
+				return nm
+		return String(pool[0]) if String(pool[0]) != giver.get_slice(" ", 0) else String(pool[1])
 	return {
-		"s0": String(_Rng.pick_from(_QuestNames.male_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)),
-		"s1": String(_Rng.pick_from(_QuestNames.female_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)),
+		"s0": other.call(_QuestNames.male_given_names(), 3),
+		"s1": other.call(_QuestNames.female_given_names(), 4),
 		"item": String(_Rng.pick_from(catalog.nouns.get("tokens", ["a tin ring"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 22, 0)),
 	}
 
@@ -1211,9 +1222,9 @@ func _build_bindings(
 	var subj0 := String(sit.get("subject0_name", ""))
 	var subj1 := String(sit.get("subject1_name", ""))
 	if subj0.is_empty():
-		subj0 = String(drawn_names(sid)["s0"]) + " of " + place_name
+		subj0 = String(drawn_names(sid, giver_name)["s0"]) + " of " + place_name
 	if subj1.is_empty():
-		subj1 = String(drawn_names(sid)["s1"]) + " of " + place_name
+		subj1 = String(drawn_names(sid, giver_name)["s1"]) + " of " + place_name
 
 	var good_idx := clampi(subkind, 0, _Catalog.BASIC8_GOODS.size() - 1) if sit_kind in ["shortage", "caravan_missing", "siege"] else 0
 	var good_theme_id: String = _Catalog.BASIC8_GOODS[good_idx]

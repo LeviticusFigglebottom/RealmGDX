@@ -61,6 +61,7 @@ TELLS = {
     "boss_den_mother": {"rear2": ["fore_l2", "fore_r2", "head", "jaw"]},
     "boss_deep_serpent": {"rear2": ["tail7", "head"]},
     "boss_flood_spirit": {"rear2": ["oar", "head"]},
+    "boss_rime_wight": {"rear2": ["sway_hand_r", "sway_fore_r2", "sway_fore_r1"]},        # the arm that strikes: before the hero's back the fist is lost, the long ice behind it is not
     "boss_ember_wyrm": {"rear2": ["arm2_l", "arm2_r", "head"]},
 }
 
@@ -82,9 +83,12 @@ def one(sid):
     import falls
     if not d.get("grand"):
         return mk.dump(falls.dress(d))
-    import tuck                                           # a great one: nothing that hangs on it goes into the floor, and how far it reaches
+    import lord_event_clips
+    import tuck                                       # a great one: nothing that hangs on it goes into the floor, and how far it reaches
     tuck.dress(d)
     d = tuck.clear_fall(falls.dress(d))
+    if "glide" in d["clips"]:
+        lord_event_clips.leap(d)
     if "strike2" in d["clips"]:
         d["reach"] = tuck.reaches(d)
         d["needs"] = tuck.needs(d)
