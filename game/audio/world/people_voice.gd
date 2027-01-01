@@ -48,6 +48,7 @@ var _begun := 0                            # sounds begun in this frame
 var _wait := 0.0
 var _half: Dictionary = {}                 # who -> the half cycle of his gait he was in
 var _hand: Dictionary = {}                 # who -> [pose, time in it]
+var _sat: Dictionary = {}                  # who, near him -> whether they sat at the last look
 var _bouts: Dictionary = {}                # workplace -> when its next bout begins
 var _throat: Dictionary = {}               # throat's number -> when it last spoke
 var _voice_at := 0.0
@@ -121,7 +122,7 @@ func _read_manifest() -> void:
 
 
 static func _first(cue: String) -> int:
-	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") or cue.begins_with("pe_murmur") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") else 2)
+	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") or cue.begins_with("pe_murmur") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") or cue.begins_with("pe_pull") else 2)
 
 
 # ------------------------------------------------------------------ the files, on the loader's threads
@@ -390,13 +391,14 @@ func tick(dt: float, f: SoundFacts) -> void:
 			ears.read(ws.host, f, cfg)
 		_door_steps()
 		_pick_trade()
+		_seats()
 		_crowd(f)
 		_work_behind_walls()
 		_bells(f)
 		_host(f)
 		_ways(f)
-		_arrows()
 		_matter()
+	_arrows()                                   # every frame: from near by an arrow is in the ground before the ears look again
 	_feet(dt)
 	_hands(dt)
 	_wild_swing()
@@ -517,13 +519,16 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 	var fast := actor is RigActor and is_instance_valid(actor) and (actor as RigActor).sprint
 	var weight := String(ears.load.get("weight", "common"))
 	if what == "land":
-		if not has_base("pe_land_" + gr):
+		if not has_base("pe_land_" + _trodden(gr)):
 			return {}
-		return _own(play(&"hero_step", "pe_land_" + gr, pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0}))
-	var base := _step_base(gr, weight, fast)
+		var down := play(&"hero_step", "pe_land_" + _trodden(gr), pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0})
+		_wet(down, gr, pos, "land:%d" % slot, weight, slot)
+		return _own(down)
+	var base := _step_base(_trodden(gr), weight, fast)
 	if not has_base(base):
 		return {}
-	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": (0.95 if weight == "heavy" else 1.0) if fast else 1.0})
+	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": ((0.95 if weight == "heavy" else 1.0) if fast else 1.0) * _damp_pitch(gr)})
+	_wet(r, gr, pos, "hero:%d" % slot, weight, slot, low)
 	_gear(String(ears.load.get("gear", "")), pos, 900000 + slot, low)
 	return _own(r)
 
@@ -531,6 +536,29 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 ## Damp earth takes the crack out of a step: so much quieter it is.
 func _damp_db(ground: String) -> float:
 	return float((cfg.get("steps", {}) as Dictionary).get("damp_db", -3.5)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 0.0
+
+
+## ... and the dry grit out of it: so much lower it is.
+func _damp_pitch(ground: String) -> float:
+	return float((cfg.get("steps", {}) as Dictionary).get("damp_pitch", 0.92)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 1.0
+
+
+## Slush is wet ground (ground_at says mud), but a foot crushes snow in it: the snow's step, and _wet() lays the water under it.
+func _trodden(ground: String) -> String:
+	return "snow" if ground == "mud" and facts.lies == WeatherActs.LIES_SLUSH else ground
+
+
+## What wet ground does to a step beside the step itself. Mud holds the other foot: a moment after this one is down it is drawn out. In slush
+## there is water. `trod`: the step's receipt (one that was refused leaves nothing behind). `who`: the key that nobody else has.
+func _wet(trod: Dictionary, ground: String, pos: Vector3, who: Variant, weight := "common", slot := -1, low := false) -> void:
+	if ground != "mud" or not bool(trod.get("ok", false)):
+		return
+	var st: Dictionary = cfg.get("steps", {})
+	var opt := {"key": who, "db": float((st.get("wet_db", {}) as Dictionary).get(weight, 0.0)) + (float(st.get("crouch_db", -6.0)) if low else 0.0), "slot": slot if slot >= 0 else facts.slot}
+	if facts.lies == WeatherActs.LIES_SLUSH:
+		play(&"slush", "pe_step_water_common", pos, opt)
+	elif pos.distance_to(facts.pos) <= float(_cls(&"pull").get("reach", 12.0)):
+		later(float(st.get("pull_after_s", 0.12)), &"pull", "pe_pull_mud", pos, opt)
 
 
 func _step_base(ground: String, weight: String, run: bool) -> String:
@@ -563,8 +591,8 @@ func ground_at(at: Vector3, told := "dirt") -> String:
 		above = float(v[2])
 	elif facts.place != SoundFacts.DUNGEON and ws != null and ws.host != null and ws.host.get(&"world") is ValleyWorld:
 		var w := ws.host.get(&"world") as ValleyWorld
-		surf = ValleyGround.surface_at(w, at)
-		mat = w.ground_mat_at(at.x, at.z)
+		surf = ValleyGround.underfoot(w, at)
+		mat = w.ground_mat_at(at.x, at.z) if surf != VoxelPalette.Surface.WOOD else -1      # (boards: what lies under them is not trodden)
 		above = at.y - w.ground_y_at(at.x, at.z)
 	if surf < 0:
 		return told
@@ -629,7 +657,8 @@ func _feet(dt: float) -> void:
 		var guard := prop in (st.get("guard_props", []) as Array)
 		var weight := "heavy" if guard or prop in (st.get("load_props", []) as Array) else ("light" if String(a.get(&"age")) in ["child", "elder"] else "common")
 		var gr := ground_at(p)
-		play(&"step", _step_base(gr, weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr)})
+		var trod := play(&"step", _step_base(_trodden(gr), weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr), "pitch": _damp_pitch(gr)})
+		_wet(trod, gr, p, id, weight)
 		if guard:
 			_gear("mail", p, id)
 
@@ -758,6 +787,27 @@ func _door_steps() -> void:
 	ears.doors.clear()
 
 
+## Who sits down on a bench near him, or gets up from one: one in a look, so that an hour that is slept away is no clatter.
+func _seats() -> void:
+	var now_sat: Dictionary = {}
+	var told := false
+	for a: Object in ears.folk:
+		if not is_instance_valid(a):
+			continue
+		var p: Vector3 = a.get(&"pos")
+		if p.distance_to(facts.pos) > float(cfg.get("seats_m", 9.0)):
+			break
+		if not a.get(&"seated") is bool:                 # (the country's townsfolk have no such word)
+			continue
+		var id := int(a.get(&"eid"))
+		var sits := bool(a.get(&"seated"))
+		now_sat[id] = sits
+		if _sat.has(id) and bool(_sat[id]) != sits and not told and ws != null and ws.host != null:
+			told = true
+			WorldAudioBridge.told(ws.host, "seat.takes" if sits else "seat.lets_go", p + Vector3.UP * 0.45)
+	_sat = now_sat
+
+
 ## He goes under ground or comes up again: what closes behind him, by what the place is.
 func _ways(f: SoundFacts) -> void:
 	var was := _was_place
@@ -830,6 +880,9 @@ func _arrows() -> void:
 	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
+			var there := p as RangedArrowProjectile
+			if there.state == RangedArrowProjectile.State.LODGED and there.flight_time < 0.2 and not there.last_hit_info.is_empty():
+				_on_arrow(there.last_hit_info)          # shot at a wall before him: it struck before anybody could listen
 
 
 func _on_arrow(hit: Dictionary) -> void:
@@ -1111,12 +1164,24 @@ func _fade_loops(dt: float) -> void:
 		if float(l["lin"]) <= 0.0001 and not same:
 			p.stop()
 			l["cue"] = ""
-			if String(l["want"]) != "" and _streams.has(String(l["want"])):
+			if String(l["want"]) != "" and _streams.has(String(l["want"])) and not (_is_murmur(String(l["want"])) and _murmurs_on() >= 2):      # (at an inn's threshold the street's two go out first, then the room comes)
 				l["cue"] = l["want"]
 				p.stream = _streams[String(l["cue"])]
 				if p.is_inside_tree():
 					p.play(_u("from") * p.stream.get_length() * 0.9)      # a round thing may begin anywhere
 		p.volume_db = linear_to_db(maxf(float(l["lin"]) * (float(l["near"]) if murmur else 1.0), 0.0001))
+
+
+static func _is_murmur(cue: String) -> bool:
+	return (cue.begins_with("pe_murmur") or cue.begins_with("pe_crowd")) and cue != "pe_crowd_battle"
+
+
+## Murmurs that sound now, the room's too.
+func _murmurs_on() -> int:
+	var n := 0
+	for l: Dictionary in _loops:
+		n += int(_is_murmur(String(l["cue"])))
+	return n
 
 
 # ------------------------------------------------------------------ bells

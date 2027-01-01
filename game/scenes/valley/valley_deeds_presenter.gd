@@ -19,6 +19,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
 const DialogueCtx := preload("res://dialogue/dialogue_context.gd")
+const StallTrade := preload("res://items/stall_trade.gd")
 
 const GRANARY_REACH_M := 6.5
 const BOARD_REACH_M := 3.0
@@ -102,7 +103,7 @@ func observers(by_fire := false, upright := false) -> Array:
 	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
 	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
 		for o: Dictionary in out:
-			if tf.is_floored(String(o.get("key", ""))):
+			if tf.is_floored(String(o.get("key", ""))) or valley is LivingValley and (valley as LivingValley).land_fighters().is_floored(String(o.get("key", ""))):
 				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
@@ -205,6 +206,21 @@ func _shout(text: String) -> void:
 		hud.call(&"show_shout", text)
 	else:
 		_toast(text)
+
+
+## What one of the town cries out stands over his own head for as long as it takes to read, never among the notices.
+var _heads := {}                             # who is about now: person -> where he stands
+static var planted_cry_in_notice := false    # tests only: as it was
+
+
+func _cry_over(speaker: int, who: String, text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	var cry := "%s: %s" % [who, text]
+	_cries.append([speaker, cry])
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"say_over") and not planted_cry_in_notice:
+		hud.call(&"say_over", func() -> Vector3: return _heads.get(speaker, Vector3.INF), who, text)
+		return
+	_shout(cry)
 
 
 ## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
@@ -478,7 +494,7 @@ func open_board() -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
-func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
+func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictionary:
 	var dl := _deeds()
 	var s := _session()
 	var nm: String = dl.store.display_name(keeper)
@@ -587,7 +603,38 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		facts.append(law_book.market_fact())     # cloud U laws: the law the prices stand under
 	if not notice.is_empty():
 		spec["notice"] = notice
+	# What the window does not do itself: three named buttons, and a word with the keeper for whatever else there is today.
+	var words := choices.filter(func(c: Dictionary) -> bool:
+		var id := String(c["id"])
+		return not (id in ["buy_grain", "haggle", "steal", "wares"] or id.begins_with("buy:") or id.begins_with("sell:") or id.begins_with("rumours:")))
+	if rest:
+		spec["choices"] = words
+	elif stall_straight and by_the_window() and manner != "refuse" and sf.closed_reason() == "":
+		var bargain := ""
+		var more: Array = []
+		for c: Dictionary in choices:
+			if String(c["id"]) in ["haggle", "steal"] and bool(c.get("enabled", true)):
+				more.append({"id": c["id"], "text": ScreenWords.w("items.stall." + String(c["id"])), "deal": String(c["id"]) == "haggle"})
+		if not words.is_empty():
+			more.append({"id": "rest", "rows": words, "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
+		for c: Dictionary in choices:            # they have settled their price for today: that is what he says
+			if String(c["id"]) == "haggle" and not bool(c.get("enabled", true)):
+				bargain = String(c.get("hint", ""))
+		open_counter(keeper, &"grain", false, bargain if bargain != "" else first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
+		return spec
 	return _card.present(spec)
+
+
+## One short line in the keeper's own voice: of `said` only what stands between quotes, its first sentence; else his usual one.
+static func first_word(keeper: int, said: String) -> String:
+	var q := RegEx.create_from_string("[\"\u201c]([^\"\u201d]+)[\"\u201d]").search(said)
+	if q != null:
+		var t := q.get_string(1).strip_edges().trim_suffix(",")
+		var at := t.find(". ")
+		t = t.left(at) if at > 0 else t.trim_suffix(".")
+		if t.length() <= 70:
+			return "\u201c%s\u201d" % (t + ("" if t.right(1) in ["!", "?"] else "."))
+	return "\u201c%s\u201d" % ScreenWords.w("items.stall.says%d" % posmod(keeper, 3))
 
 
 ## The keeper on the grain a ruler has sent while bread is dear: on its way, lost on the road, or just come ("" none).
@@ -685,6 +732,27 @@ static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
 	return out
 
 
+## The market's other wares lie each at the stall that deals in such things, of the stalls that are kept now: (shelf, index) -> bool.
+func _lies_at(i: int) -> Callable:
+	var kept := _kept_stalls()
+	var lines: Array = stall_cfg().get("lines", [])
+	return lies_at.bind(i, kept, lines) if i in kept and not lines.is_empty() else Callable()
+
+
+const SHELF_BESIDE := {"timber": "tools_weapons", "luxury": "cloth", "tools_weapons": "iron", "cloth": "luxury"}      # where nobody deals in the one, it lies with the other
+
+
+static func lies_at(shelf: String, n: int, i: int, kept: Array, lines: Array) -> bool:
+	var of: Array = []
+	for near: String in [shelf, String(SHELF_BESIDE.get(shelf, ""))]:
+		of = kept.filter(func(k: int) -> bool: return near in (lines[k % lines.size()] as Array))
+		if not of.is_empty():
+			break
+	if of.is_empty():                   # nobody here deals in it: a whole shelf goes to one of them
+		return kept[posmod(shelf.hash(), kept.size())] == i
+	return of[n % of.size()] == i
+
+
 func _levied_keepers() -> Array:
 	var rw: Variant = _session().get(&"realm_watch")
 	return (rw as RealmWatch).levied_keepers() if rw is RealmWatch else []
@@ -704,7 +772,15 @@ func _kept_stalls() -> Array:
 	return out
 
 
-func open_arrest() -> Dictionary:
+## A talk's ctx for the guard at the card: his word is asked here too (TalkStakes).
+func _guard_ctx(npc: int) -> Dictionary:
+	var dl := _deeds()
+	return {"slot": player_slot, "npc": npc, "key": String((dl.store.extra.get(npc, {}) as Dictionary).get("key", "")), "store": dl.store, "svc": dl.dialogue, "pid": dl.person_of(player_slot),
+		"session": _session(), "world": valley}
+
+
+## `said`: what he has just answered, in place of his charge.
+func open_arrest(said := "") -> Dictionary:
 	var dl := _deeds()
 	var r: Dictionary = dl.arrest_choice(player_slot, "open")
 	if not bool(r.get("ok", false)):
@@ -714,6 +790,8 @@ func open_arrest() -> Dictionary:
 		if String(m.id).begins_with("arrest:"):
 			choices.append(_arrest_row(String(m.id), String(m.label), r))
 			PrisonBars.on_arrest_row(_session(), player_slot, choices[-1])   # cloud SK magic: who broke out does not pay his way
+	for m: Dictionary in TalkStakes.rows(TalkMenu.register(_session()), _guard_ctx(int(r.guard.guard)), r.menu):
+		choices.insert(1, {"id": m["id"], "text": m["label"], "enabled": true, "hint": ""})
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law != null and law.may_give_word(player_slot, r.get("charges", [])):       # cloud SK act: charm.act_word
 		choices.append({"id": "arrest:word", "text": SkActs.words(_session(), "act.charm.word"), "enabled": true, "hint": SkActs.words(_session(), "act.charm.word.hint")})
@@ -727,7 +805,7 @@ func open_arrest() -> Dictionary:
 	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
 	facts.append({"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(r.get("purse", 0)))})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": ScreenWords.w("valley.deeds_presenter.the_watch_of", {"session": ValleyLaw.of(_session()).here_name()}),
-		"body": "\n".join(r.lines), "facts": facts,
+		"body": "\n".join(r.lines) if said == "" else said, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -789,6 +867,8 @@ func _on_choice(id: String) -> void:
 				var talk := ValleyTalk.of(valley)
 				talk.talking_key = String((dl.store.extra.get(who, {}) as Dictionary).get("key", ""))
 				talk.talk_to(who)
+			elif id == "let_be":
+				_reopen_stall()
 			elif id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
@@ -797,9 +877,13 @@ func _on_choice(id: String) -> void:
 				close_card()
 				ValleyTalk.of(valley).talk_to(who)
 			elif id == "wares":
+				var seller := int(_card_ctx.get("keeper", 0))
 				close_card()
 				if valley.get("valley_gear") is ValleyGear:
-					(valley.get("valley_gear") as ValleyGear).open_shop("market")
+					(valley.get("valley_gear") as ValleyGear).open_shop("market", 0, "" if seller == 0 else String((dl.store.extra.get(seller, {}) as Dictionary).get("key", str(seller))),
+						_lies_at(shut_stall_near(pos)), "" if seller == 0 else dl.store.first_name(seller))
+			elif (id == "buy_grain" or id.begins_with("buy:") or id.begins_with("sell:")) and by_the_window():
+				open_counter(int(_card_ctx.get("keeper", 0)), &"grain" if id == "buy_grain" else StringName(id.get_slice(":", 1)), id.begins_with("sell:"))
 			elif id == "buy_grain":
 				_toast(buy_grain())
 				_reopen_stall()      # (the card went on saying the price and the stock of before)
@@ -825,6 +909,10 @@ func _on_choice(id: String) -> void:
 					_toast(String(law.offer_to_stall(player_slot, dl.store.first_name(int(_card_ctx.get("keeper", 0)))).get("line", "")))
 		"haggle":
 			_on_haggle(id)
+		"arrest" when id.begins_with(TalkStakes.PREFIX):
+			var gd := int(dl.arrest_goal(player_slot).get("guard", 0))
+			var plea := TalkStakes.take(TalkMenu.register(s), _guard_ctx(gd), id, [{"id": "arrest:pay", "label": ""}])
+			open_arrest("\n".join((plea["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"]))))
 		"arrest" when id == "arrest:word":
 			close_card()
 			ValleyLaw.of(s).give_word(player_slot)
@@ -863,6 +951,83 @@ func arrest_act(choice: String) -> Dictionary:
 	return r
 
 
+## Coin is the trade window's; where goods go against goods the card's rows still do it.
+func by_the_window() -> bool:
+	return _session().surfaces.exchange == null and valley.get("valley_gear") is ValleyGear
+
+
+## E at a kept stall opens the trade window at once, without the card between (false: tests of the card alone).
+static var stall_straight := true
+
+
+## Before he puts out his hand: who sees him now (the eye's own words, and the eye itself stands over this card) and what the law asks
+## of a thief. The keys begin on leaving it.
+func open_steal(keeper: int) -> Dictionary:
+	_card_kind = "stall"
+	_card_ctx = {"keeper": keeper}
+	_ensure_card()
+	return _card.present(steal_question(valley, self, _deeds().store.first_name(keeper), keeper))
+
+
+## The same at every place's stall (SettlementServices).
+static func steal_question(valley: LivingValley, eyes: ValleyDeedsPresenter, name: String, keeper: int, says := "") -> Dictionary:
+	var seen := String(ValleyAwareness.of(valley)._people(valley.player_actor, eyes, keeper).get("line", ""))
+	var book := RealmLawBook.of(valley.session)
+	var least := book.fine(String(&"Theft"), ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
+	return {"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
+		"body": "%s.\n%s %s" % [seen, ScreenWords.w("items.stall.steal_costs", {"money": VoiceWords.money(least)}), WeWeatherLife.cover_hint(valley).strip_edges()],
+		"choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},
+			{"id": "steal", "text": says if says != "" else ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": name}), "enabled": true, "harm": true}], "realm_material": "forge_iron"}
+
+
+## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
+func open_counter(keeper: int, good: StringName, mine := false, word := "", others: Array = []) -> ExchangeWindow:
+	var most := func(g: StringName) -> int:
+		var fed := HungryNight.food_left(_session(), g)
+		return fed if fed >= 0 else StallTrade.MOST
+	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most)
+	shop.set(&"says", word)
+	shop.set(&"why_none", func(g: StringName) -> String:
+		return HungryNight._w("spoken_for") if int(_session().surfaces.market.stock.get(g, 0)) > 0 else String(stall_cfg().get("grain_out", "")))
+	shop.call(&"_lay_out")
+	shop.set(&"others", others)
+	shop.call(&"beside", ItemTrade.open(_session(), player_slot, "market", 0, String((_deeds().store.extra.get(keeper, {}) as Dictionary).get("key", str(keeper))),
+		_lies_at(shut_stall_near(_player_pos())), _deeds().store.first_name(keeper)))
+	if stall_straight:                  # the map and the book lie with the goods
+		shop.set(&"papers", ValleyRumours.stall_papers.bind(valley))
+		shop.set(&"buy_paper", func(id: String) -> String: return ValleyRumours.stall_buy(valley, id))
+		shop.call(&"_lay_out")
+	var dear: int = int(_session().surfaces.risk_bp.get(player_slot, 0))      # what a wanted man pays more holds in the window too, and ends with it
+	close_card()
+	if (valley.get("valley_gear") as ValleyGear).is_exchange_open():      # one that is still up goes first: as it shuts it forgets what they struck
+		(valley.get("valley_gear") as ValleyGear)._exchange.close()
+	if dear > 0:
+		_session().surfaces.risk_bp[player_slot] = dear
+	_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())      # (the card forgets it as it goes) what they struck holds in the window too
+	var w := (valley.get("valley_gear") as ValleyGear).open_goods(shop, good, mine)
+	w.changed.connect(func() -> void: _deeds().reconcile_purse(player_slot))
+	w.connect(&"asked_else", func(id: String) -> void:      # the window makes way, and what he asked for goes on as from the card
+		w.close()
+		if id == "rest":
+			open_stall(keeper, {}, true)
+			return
+		if id == "steal":                # a slip of the mouse makes no thief: first who sees him, and what it may cost
+			open_steal(keeper)
+			return
+		_card_kind = "stall"
+		_card_ctx = {"keeper": keeper}
+		if dear > 0:
+			_session().surfaces.risk_bp[player_slot] = dear
+		_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())
+		_on_choice(id))
+	w.closed.connect(func() -> void:
+		_session().surfaces.counters.erase(player_slot)
+		_session().surfaces.risk_bp.erase(player_slot)
+		if not stall_straight and _player_pos().distance_to(stall_front_at(maxi(0, shut_stall_near(_player_pos())), _player_pos().y)) <= STALL_REACH_M:
+			open_stall.call_deferred(keeper))
+	return w
+
+
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
 ## brought in step. Returns what the player is told.
 func buy_grain() -> String:
@@ -872,25 +1037,11 @@ func buy_grain() -> String:
 ## Cloud PR: where the roads are walked by night and food is dear, a stranger gets so much of it a day and no more; the
 ## rest is the town's (HungryNight's data, `food`). What he had today is kept with the journey.
 func spoken_for(good: StringName) -> bool:
-	var s := _session()
-	var f: Dictionary = HungryNight.doc().get("food", {})
-	if s == null or not String(good) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty():
-		return false
-	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
-		return false
-	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
-	return int(had.get("day", -1)) == _today() and int(had.get(String(good), 0)) >= int(f.get("a_day", 2))
+	return HungryNight.food_left(_session(), good) == 0
 
 
 func _count_food(good: StringName) -> void:
-	var s := _session()
-	if HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty() or not String(good) in ((HungryNight.doc().get("food", {}) as Dictionary).get("goods", []) as Array):
-		return
-	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
-	if int(had.get("day", -1)) != _today():
-		had = {"day": _today()}
-	had[String(good)] = int(had.get(String(good), 0)) + 1
-	s.journey["food_had"] = had
+	HungryNight.food_taken(_session(), good)
 
 
 func _today() -> int:
@@ -1069,9 +1220,62 @@ func _done(rec: Dictionary, quiet := false) -> void:
 ## comes for you; with none near, the witness's word reaches the watch only through the town's talk. "" for a deed
 ## that is no crime.
 var last_stand := ""
+var last_notice := ""                        # the same as the notice says it
+var _watch_told := -1                        # the hour in which a notice said that the watch is coming
 
 
+## The same for the notice: one event, one notice, so in one short sentence who saw him and what comes of it. The long words
+## (`last_stand`) name the guard and the law; the watch says both itself when it comes.
 func where_you_stand(rec: Dictionary) -> String:
+	last_notice = _in_short(rec)
+	if last_notice != "":
+		last_notice += _names_the_page()
+	return last_notice
+
+
+const CRIME_PAGE_KEY := "page:crime"
+
+
+## The first time there is something for him on the book's page of crimes the notice says where it stands; once in a journey.
+func _names_the_page() -> String:
+	var sess := _session() as ValleySession
+	var log: PlayerQuestLog = sess.quest_log if sess != null else null
+	if log == null or log.was_hinted(player_slot, CRIME_PAGE_KEY):
+		return ""
+	log.note_hinted(player_slot, CRIME_PAGE_KEY)
+	return " " + ScreenWords.w("valley.deeds_presenter.stands_in_the_book", {"section": ScreenWords.w("screen.hub.realm"), "page": ScreenWords.w("screen.hub.crime")})
+
+
+func _in_short(rec: Dictionary) -> String:
+	if stand_in_full(rec) == "" or planted_cry_in_notice:
+		return last_stand
+	var st: Object = _deeds().store
+	var w: Array = rec.get("witnesses", [])
+	var vic := int(rec.get("victim", 0))
+	var vname: String = st.first_name(vic) if vic != 0 and st.persons.has(vic) else ""
+	var ev := int(rec.get("event", 0))
+	var known := bool(rec.get("identified", true))
+	var victim_knows: bool = StringName(String(rec.get("kind", ""))) != &"Kill" and vname != "" and ev != 0 and known and not (st.info_row(vic, ev) as Dictionary).is_empty()
+	var cries := victim_knows and bool(rec.get("cries", false))
+	var guard := int(st.person_by_key(StringName(String(rec.get("hue_and_cry", ""))))) if String(rec.get("hue_and_cry", "")) != "" else 0
+	var comes := "hears"
+	if guard != 0:
+		comes = "comes"
+		_watch_told = _deeds().chronicle_tick() / 60
+	if cries:
+		return ScreenWords.w("valley.deeds_presenter.short_knows_" + comes, {"who": vname})
+	if w.is_empty():
+		var hid := last_stand.trim_prefix(ScreenWords.w("valley.deeds_presenter.nobody_saw_you_nobody_can_name")) if not victim_knows else ""
+		return ScreenWords.w("valley.deeds_presenter.short_only_he" if victim_knows else "valley.deeds_presenter.short_nobody", {"who": vname}) + (hid if hid != last_stand else "")
+	if not known:
+		return ScreenWords.w("valley.deeds_presenter.short_hood", {"who": st.first_name(int(w[0]))})
+	if guard != 0 and guard in w:
+		return ScreenWords.w("valley.deeds_presenter.short_guard", {"who": st.display_name(guard)})
+	var who: String = st.first_name(int(w[0])) + (ScreenWords.w("valley.deeds_presenter.short_and", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else "")
+	return ScreenWords.w("valley.deeds_presenter.short_saw_" + comes, {"who": who})
+
+
+func stand_in_full(rec: Dictionary) -> String:
 	if not ValleyLaw.Judge.is_crime(StringName(String(rec.get("kind", "")))):
 		return ""
 	var st: Object = _deeds().store
@@ -1188,6 +1392,8 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 func on_combat_hit(hit: Dictionary) -> void:
 	if String(hit.get("target_kind", "")) == ValleyCombatEncounters.TOWNSMAN and valley is LivingValley:
 		(valley as LivingValley).town_fighters().on_hit(hit)
+		(valley as LivingValley).land_fighters().on_hit(hit)
+		(valley as LivingValley).road_fighters().on_hit(hit)
 		return
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
@@ -1220,12 +1426,26 @@ func struck_townsman(key: String) -> Dictionary:
 
 ## One of the town killed (TownDead): Kill, whoever sees it.
 func killed_townsman(key: String) -> Dictionary:
+	if RoadFighters.of_the_road(key):
+		return (valley as LivingValley).road_fighters().deed(&"Kill", key)
 	var dl := _deeds()
 	if dl == null:
 		return {}
 	var rec: Dictionary = dl.record(player_slot, &"Kill", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
 		"magnitude": 1.0, "place_key": "market"})
 	_done(rec)
+	return rec
+
+
+## Somebody of the road struck, killed or robbed (RoadFighters.deed): `whom` is in nobody's book, and those who travelled with them are not
+## asked here either: what they saw is known where one of them gets to (RoadDead). `place_key`: the town whose watch it is for.
+func road_deed(kind: StringName, whom: String, at: Vector3, place_key: String, magnitude: float) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, kind, {"whom": whom, "pos": at, "observers": observers(), "los": _los, "magnitude": magnitude,
+		"place_key": place_key, "subkind": "purse" if kind == &"Theft" else "", "by_stealth": kind == &"Theft"})
+	_done(rec, (rec.get("witnesses", []) as Array).is_empty())
 	return rec
 
 
@@ -1280,7 +1500,7 @@ var planted_hear_all := false
 
 
 ## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
-## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said; what stands on the screen he did cry alive.
+## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said, and the word over his head goes with him.
 ## Returns the cries of the living, the newest few.
 const CRIES_KEPT := 8
 var _cries: Array = []                       # [who cried it, the line as it was given to the HUD]
@@ -1294,6 +1514,8 @@ static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Arr
 			left.append(c)
 		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
 			hud.call(&"drop_toast", String(c[1]), true)
+			if hud.has_method(&"hush_over"):
+				hud.call(&"hush_over", String(c[1]))
 	return left
 
 
@@ -1331,13 +1553,12 @@ func tick(dt: float) -> void:
 		for o: Dictionary in observers():
 			if int(o.id) > 0:
 				speakers[int(o.id)] = o.pos
+		_heads = speakers
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
-				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
-				_shout(cry)
-				_cries.append([int(l.speaker), cry])
+				_cry_over(int(l.speaker), dl.store.first_name(int(l.speaker)), String(l.text))
 		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos, dt)
@@ -1387,6 +1608,8 @@ func tick(dt: float) -> void:
 	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
+	if _announced_arrest != int(g.cause) and bool(g.get("here", true)) and _watch_told == dl.chronicle_tick() / 60 and not planted_cry_in_notice:
+		_announced_arrest = int(g.cause)         # the deed's own notice has just said that the watch comes
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
 		_toast_while(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}),
@@ -1396,7 +1619,7 @@ func tick(dt: float) -> void:
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
-	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+	if valley is LivingValley and not planted_floored_arrest and ((valley as LivingValley).town_fighters().is_floored(String(g.guard_key)) or (valley as LivingValley).land_fighters().is_floored(String(g.guard_key))):
 		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined

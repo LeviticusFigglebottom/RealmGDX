@@ -5,11 +5,20 @@
  "nodes": {
   "start": {
    "says": [
-    "Is he.",
-    "Did he ask whose it was?"
+    {
+     "say": "Is he.",
+     "feel": "stern"
+    },
+    {
+     "say": "Did he ask whose it was?",
+     "feel": "stern"
+    }
    ],
    "again": [
-    "Did he ask whose it was?"
+    {
+     "say": "Did he ask whose it was?",
+     "feel": "stern"
+    }
    ],
    "rows": [
     {
@@ -27,7 +36,10 @@
      "do": "pour_no",
      "ends": true,
      "answer": [
-      "Yes, he should. I was two nights behind that door. Somebody else can pour for him."
+      {
+       "say": "Yes, he should. I was two nights behind that door. Somebody else can pour for him.",
+       "feel": "stern"
+      }
      ]
     }
    ]

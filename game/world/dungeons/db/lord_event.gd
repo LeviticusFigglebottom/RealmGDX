@@ -752,7 +752,7 @@ func _break(rec: Dictionary, id: String, ev: String) -> void:
 		_say_hall("breaks", float(R.get("tear_s" if ev == "tear" else "warn_s", 1.2)))
 	else:
 		_say_hall("cracks")
-	live._cue(live.fight.phase, "piece_" + st)
+	live._cue(live.fight.phase, "piece_" + st, _piece_world(id))
 	write()
 
 
@@ -795,6 +795,11 @@ func _stones_of(rec: Dictionary, id: String, ev: String) -> Array:
 	return out
 
 
+## Breast high at piece `id`, in the world.
+func _piece_world(id: String) -> Vector3:
+	return live.best.cell_to_world(_middle(id)) + Vector3(0.0, 1.4, 0.0)
+
+
 const STONES_OFF_M := 1.0
 var _roof_over := ""                     # the pillar he has just broken, until its roof is down
 static var planted_roof_on_his_stun := false   # (test: his stun begins with the breaking, and the roof falls into it)
@@ -806,6 +811,7 @@ func _stuns(rec: Dictionary) -> void:
 		rec.reel_kind = "recover"
 	_held_until = live.best.sim_time + float(rec.reel_t)
 	_bled = 0
+	live.tells("lord.stunned", Vector3.INF, clampf(float((CreatureLibrary.spec_of(String(rec.get("figure", ""))).get("voice", {}) as Dictionary).get("pitch", 0.8)), 0.45, 1.0))
 
 
 ## No other roof comes down within reach of him while he stands stunned: it holds until he has done.
@@ -867,7 +873,7 @@ static func _under(c: Vector3, roof: Array) -> bool:
 
 
 func _roof_down(id: String, _hurt: Array) -> void:
-	live._cue(live.fight.phase, "roof_down")
+	live._cue(live.fight.phase, "roof_down", (pieces.landed.get(id, pieces.roof_world(id)) as Vector3) + Vector3(0.0, 1.0, 0.0))
 	if live.finished or live.fight == null:
 		return
 	if id == _roof_over:
@@ -924,6 +930,7 @@ func _tears(rec: Dictionary, now: float, dt: float) -> void:
 		var s := float((H.get("roof", {}) as Dictionary).get("arms_s", 1.6))
 		_tearing["out"] = now + s
 		_show(rec, "tear", s, s)
+		live.tells("pillar.wrenched", _piece_world(id))
 	elif now >= float(_tearing.out):
 		_tearing = {}
 		rec["db_seated"] = false
@@ -1003,6 +1010,7 @@ func _charge(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 			rec.reel_t = float(C.get("slam_s", 1.8))
 			rec.reel_kind = "recover"
 			_held_until = now + float(rec.reel_t)
+			live.tells("pillar.struck", _piece_world(id))
 			if (live.fight.phase_row().get("breaks", []) as Array).has("charge") and String(pieces.state[id]) != LordPieces.DOWN \
 					and pieces.count(LordPieces.DOWN) < int(H.get("most_down", 3)):
 				_break(rec, id, "stroke")

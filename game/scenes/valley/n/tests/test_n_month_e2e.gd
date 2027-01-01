@@ -105,6 +105,7 @@ func day_farm(d: int) -> void:
 		if offered("sow:turnip"):
 			await work("field", "sow:turnip", 1.0)
 		await leave()
+	_alone = false                         # no shift at the forge: after the strip he goes to the face or into the wood (_run)
 	await super.day_farm(d)
 
 

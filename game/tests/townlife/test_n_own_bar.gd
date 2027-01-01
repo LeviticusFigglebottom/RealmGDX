@@ -80,11 +80,29 @@ func _round_the_bar(when: String) -> void:
 	_ok("OB1", bad.is_empty() and not seen.is_empty(), "round the bar no other house is named (%s)" % when, [bad, seen.keys()])
 
 
+## Whoever speaks to him first (Marta on the first evening) is answered till they have done: the goodbye where there is one, else the last row.
+func _heard_out() -> void:
+	for _i in 30:
+		await p.frames(20)
+		var t := ValleyTalk.of(p.v)
+		if not t.is_open():
+			return
+		var ids: Array = (t.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
+		print("NOTE %s speaks with him: %s" % [t.talking_key, ids])
+		if ids.is_empty():
+			await p.key("ESC")
+		else:
+			t.panel.choice_selected.emit(t.talking, "farewell" if ids.has("farewell") else String(ids[-1]))
+
+
 ## E at the bar, the bed looked at; the ids of the card.
 func _ask() -> PackedStringArray:
 	await p.go(_bar(), 0.4, false)
+	await _heard_out()
 	p.look_at(FlagonHall.of(p.v).at("bed"))
 	await p.frames(45)
+	var t: Dictionary = p.v.interact_target()
+	print("NOTE at the bar: '%s', %s, %.0f degrees off, %.1f m; open: %s" % [p.hud_prompt(), t.get("id", ""), float(t.get("angle_deg", 0.0)), float(t.get("distance_m", 0.0)), p.panel()])
 	await p.key("E")
 	await p.frames(20)
 	return ValleyRest.of(p.v).choice_ids() if ValleyRest.of(p.v).card_open() else PackedStringArray()

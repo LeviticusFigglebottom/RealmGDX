@@ -1,0 +1,77 @@
+{
+ "doc": "The hanging tree: six empty ropes on the long bough of a second, broken tree before the great one, and by night (hours) their shadows on the grass, falls_m out from under them and none under its own rope. period_s: the time in which each rope swings there and back, and its shadow with it; rope_deg, shade_deg: how far. One shadow is not empty, and its rope is the one to cut; at a wrong one the shadows stand for still_s and then lie otherwise. hat_on: the shadow wears its hat, else it holds it. shows here: the tree's own ropes are empty too as soon as he has come near, whatever the measure of blood; here there is never more than a shadow without a face. An end's stays: what is under the place where the sixth rope hung (grass, lime, names, rose), or hangs there (hat).",
+ "shows": ["here"], "hours": [20.0, 5.0], "out_m": [5.5, 7.5, 10.0], "apart_m": 1.45, "falls_m": 1.9, "period_s": [2.6, 5.4, 1.6, 4.2, 2.05, 3.3], "rope_deg": 15.0, "shade_deg": 21.0, "still_s": 2.6,
+ "cues": {"cut": "pl_rope_1", "still": "pl_breath_near_1"},
+ "said": "People say that the ropes at the old tree are empty, and have been for a long time. They say it with their eyes on the ground.",
+ "words": {
+  "look": "Look at the grass before the ropes", "look_day": "Look at the ropes", "speak": "Crouch down beside the shadow", "rope": "Cut this rope", "last": "Go up to the one who stands in the grass",
+  "by_day": "Six ropes, and nothing on any of them. By day their shadows lie where shadows lie. Whatever is the matter here is the matter by night.",
+  "met_title": "Six ropes",
+  "met_text": "Before the tree stands what is left of another, and it has only the one long bough. From that hang six ropes. They are all empty. They stir, each in its own time, though there is no wind. From behind them comes a pale light, and comes slantwise, so that their shadows do not lie under them but out here on the grass, in no order at all. Five of them are the shadows of ropes. The sixth has shoulders, and holds its hat in both hands. \"Good evening,\" it says. \"I'm only the shadow. I'd so like to get down. If you'd cut mine? It isn't the one that hangs nearest, everybody takes that one. We keep time, my rope and I. When I go slowly, it goes slowly.\"",
+  "speaks": "\"Look at me for a while,\" says the shadow, \"and then look up. One of them turns round when I turn round. The others are too quick for me, or too slow.\"",
+  "wrong": "You have an empty rope's end in your hand. On the grass all the shadows stand still for a moment. Then they stir again, and each lies somewhere else; and over your head there are six ropes.",
+  "wrong_more": "\"It isn't the nearest,\" says the shadow. It does not hold it against you. \"Pick out one of them and look at it, and then at me. Do we turn round together? Then it's ours. If it's back before I am, it's somebody else's.\"",
+  "ask_title": "Grass",
+  "ask_text": "The rope comes down, and there is less of it than one would think. On the grass the shadow stands on its own feet. It stands, and then it bends down and lays a hand flat on the ground. \"*Wet*,\" it says. \"I'd forgotten that it's wet.\" It has had a long time to think out what it would say. That it was never at the mill that night. That there was a man with a grey horse. It begins, and stops again, and turns its hat round by the brim. \"What would you like to know?\" says the shadow. \"Nobody's ever wanted to know anything.\"",
+  "one": "\"Who it was\"", "other": "\"What you were doing that night\""
+ },
+ "ends": [
+  {"id": "one", "title": "The second bench", "stays": "grass",
+   "text": "It tells you, and quietly, though there is nobody about. You know the name. It is on a brass plate in the church, on the second bench. He lived to be eighty, and gave them a bell. \"Yes,\" says the shadow. \"It's a good bell. One hears it up here.\" It does not want the plate taken down. It only wanted somebody to know. Now there are two who do, and that makes it lighter by half. It lays something in your hand that it has had in its fist all this time; it had shown it to the judge, it says, but the judge was looking out of the window. Then it puts on its hat and goes home over the wet grass, and leaves a track.",
+   "win": {"item": "horse_button", "count": 1, "boon": "true_answer", "boon_days": 7},
+   "after": "Five ropes hang on the old bough. Where the sixth one was there is grass, and in the mornings it is wet.",
+   "heard": "There's a screw gone from the brass plate on the second bench. Only the one. It hangs a bit crooked, now, and everybody looks at it in the sermon. And then one reads the *name*."},
+  {"id": "other", "title": "The other side of the gutter", "stays": "lime",
+   "text": "It looks at you, as far as one can say that. They had only ever asked where it had not been. \"I was asleep,\" says the shadow. \"I'd mended the gutter. The one side. Then there was soup, with barley, and I left the window open, because of the limes. And I thought, tomorrow I'll do the other side.\" It tells you all of that evening from the beginning, and nothing happens in it. You sit in the grass and listen. It is one of the best evenings that you have ever heard of. \"That's what I should have said,\" it says at the end, \"if somebody had asked.\" And it puts on its hat, and goes home.",
+   "win": {"item": "lime_blossom", "count": 1, "boon": "clear_head", "boon_days": 7},
+   "after": "Five ropes hang on the old bough. Where the sixth one was there is grass, and in the grass a lime, not yet as high as one's knee. Nobody has planted it.",
+   "heard": "At the empty house by the mill somebody's mended the gutter. On the one side it had always held. Now it holds on the *other*. My husband had a look at it, he's in that trade himself. Good work, he says, but it's how my grandfather used to do it."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that there is one up at the old tree for whom nobody will light a candle, and that it is best not to ask the old people why.",
+   "words": {
+    "met_text": "Before the tree stands what is left of another, and it has only the one long bough. From that hang six ropes. They are all empty. They stir, each in its own time, though there is no wind. A pale light comes slantwise from behind them, so that their shadows do not lie under them but out here on the grass, in no order at all. Five are the shadows of ropes. The sixth is broad, and stands very straight. \"You needn't,\" it says. \"I'd like to say that first. I was the hangman here. Thirty-one years.\" For a time one hears only the ropes. \"In the end they came for me, the whole town, one evening. And then they went home, and each of them thought that the others would see to the rest. If you should want to: it's not the nearest. We keep time, my rope and I. When I go slowly, it goes slowly.\"",
+    "speaks": "\"Take your time,\" says the shadow. \"Look at me, and then look up. One of them turns round when I turn round. The others aren't mine. I know whose they are.\"",
+    "ask_title": "He took them down himself",
+    "ask_text": "On the grass the shadow stands on its own feet, and stands as one does in somebody else's parlour. \"I always took them down myself,\" says the hangman. \"The same evening. I never left one of them out overnight. They won't have known that, down there.\" He looks along the ropes. \"And I know what they were called. I used to say them over, at home, because nobody else did it. There are forty-four. I'd like to hand that on to somebody, if it isn't any trouble.\"",
+    "one": "Say the names after him", "other": "\"And what were you called?\""},
+   "ends": {
+    "one": {"title": "Forty-four", "stays": "names",
+     "text": "You say them after him, one at a time. There is a Kilian, who took a cheese. There is a Veit, who had it coming, and said so himself. There is one who would not tell his name, and for that one he had made up a good one. Where you stick, he helps you. It takes until it gets light, and by then you have them all. He nods, and turns to go. \"Forty-five,\" you say. He stands still. It is some time before he can get it out; he is not used to it. Then you say that one too, just like the others, and he holds on to his hat, although there is no wind.",
+     "win": {"item": "name_cord", "count": 1, "boon": "quiet_dead", "boon_days": 9},
+     "after": "Five ropes hang on the old bough. Where the sixth one was a board stands in the grass, and there are names on it, small and close together. There are forty-five. The last of them is in another hand.",
+     "heard": "The sexton rang for forty-five of them on Sunday. It took all morning. He had a list, he said, and nobody liked to ask about dinner. My great-uncle was on it! The one with the *cheese*. We'd always said that he'd gone to sea."},
+    "other": {"title": "Good evening, Ulrich", "stays": "rose",
+     "text": "\"Called?\" says the shadow. He has to look for it. \"Ulrich.\" They had said Master, to his face, and behind his back they had moved up on the bench. You say, good evening, Ulrich. And then it all comes. He could whistle. He had roses, dark ones, the best in the town, and in thirty-one years nobody had wanted a cutting. You ask whether one might still have one. He laughs, and it sounds as when somebody opens a door in a house that has long been shut. \"In March,\" says Ulrich. \"Three eyes in the ground and two above. And one has to *talk* to them.\" Then he wishes you a good evening, properly, by your name, and goes down the hill to see to it.",
+     "win": {"item": "rose_cutting", "count": 1, "boon": "deep_roots", "boon_days": 9},
+     "after": "Five ropes hang on the old bough. Where the sixth one was there stands a rosebush, dark red. It is a good deal cut about, because everybody takes something of it home.",
+     "heard": "I've got a cutting from the one up at the tree. Everybody has. You put it three eyes deep, and you have to say good evening to it. Good evening, *Ulrich*. I don't know who began with that. It does make a difference."}}},
+  {"said": "People say that six ropes hang on the old tree, and that they can only tell you about five.",
+   "hat_on": true,
+   "words": {
+    "met_text": "Before the tree stands what is left of another, and it has only the one long bough. From that hang six ropes. They are all empty. They stir, each in its own time, though there is no wind. A pale light comes slantwise from behind them, so that their shadows do not lie under them but out here on the grass, in no order at all. Five are the shadows of ropes. The sixth has shoulders and a hat, with a feather in it that is bent in the middle, and looks about it like somebody who has come too early. \"Is it Thursday?\" it says. \"I'm not till Thursday week. He's still sitting in the inn, down in the next town, and has just ordered. I'm only his shadow. With the light behind him one does run a bit ahead.\" It turns its head toward the ropes. \"If mine were gone by then! It's not the nearest. We keep time, my rope and I. When I go slowly, it goes slowly.\"",
+    "speaks": "\"Not that I want to hurry you,\" says the shadow. \"But look at me, and then look up. One of them turns round when I turn round. The others are too quick for me, or too slow, or they belong to somebody.\"",
+    "ask_title": "Thursday week",
+    "ask_text": "On the grass the shadow stands on its own feet and tries its knees. \"That was the easy bit,\" it says. \"Now somebody has to talk to him. He doesn't listen to me, he walks about on me. You'll know him by the hat. On Thursday week somebody is going to ask him to hold a horse, only for a moment, as long as it takes to go into a house and out again. He's obliging, you see. And afterwards nobody will remember his face. They'll all remember the *hat*.\"",
+    "one": "\"I'll tell him about the horse\"", "other": "\"I'll buy the hat off him\""},
+   "ends": {
+    "one": {"title": "Only for a moment", "stays": "grass",
+     "text": "He is sitting in the inn under a hat with a bent feather, and he has a kind, round face that one forgets while one is looking at it. You sit down with him, and you tell him: if somebody asks you on Thursday week to hold his horse, don't. He thinks about it. \"What sort of a horse?\" he says. You do not know. \"I *like* holding horses,\" says the man. But he gives you his hand on it, twice. Under the table his shadow lies across your boots, and for a moment it is quite heavy, as a dog is. On the Friday one hears that a gentleman was all over the market the day before, looking for somebody to hold his horse, and that everybody had just then had something to see to.",
+     "win": {"item": "bent_feather", "count": 1, "boon": "safe_passage", "boon_days": 7},
+     "after": "Five ropes hang on the old bough. There is room for a sixth, and under it there is grass, and nobody will ever know what for.",
+     "heard": "That fellow with the feather won't hold your horse for you. I asked him nicely! He'd promised somebody, he said. He'd hold a hen for me, or a ladder. He held the ladder for an *hour*."},
+    "other": {"title": "They have got him", "stays": "hat",
+     "text": "You give him four copper for it, and he thinks that you cannot be quite well, for it is not worth one. He goes out bareheaded into the evening, with the sun behind him, and in front of him runs a shadow that nobody has ever seen before. It has ears. It turns round once and lifts its hand to its forehead, where there is nothing any more. By night you carry the hat up to the tree and hang it on the bough where the sixth one was. On the Friday after Thursday week twelve riders stop there. They look up for a time. Then they take off their own hats, for the look of the thing, and ride home. It was a hat that they had been looking for.",
+     "win": {"item": "bent_feather", "count": 1, "cost_cp": 4, "boon": "fey_luck", "boon_days": 7},
+     "after": "On the old bough hang five ropes, and a hat with a feather in it that is bent in the middle. They have got him, and so nobody looks any further.",
+     "heard": "They've *got* him, the one with the hat! My brother-in-law was there. He's up at the old tree, he says, and there isn't much of him, and he's quite calm. I said, did you look *under* the hat? He's been very quiet since."}}}
+ ],
+ "items": {
+  "horse_button": {"name": "a silver button with a horse on it", "desc": "The judge was looking out of the window. You have looked.", "value": 14},
+  "lime_blossom": {"name": "a sprig of lime blossom", "desc": "From an evening on which nothing happened. It still smells of it.", "value": 8},
+  "name_cord": {"name": "a cord with forty-five knots", "desc": "One for each. He had it in his pocket for thirty-one years, and the last knot is yours.", "value": 12},
+  "rose_cutting": {"name": "a cutting from a dark rose", "desc": "Five eyes. Three go into the ground and two stay out, and one has to say good evening.", "value": 9},
+  "bent_feather": {"name": "a feather, bent in the middle", "desc": "He gave it to you to remember him by, since people never do. It throws a shadow with a hat on.", "value": 11}
+ }
+}

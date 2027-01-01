@@ -101,6 +101,12 @@ func _journey() -> void:
 	await _frames(6)
 	_ok("FRIEND", "he comes: at war beside his friend, the pact stands", v.session.directive_desk().wars(v.local_slot).any(func(w: Dictionary) -> bool: return int(w.realm) == foe) and bool(_court(int(k.realm)).get("pact", false)),
 		str(_told("call_answered")) + str(_told("call_refused")))
+	var rb := ValleyBattle.of(v).realm_battle()
+	var met := rb.find_meeting(v.local_slot)
+	RealmBattle.planted_at_once = true
+	var at_once := rb.find_meeting(v.local_slot)
+	RealmBattle.planted_at_once = false
+	_ok("MUSTER", "before the hour of the march nobody fights, though the hosts muster side by side; planted, they fall on each other at once", met.is_empty() and not ValleyBattle.of(v).is_active() and not at_once.is_empty(), str(at_once))
 	await _to_court(k)
 	await _click("break_pact:")
 	text = await _wait_card("envoys")

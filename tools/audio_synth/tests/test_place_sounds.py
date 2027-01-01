@@ -104,7 +104,7 @@ def test_planted_a_land_without_hours_is_caught():
     bad = copy.deepcopy(D)
     for part in ("layers", "calls"):
         for r in bad[part].values():
-            r["by"] = [c for c in r.get("by", []) if c[0] not in ("hour", "night", "temp")]
+            r["by"] = [c for c in r.get("by", []) if c[0] not in ("hour", "sun", "night", "temp")]
     assert moved(bad, "temperate_meadow") < 0.05
 
 
@@ -120,6 +120,90 @@ def test_planted_a_land_without_its_turn_is_caught():
         del bad["biomes"][place]["turn"]
         assert m.year(bad, place)["season"] < 0.08
     assert m.year(bad, "underdeep")["night"] < 0.10
+
+
+# ------------------------------------------------------------------------------------------------ a room's own air
+ROOMS = json.loads((m.AUDIO / "world" / "tests" / "composed_rooms.json").read_text(encoding="utf-8"))["places"]
+ROOM_NEAREST = 0.25        # apart() of two rooms of one place whose rows are not the same. Rooms lie wall to wall and share a kind: less than two kinds differ
+
+
+def known_by(room: dict) -> list[str]:                       # SoundFacts.room_names
+    return [room["label"].lower().replace("'", "").replace(" ", "_"), *room["things"]]
+
+
+def room_faults(d: dict) -> list[str]:
+    out = []
+    for key, a in d["airs"].items():
+        for part in ("layers", "calls"):
+            out += [f"{key}: no {part[:-1]} {n}" for n in a.get(part, {}) if n not in d[part]]
+        if set(a) - {"what", "bed", "say", "layers", "calls"} or not a.get("what"):
+            out.append(f"{key}: a word nobody reads, or no `what`")
+    return out
+
+
+def room_apart(d: dict, place: str, a: tuple[str, float], b: tuple[str, float]) -> float:
+    beds, says = [], []
+    for air, asleep in (a, b):
+        x = m.facts(d, {"asleep": asleep}, 20.0)
+        beds.append(m.bed(d, place, x, "summer", air=air))
+        c = m.calls(d, place, x, air=air)
+        says.append({n: g / (sum(c.values()) or 1.0) for n, g in c.items()})
+    use = np.maximum(*beds) > max(float(np.max(b_)) for b_ in beds) - 45.0
+    return m.apart((float(np.mean(np.abs(beds[0] - beds[1])[use])), 1.0 - sum(min(says[0].get(n, 0.0), says[1].get(n, 0.0)) for n in says[0])))
+
+
+def nearest_rooms(d: dict, place: str) -> tuple:
+    own = sorted({(m.air_of(d, place, known_by(r)), float(r.get("asleep", 0))) for r in ROOMS[place]})
+    return min((room_apart(d, place, a, b), a, b) for i, a in enumerate(own) for b in own[i + 1:] if a[0] != b[0])
+
+
+def test_the_rows_of_the_rooms_name_what_there_is():
+    assert room_faults(D) == []
+    bad = copy.deepcopy(D)
+    bad["airs"]["ship"]["layers"]["no_such"] = 1
+    assert room_faults(bad) == ["ship: no layer no_such"]
+
+
+@pytest.mark.parametrize("place", list(ROOMS))
+def test_two_rooms_of_a_place_are_told_apart(place):
+    near = nearest_rooms(D, place)
+    assert near[0] > ROOM_NEAREST, near
+    without = [r["label"] for r in ROOMS[place] if not m.air_of(D, place, known_by(r))]
+    assert without or place == "under:smugglers_cove"          # silence is a part of it: in a cove the sea is in every room
+
+
+def test_planted_two_rooms_with_one_air_are_caught():
+    bad = copy.deepcopy(D)
+    bad["airs"]["ashring"] = dict(bad["airs"]["the_ember_room"])
+    assert nearest_rooms(bad, "under:barrow")[0] < 0.01
+
+
+@pytest.mark.parametrize("place", list(ROOMS))
+def test_a_room_is_never_much_louder_than_its_kind_and_a_loop_keeps_its_pitch(place):
+    def loud(air, asleep):
+        return 10 * np.log10(np.sum(10 ** (m.bed(D, place, m.facts(D, {"asleep": asleep}, 20.0), "summer", air=air) / 10)))
+    kind = m.layers(D, place)
+    for r in ROOMS[place]:
+        air = m.air_of(D, place, known_by(r))
+        assert loud(air, 1.0) < loud("", 0.0) + 2.0, r["label"]
+        assert len(m.heard(D, m.gains(D, place, m.facts(D, {"asleep": 1.0}, 20.0), air=air))) <= 6, r["label"]
+        for n, w in m.layers(D, place, air).items():
+            assert n not in kind or w[1] == kind[n][1], (r["label"], n)
+
+
+def test_a_room_without_a_row_is_as_its_kind_and_no_room_is_above_ground():
+    assert m.air_of(D, "under:barrow", ["the_lamp_room", "lamptree"]) == "" == m.air_of(D, "jungle", ["ship"])
+    assert m.air_of(D, "under:barrow", ["ribs", "the_ember_room"]) == "the_ember_room"
+    x = m.facts(D, {}, 20.0)
+    for place in ROOMS:
+        assert m.gains(D, place, x) == m.gains(D, place, x, air=m.air_of(D, place, ["what_nobody_wrote_down"]))
+    assert m.gains(D, "under:barrow", x) != m.gains(D, "under:barrow", x, air="ship")          # planted: a room with a row is not
+
+
+def test_the_sleepers_are_heard_only_while_they_sleep():
+    def there(f):
+        return "sleepers" in m.gains(D, "under:barrow", m.facts(D, f, 20.0), air="the_low_shelves")
+    assert there({"asleep": 1.0}) and there({"asleep": 0.34}) and not there({}) and not there({"asleep": 1.0, "hush": 1.0})
 
 
 # ------------------------------------------------------------------------------------------------ loudness of the whole

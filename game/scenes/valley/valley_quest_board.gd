@@ -282,7 +282,7 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		out.append(n3)
 	var st := StoryEngine.of(session)                    # cloud PR: a matter of the town itself (StoryEngine.board), above the realm's work
 	for m: Dictionary in st.board(slot) if st != null and not AwayTown.is_away(session) else []:
-		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "objective": String(m.objective),
+		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "matter": String(m.matter), "objective": String(m.objective),
 			"clock": StoryEngine.word("board_clock.%s%s" % ["taken_" if bool(m.taken) and int(m.days) > 0 else "", "one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")], {"days": int(m.days)}), "days_remaining": int(m.days),
 			"stage": "simmer", "settlement_id": sid, "settlement_name": session.settlement_name(sid), "local": true, "accepted": bool(m.taken)})
 	if not AwayTown.is_away(session):                    # cloud PR: work below, and the levy's notice, as this world's rules bring them
@@ -303,6 +303,8 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return String(a.quest_id) < String(b.quest_id))
 	if sid == AwayTown.home_of(session):                 # cloud MQ: a word from the villages, right below the first (the card shows five)
 		var i := mini(1, out.size())
+		if out.size() > 1 and String(out[1]["quest_id"]).begins_with(AnySword.PREFIX):      # the levy of a land at war hangs above it (AS01)
+			i = 2
 		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
 			out.insert(i, row)
 			i += 1
@@ -342,10 +344,31 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 	var c: Dictionary = q.get("clock", {})
 	var offer := String(s.get("notice", s.get("giver_offer", "")))
 	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", ScreenWords.w("valley.quest_board.work_posted"))),
-		"offer": offer, "objective": String(s.get("objective", "")),
+		"offer": offer, "matter": matter_of(q, offer), "objective": String(s.get("objective", "")),
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
 		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
+
+
+const MATTER := "quests/matter_words.json"
+
+## What is wrong, in one sentence, for somebody to tell who is not the giver (quests/matter_words.json): by the Chronicle's own
+## kind of trouble, with the names it knows. The town's own work says what the town lacks before it says what to bring.
+static func matter_of(q: Dictionary, offer: String) -> String:
+	var kind := String(q.get("situation_kind", ""))
+	var lines: Array = (ThemeData.table(MATTER).get("kinds", {}) as Dictionary).get(kind, [])
+	if lines.is_empty():
+		return offer.get_slice(" Bring ", 0).get_slice(". ", offer.get_slice(" Bring ", 0).count(". ")) if kind == ValleyErrands.QUEST_KIND and offer != "" and not offer.begins_with("\"") else ""
+	var about: Array = q.get("subject_names", [])
+	var subject := String(about[0]) if not about.is_empty() else ""
+	var known := {"giver": String(q.get("giver_name", "")), "subject": "" if subject.contains("#") else subject, "good": String(q.get("good_name", "")),
+		"origin": String(q.get("origin_name", "")), "place": String(q.get("settlement_name", ""))}
+	if known["subject"] == known["giver"] or known["subject"] == known["place"]:
+		known["subject"] = ""
+	var fit := lines.filter(func(l: String) -> bool: return known.keys().all(func(k: String) -> bool: return known[k] != "" or not l.contains("{%s}" % k)))
+	var named := fit.filter(func(l: String) -> bool: return l.contains("{"))
+	var from: Array = named if not named.is_empty() else fit
+	return String(from[posmod(hash(String(q.get("quest_id", ""))), from.size())]).format(known)
 
 
 ## The notice says how it is done: the granary, the carters, or whom to see and where (ValleyPleas has them stand there).
@@ -423,6 +446,11 @@ func _journal_words(slot: int, q: Dictionary) -> void:
 	if String(q.get("situation_kind", "")) == "shortage":
 		var way := String(n["way_words"])
 		session.quest_log.set_objective(slot, qid, PleaBook.word("grain_line", {"town": n["settlement_name"], "way": way.left(1).to_lower() + way.substr(1)}))
+	var run := PleaBook.of(session).run_of(slot, qid)
+	var asks := String(run["people"][String((PleaBook.run_def(run)["first"] as Array)[0])]["name"]) if not run.is_empty() else String(n["settlement_name"])
+	var left := int((q.get("clock", {}) as Dictionary).get("days_remaining", 0))
+	session.quest_log.set_task(slot, qid, {"who": asks, "why": String(n["offer"]), "scale": PlayerQuestLog.SCALE_TOWN if String(q.get("situation_kind", "")) in ["shortage", "famine", "threat", "caravan_missing"] else PlayerQuestLog.SCALE_ERRAND,
+		"due": int(session.chronicle.call(&"get_tick")) / TICKS_PER_DAY + left if left > 0 else -1, "if_late": PleaBook.word("if_late") if left > 0 else ""})
 
 
 ## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when
@@ -434,7 +462,7 @@ func own_work(slot: int, giver: String) -> Dictionary:
 	if q.is_empty():
 		return {}
 	var n := _notice(q, "errand", false, int(session.active_settlement_id))
-	n["ask"] = n["offer"]
+	n.merge(errand_book().asked_aloud(giver, String(n["quest_id"])))
 	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
 	return n
 
@@ -481,6 +509,7 @@ func hook_quest(slot: int, giver_id: int, giver_name: String = "", settlement_id
 			mine[String(q.quest_id)] = true
 	for n: Dictionary in rows:
 		if mine.has(String(n.quest_id)) and not bool(n.accepted):
+			n["spoken"] = String((session.quest_director.get_quest(String(n.quest_id)).get("surfaces", {}) as Dictionary).get("giver_offer", ""))
 			return n
 	for n: Dictionary in rows:
 		if not bool(n.accepted):

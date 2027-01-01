@@ -12,6 +12,7 @@
   "ask_again": "What else is under there?",
   "ask_none": "That's all the holes I know. If I find another I'll sell it to you.",
   "found_out": "{place} is marked on your map.",
+  "if_late": "If you don't go down, somebody else will, or nobody.",
   "clock": "It hangs until somebody goes",
   "clock_taken": "You have said you will",
   "objective_hear": "{title}: hear what {who} has to say, {where}.",
@@ -82,6 +83,7 @@
    "pay": 24,
    "notice": {
     "title": "A lamp left in Hollowbone Barrow",
+    "matter": "{who}'s husband went down the barrow with two others, and none of them came up.",
     "text": "My husband went down with two others and has not come up. Whoever brings me his lamp has {pay} coppers. If nobody has gone by noon {when}, I'll go myself. {who}, west of the green.",
     "objective": "Hear what {who} has to say."
    },
@@ -236,6 +238,7 @@
    "pay": 30,
    "notice": {
     "title": "Wanted: a pair of eyes for the Sunken Vault",
+    "matter": "{who} has drawn the Vault four times and never dared go in.",
     "text": "I have drawn the Vault four times and never been inside it. {pay} coppers to anyone who will go in, look, and come back to tell me. Ask {who}, by the signpost.",
     "objective": "Hear what {who} has to say."
    },
@@ -283,6 +286,7 @@
    "pay": 40,
    "notice": {
     "title": "Can you read? Work below",
+    "matter": "{who} has found writing under the hill and can't read a word of it.",
     "text": "I have stood at the end of Hollowbone three times, and there is writing there. I never learned. {pay} coppers for the words. {who}, at the south end of town.",
     "objective": "Hear what {who} has to say."
    },

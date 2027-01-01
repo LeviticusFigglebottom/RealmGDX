@@ -5,10 +5,10 @@ extends RefCounted
 ## only; the ids of towns and caravans are strings, for they are larger than a JSON number holds. A slot that has nothing on
 ## the road writes nothing, and a save from before has nothing.
 ##   {schema_version, loads: [{cart, party, to, stage, why, leaves, way_min, home, chance_bp, guarded, late_min, sum, paid, cost,
-##    goods {good: n}, taken {}, sold {}}], tell {kind, good, to, day}}
+##    goods {good: n}, taken {}, sold {}, from (the town of a `village` cart, only there)}], tell {kind, good, to, day}}
 
 const SCHEMA_VERSION := 1
-const CARTS := ["valley", "caravan", "upland"]
+const CARTS := ["valley", "caravan", "upland", "village"]
 const STAGES := ["loading", "out", "back", "home", "lost"]
 const INTS := ["leaves", "way_min", "home", "chance_bp", "guarded", "late_min", "sum", "paid", "cost"]
 const MAPS := ["goods", "taken", "sold"]
@@ -68,6 +68,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 			o[k] = int(l[k])
 		for m: String in MAPS:
 			o[m] = ValleyLandSave._int_map(l[m])
+		if int(l.get("from", 0)) != 0:
+			o["from"] = str(int(l["from"]))
 		loads.append(o)
 	var t: Dictionary = rec.get("tell", {})
 	if loads.is_empty() and t.is_empty():
@@ -87,6 +89,8 @@ static func read_slot(d: Dictionary) -> Dictionary:
 		for m: String in MAPS:
 			o[m] = ValleyLandSave._int_map(l[m])
 		o["chance"] = float(o["chance_bp"]) / 10000.0
+		if l.has("from"):
+			o["from"] = int(String(l["from"]))
 		loads.append(o)
 	var out := {"loads": loads, "tell": {}}
 	if d.has("tell"):
@@ -106,7 +110,9 @@ static func validate(d: Dictionary) -> String:
 		var l: Dictionary = v
 		if not (l.get("cart") in CARTS) or not (l.get("stage") in STAGES) or not (l.get("why") is String):
 			return "a load's cart, stage or why is not known"  # l10n: ok (a save's fault, for the log)
-		for i: String in ["party", "to"]:
+		if String(l["cart"]) == "village" and not l.has("from"):
+			return "a town's cart must say whose"  # l10n: ok (a save's fault, for the log)
+		for i: String in ["party", "to"] + (["from"] if l.has("from") else []):
 			if not (l.get(i) is String) or not String(l[i]).is_valid_int():
 				return "%s must be an id" % i  # l10n: ok (a save's fault, for the log)
 		for k: String in INTS:

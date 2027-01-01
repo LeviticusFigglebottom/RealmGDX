@@ -78,6 +78,10 @@ static func kind(it: ItemModel) -> StringName:
 			return &"potion"
 		"loot_unique":
 			return &"curio"
+		"good":                     # a measure of raw goods on a stall's counter (stall_trade.gd); never in the pack's ledger
+			return &"good"
+		"paper":                    # a map or a book on a stall, read at once and never carried
+			return &"paper"
 	return &"tool"
 
 
@@ -219,8 +223,19 @@ static func use_of(it: ItemModel) -> String:
 static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
-	var n := it.display_name.strip_edges()
+	var n := plain(it)
 	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
+
+
+## What it is called in a row, a notice or a talk: never with "(Slew ..., yr 1)" behind it. The deed is told on its card in the
+## pack (ItemCard.story).
+static func plain(it: ItemModel) -> String:
+	var n := it.display_name.strip_edges()
+	var deed := n.find(" (Slew ") if it.custom_name == "" else -1
+	if deed > 0:
+		n = n.left(deed).to_lower()          # (the naming that added the deed set every word in capitals)
+		n = n.substr(0, 1).to_upper() + n.substr(1)
+	return n
 
 
 ## A fair price in copper pennies: what a shop asks before its own margin.
@@ -303,7 +318,8 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 				out.append(_row("food", "Fills you", food, "%.0f", 1))
 			if t.has("heal"):
 				out.append(_row("heal", "Mends", float(t["heal"]), "%.0f health", 1))
-	out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
+	if not kind(it) in [&"good", &"paper"]:               # goods by the measure are no part of what the pack weighs
+		out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
 	return out
 
 

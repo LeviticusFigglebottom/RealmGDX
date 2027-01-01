@@ -10,6 +10,7 @@ uniform vec3 deep_color : source_color = vec3(0.17, 0.36, 0.42);
 uniform vec3 body_color : source_color = vec3(0.50, 0.71, 0.76);
 uniform vec3 foam_color : source_color = vec3(0.80, 0.88, 0.90);
 uniform float gain = 0.72;
+uniform float threads = 0.0;           // 1: fine strands that tear apart on their way down (UV2.x, 0 at a lip, 1 where it lands); 0: as painted on the grid
 
 float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -22,11 +23,61 @@ float vnoise(vec2 p) {
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// The falling water in strands: whole where it bends over the lip, parting into threads, at last into clots and drops with the wet rock
+// between them.
+void strands(vec4 how, vec2 at, float down, float px, out vec3 col, out float alpha, out float white, out float still) {
+	float veil = how.a;
+	float s = at.y - mod(TIME, 512.0) * mix(5.2, 6.8, veil);
+	// They waver, more the farther they have fallen.
+	float x = at.x + (vnoise(vec2(at.x * 0.9, s * 0.22)) - 0.5) * (0.10 + 0.55 * down) + (vnoise(vec2(at.x * 3.0 + 9.0, s * 0.6)) - 0.5) * 0.16 * down;
+	float a = mix(vnoise(vec2(x * 1.7, s * 0.10)), 0.5, smoothstep(0.25, 0.80, px));
+	float b = mix(vnoise(vec2(x * 6.0 + 17.0, s * 0.20)), 0.5, smoothstep(0.07, 0.22, px));
+	float c = mix(vnoise(vec2(x * 19.0 - 5.0, s * 0.55)), 0.5, smoothstep(0.020, 0.065, px));
+	float strand = a * 0.40 + b * 0.36 + c * 0.24;
+	float boil = mix(vnoise(vec2(x * 1.9, s * 1.1) + vec2(0.0, TIME * 0.7)) * 0.6 + vnoise(vec2(x * 5.3, s * 3.1)) * 0.4, 0.5, smoothstep(0.20, 0.55, px));
+	float clots = mix(vnoise(vec2(x * 7.0 + 3.0, s * 1.5)) * 0.6 + vnoise(vec2(x * 17.0, s * 4.0)) * 0.4, 0.5, smoothstep(0.05, 0.18, px));
+	white = smoothstep(0.40, 0.68, strand + 0.10 * down) * mix(0.40, 0.92, how.r);
+	float foam = smoothstep(0.80 - how.g * 0.50, 1.05 - how.g * 0.45, boil + how.g * 0.25) * (1.0 - how.r * 0.5);
+	col = mix(deep_color, body_color, smoothstep(0.28, 0.58, strand));
+	col = mix(col, foam_color * mix(0.74, 1.04, c), white);
+	col = mix(col, foam_color * mix(0.62, 1.04, smoothstep(0.30, 0.72, boil)), foam * 0.92);
+	white = max(white, foam);
+	still = 1.0 - smoothstep(0.10, 0.75, how.r + (strand - 0.5) * 0.5);
+	still *= 1.0 - smoothstep(4.0, 5.2, at.y);
+	col = mix(col, mix(vec3(0.040, 0.105, 0.100), body_color * 0.6, smoothstep(0.62, 0.9, b) * 0.35) * (0.72 + 0.56 * boil), still);
+	white *= 1.0 - still;
+	alpha = smoothstep(0.0, 0.18, how.b * 1.5 - (1.0 - strand) * 0.9);
+	// Where the strands part one sees deeper water, and only where a step's rock stands out of the wall the rock itself: these places stay
+	// where they are while the water runs by. Torn everywhere, the sheet was full of dark holes.
+	float juts = smoothstep(0.64, 0.76, vnoise(vec2(at.x * 0.55 + 3.0, at.y * 0.30 - 7.0))) * smoothstep(0.30, 0.60, down) * (1.0 - smoothstep(0.86, 1.0, down));
+	float open = smoothstep(0.15, 1.0, down) * 0.46;
+	float torn = smoothstep(open - 0.03, open + 0.10, mix(strand, strand * 0.55 + clots * 0.45, smoothstep(0.4, 0.95, down)));
+	if (veil > 0.5) {
+		alpha *= smoothstep(0.55, 0.66, mix(strand, clots, 0.35 + 0.4 * down)) * 0.8 * smoothstep(0.05, 0.4, how.r);
+		col = mix(col, foam_color, 0.7);
+	} else {
+		alpha *= mix(0.93, 1.0, max(white, how.g)) * mix(1.0, torn, juts);
+		col = mix(col, deep_color * 1.15, (1.0 - torn) * (1.0 - juts) * step(0.001, down) * 0.45);
+	}
+}
+
 void fragment() {
 	float fall = COLOR.r;
 	float land = COLOR.g;
 	float cover = COLOR.b;
 	float veil = COLOR.a;
+	if (threads > 0.5) {
+		vec3 t_col;
+		float t_alpha;
+		float t_white;
+		float t_still;
+		strands(COLOR, UV, UV2.x, max(length(dFdx(UV)), length(dFdy(UV))), t_col, t_alpha, t_white, t_still);
+		ALBEDO = t_col * gain;
+		ALPHA = t_alpha;
+		ROUGHNESS = mix(0.35, 0.8, t_white);
+		SPECULAR = mix(0.35, 0.15, t_still);
+		BACKLIGHT = vec3(0.10, 0.14, 0.15) * (1.0 - t_still);
+	} else {
 	float speed = mix(5.2, 6.8, veil);
 	// What is finer than a pixel (`px` metres of water) is its own mean: from afar the squares flickered like a chequerboard.
 	float px = max(length(dFdx(UV)), length(dFdy(UV)));
@@ -65,4 +116,5 @@ void fragment() {
 	ROUGHNESS = mix(0.35, 0.8, white);
 	SPECULAR = mix(0.35, 0.15, still);
 	BACKLIGHT = vec3(0.10, 0.14, 0.15) * (1.0 - still);
+	}
 }

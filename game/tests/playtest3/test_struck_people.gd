@@ -34,10 +34,15 @@ func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, detail])
 
 
+## `n` steps of the game, and the frame they are in to its end: on a slow box several steps fall into one frame, and to count
+## frames was to wait five times as long there.
 func _physics(n: int) -> void:
-	for _i in n:
+	var till := Engine.get_physics_frames() + n
+	while true:
 		await physics_frame
 		await process_frame
+		if Engine.get_physics_frames() >= till:
+			return
 
 
 func _assaults() -> int:
@@ -52,8 +57,12 @@ func _somebody(bold := -1) -> ValleyResidents.Agent:
 	for a: ValleyResidents.Agent in res.agents:
 		if straw.any(func(t: Dictionary) -> bool: return (t["point"] as Vector3).distance_to(a.pos) < 4.0):
 			continue                     # a straw man at their side would take the blow
+		if bool(v.world.landscape.call(&"in_tavern", a.pos)):
+			continue                     # in the Flagon's own hall one is not out of doors, and Marta's first word would open her talk in the middle of it
 		if a.age == "child" or a.key in used or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.hidden_as_duelist or res.external_hold.has(a.eid):
 			continue
+		if range(8).filter(func(k: int) -> bool: return _free_side(a, _side(a, k, 1.25))).size() < 3:
+			continue                     # behind a stall or in a throng there is no place to strike them from
 		if bold >= 0:
 			var tr: Array = v.session.deeds.store.persons[tf._pid(a)].traits if tf._pid(a) != 0 else [0, 0, 0, 0, 0, 0, 0, 0]
 			var is_bold := tf._is_guard(a) or int(tr[0]) >= 30 or int(tr[7]) >= 50
@@ -66,14 +75,27 @@ func _somebody(bold := -1) -> ValleyResidents.Agent:
 	return best
 
 
+## Can he stand on this side of somebody and strike them? No wall, stall or straw man between the two, and nobody else where he would stand.
+func _free_side(a: ValleyResidents.Agent, from: Vector3) -> bool:
+	if v.player_actor.is_inside_tree() and HitSweeper.world_blocks(v.player_actor.get_world_3d().direct_space_state, from + Vector3.UP * 1.1, a.pos + Vector3.UP * 1.1, v.fight_shot_exclude(0)):
+		return false
+	return not res.agents.any(func(x: ValleyResidents.Agent) -> bool:
+		return x != a and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and Vector2(x.pos.x - from.x, x.pos.z - from.z).length() < 0.9)
+
+
+func _side(a: ValleyResidents.Agent, k: int, m: float) -> Vector3:
+	return a.pos + Vector3(sin(a.yaw + k * TAU / 8.0), 0.0, cos(a.yaw + k * TAU / 8.0)) * m
+
+
 func _before(a: ValleyResidents.Agent, m := 1.25) -> void:
 	for k in 8:
-		var way := Vector3(sin(a.yaw + k * TAU / 8.0), 0.0, cos(a.yaw + k * TAU / 8.0))
-		LJ.stand(v, a.pos + way * m, a.pos)
+		if not _free_side(a, _side(a, k, m)):
+			continue                     # (the pick of the swing leaves them out behind a wall and says nothing: the blow would meet nobody)
+		LJ.stand(v, _side(a, k, m), a.pos)
 		await _physics(3)
 		var p := v.player_actor.global_position
 		LJ.face(v, a.pos)
-		if Vector2(p.x - a.pos.x, p.z - a.pos.z).length() < m + 0.4 and tf._before(v.player_actor, "") == a \
+		if Vector2(p.x - a.pos.x, p.z - a.pos.z).length() < m + 0.4 and tf._before(v.player_actor, "") == a and _free_side(a, p) \
 				and String(v._pick_melee_target(3.0, -1.0).get("id", TownFighters._id(a.eid))) == TownFighters._id(a.eid):
 			break                        # nobody else stands nearer in the way of this blow
 	LJ.face(v, a.pos)
@@ -185,7 +207,8 @@ func _warned() -> void:
 		await _before(b)
 		await _blow()
 		var rb := tf.row_of(b.key)
-		ok("SP2", not rb.is_empty() and bool(rb["f"]["aggro"]) and _assaults() == n1 + 1, "the bold strike back; one Assault a quarrel", [b.speaker, _assaults() - n1])
+		ok("SP2", not rb.is_empty() and bool(rb["f"]["aggro"]) and _assaults() == n1 + 1, "the bold strike back; one Assault a quarrel",
+			[b.speaker, _assaults() - n1, rb.get("f", {}).get("state", "no body"), rb.get("f", {}).get("aggro"), rb.get("told"), tf._warrant_key() == b.key, v.last_melee_swing.get("target_id", "nobody"), LJ.card_ids(v)])
 		if not rb.is_empty():
 			rb["f"]["aggro"] = false
 			tf._step_out(rb, false)
@@ -435,6 +458,11 @@ func _those_who_saw() -> void:
 	ok("SP7", tf.runs.is_empty() and held.is_empty(), "afterwards all have their day again", [tf.runs.size(), held.size()])
 
 
+func _where_is(key: String) -> Vector3:
+	var a := res.agent(key)
+	return a.pos if a != null else Vector3.ZERO
+
+
 func _the_watch() -> void:
 	var guards := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return tf._is_guard(a) and not a.hidden_as_duelist)
 	if guards.is_empty():
@@ -486,10 +514,18 @@ func _the_watch() -> void:
 	ok("SP8", LJ.press_card(v, "arrest:pay"), "the page takes his coin", LJ.card_ids(v))
 	await _physics(4)
 	ok("SP8", not law.is_card_open() and v.player_ctrl.input_enabled, "paid, the page goes and he has his keys", [sheet, KeysOwner.of(v.player_ctrl).names()])
+	# (Struck down below a third of his health he would hear the captain's word about that first: QUESTS' wilkin_hurt_torwald opens by itself, and
+	# its page held his keys through SP9.)
+	if "hurt" not in OS.get_cmdline_user_args():
+		hero.vitals.hp = hero.vitals.max_hp
 	var again: Array = []
 	for _i in 30:
 		_place(g, hero.global_position + Vector3(1.8, 0.0, 0.0))
 		await _physics(6)
+		if ValleyTalk.of(v).is_open():
+			print("INFO SP8 a talk has opened by itself: %s, %.1f m from him, in the hall %s: %s" % [ValleyTalk.of(v).talking_key, ValleyTalk.of(v)._here().distance_to(_where_is(ValleyTalk.of(v).talking_key)),
+				bool(v.world.landscape.call(&"in_tavern", _where_is(ValleyTalk.of(v).talking_key))), str(ValleyTalk.of(v).last_response.get("lines", [])).left(200)])
+			ValleyTalk.of(v).close()
 		if law.is_card_open():
 			again = [LJ.card_ids(v), v.session.deeds.arrest_goal(0), ValleyLaw.of(v.session).open_charges(0)]
 			break

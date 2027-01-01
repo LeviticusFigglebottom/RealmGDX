@@ -27,6 +27,8 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var run := PleaBook.of(s).run_of(slot, qid)
 	if not run.is_empty() and String(run["state"]) == "asked":
 		return _plea(lv, run)
+	if qid.begins_with(WaysBook.QUEST):                         # cloud SK: the first lessons
+		return ValleyWays.goal_at(lv, slot, qid)
 	if ValleyErrands.is_errand_quest(qid):
 		return _errand(lv, s, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
 	for j: Dictionary in WaysDown.jobs():                    # the work under the hills: who asks for it, the door, the thing down there
@@ -37,8 +39,16 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 			return {"at": {"pos": to} if ValleyWorld.in_dungeon(to) else _ground(lv, to)}
 	if String(e.get("quest_kind", "")) == ThemeLife.QUEST_KIND:
 		return _theme_work(lv, s, slot)
+	if qid.begins_with(RoadDen.QUEST):
+		var den := RoadDen.quest_at(lv, slot, qid)
+		return {"at": _ground(lv, den)} if den != Vector3.INF else {"at": {}, "why": "away"}
+	if qid.begins_with(WordGiven.QUEST):
+		var kept := WordGiven.quest_at(lv, qid, int(e.get("settlement_id", 0)))
+		return {"at": _ground(lv, kept)} if kept != Vector3.INF else {}
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
+	if qid.begins_with(ValleyOwnTasks.PREFIX):
+		return ValleyOwnTasks.place(lv, slot, e)
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}

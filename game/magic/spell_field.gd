@@ -176,7 +176,7 @@ func _rows(at: Vector3, reach: float, town := false) -> Array[Dictionary]:
 
 func _town() -> TownFighters:
 	var host := lv() as LivingValley
-	return host.town_fighters() if host != null and not _below() else null
+	return host.fighters_about() if host != null and not _below() else null
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
@@ -895,6 +895,7 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 			_drop(id, "burning")
 			_put(row, slot, "wet", lasts * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(row.rec) else 1.0))
 			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)) * float(ctx.get("shove", 1.0)))
+			_splash(ctx, row)
 		"earth":
 			_put(row, slot, "off_balance", lasts)
 		"rot":
@@ -911,6 +912,23 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 				_shove(row, dir, float(aw.get("shove_m", 0.0)))
 
 
+## A jet breaks on the body it strikes: whoever stands close by is soaked too, unhurt (spec G110: a group, for Storm).
+func _splash(ctx: Dictionary, row: Dictionary) -> void:
+	var far := float(school_rule("water").get("splash_m", 0.0))
+	if String(ctx.form) != "bolt" or far <= 0.0:
+		return
+	for r: Dictionary in _rows(row.pos, far):
+		if String(r.id) != String(row.id) and (r.side in ["foe", "game", "post"]) and _clear(_skin(row, r), r):
+			_drop(String(r.id), "burning")
+			_put(r, int(ctx.slot), "wet", float(ctx.lasts) * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(r.rec) else 1.0))
+
+
+## A point at the edge of one body toward another: what goes from the one to the other does not start inside it.
+static func _skin(row: Dictionary, to: Dictionary) -> Vector3:
+	var mid := _mid(row)
+	return mid + (Vector3(to.pos.x, mid.y, to.pos.z) - mid).normalized() * (float(row.r) + 0.15)
+
+
 ## A body too broad to be pushed about gives less ground.
 static func _shove(row: Dictionary, dir: Vector3, far: float) -> void:
 	var d := Vector3(dir.x, 0.0, dir.z)
@@ -921,13 +939,16 @@ static func _shove(row: Dictionary, dir: Vector3, far: float) -> void:
 
 
 ## Charge goes on to the nearest other body, once, further from a wet one; never to a friend or a neutral, and to one of the town
-## only from another of the town.
+## only from another of the town. Through a group a spell has soaked it runs from each to the next (spec G110): `chain_most` of
+## them, nearest first. (In rain it is one leap.)
 func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	var rule := school_rule(String(ctx.school))
 	if not rule.has("leap_m") or bool(ctx.get("leapt", false)):
 		return
 	ctx["leapt"] = true
 	var reach := float(rule.get("leap_wet_m" if is_wet(row) else "leap_m", 0.0))
+	if has_status(String(row.id), "wet") and _chain(ctx, row, rule) > 0:
+		return
 	var mid := _mid(row)
 	var best: Dictionary = {}
 	var bd := INF
@@ -945,6 +966,32 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	ctx.log["leapt"] = String(best.id)
 	_show("charge", "bolt", mid, _mid(best))
 	_hit(ctx, best, _mid(best) - mid, _mid(best), float(rule.get("leap_hurt", 0.0)))
+
+
+## The charge through whoever a spell has soaked. How many it took.
+func _chain(ctx: Dictionary, first: Dictionary, rule: Dictionary) -> int:
+	var from := first
+	var n := 0
+	var among := String(first.side) == "town"
+	while n < int(rule.get("chain_most", 0)):
+		var best := {}
+		var bd := INF
+		for r: Dictionary in _rows(from.pos, float(rule.get("chain_m", 0.0)), among):
+			if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"] or (among and String(r.side) == "town")) or not has_status(String(r.id), "wet"):
+				continue
+			var d := _flat(r.pos, from.pos)
+			if d < bd and _clear(_skin(from, r), r):
+				bd = d
+				best = r
+		if best.is_empty():
+			break
+		if n == 0:
+			ctx.log["leapt"] = String(best.id)
+		_show("charge", "bolt", _mid(from), _mid(best))
+		_hit(ctx, best, _mid(best) - _mid(from), _mid(best), float(rule.get("leap_hurt", 0.0)))
+		from = best
+		n += 1
+	return n
 
 
 ## Fallen bones that wait to rise, within `reach` of a sanctity or heat spell: they do not.
@@ -988,6 +1035,11 @@ func _mend(slot: int, form: String, at: Vector3, reach: float) -> void:
 		var m: Variant = bd.get("actor", null)
 		if int(bd.get("slot", -1)) == slot and is_instance_valid(m) and m is RigActor and _flat((m as RigActor).global_position, at) <= reach:
 			_mend_one(m, hp)
+
+
+## A burn of his own making (Overcast): the field tends it, and a save keeps it.
+func ember(a: RigActor, s: float, hp_per_s: float) -> void:
+	_embers.burn(a, s, hp_per_s)
 
 
 static func _mend_one(a: RigActor, hp: float) -> void:
@@ -1479,6 +1531,10 @@ func _hold(br: ValleyM9SpellBridge, w: Dictionary) -> void:
 			var gap := half + float(row.r) - d.length()
 			if _is_dead(row) and gap > 0.0:
 				row.host.call(&"nudge_target", String(row.id), (d.normalized() if d.length() > 0.01 else -n) * gap)
+				var again := "%d:%s" % [int(w.id), String(row.id)]
+				if not _ward_again.has(again):            # spec P44: he is seen to recoil, and his bar says so
+					_ward_again[again] = float(s.get("again_s", 0.0))
+					_put(row, int(br.get_ward(int(w.id)).get("caster_slot", 0)), "awed", 1.0)
 			continue
 		var off := d.dot(n)
 		var thick := float(s.get("thick_m", 0.0)) + float(row.r)

@@ -695,8 +695,12 @@ func _let_go() -> void:
 
 
 func _children(g: Dictionary, st: Dictionary, seen: bool) -> void:
-	var kids: Array = st.get("children", []) if seen and not (st.get("spouse", {}) as Dictionary).is_empty() else []
-	if children_within.size() == kids.size():
+	var hh := ValleyHousehold.of(host)
+	var w := ValleyWeave.find(host)
+	var home: bool = seen and w != null and String(hh.house(_slot()).get("lot", "")) == w.lot_id(_slot())
+	var kids: Array = (st.get("children", []) as Array).filter(func(c: Dictionary) -> bool: return hh.child_in(_slot(), c)) if home else []
+	var had := children_within.map(func(c: Dictionary) -> String: return "%s%s" % [c["key"], c["stage"]])
+	if had == kids.map(func(c: Dictionary) -> String: return "%s%s" % [ValleyHousehold.child_key(_slot(), c), hh.stage(c)]):
 		return
 	children_within.clear()
 	if _kids != null:
@@ -705,14 +709,17 @@ func _children(g: Dictionary, st: Dictionary, seen: bool) -> void:
 		var c: Dictionary = kids[i]
 		var at := _stand(g, i + 1)
 		children_within.append({"key": "family_%d_%s" % [_slot(), String(c.get("heir_id", ""))], "name": String(c.get("given_name", "")),
-			"person": int(c.get("person", 0)), "pos": at})
+			"person": int(c.get("person", 0)), "pos": at, "stage": hh.stage(c), "heir": String(c.get("heir_id", ""))})
 		if visuals and StandIns.shown():
 			if _kids == null:
 				_kids = StandIns.new()
 				_kids.name = "HomeChildren"
 				_kids.host = host
 				add_child(_kids)
-			_kids.person("child_%s" % String(c.get("heir_id", "")), {"age_band": &"child", "role": &"commoner"}, at, _yaw_to_door(g, at), &"idle_look")
+			if hh.stage(c) == "cradle":
+				_kids.prop("cradle", at, _yaw_to_door(g, at))
+			else:
+				_kids.person("child_%s" % String(c.get("heir_id", "")), {"age_band": StringName(HouseholdDay.band(hh.stage(c))), "sex": StringName(String(c.get("sex", "m"))), "role": &"commoner"}, at, _yaw_to_door(g, at), &"idle_look")
 
 
 # ------------------------------------------------------------------ the key (ValleyLife's provider "homestead")
@@ -777,6 +784,8 @@ func words_for(ref: String) -> String:
 		"go_out":
 			return word("go_out")
 	if ref.begins_with("child:"):
+		if String(_child(ref.substr(6)).get("stage", "")) == "cradle":
+			return HouseholdDay.word("look_in", {"child": String(_child(ref.substr(6)).get("name", ""))})
 		return ScreenWords.w("hamlet.demo.talk_to", {"nm": String(_child(ref.substr(6)).get("name", ""))})
 	if ref.begins_with("set:"):
 		return word("set_here", {"item": word(ref.substr(4))})
@@ -825,6 +834,9 @@ func use(ref: String) -> bool:
 		var talk := ValleyTalk.of(host)
 		if c.is_empty() or talk.is_open():
 			return false
+		if String(c["stage"]) == "cradle":
+			ValleyHousehold.of(host).look_in(_slot(), String(c["heir"]))
+			return true
 		talk.talking_key = String(c["key"])
 		return not talk.talk_to(int(c["person"])).is_empty()
 	if ref.begins_with("set:"):
@@ -933,7 +945,7 @@ func _chest_rows(slot: int) -> Array:
 		if int(lies.get(id, 0)) > 0:
 			out.append({"id": "take:" + id, "text": ValleyHomes.word("take_good", {"good": ValleyHomesLife.good_word(id)}), "enabled": true, "hint": word("chest_lies_hint", {"n": int(lies[id])})})
 	for it: ItemModel in chest_items(slot):
-		out.append({"id": "take_item:%d" % it.item_id, "text": ValleyHomes.word("take_item", {"item": it.display_name}), "enabled": true, "hint": ""})
+		out.append({"id": "take_item:%d" % it.item_id, "text": ValleyHomes.word("take_item", {"item": GearCatalog.plain(it)}), "enabled": true, "hint": ""})
 	var worn: Array = (led.slot_state(slot).get("equipment", {}) as Dictionary).values()
 	for it2: ItemModel in led.list_items(slot):
 		if not led.is_away(slot, it2.item_id) and not it2.item_id in worn:
@@ -954,7 +966,7 @@ func chest_move(slot: int, id: String) -> Dictionary:
 	var named := ""
 	if id.begins_with("put_item:") or id.begins_with("take_item:"):
 		var it := b.item_ledger.get_item(slot, int(what))
-		named = it.display_name if it != null else ""
+		named = GearCatalog.plain(it) if it != null else ""
 		r = b.stash_put_item(slot, BOOK_ID, int(what)) if put else b.stash_take_item(slot, BOOK_ID, int(what))
 	else:
 		var n := 1
@@ -1034,7 +1046,7 @@ func _chest_line(slot: int) -> String:
 	for k: Variant in ks:
 		parts.append(VoiceWords.money(int(lies[k])) if String(k) == PropertyDeeds.STASH_COIN_ID else "%d %s" % [int(lies[k]), ValleyHomesLife.good_word(String(k))])
 	for it: ItemModel in chest_items(slot):
-		parts.append(it.display_name)
+		parts.append(GearCatalog.plain(it))
 	return ", ".join(parts) if not parts.is_empty() else word("chest_empty")
 
 

@@ -66,7 +66,9 @@
   "per_danger": 1.2,
   "per_level": 0.08,
   "skill_full": 40.0,
-  "bands": [0.45, 0.9, 1.5, 2.6],
+  "bands": [0.45, 0.9, 1.1, 1.47],
+  "signs_doc": "The mouth says three rows: the danger, one sign, the size (prompt_reading). From this band on the sign is the one that warns; under it the sign is of who lives there, and gives way to a word about his food when he has none at hand.",
+  "signs_from": 2,
   "size_bands": [{"levels": 1, "rooms": 6}, {"levels": 1, "rooms": 99}, {"levels": 3, "rooms": 999}, {"levels": 99, "rooms": 9999}]
  },
  "defeat": {

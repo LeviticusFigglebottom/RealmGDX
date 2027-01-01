@@ -1943,6 +1943,7 @@
    ]
   }
  },
+ "plan": {"seat": "castle", "road": "inns", "over_river": ["foreign", "craft", "games", "stores", "inns", "garrison", "poor"], "compounds": [["castle", "castle"], ["palace_court", "noble"], ["cloister", "temple"]], "never_edge": ["noble", "palace", "docks"], "first_out": "smithy"},
  "by_wealth": {
   "doc": "which of a size's `some` come first, by wealth 0 to 3",
   "0": [

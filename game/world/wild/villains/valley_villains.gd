@@ -122,6 +122,7 @@ func sync(lv: Node) -> int:
 		if r.noted != _surfaced_noted or r.posted.is_empty():
 			_surface(lv, r, cur_day)
 			_surfaced_noted = r.noted
+			_mind_bounties(lv, r)
 		return 0
 	var snap := snapshot(s)
 	if snap.is_empty():
@@ -136,6 +137,7 @@ func sync(lv: Node) -> int:
 	_synced_events = int(ch.call(&"event_count"))
 	_surface(lv, r, int(snap["day"]))
 	_surfaced_noted = r.noted
+	_mind_bounties(lv, r)
 	return n
 
 var _names_home := ""
@@ -518,6 +520,12 @@ func card_spec(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	var spot := String(_ctx.get("spot", ""))
 	var vid := String(_ctx.get("vid", ""))
+	if spot == "board" and _owing(lv, r) != "":               # first what they owe him
+		vid = _owing(lv, r)
+		_ctx["vid"] = vid
+		var oa := args_of(lv, r, vid).merged({"cost": VillainRoll.BOUNTY_CP})
+		return {"title": VillainRoll.word("board.title"), "subtitle": VillainRoll.word("board.subtitle", {"home": _names_home}), "body": VillainRoll.word("board.claim_body", oa),
+			"choices": [_choice("board:claim", VillainRoll.word("board.claim", oa), VillainRoll.word("board.claim_hint", oa)), _choice("close", VillainRoll.word("board.leave"))]}
 	if spot == "board":
 		var ids := _board_ids(r)
 		if ids.is_empty():
@@ -556,7 +564,10 @@ func card_spec(lv: Node) -> Dictionary:
 					VillainRoll.word("board.expose_hint", a), has_ev))
 				var ba := a.duplicate()
 				ba["cost"] = VillainRoll.BOUNTY_CP
-				choices.append(_choice("board:bounty", VillainRoll.word("board.bounty", ba), VillainRoll.word("board.bounty_hint", ba)))
+				if open_bounty(lv, vid).is_empty():
+					choices.append(_choice("board:bounty", VillainRoll.word("board.bounty", ba), VillainRoll.word("board.bounty_hint", ba)))
+				else:
+					body += " " + VillainRoll.word("board.taken", ba)
 			if _board_ids(r).size() > 1:
 				choices.append(_choice("board:next", VillainRoll.word("board.next")))
 			choices.append(_choice("close", VillainRoll.word("board.leave")))
@@ -695,13 +706,21 @@ func choose(lv: Node, id: String) -> Dictionary:
 		"board:bounty":
 			res.merge(r.act(slot, vid, "bounty"), true)
 			_pin(lv, vid)
+			_take_bounty(lv, r, vid)
 			res["text"] = VillainRoll.word("board.bounty_hint", a.merged({"cost": VillainRoll.BOUNTY_CP}))
+		"board:claim":
+			if not owed(r, slot, vid) or open_bounty(lv, vid).is_empty():
+				return {"ok": false, "why": "bad_choice", "spot": spot, "text": ""}
+			_purse_move(lv, VillainRoll.BOUNTY_CP)
+			res["text"] = VillainRoll.word("board.claim_result", a.merged({"cost": VillainRoll.BOUNTY_CP}))
+			_settle_bounty(lv, vid, String(res["text"]))
 		"board:handover":
 			res.merge(r.act(slot, vid, "handover"), true)
 			if bool(res["ok"]):
 				_purse_move(lv, VillainRoll.BOUNTY_CP)
 				_deed(lv, DK_ACCUSE, person)
 				res["text"] = VillainRoll.word("notices.fallen", a)
+				_settle_bounty(lv, vid, VillainRoll.word("board.hand_result", a.merged({"cost": VillainRoll.BOUNTY_CP})))
 		"board:ransom":
 			res.merge(r.act(slot, vid, "ransom"), true)
 			if bool(res["ok"]):
@@ -873,6 +892,91 @@ func _pin(lv: Node, vid: String) -> void:
 	(surf as Object).call(&"flush")
 
 
+# ------------------------------------------------------------------ a bounty taken up is a goal like any other
+
+const BOUNTY_TASK := "bounty:villain:"
+
+
+static func bounty_task(vid: String) -> String:
+	return BOUNTY_TASK + vid
+
+
+## Its open entry in the journal ({} when he never took it up, or it is settled).
+static func open_bounty(lv: Node, vid: String) -> Dictionary:
+	var ql := (lv.get(&"session") as Object).get(&"quest_log") as PlayerQuestLog
+	var e: Dictionary = ql.accepted_entry(int(lv.get(&"local_slot")), bounty_task(vid)) if ql != null else {}
+	return e if String(e.get("status", "")) == "active" else {}
+
+
+## The watch's word stands in the journal: whom, for whom, why, what it pays. It had stood nowhere but on the map.
+func _take_bounty(lv: Node, r: VillainRoll, vid: String) -> void:
+	var s: Object = lv.get(&"session")
+	var ql := s.get(&"quest_log") as PlayerQuestLog
+	var slot := int(lv.get(&"local_slot"))
+	var qid := bounty_task(vid)
+	if ql == null or not ql.accepted_entry(slot, qid).is_empty():
+		return
+	var a := args_of(lv, r, vid).merged({"cost": VillainRoll.BOUNTY_CP})
+	var aim := VillainRoll.word("board.task_aim", a)
+	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "bounty", "settlement_id": int(s.get(&"active_settlement_id")), "settlement_name": _names_home,
+		"player_linked": true, "surfaces": {"title": VillainRoll.word("board.task_title", a), "objective": aim, "journal_full": VillainRoll.word("board.body", a)}, "clock": {"clock_kind": "none"}}, int(s.get(&"chronicle").call(&"get_tick")))
+	ql.set_task(slot, qid, {"aim": aim, "who": VillainRoll.word("board.task_who", a), "why": VillainRoll.word("board.body", a), "scale": PlayerQuestLog.SCALE_TOWN,
+		"if_late": VillainRoll.word("board.task_late", a), "gain": VillainRoll.word("board.task_gain", a), "loss": VillainRoll.word("board.task_loss", a)})
+	ql.pin_quest(slot, qid)
+
+
+## What became of them since: his own doing leads to the watch and its money, anybody else's ends it, and he is told.
+func _mind_bounties(lv: Node, r: VillainRoll) -> void:
+	var s: Object = lv.get(&"session")
+	var ql := s.get(&"quest_log") as PlayerQuestLog
+	var slot := int(lv.get(&"local_slot"))
+	if ql == null:
+		return
+	for vid: String in (r.bounties(slot) as Array):
+		if not r.villains.has(vid):
+			continue
+		var v: Dictionary = r.villains[vid]
+		if r.is_active(vid):
+			_take_bounty(lv, r, vid)                      # (taken before the journal knew of it)
+		if open_bounty(lv, vid).is_empty():
+			continue
+		var a := args_of(lv, r, vid).merged({"cost": VillainRoll.BOUNTY_CP})
+		var key := "board.task_aim"
+		if r.captive(slot) == vid:
+			key = "board.task_hand"
+		elif owed(r, slot, vid):
+			key = "board.task_claim"
+		elif not r.is_active(vid) and String(v.get("state", "")) != "captured":
+			ql.mark_moot(slot, bounty_task(vid), int(s.get(&"chronicle").call(&"get_tick")), "", VillainRoll.word("board.task_over", a))
+			continue
+		var aim := VillainRoll.word(key, a)
+		if String((open_bounty(lv, vid).get("task", {}) as Dictionary).get("aim", "")) != aim:
+			ql.set_objective(slot, bounty_task(vid), aim)
+			ql.set_task(slot, bounty_task(vid), {"aim": aim})
+
+
+## Is there money waiting for him at the wanted post: dead by his hand, and not yet paid?
+static func owed(r: VillainRoll, slot: int, vid: String) -> bool:
+	var v: Dictionary = r.villains.get(vid, {})
+	return String(v.get("state", "")) == "slain" and int(v.get("by_slot", -1)) == slot
+
+
+func _owing(lv: Node, r: VillainRoll) -> String:
+	var slot := int(lv.get(&"local_slot"))
+	for vid: String in r.bounties(slot):
+		if owed(r, slot, vid) and not open_bounty(lv, vid).is_empty():
+			return vid
+	return ""
+
+
+func _settle_bounty(lv: Node, vid: String, note: String) -> void:
+	var s: Object = lv.get(&"session")
+	var ql := s.get(&"quest_log") as PlayerQuestLog
+	var slot := int(lv.get(&"local_slot"))
+	if ql != null and not open_bounty(lv, vid).is_empty():
+		ql.complete_quest(slot, bounty_task(vid), int(s.get(&"chronicle").call(&"get_tick")), note, [], true, slot)
+
+
 # ------------------------------------------------------------------ the fight at the lair
 
 func fight_id() -> String:
@@ -941,7 +1045,7 @@ func on_chief_slain(lv: Node) -> Dictionary:
 	var res: Dictionary = {}
 	var qd: Object = s.get(&"quest_director")
 	if qd != null:
-		res = qd.call(&"deed_kill_bandit_captain", s.get(&"chronicle"), slot, int(s.get(&"active_settlement_id")), person, s.get(&"quest_log"))
+		res = qd.call(&"deed_kill_bandit_captain", s.get(&"chronicle"), slot, int(s.get(&"active_settlement_id")), person, s.get(&"quest_log"), true)
 	deeds_sent.append({"kind": 1, "subkind": 5, "target": person, "ok": bool(res.get("ok", false))})
 	r.act(slot, vid, "slain")
 	last_result = {"ok": true, "spot": "lair", "choice": "slain", "deed": res, "text": VillainRoll.word("notices.slain", args_of(lv, r, vid).merged({"by": VillainRoll.word("notices.by_you")}))}

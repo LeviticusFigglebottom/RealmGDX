@@ -13,6 +13,9 @@ extends SceneTree
 ##        planted: with a page open nobody calls
 ##   TS9  the Flagon's room: the same scene, by the key, with the mouse on Leave
 ##   TS11 somebody a story has put into the Flagon's room: named by the key, his scene, his last word, a portrait
+##   TS12 who walks by, or is on the stair, is called and let pass; who stands before her has the talk; planted: torn from his way
+##   TS13 two stories want him through the same person: one is heard in a visit, the other when he comes again; planted: both at once
+##   TS14 "later" ends the scene also when its story does nothing for it: the next talk is the usual one; planted: the same page for good
 ##   TS10 a guard's arrest goes before any scene
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_scenes.gd
 
@@ -89,6 +92,12 @@ func _run() -> void:
 	_rules()
 	await _mute()
 	_saves()
+	_passing()
+	_one_a_visit()
+	_put_off_for_good()
+	if OS.get_cmdline_user_args().has("part=words"):
+		quit(1 if _failed > 0 else 0)
+		return
 	await _played()
 	print("TALK SCENES: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -216,6 +225,120 @@ func _saves() -> void:
 		and bool(odd_ok["ok"]) and odd.running(0, MARTA) == "", "the same page after a load; {} is an empty book; a node that is gone does not run", [ok, old, broken, odd_ok])
 
 
+class Passer extends RefCounted:
+	var at := Vector3.ZERO
+	var fwd := Vector3.FORWARD
+	var opened := 0
+
+	func first_hero() -> Dictionary:
+		return {"pos": at, "fwd": fwd}
+
+	func first_folk() -> Array:
+		return [{"key": "caller", "name": "Edda", "pos": Vector3(0.5, 0.0, -6.0)}]
+
+	func first_sees(_p: Vector3) -> bool:
+		return true
+
+	func first_call(_who: Dictionary, _text: String) -> void:
+		pass
+
+	func first_open(_who: Dictionary) -> void:
+		opened += 1
+
+
+## TS12. [opened while he walks by her, while he stands on the stair beside her, when he stands before her]
+func _passing() -> void:
+	var ts := TalkScenes.new()
+	var o := Owner.new()
+	ts.own("example", o)
+	ts.add_doc(_doc([{"id": "e", "say": "I'll come.", "ends": true}], {"id": "call", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"], "speaks_first": {"how": "calls_then_opens"}}))
+	(ts._docs["call"]["nodes"]["start"] as Dictionary)["says"] = ["You there! Come and hear this."]
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkFirst.planted_in_passing = planted
+		for how: String in ["walks", "stair", "stands"]:
+			var first := TalkFirst.new()
+			var h := Passer.new()
+			h.at = Vector3(0.0, 1.1 if how == "stair" else 0.0, -2.0 if how == "walks" else -4.5)
+			for i in 200:
+				first.tick(ts, 0, h, 0.02)
+				if how == "walks" and i > 60:
+					h.at.z -= 1.4 * 0.02
+			got.append(h.opened > 0)
+	TalkFirst.planted_in_passing = false
+	_ok("TS12", got == [false, false, true, true, true, true], "called in passing or on the stair he is let go his way; standing before her the talk opens; planted: torn from his way", got)
+
+
+## TS14. [the scene is over, it does not open again, one with a word why he cannot goes on]
+func _put_off_for_good() -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkScenes.planted_one_after_another = planted
+		var ts := TalkScenes.new()
+		var o := Mum.new()
+		ts.own("example", o)
+		ts.add_doc(_doc([{"id": "later", "say": "Another time.", "do": "later", "ends": true}], {"id": "s", "who": "caller", "owner": "example", "starts_when": ["due"]}))
+		ts.open(0, "caller", 5, 1, "Edda")
+		var over := bool(ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later").get("scene_over", false))
+		got.append([over, ts.open(0, "caller", 5, 1, "Edda").is_empty()])
+	TalkScenes.planted_one_after_another = false
+	_ok("TS14", got == [[true, true], [false, false]], "put off, it is over, and the next talk is the usual one; planted: the same page again", got)
+
+
+class Mum extends RefCounted:
+	func talk_fact(_slot: int, _name: StringName, _key: String) -> Variant:
+		return true
+	func talk_act(_slot: int, _name: StringName, _key: String) -> Dictionary:
+		return {"ok": false}
+
+
+## TS13. [the matter she would call him over for, over with no other on its heels, silent while he stays, the row he picks himself opens,
+## the other when he has been away]
+func _one_a_visit() -> void:
+	var got: Array = []
+	var line: Array = []
+	for planted: bool in [false, true]:
+		TalkScenes.planted_one_after_another = planted
+		var ts := TalkScenes.new()
+		var o := Owner.new()
+		var later := [{"id": "later", "say": "Another time.", "ends": true}]
+		ts.own("example", o)
+		ts.own("past", o)
+		ts.add_doc(_doc(later, {"id": "a_past", "who": "caller", "owner": "past", "starts_when": ["asked_for_help"]}))
+		ts.add_doc(_doc(later, {"id": "b_call", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"], "speaks_first": {"how": "calls"}}))
+		ts.add_doc(_doc(later, {"id": "c_kept", "who": "caller", "owner": "past"}))
+		var first := TalkFirst.new()
+		var h := Passer.new()
+		h.at = Vector3(0.0, 0.0, -4.5)
+		for i in 60:
+			first.tick(ts, 0, h, 0.02)
+		var one := ts.open(0, "caller", 5, 1, "Edda")
+		first.opened("caller", Vector3(0.5, 0.0, -6.0))
+		ts.begin(0, "a_past")                       # (its owner has just begun it as well: it stands ready behind this one)
+		var over := ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later")
+		var quiet := not ts.speaks(0, "caller") and ts.open(0, "caller", 5, 1, "Edda").is_empty()
+		ts.keep_row(0, "caller", "k", "You wanted something of me.", "c_kept", "start")
+		var picked := String(ts.choose(0, "caller", 5, 1, "Edda", "scene:keep:k").get("scene", "")) if not planted else "c_kept"
+		if not planted:
+			ts.finish(0, "c_kept")
+		ts.drop_row(0, "k")
+		if not planted:                             # the opening line comes up while the other matter has just been heard: it does not wait
+			var lead := Owner.new()
+			lead.facts["leads"] = true
+			ts.own("line", lead)
+			ts.add_doc(_doc(later, {"id": "z_line", "who": "caller", "owner": "line", "starts_when": ["asked_for_help"]}))
+			line = [String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))]
+			ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later")
+			line.append(ts.speaks(0, "caller"))
+		h.at = Vector3(0.0, 0.0, 30.0)
+		for i in 60:
+			first.tick(ts, 0, h, 0.02)
+		got.append([String(one.get("scene", "")), bool(over.get("scene_over", false)), quiet, picked, String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))])
+	TalkScenes.planted_one_after_another = false
+	_ok("TS13", line == ["z_line", false], "the opening line never waits for another story, and the other waits for it", line)
+	_ok("TS13", got == [["b_call", true, true, "c_kept", "a_past"], ["b_call", false, false, "c_kept", "b_call"]], "one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other", got)
+
+
 # ------------------------------------------------------------------ in the game
 
 func _stand(v: LivingValley, at: Vector3, m: float, face := true) -> bool:
@@ -273,10 +396,13 @@ func _escape(vp: Viewport) -> void:
 	await _frames(3)
 
 
-func _played() -> void:
+## A journey with these rooms; its valley stands, he has arrived, and Marta's own story is over.
+func _journey(rooms: int, tag: String) -> RealmLauncher:
 	var tmp := OS.get_user_data_dir().path_join("talk_scenes")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	var la := FD.make_launcher(self, tmp, "ts")
+	FD.rooms = rooms
+	var la := FD.make_launcher(self, tmp, tag)
+	FlagonDoor.one_verb = true
 	await _frames(3)
 	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
@@ -285,7 +411,7 @@ func _played() -> void:
 	var until := Time.get_ticks_msec() + 60000       # while the loading card is up it takes every key: on a slow machine also the Escape
 	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
 		await process_frame
-	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived", "")
+	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived (%s)" % tag, "")
 	var ori := ValleyOrientation.of(v)
 	if ori.line().offer_pending(0):
 		ori.choose("begin")
@@ -296,6 +422,12 @@ func _played() -> void:
 	await _frames(20)
 	(ori.get(&"_pops") as Array).clear()          # the card that tells of the refusal would take the first Escape
 	ori.call(&"_close_road_choice")
+	return la
+
+
+func _played() -> void:
+	var la := await _journey(RoomsSwitch.NEW_JOURNEYS, "ts")      # the scenes are played where a player has them
+	var v := la.active_world as LivingValley
 	var ts := TalkScenes.of(v.session)
 	var o := Owner.new()
 	o.facts["asked_for_help"] = false
@@ -344,7 +476,7 @@ func _played() -> void:
 	talk.talk_to(npc)
 	talk.choose("scene:row:yes")
 	r = talk.last_response
-	_ok("TS6", _said(r).contains("Bless you") and _ids(r).has("farewell") and _ids(r).size() <= 3 and not _ids(r).has("topic:rumours") and talk.is_open(), "after the end: her last word and goodbye, and no small talk", r)
+	_ok("TS6", _said(r).contains("Bless you") and _ids(r).size() <= TalkMenu.MOST and _ids(r).back() == "farewell" and not _ids(r).any(func(i: String) -> bool: return i.begins_with("topic:") or i.begins_with("menu:")) and talk.is_open(), "after the end: her last word, what the scene still had to sell, goodbye, and no small talk", r)
 	talk.close()
 
 	# TS10
@@ -406,6 +538,16 @@ func _played() -> void:
 	_ok("TS8", not talk.is_open() and v.interact_prompt().contains("Talk to"), "left: it does not open again by itself in this visit", v.interact_prompt())
 	ts.remove_person(0, "caller")
 	body.queue_free()
+	la.queue_free()
+	await _frames(4)
+	# TS9 and TS11 are about the Flagon's room behind its door: only journeys begun before have it.
+	la = await _journey(RoomsSwitch.OLD, "ts_old")
+	v = la.active_world as LivingValley
+	ts = TalkScenes.of(v.session)
+	o = Owner.new()
+	o.facts["asked_for_help"] = true
+	ts.own("example", o)
+	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))      # a bed is let in the evening
 	await _inn(la, v, ts, o)
 	la.queue_free()
 	await _frames(4)
@@ -452,7 +594,7 @@ func _inn(la: RealmLauncher, v: LivingValley, ts: TalkScenes, o: Owner) -> void:
 	inn.panel.choice_selected.emit(marta, "scene:row:yes")
 	await _frames(3)
 	var usual := _ids({"menu": inn.panel._menu})
-	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.size() <= 3 and not usual.has("yes"), "the mouse leaves; after the end: a bed and a goodbye", [left, _under, usual])
+	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.size() <= TalkMenu.MOST and not usual.has("yes"), "the mouse leaves; after the end: her usual menu, the bed in it", [left, _under, usual])
 	inn.panel.close()
 	await _wilkin(inn, ts)
 	# she calls across her own room

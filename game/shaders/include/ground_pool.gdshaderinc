@@ -6,7 +6,7 @@ uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white
 uniform sampler2DArray cover_map : filter_nearest, repeat_disable;   // the shown blocks' covers, 4 x 4 bytes a metre; shown_map.g = layer + 1
 uniform vec3 shown_rect = vec3(0.0, 0.0, 128.0);                                     // origin x, origin z, metres a texel
 
-const int DRAINED_N = 8;
+const int DRAINED_N = 16;
 uniform vec4 drained[DRAINED_N];      // the towns whose people have drained their ground: x, z, how far; 0 = none (RegionDesign.drained)
 
 const float POOL_AT = 0.60;           // the hollow's lowness from which water stands in it
@@ -52,9 +52,10 @@ float pool_low(vec2 xz, float damp, float steep, float px) {
 	low -= mix(0.18, 0.0, smoothstep(0.30, 0.95, damp));
 	low -= low > 0.48 ? 0.5 * by_a_way(xz, px) : 0.0;
 	for (int k = 0; k < DRAINED_N; k++) {
-		if (drained[k].z > 0.0) {
-			low -= 0.6 * (1.0 - smoothstep(drained[k].z - 16.0, drained[k].z, distance(xz, drained[k].xy)));
+		if (drained[k].z <= 0.0) {
+			break;       // they stand at the front
 		}
+		low -= 0.6 * (1.0 - smoothstep(drained[k].z - 16.0, drained[k].z, distance(xz, drained[k].xy)));
 	}
 	return low;
 }

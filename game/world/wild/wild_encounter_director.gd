@@ -44,10 +44,11 @@ static func doc() -> Dictionary:
 	if _doc_cache.is_empty():
 		var d: Variant = DataRoot.load_json(DOC_PATH)
 		_doc_cache = d if d is Dictionary else {}
-		var own := WildEvening.doc()                  # each world's own meeting: same shape, no weight (WildEvening draws it)
-		for part: String in ["kinds", "looks"]:
-			if _doc_cache.get(part) is Dictionary:
-				(_doc_cache[part] as Dictionary).merge(own.get(part, {}) as Dictionary)
+		# Each world's own meeting (WildEvening draws it) and those the weather makes (ValleyWayMeets offers them): same shape, no weight.
+		for own: Dictionary in [WildEvening.doc(), RoadWeather.doc()]:
+			for part: String in ["kinds", "looks"]:
+				if _doc_cache.get(part) is Dictionary:
+					(_doc_cache[part] as Dictionary).merge(own.get(part, {}) as Dictionary)
 	return _doc_cache
 
 

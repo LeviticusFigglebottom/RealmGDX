@@ -1,0 +1,9 @@
+{"rows": [
+  {"when": "site.locked", "at_m": 1.5, "beside": ["music"], "music": "dungeon", "why": "his hand on a lock, under ground"},
+  {"when": "site.opens", "at_m": 4, "beside": ["music"], "music": "dungeon", "why": "a way that lets go, near him"},
+  {"when": "trap.bell", "at_m": 10, "beside": ["music"], "music": "dungeon", "why": "the wire's bell must be noticed"},
+  {"when": "shove.board", "at_m": 1.5, "beside": ["music", "rain"], "why": "his own shield"},
+  {"when": "earth.bites", "at_m": 2, "beside": ["music", "rain"], "why": "his own blow in the ground"},
+  {"when": "body.kneels", "at_m": 4, "beside": ["music", "rain"], "why": "a man yields before him"},
+  {"when": "hand.takes", "at_m": 1, "beside": ["music"], "why": "at his own breast"}
+]}

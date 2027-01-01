@@ -171,7 +171,7 @@ func _place() -> void:
 	for c: Control in kids:
 		var need := words_px(c)
 		if _wraps(c):
-			need = maxf(c.get_combined_minimum_size().x, need / WRAP_LINES)
+			need = maxf(c.get_combined_minimum_size().x, need / (1.0 if c is Button else WRAP_LINES))      # (a button goes to a line of its own before it breaks its words)
 		words.append(minf(need, size.x))
 		least.append(c.get_combined_minimum_size().x)
 		widest = maxf(widest, words[words.size() - 1])

@@ -62,6 +62,8 @@ const THING_SIZES := {
 	&"conduit_house": Vector3i(88, 104, 92), &"arcade": Vector3i(160, 78, 64), &"weigh_beam": Vector3i(84, 72, 56), &"guild_boards": Vector3i(124, 76, 44),      # theme-lint: ok, ids of forms
 	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
 	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
+	&"great_round": Vector3i(88, 300, 88), &"great_round_high": Vector3i(108, 470, 108), &"great_square": Vector3i(88, 300, 88), &"great_square_high": Vector3i(108, 470, 108), &"great_dark": Vector3i(88, 300, 88), &"great_dark_high": Vector3i(108, 470, 108),
+	&"great_pale": Vector3i(88, 300, 88), &"great_pale_high": Vector3i(108, 470, 108), &"great_stave": Vector3i(88, 300, 88), &"great_stave_high": Vector3i(108, 470, 108), &"great_slim": Vector3i(88, 300, 88), &"great_slim_high": Vector3i(108, 470, 108),      # theme-lint: ok, ids of forms (GreatTowers)
 }
 
 const STREETS := "res://world/structures/street_houses.gd"      # what stands wall to wall in a town: the same strokes again
@@ -69,6 +71,7 @@ const STREETS := "res://world/structures/street_houses.gd"      # what stands wa
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
 const THINGS := "res://world/structures/quarter_things.gd"      # what is worked at in a quarter: the same strokes again
+const TOWERS := "res://world/structures/great_towers.gd"      # the tower of a castle, by people and rank
 const COMMONS := "res://world/structures/common_things.gd"      # what stands on a village's and a town's common ground
 
 ## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
@@ -115,6 +118,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		f = (load(COMMONS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(STREETS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(TOWERS) as GDScript).new() as CultureForms
 	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx, told)
 
 

@@ -37,12 +37,13 @@ static func move(vp: Viewport, at: Vector2, mask := 0) -> void:
 static var _last := {}            # the last place the engine was told, by viewport
 
 
-static func button(vp: Viewport, at: Vector2, down: bool, which := MOUSE_BUTTON_LEFT) -> void:
+static func button(vp: Viewport, at: Vector2, down: bool, which := MOUSE_BUTTON_LEFT, shift := false) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = which
 	e.position = at
 	e.global_position = at
 	e.pressed = down
+	e.shift_pressed = shift
 	e.factor = 1.0
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down and which == MOUSE_BUTTON_LEFT else 0
 	vp.push_input(e, true)
@@ -281,7 +282,7 @@ static func key_only(root: Control) -> Array[String]:
 
 
 ## One whole click on `c`, the wheel turned to it first. "" when it was made, else why it could not be.
-static func click(vp: Viewport, c: Control) -> String:
+static func click(vp: Viewport, c: Control, shift := false) -> String:
 	if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
 		return "not there"
 	if c is BaseButton and (c as BaseButton).disabled:
@@ -297,9 +298,9 @@ static func click(vp: Viewport, c: Control) -> String:
 	var h := await hold_of(c, vp)
 	if String(h["why"]) != "":
 		return String(h["why"])
-	button(vp, h["at"], true)
+	button(vp, h["at"], true, MOUSE_BUTTON_LEFT, shift)
 	await _frames(vp)
-	button(vp, h["at"], false)
+	button(vp, h["at"], false, MOUSE_BUTTON_LEFT, shift)
 	_at[vp.get_instance_id()] = h["at"]
 	await _frames(vp, 2)
 	return ""

@@ -28,6 +28,9 @@ class Chron extends RefCounted:
 	func get_tick() -> int:
 		return tick
 
+	func players() -> Array:
+		return []
+
 	func event_count() -> int:
 		return events.size()
 

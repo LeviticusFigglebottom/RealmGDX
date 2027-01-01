@@ -8,6 +8,8 @@ extends SceneTree
 ##   HG6  the next day everything is as before
 ##   HG7  no price struck, with or without a trader's perks, lets him buy and sell on the spot for a gain
 ##   HG8  planted: a deal nobody keeps is caught by HG2's check
+##   HG9  in the walked valley one deal of a thing and three goods passes whole, at the sum named (CounterDeal; HARNESS: the call
+##        itself, until INTERFACE's window makes it; the planted half is test_counter_deal CD7's)
 ##   godot --headless --path game --script res://tests/w_travel/test_w_haggle_live.gd   (exit 0 = all pass)
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
@@ -128,6 +130,32 @@ func _no_loop() -> void:
 	_ok("HG7", bad.is_empty(), "no struck price can be bought at and sold at on the spot for a gain", str(bad.slice(0, 4)))
 
 
+## Grain sold, two goods and a thing bought: {whole, ...}.
+func _one_deal() -> Dictionary:
+	var s: ValleySession = p.v.session
+	var sf := _sf()
+	var slot: int = p.v.local_slot
+	s.purse.reconcile(slot)
+	sf.credit_coin(slot, 2000)
+	sf.credit_goods(slot, &"grain", 24)
+	s.purse.adopt(slot)
+	sf.market["merchant_coin"] = 2000
+	for g: StringName in [&"cloth", &"timber"]:
+		sf.market["stock"][g] = int(sf.market["stock"].get(g, 0)) + 400
+	var n := {&"cloth": 30, &"timber": 30}
+	var shop := ItemTrade.open(s, slot, "market")
+	var thing: ItemModel = shop.stock[0]
+	for it: ItemModel in shop.stock:
+		thing = it if shop.ask(it) < shop.ask(thing) else thing
+	var had := [sf.goods_of(slot, &"grain"), sf.goods_of(slot, &"cloth"), sf.goods_of(slot, &"timber"), sf.coin_of(slot)]
+	var give: Array[int] = []
+	var take: Array[ItemModel] = [thing]
+	var r := CounterDeal.at(s, slot, shop).strike(give, take, {&"grain": 24}, n)
+	var has := [sf.goods_of(slot, &"grain"), sf.goods_of(slot, &"cloth"), sf.goods_of(slot, &"timber"), sf.coin_of(slot)]
+	return {"whole": bool(r["ok"]) and has == [int(had[0]) - 24, int(had[1]) + int(n[&"cloth"]), int(had[2]) + int(n[&"timber"]), int(had[3]) + int(r["net_cp"])],
+		"had": had, "has": has, "net": r["net_cp"], "error": r["error"], "stock": [sf.market["stock"].get(&"cloth"), sf.market["stock"].get(&"timber")]}
+
+
 func _run() -> void:
 	_model()
 	p = QP.new(self, "haggle")
@@ -193,5 +221,8 @@ func _run() -> void:
 	await p.frames(60)
 	var third := await _at_stall()
 	_ok("HG6", third and is_equal_approx(_share(_ware()), 1.0) and bool(_row("haggle").get("on", false)), "the next day everything is as before", "%.2f" % _share(_ware()))
+	await p.close_all()
+	var whole := _one_deal()
+	_ok("HG9", bool(whole.whole), "one deal of a thing and three goods passes whole in the valley", str(whole))
 	print("W_HAGGLE: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)

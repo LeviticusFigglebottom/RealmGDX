@@ -644,7 +644,7 @@ for rel in ("monsters/archetypes.json", "monsters/species.json"):
 species = set((DATA.get("monsters/species.json") or {}).get("species", {}))
 spawned = {r.get("species") for r in (DATA.get("monsters/spawn_rows.json") or {}).get("rows", [])}
 for rel, o in DATA.items():
-    if rel.startswith("biomes/") and isinstance(o, dict):
+    if rel.startswith(("biomes/", "world/region_biomes/")) and isinstance(o, dict):
         spawned |= {r.get("species") for r in o.get("monsters", []) if isinstance(r, dict)}
 # one that a place laid out by hand fields by name (`fielded_by: "dungeons"`): it has to stand in that place's own roster
 HAND_DIR = os.path.join(ROOT, "game", "scenes", "dungeon")

@@ -82,7 +82,7 @@ func _run() -> void:
 				var own := ""
 				for l: Dictionary in r.get("lines", []):
 					var text := String(l.get("text", ""))
-					if String(l.get("kind", "")) == "place":
+					if String(l.get("kind", "")) == "place" or (bool(r.get("grave", false)) and String(l.get("kind", "")) == "deed"):      # (the matter that weighs on them: theirs, and said alone)
 						own = text
 					elif String(l.get("kind", "")) in ["greet", "remember"]:
 						if greets.has(text):
@@ -96,6 +96,12 @@ func _run() -> void:
 					if a.age == "child" and String(l.get("kind", "")) in ["town", "news"]:
 						grown.append(text)
 				talk.close()
+				var why := _weighs(r.get("lines", []), "s%d" % int(rec["settlement_id"])) if own == "" else ""
+				if why != "":                                   # said alone, and true here at this moment: nothing else lets anybody off
+					print("  %s | day %d | %s speaks of the %s instead" % [rec["name"], day, a.name, why])
+					continue
+				if own == "":
+					print("  %s | day %d | %s has no word of their own: %s" % [rec["name"], day, a.name, str(r.get("lines", [])).left(300)])
 				if own == "" or said.has(own) or String(before.get(a.key, "")) == own:
 					twice.append("%s day %d: %s: %s" % [rec["name"], day, a.name, own])
 				said[own] = true
@@ -187,6 +193,19 @@ func _at_door(rec: Dictionary, tw: SettlementCrowd.Town) -> String:
 	return "ok"
 
 
+## What may be said in the place of a word of their own, and only while it is so: a fire, plague or war here now, the ruler's fall. Else "".
+func _weighs(lines: Array, sid: String) -> String:
+	var now: Array = (ValleyLife.of(c.v).provider("townlife") as TownLife).crises_at(c.v, sid)
+	for l: Dictionary in lines:
+		if bool(l.get("trouble", false)):
+			for k: String in ["fire", "plague", "war", "siege"]:
+				if k in now:
+					return k
+		if l.has("fate") and TownFates.of(c.v.session).any(func(f: Dictionary) -> bool: return int(f["event"]) == int(l["fate"])):
+			return "ruler's fall"
+	return ""
+
+
 ## Buys one thing at a kept stall of the place, by E and the card's button. (STAGED: the purse.)
 func _buy(rec: Dictionary, tw: SettlementCrowd.Town) -> Array:
 	c.v.session.surfaces.pack_adjust(c.v.local_slot, 200, 0) if c.v.session.surfaces.has_method(&"pack_adjust") else c.v.session.deeds._pack_adjust(c.v.local_slot, 200, 0, "", "")
@@ -196,13 +215,14 @@ func _buy(rec: Dictionary, tw: SettlementCrowd.Town) -> Array:
 			continue
 		await c.walk_and_press(pt["pos"], 1.0)
 		for id: String in c.D.card_ids():
-			if id.begins_with("buy:") and svc.is_card_open():
-				var who := String(svc._card_ctx["pt"].get("seller", ""))
+			if id.begins_with("buy:") and c.D.LJ.StallHand.is_open(c.v):
+				var who := String(svc.point_near(c.v.player_actor.global_position).get("seller", ""))
 				if await c.D.click(id) and TownMemory.of(c.v.session).town(c.v.local_slot, int(rec["settlement_id"])).has(who):
-					svc.close_card()
+					c.D.LJ.StallHand.shut(c.v)
 					for a: SettlementCrowd.Agent in tw.agents:
 						if a.name == who:
 							return [rec["id"], a.key, who, id]
+		c.D.LJ.StallHand.shut(c.v)
 		svc.close_card()
 	return []
 

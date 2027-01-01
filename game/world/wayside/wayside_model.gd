@@ -16,7 +16,9 @@ extends RefCounted
 ## The loop (VISION 2.1): a target count per road from its length outside the town, the mean gap and the knob;
 ## night thins it, a fair fills it, war turns the people's places into traces (a burned camp, an abandoned field);
 ## any gap longer than max_gap_m gets the best site in it; never two scenes within min_gap_m, never more than
-## cap_per_100m in any 100 m, never more than people_cap people in all.
+## cap_per_100m in any 100 m, never more than people_cap people within people_within_m
+## of one another (what is drawn at once: twice draw_m and more). Not "in all": the country's roads are thirty times the first valley's, and
+## 64 people for all of them left three camps in four with nobody at them.
 
 const DOC_PATH := "surfacing/wayside_life.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
@@ -51,6 +53,8 @@ static func in_span(d: Dictionary, span: Variant, hour: float) -> bool:
 		sp = (d.get("hours", {}) as Dictionary).get(String(span), [0, 24])
 	if not (sp is Array) or (sp as Array).size() < 2:
 		return true
+	if span is String and String(span) in ["dawn", "dusk", "night"]:      # these three are the sun's, the rest is the clock's
+		hour = DayLight.sun_hour(hour)
 	var a := float(sp[0])
 	var b := float(sp[1])
 	if a <= b:
@@ -146,6 +150,45 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 					k += 1                               # the sites after it keep their sides whatever stands here
 			s += step
 	return out
+
+
+const FIELD_M := 24.0                 # so far from the road's own spot a field is still "by the road"
+const FIELD_IN_M := 3.0               # and so far in from its edge they work
+
+
+## A scene stands where its work is. Field work is only where tilled land lies by the road, and in it (`field`, the spot between the furrows);
+## a fold on open land, never among trees. What a site cannot bear it does not carry, and the gap goes to what can stand there.
+## `fields`: [{pos, dir, half}] (half.y along dir). `wooded(x, z)`: do trees stand there?
+static func fit_to_land(sites: Array, fields: Array, wooded: Callable) -> void:
+	for st: Dictionary in sites:
+		var kinds: Array = st["kinds"]
+		var p: Vector2 = st["pos"]
+		if kinds.has("field_work"):
+			var at := field_spot(p, fields)
+			if at.is_finite():
+				st["field"] = at
+			else:
+				kinds.erase("field_work")
+		if kinds.has("shepherd") and String(st["vtype"]) == "" and wooded.is_valid() and bool(wooded.call(p.x, p.y)):
+			kinds.erase("shepherd")
+
+
+## The nearest spot of a field's inside to p, INF where none is within FIELD_M.
+static func field_spot(p: Vector2, fields: Array) -> Vector2:
+	var best := Vector2.INF
+	var near := FIELD_M
+	for f: Dictionary in fields:
+		var along: Vector2 = f["dir"]
+		var across := along.orthogonal()
+		var room := (f["half"] as Vector2) - Vector2.ONE * FIELD_IN_M
+		if minf(room.x, room.y) < 0.5:
+			continue
+		var d := p - (f["pos"] as Vector2)
+		var q := (f["pos"] as Vector2) + across * clampf(d.dot(across), -room.x, room.x) + along * clampf(d.dot(along), -room.y, room.y)
+		if q.distance_to(p) < near:
+			near = q.distance_to(p)
+			best = q
+	return best
 
 
 ## Whether `p` lies within one of `others` (Vector3(x, z, radius)).
@@ -310,7 +353,7 @@ static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictio
 	# No stretch longer than max_gap_m with nothing to see.
 	_fill_gaps(d, chosen, cands, sites, roads, used, seed, block, season, night, hour)
 	# Cloud WE: what the weather sends in is not at the roadside; those who have a fire or a flock stay by it.
-	var gone: Array = (dd.get("goes_in", {}) as Dictionary).get(String(world.get("sky_asks", "")), [])
+	var gone: Array = (dd.get("goes_in", {}) as Dictionary).get(String(world.get("sky_sends", world.get("sky_asks", ""))), [])
 	if not gone.is_empty():
 		chosen = chosen.filter(func(sc: Dictionary) -> bool: return not (String(sc["kind"]) in gone))
 	_cap(d, chosen)
@@ -414,10 +457,11 @@ static func _scene(d: Dictionary, st: Dictionary, kind: String, seed: int, block
 			"yaw": atan2(-off.x, -off.y), "child": bool(spec.get("child", false)) or (kind == "fair" and i % 4 == 2)})
 	var v := vars.duplicate()
 	v["count"] = n
-	return {"id": "wayside:%s:%s" % [String(st["id"]), kind], "site": String(st["id"]), "kind": kind, "trace_kind": "",
-		"road": String(st["road"]), "s": float(st["s"]), "pos": st["pos"], "people": n, "cast": cast,
+	var tilled := kind == "field_work" and st.has("field")
+	return {"id": "wayside:%s:%s" % [String(st["id"]), kind], "site": String(st["id"]), "kind": kind, "trace_kind": "", "tilled": tilled,
+		"road": String(st["road"]), "s": float(st["s"]), "pos": st["field"] if tilled else st["pos"], "people": n, "cast": cast,
 		"fire": night and bool(spec.get("fire_at_night", false)), "unique": bool(spec.get("unique", false)), "vars": v, "score": score,
-		"vtype": String(st["vtype"])}
+		"vtype": "" if tilled else String(st["vtype"])}
 
 
 static func _trace_scene(_d: Dictionary, st: Dictionary, tkind: String, t: Dictionary, score: float) -> Dictionary:
@@ -510,20 +554,21 @@ static func _cap(d: Dictionary, chosen: Array) -> void:
 
 static func _cap_people(d: Dictionary, chosen: Array) -> void:
 	var cap := int(dens(d).get("people_cap", 40))
-	var total := 0
-	for sc: Dictionary in chosen:
-		total += int(sc["people"])
-	if total <= cap:
-		return
+	var within := float(dens(d).get("people_within_m", 230.0))
 	chosen.sort_custom(func(u: Dictionary, v: Dictionary) -> bool: return float(u["score"]) > float(v["score"]))
-	var run := 0
-	for sc: Dictionary in chosen:
+	for q in chosen.size():
+		var sc: Dictionary = chosen[q]
+		if int(sc["people"]) == 0:
+			continue
+		var run := 0
+		for p in q:
+			if (chosen[p]["pos"] as Vector2).distance_squared_to(sc["pos"]) < within * within:
+				run += int(chosen[p]["people"])
 		var left := maxi(0, cap - run)
 		if int(sc["people"]) > left:
 			sc["cast"] = (sc["cast"] as Array).slice(0, left)
 			sc["people"] = left
 			(sc["vars"] as Dictionary)["count"] = left
-		run += int(sc["people"])
 
 
 # ------------------------------------------------------------------ the measure

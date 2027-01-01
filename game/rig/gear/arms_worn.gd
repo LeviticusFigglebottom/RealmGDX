@@ -53,6 +53,13 @@ const PLACES: Array[StringName] = [&"arms_hip", &"arms_back", &"arms_hip_r", &"a
 ## What is in hand keeps its own place free, for when it is put away (VoxelRig._stow_step): another short weapon hangs at
 ## the right hip then, another long one crosses it on the back.
 static func hang(rig: VoxelRig, away: Array, drawn: Node3D = null) -> Array[Node3D]:
+	var out := _hang(rig, away, drawn)
+	TickSmooth.carries_anew(rig.get_parent())
+	rig.seat_board()                # what lay under it may be gone, or come
+	return out
+
+
+static func _hang(rig: VoxelRig, away: Array, drawn: Node3D) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for place in PLACES:
 		var old := rig.sockets.get(place) as Node3D
@@ -104,7 +111,7 @@ static func hang(rig: VoxelRig, away: Array, drawn: Node3D = null) -> Array[Node
 	return out
 
 
-const STRING_OFF := 0.30             # radians
+static var string_off := 0.0          # radians the string stands off his back. Flat: at 0.30 a shield over the bow leant a foot off him (planted: test_board_air)
 const CROSSED_M := 0.045           # what crosses another on the back lies over it
 
 
@@ -116,36 +123,64 @@ static func seated(rig: VoxelRig, it: Node3D, place: StringName) -> Transform3D:
 		lie = it.get_meta(&"lies_as")
 	if at == null:
 		return lie
+	if place == &"arms_hip" and _tall_board(rig):     # its point would stand in the lower left edge of the board: it hangs closer to his leg
+		lie = Transform3D(Basis(Vector3.RIGHT, -by_board), Vector3.ZERO) * lie
 	var here := Transform3D(Basis.IDENTITY, at.get_meta(&"seat", at.position))
 	var on_hip := String(place).begins_with("arms_hip")
 	var out := Vector3.BACK * -1.0 if not on_hip else Vector3(-1.0 if place == &"arms_hip_r" else 1.0, 0.0, 0.0)
+	var between := _board(rig) if lies_flat(it) else []
 	var got := GearSeat.against(rig, &"hips" if on_hip else &"torso", it,
-		here * lie, out, here.origin, CROSSED_M if place == &"arms_back_l" else 0.0, 0.35, 0.0 if on_hip else 0.35, GearSeat.SINK if on_hip else -0.05)      # (at the hip its foot does not swing in behind the thigh: that comes back)
+		here * lie, out, here.origin, CROSSED_M if place == &"arms_back_l" else 0.0, 0.35, 0.0 if on_hip else 0.35, GearSeat.SINK if on_hip else -0.05, between)      # (at the hip its foot does not swing in behind the thigh: that comes back)
 	if not on_hip:
 		for i in 3:                       # (moved over it lies on another part of him, and leans otherwise)
 			var by := _off_head(rig, it, got)
 			if by.length() < 0.004:
 				break
 			lie.origin += by
-			got = GearSeat.against(rig, &"torso", it, here * lie, out, here.origin, CROSSED_M if place == &"arms_back_l" else 0.0, 0.35, 0.35, -0.05)
+			got = GearSeat.against(rig, &"torso", it, here * lie, out, here.origin, CROSSED_M if place == &"arms_back_l" else 0.0, 0.35, 0.35, -0.05, between)
 	return here.inverse() * got
 
 
 ## Another body under them (a coat put on, the sculpture come): everything that hangs is laid anew.
-static func reseat(rig: VoxelRig) -> void:
-	for place in PLACES:
+static func reseat(rig: VoxelRig, places := PLACES) -> void:
+	for place in places:
 		var at := rig.sockets.get(place) as Node3D
 		if at != null and is_instance_valid(at):
 			for it in at.get_children():
 				if it is Node3D and not it.is_queued_for_deletion():
 					(it as Node3D).transform = seated(rig, it as Node3D, place)
 	for pair: Array in [[&"stow_hip", &"arms_hip"], [&"stow_back", &"arms_back"]]:
-		var at := rig.sockets.get(pair[0]) as Node3D
+		var at := rig.sockets.get(pair[0]) as Node3D if pair[1] in places else null
 		if at != null and is_instance_valid(at):
 			var beside := rig.sockets.get(pair[1]) as Node3D
 			var empty := beside.find_child("Scabbard*", false, false) as Node3D if beside != null else null
 			for it in at.get_children():
 				(it as Node3D).transform = empty.transform if empty != null else seated(rig, it as Node3D, pair[1])
+
+
+## A crossbow is no long thing: its lath is as wide as its stock is long, and it stands along the way it shoots. It lies flat on
+## him, the lath to his back and the grip away from him; and over a board, not under it, where its grip held the board a foot off.
+static func lies_flat(it: Node) -> bool:
+	return flat_crossbow and GearHolds.model(it) == "crossbow"
+
+
+static var flat_crossbow := true           # (false: a planted fault, test_gear_on_back)
+
+
+static var by_board := 0.5236              # radians (0: a planted fault, test_board_air)
+
+static func _tall_board(rig: VoxelRig) -> bool:
+	return _board(rig).any(func(row: Array) -> bool: return String(row[0].get_meta(&"shield_kind", "")) in ["kite_shield", "heater_shield", "tower_shield"])
+
+
+## The board slung on his back, as on_his_back.
+static func _board(rig: VoxelRig) -> Array:
+	var at := rig.sockets.get(&"shield_back") as Node3D
+	var out := []
+	if at != null and is_instance_valid(at):
+		for it: Node3D in at.get_children():
+			out.append([it, Transform3D(at.get_meta(&"turned", Basis(Vector3.UP, PI)), at.get_meta(&"seat", at.position)) * it.transform])
+	return out
 
 
 ## What hangs across his back already, each [thing, where in the trunk's space]: a shield is slung over it.
@@ -155,7 +190,7 @@ static func on_his_back(rig: VoxelRig) -> Array:
 		var at := rig.sockets.get(place) as Node3D
 		if at != null and is_instance_valid(at):
 			for it: Node3D in at.get_children():
-				if not it.is_queued_for_deletion():
+				if not it.is_queued_for_deletion() and not lies_flat(it):
 					out.append([it, Transform3D(Basis.IDENTITY, at.get_meta(&"seat", at.position)) * it.transform])
 	return out
 
@@ -229,6 +264,7 @@ static func _place(rig: VoxelRig, name: StringName) -> Node3D:
 	return n
 
 
+static var slant_long := 0.7          # the longest arms: so much to the side for each metre down
 const BELT := 1.5                  # units over the hips' joint: the lower edge of the belt, where a scabbard's mouth hangs
 const HANGS_BACK := 0.7854            # radians
 const HANGS := Vector3(0.0, -0.7071, -0.7071)     # the way a scabbard hangs from it: down, the point back (45 degrees: the pommel is under his ribs)
@@ -246,17 +282,22 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 		# a haft is thrust through a ring: the head stays above the belt, the end hangs by his leg
 		var h := _along(-down, Vector3.RIGHT)
 		return Transform3D(h, Vector3(0.03, 0.05, 0.0) - h.y * (tip - 0.10))
+	if lies_flat(it):
+		var ahead := Vector3(-CROSSBOW_LEAN, 1.0, 0.0).normalized()          # its nose up behind his right shoulder
+		var on := Basis(Vector3.BACK.cross(ahead), Vector3.BACK, ahead)
+		var box := _box(it)
+		return Transform3D(on, -(on.z * box.get_center().z) - Vector3(0.0, CROSSBOW_LOW, box.end.y))
 	# across the back, the middle of it on the middle of him; what is longer than he can carry slantwise stands steeper
 	var steep := clampf((tip - 0.8) / 1.2, 0.0, 1.0)
 	var up := String(it.get_meta(&"archetype", "")) in ["ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer", "spell_staff", "recurve_bow"] or GearHolds.model(it) == "javelin"
-	var way := Vector3(lerpf(0.62, 0.22, steep), -1.0, 0.0).normalized()        # the point down to his left ...
+	var way := Vector3(lerpf(0.62, slant_long, steep), -1.0, 0.0).normalized()        # the point down to his left ...
 	if up:
 		way = Vector3(-way.x, -way.y, 0.0)                                       # ... or a head up behind his right shoulder
 	if name == &"arms_back_l":
 		way.x = -way.x
 	var bk := _along(way, Vector3.FORWARD)
-	if String(it.get_meta(&"archetype", "")) == "recurve_bow":      # the stave on his back, the string off it
-		bk = bk * Basis(Vector3.UP, STRING_OFF * signf(_box(it).get_center().z))
+	if String(it.get_meta(&"archetype", "")) == "recurve_bow":      # flat on his back, the stave and its string
+		bk = bk * Basis(Vector3.UP, string_off * signf(_box(it).get_center().z))
 	var mid := _middle(it)
 	return Transform3D(bk, -(bk.y * mid) + Vector3(0.0, 0.1 if up else 0.0, 0.0))
 
@@ -265,6 +306,10 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 static func _along(y: Vector3, flat: Vector3) -> Basis:
 	var x := (flat - y * flat.dot(y)).normalized()
 	return Basis(x, y, x.cross(y))
+
+
+const CROSSBOW_LEAN := 0.25
+const CROSSBOW_LOW := 0.12            # m under the middle of his back: the lath clear of an elbow that draws a bow
 
 
 static func _tip(it: Node3D) -> float:

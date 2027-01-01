@@ -67,6 +67,19 @@ is bought at the assize. Rot in sight of anyone is a crime at once. Fires, wound
 at least a second (stance, light, sound), flies slowly enough to step aside, can be blocked at a cost, is turned by a
 ward, and a hit during the wind-up breaks it. A foe pays Will too and runs dry.
 
+**Not every man who can, will** (spec G121, `FoeCaster.of_band`). Each man of a band has eight traits of his own; the realm has a law
+for each school. `npc_casters.json`'s willingness, reckoned by `M9CasterLawMorph`, says for each of his spells whether he throws it
+unprovoked, holds it back until he is hurt (he warns: one line), or refuses it (he says so and comes with the staff). The willing
+is likelier the one who bears the staff, and likelier has the pair he dares. In a licensed realm (Belorgard) about a quarter cast first,
+half hold back, a quarter refuse; where magic is feared most refuse, where it is banned all do. `magic.npc_casters` "anyone": all cast.
+
+**Past his Will** (spec G118, `Overcast`). A spell he has too little Will for still answers, down to half his pool in debt; every
+point over takes a quarter of a point of health (3 at least, never his last) and the school turns on him for a moment. The screen says so.
+`magic.backlash` scales it, Elements' `backlash_mult` softens it.
+
+**Tide, then Storm** (spec G110). A Tide bolt soaks whoever stands within 3 m of the one it strikes; Storm runs from soaked body to soaked
+body (5 m at most between two, four after the first). Rain alone still gives one long leap.
+
 **A spell bound to a blade** (`SpellBinding`, spec P27 and A113). At the writing table, from level 15, a written Touch is
 bound to the weapon in the hand: iron, herbs, two hours, and 16 of his Will kept back while a blow is left in it. Twelve
 blows, each laying the school's touch on the body struck through `SpellField.blow`, then it is filled again for herbs. Two

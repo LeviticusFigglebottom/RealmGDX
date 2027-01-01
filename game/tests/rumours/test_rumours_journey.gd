@@ -4,6 +4,8 @@ extends SceneTree
 ##   RJ1  the "rumours" provider and the two slot subsystems (rumours, map_knowledge) are live
 ##   RJ2  walking reveals the fog round the player and puts the road underfoot on the map as walked
 ##   RJ3  walk up to Marta at the Flagon's serving board and press E: a conversation with her
+##   RJ12 what he has been told aloud no notice says again
+##   RJ13 back with the one who told him: they hear how it was, once
 ##   RJ4  "Rumours?": Marta tells of a real place near the town; a rumour, a journal line, a toast and a map mark in
 ##        her words ("they say ..."), the road it lies along known as told
 ##   RJ5  per teller per day: Marta tells at most her per_day, then retells what she told
@@ -64,6 +66,23 @@ func _talk_button(talk: ValleyTalk, id: String) -> bool:
 	return false
 
 
+## Marta may have a matter of her own first (his slate from last winter, data/quests/talks/past_slate.json): he puts her off by its button and
+## speaks to her again. A scene owns the whole page while it runs.
+func _past_her_slate(v: LivingValley) -> void:
+	var talk := ValleyTalk.of(v)
+	for _i in 3:
+		if not (_talk_button(talk, "scene:row:later") or _talk_button(talk, "scene:row:later_then")):
+			return
+		await _frames(3)
+		if talk.is_open():
+			_talk_button(talk, "farewell")
+			await _frames(3)
+		if talk.is_open():
+			talk.close()
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+
+
 func _agent(v: LivingValley, key: String) -> ValleyResidents.Agent:
 	return v.ai_director.residents.agent(key) if v.ai_director != null and v.ai_director.residents != null else null
 
@@ -89,6 +108,9 @@ func _run() -> void:
 		_gate("RJ1", false, "New Journey", String(j.error))
 		return
 	var v: LivingValley = j.v
+	var orient := ValleyOrientation.of(v)
+	if orient != null:
+		orient.choose("skip")                 # the guided road set aside by its own button: on it Marta's first words are the evening's scene
 	await _frames(10)
 	var slot := v.local_slot
 	var vr: ValleyRumours = ValleyLife.of(v).provider("rumours") as ValleyRumours
@@ -110,6 +132,7 @@ func _run() -> void:
 	await _walk_to_person(v, "marta_quillfeather")
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
+	await _past_her_slate(v)
 	_gate("RJ3", talk.is_open() and talk.talking_key == "marta_quillfeather", "E in front of Marta opens a talk with her", "key %s" % talk.talking_key)
 
 	# RJ4: "Rumours?"
@@ -137,6 +160,14 @@ func _run() -> void:
 		await _frames(3)
 	var marta_today := book.told_today(slot, "resident:marta_quillfeather", ValleyRumours.today(v))
 	_gate("RJ5", marta_today <= per and bool(vr.last_told.get("retold", false)), "Marta tells at most %d a day, then retells" % per, "told %d last %s" % [marta_today, String(vr.last_told.get("line", ""))])
+	var notices := vr.toast_log.size()
+	ValleyRumours.planted_twice = true
+	vr.mill.data["tellers"]["innkeeper"]["per_day"] = per + 1        # HARNESS: one more today
+	_talk_button(talk, "topic:rumours")
+	await _frames(3)
+	ValleyRumours.planted_twice = false
+	vr.mill.data["tellers"]["innkeeper"]["per_day"] = per
+	_gate("RJ12", notices == 1 and vr.toast_log.size() == 2, "told aloud, no notice says it again: one word, the first time, that the map has it; planted, it does", "%d notices for %d rumours, then %d" % [notices, per, vr.toast_log.size()])
 	_talk_button(talk, "farewell")
 	await _frames(6)
 	if talk.is_open():
@@ -184,6 +215,17 @@ func _run() -> void:
 	await _walk_to_person(v, trader)
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
+	await _past_her_slate(v)
+	var ends: Array = []
+	for k in 3:                              # (a graver word of the day's may stand before it)
+		ends = (talk.last_response.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour_end")
+		if not ends.is_empty():
+			break
+		talk.talk_to(talk.talking)
+		await _frames(2)
+	var once := book.to_answer(slot, "resident:" + trader, ValleyRumours.today(v), ValleyRumours.ANSWER_DAYS)
+	_gate("RJ13", ends.size() == 1 and once.get("rid", "") != rid and int(book.rumour(slot, rid).get("answered", 0)) == 1, "whoever told him hears how it was, and says so once",
+		String((ends[0] as Dictionary)["text"]) if not ends.is_empty() else str(talk.last_response.get("lines", [])))
 	var menu_ids: Array = []
 	for b: Button in (talk.panel.choice_buttons() if talk.panel != null else [] as Array[Button]):
 		menu_ids.append(String(b.get_meta(&"choice_id", "")))

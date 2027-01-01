@@ -3,6 +3,7 @@ extends SceneTree
 ## New Journey. Setup by code: the matter (its ground is said to be true), the hour, the purse; the rest is the town's own
 ## doing and the player's keys and buttons.
 ##   VM1  a full day and no quarrel is on: nobody is called (planted silence); then a matter begins
+##   VM2a while his first line is open the town keeps still; once he has said no, it may come
 ##   VM2  the two leave their day and walk to the square; line and answer in his hearing, one at a time, in order
 ##   VM3  the key beside them: a card with both sides, a word and a work for each
 ##   VM4  his word and his work: purse and pack move, the matter leans his way, the other's work is shut
@@ -129,6 +130,14 @@ func _run() -> void:
 	var began := t.advance({"seed": 11, "day": _day(), "bands": {"grain": "glut"}, "situations": [], "motions": {}, "closed": {}, "can_table": []})
 	t.cur["lean"] = -2                           # the town alone would sell to Dain
 	_ok("VM1", quiet and began.size() == 1 and String(t.cur["id"]) == "cheap_grain", "silent: nobody is called; then a matter begins", [quiet, began])
+
+	# VM2a: while the first line is his (OrientationLine.holds_others) nobody is called; he says no to it, as he can to Marta
+	OrientationLine.planted_all_at_once = OS.has_environment("MATTERS_ALL_AT_ONCE")      # the planted fault: everybody at once, as it was
+	var line := OrientationLine.of(v.session)
+	var his := line != null and line.holds_others(slot)
+	var kept := not await _until(func() -> bool: return String(vm.state()["phase"]) != "", 12.0)
+	var refused := line != null and line.set_fact(slot, "no", 1)
+	_ok("VM2a", his and kept and refused and not line.holds_others(slot), "nobody is called while Wilkin's matter is his; he says no to it", [his, kept, refused])
 
 	# VM2
 	var w := res.agent("wendel_marsh")
@@ -415,6 +424,7 @@ func _run_two() -> void:
 	dp.open_stall(v.session.deeds.person_by_key("dain_copper"))
 	await process_frame
 	var other_card := _choices()
+	LJ.StallHand.shut(v)
 	dp.close_card()
 	dp.open_stall(v.session.deeds.person_by_key("vela_loom"))
 	await process_frame

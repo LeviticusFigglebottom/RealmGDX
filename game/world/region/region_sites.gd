@@ -550,11 +550,11 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+		if design.country_rev >= RegionSwitch.TOWNED:      # what lies below it (second_mouths.gd)
+			(out[-1] as Dictionary)["below"] = String((heads.get(String(spec.id), {}) as Dictionary).get("kind", ""))
 		var made := String((heads.get(String(spec.id), {}) as Dictionary).get("made", ""))
 		if made != "":                          # a place SiteComposer laid out: people talk of it (ValleyRumours)
 			(out[-1] as Dictionary)["made"] = made
-		if design.country_rev >= RegionSwitch.TOWNED:      # what lies below it (second_mouths.gd)
-			(out[-1] as Dictionary)["below"] = String((heads.get(String(spec.id), {}) as Dictionary).get("kind", ""))
 		if piece.has("body"):
 			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down

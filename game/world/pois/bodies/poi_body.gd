@@ -12,14 +12,25 @@ extends RefCounted
 ## `make` grows one on any thread, from its spec alone: the same spec gives the same body. `site` finds how it lies on a
 ## place's ground. PoiBodyStand sets it down in the world.
 
+const Sod := preload("res://world/pois/bodies/poi_sod.gd")
+const Crag := preload("res://world/pois/bodies/poi_crag.gd")
+const Water := preload("res://world/pois/bodies/poi_water.gd")
+const Roof := preload("res://world/pois/bodies/poi_roof.gd")
+const Gem := preload("res://world/pois/bodies/poi_gem.gd")
+const RockBody := preload("res://world/nature/rock_body.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
+const SHUT_NEAR := 60000                 # triangles from which on sides nobody can see are looked for and left out
+const SHUT_FAR := 6000
+const SHUT_WALLS := 10000
+const FAR_MANY := 8000                  # triangles of the far mesh: more, and its stuffs lose their shades
 const RELIEF := 17                       # the ground under a body is read at so many points a side (row `relief`: more, for what lies flat on it)
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const WORN := 0.62                       # ... from this much on the turf before a place is trodden through
+const ASTRIDE_M := 17.5                  # Belorgard's toll: so far from the middle of its body the gate stands, across the road before the bridge that is there
 const FRONT := 8.0                       # two metres of fall under a level floor; turned away, twice that (3.0 left the cave of seed 2 with its back to the road). What is not clear stays barred
 const TINT := 5                          # points a side the land's own colour is asked at (row `tint`)
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
@@ -348,7 +359,7 @@ static func told(g: Dictionary) -> Dictionary:
 	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
 	if g.get("water_y") is float and is_finite(float(g["water_y"])) and g.has("water_at"):
 		out["water"] = float(g.get("water_y", NAN)) - float(g["y"])
-	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z"]:
+	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z", "astride"]:
 		if g.has(k):
 			out["extras"][k] = float(g[k]) - (float(g["y"]) if k == "deck_y" else 0.0)
 	var way := PackedVector2Array()
@@ -530,7 +541,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
+	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
 	c.lived = String(spec["state"]) in ["intact", "occupied"]
@@ -545,8 +556,12 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				land[i + k * c.sx] = clampi(c.gy + int(roundf(land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV)), 2, c.sy - 4)
 		if open:
 			c.stand = land.duplicate()
+	Gem.open(c)
+	if visuals and not scr.has_method(&"skin"):                  # (those wear the woods' material)
+		c.set_meta(PoiWorked.META, true)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
+	PoiFinds.lay(c, spec)                                        # what waits here for its first finder
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
@@ -555,16 +570,67 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	_worn(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
+	PoiFine.stand_in(c)                                          # before the footings: a cask on falling ground has one like all the rest
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
-	if bank > 0.0:
+	var skinned := OwnGround.of(kind)
+	if bank > 0.0 and not skinned:
 		_bank(c, land, float(spec["water"]))
 	c.clear_border()
 	c.sweep_floaters(land)
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
-	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
+	# Its earth is one smooth skin, and no steps.
+	var own: OwnGround = OwnGround.take(c, land, spec, open) if skinned else null      # its earth leaves the voxels: one skin with the land's
+	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if not skinned and bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
+	# And so is its living rock, where the kind's row names it.
+	var drawn: VoxelVolume = sod.get("vol", c.vol)
+	var crag := {}
+	var rock: Array = []
+	if r.has("crag") or r.has("crag_soft"):
+		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
+		if not crag.is_empty():
+			drawn = _with(c, crag["data"])
+			if visuals and bool(r.get("rock", false)) and bool(spec.get("country_rock", false)):      # the hill's own stone, in the ground's own material
+				rock = [_country_rock(crag["near"], float(spec.get("yaw", 0.0))), _country_rock(crag["far"], float(spec.get("yaw", 0.0)))]
+				crag["near"] = []
+				crag["far"] = []
+	var gems := Gem.lay(c, drawn.get_data(), visuals)
+	if not gems.is_empty():
+		drawn = _with(c, gems["data"])
+	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
+	out["own"] = own
+	out["rock"] = rock
+	if own:
+		own.land_mat = int(spec.get("land_mat", 0))
+		var on: PackedVector3Array = out["faces"]
+		on.append_array(own.faces())
+		out["faces"] = on
+		out["skin"] = own.mesh() if visuals else null
+		own.seat(c.hooks)
+		own.seat(c.plants)
+	for skin: Dictionary in [crag, gems]:
+		if not skin.is_empty():
+			_add(out, skin, visuals, true)
+	if not sod.is_empty():
+		out["sod"] = sod["grid"]
+		var walked: PackedVector3Array = out["faces"]
+		walked.append_array(sod["faces"])
+		out["faces"] = walked
+		if visuals:
+			out["mesh"] = Sod.onto(out["mesh"], sod["near"])
+			out["far"] = Sod.onto(out["far"], sod["far"])
+			if scr.has_method(&"cut_turf"):                          # what is cut through the turf, sharper than its points lie: [near, far]
+				var white: Array = scr.call(&"cut_turf", c, spec, sod["grid"])
+				out["mesh"] = Sod.onto(out["mesh"], white[0])
+				out["far"] = Sod.onto(out["far"], white[1])
+	if visuals:
+		if c.roles.has("roof") and bool(r.get("roofs", true)) and not scr.has_method(&"skin"):
+			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn))
+		if r.has("tents"):
+			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn, PackedStringArray(r["tents"] as Array), true))
+		_wet(c, out, r)
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "plants": c.plants, "ribbons": c.ribbons, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if bool(spec.get("cover", false)):
 		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
@@ -578,10 +644,18 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				(out["parts"] as Array).append(p)
 				continue
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
+			Gem.open(pc)
+			if visuals and not scr.has_method(&"skin"):
+				pc.set_meta(PoiWorked.META, true)
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
 			(out["lost"] as Dictionary).merge(pc.lost)
-			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
+			var cut := Gem.lay(pc, pc.vol.get_data(), visuals)
+			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)), _with(pc, cut["data"]) if not cut.is_empty() else null)
+			if not cut.is_empty():
+				_add(made, cut, visuals, bool(p.get("solid", false)))
+			if visuals:
+				_wet(pc, made, r)
 			made.merge(p)
 			(out["parts"] as Array).append(made)
 	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
@@ -589,6 +663,69 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		out["land"] = land
 	out["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The canvas with other voxels in it.
+static func _with(c: PoiCanvas, data: PackedByteArray) -> VoxelVolume:
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(c.sx, c.sy, c.sz))
+	c.pal.apply_to(vol)
+	vol.set_data(data)
+	return vol
+
+
+## Grown rock as the country's own (RockBody._arrays): the ground's material reads the stuff and its kind off the mesh, and takes normals as they
+## are, so everything is turned into the world's axes here and the node that shows it turned back.
+static func _country_rock(arr: Array, yaw: float) -> ArrayMesh:
+	if arr.is_empty():
+		return null
+	const MS := RockBody.ROCK * 4 + 2
+	var turned := Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO)
+	var v: PackedVector3Array = turned * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var n := v.size()
+	var ix := PackedInt32Array()
+	ix.resize(n)
+	for k in n:
+		ix[k] = k
+	var col := PackedColorArray()
+	col.resize(n)
+	col.fill(RockBody.M.top_color(MS))
+	var uv := PackedVector2Array()
+	uv.resize(n)
+	uv.fill(Vector2(float(MS), float(RockBody.M._kind[RockBody.ROCK]) + RockBody.BODY_KIND))
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_NORMAL] = turned * (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	out[Mesh.ARRAY_COLOR] = col
+	out[Mesh.ARRAY_TEX_UV] = uv
+	out[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return mesh
+
+
+## A skin's surfaces and walls with what was made of the voxels.
+static func _add(out: Dictionary, skin: Dictionary, visuals: bool, solid: bool) -> void:
+	if solid:
+		var hard: PackedVector3Array = out["faces"]
+		hard.append_array(skin["faces"])
+		out["faces"] = hard
+	if visuals:
+		out["mesh"] = Sod.onto(out["mesh"], skin["near"])
+		out["far"] = Sod.onto(out["far"], skin["far"])
+
+
+## The country's own water lies on what a kind has drawn of it (PoiWater.skin): a surface of its own in the near mesh. The row's `wet` false: none.
+static func _wet(c: PoiCanvas, made: Dictionary, r: Dictionary) -> void:
+	if not bool(r.get("wet", true)) or not c.roles.has("water") or not made["mesh"] is ArrayMesh:
+		return
+	var arr := Water.skin(c, c.ids("water"))
+	if arr.is_empty():
+		return
+	var m: ArrayMesh = made["mesh"]
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_name(m.get_surface_count() - 1, "water")
 
 
 ## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
@@ -777,26 +914,104 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, maxi(high[at] - 2, maxi(l - 4, 1)), k, i, high[at], k)
 
 
-static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
+static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true, other: VoxelVolume = null, skin: Dictionary = {}) -> Dictionary:
+	var vol := other if is_instance_valid(other) else c.vol      # what is seen and walked on, where that is not all of the canvas (Sod)
 	var a := Vector2i.ZERO
 	var b := Vector2i(c.sx, c.sz)
 	var out := {"mesh": null, "far": null, "faces": PackedVector3Array()}
 	if solid:
-		var f: Variant = c.vol.build_collision(a, b, S, off)
+		var f: Variant = vol.build_collision(a, b, S, off)
 		if f is PackedVector3Array:
-			out["faces"] = f
+			out["faces"] = f if not is_instance_valid(other) else _shut_walls(c, vol, f)
 	if visuals:
-		if c.vol.has_method(&"mark_cover"):
-			c.vol.call(&"mark_cover")                     # no snow under its roofs
-		out["mesh"] = c.vol.build_mesh_merged(a, b, S, off)
-		out["far"] = _far_mesh(c, off)
+		if vol.has_method(&"mark_cover"):
+			vol.call(&"mark_cover")                       # no snow under its roofs
+		out["mesh"] = _whole_mesh(c, vol, b, S, off, 1) if not is_instance_valid(other) else _shut_mesh(c, vol, b, S, off, vol.get_data(), SHUT_NEAR)
+		out["far"] = _far_mesh(c, off, vol, skin)
+	if solid and c.has_meta(PoiRound.META):                    # what was drawn round is round
+		out["faces"] = PoiRound.faces(c, out["faces"], off)
 	return out
+
+
+## Where earth and rock went out from under their skin, what stood against them shows sides that were never seen: those go, in the bodies that
+## are great enough to feel it. The faces he walks against:
+static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Array) -> PackedVector3Array:
+	if faces.size() < SHUT_WALLS * 3:
+		return faces
+	var was := Gem.beside(c)
+	var now := drawn.get_data()
+	var left := PackedVector3Array()
+	for t in range(0, faces.size(), 3):
+		var no := (faces[t + 2] - faces[t]).cross(faces[t + 1] - faces[t]).normalized()
+		if not _covered(c, was, now, faces[t], faces[t + 1], faces[t + 2], no) and not _covered(c, was, now, faces[t], faces[t + 1], faces[t + 2], -no):      # (behind it is always the thing itself)
+			left.append_array(faces.slice(t, t + 3))
+	return left
+
+
+## The mesh of `vol`, `cell` voxels a cell, its round walls round (PoiRound).
+static func _whole_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, cell: int) -> ArrayMesh:
+	if not c.has_meta(PoiRound.META) and not (cell == 1 and c.has_meta(PoiWorked.META)):
+		return vol.build_mesh_merged(Vector2i.ZERO, to, scale, off)
+	return _shut_mesh(c, vol, to, scale, off, PackedByteArray(), 1 << 28, cell)
+
+
+## ... and the mesh of `vol` (the canvas without its earth, or that in coarse cells: `now` empty). `least`: triangles from which on it is looked for.
+static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, now: PackedByteArray, least: int, cell := 1) -> ArrayMesh:
+	var walls: Array = []
+	var by := PoiRound.field(c, cell, walls)
+	var recs: Array = vol.mesh_surfaces(Vector2i.ZERO, to, scale, off, true)
+	var was := Gem.beside(c)
+	var mesh := ArrayMesh.new()
+	for rec: Array in recs:
+		var arr: Array = rec[0]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if ix.size() >= least * 3:
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var kept := PackedInt32Array()
+			for t in range(0, ix.size(), 3):
+				if not _covered(c, was, now, v[ix[t]], v[ix[t + 1]], v[ix[t + 2]], n[ix[t]]):
+					kept.append_array(ix.slice(t, t + 3))
+			if not kept.is_empty():
+				arr[Mesh.ARRAY_INDEX] = kept
+		if cell == 1 and c.has_meta(PoiWorked.META):
+			PoiWorked.surface(arr)
+		if not by.is_empty():
+			PoiRound.surface(c, arr, off * float(cell), cell, by, walls)
+			if (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+				continue
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if bool(rec[1]) else ("sway" if (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[0].x > 0.0 else "solid"))
+	return mesh
+
+
+## Has this triangle nothing before it, all over, but what was taken away?
+static func _covered(c: PoiCanvas, was: PackedByteArray, now: PackedByteArray, a: Vector3, b: Vector3, d: Vector3, no: Vector3) -> bool:
+	var mid := (a + b + d) / 3.0
+	for p: Vector3 in [mid, a.lerp(mid, 0.12), b.lerp(mid, 0.12), d.lerp(mid, 0.12), (a + b) * 0.47 + mid * 0.06, (b + d) * 0.47 + mid * 0.06, (d + a) * 0.47 + mid * 0.06]:
+		var q := (p + no * (S * 0.5)) / S
+		var x := floori(q.x) + c.cx
+		var y := floori(q.y) + c.gy
+		var z := floori(q.z) + c.cz
+		if x < 0 or y < 0 or z < 0 or x >= c.sx or y >= c.sy or z >= c.sz:
+			return false
+		var at := x + z * c.sx + y * c.sx * c.sz
+		if was[at] == 0 or not now.is_empty() and now[at] != 0:
+			return false
+	return true
+
+
+static func _tris(m: ArrayMesh) -> int:
+	var n := 0
+	for i in (m.get_surface_count() if is_instance_valid(m) else 0):
+		n += maxi(m.surface_get_array_index_len(i), 0 if m.surface_get_array_index_len(i) > 0 else m.surface_get_array_len(i))
+	return floori(float(n) / 3.0)
 
 
 ## The same body in half-metre cells, for the country beyond NEAR_M: a cell stands where at least an eighth of it does, in the shade
 ## most seen from outside (the outermost found).
-static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
-	var data := c.vol.get_data()
+static func _far_mesh(c: PoiCanvas, off: Vector3, vol: VoxelVolume, skin: Dictionary = {}) -> ArrayMesh:
+	var data := vol.get_data()
 	var lay := c.sx * c.sz
 	var nx := (c.sx + FAR - 1) / FAR
 	var ny := (c.sy + FAR - 1) / FAR
@@ -804,9 +1019,24 @@ static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
 	var v := VoxelVolume.new()
 	v.create(Vector3i(nx, ny, nz))
 	c.pal.apply_to(v)
+	var under := PackedInt32Array()                              # cells under the earth's skin (Sod): nobody sees them, however near their edge
+	under.resize(nx * nz)
+	if not skin.is_empty():
+		var h: PackedFloat32Array = skin["h"]
+		var w: int = skin["nx"]
+		for k in nz:
+			for i in nx:
+				var low := 1.0e9
+				for b in range(k * 2, k * 2 + 3):
+					for a in range(i * 2, i * 2 + 3):
+						low = minf(low, h[a + b * w] if a < w and b < int(skin["nz"]) else -1.0)
+				under[i + k * nx] = maxi(floori((low - 1.0) / float(FAR)), 0)
+	var tips := PackedInt32Array()                               # cells with next to nothing in them
 	for y in ny:
 		for k in nz:
 			for i in nx:
+				if y < under[i + k * nx]:
+					continue
 				var got := 0
 				var id_v := 0
 				for q in 8:
@@ -820,4 +1050,27 @@ static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
 							id_v = d
 				if got >= 1:
 					v.set_voxel(i, y, k, id_v)
-	return v.build_mesh_merged(Vector2i.ZERO, Vector2i(nx, nz), S * float(FAR), off / float(FAR))
+				if got == 1 and y > 0:
+					tips.append(i + k * nx + y * nx * nz)
+	var mesh := _whole_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), FAR)
+	if _tris(mesh) > FAR_MANY:                                    # a great fort: from so far each stuff in one shade, not stone by stone
+		var one := PackedByteArray()
+		one.resize(256)
+		for id_v2 in 256:
+			one[id_v2] = id_v2
+		for role: String in c.roles:
+			var ids := c.ids(role)
+			for id_v2: int in ids:
+				if one[id_v2] == id_v2:
+					one[id_v2] = ids[ids.size() >> 1]
+		var cells := v.get_data()
+		tips.reverse()                                            # from above, so that nothing is left in the air
+		for q in tips:                                            # nor does it keep the last hand of every stake
+			if cells[q - nx * nz] != 0:
+				cells[q] = 0
+		for q in cells.size():
+			if cells[q] != 0:
+				cells[q] = one[cells[q]]
+		v.set_data(cells)
+		mesh = _shut_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), PackedByteArray(), SHUT_FAR, FAR)
+	return mesh

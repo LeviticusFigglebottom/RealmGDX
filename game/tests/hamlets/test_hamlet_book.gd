@@ -12,6 +12,7 @@ extends SceneTree
 ##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
 ##   HB10 nobody is asked about a matter he has not heard of (HamletBook.heard_of; planted: they were)
+##   HB11 the journal's page of a matter grows with each thing he learns (HamletBook.learnt; planted: it said the same to the end)
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -162,6 +163,7 @@ func _run() -> void:
 	_work(ds2, casts2)
 	_left(all.values()[0])
 	_saved(all)
+	_pages(all)
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
@@ -365,6 +367,24 @@ func _heard() -> void:
 		"others are asked about a matter only once he has heard of it; planted: at once", str([before, old]))
 
 
+## HB11: the journal's page grows with what he learns, names who spoke of it, and says each thing in words.
+func _pages(all: Dictionary) -> void:
+	var bad: Array = []
+	for planted: bool in [false, true]:
+		HamletBook.planted_says_nothing = planted
+		for id: String in all:
+			var r: Dictionary = (all[id] as Dictionary).duplicate(true)
+			var was := HamletBook.learnt(r).size()
+			var given: Array = (HamletBook.matter(id)["learnt"] as Dictionary).keys()
+			for k: String in given:
+				HamletBook.mark(r, k)
+			var page := HamletBook.learnt(r)
+			if was != 1 or page.size() != 1 + given.size() or HamletBook.asker(r) == "" or page.any(func(l: String) -> bool: return l.contains("{") or l.length() > 190):
+				bad.append([planted, id, page])
+	HamletBook.planted_says_nothing = false
+	_gate("HB11", bad.size() == all.size() and bad.all(func(b: Array) -> bool: return b[0]), "the journal keeps each thing he learns (%d matters); planted: the same line from first to last" % all.size(), str(bad.filter(func(b: Array) -> bool: return not b[0])))
+
+
 func _planted(d: Dictionary, props: Array) -> void:
 	var missed: Array = []
 	var spoil := {
@@ -386,6 +406,7 @@ func _planted(d: Dictionary, props: Array) -> void:
 		"nobody sends him on": func(m: Dictionary) -> void: m["trace"]["say"] = "Turf has been cut here and laid back. Under it is rye.",
 		"a prop nobody made": func(m: Dictionary) -> void: (m["sight"][0] as Array)[0] = "no_such_thing",
 		"the village as it was": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["look"] = m["sight"],
+		"a page that learns nothing": func(m: Dictionary) -> void: (m["learnt"] as Dictionary).erase("found"),
 		"a price not told": func(m: Dictionary) -> void:
 			for w: Dictionary in m["ways"]:
 				w["label"] = String(w["label"]).replace("{pay}", "").replace("{cost}", ""),

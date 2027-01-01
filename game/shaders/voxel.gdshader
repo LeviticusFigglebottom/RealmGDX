@@ -13,6 +13,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/built_water.gdshaderinc"
+#include "res://shaders/include/hand_worked.gdshaderinc"
 
 global uniform vec3 sky_zenith;
 global uniform vec3 sky_horizon;
@@ -38,6 +39,9 @@ varying float foliage;                // 1 on swaying voxels (leaves, grass, ree
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
 varying float grime;                 // a building variant's wear (RegionSites._instance_layer), strongest at its foot; 0 elsewhere
+varying vec2 piece_at;               // PoiWorked: the place on the stone or board
+varying flat vec2 piece_half;        // ... half its size
+varying flat int piece;              // ... 0 none, 1 a flat piece, 2 a round wall
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float v_spec;                 // fragment -> light: highlight strength (wet stone sheen)
 varying float v_rough;
@@ -97,6 +101,10 @@ void vertex() {
 	openness = COLOR.a;
 	corner = COLOR.rgb;
 	kind = UV.y;
+	piece = sway < -0.9 ? 1 : (sway < -0.1 ? 2 : 0);
+	piece_at = UV2;
+	float said = floor(-sway - 0.5);
+	piece_half = vec2(mod(said, 512.0), floor(said / 512.0)) * 0.0625;      // voxels of an eighth of a metre, halved
 	if (sway > 0.0 && abs(kind - HANG) < 0.5) {
 		// Hanging strands: VoxelVolume weights a swaying voxel by how many swaying voxels stand under it
 		// (capped at four), so here the root at the ceiling carries the most weight and the tip the least.
@@ -162,6 +170,22 @@ void fragment() {
 	}
 	if (foliage > 0.5) {
 		alb = mix(alb, dot(alb, vec3(0.3, 0.59, 0.11)) * leaf_hue.rgb, leaf_hue.a);
+	}
+	float high = 0.0;
+	float px = length(fwidth(world_pos)) * 0.7;
+	if (piece > 0) {
+		vec3 n_p = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		alb = hand_worked(alb, piece_at, piece_half, piece == 2, abs(kind - 3.0) < 0.5, n_p.y, px, world_pos, high);
+	}
+	// The height of it as light sees it: its slope on the screen, laid back on the face.
+	vec2 rises = vec2(dFdx(high), dFdy(high));
+	vec3 dx = dFdx(VERTEX);
+	vec3 dy = dFdy(VERTEX);
+	if (piece > 0) {
+		vec3 r1 = cross(dy, NORMAL);
+		vec3 r2 = cross(NORMAL, dx);
+		float det = dot(dx, r1);
+		NORMAL = normalize(max(abs(det), 1e-9) * NORMAL - sign(det) * (rises.x * r1 + rises.y * r2) * 0.8);
 	}
 	float rough = 0.92;
 	float spec = 0.25;

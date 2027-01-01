@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "beams",
+  "scale": 1,
   "title": "Twelve Beams",
   "summary": "The winter left {home} twelve beams. They will close the gap in the wall or roof the newest family, and something has been at the gap. Offered only where nobody rules the town, or a colony far from any throne.",
   "lead": {
@@ -8,6 +9,7 @@
     "first_hour": true,
     "beside": true,
     "notice": {
+      "matter": "There's wood for the wall or wood for a roof, and not for both.",
       "title": "Twelve beams: which way are they to be cut?",
       "text": "Whoever has a cousin on the wall, or a cousin under the wagon, has said enough. {carpenter} is sitting on the timber, by the south road, and wants to hear somebody else.",
       "objective": "Hear what {carpenter} has to say, by the timber on the south road."

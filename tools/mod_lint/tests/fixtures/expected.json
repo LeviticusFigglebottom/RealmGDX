@@ -42,7 +42,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -263,7 +266,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -1142,7 +1148,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -2021,7 +2030,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -3220,7 +3232,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -3377,7 +3392,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -3537,7 +3555,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -3831,7 +3852,7 @@
         },
         {
          "id": "road",
-         "label": "What of the south road?",
+         "label": "How is the south road?",
          "lines": [
           "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
           "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
@@ -3849,7 +3870,7 @@
         },
         {
          "id": "tack",
-         "label": "Can I fight from her back?",
+         "label": "Can one fight from a horse's back?",
          "lines": [
           "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
           "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
@@ -3858,7 +3879,7 @@
         },
         {
          "id": "earn",
-         "label": "How might a stranger earn her?",
+         "label": "How might a stranger come by a horse?",
          "lines": []
         },
         {
@@ -3880,7 +3901,8 @@
        ],
        "earn": {
         "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
-        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "given": "The crag-rats had two of my colts, and you put them in the dirt. Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "lent": "Bring the boy home and you can keep her. That's my price. Take her now, she's at the rail.",
         "owned": "You've already got her. Now earn her the other way: bring her back sound."
        }
       }
@@ -4660,7 +4682,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -5005,7 +5030,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -5122,7 +5150,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -5239,7 +5270,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -5444,7 +5478,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -7448,6 +7485,12 @@
        "face": "face",
        "pose": "kneel"
       },
+      "wedding_guest": {
+       "anchor": "guest",
+       "face": "pair",
+       "pose": "idle_look",
+       "doc": "lane N: round the pair on the green (ValleyHousehold lays the places)"
+      },
       "mourning": {
        "anchor": "graveside",
        "pose": "mourn"
@@ -7806,7 +7849,7 @@
         },
         {
          "id": "road",
-         "label": "What of the south road?",
+         "label": "How is the south road?",
          "lines": [
           "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
           "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
@@ -7824,7 +7867,7 @@
         },
         {
          "id": "tack",
-         "label": "Can I fight from her back?",
+         "label": "Can one fight from a horse's back?",
          "lines": [
           "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
           "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
@@ -7833,7 +7876,7 @@
         },
         {
          "id": "earn",
-         "label": "How might a stranger earn her?",
+         "label": "How might a stranger come by a horse?",
          "lines": []
         },
         {
@@ -7855,7 +7898,8 @@
        ],
        "earn": {
         "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
-        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "given": "The crag-rats had two of my colts, and you put them in the dirt. Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "lent": "Bring the boy home and you can keep her. That's my price. Take her now, she's at the rail.",
         "owned": "You've already got her. Now earn her the other way: bring her back sound."
        }
       }
@@ -8720,7 +8764,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -12622,7 +12669,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -13461,7 +13511,7 @@
         },
         {
          "id": "road",
-         "label": "What of the south road?",
+         "label": "How is the south road?",
          "lines": [
           "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
           "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
@@ -13479,7 +13529,7 @@
         },
         {
          "id": "tack",
-         "label": "Can I fight from her back?",
+         "label": "Can one fight from a horse's back?",
          "lines": [
           "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
           "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
@@ -13488,7 +13538,7 @@
         },
         {
          "id": "earn",
-         "label": "How might a stranger earn her?",
+         "label": "How might a stranger come by a horse?",
          "lines": []
         },
         {
@@ -13510,7 +13560,8 @@
        ],
        "earn": {
         "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
-        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "given": "The crag-rats had two of my colts, and you put them in the dirt. Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "lent": "Bring the boy home and you can keep her. That's my price. Take her now, she's at the rail.",
         "owned": "You've already got her. Now earn her the other way: bring her back sound."
        }
       }
@@ -14618,7 +14669,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -14912,7 +14966,7 @@
         },
         {
          "id": "road",
-         "label": "What of the south road?",
+         "label": "How is the south road?",
          "lines": [
           "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
           "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
@@ -14930,7 +14984,7 @@
         },
         {
          "id": "tack",
-         "label": "Can I fight from her back?",
+         "label": "Can one fight from a horse's back?",
          "lines": [
           "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
           "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
@@ -14939,7 +14993,7 @@
         },
         {
          "id": "earn",
-         "label": "How might a stranger earn her?",
+         "label": "How might a stranger come by a horse?",
          "lines": []
         },
         {
@@ -14961,7 +15015,8 @@
        ],
        "earn": {
         "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
-        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "given": "The crag-rats had two of my colts, and you put them in the dirt. Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "lent": "Bring the boy home and you can keep her. That's my price. Take her now, she's at the rail.",
         "owned": "You've already got her. Now earn her the other way: bring her back sound."
        }
       }
@@ -16136,7 +16191,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -16553,7 +16611,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -17426,7 +17487,7 @@
         },
         {
          "id": "road",
-         "label": "What of the south road?",
+         "label": "How is the south road?",
          "lines": [
           "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
           "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
@@ -17444,7 +17505,7 @@
         },
         {
          "id": "tack",
-         "label": "Can I fight from her back?",
+         "label": "Can one fight from a horse's back?",
          "lines": [
           "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
           "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
@@ -17453,7 +17514,7 @@
         },
         {
          "id": "earn",
-         "label": "How might a stranger earn her?",
+         "label": "How might a stranger come by a horse?",
          "lines": []
         },
         {
@@ -17475,7 +17536,8 @@
        ],
        "earn": {
         "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
-        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "given": "The crag-rats had two of my colts, and you put them in the dirt. Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "lent": "Bring the boy home and you can keep her. That's my price. Take her now, she's at the rail.",
         "owned": "You've already got her. Now earn her the other way: bring her back sound."
        }
       }
@@ -18243,7 +18305,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -18410,7 +18475,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",
@@ -18934,7 +19002,10 @@
      "valley_clock.json",
      "valley_family.json",
      "valley_hands.json",
+     "valley_holdings.json",
+     "valley_household.json",
      "valley_mend.json",
+     "valley_own_tasks.json",
      "valley_smith_orders.json",
      "valley_table.json",
      "valley_upland.json",

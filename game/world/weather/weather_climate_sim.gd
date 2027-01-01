@@ -1559,7 +1559,7 @@ func advance_to_tick(target_tick: int) -> Dictionary:
 	return get_snapshot()
 
 
-## What the next `turns` turns of the weather (every six hours) will bring here if nobody meddles: [{in_ticks, state}],
+## What the next `turns` turns of the weather (every six hours) will bring here if nobody meddles: [{in_ticks, state, seq}],
 ## read ahead on the sim's own seeded chain, nothing moved. This is what the signs (birds, sky, an old knee) tell of.
 @warning_ignore("integer_division")
 func peek_turns(turns: int = 1) -> Array[Dictionary]:
@@ -1573,7 +1573,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 		if land_turn_tick > current_tick and land_turn_tick <= b * 360 and land_turn_tick > (b - 1) * 360 and not _manual_override_active:
 			st = _dried(land_states(biome_id, land_turn_tick / 360, land_turn_tick / 360)[0])
 			seq += 1
-			out.append({"in_ticks": land_turn_tick - current_tick, "state": st})
+			out.append({"in_ticks": land_turn_tick - current_tick, "state": st, "seq": seq})
 			if land_turn_tick == b * 360:
 				continue
 		if not _manual_override_active:
@@ -1582,7 +1582,7 @@ func peek_turns(turns: int = 1) -> Array[Dictionary]:
 			var b_season := posmod(base_s + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 			st = _pick_state_from_weights(_live_row(b_season, st), b_day, posmod(b, 4), seq + 1)
 			seq += 1
-		out.append({"in_ticks": b * 360 - current_tick, "state": st})
+		out.append({"in_ticks": b * 360 - current_tick, "state": st, "seq": seq})
 	return out
 
 
@@ -1697,13 +1697,11 @@ func _recompute_microclimate(seq: int) -> void:
 		noise_dc = RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 11, -3, 3)
 
 	var quirk_shift_temp := 0
-	var quirk_shift_wind := 0
 	var quirk_shift_precip := 0
 	var quirk_shift_dune := 0
 	if not is_equal_approx(knob_quirk_intensity, 1.0):
 		var qd := effective_biome_quirk_delta(biome_id, season_index)
 		quirk_shift_temp = int(qd["shift_temp_dc"])
-		quirk_shift_wind = int(qd["shift_wind_dkts"])
 		quirk_shift_precip = int(qd["shift_precip_bps"])
 		quirk_shift_dune = int(qd["shift_dune_bps"])
 
@@ -1723,13 +1721,9 @@ func _recompute_microclimate(seq: int) -> void:
 		wind_speed_dkts = RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 21, 5, 20)
 		wind_azimuth_deg = posmod(RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, day, seq + 22, 0, 359), 360)
 	else:
-		var base_w := int(prof["base_wind_dkts"])
-		var gust_pct := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 23, 82, 122)
-		wind_speed_dkts = clampi(((base_w * int(st_tel["wind_mult_pct"]) * gust_pct) / 10000) + quirk_shift_wind, 10, 520)
-		# Prevailing seasonal wind corridor + smooth daily drift
-		var season_prevail := (235 + season_index * 45) % 360
-		var az_drift := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, day * 4 + (hour / 6), seq + 24, -65, 65)
-		wind_azimuth_deg = posmod(season_prevail + az_drift, 360)
+		var w := _wind_of(weather_state, season_index, day, hour, seq)
+		wind_speed_dkts = w[0]
+		wind_azimuth_deg = w[1]
 
 	# 3. Precipitation, Visibility, Cloud Coverage, Humidity, Lightning, Dune Drift
 	if surface_precipitation_blocked:
@@ -1756,6 +1750,27 @@ func _recompute_microclimate(seq: int) -> void:
 		dune_drift_rate_bps = clampi(((base_dune * maxi(50, wind_speed_dkts)) / 180) + quirk_shift_dune, 0, BPS_SCALE) if (climate_band == "arid_desert") else 0
 
 	_recompute_wind_vector()
+
+
+## The wind this land has at that day and hour under weather `st`, after `seq` turns: [deci-knots, the azimuth it blows from].
+@warning_ignore("integer_division")
+func _wind_of(st: String, s_idx: int, d: int, h: int, seq: int) -> PackedInt32Array:
+	var tel: Dictionary = _STATE_TELEMETRY.get(st, _STATE_TELEMETRY["clear"])
+	var eid := RealmRng.hash_string(biome_id)
+	var shift := 0
+	if not is_equal_approx(knob_quirk_intensity, 1.0):
+		shift = int(effective_biome_quirk_delta(biome_id, s_idx)["shift_wind_dkts"])
+	var gust_pct := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, d * 24 + h, seq + 23, 82, 122)
+	var dkts := clampi(((int(get_biome_seasonal_profile(biome_id, s_idx)["base_wind_dkts"]) * int(tel["wind_mult_pct"]) * gust_pct) / 10000) + shift, 10, 520)
+	# Prevailing seasonal wind corridor + smooth daily drift
+	var az_drift := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, d * 4 + (h / 6), seq + 24, -65, 65)
+	return PackedInt32Array([dkts, posmod((235 + s_idx * 45) % 360 + az_drift, 360)])
+
+
+## The wind a turn of `peek_turns` comes with, as it will blow in the hour `at_tick` lies in: [deci-knots, azimuth it blows from].
+@warning_ignore("integer_division")
+func wind_of_turn(turn: Dictionary, at_tick: int) -> PackedInt32Array:
+	return _wind_of(String(turn["state"]), _season_at_block(at_tick / 360), at_tick / TICKS_PER_DAY, posmod(at_tick, TICKS_PER_DAY) / 60, int(turn["seq"]))
 
 
 ## Computes fixed-point 3D downwind velocity vector in milli-m/s (1 knot = 514 milli-m/s).
@@ -1807,6 +1822,7 @@ func get_snapshot() -> Dictionary:
 		"surface_precipitation_blocked": surface_precipitation_blocked,
 		"weather_state": weather_state,
 		"weather_label": label_of(weather_state),
+		"year01": DayLight.year_of(self),
 		"prev_weather_state": prev_weather_state,
 		"is_severe": is_severe_weather(weather_state),
 		"weather_duration_ticks": weather_duration_ticks,

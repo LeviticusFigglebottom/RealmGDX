@@ -1,0 +1,72 @@
+{
+ "doc": "The wheel of the floodgate has four places (shut, a hand's breadth, half, up). At the fourth the keepers' basin runs dry for hold_s seconds, the last warn_s of them with the water coming back; falls_s: how long it takes to run out. On its floor lies the wedge that holds the wheel. right_at: the place the tale asks for. Wedged there: kept; more shut: above (the village over the gate is glad); more open: below.",
+ "hold_s": 24.0, "warn_s": 5.0, "falls_s": 2.5, "right_at": 1,
+ "said": "People say that there is a stair at the bottom of the pond, and that every keeper has hidden something from the next one at the foot of it.",
+ "words": {
+  "turn": "Turn the wheel: {next}", "to_shut": "shut", "to_hand": "a hand's breadth", "to_half": "half", "to_up": "right up",
+  "wedge": "Drive the wedge in, with the gates {now}", "at_shut": "shut", "at_hand": "a hand's breadth up", "at_half": "half up",
+  "look": "Look into the stone basin", "reach": "Reach down to the floor of the basin",
+  "full": "Black water, as high as the pond. A stair goes down in it, each step a hand wide. Whoever wants to see the end of it must send the water away first.",
+  "sinking": "It goes down as you look, with a noise like an uncle and his soup.",
+  "is_shut": "The gates come down, and it is very quiet. Below, the ditches begin to show their stones. Above, a mill starts to turn.",
+  "is_hand": "A hand's breadth. It trickles, with a sound as if somebody were counting coppers in the next room.",
+  "is_half": "Half. It runs. Down there a man has thrown his hat in the air. Up there one has thrown his on the ground.",
+  "is_up": "Up. It roars, the whole pond goes under your feet, and the basin on the bank begins to swallow. The wheel shivers in your hand. It will not stay up long.",
+  "comes": "Tick. Tick. The wheel is creeping back, and under the ground the water has turned round.",
+  "back": "The wheel is back at half, and the basin is full to the last step but one.",
+  "slips": "The wheel creeps back to half. Up there no wedge will hold it.",
+  "wet": "You are a breath too late. It takes your arm to the shoulder, quite gently, and it is this year's snow.",
+  "shelf_title": "The foot of the stair",
+  "shelf": "A shelf the size of a tray, and on it an oak wedge, black with age, that fits the rack beside the wheel. Round it is tied a strip of lead. \"By judgment, for ever,\" it says, \"a HAND'S BREADTH. The hand to be the widow Orrin's.\" And there it is, drawn round with a nail: a small one. Both villages have been looking for that hand for eighty years. The last keeper knew where it was."
+ },
+ "ends": [
+  {"id": "kept", "title": "A hand's breadth",
+   "text": "Three blows, and it sits. The water comes through as wide as a small woman's hand, no more and no less. From above somebody shouts that it is too much, and from below somebody shouts that it is too little, and so it is right.",
+   "win": {"item": "keepers_lead", "count": 1, "boon": "humble_heart", "boon_days": 4},
+   "after": "The wheel is wedged at a hand's breadth. Both villages complain, in the same words.",
+   "heard": "Somebody has found the widow's hand! A hand's breadth it is, for ever and ever. We are all disgusted. I have never seen the two villages so much of one mind."},
+  {"id": "above", "title": "The pond stands",
+   "text": "Three blows, and it sits. The pond climbs its wall a finger at a time, and above you the mill clears its throat. Below, the ditch has a voice for a little longer, and then a bubble, and then it has stones.",
+   "win": {"pay_cp": 14},
+   "after": "The wheel is wedged low, and the pond stands to the brim. The fields on the lower side are grey.",
+   "heard": "Bread is dear because the lower fields are dry, and the lower fields are dry because of a wedge. The miller drinks your health. He drinks it alone."},
+  {"id": "below", "title": "The ditches run",
+   "text": "Three blows, and it sits. Below you the water finds one ditch after the other, like somebody going through a house and lighting the lamps. Above, the mill goes round once more, thinks, and stops with its arms up.",
+   "win": {"pay_cp": 14},
+   "after": "The wheel is wedged high. The fields below are green, and the mill above has a swallow's nest in it.",
+   "heard": "The lower fields are green to the ditch, you never saw such beans. The mill stands. So we have beans. You will find that we have a good many beans."}
+ ],
+ "tales": [
+  {},
+  {"right_at": 2,
+   "said": "People say that the keeper from above and the keeper from below never spoke a word to one another in thirty years. They say it was a pleasure to watch.",
+   "words": {
+    "shelf": "A shelf the size of a tray, and on it an oak wedge that fits the rack beside the wheel, and a jar with a stopper of wax. In the jar are letters, some two hundred. He wrote on Mondays, she on Thursdays, and in between they went up on the bank and called one another names. The last one is hers. \"Leave it at HALF, my dear, when I am gone. I shall hear it run in the night, and know that you are up.\""},
+   "ends": {
+    "kept": {"title": "Half",
+     "text": "Three blows, and it sits. Half: it runs with an even sound, neither loud nor low, the kind that one hears only when it stops. You put the letters back where they were, all but the top one, which has a pressed flower in it and no name. Then the water comes and shuts the door.",
+     "win": {"item": "keepers_letter", "count": 1, "boon": "quiet_dead", "boon_days": 4},
+     "after": "The wheel is wedged at half. It runs all night. Nobody can say why that should be a comfort.",
+     "heard": "It runs at half, day and night, and do you know, the old keeper's widower has taken his bed to the window. He says it is for the air."},
+    "above": {"text": "Three blows, and it sits. It grows quiet, more and more. You have the letters in your sleeve, and it seems to you that it is very quiet indeed. Then above you the mill starts up, and there is that, at least."}}},
+  {"right_at": 0,
+   "said": "People say that the pond was made in one summer, in a great hurry, and that nobody would ever say what the hurry was.",
+   "words": {
+    "is_shut": "The gates come down, and it is very quiet. The pond draws itself up like a blanket. Below, the ditches begin to show their stones.",
+    "shelf": "A shelf the size of a tray, and on it an oak wedge that fits the rack beside the wheel, and the clapper of a bell. Past the shelf the stair goes on. It goes down to a door, and over the door there is a cross. On the wedge somebody has burned with a hot nail: \"Keep it SHUT. We could not take them with us, and we would not have them ploughed. They lie well as they are.\""},
+   "ends": {
+    "kept": {"title": "Shut",
+     "text": "Three blows, and it sits. The water comes up over the shelf, over the stair, over all of it, and lies down flat. A ring goes out from the middle, though nothing has fallen in. Then another. You count eleven before you see that it is a bell, and that you are not hearing it.",
+     "win": {"item": "bell_clapper", "count": 1, "boon": "quiet_dead", "boon_days": 5},
+     "after": "The wheel is wedged shut, and the pond is very still. The swans do not go to the middle.",
+     "heard": "Shut, and it stays shut, and my grandmother has cried all day and will not say why, and then she baked. She says that you are to have this. It is still warm."},
+    "below": {"text": "Three blows, and it sits. Below you the ditches fill, one after the other, and somebody is laughing down there. Behind you the pond goes down a foot, and then another. In the middle something pointed looks out, with a cross on it, and a heron comes and sits on that.",
+     "after": "The wheel is wedged open. The fields below are green. In the middle of the pond stands the top of a steeple, and nobody rows there.",
+     "heard": "The beans have never been so good. And the pond is so low that one can see the steeple. No, we do not talk about the steeple. Have some beans."}}}
+ ],
+ "items": {
+  "keepers_lead": {"name": "a strip of lead with a hand on it", "desc": "Drawn round with a nail: the widow's hand, by judgment, for ever. It is smaller than yours.", "value": 9},
+  "keepers_letter": {"name": "a keeper's letter", "desc": "It smells of wax and pond. \"You were very rude today,\" it begins, \"and looked so well.\"", "value": 6},
+  "bell_clapper": {"name": "a bell's clapper", "desc": "Iron, as long as your arm, worn flat on two sides. The bell is still down there.", "value": 12}
+ }
+}
