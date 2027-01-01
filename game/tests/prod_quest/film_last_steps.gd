@@ -22,10 +22,10 @@ func _rein_room(mo: ValleyMounts) -> void:
 		c.y = float(mo.terrain.ground_y(c.x, c.z))
 		hb.place(c, HEADS[t])
 		mo.mount(s, "bramble")
-		await _frames(240)
+		await create_timer(4.0).timeout
 		hb.place(c, HEADS[t])
 		v.player_ctrl.cam_yaw = HEADS[t] + PI * 0.75
-		await _frames(30)
+		await create_timer(0.6).timeout
 		print("FILM %d: room beside her %s, prompt '%s'" % [t, mo.dismount_spot(s) != Vector3.INF, mo.prompt_for(s)])
 		for down: bool in [true, false]:
 			var e := InputEventKey.new()
@@ -33,11 +33,14 @@ func _rein_room(mo: ValleyMounts) -> void:
 			e.physical_keycode = KEY_E
 			e.pressed = down
 			Input.parse_input_event(e)
-			await _frames(2)
+			await create_timer(0.12).timeout           # a finger's time: two drawn frames can pass between two steps of the clock
+			if down:
+				print("FILM %d: pressed, and she is to go %s" % [t, mo._last.get(s, "nowhere")])
 		var n := 0
-		for i in 240:
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 6000:
 			await process_frame
-			if i % 12 == 0 and shots != "" and DisplayServer.get_name() != "headless":
+			if Time.get_ticks_msec() - t0 >= n * 400 and shots != "" and DisplayServer.get_name() != "headless":
 				root.get_texture().get_image().save_jpg(shots.path_join("steps%d_%02d.jpg" % [t, n]), 0.88)
 				n += 1
 		print("FILM %d: in the saddle %s, she went %.1f m" % [t, mo.is_mounted(s), hb.global_position.distance_to(c)])
