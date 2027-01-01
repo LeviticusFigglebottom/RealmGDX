@@ -1,10 +1,11 @@
-# Result 0101_090918_quests-after2_gt8 (part, 1 to come, 09:25 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (FINAL, 09:26 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_bed_at_the_bar | PASS | 0 | 125 | 0 | 0 |
 | test_every_script_loads | **FAIL** | 1 | 138 | 2 | 0 |
+| test_first_evening_hall | PASS | 0 | 374 | 0 | 1 |
 | test_one_truth_mended | **FAIL** | 1 | 165 | 0 | 1 |
 | test_orientation_line_mended | **FAIL** | 1 | 51 | 0 | 0 |
 | test_orientation_live | PASS | 0 | 335 | 0 | 0 |
@@ -20,6 +21,11 @@ BED AT THE BAR: 5/5 passed
 SCRIPT ERROR: Parse Error: There is already a variable named "at_once" declared in this scope.
 SCRIPT ERROR: Parse Error: There is already a variable named "began" declared in this scope.
 FAIL ES0 4043 scripts load  [res://tests/prod_quest/test_one_truth.gd, res://quests/tests/test_orientation_line.gd]
+```
+
+**test_first_evening_hall** (rc=0, 374 s)
+```
+EVENING IN THE HALL: 15/15 passed
 ```
 
 **test_one_truth_mended** (rc=1, 165 s)
