@@ -1285,7 +1285,11 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					out["roll"] = snappedf(roll, 0.0001)
 					if roll < odds:
 						var posted := int(s.surfaces.player_state(slot).get("bounty", 0))
+						var csid := ValleyDeedConsequences.deed_settlement(s, slot)
+						var was := ValleyDeedConsequences.with_load(s, csid, cid)
 						var deed2 := s.perform_deed(slot, "raid_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
+						if bool(deed2.get("ok", false)) and csid == dest_id:
+							ValleyDeedConsequences.note(s, slot, "raid_caravan", csid, was)
 						out["chronicle_deed_ok"] = bool(deed2.get("ok", false))
 						# One act, one charge: the deed's own (a theft that was seen), or the guards' word when it brought none.
 						var charged := int(s.surfaces.player_state(slot).get("bounty", 0)) - posted

@@ -60,6 +60,8 @@ const HAZARD_PASS_SHUT := 8
 ## The weather a hold-up FAR from any player is put down to, by season (nobody here saw that sky) (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
 const SEASON_WEATHER := ["valley.economy_news.mud_on_the_road", "valley.economy_news.summer_storms", "valley.economy_news.autumn_rains", "valley.economy_news.snow"]
 
+const T_PERSON := 1                      # Chronicle ids.h
+
 signal day_news(summary: Dictionary)
 
 var session: ValleySession = null
@@ -375,6 +377,10 @@ func event_body(event_id: int) -> String:
 	if arr.is_empty():
 		return ""
 	var ev: Dictionary = arr[0]
+	if arr.size() > 1 and String(ev.get("kind_token", "")) == "price_shock":      # cloud W: "dear since the price jumps" says nothing; what made it jump does
+		ev = arr[1]
+	if String(ev.get("kind_token", "")) == "caravan_lost" and bool(ev.get("player_involved", false)) and not planted_host:      # nobody saw "the free folk" either
+		return ScreenWords.w("valley.economy_news.robbed_on_the_way", {"what": "caravan", "session": session.settlement_name(int(ev.get("place", 0)))}).trim_suffix(".")
 	return local_names(String(_ChronicleFormat.parse_event_line(String(ev.get("text", ""))).get("body", "")))
 
 
@@ -730,6 +736,9 @@ func _road_event(ev: Dictionary, ids: Array[int]) -> bool:
 	var sub := int(ev.get("subkind", 0))
 	var near := int(ev.get("place", 0)) if kind == "CaravanDelayed" else (setl[1] if setl.size() > 1 else 0)
 	var e2 := ev.duplicate()
+	if kind == "CaravanLost" and sub == 0 and actors.size() > 1 and int((actors[1] as Dictionary).get("type", 0)) == T_PERSON:
+		goal = home                                       # cloud W: robbed by one man and by no host; `place` is the town that waits for it
+		e2["robbed"] = true
 	e2.merge({"kind_name": kind, "caravan_id": car, "home": home, "goal": goal, "hazard": sub, "near": near, "realm": realm,
 		"days": int(ev.get("payload0", 0)) if kind == "CaravanDelayed" else 0}, true)
 	_pending_road.append(e2)
@@ -813,6 +822,10 @@ func road_text(e: Dictionary) -> String:
 		var leg := (ScreenWords.w("valley.economy_news.returning_to", {"session": session.settlement_name(home)})) if goal == home or goal == 0 \
 			else (ScreenWords.w("valley.economy_news.from_to", {"session": session.settlement_name(home), "session2": session.settlement_name(goal)}))
 		return ScreenWords.w("valley.economy_news.the_is_held_up_near_by_late", {"what": what, "leg": leg, "near": session.settlement_name(int(e.get("near", 0))), "realm": hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))), "count": VoiceWords.count(days, "day")})
+	if bool(e.get("robbed", false)) and not planted_host:
+		var g := int(e.get("payload1", -1))
+		var load := ScreenWords.w("valley.economy_news.caravan", {"label": ValleySurfaces.display_name(ValleyTradeFlow.GOODS[g]).to_lower()}) if g >= 0 and g < ValleyTradeFlow.GOODS.size() else what
+		return ScreenWords.w("valley.economy_news.robbed_on_the_way", {"what": load, "session": session.settlement_name(goal)})
 	var near := int(e.get("near", 0))
 	if hz == HAZARD_BANDITS or hz == HAZARD_BEASTS:
 		return ScreenWords.w("valley.economy_news.the_from_was_lost_on_the_road", {"what": what, "session": session.settlement_name(home), "session2": session.settlement_name(near), "tick": hazard_words(hz, int(e.get("tick", 0)))})
@@ -896,6 +909,37 @@ func carters_fear() -> String:
 			worst = int(s.id)
 			top = float(s.road_danger)
 	return feared_text(worst, true, _bound_instead(worst)) if worst != 0 else ""
+
+
+## Cloud W: whom the carters no longer drive to, in their own words, "" in peace. The Chronicle sends no cart from a town to one whose realm
+## is at war with its own (sys_economy.cpp, where a caravan chooses its goal); those on the road already come in. A town of the valley by
+## its name, else the realm (the war that began last).
+func carters_shun() -> String:
+	var ch := _ch()
+	if ch == null:
+		return ""
+	var owner := {}
+	for s: Dictionary in ch.call(&"get_settlements"):
+		owner[int(s.get("id", 0))] = int(s.get("owner", 0))
+	var ours := int(owner.get(session.active_settlement_id, 0))
+	var foe := 0
+	var since := -1
+	for r: Dictionary in ch.call(&"get_realms"):
+		if ours == 0 or int(r.get("id", 0)) != ours:
+			continue
+		var foes: PackedInt64Array = r.get("enemies", PackedInt64Array())
+		var from: PackedInt64Array = r.get("war_since", PackedInt64Array())
+		for i in foes.size():
+			for sid: int in valley_ids():
+				if int(owner.get(sid, 0)) == foes[i]:
+					return ScreenWords.w("valley.economy_news.carters_shun_war", {"place": session.settlement_name(sid), "realm": _realm_name(foes[i])})
+			if int(from[i]) > since:
+				since = int(from[i])
+				foe = foes[i]
+	return ScreenWords.w("valley.economy_news.carters_shun_realm", {"realm": _realm_name(foe)}) if foe != 0 else ""
+
+
+static var planted_host := false         # tests: a cart one man robbed was plundered by an enemy's host, as before
 
 
 ## Where most of the carts on the road now are bound, other than `sid` (0: none).
