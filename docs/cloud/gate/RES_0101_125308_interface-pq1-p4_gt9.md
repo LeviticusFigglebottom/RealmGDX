@@ -8,6 +8,10 @@
 - **H06 twice and H07 three times.** At stall 4 he stands 0.6 m off, the prompt says "Trade at the stall" and X is pressed. The test then asks `_card()`, which is null, and goes on to the next stall; but he no longer moves (11 to 24 m left at the other five). So something has taken his sticks, by all appearance the new window at the stall, which opened and stays open. It also swallows RB + L3, RT, RB + RT and LT. The next key, B, closes it (written down as "B dodges"), and from there on everything fights as it should: RT strikes in the other style. Cure in the test: `_stall` and `_buy_at_a_kept_stall` have to know the window, buy in it with the pad and leave it with B. Until then **nobody has shown that a pad can buy at a stall**, which is what H06 is for.
 - **H12 (the road question), H09 (the horse), H11 (quick load 1.1 m off): older than your work.** They were red on QUESTS' joins of 31 Dec (0101_033434, 0101_042737). Your branch stands on a4116080 and has this test as it was before; cloud-z-p4 has H09 and H11 mended in it (fe5396de, 6cde182c).
 
+**test_sk_sheet_live: SHL1 and SHL2 green (the keys reach the blade now), three red.**
+- SHL3 and SHL4: the test reads not one line when K is pressed after the fight. By the code the page closes and opens as it should, but likely opens on the skill's leaf he left, where `YouBox`, which the test reads, does not stand; a probe (test_sk_sheet_live_gt9c, below) asks.
+- SHL5: the staff-bearer's three best are Athletics, Blades and Riding, each "you have made a start", and the test wants Elements among them (printed on 1fe3c3e5). The merchant who was taken over reads as he should.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 00abe216 | pass | 146 | 3.7 | 0 |
