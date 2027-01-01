@@ -2,6 +2,7 @@ extends "res://actors/player/tests/test_room_lens_places.gd"
 ## The rooms of test_room_lens_places with a part of the lens as it was (RoomLens.before, the number in the script's name): one line a place.
 ## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/probe_lens_way0.gd
 
+const RoomLens := preload("res://actors/player/room_lens.gd")
 
 func _run() -> void:
 	RoomLens.before = int((get_script() as Script).resource_path.get_file().trim_prefix("probe_lens_way").trim_suffix(".gd"))
