@@ -415,6 +415,7 @@ const CARD_BACK := "card:back"
 
 const FRESH := "fresh"            # what has just come over the place or over him (a house on fire, the ruler dead, he himself pulled out of the pond): before anything they want
 const VOICE := "voice"            # what this one says of his own accord (SettlementVoice): made for him, so it goes before the talk everybody has (town)
+const OWED := "owed"              # the word a mark on his map sent him for (WishPleas.first_word): it is said once, so nothing of the day goes before it or puts it off
 const IDLE_RANK := 30             # from here on it is only talk, and whoever comes back the same day is greeted before it all the same
 static var planted_standing := false  # planted fault: his new standing is lost where somebody has more to say
 static var planted_thanks := false  # planted fault: their thanks for one gift go first at every talk, and what came of his errand is never said
@@ -439,7 +440,9 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		if (sf["greets"] as Array).has(k):
 			greets.append(l)
 			continue
-		if bool(l.get("fresh", false)) and not planted_stale:
+		if bool(l.get("owed", false)):
+			k = OWED
+		elif bool(l.get("fresh", false)) and not planted_stale:
 			k = FRESH
 		elif bool(l.get("voice", false)) and not planted_stale:
 			k = VOICE
@@ -464,7 +467,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	(me["kept"] as Dictionary).erase(who)
 	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	var tie := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "personal_tie")
-	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and not greets.any(func(l: Dictionary) -> bool: return String(l.get("news", "")) != "") and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
+	if not tie.is_empty() and not (not pieces.is_empty() and String(pieces[0]["kind"]) == OWED) and int(said.get(GREETED, -1)) != day and not greets.any(func(l: Dictionary) -> bool: return String(l.get("news", "")) != "") and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
 		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time
 		pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# What they remember of him is said once only (TownMemory): it is never cut for length, and what else there is waits for the next talk.
@@ -479,7 +482,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		recalled.append(greets[plain])
 	if not recalled.is_empty():
 		greets = recalled
-		if not pieces.is_empty() and not String(pieces[0]["kind"]) in ["personal_tie", VOICE, FRESH] and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
+		if not pieces.is_empty() and not String(pieces[0]["kind"]) in ["personal_tie", VOICE, FRESH, OWED] and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
 			pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# News that one person of the place tells, and a word of their own: both, and the greeting gives way. So nobody is only a crier.
 	var told := pieces.find_custom(func(p: Dictionary) -> bool: return String(p["kind"]) == "news") if not pieces.is_empty() and String(pieces[0]["kind"]) == VOICE else -1

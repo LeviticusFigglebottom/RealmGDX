@@ -56,6 +56,15 @@ func _go() -> void:
 	else:
 		v = j.v
 		vp = ValleyLife.of(v).provider("pleas") as ValleyPleas
+		var ori := ValleyOrientation.of(v)       # he goes his own way: while the first evening is on, Marta's own matter is her whole page, and she is needed for it
+		if ori.line().offer_pending(v.local_slot):
+			ori.choose("begin")
+		ori.line().set_fact(v.local_slot, "heard")
+		ori.line().set_fact(v.local_slot, "no")
+		for _i in 20:
+			await process_frame
+		(ori.get(&"_pops") as Array).clear()
+		ori.call(&"_close_road_choice")
 		await _to_hour(10.0)
 		ValleyManor.of(v.session).purse_move(v.local_slot, 1200)
 		if only == "":

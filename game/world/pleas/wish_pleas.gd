@@ -241,7 +241,7 @@ static func first_word(lv: Node, out: Dictionary, npc: int, key: String) -> bool
 	for h: Dictionary in _business(lv, key):
 		if (h["after"] as Dictionary).is_empty():
 			continue
-		(out.get_or_add("lines", []) as Array).append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas", "wish": true})
+		(out.get_or_add("lines", []) as Array).append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas", "wish": true, "owed": true})
 		vp._heard_out(lv, h["run"])
 		return true
 	return false
