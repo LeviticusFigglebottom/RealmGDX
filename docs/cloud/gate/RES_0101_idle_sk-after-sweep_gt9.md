@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 3 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **56 pass, 16 red, 3 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
+- **57 pass, 16 red, 2 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -101,6 +101,7 @@ Who never goes to hear him keeps it (test_war_preset_old below). The servant's s
 | test_war_preset_old_gt9x (which_part_of_the_speech) | 070e4a28 | **FAIL** rc=3 | 441 | 4.9 | 0 |
 | test_own_life_cost_gt9 (an_ordinary_life_taken_over) | 070e4a28 | pass | 339 | 5.7 | 0 |
 | test_own_life_cost_gt9 (WITH_THE_CURE) | 070e4a28 | pass | 355 | 5.5 | 0 |
+| test_war_preset_old (WITH_THE_CURE) | 070e4a28 | pass | 452 | 5.4 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -552,4 +553,14 @@ GT9   3.4 ms talk_fact matter = The square has one thing in its mouth this morni
 GT9   94.8 ms talk_fact money = The treasury of the Duchy of Ithuric stands at 3191. Nobody who says more has counted. The
 GT9   94.0 ms talk_fact home = Orchard End is yours and it's dry. It eats 18 coppers a week. Bramble is at Harrow's Stabl
 GT9   94.4 ms talk_fact people = Katla was up before you. The sworn of the Duchy of Ithuric speak well of you, when they th
+```
+
+test_war_preset_old (WITH_THE_CURE) @ 070e4a28, lines asked for:
+```
+-- OLD
+PASS [OLD] the crown's card said it is at war  (A Beset Crown / The Duchy of Toruford, under Frey of Galiaric / 18 towns, 6,620 people, 907 in the treasury. / 2 neighbours outweigh you. The strongest, the Kingdom of Caelunias, can call out 415 men to your 130. If war comes, be ready to pay or give up land. / It is at war with the Duchy of Rosarfell.)
+PASS [OLD] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '[@interact] Hear the envoy', set out 71 m off, alone true, opened by itself false, card 'terms', state 'here', pending [])
+PASS [OLD] the war is told once with its age and its battles, and no battle is told as news  ([{ "t": 52122600, "slot": 0, "kind": "war_old", "text": "The war of the Duchy of Toruford with the Duchy of Rosarfell is 256 days old: 8 battles won, 0 lost. Our host in the field is 44 men strong, theirs 0." }] | [])
+PASS [OLD] the terms it has earned are on a card  (terms ["terms_white:216172782113783856", "fight_on"])
+PASS [OLD] a click ends the war at the price the count gives  (terms_white: treasury 1666 -> 1666)
 ```
