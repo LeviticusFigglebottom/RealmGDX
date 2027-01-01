@@ -7,11 +7,11 @@ taken by GT6: suites probe_board_air, 06:12 UTC. **What is not named here is fre
 **test_gear_on_back.gd does not compile since aebac25601, so nothing that stands on it can run (probe_board_air, table_gear_on_back, test_gear_on_back):** line 299 asks `FigureOps.BONES`; the list is in `RigParts` (rig/rig_parts.gd:23). Still so on the tip 65d6c248e0. **The rows "one_word_mended" are run with that one word changed in GT6's own tree, nothing else.**
 On the older tree two more names of the test do not exist (ArmsWorn.flat_crossbow, GearSeat.on_a_copy, both only for planted faults): taken out in GT6's tree for this run.
 
-**05:30 to 06:25 UTC, the air under the shield, old (e6c5e914) against new (b610d2a2), both measured here (way 0, cm):**
+**06:24 UTC, the air under the shield, old (e6c5e914) against new (b610d2a2), both measured here (way 0, cm):**
 
 - **With a bow under it the shield comes nearer in all 16 rows, in none it goes farther:** standing, its middle from his back 17.4 to 14.0 (kite), 18.9 to 14.0 (heater); the air at its foot 48.6 to 31.4 and 44.1 to 31.7; with a cloak 35.7 to 11.6.
 - **Without a bow nothing has changed, not one number: a plain shield on a man who stands still has 25.1 cm (kite) and 28.1 cm (heater) of air at its foot**, 6 to 8 cm at its middle. If the owner's picture is of a man without a bow, this commit does not touch it.
-- The price: in those 16 rows the shield is deeper in what is beneath it (the bow), by 3 cm in the middle of them all.
+- The price: in all 16 the shield is deeper in what is beneath it, 2 to 4 cm standing or riding, 3 to 11 walking, and 15 to 24 cm more at a gallop under a cloak.
 
 | stand | middle from his back, old | new | air at the foot, old | new | top, old | new |
 |---|---|---|---|---|---|---|
