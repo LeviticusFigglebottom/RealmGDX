@@ -195,9 +195,10 @@ func _told(b: Dictionary, called: String, things: Array, set_out: Array) -> void
 			wrong.append([r, why])
 	var ways := rows.filter(func(r: Array) -> bool: return String(r[0]) in ["stairs", "hanging", "boards"]).size()
 	_ok("HF12", wrong.is_empty() and pieces.size() == things.size() and ways == set_out.size() - things.size() and rows.size() > 0, "%s: %d pieces and %d other things are where the house tells them" % [called, pieces.size(), ways], wrong)
-	if not _turned and not pieces.filter(func(r: Array) -> bool: return String(r[0]) in ["bed", "cupboard", "chest"]).is_empty():
+	var deep := pieces.filter(func(r: Array) -> bool: return (HouseFill.SIZES[String(r[0])] as Vector3i).y >= 12 and String(r[0]) not in HouseFill.FREE)      # (a shelf is no deeper than its wall)
+	if not _turned and not deep.is_empty():
 		_turned = true
-		var r2: Array = (pieces.filter(func(r: Array) -> bool: return String(r[0]) in ["bed", "cupboard", "chest"])[0] as Array).duplicate()
+		var r2: Array = (deep[0] as Array).duplicate()
 		r2[4] = -int(r2[4])
 		r2[5] = -int(r2[5])
 		_ok("HF12", misplaced(vol, r2) != "", "PLANTED: a %s told the other way round is found" % r2[0], misplaced(vol, r2))
