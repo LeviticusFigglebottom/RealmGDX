@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 02:44 UTC (running: 0101_022200_t-player2-nights-p4_gt6 test_n_evening_e2e, 0101_022200_t-player2-nights-p4_gt6 test_n_family_e2e; 24 suites waiting)
+Heartbeat: 2027-01-01 02:58 UTC (running: 0101_022200_t-player2-nights-p4_gt6 test_n_family_e2e_gt6copy, 0101_023000_t-player2-skills-p4_gt6 test_sk_grit; 20 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR T, QUESTS AND Z (1 Jan, 02:58 UTC): a card that nobody answers stops shared journeys.** The new first line opens "Wilkin's Wagon: Marta has been watching the door since I came" (one plaque, "Go on") by itself, also a day later and out in the yard; until it is answered no stage, no table, no blow. test_n_tavern_e2e is red by it (4 rows, with the old beginning too; 13 of 13 on fab4e31a). Cure: the journeys' helper presses `told` while `ValleyOrientation.is_asking`. RES_0101_013204_t-player-nights-p4_gt6.
