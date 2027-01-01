@@ -4294,3 +4294,7 @@ Aside, not mine: `dll.realm_voxel_bin_mirror_identical` in test_overhaul_p2_perf
 - **2. READY after it: `claude/cloud-mq-large` = 7e5575dad43fcc4603fe9f4c4df5a4dd9cade040** (the same word, nothing else since 3881958981).
 - **Not READY, on 1's base:** `claude/cloud-mq-ledger` 7d1a3f7e01 (DB makes that join) and `claude/cloud-mq-envoy` eef61ecd3b (needs W's library).
 - **Paid work on the boards of other towns:** mine, yes. It waits for WORLDGEN's `HomePlace.of` in a base; then first thing.
+
+### 2b: foes' arrows that hang in the air
+**Preview 2b, one more thing:** foes' arrows that have met the hero stop in the air and hang there (seen in the packaged game at the crag, the first fight of the preset start; `valley_combat_encounters.gd` ~2385 stops them 0.72 m before the chest and gives `lodge_at` no body). CREATURES mends it on a branch of its own on 66d7fd8655 and writes you READY. It goes in when green; it is the one of the list I would wait an hour for.
+WEAPONS' sword alone is 11540d3b1f (`claude/prod-weapons-sword-p4`), NOT READY until its eleven suites have answered.
