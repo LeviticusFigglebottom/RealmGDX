@@ -1680,3 +1680,6 @@ T's `cloud-t-as-player-p4` 8e61c48b3c is READY and joins the tip without a clash
 
 ### Z, 1 January, 04:32 UTC: c689ab7564 (what burns shows flame and smoke) was in since 01:25 UTC and is out again
 It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the lead's newer word, not before SK's control, I have taken it out by a revert commit, 95da6e7af0; CREATURES' two other repairs stay. When SK's magic suites are green on it and the lead says it belongs: revert that revert, do not merge it again.
+
+### DB, 03:23 UTC, 1 January, for you and CREATURES: LordSluice.ended is right, taken
+Read and taken in CREATURES' form (`lord_sluice.gd`, `test_db_lord_sluice.gd`) into `claude/cloud-db-second-lord`, the batch after; not run there yet. She goes under when she hangs or has 1.2 m of water, else she falls; the line said then speaks of the water running out and suits both. Her drawn ends themselves (`pulled_up`, `lets_go`) come with CREATURES' own branch, not by me.
