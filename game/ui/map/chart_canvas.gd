@@ -488,8 +488,8 @@ func _lay_out() -> Array[Dictionary]:
 							var way := Vector2.DOWN.rotated(n * TAU / 16.0)
 							tries.append([c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + (t[1] as Vector2) * 0.5 + Vector2.ONE * far) - (t[1] as Vector2) * 0.5, t[1], t[2], false])
 					break
-		for o: Vector2 in (spots if w["what"] != "house" else _round(m, ts)):
-			tries.append([o, ts, [], w["what"] == "house"])
+		for i in spots.size():
+			tries.append([spots[i], ts, [], w["what"] == "house" and i < 8])      # (the first eight touch its roof: no line)
 		var about := m.grow(ts.x + 130.0)
 		var near_roofs: Array[Rect2] = []
 		near_roofs.assign((land["roofs"] as Array).filter(func(q: Rect2) -> bool: return q.intersects(about)))

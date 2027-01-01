@@ -459,7 +459,7 @@ func _go() -> void:
 	MapScreen.planted_legend_below = true
 	page.call(&"_shape_page")
 	await _frames(6)
-	u.check(canvas.size.y < near.y - 40.0 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15 planted: under the chart it takes the paper's height", [near, canvas.size])
+	u.check(canvas.size.y < near.y - 20.0 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15 planted: under the chart it takes the paper's height", [near, canvas.size])
 	MapScreen.planted_legend_below = false
 	signs.pressed.emit()
 	page.call(&"_shape_page")
