@@ -1,6 +1,6 @@
-# Result 0101_123447_t-newhall-c_gt4 (part, 12:48 UTC, 9 to come)
+# Result 0101_123447_t-newhall-c_gt4 (part, 12:52 UTC, 8 to come)
 - branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 **GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 26435220 (test_close_settles_loads, test_region_close, test_flagon_door).**
 
@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|---|---|
 | test_first_ten_minutes_hall | - | PASS | 252 | 5.6 | 0 | - | ab2dc55a |
 | test_z_one_on_the_way | - | PASS | 216 | 5.0 | 0 | - | ab2dc55a |
+| test_n_hall_keys | - | PASS | 221 | 6.3 | 0 | - | ab2dc55a |
 
 test_first_ten_minutes_hall, the lines asked for:
 ```
@@ -28,4 +29,13 @@ test_z_one_on_the_way, the lines asked for:
 PASS OW2 and the same one after a load -- [["companion comp_alden"], { "companions#comp_alden": 1, "companions": 1 }, { "ok": true, "path": "xdg/0101_123447_t-newhall-c_gt4__test_z_one_on_the_way/godot/app_userdata/Realm/life_tmp_z_one_way/z_one_way_saves/world-000000000000000b/quick.rlmsav", "format_version": 3, "theme_id": "fantasy", "chunks": ["KNOB", "PERS", "HOUS", "SETL", "BLDG", "PROV", "FCTN", "PRTY", "SITE", "EVNT", "INFO", "RELN", "SITU", "ANML", "PSLT", "SCHD", "JRNL", "KEYF", "VOXD", "BUBL", "LDGR", "PLYR", "QDIR", "DUNG", "GATH", "LAIR", "NOTB", "CRIM", "PROG", "TRVL", "ECON", "RSCH"], "chronicle_state_hash": "0x9dd1d999802985f5", "tick": 2875140, "date": "y  5 m07", "envelope": { "format_version": 3, "cont
 ```
 
-To come: test_first_ten_minutes, test_n_hall_keys, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
+test_n_hall_keys, the lines asked for:
+```
+INFO to the door: keys; the prompt: [@interact] Enter the Sunken Flagon
+INFO set down at turn 0
+INFO to the post: set down (1.6 m short); it offers { &"kind": "inn_activity", &"station_id": "inn_bounty_post", &"name": "Bounty Post", &"prompt_label": "Read Flagon Bounty & Rumour Post", &"verb": "Read the bou
+INFO he reads: "An answer has come from the capital" (3 days until it is settled, with you or without). It is nailed over the plate of the column, for all to read. Those who can read have gone quiet. Ask Bette Furrow, on the green. / "The Ledger" (3 days left). Leofric owes Delia 28 coppers, and Delia will have it, or the loom. Somebody with a cool head is asked for. Ask for Leofric, at the jetty, by day. / "Stone for the walls" (8 days left). There is stone enough for now. The walls always want more. Bring 3 loads of stone here to the board. The town pays 51 coppers.
+INFO he takes it: You take down "An answer has come from the capital", fold it and put it away. It is in your journal.
+```
+
+To come: test_first_ten_minutes, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
