@@ -12,7 +12,7 @@ extends SceneTree
 ##   PH8 what one cannot see of how a thing stands has a word; the things nobody has tried yet are named, and a tried one no more
 ##   PH7 a locked door without its key says which way the key lies, as the stairs go (planted: the words that always said
 ##       "below"), and once it stands open no lock is offered any more
-## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_FROM=<n> leaves out the first n of them, REALM_PZ_COUNT=<n> plays so many, REALM_PZ_PLAY=1 does nothing but PH6; REALM_PZ_PURE=1 leaves PH6 out.
+## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_FROM=<n> leaves out the first n of them, REALM_PZ_COUNT=<n> plays so many, REALM_PZ_PLAY=1 does nothing but PH6, =reach nothing but PH9 and PH10; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
 var _passed := 0
@@ -52,13 +52,15 @@ func _run() -> void:
 	var world := DelveBotWorld.new()
 	root.add_child(world)
 	world.setup(vs)
-	if not played_alone:
+	if OS.get_environment("REALM_PZ_PLAY") == "reach":
+		_in_reach(plans)
+	if not played_alone and OS.get_environment("REALM_PZ_PLAY") != "reach":
 		_words(world, plans)
 		_in_reach(plans)
 		_locks(world, plans)
 		_bells(world, vs, plans)
 		_other_ways(world, plans)
-	if OS.get_environment("REALM_PZ_PURE") != "1":
+	if OS.get_environment("REALM_PZ_PURE") != "1" and OS.get_environment("REALM_PZ_PLAY") != "reach":
 		_played(world, vs, plans)
 	world.release()
 	root.remove_child(world)
@@ -260,11 +262,16 @@ static func depth_by_the_stairs(plan: Dictionary) -> Dictionary:
 
 ## Every thing of every riddle can be come to by a body from the way in (SiteDungeonWalk, its own voxels), within a hand's reach. Planted: the
 ## shrine of world 6 without its dwellers, whose seal had both its words cut in a pocket behind the hall's slanting wall.
-static func out_of_reach(p: Dictionary, levels: Array) -> Array:
+static func out_of_reach(p: Dictionary, levels: Array, flat: Array = []) -> Array:
 	var out: Array = []
 	for lv: int in levels:
 		var b := SiteDungeonBuilder.build_level(p, lv)
 		var works: Array = SitePuzzlePieces.lay(b, p, lv)
+		for l: Dictionary in (p.get("links", []) as Array) if String(p.get("preset", "")) == "" else []:
+			for end: Array in [[l.id, l.from_level, l.from_room], [l.id, l.to_level, l.to_room]]:
+				if String(l.kind) in ["stair", "spiral"] and int(end[1]) == lv and (b.link_points as Dictionary).has(String(end[0])) and (b.rooms as Dictionary).has(String(end[2])) \
+						and not (b.stair_links as Array).any(func(st: Dictionary) -> bool: return String(st.id).begins_with(String(l.id) + ":")):
+					flat.append("L%d %s %s in %s (%s, %s)" % [lv, l.id, l.kind, end[2], (b.rooms[String(end[2])] as Dictionary).get("shape", "?"), p.get("kind", "?")])
 		var g := SiteDungeonWalk.Grid.new(b, p, lv, {})
 		var o: Vector3i = b.origin
 		var from: Array = [g.nearest((b.entrance_pos as Vector3i) - o, 12)]
@@ -285,14 +292,20 @@ func _in_reach(plans: Dictionary) -> void:
 	var names: Array = plans.keys()
 	var res: Array = []
 	res.resize(names.size())
+	var flats: Array = names.map(func(_n: String) -> Array: return [])
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
 		var p: Dictionary = plans[names[j]]
-		res[j] = out_of_reach(p, range((p.levels as Array).size())), names.size(), 2, true, "riddles in reach")
+		res[j] = out_of_reach(p, range((p.levels as Array).size()), flats[j]), names.size(), 2, true, "riddles in reach")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var bad: Array = []
 	for j in names.size():
 		for t: String in res[j]:
 			bad.append("%s %s" % [names[j], t])
+	var flat: Array = []
+	for j2 in names.size():
+		for t2: String in flats[j2]:
+			flat.append("%s %s" % [names[j2], t2])
+	_ok(flat.is_empty(), "PH10 every stair has its steps (%d are a mark on the floor)" % flat.size(), str(flat.slice(0, 30)))
 	_ok(bad.is_empty() and not names.is_empty(), "PH9 every thing of every riddle can be come to, in %d places" % names.size(), str(bad.slice(0, 12)))
 	if plans.has("s6_site_7"):
 		var bare: Dictionary = (plans["s6_site_7"] as Dictionary).duplicate(true)      # (emptied of its dwellers both words come to lie in the lord's hall)
