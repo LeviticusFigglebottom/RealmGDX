@@ -1,4 +1,4 @@
-# Result 0101_001338_motion-parley-p4_gt5 (partial, 01:41 UTC, by GT5; 3 of 2)
+# Result 0101_001338_motion-parley-p4_gt5 (FINAL, 01:41 UTC, by GT5; 4 of 2)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/cloud-z-p4 @ 55760a88; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_n_fights_e2e_part_crag | PASS | 282 | 4.7 | 0 | 1 |
 | test_n_fights_e2e_part_crag_seed_15 | PASS | 273 | 5.2 | 0 | 1 |
 | test_n_fights_e2e_careful_then_crag_seed_15 | **red** (exit 1) | 972 | 5.2 | 0 | 1 |
+| test_n_fights_e2e_part_careful | **red** (exit -15) | 29 | 3.3 | 0 | 0 |
 
-Still to come: test_n_fights_e2e_part_careful
+
 
 ### test_n_fights_e2e_part_crag_seed_15: 13 lines
 ```
@@ -55,6 +56,12 @@ Still to come: test_n_fights_e2e_part_careful
 ### test_n_fights_e2e_careful_then_crag_seed_15: failing lines
 ```
   [FAIL] PARLEY :: on the path up the camp's men see him (they come) -- 0 roused
+```
+
+### test_n_fights_e2e_part_careful: failing lines
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
 
 ## Notes
