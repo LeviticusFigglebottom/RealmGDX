@@ -11,8 +11,6 @@ extends "res://tests/z/probe_reach.gd"
 ## tools/week/week_table.py reads it into the table of days.
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/rumours/probe_week.gd -- --preset=old_empire --seed=5 --kind=town --days=7
 
-const LineT := preload("res://scenes/valley/valley_orientation.gd")
-const TOLD_OPEN := ["topic:rumours"]
 const FAR_M := 1500.0                # no farther from his bed than this in one noon's walk
 
 var day0 := -1
