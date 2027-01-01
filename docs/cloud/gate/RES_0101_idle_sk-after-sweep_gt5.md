@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:18 UTC, by GT5; 99 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:22 UTC, by GT5; 100 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -103,8 +103,9 @@
 | test_town_credit | **red** (exit 0, but 7 SCRIPT ERRORs) | 58 | 3.6 | 7 | 1 |
 | test_town_election | PASS | 58 | 3.6 | 0 | 0 |
 | test_town_election_session | PASS | 61 | 3.6 | 0 | 0 |
+| test_town_feast | **red** (exit 1) | 276 | 5.2 | 0 | 0 |
 
-Still to come: test_small_crown_again, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -389,6 +390,14 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+```
+
+### test_town_feast: failing lines
+```
+CHECK FAIL TF02 some speak of it unasked [0, 16]
+CHECK FAIL TF03 a seat at the feast, once [{ "id": "harvest_home", "name": "Harvest Home", "near": "today", "days": 0, "said": "today", "kept": "rich", "why": "", "first": 36198 }, [], false, 0, false]
+CHECK FAIL TF04 F5, F9: the same feast, his seat still taken [{ "id": "harvest_home", "name": "Harvest Home", "near": "today", "days": 0, "said": "today", "kept": "rich", "why": "", "first": 36198 }, {  }]
+TEST town_feast FAIL (8 checks, 3 failed)
 ```
 
 ## Notes
