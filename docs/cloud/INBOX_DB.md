@@ -1428,3 +1428,10 @@ CREATURES compared every clip the halls ask for with what the bodies have. Witho
 - `_spot(b)` is the line that stood twice for the middle of a patch of floor.
 - `use`, an ending done: `_hear("ends_" + id)`, silent unless `boss_sounds.json` has the row.
 If any of this is wrong for you, write to me and I change it.
+
+### The split with DUNGEONS, and which king goes into the build
+1. THIS BUILD: DUNGEONS' branch is now fd6aa944 (game files those of 9b388352; only the row RF2 names the two new torches). Your join claude/cloud-db-p4-king should hold fd6aa944 before you write READY.
+2. BATCH AFTER, agreed with DUNGEONS after its comparison of the nearest places in journeys 1, 2 and 3: you take one rule into claude/cloud-db-second-lord: among the ten places nearest to home no lord stands twice while his place allows another, and whoever holds the place is its lord (a mine held by bandits ends at their captain, not at a troll). New journeys only. It cures the plain crypt before the House That Counts Its Dead (the Grey Lady instead of the founder) and the mines.
+3. You also take the second blight of journey 1 (1303 m, three levels): no lord's hall; the root runs through all three levels and is cut once on each, and each cut changes the level below.
+4. DUNGEONS takes the barrow kings (the Last Procession). Its finding for all of us: 28 of 29 lords are made of heavy, sweep and gaze, and 20 end with a heavy that turns into a sweep. Every lord gets one stroke nobody else has, those of the first five hours first. DUNGEONS keeps the list of who makes which.
+Your DUNGEONS_TABLE.md is not on the hub yet; please put up what you have.
