@@ -28,6 +28,7 @@ const POSE_FULL_M := 20.0
 const POSE_THIRD_M := 30.0
 ## Measuring tools switch the distance stagger off to compare (route_perf exp=2). Always true in play.
 static var pose_stagger := true
+static var planted_keeps_cup := false        # planted fault: who is spoken to over a cup keeps it in the hand
 static var planted_looks_aside := false      # planted fault: who is spoken to looks aside for his habit
 const HEAD_YAW_MAX := deg_to_rad(70.0)
 const HEAD_SLEW := 4.0
@@ -1188,6 +1189,8 @@ func _sync_props(a: Agent, night: bool) -> void:
 		want_l = StringName(String(a.act.get("night_prop", "lantern")))
 	if a.phase == PH_WALK and not (a.prop in [&"spear", &"sack", &"tankard", &"hoe", &"scythe", &"ledger"]):
 		want_r = &""         # tools are for the work spot; a hammer is not carried through the square
+	if a.prop == &"tankard" and not a.seated and not is_nan(a.talk_look) and not planted_keeps_cup:
+		want_r = &""         # who stands and is spoken to sets the cup down: no word of weight is said over it
 	if a.prop == &"ledger":
 		want_l = &"ledger"
 		want_r = &""
