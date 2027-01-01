@@ -389,7 +389,7 @@ func _horse_page(t: TownLife, lv: Node, biz: Dictionary, hid: String) -> void:
 		var known := int(q["pledge"]) == 0
 		choices.append({"id": "%s:hire:%s" % [PART, hid], "text": word("hire_friend" if known else "hire", v), "enabled": why == "", "hint": why if why != "" else word("hire_friend_hint" if known else "hire_hint")})
 	choices.append({"id": PART + ":yard", "text": word("back"), "enabled": true, "hint": ""})
-	t.open_part_page(lv, biz, PART, {"title": word("horse_title", v), "subtitle": word("horse_sub", v), "body": told(hid), "facts": horse_facts(hid), "choices": choices, "show_hints": true})
+	t.open_part_page(lv, biz, PART, {"title": word("horse_title", v), "subtitle": word("horse_sub", v), "body": told(hid), "facts": horse_facts(hid), "choices": choices, "show_hints": true})      # theme-lint: ok (keys of the theme's own words)
 
 
 ## What her keeper says of her: her breed, her fault, her years.
@@ -632,7 +632,7 @@ func _field_page(t: TownLife, lv: Node, said: String) -> void:
 		choices.append({"id": PART + ":field", "text": word("buy", v), "enabled": can, "hint": String(StableYard.fault_words(hid).get("told", "")) if can else word("poor", v)})
 	choices.append({"id": "leave", "text": word("field_back"), "enabled": true, "hint": ""})
 	var body := said if said != "" or lines.is_empty() else TownModel.fill(String(lines[int(row["line"]) % lines.size()]), v)
-	t.open_part_page(lv, {"bid": PART + ":mare", "sid": mare_at["sid"], "kind": "", "name": "", "keeper": mare_at["owner"]}, PART, {"title": word("horse_title", v), "subtitle": word("field_sub", v),
+	t.open_part_page(lv, {"bid": PART + ":mare", "sid": mare_at["sid"], "kind": "", "name": "", "keeper": mare_at["owner"]}, PART, {"title": word("horse_title", v), "subtitle": word("field_sub", v),      # theme-lint: ok (keys of the theme's own words)
 		"body": body, "facts": horse_facts(hid), "choices": choices, "show_hints": true})
 
 

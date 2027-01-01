@@ -70,7 +70,7 @@ func _stock() -> void:
 	_ok("STOCK", "every breed gives something up for what it has", crooked.is_empty(), str(crooked))
 	_ok("STOCK", "planted: a breed better at everything is caught", not _honest({"speed": 1.2, "drain": 0.8, "seat": 5.0, "load_kg": 40.0}))
 	_ok("STOCK", "the stable's first horse is still MountData's own", String(MountData.horse("bramble")["name"]) == "Bramble" and MountData.horse_ids() == (["bramble"] as Array[String]) and MountData.horse("nobody").is_empty())
-	var all := {"name": 1, "mark": 1, "mark_cap": 1, "breed": 1, "of": 1, "told": 1, "owner": 1, "first": 1, "price": 1, "n": 1, "dir": 1, "far": 1, "max": 1, "what": 1, "page": 1, "pages": 1}
+	var all := {"name": 1, "mark": 1, "mark_cap": 1, "breed": 1, "of": 1, "told": 1, "owner": 1, "first": 1, "price": 1, "n": 1, "dir": 1, "far": 1, "max": 1, "what": 1, "page": 1, "pages": 1, "stable": 1}
 	var open: Array = []
 	_unfilled(ThemeData.table(HorseStock.WORDS), all, open)
 	_ok("STOCK", "no line asks for a mark nobody fills", open.is_empty(), str(open))
