@@ -196,7 +196,7 @@ func _at_odds(snap: Dictionary) -> void:
 		var who := StoryCast.cast_role(sn, "crown", "raiders", StoryEngine.line("crown")["roles"]["raiders"], {})
 		got.append([c, int(who.get("ref", 0)) == foe, int(who.get("ref", 0)) != 0, String(who["name"])])
 	StoryCast.planted_innocent = false
-	_gate("SE16", not got[0][2] and got[0][3] == "the Scar" and got[1][1] and got[2][1] and got[3][2], "the raiders are a realm at odds with his own, or nobody's men; planted: the nearest realm is blamed", got)
+	_gate("SE16", not got[0][2] and got[0][3] == "the Scar" and got[1][1] and not got[2][2] and got[3][2], "the raiders are a realm at war with his own, or nobody's men, a claim sends nobody riding; planted: the nearest realm is blamed", got)
 
 
 ## SE15: he says no to the Crown, or puts it aside half way: a month later the hand rules all the same, and the town feels it; not when the king has died.

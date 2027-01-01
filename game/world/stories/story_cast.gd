@@ -155,12 +155,14 @@ static func settlement(snap: Dictionary, sid: int) -> Dictionary:
 static var planted_innocent := false      # tests: as it was, the nearest realm was called the raiders' where nobody is at odds with his own (7 worlds of 15)
 
 
-static func enemy_realm(snap: Dictionary, at_odds_only := false) -> int:
+static func enemy_realm(snap: Dictionary, at_war_only := false) -> int:
 	var ours := int(snap.get("realm", 0))
 	var row := realm_row(snap, ours)
 	for e: Variant in row.get("at_war_with", []):
 		if int(e) != 0 and int(e) != ours:
 			return int(e)
+	if at_war_only and not planted_innocent:
+		return 0                                     # a claim sends nobody riding (W, 1 January): riders of a realm there are only while it is at war
 	for c: Variant in row.get("claims", []):
 		if int(c) != 0 and int(c) != ours and not realm_row(snap, int(c)).is_empty():
 			return int(c)
@@ -169,8 +171,6 @@ static func enemy_realm(snap: Dictionary, at_odds_only := false) -> int:
 		for c: Variant in rr.get("claims", []):
 			if int(c) == ours and int(rr.get("id", 0)) != ours:
 				return int(rr.get("id", 0))
-	if at_odds_only and not planted_innocent:
-		return 0
 	var home := home_xz(snap)
 	var best := 0
 	var best_d := INF
