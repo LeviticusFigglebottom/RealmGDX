@@ -58,6 +58,7 @@ func _watch() -> void:
 		last_aim = a
 		var page := _page_open()
 		aims.append({"t": wall(), "aim": a, "shown": "page" if page else ""})
+		_roofs("as the aim changes")
 		print("[aim] %s wall %.0f :: %s%s" % [p.clock_str(), wall(), a, "  (a page is open)" if page else ""])
 
 
@@ -82,6 +83,7 @@ func _run() -> void:
 			ValleyOrientation.of(p.v).choose("skip")
 			await p.close_all()
 		await p.idle(2.0)
+		_roofs("at the beginning")
 		var got: bool = (await _life_matter()) if life != "" else (await _obtain())
 		if got:
 			t_took = p.chron()
@@ -154,12 +156,23 @@ func _things() -> Dictionary:
 
 func _world_diff(when: String) -> void:
 	over = true
+	var sn := ValleyStories.snapshot(p.v.session)
+	var rl := (sn["realms"] as Array).filter(func(r: Variant) -> bool: return int((r as Dictionary).get("id", 0)) == int(sn["realm"]))
+	print("[owner] %s: the town belongs to %s, ruler %s, at war with %s" % [when, rl[0].get("name") if not rl.is_empty() else "nobody", rl[0].get("leader_name", rl[0].get("leader")) if not rl.is_empty() else "-", str(rl[0].get("at_war_with")) if not rl.is_empty() else "-"])
+	_roofs(when)
 	var d: Array = []
 	for k: String in _things():
 		if not before_world.has(k):
 			d.append("+%s" % k)
 			before_world[k] = 1
 	print("[seen] %s: %s" % [when, str(d).left(1500)])
+
+
+## Roofs burnt and not built up again (Settlement.ruined), and whether a host stands before the town.
+func _roofs(when: String) -> void:
+	for x: Dictionary in p.v.session.chronicle.call(&"get_settlements"):
+		if int(x["id"]) == int(p.v.session.active_settlement_id):
+			print("[roofs] %s %s: ruined %s, besieged %s, owner %s, people %s" % [p.clock_str(), when, x.get("ruined"), x.get("besieged"), x.get("owner"), x.get("population")])
 
 
 func _after_days() -> void:
@@ -199,7 +212,7 @@ func _boot_life(which: String) -> bool:
 	OS.set_environment("REALM_REGION", "1")
 	D_ = TD.new(self, "qa17_" + which)
 	var crowned := which == "ruler"
-	D_.takes = "" if crowned else which
+	D_.takes = "" if crowned else ("artisan" if which == "craft" else which)
 	var j: Dictionary = await D_.boot("ruler" if crowned else "", int(opt.seed), {"preset": String(opt.preset)})
 	print("[life] %s" % str(j).left(400))
 	p.launcher = D_.launcher
