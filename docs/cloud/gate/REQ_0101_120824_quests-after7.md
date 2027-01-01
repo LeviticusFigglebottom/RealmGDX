@@ -1,0 +1,5 @@
+# Request 0101_120824_quests-after7
+- lane: quests-after7
+- branch: claude/prod-quests-after
+- commit: a2008d28bb0a58a03180a80fd7bae0798c1ed253
+- suites: test_every_script_loads test_first_lesson test_bout_and_guard test_yard_lessons_near test_orientation_live test_orientation_never_sticks test_orientation_line test_one_truth test_own_life test_kin_greets_ruler test_m_warband_live test_first_morning test_your_place
