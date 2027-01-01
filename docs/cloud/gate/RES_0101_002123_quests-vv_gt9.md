@@ -4,6 +4,9 @@
 
 **Taken by GT9, 00:27 UTC: test_first_evening_hall, test_hurt_on_the_way.** What is not named here is free.
 
+**This is the branch of planted faults (4799dcff), so red is what it should be.** test_hurt_on_the_way bites: "nobody is badly hurt" turns HU1 to HU5 red, "she takes no step" turns RR1 red. **test_first_evening_hall does NOT bite: it is green with "the call stays" planted**, so the row that the call goes when the talk opens does not see the fault it is there for.
+Its row reads "PASS CALL what marta called out is gone from the air while the talk is open", although both `BarkLabel.hush` lines are taken out of resident_talk.gd. Either the call ends by itself before the row looks, or something else hushes it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_hall | 4799dcff | pass | 287 | 5.5 | 0 |
