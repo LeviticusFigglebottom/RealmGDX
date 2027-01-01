@@ -61,7 +61,7 @@ static func doc() -> Dictionary:
 	if _doc.is_empty():
 		var raw: Variant = _ThemeData.load_json("towns/home_words.json")
 		_doc = (raw as Dictionary) if raw is Dictionary else {}
-	return _doc
+	return HomeCast.told_doc("towns/home_words.json", _doc)
 
 
 static func word(key: String, v: Dictionary = {}) -> String:

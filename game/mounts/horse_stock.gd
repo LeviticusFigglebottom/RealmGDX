@@ -21,7 +21,7 @@ static func rule_v(group: String, key: String, fallback: Variant = null) -> Vari
 
 
 static func words(group: String) -> Dictionary:
-	var v: Variant = ThemeData.table(WORDS).get(group, {})
+	var v: Variant = (HomeCast.told_doc(WORDS, ThemeData.table(WORDS)) as Dictionary).get(group, {})
 	return v if v is Dictionary else {}
 
 

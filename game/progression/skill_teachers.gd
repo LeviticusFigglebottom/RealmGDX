@@ -20,7 +20,7 @@ static func rules() -> Dictionary:
 
 
 static func words() -> Dictionary:
-	var d: Variant = DataPacks.theme_json(REL)
+	var d: Variant = HomeCast.told_doc("theme/" + REL, DataPacks.theme_json(REL))
 	return d if d is Dictionary else {}
 
 

@@ -31,7 +31,7 @@ static func doc() -> Dictionary:
 	if _doc.is_empty():
 		var v: Variant = _ThemeData.load_json(SUB)
 		_doc = v if v is Dictionary else {}
-	return _doc
+	return HomeCast.told_doc(SUB, _doc)
 
 
 static func line_of(role: String) -> Dictionary:

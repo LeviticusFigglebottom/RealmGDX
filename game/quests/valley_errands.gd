@@ -70,7 +70,7 @@ func rows() -> Array:
 	if not _loaded:
 		_loaded = true
 		_rows.clear()
-		var doc: Variant = DataRoot.load_json(REL)
+		var doc: Variant = HomeCast.told_doc(REL, DataRoot.load_json(REL))
 		if doc is Dictionary:
 			_words = (doc as Dictionary).get("words", {})
 			_waits = (doc as Dictionary).get("rules", {})
@@ -87,7 +87,7 @@ func rows() -> Array:
 # ------------------------------------------------------------------ work one person gives (giver_work.json)
 
 static func giver_doc() -> Dictionary:
-	var v: Variant = _ThemeData.load_json(GIVER_SUB)
+	var v: Variant = HomeCast.told_doc(GIVER_SUB, _ThemeData.load_json(GIVER_SUB))
 	return v if v is Dictionary else {}
 
 

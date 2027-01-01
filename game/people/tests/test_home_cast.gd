@@ -28,7 +28,9 @@ func _initialize() -> void:
 	_check(not (bad["people"] as Dictionary).has("orin_forge"), "planted: a post left to its hand-written holder is found by the row of HC3")
 	HomeCast.planted_keeps = ""
 	_tables()
+	_words()
 	HomeCast.play({})
+	_check(HomeCast.told("Ask Marta at the Flagon.") == "Ask Marta at the Flagon.", "HC6 and every sentence stays as it was written")
 	_check(_store_sum() == bare, "HC6 without the record the store is the hand-written one to the letter")
 	HomeCast.new_journeys = false
 	print("TEST home_cast %s (%d of %d)" % ["PASS" if _fails == 0 else "FAIL", _n - _fails, _n])
@@ -90,6 +92,36 @@ func _names() -> void:
 			if seed == 7:
 				print("    ", people.values().map(func(h: Dictionary) -> String: return h["name"]))
 			_check(JSON.stringify(HomeCast.draw(seed, c, "Hallow")) == JSON.stringify(r), "HC4 %s %d: the same again" % [c, seed])
+
+
+## HC7 what is written of the preset's people is said of this journey's: by full name, title and first name, and never in part.
+func _words() -> void:
+	var smith := HomeCast.of_office("smith")
+	var knight := HomeCast.of_office("knight")
+	var inn := String(HomeCast._now["inn"])
+	var got := HomeCast.told("Mastersmith Orin Hartley told Orin's boy. Ser Aldric heard it, and Ser Aldric of Belorgard laughed at the Sunken Flagon.")
+	var want := "%s told %s's boy. %s heard it, and %s laughed at the %s." % [smith["name"], smith["first"], knight["speaker"], knight["name"], inn]
+	_check(got == want, "HC7 a sentence with four names", [got, want])
+	_check(HomeCast.told("Old Wendel, Captain Reed and Matron Edyth cross the marsh. Reed beds and Marsh lights.").ends_with("cross the marsh. Reed beds and Marsh lights."),
+		"HC7 a name that is a word besides is left alone", HomeCast.told("Old Wendel, Captain Reed and Matron Edyth cross the marsh. Reed beds and Marsh lights."))
+	var left: Array = []
+	var re := RegEx.new()
+	re.compile("\\b(Marta|Quillfeather|Orin|Hartley|Maelis|Vela|Dain|Tessa|Wendel|Harl|Odile|Aldric|Torwald|Garren|Lyra|Edyth|Maud|Gorm|Ketil|Sabe|Brannoc|Mags|Tobble|Flagon)\\b")
+	for doc: Array in [["matters", TownMatters.data()], ["giver_work", ValleyErrands.giver_doc()], ["mounts", AiData.load_doc("mounts")], ["orientation", OrientationLine.data()], ["stories", StoryEngine.words()], ["lines", StoryEngine.lines()]]:
+		_scan(String(doc[0]), doc[1], re, left)
+	_check(left.is_empty(), "HC7 no table still names one of them", [left.size(), left.slice(0, 12)])
+
+
+func _scan(at: String, v: Variant, re: RegEx, out: Array) -> void:
+	if v is String and re.search(v) != null:
+		out.append([at, (v as String).left(80)])
+	elif v is Array:
+		for x: Variant in v:
+			_scan(at, x, re, out)
+	elif v is Dictionary:
+		for k: Variant in v:
+			if not String(k) in ["doc", "_doc"]:
+				_scan(at + "." + String(k), (v as Dictionary)[k], re, out)
 
 
 func _tables() -> void:

@@ -55,7 +55,7 @@ static func data() -> Dictionary:
 			var parsed: Variant = JSON.parse_string(f.get_as_text())
 			if parsed is Dictionary:
 				_data_cache = parsed
-	return _data_cache
+	return HomeCast.told_doc(DATA_PATH, _data_cache)
 
 
 static func steps() -> Array:

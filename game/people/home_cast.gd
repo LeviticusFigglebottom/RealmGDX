@@ -13,6 +13,7 @@ extends RefCounted
 ## Static like RoomsSwitch: one journey is played at a time, and tables built off the session ask here.
 
 const ValleyNames := preload("res://people/valley_names.gd")
+const QuestNames := preload("res://quests/quest_names.gd")
 const DOC := "home_cast"
 const KEY := "home_cast"
 const DEFAULT_PRESET := "old_empire"
@@ -36,6 +37,7 @@ static func cfg() -> Dictionary:
 static func play(journey: Dictionary) -> void:
 	var r: Variant = journey.get(KEY)
 	_now = r as Dictionary if r is Dictionary else {}
+	_learn()
 
 
 ## Whether the posts are held by this world's own people.
@@ -140,7 +142,13 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 		for f: String in ["speaker", "name"]:
 			k[f] = String(k[f]).trim_suffix(String(k["family"])) + String(of["family"])
 		k["family"] = of["family"]
-	return {"v": 1, "culture": culture, "town": town, "people": people, "ties": ties}
+	return {"v": 1, "culture": culture, "town": town, "people": people, "ties": ties, "inn": _inn(seed)}
+
+
+## The inn's own name, of the names the theme gives its meeting houses ("Copper Kettle").
+static func _inn(seed: int) -> String:
+	var pool: Array = QuestNames.meeting_house_names_bare().filter(func(n: Variant) -> bool: return String(n) != HAND_INN)
+	return String(pool[_draw(seed, "inn", 0, 0, pool.size() - 1)]) if not pool.is_empty() else ""
 
 
 static func _hand_family(full: String) -> bool:
@@ -244,3 +252,121 @@ static func dressed(key: String, look: Dictionary) -> Dictionary:
 	var lk := look.duplicate(true)
 	lk["sex"] = h["sex"]
 	return lk
+
+
+# ------------------------------------------------------------------ what is said
+
+## The files that name the preset's people to cast them: never re-worded.
+const RAW := ["belorgard_residents", "flagon_house", "home_cast"]
+## Family names that are also words or other people's: said alone they are left as they are.
+const COMMON := ["Marsh", "Vane", "Reed", "Pike", "Ash", "Barrow", "Harrow", "Ashby", "Crag"]
+const HAND_INN := "Sunken Flagon"
+const HAND_INN_SHORT := "Flagon"
+
+static var _re: RegEx = null
+static var _swap: Dictionary = {}              # the preset's word -> this journey's
+static var _docs: Dictionary = {}              # id -> [the document read, the same in this journey's names]
+static var _docs_lock := Mutex.new()
+
+
+## Written words (a template, before its places are filled) with this journey's people where the preset's are named. The
+## preset's journey, and words that name nobody, come back as they are.
+static func told(text: String) -> String:
+	var re := _re
+	if re == null or text.length() < 3:
+		return text
+	var hits := re.search_all(text)
+	if hits.is_empty():
+		return text
+	var out := ""
+	var at := 0
+	for m: RegExMatch in hits:
+		out += text.substr(at, m.get_start() - at) + String(_swap[m.get_string()])
+		at = m.get_end()
+	return out + text.substr(at)
+
+
+## A whole data document (or any table of words) told so; kept by `id` while the same document is asked for.
+static func told_doc(id: String, doc: Variant) -> Variant:
+	if _re == null:
+		return doc
+	_docs_lock.lock()
+	var kept: Variant = _docs.get(id)
+	if not (kept is Array) or not is_same((kept as Array)[0], doc):
+		kept = [doc, _told_in(doc)]
+		_docs[id] = kept
+	_docs_lock.unlock()
+	return (kept as Array)[1]
+
+
+static func _told_in(v: Variant) -> Variant:
+	if v is String:
+		return told(v)
+	if v is Array:
+		var a: Array = []
+		for x: Variant in v:
+			a.append(_told_in(x))
+		return a
+	if v is Dictionary:
+		var d := {}
+		for k: Variant in v:
+			d[k] = _told_in((v as Dictionary)[k]) if not String(k) in ["doc", "_doc"] else (v as Dictionary)[k]
+		return d
+	return v
+
+
+## The names the preset's people go by: {key: [full name, as they are spoken to, first name]}.
+static func hand_names() -> Dictionary:
+	var out := {}
+	for id: String in ["belorgard_residents", "flagon_house"]:
+		for r: Dictionary in AiData.load_doc(id).get("residents", []):
+			if not r.has("name_pool"):
+				out[String(r["key"])] = [String(r["name"]), String(r.get("speaker", r["name"]))]
+	for p: Dictionary in (ValleyPeople.D.local(ValleyPeople.CAST) as Dictionary)["people"]:
+		if not out.has(String(p["key"])):
+			out[String(p["key"])] = [String(p["name"]), String(p["name"])]
+	out["maud_harrow"] = ["Maud Harrow", "Maud Harrow"]
+	return out
+
+
+static func _learn() -> void:
+	_docs_lock.lock()
+	_docs = {}
+	_docs_lock.unlock()
+	_swap = {}
+	_re = null
+	if not on():
+		return
+	var hand := hand_names()
+	for key: String in hand:
+		var h := holder(key)
+		if h.is_empty():
+			continue
+		var full := String(hand[key][0])
+		var spoken := String(hand[key][1])
+		var first := ValleyNames.first_of(spoken)
+		var last := spoken.get_slice(" ", spoken.get_slice_count(" ") - 1)
+		var new_first := String(h["first"])
+		var title := String(h["speaker"]).get_slice(" ", 0) if String(h["speaker"]).get_slice_count(" ") > 1 and not String(h["speaker"]).begins_with(new_first) else ""
+		_swap[full] = h["name"]
+		_swap[spoken] = h["speaker"]
+		_swap[first] = new_first
+		var old_title := full.get_slice(" ", 0)
+		if old_title != first:
+			var now := String(h["name"]).get_slice(" ", 0) if String(h["name"]).get_slice(" ", 0) != new_first else ""
+			_swap["%s %s" % [old_title, first]] = ("%s %s" % [now, new_first]).strip_edges()
+			if last != first:
+				_swap["%s %s" % [old_title, last]] = ("%s %s" % [now, h["family"]]).strip_edges()
+		if title != "":
+			_swap[spoken] = "%s %s" % [title, new_first]
+		if last != first and not last in COMMON and last != "Belorgard":
+			_swap[last] = h["family"]
+	var inn := String(_now.get("inn", ""))
+	if inn != "":
+		_swap[HAND_INN] = inn
+		_swap[HAND_INN_SHORT] = inn.get_slice(" ", inn.get_slice_count(" ") - 1)
+	var words: Array = _swap.keys()
+	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length() or (a.length() == b.length() and a < b))
+	var re := RegEx.new()
+	re.compile("\\b(?:%s)\\b" % "|".join(PackedStringArray(words)))
+	_re = re

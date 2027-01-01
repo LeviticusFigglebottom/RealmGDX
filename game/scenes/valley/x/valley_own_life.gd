@@ -43,7 +43,7 @@ var _ended := {}                      # {tick, how}: what became of the matter h
 
 static func doc() -> Dictionary:
 	var v: Variant = ThemeD.cached_json(SUB)
-	return v if v is Dictionary else {}
+	return HomeCast.told_doc(SUB, v) if v is Dictionary else {}
 
 
 static func of(lv: Node) -> ValleyOwnLife:

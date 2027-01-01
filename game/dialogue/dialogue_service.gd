@@ -824,7 +824,7 @@ func trait_symbol(c: Dictionary, subj: int) -> String:
 	if String(c.speaker.age_band) == "child" and grammar.has_symbol("people.by_child"):
 		return "people.by_child"
 	var own := "people.known.%s" % String((store.extra.get(subj, {}) as Dictionary).get("key", ""))
-	return own if grammar.has_symbol(own) and grammar.any_holds(own, c) else "people.trait_gossip"
+	return own if not HomeCast.on() and grammar.has_symbol(own) and grammar.any_holds(own, c) else "people.trait_gossip"
 
 
 ## One line about `subj` in the speaker's voice: by their bond, or their opinion; someone the speaker holds no edge to

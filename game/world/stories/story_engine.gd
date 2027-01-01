@@ -133,7 +133,7 @@ static func words() -> Dictionary:
 	if _words.is_empty():
 		var raw: Variant = DataRoot.load_json(WORDS_PATH)
 		_words = themed(raw, WORDS_PATH) if raw is Dictionary else {}
-	var out := _words
+	var out: Dictionary = HomeCast.told_doc(WORDS_PATH, _words)
 	_cache_lock.unlock()
 	return out
 
@@ -185,7 +185,7 @@ static func lines() -> Dictionary:
 				if id != "" and not _lines.has(id):
 					_lines[id] = themed(raw, LINES_DIR.path_join(f))
 					_line_order.append(id)
-	var out := _lines
+	var out: Dictionary = HomeCast.told_doc("story_lines", _lines)
 	_cache_lock.unlock()
 	return out
 

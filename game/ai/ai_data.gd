@@ -15,7 +15,7 @@ static func load_doc(id: String) -> Dictionary:
 	_lock.lock()
 	var d := _load_locked(id)
 	_lock.unlock()
-	return d
+	return d if id in HomeCast.RAW else HomeCast.told_doc("ai/" + id, d) as Dictionary
 
 
 static func _load_locked(id: String) -> Dictionary:

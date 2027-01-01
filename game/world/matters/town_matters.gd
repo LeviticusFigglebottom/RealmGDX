@@ -53,7 +53,7 @@ static func data() -> Dictionary:
 	if _data.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_PATH)
 		_data = raw if raw is Dictionary else {}
-	return _data
+	return HomeCast.told_doc(DATA_PATH, _data)
 
 
 static func rule(key: String) -> int:

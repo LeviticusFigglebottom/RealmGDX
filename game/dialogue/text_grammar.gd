@@ -406,7 +406,7 @@ func verbosity_keep(ctx: Dictionary) -> float:
 # ---------------------------------------------------------------- expansion
 
 func _expand_text(text: String, ctx: Dictionary, rng: Object, bind: Dictionary, depth: int, opts: Dictionary) -> Variant:
-	var t := text.replace("##", "\u0001")
+	var t := HomeCast.told(text).replace("##", "\u0001")
 	# 1. bindings [key:#sym#]
 	for m in _re_bind.search_all(t):
 		var v: Variant = expand(m.get_string(2), ctx, rng, bind, depth, opts)
@@ -632,7 +632,7 @@ func _all_when(preds: Array, ctx: Dictionary) -> bool:
 ## The predicate language of context.json: "<lhs> <op> <rhs>", "<flag>", "!<flag>", "has:<set>:<value>", plus
 ## "a and b" / "a or b" (used by bark and attitude data). Unknown paths are false.
 func eval_pred(p: String, ctx: Dictionary) -> bool:
-	p = p.strip_edges()
+	p = HomeCast.told(p.strip_edges())
 	if p == "" or p == "true":
 		return true
 	if p == "false":

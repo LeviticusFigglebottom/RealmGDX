@@ -365,7 +365,7 @@ func doc(scene: String) -> Dictionary:
 	if not _read:
 		_read = true
 		for f: String in DataPacks.list_json(DIR):
-			var d: Variant = DataPacks.load_json(DIR + "/" + f)
+			var d: Variant = HomeCast.told_doc(f, DataPacks.load_json(DIR + "/" + f))
 			if d is Dictionary and add_doc(d as Dictionary) != "":
 				push_warning("TalkScenes: %s/%s: %s" % [DIR, f, ", ".join(PackedStringArray(problems(d as Dictionary)))])
 	return _docs.get(scene, {})

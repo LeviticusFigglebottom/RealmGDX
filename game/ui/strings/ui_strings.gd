@@ -456,6 +456,7 @@ static func format_template(template: String, params: Dictionary = {}) -> String
 
 ## Single-pass `{placeholder}` formatter that also reports missing and extra parameter names.
 static func format_template_checked(template: String, params: Dictionary = {}) -> Dictionary:
+	template = HomeCast.told(template)
 	var parts := PackedStringArray()
 	var used: Dictionary = {}
 	var missing: Array[String] = []
