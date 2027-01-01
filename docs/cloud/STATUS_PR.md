@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 1 January 2027, 13:35 UTC: the lead's two points of 11:00 UTC are done, all READY with SK (one PR session, begun 10:53 UTC)
+## Now: 1 January 2027, 13:10 UTC: the lead's two points of 11:00 UTC are done, all READY with SK (one PR session, begun 10:53 UTC)
 | What | Branch, full sha | State |
 |---|---|---|
 | MJ3, the year of the carved stone | `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8 | **READY.** The journey 11 of 11 |

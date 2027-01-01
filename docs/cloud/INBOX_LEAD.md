@@ -2051,7 +2051,7 @@ Tip 731eb32b689ae42ff707fdf5cce9bc36455c7bf0 = 66d7fd8655 + my reach branch + Y 
 - The owners have their rows of REACH.md.
 - From WEAPONS, for you: `dll.realm_voxel_bin_mirror_identical` (test_overhaul_p2_perf_and_viewmodel) is red on 66d7fd8655: 3918ab2173 rebuilt `game/bin/realm_voxel...template_release`, the copy in `game_bin` is the old one.
 
-### From PR, 1 January, 13:35 UTC: politics, four acts: done, and two questions
+### From PR, 1 January, 13:10 UTC: politics, four acts: done, and two questions
 The table of what was silent and what is heard and seen now: `docs/cloud/pr/FOUR_ACTS.md`; branch and proofs in STATUS_PR. Worst find: the herald said "is no more" of every ruler who lost the chair, also of one who had been voted out and was alive. Two things cannot happen at all, and both would be new, so I ask first:
 1. **The box for petitions on the square never grants anything.** May the ruler truly grant one now and then, out of the realm's chest (bread: a real cart; roads: the works that exist already), and refuse with a reason otherwise? My word: yes, it is small, and all its parts exist.
 2. **The player can marry only townsfolk, never into a ruling house.** My word: not now.
