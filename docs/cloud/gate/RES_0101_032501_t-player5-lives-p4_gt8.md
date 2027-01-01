@@ -1,4 +1,4 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (FINAL, 03:54 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (FINAL, 03:58 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -100,4 +100,6 @@ LIFE SKILLS: 13/13 passed
 **test_life_lines: 6 of 7; LN7, and by reading it is the test.** It counts the sentences heard (635), then presses F5, and after F9 wants exactly the same ones; it finds 637, two MORE, none lost by the count. Between the count and the save some frames pass, and in a hall full of people two more lines can be said in them. The row should ask that none of `before` is missing, or take the count after the save. In the old room fewer people speak; `as_before` follows.
 
 **test_life_lines as_before: 7 of 7** (LN7 537 and 537), as the reading above expects of the quieter old room.
+
+**Of the eight: test_life_skills, life_factions (1400 s), fix_forge, fix_lessons and fix_crime are green;** life_lines and fix_companions as told; life_bond went to 0101_033400. GT8 is through with this list.
 
