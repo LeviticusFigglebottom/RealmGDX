@@ -194,6 +194,8 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_tapped.clear()
+			if actor != null and is_instance_valid(actor):
+				actor.forget_roll(&"page")
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -205,11 +207,13 @@ var _prev := {}
 ## Shift let go again within ROLL_TAP_S is a roll; held, he runs. Not where the run is a switch (settings: hold or toggle),
 ## nor on the pad, whose roll has a button of its own; Alt and the mouse's side button roll either way.
 const ROLL_TAP_S := 0.2
-const ROLL_TAP_FRAME_S := 0.067    # a drawn frame counts for no more than this: a hitch in the middle is the game's time, not his finger's
 const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
 var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
 var _run_key_frame := 0            # the drawn frame it went down in
-var _run_key_seen := 0             # the drawn frame last counted
+var _run_key_down := 0             # when it went down and how long until it came up, by the clock and not by the ticks between
+var _run_key_held := -1.0
+static var planted_reads_late := false      # tests only: the press lasts until the frame that reads its end, as it was
+var _looks := [-1, 0, 0]           # this drawn frame, when it began, and when the one before began (usec)
 var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
@@ -1070,7 +1074,18 @@ const TAPS: Array[StringName] = [&"toggle_view", &"lock_on", &"lock_on_switch_le
 	&"crouch", &"sprint"]
 
 
+## An input event has no time of its own: it comes at the start of a drawn frame, and happened somewhere since the last one began.
+func _look() -> void:
+	if int(_looks[0]) != Engine.get_process_frames():
+		_looks = [Engine.get_process_frames(), Time.get_ticks_usec(), _looks[1]]
+
+
 func _note_tap(event: InputEvent) -> void:
+	_look()
+	if event.is_action_released(&"sprint") and _run_key_down > 0:
+		_run_key_held = (float(maxi(_looks[2], _run_key_down)) + float(Time.get_ticks_usec())) * 0.5e-6 - float(_run_key_down) * 1e-6
+		if planted_reads_late:
+			_run_key_held = float(Time.get_ticks_usec() - _run_key_down) * 1e-6
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	for a: StringName in TAPS:
@@ -1079,7 +1094,8 @@ func _note_tap(event: InputEvent) -> void:
 			if a == &"sprint":
 				_run_by_key = not event is InputEventJoypadButton
 				_run_key_frame = Engine.get_process_frames()
-				_run_key_seen = _run_key_frame
+				_run_key_down = Time.get_ticks_usec()
+				_run_key_held = -1.0
 
 
 func _strength(a: StringName) -> float:
@@ -1102,18 +1118,20 @@ func _run_key_tapped() -> bool:
 	if input_binder != null and input_binder.is_toggle_mode(slot, "sprint") or not input_enabled or actor.saddle != null or actor.is_swimming:
 		_run_key_t = -1.0
 		return false
-	var down := _pressed(&"sprint")
-	if down:
+	if _pressed(&"sprint"):
 		if _tapped.has(&"sprint"):
 			_run_key_t = 0.0 if _run_by_key else -1.0
 		elif _run_key_t >= 0.0:
-			# By the drawn frames' own time and not by physics ticks: after a hitch the ticks missed are made up in the next frames.
-			_run_key_t += float(Engine.get_process_frames() - _run_key_seen) * minf(get_process_delta_time(), ROLL_TAP_FRAME_S)
-			_run_key_seen = Engine.get_process_frames()
+			_run_key_t += get_physics_process_delta_time()
 		return false
-	var roll := _run_key_t >= 0.0 and (_run_key_t <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES)
+	if _run_key_t < 0.0:
+		return false
+	var whole := float(Time.get_ticks_usec() - _run_key_down) * 1e-6
+	var held := _run_key_held if _run_key_held >= 0.0 else whole
+	if _run_key_t > whole + 0.15:         # the game runs ahead of the clock (a film at a fixed rate): its own time counts
+		held = _run_key_t
 	_run_key_t = -1.0
-	return roll
+	return held <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1137,6 +1155,7 @@ func _hold_action_active(action: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_look()
 	if actor == null or hosted or not is_instance_valid(actor):
 		return
 	poll(delta)
@@ -1440,6 +1459,7 @@ func _swing(dt: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_look()
 	if actor == null or not is_instance_valid(actor):
 		return
 	_look_from_seat()

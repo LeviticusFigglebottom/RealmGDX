@@ -159,19 +159,33 @@ static func small_hosts(ch: Object, owner: int, men: int, few := 40) -> void:
 			ch.call(&"debug_set_host_troops", int(p.id), men if int(towns.get(int(p.owner), 9999)) <= least + 1 else few)
 
 
-## SETUP: of the enemies of `owner` only the `nth` smallest realm's hosts count `men`, all others `few`.
-static func one_host(ch: Object, owner: int, men: int, nth: int, few := 40) -> void:
+## The most towns a realm of this world keeps (World::towns_allowed); past it a stormed town is sacked and left. Of the peopled towns
+## `share` (the preset's politics.max_realm_share).
+static func towns_allowed(ch: Object, share: float) -> int:
+	var n := (ch.call(&"get_settlements") as Array).filter(func(t: Dictionary) -> bool: return int(t.get("population", 0)) > 0).size()
+	return maxi(1, floori(float(n) * share + 0.01))
+
+
+static func share_of(preset: String) -> float:
+	var m := M6SchemaConfig.new()
+	m.load_all()
+	m.apply_preset(preset)
+	return float(m.get_value("politics.max_realm_share"))
+
+
+## SETUP: of the enemies of `owner` only those who would keep the town have a host worth the name. How many there are.
+static func keepers(ch: Object, owner: int, men: int, share: float, few := 40) -> int:
 	var towns := {}
 	for t: Dictionary in ch.call(&"get_settlements"):
 		towns[int(t.owner)] = int(towns.get(int(t.owner), 0)) + 1
-	var armies: Array = (ch.call(&"get_parties") as Array).filter(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner)
-	var realms: Array = []
-	for p: Dictionary in armies:
-		if not int(p.owner) in realms:
-			realms.append(int(p.owner))
-	realms.sort_custom(func(a: int, b: int) -> bool: return [int(towns.get(a, 0)), a] < [int(towns.get(b, 0)), b])
-	for p: Dictionary in armies:
-		ch.call(&"debug_set_host_troops", int(p.id), men if not realms.is_empty() and int(p.owner) == int(realms[nth % realms.size()]) else few)
+	var most := towns_allowed(ch, share)
+	var n := 0
+	for p: Dictionary in ch.call(&"get_parties"):
+		if String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner:
+			var room := int(towns.get(int(p.owner), 0)) < most
+			n += 1 if room else 0
+			ch.call(&"debug_set_host_troops", int(p.id), men if room else few)
+	return n
 
 
 static func row_of(ch: Object, sid: int) -> Dictionary:
@@ -191,18 +205,22 @@ static func home_besieged(preset: String, men: int, first := 7) -> int:
 	return 0
 
 
-## The same, and the town changes hands within 30 days of it (a realm at the limit its land sets sacks a town and goes: cloud PR), looked
-## for from the day the journey opens.
+## The same, with the player joined to it as his journey does, and an enemy with room takes the town within 25 days and keeps it (a realm
+## at the limit its land sets sacks a town and goes: cloud PR).
 static func home_falls(preset: String, men: int, first := 7) -> int:
+	var share := share_of(preset)
 	for sd: int in [first] + range(1, 31):
 		var ch := grow(preset, sd, "")
 		var town := int(Knobs.first_town(ch).get("id", 0))
 		open(ch, town)
+		ch.call(&"player_join", 0, town, 0)
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
 		var owner := int(row_of(ch, town).get("owner", 0))
 		if besiege(ch, town, men, 70, true) < 0:
 			continue
 		for _q in 25 * 4:
-			small_hosts(ch, owner, men)
+			if keepers(ch, owner, men, share) == 0:
+				break
 			ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 360)
 			if int(row_of(ch, town).get("owner", 0)) != owner:
 				print("  the world: %s, seed %d (his town besieged, and taken)" % [preset, sd])

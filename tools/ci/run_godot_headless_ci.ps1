@@ -1209,6 +1209,8 @@ $godotSuites = @(
     @{ Name = "test_pleas_loaded"; Script = "res://tests/pleas/test_pleas_loaded.gd" },
     # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
+    # Cloud MQ: one record for every task (what, for whom, why, how big, by when), every notice of three worlds (about half a minute).
+    @{ Name = "test_task_record"; Script = "res://tests/errands/test_task_record.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
     @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },
     # Cloud MQ: what an ended line leaves in the town (words, a thing to see), one strong voice a day, the goal line's due meeting (about 15 s); every mark on open ground, read with E (about 2 min).
@@ -1327,6 +1329,9 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_wall_step"; Script = "res://tests/perf/test_wall_step.gd" },
+    @{ Name = "test_roll_cloak"; Script = "res://actors/player/tests/test_roll_cloak.gd" },
+    @{ Name = "test_roll_held"; Script = "res://actors/player/tests/test_roll_held.gd" },
     @{ Name = "test_ride_smooth"; Script = "res://mounts/tests/test_ride_smooth.gd" },
     @{ Name = "test_ride_smooth_144"; Script = "res://mounts/tests/test_ride_smooth_144.gd" },
     @{ Name = "test_first_half"; Script = "res://tests/gauges/test_first_half.gd" },

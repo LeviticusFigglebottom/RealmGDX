@@ -423,6 +423,11 @@ func _journal_words(slot: int, q: Dictionary) -> void:
 	if String(q.get("situation_kind", "")) == "shortage":
 		var way := String(n["way_words"])
 		session.quest_log.set_objective(slot, qid, PleaBook.word("grain_line", {"town": n["settlement_name"], "way": way.left(1).to_lower() + way.substr(1)}))
+	var run := PleaBook.of(session).run_of(slot, qid)
+	var asks := String(run["people"][String((PleaBook.run_def(run)["first"] as Array)[0])]["name"]) if not run.is_empty() else String(n["settlement_name"])
+	var left := int((q.get("clock", {}) as Dictionary).get("days_remaining", 0))
+	session.quest_log.set_task(slot, qid, {"who": asks, "why": String(n["offer"]), "scale": PlayerQuestLog.SCALE_TOWN if String(q.get("situation_kind", "")) in ["shortage", "famine", "threat", "caravan_missing"] else PlayerQuestLog.SCALE_ERRAND,
+		"due": int(session.chronicle.call(&"get_tick")) / TICKS_PER_DAY + left if left > 0 else -1, "if_late": PleaBook.word("if_late") if left > 0 else ""})
 
 
 ## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when
