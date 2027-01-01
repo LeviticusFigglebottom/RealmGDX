@@ -1,0 +1,858 @@
+{
+  "falls": 1,
+  "half": 1000.0,
+  "lakes": 0,
+  "lands": [
+    "blossom_vale",
+    "crystal_barrens",
+    "deepwood",
+    "fen",
+    "fungal_forest",
+    "highland_moor",
+    "karst",
+    "mixed_forest",
+    "pine_upland"
+  ],
+  "places": {
+    "bandit_camp": [
+      {
+        "at": [
+          -37.5,
+          166.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          106.0,
+          -532.5
+        ],
+        "land": "mixed_forest"
+      },
+      {
+        "at": [
+          -470.5,
+          -225.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "battlefield": [
+      {
+        "at": [
+          168.0,
+          -72.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -371.5,
+          327.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "beehive_garden": [
+      {
+        "at": [
+          -447.0,
+          521.0
+        ],
+        "land": "karst"
+      }
+    ],
+    "bog_body_site": [
+      {
+        "at": [
+          10.5,
+          736.0
+        ],
+        "land": "karst"
+      }
+    ],
+    "border_post": [
+      {
+        "at": [
+          393.093719482422,
+          -231.794219970703
+        ],
+        "land": "mixed_forest"
+      },
+      {
+        "at": [
+          -269.490356445312,
+          67.5120391845703
+        ],
+        "land": "fen"
+      },
+      {
+        "at": [
+          826.5,
+          422.0
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "charcoal_burners_clearing": [
+      {
+        "at": [
+          304.0,
+          -459.0
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "dk_dark": [
+      {
+        "at": [
+          60.0,
+          72.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "dk_stone": [
+      {
+        "at": [
+          12.0,
+          96.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "fairy_ring": [
+      {
+        "at": [
+          -108.0,
+          204.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          797.0,
+          -312.0
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "gallows_hill": [
+      {
+        "at": [
+          12.0,
+          -216.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "ground": [
+      {
+        "at": [
+          140.0,
+          94.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          190.0,
+          30.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -62.0,
+          50.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -249.014389038086,
+          -847.378356933594
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          515.458190917969,
+          -610.600646972656
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          382.107116699219,
+          905.974304199219
+        ],
+        "land": "karst"
+      }
+    ],
+    "hermit_cottage": [
+      {
+        "at": [
+          -132.0,
+          -132.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          44.0,
+          -791.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "hermit_hut": [
+      {
+        "at": [
+          599.0,
+          506.5
+        ],
+        "land": "fungal_forest"
+      }
+    ],
+    "hunting_lodge": [
+      {
+        "at": [
+          -759.5,
+          246.0
+        ],
+        "land": "blossom_vale"
+      },
+      {
+        "at": [
+          167.0,
+          -403.0
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "mass_grave": [
+      {
+        "at": [
+          -647.5,
+          -474.0
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "mine_entrance": [
+      {
+        "at": [
+          -401.5,
+          608.5
+        ],
+        "land": "karst"
+      }
+    ],
+    "monster_nest": [
+      {
+        "at": [
+          -765.5,
+          -322.0
+        ],
+        "land": "crystal_barrens"
+      },
+      {
+        "at": [
+          -513.5,
+          218.5
+        ],
+        "land": "blossom_vale"
+      }
+    ],
+    "mushroom_hollow": [
+      {
+        "at": [
+          867.5,
+          434.0
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "nest": [
+      {
+        "at": [
+          112.0,
+          147.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -140.0,
+          100.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          443.521362304688,
+          382.9326171875
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "old_bridge": [
+      {
+        "at": [
+          -43.5,
+          -374.0
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "oracle_cave": [
+      {
+        "at": [
+          799.0,
+          972.0
+        ],
+        "land": "fungal_forest"
+      }
+    ],
+    "outlying_farm": [
+      {
+        "at": [
+          359.5,
+          -279.5
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "peat_cuttings": [
+      {
+        "at": [
+          356.5,
+          -832.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "pilgrim_cairn": [
+      {
+        "at": [
+          559.5,
+          -541.5
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "plague_pit": [
+      {
+        "at": [
+          -366.5,
+          250.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "resonance_spire": [
+      {
+        "at": [
+          -934.0,
+          456.0
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "roadside_shrine": [
+      {
+        "at": [
+          961.5,
+          471.0
+        ],
+        "land": "fungal_forest"
+      }
+    ],
+    "sc_acorn_bank": [
+      {
+        "at": [
+          -933.066223144531,
+          249.320861816406
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "sc_basket_shop": [
+      {
+        "at": [
+          -190.354629516602,
+          539.370239257812
+        ],
+        "land": "karst"
+      }
+    ],
+    "sc_borrowed_axe": [
+      {
+        "at": [
+          104.229545593262,
+          -339.908447265625
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "sc_butter_hole": [
+      {
+        "at": [
+          -376.322265625,
+          -6.19830322265625
+        ],
+        "land": "fen"
+      }
+    ],
+    "sc_drowned_light": [
+      {
+        "at": [
+          740.437866210938,
+          68.0897445678711
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "sc_echo_saw": [
+      {
+        "at": [
+          942.899658203125,
+          -124.981048583984
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "sc_flowering_boots": [
+      {
+        "at": [
+          228.083877563477,
+          -582.511352539062
+        ],
+        "land": "fen"
+      }
+    ],
+    "sc_lace_lady": [
+      {
+        "at": [
+          830.916198730469,
+          310.058898925781
+        ],
+        "land": "fungal_forest"
+      }
+    ],
+    "sc_long_table": [
+      {
+        "at": [
+          27.7147178649902,
+          570.725280761719
+        ],
+        "land": "blossom_vale"
+      }
+    ],
+    "sc_moss_king": [
+      {
+        "at": [
+          796.660888671875,
+          182.222991943359
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "sc_needle_bridge": [
+      {
+        "at": [
+          -385.356597900391,
+          694.67724609375
+        ],
+        "land": "karst"
+      }
+    ],
+    "sc_petal_weir": [
+      {
+        "at": [
+          -47.4991798400879,
+          359.525573730469
+        ],
+        "land": "blossom_vale"
+      }
+    ],
+    "sc_post_office": [
+      {
+        "at": [
+          640.819763183594,
+          -59.5988693237305
+        ],
+        "land": "fungal_forest"
+      }
+    ],
+    "sc_rose_window": [
+      {
+        "at": [
+          -799.734680175781,
+          -137.501739501953
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "sc_stump_school": [
+      {
+        "at": [
+          291.048767089844,
+          -234.783660888672
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "sc_tuning_field": [
+      {
+        "at": [
+          -896.680541992188,
+          705.326354980469
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "sc_two_crofts": [
+      {
+        "at": [
+          -506.641632080078,
+          -900.272705078125
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "shipwreck": [
+      {
+        "at": [
+          -302.0,
+          730.0
+        ],
+        "land": "karst"
+      },
+      {
+        "at": [
+          211.5,
+          -633.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "site_farmstead": [
+      {
+        "at": [
+          399.0,
+          -155.0
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "standing_stones": [
+      {
+        "at": [
+          136.0,
+          145.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          796.0,
+          -144.0
+        ],
+        "land": "deepwood"
+      },
+      {
+        "at": [
+          57.5,
+          708.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "stilt_village_ruin": [
+      {
+        "at": [
+          -634.5,
+          -13.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "watchtower": [
+      {
+        "at": [
+          -939.0,
+          315.0
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "waterfall_grotto": [
+      {
+        "at": [
+          -73.0,
+          -155.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -511.5,
+          874.0
+        ],
+        "land": "karst"
+      }
+    ],
+    "wayshrine": [
+      {
+        "at": [
+          88.0,
+          -14.3999996185303
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "waystation": [
+      {
+        "at": [
+          581.5,
+          212.5
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "windmill": [
+      {
+        "at": [
+          24.0,
+          -72.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "witch_hut": [
+      {
+        "at": [
+          -204.0,
+          60.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          74.5,
+          448.0
+        ],
+        "land": "blossom_vale"
+      }
+    ],
+    "wizards_ruin": [
+      {
+        "at": [
+          687.5,
+          -551.5
+        ],
+        "land": "deepwood"
+      }
+    ],
+    "woodcutter_camp": [
+      {
+        "at": [
+          383.0,
+          -479.5
+        ],
+        "land": "mixed_forest"
+      }
+    ],
+    "woodcutters_camp": [
+      {
+        "at": [
+          394.0,
+          6.0
+        ],
+        "land": "fen"
+      }
+    ]
+  },
+  "seed": 1,
+  "towns": [
+    {
+      "at": [
+        20.0,
+        -680.0
+      ],
+      "buildings": 30,
+      "id": "settlement_hamlet_1",
+      "jetty": false,
+      "land": "pine_upland",
+      "name": "Kelunbrook",
+      "people": "fjordfolk",
+      "shape": "green",
+      "tier": "village",
+      "types": [
+        "tavern",
+        "boat_longhouse",
+        "grove_sanctuary",
+        "sawmill",
+        "charcoal_camp",
+        "smithy",
+        "watchtower",
+        "barn",
+        "clan_hall",
+        "granary",
+        "trading_post",
+        "beacon",
+        "hunting_lodge",
+        "bathhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "stabbur",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "stabbur",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "bridge",
+        "bank",
+        "slope",
+        "slope2",
+        "mouth",
+        "above"
+      ],
+      "walls": 0
+    },
+    {
+      "at": [
+        140.0,
+        560.0
+      ],
+      "buildings": 26,
+      "id": "settlement_hamlet_2",
+      "jetty": false,
+      "land": "blossom_vale",
+      "name": "Ashafell",
+      "people": "fjordfolk",
+      "shape": "terrace",
+      "tier": "village",
+      "types": [
+        "tavern",
+        "boat_longhouse",
+        "chapel",
+        "trading_post",
+        "smithy",
+        "watchtower",
+        "barn",
+        "clan_hall",
+        "granary",
+        "beacon",
+        "toll_house",
+        "bathhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "slope",
+        "slope2",
+        "mouth",
+        "above"
+      ],
+      "walls": 0
+    },
+    {
+      "at": [
+        -560.0,
+        80.0
+      ],
+      "buildings": 13,
+      "id": "settlement_hamlet_3",
+      "jetty": false,
+      "land": "fen",
+      "name": "Ulogard",
+      "people": "fjordfolk",
+      "shape": "",
+      "tier": "hamlet",
+      "types": [
+        "tavern",
+        "stabbur",
+        "churchyard",
+        "granary",
+        "stabbur",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "boat_longhouse",
+        "stabbur",
+        "boat_longhouse",
+        "stabbur",
+        "boat_longhouse"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "slope",
+        "slope2",
+        "mouth",
+        "above"
+      ],
+      "walls": 0
+    }
+  ],
+  "world": "shattered_provinces"
+}
