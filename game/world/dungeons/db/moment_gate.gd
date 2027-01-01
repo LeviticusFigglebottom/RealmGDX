@@ -6,7 +6,7 @@ extends "res://world/dungeons/db/site_moments_live.gd"
 ##   watch   whoever of them notices him first pulls the rope; they are truly awake, or not yet
 ## Never shut in: the winch stands in the hall with him, the chain is outside, and it is up again when he has left the place any other way.
 ## How it stands: cut | down | up (it has fallen and was raised; that is the end of it).
-## sounded: rope | drops | winch | slips | rises
+## sounded (AU's names): rope (the sign, while he is near it) | cut | drops | guard | winch | rises | holds
 
 const DOOR := "moment:gate"
 const DEEP := 4                          # the leaf with its slots
@@ -16,6 +16,7 @@ var box: Dictionary = {}
 var turning := -1.0                      # the sim time the winch is through; -1: nobody at it
 var _was := {}                           # player slot -> how far past the middle he was
 var _read := false
+var _hum_at := 0.0                       # the rope is heard again from then on
 var _body: StaticBody3D = null
 var _leaf: Node3D = null
 var _up_m := 0.0                         # how high the leaf hangs, as drawn
@@ -236,6 +237,9 @@ func step() -> void:
 		if a == null or not is_instance_valid(a) or a.is_down():
 			continue
 		var who := int(row.get("slot", 0))
+		if best.sim_time >= _hum_at and a.global_position.distance_to(at("sign")) < 7.0:
+			_hum_at = best.sim_time + 8.0
+			sounded.emit("rope", at("sign"))
 		if not _inside(a.global_position):
 			_was.erase(who)
 			continue
@@ -261,6 +265,8 @@ func _drop_it(player_slot: int) -> void:
 		if _under(rec.cell as Vector3):
 			rec.cell = _beside(rec.cell as Vector3)
 	var n := _left()
+	if n > 0:
+		sounded.emit("guard", at("winch"))
 	for id: String in laid.keepers:
 		var rec := _rec(id)
 		if not rec.is_empty() and bool(rec.alive):
@@ -313,7 +319,7 @@ func _winds() -> void:
 		there = there or a != null and is_instance_valid(a) and int(row.get("slot", 0)) == _taker and not a.is_down() and a.global_position.distance_to(at("winch")) <= float(Moments.rules("gate").raise_m)
 	if not there:
 		turning = -1.0
-		sounded.emit("slips", at("winch"))
+		sounded.emit("drops", best.cell_to_world(Vector3(box.door as Vector3i)))
 		_tell(Moments.words("gate/slips"))
 	elif best.sim_time >= turning:
 		_raise(_taker)
@@ -328,7 +334,7 @@ func _raise(player_slot: int) -> bool:
 	if _body != null:
 		_body.queue_free()
 		_body = null
-	sounded.emit("rises", best.cell_to_world(Vector3(box.door as Vector3i)))
+	sounded.emit("holds", best.cell_to_world(Vector3(box.door as Vector3i)))
 	_tell(Moments.words("gate/up"))
 	return true
 
@@ -375,7 +381,7 @@ func use(id: String, player_slot: int) -> Dictionary:
 				out.text = Moments.words("gate/%s/sign" % P.id)
 				lines.append(out.text)
 			elif bool(_send("post", Moments.tag("gate", "cut"), player_slot).get("ok", false)):
-				sounded.emit("rope", at("sign"))
+				sounded.emit("cut", at("sign"))
 				out.text = Moments.words("gate/did_cut")
 				lines.append(out.text)
 		"bait":
@@ -385,6 +391,7 @@ func use(id: String, player_slot: int) -> Dictionary:
 			_taker = player_slot
 			turning = best.sim_time + float(Moments.rules("gate").raise_s)
 			sounded.emit("winch", at("winch"))
+			sounded.emit("rises", best.cell_to_world(Vector3(box.door as Vector3i)))
 			_tell(Moments.words("gate/turns"))
 			out.text = lines[-1]
 		"chain":

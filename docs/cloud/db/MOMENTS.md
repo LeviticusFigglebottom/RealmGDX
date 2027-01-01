@@ -78,7 +78,7 @@ A hall where some of them lie, a gate drawn up over the way in, and a taut rope 
 In every way: also as soon as one of them is awake while he is in the hall. The winch stands at the far end: four seconds at it raise the
 gate for good, whoever lets go starts again. From outside a chain raises it at once. Out by any other way, or carried out, it is up when he comes back.
 
-Signals: rope, drops, winch, slips, rises.
+Signals: rope, cut, drops, guard, winch, rises, holds.
 
 ## The joint: how another kind is added
 
