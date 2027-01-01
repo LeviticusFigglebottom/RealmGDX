@@ -1,6 +1,6 @@
 extends "res://tests/war/test_war_campaign_journey.gd"
 ## Cloud PR: a ruler sees to one of his towns (WorksDesk; SIM_CONTRACT 20.29), from New Journey by buttons, walking, the interact key and clicks.
-## The middling crown of The Old Empire: at the map table "See to a town"; his towns by what they lack; one town, five works with their price.
+## The great crown of The Old Empire (the middling one may hold a single town): at the map table "See to a town"; his towns by what they lack; one town, five works with their price.
 ##   LIST   every town of his and no other, each with what it lacks and how its people are
 ##   WORK   the click: the treasury pays the price the card named, the town is told of as any crown's work, in his name; the card says it is ordered
 ##   AGAIN  the same town not again for two months, another one at once; after F5 and F9 so still
@@ -38,7 +38,7 @@ func _told_of(sid: int) -> Array:
 
 
 func _journey() -> void:
-	if not await _boot("own_works", "middling"):
+	if not await _boot("own_works", "great"):
 		_ok("LIST", "New Journey boots the valley", false)
 		return
 	var desk := v.session.directive_desk()

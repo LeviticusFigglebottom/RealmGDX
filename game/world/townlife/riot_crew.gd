@@ -26,7 +26,7 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, see
 	var folk := people(rec, cast, ctx, eid, seed, but)
 	var guard: Array = folk["watch"]
 	var crowd: Array = folk["crowd"]
-	var out := {"id": "riot:%d" % eid, "work": RISEN, "at": pl["at"], "face": pl["face"], "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": ""}
+	var out := {"id": "riot:%d" % eid, "work": RISEN, "at": pl["at"], "face": pl["face"], "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": "", "next": folk["next"]}
 	for part: Array in [[guard, pl["watch"], pl["face"]], [crowd, pl["crowd"], -(pl["face"] as Vector2)]]:
 		for k in mini((part[0] as Array).size(), (part[1] as Array).size()):
 			var d: Vector2 = part[2]
@@ -61,8 +61,9 @@ static func people(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int,
 	guard.sort()
 	can.sort()
 	var n: Array = ru["people"]
-	return {"watch": guard.slice(0, int(ru["watch"])).map(func(c: Array) -> String: return c[1]),
-		"crowd": can.slice(0, int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1)).map(func(c: Array) -> String: return c[1])}
+	var n_ := int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1)
+	return {"next": can.slice(n_, n_ * 2).map(func(c: Array) -> String: return c[1]), "watch": guard.slice(0, int(ru["watch"])).map(func(c: Array) -> String: return c[1]),
+		"crowd": can.slice(0, n_).map(func(c: Array) -> String: return c[1])}
 
 
 ## {at (the door), face (out of it), watch [three], crowd [fourteen]}: before the granary; where the town has none, before its first house of work, else on its square.
@@ -82,4 +83,16 @@ static func place(rec: Dictionary) -> Dictionary:
 			var p := at + o * (4.0 + 1.3 * row - absf(lat) * 0.18) + side * lat
 			if WorksCrew._free(rec, p, 0.45):
 				crowd.append(p)
-	return {"at": at, "face": o, "watch": guard, "crowd": crowd.slice(0, int((rules()["people"] as Array)[1]))}
+	var most := int((rules()["people"] as Array)[1])
+	if crowd.size() < most:                    # a granary with houses all round it: wherever there is room near its door, the nearest first
+		var more: Array = []
+		for i in range(-11, 12):
+			for k in range(0, 12):
+				var p := at + side * (1.25 * i) + o * (4.0 + 1.25 * k)
+				if p.distance_to(at) < 16.0 and WorksCrew._free(rec, p, 0.45) and crowd.all(func(c: Vector2) -> bool: return c.distance_to(p) > 1.2):
+					more.append([p.distance_to(at), i, k, p])
+		more.sort()
+		for m: Array in more:
+			if crowd.size() < most and crowd.all(func(c: Vector2) -> bool: return c.distance_to(m[3]) > 1.2):
+				crowd.append(m[3])
+	return {"at": at, "face": o, "watch": guard, "crowd": crowd.slice(0, most)}

@@ -482,11 +482,13 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	var at_it := WorksCrew.today(tw.working, st) if not tw.working.is_empty() else {}
+	var at_it := WorksCrew.today(tw.working, st, tw.called) if not tw.working.is_empty() else {}
 	if not tw.called.is_empty() or not tw.asked.is_empty() or not at_it.is_empty():
 		var out := at_it.duplicate()
 		for more: Dictionary in [tw.called, tw.asked]:      # the later row of an hour holds: his word that morning, the matter for the rest of the day, the works for what is left
 			for key: String in more:
+				if is_same(more, tw.called) and (tw.working.get("sure", []) as Array).has(key) and at_it.has(key):
+					continue                     # he has given his word for that hour (TownTrial): the matter waits
 				out[key] = (out.get(key, []) as Array) + (more[key] as Array)
 		st = st.merged({"called": out})
 		if not at_it.is_empty():

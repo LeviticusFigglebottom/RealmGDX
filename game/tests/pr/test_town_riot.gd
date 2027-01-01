@@ -51,6 +51,7 @@ func _laid_out() -> void:
 	root.add_child(sc)
 	sc.setup(w, clock, dz, {"visuals": false, "world_seed": 1})
 	var bad: Array = []
+	var matters: Array = []
 	var n := 0
 	for tw: SettlementCrowd.Town in sc.towns:
 		if not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
@@ -72,6 +73,23 @@ func _laid_out() -> void:
 		var ten := at(tw, 10.0).size()
 		var five := at(tw, 17.0).size()
 		var eve := at(tw, 19.0).size()
+		# a matter calls three of them away, one of whom has given his word for it
+		var some := (folk["crowd"] as Array).slice(0, 3)
+		if some.size() == 3 and not (folk["next"] as Array).is_empty():
+			var calls := {}
+			for k: String in some:
+				calls[k] = [[8, 18, "home", ""]]
+			var sworn := crew.duplicate(true)
+			sworn["sure"] = [some[0]]
+			sc.set_to_work(tw.idx, sworn)
+			sc.call_out(int(tw.rec["settlement_id"]), calls)
+			give(tw)
+			var by := WorksCrew.today(tw.working, tw.day, tw.called)
+			var alone := sworn.merged({"next": []}, true)
+			var few := WorksCrew.today(alone, tw.day, tw.called).size()
+			matters.append([tw.rec["name"], all, by.size(), some.map(func(k: String) -> bool: return by.has(k)), few, at(tw, 10.0).size()])
+			sc.call_out(int(tw.rec["settlement_id"]), {})
+			sc.set_to_work(tw.idx, crew)
 		give(tw, {"feast": true, "rest": true})
 		var feast := at(tw, 10.0).size()
 		give(tw, {"crises": ["plague"]})
@@ -83,6 +101,8 @@ func _laid_out() -> void:
 		if all < 6 or all != free or near < 0.7 or not shut.is_empty() or ten != all or five != all or eve != 0 or feast != all or sick != 0 or not at(tw, 10.0).is_empty():
 			bad.append(row)
 	u.check(n >= 3 and bad.is_empty(), "TR1 in %d places they stand before the granary, in its hours, and go home after" % n, bad)
+	u.check(not matters.is_empty() and matters.all(func(m: Array) -> bool: return m[3] == [true, false, false] and m[4] == m[1] - 2 and m[2] >= mini(m[1], m[4] + 1) and m[5] == m[2]),
+		"TR1b whom a matter calls away has another in his place, and who gave his word comes; PLANTED: with nobody to ask there are two fewer", matters)
 	sc.queue_free()
 	sc = null
 	w.free()
@@ -122,7 +142,7 @@ func standing(sid: int) -> Array:
 ## How many of them the day leaves there: not who is on the road to a market or the next place (WorksCrew.today), nor who waits in line at the
 ## baker's just now, as one does in a hungry town.
 func called_out(sid: int) -> int:
-	var who := WorksCrew.today(town(sid).working, town(sid).day)
+	var who := WorksCrew.today(town(sid).working, town(sid).day, town(sid).called)
 	return who.size() - town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return who.has(a.key) and a.place_kind == "queue").size()
 
 
