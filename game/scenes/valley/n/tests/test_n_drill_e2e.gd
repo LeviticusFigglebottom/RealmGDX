@@ -91,7 +91,7 @@ func to_drill(tw: SettlementCrowd.Town) -> void:
 
 ## How many of the town have a place in its drill, the lookers-on left out.
 func men_of(tw: SettlementCrowd.Town) -> int:
-	return (tw.ctx["drill"]["rows"] as Dictionary).values().filter(func(k: int) -> bool: return String(tw.ctx["parts"][k]["row"]) != DrillYard.WATCH).size()
+	return ((tw.ctx["drill"] as Dictionary).get("rows", {}) as Dictionary).values().filter(func(k: int) -> bool: return String(tw.ctx["parts"][k]["row"]) != DrillYard.WATCH).size()
 
 
 func sc_bodies() -> bool:
