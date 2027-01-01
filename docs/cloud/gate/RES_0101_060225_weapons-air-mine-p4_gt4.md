@@ -1,3 +1,6 @@
-# Result 0101_060225_weapons-air-mine-p4_gt4 (part)
-- branch: claude/prod-weapons-p4 @ 91dfe244
-- taken by GT4: probe_gear_air. What is not named here is not mine, 06:03 UTC
+# Result 0101_060225_weapons-air-mine-p4_gt4 (part, 06:04 UTC, 1 to come)
+- branch: claude/prod-weapons-p4; run on 91dfe244; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 0 not green; SCRIPT ERROR 0
+
+
+To come: probe_board_air
