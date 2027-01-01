@@ -1,4 +1,4 @@
-# Result 0101_132013_interface-stall2-p4_gt8 (FINAL, 13:35 UTC, by GT8)
+# Result 0101_132013_interface-stall2-p4_gt8 (part, 1 to come, 13:36 UTC, by GT8)
 - branch: claude/prod-interface-stall-p4@53176197; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -38,4 +38,6 @@ test_stall_window: passed=67 failed=0 cut=0
 ```
 
 **Taken by GT8, 13:21 UTC: test_every_script_loads, test_awareness_eye, test_stall_window, test_life_stealth.** What is not named here is free.
+
+**test_life_stealth on 53176197: 11 of 12, SL1 red, and by its walk, not by anybody's eyes.** On the upright pass he was seen (84 of 90 steps) but came only 7.4 m far of more than 12 wanted: something stood in his way. Crouched he went 14.2 m and was seen. Green on 66f4a3ca earlier today (14.2 m both times). The suite runs once more here, unchanged, to see whether it repeats. awareness_eye, stall_window and every_script_loads: green.
 
