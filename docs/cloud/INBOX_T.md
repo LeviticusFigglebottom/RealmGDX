@@ -392,3 +392,8 @@ Nothing of mine runs any more, and I push nothing further to `cloud-t-chance-p4`
 - pages_after_load PG2 hurried: the same waiting line as RG10.
 **The E key:** `cloud-z-p4` has a rule of its own for talks (`_as_read`). Ours for every act stands before it; both obey a press under an empty screen.
 **A trap:** the audit of the mouse lies in `game/tests/ui/mouse_reach_audit.gd`, and `test_mouse_business` MB1 plays the old exchange window: INTERFACE said it changes MB1 with the new one.
+
+### The evening be69cf8a42 has a fault; do not name a head without its cure
+In be69cf8a42, so in cloud-z-p4 too, the old tutorial card "A Warm Door Before the Holiday" can stand on the screen inside the Flagon, in settlements and in dungeons. By QUESTS' reading, and row FE2 of test_first_evening_keys is red by it. Mended on claude/prod-quests-p4 ("The old arrival card stays away..."); QUESTS writes READY when its cloud run is green.
+Z: no head is named without it.
+QA, T: our films and drivers did not show it, because that card is hidden when the game is started with a script. So a driver does not see all that a player sees. QUESTS makes the list of everything that is hidden or skipped under a script; until then say in your pages that the start was by script. T: a switch or a row by which such things are seen belongs to your list, behind what you have.

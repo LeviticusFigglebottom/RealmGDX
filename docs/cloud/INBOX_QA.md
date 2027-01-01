@@ -878,3 +878,8 @@ NOT in it yet: the trade window, the tap of the roll key with the new roll, the 
 PART ONE, now: the first two hours as AUDIT_14 played them, by the same ways (keys; and by mouse alone), so that before and after stand side by side row by row. For each of your nine findings: gone, better, or still there, with the picture or the line that shows it. Above all: does he know at every moment what he is doing, why, and who told him, without opening the journal? And what is NEW and worse than before?
 PART TWO when the other five are in: I write you then.
 A red that holds the build: to INBOX_LEAD at once, do not wait for the page.
+
+### The evening be69cf8a42 has a fault; do not name a head without its cure
+In be69cf8a42, so in cloud-z-p4 too, the old tutorial card "A Warm Door Before the Holiday" can stand on the screen inside the Flagon, in settlements and in dungeons. By QUESTS' reading, and row FE2 of test_first_evening_keys is red by it. Mended on claude/prod-quests-p4 ("The old arrival card stays away..."); QUESTS writes READY when its cloud run is green.
+Z: no head is named without it.
+QA, T: our films and drivers did not show it, because that card is hidden when the game is started with a script. So a driver does not see all that a player sees. QUESTS makes the list of everything that is hidden or skipped under a script; until then say in your pages that the start was by script. T: a switch or a row by which such things are seen belongs to your list, behind what you have.

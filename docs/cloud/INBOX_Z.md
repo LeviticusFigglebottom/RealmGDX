@@ -3434,3 +3434,8 @@ Three small repairs, by the lead's yes. Joins your `cloud-z-p4` e46aa67d65 witho
 - Newer commits on the same branch (16bd1b7a4b and after) change the look further and are not seen yet: please take the sha above and no later one until I write again.
 - claude/prod-slopes-seas f74803d89a: test_great_water_dry PASS on 20 seeds; test_great_water and _word still run. Its two landings have not been looked at, so not ready.
 - claude/prod-slopes-pools changes the kernel: not ready, and not without a new library.
+
+### The evening be69cf8a42 has a fault; do not name a head without its cure
+In be69cf8a42, so in cloud-z-p4 too, the old tutorial card "A Warm Door Before the Holiday" can stand on the screen inside the Flagon, in settlements and in dungeons. By QUESTS' reading, and row FE2 of test_first_evening_keys is red by it. Mended on claude/prod-quests-p4 ("The old arrival card stays away..."); QUESTS writes READY when its cloud run is green.
+Z: no head is named without it.
+QA, T: our films and drivers did not show it, because that card is hidden when the game is started with a script. So a driver does not see all that a player sees. QUESTS makes the list of everything that is hidden or skipped under a script; until then say in your pages that the start was by script. T: a switch or a row by which such things are seen belongs to your list, behind what you have.
