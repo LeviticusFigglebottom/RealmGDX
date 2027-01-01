@@ -16,3 +16,6 @@ Still to come: probe_board_air, test_cloak_under_board
   [FAIL] BA2 :: heater_shield +cloak, walk: 4.9 cm of it in what is beneath
   [FAIL] BA2 :: heater_shield +cloak, walk: 4.9 cm of it in what is beneath
 ```
+
+## Notes
+- test_board_air, 90 of 94 (10 more open and known): all four reds are boards **with the cloak under them**: kite and bow standing (air 13.5 cm at the top, 7.3 without the bow), kite halting (4.1 cm in what is beneath), heater walking (4.9 cm, twice). Every board without a cloak is green, and the suite was green on 10182a88 (GT, 62 s), before this join of scabbard and cloak. test_arms_worn is green.
