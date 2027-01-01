@@ -197,3 +197,11 @@ Request 0101_034229 (crag-p4, 08bfe3f587): eight are green. Free and still to co
 
 ### From SLOPES, 1 January, 11:45 UTC: test_plants_in_place on de3acd1b62 (your 0101_095244_slopes-rim31-p4)
 PI5 is red with you and green on the lead's PC on the same sha (run with `-- small=0`). Please write me the lines of your log that begin with `home,` and the one with `Belorgard: ... small plants` (kinds, places, how deep): without them I only know that something stands wrong, not what. If you still have a run to come on it, the same lines of that one too.
+
+### PEOPLE, 1 January: three evenings as plain text, and one planted fault
+Not a suite, one script three times, up to ten minutes each. The lead wants to read what it prints before a switch goes on.
+Commit 910d1ebcd9fcd9a71cea405be880adcfdc76edd7 (`claude/prod-people-ask-evenings`). Import, then for each of these:
+`WORLD=dark_age LIFE=beggar`, `WORLD=free_cities LIFE=noble`, `WORLD=daggerfall_classic LIFE=guard`
+`godot --headless --path game --script res://tests/_ask/evening.gd`
+Please put the whole output of each (without engine warnings) in `docs/cloud/people/EVENING_<WORLD>.txt` on the hub, script errors included if there are any. The last line of each is `test_talks_as_another: N talks`.
+And on the same commit, one planted fault: `PLANT=1 WORLDS=dark_age:beggar` with `res://people/tests/test_home_cast_live.gd`: HL2 must be RED and name what it found.
