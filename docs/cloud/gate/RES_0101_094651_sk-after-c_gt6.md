@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 11 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **19 pass, 11 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -55,6 +55,8 @@ ResidentTalk._process > TalkFirst.tick > TalkScenes.first_keys      363 ms each 
 **What a player has of it:** whoever takes over such a life and stands still before he has heard the one who comes to him gets a hitch of a third of a second, several times a second. Measured headless on this machine; the events of an older world are more, so there it is dearer.
 **Cure, for X (or PEOPLE):** keep `OwnLifeFacts.rows` for the minute of the Chronicle it was asked in (slot, group, town, tick), or ask in `first_keys` only whether the scene is due and not for its words. The first is put into my copy and runs next, the siege suite with it.
 (Looked at and innocent: the barrow's traps, the walkers of `realm_arrivals_view.gd`, every node by itself.)
+
+**14:04 UTC, the first cure tried: `OwnLifeFacts.rows` kept for the Chronicle's minute brings the frame in that hall from 150 to 300 ms down to 40 to 60; the base has 13. Right, but not enough.** The siege's messenger sets out now and still comes too late. What is left in one look of `first_keys` is the life's own matter (`ValleyOwnLife._matter` > `ValleyQuestBoard.notices`, 43 ms) and `TalkScenes._rows` (24 ms). So the look itself wants to be cheaper: `first_keys` kept for the minute and until a scene changes. That is tried next. On SK's new 070e4a28 neither file has changed (`own_life_facts.gd`, `talk_first.gd`, `talk_scenes.gd`), so it is as slow there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
