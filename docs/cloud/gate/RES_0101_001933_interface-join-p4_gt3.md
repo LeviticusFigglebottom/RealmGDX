@@ -1,7 +1,5 @@
-# Result 0101_001933_interface-join-p4_gt3 (part, 1 to come, 00:40 UTC, by GT3)
+# Result 0101_001933_interface-join-p4_gt3 (FINAL, 00:49 UTC, by GT3)
 - branch: claude/cloud-z-p4 @ 5e70e959e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_every_place_page.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_map_country on 5e70e959e: 70 rows green, three red, none of them new to the join's own work:**
 
@@ -10,11 +8,12 @@
 
 **test_life_house_inside on 5e70e959e: green, 17 of 17.** HI0, red since batch 10 on every branch I ran it on, is cured in this tree, and so the rows behind it have spoken for the first time in this round: bought, furnished, slept in, saved and loaded, inherited. test_every_place_page follows on a171c94e6, the branch's newer commit.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_life_house_inside, test_map_country
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_every_place_page, test_life_house_inside, test_map_country
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
-| test_life_house_inside | PASS | 6 | 5.1 | 2 |
+| test_every_place_page | PASS | 271 | 4.9 | 2 |
+| test_life_house_inside | PASS | 244 | 5.1 | 2 |
 | test_map_country | **red** | 325 | 5.1 | 2 |
 
 test_map_country:
