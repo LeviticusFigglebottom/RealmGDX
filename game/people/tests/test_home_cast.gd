@@ -149,6 +149,8 @@ func _tables() -> void:
 			wrong.append([key, "the preset's face"])
 	_check(wrong.is_empty(), "HC5 store, residents and faces are of this cast", wrong)
 	_check(ValleyResidents.look_person("ser_aldric", 7, &"fjordfolk")["named"] == "", "HC5 the swordsman at his drill too")
+	for kind: String in ["m", "f", "family"]:
+		_check(HomeCast.name_pool(kind).size() >= 12, "HC5 who comes after them has a name of this people (%s)" % kind, HomeCast.name_pool(kind))
 	var tied := 0
 	for t: Array in HomeCast._now["ties"]:
 		var a := int(st.call(&"person_by_key", StringName(String(t[0]))))

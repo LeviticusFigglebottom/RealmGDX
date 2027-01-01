@@ -180,7 +180,7 @@ static func _make_default_needs(p_mode: StringName = NEEDS_MODE_WET_COLD) -> Ref
 
 static func display_name(id: StringName) -> String:
 	if DISPLAY_NAMES.has(id):
-		return String(DISPLAY_NAMES[id])
+		return HomeCast.told(String(DISPLAY_NAMES[id]))
 	var parts := String(id).split("_")
 	for i in parts.size():
 		if parts[i].length() > 0:
@@ -712,7 +712,7 @@ func room_rate(inn_id: StringName, player_slot := -1) -> int:
 
 func _place_name(id: StringName) -> String:
 	if inns.has(id):
-		return String(inns[id].name)
+		return HomeCast.told(String(inns[id].name))
 	if markets.has(id):
 		return String(markets[id].name)
 	return display_name(id)

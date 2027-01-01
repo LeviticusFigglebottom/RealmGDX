@@ -606,7 +606,7 @@ func _next(ctx: Dictionary, list: String, all: Array) -> String:
 ## What they say of themselves: one thing a day, deeper each time. The valley's own people have words of their own.
 func _about(ctx: Dictionary, lines: Array) -> Array:
 	var own: Array = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "topic")
-	if own.is_empty() or TalkWords.planted_glue or (String(ctx.get("place", "")) == "belorgard" and ValleyNames.hand_first_names().has(String((ctx["store"] as Object).call(&"first_name", int(ctx["npc"]))))):        # theme-lint: ok (the hub's id in a save)
+	if own.is_empty() or TalkWords.planted_glue or (String(ctx.get("place", "")) == "belorgard" and HomeCast.first_names().has(String((ctx["store"] as Object).call(&"first_name", int(ctx["npc"]))))):        # theme-lint: ok (the hub's id in a save)
 		return lines
 	var turn: Dictionary = _of(int(ctx["slot"]))["turn"]
 	var k := "about|" + _who(ctx)
@@ -693,7 +693,7 @@ static func names_in(text: String) -> Array:
 
 ## First names that begin a sentence alone ("Orin does, and so do I."): the valley's hand-written people.
 static func _known_words() -> Dictionary:
-	return ValleyNames.hand_first_names()
+	return HomeCast.first_names()
 
 
 ## The names in `label` he has never heard. The town he stands in and whoever he speaks with are no strangers.

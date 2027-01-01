@@ -25,6 +25,8 @@ const TIME_RULES := ["history.epoch_years", "history.start_mode"]
 static var new_journeys := false
 ## The record of the journey being played, {} with the hand-written people.
 static var _now: Dictionary = {}
+static var _pools: Dictionary = {}             # name_pool
+static var _firsts: Dictionary = {}
 
 ## Tests only, the planted fault: one post keeps its hand-written holder.
 static var planted_keeps := ""
@@ -37,6 +39,8 @@ static func cfg() -> Dictionary:
 static func play(journey: Dictionary) -> void:
 	var r: Variant = journey.get(KEY)
 	_now = r as Dictionary if r is Dictionary else {}
+	_pools = {}
+	_firsts = {}
 	_learn()
 
 
@@ -173,6 +177,35 @@ static func _inn(seed: int) -> String:
 	return String(pool[_draw(seed, "inn", 0, 0, pool.size() - 1)]) if not pool.is_empty() else ""
 
 
+## First name -> full name of every written person of the town, and of this journey's own in their place.
+static func first_names() -> Dictionary:
+	if not on():
+		return ValleyNames.hand_first_names()
+	if _firsts.is_empty():
+		var out := {}
+		for key: String in _now["people"]:
+			out[String(_now["people"][key]["first"])] = _now["people"][key]["name"]
+		_firsts = out
+	return _firsts
+
+
+## Two dozen names of this town's people for who comes after them: "m", "f", or "family".
+static func name_pool(kind: String) -> Array:
+	var got: Variant = _pools.get(kind)
+	if got is Array:
+		return got
+	var out: Array = []
+	for i in 60:
+		var h := AwayTown.holder(int(String(_now["seed"])), 0, String(_now["culture"]), "heir:%d" % i, "f" if kind == "f" else "m", 0)
+		var nm := String(h["first"]) if kind != "family" else String(h["name"]).substr(String(h["first"]).length() + 1)
+		if not nm in out and not ValleyNames.hand_first_names().has(nm) and not _hand_family(" " + nm):
+			out.append(nm)
+		if out.size() >= 24:
+			break
+	_pools[kind] = out
+	return out
+
+
 static func _hand_family(full: String) -> bool:
 	var last := full.get_slice(" ", full.get_slice_count(" ") - 1)
 	return (ValleyNames.canon().get("people", []) as Array).any(func(p: Variant) -> bool: return String(p).ends_with(" " + last))
@@ -265,6 +298,8 @@ static func cast_doc(doc: Dictionary, seed: int, with_ties: bool) -> Dictionary:
 			tr.append((int((p["traits"] as Array)[i]) + _draw(seed, "trait:" + key, i, -60, 70)) / 2)
 		p["traits"] = tr
 		p["quirks"] = [quirks[_draw(seed, "quirk:" + key, 0, 0, quirks.size() - 1)]]
+	for q: Dictionary in c.get("places", []):
+		q["name"] = told(String(q["name"]))
 	var known := {}
 	for p: Dictionary in c.get("people", []):
 		known[String(p["key"])] = true

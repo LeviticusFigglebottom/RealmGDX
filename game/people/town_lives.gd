@@ -180,7 +180,7 @@ static func _taken(st: Dictionary, store: Object, dead: bool) -> Dictionary:
 
 ## A name nobody has or had; when the town has used them all, one that nobody living has.
 static func _pick_name(st: Dictionary, store: Object, seed: int, sex: String, day: int, n: int) -> String:
-	var pool: Array = (cfg()["names"] as Dictionary)[sex]
+	var pool: Array = HomeCast.name_pool(sex) if HomeCast.on() else (cfg()["names"] as Dictionary)[sex]
 	var start := _draw(seed, "name", day, n, 0, pool.size() - 1)
 	var taken := _taken(st, store, true)
 	if pool.all(func(nm: String) -> bool: return taken.has(nm)):
@@ -538,7 +538,7 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 	if first == "":
 		first = _pick_name(st, store, seed, sex, day, 2)
 	if family == "":
-		var fam: Array = cfg()["surnames"]
+		var fam: Array = HomeCast.name_pool("family") if HomeCast.on() else cfg()["surnames"]
 		family = String(fam[_draw(seed, "heir_family", day, 0, 0, fam.size() - 1)])
 	var gap := late_age - (day - born) / YEAR
 	var rel := ""
@@ -696,7 +696,7 @@ static func _children(st: Dictionary, store: Object, seed: int, day: int) -> voi
 				break
 		if next.is_empty():
 			var sex := "f" if _draw(seed, "child_sex", day, i, 0, 1) == 0 else "m"
-			var fam: Array = cfg()["surnames"]
+			var fam: Array = HomeCast.name_pool("family") if HomeCast.on() else cfg()["surnames"]
 			var first := _pick_name(st, store, seed, sex, day, 5 + i)
 			next = {"first": first, "name": "%s %s" % [first, fam[_draw(seed, "child_family", day, i, 0, fam.size() - 1)]], "sex": sex,
 				"born": day - _draw(seed, "child_age", day, i, 5 * YEAR, 8 * YEAR)}
