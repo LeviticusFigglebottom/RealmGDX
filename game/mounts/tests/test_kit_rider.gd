@@ -9,6 +9,7 @@ extends "res://rig/tests/test_gear_on_back.gd"
 ##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_kit_rider.gd [-- only=a,b state=halt plant=1]
 
 const OFF := 0.03                  # m
+const LEANS := 4.0                # degrees
 const IN := 0.04
 const HEM := 0.04
 const OVER := 0.06
@@ -16,8 +17,9 @@ const LANE := 0.10                 # m to either side of his spine
 const SMALL := {body = "fem", build = "lean", height = "short", dress = "ranger"}
 const LARGE := {build = "heavy", height = "tall"}
 var WHO := {
-	"round": {shield = "round_shield", worn = ["cloak"]},
-	"round_small": SMALL.merged({shield = "round_shield", worn = ["cloak"]}),
+	"round": {item = ["shd.round", "buckler"], worn = ["cloak"]},
+	"round_small": SMALL.merged({item = ["shd.round", "buckler"], worn = ["cloak"]}),
+	"tower": {item = ["shd.tower", "kite_shield"], worn = ["cloak"]},
 	"heater": {shield = "heater_shield", worn = ["cloak"]},
 	"heater_bare": {shield = "heater_shield"},
 	"heater_small": SMALL.merged({shield = "heater_shield", worn = ["cloak"]}),
@@ -79,6 +81,8 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 	a.rig.set_process(false)
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space
+	if (WHO[who] as Dictionary).has("item"):       # (by its name as the game has it: "round_shield" builds a heater)
+		a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item(WHO[who].item[0], WHO[who].item[1]))
 	_body_of(a.rig)
 	if not a.rig._full or _pts.is_empty():
 		_say("KR0", false, "%s: no near body (%d points)" % [who, _pts.size()])
@@ -87,6 +91,10 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 	a.rig.stowed = true
 	a.anim.stowed = true
 	a.rig.sling(&"")
+	var on := {}
+	for i in _pts.size():
+		on[_on[i * 4]] = int(on.get(_on[i * 4], 0)) + 1
+	print("       %s: %d points, %d loose, on %s; cloak bones %s; board at %s" % [who, _pts.size(), _loose.count(1), on, _cloak_bones().keys(), a.rig.held(&"weapon_l").get_parent().name if a.rig.held(&"weapon_l") != null else "-"])
 	var foot := {}
 	_enter(a, "stand")
 	for f in 120:
@@ -117,8 +125,9 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 		var row := "%s, %s" % [who, st]
 		print("       %s%s: %s" % [row, " as it was" if dead else "", got])
 		var rows := []
-		if got.has("off"):
-			rows.append(["KR1", got.off < float(foot.off) + OFF, "the board %.1f cm off his back, %.1f on foot" % [got.off * 100.0, foot.off * 100.0]])
+		if got.has("leans") and got.has("off"):
+			rows.append(["KR1", got.off < float(foot.off) + OFF and got.leans < float(foot.leans) + LEANS, "the board %.1f cm off his back and %.0f degrees out at its foot, %.1f and %.0f on foot" % [got.off * 100.0, got.leans, foot.off * 100.0, foot.leans]])
+		if got.has("board_in_her"):
 			rows.append(["KR2", got.board_in_her < IN and got.board_in_him < maxf(IN, foot.board_in_him + 0.021), "the board %.1f cm in her, %.1f in him (%.1f on foot)" % [got.board_in_her * 100.0, got.board_in_him * 100.0, foot.board_in_him * 100.0]])
 		if got.has("hem_in"):
 			rows.append(["KR3", got.hem_in < HEM, "the cloak %.1f cm in her" % (got.hem_in * 100.0)])
@@ -150,25 +159,38 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 	var skin := _skin(body)
 	var out_there := rig.global_transform
 	var hers := _hers()
-	for place: StringName in [&"shield_back", &"stow_back", &"arms_back"]:
+	for place: StringName in [&"shield_back", &"buckler_belt", &"stow_back", &"arms_back"]:
 		var at := rig.sockets.get(place) as Node3D
 		if at == null:
 			continue
 		for it: Node3D in at.get_children():
-			var what := "board" if place == &"shield_back" else "bow"
+			var what := "board" if place in [&"shield_back", &"buckler_belt"] else "bow"
 			if it.is_queued_for_deletion() or what == "bow" and GearHolds.model(it) != "recurve_bow":
 				continue
 			var x := at.transform * it.transform                 # (in his trunk's space)
+			if place == &"buckler_belt":
+				x = inv * rig.drawn_bone(rig._bone_list.find(rig.bones[&"hips"])).orthonormalized() * x
 			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, trunk * x, _thing(it)))
 			var near := {}
+			var ends := [Vector3.INF, -Vector3.INF]
 			for p in _thing(it):
 				if not hers.is_empty():
 					w[what + "_in_her"] = maxf(w.get(what + "_in_her", 0.0), _in_her(hers, out_there * (trunk * (x * p))))
 				var q := x * p
-				if what == "board" and absf(q.x) < LANE and q.y > 0.0:
+				if place == &"shield_back":
+					if q.y < ends[0].y:
+						ends[0] = q
+					if q.y > ends[1].y:
+						ends[1] = q
+				if place == &"shield_back" and absf(q.x) < LANE and q.y > 0.0:
 					var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
 					near[c] = minf(near.get(c, INF), -q.z)
-			if what == "board":
+			if place == &"shield_back":
+				# (its foot's place against its head's: how wide the door stands; and how high its foot is over her)
+				w.leans = maxf(w.get("leans", -INF), rad_to_deg(atan2(ends[1].z - ends[0].z, ends[1].y - ends[0].y)))
+				w.head = maxf(w.get("head", -INF), ends[1].y)
+				if not hers.is_empty():
+					w.foot_up = maxf(w.get("foot_up", -INF), (out_there * (trunk * ends[0])).y - rig.croup_y)
 				var by := {}                       # at each height where it comes nearest to him
 				for c: Vector2i in near:
 					if float(his.get(c, -1.0)) > 0.0:
@@ -188,11 +210,17 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 
 
 func _on_cloak(i: int) -> bool:
+	return _cloak_bones().has(_on[i * 4])
+
+
+func _cloak_bones() -> Dictionary:
 	if _cloak.is_empty():
 		for b: StringName in FigureOps.EXTRA:
 			if String(b).begins_with("cloak"):
 				_cloak[FigureOps.bone_index(b)] = true
-	return _cloak.has(_on[i * 4])
+	return _cloak
+
+
 var _cloak := {}
 
 
