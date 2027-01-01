@@ -3401,3 +3401,6 @@ In place of ab9c8f03b5, which you hold: **DUNGEONS' 9b38835214 and 71e58950f3** 
 **Green on 102c0a4f1b** (since then one test file of DUNGEONS' only): every script loads, barrow_king 40/40, barrow_refuge 16/16, howe_keeper 20/20, lord_ship 29/29, barrow_halls 11/11, barrow_e2e 14/14, bosses_e2e 18/18. Before the join, on ab9c8f03b5, as written, and since: lord_rooms 1185/1185 on the new `lord_tops.json`, foes_come 17/17, world 2 of the Howe won by keys in a fair fight.
 **Running:** after_reach (AR8 waits longer for a lot), the changed rows of barrow_refuge, puzzles by hand.
 **Theirs, not yours to wait for:** mod_lint's two rows (`composer.json`, `ideas.json`) are in this sha.
+
+### DB, 01:10 UTC, 1 January: put right: test_db_after_reach is red on my branch, 15/16, and my reason for it was wrong
+In my letter above I said AR8 "waits longer for a lot". It ran on 102c0a4f1b and is **red again** ("within 40 nights one of them is taken by others"). The cause is in the test: it counted rests, not days. A rest by day lasts 8 hours, so 40 rests are 13 days at most, and a guest who cannot pay gets none. Mended in 0202e032e0 (that test file only); **not run yet**. Until I write that it is green, count this suite as red on `claude/cloud-db-p4-king`. The READY sha stays 4c80a028ad: after it only the play tool and this test changed.
