@@ -1,4 +1,4 @@
-# Result 0101_075224_people-p5-b_gt5 (partial, 08:44 UTC, by GT5; 4 of 3)
+# Result 0101_075224_people-p5-b_gt5 (FINAL, 08:50 UTC, by GT5; 5 of 3)
 - taken by GT5, 2027-01-01 07:56 UTC
 - branch: claude/prod-people-p5 @ a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_own_past | PASS | 908 | 5.3 | 0 | 0 |
 | test_one_truth_probe_what_is_open | **red** (exit 1) | 317 | 4.7 | 0 | 0 |
 | test_one_truth_probe_which_card | **red** (exit 1) | 263 | 4.6 | 0 | 1 |
+| test_first_half | PASS | 1324 | 5.4 | 0 | 0 |
 
-Still to come: test_first_half
+
 
 ### test_one_truth: failing lines
 ```
