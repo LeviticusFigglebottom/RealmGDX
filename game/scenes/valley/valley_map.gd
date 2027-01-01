@@ -37,6 +37,7 @@ const HOME_NAME := "Belorgard"
 ## the valley road): the roster's upland town goes by that name then, so that nobody hears two names for one place.
 const UPLAND_KEY := "north_upland"
 const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME  # l10n: ok (a town's own name, the same in every tongue)
+const ValleyNames := preload("res://people/valley_names.gd")
 const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
 
 const UPLAND_SLOT := 2                   # HAMLET_SLOTS' north_upland
@@ -189,6 +190,11 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 	for s in all_setls:
 		if s is Dictionary and String((s as Dictionary).get("name", "")) == HOME_NAME and int((s as Dictionary)["id"]) != hub_id:
 			ChronicleFormat.twin_town = [HOME_NAME, TWIN_NAME]
+	ChronicleFormat.far_towns = {}
+	for s: Dictionary in (all_setls if RegionSwitch.number() >= RegionSwitch.TOWNED else []):
+		var bare := String(s.get("name", ""))
+		if bare != HOME_NAME and ValleyNames.place_apart(bare) != bare and int(s["id"]) != hub_id:
+			ChronicleFormat.far_towns[bare] = ValleyNames.place_apart(bare)
 	ChronicleFormat.upland_town = []
 	if not DataRoot.country_on() and picked.size() > UPLAND_SLOT and String(picked[UPLAND_SLOT].get("name", "")) not in ["", String(picked[0].get("name", ""))]:
 		ChronicleFormat.upland_town = [String(picked[UPLAND_SLOT]["name"]), UPLAND_NAME]

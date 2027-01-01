@@ -44,6 +44,12 @@ static func hand_first_names() -> Dictionary:
 	return _hand
 
 
+## A generated place whose name a hand-written one bears already is told by another, as the Chronicle's second Belorgard always was
+## (`twin` of the canon: the far one). Every other name comes back as it is.
+static func place_apart(name: String) -> String:
+	return String(canon().get("twin", "%s")) % name if name in (canon().get("places", {}) as Dictionary).values() else name
+
+
 static func is_hand_written(full: String) -> bool:
 	return full in (canon().get("people", []) as Array)
 
