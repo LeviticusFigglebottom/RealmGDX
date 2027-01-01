@@ -210,7 +210,9 @@ func update(journey_start: bool = false) -> Dictionary:
 	out.heralds += _watch_reach(w, valley_sid, vrealm, now, ongoing, out)
 	if journey_start and int(out.refugees) == 0:
 		out.refugees = int(out.refugees) + _first_day_refugees(w, valley_sid, now)
-	var lv := _watch_levy(w, valley_sid, vrealm, now)
+	# The levy is the home town's: the people it names are (Z, 1 January: read in another town it named Belorgard's folk as that town's own).
+	var home := valley_sid if planted_levy_anywhere else AwayTown.home_of(s)
+	var lv := _watch_levy(w, home, int((w.setl.get(home, {}) as Dictionary).get("owner", 0)), now)
 	out.levied = int(lv.levied)
 	out.returned = int(lv.returned)
 	_apply_absence()
@@ -512,6 +514,9 @@ static func on_levy(p_session: Object, key: String) -> bool:
 	return rw is RealmWatch and String((rw as RealmWatch).absent_keys.get(key, "")) == "levy"
 
 
+static var planted_levy_anywhere := false      # tests: the town he happens to stand in has the home town's people, as before
+
+
 ## The names of the stall-keepers who march with the levy now, sorted by key.
 func levied_keepers() -> Array[String]:
 	var out: Array[String] = []
@@ -625,8 +630,8 @@ func _watch_levy(w: _World, valley_sid: int, vrealm: int, now: int) -> Dictionar
 				text += " " + _fill(_line("levy_stayed" if stayed.size() > 1 else "levy_stayed_one"), {"names": _join(stayed), "valley": vars.valley})
 			_post_board(hid, "levy", title, text, now)
 			for slot: int in _slots():
+				_notify(slot, "event.Levy", text, valley_sid, now, 0.8, _slot_here(slot))
 				if _slot_here(slot) == valley_sid:
-					_notify(slot, "event.Levy", text, valley_sid, now, 0.8)
 					for i in names.size():
 						_rumour(slot, "levy_%d_%s" % [army_id, marched[i]], _fill(_rumour_line("levy_marched"),
 							{"name": names[i], "realm": vars.realm}), valley_sid, now)
@@ -703,9 +708,9 @@ func _levy_home(aid: int, lv: Dictionary, lr: Dictionary, valley_sid: int, now: 
 	var text := _fill(_line("levy_return"), vars).strip_edges()
 	_post_board(hid, "levy_return", title, text, now)
 	for slot: int in _slots():
+		_notify(slot, "event.Levy", text, valley_sid, now, 0.8, _slot_here(slot))
 		if _slot_here(slot) != valley_sid:
 			continue
-		_notify(slot, "event.Levy", text, valley_sid, now, 0.8)
 		for nm2: String in fell:
 			_rumour(slot, "levy_fell_%d_%s" % [aid, nm2.to_lower().replace(" ", "_")],
 				_fill(_rumour_line("levy_fell"), {"name": nm2, "realm": rname}), valley_sid, now)
@@ -891,15 +896,16 @@ func _post_board(hid: String, kind: String, title: String, text: String, now: in
 		procs.resize(cap)
 
 
-func _notify(slot: int, entry_key: String, text: String, sid: int, now: int, importance: float) -> void:
+## `here`: where the slot stands when that is not where it is told (0: told on the spot).
+func _notify(slot: int, entry_key: String, text: String, sid: int, now: int, importance: float, here := 0) -> void:
 	var nf: Object = session.get(&"notice_feed")
 	if nf == null:
 		return
 	# Several heralds of one day are spaced by the feed's toast interval, so each is shown, not merged or held back.
 	var bump := int(_ms_bump.get(slot, 0))
 	_ms_bump[slot] = bump + 1
-	nf.call(&"push_notice", slot, entry_key, {"text": text, "settlement_id": sid, "player_settlement_id": sid,
-		"in_settlement": true, "tick": now, "now_ms": now * 1000 + bump * int(nf.get(&"toast_min_interval_ms")),
+	nf.call(&"push_notice", slot, entry_key, {"text": text, "settlement_id": sid, "player_settlement_id": here if here != 0 else sid,
+		"in_settlement": here == 0 or here == sid, "tick": now, "now_ms": now * 1000 + bump * int(nf.get(&"toast_min_interval_ms")),
 		"importance": importance})
 
 

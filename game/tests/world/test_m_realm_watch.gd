@@ -13,6 +13,7 @@ extends SceneTree
 ##   W3  the levy comes home (peace): some whole, some hurt, some not at all, deterministic; grief rumours;
 ##   W8  the market lives: six worlds, six hosts each and a second one on top: three of the five stall-keepers at least are left at home; the town's levy is as large as the Chronicle says; who stayed is named with the reason on the board and in
 ##       talk. Planted: with the rule at none (keepers_left 0) some levy leaves fewer, and the same count says so;
+##   W9  (cloud W) the levy read while he stands in another town is still the home town's, and he can read it; planted: as that town's own
 ##   W4  save / load keeps the levy roll and the absences; W5 the knobs are read live; W6 determinism.
 ##
 ##   godot --headless --path game --script res://tests/world/test_m_realm_watch.gd
@@ -100,6 +101,7 @@ func _run() -> void:
 	_end(j)
 	_test_knobs()
 	_test_market_kept()
+	_test_read_elsewhere()
 	_test_determinism(summary)
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	_ok("ORPHANS", orphans <= 0, "no orphan nodes left (delta=%d)" % orphans, "o")
@@ -234,6 +236,39 @@ func _test_routing() -> void:
 	clock.get_parent().remove_child(clock)
 	clock.free()
 	s.release()
+
+
+# ------------------------------------------------------------------ W9
+func _test_read_elsewhere() -> void:
+	print("\n-- W9. The levy of the home town, read in another --")
+	for planted: bool in [false, true]:
+		RealmWatch.planted_levy_anywhere = planted
+		var j := _journey()
+		var s: ValleySession = j["session"]
+		var rw: RealmWatch = s.realm_watch
+		var home := AwayTown.home_of(s)
+		var away := 0
+		for h: Dictionary in s.valley_map.hamlets:
+			if int(h["settlement_id"]) != home and away == 0:
+				away = int(h["settlement_id"])
+		rw.reset()
+		s.active_settlement_id = away
+		s.slot_locations[0] = away
+		rw.update(true)
+		var said := ""
+		for rec: Dictionary in rw.log:
+			if String(rec.kind) == "levy":
+				said = String(rec.text)
+		var names_home := said.contains(s.settlement_name(home)) and not said.contains(s.settlement_name(away))
+		if planted:
+			_ok("W9", not names_home, "PLANTED: in the other town the levy is that town's, or there is none: %s" % said, "planted")
+		else:
+			var nf := s.notice_feed
+			var on_screen := (nf.get_toasts(0) + nf.get_pending_toasts(0)).any(func(n: Dictionary) -> bool: return String(n.get("text", "")) == said)
+			var kept := nf.pending_arrival_count(0, home) > 0 or nf.get_journal(0).any(func(n2: Dictionary) -> bool: return String(n2.get("text", "")) == said)
+			_ok("W9", names_home and kept, "it is the home town's, and he can read it (on the screen there: %s): %s" % [on_screen, said], "levy")
+		_end(j)
+	RealmWatch.planted_levy_anywhere = false
 
 
 # ------------------------------------------------------------------ W1
