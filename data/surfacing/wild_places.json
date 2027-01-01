@@ -876,7 +876,13 @@
   "fourth_bowl": "a small wooden bowl",
   "ring_apple": "the first apple off a saved tree",
   "salt_twist": "a twist of warden's salt",
-  "stove_knob": "the knob of a stove door"
+  "stove_knob": "the knob of a stove door",
+  "badger_brush": "a small brush of badger hair",
+  "bulls_leaf": "a leaf from the bull",
+  "fire_flint": "a flint worn to somebody's thumb",
+  "nelas_earth": "a lump of red earth in a handkerchief",
+  "page_of_four": "a page for a book",
+  "red_earth_shell": "a mussel shell with red earth in it"
  },
  "templates": {
   "shrine": {

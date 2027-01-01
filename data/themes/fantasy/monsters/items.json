@@ -1040,7 +1040,13 @@
   "fourth_bowl": {"name": "Small wooden bowl", "desc": "There were four on the table, and three of you. It was hers. He says that she would only have lent it."},
   "ring_apple": {"name": "First apple off a saved tree", "desc": "A little sour on the side that looked at the crater."},
   "salt_twist": {"name": "Twist of warden's salt", "desc": "Swept up off the ground, with some of the ground in it. It has held once."},
-  "stove_knob": {"name": "Knob of a stove door", "desc": "It was in his pocket when the house went. He means to build a stove on to another one."}
+  "stove_knob": {"name": "Knob of a stove door", "desc": "It was in his pocket when the house went. He means to build a stove on to another one."},
+  "badger_brush": {"name": "Small brush of badger hair", "desc": "It was in a crack beside the stone, on the side where one stands to look."},
+  "bulls_leaf": {"name": "Leaf from the bull", "desc": "It came off when he took down the branches. It is rather older than it looks."},
+  "fire_flint": {"name": "Flint worn to somebody's thumb", "desc": "It lay by the hearth. The thumb was not large."},
+  "nelas_earth": {"name": "Lump of red earth in a handkerchief", "desc": "Nela gave it to you. She has more, and one is not to tell her mother where."},
+  "page_of_four": {"name": "Page for a book", "desc": "Four people. The three has been crossed out with a ruler."},
+  "red_earth_shell": {"name": "Mussel shell with red earth in it", "desc": "Still damp. It tastes of iron, and a little of goat."}
  },
  "instance_grammar": {
   "victim_belongings": [

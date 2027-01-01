@@ -2721,7 +2721,13 @@
   "fourth_bowl": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "There were four on the table, and three of you. It was hers. He says that she would only have lent it.", "stack": 20, "unique": true},
   "ring_apple": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "A little sour on the side that looked at the crater.", "stack": 20, "unique": true},
   "salt_twist": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Swept up off the ground, with some of the ground in it. It has held once.", "stack": 20, "unique": true},
-  "stove_knob": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was in his pocket when the house went. He means to build a stove on to another one.", "stack": 20, "unique": true}
+  "stove_knob": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was in his pocket when the house went. He means to build a stove on to another one.", "stack": 20, "unique": true},
+  "badger_brush": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was in a crack beside the stone, on the side where one stands to look.", "stack": 20, "unique": true},
+  "bulls_leaf": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It came off when he took down the branches. It is rather older than it looks.", "stack": 20, "unique": true},
+  "fire_flint": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It lay by the hearth. The thumb was not large.", "stack": 20, "unique": true},
+  "nelas_earth": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Nela gave it to you. She has more, and one is not to tell her mother where.", "stack": 20, "unique": true},
+  "page_of_four": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Four people. The three has been crossed out with a ruler.", "stack": 20, "unique": true},
+  "red_earth_shell": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Still damp. It tastes of iron, and a little of goat.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
