@@ -1,17 +1,14 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
 ## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
-New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip ce29671ed611a98d745c776a541ed7e5da5f4bcb, 11:25 UTC (now 12:40, more is in: the table): NOT READY.** PR's batch 14 is joined and being proved on a branch of its own (`claude/cloud-sk-after-pr`).
+New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip `claude/cloud-sk-after`, 13:55 UTC: NOT READY, and nearly whole: PR's batch 14 is in.** Every row of the table is in one tree.
 
-**What ran** (on 64174805, by GT5, GT6, GT8, GT10, and here on the commits named):
-- **Green:** every script loads (4366 on 64174805; again on 662c16fbd1), first_evening_keys, first_evening_hall, one_truth, quest_where, talk_scenes, talk_menu (662c16fbd1), own_life, road_life_journey, road_killed_country, land_killed, beast_alarm, we_beast_fear, we_signs_quiet, falls_rim, falls_footing, cloak_rider, roll_cloak, gear_on_back, run_arms, place_moments_stage, every_store_read_back, hall_sounds, siege_task, counter_deal, staples, n_house_doors, n_own_tasks, stall_day, places_voice, sk_now, title_as_seen, body_and_chest_pages, stall_window, trade_window, **sk_acts_rules (ACTR1, red at the gate since 29 December, is cured)**.
-- **Red, and the join's:** `test_war_recall`, `test_siege_town`: green without the 23 lanes (GT6). Cause, by reading GT6's trace: a ruler wakes at six in his own life (X); declared at 06:31, the hosts march at 08:00, before the tests' hourly look sees the envoys' card. The tests declare from the afternoon again; **being run.** For W and X to weigh: a player who declares war at half past six has 44 minutes of the clock for his second thoughts.
-- **Red, the test's, mended, being run again:** sk_ways WY9, WY12 and sk_acts (the talk's menu; the bout is a row of Ser Aldric's talk), two_cards_a_door TC2 (the stall's window), told_in_play TP5 (the level below is waited for).
-- **Red, with its lane:** rumours_journey and land_inn (U has both cured, not READY yet), we_front_e2e FJ4c (WE), sk_perks_felt PF1 (mine, open), first_looks FL1 (ten files of NATURE, CREATURES, WE).
-- errands_walked EW3 was red on 64174805; PEOPLE's and MQ's cures have come in since. Not run again yet.
-
-**Faults of the join that git did not see, cured:** two functions `give` in `ValleyHomes`, one constant twice in `valley_rumours.gd`, a call with a value too few on the skills page: each keeps scripts from loading. `stand_ins.gd`: the second lane's speed wiped out the first's. The house's card out of reach behind INTERFACE's stall window. Seven beasts without a row (CREATURES' later commits).
-**For the lead:** `chronicle/` and the schema have changed (W; PR to come): the Windows library; MOTION's cloak wants the figure library baked; N's, CT's, W's data the shipped caches. I bake nothing. **Nothing here is GPU-verified.**
+**Green here or at the runners since 11:25** (on 8c18115ad0 or c3bf45a37f; the twelve joins of 13:50 came after): every script loads, **sk_acts whole (ACT1 and ACT7 were red for weeks), sk_acts_rules, sk_ways 19 of 19, sk_teachers_live TL8 to TL10, told_in_play, errands_walked with EW3**, every_foe_hurts, foe_ford, wolves_wary, life_law, life_inheritance, town_home_visits, town_home_walls, any_sword, every_aim_has_a_place, place_moments, place_word, story_engine, n_hunt_e2e; by Z: evening_by_mouse, bed_at_the_bar.
+**Red, by name:** siege_town, three rows (W has the letter); two_cards_a_door TC2 and sk_perks_felt PF1 (the tests', mended, run next); player_words PW11 (an old number, mended); first_looks FL1 (NATURE's five files and CREATURES' grave_dress and wild_smoke); theme_lint and voice_lint (INTERFACE's files); dll_lint (the PC's library). war_recall: killed here for want of memory, green with W; runs again.
+**The tools list** on b2011ff804: 114 of 120; the six are theme_lint (2), voice_lint, dll_lint (2) and client_prefs, which is cured since.
+**Still to join:** MQ `cloud-mq-large` 7e5575dad4 meets PR's story engine in eleven files (lines that wait for a cause, lines that grow out of his own small deed): in work on `claude/cloud-sk-after-pr`.
+**Faults of the join that git did not see, cured:** two functions `give` in `ValleyHomes`, one constant twice in `valley_rumours.gd`, a call with a value too few on the skills page: each keeps scripts from loading. `stand_ins.gd`: the second lane's speed wiped out the first's. W's and PR's directives had the same numbers 21 to 25. The house's card out of reach behind INTERFACE's stall window. Three callbacks that could outlive their owner. A war declared at half past six marched at eight (X's waking, cured by W).
+**For the lead:** `chronicle/` and the schema have changed (W, PR): the Windows library; MOTION's cloak wants the figure library baked; the shipped caches (N, CT, W, PR's new model). I bake nothing. **Nothing here is GPU-verified.**
 
 | Order | Branch, sha | In? | Clashes and how they were settled |
 |---|---|---|---|
@@ -36,7 +33,6 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 19 | SK `cloud-sk-magic12` 9a9e4dfb5c | in | none |
 | 20 | U `cloud-u-fear` a799e6a54d (CREATURES' b13 c0a0dd415e and WE's fear in it) | in | `stand_ins.gd`: git had let the second lane's speed wipe out the first's; both count now |
 | 21 | MOTION `prod-motion-board-p4` 832687183d | in | none. **The figure library must be made anew** |
-| 22 | PR `cloud-pr-told-on11` 8bab3b8928 (batch 13 and 14) | being joined, on a branch of its own | 53 files. Found: **W's `DIR_BEAR_*` 21 to 24 and PR's `DIR_WORKS_*` 21 to 25 are the same numbers**; W keeps its own, PR's become 25 to 29 |
 | 23 | X `cloud-x-own-life` f90bc48910, N `cloud-n-j13` 18c2c5a3fe (renewed) | in | none |
 | 24 | DB `cloud-db-told` f3fd73feff, CREATURES ford 89e738b431 and b13's five cures 55140a110d | in | the talk's ranks: PEOPLE's one table, `site_after` in it |
 | 25 | MOTION `prod-motion-arms-p4` 5da4431ce9, WEAPONS `prod-weapons-scab2` 67e29cfa46 | in | none |
@@ -48,7 +44,12 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 31 | MOTION `prod-motion-croup-p4` 053d3d8a55; W `cloud-w-march` f11d5acf33 (**`chronicle/` again**), `cloud-w-deeds` cc1a9a8c6a | in | the talk's ranks |
 | 32 | WE `cloud-we-after` c0016cbf96; U `cloud-u-measure` 13b7ae7320 | in | seven files, both sides kept |
 | 33 | SLOPES `prod-slopes-falls2` de3acd1b62 (for 6f1a22d4ae), and its trodden way as on 7fc7f2106b | in | none; the lead's choice of the two |
-| | DB `cloud-db-heard` 17202c2012, QUESTS `prod-quests-after`, X `cloud-x-morning` | wait | READY not written yet |
+| | DB `cloud-db-heard` 17202c2012,  CREATURES' crag | wait | READY not written yet |
+| 34 | PR `cloud-pr-told-on11` 8bab3b8928 (**batch 13 and 14**), joined apart as `cloud-sk-after-pr` c9ffb7fe42 | in | 53 files; PR's directives are 25 to 29 |
+| 35 | W `cloud-w-right-town` e73df8a7c1; N `cloud-n-intime` 46b6dc2882 | in | one rule for who sets out early, with PR's crew of the works in it |
+| 36 | WE `cloud-we-after` 998b769cae; X `cloud-x-morning` 3d7944f58a; PR `cloud-pr-bed` a26603c0ff, `cloud-pr-acts` b30aa85cff | in | PR's news and U's "told already" in `realm_watch.gd` |
+| 37 | AU `cloud-au-after` 88c359b68d; MQ `cloud-mq-join` 94fe94f03c; Y `cloud-y-last15` 85d1be2f8a (88 of 88, with NATURE's `prod-nature-join`) | in | none |
+| 38 | QUESTS `prod-quests-after` a2008d28bb | in | none; its line in `valley_hamlets.gd` stands |
 | | PEOPLE `prod-people-p5-sk` c52c96c183 | waits | READY not written yet |
 | | QUESTS' and PEOPLE's two small commits | in | with the head's candidate 66d7fd8655 |
 | | CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens and leap | not in | no READY, or number 5 |
