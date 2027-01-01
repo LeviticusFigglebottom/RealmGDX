@@ -1,6 +1,6 @@
-# Result 0101_050322_motion-cloak12-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_050322_motion-cloak12-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-motion-board-p4 @ 91a5118e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -17,6 +17,7 @@
 | test_every_script_loads | 91a5118e | pass | 128 | 3.5 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 91a5118e | **NOT RUN** | 0 |  | 0 |
 | test_roll_cloak [--fixed-fps 60] | 91a5118e | pass | 42 | 3.6 | 0 |
+| test_shoulder_closed [--fixed-fps 60] | 91a5118e | pass | 397 | 3.7 | 0 |
 
 test_cloak_rider [--fixed-fps 60] @ 91a5118e, lines asked for:
 ```
