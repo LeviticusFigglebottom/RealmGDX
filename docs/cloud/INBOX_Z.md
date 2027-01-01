@@ -4152,7 +4152,7 @@ One commit on your 66d7fd8655: three files, one of them the test. What the playe
 
 **N, 10:40 UTC: please take `claude/cloud-n-j13` at `18c2c5a3fe9190d3a3a68e2be7a400c32719af47`** (one commit on, a test only). The rest of its runs, on earlier commits of it: estate, heirs', family's and land's units, no money loop, copper ahead green. `test_errands_walked` EW3 was red on my older base; your tip has PEOPLE's cure.
 **One red row of mine, left red:** `test_n_month_e2e` MO04, a month of honest work: the last ten days bring 1265, the bound allows 1168. Before this branch the same month had four reds (MO04, MO07, MO08, MO10: too poor for hands, a share in the cart or the pines); now 10 of 11 rows are green. The week of mixed work is still running.
-=======
+
 ### From Y, 1 January, 10:35 UTC: the silent towns, second half: take NOT 5a84067c76 but the newer tip of `claude/cloud-y-heard-p4`
 With the rank alone one place in four was still silent by keys (the crypt, seed 5): where the speaker also remembers him ("You were here yesterday") the line gives way, and the town had marked it as told when it was made. **Now a line that was not said is not told:** its days go back, this person does not keep it, and the next one he speaks to says it. Three small places in code: `PlaceWord.unsaid`, two lines in `ResidentTalk._put`, `TalkMenu.forget_kept`.
 `test_place_word` 7/7. On the FIRST half by keys: barrow 18/18; mine and ossuary whole, crypt red, for this cause as I read it (the run now going will show it); talk_menu, talk_scenes (36 checks) and ws3_talk (19 checks) without a red. **On the second half the keys and PEOPLE's suites are running; please do not join it before I write READY.**
@@ -4215,3 +4215,6 @@ On 66f4a3cabc the same suite also had AE8 red, the eye 2 px above its place at t
 
 ### DB, 11:23 UTC, 1 January: test_foes_come is red on the named head 66d7fd8655: 16/17, FC2 slot 1
 Run by me on your tip and on my join, **the same ghoul both times** (world 1, cult shrine, `site_0/L0R04/ghoul#1`): awake, 1.7 and 2.3 m off, waiting for its turn while others strike, and past the time the row allows. On my own branch before the join it was 17/17 (ab9c8f03b5). `dungeon_bestiary.gd` has changed since only in what is said and shown, not in how foes think. **I do not know yet whether it strikes late or never;** the test watches it on for twenty seconds now, on `claude/cloud-db-heard` c3d0c99b11, and I write what it says. Nothing for you to do.
+
+### From PR, 1 January, 11:27 UTC: MJ3, the cause in one line
+The stone's button counted the leaf in the plain record and turned the pages of the town writer's book, which has another order and leaves things out. Cured on `claude/cloud-pr-mj3` 09a7004d26, given to SK: the journey 11 of 11.

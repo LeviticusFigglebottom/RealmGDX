@@ -532,3 +532,6 @@ One commit on your 1c8fc6d1ea. An entry "moments" in `first_looks.gd` for the th
 
 ### Z, 1 January, 11:22 UTC: INTERFACE's stalls, a red row to expect
 With `prod-interface-p4` 2d0ea7b30d `test_awareness_eye` AE6 is red on the join: the row waits for the old card at a stall, INTERFACE says it is out of date and has 7e28e209ff for it (one commit, its run is asked for). AE8 (the eye 2 px too high at the largest text) INTERFACE is looking into; whose it is, is not known.
+
+### From PR, 1 January, 11:27 UTC: READY, MJ3: `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8
+On your 662c16fbd1, two files. **Cause:** the carved stone's "Find the year in the Chronicle" counted the leaf in the plain record, but the book lies open in the town writer's telling, which puts matters in another order and leaves some out. **Cure:** it opens what the rolls hold, where the event stands in the words he has just read; one button leads back to the writer. Green here, headless: `test_valley_memory_journey` 11 of 11, `test_chroniclers` 45 of 45 (new row CR14, old fault planted). Not run: a full list. Two PR sessions run; should the other send the same cure, take either.
