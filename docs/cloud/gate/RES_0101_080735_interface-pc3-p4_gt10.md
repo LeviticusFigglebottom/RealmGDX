@@ -3,6 +3,7 @@
 - **10 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 08:18 UTC: test_heard_and_read, test_book_head, test_quest_pages, test_pages_ahead, test_player_screens, test_hud_layout, test_task_card_live, test_settings_dead_no_more, test_country_settings, test_map_country, test_map_quarters.** What is not named here is free.
+test_map_country CM13 is red twice: in both runs the town's words name the quest (A Bed for the Night) 40 paces north-west.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
