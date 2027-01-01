@@ -1,4 +1,4 @@
-# Result 0101_104610_motion-croup3-p4_gt8 (part, 2 to come, 10:58 UTC, by GT8)
+# Result 0101_104610_motion-croup3-p4_gt8 (part, 1 to come, 10:59 UTC, by GT8)
 - branch: claude/prod-motion-croup-p4@053d3d8a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_cloak_rider | PASS | 0 | 43 | 0 | 0 |
 | test_cloak_statures | PASS | 0 | 87 | 0 | 0 |
 | test_gear_on_back | PASS | 0 | 60 | 0 | 0 |
+| test_roll_cloak | PASS | 0 | 64 | 0 | 0 |
 
 **test_cloak_rider** (rc=0, 43 s)
 ```
@@ -157,6 +158,27 @@ CLOAK STATURES: 109 of 109
 
 **test_gear_on_back** (rc=0, 60 s)
 ```
+```
+
+**test_roll_cloak** (rc=0, 64 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+       ahead: { &"over": -0.11332762956619, &"at": 0.28333333333333, &"under": 0.00596964687109, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.10333333333333 }
+       back: { &"over": -0.0819189620018, &"at": 0.2, &"under": 0.00017582207918, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.07 }
+       left: { &"over": -0.04367696046829, &"at": 0.28333333333333, &"under": 0.00017576247454, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.10333333333333 }
+       ahead as it was: { &"over": 0.73208896875381, &"at": 0.15, &"under": -0.7360604596138, &"seen": 34, &"late": 0.0, &"hangs": 0.12 }
+       back as it was: { &"over": 0.71709303617477, &"at": 0.33333333333333, &"under": -0.75820632696152, &"seen": 34, &"late": 0.0, &"hangs": 0.10333333333333 }
+       left as it was: { &"over": 0.73894952297211, &"at": 0.16666666666667, &"under": -0.76313741922379, &"seen": 34, &"late": 0.0, &"hangs": 0.02 }
+  [PASS] RC1 ahead: the hem at most -0.11 m over the highest of him (at 0.28 s), 0.01 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 ahead: it goes round him 0.02 s after he goes over, and hangs 0.10 s after the roll
+  [PASS] RC1 back: the hem at most -0.08 m over the highest of him (at 0.20 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 back: it goes round him 0.02 s after he goes over, and hangs 0.07 s after the roll
+  [PASS] RC1 left: the hem at most -0.04 m over the highest of him (at 0.28 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 left: it goes round him 0.02 s after he goes over, and hangs 0.10 s after the roll
+  [PASS] PLANT as it was, going back: 0.72 m over him
+  [PASS] RC3 no breath: his hips go down 0.28 m by 0.08 s, half a second on -0.012 m, no roll
+ROLL_CLOAK_SUMMARY: passed=8 failed=0
 ```
 
 **Taken by GT8, 10:47 UTC: test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_cloak_statures, test_gear_on_back.** What is not named here is free.
