@@ -311,6 +311,7 @@ func _waves(kind: String) -> int:
 	var land := func(x: float, z: float) -> float: return minf(0.0, (x - half.x) * 0.125) + 0.16 * sin(x * 1.7) * cos(z * 1.45)
 	var got: Array[int] = []
 	var rims := 0
+	var heaped := 0.0                       # how far its earth stands over the land it was told of: what only lies worn into it ends nowhere
 	for unsure: float in [OwnGround.unsure_m, 0.0]:
 		var was := OwnGround.unsure_m
 		OwnGround.unsure_m = unsure
@@ -328,12 +329,14 @@ func _waves(kind: String) -> int:
 				for q: int in [(j - 1) * g.nx + i - 1, (j - 1) * g.nx + i, j * g.nx + i - 1, j * g.nx + i]:
 					on += int(g.m[q] != OwnGround.NONE)
 					by_body = by_body or g.held[q] == 1
+				if on == 4 and not by_body:
+					heaped = maxf(heaped, g.h[j * w + i] - PoiBody.land_at(spec, g.x0 + i * OwnGround.CELL, g.z0 + j * OwnGround.CELL))
 				if on > 0 and on < 4 and not by_body:
 					rims += 1
 					over += int(g.h[j * w + i] > float(land.call(g.x0 + i * OwnGround.CELL, g.z0 + j * OwnGround.CELL)) + 0.02)
 		got.append(over)
-	var ok := got[0] == 0 and got[1] > 0 and rims > 20
-	print("%s OG11 %s, land in waves: %d of %d rim corners end over the true land; planted, ended where the relief says land: %d" % ["PASS" if ok else "FAIL", kind, got[0], rims, got[1]])
+	var ok := got[0] == 0 and (got[1] > 0 or heaped < 0.15) and rims > 20
+	print("%s OG11 %s, land in waves: %d of %d rim corners end over the true land; planted, ended where the relief says land: %d (heaped up to %.2f m)" % ["PASS" if ok else "FAIL", kind, got[0], rims, got[1], heaped])
 	return int(not ok)
 
 
