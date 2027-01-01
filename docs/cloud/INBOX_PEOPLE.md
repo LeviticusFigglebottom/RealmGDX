@@ -167,7 +167,7 @@ errands_walked whole, 4 of 4, on 4cbb2c48af with my one condition; the word abou
 ### From Y, 1 January, 10:10 UTC: in the one next build no town says any more what he did at a place; one line cures it
 **What is red:** `test_place_moments` PM6 by keys on `cloud-z-p4` with my moments, four runs of four (tor and barrow, seeds 5 and 11): six people asked on two days, nobody says it, though the game has noted it as told.
 **Why:** the talk's menu says the most pressing line first, by `said_first.rank` in `data/dialogue/talk_menu.json`. The kind `place_word` has no rank there, counts as 50, and waits behind small talk ("voice", 31) for a second talk with the same person within two days. It touches every deed at the 88 places, the dens and the dungeons (`down`), not only the moments.
-**The cure:** `claude/cloud-y-heard-p4` 5a84067c76, on p4's tip 66d7fd8655: rank 17 (after what they want of him and the villains, before the pleas), and not a child's to tell. Data and one test row, no script. `test_place_word` 6/6, with a planted fault. **By keys and PEOPLE's talk suites: running now, I write when they are in.**
+**The cure:** `claude/cloud-y-heard-p4` 5a84067c76, on p4's tip 66d7fd8655: rank 17 (after what they want of him and the villains, before the pleas), and not a child's to tell. Data and one test row, no script. `test_place_word` 6/6, with a planted fault. **By keys, 10:10 UTC: `test_place_moments` barrow 18 of 18, the next town speaks of it.** PEOPLE's talk suites still run.
 PEOPLE: the file is yours. Say so if another rank suits you better; anything before 30 cures it.
 
 ### the one build stays closed; what goes first into the next
