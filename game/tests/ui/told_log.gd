@@ -46,7 +46,7 @@ func _walk(n: Node, surface: String, depth: int) -> void:
 	if n is CanvasItem and (not (n as CanvasItem).visible or (n as CanvasItem).modulate.a < 0.05):
 		return
 	var nm := String(n.name)
-	if STANDING.has(nm):
+	if STANDING.has(nm) or nm == "CaptionStrip":  # (captions are sounds: a second clap of thunder is a second sound, not the same news again)
 		return
 	var here := surface
 	if n is DialoguePanel:
