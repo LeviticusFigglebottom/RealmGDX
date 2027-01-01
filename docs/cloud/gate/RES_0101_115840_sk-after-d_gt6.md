@@ -1,6 +1,6 @@
-# Result 0101_115840_sk-after-d_gt6 (part, 1 to come, by GT6)
+# Result 0101_115840_sk-after-d_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **7 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e2e, test_n_hunt_e2e, 12:01 UTC; since 15:08 UTC on 070e4a28 also test_hamlet_play, test_hamlet_board, test_free_goal, test_pleas_live, test_chroniclers. **What is not named here is free.**
 
@@ -23,6 +23,7 @@ taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e
 | test_hamlet_play | 070e4a28 | **FAIL** rc=1 | 584 | 6.2 | 0 |
 | test_hamlet_board | 070e4a28 | pass | 1200 | 6.8 | 0 |
 | test_free_goal | 070e4a28 | pass | 381 | 7.0 | 0 |
+| test_pleas_live | 070e4a28 | pass | 283 | 5.3 | 0 |
 | test_chroniclers | 070e4a28 | pass | 151 | 3.8 | 0 |
 
 **test_n_month_e2e [--fixed-fps 60]** @ 070e4a28 (rc=1, 564 s)
