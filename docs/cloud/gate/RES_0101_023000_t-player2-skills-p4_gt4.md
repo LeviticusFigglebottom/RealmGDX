@@ -1,4 +1,4 @@
-# Result 0101_023000_t-player2-skills-p4_gt4 (part, 03:17 UTC, 1 to come)
+# Result 0101_023000_t-player2-skills-p4_gt4 (FINAL)
 - branch: claude/cloud-t-as-player-p4; run on f5452c6c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 3 not green; SCRIPT ERROR 0
 
@@ -11,6 +11,8 @@ test_no_template_words is green on f5452c6c (268 s).
 **test_sk_finesse on f5452c6c: 8 of 12; FIN3, FIN4, FIN7, FIN8 red.** FIN4 is an old red. FIN7 and FIN8 come after the night and no blow falls and no arrow flies (spent 0.00, speed 0.00), as in test_sk_acts: the card that holds the keys, I think. FIN3 comes before the night and looks new: Bramble is saddled, he stands 1.3 m from her, and interact does not mount him. Next: the suite on b11d5bbb, and there as before.
 
 test_sk_finesse goes on at 7250ded8: 0101_032500_t-player5-skills-p4.
+(For whoever still uses b11d5bbb: it does not compile, life_journey.gd:44 wants `var at: WeakRef`; 7250ded8 has it. test_sk_acts goes on there, 0101_032500_t-player5-skills-p4.)
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -47,5 +49,3 @@ FAIL FIN8 Flat Shot, Snap Shot, War Bow, Eye for the Head: the arrow is faster, 
 FAIL FIN7 Light Hands, From the Flank, Deep Cut: the dagger costs 15% less; 75 degrees off his back is now a stab in the back at x2.6  [stamina mult 0.999 -> 0.849 (want 0.849) spent 9.98 -> 0.00; front 14.6 -> 48.6; 75 deg 15.4 -> 48.6 (x0.95 against the front) backstab=false]
 SK FINESSE: 8/12 passed
 ```
-
-To come: test_sk_acts (on b11d5bbb)
