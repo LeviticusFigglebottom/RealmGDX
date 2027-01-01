@@ -1,3 +1,26 @@
-# Result 0101_013207_t-player-road-p4_gt8 (taken by GT8, 01:58 UTC)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 4 to come, 02:14 UTC, by GT8)
+- branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_errands_walked | **FAIL** | 1 | 257 | 0 | 0 |
+
+**test_errands_walked** (rc=1, 257 s)
+```
+FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 6, "click": 4, "N": 2 }]
+ERRANDS WALKED: 0/1 passed
+(tail)
+  no word of the bed at (-20.6, 3.1, -21.6): '[@interact] Talk to Marta Quillfeather' (talk:marta_quillfeather, 2.1 m, 30 degrees off his look)
+  no word of the bed at (-20.6, 3.1, -21.6): '[@interact] Talk to Marta Quillfeather' (talk:marta_quillfeather, 2.1 m, 30 degrees off his look)
+  no word of the bed at (-20.6, 3.1, -21.6): '[@interact] Talk to Marta Quillfeather' (talk:marta_quillfeather, 2.1 m, 30 degrees off his look)
+  no word of the bed at (-20.6, 3.1, -21.6): '[@interact] Talk to Marta Quillfeather' (talk:marta_quillfeather, 2.1 m, 30 degrees off his look)
+  STEP 5 [d3 07:00 3205 MB] (-21,-22) sleep at the Flagon (E on the forecourt) the night of day 2 (wait key: wait_dawn) => HUD said '[@interact] Talk to Marta Quillfeather'; clock +780 min; Belorgard keeps Harvest Home today. The Flagon and the cookshops have laid the tables for all comers.
+You wait 12 h 41 m | goal 'Ask Marta what is wrong.' | prompt '[@interact] Ask for a bed for the night'
+FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 6, "click": 4, "N": 2 }]
+ERRANDS WALKED: 0/1 passed
+```
 
 **Taken by GT8, 01:58 UTC: test_road_life_journey, test_w_travel_live, test_w_lord_live, test_w_court_live, test_errands_walked, test_story_anchor_reach, test_news_asked_for, test_own_past, test_first_look, test_take_over_anyone.** What is not named here is free.
+
+**02:13 UTC: GT10 has test_take_over_anyone, first_look, own_past, news_asked_for and story_anchor_reach; GT8 keeps test_errands_walked, road_life_journey, w_court_live, w_lord_live, w_travel_live.**
+
