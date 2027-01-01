@@ -6,7 +6,7 @@
   "why": "{who} said yes, and the neighbours have been told.",
   "due_what": "the wedding",
   "gain": "You and {who} are wed before everybody.",
-  "if_late": "The neighbours go home. {who} still waits.",
+  "if_late": "If you are late, the neighbours go home, and {who} waits alone.",
   "done": "You and {who} are wed.",
   "lost": "There will be no wedding with {who}."
  },
@@ -24,7 +24,7 @@
   "aim": "Stand with the others when {who} is buried, at {place}.",
   "why": "{who} was wed to you.",
   "due_what": "the burial",
-  "if_late": "They bury {who} without you.",
+  "if_late": "If you do not come, they bury {who} without you.",
   "done": "You stood there when {who} was buried.",
   "lost": "{who} was buried without you."
  },

@@ -64,16 +64,16 @@ static func _family(fam: ValleyFamily, slot: int, out: Array) -> void:
 	var b := fam.betrothed(slot)
 	var wed: Dictionary = book["wedding"]
 	if not b.is_empty() and not wed.is_empty():
-		out.append({"id": "wedding:%d" % int(b["npc_id"]), "kind": "wedding", "v": {"who": String(b["name"]), "place": String(wed["place"])}, "due": int(wed["tick"]) / 1440,
+		out.append({"id": "wedding:%d" % int(b["npc_id"]), "kind": "wedding", "v": {"who": HouseholdDay.first(String(b["name"])), "full": String(b["name"]), "place": String(wed["place"])}, "due": int(wed["tick"]) / 1440,
 			"due_hour": int(HouseholdDay.num("wedding", "until")), "sid": _sid(int(b.get("town", 0))), "pos": wed["pos"]})
 	for p: Dictionary in book["people"]:
 		var ill: Dictionary = p["ill"]
 		var grave: Dictionary = p["burial"]
 		if not ill.is_empty():
-			out.append({"id": "ill:%s:%d" % [p["key"], int(ill["since_tick"]) / 1440], "kind": "ill", "v": {"who": String(p["name"])}, "sat": bool(ill["sat_today"]), "due": -1, "due_hour": -1,
+			out.append({"id": "ill:%s:%d" % [p["key"], int(ill["since_tick"]) / 1440], "kind": "ill", "v": {"who": HouseholdDay.first(String(p["name"])), "full": String(p["name"])}, "sat": bool(ill["sat_today"]), "due": -1, "due_hour": -1,
 				"sid": _sid(int((fam.state(slot).get("spouse", {}) as Dictionary).get("town", 0))), "pos": (p["habit"] as Dictionary).get("pos")})
 		if not grave.is_empty() and not _stood(fam, slot, p) and fam.day() <= int(grave["tick"]) / 1440 and not _buried(fam, grave):
-			out.append({"id": "burial:%s:%d" % [p["key"], int(grave["tick"]) / 1440], "kind": "burial", "v": {"who": String(p["name"]), "place": String(grave["place"])}, "due": int(grave["tick"]) / 1440,
+			out.append({"id": "burial:%s:%d" % [p["key"], int(grave["tick"]) / 1440], "kind": "burial", "v": {"who": HouseholdDay.first(String(p["name"])), "full": String(p["name"]), "place": String(grave["place"])}, "due": int(grave["tick"]) / 1440,
 				"due_hour": (int(grave["tick"]) % 1440) / 60, "sid": _sid(int(fam_late(fam, slot).get("sid", 0))), "pos": grave["pos"]})
 	for c: Dictionary in fam.state(slot).get("children", []):
 		if c.has("passed"):
@@ -128,7 +128,7 @@ static func sync(fam: ValleyFamily, slot: int) -> void:
 		var id := String(r["id"])
 		if not open.has(id):
 			var qid := "%s%s@%d" % [PREFIX, id, fam.day()]
-			if not ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": KIND, "player_linked": true, "giver_name": String((r["v"] as Dictionary).get("who", "")),
+			if not ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": KIND, "player_linked": true, "giver_name": String((r["v"] as Dictionary).get("full", (r["v"] as Dictionary).get("who", ""))),
 					"settlement_name": "", "surfaces": {"title": word(String(r["kind"]), "title", r["v"]), "objective": String(t["aim"]), "journal_full": String(t["why"])}, "clock": {"clock_kind": "none"}}, tick):
 				continue                                   # it was settled today already
 			if planted == "twice":
@@ -159,7 +159,7 @@ static func sync(fam: ValleyFamily, slot: int) -> void:
 static func _task(r: Dictionary) -> Dictionary:
 	var k := String(r["kind"])
 	var v: Dictionary = r["v"]
-	return {"aim": word(k, "aim_sat" if bool(r.get("sat", false)) else "aim", v), "who": String(v.get("who", "")), "why": String(v["why"]) if v.has("why") else word(k, "why", v),
+	return {"aim": word(k, "aim_sat" if bool(r.get("sat", false)) else "aim", v), "who": String(v.get("full", v.get("who", ""))), "why": String(v["why"]) if v.has("why") else word(k, "why", v),
 		"scale": PlayerQuestLog.SCALE_ERRAND, "due": int(r["due"]), "due_hour": int(r["due_hour"]), "due_what": word(k, "due_what", v) if int(r["due"]) >= 0 else "",
 		"if_late": word(k, "if_late", v), "gain": word(k, "gain", v), "loss": word(k, "loss", v), "fresh": false}
 

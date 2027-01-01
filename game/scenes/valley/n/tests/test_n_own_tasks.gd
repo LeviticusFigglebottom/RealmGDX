@@ -41,11 +41,11 @@ func task(kind: String) -> Dictionary:
 	return out
 
 
-func closed(kind: String) -> Dictionary:
+func closed(kind: String, as_what := "") -> Dictionary:
 	ValleyOwnTasks.sync(vf, slot)
 	var out := {}
 	for e: Dictionary in lv.session.quest_log.get_entries(slot):
-		if String(e["quest_id"]).begins_with("own:%s:" % kind) and String(e["status"]) != "active":
+		if String(e["quest_id"]).begins_with("own:%s:" % kind) and String(e["status"]) != "active" and (as_what == "" or String(e["status"]) == as_what):
 			out = e
 	return out
 
@@ -127,7 +127,7 @@ func _run() -> void:
 	hh.die(slot, "lungs")
 	hh._tell_death(slot, hh.late(slot))
 	var burial := task("burial")
-	var bed := closed("ill")
+	var bed := closed("ill", "failed")
 	where(burial, ValleyHousehold.household(lv.session, slot)["people"][0]["burial"]["pos"], "burial")
 	var ql: PlayerQuestLog = lv.session.quest_log
 	var n := ql.get_entries(slot, "active").size()
