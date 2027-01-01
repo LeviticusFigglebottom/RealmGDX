@@ -13,6 +13,7 @@ extends SceneTree
 ##   WY7  Dain's box: a wrong place says which side, the lid opens, no crime; more of the side counts as the back after it
 ##   WY8  the clerk: what it costs, what happens without it; no coin, no licence; with it he has one
 ##   WY9  whoever is dead is not spoken of
+##   WY11 the spell book's page (Realm Ledger) offers the schools and shapes he was taught, not all there are
 ##   WY10 every row and every button of it all was pressed with a real mouse
 ## Planted (SK_WAYS_FAULT): cold (any school lights the straw) -> WY3; deaf (the save forgets) -> WY4; dead (the dead are named) -> WY9;
 ##   step (no step is given) -> WY6, WY7
@@ -294,6 +295,10 @@ func _fan() -> void:
 	J.fill(v)
 	var c := await J.cast(self, v)
 	_gate("WY5", staffed and is_ready and bool(c.get("ok", false)) and not _w().last_line.contains("@"), "and he can cast it as he walks away", [name_, c, _w().last_line, v._valley_spells().spells_of(slot)])
+	var page: SpellComposerModel = (load("res://ui/ledger/ledger_specs.gd") as GDScript).call(&"make_model", &"spells", {"session": v.session, "slot": slot, "strings": null})
+	var said := " ".join(PackedStringArray(page.preview()["lines"]))
+	_gate("WY11", page.schools() == ["heat", "charge", "water"] and page.forms().size() == 3 and page.forms().has("cone") and said.contains("3 of 7"), "the spell book's page offers what he knows and says how much there is",
+		[page.schools(), page.forms(), said])
 
 
 func _bow() -> void:

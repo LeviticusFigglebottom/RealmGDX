@@ -25,6 +25,7 @@ const LEGALITY_STATUS := {
 }
 
 var bridge: ValleyM9SpellBridge = null
+var craft: SpellCraft = null              # cloud SK: what this player was taught; null: a page without a walked valley
 var school := "heat"
 var form := "bolt"
 var modifiers: Array[String] = []
@@ -46,12 +47,20 @@ func _init(p_bridge: ValleyM9SpellBridge, p_slot: int = 0, p_strings: UiStrings 
 
 # ------------------------------------------------------------------ choice
 
+## What he may choose from: in the walked valley what he has been taught (`craft`, the session's SpellCraft), else every one there is.
 func schools() -> Array[String]:
-	return M9SpellComposer.M9_SCHOOLS.duplicate()
+	return craft.known(player_slot, "schools") if craft != null else M9SpellComposer.M9_SCHOOLS.duplicate()
 
 
 func forms() -> Array[String]:
-	return M9SpellComposer.M9_FORMS.duplicate()
+	return craft.known(player_slot, "forms") if craft != null else M9SpellComposer.M9_FORMS.duplicate()
+
+
+## "3 schools of 7 and 2 shapes of 7": what is not on the page, and that it is learned from somebody. "" when nothing is left to learn.
+func unlearned() -> String:
+	if craft == null or schools().size() + forms().size() >= M9SpellComposer.M9_SCHOOLS.size() + M9SpellComposer.M9_FORMS.size():
+		return ""
+	return t("spell.card.unlearned", {"schools": schools().size(), "all_schools": M9SpellComposer.M9_SCHOOLS.size(), "forms": forms().size(), "all_forms": M9SpellComposer.M9_FORMS.size()})
 
 
 func set_school(id: String) -> bool:
@@ -209,6 +218,8 @@ func preview() -> Dictionary:
 		lines.append(String(law["text"]))
 		if reagent != "":
 			lines.append(t("spell.card.reagent", {"reagent": reagent_name(reagent)}))
+	if unlearned() != "":
+		lines.append(unlearned())
 	var err := error_message(String(rec.get("error", "")), "error.spell") if not ok else {}
 	var st := status("blocked") if not ok else status("ready")
 	var reason := ""

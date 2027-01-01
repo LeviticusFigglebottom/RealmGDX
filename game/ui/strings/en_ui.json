@@ -5514,6 +5514,7 @@
     "siege.own.told": "They know you on the works of {town}. The town will remember who came at its walls, and while it holds the watch wants you for it.",
     "spell.card.cost": "Costs {cost} will ({will} of {max} left)",
     "spell.card.reagent": "Bound with {reagent}",
+    "spell.card.unlearned": "You know {schools} of {all_schools} schools and {forms} of {all_forms} shapes. The others are learned from people, books and places.",
     "spell.card.short_of_will": "Not enough will yet",
     "spell.card.size": "Fills about {cells} handspans",
     "spell.card.size_large": "It would fill a room",
