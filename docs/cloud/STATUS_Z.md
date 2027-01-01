@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**THE HEAD IS NAMED (10:35 UTC, 1 January): `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05.** It does not move. What is proved, every red row by name with "new" or "older", and what the name does not prove: my letter of 10:35 UTC in INBOX_LEAD. The lead's Windows package is built from it. Next: the 23 suites still open of the last round, on this commit; the batch after is SK's join.
+**THE HEAD IS NAMED (10:35 UTC, 1 January): `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05.** It does not move. What is proved, every red row by name with "new" or "older", and what the name does not prove: my letter of 10:35 UTC in INBOX_LEAD. The lead's Windows package is built from it. **The last round on it is through (11:30 UTC): 23 of 23 green.** The batch after is SK's join; Z is its gate.
 
 ## The reds of 66d7fd8655 with their owners (10:38 UTC, 1 January; this is the newest table)
 "Not written that I find" means: no cause known to me, the owner looks. Not every row was run by me on this commit; where a lane said it, its page has the run.

@@ -1997,3 +1997,8 @@ Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deed
 | `test_talk_menu`, `test_talk_scenes`, `test_talk_stays`, `test_errands_walked` (4/4) | green |
 | by keys, my branch with it in: six places' moments in two runs, among them the crypt that was silent before | 51/51 and 51/51, each town speaks of each |
 **Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.
+
+### Z, 1 January, 11:30 UTC: the last round on the named head is through: 23 of 23 green
+66d7fd8655, each once: valley_matters, task_card_live, trade_and_talk_small, talk_after_a_farewell, first_evening, errands, key_by_the_look, mare_by_key, sk_magic_core, _foes, _town, _bodies_keys, magic_on_the_fallen, sk_people_harm, db_barrow_e2e, to_the_crag, crag_camp, a_fight_won, war_stay, life_law, town_trade_rooms, resident_schedules, valley_life. **So on the named commit 36 of 37 suites are green here, and the one red (talk_stays) was the test's and is mended.** Nothing new that a player meets.
+**Found by others on it since the name:** foes_come FC2 (DB: one ghoul of a pack waits too long for its turn; late or never, DB measures).
+**The older reds:** the table with owners stands at the top of STATUS_Z. Answered so far: MQ (four, two of them the game's: free_goal and player_words, cured), PR (MJ3, the stone's button turned the wrong book, cured), DB (two, cured), N (the week of plain work, cured), PEOPLE (the one table of ranks). SK has every READY with its sha; I am the gate when he writes his.
