@@ -10,7 +10,7 @@ extends SceneTree
 ##   CM6  what he saw far out is seen on the sheet there, and nowhere else
 ##   CM9  every house of every other village and town is drawn where it stands, turned as it stands; planted: one moved is missed
 ##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
-##   CM15 the whole country fills its frame, the legend beside it; near, the chart has the breadth
+##   CM15 the whole country fills its frame, the legend folded behind its button; unfolded it stands beside the chart; near, the chart has the breadth
 ##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
 ##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
 ##   CM19 his own arrow lies over everything, also over the banner of his quest
@@ -20,6 +20,8 @@ extends SceneTree
 ##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
 ##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
+##   CM25 close over his town the houses of trade say what they are for, and no name lies on a roof while there is free ground; planted: they do
+##   CM26 a sign without a name says its word when it is pointed at, and only then
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
 
@@ -440,6 +442,13 @@ func _go() -> void:
 	await _frames(6)
 	var land: Vector2 = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
 	var legend := page.find_child("LegendBox", true, false) as Control
+	var signs := page.find_child("SignsButton", true, false) as Button
+	u.check(signs.is_visible_in_tree() and not legend.is_visible_in_tree(), "CM15: the signs' list is folded behind its button")
+	var bare := canvas.size
+	signs.pressed.emit()
+	await _frames(6)
+	land = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
+	u.check(legend.is_visible_in_tree() and bare.x >= canvas.size.x, "CM15: the button unfolds it, and folded the chart has its room", [bare, canvas.size])
 	print("CM15: frame %s, land %s" % [canvas.size, land])
 	u.check(land.x > canvas.size.x * 0.72 and land.y > canvas.size.y * 0.8 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x and not page.find_child("SiteInspectorPanel", true, false).get_global_rect().intersects(canvas.get_global_rect()),
 		"CM15: the whole country fills its frame, its legend beside it", [canvas.size, land, legend.get_global_rect(), canvas.get_global_rect()])
@@ -452,9 +461,39 @@ func _go() -> void:
 	await _frames(6)
 	u.check(canvas.size.y < near.y - 40.0 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15 planted: under the chart it takes the paper's height", [near, canvas.size])
 	MapScreen.planted_legend_below = false
+	signs.pressed.emit()
 	page.call(&"_shape_page")
 	await _frames(6)
 	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+
+	# CM25, CM26: close over his town
+	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	canvas.set(&"_free_at", here)
+	canvas.set(&"_free_span", 120.0)
+	canvas.call(&"redraw")
+	canvas.call(&"ask_finer")
+	await _until(func() -> bool: return (canvas.get(&"_over") as Array).any(func(g: RefCounted) -> bool: return bool(g.get(&"ready")) and (g.get(&"rect") as Rect2).size.x < 600.0 and (g.get(&"rect") as Rect2).has_point(here)), 60000)
+	var on_land := {}
+	var named: Array = []
+	for planted: bool in [true, false]:
+		canvas.get_script().set(&"planted_on_the_land", planted)
+		canvas.call(&"redraw")
+		await _frames(3)
+		var close: Array = canvas.call(&"layout")
+		var solid: Dictionary = canvas.call(&"_solid_land", Rect2(Vector2.ZERO, canvas.size))
+		on_land[planted] = close.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area() and (solid["roofs"] as Array).any(func(q: Rect2) -> bool: return q.intersects((r["label"] as Rect2).grow(-2.0)))).map(func(r: Dictionary) -> String: return r["text"])
+		named = close.filter(func(r: Dictionary) -> bool: return r["what"] == "house")
+	var told := named.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area())
+	print("CM25: on roofs %s; houses told %s of %d" % [on_land, told.map(func(r: Dictionary) -> String: return r["text"]), named.size()])
+	u.check(not told.is_empty() and told.all(func(r: Dictionary) -> bool: return not String(r["text"]) in on_land[false]), "CM25: close over the town its houses of trade say what they are for, beside their roofs", told.size())
+	u.check((on_land[false] as Array).size() <= 1 and (on_land[true] as Array).size() > (on_land[false] as Array).size(), "CM25: no name lies on a house while there is free ground; planted: they do", on_land)
+	var mute := (canvas.call(&"layout") as Array).filter(func(r: Dictionary) -> bool: return not (r["label"] as Rect2).has_area() and r["what"] in ["house", "call", "landmark", "mark"])
+	if not mute.is_empty():
+		canvas.call(&"_ask_at", (mute[0]["mark"] as Rect2).get_center())
+		var asked: Dictionary = canvas.get(&"_asked")
+		u.check(not asked.is_empty() and String(canvas.call(&"_word_of", asked)) != "", "CM26: a sign without a name says its word when it is pointed at", [mute[0]["what"], asked.get("what", "")])
+		canvas.call(&"_ask_at", Vector2.INF)
+		u.check((canvas.get(&"_asked") as Dictionary).is_empty(), "CM26: and no longer once the pointer is gone")
 
 	# CM3
 	var drawn := {}
