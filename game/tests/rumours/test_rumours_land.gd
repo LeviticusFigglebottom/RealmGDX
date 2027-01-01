@@ -175,7 +175,7 @@ func _map() -> void:
 	_ok("RL5", "%s (%s) sells him a map of the roads about %s for coin" % [seller.name, seller.r.get("role", ""), rec["name"]], sold and left < purse, "%d to %d: %s" % [purse, left, said])
 	_ok("RL5", "its roads are on his map", not ways.is_empty() and ways.all(func(id: String) -> bool: return MapKnowledge.of(v.session).knows_road(slot, id)), str(ways))
 	var again: bool = await _row(st, "rumours:map")
-	_ok("RL5", "and it is sold once", TownLife.money_of(v.session, slot) == left, "offered again: %s" % again)
+	_ok("RL5", "and it is sold once, and not offered again", TownLife.money_of(v.session, slot) == left and not again, "offered again: %s" % again)
 	st.close()
 	await D.frames(4)
 

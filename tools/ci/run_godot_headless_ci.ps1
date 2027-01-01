@@ -1501,6 +1501,8 @@ $godotSuites = @(
     @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
+    @{ Name = "test_rumours_land"; Script = "res://tests/rumours/test_rumours_land.gd" },
+    @{ Name = "test_plot_elsewhere"; Script = "res://tests/plot/test_plot_elsewhere.gd" },
     # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).
     @{ Name = "test_map_stall"; Script = "res://tests/rumours/test_map_stall.gd" },
     # Cloud MQ G025: who writes the F11 book; two writers of two sides agree on every fact, planted lies caught (three Chronicles, about 3 min).

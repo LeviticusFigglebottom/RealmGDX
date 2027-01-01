@@ -1064,10 +1064,11 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 			break
 	if town == "":                       # (the traveller's book is of Belorgard's valley)
 		menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
-	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label" if town == "" else "land_map_label", "")), {"price": int(tk.get("map_price", 12)), "town": town})})
+	if town == "" or not (self_r.book(talk.get(&"host") as Node).slot(int(talk.get(&"player_slot")))["bought"] as Dictionary).has("map:" + town):
+		menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label" if town == "" else "land_map_label", "")), {"price": int(tk.get("map_price", 12)), "town": town})})
 	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
 	if not other.is_empty():
-		menu.insert(at + (2 if town == "" else 1), {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
+		menu.insert(at + (2 if town == "" else 0), {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
 	out["menu"] = menu
 	return out
 

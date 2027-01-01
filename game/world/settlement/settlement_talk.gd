@@ -261,7 +261,8 @@ func choose(choice: String) -> Dictionary:
 	return out
 
 
-## The settlement's own lines on top of the service's: one as the talk opens, RUMOUR_LINES under "Rumours?".
+## The settlement's own lines on top of the service's: one as the talk opens, RUMOUR_LINES under "Rumours?", fewer by each tale of a
+## place that stands there already (ValleyRumours): three pieces to an answer, not four.
 func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var resp := ValleyCarters.far_decorate(host, player_slot, _here_sid(), resp_in)   # cloud MQ: grain he has brought them
 	var npc := int(resp.get("npc", 0))
@@ -305,7 +306,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
 	if opening:
 		resp = ValleyRumours.was_there(self, resp, npc)      # cloud U: who told him of a place hears from him how it was
-	var want := 1 if opening else (mini(RUMOUR_LINES, ValleyRumours.news_room(resp.get("lines", []))) if _last_choice == "topic:rumours" else 0)
+	var want := 1 if opening else (maxi(0, RUMOUR_LINES - (resp.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size()) if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
 		return resp
