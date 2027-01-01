@@ -830,6 +830,14 @@ static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
 	_gen_pre = {"key": key, "task": task, "out": out}
 
 
+## Whoever ends the program waits for the worker first; what it made is dropped.
+static func settle_prefetch() -> void:
+	if _gen_pre.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_gen_pre["task"]))
+	_gen_pre = {}
+
+
 static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_key := "") -> DungeonBuilder:
 	var b := _built_or_read(cfg, use_cache, known_key)
 	if eased:

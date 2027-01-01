@@ -172,6 +172,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
+	_settle_loads()
 	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)
@@ -839,6 +840,21 @@ func _process(_delta: float) -> void:
 		_start_staged_inn()
 	if _inn_build != null:
 		_step_staged_inn()
+
+
+## Tests only: as it was until 1 January, the two are left running when the launcher goes.
+static var planted_leaves_loads := false
+
+
+## A start in a window leaves two things running behind the card: the inn's scene on the loader's threads and the Flagon's voxels on a worker
+## (_start_and_prewarm). Whoever closes the world in that second had them load on into a program that was ending.
+func _settle_loads() -> void:
+	if planted_leaves_loads:
+		return
+	if _inn_scene_requested:
+		_inn_scene_requested = false
+		ResourceLoader.load_threaded_get(PATH_INN)
+	DungeonSceneT.settle_prefetch()
 
 
 func _start_staged_inn() -> void:
