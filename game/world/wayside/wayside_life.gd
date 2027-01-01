@@ -601,11 +601,11 @@ func _journal(lv: Node, text: String) -> void:
 	sf.call(&"flush")
 
 
-func _rumour(lv: Node, rid: String, text: String) -> void:
+func _rumour(lv: Node, rid: String, text: String, short := "") -> void:
 	var s := _session(lv)
 	var ql: Object = s.get(&"quest_log") if s != null else null
 	if ql != null and ql.has_method(&"record_rumor") and text != "":
-		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.get(&"active_settlement_id")), "tick": WildEncounters._tick(s), "text": text})
+		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.get(&"active_settlement_id")), "tick": WildEncounters._tick(s), "text": text, "short": short})
 
 
 ## Something the player saw that others will talk of: the rumour list, and the "rumours" provider's hear_event once.
@@ -624,7 +624,7 @@ func _hear(lv: Node, sc: Dictionary, what: String) -> void:
 	var key := "rumour_" + String(sc["kind"])
 	var text := WaysideModel.fill(d, String(w.get(key, "")), v)
 	if text != "":
-		_rumour(lv, "wayside:%s" % hid, text)
+		_rumour(lv, "wayside:%s" % hid, text, WaysideModel.fill(d, String(w.get("short_" + String(sc["kind"]), "")), v))
 	var vl := ValleyLife.of(lv)
 	var rp: Object = vl.provider("rumours") if vl != null else null
 	if rp != null and rp.has_method(&"hear_event"):

@@ -7,6 +7,7 @@ extends SceneTree
 ##   HI3  by night, asleep near her: she wakes him only when she is his
 ##   HI4  the first dark out in the country: no door is barred behind him and no town's lamps are lit; by the houses there are; HI4p planted
 ##   HI5  the words: whoever writes "your horse", "your hound" ... says here who asks first whether he has one; HI5p planted
+##   HI6  whatever the town tells of the night, a hanging, a burial and a taken deer has its short line for the journal: whole, about 45 letters
 ## godot --headless --fixed-fps 60 --path game --script res://tests/we/test_we_has_it.gd
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -45,6 +46,7 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 
 func _run() -> void:
 	_words()
+	_shorts()
 	p = QP.new(self, "we_has_it")
 	var ok: bool = await p.boot(false, "old_empire", 5, {"travel.encounter_rate": 0.0})
 	v = p.v if ok else null
@@ -153,6 +155,30 @@ func _words() -> void:
 	var bare := found.keys().filter(func(f: String) -> bool: return not ASKED.has(f))
 	_gate("HI5", found.size() >= 5 and bare.is_empty(), "every file that says \"your horse\" or \"your hound\" has somebody who asks first", bare.map(func(f: String) -> String: return "%s: %s" % [f, found[f]]))
 	_gate("HI5p", re.search("You got off your horse for the stone man.") != null, "planted: a line of the kind that was wrong is seen")
+
+
+func _shorts() -> void:
+	var bad: Array = []
+	var n := 0
+	for k: String in HungryNight.doc()["kinds"]:
+		for how: String in ["fought", "seen"]:
+			n += 1
+			if not _short_ok(HungryNight._kw(k, "short_" + how)):
+				bad.append("%s %s" % [k, how])
+	var w: Dictionary = WaysideModel.doc()["words"]
+	for key: String in ["short_hanging", "short_funeral"]:
+		n += 1
+		if not _short_ok(String(w.get(key, ""))):
+			bad.append(key)
+	n += 1
+	if not _short_ok(String((ThemeData.table(ValleyHuntingLaw.WORDS)["lines"] as Dictionary).get("found_short", ""))):
+		bad.append("found_short")
+	_gate("HI6", n >= 15 and bad.is_empty(), "every one of these rumours has its short line", bad)
+	_gate("HI6p", not _short_ok("") and not _short_ok("Somebody killed a bear by the road, by night. I would like to see that somebody."), "planted: none, and one too long, are seen")
+
+
+static func _short_ok(t: String) -> bool:
+	return t.length() > 8 and t.length() <= 48 and t.ends_with(".") and not t.ends_with("..")
 
 
 func _sweep(root: String, sub: String, re: RegEx, found: Dictionary) -> void:

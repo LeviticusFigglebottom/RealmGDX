@@ -263,7 +263,7 @@ func _look_for_carcass(lv: Node, slot: int) -> void:
 		return
 	pg["asked_until"] = ValleyPlaces.today(lv) + num("asked_days", 6)
 	var line := word(lv, "found")
-	places(lv)._rumour(lv, "we_carcass:%d" % int(pg["ev"]), line)
+	places(lv)._rumour(lv, "we_carcass:%d" % int(pg["ev"]), line, word(lv, "found_short"))
 	_say(lv, line)
 	ValleyHorseDealings._journal(lv, word(lv, "journal"), line)
 

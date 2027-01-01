@@ -31,7 +31,9 @@
         "fought": "The last of them lies down, and this time it stays down.",
         "beaten": "The dead of the road pulled you down in the dark.",
         "rumour_fought": "Somebody put the dead down on {road} last night. Put them down to stay.",
-        "rumour_seen": "The dead were up on {road} again. A stranger met them and came home."
+        "short_fought": "Somebody put down the dead on the road.",
+        "rumour_seen": "The dead were up on {road} again. A stranger met them and came home.",
+        "short_seen": "The dead walk the road again by night."
       }
     },
     "hounds": {
@@ -47,7 +49,9 @@
         "fought": "The last hound drops. Nothing else on the road breathes but you.",
         "beaten": "The hounds of the road pulled you down in the dark.",
         "rumour_fought": "There are dead hounds on {road}. Somebody had a bad night and a good arm.",
-        "rumour_seen": "The hounds were out on {road} last night. They nearly had a stranger."
+        "short_fought": "The night hounds lie dead on the road.",
+        "rumour_seen": "The hounds were out on {road} last night. They nearly had a stranger.",
+        "short_seen": "The hounds were out last night."
       }
     },
     "wood_wolves": {
@@ -65,7 +69,9 @@
         "fought": "The last wolf lies still. The wood is very quiet.",
         "beaten": "The wolves of the wood pulled you down in the dark.",
         "rumour_fought": "There are dead wolves by {road}. Somebody rode at night and came through it.",
-        "rumour_seen": "The wolves were at the edge of {road} last night. A stranger heard them and came home."
+        "short_fought": "Somebody killed the wolves by the road.",
+        "rumour_seen": "The wolves were at the edge of {road} last night. A stranger heard them and came home.",
+        "short_seen": "Wolves come to the road by night."
       }
     },
     "wood_boar": {
@@ -83,7 +89,9 @@
         "fought": "The boar goes down on its knees, and then on its side.",
         "beaten": "The boar threw you in the dark, and you did not get up.",
         "rumour_fought": "A boar as big as a cart lies dead by {road}. Somebody met it at night, of all times.",
-        "rumour_seen": "There is a great boar about by {road} after dark. Keep to the road, and it keeps to the wood."
+        "short_fought": "The great boar is dead.",
+        "rumour_seen": "There is a great boar about by {road} after dark. Keep to the road, and it keeps to the wood.",
+        "short_seen": "A great boar is about after dark."
       }
     },
     "wood_bear": {
@@ -101,7 +109,9 @@
         "fought": "The bear sinks down as if it were tired.",
         "beaten": "The bear struck you down in the dark.",
         "rumour_fought": "Somebody killed a bear by {road}, by night. I would like to see that somebody.",
-        "rumour_seen": "There is a bear by {road} at night. It lets a man pass who keeps to the road."
+        "short_fought": "Somebody killed the bear, and by night.",
+        "rumour_seen": "There is a bear by {road} at night. It lets a man pass who keeps to the road.",
+        "short_seen": "There is a bear by the road at night."
       }
     },
     "wood_dog": {
@@ -119,7 +129,9 @@
         "fought": "The dog falls, and the grass under it is burnt.",
         "beaten": "The black dog stood over you in the dark.",
         "rumour_fought": "Somebody put the black dog of {road} down. My mother said nobody could.",
-        "rumour_seen": "The black dog was seen on {road}. Whoever sees it should not speak to it."
+        "short_fought": "Somebody put the black dog down.",
+        "rumour_seen": "The black dog was seen on {road}. Whoever sees it should not speak to it.",
+        "short_seen": "The black dog was seen again."
       }
     }
   },

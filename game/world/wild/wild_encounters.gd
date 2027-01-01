@@ -1140,7 +1140,7 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	last_outcome = out
 
 
-func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
+func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String, short := "") -> void:
 	var s: Object = lv.get(&"session")
 	if trace == "passed":
 		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
@@ -1154,7 +1154,7 @@ func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String
 	if rumour != "":
 		var ql: Object = s.get(&"quest_log")
 		if ql != null and ql.has_method(&"record_rumor"):
-			ql.call(&"record_rumor", slot, {"rumor_id": "wild_%d_%d" % [slot, int(e["id"])], "settlement_id": sid, "tick": tick, "text": rumour})
+			ql.call(&"record_rumor", slot, {"rumor_id": "wild_%d_%d" % [slot, int(e["id"])], "settlement_id": sid, "tick": tick, "text": rumour, "short": short})      # short: one breath of it, for the journal's page
 	if text != "":
 		var sf: Object = s.get(&"surfaces")
 		if sf != null and bool(sf.call(&"has_player", slot)):

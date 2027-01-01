@@ -516,7 +516,7 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
 			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
 		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
-		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text, _kw(kind, "short_fought" if how == "fought" else "short_seen"))
 	if _packs.has(slot):
 		live["end"] = now
 	else:
