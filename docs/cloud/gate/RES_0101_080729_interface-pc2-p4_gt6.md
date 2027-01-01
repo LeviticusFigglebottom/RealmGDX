@@ -9,7 +9,7 @@ taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trad
 
 **test_town_services_gate on ec367fd6: cut by my own clock at 1500 s beside another game, so rc -9 is no verdict of the suite.** What it had told till then: 31 green, 1 red. Seed 5 is whole (healer, watch, gaol, court, stable, homes, river in all three places) but for one row: Evorias, witness, "2 saw it, 1 said so". The same row falls now and then on older commits (Ulilmund, 1 of 2, on people-p4 4904c836; RES_1231_192004_people-menu2-p4_gt10): **older, not yours.** Of seed 6 the first town, Osarwyn, is green. Seeds 6 and on follow here one by one with a longer clock.
 
-**On batch 11 test_w_trading_days_live has TD1 green and TD2 red (-16.1 a day).** TD1 is new since batch 11 and red on Z's tip as well, TD2 is older. Your +16.1 is no cure: he sits still in Belorgard from the fourth day.
+**On batch 11 test_w_trading_days_live has TD1 green and TD2 red (-16.1 a day).** TD1 is red on Z's tip as well and is the test's: it asks for the bed at the Flagon's door, and the tests begin with the new hall now, where it is asked for at the bar (RES_0101_083553_bedstip-p4_gt6). TD2 is older. Your +16.1 is no cure: he sits still in Belorgard from the fourth day.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
