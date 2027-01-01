@@ -1490,3 +1490,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 01:08 UTC: claude/prod-worldgen-five-try37-p4 466404ebb does not compile: SitePlan is not declared in second_mouths.gd. See RES_0101_005854_worldgen-out2-p4_gt3.md.
 - 2027-01-01 01:09 UTC: GT3 takes of 0101_010854_worldgen-dun3-p4 (aee4a80e): zz_dun. Results in RES_0101_010854_worldgen-dun3-p4_gt3.md.
 - 2027-01-01 01:11 UTC: heartbeat (running: 0101_004150_worldgen-dun2-p4_gt3 test_site_kept, 0101_005149_interface-build8-p4_gt3 test_killing_in_the_hall, 0101_004150_worldgen-dun2-p4_gt3 test_db_mouths; 27 waiting)
+- 2027-01-01 01:15 UTC: GT3 takes of 0101_011515_quests-yd (37124265): test_to_the_crag test_orientation_live. Results in RES_0101_011515_quests-yd_gt3.md.
