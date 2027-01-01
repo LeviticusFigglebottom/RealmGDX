@@ -105,6 +105,24 @@ func _run() -> void:
 					a.pos = LJ.ground(v, xf * Vector3(cos(near * 1.3) * 4.0, 0.0, 14.0 + sin(near * 1.3) * 4.0))
 					res.back_to_day(a)
 					near += 1
+			var talk := ValleyTalk.of(v)                  # whom he talks with while it burns is wanted there, and says so
+			var asked: ValleyResidents.Agent = null
+			for a: ValleyResidents.Agent in res.agents:
+				if asked == null and a.age != "child" and not a.hidden_as_duelist and not res.external_hold.has(a.eid) and a.pos.distance_to(xf.origin) < 25.0:
+					v.world.teleport_player(v.player_actor, a.pos + Vector3(1.2, 0.1, 0.0))
+					await _physics(6)
+					talk.talking_key = ""
+					talk.parted = ""
+					if talk.use_key(a.key):
+						asked = a
+			var was_open := talk.is_open()
+			for _i in 20:
+				await _physics(30)
+				if not talk.is_open():
+					break
+			ok("HB3", asked != null and was_open and not talk.is_open() and talk.parted in TalkMenu.doc()["called_away"]["fire"], "whom he talks with says there is a fire, and goes", [asked.key if asked != null else "", was_open, talk.parted])
+			talk.close()
+			LJ.stand(v, front, xf.origin)
 			var came := {}
 			for _i in 150:
 				await _physics(30)

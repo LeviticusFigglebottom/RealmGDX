@@ -175,6 +175,14 @@ static func _deed_key(store: Object, ev: Dictionary) -> String:
 	return ""
 
 
+## The list `sym` is said from: a child has a child's words for it, whatever it is.
+static func _childs(ctx: Dictionary, grammar: Object, sym: String, of: String) -> String:
+	if String((ctx["speaker"] as Dictionary).get("age_band", "")) != "child":
+		return sym
+	var own := "town.child." + ("deed" if sym.begins_with("town.deed.") else of)
+	return own if grammar.has_symbol(own) else sym
+
+
 ## The `town` context block for `matter` as `speaker` sees it.
 static func town_ctx(store: Object, speaker: int, matter: Dictionary, deed: Dictionary = {}) -> Dictionary:
 	var nm: Dictionary = store.town_names
@@ -235,12 +243,13 @@ static func line(store: Object, grammar: Object, speaker: int, player: int, purp
 			sym = "town.bark.%s.%s" % [String(matter.reason), String(matter.stage)] if not matter.is_empty() else "town.bark.quiet"
 		_:
 			sym = "town.%s.%s" % [String(matter.reason), String(matter.stage)] if not matter.is_empty() else "town.quiet"
+	var ctx: Dictionary = Ctx.bark_ctx(store, speaker, player, overrides)
+	sym = _childs(ctx, grammar, sym, "quiet" if matter.is_empty() else String(matter.reason)) if purpose != "notice" else sym
 	if not grammar.has_symbol(sym):
 		return {}
-	var ctx: Dictionary = Ctx.bark_ctx(store, speaker, player, overrides)
 	ctx["town"] = town_ctx(store, speaker, matter, deed)
 	# a shout is said plainly: the voice picks the line (tags), no hedge or oath is wrapped round it
-	var opts := {"address": false, "quirk_tics": false, "transforms": purpose != "bark"}
+	var opts := {"address": false, "quirk_tics": false, "transforms": purpose != "bark" and not sym.begins_with("town.child.")}      # (nor does a child swear by heaven)
 	if memory != null:
 		opts["memory"] = memory
 	# A caption has room for so many characters (AmbientBarkGate max_chars): try a few draws for one that fits.
@@ -279,9 +288,10 @@ static func deed_line(store: Object, grammar: Object, speaker: int, player: int,
 	if deed.is_empty():
 		return {}
 	var sym := "town.deed.%s" % String(deed.key)
+	var ctx: Dictionary = Ctx.bark_ctx(store, speaker, player, overrides)
+	sym = _childs(ctx, grammar, sym, "deed")
 	if not grammar.has_symbol(sym):
 		return {}
-	var ctx: Dictionary = Ctx.bark_ctx(store, speaker, player, overrides)
 	ctx["town"] = town_ctx(store, speaker, matter, deed)
 	var opts := {"address": false, "quirk_tics": false}
 	if memory != null:
