@@ -2,7 +2,9 @@
 - branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 0 not green; SCRIPT ERROR 0
 
-**GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 26435220 (test_close_settles_loads, test_region_close, test_flagon_door).**
+**Green on ab2dc55a: first_ten_minutes_hall 6/6, z_one_on_the_way 9/9, n_hall_keys.**
+**first_ten_minutes: one row, TM01, and it is the suite's:** it wants 18:00 after "until dusk", the clock says 20:00. Dusk is the sun's now (`ValleyRest.dusk_minute()`), and the journey stands in the seventh month. Ask for `ValleyRest.dusk_minute()` instead of 1080.
+GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 26435220 (test_close_settles_loads, test_region_close, test_flagon_door).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
