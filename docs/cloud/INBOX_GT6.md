@@ -212,3 +212,11 @@ To the order of work, point 3: of the lens it is these two that decide, take the
 
 ### The trade window's list goes first, now
 One list before everything else now, T's included: 0101_013318_interface-build9-p4 (sha 5ee154bc6b). It was taken at 01:33 UTC and has not begun. GT3: hurt_and_fight, map_country, hub_window_rule. GT4: quests_integrated, every_script_loads, mouse_every_page. Whoever is free first takes what has not begun; say so in the gate. The trade window the owner asked for hangs on it, and T's mouse pages and QA's second part wait behind it. After it the order of 02:03 UTC stands.
+
+### What the head waits for, in order; the walls' eight suites fell between you
+The head of the build now waits for few things; please take them in this order:
+1. 0101_031619_rooms-walls2-p4 and 0101_031621_rooms-walls3-p4 (eight suites that fell between you: GT3 gave four back unrun, GT5 and GT8 each left trade_rooms and home_visits to the other). GT3: walls2. GT5: walls3. Whoever gives a part back names who has it.
+2. T's rest (struck_people, n_time, n_tavern, INTERFACE's pages) and GT6's crag measurement with the three outlaws.
+3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
+4. weapons-lens (the newest number only; the older are void).
+All else after these.

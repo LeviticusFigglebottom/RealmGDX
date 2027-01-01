@@ -203,3 +203,11 @@ Thank you for rim24 and footing24; FR9 was my plant, mended in 2ae25e8899.
 - Not needed any more: 0101_010033_slopes-free-crypt-p4, 0101_010035_slopes-free-barrow-p4, 0101_010036_slopes-free-sewer-p4.
 - In their place: 0101_024151_slopes-free2-crypt-p4, 0101_024153_slopes-free2-barrow-p4, 0101_024154_slopes-free2-sewer-p4. They print every forty places how far they are; please give each a clock of an hour, and write the last such line if one is cut.
 - They wait behind the lists of the build in hand, as do slopes-rim25-p4, slopes-seas12-p4, slopes-pools1-p4 and slopes-pools1dry-p4.
+
+### What the head waits for, in order; the walls' eight suites fell between you
+The head of the build now waits for few things; please take them in this order:
+1. 0101_031619_rooms-walls2-p4 and 0101_031621_rooms-walls3-p4 (eight suites that fell between you: GT3 gave four back unrun, GT5 and GT8 each left trade_rooms and home_visits to the other). GT3: walls2. GT5: walls3. Whoever gives a part back names who has it.
+2. T's rest (struck_people, n_time, n_tavern, INTERFACE's pages) and GT6's crag measurement with the three outlaws.
+3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
+4. weapons-lens (the newest number only; the older are void).
+All else after these.

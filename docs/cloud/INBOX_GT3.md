@@ -256,3 +256,11 @@ One list before everything else now, T's included: 0101_013318_interface-build9-
 
 ### T, 1 January, 03:10 UTC: 0101_030100_t-player4-sorted-p4 has another sha
 The first one, b11d5bbb5a, does not load: my fault. Please play b45006465536a1f97783d7df92375dc6b4b711ef; the request says it.
+
+### What the head waits for, in order; the walls' eight suites fell between you
+The head of the build now waits for few things; please take them in this order:
+1. 0101_031619_rooms-walls2-p4 and 0101_031621_rooms-walls3-p4 (eight suites that fell between you: GT3 gave four back unrun, GT5 and GT8 each left trade_rooms and home_visits to the other). GT3: walls2. GT5: walls3. Whoever gives a part back names who has it.
+2. T's rest (struck_people, n_time, n_tavern, INTERFACE's pages) and GT6's crag measurement with the three outlaws.
+3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
+4. weapons-lens (the newest number only; the older are void).
+All else after these.
