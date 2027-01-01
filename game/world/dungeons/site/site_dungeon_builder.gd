@@ -34,6 +34,7 @@ const RUNES := [["#.#", "##.", "#..", "#..", "#.."], ["#..", "##.", "#.#", "##."
 
 static var _data_cache := {}
 static var _data_mutex := Mutex.new()
+static var planted_marks := false          # (test: where a full flight does not fit there is a mark on the floor)
 static var planted_litter := false         # (test: what lies on the lip of a stair stays there)
 static var planted_loose := false          # (test: the stair to the daylight stands where a draw puts it)
 
@@ -1557,6 +1558,14 @@ class _B extends RefCounted:
 			in_annex = true
 			r = annex(rm, 24 if stairy else 22, 32 if stairy else 20)
 			rm["_annex"] = true
+			if r.size.x <= 0 and stairy and not SiteDungeonBuilder.planted_marks:      # a narrower flight, in the room or beside it, before none at all
+				rm.erase("_annex")
+				in_annex = false
+				r = _narrow_flight(rm)
+				if r.size.x <= 0:
+					r = annex(rm, 18, 24)
+					in_annex = r.size.x > 0
+					rm["_annex"] = true
 			if r.size.x <= 0:
 				rm.erase("_annex")
 				var q := Vector3i(c.x, fy, c.y)
@@ -1716,6 +1725,33 @@ class _B extends RefCounted:
 		if absi(d.x) * maxi(1, int(rm.hz)) >= absi(d.y) * maxi(1, int(rm.hx)):
 			return Vector2i(signi(d.x) if d.x != 0 else 1, 0)
 		return Vector2i(0, signi(d.y) if d.y != 0 else 1)
+
+	## Where three treads and a landing 18 wide still fit by a wall of this room, nobody's way and nobody's thing in them: the place farthest from
+	## its middle; an empty box where there is none. (Until 1 January 2027 such a stair was a mark on the floor: 42 in 150 places.)
+	func _narrow_flight(rm: Dictionary) -> Rect2i:
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var c: Vector2i = rm.c
+		var best := Rect2i()
+		var far := -1.0
+		for sz: Vector2i in [Vector2i(24, 18), Vector2i(18, 24)]:
+			for z in range(lo.z + 1, hi.z - sz.y, 2):
+				for x in range(lo.x + 1, hi.x - sz.x, 2):
+					var r := Rect2i(x, z, sz.x, sz.y)
+					var d := Vector2(r.get_center() - c).length()
+					if d <= far:
+						continue
+					var out := _wall_dir(rm, r)
+					if (out.y != 0) != (sz.x > sz.y):        # (it runs along its wall)
+						continue
+					var behind := r.get_center() + out * (9 + 3)
+					if air(behind.x, int(rm.fy) + 6, behind.y) or not _foot_ok(rm, r, HEAD + 6) or not _rect_free(rm, r.grow(1)):
+						continue
+					far = d
+					best = r
+		if best.size.x > 0:
+			(rm.props as Array).append(best)
+		return best
 
 	## Flight geometry inside r. In the room the flight runs along the wall, its foot toward the room's centre; in
 	## an annex it runs straight out from the room, its foot at the annex mouth.

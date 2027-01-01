@@ -305,6 +305,12 @@ func _in_reach(plans: Dictionary) -> void:
 	for j2 in names.size():
 		for t2: String in flats[j2]:
 			flat.append("%s %s" % [names[j2], t2])
+	SiteDungeonBuilder.planted_marks = true
+	var marks: Array = []
+	for nm: String in names.filter(func(n: String) -> bool: return String((plans[n] as Dictionary).get("kind", "")) in ["cult_shrine", "crypt"]).slice(0, 8):
+		out_of_reach(plans[nm], range(((plans[nm] as Dictionary).levels as Array).size()), marks)
+	SiteDungeonBuilder.planted_marks = false
+	_ok(not marks.is_empty(), "PH10 planted: without the narrow flight marks lie on the floor", "%d in eight places" % marks.size())
 	_ok(flat.is_empty(), "PH10 every stair has its steps (%d are a mark on the floor)" % flat.size(), str(flat.slice(0, 30)))
 	_ok(bad.is_empty() and not names.is_empty(), "PH9 every thing of every riddle can be come to, in %d places" % names.size(), str(bad.slice(0, 12)))
 	if plans.has("s6_site_7"):
