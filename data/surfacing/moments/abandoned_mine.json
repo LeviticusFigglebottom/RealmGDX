@@ -251,6 +251,341 @@
    "name": "a note in your own hand",
    "desc": "\"Third gallery on the left, never the right.\" You have not written it yet.",
    "value": 9
+  },
+  "dinner_oath_ring": {
+   "name": "an oath ring out of a dinner bowl",
+   "desc": "Silver, for swearing on. It held for forty winters. It was the other man who had to go and eat.",
+   "value": 19
+  },
+  "fallen_mans_bowl": {
+   "name": "a bowl with a question round its rim",
+   "desc": "The runes are as deep as a fingernail. Under them stands the answer, and it is not true.",
+   "value": 13
+  },
+  "knot_of_two_clans": {
+   "name": "half of a very large knot",
+   "desc": "Red and green. It took both clans to tie it and an hour to undo. It still wants to be a knot.",
+   "value": 11
+  },
+  "after_you_note": {
+   "name": "a slip of paper, written on both sides",
+   "desc": "\"Kindly tell him it is HIS turn.\" On the back: \"The same.\"",
+   "value": 6
+  },
+  "reed_tag": {
+   "name": "a tag of plaited reed",
+   "desc": "It had your name on it, and there was nothing tied to it. Somebody below had thought that one never knows.",
+   "value": 7
+  },
+  "polished_copper": {
+   "name": "a very clean copper",
+   "desc": "It went down dirty. One can see one's face in it, and it looks relieved.",
+   "value": 5
+  },
+  "paid_in_full": {
+   "name": "an impression of an old stamp",
+   "desc": "PAID IN FULL. It is only wax. He had you make two, in case.",
+   "value": 14
+  },
+  "thirteenth_tablet": {
+   "name": "the thirteenth tablet of a letter",
+   "desc": "\"Item, an apology, in the nominative.\" He had begun it three times, and it was in order every time.",
+   "value": 15
   }
- }
+ },
+ "peoples": {
+  "fjordfolk": {
+   "words": {
+    "take": "Put your shoulder into the loop",
+    "again": "Pick up the loop again",
+    "read": "Read what is cut on the board",
+    "look": "Look into the kibble",
+    "play": "Lean into it",
+    "met_title": "As one hauls a ship",
+    "met_text": "There is no handle on this windlass. The Fells folk haul a load as they haul a ship up a beach: a loop over the shoulder, and then off inland with it until the thing is up. The rope goes down between the boards, and the loop lies in the grass, and the grass has grown through it. Beside it stands a table for two, with one bowl on it, and a horn on a post. You look at the bell, and it stops, in the middle of a stroke, like somebody who has heard a step. On the board they have cut how it is done: walk, and do not run; and when the bell rings, stand like a post, for then he is finding his feet on a ledge.",
+    "board_title": "Cut with a knife",
+    "board_text": "LOOP ON THE SHOULDER. WALK AWAY FROM THE SHAFT.\nDO NOT RUN. HE IS NOT A HERRING.\nTHE BELL: STAND STILL TILL IT HAS DONE. HE HAS A LEDGE THERE.\nTHREE LEDGES. THEN HE IS UP.\n\nAnd lower down, by the same knife: I, Skeggi, hold this rope. I have sworn it.",
+    "go": "The loop takes hold of your shoulder. Off to the {dir} with it, at a walk, and when the bell rings you stand.",
+    "go_on": "You have it over your shoulder again. To the {dir}, at a walk. The ledges that he has climbed are still his.",
+    "bell": "The bell! Stand. He is feeling for a ledge.",
+    "did_up": "The bell is quiet, and something knocks twice on wood: go on. He is a ledge higher.",
+    "wrong": "The rope jerks, and there is a word from below that has gone out of use. Down it runs, through your hands and past you, as far as the last ledge. Walk, and at the bell stand.",
+    "wrong_rule": "Gone again, to the last ledge. It is no harder than this: a walk, and never a run. And while the bell is ringing not one step, not even a small one.",
+    "left": "You have gone off with the whole rope, and it has come away from your shoulder by itself. The loop lies by the shaft.",
+    "arrives": "Behind you the boards fall over, one after the other. It is up.",
+    "up_title": "Scraped clean",
+    "up_text": "A wooden bowl, such as one eats from in the hall, and it has been scraped clean, many times. In it lies an arm ring, a silver one, for oaths. Skeggi swore on it, and gave it to the man who went down, so that he should have something in his hand. Round the rim of the bowl there are runes, cut very small and gone over every winter, till they are as deep as a fingernail: \"I heard the horn as well. WAS IT WAR?\" In that country there is one horn, and it blows for fire, for war and for dinner. You have heard in the town what it was.",
+    "one": "Cut beneath it: It was dinner",
+    "other": "Cut beneath it: It was war"
+   },
+   "ends": {
+    "one": {
+     "title": "Mutton",
+     "stays": "lamp",
+     "text": "You cut it small. One is ashamed on his behalf. The bowl goes down, and it is quiet for as long as one needs to spell out a word like that. Then somebody down there begins to laugh. For forty winters he has had his friend lying on a beach with an axe in him, and has poured a drop on the floor for him at every meal; and now he has to think of him at table. \"What was there?\" it comes up the shaft. Mutton, you call down. It is a long time before he answers. \"With the barley?\" With the barley. \"Well,\" says the voice, \"that's different.\" When you draw the rope up there is nothing on it, and it has been untied, and neatly.",
+     "win": {
+      "item": "dinner_oath_ring",
+      "count": 1,
+      "boon": "ancestors_nod",
+      "boon_days": 8
+     },
+     "after": "On the table by the shaft stand two bowls, and both are full. An old man comes up every evening when the horn has blown, and eats from one of them, and tells the shaft what was in it.",
+     "heard": "Old Skeggi has gone up to the mine! On his own two feet, with a pot under his arm! Forty winters he has got up from every meal before it was finished, and we always thought it was his stomach."
+    },
+    "other": {
+     "title": "One of the fallen",
+     "stays": "down",
+     "text": "You cut it in as straight as you can, for a lie ought to be well made. The bowl goes down. It is quiet, and then a fist strikes on rock, three times, as they strike on shields for one who has fallen in the front rank. \"I knew it,\" says somebody, rather thickly. \"I said so to the others. He'd never have left for *less*.\" Nothing rings after that. You have to go past Skeggi's door. He is sitting on the step. You tell him what he did, that evening, and how many there were of them. He listens with his mouth open, like a boy. \"And did I run?\" he asks. Not one step, you say.",
+     "win": {
+      "item": "fallen_mans_bowl",
+      "count": 1,
+      "boon": "stone_calm",
+      "boon_days": 8
+     },
+     "after": "A round shield leans before the one place at the table by the shaft. The bell hangs still. Somebody puts ale out there on the night of the blot, and it is somebody with bad knees.",
+     "heard": "Skeggi wants to go in the shield wall! Seventy-one! The jarl said, sit down, old man, and he said, I've *fallen* in it once, and it was nothing to speak of. So they've given him the left end, by the ale."
+    }
+   },
+   "as": 0,
+   "work": "draw",
+   "on_bell": "stand",
+   "orders": [
+    0.28,
+    0.55,
+    0.82
+   ],
+   "draw_m": [
+    17.0,
+    14.0,
+    12.0
+   ],
+   "bell_s": 3.2,
+   "grace_s": 1.1,
+   "loud_mps": 4.2,
+   "slip": 0,
+   "lies": "bench",
+   "brings": "bowl",
+   "said": "People say that a man at that shaft swore on the ring never to let go of the rope while his friend was below. Then the horn blew, and he ran. That was forty winters ago. The bell has been ringing for him ever since, and he lives in the town and is hard of hearing when it suits him."
+  },
+  "clanfolk": {
+   "words": {
+    "take": "Take hold of the bell rope",
+    "again": "Take hold of the bell rope again",
+    "read": "Read the board",
+    "look": "See what hangs on the rope",
+    "ring": "Pull the bell, once",
+    "play": "Give it a pull, and say that you are here",
+    "met_title": "Whose are you?",
+    "met_text": "The bell rings, stops, and waits. It is ringing as one calls across a glen, and nobody calls back. To the left stands a stake with a strip of red plaid, to the right of it one with a strip of green, and between them somebody has laid a row of stones, so that one can see where to stand and spit. The thin rope comes down from the bell with a rag in it. All you need is a hand. In the glens a call is answered with its like: it rings four, and you ring four. That tells them that there is somebody, and that he can count, and then those below will work the rope themselves. They only want to know that it is worth their while.",
+    "board_title": "In two hands",
+    "board_text": "It calls. You give it back, as often as it called. Then leave the rope alone until it is content.\n\nSo far it is in red. Below that somebody else has gone on in green: NOT IF IT IS *THEM*.\n\nAnd under that in red: You would not know it if it was. They ring as we do.",
+    "go": "It pulls itself together. Count how often it rings, and when it is quiet ring as often yourself.",
+    "go_on": "You have the rope in your hand again. There is a cough down there, and it begins.",
+    "call": "It has rung {n}, and now it is listening. The same again, from you.",
+    "mine": "You have rung {n}.",
+    "did_up": "That was right. The drum goes round on its own, with a groan: down there they are hauling.",
+    "nothing_due": "It has not finished speaking. One lets people finish.",
+    "wrong": "That was not what it said to you. It gives an offended rattle, and the drum runs back by as much as you had won. Count, and give it back exactly.",
+    "wrong_rule": "It rings very slowly now, as for somebody from the town. You listen until it is quiet. Then you pull just as many, one after another, and after that you take your hand off.",
+    "late": "It waited for you, and you let it wait. \"Aye, it'll be *them* up there,\" says somebody below, and the drum runs back a little.",
+    "left": "You have left it ringing and gone away. It is used to that.",
+    "arrives": "The boards go up, and over the edge comes a rope such as you have never seen.",
+    "up_title": "Red and green",
+    "up_text": "It is two plaids, a red and a green, torn in strips and plaited into one rope, with a knot in the middle as big as a head; and it takes both clans' knots to make that one. Eighteen men climbed up it on the night when the roof fell, nine and nine. They went home to the left and to the right and told nobody, for how would that have sounded? Two are still below. A slip of paper is stuck in the knot. \"He says that I am to go first. I will be dead before I owe him that. Kindly tell him it is HIS turn.\" And on the back, in another hand: \"The same.\"",
+    "one": "Undo the knot, and let down one rope to each",
+    "other": "Tie it tighter, and ring for the two of them at once"
+   },
+   "ends": {
+    "one": {
+     "title": "Neither was first",
+     "stays": "coil",
+     "text": "It is an hour's work. They had meant it to hold. The red goes down to the left and the green to the right, and for a while nothing stirs, since each of them is listening for whether the other has begun. Then the two ropes tighten in the same breath. Two bonnets come over the edge, and two beards under them, grey, and both stand on the grass on the same beat as if they had drilled it. Neither looks across. \"Well,\" says the one to the air, \"I owe nobody.\" \"Nor I,\" says the other. So they go off to the left and to the right. At the bend they both look round. Both of them are very angry about that.",
+     "win": {
+      "item": "knot_of_two_clans",
+      "count": 1,
+      "boon": "safe_passage",
+      "boon_days": 8
+     },
+     "after": "On each of the two stakes hangs a plaid, folded as one folds it for a guest. The stones lie between them still, and now and then somebody has moved one.",
+     "heard": "My grandfather came home! From the *mine!* He's had his broth and he's had his chair, and he's asked three times, not that he minds, whether the other old fool got in dry. And their girl was at our well this morning. Asking the same, not that he minds."
+    },
+    "other": {
+     "title": "Two, riding",
+     "stays": "lamp",
+     "text": "You let it down as it is, and ring two, and then two again, so that they will understand it. There is a silence of the kind that is full of bad words. \"He has sharp elbows,\" one of them calls up. \"He has not washed,\" calls the other. Then the rope goes tight, and it is heavier than any load of coal, and it quarrels. It quarrels the whole way up. Over the edge come two old men, tied back to back, each with his arms folded. It has begun to rain. The one house is a mile off and the other is four. They stand and consider that. \"You'll need to come in, then,\" says the one at last, as if he were pulling out a tooth, \"till it stops.\" In that glen it does not stop until April.",
+     "win": {
+      "item": "after_you_note",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 8
+     },
+     "after": "From stake to stake beside the shaft hangs one rope of two plaids, and children swing on it. The stones have been carried off. They are in the wall of a house, on the side where the wind comes from.",
+     "heard": "There's one of *theirs* in our kitchen. Since the rain started. He sits with his back to my grandfather's back, for the warmth, and neither's said a word to the other. But they were humming, last night. The same thing! And when I came in they stopped."
+    }
+   },
+   "as": 0,
+   "work": "echo",
+   "orders": [
+    2,
+    4,
+    3,
+    1,
+    5
+   ],
+   "add": 0,
+   "answer_s": 2.2,
+   "lies": "stakes",
+   "brings": "plaids",
+   "said": "People say that two clans dug into that hill, one from either side, and hated each other through the middle of it. Then the roof came down. Somebody still rings from below, and each clan is quite sure that it must be for the other to answer."
+  },
+  "fenfolk": {
+   "words": {
+    "take": "Take the handle, and wait for the stroke",
+    "again": "Take the handle again",
+    "read": "Read the tarred board",
+    "look": "Look at what is in the net",
+    "up": "One turn of the handle",
+    "play": "Roll up your sleeves",
+    "met_title": "Full",
+    "met_text": "It is a wet hole with a curb, and the town has used it for forty years. Nobody would say for what. By the windlass stands a trestle under sacking. The shaft stands full of water, and that has to be respected, for water pulls back. So they haul here as they work a pump. The bell gives one stroke, and you give one turn, and then you wait for the next. Two turns to one stroke, and the chain jumps. No turn at all, and the water has it again. You take hold. It is not a man, and it is not ore. It clatters.",
+    "board_title": "In white letters",
+    "board_text": "ONE STROKE, ONE TURN.\nNOT TWO. THE WATER NOTICES.\nNOT NONE. IT NOTICES THAT AS WELL.\nEIGHT TURNS AND IT IS UP.\n\nIN USE ONLY AFTER DARK. KINDLY DO NOT GREET ONE ANOTHER AT THE SHAFT.",
+    "go": "You stand with both hands on the handle. At every stroke of the bell one turn. No more, and no less.",
+    "go_on": "Both hands on the handle again. Wait for the stroke.",
+    "stroke": "Clang: one turn.",
+    "did_up": "The chain comes in, dripping.",
+    "nothing_due": "Not before the stroke. The water is still pulling.",
+    "wrong": "That was a second turn on the one stroke. The chain jumps off its teeth, and something sets off downwards with a great clatter, and gets two turns deep. One stroke, one turn.",
+    "wrong_rule": "It has slid back again. Let your hands lie still, and look at the bell. It swings: turn, once. And then nothing whatever, until it swings again.",
+    "late": "There was a stroke, and you let it go by. The water takes back two turns, without any fuss.",
+    "left": "You have let go of it. The chain runs out at its leisure, and far below something says *glop*.",
+    "arrives": "There is a gush of brown water, and then a net comes over the edge, and it is packed to bursting.",
+    "up_title": "Not ours",
+    "up_text": "A cradle. A wooden leg. A jug with \"To the best of wives\" on it. A ring that has not been worn for long. The chandler's other set of books. Everything that one could not keep in the house, and could not sell, because people would have asked. They had carried it up here by night and let it go, and gone home with a lighter step. And somebody down there had scrubbed it all. There is a new rocker on the cradle. Each piece has a tag of reed on it, with a name, and not one of the names is wrong. On the last tag it says: \"I have no more room.\"",
+    "one": "Lay it out on the trestle, and go and look the other way",
+    "other": "Stow it in a chest with a good lid, and pay a copper"
+   },
+   "ends": {
+    "one": {
+     "title": "Nobody saw anybody",
+     "stays": "coil",
+     "text": "You sit down on the dike with your back to it and count herons. Behind you there are clogs, and they stop, and after a time they go away again, somewhat faster. Then others. Somebody blows his nose. Once two of them must have come at the same moment, for you hear a man say, \"I only happened to be passing,\" and a woman say, \"So did I,\" and then for a while nobody says anything, and then they seem to be carrying something between them. It sounds like a cradle. In the morning there are tracks, and one can see by them that the wooden leg has walked. By noon there are things on the trestle again. They have been brought back, by daylight, and this time people have put their own names on.",
+     "win": {
+      "item": "reed_tag",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 8
+     },
+     "after": "On the trestle beside the shaft stand a cradle, a jug and a wooden leg, out in the open, for whoever has need of one. Every tag says the same: \"With thanks.\"",
+     "heard": "No, that jug has always stood there. Always! On the shelf, in front. My wife found it behind, well, behind something. She says it pours very well for a thing that has been lying about for eleven years in a cupboard."
+    },
+    "other": {
+     "title": "More room",
+     "stays": "down",
+     "text": "You have nailed up worse things. The chest holds all of it, with the leg laid crosswise. You let it down, and the water shuts over it, and that is that. Then the handle gives a pull in your hand, twice, quite politely, and there comes up a saucer, and on it lies your copper. It has been polished. There is a tag to it. \"No, no. It was only that I did not know whether anybody would *want* them.\" You read it several times. In the end you take your own small parcel out of the bottom of your pack, the one that you have been carrying since the spring, and put it on the saucer. And one does go home more lightly.",
+     "win": {
+      "item": "polished_copper",
+      "count": 1,
+      "boon": "small_wish",
+      "boon_days": 8
+     },
+     "after": "A chest with a stone on its lid stands on the trestle by the shaft, and a saucer beside it. The bell rings once in a while, after dark: one stroke. It means that there is room.",
+     "heard": "I don't know what you mean. I've never been up there. But if one *were* to go, one would find it's been tidied, so I hear. And that somebody has put out a mat. For one's feet! I did think that was nice."
+    }
+   },
+   "as": 0,
+   "work": "beat",
+   "turns": 8,
+   "beat_s": 2.6,
+   "slip": 2,
+   "lies": "trestle",
+   "brings": "net",
+   "said": "People say that there is nothing down that old shaft. They say it rather fast. The bell rings all the same, and it does not ring like somebody who wants to get out. It rings like a maid who would like to know where she is to put it all."
+  },
+  "imperial": {
+   "words": {
+    "take": "Step up to the public scale",
+    "again": "Step up to the scale again",
+    "read": "Read the regulation",
+    "look": "Inspect what has come up",
+    "big": "Put in a large stone",
+    "small": "Put in a small stone",
+    "play": "Roll up the sleeves of a citizen",
+    "met_title": "By weight",
+    "met_text": "The Empire does not haul. It weighs. On one end of the rope, down in the dark, hangs the load; on the other, up here, hangs a basket, and beside it lie two heaps of stones, large and small, all of them tested. One puts in stones until the two are level, and then it rises by a stage, of itself, in an orderly manner. There are three stages. One pebble too many and the basket tips out everything, which is a waste of public stone. On a step stand the official weights, in bronze, from the talent down to the ounce, and each is stamped ACCURATE. There is a tablet with the regulation. It is the shortest one that you have seen in this country.",
+    "board_title": "Regulation nine, of shafts",
+    "board_text": "Item. Stones are added singly until the load hangs LEVEL.\nItem. Large stones while much is lacking. Small stones when little is lacking.\nItem. Whoever exceeds the weight begins the stage again.\nItem. Stages, three.\nItem. Persons are not to be raised by this apparatus. Ore is.",
+    "go": "The basket swings out to you, empty. Large stones first. When little is lacking, small ones.",
+    "go_on": "The basket hangs there again. The stages that have been passed remain passed: that is the advantage of having offices.",
+    "far": "It sinks by a hand. A good deal is lacking still: that would be large stones.",
+    "near": "It hangs nearly level. Only a little is lacking now: small ones.",
+    "did_up": "Level! The load comes up by one stage, and somewhere a catch drops. The basket is turned out, and you begin with the next.",
+    "nothing_due": "One moment. The apparatus is not ready for you.",
+    "wrong": "Exceeded. The basket tips, and all the stones are on your feet. This stage from the beginning: large while much is lacking, small at the last.",
+    "wrong_rule": "Exceeded once more. Listen to what the rope tells you after every stone. Much is lacking: a large one. Little is lacking: a small one, and then perhaps another.",
+    "left": "You have left a public scale unattended. The stones are turned out behind you.",
+    "arrives": "The third catch drops. What is at the top stays at the top: it has been approved.",
+    "up_title": "To the ounce",
+    "up_text": "There sits a man of silver ore. He has been dug out of the rock in one piece, sitting, with his hands on his knees, as one sits in a waiting room. He has even got sandals on, for they had weighed the debtor in sandals. The tablet with the sentence lies by him. \"Aulus, to remain below until he has raised his own weight. On admission: one talent, eleven pounds.\" He had it finished in the third year. But every time he rang they weighed it, and every time a little was lacking. You take the great bronze weight off its step to see. It is a good deal lighter than it looks, and it rattles. Somebody in the office had hollowed it out, and had sold the middle.",
+    "one": "Stamp the tablet: PAID IN FULL",
+    "other": "Write to him that the weight was false"
+   },
+   "ends": {
+    "one": {
+     "title": "With sandals",
+     "stays": "coil",
+     "text": "The stamp lies in its box, and it is still quite sharp. You press it in hard. The tablet goes down; and after a time a man comes up by the ladder, old and thin and very upright, and holds it before him in both hands like a lamp. He does not look at the sky, or at the hills. He looks for somebody to whom he could show it. So you take it from him, and read it, with all its clauses, and say: \"That appears to be in order.\" He shuts his eyes for a moment. \"Thank you,\" says Aulus. \"I have always wanted to hear that.\" Then he sets a wreath on the man of ore, turns its face to the road, and goes home, keeping to the right.",
+     "win": {
+      "item": "paid_in_full",
+      "count": 1,
+      "boon": "safe_passage",
+      "boon_days": 8
+     },
+     "after": "On the step with the weights sits a man of silver ore with a wreath on his head. He looks toward the road, and nobody has stolen so much as a toe of him. It is not the sort of thing that one steals.",
+     "heard": "He walked into the office, at the second hour, and put a stamped tablet on the desk, and asked for his *cloak*. They had taken it from him on admission. And they had it! In a box, with a number! It's in holes. He goes about in it like a consul."
+    },
+    "other": {
+     "title": "Item, damages",
+     "stays": "lamp",
+     "text": "You write it as it is: he has owed nothing for thirty-seven years. The tablet goes down. There is silence, and then a pick is laid aside, and then there is a scratching that you cannot explain at first. It goes on for the whole night. Aulus is writing. In the morning the bell rings once, and up come tablets, thirteen of them, numbered, in a clean hand. \"To the Office of Mines. Item, thirty-seven years at a miner's wage. Item, interest. Item, one weight, false. Item, an apology, in the nominative.\" On the last one is a line for you. \"Kindly say that I shall wait for the answer down here. I have got used to the desk.\"",
+     "win": {
+      "item": "thirteenth_tablet",
+      "count": 1,
+      "boon": "clear_head",
+      "boon_days": 8
+     },
+     "after": "The great weight lies open on the step, in two halves, for anybody to look into. Beside it stands a stack of tablets, and it grows. There is a lamp at the shaft, by order of the court, so that he can see to write.",
+     "heard": "They've *answered* him. The apology went down yesterday, and it came up again at noon with a mistake marked in it. In red! My cousin is a clerk there. She says that there has never been such order in that office, and that they're all terribly afraid of the bell."
+    }
+   },
+   "as": 0,
+   "work": "weigh",
+   "orders": [
+    4,
+    7,
+    5
+   ],
+   "big_w": 3,
+   "small_w": 1,
+   "slip": 0,
+   "lies": "weights",
+   "brings": "ore_man",
+   "said": "People say that a man was sent down there over a debt, until he had dug his own weight in silver. That is forty years ago. The mine has been shut by decree since then, and the bell rings every morning at the second hour, when the office opens."
+  }
+ },
+ "counts": [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve"
+ ]
 }
