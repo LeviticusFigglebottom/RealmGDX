@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
+**test_talk_stays on e5fec8f36: one row red of all, ST5 'her back to him when he speaks to her'** (she needs 0.70 and 0.73 s to come round). The hour in the hall with the lens, the blows, and ST6 are green. All lines stand whole below.
+
 ## Lines asked for
 
 `test_talk_stays`, every line:
