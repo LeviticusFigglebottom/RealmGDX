@@ -34,10 +34,10 @@ func ready() -> void:
 				var k := c.cz + roundi(sin(a) * 5.6)
 				c.fill("straw", x, c.gy - 1, k, x, c.gy + q % 3, k))
 	var s := stick()
-	thing("stick", s, yaw, Vector2(0.3, 0.3), 2.0, func(c: PoiCanvas) -> void:
-		c.fill("timber", c.cx, c.gy - 2, c.cz, c.cx, c.gy + 14, c.cz))
-	thing("thread", s + Vector3(0.0, 1.6, 0.0), 0.0, Vector2(1.0, 0.2), 0.4, func(c: PoiCanvas) -> void:
-		c.fill("cloth", c.cx, c.gy, c.cz, c.cx + 7, c.gy, c.cz))
+	carved("stick", s, yaw, Vector2(0.4, 0.4), 1.9, func(c: PoiCanvas) -> void:
+		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_stick}))
+	carved("thread", s + TIP, 0.0, Vector2(0.9, 0.3), 0.5, func(c: PoiCanvas) -> void:
+		PoiFine.put(c, "ribbon", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_ribbon}))
 	if ended() == 1:
 		_draw_kept()
 	elif ended() == 2:
@@ -54,8 +54,30 @@ func bed(i: int) -> Vector3:
 	return at(-side * 7.4, 4.6)
 
 
+## At the edge of the trodden way, a step aside of it.
 func stick() -> Vector3:
-	return at(side * 0.8, 8.4)
+	return at(side * STICK_X, 8.4)
+
+
+const STICK_X := 2.5
+const TIP := Vector3(0.05, 1.52, 0.02)     # where the ribbon is tied
+
+
+## A peeled hazel wand, a little crooked: a thumb thick at the ground, a finger at its tip, the stub of a twig left on.
+static func _draw_stick(f: PoiFine, _more: Dictionary) -> void:
+	var line: Array[Vector3] = [Vector3(0.0, -0.3, 0.0), Vector3(0.035, 0.42, 0.01), Vector3(-0.012, 0.9, 0.035), Vector3(0.03, 1.3, 0.0), TIP + Vector3(0.0, 0.1, 0.0)]
+	for i in line.size() - 1:
+		var k := float(i) / float(line.size() - 1)
+		f.pole(line[i], line[i + 1], lerpf(0.021, 0.011, k), lerpf(0.021, 0.011, k + 0.25), "bone", 0.96 if i % 2 == 0 else 1.03, 7)
+	f.pole(line[2], line[2] + Vector3(0.05, 0.09, -0.02), 0.008, 0.005, "bone", 0.9, 5)
+	f.pole(TIP - Vector3(0.0, 0.016, 0.0), TIP + Vector3(0.0, 0.016, 0.0), 0.017, 0.017, "cloth", 1.0, 7)      # the knot
+
+
+## A ribbon as long as an arm, two fingers wide, with a wave in it; `_blow` turns it, and lets it hang.
+static func _draw_ribbon(f: PoiFine, _more: Dictionary) -> void:
+	for tail: Array in [[0.74, 0.0, 0.03], [0.5, -0.05, -0.035]]:
+		f.cloth(12, 2, func(u: float, v: float) -> Vector3: return Vector3(0.01 + u * float(tail[0]), float(tail[1]) * u + (0.5 - v) * 0.045, sin(u * 8.0 + float(tail[2]) * 40.0) * 0.045 * u + float(tail[2]) * u),
+			func(_u: float, _v: float) -> String: return "cloth")
 
 
 func drink() -> Vector3:
@@ -247,7 +269,8 @@ func _blow(dt: float) -> void:
 	var mps := float(w["mps"])
 	var calm := mps < rule("calm_mps")
 	_thread = lerp_angle(_thread, atan2(-to.y, to.x), minf(dt * 2.0, 1.0))
-	t.rotation = Vector3(0.0, _thread + (0.0 if calm else 0.14 * sin(time * (2.0 + 0.5 * mps))), -1.4 if calm else 0.1 * sin(time * 3.1) - 0.15)
+	var lift := clampf((mps - rule("calm_mps")) / 4.0, 0.0, 1.0)      # a breath lifts it a little, a wind lays it straight
+	t.rotation = Vector3(0.0, _thread + (0.03 * sin(time * 0.9) if calm else 0.14 * sin(time * (2.0 + 0.5 * mps))), -1.45 if calm else lerpf(-0.95, -0.08, lift) + 0.1 * sin(time * 3.1))
 
 
 ## Which bed was his is reckoned from the nearest to where he lay; a load knows it by its number.

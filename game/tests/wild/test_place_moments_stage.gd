@@ -273,6 +273,8 @@ func _mouth(kind: String, key: int) -> void:
 	if shows:
 		_piece = MeshInstance3D.new()
 		(_piece as MeshInstance3D).mesh = SiteMouths.prefab(piece)["mesh"]
+		for si in (_piece as MeshInstance3D).mesh.get_surface_count():
+			(_piece as MeshInstance3D).set_surface_override_material(si, pl.bodies._mats()[0])
 		lv.add_child(_piece)
 		_piece.rotation.y = atan2(out.x, out.y)
 
@@ -364,6 +366,8 @@ func _run() -> void:
 	_gate("PS6", pl.moments.empty.is_empty(), "everything set down is drawn", str(pl.moments.empty))
 	pl.moments.shape(pl.moments.live.values()[0], "nothing", Vector2.ONE, 1.0, func(c: PoiCanvas) -> void: c.blob("stone", Vector3.ZERO, Vector3(0.5, 0.5, 0.5)), false).free()
 	_gate("PS6p", pl.moments.empty.size() > 0 and pl.moments.empty[-1].ends_with("nothing"), "planted: a thing drawn in metres, outside its canvas, is caught")
+	if pl.moments.built.has("p1"):                            # (a mouth has no body of the contract to wait for: one that has is set down)
+		await _set_up("tor", 0, 101)
 	pl.moments._stood.clear()
 	var at_once: bool = pl.moments._is_solid("p1")
 	for i in 3:

@@ -1028,7 +1028,13 @@
   "saucer_scale": {"name": "Fish scale as large as a saucer", "desc": "Green as a bottle. There is no water within nineteen days that it could have come from."},
   "under_cheese": {"name": "Small cheese from underneath", "desc": "The holes are on the outside. It keeps for ever, because nobody knows which way up to put it."},
   "vent_button": {"name": "Button that has been to the bottom", "desc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back."},
-  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."}
+  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."},
+  "bitten_counter": {"name": "Amber counter with a tooth mark", "desc": "From the year of the great snow, when he had nearly won."},
+  "bone_king": {"name": "King of walrus bone", "desc": "Worn smooth at the head by a thumb, over nine hundred years of thinking about the opening."},
+  "game_box_key": {"name": "Small key to a games box", "desc": "The box is in the barrow, and will be wanted there."},
+  "losers_ring": {"name": "Loser's ring", "desc": "One got it for losing, so that one came back. It has never been given away before."},
+  "rush_crown": {"name": "Crown of rushes", "desc": "Still green. Her country goes as far as the brook."},
+  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."}
  },
  "instance_grammar": {
   "victim_belongings": [

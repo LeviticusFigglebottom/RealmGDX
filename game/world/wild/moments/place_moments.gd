@@ -163,6 +163,8 @@ func tick(p_lv: Node, dt: float) -> void:
 		var m: PlaceMoment = live[id]
 		m.time += dt
 		_greet(m, at)
+		if not m._to_pale.is_empty():
+			m._make_pale()
 		m.near(dt, at)
 		if not m._herds.is_empty() and pl.bodies.visuals:
 			_draw_herds(m, dt, at)
@@ -574,24 +576,29 @@ func colour(m: PlaceMoment, role: String) -> Color:
 	return (c.lights[0] as Dictionary)["color"]
 
 
-func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Callable, solid: bool) -> Node3D:
+func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Callable, solid: bool, carved := false) -> Node3D:
 	var n := Node3D.new()
 	n.name = name
 	var shown: bool = pl.bodies.visuals
 	if not shown and not solid and not prove:
 		return n
 	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int(row_of(m.id)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
+	if carved:
+		PoiGem.open(c)
 	draw.call(c)
 	c.clear_border()
 	if prove:
-		var some := not c.plants.is_empty()
+		var some := not c.plants.is_empty() or carved and not (c.get_meta(PoiGem.META) as Array).is_empty()
 		for b: int in c.vol.get_data():
 			if b != 0:
 				some = true
 				break
 		if not some:
 			empty.append("%s: %s" % [m.kind, name])
-	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
+	var cut := PoiGem.lay(c, c.vol.get_data(), shown) if carved else {}
+	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid, PoiBody._with(c, cut["data"]) if not cut.is_empty() else null)
+	if not cut.is_empty():
+		PoiBody._add(made, cut, shown, solid)
 	if shown:
 		var mats: Array = pl.bodies._mats()
 		PoiBodyStand._meshes(n, made, mats[0], mats[1], seen_m(m.doc))
@@ -613,8 +620,8 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 
 
 ## The one form of a `many`: a MultiMesh of `n`, an empty one without a display.
-func shape_many(m: PlaceMoment, name: String, n: int, half_m: Vector2, high: float, draw: Callable) -> Node3D:
-	var one := shape(m, name, half_m, high, draw, false)
+func shape_many(m: PlaceMoment, name: String, n: int, half_m: Vector2, high: float, draw: Callable, carved := false) -> Node3D:
+	var one := shape(m, name, half_m, high, draw, false, carved)
 	var near := one.get_node_or_null(^"Near") as MeshInstance3D
 	var out := MultiMeshInstance3D.new()
 	out.name = name

@@ -864,7 +864,13 @@
   "saucer_scale": "a fish scale as large as a saucer",
   "under_cheese": "a small cheese from underneath",
   "vent_button": "a button that has been to the bottom",
-  "warm_scale": "a scale the colour of an ember"
+  "warm_scale": "a scale the colour of an ember",
+  "bitten_counter": "an amber counter with a tooth mark",
+  "bone_king": "a king of walrus bone",
+  "game_box_key": "a small key to a games box",
+  "losers_ring": "a loser's ring",
+  "rush_crown": "a crown of rushes",
+  "warm_knucklebone": "a warm knucklebone"
  },
  "templates": {
   "shrine": {
