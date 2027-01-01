@@ -24,6 +24,8 @@ test_n_evening_e2e: green on eb1142ca.
 
 **03:30 UTC, FOR THE LEAD, the crag's measurement is done: the build need not wait for it.** The same probe with him on open ground, 5 m from the middle of the camp: on eb1142ca he is down within 600 frames (8 blows), on fab4e31a within 600 frames too (7 blows). **The three outlaws strike as they did; nothing of this build has made them tame.** What makes test_n_family_e2e red is only the thing in the middle of the camp he is put on. Cure, one line in `_gate_death`: `_stand(lv, camp + Vector3(5.0, 0, -5.0))`. The safe place itself is old (base has it) and can wait.
 
+**03:55 UTC, proved: test_n_family_e2e is green whole on T's 7250ded8 with that one line changed** (row on_open_ground): `_stand(lv, camp + Vector3(5.0, 0, -5.0))` in `_gate_death`. He falls, the heir takes up the road, the tax, the notice and the save follow. T may take the line as it stands; it holds with CREATURES' cure (crag-p4) and without it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_evening_e2e | eb1142ca | pass | 492 | 5.7 | 0 |
