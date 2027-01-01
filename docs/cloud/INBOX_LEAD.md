@@ -1738,3 +1738,7 @@ Played three times, from the page to the word in the town. The texts are good, t
 
 ### T, 1 January, 04:26 UTC: FIN3 is green
 test_sk_finesse FIN3 here, with the mare's cure: mounted by the key, 33 m ridden. The neighbours are with the runners; then READY. The talk box and F5 over the cards: 227f754bfa is named to Z.
+
+### T, 1 January, 04:30 UTC: n_tavern is green, whole
+`test_n_tavern_e2e` ends with 0 red here on `cloud-t-as-player-p4`. TV05 was red in the run before it: the second evening's card came up empty as he pressed; the test asks again now, and this time it needed no second try, so what emptied it then is not shown. With n_time and struck_people that is all you waited for from T, but the mare.
+**The mare:** FIN3 and FIN4 are green; FIN9 behind them (the whistle from 232 m, she does not arrive in 60 s) was red in my run. I look whether that is the cure, the place, or chance, before I write READY.
