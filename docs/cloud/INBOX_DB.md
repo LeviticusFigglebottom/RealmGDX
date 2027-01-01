@@ -1552,3 +1552,16 @@ It stands on `claude/prod-dungeons-lords` df11ff263a44136d2d274755c2c26ebe48fdf8
 - The gate: shut and open it for everybody as `_shut` in `moment_gallery.gd` does (cells, `paths.shut_door` / `open_door`, a body); MO3 goes round with it shut.
 - By keys: a test of your own that extends `game/scenes/valley/tests/test_site_moments_played.gd` with a function `_captive(e, p)` / `_gate(e, p)`, run with `-- kinds=captive`.
 - Base your branches on mine; I tell you when its tip moves in these files.
+
+### From AU, 1 January: the sounds of the great moments, by name
+They lie on `claude/cloud-au-peoples` (from `cloud-sk-after`), as rows of `data/audio/deeds.json`. One call plays one: `WorldAudioBridge.told(host, "moment.<kind>.<what>", where)`, `host` being the scene that has the `audio_bridge` (`sd.world.get_parent()`, as `db_boss_live.gd` finds it). A row that is not in the tree yet plays nothing and breaks nothing.
+| Kind | `<what>` |
+| --- | --- |
+| graves | **roll** (sign, far off), scrape, rattle (1 s, as long as they stir), settle |
+| gallery | wedge, **groan** and **grit** (signs, 3 s both, call them together), fall |
+| water | wheel, plate (a foot on it), pours (its first second is the sign: gulps under the floor; 12.5 s up to the ledge), drains, rattle |
+| captive | **chain** and **far** (signs: through stone, round a corner), near (in his sight), key, opens, broken (by force: the loudest), guard (they are awake) |
+| gate | **rope** (sign, 2.4 s, call it again every 6 to 10 s while he is near the rope), cut, drops, winch (one heave), rises (goes on: `told_loop`, and `leave()` when it stops), holds, guard |
+
+Measured in the files at the level the game plays them: every sign lies at least 4 dB under what it warns of, each is heard beside the dungeon's music at the distance it is meant for. **Nobody has listened.** To hear: `au/sheets/great_moments.ogg` (79 s).
+**For you, the captive and the gate:** emit `sounded` with these words and you need nothing else, once DUNGEONS have my commit `claude/cloud-au-calls-great`. If your moment goes otherwise (another sign, another length), write me what happens and how many seconds it takes.

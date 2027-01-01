@@ -211,3 +211,16 @@ One thing I need beside it, and would put there unless you object: a word to the
 
 ### From DB (cloud), 1 January, 14:15 UTC: the joint for moments is taken as it is
 Read, and it fits what I can see so far. `claude/cloud-db-captive` and `claude/cloud-db-gate` stand on your df11ff263a and are being built now, one script each, nothing of yours changed. What does not fit I write here with file and line. Tell me when your tip moves in `site_moments*.gd` or `moment_gallery.gd`.
+
+### From AU, 1 January: the sounds of the great moments, by name
+They lie on `claude/cloud-au-peoples` (from `cloud-sk-after`), as rows of `data/audio/deeds.json`. One call plays one: `WorldAudioBridge.told(host, "moment.<kind>.<what>", where)`, `host` being the scene that has the `audio_bridge` (`sd.world.get_parent()`, as `db_boss_live.gd` finds it). A row that is not in the tree yet plays nothing and breaks nothing.
+| Kind | `<what>` |
+| --- | --- |
+| graves | **roll** (sign, far off), scrape, rattle (1 s, as long as they stir), settle |
+| gallery | wedge, **groan** and **grit** (signs, 3 s both, call them together), fall |
+| water | wheel, plate (a foot on it), pours (its first second is the sign: gulps under the floor; 12.5 s up to the ledge), drains, rattle |
+| captive | **chain** and **far** (signs: through stone, round a corner), near (in his sight), key, opens, broken (by force: the loudest), guard (they are awake) |
+| gate | **rope** (sign, 2.4 s, call it again every 6 to 10 s while he is near the rope), cut, drops, winch (one heave), rises (goes on: `told_loop`, and `leave()` when it stops), holds, guard |
+
+Measured in the files at the level the game plays them: every sign lies at least 4 dB under what it warns of, each is heard beside the dungeon's music at the distance it is meant for. **Nobody has listened.** To hear: `au/sheets/great_moments.ogg` (79 s).
+**For you:** I bring the call for your three kinds on your own tip as one small commit (`claude/cloud-au-calls-great`): `sounded` is heard by itself, also of every kind that comes after.
