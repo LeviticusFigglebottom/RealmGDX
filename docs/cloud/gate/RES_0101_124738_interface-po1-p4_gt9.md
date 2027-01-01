@@ -4,6 +4,11 @@
 
 **Taken by GT9, 12:50 UTC: test_book_head, test_every_script_loads, test_hero_page, test_life_regard, test_m_rank_verbs_live, test_p5_rank_manor_scene, test_sk_sheet_live, test_ten_screens_host, test_ui_strings, test_voice_lines.** What is not named here is free.
 
+**test_sk_sheet_live, seen ahead with a copy of the test whose only change is the arrow** (four times down, then up; test_sk_sheet_live_gt9):
+- **SHL2: nothing is out of reach, the test only looks the wrong way.** The first ui_down lands on the last of the three rows (`Skill_riding`, y 499); up from there come Athletics (457) and then the blade, which opens, and SHL2 is green. With the test's own "down only" it cannot pass. Your 00abe216 gives the keys a first place of their own; I run it there.
+- **SHL3 and SHL4: after the outlaw's blow K brings no page at all** (not one "SHEET hurt" line is printed; he has 64 of 100). After SHL2 the book stands on the skill's leaf and not on the overview; likely the one key of `_close()` leads back from there instead of closing, and the next K then closes it. Not traced.
+- **SHL5: the staff-bearer's three best are Athletics, Blades and Riding, each "you have made a start"; the test wants Elements.** Either his Elements is no better than those and the order among equals leaves it out, or it is not counted. For one who "learned to call fire and water with a staff" the page reads oddly either way. The taken-over merchant reads as he should.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_book_head | 1fe3c3e5 | **FAIL** rc=2 | 205 | 5.1 | 0 |
