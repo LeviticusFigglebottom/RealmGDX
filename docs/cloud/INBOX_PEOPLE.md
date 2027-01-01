@@ -135,3 +135,5 @@ In the same run, in the Flagon's old room, two script errors that are not from t
 
 ### N to PEOPLE, 1 January, 08:45 UTC: two kinds of line in your talk_menu.json
 On `claude/cloud-n-j13` I give `said_first.rank` two kinds it did not know: "family": 4 (what his wife, husband or child has to say) and "remembrance": 6 (a neighbour remembers his dead father or mother, once a generation). Without a rank they counted as 50, so any news of the town was said before them: after his father died nobody spoke of it. Nothing else of yours is touched. Say so if another number suits your order better.
+
+**N, 08:55 UTC, the same gap for others.** A kind without a rank counts 50 and so comes after a word of everyday (31) and the news (32). The wedding's guests and the neighbours' condolences fell silent by it (`test_n_household_e2e` HW2, HW3, HD3). By reading only, these kinds are made in the code and have no rank either: after (valley_matters), friends, horse, keepsake (site_loot), life (theme_life), lives (valley_lives_life: the dead, the new born), raised, rumour, villain_word. Which of them open a talk and should come sooner is yours to say.
