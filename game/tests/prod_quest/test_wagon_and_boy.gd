@@ -137,6 +137,25 @@ func _run() -> void:
 			_ok(not in_way.is_empty(), "WB5 somebody keeps the way between his door and the way out", [back, best.occupants.map(func(x: Dictionary) -> Array: return [x.get("kind", "?"), x.room_id, x.alive, x.get("db_seated", false)])])
 			if in_way.is_empty():
 				rec.room_id = back[0] if not back.is_empty() else "none"      # (the row below is about his answer, not about the barrow's people)
+			# WB9: behind his shut door he is seen while he speaks, on his own side of it
+			var vt := ValleyTalk.of(v)
+			var ear: Vector3 = door.call(&"outside")
+			var seen_face: Array = []
+			for plant: bool in [false, true]:
+				ValleyTalk.planted_door_only = plant
+				v.world.teleport_player(v.player_actor, ear + Vector3(0.0, 0.1, 0.0))
+				await _frames(40)
+				vt.talk_to_placed(ValleyWilkin.KEY)
+				await _frames(40)
+				var at9: Vector3 = vt.shot.get("at", Vector3.INF)
+				var mid := (ear + boy.root.global_position) * 0.5
+				var his := boy.root.global_position - mid
+				seen_face.append([vt.is_open(), at9 != Vector3.INF and (at9 - mid).dot(his) > 0.0, int(vt.shot.get("hidden", 7))])
+				vt.close()
+				await _frames(10)
+			ValleyTalk.planted_door_only = false
+			_ok(seen_face[0] == [true, true, 0], "WB9 behind his shut door his face is seen while he speaks", seen_face)
+			_ok(seen_face[1][0] and not seen_face[1][1], "WB9 P: nobody in the picture is found", seen_face)
 			var held := not boy.way_clear(v)
 			for r2: Dictionary in best.occupants:
 				r2.alive = false

@@ -946,9 +946,11 @@ func _speaker() -> Dictionary:
 	var put := scenes().placed(player_slot, talking_key) if talking < 0 and scenes() != null else {}
 	if not put.is_empty():
 		rig = put["rig"]
-		if rig == null or bool((put["opts"] as Dictionary).get("through_door", false)):
+		# One who speaks through a shut door is seen on his own side of it: the picture shows who speaks, as at every talk.
+		var shut_in := bool((put["opts"] as Dictionary).get("through_door", false))
+		if rig == null or shut_in and (planted_door_only or not rig.is_visible_in_tree()):
 			return {}
-		feet = (put["body"] as Node3D).global_position
+		feet = rig.global_position if shut_in else (put["body"] as Node3D).global_position
 		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
 	elif talking_key == ValleyMounts.MASTER_KEY:
 		rig = _mounts().master_rig as VoxelRig if _mounts() != null else null
@@ -1029,6 +1031,7 @@ static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
 
 
 const GIVES_WAY := ["matters", "habits"]      # who holds a resident only to say something (ValleyMatters, ValleyHabits), and lets go of itself when he is taken
+static var planted_door_only := false        # tests only: who speaks through a door is not seen
 static var planted_no_way := false            # tests only: a quarrel goes on in the middle of his talk
 
 
