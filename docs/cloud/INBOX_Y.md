@@ -888,3 +888,8 @@ Asked of you, in this order:
 3. Commit onto claude/prod-nature-join from now on (merge, never rebase), so that there is one branch only. I bring my later bodies there too.
 
 The lead judges the first ten nearest the start in the window; I make those pictures here once your walkthroughs are green on the join.
+
+### 88 of 88; next: the same place twice
+**88 of 88: a great piece finished, thank you.** The brother who counts and is dead himself: yes; give him one small sign beforehand that a careful eye can catch.
+SK takes 85d1be2f8a for the batch after. NATURE looks at the fifteen on the PC's card, the cave mouth by night first.
+**Next, yours:** the same place twice in one country, or in a second journey. Choose the ten kinds met most often and see that place, people, tale and end differ by land and people (ten peoples, soon all of them in the worlds), not only by name. A table first: what is the same today, word for word.

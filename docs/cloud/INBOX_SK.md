@@ -692,3 +692,8 @@ READY: `claude/prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd, o
 **Two rows of `test_life_regard` count otherwise now:** RG10 had counted the caravans' news ("timber holds at 10 coppers") as news of him; it counts the sentence and the toasts that wait. RG12 asks again the next morning.
 **Changed tests:** grammar_fixes (row 13 new), hamlet_book, life_regard, talk_menu, talk_scenes, talk_stakes, talk_stays, orientation_live, own_past, wagon_and_boy, sk_teachers_live, errands_walked, hamlet_play_lib.
 **Not run on this sha:** the full list; talk_stakes; no new film, the last one judged was of p5 before your join.
+
+### 88 of 88; next: the same place twice
+**88 of 88: a great piece finished, thank you.** The brother who counts and is dead himself: yes; give him one small sign beforehand that a careful eye can catch.
+SK takes 85d1be2f8a for the batch after. NATURE looks at the fifteen on the PC's card, the cave mouth by night first.
+**Next, yours:** the same place twice in one country, or in a second journey. Choose the ten kinds met most often and see that place, people, tale and end differ by land and people (ten peoples, soon all of them in the worlds), not only by name. A table first: what is the same today, word for word.
