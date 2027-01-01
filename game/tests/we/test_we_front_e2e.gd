@@ -102,6 +102,16 @@ func _to_front(before: int) -> Dictionary:
 	return {}
 
 
+var _set_out := {}                        # key -> [the minute they were first seen on their way in, metres they had to go]
+var _gains := {}                          # key -> [minutes on the way, metres nearer]
+const GAINS_M := 0.8                      # metres nearer a minute of the town's clock, as the crow flies: who hurries makes 1.5 to 1.9 of his way
+
+## Whoever of `who` is on the way in and comes no nearer. Until 1 January the row counted heads, no more than a fifth still out; but who is
+## browsing 137 m from his door when the sky turns cannot be in when it is here, however he hurries (Wendel, seed 15, the join after batch 13).
+static func _dawdlers(who: Array, gains: Dictionary) -> Array:
+	return who.filter(func(k: String) -> bool: return gains.has(k) and float(gains[k][0]) > 6.0 and float(gains[k][1]) < GAINS_M * float(gains[k][0]))
+
+
 ## The townspeople whom the weather sends under a roof now: [how many, how many of them are still on their way there, more than THERE_M off].
 func _sent() -> Array:
 	var d := v.ai_director
@@ -115,6 +125,9 @@ func _sent() -> Array:
 			var to_go := Vector2(a.pos.x, a.pos.z).distance_to(a.target)
 			late += 1 if a.phase == ValleyResidents.PH_WALK and to_go > THERE_M else 0
 			if a.phase == ValleyResidents.PH_WALK:
+				if not _set_out.has(a.key):
+					_set_out[a.key] = [_now(), to_go]
+				_gains[a.key] = [_now() - float(_set_out[a.key][0]), float(_set_out[a.key][1]) - to_go]
 				_late_who[a.key] = "%s %s to %s (%s, then %s), %.0f m to go, %.1f m/s, step %d of %d" % [a.key, plan.get("was", ""), a.zone, a.activity, a.final_phase, to_go, a.speed_now, a.path_i, a.path.size()]
 	return [n, late]
 
@@ -215,8 +228,9 @@ func _front() -> void:
 	_gate("FJ4p", blind == &"", "planted: blind to it they stay out", blind)
 	var most: int = under_way.map(func(r: Array) -> int: return int(r[1])).max() if not under_way.is_empty() else 0
 	var last: Array = under_way.back() if not under_way.is_empty() else [0, 99]
-	_gate("FJ4c", most >= 2 and int(last[0]) >= 3 and int(last[1]) * 5 <= int(last[0]), "whoever is sent in is under a roof when it is here",
+	_gate("FJ4c", most >= 2 and int(last[0]) >= 3 and int(last[1]) * 2 <= int(last[0]) and _dawdlers(_late_who.keys(), _gains).is_empty(), "whoever is sent in is under a roof when it is here, or nearer to it every minute",
 		["most on the way at once", most, "sent and still on the way at the hour", last, _late_who, under_way.slice(0, 200).filter(func(r: Array) -> bool: return under_way.find(r) % 6 == 0)])
+	_gate("FJ4q", _dawdlers(["a", "b"], {"a": [20.0, 1.0], "b": [20.0, 30.0]}) == ["a"], "planted: who stands about on the way is caught, who hurries is not")
 	var wind := WeatherActs.wind_ms(v).normalized()
 	_gate("FJ5a", arrived and absf(_now() - float(c["at"])) < 4.0 and last_m < 60.0, "it is here in its hour", ["%.1f min off" % (_now() - float(c["at"])), last_m])
 	_gate("FJ5b", wind.distance_to(-(c["from"] as Vector3)) < 0.03, "and the wind blows from where it stood", [wind, c["from"]])

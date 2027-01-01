@@ -625,9 +625,7 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 			)
 		&"map":
 			(scr as MapScreen).close_asked.connect(close)
-			(scr as MapScreen).places_read = func(slot: int) -> Array:
-				var by: Callable = journal_screen.places_read
-				return by.call(slot) if by.is_valid() else []
+			(scr as MapScreen).places_read = _places_read
 		&"crafting":
 			(scr as CraftingScreen).item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
 				if _screens.has(&"inventory"):
@@ -1592,3 +1590,9 @@ func _process(dt: float) -> void:
 func _on_tree_node_added(n: Node) -> void:
 	if _open and not _floor_dirty and _content_stack != null and n is Control and _content_stack.is_ancestor_of(n):
 		_floor_dirty = true
+
+
+## What he has read below ground, for the map's own list (the journal has the reader).
+func _places_read(slot: int) -> Array:
+	var by: Callable = journal_screen.places_read
+	return by.call(slot) if by.is_valid() else []

@@ -8,6 +8,7 @@ extends SceneTree
 ##   RD5  some days on a carter tells him, once, and only because no cart was stopped since. Planted: a carter who does not look says it
 ##        although one was
 ##   RD6  the town's men were there first: the goal ends with a word and praises nobody
+##   RD7  he emptied it before anybody had asked him: no goal, but the carter tells him all the same. Planted: as before, nobody does
 ##   HARNESS: the days are the Chronicle's own, passed at once; his body is set down at the cart and the wreck; the den is emptied by the
 ##   call its fight ends in (test_live_pack and the dens' suites play the fight).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_road_den_live.gd
@@ -174,6 +175,19 @@ func _run() -> void:
 	RoadDen.begin(v, "journal_told", "Harl")
 	den.sync(v)
 	_gate("RD6", String(_r()["state"]) == "said" and String(_entry()["status"]) == "moot", "others emptied it: it ends with a word, nobody praises him", [_entry().get("status"), _entry().get("moot_line")])
+	for planted: bool in [true, false]:
+		RoadDen.planted_unasked = planted
+		_r().clear()
+		_r().merge({"seen": before["seen"], "ev": before["ev"]}, true)
+		RoadDen.by_him(v.session, v.local_slot)
+		_r()["seen"] = int(v.session.chronicle.call(&"event_count"))
+		den.sync(v)
+		_r()["end"] = int(_r().get("end", 0)) - 7 * 1440      # a week ago
+		var thanks := RoadDen.ask(v, "Harl")
+		if planted:
+			_gate("RD7", thanks == "", "PLANTED: who was not asked first is never thanked", thanks)
+		else:
+			_gate("RD7", "not a cart stopped" in thanks and not _r().has("qid"), "unasked, and thanked all the same", thanks)
 	await D.finish()
 	print("== W ROAD DEN: %s ==" % ("ALL PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)

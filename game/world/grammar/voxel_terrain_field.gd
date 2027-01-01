@@ -199,7 +199,7 @@ func _ship_identity(pad_list: Array) -> String:
 ## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
 ## the second read the first one's cells.
 func _rev_key() -> String:
-	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot")
+	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot") + ("" if green_shelf else "|bare shelf") + ("" if soft_pads else "|stepped pads")
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1121,6 +1121,28 @@ static func _shelf_material(x: float, z: float, h: float, mb: int, s: int) -> in
 	return (Mat.SCREE * 4 + 3) if ValleyLandscapeBuilder._vnoise(h * 5.0 + x * 0.3, z * 0.7, s + 639) + fine * 0.12 > 0.62 else (Mat.ROCK * 4 + 2)
 
 
+## Where earth has gathered on that shelf turf grows, in tongues and islands with bare stone between them: none in the heaviest spray and
+## none on the water's very edge.
+static func _shelf_turf(x: float, z: float, over: float, s: int) -> bool:          # `over` = metres over the pool
+	var n := ValleyLandscapeBuilder._vnoise(x * 0.38 + 6.0, z * 0.38 - 4.0, s + 651) * 0.6 + ValleyLandscapeBuilder._vnoise(x * 1.5 - 2.0, z * 1.5 + 9.0, s + 653) * 0.4
+	return n > 0.42 + 0.35 * (1.0 - _sstep(0.3, 0.75, over)) + 0.30 * (1.0 - _sstep(-162.0, -158.5, z)) * (1.0 - _beside_spray(x, z, s))
+
+
+## 0 before the falls' sheet, 1 so far to its side that its spray does not reach there.
+static func _beside_spray(x: float, z: float, s: int) -> float:
+	return _sstep(3.0, 7.5, absf(x + 84.75) - 7.25 + (ValleyLandscapeBuilder._vnoise(x * 0.7 + 1.0, z * 0.7 - 6.0, s + 657) - 0.5) * 4.0)
+
+
+## The turf of the hill beside the falls.
+func _hill_turf(x: float, z: float, s: int) -> int:
+	return Mat.FOREST if _forest_floor(x, z) > 0.3 + ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517) * 0.45 else Mat.DRY
+
+
+## Whether plants may stand here though the falls' pads and the way up to them keep trees off.
+func shelf_grows(x: float, z: float) -> bool:
+	return green_shelf and grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z)
+
+
 static func _in_falls(x: float, z: float) -> bool:
 	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > -181.0 and z < -160.0
 
@@ -1299,6 +1321,14 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
 				if grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) in [Mat.MOSS, Mat.SCREE]:
 					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
+				if (mb >> 2) in LOOSE and h > water_level - 1.1 and shelf_grows(x, z):
+					mb = Mat.ROCK * 4 + 2                 # the shelf's stone goes on under the water's edge: gravel and silt stood out of it there in pale splinters
+				if (mb >> 2) == Mat.WET and h > water_level + 0.2 and shelf_grows(x, z) and _beside_spray(x, z, s) > 0.5:
+					mb = Mat.ROCK * 4 + 2                 # no spray comes so far to the side: the stone there was black and bare
+				if green_shelf and grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) == Mat.ROCK and h > water_level + 0.3 and _shelf_turf(x, z, h - water_level, s):
+					# Deep grass in the damp, where moss runs on between it (voxel_terrain.gdshader); further out the hill's own turf comes in.
+					var away := Vector2(maxf(absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) - 8.0, 0.0), z + 165.5).length() + (ValleyLandscapeBuilder._vnoise(x * 0.9 - 4.0, z * 0.9 + 1.0, s + 655) - 0.5) * 4.0
+					mb = (Mat.LUSH if away < 10.0 else _hill_turf(x, z, s)) * 4 + (mb & 3)
 				if by_cliff and grown_cliff and x > -95.0 and x < -74.5 and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.5 and (mb >> 2) != Mat.WET:
 					mb = Mat.ROCK * 4 + 2                 # one stone down to the pool's bed: a square of silt and moss stood in the wall. (WET is the same stone to the eye: voxel_terrain.gdshader, falls_rock)
 				elif by_cliff and grown_cliff and rock_foot and (mb >> 2) in LOOSE and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.2 + 2.0 * ValleyLandscapeBuilder._vnoise(x * 0.5 + 2.0, z * 0.5, 6321):
@@ -1307,7 +1337,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
 				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:
 					# Turf, and the same as on the hill beside it (_material): bare wet ground lay there as a black patch with a saw's edge.
-					mb = (Mat.FOREST if _forest_floor(x, z) > 0.3 + ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517) * 0.45 else Mat.DRY) * 4 + (mb & 3)
+					mb = _hill_turf(x, z, s) * 4 + (mb & 3)
 				elif by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
 					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
 				if not _retold.is_empty() and _retold.has(mb >> 2):
@@ -1320,7 +1350,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
-				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
+				if grown_cliff and not on_road and (not padded or (soft_pads and _pool_shore(x, z))) and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:
@@ -1405,6 +1435,8 @@ static func _turf_holds(x: float, z: float, river: float, s: int) -> float:
 ## the pool. Rounded cell by cell its face was a comb of ribs a hand wide wherever it does not run along the axes. Toward the slopes beside
 ## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
 static var grown_cliff := true           # false: the cliff in blocks, as it was before it had a body of rock (tests)
+static var green_shelf := true           # false: the shelf before the pool is all rock, a smooth green skin without a blade on it (tests)
+static var soft_pads := true             # false: where a pad runs out into the pool its bank lies in steps, their sides raw earth (tests)
 static var rock_foot := true             # false: the pool's gravel and silt lie on the cliff's foot (tests)
 const LOOSE: Array[int] = [Mat.GRAVEL, Mat.SAND, Mat.SILT, Mat.SOIL, Mat.MUD, Mat.SCREE]
 const CLIFF_C := Vector2(-82.0, -173.0)

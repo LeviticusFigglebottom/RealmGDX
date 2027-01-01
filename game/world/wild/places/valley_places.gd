@@ -1186,6 +1186,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			var pid := String(p["id"])
 			if has_thing and at_thing.has(pid) or at_moment and dx * dx + dz * dz > OTHERS_M * OTHERS_M:
 				continue
+			if is_instance_valid(bodies) and String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("template", "")) == "dweller" and bodies.deserted(pid):
+				continue                                    # cloud WE: whoever lives there has run from a beast
 			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
 	for i in nest_list.size():
@@ -2382,11 +2384,11 @@ func _toast(lv: Node, text: String) -> void:
 		(hud as Object).call(&"show_toast", text)
 
 
-func _rumour(lv: Node, rid: String, text: String) -> void:
+func _rumour(lv: Node, rid: String, text: String, short := "") -> void:
 	var s := _session(lv)
 	var ql: Object = s.get(&"quest_log") if s != null else null
 	if ql != null and text != "":
-		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.active_settlement_id), "tick": _tick(lv), "text": text})
+		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.active_settlement_id), "tick": _tick(lv), "text": text, "short": short})
 
 
 func _on_card_dismissed() -> void:

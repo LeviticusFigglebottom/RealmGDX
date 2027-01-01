@@ -189,6 +189,7 @@ func _night(u: Object) -> void:
 	await _pace(func() -> bool: return int(_rec()["told"]) >= 0, 600)
 	var told := int(_rec()["told"])
 	var early := _pack() != null
+	var told_away := not HungryNight.by_houses(v, a.global_position)       # cloud WE: no farm door is barred where no house is near; the same is said without one
 	await _pace(func() -> bool: return _pack() != null, 7200)
 	var b := _pack()
 	if b == null:
@@ -202,7 +203,7 @@ func _night(u: Object) -> void:
 		var to := Vector3(p.x - a.global_position.x, 0.0, p.z - a.global_position.z)
 		return not HungryNight.in_the_lamps(v, p) and (to.length() >= 50.0 or fwd.dot(to.normalized()) < 0.35))
 	await _frames(3)
-	u.check(told >= 0 and _said(HungryNight._w("told_outside")) and not early and int(_rec()["live"]["born"]) - told >= 18 and gap > 30.0 and fair and _said(HungryNight._kw(kind, "sign")),
+	u.check(told >= 0 and (_said(HungryNight._w("told_far")) if told_away else _said(HungryNight._w("told_outside"))) and not early and int(_rec()["live"]["born"]) - told >= 18 and gap > 30.0 and fair and _said(HungryNight._kw(kind, "sign")),
 		"HN04 told, then a sign, then they come from far off", [told, _rec(), gap, fair, said])
 	print("the night brings: %s x%d, %.0f m off" % [kind, b.occupants.size(), gap])
 	# HN05: he stands and lets them come.
@@ -217,7 +218,7 @@ func _night(u: Object) -> void:
 	a.vitals.hp = a.vitals.max_hp
 	v.set_live_weather("rain")
 	var wet := v.interact_prompt()
-	var wet_words := HungryNight._w("told_wet").contains("rain") and HungryNight._w("told_outside_wet").contains("torch won't hold")
+	var wet_words := HungryNight._w("told_wet").contains("rain") and HungryNight._w("told_outside_wet").contains("torch won't hold") and HungryNight._w("told_far_wet").contains("lantern")
 	v.set_live_weather("clear")
 	u.check(not wet.contains("torch") and wet_words and v.interact_prompt().contains("torch"), "HN13 no torch in the rain", [wet, v.interact_prompt()])
 	# HN06

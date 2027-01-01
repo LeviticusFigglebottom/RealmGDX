@@ -206,8 +206,7 @@ func hound_near(slot: int) -> bool:
 func horse_near(slot: int) -> bool:
 	var a := _actor()
 	var m := ValleyMounts.of(host)
-	var hb := m.body(slot) if m.owns_horse(slot) else null
-	return a != null and hb != null and hb.global_position.distance_to(a.global_position) <= num("horse_near_m")
+	return a != null and m.his_near(slot, a.global_position, num("horse_near_m")) != null      # cloud WE: whichever of his stands there
 
 
 ## The outlaw chief's band, when it is on the lookout near him and not his own: its hook, {} otherwise.

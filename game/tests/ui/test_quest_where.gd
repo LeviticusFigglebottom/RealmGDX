@@ -440,6 +440,15 @@ func _go() -> void:
 	if v == null:
 		quit(u.finish())
 		return
+	# The first evening's own matter holds every village back till it is let go (OrientationLine.holds; test_errands_walked EW0): he goes his
+	# own way, and the next hours bring the notice QW15 asks for.
+	ValleyOrientation.of(v).choose("skip")
+	for _h in 24:
+		await _frames(20)
+		if not ValleyHamlets.notices(v.session, 0).is_empty():
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+	print("     on the board from the country: %d" % ValleyHamlets.notices(v.session, 0).size())
 	v.ai_director.set_process(false)                     # nobody walks on between the question and the answer
 	var s := v.session
 	var book := s.quest_board.errand_book()

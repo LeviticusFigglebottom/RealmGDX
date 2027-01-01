@@ -9,6 +9,8 @@ extends SceneTree
 ##        first of the rounds, and the same row without neighbours is another
 ##   SR8  no name of a town's people or stalls, of any of the eleven peoples, shows the name rules' sign "~"
 ##   SR9  no house of a town is called by half a family's name ("Saint van Rietveen's", "ter Zwanmere's Infirmary")
+##   SR10 nobody stands behind a single ware: the one his trade has beside it lies there too, on the same sort of boards, and who has two keeps
+##        his two; planted: without it single wares are caught
 ##   SR6  planted: every stall with the place's goods (the row before) is caught by SR2's rule
 ## Exit code = failures. Run: godot --headless --path game --script res://tests/w_travel/test_w_stall_row.gd
 
@@ -44,6 +46,13 @@ func _initialize() -> void:
 	var by_road := SettlementServices.wares_of(here, c, road.keys())
 	_ok("SR7", road == {"luxury": "Fairholt", "stone": "Stonebeck"} and road.keys() == ["luxury", "stone"] and by_road[1] == ["luxury"] and by_road[2] == ["stone"] and by_road[3] == row[3] and by_road != row and _varied(by_road.slice(0, 20)),
 		"what the road brings stands on the shelves", "%s; %s" % [road, by_road.slice(0, 6)])
+	var lone := func(w: Array) -> bool: return w.size() == 1
+	var full := SettlementServices.with_beside(SettlementServices.with_staples(row))
+	_ok("SR10", not full.any(lone) and full.size() == row.size() and full[3] == row[3] and full[21] == [] and range(row.size()).all(func(i: int) -> bool: return (full[i] as Array).slice(0, (row[i] as Array).size()) == row[i]), "no keeper of the town has a single ware, his own comes first", str(full))
+	_ok("SR10", ValleySurfaces.BASE_PRICES.keys().all(func(g: StringName) -> bool: return ItemSources.keeper_for(SettlementServices.with_beside([[String(g)]])[0]) == ItemSources.keeper_for([String(g)]) and (SettlementServices.with_beside([[String(g)]])[0] as Array).size() == 2), "every good has one beside it, and his boards stay what they were")
+	SettlementServices.planted_single = true
+	_ok("SR10", SettlementServices.with_beside(SettlementServices.with_staples(row)).any(lone), "planted: as before, a keeper with a single ware is caught")
+	SettlementServices.planted_single = false
 	var signs: Array = []
 	var told := 0
 	for people: String in cf["by_people"]:

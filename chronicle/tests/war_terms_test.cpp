@@ -141,6 +141,15 @@ int main() {
         check(raised > 0 && wrong == 0, "floor.follows_the_people_between_40_and_120", n(raised) + " realms call out more, " + n(wrong) + " wrong");
         check(marched == 0, "floor.the_townsfolk_march_for_nobody_else");
     }
+    // ---------------------------------------------------------------- [1a] the next morning is never the morning of the decree
+    {
+        const Tick day = (w.tick / TICKS_PER_DAY) * TICKS_PER_DAY, dawn = day + w.P.war_march_hour * TICKS_PER_HOUR, next = dawn + TICKS_PER_DAY;
+        const Tick early = day + 6 * TICKS_PER_HOUR + 31;
+        check(w.P.war_march_hour == 8 && war_march_tick(w, early) == next && war_march_tick(w, day + 18 * TICKS_PER_HOUR) == next && war_march_tick(w, dawn) == next,
+              "march.declared_at_half_past_six_it_marches_tomorrow");
+        check(war_march_tick(w, day + TICKS_PER_HOUR) == dawn && war_march_tick(w, day + 2 * TICKS_PER_HOUR) == dawn, "march.declared_in_the_night_it_marches_in_the_morning");
+        check(early < dawn, "march.planted_the_rule_of_before_had_it_march_within_90_minutes", n(dawn - early) + " minutes");
+    }
     // ---------------------------------------------------------------- [1] both hosts, held to dawn
     const std::vector<u8> peace = ch.save_bytes();            // the evening before the decree, for [12]
     const Tick t_decl = w.tick;

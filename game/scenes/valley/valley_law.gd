@@ -1352,8 +1352,13 @@ func give_word(slot: int) -> void:
 	_st(slot)["word_until"] = now_tick() + WORD_MINUTES
 
 
+## The minute his word runs out, 0 when he gave none.
+func word_until(slot: int) -> int:
+	return int(_st(slot).get("word_until", 0))
+
+
 func word_holds(slot: int) -> bool:
-	return now_tick() < int(_st(slot).get("word_until", 0))
+	return now_tick() < word_until(slot)
 
 
 func word_broken(slot: int) -> bool:
@@ -1917,13 +1922,14 @@ func launder_quote(slot: int) -> Dictionary:
 	return {"fee": int(q["launder_fee_cp"]), "minutes": int(q["launder_cooldown_ticks"])} if bool(q.get("ok", false)) else {}
 
 
-## The wares the fence is working on for the slot: {working, ready}.
+## The wares the fence is working on for the slot: {working, ready, by: the minute the last of them is done, 0 for none}.
 func launder_jobs(slot: int) -> Dictionary:
-	var out := {"working": 0, "ready": 0}
+	var out := {"working": 0, "ready": 0, "by": 0}
 	var c := cc(slot)
 	for j: Dictionary in ((c.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).values() if c != null else []):
 		if String(j.get("syndicate_id", "")) == SYNDICATE:
 			out["ready" if now_tick() >= int(j["ready_tick"]) else "working"] += 1
+			out["by"] = maxi(int(out["by"]), int(j["ready_tick"]))
 	return out
 
 

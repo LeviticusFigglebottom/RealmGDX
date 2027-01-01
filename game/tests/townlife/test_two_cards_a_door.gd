@@ -68,7 +68,7 @@ func _run() -> void:
 				await c.D.click("evening:counter")
 				await c.D.frames(3)
 				if not _own(b):
-					no_way.append(at)
+					no_way.append("%s: %s" % [at, String(c.tl().last_card.get("title", "")) if c.tl().card_open() else str(c.D.card_ids())])
 			elif _own(b):
 				house_first += 1
 			else:

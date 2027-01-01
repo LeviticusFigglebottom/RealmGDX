@@ -56,13 +56,35 @@ func _settle() -> void:
 	await _frames(2)
 
 
-func _talk_button(talk: ValleyTalk, id: String) -> bool:
-	if talk.panel == null:
-		return false
-	for b: Button in talk.panel.choice_buttons():
+func _on_page(talk: ValleyTalk, id: String) -> Button:
+	for b: Button in (talk.panel.choice_buttons() if talk.panel != null else [] as Array[Button]):
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
+			return b
+	return null
+
+
+## The row `id`, by its button. What is only asked or sold beside a talk stands on the menu's later pages (31 December): he turns to them.
+func _talk_button(talk: ValleyTalk, id: String) -> bool:
+	for _i in 8:
+		var b := _on_page(talk, id)
+		if b != null:
 			b.pressed.emit()
 			return true
+		if not (id.begins_with("topic:") or id.begins_with("rumours:")):
+			return false
+		for turn: String in [TalkMenu.QUESTIONS, "menu:group:goods" if id.begins_with("rumours:") else "", TalkMenu.MORE]:
+			b = _on_page(talk, turn) if turn != "" else null
+			if b != null:
+				break
+		if id == "topic:rumours":              # "What's the news?" is one row: what troubles the town is its first answer, the tale its next
+			for row: Dictionary in talk.last_response.get("page", []):
+				if bool(TalkMenu.rule(String(row["id"])).get("news", false)) and _on_page(talk, String(row["id"])) != null:
+					b = _on_page(talk, String(row["id"]))
+		print("    the page: %s; he turns to %s" % [(talk.last_response.get("page", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"])), b.get_meta(&"choice_id") if b != null else "nothing"])
+		if b == null:
+			return false
+		b.pressed.emit()
+		await _frames(3)
 	return false
 
 
@@ -71,11 +93,11 @@ func _talk_button(talk: ValleyTalk, id: String) -> bool:
 func _past_her_slate(v: LivingValley) -> void:
 	var talk := ValleyTalk.of(v)
 	for _i in 3:
-		if not (_talk_button(talk, "scene:row:later") or _talk_button(talk, "scene:row:later_then")):
+		if not (await _talk_button(talk, "scene:row:later") or await _talk_button(talk, "scene:row:later_then")):
 			return
 		await _frames(3)
 		if talk.is_open():
-			_talk_button(talk, "farewell")
+			await _talk_button(talk, "farewell")
 			await _frames(3)
 		if talk.is_open():
 			talk.close()
@@ -137,7 +159,13 @@ func _run() -> void:
 
 	# RJ4: "Rumours?"
 	var titles0 := vr.journal_log.size()
-	var pressed := _talk_button(talk, "topic:rumours")
+	ValleyRumours.planted_untold = true
+	var ctx: Dictionary = talk.menu_ctx()
+	var hid := bool(ctx["more_news"])
+	ValleyRumours.planted_untold = false
+	ctx = talk.menu_ctx()
+	_gate("RJ4m", bool(ctx["more_news"]) and not hid, "the menu knows that she has a tale to tell (planted: it does not)", "%s, %s" % [ctx["more_news"], hid])
+	var pressed := await _talk_button(talk, "topic:rumours")
 	await _frames(3)
 	var open := book.open_rumours(slot)
 	var r: Dictionary = open[0] if not open.is_empty() else {}
@@ -155,20 +183,21 @@ func _run() -> void:
 
 	# RJ5: per day.
 	var per := vr.mill.per_day("innkeeper")
-	for _i in per + 1:
-		_talk_button(talk, "topic:rumours")
-		await _frames(3)
+	var asked_again := await _talk_button(talk, "topic:rumours")       # one answer a day (the talk's menu), but where the town has more
+	print("  asked again the same day: %s" % asked_again)
+	await _frames(3)
+	for _i in per + 1:                    # the bound of the day is the book's: whoever else has her tell (the inn's table) meets it too
+		vr.tell(v, vr.teller_of_talk(talk))
 	var marta_today := book.told_today(slot, "resident:marta_quillfeather", ValleyRumours.today(v))
 	_gate("RJ5", marta_today <= per and bool(vr.last_told.get("retold", false)), "Marta tells at most %d a day, then retells" % per, "told %d last %s" % [marta_today, String(vr.last_told.get("line", ""))])
 	var notices := vr.toast_log.size()
 	ValleyRumours.planted_twice = true
 	vr.mill.data["tellers"]["innkeeper"]["per_day"] = per + 1        # HARNESS: one more today
-	_talk_button(talk, "topic:rumours")
-	await _frames(3)
+	vr.tell(v, vr.teller_of_talk(talk))
 	ValleyRumours.planted_twice = false
 	vr.mill.data["tellers"]["innkeeper"]["per_day"] = per
 	_gate("RJ12", notices == 1 and vr.toast_log.size() == 2, "told aloud, no notice says it again: one word, the first time, that the map has it; planted, it does", "%d notices for %d rumours, then %d" % [notices, per, vr.toast_log.size()])
-	_talk_button(talk, "farewell")
+	await _talk_button(talk, "farewell")
 	await _frames(6)
 	if talk.is_open():
 		talk.close()
@@ -212,9 +241,19 @@ func _run() -> void:
 	var cells0 := mk.revealed_cells(slot)
 	var dark0 := _dark_road(v, mk, slot)          # before he buys some road lies dark on his map: the same count is the planted fault
 	var trader := "marta_quillfeather"
-	await _walk_to_person(v, trader)
-	await LJ.press(self, v, &"interact")
-	await _frames(3)
+	for _i in 8:                             # by now it is later in the day, and somebody else may stand nearer: then he takes leave and turns to her again
+		await _walk_to_person(v, trader)
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+		if talk.is_open() and talk.talking_key == trader:
+			break
+		print("    E met %s" % (talk.talking_key if talk.is_open() else "nobody"))
+		if talk.is_open():
+			await _talk_button(talk, "farewell")
+			await _frames(6)
+			if talk.is_open():
+				talk.close()
+		await _frames(90)
 	await _past_her_slate(v)
 	var ends: Array = []
 	for k in 3:                              # (a graver word of the day's may stand before it)
@@ -229,10 +268,10 @@ func _run() -> void:
 	var menu_ids: Array = []
 	for b: Button in (talk.panel.choice_buttons() if talk.panel != null else [] as Array[Button]):
 		menu_ids.append(String(b.get_meta(&"choice_id", "")))
-	var offered := _talk_button(talk, "rumours:map")
+	var offered := await _talk_button(talk, "rumours:map")
 	await _frames(3)
 	var coin1 := int(v.session.surfaces.coin_of(slot))  # theme-lint: ok (ValleySurfaces API name)
-	var again := _talk_button(talk, "rumours:map")
+	var again := await _talk_button(talk, "rumours:map")
 	await _frames(3)
 	var coin2 := int(v.session.surfaces.coin_of(slot))  # theme-lint: ok (ValleySurfaces API name)
 	var price := int(vr.mill.data["talk"]["map_price"])
@@ -243,7 +282,7 @@ func _run() -> void:
 	_gate("RJ8", talk.is_open() and trader != "" and talk.talking_key == trader and offered and coin1 == coin0 - price and known_all and dark0 > 0 and _dark_road(v, mk, slot) == 0 and mk.revealed_cells(slot) > cells0
 		and again and coin2 == coin1, "a trader sells the valley's map: paid once, every road and its band revealed",
 		"%s %s coin %d -> %d -> %d cells %d -> %d" % [talk.talking_key, str(menu_ids), coin0, coin1, coin2, cells0, mk.revealed_cells(slot)])
-	_talk_button(talk, "farewell")
+	await _talk_button(talk, "farewell")
 	await _frames(6)
 	if talk.is_open():
 		talk.close()

@@ -112,6 +112,8 @@ $godotSuites = @(
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_rock_body"; Script = "res://world/nature/tests/test_rock_body.gd" },
     @{ Name = "test_falls_rim"; Script = "res://world/nature/tests/test_falls_rim.gd" },
+    @{ Name = "test_noise_seams"; Script = "res://world/grammar/tests/test_noise_seams.gd" },
+    @{ Name = "test_old_ground"; Script = "res://world/grammar/tests/test_old_ground.gd" },
     @{ Name = "test_falls_footing"; Script = "res://world/nature/tests/test_falls_footing.gd" },
     @{ Name = "test_work_free"; Script = "res://actors/player/tests/test_work_free.gd" },
     @{ Name = "test_work_free_notch"; Script = "res://actors/player/tests/test_work_free_notch.gd" },
@@ -229,6 +231,7 @@ $godotSuites = @(
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
     @{ Name = "test_we_wood_night"; Script = "res://tests/we/test_we_wood_night.gd" },
+    @{ Name = "test_we_has_it"; Script = "res://tests/we/test_we_has_it.gd" },
     @{ Name = "test_free_cities"; Script = "res://tests/pr/test_free_cities.gd" },
     @{ Name = "test_wide_country_down"; Script = "res://tests/pr/test_wide_country_down.gd" },
     @{ Name = "test_first_descent"; Script = "res://tests/pr/test_first_descent.gd" },
@@ -450,6 +453,7 @@ $godotSuites = @(
     @{ Name = "test_we_hamlet_sky_journey"; Script = "res://tests/we/test_we_hamlet_sky_journey.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_beast_fear_e2e"; Script = "res://tests/we/test_we_beast_fear_e2e.gd" },
+    @{ Name = "test_we_staying_fright"; Script = "res://tests/we/test_we_staying_fright.gd" },
     @{ Name = "test_we_saddle_quiet"; Script = "res://tests/we/test_we_saddle_quiet.gd" },
     @{ Name = "test_we_signs_quiet"; Script = "res://tests/we/test_we_signs_quiet.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
@@ -467,6 +471,7 @@ $godotSuites = @(
     @{ Name = "test_own_stoop"; Script = "res://surfaces/tests/test_own_stoop.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
+    @{ Name = "test_w_deeds_felt"; Script = "res://tests/w_travel/test_w_deeds_felt.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
     @{ Name = "test_we_road_ahead_e2e"; Script = "res://tests/we/test_we_road_ahead_e2e.gd" },
@@ -1018,6 +1023,9 @@ $godotSuites = @(
     @{ Name = "test_siege_ruins_stand"; Script = "res://tests/war/test_siege_ruins_stand.gd" },
     @{ Name = "test_siege_sack"; Script = "res://tests/war/test_siege_sack.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
+    # Cloud U: somebody asks him to help the town, says why, how long it has, and what it was worth (the book; then by keys).
+    @{ Name = "test_siege_asked"; Script = "res://tests/war/test_siege_asked.gd" },
+    @{ Name = "test_siege_asked_live"; Script = "res://tests/war/test_siege_asked_live.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
     # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
     # Cloud U: hours that pass at once take the sky's day with them (the road, the wild and the market's week read it).
@@ -1107,6 +1115,7 @@ $godotSuites = @(
     @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_guild_live"; Script = "res://tests/life/test_guild_live.gd" },
     @{ Name = "test_guard_fights"; Script = "res://tests/life/test_guard_fights.gd" },
+    @{ Name = "test_law_tasks"; Script = "res://tests/life/test_law_tasks.gd" },
     @{ Name = "test_guild_stall_live"; Script = "res://tests/life/test_guild_stall_live.gd" },
     @{ Name = "test_two_cards_a_door"; Script = "res://tests/townlife/test_two_cards_a_door.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
@@ -1702,7 +1711,9 @@ $godotSuites = @(
     @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
     @{ Name = "test_run_arms"; Script = "res://rig/tests/test_run_arms.gd" },
     @{ Name = "test_cloak_rider"; Script = "res://mounts/tests/test_cloak_rider.gd" },
-    @{ Name = "test_work_free_dungeons"; Script = "res://actors/player/tests/test_work_free_dungeons.gd" },
+    @{ Name = "test_work_free_barrow"; Script = "res://actors/player/tests/test_work_free_barrow.gd" },
+    @{ Name = "test_work_free_crypt"; Script = "res://actors/player/tests/test_work_free_crypt.gd" },
+    @{ Name = "test_work_free_sewer"; Script = "res://actors/player/tests/test_work_free_sewer.gd" },
     @{ Name = "test_board_air"; Script = "res://rig/tests/test_board_air.gd" },
     @{ Name = "test_gear_through_play"; Script = "res://rig/tests/test_gear_through_play.gd" },
     @{ Name = "test_gear_between_ticks"; Script = "res://rig/tests/test_gear_between_ticks.gd" },

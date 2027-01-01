@@ -456,7 +456,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			elif planted_thanks or day - int(said.get(HIS + String(l.get("deed", "")), -9)) > KEEP_DAYS:
 				k = HIS                      # (the town's word for it is another each time: by each of them once, and not again while something may wait)
 		var h := str(String(l["text"]).hash())
-		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
+		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k in ["hook", "errand", "deed_consequence"] and not planted_asks_again):      # he has heard it from them today; what they want has its row (cloud W: the errand's word, said again at every talk, kept back that the granary had burnt)
 			continue
 		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)
@@ -467,6 +467,11 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			var back := k.duplicate(true)
 			for l: Dictionary in back["lines"]:
 				l["who"] = int(ctx["npc"])
+			if not planted_asks_again:      # cloud W: made anew today, or told since it was put by: it came again at every talk, and what the town had to say of his deed never did
+				back["lines"] = (back["lines"] as Array).filter(func(l: Dictionary) -> bool: return int(said.get(str(String(l["text"]).hash()), -1)) != day \
+					and not pieces.any(func(p: Dictionary) -> bool: return (p["lines"] as Array).any(func(l2: Dictionary) -> bool: return String(l2["text"]) == String(l["text"]))))
+				if (back["lines"] as Array).is_empty() and not (k["lines"] as Array).is_empty():
+					continue
 			pieces.append(back)
 	(me["kept"] as Dictionary).erase(who)
 	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))

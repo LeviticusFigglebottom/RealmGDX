@@ -26,7 +26,7 @@ var box := AABB()                           # the room round him, for the drawn 
 var company := {}                           # place id -> {turn, who, at, yaw, up}
 var said: Array[String] = []                # tests
 var last_wait := {}                         # tests: what the last hours did
-var planted := ""                           # tests: "open" = no roof keeps anything off, as it was; "always" = company in every weather
+var planted := ""                           # tests: "open" = no roof keeps anything off, as it was; "always" = company in every weather; "any_horse" = the one for sale counts as his, as it was
 
 var _at := Vector3.INF
 var _age := INF
@@ -149,17 +149,13 @@ func _horse(host: Node) -> HorseBody:
 	var vm := ValleyMounts.of(host) if host.has_node(ValleyMounts.NODE_NAME) else null
 	if vm == null or a == null:
 		return null
-	var best: HorseBody = null
-	for v: Variant in (vm.bodies.get(int(host.get(&"local_slot")), {}) as Dictionary).values():
-		var hb := v as HorseBody
-		if hb != null and is_instance_valid(hb) and hb.is_inside_tree() and hb.global_position.distance_to(a.global_position) < HORSE_NEAR_M:
-			if best == null or hb.global_position.distance_to(a.global_position) < best.global_position.distance_to(a.global_position):
-				best = hb
-	return best
+	if planted == "any_horse":
+		return vm.body(int(host.get(&"local_slot")))
+	return vm.his_near(int(host.get(&"local_slot")), a.global_position, HORSE_NEAR_M)
 
 
 func horse_dry(hb: HorseBody) -> bool:
-	return planted != "open" and WeShelter.over(hb.get_world_3d().direct_space_state, hb.global_position + Vector3(0.0, 0.6, 0.0))
+	return hb.mode == &"stabled" or planted != "open" and WeShelter.over(hb.get_world_3d().direct_space_state, hb.global_position + Vector3(0.0, 0.6, 0.0))
 
 
 ## In a town there are doors to knock at: no fire of his own between the houses. Home's town is its houses and not its whole valley (the
@@ -193,8 +189,8 @@ func card_rows(host: Node, visible_now: int) -> Dictionary:
 	var kind := String(h["kind"]) if String(h["kind"]) != "" else "open"
 	(out["facts"] as Array).append({"k": word("fact_roof"), "v": word("roof_" + kind)})
 	if by != &"":
-		out["body"] = word("body_dry" if bool(h["roof"]) else ("body_lee" if bool(h["lee"]) and by == &"cold" else "body_open"))
 		var hb := _horse(host)
+		out["body"] = word("body_dry" if bool(h["roof"]) else ("body_lee" if bool(h["lee"]) and by == &"cold" else ("body_open" if hb == null or horse_dry(hb) else "body_open_horse")))
 		if hb != null:
 			(out["facts"] as Array).append({"k": word("fact_horse"), "v": word("horse_dry" if horse_dry(hb) else "horse_out")})
 		var m := fair_in(host, ValleyRest.MAX_WAIT_MIN)
@@ -486,21 +482,31 @@ static func _who(lv: Node, id: String, turn: int) -> Dictionary:
 	return list[_draw(lv, id, turn, 2) % list.size()] if not list.is_empty() else {}
 
 
-## A dry spot for somebody to stand: off the door and off the things of the place, so that he still gets to them.
+## A dry spot for somebody to stand: off the door and off the things of the place, so that he still gets to them. In a place with a room it is in
+## the room, closer to its things when it must be: nobody stands out under the eaves beside an open door.
+const SEAT_OFF_M: Array[float] = [1.3, 1.0, 0.7]
+
 static func _seat(pl: ValleyPlaces, id: String) -> Dictionary:
-	var things := pl.bodies.hooks_of(id)
 	var dry := dry_spots(pl.bodies, id)
+	var rooms := dry.filter(func(r: Dictionary) -> bool: return WeShelter.count(int(r["bits"])) >= WeShelter.ROOM_WALLS)
+	var things := pl.bodies.hooks_of(id).filter(func(h: Dictionary) -> bool: return String(h["kind"]) not in ["smoke", "steam", "inside"])
+	for off: float in SEAT_OFF_M:
+		for r: Dictionary in rooms:
+			if _free(r["pos"], things, off):
+				return _seated(pl, id, r)
 	for r: Dictionary in dry:
-		var p: Vector3 = r["pos"]
-		var free := true
-		for h: Dictionary in things:
-			if String(h["kind"]) not in ["smoke", "steam", "inside"] and (h["pos"] as Vector3).distance_to(p) < 1.3:
-				free = false
-				break
-		if free:
-			var out := _off_wall(int(r["bits"]))
-			return {"pos": p, "yaw": atan2(out.x, out.y) + pl.bodies.node_of(id).global_rotation.y}
+		if _free(r["pos"], things, SEAT_OFF_M[0]):
+			return _seated(pl, id, r)
 	return {}
+
+
+static func _free(p: Vector3, things: Array, off: float) -> bool:
+	return things.all(func(h: Dictionary) -> bool: return (h["pos"] as Vector3).distance_to(p) >= off)
+
+
+static func _seated(pl: ValleyPlaces, id: String, r: Dictionary) -> Dictionary:
+	var out := _off_wall(int(r["bits"]))
+	return {"pos": r["pos"], "yaw": atan2(out.x, out.y) + pl.bodies.node_of(id).global_rotation.y}
 
 
 ## The way (x, z) in which there are no walls: they look out at the weather.
