@@ -150,12 +150,16 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 	if m == null:
 		return ""
 	ms._greeted.clear()
+	ms.said.clear()
 	await p.walk_keys(m.at(0.0, PlaceMoment.flat(m.spot(), m.over(0.0, 0.0, 0.0)) + 4.5), 1.5, 30.0)
 	for i in 120:
 		if ms._greeted.has(id):
 			break
 		await p.frames(5)
-	return ms.said[-1] if ms._greeted.has(id) and not ms.said.is_empty() else ""
+	for line: String in ms.said:                               # (on the way he may slide over some ice that has a word of its own to say)
+		if line == PlaceMoments.card_line(m.kind, m.state()):
+			return line
+	return ""
 
 
 func _pl(p: Variant) -> ValleyPlaces:

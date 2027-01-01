@@ -79,13 +79,14 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("IC2", ends_ok, "what goes to and fro there keeps the rule of the ice as well")
 	var bare: Array[Vector2i] = []
 	t._gate("IC1p", m.way_to(Vector2i(0, -3), bare, [Vector2i(0, 0)] as Array[Vector2i]).is_empty(), "planted: on ice without a boulder nobody comes to a stand in the middle, and the search says so")
-	var body: float = t.pl.body if "body" in t.pl else 1.0
+	var stage: Variant = t.get(&"pl")                       # (the stage counts what he has lost; in the living country PM2 asks his health)
+	var body: float = stage.body if stage != null else 1.0
 	for n in 2:
 		await _in(t, p, m)
 		var was: int = m.num("lost")
 		await _off(t, p, m)
 		t._gate("IC3", m.num("lost") == was + 1 and m.num("won") == 0, "one push in and off again is nothing done", str(m.pm.said.slice(-1)))
-	t._gate("IC4", m.pm.said.has(m.word("rule")) and (not "body" in t.pl or t.pl.body == body), "after the second time he is told how one finds it, and it has cost him nothing")
+	t._gate("IC4", m.pm.said.has(m.word("rule")) and (stage == null or stage.body == body), "after the second time he is told how one finds it, and it has cost him nothing")
 
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
