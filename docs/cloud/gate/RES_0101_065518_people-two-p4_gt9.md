@@ -1,6 +1,6 @@
-# Result 0101_065518_people-two-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_065518_people-two-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p4-join @ ba75789d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 06:56 UTC: test_sk_house_burns, test_talk_stays, test_one_truth.** What is not named here is free.
 test_sk_teachers_live is GT4's (named in the same minute).
@@ -8,7 +8,7 @@ test_sk_teachers_live is GT4's (named in the same minute).
 **test_one_truth OT12 is a wish that has never been green, not something this join broke.** The row came with QUESTS' 44d2a6c8 and is red on every sha that has it (44d2a6c8 twice, b89db85b, 9c5667d7, 16c88905, here). In play: whoever said no to Marta and then reads the tally all the same has the task again, with the right aim in the journal and on the compass; only the pop-up that should tell him so does not come. A probe here prints what holds the card back. GT6 is on the same.
 
 **07:12 UTC, the cause of OT12, printed: a talk still stands open when the test looks, and the card waits behind it, as it should.** The card is there, whole and right, as the one thing waiting: "Wilkin's Wagon / Wilkin is not here. They sent him down Hollowbone Barrow on a rope ... / Find Wilkin in Hollowbone Barrow." What holds it: `_task_card_waits` is true because the HUD is suppressed by [&"dialogue"], a page is open (modal true, card_hold true) and the hero's input is off; `ValleyTalk.talking` is still somebody (72057594037927946). Not a fight, not the road, no gap. The pop-up queue of ValleyOrientation itself is empty, so the card was handed on.
-**So nothing of the game is missing for the build. The test's own cure: say goodbye before the row (the talk opened for OT4's `_rows_of` at Ser Aldric's table or after it is never closed), then wait for the card.** Not run with that change yet; it runs now as "talk closed first".
+**So nothing of the game is missing for the build. The test's own cure: say goodbye before the row, then wait for the card. Whose talk it is, is not printed yet.** Not run with that change yet; it runs now as "talk closed first".
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
