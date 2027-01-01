@@ -34,6 +34,18 @@ Green besides: z_belorgard_fit, shoulder_closed, first_ten_minutes.
 
 **test_stories_journey on c8fdc7b2: 14 red, OLDER and the test's,** the same 14 as on ba75789d last night (GT6, 0101_062853): no great story comes while the first task is open, and the test does not say no to Marta first. MQ has mended it; green on d99280f3, MQ's join. Asked of the trial tree too, the third suite MQ's join would clear, with hamlet_board the fourth.
 
+**19:22 UTC, FOR Z, the sum: with MQ's join (94fe94f03c) preview 2b loses four red suites and gains none that was asked.**
+
+| suite | 2b, c8fdc7b2 | 2b with MQ's join (local trial 4b08fcdd) |
+|---|---|---|
+| test_hamlet_play | 3 red: the asked question stands a page deep | green, 1298 s |
+| test_hamlet_board | HO1 red, old test, nothing after it reached | green, 1041 s |
+| test_free_goal | 6 red: the villages' own words are not shown | green, 397 s |
+| test_stories_journey | 14 red, old test | green, 283 s |
+| test_every_script_loads | (GT10) | green |
+
+Two of the four are a player's: the villages' words on the goal line, and the question he was sent for on the first page. Not asked on the trial: the first evening, the talk menu's own suites and the saves; if you take the join, those first.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_save_released_formats | c8fdc7b2 | pass | 54 | 3.7 | 0 |
