@@ -50,6 +50,8 @@ var lens: TalkLens = null
 const STOOD_IN_S := 0.7                          # one who only walks through is let pass
 var _stood_in := 0.0
 var shot: Dictionary = {}
+var shot_why := ""                               # why the lens took its place last: speaker, face, he, stood (somebody before it), turned
+var _in_way := false
 var _shot_key := ""
 ## Whoever speaks first (TalkScenes): what they have called to him, and whether he has answered.
 var first := TalkFirst.new()
@@ -450,6 +452,7 @@ func _tick_lens() -> void:
 	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key
 	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M or _stood_in > STOOD_IN_S
 	if moved_far:
+		shot_why = "speaker" if speaker_changed else "turned" if _stood_in > STOOD_IN_S and not _in_way else "stood" if _stood_in > STOOD_IN_S else "face" if face.distance_to(_shot_face) > SHOT_RECOMPOSE_M else "he"
 		if speaker_changed:
 			lens.cut()
 		_shot_speaker_key = talking_key
@@ -465,7 +468,8 @@ func _tick_lens() -> void:
 	if not lens.current:
 		lens.enter(_own_camera(), me)
 	var who := _speaker_rig(talking)
-	_stood_in = _stood_in + get_process_delta_time() if TalkLens.in_the_way(shot.at, face, sp.others) or _looks_away(who, face) else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	_in_way = TalkLens.in_the_way(shot.at, face, sp.others)
+	_stood_in = _stood_in + get_process_delta_time() if _in_way or _looks_away(who, face) else 0.0      # somebody has come and stands there, or they have been turned from the lens
 	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side

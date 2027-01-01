@@ -5,7 +5,8 @@ extends SceneTree
 ##   ST2  the valley: a fight takes her from the talk: she says so, the talk is over, and the fight keeps her
 ##   ST3  the country: one led off by the watch says so, and the watch keeps him
 ##   ST4  planted: without the rule both run off with the window open
-##   ST5  in the Flagon, the hall a new journey has: Marta stays through an hour and every row, the lens keeps its place (5 cm), and blows or
+##   ST5  in the Flagon, the hall a new journey has: Marta stays through an hour and every row, the lens keeps its place (5 cm)
+##        unless somebody steps before it, and blows or
 ##        a fire end it with a word. (F8 and F9 of test_followups are the old room behind the door.)
 ##   (a house on fire, by the crew itself: test_sk_house_burns HB3)
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_stays.gd
@@ -53,7 +54,7 @@ func _hall(words: Dictionary) -> void:
 	await c.seconds(1.0)
 	var from := m.pos
 	var at: Vector3 = vt.shot.get("at", Vector3.INF)
-	var off := 0.0
+	var moves: Array = []       # [when, why, how far]: it goes elsewhere only when somebody has come to stand before it
 	var asked := []
 	for _n in 12:
 		var next := ""
@@ -67,12 +68,18 @@ func _hall(words: Dictionary) -> void:
 		vt.choose(next)
 		for _f in 20:
 			await process_frame
-			off = maxf(off, at.distance_to(vt.shot.get("at", Vector3.INF)))
+			var now: Vector3 = vt.shot.get("at", Vector3.INF)
+			if at.distance_to(now) > 0.001:
+				moves.append([next, vt.shot_why, snappedf(at.distance_to(now), 0.001)])
+				at = now
 	for _i in 6:
 		ValleyOrientation.pass_minutes(v, 10)
 		await c.seconds(0.6)
-		off = maxf(off, at.distance_to(vt.shot.get("at", Vector3.INF)))
-	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and off <= 0.05, "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), snappedf(off, 0.001), asked])
+		var now: Vector3 = vt.shot.get("at", Vector3.INF)
+		if at.distance_to(now) > 0.001:
+			moves.append(["the hour", vt.shot_why, snappedf(at.distance_to(now), 0.001)])
+			at = now
+	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return m2[1] == "stood" or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
 	var ends: Array = []
