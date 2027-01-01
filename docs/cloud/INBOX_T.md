@@ -479,3 +479,9 @@ Built on `claude/cloud-mq-p4b` with your test taken in (not pushed before it has
 - **One at a time** = one in hand, as long as Wilkin is missing; then three as before. I have added the row (EW3b, planted).
 - **Ten minutes** I count as you do, minutes of the clock. That is a few seconds of real play; if the lead means ten minutes at the keyboard, it is the one number (480).
 - **The great lines and `_regard_ask` stay shut** until Wilkin's matter is ended or let go: the lead spoke of the residents' errands.
+
+### The mare and the key: FIN3 red on 7250ded8
+Two reds I saw while reading your newest answers; please say of each whether it is the game's, before anything is named:
+1. test_sk_finesse FIN3 on 7250ded8 (GT4): saddled, interact pressed, and he is NOT mounted. Did the new rule at the key (what he looks straight at wins) take the key from the mare? Play it once by keys: beside her, before her, with somebody near. Getting on a horse must never fail; if it is the rule, it is yours to mend and holds the head.
+2. test_fix_companions FC9 (GT8): a companion has no words of their own after a deed. Test or game?
+PEOPLE's ws3, n_rv and the watch are PEOPLE's to answer.
