@@ -2,7 +2,83 @@
 - branch: claude/cloud-t-newhall; run on 8fabf5d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 3 not green; SCRIPT ERROR 0
 
-GT4 has test_first_evening_keys, test_first_ten_minutes_hall and test_z_one_on_the_way; test_z_audit2 is GT6's (they took it first).
+**The reds in the new hall: four rows are the suites' own (the cause stands beside each, read in the code), one is open.**
+- **first_evening_keys FE4:** the prompt of somebody who sits is two lines joined by three spaces ("[@interact] Talk to Pip Larkspur   [@sit] Sit down"), and `_names_nobody` calls every text with two spaces nameless. Split at the three spaces first.
+- **first_evening_keys FE3, Ser Aldric:** he called him over himself ("Answer Ser Aldric"), so his talk was open before E; `out["named"]` is only read when it is not. All else of that talk is right.
+- **first_evening_keys FE3, planted:** the lens set elsewhere is not counted (0 in 4 pages), so the green "one place for the lens" beside it proves nothing yet. Likely there is no shot without a screen for these guests (`shot.at` INF); not tried.
+- **z_one_on_the_way OW3:** as on f20781d5 and 44d5866a: no great story stands by the way in the first evening any more; the walk itself is right.
+- **first_ten_minutes_hall HT1: open.** Half a minute in the hall at dusk, and nobody says a word over his head: `hud._said_over` stayed empty ({}). Whether the hall is silent for the player too, or the lines go another way now, is worth a look before the test is changed.
+GT4 has test_first_evening_keys, test_first_ten_minutes_hall and test_z_one_on_the_way; test_z_audit2 is GT6's.
+FINAL
+
+test_first_ten_minutes_hall, the last 20 lines:
+```
+  [d1 20:30 +330m] (-21,-22) Belorgard Village |  | (ten-minute mark) => doing:  | GOAL 'Ser Aldric is here tonight. Ask him about the crag.' | prompt '[@interact] Talk to Torwald Reed' | panel '' |  | slow 81 ms
+    GOAL [d1 20:34 +334m] ''
+INFO page songs: 'card:The performer's barrel', 12 texts
+    GOAL [d1 20:35 +335m] 'Ser Aldric is here tonight. Ask him about the crag.'
+PASS HT2 the hall's own pages open -- 
+    GOAL [d1 20:39 +339m] ''
+  [d1 20:40 +340m] (-21,-22) Belorgard Village |  | (ten-minute mark) => doing:  | GOAL '' | prompt '[@interact] Ask for a bed for the night' (HUD '') | panel 'card:The Sunken Flagon' | purse 150->117 | slow 84 ms
+    GOAL [d1 20:41 +341m] 'Ser Aldric is here tonight. Ask him about the crag.'
+PASS HT3 one ware, paid once, and the six places that show the purse agree -- [{ "authority": 117, "ledger": 117, "deeds": 117, "m8": 117, "trials": 117, "underworld": 117, "family": 117, "political": 117, "m13_civic": 117, "market": 117, "inventory": 117, "companions": 117 }, 8, { "authority": 109, "ledger": 109, "deeds": 109, "m8": 109, "trials": 109, "underworld": 109, "family": 109, "political": 109, "m13_civic": 109, "market": 109, "inventory": 109, "companions": 109 }]
+    TOAST [d1 20:41 +341m] Journey saved.
+    GOAL [d1 20:42 +342m] ''
+    GOAL [d1 20:43 +343m] 'Ser Aldric is here tonight. Ask him about the crag.'
+region settlement hamlet_1 "Draunbrook" at (280, -520): fish, green round well_square, 28 buildings, clanfolk, mixed_forest
+region settlement hamlet_2 "Ithenholt" at (140, 560): trade, street round market, 29 buildings, clanfolk, witchwood
+region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 114 buildings, clanfolk, mixed_forest
+    TOAST [d1 20:41 +341m] Journey restored.
+PASS HT3 a second ware after F5 is undone by F9, on all six -- [109, 8, { "authority": 109, "ledger": 109, "deeds": 109, "m8": 109, "trials": 109, "underworld": 109, "family": 109, "political": 109, "m13_civic": 109, "market": 109, "inventory": 109, "companions": 109 }]
+PASS HT2 no template's word and no bare key on any of it -- {  }
+INFO engine errors: 0 []
+FIRST TEN MINUTES IN THE HALL: 5/6 passed
+```
+
+test_first_evening_keys, the last 20 lines:
+```
+PASS FE5 nobody sits on beside the dead -- []
+    TOAST [d1 21:02 +362m] Journey saved.
+INFO F5 after it: <null>
+    STUCK 4 m short at (-20.5, 3.1, -19.3) heading (-23,-16): h0.1: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.4: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.8: VoxelDressing/CraftCollision_64_0 at 0.4 m; h1.2: VoxelDressing/CraftCollision_64_0 at 0.4 m; under: VoxelDressing/CraftCollision_64_0; on_floor true; ground_y 3.00 body_y 3.07
+PASS FE6 out by the door, and the price of a killing is on his head -- ["keys+step(stuck 4m short)", 320, (-22.5, 3.1, -16.9)]
+region settlement hamlet_1 "Draunbrook" at (280, -520): fish, green round well_square, 28 buildings, clanfolk, mixed_forest
+region settlement hamlet_2 "Ithenholt" at (140, 560): trade, street round market, 29 buildings, clanfolk, witchwood
+region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 114 buildings, clanfolk, mixed_forest
+    TOAST [d1 21:02 +362m] Journey restored.
+    GOAL [d1 21:04 +364m] ''
+  [d1 21:10 +370m] (-18,-20) Belorgard Village |  | (ten-minute mark) => doing:  | GOAL '' | prompt '[@interact] Rest at the tavern' (HUD '') | panel 'card:Captain Torwald Reed' |  | slow 84 ms
+PASS FE7 loaded again: the charge stands, and the dead is dead -- [320, false, "<null>"]
+    GOAL [d1 21:10 +370m] 'Find Wilkin's wagon at the Watchtower Crag.'
+    STUCK 4 m short at (-20.5, 3.1, -19.3) heading (-23,-17): h0.1: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.4: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.8: VoxelDressing/CraftCollision_64_0 at 0.4 m; h1.2: VoxelDressing/CraftCollision_64_0 at 0.4 m; under: VoxelDressing/CraftCollision_64_0; on_floor true; ground_y 3.00 body_y 3.07
+PASS FE7 in again: nobody of his name sits at his place -- [true, "baker", &"indoors"]
+INFO engine errors: 0 []
+INFO where the keys did not carry him: [{ "at": "d1 21:05", "pos": "(-20.5, 3.1, -19.3)", "to": "(-23.0, -16.3)", "left_m": 3.9, "on": "h0.1: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.4: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.8: VoxelDressing/CraftCollision_64_0 at 0.4 m; h1.2: VoxelDressing/CraftCollision_64_0 at 0.4 m; under: VoxelDressing/CraftCollision_64_0; on_floor true; ground_y 3.00 body_y 3.07", "doing": "" }, { "at": "d1 21:14", "pos": "(-20.5, 3.1, -19.3)", "to": "(-23.0, -16.8)", "left_m": 3.5, "on": "h0.1: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.4: VoxelDressing/CraftCollision_64_0 at 0.4 m; h0.8: VoxelDressing/CraftCollision_64_0 at 0.4 m; h1.2: VoxelDressing/CraftCollision_64_0 at 0.4 m; under: VoxelDressing/CraftCollision_64_0; on_floor true; ground_y 3.00 body_y 3.07", "doing": "" }]
+FIRST EVENING BY KEYS: 13/16 passed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+test_z_one_on_the_way, the last 20 lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS OW1 one of them before the welcome -- [["companion comp_alden"], ["companion comp_alden", "companion comp_bram", "companion comp_hilda", "companion comp_maren", "companion comp_torin", "companion comp_vespera", "stray hound", "stray cat", "barrel"], { "companions#comp_alden": 1, "companions": 1 }]
+PASS OW5 who he stops before answers him -- ["companion comp_vespera", ["companion comp_vespera"], { "companions#comp_alden": 1, "companions": 1, "companions#comp_vespera": 8 }]
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS OW2 and the same one after a load -- [["companion comp_alden"], { "companions#comp_alden": 1, "companions": 1 }, { "ok": true, "path": "xdg/0101_112628_t-newhall-a_gt4__test_z_one_on_the_way/godot/app_userdata/Realm/life_tmp_z_one_way/z_one_way_saves/world-000000000000000b/quick.rlmsav", "format_version": 3, "theme_id": "fantasy", "chunks": ["KNOB", "PERS", "HOUS", "SETL", "BLDG", "PROV", "FCTN", "PRTY", "SITE", "EVNT", "INFO", "RELN", "SITU", "ANML", "PSLT", "SCHD", "JRNL", "KEYF", "VOXD", "BUBL", "LDGR", "PLYR", "QDIR", "DUNG", "GATH", "LAIR", "NOTB", "CRIM", "PROG", "TRVL", "ECON", "RSCH"], "chronicle_state_hash": "0x9dd1d999802985f5", "tick": 2875140, "date": "y  5 m07", "envelope": { "format_version": 3, "cont
+PASS OW6 before the welcome the open door has no verb, and no bed is offered past Marta -- [true, {  }, ""]
+PASS OW6a from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not -- [{  }, "[@interact] Ask for a bed for the night"]
+PASS OW6b after it a bed can be asked for by day again (this is what OW6 would see) -- [{  }, "[@interact] Ask for a bed for the night"]
+PASS OW3a Marta has welcomed him -- ask
+FAIL OW3 then the next, and only the next; the first still answers -- [["stray hound", "companion comp_alden"], { "companions": -10, "companions#comp_alden": -10, "pets": 17 }]
+PASS OW4 planted: unpaced they all come up -- ["companion comp_alden", "companion comp_bram", "companion comp_hilda", "companion comp_maren", "companion comp_torin", "companion comp_vespera", "stray hound", "stray cat", "barrel"]
+ONE ON THE WAY: 8/9 passed
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
