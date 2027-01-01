@@ -307,10 +307,11 @@ func _gate_gossip() -> void:
 	if not page_ids().any(func(id: String) -> bool: return id.begins_with("people:")):
 		await press_talk(TalkMenu.QUESTIONS)
 	var people_rows := page_ids().filter(func(id: String) -> bool: return id.begins_with("people:"))
-	_ok("GOSSIP", "now he can ask after one he was told of, and there is a way back", people_rows.size() >= 1 and (TalkMenu.BACK in page_ids() or "farewell" in page_ids()) and page_ids().size() <= TalkMenu.MOST, str(page_ids()))
+	var told := people_rows.filter(func(id: String) -> bool: return " ".join(PackedStringArray(texts)).contains(String(store().first_name(int(id.get_slice(":", 1))))))
+	_ok("GOSSIP", "now he can ask after one he was told of just now, and there is a way back", told.size() >= 1 and (TalkMenu.BACK in page_ids() or "farewell" in page_ids()) and page_ids().size() <= TalkMenu.MOST, str(page_ids()))
 	if people_rows.is_empty():
 		return
-	await press_talk(String(people_rows[0]))
+	await press_talk(String((told if not told.is_empty() else people_rows)[0]))
 	var t2: Array = (talk().last_response.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return int(l.get("who", 0)) == npc and String(l.get("kind", "")) == "topic")
 	print("    asked about %s: %s" % [people_rows[0], " / ".join(PackedStringArray(t2.map(func(l: Dictionary) -> String: return String(l.text))))])
 	_ok("GOSSIP", "asking about that one answers, and the talk goes on", not t2.is_empty() and page_ids().size() >= 2, str(page_ids()))

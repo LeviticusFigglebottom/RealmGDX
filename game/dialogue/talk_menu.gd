@@ -759,7 +759,8 @@ func _to_know(ctx: Dictionary) -> Array:
 			continue
 		var t := trade(st, id)
 		if order.has(t):
-			out.append([order.find(t), id, t])
+			var far := int((st.call(&"rel", int(ctx["npc"]), id) as Dictionary).is_empty())      # first those they can say more of: he will ask (_people)
+			out.append([order.find(t) + far * order.size(), id, t])
 	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	var one_each: Array = []
 	for o: Array in out:
