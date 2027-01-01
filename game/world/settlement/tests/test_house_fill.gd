@@ -10,6 +10,8 @@ extends SceneTree
 ##   HF9  every room that is laid out for one thing has the piece that tells it, the first of its row; a floor to let has two tenants
 ##   HF10 a house of the older builders is furnished too, up its own stairs as well; who keeps a house of such a use has his place, and comes to it
 ##   HF11 a boat lies in the boat shed where a boat shed it is: kept as a stable or as a store it has its stalls or its goods, and no boat
+##   HF12 the house tells where each piece stands and the way it faces (meta `set`, for ROOMS' fine pieces): it stands there, its back to a wall,
+##        open before it; planted: a piece told the other way round is found
 ##   HF6  the site carries the number for these kinds alone, and only in a journey that has it
 ##   planted: a cupboard in the doorway is seen
 ##   godot --headless --path game --script res://world/settlement/tests/test_house_fill.gd -- [part=0 of=1] [kinds=villa]
@@ -157,6 +159,7 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 		var m0 := climbed(old["vol"], old["meta"], int(st[1]) + gy2)
 		_ok("HF10", over2 >= 3 and m3 > 8.0 and m3 > m0 * 0.6, "%s: %d things on its floor at %.1f m, %.1f square metres of it to walk on (bare: %.1f)" % [called, over2, int(st[1]) / 16.0, m3, m0])
 	_keeper(b, use, called, solid, set_out)
+	_told(b, called, things, set_out)
 	for up: int in floors:
 		var gy := ground(b["meta"])
 		var m2 := climbed(b["vol"], b["meta"], up + gy)
@@ -178,6 +181,67 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 		_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.LIVED_IN - 1, use)["vol"] as VoxelVolume).get_data() == da, "%s: with the number before it is as it was" % called)
 		var mine := craft.grow_structure(kind, sd, {"culture": "hearthfolk", "biome": "temperate_meadow", "wealth": wealth, "rooms": RoomsSwitch.LIVED_IN, "home": {"own": true, "household": 2}})
 		_ok("HF8", ((mine["meta"] as Dictionary).get("filled", []) as Array).all(func(s2: Array) -> bool: return String(s2[0]) == "stairs"), "%s: one for sale is bare" % kind, (mine["meta"] as Dictionary).get("filled", []))
+
+
+## Each piece as `set` tells it, against the voxels.
+func _told(b: Dictionary, called: String, things: Array, set_out: Array) -> void:
+	var vol: VoxelVolume = b["vol"]
+	var rows: Array = b["meta"].get("set", [])
+	var pieces := rows.filter(func(r: Array) -> bool: return HouseFill.SIZES.has(String(r[0])))
+	var wrong: Array = []
+	for r: Array in pieces:
+		var why := misplaced(vol, r)
+		if why != "":
+			wrong.append([r, why])
+	var ways := rows.filter(func(r: Array) -> bool: return String(r[0]) in ["stairs", "hanging", "boards"]).size()
+	_ok("HF12", wrong.is_empty() and pieces.size() == things.size() and ways == set_out.size() - things.size() and rows.size() > 0, "%s: %d pieces and %d other things are where the house tells them" % [called, pieces.size(), ways], wrong)
+	if not _turned and not pieces.filter(func(r: Array) -> bool: return String(r[0]) in ["bed", "cupboard", "chest"]).is_empty():
+		_turned = true
+		var r2: Array = (pieces.filter(func(r: Array) -> bool: return String(r[0]) in ["bed", "cupboard", "chest"])[0] as Array).duplicate()
+		r2[4] = -int(r2[4])
+		r2[5] = -int(r2[5])
+		_ok("HF12", misplaced(vol, r2) != "", "PLANTED: a %s told the other way round is found" % r2[0], misplaced(vol, r2))
+
+
+var _turned := false
+
+
+## What is wrong with a row of `set`: "" nothing.
+static func misplaced(vol: VoxelVolume, r: Array) -> String:
+	var s: Vector3i = HouseFill.SIZES[String(r[0])]
+	var out := Vector3i(int(r[4]), 0, int(r[5]))
+	var along := Vector3i(1, 0, 0) if out.x == 0 else Vector3i(0, 0, 1)
+	var at := Vector3i(int(r[1]), int(r[2]), int(r[3]))
+	var full := 0
+	for u in s.x:
+		for v in s.y:
+			for y in s.z:
+				var q0 := at + along * u + out * v
+				full += int(vol.get_voxel(q0.x, at.y + y, q0.z) != 0)
+	if full < 20:
+		return "nothing stands there (%d)" % full
+	var mid := at + along * (s.x / 2)
+	if vol.get_voxel(mid.x, at.y - 1, mid.z) == 0:
+		return "no floor under it"
+	var over := mid + out * (s.y / 2)
+	if String(r[0]) not in HouseFill.UNDER_EAVES and vol.get_voxel(over.x, at.y + s.z, over.z) != 0:
+		return "it stands in something"
+	var open := 0
+	for u3 in range(0, s.x, 2):
+		var o := at + along * u3 + out * (s.y + 3)
+		open += int(vol.get_voxel(o.x, at.y + 20, o.z) == 0)
+	if open * 2 * 2 < s.x:
+		return "it looks into something"
+	if String(r[0]) in HouseFill.FREE:
+		return ""
+	var held := 0
+	for u2 in range(0, s.x, 2):
+		for v2 in range(1, 11):
+			var q := at + along * u2 - out * v2
+			if vol.get_voxel(q.x, at.y + 6, q.z) != 0:
+				held += 1
+				break
+	return "" if held * 2 * 10 >= s.x * 6 else "no wall at its back (%d)" % held
 
 
 ## Who keeps the house stands at the piece the table names, and a body half a metre wide comes to him from the door.

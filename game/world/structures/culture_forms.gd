@@ -86,6 +86,7 @@ var wealth := 1
 var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
 var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
 var own_things: Array = []            # where its people's own things stand (HomeSpots), found before the rest is set out
+var set_rows: Array = []            # where HouseFill set its pieces (HouseFill._tell)
 var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
@@ -186,6 +187,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		meta["fit"] = set_out
 	if not filled_with.is_empty():
 		meta["filled"] = filled_with
+	if not f.set_rows.is_empty():
+		meta["set"] = HouseFill.above(f.set_rows, gy)      # where each piece stands and the way it looks, for who draws it finer (ROOMS)
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():

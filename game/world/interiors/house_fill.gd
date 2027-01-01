@@ -72,6 +72,8 @@ var open_rect := Rect2i()            # ... as it was kept, cells
 var eaves := false                   # its roof comes down to the floor: low things stand under it, where nobody can
 var under := PackedByteArray()       # ... there
 var wet := PackedByteArray()         # by voxel id: water is no floor (fill_built)
+var ringed := false              # logs lie round its fire and a pot stands on it (_ring)
+var told: Array = []             # where each piece stands, for who draws it finer (ROOMS): see _tell
 var feet: Array = []             # [the height of a floor, the floor before the stairs that begin there]
 
 
@@ -126,7 +128,17 @@ static func fill(form: CultureForms, kind: String, use := "home", bare := false,
 	me.wet = water
 	if not bare:
 		me._ring(row, use)
-	return me._fill(row, use, bare)
+	var out := me._fill(row, use, bare)
+	form.set_rows = me.told
+	return out
+
+
+## Writes down where the piece last drawn stands: [piece, x, y, z, ax, az, storey, room, k], voxels of the form's own frame (the meta's `set` has
+## them in its own). (x, y, z): its corner (u 0, v 0 of _b), at its back, on the floor; (ax, az): the way it faces, out of its wall. `u` runs along
+## it toward +x, or +z where it faces along x. `k`: the number _draw had. "stairs": the first tread's corner, facing the way up, `k` the treads;
+## "hearth" and "pot": the middle of the fire; "hanging": its lower corner on the wall; "boards": where the way through the wall begins.
+func _tell(what: String, x: int, y: int, z: int, face: Vector2i, storey: int, room: String, k: int) -> void:
+	told.append([what, x, y, z, face.x, face.y, storey, room, k])
 
 
 ## The same for a house of the older builders (M7, M8), which is no CultureForms: `v` as it was built, `res` what its builder told, the front door
@@ -162,7 +174,16 @@ static func fill_built(v: VoxelVolume, res: Dictionary, led: RoomPieces, kind: S
 				water[id] = 1
 	out["filled"] = fill(form, kind, use, false, water)
 	out["uses"] = form.uses
+	out["set"] = above(form.set_rows, CultureForms.Y0)
 	return out
+
+
+## The same rows, their floor `up` voxels higher.
+static func above(rows_of: Array, up: int) -> Array:
+	return rows_of.map(func(r: Array) -> Array:
+		var o := r.duplicate()
+		o[2] = int(o[2]) + up
+		return o)
 
 
 ## The rooms of storey `i`: [{name, at: [x0, z0, x1, z1] or none for the whole floor, pieces}].
@@ -201,10 +222,15 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 		if top.y < 0:
 			break
 		out.append(["stairs", top.x, top.z, top.y, ""])
+		told[-1][6] = landings.size()
 		landings.append(top)
 		from = top
+	if f.hearth.x >= 0:
+		_tell("hearth", f.hearth.x, f.hearth.y, f.hearth.z, Vector2i.ZERO, 0, "", 0)
 	if bare:
 		return out
+	if ringed:
+		_tell("pot", f.hearth.x, f.hearth.y, f.hearth.z, Vector2i.ZERO, 0, use, 0)
 	for st: Array in row.get("above", []):            # floors its builder gave stairs to: where one steps off them
 		landings.append(Vector3i(int(st[0]), int(st[1]), int(st[2])))
 	from = Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
@@ -215,9 +241,12 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 		var here := _rooms_of(row, use, i)
 		if i > 0 and i == landings.size() and use == "home" and bool(row.get("let", false)):
 			here = _let(out)
+			for t: Array in told:
+				if String(t[0]) == "boards":
+					t[6] = i
 		for zone: Dictionary in here:
 			_furnish(zone, i, out)
-			_hang(String(row.get("hang", "")), int(zone.get("hang", 2)), out)
+			_hang(String(row.get("hang", "")), int(zone.get("hang", 2)), out, i, String(zone.get("name", "")))
 		if i == 0 and String(row.get("floor", "")) != "":
 			_lay_floor(String(row["floor"]))
 	_keeper(String(((_Theme.table(TABLE).get("uses", {}) as Dictionary).get(use, {}) as Dictionary).get("keeper", "")))
@@ -256,11 +285,14 @@ func _furnish(zone: Dictionary, storey: int, out: Array) -> void:
 		var s: Vector3i = SIZES[what]
 		room -= float(s.x * s.y) / float(E * E)
 		out.append([what, int(at["x"]), int(at["z"]), level, String(zone.get("name", ""))])
+		var corner := _spot_at(Vector2i.ZERO)
+		var back: Vector2i = at["back"]
+		_tell(what, int(corner[0]), level, int(corner[1]), -back if back != Vector2i.ZERO else Vector2i(0, 1), storey, String(zone.get("name", "")), k)
 		n += 1
 
 
 ## What hangs on, or is painted on, a room's straight walls: a finger deep, over head-height of who sits, never over a window. No floor is lost.
-func _hang(sort: String, n: int, out: Array) -> void:
+func _hang(sort: String, n: int, out: Array, storey := 0, room := "") -> void:
 	if sort == "":
 		return
 	var w := 22
@@ -313,6 +345,7 @@ func _hang(sort: String, n: int, out: Array) -> void:
 		f._done()
 		hung.append(at)
 		out.append(["hanging", at.x, at.y, level, ""])
+		_tell("hanging", at.x + b2.x * (deep - 1), level + 16, at.y + b2.y * (deep - 1), -b2, storey, room, hung.size() - 1)
 
 
 ## The open middle of the house has a floor worth looking at: another stone or a woven field in place of the floor's own voxels.
@@ -368,6 +401,7 @@ func _let(out: Array) -> Array:
 					continue
 				_boards(mx2, lo.y - 1, hi.y + 1, gap)
 				out.append(["boards", mx2 * E, gap * E, level, ""])
+				_tell("boards", mx2 * E, level, gap * E, Vector2i(1, 0), 0, "", 0)
 				for z3 in range(maxi(gap - 1, 0), mini(gap + WIDE + 2, nz)):      # the way through stays free on both sides
 					for x3 in range(mx2 - FRONT, mx2 + FRONT + 1):
 						kept[x3 + nx * z3] = 1
@@ -396,6 +430,7 @@ func _ring(row: Dictionary, use: String) -> void:
 	if not bool(row.get("ring", false)) or use != String(row.get("own", "home")) or f.hearth.x < 0:
 		return
 	var h := f.hearth
+	ringed = true
 	for q in 4:
 		f._piece(&"log_seat")
 		for step in range(-9, 10):
@@ -498,6 +533,8 @@ func _draw_flight(at: Array, n: int, up: int) -> void:
 	# along: u from the foot, across: v
 	var cell := func(u: int, v: int) -> Vector2i:
 		return Vector2i(x0 + (u if dir.x > 0 else lx - 1 - u), z0 + v) if dir.x != 0 else Vector2i(x0 + v, z0 + (u if dir.y > 0 else lz - 1 - u))
+	var c0: Vector2i = cell.call(0, 0)
+	_tell("stairs", c0.x, level, c0.y, dir, 0, "", n)
 	f._piece(&"stairs")
 	for u in length:
 		var tread := mini(u / TREAD, n - 1)

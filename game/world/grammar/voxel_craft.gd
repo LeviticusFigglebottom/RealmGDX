@@ -645,6 +645,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if int(ctx["rooms"]) >= RoomsSwitch.LIVED_IN and HouseFill.takes(kind) and not _owned(ctx):
 				var lived := HouseFill.fill_built(vol, res, pieces, kind, String(ctx.get("use", "home")), seed_v, int(ctx.get("wealth", 1)))
 				meta["filled"] = lived["filled"]
+				meta["set"] = lived.get("set", [])
 				meta["uses"] = lived["uses"]
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
