@@ -15,6 +15,8 @@ extends Node
 ## tests run them headless. Per player slot (the host's local_slot); no singletons. Tunables: "services" in
 ## data/world/settlement_rules.json. Region off (no design): interact() returns false before anything is made.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const StallTrade := preload("res://items/stall_trade.gd")
 const NODE_NAME := "SettlementServices"
 
 var host: Node = null

@@ -3,6 +3,8 @@ extends RefCounted
 ## as the rows the stall's card had, by the same ids, and presses what a player presses for them: a good's line and the deal's button, the
 ## buttons beside the title, and for a theft the question's second button too. Nothing here acts past the window.
 
+const StallTrade := preload("res://items/stall_trade.gd")
+
 
 static func window(v: LivingValley) -> ExchangeWindow:
 	if v == null or not (v.get("valley_gear") is ValleyGear) or not v.valley_gear.is_exchange_open():
