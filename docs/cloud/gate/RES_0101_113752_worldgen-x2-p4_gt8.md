@@ -1,9 +1,10 @@
-# Result 0101_113752_worldgen-x2-p4_gt8 (part, 1 to come, 11:46 UTC, by GT8)
+# Result 0101_113752_worldgen-x2-p4_gt8 (FINAL, 11:50 UTC, by GT8)
 - branch: claude/prod-worldgen-five@7ed3198a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_db_mouths | PASS | 0 | 320 | 0 | 0 |
+| test_settlement_tiers | PASS | 0 | 478 | 0 | 0 |
 | test_street_net | PASS | 0 | 151 | 0 | 0 |
 
 **test_db_mouths** (rc=0, 320 s)
@@ -36,6 +37,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO8 a country laid out before has the entrance piece there still
   [PASS] MO8 1 kinds of 1 stand in a country, 1 in all, no piece in them, the way out leads out -- []
 SUMMARY: 25/25 PASS, 0 FAIL
+```
+
+**test_settlement_tiers** (rc=0, 478 s)
+```
+SUMMARY 22/22 (433547 ms)
 ```
 
 **test_street_net** (rc=0, 151 s)
