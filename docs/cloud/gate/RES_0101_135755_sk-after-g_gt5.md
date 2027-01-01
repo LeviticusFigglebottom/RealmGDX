@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-g_gt5 (partial, 15:31 UTC, by GT5; 5 of 9)
+# Result 0101_135755_sk-after-g_gt5 (partial, 15:32 UTC, by GT5; 6 of 9)
 - taken by GT5, 2027-01-01 14:34 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,5 +9,6 @@
 | test_goal_deeds | PASS | 632 | 6.0 | 0 | 1 |
 | test_hamlet_road | PASS | 579 | 5.5 | 0 | 1 |
 | test_first_seeds | PASS | 84 | 3.7 | 0 | 0 |
+| test_world_opening | PASS | 134 | 3.7 | 0 | 0 |
 
-Still to come: test_world_opening, test_fallen_ruler_told, test_town_riot, test_town_trial
+Still to come: test_fallen_ruler_told, test_town_riot, test_town_trial
