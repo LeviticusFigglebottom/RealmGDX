@@ -15,6 +15,7 @@ const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Spots := preload("res://world/grammar/home_spots.gd")
 const Fill := preload("res://world/settlement/tests/test_house_fill.gd")
+const FULL: Array[String] = ["naust"]      # homes with no floor to give: a boat lies in it (RECIPE.md 3)
 const TALL := 60                    # voxels of 1/32 m
 
 var fails := 0
@@ -216,11 +217,13 @@ func _grow(d: RegionDesign, part: int, of: int, every: bool) -> void:
 		var g := craft.grow_structure(String(p2["type"]), int(p2["seed"]), ctx)
 		ms += (Time.get_ticks_msec() - t1) - (t1 - t0)
 		n += 1
+		if String(p2["type"]) in FULL:
+			n -= 1                                    # (its way in is measured all the same)
 		for s0: Array in (g["meta"] as Dictionary).get("spots", []):      # what was set out afterwards keeps off it
 			if not _free_at(g["vol"], s0):
 				bad.append("%s: a piece stands where the %s goes" % [keys[i], s0[0]])
 		var spots: Array = (g["meta"] as Dictionary).get("spots", [])
-		for s: Array in spots:
+		for s: Array in spots if not String(p2["type"]) in FULL else []:
 			has[String(s[0])] += 1
 		if spots.size() < 2:
 			bare.append("%s %s" % [keys[i], spots.map(func(s2: Array) -> String: return String(s2[0]))])
