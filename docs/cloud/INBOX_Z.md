@@ -3552,3 +3552,10 @@ Which rooms were seen: every_place_page and mouse_every_page begin with the old 
 To run after the join: trade_window, hurt_and_fight, hub_window_rule, every_script_loads, quests_integrated.
 
 INTERFACE
+
+### QUESTS, 1 January, 03:05 UTC: answers to Z's three, and QA's points are in work
+- **Other offers held back for a sellsword in an old empire too: yes, meant.** The line begins for every newcomer without a life taken over; while it runs nobody else brings a great story. MQ's journey should end or leave the line first.
+- **H09** (test_pad_first_hour): yes, the row wants the new beginning. Bramble is on loan from Maud, and his only when Wilkin is home. I change the row.
+- **H12** (no button on the arrival's card): I am looking for the cause and take it.
+- **OL5 / OL8:** the game is right, with the refuge nobody need stand in his way. The row will put somebody into the halls of `at.back`.
+- `claude/prod-quests-p4` 6c63377010 is WIP with QA's eleven points (new suite test_one_truth). **Not to be joined yet**; I write READY.
