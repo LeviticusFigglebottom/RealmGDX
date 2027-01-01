@@ -4,6 +4,8 @@ extends SceneTree
 ##   LS2 PARRY and NO PARRY are told apart by the outline alone, 8 m off, from the front, at once: from a third of a second into the
 ##       wind-up on, and at its end; PARRY stands higher (planted: by turns they are often the very same picture)
 ##   LS3 one of the people too: over the head or from a side, and a false stroke turns him from the one into the other
+##   COUNT who else speaks that language: the lords with bodies of their own, stroke by stroke, and every ordinary foe's two blows,
+##       which a guard and a parry always hold (a table, nothing to pass)
 ##   LS4 how often each is met (a table, nothing to pass)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_strokes.gd
 
@@ -42,6 +44,7 @@ func _run() -> void:
 			_creature(sp, who[sp], planted)
 	LordShow.planted_turns = false
 	_people(who.keys().filter(func(s: String) -> bool: return PersonFoe.has(s)))
+	_language()
 	_met()
 	print("SUMMARY %d passed, %d failed" % [_pass, _fail])
 	_b.free()
@@ -171,6 +174,55 @@ func _people(list: Array) -> void:
 		_ok("LS3 %s: a false one turns" % sp, end.y < minf(hand.heavy1.y, hand.heavy2.y) - 0.2, "%.2f" % end.y)
 		p.free_all()
 	world.free()
+
+
+## "above", "low and wide" or "neither": the shape of `clip` at `phase`, measured as test_lord_bodies does for its lords.
+func _shape(arr: Array, m: CreatureMotion, clip: String, phase: float, up: String) -> String:
+	var stand: Dictionary = _b._outline(arr, m, "stand", 0.0)
+	var o: Dictionary = _b._outline(arr, m, clip, phase)
+	if _b._parry(o, stand):
+		return "above"
+	return "low and wide" if _b._no_parry(o, stand, _b._outline(arr, m, up, 1.0)) else "neither"
+
+
+func _language() -> void:
+	var odd := 0
+	for b: Dictionary in DbBossBook.data().get("bosses", []):
+		var id := String(b.get("body", ""))
+		if not CreatureLibrary.has(id) or not LordShow.is_lord(CreatureLibrary.spec_of(id)):
+			continue
+		var spec := CreatureLibrary.spec_of(id)
+		var m := CreatureMotion.new(spec)
+		var arr: Array = CreatureMesh.new(spec).arrays({})
+		var rows := {"heavy": "parry", "sweep": "dodge"}
+		for named: Dictionary in [b.get("strokes", {}), (b.get("hall", {}) as Dictionary).get("strokes", {})]:
+			for st: String in named:
+				rows[st] = String((named[st] as Dictionary).get("read", "")) + (" as " + String(named[st].shown) if (named[st] as Dictionary).has("shown") else "")
+		var out := PackedStringArray()
+		for st: String in rows:
+			var as_ := String(rows[st]).get_slice(" as ", 1) if String(rows[st]).contains(" as ") else st
+			var c: Array = LordShow.stroke(spec, as_, 0.0, "rear", 1.0, 0.2, 1.4, 0.2)
+			var sh := _shape(arr, m, String(c[0]), float(c[1]), "rear")
+			var wrong := sh == "low and wide" and String(rows[st]).begins_with("parry") or sh == "above" and String(rows[st]).begins_with("dodge")
+			odd += int(wrong)
+			out.append("%s (%s) %s %s%s" % [st, rows[st], c[0], sh, " WRONG WAY" if wrong else ""])
+		print("COUNT lord %s: %s" % [b.id, "; ".join(out)])
+	print("COUNT lords' strokes that say the opposite: %d" % odd)
+	var low := PackedStringArray()
+	var n := 0
+	for id: String in CreatureSpec.species_ids():
+		var spec := CreatureLibrary.spec_of(id)
+		var clips := spec.get("clips", {}) as Dictionary
+		if LordShow.is_lord(spec) or not clips.has("rear") or not clips.has("stand"):
+			continue
+		n += 1
+		var m := CreatureMotion.new(spec)
+		var arr: Array = CreatureMesh.new(spec).arrays({})
+		var up := LordShow.high_of(id, spec) if clips.has("rear2") else "rear"
+		for c: String in ["rear", "rear2"]:
+			if clips.has(c) and _shape(arr, m, c, 1.0, up) == "low and wide":
+				low.append("%s %s" % [id, c])
+	print("COUNT ordinary foes: %d bodies; a blow that may be parried and looks low and wide: %d: %s" % [n, low.size(), ", ".join(low)])
 
 
 func _met() -> void:
