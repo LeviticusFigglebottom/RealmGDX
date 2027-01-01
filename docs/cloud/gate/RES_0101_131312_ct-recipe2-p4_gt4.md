@@ -1,4 +1,4 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:19 UTC, 3 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:20 UTC, 5 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 27 pass, 2 not green; SCRIPT ERROR 0
 
@@ -7,6 +7,7 @@
 **So far: every script, house_fill in all four parts, house_kinds, house_recipe, house_recipe_live, house_use_live, keepers, own_rooms, two_rooms, homes_inside, place_works, town_duties, town_model are green.**
 **test_town_every_house (still running) has two red rows at Draamere:** EHa2, one of 47 doors: The Kiwiru Bequest (library) has no card, the words there are "[@interact] Trade with Kiwiru Kana"; EHa4: the bakery (04-14, The Sign of the Peel) and the cooper (07-18, The Tight Hoop) were not used all day without a reason (that row has come and gone since 24 December; green on 4efd5919).
 **test_town_every_house, whole: red in EHa2, EHa4 and EHc2.** Three doors of 76 give no card although E is offered: The Kiwiru Bequest (library) and The Keliawyn Staple (warehouse), "Trade with ...", and The Hog in Armour (tavern), "Ask Pru Fairweather for a bed". By its words E was the keeper's own there (a person one trades with), three tries long, and not the door's: whoever keeps the house stands nearer to him than its door. All else of the three towns is green. GT3 plays the same suite on number 5 without the recipe (0101_133944, 86f7e759); beside its answer it will show whose these are.
+**test_town_towns_journey: two rows red.** TT3: the keeper of the warehouse of Keliawyn is Wynric Tanner, and "Tanner" is a family of Belorgard; TTcA: on coming into Varaholt four notices stand one after the other, two are the most. **Both red suites run on the base 19b49d40 next, as you asked.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -55,4 +56,4 @@ FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are wa
 SUMMARY 16/18
 ```
 
-To come: test_settlement_planner, test_hamlet_hours, test_n_village_day
+To come: test_settlement_planner, test_hamlet_hours, test_n_village_day, test_town_towns_journey (the base 19b49d40), test_town_every_house (the base 19b49d40)
