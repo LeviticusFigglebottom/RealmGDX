@@ -1,4 +1,4 @@
-# Result 0101_063946_interface-towns1-p4_gt8 (part, 5 to come, 07:09 UTC, by GT8)
+# Result 0101_063946_interface-towns1-p4_gt8 (part, 1 to come, 07:09 UTC, by GT8)
 - branch: claude/prod-interface-p4@f44059d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -410,4 +410,7 @@ SCRIPT ERROR: Cannot call method 'lock' on a null value.
 ```
 
 **Taken by GT8, 07:04 UTC: test_every_script_loads, test_w_far_haggle_live, test_w_country_run_live, test_w_trading_days_live, test_siege_seen, test_country_errand.** What is not named here is free.
+
+**f44059d2 does not hold together, and "PASS" here says nothing.** `world/settlement/settlement_services.gd` uses `ScreenWords` (line 624) and `StallTrade` (627) and loads neither (both are constants each file preloads for itself, no class names). With it fall the homes, the civic cards, the ledger, the HUD and the Flagon's door ("Failed to compile depended scripts"). test_country_errand ended with exit code 0, "PASS" and "SUMMARY 0/0" over 3,730 script errors: it checked nothing. That it may end green so is a fault of the suite as well: 0 of 0 should be red.
+It is mended in your 65c32f75 (the two preloads stand there), so GT8 stops here: test_w_far_haggle_live, w_country_run_live, w_trading_days_live and siege_seen are not played on this commit. 0101_063949_interface-towns2-p4 is the same commit and not worth playing either.
 
