@@ -15,7 +15,7 @@
 
 **READY for the next build: `claude/cloud-db-one-fall` 4e5ff607a4** (on top of the king's branch 5ed7ad8530, which Z holds): a lord's fall is told once, what he said alive is not said after it, and the same thing found twice over is one number. Suites and commits in INBOX_Z.
 
-**Batch after, not READY** (state of 09:20 UTC). `claude/cloud-db-heard` holds `claude/cloud-db-second-lord` and more; it is the one to take when it is READY.
+**Batch after, not READY** (state of 11:20 UTC). `claude/cloud-db-heard` holds `claude/cloud-db-second-lord` and more; it is the one to take when it is READY.
 - **Second lords** (number 5 on): 31 lords met again in 12 worlds become 12. Journeys of 3 and 4 keep lord, ending and way out (144 places).
 - **The kinds of place are dealt** (number 5 on, the lead's yes c5e200a907): `KindDeal`, `test_db_kind_deal` 6/6. 24 of 28 kinds stand in 12 worlds, 21 did; the basilisk and the hive queen are met. Sewer, siege tunnel, ziggurat and lava depth need a ground: asked of WORLDGEN.
 - **No part of a fight ends before its great blow was shown:** boss_duels 13/13, all 28 lords, 234 parts.
@@ -23,7 +23,9 @@
 - Green with all of it: bosses_unit, mouths, lords_stay, every script. Green before the dealt kinds: lord_halls, judge, kinds, site_made, lords_owe, bosses_e2e, lord_sluice (the queen's two ends).
 - **Cured since 05:50, each with its plant:** the stair of a lava depth (seed 23021) was shut by two stones on the lip of its first step; the builder sweeps a lane where none is left (the place is open now). A riddle's things could be set on floor behind a slanting wall that nobody gets to; they stand now only where one comes from the room's own doors (**not run yet**).
 - **Put right, my own error:** the long riddle play-through (PH6, 150 places) emptied every place of its dwellers before playing it, and where a word is cut hangs on who lives where. So **it had played other riddles than a journey has, in every run until today,** also those I called green. The history seal of world 6 was such a case: in the real place its words can be come to. The run leaves the dwellers in now (slain). **Played again whole on a9118fd4a5: 150 of 150 places green;** and a body comes to every thing of every riddle in all 150 (PH9, with its plant). On the next build itself it has not been played.
-- **The last round** of `claude/cloud-db-heard` runs on 1b2273867d, which holds the one next build (Z's 4cbb2c48af): about forty suites in two trees (q20, q21). Begun 09:17 UTC; a quarter of an hour was lost to two queues that stood still.
+- **The last round** of `claude/cloud-db-heard` (9018139538 holds the named build 66d7fd8655). Green so far on 1b2273867d or c3f7738513: every script, bosses_unit, boss_duels, bosses_e2e, lords_owe, lord_halls, barrow_king, howe_keeper, barrow_halls, barrow_e2e, dungeon_plan, dungeon_story, after_reach 22/22, site_presets, region_entrances, site_composer, posts, lord_ship. About eighteen suites to come (q24), then the walks through the levels on the last commit (q27).
+- **Found by it and cured:** the town's word on a lord's fall came last of all in the new order of talk (in the named build; PEOPLE's table has my kind now, c52c96c183). 42 stairs in 150 places were a mark on the floor: 34 have steps, eight small rooms are named in the test.
+- **Open:** `test_foes_come` 16/17: one ghoul waited too long for its turn. Run again on my branch and on the named build, to tell whose it is.
 - **After it:** the join with MQ's askers on `claude/cloud-db-ledger` (INBOX_MQ).
 - The day keeper, the sapper captain and the Warden of the vault wait for CREATURES' `claude/prod-creatures-tells-p4`, as ordered.
 - After that: the blight without a hall; `SitePreset.heard` for MQ.
