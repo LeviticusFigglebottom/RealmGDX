@@ -194,6 +194,8 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_tapped.clear()
+			if actor != null and is_instance_valid(actor):
+				actor.forget_roll(&"page")
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
