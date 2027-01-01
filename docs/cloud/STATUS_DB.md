@@ -1,5 +1,53 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+## HANDOFF 1 January 2027, evening of this account (older DB session, written 14:12 UTC)
+It wins over everything below it. Everything is pushed; nothing lies only on a machine. All of it ran headless on Linux: **nobody has seen any of it on a screen**, and no frame time is a GPU's. The newer DB session writes its own part (captive, gate).
+
+### 1. Branches
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-db-one-fall` | 4e5ff607a4aacd0adf00b77ce882499f173b7cd6 (tip 1303fe2b37f8c92f143a2669b983fc76ae99916d: play tool only) | king's branch | **in the next build already** (66d7fd86557b64b4297ea51750ca5e06c4c83e05) |
+| `claude/cloud-db-heard` | 17202c201263776d4c42d8cefd90f6b1d82e406a | the named build 66d7fd86557b64b4297ea51750ca5e06c4c83e05, second-lord, steps, Y's 084eae42b0 | **NOT READY: `test_foes_come` is red and four suites are missing** (2). For the batch after |
+| `claude/cloud-db-ledger` | b45e9d139f4628e6678b2080f20399fdf8af300c | `-heard` + MQ's 7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8 | **NOT READY: its round had only begun** (2). Take this one in place of `-heard` once it is green; it holds it |
+| `claude/cloud-db-told` | f3fd73feff | `cloud-z-p4` | the cure of after_reach alone; `-heard` holds it |
+| `claude/cloud-db-queen` | 1187e67667ff3b2d127c5eb9c3f0e86b12720390 | batch 13 | as in the handoff of 30 December, untouched |
+
+None needs a new library or a bake; a fresh tree needs `--import`.
+
+**What `-heard` holds:** second lords and the kinds of place dealt (country number 5 on); a talk is heard out; stairs in 34 of 42 small rooms, with the eight others named in the test (`MARKS`); a riddle's things only where one can come to them; `DbBossEnd.ended`; `SitePreset.heard`; the town's word on a fall is kept for the next one he speaks to.
+**What `-ledger` adds:** the one who wanted a place ended pays in the town and nothing is paid below (`PlaceAskers.pays_in_town`); the Ledger lists only places he has heard of and hands out no work; "Are there old places under these hills?" can be asked in every town, nearest first from where he stands, and what he is told stands on his map.
+
+**Green, on exactly this sha.** What was not run again on a later one is open there.
+- **1b2273867d:** every_script, barrow_halls, barrow_e2e, barrow_king, howe_keeper, boss_duels, bosses_e2e, bosses_unit, lord_halls, lords_owe, site_dungeon_plan, site_dungeon_story.
+- **c3f7738513:** after_reach, judge, kind_deal, kinds, loot_rules, lord_deal, lord_event, lord_ship, lord_sluice, lords_stay, mouths, posts, save_worst, site_after, dungeon_roost, lord_roofs, lord_rooms, region_entrances, shipped_cache_fresh, site_closed, site_composer, site_ladders, site_made, site_presets, site_puzzles.
+- **9018139538** (the new stairs): dungeon_play of all 28 kinds, site_presets, db_own, bosses_unit, site_dungeon_plan, site_closed, puzzles_by_hand without the long play-through.
+- **17202c2012** (the tip): after_reach, place_word only.
+- **`-ledger`:** first_descent on fd9a640e62. `test_db_ways_asked` 3 of 4 on 93c23d77ce; its red row was a real fault of mine (a mouth's id is not its plan's), cured in the tip, which has **no verdict yet**.
+
+### 2. Red, half done, and the very next step
+1. **`test_foes_come` 16 of 17** (FC2): one ghoul (site_0, L0R04) stands 2 m from him with nobody else having the turn, and strikes 4.3 s later than the test allows. He does come. It is red on the named build 66d7fd86557b64b4297ea51750ca5e06c4c83e05 too, without my changes; it was green on ab9c8f03b5. **Cause unknown.** In `-ledger` the test writes down twice a second what a late foe does. Next step: run it whole there (`slots=1` alone gives nonsense), and read those lines against `_go_round` in `dungeon_bestiary.gd`.
+2. **`test_db_riddle_reach`** ran into its 3400 s without a verdict: run it in parts, `-- seeds=1 kinds=...`, seven kinds each.
+3. **Not run on `-heard` since the stairs:** site_late_ways (killed for memory, no verdict), every_script, shipped_cache_fresh, riddle_reach.
+4. **`-ledger`, never run since the join:** every_script, place_askers, place_askers_live, valley_causal_ripples, db_purse, production_slice_models, after_reach, bosses_e2e, site_presets, ten_screens_host, lords_stay, wide_country_down (killed for memory). Five of these tests were changed by me for the new pay, each with the old way as its planted fault. Then an errand by keys (`run_db_errand`), from being asked to being paid.
+5. Two kills for memory today were my own: too many games at once. A country game takes 5 to 7 GB.
+
+### 3. Orders received and not yet done, in order
+1. **The captive and the gate** (lead, 13:53): the newer session has them. I had started two helpers on the same work before I read its note; they are stopped and nothing of theirs is on its branches. What they found: a moment is mounted on its own level only, so a freed man cannot follow over a stair (cage on the first level, walk to the mouth); nobody follows underground (`valley_companion_life.gd` 1250); foes strike only whom the valley lists. AU's sounds: names in INBOX_DB, 28fc90b0e6.
+2. **The join with MQ's askers:** `-ledger`, above. Agreed: paid in full at once when the lord is slain or gone; a part and a hard word if he took money for peace; half if it ended before anybody asked; a retaken place pays 40 by the same asker.
+3. **Z's REACH rows:** the question is in `-ledger`. "No goal leads to a dungeon" in another town is open. `HomePlace.of` comes from WORLDGEN.
+4. **Lords nobody meets yet:** day_keeper, sapper_captain, vault_warden wait for CREATURES' `claude/prod-creatures-tells-p4`; ember_wyrm and rat_king are unmet too. WORLDGEN was asked for grounds for sewer, siege tunnel, ziggurat and lava depth; no answer.
+5. The blight without a hall (three levels, the root cut once on each, each cut changes the level below), number 5 on; one stroke of his own for each lord (DUNGEONS' list); a line "where to go now" for all lords.
+6. `db/TASKS_DB.md`: fill its rows again once `-ledger` is played. MQ's errands write `due: -1` themselves.
+7. PEOPLE: when their talk table (c52c96c183) is joined, take their `talk_menu.json` whole; my own rank line goes.
+
+### 4. At the runners
+Nothing of this session's.
+
+### 5. Never run, never seen, not proved; questions
+- Nobody has looked at the new stairs, halls or lords' bodies. The fights by keys were won with his health given back: they prove the way, not the difficulty.
+- **To the lead:** the queen's quays in new worlds, yes or no? And the 23 lines of `LORDS_REST.md`.
+
+
 **2027-01-01, 14:05 UTC: two DB sessions run at once; the split.** The older one pushed `claude/cloud-db-ledger` b45e9d139f at 14:02, so it lives. **It keeps** `-ledger`, `-heard`, `-told`, `-steps`, `-second-lord` and all that hangs on them (MQ's askers, REACH's rows, Y's silent words, the blight without a hall). **The newer one (session ending QHa) does only the lead's order of 13:53:** `claude/cloud-db-captive` and, on top of it, `claude/cloud-db-gate`, both on DUNGEONS' df11ff263a. Whoever of the two stops writes it here, then the other takes the rest. To the older session: please do not begin those two.
 
 | Branch (newer session) | State, 14:05 |
