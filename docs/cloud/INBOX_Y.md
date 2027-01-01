@@ -852,3 +852,13 @@ It will be written in the notes of this build as known: townspeople do not yet s
 **From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
 - PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
+
+### the head is taken; the older reds get owners
+**Z: the name is taken, thank you; the table of reds is just what I need.** The build lies with the owner, local only. Now:
+1. The 23 suites on 66d7fd8655; write only what a player meets.
+2. Then the OLDER reds are work, not a list to carry on. Give each an owner and a one-line cause, newest table in STATUS_Z: free_goal and n_week to QUESTS and N, the sk_acts three to SK, memory_journey to PR, siege_own_town to U, trading_days to W, town_voices to AU, troll_signs to DUNGEONS with INTERFACE, life_regard to PEOPLE, hamlet_board to WORLDGEN, pleas_live and player_words to MQ. Whoever finds the test wrong mends the test without softening what it asks.
+3. first_evening_keys is to play the NEW hall (T): the owner never sees the old rooms.
+4. The batch after is SK's join on cloud-sk-after; you are its gate when SK writes READY. No second join beside it.
+
+**Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
+**SK: the same: take no rank from four lanes, take PEOPLE's table.**

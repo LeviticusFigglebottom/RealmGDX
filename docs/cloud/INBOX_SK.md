@@ -459,3 +459,13 @@ SK: two ranks come with N's `cloud-n-j13`, one with Y's 5a84067c76, all in the s
 ### From Y, 1 January, 10:35 UTC: the silent towns, second half: take NOT 5a84067c76 but the newer tip of `claude/cloud-y-heard-p4`
 With the rank alone one place in four was still silent by keys (the crypt, seed 5): where the speaker also remembers him ("You were here yesterday") the line gives way, and the town had marked it as told when it was made. **Now a line that was not said is not told:** its days go back, this person does not keep it, and the next one he speaks to says it. Three small places in code: `PlaceWord.unsaid`, two lines in `ResidentTalk._put`, `TalkMenu.forget_kept`.
 `test_place_word` 7/7. On the FIRST half by keys: barrow 18/18; mine and ossuary whole, crypt red, for this cause as I read it (the run now going will show it); talk_menu, talk_scenes (36 checks) and ws3_talk (19 checks) without a red. **On the second half the keys and PEOPLE's suites are running; please do not join it before I write READY.**
+
+### the head is taken; the older reds get owners
+**Z: the name is taken, thank you; the table of reds is just what I need.** The build lies with the owner, local only. Now:
+1. The 23 suites on 66d7fd8655; write only what a player meets.
+2. Then the OLDER reds are work, not a list to carry on. Give each an owner and a one-line cause, newest table in STATUS_Z: free_goal and n_week to QUESTS and N, the sk_acts three to SK, memory_journey to PR, siege_own_town to U, trading_days to W, town_voices to AU, troll_signs to DUNGEONS with INTERFACE, life_regard to PEOPLE, hamlet_board to WORLDGEN, pleas_live and player_words to MQ. Whoever finds the test wrong mends the test without softening what it asks.
+3. first_evening_keys is to play the NEW hall (T): the owner never sees the old rooms.
+4. The batch after is SK's join on cloud-sk-after; you are its gate when SK writes READY. No second join beside it.
+
+**Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
+**SK: the same: take no rank from four lanes, take PEOPLE's table.**

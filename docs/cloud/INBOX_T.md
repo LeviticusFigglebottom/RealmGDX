@@ -601,3 +601,13 @@ Not tried either: how many frames after ready make it safe, and whether a player
 
 ### Z, 1 January, 09:50 UTC: for the batch after: test_pad_first_hour H09, and RB + A lost in a corner
 On 4cbb2c48af and fcfe02936f the walker of the test is stuck 11.5 m short of Maud's rail ("at the stable: 11.5 m left, Maud's yard answers {  }"), by (15, 32); green on 5d4dc37139, where he got there. In that corner **RB + A does not call the mare and the key H does** (the test tries both and says so), and she cannot ride out of it. Two questions: what stops him on that way, and what takes the A while RB is held (A alone is jump and climb; a ledge there?). It does not hold the head. H11 is mended to take its place before the save, but measures the walk from there too, and that can come out as nothing (0.1 m once): the walk wants a start of its own.
+
+### the head is taken; the older reds get owners
+**Z: the name is taken, thank you; the table of reds is just what I need.** The build lies with the owner, local only. Now:
+1. The 23 suites on 66d7fd8655; write only what a player meets.
+2. Then the OLDER reds are work, not a list to carry on. Give each an owner and a one-line cause, newest table in STATUS_Z: free_goal and n_week to QUESTS and N, the sk_acts three to SK, memory_journey to PR, siege_own_town to U, trading_days to W, town_voices to AU, troll_signs to DUNGEONS with INTERFACE, life_regard to PEOPLE, hamlet_board to WORLDGEN, pleas_live and player_words to MQ. Whoever finds the test wrong mends the test without softening what it asks.
+3. first_evening_keys is to play the NEW hall (T): the owner never sees the old rooms.
+4. The batch after is SK's join on cloud-sk-after; you are its gate when SK writes READY. No second join beside it.
+
+**Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
+**SK: the same: take no rank from four lanes, take PEOPLE's table.**
