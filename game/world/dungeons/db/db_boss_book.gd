@@ -116,9 +116,14 @@ static func pick(plan: Dictionary, D: Dictionary = {}) -> Dictionary:
 	var fac := String(plan.get("faction", (plan.get("occupants", {}) as Dictionary).get("faction", "")))
 	var body := String(pk.get("species", ""))
 	var bosses: Array = (D if not D.is_empty() else data()).get("bosses", [])
+	var place := String(plan.get("preset", ""))
+	for b_v: Variant in bosses:                       # one who belongs to a place laid out by hand stands there, in a country new enough to know him
+		if b_v is Dictionary and place != "" and ((b_v as Dictionary).get("places", []) as Array).has(place) \
+				and RegionSwitch.number() >= int((b_v as Dictionary).get("from", 0)):
+			return b_v
 	for pass_i in 3:
 		for b_v: Variant in bosses:
-			if not (b_v is Dictionary):
+			if not (b_v is Dictionary) or (b_v as Dictionary).has("places"):
 				continue
 			var b: Dictionary = b_v
 			var kinds: Array = b.get("kinds", [])

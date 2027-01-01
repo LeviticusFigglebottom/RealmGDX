@@ -27,6 +27,8 @@ var _carried: Array[Node3D] = []           # in the bearers' hands
 var _dark_at := 0.0
 var _glance_until := -1.0
 var _said := false
+var gone := {}                             # bowls he has swept out of his own accord (LordBier), till his dark is over
+var by_hand := false                     # the last one was kindled, not waited for
 
 
 static func of(plan: Dictionary) -> Dictionary:
@@ -93,8 +95,8 @@ func _flame(at: Vector3, energy: float, range_m: float) -> Node3D:
 ## The first `n` bowls burn, and their bearers carry fire. In his dark the next one's hand shows a small flame: it is his turn.
 func _show(n: int) -> void:
 	for i in cells.size():
-		_flames[i].visible = i < n
-		_carried[i].visible = i <= n
+		_flames[i].visible = i < n and not gone.has(i)
+		_carried[i].visible = i <= n and not gone.has(i)
 		_carried[i].scale = Vector3.ONE * (1.0 if i < n else 0.45)
 		var l := _carried[i].get_node(^"Light") as OmniLight3D
 		l.light_color = FIRE
@@ -102,9 +104,23 @@ func _show(n: int) -> void:
 		l.omni_range = 5.0
 
 
+## Does bowl `i` burn?
+func burns(i: int) -> bool:
+	return not gone.has(i) and (until < 0.0 or i < lit)
+
+
+## He sweeps one out: it stays out until they all take fire again.
+func put_out(i: int) -> void:
+	gone[i] = true
+	if is_inside_tree():
+		_show(lit if until >= 0.0 else cells.size())
+
+
 ## He puts them out.
 func dark(now: float) -> void:
 	lit = 0
+	gone.clear()
+	by_hand = false
 	until = now + float(row.get("dark_s", 45.0))
 	_dark_at = now
 	_said = false
@@ -130,6 +146,7 @@ func kindle(n: int) -> Dictionary:
 		_wrong(n)
 		return {text = String(row.get("early", "")), last = false}
 	lit += 1
+	by_hand = lit == cells.size()
 	live.fight.break_anchor()
 	_show(lit)
 	_points()
@@ -164,7 +181,7 @@ func tick(now: float) -> bool:
 	for i in _carried.size():                 # a blow slid off him: the cold hands flare, all of them, for a moment
 		var cold := until >= 0.0 and i >= lit
 		var l := _carried[i].get_node(^"Light") as OmniLight3D
-		_carried[i].visible = not cold or i == lit or g > 0.0
+		_carried[i].visible = (not cold or i == lit or g > 0.0) and not gone.has(i)
 		l.light_color = COLD if cold and g > 0.0 else FIRE
 		l.light_energy = 1.6 + (3.0 * g if cold else 0.0)
 		l.omni_range = 5.0 if not cold or g > 0.0 else 2.2
@@ -174,6 +191,7 @@ func tick(now: float) -> bool:
 ## His dark is over: every bowl burns.
 func over() -> void:
 	until = -1.0
+	gone.clear()
 	lit = cells.size()
 	live.fight.warded = false
 	_show(cells.size())

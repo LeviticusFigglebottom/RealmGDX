@@ -3,7 +3,8 @@ extends SceneTree
 ## same hand that has not).
 ##   LS1  nobody shares one: a counted stroke belongs to one lord; no lord in OWN ends by a heavy that turns into a sweep
 ##   LS2  the founder's maul falls with the last toll and not before, in the dark and held back alike: five tolls, and four in his last part
-##   LS3  the newcomer who counts wins more often than the one who does not
+##   LS3  his own stroke hurts the newcomer who counts less than half as often as the one who does not
+##   LS4  and he wins more often
 ##   LP1  planted: a bell that tolls by its own clock, and LS2 is red
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_strokes.gd [-- --fights=N]
 
@@ -86,11 +87,14 @@ func _run() -> void:
 	world.setup(vs)
 	var knobs := DungeonRoster.resolve_knobs({})
 	var fights := 8
+	var tier := int(((cfg.duels as Dictionary).get("tiers", {}) as Dictionary).get(String(d.id), (cfg.duels as Dictionary).get("tier", 2)))
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--fights="):
 			fights = a.get_slice("=", 1).to_int()
+		if a.begins_with("--tier="):
+			tier = a.get_slice("=", 1).to_int()
 	var won := {"answers": 0, "misses": 0}
-	var tier := int(((cfg.duels as Dictionary).get("tiers", {}) as Dictionary).get(String(d.id), (cfg.duels as Dictionary).get("tier", 2)))
+	var met := {"answers": [0, 0], "misses": [0, 0]}        # his own stroke: [how often it hurt him, how often it fell]
 	for i in fights:
 		Duels.shift = i
 		var p := Duels.plan_for(d, tier, knobs)
@@ -100,7 +104,13 @@ func _run() -> void:
 		for how: String in won:
 			var r := Duels.duel(world, p, how, cfg, 7 + i * 101, prep)
 			won[how] += int(bool(r.won))
+			var seen: Dictionary = r.get("seen", {})
+			for k in (seen.get("tells", []) as Array).size():
+				if String(seen.tells[k][0]) == "heavy":
+					met[how][1] += 1
+					met[how][0] += int(String(seen.opens[k][0]) in ["hit", "guard_break"])
 			print("    fight %d %s: %s in %.0f s, hero %.2f, lord %.2f, taken %d, %s" % [i, how, r.ended, r.seconds, float(r.get("hero", 0.0)), r.hp, int(r.get("taken", 0)), str((r.get("seen", {}) as Dictionary).get("results", {}))])
-	_ok(int(won.answers) > int(won.misses) and int(won.answers) * 2 > fights, "LS3 the newcomer who counts wins %d of %d, the one who does not %d" % [won.answers, fights, won.misses])
+	_ok(int(met.answers[0]) * int(met.misses[1]) * 2 < int(met.misses[0]) * int(met.answers[1]), "LS3 his own stroke hurts the one who counts %d times of %d, the one who does not %d of %d" % [met.answers[0], met.answers[1], met.misses[0], met.misses[1]])
+	_ok(int(won.answers) > int(won.misses) and int(won.answers) * 2 > fights, "LS4 the newcomer who counts wins %d of %d, the one who does not %d" % [won.answers, fights, won.misses])
 	print("SUMMARY: %d PASS, %d FAIL" % [_good, _bad])
 	quit(1 if _bad > 0 else 0)

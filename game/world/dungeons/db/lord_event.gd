@@ -47,6 +47,8 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 			n = LordSluice.new()
 		"ship":
 			n = (load("res://world/dungeons/db/lord_ship.gd") as GDScript).new() as LordEvent
+		"bier":
+			n = (load("res://world/dungeons/db/lord_bier.gd") as GDScript).new() as LordEvent
 	n.live = of_live
 	n.H = hall
 	var saved := read(of_live._save(), of_live.site_id)
