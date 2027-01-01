@@ -564,3 +564,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2027-01-01 15:43 UTC. 0101_125431_weapons-swordb-p4_gt7: 0 green, 0 red, 1 to go; 0101_135755_sk-after-i_gt7: 4 green, 0 red, 1 to go; 0101_121006_dungeons-deal_gt7: 18 green, 2 red, 3 to go; 0101_113831_slopes-hole1-p4_gt7: 2 green, 2 red, 1 to go
 - heartbeat 2027-01-01 15:59 UTC. 0101_133118_n-drill2_gt7: 8 green, 3 red, 1 to go; 0101_113831_slopes-hole1-p4_gt7: 2 green, 2 red, 1 to go
 - heartbeat 2027-01-01 16:15 UTC. 0101_133118_n-drill2_gt7: 8 green, 4 red, 2 to go; 0101_113831_slopes-hole1-p4_gt7: 2 green, 3 red, 1 to go
+- heartbeat 2027-01-01 16:31 UTC. 0101_113831_slopes-hole1-p4_gt7: 2 green, 3 red, 1 to go; idle_0101_witness_gt7: 0 green, 0 red, 2 to go
