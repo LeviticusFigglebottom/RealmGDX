@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 03:24 UTC, 3 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 04:28 UTC, 3 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 4 pass, 3 not green; SCRIPT ERROR 0
 
@@ -15,6 +15,8 @@ From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_nig
 **test_flagon_night_counts on eb1142ca: 1 of 5, FN1, FN2, FN3, FN5 red.** The suite is written for the old door: it waits at the forecourt for "Rest at the Tavern" and presses E there. The new hall has no such words at its door, so no night is taken and everything after it follows. The run as before is going; if it is green the suite wants `FD.as_before()`, and the night in the new hall counting for the first line needs a row of its own (test_night_in_the_hall does not look at the line).
 
 The run as before was stopped at T's word; the suite goes on at 7e7a381e, 0101_033200_t-player6-p4.
+
+**test_martas_room on 7250ded8: red, and it cannot end; stopped by me.** MR6's first half is green, then it presses interact at the Flagon's door and waits for the scene "inn" (line 72); a new journey has none, `inn.panel` is asked of the valley (script error, line 76) and the suite stands still without a quit. It is about the old room: `FD.as_before()`. The run with REALM_TEST_AS_BEFORE=1 is next. What MR1 to MR3 say (the price named, the night paid once, too light a purse) then needs its row at the new bar too; test_night_in_the_hall has the night, with the price 0.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -46,4 +48,4 @@ test_flagon_night_counts, the failing lines:
   [FAIL] FN5 :: planted: the night alone does not pass FN1, and a stranger's words are told apart -- Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.
 ```
 
-To come: test_martas_room, test_inn_town, test_n_own_bar
+To come: test_inn_town, test_n_own_bar, test_martas_room (as before)
