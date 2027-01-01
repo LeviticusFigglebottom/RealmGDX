@@ -1,6 +1,6 @@
-# Result 0101_004159_people-join2-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_004159_people-join2-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-people-p4-join @ 81029ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **5 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 **Taken by GT9, 00:44 UTC: test_talk_scenes, test_first_evening_hall, test_orientation_live, test_to_the_crag, test_hurt_on_the_way, test_talk_menu, test_talk_stakes, test_talk_stays.** What is not named here is free.
 
@@ -19,6 +19,7 @@
 | test_hurt_on_the_way | 81029ceb | pass | 152 | 4.9 | 0 |
 | test_talk_menu | 81029ceb | **FAIL** rc=1 | 419 | 5.8 | 0 |
 | test_talk_stakes | 81029ceb | **FAIL** rc=1 | 102 | 4.8 | 0 |
+| test_talk_stays | 81029ceb | pass | 198 | 5.6 | 0 |
 
 **test_orientation_live** @ 81029ceb (rc=99, 267 s)
 ```
