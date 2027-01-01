@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 1 January 2027, 04:56 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 05:32 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
@@ -9,10 +9,15 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 13, new library | `claude/cloud-pr-b13` 57ab1efc32b01295b9307c816feeb1b6d4c7bebc (holds the three above) | **READY**, see below |
 | Batch 13 | `claude/cloud-pr-works-on11` bdbbe44960466eeb5a50feb8fd665706a856f00b (b13-on11 with the crown's works seen; replaces works-seen) | the crown's works are seen, and he may lend a hand. The red of the first join (one called had gone to the next village that day) is cured: laid part and the journey by keys green on this sha, every script loads (3891). Tools list 114 of 116, the two reds are `dll_lint` (the Windows Chronicle must be built from these sources, on the PC). **READY for batch 13**, instead of b13-on11 or after it |
 | **READY**, behind batch 13, no new library | `claude/cloud-pr-owed-on11` c2d8f61254d45e898c7c7f64e499290093b5df07 (batch 13 as read, and `cloud-pr-owed` ba1c3df3a2) | the four short stories: all ten endings on the list played by keys, 13 of 13 each, F5 and F9 and the week after. *Owed* takes 2 nights, not 27. Three cures in the stories' code, two read by MQ, the third is new. Joined, c2d8f61254: tools list 114 of 116 (the two are `dll_lint`), every script loads, and a fourth cure: a short story that comes a second time has a page of its own. On the joined sha again: *Owed* from the title to a week after, 13 of 13, the season 12 of 12, hours 12 of 12 |
-| **Batch 14, READY**, new library | `claude/cloud-pr-b14-on11` 57dae3e96ed13a072d0f0c0a3aef8e8bce58e7c9 (batch 13 with the short stories, c2d8f61254, and `claude/cloud-pr-trial` 441f72457d) | the riot, the ruler's works (the two rows below) and the trial. **On 00d998b27f, the commit before the stories came in:** tools list 114 of 116, the two are `dll_lint` (the Windows Chronicle, on the PC); by keys the trial for, against and at home 14, 6 and 9 of 9, the riot 9 and at home 5 of 5, the works 15 of 15, the ruler's town 5 of 5. First seeds 9 of 9 on the commit before, which differs by none of their files. Whole `chronicle_ci` green on the same `chronicle/`. The evening 9 of 10: EV2, N's known one |
+| **Batch 14, READY and read by the lead** (the batch after), new library | `claude/cloud-pr-b14-on11` 57dae3e96ed13a072d0f0c0a3aef8e8bce58e7c9 (batch 13 with the short stories, c2d8f61254, and `claude/cloud-pr-trial` 441f72457d) | the riot, the ruler's works (the two rows below) and the trial. **On 00d998b27f, the commit before the stories came in:** tools list 114 of 116, the two are `dll_lint` (the Windows Chronicle, on the PC); by keys the trial for, against and at home 14, 6 and 9 of 9, the riot 9 and at home 5 of 5, the works 15 of 15, the ruler's town 5 of 5. First seeds 9 of 9 on the commit before, which differs by none of their files. Whole `chronicle_ci` green on the same `chronicle/`. The evening 9 of 10: EV2, N's known one |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
+
+**In work now:**
+- **The bands over 300 years on batch 14's library** (slice plan, row 13): six worlds, ten seeds each, every probe; the risings and the trials have moved the histories.
+- **A worker's life in the Old Empire to day 60**, by keys. The first go was killed on day 27 for want of memory on this box. It is no leak: 5.1 GB after the first day, 6.0 GB from day 12 on and flat (headless, without a picture).
+- After that: the lives not yet played (Old Empire as a fighter and as a trader, Free Cities as a worker, Dark Age as a fighter).
 
 **New shas on 1 January, files of no weight:** 2228 `.uid` files that Godot makes for itself had come into b13 with a commit of mine (MQ saw it). They are out of b13, b13-on11, works-on11, riot-seen and ruler-works; nothing else in those commits, and nothing named one of them. What is proved below was proved on the commit before: b13 fd533c1714, b13-on11 d815c3fafc, works-on11 ea6020d25b.
 
