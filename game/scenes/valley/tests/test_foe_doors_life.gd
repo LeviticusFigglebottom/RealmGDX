@@ -198,7 +198,7 @@ func _run() -> void:
 	var got := await _siege(men, 30.0)
 	var blades := men.filter(func(f: Dictionary) -> bool: return not bool(f.get("ranged", false)))
 	var off := blades.filter(func(f: Dictionary) -> bool: return bool(f.get("waits", false)) or not bool(f["aggro"])).size()
-	_ok(off == blades.size() and ce.called_out > calls and a.global_position.y > below.y + 2.0, "FL3 he on the loft: %d of %d with a blade have drawn off, %d calls, %d frames inside" % [off, blades.size(), ce.called_out - calls, got.inside])
+	_ok(off == blades.size() and ce.called_out > calls and a.global_position.y > below.y + 2.0, "FL3 he on the loft (%.1f m up): %d of %d with a blade have drawn off, %d calls, %d frames inside" % [a.global_position.y - below.y, off, blades.size(), ce.called_out - calls, got.inside])
 	loft.free()
 	at = below
 	lv.world.teleport_player(a, at)
@@ -206,7 +206,7 @@ func _run() -> void:
 	came = await _till_in(men, 1)
 	DoorWay.on = false
 	var old := await _falls(men)
-	_ok(came and (_in_there(men) > 0 or int(old[1]) > 0), "FL4 planted: %d still inside, %d steps through a wall" % [_in_there(men), old[1]])
+	_ok(came and (_in_there(men) > 0 or int(old[1]) > 0), "FL4 planted (one had come in: %s): %d still inside, %d steps through a wall" % [came, _in_there(men), old[1]])
 	DoorWay.on = true
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(0 if _f == 0 else 1)
