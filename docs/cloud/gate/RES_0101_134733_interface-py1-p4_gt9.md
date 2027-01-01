@@ -1,8 +1,10 @@
-# Result 0101_134733_interface-py1-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_134733_interface-py1-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-interface-p4 @ 5d29774c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 13:50 UTC: test_pad_first_hour, on the branch's newest commit 5d29774c, which holds the one asked for (77eb6704).**
+
+**The stall rows are red as on 00abe216, H06 twice and H07 three times.** At stall 4 X is pressed, `_stall` finds neither the card nor the new window (`_trade_window()`), goes on, and he cannot move any more. So something has him, and it is not what the test looks for; I had taken it for the stall's window without proof. A probe prints what stands on the screen after that X (test_pad_first_hour_gt9, below). H12 (the road question) and H09 (the horse) are green here; H11 is 1.7 m off, the old row that cloud-z-p4 has mended (6cde182c).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
