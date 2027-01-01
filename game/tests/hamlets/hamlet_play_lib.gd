@@ -62,6 +62,7 @@ func _lay_roads() -> void:
 func travel(to: Vector3, stop := 3.0, max_s := 420.0, by_lane := false) -> float:
 	if roads == null:
 		_lay_roads()
+	await down_the_stair()
 	var t0 := Time.get_ticks_msec()
 	var me := Vector2(pos().x, pos().z)
 	var goal2 := Vector2(to.x, to.z)
