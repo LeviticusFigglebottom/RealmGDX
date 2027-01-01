@@ -1,5 +1,13 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 1 January, 01:05 UTC: new U session (this one counts; kept true)
+**Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one. In order: (1) residents run from beasts, (2) one branch for the batch, (3) the rows with `set_task`, (4) `test_siege_own_town` where the town falls.
+
+| Branch | State | What |
+| --- | --- | --- |
+| `claude/cloud-u-after` | **WIP, joined, nothing run on it yet** | cloud-z-p4 fd4e5e7851 + cloud-u-killing eb2943dc94 (b4e571c250 in it) + cloud-u-standard 6eac9c3018. Two conflicts, both settled by keeping both sides (`road_life_view.gd`, `FORK_DRIFT.md`) |
+| `claude/cloud-u-tasks` | **WIP, joined, nothing run on it yet** | the same + cloud-mq-tasks 4708d2d367, for my rows of `set_task` |
+
 ## 31 December, 18:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
 **In order:** (1) `claude/cloud-u-killing` joined with batch 11 70c780f260 (61bff07d2b, pushed; the libraries are being built), then every row of it run on the join: nothing ran on it since the merge of 30 December. (2) U's part of the player-facing round on `claude/cloud-u-p4`: rumours and questions offered about people he has never heard of, and what stands on my own cards for a mouse. (3) The rest of my own list.
