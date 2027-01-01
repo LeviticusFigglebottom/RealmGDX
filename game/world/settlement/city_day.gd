@@ -372,7 +372,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):
-				out[h] = [String(c[2]), String(c[3])]
+				out[h] = [String(c[2]), String(c[3]) if String(c[3]) != "" or String(c[2]) != "home" else String(r["home"])]      # ("home" of no house: his own)
 	return out
 
 

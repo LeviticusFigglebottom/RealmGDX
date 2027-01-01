@@ -2,8 +2,8 @@ extends SceneTree
 ## Cloud PR gate: the crown's works are seen, and he may lend a hand (WorksCrew, TownWorks, SettlementCrowd.set_to_work).
 ## The near country's places, and two walled towns of the wide one, without a window:
 ##   TW1 every kind of work in every place has a heap clear of the houses, its people round it an arm's length apart, a tool for each and a model for all
-##   TW2 at nine every one of them is there, whatever the work and wherever he lives; at ten and at three they stand at it, tool in hand; at half past twelve and in the evening nobody does; the same ones the next day
-##   TW3 a matter's call and a given word go before it, each in its hours
+##   TW2 at nine every one of them is there, whatever the work and the season and wherever he lives; at ten and at three they stand at it, tool in hand; at half past twelve and in the evening nobody does; the same ones the next day
+##   TW3 a matter's call and a given word go before it, each in its hours; who has gone away for the day is not sent, another has his place
 ##   TW4 nobody on a feast, a day of rest, in a siege, a plague or a curfew's hours; in hard weather they are under a roof
 ##   TW5 when it is over their days are as they were; PLANTED: a town without works has nobody called
 ## A real journey (a work the Chronicle itself gives a country town):
@@ -147,10 +147,13 @@ func _laid(rev: int, where: String) -> void:
 			var all: Array = (c["who"] as Dictionary).keys()
 			all.sort()
 			sc.set_to_work(tw.idx, c)
-			var nine := at(tw, 9.0)
-			if nine != all:
-				gone.append([name_, row["work"], "at nine", nine.size(), all.size()])
+			for season in 4:                                  # (a harvest morning has them in the fields at seven)
+				give(tw, {"season": season})
+				var nine := at(tw, 9.0)
+				if nine != all:
+					gone.append([name_, row["work"], "at nine", season, nine.size(), all.size()])
 			sc.set_to_work(tw.idx, {})
+			give(tw)
 			print("NOTE %s, %s: %d people, the heap %.0f m from the middle, %.0f m from the road's mouth" % [name_, row["work"], (c["who"] as Dictionary).size(), (c["at"] as Vector2).distance_to(tw.rec["pos"]), (c["at"] as Vector2).distance_to(tw.rec.get("arrival", tw.rec["pos"]))])
 		var crew: Dictionary = crews[TownYear.WORK_KINDS[1 + n % 5]]
 		var who: Array = (crew["who"] as Dictionary).keys()
@@ -181,6 +184,12 @@ func _laid(rev: int, where: String) -> void:
 			sc.ask_out(sid, {})
 			if a10.has(one) or not a10.has(who[1]) or not a15.has(one) or a15.has(who[1]) or at(tw, 10.0) != who:
 				called.append([name_, a10, a15])
+		# ---- one is at a market, one on the road to the next place: others of the place have theirs
+		give(tw, {"absent": {one: true}, "walkers": {String(who[1]): {}}})
+		var others := at(tw, 10.0)
+		give(tw)
+		if others.size() != who.size() or others.has(one) or others.has(who[1]) or who.slice(2).any(func(k3: String) -> bool: return not others.has(k3)) or at(tw, 10.0) != who:
+			called.append([name_, "away", who, others])
 		# ---- what stops it
 		for st2: Dictionary in [{"feast": true}, {"rest": true}, {"crises": ["siege"]}, {"crises": ["plague"]}, {"curfew_from": 9, "curfew_until": 17}]:
 			give(tw, st2)
@@ -258,20 +267,24 @@ func keys_at(tw: SettlementCrowd.Town) -> Array:
 
 ## Those of the crew whom no matter and no given word has elsewhere at this hour: TW3 has it that both go first, and a journey may have a matter
 ## in the place (this one has: one of the five is looked for elsewhere all day), so the heap is owed these, by name, and not the whole crew.
+## Asked is whom the day has sent there, not whom the crew was drawn from: with the villages of batch 11 one of the five had gone to the next
+## village for the day, was waited for till past noon, and stood in nobody's way but this row's. TW3 has it that another has his place then.
 func free_now(tw: SettlementCrowd.Town) -> Array:
 	var h := int(TownLife.hour_of(v))
-	var out := (tw.working.get("who", {}) as Dictionary).keys().filter(func(k: String) -> bool:
-		return not ((tw.called.get(k, []) as Array) + (tw.asked.get(k, []) as Array)).any(func(r: Array) -> bool: return CityDay._in(h, int(r[0]), int(r[1]))))
+	var sent: Dictionary = tw.day.get("called", {})
+	var out := sent.keys().filter(func(k: String) -> bool:
+		return (sent[k] as Array).any(func(r: Array) -> bool: return String(r[2]) == WorksCrew.KIND) and not ((tw.called.get(k, []) as Array) + (tw.asked.get(k, []) as Array)).any(func(r: Array) -> bool: return CityDay._in(h, int(r[0]), int(r[1]))))
 	out.sort()
 	return out
 
 
 ## Frames until the whole crew stands there, two minutes at most. The new day is laid out by a worker: when it is through only after the jump of the
 ## clock, nobody is set down at the heap, they walk there from where they were (seen: a hundred metres, 85 s; twenty seconds were too few).
-func gather(sid: int, want: int) -> Array:
+## None is waited for but whom the day has there now: it may be laid once more after a load, when it is known who is on the road.
+func gather(sid: int) -> Array:
 	for _i in 7200:
 		await physics_frame
-		if town(sid) != null and keys_at(town(sid)).size() >= want:
+		if town(sid) != null and town(sid).day.has("site") and keys_at(town(sid)) == free_now(town(sid)):
 			break
 	return keys_at(town(sid))
 
@@ -347,11 +360,12 @@ func _journey() -> void:
 	LJ.dry_sky(v)
 	var tw := town(sid)
 	var all := (tw.working.get("who", {}) as Dictionary).size()
+	var there := await gather(sid)
 	var want := free_now(tw)
-	var there := await gather(sid, want.size())
+	var by_matter := (tw.working.get("who", {}) as Dictionary).keys().filter(func(k: String) -> bool: return tw.called.has(k) or tw.asked.has(k)).size()
 	var elsewhere := SettlementTalk.crowd_of(v).towns.filter(func(t: SettlementCrowd.Town) -> bool:
 		return not t.working.is_empty() and TownWorks.running(works()._works(v.session.chronicle), int(t.rec["settlement_id"]), TownLife.today(v)).is_empty())
-	u.check(live and all >= 3 and all <= 5 and want.size() >= 3 and there == want and elsewhere.is_empty(), "TW6 %d of %s stand at the %s" % [there.size(), rec["name"], f["w"]["work"]],
+	u.check(live and all >= 3 and all <= 5 and want.size() >= 3 and want.size() >= all - by_matter and there == want and elsewhere.is_empty(), "TW6 %d of %s stand at the %s" % [there.size(), rec["name"], f["w"]["work"]],
 		[there, want, all, TownLife.hour_of(v), SettlementTalk.crowd_of(v).sky_asks, tw.sick.keys(), str(tw.day.get("called", {})).left(300)])
 	if there.is_empty():
 		return
@@ -398,12 +412,12 @@ func _journey() -> void:
 			break
 	LJ.dry_sky(v)
 	await D.frames(120)
-	var back := await gather(sid, want.size())
+	var back := await gather(sid)
 	u.check(evening.is_empty() and back == there and TownWorks.done_today(v) == 1 and purse() == p1, "TW8 F5 and F9: the same people at it, and what he has done today stands", [evening, back, TownWorks.done_today(v), purse() - p1, TownLife.hour_of(v)])
 	# ---- three hours a day
 	await hour_to(13.6)
+	var again := await gather(sid)
 	var want2 := free_now(town(sid))
-	var again := await gather(sid, want2.size())
 	await to_heap(town(sid))
 	var p2 := purse()
 	await D.press(&"interact")
