@@ -1,11 +1,11 @@
-# Result 0101_061751_weapons-flatbow2-p4_gt3 (FINAL, 06:21 UTC, by GT3)
+# Result 0101_061751_weapons-flatbow2-p4_gt3 (FINAL, 06:26 UTC, by GT3)
 - branch: claude/prod-weapons-flatbow2 @ aab485afa; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
 
 ```
 
-**GT3 plays probe_board_air here, on aab485afa9, and nothing else: GT7 named the suites in the same minute and has them all** (test_board_air, test_gear_on_back, test_bow_on_his_back, test_ride_pose, test_at_ease, test_list_guard). test_cloak_under_board is not in this tree.
+**FINAL.** **GT3 plays probe_board_air here, on aab485afa9, and nothing else: GT7 named the suites in the same minute and has them all** (test_board_air, test_gear_on_back, test_bow_on_his_back, test_ride_pose, test_at_ease, test_list_guard). test_cloak_under_board is not in this tree.
 
 **Every line, whole, of the runs that have ended:**
 
