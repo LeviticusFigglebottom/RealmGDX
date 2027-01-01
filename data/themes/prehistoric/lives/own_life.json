@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill.",
+ "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -29,7 +29,10 @@
    "Nobody asks for it any more. I never heard that it ended well."
   ],
   "bye": "That's all.",
-  "duty": "{boss} has the day's work for you. Look {find}."
+  "duty": "{boss} has the day's work for you. Look {find}.",
+  "go_on": "Go on.",
+  "later": "Later.",
+  "wait": "Is there anything that will not wait?"
  },
  "says": {
   "siege": [
@@ -153,8 +156,11 @@
     ]
    },
    "stands": [
-    "You have {sum} put by, and {arms}. The roof held.",
     "You have {sum} put by. The roof held."
+   ],
+   "more": [
+    "You have {arms}, and your place by the fire.",
+    "You have your place by the fire, and not a point of your own."
    ],
    "yes": "I'll go and see.",
    "no": "Not today. Let them ask another fire.",
@@ -256,6 +262,10 @@
     "{realm} has {chest} put by, and you have {sum} of your own.",
     "You have {sum} of your own."
    ],
+   "more": [
+    "You have {arms}, and the best place by the fire.",
+    "You have the best place by the fire, and not a point of your own."
+   ],
    "yes": "I'll go myself.",
    "no": "Not by my hand. Let it run.",
    "yes_said": [
@@ -338,6 +348,10 @@
    "stands": [
     "You have {sum} to trade with."
    ],
+   "more": [
+    "You have {arms}, and your own back to carry with.",
+    "You have your own back to carry with, and not a point to guard it."
+   ],
    "yes": "I'll look into it.",
    "no": "There's nothing in it for me.",
    "yes_said": [
@@ -419,6 +433,10 @@
    "stands": [
     "You have {sum} put by, and your stones are where you left them."
    ],
+   "more": [
+    "You have {arms}, and the next one half done.",
+    "Not a point of your own, and you the one who makes them."
+   ],
    "yes": "Give me the morning for it.",
    "no": "I've work of my own.",
    "yes_said": [
@@ -495,8 +513,11 @@
     ]
    },
    "stands": [
-    "You have {sum}, and {arms}.",
-    "You have {sum}, and the clan's spear to carry."
+    "You have {sum}. The rest belongs to the clan."
+   ],
+   "more": [
+    "You have {arms}, and none of it cracked.",
+    "The spear's the clan's. You have none of your own."
    ],
    "yes": "I'm going.",
    "no": "They can do without me this once.",
@@ -579,6 +600,10 @@
    },
    "stands": [
     "There's {sum} on the stone. The fire hasn't gone out."
+   ],
+   "more": [
+    "You have {arms}. I've not told anybody.",
+    "There isn't a point among your things. As it should be."
    ],
    "yes": "I'll go to them.",
    "no": "I'll burn something for them. That is all I can do today.",

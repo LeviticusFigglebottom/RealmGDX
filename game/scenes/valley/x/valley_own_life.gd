@@ -358,6 +358,7 @@ func _on_heard(scene: String, _answered: bool) -> void:
 		rec["after"] = "told"
 	if scene == SCENE and not rec.is_empty() and String(rec["state"]) == "due":
 		rec["state"] = "told"
+		rec["named"] = not life(rec).has("more")
 
 
 ## What the scene asks (TalkScenes.Owner): whether it is his first morning, and every sentence that depends on the day.
@@ -373,14 +374,15 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"no_matter": return _matter(rec).is_empty()
 		"call": return _words(rec, "call", 0)
 		"who_he_is": return _pick(rec, (life(rec).get("who", {}) as Dictionary).get(String(rec.get("as", "anybody")), [""]), 4).format(_who(rec))
-		"stands": return stands(rec, slot)
+		"turns": return life(rec).has("more")          # he is told in three turns; who has nothing to be told of, in one
+		"stands", "more": return stands(rec, slot, String(name))
 		"standing":                          # unasked one sentence of it, or that there is nothing to say
 			var some := _of(rec, slot, STANDING, "")
 			return some if some != "" else sentence(rec, "nobody", {}).get_slice(". ", 0).trim_suffix(".") + "."
 		"pressing": return _of_first(rec, slot, ["siege", "famine", "plague", "war_new", "war", "debt"])
 		"said_1", "said_2": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
 		"matter": return matter_words(rec)
-		"yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
+		"go_on", "later", "wait", "yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
 		"ask_money", "ask_home", "ask_people", "bye": return _words(rec, String(name), 0)
 		"has_home": return _words(rec, "ask_home", 0) != ""
 		"money": return _of(rec, slot, ["treasury", "means", "means_low", "debt"], "no_debt")
@@ -400,6 +402,9 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 			var ok: bool = not m.is_empty() and bool((_lv.get(&"session") as ValleySession).quest_board.accept(slot, String(m["quest_id"])).get("ok", false))
 			rec["answer"] = "yes" if ok else ""
 			return {"ok": ok, "says": [_words(rec, "yes_said" if ok else "gone", 1)]}
+		"name":                              # he has asked for it: now he knows of it, and may leave it to others
+			rec["named"] = true
+			return {"ok": true}
 		"refuse":
 			rec["answer"] = "no"
 			return {"ok": true, "says": [_words(rec, "no_said", 1)]}
@@ -408,7 +413,7 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 
 ## How the matter he left to others ended, told once on a later day; "" for nothing to tell.
 func _came_of_it(rec: Dictionary) -> String:
-	if String(rec["state"]) != "told" or String(rec["answer"]) == "yes" or String(rec.get("after", "")) == "told" or TownLife.today(_lv) <= int(rec["day"]):
+	if String(rec["state"]) != "told" or String(rec["answer"]) == "yes" or (String(rec["answer"]) == "" and not bool(rec.get("named", false))) or String(rec.get("after", "")) == "told" or TownLife.today(_lv) <= int(rec["day"]):
 		return ""
 	var s: ValleySession = _lv.get(&"session")
 	var now := int(s.chronicle.call(&"get_tick"))
@@ -472,7 +477,7 @@ func said(lv: Node, rec: Dictionary, slot: int, i: int) -> String:
 
 
 ## How his house stands, in a breath: the first sentence of his life (`stands`) every word of which is so today.
-func stands(rec: Dictionary, slot: int) -> String:
+func stands(rec: Dictionary, slot: int, key := "stands") -> String:
 	var has := _who(rec)
 	has["arms"] = Facts.arms(_lv.get(&"session"), slot)
 	for f: Dictionary in Facts.rows(_lv, slot, String(life(rec).get("station", ""))):
@@ -481,7 +486,7 @@ func stands(rec: Dictionary, slot: int) -> String:
 			"means", "means_low": has["sum"] = with["sum"]
 			"treasury": has.merge({"chest": with["sum"], "realm": with["realm"]}, true)
 			"house", "shop", "mount": has.merge(with, true)
-	for t: String in life(rec).get("stands", []):
+	for t: String in life(rec).get(key, []):
 		if RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(t).all(func(m: RegExMatch) -> bool: return String(has.get(m.get_string(1), "")) != ""):
 			return t.format(has)
 	return ""

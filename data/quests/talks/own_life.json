@@ -1,5 +1,5 @@
 {
- "_doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): whoever stands nearest to a life the journey takes over, on its first morning. By the lead's word of 1 January: who he is to him, how the house stands, then the one matter; after yes or no he may go on asking until he says goodbye. Every sentence is asked of ValleyOwnLife when it is said: the theme's words are lives/own_life.json.",
+ "_doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): whoever stands nearest to a life the journey takes over, on its first morning. By the lead's word of 1 January in three short turns, and he answers in between: who he is to him and how the house stands; land, horse, arms and who speaks for him; the one matter. Later: he asks for the rest when he likes (own_life_again). Every sentence is asked of ValleyOwnLife when it is said: the theme's words are lives/own_life.json.",
  "id": "own_life",
  "who": "own_life_caller",
  "owner": "own_life",
@@ -29,10 +29,165 @@
     },
     {
      "when": [
+      "!turns",
       "standing"
      ],
      "say": "{standing}"
     },
+    {
+     "when": [
+      "!turns",
+      "pressing"
+     ],
+     "say": "{pressing}"
+    },
+    {
+     "when": [
+      "!turns",
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "!turns",
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
+   ],
+   "again": [
+    {
+     "when": [
+      "turns"
+     ],
+     "say": "{stands}"
+    },
+    {
+     "when": [
+      "!turns",
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "!turns",
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
+   ],
+   "rows": [
+    {
+     "id": "on",
+     "say": "{go_on}",
+     "when": [
+      "turns"
+     ],
+     "to": "more"
+    },
+    {
+     "id": "later",
+     "say": "{later}",
+     "when": [
+      "turns"
+     ],
+     "ends": true
+    },
+    {
+     "id": "yes",
+     "say": "{yes}",
+     "when": [
+      "!turns",
+      "matter_open"
+     ],
+     "do": "take"
+    },
+    {
+     "id": "money",
+     "say": "{ask_money}",
+     "answer": [
+      "{money}"
+     ],
+     "once": false,
+     "when": [
+      "!turns"
+     ]
+    },
+    {
+     "id": "home",
+     "say": "{ask_home}",
+     "answer": [
+      "{home}"
+     ],
+     "once": false,
+     "when": [
+      "!turns",
+      "has_home"
+     ]
+    },
+    {
+     "id": "people",
+     "say": "{ask_people}",
+     "answer": [
+      "{people}"
+     ],
+     "once": false,
+     "when": [
+      "!turns"
+     ]
+    },
+    {
+     "id": "no",
+     "say": "{no}",
+     "when": [
+      "!turns",
+      "matter_open"
+     ],
+     "do": "refuse"
+    }
+   ]
+  },
+  "more": {
+   "says": [
+    {
+     "when": [
+      "more"
+     ],
+     "say": "{more}"
+    },
+    {
+     "when": [
+      "standing"
+     ],
+     "say": "{standing}"
+    }
+   ],
+   "again": [
+    {
+     "when": [
+      "more"
+     ],
+     "say": "{more}"
+    }
+   ],
+   "rows": [
+    {
+     "id": "wait",
+     "say": "{wait}",
+     "do": "name",
+     "to": "matter"
+    },
+    {
+     "id": "later",
+     "say": "{later}",
+     "ends": true
+    }
+   ]
+  },
+  "matter": {
+   "says": [
     {
      "when": [
       "pressing"
@@ -86,13 +241,13 @@
     {
      "id": "home",
      "say": "{ask_home}",
-     "when": [
-      "has_home"
-     ],
      "answer": [
       "{home}"
      ],
-     "once": false
+     "once": false,
+     "when": [
+      "has_home"
+     ]
     },
     {
      "id": "people",
