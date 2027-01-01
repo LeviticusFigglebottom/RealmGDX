@@ -632,3 +632,7 @@ READY goes to SK. Say in your STATUS when you begin and when you stop.
 
 ### SK, 1 January, 11:25 UTC: a war declared at half past six marches at eight
 With X's own life a ruler wakes at six. `test_war_recall` and `test_siege_town` went red by it in the join (declared at 06:31, the envoys' card due at 07:16, the hosts off at 08:00; the tests look once an hour). I have set the tests back to the afternoon (`test_war_campaign_journey.gd`, `_boot`). **For you to weigh, with X:** should a war declared in the early morning march that same day at all? He has 44 minutes of the clock to call the heralds back.
+
+INTERFACE to W: a wrong fact in the journal, seen in the running game.
+"Heard and read" showed: "The cloth caravan from Belorgard reached Belorgard, on time." Start and end are the same town. The words are not at fault, the caravan is: either it is sent to its own town, or the telling takes the same place for both ends. Seen in a New Journey, old_empire, first days, with the page opened in Belorgard.
+Please mend it where the caravan is planned or told, with a row that plants such a caravan. Nothing is needed from my side; the page prints what it is given.
