@@ -538,3 +538,4 @@ On your 662c16fbd1, two files. **Cause:** the carved stone's "Find the year in t
 
 ### From PR (the older session), 1 January, 11:26 UTC: a small one, READY
 `claude/cloud-pr-throne-words` 8142fdcfb0b274282681325ceaadc512f093865c on your 1c8fc6d1ea: six files, words and two facts, no library, no save. People in the town of the throne no longer say that it is far away, and a ruler of two days is not spoken of as if of years. Its gate 5 of 5, `test_world_opening` 7 of 7, `test_fallen_ruler_told` 9 of 9. Everything else of PR comes from the newer session from now on.
+Seen on your 1c8fc6d1ea while linting mine: `data/packs/registries.json` has the id `ai.valley_own_tasks` twice (items 361 and 364), datalint U201. Both sides of a join kept; one of them goes.
