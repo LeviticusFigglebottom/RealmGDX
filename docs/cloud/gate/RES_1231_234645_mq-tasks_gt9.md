@@ -1,6 +1,6 @@
-# Result 1231_234645_mq-tasks_gt9 (part, 5 to come, by GT9)
+# Result 1231_234645_mq-tasks_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-mq-tasks @ 4708d2d3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 00:13 UTC: test_task_record, test_quest_where, test_stories_journey, test_errands, test_errands_walked, test_pleas_board, test_pleas_loaded.** What is not named here is free.
 
@@ -8,4 +8,5 @@
 |---|---|---|---|---|---|
 | test_task_record | 4708d2d3 | pass | 34 | 3.3 | 0 |
 | test_quest_where | 4708d2d3 | pass | 96 | 4.7 | 0 |
+| test_stories_journey | 4708d2d3 | pass | 215 | 5.0 | 0 |
 
