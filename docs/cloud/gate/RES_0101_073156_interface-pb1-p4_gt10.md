@@ -1,6 +1,6 @@
-# Result 0101_073156_interface-pb1-p4_gt10 (part, 5 to come, by GT10)
+# Result 0101_073156_interface-pb1-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-interface-p4 @ 30aaab58; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 1 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **5 suites green, 1 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT10, 07:39 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_counter_deal, test_goal_plate, test_hurt_and_fight, test_troll_signs, test_settings_window, test_journal_screen.** What is not named here is free.
 
@@ -11,6 +11,7 @@
 | test_trade_window | 30aaab58 | pass | 52 | 3.7 | 0 |
 | test_counter_deal | 30aaab58 | pass | 44 | 3.6 | 0 |
 | test_goal_plate | 30aaab58 | pass | 42 | 3.7 | 0 |
+| test_hurt_and_fight | 30aaab58 | pass | 108 | 4.9 | 0 |
 
 **test_stall_window** @ 30aaab58 (rc=6, 126 s)
 ```
