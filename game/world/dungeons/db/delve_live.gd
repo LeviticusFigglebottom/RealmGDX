@@ -100,10 +100,17 @@ static func mouth_line(lv: Node, e: Dictionary) -> String:
 ## Whoever stands before a mouth and reads its name knows of the place (SitePreset.heard); asked every frame, written once.
 static func _seen(lv: Node, e: Dictionary) -> void:
 	var sid := String(e.get("id", ""))
-	var session: Variant = lv.get(&"session")
-	if sid == "" or not (session is Object) or String(lv.get_meta(&"db_seen_mouth", "")) == sid:
+	if sid == "" or String(lv.get_meta(&"db_seen_mouth", "")) == sid:
 		return
 	lv.set_meta(&"db_seen_mouth", sid)
+	heard_of_site(lv, sid)
+
+
+## Somebody has told the local player of the place of site `sid`, or he has stood before it.
+static func heard_of_site(lv: Node, sid: String) -> void:
+	var session: Variant = lv.get(&"session")
+	if not (session is Object):
+		return
 	var roster: Variant = (session as Object).get(&"site_dungeon_roster")
 	var plan: Dictionary = (roster as Dictionary).get("plans_by_site_id", {}).get(sid, {}) if roster is Dictionary else {}
 	if not plan.is_empty():

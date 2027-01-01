@@ -1703,6 +1703,7 @@ $godotSuites = @(
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
     @{ Name = "test_db_loot_roller"; Script = "res://world/dungeons/db/tests/test_db_loot_roller.gd" },
     @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
+    @{ Name = "test_db_ways_asked"; Script = "res://world/dungeons/db/tests/test_db_ways_asked.gd" },
     @{ Name = "test_db_purse"; Script = "res://world/dungeons/db/tests/test_db_purse.gd" },
     @{ Name = "test_db_history"; Script = "res://world/dungeons/db/tests/test_db_history.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },

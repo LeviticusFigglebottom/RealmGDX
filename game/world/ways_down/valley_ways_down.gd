@@ -22,6 +22,10 @@ const REACH_M := 2.6
 const POLL_S := 1.0
 const ASK := "below:ask"
 const ASK_DEEP := 2
+const WALK_M := 600.0             # as far as anybody sends a stranger to one of the town's own old places
+const TOLD_N := 3
+
+static var planted_middle := false      # a test's fault: the old order, by the distance from the map's middle
 const LAMP_REACH_M := 2.2
 const LAMP_META := &"ways_down_lamp"
 const SEEN_N := 2
@@ -37,6 +41,7 @@ var _job := ""                     # the open card's job
 var _folk := ""                    # and which of its folk speaks ("" = the one who asked)
 var _after := {}                   # {title, body}: what was answered, shown before the card goes
 var _bodies: StandIns = null
+var _told_marked := 0        # how many of the mouths he was told of are on his map
 var _sig := ""
 var _lamp: Node3D = null
 var _goal := Vector3.INF
@@ -206,6 +211,12 @@ func _marks(lv: Node) -> void:
 	for d: String in st["known"]:
 		if not WaysDown.door(d).is_empty():
 			_mark(mk, slot, "below_door:" + d, door_pos(lv, d), WaysDown.word("pin_door", {"place": String(WaysDown.door(d)["place"])}), tick)
+	var told := (st["known"] as Array).filter(func(d: String) -> bool: return d.begins_with("site:"))
+	if not told.is_empty() and told.size() != _told_marked:      # (the region's own mouths: they were told of and never on his map)
+		_told_marked = told.size()
+		for e: Dictionary in SettlementEntrances.entrances_of(lv):
+			if told.has("site:" + String(e["id"])):
+				_mark(mk, slot, "below_door:site:" + String(e["id"]), Vector3((e["mouth"] as Vector2).x, 0.0, (e["mouth"] as Vector2).y), WaysDown.word("pin_door", {"place": SettlementEntrances.place_name(lv, e)}), tick)
 	if point == Vector3.INF and _goal != Vector3.INF and hud is Object and is_instance_valid(hud) and (hud as Object).get(&"goal_point") == _goal:
 		(hud as Object).set(&"goal_point", Vector3.INF)
 	_goal = point
@@ -558,26 +569,52 @@ static func _with_ask(menu_in: Array, again: bool) -> Array:
 	return menu
 
 
-## The ways down that can be told of here: the walked ones, and with the country on the region's own mouths, nearest first.
+## The ways down that can be told of where he stands, nearest first: the region's own mouths, and before them the walked
+## ones of Belorgard for whoever is there. (They were the nearest to the map's middle wherever he asked.)
 static func doors_near(lv: Node) -> Array:
+	var at := _stands(lv)
 	var out: Array = (WaysDown.doc()["doors"] as Dictionary).keys()
 	var ents := SettlementEntrances.entrances_of(lv).duplicate()
-	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).length() < (b["mouth"] as Vector2).length())
-	for e: Dictionary in ents.slice(0, 3):
+	if not ents.is_empty() and not planted_middle:
+		out = out.filter(func(d: String) -> bool:
+			var p := door_pos(lv, d)
+			return Vector2(p.x, p.z).distance_to(at) <= WALK_M)
+	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).distance_squared_to(at) < (b["mouth"] as Vector2).distance_squared_to(at))
+	for e: Dictionary in ents.slice(0, TOLD_N):
 		out.append("site:" + String(e["id"]))
 	return out
 
 
-## ValleyTalk._scene_choice hook: one way down he has not been told of, in this person's words. {} when it is not ours.
-static func talk_choice(talk: Object, choice: String) -> Dictionary:
-	if choice != ASK:
-		return {}
-	var lv: Node = talk.get(&"host") as Node
+## Where the one who asks stands on the map (its middle when nobody does).
+static func _stands(lv: Node) -> Vector2:
+	var p: Variant = lv.get(&"player_actor") if lv != null else null
+	if planted_middle or not (p is Node3D) or not is_instance_valid(p) or not (p as Node3D).is_inside_tree():
+		return Vector2.ZERO
+	return Vector2((p as Node3D).global_position.x, (p as Node3D).global_position.z)
+
+
+## SettlementTalk._decorate hook: anybody grown, in any town of the country, can be asked as in Belorgard.
+static func far_ask(lv: Node, resp: Dictionary) -> Dictionary:
+	var s := _session(lv)
+	if s == null or bool(resp.get("closed", false)) or WaysDown.state(s, _slot(lv)).is_empty() or TownWorld.deep_of(s) < ASK_DEEP or SettlementEntrances.entrances_of(lv).is_empty():
+		return resp
+	resp["menu"] = _with_ask(resp.get("menu", []), doors_near(lv).any(func(d: String) -> bool: return (WaysDown.state(s, _slot(lv))["known"] as Array).has(d)))
+	return resp
+
+
+## SettlementTalk._scene_choice hook: the answer to it.
+static func far_answer(lv: Node, npc: int, last: Dictionary) -> Dictionary:
+	var out := last.duplicate(true)
+	out["lines"] = [{"who": npc, "text": _tell_next(lv, npc), "kind": "topic"}]
+	out["menu"] = _with_ask((out.get("menu", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) != ASK), true)
+	out["outcome"] = "ways_down"
+	return out
+
+
+## The nearest way down he has not been told of, in this person's words: from then on it is on his map and in the Ledger.
+static func _tell_next(lv: Node, npc: int) -> String:
 	var s := _session(lv)
 	var slot := _slot(lv)
-	var npc := int(talk.get(&"talking"))
-	var pid := int(talk.call(&"_player_person"))
-	var svc: Object = talk.call(&"_service")
 	var known: Array = WaysDown.state(s, slot)["known"]
 	var said := WaysDown.word("ask_none")
 	for d: String in doors_near(lv):
@@ -585,8 +622,21 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 			continue
 		said = _told(lv, d, npc)
 		WaysDown.know(s, slot, d)
+		DelveLive.heard_of_site(lv, d.trim_prefix("site:"))
 		break
 	of(lv).sync(lv)
+	return said
+
+
+## ValleyTalk._scene_choice hook: one way down he has not been told of, in this person's words. {} when it is not ours.
+static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	if choice != ASK:
+		return {}
+	var lv: Node = talk.get(&"host") as Node
+	var npc := int(talk.get(&"talking"))
+	var pid := int(talk.call(&"_player_person"))
+	var svc: Object = talk.call(&"_service")
+	var said := _tell_next(lv, npc)
 	var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": said, "kind": "topic"}],
@@ -601,6 +651,6 @@ static func _told(lv: Node, d: String, npc: int) -> String:
 		if "site:" + String(e["id"]) == d:
 			var pool: Array = WaysDown.doc()["site_said"]
 			var m: Vector2 = e["mouth"]
-			var way := (ValleyLife.of(lv).provider(ValleyRumours.PROVIDER) as ValleyRumours).mill.way_text(Vector3.ZERO, Vector3(m.x, 0.0, m.y), "")
+			var way := (ValleyLife.of(lv).provider(ValleyRumours.PROVIDER) as ValleyRumours).mill.way_text(Vector3(_stands(lv).x, 0.0, _stands(lv).y), Vector3(m.x, 0.0, m.y), "")
 			return WaysDown.begin_well(String(pool[posmod(npc, pool.size())]), {"place": SettlementEntrances.place_name(lv, e), "way": way.left(1).to_lower() + way.substr(1)})
 	return WaysDown.word("ask_none")

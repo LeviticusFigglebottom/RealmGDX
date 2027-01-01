@@ -282,6 +282,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 			resp["grave"] = true                       # (nothing after this adds a word either: ResidentTalk._show)
 			_note_met()
 			return resp
+	var asked := crowd().agent(talking_key) if crowd() != null else null
+	if asked != null and asked.age != "child" and host is LivingValley:
+		resp = ValleyWaysDown.far_ask(host, resp)             # cloud DB: the old places under these hills, in every town
 	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
@@ -493,6 +496,8 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == WeWeatherLife.ASK_ID:
 		var a := crowd().agent(talking_key) if crowd() != null else null
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	if choice == ValleyWaysDown.ASK:                   # cloud DB
+		return ValleyWaysDown.far_answer(host, talking, last_response)
 	if choice == ValleySchools.ASK:                    # cloud SK
 		return ValleySchools.talk_choice(self)
 	if choice.begins_with("family:"):                  # lane N
