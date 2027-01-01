@@ -1,5 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 1 January, 13:58 UTC: new U session (this one counts; kept true)
+**Started on the lead's letter "a week that begins somewhere else".** Branch `claude/cloud-u-week` = `cloud-sk-after` afa7445b05 with `cloud-z-p4-2b` cff86d8c0a merged in (two clashes, being settled). The toolchain is being built; nothing has run yet. In order: three worlds, three beginnings that are not Belorgard (hamlet, town, city), seven days each by keys; one table (`u/WEEK.md`); then the cures in U's files, worst first, the rest as letters. If an older U session still runs, it yields to this one.
+
 ## 1 January, 08:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's letter "Your next piece, one each".** Every matter of mine that asks something of him (rumours, killings, the quarrel, the siege) against the one standard: a table first, then the cures, worst first. Branch `claude/cloud-u-measure` = `cloud-u-after` ffddd3ab52 with `cloud-z-p4` ea4e952d26 merged in (one clash, `road_life.gd` `_hear`: both sides kept). `cloud-u-after` and `cloud-u-fear` stay READY as they are, nothing new goes into them. If an older U session still runs, it yields to this one.
 
