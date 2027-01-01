@@ -26,7 +26,7 @@ var box := AABB()                           # the room round him, for the drawn 
 var company := {}                           # place id -> {turn, who, at, yaw, up}
 var said: Array[String] = []                # tests
 var last_wait := {}                         # tests: what the last hours did
-var planted := ""                           # tests: "open" = no roof keeps anything off, as it was; "always" = company in every weather
+var planted := ""                           # tests: "open" = no roof keeps anything off, as it was; "always" = company in every weather; "any_horse" = the one for sale counts as his, as it was
 
 var _at := Vector3.INF
 var _age := INF
@@ -149,17 +149,13 @@ func _horse(host: Node) -> HorseBody:
 	var vm := ValleyMounts.of(host) if host.has_node(ValleyMounts.NODE_NAME) else null
 	if vm == null or a == null:
 		return null
-	var best: HorseBody = null
-	for v: Variant in (vm.bodies.get(int(host.get(&"local_slot")), {}) as Dictionary).values():
-		var hb := v as HorseBody
-		if hb != null and is_instance_valid(hb) and hb.is_inside_tree() and hb.global_position.distance_to(a.global_position) < HORSE_NEAR_M:
-			if best == null or hb.global_position.distance_to(a.global_position) < best.global_position.distance_to(a.global_position):
-				best = hb
-	return best
+	if planted == "any_horse":
+		return vm.body(int(host.get(&"local_slot")))
+	return vm.his_near(int(host.get(&"local_slot")), a.global_position, HORSE_NEAR_M)
 
 
 func horse_dry(hb: HorseBody) -> bool:
-	return planted != "open" and WeShelter.over(hb.get_world_3d().direct_space_state, hb.global_position + Vector3(0.0, 0.6, 0.0))
+	return hb.mode == &"stabled" or planted != "open" and WeShelter.over(hb.get_world_3d().direct_space_state, hb.global_position + Vector3(0.0, 0.6, 0.0))
 
 
 ## In a town there are doors to knock at: no fire of his own between the houses. Home's town is its houses and not its whole valley (the
@@ -193,8 +189,8 @@ func card_rows(host: Node, visible_now: int) -> Dictionary:
 	var kind := String(h["kind"]) if String(h["kind"]) != "" else "open"
 	(out["facts"] as Array).append({"k": word("fact_roof"), "v": word("roof_" + kind)})
 	if by != &"":
-		out["body"] = word("body_dry" if bool(h["roof"]) else ("body_lee" if bool(h["lee"]) and by == &"cold" else "body_open"))
 		var hb := _horse(host)
+		out["body"] = word("body_dry" if bool(h["roof"]) else ("body_lee" if bool(h["lee"]) and by == &"cold" else ("body_open" if hb == null or horse_dry(hb) else "body_open_horse")))
 		if hb != null:
 			(out["facts"] as Array).append({"k": word("fact_horse"), "v": word("horse_dry" if horse_dry(hb) else "horse_out")})
 		var m := fair_in(host, ValleyRest.MAX_WAIT_MIN)

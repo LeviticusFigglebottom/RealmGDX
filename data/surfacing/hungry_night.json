@@ -134,9 +134,13 @@
     "told_outside": "Behind you the town's lamps are lit, one after another. Nobody else is on the road. A bar drops across a farm door, and a voice behind it says: \"Get a torch lit, whoever you are.\"",
     "told_wet": "A watchman calls after the last cart: \"Lamps are lit. Whoever stays out now is out with them. No torch holds in this rain. A lantern will, and so will four walls.\"",
     "told_outside_wet": "Behind you the town's lamps are lit, one after another, and the rain blurs them. A bar drops across a farm door, and a voice behind it says: \"A torch won't hold in this. Get a lantern, or get in.\"",
+    "told_far": "It is dark, and no window shows anywhere. An old saying of the road comes back to you: whoever is out after the lamps are lit is out with them. They will not come into firelight.",
+    "told_far_wet": "It is dark, and no window shows anywhere. An old saying of the road comes back to you: whoever is out after the lamps are lit is out with them. No torch holds in this rain. A lantern does.",
     "out": "The last lamp is behind you.",
     "told_wood": "Behind you a door is barred, and a voice says: \"Mind the wood at night. What lives in it keeps to the trees as long as you keep to the road. And it does not like a light.\"",
     "told_wood_wet": "Behind you a door is barred, and a voice says: \"Mind the wood at night. Keep to the road and it keeps to the trees. No torch burns in this, but a lantern does.\"",
+    "told_wood_far": "It grows dark, and no window shows anywhere. An old saying of the road comes back to you: keep to the road at night, and what lives in the wood keeps to the trees. And it does not like a light.",
+    "told_wood_far_wet": "It grows dark, and no window shows anywhere. An old saying of the road comes back to you: keep to the road at night, and what lives in the wood keeps to the trees. No torch burns in this, but a lantern does.",
     "prompt": "[@interact] Light the {light}",
     "journal": "The road by night"
   }

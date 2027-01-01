@@ -173,7 +173,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if quiet:
 		_tick_wood(lv, slot, n, pa, ov, now, dark, safe, step)
 		return
-	_tell(lv, n, now, dark, safe)
+	_tell(lv, n, now, dark, safe, pos)
 	if not dark or safe or int(n["told"]) < 0:
 		return
 	var night := floori(float(now - 720) / 1440.0)       # one evening and the morning after it
@@ -182,7 +182,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		n["next_mm"] = _gap(s, slot, n, ov)
 	if not bool(n["out"]):
 		n["out"] = true
-		if now - int(n["told"]) > 60:
+		if now - int(n["told"]) > 60 and by_houses(lv, pos):
 			WildEncounters._toast_to(lv, _w("out"))
 	if step < WildEncounters.TELEPORT_M:
 		n["walked_mm"] = int(n["walked_mm"]) + roundi(step * 1000.0)
@@ -202,7 +202,7 @@ func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary
 		if _busy(lv, slot, pa) or _foe_near(lv, pa.global_position):
 			return                               # a word to be heard before, not read while he is struck at
 		n["told"] = now
-		WildEncounters._toast_to(lv, _w("told_wood_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "told_wood"), 9.0)
+		WildEncounters._toast_to(lv, _w(("told_wood" if by_houses(lv, pa.global_position) else "told_wood_far") + ("_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "")), 9.0)
 		return
 	var s: Object = lv.get(&"session")
 	var night := floori(float(now - 720) / 1440.0)
@@ -276,6 +276,18 @@ static func in_the_lamps(lv: Node, pos: Vector3) -> bool:
 	return bool(lv.get(&"_in_dungeon")) or bool(WildEncounters.town_at(lv, pos)["in_town"])
 
 
+## Near enough to a town's edge to hear a door barred and see its lamps behind him; out in the country the same is told without them.
+const HOUSES_M := 70.0
+static var planted_anywhere := false          # tests: a door is barred behind him wherever he is, as it was
+static func by_houses(lv: Node, pos: Vector3) -> bool:
+	if planted_anywhere:
+		return true
+	if bool(lv.get(&"_in_dungeon")):
+		return false
+	var t := WildEncounters.town_at(lv, pos)
+	return bool(t["in_town"]) or float(t["town_m"]) >= 0.0 and float(t["town_m"]) < HOUSES_M
+
+
 ## Something else has him: a card or a page, a fight, the road's own encounter near him, or he is down.
 ## Something of the wild that lives stands so near that he is about to have his hands full.
 const WORD_KEEPS_M := 60.0
@@ -297,14 +309,14 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	return String(e.get("state", "")) == "fighting" or (String(e.get("state", "")) == "waiting" and (e["pos"] as Vector3).distance_to(pa.global_position) < 45.0)
 
 
-func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
+func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool, pos: Vector3) -> void:
 	if int(n["told"]) >= 0:
 		return
 	var h := WildEncounters.hour_of(lv)
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now
-	WildEncounters._toast_to(lv, _w(("told" if safe else "told_outside") + ("_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "")), 9.0)
+	WildEncounters._toast_to(lv, _w(("told" if safe else ("told_outside" if by_houses(lv, pos) else "told_far")) + ("_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "")), 9.0)
 
 
 ## Metres of dark road until the next of them (drawn from the seed, the night and how many it has been).
