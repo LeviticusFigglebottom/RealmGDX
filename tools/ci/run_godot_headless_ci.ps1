@@ -1645,6 +1645,8 @@ $godotSuites = @(
     # Cloud DB: the great boss of the default game, in the barrow's last room: his seat, the faction's save untouched, beaten by parry, by
     # dodge, by guard, his fall saved (planted faults); then from New Journey by keys to him, his hoard and Continue (~4 min).
     @{ Name = "test_db_barrow_king"; Script = "res://world/dungeons/db/tests/test_db_barrow_king.gd" },
+    @{ Name = "test_db_barrow_refuge"; Script = "res://world/dungeons/db/tests/test_db_barrow_refuge.gd" },
+    @{ Name = "test_howe_keeper"; Script = "res://world/dungeons/db/tests/test_howe_keeper.gd" },
     @{ Name = "test_db_barrow_e2e"; Script = "res://scenes/valley/tests/test_db_barrow_e2e.gd" },
     # Cloud DB (A55, V55): the barrow's web and hanging spider, seen before they reach and got rid of by blade, hand, stone and fire; its secret.
     @{ Name = "test_db_barrow_traps"; Script = "res://world/dungeons/db/tests/test_db_barrow_traps.gd" },

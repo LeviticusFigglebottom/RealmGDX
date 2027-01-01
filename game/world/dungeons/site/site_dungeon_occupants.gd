@@ -38,7 +38,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 	for v: Variant in (b.get("link_points", {}) as Dictionary).values():
 		avoid.append(Vector3((v as Vector3i) - origin))
 	for m: Variant in (b.get("mission_points", {}) as Dictionary).values():
-		avoid.append(Vector3(((m as Dictionary).pos as Vector3i) - origin))
+		avoid.append(Vector3(((m as Dictionary).get("was", (m as Dictionary).pos) as Vector3i) - origin))
 
 	var rids: Array = rooms.keys()
 	rids.sort()
