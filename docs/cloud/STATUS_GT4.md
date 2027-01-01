@@ -767,3 +767,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 14:39 UTC (running: 0101_141500_mq-2b_gt4 test_story_bots,0101_141500_mq-2b_gt4 test_story_play_war; 63 waiting)
 - heartbeat 2027-01-01 14:57 UTC (running: 0101_141500_mq-2b_gt4 test_story_bots,0101_131312_ct-recipe2-p4_gt4 test_settlement_tiers; 60 waiting)
 - heartbeat 2027-01-01 15:15 UTC (running: 0101_141500_mq-2b_gt4 test_story_bots,0101_131312_ct-recipe2-p4_gt4 test_town_variants,0101_131312_ct-recipe2-p4_gt4 test_small_village; 57 waiting)
+- heartbeat 2027-01-01 15:33 UTC (running: 0101_131312_ct-recipe2-p4_gt4 test_settlement_planner,0101_123447_t-newhall-c_gt4 test_first_evening_keys (second); 56 waiting)
