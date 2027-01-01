@@ -1,6 +1,8 @@
-# Result 0101_135755_sk-after-f_gt4 (part, 16:35 UTC, 1 to come)
+# Result 0101_135755_sk-after-f_gt4 (part, 16:37 UTC, 1 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 6 pass, 0 not green; SCRIPT ERROR 0
+
+**First evening and talk on 070e4a28: first_evening_keys, first_evening_hall (15/15), orientation_live, one_truth, talk_scenes and first_lesson are green;** talk_stays runs.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
