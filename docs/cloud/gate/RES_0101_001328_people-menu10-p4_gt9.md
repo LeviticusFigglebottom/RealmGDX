@@ -1,6 +1,6 @@
-# Result 0101_001328_people-menu10-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_001328_people-menu10-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-people-p4-menu2 @ a2af0c5b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
@@ -14,6 +14,7 @@ There is no test_watch_comes on a2af0c5b; I take it that test_w_watch_comes (gam
 | test_talk_face_hamlet | a2af0c5b | pass | 128 | 4.8 | 0 |
 | test_watch_comes | a2af0c5b | **NOT RUN** | 0 |  | 0 |
 | test_flagon_first_minute | a2af0c5b | pass | 94 | 5.6 | 0 |
+| test_w_watch_comes | a2af0c5b | **FAIL** rc=1 | 116 | 4.6 | 0 |
 
 **test_talk_menu** @ a2af0c5b (rc=1, 453 s)
 ```
@@ -26,4 +27,9 @@ SUMMARY 0/0
 **test_watch_comes** @ a2af0c5b (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_w_watch_comes** @ a2af0c5b (rc=1, 116 s)
+```
+  [FAIL] [WF4] nobody praises the harvest, and he is named for it only by who knows it was he  -- 0 name him, 1 know
 ```
