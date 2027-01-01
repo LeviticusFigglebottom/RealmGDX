@@ -72,9 +72,9 @@ func _loan() -> void:
 	WordGiven.planted_silent = true
 	var lent := await _house(["bank_loan"])
 	await p.idle(1.5)
-	_gate("WG1p", lent and _entry("loan").is_empty(), "planted: as it was, he owes and nothing says so", p.v.session.quest_log.get_entries(_slot(), "active").map(func(e: Dictionary) -> String: return String(e["title"])))
+	_gate("WG1p", lent and _entry("owed").is_empty(), "planted: as it was, he owes and nothing says so", p.v.session.quest_log.get_entries(_slot(), "active").map(func(e: Dictionary) -> String: return String(e["title"])))
 	WordGiven.planted_silent = false
-	var e := _entry("loan")
+	var e := _entry("owed")
 	var o := String(e.get("objective", ""))
 	_gate("WG1", String(e.get("status", "")) == "active" and "counting house in" in o and " by day " in o and int(e.get("days_remaining", 0)) > 0 and "comes for it" in str(e.get("notes")), "how much, where, by when, and what then", [o, e.get("notes"), e.get("days_remaining")])
 	_gate("WG1", _flat(_place(e), ValleyTravelPlaces.ensure(p.v).use_point("counting_house")) < 1.0, "the mark is the counting house", _place(e))
@@ -84,12 +84,12 @@ func _loan() -> void:
 	for _i in 6:
 		if not await _house(["bank_repay"]):
 			break
-	_gate("WG2", String(p.v.session.quest_log.get_entry(_slot(), id)["status"]) == "completed" or String(_entry("loan")["status"]) == "completed", "paid back: kept", _entry("loan"))
+	_gate("WG2", String(p.v.session.quest_log.get_entry(_slot(), id)["status"]) == "completed" or String(_entry("owed")["status"]) == "completed", "paid back: kept", _entry("owed"))
 	await _house(["bank_loan"])
-	e = _entry("loan")
+	e = _entry("owed")
 	_gate("WG2", String(e["quest_id"]) != id and String(e["status"]) == "active", "a second loan is a second word", e.get("objective"))
 	await _days(9)
-	e = _entry("loan")
+	e = _entry("owed")
 	_gate("WG2", String(e["status"]) == "failed" and "sends somebody" in str(e), "let lapse: it says that somebody comes", [e["status"], e.get("notes")])
 
 

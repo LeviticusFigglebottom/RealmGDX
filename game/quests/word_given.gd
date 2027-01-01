@@ -74,19 +74,19 @@ static func _loans(s: ValleySession, slot: int, now: int) -> void:
 		return
 	var m8 := s.hub_m8.civic
 	for l: Dictionary in (m8.bank_slots.get(slot, {}) as Dictionary).get("loans", []):
-		var qid := QUEST + "loan_%d" % int(l["loan_id"])
+		var qid := QUEST + "owed_%d" % int(l["owed_id"])
 		var left := int(l["due_day"]) - int(m8.sim_day)
 		var sid := int(l["branch_id"])
 		var a := {"sum": VoiceWords.money(int(ceil(float(l["balance"])))), "place": s.settlement_name(sid), "day": day_words(now + left * TPD)}
 		match String(l["status"]):
 			"active":
-				_enter(s, slot, qid, "loan", sid, a, maxi(0, left), now)
+				_enter(s, slot, qid, "owed", sid, a, maxi(0, left), now)
 			"repaid":
 				if _open(s, slot, qid):
-					s.quest_log.complete_quest(slot, qid, now, word("loan", "kept", a))
+					s.quest_log.complete_quest(slot, qid, now, word("owed", "kept", a))
 			_:
 				if _open(s, slot, qid):
-					s.quest_log.fail_quest(slot, qid, now, word("loan", "broken", a))
+					s.quest_log.fail_quest(slot, qid, now, word("owed", "broken", a))
 
 
 static func _orders(s: ValleySession, slot: int, now: int) -> void:
@@ -175,7 +175,7 @@ static func quest_at(lv: Node, qid: String, sid: int) -> Vector3:
 	var w := lv.get(&"world") as ValleyWorld
 	if w == null or sid != int(s.active_settlement_id):
 		return Vector3.INF
-	if qid.begins_with(QUEST + "loan_"):
-		var at: Variant = ValleyTravelPlaces.ensure(lv).use_point("counting_house")
+	if qid.begins_with(QUEST + "owed_"):
+		var at: Variant = ValleyTravelPlaces.ensure(lv).use_point(word("owed", "point"))
 		return at if at is Vector3 else Vector3.INF
 	return w.smithy_pos

@@ -1,7 +1,8 @@
 {
   "doc": "Cloud W: what he has promised or ordered in trade, as the journal and the goal line say it (game/quests/word_given.gd). {sum} money in words, {place} the town, {day} the last day, {piece} what was ordered, {smith} who makes it, {to} where the cart is bound.",
   "schema": "realm-word-given/1",
-  "loan": {
+  "owed": {
+    "point": "counting_house",
     "title": "Owed to the counting house",
     "who": "the counting house in {place}",
     "if_late": "Somebody comes for it, and it may end as a fine on your name.",

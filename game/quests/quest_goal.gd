@@ -54,7 +54,7 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	var hero: Variant = lv.get(&"player_actor")
 	var beside := WordGiven.cart(lv) if ValleyStories.due_quest(lv, slot) == "" else {}      # cloud W: the line speaks of the cart he walks beside
 	if not beside.is_empty() and is_instance_valid(w) and is_instance_valid(hero):
-		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:cart", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
+		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:beside", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
 	if e.is_empty() or not is_instance_valid(w) or not is_instance_valid(hero):
 		return {}
 	var at := place(lv, slot, e)
