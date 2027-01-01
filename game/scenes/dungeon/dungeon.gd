@@ -406,10 +406,23 @@ func _exit_tree() -> void:
 		prepare_for_teardown()
 
 
+## Left before it is whole (its builder goes with it): the tiles still meshing are waited for.
+func _let_workers_end() -> void:
+	if WorkersEnd.off:
+		return
+	var phase := int(_mb.get("phase", 9))
+	for g: int in [int(_tiles_pre.get("grp", -1)), int(_tiles_pre.get("cgrp", -1)), int(_mb.get("grp", -1)) if phase < 1 else -1, int(_mb.get("cgrp", -1)) if phase < 3 else -1]:
+		if g >= 0:
+			WorkerThreadPool.wait_for_group_task_completion(g)
+	_tiles_pre = {}
+	_mb = {}
+
+
 func prepare_for_teardown() -> void:
 	if _teardown_done:
 		return
 	_teardown_done = true
+	_let_workers_end()
 	_reliquary_paused_walk = false
 	_vault_hud_paused_walk = false
 	if is_instance_valid(vault_hud):

@@ -6,6 +6,7 @@ extends CanvasLayer
 ## one name would bring all the scripts in before the first picture (test_first_page F2).
 
 const LAUNCHER := "res://scenes/launcher.tscn"
+const ALL_STAND := "res://core/workers_end.gd"
 const WORDS := "res://ui/strings/en_ui.json"
 const GROUND := Color(0.055, 0.045, 0.04)
 const INK := Color(0.93, 0.87, 0.74)
@@ -72,8 +73,11 @@ func _notification(what: int) -> void:
 
 ## Every other way out (the program told to end, its frame limit reached): the reading is waited for first, for the same reason.
 func _exit_tree() -> void:
-	if _asked and _stands == 0 and ResourceLoader.load_threaded_get_status(LAUNCHER) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	if not _asked or _stands > 0:
+		return
+	if ResourceLoader.load_threaded_get_status(LAUNCHER) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		ResourceLoader.load_threaded_get(LAUNCHER)
+	(load(ALL_STAND) as GDScript).call(&"wait_for_all")      # the scene is there, and its last worker still has something in hand
 
 
 func _process(dt: float) -> void:

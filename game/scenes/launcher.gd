@@ -145,6 +145,7 @@ var _park_next: bool = false
 var use_loading_veil: bool = true
 ## P1 perf: build the Sunken Flagon behind the loading card of a New Journey / Continue (prewarm_inn).
 var prewarm_inn_on_start: bool = true
+var inn_ahead: bool = DisplayServer.get_name() != "headless"       # (test_leaving_early builds it ahead without a window too)
 var last_prewarm_ms: int = 0
 ## P1 perf: the last card's phases (door_perf): when it was raised (usec), until drawn, the job, the lowering.
 var last_veiled_timings: Dictionary = {}
@@ -159,6 +160,7 @@ var _vault_road: Dictionary = {}               # dungeons lane: what the travell
 
 
 func _ready() -> void:
+	WorkersEnd.watch(get_tree())
 	_ensure_hosts()
 	if parse_cli_on_ready:
 		cli_options = parse_cli_args(OS.get_cmdline_user_args())
@@ -740,10 +742,10 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 ## A valley start behind the card, then the Sunken Flagon built behind the same card (prewarm_inn).
 func _start_and_prewarm(job: Callable) -> void:
 	# P1 perf: the Flagon's voxels (its cache read, or a 7 s cold build) generate on a worker under the valley build.
-	if prewarm_inn_on_start and park_valley_at_door and DisplayServer.get_name() != "headless" and not _parked_inn_ok():
+	if prewarm_inn_on_start and park_valley_at_door and inn_ahead and not _parked_inn_ok():
 		DungeonSceneT.prefetch_generate(DungeonSceneConfig.reference_default())
 	job.call()
-	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
+	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and inn_ahead:
 		if staged_inn_on_start:
 			# P1 perf (fourth pass): the valley is shown now; the inn is built behind play, a step a frame.
 			_inn_build_at = Time.get_ticks_msec() + inn_build_delay_ms
