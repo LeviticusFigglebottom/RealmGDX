@@ -363,9 +363,9 @@ func _shut(lv: Node, site: String, f: Dictionary, shut: bool) -> void:
 	leaf.name = "Shut_" + site
 	root.add_child(leaf)
 	leaf.global_transform = Transform3D(_basis(f, 0), (f["door"] as Vector3) - (f["out"] as Vector3) * 0.03)
-	var boards := _solid(Vector3(w, hgt, 0.12), Vector3(0.0, hgt * 0.5, 0.0))
-	boards.add_to_group(DoorWay.LEAF)
-	leaf.add_child(boards)
+	var leaf_body := _solid(Vector3(w, hgt, 0.12), Vector3(0.0, hgt * 0.5, 0.0))
+	leaf_body.add_to_group(DoorWay.LEAF)
+	leaf.add_child(leaf_body)
 	_leaves[site] = leaf
 	if DisplayServer.get_name() == "headless":
 		return
