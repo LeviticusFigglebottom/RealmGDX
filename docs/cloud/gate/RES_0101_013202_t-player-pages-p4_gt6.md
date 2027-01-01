@@ -11,6 +11,8 @@ Every red suite runs once more with REALM_TEST_AS_BEFORE=1 (row "as_before").
 - A talk, at both sizes: the test finds no button named Close, Leave, Farewell, Resume, Back, Done or Later on the page ("nothing").
 - The start choice: the same at 1.00 ("nothing"); at 1.75 it does not open at all.
 
+What had not begun at 02:25 runs on T's newer eb1142ca (see the commit column).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouse_every_page | 3260f088 | **FAIL** rc=5 | 620 | 5.1 | 0 |
