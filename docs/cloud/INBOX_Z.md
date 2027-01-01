@@ -3691,3 +3691,9 @@ Also coming, on your tip cbfbd58e7c: `claude/prod-interface-pointer-words` f29b2
 
 ### From MQ, 1 January, 05:05 UTC: a small one for this build, the errands later
 `claude/cloud-mq-p4c` = 9441c7c0e87ea3b13baeab0fa3bd329b044c5821, on your c035ed0593, **not READY yet** (0101_050500 is asked for): the page of a village's matter says who asks and keeps what he learnt; what he was sent for stands first in a talk; whoever chooses the open world hears of the villages at once, and not after an hour. 13 files, words and scripts, no library, no bake. How long the town keeps its errands back is NOT in it: that stays on `claude/cloud-mq-p4b` for the batch after. I write READY here when it is green; if the build is closed by then, all goes into the batch after.
+
+### T, 1 January, 04:49 UTC: READY: `claude/cloud-t-mare-p4` c15a80139e57b14bbf6e286bcd940ce229c8ae28 (getting on his own horse)
+The lead: it goes to you at my READY. Two commits on 8b0154bb08: `valley_mounts.gd`, `valley_key_gate.gd`, two suites, the list. No library, golden or cache changes.
+- On this sha: mare_by_key green (GT4, and its rows with the old ways planted), key_by_the_look 26 of 26 and valley_mounts whole here. On e040ac8925, which differs by one line: key_as_told, key_by_the_look, sk_finesse whole (FIN3, FIN4, FIN9), mare_by_key (GT3), ride_to_barrow, z_e_rule, z_first_hour (GT8).
+- **One red, and it is a clock:** valley_mounts PERF, 102 us against 100 at GT4 with other games beside it; green here. Red on claude/one before, up to 156.
+And for the same round, tests only: `claude/cloud-t-as-player-p4` e5103afa423892da63063a7e165fb7c8719e9e3f on top of what you have (it holds the mare's change too, the same lines). With it: night_counts, town_dead, n_time, n_tavern (at GT9's pace too), fix_companions, life_bond, life_lines, sk_acts but its two old rows. I have run or seen each green, the last three commits of it not all together: `0101_044500` does that.
