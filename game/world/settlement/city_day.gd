@@ -23,7 +23,7 @@ const INN := "inn"      # theme-lint: ok (the schedule's place kind, SettlementP
 
 ## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
 ## "no_market" (a market day like any other), "blind" (no crisis is seen), "alone" (a house's one keeper goes to the square, to his
-## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was).
+## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was), "shut_stall" (a matter keeps a stallholder in the house).
 static var planted := ""
 
 
@@ -233,7 +233,7 @@ static func quarter_of(b: Dictionary) -> String:
 
 ## Which of the place's quarters it is, for asking whether two houses stand in the same one.
 static func quarter_id(b: Dictionary) -> String:
-	return String(b.get("quarter", b.get("district", "")))
+	return String(b.get("in_quarter", b.get("quarter", b.get("district", ""))))
 
 
 ## The one of `hands` ([lot, id] rows) who comes to the house `bid`, by a place in their order of its own; marked in `taken`.
@@ -369,9 +369,14 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			nowhere.append(["lost", String(r["home"])])
 		return nowhere
 	var out := _own_day(r, ri, ctx, st)
+	if r.has("trade") and not (bool(st.get("market", false)) or bool(st.get("feast", false)) or not (st.get("absent", {}) as Dictionary).is_empty() and (st["absent"] as Dictionary).has(String(r["id"]))):
+		HouseRecipe.stay_in(out, r)                        # who works at home is at home while there is work
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):
+				# (called to his own work, and his stall is that work at this hour: there he is met, and people can buy)
+				if String(c[2]) == "work" and String(c[3]) == String(r.get("work", "")) and String((out[h] as Array)[1]) == SettlementStall.TYPE and planted != "shut_stall":
+					continue
 				out[h] = [String(c[2]), String(c[3])]
 	return out
 

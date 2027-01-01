@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## Resident: {id, person (Chronicle id or 0), name, culture, role, home, work, age_band, sex, household,
 ##            schedule [[hour_from, place_kind, place_id], ...]}  place_kind: home | work | centre | inn.
+##   `trade` (data/world/house_trades.json), in a country laid in quarters: what the head of a house does in his own rooms.
 ##   `work` is a building id, or "" for those who do not work. Centre place_id is a centre piece type of the record.
 
 const PEOPLE_REL := "world/settlement_people.json"
@@ -210,9 +211,27 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	for r: Dictionary in pool:
 		if int(r["person"]) != 0 and (String(r["role"]) in job_roles or r.has("office")):
 			pool_order.append(r)
+	# In a country laid in quarters each home has a trade (HouseTrades): its first grown one stays at it, the others go out to work first.
+	var trade_of := {}
+	for hb1: Dictionary in homes:
+		if hb1.has(HouseTrades.KEY):
+			trade_of[String(hb1["id"])] = String(hb1[HouseTrades.KEY])
+	var at_home: Array = []
+	var old_hands: Array = []
+	if not trade_of.is_empty():
+		var seen_home := {}
+		for r: Dictionary in pool:
+			if not seen_home.has(String(r["home"])) and String(r["age_band"]) == "adult" and int(r["person"]) == 0 and trade_of.has(String(r["home"])):
+				seen_home[String(r["home"])] = true
+				at_home.append(r)
+		for r: Dictionary in residents:                 # two old people keep theirs up themselves
+			if not seen_home.has(String(r["home"])) and String(r["age_band"]) == "elder" and int(r["person"]) == 0 and trade_of.has(String(r["home"])):
+				seen_home[String(r["home"])] = true
+				old_hands.append(r)
 	for r: Dictionary in pool:
-		if not (r in pool_order):
+		if not (r in pool_order) and not (r in at_home):
 			pool_order.append(r)
+	pool_order.append_array(at_home)
 	var next := 0
 	var extra_w := wealth >= int(cfg.get("workers", {}).get("extra_wealth", 2))
 	var base_w := int(cfg.get("workers", {}).get("base", 1))
@@ -236,6 +255,10 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			w["work"] = String(wb["id"])
 			if int(w["person"]) == 0 or String(w["role"]) in ["", home_role]:
 				w["role"] = job
+
+	for r: Dictionary in at_home + old_hands:
+		if String(r["work"]) == "":
+			r["trade"] = String(trade_of[String(r["home"])])
 
 	_homeless(homes, works, residents, households)
 	works = works.filter(_stands)
@@ -305,6 +328,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(skeep["stall_from"]) - 1, "centre", String(stall_seller[String(r["id"])])])
 			plan.append([int(skeep["stall_to"]), "work", String(r["work"])] if has_shop else [int(skeep["stall_to"]), "home", String(r["home"])])
 			_evening(plan, r, inn_id, pc_pick if pc_pick != market_piece else "", sch, seed, ent, rkey)
+		elif r.has("trade") and HouseRecipe.day_out(plan, r, works, pc_pick if pc_pick != market_piece else "", seed, ent, ri):
+			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif not tday.is_empty() and String(r["work"]) == "":
 			for turn in 2:
 				var span: Array = tday["morning" if turn == 0 else "afternoon"]
@@ -520,6 +545,8 @@ static func prices_for(rec: Dictionary, chronicle: Object = null) -> Dictionary:
 	keys.sort()
 	for g: String in keys:
 		var m := float(pr.get("own_goods", 0.8)) if g in own else float(pr.get("other_goods", 1.1))
+		if not (rec.get("quarters", []) as Array).is_empty():      # many places of one trade in the wide country: each asks its own price
+			m *= 0.93 + 0.14 * float(RealmRng.hash_string("%s %s" % [rec["id"], g]) % 1000) / 1000.0
 		out[g] = clampf(snappedf(m * adj, 0.01), lo, hi)
 	return out
 

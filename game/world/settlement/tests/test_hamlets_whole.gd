@@ -1,9 +1,10 @@
 extends SceneTree
 ## Hamlets are whole: in the wide countries of many seeds and climates no house stands outside its settlement's outline, and the
-## audit finds nothing wrong with any place (ways, gates, slopes, squares, houses in each other).
+## audit finds nothing wrong with any place (ways, gates, slopes, squares, houses in each other); whatever stands there is made by somebody.
 ##   godot --headless --path game --script res://world/settlement/tests/test_hamlets_whole.gd -- [seeds=1,2,4,5,6] [climates=temperate,frozen,hot]
 
 const D := preload("res://world/region/region_design.gd")
+const Towns := preload("res://world/settlement/tests/test_towns_whole.gd")
 
 var fails := 0
 
@@ -43,7 +44,7 @@ func _run() -> void:
 					homes += 1
 					if String(b.get("district", "")) == "outside":
 						out.append("%d %s %s" % [sv, cl, b["id"]])
-				for f: Variant in SettlementAudit.faults(d, rec):
+				for f: Variant in SettlementAudit.faults(d, rec) + Towns.unmade(d, rec):
 					faults.append("%d %s %s: %s" % [sv, cl, rec["hamlet_id"], f])
 	_ok(places >= seeds.size() * climates.size() and homes > places, "%d places with %d homes, seeds %s, climates %s" % [places, homes, seeds, climates])
 	_ok(out.is_empty(), "no home stands outside its place's outline %s" % [out.slice(0, 12)])

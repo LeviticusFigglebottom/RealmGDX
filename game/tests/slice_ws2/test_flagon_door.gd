@@ -134,7 +134,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 	var launcher := make_launcher(self, _tmp_root, "door")
 	await _frames(3)
-	var j: Dictionary = wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
+	var j: Dictionary = wizard_journey(launcher, "old_empire", 11, 0, "culture_kin")
 	await _frames(4)
 	var v := launcher.active_world as LivingValley
 	if not bool(j.get("ok", false)) or v == null or v.session == null:

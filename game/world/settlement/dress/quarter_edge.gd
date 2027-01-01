@@ -84,6 +84,26 @@ static func _in_house(b: Dictionary, p: Vector2, grow: float) -> bool:
 ## `space`: rec["space"] where this quarter's common ground is described there: its fields (acres), what stands at its rim (edge_at, with
 ## its half size in `edge_half`) and its path to the water (watering). The line goes round the one, over none of the others.
 static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array = [], space := {}) -> Dictionary:
+	var out := _plan(q, all, streets, height, dry, doors, space)
+	var was := leaks(q, out, all, height, dry).size()
+	if was == 0:
+		return out
+	# A road that ends in its middle and that the record names no way in: the edge was drawn back along it, up to the very yard. It leads in.
+	var hull := outline(q, all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"])), float((out["form"] as Dictionary)["out_m"]))
+	var into := PackedInt32Array()
+	for i in streets.size():
+		var pts: PackedVector2Array = streets[i]["points"]
+		if not (q.get("way_streets", []) as Array).has(i) and (Geometry2D.is_point_in_polygon(pts[0], hull) or Geometry2D.is_point_in_polygon(pts[pts.size() - 1], hull)):
+			into.append(i)
+	if into.is_empty():
+		return out
+	var q2 := q.duplicate()
+	q2["way_streets"] = Array(q.get("way_streets", [])) + Array(into)
+	var out2 := _plan(q2, all, streets, height, dry, doors, space)
+	return out2 if leaks(q2, out2, all, height, dry).size() + (out2["faults"] as Array).size() < was + (out["faults"] as Array).size() else out
+
+
+static func _plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array, space: Dictionary) -> Dictionary:
 	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
 	if String(form["line"]) == "none" and String(form["gate"]) == "none":
 		return {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "open": [], "through": [], "fields": [], "faults": []}
@@ -94,12 +114,69 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 			ring = _kept_off(ring, streets[i], q, own)
 	ring = _round_thing(ring, space)
 	var out := _trace(q, form, ring, all, own, streets, height, dry, doors, space)
-	if not (out["along"] as Array).is_empty():
+	var known := q
+	for _more in 3:
+		if (out["along"] as Array).is_empty():
+			break
 		for i: int in out["along"]:
 			ring = _taken_in(ring, streets[i])
-		out = _trace(q, form, ring, all, own, streets, height, dry, doors, space)
+		var new := _met(known, ring, streets)      # out round one road the edge comes upon the next (the same road's other arm): that leads in too
+		if not new.is_empty():
+			known = known.duplicate()
+			known["way_streets"] = Array(known.get("way_streets", [])) + Array(new)
+		out = _trace(known, form, ring, all, own, streets, height, dry, doors, space)
+		if new.is_empty():
+			break
 	out.erase("along")
 	out["fields"] = _field_runs(ring, all, streets, height, dry, space)
+	return out
+
+
+## The streets that go through the edge whatever way it is drawn, though the record names them no way in: a road of the country with houses of
+## the quarter on both its sides leads into it (Quarter.record names them so).
+static func led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var known := q.duplicate()
+	for _i in streets.size():            # one more way in draws the edge anew, and that may meet the next one
+		known["way_streets"] = Array(q.get("way_streets", [])) + Array(out)
+		var more := _led_through(known, all, streets)
+		if more.is_empty():
+			break
+		out.append_array(more)
+	return out
+
+
+static func _led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
+	if String(form["line"]) == "none" and String(form["gate"]) == "none":
+		return out
+	var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"]))
+	var ring := outline(q, own, float(form["out_m"]))
+	for i in streets.size():
+		if not (q.get("way_streets", []) as Array).has(i):
+			ring = _kept_off(ring, streets[i], q, own)
+	return _met(q, _round_thing(ring, q.get("space", {})), streets)
+
+
+## The streets `outline` meets that the record names no way in.
+static func _met(q: Dictionary, outline_: PackedVector2Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var ring := outline_.duplicate()
+	if ring.is_empty():
+		return out
+	ring.append(ring[0])
+	for i in streets.size():
+		if (q.get("way_streets", []) as Array).has(i):
+			continue
+		var near: Array = _by([streets[i]], ring)[0]
+		var hit := false
+		for k in range(1, ring.size()):
+			var n := maxi(1, ceili(ring[k - 1].distance_to(ring[k]) / STEP_M))
+			for s in n:
+				hit = hit or not near.is_empty() and _on_way(near, ring[k - 1].lerp(ring[k], float(s) / n))
+		if hit:
+			out.append(i)
 	return out
 
 

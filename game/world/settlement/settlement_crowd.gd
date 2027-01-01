@@ -2213,6 +2213,15 @@ func _look_person(a: Agent) -> Dictionary:
 	}
 
 
+## How the resident `id` of a living place looks, for who shows them under their own roof (HomeThings): the face the street knows. {} where nobody is.
+func look_of(id: String) -> Dictionary:
+	for tw: Town in towns:
+		for a: Agent in tw.agents if tw.live else []:
+			if String(a.r["id"]) == id:
+				return _look_person(a)
+	return {}
+
+
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = _wealth_of(a),

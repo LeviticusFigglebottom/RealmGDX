@@ -28,6 +28,7 @@ signal quit_requested()
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
@@ -1154,7 +1155,7 @@ func _apply_experience(sid: int) -> void:
 	if experience_id == "":
 		return                  # no way chosen: the place's lives stay as the player leaves them
 	var exp := JourneyExperiences.find(experience_id)
-	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot))
 	if pid > 0:
 		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
 	elif _taking_over():
@@ -2482,6 +2483,9 @@ func _restore_wizard_focus(path: NodePath, step: int) -> void:
 	if step != current_wizard_step or not is_inside_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
 	var c := _wizard_body.get_node_or_null(path) as Control
+	var called := String(path.get_name(path.get_name_count() - 1)) if path.get_name_count() > 0 else ""
+	if c == null and called != "" and not called.begins_with("@"):      # a box above it was built without a name and has another now (the list's pager lost the keys after its first turn)
+		c = _wizard_body.find_child(called, true, false) as Control
 	if c != null and c.is_visible_in_tree():
 		c.grab_focus()
 
@@ -2786,7 +2790,7 @@ func _land_of(settlement_id: int, word: String) -> String:
 ## The places this journey may begin in (JourneyPlaces), the hub first.
 func open_start_places(roster: Array) -> Array[Dictionary]:
 	var ch: Object = watch_mode.ch
-	var open := journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, _world_rules(), schema_config.knobs_by_key, not _on_origin_page())
+	var open := journey_places.open(roster, RegionPlanInputs.with_rulers(ch.call(&"get_settlements"), ch, int(roster[0].get("id", 0)) if not roster.is_empty() else 0, RegionSwitch.for_new()) if ch != null else [], schema_config.active_seed, _world_rules(), schema_config.knobs_by_key, not _on_origin_page())
 	return open if _crown_home == 0 else open.slice(0, 1)     # a ruler begins in the capital
 
 

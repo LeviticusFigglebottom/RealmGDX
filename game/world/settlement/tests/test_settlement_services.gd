@@ -200,7 +200,12 @@ func _inn_case(d: RegionDesign, seed: int) -> void:
 		var has_inn := false
 		for b0: Dictionary in rec["buildings"]:
 			has_inn = has_inn or String(b0["role"]) == "inn"
-		_ok(has_inn, "%s has an inn of its own (plots.inn_roads 1)" % rec["id"])
+		if rec.has("of"):                       # a hamlet of a village's parish: the bed is in the village, a short walk off
+			var home: Array = d.settlement_recs.filter(func(o: Dictionary) -> bool: return String(o["hamlet_id"]) == String(rec["of"]))
+			_ok(not has_inn and home.size() == 1 and (home[0]["pos"] as Vector2).distance_to(rec["pos"]) < 300.0
+				and (home[0]["buildings"] as Array).any(func(b1: Dictionary) -> bool: return String(b1["role"]) == "inn"), "%s has its inn in its village, %s" % [rec["id"], rec["of"]])
+		else:
+			_ok(has_inn, "%s has an inn of its own (plots.inn_roads 1)" % rec["id"])
 		for b: Dictionary in rec["buildings"]:
 			if not has_inn and String(b["role"]) == "home":
 				b["role"] = "inn"

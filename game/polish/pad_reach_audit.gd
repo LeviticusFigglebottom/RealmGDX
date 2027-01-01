@@ -69,7 +69,8 @@ static func push_pad(vp: Viewport, btn: JoyButton) -> void:
 
 
 ## Walks the d-pad focus graph from the current focus owner (or, when nothing on `root` has focus, from where one
-## d-pad press puts it). Returns {start, reached: Array[Control], edges, interactive, unreachable, exempted}.
+## d-pad press puts it). Returns {start (the name of the control it began on, "" for
+## none: the page may write that control again while it is walked), reached: Array[Control], edges, interactive, unreachable, exempted}.
 ## The walk restores nothing: call it on an open screen whose controls do not act on focus alone. A coroutine: one
 ## frame passes after each return to a reached control, so scroll-follow and layout settle as they do for a player.
 ## `walk_root` (default `root`): where the walk may go on its way, when a screen sits in a window whose frame (tabs,
@@ -81,6 +82,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 		push_pad(vp, JOY_BUTTON_DPAD_DOWN)
 		await vp.get_tree().process_frame
 		start = vp.gui_get_focus_owner()
+	var start_name := String(start.name) if start != null else ""
 	var reached: Dictionary = {}
 	var edges := 0
 	# Where each reached control stands. A page writes some buttons again as the walk goes (an option stepped, a thing
@@ -180,7 +182,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 		push_pad(vp, JOY_BUTTON_DPAD_LEFT if dir == JOY_BUTTON_DPAD_RIGHT else JOY_BUTTON_DPAD_RIGHT)
 		if not moved:
 			stuck.append(c)
-	return {"start": start, "reached": reached_list, "edges": edges, "interactive": interactive,
+	return {"start": start_name, "reached": reached_list, "edges": edges, "interactive": interactive,
 		"unreachable": unreachable, "unreachable_names": missed, "exempted": exempted, "stuck": stuck}
 
 

@@ -133,6 +133,7 @@ static func plan(design: RegionDesign) -> void:
 			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
 				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
 				return own if own != "" else String(ruins.get(house, "")))
+		_own_houses(design, rec)
 	SettlementPlanner._Ctx.lap("all: variants, marks")
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
@@ -152,6 +153,8 @@ static func plan(design: RegionDesign) -> void:
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
 	SettlementPlanner._Ctx.lap("all: places of interest")
+	if design.country_rev >= RegionSwitch.TOWNED:      # where a dungeon lets him out that is not where he came in
+		(load("res://world/region/second_mouths.gd") as GDScript).call(&"plan_into", design)
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
 	# A journey keeps the ones it has found; the first country had none that needed ground.
 	if design.kept_places is Array:
@@ -164,6 +167,14 @@ static func plan(design: RegionDesign) -> void:
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	if design.country_rev >= RegionSwitch.TOWNED:      # when all is laid: the pits left in the towns' yards
+		for rec3: Dictionary in design.settlement_recs:
+			for _once_more in 3:
+				var filled := TownQuarters.fill(design, rec3)
+				if filled.is_empty():
+					break
+				design.site_pads.append_array(filled)
+				design.index_site_pads()
 	SettlementPlanner._Ctx.lap("all: pads indexed, gates' ways")
 
 
@@ -180,6 +191,19 @@ static func lay_places(design: RegionDesign, rows: Array) -> void:
 				design.site_pads.append_array(sg["pads"])
 		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
 			design.sites.append(gr)
+
+
+## Cloud X: the houses nobody lives in are for sale (ValleyHomesCountry), and grow with a room to own: a bed, a chest and a fire, the
+## floor his to furnish (HomeDwellers `own`, OwnRoom). Outside they are the houses they were. None in a journey of the first country.
+static func _own_houses(design: RegionDesign, rec: Dictionary) -> void:
+	var empty := SettlementPeople.vacant_homes(rec)
+	if empty.is_empty():
+		return
+	for st: Dictionary in design.sites:
+		if String(st.get("settlement", "")) == String(rec["id"]):
+			for p: Dictionary in st["parts"]:
+				if empty.has(String(p["id"])) and String(p["kind"]) == "structure":
+					p["home"] = {"own": true, "household": 2}
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
@@ -484,6 +508,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
+	var faces := {}                          # a mouth's face -> how many have it
 	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() and not RegionSwitch.first(design.country_rev) else {}      # the first country keeps its arches
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
@@ -492,6 +517,12 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		if bool(ps.get("in_body", false)):
 			spec = spec.merged({"in_body": true})
 		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
+		if design.country_rev >= RegionSwitch.TOWNED and piece.has("spec"):      # some forty mouths: no face more than twice
+			for k in range(1, SiteMouths.KS):
+				if int(faces.get(part_key(piece), 0)) < 2:
+					break
+				piece = entrance_piece(spec.merged({"another": k}), heads.get(String(spec.id), {}))
+			faces[part_key(piece)] = int(faces.get(part_key(piece), 0)) + 1
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
 		if best.is_empty():
@@ -519,6 +550,11 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+		var made := String((heads.get(String(spec.id), {}) as Dictionary).get("made", ""))
+		if made != "":                          # a place SiteComposer laid out: people talk of it (ValleyRumours)
+			(out[-1] as Dictionary)["made"] = made
+		if design.country_rev >= RegionSwitch.TOWNED:      # what lies below it (second_mouths.gd)
+			(out[-1] as Dictionary)["below"] = String((heads.get(String(spec.id), {}) as Dictionary).get("kind", ""))
 		if piece.has("body"):
 			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down

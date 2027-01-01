@@ -1,0 +1,650 @@
+{
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free (or by use); floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
+ "share_by_wealth": [0.11, 0.15, 0.17, 0.19],
+ "use_of": {
+  "inn": "inn",
+  "tavern": "tavern",
+  "caravanserai": "inn",
+  "guildhall": "guild",
+  "moot_hall": "court",
+  "council_hall": "hall",
+  "courthouse": "court",
+  "clan_hall": "hall",
+  "palace": "hall",
+  "temple": "temple",
+  "cathedral": "temple",
+  "chapel": "temple",
+  "library": "library",
+  "academy": "library",
+  "almshouse": "beds",
+  "hospital": "beds",
+  "pilgrim_hospice": "beds",
+  "granary": "store",
+  "warehouse": "store",
+  "barn": "stable",
+  "posting_house": "stable",
+  "fishery": "fishing",
+  "bathhouse": "bath",
+  "smithy": "smithy",
+  "armourer": "smithy",
+  "bellows_house": "smithy",
+  "merchant_house": "shop",
+  "trading_post": "shop",
+  "bakery": "shop",
+  "market_hall": "market",
+  "watchtower": "watch",
+  "stone_keep": "watch",
+  "exchange": "guild",
+  "shambles": "shop"
+ },
+ "uses": {
+  "stable": {
+   "keeper": "beast_stalls",
+   "pieces": ["beast_stalls", "hay", "tack", "sacks", "beast_stalls", "barrels", "stool", "basket", "lampstand"],
+   "upstairs": ["hay", "sacks", "hay", "berth"]
+  },
+  "fishing": {
+   "pieces": ["fish_rack", "barrels", "basket", "crates", "fish_rack", "sacks", "bench"],
+   "upstairs": ["sacks", "bed", "chest", "stool"]
+  },
+  "market": {
+   "keeper": "weigh_beam",
+   "pieces": ["weigh_beam", "counter", "crates", "sacks", "barrels", "basket", "jars", "stool"],
+   "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"]
+  },
+  "bath": {
+   "keeper": "towels",
+   "pieces": ["tub", "towels", "bench", "jars", "stool", "washstand", "basket"],
+   "upstairs": ["bed", "towels", "chest", "washstand"]
+  },
+  "inn": {
+   "pieces": ["bar", "casks", "wall_table", "berth", "berth", "wall_table", "stool", "basket", "lampstand"],
+   "upstairs": ["berth", "berth", "berth", "washstand", "berth", "chest", "lampstand"]
+  },
+  "hall": {
+   "pieces": ["high_seat", "table", "bench", "wall_table", "bench", "lampstand", "chest"],
+   "upstairs": ["shelf", "desk", "shelf", "chest", "lampstand"]
+  },
+  "temple": {
+   "pieces": ["candles", "lampstand", "bench", "bench", "cushions", "jars", "candles"],
+   "upstairs": ["shelf", "desk"]
+  },
+  "library": {
+   "pieces": ["accounts", "shelf", "shelf", "desk", "shelf", "desk", "lampstand", "bench"],
+   "upstairs": ["shelf", "shelf", "desk", "lampstand"]
+  },
+  "beds": {
+   "pieces": ["berth", "berth", "wall_table", "berth", "washstand", "berth", "shelf", "basket"],
+   "upstairs": ["berth", "berth", "washstand", "berth"]
+  },
+  "store": {
+   "keeper": "tally",
+   "pieces": ["crates", "tally", "sacks", "barrels", "crates", "sacks", "jars", "basket"],
+   "upstairs": ["sacks", "crates", "sacks"]
+  },
+  "smithy": {
+   "pieces": ["hot_hearth", "arms", "crates", "barrels", "stool", "chest"],
+   "upstairs": ["bed", "chest", "table"]
+  },
+  "shop": {
+   "pieces": ["counter", "tally", "crates", "shelf", "sacks", "jars", "stool", "basket", "barrels"],
+   "upstairs": ["bed", "table", "chest", "washstand", "shelf"]
+  },
+  "watch": {
+   "pieces": ["arms", "table", "berth", "arms", "berth", "barrels", "stool"],
+   "upstairs": ["berth", "arms", "chest"]
+  },
+  "tavern": {
+   "pieces": ["bar", "casks", "wall_table", "table", "wall_table", "barrels", "stool", "stool", "lampstand"],
+   "upstairs": ["bed", "chest", "washstand", "cradle", "table"]
+  },
+  "guild": {
+   "pieces": ["accounts", "tally", "table", "chest", "shelf", "wall_table", "crates", "lampstand"],
+   "upstairs": ["shelf", "desk", "shelf", "chest", "lampstand"]
+  },
+  "court": {
+   "pieces": ["high_seat", "stalls", "stalls", "tally", "bench", "lampstand"],
+   "upstairs": ["shelf", "desk", "shelf", "chest"]
+  }
+ },
+ "tenants": [
+  {
+   "who": "a seamstress",
+   "pieces": ["loom", "bed", "basket", "basket", "stool", "chest"]
+  },
+  {
+   "who": "a scribe",
+   "pieces": ["desk", "shelf", "bed", "lampstand", "candles"]
+  },
+  {
+   "who": "a soldier on half pay",
+   "pieces": ["arms", "bed", "chest", "stool", "barrels"]
+  },
+  {
+   "who": "a fisherman's widow",
+   "pieces": ["fish_rack", "bed", "cradle", "jars", "basket"]
+  },
+  {
+   "who": "two porters",
+   "pieces": ["berth", "berth", "crates", "stool"]
+  },
+  {
+   "who": "a herb woman",
+   "pieces": ["shelf", "jars", "bed", "washstand", "basket"]
+  }
+ ],
+ "kinds": {
+  "market_hall": {
+   "pieces": ["weigh_beam", "crates", "sacks", "barrels", "basket", "stool"],
+   "above": [[100, 49, 30]],
+   "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"],
+   "own": "market",
+   "rooms": {
+    "market": [
+     {
+      "name": "the market floor",
+      "pieces": ["weigh_beam", "sacks", "crates", "barrels", "basket", "jars", "stool"],
+      "share": 2.2
+     },
+     {
+      "name": "the clerk of the market",
+      "storey": 1,
+      "pieces": ["tally", "shelf", "desk", "chest", "bench", "shelf", "lampstand", "wall_table"],
+      "share": 1.5
+     }
+    ]
+   },
+   "hang": "weave"
+  },
+  "bathhouse": {
+   "pieces": ["towels"],
+   "open": [70, 84],
+   "own": "bath",
+   "rooms": {
+    "bath": [
+     {
+      "name": "the bath hall",
+      "pieces": ["towels", "washstand", "jar", "stool", "jar", "basket", "stool", "lampstand"],
+      "share": 2.4
+     }
+    ]
+   }
+  },
+  "naust": {
+   "eaves": true,
+   "open": [42, 80],
+   "clear": ["stable", "store"],
+   "pieces": ["barrels", "basket", "sacks", "stool", "chest"],
+   "rooms": {
+    "stable": [
+     {
+      "name": "the stalls",
+      "pieces": ["beast_stalls", "hay", "tack", "sacks", "hay", "barrels", "stool"],
+      "share": 6.0
+     }
+    ],
+    "store": [
+     {
+      "name": "the goods",
+      "pieces": ["tally", "chest", "sacks", "barrels", "jars", "barrels", "sacks"],
+      "share": 6.0
+     }
+    ]
+   }
+  },
+  "boat_longhouse": {
+   "pieces": ["table", "bed", "arms", "barrels", "loom", "shelf", "bench", "chest", "sacks", "basket"],
+   "hang": "weave"
+  },
+  "stave_hall": {
+   "pieces": ["candles", "bench", "bench", "shelf", "chest", "bench", "jars", "lampstand", "lampstand"],
+   "own": "temple",
+   "hang": "weave"
+  },
+  "court_house": {
+   "pieces": ["cushions", "jars", "low_table", "bed", "chest", "shelf", "cushions", "desk", "basket", "lampstand"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   },
+   "hang": "weave",
+   "floor": "rug"
+  },
+  "dome_house": {
+   "pieces": ["cushions", "jars", "shelf", "chest", "low_table", "sacks", "basket", "stool"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   }
+  },
+  "wind_house": {
+   "pieces": ["jars", "cushions", "desk", "shelf", "bed", "chest", "basket", "stool", "lampstand"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   }
+  },
+  "dome_temple": {
+   "pieces": ["candles", "cushions", "cushions", "shelf", "jars", "candles", "chest", "lampstand", "lampstand", "lampstand", "lampstand"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   },
+   "own": "temple"
+  },
+  "stilt_house": {
+   "pieces": ["bed", "barrels", "shelf", "washstand", "crates", "bench", "sacks", "basket", "stool"]
+  },
+  "stilt_long": {
+   "pieces": ["table", "barrels", "bed", "shelf", "crates", "bench", "loom", "sacks", "basket", "stool"],
+   "hang": "weave"
+  },
+  "eel_house": {
+   "pieces": ["candles", "bench", "barrels", "shelf", "bench", "chest", "lampstand"],
+   "own": "temple"
+  },
+  "saddle_house": {
+   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks", "basket", "stool", "lampstand"],
+   "hang": "weave"
+  },
+  "spirit_house": {
+   "pieces": ["candles", "cushions", "jars", "chest", "lampstand"],
+   "own": "temple"
+  },
+  "hold_house": {
+   "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms", "basket", "lampstand", "stool"]
+  },
+  "vent_house": {
+   "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms", "basket", "stool"]
+  },
+  "hold_hall": {
+   "pieces": ["lampstand", "lampstand", "candles", "lampstand", "table", "arms", "bench", "shelf", "lampstand", "chest"],
+   "own": "temple",
+   "hang": "weave"
+  },
+  "villa": {
+   "clear": true,
+   "open": [42, 86],
+   "pieces": ["table", "cupboard", "jars", "bed", "chest"],
+   "rooms": {
+    "home": [
+     {
+      "name": "the shrine of the house",
+      "at": [72, 12, 116, 32],
+      "pieces": ["candles", "lampstand"],
+      "share": 2.4,
+      "hang": 1
+     },
+     {
+      "name": "where they eat",
+      "at": [12, 12, 70, 110],
+      "pieces": ["couches", "cupboard", "jars", "lampstand", "lampstand"],
+      "share": 2.4,
+      "hang": 3
+     },
+     {
+      "name": "the master's accounts",
+      "at": [118, 12, 175, 62],
+      "pieces": ["accounts", "chest", "lampstand", "jars"],
+      "share": 2.4,
+      "hang": 2
+     },
+     {
+      "name": "where they sleep",
+      "at": [118, 62, 175, 110],
+      "pieces": ["bed", "chest", "bed", "washstand", "cradle"],
+      "share": 2.4,
+      "hang": 2
+     }
+    ],
+    "inn": [
+     {
+      "name": "the taproom",
+      "at": [12, 12, 70, 110],
+      "pieces": ["bar", "barrels", "lampstand"],
+      "share": 2.4
+     },
+     {
+      "name": "the guests' beds",
+      "at": [118, 12, 175, 62],
+      "pieces": ["berth", "berth", "washstand", "chest"],
+      "share": 2.4
+     },
+     {
+      "name": "where they eat",
+      "at": [118, 64, 175, 110],
+      "pieces": ["wall_table", "wall_table", "lampstand"],
+      "share": 2.4
+     },
+     {
+      "name": "the store",
+      "at": [72, 12, 116, 32],
+      "pieces": ["basket", "jars", "basket"],
+      "share": 2.4,
+      "hang": 0
+     }
+    ],
+    "beds": [
+     {
+      "name": "the shrine",
+      "at": [72, 12, 116, 32],
+      "pieces": ["candles"],
+      "share": 2.4,
+      "hang": 0
+     },
+     {
+      "name": "the poor's table",
+      "at": [118, 64, 175, 110],
+      "pieces": ["wall_table", "wall_table", "jars"],
+      "share": 2.4
+     },
+     {
+      "name": "the beds",
+      "at": [118, 12, 175, 62],
+      "pieces": ["berth", "berth", "washstand"],
+      "share": 2.4
+     },
+     {
+      "name": "the sick room",
+      "at": [12, 12, 70, 110],
+      "pieces": ["berth", "berth", "shelf", "lampstand"],
+      "share": 2.4
+     }
+    ],
+    "library": [
+     {
+      "name": "the reading room",
+      "at": [12, 12, 70, 110],
+      "pieces": ["desk", "shelf", "shelf", "desk", "lampstand", "shelf"],
+      "share": 2.4
+     },
+     {
+      "name": "the keeper of the books",
+      "at": [118, 12, 175, 110],
+      "pieces": ["accounts", "shelf", "shelf", "chest", "lampstand"],
+      "share": 2.4
+     }
+    ]
+   },
+   "hang": "fresco",
+   "floor": "mosaic"
+  },
+  "insula": {
+   "clear": true,
+   "floors": [45, 81],
+   "let": true,
+   "pieces": [],
+   "rooms": {
+    "home": [
+     {
+      "name": "the shop",
+      "pieces": ["counter", "fireplace", "crates", "sacks", "jars", "stool", "barrels"],
+      "share": 1.9
+     },
+     {
+      "name": "the shopkeeper's family",
+      "storey": 1,
+      "pieces": ["wall_table", "fireplace", "bed", "cradle", "chest", "cupboard", "washstand", "bed"],
+      "share": 1.5
+     }
+    ],
+    "inn": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "wall_table", "fireplace", "wall_table", "barrels", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the guests' beds",
+      "storey": 1,
+      "pieces": ["berth", "berth", "berth", "washstand", "berth", "chest"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "desk", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ],
+    "store": [
+     {
+      "name": "the store",
+      "pieces": ["crates", "sacks", "barrels", "desk", "crates", "sacks"],
+      "share": 1.9
+     },
+     {
+      "name": "the upper store",
+      "storey": 1,
+      "pieces": ["sacks", "crates", "sacks", "jars"],
+      "share": 1.5
+     },
+     {
+      "name": "the store's keeper",
+      "storey": 2,
+      "pieces": ["bed", "chest", "stool"],
+      "share": 1.5
+     }
+    ],
+    "guild": [
+     {
+      "name": "the guild's table",
+      "pieces": ["accounts", "tally", "wall_table", "fireplace", "chest", "lampstand"],
+      "share": 1.9
+     },
+     {
+      "name": "the guild's store",
+      "storey": 1,
+      "pieces": ["crates", "shelf", "sacks", "shelf", "barrels"],
+      "share": 1.5
+     },
+     {
+      "name": "the guild's servant",
+      "storey": 2,
+      "pieces": ["bed", "chest", "stool", "washstand"],
+      "share": 1.5
+     }
+    ],
+    "tavern": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "casks", "fireplace", "wall_table", "wall_table", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the back room",
+      "storey": 1,
+      "pieces": ["wall_table", "barrels", "chest", "crates", "stool"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "desk", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ]
+   },
+   "open": [62, 66],
+   "hang": "weave"
+  },
+  "podium_temple": {
+   "pieces": ["candles", "jars", "lampstand", "chest", "candles", "lampstand"],
+   "own": "temple",
+   "clear": ["court"],
+   "open": {
+    "court": [92, 66]
+   },
+   "rooms": {
+    "court": [
+     {
+      "name": "the court",
+      "pieces": ["high_seat", "stalls", "stalls", "bench", "lampstand", "lampstand"],
+      "share": 2.0
+     }
+    ]
+   },
+   "hang": "fresco"
+  },
+  "roundhouse": {
+   "pieces": ["loom", "berth", "fish_rack", "cradle", "barrels", "sacks", "basket", "arms", "berth"],
+   "ring": true
+  },
+  "blackhouse": {
+   "pieces": ["bed", "bench", "loom", "shelf", "sacks", "barrels", "chest", "basket", "stool"]
+  },
+  "broch": {
+   "pieces": ["table", "arms", "bed", "shelf", "barrels", "chest", "bench", "basket", "stool"]
+  },
+  "water_court": {
+   "pieces": ["low_table", "cushions", "desk", "jars", "cupboard", "shelf", "cushions", "candles", "chest", "bed", "jars", "lampstand", "basket"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   },
+   "own": "hall",
+   "hang": "weave",
+   "floor": "rug"
+  },
+  "yurt": {
+   "pieces": ["chest", "cushions", "bed", "sacks", "shelf", "jars", "basket", "stool"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   }
+  },
+  "yurt_great": {
+   "pieces": ["low_table", "chest", "cushions", "arms", "bed", "shelf", "cushions", "jars", "chest", "basket"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   }
+  },
+  "wagon_tent": {
+   "pieces": ["chest", "sacks", "jars", "basket"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   }
+  },
+  "khan_tent": {
+   "pieces": ["low_table", "arms", "cushions", "chest", "cushions", "candles", "jars", "shelf", "chest", "lampstand", "lampstand"],
+   "instead": {
+    "table": "low_table",
+    "bench": "cushions",
+    "wall_table": "cushions",
+    "stalls": "cushions"
+   },
+   "own": "hall"
+  },
+  "polder_hall": {
+   "pieces": ["table", "shelf", "desk", "bench", "arms", "barrels", "cupboard", "chest", "basket", "lampstand", "stool"],
+   "own": "hall",
+   "hang": "weave"
+  },
+  "village_hall": {
+   "pieces": ["table", "shelf", "bench", "desk", "barrels", "cupboard", "chest", "basket", "lampstand", "stool"],
+   "own": "hall",
+   "hang": "weave"
+  },
+  "burrow": {
+   "pieces": ["shelf", "bed", "barrels", "cupboard", "jars", "cradle", "sacks", "basket", "stool"]
+  },
+  "burrow_long": {
+   "pieces": ["table", "shelf", "bed", "barrels", "cupboard", "bed", "jars", "desk", "sacks", "basket", "stool"],
+   "hang": "weave"
+  },
+  "taberna": {
+   "pieces": [],
+   "floors": [45],
+   "upstairs": ["bed", "table", "cupboard", "chest", "washstand", "cradle", "basket"],
+   "own": "shop"
+  },
+  "bank_house": {
+   "pieces": [],
+   "floors": [46],
+   "upstairs": ["desk", "cupboard", "bed", "table", "shelf", "chest", "washstand", "arms", "bench", "lampstand", "basket"],
+   "own": "guild"
+  },
+  "wynd_house": {
+   "pieces": ["wall_table", "shelf", "stool", "barrels", "basket"],
+   "hang": "weave"
+  },
+  "land_house": {
+   "clear": true,
+   "floors": [43, 79],
+   "let": true,
+   "pieces": [],
+   "rooms": {
+    "home": [
+     {
+      "name": "the kitchen",
+      "pieces": ["fireplace", "wall_table", "stool", "barrels"],
+      "share": 1.2
+     },
+     {
+      "name": "the family",
+      "storey": 1,
+      "pieces": ["fireplace", "wall_table", "bed", "cradle", "chest", "cupboard", "washstand", "bed"],
+      "share": 1.5
+     }
+    ],
+    "inn": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "fireplace", "wall_table", "wall_table", "barrels", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the guests' beds",
+      "storey": 1,
+      "pieces": ["berth", "berth", "berth", "washstand", "berth", "chest"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "desk", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ],
+    "tavern": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "fireplace", "wall_table", "wall_table", "barrels", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the card room",
+      "storey": 1,
+      "pieces": ["wall_table", "wall_table", "stool", "lampstand", "casks"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ]
+   },
+   "hang": "weave"
+  }
+ }
+}

@@ -1111,6 +1111,16 @@ func get_slot_shelter(player_slot: int) -> int:
 	return int(slot_shelter_bps.get(str(player_slot), sheltered_roof_factor))
 
 
+## While advance_ticks turns (`_turning`): the odds by season and state, and the hours of a season's day. Land, rules and drought stand
+## still in it, so each is reckoned once and not for every one of the turns.
+var _turn_rows := {}
+var _turn_hours := {}
+var _turning := false
+## Planted faults: each turn reckoned anew, as it was; and one season's odds kept for all.
+static var planted_anew := false
+static var planted_one_season := false
+
+
 ## Advances simulation by `ticks` game minutes (1 tick = 1 minute, 1440 ticks = 1 day).
 ## Transitions weather deterministically every 6 game-hours (360 ticks) via the fixed-point Markov chain.
 @warning_ignore("integer_division")
@@ -1136,7 +1146,12 @@ func advance_ticks(ticks: int) -> Dictionary:
 		_recompute_microclimate(transition_count)
 		return get_snapshot()
 
+	_turn_rows.clear()
+	_turn_hours.clear()
+	_turning = not planted_anew
 	for b in range(start_block + 1, end_block + 1):
+		if b % 256 == 0:
+			LoadTrace.tick()                  # a journey that begins in the year 115 has 165000 turns behind it: the card moves meanwhile
 		if land_turn_tick > 0 and land_turn_tick < b * 360:
 			ground_from = _land_turn(ground_from)
 		_step_ground(ground_from, b * 360)
@@ -1148,7 +1163,14 @@ func advance_ticks(ticks: int) -> Dictionary:
 		var b_slot := posmod(b, 4)
 		var b_base_season := (posmod(b_day, DAYS_PER_YEAR) / season_days) % 4
 		var b_season := posmod(b_base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
-		var row := _live_row(b_season, weather_state)
+		var row: Dictionary
+		if _turning:
+			var from: Dictionary = _turn_rows.get_or_add(0 if planted_one_season else b_season, {})
+			if not from.has(weather_state):
+				from[weather_state] = _live_row(b_season, weather_state)
+			row = from[weather_state]
+		else:
+			row = _live_row(b_season, weather_state)
 		var next_st := _pick_state_from_weights(row, b_day, b_slot, transition_count + 1)
 		if next_st != weather_state:
 			prev_weather_state = weather_state
@@ -1159,6 +1181,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 		else:
 			transition_count += 1
 
+	_turning = false
 	if land_turn_tick > 0 and land_turn_tick <= current_tick:
 		ground_from = _land_turn(ground_from)
 	_step_ground(ground_from, current_tick)
@@ -1396,6 +1419,17 @@ func _land_turn(ground_from: int) -> int:
 	return maxi(at, ground_from)
 
 
+## The temperature of each of a day's 24 hours before the weather's own, from a season's mean day and night.
+@warning_ignore("integer_division")
+static func _hours_of(prof: Dictionary) -> PackedInt32Array:
+	var day_dc := int(prof["mean_day_temp_dc"])
+	var night_dc := int(prof["mean_night_temp_dc"])
+	var out := PackedInt32Array()
+	for h in 24:
+		out.append((day_dc + night_dc) / 2 + ((day_dc - night_dc) / 2 * cos_milli(posmod((h - 15) * 15, 360))) / 1000)
+	return out
+
+
 ## The ground under this weather for the full hours in (from_tick, to_tick]: rain soaks it, sun, heat and wind dry it,
 ## snow lies while it freezes and melts into the soak, still water freezes and thaws. The hour's warmth is the season's
 ## own curve with the state's shift (no roll), so the ground never depends on when it is asked for.
@@ -1416,15 +1450,19 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 	var day_i := (h1 * TICKS_PER_HOUR) / TICKS_PER_DAY
 	var base_season := (posmod(day_i, DAYS_PER_YEAR) / season_days) % 4
 	var s_i := posmod(base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
-	var prof := get_biome_seasonal_profile(biome_id, s_i)
-	var day_dc := int(prof["mean_day_temp_dc"])
-	var night_dc := int(prof["mean_night_temp_dc"])
+	var hours: PackedInt32Array
+	if _turning and _turn_hours.has(s_i):
+		hours = _turn_hours[s_i]
+	else:
+		hours = _hours_of(get_biome_seasonal_profile(biome_id, s_i))
+		if _turning:
+			_turn_hours[s_i] = hours
 	var tel: Dictionary = _STATE_TELEMETRY.get(weather_state, _STATE_TELEMETRY["clear"])
 	var falls := int(tel["precip_bps"])
+	var warmer := int(tel["temp_dc"])
 	var frozen_fall := weather_state == "snow" or weather_state == "blizzard"
 	for h in range(h0 + 1, h1 + 1):
-		var t_dc := (day_dc + night_dc) / 2 + ((day_dc - night_dc) / 2 * cos_milli(posmod((posmod(h, 24) - 15) * 15, 360))) / 1000 \
-			+ int(tel["temp_dc"])
+		var t_dc := hours[h % 24] + warmer
 		if falls > 1000 and not _unseen:
 			_note_fall((h * TICKS_PER_HOUR - 1) / TICKS_PER_DAY, frozen_fall)
 		var melted := 0

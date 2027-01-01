@@ -52,9 +52,12 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
+	if design.country_rev >= RegionSwitch.TOWNED:
+		return towned_rules()
 	if design.country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and design.country_rev >= RegionSwitch.GROUNDED:
 		return quartered_rules()
-	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	var r := first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	return SeatPlan.laid_over(r) if SeatPlan.tool_on else r
 
 
 ## ... and with the villages' own shapes (VillageShape), as a country begun today has them.
@@ -86,6 +89,21 @@ static func quartered_rules() -> Dictionary:
 	if kept is Dictionary:
 		return kept
 	var r: Dictionary = RegionPlanInputs.laid_over(shaped_rules().duplicate(true), Quarter.over())
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
+
+
+## ... and its towns and cities as well (Quarter.towns).
+static func towned_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#towns"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var r: Dictionary = SeatPlan.laid_over(RegionPlanInputs.laid_over(quartered_rules().duplicate(true), Quarter.towns()))      # ... and a realm's seat is its people's own (cloud CT)
 	_cache_mutex.lock()
 	_rules_cache[key] = r
 	_cache_mutex.unlock()
@@ -237,6 +255,10 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	for i: Variant in ids:
 		want[int(i)] = true
 	var world: Array = chronicle.call(&"get_settlements")
+	var seats := {}                       # where a living realm's ruler sits (SeatPlan)
+	for rm: Dictionary in chronicle.call(&"get_realms") if chronicle.has_method(&"get_realms") else []:
+		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
+			seats[int(rm["capital"])] = int(rm["id"])
 	for st: Variant in world:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
@@ -244,6 +266,8 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
 			"founding_reason": str(fr) if fr != null else "", "border": _at_border(d, world)}
+		if seats.get(int(d["id"]), -1) == int(d.get("owner", 0)):
+			f["seat"] = true
 		# Worldgen v2: the settlement's own plan (kind, tier, structures, walls, districts, history), "null" on classic.
 		if chronicle.has_method(&"get_site_plan_json"):
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))
@@ -376,7 +400,7 @@ static func plan_of(pf: Dictionary) -> Dictionary:
 static func plan_footprint(type: String) -> Array:
 	var kn := StringName(type)
 	var lot: Variant = null
-	for tbl: Dictionary in [CultureForms.LOT_SIZES, CultureForms.THING_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
+	for tbl: Dictionary in [CultureForms.LOT_SIZES, CultureForms.THING_SIZES, PeopleHalls.PIECES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
 			M4StructureBuilder.LOT_SIZES, M5StructureBuilder.LOT_SIZES, M9Structures.LOT_SIZES, M12CraftCivicBuilder.LOT_SIZES,
 			M12GrandSacredBuilder.LOT_SIZES]:
 		if tbl.has(kn):
@@ -388,6 +412,14 @@ static func plan_footprint(type: String) -> Array:
 	return [snappedf(float(l.x + 4) / 32.0 + 0.3, 0.1), snappedf(float(l.z + 4) / 32.0 + 0.3, 0.1)]
 
 
+## The kind that is raised for a word of a town's plan where the rules have "plan_words" (RegionSwitch.TOWNED, from a town up):
+## "customs" is a toll house, "lofts" the net lofts of a fishery (tools/worldgen/plan_kinds_lint.py). Elsewhere the word itself.
+static func plan_kind(r: Dictionary, plan: Dictionary, word: String) -> String:
+	if not r.has("plan_words") or String(plan.get("tier_name", "")) in ["", "farmstead", "hamlet", "village"]:
+		return word
+	return String((r["plan_words"] as Dictionary).get(word, word))
+
+
 ## The rules with footprints for every structure type the plan asks for that a builder can raise.
 static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	if plan.is_empty():
@@ -395,7 +427,7 @@ static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	var out := r.duplicate()
 	var fps: Dictionary = (r["footprints"] as Dictionary).duplicate()
 	for st: Variant in plan.get("structures", []):
-		var t := String((st as Dictionary).get("type", ""))
+		var t := plan_kind(r, plan, String((st as Dictionary).get("type", "")))
 		if not fps.has(t) and not PLAN_SKIP.has(t):
 			var fp := plan_footprint(t)
 			if not fp.is_empty():
@@ -424,7 +456,7 @@ static func plan_work(plan: Dictionary, r: Dictionary) -> Array:
 	for need: String in ["required", "typical", "optional"]:
 		for st: Variant in plan.get("structures", []):
 			var sd: Dictionary = st
-			var t := String(sd.get("type", ""))
+			var t := plan_kind(r, plan, String(sd.get("type", "")))
 			if String(sd.get("need", "")) != need or PLAN_SKIP.has(t) or not (r["footprints"] as Dictionary).has(t):
 				continue
 			for _k in clampi(int(sd.get("count", 1)), 1, 3):
@@ -635,6 +667,8 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
 		if i < tool_facts.size():
 			fx = fx.merged(tool_facts[i], true)
+		if String(hm.get("ruled_by", "")) == "governor":      # no capital lies near enough to ride to: the realm's governor has a hall here (RegionPlanner._choose_seat)
+			fx = fx.merged({"seat": true}, true)
 		if hm.has("of"):                                    # how its village fares, not what stands there: the hall, the smith and the ruins are the village's
 			var kept := {}
 			for k0: String in ["prosperity", "culture"]:
@@ -951,6 +985,11 @@ class _Ctx:
 	extends RefCounted
 	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
 
+	## What the planning has asked for so far, without a clock: places for a house tried, and points of the land and of the roads
+	## looked at. Only counted up; test_settlement_planner sets them to 0 and holds them to a limit.
+	static var spots := 0
+	static var points := 0
+
 	static func lap(what: String) -> void:
 		if on_lap.is_valid():
 			on_lap.call(what)
@@ -1009,6 +1048,7 @@ class _Ctx:
 						return false
 				var o := PackedFloat64Array()
 				o.resize(RegionDesign.O_N)
+				points += 1
 				design._road(x, z, o)
 				if o[RegionDesign.O_ROAD] < margin:
 					return false
@@ -1036,6 +1076,7 @@ class _Ctx:
 		return out
 
 	func _roads_here(p: Vector2, m: float) -> Array:
+		points += 1
 		var c: Vector2 = hm["pos"]
 		if not _road_parts_made:
 			_road_parts_made = true
@@ -1067,6 +1108,7 @@ class _Ctx:
 		while x <= rc.end.x + 0.01:
 			var z := rc.position.y
 			while z <= rc.end.y + 0.01:
+				points += 1
 				var h := design.sample_height(x, z)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
@@ -1107,12 +1149,14 @@ class _Ctx:
 				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
 				var y: float = _land.get(at, NAN)
 				if is_nan(y):
+					points += 1
 					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
 					_land[at] = y
 				h += y
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
+		points += 1
 		design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 14.0:
 			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))
@@ -1325,12 +1369,21 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if hm.has("founded_on"):
+		rec["founded_on"] = String(hm["founded_on"])          # why it lies where it does (RegionPlanner._whys)
+	if hm.has("ruled_by"):
+		rec["ruled_by"] = String(hm["ruled_by"])              # "realm": its ruler sits here; "governor": one who rules in the ruler's name
 	for k8: String in TownNiches.KEYS:
 		if pf.has(k8):
 			rec[k8] = pf[k8]
 	if bool(o["town"]):
 		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
+	if not (o.get(TownQuarters.KEY, []) as Array).is_empty():
+		rec[TownQuarters.KEY] = o[TownQuarters.KEY]
+		if not (o.get("town_edge", {}) as Dictionary).is_empty():
+			rec["town_edge"] = o["town_edge"]
+		rec["town_gardens"] = o["gardens"]
 	var arr := arrival
 	if not plan.is_empty():
 		rec["plan"] = {"kind_id": String(plan.get("kind_id", "")), "tier_name": String(plan.get("tier_name", "")),
@@ -1339,6 +1392,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 			"layout": String(plan.get("layout", "")), "castle": bool(plan.get("castle", false))}
 	rec["arrival"] = _snap(arr)
 	rec["arrival_look"] = c
+	if not (rec.get("quarters", []) as Array).is_empty():
+		rec["centre"] = Quarter.centre_of(rec, r)
 	rec["signature"] = signature(rec)
 	return {"record": rec, "sites": sites, "town": bool(o["town"]), "target": int(o["target"]), "built": buildings.size()}
 
@@ -1427,12 +1482,32 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			var out2 := plan_one(design, pf, k2)
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
+		# A place of quarters whose common ground left some of its buildings without a plot is laid the next way its land allows; the fullest is kept.
+		var tried: Array = []
+		for _t in 3:
+			var short := Quarter.short_of(out["record"])
+			if short == 0:
+				break
+			tried.append(String((out["record"]["quarters"] as Array)[0]["lies"]))
+			var k3 := knobs.duplicate()
+			k3["_not_lying"] = tried.duplicate()
+			var out3 := plan_one(design, pf, k3)
+			var lies3 := String((out3["record"]["quarters"] as Array)[0]["lies"])
+			if Quarter.short_of(out3["record"]) < short:
+				out = out3
+			elif tried.has(lies3):
+				break                                        # no other way is left
+			else:
+				tried.append(lies3)
 		if (pf["hamlet"] as Dictionary).has("of"):
 			Quarter.name_it(rules_of(design), out["record"], pf["hamlet"], recs)
 		recs.append(out["record"])
 		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
 		if not jt.is_empty():
 			design.jetties.append(jt)
+		for tq: Dictionary in (out["record"] as Dictionary).get(TownQuarters.KEY, []):
+			if tq.has("jetty"):
+				design.jetties.append(tq["jetty"])
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
@@ -1443,6 +1518,19 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			its.append_array(mended)
 			last["pads"] = its
 			design.site_pads.append_array(mended)
+	if design.country_rev >= RegionSwitch.QUARTERED:      # a wide country has more places than trades: what troubles the millers is told in one of them, a village before its hamlets
+		var told := {}
+		for parish: bool in [false, true]:
+			for rec: Dictionary in recs:
+				if rec.has("of") != parish:
+					continue
+				if told.has(rec["trade"]):
+					rec["matter_told"] = true
+				told[rec["trade"]] = true
+		for rec1: Dictionary in recs:
+			HouseTrades.settle(rec1, design.seed_val)      # whose house each one is
+			if design.country_rev >= RegionSwitch.TOWNED:
+				HouseRecipe.settle(rec1, design.seed_val)      # and the one odd thing in it
 	return recs
 
 

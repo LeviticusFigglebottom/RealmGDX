@@ -183,6 +183,8 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
 		var row := {"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
 			"district": String(b.get("district", "")), "role": role if was == "" else was}
+		if b.has(HouseTrades.KEY):
+			row["home_trade"] = String(b[HouseTrades.KEY])      # (a country whose homes have a trade: the seamstress' house becomes the tailor's)
 		if was != "":
 			fallen.append(row.merged({"before": bs.map(func(x: Dictionary) -> String: return String(x["id"]))}))
 		else:
@@ -194,6 +196,20 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 	if not fallen.is_empty():
 		out["fallen"] = fallen
 	return out
+
+
+## The town as the player meets it: from_record with its own people in it (`cast`: SettlementPeople.cast, the crowd's where it walks there), and no shop
+## in a house for sale. Who keeps what is planned over this one (TownModel.plan_town); over the bare record a village's court or bathhouse
+## seems to have nobody, for only its own people open every house past the tier's cap.
+static func as_met(rec: Dictionary, cast: Dictionary, chron: Dictionary = {}) -> Dictionary:
+	var t := from_record(rec, chron)
+	t["own_people"] = true
+	var vacant: Array = SettlementPeople.vacant_homes(rec)      # cloud X roles: an empty house for sale is no shop front
+	for key: String in ["buildings", "fallen"]:
+		if t.has(key):
+			t[key] = (t[key] as Array).filter(func(b: Dictionary) -> bool: return not vacant.has(String(b["id"])))
+	t["people"] = people_of(cast)
+	return t
 
 
 ## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The

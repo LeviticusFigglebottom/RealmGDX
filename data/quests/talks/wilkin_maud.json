@@ -1,0 +1,56 @@
+{
+ "id": "wilkin_maud",
+ "who": "maud_harrow",
+ "owner": "wilkin",
+ "starts_when": [
+  "yes == true",
+  "maud == false",
+  "over == false",
+  "sent == false",
+  "own_horse == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "You're the one who's going up there. He came by at noon that day, and he waved his hat at me.",
+    "That same week they had two of my colts. Take Bramble. She's faster than anything they've got, and they've got mine. Bring the boy home and you can keep her."
+   ],
+   "again": [
+    "Well? Do you want her?"
+   ],
+   "rows": [
+    {
+     "id": "both",
+     "say": "I'll bring them both back.",
+     "do": "lend",
+     "ends": true,
+     "answer": [
+      "See that you do. She's at the rail."
+     ]
+    },
+    {
+     "id": "walk",
+     "say": "I'd sooner walk.",
+     "do": "walk",
+     "ends": true,
+     "answer": [
+      "Then walk quietly. She'll be here."
+     ]
+    },
+    {
+     "id": "price",
+     "say": "What would you take for her?",
+     "do": "price",
+     "ends": true,
+     "answer": [
+      "A hundred and fifty, if you want her for good, whatever happens up there."
+     ]
+    }
+   ]
+  }
+ }
+}

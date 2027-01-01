@@ -52,6 +52,7 @@ func _run() -> void:
 	f.place = SoundFacts.TOWN
 	f.town = "home"
 	f.people = "hearthfolk"
+	_off_until_asked()
 	_peoples()
 	_persons()
 	await _loading()
@@ -69,6 +70,30 @@ func _run() -> void:
 		await process_frame
 	print("folk_voices: %d checks, %d failed" % [_n, _fails])
 	quit(1 if _fails > 0 else 0)
+
+
+## The player has not asked for made-up voices in passing: nobody mutters; the words are shown by whoever shows them.
+func _off_until_asked() -> void:
+	var prefs := ClientPrefsStore.new()
+	bank.bind_prefs(prefs)
+	_check(fv.passing() == "off", "off by default")
+	_check(not fv.utter(_who(1), "Good day to you.", f.pos) and not fv.chat(_who(1), f.pos) and int(fv.refused["off"]) == 2 and int(fv.refused["unread"]) == 0, "off: no mutter under a line and none in passing")
+	fv.utter(_who(1), "Thieves!", f.pos, true)
+	_check(int(fv.refused["off"]) == 2 and int(fv.refused["unread"]) == 1, "off: a cry of danger is asked for all the same")
+	fv.refused["unread"] = 0
+	var ma := MaterialAudio.new()
+	bank.bridge_material_audio(ma)
+	bank.clear_slot_logs()
+	bank.bark_fn = Callable()                             # a scene without this layer: no voice by formula either
+	ma.voice_bark(0, &"innkeeper", &"hearthfolk", "Key's on the peg.")
+	_check(not bank._voice_player.playing and bank.captions_for_slot(0).size() == 1, "off: no voice by formula, and the words are shown")
+	prefs.set_pref(0, "audio.passing_voices", "few")
+	ma.voice_bark(0, &"innkeeper", &"hearthfolk", "Key's on the peg.")
+	_check(bank._voice_player.stream != null, "planted: where they are asked for, the same line makes one")
+	bank._voice_player.stop()
+	bank.bark_fn = fv._old_bark
+	bank.unbridge_material_audio(ma)
+	bank.clear_slot_logs()
 
 
 func _wait_loaded(people: String) -> int:

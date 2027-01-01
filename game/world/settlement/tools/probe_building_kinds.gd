@@ -50,7 +50,7 @@ func _run() -> void:
 					at[String(b["id"])] = key
 				var houses := {}
 				var dark := at.duplicate()                 # works nobody keeps
-				for z: Dictionary in TownModel.plan_town(s, TownSizes.from_record(rec)):
+				for z: Dictionary in TownModel.plan_town(s, TownSizes.as_met(rec, SettlementPeople.cast(rec, s))):
 					houses[z["kind"]] = at.get(String(z["building_id"]), "?")
 					dark.erase(String(z["building_id"]))
 				var unkept: Array = dark.values().filter(func(q: String) -> bool: return not q.begins_with("home/"))

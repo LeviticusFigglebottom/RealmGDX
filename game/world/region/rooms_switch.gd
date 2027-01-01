@@ -9,13 +9,16 @@ extends RefCounted
 ## Builders ask at(). A craft worker is told by its site instead (`site["rooms"]`, for_site()): the number is then in the prefab's key
 ## and in its file's name, and a house still growing when another journey is opened grows as it was asked for.
 ##
-## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "2" with the upper floor.
+## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "2" with the upper floor,
+## "4" with the peoples' houses lived in.
 
 const OLD := 0                     # as every published game had them; the first evening is in a room behind the Flagon's door
 const FIRST_PASS := 1              # the taproom of 29 December, and the first evening in the town's own hall
 const UPPER_FLOOR := 2             # and over it a landing, a passage and four rooms in place of the bare loft (FlagonUpper)
+# 3 is taken: AT_TABLE (claude/prod-rooms-shell), who sits at a table sits at it. Merging, keep all, in their order.
+const LIVED_IN := 4                # and the peoples' own houses are furnished by what they are for (HouseFill, towns/house_fill.json)
 ## Raised by one whenever new journeys get other rooms; what a lower number means is never changed again.
-const NEW_JOURNEYS := UPPER_FLOOR
+const NEW_JOURNEYS := LIVED_IN
 const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
 const KINDS: Array[String] = ["tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
@@ -45,7 +48,9 @@ static func at(rev := FIRST_PASS) -> bool:
 
 ## What a building of `kind` carries as site["rooms"] in the journey being played (0: nothing to carry).
 static func for_site(kind: String) -> int:
-	return now() if kind in KINDS else OLD
+	if kind in KINDS:
+		return now()
+	return LIVED_IN if at(LIVED_IN) and HouseFill.takes(kind) else OLD      # its own number, not the journey's: a later one changes nothing in it
 
 
 ## The same of a house by its home (HomeDwellers).
@@ -56,7 +61,7 @@ static func for_home(home: Dictionary) -> int:
 ## `site`'s number in a prefab's key and its file's name; "" for the first rooms, whose keys are as they always were.
 static func tag(site: Dictionary) -> String:
 	var n := int(site.get("rooms", OLD))
-	return "|rooms%d" % n if n != OLD else ""
+	return "|rooms%d%s" % [n, "|u:" + String(site["use"]) if site.has("use") else ""] if n != OLD else ""      # (what the house is used as: HouseFill.tell)
 
 
 ## The number a loaded save goes on with. The first pass was a preview: such a journey gets the upper floor once, as it is opened, and

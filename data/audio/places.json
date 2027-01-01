@@ -1,7 +1,7 @@
 {
- "_doc": "What each place sounds like, and the rule that mixes it (lane AU places). Read by game/audio/world/places_rule.gd in play and by tools/audio_synth/place_mix.py for the listening sheets and the gauges; game/audio/world/tests/places_agree.json holds both to the same numbers. A layer's gain = the recipe's weight x every curve of `by` x season x weather (a map's '*' is every other key; without one it is 1). A curve is [x0, y0, x1, y1 ...], straight between, flat beyond. Weights are a number, or [number, pitch]. A biome's `turn` is what the year and the night do there and nowhere else: factors on its own layers and calls by season, and under `night` as far as it is night. Facts a curve may read: hour, night, wind, gust, rain, lightning, temp, woods, shut (0 open sky .. 1 closed in), town, people, market, siege, hearth, room, hush (0 calm .. 1 something hunts), level, swell, ebb (two slow lines of the clock).",
+ "_doc": "What each place sounds like, and the rule that mixes it (lane AU places). Read by game/audio/world/places_rule.gd in play and by tools/audio_synth/place_mix.py for the listening sheets and the gauges; game/audio/world/tests/places_agree.json holds both to the same numbers. A layer's gain = the recipe's weight x every curve of `by` x season x weather (a map's '*' is every other key; without one it is 1). A curve is [x0, y0, x1, y1 ...], straight between, flat beyond. Weights are a number, or [number, pitch]. A biome's `turn` is what the year and the night do there and nowhere else: factors on its own layers and calls by season, and under `night` as far as it is night. Facts a curve may read: hour, night, wind, gust, rain, lightning, temp, woods, shut (0 open sky .. 1 closed in), town, people, market, siege, hearth, room, hush (0 calm .. 1 something hunts), level, swell, ebb (two slow lines of the clock). max_loops sound at once; from `town_from` of a town on only town_loops, so that a town has a quiet bed.",
  "rule": {
-  "max_loops": 10,
+  "max_loops": 10, "town_loops": 4, "town_from": 0.75,
   "floor": 0.03,
   "fade_s": 6.0,
   "fade_threshold_s": 1.6,
@@ -27,7 +27,7 @@
    "land": {}
   }
  },
- "sky": {"still": 1, "wind_gale": 1, "rain_light": 1, "rain_steady": 1, "rain_heavy": 1, "rain_leaf": 1, "rain_roof": 1, "snow_hush": 1, "blizzard": 1, "sandstorm": 1, "draught_house": 1, "room_timber": 1, "mouth_air": 1, "hearth": 1, "town_day": 1, "town_market": 1, "town_evening": 1, "town_night": 1, "town_siege": 1},
+ "sky": {"still": 1, "wind_gale": 1, "rain_light": 1, "rain_steady": 1, "rain_heavy": 1, "rain_leaf": 1, "rain_roof": 1, "snow_hush": 1, "blizzard": 1, "sandstorm": 1, "draught_house": 1, "room_timber": 1, "mouth_air": 1, "hearth": 1, "town_air": 1, "town_siege": 1},
  "layers": {
   "still": {"cue": "pl_still", "db": -5, "by": [["gust", [0, 1, 0.5, 0.4]], ["rain", [0, 1, 0.5, 0.2]]]},
   "wind_leaf": {"cue": "pl_wind_leaf", "db": 0, "by": [["night", [0, 1, 1, 0.55]], ["gust", [0.04, 0, 0.2, 0.32, 0.5, 0.75, 1, 1.2]], ["woods", [0, 0.45, 0.35, 0.8, 0.8, 1]]], "season": {"winter": 0.12, "spring": 0.8, "autumn": 0.9}},
@@ -70,7 +70,7 @@
   "blight": {"cue": "pl_blight", "db": 0, "by": [["ebb", [0, 0.4, 1, 1.05]]]},
   "grave_air": {"cue": "pl_grave_air", "db": 0, "by": [["swell", [0, 0.5, 1, 1.05]], ["night", [0, 0.7, 1, 1.05]]]},
   "spores": {"cue": "pl_spores", "db": 0, "by": [["swell", [0, 0.55, 1, 1.05]], ["night", [0, 0.8, 1, 1.05]]]},
-  "whispers": {"cue": "pl_whispers", "db": 0, "by": [["swell", [0.45, 0, 0.8, 1]], ["night", [0, 0.25, 1, 1]]]},
+  "whispers": {"cue": "pl_whispers", "db": 0, "by": [["town", [0.2, 1, 0.75, 0]], ["swell", [0.45, 0, 0.8, 1]], ["night", [0, 0.25, 1, 1]]]},
   "fey_air": {"cue": "pl_fey_air", "db": 0, "by": [["swell", [0.2, 0.1, 0.8, 1]]]},
   "fey_night": {"cue": "pl_fey_air", "db": 0, "by": [["swell", [0.5, 0, 0.9, 1]], ["night", [0.4, 0, 1, 1]]]},
   "rain_light": {"cue": "pl_rain_light", "db": 0, "by": [["rain", [0.01, 0, 0.08, 0.7, 0.35, 1, 0.65, 0.5, 0.85, 0.2]]], "weather": {"*": 0, "rain": 1, "storm": 1}},
@@ -86,10 +86,7 @@
   "room_timber": {"cue": "pl_room_timber", "db": 0, "side": "in", "by": [["shut", [0.55, 0, 0.95, 1]], ["gust", [0, 0.2, 0.3, 0.5, 1, 1.2]], ["mouth", [0.3, 1, 0.8, 0]]]},
   "mouth_air": {"cue": "pl_cave_air", "db": 0, "side": "in", "by": [["mouth", [0.05, 0, 1, 0.9]], ["swell", [0, 0.6, 1, 1.1]]]},
   "hearth": {"cue": "pl_hearth", "db": 0, "side": "in", "by": [["hearth", [0, 0, 1, 1]], ["shut", [0, 0.55, 0.6, 1]]]},
-  "town_day": {"cue": "pl_town_day", "db": 0, "by": [["town", [0, 0, 0.3, 0.25, 1, 1]], ["hour", [5, 0, 6.5, 0.5, 9, 1, 12.5, 0.75, 14, 1, 17, 0.9, 19.5, 0.25, 20.5, 0]], ["people", [0, 0.15, 20, 0.5, 100, 0.85, 400, 1.2]], ["market", [0, 1, 1, 0.45]], ["siege", [0, 1, 1, 0]], ["rain", [0, 1, 0.8, 0.35]]]},
-  "town_market": {"cue": "pl_town_market", "db": 0, "by": [["market", [0, 0, 1, 1]], ["town", [0, 0, 0.3, 0.25, 1, 1]], ["hour", [6.5, 0, 9, 1, 14.5, 1, 17, 0]], ["people", [0, 0.15, 20, 0.5, 100, 0.85, 400, 1.2]], ["siege", [0, 1, 1, 0]], ["rain", [0, 1, 0.8, 0.25]]]},
-  "town_evening": {"cue": "pl_town_evening", "db": 0, "by": [["town", [0, 0, 0.3, 0.25, 1, 1]], ["hour", [17.5, 0, 19.5, 1, 22, 0.75, 23.5, 0]], ["people", [0, 0.15, 20, 0.5, 100, 0.85, 400, 1.2]], ["siege", [0, 1, 1, 0]]]},
-  "town_night": {"cue": "pl_town_night", "db": -3, "by": [["town", [0.3, 0, 1, 1]], ["hour", [0, 1, 4.5, 1, 6, 0, 21.5, 0, 23.5, 1, 24, 1]], ["siege", [0, 1, 1, 0]]]},
+  "town_air": {"cue": "pl_town_air", "db": -3, "by": [["town", [0.3, 0, 1, 1]], ["people", [0, 0.3, 40, 0.7, 200, 1]], ["siege", [0, 1, 1, 0]], ["shut", [0, 1, 1, 0.4]]]},
   "town_siege": {"cue": "pl_town_siege", "db": 0, "by": [["siege", [0, 0, 1, 1]], ["town", [0, 0, 0.3, 0.35, 1, 1]], ["people", [0, 0.3, 100, 0.9, 400, 1.2]]]},
   "room_under": {"cue": "pl_room_timber", "db": 0},
   "drips_under": {"cue": "pl_drips", "db": 0},
@@ -205,9 +202,9 @@
   "geyser": {"cue": "pl_geyser", "kind": "land", "db": 4, "dist": [16, 36], "up": [0, 2]},
   "quake": {"cue": "pl_quake", "kind": "land", "db": 7, "dist": [5, 9], "up": [-3, -1]},
   "puff": {"cue": "pl_puff", "kind": "land", "db": 1, "dist": [6, 18], "up": [1, 4]},
-  "moan": {"cue": "pl_moan", "kind": "land", "db": 4, "dist": [22, 45], "up": [0, 3], "by": [["night", [0, 0.2, 1, 1]]]},
+  "moan": {"cue": "pl_moan", "kind": "land", "db": 4, "dist": [22, 45], "up": [0, 3], "by": [["town", [0.2, 1, 0.75, 0]], ["night", [0, 0.2, 1, 1]]]},
   "moan_under": {"cue": "pl_moan", "kind": "land", "db": 3, "dist": [16, 34], "up": [-2, 1]},
-  "murmur": {"cue": "pl_murmur", "kind": "land", "db": 2, "dist": [7, 16], "up": [0, 2], "by": [["night", [0, 0.2, 1, 1]]]},
+  "murmur": {"cue": "pl_murmur", "kind": "land", "db": 2, "dist": [7, 16], "up": [0, 2], "by": [["town", [0.2, 1, 0.75, 0]], ["night", [0, 0.2, 1, 1]]]},
   "murmur_under": {"cue": "pl_murmur", "kind": "land", "db": 3, "dist": [8, 18], "up": [0, 1]},
   "chain": {"cue": "pl_chain", "kind": "land", "db": 2, "dist": [14, 30], "up": [0, 4], "by": [["gust", [0, 0.4, 0.5, 1]]]},
   "chain_under": {"cue": "pl_chain", "kind": "land", "db": 1, "dist": [10, 24], "up": [0, 2]},

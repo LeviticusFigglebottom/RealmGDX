@@ -263,16 +263,10 @@ func region_towns(lv: Node) -> Array:
 		if r_v is Dictionary:
 			var r: Dictionary = r_v
 			var row: Variant = chron_rows.get(int(r.get("settlement_id", 0)), {})
-			var t := TownSizes.from_record(r, row if row is Dictionary else {})
 			# Its own people: the crowd's cast (the folk the player meets there), else the same cast made from the record.
 			var cast_v: Variant = casts.get(String(r.get("id", "")), null)
 			var cast: Dictionary = cast_v if cast_v is Dictionary else SettlementPeople.cast(r, seed_val)
-			t["own_people"] = true
-			var vacant: Array = SettlementPeople.vacant_homes(r)      # cloud X roles: an empty house for sale is no shop front
-			t["buildings"] = (t["buildings"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
-			if t.has("fallen"):
-				t["fallen"] = (t["fallen"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
-			t["people"] = TownSizes.people_of(cast)
+			var t := TownSizes.as_met(r, cast, row if row is Dictionary else {})
 			if r.has("of"):                          # a hamlet of a village's parish: its houses and keepers are the village's, one ledger for all
 				for home: Dictionary in out:
 					if String(home["sid"]) == String(t["sid"]):

@@ -7,6 +7,7 @@ extends CultureHalls
 ##   forges         slag_heap, shoeing_frame          mill        sack_hoist
 ##   posting yard   road_bar, shoeing_frame           orchard     fruit_press
 ##   market         weigh_house                       great pens  great_pens
+##   a town's quay  harbour_crane, net_loft
 ## Same strokes and contract as CultureHalls (CultureForms.THING_SIZES, grow()): front to +Z, no ground of their own but floors that are
 ## for something: the land's own cover goes on beneath them.
 ## meta.works: [[what, x, y, z, look x, look z], ..] where whoever works there stands, and what he looks at (voxels; places() in metres).
@@ -1356,3 +1357,114 @@ func _lamp_string() -> void:
 			bx(xl, yl, zc, xl, yl + 2, zc, &"rope")
 	works_at("light", x1 - 10, zc + 8, x1, zc)
 	door = [cx, 0, d - 1, 40, 44]
+
+
+## The crane of a town's quay: a boarded house on a stone foot, a tread wheel at either side of it, its jib out over the water with a bale.
+func _harbour_crane() -> void:
+	_begin()
+	var z0 := 14
+	var z1 := 66
+	for iz in range(z0, z1 + 1):
+		for ix in range(-24, 25):
+			var e := mini(24 - absi(ix), mini(iz - z0, z1 - iz))
+			if e < 6:
+				for y in range(-8, 34):
+					stone(at(ix), y, iz, &"ashlar" if e == 0 and (y > 29 or maxi(24 - absi(ix), mini(iz - z0, z1 - iz)) < 8) else &"drystone", ix + iz, 6, 11)
+			else:
+				put(at(ix), 33, iz, &"plank")
+	for y0 in range(0, 30):                                              # its door, shut
+		bx(-7, y0, z1 + 1, 7, y0, z1 + 1, &"doak" if posmod(y0, 12) == 3 else &"plank")
+	bx(-26, 34, z0 - 2, 26, 35, z1 + 2, &"goak")                         # its floor lies on the foot and carries the walls
+	for y in range(34, 96):                                              # the house that turns, a little wider than its foot
+		for iz2 in range(z0 - 2, z1 + 3):
+			for ix2 in range(-26, 27):
+				var rim := absi(ix2) == 26 or iz2 == z0 - 2 or iz2 == z1 + 2
+				if not rim:
+					continue
+				var beam := y < 37 or y > 92 or absi(ix2) > 23 and (iz2 < z0 + 1 or iz2 > z1 - 1) or y in [62, 63]
+				var along := iz2 if absi(ix2) == 26 else ix2
+				if beam:
+					put(at(ix2), y, iz2, &"goak")
+				else:
+					shade(at(ix2), y, iz2, &"plank", posmod(along / 5, 4))
+	_gable(cx - 27, z0 - 3, cx + 27, z1 + 3, 95, 126, 6, &"shingle", false)
+	for s: int in [-1, 1]:                                               # the wheels men walk in
+		for a in 120:
+			var v := Vector2.from_angle(TAU * float(a) / 120.0)
+			for r: int in [21, 22, 23]:
+				for x: int in range(29, 38):
+					if r < 23 or x in [29, 37] or posmod(a, 6) == 0:
+						put(at(s * x), 62 + roundi(v.y * r), 40 + roundi(v.x * r), &"goak" if x in [29, 37] else &"plank")
+		for k in 8:
+			var u := Vector2.from_angle(TAU * float(k) / 8.0)
+			bar(Vector3(s * 38, 62, 40), Vector3(s * 38, 62.0 + u.y * 21.0, 40.0 + u.x * 21.0), 0.8, &"oak")
+		bx(s * 27, 60, 38, s * 40, 64, 42, &"goak")
+	for j: int in [-5, 5]:                                               # the jib and what holds it
+		bar(Vector3(j, 84, z1 - 6), Vector3(j * 0.4, 158, 148), 2.2, &"goak")
+		bar(Vector3(j, 70, z1 + 2), Vector3(j * 0.7, 116, 104), 1.4, &"oak")
+	for t in 5:
+		var q := 0.25 + float(t) * 0.15
+		bx(-4, int(84.0 + 74.0 * q), int(60.0 + 88.0 * q), 4, int(86.0 + 74.0 * q), int(61.0 + 88.0 * q), &"oak")
+	bx(-4, 154, 144, 4, 162, 152, IRON)
+	bar(Vector3(0, 120, 34), Vector3(0, 160, 146), 0.6, &"rope")
+	var yb := 34 + int(rnd(3) * 50.0)
+	bx(0, yb + 10, 149, 0, 156, 149, &"rope")
+	for c: int in [-9, 9]:
+		bar(Vector3(c, yb + 11, 149), Vector3(0, yb + 20, 149), 0.5, &"rope")
+	bx(-9, yb, 142, 9, yb + 10, 156, &"linen")
+	for w0: int in [-5, 5]:
+		bx(w0, yb - 1, 141, w0, yb + 11, 157, &"rope")
+	tub(0, 96, 0, 15, 0.0, 4.6, &"goak")                                # the capstan its rope is held by, two bars through its head
+	bx(-9, 12, 95, 9, 13, 97, &"oak")
+	bx(-1, 12, 87, 1, 13, 105, &"oak")
+	works_at("crane", 0, 82, 0, 96)
+	pole(-30, 84, 50, 2, &"goak")
+	lamp(-30, 84, 42, 6)
+	for c2 in 2 + int(rnd(5) * 3.0):                                     # what came off the last boat
+		var xc := 18 + 9 * (c2 % 2) + int(rnd(20 + c2) * 4.0)
+		var zc := 84 + 15 * (c2 / 2) + int(rnd(30 + c2) * 4.0)
+		if rnd(40 + c2) < 0.5:
+			tub(xc, zc, 0, 13, 0.0, 4.2, &"plank")
+		else:
+			bx(xc - 4, 0, zc - 4, xc + 3, 6 + int(rnd(50 + c2) * 6.0), zc + 4, &"linen" if rnd(60 + c2) < 0.4 else &"plank")
+
+
+## Where nets are dried and mended: black boards over an open floor, the nets hung from its beams, a door in the gable and a tackle over it.
+func _net_loft() -> void:
+	_begin()
+	for x: int in [-34, 0, 34]:
+		for z: int in [12, 44, 76]:
+			pole(x, z, 42, 3, &"goak")
+			for s: int in [-1, 1]:
+				if absi(x + s * 9) < 34:
+					bar(Vector3(x, 30, z), Vector3(x + s * 9, 41, z), 1.2, &"oak")
+	bx(-36, 41, 9, 36, 44, 79, &"plank")
+	for y in range(45, 78):
+		for iz in range(9, 80):
+			for ix in range(-36, 37):
+				if absi(ix) == 36 or iz == 9 or iz == 79:
+					shade(at(ix), y, iz, &"doak", posmod((iz if absi(ix) == 36 else ix) / 5, 3))
+	for iz2 in range(9, 80):
+		for ix2 in range(-36, 37):
+			if (iz2 == 9 or iz2 == 79):
+				bx(ix2, 78, iz2, ix2, 78 + int(float(36 - absi(ix2)) * 1.05), iz2, &"doak")
+	_gable(cx - 37, 6, cx + 37, 82, 77, 116, 6, roof_g(), false)
+	bx(-9, 50, 80, 9, 76, 80, &"plank")
+	bx(-10, 49, 80, -10, 78, 80, &"goak")
+	bx(10, 49, 80, 10, 78, 80, &"goak")
+	bx(-2, 98, 78, 2, 101, 96, &"goak")
+	bx(0, 58, 94, 0, 97, 94, &"rope")
+	for z3: int in [28, 60]:                                             # the nets, in long bights
+		for ix3 in range(-32, 33):
+			if z3 == 60 and ix3 > 32 - int(rnd(7) * 5.0) * 9:                 # drawn aside as far as the last mender left it
+				continue
+			var sag := int(10.0 * absf(sin(float(ix3) * 0.098)))
+			for y3 in range(16 + sag, 41):
+				if posmod(ix3, 4) == 0 or posmod(y3, 4) == 0:
+					put(at(ix3), y3, z3, &"rope")
+			if posmod(ix3, 9) == 0:
+				bx(ix3, 15 + sag, z3 - 1, ix3 + 1, 16 + sag, z3 + 1, &"freshoak")
+	for k in 2 + int(rnd(8) * 3.0):
+		tub(-24 + k * 14 + int(rnd(9 + k) * 5.0), 69 + int(rnd(14 + k) * 5.0), 0, 11, 0.0, 6.0, &"plank")
+	lamp(34, 79, 30, -6)
+	works_at("nets", 12, 45, 12, 28)

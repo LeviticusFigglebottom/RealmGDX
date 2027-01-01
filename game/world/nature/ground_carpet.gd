@@ -248,7 +248,7 @@ func _process(dt: float) -> void:
 				of_land.dress_plants(_mat)
 				var ground: ShaderMaterial = region.get(&"_page_mat") if is_instance_valid(region) else null
 				if ground != null:               # the pools it paints in a fen's hollows end by a way, so the plants must know the ways too
-					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect"]:
+					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect", &"drained"]:
 						_mat.set_shader_parameter(map, ground.get_shader_parameter(map))
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])

@@ -17,6 +17,7 @@ extends RefCounted
 ## palette, cached): front to +Z, a doorway at least 16 x 30 voxels, a floor to walk on, a fire, a bed. Pure: type, seed
 ## and wealth; shades by position.
 
+const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const Y0 := 10                        # voxels of footing under the ground line
 ## Width, height over the ground, depth in voxels (1/16 m).
 const LOT_SIZES := {
@@ -28,6 +29,7 @@ const LOT_SIZES := {
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
 	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
 	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
+	&"wynd_house": Vector3i(94, 194, 122), &"land_house": Vector3i(150, 182, 126),      # StreetHouses: theme-lint: ok, ids of forms
 	&"chief_blackhouse": Vector3i(224, 82, 112), &"chief_mead_hall": Vector3i(216, 122, 128), &"water_court": Vector3i(184, 108, 172),      # CultureHalls; theme-lint: ok, ids of forms
 	&"village_hall": Vector3i(184, 122, 112), &"polder_hall": Vector3i(184, 128, 144), &"council_longhouse": Vector3i(204, 138, 132),      # theme-lint: ok, ids of forms
 	&"bank_house": Vector3i(136, 126, 132), &"argentaria": Vector3i(140, 92, 146), &"money_court": Vector3i(144, 84, 132),
@@ -52,7 +54,7 @@ const THING_SIZES := {
 	&"sack_hoist": Vector3i(80, 116, 92), &"slag_heap": Vector3i(116, 48, 108), &"dye_vats": Vector3i(148, 60, 88), &"shearing_floor": Vector3i(112, 54, 96),
 	&"weigh_house": Vector3i(100, 106, 108), &"great_pens": Vector3i(232, 40, 220), &"fruit_press": Vector3i(108, 92, 96),      # QuarterThings
 	&"long_table": Vector3i(100, 48, 96), &"candle_stand": Vector3i(76, 54, 60), &"stockade_gate": Vector3i(136, 88, 64), &"stall_posts": Vector3i(116, 40, 120),
-	&"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
+	&"harbour_crane": Vector3i(92, 172, 164), &"net_loft": Vector3i(84, 124, 100), &"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
 	&"lamp_string": Vector3i(136, 100, 34),
 	&"village_cross": Vector3i(88, 118, 88), &"well_house": Vector3i(80, 88, 84), &"wash_stage": Vector3i(120, 44, 88), &"stray_pound": Vector3i(120, 44, 124),
 	&"village_stocks": Vector3i(72, 54, 66), &"bench_tree": Vector3i(140, 146, 140), &"notice_post": Vector3i(56, 64, 44), &"bier_house": Vector3i(80, 84, 88),
@@ -61,6 +63,8 @@ const THING_SIZES := {
 	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
 	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
 }
+
+const STREETS := "res://world/structures/street_houses.gd"      # what stands wall to wall in a town: the same strokes again
 
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
@@ -77,6 +81,9 @@ var pal: VoxelPalette
 var sd := 1
 var wealth := 1
 var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
+var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
+var own_things: Array = []            # where its people's own things stand (HomeSpots), found before the rest is set out
+var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
 var h := 0
@@ -98,7 +105,7 @@ static func has_type(t: StringName) -> bool:
 	return LOT_SIZES.has(t) or WALL_SIZES.has(t) or THING_SIZES.has(t)
 
 
-static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces = null) -> Dictionary:
 	var f := CultureForms.new()
 	if not f.has_method("_" + String(t)):
 		f = (load(HALLS) as GDScript).new() as CultureForms
@@ -106,11 +113,19 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f = (load(THINGS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(COMMONS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(STREETS) as GDScript).new() as CultureForms
+	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx, told)
+
+
+## The form `f` draws under the name `t` (its method `_<t>`), in a volume of `lot`.
+static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary, told: RoomPieces = null) -> Dictionary:
 	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
+	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
+	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t), String(ctx.get("use", "home")))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -121,7 +136,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.pal = VoxelPalette.new(&"cottage")
 	f.pal.apply_to(f.vol)
 	var fit := f.rooms >= 1 and RoomFit.takes(String(t))
-	f.pieces = ctx.get("pieces")
+	f.pieces = ctx.get("pieces", told)              # `told`: asked for its furniture alone (OwnRoom)
 	if fit and not is_instance_valid(f.pieces):
 		f.pieces = RoomPieces.new()
 	f.call("_" + String(t))
@@ -135,6 +150,11 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
 		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
 			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
+	if int(ctx.get("spots", 0)) > 0 and not f.sold and not f.door.is_empty() and HouseFill.one_floor(String(t)):      # its people's own things first, what every house has round them
+		var first := {"front_door": [int(f.door[0]), int(f.door[1]) + Y0, int(f.door[2])], "uses": f.uses, "off": HouseFill.ring_of(String(t), f)}
+		HomeSpots.mark(f.vol, first, f.pal)
+		f.own_things = first.get("spots", [])
+	var filled_with: Array = HouseFill.fill(f, String(t), String(ctx.get("use", "home")), f.sold) if f.rooms >= RoomsSwitch.LIVED_IN else []      # a house for sale is bare: its buyer furnishes it
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0
@@ -159,10 +179,18 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		meta["keeps"] = f.keeps
 	if ctx.has("pieces") and not set_out.is_empty():
 		meta["fit"] = set_out
+	if not filled_with.is_empty():
+		meta["filled"] = filled_with
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
+	if int(ctx.get("spots", 0)) > 0 and not f.sold:
+		if not f.own_things.is_empty():
+			meta["spots"] = f.own_things
+		HomeSpots.mark(f.vol, meta, f.pal)
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(f.vol, f.pal)
 	return {"vol": f.vol, "meta": meta}
 
 
@@ -459,6 +487,8 @@ func roof_top(x: int, z: int) -> int:
 
 ## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
 func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
+	if cleared:
+		return
 	_piece(&"interior_hearth")
 	hearth = Vector3i(x, y, z)
 	for a in range(-5, 6):
@@ -662,9 +692,13 @@ func _wagon_tent() -> void:
 	clear(cx - half + 2, 20, z0 + 2, cx + half - 2, 37, z1 - 2)
 	doorway(cx, 20, z1 - 2, z1, 16, 30, &"rpaint", true)
 	steps(cx, z1 + 1, 20, 9, &"plank")
+	_piece(&"bed")
 	box(cx - 20, 20, z0 + 4, cx - 8, 23, z0 + 30, &"plank")
 	box(cx - 19, 24, z0 + 5, cx - 9, 25, z0 + 29, &"rug")
+	_done()
+	_piece(&"chest")
 	box(cx + 8, 20, z0 + 4, cx + 19, 28, z0 + 14, &"oak")
+	_done()
 	drum(cx + 13, z0 + 28, 54, 72, 0.0, 2.6, &"iron")
 
 
@@ -787,13 +821,17 @@ func _boat_longhouse() -> void:
 	for lx2: int in [cx - 11, cx + 11]:
 		for lz2: int in [cz - 6, cz + 6]:
 			post(lx2, 54, lz2, 69, 1, &"oak")
+	_piece(&"interior_hearth")
 	for fx in range(-20, 21):
 		for fz in range(-4, 5):
 			put(cx + fx, 1, cz + fz, &"cobble" if absi(fz) > 2 or absi(fx) > 18 else &"ember")
 	hearth = Vector3i(cx, 1, cz)
+	_done()
 	for s3: int in [-1, 1]:                                              # sleeping benches
+		_piece(&"bed")
 		box(cx - 60 if s3 < 0 else cx + 26, 1, cz - 22, cx - 26 if s3 < 0 else cx + 60, 6, cz - 12, &"plank")
 		box(cx - 58 if s3 < 0 else cx + 28, 7, cz - 21, cx - 28 if s3 < 0 else cx + 58, 7, cz - 13, &"rug")
+		_done()
 
 
 func _naust() -> void:
@@ -813,6 +851,12 @@ func _naust() -> void:
 	box(6, -1, 10, w - 7, 0, d - 15, &"cobble")
 	rod(Vector3(4, 4, d - 13), Vector3(cx + 4, 74, d - 13), 1.2, &"rpaint")
 	rod(Vector3(w - 5, 4, d - 13), Vector3(cx - 4, 74, d - 13), 1.2, &"rpaint")
+	door = [cx, 1, d - 15, 24, 34]
+	for x: int in [14, w - 15]:
+		post(x, 0, d - 20, 24, 1, &"oak")
+	if cleared:                                                       # kept as something else: no boat lies in the way
+		return
+	_piece(&"boat")
 	for bz: int in [32, 62]:
 		box(cx - 3, 1, bz, cx + 3, 6, bz + 2, &"oak")
 	for iz2 in range(16, 78):                                         # the boat
@@ -823,9 +867,7 @@ func _naust() -> void:
 			var bottom := int(rise + 5.0 * absf(float(ix2)) / 11.0)
 			for y4 in range(bottom, bottom + (10 if absf(float(ix2)) > hw - 1.5 else 2)):
 				put(cx + ix2, y4, iz2, &"oak")
-	door = [cx, 1, d - 15, 24, 34]
-	for x: int in [14, w - 15]:
-		post(x, 0, d - 20, 24, 1, &"oak")
+	_done()
 
 
 func _stave_hall() -> void:
@@ -963,8 +1005,10 @@ func _court_house() -> void:
 	clear(cx - 9, 1, b1 + 1, cx + 9, 32, z1 - 4)
 	for x: int in [x0 + 24, x1 - 24]:
 		_keyhole(x, 20, z1, 6, 13)
+	_piece(&"bed")
 	box(x0 + 8, 1, cz - 10, x0 + 18, 5, cz + 14, &"plank")
 	box(x0 + 8, 6, cz - 10, x0 + 18, 7, cz + 14, &"rug")
+	_done()
 
 
 func _dome_house() -> void:
@@ -1284,9 +1328,13 @@ func _tree_house() -> void:
 	for lx: int in [tx - 26, tx + 26]:                                         # hanging lanterns
 		rod(Vector3(lx, y + 14, tz + 34), Vector3(lx, y + 24, tz + 34), 0.4, &"ligger")
 		box(lx - 1, y + 10, tz + 33, lx + 1, y + 13, tz + 35, &"lamp")
+	_piece(&"bed")
 	box(tx - 26, y + 1, tz - 16, tx - 14, y + 4, tz + 6, &"plank")
 	box(tx - 25, y + 5, tz - 15, tx - 15, y + 6, tz + 5, &"rug")
+	_done()
+	_piece(&"chest")
 	box(tx + 14, y + 1, tz - 12, tx + 24, y + 8, tz - 4, &"oak")
+	_done()
 
 
 ## A roof whose ridge sags in the middle and sweeps up to horns at both ends.
@@ -1560,9 +1608,15 @@ func _villa() -> void:
 	for x: int in [cx - 48, cx - 30, cx + 30, cx + 48]:
 		window(x, 20, z1, 6, 12, &"ashlar")
 	steps(cx, d - 13, 4, 20, &"ashlar")
+	if cleared:
+		return
+	_piece(&"bed")
 	box(x0 + 4, 4, 40, x0 + 14, 8, 64, &"plank")
 	box(x0 + 4, 9, 40, x0 + 14, 10, 64, &"rpaint")
+	_done()
+	_piece(&"chest")
 	box(x1 - 14, 4, 44, x1 - 4, 12, 60, &"oak")
+	_done()
 
 
 func _insula() -> void:
@@ -1653,6 +1707,8 @@ func _podium_temple() -> void:
 				put(ix2, 15, iz2, &"slab")
 	doorway(cx, 16, 96, 100, 20, 38, &"ochre")
 	steps(cx, z1 + 3, 16, 30, &"ashlar")
+	if cleared:                                                       # a court of law: no altar, its judge sits here
+		return
 	box(cx - 10, 16, 34, cx + 10, 24, 43, &"ashlar")
 	box(cx - 4, 25, 35, cx + 4, 52, 41, &"ochre")
 	drum(cx, 38, 53, 60, 0.0, 4.0, &"ochre")

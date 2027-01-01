@@ -9,7 +9,9 @@ extends RefCounted
 
 const S := 1.0 / 16.0
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
+const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
+const OwnRoom := preload("res://world/grammar/own_room.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -560,8 +562,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var kn := StringName(kind)
 	if ThemeTown.is_theme_type(kind):
 		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
+	if PeopleWalls.has(kn):
+		return PeopleWalls.raise(kn, seed_v, ctx)      # a people's town wall
+	if PeopleHalls.has(kn):
+		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
-		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
+		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -594,7 +600,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if fit and not is_instance_valid(pieces):
+		if (fit or _owned(ctx)) and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
 		if fit:
 			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
@@ -646,6 +652,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy)
 			if ctx.has("pieces"):
 				meta["fit"] = set_out
+			if int(ctx["rooms"]) >= RoomsSwitch.LIVED_IN and HouseFill.takes(kind) and not _owned(ctx):
+				var lived := HouseFill.fill_built(vol, res, pieces, kind, String(ctx.get("use", "home")), seed_v, int(ctx.get("wealth", 1)))
+				meta["filled"] = lived["filled"]
+				meta["uses"] = lived["uses"]
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
@@ -665,8 +675,14 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
-		if ctx.has("home"):
+		if _owned(ctx):
+			OwnRoom.fit(vol, meta, res["palette"], pieces)
+		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
+		if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
+			HomeSpots.mark(vol, meta, res["palette"])
+		if int(ctx.get("grain", 0)) > 0:
+			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -726,7 +742,25 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if _owned(ctx):
+		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
+	if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
+		HomeSpots.mark(pf.vol, meta2, (pf.c as CottageBuilder).pal)
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## A house of the country for the player to own (HomeDwellers `own`; Belorgard's three pass no wealth and are the cottage grammar's alone).
+static func _owned(ctx: Dictionary) -> bool:
+	return ctx.has("wealth") and String(ctx.get("state", "")) != "burnt" and bool((ctx.get("home", {}) as Dictionary).get("own", false))
+
+
+static func _own_form(kn: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+	var told := RoomPieces.new()
+	var g := CultureForms.grow(kn, seed_v, ctx, told)
+	OwnRoom.fit(g["vol"], g["meta"], VoxelPalette.new(&"cottage"), told)
+	return g
 
 
 ## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
@@ -895,6 +929,15 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
+	if meta.has("spots"):
+		# Prefab space: where a household's own things stand (HomeSpots), and the way each looks.
+		out2["spots"] = (meta["spots"] as Array).map(func(s: Array) -> Dictionary:
+			return {"slot": String(s[0]), "pos": Vector3(float(s[1]), float(s[2]), float(s[3])) * S + off2, "way": Vector3(float(s[4]), 0.0, float(s[5])),
+				"by": Vector3(float(s[6]) + 0.5, float(s[2]), float(s[7]) + 0.5) * S + off2 if int(s[6]) >= 0 else Vector3.INF})
+	if meta.has("room"):
+		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
+		var rm: Array = meta["room"]
+		out2["room"] = [Vector3(float(rm[0]), float(rm[1]), float(rm[2])) * S + off2, Vector3(float(rm[3]), float(rm[1]), float(rm[4])) * S + off2]
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
@@ -1006,7 +1049,13 @@ func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
+		_:
+			if not CultureProps.has(kind):
+				push_error("VoxelCraft.build_prop: nobody makes a '%s', a camp fire stands in its place" % kind)
+				out = _campfire(seed_v)
+				out["unknown"] = kind
+			else:
+				out = CultureProps.build(self, kind, seed_v)
 	return out
 
 
@@ -1992,20 +2041,25 @@ func _forge_yard(sd: int) -> Dictionary:
 ## straw butt and a bench.
 func _training_yard(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 184, 56, 176, sd)
+	# Two ways in and out: to the market (4.4 m), and to the lane and Harrow's stable (2.6 m). Whoever walks straight at the drill, or
+	# from it, comes through.
 	for x in range(-86, 87, 14):
 		for z: int in [-82, 82]:
+			if z > 0 and (x == -44 or x == -30):
+				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for z in range(-82, 83, 14):
 		for x: int in [-86, 86]:
-			if x < 0 and absi(z) < 16:
+			if x < 0 and z > -40 and z < 30:
 				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for y: int in [7, 13]:
 		p.fill(p.one(&"plank", y), -86, y, -81, 88, y + 1, -81)
-		p.fill(p.one(&"plank", y), -86, y, 83, 88, y + 1, 83)
+		p.fill(p.one(&"plank", y), -86, y, 83, -57, y + 1, 83)
+		p.fill(p.one(&"plank", y), -16, y, 83, 88, y + 1, 83)
 		p.fill(p.one(&"plank", y + 1), 87, y, -82, 87, y + 1, 84)
-		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -16)
-		p.fill(p.one(&"plank", y + 1), -85, y, 16, -85, y + 1, 84)
+		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -39)
+		p.fill(p.one(&"plank", y + 1), -85, y, 30, -85, y + 1, 84)
 	for k in 3:
 		var x := -55 + k * 42
 		p.box(&"oak", x, 0, -52, x + 2, 30, -50)
@@ -2020,9 +2074,9 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
-	p.box(&"oak", -62, 0, 68, -60, 7, 74)
-	p.box(&"oak", -36, 0, 68, -34, 7, 74)
-	p.slab(&"plank", -64, 8, 67, -32, 9, 75, 1)
+	p.box(&"oak", 2, 0, 68, 4, 7, 74)
+	p.box(&"oak", 28, 0, 68, 30, 7, 74)
+	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
 

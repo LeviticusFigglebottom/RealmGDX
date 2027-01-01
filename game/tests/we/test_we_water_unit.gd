@@ -291,7 +291,9 @@ func _picture() -> void:
 	bel.prepare(SEED, &"temperate_meadow", true)
 	var rg := RegionPager.new()
 	var d := RegionDesign.new()
-	d.setup(bel, SEED, RegionDesign.make_plan(SEED), true)
+	# (of water, a swimmer and a horse, over one page of a river whose banks and fords the planted faults know: the last near country)
+	d.country_rev = RegionSwitch.GROUNDED
+	d.setup(bel, SEED, RegionDesign.make_plan(SEED, [], 0, {}, "?", RegionSwitch.GROUNDED), true)
 	rg.design = d
 	rg.bel = bel
 	rg.water_flow = RegionWater.flow_of(d)

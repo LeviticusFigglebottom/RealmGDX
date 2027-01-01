@@ -25,6 +25,10 @@ const HOLE_S := 0.75
 static var tool_off := false            # square_plans: the same places with an older country's squares
 
 
+const ROW_BACK_M := 7.2               # from a market's far side to the front of its stalls' carts
+const WEDGE_M2 := 440.0                # so much ground a town's market in a fork of two ways has at least
+
+
 static func rule(r: Dictionary, tier: String) -> Dictionary:
 	return ((r.get("squares", {}) as Dictionary).get("tiers", {}) as Dictionary).get(tier, {})
 
@@ -85,6 +89,14 @@ static func space(g: SettlementCity.Ground, tier: String, sh: Dictionary, r: Dic
 		"wedge":
 			var half_a := acos(clampf(float(wedge[2]), -1.0, 1.0)) * 0.5
 			var deep := clampf((wide + 4.0) / (2.0 * tan(half_a)), wide * 0.7, long * 1.15)
+			if ru.has("stalls_least") and g.cx.design.country_rev >= RegionSwitch.QUARTERED:      # room for its row of stalls, however sharp or blunt the corner
+				deep = minf(maxf(deep, sqrt(WEDGE_M2 / tan(half_a))), wide * 2.0)
+				if g.cx.design.country_rev >= RegionSwitch.TOWNED and tan(half_a) > 1.0:      # a blunt one is wide at its far side only: as deep as leaves the row its length between the two ways, before its carts
+					deep = maxf(deep, minf(ROW_BACK_M + (float(ru["stalls_least"]) * 4.4 + 7.0 / cos(half_a)) / (2.0 * tan(half_a)), wide))
+				elif g.cx.design.country_rev >= RegionSwitch.TOWNED:      # else its two rows, one before the other, have room for that many between them
+					var in_row := func(from_far: float) -> int: return maxi(int(floorf((2.0 * tan(half_a) * (deep - from_far) - 7.0 / cos(half_a)) / 4.4 - 0.5)), 0)
+					while int(in_row.call(5.2)) + int(in_row.call(14.6)) < int(ru["stalls_least"]) and deep < wide * 1.3:
+						deep += 1.0
 			var pa := _cut_at(wedge[0][2], g.c, deep / cos(half_a))
 			var pb := _cut_at(wedge[1][2], g.c, deep / cos(half_a))
 			var poly := pa.duplicate()
@@ -318,6 +330,7 @@ class Stand:
 	var carts: Array = []                # the same, before each counter: ground nothing else may take
 	var lanes: Array = []                # [points, half width] of every way, great and small
 	var pieces: Array = []
+	var from := 0                        # how many the place has already (a town's other quarters)
 	var near_ways: Array = []            # `ways` and `lanes` as far as they can matter here: a road of the region has hundreds of pieces
 	var near_lanes: Array = []
 
@@ -398,7 +411,7 @@ class Stand:
 	func put(type: String, p: Vector2, dir: Vector2, by: String) -> void:
 		var cx := b.g.cx
 		p = p.snapped(Vector2(0.125, 0.125))
-		var i := pieces.size()
+		var i := from + pieces.size()
 		var kind := "structure" if (b.r["footprints"] as Dictionary).has(type) else "prop"
 		var y := MarketPlace._y(cx, p, gy)
 		var h := half(type)
@@ -442,6 +455,8 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	var poly: PackedVector2Array = sp["poly"]
 	var n: Vector2 = sp["out"]
 	var t: Vector2 = sp["along"]
+	if cx.design.country_rev >= RegionSwitch.QUARTERED and absf(n.dot(t)) < 0.9:      # in a fork the way and the open side are not square to each other: a row that faced the one and ran along the other stood in teeth
+		n = (n - t * n.dot(t)).normalized()
 	var trade := String(pf["trade"])
 	var folk: Dictionary = ((b.r["squares"] as Dictionary)["trades"] as Dictionary).get(trade, {})
 	var pave := F.Mat.FLAG if wealth >= 1 else F.Mat.GRAVEL
@@ -460,9 +475,19 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 				mid = rim[0]
 				st.put(String(own[0]), mid, rim[1], "heart")
 			else:
-				mid = _open_middle(st, String(own[0]), -n)
+				var face := -n
+				mid = _open_middle(st, String(own[0]), face)
+				for other: Vector2 in [t, -t, n]:     # a long thing lies along the ground it has
+					if not mid.is_finite():
+						mid = _open_middle(st, String(own[0]), other, true)
+						face = other
+				if not mid.is_finite() and b.g.cx.design.country_rev >= RegionSwitch.QUARTERED:      # the ways leave it no middle: then beside the one that passes
+					var side := _by_way(st, String(own[0]), (sp["rect"] as Rect2).get_center())
+					if not side.is_empty():
+						mid = side[0]
+						face = side[1]
 				if mid.is_finite():
-					st.put(String(own[0]), mid, -n, "heart")
+					st.put(String(own[0]), mid, face, "heart")
 	if small and not bool(sp.get("by_water", false)):                                    # a hamlet has its well before anything else
 		_well(st, cr, pave, b.g.c)
 	var row_at := _row(st, stalls, n, t)
@@ -475,6 +500,15 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	for q: Array in row_at:
 		st.put("market_stall", q[0], q[1], "row")
 		st.carts.append([(q[0] as Vector2) + (q[1] as Vector2) * (st.half("market_stall").y + CART_M * 0.5), q[1], Vector2(st.half("market_stall").x, CART_M * 0.5)])
+	if st.b.g.cx.design.country_rev >= RegionSwitch.QUARTERED and not row_at.is_empty() and row_at.size() < mini(stalls, int(ru.get("stalls_least", 0))):      # one row is too short here: another faces it over the buyers' way
+		var face: Vector2 = row_at[0][1]
+		var least := int(ru["stalls_least"])
+		for q2: Array in _row(st, least - row_at.size(), face, Vector2(-face.y, face.x), true):
+			if row_at.size() < least and (q2[1] as Vector2).dot(face) < -0.99:
+				st.put("market_stall", q2[0], q2[1], "row")
+				st.carts.append([(q2[0] as Vector2) + (q2[1] as Vector2) * (st.half("market_stall").y + CART_M * 0.5), q2[1], Vector2(st.half("market_stall").x, CART_M * 0.5)])
+				row_at.append(q2)
+		_odd_stalls(st, row_at, least)
 	if not row_at.is_empty():
 		var qa: Array = row_at[0]
 		var qb: Array = row_at.filter(func(o: Array) -> bool: return (o[1] as Vector2).dot(qa[1]) > 0.0)[-1]
@@ -646,7 +680,7 @@ static func _well(st: Stand, cr: Dictionary, pave: int, at: Vector2) -> bool:
 
 ## The stalls: [pos, facing] each, side by side. One row with its backs to the far lane where that feeds the place, else two rows
 ## back to back; before every counter a cart's way (CART_M).
-static func _row(st: Stand, want: int, n: Vector2, t: Vector2) -> Array:
+static func _row(st: Stand, want: int, n: Vector2, t: Vector2, off_carts := false) -> Array:
 	if want <= 0:
 		return []
 	var h := st.half("market_stall")
@@ -666,7 +700,7 @@ static func _row(st: Stand, want: int, n: Vector2, t: Vector2) -> Array:
 				var at: Array = [[st.b.g.c + n * v + t * u, -n]]
 				if rows == 2:
 					at.append([st.b.g.c + n * (v + h.y * 2.0 + 0.1) + t * u, n])
-				if at.all(func(q: Array) -> bool: return st.can("market_stall", q[0], q[1], 0.1, 0.25) and _cart_before(st, q[0], q[1], h)):
+				if at.all(func(q: Array) -> bool: return st.can("market_stall", q[0], q[1], 0.1, 0.25) and _cart_before(st, q[0], q[1], h) and not (off_carts and _on_carts(st, q[0], q[1], h))):
 					run.append(at)
 					u += step
 				else:
@@ -682,6 +716,28 @@ static func _row(st: Stand, want: int, n: Vector2, t: Vector2) -> Array:
 	return best
 
 
+## Where no run of the ground is long enough for all, the rest of them stand by ones and twos on the first row's line, else facing it.
+static func _odd_stalls(st: Stand, row: Array, least: int) -> void:
+	var h := st.half("market_stall")
+	var from: Vector2 = row[0][0]
+	var face: Vector2 = row[0][1]
+	var t := Vector2(-face.y, face.x)
+	for k in 61:
+		if row.size() >= least:
+			return
+		var v := 0.0 if k == 0 else float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)
+		var d := face if k == 0 else -face
+		var u := -30.0
+		while u <= 30.0 and row.size() < least:
+			var p := from + face * v + t * u
+			if st.can("market_stall", p, d, 0.1, 0.25) and _cart_before(st, p, d, h) and not _on_carts(st, p, d, h):
+				st.put("market_stall", p, d, "row")
+				st.carts.append([p + d * (h.y + CART_M * 0.5), d, Vector2(h.x, CART_M * 0.5)])
+				row.append([p, d])
+				u += h.x * 2.0
+			u += 0.5
+
+
 ## The better of what was found and the middle of a run, so that both its ends are open to walk round; the front row first.
 static func _longer(best: Array, run: Array, want: int, rows: int) -> Array:
 	var cols := mini(run.size(), int(ceilf(float(want) / float(rows))))
@@ -693,6 +749,11 @@ static func _longer(best: Array, run: Array, want: int, rows: int) -> Array:
 		for c: Array in part:
 			out.append(c[r])
 	return out
+
+
+## Whether a stall here would stand where the buyers and carts of a row already set up go by.
+static func _on_carts(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
+	return st.carts.any(func(q: Array) -> bool: return SettlementCity.crosses(p, d, h, q[0], q[1], q[2], SNAP_M))
 
 
 static func _cart_before(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
@@ -708,7 +769,7 @@ static func _cart_before(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
 
 
 ## The point of the space farthest from ways, houses and what stands: where one thing may stand alone, a cart's way all round it.
-static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
+static func _open_middle(st: Stand, type: String, dir: Vector2, tight := false) -> Vector2:
 	var rc: Rect2 = st.sp["rect"]
 	var h := st.half(type)
 	var all: Array = []
@@ -726,7 +787,7 @@ static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
 			for s: Array in st.stood:
 				d = minf(d, (s[0] as Vector2).distance_to(p) - (s[2] as Vector2).y - 1.0)
 			d -= p.distance_to(rc.get_center()) * 0.04
-			if d > maxf(h.x, h.y) + (0.2 if st.sp.has("common") else 0.6):
+			if d > (minf(h.x, h.y) if tight else maxf(h.x, h.y)) + (0.2 if st.sp.has("common") else 0.6):
 				all.append([d, p])
 		x += 1.0
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else (a[1] as Vector2) < (b[1] as Vector2))
@@ -892,7 +953,7 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 				var a := pts[k - 1] - at
 				var c := pts[k] - at
 				on_way = minf(on_way, SettlementCity.rect_seg_dist(own, Vector2(a.dot(x), a.dot(d)), Vector2(c.dot(x), c.dot(d))) - float(st["half_width"]))
-		if near > 0.0 and on_way > NEAR_WAY and String(p["by"]) != "worn":      # (that one stands by a line trodden to it: Quarter.on_green)
+		if near > 0.0 and on_way > NEAR_WAY and not ["worn", "quarter"].has(String(p["by"])):      # (that one stands by a line trodden to it: Quarter.on_green; or in the middle of its quarter's yard)
 			out.append("square: %s at %s stands alone, %.1f m from any way" % [p["type"], at, on_way])
 		if on_way < -0.8:
 			out.append("square: %s at %s stands in a way" % [p["type"], at])

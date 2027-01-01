@@ -10,8 +10,8 @@ extends RefCounted
 ## The environment's REALM_REGION wins over all of it, for tools and tests: "1" the country (its own number's, at least the near one), "0" the old valley, in every
 ## journey and in the menu. Unset, as every player has it, the journey's own number holds.
 ## REALM_COUNTRY=wide asks for the wide country in every journey BEGUN under it (tools, tests, a ride on the PC); a journey already
-## begun keeps its own number, whatever the variable says. REALM_COUNTRY=quarters asks for QUARTERED in the same way, until the lead
-## gives it to new journeys.
+## begun keeps its own number, whatever the variable says. =quarters asks for QUARTERED, =towns for TOWNED and =near for the last
+## near one (GROUNDED) in the same way.
 
 const NONE := -1                   # the old valley, with nothing beyond its rim
 const NEAR := 0                    # the near country as the owner first played it (0e1889845): three dungeon mouths, the first finder of wild places
@@ -19,6 +19,7 @@ const WIDE := 1                    # the wide one, with a real town and a real, 
 const MOUTHS := 2                  # the near one with twelve mouths, each with a body of its kind, and the finder that tries again
 const GROUNDED := 3                # ... and each wild place has ground of its own (WildCountry.design_rows, PlaceGround)
 const QUARTERED := 4               # the wide one with all of number 3, its places made of quarters (Quarter)
+const TOWNED := 5                  # ... and its towns and cities too: each people's own walls and hall (Quarter.towns)
 ## Raised by one whenever new journeys get another kind of country; what a lower number means is never changed again
 ## (RegionPlanInputs.build).
 ## The lead, 24 December 2026: a near one, until the wide one has been ridden on a real card.
@@ -32,7 +33,7 @@ static var _now := NEW_JOURNEYS
 
 ## What a journey begun this moment gets.
 static func for_new() -> int:
-	return _told({"wide": WIDE, "quarters": QUARTERED}.get(OS.get_environment("REALM_COUNTRY"), NEW_JOURNEYS))
+	return _told({"near": GROUNDED, "wide": WIDE, "quarters": QUARTERED, "towns": TOWNED}.get(OS.get_environment("REALM_COUNTRY"), NEW_JOURNEYS))
 
 
 ## The wide country's number?
@@ -67,6 +68,11 @@ static func play(rev: int) -> void:
 	_now = rev
 	if on() != was:
 		(load("res://core/data_root.gd") as GDScript).call(&"forget_shared")
+
+
+## The number of the journey being played (at the title: of the one about to be begun).
+static func number() -> int:
+	return _now
 
 
 ## No journey any more: the title asks for the next one.

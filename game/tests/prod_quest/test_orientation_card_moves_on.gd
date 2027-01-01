@@ -1,14 +1,16 @@
 extends SceneTree
-## QA AUDIT_PLAYTEST_2, row 4, in the walked valley (New Journey by the wizard's buttons, headless):
-##   OM1  a night taken with E before the Flagon was ever entered: the next morning the card asks for the market, not for Marta's cup
-##   OM2  Ser Aldric's lesson struck while the card is still at the market counts, and is there when the yard comes
-##   OM3  the save QA made on b0ed02156 (that night slept, the card on "A Cup at the Sunken Flagon", none of the new fields)
-##        moves on by itself after loading
-##   OM4  no night at all: the evening's card stays through the evening and is gone the next forenoon
-##   OM5  by his own keys, past the Flagon and never to bed: card and compass go on together in the forenoon
+## The first line goes on whatever he does, in the walked valley (QA AUDIT_PLAYTEST_2, row 4; New Journey by the wizard's buttons):
+##   OM1  a night taken with E before the Flagon was ever entered: in the morning the aim is Marta, not a bed
+##   OM2  a lesson struck in the yard unasked counts
+##   OM3  the save QA made on b0ed02156 ("The Road In", the card on "A Cup at the Sunken Flagon") goes on with Wilkin by itself after
+##        loading, with one entry open
+##   OM5  by his own keys, past the Flagon and never to bed: in the forenoon nobody looks for a bed, and goal line, journal and
+##        compass say the same
+##   OM6  each thing he learns is told once, by a card that waits for the one before it and goes by itself
 ##   godot --headless --path game --script res://tests/prod_quest/test_orientation_card_moves_on.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const Sticks := preload("res://quests/tests/test_orientation_never_sticks.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 
 var _checks := 0
@@ -92,11 +94,12 @@ func _run() -> void:
 			ValleyRest.of(v)._card.choice_selected.emit(want)
 		await _settled(v)
 		await _frames(60)
-		seen.append([want, posmod(int(ch.call(&"get_tick")), 1440) / 60, l.current_step_id(slot),
-			String(v.hud_orchestrator.onboarding_overlay.get_current_beat(slot).get("title", "")), String((v.hud.get(&"goal") as Dictionary).get("key", "")) if &"goal" in v.hud else ""])
+		seen.append([want, posmod(int(ch.call(&"get_tick")), 1440) / 60, l.current_step_id(slot), v.hud.goal_text(),
+			String((v.hud.get(&"goal") as Dictionary).get("key", "")) if &"goal" in v.hud else "", String(v.session.quest_log.get_entry(slot, l.entry_id(slot))["objective"])])
 	print("      by keys: ", seen)
-	_gate("OM5", seen[0][2] == "arrival" and seen[-1][2] == "errand" and seen[-1][3] == String(LineT.step_text("errand", "title", l.flavour(slot)))
-		and seen[0][4] == LineT.QUEST_PREFIX + "arrival" and seen[-1][4] == LineT.QUEST_PREFIX + "errand", "walked past the Flagon and waited the night out: in the forenoon card and compass lead to the market", seen)
+	var end: Array = seen[-1]
+	_gate("OM5", seen[0][2] == "flagon" and end[2] == "flagon" and end[3] == WilkinLine.words("aim.flagon_day") and end[5] == end[3] and end[4] == "orient_bed",
+		"walked past the Flagon and waited the night out: in the forenoon he is not sent to bed", [seen[0], end])
 
 	# back to an evening (a journey begins at 15:00, and beds are let from 18:00: ValleyOrientation.may_sleep_at), with the line as it began
 	await _until_hour(v, 20)
@@ -109,45 +112,51 @@ func _run() -> void:
 	v.action_rest_tavern()
 	await _settled(v)
 	await _frames(60)
-	var card := String(v.hud_orchestrator.onboarding_overlay.get_current_beat(slot).get("title", ""))
-	_gate("OM1", first == "arrival" and l.current_step_id(slot) == "errand" and card == String(LineT.step_text("errand", "title", l.flavour(slot))),
-		"a night taken before the Flagon was entered: in the morning the card asks for the market", [first, l.current_step_id(slot), card])
+	_gate("OM1", first == "flagon" and l.current_step_id(slot) == "ask" and v.hud.goal_text() == WilkinLine.words("aim.ask"),
+		"a night taken before the Flagon was entered: in the morning the aim is Marta", [first, l.current_step_id(slot), v.hud.goal_text()])
 
 	var o := ValleyOrientation.of(v)
 	o._on_combat_hit({"target_kind": "dummy", "hit": true, "source": "melee"})
 	var early := 0
 	for c: String in LineT.requirements("yard", l.flavour(slot)):
 		early += l.count(slot, "yard", c)
-	print("      lessons counted ahead of the yard: %d (current: %s)" % [early, l.current_step_id(slot)])
-	_gate("OM2", early > 0 and l.current_step_id(slot) == "errand", "a lesson struck before the yard's card counts", [early, l.to_dict(slot)])
+	_gate("OM2", early > 0 and l.current_step_id(slot) == "ask", "a lesson struck unasked counts, and moves nothing else", [early, l.to_dict(slot)])
 
-	# the state QA's save holds: card on the second step, slept, the next day
-	var old := fresh.duplicate(true)
+	# the state QA's save holds: the road's card on the second step, slept, the next day
+	var ql: PlayerQuestLog = v.session.quest_log
+	var had: Dictionary = ql.ensure_slot(slot)["accepted"]           # (that save knows no entry of this line's, open or closed)
+	for id: String in had.keys():
+		if id.begins_with(LineT.QUEST_PREFIX):
+			had.erase(id)
+	while ValleyOrientation.is_asking(v) or o.told_text() != "" or not (o.get(&"_pops") as Array).is_empty():      # and what this evening told is told
+		await process_frame
+	ql.accept_quest(slot, {"quest_id": "orient_welcome", "quest_kind": "orientation", "state": "active", "surfaces": {"title": "A Cup at the Sunken Flagon", "objective": "x", "journal_full": "x"}}, 0)
+	var old: Dictionary = Sticks.road(1)
+	old["offered_tick"] = evening["offered_tick"]
 	for nf: String in ["ahead", "rest_base", "bought_base", "night_over"]:
 		old.erase(nf)
-	old["step"] = 1
-	old["progress"] = {}
-	old["done"] = ["arrival"]
-	old["arrival_tick"] = old["offered_tick"]
 	l.from_dict(slot, old)
-	var was := l.current_step_id(slot)
 	await _frames(60)
-	_gate("OM3", was == "welcome" and l.current_step_id(slot) == "errand", "an old save with the card stuck moves on by itself", [was, l.current_step_id(slot)])
+	var open := ql.get_entries(slot, "active").filter(func(e: Dictionary) -> bool: return String(e["quest_id"]).begins_with(LineT.QUEST_PREFIX))
+	_gate("OM3", l.current_step_id(slot) == "flagon" and open.size() == 1 and String(open[0]["quest_id"]) == l.entry_id(slot), "an old save goes on by itself, with one entry open",
+		[l.current_step_id(slot), open.map(func(e: Dictionary) -> String: return e["quest_id"])])
 
-	# no night: the calendar alone
-	var now := int(ch.call(&"get_tick"))
-	var rests := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	var late := fresh.duplicate(true)
-	late["rest_base"] = rests
-	late["offered_tick"] = now - posmod(now, 1440) + 1080 - 1440 * int(posmod(now, 1440) < 1080)
-	late["started_tick"] = late["offered_tick"]
-	l.from_dict(slot, late)
-	await _frames(60)
-	var at_seven := [posmod(now, 1440), l.current_step_id(slot)]
-	v.living_clock.advance_minutes(180)
-	v.living_clock.flush_jobs()
-	await _frames(60)
-	_gate("OM4", at_seven[1] == "arrival" and l.current_step_id(slot) == "errand", "no night at all: gone in the forenoon, not before", [at_seven, l.current_step_id(slot)])
+	# OM6: three things at once
+	var seen_cards: Array = []
+	for f: String in ["heard", "yes", "gorm", "tally"]:
+		l.set_fact(slot, f)
+	var stood := 0
+	for _i in 6000:
+		await process_frame
+		var said := o.told_text()                 # the road's card, or the journal's where there is one
+		if said != "":
+			stood += 1
+			if seen_cards.is_empty() or seen_cards[-1] != said:
+				seen_cards.append(said)
+		if seen_cards.size() >= 2 and not ValleyOrientation.is_asking(v):
+			break
+	_gate("OM6", seen_cards == ["gorm", "tally"].map(func(k: String) -> String: return l.say("para." + k)) and not ValleyOrientation.is_asking(v),
+		"what nobody has said to him is told once, one after the other, and goes by itself; his own word is not told back", [seen_cards.size(), stood, seen_cards])
 
 	launcher.queue_free()
 	await _frames(4)

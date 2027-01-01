@@ -232,6 +232,7 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 		"band %s ratio %s" % [str(reading.get("band", "")), str(reading.get("ratio", ""))])
 	# IN
 	var items0 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
+	await _wait_unheld(lv, 60.0)           # (the ground he has walked onto may still be coming in: his keys wait with him, on a full machine for seconds)
 	await _press(&"interact")
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 180000:

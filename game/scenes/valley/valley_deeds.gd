@@ -887,7 +887,7 @@ func _tell(told_key: String, ev_id: int, teller: int) -> void:
 func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -> Dictionary:
 	var ch_res := {}
 	if ch_kind != "" and session != null:
-		var popts := {"advance_days": 0}
+		var popts := {"advance_days": 0, "caller_syncs": true}      # once, below: the world has taken the deed in only then
 		# One wanted record (AUDIT_1 item 9): in the walked valley the law charges the deed from its own witnesses
 		# (ValleyLaw.on_deed, record() above), so perform_deed's ripple must not post a second, witness-less crime.
 		if ValleyLaw.of(session) != null:
@@ -912,7 +912,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
 			take_in_deed()
-			session.sync_all()
+			session.sync_deed(csid)
 			sync()
 			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.
 			ch_res["consequences"] = ValleyDeedConsequences.note(session, slot, ch_kind, csid, before, ev_id)

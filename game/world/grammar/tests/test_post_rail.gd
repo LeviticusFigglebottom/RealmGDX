@@ -249,57 +249,61 @@ func _run() -> void:
 	s = {}
 	var ends := 0
 	var chains := 0
-	var d := RegionDesign.new()
-	d.setup(bel, SEED, RegionDesign.make_plan(SEED, [], 0, {}), true)
-	var recs := {}
-	for rec: Dictionary in d.settlement_recs:
-		recs[String(rec["id"])] = rec
 	var barred: Array[String] = []
 	var woven := 0
 	var apart := 0.0
 	var panes := 0
 	var named := 0
-	for st: Dictionary in d.sites:
-		if not st.has("dress"):
-			continue
-		for ch: Dictionary in st["dress"]["chains"]:
-			if not String(ch["kind"]) in ["fence", "wattle"]:
+	# A village of quarters has its quarter's fence and few yards of its own: as many countries as show ten of them.
+	for sd in range(SEED, SEED + 8):
+		if chains >= 10 and woven > 0:
+			break
+		var d := RegionDesign.new()
+		d.setup(bel, sd, RegionDesign.make_plan(sd, [], 0, {}), true)
+		var recs := {}
+		for rec: Dictionary in d.settlement_recs:
+			recs[String(rec["id"])] = rec
+		for st: Dictionary in d.sites:
+			if not st.has("dress"):
 				continue
-			woven += 1 if String(ch["kind"]) == "wattle" else 0
-			var cells: PackedVector2Array = ch["cells"]
-			var ys: PackedFloat32Array = ch["ys"]
-			var foot := func(x: float, z: float) -> float:
-				var at := 0
-				for q in cells.size():
-					if cells[q].distance_squared_to(Vector2(x, z)) < cells[at].distance_squared_to(Vector2(x, z)):
-						at = q
-				return ys[at]
-			var laid := PostRail.lay(PostRail.line_of(cells), foot)
-			chains += 1
-			if (laid["posts"] as PackedVector3Array).is_empty():
-				ends += 1 if cells.size() > 3 else 0
-				continue
-			_judge(laid, foot, s)
-			if String(ch["kind"]) == "wattle":
-				var ps := PostRail.panels(laid)
-				panes += ps.size()
-				for q in range(1, ps.size()):      # one hurdle's end is the next one's beginning
-					var gap := (ps[q - 1] * Vector3(0.25, 0, 0)).distance_to(ps[q] * Vector3(-0.25, 0, 0))
-					apart = maxf(apart, gap)
-			var rec1: Dictionary = recs.get(String(st.get("settlement", "")), {})
-			for sp in PostRail.spots(laid):
-				var why := _bars(rec1, Vector2(sp.x, sp.z))
-				if why != "":
-					barred.append("%s at (%.1f, %.1f)" % [why, sp.x, sp.z])
-			var posts: PackedVector3Array = laid["posts"]
-			var z := posts[posts.size() - 1]
-			if Vector2(posts[0].x, posts[0].z).distance_to(cells[0]) > 0.01 or (Vector2(z.x, z.z).distance_to(cells[cells.size() - 1]) > 0.01 and cells[0] != cells[cells.size() - 1]):
-				ends += 1
+			for ch: Dictionary in st["dress"]["chains"]:
+				if not String(ch["kind"]) in ["fence", "wattle"]:
+					continue
+				woven += 1 if String(ch["kind"]) == "wattle" else 0
+				var cells: PackedVector2Array = ch["cells"]
+				var ys: PackedFloat32Array = ch["ys"]
+				var foot := func(x: float, z: float) -> float:
+					var at := 0
+					for q in cells.size():
+						if cells[q].distance_squared_to(Vector2(x, z)) < cells[at].distance_squared_to(Vector2(x, z)):
+							at = q
+					return ys[at]
+				var laid := PostRail.lay(PostRail.line_of(cells), foot)
+				chains += 1
+				if (laid["posts"] as PackedVector3Array).is_empty():
+					ends += 1 if cells.size() > 3 else 0
+					continue
+				_judge(laid, foot, s)
+				if String(ch["kind"]) == "wattle":
+					var ps := PostRail.panels(laid)
+					panes += ps.size()
+					for q in range(1, ps.size()):      # one hurdle's end is the next one's beginning
+						var gap := (ps[q - 1] * Vector3(0.25, 0, 0)).distance_to(ps[q] * Vector3(-0.25, 0, 0))
+						apart = maxf(apart, gap)
+				var rec1: Dictionary = recs.get(String(st.get("settlement", "")), {})
+				for sp in PostRail.spots(laid):
+					var why := _bars(rec1, Vector2(sp.x, sp.z))
+					if why != "":
+						barred.append("%s at (%.1f, %.1f)" % [why, sp.x, sp.z])
+				var posts: PackedVector3Array = laid["posts"]
+				var z := posts[posts.size() - 1]
+				if Vector2(posts[0].x, posts[0].z).distance_to(cells[0]) > 0.01 or (Vector2(z.x, z.z).distance_to(cells[cells.size() - 1]) > 0.01 and cells[0] != cells[cells.size() - 1]):
+					ends += 1
+		for rec: Dictionary in d.settlement_recs:
+			for b: Dictionary in rec["buildings"]:
+				var fd := SettlementDress._facing(b)
+				named += 1 if _bars(rec, (b["door"] as Vector2) + fd * 0.8) != "" else 0
 	_ok("Y", chains >= 10 and _good(s) and ends == 0, "%d yards and paddocks: %s; %d of them begin or end elsewhere than their cells" % [chains, _told(s), ends])
-	for rec: Dictionary in d.settlement_recs:
-		for b: Dictionary in rec["buildings"]:
-			var fd := SettlementDress._facing(b)
-			named += 1 if _bars(rec, (b["door"] as Vector2) + fd * 0.8) != "" else 0
 	_ok("G", barred.is_empty() and named > 20, "%d rails across a street, a door's path or a door %s; (fault) a rail before the door is named at %d houses" % [barred.size(), ", ".join(barred.slice(0, 4)), named])
 	_ok("W", woven > 0 and panes > 10 and apart < 0.01, "%d woven fences of %d hurdles, no two of them further apart than %.3f m" % [woven, panes, apart])
 	# P

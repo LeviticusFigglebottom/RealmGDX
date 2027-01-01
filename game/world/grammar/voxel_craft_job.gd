@@ -10,6 +10,7 @@ extends RefCounted
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
 const _Dwellers := preload("res://world/grammar/home_dwellers.gd")
+const _DressProps := preload("res://world/settlement/dress/dress_props.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -49,6 +50,10 @@ static func style_tag(site: Dictionary) -> String:
 		tag += LookKnobs.tag(d["k"])                  # New Journey look rules moved off their defaults
 	if int(d.get("eaves", 0)) > 0:
 		tag += "|e"                                  # no lawn under the eaves (VoxelCraft._no_lawn)
+	if int(d.get("grain", 0)) > 0:
+		tag += "|g"                                  # boards and washed walls in long tones, not speckled (WallGrain)
+	if int(d.get("spots", 0)) > 0:
+		tag += "|sp"                                 # says where a household's own things may stand (HomeSpots)
 	if String(d.get("state", "")) != "":
 		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag
@@ -97,6 +102,7 @@ func _grow(i: int) -> void:
 		if rtag != "":
 			ctx = ctx.duplicate()
 			ctx["rooms"] = int(st["rooms"])
+			ctx["use"] = String(st.get("use", "home"))
 		var path := _cache_path(kind, sd, tag + htag + rtag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
 		var ship_id := "%s|%d%s%s" % [kind, sd, htag, rtag]
@@ -121,6 +127,8 @@ func _grow(i: int) -> void:
 			if not coarse.is_empty():
 				pf["coarse"] = coarse
 			pf["far_tried"] = true
+	elif _DressProps.has(String(st["type"])):      # a place's own small pieces, where one stands by itself and not in a town's dressing (net poles on a quay)
+		pf = _DressProps.build(craft, String(st["type"]), int(st["seed"]))
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]), int(st.get("rooms", 0)))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
@@ -588,6 +596,7 @@ static func _read_sources() -> String:
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
 		_collect(data.path_join(sub), ".json", files)
+	files.append(data.path_join(preload("res://themes/theme_data.gd").resolve_rel(HouseFill.TABLE)))      # what stands in the peoples' houses is grown from it
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)

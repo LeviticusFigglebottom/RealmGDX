@@ -62,7 +62,8 @@ static func near(lv: Node) -> Dictionary:
 		return {}
 	var p := a.global_position
 	var rows := about(lv, p).filter(func(r: Dictionary) -> bool: return not r["held"])
-	var look := Vector2(sin(a.face_yaw), cos(a.face_yaw))
+	var eyes := KeyChoice.look_in(lv, a)
+	var look := Vector2(eyes.x, eyes.z)
 	var cost := func(r: Dictionary) -> float:          # the nearest; of two as near the one he looks at
 		var to := Vector2(float(r["x"]) - p.x, float(r["z"]) - p.z)
 		return to.length() - 0.35 * look.dot(to.normalized())

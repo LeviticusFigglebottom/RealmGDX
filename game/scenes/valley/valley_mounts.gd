@@ -31,6 +31,7 @@ const HungLanternT := preload("res://rendering/hung_lantern.gd")
 const TICK_S := 0.2
 const STABLE_REACH_M := 2.8
 const STABLE_NEAR_M := 30.0
+const LENT := "lent"                 # Maud's, on loan (the first line: until Wilkin is home): ridden and kept like his own
 const TAKEN := "taken"               # cloud WE: how a horse came that is somebody else's
 
 var host: Node = null
@@ -113,6 +114,9 @@ const TIE_SPOTS: Array[Vector3] = [Vector3(19.0, 0.0, 33.0), Vector3(-22.0, 0.0,
 	Vector3(-22.0, 0.0, 37.0), Vector3(0.0, 0.0, 34.0)]
 const MASTER_KEY := "maud_harrow"
 static var _stable_boxes: Array[AABB] = []
+
+
+static var planted_saddle_speaks := false      # tests only: the saddle's line counted as words, as it was
 
 
 static func of(p_host: Node) -> ValleyMounts:
@@ -724,7 +728,12 @@ func set_quest_offer(slot: int, enabled: bool, text: String = "") -> void:
 func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned") -> Dictionary:
 	if MountData.horse(horse_id).is_empty():
 		return {"ok": false, "horse_id": horse_id, "error": "unknown_horse"}
-	if (owned.get(slot, {}) as Dictionary).has(horse_id):
+	var had := String((owned.get(slot, {}) as Dictionary).get(horse_id, ""))
+	if had == LENT and how != LENT:                      # what was on loan is his now, where she stands
+		owned[slot][horse_id] = how
+		mount_acquired.emit(slot, horse_id, how)
+		return {"ok": true, "horse_id": horse_id, "error": ""}
+	if had != "":
 		return {"ok": true, "horse_id": horse_id, "error": "already_owned"}
 	if not owned.has(slot):
 		owned[slot] = {}
@@ -739,6 +748,22 @@ func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned"
 	return {"ok": true, "horse_id": horse_id, "error": ""}
 
 
+func is_lent(slot: int, horse_id: String = "bramble") -> bool:
+	return String((owned.get(slot, {}) as Dictionary).get(horse_id, "")) == LENT
+
+
+## The loan is over: she stands in her stall again. False while he sits on her, and when she is no loan.
+func take_back(slot: int, horse_id: String = "bramble") -> bool:
+	if not is_lent(slot, horse_id) or String(riding.get(slot, "")) == horse_id:
+		return false
+	(owned[slot] as Dictionary).erase(horse_id)
+	var hb := body(slot, horse_id)
+	if hb != null:
+		hb.owner_slot = -1
+		_stall(hb)
+	return true
+
+
 ## Buys the horse with the one purse: ValleySurfaces is debited, then every mirror is reconciled (ValleyPurse) and
 ## the player's Person wealth follows (ValleyDeeds.reconcile_purse).
 func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
@@ -746,7 +771,7 @@ func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var sess := _session()
 	if sess == null or sess.surfaces == null or not sess.surfaces.has_player(slot):
 		return {"ok": false, "paid": 0, "purse": -1, "error": "no_purse"}
-	if (owned.get(slot, {}) as Dictionary).has(horse_id):
+	if (owned.get(slot, {}) as Dictionary).has(horse_id) and not is_lent(slot, horse_id):
 		return {"ok": false, "paid": 0, "purse": sess.surfaces.coin_of(slot), "error": "already_owned"}
 	if sess.purse != null:
 		sess.purse.reconcile(slot)
@@ -1327,7 +1352,7 @@ func try_interact(slot: int) -> bool:
 	if terrain == null:
 		return false
 	if riding.has(slot):
-		if _passing(slot) and _place_beside() != "":
+		if _passing(slot) and _rein_at() != "":
 			body(slot, String(riding[slot])).rein_in = true
 			return true
 		var on := _getting_on(slot)
@@ -1392,11 +1417,23 @@ func _own_interact_target(slot: int) -> Dictionary:
 		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
-		if master_awake():
+		if master_here():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 \
+					and (dm + 0.5 < best_d or String(best.get("kind", "")) == "card" and _has_to_say(slot)) and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## She is up and in her yard, in the home town.
+func master_here() -> bool:
+	return not stable.is_empty() and not AwayTown.is_away(host) and master_awake()
+
+
+## Has a story words for him from Maud? Then the key beside her is for her, and the rail's business waits.
+func _has_to_say(slot: int) -> bool:
+	var ts := TalkScenes.of(host.get(&"session")) if host != null and host.get(&"session") is ValleySession else null
+	return ts != null and ts.speaks(slot, MASTER_KEY)
 
 
 ## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone
@@ -1593,9 +1630,45 @@ func _place_beside() -> String:
 	return _beside
 
 
+## The outlaws of the crag see a man at 22 m, and each keeps his own round: the word comes so far before the nearest of them could see
+## him that it can be read and obeyed at a gallop: two seconds (25 m) and the way she needs to stand (14 m).
+const REIN_M := 40.0
+const CAMP := "bandit_camp"
+
+## The outlaws' camp, while he rides at it, is not seen yet, and somebody there would see him ("" none).
+func _camp_ahead() -> String:
+	var ce := (host as LivingValley).combat_encounters if host is LivingValley else null
+	if ce == null or not is_instance_valid(ce) or host.player_actor == null:
+		return ""
+	var near: Array = ce.awareness_rows(host.player_actor.global_position).filter(func(r: Dictionary) -> bool: return not bool(r["wolf"]) and float(r["dist"]) <= float(r["notice_m"]) + REIN_M)
+	if near.is_empty() or near.any(func(r: Dictionary) -> bool: return bool(r["knows"])):
+		return ""
+	var pl := ValleyLife.of(host).provider("places") as ValleyPlaces
+	return String((pl.wp.places.get(CAMP, {}) as Dictionary).get("title", "")) if pl != null else ""
+
+
+## What the key reins her in for ("" nothing): a camp that would see him, else the place he passes.
+func _rein_at() -> String:
+	var now := Time.get_ticks_msec()
+	if now - _camp_at >= BESIDE_MS:
+		_camp_at = now
+		_camp = _camp_ahead()
+	return _camp if _camp != "" else _place_beside()
+
+
+var _camp := ""
+var _camp_at := -BESIDE_MS
+
+
 func _passing(slot: int) -> bool:
 	var hb := body(slot, String(riding[slot]))
 	return hb != null and absf(hb.speed) > PASSING_MPS
+
+
+## Whether `text` is the saddle's own line, which stands there for as long as he rides with nothing beside him. It is nobody's words: taken for
+## words, it kept every meeting off the road of whoever rode (RoadQuiet, ValleyLife.tick).
+static func is_saddle_words(text: String) -> bool:
+	return not planted_saddle_speaks and text == "[@interact] " + MountData.prompt("dismount")
 
 
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
@@ -1606,7 +1679,7 @@ func prompt_for(slot: int) -> String:
 	if riding.has(slot):
 		if mounting_now:
 			return ""                                # on his way up, or down
-		var by := _place_beside()
+		var by := _rein_at() if _passing(slot) else _place_beside()
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
 	var kind := String(t.get("kind", ""))
@@ -1708,7 +1781,7 @@ func card_choices(slot: int) -> Array:
 	var out: Array = []
 	var awake := master_awake()
 	var shut := closed_line(true)
-	if not (owned.get(slot, {}) as Dictionary).has(hid):
+	if not (owned.get(slot, {}) as Dictionary).has(hid) or is_lent(slot, hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
 		out.append({"id": "buy", "text": ScreenWords.w("valley.mounts.buy", {"hname": hname, "money": VoiceWords.money(price)}),

@@ -392,6 +392,7 @@ static func grow_site(st: Dictionary) -> Dictionary:
 		var ctx := {"home": st["home"]} if st.has("home") else {}
 		if RoomsSwitch.tag(st) != "":
 			ctx["rooms"] = int(st["rooms"])
+			ctx["use"] = String(st.get("use", "home"))
 		g = Craft.new().grow_structure(kind, sd, ctx)
 	return g
 

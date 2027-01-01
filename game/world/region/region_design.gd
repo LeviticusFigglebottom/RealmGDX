@@ -204,6 +204,8 @@ var settlement_recs: Array = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,
 ## [{id, plan_site, poi, slot, pos, rot, y, mouth, out, seed, piece}].
 var entrances: Array = []
+## Where dungeons let him out elsewhere than he came in, number 5 on (second_mouths.gd has the rows' keys).
+var second_mouths: Array = []
 ## The dungeon roster of this country (DungeonRoster.plan over the plan's sites and the seed): one spec per dungeon
 ## site, each with its own dungeon slot (slot 0 stays the Hollowbone Barrow).
 var dungeon_roster: Dictionary = {}
@@ -297,6 +299,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
+	_drain_pools()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
 	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
@@ -2475,6 +2478,70 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	return h
 
 
+const DRAIN_BY := 2.5                  # of its first ground, so far round a town or a city its people have drained the land
+const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
+
+const DRAINED_N := 8                   # as many as ground_pool.gdshaderinc has room for
+const DRAINED_PAST_M := 40.0           # so far past its wall: the houses before the gate too
+
+## The towns and cities (number 5 on) on whose ground no black pool of a wet land is painted (ground_pool.gdshaderinc: no height and
+## no water level knows of those): [x, z, how far, 0], always DRAINED_N of them, or none at all.
+func drained() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	if country_rev < RegionSwitch.TOWNED:
+		return out
+	for rec: Dictionary in settlement_recs:
+		if not rec.has("founded_on") and (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() < 3:
+			continue                                   # no town, nor a place with a wall of its own
+		var c: Vector2 = rec["pos"]
+		var far := float(rec["radius"])
+		for p: Vector2 in rec.get("own_ground", PackedVector2Array()):
+			far = maxf(far, p.distance_to(c))
+		out.append(Vector4(c.x, c.y, far + DRAINED_PAST_M, 0.0))
+	if out.size() > DRAINED_N:
+		push_error("RegionDesign.drained: %d towns, room for %d" % [out.size(), DRAINED_N])
+	if not out.is_empty():
+		out.resize(DRAINED_N)
+	return out
+
+
+## The pools and mires round a town or a city (number 5 on) are drained: streets, yards and gardens stood in them.
+func _drain_pools() -> void:
+	if country_rev < RegionSwitch.TOWNED:
+		return
+	var pc := _lfk[K_POOL_CELL]
+	var mc := _lfk[K_MIRE_CELL]
+	for h: Dictionary in hamlets:
+		if not h.has("founded_on"):
+			continue
+		var c: Vector2 = h["pos"]
+		var far := float(h["radius_m"]) * DRAIN_BY
+		if _lfk[K_MIRE_MAX] > 0.0:                 # a mire is wide: also one whose middle lies farther out
+			var wide := far + mc * 0.3
+			for mj in range(int(floorf((float(c.y) - wide) / mc)), int(floorf((float(c.y) + wide) / mc)) + 1):
+				for mi in range(int(floorf((float(c.x) - wide) / mc)), int(floorf((float(c.x) + wide) / mc)) + 1):
+					if _hash2(mi, mj, seed_val + 511) >= _lfk[K_MIRE_MAX]:
+						continue
+					var mx := (float(mi) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 513)) * mc
+					var mz := (float(mj) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 515)) * mc
+					var ex := mx - float(c.x)
+					var ez := mz - float(c.y)
+					if ex * ex + ez * ez < wide * wide and _pool_centre(mx, mz)[3] > 0.0:
+						_pads.append_array(PackedFloat64Array([mx, mz, DRAIN_R, float(h["ground_y"])]))
+		if _lfk[K_POOL_MAX] <= 0.0:
+			continue
+		for jj in range(int(floorf((float(c.y) - far) / pc)), int(floorf((float(c.y) + far) / pc)) + 1):
+			for ii in range(int(floorf((float(c.x) - far) / pc)), int(floorf((float(c.x) + far) / pc)) + 1):
+				if _hash2(ii, jj, seed_val + 495) >= _lfk[K_POOL_MAX]:
+					continue
+				var cx := (float(ii) + 0.3 + 0.4 * _hash2(ii, jj, seed_val + 497)) * pc
+				var cz := (float(jj) + 0.3 + 0.4 * _hash2(ii, jj, seed_val + 499)) * pc
+				var dx := cx - float(c.x)
+				var dz := cz - float(c.y)
+				if dx * dx + dz * dz < far * far and _pool_centre(cx, cz)[0] > 0.0:
+					_pads.append_array(PackedFloat64Array([cx, cz, DRAIN_R, float(h["ground_y"])]))
+
+
 ## A pool's or a mire's centre: [pool density, pool density x radius, the ground's height without landforms, mire
 ## density, mire density x radius], or densities 0 where a road,
 ## the river or a hamlet's pad is too near for a pool.
@@ -2802,6 +2869,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
 			var rows: Array = (ch as Object).call(&"get_settlements")
+			if session.get("country_rev") is int:
+				rows = RegionPlanInputs.with_rulers(rows, ch as Object, settlement_id, int(session.get("country_rev")))
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
@@ -2816,6 +2885,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)
 					for site: Dictionary in p.get("sites", []):
 						site["first"] = true
+				elif rev >= RegionSwitch.TOWNED:               # ... and from the number 5 on the near ones are the easy ones
+					SiteDungeonRoster.tell_ways(p)
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
 	return make_plan(seed_v)

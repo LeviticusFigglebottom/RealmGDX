@@ -78,6 +78,7 @@
    "no_quarter": {"dragged_out": 2, "found_by_passerby": 1, "robbed_at_mouth": 4, "taken_prisoner": 5}
   },
   "needs": {"dragged_out": "rescued", "found_by_passerby": "rescued|debt", "robbed_at_mouth": "robbed", "taken_prisoner": "captured"},
+  "least_hp": 0.75,
   "wake": {
    "dragged_out": {"hours": 2, "hp": 0.9, "coin_share": 0.0, "debt_cp": 0},
    "found_by_passerby": {"hours": 6, "hp": 0.85, "coin_share": 0.0, "debt_cp": 20},

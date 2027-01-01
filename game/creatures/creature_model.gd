@@ -108,17 +108,54 @@ static func _add(to: ArrayMesh, a: Array) -> void:
 	to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
 
 
+## Do its parts bend across a joint? Then on a skeleton each point hangs on two bones, and stands where it does at rest.
+func bends() -> bool:
+	return not arrays.is_empty() and typeof(arrays[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL
+
+
+## The arrays for a skeleton. What bends says in CUSTOM0 which second bone has it and by how much (the shader reads that for a
+## herd): here it becomes two bones with their weights, and every point goes from its bone's space to where it is at rest, which
+## is one for both. `rest` is where each bone is then (m); CreatureRig hands its bones over to match.
+static func skin_arrays(a: Array, rest: PackedVector3Array) -> Array:
+	if typeof(a[Mesh.ARRAY_CUSTOM0]) == TYPE_NIL:
+		return a
+	var out := a.duplicate()
+	var vs := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var cu: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var bi := PackedInt32Array()
+	var bw := PackedFloat32Array()
+	bi.resize(vs.size() * 4)
+	bw.resize(vs.size() * 4)
+	for i in vs.size():
+		var b := int(uv2[i].x + 0.5)
+		var to := cu[i * 4 + 3]
+		var share := clampf(fposmod(to + 0.0005, 1.0) / 0.96, 0.0, 1.0)      # (as creature_body.gdshaderinc has it)
+		if share < 0.01:
+			share = 0.0
+		vs[i] += rest[b]
+		bi[i * 4] = b
+		bi[i * 4 + 1] = int(to + 0.0005) if share > 0.0 else b
+		bw[i * 4] = 1.0 - share
+		bw[i * 4 + 1] = share
+	out[Mesh.ARRAY_VERTEX] = vs
+	out[Mesh.ARRAY_BONES] = bi
+	out[Mesh.ARRAY_WEIGHTS] = bw
+	return out
+
+
 ## The mesh for one animal on a skeleton (CreatureRig).
 func skin_mesh() -> ArrayMesh:
 	if takes_turns:
 		_turn.lock()
 	if not is_instance_valid(_skin):
 		var made := ArrayMesh.new()
-		_add(made, arrays)
+		var rest := CreatureMotion.new(spec).rest_m() if bends() else PackedVector3Array()
+		_add(made, skin_arrays(arrays, rest))
 		_skin_mat = _material(false)
 		made.surface_set_material(0, _skin_mat)
 		if not veil.is_empty():
-			_add(made, veil)
+			_add(made, skin_arrays(veil, rest))
 			made.surface_set_material(1, _material(false, true))
 		made.custom_aabb = bounds.grow(0.9)
 		_skin = made

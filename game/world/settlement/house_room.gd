@@ -8,7 +8,25 @@ const HEAD := 27                 # air a body needs over the floor (CottageInter
 const STEP := 5                  # a rise this small is floor
 
 
-## {clear, door, ways: [[kind, width]], room: cells reached}: voxels. `meta` is VoxelCraft.grow_structure's.
+## The highest single rise on the way in, from the ground before the door to the floor behind it: voxels.
+static func rise(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, fy: int, ground: int) -> int:
+	var sz := vol.get_size()
+	var on := ground
+	var most := 0
+	for q in range(56, -9, -1):
+		var p := Vector2i(at.x, at.z) + out_dir * q
+		var y := fy + 2 if q > 0 else fy + STEP
+		var hit := ground
+		if p.x >= 0 and p.y >= 0 and p.x < sz.x and p.y < sz.z:
+			while y > ground and vol.get_voxel(p.x, y - 1, p.y) == 0:
+				y -= 1
+			hit = y
+		most = maxi(most, hit - on)
+		on = hit
+	return most
+
+
+## {clear, door, step (the highest single rise on the way in), ways: [[kind, width]], room: cells reached}: voxels. `meta` is VoxelCraft.grow_structure's.
 static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) -> Dictionary:
 	var at := Vector3i.ZERO
 	var out_dir := Vector2i(0, 1)
@@ -96,7 +114,11 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 				best = w
 				break
 		ways.append([u[0], best])
-	return {"clear": clear, "door": door, "ways": ways, "room": body.count(1), "open": open, "body": body}
+	var low := int(meta.get("y0", fy))
+	var up := rise(vol, at, out_dir, fy, low)
+	if up > 4 and reached(vol, at, out_dir, fy, low):
+		up = 4                                   # not straight in, but by a stair
+	return {"clear": clear, "door": door, "step": up, "ways": ways, "room": body.count(1), "open": open, "body": body}
 
 
 static func _on(g: PackedByteArray, sz: Vector2i, p: Vector2i) -> bool:
@@ -175,4 +197,49 @@ static func _largest(g: PackedByteArray, near: PackedByteArray, sz: Vector2i, n:
 		for x in range(0, sz.x - n + 1):
 			if near[x + n / 2 + sz.x * (z + n / 2)] == 1 and _full(pre, sz, x, z, n):
 				return true
+	return false
+
+
+## Whether a body half a metre wide comes from the ground outside to the floor behind the door, no step over `most` voxels: for a
+## door reached by a stair along the front or round a corner, which rise() does not see.
+static func reached(vol: VoxelVolume, at: Vector3i, out_dir: Vector2i, fy: int, ground: int, most := 4) -> bool:
+	var sz := vol.get_size()
+	var free := func(x: int, z: int, y0: int, y1: int) -> bool:
+		for y in range(y0, y1):
+			if vol.get_voxel(x, y, z) != 0:
+				return false
+		return true
+	var goal := Vector2i(at.x, at.z) - out_dir * 8
+	var seen := {}
+	var q: Array[Vector3i] = [Vector3i(goal.x, fy, goal.y)]       # from the floor down and out: a step down is a step up for one who comes
+	seen[Vector2i(goal.x, goal.y) * 1000 + Vector2i(fy, 0)] = true
+	var i := 0
+	while i < q.size() and i < 40000:
+		var c := q[i]
+		i += 1
+		if c.y <= ground and (c.x < 3 or c.z < 3 or c.x > sz.x - 4 or c.z > sz.z - 4):
+			return true
+		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			var x := c.x + d.x
+			var z := c.z + d.y
+			if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
+				continue
+			var y := mini(c.y + most, sz.y - 1)
+			while y > maxi(c.y - most, ground) and vol.get_voxel(x, y - 1, z) == 0:
+				y -= 1
+			if y > ground and vol.get_voxel(x, y - 1, z) == 0 or y > c.y + most - 1 and vol.get_voxel(x, y, z) != 0:
+				continue
+			var k := Vector2i(x, z) * 1000 + Vector2i(y, 0)
+			if seen.has(k) or not free.call(x, z, y, mini(y + HEAD, sz.y)):
+				continue
+			var fits := true
+			for e: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
+				var ex := x + e.x
+				var ez := z + e.y
+				if ex >= 0 and ez >= 0 and ex < sz.x and ez < sz.z and not free.call(ex, ez, y + most + 1, mini(y + HEAD, sz.y)):
+					fits = false
+					break
+			if fits:
+				seen[k] = true
+				q.append(Vector3i(x, y, z))
 	return false

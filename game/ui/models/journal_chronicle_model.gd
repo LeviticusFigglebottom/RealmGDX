@@ -176,44 +176,15 @@ func orientation_card() -> Dictionary:
 	var b := line.beat(player_slot, Callable(self, &"_resolve_hint_tokens"))
 	if b.is_empty():
 		return {}
-	var sid := String(b.get("step_id", line.current_step_id(player_slot)))
-	var step_idx := int(b.get("step_index", 0))
-	var step_tot := maxi(1, int(b.get("step_count", OrientationLine.step_count())))
-	var title := String(b.get("title", "")).strip_edges()
-	if title == "":
-		title = t("journal.orientation.title")
 	var mode := hint_mode()
-	var hints_vis := mode != "off"
-	var detailed := mode == "full"
-	var lines: Array = [
-		t("journal.orientation.step_line", {"step": step_idx + 1, "total": step_tot}),
-	]
-	var body := String(b.get("body", "")).strip_edges()
-	if body != "":
-		lines.append(body)
-	var chk_line := String(b.get("checklist", "")).strip_edges()
-	if hints_vis and chk_line != "":
-		lines.append(chk_line)
-	var hint := String(b.get("hint_resolved", "")).strip_edges()
-	if hints_vis and hint != "":
-		lines.append(hint)
-	var pending := line.offer_pending(player_slot)
-	var st := status("info", "journal.orientation.offered") if pending else status("active", "journal.orientation.active")
-	var c := card("journal.orientation.%s" % sid, title, lines, st, true)
-	c["step_id"] = sid
-	c["step_index"] = step_idx
-	c["step_count"] = step_tot
+	var lines: Array = [String(b["body"])]
+	if mode != "off":
+		lines.append(String(b["aim"]))
+	var c := card("journal.orientation.%s" % String(b["step_id"]), String(b["title"]), lines, status("active", "journal.orientation.active"), true)
+	c["step_id"] = b["step_id"]
 	c["flavour"] = line.flavour(player_slot)
-	c["eyebrow"] = String(b.get("eyebrow", ""))
-	c["offer_pending"] = pending
-	c["checklist"] = line.checklist(player_slot) if hints_vis else []
 	c["hint_mode"] = mode
-	c["hints_visible"] = hints_vis
-	c["detailed_hints"] = detailed
-	if detailed:
-		c["hint_text"] = hint
-		c["checklist_line"] = chk_line
-		c["objective_detail"] = String(b.get("objective", body)).strip_edges()
+	c["hints_visible"] = mode != "off"
 	return c
 
 

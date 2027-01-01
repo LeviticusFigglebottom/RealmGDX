@@ -62,7 +62,18 @@ func _run() -> void:
 
 
 func _has(d: RegionDesign, rec: Dictionary, kind: String) -> bool:
-	return SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.begins_with(kind + " "))
+	return SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.begins_with(kind + " ") or x.contains(" %s: " % kind))
+
+
+## Neither end of it lies by water or where a road passes: there the ring may stop.
+func _whole_ring_there(d: RegionDesign, w: Dictionary) -> bool:
+	for e: Vector2 in SettlementAudit.ends(w):
+		if SettlementAudit._by_water(d, e):
+			return false
+		for r: Dictionary in d.plan.get("roads", []):
+			if SettlementPlanner.poly_dist(e, r["points"]) < float(r["half_width"]) + 12.0:
+				return false
+	return true
 
 
 func _planted(d: RegionDesign) -> void:
@@ -95,9 +106,18 @@ func _planted(d: RegionDesign) -> void:
 	part["of"] = ""
 	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
 	part["of"] = of
-	var mid: Dictionary = rec["centre_pieces"][0]
+	var mid: Dictionary = (rec["centre_pieces"] as Array).filter(func(o: Dictionary) -> bool: return String(o["by"]) != "heart")[0]      # (what is the very middle may have ways lead up to it)
 	var stood: Vector2 = mid["pos"]
-	mid["pos"] = rec["pos"]                                 # where every well stood until 2026-12-22: where the ways meet
+	var on := INF                                          # where every well stood until 2026-12-22: on the way that runs by the middle
+	for st5: Dictionary in rec["streets"]:
+		if int(st5.get("level", 1)) != 0:
+			continue
+		var pts5: PackedVector2Array = st5["points"]
+		for i5 in range(1, pts5.size()):
+			var q5 := Geometry2D.get_closest_point_to_segment(rec["pos"], pts5[i5 - 1], pts5[i5])
+			if q5.distance_to(rec["pos"]) < on:
+				on = q5.distance_to(rec["pos"])
+				mid["pos"] = q5
 	_ok(_has(d, rec, "square"), "a well in the middle of the way is caught")
 	mid["pos"] = stood
 	var walls: Array = rec["walls"]
@@ -141,7 +161,7 @@ func _planted(d: RegionDesign) -> void:
 	d.site_pads = keep_pads
 	d.index_site_pads()
 	for i in walls.size():
-		if String(walls[i]["side"]) == "run":
+		if String(walls[i]["side"]) == "run" and _whole_ring_there(d, walls[i]):
 			var w2: Dictionary = walls[i]
 			walls.remove_at(i)
 			_ok(_has(d, rec, "wall"), "a missing run is caught")

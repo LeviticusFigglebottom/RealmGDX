@@ -114,8 +114,10 @@ def gains(d: dict, place: str, x: dict, season: str = "summer", weather: str = "
     return out
 
 
-def heard(d: dict, g: dict) -> dict:
-    return dict(sorted(g.items(), key=lambda kv: (-kv[1], kv[0]))[: d["rule"]["max_loops"]])
+def heard(d: dict, g: dict, town: float = 0.0) -> dict:
+    r = d["rule"]
+    most = min(r["max_loops"], r["town_loops"]) if town >= r["town_from"] else r["max_loops"]
+    return dict(sorted(g.items(), key=lambda kv: (-kv[1], kv[0]))[:most])
 
 
 def calls(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear") -> dict:
@@ -156,7 +158,7 @@ def bed(d: dict, place: str, x: dict, season: str, weather: str = "clear") -> np
     at = np.arange(24.0)
     tot = np.full(24, 1e-9)
     w = layers(d, place)
-    for n, g in heard(d, gains(d, place, x, season, weather)).items():
+    for n, g in heard(d, gains(d, place, x, season, weather), x["town"]).items():
         s = np.array(spectrum(d["layers"][n]["cue"]))
         shift = 24.0 * math.log(w[n][1]) / math.log(EDGES[-1] / EDGES[0])
         tot += g * g * np.interp(at - shift, at, s)
@@ -223,7 +225,7 @@ def year(d: dict, place: str) -> dict:
     for s in SEASONS:
         for h, hour in HOURS.items():
             x = _place_facts(d, place, {"hour": hour, "season": s})
-            at[s, h] = [heard(d, gains(d, place, x, s)), calls(d, place, x, s)]
+            at[s, h] = [heard(d, gains(d, place, x, s), x["town"]), calls(d, place, x, s)]
     return {"season": min(max(changed(at[a, h], at[b, h]) for h in HOURS) for i, a in enumerate(SEASONS) for b in SEASONS[i + 1:]),
             "night": max(changed(at[s, "noon"], at[s, "night"]) for s in SEASONS), "at": at}
 
@@ -260,7 +262,7 @@ def agree_rows(d: dict) -> list[dict]:
         t = round(float(r.uniform(0, 400)), 2)
         x = facts(d, f, t)
         out.append({"place": p, "facts": f, "season": s, "weather": w, "t": t, "gust": round(x["gust"], 5),
-                    "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, s, w)).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, s, w).items()}})
+                    "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, s, w), x["town"]).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, s, w).items()}})
     return out
 
 

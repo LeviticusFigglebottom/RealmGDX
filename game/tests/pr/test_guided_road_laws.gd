@@ -27,6 +27,10 @@ var ACTS := {
 	"bow": {"deed": "", "yard": true}, "throw": {"deed": "", "yard": true}, "spell": {"deed": "", "yard": true, "cast": BOLT},
 	"crag_clear": {"deed": "Kill", "sub": "bandit", "excused": E.DF_SELF_DEFENCE},      # ValleyDeeds.bandit_slain files it so
 	"horse": {"deed": ""}, "barrow_reached": {"deed": ""},
+	# the steps of the first line (WilkinLine.STEPS)
+	"flagon": {"deed": "", "hours": [JourneyStart.START_HOUR, 22]}, "ask": {"deed": "", "hours": [JourneyStart.START_HOUR, 22]},
+	"aldric": {"deed": "", "yard": true}, "crag": {"deed": "Kill", "sub": "bandit", "excused": E.DF_SELF_DEFENCE}, "wagon": {"deed": ""},
+	"barrow": {"deed": ""}, "clear": {"deed": ""}, "home": {"deed": ""},
 }
 
 var fails := 0
@@ -97,7 +101,7 @@ static func _late(acts: Dictionary, from: int, until: int, yard: Array) -> Array
 
 
 func _initialize() -> void:
-	var missing: Array = []
+	var missing: Array = WilkinLine.STEPS.filter(func(k: String) -> bool: return not ACTS.has(k))
 	for sid: String in LineT.step_ids():
 		for f: String in LineT.FLAVOURS:
 			for k: String in LineT.requirements(sid, f):

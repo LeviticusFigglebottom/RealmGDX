@@ -108,7 +108,9 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 			var gx := absf(v2.x) - bh.x - pe.x
 			var gy := absf(v2.y) - bh.y - pe.y
 			var gap := maxf(gx, gy)
-			if gap > (3.4 if ["hitching_rail", "water_trough"].has(type) else 2.0):       # a rail stands a horse's length before the inn
+			if (rec.get("town_gardens", []) as Array).any(func(gd: Dictionary) -> bool: return String(gd["of"]) == of and Geometry2D.is_point_in_polygon(pos, gd["poly"])):
+				pass                                  # in its own garden, however long that is: behind the fence, at whatever wall of the house it lies
+			elif gap > (3.4 if ["hitching_rail", "water_trough"].has(type) else 2.0):       # a rail stands a horse's length before the inn
 				out.append("prop %s stands loose, %.1f m from %s" % [said, gap, of])
 			else:
 				var n := bx * signf(v2.x) if gx > gy else bf * signf(v2.y)

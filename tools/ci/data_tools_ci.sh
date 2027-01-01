@@ -308,6 +308,7 @@ gate "gauge fun: known counts, three planted faults (cloud SP)"     $PY -I -B to
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests
+gate "seats_lint (each people's seat of a realm, S01-S10)"                      $PY -I -B tools/town_life/seats_lint.py
 gate "town_life --check (rules C01-C13, M01-M10, O01-O02, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
@@ -366,6 +367,8 @@ gate "mod_lint heathland_kit example (--strict)"                 $PY -I -B tools
 gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
 gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
+gate "plan_kinds tests (planted faults)"                          pytest_suite tools/worldgen/tests
+gate "plan_kinds (no building of a plan is dropped unsaid)"        $PY -I -B tools/worldgen/plan_kinds_lint.py
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
 gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests

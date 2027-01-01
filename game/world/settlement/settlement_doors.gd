@@ -6,7 +6,8 @@ extends RefCounted
 ##   {id (building id), settlement (rec id), role, kind: house | inn | work | landmark, interior_id, walk_in,
 ##    door: Vector3 (the doorway's centre on its sill, world), out_dir: Vector3, yaw_out, outside: Vector3 (a step out,
 ##    at the building's ground), inside: Vector3 (a step in, on the floor), threshold: Vector3, width, height,
-##    floor_y, ground_y, source: "prefab" | "plan"}
+##    floor_y, ground_y, source: "prefab" | "plan", room: two corners of the floor, looks: [{kind, floor, pos, yaw}] (world; only
+##    of a grown house to own, ValleyHomesCountry)}
 ## The doorway is the grown prefab's own (CottageBuilder's front door, an M4/M5 builder's `door_world_pos`, carried by
 ## VoxelCraft.finish_structure as `front_door` / `door`), turned and placed as RegionSites.build places the part; before
 ## that prefab has grown (or without a region kit: tests, far settlements) the planner's door on the footprint edge.
@@ -46,6 +47,11 @@ static func learn(part: Dictionary, pf: Dictionary) -> Dictionary:
 	var loc := doorway_of(pf)
 	if not loc.is_empty():
 		loc["profile"] = profile_of(pf, loc)
+		if pf.has("room") and pf.has("looks"):           # a house to own (OwnRoom): its floor, and what is used in it
+			loc["room"] = pf["room"]
+			loc["looks"] = pf["looks"]
+		if pf.has("spots"):                              # where its people's own things stand (HomeSpots)
+			loc["spots"] = pf["spots"]
 		_mutex.lock()
 		_local[key_of(part)] = loc
 		_mutex.unlock()
@@ -165,6 +171,25 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		src = "prefab"
 	var kind := String(KIND_BY_ROLE.get(String(b.get("role", "")), "house"))
 	var out3 := Vector3(n2.x, 0.0, n2.y)
+	var room: Array = []
+	var looks: Array[Dictionary] = []
+	for c3: Vector3 in loc.get("room", []):
+		var c2 := pos + SettlementPlanner.in_world(b, Vector2(c3.x, c3.z))
+		room.append(Vector3(c2.x, gy + c3.y, c2.y))
+	for l: Dictionary in loc.get("looks", []):
+		var lp: Vector3 = l["pos"]
+		var way: Vector3 = l.get("way", Vector3(0, 0, 1))
+		var l2 := pos + SettlementPlanner.in_world(b, Vector2(lp.x, lp.z))
+		var w2 := SettlementPlanner.in_world(b, Vector2(way.x, way.z))
+		looks.append({"kind": String(l["kind"]), "floor": String(l["floor"]), "pos": Vector3(l2.x, gy + lp.y, l2.y), "yaw": atan2(w2.x, w2.y)})
+	var spots: Array[Dictionary] = []
+	for sp: Dictionary in loc.get("spots", []):
+		var sp2 := pos + SettlementPlanner.in_world(b, Vector2((sp["pos"] as Vector3).x, (sp["pos"] as Vector3).z))
+		var sw := SettlementPlanner.in_world(b, Vector2((sp["way"] as Vector3).x, (sp["way"] as Vector3).z))
+		var by: Vector3 = sp.get("by", Vector3.INF)
+		var by2 := pos + SettlementPlanner.in_world(b, Vector2(by.x, by.z)) if by.is_finite() else Vector2.ZERO
+		spots.append({"slot": String(sp["slot"]), "pos": Vector3(sp2.x, gy + (sp["pos"] as Vector3).y, sp2.y), "yaw": atan2(sw.x, sw.y),
+			"by": Vector3(by2.x, gy + by.y, by2.y) if by.is_finite() else Vector3.INF})
 	# (the step before the door is the ground at the foot of the house's own steps, not the mud under its deck nor a stair)
 	var prof: PackedFloat32Array = loc.get("profile", PackedFloat32Array())
 	var o_m := maxf(float(c.get("out_step_m", 1.15)), prof.size() * PROF_M + 0.4 if not prof.is_empty() else 0.0)
@@ -180,7 +205,7 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		"outside": Vector3(at2.x + n2.x * o_m, gy, at2.y + n2.y * o_m),
 		"inside": Vector3(at2.x - n2.x * i_m, floor_y, at2.y - n2.y * i_m),
 		"threshold": Vector3(at2.x + n2.x * t_m, gy, at2.y + n2.y * t_m),
-		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src, "profile": prof,
+		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src, "profile": prof, "room": room, "looks": looks, "spots": spots,
 	}
 
 

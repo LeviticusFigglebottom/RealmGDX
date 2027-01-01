@@ -205,7 +205,7 @@ func _first_evening() -> void:
 	var out_of_doors := not v.world.landscape.in_tavern(v.player_actor.global_position)
 	# The night went by while he waited for her, and the line passes the evening's steps then (playtest 2, "the first day's
 	# card never sticks"): so it is asked whether her word in the street was counted, not which step stands.
-	var counted := LineT.of(v.session).count(v.local_slot, "welcome", "welcomed")
+	var counted := LineT.of(v.session).fact(v.local_slot, "at_flagon")
 	_gate("ZA4", talked and out_of_doors and counted == 0, "a word with Marta in the street does not meet 'Go into the Flagon ...'",
 		"%s, talked %s ('%s'), counted %d, step %s, goal '%s'" % [p.clock(), talked, said, counted, _step(), _goal()])
 	await p.close_all()
@@ -434,13 +434,13 @@ func _late_goal() -> void:
 	await _wait_until(21)
 	await p.frames(60)
 	var g := _goal()
-	var obj := String(v.session.quest_log.get_entry(v.local_slot, "orient_arrival").get("objective", ""))
-	_gate("ZA5", _step() == "arrival" and g != "" and not g.contains("before full dark") and obj == g, "after dark the goal asks for what can still be done", "%s '%s' | journal '%s'" % [p.clock(), g, obj])
+	var obj := String(v.session.quest_log.get_entry(v.local_slot, "orient_bed").get("objective", ""))
+	_gate("ZA5", _step() == "flagon" and g != "" and not g.contains("before full dark") and obj == g, "after dark the goal asks for what can still be done", "%s '%s' | journal '%s'" % [p.clock(), g, obj])
 	var e := FlagonDoor.of(v).entry()
 	var od: Vector3 = (e["out_dir"] as Vector3).normalized()
 	await _go((e["door"] as Vector3) + od * 1.4, e["door"])
 	await p.frames(40)
-	_gate("ZA5", _step() == "welcome", "and is met at the door by night too", _goal())
+	_gate("ZA5", LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0, "and is met at the door by night too", _goal())
 	await _finish_journey()
 
 

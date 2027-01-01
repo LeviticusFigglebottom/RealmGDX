@@ -1,0 +1,907 @@
+{
+ "format": "realm-house-recipe",
+ "schema_version": 1,
+ "doc": "Cloud CT (docs/cloud/ct/RECIPE.md): what a home has of its people, in a country whose homes have a trade (data/world/house_trades.json; HouseRecipe). `crafts`: the commonest trades, by their id there: `model` where the head of the house works (data/ai/voxel_props.json), `look` what it tells, for a poor, a plain and a well-off house, `act` the one thing he can do there (minutes of his day; `done` once it is done, `again` how he is greeted at that door from then on), `away` the hours the head of the house is out at the trade, `at` the kinds of house he goes to (none: about the middle of the place). `odd`: one odd thing to a home, no two neighbours the same: `trades` whose own it is (without it: anybody's), `means` from and to how well off. `kin`: who lives there, with an act of its own for a trade the table does not know. `at_work`: the hours in which who works at home is at home. `says`: what the others of the house say. `kinds`: a business that took an ordinary home has the room of this trade. {keeper}: the head of the house.",
+ "words": {
+  "prompt": "[@interact] Look at the {thing}",
+  "not_now": "{keeper} is out. Somebody in the back calls that you may look, and that they have counted everything.",
+  "leave": "Leave it",
+  "done_today": "Once a day is enough",
+  "prompt_folk": "[@interact] Speak to {who}"
+ },
+ "at_work": [
+  [
+   8,
+   12
+  ],
+  [
+   13,
+   17
+  ]
+ ],
+ "says": [
+  "\"Ask {keeper}. I only live here.\"",
+  "\"Sit, if you find something that is not in use. I never have.\"",
+  "\"You are letting the warmth out. No, stay, it is out now.\"",
+  "\"{keeper} will show you. {keeper} shows everybody.\"",
+  "{who} looks at your boots, and then at the floor, and says nothing, very clearly.",
+  "\"Mind the thing by the wall. Everybody asks, and nobody here agrees on the answer.\""
+ ],
+ "crafts": {
+  "carter": {
+   "model": "hw_carter",
+   "name": "wheel and the slate",
+   "look": [
+    "One wheel, mended so often that little of the first one is left. The slate says who owes what, and most of them owe.",
+    "A wheel off its axle, a coil of good rope, and a slate of debts with two names rubbed out and written in again.",
+    "New iron on the wheel, and a slate ruled in columns. This carter has carters of their own."
+   ],
+   "act": {
+    "text": "Hold the wheel while the spoke goes in",
+    "hint": "A quarter of an hour, and strong hands",
+    "minutes": 15,
+    "done": "You lean on the rim while {keeper} drives the spoke home. It goes in at the fifth blow. \"Most people let go at the third,\" {keeper} says.",
+    "again": "\"You held that wheel for me. It has not come loose since.\""
+   },
+   "away": [
+    7,
+    17
+   ],
+   "at": [
+    "warehouse",
+    "granary",
+    "market_hall",
+    "trading_post",
+    "stable"
+   ]
+  },
+  "baker_woman": {
+   "model": "hw_baker",
+   "name": "kneading trough",
+   "look": [
+    "Barley and bean flour, and every crumb swept back into the bin. The loaves are small and there is one for the neighbour.",
+    "Dough under a cloth, a floured board, and loaves on the rack above. One of them has already been promised to somebody.",
+    "White flour, and two sorts of loaf. The gap on the upper rack is the one the house kept for itself."
+   ],
+   "act": {
+    "text": "Knead the second batch",
+    "hint": "Twenty minutes, and wash your hands",
+    "minutes": 20,
+    "done": "You knead until your shoulders burn. {keeper} prods the dough with one finger, watches it rise back, and nods once.",
+    "again": "\"Your batch sold first. Do not let it go to your head.\""
+   }
+  },
+  "shoemaker": {
+   "model": "hw_shoemaker",
+   "name": "shoemaker's bench",
+   "look": [
+    "Patches on patches. Some of these shoes are more thread than leather, and all of them are wanted back by morning.",
+    "A shoe half sewn on the last, and three pairs under the bench waiting for their people.",
+    "Soft leather and fine stitches. The pair at the end has silver eyelets and has not been paid for."
+   ],
+   "act": {
+    "text": "Wax the thread",
+    "hint": "A quarter of an hour on the low stool",
+    "minutes": 15,
+    "done": "You draw the thread through the wax, length after length, until it squeaks. {keeper} sews half a sole with it and does not have to stop once.",
+    "again": "\"That thread of yours is holding. I tell people a traveller waxed it.\""
+   }
+  },
+  "stitcher": {
+   "model": "hw_stitcher",
+   "name": "cutting table",
+   "look": [
+    "One coat is being made out of two. The chalk marks avoid the holes with great care.",
+    "Blue cloth half cut, the shears left open on the line, and a red coat on the form waiting for a sleeve.",
+    "Good cloth, bought by the bolt. The coat on the form is for somebody broad who likes buttons."
+   ],
+   "act": {
+    "text": "Stand still and be measured",
+    "hint": "Ten minutes with your arms out",
+    "minutes": 10,
+    "done": "{keeper} turns you about by the elbows and pins a sleeve on you that is meant for another man. \"Near enough his size. He never comes when I send for him.\"",
+    "again": "\"Ah, my other customer's arms. The sleeve fits him, thank you.\""
+   }
+  },
+  "joiner": {
+   "model": "hw_joiner",
+   "name": "joiner's bench",
+   "look": [
+    "Every board here has been something else. This one still has half a shop's name on it.",
+    "A chair without its back stands on the bench, and the shavings under it are still pale.",
+    "Seasoned wood, and a chair that three people have ordered and one will get."
+   ],
+   "act": {
+    "text": "Plane a board down",
+    "hint": "Half an hour",
+    "minutes": 30,
+    "done": "The first shavings come off in crumbs, the last in one long curl. {keeper} hangs the curl on a nail and calls it a beginning.",
+    "again": "\"Your board is a shelf now. It is level, which is more than I expected.\""
+   }
+  },
+  "herb_woman": {
+   "model": "hw_herbs",
+   "name": "drying herbs",
+   "look": [
+    "Roadside herbs, hung in small bunches. Nothing here was bought, and nothing is wasted.",
+    "Six bunches, each tied with a thread of its own, and jars of which no two are alike.",
+    "Jars from far away, each with its name on it, and a mortar that somebody has carried a long road."
+   ],
+   "act": {
+    "text": "Grind what is in the mortar",
+    "hint": "Twenty minutes; do not breathe in",
+    "minutes": 20,
+    "done": "You grind until it is dust, and then until it is finer than dust. Your eyes run. \"Now you know why I ask,\" says {keeper}.",
+    "again": "\"How are the eyes? That powder has mended two coughs already.\""
+   }
+  },
+  "washerwoman": {
+   "model": "hw_washer",
+   "name": "wash tub",
+   "look": [
+    "Other people's linen, with a slip of paper on each so that it goes home to the right bed.",
+    "Suds to the brim, and a line of washing that tells more about the street than the street would like.",
+    "Fine linen that needs cold water and patience. Each slip carries a house, and no slip carries a price."
+   ],
+   "act": {
+    "text": "Wring out the sheets",
+    "hint": "A quarter of an hour, one at each end",
+    "minutes": 15,
+    "done": "You twist one way and {keeper} the other, and the sheet gives up a bucket of water. By the fourth you have stopped twisting the same way.",
+    "again": "\"My wringer! Those sheets were dry by supper.\""
+   }
+  },
+  "ploughman": {
+   "model": "hw_plough",
+   "name": "harness and the seed",
+   "look": [
+    "Last year's harness, and seed counted out in heaps. There are not many heaps.",
+    "Boots by the bench, collars on the wall, and next spring laid out to dry on a cloth.",
+    "Oiled leather, a full sack, and seed of two kinds kept well apart."
+   ],
+   "act": {
+    "text": "Pick over the seed",
+    "hint": "Twenty minutes at the bench",
+    "minutes": 20,
+    "done": "You sort the good from the cracked. {keeper} looks at your two heaps and moves a single grain from one to the other.",
+    "again": "\"Your seed is in the ground. If it comes up crooked I shall know whose it was.\""
+   },
+   "away": [
+    6,
+    16
+   ],
+   "at": []
+  },
+  "old_soldier": {
+   "model": "hw_soldier",
+   "name": "sword on the wall",
+   "look": [
+    "The sword is the one thing in the room worth money. It has been oiled today.",
+    "A sword on its pegs, a helmet with one dent in the back, and a map with a small red mark.",
+    "A good blade and a better helmet, and a map on which somebody has won a battle that was lost."
+   ],
+   "act": {
+    "text": "Throw dice for the story",
+    "hint": "Half an hour; the stakes are words",
+    "minutes": 30,
+    "done": "You lose, so you listen: three days in a ditch, a river, and a friend who went back for his hat. {keeper} does not say what the red mark is.",
+    "again": "\"You still owe me a throw. Sit, when you have the time.\""
+   }
+  },
+  "saddler": {
+   "model": "hw_saddler",
+   "name": "saddle on its horse",
+   "look": [
+    "An old saddle with its stuffing out. The straps on the wall are cut from other straps.",
+    "A saddle half stitched, and straps hung up by length, each with its buckle on.",
+    "A deep seat and brass on every strap. Whoever ordered it wishes to be seen arriving."
+   ],
+   "act": {
+    "text": "Sit on it, so that it takes a shape",
+    "hint": "A quarter of an hour; do not ride off",
+    "minutes": 15,
+    "done": "You sit. {keeper} walks round you twice, tugs a strap, and says that horses have carried worse.",
+    "again": "\"The saddle you sat in went to a good horse. It asked after you.\""
+   }
+  },
+  "scribe": {
+   "model": "hw_scribe",
+   "name": "writing desk",
+   "look": [
+    "One good quill, cut down to a stump. The letters in the pigeonholes are written small, to save paper.",
+    "A page half written, a candle, and pigeonholes of letters that nobody has come to fetch.",
+    "Good paper, black ink, and seals from houses that would rather not be named."
+   ],
+   "act": {
+    "text": "Read a letter back aloud",
+    "hint": "Ten minutes, and keep it to yourself",
+    "minutes": 10,
+    "done": "You read, {keeper} follows with the pen, and you come to a line that stops you both. \"They asked me to put it kindly,\" says {keeper}. \"That is it put kindly.\"",
+    "again": "\"That letter was answered. I cannot tell you how, but I can tell you I smiled.\""
+   }
+  },
+  "basket_maker": {
+   "model": "hw_baskets",
+   "name": "half a basket",
+   "look": [
+    "Hedge willow, cut by the road. The baskets are plain and they hold.",
+    "A basket with its stakes still standing, and osiers soaking so that they will bend.",
+    "Peeled willow and brown, woven in a pattern that somebody had to count."
+   ],
+   "act": {
+    "text": "Weave a round",
+    "hint": "Twenty minutes: over one, under one",
+    "minutes": 20,
+    "done": "Over one, under one, and somewhere over two. {keeper} sees it at once, and leaves it in.",
+    "again": "\"The basket with your mistake in it sold. They asked for it, pointing.\""
+   }
+  },
+  "porter": {
+   "model": "hw_porter",
+   "name": "carrying frame",
+   "look": [
+    "The frame has been mended with rope, and then the rope has been mended.",
+    "A frame with its load tied on, and a yoke with a red pad where the neck goes.",
+    "A new frame, and a yoke kept for show. There are others to carry it now."
+   ],
+   "act": {
+    "text": "Try the frame on",
+    "hint": "Ten minutes; stand up slowly",
+    "minutes": 10,
+    "done": "You stand up, and the room stands up with you, and you sit down again. {keeper} takes it in one hand and sets it back.",
+    "again": "\"Back for the frame? No? They never are.\""
+   },
+   "away": [
+    7,
+    18
+   ],
+   "at": [
+    "warehouse",
+    "market_hall",
+    "granary",
+    "trading_post"
+   ]
+  },
+  "wood_carver": {
+   "model": "hw_carver",
+   "name": "beast in the block",
+   "look": [
+    "Firewood, and a beast coming out of it. Both will be needed this winter.",
+    "A beast, half out of its block. The half that is still inside looks the more alive.",
+    "Fine pale wood, chisels in a roll, and a beast some great house wants on its stairs."
+   ],
+   "act": {
+    "text": "Say what the beast is",
+    "hint": "Five minutes, looking",
+    "minutes": 5,
+    "done": "You look for some time, and say. {keeper} puts down the chisel. \"It is now,\" says {keeper}, and cuts the ears shorter.",
+    "again": "\"You named the beast. I have had to carve it a friend.\""
+   }
+  },
+  "spinner": {
+   "model": "hw_spinner",
+   "name": "spinning wheel",
+   "look": [
+    "Wool gathered off the hedges, spun as fine as if it had been paid for.",
+    "The wheel, a basket of fleece, and skeins on their pegs by colour.",
+    "Long wool, dyed in the good colours, and a wheel that runs without a sound."
+   ],
+   "act": {
+    "text": "Turn the wheel",
+    "hint": "Twenty minutes, and keep it even",
+    "minutes": 20,
+    "done": "The thread breaks, and breaks, and then for the length of a breath it does not. {keeper} joins it each time without looking.",
+    "again": "\"You turned the wheel. There is a stocking somewhere with your thumb in it.\""
+   }
+  },
+  "beekeeper": {
+   "model": "hw_bees",
+   "name": "honeycomb",
+   "look": [
+    "Two combs and a small crock. The bees have had a hard year, and so has the house.",
+    "Combs on the table, a cloth that drips into a pot, and a straw hive on the floor, bound halfway.",
+    "Crocks in a row, sealed with linen. The dark honey stands at the back and is not for sale."
+   ],
+   "act": {
+    "text": "Tell the bees the news",
+    "hint": "Ten minutes; speak softly",
+    "minutes": 10,
+    "done": "One tells them who was born, who has died, and who is passing through. You tell them who you are. The hum does not change, and {keeper} takes that as a welcome.",
+    "again": "\"I told them you were back. They were very calm about it.\""
+   }
+  },
+  "boatman": {
+   "model": "hw_boat",
+   "name": "oars and the sea chest",
+   "look": [
+    "Two oars that are not a pair, and oilcloth with more patches than cloth.",
+    "Oars on their pegs, oilcloth hung up to dry, and a blue chest tied shut with a good knot.",
+    "New oars, and a chest with its name painted on. The boat is bigger than the house."
+   ],
+   "act": {
+    "text": "Learn the knot on the chest",
+    "hint": "A quarter of an hour",
+    "minutes": 15,
+    "done": "Round, under, back on itself. Yours looks the same. {keeper} pulls one end, and yours falls off and the other one does not.",
+    "again": "\"Show me the knot. No. No. Nearly.\""
+   },
+   "away": [
+    5,
+    14
+   ],
+   "at": [
+    "boathouse",
+    "fishery",
+    "dock",
+    "warehouse"
+   ]
+  },
+  "net_maker": {
+   "model": "hw_net",
+   "name": "net on its frame",
+   "look": [
+    "An old net, more knots than net. It is cheaper to mend than to begin.",
+    "Half a net. The shuttle hangs where the work stopped, in the middle of a row.",
+    "Fine twine and small mesh, for a fish that is sold by the piece."
+   ],
+   "act": {
+    "text": "Tie a row of knots",
+    "hint": "Twenty minutes",
+    "minutes": 20,
+    "done": "Your row is the one that leans. {keeper} says that a fish does not care, and then, more quietly, ties it again.",
+    "again": "\"Your row caught a boot. It is a start.\""
+   }
+  },
+  "rag_picker": {
+   "model": "hw_rags",
+   "name": "heaps of rags",
+   "look": [
+    "White, red, and all the rest. The white goes to the paper maker, the red to the felter, and the rest is this family's clothes.",
+    "Three heaps, sorted, and two pot lids hung up as a pair of scales that everybody trusts.",
+    "The best rags in the place. Some of them were curtains in a house with forty windows."
+   ],
+   "act": {
+    "text": "Sort a sackful",
+    "hint": "A quarter of an hour",
+    "minutes": 15,
+    "done": "White, red, other. At the bottom is a child's glove, and its pair. {keeper} puts them by, on the shelf, together.",
+    "again": "\"Those gloves you found have two hands in them now.\""
+   }
+  },
+  "trapper": {
+   "model": "hw_trapper",
+   "name": "pelts on the boards",
+   "look": [
+    "Small skins, and not many. The snares on the beam have been out all week.",
+    "Three pelts on their boards, and a block that has seen a great deal of work.",
+    "Thick winter fur, without a hole in it. Somebody in this house can wait very still."
+   ],
+   "act": {
+    "text": "Scrape a hide",
+    "hint": "Twenty minutes; do not lean on the knife",
+    "minutes": 20,
+    "done": "It is slow, and it smells, and it comes clean. {keeper} holds the hide up against the light and finds no hole, which seems to be a surprise.",
+    "again": "\"Your hide went for a hood. Nobody has complained of a draught.\""
+   },
+   "away": [
+    5,
+    13
+   ],
+   "at": []
+  },
+  "shepherd": {
+   "model": "hw_shepherd",
+   "name": "lamb in the kitchen",
+   "look": [
+    "One lamb, by the wall, where it is warmest. It has the blanket.",
+    "Two crooks, a pot of tar, and a lamb in a pen of hurdles who believes that it lives here.",
+    "New hurdles and good shears. The lamb has a ribbon, and nobody owns up to the ribbon."
+   ],
+   "act": {
+    "text": "Feed the lamb",
+    "hint": "A quarter of an hour, with a rag and warm milk",
+    "minutes": 15,
+    "done": "It drinks, and butts, and drinks, and falls asleep on your boot. You stay as you are until {keeper} says that one can simply move one's foot.",
+    "again": "\"The lamb has grown. It looked up at the door just now, before you knocked.\""
+   },
+   "away": [
+    6,
+    16
+   ],
+   "at": []
+  },
+  "scales_keeper": {
+   "model": "hw_weigher",
+   "name": "great balance",
+   "look": [
+    "An old balance, trued every morning with a stone that everybody has agreed on.",
+    "The great balance, its weights in a row from large to small, and ledgers tied up by the year.",
+    "Brass, polished daily. Merchants who shout in the market speak quietly in here."
+   ],
+   "act": {
+    "text": "Check the weights against each other",
+    "hint": "A quarter of an hour",
+    "minutes": 15,
+    "done": "You set them one against the other. The smallest is light by a hair. {keeper} thanks you, and writes it down, and then writes down who brought it in last.",
+    "again": "\"That light weight you found. There has been a conversation about it.\""
+   }
+  },
+  "painter": {
+   "model": "hw_painter",
+   "name": "easel",
+   "look": [
+    "Three colours, and a face made out of them that one would know again.",
+    "An easel, colours ground on a slab, and a second face waiting behind, turned half away.",
+    "Good linen and dear blue. The face is somebody important, before the chin has been discussed."
+   ],
+   "act": {
+    "text": "Sit for the hands",
+    "hint": "Twenty minutes; do not scratch",
+    "minutes": 20,
+    "done": "{keeper} needs hands for somebody whose own were too busy to come. Yours will hang in a great house, holding a glove that you do not own.",
+    "again": "\"Your hands were much admired. They asked who he was.\""
+   }
+  },
+  "healer": {
+   "model": "hw_healer",
+   "name": "healer's table",
+   "look": [
+    "A scrubbed board, a boiled cloth, and a lamp that the whole street gave.",
+    "A clean cloth, bandages rolled, a bowl, and a bright lamp. The bench is for whoever comes next.",
+    "White linen and good steel. People who could send for a healer come here themselves."
+   ],
+   "act": {
+    "text": "Roll the bandages",
+    "hint": "A quarter of an hour; wash first",
+    "minutes": 15,
+    "done": "You roll, and they come out like cabbages. {keeper} undoes every one of them, shows you once, and then yours come out like somebody else's cabbages.",
+    "again": "\"You are on your feet. Good. Most people only knock here when they are not.\""
+   }
+  },
+  "spice_seller": {
+   "model": "hw_spices",
+   "name": "wall of small drawers",
+   "look": [
+    "Most of the drawers are empty. The full ones have been counted.",
+    "Forty-two small drawers and four sacks with their mouths open. The air has a taste.",
+    "Every drawer full, and not one with a name on it. To ask is to admit that you cannot tell."
+   ],
+   "act": {
+    "text": "Guess what is in a drawer",
+    "hint": "Ten minutes, with your eyes shut",
+    "minutes": 10,
+    "done": "Bark, you say. Then pepper. Then you sneeze, and {keeper} counts the sneezes and says that it was the good pepper.",
+    "again": "\"Mind your nose. I have moved the pepper, for your sake.\""
+   }
+  },
+  "cook": {
+   "model": "hw_cook",
+   "name": "two fires",
+   "look": [
+    "Two pots, and what is in them is the same, and one is for whoever is late.",
+    "Two fires where other houses have one, a ham overhead, and pans on the wall by size.",
+    "Copper on the wall, and a ham that has come farther than most people here."
+   ],
+   "act": {
+    "text": "Stir, and do not stop",
+    "hint": "Twenty minutes. Do not stop",
+    "minutes": 20,
+    "done": "You stop, once, to push back your sleeve. {keeper} says nothing at all, and hands you the larger spoon.",
+    "again": "\"It did not catch. I told them it was luck.\""
+   }
+  },
+  "nail_maker": {
+   "model": "hw_nails",
+   "name": "little anvil",
+   "look": [
+    "Old nails, drawn out straight and pointed again. They are as good as new, and half as dear.",
+    "An anvil no bigger than a loaf, three trays by size, and rod iron in the corner.",
+    "Trays of nails by the thousand, and one tray with heads like small flowers."
+   ],
+   "act": {
+    "text": "Head a dozen nails",
+    "hint": "A quarter of an hour; mind your thumb",
+    "minutes": 15,
+    "done": "Eleven, and a thing that used to be a nail. {keeper} keeps the thing, and says that it will hold up a picture of you.",
+    "again": "\"Your eleven are in a roof. It has not rained in.\""
+   }
+  },
+  "lamp_maker": {
+   "model": "hw_lamps",
+   "name": "lamps",
+   "look": [
+    "Lamps made out of other lamps. One of them is lit, and that is the light the family eats by.",
+    "Lamps in every state of being made, and one that is done, and lit, so that one may see the others.",
+    "Brass and clear horn. In the evening one can find this house from the far end of the street."
+   ],
+   "act": {
+    "text": "Scrape the horn thin",
+    "hint": "Twenty minutes, until one sees a finger through it",
+    "minutes": 20,
+    "done": "It is cloudy, and cloudy, and then all at once there is {keeper} on the other side of it, yellow, looking back at you.",
+    "again": "\"Your pane is in the lamp by the bridge. Go past it at night.\""
+   }
+  },
+  "rope_maker": {
+   "model": "hw_rope",
+   "name": "rope wheel",
+   "look": [
+    "Short ends, twisted into long ones. The thin coil is for sale, the thick one is for hope.",
+    "A wheel with three hooks, three strands going out from it, and coils stacked by thickness.",
+    "New hemp by the bale, and a coil as thick as a wrist for a ship that will be spoken of."
+   ],
+   "act": {
+    "text": "Walk the strand back",
+    "hint": "Twenty minutes, backwards",
+    "minutes": 20,
+    "done": "You walk backwards with the strand, out by the door and across the yard, while {keeper} turns. You find the hen trough with your heel. The rope is even.",
+    "again": "\"Your length is on a bell. Listen for it. That pull is you.\""
+   }
+  },
+  "cloth_seller": {
+   "model": "hw_cloth",
+   "name": "bolts of cloth",
+   "look": [
+    "Ends and remnants, folded so that the best side shows.",
+    "Bolts up to the ceiling, a table with the yard cut into its edge, and a red cloth half measured.",
+    "Cloth from four countries. The book of orders lies open, at a page that somebody wishes you to read."
+   ],
+   "act": {
+    "text": "Hold the other end",
+    "hint": "Ten minutes; keep it taut",
+    "minutes": 10,
+    "done": "You hold, {keeper} measures, and counts aloud, and at eleven looks up. \"Twelve,\" says {keeper}, \"for an honest face,\" and cuts.",
+    "again": "\"The honest face! Come and hold this, and say nothing.\""
+   }
+  },
+  "boat_builder": {
+   "model": "hw_keel",
+   "name": "boat on the table",
+   "look": [
+    "A boat as long as an arm, made of what was left of a bigger one.",
+    "A boat as long as an arm, with half its ribs in. The real one will have the same mistakes, so they are made here first.",
+    "A model with every plank in its place. Somebody has signed the keel, where only fish will read it."
+   ],
+   "act": {
+    "text": "Say whether she is straight",
+    "hint": "Ten minutes, with one eye shut",
+    "minutes": 10,
+    "done": "You shut one eye, and then the other. She leans a hair to the left. {keeper} has known it for a week, and was waiting to hear if it could be seen.",
+    "again": "\"She is straight now. You cost me four days, and I thank you.\""
+   }
+  }
+ },
+ "odd": {
+  "milestone": {
+   "model": "ho_milestone",
+   "name": "milestone",
+   "look": "A milestone, here, in the room. It gives the way to a town nobody has heard of, and somebody dusts it.",
+   "trades": [
+    "carter",
+    "porter",
+    "drover"
+   ]
+  },
+  "cagedloaf": {
+   "model": "ho_cagedloaf",
+   "name": "loaf in the cage",
+   "look": "The first loaf this oven ever baked, black as a boot. The cage is locked, and no one will say on which side the joke is.",
+   "trades": [
+    "baker_woman",
+    "cook"
+   ]
+  },
+  "greatboot": {
+   "model": "ho_greatboot",
+   "name": "one great boot",
+   "look": "One boot, for a foot as long as your arm. It was ordered, it was paid for, and nobody came. There is fresh linen in it, in case.",
+   "trades": [
+    "shoemaker",
+    "glover"
+   ]
+  },
+  "halfcoat": {
+   "model": "ho_halfcoat",
+   "name": "coat of two halves",
+   "look": "On the left a soldier's coat, on the right a wedding dress, sewn together down the middle with the smallest stitches in the house.",
+   "trades": [
+    "stitcher",
+    "cloth_seller",
+    "felter"
+   ]
+  },
+  "door": {
+   "model": "ho_door",
+   "name": "door to nowhere",
+   "look": "A door in its frame, with the wall behind it. It was made for the next room. Every year there is nearly a next room.",
+   "trades": [
+    "joiner",
+    "wheelwright",
+    "cooper_man"
+   ]
+  },
+  "helmetplant": {
+   "model": "ho_helmetplant",
+   "name": "flowers in the helmet",
+   "look": "A helmet, full of earth, with flowers in it. They lean toward the window, all but one.",
+   "trades": [
+    "herb_woman",
+    "healer",
+    "old_soldier"
+   ]
+  },
+  "stockings": {
+   "model": "ho_stockings",
+   "name": "seven stockings",
+   "look": "Seven stockings, and no two of them a pair. They are washed every week, in case the others come home.",
+   "trades": [
+    "washerwoman",
+    "soap_boiler"
+   ]
+  },
+  "swordshare": {
+   "model": "ho_swordshare",
+   "name": "ploughshare",
+   "look": "A ploughshare below and a sword above. Whoever was beating the one into the other stopped halfway, and it is not clear which way they were going.",
+   "trades": [
+    "ploughman",
+    "nail_maker",
+    "farrier"
+   ]
+  },
+  "helmetnest": {
+   "model": "ho_helmetnest",
+   "name": "helm full of eggs",
+   "look": "The helm of somebody important, upside down, with straw in it. The hen will have no other.",
+   "trades": [
+    "old_soldier",
+    "goose_keeper",
+    "fletcher"
+   ]
+  },
+  "goosesaddle": {
+   "model": "ho_goosesaddle",
+   "name": "very small saddle",
+   "look": "A saddle, finished to the last buckle, for something the size of a goose. Out in the yard something the size of a goose is being careful not to be seen.",
+   "trades": [
+    "saddler",
+    "goose_keeper"
+   ]
+  },
+  "letters": {
+   "model": "ho_letters",
+   "name": "chest of letters",
+   "look": "Letters by the hundred, tied in bundles. All of them are to the same person, and none of them has been sent.",
+   "trades": [
+    "scribe",
+    "book_binder",
+    "tutor",
+    "steward"
+   ]
+  },
+  "wickerdog": {
+   "model": "ho_wickerdog",
+   "name": "wicker dog",
+   "look": "A dog of woven willow, sitting up. It has a collar, and a bowl, and the bowl has water in it.",
+   "trades": [
+    "basket_maker",
+    "broom_maker",
+    "thatcher"
+   ]
+  },
+  "handlestone": {
+   "model": "ho_handlestone",
+   "name": "stone with handles",
+   "look": "A boulder with two iron handles. There is a line of chalk on the wall behind it, at the height of a knee, and a date.",
+   "trades": [
+    "porter",
+    "miner",
+    "stone_cutter"
+   ]
+  },
+  "ducks": {
+   "model": "ho_ducks",
+   "name": "row of ducks",
+   "look": "Four wooden ducks in a row. Three look ahead. The fourth looks back, and somebody has dusted that one more often than the rest.",
+   "trades": [
+    "wood_carver",
+    "fruit_grower",
+    "painter"
+   ]
+  },
+  "yarnball": {
+   "model": "ho_yarnball",
+   "name": "ball of ends",
+   "look": "Every end of wool this house has ever had left over, wound into one ball. It has a place at the table.",
+   "trades": [
+    "spinner",
+    "shepherd",
+    "rug_weaver"
+   ]
+  },
+  "hivehouse": {
+   "model": "ho_hivehouse",
+   "name": "bees' house",
+   "look": "A hive with a red roof, a chimney, and a fence. The door is painted on. The bees come and go by the window.",
+   "trades": [
+    "beekeeper",
+    "candle_maker"
+   ]
+  },
+  "figurehead": {
+   "model": "ho_figurehead",
+   "name": "wooden woman",
+   "look": "She stood at the front of a ship, and the ship is gone. The paint on her hand is worn away by people who wish her good morning.",
+   "trades": [
+    "boatman",
+    "boat_builder",
+    "sail_mender"
+   ]
+  },
+  "glassfloat": {
+   "model": "ho_glassfloat",
+   "name": "ship in the glass",
+   "look": "A glass float as big as a head, with a boat shut up in it. The boat is older than the glass, which ought not to be possible.",
+   "trades": [
+    "net_maker",
+    "fish_smoker",
+    "salt_boiler"
+   ]
+  },
+  "goodchair": {
+   "model": "ho_goodchair",
+   "name": "good chair",
+   "look": "Red velvet and gilt, and a brick for the fourth foot. Nobody sits in it. They will tell you that it is kept for somebody, and then look at you, and then look away.",
+   "trades": [
+    "rag_picker",
+    "washerwoman",
+    "fortune_teller"
+   ],
+   "means": [
+    0,
+    1
+   ]
+  },
+  "trapcat": {
+   "model": "ho_trapcat",
+   "name": "cat in the trap",
+   "look": "A wolf trap, rusted open, and a cat asleep in it. The cat has been told.",
+   "trades": [
+    "trapper",
+    "rat_catcher"
+   ]
+  },
+  "plates": {
+   "model": "ho_plates",
+   "name": "mended plates",
+   "look": "Nine plates, each one broken and each one wired together again. They are only brought out for people who would notice.",
+   "means": [
+    0,
+    1
+   ]
+  },
+  "game": {
+   "model": "ho_game",
+   "name": "game left standing",
+   "look": "A game, stopped in the middle. There is dust on all the pieces but one."
+  },
+  "stonehead": {
+   "model": "ho_stonehead",
+   "name": "stone head",
+   "look": "The head of some great person, in stone, with the family's hat on it. It was in the field. So was the hat."
+  },
+  "wax": {
+   "model": "ho_wax",
+   "name": "hill of candle ends",
+   "look": "Every candle this house has burned was lit on the end of the one before it. The hill is as high as a loaf and a half, and it is lit."
+  },
+  "keys": {
+   "model": "ho_keys",
+   "name": "small chest",
+   "look": "A chest no bigger than a loaf, and seven keys on their nails above it. None of the seven fits."
+  },
+  "clock": {
+   "model": "ho_clock",
+   "name": "clock without hands",
+   "look": "A tall clock with no hands. It ticks. Everybody in the house knows what time it is, and nobody can tell you how.",
+   "means": [
+    1,
+    2
+   ]
+  },
+  "birdcage": {
+   "model": "ho_birdcage",
+   "name": "empty cage",
+   "look": "The cage has its door wired open, and the nest is on top of it. There are two blue eggs in the nest."
+  },
+  "ship": {
+   "model": "ho_ship",
+   "name": "ship on the trough",
+   "look": "A ship, rigged to the last rope, afloat on cabbage leaves. It has been about to sail since before the children were born."
+  },
+  "ladder": {
+   "model": "ho_ladder",
+   "name": "ladder with pots",
+   "look": "A ladder of three rungs that leads to the ceiling. The pots on it are turned a little every morning, and always the same way."
+  },
+  "bell": {
+   "model": "ho_bell",
+   "name": "bell with a spoon",
+   "look": "A bell with a wooden spoon for a clapper. It was hung for the best of news, and the whole house still listens for it."
+  }
+ },
+ "kin": {
+  "alone": {
+   "model": "hk_alone",
+   "name": "table for one",
+   "look": "One stool, one bowl, one spoon. The candle is set where it lights the door.",
+   "act": {
+    "text": "Sit down for a while",
+    "hint": "Half an hour, and not much talk",
+    "minutes": 30,
+    "done": "You sit on the chest and {keeper} on the stool. The talk is of weather, then of nothing, and the nothing is the better part.",
+    "again": "\"Sit, sit. I have found a second bowl.\""
+   }
+  },
+  "pair": {
+   "model": "hk_pair",
+   "name": "bench for two",
+   "look": "Two cushions, each worn to the one who sits there, and one blanket between them.",
+   "act": {
+    "text": "Settle who is right",
+    "hint": "Ten minutes, between two fires",
+    "minutes": 10,
+    "done": "They both tell you, at the same time, with the same hands. You say that there is something in both, and for that they are united against you.",
+    "again": "\"Here is the one who said we were both right. We have talked about you.\""
+   }
+  },
+  "children": {
+   "model": "hk_children",
+   "name": "toys on the floor",
+   "look": "A cart with three wheels, four blocks, and a knight lying on his side. He was winning.",
+   "act": {
+    "text": "Mend the cart's fourth wheel",
+    "hint": "A quarter of an hour, closely watched",
+    "minutes": 15,
+    "done": "You cut a wheel from a bit of firewood. It is not round, and the cart goes along like a duck, and it is declared to be better than before.",
+    "again": "\"They ask when the wheel maker is coming back. That is you, I am afraid.\""
+   }
+  },
+  "old": {
+   "model": "hk_old",
+   "name": "deep chair",
+   "look": "A chair with a blanket in it, a stick against the arm, and a view of the door.",
+   "act": {
+    "text": "Thread the needles",
+    "hint": "Ten minutes, with young eyes",
+    "minutes": 10,
+    "done": "Twelve needles, twelve threads, stuck in a row along the arm of the chair. \"That is me set up until the spring,\" says {keeper}.",
+    "again": "\"Three needles left. You have a while yet.\""
+   }
+  },
+  "many": {
+   "model": "hk_many",
+   "name": "row of boots",
+   "look": "Boots from large to small, and a cap over each. One can count who is at home from here, and they do.",
+   "act": {
+    "text": "Carry the water in",
+    "hint": "A quarter of an hour and eight buckets",
+    "minutes": 15,
+    "done": "Eight buckets, and every one is empty again before you have set down the next. {keeper} tells the others to look at how it is done.",
+    "again": "\"The one with the buckets! Somebody make room on the bench.\""
+   }
+  }
+ },
+ "kinds": {
+  "tailor": "stitcher",
+  "bakery": "baker_woman",
+  "cookshop": "cook",
+  "apothecary": "herb_woman",
+  "alchemist": "herb_woman",
+  "hospital": "healer",
+  "bowyer": "wood_carver",
+  "pawnbroker": "rag_picker",
+  "general_shop": "carter",
+  "money_changer": "scales_keeper"
+ }
+}

@@ -17,6 +17,7 @@ extends RefCounted
 ## matching dungeon reasons (theme table `near_reasons`). Pure data; every draw is the plan's own (SiteRng).
 
 const FORMAT := "realm-site-dungeon-roster"
+const SiteMade := preload("res://world/dungeons/site/site_made.gd")
 const VERSION := 1
 ## Chronicle site roles that are dungeons (SIM_CONTRACT 6.9 site roles; RECORDS.md section 4).
 const DUNGEON_ROLES := ["dungeon", "lair"]
@@ -174,7 +175,10 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	var eff_sites: Array = raw_sites if is_equal_approx(freq, 1.0) else apply_ruin_frequency(raw_sites, eff_ov, int(region_plan.get("seed", 0)))
 	var roster := DungeonRoster.plan(eff_sites, int(region_plan.get("seed", 0)), plan_knobs, K)
 	(out.errors as Array).append_array(roster.get("errors", []))
-	_add_all(out, rows_of(region_plan, roster), plan_knobs, int(region_plan.get("seed", 0)))
+	var rows := rows_of(region_plan, roster)
+	LordHalls.choose(rows, int(region_plan.get("country_rev", RegionSwitch.number())), int(region_plan.get("seed", 0)))
+	SiteMade.choose(rows, region_plan, int(region_plan.get("country_rev", RegionSwitch.number())))
+	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
 	out.digest = digest(out)
 	return out
 
@@ -221,11 +225,64 @@ static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
+		if not near.is_empty() and int(region_plan.get("country_rev", RegionSwitch.number())) >= LordHalls.FROM:
+			rec["fits"] = true                # cloud DB: its lords' halls are made for them (LordHalls)
+			near["way_m"] = roundf((spec.get("pos", Vector2.ZERO) as Vector2).distance_to(near_h.get("pos", Vector2.ZERO) if near_h.get("pos") is Vector2 else Vector2.ZERO))
 		if first:
 			rec["first"] = true
 			rec["kind"] = kind_of(rec, FIRST_KINDS)
 		rows.append([rec, int(spec.slot), near])
+	_by_way(rows, region_plan)
 	return rows
+
+
+const WAY_MIX := 1.5                # the draw that keeps the order from being a staircase: a tier 2 may lie nearer than a tier 1
+
+## Writes on every site of a region plan how far it lies from home by road and trail (`way_m`): what _by_way deals by.
+static func tell_ways(plan: Dictionary) -> void:
+	var ways := {}
+	for r: Dictionary in plan.get("roads", []):
+		for e: Array in [[r["from"], r["to"]], [r["to"], r["from"]]]:
+			(ways.get_or_add(String(e[0]), []) as Array).append([String(e[1]), float(r["length_m"])])
+	var far := {}
+	var open: Array[String] = []
+	for h: Dictionary in plan.get("hamlets", []):
+		if bool(h.get("hub", false)):
+			far[String(h["node"])] = 0.0
+			open.append(String(h["node"]))
+	while not open.is_empty():
+		var at: String = open.pop_front()
+		for w: Array in ways.get(at, []):
+			var m := float(far[at]) + float(w[1])
+			if m < float(far.get(w[0], INF)):
+				far[w[0]] = m
+				if not open.has(w[0]):
+					open.append(w[0])
+	for s: Dictionary in plan.get("sites", []):
+		if far.has(String(s.get("node", ""))):
+			s["way_m"] = float(far[String(s["node"])])
+
+
+## The same tiers the sites drew, dealt by their way from home: the easy ones near, the deep ones far, a little mixed. A plan without
+## ways (every journey before number 5) keeps each site's own draw. `way_rank` and `way_of` are what SitePreset.choose asks.
+static func _by_way(rows: Array, region_plan: Dictionary) -> void:
+	var way := {}
+	for s: Variant in region_plan.get("sites", []):
+		if s is Dictionary and (s as Dictionary).has("way_m"):
+			way[String(s.get("id", ""))] = float(s["way_m"])
+	if way.is_empty():
+		return
+	var by: Array = rows.map(func(r: Array) -> Dictionary: return r[0])
+	by.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var wa := float(way.get(String(a.site_id), 1.0e9))
+		var wb := float(way.get(String(b.site_id), 1.0e9))
+		return wa < wb or wa == wb and String(a.site_id) < String(b.site_id))
+	var tiers: Array = by.map(func(r2: Dictionary) -> Vector2: return Vector2(float(r2.tier) + SiteRng.new(int(r2.seed), 0x3A17).f() * WAY_MIX, float(r2.tier)))
+	tiers.sort()
+	for i in by.size():
+		by[i]["tier"] = int((tiers[i] as Vector2).y)
+		by[i]["way_rank"] = i
+		by[i]["way_of"] = by.size()
 
 
 ## Plans every row [record, slot, near], the fitting ones as the dungeons laid out by hand (SitePreset.choose: each at

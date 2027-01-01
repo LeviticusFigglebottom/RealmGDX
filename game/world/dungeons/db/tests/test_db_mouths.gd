@@ -10,6 +10,8 @@ extends SceneTree
 ##   MO5 the prompt is at the mouth and at the foot of the stair, and not over the stair on the piece's roof
 ##   MO6 what has become of a place is seen at its mouth: every state of SiteAfter has its own things, each model exists, none
 ##       stands in the way in; as a place's state changes its things change with it, and far from it they are taken down
+##   MO10 the land about the great dragon's mouth in a new journey shows whose it is: burnt trees and bones off the way, the water and the
+##       yards, on ground that bears them, the same at every visit; no other mouth and no older journey has them
 ##   MO7 every kind of the 88 that promises an inside has one: a place the country calls an `entrance` (surfacing/wild_places.json),
 ##       DB's fifteen and all that is tagged leads below (dungeon_entry) into a kind of its own row (poi_kind), by a piece that exists
 ##   MO8 a kind whose own body has the mouth in it (PoiBody.holds_mouth): the region lays its ground and builds no piece there, the
@@ -392,7 +394,12 @@ func _bodies() -> void:
 	for r in rows:
 		if PoiBody.planned(r).is_empty() or not PoiBody.has_body(String(r["poi"])):
 			bad.append("%s: no ground for it" % r["poi"])
-	_ok(stood.size() == held.size() and rows.size() == held.size() and bad.is_empty(), "MO8 %d of %d stand in a country, no piece in them, the way out leads out" % [stood.size(), held.size()], str(bad))
+	# (a wide country may have a place of such a kind of its own besides the one put there)
+	var kinds := {}
+	for e2: Dictionary in stood:
+		kinds[String(e2.poi)] = true
+	_ok(kinds.size() == held.size() and held.all(func(k2: String) -> bool: return kinds.has(k2)) and rows.size() == stood.size() and bad.is_empty(),
+		"MO8 %d kinds of %d stand in a country, %d in all, no piece in them, the way out leads out" % [kinds.size(), held.size(), stood.size()], str(bad))
 
 
 static func _in_the_way(state: String, rows: Array) -> Array:
@@ -449,3 +456,25 @@ func _signs(d: RegionDesign) -> void:
 	n.refresh([e], at + Vector3(500, 0, 0), told, ground)
 	_ok(seen == want and n.standing.is_empty(), "MO6 they change with the place, and are taken down when he is far", "%s, wanted %s, left %d" % [seen, want, n.standing.size()])
 	n.free()
+	_land(e)
+
+
+func _land(e: Dictionary) -> void:
+	var hers := {kind = "dragon_roost", mission = {boss = {lord = {pieces = [{id = "s0"}]}}}}
+	var older := {kind = "dragon_roost", mission = {boss = {}}}
+	_ok(LordHalls.hers(hers) and not LordHalls.hers(older) and not LordHalls.hers({kind = "lair", mission = hers.mission}), "MO10 hers is a roost laid out for her, no older one and no other kind")
+	var m: Vector2 = e.mouth
+	var flat := func(x: float, _z: float) -> float: return 0.0 if x < m.x + 20.0 else (x - m.x - 20.0) * 2.0      # (a cliff to one side)
+	var bare := func(x: float, z: float) -> bool: return absf(z - m.y - 30.0) > 5.0                                # (a brook)
+	var one := SiteMouthSigns.land("dragon_roost", e, flat, bare)
+	var two := SiteMouthSigns.land("dragon_roost", e, flat, bare)
+	var wrong: Array = []
+	var kinds := {}
+	for t: Dictionary in one:
+		var p := Vector2((t.xf as Transform3D).origin.x, (t.xf as Transform3D).origin.z)
+		kinds[t.model] = int(kinds.get(t.model, 0)) + 1
+		if p.x > m.x + 22.0 or not bool(bare.call(p.x, p.y)) or rad_to_deg(absf((e.out as Vector2).angle_to(p - m))) < 14.0 or p.distance_to(m) < 7.9 or not AiVoxelModels.has_model(String(t.model)):
+			wrong.append([t.model, p - m])
+	_ok(one.size() >= 24 and kinds.size() == 4 and wrong.is_empty() and str(one) == str(two) and SiteMouthSigns.land("lair", e, flat, bare).is_empty(),
+		"MO10 the land about her mouth: %s, the same at every visit" % str(kinds), str(wrong.slice(0, 3)))
+	_ok(SiteMouthSigns.land("dragon_roost", e, flat, func(_x: float, _z: float) -> bool: return false).is_empty(), "MO10 planted: where all is water nothing stands")

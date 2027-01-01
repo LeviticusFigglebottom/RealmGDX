@@ -181,6 +181,13 @@ func _run() -> void:
 
 	if _plant == "anywhere":
 		end.way_out_at = far
+	var king: DbBossLive = lv.world.barrow.boss_live()       # his fight is another suite's (test_db_barrow_king, test_db_barrow_e2e)
+	if king != null:
+		king.engaged = true
+		king.finished = false
+		var fought := [end.use_at(by_chest), end.use_at(by_door)]
+		king.finished = true
+		_ok("BE2c", fought == ["", "way_out"] and end.use_at(by_chest) == "chest", "while the king is up and fights the chest is not offered in his hall, and the way out by the stair is; when he is done the chest is: %s, %s" % [str(fought), end.use_at(by_chest)])
 	var got := [await _go(lv, by_chest), await _go(lv, by_stone), await _go(lv, before), await _go(lv, by_door), await _go(lv, far)]
 	var behind := [end.use_at(end.stone_at - end.facing * 1.0 - Vector3(0.0, 1.2, 0.0)), end.use_at(end.stone_at + end.facing * 1.0 - Vector3(0.0, 1.2, 0.0))]
 	_ok("BE2b", behind == ["", "stone"], "a metre behind the stone nothing to read, a metre before it the stone: %s" % str(behind))

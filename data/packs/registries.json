@@ -2289,6 +2289,20 @@
    ]
   },
   {
+   "id": "quests.talks",
+   "match": "quests/talks/*.json",
+   "document": {
+    "required": [
+     "id",
+     "who",
+     "owner",
+     "nodes"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
+  {
    "id": "themes.quests.town_work",
    "match": "themes/*/quests/town_work.json",
    "collections": [
@@ -2306,6 +2320,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.quests.spots",
+   "match": "themes/*/quests/spots.json",
+   "collections": []
   },
   {
    "id": "quests.director",
@@ -3371,6 +3390,11 @@
    ]
   },
   {
+   "id": "world.house_trades",
+   "match": "world/house_trades.json",
+   "collections": []
+  },
+  {
    "id": "world.settlement_talk",
    "match": "world/settlement_talk.json",
    "collections": []
@@ -3584,6 +3608,31 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_sounds",
+   "match": "themes/*/dungeons/boss_sounds.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.lord_tops",
+   "match": "dungeons/db/lord_tops.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []
@@ -3691,6 +3740,22 @@
    "collections": [
     {
      "path": "rhythms",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.composer",
+   "match": "themes/*/dungeons/composer.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.ideas",
+   "match": "themes/*/dungeons/ideas.json",
+   "collections": [
+    {
+     "path": "ideas",
      "kind": "map",
      "required": []
     }
@@ -4976,6 +5041,16 @@
   {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.house_recipe",
+   "match": "themes/*/towns/house_recipe.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.house_fill",
+   "match": "themes/*/towns/house_fill.json",
    "collections": []
   },
   {

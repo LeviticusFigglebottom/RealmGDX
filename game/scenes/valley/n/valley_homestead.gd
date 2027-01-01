@@ -1486,7 +1486,7 @@ func _react_residents(dt: float) -> void:
 		remarks_said += 1
 		last_remark = "%s: %s" % [ag.speaker, line]
 		if res.gate != null:
-			res.gate.say(ag.speaker, line, {"speaker_pos": ag.pos, "listener_pos": p, "listener_forward": -a.global_transform.basis.z,
+			res.gate.say(ag.speaker, line, {"speaker_pos": ag.pos, "listener_pos": p, "listener_forward": a.global_transform.basis.z,
 				"priority": AmbientBarkGate.PRIORITY_BARK, "head_node": ag.rig if (ag.drawn and ag.rig != null) else null,
 				"head_height": ag.rig.height if ag.rig != null else 1.7})
 		return

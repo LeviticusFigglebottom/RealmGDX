@@ -54,6 +54,7 @@ const HALF_WIDE := 0.45              # m from her middle line to her side, with 
 const ABOUT_DONE := 0.6              # ... comes round at a walk, and strides out again when she looks that way
 const ABOUT_BRAKE := 8.0             # m/s per second; and she hardly turns before she is down to it: at a trot her half turn was five and a half metres wide
 static var hill := true              # tests: false = her height eased onto the ground alone
+static var all_under := true         # tests: false = as it was, the ground under her middle alone
 const FOLK_PACE := 3.9               # m/s, a short trot: past people on foot, whatever her rider asks ...
 const FOLK_WALK := 1.7               # ... and a walk behind those who are right before her: she never stands still for them
 const FOLK_BRAKE := 5.0              # ... and she takes that long a way to come down to it, m/s per second
@@ -154,6 +155,7 @@ var _frame := ""
 var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
+var _seat_calm := NAN               # m: the saddle's height over her feet without the bounce of her stride
 var _friend: Node3D = null
 var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
 var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
@@ -272,6 +274,23 @@ func place(p: Vector3, yaw: float) -> void:
 ## The saddle's seat in the world (where the rider's hips sit).
 func seat_world() -> Vector3:
 	return global_transform * (rig.point("seat") if rig != null else _seat)
+
+
+## How far (m) the stride of `clip` has her back over its own middle height at `phase`: for a horse that is drawn in a crowd, without bones
+## to ask (data/creatures/horse.json, the clip's `osc` of the body's y).
+static var _bobs := {}
+
+
+static func back_bob(clip: String, phase_: float) -> float:
+	if not _bobs.has(clip):
+		var row: Array = []
+		var c: Dictionary = (CreatureLibrary.spec_of("horse").get("clips", {}) as Dictionary).get(clip, {})
+		for o: Dictionary in (c.get("osc", []) as Array):
+			if String(o.get("bone", "")) == "body" and String(o.get("ch", "")) == "y":
+				row = [float(o["amp"]) * S, float(o.get("k", 1.0)), float(o.get("at", 0.0))]
+		_bobs[clip] = row
+	var r: Array = _bobs[clip]
+	return 0.0 if r.is_empty() else float(r[0]) * cos(TAU * (float(r[1]) * phase_ - float(r[2])))
 
 
 func velocity() -> Vector3:
@@ -476,7 +495,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		_last_dt = dt
 		_last_slide = MountData.slide
 		_k_slide = 1.0 - exp(-MountData.slide * dt)
-		_k_y = 1.0 - exp(-16.0 * dt)
+		_k_y = 1.0 - exp(-(20.0 if all_under else 16.0) * dt)
 		_k_pitch = 1.0 - exp(-10.0 * dt)
 	var v_abs := absf(speed)
 	var max_turn_base: float
@@ -702,10 +721,18 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		ny = terrain.foot_y(np.x, np.z, MountData.swim_draft_m)
 		_last_ny_vf = null
 	var y := pos.y
+	var by := _eased_y if absf(_eased_y - pos.y) < 1.0 and all_under else pos.y
 	# With the slope she is on, then eased onto what is left of the way: eased alone she ran into a hill to her hocks at speed.
 	if hill:
-		y += tan(clampf(_pitch, -0.7, 0.7)) * step_d * (tx * sh + tz * ch)
-	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, _k_y)
+		var climbs := tan(clampf(_pitch, -0.7, 0.7)) * step_d * (tx * sh + tz * ch)
+		y += climbs
+		by += climbs
+	_lie = _stands_at(np.x, np.z, sh, ch, ny)
+	ny = _lie.x
+	# (eased twice: once, she and he on her were set off in a single tick at every ledge)
+	by = ny if absf(ny - y) > 1.5 or not all_under else lerpf(by, ny, _k_y)
+	y = by if absf(ny - y) > 1.5 else lerpf(y, by, _k_y)
+	_eased_y = by
 	var new_pos := Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
 	if not bending:
@@ -729,6 +756,34 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	_step_vf = null
 	if terrain != null:
 		terrain.finish_step()
+
+
+var _lie := Vector2.ZERO
+var _eased_y := INF
+
+
+## HorseTerrain.stance, for her: (height, pitch) of the ground all along under her at (x, z); `mid`: under her middle.
+func _stands_at(x: float, z: float, sh: float, ch: float, mid: float) -> Vector2:
+	var sum := 0.0
+	var turn := 0.0
+	var long := 0.0
+	var draft := MountData.swim_draft_m
+	var half := HorseTerrain.under(BODY_HALF, speed) if all_under else BODY_HALF
+	for i in HorseTerrain.UNDER:
+		if i * 2 == HorseTerrain.UNDER - 1:
+			sum += mid
+			continue
+		if not all_under and i > 0 and i < HorseTerrain.UNDER - 1:      # (as it was: her two ends told her pitch)
+			continue
+		var s := half * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
+		var g := _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
+		if all_under:
+			var most := maxf(HorseTerrain.UNDER_MOST, absf(s) * HorseTerrain.UNDER_STEEP)
+			g = clampf(g, mid - most, mid + most)
+		sum += g
+		turn += g * s
+		long += s * s
+	return Vector2(sum / float(HorseTerrain.UNDER) if all_under else mid, atan(turn / long))
 
 
 ## The ground and the water where she stands, asked once a step: her stance, the way before her and the ways round all begin there.
@@ -1047,17 +1102,7 @@ func _apply_frame(dt: float) -> void:
 
 
 func _apply_visual_step(dt: float, inside: bool, p: Vector3, sh: float, ch: float) -> void:
-	if _step_vf != null:
-		var fx := sh * BODY_HALF
-		var fz := ch * BODY_HALF
-		var want_pitch := atan2(_step_vf.surface_at(p.x + fx, p.z + fz) - _step_vf.surface_at(p.x - fx, p.z - fz), BODY_HALF * 2.0)
-		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, _k_pitch)
-	elif terrain != null:
-		var fx2 := sh * BODY_HALF
-		var fz2 := ch * BODY_HALF
-		var draft := MountData.swim_draft_m
-		var want_pitch2 := atan2(terrain.foot_y(p.x + fx2, p.z + fz2, draft) - terrain.foot_y(p.x - fx2, p.z - fz2, draft), BODY_HALF * 2.0)
-		_pitch = want_pitch2 if dt <= 0.0 else lerpf(_pitch, want_pitch2, _k_pitch)
+	_pitch = _lie.y if dt <= 0.0 else lerpf(_pitch, _lie.y, _k_pitch)
 	var sp := sin(_pitch)
 	var cp := cos(_pitch)
 	var b := Basis(Vector3(ch, 0.0, -sh), Vector3(-sh * sp, cp, -ch * sp), Vector3(sh * cp, sp, ch * cp))
@@ -1144,6 +1189,8 @@ func animate(dt: float) -> void:
 	if rider == null:
 		_irons_hang()
 	rig.advance(dt, moving)
+	var sat := rig.point("seat").y
+	_seat_calm = sat if is_nan(_seat_calm) or rider == null else lerpf(_seat_calm, sat, 1.0 - exp(-1.5 * dt))
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
 		_meet_rider(dt)
@@ -1184,7 +1231,7 @@ func _idle(dt: float, cam: Camera3D) -> void:
 		if next in ["shake", "paw", "nuzzle"]:
 			rig.play(next, 0.2, -1.0, true)
 			return
-	if _idle_clip in ["shake", "paw", "nuzzle", "neigh"]:
+	if _idle_clip in ["shake", "paw", "nuzzle", "neigh", "hurt"]:
 		if not rig.done():
 			return
 		_idle_clip = "stand"
@@ -1224,6 +1271,7 @@ func struck(push: Vector3, hard: bool) -> void:
 	speed *= 0.72 if hard else 0.88
 	if rig != null:
 		rig.jolt(Vector3(-22.0 if hard else -12.0, way * (16.0 if hard else 8.0), -way * (70.0 if hard else 38.0)))
+	express("hurt")                    # standing; on the move the jolt and the lost stride are all of it
 	flinched.emit(hard)
 
 
@@ -1439,7 +1487,10 @@ func _place_rider() -> void:
 		if h > 0.1 and h < 1.2:
 			_hip_h = h
 	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait
-	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
+	var bob := rig.point("seat").y - _seat_calm if rig != null and not is_nan(_seat_calm) else 0.0
+	var quiet := rider.anim.ride_quiet() if rider.anim != null else 0.0
+	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h + bob * quiet, 0.0))
+	rider.borne_bob = bob * (1.0 - quiet)
 	rider.velocity = velocity()
 	rider.face_yaw = heading
 	if rider.anim != null:
@@ -1447,3 +1498,4 @@ func _place_rider() -> void:
 		rider.anim.ride_gait = &"walk" if gait == &"back" else gait
 		rider.anim.ride_phase = fposmod(_phase, 1.0)
 		rider.anim.ride_turn = yaw_rate if absf(speed) > 0.3 else 0.0
+		rider.anim.ride_lift = -bob * quiet

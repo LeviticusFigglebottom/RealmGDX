@@ -137,7 +137,9 @@ static func _house_for(town: Dictionary, kid: String, bs: Array, used_b: Diction
 				return b
 	elif bool(k.get("frontage", true)) and not needs_house(town, kid):
 		var top := TownCatalog.top()
-		var pick := _frontage(bs, used_b, top.get("frontage_types", []) as Array, k.get("districts", []) as Array)
+		var pick := _home_of(bs, used_b, top.get("frontage_roles", []) as Array, HouseRecipe.trade_of_kind(kid))
+		if pick.is_empty():
+			pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, k.get("districts", []) as Array)
 		if pick.is_empty():
 			pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, k.get("districts", []) as Array)
 		if pick.is_empty() and needed:                    # not every people builds shop fronts: its keeper's own home
@@ -259,6 +261,15 @@ static func _frontage(bs: Array, used_b: Dictionary, fr: Array, districts: Array
 					continue
 				if pass_i == 0 and not districts.is_empty() and not (String(b.get("district", "")) in districts):
 					continue
+				return b
+	return {}
+
+
+## In a country whose homes have a trade (HouseTrades): the free home of who does `trade` already; {} where there is none.
+static func _home_of(bs: Array, used_b: Dictionary, roles: Array, trade: String) -> Dictionary:
+	if trade != "":
+		for b: Dictionary in bs:
+			if String(b.get("home_trade", "")) == trade and not used_b.has(String(b.get("id", ""))) and String(b.get("role", "")) in roles:
 				return b
 	return {}
 
