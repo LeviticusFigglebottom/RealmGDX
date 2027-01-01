@@ -530,3 +530,6 @@ The rest of 0101_040223_people-final3-p4 (bcfec17e21), 0101_033359, 0101_032323 
 
 ### PEOPLE: life_regard only in people-regard-p4
 test_life_regard of 0101_045911_people-ready-p4 is superseded by people-regard-p4 (the same game, the test has one more row): drop it there if not begun.
+
+### PEOPLE: ready4 on the newest join
+test_talk_stays is wanted only on the newest join (fa30e14eeb9d8e50b8abb39241030e3dc6553c69): 0101_053916_people-ready3b may be dropped if not begun. Please copy its lines 'ST6 the cards after the talk' and the whole ST5 rows into the answer, and from test_fallen_ruler_told the line 'after the scene of'.
