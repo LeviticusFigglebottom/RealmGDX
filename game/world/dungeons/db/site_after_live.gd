@@ -152,6 +152,9 @@ static func on_days(session: Object) -> Array:
 	return all
 
 
+## The states in which somebody else than before holds a place (SiteAfter's other hostile one, "reinforced", is the old people with friends).
+const NEWCOMERS := ["retaken", "haunted"]
+
 ## What a change does to the place for everyone (SiteDungeonSave's shared state of the site).
 static func _act(save: SiteDungeonSave, plan: Dictionary, c: Dictionary) -> void:
 	var sid := String(c.site_id)
@@ -165,6 +168,9 @@ static func _act(save: SiteDungeonSave, plan: Dictionary, c: Dictionary) -> void
 		st.erase(SiteDungeonSave.BODIES)
 		st.boss_slain = 0
 		st.cleared = 0
+		if String(c.to) in NEWCOMERS:            # (others hold it now: that the old lord was let go is no news of theirs)
+			st.erase("boss_end")
+			st.erase("boss_phase")
 		SitePostsSave.forget(st)
 
 

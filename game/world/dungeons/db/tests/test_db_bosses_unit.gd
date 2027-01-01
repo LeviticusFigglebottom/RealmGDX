@@ -680,6 +680,19 @@ func _ended() -> void:
 	var want := {"up": ["", "", [], true, true], "slain": ["slain", "", [1], true, true], "gone": ["gone", "leave_it_the_lake", [0], true, true],
 		"sealed": ["sealed", "", [], true, true], "starved": ["gone", "starved", [0], true, true], "trick": ["slain", "bring_the_roof", [2], true, true]}
 	_ok(str(got) == str(want), "BU21 up, slain, gone, sealed, starved and tricked are told apart, by whom, and asking changes nothing %s" % str(got))
+	var again: Array = []
+	for to: String in ["retaken", "haunted", "reinforced"]:
+		for old_save: bool in [false, true]:
+			var sv3 := SiteDungeonSave.new()
+			sv3.end_boss(0, "ended", "leave_it_the_lake", key, false, "", p)
+			SiteAfterLive.rows(sv3)["ended"] = SiteAfter.new_row(to, 9)
+			if not old_save:
+				SiteAfterLive._act(sv3, p, {"site_id": "ended", "to": to})
+			var e3 := DbBossEnd.ended_in(sv3, p)
+			var anew := bool(sv3.end_boss(1, "ended", "seal_it_in", key, false, "", p).ok)
+			again.append([to, old_save, e3.how, anew])
+	_ok(str(again) == str([["retaken", false, "", true], ["retaken", true, "", false], ["haunted", false, "", true], ["haunted", true, "", false], ["reinforced", false, "gone", false], ["reinforced", true, "gone", false]]),
+		"BU21 where others have moved in since, the old lord's going is no end of theirs, and theirs may be settled anew; with the old people it stands %s" % str(again))
 	var took := {}
 	for of: Array in [["smugglers_cove", "take_a_cut"], ["ruin_hideout", "pay_off"]]:
 		var q := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "took", seed = 4131, kind = of[0], tier = 2}), DungeonRoster.resolve_knobs({}))
