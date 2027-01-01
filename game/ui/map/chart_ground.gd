@@ -28,6 +28,7 @@ const FINER_M: Array[float] = [2304.0, 1152.0, 576.0, 288.0, 144.0]
 const UNDER := 2                       # of the finest sheet for a view, and so many less one broader ones, that come first and serve meanwhile
 const KEPT := 7
 const TREES_M := 3.4                   # no two trees nearer: closer by, the same wood is not drawn thicker
+const QUARTERS_M := 1200.0              # a town's quarters, on a sheet no broader than this
 const DOORS_M := 600.0                 # a sheet no broader than this shows the doors
 const LANDS := &"chart_lands"
 const NAME_FONT := "res://fonts/IMFellEnglishSC-Regular.ttf"
@@ -445,7 +446,7 @@ func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0, door := Vector2.IN
 
 ## The quarters: wash, line and where their names go.
 func _draw_quarters(design: RegionDesign) -> void:
-	if design == null or rect.size.x > FINER_M[-1]:
+	if design == null or rect.size.x > QUARTERS_M:
 		return
 	for rec: Dictionary in design.settlement_recs:
 		var all: Array = rec.get("quarters", [])
