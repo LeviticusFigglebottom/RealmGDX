@@ -12,6 +12,7 @@ extends SceneTree
 ##   OL5a his arms by name, as his pack has them
 ##   OL10 three stations in one town on one morning are sent three ways; planted: with one row of weights for all they are not
 ##   OL9  PLANTED: a house told of and not handed over; one who died does not come
+##   MOUSE=1 presses the rows by the pointer; LIFE_ANSWER=no leaves the matter to others.
 ##   LIFE=beggar LIFE_SEED=2 godot --headless --path game --script res://tests/life/test_own_life.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -61,6 +62,8 @@ func ids() -> Array:
 func press_row(id: String) -> bool:
 	for b: Button in panel().call(&"choice_buttons"):
 		if String(b.get_meta(&"choice_id", b.name)).ends_with(id):
+			if c.D.by_mouse:
+				return await c.D._by_mouse(b, id)
 			b.pressed.emit()
 			await c.D.frames(6)
 			return true
@@ -166,6 +169,8 @@ func _run() -> void:
 	ValleyTalk.of(c.v).close()
 	await _planted()
 	_address()
+	if c.D.by_mouse:
+		c.gate("OL15", c.D.mouse_bad.is_empty() and c.D.mouse_clicks > 2, "every row pressed by the pointer alone", "%d; %s" % [c.D.mouse_clicks, str(c.D.mouse_bad)])
 	quit(await c.end("OWN LIFE"))
 
 
