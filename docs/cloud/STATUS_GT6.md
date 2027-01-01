@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 13:52 UTC (running: 0101_094651_sk-after-c_gt6 test_gt6_cost4, 0101_134941_motion-kit7-p8_gt6 table_gear_on_back; 22 suites waiting)
+Heartbeat: 2027-01-01 14:06 UTC (running: 0101_094651_sk-after-c_gt6 test_gt6_cost4, 0101_094651_sk-after-c_gt6 test_siege_town; 25 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 13:56 UTC, **for X, PEOPLE and SK: the slow frames on SK's join are found.** `TalkFirst.tick` asks who would speak first, and since X's own life that works out all that presses in the town anew (`OwnLifeFacts.rows` > `TownReasons.rows`, 75 ms), four times a look: 363 ms each time, several times a second, while he stands still in a life taken over whose caller he has not heard yet. Cure: keep the rows for the Chronicle's minute. Numbers and path: RES_0101_094651_sk-after-c_gt6; the cure is being tried there.
