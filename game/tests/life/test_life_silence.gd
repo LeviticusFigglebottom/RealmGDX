@@ -218,7 +218,7 @@ func _live() -> void:
 	# ---- LS4: for sale after all; the assize without her ----
 	# Whoever has said no is not asked a second time that day (TalkMenu). STAGED: the day is struck out of the menu's book, for in a real
 	# one the town would have talked, and the bench hears eight at most, with her or without.
-	(TalkMenu.of(v.session)._of(slot)["asked"] as Dictionary).clear()
+	(TalkMenu.register(v.session)._of(slot)["asked"] as Dictionary).clear()
 	_temper(kb, {HONEST: -100, GREEDY: 100})
 	var theft_ev := int(b.rec.event)
 	var talked4 := await _word_with(kb)
