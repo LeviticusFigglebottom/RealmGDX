@@ -1,5 +1,5 @@
-# RES 0101_013204_t-player-nights-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 02:25 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
+# RES 0101_013204_t-player-nights-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 02:27 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -18,6 +18,8 @@
     - [FAIL] TM12 :: a night at the Flagon mends the body -- hp 25 -> 25 of 100, d1997 18:02
     - [FAIL] TM11 :: F9 after 0 min waited: the sky reads the saved hour and agrees with the Chronicle -- saved d1997 18:02, after F9 sky d1997 18:03, Chronicle d1997 18:00
 - `test_n_waking_e2e` rc -9 (killed, memory?), 225 s, 0 SCRIPT ERROR, peak 4986 MB, 1 beside at start
+    - [FAIL] WK11 :: a paid room is a whole night, though the band is about -- 18:21 sky 18:21 tick 2876760
+- `test_n_waking_e2e` rc 1, 263 s, 0 SCRIPT ERROR, peak 5129 MB, 0 beside at start
     - [FAIL] WK11 :: a paid room is a whole night, though the band is about -- 18:21 sky 18:21 tick 2876760
 - `test_n_time_e2e:REALM_TEST_AS_BEFORE=1` rc 1, 247 s, 0 SCRIPT ERROR, peak 4944 MB, 2 beside at start
     - [FAIL] TM07 :: at d1997 07:00 after the night no room is let (one sleep a night) -- card [], clock +1
