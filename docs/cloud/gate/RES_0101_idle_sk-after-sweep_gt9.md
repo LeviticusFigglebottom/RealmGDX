@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 4 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 3 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **55 pass, 16 red, 4 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
+- **56 pass, 16 red, 3 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 48
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -100,6 +100,7 @@ Who never goes to hear him keeps it (test_war_preset_old below). The servant's s
 | test_war_preset_old_gt9w (which_question_is_slow) | 070e4a28 | **FAIL** rc=3 | 405 | 5.0 | 0 |
 | test_war_preset_old_gt9x (which_part_of_the_speech) | 070e4a28 | **FAIL** rc=3 | 441 | 4.9 | 0 |
 | test_own_life_cost_gt9 (an_ordinary_life_taken_over) | 070e4a28 | pass | 339 | 5.7 | 0 |
+| test_own_life_cost_gt9 (WITH_THE_CURE) | 070e4a28 | pass | 355 | 5.5 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -490,4 +491,65 @@ GT9   3.8 ms talk_fact matter = The square has one thing in its mouth this morni
 GT9   109.9 ms talk_fact money = The treasury of the Duchy of Ithuric stands at 3191. Nobody who says more has counted. The
 GT9   100.7 ms talk_fact home = Orchard End is yours and it's dry. It eats 18 coppers a week. Bramble is at Harrow's Stabl
 GT9   97.2 ms talk_fact people = Katla was up before you. The sworn of the Duchy of Ithuric speak well of you, when they th
+```
+
+test_own_life_cost_gt9 (WITH_THE_CURE) @ 070e4a28, lines asked for:
+```
+GT9 servant 11: 140 frames in 8.0 s, life told
+GT9 servant 11: 157 frames in 8.0 s, life told
+GT9 servant 11: 164 frames in 8.0 s, life told
+GT9 servant seed 11 first_keys ["wilkin"] in 7.1 ms
+GT9 servant seed 11 first_keys ["wilkin"] in 6.5 ms
+GT9   first_words of wilkin 0.3 ms
+GT9   23.6 ms talk_fact stands = You've 400 coppers put by, and an iron halberd, a linen gambeson and an iron helm. The res
+GT9   20.7 ms talk_fact standing = Nobody's complained.
+GT9   21.2 ms talk_fact pressing = 
+GT9   21.1 ms talk_fact said_1 = They still talk of it at the well. A caravan of Pellaemund bound for Belunford is held up 
+GT9   22.3 ms talk_fact money = You've 400 coppers put by. I'd not say that loudly in here. You owe nobody. Keep it so, th
+GT9   21.7 ms talk_fact home = You've an iron halberd, a linen gambeson and an iron helm to your name, and all of it soun
+GT9   23.0 ms talk_fact people = Odo was up before you. Nobody's complained. From here that's praise.
+GT9 servant 23: 222 frames in 8.0 s, life told
+GT9 servant 23: 335 frames in 8.0 s, life told
+GT9 servant 23: 354 frames in 8.0 s, life told
+GT9 servant seed 23 first_keys ["wilkin"] in 8.2 ms
+GT9 servant seed 23 first_keys ["wilkin"] in 7.3 ms
+GT9   first_words of wilkin 0.2 ms
+GT9   21.6 ms talk_fact stands = You've 400 coppers put by, and an iron spear, a yew crossbow and a linen gambeson. The res
+GT9   23.6 ms talk_fact standing = Nobody's complained.
+GT9   24.9 ms talk_fact pressing = 
+GT9   25.6 ms talk_fact said_1 = They still talk of it at the well. A caravan of Belarmere bound for Belarmere is held up n
+GT9   24.4 ms talk_fact money = You've 400 coppers put by. I'd not say that loudly in here. You owe nobody. Keep it so, th
+GT9   24.9 ms talk_fact home = You've an iron spear, a yew crossbow and a linen gambeson to your name, and all of it soun
+GT9   24.9 ms talk_fact people = Nobody's complained. From here that's praise.
+GT9 ruler 11: 168 frames in 8.0 s, life told
+GT9 ruler 11: 283 frames in 8.0 s, life told
+GT9 ruler 11: 317 frames in 8.0 s, life told
+GT9 ruler seed 11 first_keys ["wilkin"] in 13.1 ms
+GT9 ruler seed 11 first_keys ["wilkin"] in 12.4 ms
+GT9   first_words of wilkin 0.2 ms
+GT9   2.0 ms talk_fact matter_open = true
+GT9   105.9 ms talk_fact stands = The treasury of the Empire of Osuric stands at 52476, and your own purse at 4000 coppers. 
+GT9   102.4 ms talk_fact standing = The sworn of the Empire of Osuric speak well of you, when they think nobody carries it.
+GT9   106.8 ms talk_fact pressing = 
+GT9   102.6 ms talk_fact said_1 = Here is how it stands. Fire breaks out in Pellaemund. Don't ask me for a reason. I've look
+GT9   3.0 ms talk_fact matter = The square has one thing in its mouth this morning, my liege. It is nailed over the plate 
+GT9   102.3 ms talk_fact money = The treasury of the Empire of Osuric stands at 52476. Nobody who says more has counted. Th
+GT9   113.7 ms talk_fact home = Orchard End is yours and it's dry. It eats 18 coppers a week. Bramble is at Harrow's Stabl
+GT9   88.8 ms talk_fact people = The sworn of the Empire of Osuric speak well of you, when they think nobody carries it. Pe
+GT9 ruler 23: 164 frames in 8.0 s, life told
+GT9 ruler 23: 272 frames in 8.0 s, life told
+GT9 ruler 23: 293 frames in 8.0 s, life told
+GT9 ruler seed 23 first_keys ["wilkin"] in 20.1 ms
+GT9 ruler seed 23 first_keys ["wilkin"] in 18.3 ms
+GT9   first_words of wilkin 0.4 ms
+GT9   3.2 ms talk_fact matter_open = true
+GT9   3.0 ms talk_fact no_matter = false
+GT9   111.8 ms talk_fact stands = The treasury of the Duchy of Ithuric stands at 3191, and your own purse at 4000 coppers. O
+GT9   111.9 ms talk_fact standing = The sworn of the Duchy of Ithuric speak well of you, when they think nobody carries it.
+GT9   114.7 ms talk_fact pressing = 
+GT9   112.0 ms talk_fact said_1 = A caravan of Bramifell bound for Bramifell is held up near Bramifell by the weather: 2 day
+GT9   3.4 ms talk_fact matter = The square has one thing in its mouth this morning, my liege. The town's file wants a nint
+GT9   94.8 ms talk_fact money = The treasury of the Duchy of Ithuric stands at 3191. Nobody who says more has counted. The
+GT9   94.0 ms talk_fact home = Orchard End is yours and it's dry. It eats 18 coppers a week. Bramble is at Harrow's Stabl
+GT9   94.4 ms talk_fact people = Katla was up before you. The sworn of the Duchy of Ithuric speak well of you, when they th
 ```
