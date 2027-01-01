@@ -24,7 +24,7 @@ for n in done:
   if n[:3] in ('e9.','m7.') and 'moments_' in n: k=[l[:4000] for l in L if 'FAIL' in l or 'SCRIPT ERROR' in l or l.startswith('SUMMARY') or any(m in l for m in ('MO2 ','MO8 ','MO30'))]
   if n[:2] in ('c4','c5','c6') and 'dungeon_plan' in n: k=[l[:4000] for l in L if 'FAIL' in l or '[G:' in l or l.startswith('SUMMARY')]
   if 'byhand' in n or 'h5.closed' in n or 'site_closed' in n: k=[f"PASS lines: {sum('[PASS]' in l for l in L)}"]+[l[:4000] for l in L if ('closed' in n or '[PASS]' not in l) and l.strip()]
-  if 'roll_held' in n or 'roll_cloak' in n or 'roll_key' in n or 'cloak_rider' in n or 'walk_smooth' in n or 'probe_' in n or 'table_gear' in n or 'fix_companions' in n or 'mouths' in n or 'mouth_pads' in n or 'torch_at' in n or 'ladders' in n or 'ladder_in_play' in n or 'growth_by' in n or 'puzzles_by_hand' in n or 'n1.moments' in n: k=[l[:3000] for l in L]
+  if 'roll_held' in n or 'roll_cloak' in n or 'roll_key' in n or 'cloak_rider' in n or 'walk_smooth' in n or 'probe_' in n or 'board_air' in n or 'bow_on_his' in n or 'table_gear' in n or 'fix_companions' in n or 'cloak_' in n or 'mouths' in n or 'mouth_pads' in n or 'torch_at' in n or 'ladders' in n or 'ladder_in_play' in n or 'growth_by' in n or 'puzzles_by_hand' in n or 'n1.moments' in n: k=[l[:3000] for l in L]
   nr=sum(l.startswith(('BOT_ROW','PLAY_ROW','CONTENT','LOOP','DIGEST')) for l in L)
   if nr:k.append(f'{nr} rows')
   det+=['',f'**{s}** (rc={d["rc"]}, {d["secs"]} s)','```']+k[:400]+['```']
