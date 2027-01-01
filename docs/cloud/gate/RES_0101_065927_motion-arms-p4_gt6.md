@@ -1,6 +1,6 @@
-# Result 0101_065927_motion-arms-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_065927_motion-arms-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-motion-arms-p4 @ aff69966; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_arm_clear, test_at_ease, test_figures, test_hand_grip, test_shoulder_closed, test_weapon_fit, 07:42 UTC; all begun before the newer request 0101_081704_motion-arms3-p4 (8484f8f7, GT10) was seen, so they end here.
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_arm_clear, test_at_ease, test_figures, test_hand_grip,
 | test_at_ease [--fixed-fps 60] | aff69966 | **FAIL** rc=1 | 176 | 3.8 | 0 |
 | test_figures | aff69966 | pass | 38 | 3.6 | 0 |
 | test_hand_grip [--fixed-fps 60] | aff69966 | pass | 52 | 3.8 | 0 |
+| test_shoulder_closed | aff69966 | pass | 349 | 3.8 | 0 |
 | test_weapon_fit [--fixed-fps 60] | aff69966 | pass | 50 | 3.8 | 0 |
 
 **test_at_ease [--fixed-fps 60]** @ aff69966 (rc=1, 176 s)
