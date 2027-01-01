@@ -235,7 +235,7 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 				q["rect"] = laid[id2]
 				q["by"] = id2
 				q["why"] = "centre" if String(id2) == "square" else "height"
-	for more: Array in [["castle", "castle"], ["palace_court", "noble"], ["cloister", "temple"]]:      # a yard the plan lays anyway is a quarter, asked for or not      # theme-lint: ok (ids of the rules)
+	for more: Array in [["castle", "castle"], ["palace_court", "noble"], ["cloister", "temple"]]:      # a yard the plan lays anyway is a quarter, asked for or not
 		if laid.has(more[0]) and not given.has(more[0]):
 			var q3 := Quarter.kind_of(b.r, String(more[1]), culture)
 			q3.merge({"kind": more[1], "id": "t%d" % qs.size(), "works": [], "rect": laid[more[0]], "by": more[0], "why": "height"}, true)
@@ -1044,7 +1044,7 @@ static func _whole(b: SettlementCity.Build, out: Array) -> Array:
 		var best := {}
 		var bd := INF
 		for t: Dictionary in out:
-			if is_same(t, o2) or String(t["kind"]) == "castle":      # theme-lint: ok (ids of the rules)
+			if is_same(t, o2) or String(t["kind"]) == "castle":
 				continue
 			var d := (t["rect"] as Rect2).get_center().distance_to((o2["rect"] as Rect2).get_center()) + float((t["houses"] as Array).size()) * 2.0
 			if d < bd:
