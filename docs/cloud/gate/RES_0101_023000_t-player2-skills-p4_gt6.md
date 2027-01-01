@@ -1,10 +1,12 @@
-# Result 0101_023000_t-player2-skills-p4_gt6 (part, 4 to come, by GT6)
+# Result 0101_023000_t-player2-skills-p4_gt6 (part, 5 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ f5452c6c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_sk_grit, test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits, 02:35 UTC. **What is not named here is free.**
 
 From 03:05 on T's newer b11d5bbb (same game; its journeys answer the first line's card): test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits.
+
+**test_sk_grit on f5452c6c: 5 of 12. One cause, six rows after it:** GRIT4, the rest at the Flagon's door does not happen ("rest 0->0 card=false"), so the card of choices does not open, no perk is chosen, and GRIT5 to GRIT10 ask for perks he has not. It runs again on b11d5bbb, where the journeys answer the first line's card.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
