@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 10:20 UTC (running: 0101_093433_quests-after3_gt10 test_orientation_never_sticks, 0101_094651_sk-after-b_gt10 test_rumours_journey; 15 suites waiting)
+Heartbeat: 2027-01-01 10:34 UTC (running: 0101_093433_quests-after3_gt10 test_orientation_never_sticks, 0101_094651_sk-after-b_gt10 test_beast_alarm; 14 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
