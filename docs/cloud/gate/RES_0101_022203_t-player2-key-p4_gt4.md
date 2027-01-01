@@ -1,10 +1,13 @@
-# Result 0101_022203_t-player2-key-p4_gt4 (part, 02:57 UTC, 1 to come)
+# Result 0101_022203_t-player2-key-p4_gt4 (FINAL)
 - branch: claude/cloud-t-as-player-p4; run on eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 5
 
 test_key_as_told: first start stopped by me after two minutes for the trade window's list; no verdict of it, it starts again.
 
 **test_key_by_the_look on eb1142ca: 15 of 18, with 5 script errors, all from one start.** The suite takes two of the village who stand out of doors and can be spoken to (test_key_by_the_look.gd:322) and finds only one: `out[1]` is out of bounds, and KL2 planted, KL7 and KL3 then work without the second one (`_b` is null). KL8 and the rest are green. Mended by T in 8e61c48b: the suite goes on at 0101_025800_t-player3-look-p4, so the run as before is not needed.
+
+test_inn_purse: killed for memory once, no verdict; superseded by 0101_032502_t-player5-nights-p4, where another runner has it. test_key_as_told is green on eb1142ca.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -23,5 +26,3 @@ SCRIPT ERROR: Invalid assignment of property or key 'pos' with value of type 'Ve
 SCRIPT ERROR: Invalid assignment of property or key 'pos' with value of type 'Vector3' on a base object of type 'Nil'.
 SCRIPT ERROR: Invalid assignment of property or key 'pos' with value of type 'Vector3' on a base object of type 'Nil'.
 ```
-
-To come: test_inn_purse
