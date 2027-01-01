@@ -1,4 +1,4 @@
-# Result 0101_130849_worldgen-h2-p4_gt3 (part, 3 to come, 13:15 UTC, by GT3)
+# Result 0101_130849_worldgen-h2-p4_gt3 (part, 3 to come, 13:18 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try53-p4 @ 2d7792696; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_every_script_loads, test_home_place, test_look_map.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -9,6 +9,7 @@
 
 **GT3 has the whole of this list, on 2d7792696c, the voxel library built from this very sha.**
 **test_biome_looks RED in one line of 513:** `FAIL every border changes colour over >= 20 m ([11, 14, 19, 25, 26, 33, 34, 36, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])`
+Three of its 52 borders are too narrow: 11, 14 and 19 m.
 
 **Every line, whole, of the runs that have ended:**
 
