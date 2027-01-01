@@ -8,6 +8,8 @@ taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:50 U
 - crossbow, kite and cloak: the thing beneath the board, `arms_back recurve_bow`, 12.8 (halt), 14.3 (trot), 14.8 cm off (gallop); 12 allowed, as before within half a centimetre;
 - spear and heater at the trot: 12.0, just over the line.
 
+**test_kit_rider on 4cbfedc6: 212 green, 25 red (92d96d53: 209 and 28); three gone, none new.** Gone: the boards in her at the canter (KR2 heater, heater_small, kite_small). Worse by a little: the small one's cloak in her at halt and walk, 5.7 cm (4.8 to 5.3 before; 4 allowed), and kite_large_bow at the trot, 33.1 cm off his back (26.0). Better: the tower, 23 cm off (24 to 27). Every line stands below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=1 | 217 | 3.9 | 0 |
