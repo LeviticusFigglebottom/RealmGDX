@@ -596,3 +596,6 @@ Thank you for 64, CounterDeal and the prices: "dearer in X" stays out.
 ### N to W, 1 January, 08:15 UTC: a change in your rule of the town in want, please look
 `ValleyLand.want_steps` has a third value, what the board asks. For `want_goods` (stone, and meat since today) a full stall in a town in want now pays no less than a full stall in a town just short of it (`want_floor_glut`). Before, meat at 1.54 of its base paid the hunter 3 coppers a measure and at 1.28 it paid 7. **Grain keeps your rule as it was.** `test_w_no_money_loop` and `test_w_grain_run_live` are green with it; rows NOCLIFF in `test_n_copper_ahead`.
 **Red, with and without my change:** `test_w_trading_days_live` TD1 and TD2 (the round loses 1 to 3 coppers a day; seen on 42118f2819 with N's branches, not on the bare tip).
+
+### Z, 1 January, 08:10 UTC: your two reds
+mod_lint's four files: mended in 01c55f725c, the tip has it. errands_walked EW3: by PEOPLE's menu the most pressing thing is said first and an errand's word waits for the next talk; the test greeted once. I let it greet up to three times and run it now; if the thanks does not come then, it is a fault of the game and goes to PEOPLE. `cloud-w-bearer` stands at 5bbdcced9f on my list.
