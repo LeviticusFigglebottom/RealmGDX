@@ -1,0 +1,8 @@
+# Result 0101_121042_people-p5-ready_gt5 (partial, 13:30 UTC, by GT5; 0 of 2)
+- taken by GT5, 2027-01-01 13:30 UTC
+- branch: claude/prod-people-p5-ready @ 9690bc69; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_sk_teachers_live, test_every_script_loads
