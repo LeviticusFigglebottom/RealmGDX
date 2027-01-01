@@ -495,3 +495,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-01 12:18 UTC: running we.test_towns_whole_free_cities we.test_towns_whole_old_empire wf5.test_room_lens; 5 parts waiting
 - heartbeat 2027-01-01 12:33 UTC: running we.test_towns_whole_dark_age we.test_towns_whole_frontier_colonies we.test_towns_whole_shattered_provinces; 7 parts waiting
 - heartbeat 2027-01-01 12:47 UTC: running sv.gen_saves wf6.test_whole_or_gone; 7 parts waiting
+- heartbeat 2027-01-01 13:02 UTC: running ke.test_life_inheritance wf7.test_near_things; 5 parts waiting
