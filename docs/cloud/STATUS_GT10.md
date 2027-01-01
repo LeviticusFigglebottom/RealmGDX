@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 13:37 UTC (running: 0101_125902_interface-map1-p4_gt10 test_map_quarters, 0101_125902_interface-map1-p4_gt10 test_map_country; 9 suites waiting)
+Heartbeat: 2027-01-01 13:46 UTC (running: 0101_121433_worldgen-e3-p4_gt10 test_region_places, 0101_130144_interface-pr1-p4_gt10 test_sk_sheet_live; 1 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
