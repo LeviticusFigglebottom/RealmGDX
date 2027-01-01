@@ -1,6 +1,6 @@
-# Result 0101_013204_t-player-nights-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_013204_t-player-nights-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_n_evening_e2e, test_sit_in_inns, test_n_tavern_e2e, test_n_family_e2e, 02:05 UTC. **What is not named here is free.**
 
@@ -17,6 +17,7 @@ test_sit_in_inns: green on eb1142ca.
 | test_sit_in_inns | eb1142ca | pass | 325 | 5.5 | 0 |
 | test_n_tavern_e2e [--fixed-fps 60] | eb1142ca | **FAIL** rc=4 | 157 | 5.1 | 0 |
 | test_n_tavern_e2e (as_before) [--fixed-fps 60] | eb1142ca | **FAIL** rc=4 | 161 | 4.9 | 0 |
+| test_n_tavern_e2e_gt6copy (probe) [--fixed-fps 60] | eb1142ca | **FAIL** rc=4 | 167 | 5.1 | 0 |
 
 **test_n_tavern_e2e [--fixed-fps 60]** @ eb1142ca (rc=4, 157 s)
 ```
@@ -32,4 +33,21 @@ test_sit_in_inns: green on eb1142ca.
   [FAIL] TV05 :: the guard minds the mockery and likes the praise; the folk laugh -- { "praise": { "sung": true, "guard": 30, "folk": 20, "ng": 1, "nf": 4, "heard": true }, "mock": { "sung": false, "guard": 0, "folk": 0, "ng": 1, "nf": 7, "heard": true } }
   [FAIL] TV04 :: F5 and F9: the shut table and the songs are remembered -- 36200 ["praise"]
   [FAIL] TV04 :: some days later the table is open to him again
+```
+
+**test_n_tavern_e2e_gt6copy (probe) [--fixed-fps 60]** @ eb1142ca (rc=4, 167 s)
+```
+  [FAIL] TV05 :: the crowd hears which it is -- ["You clear your throat; 11 folk drift over to hear.", "You strike up \"Long Live Cedric of Selibrook\", and everybody goes quiet for the first verse.", "You give his name its full weight, and a pike butt beats the time.", "You end on a merry one, and the hat goes round."]
+  [FAIL] TV05 :: the guard minds the mockery and likes the praise; the folk laugh -- { "praise": { "sung": true, "guard": 30, "folk": 20, "ng": 1, "nf": 4, "heard": true }, "mock": { "sung": false, "guard": 0, "folk": 0, "ng": 1, "nf": 7, "heard": true } }
+  [FAIL] TV04 :: F5 and F9: the shut table and the songs are remembered -- 36200 ["praise"]
+  [FAIL] TV04 :: some days later the table is open to him again
+```
+
+test_n_tavern_e2e_gt6copy (probe) [--fixed-fps 60] @ eb1142ca, lines asked for:
+```
+PROBE sing praise: act:ballad true, hour 19.00, rows [{ "id": "song:old", "text": "Sing \"The Miller\'s Three Daughters\"", "hint": "An old one. Nobody minds it.", "enabled": true }, { "id": "song:praise", "text": "Sing \"Long Live Cedric of Selibrook\"", "hint": "The guard will like it", "enabled": true }, { "id": "song:town", "text": "Sing \"The Good Harvest\"", "hint": "It is their own trouble you sing", "enabled": true }, { "id": "songs_back", "text": "Something else", "hint": "", "enabled": true }], toast A hand comes down on your wrist. The 5 copper are gone, and the table is shut to you for 4 days.
+PROBE sing praise: playing false, hour 20.07, last_set { "lines": ["You clear your throat; 11 folk drift over to hear.", "You strike up \"Long Live Cedric of Selibrook\", and everybody goes quiet for the first verse.", "You give his name its full weight, and a pike butt beats the time.", "You end on a merry one, and the hat goes round."], "result": { "ok": true, "performance": { "day": 36196, "act_kind": "ballad", "act_name": "Chronicle Ballad", "venue_kind": "tavern", "quality": 0.78, "tips_cp": 8, "renown_gain": 5, "sound_cue": "ui_level_unlock", "coin_after_cp": 1656, "renown_after": 15 }, "crowd": 15, "line": "An hour on the barrel: 8 copper in tips from a crowd of 15. They ask you for it again.", "band": "perform_poor" } }
+PROBE sing mock: not at the stage; hour 19.00 modal true
+PROBE sing own: act:ballad true, hour 18.50, rows [{ "id": "song:old", "text": "Sing \"The Miller\'s Three Daughters\"", "hint": "An old one. Nobody minds it.", "enabled": true }, { "id": "song:praise", "text": "Sing \"Long Live Cedric of Selibrook\"", "hint": "The guard will like it", "enabled": true }, { "id": "song:own", "text": "Sing \"The Fall of Gorm Ironhand\"", "hint": "Word of it will go round. Who dislikes you will like you less.", "enabled": true }, { "id": "songs_back", "text": "Something else", "hint": "", "enabled": true }], toast An hour on the barrel: 8 copper in tips from a crowd of 15. They ask you for it again.
+PROBE sing own: playing false, hour 19.57, last_set { "lines": ["You clear your throat; 14 folk drift over to hear.", "You strike up \"The Fall of Gorm Ironhand\", and everybody goes quiet for the first verse.", "You come to the part where it might have gone ill, and let them wait for it.", "You end on a merry one, and the hat goes round."], "result": { "ok": true, "performance": { "day": 36200, "act_kind": "ballad", "act_name": "Chronicle Ballad", "venue_kind": "tavern", "quality": 0.86, "tips_cp": 8, "renown_gain": 6, "sound_cue": "ui_level_unlock", "coin_after_cp": 1616, "renown_after": 21 }, "crowd": 14, "line": "An hour on the barrel: 8 copper in tips from a crowd of 14. There is some clapping, and more muttering.", "band": "perform_fair" } }
 ```
