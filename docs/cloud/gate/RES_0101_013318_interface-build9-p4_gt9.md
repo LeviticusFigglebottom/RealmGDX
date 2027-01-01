@@ -2,6 +2,8 @@
 - branch: claude/prod-interface-build @ 5ee154bc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+By the lead's order of 02:39 UTC, taken over because they had not begun: test_mouse_every_page from GT4, test_map_country from GT3. Please begin with your others.
+
 **Taken by GT9, 02:39 UTC: test_mouse_every_page, test_map_country.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
