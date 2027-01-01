@@ -14,6 +14,11 @@ const _ThemeData = preload("res://themes/theme_data.gd")
 static var twin_town: PackedStringArray = []
 
 
+## Generated towns that bear the name of a hand-written place (ValleyNames.place_apart): {name: what it is told as}. From the country
+## number 5 on; empty before, for those journeys have told them by that name all along.
+static var far_towns: Dictionary = {}
+
+
 ## The upland town, told by the name its village goes by (ValleyMap.UPLAND_NAME): [the Chronicle's name, ours], or empty.
 static var upland_town: PackedStringArray = []
 
@@ -23,6 +28,9 @@ static func tell_twin(raw_in: String) -> String:
 	var raw := raw_in
 	if upland_town.size() == 2 and upland_town[0] != upland_town[1] and raw.contains(upland_town[0]):
 		raw = raw.replace(upland_town[0], upland_town[1])
+	for far: String in far_towns:
+		if raw.contains(far) and not raw.contains(String(far_towns[far])):
+			raw = raw.replace(far, String(far_towns[far]))
 	if twin_town.size() < 2 or not raw.contains(twin_town[0]) or raw.contains(twin_town[1]):
 		return raw
 	return raw.replace(twin_town[0], twin_town[1])

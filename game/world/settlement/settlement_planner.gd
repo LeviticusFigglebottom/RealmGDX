@@ -1387,6 +1387,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		if not (o.get("town_edge", {}) as Dictionary).is_empty():
 			rec["town_edge"] = o["town_edge"]
 		rec["town_gardens"] = o["gardens"]
+		if not (o["yard"] as Dictionary).is_empty():
+			rec["yard"] = o["yard"]                           # where its watch drills: {type, pos, rot, dir, free_m}
 	var arr := arrival
 	if not plan.is_empty():
 		rec["plan"] = {"kind_id": String(plan.get("kind_id", "")), "tier_name": String(plan.get("tier_name", "")),

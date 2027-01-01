@@ -13,6 +13,7 @@ extends RefCounted
 ## same rule the journey is begun with, the country's by its plan. The plan takes seconds, so the page asks with `wait` false: it is made
 ## in the background, `arrived` says when, and until then nothing is said of those places.
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 signal arrived                         # the plan asked for with `wait` false is made
 
@@ -107,7 +108,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
 			var line := String(c.get("line", "%s"))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
-			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
+			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": ValleyNames.place_apart(String((by_id[sid] as Dictionary).get("name", ""))) if RegionSwitch.for_new() >= RegionSwitch.TOWNED else String((by_id[sid] as Dictionary).get("name", "")),
 				"kind": kind, "line": line,
 				"arrive": String(c.get("arrive", "")), "picture": "", "sights": [], "biome": biome})
 	_key = key if known else ""
