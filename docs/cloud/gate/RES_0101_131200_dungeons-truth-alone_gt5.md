@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_every_script_loads, test_db_judge, test_db_judge_live, test_site_presets
+
+## Notes
+- test_site_made: not run: green on 46bb3ddb1, nothing that reaches it changed. test_site_composer: not run: green on 46bb3ddb1, nothing that reaches it changed. test_site_way_out: not run: green on 46bb3ddb1, nothing that reaches it changed. 
