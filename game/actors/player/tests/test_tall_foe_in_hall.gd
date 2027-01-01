@@ -104,6 +104,10 @@ func _run() -> void:
 		var run := 0
 		var longest := 0
 		var what := ""
+		var began := -1
+		var piv_was := 0.0
+		var before_at := at
+		var had := ""
 		var most := 0.0
 		var where := ""
 		for i in 1500:
@@ -120,6 +124,36 @@ func _run() -> void:
 			var out := _outside(pc, 2.5)
 			run = run + 1 if not out.is_empty() else 0
 			bad += int(not out.is_empty())
+			if pc._tp_pivot_pos.y < piv_was - 0.25:
+				var space := pc.actor.get_world_3d().direct_space_state
+				var anchor := here + Vector3(0.0, minf(pc._tp_pivot_h_cur, 1.0), 0.0)
+				var q := PhysicsShapeQueryParameters3D.new()
+				var ball := SphereShape3D.new()
+				ball.radius = 0.2
+				q.shape = ball
+				q.collision_mask = 1
+				q.exclude = [pc.actor.get_rid()]
+				var said := "tick %d piv %.2f -> %.2f h_cur %.2f" % [i, piv_was, pc._tp_pivot_pos.y, pc._tp_pivot_h_cur]
+				for off: Vector3 in [Vector3.ZERO, Vector3(0.001, 0, 0), Vector3(0, 0, 0.001), Vector3(0, 0.01, 0), Vector3(0.03, 0, 0.03)]:
+					q.transform = Transform3D(Basis.IDENTITY, anchor)
+					q.motion = Vector3(before_at.x, here.y + 2.97, before_at.z) + off - anchor
+					var r := space.cast_motion(q)
+					q.transform = Transform3D(Basis.IDENTITY, anchor + q.motion * float(r[1]))
+					var met := space.intersect_shape(q, 4)
+					said += " | off %s frac %.4f/%.4f meets %d %s" % [off, r[0], r[1], met.size(), ",".join(met.map(func(m: Dictionary) -> String: return str((m.collider as Node).name) + str((m.collider as Node3D).global_position.snappedf(0.1))))]
+				q.transform = Transform3D(Basis.IDENTITY, anchor)
+				var at_start := space.intersect_shape(q, 4)
+				said += " | at the start %d %s; profile %s, head_hid %s" % [at_start.size(), ",".join(at_start.map(func(m: Dictionary) -> String: return str((m.collider as Node).name))), pc.tp_profile, pc._tp_head_hidden]
+				print("  [FAIL] LEASH " + said)
+			piv_was = pc._tp_pivot_pos.y
+			before_at = pc._tp_pivot_pos
+			if not out.is_empty():
+				had += "%s%s" % [" " if had != "" else "", ",".join(out.keys())]
+				began = i if began < 0 else began
+			elif began >= 0:
+				print("  [FAIL] TFS %s :: tick %d to %d; %s; he at %s, the foe %.1f m off, arm %.2f, tight %s, fade %.2f" % [name, began, i - 1, had.left(260), (here - at).snappedf(0.1), (foe - here).length(), pc.cam_hit_distance, pc.lock_tight, pc.actor.rig.fade])
+				began = -1
+				had = ""
 			if run > longest:
 				longest = run
 				what = str(out)
