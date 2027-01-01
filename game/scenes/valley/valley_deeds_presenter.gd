@@ -613,9 +613,8 @@ func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictiona
 		var bargain := ""
 		var more: Array = []
 		for c: Dictionary in choices:
-			if String(c["id"]) in ["haggle", "steal", "wares"] and bool(c.get("enabled", true)):
+			if String(c["id"]) in ["haggle", "steal"] and bool(c.get("enabled", true)):
 				more.append({"id": c["id"], "text": ScreenWords.w("items.stall." + String(c["id"])), "deal": String(c["id"]) == "haggle"})
-		more.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) > String(b["id"]))      # the wares first, stealing after them
 		if not words.is_empty():
 			more.append({"id": "rest", "rows": words, "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
 		for c: Dictionary in choices:            # they have settled their price for today: that is what he says
@@ -970,22 +969,16 @@ static func steal_question(valley: LivingValley, eyes: ValleyDeedsPresenter, nam
 ## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
 func open_counter(keeper: int, good: StringName, mine := false, word := "", others: Array = []) -> ExchangeWindow:
 	var most := func(g: StringName) -> int:
-		var f: Dictionary = HungryNight.doc().get("food", {})
-		if not String(g) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(_session())).is_empty() \
-				or int((_session().surfaces.market.price_mult_bp as Dictionary).get(g, 0)) < int(f.get("dear_at_bp", 15000)):
-			return StallTrade.MOST
-		var had: Dictionary = _session().journey.get("food_had", {}) if _session().journey.get("food_had") is Dictionary else {}
-		return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(g), 0)) if int(had.get("day", -1)) == _today() else 0))
-	var sold := func(g: StringName, n: int) -> void:
-		for i in n:
-			_count_food(g)
-		_deeds().reconcile_purse(player_slot)
-	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most, sold)
+		var fed := HungryNight.food_left(_session(), g)
+		return fed if fed >= 0 else StallTrade.MOST
+	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most)
 	shop.set(&"says", word)
 	shop.set(&"why_none", func(g: StringName) -> String:
 		return HungryNight._w("spoken_for") if int(_session().surfaces.market.stock.get(g, 0)) > 0 else String(stall_cfg().get("grain_out", "")))
 	shop.call(&"_lay_out")
 	shop.set(&"others", others)
+	shop.call(&"beside", ItemTrade.open(_session(), player_slot, "market", 0, String((_deeds().store.extra.get(keeper, {}) as Dictionary).get("key", str(keeper))),
+		_lies_at(shut_stall_near(_player_pos())), _deeds().store.first_name(keeper)))
 	if stall_straight:                  # the map and the book lie with the goods
 		shop.set(&"papers", ValleyRumours.stall_papers.bind(valley))
 		shop.set(&"buy_paper", func(id: String) -> String: return ValleyRumours.stall_buy(valley, id))

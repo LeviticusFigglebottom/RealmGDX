@@ -12,6 +12,7 @@ extends SceneTree
 ##   SW11 whole in the smallest window, with the largest letters too
 ##   SW12 a press on Steal takes nothing: it says who sees him and what it may cost, leaving is the first choice; the second press does it
 ##   SW13 what is sold out keeps its line and says so; it cannot be laid on the counter
+##   SW15 his other wares lie on the same counter; a thing of his pays for grain in one deal, each out of its own purse; refused, nothing has moved
 ##   SW14 three stalls, three counters: every ware of the market at exactly one of them, each with its own memory and purse; an old journey's things are not lost
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
@@ -22,7 +23,7 @@ const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 
 class FlatStall extends "res://items/stall_trade.gd":
-	func offer(_give: Array[int], take: Array[ItemModel]) -> Dictionary:
+	func offer(_give: Array[int], take: Array[ItemModel], _beside := 0) -> Dictionary:
 		return {"cost_cp": take.size() * ask(take[0])}
 
 
@@ -165,7 +166,7 @@ func _go() -> void:
 	h.ok(z[0] == a[0] - cost and not n.shop.stock.any(func(i: ItemModel) -> bool: return i.base_id == "paper.rumours:map"), "SW9 bought once for %d, and it is gone from the counter: %s -> %s" % [cost, a, z])
 	h.ok(not n._find.is_visible_in_tree() and not n._sort_btn.is_visible_in_tree(), "SW10 no search and no order over %d lines" % n._lines)
 	h.ok(n.win.subtitle_label.text.length() > 4 and n.win.subtitle_label.is_visible_in_tree(), "SW10 his word on top: %s" % n.win.subtitle_label.text)
-	var named: Array = ["haggle", "steal", "wares"].map(func(i: String) -> String: return (n.find_child("Also_" + i, true, false) as Button).text if n.find_child("Also_" + i, true, false) != null else "")
+	var named: Array = ["haggle", "steal"].map(func(i: String) -> String: return (n.find_child("Also_" + i, true, false) as Button).text if n.find_child("Also_" + i, true, false) != null else "")
 	h.ok(not "" in named, "SW8 what else can be done has its name on a button: %s" % [named])
 	var why2: String = await Mouse.click(h.vp, n.find_child("Also_haggle", true, false) as Button, false)
 	await h.settle(4)
@@ -225,6 +226,7 @@ func _go() -> void:
 	await h.settle(4)
 	h.ok(v.session.deeds.log.size() == deeds0 + 1, "SW12 the second press does it")
 	dp.close_card()
+	await _goods_for_things(dp, keeper)
 	_three_stalls()
 	quit(await h.finish("test_stall_window"))
 
@@ -260,3 +262,39 @@ func _three_stalls() -> void:
 	var it := b.thing(again)
 	var got := b.sell(again)
 	h.ok(bool(got["ok"]) and b.bought_alike(it) == 1 and (stalls[2] as ItemTrade).bought_alike(it) == 0 and (stalls[2] as ItemTrade).paid_today() == 0, "SW14 what he sells to one, the next keeper knows nothing of: %s" % [got])
+
+
+func _goods_for_things(dp: ValleyDeedsPresenter, keeper: int) -> void:
+	var slot := v.local_slot
+	dp.close_card()
+	dp.open_stall(keeper)
+	await h.settle(6)
+	var n: ExchangeWindow = v.valley_gear._exchange
+	var shop: ItemTrade = n.shop
+	h.ok(shop.stock.any(func(i: ItemModel) -> bool: return i.base_id.begins_with("good.")) and shop.stock.any(func(i: ItemModel) -> bool: return not i.base_id.begins_with("good.") and not i.base_id.begins_with("paper.")), "SW15 raw goods and his other wares on one counter: %d lines" % n._lines)
+	var knife := ItemSources.make_all([{"base": "wpn.short.dagger", "opts": {}, "salt": 0}], shop.ledger().data, GearMaker.context(v.session, 7))[0] as ItemModel
+	var iid := int(PlayerGear.of(v.session, slot).take_new(knife, false).get("item_id", 0))
+	_sf().credit_coin(slot, -_sf().coin_of(slot))
+	v.session.purse.reconcile(slot)
+	n.refresh()
+	await h.settle(3)
+	var grain: Array = n._their_rows.filter(func(p: Dictionary) -> bool: return String((p["items"][0] as ItemModel).base_id) == "good.grain")
+	var mine: Array = n._my_rows.filter(func(p: Dictionary) -> bool: return (p["items"][0] as ItemModel).item_id == iid)
+	if grain.is_empty() or mine.is_empty():
+		h.ok(false, "SW15 the grain and the dagger are both to be seen")
+		return
+	n.lay(String(grain[0]["key"]), 2)
+	var a := _all(&"grain")
+	var no := shop.offer(n.give, n.take)
+	h.ok(not bool(no["ok"]) and not bool(shop.deal(n.give.duplicate(), n.take.duplicate())["ok"]) and _all(&"grain") == a, "SW15 no coin and nothing of his: refused, and nothing has moved (%s)" % no["error"])
+	n.lay(String(mine[0]["key"]))
+	await h.settle(3)
+	var r := shop.offer(n.give, n.take)
+	var purse0 := (shop.get(&"boards") as ItemTrade).left_today()
+	var why: String = await Mouse.click(h.vp, _act(n), false)
+	await h.settle(4)
+	var z := _all(&"grain")
+	h.ok(bool(r["ok"]) and why == "" and z[1] == a[1] + 2 and z[0] == a[0] + int(r["net_cp"]) and shop.ledger().get_item(slot, iid) == null, "SW15 a dagger for two measures of grain, and the rest in coin: %s -> %s (%s %s)" % [a, z, r, why])
+	h.ok((shop.get(&"boards") as ItemTrade).left_today() < purse0, "SW15 the dagger came out of his own purse, not the market's")
+	n.close()
+	await h.settle(3)

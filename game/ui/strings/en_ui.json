@@ -9631,6 +9631,7 @@
     "items.stall.says": "What you see is what I have.",
     "items.stall.steal_title": "Steal from {name}?",
     "items.stall.steal_costs": "If the watch hears of it, they ask at least {money} and take back what you lifted.",
+    "items.stall.purses": "Has {goods} for goods, {things} for your things",
     "items.stall.let_be": "Leave it",
     "items.stall.talk": "Talk",
     "items.stall.none_today": "none today",

@@ -1,11 +1,13 @@
 extends ItemTrade
 ## The counter of a stall: raw goods by the measure, bought and sold at the market's own prices (ValleySurfaces: buy_price_for, sell_price_for)
 ## and through the market's own purse (submit). The window shows them as it shows things; here each measure has a stand-in of its own, which
-## never enters the ledger and is never saved. Only goods lie on this counter for now: goods against things are two purses (W's word first).
+## never enters the ledger and is never saved. With `boards` the same keeper's other wares lie there too (ItemTrade, a purse of its own), and his
+## things may go against goods: one deal over both purses, all of it or none (CounterDeal).
 
 const PREFIX := "good."
 const MOST := 60                      # so many measures of one good lie ready; he comes back for more
 
+var boards: ItemTrade = null          # his other wares, on the same counter (beside)
 var lays: Array = []                  # the goods this stall lays out
 var market_id: StringName = &""       # "" the home market, else a place's own
 var notes := {}                       # good -> a word about it here today
@@ -18,13 +20,12 @@ var why_none: Callable = Callable()   # (good) -> String: why none of it is to b
 var _gone := {}                       # stand-in -> that sentence: the line stays, and says it
 var buy_paper: Callable = Callable()  # (id) -> String: he has paid for it and has it; the seller's words
 var most_of: Callable = Callable()    # (good) -> int: how many measures of it he lets go today, where food is short; unset: all he has
-var sold: Callable = Callable()       # (good, n): told after each purchase
 var traded: Callable = Callable()     # (op, good, n): told after each deal, buying and selling
 var _mine := {}                       # stand-in id (below zero) -> ItemModel
 var _next := -1
 
 
-static func at(p_session: ValleySession, p_slot: int, goods: Array, p_seller := "", p_most_of := Callable(), p_sold := Callable(), p_market := &"") -> ItemTrade:
+static func at(p_session: ValleySession, p_slot: int, goods: Array, p_seller := "", p_most_of := Callable(), p_market := &"") -> ItemTrade:
 	var t: ItemTrade = new()
 	t.session = p_session
 	t.slot = p_slot
@@ -34,9 +35,14 @@ static func at(p_session: ValleySession, p_slot: int, goods: Array, p_seller := 
 	t.set(&"lays", goods.duplicate())
 	t.set(&"seller", p_seller)
 	t.set(&"most_of", p_most_of)
-	t.set(&"sold", p_sold)
 	t._lay_out()
 	return t
+
+
+## The same keeper's other wares come onto this counter.
+func beside(p_boards: ItemTrade) -> void:
+	boards = p_boards
+	_lay_out()
 
 
 static func good_of(it: ItemModel) -> StringName:
@@ -89,6 +95,8 @@ func _lay_out() -> void:
 			_tags[it] = {"good": g}
 	for row: Dictionary in (papers.call() if papers.is_valid() else []):
 		stock.append(_paper(row))
+	if boards != null:
+		stock.append_array(boards.stock)
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		for i in mini(MOST, sf.goods_of(slot, g)):
 			var it := _stand_in(g)
@@ -108,7 +116,9 @@ func one_at_a_time() -> bool:
 	return true
 
 
-func kilos(_it: ItemModel) -> float:
+func kilos(it: ItemModel) -> float:
+	if _is_thing(it):
+		return boards.kilos(it)
 	return 0.0                        # goods are carried by the measure and are no part of what the pack weighs
 
 
@@ -121,22 +131,31 @@ func also() -> Array:
 
 
 func thing(iid: int) -> ItemModel:
-	return _mine.get(iid)
+	return boards.thing(iid) if iid >= 0 and boards != null else _mine.get(iid)
+
+
+## One of his other wares, or of the player's own things: not raw goods, not a paper.
+func _is_thing(it: ItemModel) -> bool:
+	return boards != null and it != null and good_of(it) == &"" and not it.base_id.begins_with("paper.")
 
 
 func my_piles() -> Array:
 	var by := {}
 	for it: ItemModel in _mine.values():
 		(by.get_or_add(it.base_id, []) as Array).append(it)
-	return by.values()
+	return by.values() + (boards.my_piles() if boards != null else [])
 
 
 func pile_key(it: ItemModel) -> String:
+	if _is_thing(it):
+		return boards.pile_key(it)
 	return it.base_id
 
 
 ## What the next measure costs when `laid` of it lie on the counter already: each one moves the price a little.
 func ask_next(it: ItemModel, laid := 0) -> int:
+	if _is_thing(it):
+		return boards.ask_next(it, laid)
 	if good_of(it) == &"":
 		return paper_cp(it)
 	return session.surfaces.buy_price_for(slot, good_of(it), market_id, laid)
@@ -147,10 +166,14 @@ func ask(it: ItemModel) -> int:
 
 
 func pays(it: ItemModel, more := 0) -> int:
+	if _is_thing(it):
+		return boards.pays(it, more)
 	return session.surfaces.sell_price_for(slot, good_of(it), market_id, more)
 
 
-func refuses(_it: ItemModel, _barter := false) -> String:
+func refuses(it: ItemModel, barter := false) -> String:
+	if _is_thing(it):
+		return boards.refuses(it, barter)
 	return session.surfaces.closed_reason(market_id)
 
 
@@ -161,11 +184,22 @@ func withheld(it: ItemModel) -> String:
 func refuses_short(it: ItemModel, barter := false) -> String:
 	if _gone.has(it):
 		return ScreenWords.w("items.stall.none_today")
+	if _is_thing(it):
+		return boards.refuses_short(it, barter)
 	return ScreenWords.w("items.trade_window.no.shut") if refuses(it, barter) != "" else ""
 
 
-func was_mine(_it: ItemModel) -> bool:
-	return false
+func was_mine(it: ItemModel) -> bool:
+	return _is_thing(it) and boards.was_mine(it)
+
+
+## What he can still lay out for `it` today: goods come out of the market's purse, things out of his own.
+func left_for(it: ItemModel) -> int:
+	return boards.left_today() if _is_thing(it) else left_today()
+
+
+func purses() -> String:
+	return ScreenWords.w("items.stall.purses", {"goods": VoiceWords.money(left_today()), "things": VoiceWords.money(boards.left_today())}) if boards != null else super()
 
 
 func left_today() -> int:
@@ -173,10 +207,14 @@ func left_today() -> int:
 
 
 func past_purse(it: ItemModel) -> bool:
+	if _is_thing(it):
+		return boards.past_purse(it)
 	return refuses(it, true) == "" and pays(it) > left_today()
 
 
 func why(it: ItemModel, _is_mine: bool) -> String:
+	if _is_thing(it):
+		return boards.why(it, _is_mine)
 	if good_of(it) == &"":
 		return ""
 	var bp := int((_market().price_mult_bp as Dictionary).get(good_of(it), 10000))
@@ -193,69 +231,65 @@ static func _count(things: Array) -> Dictionary:
 	return n
 
 
-func offer(give: Array[int], take: Array[ItemModel]) -> Dictionary:
-	var sf := session.surfaces
+## What lies on the counter, sorted for the two purses: {give, take: things; sell, buy: {good: n}; papers, papers_cp}.
+func _sorted(give: Array[int], take: Array[ItemModel]) -> Dictionary:
+	var g: Array[int] = []
+	var t: Array[ItemModel] = []
+	var out := {"papers": [], "papers_cp": 0}
+	g.assign(give.filter(func(i: int) -> bool: return i >= 0))
+	for it: ItemModel in take:
+		if _is_thing(it):
+			t.append(it)
+		elif good_of(it) == &"":
+			out["papers"].append(it)
+			out["papers_cp"] += paper_cp(it)
+	out.merge({"give": g, "take": t, "sell": _count(give.filter(func(i: int) -> bool: return i < 0).map(func(i: int) -> ItemModel: return _mine[i])), "buy": _count(take)})
+	return out
+
+
+func offer(give: Array[int], take: Array[ItemModel], _beside := 0) -> Dictionary:
 	if give.any(func(i: int) -> bool: return thing(i) == null):
 		return {"ok": false, "error": ScreenWords.w("items.stall.not_yours")}
 	for it: ItemModel in take:
 		if _gone.has(it):
 			return {"ok": false, "error": String(_gone[it])}
-	var out := _count(give.map(func(i: int) -> ItemModel: return thing(i)))
-	var got_n := _count(take)
-	var no := sf.closed_reason(market_id)
-	var got := 0
-	for g: StringName in out:
-		got += sf.trade_total(slot, &"sell", g, int(out[g]), market_id)
-		if sf.goods_of(slot, g) < int(out[g]):
-			return {"ok": false, "error": ScreenWords.w("items.stall.not_yours")}
-		if got_n.has(g) and no == "":
-			no = ScreenWords.w("items.stall.both_ways", {"good": ValleySurfaces.display_name(g).to_lower()})
-	var cost := 0
-	for g: StringName in got_n:
-		cost += sf.trade_total(slot, &"buy", g, int(got_n[g]), market_id)
-		if _ready_of(g) < int(got_n[g]):
+		if not it in stock:
 			return {"ok": false, "error": ScreenWords.w("items.stall.gone")}
-	for it: ItemModel in take:
-		if good_of(it) == &"":
-			cost += paper_cp(it)
-			if not it in stock:
-				return {"ok": false, "error": ScreenWords.w("items.stall.gone")}
-	var purse := session.purse.reconcile(slot)
-	if no == "" and purse + got - cost < 0:
-		no = ScreenWords.w("items.stall.short", {"money": VoiceWords.money(cost - got - purse)})
-	if no == "" and got > left_today():
-		no = ScreenWords.w("items.stall.thin", {"money": VoiceWords.money(left_today())})
-	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": got - cost, "out_cp": maxi(0, got - cost), "error": no}
+	var on := _sorted(give, take)
+	var r := CounterDeal.at(session, slot, boards, market_id).offer(on["give"], on["take"], on["sell"], on["buy"])
+	var papers_cp := int(on["papers_cp"])
+	if papers_cp > 0:
+		var only: bool = (on["papers"] as Array).size() == give.size() + take.size()
+		var short := papers_cp - int(r.get("net_cp", 0)) - session.purse.reconcile(slot)
+		r["cost_cp"] = int(r.get("cost_cp", 0)) + papers_cp
+		r["net_cp"] = int(r.get("net_cp", 0)) - papers_cp
+		r["ok"] = only or bool(r["ok"])
+		if short > 0 and String(r.get("error", "")) == "":
+			r["ok"] = false
+			r["error"] = ScreenWords.w("items.stall.short", {"money": VoiceWords.money(short)})
+	return r
 
 
-## Everything on the counter changes hands in one turn of the command bus: what he sells first, so that its coin pays for what he takes.
+## Everything on the counter changes hands in one turn, or nothing does.
 func deal(give: Array[int], take: Array[ItemModel]) -> Dictionary:
 	var r := offer(give, take)
 	if not bool(r["ok"]):
 		return r
 	var sf := session.surfaces
-	var c0 := sf.coin_of(slot)
-	for row: Array in [[&"sell", _count(give.map(func(i: int) -> ItemModel: return thing(i)))], [&"buy", _count(take)]]:
-		for g: StringName in row[1]:
-			var order := {source = &"market", good = g, qty = int(row[1][g])}
-			if market_id != &"":
-				order["market"] = market_id
-			sf.submit(slot, row[0], order)
-	sf.flush()
-	for it: ItemModel in take:
-		if good_of(it) == &"" and buy_paper.is_valid():
+	var c0 := session.purse.reconcile(slot)
+	var on := _sorted(give, take)
+	if (on["papers"] as Array).size() < give.size() + take.size():
+		var d := CounterDeal.at(session, slot, boards, market_id).strike(on["give"], on["take"], on["sell"], on["buy"])
+		if not bool(d["ok"]):
+			return d
+	for it: ItemModel in on["papers"]:
+		if buy_paper.is_valid():
 			r["said"] = String(buy_paper.call(it.base_id.trim_prefix("paper.")))
 	session.purse.reconcile(slot)
 	r["net_cp"] = sf.coin_of(slot) - c0
-	r["ok"] = int(r["net_cp"]) == int(r["get_cp"]) - int(r["cost_cp"])
-	if not bool(r["ok"]):
-		r["error"] = ScreenWords.w("items.stall.gone")
-	elif sold.is_valid():
-		for g: StringName in _count(take):
-			sold.call(g, int(_count(take)[g]))
-	if bool(r["ok"]) and traded.is_valid():
-		for row: Array in [["sell", _count(give.map(func(i: int) -> ItemModel: return thing(i)))], ["buy", _count(take)]]:
-			for g: StringName in row[1]:
-				traded.call(String(row[0]), g, int(row[1][g]))
+	if traded.is_valid():
+		for side: Array in [["sell", on["sell"]], ["buy", on["buy"]]]:
+			for g: StringName in side[1]:
+				traded.call(String(side[0]), g, int(side[1][g]))
 	_lay_out()
 	return r

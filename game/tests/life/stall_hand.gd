@@ -27,6 +27,8 @@ static func _id_of(it: ItemModel, mine: bool, home: bool) -> String:
 	var base := String(it.base_id)
 	if base.begins_with("paper."):
 		return base.trim_prefix("paper.")
+	if not base.begins_with("good."):
+		return ""                         # his other wares and the player's things: the window's own rows, read there
 	var g := base.trim_prefix("good.")
 	return "sell:" + g if mine else ("buy_grain" if g == "grain" and home else "buy:" + g)
 
@@ -44,6 +46,8 @@ static func spec(v: LivingValley) -> Dictionary:
 		for p: Dictionary in w.get(&"_my_rows") if mine else w.get(&"_their_rows"):
 			var it: ItemModel = p["items"][0]
 			var id := _id_of(it, mine, home)
+			if id == "":
+				continue
 			var give: Array[int] = []
 			var take: Array[ItemModel] = []
 			if mine:
@@ -62,6 +66,7 @@ static func spec(v: LivingValley) -> Dictionary:
 			rows.append_array(e.get("rows", []))
 		else:
 			rows.append({"id": String(e["id"]), "text": String(e["text"]), "enabled": true, "hint": ""})
+	rows.append({"id": "wares", "text": "", "enabled": true, "hint": ""})      # they lie on the same counter
 	if not rows.any(func(r: Dictionary) -> bool: return String(r["id"]) == "haggle"):      # settled for today: no button, and he says so on top
 		rows.append({"id": "haggle", "text": "", "enabled": false, "hint": said})
 	return {"title": String(shop.heading()["title"]), "body": said, "choices": rows, "facts": []}
@@ -93,6 +98,8 @@ static func _card_press(v: LivingValley, id: String) -> bool:
 ## False when there is no such thing, or it is shut.
 static func press(v: LivingValley, id: String) -> bool:
 	var w := window(v)
+	if w != null and id == "wares":
+		return true
 	if w != null and id == "leave":
 		w.close()
 		return true

@@ -619,7 +619,7 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
 	var said := ValleyDeedsPresenter.first_word(keeper, line)
 	var others: Array = []
-	for id: String in ["wares", "talk", "steal", "haggle"]:
+	for id: String in ["talk", "steal", "haggle"]:
 		for c: Dictionary in rows:
 			if String(c["id"]) != id:
 				continue
@@ -631,7 +631,10 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 	for c: Dictionary in rows:
 		if String(c["id"]) == "steal":
 			steal_says = String(c["text"])
-	var shop := StallTrade.at(_session() as ValleySession, slot, goods, first, Callable(), Callable(), mid) as StallTrade
+	var shop := StallTrade.at(_session() as ValleySession, slot, goods, first, Callable(), mid) as StallTrade
+	var sort := ItemSources.keeper_for(goods)
+	var share := _lies_at(pt, sort)
+	shop.beside(ItemTrade.open(_session() as ValleySession, slot, sort, 0, String(pt["id"]) if share.is_valid() else "", share, first))
 	shop.says = said
 	shop.others = others
 	if carts:

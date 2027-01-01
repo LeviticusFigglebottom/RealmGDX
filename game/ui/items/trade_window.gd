@@ -862,13 +862,13 @@ func _draw_balance() -> void:
 		after += shop.kilos(it)
 	for i in give:
 		after -= shop.kilos(shop.thing(i))
-	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(shop.left_today())})
+	_purse_hdr.text = shop.purses()
 	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
 	var b := _acts.get_node_or_null("ActButton") as Button
 	if give.is_empty() and take.is_empty():
 		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
 		if small:                         # why the button stands still, and whose purse the list in sight is bought from
-			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_today() if showing_mine else purse)})
+			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_for(_pick) if showing_mine else purse)})
 		if b != null:
 			b.disabled = true
 			b.text = verb()
@@ -993,7 +993,7 @@ func _draw_card() -> void:
 		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
 		note = no if no != "" else shop.why(_pick, true)
 		if no == "" and shop.past_purse(_pick):
-			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_today())})
+			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_for(_pick))})
 	else:
 		var laid := take.filter(func(i: ItemModel) -> bool: return shop.pile_key(i) != "" and shop.pile_key(i) == shop.pile_key(_pick)).size() if shop.one_at_a_time() else 0
 		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask_next(_pick, laid))})

@@ -275,6 +275,15 @@ func withheld(_it: ItemModel) -> String:
 	return ""
 
 
+## What he can still lay out today for a thing like `it`, and what stands over the list about his coin.
+func left_for(_it: ItemModel) -> int:
+	return left_today()
+
+
+func purses() -> String:
+	return ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(left_today())})
+
+
 ## What one of it weighs in his pack.
 func kilos(it: ItemModel) -> float:
 	return it.effective_weight_kg()
