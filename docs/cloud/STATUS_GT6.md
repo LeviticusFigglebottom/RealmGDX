@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 11:03 UTC (running: 0101_094651_sk-after-c_gt6 test_war_recall, 0101_094651_sk-after-c_gt6 test_work_free; 18 suites waiting)
+Heartbeat: 2027-01-01 11:17 UTC (running: 0101_094651_sk-after-c_gt6 test_gt6_recall, 0101_094651_sk-after-c_gt6 test_gt6_recall; 16 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 10:35 UTC: PEOPLE 471c8096 (4 suites), 5c9bd12e (the whole first evening, 5 suites) and fd055124 (2) green. QUESTS f2cd6525: test_orientation_live two rows red by SK's new row on Marta's page (`ways_marta`), the line itself whole (0101_095724). SK's join 64174805: six suites green so far, test_told_in_play TP5 red by the test (it waits 30 frames for the level; a copy that waits is green). CREATURES 35bb256f: the camp green, the wolves still do not bite him on a low block (FU4, since c9caa755). MOTION 285e6430: the hem goes 10 cm into her croup at the trot, else nothing new. SLOPES 55fffe28: OG3 and PI5 red, both small, the cause stands in 0101_081253.
