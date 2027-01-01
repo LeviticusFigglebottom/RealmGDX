@@ -1,4 +1,4 @@
-# Result 0101_070700_creatures-p4_gt5 (partial, 07:56 UTC, by GT5; 1 of 3)
+# Result 0101_070700_creatures-p4_gt5 (FINAL, 08:05 UTC, by GT5; 1 of 1)
 - taken by GT5, 2027-01-01 07:47 UTC
 - branch: claude/prod-creatures-b13 @ 7a23b285; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | test_old_lairs | **red** (exit 1) | 269 | 3.4 | 0 | 0 |
 
-Still to come: test_old_lairs_at_Z_merge, test_old_lairs_before_Z
+Nothing to come here.
 
 ### test_old_lairs: failing lines
 ```
@@ -29,3 +29,4 @@ FAIL OL1 seed 20261223, country 0: 569 lairs as they were, 16 not ["-1,9 was 1 d
 FAIL OL1 seed 20261223, country 1: 697 lairs as they were, 6 not ["-2,-13 was 3 bandit, bandit_camp, at -281.13 -2231.10, is 1 bandit, bandit_camp, at -320.39 -2178.59", "-5,14 was 4 bat_swarm, sinkhole, at -804.48 2574.98, is 3 bat_swarm, sinkhole, at -797.45 2605.92", "-6,0 was 1 dire_boar, wallow, at -961.89 22.01, is 1 dire_boar, wallow, at -950.97 57.34", "0,-5 was 1 leshy, giant_tree, at 92.15 -739.71, is 1 leshy, giant_tree, at 144.69 -856.76", "4,12 was 3 bat_swarm, sinkhole, at 757.79 2191.05, is 3 bat_swarm, sinkhole, at 765.48 2239.41", "-10,-7 had none, is 1 stone_giant, giant_grave, at -1621.63 -1094.20"]
 FAIL OL1 seed 20261223, country 2: 570 lairs as they were, 16 not ["-1,9 was 1 dire_boar, wallow, at -105.08 1693.92, is 1 dire_boar, wallow, at -21.71 1731.83", "-13,1 was 2 bandit, bandit_camp, at -2157.77 208.26, is 3 bandit, bandit_camp, at -2202.73 258.35", "-3,-9 was 3 bog_body, bog_body_site, at -420.41 -1451.93, by night, is 3 bog_body, bog_body_site, at -427.51 -1444.29, by night", "-9,-2 was 1 dire_boar, wallow, at -1434.65 -325.90, is 1 dire_boar, wallow, at -1519.30 -315.99", "-9,-3 was 1 dire_boar, wallow, at -1497.73 -450.85, is 1 dire_boar, wallow, at -1487.40 -408.28", "1,-13 was 1 cave_bear, cave_mouth, at 320.79 -2135.35, is 1 cave_bear, cave_mouth, at 234.80 -2255.79"]
 ```
+- cause found by CREATURES
