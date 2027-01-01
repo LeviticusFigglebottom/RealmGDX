@@ -114,6 +114,9 @@ func _run() -> void:
 				var walked := Play.play(p4.duplicate(true))
 				if not bool(walked.ok):
 					shut.append("world %d %s %s: %s" % [w, id4, p4.kind, walked.why])
+					var before: Dictionary = Play.play((was.plans_by_site_id[id4] as Dictionary).duplicate(true))      # (is it the other lord that shuts it?)
+					print("  shut %s: with its kind's own lord %s %s; locks %s; puzzles %s" % [id4, "open" if bool(before.ok) else "shut too", str(before.why), str((p4.mission as Dictionary).locks),
+						str(SiteLive.site(p4).get("puzzles", []).map(func(z: Dictionary) -> Array: return [z.id, z.family, z.level, z.room, z.get("opens", {}), (z.get("clues", []) as Array).map(func(c0: Dictionary) -> Array: return [c0.get("level", -1), c0.get("room", "")])]))])
 		if w <= 3:
 			for country in LordDeal.FROM:
 				var a1 := roster(w, country)
