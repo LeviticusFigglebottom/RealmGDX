@@ -199,6 +199,10 @@ func _run() -> void:
 	tm.first_day = 1 << 30
 	tm.rest_until = 1 << 30
 	tm.came = {}
+	# While the first evening's line is his, nobody else brings him anything (QUESTS, on purpose): he says no to it first, as in test_valley_matters VM2a.
+	var line := ValleyOrientation.of(v)
+	if line != null and line.line().is_active(v.local_slot):
+		line.choose("skip")
 	vm._let_go(v)
 	vm._run_cool = 0.0
 	Engine.time_scale = 4.0
