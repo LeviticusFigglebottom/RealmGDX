@@ -266,7 +266,7 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var side := float(w.get("side", 0.0))
 	(w["anim"] as RigAnimator).speed = maxf(maxf(absf(mps), absf(side)), run.length())
 	(w["anim"] as RigAnimator).local_vel = Vector3(side, 0.0, mps) if run == Vector3.ZERO else Vector3(0.0, 0.0, run.length())
-	(w["anim"] as RigAnimator).sit = w.get("sit", &"")
+	(w["anim"] as RigAnimator).sit = w.get("sit", &"") if run == Vector3.ZERO else &""
 	(w["anim"] as RigAnimator).heading = float(w["yaw"])
 	(w["anim"] as RigAnimator).fear = w.get("fear", &"")
 	var due := rig.pose_due(float(w["owed"]))
