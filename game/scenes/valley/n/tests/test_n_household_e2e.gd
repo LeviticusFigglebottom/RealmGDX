@@ -163,6 +163,7 @@ func one_of(keys: Array, skip: Array) -> Array:
 			if "".join(said()) != "":
 				return [k, said()]
 			print("NOTE %s says nothing of it; told: %s, day %d" % [k, str((spouse().get("told", {}) as Dictionary).keys()), vf.day() - int(spouse().get("wed_day", 0))])
+	print("NOTE nobody of them at %.1f h: %s" % [TownLife.hour_of(v), ", ".join(PackedStringArray(keys.filter(func(k: String) -> bool: return not k in skip).map(func(k: String) -> String: return "%s %s" % [String(seen(k).get("name", k)).get_slice(" ", 0), seen(k).get("kind", "gone")])))])
 	return ["", PackedStringArray()]
 
 
