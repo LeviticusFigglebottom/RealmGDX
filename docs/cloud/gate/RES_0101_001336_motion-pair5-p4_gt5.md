@@ -1,4 +1,4 @@
-# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:27 UTC, by GT5; 8 of 7)
+# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:41 UTC, by GT5; 9 of 7)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/prod-motion-trial-p4 @ 001f0c4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,6 +12,7 @@
 | test_n_fights_e2e_part_crag_seed_15 | PASS | 285 | 5.1 | 0 | 1 |
 | test_n_fights_e2e_part_careful | PASS | 2349 | 5.5 | 0 | 1 |
 | test_n_fights_e2e_careful_then_crag_seed_15 | **red** (exit 143) | 1479 | 5.4 | 0 | 0 |
+| test_n_fights_e2e_careful_then_crag_seed_15_four_tries | **red** (exit 143) | 827 | 5.3 | 0 | 0 |
 
 Still to come: test_n_fights_e2e_part_fall
 
@@ -58,6 +59,37 @@ ValleyWorld arrival: a plant stands at (-408.18, 27.53, -356.03); set down besid
     TOAST [1387.7] The birds fly high again. It will clear soon.
     TOAST [1406.6] Found: The mausoleum row
     TOAST [1410.8] There is a roof to the south, some 100 metres off, with walls round it. It would keep this off you. That is the mausoleum row.
+Terminated
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15_four_tries: 8 lines
+```
+< 	if only == "crag" or only == "careful":
+> 	if only != "":
+< 	var order: Array[int] = [seed_two]
+< 	for sd: int in [SEED] + CHIEF_SEEDS:
+> 	var order: Array[int] = [15, 15, 15, 15]
+> 	for sd: int in []:
+    TOAST [619.6] Travellers flee down the road to Belorgard: toll-takers with drawn blades.
+    seed 15: no two toll-takers on the road
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15_four_tries: failing lines
+```
+ValleyWorld arrival: a plant stands at (-275.69, 18.70, 15.87); set down beside it at (-274.94, 18.78, 15.87)
+ValleyWorld arrival: a plant stands at (-275.76, 18.69, 15.87); set down beside it at (-275.01, 18.76, 15.87)
+ValleyWorld arrival: a plant stands at (-275.82, 18.68, 15.87); set down beside it at (-275.07, 18.75, 15.87)
+ValleyWorld arrival: a plant stands at (-275.89, 18.67, 15.87); set down beside it at (-275.14, 18.74, 15.87)
+ValleyWorld arrival: a plant stands at (-275.96, 18.66, 15.87); set down beside it at (-275.21, 18.73, 15.87)
+ValleyWorld arrival: a plant stands at (-276.02, 18.65, 15.87); set down beside it at (-275.27, 18.72, 15.87)
+ValleyWorld arrival: a plant stands at (-276.09, 18.64, 15.87); set down beside it at (-275.34, 18.71, 15.87)
+ValleyWorld arrival: a plant stands at (-276.16, 18.62, 15.87); set down beside it at (-275.41, 18.70, 15.87)
+    TOAST [736.2] Cedric of Draumar is asking for you: outside the Flagon.
+    TOAST [742.2] A grey curtain of rain hangs over the mixed forest ahead.
+    TOAST [746.5] Found: The scarecrows' wedding
+    TOAST [751.5] The road ahead is churned to mud where it goes through the mixed forest. It should be firm again in three days.
+    TOAST [761.8] The birds have gone to ground, and the cloud piles up. Thunder by evening.
+    TOAST [763.3] Your scouting improves: level 5.
 Terminated
 ```
 
