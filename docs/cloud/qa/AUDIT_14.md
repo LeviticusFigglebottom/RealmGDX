@@ -58,12 +58,13 @@ Pictures in `qa/look14/`.
 ## 5. A lord's hall
 The Black Physician (world 1, set down in his hall, no health given): 34 s, two phases read well, he lost 12 health. Loot, save and F9 in the hall right. **Easy for a new hero.** On fec2cf88d0 the Grey Lady falls in 13 s, the Forge-Thrall in 16, the Coiled Voice in 27, each telling five things in that time (the table is in INBOX_DB). Words of the workshop: "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece"; and in the middle of the fight "Delia of Osiagard is asking for you: outside the Flagon." (DB, INTERFACE)
 
-## 6. The villages again, with MQ's cures (bba91febd6; worlds 2 and 3, 22 minutes each so far, no error)
+## 6. The villages again, with MQ's cures (bba91febd6; worlds 2 and 3, 37 minutes each, no error)
 | Point of section 3 | Now |
 | --- | --- |
 | 2, burnt and sold | **cured:** after "Would you take the other end?" only "Ask about something else" and "Farewell"; he carries the four sacks, and each has its sentence |
 | goal lines | **better:** who, where and by what hour stand in them: "Draarwyn: ask Plotia what lies under the turf, before six in the evening." One stumbles: "see where the handcart went **by night, day or night**" |
-| 3 and 7 | not met again yet |
+| 3, work for willing hands | **better:** the line now reads "Cedric of Wilengard is looking for help: at Cedric's Alehouse, here in Keluthas", and the house's card has a row for it (my driver did not press it) |
+| 7, the row he came for | not met again |
 
 **The lead's five questions, at 13 goals of the villages, as the screen gives it:**
 | What | For whom | Why | How big | By when |
@@ -75,3 +76,7 @@ Before he has gone there the goal line ("Keluthas: there's iron in the trees the
 **A builder's mark on the screen:** in the journal, at Ser Aldric's yard: "Spar with him ({interact}) and the straw men will wait their turn." The card beside it fills the key in, the journal does not (`orientation.json`, the "blade", "bow" and "staff" lines). QUESTS, INTERFACE.
 
 **Two worlds, one story.** The first two days of worlds 2 and 3 are the same: the barred granary, then the saw that hangs, sentence for sentence with other names. It is no chance: `matter_of_trade` has one matter for each of seven trades, so every grain village of every world has the black rye. Within one journey nobody notices; whoever begins a second one, or tells a friend, does at once. A second matter for the commonest trades (grain, timber) would be worth more than an eighth trade. MQ.
+
+## 7. The mouse at a stall, after INTERFACE's and T's work (fc170bc268, in a window)
+**Cured.** At Vela's and Dain's: the pointer is free, grain bought for 8 and sold for 6, haggled, "Leave" pressed, the pointer caught again and he walks; no key after the one that opened the stall. The arrival's question by a click: right.
+**Unchanged** (`stall_after.jpg`): the table cut through its third line, no ware pictured, "Look over the wares" below the edge, "is busy with another customer" while she waves at him. And in the haggling "One more word is all you will get" stands there again after that one word.
