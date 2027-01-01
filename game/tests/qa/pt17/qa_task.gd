@@ -256,6 +256,19 @@ func _life_matter() -> bool:
 	var before := {}
 	for e: Dictionary in p.v.session.quest_log.get_entries(p.v.local_slot, "active"):
 		before[String(e["quest_id"])] = true
+	for _turn in 4:                                # X's morning in three turns: he lets them go on till the matter is on the table
+		var on: Button = null
+		for b: Button in pn.choice_buttons():
+			var lb := (b.text if b.text != "" else p.screen_words(b)).to_lower()
+			if lb.contains("go on") or lb.contains("anything that will not wait") or lb.contains("anything that won't wait"):
+				on = b
+		if on == null or not pn.visible:
+			break
+		var lb2 := on.text
+		await _click(on)
+		await p.frames(14)
+		print("[first] he says '%s' -> %s" % [lb2, pn.speech_text().replace("\n", " ")])
+		print("[rows] %s" % str(pn.choice_buttons().map(func(b: Button) -> String: return b.text if b.text != "" else p.screen_words(b))))
 	for want: String in ["money", "home", "people", "yes"]:
 		for b: Button in pn.choice_buttons():
 			if String(b.get_meta(&"choice_id", b.name)).ends_with(want):
