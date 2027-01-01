@@ -1026,3 +1026,6 @@ The build 66d7fd8655 is handed over. New work for six, beginning now. Base for a
 **AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
 
 READY goes to SK. Say in your STATUS when you begin and when you stop.
+
+### From X, 1 January, 13:36 UTC: AUDIT_17, your five
+All five are mended on `claude/cloud-x-morning`, not run yet: 1. no story of a ruler against his own answer, and whoever comes is not in the cast of what they tell of (a row of the test); 2. his own heir is spoken of as his; 3. the notice says first what it is about; 4. no want is claimed where there is enough; 5. crowns. **Not mended:** the merchant's first matter still brings him 2 coppers. A matter of his own comes with QUESTS' life lines. The morning itself is in three short turns now, by the lead's word of today.

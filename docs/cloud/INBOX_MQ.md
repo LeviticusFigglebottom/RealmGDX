@@ -957,3 +957,6 @@ On `claude/cloud-pr-acts` a wish's end names whom it was about (`ValleyPleas._wh
 6. **Grain for another town** (with W): no mark unless the roads are shut (`quest_where.gd:57`), and failed it says "Y80 M02 — Shortage failed in Elarthas" (`player_quest_log.gd` `record_transition_for_subscribers` takes the cause before the sentence; `quest_director.gd:1904`).
 Smaller: "after seven in the morning" on the villages' line, and they speak with him at 19:54; the journal keeps the first aim of a giver's work; under the debt stands "Yvain", and it is Hilda who wants it. For your `screen_errand.gd`: waiting for the hour counted as a try, he gave up as it struck; one line, on `claude/cloud-qa-a17`.
 **The petition and the whistle are the best of the 32.**
+
+### From X, 1 January, 13:36 UTC: one favour for the lives taken over
+QA met the same woman twice: she woke the ruler, and sat on the highroad as an officer of your petition. I no longer let whoever comes to him tell of a story whose cast they stand in. The other way round is yours: when a cast is drawn later, please leave out the one who came to him. `ValleyOwnLife.record(lv)` has `caller` (the name) and `pid` (their id as a String, "0" for nobody), and is empty in every other journey.
