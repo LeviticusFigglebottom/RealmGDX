@@ -278,6 +278,8 @@ static func stairs(rec: Dictionary, height: Callable, way: Callable) -> Array:
 static func sunk(d: RegionDesign, rec: Dictionary, height: Callable) -> Array:
 	var out: Array = []
 	var r := SettlementPlanner.rules_of(d)
+	if SeatPlan.GREAT.has(String(rec["tier"])) and not (rec.get("compounds", []) as Array).any(func(c: Dictionary) -> bool: return [SeatPlan.ID, SeatPlan.WARD].has(String(c["id"]))):
+		out.append("%s: a city without its castle" % rec["name"])
 	for cp: Dictionary in rec.get("compounds", []):
 		if not [SeatPlan.ID, SeatPlan.WARD].has(String(cp["id"])):
 			continue
@@ -348,7 +350,7 @@ static func torn(rec: Dictionary) -> Array:
 			continue
 		var mine: PackedVector2Array = ends.call(w)
 		for e: Vector2 in [mine[0], mine[2]]:
-			var met := old.any(func(o: Dictionary) -> bool: return not is_same(o, w) and Array(ends.call(o)).any(func(q: Vector2) -> bool: return q.distance_to(e) < 3.5))
+			var met := old.any(func(o: Dictionary) -> bool: return not is_same(o, w) and Array(ends.call(o)).any(func(q: Vector2) -> bool: return q.distance_to(e) < (4.6 if String(o["type"]).contains("tower") else 2.0)))      # a tower is 2.6 m to its side: a wicket of two metres by it is no hole
 			if not met and not (rec["streets"] as Array).any(func(st: Dictionary) -> bool: return SettlementPlanner.poly_dist(e, st["points"]) < float(st["half_width"]) + 5.0):
 				out.append("%s: the old wall ends in a hole at %s" % [rec["name"], e.snappedf(0.1)])
 	return out
@@ -509,6 +511,10 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	if (rec.get("compounds", []) as Array).any(func(c: Dictionary) -> bool: return c.has("mound")):
 		_ok("P15", sunk(d, rec, func(_p: Vector2) -> float: return float(rec["ground_y"])).size() > 0, "planted: a castle on the town's own level is named")
 	_ok("P16", hidden(d, rec, func(_d: RegionDesign, p: Vector2) -> bool: return p.distance_to(rec["pos"]) < 90.0).size() == 1 and hidden(d, rec, func(_d: RegionDesign, _p: Vector2) -> bool: return true).size() == 1, "planted: high grass before a town is named, and a country shorn bare")
+	var r19 := rec.duplicate()
+	r19["compounds"] = []
+	r19["tier"] = "city"
+	_ok("P18", sunk(d, r19, func(p: Vector2) -> float: return d.sample_height(p.x, p.y)).size() == 1, "planted: a city without its castle is named")
 	var old_run: Array = range(20).map(func(k9: int) -> Dictionary: return {"ring": 2, "type": "wall_ashlar", "gate": false, "pos": (rec["pos"] as Vector2) + Vector2(3000.0 + float(k9) * 4.0, 0.0), "dir": Vector2(0, 1), "sx": 1.0})
 	var r17 := {"name": "planted", "walls": old_run, "streets": rec["streets"]}
 	var r18 := {"name": "planted", "walls": old_run.slice(0, 8) + old_run.slice(12), "streets": rec["streets"]}
