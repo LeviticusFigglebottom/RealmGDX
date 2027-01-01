@@ -1,5 +1,6 @@
 extends "res://tests/roadlife/test_region_ride.gd"
 ## Cloud U: the wider world comes by road, met (docs/cloud/u/TEN_DAYS.md). New Journey with the country as every new journey has it.
+##   EM0b he comes in on his first evening and walks past three people: no notice of anybody on a road
 ##   EM1  a townsman he passes tells him once that they are on the road, and which road
 ##   EM2  on nine of his first ten days somebody of the wider world is on this country's roads at noon
 ##   EM3  he goes there: they stand on that road, the key opens their card, and it says their town and their matter; a coin helps
@@ -26,6 +27,7 @@ func _run() -> void:
 	for _i in 10:
 		await physics_frame
 	rl = ValleyLife.of(v).provider("roadlife") as RoadLife
+	await _first_evening()
 	await _to_hour(10.0)
 	await _hears()
 	await _missing()
@@ -59,6 +61,41 @@ func _to_hour(h: float) -> void:
 
 func _heard() -> Array:
 	return (RoadLifeLog.of(v.session).slot(v.local_slot)["met"] as Dictionary).keys().filter(func(k: String) -> bool: return k.ends_with(":heard"))
+
+
+## In the player's eyes: what the notice line shows, not only what is remembered. `-- plant=news` takes the quiet away.
+func _first_evening() -> void:
+	RoadLife.planted_hear_at_once = "plant=news" in OS.get_cmdline_user_args()
+	ValleyFirstHour.planted_no_pacing = RoadLife.planted_hear_at_once
+	var said: Array[String] = []
+	var hook: Callable = v.hud.shown_hook
+	v.hud.shown_hook = func(t: String) -> void:
+		said.append(t)
+		hook.call(t)
+	var was := _heard().size()
+	var n := 0
+	for a: ValleyResidents.Agent in (v.ai_director as AiDirector).residents.agents:
+		if a.speaker == "" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
+			continue
+		LJ.stand(v, a.pos + Vector3(2.0, 0.0, 0.0), a.pos)
+		for _i in 150:
+			await physics_frame
+		n += 1
+		if n == 3:
+			break
+	v.hud.shown_hook = hook
+	var news: Array[String] = []
+	for id: int in rl.errands():
+		var e := rl.errand_on(id, rl.now_min(v))
+		if not e.is_empty():
+			news.append(rl._errand_word(e, "hear"))
+	for id: int in rl.trades():
+		news.append(rl.trade_word(rl.trades()[id][0], "hear"))
+	var road := said.filter(func(t: String) -> bool: return t in news)
+	_gate("EM0b", n == 3 and not news.is_empty() and road.is_empty() and _heard().size() == was, "on his first evening nobody's notice tells him who is on the roads",
+		"passed %d, hour %.1f, could be told %d, told %d, on screen %s" % [n, fposmod(rl.now_min(v), 1440.0) / 60.0, news.size(), _heard().size() - was, str(said)])
+	RoadLife.planted_hear_at_once = false
+	ValleyFirstHour.planted_no_pacing = false
 
 
 func _hears() -> void:
