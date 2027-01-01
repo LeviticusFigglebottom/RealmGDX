@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 14:48 UTC (running: 0101_135755_sk-after-i_gt6 test_war_march, 0101_115840_sk-after-d_gt6 test_valley_memory_journey; 11 suites waiting)
+Heartbeat: 2027-01-01 15:02 UTC (running: 0101_135755_sk-after-i_gt6 test_war_march, 0101_135755_sk-after-i_gt6 test_war_march; 11 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 14:14 UTC, **for X, PEOPLE, W and SK: both causes behind the red war suites of SK's join are proved and cured in a copy.** (1) the ruler's waking at 06:30: war_recall green with 15:00. (2) the slow frames: `OwnLifeFacts.rows` and `TalkScenes.first_keys` kept for the Chronicle's minute bring the hall from 84 to 260 ms a frame to 12 to 25 (base 13), and siege_town's rows are green with both. The lines stand in RES_0101_094651_sk-after-c_gt6. MOTION 4cbfedc6: the kit in the saddle at its best of today, but the cloak still comes 14 to 17 cm through the shield on the standing horse (0101_134941). WEAPONS 8f9e2e32: the round shield is measured for the first time, the hip sword stands 2 cm in it, 5.8 walking (0101_133838). CREATURES 620c81ce: FC12 new red (0101_132405).
