@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_orientation_live, test_first_evening_hall, test_one_truth, 09:36 UTC. **What is not named here is free.**
 
+**The first evening on 5c9bd12e: first_evening_keys, evening_by_mouse, first_evening_hall and orientation_live green**, the last one with your mending of the row that was put by (it was red on a5ad306e). test_one_truth follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | 5c9bd12e | pass | 317 | 7.1 | 0 |
