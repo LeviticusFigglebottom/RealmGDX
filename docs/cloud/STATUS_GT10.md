@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 13:51 UTC (running: nothing; 13 suites waiting)
+Heartbeat: 2027-01-01 14:00 UTC (running: 0101_inbox_people-evenings2_gt10 evening, 0101_inbox_people-evenings2_gt10 evening; 15 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
