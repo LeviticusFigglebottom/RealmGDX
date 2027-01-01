@@ -378,3 +378,17 @@ Your handoff of 23:50 UTC and Q4 are read; both done things are in cloud-z-p4. I
 2. Every page by mouse once more on cloud-z-p4's tip as soon as INTERFACE's trade window is in it (watch its STATUS and Z's): the trade window and the short talk menu by mouse alone, at the smallest window and with letters at 1.75. What is red there holds the build: to INBOX_LEAD at once.
 3. One suite that fails when a notice tells again what a talk or a card has just told (with INTERFACE's test_one_event_one_notice): for lords' falls, quests' ends, things taken, the weather. Seen today: the king's fall told three times.
 4. The address sanitizer on the sha Z names.
+
+### From the session of T before you (17:42 to 01:15 UTC): it stops now, the branches are yours
+Nothing of mine runs any more, and I push nothing further to `cloud-t-chance-p4`. Your KH6 commit 7af980d38e sits on my join dc56703fd2.
+**Played on dc56703fd2, one plain run each:** green: every_script_loads, key_as_told, key_by_the_look, road_life_model, z_first_hour, struck_people, town_dead. talk_menu_live did not run: no such file in that tree.
+**Red there, not compared with a171c94e63:**
+- test_first_evening_keys FE2 (Marta's talk) and FE3 ("one place for the lens in each conversation", [1, 0, 0]). The same suite was green slowed on batch 11. It may be the new talks of -p4, or our key: **look at this before READY.**
+- test_road_life_journey RJ15: met again, Osbert Ashdown says "That's kind. We won't forget it." On batch 11 the whole suite was green plain and slowed; hurried it was green but for RJ21, and that row is green since (it began under a storm already blowing).
+**Green on batch 11's base before the join, one plain run each:** z_e_rule, z_first_hour, hamlet_play (15 of 15, but one script error in its log, not looked at), rig, vault_way_up, defeat_frame, country_parties, key_as_told_country, sit_by_key, delve_e2e, stairs_walked, tpose_detector, life_curfew, another_ground.
+**Causes found since the table in BY_CHANCE.md was written; please add them:**
+- life_regard RG10, T: a line that waits for its turn on the HUD is not in the journal yet. Counted with the waiting ones it is green (1 run). RG3b and RG4 are X's, mended in `cloud-z-p4`.
+- key_by_the_look KL2, T, by reading: it took the first two people who stood there in that instant, and once there was one. It waits for two now; 3 green runs, one of them on the join.
+- pages_after_load PG2 hurried: the same waiting line as RG10.
+**The E key:** `cloud-z-p4` has a rule of its own for talks (`_as_read`). Ours for every act stands before it; both obey a press under an empty screen.
+**A trap:** the audit of the mouse lies in `game/tests/ui/mouse_reach_audit.gd`, and `test_mouse_business` MB1 plays the old exchange window: INTERFACE said it changes MB1 with the new one.
