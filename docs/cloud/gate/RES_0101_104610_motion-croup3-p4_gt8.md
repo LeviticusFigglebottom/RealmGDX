@@ -1,9 +1,10 @@
-# Result 0101_104610_motion-croup3-p4_gt8 (part, 4 to come, 10:54 UTC, by GT8)
+# Result 0101_104610_motion-croup3-p4_gt8 (part, 3 to come, 10:55 UTC, by GT8)
 - branch: claude/prod-motion-croup-p4@053d3d8a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_cloak_rider | PASS | 0 | 43 | 0 | 0 |
+| test_cloak_statures | PASS | 0 | 87 | 0 | 0 |
 
 **test_cloak_rider** (rc=0, 43 s)
 ```
@@ -35,6 +36,122 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CR7 trot: the hem 0.020 m over her croup at most
   [PASS] PLANT as it was it neither streams nor lies on her
 CLOAK_RIDER_SUMMARY: passed=15 failed=0
+```
+
+**test_cloak_statures** (rc=0, 87 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] CS0 grown: a near body, and a cloak on it (28 voxels tall)
+  [PASS] CS5 grown, walking, planted: 2.87 voxels
+  [PASS] CS4 grown, standing: 1.6 degrees between two links at most, hanging at 6 5 5; planted 21.4
+  [PASS] CS4 grown, walking: 4.0 degrees between two links at most, hanging at 8 12 14; planted 40.1
+  [PASS] CS4 grown, running: 14.0 degrees between two links at most, hanging at 28 37 51; planted 54.4
+  [PASS] CS4 grown, sitting: 12.6 degrees between two links at most, hanging at 10 10 2; planted 12.5
+  [PASS] CS4 grown, walking, planted: 40.1
+  [PASS] CS0 woman: a near body, and a cloak on it (26 voxels tall)
+  [PASS] CS5 woman, walking, planted: 2.02 voxels
+  [PASS] CS4 woman, standing: 2.9 degrees between two links at most, hanging at 6 5 8; planted 24.2
+  [PASS] CS4 woman, walking: 3.5 degrees between two links at most, hanging at 8 12 11; planted 36.6
+  [PASS] CS4 woman, running: 13.0 degrees between two links at most, hanging at 26 39 49; planted 56.1
+  [PASS] CS4 woman, sitting: 13.3 degrees between two links at most, hanging at 11 11 2; planted 12.8
+  [PASS] CS4 woman, walking, planted: 36.6
+  [PASS] CS0 boy: a near body, and a cloak on it (22 voxels tall)
+  [PASS] CS5 boy, walking, planted: 3.01 voxels
+  [PASS] CS4 boy, standing: 8.8 degrees between two links at most, hanging at 8 8 2; planted 15.4
+  [PASS] CS4 boy, walking: 10.5 degrees between two links at most, hanging at 10 10 2; planted 43.0
+  [PASS] CS4 boy, running: 12.3 degrees between two links at most, hanging at 29 41 51; planted 55.8
+  [PASS] CS4 boy, sitting: 11.7 degrees between two links at most, hanging at 11 11 0; planted 13.1
+  [PASS] CS4 boy, walking, planted: 43.0
+  [PASS] CS0 girl: a near body, and a cloak on it (22 voxels tall)
+  [PASS] CS5 girl, walking, planted: 3.00 voxels
+  [PASS] CS4 girl, standing: 8.8 degrees between two links at most, hanging at 8 8 2; planted 15.4
+  [PASS] CS4 girl, walking: 10.5 degrees between two links at most, hanging at 10 10 2; planted 42.9
+  [PASS] CS4 girl, running: 12.3 degrees between two links at most, hanging at 29 41 51; planted 55.9
+  [PASS] CS4 girl, sitting: 11.7 degrees between two links at most, hanging at 11 11 0; planted 13.1
+  [PASS] CS4 girl, walking, planted: 42.9
+  [PASS] CS0 girl2: a near body, and a cloak on it (20 voxels tall)
+  [PASS] CS5 girl2, walking, planted: 2.35 voxels
+  [PASS] CS4 girl2, standing: 13.7 degrees between two links at most, hanging at 12 11 3; planted 15.7
+  [PASS] CS4 girl2, walking: 11.8 degrees between two links at most, hanging at 9 10 3; planted 41.7
+  [PASS] CS4 girl2, running: 13.2 degrees between two links at most, hanging at 10 11 3; planted 54.9
+  [PASS] CS4 girl2, sitting: 12.4 degrees between two links at most, hanging at 12 12 1; planted 14.9
+  [PASS] CS4 girl2, walking, planted: 41.7
+  [PASS] CS0 dress: a near body, and a cloak on it (28 voxels tall)
+  [PASS] CS5 dress, walking, planted: 2.29 voxels
+  [PASS] CS4 dress, standing: 3.0 degrees between two links at most, hanging at 6 5 8; planted 23.6
+  [PASS] CS4 dress, walking: 3.6 degrees between two links at most, hanging at 8 12 11; planted 37.0
+  [PASS] CS4 dress, running: 14.0 degrees between two links at most, hanging at 28 37 51; planted 55.1
+  [PASS] CS4 dress, sitting: 13.0 degrees between two links at most, hanging at 11 11 2; planted 12.6
+  [PASS] CS4 dress, walking, planted: 37.0
+  [PASS] CS0 robe: a near body, and a cloak on it (28 voxels tall)
+  [PASS] CS5 robe, walking, planted: 2.29 voxels
+  [PASS] CS4 robe, standing: 3.0 degrees between two links at most, hanging at 6 5 8; planted 23.6
+  [PASS] CS4 robe, walking: 3.6 degrees between two links at most, hanging at 8 12 11; planted 37.0
+  [PASS] CS4 robe, running: 14.0 degrees between two links at most, hanging at 28 37 51; planted 55.1
+  [PASS] CS4 robe, sitting: 13.0 degrees between two links at most, hanging at 11 11 2; planted 12.6
+  [PASS] CS4 robe, walking, planted: 37.0
+  [PASS] CS0 old: a near body, and a cloak on it (25 voxels tall)
+  [PASS] CS5 old, walking, planted: 2.60 voxels
+  [PASS] CS4 old, standing: 2.7 degrees between two links at most, hanging at 7 5 8; planted 22.7
+  [PASS] CS4 old, walking: 2.5 degrees between two links at most, hanging at 9 11 12; planted 40.6
+  [PASS] CS4 old, running: 12.8 degrees between two links at most, hanging at 28 41 47; planted 55.0
+  [PASS] CS4 old, sitting: 13.1 degrees between two links at most, hanging at 11 11 2; planted 12.2
+  [PASS] CS4 old, walking, planted: 40.6
+  [PASS] CS1 grown, standing: out 0.002 at the hips, 0.004 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 grown, standing: the drawn legs and clothes come through the cloak by -0.61 voxels
+  [PASS] CS2 grown, standing: short of a leg by -202.2 mm
+  [PASS] CS1 grown, walking: out 0.064 at the hips, 0.105 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 grown, walking: the drawn legs and clothes come through the cloak by -0.28 voxels
+  [PASS] CS2 grown, walking: short of a leg by -114.6 mm
+  [PASS] CS1 woman, standing: out 0.002 at the hips, 0.003 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.6/0.3, 0.5: 0.3/0.3, 0.6: 0.5/-144.0, 0.7: -0.8/1.1, 0.8: 0.6/-1.0, 0.9: -0.2/-0.6, 1.0: 0.6/2.3, 1.1: 0.7/2.1, 1.2: 0.8/-144.0, 1.3: 0.9/-144.0, 1.4: 1.1/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 woman (long skirt), standing: the drawn legs and clothes come through the cloak by -0.78 voxels
+  [PASS] CS2 woman, standing: short of a leg by -196.1 mm
+  [PASS] CS1 woman, walking: out 0.051 at the hips, 0.084 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.8/1.0, 0.5: 1.5/0.9, 0.6: 2.3/1.7, 0.7: 3.5/2.8, 0.8: 4.3/3.6, 0.9: 5.5/2.3, 1.0: 6.4/2.3, 1.1: 5.3/2.1, 1.2: 0.8/-144.0, 1.3: 0.9/-144.0, 1.4: 1.1/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 woman (long skirt), walking: the drawn legs and clothes come through the cloak by -0.14 voxels
+  [PASS] CS2 woman, walking: short of a leg by -88.1 mm
+  [PASS] CS1 boy, standing: out 0.002 at the hips, 0.003 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/0.2, 0.4: 0.4/0.3, 0.5: -0.3/-144.0, 0.6: 0.8/1.0, 0.7: 0.8/-0.3, 0.8: 0.8/0.4, 0.9: 1.1/-144.0, 1.0: 1.2/-144.0, 1.1: 1.3/-144.0, 1.2: 1.4/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 boy, standing: the drawn legs and clothes come through the cloak by -0.54 voxels
+  [PASS] CS2 boy, standing: short of a leg by -171.6 mm
+  [PASS] CS1 boy, walking: out 0.075 at the hips, 0.124 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 1.0/1.1, 0.5: 2.0/1.7, 0.6: 3.2/2.6, 0.7: 4.8/4.2, 0.8: 5.2/3.1, 0.9: 3.2/-144.0, 1.0: 1.2/-144.0, 1.1: 1.3/-144.0, 1.2: 1.4/-144.0, 1.3: 1.3/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 boy, walking: the drawn legs and clothes come through the cloak by -0.35 voxels
+  [PASS] CS2 boy, walking: short of a leg by -27.4 mm
+  [PASS] CS1 girl, standing: out 0.002 at the hips, 0.003 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.3/0.2, 0.4: 0.3/0.3, 0.5: 0.3/-144.0, 0.6: 0.7/1.0, 0.7: 0.3/-0.3, 0.8: 0.7/0.4, 0.9: 0.9/-144.0, 1.0: 1.1/-144.0, 1.1: 1.3/-144.0, 1.2: 1.5/-144.0, 1.3: 1.6/-144.0, 1.4: 1.8/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 girl (long skirt), standing: the drawn legs and clothes come through the cloak by -0.70 voxels
+  [PASS] CS2 girl, standing: short of a leg by -171.4 mm
+  [PASS] CS1 girl, walking: out 0.075 at the hips, 0.124 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.5/-144.0, 0.4: 0.9/1.1, 0.5: 2.0/1.6, 0.6: 3.2/2.6, 0.7: 4.8/4.2, 0.8: 5.2/2.7, 0.9: 3.2/-144.0, 1.0: 1.1/-144.0, 1.1: 1.3/-144.0, 1.2: 1.5/-144.0, 1.3: 1.6/-144.0, 1.4: 1.8/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 girl (long skirt), walking: the drawn legs and clothes come through the cloak by -0.39 voxels
+  [PASS] CS2 girl, walking: short of a leg by -27.3 mm
+  [PASS] CS1 girl2, standing: out 0.006 at the hips, 0.000 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/0.3, 0.4: -0.0/-144.0, 0.5: 0.5/1.0, 0.6: 0.7/-0.3, 0.7: 0.7/0.1, 0.8: 1.1/-144.0, 0.9: 1.3/-144.0, 1.0: 1.4/-144.0, 1.1: 1.4/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 girl2, standing: the drawn legs and clothes come through the cloak by -0.69 voxels
+  [PASS] CS2 girl2, standing: short of a leg by -87.5 mm
+  [PASS] CS1 girl2, walking: out 0.078 at the hips, 0.129 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/0.8, 0.4: 1.9/1.5, 0.5: 2.9/2.2, 0.6: 4.4/3.7, 0.7: 4.4/2.1, 0.8: 1.1/-144.0, 0.9: 1.3/-144.0, 1.0: 1.4/-144.0, 1.1: 1.4/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 girl2, walking: the drawn legs and clothes come through the cloak by -0.01 voxels
+  [PASS] CS2 girl2, walking: short of a leg by -22.2 mm
+  [PASS] CS1 dress, standing: out 0.002 at the hips, 0.003 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.6/-144.0, 0.5: 0.6/0.3, 0.6: 0.0/-144.0, 0.7: 0.2/1.1, 0.8: 0.6/1.0, 0.9: 0.7/-0.5, 1.0: -0.0/2.2, 1.1: 0.7/2.4, 1.2: 0.7/-144.0, 1.3: 0.9/-144.0, 1.4: 1.0/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 dress (long skirt), standing: the drawn legs and clothes come through the cloak by -0.78 voxels
+  [PASS] CS2 dress, standing: short of a leg by -206.5 mm
+  [PASS] CS1 dress, walking: out 0.053 at the hips, 0.088 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.6/-144.0, 0.5: 1.3/1.1, 0.6: 2.0/1.8, 0.7: 3.1/2.7, 0.8: 4.1/3.1, 0.9: 4.9/4.0, 1.0: 6.6/2.2, 1.1: 6.9/2.4, 1.2: 5.1/-144.0, 1.3: 0.9/-144.0, 1.4: 1.0/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 dress (long skirt), walking: the drawn legs and clothes come through the cloak by -0.12 voxels
+  [PASS] CS2 dress, walking: short of a leg by -96.3 mm
+  [PASS] CS1 robe, standing: out 0.002 at the hips, 0.003 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.6/-144.0, 0.5: 0.6/0.3, 0.6: 0.0/-144.0, 0.7: 0.4/1.1, 0.8: 0.7/1.0, 0.9: 0.7/-0.5, 1.0: 0.2/2.2, 1.1: 0.7/2.4, 1.2: 0.7/-144.0, 1.3: 0.9/-144.0, 1.4: 1.0/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 robe (long skirt), standing: the drawn legs and clothes come through the cloak by -0.78 voxels
+  [PASS] CS2 robe, standing: short of a leg by -206.5 mm
+  [PASS] CS1 robe, walking: out 0.053 at the hips, 0.088 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.6/-144.0, 0.5: 1.3/1.1, 0.6: 2.0/1.8, 0.7: 3.1/2.7, 0.8: 4.1/3.1, 0.9: 4.9/4.0, 1.0: 6.6/2.2, 1.1: 6.9/2.4, 1.2: 5.1/-144.0, 1.3: 0.9/-144.0, 1.4: 1.0/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 robe (long skirt), walking: the drawn legs and clothes come through the cloak by -0.12 voxels
+  [PASS] CS2 robe, walking: short of a leg by -96.2 mm
+  [PASS] CS1 old, standing: out 0.002 at the hips, 0.004 at the hem, of his height (the grown man 0.002, 0.004); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 0.7/0.3, 0.5: 0.7/-144.0, 0.6: 0.5/1.0, 0.7: 0.7/0.9, 0.8: 0.7/-0.6, 0.9: 0.8/0.9, 1.0: 0.8/2.2, 1.1: 1.0/-144.0, 1.2: 1.2/-144.0, 1.3: 1.3/-144.0, 1.4: 1.3/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.8/-144.0, 0.4: 0.7/-144.0, 0.5: 0.5/0.4, 0.6: 0.8/0.4, 0.7: 0.9/-144.0, 0.8: 0.5/1.1, 0.9: 0.8/-1.0, 1.0: 0.7/1.1, 1.1: 0.9/2.3, 1.2: 1.0/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 old, standing: the drawn legs and clothes come through the cloak by -0.60 voxels
+  [PASS] CS2 old, standing: short of a leg by -190.9 mm
+  [PASS] CS1 old, walking: out 0.060 at the hips, 0.100 at the hem, of his height (the grown man 0.064, 0.105); m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.6/-144.0, 0.4: 1.2/1.0, 0.5: 1.7/1.5, 0.6: 2.6/2.2, 0.7: 3.7/2.5, 0.8: 4.6/4.0, 0.9: 6.1/3.8, 1.0: 6.0/2.1, 1.1: 3.4/-144.0, 1.2: 1.2/-144.0, 1.3: 1.3/-144.0, 1.4: 1.3/-144.0; the grown man: m below the hinge: voxels behind it as drawn/as reckoned  0.3: 0.9/-144.0, 0.4: 0.7/-144.0, 0.5: 1.3/1.2, 0.6: 2.0/1.8, 0.7: 2.9/2.7, 0.8: 4.1/2.9, 0.9: 4.9/3.8, 1.0: 6.4/4.6, 1.1: 6.9/2.3, 1.2: 5.2/-144.0, 1.3: 1.2/-144.0, 1.4: 1.4/-144.0
+  [PASS] CS5 old, walking: the drawn legs and clothes come through the cloak by -0.18 voxels
+  [PASS] CS2 old, walking: short of a leg by -95.8 mm
+  [PASS] CS6 a shield and a bow on his back: legs and clothes come through by -0.57 voxels standing, -0.10 walking
+  [PASS] CS6 a shield and a bow on his back, planted: legs and clothes come through by -0.59 voxels standing, 0.13 walking
+  [PASS] CS3 boy planted: [(0.126515, 0.149349, -0.37159), (0.164336, 0.236062, -0.279609)]
+  [PASS] CS3 girl planted: [(0.126719, 0.149709, -0.371591), (0.164495, 0.236149, -0.279605)]
+  [PASS] CS3 girl2 planted: [(0.158559, 0.2025, -0.385117), (0.193261, 0.261645, -0.291588)]
+CLOAK STATURES: 109 of 109
 ```
 
 **Taken by GT8, 10:47 UTC: test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_cloak_statures, test_gear_on_back.** What is not named here is free.
