@@ -56,6 +56,11 @@ func _rows() -> Array:
 			var spec: Dictionary = parts[0]["spec"]
 			var c: Vector2 = st["pos"]
 			out.append({"kind": String(spec["kind"]), "pos": Vector3(c.x, float(st["y"]), c.y), "note": "dungeon mouth %s" % spec["layout"]})
+	for m: Dictionary in ValleyPlaces.mouth_rows(_rg.design.entrances):       # those whose own body holds the mouth
+		out.append({"kind": String(m["poi"]), "pos": m["pos"], "note": "holds the mouth of %s" % m["id"], "row": m})
+	for e: Dictionary in _rg.design.entrances:
+		if not e.has("body"):                    # a piece of the dungeon's own stands there
+			out.append({"kind": String(e["poi"]), "pos": Vector3((e["pos"] as Vector2).x, float(e["y"]), (e["pos"] as Vector2).y), "note": "%s before %s" % [e["piece"], e["id"]], "front": e["out"]})
 	return out
 
 
@@ -101,12 +106,19 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			for gr: Dictionary in d.grounds():                 # planned with the land: `pos` is where one stops before it, its body lies further in
 				if String(gr["kind"]) == kind and (gr.get("call", Vector2.INF) as Vector2).distance_to(p) < 1.0:
 					lie = {"mid": gr["pos"], "yaw": float(gr["yaw"])}
+			if String(r["note"]).begins_with("holds the mouth"):
+				lie = {"mid": r["row"]["ground"]["pos"], "yaw": float(r["row"]["ground"]["yaw"])}
 			p = lie["mid"]
 			var half := PoiBody.half_of(kind)
 			var from := (lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.35, half.y + 3.5), float(lie["yaw"]))
 			views["near"] = [from, clampf(PoiBody.tall_m(kind) * 0.35, 1.2, 4.0)]
 			views["in"] = [(lie["mid"] as Vector2) + PoiBody.turn(Vector2(0.0, half.y * 0.95), float(lie["yaw"])), 0.9]      # among its things
 			views["side"] = [(lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.9, half.y + 1.0), float(lie["yaw"])), 1.8]
+		if r.has("front"):
+			var fr: Vector2 = r["front"]
+			views["near"] = [p + fr.rotated(0.35) * 19.0, 2.0]
+			views["in"] = [p + fr * 9.0, 1.4]
+			views["side"] = [p + fr.rotated(1.2) * 17.0, 2.0]
 		if r.has("radius"):
 			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.
 			var out_m := float(r["radius"]) + 22.0
@@ -126,6 +138,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": views[v][2] if (views[v] as Array).size() > 2 else EYE, "lh": views[v][1], "hour": hour,
 					"settle": 9.0 if PoiBody.has_body(kind) and PoiBody.row(kind).has("bands") else 1.6,      # what comes and goes with the hour grows when he is there
 					"note": "%s, %.0f m off" % [r["note"], (views[v][0] as Vector2).distance_to(p)]})
+	print("country_tour: dungeon sites %s; mouths %s" % [(d.plan["sites"] as Array).map(func(ps: Dictionary) -> String: return "%s%s" % [ps.get("poi", ps.get("kind")), "*" if ps.get("in_body", false) else ""]),
+		d.entrances.map(func(e: Dictionary) -> String: return "%s as %s" % [e["poi"], e["piece"]])])
 	for k: String in _kinds:
 		if not seen.has(k):
 			print("country_tour: MISS %s (the land has %s)" % [k, d.biome_ids])
