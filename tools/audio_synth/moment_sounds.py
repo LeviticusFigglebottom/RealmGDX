@@ -955,7 +955,7 @@ def swarm_comes(n, rng):
     return x + 0.3 * grit(n, rng, 700, 3000, 900) * ramp(n, (0, 0.3), (1, 1)), 0.1
 
 
-LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters"}
+LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters", "pod_ripe"}
 
 # ------------------------------------------------------------------ places with a moment of their own (docs/cloud/y/GREAT_SIX.md)
 
@@ -1089,6 +1089,52 @@ def clapper_wood(n, rng):
     return x, 0.03
 
 
+# ------------------------------------------------------------------ a pod of the blight (claude/prod-creatures-lords-p4, blight_pod)
+# Swelling goes up in height and in pace for two seconds; ripe it stays up there and trembles; the burst is low and has no height at
+# all. So each is told from the others by its way, not by its colour.
+
+SKIN = [(1.0, 0.030, 1.0), (1.62, 0.022, 0.7), (2.41, 0.014, 0.4), (3.9, 0.008, 0.2)]
+
+
+def wet_skin(n: int, rng, hz, slips) -> np.ndarray:
+    """A wet hide that is stretched: it slips and holds, `slips` (a second) times, and each slip rings at `hz`; both may run (arrays)."""
+    hz, slips = np.broadcast_to(hz, n), np.broadcast_to(slips, n)
+    x = np.zeros(n)
+    i = 0.0
+    while i < n - 600:
+        j = int(i)
+        put(x, modes(int(0.1 * SR), [(hz[j] * f * rng.uniform(0.97, 1.03), d, a) for f, d, a in SKIN], rng), j / SR, rng.uniform(0.5, 1.0))
+        if rng.uniform() < 0.10:
+            put(x, g.minnaert_bubble(rng.uniform(1.1, 1.9) * hz[j], rng.uniform(0.015, 0.03)), j / SR, 0.7)
+        i += SR / slips[j] * rng.uniform(0.8, 1.2)
+    return g.sos_filter(x, 110, 5200, order=2)
+
+
+def pod_swells(n, rng):
+    """It takes two seconds to fill: the slips come faster and ring higher, and it is loudest where it stops."""
+    x = wet_skin(n, rng, 230 * 3.1 ** ramp(n, (0, 0), (1, 1)), ramp(n, (0, 13), (1, 46)))
+    return x * ramp(n, (0, 0.35), (1, 1.0)) + 0.05 * breath(n, rng, 260, 1300) * ramp(n, (0, 0.2), (1, 1)), 0.04
+
+
+def pod_ripe(n, rng):
+    """Full, it shakes: high and tight, twelve tremors a second, going nowhere."""
+    t = np.arange(n) / SR
+    x = wet_skin(n, rng, 830 + 40 * np.sin(2 * math.pi * 3.0 * t), 58.0)
+    return x * (0.45 + 0.55 * np.maximum(0.0, np.sin(2 * math.pi * 12.0 * t))), None
+
+
+def pod_bursts(n, rng):
+    """It gives all at once: a dull clap of a wet sack, what was in it falls about in gouts."""
+    x = np.zeros(n)
+    put(x, ps.thud(150, 62, 0.28, rng, 2.0, 0.35), 0.0, 1.0)
+    put(x, ps.burst(0.14, 160, 1700, 0.03, rng), 0.0, 1.0)
+    for _ in range(13):
+        put(x, ps.burst(0.05, 220, 1500, 0.011, rng, 0.003), 0.16 + rng.exponential(0.2), rng.uniform(0.1, 0.35))
+    for _ in range(7):
+        put(x, g.minnaert_bubble(rng.uniform(180, 420), rng.uniform(0.03, 0.06)), 0.1 + rng.exponential(0.22), rng.uniform(0.08, 0.2))
+    return lean(x, 8), 0.2
+
+
 # ------------------------------------------------------------------ the king of the barrow, whose name is spoken (claude/prod-dungeons-p4)
 
 def king_hears(n, rng):
@@ -1214,6 +1260,9 @@ CUES = {
     **{f"saw_two_{i}": (saw_two, 1.5, -23.0, "One draw of a two-handed saw through a trunk, there and back") for i in (1, 2, 3)},
     **{f"clapper_wood_{i}": (clapper_wood, 0.22, -21.0, "A leper's wooden clapper strikes once") for i in (1, 2, 3)},
     "king_rests": (king_rests, 5.2, -23.0, "He in mail hears his name: a blade's point on stone, a long breath out of dry ribs, then he is let down, bones after him, his sword along him, dust"),
+    "pod_swells": (pod_swells, 2.0, -21.0, "A wet hide is stretched from within, faster and higher for two seconds"),
+    "pod_ripe": (pod_ripe, 2.5, -22.0, "Stretched to its end it trembles, high and tight, a loop"),
+    **{f"pod_bursts_{i}": (pod_bursts, 1.1, -16.0, "It bursts dully, and what was in it falls about") for i in (1, 2)},
     **{f"dead_kindles_{i}": (dead_kindles, 1.5, -19.0, "Dry linen and old skin catch fire at once") for i in (1, 2)},
 }
 
