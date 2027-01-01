@@ -1,4 +1,4 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 2 to come, 02:22 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 1 to come, 02:27 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_errands_walked_as_before | **FAIL** | 1 | 191 | 0 | 1 |
 | test_road_life_journey | PASS | 0 | 596 | 0 | 1 |
 | test_w_court_live | PASS | 0 | 156 | 0 | 0 |
+| test_w_lord_live | PASS | 0 | 348 | 0 | 1 |
 
 **test_errands_walked** (rc=1, 257 s)
 ```
@@ -46,6 +47,11 @@ ROADLIFE JOURNEY: 24/24 passed
 **test_w_court_live** (rc=0, 156 s)
 ```
 W_COURT_SUMMARY: passed=22 failed=0 total=22
+```
+
+**test_w_lord_live** (rc=0, 348 s)
+```
+W_LORD_SUMMARY: passed=20 failed=0 total=20
 ```
 
 **Taken by GT8, 01:58 UTC: test_road_life_journey, test_w_travel_live, test_w_lord_live, test_w_court_live, test_errands_walked, test_story_anchor_reach, test_news_asked_for, test_own_past, test_first_look, test_take_over_anyone.** What is not named here is free.
