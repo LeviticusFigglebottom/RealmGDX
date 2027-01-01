@@ -153,6 +153,8 @@ func _valley() -> void:
 		lv.action_equip_weapon_in_slot(1, String(_args.arms).get_slice(",", 0), "steel", "")
 		if "," in String(_args.arms):
 			lv.weapon_loadout.equip_shield(1, String(_args.arms).get_slice(",", 1))
+		if _args.has("second"):
+			lv.action_equip_weapon_in_slot(2, "arming_sword", "steel", "")
 		lv.action_select_weapon_slot(2)
 		await process_frame
 		if not _args.has("second"):
