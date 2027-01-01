@@ -1,7 +1,7 @@
 # RES 0101_101148_interface-pf1-p4_gt7
-- **in work, 7 to go**, GT7, 2027-01-01 10:22 UTC. claude/prod-interface-p4 1653ab898. **Taken by GT7, 10:14 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_counter_deal, test_told_once, test_hud_layout, test_mouse_business.** What is not named here is not mine.
+- **in work, 6 to go**, GT7, 2027-01-01 10:24 UTC. claude/prod-interface-p4 1653ab898. **Taken by GT7, 10:14 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_counter_deal, test_told_once, test_hud_layout, test_mouse_business.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 none
@@ -9,4 +9,4 @@ none
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_every_script_loads | 1653ab898 | pass | 125 | 3.6 | 0 |
