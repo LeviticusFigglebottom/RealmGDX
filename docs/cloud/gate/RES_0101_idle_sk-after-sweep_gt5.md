@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:43 UTC, by GT5; 107 of 142)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:46 UTC, by GT5; 108 of 142)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -111,6 +111,7 @@
 | test_dg_ways_places_e2e | PASS | 405 | 5.4 | 0 | 1 |
 | test_dg_ways_siege_e2e | PASS | 353 | 5.4 | 0 | 1 |
 | test_dg_ways_unit | PASS | 216 | 3.7 | 0 | 0 |
+| test_siege_journey_stood_outside_first | **red** (exit -15) | 1221 | 4.6 | 0 | 0 |
 
 Still to come: test_draw_call_count, test_enlist_absent, test_enlist_field, test_enlist_frontier, test_enlist_miss, test_enlist_peace, test_enlist_serve, test_enlist_walk, test_esc_hamlet_inn, test_esc_takes_the_top, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3
 
@@ -415,6 +416,21 @@ FAIL [LEAGUE] the battle comes to the ruler's own door: the whole league stands 
 FAIL [LEAGUE] at the march the partners' banners stand in the small crown's own host  (alone 47, bound 270: [])
 FAIL [LEAGUE] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (-49.75412, 1.75, 9.629122), state 'coming',  | told ["declared@392", "battle@1020", "word_left@420"], word {  })
 FAIL [LEAGUE] MESSENGER: heard once; then the board has it  ([])
+```
+
+### test_siege_journey_stood_outside_first: 4 lines
+```
+PROBE before the runner: inside the hall true, he at (-20.6, 3.063769, -21.65), cards open false
+FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '',  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
+FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
+FAIL [HOST] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state '', pending ["terms"])
+```
+
+### test_siege_journey_stood_outside_first: failing lines
+```
+FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '',  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
+FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
+FAIL [HOST] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state '', pending ["terms"])
 ```
 
 ## Notes
