@@ -1,5 +1,5 @@
 # RES 0101_020116_people-final-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 03:49 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 03:51 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -14,6 +14,11 @@ test_followups and test_every_script_loads: superseded by 0101_032323_people-las
     - base fab4e31a8: green 181 s
 - `test_kin_greets` rc -9 (killed, memory?), 295 s, 0 SCRIPT ERROR, peak 5077 MB, 2 beside at start
     - CHECK FAIL KG01 seed 11 history_forged: somebody comes on the first evening [-1.0, 18.1333333333333, "", { "v": 1, "sid": "216172782113783817", "kind": "mentor", "pid": "0", "key": "odile_vane", "caller": "Odile Vane", "role": "", "world": "vast", "op": 35, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 0 }]
+- `test_kin_greets` rc 1, 481 s, 0 SCRIPT ERROR, peak 5276 MB, 1 beside at start
+    - CHECK FAIL KG01 seed 11 history_forged: somebody comes on the first evening [-1.0, 18.3333333333333, "", { "v": 1, "sid": "216172782113783817", "kind": "mentor", "pid": "0", "key": "odile_vane", "caller": "Odile Vane", "role": "", "world": "vast", "op": 35, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 0 }]
+    - CHECK FAIL KG01 seed 11 market_craft: somebody comes on the first evening [-1.0, 18.5, "", { "v": 1, "sid": "216172782113783817", "kind": "debt_owed", "pid": "0", "key": "marta_quillfeather", "caller": "Marta Quillfeather", "role": "", "world": "", "op": -15, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 120 }]
+    - CHECK FAIL KG01 seed 11 culture_kin: somebody comes on the first evening [-1.0, 18.5166666666667, "", { "v": 1, "sid": "216172782113783817", "kind": "kin", "pid": "0", "key": "wendel_marsh", "caller": "Wendel Marsh", "role": "", "world": "", "op": 45, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 0 }]
+    - TEST kin_greets_1 FAIL (6 checks, 3 failed)
     - base fab4e31a8: still to run
 
 ## Green
