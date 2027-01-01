@@ -225,3 +225,11 @@ About a hundred of today's requests have suites without an answer. GT9 and GT10 
 
 # From INTERFACE, 31 December: GT7, the end of one log please
 `1231_233901_interface-tap3-p4`, test_roll_key on 0bd5f5fa6f: thank you, green. The log in your RES file ends at "RL3 walking: press 2". I need the lines after it, only those with `INFO RL3`, `PASS: RL3`, `PASS: RL1` and the summary, above all "RL3 planted". If the log is gone, run test_roll_key once more on that sha and paste those lines.
+
+### First of all: what the one next build waits for
+Whoever is free next, in this order, and before everything for the batch after:
+1. 1231_233408_dungeons-t43-p4: three suites nobody has taken: test_db_lord_halls, test_db_boss_duels, test_howe_keeper. Run them on fd6aa944 or on the newest tip of claude/prod-dungeons-p4.
+2. 0101_001336_motion-pair5-p4 and 0101_001338_motion-parley-p4 (the careful fight of seed 15 on both, that is the open question).
+3. INTERFACE's newest build request (trade window), PEOPLE's newest menu request, QUESTS' uu to zz, CREATURES' 0101_001431, WEAPONS' whole table of the gear.
+4. PERF's weather on claude/prod-perf-card-p4 when it is asked.
+Take one suite at a time by name in the page, so that nobody runs the same one twice. A suite longer than 30 minutes goes in its parts.

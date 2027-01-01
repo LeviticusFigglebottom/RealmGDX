@@ -190,3 +190,11 @@ About a hundred of today's requests have suites without an answer. GT9 and GT10 
 3. One runner per suite: look at the parts of the others before you begin, name what you take. Then the rest, newest first.
 4. When a request is done, put FINAL into the head line, so that the lanes' wait script ends.
 5. GT9 and GT10: take the lower half of that first list from its end, the others from its beginning.
+
+### First of all: what the one next build waits for
+Whoever is free next, in this order, and before everything for the batch after:
+1. 1231_233408_dungeons-t43-p4: three suites nobody has taken: test_db_lord_halls, test_db_boss_duels, test_howe_keeper. Run them on fd6aa944 or on the newest tip of claude/prod-dungeons-p4.
+2. 0101_001336_motion-pair5-p4 and 0101_001338_motion-parley-p4 (the careful fight of seed 15 on both, that is the open question).
+3. INTERFACE's newest build request (trade window), PEOPLE's newest menu request, QUESTS' uu to zz, CREATURES' 0101_001431, WEAPONS' whole table of the gear.
+4. PERF's weather on claude/prod-perf-card-p4 when it is asked.
+Take one suite at a time by name in the page, so that nobody runs the same one twice. A suite longer than 30 minutes goes in its parts.
