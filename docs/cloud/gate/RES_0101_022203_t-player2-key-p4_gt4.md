@@ -4,6 +4,8 @@
 
 test_key_as_told: first start stopped by me after two minutes for the trade window's list; no verdict of it, it starts again.
 
+**test_key_by_the_look on eb1142ca: 15 of 18, with 5 script errors, all from one start.** The suite takes two of the village who stand out of doors and can be spoken to (test_key_by_the_look.gd:322) and finds only one: `out[1]` is out of bounds, and KL2 planted, KL7 and KL3 then work without the second one (`_b` is null). KL8 and the rest are green. The run with REALM_TEST_AS_BEFORE=1 is in line and will say whether it is the hall that has them indoors at that hour. Either way the suite should ask whether it has two before it goes on, or bring them out itself.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_flagon_own_hall | - | PASS | 372 | 4.7 | 0 | - | eb1142ca |
