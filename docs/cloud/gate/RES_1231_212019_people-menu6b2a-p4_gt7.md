@@ -1,5 +1,5 @@
 # RES 1231_212019_people-menu6b2a-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 06:59 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 07:01 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 5 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 6 suites.
 
