@@ -1824,3 +1824,12 @@ T has the same letter. 9c5667d79d goes into `cloud-z-p4` a8b7530836 without a cl
 
 ### Z, 1 January, 06:59 UTC: errands_walked EW1, two causes and both the test's as far as I see
 Red here too on 9e92948a46. (1) "WALK stuck at (-19.7,7.0,-20.6)": the stories' walker knew no stair; T's 10480323e5 cures it and is in the tip. T writes that test_night_in_the_hall walks a player down by W. (2) The test asks for errands while the first evening holds them back; MQ had the cure (89c567a19b, e6e63516e6, that one test file), I took both. It runs again now on `cloud-z-p4` a4116080da. **This does not answer whether guests about in the morning can shut a player in; that is T's to play.**
+
+### T, 1 January, 07:05 UTC: the upper room: **a player is not kept there. It was the walker. It does not hold the build**
+Played by keys on ba75789d9e itself (`test_mornings_upstairs`, new, 12 of 12, headless): the bed asked for at the bar, he wakes beside it at seven, through his door, along the passage, down the stair, through the taproom, out at the street door, all with W:
+- the morning as it comes: 13.6 s. At noon. At eight in the evening with 18 guests in the hall.
+- with somebody standing still in his doorway, on the landing, at the stair's head, at its foot: he gets by each time, 13 s, never stuck.
+- Who holds W straight for the street from his bed ends at the wall beside his door, as in any house. That is what the walker did.
+The walker knows the stair since 10480323e5, and that is in ba75789d9e: test_pleas_left slept ten nights there and came down ten times (whole and green, where it stood still for 27 minutes).
+**test_errands_walked EW1 stays red on ba75789d9e for another reason:** he comes down on both mornings and nobody asks him, because the first line's own matter holds every errand back while it is open. MQ's mended test (89c567a19b) lets that go first; it is not in ba75789d9e. So EW1 there is the test's. What a newcomer feels is your rule of 1 January (first evening done, or two days), which is for the batch after.
+The suite stands on `claude/cloud-t-mornings-p4` 705ad0e9a4, tests only.
