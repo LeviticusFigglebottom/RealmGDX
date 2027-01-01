@@ -1,11 +1,16 @@
-# Result 0101_020749_interface-head2-p4_gt8 (part, 7 to come, 02:47 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (part, 6 to come, 02:47 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 131 | 0 | 0 |
 | test_extra_screens | PASS | 0 | 46 | 0 | 0 |
 
 All 1 rows whole: `RES_0101_020749_interface-head2-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**test_every_script_loads** (rc=0, 131 s)
+```
+```
 
 **test_extra_screens** (rc=0, 46 s)
 ```
