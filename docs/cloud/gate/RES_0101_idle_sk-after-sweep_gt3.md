@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 74 to come, 23:29 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 70 to come, 23:33 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_all_31_models_multi_theme_and_l10n, test_arrival_truth, test_arrival_view, test_audio_bank, test_audio_buses, test_audio_pack_146, test_balance_telemetry, test_beast_places, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war, test_creator_journey, test_crown_kept, test_db_kinds, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places, test_dg_ways_places_e2e, test_dg_ways_siege_e2e, test_dg_ways_unit, test_draw_call_count, test_enlist_absent, test_enlist_field, test_enlist_frontier, test_enlist_miss, test_enlist_peace, test_enlist_serve, test_enlist_walk, test_esc_hamlet_inn, test_esc_takes_the_top, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_heard_gauge, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3, test_living_den.on_66d7fd8655, test_own_story_frontier.once_more.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_all_31_models_multi_theme_and_l10n, test_arrival_truth, test_arrival_view, test_audio_pack_146, test_balance_telemetry, test_beast_places, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war, test_creator_journey, test_crown_kept, test_db_kinds, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places, test_dg_ways_places_e2e, test_dg_ways_siege_e2e, test_dg_ways_unit, test_draw_call_count, test_enlist_absent, test_enlist_field, test_enlist_frontier, test_enlist_miss, test_enlist_peace, test_enlist_serve, test_enlist_walk, test_esc_hamlet_inn, test_esc_takes_the_top, test_failed_quick_load_keeps_band, test_fair_on_its_feast, test_first_ten_minutes_stress, test_four_slot_lockstep_soak, test_frame_asks, test_freed_arrow_regression, test_friends_rules, test_full_production_slice_skeleton_e2e, test_groom_bound, test_hamlet_people_names, test_hardship_imprint, test_health_and_minute, test_horse_asks, test_horse_river_country, test_hub_bridge_ridden, test_journey_clash, test_journey_forecast, test_keys_come_back_b, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_come_back_pairs_4, test_keys_come_back_pairs_5, test_keys_come_back_ways, test_keys_random_walk, test_keys_random_walk_2, test_keys_random_walk_3, test_living_den.on_66d7fd8655.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -64,9 +64,9 @@ It comes when the home's land is laid anew under a place with a moment: the land
 
 **test_living_den RED in LD09 alone (12 of 13), for PR and PEOPLE:** "a townsman tells of each": asked for the news of a prophet, of beasts driven from their ground and of a nameless shock, the grammar's `rumour.body` gives an EMPTY line for all three. Both events do come in the Chronicle (the other LD09 row is green). The planted row beside it is green only because the lines are empty. Green on 63154ca6c and 6cde8006. Whether a townsman in play then says nothing, or something else in its place, this row does not tell.
 
-**test_own_story_frontier RED in OS10 alone (9 of 10), for PR:** the day after a town's quarrel ended, nobody comes to the player because of it ("waits": "waiting", "said": ""). It took 992 s where it used to take 350. Its siblings _provinces and _dark are green on this tip, and it was green on every page before. Run once more, and on the named head 66d7fd8655, as is test_living_den.
+**test_own_story_frontier RED, and it is the test's WALKER, not the story (for whoever keeps game/tests/stories/story_play_lib.gd):** he sleeps at the Flagon and then does not get out of the upstairs room of the new hall: "STILL UPSTAIRS at (-28.05, 6.76, -19.77)", "WALK stuck". On the tip it happened twice in the first run (OS10 red, he was not there to be spoken to), ten times in the second (OS02 and OS03 red; GT3 stopped it at 54 minutes); on the named head 66d7fd8655 he was stuck ten times as well (OS02, OS03, OS09 red). So the three runs are red in different rows. A player does get out: test_mornings_upstairs, by W, is GREEN on this tip (GT3, 18:28 UTC). _provinces and _dark do not fall into it and are green. The errands' walker had the same fault; its cure would do here. test_living_den is run on the named head too.
 
-173 pass, 25 not; SCRIPT ERROR lines 49; leaks at exit: test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+176 pass, 26 not; SCRIPT ERROR lines 49; leaks at exit: test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -83,6 +83,8 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_astronomy_omens_integrated | PASS | 76 | 3.7 | 2 |
 | test_atlas_sheet | PASS | 57 | 3.5 | 2 |
 | test_attribution | PASS | 64 | 3.6 | 2 |
+| test_audio_bank | PASS | 58 | 3.7 | 1 |
+| test_audio_buses | PASS | 70 | 3.6 | 1 |
 | test_band_view_asks | PASS | 61 | 3.6 | 1 |
 | test_bank_and_collector | PASS | 1062 | 5.6 | 1 |
 | test_bare_foes_aim | **red** | 242 | 4.8 | 2 |
@@ -179,6 +181,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_hamlet_gifts | PASS | 271 | 5.4 | 1 |
 | test_hamlet_place_name | PASS | 201 | 5.0 | 2 |
 | test_headgear | PASS | 107 | 3.6 | 2 |
+| test_heard_gauge | PASS | 53 | 3.6 | 1 |
 | test_heraldry_atlas_integrated | PASS | 66 | 3.6 | 2 |
 | test_hero_look | PASS | 57 | 3.6 | 2 |
 | test_home_land_climate | PASS | 285 | 5.2 | 1 |
@@ -216,6 +219,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_own_story_dark | PASS | 451 | 5.7 | 1 |
 | test_own_story_frontier | **red** | 992 | 5.5 | 1 |
 | test_own_story_frontier.on_66d7fd8655 | **red** | 2784 | 5.2 | 1 |
+| test_own_story_frontier.once_more | **red** | 3263 | 5.4 | 1 |
 | test_own_story_provinces | PASS | 557 | 5.8 | 1 |
 | test_pack_refs | PASS | 74 | 3.7 | 1 |
 | test_pack_whole_e2e | **red** | 323 | 5.4 | 1 |
@@ -436,6 +440,12 @@ CHECK FAIL OS03 it is to be seen in the town, and the square says how it ended [
 CHECK FAIL OS09 who is waited for after dark has a reason for the curfew [[{ "id": "light", "text": "Hold up your light", "enabled": false, "hint": "You carry no light" }, { "id": "home", "text": "Say you are going in", "enabled": true, "hint": "Be under a roof within the hour" }, { "id": "pay", "text": "Pay the fine (6 copper)", "enabled": true, "hint": "And no more is said tonight" }, { "id": "w
 CHECK ok   OS07 0 SCRIPT ERROR []
 TEST own_story frontier_colonies FAIL (9 checks, 3 failed)
+```
+
+test_own_story_frontier.once_more:
+```
+CHECK FAIL OS02 played by keys to a public end [["b1:board", "b1:wall", "b2:hear", "b3:more", "b4:crooked", "b5:clock", "b6:clock"], "alone", 4, true, [{ "due": true, "step": 24, "stage": "iter 6", "goal": "Twelve Beams: tell Emeric of Pellenmere which way to cut the beams, at the timber by the south road, day or night.", "prompt": "[@interact] Look at the bed", "pins": ["The Sunken Flagon", "Emer
+CHECK FAIL OS03 it is to be seen in the town, and the square says how it ended ["", "", true]
 ```
 
 test_pack_whole_e2e:
