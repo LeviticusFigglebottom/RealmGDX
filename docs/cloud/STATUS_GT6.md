@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 00:38 UTC (running: 0101_002121_quests-uu_gt6 test_every_script_loads, 0101_002121_quests-uu_gt6 test_first_evening_hall; 11 suites waiting)
+Heartbeat: 2027-01-01 00:52 UTC (running: 0101_004622_quests-ya_gt6 test_first_evening_hall; 19 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **Mouse alone (pointer):** every page of the valley whole at normal and largest text, 500 of 500 on de4f8f32; test_mouse_business 59 of 59 on 01b69795; the roll key green. test_card_to_read does not compile on 01b69795 (three arguments to `click`, RES_1231_222635).
