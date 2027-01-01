@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-i_gt6 (part, 1 to come, by GT6)
+# Result 0101_135755_sk-after-i_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_siege_own_town, test_war_march, 14:00 UTC. **What is not named here is free.**
 
@@ -9,6 +9,8 @@ taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_
 
 **test_war_march on 070e4a28: 19 green, 8 red, all after one: the battle does not end within the 240 seconds (wall clock) the test gives it;** the envoy, the terms and the peace have nothing to come from. All before it is green: the night, the muster, the march, the clocks. The suite took 1208 s, where it took 327 to 490 before. **Whether that is the slow look for who speaks first (RES_0101_094651_sk-after-c_gt6) is being asked:** once on f6866677, the commit under the first join, and once on a tree with the two cures (a local commit 89d74a0f on 070e4a28, not pushed).
 **Of the d list on 070e4a28: test_n_week_e2e green whole** (WK01, WK04 and WK07 were red on batch 11).
+
+**15:04 UTC, PROVED: test_war_march is green whole, no red row, with the two cures on 070e4a28 (476 s against 1208).** So its eight reds are the slow look for who speaks first and nothing of the war's: in frames of a quarter of a second the battle cannot end within its four minutes. **The slowness is on 070e4a28 as well, then,** and it is not only a test's trouble: a ruler fights his battle in it. The cures are two short pieces, `OwnLifeFacts.rows` and `TalkScenes.first_keys` kept for the Chronicle's minute; lines and caveat in RES_0101_094651_sk-after-c_gt6. (The run on the base is dropped, it is not needed any more.)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
