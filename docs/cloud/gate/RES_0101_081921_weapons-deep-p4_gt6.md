@@ -1,6 +1,6 @@
-# Result 0101_081921_weapons-deep-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_081921_weapons-deep-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p4 @ 18945d44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites probe_deep_plant, test_gear_on_back, table_gear_on_back, 08:21 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (k
 | test_gear_on_back [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 54 | 3.6 | 0 |
 | table_gear_on_back [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 201 | 3.6 | 0 |
 | test_gt6_deep -- only=heater state=sit,gallop (where) [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 38 | 3.6 | 0 |
+| test_gt6_deep -- only=longsword_plate_cloak state=swim (where) [--fixed-fps 60] | 18945d44 | pass | 38 | 3.6 | 0 |
 
 **probe_deep_plant [--fixed-fps 60]** @ 18945d44 (rc=1, 36 s)
 ```
@@ -200,4 +201,9 @@ DEEP tick 140 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up do
 DEEP tick 145 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up down front back] ["torso 6", "torso 22", "torso 8", "upper_leg_r 10", "torso 6", "torso 20"] | hips y 1.09
 DEEP tick 200 shield_back 6 cm: at (-0.06, 1.22, 0.08) between [left right up down front back] ["torso 8", "torso 22", "torso 6", "torso 6", "torso 6", "torso 22"] | hips y 1.08
 DEEP tick 205 shield_back 6 cm: at (-0.08, 1.22, 0.10) between [left right up down front back] ["torso 6", "torso 22", "torso 6", "torso 6", "torso 6", "torso 22"] | hips y 1.09
+```
+
+test_gt6_deep -- only=longsword_plate_cloak state=swim (where) [--fixed-fps 60] @ 18945d44, lines asked for:
+```
+DEEP tick 80 arms_back 6 cm: at (0.08, 1.06, -0.30) between [left right up down front back] ["torso 20", "torso 18", "torso 8", "hips 14", "torso 6", "torso 22"] | hips y 0.89
 ```
