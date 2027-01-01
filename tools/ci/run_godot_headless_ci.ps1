@@ -1134,6 +1134,7 @@ $godotSuites = @(
     @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
     @{ Name = "test_plea_stories"; Script = "res://tests/pleas/test_plea_stories.gd" },
     @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
+    @{ Name = "test_pleas_beside"; Script = "res://tests/pleas/test_pleas_beside.gd" },
     @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
     @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
     @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
