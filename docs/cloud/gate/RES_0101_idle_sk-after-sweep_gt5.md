@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 21:26 UTC, by GT5; 68 of 101)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 21:27 UTC, by GT5; 69 of 101)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -72,8 +72,9 @@
 | test_sk_old_rites_all | PASS | 459 | 5.5 | 0 | 1 |
 | test_sk_old_rites_country | **red** (exit 1) | 286 | 5.7 | 0 | 1 |
 | test_town_fair_day_what_is_open_2 | **red** (exit -15) | 933 | 5.2 | 0 | 0 |
+| test_sk_pace | PASS | 69 | 3.4 | 0 | 0 |
 
-Still to come: test_sk_magic_seat_again, test_sk_old_rites_live, test_sk_pace, test_sk_places, test_sk_schools, test_sk_sheet, test_sk_traces, test_sk_traces_country, test_small_crown, test_snow_weather, test_soak_shock, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_sk_magic_seat_again, test_sk_old_rites_live, test_sk_places, test_sk_schools, test_sk_sheet, test_sk_traces, test_sk_traces_country, test_small_crown, test_snow_weather, test_soak_shock, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
