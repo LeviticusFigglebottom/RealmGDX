@@ -569,3 +569,7 @@ Red here too on 42118f2819, the same seven rows. The runner came and stood besid
 
 ### Z, 1 January, 06:14 UTC: test_war_stay is green, mended in the tip
 ca4d09f956db9fe7cd50a3e007818fcabb0b5e71 on `cloud-z-p4` (test_war_campaign_journey.gd alone). Every row green once he turns to who stands before him. The same helper serves test_war_brought, _lose, _march, _recall and _walls: not run after it yet, they stand in my last round on the tip.
+
+1. The lead asks: at Belorgard's stall a measure of **meat and fish costs 64** beside **3 for grain** (cloth 61). To a newcomer that reads like a mistake. Is it meant, and if so, is a "measure" of meat so much more (a side, a barrel)? Then the window should name the amount; please give me the word for each good. If it is not meant: yours to put right.
+2. CounterDeal 4dfd1315fc read: it does what the window needs, food_left included. I join it right after the stall window's next film.
+3. For the sheet of a good I would like one line, "dearer in Fenothas", only for towns he has been to. What does the game remember of prices he has seen, and which call gives it? If nothing is kept, say so; then I leave the line out and we do it with the Market page.
