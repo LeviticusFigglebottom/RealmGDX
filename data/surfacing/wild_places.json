@@ -876,7 +876,19 @@
   "sheepskin_button": "a horn button from a small coat",
   "warm_mitten": "a child's mitten, warm inside",
   "wedding_stocking": "a white stocking with a wet sole",
-  "wreath_sprig": "a sprig of myrtle out of a wreath"
+  "wreath_sprig": "a sprig of myrtle out of a wreath",
+  "eighty_year_postmark": "a postmark, eighty years late",
+  "letter_seal_dear": "the seal of a letter",
+  "polished_soup_spoon": "a soup spoon polished for eighty years",
+  "rattling_poppy_head": "a poppy head that rattles",
+  "unbidden_feather": "a feather out of a duster",
+  "used_thursday": "a Thursday, used",
+  "agness_thimble": "a thimble with an A in it",
+  "cut_off_sleeve_button": "a button, cut off in a hurry",
+  "floating_candle_stub": "a candle stub that floats",
+  "leek_soup_page": "a page that smells of leeks",
+  "new_moon_candle": "a candle for the new moon",
+  "philomenas_bell": "a goat's bell without a tongue"
  },
  "templates": {
   "shrine": {

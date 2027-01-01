@@ -1040,7 +1040,19 @@
   "sheepskin_button": {"name": "Horn button from a small coat", "desc": "It came off when she would not hold still. He says that there is no hurry with it."},
   "warm_mitten": {"name": "Child's mitten, warm inside", "desc": "It lay in the gap in the snow. It is still warm, and nobody has found out why."},
   "wedding_stocking": {"name": "White stocking with a wet sole", "desc": "She went out to him in it, and did not slip."},
-  "wreath_sprig": {"name": "Sprig of myrtle out of a wreath", "desc": "From one who did not hurry."}
+  "wreath_sprig": {"name": "Sprig of myrtle out of a wreath", "desc": "From one who did not hurry."},
+  "eighty_year_postmark": {"name": "Postmark, eighty years late", "desc": "Two coppers were due on it. It came from three paces away."},
+  "letter_seal_dear": {"name": "Seal of a letter", "desc": "It held for eighty years what somebody could not bring himself to say."},
+  "polished_soup_spoon": {"name": "Soup spoon polished for eighty years", "desc": "One can see oneself in it, upside down and well looked after."},
+  "rattling_poppy_head": {"name": "Poppy head that rattles", "desc": "There are a good many afternoons in it."},
+  "unbidden_feather": {"name": "Feather out of a duster", "desc": "Nobody told it to."},
+  "used_thursday": {"name": "Thursday, used", "desc": "A leaf from a calendar. It has been folded and unfolded rather often."},
+  "agness_thimble": {"name": "Thimble with an A in it", "desc": "It was in the pocket of the other Agnes. The stitches are very small."},
+  "cut_off_sleeve_button": {"name": "Button, cut off in a hurry", "desc": "With a bread knife, up a sleeve, in relief."},
+  "floating_candle_stub": {"name": "Candle stub that floats", "desc": "It came back to the bank, as if it had been lent. There were still seven."},
+  "leek_soup_page": {"name": "Page that smells of leeks", "desc": "It was stuck to the next one. On the back somebody has written: and then soup."},
+  "new_moon_candle": {"name": "Candle for the new moon", "desc": "Burnt down a finger's breadth each time, for eleven years."},
+  "philomenas_bell": {"name": "Goat's bell without a tongue", "desc": "It was taken out so that the meetings should be secret. She never forgave them that."}
  },
  "instance_grammar": {
   "victim_belongings": [
