@@ -41,6 +41,7 @@ func _run() -> void:
 	hb.setup("bramble", g, true)
 	hb.place(Vector3.ZERO, 0.0)
 	var a: RigActor = Sheet.dressed(stage, Sheet.PEOPLE["owner"].merged({worn = ["cloak"], shield = ""}, true))
+	a.standalone = true                 # (he ticks as in the game: unticked he stood on her back, and nothing here was a rider's)
 	a.slot = 0
 	a.collision_layer = 0
 	a.collision_mask = 0
@@ -59,6 +60,7 @@ func _run() -> void:
 			a.rig._use_full(true)
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space
+	a.rig.set_process(false)                # (its skin is laid here once a frame: twice, she went at half her pace for the cloak)
 	for i in 60:
 		await process_frame
 	var got := {}
@@ -113,7 +115,10 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		r.breaks += bent
 		least = minf(least, bent)
 		most = maxf(most, bent)
-		var out: float = a.rig._cloak_off.x
+		# (how far its hem is behind the place on his shoulders where it hangs, whichever way his trunk leans)
+		var low: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
+		var x := hb.global_transform.affine_inverse() * a.rig.global_transform
+		var out := (x * (a.rig._cloak_links[0] * (low.at as Vector3))).z - (x * (a.rig._cloak_links[2] * (low.tip as Vector3))).z
 		r.hem += out
 		lo = minf(lo, out)
 		hi = maxf(hi, out)
