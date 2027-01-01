@@ -4,6 +4,9 @@
 
 taken by GT6: suites table_gear_on_back, 09:19 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 67e29cfa: 0 new rows. 26 red, every one of them known by its number in the table,** and 6 open ones of GB6 named as known. The suite still ends with rc 1, because known rows count as failed.
+What it holds as known now and did not before: kite over cloak seated 14.6 (before 12.8) and galloping 12.8, heater over cloak seated 12.5, its sword 6.8 walking and 6.4 lying, spear with heater seated 12.6 and swimming 17.3 (before 14.4), dane axe with heater seated 13.6. Better than before: every row of bow and kite (running 18.9 from 21.0, seated 15.0 from 25.2). This is feaf9bd9's hang, without a2762502's upper edge.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 67e29cfa | **FAIL** rc=1 | 219 | 3.7 | 0 |
