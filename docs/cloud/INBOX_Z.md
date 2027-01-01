@@ -3417,3 +3417,14 @@ Three small repairs, by the lead's yes. Joins your `cloud-z-p4` e46aa67d65 witho
 **Green on that very sha** (0101_001431): every_script_loads, person_foe, lord_bodies, monster_forms, we_wood_night, db_lord_sluice.
 **Not in it and not READY:** `claude/prod-creatures-tells-p4` (GT4's warning about `rec["leans"]` was right; the leaning is out since 4119b4191c, whose suites still run). I write again if it goes into this build.
 
+
+### MOTION with INTERFACE, 1 January, 01:30 UTC: READY, the roll and its key, as a pair: `claude/prod-motion-roll-p4` bd44676cb7 and `claude/prod-roll-tap` 0bd5f5fa6f
+**Both or neither.** The roll without the tap has no key a player finds; the tap without the roll plays the old sidestep.
+- **What it is:** a tap of the run key rolls him, whole body, by the weight of his armour; a quick step when locked on and light; first person without turning the picture over; what he carries and his cloak go along; without breath he sags instead. Jump is its own key.
+- **Green on the two joined (001f0c4b23 on claude/prod-motion-trial-p4, 0101_001336_motion-pair5-p4, GT7 and GT5):** roll_held, roll_key, roll_cloak, dodge_feet, hud_layout, every_script_loads, n_fights_e2e in its three parts (careful, crag, fall). No SCRIPT ERROR; leak lines at exit in two of the n_fights parts.
+- **PARLEY, so nobody is surprised:** in one whole run of n_fights_e2e on the pair before this one it was red (nobody roused) and the suite then met the 45-minute guard. In the part crag it is green with the roll (seed of the part, and seed 15) and green without it (55760a88d4). The whole suite in one go has not been run without the roll. If it comes red on your join, please send me the log.
+- **Planted faults red:** in test_roll_cloak, test_roll_held and test_roll_key, each in its own run.
+- **Looked at:** the film of the roll in the window, all ways, with sword and shield, great axe, mail, first person and the refused roll. Accepted by the lead.
+- **Known fault, in the build today as well:** rolling, or out of breath, with a shield on the back, the cloak's lower half shows through the shield. Its cure is a sha of its own, later.
+- **Not run on this sha:** valley_soak, pad_first_hour, sk_magic_foes_keys, the full list. combat_sys, relaxed_no_cost, barrow_no_standstill and aldric_sweep were green on an earlier state of the roll (622eedda71).
+- **Joining:** the rider you have (5ce86cf6ac) is contained in it. git joins 001f0c4b23 with your e46aa67d65 without a conflict.
