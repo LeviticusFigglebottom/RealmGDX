@@ -4,6 +4,43 @@
 
 taken by GT6: suites probe_board_air, 07:48 UTC. **What is not named here is free.**
 
+**probe_board_air on fcc1e6a2 (the cloak and the scabbard joined), against b610d2a2 (this night's flat bow, measured here at 06:15):**
+
+- **What was in what is beneath is out of it: better in all 32 rows, from 10.4 cm in the mean to 2.0.** That was the cloak coming through the board.
+- **Without a cloak no number has moved:** the plain shield on a man who stands still has 25.1 cm (kite) and 28.1 cm (heater) of air at its foot, as before; over a bow 31.4 and 31.7.
+- **Under a cloak one now sees more air at the foot**, for the cloth lies flatter on him and the board stays where it was (15 rows of 32 more, 1 less; the mean of all 20.2 to 25.1): standing 4.9 to 15.0 (kite), 11.7 to 16.6 (heater), walking 1.3 to 16.7 and 3.9 to 18.0. The middle of the board is 0 to 1.5 cm farther from his back.
+
+| stand | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 8.2 | 8.2 | 25.1 | 25.1 | 3.8 | 3.8 |
+| kite_shield +cloak | 7.5 | 8.8 | 4.9 | 15.0 | 10.0 | 7.3 |
+| kite_shield +bow | 14.0 | 14.0 | 31.4 | 31.4 | 7.6 | 7.6 |
+| kite_shield +bow +cloak | 13.6 | 15.1 | 11.6 | 14.3 | 11.2 | 13.5 |
+| heater_shield | 6.1 | 6.1 | 28.1 | 28.1 | 6.5 | 6.5 |
+| heater_shield +cloak | 5.4 | 5.6 | 11.7 | 16.6 | -1.2 | -0.8 |
+| heater_shield +bow | 14.0 | 14.0 | 31.7 | 31.7 | 1.4 | 1.4 |
+| heater_shield +bow +cloak | 11.7 | 12.7 | 13.7 | 19.4 | 0.7 | 0.3 |
+| walk | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 9.7 | 9.7 | 31.5 | 31.5 | 5.5 | 5.5 |
+| kite_shield +cloak | 7.4 | 8.4 | 1.3 | 16.7 | 10.0 | 7.7 |
+| kite_shield +bow | 16.4 | 16.4 | 41.1 | 41.1 | 7.7 | 7.7 |
+| kite_shield +bow +cloak | 13.5 | 14.7 | 4.0 | 22.4 | 11.2 | 14.9 |
+| heater_shield | 6.2 | 6.2 | 28.4 | 28.4 | 6.5 | 6.5 |
+| heater_shield +cloak | 5.5 | 5.8 | 3.9 | 18.0 | -1.2 | 6.4 |
+| heater_shield +bow | 16.2 | 16.2 | 42.3 | 42.3 | 4.8 | 4.8 |
+| heater_shield +bow +cloak | 11.6 | 12.8 | 5.1 | 47.5 | 0.7 | 2.1 |
+| gallop | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 8.2 | 8.2 | 19.9 | 19.9 | 3.4 | 3.4 |
+| kite_shield +cloak | 7.5 | 7.4 | 14.7 | 20.9 | 10.0 | 10.0 |
+| kite_shield +bow | 12.9 | 12.9 | 26.3 | 26.3 | 6.8 | 6.8 |
+| kite_shield +bow +cloak | 13.6 | 13.5 | 21.5 | 29.8 | 11.2 | 19.4 |
+| heater_shield | 6.0 | 6.0 | 27.7 | 27.7 | 6.4 | 6.4 |
+| heater_shield +cloak | 5.6 | 5.4 | 21.0 | 22.1 | -1.2 | -1.2 |
+| heater_shield +bow | 13.1 | 13.1 | 28.0 | 28.0 | 1.0 | 1.0 |
+| heater_shield +bow +cloak | 11.7 | 11.7 | 18.2 | 26.5 | 0.7 | 0.7 |
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_board_air [--fixed-fps 60] | fcc1e6a2 | **FAIL** rc=4 | 72 | 3.6 | 0 |
