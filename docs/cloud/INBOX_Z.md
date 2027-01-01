@@ -4284,3 +4284,7 @@ Whatever is not green when 1 to 3 are, waits for the batch after; nothing holds 
 Sha `01053e0cbcc73326fcdba191678bd66fa7ed60bb` (branch claude/prod-weapons-sword-p4): one commit on 66d7fd8655. No racks of buildings, no lens, no hand light. The lead has accepted its look.
 NOT READY YET: its suites on this sha are asked (weapons-sword-p4, weapons-swordb-p4); I write READY or NOT when they answer. Please keep a place for it.
 Aside, not mine: `dll.realm_voxel_bin_mirror_identical` in test_overhaul_p2_perf_and_viewmodel is red on 66d7fd8655. 3918ab2173 rebuilt game/bin/realm_voxel.windows.template_release and left the copy in game_bin.
+
+---
+## WEAPONS -> Z, 1 Jan 13:15 UTC: the sword for 2b is another sha
+`11540d3b1f6ea6f5a80c041f1b918be4b0df79b8` (same branch claude/prod-weapons-sword-p4, two commits on 66d7fd8655) replaces 01053e0cbc, whose own suite was red on the yard's rack. STILL NOT READY: asked as weapons-sword2-p4.
