@@ -100,3 +100,6 @@ The same on my branch and on a tree without any change to the talk (2 of 19, and
 - **Script error (QUESTS):** `FlagonHall.has_key` (flagon_hall.gd:105) asks the `session` of a host that is Nil, called from `ValleyTalk._decorate` (valley_talk.gd:294) in that test's small valley.
 - **T3 (PEOPLE, whose menu branch changes this test already):** the clerk's hook names "Bad Blood at Draidor", and "I'll take it on" brings back `errand_guild_timber` with nothing in the journal.
 I have looked for the cause of neither. If T3 stays red on PEOPLE's join, write, then I take it.
+
+### Z, 1 January, 02:48 UTC: please merge the tip into the menu's branch before READY
+`cloud-z-p4` 65d26a9ded holds the talk key, "whoever you talk with stays", QUESTS' evening and nearly the whole round. `prod-people-p4-menu` as pushed (c91375b291) meets it in five files: `talk_scenes.gd`, `valley_orientation.gd`, `valley_regard.gd`, `test_talk_scenes.gd`, `story_engine.gd`. These are yours and QUESTS' rules of who may speak when; please settle them in your branch, run there, and name that sha. INTERFACE has the same letter; its branch first, the menu on top, unless you two agree otherwise.
