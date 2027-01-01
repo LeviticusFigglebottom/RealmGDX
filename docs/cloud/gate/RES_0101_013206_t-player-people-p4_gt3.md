@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 6 to come, 02:23 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:25 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen.before, test_town_dead.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_town_dead.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -12,13 +12,17 @@ For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231
 
 **From 02:28 UTC on, what had not begun runs on eb1142ca4, as T asked: test_life_bond, test_fix_companions, test_life_lines and the second run of test_town_dead.**
 
-**test_magic_on_the_fallen: red (exit 1, SCRIPT ERROR 2) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+**test_magic_on_the_fallen: red (exit 1, SCRIPT ERROR 2) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
 As a player begins:
 ```
 SCRIPT ERROR: Trying to cast a freed object.   at: ValleyCombatEncounters._apply_damage_to_target (res://scenes/valley/valley_combat_encounters.gd:1556)
 SCRIPT ERROR: Trying to cast a freed object.   at: _fire_goes_on (res://tests/playtest3/test_magic_on_the_fallen.gd:170)
 FAIL MF3 somebody grown is left  []
+```
+With REALM_TEST_AS_BEFORE=1:
+```
+(no failing line)
 ```
 
 **test_struck_people: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
@@ -53,7 +57,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-7 pass, 3 not; SCRIPT ERROR lines 2; leaks at exit: MY_COPY_struck.new, test_magic_on_the_fallen, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.before
+8 pass, 3 not; SCRIPT ERROR lines 2; leaks at exit: MY_COPY_struck.new, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -62,6 +66,7 @@ With REALM_TEST_AS_BEFORE=1:
 | MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
 | test_magic_on_the_fallen | **red** | 230 | 5.1 | 1 |
+| test_magic_on_the_fallen.before | PASS | 249 | 5.0 | 1 |
 | test_struck_people | **red** | 152 | 4.8 | 1 |
 | test_struck_people.before | PASS | 182 | 4.9 | 1 |
 | test_taken_by_the_watch | PASS | 698 | 5.3 | 1 |
