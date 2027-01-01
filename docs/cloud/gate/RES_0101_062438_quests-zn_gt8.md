@@ -1,3 +1,16 @@
-# Result 0101_062438_quests-zn_gt8 (part, 11 to come, by GT8)
+# Result 0101_062438_quests-zn_gt8 (part, 10 to come, 06:30 UTC, by GT8)
+- branch: claude/prod-quests-p4@bd5ad0cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_every_script_loads | **FAIL** | 1 | 160 | 2 | 0 |
+
+**test_every_script_loads** (rc=1, 160 s)
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "line" declared in this scope.
+SCRIPT ERROR: Parse Error: There is already a variable named "st" declared in this scope.
+FAIL ES0 4028 scripts load  [res://tests/ui/test_task_card_live.gd, res://tests/prod_quest/test_one_truth.gd]
+```
 
 **GT8 has eleven (06:25 UTC): test_own_past, test_task_card_live, test_wagon_and_boy, test_z_audit2, test_orientation_line, test_orientation_never_sticks, test_story_town, test_text_fit_world_cards, test_talk_scenes, test_every_script_loads, test_first_half.** GT3 has the other six. Nothing of the seventeen is left over. Whoever is free may take from the end of mine; please say so here.
+
