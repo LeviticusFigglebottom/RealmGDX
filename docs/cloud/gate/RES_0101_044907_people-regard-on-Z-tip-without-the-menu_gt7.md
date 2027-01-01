@@ -1,7 +1,20 @@
 # RES 0101_044907_people-regard-on-Z-tip-without-the-menu_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 05:24 UTC. claude/cloud-z-p4 c035ed059. **Taken by GT7, 04:49 UTC: test_life_regard.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 05:26 UTC. claude/cloud-z-p4 c035ed059. **Taken by GT7, 04:49 UTC: test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**The answer: most of it is not the menu's.** Without the menu, on Z's tip c035ed059, RG3, RG3b, RG4, RG5, RG6 and RG7 are red. Plain fab4e31a8 has RG3b and RG4 alone, so RG3, RG5, RG6 and RG7 came into Z's tip with something else joined since batch 11.
+| row | plain fab4e31a8 | Z's tip c035ed059 | with the menu bcfec17e2 |
+|---|---|---|---|
+| RG1 stranger greeted | green | green | **red** |
+| RG3 joined, greeted for it | green | red | red |
+| RG3b the bread | red | red | red |
+| RG4 spoken to as a Warden | red | red | green |
+| RG5 the Warden's room at half | green | red | green |
+| RG6 a word in passing | green | red | green |
+| RG7 the guard's shift | green | red | red |
+| RG8 to RG15 | green | not reached | red: RG8, 9, 10, 11, 15 |
+The run was cut by its clock (1800 s) after RG7; it goes slower here than elsewhere (1637 s with the menu, 831 s on the plain base).
 
 ## Red
 - `test_life_regard` rc 124 (guard: cut for time), 1801 s, 0 SCRIPT ERROR, peak 5173 MB, 1 beside at start
