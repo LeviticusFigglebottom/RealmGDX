@@ -35,6 +35,7 @@ const KINDS := {
 		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
 	"straw": ["res://scenes/valley/sk/valley_ways.gd"],
+	"camp_smoke": ["res://world/wayside/camp_smoke.gdshader"],
 	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 }
 
@@ -300,6 +301,24 @@ func _make_far_houses() -> Node:
 
 
 ## The sickbed straw of the first lesson (ValleyWays._keep_heap): plain boxes, lit, each of one colour.
+## The smoke of a scene beside the road, as its own code makes it; the engine draws such particles as a multimesh with colours and data of their own.
+func _make_camp_smoke() -> Node:
+	var at := Node3D.new()
+	WaysideLife.new()._smoke(at, false)
+	var p := at.get_node(^"Smoke") as CPUParticles3D
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = p.mesh
+	mm.instance_count = 1
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = p.cast_shadow
+	at.free()
+	return mi
+
+
 func _make_straw() -> Node:
 	var mi := MeshInstance3D.new()
 	var bx := BoxMesh.new()
