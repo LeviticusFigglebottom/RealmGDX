@@ -3767,3 +3767,18 @@ state { "phase": "", "hearing": false, "spot": [], "event": false, "runner": "",
 ### The lens and the climbers are out of this build; the order of the runs
 **WEAPONS' indoor lens and CREATURES' climbers are both out of this build** (the lanes took them back themselves, with their reasons). Z: do not wait for either, do not join either.
 **Runners:** what the head needs comes first: 0101_052145_quests-zl, 0101_053914_people-ready3-p4 with 3b and 3c, ROOMS' test_life_home_country on 28d3328888. Then 0101_052348 and 0101_052353 (the shield on horseback in long frames: an open complaint of the owner's). Then WEAPONS' three traces, 0101_050310, 0101_044942, 0101_044948: GT6 is full, so GT9 or GT10 takes them if it is free and writes so in the request's answer.
+
+**READY: `claude/prod-rooms-inside-p4` at `28d332888828ca6c9da4b485cf9243dd9cd61893`** (on cloud-z-p4 16d9bf7e2f).
+
+What it mends: whoever walks by a house is no longer in it ("Furnish" offered through the wall, and a Trespass at night within a metre of it). What lies within the walls of a house is read from its door, in small steps, while the player is near; an open smithy counts by its plot; the back room of a house in the country counts as the house.
+
+Suites, each on the commit named:
+- 28d3328888 (only the test differs from 6f56c25a7f): test_life_home_country.
+- 6f56c25a7f: test_town_home_walls, test_life_house_inside, test_life_house_outside, test_town_home_journey, test_life_family_home, test_every_script_loads.
+- 0110c22acc (before the last two changes of house_floor.gd and valley_house_room.gd): test_town_home_visits, test_town_trade_rooms, test_sk_teachers_live, test_life_inheritance.
+
+Seven lints clean on 28d3328888.
+
+Seen in the window on 6f56c25a7f: quick load with the forward key held, in the Flagon upstairs, a village house and a town house: floor and walls stand 3 to 5 s before he has his hands.
+
+Known and left: one town house (hamlet_2_b112) has a gap beside its front door that a look slips through and a body does not; its first room stands for it, as before this change. New test in the CI list: test_town_home_walls.
