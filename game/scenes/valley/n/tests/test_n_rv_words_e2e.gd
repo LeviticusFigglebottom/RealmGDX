@@ -3,9 +3,9 @@ extends SceneTree
 ## A player from New Journey (the real wizard, LifeJourney.begin) in the walked valley, with real input only: keys
 ## through Input.parse_input_event (E), the move key held with the camera turned toward where they go, the talk
 ## panel's and the cards' buttons pressed through their pressed signal. The test only reads state.
-##   GOSSIP  (17) "Tell me about someone": the intro is followed by the gossip itself, a line naming a real person of
-##           the town; the menu names others to ask about, a way back to the topics and Farewell (not only Court and
-##           Farewell); asking about one of them answers, and the topics come back
+##   GOSSIP  (17) "Who should I know here?" (since 31 December nobody is asked after people he has not heard of): the answer
+##           names a real person of the town; now that one can be asked after by name, the asking is answered, and the
+##           questions stand there again with a way back
 ##   NIGHT   a night at the Flagon really passes (without it the thefts were tried at dusk, as the stalls shut)
 ##   THEFT   (18) a theft at a manned stall by the card's button says where the player stands: "Nobody saw you" /
 ##           "Nobody else saw you, but <keeper> knows your face" / "<Name> saw you" with what the watch does, and
@@ -104,6 +104,10 @@ func talk() -> ValleyTalk:
 
 func menu_ids() -> Array:
 	return (talk().last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.get("id", "")))
+
+
+func page_ids() -> Array:
+	return (talk().last_response.get("page", []) as Array).map(func(m: Dictionary) -> String: return String(m.get("id", "")))
 
 
 func _watch_toast() -> void:
@@ -249,12 +253,12 @@ func _run() -> void:
 # ------------------------------------------------------------------ GOSSIP (17)
 
 ## Walks up to the nearest resident who is out and presses E until the talk opens. The person's key, "" if nobody.
-func _open_talk() -> String:
+func _open_talk(but: Dictionary = {}) -> String:
 	for _try in 8:
 		var me := v.player_actor.global_position
 		var best: Dictionary = {}
 		for c: Dictionary in talk()._candidates():
-			if String(c.key) == ValleyMounts.MASTER_KEY:
+			if String(c.key) == ValleyMounts.MASTER_KEY or but.has(String(c.key)):
 				continue
 			if best.is_empty() or (c.pos as Vector3).distance_to(me) < (best.pos as Vector3).distance_to(me):
 				best = c
@@ -274,47 +278,46 @@ func _open_talk() -> String:
 
 
 func _gate_gossip() -> void:
-	var who := await _open_talk()
+	var who := ""
+	var met := {}
+	for _n in 8:                                           # (who sees nobody all day cannot say whom to know: he asks the next)
+		who = await _open_talk(met)
+		if who == "":
+			break
+		met[who] = true
+		await press_talk(TalkMenu.QUESTIONS)
+		if TalkMenu.WHO in page_ids():
+			break
+		await close_all()
 	_ok("GOSSIP", "walking up to a resident and pressing E opens the talk", who != "", "with '%s'" % who)
 	if who == "":
 		return
 	var npc := talk().talking
 	var me := int(talk().last_response.get("player", 0))
-	_ok("GOSSIP", "the topics offer \"Tell me about someone\"", "topic:people" in menu_ids(), str(menu_ids()))
-	await press_talk("topic:people")
-	var r: Dictionary = talk().last_response
-	var said: Array = (r.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return int(l.get("who", 0)) == npc and String(l.get("kind", "")) != "tic")
-	var texts: Array = said.map(func(l: Dictionary) -> String: return String(l.get("text", "")))
-	print("    %s on someone: %s" % [store().display_name(npc), " / ".join(PackedStringArray(texts))])
-	# The gossip names a real person of the town: someone in Belorgard's people, not the speaker, not the player.
-	var named := ""
-	for i in range(1, texts.size()):
-		for id: int in store().persons.keys():
-			if id == npc or id == me or store().is_player(id):
-				continue
-			var fn := String(store().first_name(id))
-			if fn.length() >= 3 and String(texts[i]).contains(fn):
-				named = String(store().display_name(id))
-				break
-		if named != "":
-			break
-	_ok("GOSSIP", "after the intro the gossip comes: a line about a real person of the town (bounded)", texts.size() >= 2 and texts.size() <= 4 and named != "",
-		"%d lines, names '%s'" % [texts.size(), named])
-	var ids := menu_ids()
-	var people_rows := ids.filter(func(id: String) -> bool: return id.begins_with("people:"))
-	_ok("GOSSIP", "the menu goes on: others to ask about, a way back to the topics, Farewell (not only Court and Farewell)",
-		people_rows.size() >= 1 and "topic:menu" in ids and "farewell" in ids and ids.size() <= 9, str(ids))
+	_ok("GOSSIP", "the questions offer \"Who should I know here?\", and nobody he has not heard of", TalkMenu.WHO in page_ids() and not page_ids().any(func(id: String) -> bool: return id.begins_with("people:") and talk().menus().knows_of(talk().menu_ctx(), int(id.get_slice(":", 1))).is_empty()), "%s after %d" % [str(page_ids()), met.size()])
+	await press_talk(TalkMenu.WHO)
+	var texts: Array = (talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))
+	print("    %s on whom to know: %s" % [store().display_name(npc), " / ".join(PackedStringArray(texts))])
+	# The answer names a real person of the town: someone in Belorgard's people, not the speaker, not the player.
+	var named := 0
+	for id: int in store().persons.keys():
+		if named == 0 and id != npc and id != me and not store().is_player(id) and String(store().first_name(id)).length() >= 3 and " ".join(PackedStringArray(texts)).contains(String(store().first_name(id))):
+			named = id
+	_ok("GOSSIP", "the answer names a real person of the town (bounded)", texts.size() >= 1 and texts.size() <= 4 and named != 0, "%d lines, names '%s'" % [texts.size(), store().first_name(named) if named != 0 else ""])
+	if not page_ids().any(func(id: String) -> bool: return id.begins_with("people:")):
+		await press_talk(TalkMenu.QUESTIONS)
+	var people_rows := page_ids().filter(func(id: String) -> bool: return id.begins_with("people:"))
+	var told := people_rows.filter(func(id: String) -> bool: return " ".join(PackedStringArray(texts)).contains(String(store().first_name(int(id.get_slice(":", 1))))))
+	_ok("GOSSIP", "now he can ask after one he was told of just now, and there is a way back", told.size() >= 1 and (TalkMenu.BACK in page_ids() or "farewell" in page_ids()) and page_ids().size() <= TalkMenu.MOST, str(page_ids()))
 	if people_rows.is_empty():
 		return
-	await press_talk(String(people_rows[0]))
-	var r2: Dictionary = talk().last_response
-	var t2: Array = (r2.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return int(l.get("who", 0)) == npc and String(l.get("kind", "")) == "topic")
-	var subj := int(String(people_rows[0]).get_slice(":", 1))
-	print("    asked about %s: %s" % [store().display_name(subj), " / ".join(PackedStringArray(t2.map(func(l: Dictionary) -> String: return String(l.text))))])
-	_ok("GOSSIP", "asking about one of them answers, and the topics come back", not t2.is_empty() and "topic:people" in menu_ids(), str(menu_ids()))
-	await press_talk("topic:people")
-	await press_talk("topic:menu")
-	_ok("GOSSIP", "\"Ask about something else\" goes back to the topics", "topic:people" in menu_ids() and "topic:rumours" in menu_ids(), str(menu_ids()))
+	await press_talk(String((told if not told.is_empty() else people_rows)[0]))
+	var t2: Array = (talk().last_response.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return int(l.get("who", 0)) == npc and String(l.get("kind", "")) == "topic")
+	print("    asked about %s: %s" % [people_rows[0], " / ".join(PackedStringArray(t2.map(func(l: Dictionary) -> String: return String(l.text))))])
+	_ok("GOSSIP", "asking about that one answers, and the talk goes on", not t2.is_empty() and page_ids().size() >= 2, str(page_ids()))
+	await close_all()
+	if not talk().is_open():
+		return
 	await press_talk("farewell")
 	await frames(4)
 

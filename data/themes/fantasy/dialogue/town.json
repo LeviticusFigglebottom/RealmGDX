@@ -1326,6 +1326,84 @@
       {"t": "I told them to salt some down while there was some. Three of them did.", "w": 3, "when": ["speaker.role == role.priest"]},
       {"t": "Fewer singers on the way home. I rather miss them.", "w": 3, "when": ["speaker.role == role.guard"]}
     ],
+  "town.child.siege": [
+   "We're not allowed on the wall. I've counted the ladders from the loft, though.",
+   "My brother says he isn't scared. He sleeps under the bed now.",
+   "There are people outside with tents. They never come and play.",
+   "You can hear their drums if you put your ear on the well.",
+   "Mam says not to stand by the gate. I'm not. I'm standing near it."
+  ],
+  "town.child.famine": [
+   "I drew a loaf with chalk. It didn't help.",
+   "Are you going to eat that?",
+   "We had soup. It was mostly the pot.",
+   "My tooth came out, and there was nothing to blame it on.",
+   "Mam says she's had hers already. She hasn't. I watched."
+  ],
+  "town.child.plague": [
+   "You have to stay over there. I've drawn a line.",
+   "The bell keeps ringing, and nobody will say what for.",
+   "I can't go and see my friend. There's a cross on the door.",
+   "I washed my hands. Do you want to smell them?",
+   "If you cough I have to run. It's a rule."
+  ],
+  "town.child.hunger": [
+   "I'm not hungry. I'm only saying what I'd have if I was.",
+   "We had turnip, and then turnip.",
+   "Do you know where there are apples? I won't tell.",
+   "The dog's got thin. I gave him my crust. Don't say.",
+   "I dreamt about a pie and woke up biting the blanket."
+  ],
+  "town.child.fire": [
+   "It was as high as the bell! I saw it before anybody.",
+   "My shoes smell of smoke. They were my best ones.",
+   "I carried a bucket. It was only half full, but I carried it.",
+   "The cat got out. I checked."
+  ],
+  "town.child.ruins": [
+   "That used to be our door.",
+   "I found a spoon in the stones. It isn't ours. I'm keeping it safe.",
+   "We're not to climb on it. I only climbed on it once.",
+   "I know where the oven was. I can show you."
+  ],
+  "town.child.war": [
+   "My da's got a helmet now. It's too big for him.",
+   "Are you a soldier? You've got the face.",
+   "I'm the king today. It's his turn to be dead.",
+   "They took the big horse. He didn't want to go.",
+   "If the war comes here I'm going to hide in the barrel. Don't tell it."
+  ],
+  "town.child.unrest": [
+   "Everybody's shouting. When I shout I get sent to bed.",
+   "Somebody threw a cabbage at the clerk. It wasn't me. It was a good throw.",
+   "I've to be home before the lamps. It's not fair, I didn't do anything.",
+   "Da and my uncle aren't talking. They've told me to tell each other things."
+  ],
+  "town.child.want": [
+   "I'm wearing my sister's shoes. She had them from my brother.",
+   "We sold the table. We eat on the floor, like a picnic.",
+   "I'm saving up. I've got a button.",
+   "Mam said not to ask you for a copper. So I'm not asking."
+  ],
+  "town.child.plenty": [
+   "I've had honey cake four times. I was sick once, but it was worth it.",
+   "There's jam on both sides now, if you want.",
+   "We're allowed to finish the dish. All of it. With bread.",
+   "I got new shoes, and they were nobody's before.",
+   "Mam sent me for one and they gave me two."
+  ],
+  "town.child.quiet": [
+   "Nothing's happened since the cow got in the well house. That was good, though.",
+   "I'm bored. Are you bored? There's a well, if you want to look down it.",
+   "I've jumped off that wall eleven times. Do you want to see twelve?",
+   "I'm meant to be fetching water. This is the bucket."
+  ],
+  "town.child.deed": [
+   "You're the one! I told them it was you.",
+   "Mam talks about you. She does the voice.",
+   "Is it true, what you did? Were you scared?",
+   "I'm going to do that when I'm big. What you did."
+  ],
   "town.quiet": [
    {
     "t": "Quiet day. Just how I like it.",

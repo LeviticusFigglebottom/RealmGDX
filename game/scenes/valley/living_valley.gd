@@ -3736,6 +3736,7 @@ func interact_forward() -> Vector3:
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
+static var planted_second_search := false  # tests only: a talk is looked for again by his body, as before
 static var planted_feet_look := false      # tests only: the key goes by his feet, as before
 
 
@@ -4146,9 +4147,9 @@ func use_interact_target(t: Dictionary) -> bool:
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
-			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+			return planted_second_search and ValleyTalk.of(self).interact_from_player() or not planted_second_search and ValleyTalk.of(self).use_key(String(t["key"]))
 		"settlement_talk":   # B1: a region settlement's resident (region on)
-			return not SettlementTalk.of(self).talk_to_key(String(t.get("key", ""))).is_empty()
+			return SettlementTalk.of(self).use_key(String(t["key"]))
 		"dungeon_mouth":
 			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
@@ -4199,6 +4200,8 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var read := hud.prompt_text() if hud != null else ""
+	var named := last_interact_target
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
@@ -4217,7 +4220,7 @@ func action_context_interact() -> void:
 	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
 	if u.has("pick"):
-		use_interact_target(u["pick"] as Dictionary)
+		use_interact_target(_as_read(u["pick"], named, read))
 		return
 	match u["act"] as StringName:
 		&"barrow":
@@ -4227,6 +4230,16 @@ func action_context_interact() -> void:
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
 			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## What he read acts: he pressed on "Talk to Marta", and somebody who steps between in that very moment does not take her place,
+## as long as she is still in reach.
+func _as_read(pick: Dictionary, named: Dictionary, read: String) -> Dictionary:
+	if not (String(named.get("kind", "")) in ["talk", "settlement_talk"]) or not (String(pick["kind"]) in ["talk", "settlement_talk"]) or named["id"] == pick["id"] \
+			or not read.contains(pick_words(named)):
+		return pick
+	var talk: ResidentTalk = ValleyTalk.of(self) if String(named["kind"]) == "talk" else SettlementTalk.of(self)
+	return named if talk.reaches(String(named["key"]), player_actor.global_position) else pick
 
 
 ## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
@@ -5704,6 +5717,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.burnt = town_fighters().burnt_by_fire      # cloud SK
+		_fire_crew.called = func(a: ValleyResidents.Agent) -> void: ValleyTalk.of(self).called_away(a.key, "fire")
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does

@@ -134,4 +134,20 @@ func partner_key(slot: int) -> String:
 func enrich(slot: int, resp: Dictionary) -> Dictionary:
 	if director == null or not results.has(slot):
 		return resp
-	return director.enrich_dialogue_response(slot, int(results[slot]["person"]), resp)
+	return _beside(director.enrich_dialogue_response(slot, int(results[slot]["person"]), resp))
+
+
+## One past, one teacher: where the journey's own card names somebody else for the same tie (JourneyStart.resolve_opening_tie, whom
+## TownKin sends to meet him), this one says how they know him beside that other (towns/kin.json `beside`).
+func _beside(resp: Dictionary) -> Dictionary:
+	var tie: Dictionary = resp.get("personal_tie", {}) if resp.get("personal_tie") is Dictionary else {}
+	var j: Variant = _session().get("journey")
+	var op: Dictionary = (j as Dictionary).get("opening", {}) if j is Dictionary and (j as Dictionary).get("opening") is Dictionary else {}
+	var other := String(op.get("partner_name", ""))
+	var words := String((TownKin.doc().get("beside", {}) as Dictionary).get(String(tie.get("kind", "")), ""))
+	if tie.is_empty() or other == "" or words == "" or String(op.get("kind", "")) != String(tie["kind"]) or other == String(_store().call(&"display_name", int(tie["partner"]))):
+		return resp
+	for l: Dictionary in resp["lines"]:
+		if String(l.get("kind", "")) == "personal_tie":
+			l["text"] = words.format({"who": other.get_slice(" ", 0)})
+	return resp

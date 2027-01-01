@@ -189,7 +189,7 @@ func first_words(slot: int, person_key: String) -> Dictionary:
 
 
 ## The talk's opening, {} when no scene is theirs. `called`: the first sentence has just been said aloud and is not said again.
-func open(slot: int, person_key: String, npc: int, pid: int, speaker: String, _called := "") -> Dictionary:
+func open(slot: int, person_key: String, npc: int, pid: int, speaker: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	var id := running(slot, person_key)
 	if id == "":
@@ -328,7 +328,7 @@ static func problems(d: Dictionary) -> Array:
 		out.append("no node \"start\"")
 	var f: Dictionary = d.get("speaks_first", {})
 	if not f.is_empty() and not (String(f.get("how", HOWS[0])) in HOWS):
-		out.append("speaks_first.how is one of %s" % str(HOWS))
+		out.append("speaks_first.how is one of %s" % str(HOWS))   # voice-lint: ok (a log line about the file)
 	for n: String in nodes:
 		var ids := {}
 		var rows: Array = (nodes[n] as Dictionary).get("rows", [])
@@ -344,7 +344,7 @@ static func problems(d: Dictionary) -> Array:
 			if String(r.get("to", "")) != "" and not nodes.has(String(r["to"])):
 				out.append(at + "goes to no node")
 			if r.has("service") and String(r.get("done_when", "")) == "":
-				out.append(at + "a service needs done_when: the fact that says it was really done")
+				out.append(at + "a service needs done_when: the fact that says it was really done")   # voice-lint: ok (a log line about the file)
 			if r.has("check"):
 				out.append(at + "\"check\" is not built yet")
 			plain += int(not deciding(r))

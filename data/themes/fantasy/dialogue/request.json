@@ -5,16 +5,33 @@
  "doc": "Requests: how people who want something ask for it (Situation + QuestInstance). Lines rise in desperation as the clock runs (situation.urgency), and beat templates colour the ask. A lying giver uses the same words as an honest one - plus their liar's tell.",
  "symbols": {
     "request.board": [
-      {"t": "It's on the board as \"{board.title}\"{board.where}, and there's {board.left}.", "when": ["board.left"]},
-      {"t": "Look for \"{board.title}\"{board.where} on the notice board. I make it {board.left}.", "when": ["board.left"], "tags": ["honest"]},
-      {"t": "They've written it up as \"{board.title}\"{board.where}, with {board.left}.", "when": ["board.left"], "tags": ["formal"]},
-      {"t": "The notice calls it \"{board.title}\"{board.where}, and I'd not wait, there's {board.left}.", "when": ["board.left"], "tags": ["nervous"]},
-      {"t": "You'll have walked past it on the board, \"{board.title}\"{board.where}. There's {board.left} to do it in.", "when": ["board.left"], "tags": ["folksy"]},
-      {"t": "\"{board.title}\"{board.where}, that's how it stands on the board, and there's {board.left}.", "when": ["board.left"], "tags": ["curt"]},
-      "It's on the board as \"{board.title}\"{board.where}.",
-      {"t": "You'll find it on the notice board, \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["calm"]},
-      {"t": "The clerk's put it up as \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["folksy"]},
-      {"t": "Read the notice, it says \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["curt"]}
+      "There's work up on the board that nobody has taken. {board.objective}",
+      {"t": "It's been on the board and nobody will touch it. {board.objective}", "tags": ["gloomy"]},
+      {"t": "The town has a thing it wants done. {board.objective}", "tags": ["formal"]},
+      {"t": "Everybody reads the board and nobody goes. {board.objective}", "tags": ["weary"]},
+      {"t": "You'll have walked past it on the board. {board.objective}", "tags": ["folksy"]},
+      {"t": "Nobody has the time, they say. {board.objective}", "tags": ["curt"]}
+    ],
+    "request.by.today": [
+      "It has to be today.",
+      {"t": "Today. Tomorrow is no use to anybody.", "tags": ["curt"]}
+    ],
+    "request.by.tomorrow": [
+      "It has to be done by tomorrow.",
+      {"t": "Tomorrow night at the latest, I'm afraid.", "tags": ["nervous"]}
+    ],
+    "request.by.days": [
+      "It can't wait longer than {board.days}.",
+      {"t": "You've {board.days}, and then it's too late.", "tags": ["gloomy"]}
+    ],
+    "request.by.week": [
+      "Before the week is out, if you can.",
+      {"t": "I'd want it done this week.", "tags": ["curt"]},
+      {"t": "It'll keep a few days, but not the week.", "tags": ["folksy"]}
+    ],
+    "request.by.later": [
+      "There's no great hurry, but don't forget it.",
+      {"t": "Take your time over it. Only do it.", "tags": ["warm"]}
     ],
   "request.hook": [
    {

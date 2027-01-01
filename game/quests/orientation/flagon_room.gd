@@ -70,6 +70,11 @@ static func _words(id: String, rate := -1, have := 0, wake := "") -> String:
 	return String(d.get(id, "")).format({"rate": rate, "wake": wake, "have": String(d.get("nothing", "")) if have <= 0 else str(have)})
 
 
+## "I'll take it" at another price (TalkStakes).
+static func take_label(rate: int, wake: String) -> String:
+	return _words("take", rate, 0, wake)
+
+
 ## The hour a night begun at `minute` of the day ends ("07:00").
 static func wake_at(minute: int) -> String:
 	var m := posmod(minute + ValleyOrientation.sleep_minutes(posmod(minute, 1440)), 1440)

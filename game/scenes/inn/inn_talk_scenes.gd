@@ -104,6 +104,47 @@ func dress(resp: Dictionary) -> Dictionary:
 	return sc.dress(_slot(), key, resp) if sc != null and key != "" else resp
 
 
+# ------------------------------------------------------------------ the page (TalkMenu)
+
+func menus() -> TalkMenu:
+	var i := inn()
+	var v: Node = null
+	if i != null:
+		v = i.get_meta(&"_parked_valley_override") as Node if i.has_meta(&"_parked_valley_override") else ValleyStories._behind_the_door(i)
+	var s: Variant = v.get(&"session") if v != null else null
+	if s is ValleySession:
+		return TalkMenu.register(s as Object)
+	if _own_menus == null:
+		_own_menus = TalkMenu.new()
+	return _own_menus
+
+
+var _own_menus: TalkMenu = null        # an evening without a journey
+
+
+func menu_ctx(npc: int) -> Dictionary:
+	var st: Object = inn().get(&"bubble").store
+	var sc := scenes()
+	var v: Node = ValleyStories._behind_the_door(inn()) if sc != null else null
+	var s: Variant = v.get(&"session") if v != null else null
+	return {"slot": _slot(), "npc": npc, "key": key_of(npc), "place": "belorgard", "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")), "store": st,        # theme-lint: ok (the hub's id in a save)
+		"svc": _svc(), "pid": _pid(), "trade": TalkMenu.trade(st, npc) if npc > 0 else "", "world": null, "rec": {}, "folk": [], "session": s if s is ValleySession else null,
+		"log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": Vector3.ZERO, "working": npc > 0 and TalkMenu.trade(st, npc) == "innkeeper", "outside": false,
+		"now": TalkStakes._now(s as Object) if s is ValleySession else int(st.get(&"tick"))}
+
+
+## What the panel shows of all that is offered.
+func page(resp: Dictionary, opening: bool) -> Dictionary:
+	var npc := int(resp.get("npc", 0))
+	return menus().page(menu_ctx(npc), resp, opening) if npc > 0 else resp
+
+
+## The page's own rows; {} when the choice is somebody else's to answer.
+func turn_page(npc: int, choice: String, offered: Dictionary) -> Dictionary:
+	var said := menus().choose(menu_ctx(npc), choice) if npc > 0 else {}
+	return offered.merged({"lines": said["lines"], "menu": said.get("menu", offered.get("menu", [])), "closed": bool(said.get("closed", false)), "turned": true}, true) if not said.is_empty() else {}
+
+
 # ------------------------------------------------------------------ who speaks first
 
 func tick(dt: float) -> void:

@@ -383,6 +383,7 @@ func tick(dt: float) -> void:
 		if l.see_the_week(slot, vm, on_the_way(l)):
 			_log("week", "sergeant")
 	_quiet_card()
+	_behind_talk()
 	_tick_loan(l)
 	_tick_teach()
 	_tick_talks(l)
@@ -1475,6 +1476,19 @@ func _show_card(offer: Dictionary) -> void:
 static func is_asking(valley: Node) -> bool:
 	var o := valley.get_node_or_null(NODE_NAME) as ValleyOrientation
 	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
+
+
+## A card to read or a question of the road's stands aside while somebody speaks with him, and comes back after.
+func _behind_talk() -> void:
+	if not is_asking(host):
+		return
+	var talk := ValleyTalk.of(host).is_open()
+	if talk:
+		_pop_s = 0.0                    # (a pop-up nobody can see does not run down meanwhile)
+	var layer := _choice.get_parent() as CanvasLayer
+	if layer.visible == talk:
+		layer.visible = not talk
+		_choice.set_process_input(not talk)
 
 
 func _on_road_choice(_id: String) -> void:

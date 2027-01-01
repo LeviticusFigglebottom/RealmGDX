@@ -439,7 +439,7 @@ func _kept() -> void:
 	var word := {"kind": "deed", "text": "If I say it aloud we eat nettles till spring."}
 	var first := SettlementTalk.grave_only([hello, word, {"kind": "place", "text": "x"}], 1, book, "a")
 	var again := SettlementTalk.grave_only([hello, {"kind": "town", "text": "bread is dear"}], 2, book, "a")
-	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))
+	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty() and SettlementTalk.grave_only([hello], 1, book, "a", 1).is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))
 	# ... and what is told once only is not lost with it: his deed as they saw it, a ruler's fate. Planted: kept back only where it was not said
 	var deed := {"kind": "deed", "text": "You drove off the wolves."}
 	var fate := {"kind": "town", "text": "The king is dead.", "fate": 12}
