@@ -1,7 +1,7 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 17:55 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 17:57 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **18 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **18 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **Both reds so far are on Z's list (STATUS_Z) with an owner, nothing new:**
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
@@ -13,6 +13,9 @@
     - FAIL [H09] the left stick rides her out of the yard (0.0 m; 0.7 m short of where he came from; gait halt) -- hero at (15.3898, 3.310335, 32.63091)
 - `test_pleas_live` rc 1, 218 s, 0 SCRIPT ERROR, peak 5179 MB, 1 beside at start
     - FAIL PL11 a hound beside him does not take the key from whoever waits (planted: it does); turned to the hound, he has the hound -- ["[@interact] Speak with Aldwin", "[@interact] Speak with Aldwin", "[@interact] Kneel by a stray hound"]
+- `test_sk_teachers_live` rc 1, 392 s, 0 SCRIPT ERROR, peak 5568 MB, 1 beside at start
+    - FAIL TL2 once a day of one person, in his words; another still teaches; after dawn he does again  [[{ "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 1067 }, true, "\"Your arm\'s done for today, whatever you say. Come back tomorrow.\"", { "met": true, "row": "", "card": false, "at": 1076 }, false, "full", { "met": true, "row": "2. Would you show me how you work the iron?", "card
+    - FAIL TL6 every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away  [wrong [["charm", { "met": true, "row": "", "card": false, "at": 1000 }, "\"First, stop looking at what you want. They can see you looking. Now, what is this worth? No. What is it worth to me?\""]]; ["smithing: orin_forge 11:09 (-19, 14)", "trade: maelis_coin 16:33 (12, -17)", "charm: marta_
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
