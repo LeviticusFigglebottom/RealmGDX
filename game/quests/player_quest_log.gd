@@ -10,6 +10,10 @@ extends RefCounted
 const _Rng = preload("res://core/rng.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
 
+## Something was written into the journal of `player_slot`: a task begun, moved on, done or lost, with the paragraph as it
+## stands there. Whoever listens shows it (LivingValley: the journal's pop-up); while somebody does, no toast says it too.
+signal told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String)
+
 const SCHEMA_VERSION := 1
 
 var _slots: Dictionary = {}              # player_slot: int -> Dictionary
@@ -75,6 +79,21 @@ func slot_ids() -> Array[int]:
 		ids.append(int(k))
 	ids.sort()
 	return ids
+
+
+## A hint that is said once in a journey: whether it was said, and that it is now. Kept with the slot's journal, which every
+## kind of start has (the guided road's own save is there only for who takes that road).
+func was_hinted(player_slot: int, key: String) -> bool:
+	return has_slot(player_slot) and (_slots[int(player_slot)].get("hinted", {}) as Dictionary).has(key)
+
+
+func note_hinted(player_slot: int, key: String) -> void:
+	if int(player_slot) < 0 or key.is_empty():
+		return
+	var st := ensure_slot(player_slot)
+	var h: Dictionary = st.get("hinted", {})
+	h[key] = true
+	st["hinted"] = h
 
 
 func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
@@ -169,6 +188,19 @@ func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 		false,
 		title_txt
 	)
+	told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
+	return true
+
+
+## An active entry grows by a paragraph, and its aim with it: the task moved on. False when there is no such task.
+func add_paragraph(player_slot: int, quest_id: String, text: String, aim := "") -> bool:
+	var entry := accepted_entry(player_slot, quest_id)
+	if String(entry.get("status", "")) != "active" or text.strip_edges() == "" or text in (entry["notes"] as Array):
+		return false
+	(entry["notes"] as Array).append(text)
+	if aim != "":
+		entry["objective"] = aim
+	told.emit(player_slot, &"moved", entry, text)
 	return true
 
 
@@ -195,6 +227,7 @@ func update_active_quest_snapshot(player_slot: int, quest: Dictionary) -> void:
 			var tagged := "[Complication] " + note
 			if not (tagged in notes):
 				notes.append(tagged)
+				told.emit(player_slot, &"moved", entry, note)
 
 
 func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note: String, why: Array = [], player_linked: bool = true, resolved_by_slot: int = -1, deed_kind: String = "") -> bool:
@@ -227,6 +260,7 @@ func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note:
 	if not deed_kind.is_empty():
 		_emit_slot_deed_notice(slot_key, deed_kind, setl_id, ev_id, int(tick), 0.75, player_linked, outcome_note)
 	_emit_slot_situation_notice(slot_key, sit_kind, "closed", setl_id, ev_id, int(tick), 0.75, player_linked, outcome_note)
+	told.emit(slot_key, &"done", entry, outcome_note)
 	return true
 
 
@@ -257,6 +291,7 @@ func fail_quest(player_slot: int, quest_id: String, tick: int, reason: String, w
 	var ev_id := int(entry.get("situation_id", 0))
 	var fail_stage := _resolve_fail_stage(sit_kind)
 	_emit_slot_situation_notice(slot_key, sit_kind, fail_stage, setl_id, ev_id, int(tick), 0.70, false, reason)
+	told.emit(slot_key, &"lost", entry, reason)
 	return true
 
 
@@ -290,6 +325,7 @@ func mark_moot(player_slot: int, quest_id: String, tick: int, moot_cause: String
 	var setl_id := int(entry.get("settlement_id", 0))
 	var ev_id := int(entry.get("situation_id", 0))
 	_emit_slot_situation_notice(slot_key, sit_kind, "closed", setl_id, ev_id, int(tick), 0.50, false, moot_line if not moot_line.is_empty() else moot_cause)
+	told.emit(slot_key, &"lost", entry, moot_line)
 	return true
 
 
@@ -575,7 +611,7 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		b["chapter"] = int(b.get("chapter", 0))
 		b["page"] = int(b.get("page", 0))
 		bm_out[String(bk)] = b
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"player_slot": slot_key,
 		"accepted": acc_out,
@@ -584,6 +620,11 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		"chronicle_bookmarks": bm_out,
 		"next_seq": int(st.get("next_seq", 1)),
 	}
+	var hinted: Array = (st.get("hinted", {}) as Dictionary).keys()
+	if not hinted.is_empty():
+		hinted.sort()
+		out["hinted"] = hinted
+	return out
 
 
 func _build_all_raw_dict() -> Dictionary:
@@ -688,7 +729,13 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		if not clean_acc.has(pin_id) or String((clean_acc[pin_id] as Dictionary).get("status", "")) != "active":
 			pin_id = _first_active_quest_id(clean_acc)
 
-	return {
+	var hinted: Dictionary = {}
+	var raw_hinted: Variant = raw_slot.get("hinted", [])
+	if raw_hinted is Array:
+		for k: Variant in raw_hinted:
+			hinted[String(k)] = true
+
+	var out := {
 		"ok": true,
 		"error": "",
 		"value": {
@@ -700,6 +747,9 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 			"next_seq": int(next_seq_p["value"]),
 		},
 	}
+	if not hinted.is_empty():            # only when there is something: a journal read back is the one that was saved, key by key
+		(out["value"] as Dictionary)["hinted"] = hinted
+	return out
 
 
 func _resolve_fail_stage(sit_kind: String) -> String:
@@ -743,6 +793,7 @@ func _emit_slot_situation_notice(
 		"importance": clampf(importance, 0.05, 1.0),
 		"player_caused": player_caused,
 		"text": text,
+		"told": not told.get_connections().is_empty(),
 	})
 
 

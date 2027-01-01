@@ -242,6 +242,12 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld
 	var l := _line(lv)
 	var sid := l.current_step_id(slot) if l != null else ""
+	var o := lv.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+	if o != null and o.badly_hurt():                     # the aim says: have it seen to first
+		var edyth := _by_key(lv, ValleyNeeds.HEALER_KEY) if o.healer() != "" else {}
+		if not edyth.is_empty():
+			return edyth
+		sid = "flagon"
 	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
 		sid = "flagon"                                   # the aim says: sleep first
 	match String(WilkinLine.PLACE.get(sid, "")):

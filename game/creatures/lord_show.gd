@@ -144,6 +144,20 @@ static func face(spec: Dictionary, now: int, n: int) -> int:
 	return i if n > 0 and i >= 0 else now
 
 
+## A hall had `figure` show a clip that neither his body's file nor the people's acts have: he stands there in his common pose. Said once
+## for each, so that it is not lost in silence again (the smugglers' queen had none of her acts for weeks).
+static var undrawn := {}                 # "figure: clip" -> true
+
+static func nobody_draws(spec: Dictionary, figure: String, clip: String) -> bool:
+	if clip == "" or (is_lord(spec) and (spec.get("clips", {}) as Dictionary).has(clip)) or PersonActs.has(clip) and PersonFoe.rows().has(figure):
+		return false
+	var k := "%s: %s" % [figure, clip]
+	if not undrawn.has(k):
+		undrawn[k] = true
+		push_warning("LordShow: nobody draws " + k)
+	return true
+
+
 ## What the hall makes of him besides his blows: `show` {clip, from, s} in his record is played before everything, once over `s`
 ## seconds from the fight's time `from`, and holds its last moment till it is taken away; a clip that loops goes on by itself.
 ## A dead one shows only the way he ends (`ends` in his file). [clip, phase], phase -1: it runs by itself; []: nothing.
