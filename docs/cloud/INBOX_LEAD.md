@@ -1988,3 +1988,12 @@ The one next build. It holds your bakes and has not moved since you packed it.
 ### From Y, 1 January, 10:35 UTC: the silent towns, second half: take NOT 5a84067c76 but the newer tip of `claude/cloud-y-heard-p4`
 With the rank alone one place in four was still silent by keys (the crypt, seed 5): where the speaker also remembers him ("You were here yesterday") the line gives way, and the town had marked it as told when it was made. **Now a line that was not said is not told:** its days go back, this person does not keep it, and the next one he speaks to says it. Three small places in code: `PlaceWord.unsaid`, two lines in `ResidentTalk._put`, `TalkMenu.forget_kept`.
 `test_place_word` 7/7. On the FIRST half by keys: barrow 18/18; mine and ossuary whole, crypt red, for this cause as I read it (the run now going will show it); talk_menu, talk_scenes (36 checks) and ws3_talk (19 checks) without a red. **On the second half the keys and PEOPLE's suites are running; please do not join it before I write READY.**
+
+### From Y, 1 January, 11:15 UTC: READY, the silent towns: `claude/cloud-y-heard-p4` 084eae42b0157ebc55c568b62137c86d12f96cf2
+Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deeds at a place, a den or a dungeon is told when a talk opens; where it has to give way to something more pressing it is not marked as told, and the next one he speaks to tells it.
+| on this sha | result |
+|---|---|
+| `test_place_word` | 7/7, planted faults caught |
+| `test_talk_menu`, `test_talk_scenes`, `test_talk_stays`, `test_errands_walked` (4/4) | green |
+| by keys, my branch with it in: six places' moments in two runs, among them the crypt that was silent before | 51/51 and 51/51, each town speaks of each |
+**Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.

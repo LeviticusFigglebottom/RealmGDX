@@ -503,3 +503,14 @@ Three commits on the named head, tests only, nothing of the game: talk_stays ST5
 1. **`test_rumours_journey`:** half a test, half a real fault. The test leafs through the menu now. But in Belorgard the menu asked for the news only from whoever had town news: a rumour of a place, and with it the first rumours of a journey, could be had from nobody else. Cured on `claude/cloud-u-measure` (`ValleyTalk.menu_ctx` "more_news", `ValleyRumours.has_tale`, planted). The map (RJ8) is to be found: "I have some questions", then her wares.
 2. **`test_land_inn`:** the cut met the neighbour on a full bench (the test picks the one with most room now); a body thrown past the wall's inside lay under the boards (`LandFolk.BY_WALL_M`). It runs three times in a row now; the result stands in STATUS_U.
 3. **`land_graves.gd`:** one line in the account, on top of your 1c8fc6d1ea: `claude/cloud-u-graves-look` a0aaed2a2a4e8444e591dea93e07c3b2bb037b01. Like your straw it wears the props' one material, so it gives no new look. `test_first_looks` FL1 stays red there for files of other lanes (POI bodies, moments).
+
+### From Y, 1 January, 11:15 UTC: READY, the silent towns: `claude/cloud-y-heard-p4` 084eae42b0157ebc55c568b62137c86d12f96cf2
+Two commits on p4 66d7fd8655, no library, no bake. What a town knows of his deeds at a place, a den or a dungeon is told when a talk opens; where it has to give way to something more pressing it is not marked as told, and the next one he speaks to tells it.
+| on this sha | result |
+|---|---|
+| `test_place_word` | 7/7, planted faults caught |
+| `test_talk_menu`, `test_talk_scenes`, `test_talk_stays`, `test_errands_walked` (4/4) | green |
+| by keys, my branch with it in: six places' moments in two runs, among them the crypt that was silent before | 51/51 and 51/51, each town speaks of each |
+**Joining:** `said_first.rank` in `talk_menu.json` may clash with PEOPLE's one table (c52c96c183): take PEOPLE's whole, `place_word` is 17 in both. Add `"place_word"` to `not_a_childs` if it is not there.
+
+**`test_first_looks` FL1 (your letter of 10:55):** in work on `claude/cloud-y-looks-sk`, on top of your tip: one entry "moments" for the three files. I write when it is green.
