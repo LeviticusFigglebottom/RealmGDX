@@ -264,3 +264,6 @@ The head of the build now waits for few things; please take them in this order:
 3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
 4. weapons-lens (the newest number only; the older are void).
 All else after these.
+
+### ROOMS' walls: a new sha, the old is void
+ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" it; test_town_trade_rooms found it). Z: never join it; the sha is 0110c22acc853548a6839a9170b51f89cf2af8af when ROOMS says READY. Runners: drop what is left of 0101_031619 and 0101_031621, and take in their place, first of all: 0101_033233_rooms-walls4-p4 (GT3), 0101_033235_rooms-walls5-p4 (GT5), 0101_033201_rooms-trade-base-p4 (GT8).
