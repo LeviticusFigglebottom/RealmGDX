@@ -1,4 +1,4 @@
-# Result 0101_094651_sk-after-a_gt8 (part, 2 to come, 10:19 UTC, by GT8)
+# Result 0101_094651_sk-after-a_gt8 (part, 2 to come, 10:23 UTC, by GT8)
 - branch: claude/cloud-sk-after@64174805; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -59,4 +59,12 @@ The Chronicle's library was built from 64174805 itself (chronicle-a1c19f0b, anot
 **For EW3 look at PEOPLE's 451cd799 (claude/prod-people-p5, joined with cloud-mq-join): "what came of an errand and a gift are said one at a time".** By its title that is the cure for just this seam, the errand's word behind the thanks for a gift; I have not run EW3 on it.
 
 Green on 64174805: first_evening_hall, first_evening_keys.
+
+**test_talk_menu: 45 of 46, one row of MU22 red. It is a reading list that wants three entries, not a fault in play.** MU22 is red for every gossip that begins with it/they and is not in the test's list `itself` (test_talk_menu.gd:576-578: "a new one that is not here is red until somebody has read it"). The join brought three such lines into `voices.json` which PEOPLE's list does not know:
+
+- blood: "It was you. {ago}, and we still set out {what}'s cup."
+- slain: "They found {what} at first light. Whoever did it walked away, and maybe not far."
+- afar_beast: "They had {beast} among the houses in {what}, {ago}. Everybody ran, and it only looked at them."
+
+I read all three: each names its own subject in the same sentence or the next, so none needs a word before it. If PEOPLE or SK agrees, add `"It was you."`, `"They found {what} at first light"` and `"They had {beast} among"` to `itself`. 451cd799 has neither the lines nor the entries, so the red will come back at every join until they are entered.
 
