@@ -526,7 +526,8 @@ func way_words() -> Dictionary:
 	if not place.is_empty():
 		id = "takeover_guided" if String(exp.get("road", "")) == "guided" else "takeover"
 	var there := ValleyArrival.elsewhere(host)
-	if place.is_empty() and not there.is_empty():
+	# (a journey from before 1 January that had pressed another place was begun in Belorgard all the same, and is guided there)
+	if place.is_empty() and not there.is_empty() and (line().offer_pending(slot) or line().status(slot) == LineT.ST_WAITING):
 		id = "elsewhere"                               # no word of Belorgard's square, inn or serjeant to one who never was there
 	if not (ways.get(id) is Dictionary):
 		return {}
