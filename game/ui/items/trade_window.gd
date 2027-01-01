@@ -284,7 +284,10 @@ func _fit_cols() -> void:
 	if _stage_box == null or not is_inside_tree():
 		return
 	var room := Metrics.canvas_size(get_viewport()) / maxf(1.0, Metrics.text_scale(text_scale))
+	var was_small := small
 	small = room.y <= LOW or room.x < NARROW
+	if small != was_small:
+		_draw_balance()                   # it says more where the purses over the lists are not in sight
 	var tight := room.x < 700.0           # and the largest letters on it: no search, no purses over the lists
 	var home: Control = _foot if small else _mid
 	if _tray.get_parent() != home:
@@ -483,6 +486,7 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		r.worn = mine and gear.slot_of(it.item_id) != ""
 		r.quiet = String(p["no"]) != ""
 		r.chosen = it == _pick
+		r.hint = ScreenWords.w("items.trade_window.past_purse") if mine and shop.past_purse(it) else ""
 		r.instead = [ScreenWords.w("items.trade_window.on_counter"), shop.refuses_short(it, true) if r.quiet else ""]
 		p["row"] = r
 		_socks[key] = r
@@ -754,11 +758,13 @@ func _draw_balance() -> void:
 		after += it.effective_weight_kg()
 	for i in give:
 		after -= gear.item(i).effective_weight_kg()
-	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(maxi(0, shop.day_purse() - shop.paid_today()))})
+	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(shop.left_today())})
 	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
 	var b := _acts.get_node_or_null("ActButton") as Button
 	if give.is_empty() and take.is_empty():
-		_balance.text = ScreenWords.w("items.trade_window.bare_counter") if _pack_hdr.visible else _pack_hdr.text
+		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
+		if small:                         # why the button stands still, and whose purse the list in sight is bought from
+			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_today() if showing_mine else purse)})
 		if b != null:
 			b.disabled = true
 		return
@@ -860,6 +866,8 @@ func _draw_card() -> void:
 		var no := shop.refuses(_pick, true)
 		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
 		note = no if no != "" else shop.why(_pick, true)
+		if no == "" and shop.past_purse(_pick):
+			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_today())})
 	else:
 		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
 		note = shop.why(_pick, false)

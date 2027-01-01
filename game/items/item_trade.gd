@@ -201,6 +201,17 @@ func paid_today() -> int:
 	return int(p[1]) if p.size() == 2 and int(p[0]) == _day() else 0
 
 
+## What is left in this keeper's purse for the player's finds today.
+func left_today() -> int:
+	return maxi(0, day_purse() - paid_today())
+
+
+## He would take `it`, but what he has left today does not reach for it: only against wares of his. (The first thing of a day he takes
+## whatever it costs; work of his own hand and curios are paid out of another purse.)
+func past_purse(it: ItemModel) -> bool:
+	return paid_today() > 0 and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
+
+
 func _day() -> int:
 	return int(session.chronicle.call(&"get_tick")) / 1440
 
