@@ -296,8 +296,8 @@ func _body_of(rig: VoxelRig) -> void:
 	_w.clear()
 	_loose.clear()
 	var cloth := {}
-	for b: StringName in FigureOps.BONES:
-		if String(b).begins_with("cloak") or String(b).begins_with("skirt"):
+	for b: StringName in FigureOps.EXTRA:
+		if ["cloak", "skirt", "panel", "hair"].any(func(k: String) -> bool: return String(b).begins_with(k)):
 			cloth[FigureOps.bone_index(b)] = true
 	var have := {}
 	var arms := [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l", &"hand_r", &"hand_l", &"head", &"foot_r", &"foot_l"].map(func(b: StringName) -> int: return FigureOps.bone_index(b))

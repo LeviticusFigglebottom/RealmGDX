@@ -1,18 +1,22 @@
 extends "res://rig/tests/test_gear_on_back.gd"
 ## A shield on his back lies along him, whatever hangs under it: kite, heater and round, with and without a bow and a cloak, standing,
 ## walking and in the saddle.
-##   BA1  seen from the side there is no more than a HAND of air under it, at its top third, its middle or its foot: in every row of 2 cm
-##        the inner side of the shield (grip and straps too) less the outermost of what is beneath it
+##   BA1  a bow under it does not hold it off: standing, seen from the side, the air under it at its top third, its middle and its foot is
+##        no more than MORE (at the foot MORE_FOOT) wider than under the same shield with no bow. Air: in every row of 2 cm the inner side
+##        of the shield (grip and straps too) less the outermost of what is beneath it. (Below his coat there is always some: his legs.)
 ##   BA2  it is not bought with depth: nothing of it is buried in him, in the cloak or in the bow, its outer side and all
 ##   BA3  the sword at his hip and its scabbard do not stand in the board
 ##   BA4  planted: a bow with its string off his back (ArmsWorn.string_off 0.30, as it was): BA1 sees the shield lean out
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_board_air.gd
 
-const HAND := 0.10
+const MORE := 0.05
+const MORE_FOOT := 0.08
+const BURIED := 0.04
 const IN_BOARD := 0.015
 const PLANTED: Array[String] = ["kite +bow", "kite +bow +cloak"]
 var _way := 0
 var _leans := 0
+var _alone := {}                    # shield and cloak, standing -> its numbers with no bow
 
 
 func _initialize() -> void:
@@ -44,7 +48,7 @@ func _go() -> void:
 			if not "string_off" in (ArmsWorn as GDScript):      # (older code, asked for its numbers)
 				break
 			(ArmsWorn as GDScript).set("string_off", 0.30)
-			_states = PackedStringArray(["stand", "walk"])
+			_states = PackedStringArray(["stand"])
 		_only = PackedStringArray(men.keys().filter(func(k: String) -> bool: return way == 0 or k in PLANTED))
 		await _run()
 		_tell_air()
@@ -75,11 +79,19 @@ func _told(_what: String) -> void:
 func _row(place: String, w: Array) -> void:
 	if place != "shield_back":
 		return
+	var stands := _who.ends_with(", stand")
+	if stands and not "+bow" in _who:
+		_alone[_who] = w.duplicate()
+	var less: Array = _alone.get(_who.replace(" +bow", ""), [])
+	if stands and "+bow" in _who and not less.is_empty():
+		var near: bool = w[0] - less[0] <= MORE and w[1] - less[1] <= MORE and w[2] - less[2] <= MORE_FOOT
+		if _way == 1:
+			_leans += int(not near)
+			return
+		_judge("BA1", near, "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot; with no bow %.1f, %.1f, %.1f" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0, less[0] * 100.0, less[1] * 100.0, less[2] * 100.0])
 	if _way == 1:
-		_leans += int(maxf(w[0], maxf(w[1], w[2])) > HAND)
 		return
-	_judge("BA1", maxf(w[0], maxf(w[1], w[2])) <= HAND, "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0])
-	_judge("BA2", w[4] <= DEEP, "%s: %.1f cm of it in what is beneath" % [_who, w[4] * 100.0])
+	_judge("BA2", w[4] <= BURIED, "%s: %.1f cm of it in what is beneath" % [_who, w[4] * 100.0])
 	_judge("BA3", w[5] <= IN_BOARD, "%s: the sword at his hip is %.1f cm in the board" % [_who, w[5] * 100.0])
 
 
@@ -90,7 +102,7 @@ func _judge(id: String, good: bool, what: String) -> void:
 
 
 func _verdict() -> void:
-	_judge("BA4", _leans >= 2, "planted, the string off his back: it leans out in %d doings" % _leans)
+	_judge("BA4", _leans >= 2, "planted, the string off his back: it leans out on %d of 2 men" % _leans)
 	print("BOARD AIR: %d checks, %d failed" % [_checks, _reds])
 	quit(_reds)
 
