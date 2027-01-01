@@ -1,4 +1,4 @@
-# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 3 to come, 00:55 UTC, by GT3)
+# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 3 to come, 01:10 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try36-p4 @ b772f39d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_db_mouths, test_site_kept, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -6,6 +6,8 @@
 ```
 
 ```
+
+test_site_kept runs since 00:47 UTC and takes 36 to 52 minutes on every box (KE6 walks every old plan); its KE1 to KE5 are green so far.
 
 **Every line, whole, of the runs that have ended:**
 
