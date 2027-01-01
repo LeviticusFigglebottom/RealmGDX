@@ -6,6 +6,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 **test_told_in_play on 64174805: 15 of 16, one row red: TP5, "he stands under ground: -1".** Everything above ground is heard (TP1 to TP4, the arrows 8 of 8 near and far, TP9 planted). He goes in at the mouth, and 30 frames later he is not below yet, so the bell, the molten floor and the held bow are not asked at all. `SettlementEntrances.enter` goes through `SiteDescent.go`, whose card holds the door until the level is built; whether he comes down a little later, or never, a copy that waits says here next (row "waits_for_the_level").
 
+**The copy that waits is green, all rows: he does come down, 1364 frames after the 30 the test gives him.** Then the bell, the molten floor and the held bow are heard as they should. So the join is right and TP5 is the test's: it goes on by a count of frames, and how long the card holds the door hangs on how fast the level is built beside other work (here two games on four cores). Cure: wait until `site_dungeon_slot_here()` is the slot, with a cap, instead of `_frames(30)`.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
