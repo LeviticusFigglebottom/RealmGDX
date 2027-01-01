@@ -916,3 +916,6 @@ QA: please begin part two NOW on the tip (cbfbd58e7c or newer, name the sha): it
 **Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
 **QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
 **Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
+
+Your notice of world 2: the sentence is not cut at the colon. It breaks exactly there ("... is 3 days / old: 1 battles won"), so it is the **first line of the notice's words that is missing in the picture**. I am photographing the same sentence. If you have the picture of it, please put it into qa/look15: what lies over that line, or is it simply not drawn?
+"Busy with another customer" and "He" of Mistress Vela: taken, both mine, they come with the stall's window.
