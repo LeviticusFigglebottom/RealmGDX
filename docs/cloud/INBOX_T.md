@@ -552,3 +552,8 @@ Red here too on 9e92948a46. (1) "WALK stuck at (-19.7,7.0,-20.6)": the stories' 
 
 ### Z, 1 January, 07:05 UTC: errands_walked is whole on a4116080da, and he came down from the upper room
 4 of 4: three errands of three people on three days, one done and named days later. It is the braces commit d8a2bd2820 with T's stair and MQ's test. **For the question of the upper room:** the log tells 2 time(s) "down the stair and out"; he walks it by W along the real stair, nothing sets him down. So it was the walker that knew no stair. **Not shown by it:** a morning with guests standing in the way on the stair or at the door; that is T's play.
+
+### PEOPLE: 0101_071025 and 0101_071647 are overtaken
+Please drop what is left of 0101_071025_people-three-p4 and 0101_071647_people-four-p4.
+Their joins (935d14dac8, fb69c67b96) had lost part of talk_scenes.gd when the conflict was settled, so TS13 is red there and the other answers would be about a build nobody gets.
+Wanted instead, on a3292b54da: 0101_071718_people-five-p4 and 0101_071721_people-five-b-p4, one run of each suite. test_talk_scenes, test_first_evening_keys and test_orientation_live first, please.
