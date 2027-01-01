@@ -1,9 +1,10 @@
-# Result 0101_002015_worldgen-s3-p4_gt4 (part, 00:24 UTC, 4 to come)
+# Result 0101_002015_worldgen-s3-p4_gt4 (part, 00:39 UTC, 3 to come)
 - branch: claude/prod-worldgen-five-try33-p4; run on 15e1e5b9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_quarter_things | - | PASS | 148 | 3.1 | 0 | - | 15e1e5b9 |
+| test_towns_whole free_cities 1 to 4 | only=free_cities:1,free_cities:2,free_cities:3,free_cities:4 | PASS | 636 | 3.4 | 0 | - | 15e1e5b9 |
 
-To come: test_biome_looks, test_settlement_placement, test_hamlets_whole, test_towns_whole free_cities 1 to 4
+To come: test_biome_looks, test_settlement_placement, test_hamlets_whole
