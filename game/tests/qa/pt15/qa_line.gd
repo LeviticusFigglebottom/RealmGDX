@@ -331,7 +331,19 @@ func go_there() -> bool:
 	if p.v._in_dungeon:
 		if (p.goal() == "" or p.goal().containsn("barrow") or p.goal().containsn("safe")) and ValleyWilkin.waits(p.v) and below_n < 6:
 			return await below_()
-		return (await p.seek(at, 1.6, 40.0)) < 3.0
+		for _k in 120:                                     # back over the game's own floor to the way out
+			var h9 := p.v.player_actor.global_position
+			if h9.distance_to(at) < 2.0 or p.v._is_any_modal_open():
+				break
+			var ps := cells_(p.v.world.dungeon_bestiary, h9, at)
+			var t9 := at
+			for q: Vector3 in ps:
+				if Vector2(q.x - h9.x, q.z - h9.z).length() > 1.3:
+					t9 = q
+					break
+			if (await p.walk_keys(t9, 0.5, 4.0)) > 1.5:
+				await p.seek(t9, 0.8, 6.0)
+		return p.v.player_actor.global_position.distance_to(at) < 3.0
 	if in_hall() and not inside:
 		await walk_in(door - od * 0.9, 0.4)
 		await p.walk_keys(door + od * 2.5, 0.5, 8.0)
