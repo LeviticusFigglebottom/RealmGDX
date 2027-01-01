@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 29 to come, 19:52 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 27 to come, 19:56 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_config_live_world | PASS | 0 | 69 | 0 | 0 |
 | test_directive_desk_live | PASS | 0 | 134 | 0 | 0 |
 | test_keys_come_back_pairs_1 | PASS | 0 | 192 | 0 | 0 |
+| test_keys_come_back_pairs_3 | PASS | 0 | 186 | 0 | 0 |
 | test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
 | test_keys_come_back_valley_rest | PASS | 0 | 214 | 0 | 0 |
 | test_n_band_e2e | PASS | 0 | 386 | 0 | 1 |
@@ -22,6 +23,7 @@
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
 | test_town_election_day_probe | **FAIL** | 1 | 167 | 0 | 1 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
+| test_w_forge_game_live | PASS | 0 | 663 | 0 | 1 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 | test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
@@ -42,6 +44,11 @@
 **test_keys_come_back_pairs_1** (rc=0, 192 s)
 ```
 === test_keys_come_back, flagon, pairs 1 of 5: 50 passed, 0 failed ===
+```
+
+**test_keys_come_back_pairs_3** (rc=0, 186 s)
+```
+=== test_keys_come_back, flagon, pairs 3 of 5: 50 passed, 0 failed ===
 ```
 
 **test_keys_come_back_valley_pairs** (rc=0, 262 s)
@@ -125,6 +132,11 @@ TOWN ELECTION DAY: 2/5 passed
 **test_two_journeys** (rc=0, 409 s)
 ```
 SUMMARY test_two_journeys: 9 passed, 0 failed
+```
+
+**test_w_forge_game_live** (rc=0, 663 s)
+```
+W FORGE GAME: 22 passed, 0 failed
 ```
 
 **test_we_camp_journey** (rc=0, 325 s)
