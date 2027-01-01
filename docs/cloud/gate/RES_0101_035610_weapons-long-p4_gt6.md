@@ -4,6 +4,31 @@
 
 taken by GT6: suites probe_long_arms, 03:59 UTC. **What is not named here is free.**
 
+**The worst of each slant over all states (every line is below):**
+
+| man, arm | slant | states | its middle off at most, cm | deepest in him, cm |
+|---|---|---|---|---|
+| dane, great_dane_axe | 0.22 | 7 | 0.0 (stand) | 3.1 (gallop) |
+| dane, great_dane_axe | 0.40 | 7 | 0.0 (stand) | 2.1 (run) |
+| dane, great_dane_axe | 0.55 | 7 | 10.8 (run) | 0.9 (sprint) |
+| dane, great_dane_axe | 0.70 | 7 | 9.3 (run) | -0.1 (back) |
+| halberd, halberd | 0.22 | 7 | 0.0 (stand) | 46.7 (run) |
+| halberd, halberd | 0.40 | 7 | 20.0 (run) | 17.8 (back) |
+| halberd, halberd | 0.55 | 7 | 15.3 (run) | 9.2 (back) |
+| halberd, halberd | 0.70 | 7 | 9.6 (run) | 3.7 (swim) |
+| spear, ash_spear | 0.22 | 7 | 18.8 (run) | 18.2 (run) |
+| spear, ash_spear | 0.40 | 7 | 15.4 (run) | 14.0 (back) |
+| spear, ash_spear | 0.55 | 7 | 7.0 (run) | 3.1 (swim) |
+| spear, ash_spear | 0.70 | 7 | 8.8 (swim) | 0.6 (walk) |
+| spear_heater, ash_spear | 0.22 | 7 | 18.8 (run) | 18.2 (run) |
+| spear_heater, ash_spear | 0.40 | 7 | 15.4 (run) | 14.0 (back) |
+| spear_heater, ash_spear | 0.55 | 7 | 7.0 (run) | 3.1 (swim) |
+| spear_heater, ash_spear | 0.70 | 7 | 8.8 (swim) | 0.6 (walk) |
+| spear_heater, heater_shield | 0.22 | 7 | 24.6 (run) | 9.2 (back) |
+| spear_heater, heater_shield | 0.40 | 7 | 23.1 (run) | 8.2 (back) |
+| spear_heater, heater_shield | 0.55 | 7 | 14.7 (run) | 4.1 (back) |
+| spear_heater, heater_shield | 0.70 | 7 | 17.9 (swim) | 8.8 (back) |
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_long_arms [--fixed-fps 60] | b46a7d99 | **FAIL** rc=1 | 82 | 3.6 | 0 |
