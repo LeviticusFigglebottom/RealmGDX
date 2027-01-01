@@ -14,3 +14,6 @@
   [FAIL] FC10 two in one another: 30 steps
 SUMMARY: 9/11 PASS, 2 FAIL
 ```
+
+## Notes
+- test_foe_climbs_camp, 9 of 11, **the same numbers as GT7's run, so no chance:** FC9 522 steps with a hind end in the wall (60 allowed; 1645 on 66e29581, GT10; 17 bites, none through a wall), FC10 two in one another for 30 steps (must be under 30, so red by one step). The suite was green on c9caa755 (GT7). test_actor_fade_and_stick and test_every_script_loads are green.
