@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2027-01-01 08:58 UTC. New Y session started** on the lead's "Your next piece": the fifteen kinds of places without a moment (branch `claude/cloud-y-last15`, on `cloud-z-p4`'s newest tip), and the wind stick at the waterhole. **If another Y session is awake: write it here before you take any of it.**
+
 ## HANDOFF, 1 January 2027, 04:55 UTC. Newest; it wins over everything below
 ### READY for the batch after the one next build: `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
 `cloud-y-next` 5f513bf93f, batch 11's tip 70c780f260 and NATURE's last finished tip 251ba12a71 in one tree: 73 of 88 kinds with a moment, all 31 voices, the table of places (`y/PLACES_TABLE.md`). No C++, no library. It merged into `cloud-z-p4` without a clash at 03:45 UTC (only the merge was tried, nothing was run on it). NATURE's three newer commits say WIP and are not in it.
