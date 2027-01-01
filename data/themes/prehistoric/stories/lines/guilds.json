@@ -218,7 +218,7 @@
       "town": {"0": "Lights by the back huts, look. Lovely and bright. I can see exactly what I can't have.", "1": "One lot to give to instead of two. It comes to a bit more than the two did."},
       "mark": {"prop": "patrol_lantern_pole", "prompt": "Look at the new light", "title": "By Kind Permission", "look": "A good fat-lamp on a pole, with the Flint Ring's sign on it, burning over empty huts. Under the sign hangs a string of shells, to show what it cost. They're your neighbours' shells."},
       "effects": {
-        "4": {"text": "{master} cleaned the back paths. Everybody's paying for the scrubbing."},
+        "4": {"text": "{master} cleaned the back paths. Everybody's paying for the scrubbing.", "short": "{master} cleaned the back paths, and everybody pays."},
         "5": {"text": "Torches on the path and a thong on the door, and a strip of meat costs a shell more."}
       }
     },
@@ -254,7 +254,7 @@
       "town": {"0": "They're putting people out quicker now. It was {boss} first, and we all cheered. I cheered.", "1": "The watch won't take a gift any more. They won't take an excuse, either. My neighbour had a good one."},
       "mark": {"prop": "palisade", "prompt": "Look at the outcasts' post", "title": "A Clean Wrap", "look": "A clean neck-wrap, tied round the post with a careful knot. Somebody has worn a path to it already. The thongs have been hung up dry, for next time."},
       "effects": {
-        "6": {"title": "By the chief's judgement", "text": "{boss} is sent off the falls for theft and killing. {reeve} is put in the pit for selling the watch. Let {home} take note."}
+        "6": {"title": "By the chief's judgement", "text": "{boss} is sent off the falls for theft and killing. {reeve} is put in the pit for selling the watch. Let {home} take note.", "short": "{boss} went off the falls, {reeve} into the pit."}
       }
     },
     "commune": {

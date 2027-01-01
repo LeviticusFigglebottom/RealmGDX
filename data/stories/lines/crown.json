@@ -195,7 +195,7 @@
          "hint": "{hand}'s riders want an example. They may hang the first shepherd of {raiders} they find.",
          "result": "You catch three. {hand}'s men hang two before you can ask which ones were riders.",
          "next": "hour", "needs": {"var": {"rode": 1}}, "set": {"hard": 1},
-         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged men of {raiders} on the ridge. Not all of them were riders."}]},
+         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged men of {raiders} on the ridge. Not all of them were riders.", "short": "{hand}'s riders hanged men on the ridge."}]},
         {"id": "argue", "text": "\"{claimant} would have come.\"",
          "hint": "{farmer} might believe it. You'll owe it to the field to find out.",
          "result": "\"Then fetch the claimant here,\" {farmer} says. \"I'll wait. I'm good at it.\"",
@@ -343,7 +343,7 @@
         {"do": "mood", "by": 2},
         {"do": "price", "by": 700},
         {"do": "nudge", "on": "king", "trait": "kind", "by": 1},
-        {"do": "rumour", "text": "Riders from {raiders} were seen on the {home} terraces again. Nobody rode out."},
+        {"do": "rumour", "text": "Riders from {raiders} were seen on the {home} terraces again. Nobody rode out.", "short": "Riders from {raiders} are back on the terraces."},
         {"do": "song", "text": "A gentle hand upon the seal, / a hungry field, a burning wheel."}
       ]
     },
@@ -364,7 +364,7 @@
         {"do": "nudge", "on": "claimant", "trait": "bold", "by": 1},
         {"do": "mood", "by": -3},
         {"do": "price", "by": -300},
-        {"do": "proclaim", "title": "A new crown", "text": "{king} is dead. {claimant} holds the hall of {realm}, by right of blood and by the night of the feast."},
+        {"do": "proclaim", "title": "A new crown", "text": "{king} is dead. {claimant} holds the hall of {realm}, by right of blood and by the night of the feast.", "short": "{king} is dead and {claimant} rules {realm}."},
         {"do": "song", "text": "Who held the door, who held the key, / who wore the crown at the end of the feast? Not me."}
       ]
     },
@@ -385,8 +385,8 @@
         {"do": "nudge", "on": "hand", "trait": "ambitious", "by": 1},
         {"do": "nudge", "on": "king", "trait": "bold", "by": -2},
         {"do": "deed", "kind": "IMPRISON", "on": "claimant"},
-        {"do": "proclaim", "title": "By order of the hand", "text": "By the seal of {king}, through {hand}: one price for bread; curfew at dark; all who sheltered {claimant} will present themselves."},
-        {"do": "rumour", "text": "{hand} keeps a list. They say it gets longer after every feast."}
+        {"do": "proclaim", "title": "By order of the hand", "text": "By the seal of {king}, through {hand}: one price for bread; curfew at dark; all who sheltered {claimant} will present themselves.", "short": "Bread has one price, and curfew is at dark."},
+        {"do": "rumour", "text": "{hand} keeps a list. They say it gets longer after every feast.", "short": "{hand} keeps a list, and they say it gets longer."}
       ]
     },
     "council": {
@@ -406,7 +406,7 @@
         {"do": "nudge", "on": "steward", "trait": "loyal", "by": 1},
         {"do": "nudge", "on": "claimant", "trait": "loyal", "by": 1},
         {"do": "deed", "kind": "MEDIATE", "on": "claimant"},
-        {"do": "proclaim", "title": "A regency council", "text": "{king} keeps the crown of {realm}. A council of five, {steward} at its head, will govern in the crown's name."},
+        {"do": "proclaim", "title": "A regency council", "text": "{king} keeps the crown of {realm}. A council of five, {steward} at its head, will govern in the crown's name.", "short": "A council of five governs {realm} for the crown."},
         {"do": "song", "text": "Five chairs, one hat, and ink in three hues, / slow as the river and nobody's news."}
       ]
     },
@@ -424,7 +424,7 @@
         {"do": "mood", "by": -12},
         {"do": "price", "by": 1500},
         {"do": "nudge", "on": "claimant", "trait": "bold", "by": 1},
-        {"do": "rumour", "text": "Two banners fly in {realm}. The roads between them are not safe."},
+        {"do": "rumour", "text": "Two banners fly in {realm}. The roads between them are not safe.", "short": "Two banners fly in {realm}. Its roads are unsafe."},
         {"do": "song", "text": "One crown, two heads, and a sword for each, / and a field in between that nobody reaps."}
       ]
     },

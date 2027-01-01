@@ -56,6 +56,8 @@ const MAX_NOTES := 6             # recent world notes per run (the card's "since
 const MAX_ENDINGS := 64          # shared record of endings
 const MAX_SONGS := 12
 const MAX_CATCHUP_DAYS := 400
+const SHORT_MAX := 52            # letters of a "short", the one line the journal's list shows of a rumour, notice or proclamation ...
+const SHORT_NAME := 8            # ... where each {name} counts as this many
 const TASK_MAX := 60             # letters of a stage's "task", the deed its goal line names (the plate holds title, task, place and hour)
 const MOOD_CAP := 30             # the town's story mood term stays within +-MOOD_CAP
 const PRICE_CAP_BP := 2500       # the market's story price term stays within +-25%
@@ -207,7 +209,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "short", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
@@ -325,6 +327,14 @@ static func _adapt_targets(def: Dictionary) -> Array[String]:
 	return out
 
 
+## Letters of a "short" as the list shows it, before the names are known: each {name} counts SHORT_NAME.
+static func short_length(text: String) -> int:
+	var n := text.length()
+	for ph: String in _placeholders(text):
+		n += text.count("{%s}" % ph) * (SHORT_NAME - ph.length() - 2)
+	return n
+
+
 static func _placeholders(text: String) -> Array[String]:
 	var out: Array[String] = []
 	var i := text.find("{")
@@ -416,9 +426,11 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			for k: String in ["on", "role"]:
 				if ef.has(k) and not roles.has(String(ef[k])):
 					errs.append("%s: %s effect %s names unknown role %s" % [id, where, kind, String(ef[k])])
-			for k: String in ["text", "good"]:
+			for k: String in ["text", "short", "good"]:
 				if ef.has(k):
 					check_text.call(where, String(ef[k]))
+			if short_length(String(ef.get("short", ""))) > SHORT_MAX:
+				errs.append("%s: %s effect %s has a short over %d letters" % [id, where, kind, SHORT_MAX])
 	var refusable := false
 	for sid: String in stages.keys():
 		var st: Dictionary = stages[sid]
@@ -1680,8 +1692,9 @@ func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
 				for k: String in ["on", "role"]:
 					if ef.has(k):
 						ef["cast"] = ((run.get("cast", {}) as Dictionary).get(String(ef[k]), {}) as Dictionary).duplicate()
-				if ef.has("text"):
-					ef["text"] = fmt(s, run, String(ef["text"]))
+				for k: String in ["text", "short"]:
+					if ef.has(k):
+						ef[k] = fmt(s, run, String(ef[k]))
 				out.append(ef)
 	return out
 

@@ -98,7 +98,7 @@
       },
       "clock": {
         "text": "While you waited, something came up {stair} in the night.",
-        "effects": {"1": {"text": "Something came up {stair} at {home} last night. Three door-hides were found torn open on the path."}}
+        "effects": {"1": {"text": "Something came up {stair} at {home} last night. Three door-hides were found torn open on the path.", "short": "Something came up {stair} at {home} last night."}}
       }
     },
     "s5b": {
@@ -213,7 +213,7 @@
       "town": {"0": "It was my turn to put the bowl out last night. I didn't look. You don't look.", "1": "Isn't there a lot of food? Everybody says so. And then they stop talking."},
       "mark": {"prop": "waster", "prompt": "Look at the bowl by the arch", "title": "Clean by Morning", "look": "Seed cake, a fish, a good piece of marrow bone, set out on a skin as if for a guest. Yesterday's bowl is beside it. It has been licked clean, and it has been put back very neatly."},
       "effects": {
-        "5": {"text": "At {home} they leave a bowl at the barrow steps every night. The herds have never been fatter."},
+        "5": {"text": "At {home} they leave a bowl at the barrow steps every night. The herds have never been fatter.", "short": "At {home} they leave a bowl at the barrow steps."},
         "6": {"text": "Meat by the fire and a bowl on the stair; {home} eats well and does not ask where."}
       }
     },
@@ -226,7 +226,7 @@
       "town": {"0": "You could smell the barrow burning from here. Three days. {scholar} still had my best scraper.", "1": "The bottom step's dry. First time in my life. It cost enough."},
       "mark": {"prop": "rubble", "prompt": "Look at the burned arch", "title": "Black to the Top Step", "look": "Black to the top step, and it doesn't breathe. Somebody has stood a shell of ochre among the stones, with a leaf tied over it, so it won't dry out."},
       "effects": {
-        "5": {"text": "The barrow at {home} burned for three days. They say the story-keeper is still down there, reading."},
+        "5": {"text": "The barrow at {home} burned for three days. They say the story-keeper is still down there, reading.", "short": "The barrow at {home} burned for three days."},
         "6": {"text": "{scholar} read the last wall by the light of the burning."}
       }
     },
@@ -238,7 +238,7 @@
         "body": "{miner} has new boots and has not slept. \"Nine loads of black flint. Nine! In seven sleeps!\" Too loud. Then not loud at all. \"My cousin went down for the tenth, and came up by himself in the morning. Says he's well. Says it ever so nicely. He never said a nice thing in his life.\" The boots shift. \"You stood down there. You felt it breathe. Tell me that was the wind.\""},
       "town": {"0": "The bright stone's coming up by the basketload, and a cake costs more than it did. You explain it. You opened it.", "1": "The ones who watch the cave get a double share. I asked one what for. He asked if I'd seen the weather."},
       "mark": {"prop": "works_scaffold", "prompt": "Look at the ropes", "title": "The Tenth Rope", "look": "Nine ropes, coiled and hung up. The tenth goes down over the edge into the warm dark. It is moving a little, side to side. There is no wind."},
-      "effects": {"6": {"text": "Black flint out of the barrow at {home}. They pay the step-watch double, and nobody says why."}}
+      "effects": {"6": {"text": "Black flint out of the barrow at {home}. They pay the step-watch double, and nobody says why.", "short": "Black flint is coming out of the barrow at {home}."}}
     },
     "forgotten": {
       "title": "Left in the Dark",
@@ -248,7 +248,7 @@
         "body": "{scholar} sees you coming and stops drawing in the dirt. \"I've stopped. You'll be glad. Everyone's very glad.\" The ochre has been scrubbed off, nearly. \"It's four steps now. The wet. It was one, when I first asked you.\" A nod, quite polite. \"I'm not angry. I only count them. Somebody ought to know the number.\""},
       "town": {"0": "We don't talk about the barrow. You of all people know that.", "1": "I've hung a second hide over the flap. It's for the draught."},
       "mark": {"prop": "palisade", "prompt": "Look at the stakes", "title": "Strokes of Ash", "look": "Stakes across the arch, and strokes of ash beside them in a careful hand. One, two, three, four. Then a fifth, lower down, wet, and not in ash."},
-      "effects": {"2": {"text": "Don't ask about the barrow at {home}. They'll only tell you to lash your door-hide."}}
+      "effects": {"2": {"text": "Don't ask about the barrow at {home}. They'll only tell you to lash your door-hide.", "short": "Nobody at {home} will talk about the barrow."}}
     }
   },
   "adapt": {

@@ -1108,6 +1108,7 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 	var person := int(cast.get("ref", 0)) if String(cast.get("kind", "")) == "person" else 0
 	var tick := int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
+	var brief := {"short": String(ef["short"])} if String(ef.get("short", "")) != "" else {}      # absent where nobody wrote one: the journal then makes its own
 	match String(ef.get("do", "")):
 		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 			return _purse_move(lv, int(ef.get("by", 0)))
@@ -1144,13 +1145,13 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 		"rumour":
 			var ql: Object = s.get(&"quest_log")
 			return ql != null and bool(ql.call(&"record_rumor", slot, {"rumor_id": "story_r_%d_%d" % [tick, String(ef.get("text", "")).hash()], "settlement_id": sid,
-				"tick": tick, "text": String(ef.get("text", ""))}))
+				"tick": tick, "text": String(ef.get("text", ""))}.merged(brief)))
 		"notice":
 			var nf: Object = s.get(&"notice_feed")
 			if nf == null or not nf.has_method(&"push_notice"):
 				return false
 			nf.call(&"push_notice", slot, "event.Story", {"text": String(ef.get("text", "")), "settlement_id": sid, "player_settlement_id": sid,
-				"in_settlement": true, "tick": tick, "importance": 0.7})
+				"in_settlement": true, "tick": tick, "importance": 0.7}.merged(brief))
 			return true
 		"proclaim":
 			var bd: Variant = s.get(&"quest_board")
@@ -1159,7 +1160,7 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 			var procs: Array = (bd as Object).get(&"proclamations")
 			procs.push_front({"quest_id": "story:%d:%d" % [tick, String(ef.get("text", "")).hash()], "kind": "story", "source": NAME,
 				"title": String(ef.get("title", StoryEngine.word("proclaim_title"))), "text": String(ef.get("text", "")), "tick": tick,
-				"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid})
+				"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid}.merged(brief))
 			if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
 				procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
 			return true

@@ -62,7 +62,7 @@
         "strip": {"text": "Take everything. The war leader said.",
                   "hint": "The band eats tonight. The camp does not eat this winter, and the trail remembers.",
                   "result": "You take the hut poles last. The woman watches the whole time. She never once puts the digging stick down.",
-                  "effects": {"1": {"text": "A gatherers' camp by {village} was stripped to the bare ground by {realm}'s war band. They took the hut poles."}, "2": {"text": "You were with the war band. She has hung a hide where the wall was. When it's windy she stands and holds it."}}},
+                  "effects": {"1": {"text": "A gatherers' camp by {village} was stripped to the bare ground by {realm}'s war band. They took the hut poles.", "short": "{realm}'s war band stripped a camp by {village}."}, "2": {"text": "You were with the war band. She has hung a hide where the wall was. When it's windy she stands and holds it."}}},
         "half": {"text": "Take half. Leave the seed nuts.",
                  "hint": "A thinner supper for the band. {sergeant} sees, and says nothing yet.",
                  "result": "\"Half,\" {sergeant} repeats. \"Half's a number the war leader can't count. Lucky you.\"", "effects": {"0": {"text": "Half, you left her. She's told everybody. She can't make up her mind whether she's telling it for you or against you."}}},
@@ -106,7 +106,7 @@
         "obey": {"text": "See to it. Quietly.",
                  "hint": "The captives never reach {enemy}. Neither will any mercy you might want later.",
                  "result": "It takes until dark. Nobody in your ten speaks to you that night, and nobody needs to.",
-                 "effects": {"1": {"text": "They say the war band dug a long pit by the south trail, and filled it."}}},
+                 "effects": {"1": {"text": "They say the war band dug a long pit by the south trail, and filled it.", "short": "The war band dug a long pit and filled it, they say."}}},
         "spare": {"text": "Refuse. Let them walk home with no spears.",
                   "hint": "{captain} will remember this against you. {foe} may remember it for you.",
                   "result": "{captain} hears you out, then says, very evenly, \"I'll remember.\" The captives walk. One of them looks back."},
@@ -267,7 +267,7 @@
       "town": {"0": "My lad's home. He eats standing up. They say you spoke for the peace in there, so. Thank you.", "1": "There are packs on the south trail again, and everything costs fewer shells. I'd forgotten what that was like."},
       "mark": {"prop": "waster", "prompt": "Look at the spear ground", "title": "Beans", "look": "Somebody has filled the band's big bowl with earth and planted it. A broken spear holds up the shoots. Two have been stolen already, and a shell left to say sorry."},
       "effects": {
-        "6": {"title": "Peace with {enemy}", "text": "By the hand of {ruler}: peace with {enemy}. The war band is sent home. Let the south trail be walked."},
+        "6": {"title": "Peace with {enemy}", "text": "By the hand of {ruler}: peace with {enemy}. The war band is sent home. Let the south trail be walked.", "short": "Peace with {enemy} sends the war band home."},
         "7": {"text": "Lay down the spear, the meadow's gone, / {you} said it plain at the fire till dawn."}
       }
     },
@@ -280,7 +280,7 @@
       "town": {"0": "Not one hut burned, they say. You just called out to them? Is that allowed?", "1": "My sister had the ash mixed for her face. She's washed the bowl out again. That's you, that is."},
       "mark": {"prop": "siege_ladder", "prompt": "Look at the climbing pole", "title": "Never Used", "look": "One of the war leader's climbing poles, notched and brand new. It has never touched a wall of stakes. A jay sits on the third notch, very pleased with it."},
       "effects": {
-        "5": {"title": "A hill-camp yielded", "text": "{enemy}'s hill-camp has yielded to the spears of {realm} without a burning. The war band comes home."},
+        "5": {"title": "A hill-camp yielded", "text": "{enemy}'s hill-camp has yielded to the spears of {realm} without a burning. The war band comes home.", "short": "{enemy}'s hill-camp has yielded without a burning."},
         "6": {"text": "Forty walked and one gap swung, / no fire that night, no grieving sung."}
       }
     },
@@ -293,7 +293,7 @@
       "town": {"0": "There are furs at the spring for next to nothing. Good furs. I took one. I haven't slept under it.", "1": "You were there, weren't you? No. Don't tell me. My boy won't, either."},
       "mark": {"prop": "basket_goods", "prompt": "Look in the basket", "title": "Next to Nothing", "look": "Bone spoons, a good fur, half a string of beads. So few shells for it that it feels like stealing. At the bottom there is one small foot-wrap. Nobody is asking anything for that."},
       "effects": {
-        "6": {"text": "They say {enemy}'s hill-camp burned three days after it fell, and {realm}'s war band came home with loaded sledges."},
+        "6": {"text": "They say {enemy}'s hill-camp burned three days after it fell, and {realm}'s war band came home with loaded sledges.", "short": "They say {enemy}'s hill-camp burned three days."},
         "7": {"text": "We filled their ditch, we pulled their stake, / and what came after, ask the lake."}
       }
     },
@@ -306,7 +306,7 @@
       "town": {"0": "Their spears give shells for their meat. I'd sooner they stole it. Then I'd know where I was.", "1": "Everything costs more with their share on top. I gave it. You gave it. That's how it goes, isn't it."},
       "mark": {"prop": "banner_red", "prompt": "Look at the painted hide", "title": "The Old Pegs", "look": "The other clan's hide by the lodge flap. They used the old pegs. One corner has come loose, and it flaps. Three people have offered to see to it, and then not seen to it."},
       "effects": {
-        "3": {"text": "{home} is in {enemy}'s hands. One night, they say, and one gap in the stakes."},
+        "3": {"text": "{home} is in {enemy}'s hands. One night, they say, and one gap in the stakes.", "short": "{home} fell to {enemy} in one night, they say."},
         "4": {"text": "Fifteen days if we eat the dogs, / and then the stakes, and then the fogs."}
       }
     },
@@ -319,7 +319,7 @@
       "town": {"0": "Somebody sold us, they say. You got home all right, I see.", "1": "I'd rather you didn't drink from that bowl. It's nothing. I'd just rather."},
       "mark": {"prop": "old_spears", "prompt": "Look at the spears", "title": "The Empty Place", "look": "The spears of those who didn't come home, each with a sign cut in the shaft. In the middle somebody has left a gap, wide enough for one more. It isn't out of respect. It's yours."},
       "effects": {
-        "4": {"text": "Somebody in {realm}'s war band sold the hour of the rush. They say it was one of the leaders of ten."},
+        "4": {"text": "Somebody in {realm}'s war band sold the hour of the rush. They say it was one of the leaders of ten.", "short": "Somebody in {realm}'s war band sold the rush."},
         "5": {"text": "Who sold the hour, who sold the stake? / Ask the one who came home late."}
       }
     },
@@ -332,7 +332,7 @@
       "town": {"0": "I know you. You're on the post. It doesn't look like you, if that's any help.", "1": "My girl didn't run. I'm not saying anything. I'm only telling you that she didn't."},
       "mark": {"prop": "wanted_post", "prompt": "Look at the outcasts' post", "title": "Drawn Wrong", "look": "Your sign, drawn the wrong way round, and a face that could be anybody's. Underneath, in charcoal, somebody has drawn a spoon, and an empty hand."},
       "effects": {
-        "3": {"text": "A spear of the {home} war band ran, and {sergeant} let it be known."}
+        "3": {"text": "A spear of the {home} war band ran, and {sergeant} let it be known.", "short": "A spear of the {home} war band ran away."}
       }
     },
     "endless": {
@@ -344,7 +344,7 @@
       "town": {"0": "They've called up the flint-knapper's two. You were in the lodge when the peace went down. What did it look like?", "1": "Don't ask me why it costs that many shells. It's the war. Everything's the war."},
       "mark": {"prop": "basket", "prompt": "Look in the basket", "title": "For the Next Lot", "look": "Foot-wraps, in a basket, for the next lot. They have been mended more than once. There is a sign burned into the best pair, scratched out, and another beside it, scratched out."},
       "effects": {
-        "3": {"text": "The drum is beaten again against {enemy}. Every hearth sends one spear."},
+        "3": {"text": "The drum is beaten again against {enemy}. Every hearth sends one spear.", "short": "Every hearth sends one spear against {enemy}."},
         "4": {"text": "They beat the drum, they beat it twice, / the third time nobody counted the price."}
       }
     },

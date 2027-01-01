@@ -107,7 +107,7 @@
       "choices": [
         {"id": "burn", "text": "Burn the brush. Drive them off.", "hint": "Wolves gone, seam open. Fire on the hill is fire on the springs.",
           "result": "The fire runs uphill faster than anyone likes. By morning the wolves are gone, and so is a lot else.", "next": "w6",
-          "set": {"burned": 1}, "effects": [{"do": "deed", "kind": "ARSON", "on": "land"}, {"do": "rumour", "text": "Smoke on the quarry road. They burned the hill for the wolves."}]},
+          "set": {"burned": 1}, "effects": [{"do": "deed", "kind": "ARSON", "on": "land"}, {"do": "rumour", "text": "Smoke on the quarry road. They burned the hill for the wolves.", "short": "They burned the hill for the wolves."}]},
         {"id": "spare", "text": "Leave the wolves. Move your dogs.", "hint": "More dogs lost, maybe worse. The wood stays whole.",
           "result": "{miner} spits. \"Easy said by someone with all their dogs.\" But the dogs get moved.", "next": "w6",
           "set": {"spared": 1}},
@@ -235,7 +235,7 @@
         {"do": "mark", "key": "wild.kept", "value": true},
         {"do": "mark", "key": "wild.wolves", "value": true},
         {"do": "nudge", "on": "farmer", "trait": "kind", "by": -1},
-        {"do": "rumour", "text": "Wolves on the deepwood trail again. Some folk are pleased about it."},
+        {"do": "rumour", "text": "Wolves on the deepwood trail again. Some folk are pleased about it.", "short": "There are wolves on the deepwood trail again."},
         {"do": "song", "text": "Not a tree fell and not a field grew, and the wolves came home, and the springs ran true."}
       ]
     },
@@ -254,7 +254,7 @@
         {"do": "mark", "key": "wild.cut", "value": true},
         {"do": "nudge", "on": "buyer", "trait": "greedy", "by": 1},
         {"do": "renown", "by": 1},
-        {"do": "rumour", "text": "Good black soil up where the deepwood was. Plenty for everybody."}
+        {"do": "rumour", "text": "Good black soil up where the deepwood was. Plenty for everybody.", "short": "There is good black soil where the deepwood was."}
       ]
     },
     "covenant": {
@@ -271,7 +271,7 @@
         {"do": "mark", "key": "wild.covenant", "value": true},
         {"do": "mark", "key": "wild.feast", "value": "the Green Day"},
         {"do": "renown", "by": 2},
-        {"do": "proclaim", "title": "The Covenant of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting months. The Green Day is kept by all of {home}."},
+        {"do": "proclaim", "title": "The Covenant of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting months. The Green Day is kept by all of {home}.", "short": "Whoever cuts a deepwood tree must plant two."},
         {"do": "song", "text": "One down, two in, and none by the spring, and come the Green Day we go up and we sing."}
       ]
     },
@@ -288,7 +288,7 @@
         {"do": "price", "by": 1500},
         {"do": "mark", "key": "wild.mill", "value": "ruined"},
         {"do": "mark", "key": "wild.revenge", "value": true},
-        {"do": "rumour", "text": "The mill went under in one night. They say the wood did it. They say it quietly."},
+        {"do": "rumour", "text": "The mill went under in one night. They say the wood did it. They say it quietly.", "short": "The wood put the mill under in one night, they say."},
         {"do": "song", "text": "We cut the hill and the hill came down, and the mill went under, and half the town."}
       ]
     },

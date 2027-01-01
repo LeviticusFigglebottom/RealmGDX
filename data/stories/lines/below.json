@@ -113,7 +113,7 @@
         "text": "While you waited, something came up {stair} in the night.",
         "effects": [
           {"do": "mood", "by": -3},
-          {"do": "rumour", "text": "Something came up {stair} in {home} last night. Three doors were found open on the lane."}
+          {"do": "rumour", "text": "Something came up {stair} in {home} last night. Three doors were found open on the lane.", "short": "Something came up {stair} in {home} last night."}
         ]}
     },
     "s5b": {
@@ -257,7 +257,7 @@
         {"do": "price", "by": -600},
         {"do": "mood", "by": 3},
         {"do": "nudge", "on": "elder", "trait": "pious", "by": 1},
-        {"do": "rumour", "text": "In {home} they leave a plate at the barrow stair every night. The harvests have never been better."},
+        {"do": "rumour", "text": "In {home} they leave a plate at the barrow stair every night. The harvests have never been better.", "short": "In {home} they leave a plate at the barrow stair."},
         {"do": "song", "text": "Bread on the table and a plate on the stair; {home} eats well and does not ask where."}
       ]
     },
@@ -275,7 +275,7 @@
         {"do": "mood", "by": 1},
         {"do": "renown", "by": 2},
         {"do": "nudge", "on": "gravedigger", "trait": "bold", "by": 1},
-        {"do": "rumour", "text": "The barrow at {home} burned for three days. They say the scholar is still down there, reading."},
+        {"do": "rumour", "text": "The barrow at {home} burned for three days. They say the scholar is still down there, reading.", "short": "The barrow at {home} burned for three days."},
         {"do": "song", "text": "{scholar} read the last wall by the light of the burning."}
       ]
     },
@@ -294,7 +294,7 @@
         {"do": "price", "by": 400},
         {"do": "mood", "by": 2},
         {"do": "nudge", "on": "miner", "trait": "greedy", "by": 1},
-        {"do": "rumour", "text": "Silver out of the barrow at {home}. They pay the stair-watch double, and nobody says why."}
+        {"do": "rumour", "text": "Silver out of the barrow at {home}. They pay the stair-watch double, and nobody says why.", "short": "Silver is coming out of the barrow at {home}."}
       ]
     },
     "forgotten": {
@@ -308,7 +308,7 @@
       "effects": [
         {"do": "mark", "key": "below.deep", "value": "left"},
         {"do": "mood", "by": -2},
-        {"do": "rumour", "text": "Don't ask about the barrow in {home}. They'll only tell you to bolt your door."}
+        {"do": "rumour", "text": "Don't ask about the barrow in {home}. They'll only tell you to bolt your door.", "short": "Nobody in {home} will talk about the barrow."}
       ]
     }
   },

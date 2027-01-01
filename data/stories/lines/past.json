@@ -58,7 +58,7 @@
       "choices": [
         {"id": "scrub", "text": "Fetch a bucket. We'll have it off before the town's up.", "set": {"scrubbed": true}, "next": "s3",
          "hint": "A quiet morning, for now. Whoever wrote it still has the chalk.", "result": "It takes the two of you half an hour and most of the grain of the wood. There is a pale patch on the door now, just the size of a name. \"{reeve} was one of the six,\" says {tie}, wringing out the cloth. \"{reeve} can read.\""},
-        {"id": "leave", "text": "Leave it up. It's spelled right.", "set": {"stood": true}, "effects": [{"do": "rumour", "text": "There's a name chalked on the Flagon's door, and nobody will say whose."}], "next": "s3",
+        {"id": "leave", "text": "Leave it up. It's spelled right.", "set": {"stood": true}, "effects": [{"do": "rumour", "text": "There's a name chalked on the Flagon's door, and nobody will say whose.", "short": "There's a name chalked on the Flagon's door."}], "next": "s3",
          "hint": "People will ask. It is harder to threaten somebody with a thing everybody has read.", "result": "{tie} stands back and looks at it, and then at you. \"You've gone mad,\" but the sleeve is put away. \"{reeve} read it out loud, you know. Twice. As if it was a bill.\""}
       ]
     },
@@ -114,7 +114,7 @@
       "task": "settle with {hunter} by coin, a name or a fight",
       "journal": "{hunter} hasn't gone, and isn't done with you, whatever was said or given. The stone bridge is where it will be settled.",
     "because": {"s8": "{tie} has run, and you are left with nobody to hand over. {hunter} still wants an answer, and it has to be yours."},
-      "clock": {"days": 5, "next": "s7", "text": "{hunter} stopped waiting. A door was kicked in on the back lane, and a neighbour of {tie}'s will not walk right again.", "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "A stranger hurt a man on the back lane, asking after somebody's old name."}]},
+      "clock": {"days": 5, "next": "s7", "text": "{hunter} stopped waiting. A door was kicked in on the back lane, and a neighbour of {tie}'s will not walk right again.", "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "A stranger hurt a man on the back lane, asking after somebody's old name.", "short": "A stranger hurt a man over somebody's old name."}]},
       "choices": [
         {"id": "pay_full", "text": "Eighty, and you never come back.", "cost": 80, "next": "end:reckoned", "hint": "The price went up. It always does.",
          "result": "{hunter} weighs the purse, then you. \"Never's a long time. But all right.\""},
@@ -174,7 +174,7 @@
       "choices": [
         {"id": "both", "text": "Say both names. Leave {tie} out of it.", "set": {"shielded": true}, "next": "end:named",
          "hint": "True, as far as it goes. {tie} will know how far that is.", "result": "You say who you were, and that there was a debt, and that it is paid. You do not say whose. Beside you the hand that was there in case you slipped takes hold of your sleeve, and stays."},
-        {"id": "all", "text": "Say all of it, and whose debt it was.", "set": {"told_all": true}, "effects": [{"do": "deed", "kind": "INFORM", "on": "tie"}, {"do": "rumour", "text": "{tie} put a debt on a friend's name, years back, and the friend said so at the fountain with {tie} standing there."}], "next": "end:named",
+        {"id": "all", "text": "Say all of it, and whose debt it was.", "set": {"told_all": true}, "effects": [{"do": "deed", "kind": "INFORM", "on": "tie"}, {"do": "rumour", "text": "{tie} put a debt on a friend's name, years back, and the friend said so at the fountain with {tie} standing there.", "short": "{tie} put a debt on a friend's name years ago."}], "next": "end:named",
          "hint": "The whole truth. {tie} is standing right there, and lives here too.", "result": "You are halfway to the name when {tie} climbs up next to you. \"It was me,\" much too loud. \"I took it. I put it on somebody who was leaving.\" Somebody drops a fish. \"I was going to let you say it,\" {tie} tells you, \"but you were going so slowly.\""},
         {"id": "down", "text": "Wave. Get down again. Buy the pike.", "next": "end:buried",
          "hint": "Nobody here has heard a thing. You can go on as you are.", "result": "You wave. A few people wave back. The pike is dear, and {tie} carries it for you, and neither of you says anything about it all the way home."}
@@ -202,7 +202,7 @@
         "body": "{tie} puts one copper on the bench between you, squarely, like a game piece. \"That's one.\" A grin, a bit shaky. \"I went by the bridge this morning and nobody was on it. I stood there like a fool, looking at nobody.\" The copper is pushed an inch closer. \"I'll be at this all year. You could tell me to stop.\" And then, quickly: \"Don't.\""},
       "town": ["Somebody's paid off a great big debt, I heard. Can't think who. You look lighter.", "{tie}'s been taking extra work. Won't say what for. Whistles, though."],
       "mark": {"at": "flagon", "off": [2.8, 0.0], "prop": "bench", "prompt": "Look at the notches in the bench", "title": "Counting Up", "look": "A row of small notches in the end of the bench, one for every copper {tie} has paid you back. There is a longer row marked out in chalk, for the ones to come. It goes right round the leg."},
-      "effects": [{"do": "mark", "key": "past.debt", "value": "paid"}, {"do": "mood", "by": 1}, {"do": "rumour", "text": "Someone in {home} paid off an old debt nobody knew they had."}]
+      "effects": [{"do": "mark", "key": "past.debt", "value": "paid"}, {"do": "mood", "by": 1}, {"do": "rumour", "text": "Someone in {home} paid off an old debt nobody knew they had.", "short": "Someone in {home} paid off an old debt."}]
     },
     "named": {
       "title": "Both names",
@@ -214,7 +214,7 @@
       "mark": {"at": "fountain", "off": [2.8, 0.0], "prop": "stool", "prompt": "Look at the chalk drawing", "title": "Both Names", "look": "The children have been at the fountain with chalk. There is you, with a very large head, and both your names, one of them spelled right. Beside you stands a dog that never existed, twice your size."},
       "effects": [{"do": "mark", "key": "past.name", "value": "spoken"}, {"do": "renown", "by": 3}, {"do": "mood", "by": 2},
         {"do": "song", "text": "The one with two names, who said them both in the square at {home}."}, {"do": "nudge", "on": "reeve", "trait": "honest", "by": 6},
-        {"do": "proclaim", "text": "Heard in the square at {home}: {you} gave their old name freely, and the hall finds no case to answer.", "title": "Market day"}]
+        {"do": "proclaim", "text": "Heard in the square at {home}: {you} gave their old name freely, and the hall finds no case to answer.", "short": "No case stands against {you} over the old name.", "title": "Market day"}]
     },
     "buried": {
       "title": "Buried",
@@ -224,7 +224,7 @@
         "body": "{reeve} is glad to see you. That is the trouble. \"A small thing. There's a family behind on the tithe, and they'd open the door to you.\" A drawer is nudged shut with one knee; it was already shut. \"I wouldn't ask, only we understand each other. I do like that, don't you? Having somebody one needn't explain things to.\""},
       "town": ["You and {reeve} are very friendly these days. That's nice. Is it nice?", "Did that stranger ever find who they were after? Funny. Nobody told me."],
       "mark": {"at": "deepwood", "off": [2.8, 0.0], "prop": "waycairn", "prompt": "Look at the little heap of stones", "title": "Nobody", "look": "A small heap of stones by the trail, where you put a name in the ground. There is a fresh flower on it. Three people know what's under here. You can't decide which of them would be worst."},
-      "effects": [{"do": "mark", "key": "past.owned_by", "value": "reeve"}, {"do": "rumour", "text": "{reeve} has someone in {home} on a short string, they say."}]
+      "effects": [{"do": "mark", "key": "past.owned_by", "value": "reeve"}, {"do": "rumour", "text": "{reeve} has someone in {home} on a short string, they say.", "short": "They say {reeve} has a hold on someone in {home}."}]
     },
     "betrayed": {
       "title": "A name for a name",
