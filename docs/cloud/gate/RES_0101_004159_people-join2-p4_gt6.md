@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_evening_by_mouse, test_first_evening_keys, 00:42 UTC. **What is not named here is free.**
 
+**test_evening_by_mouse stops at its first click, by a cause that is known and cured elsewhere.** The arrival's card builds its buttons anew between press and release, so the click is lost (found by GT7 in 1231_212823_quests-z). `claude/cloud-z-p4` has the cure in `game/ui/road_choice_panel.gd` (`_process`: no new plaques while one is held down; 01b6979547 "The first click on a card counts"). 81029ceb does not have those lines. Nothing after that first click was tested here; the join needs the cure from cloud-z-p4, then this suite again.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_evening_by_mouse | 81029ceb | **FAIL** rc=1 | 175 | 4.9 | 0 |
