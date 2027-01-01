@@ -189,7 +189,10 @@ func _to_wall(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, far
 	if t < INF and 1.0 - t <= 0.33:
 		var side := way.cross(Vector3.UP).normalized()
 		for e: Vector3 in [side, side.cross(way).normalized()]:
-			if _ray(space, at + e * 0.35 - way * 0.1, at + e * 0.35 + way * 0.4) == INF and _ray(space, at - e * 0.35 - way * 0.1, at - e * 0.35 + way * 0.4) == INF:
+			var ends := true                 # (with a hand to spare: his head goes on a little after this was asked)
+			for k: float in [0.28, -0.28, 0.42, -0.42]:
+				ends = ends and _ray(space, at + e * k - way * 0.1, at + e * k + way * 0.45) == INF
+			if ends:
 				return far
 	return h - 0.08
 
