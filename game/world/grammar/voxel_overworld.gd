@@ -14,6 +14,7 @@ const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
+const RoomLens := preload("res://actors/player/room_lens.gd")
 const CELL_M := 64.0
 const ALBEDO_GAIN := 0.5
 
@@ -83,6 +84,7 @@ func material() -> ShaderMaterial:
 		_mat.set_shader_parameter(&"conditions", 0.0)
 		_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
 		_mat.set_shader_parameter(&"sky_occlusion", 1.0)
+		RoomLens.cuts(_mat)
 	return _mat
 
 
@@ -163,6 +165,7 @@ func glow_material() -> ShaderMaterial:
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
 		_glow.set_shader_parameter(&"day", 1.0 - night_t)
+		RoomLens.cuts(_glow)
 	return _glow
 
 
