@@ -19,3 +19,5 @@ MSAA TOLD: 1 failed
 
 **Taken by GT8, 11:37 UTC: test_every_script_loads, test_one_mark, test_msaa_told.** What is not named here is free.
 
+**test_msaa_told on 5bcb882d: MS1 and its plant are green, MS2 is red by its list.** MS2 wants only views that are not the player's (`OWN`: graphics_quality.gd, hero_preview.gd) to set their own samples. `res://ui/items/thing_stage.gd` does so too now: it is the little stage on which a thing is shown, a SubViewport of its own like the creator's figure. If that is meant, add it to `OWN` in test_msaa_told.gd; the player's own view and the renderer's setting agree at every preset.
+
