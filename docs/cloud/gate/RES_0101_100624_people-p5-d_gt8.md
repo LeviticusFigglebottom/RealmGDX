@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 7 to come, 10:17 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 8 to come, 10:18 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,4 +15,6 @@ SK teachers live: 9/11 checks passed
 **Taken by GT8, 10:09 UTC: test_sk_teachers_live, test_talk_scenes, test_talk_stays, test_orientation_live, test_place_word, test_valley_matters_3, test_every_script_loads, test_n_family_e2e, test_n_household_e2e.** What is not named here is free.
 
 **test_n_household_e2e does not exist on 451cd799,** so it is not run.
+
+**test_sk_teachers_live 9/11 (TL2, TL6): the test's fault, not the game's.** Same two rows as on a5ad306e: only Marta's `teach:charm` is missed, because it stands behind `menu:more` and the test presses only `menu:questions` and `menu:group:lessons`. Probes and the reason: RES_0101_075222_people-p5-a_gt8. A mended copy of the test, which also turns the page, is queued here on 451cd799; its result follows.
 
