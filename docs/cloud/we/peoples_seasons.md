@@ -1,7 +1,7 @@
 # How ten peoples live their year (WIP, 1 January)
 
 Words and wares: `data/themes/fantasy/cultures/_seasons.json` (`peoples.<people>.<season>`). Reader: `game/scenes/valley/we/we_people_seasons.gd`.
-**WIP: the new test and the changed readers have never run in Godot.** See the last section.
+**WIP: not proved in Godot.** See the last section.
 
 own = a row of its own that the game reads; borrowed = it plays, with a word or thing all share; missing = nothing. The five of today are the first five.
 
@@ -39,4 +39,6 @@ Own after this: all 160 lines (10 x 4 x 4) and 50 of the sky. The fair of hearth
 8. The prehistoric theme has no rows; its file is empty on purpose, so that it does not speak of pies. WE.
 
 ## Not proved
-`test_we_peoples_seasons`, `test_town_fair` (its two comparisons now ask TownFair.season_name instead of the shared list) and the town and sky tests that touch the changed files have not run.
+Nothing here is proved. `test_we_peoples_seasons` was run once on fa05b59280 and is red, 1/3: the base (afa7445b05) has conflict marks in `game/ui/road_choice_panel.gd`,
+so scripts do not compile and the table is read as empty. Its one PASS is empty too. Run it again on a base with cloud-sk-after 070e4a28fa.
+`test_town_fair` was cut off with no result; two of its comparisons now ask TownFair.season_name instead of the shared list. The other tests of the changed files have not run.
