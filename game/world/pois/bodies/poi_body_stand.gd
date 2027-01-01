@@ -30,6 +30,7 @@ var state_of := Callable()               # (place id) -> {state, marks, facts}: 
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
+var fright := StayingFright.new()       # cloud WE: who of them runs from a beast of the wild
 var _night := 0.0
 var _hour := 12.0
 var _wind := WIND_CALM
@@ -393,6 +394,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	u["made"] = made
 	u["sig"] = sig
 	u["people"] = []
+	u["spots"] = {}
 	_up[id] = u
 	stats["built"] = int(stats["built"]) + 1
 	stats["faces"] = maxi(int(stats["faces"]), (made["faces"] as PackedVector3Array).size() / 3)
@@ -598,9 +600,34 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 				_people.host = get_parent()
 			_people.person(pid, w.get("look", {}), at[0]["pos"], float(at[0]["yaw"]), StringName(String(w.get("does", "idle_look"))), StringName(String(w.get("holds", ""))))
 			(u["people"] as Array).append(pid)
+			(u["spots"] as Dictionary)[pid] = {"pos": at[0]["pos"], "yaw": float(at[0]["yaw"]), "role": String((w.get("look", {}) as Dictionary).get("role", "")),
+				"age": String((w.get("look", {}) as Dictionary).get("age_band", "adult")), "still": String(w.get("does", "")) in ["sleep", "lie", "doze"]}
 		elif not here and (u["people"] as Array).has(pid):
 			_people.drop_person(pid)
 			(u["people"] as Array).erase(pid)
+			(u["spots"] as Dictionary).erase(pid)
+			fright.drop(pid)
+
+
+## All who stand there have run from a beast: nobody to call on.
+func deserted(id: String) -> bool:
+	var spots: Dictionary = _up[id]["spots"] if _up.has(id) else {}
+	return not spots.is_empty() and spots.keys().all(func(pid: String) -> bool: return fright.away(pid))
+
+
+## Cloud WE: each of them minds the beasts of the wild for himself (StayingFright), and comes back to his work.
+func _tend_fright(dt: float) -> void:
+	if _people == null:
+		return
+	fright.lv = get_parent()
+	fright.tick(dt)
+	var held := fright.lv.has_method(&"_is_any_modal_open") and bool(fright.lv.call(&"_is_any_modal_open"))
+	for id: String in _up:
+		var spots: Dictionary = _up[id]["spots"]
+		for pid: String in spots:
+			var s: Dictionary = spots[pid]
+			fright.mind(pid, [s], held)
+			_people.lead(pid, fright.at(pid, 0), s["pos"], float(s["yaw"]))
 
 
 ## Is `h` in the hours from `a` to `b` (past midnight when b is less)?
@@ -615,6 +642,7 @@ func people_of(id: String) -> Array:
 
 func _process(dt: float) -> void:
 	_t += dt
+	_tend_fright(dt)
 	for id: String in _up:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
@@ -670,6 +698,7 @@ func _drop(id: String) -> void:
 	var u: Dictionary = _up[id]
 	for pid: String in u["people"]:
 		_people.drop_person(pid)
+		fright.drop(pid)
 	(u["node"] as Node).queue_free()
 	_up.erase(id)
 	stats["dropped"] = int(stats["dropped"]) + 1

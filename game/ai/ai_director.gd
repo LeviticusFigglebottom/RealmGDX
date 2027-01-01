@@ -146,6 +146,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
 		poi_people = PoiPeopleView.new()
 		add_child(poi_people)
+		poi_people.fright.lv = valley as Node
 		poi_people.setup(world, des, common)
 	var carpet: Variant = world.get(&"ground_carpet") if world != null else null
 	if carpet is GroundCarpet:
