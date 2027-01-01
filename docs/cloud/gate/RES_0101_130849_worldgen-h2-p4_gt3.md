@@ -720,6 +720,23 @@ PASS HP3d planted: a save without it has its home in the basin, whatever its set
 test_home_place: PASS
 ```
 
+test_look_map
+```
+PASS LM0 number 3: the kernel makes the map
+PASS LM1 number 3: 640 x 640 texels, the kernel's and the script's the same (0 unlike); kernel 212 ms, script 7540 ms; 109eb73dbac8eddf
+PASS LM2 number 3: one worker alone makes the same map (180 ms)
+PASS LM3 planted: one texel that differs is caught
+PASS LM0 number 4: the kernel makes the map
+PASS LM1 number 4: 2176 x 2176 texels, the kernel's and the script's the same (0 unlike); kernel 1242 ms, script 39366 ms; 88709f24a986ad4a
+PASS LM2 number 4: one worker alone makes the same map (1228 ms)
+PASS LM3 planted: one texel that differs is caught
+PASS LM0 number 5: the kernel makes the map
+PASS LM1 number 5: 2176 x 2176 texels, the kernel's and the script's the same (0 unlike); kernel 1228 ms, script 37570 ms; e3acf3c5e49c4f73
+PASS LM2 number 5: one worker alone makes the same map (1335 ms)
+PASS LM3 planted: one texel that differs is caught
+test_look_map: PASS
+```
+
 3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
