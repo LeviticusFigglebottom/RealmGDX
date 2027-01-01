@@ -64,3 +64,9 @@ It will be written in the notes of this build as known: townspeople do not yet s
 **From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
 - PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
+
+Seen on the market's stalls while I filmed the trade window (1653ab8988, noon, 1600x900; the lead asks me to pass it on, you have the kinds of shops):
+- **Maelis's stall in Belorgard:** what lies on the counter is six or seven bare boxes in two steps, red, blue, yellow and cream, and two cream ones on the ground beside it. Nothing says what she sells, and the window sells cloth, grain, a lantern, bolts, bandages.
+- **A food stall in another town ("Dirt's stall": venison, cheese, meat):** seen from behind the keeper, large green and ochre boxes, a flat red-brown slab and a plain grey block. No meat, no cheese.
+Beside today's people and houses these are the coarsest things in the picture, and it is the place where a player stands still and looks. What would help most: wares one knows at two metres (a cheese cut open, hanging fish, sacks with an open mouth, bolts of cloth with a fold, a lantern), by what this stall really sells. `StallTrade` knows that list for every stall, in every town, if you want to ask it.
+The pictures lie on the PC in realm-prod-ui/.userdata/set (st3_steal.jpg, st3_there0.jpg).
