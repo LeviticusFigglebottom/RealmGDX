@@ -260,7 +260,7 @@ func _run() -> void:
 	var boy := ValleyWilkin.of(v)
 	var g3 := Goal.goal(v, s)
 	_ok("OT8", v._in_dungeon and not g3.is_empty() and String(g3["way"]) != "out" and _flat(g3["pos"], boy.ear.global_position) < 0.5 and _aim_is_read(),
-		"in Hollowbone the mark is where the boy is heard, and the aim stands", [l.current_step_id(s), g3, boy.ear.global_position if boy.ear != null else null, v.hud.goal_text(), v.hud._goal_on_card])
+		"in Hollowbone the mark is where the boy is heard, and the aim stands", [l.current_step_id(s), g3, boy.ear.global_position if boy.ear != null else null, v.hud.goal_text(), v.hud._goal_on_card, v.hud_orchestrator.task_card.current()])
 	v.hud_orchestrator.task_card.forget()
 	await _frames(90)
 	_ok("OT8", v.hud.is_goal_visible() and v.hud.goal_text() == WilkinLine.words("aim.barrow"), "and when the pop-up is gone the line has it", [v.hud.goal_text(), v.hud._goal_on_card, v.hud_orchestrator.task_card.current()])
