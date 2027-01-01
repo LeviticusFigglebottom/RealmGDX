@@ -48,3 +48,9 @@ RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
 
 **test_save_released_formats on c134ac1e: green.** The old-saves suite runs again in a copy with that cure (E only when the screen says "Talk to", six rounds), to give a verdict on all six saves.
 
+**The verdict with the cure (copy `_mended`, 710 s): 69 of 75.**
+- **Both preview journeys of today and the devbuild of 24 December: every row ok**, opened, spoken in (Orin, Orin, Orin), a day, saved, opened again; CO5 at the end too.
+- **Six red rows, one matter: CO2 "so do the store and their faces" in the three playtests (18, 21 and 23 December), each opened and opened again.** Always the same five: Orin Forge, Maelis Coin, Vela Loom, Dain Copper, Tessa Road, by the store's own name with a title ("Mastersmith Orin Forge"), while the town draws another name. No cast is laid on them (CO1 ok), so it is not the cast that does it; I have not run the same saves on a sha before the cast. Either the names those builds wrote are brought up to date when a save is opened, or the row allows what those saves say.
+- CO4 is ok in all six with the cure: he speaks with Marta, Marta, Orin, and with Orin in the newer three.
+- Once, while the first journey saves: "Condition ret.is_empty() is true" at map_knowledge.gd:512 (`raw_to_base64` of nothing). Harmless as far as I see; a guard for the empty case would silence it.
+
