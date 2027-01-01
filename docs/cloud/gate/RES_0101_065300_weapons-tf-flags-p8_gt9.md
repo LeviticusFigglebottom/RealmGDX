@@ -4,6 +4,8 @@
 
 **Taken by GT9, 07:16 UTC: test_tall_foe_in_hall.** What is not named here is free.
 
+**In number: the same as the joined tree 7c4243b7 to the tick** (917 of 1238 ticks, 4.85 s on end, without a view of its own; 0101_044948_weapons-tall-tip-p8_gt9), so whatever this branch switches does not act in this suite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 8d7cc550 | **FAIL** rc=4 | 42 | 3.6 | 0 |
