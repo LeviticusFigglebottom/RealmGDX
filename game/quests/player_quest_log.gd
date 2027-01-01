@@ -81,6 +81,21 @@ func slot_ids() -> Array[int]:
 	return ids
 
 
+## A hint that is said once in a journey: whether it was said, and that it is now. Kept with the slot's journal, which every
+## kind of start has (the guided road's own save is there only for who takes that road).
+func was_hinted(player_slot: int, key: String) -> bool:
+	return has_slot(player_slot) and (_slots[int(player_slot)].get("hinted", {}) as Dictionary).has(key)
+
+
+func note_hinted(player_slot: int, key: String) -> void:
+	if int(player_slot) < 0 or key.is_empty():
+		return
+	var st := ensure_slot(player_slot)
+	var h: Dictionary = st.get("hinted", {})
+	h[key] = true
+	st["hinted"] = h
+
+
 func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 	if int(player_slot) < 0:
 		return -1
@@ -596,7 +611,7 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		b["chapter"] = int(b.get("chapter", 0))
 		b["page"] = int(b.get("page", 0))
 		bm_out[String(bk)] = b
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"player_slot": slot_key,
 		"accepted": acc_out,
@@ -605,6 +620,11 @@ func _build_slot_raw_dict(slot_key: int) -> Dictionary:
 		"chronicle_bookmarks": bm_out,
 		"next_seq": int(st.get("next_seq", 1)),
 	}
+	var hinted: Array = (st.get("hinted", {}) as Dictionary).keys()
+	if not hinted.is_empty():
+		hinted.sort()
+		out["hinted"] = hinted
+	return out
 
 
 func _build_all_raw_dict() -> Dictionary:
@@ -709,10 +729,17 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		if not clean_acc.has(pin_id) or String((clean_acc[pin_id] as Dictionary).get("status", "")) != "active":
 			pin_id = _first_active_quest_id(clean_acc)
 
+	var hinted: Dictionary = {}
+	var raw_hinted: Variant = raw_slot.get("hinted", [])
+	if raw_hinted is Array:
+		for k: Variant in raw_hinted:
+			hinted[String(k)] = true
+
 	return {
 		"ok": true,
 		"error": "",
 		"value": {
+			"hinted": hinted,
 			"player_slot": slot_key,
 			"accepted": clean_acc,
 			"pinned_quest_id": pin_id,
