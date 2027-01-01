@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:45 UTC, by GT5; 31 of 59)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:49 UTC, by GT5; 32 of 59)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -35,8 +35,9 @@
 | test_stealth_gather_integrated | PASS | 63 | 3.6 | 0 | 0 |
 | test_start_gear | PASS | 74 | 3.5 | 0 | 0 |
 | test_stone_bridges_integrated | PASS | 109 | 3.7 | 0 | 0 |
+| test_story_den | **red** (exit 2) | 332 | 5.2 | 0 | 1 |
 
-Still to come: test_save_memory_again, test_stalls_open, test_story_den, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_save_memory_again, test_stalls_open, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
@@ -105,6 +106,13 @@ FAIL [biomes.all_37_valid_acoustic_and_diurnal_profiles]: 40/37
 FAIL [HOST] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 10:14. You can sit in the common room, or wait anywhere with the rest key. / Time / 10:14 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@391", "envoys@1200", "answered@480", "marched@480", "warning@480", "battle@600"], word { "text": "News of the battle: the host of the Empire of Caelenwyn beat the Republic of Ashunbrook. Ours now 502 men, theirs 97. The war stands at 1 won, 0 lost.", "since": 52124280 })
 FAIL [HOST] MESSENGER: heard once; then the board has it  ([])
 FAIL [HOST] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state 'here', pending ["terms"])
+```
+
+### test_story_den: failing lines
+```
+FAIL SW4 planted: without the peace the pack is on him, and the key says nothing  [[false, [34.6, 37.8, 28.4], "[@interact] Stand still among the stones"]]
+FAIL SW3 once it is held the pack minds its den again  [[false, [36.0, 36.5, 26.7]]]
+PASS SW5 0 SCRIPT ERROR  [[]]
 ```
 
 ## Notes
