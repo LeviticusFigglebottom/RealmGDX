@@ -1,6 +1,8 @@
-# Result 0101_030100_t-player4-sorted-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_030100_t-player4-sorted-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ b4500646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+
+1 name(s) not on the branch, not run.
 
 **Taken by GT9, 03:02 UTC: test_n_family_e2e, test_news_asked_for, test_life_regard, test_w_travel_live.** What is not named here is free.
 test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8: 0101_032502 and 0101_032501). What is left here runs on 7250ded8 too; the game is the same.
@@ -15,6 +17,7 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 | test_news_asked_for [--fixed-fps 60] | b4500646 | **FAIL** rc=1 | 118 | 4.9 | 0 |
 | test_life_regard | 7250ded8 | **CUT at 3000 s** | 3000 | 5.4 | 0 |
 | test_w_travel_live | 7250ded8 | pass | 279 | 5.6 | 0 |
+| test_news_asked_for (base_fab4e31a) | fab4e31a | **NOT RUN** | 0 |  | 0 |
 
 **test_n_family_e2e** @ b4500646 (rc=10, 449 s)
 ```
@@ -58,4 +61,9 @@ region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber
 region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
 FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift  [, then  (0 -> 0), after F9 false, then  (0)]
 FAIL RG9 a townsman asks the Elder for a motion; his yes puts it before the council; two asks a day at most  [: You'll have walked past it on the board, "The Boundary Stone". There's 2 days left to do it in. Ask for Ivo, behind the granary, by day. | motions 0 -> 0 | asks 0]
+```
+
+**test_news_asked_for (base_fab4e31a)** @ fab4e31a (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
