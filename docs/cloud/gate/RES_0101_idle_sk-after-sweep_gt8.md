@@ -1,9 +1,10 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 13 to come, 20:53 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 11 to come, 20:57 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_border_walk_2 | PASS | 0 | 293 | 0 | 1 |
+| test_border_walk_4 | PASS | 0 | 279 | 0 | 1 |
 | test_config_live_look_knobs | PASS | 0 | 1009 | 0 | 0 |
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
 | test_config_live_wave8b_world_rules | PASS | 0 | 59 | 0 | 1 |
@@ -38,6 +39,7 @@
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_w_forge_game_live | PASS | 0 | 663 | 0 | 1 |
 | test_w_stray_live | PASS | 0 | 234 | 0 | 0 |
+| test_w_table_live | PASS | 0 | 1065 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 | test_we_places_journey | **FAIL** | 1 | 293 | 0 | 1 |
 | test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
@@ -45,6 +47,11 @@
 | test_wild_evenings_journey_probe | **FAIL** | 1 | 295 | 0 | 1 |
 
 **test_border_walk_2** (rc=0, 293 s)
+```
+SUMMARY PASS
+```
+
+**test_border_walk_4** (rc=0, 279 s)
 ```
 SUMMARY PASS
 ```
@@ -244,6 +251,11 @@ W FORGE GAME: 22 passed, 0 failed
 **test_w_stray_live** (rc=0, 234 s)
 ```
 test_w_stray_live: 14 passed, 0 failed
+```
+
+**test_w_table_live** (rc=0, 1065 s)
+```
+W TABLE: 26 passed, 0 failed
 ```
 
 **test_we_camp_journey** (rc=0, 325 s)
