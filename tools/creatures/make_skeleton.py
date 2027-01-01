@@ -506,6 +506,7 @@ def clips(bones):
     wind_feet = {"leg_r": [0, 0, -1.8], "leg_l": [0, 0, 1.0]}
     wind2 = {"chest": [-14, 0, 0], "spine": [-6, 0, 0], "body": [-4, 0, 0, 0, -0.3, -0.9], "upper_arm_r": [-165, 0, 20], "lower_arm_r": [-55, 0, 0],
              "upper_arm_l": [-165, 0, -24], "lower_arm_l": [-55, 0, 0], "hand_r": [-10, 0, 0], "head": [12, 0, 0], "jaw": [18, 0, 0]}
+    slack = {"spine": [14, 0, 0], "chest": [20, 0, 0], "neck": [18, 0, 0], "head": [26, 0, 9], "jaw": [14, 0, 0], "lower_arm_l": [-8, 0, 0], "lower_arm_r": [-10, 0, 0], "hand_r": [-4, 0, 0]}
     wind2_feet = {"leg_l": [0, 0, 1.2], "leg_r": [0, 0, -1.4]}
     return {
         "rear": {"once": True, "cycle_s": 0.5, "keys": [{"t": 0}, {"t": 1, "pose": wind, "feet": wind_feet}]},
@@ -521,6 +522,16 @@ def clips(bones):
             {"t": 0.55, "pose": {"chest": [30, 0, 0], "spine": [12, 0, 0], "body": [10, 0, 0, 0, -1.6, 1.4], "upper_arm_r": [-58, 0, 18], "upper_arm_l": [-58, 0, -24],
                                  "lower_arm_r": [-18, 0, 0], "lower_arm_l": [-18, 0, 0], "hand_r": [24, 0, 0], "head": [-18, 0, 0], "jaw": [6, 0, 0]},
              "feet": {"leg_l": [0, 0, 2.2], "leg_r": [0, 0, -0.4]}},
+            {"t": 1}]},
+        # on its feet and not at home: it hangs from its own spine; and then the skull comes up, looks, and the teeth go
+        "rest": {"cycle_s": 6.0, "pose": dict(slack, **{"upper_arm_l": [-20, 0, 3], "upper_arm_r": [-20, 0, -3]}), "osc": [{"bone": "chest", "ch": "rz", "amp": 1.0}, {"bone": "head", "ch": "rz", "amp": 2.0, "at": 0.15}, {"bone": "jaw", "ch": "rx", "amp": 1.5, "at": 0.3}]},
+        "notice": {"once": True, "cycle_s": 1.3, "keys": [
+            {"t": 0}, {"t": 0.12, "pose": {"head": [16, 0, 0], "chest": [8, 0, 0]}},
+            {"t": 0.3, "pose": {"head": [-14, -26, 0], "chest": [-6, -8, 0], "jaw": [4, 0, 0], "upper_arm_r": [4, 0, -14], "upper_arm_l": [4, 0, 14]}},
+            {"t": 0.5, "pose": {"head": [-10, 0, -12], "chest": [-8, 0, 0], "jaw": [26, 0, 0], "upper_arm_r": [-20, 0, -22], "upper_arm_l": [-10, 0, 22], "lower_arm_r": [-40, 0, 0], "lower_arm_l": [-20, 0, 0]}},
+            {"t": 0.58, "pose": {"head": [-10, 0, -12], "chest": [-8, 0, 0], "jaw": [2, 0, 0], "upper_arm_r": [-20, 0, -22], "upper_arm_l": [-10, 0, 22], "lower_arm_r": [-40, 0, 0], "lower_arm_l": [-20, 0, 0]}},
+            {"t": 0.66, "pose": {"head": [-10, 0, -12], "chest": [-8, 0, 0], "jaw": [24, 0, 0], "upper_arm_r": [-20, 0, -22], "upper_arm_l": [-10, 0, 22], "lower_arm_r": [-40, 0, 0], "lower_arm_l": [-20, 0, 0]}},
+            {"t": 0.74, "pose": {"head": [-8, 0, -8], "chest": [-6, 0, 0], "jaw": [2, 0, 0], "upper_arm_r": [-16, 0, -18], "upper_arm_l": [-8, 0, 18], "lower_arm_r": [-40, 0, 0], "lower_arm_l": [-20, 0, 0]}},
             {"t": 1}]},
         "hurt": {"once": True, "cycle_s": 0.25, "keys": [
             {"t": 0},

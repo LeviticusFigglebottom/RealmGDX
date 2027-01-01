@@ -46,7 +46,7 @@ static func clip_for(creature: String, want: String) -> String:
 	if has_c.has(want):
 		return want
 	for c: String in ({"alert": ["notice", "stand"], "crouch": ["feed", "rest"], "sit": ["rest"], "lie": ["rest"], "graze": ["feed"], "eat": ["feed"],
-			"notice": ["alert"], "feed": ["crouch", "graze"], "rest": ["lie", "sit"], "run": ["gallop", "walk"]}.get(want, []) as Array):
+			"notice": ["alert"], "feed": ["crouch", "graze"], "rest": ["lie", "sleep", "sit"], "run": ["gallop", "walk"]}.get(want, []) as Array):
 		if has_c.has(c):
 			return c
 	return "stand"

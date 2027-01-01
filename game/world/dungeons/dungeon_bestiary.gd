@@ -3805,7 +3805,7 @@ func _sync_crowds(dt: float) -> void:
 				metres = to_left if side_on else ahead
 		elif bool(rec.awake) and crowd.has_clip("guard") and _quarry_gap(rec) < GUARD_M:
 			clip = "guard"
-		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
+		elif (kit or bool(rec.get("own_day", false)) or crowd.has_clip("rest")) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 			if clip != "rest" and crowd.has_clip("idle"):      # now and then it sniffs, preens, mutters: each in its own time
 				var takes := float((MonsterLook.clips(String(rec.figure)).get("idle", {}) as Dictionary).get("cycle_s", 4.0))
@@ -3859,8 +3859,10 @@ func _sync_crowds(dt: float) -> void:
 			clip += "2"
 		if bool(rec.alive) and float(rec.hold_t) > OccupantBody.STRIKE_S:
 			phase = LordShow.wound(clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
-		if not crowd.has_clip(clip):
-			clip = "stand"
+		if not crowd.has_clip(clip):                     # (a beast of the wild has its own words for lying, looking up and eating)
+			clip = MonsterLook.clip_for(String(rec.figure), clip)
+			if not crowd.has_clip(clip):
+				clip = "stand"
 		# It glides back from the lunge rather than snapping home.
 		rec.lunged = lunge if lunge > 0.0 else lerpf(float(rec.get("lunged", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
