@@ -132,7 +132,7 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 			if float(kw[f]) > 0.0 and (TH.families as Dictionary).has(f):
 				fw[f] = float(kw[f]) / (1.0 + 2.0 * float(used_fam.get(f, 0)))
 		if fw.is_empty():
-			for f: String in (TH.families as Dictionary).keys():
+			for f: String in drawn(TH):
 				fw[f] = 1.0
 		var fam := R.pick_w(fw)
 		used_fam[fam] = int(used_fam.get(fam, 0)) + 1
@@ -230,13 +230,19 @@ static func _generate2(plan: Dictionary, doc: Dictionary, cands: Array, opens_of
 		ix += 1
 
 
+
+## The families a planner may draw: not those laid out by hand only (`by_hand`), or a place already begun would change its riddles.
+static func drawn(TH: Dictionary) -> Array:
+	return (TH.families as Dictionary).keys().filter(func(f: String) -> bool: return not bool((TH.families[f] as Dictionary).get("by_hand", false)))
+
+
 ## The family of the riddle in `rid`, by its level's kind: one not in the place yet, that needs telling (a `far` one) or
 ## does not as asked; when the level's kind has none left, one of the place's own kind, then any. "" never.
 static func _family2(plan: Dictionary, rid: String, far: bool, used: Dictionary, R: SiteRng, TH: Dictionary) -> String:
 	var L: Dictionary = plan.levels[int(_room(plan, rid).level)]
 	var KW: Dictionary = TH.get("kind_weights", {})
 	var all := {}
-	for f: String in (TH.families as Dictionary).keys():
+	for f: String in drawn(TH):
 		all[f] = 1.0
 	var more: Dictionary = TH.get("kind_more", {})
 	var tables: Array = []

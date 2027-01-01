@@ -53,6 +53,7 @@ func _run() -> void:
 	root.add_child(world)
 	world.setup(vs)
 	_stands_still(world, cfg)
+	_reads(cfg)
 	var rows := DelveBotRun.sample("ci", cfg)
 	var skills: Array = ((cfg.sample as Dictionary).ci as Dictionary).get("skills", ["novice", "steady", "expert"])
 	var results := DelveBotRun.play(world, rows, skills, cfg, "", func(r: Dictionary) -> void:
@@ -97,6 +98,16 @@ static func _asks(bot: DelveBot, most: int) -> Dictionary:
 			break
 		n += 1
 	return {asked = n, room = first}
+
+
+## BT9: a blow shown longer is read oftener, by one curve for every fight.
+func _reads(cfg: Dictionary) -> void:
+	var q: Dictionary = cfg.get("reading", {})
+	var ok := true
+	for p: float in [0.35, 0.7, 0.92]:
+		ok = ok and DelveBot.reads(p, float(q.get("see_s", 0.0)), cfg) == 0.0 and is_equal_approx(DelveBot.reads(p, float(q.get("at_s", 0.0)), cfg), p)
+		ok = ok and DelveBot.reads(p, 0.4, cfg) < DelveBot.reads(p, 0.7, cfg) - 0.1 and DelveBot.reads(p, 0.7, cfg) < DelveBot.reads(p, 1.2, cfg)
+	_ok(ok and DelveBot.reads(0.0, 3.0, cfg) == 0.0, "BT9 nothing is read before it can be seen, 0.4 s less often than 0.7 s, 1.2 s oftener", "%.2f %.2f %.2f" % [DelveBot.reads(0.35, 0.4, cfg), DelveBot.reads(0.35, 0.7, cfg), DelveBot.reads(0.35, 1.2, cfg)])
 
 
 func _stands_still(world: DelveBotWorld, cfg: Dictionary) -> void:

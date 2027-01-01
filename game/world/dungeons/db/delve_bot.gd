@@ -82,6 +82,8 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _lord_blows: Array = []              # every blow of the lord he is before that met him: what it was, how long shown, what he did about it
+var _lord_from := {}                     # how he came before him: {at_s, hp, kit}; empty while he is not
 var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
@@ -527,6 +529,8 @@ func _boss_moves(dt: float) -> bool:
 	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
 		return true                                # on his way out from under it already
 	_flee_until = -1.0
+	if bl.event != null and _hall_moves(bl, by):
+		return true
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
 		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
@@ -551,6 +555,13 @@ func _boss_moves(dt: float) -> bool:
 			if id.begins_with("anchor:") and (pts[id] as Vector3).distance_to(here) < nd:
 				nd = (pts[id] as Vector3).distance_to(here)
 				near_id = id
+		if near_id == "":                          # bowls (LordBowls) are lit from the smallest on: who reads the ward has seen the row of them all the way here
+			var least := 1 << 20
+			for id2: String in pts:
+				if id2.begins_with("bowl:") and int(id2.trim_prefix("bowl:")) < least:
+					least = int(id2.trim_prefix("bowl:"))
+					near_id = id2
+					nd = (pts[id2] as Vector3).distance_to(here)
 		if near_id != "":
 			if nd <= DbBossLive.POINT_REACH_M:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
@@ -558,6 +569,92 @@ func _boss_moves(dt: float) -> bool:
 			return _close_in(pts[near_id], by)
 	return false
 
+
+## The pieces of the hall the lord of this level was given (LordPieces), null in any other.
+func _hall() -> LordPieces:
+	var bl := boss_live()
+	return bl.event.pieces if bl != null and bl.event != null else null
+
+
+func _hall_changed(_id: String, _was: String, _now: String) -> void:
+	_dirty = true
+
+
+## The dragon breathes or is on its way along its line: he makes for what will stand it, before he thinks of blows.
+var _burns_since := -1.0
+
+func _hides(dt: float) -> bool:
+	var bl := boss_live()
+	if bl == null or not bl.event is LordRoost or bl.finished or (bl.event as LordRoost).mode == "ground":
+		return false
+	var b := bl.best
+	var go := bl.event.cover(b.world_to_cell(hero.global_position), bool(skill.get("uses_room", true)))
+	if not go.is_finite():
+		_burns_since = -1.0
+		return false
+	# he who did not see it coming feels it: nobody stands on in a fire he is burning in
+	var r := bl.event as LordRoost
+	var burns := r.mode == "breath_out" and r.in_fan(bl.boss_rec(), b.world_to_cell(hero.global_position)) and not b.wall_between(bl.boss_rec().cell as Vector3, b.world_to_cell(hero.global_position))
+	_burns_since = (t if _burns_since < 0.0 else _burns_since) if burns else -1.0
+	if not _reads("cover@%d" % int(b.sim_time / 6.0)) and not (burns and t - _burns_since > 0.4):
+		return false
+	if _blocking:
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
+	return _close_in(b.cell_to_world(go), float(pace.get("walk_mps", 2.6)) * 1.6 * dt)
+
+
+## Out from under a roof that comes loose, as soon as he reads it; and, when he has learnt what the pillars are for (skill `lures`), to the
+## far side of the one nearest the lord, where he waits for the stroke. True while he walks.
+func _hall_moves(bl: DbBossLive, by: float) -> bool:
+	var hall := bl.event.pieces
+	if _dirty:
+		_refresh()
+	var b := bl.best
+	var me := b.world_to_cell(hero.global_position)
+	for f: Dictionary in hall.falls:
+		if not bool(f.his) and t >= float(f.from) and LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.key)):
+			var mid := (Vector2(f.roof[0]) + Vector2(f.roof[1])) * 0.5
+			var out := Vector3.INF
+			for k: Vector3i in _room_cells.get(String(bl.card.room), []):
+				var c := Vector3(_nodes[k])
+				if not LordEvent._under(c, [Vector2i(f.roof[0]) - Vector2i(10, 10), Vector2i(f.roof[1]) + Vector2i(10, 10)]) and (not out.is_finite() or c.distance_squared_to(me) < out.distance_squared_to(me)):
+					out = c
+			if out.is_finite() and mid.is_finite():
+				return _close_in(b.cell_to_world(out), by * 1.4)
+	var rec := bl.boss_rec()
+	# the charge: before a pillar, on the line, and aside at the last (the sign itself is answered by his roll)
+	if bool(skill.get("lures", false)) and bl.event.get_script() == LordEvent and (bl.event.charging == "scrape" or not bl.event._back.is_empty()) and bool(bl.fight.phase_row().get("charge", false)):
+		var stand := Vector3.INF
+		for id: String in hall.standing():
+			var pm := bl.event._middle(id)
+			var c := pm + (((rec.cell as Vector3) - pm) * Vector3(1, 0, 1)).normalized() * 34.0
+			if c.distance_to(rec.cell as Vector3) > 45.0 and (not stand.is_finite() or c.distance_to(me) < stand.distance_to(me)):
+				stand = c
+		if stand.is_finite() and stand.distance_to(me) > 8.0:
+			return _close_in(b.cell_to_world(stand), by)
+	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
+			or hall.count(LordPieces.DOWN) >= 3:
+		return false
+	var best_id := ""
+	var bd := INF
+	for id: String in hall.standing():
+		var d := bl.event._middle(id).distance_to(rec.cell as Vector3) - (40.0 if String(hall.state[id]) == "cracked" else 0.0)
+		if d < bd:
+			bd = d
+			best_id = id
+	if best_id == "":
+		return false
+	var m := bl.event._middle(best_id)
+	var goal := m + ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized() * 30.0
+	# once the pillar is between them he stands and waits for the stroke (he does not dance round it)
+	if goal.distance_to(me) < 14.0 or b.wall_between(rec.cell as Vector3, me) and me.distance_to(m) < 44.0:
+		_waits_since = t if _waits_since < 0.0 or t - _waits_since > 6.0 else _waits_since
+		return skill.has("see_s") and t - _waits_since < 2.5      # (a person stands there a moment and looks; a bot without pauses goes on)
+	return _close_in(b.cell_to_world(goal), by)
+
+
+var _waits_since := -1.0
 
 ## Is he standing in a patch that burns now?
 func _burning_underfoot() -> bool:
@@ -594,7 +691,16 @@ func t_fight() -> float:
 func _reads(key: String) -> bool:
 	if not _read_room.has(key):
 		_read_room[key] = R.chance(float(skill.get("read_tell", 0.5)))
-	return bool(_read_room[key])
+		_seen_from[key] = t + _to_see()
+	return bool(_read_room[key]) and t >= float(_seen_from[key])
+
+
+## How long a person takes to see a sign before he can heed it (skill `see_s` [from, to], seconds; none for a bot without it).
+var _seen_from := {}
+
+func _to_see() -> float:
+	var s: Array = skill.get("see_s", [])
+	return R.f() * (float(s[1]) - float(s[0])) + float(s[0]) if s.size() == 2 else 0.0
 
 
 func _hook_best() -> void:
@@ -641,6 +747,9 @@ func _tick_now(dt: float) -> void:
 			if bl.finished and boss_done_at < 0.0:
 				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
+			if _lord_from.is_empty() and bl.engaged and not bl.finished:
+				_lord_from = {at_s = roundi(t), hp = roundi(hero.hp), kit = kit.duplicate()}
+				_lord_blows.clear()
 		if decides.live() != null:
 			decides.live().step()
 	var keep := hero.global_position
@@ -657,6 +766,7 @@ func _tick_now(dt: float) -> void:
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
+		var a0: Dictionary = _answer.get(String(ev.get("attacker_id", "")), {})
 		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
 		_answer.erase(String(ev.get("attacker_id", "")))
 		if res in ["missed", "dodged"]:
@@ -669,6 +779,11 @@ func _tick_now(dt: float) -> void:
 		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
 		if _last_blows.size() > 10:
 			_last_blows.pop_front()
+		if not _lord_from.is_empty():
+			var by: Dictionary = b.find(String(ev.get("attacker_id", ""))) if b != null else {}
+			_lord_blows.append({t = snappedf(t, 0.1), lord = by.has("db_boss"), stroke = String(by.get("tell", "")) if by.has("db_boss") else String(ev.get("attacker_id", "")).get_file(), res = res, lost = roundi(lost),
+				hp = roundi(hero.hp), shown_s = snappedf(b.sim_time - float(by.get("windup_at", b.sim_time)), 0.05), bot_s = snappedf(t - float(a0.get("first", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
+				counter = bool(ev.get("counter", false)), dark = boss_live() != null and boss_live().fight != null and boss_live().fight.dark})
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -776,7 +891,7 @@ func _refresh_now() -> void:
 	var origin0: Vector3i = built.get("origin", Vector3i.ZERO)
 	from["entrance_pos"] = Vector3i(sd.world_cell(slot, hero.global_position).floor()) + origin0
 	_walk = SiteDungeonWalk.lint(from, plan, level, {closed = closed, keep_reach = true})
-	if (_walk.get("reach", {}) as Dictionary).is_empty():
+	if (_walk.get("reach", {}) as Dictionary).size() < 60:       # (he stands hard against something that has just changed: no floor of his own)
 		_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
 	_nodes.clear()
 	_room_of.clear()
@@ -788,9 +903,13 @@ func _refresh_now() -> void:
 	for rid: Variant in rids:
 		var rm: Dictionary = built.rooms[rid]
 		rects.append([String(rid), (rm.lo as Vector3i) - origin, (rm.hi as Vector3i) - origin])
+	var hall := _hall()
+	if hall != null and not hall.changed.is_connected(_hall_changed):
+		hall.changed.connect(_hall_changed)
+		hall.fell.connect(func(_id: String, _who: Array) -> void: _dirty = true)
 	for c: Vector3i in (_walk.get("reach", {}) as Dictionary).keys():
 		var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
-		if _nodes.has(k):
+		if _nodes.has(k) or (hall != null and hall.takes(Vector3(c))):
 			continue
 		_nodes[k] = c
 		var rid := ""
@@ -965,6 +1084,9 @@ func _enter_room(room: String) -> void:
 	if room == "" or room == _cur_room:
 		return
 	_cur_room = room
+	for f: Dictionary in out.get("falls", []):                 # back where he fell: how long the way took him this time
+		if not f.has("back_s") and String(f.room) == room and t > float(f.get("up_s", INF)):
+			f["back_s"] = roundi(t - float(f.up_s))
 	var m: Dictionary = mem[level]
 	if (m.visited as Dictionary).has(room):
 		out.revisits = int(out.revisits) + 1
@@ -1696,6 +1818,8 @@ func _foes() -> Array:
 
 ## True when the floor at `w` is on the flood he walks (its grid node or one beside it).
 func _can_reach(w: Vector3) -> bool:
+	if _deep() != null:
+		return true
 	var c := sd.world_cell(slot, w)
 	var k := Vector3i(floori(c.x) / CO, floori(c.y) / CY, floori(c.z) / CO)
 	for dx in range(-1, 2):
@@ -1736,6 +1860,7 @@ func _fight_on() -> void:
 	var reach := float(CombatProfiles.resolve(_arch(), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
 	var pw := CombatRules.parry_window(hero.family, hero.stance)
 	_last_exchange = t
+	_own_blow = t
 	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
 	var n_it := 0
 	while t < cap:
@@ -1764,7 +1889,14 @@ func _fight_on() -> void:
 		if _turn_from_gaze():
 			_tick(dt)
 			continue
+		if _hides(dt):                                # from a fire no guard and no roll will do for
+			_tick(dt)
+			continue
 		var incoming := _incoming(foes, pw)
+		if bool(skill.get("guard_up", false)) and td < 3.5 and _stands_behind_his_guard(incoming, foes, tgt):
+			_tick(dt)
+			_land_swing()
+			continue
 		if _threat_s > 0.35 and _burning_underfoot() and _boss_moves(dt):
 			if _blocking:                             # nobody stands in fire to hold a guard
 				hero.command(&"block", {"on": false, "dir": &""})
@@ -1787,7 +1919,17 @@ func _fight_on() -> void:
 			_tick(dt)
 			continue
 		if incoming == "" and not _blocking:
-			if _frac() < float(skill.get("drink_at", 0.0)) and _drink():
+			if _frac() < float(skill.get("drink_at", 0.0)) and _has_drink():
+				if not bool(skill.get("drinks_with_room", false)) or _room_to_drink(foes) or t > _wants_drink + 4.0:
+					_wants_drink = INF
+					_drink()
+					continue
+				_wants_drink = minf(_wants_drink, t)          # he gives ground until there is room for it, and strikes nobody meanwhile
+				var back := (hero.global_position - (tgt.feet as Vector3)) * Vector3(1, 0, 1)
+				if back.length() > 0.05:
+					_step_straight(hero.global_position + back.normalized() * 2.0, float(pace.get("walk_mps", 2.6)) * 1.3 * dt)
+				_tick(dt)
+				_land_swing()
 				continue
 			if _frac() < float(skill.get("retreat_at", 0.0)) and _supplies_left() == 0:
 				_go_back_up("retreat")
@@ -1826,10 +1968,11 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
-		if _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false)):
+		var turned: bool = _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false))
+		if turned:
 			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
 		if not _answer.has(id):
-			var read := R.chance(float(skill.get("read_tell", 0.5)))
+			var luck := R.f()                          # one throw a blow; whether it is enough depends on how long the blow is shown (reads)
 			var how := "block"
 			var x := R.f()
 			if x < float(skill.get("parry_share", 0.0)):
@@ -1839,9 +1982,10 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
+			_answer[id] = {luck = luck, read = false, how = how, jit = jit, heavy = bool(row.get("heavy", false)), first = t if turned else t - float(row.windup_sec) * float(row.windup_frac), breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
 		var a: Dictionary = _answer[id]
-		if not bool(a.read):
+		a.read = float(a.luck) < reads(float(skill.get("read_tell", 0.5)), t + left - float(a.first), cfg)
+		if not bool(a.read) or t < float(a.first) + float((cfg.get("reading", {}) as Dictionary).get("see_s", 0.25)) + float((cfg.get("reading", {}) as Dictionary).get("act_s", 0.25)):
 			continue
 		_threat_s = minf(_threat_s, left)
 		var dt := float(pace.get("fight_dt", 0.05))
@@ -1852,10 +1996,45 @@ func _incoming(foes: Array, pw: float) -> String:
 	return soonest
 
 
+## The chance to read a blow that is shown `shown_s` seconds: nothing in the time it takes to see it at all, `skill_p` (the
+## skill's read_tell) at bots.json reading.at_s, and from there on as if he had that many more looks at it.
+static func reads(skill_p: float, shown_s: float, c: Dictionary) -> float:
+	var q: Dictionary = c.get("reading", {})
+	var see := float(q.get("see_s", 0.25))
+	return 1.0 - pow(1.0 - clampf(skill_p, 0.0, 1.0), maxf(0.0, shown_s - see) / (float(q.get("at_s", 0.7)) - see))
+
+
+## One who only guards (skill `guard_up`): his guard is up whenever he is not striking or rolling, and no sign tells him when to raise
+## it. It costs him what any guard costs, and it can be broken. False: he strikes now, or rolls from what no guard holds.
+func _stands_behind_his_guard(incoming: String, foes: Array, tgt: Dictionary) -> bool:
+	if incoming != "" and String((_answer.get(incoming, {}) as Dictionary).get("how", "block")) != "block" or incoming == "" and _opening(foes, tgt) \
+			or _frac() < float(skill.get("drink_at", 0.0)) and _has_drink() and incoming == "":
+		if _blocking:
+			hero.command(&"block", {"on": false, "dir": &""})
+			_blocking = false
+		return false
+	if hero.fsm.state != ActionFSM.State.BLOCK:
+		hero.command(&"block", {"on": true, "dir": &""})
+	_blocking = hero.fsm.state == ActionFSM.State.BLOCK
+	var to := (tgt.feet as Vector3) - hero.global_position
+	if Vector2(to.x, to.z).length() > 0.05:
+		hero.face_yaw = atan2(to.x, to.z)
+		hero.rotation.y = hero.face_yaw
+	return true
+
+
 func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
 		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
+		var from := _best().find(id) if _best() != null else {}
+		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
+			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
+		if bool(skill.get("one_press", false)):       # as a hand does it: the key once, by the player's own command, and he trusts to it
+			if not bool(a.get("pressed", false)):
+				a["pressed"] = true
+				hero.command(&"dodge", {"dir": back})
+			return
 		if hero.dodge(back):
 			_answer.erase(id)
 			return
@@ -1867,6 +2046,8 @@ func _defend(id: String) -> void:
 ## May he start a blow now? One who fights by answering (skill `patient`) strikes a foe that reels or recovers from its
 ## own blow, and otherwise only when nobody near has wound up for a while; the rest strike whenever they can.
 func _opening(foes: Array, tgt: Dictionary) -> bool:
+	if bool(skill.get("keeps_a_roll", false)) and hero.vitals.stamina < 2.0 * float(CombatData.dodge().get("stamina", 18.0)):
+		return false                              # a blow costs about what a roll does: after it there is one left
 	if not bool(skill.get("patient", false)):
 		return true
 	for row: Dictionary in foes:
@@ -1874,6 +2055,8 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 			_last_tell = t
 	if hero.vitals.stamina < hero.vitals.max_stamina * float(skill.get("keep_breath", 0.0)):
 		return false                              # what is left is for the next guard or roll
+	if t - _own_blow > ONLY_PARRIES_S:
+		return true                               # two who strike by turns leave no pause (the grey lady's ghosts: 300 parries, 400 s): he strikes between
 	if _last_tell == t:
 		return false                              # somebody's blow is coming: he waits for it
 	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
@@ -1881,12 +2064,27 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 	return t - _last_tell > 1.6 or t - _last_exchange > 6.0     # long enough at a stand-off: he takes the first step
 
 
+const ONLY_PARRIES_S := 8.0
+var _own_blow := 0.0                     # when a blow of his own last landed
+
 func _swing() -> void:
-	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking or _threat_s < 0.75:
+	if hero.fsm.is_busy() or t < _swing_ready_at or t < _breathes_until or _blocking or _threat_s < (0.4 if t - _own_blow > ONLY_PARRIES_S else 0.75):
 		return                                    # a tell he has read is up: he does not start a blow into it
 	hero.command(&"attack_press", {"dir": &"auto"})
 	hero.command(&"attack_release", {})
 	_swing_ready_at = t + float(skill.get("swing_gap_s", 0.3))
+	var B: Array = skill.get("breath_s", [])      # [blows from, to, pause from, to]: nobody strikes on and on
+	if B.size() == 4:
+		_blows_left -= 1
+		if _blows_left <= 0:
+			if _blows_left == 0:
+				_breathes_until = t + float(B[2]) + R.f() * (float(B[3]) - float(B[2]))
+			_blows_left = int(B[0]) + int(R.f() * (float(B[1]) - float(B[0]) + 0.99))
+
+
+var _blows_left := 0
+var _breathes_until := -1.0
+
 
 
 ## The blow lands on the tick his swing turns ACTIVE (DungeonFight.perform_swing: reach, arc, walls, profiles).
@@ -1898,6 +2096,7 @@ func _land_swing() -> void:
 		if bool(hr.get("hit", false)):
 			out.swing_hits = int(out.swing_hits) + 1
 			_last_exchange = t
+			_own_blow = t
 
 
 ## A corner stands between him and `f`: no blow passes either way (DungeonBestiary.wall_between).
@@ -1962,11 +2161,32 @@ func _step_straight(f: Vector3, by: float) -> bool:
 	return false
 
 
+## The queen's hall when nobody stands on its floor any more (LordSluice), else null.
+func _deep() -> LordSluice:
+	var bl := boss_live()
+	var ev := bl.event as LordSluice if bl != null else null
+	return ev if ev != null and ev.tide != null and not bl.finished and bool(bl.fight.phase_row().get("quays", false)) else null
+
+
+## Straight over the water, slower than on foot, and up on whatever quay lies there.
+func _swims(f: Vector3, by: float) -> bool:
+	var ev := _deep()
+	var b := _best()
+	var to := Vector3(f.x - hero.global_position.x, 0.0, f.z - hero.global_position.z)
+	by *= 1.0 if ev.tide.y < 0.8 else 0.55
+	var at := b.world_to_cell(hero.global_position + to.normalized() * minf(by, to.length()))
+	at.y = ev.pieces._floor + (16.0 if ev._quay_under(at) != "" else maxf(0.0, ev.tide.y / DungeonBestiary.S - 14.0))
+	hero.global_position = b.cell_to_world(at)
+	return true
+
+
 ## He goes for the foe at `f` by the walkable way (a path over the grid, refreshed twice a second), `by` metres this
 ## tick. False when there is no way to it (then it is let be until something opens).
 func _close_in(f: Vector3, by: float) -> bool:
 	if by <= 0.0:
 		return true
+	if _deep() != null:
+		return _swims(f, by)
 	var goal := _key_of(f)
 	if goal != _chase_goal or t > _chase_at + 0.5 or _chase.is_empty():
 		var here := _key_of(hero.global_position)
@@ -2008,6 +2228,23 @@ func _supplies_left() -> int:
 
 
 ## Drinks the strongest healing thing he carries (a draught), else binds; true when something was used.
+var _wants_drink := INF                  # since when he has been looking for room to drink
+
+func _has_drink() -> bool:
+	return kit.keys().any(func(id: String) -> bool: return int(kit[id]) > 0 and item_heal.has(id))
+
+
+## Nobody's blow is on its way to him, and whoever stands near has just struck, reels, or is some steps off.
+func _room_to_drink(foes: Array) -> bool:
+	for row: Dictionary in foes:
+		if DungeonBestiary.telegraph_shown(row) and int(row.get("target_slot", pslot)) == pslot:
+			return false
+		var d := ((row.feet as Vector3) - hero.global_position) * Vector3(1, 0, 1)
+		if d.length() < 3.0 and not String(row.get("state", "")) in ["staggered", "recover"]:
+			return false
+	return true
+
+
 func _drink() -> bool:
 	var best := ""
 	for id: String in kit.keys():
@@ -2062,10 +2299,12 @@ func _fallen() -> void:
 		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
 		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
 	var bl := boss_live()
-	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate(), before = _lord_from.duplicate(true), lord_blows = _lord_blows.duplicate(true)})
+	_lord_from = {}
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
+	DelveRecord.apply(save, pslot, site_id, "delve_fall", {outcome = "found_by_passerby"})
 	_go_back_up("fall")
 
 
@@ -2076,6 +2315,7 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+			hp = float(wake.get("hp", hp))         # as the game wakes him (DelveDefeat)
 		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
 			hours += 8.0
 			hp = 1.0
@@ -2105,6 +2345,10 @@ func _go_back_up(why: String) -> void:
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
+	if why == "fall":
+		var last: Dictionary = (out.falls as Array).back()
+		last["up_s"] = t
+		last["up_hp"] = snappedf(hero.vitals.hp / hero.vitals.max_hp, 0.01)
 
 
 ## What was left when he found nothing more to do (for BOTS.md): packs standing, rooms not seen, shut ways, points.
