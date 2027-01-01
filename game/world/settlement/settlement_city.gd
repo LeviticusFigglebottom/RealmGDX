@@ -825,10 +825,11 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if small:
 		var cr0 := float((r["centres"][String(pf["centre"])] as Dictionary).get("radius", 9.0))
 		sq = [cr0, cr0 * 0.8]                      # its green, well or yard, as large as what stands on it
+	var rank := "capital" if target >= TownQuarters.GREAT_N else tier      # no town of a country is planned as its capital: the great ones are known by their size
 	if seat != "":
 		tr = tr.duplicate()
 		tr["compounds"] = (tr.get("compounds", []) as Array).filter(func(x: Variant) -> bool: return not ["castle", "palace_court"].has(String(x)))      # theme-lint: ok (ids of the rules)
-	var comp: Array = [SeatPlan.compound(r, culture, work, seat == "small", not tqs.is_empty())] if seat != "" else []
+	var comp: Array = [SeatPlan.compound(r, culture, work, seat == "small", not tqs.is_empty(), SeatPlan.tower_of(culture, rank) if design.country_rev >= RegionSwitch.TOWNED and not tqs.is_empty() else "")] if seat != "" else []
 	comp.append_array(_compounds(r, tr, cplan, work, cr, tier, homes_n))
 	TownQuarters.assign(tqs, work)
 	if is_town and tqs.is_empty() and float((cr.get("gap_m", [0.4]) as Array)[0]) >= 1.0:
@@ -940,6 +941,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	cx.lap("roads through")
 	var placed: Array = []
 	for cp2: Dictionary in comp:
+		if design.country_rev >= RegionSwitch.TOWNED and not tqs.is_empty() and String(cp2["id"]) == SeatPlan.WARD:
+			cp2["rule"] = SeatPlan.ward(r, cp2, SeatPlan.tower_of(culture, rank))
+		var rule0: Dictionary = cp2["rule"]
+		var mound := SeatPlan.mound_m(rule0, rank) if design.country_rev >= RegionSwitch.TOWNED and not tqs.is_empty() and [SeatPlan.ID, SeatPlan.WARD].has(String(cp2["id"])) else 0.0
+		if mound > 0.0:
+			cp2["rule"] = SeatPlan.with_room(rule0, mound)
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
 		for more: Variant in cp2["rule"].get("reliefs", []) if at.is_empty() else []:      # no realm is without its seat for a little slope: every yard is looked at then
 			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 2.0)
@@ -949,6 +956,18 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 					g.take_in(at["rect"], 10.0)
 			if not at.is_empty():
 				break
+		if mound > 0.0:
+			cp2["rule"] = rule0
+			if at.is_empty():                              # no room for it here: on the town's own level then
+				cx.miss("mound")
+				mound = 0.0
+				for more2: Variant in rule0.get("reliefs", []):
+					at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more2), 2.0)
+					if not at.is_empty():
+						break
+			else:
+				var own_wh := SettlementPlanner._world_half(Vector2(float(rule0["half"][0]), float(rule0["half"][1])), int(at["rot"]))
+				at["rect"] = Rect2((at["pos"] as Vector2) - own_wh, own_wh * 2.0)
 		if at.is_empty():
 			cx.miss("compound_" + String(cp2["id"]))
 			for w0: Dictionary in cp2["uses"]:
@@ -959,7 +978,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		if cx.smooth:
 			var fy: Variant = cx.level((cp2["rect"] as Rect2).grow(1.0), float(cp2["rule"].get("relief_m", 2.5)))
 			cp2["y"] = snappedf(cx.lay_y((cp2["rect"] as Rect2).get_center()), 0.25) if fy != null else 0.0
-			cx.flats.append([cp2["rect"], cp2["y"]])
+			if mound > 0.0:
+				cp2["y"] = snappedf(cx.lay_y(cp2["pos"]) + mound, 0.25)
+				cp2["mound"] = SeatPlan.mound(rule0, cp2["pos"], int(cp2["rot"]), float(cp2["y"]), mound)
+				cp2["rank"] = rank
+				cx.mounds.append(cp2["mound"])
+			else:
+				cx.flats.append([cp2["rect"], cp2["y"]])
 			cx._lay.clear()
 		for dw: Dictionary in districts:             # the quarter gathers round its own ground: the temple's round the close
 			if (cp2["rule"].get("district", []) as Array).has(String(dw["id"])):
@@ -972,6 +997,11 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			cp2["rim"] = TownQuarters.rim_of(cp2)
 			MarketPlace.take(g, {"poly": cp2["rim"]})
 			streets.append(TownQuarters.lane_round(cp2["rim"], String(cp2["id"])))
+			if cp2.has("mound"):
+				var way_up := TownQuarters.way_up(g, cp2)
+				if not way_up.is_empty():
+					streets.append(way_up)
+					g.add_street(way_up, -2)
 			continue
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))
@@ -1044,6 +1074,11 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var old_line := PackedVector2Array()         # a great capital has two walls: the first round its heart, with the ways through it
 	if target >= TownQuarters.GREAT_N and not tqs.is_empty():
 		old_line = TownQuarters.old_line(b, tqs, placed, sq_rect, reach)
+		if not old_line.is_empty() and design.country_rev >= RegionSwitch.TOWNED:
+			# Beside each gate it turns square to the way through, off that line: this ground is kept free too, or houses stand in it and the wall has holes there.
+			var of_type := String(cr.get("walls", "")) if String(cr.get("walls", "")) != "" else String((cplan.get("walls", {}) as Dictionary).get("type", ""))
+			var turned: Array = ring_corners(g, old_line, (tr.get("walls", {}) as Dictionary).get(of_type, {}), ms)[0]
+			TownQuarters.keep_line(g, PackedVector2Array(turned.map(func(co: Array) -> Vector2: return co[0])))
 	# ---- the looks of the place, and its quarters by age
 	b.setup_looks(pf, tr, cplan, s, ent)
 	b.few = small
@@ -1241,7 +1276,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
-		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": town_edge, "gardens": TownQuarters.gardens(b, tqs, garden_line) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
+		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": town_edge, "gardens": TownQuarters.beds(b, TownQuarters.gardens(b, tqs, garden_line)) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
 		"quarters": [Quarter.record(b, place, pieces, qk, pf, qr)] if not qr.is_empty() else []})
 	cx.lap("put into sites")
 	return made_of
@@ -2744,12 +2779,20 @@ class Build:
 		var mat := float(int(F.Mat.get(String(rule.get("ground", "")), -1))) if String(rule.get("ground", "")) != "" else -1.0
 		var garth := not space.is_empty() and String(rule.get("wall", "")) == "" and not (cp["items"] as Array).is_empty()      # a close is a garth of grass with ways to its doors, not a paved yard
 		SettlementPlanner._pad(cx, gname, PackedFloat64Array([p.x, p.y, 0.0, y, -1.0 if garth else mat, wh.x, wh.y, 3.0]))
+		if cp.has("mound"):
+			_mound(cp, rc, gname)
 		# its own way in, from the lane before its front to its heart: what stands inside faces it
 		var lane_end := float(rule.get("way", -4.0))
 		var way := PackedVector2Array([p + SitePlan.turn(rot, Vector2(0.0, lh.y + 1.5)), p + SitePlan.turn(rot, Vector2(0.0, lane_end))])
+		if cp.has("mound"):                        # and on down the mound to the lane round its foot
+			var up: Array = cp["mound"]["ways"][0]
+			way[0] = (up[0] as Vector2) + (up[1] as Vector2) * (SeatPlan.MOUND_FLAT + float(cp["mound"]["way"]) + 1.0)
 		var lane := SettlementCity._lane(way, float(rule.get("way_half_m", 2.0)), 1)
 		lane["court"] = String(cp["id"])
-		lane["y"] = y
+		if cp.has("mound"):
+			lane["up"] = true                      # steeper than a street: its own slope is kept
+		else:
+			lane["y"] = y
 		streets.append(lane)
 		var si := streets.size() - 1
 		g.add_street(lane, si)
@@ -2793,7 +2836,7 @@ class Build:
 		var n := 0
 		for pr: Array in rule.get("props", []):
 			var pp := SettlementPlanner._snap(p + SitePlan.turn(rot, Vector2(float(pr[1]), float(pr[2]))))
-			SettlementPlanner._part(cx, gname, "%s_k%s%d_%d" % [sid, String(cp["id"]), si, n], "prop", String(pr[0]), pp, (rot + (int(pr[3]) if pr.size() > 3 else 0)) & 3, 1 + n, y, {})["of"] = "compound"
+			SettlementPlanner._part(cx, gname, "%s_k%s%d_%d" % [sid, String(cp["id"]), si, n], "structure" if String(pr[0]).begins_with("great_") else "prop", String(pr[0]), pp, (rot + (int(pr[3]) if pr.size() > 3 else 0)) & 3, 1 + n, y, {})["of"] = "compound"
 			n += 1
 		var wall := String(rule.get("wall", ""))
 		if rule.has("ring"):
@@ -2801,6 +2844,26 @@ class Build:
 				_ring_ward(rule, ring, p, rot, y, cp)
 		elif wall != "":
 			_ward(rule, p, rot, lh, y)
+
+	## The side of a castle's mound, turfed: from the line of its wall down to the town's own ground.
+	func _mound(cp: Dictionary, rc: Rect2, gname: String) -> void:
+		var cx := g.cx
+		var mo: Dictionary = cp["mound"]
+		var ring: PackedVector2Array = mo["ring"]
+		var all := TownQuarters.box_of(SeatPlan.foot_of(mo)).merge(rc.grow(3.0)).grow(0.5)
+		var foot := SeatPlan.foot_of(mo)
+		for i in int(all.size.x / 1.5) + 1:
+			for j in int(all.size.y / 1.5) + 1:
+				var q := (all.position + Vector2(i, j) * 1.5).snapped(Vector2(0.25, 0.25))
+				if not rc.grow(3.5).has_point(q) and not Geometry2D.is_point_in_polygon(q, foot):
+					continue
+				if Geometry2D.is_point_in_polygon(q, ring):
+					continue
+				var off := INF
+				for k in ring.size():
+					off = minf(off, SettlementPlanner.seg_dist(q, ring[k], ring[(k + 1) % ring.size()]))
+				if off > 1.9:
+					SettlementPlanner._pad(cx, gname, PackedFloat64Array([q.x, q.y, 1.6, cx.lay_y(q), float(F.Mat.MEADOW) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
 
 	## A seat's own line of wall (SeatPlan.spans), corner by corner: runs of about 8 m, its gates, a tower at each corner.
 	func _ring_ward(rule: Dictionary, ring: Dictionary, p: Vector2, rot: int, y: float, cp: Dictionary) -> void:
@@ -2835,6 +2898,9 @@ class Build:
 		var out := {"id": cp["id"], "rect": cp["rect"], "rot": cp["rot"]}
 		if cp.has("rim"):
 			out["rim"] = cp["rim"]
+		if cp.has("mound"):
+			out["mound"] = cp["mound"]
+			out["rank"] = cp["rank"]
 		var rule: Dictionary = cp["rule"]
 		if not rule.has("serves"):
 			return out
@@ -3455,7 +3521,7 @@ class Build:
 					apron = 1.25
 					if not st.has("y"):
 						y = cx.lay_y(at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.SOFT if cx.land_m > 0.0 else RegionPageField.WAY), 0.0, 0.0, apron])
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.LAND if st.has("up") else RegionPageField.SOFT if cx.land_m > 0.0 else RegionPageField.WAY), 0.0, 0.0, apron])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 

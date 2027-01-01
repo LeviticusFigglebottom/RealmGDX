@@ -1128,6 +1128,7 @@ class _Ctx:
 	var dry_y := -INF              # a ground on a bank: never laid lower than this over the water beside it
 	var rows := false
 	var flats: Array = []
+	var mounds: Array = []         # a castle's made ground (SeatPlan.mound)
 	var _lay := {}
 	var _land := {}                # Vector2i (2 m) -> the country's height there, as long as this place is planned
 
@@ -1171,6 +1172,8 @@ class _Ctx:
 			var land := design.design_height(p.x, p.y)
 			h = clampf(h, land - land_m, land + land_m)
 		h = maxf(h, dry_y)
+		for mo: Dictionary in mounds:
+			h = SeatPlan.mound_y(mo, p, h)
 		_lay[k] = h
 		return h
 

@@ -678,7 +678,7 @@ static func jetty(b: SettlementCity.Build, place: Dictionary, gy: float) -> Dict
 		var p := (at + dir * q).snapped(Vector2(0.25, 0.25))
 		var fall := WAY_FALL * maxf(float(best["foot"]) - q, 0.0)       # a high bank is cut down to the boards, a low one made up to them
 		var py := clampf(MarketPlace._y(cx, p, gy), float(best["deck"]) - fall, float(best["deck"]) + fall)
-		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, 0.0), PackedFloat64Array([p.x, p.y, 1.4, py, float(F.Mat.DIRT), 0.0, 0.0, 2.5 if d.country_rev >= RegionSwitch.TOWNED else 0.5]))      # (its cut through the bank is a slope, not a trench)
+		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, 0.0), PackedFloat64Array([p.x, p.y, 1.4, py, float(F.Mat.DIRT) + (RegionPageField.LAND if d.country_rev >= RegionSwitch.TOWNED else 0.0), 0.0, 0.0, 2.5 if d.country_rev >= RegionSwitch.TOWNED else 0.5]))      # (its cut through the bank is a slope, not a trench)
 		way.append(p)
 		q += 1.0
 	place["shore"] = [at + dir * float(best["foot"]), dir]           # where nets dry and barrels wait
