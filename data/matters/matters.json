@@ -164,6 +164,12 @@
     "lobby_hint": "The sworn may speak to a councillor before a vote.",
     "act_hint": "Your rank lets you do this. It is done at once.",
     "claim_row": "What do they say of {who}?",
+    "claim_news": [
+      "There's a price on a name at the wanted post. {who}. Means to have the chair of {realm}, and says so out loud.",
+      "You've not heard? {who} wants {ruler}'s seat. It's on the wanted post, with a sum under it.",
+      "{who}, they're all saying. Gathering people, somewhere out there. It's {ruler}'s chair that's wanted.",
+      "Somebody called {who} wants to rule {realm}. {ruler} doesn't care for the idea."
+    ],
     "claim_welcome": [
       "{first}? On the board, wanted, and I'd still open my door. Don't look at me like that.",
       "They say {who} means to have the chair of {realm}. Could be worse. Is worse, some days.",

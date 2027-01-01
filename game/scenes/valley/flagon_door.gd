@@ -24,6 +24,7 @@ const HungLanternT := preload("res://rendering/hung_lantern.gd")
 ## The lamp over the door: this far out from the door's plane and above its sill (m).
 const LAMP_OUT_M := 1.7
 const LAMP_UP_M := 4.3
+const LAMP_ARM_M := 1.29              # its bracket ends within the front wall; as long as LAMP_OUT_M it came out in the room behind
 const INTERIOR_ID := "sunken_flagon"
 ## `session_config["arrive_at"]` for a valley entered back through the Flagon's door.
 const ARRIVE_FLAGON := "flagon_door"
@@ -416,7 +417,7 @@ func _hang_lamp() -> void:
 	var od: Vector3 = e["out_dir"]
 	_lamp = HungLanternT.new()
 	_lamp.hang(self, "FlagonLamp", (e["door"] as Vector3) + od * LAMP_OUT_M + Vector3.UP * LAMP_UP_M, Basis(Vector3.UP, atan2(od.x, od.z)),
-		{"scale": 2.6, "kind": LightPool.Kind.FIRE, "energy": 1.5, "reach": 70.0, "bracket": LAMP_OUT_M, "seen": 160.0})
+		{"scale": 2.6, "kind": LightPool.Kind.FIRE, "energy": 1.5, "reach": 70.0, "bracket": LAMP_ARM_M, "seen": 160.0})
 
 
 func _process(_dt: float) -> void:

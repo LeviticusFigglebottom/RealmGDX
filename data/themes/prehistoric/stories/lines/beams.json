@@ -39,6 +39,7 @@
   "b1": {
    "title": "Twelve Beams",
    "body": "{carpenter} is sitting on the wood so that nobody can take it. \"Twelve,\" says {carpenter}, without getting up. \"That's what the winter left us.\" One hand goes north, where there's a gap in the wall a sled could go through. The other goes to a sled by the back hut, with a hide hung across it. \"Twelve will close that, or roof that. There's four of them under the hide. There'll be five by the new moon. And something has been at the gap, two nights running.\" Both hands come down. \"I can cut it either way. I can't cut it both ways. And there's nobody over us to ask.\"",
+   "task": "hear {carpenter} out about the twelve beams",
    "journal": "{home} has twelve beams, a gap in its wall, and a family under a sled. {carpenter} will cut the wood one way or the other, and wants to hear a stranger first.",
    "choices": {
     "wall": {
@@ -63,7 +64,9 @@
   "b2": {
    "title": "The Gap",
    "body": "{watch} has the look of somebody who has stood in a gap for six nights. \"They stop where the light stops,\" says {watch}. \"Last night they stopped nearer.\" There are tracks to be shown, and they're shown to you, and one of them is as wide as a bowl. \"I fell asleep, the fourth night. Standing up. I'm not proud of it. Give me the beams and I can lie down. If we lose the wall, then nobody has a roof. That's all my side of it.\"",
-   "journal": "{watch} has stood in the gap for six nights, and wants the twelve beams for the wall.",
+   "task": "ask {watch} about the gap in the wall",
+   "journal": "{watch} stands in the gap that the beams would close, and will say so. You'd do well to hear it from there.",
+    "because": {"b3/face": "{comer} asked you to tell {watch} yourself, and to take the cheese back."},
    "clock": {
     "text": "It is the third night. The wood is still lying by the south trail, and nobody has cut it."
    },
@@ -93,7 +96,9 @@
   "b3": {
    "title": "Under the Blanket",
    "body": "You knock on the wheel. {comer} comes out backwards, so as not to let the warm out. \"They told us there was room here,\" says {comer}. \"And there is. There's nothing but room.\" Behind the hide somebody is counting aloud, slowly, for a child who has got as far as seven. \"I won't say us first. How could I say it? We came last. I'd only like somebody to tell me the other thing to my face. Everyone's so kind about it.\"",
-   "journal": "{comer} and three more live under a sled by the back hut, and the fifth of them is nearly here. The twelve beams would make a roof.",
+   "task": "ask {comer} what a roof would mean to them",
+   "journal": "The beams could be a roof, too, and you ought to hear that side of it. {comer}'s family lives under a sled by the back hut.",
+    "because": {"b2/face": "{watch} can't face {comer}'s family, and asked you to tell them. They live under a sled by the back hut."},
    "clock": {
     "text": "It is the third night. The wood is still lying by the south trail, and nobody has cut it."
    },
@@ -128,7 +133,8 @@
   "b4": {
    "title": "Somebody's Mark",
    "body": "{wood} takes you in as far as eight straight trees, standing in a row as if they had been told to. Each has a notch cut in it at the height of a hand. \"That's {near}'s mark,\" says {wood}. \"They came in spring and chose them. They'll come in autumn and count them.\" The bark is patted, as one pats a dog. \"There's a big one down behind, too. It's nobody's. It's crooked, and it weighs as much as a mammoth. I'd sooner you took that. You won't, though. People like a straight tree.\"",
-   "journal": "{wood} knows where there is more wood, along the deepwood trail.",
+   "task": "ask {wood} where there is more wood",
+   "journal": "You asked whether there wasn't more wood. {wood} would know, they say, where the deepwood trail goes in.",
    "clock": {
     "text": "It is the third night, and nothing has come out of the wood but the dark."
    },
@@ -158,7 +164,8 @@
   "b5": {
    "title": "Which Way to Cut",
    "body": "The axe has been ground twice, to have something to do. {carpenter} gets up off the wood for the first time in three days. \"Tell me,\" says {carpenter}. \"I'll do it, whichever it is. But I want it said aloud, by somebody, so that I can point at them afterwards.\" There are a good many people about who have stopped to look at the weather.",
-   "journal": "{carpenter} is ready to cut, by the south trail, and wants to be told which way.",
+   "task": "tell {carpenter} which way to cut the beams",
+   "journal": "You have heard what the beams are wanted for. {carpenter} has the axe ready, by the south trail, and wants to be told which way.",
    "clock": {
     "text": "Nobody told {carpenter} which way to cut. It is dark, and the wood is still lying by the south trail."
    },
@@ -188,7 +195,8 @@
   "b6": {
    "title": "The Third Night",
    "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
-   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "task": "stand watch in the gap with {watch}",
+   "journal": "You let it go too long, and nothing has been cut. The gap is open tonight, behind the drying racks, and {watch} is in it.",
    "clock": {
     "text": "On the third night they stopped where the light stopped. Then the light went out."
    },
@@ -213,7 +221,8 @@
   "b7": {
    "title": "By Dark",
    "body": "{comer} is first at the wood, and has brought everybody who was under the hide, including one who can only hold the thongs. The sun is over the fish weir. \"I've never built where anybody could see,\" says {comer}. Door-hides are up along the south trail, and there are people standing in them, with their arms folded, waiting to find out what sort of thing this is.",
-   "journal": "It has to be up by dark. {comer} is at the wood, by the south trail, and there are not enough hands yet.",
+   "task": "help {comer} raise the beams before dark",
+   "journal": "You said that it could be done, and it has to be up by dark. {comer} is at the wood already, and there aren't hands enough.",
    "clock": {
     "text": "The light went, and the beams were still on the ground. It is night, and the gap is open."
    },
@@ -243,7 +252,8 @@
   "b8": {
    "title": "Eight Trees",
    "body": "In the morning the wall is whole and there's smoke from a new smoke hole. There are also four people from {near} on the trail, with a measuring stick. {wood} is with them, and looks unhappy. \"They've come early,\" says {wood}. \"They want to know about eight trees.\" The one with the stick doesn't say anything. The stick is put down on the road, quite gently, between you and them.",
-   "journal": "People from {near} have come down the east trail to ask about eight trees. {wood} is with them.",
+   "task": "hear from {wood} who has come, and why",
+   "journal": "{comer} has a roof, and the axes will have been heard as far as {near}. {wood} is on the east trail, to see who comes.",
    "clock": {
     "text": "The people from {near} waited on the trail until noon. Then they picked up their stick."
    },
@@ -278,7 +288,8 @@
   "b9": {
    "title": "The First Quiet One",
    "body": "Where the gap was there's a wall, and it smells of new wood. {watch} is sitting with an ear against it. On the other side something goes along it, slowly, from post to post, and stops at each, like somebody trying huts. \"That's the third time round,\" says {watch}, very quietly. \"I keep wanting to tell them that it's no good.\"",
-   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "task": "listen at the new wall with {watch}",
+   "journal": "You had the gap closed. {watch} will be sitting behind the new wall after dark, to hear whether it holds.",
    "clock": {
     "text": "You slept through the night. So, for the first time in a week, did {watch}."
    },
@@ -293,7 +304,8 @@
   "b10": {
    "title": "The Third Night",
    "body": "From here you can see both of them: a bit of light under a new roof, a long way back, and in front of you the gap, with nothing in it but {watch} and a fire. \"It's a nice roof,\" says {watch}. \"I went and looked at it, so as to know.\" On the far side of the fire there is a place where the dark is thicker than it should be, and now there are two. \"Good evening,\" says {watch} to them.",
-   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "task": "stand watch in the gap with {watch}",
+   "journal": "The gap is still open, and you had a part in that. {watch} will be standing in it after dark, behind the drying racks.",
    "clock": {
     "text": "{watch} stood in the gap alone, and after midnight fell asleep, standing up."
    },

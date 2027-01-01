@@ -64,7 +64,7 @@ func _run() -> void:
 			orient.choose("skip")
 		orient.choose("hide")
 		await _seconds(0.5)
-		print("region_ride: orientation answered (asking now: %s, card: %s)" % [ValleyOrientation.is_asking(lv), orient.card_beat()])
+		print("region_ride: orientation answered (asking now: %s, card: %s)" % [ValleyOrientation.is_asking(lv), orient.line().beat(int(lv.get(&"local_slot")))])
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
 	lv.call("set_live_weather", "clear")
 	var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)

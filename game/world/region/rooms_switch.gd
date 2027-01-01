@@ -9,11 +9,13 @@ extends RefCounted
 ## Builders ask at(). A craft worker is told by its site instead (`site["rooms"]`, for_site()): the number is then in the prefab's key
 ## and in its file's name, and a house still growing when another journey is opened grows as it was asked for.
 ##
-## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "4" with the peoples' houses lived in.
+## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "2" with the upper floor,
+## "4" with the peoples' houses lived in.
 
 const OLD := 0                     # as every published game had them; the first evening is in a room behind the Flagon's door
 const FIRST_PASS := 1              # the taproom of 29 December, and the first evening in the town's own hall
-# 2 and 3 are taken: UPPER_FLOOR (claude/prod-rooms-p4) and AT_TABLE (claude/prod-rooms-shell). Merging, keep all, in their order.
+const UPPER_FLOOR := 2             # and over it a landing, a passage and four rooms in place of the bare loft (FlagonUpper)
+# 3 is taken: AT_TABLE (claude/prod-rooms-shell), who sits at a table sits at it. Merging, keep all, in their order.
 const LIVED_IN := 4                # and the peoples' own houses are furnished by what they are for (HouseFill, towns/house_fill.json)
 ## Raised by one whenever new journeys get other rooms; what a lower number means is never changed again.
 const NEW_JOURNEYS := LIVED_IN
@@ -52,6 +54,12 @@ static func for_site(kind: String) -> int:
 static func tag(site: Dictionary) -> String:
 	var n := int(site.get("rooms", OLD))
 	return "|rooms%d%s" % [n, "|u:" + String(site["use"]) if site.has("use") else ""] if n != OLD else ""      # (what the house is used as: HouseFill.tell)
+
+
+## The number a loaded save goes on with. The first pass was a preview: such a journey gets the upper floor once, as it is opened, and
+## who or what was left in its loft is set on the landing (ValleyWorld.settled). The first rooms stay for good.
+static func of_save(rev: int) -> int:
+	return UPPER_FLOOR if rev == FIRST_PASS else rev
 
 
 ## This journey is the one being played now.

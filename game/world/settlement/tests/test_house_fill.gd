@@ -203,6 +203,9 @@ func _run() -> void:
 	var older := {"kind": "structure", "type": "villa", "seed": 1}
 	HouseFill.tell(older, "inn", "inn")
 	_ok("HF6", site.get("use", "") == "inn" and RoomsSwitch.tag(site) != plain and RoomsSwitch.tag(home) == plain and not older.has("use"), "an inn in a villa is another house than a home in one, and only in a journey that has the rooms", RoomsSwitch.tag(site))
+	# The lead, 31 December: the lift on load stays 1 to 2, never to 4: no begun journey's houses change under it.
+	_ok("HF6", RoomsSwitch.of_save(0) == 0 and RoomsSwitch.of_save(1) == RoomsSwitch.UPPER_FLOOR and RoomsSwitch.of_save(2) == 2 and RoomsSwitch.of_save(3) == 3 and RoomsSwitch.of_save(4) == 4 and RoomsSwitch.NEW_JOURNEYS == 4,
+		"an old save with the first pass comes out with the upper floor, every other with the rooms it had; a new journey gets the highest")
 	var kinds: Array = String(opt["kinds"]).split(",") if String(opt["kinds"]) != "" else rows.keys()
 	var others: Array = (table["uses"] as Dictionary).keys()
 	var jobs: Array = []                                  # [kind, use, its place in the table]: each as what it mostly is and as one thing else, and all that has rooms laid out

@@ -759,6 +759,10 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if scenes != null:
 		n.add_child(scenes)
 	SiteOwnThings.stand(self, slot)
+	var keeper := HoweKeeper.make(self, slot, prep, site)    # who lights the lamps there, in the one place that has him
+	if keeper != null:
+		slots[slot]["keeper"] = keeper
+		n.add_child(keeper)
 	var posts := SitePostsLive.make(self, slot, prep, site, ctx.bestiary)   # cloud DB: prices, posts, fires, what a den asks
 	if posts != null:
 		slots[slot]["posts"] = posts
@@ -1308,6 +1312,12 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var kp: Variant = (slots[slot] as Dictionary).get("keeper", null)
+	if kp is HoweKeeper and is_instance_valid(kp) and not in_fight and (kp as HoweKeeper).mark.distance_to(w) <= 1.2:
+		var kd := KeyChoice.eyed((kp as HoweKeeper).mark - w, face)
+		if kd < bd:
+			bd = kd
+			best = {kind = "k", id = "k|wall", pos = (kp as HoweKeeper).mark}
 	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
 	if at_end != "":
 		return {kind = "link", id = at_end, pos = w}
@@ -1393,6 +1403,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "h":
 		return puzzle_stage(slot).prompt(String(u.id).substr(2)) if puzzle_stage(slot) != null else ""
+	if String(u.kind) == "k":
+		return (slots[slot].keeper as HoweKeeper).words("look")
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid
@@ -1472,6 +1484,9 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("k|"):
+		var kp: Variant = (slots[slot] as Dictionary).get("keeper", null)
+		return {ok = true, why = "", text = (kp as HoweKeeper).read_the_wall(player_slot), opened = [], events = [], results = []} if kp is HoweKeeper and is_instance_valid(kp) else {ok = false, why = "nobody", opened = [], events = [], results = []}
 	if point_id.begins_with("b|"):   # cloud DB: the boss's book, survivor, anchors and other ways out
 		var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
 		if bl is DbBossLive and is_instance_valid(bl):

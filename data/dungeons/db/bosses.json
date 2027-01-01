@@ -68,6 +68,8 @@
   {
    "id": "barrow_king", "body": "boss_barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
    "named": true, "hp_k": 3.4, "poise": 70,
+   "shield_doc": "Against one who stands behind a raised guard: a blow it held leaves him open only `press_s`; when `held` of his blows in a row were held by it, his next is `then`, which no guard holds, by its own sign and as long shown as ever, whatever his turn was: `through` of it comes through the shield it breaks (never the last of his health); and when a guard breaks he does not stand open but strikes a plain blow `follow_s` later, as fast as he may, while the arm is still flung wide (`arm_s`: longer than any other blow leaves it, and he keeps his feet). Any blow the guard did not hold begins the count anew.",
+   "shield": {"held": 2, "press_s": 0.4, "then": "sweep", "through": 1.0, "follow_s": 0.1, "arm_s": 1.3},
    "fall": {"people": "fall", "glow": "#d8ab3c", "dark": false},
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},

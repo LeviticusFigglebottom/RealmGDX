@@ -1,0 +1,25 @@
+{
+ "format": "realm-town-spots/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "Where somebody of the town is to be met, as people say it (QuestWhere.said): by the zone of data/ai/belorgard_places.json they stand in or are walking to. `line` is the goal line of an errand that leads to a person: {where} is one of `zones`, {task} what he is to do there, with their full name in it.",
+ "line": "{where}: {task}",
+ "zones": {
+  "market": "at the trading ground",
+  "east_road": "on the herd trail",
+  "forge": "at the knapping floor",
+  "fields": "on the gathering slopes",
+  "yard": "on the spear ground",
+  "granary": "by the drying racks",
+  "jetty": "at the canoe landing",
+  "inn_bar": "at the long hearth",
+  "inn_tables": "at the long hearth",
+  "mill": "at the fish weir",
+  "burying": "by the cairns",
+  "well": "by the spring",
+  "crossroads": "at the stone crossing",
+  "shrine": "by the spirit stone",
+  "patrol": "round the camp",
+  "homes": "by their own hut"
+ }
+}

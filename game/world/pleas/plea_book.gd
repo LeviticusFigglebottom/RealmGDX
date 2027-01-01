@@ -20,7 +20,7 @@ const SCHEMA_VERSION := 1
 const DATA_PATH := "pleas/pleas.json"
 ## Chronicle kinds with a place of their own already: the granary takes the grain of a shortage (ValleyDeeds.deliver_grain).
 const ELSEWHERE: Array[String] = ["shortage"]
-const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum"]
+const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "notice"]
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
@@ -29,6 +29,7 @@ static var planted_silent := false
 ## Tests only: true is the board as it was, with nobody anywhere to do the deed with.
 static var planted_nobody := false
 
+var loads := 0                    # how often this book was read back: what was seen of the board before is not known after (ValleyPleas.sync)
 var _slots: Dictionary = {}       # slot -> {quest id -> run}
 var _left: Dictionary = {}        # slot -> {first_day, told_day, seen: {quest id -> 1}, words: [{qid, day, how, text, short}]}
 
@@ -145,7 +146,19 @@ func whom_to_see(slot: int, qid: String) -> String:
 	if run.is_empty() or not (String(run["state"]) in ["open", "asked"]):
 		return ""
 	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
-	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.name" % String(p["at"]))})
+	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.spot" % String(p["at"]))})
+
+
+## What the board says of a run and the journal keeps of it: who wants what, and why, in the words of the one who asks; "" when it is over.
+## The Chronicle's own notice speaks of an inn and a door that are not here, or says nothing at all (the feud).
+func notice_of(slot: int, qid: String) -> String:
+	var run := run_of(slot, qid)
+	if run.is_empty() or planted_old_notice or not (String(run["state"]) in ["open", "asked"]):
+		return ""
+	return fill(run, String(run_def(run).get("notice", "")))
+
+
+static var planted_old_notice := false      # tests: the Chronicle's own notice, as it was
 
 
 # ------------------------------------------------------------------ a run
@@ -243,7 +256,7 @@ static func args(run: Dictionary) -> Dictionary:
 	out["Item"] = String(out.get("item", "")).left(1).to_upper() + String(out.get("item", "")).substr(1)
 	for role: String in (run["people"] as Dictionary):
 		out[role] = String(run["people"][role]["name"]).get_slice(" of ", 0)       # "Ivo of Quenendor" is Ivo to whoever speaks of him
-		out["where_" + role] = StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"]))
+		out["where_" + role] = StoryEngine.word("anchors.%s.spot" % String(run["people"][role]["at"]))
 	for m: String in (run["money"] as Dictionary):
 		out[m] = VoiceWords.money(int(run["money"][m]))
 	return out
@@ -422,6 +435,11 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 					errs.append("%s: nobody speaks of %s a week later" % [k, e])
 			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
+		for told: Dictionary in [def]:      # the goal line is something to do ("ask why ..."), never a state of things (S32)
+			for g: Dictionary in told.get("goal", []):
+				var why := String(g.get("why", ""))
+				if why != "" and (why[0] != why[0].to_lower() or why[0] == "{"):
+					errs.append("%s: '%s' tells him nothing to do" % [k, why])
 	return errs
 
 
@@ -450,6 +468,7 @@ static func begin_load(session: Object) -> void:
 	if b != null:
 		b._slots.clear()
 		b._left.clear()
+		b.loads += 1
 
 
 func to_dict(s: int = -1) -> Dictionary:
@@ -480,6 +499,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			r["place"] = String(r["place"]).to_int()
 			rs[String(q)] = r
 	_slots[int(s)] = rs
+	loads += 1
 	_left.erase(int(s))
 	var l: Variant = _whole(dd.get("left", {}))
 	var mine := left_of(int(s))

@@ -1,0 +1,122 @@
+{
+ "id": "wilkin_marta_neighbour",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "Do I? It's Wilkin, {name}. You'll have heard."
+   ],
+   "again": [
+    "Sit down, {name}."
+   ],
+   "rows": [
+    {
+     "id": "who",
+     "say": "What about him?",
+     "do": "heard",
+     "answer": [
+      "I sent him to {town} with the wagon, for lamp oil and salt, and he should have been back the day before yesterday. There are men up on the crag, by the south road. They've stopped two wagons since spring. Those drivers walked home. Wilkin hasn't."
+     ]
+    },
+    {
+     "id": "look",
+     "say": "Has nobody gone to look?",
+     "after": [
+      "who"
+     ],
+     "answer": [
+      "Ser Aldric went. They shot at him before he reached the bend. They know him, and they know his horse. I don't think they'd know you."
+     ],
+     "when": [
+      "aldric_dead == false"
+     ]
+    },
+    {
+     "id": "look_dead",
+     "say": "Has nobody gone to look?",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "aldric_dead == true"
+     ],
+     "answer": [
+      "There's nobody left to ask. Ser Aldric would have gone. They'd know anybody from here before he reached the bend. They don't know you."
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed",
+     "then": [
+      "Forgive me if I watch the door."
+     ]
+    },
+    {
+     "id": "go",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "late == false",
+      "aldric_dead == false"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      "You would? There's light left. Ask Ser Aldric first, he's seen their camp. His yard is on the far side of the green. And there's a bed here tonight, whatever you find.",
+      "The sergeant says he'll go himself, on {term}. I don't want to wait that long."
+     ]
+    },
+    {
+     "id": "go_late",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "late == true",
+      "aldric_dead == false"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      "You would? Then not tonight, or I'll have two of you to wait for. Sleep here, and put your purse away. In the morning ask Ser Aldric what he saw. His yard is on the far side of the green.",
+      "The sergeant says he'll go himself, on {term}. I don't want to wait that long."
+     ]
+    },
+    {
+     "id": "go_alone",
+     "say": "I'll go and look for him.",
+     "after": [
+      "who"
+     ],
+     "when": [
+      "aldric_dead == true"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      "You would? They sit in the old watchtower on the crag, south of town. There's a bed here for you, before or after, and put your purse away.",
+      "The sergeant says he'll go himself, on {term}. I don't want to wait that long."
+     ]
+    },
+    {
+     "id": "no",
+     "say": "I'm sorry. I can't.",
+     "after": [
+      "who"
+     ],
+     "do": "no",
+     "ends": true,
+     "answer": [
+      "No. I know. You have your own house to see to."
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -152,7 +152,7 @@ func spot(lv: Node, f: Dictionary, kind: String) -> Dictionary:
 	if pc == null or f.is_empty() or kind == "":
 		return {"fits": false, "why": "room"}
 	var p := pc.global_position
-	var fwd := Vector3(sin(pc.face_yaw), 0.0, cos(pc.face_yaw))
+	var fwd := KeyChoice.look_in(lv, pc)
 	var look := Vector2(fwd.dot(f["side"] as Vector3), -fwd.dot(f["out"] as Vector3))    # along the wall, inward
 	# Its long side across his arms: a quarter turn when he looks along the front wall.
 	var turn := (1 if look.x > 0.0 else 3) if absf(look.x) > absf(look.y) else (0 if look.y > 0.0 else 2)

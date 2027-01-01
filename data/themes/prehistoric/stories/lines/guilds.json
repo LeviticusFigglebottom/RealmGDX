@@ -22,6 +22,7 @@
     "g1": {
       "title": "A Hand in Your Pouch",
       "body": "A small cold hand is in your pouch, and your hand is round its wrist. {pip} does not cry. {pip} does counting. \"Don't shout. If you shout, the watch comes, and the watch takes me to the Ring, and the Ring takes a finger. Ring's rule.\" A sniff. \"Or the Knife takes two. Knife's rule. I owe a share to both, see. Everyone on the back paths does. Ask the stone-knocker if you don't believe me.\"",
+      "task": "ask {pip} who takes a share from the back paths",
       "journal": "A child thief says the back paths give a share to the Flint Ring and to the Knife both. The knapper on the back paths will say the same.",
       "choices": {
         "ask": {"text": "Let go. Which stone-knocker?", "hint": "You keep your pouch. {pip} keeps the fingers.",
@@ -37,7 +38,8 @@
     "g2": {
       "title": "Two Shares",
       "body": "The knapping shelter's hide flap hangs by one thong. {smith} is sweeping up a moon's work, all of it broken. \"The Ring's share at new moon. Then the Knife's lot come the next day for 'their cut'. Cut of what? I knock my own stones.\" The broom stops. \"I gave the Ring its share this moon. So.\" A nod at the floor. \"I can give one or eat. I can't give two. Somebody holds both pouches, and I want to see the face on it.\"",
-      "journal": "{smith} gives a share to the Flint Ring and to the Knife and cannot give both. The head trader at the chief's lodge takes the first share.",
+      "task": "ask {smith} who takes the two shares",
+      "journal": "{pip} says that everybody on the back paths gives twice, to the Flint Ring and to the Knife, and that {smith} there will tell you the same.",
       "choices": {
         "look": {"text": "I'll find out who holds the pouches.", "hint": "Start at the top: the head trader.",
                  "result": "\"Start with the Ring,\" says {smith}. \"They're polite. It's worse.\""},
@@ -51,7 +53,8 @@
     "g3": {
       "title": "The Head Trader's Courtesy",
       "body": "{master} receives you on the lodge's stone step, as if the step belonged to nobody else. Amber at the throat, soft doeskin, a voice like warm fat. \"The back paths? Dreadful. Lawless. That is why we take a share: for order, for the widows' food, for the torches.\" There are no torches on the back paths. \"Now. You look capable. Collect our share down there for a moon and I'll give you more than the Knife would. We do want the same things, you and I.\"",
-      "journal": "{master} offers you work collecting the Ring's share. The Knife meets people behind the long hearth at night.",
+      "task": "find out from {master} what the share is for",
+      "journal": "{smith} gives to the Flint Ring at every new moon, and would begin there. {master} speaks for it, at the chief's lodge.",
       "choices": {
         "work": {"text": "Take the shells. Collect a moon.", "hint": "Paid now. The back paths will know your face as a collector.",
                  "result": "\"Splendid.\" The shells go into your palm one at a time, so you can see exactly how far you are trusted."},
@@ -68,7 +71,8 @@
     "g4": {
       "title": "Behind the Long Hearth",
       "body": "Night. Behind the long hearth the fence keeps an ember low and {boss} keeps a log by the food pits. \"Sit. No, the other log, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about shares. I have a job for a curious face. {box}, behind the drying racks. Bring me the tally sticks inside. Keep the amber. I'm not greedy. I'm thorough.\"",
-      "journal": "{boss} wants the tally sticks from {box} behind the drying racks. Keep the amber, bring back the sticks.",
+      "task": "find out what {boss} is like to deal with",
+      "journal": "{smith}'s second share goes to the Knife. {boss} takes it, and can be found behind the long hearth when the fires are low.",
       "choices": {
         "job": {"text": "I'll take the job.", "hint": "A break-in at night. If it goes wrong, the Ring and the Knife both hunt you.",
                 "result": "\"Lovely. {pip} knows the back way. If {pip} doesn't come back, I'll know whose fault.\""},
@@ -81,7 +85,9 @@
     "g5": {
       "title": "The Tally Cache",
       "body": "Midnight behind the drying racks. {pip} is a shadow with elbows. \"Back hide's rotten. Cache is under the counting stone. Two lashings. Watcher sleeps from the owl's second call, unless his woman's been at him.\" A pause. \"Funny thing. The Knife's lot never rob this hut. Rob everyone else. Never this one.\" Inside, the dark smells of fat and amber.",
-      "journal": "Break into {box} behind the drying racks at night with {pip}, and take the tally sticks.",
+      "task": "break into {box} with {pip}",
+      "journal": "{boss} wants the tally sticks out of {box}, behind the drying racks. {pip} knows the back way in, and will be there at midnight.",
+    "because": {"g5": "{pip} is on watch now, and worth what you gave. The back way is still waiting for you, and so is {box}."},
       "choices": {
         "crack": {"text": "Do it quietly.", "hint": "A real risk. Knowing the tally-maker's hand or a willing lookout helps.",
                   "result": "You go in through the rotten hide.", "check": {"won": "{pip} undoes the second lashing with a fish bone, humming. The watcher snores through all of it. You come out with the tally sticks under your arm, and {pip} comes out with the watcher's supper.", "lost": "The watcher's woman has been at him. He is wide awake, and he has a dog. You get out under the hide. The tally sticks don't."}},
@@ -95,7 +101,9 @@
     "g6": {
       "title": "The Back Path, After Dark",
       "body": "No moon. The back path is narrow enough to touch both huts. {boss} steps out of a doorway with two shapes behind, sounding sad. \"I do my own collecting when it's personal. My mother says it builds character.\" A short flint knife turns, so the firelight runs along its edge. \"You can give me what you've got, or I can take it, and then I'll have to tell her I was rude.\"",
-      "journal": "{boss} waits for you on the back path at night.",
+      "task": "meet {boss}, and be ready to fight",
+      "journal": "{boss} has a quarrel with you now, and wants you on the back path after dark. Hide, and they'll come to your fire.",
+    "because": {"g9": "{master} has set the Knife on you. {boss} is waiting on the back path after dark, and it's better to go than to be fetched."},
       "choices": {
         "fight": {"text": "Fight. Here.", "hint": "Win and the tally sticks are yours to read. Lose and you wake in the pit."},
         "sword": {"text": "I've done this for hire. Name a price.",
@@ -108,7 +116,9 @@
     "g7": {
       "title": "Two Rows, One Hand",
       "body": "{smith} reads by a stub of fat lamp, mouth moving. Then the tally sticks go down flat. \"The Ring's share, these notches. The Knife's cut, those. Same hand. Same cache.\" A thick finger slides down. \"And here. 'The watch-elder, for looking away.' Fed by the Ring at new moon. Fed by the Knife the day after.\" One laugh, without any fun in it. \"One pouch. They just take from us twice for the pleasure of being robbed.\"",
-      "journal": "The tally sticks show the Flint Ring and the Knife are one pouch, and the watch-elder is fed by both. Decide who sees them.",
+      "task": "decide with {smith} who sees the tally sticks",
+      "journal": "You have the tally sticks. {smith} has given for every notch in them, and can read them.",
+    "because": {"g6": "The back path is yours. {boss} got hold of the tally sticks after all, and you have taken them off them. {smith} has given for every notch, and can read them.", "g8": "You have {reeve}'s copy of both tallies, the Ring's and the Knife's. {smith}, on the back path, gives to them both, and can read them."},
       "choices": {
         "master": {"text": "Take them to the head trader.", "hint": "The Ring survives by cutting off the Knife. Prices will climb.",
                    "result": "{smith} wraps the sticks in hide. \"Count your fingers after.\""},
@@ -126,7 +136,9 @@
     "g8": {
       "title": "The Pit",
       "body": "The holding pit behind the trail watch smells of old bracken. {reeve} sits on the poles over your head on an upturned basket. \"I'm not wicked. I'm tired. My roof leaks. My daughter needs a bride-gift.\" A sigh. \"Everyone feeds me. The Ring at new moon, the Knife the day after. I keep a copy of both tallies, for when they turn on me.\" A look at your pouch. \"You could feed me on the third day.\"",
-      "journal": "{reeve} has you in the pit, and a copy of the tallies that feed the watch-elder.",
+      "task": "talk your way out of {reeve}'s pit",
+      "journal": "{reeve}, the watch-elder, has put you in the pit by the trail-watch, and is in no hurry to say what for.",
+    "because": {"g1": "{reeve}, the watch-elder, has let {pip} go and put you in the pit instead, and won't say what for.", "g4": "{reeve}, the watch-elder, doesn't care to hear about the Knife. You're the one in the pit now, and nobody will say what for."},
       "choices": {
         "bribe": {"text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the watch-elder's copy in your hand.",
                   "result": "{reeve} counts the shells twice, lifts the poles, and hands you a damp bundle of sticks. \"I never saw you. I never see anybody.\""},
@@ -140,7 +152,8 @@
     "g9": {
       "title": "The Ring's Offer",
       "body": "{master} reads two rows and lays the sticks down gently, like a body. \"Of course it's one pouch. Who else could keep order down there? Fear is a service. We bought the best.\" The doeskin sleeves are rolled back, one, then the other. \"But a partner who gets this sloppy is a partner who goes off the falls. Give me the sticks. I hand {boss} to the watch-elder, the Ring cleans the back paths, and you are paid. Prices will rise. Order is not cheap.\"",
-      "journal": "{master} will break the Knife in return for the tally sticks.",
+      "task": "answer {master}'s offer about {knife}",
+      "journal": "{master} knows by now that you have the tally sticks, and would give a good deal for nobody to read them out.",
       "choices": {
         "deal": {"text": "Take the deal. Break the Knife.", "hint": "Safer paths, the Ring alone at the trading ground, and higher prices for everyone.",
                  "result": "\"Splendid.\" A name is already being whispered to the watch-elder."},
@@ -152,7 +165,9 @@
     "g10": {
       "title": "The Knife's Offer",
       "body": "Behind the long hearth {boss} has two logs out, and both are for friends. \"So you know. The Ring's my mother's other child, you could say. The Ring does the talking. I do the rest.\" A shell goes to the teeth, picking. \"I'm tired of splitting. Give me those sticks, or what's in your head, and I'll eat the Ring whole. Meat for half. A cut from everybody. Safe as caves, if you pay for the cave.\"",
-      "journal": "{boss} will swallow the Flint Ring with your help. Or you could try your own luck.",
+      "task": "answer {boss}'s offer about {guild}",
+      "journal": "{boss} knows about the tally sticks by now, and has put out a second log for you behind the long hearth.",
+    "because": {"g6": "{boss} would sooner hire you than fight you, and has put out a second log for you behind the long hearth.", "g8": "{boss} has heard who was let out this morning, and has put out a second log for you behind the long hearth.", "adapt": "{master} is dead, and {boss} has taken over the rest of it. There's a second log out for you behind the long hearth."},
       "choices": {
         "deal": {"text": "Clasp arms on it. Eat the Ring.", "hint": "Cheap goods and a cut for keeping you safe. The paths will be afraid.",
                  "result": "The hand is warm and dry. \"Mother will be thrilled.\""},
@@ -164,7 +179,9 @@
     "g11": {
       "title": "The Chief's Judgement",
       "body": "{lord} hears you at the lodge flap, a horn cup in hand. \"At my {home}? Impossible. I lead {home}. I should know if someone else did.\" Reading. That face works through surprise, insult, and appetite. \"The watch-elder sits at the judging fire. If the watch-elder judges this, the ones who pay walk free. If I sit, I want witnesses, not stories.\" Behind, {reeve} is pretending to study a wall painting.",
-      "journal": "Bring the Flint Ring and the Knife before {lord}. The watch-elder will try to bend the judging.",
+      "task": "bring your case before {lord}",
+      "journal": "You mean to have it judged, the Flint Ring and the Knife together. That is for {lord}, at the chief's lodge.",
+    "because": {"g11": "You have your witnesses now, nine of them. {lord} asked for no less.", "g10": "You shook {boss}'s hand, and mean to give them up. {lord}, at the chief's lodge, is the one to tell."},
       "choices": {
         "witness": {"text": "Pay the back paths to stand up and swear.", "hint": "Frightened people speak if they can afford a few days not working.",
                     "result": "Six names. Then nine. {smith} is the first."},
@@ -177,7 +194,9 @@
     "g12": {
       "title": "Midday on the Dancing Ground",
       "body": "The dancing ground is full. {smith} stands on a log with the tally sticks, reading names and counts in a flat voice until people stop talking. Weavers. Hide-scrapers. {pip}, on a woodpile, mouthing the numbers. At the back, {boss}'s lot, very still. \"One pouch,\" says {smith}. \"So one answer. We stop giving. All of us, same day. They can't break every hut.\" A look at you. \"Can they?\"",
-      "journal": "{smith} reads the tally sticks to {home} on the dancing ground. The back paths could stand together.",
+      "task": "stand by {smith} when the tally sticks are read out",
+      "journal": "{smith} is going to read the tally sticks out on the dancing ground, every name and every notch, and wants you close by.",
+    "because": {"g11": "{lord} will give their word on it, if the back paths ask for it out loud. {smith} is to read the tally sticks out on the dancing ground, and wants you close by."},
       "choices": {
         "commune": {"text": "Climb up on the log too.", "hint": "The back paths run themselves. The Knife's lot will remember your face.",
                     "result": "You climb up. A hide-scraper climbs up. Then it's a crowd."},
