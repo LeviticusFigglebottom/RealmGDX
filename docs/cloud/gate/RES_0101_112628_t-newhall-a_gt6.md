@@ -8,6 +8,8 @@ taken by GT6: suites test_w_trading_days_live, test_z_audit2, test_first_evening
 
 **test_w_trading_days_live on 8fabf5d2: GREEN whole.** With the bed asked for at the bar he has ten beds in ten evenings (TD1), and TD2 is green too: +30.9 copper a day after bed, board and feed (on a4116080 it was -1.4 and on batch 11 -16.1, by loads of iron that sold under their price; here he buys no load of iron alone at all). One run.
 
+**PROVED: with the copy that waits for the dark ZC2 is green in both rows.** At 21:00 the sun has 20.24 (not dark), an hour later 21.32 (dark). You have mended it in 706bb134 already.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_trading_days_live | 8fabf5d2 | pass | 672 | 6.4 | 0 |
