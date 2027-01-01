@@ -169,6 +169,12 @@ func _saved(at: String) -> void:
 	_ok("OL8", was == now, "saved and read " + at, [was, now])
 
 
+
+## Marta can be asked at any time who here teaches (SK's ways): no part of the scene.
+static func _not_ways(id: String) -> bool:
+	return id != "scene:keep:ways_marta"
+
+
 func _run() -> void:
 	await _boot()
 	v.session.purse.reconcile(s)
@@ -176,7 +182,7 @@ func _run() -> void:
 	await _escape("marta_quillfeather", "ask")
 	var m := await _talk("marta_quillfeather", ["who", "look", "go"])
 	_ok("OL1", m.missing == "" and m.scene == "wilkin_marta" and (m.first as Array).size() <= 7 and _line().current_step_id(s) == "aldric", "Marta's own scene, and he will go", [m, _line().facts(s)])
-	_ok("OL1", m.last == [FlagonRoom.ASK, "farewell"], "after his promise she has a bed for him and a goodbye, and no small talk", m.last)
+	_ok("OL1", m.last.filter(_not_ways) == [FlagonRoom.ASK, "farewell"], "after his promise she has a bed for him and a goodbye (and who here teaches, SK's ways), and no small talk", m.last)
 	await _saved("after Marta")
 
 	# of an evening he sits in the Flagon: he speaks of the crag there, and shows nobody the axe
@@ -277,7 +283,7 @@ func _run() -> void:
 	var n := await _talk("marta_quillfeather", ["who", "no"])
 	ts = ValleyOrientation.of(v).scenes() as TalkScenes
 	_ok("OL9", n.missing == "" and _line().status(s) == LineT.ST_WAITING and _line().current_step_id(s) == "" and ts.first_words(s, "marta_quillfeather").is_empty()
-		and ts.kept(s, "marta_quillfeather").size() == 1, "refused: no aim, she calls no more, and her row stays", [n, _line().status(s), ts.kept(s, "marta_quillfeather")])
+		and ts.kept(s, "marta_quillfeather").map(func(k: Dictionary) -> String: return String(k["id"])).filter(_not_ways) == ["scene:keep:wilkin_after_all"], "refused: no aim, she calls no more, and her row stays", [n, _line().status(s), ts.kept(s, "marta_quillfeather")])
 	# what counts is what he has heard and where he goes
 	_line().set_fact(s, "yes")
 	await _frames(40)
