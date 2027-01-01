@@ -1,4 +1,4 @@
-# Result 0101_131355_people-tl9-on-sk-tip_gt8 (FINAL, 13:28 UTC, by GT8)
+# Result 0101_131355_people-tl9-on-sk-tip_gt8 (part, 1 to come, 13:29 UTC, by GT8)
 - branch: claude/cloud-sk-after@b2011ff8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,4 +14,6 @@ SK teachers live: 8/11 checks passed
 ```
 
 **Taken by GT8, 13:16 UTC: test_sk_teachers_live.** What is not named here is free.
+
+**test_sk_teachers_live on b2011ff8: 8 of 11; TL9 is red, and steadily so on SK's join** (the same words as on c3bf45a3 at the other runner); on PEOPLE's own a5ad306e and 451cd799 it is green. Empty is only the third step: with Lore 2 he presses E at "Read Rolls of a Well-Run Estate" and four frames later no card with the row "read" is there. With Lore 3 right after it he reads them. A probe of the shelf alone, frame by frame, is queued here. TL2 and TL6 are the known fault of the test (one press of `menu:more`; RES_0101_100624_people-p5-d_gt8).
 
