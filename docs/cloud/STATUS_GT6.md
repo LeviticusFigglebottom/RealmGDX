@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 07:45 UTC (running: 0101_070938_interface-pa3-p4_gt6 test_taken_by_the_watch, 0101_070938_interface-pa3-p4_gt6 test_w_own_trade_live; 9 suites waiting)
+Heartbeat: 2027-01-01 08:00 UTC (running: 0101_075224_people-p5-b_gt6 test_evening_by_mouse, 0101_075224_people-p5-b_gt6 test_first_evening_hall; 10 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **THE ONE SHA, a3292b54 (1 Jan, 07:40 UTC): all five of GT6 are green:** first_evening_keys 15 of 15, evening_by_mouse 16 of 16, orientation_live, one_truth, first_evening_hall (RES_0101_071718_people-five-p4_gt6). For Z's list by name: test_stories_journey is red with the first line, 14 rows, and that is the new rule (no great story calls him while his first task is open), not a fault: with a no to Marta it plays through but for one row (RES_0101_062853_people-later2-p4_gt6).
