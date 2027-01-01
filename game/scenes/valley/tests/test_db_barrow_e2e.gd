@@ -164,8 +164,8 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 	return false
 
 
-## The first question of a new journey ("The Road In") stands open until it is answered, and no key moves him meanwhile: he knows
-## these roads. It comes some moments after he can walk; how many differs from one machine to the next.
+## The card at a journey's beginning stands open until it is read ("1", its one plaque), and no key moves him meanwhile. It comes
+## some moments after he can walk; how many differs from one machine to the next.
 func _answer_the_road() -> void:
 	if DisplayServer.get_name() == "headless":         # only a game with a window asks of itself (ValleyArrival)
 		ValleyOrientation.of(lv).ask_road_choice()
@@ -176,9 +176,9 @@ func _answer_the_road() -> void:
 	print("    the road's question stood open: %s, after %d frames" % [ValleyOrientation.is_asking(lv), Engine.get_process_frames()])
 	for _i in 3:
 		if ValleyOrientation.is_asking(lv):
-			await p.key("2")
+			await p.key("1")
 			await p.frames(20)
-	_ok(not ValleyOrientation.is_asking(lv), "BE0 the road's first question is answered by its key, and he can go")
+	_ok(not ValleyOrientation.is_asking(lv), "BE0 the card at the beginning is read by its key, and he can go")
 
 
 ## Across the green to the barrow's arch and in under it, looking down its stair.
