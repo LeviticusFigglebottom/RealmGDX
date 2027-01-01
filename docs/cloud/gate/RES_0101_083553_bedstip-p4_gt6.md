@@ -22,6 +22,8 @@ else:
 ```
 **TD2 stays red with it: -1.4 a day** (150 at the beginning, 136 at the end), so that one is the trade's, not the bed's. **It is the iron:** seven loads of it cost him 969 and brought 815, six of the seven sold under what he paid (123 for 82, 182 for 112, 192 for 168); all his other loads together cost 1468 and brought 1708. On batch 11 the same (202 with a cloth for 163, 153 for 103, 166 for 117, 124 for 105). For W: what the road post and the keepers say of iron is not what the next market pays.
 
+**On T's 8fabf5d2 (the join of the batch after) the suite is green whole, TD2 with +30.9 a day (0101_112628_t-newhall-a_gt6).** So what is said above of iron holds for a4116080 and batch 11, not for that join.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_trading_days_live | a4116080 | **FAIL** rc=1 | 377 | 6.0 | 0 |
