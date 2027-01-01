@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 07:46 UTC, 1 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 07:51 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 6 pass, 4 not green; SCRIPT ERROR 0
 
@@ -24,6 +24,8 @@ On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
 **test_martas_room with REALM_TEST_AS_BEFORE=1: green (332 s).** So the game is sound, the suite wants `FD.as_before()`.
 
 **test_inn_town on f20781d5: red at its first row (IT1), by the hall again:** it waits for the scene "inn" behind the door and a new journey has none (prompt empty, no card, six tries). It asks the room behind the door who rules; for the new hall the question answers itself, for its people are the town's. So: the old room by name (here through its own driver, not FD), and IT1 to IT4 on that.
+
+**test_inn_town with REALM_TEST_AS_BEFORE=1: PASS (249 s).** So it is the suite's start, as with test_martas_room: `as_before()` by name.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
