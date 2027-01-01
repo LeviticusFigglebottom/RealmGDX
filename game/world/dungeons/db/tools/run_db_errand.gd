@@ -17,7 +17,11 @@ func _play(lv: LivingValley) -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--n="):
 			n = a.get_slice("=", 1).to_int()
-	lv.hud.shown_hook = func(t: String) -> void: said.append(t)
+	var theirs: Callable = lv.hud.shown_hook          # (the valley counts its lines there: it goes on doing so)
+	lv.hud.shown_hook = func(t: String) -> void:
+		said.append(t)
+		if theirs.is_valid():
+			theirs.call(t)
 	var model := SiteDungeonModel.new(lv.session, me)
 	var cards := model.site_cards(16)
 	print("ERRAND the page offers %d places on the first day, before he has spoken with anybody" % cards.size())
@@ -45,4 +49,4 @@ func _play(lv: LivingValley) -> void:
 		print("ERRAND   cleared; on the screen: %s; journal: %s; purse %d -> %d" % [str(said), str(_entries(lv).slice(j0)), purse, int(lv.session.surfaces.coin_of(me))])
 		var town := String((site.near as Dictionary).get("name", ""))
 		print("ERRAND   in %s they say: %s" % [town if town != "" else "no town", str(SiteAfterLive.news(lv.session, me, town).get("text", "nothing"))])
-	lv.hud.shown_hook = Callable()
+	lv.hud.shown_hook = theirs
