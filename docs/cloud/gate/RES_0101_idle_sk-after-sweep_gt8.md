@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 18 to come, 20:42 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 17 to come, 20:43 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -25,6 +25,7 @@
 | test_pack_preset_e2e | PASS | 0 | 223 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
 | test_sk_lore_keys | PASS | 0 | 52 | 0 | 0 |
+| test_sk_presence_keys | PASS | 0 | 50 | 0 | 0 |
 | test_sk_trees_live | PASS | 0 | 204 | 0 | 2 |
 | test_story_play_below_2 | **FAIL** | 1 | 1689 | 0 | 1 |
 | test_story_play_guilds_2 | PASS | 0 | 1651 | 0 | 1 |
@@ -166,6 +167,11 @@ test_n_share_e2e: 15 passed, 0 failed
 **test_sk_lore_keys** (rc=0, 52 s)
 ```
 SK lore keys: 17/17 checks passed
+```
+
+**test_sk_presence_keys** (rc=0, 50 s)
+```
+SK presence keys: 7/7 checks passed
 ```
 
 **test_sk_trees_live** (rc=0, 204 s)
