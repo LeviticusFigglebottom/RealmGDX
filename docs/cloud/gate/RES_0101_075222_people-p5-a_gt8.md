@@ -1,4 +1,4 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 5 to come, 08:14 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 4 to come, 08:15 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | probe_marta_lesson | PASS | 0 | 166 | 0 | 1 |
 | test_every_script_loads | PASS | 0 | 160 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 445 | 0 | 1 |
+| test_talk_menu | PASS | 0 | 501 | 0 | 1 |
 
 **probe_marta_lesson** (rc=0, 166 s)
 ```
@@ -42,6 +43,11 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 FAIL TL2 once a day of one person, in his words; another still teaches; after dawn he does again  [[{ "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 1068 }, true, "\"Your arm\'s done for today, whatever you say. Come back tomorrow.\"", { "met": true, "row": "", "card": false, "at": 1076 }, false, "full", { "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 488 }, true]]
 FAIL TL6 every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away  [wrong [["charm", { "met": true, "row": "", "card": false, "at": 974 }, "\"First, stop looking at what you want. They can see you looking. Now, what is this worth? No. What is it worth to me?\""]]; ["smithing: orin_forge 11:12 (-18, 14)", "trade: maelis_coin 16:07 (12, -17)", "charm: marta_quillfeather 16:14 (-20, -22)", "medicine: edyth_barrow 16:24 (-23, 15)", "stewardship: rowan_ash 17:36 (-9, -29)", "scouting: lyra_fenwick 17:49 (38, 14)", "tactics: torwald_reed 18:05 (-22, -24)", "unarmed: garren_pike 18:13 (5, 4)", "leadership: ser_aldric 18:17 (-8, -7)", "roguery: dain_copper 18:23 (-27, -24)", "athletics: tessa_road 18:24 (-24, -25)", "riding: maud_harrow 18:40 (13, 43)"]; heir 0 -> 1]
 SK teachers live: 9/11 checks passed
+```
+
+**test_talk_menu** (rc=0, 501 s)
+```
+SUMMARY 0/0
 ```
 
 **GT8 has all seven.**
