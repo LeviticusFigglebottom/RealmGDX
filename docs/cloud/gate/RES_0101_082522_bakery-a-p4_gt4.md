@@ -1,6 +1,9 @@
-# Result 0101_082522_bakery-a-p4_gt4 (part, 08:55 UTC, 1 to come)
+# Result 0101_082522_bakery-a-p4_gt4 (part, 08:58 UTC, 2 to come)
 - branch: claude/prod-rooms-bakery-p4; run on 9ba3c102; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
+
+**test_z_belorgard_fit on 9ba3c102: 8 of 9, FIT8 red in 68 spots, and I do not think it is the bakery.** All the spots it names lie in the Flagon's own hall (x -26.5 to -25, z -26.5 to -20.5) and all say the same: "[@sit] Sit down, does nothing". The suite holds every line on the screen against what E does (`key_use`), and sitting has its own key, so on a bench of the hall the two cannot agree. It was written before the hall stood in the town. The row should leave out lines of another key (`[@sit]`). No system, step or stall clashes with the bakery: FIT1 to FIT4, FIT6 and FIT7 are green. The same suite on the base before the bakery runs here later, to be sure.
+test_two_rooms is green on 9ba3c102.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -13,4 +16,4 @@ FAIL FIT8 E does what the HUD's words say: 68 contradictions, 0 silent spots (pl
 Z BELORGARD FIT: 8/9 passed
 ```
 
-To come: test_every_script_loads
+To come: test_every_script_loads, test_z_belorgard_fit (base 9c31c9e7, before the bakery)
