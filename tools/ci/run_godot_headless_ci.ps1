@@ -347,6 +347,7 @@ $godotSuites = @(
     @{ Name = "test_book_head"; Script = "res://tests/ui/test_book_head.gd" },
     @{ Name = "test_task_card_live"; Script = "res://tests/ui/test_task_card_live.gd" },
     @{ Name = "test_trade_window"; Script = "res://items/tests/test_trade_window.gd" },
+    @{ Name = "test_loot_by_hand"; Script = "res://items/tests/test_loot_by_hand.gd" },
     @{ Name = "test_a_fight_won"; Script = "res://tests/ui/test_a_fight_won.gd" },
     @{ Name = "test_talk_room"; Script = "res://tests/ui/test_talk_room.gd" },
     @{ Name = "test_room_words"; Script = "res://tests/ui/test_room_words.gd" },

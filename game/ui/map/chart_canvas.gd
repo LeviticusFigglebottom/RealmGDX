@@ -473,7 +473,7 @@ func _lay_out() -> Array[Dictionary]:
 		if w["what"] == "goal" and view().size.y > WILD_NAMES_M and not _free_near(tries.slice(0, close_by), taken, page):
 			_make_room(tries.slice(0, close_by), out, taken, page)
 		if w["what"] == "town" and home.has(int(w["id"])) and not _free_near(tries.slice(0, 1), taken, page):
-			_make_room(tries.slice(0, 1), out, taken, page, 1)      # the name he has learned to find stays, and one small sign steps back
+			_make_room(tries.slice(0, 1), out, taken, page, 3)      # the name he has learned to find stays, and the small signs under it step back
 		if w["what"] == "town" and view().size.y > FAMILIES_FROM_M and not _free_near(tries, taken, page):
 			_make_room(tries, out, taken, page)           # no town without its name
 			if not _free_near(tries, taken, page):

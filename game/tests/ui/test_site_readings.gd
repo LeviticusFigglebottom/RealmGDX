@@ -124,10 +124,11 @@ func _in_the_window(title: String, words: String) -> void:
 	u.check(solved.size() == 1 and is_equal_approx((solved[0] as Control).modulate.a, JournalScreen.SOLVED_ALPHA), "RP6 solved, it is paler", solved.size())
 	u.check(there and title in shown and shown.any(func(t: String) -> bool: return t.contains(words)), "RP1 beside the map stands the place and what he read there", shown)
 	var back := js.find_child("BackToMap", true, false) as Button
-	if back != null:
+	var led := back != null                       # (pressed, it is freed with the leaf)
+	if led:
 		back.pressed.emit()
 	await _settle(3)
-	u.check(back != null and js.find_children("Read_*", "Button", true, false).size() == 1 and js.find_child("BackToMap", true, false) == null, "RP1 and the way back to the map's own words")
+	u.check(led and js.find_children("Read_*", "Button", true, false).size() == 1 and js.find_child("BackToMap", true, false) == null, "RP1 and the way back to the map's own words", [led, js._inspector_box.get_children().map(func(c: Node) -> String: return String(c.name))])
 	lv.hud_orchestrator.screens_host.close()
 	await _settle(5)
 
