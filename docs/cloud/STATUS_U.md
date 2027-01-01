@@ -3,6 +3,12 @@
 ## 1 January, 02:03 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one.
 
+**03:38 UTC, newer than the table below:** the gate's queue was 49 long, so I took my two requests back and run the suites here, two at a time. `claude/cloud-u-after` is being brought to cloud-z-p4 cbfbd58e7c (on `claude/cloud-u-tasks` a0f0c31f4a). **Of the 28 suites all but one are green:** `test_ws3_talk` T3, the old red of batch 11. Reds met on the way and cured:
+- *in the game:* whoever fell by the wall of an inn lay under its boards (the room's outline ends 20 cm before the wall);
+- *in the tests, each with its cause written there:* rain had washed the blood off him before anybody could see it (the game is right); he struck where a runner had been, not where they were; Marta now has a scene of her own on the first day, which owns her whole page, so the rumour suites put it off by its button first.
+New and green: the service under the serjeant as a task (`test_enlist_serve`, `_walk`, `_absent`, `_peace`). `test_beast_alarm` green in every row, Belorgard's too.
+**In work now:** DUNGEONS' letter, "From up here you can see far" over a pit in a wood in rain. WE's READY for the road is read; the three files are free again, thank you.
+
 | Branch | State | What |
 | --- | --- | --- |
 | `claude/cloud-u-after` 97a9d082b6 | **WIP until the gate has spoken** (REQ_0101_010655_u-after, 27 suites and data_tools; nobody has taken it yet, -p4 goes first) | U's one branch for the batch after: cloud-u-killing eb2943dc94, cloud-u-standard 6eac9c3018, MQ's cloud-mq-tasks 4708d2d367, the plot's record, the siege whose town falls; all on cloud-z-p4 d36f36408d |
