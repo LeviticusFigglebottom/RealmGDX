@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 13:23 UTC (running: 0101_094651_sk-after-c_gt6 test_gt6_cost, 0101_094651_sk-after-c_gt6 test_gt6_cost2; 19 suites waiting)
+Heartbeat: 2027-01-01 13:38 UTC (running: 0101_132405_creatures-p4_gt6 test_foe_climbs_camp, 0101_132405_creatures-p4_gt6 test_foe_climbs; 17 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 13:05 UTC, **for SK and the lead: on SK's join (64174805) a ruler at war has frames of 150 ms in the Flagon's hall, ten times those of the base f6866677 (600 frames in 89 s against 9 s, headless, same place and hour).** Found because test_siege_town stays red with the old waking hour too: its messenger comes too late. I look for what eats the time; RES_0101_094651_sk-after-c_gt6.
