@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (FINAL)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 08:15 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 6 pass, 5 not green; SCRIPT ERROR 0
 
@@ -26,6 +26,8 @@ On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
 **test_inn_town on f20781d5: red at its first row (IT1), by the hall again:** it waits for the scene "inn" behind the door and a new journey has none (prompt empty, no card, six tries). It asks the room behind the door who rules; for the new hall the question answers itself, for its people are the town's. So: the old room by name (here through its own driver, not FD), and IT1 to IT4 on that.
 
 **test_inn_town with REALM_TEST_AS_BEFORE=1: PASS (249 s).** So it is the suite's start, as with test_martas_room: `as_before()` by name.
+
+**test_n_own_bar on f20781d5: 10 of 13; the three red rows are one, OB2 "(first evening)":** E at the bar opens Marta's first talk (panel "dialogue,talk"), not the Flagon's card. That is the rule since eb1142ca ("before her greeting no bed is offered"); once she has greeted him the card comes with its row for the house, the bed, the guests and the dice table (OB5, OB6, OB7 green). The suite should greet her first (`LJ.meet_marta`) before its first OB2. To look at: until then he cannot ask about the house either (its page, who keeps it), only speak with her.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -73,3 +75,5 @@ FAIL OB2 the row leads to the Flagon's own page, and Marta keeps it (first eveni
 FAIL OB2 no second bed is let there and the house is not for sale (first evening) -- []
 THE HOUSE'S OWN BAR: 10/13 passed
 ```
+
+To come: test_n_own_bar (as before)
