@@ -1159,6 +1159,8 @@ var _cloak_kicks := PackedFloat32Array()   # how far out the cloth is carried by
 var _cloak_waits := 0                      # ticks since what is under it was last measured
 const CLOAK_PINNED := 2.2
 static var cloak_boarded := 0.4            # ... under a board on his back: more, and it came out through the shield's face
+const UNDER_BOARD := 0.9                   # rad: so far it bends under the board's foot
+const BOARD_THICK := 0.6                   # voxels
 static var cloak_through_board := false    # a planted fault: as it was (test_cloak_under_board)
 static var cloak_strapped := false         # a planted fault: a shield on his back holds the hem too (test_cloak_statures)
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
@@ -1196,10 +1198,10 @@ const CLOAK_BENDS := 0.30                  # rad
 const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.02), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 ## In the saddle he is carried faster than he runs: at a trot it hangs down over her croup and swings as he rises, from the canter on the
 ## pace takes it, and at the gallop it streams.
-const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.30), Vector2(11.0, 0.72)]
+const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.34), Vector2(11.0, 0.95)]
 const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
-const CROUP := 5.5                         # voxels under his hips her croup is: what is left of the cloak lies on it
+const CROUP := 1.6                         # voxels under his hips her croup is: what is left of the cloak lies on it
 const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
 const RIDE_FLUTTERS := [0.0, 0.10, 0.38]      # rad: at the gallop a wave runs down it, the hem beats most and last
 const RIDE_BEATS := 13.0                      # rad/s
@@ -1300,7 +1302,10 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var long := rest_d.length()
 	var rn := rest_d / long
 	var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
-	var down := rn.lerp(-up, smoothstep(0.25, 0.6, -up.dot(rn))).normalized()      # (on one who lies it lies as it was cut)
+	var board := sockets.get(&"shield_back") as Node3D
+	var boarded := board != null and board.get_child_count() > 0 and not cloak_through_board
+	# (on one who lies it lies as it was cut; so it does in a roll, and under a board, which leans with him)
+	var down := rn.lerp(-up, smoothstep(0.25, 0.6, -up.dot(rn)) * (1.0 - (1.0 if boarded else _rolled))).normalized()
 	var out := (free - down * free.dot(down)).normalized()
 	var side := down.cross(out)
 	var back := atan2(rn.dot(out), rn.dot(down))
@@ -1383,22 +1388,28 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	if astride and not cloak_astride_dead:             # what would hang down into her croup lies on it
 		var beats := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) * (1.0 - maxf(cloak_heavy, float(_pinned)))
 		_rides_t = fposmod(_rides_t + dt * RIDE_BEATS, TAU * 10.0)
-		for i in [1, 2]:                               # (before the croup is asked: it never beats down into her)
-			a[i] += float(RIDE_FLUTTERS[i]) * beats * (0.35 + 0.65 * sin(_rides_t - 1.3 * i) + 0.25 * sin(_rides_t * 1.7 - 2.1 * i))
 		var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
 		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
 		a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
 		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
-	var board := sockets.get(&"shield_back") as Node3D
-	var boarded := board != null and board.get_child_count() > 0 and not cloak_through_board
+		for i in [1, 2]:                               # (it beats up from where it lies, never down into her)
+			a[i] += float(RIDE_FLUTTERS[i]) * beats * clampf(0.5 + 0.5 * sin(_rides_t - 1.3 * i) + 0.15 * sin(_rides_t * 1.7 - 2.1 * i), 0.0, 1.1)
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
 	for i in 3:
-		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.45)
+		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.7)
 		if close > 0.0:
 			a[i] = lerpf(a[i], minf(a[i], back + CLOAK_HEAVY * S / long), cloak_heavy)
 		if _pinned:                                       # what is strapped over it holds it, and below that it hangs free
 			var most := cloak_boarded if boarded else CLOAK_PINNED
 			a[i] = minf(a[i], back + most * S / long if i < 2 or cloak_strapped else a[1] + CLOAK_BENDS)
+		if boarded and i == 2:                            # what hangs out under the board falls plumb, and his legs push it out
+			var knee := Vector2(cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1]), sin(a[0]) * float(lens[0]) + sin(a[1]) * float(lens[1]))
+			var goes := atan2(-up.dot(out), -up.dot(down))
+			for t in _cloak_touch:
+				if t.x > knee.x + 0.03:
+					goes = maxf(goes, atan2(t.y - knee.y, t.x - knee.x))
+			var foot := ((board.transform * _foot_of(board)) - at).dot(down) - knee.x      # (as far as the board goes down it stays behind that)
+			a[2] = clampf(goes, a[1] - UNDER_BOARD, a[1] + clampf(atan2(BOARD_THICK * S, maxf(foot, 0.0)), 0.0, UNDER_BOARD))
 		if _rolled > 0.0:                                 # it lies along his back, and its lower half goes round under his seat with his thighs
 			a[i] = lerpf(a[i], back - cloak_rolls_in * [0.0, 0.5, 1.0][i], _rolled)
 	_cloak_want = Vector2(_reach(must, lens, 3) - rest_d.dot(out), _reach(must, lens, 1) - rest_d.dot(out) * joints[1])
@@ -1421,7 +1432,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			if i == 0:
 				p -= goes * (cloak_rolls_up * _cloak_size().y * _rolled)
 			else:                                            # (the floor under him bears it)
-				links[i].origin += trunk.basis.inverse() * Vector3(0.0, maxf(0.02 - (trunk * p).y, 0.0), 0.0)
+				var bears := trunk.basis.inverse() * Vector3(0.0, maxf(0.02 - (trunk * p).y, 0.0), 0.0)
+				links[i].origin += bears - (out * maxf(bears.dot(out), 0.0) if boarded else Vector3.ZERO)
 	return links
 
 
