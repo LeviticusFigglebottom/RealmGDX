@@ -1,8 +1,18 @@
-# Result 0101_082737_creatures-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_082737_creatures-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-creatures-measure @ 586edad5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 08:32 UTC: test_measure_fight_j.** What is not named here is free.
+
+**The first run ended at the measure's own clock of 1800 s (rc 3, "fight_log: wall clock limit"), 18 fights before the end, so the "FAIL MEASURE" lines were never printed.** No fault of the fight; this box is slow with a second game beside it. What had been fought by then, counted from the RESULT lines:
+
+| policy | fights | won | lost | ran |
+|---|---|---|---|---|
+| new@v (knows nothing) | 30 of 30 | 15 | 13 | 2 |
+| new+torch@v (has a light) | 30 of 30 | 29 | 1 | 0 |
+| new+grave@v (has found the grave) | 12 of 30 | 11 | 1 | 0 |
+
+It runs again with `wall=6600`, whole, with every MEASURE and RESULT line uncut below.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
