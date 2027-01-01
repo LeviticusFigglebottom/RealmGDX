@@ -1,4 +1,4 @@
-# Result 0101_110151_worldgen-w5-p4_gt8 (FINAL, 11:16 UTC, by GT8)
+# Result 0101_110151_worldgen-w5-p4_gt8 (FINAL, 11:17 UTC, by GT8)
 - branch: claude/prod-worldgen-five-try43-p4@754557bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,4 +32,6 @@ SUMMARY 20/20
 ```
 
 **Taken by GT8, 11:03 UTC: test_hamlets_whole, test_settlement_people, test_seats, test_quarters, test_house_trades.** What is not named here is free.
+
+**Worldgen number 5, the small ones, on 754557bf: all five green.** They print no FAIL line and no line that begins with REC or WORLD.
 
