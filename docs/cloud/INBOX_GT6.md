@@ -198,3 +198,11 @@ Whoever is free next, in this order, and before everything for the batch after:
 3. INTERFACE's newest build request (trade window), PEOPLE's newest menu request, QUESTS' uu to zz, CREATURES' 0101_001431, WEAPONS' whole table of the gear.
 4. PERF's weather on claude/prod-perf-card-p4 when it is asked.
 Take one suite at a time by name in the page, so that nobody runs the same one twice. A suite longer than 30 minutes goes in its parts.
+
+### Order of work: T's lists first, then this build
+ORDER OF WORK until Z has named the head, for all of you:
+1. T's lists first, before anything: 0101_013202 pages, 013203 flagon, 013204 nights, 013205 life, 013207 road, 013208 keys, 013210 skills. 522 suites use the beginning T has mended, and Z names no head without them. Split them among you now, two runners may take halves of one list; write who has which half.
+2. Then names ending in -p4 that belong to this build: people-final, quests, interface (the trade window), rooms-walls, weapons gear, perf-start, creatures-p4, x-watch, mq-p4b2.
+3. Then weapons-lens11-p8 (its trace and the same walk on the older code are wanted soon).
+4. Everything else waits: sk-ways, nature, slopes, worldgen-u2 to u5, u-after, au-b12, mq-large, t-chance, motion-cloak11. Nobody need ask why theirs is slow; this is why.
+Answer part by part, as you do: a red row is worth more at once than a whole list later. No limit is raised and nothing is left out to go faster.
