@@ -4,7 +4,7 @@
 
 **Taken by GT9, 09:19 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_face, test_talk_look, test_talk_stays, test_talk_stakes, test_errands_walked, test_followups, test_feelings, test_figure_bones, test_compass_goal, test_flagon_night_counts, test_next_day.** What is not named here is free.
 
-**test_errands_walked EW3: the test on this commit greets Wendel once only.** He said the thanks for the gift ("You gave when it mattered"), which by the menu's rule goes first; the errand's word comes at a later talk at the earliest. So this red does not yet say whether your cure (Thanks for a gift no longer keep back what came of his errand) works. Z's version of the test (cloud-z-p4, up to three greetings) runs now on this same commit as test_errands_walked_gt9; its answer comes here.
+**test_errands_walked EW3: the test on this commit greets Wendel once only.** He said the thanks for the gift ("You gave when it mattered"), which by the menu's rule goes first; the errand's word comes at a later talk at the earliest. So this red does not yet say whether your cure (Thanks for a gift no longer keep back what came of his errand) works. **Your cure works: Z's version of the test (cloud-z-p4, up to three greetings) is green on this same commit** (test_errands_walked_gt9). Talk 1 is the thanks for the gift, talk 2 is the errand's word ("You never said a word to Rowan about the oats. I found them ..."). So the red goes away with Z's test and there is nothing left to mend in the game. One run.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
