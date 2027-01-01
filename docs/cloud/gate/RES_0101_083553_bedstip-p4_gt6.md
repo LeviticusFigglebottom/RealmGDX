@@ -1,6 +1,6 @@
-# Result 0101_083553_bedstip-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_083553_bedstip-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-db-heard @ a4116080; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named here is free.**
 
@@ -19,6 +19,7 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 | test_w_trading_days_live_gt6copy (greets_marta_first) | a4116080 | **FAIL** rc=1 | 432 | 6.1 | 0 |
 | test_w_trading_days_live_gt6bed (what_the_key_has) | a4116080 | pass | 128 | 4.8 | 0 |
 | test_w_trading_days_live_gt6bed (what_the_key_has) | fab4e31a | pass | 147 | 4.7 | 0 |
+| test_w_trading_days_live_gt6bar (asks_at_the_bar) | a4116080 | **FAIL** rc=1 | 480 | 6.1 | 0 |
 
 **test_w_trading_days_live** @ a4116080 (rc=1, 377 s)
 ```
@@ -275,4 +276,18 @@ TRY h 20.5 pos (-18.21, 3.0, -18.1) fwd_yaw -2.54 house (-19.0, 3.0, -19.25) pro
    CAND deeds:granary d 42.49 ang -122 reach 6.50 bias 0.0
    AFTER card true ids ["beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "rhythm:feast:valley:inn", "leave"]
 ASKED 16 at 7.0
+```
+
+**test_w_trading_days_live_gt6bar (asks_at_the_bar)** @ a4116080 (rc=1, 480 s)
+```
+  [FAIL] [TD2] the round feeds a man and his horse -- -1.4 a day after bed, board and feed
+```
+
+test_w_trading_days_live_gt6bar (asks_at_the_bar) @ a4116080, lines asked for:
+```
+    GT6COPY at the bar: true
+    GT6COPY at the bar: true
+    GT6COPY at the bar: true
+    GT6COPY at the bar: true
+    GT6COPY at the bar: true
 ```
