@@ -1,7 +1,7 @@
 # RES 0101_091815_motion-arms4-p4_gt7
-- **in work, 5 to go**, GT7, 2027-01-01 09:27 UTC. claude/prod-motion-arms-p4 9470444e8. **Taken by GT7, 09:20 UTC: test_at_ease, test_run_arms, test_arm_clear, test_figures, test_hand_grip, test_shoulder_closed, test_weapon_fit, test_bow_draw_pose, test_windup_pose_face.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2027-01-01 09:29 UTC. claude/prod-motion-arms-p4 9470444e8. **Taken by GT7, 09:20 UTC: test_at_ease, test_run_arms, test_arm_clear, test_figures, test_hand_grip, test_shoulder_closed, test_weapon_fit, test_bow_draw_pose, test_windup_pose_face.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_at_ease, four rows, one thing:** running, he puts the recurve bow away and the right hand jumps 15 to 19 cm in one tick (tick 2), in every body but the average.
 
@@ -18,3 +18,5 @@
 | test_arm_clear | 9470444e8 | pass | 50 | 3.6 | 0 |
 | test_figures | 9470444e8 | pass | 36 | 3.5 | 0 |
 | test_run_arms | 9470444e8 | pass | 36 | 3.6 | 0 |
+| test_bow_draw_pose | 9470444e8 | pass | 54 | 3.6 | 0 |
+| test_windup_pose_face | 9470444e8 | pass | 52 | 3.6 | 0 |
