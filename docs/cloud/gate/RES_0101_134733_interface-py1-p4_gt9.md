@@ -6,7 +6,15 @@
 
 **The stall rows are red as on 00abe216, H06 twice and H07 three times.** At stall 4 X is pressed, `_stall` finds neither the card nor the new window (`_trade_window()`), goes on, and he cannot move any more. So something has him: the stall's window, see below. H12 (the road question) and H09 (the horse) are green here; H11 is 1.7 m off, the old row that cloud-z-p4 has mended (6cde182c).
 
-**Certain by the code: `_trade_window()` can never find the window.** It asks `find_children("*", "TradeWindow")`, but `TradeWindow` is only a local constant in valley_gear.gd; trade_window.gd has no `class_name`. Its parent class is `ExchangeWindow`, and that is a CanvasLayer, no Control, so the cast to Control would give null too. Cure: look for "ExchangeWindow", take it as a CanvasLayer and ask `visible`. **And it is this window that stands there** (test_pad_first_hour_gt9): after X at stall 4 a modal is open, and the focus lies on `ValleyGear/ExchangeWindow/.../Acts/ActButton`. So in the game the pad's X opens the stall's window and finds its first button by itself; only the test does not see it. Whether the pad can then strike a deal, `_deal_by_pad` has still to show: it has never run.
+**Certain by the code: `_trade_window()` can never find the window.** It asks `find_children("*", "TradeWindow")`, but `TradeWindow` is only a local constant in valley_gear.gd; trade_window.gd has no `class_name`. Its parent class is `ExchangeWindow`, and that is a CanvasLayer, no Control, so the cast to Control would give null too. Cure: look for "ExchangeWindow", take it as a CanvasLayer and ask `visible`. **And it is this window that stands there** (test_pad_first_hour_gt9): after X at stall 4 a modal is open, and the focus lies on `ValleyGear/ExchangeWindow/.../Acts/ActButton`. So in the game the pad's X opens the stall's window and finds its first button by itself; only the test does not see it. **And the pad can buy there** (test_pad_first_hour_gt9b: your test with `_trade_window` alone changed): "the pad lays a thing down and strikes the deal at stall 4 (purse 150 -> 142)", B closes the window, and all five red rows of H06 and H07 are green. The cure, whole:
+```
+func _trade_window() -> Node:
+	for n: Node in root.find_children("*", "ExchangeWindow", true, false):
+		if (n as CanvasLayer).visible:
+			return n
+	return null
+```
+In that run three older rows were red: H09 twice (RB + A calls no horse, so X mounts none; the same words as on QUESTS' joins of 31 Dec, mended there in fe5396de) and H11.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
