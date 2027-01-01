@@ -5,6 +5,19 @@ Order of 30 December, 15:00 UTC. Base `d972e8f90c`, branch `claude/cloud-t-chanc
 **Which:** G is a fault of the game, cured with a row. T is a fault of the test, cured without loosening what it asks. C is a clock on a shared box, replaced by a count.
 **Proved** means runs after the cure, with `tools/ci/by_chance.sh` on this branch (plain, slowed to 12 frames a second, hurried), unless the cell says otherwise. A cell without a number of runs is not proved yet.
 
+## 1 January, on the join with `cloud-z-p4` a171c94e63: this goes before everything below
+
+| test, row | what was found | state |
+|---|---|---|
+| test_road_life_journey RJ21 | T: the run came to the row in a storm that already blew, so nothing turned | it begins under a clear sky now; hurried 1/1 green, with the storm in it. A second run was ended by the box for want of memory: no verdict |
+| the same, RJ15 | red once, plain: met again, he still says the words of the meeting before. Green hurried | open |
+| test_killing_in_the_hall KH6 planted | T, by reading: everybody is sent home once before the cuts, and who walks back in while the cuts fall counts as there. Red at GT8 on INTERFACE's branch too, so not ours | sent home in every step until the last cut; not run yet |
+| test_life_regard RG10 | T: a line that waits for its turn on the HUD is not in the journal yet | counted with the waiting ones; 1/1 green |
+| test_key_by_the_look KL2 | T, by reading: it took the first two people who stood there in that instant, and once there was one | it waits for two; 3/3 green |
+| test_pages_after_load PG2 hurried | the same waiting line as RG10 | see below |
+| test_first_evening_keys FE3 | no chance and not ours: red on batch 11 too (Z), the lens set anew in Marta's talk | INTERFACE's |
+| test_life_family_home FH2 | red once in three at GT5: no wedding took place (home empty). Where it stuck is not known, the log is gone | open; the test says now whom he met and did not |
+
 ## 31 December, on batch 11's 70c780f260 (`claude/cloud-t-chance-p4`): this goes before everything below
 
 | test, row | what was found today | state |
