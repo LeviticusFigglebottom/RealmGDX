@@ -1,4 +1,4 @@
-# Result 0101_094651_sk-after-a_gt5 (partial, 10:49 UTC, by GT5; 2 of 4)
+# Result 0101_094651_sk-after-a_gt5 (partial, 11:04 UTC, by GT5; 3 of 4)
 - taken by GT5, 2027-01-01 09:53 UTC
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_own_life | PASS | 267 | 4.8 | 0 | 1 |
 | test_sk_ways | **red** (exit 2) | 434 | 5.7 | 0 | 1 |
+| test_n_family_e2e | PASS | 518 | 6.3 | 0 | 2 |
 
-Still to come: test_life_home_country, test_n_family_e2e
+Still to come: test_life_home_country
 
 ### test_sk_ways: failing lines
 ```
