@@ -300,10 +300,10 @@ static func _draw_tiles(f: PoiFine, more: Dictionary) -> void:
 			f.box(Vector3(0.55, 0.87, -1.02), Vector3(0.38, 0.06, 0.34), "stone", 1.1)
 			f.lathe(PackedVector2Array([Vector2(0.09, 0.9), Vector2(0.075, 1.12), Vector2(0.095, 1.14), Vector2(0.06, 1.14), Vector2(0.055, 1.0)]), 10, "roof", 0.9, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.55, 0.0, -1.02)))
 		1:                                             # a knob that was high over the street once
-			f.lathe(PackedVector2Array([Vector2(0.09, 0.44), Vector2(0.05, 0.56), Vector2(0.12, 0.68), Vector2(0.12, 0.76), Vector2(0.03, 0.9), Vector2(0.0, 1.12)]), 12, "gold", 0.8, 1.0, Transform3D(Basis.IDENTITY, Vector3(-0.5, 0.0, -1.06)))
+			f.lathe(PackedVector2Array([Vector2(0.09, 0.44), Vector2(0.05, 0.56), Vector2(0.12, 0.68), Vector2(0.12, 0.76), Vector2(0.03, 0.9), Vector2(0.0, 1.12)]), 12, "gold", 0.8, 1.0, Transform3D(Basis.IDENTITY, Vector3(-0.5, 0.0, -1.06)))      # theme-lint: ok (a palette role)
 		_:                                             # a vane: a fish, and it has not turned for a long time
 			f.pole(Vector3(0.45, 0.4, -1.06), Vector3(0.45, 1.1, -1.06), 0.016, 0.012, "iron")      # theme-lint: ok (a palette role)
-			f.lathe(PackedVector2Array([Vector2(0.0, -0.2), Vector2(0.06, -0.1), Vector2(0.075, 0.02), Vector2(0.02, 0.17), Vector2(0.075, 0.26), Vector2(0.0, 0.22)]), 8, "gold", 0.9, 0.3, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.45, 1.13, -1.06)))
+			f.lathe(PackedVector2Array([Vector2(0.0, -0.2), Vector2(0.06, -0.1), Vector2(0.075, 0.02), Vector2(0.02, 0.17), Vector2(0.075, 0.26), Vector2(0.0, 0.22)]), 8, "gold", 0.9, 0.3, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.45, 1.13, -1.06)))      # theme-lint: ok (a palette role)
 
 
 ## Its boards, drawn from the hinge on.
@@ -393,7 +393,7 @@ static func _good(f: PoiFine, what: int, chalk: bool) -> void:
 				for e: float in [-1.0, 1.0]:
 					f.pole(Vector3(e * 0.01, 0.12, 0.09), Vector3(e * 0.034, 0.03, 0.09), 0.004, 0.004, "dark", 0.8, 4)
 		BELL:
-			f.lathe(PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.075, 0.03), Vector2(0.09, 0.02), Vector2(0.066, 0.07), Vector2(0.056, 0.13), Vector2(0.03, 0.165), Vector2(0.0, 0.17)]), 16, ro.call("gold"), 1.0 * b)
+			f.lathe(PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.075, 0.03), Vector2(0.09, 0.02), Vector2(0.066, 0.07), Vector2(0.056, 0.13), Vector2(0.03, 0.165), Vector2(0.0, 0.17)]), 16, ro.call("gold"), 1.0 * b)      # theme-lint: ok (a palette role)
 			f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.012), Vector2(0.014, 0.034), Vector2(0.0, 0.04)]), 8, ro.call("iron"), 1.0 * b)      # theme-lint: ok (a palette role)
 			f.pole(Vector3(0.0, 0.16, 0.0), Vector3(0.0, 0.25, 0.0), 0.014, 0.018, ro.call("timber"), b, 8)
 		SHOE:
@@ -407,13 +407,13 @@ static func _good(f: PoiFine, what: int, chalk: bool) -> void:
 			f.lathe(PackedVector2Array([Vector2(0.026, 0.03), Vector2(0.025, 0.17), Vector2(0.018, 0.178), Vector2(0.0, 0.172)]), 10, ro.call("bone"), 1.3)
 			f.lathe(PackedVector2Array([Vector2(0.0, 0.185), Vector2(0.014, 0.2), Vector2(0.008, 0.225), Vector2(0.0, 0.245)]), 8, ro.call("ember"), 1.2)
 		LAMP:
-			f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.045, 0.02), Vector2(0.085, 0.05), Vector2(0.08, 0.085), Vector2(0.03, 0.1), Vector2(0.0, 0.1)]), 14, ro.call("gold"), 1.15 * b, 0.8)
-			f.pole(Vector3(-0.06, 0.06, 0.0), Vector3(-0.14, 0.095, 0.0), 0.03, 0.016, ro.call("gold"), 1.15 * b, 8)
+			f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.045, 0.02), Vector2(0.085, 0.05), Vector2(0.08, 0.085), Vector2(0.03, 0.1), Vector2(0.0, 0.1)]), 14, ro.call("gold"), 1.15 * b, 0.8)      # theme-lint: ok (a palette role)
+			f.pole(Vector3(-0.06, 0.06, 0.0), Vector3(-0.14, 0.095, 0.0), 0.03, 0.016, ro.call("gold"), 1.15 * b, 8)      # theme-lint: ok (a palette role)
 			f.lathe(PackedVector2Array([Vector2(0.0, 0.1), Vector2(0.018, 0.12), Vector2(0.01, 0.15), Vector2(0.0, 0.18)]), 8, ro.call("ember"), 1.5, 1.0, Transform3D(Basis.IDENTITY, Vector3(-0.142, 0.0, 0.0)))
 			for q in 7:                                # its ring
 				var a0 := -1.3 + 2.6 * float(q) / 7.0
 				var a1 := -1.3 + 2.6 * float(q + 1) / 7.0
-				f.pole(Vector3(0.08 + cos(a0) * 0.045, 0.07 + sin(a0) * 0.045, 0.0), Vector3(0.08 + cos(a1) * 0.045, 0.07 + sin(a1) * 0.045, 0.0), 0.009, 0.009, ro.call("gold"), 1.0 * b, 5)
+				f.pole(Vector3(0.08 + cos(a0) * 0.045, 0.07 + sin(a0) * 0.045, 0.0), Vector3(0.08 + cos(a1) * 0.045, 0.07 + sin(a1) * 0.045, 0.0), 0.009, 0.009, ro.call("gold"), 1.0 * b, 5)      # theme-lint: ok (a palette role)
 		COMB:
 			f.box(Vector3(0.0, 0.14, 0.0), Vector3(0.2, 0.05, 0.016), ro.call("bone"), 1.1 * b)
 			for q in 9:
@@ -435,7 +435,7 @@ static func _good(f: PoiFine, what: int, chalk: bool) -> void:
 			for s: Array in [[0.066, 0.1, 0.115, 0.095], [0.115, 0.095, 0.115, 0.055], [0.115, 0.055, 0.06, 0.04]]:
 				f.pole(Vector3(s[0], s[1], 0.0), Vector3(s[2], s[3], 0.0), 0.01, 0.01, ro.call("wall"), b, 6)
 		THIMBLE:
-			f.lathe(PackedVector2Array([Vector2(0.04, 0.0), Vector2(0.046, 0.004), Vector2(0.044, 0.014), Vector2(0.038, 0.016), Vector2(0.03, 0.07), Vector2(0.018, 0.082), Vector2(0.0, 0.084)]), 14, ro.call("gold"), 1.1 * b)
+			f.lathe(PackedVector2Array([Vector2(0.04, 0.0), Vector2(0.046, 0.004), Vector2(0.044, 0.014), Vector2(0.038, 0.016), Vector2(0.03, 0.07), Vector2(0.018, 0.082), Vector2(0.0, 0.084)]), 14, ro.call("gold"), 1.1 * b)      # theme-lint: ok (a palette role)
 			for r in 3:
 				for q in 5:
 					var a := -0.8 + 0.4 * float(q)
@@ -454,7 +454,7 @@ static func _good(f: PoiFine, what: int, chalk: bool) -> void:
 				f.box(Vector3(-0.19 + 0.126 * float(q), 0.48, 0.0), Vector3(0.12, 0.95, 0.03), ro.call("plank"), (0.9 + 0.12 * float(q % 2)) * (b if not chalk else 1.2))
 			for y: float in [0.16, 0.8]:
 				f.box(Vector3(0.0, y, 0.022), Vector3(0.5, 0.06, 0.016), li.call("iron"), 1.0)      # theme-lint: ok (a palette role)
-			f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.008), Vector2(0.026, 0.03), Vector2(0.0, 0.045)]), 8, li.call("gold"), 1.2, 1.0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.18, 0.47, 0.015)))
+			f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.008), Vector2(0.026, 0.03), Vector2(0.0, 0.045)]), 8, li.call("gold"), 1.2, 1.0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.18, 0.47, 0.015)))      # theme-lint: ok (a palette role)
 
 
 ## The door in the sand, ajar; behind it there is a light, and round behind it there is only its other side.
