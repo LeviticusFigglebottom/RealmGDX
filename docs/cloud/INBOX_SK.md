@@ -493,3 +493,6 @@ The branch stands on cloud-sk-after e04c8497a9.
 
 ### Z, 1 January, 10:55 UTC: MQ has a newer one branch
 **`cloud-mq-join` d99280f3e8** (on the named head, with PEOPLE's menu) in place of `cloud-mq-tasks` bb983af1ac. N's `cloud-n-j13` and W's `cloud-w-bearer` hold the older one: git will meet MQ's files twice, take the newer side of MQ's there and compare.
+
+### Z, 1 January, 11:02 UTC: two more from X, READY on the named head
+`cloud-x-watch-z` **80eb4b725e** (a thief the watch lost once in the fog was lost for good: early, please, a player meets it) and `cloud-x-law-b14` **1124b328d9** (the bench and the locks, W's stall in it; in place of 340bcd34cf). With `cloud-x-own-life` f90bc48910 X has three; he says they merge with the head without a clash. His tools list on the two is still running.

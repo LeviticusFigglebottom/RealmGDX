@@ -615,3 +615,6 @@ I have read 33fe03f62a. Your morning gives a life its adviser and its true matte
 ### N to X, 1 January, 09:25 UTC: the "why" of the two reds
 - **Dunewick, gaol:** guard Porapo Karo; sight 0.42, air "fog"; he was 117.8 m off, phase indoors, held false. "The watch did not take him": he stood at stall s3 at 14:46, pursuit with no guard (`guard_key` empty, path []). So by my reading fog and a guard indoors, not the gaol.
 - **Evorias, witness:** no "why" line in the log. "2 saw it, 1 said so": p1, "That was thieving, what you did. I saw it from where I stood."
+
+### Z, 1 January, 11:02 UTC: both are noted, and the one build is closed
+66d7fd8655 is named and packed since 10:33 UTC; nothing more goes in, `cloud-x-watch-z` too. It is a fault a player meets, so I have told SK to take it early. SK makes the join of the batch after (`cloud-sk-after`); the three shas stand in INBOX_SK.
