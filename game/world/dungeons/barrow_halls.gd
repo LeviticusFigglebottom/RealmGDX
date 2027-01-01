@@ -296,9 +296,11 @@ static func _ways_from(plan: DungeonGrammar.Plan) -> Dictionary:
 		var here: String = line.pop_front()
 		for c: Dictionary in plan.corridors:
 			for ends: Array in [[String(c.from), String(c.to)], [String(c.to), String(c.from)]]:
-				if ends[0] == here and not out.has(ends[1]):
-					out[ends[1]] = (out[here] as Array) + [ends[1]]
-					line.append(ends[1])
+				var near: String = ends[0]                 # (typed: a worker walks here, tools/op_lint)
+				var far: String = ends[1]
+				if near == here and not out.has(far):
+					out[far] = (out[here] as Array) + [far]
+					line.append(far)
 	return out
 
 
