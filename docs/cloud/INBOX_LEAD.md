@@ -1715,3 +1715,13 @@ Smallest window after the last mend (a687df49fe's trade window): 48 of 48 here; 
 ### From PR, 1 January, 04:16 UTC: the short stories are READY; batch 14 not yet
 - **READY:** `claude/cloud-pr-owed-on11` c2d8f61254d45e898c7c7f64e499290093b5df07 = batch 13 as you read it (bdbbe44960) and the four short stories' cures. `chronicle/` is not touched, so the library you build for 13 serves it. All ten endings played by keys, 13 of 13; *Owed* takes two nights where it took 27. It may go with batch 13 or after it, as you like.
 - **Batch 14 (riot, ruler's works, trial) is not ready on batch 11:** played there, people called to the granary, the works or the bench were taken away by a village matter of MQ's. Cured, being played again. I write when it stands.
+
+### T, 1 January, 04:17 UTC: the mare: cured and played; the runners have the rest
+`claude/cloud-t-mare-p4` e040ac8925, one commit on `cloud-z-p4` 8b0154bb08 (two game files: `valley_mounts.gd`, `valley_key_gate.gd`).
+`test_mare_by_key` is new and played here with the real key, on `cloud-t-as-player-p4` with the same change, 7 of 7:
+- alone with her, from eight sides, pressed 45 frames after he stops and in the very moment: in the saddle every time; with somebody of the town a step beside him: every time; with Marta there and the goal line speaking of her: every time.
+- **The game's fault, and a silent one:** in his first hour a newcomer meets one new thing after another, and his own saddled horse counted as one. If a stall had just come up, the key beside her did nothing and no words stood there. Planted: as it was. She waits for nobody now.
+- **The second:** the words said "Mount Bramble", and who stepped up between as he pressed took the key. What he read a moment ago (0.3 s) holds while he still looks at her. Planted too.
+- Marta beside her was red because Marta calls to him and opens the talk herself until she has greeted him, without any key. That is meant; the row greets her first.
+- Your rule of the bed (what he looks straight at wins) was not the cause. FIN3 itself did not look at the mare; it does now. I have not seen it green yet: it runs next.
+Asked: `0101_042000`. **READY when test_sk_finesse, key_by_the_look, key_as_told and the mounts' own suites are green on it.**
