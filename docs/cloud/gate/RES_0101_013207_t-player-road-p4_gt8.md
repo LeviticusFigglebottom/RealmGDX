@@ -1,4 +1,4 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 4 to come, 02:14 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 5 to come, 02:14 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -23,4 +23,6 @@ ERRANDS WALKED: 0/1 passed
 **Taken by GT8, 01:58 UTC: test_road_life_journey, test_w_travel_live, test_w_lord_live, test_w_court_live, test_errands_walked, test_story_anchor_reach, test_news_asked_for, test_own_past, test_first_look, test_take_over_anyone.** What is not named here is free.
 
 **02:13 UTC: GT10 has test_take_over_anyone, first_look, own_past, news_asked_for and story_anchor_reach; GT8 keeps test_errands_walked, road_life_journey, w_court_live, w_lord_live, w_travel_live.**
+
+**test_errands_walked: red, EW1, no errand of three in three days** ([], six presses of E). What the run shows: at the hour of bed (18:00, both nights) he stands where the bed is asked for, and the HUD offers only "Talk to Marta Quillfeather", 2.1 m off and 30 degrees beside his look, twelve tries of twelve; "Ask for a bed for the night" comes only when she is gone (07:00). The night passes by the wait key instead, he never goes up to a room, and the goal still says "Ask Marta what is wrong" on day 3. **The first part is the game's and a player meets it: whoever stands at the bar beside Marta is not offered the bed.** Whether that alone costs the errands I have not tried. Green on deea9c3e, 76f07d4e and 4708d2d3 (MQ's branches, old beginning); `as_before` follows.
 
