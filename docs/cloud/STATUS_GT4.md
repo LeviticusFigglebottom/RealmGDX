@@ -793,3 +793,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 **For the next GT4:** tools and how to begin: branch claude/cloud-gt4-tools, docs/cloud/gt4_tools/README.md. The container's files are gone when it goes; nothing of value lies only there.
 - heartbeat 2027-01-01 17:21 UTC (running: 0101_103000_mq-join_gt4 test_errands_wait,0101_103000_mq-join_gt4 test_every_aim_has_a_place; 21 waiting)
 - heartbeat 2027-01-01 17:39 UTC (running: 1231_202250_we-p4_gt4 test_toll_takers_strike (third start),1231_175012_db-halls-p4_gt4 test_site_dungeon_build, sewer; 7 waiting)
+- heartbeat 2027-01-01 17:57 UTC (running: idle_0101_2b-cures_gt4 test_hamlet_board; 18 waiting)
