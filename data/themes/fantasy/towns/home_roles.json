@@ -1,0 +1,25 @@
+{
+ "format": "realm-home-roles",
+ "schema_version": 1,
+ "doc": "What a beginning needs of the home town (HomePlace). kinds: role -> the kinds of business that fill it, the first found first. basin: role -> the landmark of the hand-made basin. bed: the role a house of a hamlet fills that has a bed to let.",
+ "kinds": {
+  "inn": ["inn", "tavern"],
+  "shop": ["general_shop", "market_hall"],
+  "smith": ["smith", "armourer"],
+  "healer": ["apothecary", "hospital"],
+  "temple": ["temple"],
+  "hall": ["town_hall", "courthouse"],
+  "stable": ["stable"],
+  "watch": ["barracks", "guard_tower"]
+ },
+ "basin": {
+  "inn": "tavern",
+  "smith": "smithy",
+  "temple": "wayside_shrine",
+  "yard": "training_yard",
+  "square": "market_cross",
+  "shop": "granary",
+  "stable": "farmland_barn"
+ },
+ "bed": "inn"
+}

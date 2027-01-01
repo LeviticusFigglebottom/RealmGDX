@@ -2884,11 +2884,13 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev, bed)
 			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null else make.call()
 			if not p.has("error"):
+				if rev < RegionSwitch.TOWNED:
+					HomePlace.settle(session, p)
 				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)
 					for site: Dictionary in p.get("sites", []):
 						site["first"] = true
 				elif rev >= RegionSwitch.TOWNED:               # ... and from the number 5 on the near ones are the easy ones
-					SiteDungeonRoster.tell_ways(p)
+					SiteDungeonRoster.tell_ways(p, HomePlace.settle(session, p))
 					for h: Dictionary in p.get("hamlets", []):
 						if not bool(h.get("hub", false)):
 							h["name"] = ValleyNames.place_apart(String(h.get("name", "")))

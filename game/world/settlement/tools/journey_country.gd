@@ -25,7 +25,11 @@ static func begin(sd: int, preset := "old_empire", rev := -1) -> ValleySession:
 
 
 static func lay(sd: int, preset := "old_empire", rev := -1) -> RegionDesign:
-	var s := begin(sd, preset, rev)
+	return laid(begin(sd, preset, rev))
+
+
+## The country of a journey that has begun, home where its `home_place` says.
+static func laid(s: ValleySession) -> RegionDesign:
 	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
 	var given: Dictionary = SettlementPlanner.journey_inputs(s, plan, RegionLay.key_of(s.world_seed, s.active_settlement_id))
 	var bel := ValleyLandscapeBuilder.new()
