@@ -23,6 +23,8 @@ On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
 
 **test_martas_room with REALM_TEST_AS_BEFORE=1: green (332 s).** So the game is sound, the suite wants `FD.as_before()`.
 
+**test_inn_town on f20781d5: red at its first row (IT1), by the hall again:** it waits for the scene "inn" behind the door and a new journey has none (prompt empty, no card, six tries). It asks the room behind the door who rules; for the new hall the question answers itself, for its people are the town's. So: the old room by name (here through its own driver, not FD), and IT1 to IT4 on that.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_flagon_door | - | RED (exit 1) | 212 | 5.9 | 0 | - | 3260f088 |
