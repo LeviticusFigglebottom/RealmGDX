@@ -1,10 +1,15 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 48 to come, 18:30 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 47 to come, 18:42 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
+
+**test_save_behind_play** (rc=0, 1466 s)
+```
+```
 
 **test_two_journeys** (rc=0, 409 s)
 ```
