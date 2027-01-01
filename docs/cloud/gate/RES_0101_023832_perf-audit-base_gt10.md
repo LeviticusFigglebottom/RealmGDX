@@ -3,6 +3,7 @@
 - **0 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 30
 
 **Taken by GT10, 02:41 UTC: test_unified_playable_audit, test_grand_full_game_e2e.** What is not named here is free.
+test_grand_full_game_e2e: the same six rows (G02, G23, G29, G30, G34, G35) are red on the base fd582e65f4: not this branch's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
