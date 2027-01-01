@@ -1,7 +1,7 @@
-# Result 0101_idle_sk-after-sweep_gt3 (part, 30 to come, 23:34 UTC, by GT3)
+# Result 0101_idle_sk-after-sweep_gt3 (part, 28 to come, 23:35 UTC, by GT3)
 - branch: claude/cloud-sk-after @ 070e4a28f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_all_31_models_multi_theme_and_l10n, test_arrival_truth, test_arrival_view, test_balance_telemetry, test_beast_places, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war, test_creator_journey, test_crown_kept, test_db_kinds, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places, test_full_production_slice_skeleton_e2e.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_arrival_truth, test_arrival_view, test_balance_telemetry, test_beast_places, test_border_walk_1, test_cards_keep_their_word, test_chronicle_sites_and_poi_events, test_closed_in_the_valley, test_continue_there, test_country_elders, test_country_night, test_country_spell, test_country_war, test_creator_journey, test_crown_kept, test_db_kinds, test_db_purse, test_db_secret_search, test_dg_alive_fire_e2e, test_dg_alive_raid_e2e, test_dg_cellar_e2e, test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Idle work of GT3, behind every request: 350 suites of the CI list on the batch-after tip 070e4a28fa, those without a row in any timed RES page first, then those last run between 22 and 25 December.** Reds are looked at one by one; what is known or a clock under load is said so here.
 
@@ -66,13 +66,14 @@ It comes when the home's land is laid anew under a place with a moment: the land
 
 **test_own_story_frontier RED, and it is the test's WALKER, not the story (for whoever keeps game/tests/stories/story_play_lib.gd):** he sleeps at the Flagon and then does not get out of the upstairs room of the new hall: "STILL UPSTAIRS at (-28.05, 6.76, -19.77)", "WALK stuck". On the tip it happened twice in the first run (OS10 red, he was not there to be spoken to), ten times in the second (OS02 and OS03 red; GT3 stopped it at 54 minutes); on the named head 66d7fd8655 he was stuck ten times as well (OS02, OS03, OS09 red). So the three runs are red in different rows. A player does get out: test_mornings_upstairs, by W, is GREEN on this tip (GT3, 18:28 UTC). _provinces and _dark do not fall into it and are green. The errands' walker had the same fault; its cure would do here. test_living_den is run on the named head too.
 
-178 pass, 26 not; SCRIPT ERROR lines 49; leaks at exit: test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
+180 pass, 26 not; SCRIPT ERROR lines 49; leaks at exit: test_bank_and_collector, test_border_walk_3.again, test_country_horse, test_country_rim, test_country_year, test_curfew_country, test_enlist_fell, test_free_cities, test_gauge_depth, test_land_horn, test_land_kin, test_land_live, test_land_traces, test_life_lock_purse, test_living_den, test_living_den.on_66d7fd8655, test_mornings_upstairs.again, test_n_country_family_e2e, test_n_heirs_e2e, test_n_home_pen_e2e, test_own_story, test_own_story_dark, test_own_story_frontier, test_own_story_frontier.on_66d7fd8655, test_own_story_provinces, test_pleas_beside.again, test_pledge_live, test_realm_news_e2e, test_region_ride, test_siege_newcomer, test_siege_newcomer.once_more, test_sk_magic_hallowed, test_sk_magic_saves, test_sk_magic_temper_live, test_stop_and_ask_once, test_town_near_places, test_town_near_places.on_66d7fd8655, test_town_sights_walk_dark, test_w_coin_ends_live, test_w_day_enough_live, test_we_saddle_quiet
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | lint_player_singleton | PASS | 2 | 0 | 1 |
 | test_aim_sound | **red** | 206 | 5.0 | 1 |
 | test_aim_sound.fixed_fps_60 | PASS | 160 | 4.9 | 1 |
+| test_all_31_models_multi_theme_and_l10n | PASS | 63 | 3.7 | 1 |
 | test_alpine_hospice_integrated | PASS | 88 | 3.7 | 2 |
 | test_amber_coral_integrated | PASS | 70 | 3.7 | 1 |
 | test_ambitions | PASS | 95 | 3.6 | 2 |
@@ -174,6 +175,7 @@ It comes when the home's land is laid anew under a place with a moment: the land
 | test_first_calls | PASS | 66 | 4.5 | 2 |
 | test_forestry_glassworks_integrated | PASS | 69 | 3.7 | 1 |
 | test_free_cities | PASS | 462 | 5.7 | 1 |
+| test_full_production_slice_skeleton_e2e | PASS | 62 | 3.8 | 1 |
 | test_full_world_integration | PASS | 86 | 3.7 | 2 |
 | test_gauge_depth | PASS | 265 | 5.2 | 2 |
 | test_goldsmith_lapidary_integrated | PASS | 83 | 3.7 | 2 |
