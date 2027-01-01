@@ -56,6 +56,11 @@ func _begin() -> bool:
 	E.look("the page")
 	var offered: Array = menu.find_children("Place_*", "", true, false).map(func(n: Node) -> String: return String(n.name))
 	say("PAGE offers", offered)
+	if opt["place"] == "drawn":                    # by the seed, out of all the page offers beside Belorgard
+		var others: Array = (menu.call(&"open_start_places", menu.call(&"_start_roster")) as Array).filter(func(p: Dictionary) -> bool: return String(p["place"]) != "hub")
+		if others.is_empty():
+			return false
+		opt["place"] = String(others[absi(hash("reach %s" % opt["seed"])) % others.size()]["place"])
 	if opt["place"] in ["town", "village"]:       # by its size: the greatest the page offers, or the first village that is not Belorgard
 		var ranks := ["Hamlet", "Village", "Town", "City"]
 		var all: Array = (menu.call(&"open_start_places", menu.call(&"_start_roster")) as Array).filter(func(p: Dictionary) -> bool: return String(p["place"]) != "hub")
@@ -119,6 +124,7 @@ func _run() -> void:
 	await D.frames(60)
 	var d := SettlementServices.design_of(v)
 	rec = SettlementPlanner.start_record(d, String(opt["place"]))
+	_neighbours()
 	var me: Vector3 = v.player_actor.global_position
 	var off := Vector2(me.x, me.z).distance_to(rec.get("pos", Vector2.ZERO))
 	say("ARRIVAL", ["chosen", rec.get("name", "Belorgard"), rec.get("tier"), "he stands %.0f m from its middle, %.0f m from Belorgard's" % [off, Vector2(me.x, me.z).length()]])
@@ -137,6 +143,16 @@ func _run() -> void:
 		say("FOUND", [E.found[k], k])
 	await D.finish()
 	quit(0)
+
+
+## The people of the country's towns have names too, and may share one with Belorgard's.
+func _neighbours() -> void:
+	var d := SettlementServices.design_of(v)
+	for r: Dictionary in d.settlement_recs:
+		for p: Dictionary in SettlementServices.cast_of(r, d.seed_val)["residents"]:
+			for w: String in String(p.get("name", "")).split(" "):
+				if not E.own.has(w):
+					E.own.append(w)
 
 
 func _town() -> void:
@@ -286,7 +302,7 @@ func _morning(mine: Dictionary, tl: TownLife) -> void:
 	await _at(mine, "guard_tower", ["service:watch"])
 	await _shut()
 	# ---- the map and the journal, by their keys
-	for key: StringName in [&"map", &"quest_log", &"inventory", &"codex"]:
+	for key: StringName in [&"open_map", &"open_journal", &"open_inventory", &"open_character"]:
 		if not InputMap.has_action(key):
 			say("REACH page", [key, "no such key"])
 			continue
