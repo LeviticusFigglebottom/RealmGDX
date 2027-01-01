@@ -924,7 +924,13 @@
   "sun_cup": "a cup that stands in the sun",
   "tills_rule": "a miner's folding rule",
   "warm_egg": "an egg from the grotto hens",
-  "wet_penny": "a penny that does not dry"
+  "wet_penny": "a penny that does not dry",
+  "chewed_ball_scrap": "a scrap of leather with toothmarks",
+  "dog_tooth_scrap": "a dog's milk tooth",
+  "sheepskin_button": "a horn button from a small coat",
+  "warm_mitten": "a child's mitten, warm inside",
+  "wedding_stocking": "a white stocking with a wet sole",
+  "wreath_sprig": "a sprig of myrtle out of a wreath"
  },
  "templates": {
   "shrine": {

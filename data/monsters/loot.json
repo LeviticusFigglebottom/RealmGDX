@@ -2769,7 +2769,13 @@
   "sun_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "At a quarter past three it is warm, whether there is anything in it or not.", "stack": 20, "unique": true},
   "tills_rule": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was Till's. At one place on it he has scratched *nearly*, and a hand farther on, *there*.", "stack": 20, "unique": true},
   "warm_egg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "So warm that one has to take it from one hand into the other.", "stack": 20, "unique": true},
-  "wet_penny": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The fare. He gave it back: one does not take money from the trade.", "stack": 20, "unique": true}
+  "wet_penny": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The fare. He gave it back: one does not take money from the trade.", "stack": 20, "unique": true},
+  "chewed_ball_scrap": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Button bit it out of the ball in his sleep, on the third day, and looked surprised.", "stack": 20, "unique": true},
+  "dog_tooth_scrap": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was frozen into the white line. He was hardly more than a pup when he began.", "stack": 20, "unique": true},
+  "sheepskin_button": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It came off when she would not hold still. He says that there is no hurry with it.", "stack": 20, "unique": true},
+  "warm_mitten": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It lay in the gap in the snow. It is still warm, and nobody has found out why.", "stack": 20, "unique": true},
+  "wedding_stocking": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "She went out to him in it, and did not slip.", "stack": 20, "unique": true},
+  "wreath_sprig": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "From one who did not hurry.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
