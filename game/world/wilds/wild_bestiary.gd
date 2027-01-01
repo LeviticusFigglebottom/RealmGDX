@@ -401,6 +401,13 @@ func hurt_before(by: float, slot: int) -> void:
 	_turn_on_him()
 
 
+## Something of the wild that lives is so near `pos` that he has, or is about to have, his hands full: a word that can wait waits.
+const QUIET_M := 60.0
+static func at_hand(lv: Node, pos: Vector3) -> bool:
+	var foes: Variant = lv.call(&"_wild_foes") if lv != null and lv.has_method(&"_wild_foes") else null
+	return foes is WildBestiary and (foes as WildBestiary).nearest_m(pos) < QUIET_M
+
+
 ## Metres from `p` to the nearest of them alive (INF when none is).
 func nearest_m(p: Vector3) -> float:
 	var best := INF
