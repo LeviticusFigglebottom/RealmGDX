@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 4 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, 09:49 UTC. **What is not named here is free.**
 
@@ -10,4 +10,10 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 | test_cloak_rider [--fixed-fps 60] | 64174805 | pass | 38 | 3.7 | 0 |
 | test_roll_cloak | 64174805 | pass | 58 | 3.9 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 64174805 | pass | 54 | 3.9 | 0 |
+| test_told_in_play | 64174805 | **FAIL** rc=1 | 165 | 5.6 | 0 |
 
+**test_told_in_play** @ 64174805 (rc=1, 165 s)
+```
+  [FAIL] TP5 he stands under ground: -1
+SUMMARY: 15/16 PASS, 1 FAIL
+```
