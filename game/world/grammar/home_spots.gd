@@ -49,7 +49,7 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 	var out: Array = []
 	for slot: String in ORDER:
 		var row := _spot(SLOTS[slot], taken, open)
-		if row.is_empty() and slot == "work" and open > TIGHT:      # where somebody works at home the room is smaller for it, as upstairs (HouseFill)
+		if row.is_empty() and slot != "kin" and open > TIGHT:      # where somebody works at home the room is smaller for it, as upstairs (HouseFill)
 			open = TIGHT
 			row = _spot(SLOTS[slot], taken, open)
 		if row.is_empty():

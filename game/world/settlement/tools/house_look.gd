@@ -2,6 +2,7 @@ extends SceneTree
 ## Cloud CT: a people's house from within, as HouseFill leaves it: from the door at eye height, and from above with the roof cut off by the
 ## lens. For the eye only; with a software renderer it is NOT GPU-verified.
 ##   godot --path game --rendering-driver opengl3 --script res://world/settlement/tools/house_look.gd -- out=/abs/dir kinds=villa,yurt:inn [rooms=4] [wealth=2]
+##   [things=hw_baker+ho_cagedloaf+hk_pair: a home's own things on their spots, in the order of HouseRecipe.SLOTS]
 ##   [walk=1: from the middle to every side] [up=2.75: a floor so much higher, from above alone]
 
 
@@ -32,13 +33,20 @@ func _run() -> void:
 	for kind: String in String(args.get("kinds", "villa")).split(","):
 		var use := kind.get_slice(":", 1) if kind.contains(":") else "home"
 		kind = kind.get_slice(":", 0)
-		var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": kind, "use": use, "seed": int(args.get("seed", "101")), "rooms": rooms, "style": {"culture": "hearthfolk", "biome": "mixed_forest", "wealth": int(args.get("wealth", "2"))}})
+		var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": kind, "use": use, "seed": int(args.get("seed", "101")), "rooms": rooms, "style": {"culture": "hearthfolk", "biome": "mixed_forest", "wealth": int(args.get("wealth", "2"))}.merged({"spots": 1} if args.has("things") else {})})
 		var dw := SettlementDoors.doorway_of(pf)
 		var mi := MeshInstance3D.new()
 		mi.mesh = pf["mesh"]
 		for si in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(si, ow.glow_material() if (mi.mesh as ArrayMesh).surface_get_name(si) == "glow" else ow.material())
 		root.add_child(mi)
+		var of_it := String(args.get("things", "")).split("+", false)      # what its people have there (HomeThings)
+		for i in mini(of_it.size(), (pf.get("spots", []) as Array).size()):
+			for sp: Dictionary in pf["spots"]:
+				if String(sp["slot"]) == HouseRecipe.SLOTS[i]:
+					var th := AiVoxelModels.make(of_it[i])
+					th.transform = Transform3D(Basis(Vector3.UP, atan2((sp["way"] as Vector3).x, (sp["way"] as Vector3).z)), sp["pos"])
+					mi.add_child(th)
 		var door: Vector3 = dw["at"]
 		var inw := -(dw["n"] as Vector3)
 		var mid := mi.mesh.get_aabb().get_center()
