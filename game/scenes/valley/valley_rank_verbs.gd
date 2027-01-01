@@ -511,7 +511,7 @@ func hall_word(slot: int, faction_id: String) -> Dictionary:
 	var nx: Dictionary = FactionLedger.RANK_LADDER[int(chk["next_index"])]
 	out["ready"] = bool(chk.get("ok", false))
 	out["text"] = RankPrivileges.word("hall_ready" if out["ready"] else "hall_not_yet", {"realm": realm_name(faction_id), "rank": String(nx["label"]),
-		"standing": int(nx["min_standing"]), "trust": int(nx["min_trust"]), "deeds": int(nx["min_deeds"]), "dues": int(chk.get("dues", 0))})
+		"standing": int(nx["min_standing"]), "trust": int(nx["min_trust"]), "deeds": int(nx["min_deeds"]), "dues": int(chk.get("dues", 0)), "in_town": AwayTown.in_home_town(session, slot)})
 	return out
 
 

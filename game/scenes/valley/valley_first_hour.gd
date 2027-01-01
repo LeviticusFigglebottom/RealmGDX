@@ -740,7 +740,7 @@ static func war_goal(p_host: Node, slot: int) -> String:
 	if String(sv.state(slot).get("status", "")) != "" or calling.is_empty():
 		return ""
 	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
-	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "foe": short_realm(String(b0.get("enemy_name", "")))})
+	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "foe": short_realm(String(b0.get("enemy_name", ""))), "in_town": AwayTown.in_home_town(p_host, slot)})
 
 
 ## A ruler at war: the war is his errand before any village's (docs/cloud/w/WAR_PLAYED.md: the line spoke of a cart in Bramaewick from

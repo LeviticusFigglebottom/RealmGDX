@@ -902,6 +902,20 @@ func _maybe_ask_march(slot: int, key: String, vars: Dictionary, toward: String, 
 		"show_hints": true, "realm_material": words("card_material")}})
 
 
+static var planted_home_edge := false      # tests: wherever he stands, he falls in at the home town's edge, as before
+
+
+## "At the edge of the town" is the town he stands in (Z, 1 January): in a place of the open country its own road outside the houses, else
+## `home`, the muster field of the home town.
+static func town_edge(p_host: Node, from: Vector3, home: Vector3) -> Vector3:
+	var w := p_host.get(&"world") as ValleyWorld if p_host != null else null
+	if w == null or planted_home_edge:
+		return home
+	var idx := w.hamlet_index_at(from)
+	var at := w.hamlet_arrival(idx) if idx != w.built_hamlet_idx and idx >= 0 else Vector3.INF
+	return at if at.is_finite() else home
+
+
 ## Begins the march: the slot stands at the muster field's edge with the levy; the hours pass in _step_march.
 ## `realm_id`: the realm whose host it is (0: the town's own; ValleyService gives the one the slot is enlisted in).
 func begin_march(slot: int, realm_id := 0) -> Dictionary:
@@ -916,8 +930,12 @@ func begin_march(slot: int, realm_id := 0) -> Dictionary:
 	var mf := ValleyMusterField.of(host) if host != null else null
 	var actor: Node3D = host.get(&"player_actor") as Node3D if host != null and slot == local_slot() else null
 	if mf != null and actor != null:
-		var p := mf.field_pos()
-		actor.global_position = p + Vector3(0.0, 0.5, 0.0)
+		var p := town_edge(host, actor.global_position, mf.field_pos())
+		var wd := host.get(&"world") as ValleyWorld
+		if wd != null and actor is RigActor:
+			wd.teleport_player(actor as RigActor, p + Vector3(0.0, 0.5, 0.0))      # held until the ground there is in
+		else:
+			actor.global_position = p + Vector3(0.0, 0.5, 0.0)
 	_tell(slot, "march_begin", "You fall in with the levy at the edge of the town. The road and the hours pass.")
 	return {"ok": true}
 

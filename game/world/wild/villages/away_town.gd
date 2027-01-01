@@ -10,6 +10,7 @@ extends RefCounted
 ## own name rules, SettlementPeople._name) on RealmRng, keyed by the world seed, the settlement and the post.
 ## Pure and static: no state, no player singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PREFIX := "t"
 const QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const PLACE_KEY := "away_town_%d"
@@ -48,6 +49,19 @@ static func is_away(x: Object) -> bool:
 		return false
 	var sid := sid_of(s)
 	return sid != 0 and sid != vm.hub_settlement_id()
+
+
+## " in Belorgard" for whoever `slot` stands in another town than the home one, "" for who is there: what is told of a place that is in the
+## home town alone (the realm's hall, the recruiting serjeant) says so (cloud W; Z's REACH.md).
+static func in_home_town(x: Object, slot: int) -> String:
+	var s := session_of(x)
+	var home := home_of(s)
+	if s == null or planted_unsaid or home == 0 or int((s.get(&"slot_locations") as Dictionary).get(slot, sid_of(s))) == home:
+		return ""
+	return ScreenWords.w("valley.away.in_town", {"town": String(s.call(&"settlement_name", home))})
+
+
+static var planted_unsaid := false      # tests: the place without its town, as before
 
 
 ## The roster key of the town stood in ("east_forest", ...), "" at home.
