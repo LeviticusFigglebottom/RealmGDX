@@ -2,7 +2,7 @@
 - branch: claude/prod-people-p4-join; run on 9c5667d7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 0 not green; SCRIPT ERROR 0
 
-**Taken over from the end of GT6's three by the lead's word of 06:48 UTC: test_orientation_live, test_errands_by_screen. GT6: please leave them out, unless one runs already; then say so and I stop.**
+**GT4 has from the end of GT3's list, as GT3 offers: test_sk_teachers, test_sk_magic_tutor.** GT3: please leave them out, unless one runs already. test_orientation_live and test_errands_by_screen are GT8's, who was first; not mine.
 
 
-To come: test_orientation_live, test_errands_by_screen
+To come: test_sk_teachers, test_sk_magic_tutor
