@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:23 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 11:28 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -75,4 +75,6 @@ VALLEY MATTERS 3: 12/12 passed
 So `_tell_fall` does its work, once, and the three days of `flip_days` were over in time. By the code, a notice that comes too soon after another goes into `pending_toasts` and is written into the journal only when its turn on the screen comes (notice_feed.gd:512-521 and `flush_pending_toasts`, :525). After a night's news this one stands in that queue, and the test reads the journal four frames after the second night. How many notices stood before it I did not count.
 
 Cure for the test: wait, with a limit of some seconds, until the sentence is in the journal (or `pending_toasts` is empty) before counting `rec`. Nothing in the game needs to change for this row.
+
+**test_valley_matters_3 on f03ba09a, with a probe that asks each of the three twice: green, 12 of 12 (223 s); and why VM21 was red on 451cd799.** Orin and Lyra name the other two both times. Marta does so only the second time she is asked. When the test comes to her she has a scene of her own first (the slate: "I know you now. You drank here last winter ...", with the rows pay, later, refuse, how), and "About you" is not among her rows. The test presses it all the same and gets a stranger's greeting: "Don't know you. What do you want? ..." My probe kept the second answer, so this green is the probe's: **the suite as it stands will be red on f03ba09a as well.** Cure for the test: settle the slate (`scene:row:later`) before asking Marta. Whether a player too can hear "Don't know you" right after "I know you now", by answering the slate and then asking, I am looking at next.
 
