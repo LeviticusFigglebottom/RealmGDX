@@ -10,6 +10,8 @@ extends SceneTree
 ##   FE6  a house between them: not seen from fifteen metres, heard from near
 ##   FE7  a door near by, not past the beast, is where they run to
 ##   FE8  whoever stands on the road for him (the pilgrims) is off as well, and the meeting is over; highwaymen stay. FE8p planted: when nobody asks they stay
+##   FE10 Belorgard's own road traffic: walkers run and go on from there, a cart is held or driven on; FE10p planted: nobody asks, they stroll
+##   FE11 the travellers of the country's roads the same
 ##   FE9  what it costs: microseconds a look, with a beast in the country and with none
 ## godot --headless --fixed-fps 60 --path game --script res://tests/we/test_we_beast_fear_e2e.gd
 
@@ -38,13 +40,17 @@ func _rl() -> RoadLife:
 	return ValleyLife.of(v).provider("roadlife") as RoadLife
 
 
+## A beast raised at `at`, up whatever its hour (one asleep in its lair frightens nobody: is_up). Its ground may still be coming in: waited for.
 func _beast(at: Vector3, species := "wolf") -> WildBestiary:
-	for turn: float in [0.0, 1.5, -1.5, 3.0, -3.0, 4.5, -4.5]:   # where the ground takes none, a step beside it
-		_key = 3 * int(_key / 3) + 3
-		var b := v.world.wild_monsters.raise_at(species, 1, LJ.ground(v, at + Vector3(turn, 0.0, turn)), _key)
-		if b != null and not b.occupants.is_empty():
-			b.occupants[0].awake = true                          # up, whatever its hour (one asleep in its lair frightens nobody: is_up)
-			return b
+	for _try in 120:
+		for turn: float in [0.0, 1.5, -1.5, 3.0, -3.0, 4.5, -4.5]:   # where the ground takes none, a step beside it
+			_key += 3
+			var b := v.world.wild_monsters.raise_at(species, 1, LJ.ground(v, at + Vector3(turn, 0.0, turn)), _key)
+			if b != null and not b.occupants.is_empty():
+				b.occupants[0].awake = true
+				return b
+		await process_frame
+		OS.delay_msec(20)
 	return null
 
 
@@ -94,6 +100,8 @@ func _run() -> void:
 		await _armed()
 		await _houses()
 		await _meetings()
+		await _traffic()
+		await _travellers()
 	print("BEAST FEAR E2E: %d checks, %d failed" % [checks, fails])
 	await p.finish()
 	quit(1 if fails > 0 else 0)
@@ -111,7 +119,7 @@ func _walkers() -> void:
 	BeastFear.off = true
 	var at: Vector3 = q["pos"]
 	var side := Vector3(cos(float(q["yaw"])), 0.0, -sin(float(q["yaw"]))) * 10.0
-	var b := _beast(at + side)
+	var b := await _beast(at + side)
 	await p.frames(300)
 	q = rl.party(sid)
 	_gate("FE1p", b != null and String(q.get("state")) in ["moving", "halt"] and (q["pos"] as Vector3).distance_to(at) < 12.0, "planted: nobody asks, they stroll on beside it", "%s, %.1f m on, the wolf %.1f m off" % [q.get("state"), (q["pos"] as Vector3).distance_to(at), b.nearest_m(q["pos"])])
@@ -120,7 +128,7 @@ func _walkers() -> void:
 	await p.frames(30)
 	# and as it is
 	at = rl.party(sid)["pos"]
-	b = _beast(at + side)
+	b = await _beast(at + side)
 	told.clear()
 	var startled := INF
 	var ran := INF
@@ -185,12 +193,12 @@ func _armed() -> void:
 	var rl := _rl()
 	var sid := String(q["sid"])
 	var at: Vector3 = q["pos"]
-	var far := _beast(at + Vector3(60.0, 0.0, 0.0))
+	var far := await _beast(at + Vector3(60.0, 0.0, 0.0))
 	await p.frames(90)
 	_gate("FE5", far != null and String(rl.party(sid).get("state")) == "moving", "sixty metres off nobody minds it")
 	_gone(far)
 	at = rl.party(sid)["pos"]
-	var b := _beast(at + Vector3(0.0, 0.0, -11.0))
+	var b := await _beast(at + Vector3(0.0, 0.0, -11.0))
 	await p.frames(200)
 	q = rl.party(sid)
 	var to := b.cell_to_world(b.occupants[0].cell) - (q["pos"] as Vector3)
@@ -216,7 +224,7 @@ func _houses() -> void:
 			await p.set_down()
 			me = LJ.ground(v, me)
 			var behind := mid - out * 11.0
-			var b := _beast(Vector3(behind.x, 0.0, behind.y))
+			var b := await _beast(Vector3(behind.x, 0.0, behind.y))
 			if b == null:
 				continue
 			await p.frames(20)
@@ -240,7 +248,7 @@ func _houses() -> void:
 		_gate("FE6", false, "a house with a beast behind it")
 	var us: Array = []
 	for with_one: bool in [false, true]:
-		var b2 := _beast(v.player_actor.global_position + Vector3(20.0, 0.0, 0.0)) if with_one else null
+		var b2 := await _beast(v.player_actor.global_position + Vector3(20.0, 0.0, 0.0)) if with_one else null
 		await p.frames(5)
 		var t0 := Time.get_ticks_usec()
 		for i in 2000:
@@ -265,7 +273,7 @@ func _meetings() -> void:
 		var place := wild.place_info(v, at)
 		wild._live[v.local_slot] = wild._make(v, row[0], wild.read_world(v, place), place, {}, 900 + _key, WildEncounters.now_min(v), at)      # HARNESS: set down here
 		await p.frames(30)
-		var b := _beast(at + Vector3(0.0, 0.0, -9.0))
+		var b := await _beast(at + Vector3(0.0, 0.0, -9.0))
 		await p.frames(5)
 		if b == null:
 			_gate("FE8", false, "a beast beside them")
@@ -278,3 +286,108 @@ func _meetings() -> void:
 		_gone(b)
 	BeastFear.off = false
 	wild._clear(v, v.local_slot)
+
+
+## Somebody of Belorgard's own traffic outside the town, and him near them.
+func _group(cart: bool) -> RoadTraffic.Group:
+	var tr := v.ai_director.traffic
+	for g: RoadTraffic.Group in tr.groups:
+		var r: Dictionary = tr.roads[g.road]
+		if not g.moving or g.is_cart != cart or g.type == "hunter" or g.mules > 0 and not cart or Vector2(g.pos.x, g.pos.z).length() < 75.0 or g.s < float(r["s0"]) + 45.0 or g.s > float(r["s1"]) - 45.0:
+			continue
+		LJ.stand(v, g.pos + Vector3(0.0, 0.0, 16.0), g.pos)
+		await p.frames(60)
+		await p.set_down()
+		if BeastFear.near(v, g.pos, 60.0, true).is_empty() and g.moving:
+			return g
+	return null
+
+
+func _traffic() -> void:
+	var g: RoadTraffic.Group = null
+	for h: float in [11.0, 12.0, 13.0, 14.0, 15.0, 16.0]:
+		if g == null:
+			await _to_hour(h)
+			g = await _group(false)
+	if g == null:
+		_gate("FE10", false, "walkers on Belorgard's roads")
+		return
+	for as_was: bool in [true, false]:
+		BeastFear.off = as_was
+		var at := g.pos
+		var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+		var b := await _beast(at + fwd * 11.0)
+		if b == null:
+			_gate("FE10", false, "a beast before them")
+			continue
+		var phases := {}
+		for n in 60 * 6:
+			await physics_frame
+			phases[String(g.fright.get("phase", ""))] = true
+		var off_m := b.nearest_m(g.pos)
+		if as_was:
+			_gate("FE10p", phases.keys() == [""] and g.pos.distance_to(at) < 12.0, "planted: nobody asks, they stroll toward it", "%.0f m off" % off_m)
+			_gone(b)
+			continue
+		_gate("FE10", phases.has("startled") and phases.has("run") and off_m > 22.0, "Belorgard's walkers are startled and run", "%s; the wolf was 11 m before them and is %.0f m off, road %s" % [phases.keys(), off_m, g.road])
+		_gone(b)
+		var s_was := g.s
+		var leap := 0.0
+		for n in 60 * 20:
+			await physics_frame
+			leap = maxf(leap, absf(g.s - s_was))
+			s_was = g.s
+			if g.fright.is_empty():
+				break
+		var from := g.s
+		await p.frames(180)
+		_gate("FE10b", g.fright.is_empty() and leap < 0.3 and absf(absf(g.s - from) - g.speed * 3.0) < 1.5, "and go on from where they are, at their own pace", "longest step %.2f m; %.1f m in the next 3 s at %.1f m/s" % [leap, absf(g.s - from), g.speed])
+	BeastFear.off = false
+	var c := await _group(true)
+	if c == null:
+		print("  no cart on the road outside the town now")
+		return
+	var was_s := c.s
+	var bc := await _beast(c.pos + Vector3(sin(c.yaw), 0.0, cos(c.yaw)) * 11.0)
+	await p.frames(240)
+	_gate("FE10c", bc != null and String(c.fright.get("phase", "")) == "stand" and absf(c.s - was_s) < 4.0, "a cart with the beast before it is held", "%s, %.1f m on" % [c.fright.get("phase", ""), absf(c.s - was_s)])
+	_gone(bc)
+
+
+func _travellers() -> void:
+	var rv := v.ai_director.roadside_travellers
+	if rv == null or rv.tv == null:
+		_gate("FE11", false, "travellers of the country")
+		return
+	for i in rv.tv.roster.size():
+		var ag: Dictionary = rv.tv.roster[i]
+		var gid := String(ag["id"])
+		var ms: Array = rv.tv.members(i, rv.last_t - float(rv._stood.get(gid, 0.0)))
+		if ms.is_empty() or String(ag["kind"]) == "patrol":
+			continue
+		var q: Vector2 = ms[0]["pos"]
+		if float(WildEncounters.town_at(v, Vector3(q.x, 0.0, q.y))["town_m"]) < 120.0:
+			continue
+		LJ.stand(v, Vector3(q.x, 0.0, q.y + 18.0), Vector3(q.x, 0.0, q.y))
+		await p.frames(60)
+		await p.set_down()
+		var where := func() -> Vector2:
+			var now: Array = rv.tv.members(i, rv.last_t - float(rv._stood.get(gid, 0.0)))
+			return now[0]["pos"] if not now.is_empty() else Vector2.INF
+		q = where.call()
+		if not q.is_finite():
+			continue
+		var fwd: Vector2 = rv.tv.members(i, rv.last_t - float(rv._stood.get(gid, 0.0)))[0]["fwd"]
+		var b := await _beast(Vector3(q.x + fwd.x * 11.0, 0.0, q.y + fwd.y * 11.0))
+		if b == null:
+			continue
+		var phases := {}
+		for n in 60 * 6:
+			await physics_frame
+			phases[String((rv.afraid.get(gid, {}) as Dictionary).get("phase", ""))] = true
+		var r: Vector2 = where.call()
+		var off_m := b.nearest_m(Vector3(r.x, v.world.ground_y_at(r.x, r.y), r.y)) if r.is_finite() else 0.0
+		_gate("FE11", phases.has("startled") and phases.has("run") and off_m > 22.0, "the country's travellers are startled and run", "%s: %s; the wolf was 11 m before them and is %.0f m off" % [ag["kind"], phases.keys(), off_m])
+		_gone(b)
+		return
+	_gate("FE11", false, "a traveller out in the country")
