@@ -1,9 +1,10 @@
-# Result 0101_065642_quests-zq_gt10 (part, 2 to come, by GT10)
+# Result 0101_065642_quests-zq_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-quests-p4 @ 16c88905; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 06:58 UTC: test_one_truth, test_task_card_live, test_text_fit_world_cards, test_first_evening_keys, test_own_past.** What is not named here is free.
 test_one_truth OT12: the same row on 44d2a6c8e2 (twice) and b89db85bc7; GT9 has the cause in RES_0101_065518_people-two-p4_gt9.md.
+test_first_evening_keys FE3 was red once here; the suite runs on the build's sha a3292b54da (GT6, 0101_071718_people-five-p4). test_one_truth is green there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
