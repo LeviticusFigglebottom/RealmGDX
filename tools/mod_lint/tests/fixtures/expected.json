@@ -2115,6 +2115,26 @@
        "Skulk all you like. We can wait.",
        "Out! Or we bring it down on you."
       ],
+      "up_there": {
+       "patience_s": [
+        4.0,
+        7.0
+       ],
+       "near_m": 6.0,
+       "cover_m": 30,
+       "far_m": 24,
+       "bow": [
+        "He's up there! Get the bow on him!",
+        "Shoot him down! I'm not climbing that.",
+        "Back, give him room to shoot!"
+       ],
+       "wait": [
+        "Let him sit up there. He'll get hungry.",
+        "Under cover! He has to come down some time.",
+        "Back off. We'll see who tires first."
+       ]
+      },
+      "up_there_doc": "The hero stands higher than they climb (ValleyCombatEncounters.CLIMB_M): after so many seconds within near_m they leave him, behind something that stands no more than cover_m off, or far_m away from him. bow: said when one of theirs has one.",
       "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
       "alert_s": [
        0.6,
@@ -12716,6 +12736,26 @@
        "Skulk all you like. We can wait.",
        "Out! Or we bring it down on you."
       ],
+      "up_there": {
+       "patience_s": [
+        4.0,
+        7.0
+       ],
+       "near_m": 6.0,
+       "cover_m": 30,
+       "far_m": 24,
+       "bow": [
+        "He's up there! Get the bow on him!",
+        "Shoot him down! I'm not climbing that.",
+        "Back, give him room to shoot!"
+       ],
+       "wait": [
+        "Let him sit up there. He'll get hungry.",
+        "Under cover! He has to come down some time.",
+        "Back off. We'll see who tires first."
+       ]
+      },
+      "up_there_doc": "The hero stands higher than they climb (ValleyCombatEncounters.CLIMB_M): after so many seconds within near_m they leave him, behind something that stands no more than cover_m off, or far_m away from him. bow: said when one of theirs has one.",
       "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
       "alert_s": [
        0.6,
