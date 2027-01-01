@@ -6,6 +6,7 @@
 test_followups and test_every_script_loads: superseded by 0101_032323_people-last-p4; what began after 03:30 UTC ran on its commit 19d5eee48, as the table says.
 **test_fallen_ruler_told FR04 on c21eafd45 is new:** green on plain fab4e31a8 (181 s). "While there is news the question stands there" answers [4, 1]: four pieces of news, the question seen once.
 **test_kin_greets KG01 (19d5eee48), seed 11, seen in a run that was killed for memory and repeated below:** nobody comes on the first evening; Odile Vane's call is there ("state": "due", quiet to 2875170) and is not made.
+**KG01 is out of date, not a fault (04:00 UTC, read in the code):** QUESTS has changed the rule on purpose. A past made in the creator is with one of the walked town's own, and "nobody calls him in the street, for his past is no first errand" (town_kin.gd, 6bb5f6e35 and after); the three calls stand "due" with "own": true and wait for him to speak of them. test_own_past covers the new way. KG01 to KG03 want a past that is not the town's own, or the new rule in their words.
 
 ## Red
 - `test_fallen_ruler_told` rc 1, 155 s, 0 SCRIPT ERROR, peak 5100 MB, 1 beside at start
