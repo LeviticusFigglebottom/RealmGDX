@@ -503,6 +503,25 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 		deal_at_counter(player_slot, "sell", market_id))
 
 
+## Cloud W, the handful: the `k`-th unit of a good bought of somebody who does not trade in it but has it (the baker his grain, the smith
+## his iron). It comes out of the town's one stock, so the market's board prices it, with `over_bp` of it on top (never less than
+## HANDFUL_LEAST_BP) and no deal struck at any counter: what a stall of the same town pays at its best stays under it.
+const HANDFUL_LEAST_BP := 12500
+
+
+func handful_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0, over_bp := HANDFUL_LEAST_BP) -> int:
+	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, k), _mult(&"buy", good, market_id, k + 1), _relief(market_id))
+	unit = (unit * maxi(over_bp, HANDFUL_LEAST_BP) + BP - 1) / BP
+	return (unit * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+func handful_total(player_slot: int, good: StringName, qty: int, market_id: StringName = &"", over_bp := HANDFUL_LEAST_BP) -> int:
+	var total := 0
+	for k in maxi(qty, 0):
+		total += handful_price_for(player_slot, good, market_id, k, over_bp)
+	return total
+
+
 ## A price after a deal at `bp` of it: a deal moves it by a copper at least (a tenth off 11 rounded back to 11, and he had
 ## talked for nothing).
 static func struck_cp(unit: int, bp: int) -> int:
@@ -765,6 +784,8 @@ static func _validate_arg_types(op: StringName, args: Dictionary) -> String:
 				return "%s: arg qty must be int" % op
 			if args.has("market") and not (typeof(args["market"]) in [TYPE_STRING, TYPE_STRING_NAME]):
 				return "%s: arg market must be String or StringName" % op
+			if args.has("over_bp") and (op != &"buy" or typeof(args["over_bp"]) != TYPE_INT):
+				return "%s: arg over_bp must be int, and only for buy" % op
 		&"pay":
 			var is_fine: bool = StringName(str(args.get("kind", ""))) == &"fine" or args.has("fine_id")
 			if is_fine:
@@ -1034,7 +1055,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var avail: int = int(mk.stock.get(good, 0))
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
-			var total := trade_total(s, &"buy", good, qty, mid)   # cloud SK: the slot's trade perk
+			var total := trade_total(s, &"buy", good, qty, mid) if not a.has("over_bp") else handful_total(s, good, qty, mid, int(a["over_bp"]))   # cloud SK: the slot's trade perk
 			last_trade_cp = total
 			last_exchange = {}
 			if exchange != null:
