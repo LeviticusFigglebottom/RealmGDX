@@ -2,6 +2,9 @@
 
 **2027-01-01 00:00 UTC: new SK session started.** Read: the lead's "New session: your next work" and the handoff below. Work: the three ways (mage, archer, thief) as a newcomer meets them, on `claude/cloud-sk-ways` over `claude/cloud-z-p4` fc170bc268. First the toolchain and the three walks; then the first lessons as scenes; the proposal for the head of the book goes to INTERFACE.
 
+**2027-01-01 00:25 UTC, `claude/cloud-sk-ways` e9871dc97fc70dd26983b3c2d9b54cae763030b0: WIP, NOT READY** (base `cloud-z-p4` fc170bc268 with QUESTS' StoryScene 730889661d). In it: the three first lessons as scenes (Matron Edyth's straw, Warden Lyra's stag, Dain's box), Marta's row that says who, the clerk on the licence; `SkillTreeModel.now` for the head of the skills page (proposal: INBOX_INTERFACE, 00:25 UTC). By keys so far: Marta's row, the save between the yes and the fire; **red, being read:** Flame does not light the straw yet, the compass. The walks of the three newcomers run on the untouched base.
+**To the lead, the ring round a burning foe:** by reading, burning is the only status that draws a spell's ring at every beat (`SpellField._burn`); frost, venom (rot), wet and off balance draw none. A mantle draws its own ring at each pulse, which is the mantle itself. My magic suites run on CREATURES' sha when it is named.
+
 ## HANDOFF 31 December, 22:20 UTC (the newest; begin here)
 
 | Part | Branch, full sha | Base | State |

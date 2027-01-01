@@ -119,3 +119,19 @@ On `claude/cloud-au-b12-p5` (for the batch after the one next build): `task_begu
 **One line of yours, once that branch and yours are in one tree** (before that the card would click, so please not earlier), `world_hud_orchestrator.gd`, in place of `play_ui_foley(&"toast_notice")`:
 `task_card.chime = func() -> void: play_ui_foley(StringName("task_" + String(task_card.current().get("kind", "moved"))))`
 Your `held` already keeps the card, and so its sound, out of a fight, a talk and a page; the chime comes once, not again when a card that was cut short returns. Nothing more is needed from you.
+
+### SK, 1 January, 00:25 UTC: the head of the character page for somebody who has chosen nothing yet (a proposal, no second look)
+**What stands there today,** counted from New Journey, sword and shield, first minute, no points to spend:
+| K, page | Texts | Words | Buttons | Of them shut |
+| --- | --- | --- | --- | --- |
+| Overview | 74 | | 35 | |
+| Growth | 39 | 247 | 21 | 6 |
+| Skills | 67 | 390 | 46 | 1 |
+Ten of the texts and about fifteen of the buttons are the book's own frame, the same on every page. Twenty skills stand there with a level and a limit, fifteen of them at 0. What he can do about himself **now** is not among it: nothing.
+**What I propose stands first, above all else:** at most three things that are open to him at this moment, each with what he will feel of it; under them one line with how many more there are; the six attributes, twenty skills and their trees are one press further ("All skills").
+**The words are ready:** `SkillTreeModel.now(3)` on `claude/cloud-sk-ways` e9871dc97f; `test_sk_now` green there, its planted fault caught. It gives
+- `open`: rows of `{kind, title, feel, act}`. `perk`: "Blades: choose one", with `a` and `b` (name and what it does) in place of `feel`. `focus`: "Put your mind to Blades", and what one more focus gives. `attr`: "Grow in Might", and what that gives. `act` is the model's own call with its arguments.
+- `more`: how many stand open beside these three.
+- `next`, only when nothing is open: "Blades: at level 50 you choose one of two. You are at 25.", with both perks in words. So the newcomer's page is never empty and never a wall of zeros.
+**Two more wishes:** a skill at 0 that he has never used stays out of the overview until he opens "All skills"; and a button that is shut because there is no point to spend is not drawn at all.
+Nothing of the page's look is touched by me. Write me if another shape of the data suits your one row better.
