@@ -163,7 +163,28 @@ func way_cost(from: Vector3, way: Vector3, far: float) -> float:
 				ray.exclude = [(a as CollisionObject3D).get_rid()]
 			if not a.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 				out += 1.5
+		out += 1.2 * float(_low_fences(a, from, way, far))
 	return out
+
+
+## Knee-high things across that way (a field's fence, a low wall): one jumps them, if one thinks of it. Looked for along the ground.
+func _low_fences(a: Node3D, from: Vector3, way: Vector3, far: float) -> int:
+	var n := 0
+	var was := Vector3(from.x, PlaceMoments.ground(lv, from), from.z)
+	var d := 3.0
+	while d <= far + 1.0:
+		var q := from + way * d
+		q.y = PlaceMoments.ground(lv, q)
+		var up := Vector3(0.0, 0.4, 0.0)
+		var ray := PhysicsRayQueryParameters3D.create(was + up, q + up, 1)
+		if a is CollisionObject3D:
+			ray.exclude = [(a as CollisionObject3D).get_rid()]
+		var hit := a.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty() and absf((hit["normal"] as Vector3).y) < 0.6:
+			n += 1
+		was = q
+		d += 3.0
+	return n
 
 
 ## A named hook of the body (act:help, person:miller, smoke ...) in the world: {pos, yaw}, {} when it has none.

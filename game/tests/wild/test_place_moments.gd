@@ -112,6 +112,11 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 				break
 			if PlaceMoment.flat(he, was_at) < 1.0:
 				var on := Vector3(at.x - he.x, 0.0, at.z - he.z).normalized()
+				if round_it % 3 == 0:                            # knee-high, a fence: over it
+					await _leap(p, at)
+					was_at = p.v.player_actor.global_position
+					await p.walk_keys(at, 0.7, minf(secs, 12.0))
+					continue
 				await p.walk_keys(he + on.rotated(Vector3.UP, 1.5 if round_it % 2 == 0 else -1.5) * (2.5 + 1.5 * float(round_it / 2)) + on * 0.5, 0.6, 4.0)
 			was_at = p.v.player_actor.global_position
 			await p.walk_keys(at, 0.7, minf(secs, 12.0))
@@ -124,6 +129,19 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 			await p.walk_keys(at + side, 0.8, 6.0)
 	print("    not at '%s': prompt '%s', %.1f m off, he %s, it %s" % [key, p.hud_prompt(), PlaceMoment.flat(p.v.player_actor.global_position, spot_of(m, key).get("at", Vector3.INF)), p.v.player_actor.global_position, spot_of(m, key).get("at", Vector3.INF)])
 	return false
+
+
+## Forward, and a jump on the way, by keys.
+func _leap(p: Variant, to: Vector3) -> void:
+	Input.action_press(&"move_forward")
+	for i in 60:
+		p.look_at(to)
+		if i == 8:
+			Input.action_press(&"jump")
+		elif i == 16:
+			Input.action_release(&"jump")
+		await physics_frame
+	Input.action_release(&"move_forward")
 
 
 ## Does a point lie within the body?

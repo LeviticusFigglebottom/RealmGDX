@@ -17,6 +17,14 @@ def ends(kind):
     return [e["id"] for e in json.load(open(p, encoding="utf-8"))["ends"] if e.get("title")]
 
 
+def maybe(kind):
+    """Ends that have a title in one of the tales only: they may be answered."""
+    p = os.path.join(ROOT, "data/surfacing/moments", kind + ".json")
+    if not os.path.exists(p):
+        return []
+    return [k for t in json.load(open(p, encoding="utf-8"))["tales"] for k, e in t.get("ends", {}).items() if e.get("title")]
+
+
 def lines(row):
     """(where, text, most letters)"""
     for k, ls in row.get("greet", {}).items():
@@ -80,7 +88,7 @@ def check(key, row, seen):
             if e not in done:
                 out.append("V4 says nothing of the end " + e)
         for e in done:
-            if e not in want:
+            if e not in want and e not in maybe(kind):
                 out.append("V4 the moment has no end " + e)
     for t in row.get("things") or [row.get("thing", {})]:
         ws = t.get("ways", [])
