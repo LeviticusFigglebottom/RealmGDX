@@ -9,6 +9,7 @@ var price := ""
 var weight := ""
 var left := 1                         # how many are still in this pile (0: all of them lie on the counter)
 var quiet := false                    # he will not take it
+var hint := ""                        # a small word under the name, with the price: he has not that much left today
 var instead := ["", ""]               # said in place of the price: all on the counter, or why he will not have it
 var scale_t := 1.0
 var _body: Font
@@ -52,7 +53,8 @@ func _draw() -> void:
 	var x := box.end.x + 10.0
 	var line := words + (" (%d)" % left if left > 1 else "")
 	var name_w := _body.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var under := word != "" and name_w > right - x - 10.0 - _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x      # a narrow column: it stands below the name
+	var below := word == "" and hint != ""
+	var under := below or word != "" and name_w > right - x - 10.0 - _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x      # a narrow column: it stands below the name
 	if word != "" and not under:
 		var w := _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 		draw_string(_body, Vector2(right - w, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Art.accent(MATERIAL) if laid else Color(ink, 0.62))
@@ -72,7 +74,7 @@ func _draw() -> void:
 		set_deferred(&"custom_minimum_size", Vector2(custom_minimum_size.x, want))
 	if under:
 		base -= small * 0.6
-		draw_string(_body, Vector2(x, base + (one.size() - 1) * 0.5 * high + small * 1.25), _cut(word, right - x, small), HORIZONTAL_ALIGNMENT_LEFT, -1, small,
+		draw_string(_body, Vector2(x, base + (one.size() - 1) * 0.5 * high + small * 1.25), _cut(hint if below else word, right - x, small), HORIZONTAL_ALIGNMENT_LEFT, -1, small,
 			Art.accent(MATERIAL) if laid else Color(ink, 0.62))
 	for i in one.size():
 		draw_string(_body, Vector2(x, base + (float(i) - (one.size() - 1) * 0.5) * high), one[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
