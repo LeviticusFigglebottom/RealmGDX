@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:17 UTC, by GT5; 44 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:24 UTC, by GT5; 45 of 61)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -48,8 +48,9 @@
 | test_traits | PASS | 153 | 3.6 | 0 | 0 |
 | test_underworld_heists_integrated | PASS | 82 | 3.7 | 0 | 0 |
 | test_universities_integrated | PASS | 90 | 3.7 | 0 | 0 |
+| test_save_memory_again | **red** (exit 2) | 518 | 5.6 | 0 | 1 |
 
-Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_save_memory_again, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
@@ -134,6 +135,13 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timber_yard, 13 buildings, fenfolk, mixed_forest
 region settlement hamlet_2 "Evilmund" at (500, 180): iron, street round forge_yard, 28 buildings, clanfolk, fen
 region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_square, 27 buildings, clanfolk, mixed_forest
+```
+
+### test_save_memory_again: failing lines
+```
+FAIL M2 ten saves (10 written, 4 of 4 files whole): the autosaves add 12.7 MB (at most 8), all together 32.8 (at most 40): interval +1.7, travel +1.8, rest +5.7, interval +9.3, travel +12.2, interval +12.3, rest +12.7, quick +32.7, quick +23.9, quick +32.8
+FAIL M5 planted: one save kept decoded by its reader and its memo is 38.6 MB, which M2 would not pass
+SAVE MEMORY: FAIL (4/6)
 ```
 
 ## Notes
