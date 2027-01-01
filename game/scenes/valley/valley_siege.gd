@@ -790,7 +790,7 @@ func near_lines() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % words("prompt")) if near_lines() and not _card_open() else ""
-	elif not _card_open() and asks.near(local_slot()):
+	if txt == "" and not _card_open() and asks.near(local_slot()):
 		txt = "[@interact] %s" % words("watch.prompt")
 	if command.near_climb():
 		txt = "[@interact] %s" % command.climb_prompt()
