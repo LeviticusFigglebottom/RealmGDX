@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 4 to come, 02:40 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 3 to come, 02:49 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_hold.new, MY_COPY_hold.old, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_hold.old, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -88,13 +88,14 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-10 pass, 7 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
+10 pass, 8 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_hold.new, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_COPY_baker.new | PASS | 139 | 4.7 | 1 |
 | MY_COPY_baker.old | PASS | 140 | 4.7 | 1 |
 | MY_COPY_dead.new | **red** | 246 | 5.1 | 1 |
+| MY_COPY_hold.new | **red** | 383 | 5.2 | 1 |
 | MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
 | test_fix_companions | **red** | 253 | 4.9 | 1 |
@@ -119,6 +120,19 @@ FAIL TD5 this part was reached (a script error ends a part without a word)  []
 FAIL TD6 this part was reached (a script error ends a part without a word)  []
 FAIL TD7 this part was reached (a script error ends a part without a word)  []
 FAIL TD8 this part was reached (a script error ends a part without a word)  []
+```
+
+MY_COPY_hold.new:
+```
+FAIL TD1 the key offers her a hand  []
+FAIL TD1 a hand, and she is up  []
+FAIL TD10 struck down unmet and in no book, they are dead  [["baker", false]]
+FAIL TD10 PLANTED: in no book they still lie there the day after, and nobody buries them  []
+FAIL TD10 a save made so is put right: they are entered, taken up and buried  []
+FAIL TD10 struck down, they are one of the town's people  [Goodwife Berta Lowe]
+FAIL TD10 dead, and the deed names them  [2]
+FAIL TD10 the morning has taken them up; there is a burial, and somebody goes to it  [[]]
+FAIL TD10 somebody has their post  [Goodwife Berta Lowe]
 ```
 
 test_fix_companions:
