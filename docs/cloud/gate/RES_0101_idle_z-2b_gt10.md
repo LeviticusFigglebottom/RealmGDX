@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 3 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 3 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **44 suites green, 3 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 1 name(s) not on the commit asked, not run.
 
@@ -23,6 +23,7 @@ test_stall_window: no such suite on this commit.
 **test_mouse_business MB7 (farewell by a click ends the talk) is red twice here,** and was green on f0f850e798, b5a531f561, b135b75da3 and 1653ab8980 today. It runs once on the named head 66d7fd8655, to say whether 2b did it.
 **test_mouse_business MB7 is not 2b's: the same row is red on the named head 66d7fd8655.** The test looks for a button "Farewell" in the talk it opens and finds none ("not there"); the four greens of today are on branches without PEOPLE's newest menu, so the word on the button, or the row, has changed with it. For PEOPLE or INTERFACE: does the talk of the first evening still have a way out by a click?
 test_leaving_early, the repeat: LE3 red again, LE6 green (so LE6 is the clock).
+test_town_services_gate runs a seed at a time: whole, it outgrew the memory after 25 minutes (31 rows green by then, one red: Evorias, seed 5, witness, 1 of 2 said so).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
