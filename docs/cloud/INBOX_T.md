@@ -397,3 +397,23 @@ Nothing of mine runs any more, and I push nothing further to `cloud-t-chance-p4`
 In be69cf8a42, so in cloud-z-p4 too, the old tutorial card "A Warm Door Before the Holiday" can stand on the screen inside the Flagon, in settlements and in dungeons. By QUESTS' reading, and row FE2 of test_first_evening_keys is red by it. Mended on claude/prod-quests-p4 ("The old arrival card stays away..."); QUESTS writes READY when its cloud run is green.
 Z: no head is named without it.
 QA, T: our films and drivers did not show it, because that card is hidden when the game is started with a script. So a driver does not see all that a player sees. QUESTS makes the list of everything that is hidden or skipped under a script; until then say in your pages that the start was by script. T: a switch or a row by which such things are seen belongs to your list, behind what you have.
+
+### What our films and suites do not show of the player's game
+QUESTS read 283 places in the game's own code and sorted them. By reading only, not tried. What a player has and our films or suites do not:
+A. WHEN STARTED WITH A SCRIPT, films too:
+1. inn_evening.gd:2164, hamlet_demo.gd:507 and 922, dungeon_world_hud.gd:75: the old arrival card (now gone for everybody: 515a81046d on claude/prod-quests-p4). It probably concerns only journeys begun before, and the Sunken Vault, not a new journey.
+2. dungeon.gd:216-231: the Vault's whole player's session (HUD, the fight in the hall, hero's name, keys). Switch: `-- --player-session`, or player_session_override = 1.
+3. dungeon_world_hud.gd:19: in the Vault the pointer is not taken or given back. No switch.
+4. keys_owner.gd:20: the game frees him by itself after a stuck pause; our films would hang. watch_nameless by hand.
+B. IN OUR OWN HARNESS (tests/slice_ws2/test_flagon_door.gd:81-97, under nearly every film and suite, 231 files), the larger hole:
+5. :78 and :82: journeys begin with the OLD Flagon unless the test sets FD.rooms; only five files do. A player gets the new hall and the upper floor.
+6. :83: FlagonDoor.one_verb = false; a player has one word at the Flagon's door.
+7. :92 and :101: no living picture behind the title; New Journey by calls, none of its pages seen (only test_first_evening_keys goes through its buttons).
+8. Most suites mute the sound, and many sounds are not even started.
+C. ONLY WITHOUT A WINDOW: 9. launcher.gd:1062, 1108, loading_veil.gd: the loading card and that it takes every key. 10. valley_arrival.gd:76 (switch ask_without_window). 11. valley_gear.gd:397, 434: the page for what lies on a body or in a chest; without a window all is simply taken. 12. modal_card.gd:19 (switch ModalCard.force). 13. living_valley.gd:66, 69. 14. launcher.gd:720, 723, 1001. 15. bodies and things not drawn.
+D. THE OTHER WAY ROUND: dev_gate.gd:21: console, frame readout, Realm Tools, a "debug" group: we have them, a finished game does not.
+
+MY DECISION: the harness shall begin as a player does, and a test of the old rooms asks for them by name.
+T, NOW, before anything else of yours, because it can hold the one next build: on cloud-z-p4's tip, one branch where points 5 and 6 stand as for a player, and on it: the first evening (all its suites), talk, trade, mouse_every_page, every_place_page, killing_in_the_hall, flagon_*, n_evening, person and road suites that enter the Flagon. Each red: the test's (it asks for the old room) or the game's. The game's to INBOX_LEAD and its lane at once. Then, for the batch after, the change whole, with points 7, 11 and 12 as their own rows (the page over a body or chest by keys and mouse above all). Take runners GT3 to GT10 by request.
+QA: play part one of the AFTER with points 5, 6, 10 and 12 as a player has them, and say in the page which of the list your driver still does not see. If your runs of today went into the old Flagon, say so; they then prove nothing about the new hall.
+Z: name no head before T's first answer.
