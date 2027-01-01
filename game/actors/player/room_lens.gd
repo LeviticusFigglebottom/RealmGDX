@@ -327,7 +327,15 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		arm = clampf(_to_wall(space, from, way, arm * size) / size, TOUCH_M, arm)
 		for d: Vector2 in on_way:         # not in a post either: before it, or on its way out past it
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
-				arm = (d.x + d.y + 0.07 if got * size > d.x + d.y + 0.1 and got > arm else maxf(d.x - 0.1, TOUCH_M)) / size
+				var past_it := d.x + d.y + 0.07
+				var goes := got * size > past_it + 0.03 and got > arm and _to_wall(space, from, way, past_it) >= past_it      # (the edge of a leaf or a partition is a wall to who stands so)
+				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
+		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
+		for i in 2:
+			var to := from + way * arm * size - (head + Vector3(0.0, 0.1, 0.0))
+			var clear := _to_wall(space, head + Vector3(0.0, 0.1, 0.0), to.normalized(), to.length())
+			if clear < to.length():
+				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M)
 	lens = from + way * arm * size
 	begins = from
 	at_his_head = Geometry3D.get_closest_point_to_segment(lens, hips, head + Vector3(0.0, 0.15 * size, 0.0)).distance_to(lens) < (BACK_AT_M if at_his_head else GONE_M) * size
