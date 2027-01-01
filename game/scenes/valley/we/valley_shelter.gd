@@ -482,21 +482,31 @@ static func _who(lv: Node, id: String, turn: int) -> Dictionary:
 	return list[_draw(lv, id, turn, 2) % list.size()] if not list.is_empty() else {}
 
 
-## A dry spot for somebody to stand: off the door and off the things of the place, so that he still gets to them.
+## A dry spot for somebody to stand: off the door and off the things of the place, so that he still gets to them. In a place with a room it is in
+## the room, closer to its things when it must be: nobody stands out under the eaves beside an open door.
+const SEAT_OFF_M: Array[float] = [1.3, 1.0, 0.7]
+
 static func _seat(pl: ValleyPlaces, id: String) -> Dictionary:
-	var things := pl.bodies.hooks_of(id)
 	var dry := dry_spots(pl.bodies, id)
+	var rooms := dry.filter(func(r: Dictionary) -> bool: return WeShelter.count(int(r["bits"])) >= WeShelter.ROOM_WALLS)
+	var things := pl.bodies.hooks_of(id).filter(func(h: Dictionary) -> bool: return String(h["kind"]) not in ["smoke", "steam", "inside"])
+	for off: float in SEAT_OFF_M:
+		for r: Dictionary in rooms:
+			if _free(r["pos"], things, off):
+				return _seated(pl, id, r)
 	for r: Dictionary in dry:
-		var p: Vector3 = r["pos"]
-		var free := true
-		for h: Dictionary in things:
-			if String(h["kind"]) not in ["smoke", "steam", "inside"] and (h["pos"] as Vector3).distance_to(p) < 1.3:
-				free = false
-				break
-		if free:
-			var out := _off_wall(int(r["bits"]))
-			return {"pos": p, "yaw": atan2(out.x, out.y) + pl.bodies.node_of(id).global_rotation.y}
+		if _free(r["pos"], things, SEAT_OFF_M[0]):
+			return _seated(pl, id, r)
 	return {}
+
+
+static func _free(p: Vector3, things: Array, off: float) -> bool:
+	return things.all(func(h: Dictionary) -> bool: return (h["pos"] as Vector3).distance_to(p) >= off)
+
+
+static func _seated(pl: ValleyPlaces, id: String, r: Dictionary) -> Dictionary:
+	var out := _off_wall(int(r["bits"]))
+	return {"pos": r["pos"], "yaw": atan2(out.x, out.y) + pl.bodies.node_of(id).global_rotation.y}
 
 
 ## The way (x, z) in which there are no walls: they look out at the weather.
