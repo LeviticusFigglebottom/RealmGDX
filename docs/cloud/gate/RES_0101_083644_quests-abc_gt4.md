@@ -2,6 +2,8 @@
 - branch: claude/prod-quests-p4; run on e871b9b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**test_free_goal on e871b9b6: 27 of 33, the six red rows are GL0, known and not yours:** who chooses the open world is taken for guided for his first 60 minutes (`ValleyHamlets.guided`, valley_hamlets.gd:344 to 349), so the villages' words and their point on the compass are silent. Mended in MQ's 6c2de967aa (green there, planted HO1), which is in claude/cloud-mq-p4c and not in e871b9b6, a3292b54da or cloud-z-p4.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_free_goal | - | RED (exit 6) | 345 | 6.4 | 0 | 2 | e871b9b6 |
