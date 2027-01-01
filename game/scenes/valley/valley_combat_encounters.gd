@@ -3972,7 +3972,8 @@ const OPEN_S := 6.0
 ## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
 func duelist_at() -> Dictionary:
 	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
-	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false))}
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)),
+		"here": not f.is_empty() and bool(f.get("alive", false)) and bool(f.get("present", true)) and String(f["state"]) != "parted"}
 
 
 func start_sparring_duel() -> Dictionary:

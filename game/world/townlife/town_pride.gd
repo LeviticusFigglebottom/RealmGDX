@@ -138,7 +138,7 @@ static func voices(town: Dictionary, near: Array) -> Array:
 	var out: Array = []
 	var args := {"town": town.get("name", "")}
 	for l: Dictionary in (of_town(town).get("say", []) as Array):
-		var x := {"t": TownModel.fill(String(l["t"]), args), "own": true}
+		var x := {"t": TownModel.fill(String(l["t"]), args), "own": true, "known": String(of_town(town).get("ours", of_town(town).get("known", "")))}
 		if l.has("who"):
 			x["who"] = (l["who"] as Array) + (["youth"] if (l["who"] as Array).has("adult") else [])
 		out.append(x)

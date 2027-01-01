@@ -19,6 +19,7 @@ extends RefCounted
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
 const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -998,7 +999,7 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
 	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
 	if not other.is_empty():
-		menu.insert(at + 2, {"id": other["id"], "label": other["text"]})
+		menu.insert(at + 2, {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
 	out["menu"] = menu
 	return out
 

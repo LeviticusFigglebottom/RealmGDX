@@ -153,6 +153,17 @@ func _said(giver: String, how: String, t: String) -> String:
 	return w.replace("{first}", words[maxi(0, words.size() - 2)] if not words.is_empty() else "").replace("{offer}", t)
 
 
+## The work as its giver speaks of it in a talk: `first` what it is about, `reply` what he may ask then, `ask` the work itself. A deputy
+## says first whose list it is.
+func asked_aloud(giver: String, quest_id: String) -> Dictionary:
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	var whose := _said(String(r["giver"]), away(String(r["giver"])), "").strip_edges()
+	var out := {"first": (whose.trim_prefix("\"").trim_suffix("\"") + " " + String(r.get("first", ""))).strip_edges(), "ask": String(r["offer"])}
+	if r.has("reply"):                   # (a pack's row may leave both out: the common words stand for them)
+		out["reply"] = String(r["reply"])
+	return out
+
+
 ## Whether `giver` (a cast key) has work of their own to give, now or ever.
 func is_giver(giver: String) -> bool:
 	return not _giver_rows(giver).is_empty()
@@ -245,8 +256,8 @@ func quest_of(r: Dictionary) -> Dictionary:
 	return {
 		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
 		"situation_kind": QUEST_KIND, "settlement_id": _settlement_of(r), "template_id": String(r["id"]),
-		"surfaces": {"title": String(r.get("title", r["id"])), "notice": offer,
-			"objective": objective, "journal_full": offer if offer != "" else objective},
+		"surfaces": {"title": named(String(r.get("title", r["id"]))), "notice": named(offer),      # the card tells it the moment it is taken
+			"objective": named(objective), "journal_full": named(offer if offer != "" else objective)},
 		"clock": {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))) if not r.has("until") else maxi(0, int(r["until"]) - _tick() / TICKS_PER_DAY), "stage": "simmer", "clock_kind": "standard"},
 		"goal": {"good": String(goal.get("good", "")), "count": maxi(0, int(goal.get("count", 0)))},
 	}

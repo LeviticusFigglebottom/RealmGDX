@@ -126,6 +126,8 @@ func _meet(key: String) -> String:
 					await D.frames(4)
 				if _talk().is_open() and _talk()._resident_key(_talk().talking) == key:
 					return " | ".join(PackedStringArray((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))))
+				print("  the key by %s: open %s, with '%s', said %s" % [key, _talk().is_open(), _talk().talking_key, str(_talk().last_response.get("lines", [])).left(200)])
+				print("  target %s; modal %s; manual %s; person %d; reach %s; not now %s" % [str(v.last_interact_target).left(160), v._is_any_modal_open(), v.hud.prompt_is_manual(), _talk()._person_for(_talk()._candidates().filter(func(c: Dictionary) -> bool: return String(c["key"]) == key)[0]) if _talk()._candidates().any(func(c: Dictionary) -> bool: return String(c["key"]) == key) else -1, _talk().reaches(key, v.player_actor.global_position), _talk()._not_now()])
 				await _bye()
 				await D.frames(20)
 		if _h % 4 == 0:
@@ -192,7 +194,10 @@ func _work() -> void:
 	for g: String in GIVERS:
 		var first: Dictionary = book._giver_rows(g)[0]
 		var said := await _meet(book.stands_for(g))
-		var asked := said.contains(String(first["offer"]).substr(0, 40)) and _ids().has("hook:accept")
+		var opened := said.contains(String(first["first"])) and _ids().has("hook:ask")
+		await _press("hook:ask")                 # (what it is about, then on asking the work itself: the talk's menu of 31 Dec)
+		said = _talk().panel.speech_text()
+		var asked := opened and said.contains(String(first["offer"]).trim_prefix("\"").substr(0, 40)) and _ids().has("hook:accept")
 		var took := await _press("hook:accept")
 		var e := _entry(String(first["id"]))
 		_gate("GV2-" + g, asked and took and String(e.get("status", "")) == "active" and String(e.get("giver_name", "")) != "", "%s asks for '%s'; taken, it is in the journal under their name" % [e.get("giver_name", g), first["title"]],
