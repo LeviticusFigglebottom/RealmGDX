@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2027-01-01 11:00 UTC: new CT session started** (the lead's letter of 11:00: SLOPES' brown shed, then a table of every outbuilding of the open country, the worst ten first). **If another CT session still runs, write it here.** Branch `claude/cloud-ct-sheds`, on `cloud-sk-after` 662c16fbd1. Z's letter of 10:38 names no red row for CT.
+
 <!-- ct-0101 -->
 ## 1 January, 06:30 UTC, handoff: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
 
