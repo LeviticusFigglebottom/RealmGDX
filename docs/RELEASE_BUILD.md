@@ -98,7 +98,7 @@ Not claimed: GAME_PLAN M4's 2 × 2 km with 3-5 hamlets (Q11, §0.3 item 5) stays
 
 ## 1. Quick Play (`F5`) & CLI Launch
 
-`game/project.godot` sets `run/main_scene="res://scenes/launcher.tscn"` (`RealmLauncher`), which boots straight into the unified `MainMenu` with access to **Living Valley**, **Hamlet**, **Sunken Flagon Inn**, **Sunken Vault Dungeon**, Co-op Lobby, World Codex, Settings, and Credits.
+`game/project.godot` sets `run/main_scene="res://scenes/first_page.tscn"`, a light page with the game's name that is seen at once and reads `res://scenes/launcher.tscn` (`RealmLauncher`) on a worker; the launcher boots straight into the unified `MainMenu` with access to **Living Valley**, **Hamlet**, **Sunken Flagon Inn**, **Sunken Vault Dungeon**, Co-op Lobby, World Codex, Settings, and Credits.
 
 - **Godot Editor:** Open `game/project.godot` in Godot 4.8 (Forward+) and press **`F5`**.
 - **Direct CLI launch:**
