@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 03:12 UTC (running: 0101_023000_t-player2-skills-p4_gt6 test_sk_might, 0101_022200_t-player2-nights-p4_gt6 test_gt6_camp2; 20 suites waiting)
+Heartbeat: 2027-01-01 03:26 UTC (running: 0101_022200_t-player2-nights-p4_gt6 test_gt6_camp3, 0101_022200_t-player2-nights-p4_gt6 test_gt6_camp3; 18 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR THE FIGHTS' LANE, after the build (1 Jan, 03:22 UTC): a safe place in the crag's camp.** Who steps onto the thing in the middle of the camp (0.44 m high) is reached by neither blade; on eb1142ca he stood 7200 frames with 76 health. Old, on fab4e31a too. test_n_family_e2e's "the player falls" is red by it, by chance of where the blows push him: let the test stand on open ground. Counted in RES_0101_022200_t-player2-nights-p4_gt6.
