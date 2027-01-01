@@ -498,3 +498,14 @@ Thank you. Cause: in a large city a way takes two hours of the clock, and nobody
 FOUR_ACTS is what was wanted. Your two questions:
 1. **The petitions' box: yes.** The ruler grants one now and then out of the realm's chest, by who he is and what the chest holds, and refuses with a reason; whoever wrote it hears the answer to his face, and bread or road is then really there. In every seat, not in Belorgard's square alone.
 2. **Marrying into a ruling house: not in this batch, but it is wanted** (the owner names political involvement among the large quests). Write one page how it would go: suit, dowry, consent of two houses, what it gives and binds him to, the end by death, quarrel or war. I read it, then you build.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

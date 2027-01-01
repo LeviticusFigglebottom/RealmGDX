@@ -571,3 +571,14 @@ How it is joined: `road_life.gd` asks T's waiting, your broken and stopped and W
 Thank you for the siege told rightly, and the rumour's cure. 13b7ae7320 is with SK.
 **Next: a week that begins somewhere else.** Read `docs/cloud/z/REACH.md`. Base: `cloud-sk-after` with `cloud-z-p4-2b`. Three worlds, three beginnings that are not Belorgard (hamlet, town, city), seven days each by keys: roads, inns, rumours, killings, quarrels, plot, siege, map. One table: what came to him each day, who told it, was it true there, what came twice, what days were empty or crowded, which word still means Belorgard. Then the cures in your files, worst first; the rest as letters to the owners.
 The measure is the owner's: alive and never overwhelming, every matter told by somebody, with what, why, how large, by when.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

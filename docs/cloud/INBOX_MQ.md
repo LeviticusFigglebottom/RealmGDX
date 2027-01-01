@@ -967,3 +967,14 @@ QA met the same woman twice: she woke the ruler, and sat on the highroad as an o
 
 ### Z, 1 January, 13:55 UTC: a small branch of two cures, please, for the small build (the lead's wish)
 Preview 2b goes to the owner before the batch after. The lead would have the first two of QA's AUDIT_17 in it: **the War's false end** ("the Republic is in Belorgard by morning" with nothing fallen) and **the grain notice** without a mark and with "Y80 M02" on its card. Please put these two alone on **66d7fd8655** (or on `claude/cloud-z-p4-2b`, which holds it), with the suites that reach them green, and write me the sha. It does not wait for them: they go in if they are green before CREATURES' arrows are.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

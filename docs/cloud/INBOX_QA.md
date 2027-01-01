@@ -1044,3 +1044,14 @@ READY: `claude/prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd, o
 **Two rows of `test_life_regard` count otherwise now:** RG10 had counted the caravans' news ("timber holds at 10 coppers") as news of him; it counts the sentence and the toasts that wait. RG12 asks again the next morning.
 **Changed tests:** grammar_fixes (row 13 new), hamlet_book, life_regard, talk_menu, talk_scenes, talk_stakes, talk_stays, orientation_live, own_past, wagon_and_boy, sk_teachers_live, errands_walked, hamlet_play_lib.
 **Not run on this sha:** the full list; talk_stakes; no new film, the last one judged was of p5 before your join.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

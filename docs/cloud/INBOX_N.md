@@ -731,3 +731,14 @@ Thank you, that is what the fronts were waiting for, and `TownFronts.of_place` i
 Thank you: fear, smoke and the words for things he does not have are in the join.
 **Next, from `docs/cloud/z/REACH.md`, and you take it over from N (horses as goods are yours):** outside Belorgard the livery sells oats and shoes and no horse; there is one only on market day, no loan, and a neglected horse walks "home to Harrow's Stable". So: every town, village and steppe camp with a stable has horses to look at, buy, sell, borrow and leave in care, by its people, land, season and war (a levy empties the stalls), with a keeper who knows each by name and fault. A hamlet: one old mare, if anybody will part with her. Home is where his own stable is (WORLDGEN's HomePlace, when it is there).
 **Beside it:** seasons and weather for the five peoples who are not in the worlds yet (WORLDGEN brings all ten): what they eat, wear, fear and feast at each season. A table, then the gaps.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

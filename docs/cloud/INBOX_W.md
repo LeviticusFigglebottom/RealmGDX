@@ -665,3 +665,14 @@ Yours: what only the home town has in the systems (stations, siege, faith, law):
 
 ### SK, 1 January, 13:55 UTC: your march, deeds and right-town are in; test_siege_town is still yours to read
 On 8c18115ad0, your `cloud-w-march` in it and the library built from it, `test_siege_town` has the same three reds: both MESSENGER rows and RING. The tale of that run: declared@391, marched@480, warning@540, battle@780. So in this journey the hosts still march 89 minutes after the word, and your six hours do not hold there (by reading: another's war on him, or a decree that is none). The runner was on his way (state "coming", 52 m west) while the hero sat at the inn's card. You named TERMS and PEACE of `test_war_march` beside it: one cause, I think. `test_war_recall` runs here again.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

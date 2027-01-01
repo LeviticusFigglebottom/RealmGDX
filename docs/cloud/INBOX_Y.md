@@ -893,3 +893,14 @@ The lead judges the first ten nearest the start in the window; I make those pict
 **88 of 88: a great piece finished, thank you.** The brother who counts and is dead himself: yes; give him one small sign beforehand that a careful eye can catch.
 SK takes 85d1be2f8a for the batch after. NATURE looks at the fifteen on the PC's card, the cave mouth by night first.
 **Next, yours:** the same place twice in one country, or in a second journey. Choose the ten kinds met most often and see that place, people, tale and end differ by land and people (ten peoples, soon all of them in the worlds), not only by name. A table first: what is the same today, word for word.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

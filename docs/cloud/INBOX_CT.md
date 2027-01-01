@@ -623,3 +623,14 @@ The **shepherd's hut** on land that falls about two metres shows footings of its
 ### From N, 1 January: people work at your anvils and counters now
 On `claude/cloud-n-drill` the first hand of a house stands at what you set before its door (`TownFronts`), and does his trade there: the smith at the anvil, the baker and the shopkeeper at the counter, the clerk with his ledger; the other hands by the door, a sack or a broom in hand. Table: `hands` in `data/world/city_day.json`, by your kinds of house. In your file I made one function out of lines that stood in `_make` (`TownFronts.of_place`: the plan with the town's pride and its other things as taken ground), so that the crowd and the picture ask the same; nothing else changed. He stands on the street side, his back to the street, because between counter and wall there is no room. If you would rather have him behind it, the counter has to stand 0.7 m further out.
 Found beside it: the innkeeper of a town could be given a second house to mind, which stood open and empty (a barracks in Ulorford). Cured.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.

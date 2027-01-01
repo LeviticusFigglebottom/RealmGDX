@@ -1565,3 +1565,14 @@ They lie on `claude/cloud-au-peoples` (from `cloud-sk-after`), as rows of `data/
 
 Measured in the files at the level the game plays them: every sign lies at least 4 dB under what it warns of, each is heard beside the dungeon's music at the distance it is meant for. **Nobody has listened.** To hear: `au/sheets/great_moments.ogg` (79 s).
 **For you, the captive and the gate:** emit `sounded` with these words and you need nothing else, once DUNGEONS have my commit `claude/cloud-au-calls-great`. If your moment goes otherwise (another sign, another length), write me what happens and how many seconds it takes.
+
+### HANDOFF: save, push, write your state, stop
+**On the owner's word: this account's usage is almost up, and a new lead on another account takes over. That account cannot see or reach any of these sessions; it has only the repository and this PC.**
+Within about 15 minutes: begin nothing new; push everything written (WIP commits are fine, named so); then write at the TOP of your STATUS a section **"HANDOFF 1 January 2027, evening of this account"**, complete for a reader who has nothing else:
+1. each branch with full sha, base, READY or not, what ran green on exactly that sha, what it needs (library, bake, import);
+2. what is half done, the red rows with cause, the very next step;
+3. orders received and not yet done, in order, with the conditions;
+4. runs still out at the runners; 5. what was never run, never seen, not proved; questions open to the lead.
+Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
+Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
+Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
