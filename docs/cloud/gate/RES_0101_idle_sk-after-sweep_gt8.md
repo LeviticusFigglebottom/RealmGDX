@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 9 to come, 21:23 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 9 to come, 21:24 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | test_n_band_e2e | PASS | 0 | 386 | 0 | 1 |
 | test_n_healer_e2e | PASS | 0 | 174 | 0 | 0 |
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
+| test_n_horse_market_e2e | PASS | 0 | 313 | 0 | 1 |
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_n_share_e2e | PASS | 0 | 498 | 0 | 1 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 173 | 180 | 0 |
@@ -171,6 +172,11 @@ test_n_healer_e2e: 5 passed, 0 failed
 **test_n_horse_e2e** (rc=0, 376 s)
 ```
 test_n_horse_e2e: 13 passed, 0 failed
+```
+
+**test_n_horse_market_e2e** (rc=0, 313 s)
+```
+N_HORSE_MARKET_E2E_SUMMARY: passed=5 failed=0
 ```
 
 **test_n_orders_e2e** (rc=0, 299 s)
