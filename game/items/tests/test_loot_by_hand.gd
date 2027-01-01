@@ -7,6 +7,8 @@ extends SceneTree
 ##   LB4  the same by keys alone: Enter takes one, Esc closes, the arrows reach "Take all"
 ##   LB5  after it the pointer belongs to the look again
 ##   LB7  what is framed when the page opens is what the sheet tells of, and everything there has its name in words
+##   LB8  his own chest in the smallest window, letters 1.0 and 1.75: one button turns from the chest to his pack and back; a thing put in
+##        lies there and is taken out again, by mouse; on a wide screen both lists stand beside each other and there is no such button
 ##   LB6  planted: as it is without a screen, everything is taken at once and there is no page
 ##   godot --path game --script res://items/tests/test_loot_by_hand.gd
 
@@ -124,6 +126,41 @@ func _go() -> void:
 		await h.settle(8)
 		h.ok(_page() == null and b.empty() and _carried() == had + lay and v.session.purse.coin(0) >= coin, "LB3 %s: all taken, the page is gone (%d things, %d coppers)" % [tag, _carried() - had, v.session.purse.coin(0) - coin])
 		h.ok(MouseCaptureOwner.of(v, 0).desired_mode() == Input.MOUSE_MODE_CAPTURED, "LB5 %s: the pointer belongs to the look again" % tag)
+	var small := Vector2i(AccessibilityLive.smallest_canvas(1.75))
+	for row: Array in [[1.0, Vector2i(1600, 900)], [1.0, small], [1.75, small]]:
+		await h.set_row(row[0], row[1])
+		var c := vg.open_chest(v.session.active_settlement_id)
+		await h.settle(10)
+		var tag := "%.2f %s" % [row[0], row[1]]
+		var turn := c.find_child("OtherList", true, false) as Button
+		if row[1] != small:
+			h.ok(turn == null and c._mine.is_visible_in_tree() and c._theirs.is_visible_in_tree(), "LB8 %s: both lists, no button to turn" % tag)
+			c.close()
+			await h.settle(6)
+			continue
+		if not h.ok(turn != null and not c._mine.is_visible_in_tree() and await Mouse.click(h.vp, turn) == "", "LB8 %s: the button turns to his pack" % tag):
+			c.close()
+			await h.settle(6)
+			continue
+		await h.settle(8)
+		await _shot("loot_chest_%d" % roundi(float(row[0]) * 100.0))
+		var spare: Array = c._socks.keys().filter(func(k: String) -> bool: return k.begins_with("mine:") and not c._socks[k].worn)
+		var put: ItemSocket = c._socks[spare[0]]
+		(put.get_parent().get_parent().get_parent() as ScrollContainer).ensure_control_visible(put)
+		await h.settle(3)
+		var what := GearCatalog.title(put.item)
+		h.ok(c._mine.is_visible_in_tree() and await Mouse.click(h.vp, put) == "", "LB8 %s: the pointer gets hold of a thing of his (%s)" % [tag, what])
+		await h.settle(8)
+		var back := await Mouse.click(h.vp, c.find_child("OtherList", true, false) as Button)
+		await h.settle(8)
+		print("  back \"%s\", chest seen %s, in it %s, said \"%s\"" % [back, c._theirs.is_visible_in_tree(), c.body.items.map(func(i: ItemModel) -> String: return GearCatalog.title(i)), c._line.text])
+		h.ok(back == "" and c._theirs.is_visible_in_tree() and c.body.items.size() == 1 and GearCatalog.title(c.body.items[0]) == what, "LB8 %s: it lies in the chest" % tag)
+		await Mouse.click(h.vp, c._socks["their:0"] as Control)
+		await h.settle(8)
+		h.ok(c.body.items.is_empty(), "LB8 %s: and comes out again" % tag)
+		await Mouse.click(h.vp, c.win.close_button)
+		await h.settle(6)
+	await h.set_row(1.0, Vector2i(1600, 900))
 	ValleyGear.page_always = false
 	if DisplayServer.get_name() == "headless":
 		vg.search_body(BODY.merged({"id": "loot_p", "foe_no": 51}))

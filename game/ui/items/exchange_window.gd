@@ -40,8 +40,6 @@ static var planted_passing_chooses := false
 var _focus := ""
 var _socks := {}
 var text_scale := 1.0
-## How a body's things are named: &"list" (a line for each, as in the trade window) | &"under" (the name below the picture).
-static var names := &"list"
 
 
 static func open_body(parent: Node, p_session: ValleySession, p_slot: int, b: LootBody, scale := 1.0) -> ExchangeWindow:
@@ -181,7 +179,7 @@ func _fit_lists() -> void:
 		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		wells[i].custom_minimum_size.x = room * 0.5 if few else 330.0
 		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		g.columns = 1 if _listed() or their_things().is_empty() and i == 0 else maxi(1, int((wells[i].custom_minimum_size.x - 30.0) / 106.0))
+		g.columns = 1
 	if few and body.away_id != "" and _acts.get_node_or_null(^"OtherList") == null:
 		var b := Button.new()
 		b.name = "OtherList"
@@ -318,23 +316,16 @@ func _take_purse() -> void:
 	_say(GearCatalog.word("take_money") % VoiceWords.money(got))
 
 
-func _listed() -> bool:
-	return shop == null and names == &"list"
-
-
 func _name_it(k: ItemSocket, words: String, weight: String) -> void:
 	if k is TradeRow:
 		k.words = words
 		k.weight = weight
 		k.left = 1 if k.place == "money" else k.count
 		k.tooltip_text = ""
-	elif shop == null:
-		var l := (k.get_parent() as Control).get_node(^"Name") as Label
-		l.text = words
 
 
 func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
-	var k: ItemSocket = TradeRow.new(key, text_scale) if _listed() else ItemSocket.new(key, 58.0)
+	var k: ItemSocket = TradeRow.new(key, text_scale) if shop == null else ItemSocket.new(key, 58.0)
 	if it != null:
 		k.show_item(it)
 		k.chosen = it == _pick
@@ -352,19 +343,7 @@ func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
 			act())
 	k.accepts = func(data: Dictionary) -> bool: return String(data["from"]).begins_with("mine") != key.begins_with("mine")
 	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void: _heap_given(Vector2.ZERO, data))
-	if shop != null or _listed():
-		g.add_child(k)
-		return k
-	var v := VBoxContainer.new()
-	v.add_child(k)
-	var l := Label.new()
-	l.name = "Name"
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 100.0
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(l)
-	g.add_child(v)
+	g.add_child(k)
 	return k
 
 
@@ -466,7 +445,10 @@ func _draw_card() -> void:
 		_card.remove_child(c)
 		c.queue_free()
 	if _at_purse():
-		_card.add_child(Page.line((_socks["money"] as Control).tooltip_text if not _listed() else String(_socks["money"].words), "TitleLabel"))
+		_card.add_child(Page.line(String((_socks["money"] as TradeRow).words), "TitleLabel"))
+		_card.add_child(Page.line(ScreenWords.w("items.exchange_window.loose_coin" if body.in_chest or body.away_id != "" else "items.exchange_window.the_purse"), "SubtitleLabel"))
+		_card.add_child(HSeparator.new())
+		_card.add_child(Page.line(ScreenWords.w("items.exchange_window.with_yours", {"money": VoiceWords.money(session.purse.coin(slot) + body.coin_cp)})))
 		return
 	if _pick == null:
 		_card.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.look_at_a_thing_to_read_its"), "SubtitleLabel")))
