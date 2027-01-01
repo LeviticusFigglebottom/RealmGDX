@@ -379,7 +379,15 @@ func _walk_in(slot: int, b: DungeonBestiary, foes: Array) -> void:
 					waiting = true
 				if b.sim_time - float(woke[r.id]) > float(need[r.id]):
 					late.append(r.id)
-					print("    late: %s (%s) %.1f m off, awake %s, state %s" % [r.id, r.species, b.cell_to_world(Vector3(r.cell)).distance_to(a.global_position), r.awake, (r.ai as MonsterAI).state])
+					var due := float(woke[r.id]) + float(need[r.id])
+					print("    late: %s (%s) %.1f m off, awake %s, state %s, due after %.1f s; who has the turn: %s" % [r.id, r.species, b.cell_to_world(Vector3(r.cell)).distance_to(a.global_position), r.awake, (r.ai as MonsterAI).state, float(need[r.id]),
+						str(foes.filter(func(o: Dictionary) -> bool: return o.id != r.id and bool(o.awake)).map(func(o: Dictionary) -> String: return "%s %.1f m %s" % [o.id, b.cell_to_world(Vector3(o.cell)).distance_to(a.global_position), (o.ai as MonsterAI).state]))])
+					# does he come at all? (he stands still for it, and is watched twenty seconds more)
+					Input.action_release(HOLD)
+					while not _begun(r) and bool(r.awake) and b.sim_time - due < 20.0:
+						_heal()
+						await physics_frame
+					print("    ... %s %s" % [r.id, "struck %.1f s after that" % (b.sim_time - due) if _begun(r) else "NEVER STRUCK in 20 s more, awake %s, %.1f m off" % [r.awake, b.cell_to_world(Vector3(r.cell)).distance_to(a.global_position)]])
 					_reset(r, Vector3(r.home), true)
 				continue
 			var d := Vector3(r.cell).distance_to(me)
