@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 13 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 12 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **42 pass, 12 red, 13 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 42
+- **42 pass, 13 red, 12 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 42
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -73,6 +73,7 @@
 | test_wave8_valley_encounters_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 185 | 5.6 | 0 |
 | test_wave7_valley_stations_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 146 | 5.0 | 0 |
 | test_war_preset_old_gt9 (waits_three_times_as_long) | 070e4a28 | **FAIL** rc=1 | 777 | 5.2 | 0 |
+| test_war_preset_old_gt9u (what_eats_the_frame_20_s_later) | 070e4a28 | **FAIL** rc=3 | 464 | 4.9 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -206,4 +207,61 @@ FAIL [OLD] ENVOY: their envoy walks up to the ruler, and the interact key opens 
 PASS [OLD] the war is told once with its age and its battles, and no battle is told as news  ([{ "t": 52122600, "slot": 0, "kind": "war_old", "text": "The war of the Duchy of Toruford with the Duchy of Rosarfell is 256 days old: 8 battles won, 0 lost. Our host in the field is 44 men strong, theirs 0." }] | [])
 FAIL [OLD] the terms it has earned are on a card  ( ["chest_put_money", "chest_take_money", "chest_back"])
 FAIL [OLD] a click ends the war at the price the count gives  ( treasury 1666 -> 1666)
+```
+
+**test_war_preset_old_gt9u (what_eats_the_frame_20_s_later)** @ 070e4a28 (rc=3, 464 s)
+```
+... last lines:
+GT9 0.9 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.9 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 0.3 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 0.2 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/ValleyFamily (res://scenes/valley/n/valley_family.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyMounts (res://scenes/valley/valley_mounts.gd)
+GT9 0.1 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlaceBodies (res://world/pois/bodies/poi_body_stand.gd)
+GT9 0.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/FlagonDoor (res://scenes/valley/flagon_door.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/TaskCard (res://ui/hud/task_card.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/PerfTelemetryHud (res://polish/perf_telemetry_hud.gd)
+GT9 timed 146 functions
+```
+
+test_war_preset_old_gt9u (what_eats_the_frame_20_s_later) @ 070e4a28, lines asked for:
+```
+GT9 terms 0 s: terms at (-34.2644, 2.189863, 24.63168), 71.2 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 10 s: terms at (-30.45337, 2.37738, 25.23547), 67.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 6 frames and 19 physics ticks in 10.17 s; monitors process 4.862 physics 0.006 nav 0.000 nodes 7967
+GT9 6 frames and 21 physics ticks in 10.00 s; monitors process 4.753 physics 0.004 nav 0.000 nodes 7986
+GT9 11.2 ms _process /root/RealmLauncher/WorldHost/LivingValley (res://scenes/valley/living_valley.gd)
+GT9 3.9 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyHUD (res://scenes/valley/valley_hud.gd)
+GT9 1.3 ms _process mLauncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/RegionPager (res://world/region/region_pager.gd)
+GT9 1.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 0.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.6 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 0.2 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/ValleyFamily (res://scenes/valley/n/valley_family.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyMounts (res://scenes/valley/valley_mounts.gd)
+GT9 0.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/FlagonDoor (res://scenes/valley/flagon_door.gd)
+GT9 0.1 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlaceBodies (res://world/pois/bodies/poi_body_stand.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/TaskCard (res://ui/hud/task_card.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/PerfTelemetryHud (res://polish/perf_telemetry_hud.gd)
+GT9 timed 146 functions
+GT9 6 frames and 20 physics ticks in 10.65 s; monitors process 6.079 physics 0.004 nav 0.000 nodes 8005
+GT9 6 frames and 17 physics ticks in 4.20 s; monitors process 4.014 physics 0.003 nav 0.000 nodes 8030
+GT9 10.3 ms _process /root/RealmLauncher/WorldHost/LivingValley (res://scenes/valley/living_valley.gd)
+GT9 2.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyHUD (res://scenes/valley/valley_hud.gd)
+GT9 2.1 ms _process mLauncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/RegionPager (res://world/region/region_pager.gd)
+GT9 0.9 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.9 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 0.3 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 0.2 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/ValleyFamily (res://scenes/valley/n/valley_family.gd)
+GT9 0.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyMounts (res://scenes/valley/valley_mounts.gd)
+GT9 0.1 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlaceBodies (res://world/pois/bodies/poi_body_stand.gd)
+GT9 0.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/FlagonDoor (res://scenes/valley/flagon_door.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/TaskCard (res://ui/hud/task_card.gd)
+GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/PerfTelemetryHud (res://polish/perf_telemetry_hud.gd)
+GT9 timed 146 functions
 ```
