@@ -133,7 +133,9 @@ func _put_off(key: String, who: String) -> void:
 				return
 			var news: bool = (ValleyTalk.of(v)._service() as DialogueService).has_news(ValleyTalk.of(v)._player_person(), ValleyTalk.of(v).talking)
 			if news:
-				after_scene = [who, id, await _there_is_a_question(who)]
+				var ids := func() -> Array: return (ValleyTalk.of(v).last_response.get("page", []) as Array).map(func(m: Dictionary) -> String: return String(m.id))
+				var opens := [String(ValleyTalk.of(v).last_response.get("scene", "")), ids.call(), _said()]
+				after_scene = [who, id, await _there_is_a_question(who), opens, ids.call(), (_last.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.id))]
 			print("after the scene of %s (%s): news %s, the question %s" % [who, id, news, after_scene])
 			return
 
@@ -222,7 +224,7 @@ func _go() -> void:
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])
 	u.check(asks[0] >= 2 and asks[1] == asks[0], "FR04 while there is news the question stands there, with two at least", asks)
-	u.check(after_scene.size() == 3 and after_scene[2], "FR04 whoever has a matter of their own can be asked as soon as he has put it off", after_scene)
+	u.check(after_scene.size() == 6 and after_scene[2], "FR04 whoever has a matter of their own can be asked as soon as he has put it off", after_scene)
 	u.check(asked != "", "FR03 asked for news, a person tells it by name", met)
 	# ---- the save
 	var before := TownFates.of(v.session)
