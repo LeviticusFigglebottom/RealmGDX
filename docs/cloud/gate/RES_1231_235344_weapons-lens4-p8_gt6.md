@@ -1,6 +1,6 @@
-# Result 1231_235344_weapons-lens4-p8_gt6 (part, 3 to come, by GT6)
+# Result 1231_235344_weapons-lens4-p8_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ eb8c436b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade, 23:54 UTC. **What is not named here is free.**
 
@@ -16,6 +16,7 @@ Red:
 | test_room_lens_places [--fixed-fps 60] | eb8c436b | **FAIL** rc=5 | 365 | 5.3 | 0 |
 | test_room_lens | eb8c436b | **FAIL** rc=2 | 219 | 3.6 | 0 |
 | test_whole_or_gone | eb8c436b | pass | 169 | 3.6 | 0 |
+| test_tight_camera | eb8c436b | **FAIL** rc=2 | 100 | 3.5 | 0 |
 | test_wall_camera | eb8c436b | pass | 50 | 3.6 | 0 |
 
 **test_room_lens_places [--fixed-fps 60]** @ eb8c436b (rc=5, 365 s)
@@ -32,4 +33,11 @@ Red:
   [FAIL] RL2 :: a small house, a host without one: in the middle of the picture in 191 of 1522 ticks looks round at the corner by the post after 0.57 s arm 1.96 raised 0.00 side 0.62 narrow 0.6; looks round at the end wall after 1.43 s arm 0.74 raised 0.00 side 0.65 narrow 0.0; looks round at the other corner after 1.40 s arm 0.68 raised 0.00 side -0.32 narrow 0.0; looks round at the other corner after 3.35 s arm 1.05 raised 1.00 side -0.80 narrow 0.0; looks round at the other corner after 4.02 s arm 0.92 raised 1.00 side 0.47 narrow 0.0; 
   [FAIL] RL2 :: a small house, a host with its own view: in the middle of the picture in 198 of 1522 ticks looks round at the corner by the post after 0.55 s arm 2.10 raised 0.00 side 0.68 narrow 0.5; looks round at the corner by the post after 4.10 s arm 0.85 raised 0.70 side -0.05 narrow 0.0; looks round at the other corner after 1.30 s arm 0.65 raised 0.00 side 0.20 narrow 0.0; looks round at the other corner after 3.23 s arm 1.02 raised 1.00 side -0.80 narrow 0.0; looks round at the other corner after 3.90 s arm 0.92 raised 1.00 side -0.05 narrow 0.0; 
 ROOM LENS: 24 checks, 2 failed
+```
+
+**test_tight_camera** @ eb8c436b (rc=2, 100 s)
+```
+  [FAIL] TC1 :: 1.5 m shaft, open, his face: nearest drawn head 0.49 m (yaw 45 pitch 0.3 arm 0.58 his own view 0.00), not drawn in 0 of 24 looks
+  [FAIL] TC1 :: 1.5 m shaft, indoors, his face: nearest drawn head 0.49 m (yaw 0 pitch -0.3 arm 0.59 his own view 0.00), not drawn in 0 of 24 looks
+TIGHT CAMERA: 37 checks, 2 failed
 ```
