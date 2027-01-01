@@ -694,8 +694,8 @@
    "The third terrace was for the voices that were still learning.",
    "Nobody was ever meant to live on the last terrace."
   ],
-  "moment": "In the still pool the temple shows as it was: every lamp lit, every stall full. They are all singing, and they are all looking up at you.",
-  "way_out_prompt": "[@interact] Let the rising water carry you up the nave",
-  "shortcut": "A stone float hangs here on a chain at the edge of the pool, high and dry. When the nave below fills again it will rise to this ledge."
+  "moment": "The pool in the middle of the hall is black and still.",
+  "way_out_prompt": "[@interact] Ride the cage up to the portico",
+  "shortcut": "An iron cage stands here at the edge of the pool, and its shaft goes down to the altar. It will not move from this end."
  }
 }

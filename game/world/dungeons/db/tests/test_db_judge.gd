@@ -10,6 +10,8 @@ extends SceneTree
 ##   J3 no two kinds are more alike in play than SiteJudge.ALIKE_MAX (shape, dwellers, hazards, puzzles, boss, moment,
 ##      choice, way out; names never count)
 ##   J4 the pacing's way_out beat is the boss room in every plan (SitePacing reads the judge's shortcut)
+##   J5 no line tells of what does not stand there: each plan's moment line names a piece its room really has, or is a smell or a
+##      feel of its lord; the kind's promise (what is to happen there) is told nowhere. F6 planted: without the piece it is not said
 ## Planted faults: F1 a kind whose judge row has no way out fails J1 (NO_WAY_OUT) on every seed; F2 a plan whose way out
 ## is the long S one-way door fails WAY_OUT_LONG; F3 a kind whose boss has no ending fails NO_CHOICE; F4 a copy of a
 ## kind with every room renamed is flagged alike (score 1), F4b and still when only its boss, moment, choice and way out
@@ -42,6 +44,24 @@ static func plan_of(kind: String, size: String, tier: int, s: int, TH: Dictionar
 	if size != "":
 		rec["size"] = size
 	return SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}), SiteDungeonPlanner.rules(), TH if not TH.is_empty() else SiteDungeonPlanner.theme_kinds())
+
+
+static func line_of(p: Dictionary) -> String:
+	var mo: Dictionary = p.mission.moment
+	return SiteJudge.moment_line({plan = p, level = int(mo.level)}, String(mo.room))
+
+
+## "" when what is told of the moment's room is so.
+static func told_untrue(p: Dictionary) -> String:
+	var l := line_of(p)
+	var mo: Dictionary = p.mission.moment
+	if l == "" or l == String((SiteJudge.data().signs as Dictionary).get(String(DbBossBook.pick(p).get("id", "")), "")):
+		return ""
+	for g: Dictionary in (SiteJudge.data().greats as Dictionary).values():
+		if String(g.line) == l:
+			var has: Array = (SiteFurnish.level(p, int(mo.level)).get(String(mo.room), {}) as Dictionary).get("props", [])
+			return "" if has.any(func(x: Dictionary) -> bool: return String(x.id) == String(g.needs)) else "no %s there" % g.needs
+	return l
 
 
 func _run() -> void:
@@ -81,6 +101,8 @@ func _run() -> void:
 	var bad1: Array = []
 	var lint_bad: Array = []
 	var pace_bad: Array = []
+	var lies: Array = []
+	var pieces := 0
 	var n := 0
 	var delve_out := 0.0
 	var delve_back := 0.0
@@ -91,6 +113,11 @@ func _run() -> void:
 				var p := plan_of(k, String(cfg[0]), int(cfg[1]), s)
 				n += 1
 				var v := SiteJudge.check(p)
+				var untrue := told_untrue(p)
+				if untrue != "":
+					lies.append("%s %s t%d s%d: %s" % [k, String(p.get("size", "")), int(cfg[1]), s, untrue])
+				elif not String((J.signs as Dictionary).get(String(DbBossBook.pick(p).get("id", "")), "")) in [line_of(p)] and line_of(p) != "":
+					pieces += 1
 				if not v.is_empty():
 					bad1.append("%s %s t%d s%d %s" % [k, String(p.get("size", "")), int(cfg[1]), s, str(v)])
 				var li := SiteDungeonLint.lint(p, SiteDungeonPlanner.rules())
@@ -105,6 +132,10 @@ func _run() -> void:
 					delve_back += float(w.back)
 					delve_n += 1
 	_ok("J1", bad1.is_empty(), "%d plans (28 kinds x 5 sizes x %d seeds): way out after the boss, moment, choice, own boss" % [n, SEEDS], str(bad1.slice(0, 6)))
+	_ok("J5", lies.is_empty() and pieces > n / 3, "of %d plans none tells of what does not stand there; %d name a piece of their room" % [n, pieces], str(lies.slice(0, 6)))
+	var g6: Dictionary = (J.greats as Dictionary).horse_burial
+	var bare := {props = [{id = "goods"}], purpose = "horse_burial"}
+	_ok("F6", SiteJudge.great_line(bare) == "" and SiteJudge.great_line({props = [{id = g6.needs}], purpose = "horse_burial"}) == String(g6.line), "planted: without its piece a great room's line is not said")
 	_ok("J1b", lint_bad.is_empty(), "every judged plan lints clean", str(lint_bad.slice(0, 4)))
 	var mo := delve_out / maxf(1.0, float(delve_n))
 	var mb := delve_back / maxf(1.0, float(delve_n))

@@ -4,8 +4,11 @@ extends RefCounted
 ##   the kinds   a mouth that may lead to several kinds of place leads to one the country has fewer of, once there are MANY of its first draw
 ##   the lords   each place has, of those who live in such a place (bosses.json `kinds`, whose halls are measured for it: test_lord_roofs,
 ##               test_lord_rooms; and judge.json `others`), the one the country has met least; its dwellers are of his following
+##   the greats  each place has its own great room (judge.json `greats`), one of its kind's own or one that what befell the place left in it
+##               (`lent`: miners broke into the barrow, outlaws wintered in the hold), the one the country has met least; the moment told of
+##               is what stands in that room. No two places share lord and great room: SiteDeal.clash counts it.
 ## The first of a kind keeps the lord the kind is known for, where nobody else has him. What was called (LordHalls), made (SiteMade) or laid out by
-## hand (SitePreset) keeps what it is. Marks the records `kind`, `deal` and `faction`; asked after all those, in SiteDungeonRoster and in
+## hand (SitePreset) keeps what it is. Marks the records `kind`, `deal`, `faction` and `great`; asked after all those, in SiteDungeonRoster and in
 ## SiteMouths alike, so that the mouth and what lies below it are one. Pure; the order of the rows decides, no draw of any other is touched.
 
 const FROM := 5                          # RegionSwitch: older journeys keep every lord
@@ -45,23 +48,78 @@ static func choose(rows: Array, country: int, world_seed: int) -> void:
 					k = other
 			rec["kind"] = k
 		kinds[k] = int(kinds.get(k, 0)) + 1
+	var greats := {}                          # room -> how many places have it
+	var both := {}                            # lord|room -> how many
+	for r: Array in rows:
+		if not open.has(r[0]) and String((r[0] as Dictionary).get("lord", "")) == "":      # laid out by hand: it has its kind's own
+			var own := greats_of(SiteDungeonRoster.kind_of(r[0]))
+			if not own.is_empty():
+				greats[own[0].room] = int(greats.get(own[0].room, 0)) + 1
+				var b := "%s|%s" % [SiteJudge.row(SiteDungeonRoster.kind_of(r[0])).get("boss", ""), own[0].room]
+				both[b] = int(both.get(b, 0)) + 1
 	for rec: Dictionary in open:
 		var k := SiteDungeonRoster.kind_of(rec)
+		var great := {}
+		if String(SiteDungeonPlanner.head(rec).size) != SiteSize.DEN:
+			for g: Dictionary in greats_of(k):
+				if great.is_empty() or int(greats.get(g.room, 0)) < int(greats.get(great.room, 0)):
+					great = g
+		if not great.is_empty():
+			greats[great.room] = int(greats.get(great.room, 0)) + 1
+		rec["great"] = great
 		var best := ""
 		var side := ""
+		var cost := 0
 		for who: String in who_may(k):
 			var f := following(who, k, String(rec.get("faction", "")))
-			if f == "-" or best != "" and int(lords.get(who, 0)) >= int(lords.get(best, 0)):
+			var c := int(lords.get(who, 0)) + 100 * int(both.get("%s|%s" % [who, great.get("room", "")], 0))
+			if f == "-" or best != "" and c >= cost:
 				continue
 			best = who
 			side = f
+			cost = c
 		if best == "":
 			continue
 		lords[best] = int(lords.get(best, 0)) + 1
+		var bg := "%s|%s" % [best, great.get("room", "")]
+		both[bg] = int(both.get(bg, 0)) + 1
 		if best != String(SiteJudge.row(k).get("boss", "")):
 			rec["deal"] = best
 			if side != "":
 				rec["faction"] = side
+
+
+## The great rooms a place of `kind` may have: [{room, of (the kind whose room it is), why (what befell the place; "" for its own)}],
+## its own first.
+static func greats_of(kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p: String in (((SiteDungeonPlanner.theme_kinds().kinds as Dictionary).get(kind, {}) as Dictionary).get("purposes", {}) as Dictionary).get("set_piece", []):
+		out.append({room = p, of = kind, why = ""})
+	for g: Dictionary in (SiteJudge.data().get("lent", {}) as Dictionary).get(kind, []):
+		out.append({room = String(g.room), of = String(g.of), why = String(g.why)})
+	return out
+
+
+## The great room dealt to `rec` comes into the plan (after the rooms have their purposes): the first of its set pieces is that room.
+static func lay_great(p: Dictionary, rec: Dictionary) -> void:
+	if not rec.has("great"):
+		return
+	var g: Dictionary = rec.great
+	var sp: Array = (p.mission as Dictionary).get("set_pieces", [])
+	if g.is_empty() or sp.is_empty():
+		p.mission["signs"] = true            # (no great room: what one hears of its lord instead)
+		return
+	var r := SiteMission.room(p, String((sp[0] as Dictionary).room))
+	r.purpose = String(g.room)
+	r["great_of"] = String(g.of)
+	p.mission["great"] = {room = String(sp[0].room), purpose = String(g.room), of = String(g.of), why = String(g.why)}
+
+
+## What a player would tell of a place: its lord, its moment, and the other way to end it. Two places of one country with one of these
+## between them are alike.
+static func tells(p: Dictionary) -> String:
+	var m: Dictionary = p.mission
+	return "%s|%s|%s" % [DbBossBook.pick(p).get("id", ""), (m.get("moment", {}) as Dictionary).get("type", ""), (m.get("choice", {}) as Dictionary).get("ending", "")]
 
 
 ## The kinds of place the mouth of `rec` leads to, the likeliest first. No second great dragon: she is called (LordHalls).

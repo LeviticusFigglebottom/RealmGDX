@@ -3209,8 +3209,8 @@
   "history": [
    "The riders of the steppe laid a king here with the horses that drew him."
   ],
-  "moment": "The dead in the niches turn their faces from the light, one after another.",
-  "way_out_prompt": "[@interact] Climb out by the bearers' ropes",
+  "moment": "Candles have run down to the floor here, and new ones have been set on the old wax.",
+  "way_out_prompt": "[@interact] Ride the bearers' hoist up to the forecourt",
   "shortcut": "Ropes hang here from a slot in the roof. They go up to the daylight."
  }
 }

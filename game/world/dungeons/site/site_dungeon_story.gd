@@ -382,6 +382,9 @@ static func era_lines(plan: Dictionary, near: Dictionary = {}, overrides: Dictio
 		for mk: String in extra_kinds:
 			out.append(String(_HISTORY_MARK_INSCRIPTIONS.get(mk, _HISTORY_MARK_INSCRIPTIONS["siege"])))
 			out.append(String(_HISTORY_MARK_DEEP_HOOKS.get(mk, _HISTORY_MARK_DEEP_HOOKS["siege"])))
+	var left := String(((plan.get("mission", {}) as Dictionary).get("great", {}) as Dictionary).get("why", ""))      # (what befell it: SiteDeal)
+	if left != "":
+		out.append(left)
 	var occ := _line(_a(E, "occupant"), [], ctx, plan, S_ERA, 90)
 	if occ != "":
 		out.append(occ)

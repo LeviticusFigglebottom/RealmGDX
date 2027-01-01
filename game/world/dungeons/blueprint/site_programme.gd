@@ -63,6 +63,10 @@ static func assign(plan: Dictionary, lib: Dictionary) -> Dictionary:
 		# deep on the last)
 		# exact roles first for every required purpose, then fallback roles; a fallback never takes the boss room
 		# or the entrance (their own purposes need them)
+		for id: Variant in ids:                              # (the great room the place was dealt: SiteDeal)
+			if (rooms[id] as Dictionary).has("great_of"):
+				given[id] = String((rooms[id] as Dictionary).purpose)
+				kc[given[id]] = int(kc.get(given[id], 0)) + 1
 		if String(plan.get("preset", "")) != "":             # laid out by hand: every room is what its author made it
 			for id: Variant in ids:
 				given[id] = String((rooms[id] as Dictionary).get("purpose", ""))
@@ -128,7 +132,7 @@ static func assign(plan: Dictionary, lib: Dictionary) -> Dictionary:
 		var reuse: Dictionary = (prog.get("reuse", {}) as Dictionary).get(String(plan.get("faction", "")), {})
 		for id: Variant in ids:
 			var p := String(given[id])
-			out[id] = {purpose = p, zone = zone_of[id], use = String(reuse.get(p, p)), kind = lk}
+			out[id] = {purpose = p, zone = zone_of[id], use = String(reuse.get(p, p)), kind = String((rooms[id] as Dictionary).get("great_of", lk))}
 	return out
 
 

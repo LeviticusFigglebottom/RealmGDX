@@ -1,6 +1,7 @@
 extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## The three lords in the halls made for them, fought through in the living valley with the hero in the picture: one frame at each
 ## moment that matters, through his own camera. Nothing is posed: DbBossLive and LordEvent play the fight, the hero goes by his keys.
+##   (`dry` with --headless: no pictures, only the lines)
 ##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side] [roost] [world=<seed>]
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
 ## world: the troll in the place that is his in the new world of that seed (LordHalls), in place of the test's lair.
@@ -42,6 +43,8 @@ func _run() -> void:
 
 
 func _save(nm: String) -> void:
+	if _args.has("dry"):                  # (headless, before a window is asked for: does the fight come about at all)
+		return
 	if _args.has("cpu"):
 		RenderingServer.render_loop_enabled = true
 		await _frames(4)
@@ -105,7 +108,7 @@ func _kind(kind: String) -> void:
 	var mid := bl.best.world_to_cell(bl._centre_world())
 	var by := bl.best.paths.roomy(door + ((mid - door) * Vector3(1, 0, 1)).normalized() * 40.0)
 	var lord := rec.cell as Vector3
-	if bl.best.paths != null and bl.best.paths.way(by, lord).is_empty():      # no way from there to him: then within his hall, as far off as it lets
+	if bl.best.paths != null and (kind == "bier" or bl.best.paths.way(by, lord).is_empty()):      # no way from there to him: then within his hall, as far off as it lets
 		for k in 64:
 			var q := bl.best.paths.roomy(lord + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * [176.0, 144.0, 112.0, 80.0][k / 16])
 			if (bl.event == null or bl.event.in_hall(q)) and not bl.best.wall_between(q, lord) and not bl.best.paths.way(q, lord).is_empty():
@@ -146,6 +149,8 @@ func _kind(kind: String) -> void:
 		if bl.fight != null and bl.fight.phase != phase:
 			phase = bl.fight.phase
 			phase_at = t
+			print("LORD FILM %s part %d at %.1f s, he at %.0f %%" % [kind, phase + 1, t, 100.0 * (rec.ai as MonsterAI).hp / (rec.ai as MonsterAI).max_hp if not rec.is_empty() else 0.0])
+			await _save("%s_part_%d" % [kind, phase + 1])      # (each change of part has its picture, whatever else is waited for)
 		if bl.engaged and not bl.finished and (bl.event == null or bl.event.arriving == "") and not rec.is_empty() and t - phase_at > float(_args.get("phase", "20")):
 			phase_at = t
 			var rows := bl.fight.phases()
@@ -179,6 +184,8 @@ func _kind(kind: String) -> void:
 						_lv.hud.visible = true
 	for k: StringName in _KEYS:
 		Input.action_release(k)
+	await _save("%s_end" % kind)
+	print("LORD FILM: the end at %.1f s, %s" % [t, "he is down" if bl.finished else "he stands"])
 	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state if bl.event != null and bl.event.pieces != null else {}])
 
 
@@ -293,7 +300,12 @@ func _plays(bl: DbBossLive, rec: Dictionary, a: RigActor, pc: PlayerController, 
 	if go.length() > 2.5 and bl.best.paths != null:                      # round what stands in his way
 		if t - _way_at > 0.4:
 			_way_at = t
-			_way = bl.best.paths.way(bl.best.world_to_cell(a.global_position), bl.best.world_to_cell(a.global_position + go))
+			var goal := bl.best.world_to_cell(a.global_position + go)
+			_way = bl.best.paths.way(bl.best.world_to_cell(a.global_position), goal)
+			if _way.is_empty():              # (close by a wall his own place is none of the way's: from the roomy one beside it)
+				var beside := bl.best.paths.roomy(bl.best.world_to_cell(a.global_position))
+				_way = PackedVector3Array([beside])
+				_way.append_array(bl.best.paths.way(beside, goal))
 		for p: Vector3 in _way:
 			var d := (bl.best.cell_to_world(p) - a.global_position) * Vector3(1, 0, 1)
 			if d.length() > 0.7:

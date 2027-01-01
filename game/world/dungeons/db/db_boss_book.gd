@@ -224,7 +224,7 @@ static func learn_use_change(def: Dictionary) -> Array[String]:
 			out.append("nothing_changes:" + at)
 		before = own
 		var can := (p.get("strokes", []) as Array).has(own) or (own == "charge" and bool(p.get("charge", false))) or (own == "pass" and bool(p.get("flies", false))) \
-			or (own == "swings_over" and bool(p.get("quays", false))) or (own == "breath" and h.has("breath")) or (own == "sets_a_pod" and h.has("pod")) or (own == "writes" and h.has("line")) or (own == "from_the_sheet" and h.has("sheet")) or (own == "foreseen" and h.has("look"))
+			or (own == "swings_over" and bool(p.get("quays", false))) or (own == "breath" and h.has("breath")) or (own == "sets_a_pod" and h.has("pod")) or (own == "writes" and h.has("line")) or (own == "snuff" and h.has("snuff")) or (own == "from_the_sheet" and h.has("sheet")) or (own == "foreseen" and h.has("look"))
 		if not can:
 			out.append("cannot_do_it_there:%s:%s" % [at, own])
 	return out

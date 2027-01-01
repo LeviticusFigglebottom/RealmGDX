@@ -63,7 +63,7 @@ static func apply(plan: Dictionary, J: Dictionary = {}, TH: Dictionary = {}) -> 
 	var mo: Dictionary = r.get("moment", {})
 	if not mo.is_empty():
 		var at := ""
-		if String(mo.get("at", "set_piece")) == "boss":
+		if String(mo.get("at", "set_piece")) == "boss" and not mission.has("great") and not bool(mission.get("signs", false)):
 			at = boss
 		else:
 			for sp: Variant in mission.get("set_pieces", []):
@@ -72,6 +72,12 @@ static func apply(plan: Dictionary, J: Dictionary = {}, TH: Dictionary = {}) -> 
 			if at == "":
 				at = _before_boss(plan, boss)
 		mission["moment"] = {type = String(mo.get("type", "")), room = at, level = SiteMission._lvl(at)}
+		# (a country of number 5: the moment is what stands in the great room the place was dealt; without one, a sign of its lord)
+		if mission.has("great"):
+			mission.moment["type"] = String((mission.great as Dictionary).purpose)
+			mission.moment["great"] = true
+		elif bool(mission.get("signs", false)):
+			mission.moment["type"] = "sign_of:%s" % DbBossBook.pick(plan).get("id", "")
 	# the choice: an ending of the boss other than the sword (the kind's own when its boss has it)
 	var ch: Dictionary = r.get("choice", {})
 	var def := DbBossBook.pick(plan)
@@ -174,6 +180,12 @@ static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
 	pk["species"] = was
 
 
+## What is said of a great room as it is furnished (SiteFurnish): its line when the piece it speaks of stands in it, else "".
+static func great_line(fr: Dictionary) -> String:
+	var g: Dictionary = (data().get("greats", {}) as Dictionary).get(String(fr.get("purpose", "")), {})
+	return String(g.get("line", "")) if (fr.get("props", []) as Array).any(func(p: Dictionary) -> bool: return String(p.id) == String(g.get("needs", ""))) else ""
+
+
 ## The moment's line when `room_id` is the plan's moment room and this slot state `st` ({plan, level, ...}, the
 ## live slot of ValleySiteDungeons) has not shown it yet; it is then marked shown for this visit. "" otherwise.
 static func moment_line(st: Dictionary, room_id: String) -> String:
@@ -186,7 +198,12 @@ static func moment_line(st: Dictionary, room_id: String) -> String:
 	st["judge_moment_shown"] = true
 	if SitePreset.word(plan, "moment") != "":
 		return SitePreset.word(plan, "moment")
-	return String((row(String(plan.get("kind", ""))).get("moment", {}) as Dictionary).get("line", ""))
+	# No line tells of what does not stand or happen (`line` of the kind's row says what is to be built there, and is not told):
+	# what the room is, as it is furnished, in a journey of any number; where that says nothing, a sign of the lord, but not before his face
+	var great := great_line(SiteFurnish.level(plan, int(mo.level)).get(room_id, {}))
+	if great != "" or room_id == String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("room", "")):
+		return great
+	return String((data().get("signs", {}) as Dictionary).get(String(DbBossBook.pick(plan).get("id", "")), ""))
 
 
 # ------------------------------------------------------------------ check

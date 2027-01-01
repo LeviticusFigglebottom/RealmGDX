@@ -267,6 +267,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	for L: Dictionary in p.levels:
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
+	SiteDungeonRoster.SiteDeal.lay_great(p, record)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	LordHalls.call_in(p, record)
 	if String(record.get("deal", "")) != "" and (p.mission as Dictionary).get("boss", {}) is Dictionary and not ((p.mission as Dictionary).get("boss", {}) as Dictionary).is_empty():

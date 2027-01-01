@@ -3,7 +3,110 @@
   "schema_version": 1,
   "theme": "fantasy",
   "barred": {"kinds": ["barrow", "crypt", "cult_shrine", "haunted_manor"], "prompt": "[@interact] Lift the beam and go up to the first hall"},
-  "others": {"ziggurat": ["obsidian_warden", "naga_oracle"], "ice_cavern": ["den_mother", "obsidian_warden"]},
+  "greats": {
+    "standing_crystal": {"line": "One crystal stands from floor to roof, and there is a man inside it, whole, his lamp still in his hand.", "needs": "geode_great_crystal"},
+    "star_shaft": {"line": "A shaft goes up through the whole mount to a square of sky no bigger than your hand. Four stone jaguars sit round the place where the light will fall.", "needs": "ziggurat_stone_jaguar"},
+    "buried_house": {"line": "A cottage stands here under its own field, the table laid and the door shut, and roots come in at every window.", "needs": "blight_house_corner"},
+    "ship_burial": {"line": "They dragged a ship under the mound. Its ribs lean on the walls, and the shields of its crew still hang there.", "needs": "timber_frame"},
+    "horse_burial": {"line": "The horses lie in a row as they were killed, to carry their lord.", "needs": "horse_bones"},
+    "bone_chapel": {"line": "Somebody has built a chapel down here, and built it out of the dead.", "needs": "altar"},
+    "mass_grave": {"line": "They buried so many here at once that nobody cut the names. The tomb in the middle is for all of them.", "needs": "sarcophagus"},
+    "underground_lake": {"line": "Black water fills the chamber from wall to wall, and something glints on the far bank.", "needs": "pool"},
+    "chasm": {"line": "The floor stops. Past the old rail there is only dark, and a ladder bolted to the edge goes down into it.", "needs": "ladder"},
+    "collapsed_gallery": {"line": "The roof came down here. One great beam lies along the wall, and on the far side the props still hold, for now.", "needs": "collapsed_beam"},
+    "flooded_sump": {"line": "The pumps lost this one. The rails run down into black water and do not come up again.", "needs": "pool"},
+    "ransom_cell": {"line": "Barred stalls, a pair of stocks, and a chest of other people's goods: here they keep those worth paying for.", "needs": "cell_bars"},
+    "feast_hall": {"line": "Benches down both walls and the middle swept clear. They do not dance here.", "needs": "bench"},
+    "mirror_pool": {"line": "A great still pool under a shaft of light, and mirrors on both walls. You see the room twice, and yourself in it.", "needs": "pool"},
+    "colonnade": {"line": "Two rows of pillars lead away from the door, and fire bowls burn between them.", "needs": "pillar"},
+    "chasm_bridge": {"line": "One span of stone over a drop you cannot see the bottom of, and at either end the founders, in stone, watching who crosses.", "needs": "bridge_deck"},
+    "great_forge": {"line": "Anvils stand in rows, each big enough for a table, with a trough beside them.", "needs": "anvil"},
+    "orrery_hall": {"line": "A ring of signs is let into the floor, and over it hangs the heavens in brass.", "needs": "orrery_machine"},
+    "ritual_circle": {"line": "A ring is cut into the floor, as wide as the hall, with braziers round it.", "needs": "ritual_circle"},
+    "rat_court": {"line": "In the corner stands a throne of gnawed refuse, and along the walls lie spoons, buckles and buttons, sorted by shine.", "needs": "rat_heap"},
+    "smugglers_dock": {"line": "River water laps at a dock nobody put on any map. The crates at the end of it carry no mark.", "needs": "dock_basin"},
+    "mushroom_court": {"line": "Caps as high as a man glow all round the hollow, and the floor in the middle is beaten flat.", "needs": "fungus_cluster"},
+    "slave_pen": {"line": "Cages and stocks, and picks stacked by the door. Somebody is made to dig here.", "needs": "stocks"},
+    "waterfall": {"line": "A river falls out of the dark into the pool under the far wall.", "needs": "flood_waterfall"},
+    "drowned_village": {"line": "There was a village on this shore. The roofs still stand out of the water, round what was the green.", "needs": "flood_drowned_hut"},
+    "lava_fall": {"line": "The rock itself pours out of a crack in the wall and lies glowing under it. The heat stops you at the door.", "needs": "lava_curtain"},
+    "ancient_forge": {"line": "A forge that nobody has lit in living memory, and it is hot: the fire under the mountain feeds it.", "needs": "forge"},
+    "bone_field": {"line": "The floor is white with bones, and in the middle of them stands the banner of an army nobody remembers sending.", "needs": "banner"},
+    "ancestor_court": {"line": "The whole house stands in a ring round a dry fountain, in stone, and every one of them looks at the door you came in by.", "needs": "crypt_mourning_statue"},
+    "burnt_army": {"line": "A company lies here in its ranks, where the fire caught it. Nobody had time to turn round.", "needs": "roost_burnt_knight"},
+    "killing_ring": {"line": "A ring of trampled earth, and bones round its rim, small ones first. This is where the young are taught.", "needs": "bone_pile"},
+    "great_comb": {"line": "The wall is cells from the floor to the roof, thousands of them, and not one is empty.", "needs": "hive_cell_wall"},
+    "gallows_yard": {"line": "A grey light comes down a shaft on a yard, and on a beam that is still up.", "needs": "timber_frame"},
+    "wreck_berth": {"line": "A ship lies broken in the cave. She did not drift in here: somebody showed her a light.", "needs": "cove_wreck_hull"},
+    "ballroom": {"line": "A ballroom, and its floor is swept. In the corner the harpsichord is open.", "needs": "manor_harpsichord"},
+    "ice_bound_ship": {"line": "A ship stands in the ice, masts and all. The sea is days from here.", "needs": "ice_ship_hull"},
+    "midnight_banquet": {"line": "The board is laid, and nothing on it has spoiled. One seat is empty.", "needs": "fey_banquet_board"},
+    "sacrifice_pit": {"line": "A grate lies over a shaft in the floor, and the stone round it is stained.", "needs": "trapdoor"},
+    "camouflet": {"line": "This chamber was not dug but blown, to bury the men who were digging under it. The roof has been cracked ever since.", "needs": "rubble_heap"},
+    "reading_dome": {"line": "A round hall under a painted sky, and desks in rings, as if the readers had only gone to eat.", "needs": "ritual_circle"}
+  },
+  "signs": {
+    "blight_source": "It smells sweet in here, like fruit a week too old, and the air does not move.",
+    "day_keeper": "It smells of incense and hot dust in here, though there is no fire to be seen.",
+    "singing_drake": "The stone is warm under your hand, and prickles, like a fur stroked the wrong way.",
+    "barrow_king": "It is colder here than it has any right to be.",
+    "bone_lich": "It smells of ink in here, and of a lamp blown out not long ago.",
+    "bandit_captain": "It smells of stew and wet boots, and of too many men in too small a room.",
+    "house_founder": "The air is stale, and has the smell of a chest that one family has opened for three hundred years.",
+    "forge_thrall": "It smells of quenched iron. There is no coal smoke with it, and there ought to be.",
+    "smuggler_queen": "Tar, brandy and good tobacco: whoever lives here pays duty on none of them.",
+    "goblin_warchief": "It smells of wet dog, garlic and war paint.",
+    "pillar_troll": "There is stone dust in the air, and it has not had time to settle.",
+    "rat_king": "The stink in here is so thick that your eyes water.",
+    "den_mother": "It smells of warm fur and milk.",
+    "deep_serpent": "It smells like a wet whetstone, and under that like something that has lately eaten.",
+    "naga_oracle": "It smells of deep water and lotus, and you have the feeling of being expected.",
+    "flood_spirit": "The air is wet enough to drink, and tastes of river.",
+    "obsidian_warden": "The air tastes of flint, as it does when a spark has just been struck.",
+    "ember_wyrm": "The air is hot and dry, and it scratches in the throat.",
+    "basilisk": "The air is dead and dusty. You catch yourself looking at the floor, and do not know why.",
+    "bog_hag": "It smells of a pot of herbs, and your mouth waters, and you wish it had not.",
+    "hive_queen": "It smells of honey, so strongly that it is hard to breathe.",
+    "gaoler": "It smells of oiled locks. Everything else here has gone to rust.",
+    "grey_lady": "You smell rose water, and under it a room that has been shut for years.",
+    "rime_wight": "Your breath freezes before your face.",
+    "thorn_queen": "It smells of roses in here, and no rose grows without light.",
+    "sapper_captain": "You smell slow match.",
+    "cult_hierophant": "It smells of cheap candles and of something burnt that was not wax.",
+    "last_procession": "You smell wax and lamp oil.",
+    "roost_dragon": "It smells of smoke and hot iron."
+  },
+  "lent": {
+    "geode": [{"room": "chasm", "of": "cave", "why": "The stone cracked right through once, and one half of it dropped."}, {"room": "collapsed_gallery", "of": "mine", "why": "Miners drove a gallery in after the crystal, and it came down on them."}],
+    "ziggurat": [{"room": "sacrifice_pit", "of": "cult_shrine", "why": "When the last day did not come, those who had waited for it began to pay for it."}, {"room": "colonnade", "of": "sunken_temple", "why": "A later people took the mount for a temple and set its own pillars in it."}, {"room": "bone_field", "of": "lair", "why": "Something big moved in when the people had gone, and it brought its meat here."}],
+    "blight": [{"room": "mass_grave", "of": "catacomb", "why": "The first who died of it were buried all together, and it grew out of that grave."}, {"room": "rat_court", "of": "sewer", "why": "The rats fled before it into one room, and are still there."}],
+    "barrow": [{"room": "ancestor_court", "of": "crypt", "why": "Later lords of the house had themselves set round him in stone."}, {"room": "sacrifice_pit", "of": "cult_shrine", "why": "Men came to this grave at night to ask it for things, and it cost them."}, {"room": "collapsed_gallery", "of": "mine", "why": "Robbers dug for the gold, and their gallery fell in with them."}],
+    "catacomb": [{"room": "ancestor_court", "of": "crypt", "why": "One great house bought a court of its own among the common dead."}, {"room": "ritual_circle", "of": "spire", "why": "Somebody who wished to ask the dead a question had all the quiet he needed here."}],
+    "cave": [{"room": "bone_field", "of": "lair", "why": "Something has eaten here for a very long time."}, {"room": "standing_crystal", "of": "geode", "why": "The water laid a great stone open, back where the cave is oldest."}, {"room": "smugglers_dock", "of": "sewer", "why": "Boats have been coming in here, and not by day."}],
+    "mine": [{"room": "chasm", "of": "cave", "why": "The last shift broke through into a hole that was there before the mine."}, {"room": "standing_crystal", "of": "geode", "why": "They were after tin and struck a crystal. Most of them left the same day."}, {"room": "slave_pen", "of": "warren", "why": "After the company left, somebody else had it dug, and did not pay."}],
+    "ruin_hideout": [{"room": "gallows_yard", "of": "oubliette", "why": "It was a court of law once, and the beam in its yard is older than the band."}, {"room": "camouflet", "of": "siege_tunnel", "why": "The walls were taken from below: the chamber that brought them down is still open."}],
+    "sunken_temple": [{"room": "drowned_village", "of": "flooded_depth", "why": "The village that served the temple went under with it."}, {"room": "sacrifice_pit", "of": "cult_shrine", "why": "When the water rose, the priests gave it more and more, so that it would stop."}],
+    "delve_hold": [{"room": "collapsed_gallery", "of": "mine", "why": "The deepest gallery fell in, and the hold was never the same after."}, {"room": "feast_hall", "of": "ruin_hideout", "why": "Outlaws wintered here and made a hall of it after their own taste."}, {"room": "ancestor_court", "of": "crypt", "why": "The thanes stand here in a ring, each one put up by his son."}],
+    "spire": [{"room": "reading_dome", "of": "vault_library", "why": "The tower's books outgrew the tower, and a dome was built for them."}, {"room": "sacrifice_pit", "of": "cult_shrine", "why": "What the last master called had to be fed."}],
+    "sewer": [{"room": "mass_grave", "of": "catacomb", "why": "In the plague year they put the dead down here, because it was quick."}, {"room": "flooded_sump", "of": "mine", "why": "The pumps gave out here in somebody's grandfather's time."}],
+    "warren": [{"room": "bone_field", "of": "lair", "why": "The warren was dug round something's old larder."}, {"room": "killing_ring", "of": "beast_nest", "why": "The tribe keeps wolves, and teaches them here."}],
+    "flooded_depth": [{"room": "underground_lake", "of": "cave", "why": "Under the flood there is an older water, and it has no bottom that anyone has found."}, {"room": "wreck_berth", "of": "smugglers_cove", "why": "A ship came in on the flood and never found the way out."}],
+    "lava_depth": [{"room": "burnt_army", "of": "dragon_roost", "why": "A company was sent down here to take the forge. It got as far as this."}, {"room": "chasm", "of": "cave", "why": "The fire sank once, and left a hole where it had stood."}],
+    "lair": [{"room": "killing_ring", "of": "beast_nest", "why": "It has raised young here, more than once."}, {"room": "chasm", "of": "cave", "why": "What it does not finish goes over the edge."}, {"room": "slave_pen", "of": "warren", "why": "Somebody fed it once, with those nobody would miss."}],
+    "crypt": [{"room": "bone_chapel", "of": "catacomb", "why": "When the vaults were full, a sexton found another use for the oldest of the family."}, {"room": "mass_grave", "of": "catacomb", "why": "One winter took the whole house, down to the scullions, and they lie together."}, {"room": "ballroom", "of": "haunted_manor", "why": "One lady of the house would not give up dancing, and had the floor laid down here."}],
+    "dragon_roost": [{"room": "bone_field", "of": "lair", "why": "It eats here."}],
+    "beast_nest": [{"room": "bone_field", "of": "lair", "why": "An older beast lived here first, and left its bones."}, {"room": "mushroom_court", "of": "warren", "why": "Goblins held the hollow until the pack came."}],
+    "insect_hive": [{"room": "buried_house", "of": "blight", "why": "There was a farm here. The hive has built round it, and not through it."}, {"room": "bone_field", "of": "lair", "why": "They took over a dead thing's den, with everything in it."}],
+    "oubliette": [{"room": "ransom_cell", "of": "ruin_hideout", "why": "The last governor sold his prisoners back, those who had anybody."}, {"room": "sacrifice_pit", "of": "cult_shrine", "why": "The warders had a faith of their own, and no lack of people."}, {"room": "rat_court", "of": "sewer", "why": "When the bread stopped coming the rats were fed by nobody, and managed."}],
+    "smugglers_cove": [{"room": "smugglers_dock", "of": "sewer", "why": "A second landing was cut on the river side, for when the sea is watched."}, {"room": "underground_lake", "of": "cave", "why": "The cave goes back further than the sea does."}],
+    "haunted_manor": [{"room": "reading_dome", "of": "vault_library", "why": "The old lord spent the family's money on books, and a dome to put over them."}, {"room": "ancestor_court", "of": "crypt", "why": "The family had itself set up in stone in its own cellar."}, {"room": "feast_hall", "of": "ruin_hideout", "why": "A band held the house for one winter. The neighbours do not say how it ended."}],
+    "ice_cavern": [{"room": "chasm", "of": "cave", "why": "The ice has opened here, down to where it is black."}, {"room": "bone_field", "of": "lair", "why": "Things have crept in out of the cold for a thousand years, and something has waited for them."}],
+    "fey_hollow": [{"room": "mushroom_court", "of": "warren", "why": "The caps grew here first, and the hill was built over them."}, {"room": "standing_crystal", "of": "geode", "why": "One who would not leave was given a room of his own."}, {"room": "ballroom", "of": "haunted_manor", "why": "They saw a ballroom once, and wanted one."}],
+    "cult_shrine": [{"room": "ritual_circle", "of": "spire", "why": "A scholar lodged with the faithful, and taught them more than was good for them."}, {"room": "bone_chapel", "of": "catacomb", "why": "The shrine was a chapel of the dead before it was anything else."}],
+    "siege_tunnel": [{"room": "collapsed_gallery", "of": "mine", "why": "Both sides dug, and this is where the one fell into the other."}, {"room": "mass_grave", "of": "catacomb", "why": "There was no going out to bury anybody, so they buried them here."}],
+    "vault_library": [{"room": "orrery_hall", "of": "spire", "why": "The stars were moved down here when the tower they belonged to was pulled down."}, {"room": "ritual_circle", "of": "spire", "why": "One reader tried what he had read."}, {"room": "ancestor_court", "of": "crypt", "why": "Every keeper of the books has been put up in stone, and is asked to keep quiet."}]
+  },
+  "others": {"barrow": ["bone_lich", "den_mother"], "ziggurat": ["obsidian_warden", "naga_oracle"], "ice_cavern": ["den_mother", "obsidian_warden"]},
   "second": {
     "hole": {"prompt": "[@interact] Climb the robbers' rope up to their hole", "out": "You crawl out of the robbers' hole. The way you went in is {m} paces to the {way}."},
     "shaft": {"prompt": "[@interact] Climb the old shaft to the daylight", "out": "You climb out of the old shaft, and the grate falls shut behind you. The way you went in is {m} paces to the {way}."},
@@ -12,7 +115,7 @@
     "sea": {"go": "[@interact] Go into the cleft in the rock", "down": "The cleft goes on and on, and comes out inside {place}, a long way from its door.", "prompt": "[@interact] Go back through the cleft to the water", "out": "You come out at the water. The way in by the door is {m} paces to the {way}."},
     "horse": "Your horse has heard you and comes round."
   },
-  "doc": "Cloud DB play judge (game/world/dungeons/db/site_judge.gd, docs/cloud/db/JUDGE.md): what a player remembers of each kind of site dungeon. Per kind: `boss` the kind's own boss (data/dungeons/db/bosses.json id; its body is given to the plan's boss when it has another); `moment` {type: what happens in play, at: set_piece | boss (the room it happens in; a plan without a set piece uses the spine's room before the boss), line: shown once when the player first enters that room}; `choice` {ending: the boss's other way than the sword, shown at the boss}; `way_out` {type: what it is in play, link: rope | lift (the builder's link), prompt: the interact line at its foot, line: shown when it opens}; `second` what is said of a way out that ends in the country and not at the way in (ValleySecondMouth); `alike_to` the kind it is nearest to (JUDGE.md); `pc` what the PC must build to show it.",
+  "doc": "Cloud DB play judge (game/world/dungeons/db/site_judge.gd, docs/cloud/db/JUDGE.md): what a player remembers of each kind of site dungeon. Per kind: `boss` the kind's own boss (data/dungeons/db/bosses.json id; its body is given to the plan's boss when it has another); `moment` {type: what happens in play, at: set_piece | boss (the room it happens in; a plan without a set piece uses the spine's room before the boss), line: what is to happen there once it is built; until then NOT told: SiteJudge.moment_line tells what stands in the room (`greats`), or a sign of its lord}; `choice` {ending: the boss's other way than the sword, shown at the boss}; `way_out` {type: what it is in play, link: rope | lift (the builder's link), prompt: the interact line at its foot, which says what is built there (a rope in a shaft, or a cage) and nothing else, line: what it is to be once it is built, told nowhere}; `greats` each great room (a kind's `set_piece` purpose): {line: what one sees in it, needs: the prop it speaks of, without which (a room too small for it) it is not told}, and nothing that does not happen; `lent` great rooms a kind may have from another kind {room, of: that kind, why: what befell the place, told with its history}; `signs` per lord what one smells or feels of him (never a sound: what is told as heard has to be heard) where a place has no great room (countries of number 5: SiteDeal); `second` what is said of a way out that ends in the country and not at the way in (ValleySecondMouth); `alike_to` the kind it is nearest to (JUDGE.md); `pc` what the PC must build to show it.",
   "kinds": {
     "geode": {
       "boss": "singing_drake",
@@ -27,7 +130,7 @@
       "way_out": {
         "type": "climb",
         "link": "rope",
-        "prompt": "[@interact] Climb the crack to the hillside",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The crack that split the stone runs on from here, up to a line of daylight; there are old chisel holds in it."
       },
       "alike_to": "ice_cavern",
@@ -46,7 +149,7 @@
       "way_out": {
         "type": "shaft",
         "link": "rope",
-        "prompt": "[@interact] Climb the light shaft to the top terrace",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The shutter stands open. There are holds up the side of the shaft, cut for whoever used to sweep it, and at the end of them is sky."
       },
       "alike_to": "spire",
@@ -65,7 +168,7 @@
       "way_out": {
         "type": "tunnel",
         "link": "rope",
-        "prompt": "[@interact] Go up where the root has drawn out",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Where the great root ran there is a hole now, going up, and the end of it is sky."
       },
       "alike_to": "insect_hive",
@@ -84,7 +187,7 @@
       "way_out": {
         "type": "breach",
         "link": "rope",
-        "prompt": "[@interact] Climb the robbers' rope up through the mound",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Grave robbers broke in through the mound's roof long ago; their rope still hangs to daylight."
       },
       "alike_to": "crypt",
@@ -103,7 +206,7 @@
       "way_out": {
         "type": "well",
         "link": "rope",
-        "prompt": "[@interact] Climb the ossuary well to the churchyard",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "A well shaft goes up from here to the churchyard above; a bucket rope hangs in it."
       },
       "alike_to": "crypt",
@@ -122,7 +225,7 @@
       "way_out": {
         "type": "climb",
         "link": "rope",
-        "prompt": "[@interact] Climb the chimney toward the daylight",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "A narrow chimney in the rock climbs to a crack of daylight; someone has left a knotted rope in it."
       },
       "alike_to": "ice_cavern",
@@ -141,7 +244,7 @@
       "way_out": {
         "type": "lift",
         "link": "lift",
-        "prompt": "[@interact] Ride the winding cage up to the pithead",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "The old winding cage still hangs in its shaft; the counterweight will carry it up to the pithead."
       },
       "alike_to": "siege_tunnel",
@@ -160,7 +263,7 @@
       "way_out": {
         "type": "tunnel",
         "link": "rope",
-        "prompt": "[@interact] Take the chief's bolt hole out to the woods",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Behind the chief's chair a bolt hole runs out under the wall to the woods."
       },
       "alike_to": "oubliette",
@@ -179,7 +282,7 @@
       "way_out": {
         "type": "water",
         "link": "lift",
-        "prompt": "[@interact] Let the rising water carry you up the well",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "Open the old valve and the temple's well floods; the water will lift you to the surface."
       },
       "alike_to": "cult_shrine",
@@ -198,7 +301,7 @@
       "way_out": {
         "type": "lift",
         "link": "lift",
-        "prompt": "[@interact] Ride the ore lift up to the gate",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "The hold's ore lift still runs on its counterweights; it rises to the gatehouse."
       },
       "alike_to": "haunted_manor",
@@ -217,7 +320,7 @@
       "way_out": {
         "type": "descent",
         "link": "rope",
-        "prompt": "[@interact] Go out of the window and down the warden's rope",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "A rope is made fast to the sanctum's window; it runs down the outside of the tower to the ground."
       },
       "alike_to": "vault_library",
@@ -236,7 +339,7 @@
       "way_out": {
         "type": "drain",
         "link": "rope",
-        "prompt": "[@interact] Go out through the outfall grate to the river",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The cistern's outfall grate is rusted half through; beyond it the river runs in daylight."
       },
       "alike_to": "flooded_depth",
@@ -255,7 +358,7 @@
       "way_out": {
         "type": "tunnel",
         "link": "rope",
-        "prompt": "[@interact] Crawl up the chief's bolt run to the hillside",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The chief kept a bolt run of his own: a crawl straight up to the hillside."
       },
       "alike_to": "insect_hive",
@@ -274,7 +377,7 @@
       "way_out": {
         "type": "river",
         "link": "rope",
-        "prompt": "[@interact] Let the underground river take you out",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The deep pool drains into a fast river through the rock; it comes out at a spring in the valley."
       },
       "alike_to": "sewer",
@@ -293,7 +396,7 @@
       "way_out": {
         "type": "updraft",
         "link": "lift",
-        "prompt": "[@interact] Ride the cage up the hot vent",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "A chained cage hangs in the old vent; the hot air and the chain will carry it up to the crater's rim."
       },
       "alike_to": "dragon_roost",
@@ -312,7 +415,7 @@
       "way_out": {
         "type": "tunnel",
         "link": "rope",
-        "prompt": "[@interact] Take the beast's own tunnel out to the hillside",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The beast did not come in by your way: its own tunnel, wide and worn, runs up to the hillside."
       },
       "alike_to": "beast_nest",
@@ -331,7 +434,7 @@
       "way_out": {
         "type": "hoist",
         "link": "lift",
-        "prompt": "[@interact] Ride the bier hoist up to the chapel",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "The hoist that lowered every coffin of the house still hangs on its chain; it rises to the mausoleum's chapel."
       },
       "alike_to": "barrow",
@@ -350,7 +453,7 @@
       "way_out": {
         "type": "descent",
         "link": "rope",
-        "prompt": "[@interact] Go out by the dragon's gate and down the crag",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The dragon's own gate opens on the sky; a chain left by its tributaries runs down the crag outside."
       },
       "alike_to": "lava_depth",
@@ -369,7 +472,7 @@
       "way_out": {
         "type": "climb",
         "link": "rope",
-        "prompt": "[@interact] Scramble up the root bank to daylight",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Roots hang from a broken bank at the back of the den, and light comes down through them."
       },
       "alike_to": "lair",
@@ -388,7 +491,7 @@
       "way_out": {
         "type": "breach",
         "link": "rope",
-        "prompt": "[@interact] Climb out through the broken comb",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The broken comb has opened the mound's flank; daylight shows through the wax."
       },
       "alike_to": "warren",
@@ -407,7 +510,7 @@
       "way_out": {
         "type": "tunnel",
         "link": "rope",
-        "prompt": "[@interact] Climb the prisoners' rope up the escape tunnel",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Prisoners dug this: a tunnel up from the pit, and a rope of knotted rags at its end."
       },
       "alike_to": "ruin_hideout",
@@ -426,7 +529,7 @@
       "way_out": {
         "type": "boat",
         "link": "rope",
-        "prompt": "[@interact] Take the captain's boat out by the sea door",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The captain's own boat is moored at the landing; the sea door opens on open water."
       },
       "alike_to": "flooded_depth",
@@ -445,7 +548,7 @@
       "way_out": {
         "type": "lift",
         "link": "lift",
-        "prompt": "[@interact] Ride the dumbwaiter up to the kitchens",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "The dumbwaiter in the master's dressing room still runs; it goes up to the kitchens by the back door."
       },
       "alike_to": "crypt",
@@ -464,7 +567,7 @@
       "way_out": {
         "type": "slide",
         "link": "rope",
-        "prompt": "[@interact] Slide down the melt chute to the glacier's snout",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "Meltwater has cut a chute through the glacier from here; it ends in daylight at the snout."
       },
       "alike_to": "cave",
@@ -483,7 +586,7 @@
       "way_out": {
         "type": "ring",
         "link": "rope",
-        "prompt": "[@interact] Step out through the ring of mushrooms",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "A ring of mushrooms grows in the throne's shadow; step into it and you stand in the meadow above, at dusk."
       },
       "alike_to": "cave",
@@ -502,7 +605,7 @@
       "way_out": {
         "type": "stair",
         "link": "rope",
-        "prompt": "[@interact] Climb the oracle's stair to the hillside",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "A worn stair behind the altar climbs to a hidden door in the hillside."
       },
       "alike_to": "sunken_temple",
@@ -521,7 +624,7 @@
       "way_out": {
         "type": "breach",
         "link": "rope",
-        "prompt": "[@interact] Climb out through the breach into the ditch",
+        "prompt": "[@interact] Climb the rope up to the way in",
         "line": "The sappers' last charge broke through to the ditch outside the wall; a rope hangs in the breach."
       },
       "alike_to": "mine",
@@ -540,7 +643,7 @@
       "way_out": {
         "type": "lift",
         "link": "lift",
-        "prompt": "[@interact] Ride the book lift up to the scriptorium",
+        "prompt": "[@interact] Ride the cage up to the way in",
         "line": "The book lift that carried volumes from the stacks still runs; it rises to the scriptorium."
       },
       "alike_to": "spire",

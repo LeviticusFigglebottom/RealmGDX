@@ -83,7 +83,7 @@
    "endings": [{"id": "rest", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "bone_lich", "body": "boss_bone_lich", "band_k": 0.8, "sim_archetype": "barrow_wight", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
+   "id": "bone_lich", "body": "boss_bone_lich", "band_k": 0.8, "sim_archetype": "barrow_wight", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt", "barrow"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
    "named": true, "hp_k": 3.2, "poise": 50,
    "fall": {"people": "fall", "glow": "#7fc7b0", "dark": true},
    "phases": [
@@ -101,7 +101,7 @@
     },
     "phases": [
      {"at": 1.0, "own": "writes", "shows": 2, "lines": 1, "windup_k": 1.0, "damage_k": 0.8, "strokes": ["fist", "fist", "hand"], "room": []},
-     {"at": 0.6, "own": "writes", "shows": 2, "lines": 1, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["hand", "fist"], "room": ["ward"]},
+     {"at": 0.6, "own": "hand", "shows": 2, "lines": 1, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["hand", "fist"], "room": ["ward"]},
      {"at": 0.3, "own": "writes", "shows": 2, "lines": 3, "windup_k": 0.92, "damage_k": 1.0, "strokes": ["fist", "hand"], "room": []}
     ]
    },
@@ -355,7 +355,7 @@
    "endings": [{"id": "burn_the_stores", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "den_mother", "beginner": true, "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest", "ice_cavern"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
+   "id": "den_mother", "beginner": true, "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest", "ice_cavern", "barrow"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
    "named": false, "hp_k": 2.7, "poise": 80,
    "fall": {"people": "run", "glow": "", "dark": false},
    "phases": [
@@ -391,13 +391,13 @@
     "doc": "She sees where a man will be (LordSees): an eye opens there in the floor, by the way he goes, and the water under it leaps up. Seen wrongly every time she looked, she sways.",
     "look": {"every_s": 9.0, "bends_s": 2.4, "opens_s": 1.1, "falls_s": 1.0, "apart_s": 0.75, "radius_m": 1.25, "hurt": 14.0, "coils_k": 0.35, "lord": 0.06, "reels_s": 2.6},
     "strokes": {
-     "both": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.7, "windup_k": 1.35, "damage_k": 0.85, "cone_deg": 70.0, "commit_s": 0.4},
-     "tail": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.5, "damage_k": 1.0, "cone_deg": 220.0, "commit_s": 0.45}
+     "both": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.7, "windup_k": 1.6, "damage_k": 0.85, "cone_deg": 70.0, "commit_s": 0.4},
+     "tail": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.95, "damage_k": 1.0, "cone_deg": 220.0, "commit_s": 0.45}
     },
     "phases": [
      {"at": 1.0, "own": "foreseen", "shows": 2, "looks": 1, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["both", "both", "tail"], "room": []},
-     {"at": 0.6, "own": "foreseen", "shows": 2, "looks": 2, "windup_k": 0.95, "damage_k": 0.95, "strokes": ["tail", "both"], "room": ["ward"]},
-     {"at": 0.3, "own": "foreseen", "shows": 2, "looks": 3, "windup_k": 0.9, "damage_k": 1.05, "strokes": ["both", "tail"], "room": ["flood"]}
+     {"at": 0.6, "own": "tail", "shows": 2, "looks": 2, "windup_k": 0.95, "damage_k": 0.95, "strokes": ["tail", "both"], "room": ["ward"]},
+     {"at": 0.3, "own": "foreseen", "shows": 2, "looks": 3, "windup_k": 0.95, "damage_k": 1.05, "strokes": ["both", "tail"], "room": ["flood"]}
     ]
    },
    "weakness": {"dtype": "shock", "open": false, "from": ["record"]},
@@ -537,7 +537,7 @@
     },
     "phases": [
      {"at": 1.0, "own": "from_the_sheet", "shows": 2, "sheets": 2, "windup_k": 1.0, "damage_k": 1.05, "strokes": ["hand", "hand", "sleeves"], "room": []},
-     {"at": 0.6, "own": "from_the_sheet", "shows": 2, "sheets": 2, "windup_k": 0.95, "damage_k": 1.15, "strokes": ["sleeves", "hand"], "room": ["dark"]},
+     {"at": 0.6, "own": "sleeves", "shows": 2, "sheets": 2, "windup_k": 0.95, "damage_k": 1.15, "strokes": ["sleeves", "hand"], "room": ["dark"]},
      {"at": 0.3, "own": "from_the_sheet", "shows": 2, "sheets": 4, "again": true, "windup_k": 0.92, "damage_k": 1.2, "strokes": ["hand", "sleeves"], "room": ["adds"]}
     ]
    },

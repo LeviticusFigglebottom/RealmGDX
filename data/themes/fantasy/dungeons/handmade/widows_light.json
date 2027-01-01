@@ -298,8 +298,8 @@
    "The sea made these caves. The wreckers only added a door, a stair and a lamp.",
    "The beacon was built by the harbour, let go by the harbour, and lit again by somebody with a reason."
   ],
-  "moment": "The water comes up black and smooth under the wreck. The cradle creaks, the hull lifts, and the lamp in the stern window swings toward you.",
-  "way_out_prompt": "[@interact] Take the Widow's boat across to the sea door",
-  "shortcut": "A mooring ring and a wet rope that runs away across the water toward the lit window. A boat is kept at the other end."
+  "moment": "It smells of tar and lamp oil. Whoever keeps the light is not far off.",
+  "way_out_prompt": "[@interact] Climb the Widow's rope back to the sea door",
+  "shortcut": "A rope comes up here out of the dark, made fast at the other end, where the wreck is."
  }
 }

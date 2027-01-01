@@ -136,7 +136,7 @@ func _run() -> void:
 	var l0 := SiteJudge.moment_line(st2, other)
 	var l1 := SiteJudge.moment_line(st2, String(mo.room))
 	var l2 := SiteJudge.moment_line(st2, String(mo.room))
-	_ok("W5", l0 == "" and l1 == String(SiteJudge.row("beast_nest").moment.line) and l2 == "", "the moment's line once, in its room only", "%s|%s|%s" % [l0, l1, l2])
+	_ok("W5", l0 == "" and l1 != "" and l1 != String(SiteJudge.row("beast_nest").moment.line) and ((SiteJudge.data().greats as Dictionary).values().map(func(g: Dictionary) -> String: return String(g.line)) + (SiteJudge.data().signs as Dictionary).values()).has(l1) and l2 == "", "what stands in the moment's room is told once, there only, and nothing that does not happen", "%s|%s|%s" % [l0, l1, l2])
 
 	w.queue_free()
 	print("test_db_judge_live: %d passed, %d failed" % [_pass, _fail])
