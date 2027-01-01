@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 19 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 20 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 3 red, 19 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **18 pass, 3 red, 20 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -14,6 +14,8 @@ Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of 
 
 **17:55 UTC, FOR Z AND MQ: test_hamlet_play is red on preview 2b, and it is a player's trouble, not the test's.** HP4, HP6: in Fenarbrook (the stone that was sent back) he looks at the open cut, goes back to the quarrier who is to tell him what lies in it, as his goal says, and the question is not on the page; five times. So the village's matter stands still for that day at least. HP3 is red besides: nobody of the village can be asked (GT4 has shown that row to be the play's own, 0101_075224).
 **MQ has found and cured it:** 67aab64f46 ("whoever is sent back to somebody with something new to ask finds the question there, though he asked this morning"), with what it rests on in `claude/cloud-mq-join` 94fe94f03c, READY, on the named head, the suite green on it (GT9, 0101_103000). **2b does not have it;** STATUS_Z counts MQ's join for SK's join only. Two runs say the rest, they go first here: the named head 66d7fd86 as it is, and 2b with MQ's join (a local trial, nothing pushed: one clash, `said_first.rank` in data/dialogue/talk_menu.json).
+
+**18:00 UTC: test_hamlet_board is red on c8fdc7b2 as well, at its first step (HO1), and the rest is not reached:** when the road is done its last word should be "Ask about Ithenholt, south of here: a cart came in there by itself ... Their notice hangs on the board"; he is told "Find work in town: the notice board by the market cross, or ask at the Flagon". Green on MQ's 94fe94f0 and on SK's 070e4a28. 2b with MQ's join is asked for it too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
