@@ -3,6 +3,8 @@ extends SceneTree
 ##   RT1  the council's chamber: in by a far town's hall, out again where he went in, on ground that is there; planted: at the home town's door
 ##   RT2  loaded in the chamber (nobody knows where he went in): the road outside the town he is in
 ##   RT3  falling in with the host: at the edge of the town he stands in; planted: at the home town's
+##   RT5  what stands in the home town alone is told with its town to who reads it elsewhere, and as before to who is at home: the way to the
+##        realm's hall, and to the recruiting serjeant; planted: without it
 ##   RT4  from the home town's own door and field everything is as it was
 ##   HARNESS: he is set down in the far town; the chamber's step is the call its card's row makes (test_town_council_hall presses it).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_right_town.gd   (exit = failures)
@@ -118,6 +120,24 @@ func _run() -> void:
 	await D.frames(1)
 	_ok("RT3", bool(res.get("ok", false)) and _flat(_at(), far) < 8.0, "and there he stands when he falls in", [res, _at(), far])
 	ValleyWarCampaign.of(v).leave_march(v.local_slot)
+	var home_sid := int(s.valley_map.hamlets[v.world.built_hamlet_idx]["settlement_id"])
+	var in_home := " in " + s.settlement_name(home_sid)
+	var told: Array = []
+	for where: int in [int(s.valley_map.hamlets[idx]["settlement_id"]), home_sid, 0]:
+		AwayTown.planted_unsaid = where == 0
+		if where != 0:
+			s.slot_locations[v.local_slot] = where
+			s.active_settlement_id = where
+		else:
+			s.slot_locations[v.local_slot] = int(s.valley_map.hamlets[idx]["settlement_id"])
+			s.active_settlement_id = int(s.valley_map.hamlets[idx]["settlement_id"])
+		var rv := ValleyRankVerbs.of(s)
+		told.append([rv.hall_word(v.local_slot, rv.home_faction(v.local_slot))["text"], load("res://people/any_sword.gd").word("objective", load("res://people/any_sword.gd")._args(s, {"realm_name": "R", "enemy_name": "E"}))])
+	AwayTown.planted_unsaid = false
+	_ok("RT5", told[0].all(func(t: String) -> bool: return t.contains(in_home)), "read in another town, the way names the home town", told[0])
+	_ok("RT5", told[1].all(func(t: String) -> bool: return not t.contains(in_home) and not t.contains("{")), "at home as before", told[1])
+	_ok("RT5", not told[2].any(func(t: String) -> bool: return t.contains(in_home)), "PLANTED: elsewhere, and nobody says where", told[2])
+	s.active_settlement_id = home_sid
 	s.slot_locations[v.local_slot] = int(s.valley_map.hamlets[v.world.built_hamlet_idx]["settlement_id"])
 	out = await _round(home)
 	_ok("RT4", _flat(out, door) < 6.0 and _flat(ValleyWarCampaign.town_edge(v, home, field), field) < 0.1, "at home: the hall's door, and the muster field", [out, door])

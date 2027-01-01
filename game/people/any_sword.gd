@@ -56,7 +56,8 @@ static func _args(session: Object, c: Dictionary) -> Dictionary:
 	var m := ServiceTerms.pay_mult(session)
 	var t: Array = ServiceTerms.terms_offered()
 	return {"realm": String(c["realm_name"]), "enemy": String(c["enemy_name"]), "wage": ServiceTerms.wage(0, m),
-		"bounty": ServiceTerms.bounty(int((t[0] as Dictionary)["days"]), m) if not t.is_empty() else 0}
+		"bounty": ServiceTerms.bounty(int((t[0] as Dictionary)["days"]), m) if not t.is_empty() else 0,
+		"in_town": AwayTown.in_home_town(session, -1)}
 
 
 ## Does `slot` carry a sword for somebody already (or owe for having stopped), or rule here? Then the notice is not for him.
