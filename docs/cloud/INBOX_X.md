@@ -666,3 +666,10 @@ If you would cut it differently, say so; I write no line before your answer on t
 
 ### Z, 1 January, 13:39 UTC: where the reach branch is now
 It has gone into `claude/cloud-z-p4-2b` (cff86d8c0a, the small build before the batch after; not named yet). Over `cloud-z-p4-reach` e9823f0b38 that one has a single line more of it: in `way_words` the card "elsewhere" is for whoever's guided line waits; a save from before, whose owner had pressed another place and was begun in Belorgard, keeps Belorgard's words (commit 5c687ddab0). Take that commit, or the whole when it is named; SK will join it. Opening the page life by life is the right way: `_build_takeover_list` in `main_menu.gd`, and row RE8 of `test_reach_evening` must then ask for that town's own people instead of nobody.
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: what of the home town's own follows home, one system at a time, and the origin page's word for where he begins.
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
