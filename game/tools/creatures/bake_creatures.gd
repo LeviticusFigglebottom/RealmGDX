@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tools/creatures/bake_creatures.gd [-- only=horse,mule]
 
 func _initialize() -> void:
+	quit(1)                                # what fails below ends the run, red; without this Godot would idle on for ever
 	var only: Array = []
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):

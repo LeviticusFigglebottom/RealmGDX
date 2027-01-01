@@ -636,6 +636,9 @@ static func _resolve_tie(session: Object, player_slot: int, c: Dictionary, j: Di
 	var ch: Object = session.get("chronicle")
 	if preset == "" or ch == null:
 		return {}
+	var own := _JourneyStart.own_town_tie(preset, String(c["name"])) if ThemeTown.runs("road") else {}
+	if not own.is_empty():
+		return own
 	var family := ""
 	for fam: String in _JourneyStart.FAMILY_TO_PRESET:
 		if String(_JourneyStart.FAMILY_TO_PRESET[fam]) == preset:

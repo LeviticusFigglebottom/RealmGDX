@@ -193,7 +193,7 @@ func look(lv: Node) -> void:
 	if int(_st.get("plot", 0)) != 0 and int(_st.plot) == int(t.plot):
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
-	if PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
+	if not OneVoice.held(lv) and PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
 		_someone(lv, s, th, now)
 	match String(t.stage):
 		"task":

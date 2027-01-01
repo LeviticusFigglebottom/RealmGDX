@@ -1,7 +1,7 @@
 {
  "format": "realm-town-kin",
  "schema_version": 1,
- "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `by_world` (the same errand in the words of the land: the first entry whose `need` the world's facts meet, as in sights.json, lays its words over the kind's), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
+ "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `by_world` (the same errand in the words of the land: the first entry whose `need` the world's facts meet, as in sights.json, lays its words over the kind's), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `own`: who of the walked town a past made in the creator is with, by the tie's kind; `sum` is the one sum told of it anywhere (none: nothing is owed) and `sum_words` the same in words, `row` opens their talk `scene` (data/quests/talks), `where` is where they are found. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
  "from_hour": 17,
  "until_hour": 22,
  "day_from_hour": 8,
@@ -321,7 +321,15 @@
    "fame_refused": -3
   }
  },
+ "own": {
+  "debt_owed": {"key": "marta_quillfeather", "name": "Marta Quillfeather", "role": "innkeeper", "sum": 120, "sum_words": "a hundred and twenty coppers", "scene": "past_slate", "row": "About my slate.", "where": "at the Flagon"},
+  "kin": {"key": "wendel_marsh", "name": "Wendel Marsh", "role": "farmer", "scene": "past_kin", "row": "You wrote to me.", "where": "at his farm"},
+  "mentor": {"key": "odile_vane", "name": "Sister Odile Vane", "role": "priest", "scene": "past_teacher", "row": "You taught me my letters.", "where": "at the chapel"},
+  "rival": {"key": "dain_copper", "name": "Dain Holloway", "role": "broker", "scene": "past_rival", "row": "You and I have business.", "where": "at the Flagon, once the market is shut"},
+  "heirloom": {"key": "maelis_coin", "name": "Maelis Pryor", "role": "factor", "sum": 18, "sum_words": "eighteen coppers", "scene": "past_compass", "row": "You have my grandfather's compass.", "where": "at the Flagon, once the market is shut"}
+ },
  "words": {
+  "where": "by the well",
   "arrive": "Somebody calls your name across the street: {who}.",
   "prompt": "Speak with {caller}, who called your name",
   "prompt_after": "Speak with {caller}",
@@ -334,10 +342,10 @@
   "bought": "You pay {caller} {sum}, and the compass is yours again.",
   "gift": "{caller} gives you {gift}.",
   "short": "You have not got {sum}.",
-  "tell": "Now tell {caller}, by the well.",
+  "tell": "Now tell {caller}, {where}.",
   "not_yet": "I wait here by the well. It will keep, but not for ever.",
-  "goal_report": "It is done. Tell {caller}, by the well.",
-  "goal_pay": "Pay {caller} {sum}, by the well.",
+  "goal_report": "It is done. Tell {caller}, {where}.",
+  "goal_pay": "Pay {caller} {sum}, {where}.",
   "gone_unheard": "{caller} asked after you for three days and has gone home. The well knows that you did not come.",
   "gone_late": "You did not keep your word to {caller}. The well has heard of it."
  }

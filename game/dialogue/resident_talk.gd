@@ -49,6 +49,8 @@ var held_key := ""
 var lens: TalkLens = null
 var shot: Dictionary = {}
 var _shot_key := ""
+## Whoever speaks first (TalkScenes): what they have called to him, and whether he has answered.
+var first := TalkFirst.new()
 
 
 ## Builds this slot's panel and mounts it on the slot's HUD orchestrator.
@@ -171,7 +173,7 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 		var p: Vector3 = c.pos
 		var to := Vector2(p.x - pos.x, p.z - pos.z)
 		var d := to.length()
-		if absf(p.y - pos.y) > 2.5 or d > TALK_REACH_M:
+		if absf(p.y - pos.y) > 2.5 or d > float(c.get("reach", TALK_REACH_M)):
 			continue
 		var in_front := f2 == Vector2.ZERO or d < 0.05 or to.normalized().dot(f2) >= FRONT_DOT
 		if d > CLOSE_REACH_M and not in_front:
@@ -186,7 +188,34 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 	return best
 
 
-## The interact key: talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
+## The key on somebody the prompt names: a talk with `key` and nobody else (no second search: whoever walks between, and whichever
+## way his body stands while the lens looks at them, it is them). He turns to them. True when a talk opened or one is open.
+func use_key(key: String) -> bool:
+	if is_open():
+		return true
+	for c: Dictionary in _candidates():
+		if String(c["key"]) != key:
+			continue
+		var id := _person_for(c)
+		if id == 0:
+			return false
+		talking_key = key
+		if talk_to(id).is_empty():
+			return false
+		var me := _player_body()
+		if me != null and me.get(&"face_yaw") != null and not bool(me.call(&"is_riding") if me.has_method(&"is_riding") else false):
+			me.set(&"face_yaw", yaw_toward(me.global_position, c["pos"]))
+		return true
+	return false
+
+
+## Whether `key` still stands where the key of `pos` reaches them.
+func reaches(key: String, pos: Vector3) -> bool:
+	return _candidates().any(func(c: Dictionary) -> bool: return String(c["key"]) == key and absf((c["pos"] as Vector3).y - pos.y) <= 2.5 \
+		and Vector2((c["pos"] as Vector3).x - pos.x, (c["pos"] as Vector3).z - pos.z).length() <= TALK_REACH_M)
+
+
+## By the look given, without a prompt (tools, tests): talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
 ## the key does nothing more then); false when nobody is there, so the scene's other interactions run.
 func try_interact(pos: Vector3, fwd: Vector3) -> bool:
 	if is_open():
@@ -194,6 +223,8 @@ func try_interact(pos: Vector3, fwd: Vector3) -> bool:
 	var c := nearest(pos, fwd)
 	if c.is_empty():
 		return false
+	if bool(c.get("placed", false)):
+		return not talk_to_placed(String(c["key"])).is_empty()
 	var id := _person_for(c)
 	if id == 0:
 		return false
@@ -212,16 +243,155 @@ func talk_to(npc: int) -> Dictionary:
 	talking = npc
 	if talking_key == "":
 		talking_key = _resident_key(npc)
-	var resp: Dictionary = svc.call(&"choose", pid, npc, "open")
+	var sc := scenes()
+	var resp: Dictionary = {}
+	if sc != null and sc.speaks(player_slot, talking_key) and not bool(svc.call(&"takes_him", pid, npc)):
+		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc))
+	if resp.is_empty():
+		resp = svc.call(&"choose", pid, npc, "open")
+	first.opened(talking_key, _here())
+	BarkLabel.hush(talking_key.hash())          # what was called over the lane is on the page now
 	var out := _show(resp, true)
 	_start_hold()
 	return out
+
+
+# ------------------------------------------------------------------ a scene that owns the talk (TalkScenes)
+
+## The journey's scenes; null where there is no journey.
+func scenes() -> TalkScenes:
+	var h := host_node()
+	var s: Variant = h.get(&"session") if h != null and is_instance_valid(h) else null
+	return TalkScenes.of(s as Object) if s is ValleySession else null
+
+
+## Somebody a story has put here, who is in no town's book.
+func talk_to_placed(key: String) -> Dictionary:
+	var sc := scenes()
+	var p := sc.placed(player_slot, key) if sc != null else {}
+	if p.is_empty():
+		return {}
+	var npc := TalkScenes.placed_id(key)
+	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]))
+	if resp.is_empty():
+		return {}
+	talking = npc
+	talking_key = key
+	first.opened(key, (p["body"] as Node3D).global_position)
+	BarkLabel.hush(key.hash())
+	return _show(resp, true)
+
+
+func _speaker_name(npc: int) -> String:
+	if npc < 0:
+		var sc := scenes()
+		return String(sc.placed(player_slot, talking_key).get("name", "")) if sc != null else ""
+	var st := _store()
+	return String(st.call(&"display_name", npc)) if st != null else ""
+
+
+func _here() -> Vector3:
+	var me := _player_body()
+	return me.global_position if me != null and me.is_inside_tree() else Vector3.ZERO
+
+
+## His row while a scene runs with this person, or a row kept for them; {} when the choice is not the scene's.
+func _scene_owns(choice: String) -> Dictionary:
+	var sc := scenes()
+	if sc == null or talking_key == "":
+		return {}
+	if choice == "farewell" and (talking < 0 or last_response.has("after") or sc.running(player_slot, talking_key) != ""):
+		var bye := {"npc": talking, "player": _player_person(), "speaker": _speaker_name(talking), "lines": [], "menu": [], "closed": true, "outcome": ""}
+		close()                            # she keeps her place in it: nothing is said over his shoulder
+		return bye
+	if not choice.begins_with(TalkScenes.PREFIX):
+		return {}
+	var npc := talking
+	var r := sc.choose(player_slot, talking_key, npc, _player_person(), _speaker_name(npc), choice)
+	if r.has("service"):
+		var ask := String(r["service"])
+		var own := _scene_choice(ask)
+		if own.is_empty() and _service() != null:
+			own = _service().call(&"choose", _player_person(), npc, ask)
+		if not own.is_empty():
+			own = own.duplicate(true)
+			own["lines"] = (own.get("lines", []) as Array) + (r["lines"] as Array)
+			r = own
+	elif r.has("after"):
+		r["menu"] = r["after"]
+	elif bool(r.get("scene_over", false)):
+		r["menu"] = _service().call(&"resume", _player_person(), npc) if npc > 0 and _service() != null else [TalkScenes._goodbye()]
+	return _show(r, false)
+
+
+func first_hero() -> Dictionary:
+	var me := _player_body()
+	if is_open() or me == null or not me.is_inside_tree() or _not_now():
+		return {}
+	return {"pos": me.global_position, "fwd": _looks()}
+
+
+func first_folk() -> Array:
+	return _candidates()
+
+
+func first_sees(pos: Vector3) -> bool:
+	var me := _player_body()
+	if me == null or not me.is_inside_tree():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(me.global_position + Vector3.UP * 1.5, pos + Vector3.UP * 1.5, 1)
+	return me.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _person_of_first(who: Dictionary) -> int:
+	return _person_for(who)
+
+
+func first_open(who: Dictionary) -> void:
+	if bool(who.get("placed", false)):
+		talk_to_placed(String(who["key"]))
+		return
+	var id := _person_of_first(who)
+	if id != 0:
+		talking_key = String(who["key"])
+		talk_to(id)
+
+
+## They turn to him and say `text` aloud.
+func first_call(who: Dictionary, text: String) -> void:
+	var sc := scenes()
+	var body: Node3D = sc.placed(player_slot, String(who["key"])).get("body", null) if bool(who.get("placed", false)) else null
+	var at: Vector3 = who["pos"]
+	var id := _person_of_first(who) if body == null else 0
+	var rig := _speaker_rig(id) if id != 0 else null
+	if rig != null and is_instance_valid(rig):
+		rig.say([[text, String(FacePlay.mood_of(text, 0))]])
+		rig.glance(_here() + Vector3.UP * 1.6, 4.0)
+	BarkLabel.spawn(body.get_parent() if body != null else host_node(), at + Vector3(0.0, 1.45, 0.0), text, 3.4, 90, String(who["key"]).hash())
+
+
+## Which way he looks; and what keeps anybody from speaking to him now: a fight, a page open, the saddle, lying down.
+func _looks() -> Vector3:
+	var me := _player_body()
+	var yaw: Variant = me.get(&"face_yaw") if me != null else null
+	return Vector3(sin(float(yaw)), 0.0, cos(float(yaw))) if yaw != null else Vector3.ZERO
+
+
+func _not_now() -> bool:
+	var h := host_node()
+	if h == null or not h.has_method(&"_is_any_modal_open"):
+		return false
+	var me := _player_body() as RigActor
+	return ValleyKeyGate.fight_on(h) != &"" or bool(h.call(&"_is_any_modal_open")) or (me != null and (me.is_down() or me.is_riding()))
 
 
 ## Runs one choice (the panel's signal, or a test). Farewell ends the conversation once its line is read.
 func choose(choice: String) -> Dictionary:
 	if talking == 0:
 		return {}
+	var scene := _scene_owns(choice)
+	if not scene.is_empty():
+		return scene
 	var own := _scene_choice(choice)
 	if not own.is_empty():
 		return _show(own, false)
@@ -311,6 +481,7 @@ func _stop_hold() -> void:
 
 func _process(dt: float) -> void:
 	_tick_lens()
+	first.tick(scenes(), player_slot, self, dt)
 	if held_key == "":
 		return
 	if not is_open():
@@ -353,19 +524,23 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
-	if opening:
+	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0 or out.has("after")      # a scene's page is said alone, too
+	if opening and not staged:
 		_own_tic(out)
-	out = _decorate(out, opening)
-	if not bool(out.get("grave", false)):                          # lane N: what weighs on them is said alone (SettlementTalk.grave_only)
+	if not staged:
+		out = _decorate(out, opening)
+	if not staged and not bool(out.get("grave", false)):                          # lane N: what weighs on them is said alone (SettlementTalk.grave_only)
 		out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
 		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
+	if scenes() != null and talking_key != "" and not bool(out.get("closed", false)):
+		out = scenes().dress(player_slot, talking_key, out)
 	last_response = out
 	history.append(out)
 	var who := int(out.get("npc", 0))
 	if who != 0:
 		SaidGestures.fit(out.get("lines", []), who, _speaker_rig(who))
 		var st := _store()
-		var feeling := int((st.call(&"person", who) as Dictionary).get("mood", 0)) if st != null and st.has_method(&"person") else 0
+		var feeling := int((st.call(&"person", who) as Dictionary).get("mood", 0)) if st != null and who > 0 and st.has_method(&"person") else 0
 		play_lines(_speaker_rig(who), who, out.get("lines", []), feeling, _player_body())
 	if history.size() > 32:
 		history.remove_at(0)

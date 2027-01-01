@@ -29,6 +29,13 @@ static func moves(model: String, P: Dictionary, v: Array) -> Array[String]:
 		"flip_ring":
 			for i in v.size():
 				out.append("light:%d" % i)
+		"train":
+			for i in int(P.n):
+				if int(v[i]) == 0:
+					out.append("light:%d" % i)
+			for k in v.size() - int(P.n):
+				if int(v[int(P.n) + k]) == 0:
+					out.append("pull:%d" % k)
 		"balance":
 			for i in v.size():
 				if int(v[i]) == 0:
@@ -105,6 +112,29 @@ static func step(model: String, P: Dictionary, v: Array, action: String) -> Dict
 			for k: int in (P.links as Array)[i]:
 				n[k] = 1 - int(n[k])
 			ev.append({kind = "light", lit = n.duplicate()})
+		"train":
+			# bowls lit one after another in the order the wall shows (`order`): the wrong one, and the draught takes them all.
+			# `gusts` [[bowl, shutter], ...]: that bowl stands in a draught until its shutter is down.
+			var i := int(a[1])
+			var many := int(P.n)
+			if verb == "pull":
+				n[many + i] = 1
+				ev.append({kind = "lever", lever = i, up = 1})
+			else:
+				var lit := 0
+				for k in many:
+					lit += int(n[k])
+				if int((P.order as Array)[lit]) != i:
+					for k2 in many:
+						n[k2] = 0
+					ev.append({kind = "light", lit = n.slice(0, many)})
+					ev.append({kind = "discord"})
+				elif (P.get("gusts", []) as Array).any(func(g: Array) -> bool: return int(g[0]) == i and int(v[many + int(g[1])]) == 0):
+					ev.append({kind = "light", lit = n.slice(0, many)})
+					ev.append({kind = "gust", bowl = i})
+				else:
+					n[i] = 1
+					ev.append({kind = "light", lit = n.slice(0, many)})
 		"balance":
 			var i := int(a[1])
 			if verb == "put":
@@ -215,6 +245,8 @@ static func goal(model: String, P: Dictionary, v: Array) -> bool:
 				if x == 0:
 					return false
 			return true
+		"train":
+			return not v.slice(0, int(P.n)).has(0)
 		"balance":
 			return balance_diff(P, v) == int(P.target)
 		"beam":

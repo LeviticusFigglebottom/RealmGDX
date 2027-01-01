@@ -11,7 +11,10 @@ extends SceneTree
 ##   GL3b nobody is named there before he has been told; asked about the town, a keeper tells, and the line names who it is while
 ##        that door is open
 ##   GL3c at two in the night it names no house whose door is shut; planted: the day's words at that hour are found
+##   GL8  who is sent to a house for work finds it on that house's card, a row he can press, at ten, at half past four and at nine in the
+##        evening; when no house pays for any, the line says so (QA audit 14, 3); planted: work promised by the kind of house is found out
 ##   GL5  planted: a line that knows only home is found out in the town
+##   GL7  the journal's Active page says the same, and not that nothing is to be done; planted, it does
 ##   GL6  back home it is home's again, and the mark is gone
 ##   godot --headless --path game --script res://tests/z/test_free_goal.gd
 
@@ -142,6 +145,38 @@ func _told(v: LivingValley, tl: TownLife, e: Dictionary, fh: ValleyFirstHour) ->
 	_gate("GL3b", (g.contains(String(b["keeper"])) and g.contains(String(b["name"])) and g.contains("looking for help")) == open, "told of it, the line names him while his door is open (%s)" % ("open" if open else "shut"), g)
 
 
+## At three hours of the day: the line's promise, held against the card of the house it names. The promises that are not kept, and how many were made.
+func _work(v: LivingValley, tl: TownLife, e: Dictionary, fh: ValleyFirstHour) -> Array:
+	var broken := PackedStringArray()
+	var made := 0
+	for h: float in [10.0, 16.5, 21.0]:
+		v.living_clock.advance_minutes(posmod(roundi(h * 60.0) - ValleyOrientation.visible_minute(v), 1440))
+		v.atmosphere_rig.set_hour(h, true)
+		v.living_clock.flush_jobs()
+		for i in 60:
+			await process_frame
+		var g := fh.goal()
+		print("  %s at %.1f: %s" % [e["town"]["name"], TownLife.hour_of(v), g])
+		var said := FreeGoal.read(v)
+		if not g.contains("willing hands"):
+			var pays := (e["businesses"] as Array).filter(func(b: Dictionary) -> bool: return not FreeGoal.paid_job(tl, v, b).is_empty())
+			if not pays.is_empty() and not g.contains("looking for help"):
+				broken.append("%.1f: there is work at %s, and the line says: %s" % [h, pays[0]["name"], g])
+			continue
+		made += 1
+		var b2: Dictionary = (e["businesses"] as Array).filter(func(x: Dictionary) -> bool: return String(x["name"]) == String(said["house"]) and (said["at"] as Vector3).is_equal_approx(x["pos"]))[0]
+		tl.open_card(v, b2)
+		await process_frame
+		var card: Object = v.hud_orchestrator.interaction_card
+		var rows: Array = tl._card._ids.filter(func(id: String) -> bool:
+			var btn := card.call(&"choice_button", id) as Button
+			return id.begins_with("act:") and btn != null and not btn.disabled and String(said["job"]) != "" and btn.text.contains(String(said["job"])))
+		tl.choose(v, "leave")
+		if rows.is_empty():
+			broken.append("%.1f: %s has no such row, and the line says: %s" % [h, b2["name"], g])
+	return [broken, made]
+
+
 ## Two in the night.
 func _night(v: LivingValley, tl: TownLife, e: Dictionary, fh: ValleyFirstHour) -> void:
 	var by_day := fh.goal()
@@ -202,6 +237,20 @@ func _run() -> void:
 		if not closer:
 			print("  named: %s" % str(named.map(func(r: Dictionary) -> String: return r["town"]["name"])))
 		_gate("GL4", closer and g.contains(way) and String(there["words"]) == g, "on the road to %s: who wants somebody, and the way" % t["name"], g)
+	var kept := 0
+	for e8: Dictionary in rows.slice(0, 3):
+		await _stand(v, D, e8["town"]["centre"])
+		var w8: Array = await _work(v, tl, e8, fh)
+		kept += int(w8[1])
+		_gate("GL8", (w8[0] as PackedStringArray).is_empty(), "%s: who is sent for work finds it on the card, and none is kept from him" % e8["town"]["name"], w8[0])
+	_gate("GL8", kept > 0, "work was promised", kept)
+	FreeGoal.fault = "by_kind"
+	var found := 0
+	for e9: Dictionary in rows.slice(0, 3):
+		await _stand(v, D, e9["town"]["centre"])
+		found += (await _work(v, tl, e9, fh))[0].size()
+	_gate("GL8", found > 0, "planted: work promised by the kind of house is found out", found)
+	FreeGoal.fault = "no_villages"
 	await _stand(v, D, rows[0]["town"]["centre"])
 	await _night(v, tl, rows[0], fh)
 	FreeGoal.fault = "nowhere"
@@ -209,6 +258,20 @@ func _run() -> void:
 	FreeGoal.fault = "no_villages"
 	await _stand(v, D, Vector2(8, 12))
 	_gate("GL6", fh.goal() == free and v.hud.goal_text() == free, "home again: home's line", v.hud.goal_text())
+	v.action_open_realm_hub(&"journal")
+	await D.frames(3)
+	var js: JournalScreen = v.hud_orchestrator.screens_host.journal_screen
+	for planted: bool in [false, true]:
+		if planted:
+			js.goal_words = Callable()
+			js.refresh()
+			await D.frames(1)
+		var aim := js.find_child("AimLine", true, false) as Label
+		var empty := js.find_child("EmptyStateLabel", true, false) as Label
+		if planted:
+			_gate("GL7", aim == null and empty != null, "planted: the page that knows no goal says that nothing is owed", empty.text if empty != null else "")
+		else:
+			_gate("GL7", js.get_active_quests().is_empty() and aim != null and aim.text == free and empty == null, "the journal's Active page says what the line outside says", [js.get_active_quests().size(), aim.text if aim != null else "none"])
 	print("free_goal: %d checks, %d failed" % [checks, fails])
 	D.finish()
 	quit(fails)
