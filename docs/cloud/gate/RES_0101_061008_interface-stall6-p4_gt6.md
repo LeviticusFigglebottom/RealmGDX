@@ -1,11 +1,11 @@
-# Result 0101_061008_interface-stall6-p4_gt6 (part, 6 to come, by GT6)
+# Result 0101_061008_interface-stall6-p4_gt6 (part, 5 to come, by GT6)
 - branch: claude/prod-interface-p4 @ e5823707; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_w_trade_felt, test_w_fix_luxury_live, test_w_fix_trade_live, test_life_wanted, test_valley_matters, test_taken_by_the_watch, 06:27 UTC. **What is not named here is free.**
 On the newest of the stall's commits, e5823707 (stall8), not on stall6's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_w_trade_felt | e5823707 | pass | 285 | 5.3 | 0 |
 
