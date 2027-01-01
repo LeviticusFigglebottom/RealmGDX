@@ -6,6 +6,8 @@ taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, 01:20 UTC. 
 
 test_evening_by_mouse: superseded by 0101_012418_people-join4-p4, where GT6 has it.
 
+test_first_evening_keys: 14 of 15, only FE2, the old arrival card (see 0101_004159_people-join2-p4_gt6). This commit is from before its cure 515a8104; join4 has it. FE3 is green here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | c12d109c | **FAIL** rc=1 | 265 | 6.5 | 0 |
