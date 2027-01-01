@@ -1,7 +1,5 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 1 to come, 15:20 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (FINAL, 15:37 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: places_table.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken by GT3, the whole list, on 3f15a77efc: test_every_script_loads test_site_moments test_site_moments_played__kinds_graves test_site_moments_played__kinds_gallery test_site_moments_played__kinds_water test_db_posts test_db_loot_rules test_db_loot_ten test_site_deal test_db_bosses_unit places_table.**
 
@@ -44,10 +42,11 @@ SUMMARY: 6 PASS, 3 FAIL
 ```
 SP1 is the planted fault: with nothing dealt SD1 stays green all the same, so today SD1 would not notice. Not run on an older commit.
 
-6 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water
+7 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| places_table | PASS | 1042 | 3.8 | 1 |
 | test_db_bosses_unit | PASS | 77 | 3.5 | 1 |
 | test_db_loot_rules | PASS | 51 | 3.5 | 1 |
 | test_db_loot_ten | PASS | 112 | 3.3 | 1 |
