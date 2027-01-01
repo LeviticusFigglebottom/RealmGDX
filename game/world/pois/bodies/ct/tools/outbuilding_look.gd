@@ -6,7 +6,7 @@ extends SceneTree
 
 const One := preload("res://world/pois/bodies/ct/tools/one_outbuilding.gd")
 const TILE := Vector2i(640, 360)
-const WORKS: Array[String] = ["lambing", "herbs", "oil", "saddles", "spades", "apples", "sacks", ""]
+const WORKS: Array[String] = ["lambing", "herbs", "oil", "tack", "spades", "apples", "sacks", ""]
 
 var _a := {}
 

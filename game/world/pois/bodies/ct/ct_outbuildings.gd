@@ -7,9 +7,6 @@ extends RefCounted
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const S := PoiCanvas.S
 const SEEN := &"ct_outbuildings"      # what the yard kit set down and the way it looks, for whoever asks (the test): [{what, x, z, looks}]
-## What a lean-to is for, by the kind of place it stands at.
-const WORK := {"shepherd_hut": "lambing", "witch_hut": "herbs", "lighthouse": "oil", "nomad_camp": "saddles", "leper_colony": "spades",
-	"hermit_cottage": "apples", "windmill": "sacks", "woodcutters_camp": "bunks", "hunting_lodge": "saddles"}
 
 
 ## The frame of one thing at column (x, z): `turned` lays its `a` along z, `to` (1 or -1) is the way its open side looks.
@@ -257,12 +254,12 @@ static func _inside(f: Frame, work: String, old: bool) -> void:
 			_hang(f, "coil", Vector3(6, 0, 1), 0.0, -PI * 0.5)
 			_hang(f, "jar", Vector3(9, 0, -6))
 			_hang(f, "jar", Vector3(8, 0, -5))
-		"saddles":                                       # two saddles on a rail, bridles on pegs, a hide over the side
+		"tack":                                       # two seats for horses on a rail, bridles on pegs, a hide over the side
 			f.box("timber", -8, 7, -3, 4, 7, -3)
 			for a2: int in [-8, 4]:
 				f.box("timber", a2, 0, -3, a2, 6, -3)
 			for q4 in 2:
-				_hang(f, "saddle", Vector3(-5 + q4 * 6, 8, -3), PI * 0.5)
+				_hang(f, "seat", Vector3(-5 + q4 * 6, 8, -3), PI * 0.5)
 			f.box("hide", 7, 3, -7, 10, 8, -7)
 			_hang(f, "coil", Vector3(-9, 7, -7))
 			f.fine("basket", Vector3(8, 0, -3), {"r": 0.3, "h": 0.45})
@@ -670,7 +667,7 @@ static func _tool(f: PoiFine, more: Dictionary, kind: String) -> void:
 		"loaf":
 			f.lathe(PackedVector2Array([Vector2(0.12, 0.0), Vector2(0.14, 0.04), Vector2(0.10, 0.10), Vector2(0.0, 0.12)]), 12, "hide", 1.15, 0.8)
 			f.box(Vector3(0, 0.117, 0), Vector3(0.14, 0.008, 0.012), "straw", 1.1)
-		"saddle":
+		"seat":
 			f.lathe(PackedVector2Array([Vector2(0.20, -0.02), Vector2(0.19, 0.05), Vector2(0.0, 0.07)]), 12, "hide", 1.0, 1.4)
 			for e4: float in [-1.0, 1.0]:
 				f.box(Vector3(e4 * 0.2, -0.16, 0), Vector3(0.025, 0.36, 0.34), "hide", 0.85, Basis(Vector3.BACK, -e4 * 0.12), 1.15)

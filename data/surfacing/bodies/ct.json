@@ -3,6 +3,7 @@
  "doc": "Lane CT's kinds of place (docs/cloud/y/BODIES.md has every key).",
  "kinds": {
   "lighthouse": {
+   "lean_to": "oil",
    "half": [9, 9],
    "height": 27,
    "lay": "level",
@@ -13,6 +14,7 @@
    "by_card": ["talk", "news"]
   },
   "shepherd_hut": {
+   "lean_to": "lambing",
    "half": [9, 8],
    "height": 7,
    "lay": "level",
@@ -24,6 +26,7 @@
    "by_card": ["talk", "news"]
   },
   "hermit_cottage": {
+   "lean_to": "apples",
    "half": [8.5, 8.5],
    "height": 9,
    "lay": "level",
@@ -35,6 +38,7 @@
    "by_card": ["talk", "news"]
   },
   "witch_hut": {
+   "lean_to": "herbs",
    "half": [8, 8],
    "height": 12,
    "lay": "level",
@@ -56,6 +60,7 @@
    "by_card": ["talk", "news"]
   },
   "nomad_camp": {
+   "lean_to": "tack",
    "tents": ["canvas", "hide"],
    "half": [15, 14],
    "height": 7,
@@ -90,6 +95,7 @@
    "by_card": ["talk", "news"]
   },
   "leper_colony": {
+   "lean_to": "spades",
    "half": [15, 14],
    "height": 9,
    "lay": "level", "passes": ["state"],

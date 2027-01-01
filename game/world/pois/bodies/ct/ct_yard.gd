@@ -226,7 +226,7 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 			for e7: int in [-6, 6]:
 				_b(c, "timber", x, z, t, e7, 0, -1, e7, 3, 1)
 		"shed":
-			Out.shed(c, x, z, t, to, String(Out.WORK.get(String(spec["kind"]), "")), old)
+			Out.shed(c, x, z, t, to, String(PoiBody.row(String(spec["kind"])).get("lean_to", "")), old)
 		"pit":
 			for q11 in 10:
 				B.lump(c, "soil", Vector3(x + cos(q11 * TAU / 10.0) * 7.0, 0, z + sin(q11 * TAU / 10.0) * 7.0), Vector3(2.6, c.rrange(2, 4), 2.6), 0.3)

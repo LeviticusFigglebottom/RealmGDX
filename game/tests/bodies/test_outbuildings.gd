@@ -61,7 +61,7 @@ func _run() -> void:
 	_gate("OB2", bare.is_empty(), "each wears or holds what tells whose work is done there", str(bare))
 	_gate("OB3", same.is_empty(), "no two of a kind are the same", str(same))
 	var trades := {}
-	for w: String in ["lambing", "herbs", "oil", "saddles", "spades", "apples", "sacks", "saws"]:
+	for w: String in ["lambing", "herbs", "oil", "tack", "spades", "apples", "sacks", "saws"]:
 		var c2: PoiCanvas = One.make("shed", 2, {"work": w, "only_canvas": true})["canvas"]
 		trades[str(things(c2)) + c2.voxel_digest()] = w
 	_gate("OB3", trades.size() == 8, "a lean-to of another trade holds other things", str(trades.values()))
