@@ -32,6 +32,7 @@ var deed_gaps: Array = []
 var sounds := {}
 var walked := 0.0
 var why := {}                          # what the road's own director said at each check: reason -> times
+var stood: Array = []                  # [second, kind]: whom the road set down
 var why_we := {}                       # and what held the weather's own meetings back then: reason -> times
 var _draw_from: Variant = null
 
@@ -262,6 +263,8 @@ func _run() -> void:
 			_draw_from = ld["from"]
 			var said_why := String(ld.get("reason", ""))
 			why[said_why] = int(why.get(said_why, 0)) + 1
+			if said_why == "drawn":
+				stood.append([roundi(t), ld["kind"]])
 			var said_we := _weather_says(said_why)
 			why_we[said_we] = int(why_we.get(said_we, 0)) + 1
 		if n % 3600 == 0:
@@ -299,7 +302,7 @@ func _run() -> void:
 	_gap(deed_gaps, last_deed)
 	var empty := rows.filter(func(r: Dictionary) -> bool: return r.keys().all(func(c: String) -> bool: return c == "small")).size()
 	print("SUM %s" % JSON.stringify({"seed": opt["seed"], "way": way[1], "how": opt["how"], "sky": opt["sky"], "play_s": roundi(t), "walked_m": roundi(walked), "arrived": k >= pts.size(), "minutes": rows.size(),
-		"empty_minutes": empty, "gaps_over_2min": gaps, "nothing_to_answer_over_2min": deed_gaps, "met": _count("met"), "seen": _count("seen"), "told": _count("told"), "said": _count("said"), "asked": _count("asked"), "stuck": harness, "road_says": why, "weather_says": why_we,
+		"empty_minutes": empty, "gaps_over_2min": gaps, "nothing_to_answer_over_2min": deed_gaps, "met": _count("met"), "seen": _count("seen"), "told": _count("told"), "said": _count("said"), "asked": _count("asked"), "stuck": harness, "stood": stood, "road_says": why, "weather_says": why_we,
 		"wall_s": (Time.get_ticks_msec() - wall) / 1000}))
 	await LJ.finish(self, j)
 	quit(0)
