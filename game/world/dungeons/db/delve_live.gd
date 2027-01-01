@@ -112,7 +112,7 @@ static func heard_of_site(lv: Node, sid: String) -> void:
 	if not (session is Object):
 		return
 	var roster: Variant = (session as Object).get(&"site_dungeon_roster")
-	var plan: Dictionary = (roster as Dictionary).get("plans_by_site_id", {}).get(sid, {}) if roster is Dictionary else {}
+	var plan: Dictionary = (roster as Dictionary).get("plans_by_site_id", {}).get(sid.trim_prefix("entrance_"), {}) if roster is Dictionary else {}      # (a mouth is "entrance_site_4", its plan "site_4")
 	if not plan.is_empty():
 		SitePreset.heard(session as Object, int(lv.get(&"local_slot")), plan)
 

@@ -109,12 +109,16 @@ func _go() -> void:
 	ValleyWaysDown.planted_middle = false
 	var plans: Dictionary = v.session.site_dungeon_roster["plans_by_site_id"]
 	var sid := String(near[0]["id"])
-	var before := SitePreset.heard_of(v.session, v.local_slot, plans.get(sid, {}))
+	var before := SitePreset.heard_of(v.session, v.local_slot, plans[sid.trim_prefix("entrance_")])
 	var text := _said(talk.choose(ValleyWaysDown.ASK))
 	var place := SettlementEntrances.place_name(v, near[0])
 	_ok("WA2", text.to_lower().contains(place.to_lower()) and not text.contains("{") and middle[0] != "site:" + sid, "told of %s, %d m from here; planted, they would name %s" % [place, roundi((near[0]["mouth"] as Vector2).distance_to(Vector2(me.x, me.z))), middle[0]], text)
 	var mark := MapKnowledge.of(v.session).mark_of(v.local_slot, "below_door:site:" + sid)
-	_ok("WA3", not before and SitePreset.heard_of(v.session, v.local_slot, plans.get(sid, {})) and String(mark.get("words", "")) == place, "it is in the Ledger's page and on his map", [before, mark])
+	_ok("WA3", not before and SitePreset.heard_of(v.session, v.local_slot, plans[sid.trim_prefix("entrance_")]) and String(mark.get("words", "")).to_lower() == place.to_lower(), "it is in the Ledger's page and on his map", [before, mark])
+
+	var sid2 := String(near[1]["id"])
+	DelveLive.mouth_line(v, near[1])
+	_ok("WA3", SitePreset.heard_of(v.session, v.local_slot, plans[sid2.trim_prefix("entrance_")]) and not SitePreset.heard_of(v.session, v.local_slot, plans[String(near[2]["id"]).trim_prefix("entrance_")]), "who has stood before a mouth has heard of the place too; planted: of a third he has not", sid2)
 
 	var texts: Array[String] = [text]
 	for _k in 3:
