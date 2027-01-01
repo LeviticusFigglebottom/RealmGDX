@@ -14,7 +14,7 @@ Played on `claude/cloud-sk-after` 662c16fbd1, Old Empire, seed 3, headless, `--f
 | Beggar | ok | ok, the granary | ok, 3 / 4 s, Delia | ok | ok | ok, 7 s, 29 m | ok, three people; then "tomorrow" (67 s) | **RED** |
 
 "3 / 4 s": called at 3.3 s, told at 4.5 s after waking, without a step. He answers at once and runs; no time for reading is in it. No SCRIPT ERROR in any of them. In step 5 the line is held against the mark only where it names somebody of the town (the guard); for the others the key at the mark named the one the line named.
-The craftsman's, the ruler's and the priest's rows are from a somewhat older state of the walker than what is committed (see "Half done").
+The guard's, the merchant's, the craftsman's, the ruler's and the priest's rows are from a somewhat older state of the walker than what is committed (see "Half done").
 
 ## Faults of the game
 1. **Nobody who sent him says a word when he comes back, in all seven** (lane X). His matter is done, and she says what she said at dawn ("There's bread for 16 days"). Her first words may even say nobody has taken it up. `game/scenes/valley/x/valley_own_life.gd:397` (`_came_of_it` gives "" as soon as he has said yes) and `data/quests/talks/own_life_again.json` (only `{said_1}`). Still so in `cloud-x-morning` 8ecc35ef5b, by reading. Any life, seed 3.
@@ -32,8 +32,8 @@ Only between the jetty and the mill (guard, west round): at (-91.9, 1.8, 15.6), 
 - `plant=mark` (mark read 25 m aside): SL5 red, "the line names Torwald Reed, 25 m from the mark".
 
 ## Half done, and the very next step
-- The last change was played by the beggar alone (the same table row), **never on the guard's way, for which it was made**: the walker keeps to the whole way round he has seen, looks twice as far, and presses nothing while more than 6 m from the mark (the guard had hired a boat at the jetty). Next step: `life=guard`, seed 3; he should go from jetty to mill without a STUCK line.
-- Then one run each of ruler, craft and priest on the committed state, and seed 11 for guard, noble, craft, beggar (queued, none ran).
+- The last change was played by the noble and the beggar (both 10 of 11, step 8 red), **never on the guard's way, for which it was made**: the walker keeps to the whole way round he has seen, looks twice as far, and presses nothing while more than 6 m from the mark (the guard had hired a boat at the jetty). Next step: `life=guard`, seed 3; he should go from jetty to mill without a STUCK line.
+- Then one run each of ruler, merchant, craft and priest on the committed state, and seed 11 for guard, noble, craft, beggar (queued, none ran).
 - Never run: the seven thin files themselves, the runner's list, the tools' checks (test_list_guard, lints), any seed but 3, any world but Old Empire, the refusal, F5 and F9.
 
 ## What the run does not see
