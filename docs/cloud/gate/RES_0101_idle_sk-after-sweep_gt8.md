@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 15 to come, 20:45 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 14 to come, 20:48 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -16,6 +16,7 @@
 | test_keys_come_back_over_1 | PASS | 0 | 201 | 0 | 0 |
 | test_keys_come_back_pairs_1 | PASS | 0 | 192 | 0 | 0 |
 | test_keys_come_back_pairs_3 | PASS | 0 | 186 | 0 | 0 |
+| test_keys_come_back_valley | PASS | 0 | 173 | 0 | 1 |
 | test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
 | test_keys_come_back_valley_rest | PASS | 0 | 214 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 144 | 0 | 0 |
@@ -121,6 +122,11 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
 **test_keys_come_back_pairs_3** (rc=0, 186 s)
 ```
 === test_keys_come_back, flagon, pairs 3 of 5: 50 passed, 0 failed ===
+```
+
+**test_keys_come_back_valley** (rc=0, 173 s)
+```
+=== test_keys_come_back, valley, alone 1 of 1: 85 passed, 0 failed ===
 ```
 
 **test_keys_come_back_valley_pairs** (rc=0, 262 s)
