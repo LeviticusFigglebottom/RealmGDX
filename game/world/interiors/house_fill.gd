@@ -42,10 +42,10 @@ const SIZES := {
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "saddle": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
-	"towels": Vector3i(22, 8, 28), "tub": Vector3i(24, 18, 12),
+	"towels": Vector3i(12, 8, 28), "jar": Vector3i(9, 8, 13), "tub": Vector3i(24, 18, 12),
 }
 ## Who serves stands behind or at a piece: along it and out from its wall, in voxels (the table's `keeper` names the piece).
-const STANDS := {"counter": Vector2i(40, 13), "bar": Vector2i(40, 13), "tally": Vector2i(13, 21), "beast_stalls": Vector2i(20, 34), "towels": Vector2i(11, 12), "tub": Vector2i(12, 22)}
+const STANDS := {"counter": Vector2i(40, 13), "bar": Vector2i(40, 13), "tally": Vector2i(13, 21), "beast_stalls": Vector2i(20, 34), "towels": Vector2i(6, 13), "weigh_beam": Vector2i(14, 17), "tub": Vector2i(12, 22)}
 const UNDER_EAVES: Array[String] = ["beast_stalls"]      # its manger stands where the roof comes down: cut to the roof
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
 const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table", "towels"]      # what may stand before a window: it takes little of its light
@@ -835,7 +835,7 @@ func _spot(what: String, k: int) -> Dictionary:
 	for z0 in range(maxi(within.position.y, 0), mini(within.end.y, nz)):
 		for x0 in range(maxi(within.position.x, 0), mini(within.end.x, nx)):
 			var i := x0 + nx * z0
-			can[i] = 1 if ((place[i] == 1 and stand[i] == 1) or (eaves and under[i] == 1)) and kept[i] == 0 else 0
+			can[i] = 1 if place[i] == 1 and stand[i] == 1 and kept[i] == 0 or eaves and under[i] == 1 and kept_hard[i] == 0 else 0
 	var free := _sums(can)
 	var along := ceili(float(s.x) / E)
 	var deep := ceili(float(s.y) / E)
@@ -1282,12 +1282,18 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 				_b(x18, 0, 0, x18, 1, v, &"oak")
 			for y18: int in [11, 21]:
 				_b(0, y18, 2, u, y18, 2, &"oak")
-				for g18 in 3:
-					_b(2 + g18 * 7, y18 - 8 + posmod(g18 + k, 3), 3, 6 + g18 * 7, y18 + 1, 3, &"linen" if (g18 + y18) % 2 == 0 else &"whitewash")
-					_b(2 + g18 * 7, y18 + 1, 1, 6 + g18 * 7, y18 + 1, 3, &"linen")
+				for g18 in 2:
+					_b(1 + g18 * 5, y18 - 8 + posmod(g18 + k, 3), 3, 4 + g18 * 5, y18 + 1, 3, &"linen" if (g18 + y18) % 2 == 0 else &"whitewash")
+					_b(1 + g18 * 5, y18 + 1, 1, 4 + g18 * 5, y18 + 1, 3, &"linen")
 			_b(0, 24, 0, u, 24, 5, &"plank")
-			for j18 in 3:
-				_b(3 + j18 * 6, 25, 1, 5 + j18 * 6, 27, 3, &"ochre" if j18 != 1 else &"rpaint")
+			for j18 in 2:
+				_b(2 + j18 * 5, 25, 1, 4 + j18 * 5, 27, 3, &"ochre" if j18 != 1 else &"rpaint")
+		"jar":
+			_b(2, 0, 2, 6, 0, v - 1, &"ochre")
+			_b(1, 1, 1, 7, 8, v, &"ochre")
+			_b(1, 5, 1, 7, 5, v, &"rpaint")
+			_b(2, 9, 2, 6, 10, v - 1, &"ochre")
+			_b(3, 11, 3, 5, 12, v - 2, &"linen")
 		"tub":                                          # staves and hoops, the water warm
 			_b(2, 0, 2, u - 2, 1, v - 2, &"plank")
 			for y19 in range(0, 11):

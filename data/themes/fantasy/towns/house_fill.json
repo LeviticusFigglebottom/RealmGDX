@@ -44,12 +44,12 @@
    "upstairs": ["hay", "sacks", "hay", "berth"]
   },
   "fishing": {
-   "pieces": ["fish_rack", "barrels", "basket", "crates", "fish_rack", "bench", "basket"],
+   "pieces": ["fish_rack", "barrels", "basket", "crates", "fish_rack", "sacks", "bench"],
    "upstairs": ["sacks", "bed", "chest", "stool"]
   },
   "market": {
-   "keeper": "counter",
-   "pieces": ["counter", "weigh_beam", "crates", "sacks", "barrels", "basket", "jars", "stool"],
+   "keeper": "weigh_beam",
+   "pieces": ["weigh_beam", "counter", "crates", "sacks", "barrels", "basket", "jars", "stool"],
    "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"]
   },
   "bath": {
@@ -135,34 +135,59 @@
  ],
  "kinds": {
   "market_hall": {
-   "pieces": ["counter", "weigh_beam", "crates", "sacks", "basket", "barrels", "stool"],
-   "above": [[118, 41, 32]],
+   "pieces": ["weigh_beam", "crates", "sacks", "barrels", "basket", "stool"],
+   "above": [[100, 49, 30]],
    "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"],
    "own": "market",
+   "rooms": {
+    "market": [
+     {
+      "name": "the market floor",
+      "pieces": ["weigh_beam", "sacks", "crates", "barrels", "basket", "jars", "stool"],
+      "share": 2.2
+     },
+     {
+      "name": "the clerk of the market",
+      "storey": 1,
+      "pieces": ["tally", "shelf", "desk", "chest", "bench", "shelf", "lampstand", "wall_table"],
+      "share": 1.5
+     }
+    ]
+   },
    "hang": "weave"
   },
   "bathhouse": {
-   "pieces": ["towels", "jars", "bench", "stool", "washstand", "basket", "stool", "lampstand"],
-   "own": "bath"
+   "pieces": ["towels"],
+   "open": [70, 84],
+   "own": "bath",
+   "rooms": {
+    "bath": [
+     {
+      "name": "the bath hall",
+      "pieces": ["towels", "washstand", "jar", "stool", "jar", "basket", "stool", "lampstand"],
+      "share": 2.4
+     }
+    ]
+   }
   },
   "naust": {
    "eaves": true,
    "open": [42, 80],
    "clear": ["stable", "store"],
-   "pieces": ["barrels", "basket", "crates", "chest", "stool", "sacks"],
+   "pieces": ["barrels", "basket", "sacks", "stool", "chest"],
    "rooms": {
     "stable": [
      {
       "name": "the stalls",
-      "pieces": ["beast_stalls", "hay", "saddle", "hay", "sacks", "barrels", "stool"],
-      "share": 3.0
+      "pieces": ["beast_stalls", "hay", "saddle", "sacks", "hay", "barrels", "stool"],
+      "share": 6.0
      }
     ],
     "store": [
      {
       "name": "the goods",
       "pieces": ["tally", "chest", "sacks", "barrels", "jars", "barrels", "sacks"],
-      "share": 3.0
+      "share": 6.0
      }
     ]
    }
