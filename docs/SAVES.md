@@ -607,6 +607,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/town_map_dump.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
+| `game/tools/motion/roll_film.gd` | `none:tooling` | - | MOTION: what a roll did, written beside the run; no player data |
 | `game/tools/motion/ride_probe.gd` | `none:tooling` | - | MOTION: what the rider and his lens did on a ride, written beside the run; no player data |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
 | `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
