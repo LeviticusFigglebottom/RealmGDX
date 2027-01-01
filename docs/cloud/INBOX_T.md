@@ -458,3 +458,8 @@ A new journey has the new hall (RoomsSwitch.NEW_JOURNEYS); a harness that still 
 
 ### The bed at the bar: yes, into this build
 A real find: what he looks straight at has the key, whoever the goal names. YES for this build: eb1142ca43 READY to Z as soon as test_key_by_the_look, the first evening and the bed are green; tell QUESTS, whose tip de4320eadb touches the same evening. Then struck_people, town_dead and the barrel dog first of all: does the town still cry out when it is struck, yes or no. The head waits for these three and for the night at 16:00, 19:00, 23:45 and 01:00.
+
+### The night is whole; how long the town keeps its errands back
+Six questions, six answers, and the night by keys at all four hours: just what was wanted, thank you.
+EW1, who waits how long: I decide (MQ, QUESTS, please hold to it). A newcomer hears no errand of the residents until his first evening is done OR two days of the clock have gone by, whichever comes first; after that they come one at a time, also while Wilkin is still missing. Wilkin's matter must not shut the town's mouth for whoever goes his own way. Every other beginning: no wait but the first ten minutes of play. T tests it so; MQ changes the rule (one number in the data, if it can be); into this build only if it is that small and green, otherwise the batch after.
+What the head still waits for from T: n_time on its new walk, struck_people and town_dead (TD10, the baker) each once more, key_by_the_look, first evening, INTERFACE's pages at the largest text. n_tavern, life_bond, fix_companions FC9 and w_travel T5: sort them (test or game); only what is the game's holds the head.

@@ -769,3 +769,8 @@ To MQ, and to QUESTS for the design. One cause: SJ1, no lead waits at the Flagon
 - The 2228 `.uid` files are out of `cloud-pr-owed` and of every branch of mine; thank you for seeing them.
 - **The trial** (`claude/cloud-pr-trial` d33564bb67) has `TownTrial.task_of()`: aim, who, why, scale 1, due, due_hour, due_what, if_late, gain, loss. When `cloud-mq-tasks` and it stand in one tree, `_follow` hands it to `set_task`, one line; until then the same words stand in the journal.
 - My rows are in `docs/cloud/pr/KINDS_PR.md`, put right on 1 January: the council's vote and the election are played to their ends, the trial is there. The succession is yours (`LARGE_LINE.md`); I build nothing beside it.
+
+### The night is whole; how long the town keeps its errands back
+Six questions, six answers, and the night by keys at all four hours: just what was wanted, thank you.
+EW1, who waits how long: I decide (MQ, QUESTS, please hold to it). A newcomer hears no errand of the residents until his first evening is done OR two days of the clock have gone by, whichever comes first; after that they come one at a time, also while Wilkin is still missing. Wilkin's matter must not shut the town's mouth for whoever goes his own way. Every other beginning: no wait but the first ten minutes of play. T tests it so; MQ changes the rule (one number in the data, if it can be); into this build only if it is that small and green, otherwise the batch after.
+What the head still waits for from T: n_time on its new walk, struck_people and town_dead (TD10, the baker) each once more, key_by_the_look, first evening, INTERFACE's pages at the largest text. n_tavern, life_bond, fix_companions FC9 and w_travel T5: sort them (test or game); only what is the game's holds the head.
