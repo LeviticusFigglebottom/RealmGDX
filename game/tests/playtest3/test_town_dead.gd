@@ -429,7 +429,8 @@ func _unmet() -> void:
 	LJ.stand(v, v.player_actor.global_position + Vector3(80.0, 0.0, 0.0))
 	var seen := []
 	for _h in 40:                                 # till they are about, into the next day if it must be (14 hours ended at five in the morning, indoors)
-		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid):
+		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid) \
+				and not bool(v.world.landscape.call(&"in_tavern", res.agent(key).pos)):         # (in the full taproom others stand up for them)
 			break
 		ValleyOrientation.pass_minutes(v, 60)
 		await _physics(60)
