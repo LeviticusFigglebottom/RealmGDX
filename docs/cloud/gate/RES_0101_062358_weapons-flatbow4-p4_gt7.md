@@ -1,0 +1,12 @@
+# RES 0101_062358_weapons-flatbow4-p4_gt7
+- **in work, 6 to go**, GT7, 2027-01-01 06:24 UTC. claude/prod-weapons-flatbow4 10182a888. **Taken by GT7, 06:24 UTC: test_board_air, test_gear_on_back, test_arms_worn, test_ride_pose, test_cloak_under_board, test_at_ease, test_list_guard, test_every_script_loads.** What is not named here is not mine.
+- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
+- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+## Red
+none
+
+## Green
+| suite | commit | verdict | s | peak GB | orphan or leak lines |
+|---|---|---|---|---|---|
+none yet

@@ -1,7 +1,11 @@
 # RES 0101_054239_people-regard2-let-it-run-3000-s-RG12-is-wanted_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 06:22 UTC. claude/prod-people-p4-join cdab76d3e. **Taken by GT7, 05:43 UTC: test_life_regard.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 06:24 UTC. claude/prod-people-p4-join cdab76d3e. **Taken by GT7, 05:43 UTC: test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+
+**RG12, as wanted: red by two lines said twice.** Twelve talks, none mute, seven known greetings; twice came "You're back. Sit down." and "Would you carry a word to Matron Edyth for me?" (the second is an errand's first word, the first Marta's). RG15, its plant, bites.
+**The whole suite ran to its end (1776 s) on cdab76d3e: red are RG3, RG3b, RG7, RG8, RG9, RG10 and RG12;** RG1, RG4, RG5, RG6 and RG11 are green again, which were red on bcfec17e2 or on Z's tip.
+**What is left has one thing in common: nobody asks him for anything.** RG7's guard asks the Warden for no shift, RG8's promise follows from it, RG9's townsman asks the Elder for no motion. On plain fab4e31a8 all three are green; RG3 and RG7 are red on Z's tip without the menu too (RES_0101_044907), so these do not come from the menu alone. RG3b is old.
 
 ## Red
 - `test_life_regard` rc 8, 1776 s, 0 SCRIPT ERROR, peak 5221 MB, 1 beside at start
