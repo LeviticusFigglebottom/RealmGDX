@@ -692,10 +692,11 @@ def aim_done(n, rng):
 
 
 def aim_changed(n, rng):
-    """The line asks another thing now: struck through with two strokes, and no board under it."""
+    """The line asks another thing now: a fingertip on it, low, and it is struck through with two strokes. (The strokes alone went under in the rain.)"""
     x = np.zeros(n)
-    quill(x, 0.0, 0.11, rng)
-    quill(x, 0.19, 0.16, rng, 0.85)
+    put(x, oak(rng, 0.85, 0.8), 0.0, 1.0)
+    quill(x, 0.13, 0.11, rng)
+    quill(x, 0.29, 0.15, rng, 0.85)
     return x, 0.06
 
 
@@ -743,8 +744,8 @@ CUES = {
     "task_moved": (task_moved, 0.48, -27.0, "ui", "A leaf of parchment is turned, one stroke of a quill"),
     "task_done": (task_done, 0.8, -25.0, "ui", "A sheet is folded and stamped twice with wood"),
     "task_lost": (task_lost, 0.98, -26.0, "ui", "A sheet is crushed in the hand and let fall on the board"),
-    "aim_done": (aim_done, 0.46, -29.0, "ui", "One stroke of a quill and a fingertip on an oak board"),
-    "aim_changed": (aim_changed, 0.42, -30.0, "ui", "Two strokes of a quill on parchment"),
+    "aim_done": (aim_done, 0.46, -32.0, "ui", "One stroke of a quill and a fingertip on an oak board"),
+    "aim_changed": (aim_changed, 0.5, -32.0, "ui", "A fingertip on an oak board, then two strokes of a quill"),
     "roof_grit": (roof_grit, 4.1, -23.0, "dungeon", "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop"),
     **several("pillar_cracks", 2, (pillar_cracks, 1.0, -16.0, "dungeon", "A stone pillar is struck and splits from foot to head, chips drop")),
     "pillar_goes": (pillar_goes, 1.35, -14.0, "dungeon", "A split pillar bursts and its drums strike the floor"),

@@ -171,6 +171,19 @@ func _live() -> void:
 	await h.settle(150)
 	_ok("AS6", heard.size() == 1 and heard[0][0] == "aim_changed" and heard[0][1] == "aim_changed", "changed without his doing: %s" % str(heard))
 	heard.clear()
+	var cards: Array = []
+	(v.hud_orchestrator.task_card as Object).connect(&"shown", func(c: Dictionary) -> void: cards.append(c["kind"]))
+	fh.aim_sound._last = fh.aim_sound._clock
+	log.add_paragraph(0, "test.wagon", "The mill is shut.", "Ask the miller's wife.")
+	await h.settle(120)
+	_ok("AS6", cards == [&"moved"] and heard.is_empty(), "a card that says 'it goes on' in the same breath comes up without a sound: %s, %s" % [cards, heard])
+	(v.hud_orchestrator.task_card as Object).call(&"forget")
+	fh.aim_sound._clock += 30.0
+	log.add_paragraph(0, "test.wagon", "She is at the well.", "Go to the well.")
+	await h.settle(120)
+	_ok("AS6", heard.size() == 1 and heard[0][0] == "task_moved", "a little later such a card has its own sound: %s" % str(heard))
+	(v.hud_orchestrator.task_card as Object).call(&"forget")
+	heard.clear()
 	log.complete_quest(0, "test.wagon", 20, "It is here.")
 	await h.settle(240)
 	_ok("AS6", heard.size() == 1 and heard[0][0] == "task_done", "the whole task done is the card's to say, and nothing says it again: %s" % str(heard))

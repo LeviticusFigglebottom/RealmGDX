@@ -607,8 +607,8 @@
   {
    "name": "aim_changed",
    "kind": "sfx",
-   "seconds": 0.42,
-   "prompt": "Two strokes of a quill on parchment, no music",
+   "seconds": 0.5,
+   "prompt": "A fingertip on an oak board, then two strokes of a quill, no music",
    "category": "ui",
    "ext": "ogg",
    "generator": "tools/audio_synth/deed_sounds.py"
