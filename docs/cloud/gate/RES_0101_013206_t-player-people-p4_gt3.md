@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 2 to come, 02:50 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 1 to come, 02:53 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_lines.before.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -34,6 +34,8 @@ With the old beginning the alarm dies down to three by midnight; with the new on
 
 test_fix_companions: FC9 red as a player begins, green with the old beginning, one run each. In the red one the companions' card had no row to talk (`comp_maren said nothing: button { }`). FC9 stands red on older pages from before the hall as well, so one run each proves nothing; not followed further.
 
+test_life_bond, the second run: LB1 and LB2 are red in the same words with the old beginning (approval -999 each time). So that red is not the new beginning's. GT3 broke the run off there for T's third round, where the suite runs again (0101_025801_t-player3-town-p4).
+
 **test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
 As a player begins:
@@ -45,7 +47,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-**test_life_bond: red (exit -15, SCRIPT ERROR 1) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+**test_life_bond: red (exit -15, SCRIPT ERROR 1) as a player begins; red (exit -15, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
 As a player begins:
 ```
@@ -53,6 +55,18 @@ FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing
 FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
 FAIL LB3 quick load keeps the bond, the day's kindness and the true words  [{  } | ]
 SCRIPT ERROR: Invalid access of index '0' on a base object of type: 'Array'.   at: _run (res://tests/life/test_life_bond.gd:351)
+```
+With REALM_TEST_AS_BEFORE=1:
+```
+FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing and the player is told  [approval -999 -> -999 -> -999 | ]
+FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
+```
+
+**test_life_lines: red (exit 1, SCRIPT ERROR 0) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+
+As a player begins:
+```
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 636]
 ```
 
 **test_magic_on_the_fallen: red (exit 1, SCRIPT ERROR 2) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
@@ -100,7 +114,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-11 pass, 8 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_hold.new, MY_COPY_hold.old, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
+11 pass, 10 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_hold.new, MY_COPY_hold.old, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -114,7 +128,9 @@ With REALM_TEST_AS_BEFORE=1:
 | test_fix_companions | **red** | 253 | 4.9 | 1 |
 | test_fix_companions.before | PASS | 260 | 4.8 | 1 |
 | test_life_bond | **red** | 334 | 5.0 | 1 |
+| test_life_bond.before | **red** | 280 | 5.2 | 1 |
 | test_life_companions | PASS | 256 | 4.9 | 1 |
+| test_life_lines | **red** | 174 | 5.0 | 1 |
 | test_magic_on_the_fallen | **red** | 230 | 5.1 | 1 |
 | test_magic_on_the_fallen.before | PASS | 249 | 5.0 | 1 |
 | test_struck_people | **red** | 152 | 4.8 | 1 |
@@ -159,6 +175,17 @@ FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing
 FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
 FAIL LB3 quick load keeps the bond, the day's kindness and the true words  [{  } | ]
 SCRIPT ERROR: Invalid access of index '0' on a base object of type: 'Array'.
+```
+
+test_life_bond.before:
+```
+FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing and the player is told  [approval -999 -> -999 -> -999 | ]
+FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
+```
+
+test_life_lines:
+```
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 636]
 ```
 
 test_magic_on_the_fallen:
