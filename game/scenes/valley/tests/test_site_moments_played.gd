@@ -159,6 +159,11 @@ func _gifts(p: Dictionary) -> int:
 	return SiteLoot.ledger_of(lv.session, lv.local_slot).list_items(lv.local_slot).filter(func(it: ItemModel) -> bool: return String(SiteLootGrant.meta(it).get("id", "")) == String(Moments.of(p).gift)).size()
 
 
+## Those this suite plays (a kind with a suite of its own extends this one).
+func _kinds() -> Array:
+	return ["graves", "gallery", "water"]
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	lv = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
@@ -180,7 +185,7 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("plays="):
 			plays = PackedInt32Array(Array(a.trim_prefix("plays=").split(",")).map(func(s: String) -> int: return s.to_int()))
-	var kinds: Array = ["graves", "gallery", "water"]
+	var kinds: Array = _kinds()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("kinds="):
 			kinds = Array(a.trim_prefix("kinds=").split(","))

@@ -8,7 +8,11 @@ extends "res://scenes/valley/tests/test_site_moments_played.gd"
 ##   TG6  the rope cut first: the middle crossed, all of them awake, and nothing falls
 ##   TG7  down, and he comes to be outside: the chain raises it; out of the place any other way, it is up when he comes back
 ##   TP1  planted: the way through the gate is asked for with it up, and TG3 is red
-## godot --headless --path game --script res://scenes/valley/tests/test_db_gate_played.gd -- kinds=gate [plays=0,1,2]
+## godot --headless --path game --script res://scenes/valley/tests/test_db_gate_played.gd [-- plays=0,1,2]
+
+
+func _kinds() -> Array:
+	return ["gate"]
 
 
 func _w(k: String) -> String:

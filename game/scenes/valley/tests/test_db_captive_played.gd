@@ -8,7 +8,11 @@ extends "res://scenes/valley/tests/test_site_moments_played.gd"
 ##   CG6  the hasp broken: he is out, and they have heard it
 ##   CG7  one of them over him twice, and nobody between: he is dead, and it stands so when the level is built again
 ##   CP1  planted: he stays too far behind, and he is not home; CP2 planted: a foe beside him with the hero between does him no harm
-## godot --headless --path game --script res://scenes/valley/tests/test_db_captive_played.gd -- kinds=captive [plays=0,1,2]
+## godot --headless --path game --script res://scenes/valley/tests/test_db_captive_played.gd [-- plays=0,1,2]
+
+
+func _kinds() -> Array:
+	return ["captive"]
 
 
 func _foes_off(n: Live) -> void:
