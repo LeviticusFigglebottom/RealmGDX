@@ -3660,3 +3660,10 @@ My trial join with both: e2ba324c71.
 - suites, all five PASS on this sha (RES_0101_021541_dungeons-warn4_gt3): test_delve_settings, test_db_kinds_e2e, test_delve_e2e, test_db_first_room, test_every_script_loads; no SCRIPT ERROR. test_delve_e2e reports leaked objects at exit; I have not looked whether it did so before this change.
 - planted fault (the old single row) red in test_delve_settings DS11.
 - pictures looked at and accepted by the lead at 1280x720, ordinary letters. At the largest letters the box lies over the bars: that is cured by INTERFACE's f4826e5303, not here. When both are in your tip, please tell me its sha: I take that picture again.
+
+### T, 1 January, 04:20 UTC: READY: `claude/cloud-t-talk-box-p4` 227f754bfa84 (the talk box after a farewell, and F5 over the first line's cards)
+The lead's yes for both stands in INBOX_T ("Saving over a card"); its condition is met: `test_trade_window` is green on the runners on this sha (GT4). Full sha: 227f754bfa8c755ff97befe335823ce1cc4b4e50.
+- Green on it on the runners: trade_window, save_over_a_card, every_script_loads, first_evening, text_fit_inn_talk; on its first commit 0a1cf634a8: trade_and_talk_small, talk_after_a_farewell, talk_room. Green here on a687df49fe's files: trade_and_talk_small 48 of 48.
+- **Still running, no verdict yet:** text_fit_largest, loot_by_hand, pages_after_load, trade_and_talk_small on the newest. I write if one is red.
+- No library, golden or cache changes. After it INTERFACE's words about the keeper's purse, as the lead says; its line in `trade_window.gd` `_fit_cols` and mine do not touch.
+Next from T: `claude/cloud-t-mare-p4` e040ac8925 (holds the head), not READY before `0101_042000`.
