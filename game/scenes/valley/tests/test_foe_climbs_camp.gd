@@ -9,6 +9,7 @@ extends SceneTree
 ##   FC5  none of them was ever in a wall, going in or fighting there
 ##   FC8  nobody begins a blow while a wall of it stands between him and them
 ##   FC9  the pack comes in and bites, and none of it stands with its hind end in the wall (planted: LONG_M as a man's, printed)
+##   FC10 two of them never stand in one another while one of them is in the house (nearer than 0.35 m, man or beast)
 ##   FC7  on dry land, with him moving, FoeWater leaves the walker's own step alone (planted: a way round is claimed: it does not)
 ##   FC6  he is gone: whoever was inside comes out again by the door, and none of them passes a wall
 ## What turns each man away is printed: his way, the top before him, and who bent his step.
@@ -25,6 +26,7 @@ var in_wall := 0             # steps of theirs that led through something of the
 var was_at := {}
 var at_walls := 0            # blows begun with a wall between
 var in_windup := {}
+var in_each := 0             # steps two of them stood in one another
 var hind_in := 0             # steps a beast stood with its hind end in a wall
 
 
@@ -104,6 +106,11 @@ func _stands(what: String, at: Vector3, who: Array) -> int:
 ## Four walls round him on the camp's own ground: he is as high up as before, and nobody gets in.
 ## A step of any of them that a wall stood across (at the chest).
 func _walls(who: Array) -> void:
+	for i in who.size():
+		for j in range(i + 1, who.size()):
+			if (WalkRound.of(who[i]).through != Vector2.INF or WalkRound.of(who[j]).through != Vector2.INF) \
+					and Vector2(who[i]["pos"].x - who[j]["pos"].x, who[i]["pos"].z - who[j]["pos"].z).length() < 0.35:
+				in_each += 1
 	var sp := lv.world.get_world_3d().direct_space_state
 	for f: Dictionary in who:
 		var p: Vector3 = f["pos"] + Vector3(0, 1.2, 0)
@@ -244,6 +251,7 @@ func _run() -> void:
 	in_wall = 0
 	var bites := await _stands("the pack", camp + Vector3(1.0, 0.5, -1.0), pack)
 	_ok(bites >= 2 and hind_in < 60 and in_wall == 0, "FC9 the pack inside: %d bites, %d steps with a hind end in the wall, %d through one" % [bites, hind_in, in_wall])
+	_ok(in_each < 30, "FC10 two in one another: %d steps" % in_each)
 	_dry(free)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(0 if _f == 0 else 1)

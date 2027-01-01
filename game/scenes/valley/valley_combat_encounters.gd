@@ -3044,7 +3044,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 	else:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
-	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
+	if f.has("door_wait"):
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(f["door_wait"]), 10.0 * dt)
+	elif round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	if SkFoeActs.pinned(f):
 		pos = f["pos"]                              # cloud SK acts: an arrow through his foot
@@ -3610,7 +3612,9 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var in_by := _by_the_door(w, WalkRound.of(w, false), w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 0.0 if String(w["state"]) in ["windup", "active", "recover", "staggered", "howl"] else 4.0 * dt, dt)
 	pos = in_by if in_by != Vector3.INF else WalkRound.of(w, false).next(w["pos"], pos, dt)
 	var went := in_by - (w["pos"] as Vector3) if in_by != Vector3.INF else Vector3.ZERO
-	if WalkRound.of(w, false).bent and Vector2(went.x, went.z).length() > 0.3 * dt:      # through a doorway head first, not sideways
+	if w.has("door_wait"):
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), float(w["door_wait"]), 10.0 * dt)
+	elif WalkRound.of(w, false).bent and Vector2(went.x, went.z).length() > 0.3 * dt:      # through a doorway head first, not sideways
 		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(went.x, went.z), 14.0 * dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body

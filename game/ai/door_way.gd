@@ -19,6 +19,8 @@ const HEAD_M := 1.6
 const AGAIN_S := 1.0                  # doors are opened and shut: an opening is looked for again so often
 const TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]
 
+static var _pass: Dictionary = {}     # op_lint: static ok, a house's middle -> [who is in its doorway, when]; cleared when it grows
+static var _waits: Dictionary = {}    # op_lint: static ok, a house's middle -> {who waits beside it: [when, his place]}; cleared with it
 static var _known: Dictionary = {}    # op_lint: static ok, a house's middle -> [when, where he stood, before, behind]; cleared when it grows
 
 
@@ -88,6 +90,7 @@ static func way_in(space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Ve
 static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, was: Vector3, pos: Vector3, him: Vector3, pace: float, dt: float, now: float) -> Vector3:
 	r.through = Vector2.INF
 	f.erase("walled_off")
+	f.erase("door_wait")
 	if not on:
 		f.erase("through")
 		return Vector3.INF
@@ -134,6 +137,21 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 	if not way.is_empty() and not _sees(space, a, Vector2(him.x, him.z), y):
 		f["walled_off"] = true                            # (no blow at a wall he stands behind)
 	var in_line := absf((a - before).dot(inward.orthogonal())) < 0.3
+	var id := String(f.get("id", ""))
+	var passing := in_line and deep > -0.1 and deep < through + room
+	if not passing and not (inside and not way.is_empty()) and not _free(t["c"], id, now) and (inside or a.distance_to(before) < 3.5):
+		if inside:                                        # somebody goes through just now: a door lets one through at a time
+			return was
+		var wait := _beside(t["c"], id, now)              # he waits beside it with his eyes on the opening, not on the wall
+		var spot := before + inward.orthogonal() * wait - inward * 0.25
+		f["door_wait"] = atan2(behind.x - a.x, behind.y - a.y) if a.distance_to(spot) < 0.25 else atan2(spot.x - a.x, spot.y - a.y)
+		var go_by := spot - a
+		if go_by.length() < 0.1:
+			return was
+		var aside := a + go_by.normalized() * minf(pace, go_by.length())
+		return r.next(was, Vector3(aside.x, was.y, aside.y), dt, Vector3(spot.x, was.y, spot.y))
+	if passing:
+		_pass[t["c"]] = [id, now]
 	if not inside and a.distance_to(before) > 0.45 and not (in_line and deep > 0.0 and deep < through + 0.1):      # he goes round the house to its door
 		var by := _round(t["box"], a, before)
 		var far := by - a
@@ -143,19 +161,45 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 	r.bent = false
 	var to2 := Vector2(pos.x, pos.z)
 	var past := deep > through - 0.3 + room
-	if not (past and not way.is_empty() and _sees(space, a, Vector2(him.x, him.z), y)):      # (who has him before him fights as anywhere)
+	var at_door := not way.is_empty() and a.distance_to(Vector2(him.x, him.z)) < 1.6 and (Vector2(him.x, him.z) - before).dot(inward) < through + 0.6      # he holds the door himself
+	if at_door and not f.has("walled_off"):
+		pass
+	elif not (past and not way.is_empty() and _sees(space, a, Vector2(him.x, him.z), y)):      # (who has him before him fights as anywhere)
 		var goal := Vector2(him.x, him.z) if past else behind + inward * room
 		if way.is_empty():                                # nobody in here any more: out again
 			goal = before if in_line or not past and a.distance_to(behind) < 0.4 else behind
 		var go := goal - a
 		to2 = a + go.normalized() * minf(pace, go.length())
 		r.bent = true
-	elif room > 0.0:                                     # its ring round him is wider than the room: it does not back into the doorway
-		var back := through - 0.3 + room - (to2 - before).dot(inward)
+	else:                                                # his ring round him is wider than the room: he does not back into the doorway
+		var back := through + room + 0.05 - (to2 - before).dot(inward)      # (and leaves it to the next)
 		if back > 0.0:
-			to2 += inward * back
+			to2 += inward * minf(back, maxf(pace, deep - (to2 - before).dot(inward)))
 	var on_to := walled(space, a, to2, y, HALF_M + room * 0.6)
 	return Vector3(on_to.x, pos.y, on_to.y)
+
+
+## Nobody but `id` is in the doorway of the house at `c`.
+static func _free(c: Vector2, id: String, now: float) -> bool:
+	var h: Variant = _pass.get(c)
+	return h == null or String(h[0]) == id or now < float(h[1]) or now - float(h[1]) > 0.15
+
+
+## How far to the side of the door `id` waits: the first to the one side, the second to the other, each with a place of his own.
+static func _beside(c: Vector2, id: String, now: float) -> float:
+	if _pass.size() > 32:
+		_pass.clear()
+		_waits.clear()
+	var w: Dictionary = _waits.get_or_add(c, {})
+	for o: String in w.keys():
+		if now - float(w[o][0]) > 0.5 or now < float(w[o][0]):
+			w.erase(o)
+	var mine := int(w[id][1]) if w.has(id) else 0
+	if not w.has(id):
+		while w.values().any(func(v: Array) -> bool: return int(v[1]) == mine):
+			mine += 1
+	w[id] = [now, mine]
+	return (1.25 + 1.0 * float(mine / 2)) * (1.0 if mine % 2 == 0 else -1.0)
 
 
 ## Where to go first from `a` to `to`, round the house's own corners.

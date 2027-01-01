@@ -3,7 +3,8 @@ extends SceneTree
 ## out of both blades' reach). The live valley, the crag's three outlaws and the wood's wolves; he stands still and draws nothing.
 ##   FU1  on open ground in the camp the outlaws' blades land
 ##   FU2  in the middle of a low block (0.44 m) as broad as a cart: they step up and their blades land as often as on open ground
-##   FU3  the same on one as high as a cart's side (1.1 m)
+##   FU3  the same on one as high as a cart's side (1.1 m). Here he stands 1.7 m in from its edge and they climb; where he stands nearer the
+##        edge they reach him from the ground with their blades, and nobody climbs (seen in the film of 1 January)
 ##   FU4  the wolves come up too
 ##   FU5  nobody stands in the block: each one's feet are on its top or on the ground beside it
 ##   FU6  on a thing higher than they climb (2.2 m) no blade comes, and nobody goes into it
