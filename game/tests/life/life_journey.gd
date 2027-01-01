@@ -115,7 +115,20 @@ static func action_event(action_id: StringName, pressed := true) -> InputEventAc
 
 
 ## One press and release of an action, as the player's key would send it.
+## Who sees a card that only tells him something reads it before he presses another key (`reads_on`; without this a press
+## in that second was lost, and the suites went red by chance). A card with a choice on it is not waited for.
+static func read_first(tree: SceneTree, v: LivingValley) -> void:
+	for _i in 600:
+		if not reads_on or not ValleyOrientation.is_asking(v):
+			return
+		var card := ValleyOrientation.of(v).get(&"_choice") as RoadChoicePanel
+		if card == null or not card.is_told():
+			return
+		await tree.process_frame
+
+
 static func press(tree: SceneTree, v: LivingValley, action_id: StringName) -> void:
+	await read_first(tree, v)
 	v._unhandled_input(action_event(action_id, true))
 	await tree.process_frame
 	v._unhandled_input(action_event(action_id, false))
