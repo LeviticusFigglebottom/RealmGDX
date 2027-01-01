@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 7 to come, 21:49 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 6 to come, 21:50 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
 | test_keys_come_back_valley_rest | PASS | 0 | 214 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 144 | 0 | 0 |
+| test_keys_photo_valley | PASS | 0 | 142 | 0 | 0 |
 | test_n_band_e2e | PASS | 0 | 386 | 0 | 1 |
 | test_n_healer_e2e | PASS | 0 | 174 | 0 | 0 |
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
@@ -158,6 +159,11 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
   [FAIL] PH2 :: station: it frees the mouse, and then gives it back -- ["activity"], then []
   [FAIL] PH2 :: tales_gear: it frees the mouse, and then gives it back -- ["tales"], then []
 === test_keys_come_back, flagon, alone 1 of 2: 11 passed, 2 failed ===
+```
+
+**test_keys_photo_valley** (rc=0, 142 s)
+```
+=== test_keys_come_back, valley, alone 1 of 2: 13 passed, 0 failed ===
 ```
 
 **test_n_band_e2e** (rc=0, 386 s)
