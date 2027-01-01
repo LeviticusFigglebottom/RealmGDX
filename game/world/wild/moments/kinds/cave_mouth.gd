@@ -201,17 +201,8 @@ func _on_stone(n: MeshInstance3D, at_: Vector2, size: Vector2, out_m: float) -> 
 
 
 func _flat(name: String) -> MeshInstance3D:
-	var n := MeshInstance3D.new()
+	var n := look_node(null) if pm.pl.bodies.visuals else MeshInstance3D.new()
 	n.name = name
-	if pm.pl.bodies.visuals:
-		n.mesh = QuadMesh.new()
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.roughness = 1.0
-		mat.metallic_specular = 0.0
-		mat.texture_repeat = false
-		n.material_override = mat
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(n)
 	_things[name] = n
 	_made[name] = 1
@@ -606,3 +597,18 @@ static func _draw_earth(f: PoiFine, _more: Dictionary) -> void:
 static func _draw_worn(f: PoiFine, _more: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:
 		f.lathe(PackedVector2Array([Vector2(0.1, 0.02), Vector2(0.08, 0.055), Vector2(0.055, 0.035), Vector2(0.0, 0.035)]), 12, "path", 1.3, 2.0, Transform3D(Basis(Vector3.UP, -0.12 * s), Vector3(0.14 * s, -0.01, 0.0)))
+
+
+## What lies on the stone: a picture, lit by the fire. (FirstLooks draws one behind the loading card.)
+static func look_node(picture: Texture2D) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = QuadMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = picture
+	mat.roughness = 1.0
+	mat.metallic_specular = 0.0
+	mat.texture_repeat = false
+	n.material_override = mat
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n

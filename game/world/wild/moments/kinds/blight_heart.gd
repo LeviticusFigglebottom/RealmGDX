@@ -212,14 +212,7 @@ func _sheet(line: PackedVector2Array) -> void:
 				var o := k * (cells + 1) + i
 				for v: int in [o, o + 1, o + cells + 1, o + 1, o + cells + 2, o + cells + 1]:
 					st.add_index(v)
-		n.mesh = st.commit()
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_texture = ImageTexture.create_from_image(_black(line, side))
-		mat.roughness = 1.0
-		mat.metallic_specular = 0.0
-		n.material_override = mat
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_skin(n, st, ImageTexture.create_from_image(_black(line, side)))
 	node.add_child(n)
 	n.global_position = mid_
 	_things["black"] = n
@@ -709,3 +702,29 @@ func _over() -> void:
 
 func _names(of: Array[String]) -> String:
 	return of[0] if of.size() == 1 else word("and").join(of)
+
+
+static func _skin(n: MeshInstance3D, st: SurfaceTool, picture: Texture2D) -> void:
+	n.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = picture
+	mat.roughness = 1.0
+	mat.metallic_specular = 0.0
+	n.material_override = mat
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## One corner of the black, for FirstLooks, which draws it once behind the loading card.
+static func look_node(picture: Texture2D) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN]:
+		st.set_normal(Vector3.UP)
+		st.set_uv(q)
+		st.add_vertex(Vector3(q.x, 0.0, q.y))
+	for v in 3:
+		st.add_index(v)
+	var n := MeshInstance3D.new()
+	_skin(n, st, picture)
+	return n

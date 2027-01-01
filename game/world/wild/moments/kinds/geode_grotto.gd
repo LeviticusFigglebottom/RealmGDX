@@ -267,19 +267,9 @@ func _beams() -> void:
 
 
 func _ray_node(name: String, halo: bool) -> MeshInstance3D:
-	var n := MeshInstance3D.new()
+	var col := pm.colour(self, "lamp")
+	var n := look_node(Color(col.r, col.g, col.b, 0.3) if halo else Color(col.lightened(0.45), 0.95)) if pm.pl.bodies.visuals else MeshInstance3D.new()
 	n.name = name
-	if pm.pl.bodies.visuals:
-		if _ray == null:
-			_ray = BoxMesh.new()
-		n.mesh = _ray
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var col := pm.colour(self, "lamp")
-		mat.albedo_color = Color(col.r, col.g, col.b, 0.3) if halo else Color(col.lightened(0.45), 0.95)
-		n.material_override = mat
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(n)
 	_things[name] = n
 	_made[name] = 1
@@ -600,3 +590,18 @@ static func _draw_chick(f: PoiFine, _more: Dictionary) -> void:
 
 static func _draw_speck(f: PoiFine, _more: Dictionary) -> void:
 	f.lathe(PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.04, 0.008), Vector2(0.0, 0.01)]), 6, "lamp", 1.0, 0.8)
+
+
+## A piece of the beam. (FirstLooks draws one behind the loading card.)
+static func look_node(col: Color) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	if _ray == null:
+		_ray = BoxMesh.new()
+	n.mesh = _ray
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	n.material_override = mat
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n

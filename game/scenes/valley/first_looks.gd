@@ -36,7 +36,8 @@ const KINDS := {
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
 	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 	"moments": ["res://world/wild/moments/place_moments.gd", "res://world/wild/moments/kinds/hanging_tree.gd", "res://world/wild/moments/kinds/lighthouse.gd",
-		"res://world/wild/moments/kinds/sinkhole.gd"],
+		"res://world/wild/moments/kinds/sinkhole.gd", "res://world/wild/moments/kinds/blight_heart.gd", "res://world/wild/moments/kinds/cave_mouth.gd",
+		"res://world/wild/moments/kinds/geode_grotto.gd", "res://world/wild/moments/kinds/sunken_temple.gd"],
 }
 
 var _lv: Node = null
@@ -323,7 +324,12 @@ func _make_moments() -> Node:
 	many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	many.multimesh.mesh = mesh
 	n.add_child(many)
-	n.add_child((load("res://world/wild/moments/kinds/hanging_tree.gd") as GDScript).call(&"shade_node", ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))))
+	var none := ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))
+	n.add_child((load("res://world/wild/moments/kinds/hanging_tree.gd") as GDScript).call(&"shade_node", none))
+	n.add_child((load("res://world/wild/moments/kinds/blight_heart.gd") as GDScript).call(&"look_node", none))
+	n.add_child((load("res://world/wild/moments/kinds/cave_mouth.gd") as GDScript).call(&"look_node", none))
+	n.add_child((load("res://world/wild/moments/kinds/geode_grotto.gd") as GDScript).call(&"look_node", Color(1.0, 1.0, 1.0, 0.5)))      # theme-lint: ok (any will do: the shader is the same)
+	n.add_child(PoiBody.Water.sheet(Rect2(-1.0, -1.0, 2.0, 2.0), func(_x: float, _z: float) -> Array: return [1.5, 0.0, 0.0]))      # (the sunken temple's basin)
 	n.add_child((load("res://world/wild/moments/kinds/lighthouse.gd") as GDScript).call(&"cone_node"))
 	n.add_child((load("res://world/wild/moments/kinds/sinkhole.gd") as GDScript).call(&"deep_node", PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]), PackedFloat32Array([0.0, 0.5, 1.0])))
 	return n
