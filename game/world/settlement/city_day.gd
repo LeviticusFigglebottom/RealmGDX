@@ -151,6 +151,8 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	ctx["line"] = {}
 	for i in mini(line.size(), int(_r("queue").get("most", 14))):
 		ctx["line"][String((line[i] as Array)[1])] = i
+	ctx["parts"] = []
+	DrillYard.context(ctx, rec, cast)
 	return ctx
 
 
@@ -369,6 +371,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			nowhere.append(["lost", String(r["home"])])
 		return nowhere
 	var out := _own_day(r, ri, ctx, st)
+	if not (st.get("absent", {}) as Dictionary).has(String(r["id"])) and planted != "seven_to_six":
+		DrillYard.lay(out, r, ri, ctx, st)
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):

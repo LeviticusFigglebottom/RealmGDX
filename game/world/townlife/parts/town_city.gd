@@ -197,7 +197,7 @@ static func state(tl: TownLife, lv: Node, sid: String, day: int, crises: Array) 
 	var rh := rhythm_on(tl, lv, sid, day, crises)
 	return {"market": bool(rh.get("market_day", false)), "rest": bool(rh.get("rest_day", false)), "feast": String(rh.get("feast", "")) != "",
 		"curfew_from": int(rh.get("curfew_from", -1)), "curfew_until": int((TownRhythm.doc().get("curfew", {}) as Dictionary).get("until", 6)),
-		"crises": crises.duplicate(), "rhythm": {"hours": rh.get("hours", {})}}
+		"crises": crises.duplicate(), "rhythm": {"hours": rh.get("hours", {})}, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer"))))}
 
 
 ## TownRhythm's day of the town on any day (its rhythm_at has today's only).

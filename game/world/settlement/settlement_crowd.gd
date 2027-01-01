@@ -1317,6 +1317,10 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
 	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
+	if asks != &"" and a.on_duty and a.under_roof >= 0:       # the watch stands its posts in any weather, but nobody drills in a cloudburst
+		for h1 in 24:
+			if String((a.spots[out[h1]] as Dictionary).get("row", "")) in DrillYard.ROWS and not _braves(String((a.spots[out[h1]] as Dictionary)["sky"]), asks):
+				out[h1] = a.under_roof
 	if asks == &"" or a.under_roof < 0 or a.on_duty:
 		return out
 	for h in 24:

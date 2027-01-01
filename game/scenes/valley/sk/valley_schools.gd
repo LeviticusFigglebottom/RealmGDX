@@ -114,6 +114,11 @@ func at_person(lv: Node, a: SettlementCrowd.Agent) -> Dictionary:
 	for t: Dictionary in teachers(lv, "s%d" % int(a.town.rec.get("settlement_id", 0))):
 		if String(t["key"]) == a.key or (String(t["key"]) == "" and String(t["who"]) == nm):
 			return t
+	# Who leads the town's drill teaches what the yard teaches, there and then, whoever keeps its house (lane N, DrillYard): one school, one tally of lessons.
+	if String((a.spots[a.entry] as Dictionary).get("row", "")) == DrillYard.LEAD and a.phase == SettlementCrowd.PH_AT:
+		for t2: Dictionary in teachers(lv, "s%d" % int(a.town.rec.get("settlement_id", 0))):
+			if String(t2["school"]) == "yard":
+				return t2.merged({"who": nm}, true)
 	return {}
 
 
