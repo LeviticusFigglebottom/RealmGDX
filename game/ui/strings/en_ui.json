@@ -9160,6 +9160,7 @@
     "valley.economy_news.on_time": "on time",
     "valley.economy_news.late_by_because_of": "late by {count} because of {delay_why}",
     "valley.economy_news.the_road": "the road",
+    "valley.economy_news.came_home": "The {what} of {session} came home, {when}",
     "valley.economy_news.the_from_reached": "The {what} from {origin} reached {session}, {when}",
     "valley.economy_news.eases_to_it_was": "; {label} eases to {money} (it was {money2})",
     "valley.economy_news.still_climbs_it_was": "; {label} still climbs, {money} (it was {money2})",

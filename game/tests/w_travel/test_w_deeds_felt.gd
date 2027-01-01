@@ -8,6 +8,8 @@ extends SceneTree
 ##   DF3  how long it lasts: the price the town pays on the days after, as printed; within DAYS_BACK it is back to what it would have been
 ##   DF4  a war: no carter speaks of one in peace; then he names whom he no longer drives to, and it is so: in a month no cart sets out
 ##        between the two realms. Arms or iron cost more in the town than in the same world without the war
+##   DF5  a cart that comes home comes from where it has been, never from the town it reaches (INTERFACE: "from Belorgard reached Belorgard").
+##        Planted: as before, home from home
 ##   godot --headless --path game --script res://tests/w_travel/test_w_deeds_felt.gd   (exit = failures)
 
 const DAYS_BACK := 90
@@ -183,7 +185,48 @@ func _war() -> void:
 	_ok("DF4", most.values().max() >= 1.15, "arms or iron cost more than in peace", most)
 
 
+func _homeward() -> void:
+	for planted: bool in [false, true]:
+		ValleyEconomyNews.planted_round = planted
+		var s := _open()
+		var news := ValleyEconomyNews.new(s)
+		news.reset()
+		var runs := 0
+		var bare := 0
+		var round_trips := 0
+		var wrong: Array = []
+		var one := ""
+		for _d in 60:
+			var seen := {}
+			for c: Dictionary in s.chronicle.call(&"view").call(&"get_active_caravans"):
+				seen[int(c["id"])] = [int(c["origin_x"]), int(c["origin_z"]), String(c["status"])]
+				if String(c["status"]) == "return" and news._caravans.has(int(c["id"])):      # SETUP: each is held up on its way home, and the Chronicle names its home as where it set out
+					(news._caravans[int(c["id"])] as Dictionary)["origin"] = int(c["home"])
+			_days(s, 1)
+			for a: Dictionary in news._diff_caravans():
+				var txt := news.arrival_text(a)
+				if int(a["origin"]) == int(a["destination"]):
+					round_trips += 1
+				if not bool(a["home_run"]):
+					continue
+				runs += 1
+				if int(a["origin"]) == 0:
+					bare += 1
+				elif not planted:
+					one = txt
+					var at: Array = seen.get(int(a["caravan_id"]), [])
+					for t: Dictionary in s.chronicle.call(&"get_settlements"):      # the Chronicle's own map: the way home began in that town
+						if int(t["id"]) == int(a["origin"]) and not at.is_empty() and String(at[2]) == "return" and int(a["delay_days"]) == 0 and (int(t["x"]) != int(at[0]) or int(t["z"]) != int(at[1])):
+							wrong.append(txt)
+		if planted:
+			_ok("DF5", round_trips > 0, "PLANTED: home from home is caught", round_trips)
+		else:
+			_ok("DF5", runs >= 5 and round_trips == 0 and wrong.is_empty() and bare < runs, "a cart comes home from where it has been", ["%d home, %d seen on the way only" % [runs, bare], one, wrong.slice(0, 2)])
+	ValleyEconomyNews.planted_round = false
+
+
 func _run() -> void:
+	_homeward()
 	_den()
 	_raid()
 	_war()

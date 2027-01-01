@@ -614,9 +614,13 @@ func _diff_caravans() -> Array[Dictionary]:
 			arrived = true
 		if not arrived:
 			continue
+		if ord == "trade":
+			_been[int(id_v)] = int(p.get("goal", 0))      # where it turned for home: once it is held up on the way back the Chronicle's `origin` is its home town (m4_views.cpp find_settlement_at_pos)
 		var at_tick := int(n.get("depart", _tick()))      # the Chronicle stamps depart = the arrival tick
 		var due := _ChronicleFormat.caravan_due_tick(int(p.get("arrive", 0)))
 		var dest := int(p.get("goal", 0))
+		var from := int(p.get("origin", p.get("home", 0)))
+		var been := _turned_at(int(id_v), dest) if ord == "return" else 0
 		var good := _main_good(p.get("cargo_manifest", {}))
 		# A hold-up on the road moved Party.arrive (and so `due`) on by whole days: lateness is against the first due.
 		var held: Dictionary = road_delays.get(int(id_v), {})
@@ -624,7 +628,7 @@ func _diff_caravans() -> Array[Dictionary]:
 		road_delays.erase(int(id_v))
 		out.append({
 			"caravan_id": int(id_v),
-			"origin": int(p.get("origin", p.get("home", 0))),
+			"origin": from if from != dest or planted_round else been,
 			"destination": dest,
 			"due_tick": due - held_days * TICKS_PER_DAY,
 			"arrived_tick": at_tick,
@@ -637,6 +641,17 @@ func _diff_caravans() -> Array[Dictionary]:
 	_caravans = now_c
 	_caravan_tick = _tick()
 	return out
+
+
+var _been := {}                         # caravan id -> the town it turned for home in; not saved
+static var planted_round := false       # tests: a cart comes home from home, as before
+
+
+## Where a cart that came home to `home` had been; 0 when nobody here saw it turn.
+func _turned_at(id: int, home: int) -> int:
+	var sid := int(_been.get(id, 0))
+	_been.erase(id)
+	return sid if sid != home else 0
 
 
 static func _main_good(man: Variant) -> String:
@@ -664,7 +679,9 @@ func arrival_text(a: Dictionary) -> String:
 	if int(a.get("delay_days", 0)) > 0:
 		var dd := int(a["delay_days"])
 		when = ScreenWords.w("valley.economy_news.late_by_because_of", {"count": VoiceWords.count(dd, "day"), "delay_why": String(a.get("delay_why", ScreenWords.w("valley.economy_news.the_road")))})
-	var txt := ScreenWords.w("valley.economy_news.the_from_reached", {"what": what, "origin": session.settlement_name(int(a["origin"])), "session": session.settlement_name(dest), "when": when})
+	var from := int(a["origin"])
+	var txt := ScreenWords.w("valley.economy_news.the_from_reached", {"what": what, "origin": session.settlement_name(from), "session": session.settlement_name(dest), "when": when}) if from != 0 \
+		else ScreenWords.w("valley.economy_news.came_home", {"what": what, "session": session.settlement_name(dest), "when": when})
 	if good != "" and dest != 0:
 		var rs: Dictionary = price_reasons(dest).get(good, {})
 		if not rs.is_empty():
