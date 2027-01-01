@@ -8,6 +8,7 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 - **test_place_bodies_walk, 640 of 643, only the frozen ship:** he does not get in by her way (stops at (0.0, 0.7, 0.9), wanted (0.0, 0.9, -1.3)), nor again when all is done there, nor up to the search where the land falls away. Asked for that place alone it is four rows (one more, seed 11, he does not come out), the same four on both commits. For Y, whose ship it is (1e0e80cdf0 and after).
 - **test_place_finds, 3 of 4:** FI2, in the ruined tower one find is told "0.2 m off, at 6.50 over 0.12": so it lies some 6.4 m above its deed, as I read it. Since when was not looked for.
 **None of your sheds is in either.**
+- **test_place_bodies, 842 of 843:** PB2, the cliff dwellings take 2.9 and 3.9 s to be made where 2.5 are allowed; the sizes are as ever. OLDER: the same row stands in four runs on the hub with 2.5 to 3.2 s, always with other games beside. A measure of this machine, no shed in it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
