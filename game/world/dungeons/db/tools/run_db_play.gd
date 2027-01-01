@@ -498,11 +498,20 @@ func _use(id: String, kind: String) -> void:
 	await _step(8)
 	if kind == "s":
 		(m.read as Dictionary)[id] = true
+		if id.begins_with("thing:") and id.ends_with("/key0"):      # the key of a lock on another level: he remembers the lock, and goes back to it
+			var pid := id.substr(6).get_slice("/", 0)
+			var st := sd.puzzle_stage(slot)
+			var home := int(SiteLive.puzzle_of(bot.plan, pid).get("level", -1))
+			var has: Array = st.state_of(pid).get("v", []) if st != null else []
+			if not has.is_empty() and int(has[0]) != 0 and bot.mem.has(home):
+				(bot.mem[home].read as Dictionary).erase("puzzle:" + pid)
+				(bot.mem[home] as Dictionary).erase("seen_all_at")
+			print("PLAY_KEY of %s, its lock on level %d: %s" % [pid, home, "in his hand" if not has.is_empty() and int(has[0]) != 0 else "not taken"])
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			if _arg("place") != "":
+			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
 				await _riddle(id.substr(7))
-			for _k in 14 if _arg("place") == "" else 0:                          # the key alone: look, then strike it where it can be forced
+			for _k in 14 if _arg("place") + _arg("site") == "" else 0:                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")

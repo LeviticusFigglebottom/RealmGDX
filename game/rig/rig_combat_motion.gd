@@ -177,36 +177,19 @@ static func body_pose(v: Dictionary, legs_w: float, tremble := Vector3.ZERO) -> 
 	return p
 
 
-## The dodge's body. kind: &"roll" (third person: a tucked roll toward the dodge, fore or aft; sideways a crouched
-## side-hop), &"step" (first person: a short low step, no turn of the view), &"hop" (no table: the old hop).
+## The dodge's body. kind: &"roll" (third person: over the shoulder, whichever way), &"quick" (a crouched side-hop: light, his eyes
+## on one foe), &"step" (first person: a short low step, no turn of the view), &"hop" (no table: the old hop).
 ## local_dir: the dodge in the figure's frame (+z forward, +x its left); u: 0..1 through the dodge.
 ## Returns {pose: additive degrees / voxels, root_rot, root_pivot (metres)}.
 static func dodge_body(kind: StringName, local_dir: Vector3, u: float) -> Dictionary:
 	var d := local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
-	var S := 1.0 / 16.0
 	var crouch := sin(PI * clampf(u, 0.0, 1.0))                # down and up again
 	var out := {pose = {}}
-	if kind == &"roll" and absf(d.z) >= 0.5:
-		# A forward or backward roll: a crouch, the tuck, one full turn about the hips, out of it onto the feet.
-		var spin := smootherstep((u - 0.1) / 0.72)
-		var sgn := 1.0 if d.z > 0.0 else -1.0
-		var tuck := smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.78, 1.0, u))
-		out.root_rot = Vector3(TAU * spin * sgn, 0.0, 0.0)
-		out.root_pivot = Vector3(0.0, 8.0 * S, 0.0)
-		# Down into it and up out of it he squats over his own soles (thigh and shin 3 voxels each); between, the legs are tucked.
-		var air := smoothstep(0.10, 0.26, u) * (1.0 - smoothstep(0.72, 0.86, u))
-		var bend := rad_to_deg(acos(clampf(1.0 - 5.5 * tuck / 6.0, 0.0, 1.0)))
-		var thigh := lerpf(-bend, -110.0 * tuck, air)
-		var shin := lerpf(2.0 * bend, 130.0 * tuck, air)
-		var sole := lerpf(-bend, -20.0 * tuck, air)
-		out.pose = {hips_offset = Vector3(0.0, -5.5 * tuck, 0.0), torso = Vector3(48.0 * tuck, 0, 0), head = Vector3(30.0 * tuck, 0, 0),
-			upper_leg_r = Vector3(thigh, 0, -6.0 * tuck), lower_leg_r = Vector3(shin, 0, 0), foot_r = Vector3(sole, 0, 0),
-			upper_leg_l = Vector3(thigh, 0, 6.0 * tuck), lower_leg_l = Vector3(shin, 0, 0), foot_l = Vector3(sole, 0, 0)}
-		out.arms_tuck = tuck
-		return out
-	if kind == &"roll" or kind == &"step":
+	if kind == &"roll":
+		return _roll(d, u)
+	if kind == &"quick" or kind == &"step":
 		# A sidestep (or a first-person step): low, the trunk leaning into the move, the trailing leg pushing off.
-		var big := 1.0 if kind == &"roll" else 0.6
+		var big := lerpf(1.0, 0.6, absf(d.z)) if kind == &"quick" else 0.6      # (bent deep, going ahead, his feet came too short and slid)
 		var lean := Vector3(-d.z * 16.0, 0.0, d.x * 20.0) * crouch * big   # pitch toward a forward move, roll toward a side
 		var bend := rad_to_deg(acos(1.0 - 2.4 * crouch * big / 6.0))      # (he squats over his soles)
 		var push_r := clampf(d.x, 0.0, 1.0)                                # moving left: the right leg pushes
@@ -220,3 +203,33 @@ static func dodge_body(kind: StringName, local_dir: Vector3, u: float) -> Dictio
 			foot_l = Vector3(-bend, 0, 0)}
 		return out
 	return out
+
+
+const ROLL_OVER := Vector2(0.07, 0.78)     # of its time: he goes over between these
+const ROLL_SLANT := 32.0                   # degrees his shoulder leads: over it, across his back and up by the other hip
+
+
+## A roll toward `d`. He turns to the way he goes (away from it, going back, he goes over backward), down on one shoulder, once round
+## over his back, and up over one knee; what is lowest of him lies on the floor all the way (RigActor._roll_on_floor).
+static func _roll(d: Vector3, u: float) -> Dictionary:
+	var back := d.z < -0.35
+	var way := -d if back else d
+	var q := clampf((u - ROLL_OVER.x) / (ROLL_OVER.y - ROLL_OVER.x), 0.0, 1.0)
+	var round := lerpf(smootherstep(q), q, 0.45)               # off his feet slowly, over his back quicker, up again
+	var face := atan2(way.x, way.z) * smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.74, 1.0, u))
+	var slant := deg_to_rad(ROLL_SLANT) * smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.45, 0.8, u))
+	var tuck := smoothstep(0.02, 0.20, u) * (1.0 - smoothstep(0.66, 0.82, u))
+	var up := smoothstep(0.62, 0.80, u) * (1.0 - smoothstep(0.84, 1.0, u))      # on one knee, the other foot before him
+	var squat := smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.10, 0.22, u))
+	var thigh := -100.0 * tuck - 62.0 * squat
+	var shin := 118.0 * tuck + 96.0 * squat
+	var sole := -18.0 * tuck - 34.0 * squat
+	return {
+		root_rot = (Basis(Vector3(d.z, 0.0, -d.x).normalized(), TAU * round) * Basis(Vector3.UP, face + slant)).get_euler(),
+		root_pivot = Vector3(0.0, 0.5, 0.0),
+		arms_tuck = maxf(tuck, squat * 0.6),
+		cloak_rolls = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.62, 0.84, u)),
+		pose = {hips_offset = Vector3.ZERO,
+			torso = Vector3(46.0 * tuck + 30.0 * squat + 22.0 * up, -14.0 * tuck, 0.0), head = Vector3(32.0 * tuck - 14.0 * up, 0.0, 0.0),
+			upper_leg_l = Vector3(thigh - 86.0 * up, 0.0, 6.0 * tuck), lower_leg_l = Vector3(shin + 92.0 * up, 0.0, 0.0), foot_l = Vector3(sole - 6.0 * up, 0.0, 0.0),
+			upper_leg_r = Vector3(thigh + 18.0 * tuck - 10.0 * up, 0.0, -6.0 * tuck), lower_leg_r = Vector3(shin + 100.0 * up, 0.0, 0.0), foot_r = Vector3(sole + 24.0 * up, 0.0, 0.0)}}

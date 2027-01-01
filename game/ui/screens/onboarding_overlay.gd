@@ -33,6 +33,7 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
+const KeyCap := preload("res://ui/kit/ui_keycap.gd")
 ## The card lives in the HUD layout's `onboarding` region (left column, above the vitals; HudLayout): it never
 ## grows past the region and is anchored to its bottom edge.
 const CARD_MAX_H := 332.0
@@ -174,6 +175,7 @@ var _title_lbl: Label
 var _body_lbl: Label
 var _hint_lbl: Label
 var _choices_row: HBoxContainer
+var _keys_row: HBoxContainer
 var _next_btn: Button
 var _dismiss_btn: Button
 
@@ -339,6 +341,12 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 			set_process(not _in_fight)
 	if slot == player_slot:
 		_render_slot()
+
+
+## A played world (the valley, the Flagon, a settlement, a dungeon) shows none of the old arrival beats: people, the aim and the
+## journal tell him what he is doing.
+func put_away(slot: int) -> void:
+	set_quest_beat(slot, {})
 
 
 func clear_quest_beat(slot: int) -> void:
@@ -909,6 +917,15 @@ func _ensure_ui() -> void:
 	_dismiss_btn.pressed.connect(_on_dismiss_pressed)
 	choices.add_child(_dismiss_btn)
 
+	# In play the camera has the pointer and nothing on this card can be clicked: it names the journal's key, where the
+	# same choice stands, and draws no button (owner, 31 Dec). The card goes by itself once it has had time to be read.
+	_keys_row = HBoxContainer.new()
+	_keys_row.name = "OnboardingKeys"
+	_keys_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keys_row.alignment = BoxContainer.ALIGNMENT_END
+	_keys_row.add_theme_constant_override("separation", 8)
+	vb.add_child(_keys_row)
+
 
 func _refresh_theme() -> void:
 	var vs := _effective_viewport_size()
@@ -1127,11 +1144,34 @@ func _show_parts(full: bool) -> void:
 	for c: Variant in [_body_lbl, _foot_row, _choices_row, _eyebrow_lbl.get_parent() if _eyebrow_lbl != null else null]:
 		if c is Control:
 			(c as Control).visible = full
+	if _choices_row != null:
+		_choices_row.visible = full and embed_mode
+	if _keys_row != null:
+		_draw_keys()
+		_keys_row.visible = full and not embed_mode and _keys_row.get_child_count() > 0
 	if _title_lbl != null:
 		_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if full else TextServer.AUTOWRAP_OFF
 		_title_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if full else TextServer.OVERRUN_TRIM_ELLIPSIS
 	if _card != null:
 		_card.modulate.a = 1.0 if full else 0.82
+
+
+## The journal's key and its word, for a step that stands in the journal; a passing note has nothing to press.
+func _draw_keys() -> void:
+	for c: Node in _keys_row.get_children():
+		_keys_row.remove_child(c)
+		c.queue_free()
+	if not bool(get_current_beat(player_slot).get("is_quest", false)):
+		return
+	var caps: PackedStringArray = KeyCap.action_caps(&"open_journal", KeyCap.pad_connected())
+	if caps.is_empty():
+		return
+	_keys_row.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 13.0))
+	var word := Label.new()
+	word.text = ScreenWords.w("onboarding.journal")
+	word.theme_type_variation = &"SubtitleLabel"
+	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keys_row.add_child(word)
 
 
 func _sync_visibility() -> void:

@@ -421,6 +421,7 @@ func _lay_out() -> Array[Dictionary]:
 		# What lies partly on a house's sign, on who asks for him or on his own mark: the line shows where it comes out from under it all.
 		if w["what"] in ["landmark", "call", "mark"] and not planted_pile:
 			w["over"] = out.filter(func(o: Dictionary) -> bool: return o != w and (o["mark"] as Rect2).intersects(w["mark"])).map(func(o: Dictionary) -> Rect2: return o["mark"])
+	var roofs := _roofs(out)
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
@@ -475,6 +476,7 @@ func _lay_out() -> Array[Dictionary]:
 			_make_room(tries, out, taken, page)           # no town without its name
 		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
 		var second_hits := 1 << 20
+		var own_house: bool = String(w.get("sign", "")) != "" and w["what"] in ["landmark", "call"]
 		var by_others := INF                              # of the free places of a house, a mark or who asks: where the line passes fewest signs, then where it comes out nearest its own
 		for t: Array in tries:
 			var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
@@ -499,6 +501,8 @@ func _lay_out() -> Array[Dictionary]:
 			var cost := 0.0
 			if w.has("over") and not planted_past and not lead.is_empty():
 				cost = 1000.0 * passed(w, out, lead) + lead[0].distance_to(m.get_center())
+			if own_house and not planted_on_a_house and not planted_past and roofs.any(func(q: Rect2) -> bool: return q.intersects(r) or not lead.is_empty() and q.grow(4.0).has_point(lead[1])):
+				cost += 400.0                             # on or against another house it would be that one's name
 			if cost >= by_others:
 				continue
 			by_others = cost
@@ -535,6 +539,23 @@ static func _off_the_name(w: Dictionary, kept: Array[Rect2], lines: Array[Packed
 			if page.encloses(b) and clear.call(q) and not out.any(func(o: Dictionary) -> bool: return not WILD.has(o["what"]) and (o["mark"] as Rect2).intersects(b)):      # (on another wild place's sign: they are one, as ever)
 				w["at"] = q
 				return
+
+
+static var planted_on_a_house := false      # tests only: a house's name may stand on another house
+
+
+## The drawn houses on the canvas that have no sign of their own lying on them.
+func _roofs(signs: Array[Dictionary]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var near_enough := Rect2(Vector2.ZERO, size)
+	for g: RefCounted in _over + [ground]:
+		if g == null:
+			continue
+		for h: Rect2 in g.get(&"houses"):
+			var r := Rect2(to_canvas(h.position), Vector2.ZERO).expand(to_canvas(h.end))
+			if near_enough.intersects(r) and not signs.any(func(w: Dictionary) -> bool: return r.grow(2.0).has_point(w["at"])) and not out.any(func(q: Rect2) -> bool: return q.has_point(r.get_center())):
+				out.append(r)
+	return out
 
 
 static func _free_near(tries: Array[Array], taken: Array[Rect2], page: Rect2) -> bool:

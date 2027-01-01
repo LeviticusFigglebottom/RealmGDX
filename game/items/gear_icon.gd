@@ -12,6 +12,7 @@ const KIND_ICON := {
 	&"tool": "tools", &"curio": "ring",
 }
 const BY_SLOT := {"head": "helm", "torso": "tunic", "arms": "glove", "hands": "glove", "legs": "hose", "feet": "boot", "cloak": "cloak", "neck": "ring", "ring_0": "ring", "ring_1": "ring"}
+const HEADS := {"arm.hood": "hood", "arm.coif": "hood", "arm.cap": "cap"}      # cloth and leather are no iron helm
 const BY_THING := {
 	"cheese": "cheese", "apple": "apple", "smoked_venison": "meat", "salted_provisions": "meat", "small_beer": "flask", "waterskin": "flask", "healing_draught": "draught",
 	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book", "tome_earth": "book", "tome_sigil": "book", "tome_mantle": "book", "book_drill_manual": "book", "book_ledger_primer": "book", "book_herbal": "book", "book_estate_rolls": "book", "book_field_manual": "book", "book_rune_primer": "book",
@@ -38,6 +39,8 @@ static func key_of(it: ItemModel) -> String:
 		&"armour":
 			if it.base_id in ["arm.mail_shirt", "arm.hauberk", "arm.scale_coat", "arm.brigandine", "arm.breastplate", "arm.cuirass"]:
 				return "mail"
+			if HEADS.has(it.base_id):
+				return HEADS[it.base_id]
 			var s := GearCatalog.slots_for(it)
 			return String(BY_SLOT.get(s[0].split(":")[0], "mail")) if not s.is_empty() else "mail"
 		&"clothing":
