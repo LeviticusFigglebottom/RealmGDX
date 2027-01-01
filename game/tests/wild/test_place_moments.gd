@@ -123,6 +123,7 @@ func _done(p: Variant) -> void:
 	quit(1 if fails > 0 else 0)
 
 
+const RoomT := preload("res://world/wild/moments/moment_room.gd")
 var mouths := {}                         # entrance id -> the kind it is played as
 
 func _dress_mouths(p: Variant) -> void:
@@ -188,6 +189,9 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 			if how.get_script_method_list().any(func(f: Dictionary) -> bool: return String(f["name"]) == "way") and local_in(m, at):
 				for q2: Vector3 in how.call(&"way", m):             # ... or by the body's own hooks, where every build has another
 					await p.walk_keys(q2, 0.7, 15.0)
+		if mouths.has(m.id) and RoomT.round_to(m, at, 1.0).size() > 2 and PlaceMoment.flat(p.v.player_actor.global_position, at) > 9.0:      # round the piece, not through its stair
+			for q3: Vector3 in RoomT.round_to(m, at, RoomT.side_to(m, at)).slice(0, -1):
+				await p.walk_keys(q3, 1.2, 15.0)
 		var was_at: Vector3 = p.v.player_actor.global_position
 		await p.walk_keys(at, 0.7, minf(secs, 12.0))
 		for round_it in 6:                                       # a trunk or a fence's end in the straight way: he steps round it, as anybody does
