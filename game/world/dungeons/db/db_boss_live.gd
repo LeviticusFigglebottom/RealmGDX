@@ -508,7 +508,7 @@ func step() -> void:
 		var intro := _intro() if resumed == 0 else DbBossBook.line(card, "phases/%d" % resumed)
 		if known(int(who.slot)) and not hosted:      # (in the barrow his book lies a room before him, and one line is read as he comes)
 			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
-		_say(intro)
+		_say_alive(intro)
 		_cue(resumed)
 		_start_room(fight.opening_room() if resumed == 0 else _room_so_far(), int(who.slot))
 		if event != null:
@@ -794,7 +794,7 @@ func on_hit(hit: Dictionary) -> void:
 	if not engaged:
 		engaged = true
 		_rise(rec, Vector3.INF)
-		_say(_intro())
+		_say_alive(_intro())
 	if bowls != null and fight.warded:
 		bowls.glance(best.cell_to_world(rec.cell) + Vector3.UP * 1.2)
 	if event != null:
@@ -818,7 +818,7 @@ func _phases(evs: Array, striker: int) -> void:
 		_show_phase(rec, int(ev.phase))
 		_mark_phase(int(ev.phase))
 		var by_blows := DbBossBook.line(card, "hall/phase_%d_by_blows" % int(ev.phase)) if event != null and not event.by_deed else ""
-		_say(by_blows if by_blows != "" else DbBossBook.line(card, "phases/%d" % int(ev.phase)))      # (what its words speak of has to have happened)
+		_say_alive(by_blows if by_blows != "" else DbBossBook.line(card, "phases/%d" % int(ev.phase)))      # (what its words speak of has to have happened)
 		_cue(int(ev.phase))
 		var acts: Array = (ev.room as Array).duplicate()
 		if not _adds_called and (fight.phase_row(int(ev.phase)).get("room", []) as Array).is_empty():
@@ -834,6 +834,8 @@ func _finish(_rec: Dictionary) -> void:
 		return
 	finished = true
 	_unsay_tell()
+	for t: String in _alive:                 # (what he said alive is not said after him: it had stepped aside for the fight and came back 32 s after his fall)
+		_unsay(t, true)
 	_lights_back()
 	hazards.clear()
 	_room.clear()
@@ -1717,6 +1719,14 @@ func _quiet() -> bool:
 ## True while he fights: the loot and the bones of lesser foes are not spoken over him then (LivingValley._tick_foes).
 func holds_the_floor() -> bool:
 	return engaged and not finished and not speaking
+
+
+var _alive: Array = []                    # the lines of his coming and of his parts, as they were said
+
+
+func _say_alive(t: String) -> void:
+	_alive.append(t)
+	_say(t)
 
 
 ## Line `t` is no longer so: it is taken off the panel (`waiting_only`: read to its end where it stands), and not said later.

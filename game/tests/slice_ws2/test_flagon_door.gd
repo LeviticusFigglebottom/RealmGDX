@@ -167,20 +167,17 @@ func _run() -> void:
 	var tie: Dictionary = op.get("tie", {}) as Dictionary
 	var preset := s.opening_preset_id()
 	var pkey := vo.partner_key(slot)
-	var line0 := ""
-	var line_kind := ""
-	if vo.partner_of(slot) != 0:
-		var raw: Dictionary = s.deeds.dialogue.choose(int(op["person"]), vo.partner_of(slot), "open")
-		var enr := vo.enrich(slot, raw)
-		if not (enr.get("lines", []) as Array).is_empty():
-			line0 = String((enr["lines"][0] as Dictionary).get("text", ""))
-			line_kind = String((enr["lines"][0] as Dictionary).get("kind", ""))
-		s.deeds.dialogue.choose(int(op["person"]), vo.partner_of(slot), "farewell")
+	# Whom the journey's own past is with comes up to him and says so (TownKin, since 31 December); his talk does not say it a second time.
+	var kin := {}
+	for _i in 600:
+		kin = (TownLifeLog.of(s).slot(slot)["parts"] as Dictionary).get("kin", {})
+		if not kin.is_empty():
+			break
+		await process_frame
 	_gate("FD01", preset != "" and String(op.get("background", "")) == preset and vo.partner_of(slot) != 0
-		and String(op.get("hook", "")) != "" and line_kind == "personal_tie",
+		and String(op.get("hook", "")) != "" and String(kin.get("key", "")) == pkey,
 		"Opening.apply runs for the player in the valley session with the wizard's background",
-		"preset=%s tie=%s partner=%s hook=\"%s\" first line(%s)=\"%s\"" % [preset, String(tie.get("kind", "")), pkey,
-			String(op.get("hook", "")), line_kind, line0.substr(0, 70)])
+		"preset=%s tie=%s partner=%s hook=\"%s\" comes up to him: %s" % [preset, String(tie.get("kind", "")), pkey, String(op.get("hook", "")), str(kin)])
 
 	# ---- WS7 purse and ledger: buy a measure of grain so the purse is not the starting one.
 	s.surfaces.submit(slot, &"buy", {source = &"market", good = &"grain", qty = 1})

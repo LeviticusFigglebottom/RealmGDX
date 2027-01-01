@@ -69,6 +69,8 @@ var header_row: HBoxContainer
 var header_extra: Container
 var tab_row: HBoxContainer
 var footer_row: Container
+var _under: Control                      # the subtitle and the links on their own line (extra_below)
+static var planted_close_scrolls := false      # tests only
 var _tab_rod: Panel
 var _tab_box: VBoxContainer
 var _tab_gap: Control
@@ -114,13 +116,18 @@ func _build() -> void:
 	panel.name = "Window"
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
+	var stands: VBoxContainer = null       # the title and Close stand still over what scrolls: the way out is always in sight
 	var col := VBoxContainer.new()
 	col.name = "Column"
 	col.add_theme_constant_override(&"separation", 10)
 	if scroll_when_low:
 		column_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
 		column_scroll.name = "ColumnScroll"
-		panel.add_child(column_scroll)
+		stands = VBoxContainer.new()
+		stands.name = "Stands"
+		stands.add_theme_constant_override(&"separation", 4)
+		panel.add_child(stands)
+		stands.add_child(column_scroll)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		column_scroll.add_child(col)
@@ -130,7 +137,11 @@ func _build() -> void:
 	header_row = HBoxContainer.new()
 	header_row.name = "Header"
 	header_row.add_theme_constant_override(&"separation", 14)
-	col.add_child(header_row)
+	if stands != null and not planted_close_scrolls:
+		stands.add_child(header_row)
+		stands.move_child(header_row, 0)
+	else:
+		col.add_child(header_row)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override(&"separation", 0)
@@ -163,10 +174,17 @@ func _build() -> void:
 		var under := WordRow.new()
 		under.name = "SubtitleRow"
 		titles.remove_child(subtitle_label)
-		titles.add_child(under)
+		if stands != null and not planted_close_scrolls:
+			col.add_child(under)
+			col.move_child(under, 0)
+		else:
+			titles.add_child(under)
+		_under = under
 		subtitle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		under.add_child(subtitle_label)
 		under.add_child(header_extra)
+		if _under != null and stands != null and not planted_close_scrolls:
+			under.sort_children.connect(_close_to_links)
 	else:
 		header_row.add_child(header_extra)
 	close_button = Button.new()
@@ -367,12 +385,26 @@ func resize_to(p_max: Vector2) -> void:
 		_layout()
 
 
+## Close stands outside what scrolls, so the engine's search by distance passes over the first link under it: from one to the other by name.
+func _close_to_links() -> void:
+	var first: Control = null
+	for c: Node in header_extra.get_children():
+		if c is BaseButton and (c as Control).is_visible_in_tree() and (c as Control).focus_mode != Control.FOCUS_NONE:
+			first = c
+			break
+	close_button.focus_neighbor_bottom = close_button.get_path_to(first) if first != null else NodePath()
+	if first != null:
+		first.focus_neighbor_top = first.get_path_to(close_button)
+
+
 ## All of the window for its page: the title and the tabs step aside. The page then shows its own way out (map_screen.gd).
 func give_page_all(on: bool) -> void:
 	_build()
 	if header_row.visible != on:
 		return
 	header_row.visible = not on
+	if _under != null:
+		_under.visible = not on
 	_tab_box.visible = not on and not _tabs.is_empty()
 
 
