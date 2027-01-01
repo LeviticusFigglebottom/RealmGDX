@@ -1123,9 +1123,10 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if not is_nan(a.talk_look):
 		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
 	a.head_yaw = ValleyResidents._turn(a.head_yaw, want_head, ValleyResidents.HEAD_SLEW * pdt)
-	if absf(a.head_yaw) > 0.001:
+	var talks := not is_nan(a.talk_look) and not ValleyResidents.planted_looks_aside and not a.rig.in_gesture()
+	if absf(a.head_yaw) > 0.001 or talks:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
-		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+		pose[&"head"] = Vector3(h.x, clampf((0.0 if talks else h.y) + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 	a.rig.glide(wait + dt if wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pallor(ResidentPoses.ILL_PALLOR if a.ill else 0.0)
 	a.rig.set_pose(pose)

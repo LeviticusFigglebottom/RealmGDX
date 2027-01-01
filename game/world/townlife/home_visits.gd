@@ -194,16 +194,28 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 ## The home whose walls `p` stands within, "" for none: past its door and in the house's box, or by one of its pieces (an annex).
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
+	var near := ""
 	for site: String in hs.keys():
 		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
 			continue               # under the house, not in it (the council's chamber)
+		if near == "" and not hs[site].has("floor") and not hs[site].has("open") and HouseFloor.nears(hs[site], p):
+			HouseFloor.read(lv, hs[site])        # as he comes near, one house at a time
+			near = site if hs[site].has("reading") or hs[site].has("floor") else ""
 		if within(hs[site], p):
 			return site
 	return ""
 
 
-## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}).
+## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}): on its floor. Until that is read he is in none; a
+## house that did not close when it was read (an open smithy) is asked by its plot, and nobody is a trespasser there.
 static func within(h: Dictionary, p: Vector3) -> bool:
+	if h.has("floor"):
+		return HouseFloor.holds(h, p)
+	return int(h.get("reads", 0)) > 0 and by_plot(h, p)
+
+
+## `p` stands on the plot of `h` or a metre beside it, or by one of its pieces, wall or no wall.
+static func by_plot(h: Dictionary, p: Vector3) -> bool:
 	var d := p - (h["door"] as Vector3)
 	var c: Vector2 = h["centre"]
 	var half: Vector2 = h["half"]
@@ -672,7 +684,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	_keep(lv, pc.global_position)
 	var site := inside_of(lv, pc.global_position)
-	if site == "" or home_state(lv, site) != "asleep":
+	if site == "" or not (homes(lv)[site] as Dictionary).has("floor") or home_state(lv, site) != "asleep":
 		return
 	for who: Dictionary in household(lv, site):
 		if bool(who["asleep"]):

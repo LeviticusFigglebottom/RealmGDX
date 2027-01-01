@@ -47,11 +47,13 @@ func _apart(look: Vector3) -> void:
 
 
 func _run() -> void:
+	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the rooms a player has, not the shared drivers' old ones
 	var c: RefCounted = LC.new()
 	if not await c.boot_seed(self, "look_choices", 1, {}):
 		_ok("LC1", false, "setup: a journey")
 	v = c.v
 	v.player_ctrl.set_view(&"tp")
+	FlagonDoor.one_verb = true
 	await c.pass_to_hour(11.0)
 	await _frames(10)
 	await _purse()

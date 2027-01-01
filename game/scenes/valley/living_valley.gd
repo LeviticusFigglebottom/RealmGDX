@@ -4021,16 +4021,31 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
-	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
-		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
-	return out
+	return out if planted_bout_first else _aldric_is_spoken_to(out)
+
+
+## Who is in a talk with him is wanted at a burning house (ValleyFireCrew.called): a method, so that the crew keeps no lambda of this valley.
+func _wanted_at_the_fire(a: ValleyResidents.Agent) -> void:
+	ValleyTalk.of(self).called_away(a.key, "fire")
+
+
+## Ser Aldric in his yard: the key beside him is for his talk, whoever else stands near, and a bout is a row in it. Where the town's
+## people are not about (a theme's yard), the bout stays what the key does.
+func _aldric_is_spoken_to(out: Array) -> Array:
+	var ald: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) == "combat:duelist_ser_aldric")
+	if ald.is_empty():
+		return out
+	var him := ValleyTalk.of(self).candidate(OrientationLine.ALDRIC)
+	if him.is_empty():
+		return out
+	var left: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
+	if not left.any(func(c: Dictionary) -> bool: return String(c["id"]) == "talk:" + OrientationLine.ALDRIC):
+		left.append({"id": "talk:" + OrientationLine.ALDRIC, "kind": "talk", "key": OrientationLine.ALDRIC, "name": String(him.get("name", "")),
+			"pos": him.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	return left
 
 
 static var planted_bout_first := false     # tests: the bout goes before his words
-
-
-func _has_to_say(c: Dictionary) -> bool:
-	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
@@ -5824,6 +5839,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.burnt = town_fighters().burnt_by_fire      # cloud SK
+		_fire_crew.called = _wanted_at_the_fire
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
