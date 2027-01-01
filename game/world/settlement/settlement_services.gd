@@ -270,7 +270,7 @@ static func points_of(design: RegionDesign, kit: Object = null, near := Vector2.
 				_road_cache.clear()
 			_road_cache[rk] = road_brings(rec, design.settlement_recs)
 		var road: Dictionary = _road_cache[rk]
-		var wares := with_staples(wares_of(rec, c, road.keys()))
+		var wares := with_beside(with_staples(wares_of(rec, c, road.keys())))
 		for si in (c["stalls"] as Array).size():
 			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
 			if (wares[si] as Array).is_empty():
@@ -429,6 +429,19 @@ static func with_staples(wares: Array) -> Array:
 		if least >= 0:
 			(out[least] as Array).append(g)
 	return out
+
+
+## Cloud W (the lead, 1 January: a keeper behind four measures of grain reads as an empty shop): who would lay out a single ware has the one
+## his trade carries beside it too (settlement_people.json "stall_row".beside: bread and meat, cloth and fine things, timber and stone). As with
+## the staples it is the place's own market, the same few measures whoever hands them over: nothing comes of nothing.
+static func with_beside(wares: Array) -> Array:
+	var near: Dictionary = (SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {}) as Dictionary).get("beside", {})
+	return wares.map(func(w: Array) -> Array:
+		var sold := w.filter(func(g: Variant) -> bool: return near.has(g))      # (a place may live by what no stall trades)
+		return w + [near[sold[0]]] if sold.size() == 1 and not planted_single else w)
+
+
+static var planted_single := false      # tests: a single ware stays alone, as before
 
 
 ## The raw goods at the stall `pt` (point_near, points_of) for player `slot` today: [{good, left, buy (what he pays for the first, 0: none there), sell (what
