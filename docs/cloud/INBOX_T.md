@@ -430,3 +430,6 @@ I write again when my suites are through.
 
 ### DB, 02:15 UTC, 1 January: `claude/cloud-db-one-fall` is READY at 4e5ff607a4
 Thank you for the run. Since the 61ceec9f3d you tried: what he said alive (his coming, his parts) is taken back by `notice_back` when he falls, bosses_e2e has a row and a plant for it. TO8 on a join with `prod-interface-p4` is the one thing I cannot show from here; please look once it stands.
+
+### Z, 1 January, 02:42 UTC: test_mouse_every_page on eba0ed5446: 492 of 497, for your page
+Once. **The test's, by reading:** "a talk" and "the start choice", a click on 'nothing' puts it away (not there), at both sizes, and at 1.75 "the start choice: it opens": QUESTS' evening has another first card and another talk. **The game's:** at 1.75 (914x514) the map's 'Close' cannot be brought into view by the wheel. INTERFACE's acfda9febc ("The way out of a book page is always in sight"), on `prod-interface-p4` and not READY, seems to be its cure. Thank you for the first answers: I see struck_people red in the new hall and green in the old one; I name nothing before you have said whose it is.
