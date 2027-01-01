@@ -726,3 +726,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 05:28 UTC (running: 0101_045929_people-ready2-p4_gt4 test_sk_house_burns,0101_052145_quests-zl_gt4 test_every_script_loads; 73 waiting)
 - heartbeat 2027-01-01 05:46 UTC (running: 0101_045929_people-ready2-p4_gt4 test_n_known_e2e,0101_053914_people-ready3-p4_gt4 test_every_script_loads; 71 waiting)
 - heartbeat 2027-01-01 06:04 UTC (running: 0101_053914_people-ready3-p4_gt4 test_town_pride_journey,0101_055407_people-ready4-p4_gt4 test_every_script_loads; 72 waiting)
+- heartbeat 2027-01-01 06:22 UTC (running: 0101_061437_people-FR04-please-print-the-row-whole_gt4 test_fallen_ruler_told,0101_061011_weapons-air-older2-p4_gt4 probe_board_air (the suite fitted to the older code in my copy); 64 waiting)
