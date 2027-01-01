@@ -4,6 +4,8 @@ extends SceneTree
 ##   F2  while the launcher is read the page goes on: no silence of the five seconds after which Windows calls a window dead,
 ##       and the longest silence is a small part of the whole reading
 ##   F3  then the launcher is the tree's scene, its menu stands in it, and the page is gone
+##   F4  a mod that is turned on is in force behind it as before (the mods' folder by REALM_MODS_DIR)
+##   F5  Escape, Enter and the pad's buttons pressed on the page do nothing to it, and the menu stands at its title
 ## plant=plain: read in the plain way, as the program's first scene was (F2 red).
 ## godot --headless --path game --script res://tests/perf/test_first_page.gd -- --saves-root=<dir> --prefs-dir=<dir>
 
@@ -32,10 +34,19 @@ func _run() -> void:
 	var needs := Array(ResourceLoader.get_dependencies(PAGE)).filter(func(d: String) -> bool: return not d.contains(SCRIPT))
 	_say("F1", named.is_empty() and needs.is_empty() and not code.contains("preload("), "classes named %s, other files needed %s" % [named, needs])
 
+	var mods := ProjectSettings.globalize_path("user://first_page_mods")
+	_copy(ProjectSettings.globalize_path("res://").path_join("../tools/mod_lint/examples/example_pack").simplify_path(), mods.path_join("example_pack"))
+	var f := FileAccess.open(mods.path_join("enabled.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"format": "realm-pack-enabled/1", "enabled": ["example_pack"]}))
+	f.close()
+	OS.set_environment("REALM_MODS_DIR", mods)
+
+	root.size = Vector2i(1600, 900)                  # a headless window has no size, and an event is turned by its size
+
 	var page := (load(PAGE) as PackedScene).instantiate()
 	root.add_child(page)
 	if "plant=plain" in OS.get_cmdline_user_args():
-		page.set(&"_asked", true)
+		page.set_process(false)
 		_plain.call_deferred(page)
 	var began := Time.get_ticks_msec()
 	var last := began
@@ -44,6 +55,8 @@ func _run() -> void:
 	while current_scene == null and Time.get_ticks_msec() - began < 240000:
 		await process_frame
 		var now := Time.get_ticks_msec()
+		if frames % 40 == 20:
+			_press_all(frames % 80 == 20)
 		frames += 1 if current_scene == null else 0
 		longest = maxi(longest, now - last)
 		last = now
@@ -56,8 +69,33 @@ func _run() -> void:
 	var l := current_scene
 	_say("F3", l != null and l.scene_file_path == "res://scenes/launcher.tscn" and l.get(&"menu_node") is Control and (l.get(&"menu_node") as Control).is_visible_in_tree()
 		and not is_instance_valid(page), "the launcher %s, its menu %s, the page %s" % [l, l.get(&"menu_node") if l != null else null, "still there" if is_instance_valid(page) else "gone"])
+	var packs := (load("res://core/data_packs.gd") as GDScript).call(&"pack_layers") as Array
+	_say("F4", packs.size() == 1 and JSON.stringify(packs).contains("example_pack"), "%d mod in force" % packs.size())
+	_say("F5", l != null and String((l.get(&"menu_node") as Node).get(&"current_screen")) == "title" and l.get(&"active_world") == null, "after the keys on the page the menu stands at its title")
 	print("FIRST PAGE: %s" % ("PASS" if _red == 0 else "%d red" % _red))
 	quit(1 if _red > 0 else 0)
+
+
+func _press_all(down: bool) -> void:
+	for k: Key in [KEY_ESCAPE, KEY_ENTER, KEY_SPACE]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+	for b: JoyButton in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_START]:
+		var j := InputEventJoypadButton.new()
+		j.button_index = b
+		j.pressed = down
+		Input.parse_input_event(j)
+
+
+func _copy(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	for n: String in DirAccess.get_files_at(from):
+		DirAccess.copy_absolute(from.path_join(n), to.path_join(n))
+	for d: String in DirAccess.get_directories_at(from):
+		_copy(from.path_join(d), to.path_join(d))
 
 
 func _plain(page: Node) -> void:

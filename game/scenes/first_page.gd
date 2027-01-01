@@ -14,8 +14,11 @@ const RULE_W := 420.0
 
 var _light: ColorRect
 var _rule: ColorRect
-var _asked := false
 var _t := 0.0
+
+
+func _init() -> void:
+	ResourceLoader.load_threaded_request(LAUNCHER, "PackedScene", true)      # at once: the engine needs two seconds for its own first picture
 
 
 func _ready() -> void:
@@ -64,13 +67,6 @@ static func _words() -> Dictionary:
 func _process(dt: float) -> void:
 	_t += minf(dt, 0.05)
 	_light.position.x = (RULE_W + 90.0) * fposmod(_t * 0.45, 1.0) - 90.0
-	if not _asked:
-		if Engine.get_process_frames() < 3:          # the page is seen before the reading begins
-			return
-		_asked = true
-		if ResourceLoader.load_threaded_request(LAUNCHER, "PackedScene", true) != OK:
-			_go(load(LAUNCHER) as PackedScene)
-		return
 	match ResourceLoader.load_threaded_get_status(LAUNCHER):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_go(ResourceLoader.load_threaded_get(LAUNCHER) as PackedScene)
