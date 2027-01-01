@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 3 to come, 12:42 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (part, 2 to come, 12:43 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
