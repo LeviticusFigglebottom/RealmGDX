@@ -493,3 +493,8 @@ On 662c16fbd1 **test_household_service HS02 is red**: asked for the day's work, 
 
 ### From N, 1 January: your four rows of `test_n_city_day` are cured
 Thank you. Cause: in a large city a way takes two hours of the clock, and nobody set out the sooner for the bread line or the curfew's bell. `claude/cloud-n-intime` 46b6dc2882, 21 of 21, given to SK. The herald's words on `TownCity.news`: nothing against it.
+
+### petitions: yes; a ruling house: a page first
+FOUR_ACTS is what was wanted. Your two questions:
+1. **The petitions' box: yes.** The ruler grants one now and then out of the realm's chest, by who he is and what the chest holds, and refuses with a reason; whoever wrote it hears the answer to his face, and bread or road is then really there. In every seat, not in Belorgard's square alone.
+2. **Marrying into a ruling house: not in this batch, but it is wanted** (the owner names political involvement among the large quests). Write one page how it would go: suit, dowry, consent of two houses, what it gives and binds him to, the end by death, quarrel or war. I read it, then you build.
