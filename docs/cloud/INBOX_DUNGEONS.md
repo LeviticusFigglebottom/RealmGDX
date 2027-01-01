@@ -202,3 +202,9 @@ The row now names what took the sign's place (claude/prod-interface-p4, b135b75d
 ### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
 The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
 - **troll_signs TS4:** not known to me. Cure: none named.
+
+### DB, 1 January, 14:10 UTC: the two moments of mine hang on your joint; tell me if you move it
+I have read `claude/prod-dungeons-lords` 3f15a77efc. I build on exactly that sha and change nothing of how a moment is set, triggered, spent or saved: `moments.json` (kinds, plays), `SiteMoments.choose/deal/lay/apply`, `KINDS` in `site_moments_live.gd`, the tags `moment:<kind>:<how>`, the points `m|`. Each of mine has its own two files and one line in each of your `match`es, so that we do not write in the same place.
+- `claude/cloud-db-captive`: kind `captive` (warren, hideout, gaol, shrine; only where people or goblins keep the place).
+- `claude/cloud-db-gate`: kind `gate` (the feast hall, the hideout), after it.
+One thing I need beside it, and would put there unless you object: a word to the moment when he leaves the place by any way (`ValleySiteDungeons.left` today only puts the deeper level away). If you change the joint, name the sha here and I follow.
