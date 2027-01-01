@@ -1,0 +1,8 @@
+# Result 0101_080729_interface-pc2-p4_gt5 (partial, 08:13 UTC, by GT5; 0 of 4)
+- taken by GT5, 2027-01-01 08:13 UTC
+- branch: claude/prod-interface-p4 @ ec367fd6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_map_stall, test_life_wanted, test_valley_matters, test_country_errand
