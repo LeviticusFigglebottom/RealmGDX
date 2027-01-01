@@ -53,3 +53,5 @@ UI_STRINGS_TESTS: passed=168 failed=4 master_digest=85ab7479acf6f1212785f3074b60
 
 **Six of seven green on 70737cf8; test_ui_strings red (below).**
 
+**test_ui_strings: 168 of 172; the four red rows are one thing, eleven keys of the new hero page in en_ui.json.** Ten keys carry a capital: `sheet.page.deed.Build, .Escort, .Extinguish, .Free, .Gift, .Heal, .Mediate, .Repair, .Rescue, .Spared` (lower case is wanted; where the page makes the key from the deed's kind, let it ask with `.to_lower()`). One is empty: `sheet.page.note.horse_none`.
+
