@@ -1,0 +1,60 @@
+{
+ "id": "way_marta",
+ "doc": "Cloud SK: how a newcomer hears that there are other ways to fight than the one he came with (ValleyWays).",
+ "who": "marta_quillfeather",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "Depends what your hands are good for."
+   ],
+   "again": [
+    "What did you have in mind?"
+   ],
+   "rows": [
+    {
+     "id": "magic",
+     "say": "People who do things with a staff.",
+     "when": [
+      "magic_offered"
+     ],
+     "do": "tell_magic",
+     "answer": [
+      "That's Matron Edyth. The year I was married she put the smithy out with one word.",
+      "Her hands shake now. There's sickbed straw lying out past the last fence that she can't burn, and nobody else will go near it. Look for her {magic_where}."
+     ]
+    },
+    {
+     "id": "bow",
+     "say": "People who can shoot.",
+     "when": [
+      "bow_offered"
+     ],
+     "do": "tell_bow",
+     "answer": [
+      "Lyra Fenwick, the warden. She's hurt her shoulder and she's telling everybody she hasn't.",
+      "There's a stag out there some fool shot badly, and she can't finish it. Look for her {bow_where}."
+     ]
+    },
+    {
+     "id": "hand",
+     "say": "People with quick fingers.",
+     "when": [
+      "hand_offered"
+     ],
+     "do": "tell_hand",
+     "answer": [
+      "Are you asking, or warning me?",
+      "Dain Holloway has bought a box he can't open. Look for him {hand_where}. And keep away from my till."
+     ]
+    },
+    {
+     "id": "later",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

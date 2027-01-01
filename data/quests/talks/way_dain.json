@@ -1,0 +1,116 @@
+{
+ "id": "way_dain",
+ "doc": "Cloud SK: the first lesson of the light hand (ValleyWays).",
+ "who": "dain_copper",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "A man owed me money, and then he died. His sister gave me this and says we're quits. The key is in the river, with him.",
+    "Orin would open it with a hammer, and by supper the whole town would know what's in it. I'd sooner they didn't."
+   ],
+   "again": [
+    "Still shut."
+   ],
+   "rows": [
+    {
+     "id": "what",
+     "say": "What is in it?",
+     "answer": [
+      "If I knew that, I'd know whether to be cross."
+     ]
+    },
+    {
+     "id": "stolen",
+     "say": "Is it stolen?",
+     "answer": [
+      "No. I've a letter that says so. I mention it because it isn't always the case."
+     ]
+    },
+    {
+     "id": "never",
+     "say": "I've never opened a lock.",
+     "answer": [
+      "It has {pins}. You push one until it gives. It'll tell you when you're too far to one side. Take your time, and mind the picks. They snap."
+     ]
+    },
+    {
+     "id": "yes",
+     "say": "Give it here.",
+     "do": "take_hand",
+     "answer": [
+      "Quietly, please."
+     ],
+     "ends": true
+    },
+    {
+     "id": "no",
+     "say": "I'd sooner not.",
+     "answer": [
+      "Then you never saw it."
+     ],
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "Be my guest."
+   ],
+   "rows": [
+    {
+     "id": "yes",
+     "say": "Hold it still.",
+     "do": "again_hand",
+     "answer": [
+      "I am holding it still."
+     ],
+     "ends": true,
+     "once": false
+    },
+    {
+     "id": "no",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "open": {
+   "says": [
+    "Letters. Eleven letters. She might have said.",
+    "You've the hands for it. Keep the picks."
+   ],
+   "again": [
+    "Eleven letters."
+   ],
+   "rows": [
+    {
+     "id": "seen",
+     "say": "And if somebody sees me at a lock?",
+     "answer": [
+      "Then you're a thief, and it's the watch, and whatever you took goes back. So look who is about before you kneel down."
+     ]
+    },
+    {
+     "id": "buys",
+     "say": "Who buys what I might find?",
+     "answer": [
+      "There's a man in a hood behind the Flagon, after dark. I've never met him."
+     ]
+    },
+    {
+     "id": "learn",
+     "say": "Is there more to it than locks?",
+     "do": "learn_hand",
+     "answer": [
+      "Go low, keep out of the light, and come from behind. That holds for a purse, and it holds for a man with a sword.",
+      "You needn't stand square behind him, either. Half a turn is enough. Like that. He never saw your hand."
+     ],
+     "ends": true
+    }
+   ]
+  }
+ }
+}

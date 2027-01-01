@@ -27,6 +27,8 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var run := PleaBook.of(s).run_of(slot, qid)
 	if not run.is_empty() and String(run["state"]) == "asked":
 		return _plea(lv, run)
+	if qid.begins_with(WaysBook.QUEST):                         # cloud SK: the first lessons
+		return ValleyWays.goal_at(lv, slot, qid)
 	if ValleyErrands.is_errand_quest(qid):
 		return _errand(lv, s, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
 	for j: Dictionary in WaysDown.jobs():                    # the work under the hills: who asks for it, the door, the thing down there

@@ -1,0 +1,347 @@
+extends SceneTree
+## Cloud SK, the three first lessons (docs/cloud/sk/reach/ways.md), from New Journey with a sword and shield, by the keys: E on a person,
+## the rows of their talk, the staff cast with its key, the bow drawn with the mouse, the lock's card, F5 and F9.
+## Helps, said here: whoever is looked for is waited for with the clock (pass_minutes), and walked to by the test's own step; the purse is
+## filled for the licence; Marta, where she is in her hall, is spoken to by the talk's own call when the key does not reach her.
+##   WY0  before he asks: one row on Marta's page and one on each teacher's; nothing in the journal, no heap, no stag
+##   WY1  Marta says who and where; the journal has it, and the compass stays on what it was
+##   WY2  Matron Edyth: he says yes, has her staff, and the straw lies outside the town's law; the goal is the straw
+##   WY3  Tide at the straw does nothing; Flame from ten paces sets it alight, and nobody calls the watch
+##   WY4  saved and read again between the yes and the fire: it stands where it stood
+##   WY5  told: he knows the Fan, the staff is his, the entry is closed, the compass has his older quest again
+##   WY6  Warden Lyra: her bow and arrows; the stag is there, limps, and falls to an arrow of his; the string comes sooner after it
+##   WY7  Dain's box: a wrong place says which side, the lid opens, no crime; more of the side counts as the back after it
+##   WY8  the clerk: what it costs, what happens without it; no coin, no licence; with it he has one
+##   WY9  whoever is dead is not spoken of
+## Planted (SK_WAYS_FAULT): cold (any school lights the straw) -> WY3; deaf (the save forgets) -> WY4; dead (the dead are named) -> WY9;
+##   step (no step is given) -> WY6, WY7
+##   godot --headless --path game --script res://tests/sk/test_sk_ways.gd [-- only=magic,bow,hand,paper,dead]
+
+const J := preload("res://tests/sk/sk_magic_journey.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
+
+var v: LivingValley = null
+var slot := 0
+var checks := 0
+var fails := 0
+var fault := OS.get_environment("SK_WAYS_FAULT")
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	fails += int(not ok)
+	print("  [%s] %s %s -- %s" % ["PASS" if ok else "FAIL", id, what, str(detail).left(900)])
+
+
+func _w() -> ValleyWays:
+	return ValleyWays.of(v)
+
+
+func _b() -> WaysBook:
+	return ValleyWays.book(v)
+
+
+func _log() -> PlayerQuestLog:
+	return v.session.quest_log as PlayerQuestLog
+
+
+func _ids() -> Array:
+	return (ValleyTalk.of(v).last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
+
+
+func _said() -> String:
+	return " ".join((ValleyTalk.of(v).last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
+
+
+## Up to `key` and E. "key" when the key opened their talk, "call" when the test had to open it, "" when they cannot be met.
+func _meet(key: String) -> String:
+	var talk := ValleyTalk.of(v)
+	for _i in 40:
+		for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+			var a := talk._residents().agent(key)
+			if a == null or not a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or FlagonDoor.of(v).hall_box().has_point(a.pos):
+				break
+			await LJ.walk_to(self, v, a.pos + side * 1.1, 0.0)
+			LJ.face(v, talk._residents().agent(key).pos)
+			await J.frames(self, 3)
+			var t := v.interact_target()
+			if String(t.get("key", "")) != key:
+				continue
+			await J.press(self, &"interact")
+			await J.frames(self, 3)
+			if talk.is_open() and talk.talking_key == key:
+				return "key"
+			talk.close()
+		var b := talk._residents().agent(key)
+		if b != null and FlagonDoor.of(v).hall_box().has_point(b.pos) and key == ValleyWays.MARTA:
+			talk.talking_key = key
+			talk.talk_to(v.session.deeds.person_by_key(key))
+			await J.frames(self, 3)
+			return "call"
+		ValleyLawLife.pass_minutes(v, 30)
+		await J.frames(self, 6)
+	return ""
+
+
+## The row's button, pressed. False when it is not there.
+func _row(id: String) -> bool:
+	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
+		if String(b.get_meta(&"choice_id", "")) == id:
+			b.pressed.emit()
+			await J.frames(self, 4)
+			return true
+	return false
+
+
+func _shut() -> void:
+	if ValleyTalk.of(v).is_open():
+		ValleyTalk.of(v).close()
+	await J.frames(self, 6)
+	await _beat()
+
+
+## Long enough for the ways to look again.
+func _beat() -> void:
+	for _i in 40:
+		await physics_frame
+
+
+func _run() -> void:
+	var j: Dictionary = await J.begin(self, "sk_ways", "blade")
+	v = j.get("v")
+	if not bool(j.get("ok", false)):
+		_gate("WY0", false, "New Journey boots the valley", String(j.get("error", "")))
+	else:
+		await J.frames(self, 30)
+		slot = v.local_slot
+		LJ.dry_sky(v)
+		var rw: Object = v.session.get(&"realm_watch")                  # the levy that is away as this world begins is home (as in teachers_live)
+		(rw.get(&"absent_keys") as Dictionary).clear()
+		rw.call(&"_apply_absence")
+		await _beat()
+		var only := ""
+		for a: String in OS.get_cmdline_user_args():
+			only = a.trim_prefix("only=") if a.begins_with("only=") else only
+		for part: String in ["magic", "bow", "hand", "paper", "dead"]:
+			if only == "" or part in only.split(","):
+				await call(&"_" + part)
+	await LJ.finish(self, j)
+	print("TEST sk_ways %s: %d of %d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
+	quit(mini(fails, 100))
+
+
+func _has_arm(kind: String) -> bool:
+	return ValleyWays._has(v, kind)
+
+
+func _magic() -> void:
+	var ts := TalkScenes.of(v.session)
+	var rows := {}
+	for k: String in [ValleyWays.MARTA, "edyth_barrow", "lyra_fenwick", "dain_copper"]:
+		rows[k] = ts.kept(slot, k).filter(func(r: Dictionary) -> bool: return String(r["id"]).contains("ways_")).size()
+	_gate("WY0", rows.values() == [1, 1, 1, 1] and WaysBook.WAYS.all(func(w: String) -> bool: return _b().stage(slot, w) == "" and _log().get_entry(slot, "way:" + w).is_empty())
+		and not is_instance_valid(_w()._heap) and _w()._beast(v) == null, "one row each, nothing else", rows)
+
+	var pin0 := _log().get_pinned_quest_id(slot)
+	var how := await _meet(ValleyWays.MARTA)
+	var asked := await _row("scene:keep:ways_marta")
+	var page := _ids()
+	var told := await _row("scene:row:magic")
+	var words := _said()
+	await _shut()
+	var e := _log().get_entry(slot, "way:magic")
+	_gate("WY1", how != "" and asked and page.has("scene:row:bow") and page.has("scene:row:hand") and told and words.contains("Edyth") and not words.contains("{")
+		and String(e.get("status", "")) == "active" and String(e.get("giver_name", "")).contains("Edyth") and _log().get_pinned_quest_id(slot) in [pin0, "way:magic"] and (pin0 == "" or _log().get_pinned_quest_id(slot) == pin0),
+		"Marta says who and where", [how, page, words, e.get("objective", ""), pin0])
+
+	how = await _meet("edyth_barrow")
+	asked = await _row("scene:keep:ways_ask_magic")
+	page = _ids()
+	var why := _said()
+	await _row("scene:row:law")
+	var law := _said()
+	var yes := await _row("scene:row:yes")
+	await _shut()
+	var at := _b().spot(slot, "magic")
+	var g := preload("res://quests/quest_goal.gd").goal(v, slot)
+	_gate("WY2", how == "key" and asked and why.contains("straw") and law.contains("Rowan Ash") and not law.contains("{") and yes and _has_arm("staff") and _b().has(slot, "magic", "lent")
+		and is_instance_valid(_w()._heap) and not MagicLaw.in_town(v, _w()._heap.global_position) and String(g.get("key", "")) == "way:magic"
+		and Vector2((g["pos"] as Vector3).x, (g["pos"] as Vector3).z).distance_to(at) < 1.0, "her staff, the straw outside the town, the goal there", [how, page, law, at, g])
+
+	await J.press(self, &"quick_save")
+	await J.frames(self, 30)
+	_b()._slots.erase(slot)
+	await J.press(self, &"quick_load")
+	await J.frames(self, 90)
+	if fault == "deaf":
+		_b()._slots.erase(slot)
+	await _beat()
+	_gate("WY4", _b().stage(slot, "magic") == "taken" and _b().spot(slot, "magic").distance_to(at) < 0.02 and is_instance_valid(_w()._heap) and _has_arm("staff"),
+		"read back: it lies there still, and he is to burn it", [_b().facts(slot, "magic"), at])
+	if not is_instance_valid(_w()._heap):
+		return
+
+	var heap := _w()._heap.global_position
+	var from := heap + (Vector3(-heap.x, 0.0, -heap.z)).normalized() * 7.0
+	await LJ.walk_to(self, v, from, 0.3)
+	var staffed := await J.staff(self, v)
+	var ok_t := await J.ready(self, v, "Tide")
+	await J.look(self, v, heap + Vector3.UP * 0.3)
+	J.fill(v)
+	var c1 := await J.cast(self, v)
+	await _beat()
+	var wet := _b().stage(slot, "magic")
+	if fault == "cold":
+		ValleyWays.on_cast(v, slot, {"substance": "heat"}, from, heap)
+		wet = _b().stage(slot, "magic")
+	var ok_f := await J.ready(self, v, "Flame")
+	var c2 := {}
+	var n := 0
+	while n < 3 and _b().stage(slot, "magic") == "taken":
+		await J.look(self, v, heap + Vector3.UP * 0.3)
+		J.fill(v)
+		c2 = await J.cast(self, v)
+		await _beat()
+		n += 1
+	_gate("WY3", staffed and ok_t and ok_f and wet == "taken" and _b().stage(slot, "magic") == "did" and n <= 2 and not bool(ValleyLaw.of(v.session).record(slot)["wanted"]),
+		"water does nothing, Flame lights it, nobody minds", {"staff": staffed, "after tide": wet, "casts": n, "at": v.player_actor.global_position, "heap": heap, "tide": c1, "flame": c2})
+
+	how = await _meet("edyth_barrow")
+	asked = await _row("scene:keep:ways_did_magic")
+	words = _said()
+	var learnt := await _row("scene:row:learn")
+	await _shut()
+	_gate("WY5", how == "key" and asked and words.contains("smoke") and learnt and ValleyMagicLife.craft(v).knows(slot, "forms", "cone") and _b().stage(slot, "magic") == "done" and _has_arm("staff")
+		and String(_log().get_entry(slot, "way:magic").get("status", "")) == "completed" and _log().get_pinned_quest_id(slot) == pin0, "the Fan is his, and the older quest is back",
+		[how, asked, words, learnt, _log().get_entry(slot, "way:magic").get("status", ""), _log().get_pinned_quest_id(slot), pin0])
+
+
+func _bow() -> void:
+	var sk := SkillBook.of(v.session)
+	var draw0 := sk.fx(slot, "ranged.draw_mult")
+	var how := await _meet("lyra_fenwick")
+	var asked := await _row("scene:keep:ways_ask_bow")
+	var yes := await _row("scene:row:yes")
+	var words := _said()
+	await _shut()
+	var a := _w()._beast(v)
+	if a == null:
+		_gate("WY6", false, "the stag is out there", [how, asked, yes, words, _b().facts(slot, "bow")])
+		return
+	var speed := 0.0
+	var shots := 0
+	var bow := 0
+	var g: PlayerGear = v.valley_gear.gear
+	for c in range(1, 8):
+		var it := g.item(int(g.quick(c).get("item_id", 0)))
+		if it != null and GearCatalog.archetype_of(it) == "recurve_bow":
+			bow = c
+	while shots < 14 and _b().stage(slot, "bow") == "taken":
+		a = _w()._beast(v)
+		if a == null:
+			await _beat()
+			continue
+		var p := Vector3(a.pos.x, a.y, a.pos.y)
+		var me := v.player_actor.global_position
+		if Vector2(me.x - p.x, me.z - p.z).length() > 13.0:
+			await LJ.walk_to(self, v, p + Vector3(me.x - p.x, 0.0, me.z - p.z).normalized() * 11.0, 0.3)
+		if v._active_archetype() != "recurve_bow":
+			await J.press(self, QuickBar.action_of(bow))
+			await J.frames(self, 15)
+		await J.look(self, v, p + Vector3.UP * 0.8)
+		Input.parse_input_event(LJ.action_event(&"attack", true))
+		for _i in 75:
+			await physics_frame
+			speed = maxf(speed, a.flee_speed)
+		await J.look(self, v, Vector3(a.pos.x, a.y + 0.8, a.pos.y))
+		Input.parse_input_event(LJ.action_event(&"attack", false))
+		shots += 1
+		await _beat()
+		await _beat()
+	var fell := _b().stage(slot, "bow")
+	how += "," + await _meet("lyra_fenwick")
+	var back := await _row("scene:keep:ways_did_bow")
+	if fault != "step":
+		await _row("scene:row:learn")
+	await _shut()
+	_gate("WY6", how == "key,key" and asked and yes and not words.contains("{") and _b().has(slot, "bow", "lent") and bow > 0 and fell == "did" and speed <= ValleyWays.LIMP_MPS + 0.01 and back
+		and sk.fx(slot, "ranged.draw_mult") > draw0 and String(_log().get_entry(slot, "way:bow").get("status", "")) == "completed", "the stag falls to his arrow; the string comes sooner",
+		{"met": how, "said": words, "cell": bow, "shots": shots, "stage": fell, "speed": speed, "draw": [draw0, sk.fx(slot, "ranged.draw_mult")], "hit": ValleyWays._hunt(v).last_hit})
+
+
+func _hand() -> void:
+	var sk := SkillBook.of(v.session)
+	var arc0 := sk.fx(slot, "short.backstab_arc_deg")
+	var how := await _meet("dain_copper")
+	var asked := await _row("scene:keep:ways_ask_hand")
+	var yes := await _row("scene:row:yes")
+	await _shut()
+	var side := ""
+	var tries := 0
+	while _w().card() != null and tries < 30:
+		var body := String((v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("body", ""))
+		var pin: Dictionary = ValleyWays._heist(v).get_lock_state(ValleyWays.LOCK_ID)
+		var sweet := int(((pin["pins"] as Array)[int(pin["active_pin_index"])] as Dictionary)["sweet_spot_mdeg"])
+		var right := clampi(roundi(float(sweet - 18000) / 36000.0), 0, 4)
+		var pick := (right + 2) % 5 if side == "" else right
+		LJ.press_card(v, "try:%d" % pick)
+		tries += 1
+		await J.frames(self, 6)
+		if side == "" and _w().card() != null:
+			side = String((v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("body", "")).trim_prefix(body.left(20))
+	var open := _b().stage(slot, "hand")
+	how += "," + await _meet("dain_copper")
+	var back := await _row("scene:keep:ways_did_hand")
+	if fault != "step":
+		await _row("scene:row:learn")
+	await _shut()
+	_gate("WY7", how == "key,key" and asked and yes and side != "" and open == "did" and back and ValleyThiefLife.picks_left(v) > 0 and not bool(ValleyLaw.of(v.session).record(slot)["wanted"])
+		and sk.fx(slot, "short.backstab_arc_deg") > arc0, "the box opens to his hand, and it is no crime",
+		{"met": how, "side": side, "tries": tries, "stage": open, "picks": ValleyThiefLife.picks_left(v), "arc": [arc0, sk.fx(slot, "short.backstab_arc_deg")]})
+
+
+func _paper() -> void:
+	var c := ValleyMagicLife.craft(v)
+	if not _has_arm("staff"):
+		_w()._give(v, "wpn.blunt.staff", {"tier": "iron", "focus": true})
+	v.session.surfaces.credit_coin(slot, 5 - c.coin(slot))
+	v.session.purse.reconcile(slot)
+	await _beat()
+	var how := await _meet(ValleyWays.CLERK)
+	var asked := await _row("scene:keep:ways_licence")
+	var poor := _ids()
+	await _row("scene:row:without")
+	var without := _said()
+	await _row("scene:row:cost")
+	var cost := _said()
+	await _row("scene:row:poor")
+	await _shut()
+	v.session.surfaces.credit_coin(slot, 200)
+	v.session.purse.reconcile(slot)
+	var coin := c.coin(slot)
+	how += "," + await _meet(ValleyWays.CLERK)
+	await _row("scene:keep:ways_licence")
+	var bought := await _row("scene:row:buy")
+	await _shut()
+	_gate("WY8", how == "key,key" and asked and not poor.has("scene:row:buy") and poor.has("scene:row:poor") and without.contains("watch") and not (without + cost).contains("{") and bought and c.licensed(slot)
+		and c.coin(slot) == coin - MagicLaw.price() and TalkScenes.of(v.session).kept(slot, ValleyWays.CLERK).is_empty(), "why, how much, and what happens without it",
+		{"met": how, "poor": poor, "without": without, "cost": cost, "coin": [coin, c.coin(slot)], "kept": TalkScenes.of(v.session).kept(slot, ValleyWays.CLERK)})
+
+
+func _dead() -> void:
+	_b()._slots.erase(slot)
+	var st := v.session.deeds.ensure() as PersonStore
+	var id := int(st.person_by_key(&"lyra_fenwick"))
+	if fault != "dead":
+		st.persons[id].flags = int(st.persons[id].flags) & ~PersonStore.E.P_ALIVE
+	await _beat()
+	var how := await _meet(ValleyWays.MARTA)
+	await _row("scene:keep:ways_marta")
+	var page := _ids()
+	await _shut()
+	_gate("WY9", how != "" and page.has("scene:row:magic") and page.has("scene:row:hand") and not page.has("scene:row:bow"), "nobody is sent to the dead", page)
