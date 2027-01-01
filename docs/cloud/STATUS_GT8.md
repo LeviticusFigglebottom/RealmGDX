@@ -1,5 +1,19 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 04:50 UTC, 1 January)
+GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` 11507df9d7, `docs/cloud/gt8/jan01/` (README there).
+
+**Since 18:45 UTC on 31 December: about 60 requests, the lead's list and T's lists first.** What matters and is not cured as far as I know:
+- **test_pad_first_hour on QUESTS' branch** (8b773109, twice): with the pad RB + A does not call the horse at Maud's rail, and a quick load sets him 1.6 m from where he saved. Green on fab4e31a. GT7 has the newer fe5396de.
+- **test_flagon_night_counts** (T, 0de94a14): "Continue" brings no valley back within a minute after return_to_menu; GT4 has the newer a7115239.
+- **test_great_water** (SLOPES, f74803d8): at seed 1, medium land, one island has fewer than two landings. test_great_water_dry is green in all 20 seeds there.
+- **weapons, the whole gear table** (927d8ee8): 53 of 975 red; bow_and_kite, halberd, spear_heater, the short sword under the cloaks. test_ride_smooth on ecc11f25: two rows at 60 and two at 144 a second.
+- **The test's, not the game's:** test_killing_in_the_hall KH9 and KH11 (the cries moved to the HUD's say_over); test_errands_walked (no errands while the guided line is open, meant so); test_life_lines LN7 in the new hall (two more lines are said between the count and the save).
+
+**Cured after a row of mine:** the bed at the bar that Marta's prompt hid (eb1142ca), the photo mode's button in a headless run (f4826e53), the hurt hint after a fight, the companions' suite, the sitting man's bow (d7e3cd2a).
+
+**Traps of this night:** a test that meets a script error often never ends and holds the box (stop it, rc 143). Two runners in the same minute: once both stepped back and a suite ran nowhere; who is named by the lead runs it. Claim only what begins at once: SLOPES waited two hours for a claim of mine. Read both rows whole before saying "the same red".
+
 ## HANDOFF 29 and 30 Dec (kept true as I go; last 30 Dec 16:46 UTC)
 GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is the short of it.
 
