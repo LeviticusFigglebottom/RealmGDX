@@ -1,4 +1,4 @@
-# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:24 UTC, by GT5; 7 of 7)
+# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:27 UTC, by GT5; 8 of 7)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/prod-motion-trial-p4 @ 001f0c4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,6 +11,7 @@
 | test_n_fights_e2e_part_crag | PASS | 268 | 4.8 | 0 | 1 |
 | test_n_fights_e2e_part_crag_seed_15 | PASS | 285 | 5.1 | 0 | 1 |
 | test_n_fights_e2e_part_careful | PASS | 2349 | 5.5 | 0 | 1 |
+| test_n_fights_e2e_careful_then_crag_seed_15 | **red** (exit 143) | 1479 | 5.4 | 0 | 0 |
 
 Still to come: test_n_fights_e2e_part_fall
 
@@ -29,4 +30,33 @@ Still to come: test_n_fights_e2e_part_fall
   [PASS] CAMP :: planted: without the fight's rule its words ("Creep up on the outlaws' camp") stand there
   [PASS] CAMP :: and E opens no card -- card ''
   [PASS] CAMP :: they strike at him -- hp 66 -> 66, 3 roused, nearest 1.3 m
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15: 6 lines
+```
+< var seed_two := SEED                              # the seed whose road held two toll-takers
+> var seed_two := 15                              # the seed whose road held two toll-takers
+< 	if only == "crag" or only == "careful":
+> 	if only != "":
+    seed 15: no two toll-takers on the road
+    seed 12: no two toll-takers on the road
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15: failing lines
+```
+ValleyWorld arrival: a plant stands at (-407.73, 27.50, -355.62); set down beside it at (-408.38, 27.61, -355.25)
+ValleyWorld arrival: a plant stands at (-407.78, 27.50, -355.67); set down beside it at (-408.16, 27.61, -355.02)
+ValleyWorld arrival: a plant stands at (-407.83, 27.50, -355.71); set down beside it at (-408.21, 27.61, -355.06)
+ValleyWorld arrival: a plant stands at (-407.88, 27.51, -355.76); set down beside it at (-408.26, 27.61, -355.11)
+ValleyWorld arrival: a plant stands at (-407.93, 27.51, -355.80); set down beside it at (-408.30, 27.61, -355.15)
+ValleyWorld arrival: a plant stands at (-407.98, 27.51, -355.85); set down beside it at (-408.35, 27.61, -355.20)
+ValleyWorld arrival: a plant stands at (-408.03, 27.52, -355.89); set down beside it at (-408.40, 27.62, -355.24)
+ValleyWorld arrival: a plant stands at (-408.08, 27.52, -355.94); set down beside it at (-408.45, 27.62, -355.29)
+ValleyWorld arrival: a plant stands at (-408.13, 27.52, -355.98); set down beside it at (-408.50, 27.62, -355.33)
+ValleyWorld arrival: a plant stands at (-408.18, 27.53, -356.03); set down beside it at (-408.18, 27.58, -355.28)
+    TOAST [1345.2] Tap, tap, tap, behind you, for longer than so short a name should take.
+    TOAST [1387.7] The birds fly high again. It will clear soon.
+    TOAST [1406.6] Found: The mausoleum row
+    TOAST [1410.8] There is a roof to the south, some 100 metres off, with walls round it. It would keep this off you. That is the mausoleum row.
+Terminated
 ```
