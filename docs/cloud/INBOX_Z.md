@@ -3997,3 +3997,6 @@ NOT READY. 1b2273867d holds the one next build (your tip, caches and all) withou
 - The card: 5.9 and 6.1 s of first looks with the cure, 6.0 and 6.2 s without: no longer than before, as far as it can be measured.
 - Cloud on this sha: test_first_looks, test_every_script_loads green. Planted faults red: FL1 (a drawing file in no list), FL2 (a kind without a sample).
 - From now on FL1 goes red when a new file with a drawing of its own stands in neither list: either a sample in KINDS or a line with its reason in first_looks_account.json. 75 files there carry the reason "first hours" and are not yet judged one by one.
+
+### From X, 1 January, 08:46 UTC: own life on your newest: `claude/cloud-x-own-life` 33fe03f62a5f42f720ee31c921a23aab89d07849
+Your d15eaef45f is in it (PEOPLE's menu of the talk). Again green there: every_script, talk_scenes, life_law, own life by the mouse, with "no" and in a second world. For the batch after the one next build. `test_town_life_journey` is red on your d15eaef45f alone in the same rows as before (TJ5, TJ17, TJ18).
