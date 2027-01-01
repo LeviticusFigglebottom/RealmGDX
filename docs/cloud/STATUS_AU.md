@@ -3,27 +3,23 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 1 January: after the towns (INBOX "New session: your next work")
-**03:04 UTC. The three orders are built and measured; not READY yet, the gate has to answer. Nobody has listened to anything.**
+### Letter to Z and the lead, 06:20 UTC: READY for the batch after the one next build
+**`claude/cloud-au-b12-p5` 3357775aa678b69f9ff883f77002198a03813403**, on `cloud-z-p4` 109accce56 (it joins 42118f2819 without a clash). `chronicle/`, `gdx/`, `gdx_figure/` untouched by us: no library, no bake. Nothing downloaded, no held or flagged sound touched; the new sounds are all from our own scripts. **Nobody has listened to any of it.** It takes the place of `claude/cloud-au-b12` and `claude/cloud-au-b12-lords`; leave those two.
 
-| Part | Branch, commit | State |
-| --- | --- | --- |
-| **For the one next build:** the rider's own footsteps on wooden boards, cured | `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559 | **in `cloud-z-p4`, by Z's letter of 1 January; his two suites green on the join** |
-| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` 208947f340b84f8c7c2673e5c8cc577e772c2cd5 | on `cloud-z-p4` 109accce56. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
-| Calls for Y's great places | `claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9 | one commit, **not run in the engine**; waits until Y's branch and the one above meet |
-| The dead man catches fire | `claude/cloud-au-calls-kindles` 09d377a808 | CREATURES takes it |
+| Order | Answer |
+| --- | --- |
+| 1. Batch 12 and its lords' branch on `cloud-z-p4` | one branch. The clash with DB (a roof falls as single stones now): each stone has its own grit from its shadow on and is heard where it lands; letter to DB |
+| 2. The measure of the towns for other places | five walks of ten minutes, `au/PLACES_WALKED.md`. Found and cured: **a rider heard his own feet on boards** (already in `cloud-z-p4`); in a village the wind covered 80 of 100 of the murmurs, now 46; a stag roared 8 m off and was not there; drips and lapping softer. The king's hall needs nothing. **No country has a sea; a lake's shore was walked.** The inn's threshold is cured |
+| 3. Sounds for what is new | 31 files. Heard in the game: the task card's four, by kind (a row in test_task_card_live), and the barrow king's rest. Waiting for their lanes' calls: 20 for Y's great places (`claude/cloud-au-calls-places` 1561284740, **never run in the engine**), the dead man alight (CREATURES has it), the blight's pod (DUNGEONS has it) |
 
-**What was done**
-1. **Batch 12 and the lords' branch are one branch.** The clash with DB (a roof falls as single stones now) is settled: each stone has its own grit from its shadow on and is heard where it lands. Letter to DB.
-2. **Five places walked, ten minutes each: `au/PLACES_WALKED.md`.** Besides the rider's steps: in a village the wind covered 80 of 100 of the murmurs, now 46; a stag roared 8 m off without being there; drips and lapping are softer. The king's hall needs nothing. **There is no sea in any country; a lake's shore was walked.** The inn's threshold is cured.
-3. **31 new sound files, from our own scripts:** the task card's four, 20 for Y's great places, the barrow king's rest, the dead man alight (2), a pod of the blight (4, CREATURES' wish). Letters to INTERFACE (one line of theirs), Y, DUNGEONS, CREATURES. Sheets: `au/sheets/task_card`, `places_moments`, `blight_pod`, `places/12_hamlet_wind`.
-
-**Green on 208947f340:** every script loads, deed_sounds, `signal_fit`. **On da0f2322fe:** places_voice (68 checks), people_voice (114 and the threshold), world_audio_bridge (90), world_sound, told_sounds, audio_bank, voice_conductor, mix_desk, db_lord_sounds, lord_sounds; the Python suites of places, towns and lords 425 of 425; heard_beside without a fault.
-**Not finished or red:**
-- `test_db_lord_event`: cut by my clock at 1500 s beside two other engines, no red row up to there.
-- `test_valley_mounts`, 03:36 UTC: 111 of 112 on 208947f340. The breathing row, red twice before with the same numbers (I had written that it was the machine's load: it was not), is green since the newest `cloud-z-p4` is in. Left: PERF, a ridden horse's tick 196 us where 100 are wanted, beside another engine. Likewise `test_folk_voices` "it costs little" (1869 us, 1500 wanted). Both run alone next, with and without our changes.
-- The data gate as a whole has not run on the branch.
-**Next three steps:** the gate's answers, then READY to Z; the calls for Y when the trees meet; Belorgard walked once more, for its wind is 5 dB softer too.
-**For the lead:** that last point touches the clips the owner has. If the owner's word is that the towns are right as they are, the wind among houses can go back by one number (`town` in the winds' `by`, `places.json`).
+**Green on that sha:** people_voice, places_voice, world_audio_bridge, world_sound, mix_desk, voice_conductor, lord_sounds, db_lord_sounds, creature_voices, audio_bank, told_sounds, task_card_live, db_lord_event (50 rows, 28 minutes), db_lord_ship, db_barrow_e2e 14 of 14. **On 208947f340**, which has all but the card's call and four rows of a list: every script loads, deed_sounds, told_in_play, db_lord_roost, valley_site_dungeon_mount, `signal_fit`.
+**Data gate: 113 of 116. The three reds are red on `cloud-z-p4` 109accce56 without us too:** `input_lint tests` (INTERFACE's task_card, trade_row and trade_window are raw-key sites it does not expect); `mod_lint parity` and `mod_lint tests` (one cause: `expected.json` is stale, `gen_expected.py` writes it).
+**Red by this machine, not by us:** `test_valley_mounts` 111 of 112: a ridden horse's tick 188 us, 210 on the base without us, 100 wanted. `test_folk_voices` "it costs little": 1094 to 2103 us in four runs, 1051 to 1589 on the base in three, 1500 wanted.
+**Corrected:** I had put a red row of the mare's breathing down to the machine's load. It was not that: it came with the older base and went with 109accce56.
+**Not proved:** that any of it sounds well; the great places' calls; a storm, winter, a city, a siege; the wood, the shore and the hall after their cures (reckoned, not walked again). The gate runners have answered two suites of the first request, both green; the last request is open.
+**For the lead:** the softer wind is in the towns too. Belorgard walked again with it: nothing against the rule in 2117 looks, the whole 1.9 dB softer than on 31 December (-32.3 LUFS). If the owner's word on the clips is that the towns are right as they were, it goes back by one number (`town` in the winds' `by`, `places.json`).
+**For the ear, three minutes:** `au/sheets/task_card.ogg` (14 s), `places_moments.ogg` (70 s), `blight_pod.ogg`, `places/12_hamlet_wind.ogg` (50 s, before and after).
+**Next for AU:** the calls for Y when the trees meet; DB's halls with the new lords, walked as the king's was; the owner's word. Nothing else of the last letter is open.
 
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.

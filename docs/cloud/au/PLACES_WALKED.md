@@ -36,7 +36,7 @@
 - The harness set him down in each place and gave his health back at once; in the wood and on the road it set him down again where he hung (10 and 5 times).
 - Hall, wood and shore stand in the table **before** their cures; village and ride after.
 - Of the beasts within 15 m, in the wood and by the shore the few without a body were alarm calls of small birds, and the stag.
-- **This touches the towns too,** and the clips the owner has: in Belorgard the wind is 5 dB softer now as well. Not walked again there.
+- **This touches the towns too,** and the clips the owner has: in Belorgard the wind is 5 dB softer now as well. Walked again with it: nothing against the rule in 2117 looks, -32.3 LUFS (-30.4 on 31 December), murmurs covered in 73 of 100 looks.
 - **Not walked:** a storm, winter, another country, other lords.
 
 ## For the ear
