@@ -5,17 +5,18 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## HANDOFF 1 January, afternoon (the session of 09:05 UTC; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
-| **all of it in one tree, for SK's join** | `claude/cloud-we-after` `c0016cbf96314aca8f552cd8f27052ec8532b8b7` | `cloud-sk-after` 827c071199 | **READY, the batch after** |
+| **all of it in one tree, for SK's join** | `claude/cloud-we-after` `998b769cae83b78fbc0be8139e12e7a83bff834b` | `cloud-sk-after` b2011ff804, which holds all of it up to c0016cbf96; one line is new | **READY, the batch after** |
 | (1) no word speaks of a thing he does not have | `claude/cloud-we-has` `6269a6498ea362ac860d9d2399a4ff40a51da7d2` | `cloud-z-p4` 66d7fd8655 | READY, is in the one above. Page `we/has.md` |
-| (2) the scenes beside the road and the people of places run from a beast and come back | `claude/cloud-we-fear2` `0a75a422f96b121fc86522105fbe07cf98d241ca` | U's `cloud-u-fear` a799e6a54d and `cloud-z-p4` 66d7fd8655 | READY, is in the one above. Page `we/fear.md`, picture `we/stay_worker.jpg` (llvmpipe, NOT GPU-verified) |
+| (2) the scenes beside the road and the people of places run from a beast and come back | `claude/cloud-we-fear2` `0a75a422f96b121fc86522105fbe07cf98d241ca` | U's `cloud-u-fear` a799e6a54d and `cloud-z-p4` 66d7fd8655 | READY, is in the one above. Page `we/fear.md`, pictures `we/stay_worker.jpg`, `we/stay_scene.jpg` (the second on the join; llvmpipe, NOT GPU-verified) |
 | the camp's smoke behind the loading card | `claude/cloud-we-smoke-look` `4fa26099969e813c8cf2e4a14243ffed4d395f1c` | `cloud-sk-after` 662c16fbd1 | is in the one above |
 
 No `chronicle/`, no DLL, no bake, nothing new in a save. A new class (`StayingFright`), so `--import`.
 **Also in it:** QA's barred door out in the country; short lines for the journal (the night 12, the weather's meetings 12, a hanging, a burial, a taken deer); who comes in out of the rain stands in the room and not under the eaves.
 **Proved, Linux headless, on `cloud-we-after`:** every script loads, we_has_it 14/14, we_staying_fright 20/20, we_shelter_journey 16/16. **On it before SK's last commits were merged:** we_front_e2e, we_beast_fear_e2e 20/20, wayside_journey, beast_alarm. **On the two branches or the step between:** hungry_night, we_wood_night 12/12 (before the short lines), n_waking e2e and unit, we_poaching_e2e, encounters_journey, encounter_save, poi_setpieces, road_life model and journey, road_killed_wayside, way_meets e2e 23/23 and unit. U's reds in beast_fear_e2e did not come again in three runs on `cloud-we-fear2`.
+**Cured on `cloud-we-after` only:** the owner of a stolen horse says again that she wants it back (`horse` ranks before the talk of the theft; GT5 found it, red on `cloud-we-has` too, and older than it): `test_we_horse_e2e` whole and test_talk_menu 48 green.
 **Tests whose bound I changed, with the reason in them:** `test_we_front_e2e` FJ4c (looser: see INBOX_SK), `test_hungry_night` HN04 and `test_we_wood_night` WN3 (other words out of hearing of the houses).
 **Not proved:** a card (GPU). `data_tools_ci` whole was not run, its lints one by one: on `cloud-we-has` and `cloud-we-fear2` all I ran are green; on the join theme_lint, voice_lint and op_lint are red in files of others (list in INBOX_SK). The place's person (woodcutter) was filmed only until away: the run was ended for want of memory.
-**Gate:** requests 0101_100418_we-has and 0101_100423_we-fear2; no red so far, not all in.
+**Gate:** requests 0101_100418_we-has and 0101_100423_we-fear2; one red so far, test_we_horse_e2e, cured as said above; not all in at the time of writing.
 **Next, in order:** (1) what the gate says. (2) Whoever stands in the other lanes' own scenes (`StandIns`) does not run; `StandIns.lead` does it in one line for whoever wants it. (3) Short lines for the road's ordinary meetings are Y's words.
 **Traps:** a film with a window beside two journeys ends for want of memory; run it alone. `bodies` of ValleyMounts holds the horse for sale: ask `his_near`.
 
