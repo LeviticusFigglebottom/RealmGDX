@@ -2,7 +2,7 @@
 - branch: claude/prod-creatures-b13; run on 3fbe2a92; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
-Superseded by 0101_002448_creatures-p4, runs there on 6e7ac136.
+The suite had ended before the newer request (0101_002448) was read; it runs again there on 6e7ac136.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
