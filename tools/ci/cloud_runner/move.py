@@ -8,4 +8,4 @@ for l in open(H+'jobs.jsonl'):
         if j['suite'] in drop: print('drop',j['id']); continue
         j['commit']=N; j['id']='|'.join([j['req'],N[:8],j['suite'],j['args'],str(j.get('tag',''))]); print(j['id'])
     L.append(json.dumps(j)+'\n')
-open(H+'jobs.jsonl','w').writelines(L)
+open(H+'jobs.tmp','w').writelines(L); import os; os.replace(H+'jobs.tmp',H+'jobs.jsonl')

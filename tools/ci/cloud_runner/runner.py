@@ -24,8 +24,12 @@ def availgb():       # what is free under the container's own limit (14.3 GB her
     except Exception: return int(re.search(r'MemAvailable:\s+(\d+)',open('/proc/meminfo').read())[1])/1e6
 def utc(): return time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime())
 def rd(f):
-    try: return [json.loads(l) for l in open(f) if l.strip()]
-    except FileNotFoundError: return []
+    for k in range(40):                                   # somebody may be writing it this very moment
+        try: return [json.loads(l) for l in open(f) if l.strip()]
+        except FileNotFoundError: return []
+        except ValueError: time.sleep(0.25)
+    return [json.loads(l) for l in open(f) if l.strip()]
+
 def log(*a): print(utc(),*a,flush=True)
 def push(msg,*files):
     r=subprocess.run([H+'/push.sh',msg,*files],capture_output=True,text=True); log(msg,'|',(r.stdout+r.stderr).strip()[-200:]); return r.returncode==0
