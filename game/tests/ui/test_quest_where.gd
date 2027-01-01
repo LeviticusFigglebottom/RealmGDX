@@ -19,6 +19,7 @@ extends SceneTree
 ##        was asked. Planted, the sentence alone, with a first name in it
 ##   QW14 the board's notice of every kind of plea names whoever asks, no inn or door that is not here, and no word of the builders'; the
 ##        journal keeps the same words. Planted, the Chronicle's own notice
+##   QW15 the one record of a task holds what, for whom, why and how big for the kinds that are not on the board (test_task_record has those)
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -26,6 +27,7 @@ const U := preload("res://people/tests/t_util.gd")
 const Goal := preload("res://quests/quest_goal.gd")
 const Where := preload("res://quests/quest_where.gd")
 
+const Record := preload("res://tests/errands/test_task_record.gd")
 var u: Object
 var v: LivingValley
 var mute: Array = []
@@ -166,6 +168,32 @@ func _notices() -> Array:
 		if not told.contains(asks) or told.contains("Lantern") or told.contains("{") or not old.contains("Lantern") or _entry(qid)["notes"] != [told]:
 			wrong.append([scene, asks, told, _entry(qid)["notes"], old])
 	return wrong
+
+
+## QW15: one of each kind that hangs on no board or is met in the country, taken: [what its record lacks, how many].
+func _records(book: ValleyErrands) -> Array:
+	var ql := v.session.quest_log
+	book.take_asked(0, "the_whistle")
+	book.accept(0, String(ValleyErrands.giver_doc()["errands"][0]["id"]))
+	for n: Dictionary in ValleyHamlets.notices(v.session, 0):
+		ValleyHamlets.accept(v.session, 0, String(n["quest_id"]))
+	var e := StoryEngine.of(v.session)
+	if e.run_of(0, "count").is_empty():
+		e._begin_run(ValleyStories.snapshot(v.session), 0, "count", e.day)
+	v.session.quest_board.accept(0, "story:count")
+	(ValleyLife.of(v).provider("stories") as ValleyStories).sync(v)
+	var bad: Array = []
+	var kinds := {}
+	for t: Dictionary in ql.tasks(0, int(v.session.chronicle.call(&"get_tick")) / 1440):
+		var k := "story" if String(t["quest_id"]).begins_with("story:") else ("village" if String(t["quest_id"]).begins_with(HamletBook.QUEST) else String(t["quest_kind"]) + str(String(t["quest_id"]).contains("whistle")))
+		if k.begins_with("orient"):
+			continue
+		kinds[k] = true
+		print("     %s | %s | %s | scale %d | due %d | %s" % [t["aim"], t["who"], String(t["why"]).left(100), t["scale"], t["due"], t["if_late"]])
+		if not Record.lacks(t).is_empty():
+			bad.append([t["quest_id"], Record.lacks(t), t])
+	e.leave(0, "count")
+	return [bad, kinds.size()]
 
 
 func _givers(book: ValleyErrands) -> Array:
@@ -362,6 +390,10 @@ func _go() -> void:
 	clean.call()
 	var w14 := _notices()
 	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
+	clean.call()
+
+	var w15 := _records(book)
+	u.check(w15[0].is_empty() and int(w15[1]) >= 4, "QW15 the record of a task (PlayerQuestLog.tasks) says of an errand, one person's work, a village's matter and a story what, for whom, why and how big", w15)
 	clean.call()
 
 	var home := AwayTown.home_of(s)

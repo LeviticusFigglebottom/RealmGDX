@@ -72,6 +72,7 @@
   "objective": "{where}{way}: {why}{when}.",
   "objective_trace": "By {place}{way}: {why}, day or night.",
   "journal": "{village}: {title}",
+  "if_late": "They will find an end to it by themselves, and not the best one.",
   "seen": "Something is wrong in {village}.",
   "called": "{who} would like a word with you.",
   "done": "{title}: settled."
