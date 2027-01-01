@@ -2,18 +2,23 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
-## NOW, 1 January, 00:45 UTC (this session goes on; it wins over everything below)
+## HANDOFF 1 January, 03:10 UTC (this session ends here; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
 | **the road between places, by weather and hour** | `claude/cloud-we-between-join` `00af141f8ec7e7bda4f60d9fe3587c8b2ae6055e` | batch 11 70c780f260, with afar 9d59c3c9b8 and daylight 24b1c73a88 | **READY, batch 13** |
-| riders meet people; the weather's notices once a day | `claude/cloud-we-p4` `f23d09a00eff1aa5cd4e93834020e3653c91dde2` | fab4e31a8e | **READY, the one next build; in `cloud-z-p4` by Z's page** (both are in the branch above too) |
-| nobody runs from a beast (the lead, 31 December 19:22 ET) | `claude/cloud-we-fear` | begun | WIP |
+| riders meet people; the weather's notices once a day | `claude/cloud-we-p4` `56fd1eed42234d02bfd2a99d2816bf63c1fa2925` | fab4e31a8e | **READY, the one next build; f23d09a00e of it is in `cloud-z-p4` by Z's page**, the last commit is one line of a test (both cures are in the branch above too) |
+| **nobody runs from a beast, the road's half** (the lead, 31 December 19:22 ET) | `claude/cloud-we-fear` `f36f2227b3aa30afa83d5b9353323e165ff88dc7` | CREATURES' `prod-creatures-b13` 6e7ac136a0 | **READY, the batch after this build, with or after b13.** Page `we/fear.md` |
 
 No `chronicle/`, no DLL, no bake, no ground moves; new classes, so `--import`. Page `we/between.md`, pictures `we/between.jpg`, `we/between_fire.jpg` (llvmpipe, NOT GPU-verified).
 **What this session found:** the saddle's line "Dismount" counted as somebody's words, so nobody was ever set on the road before a rider; a meeting under a tree or off the road wrote down the ground of another spot (CE4); the fire's flame burned unseen inside its own logs, and a waystone stood in the fire; the weather's meetings came before the world's own first one. All cured, each with a row.
 **Proved, headless, on the joined branch (each on the newest code that touches it):** `data_tools_ci` 116/116 and every script loads, both on e392a12091 (since then one line of a driver); `test_we_way_meets_e2e` 23/23, unit 19/19, `test_wild_evenings_journey` 20/20 (4a26b9508b); front e2e, front, daylight, open_sky_journey, road_ahead_e2e, signs_quiet (e392a12091). **Before the last touches:** wild_country_encounters 8/8, encounter_save, encounters_journey, toll_takers_strike, we_wood_night, every_card, wayside_journey, config_live_wilds, first_evening, we_horse_e2e. wild_road_party ran on cloud-we-p4 only.
 **Once red, not explained:** in the first whole run of the way-meets journey the carter's card did not open after F9 (WJ3); with three programs beside it. Green in the five runs since; the test prints where he stood if it comes again.
 **Not proved:** a card (GPU), a sound heard by anybody. The thin-ice fisher is taken out: no ice within 40 m of any road on seeds 3, 7, 11.
+**Proved on the fear branch:** on its last sha beast_fear 7/7, beast_fear_e2e 20/20, road_meet, road_breaks, roadside, country_sky, hungry_night, we_wood_night, every script loads. Before its last part (Belorgard's traffic and the country's travellers): road_life_model, road_life_journey, encounters_journey, encounter_save, country_encounters, toll_takers_strike.
+**Red there, and red on 6e7ac136a0 without us, run or read:** `test_wild_road_party` RP1 (run on both, the same words); in `data_tools_ci`, of which I saw no end, config_lint (seven new species spawn nowhere by the table), signal_fit, theme_lint and its tests (each names files we did not touch). For CREATURES and whoever joins b13.
+**Next, in order:** (1) the scenes beside the road (`WaysideLife`) and the people of places (`PoiPeopleView`) do not run from a beast yet. (2) What GT's runners say: 1231_202250_we-between-b13 has no verdict at all, we-p4 only in part (the suites were run here instead). (3) The picture of the fright on a card.
+**Traps:** `git add` of a folder takes some 700 generated `.uid` files with it; it happened to me twice, both cured: name the files. A new `class_name` wants `--import` before the first run. A beast raised in a test needs its ground in first.
+
 **For the lead to decide:** may the ordinary road meetings wait less on ways of about a kilometre (110 s after words, 380 m before a town)? They are Y's numbers. True fords, and a lake that bears: do you want them of WORLDGEN and SLOPES?
 
 ## HANDOFF 30 December, evening (20:25 UTC): usage runs out, this session stops; read this one first

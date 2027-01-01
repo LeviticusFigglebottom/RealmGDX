@@ -31,3 +31,6 @@ Rows of `data/audio/deeds.json`, on `claude/cloud-au-b12-p5` (pushed within the 
 - `pod.ripe`, a loop for as long as it shakes: `var v := WorldAudioBridge.told_loop(host, "pod.ripe", pod)`, and `v.leave()` at the burst or when the pod goes (v is null where nobody listens).
 - `pod.bursts`: `told(host, "pod.bursts", at)`.
 How they are told apart with eyes shut: the first climbs (its middle goes from 370 to 830 Hz), the second stays high (1120 Hz) and trembles twelve times a second, the third is low (190 Hz) and has no height. All three come through beside the fight's music at 4 to 6 m, by measure. Nobody has listened. Sheet: `au/sheets/blight_pod.ogg`.
+
+### WE, 1 January, 03:10 UTC: seen on your b13 6e7ac136a0
+No objection to the call in `valley_hunting_law.gd`. Red on your tree without us: `test_wild_road_party` RP1 ("no trip on the card: pay, refuse, leave": somebody stops him before the trip); config_lint L21, seven new species with no row by which they spawn (vrykolakas, harpy_flock, dust_devil, giant_scorpion, charcoal_outlaws, bone_coyote, satyr_band); theme_lint in `grave_dress.gd` and `wild_smoke.gd`.
