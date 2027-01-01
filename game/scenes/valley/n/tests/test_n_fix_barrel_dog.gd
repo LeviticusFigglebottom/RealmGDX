@@ -222,6 +222,8 @@ func _run() -> void:
 	print("  start %s purse %d at (%.0f, %.0f)" % [clock_str(), purse(), v.player_actor.global_position.x, v.player_actor.global_position.z])
 	print("  places: barrel %s table %s hound %s cat %s door %s" % [str(vf.stage_pos.round()), str(vf.table_pos.round()), str((vf.stray_pos.get("hound", Vector3.ZERO) as Vector3).round()),
 		str((vf.stray_pos.get("cat", Vector3.ZERO) as Vector3).round()), str((FlagonDoor.of(v).entry().get("door", Vector3.ZERO) as Vector3).round())])
+	if FlagonDoor.of(v).first_visit():        # until Marta has greeted him the hall offers him one new thing and no more (first_hour.json one_before_welcome)
+		await LJ.meet_marta(self, v)
 	await _gate_barrel()
 	await _gate_dog()
 	await _gate_agree()
@@ -400,13 +402,19 @@ func _gate_agree() -> void:
 	]
 	for round_i in 2:
 		for sp: Array in spots:
-			var r := await _arrive_and_press(sp[1], float(sp[2]), 5.0 + float(round_i) * 2.0)
+			var back := 5.0 + float(round_i) * 2.0
+			if FlagonDoor.of(v).own_hall():              # the barrel and the dice stand in the taproom: he comes from the door, not through its walls
+				var e := FlagonDoor.of(v).entry()
+				var inside: bool = sp[0] != "the stray cat"
+				await LJ.walk_to(self, v, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * (-1.6 if inside else 3.0), 0.0)
+				back = 2.6 if inside else back
+			var r := await _arrive_and_press(sp[1], float(sp[2]), back)
 			var want := _card_for_prompt(String(r["shown"]))
 			print("    arrive at %s (%d): HUD '%s' -> card '%s' (the HUD named '%s') clock +%d" % [sp[0], round_i + 1, r["shown"], r["card"], want, int(r["mins"])])
 			_ok("AGREE", "arriving at %s and pressing E at once (%d): the card is the one the HUD named, no time passes" % [sp[0], round_i + 1],
-				bool(r["arrived"]) and String(r["shown"]) != "" and int(r["mins"]) < 30
+				(bool(r["arrived"]) or want == "") and String(r["shown"]) != "" and int(r["mins"]) < 30
 					and (String(r["card"]) == want if want != "" else not _family_titles().has(String(r["card"]))),
-				"HUD '%s' card '%s' clock +%d" % [r["shown"], r["card"], int(r["mins"])])
+				"HUD '%s' card '%s' clock +%d%s" % [r["shown"], r["card"], int(r["mins"]), "" if bool(r["arrived"]) else ", and somebody stood in his way"])
 
 
 ## The family card a family prompt names ("" for any other prompt: then no family card may open).

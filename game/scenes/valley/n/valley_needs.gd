@@ -112,7 +112,7 @@ func healer_said(text: String) -> String:
 	return TownLives.renamed(dl.store.lives, HEALER_KEY, text) if dl != null and dl.store != null else text
 
 
-func _healer_gone() -> bool:
+func healer_gone() -> bool:
 	var dl := _deeds_of_town()
 	return dl != null and dl.store != null and (dl.store.lives.get("empty", {}) as Dictionary).has(HEALER_KEY)
 
@@ -871,7 +871,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		var pt: Dictionary = _points[id]
 		if not full and String(pt["kind"]) != "healer":
 			continue     # needs not full: only the healer (she dresses wounds in every journey)
-		if String(pt["kind"]) == "healer" and _healer_gone():
+		if String(pt["kind"]) == "healer" and healer_gone():
 			continue     # nobody has the post today
 		var at: Vector3 = pt["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:

@@ -481,6 +481,14 @@ func _kept_in_mind(tw: SettlementCrowd.Town, rec: Dictionary, victim: String, kn
 		TownMemory.note(s, slot, sid, TownMemory.ALL, "loss", SettlementVoice._the(what))
 
 
+## Whether the seller stands by their stall: then a hand in it is always seen (the card says so beforehand).
+func minds_stall(pt: Dictionary) -> bool:
+	var tw := town(int((pt["rec"] as Dictionary).get("settlement_id", 0)))
+	var a: SettlementCrowd.Agent = tw.by_key.get(String((pt["stall"] as Dictionary).get("seller", "")), null) if tw != null else null
+	var at: Vector3 = _presenter()._player_pos() if _presenter() != null else Vector3.INF
+	return a != null and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SELLER_NEAR_M
+
+
 ## Lifting something from a stall of the country (SettlementServices' card), by the same hand as at Belorgard's stalls: a
 ## share of what the seller holds and one ware. A seller who is not by his stall sees nothing.
 func steal_from_stall(pt: Dictionary) -> Dictionary:
@@ -498,9 +506,8 @@ func steal_from_stall(pt: Dictionary) -> Dictionary:
 	var sf: ValleySurfaces = (_valley().get(&"session") as Object).get(&"surfaces")
 	var m := sf.market_of(SettlementServices.market_id(pt["rec"]))
 	((store.get(&"persons") as Dictionary)[id] as Dictionary)["wealth"] = int(m.merchant_coin) * ValleyDeeds.E.FX_ONE
-	var a: SettlementCrowd.Agent = tw.by_key.get(key, null)
 	var at := pr._player_pos()
-	var minds := a != null and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SELLER_NEAR_M
+	var minds := minds_stall(pt)
 	var rec: Dictionary = pr._deeds().steal_from_stall(pr.player_slot, at, pr.observers(), pr._los, -1,
 		{"keeper": id, "flags": 0 if minds else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM})
 	if bool(rec.get("ok", false)):

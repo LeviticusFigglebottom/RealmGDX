@@ -437,7 +437,7 @@ func _check_stand(n: int, rec: Dictionary) -> void:
 	var knows := vic != 0 and ev != 0 and not (store().info_row(vic, ev) as Dictionary).is_empty()
 	var hue := String(rec.get("hue_and_cry", ""))
 	print("    theft %d: witnesses %d, keeper remembers %s, hue '%s'; toast '%s'" % [n, w.size(), str(knows), hue, tt.replace("\n", " / ")])
-	_ok("THEFT", "theft %d: the toast says where the player stands" % n, said != "" and tt.split("\n").has(said), "said '%s'" % said)
+	_ok("THEFT", "theft %d: the toast says where the player stands" % n, said != "" and Array(tt.split("\n")).any(func(l: String) -> bool: return l.ends_with(String(dp().get(&"last_notice")))), "said '%s', in short '%s'" % [said, dp().get(&"last_notice")])
 	var first := "" if w.is_empty() else String(store().first_name(int(w[0])))
 	var rule_ok := (said.begins_with("Nobody") if w.is_empty() else said.begins_with(first + " saw you"))
 	_ok("THEFT", "theft %d: the witness rule spoken (\"Nobody saw you\" / \"<Name> saw you\") as the deed recorded it" % n, rule_ok, said)

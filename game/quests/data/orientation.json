@@ -10,7 +10,7 @@
       "title": "quest.wilkin.card.title",
       "body": "quest.wilkin.card.body",
       "act": "quest.wilkin.card.act",
-      "hint": ""
+      "hint": "{aim}"
     },
     "sandbox": {
       "title": "The Open World",
