@@ -4,6 +4,10 @@
 
 **Taken by GT9, 14:00 UTC: test_errands_walked, test_compass_goal, test_z_first_hour, test_pad_first_hour.** What is not named here is free.
 
+**test_pad_first_hour, five rows (H06 twice, H07 three times): not SK's.** The same five as on INTERFACE's 00abe216 and 5d29774c, where I have looked at the cause: the pad's X opens the stall's new trade window, the test knows only the old card, goes on and stands there with the window open until B closes it (RES_0101_134733_interface-py1-p4_gt9; proved there, here by the same words). 66d7fd8655 has that window too, so the row is to be expected there; not run. H09, H11 and H12, red elsewhere, are green on this sha.
+
+test_errands_walked, test_compass_goal and test_z_first_hour are green. The Chronicle's library was built from this sha.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_errands_walked | 070e4a28 | pass | 436 | 5.6 | 0 |
