@@ -976,6 +976,8 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			continue
 		sleeps += 1
 		await sleep_flagon("(waiting: '%s')" % g.left(80))
+	if save_after_stage >= 0 and meetings >= save_after_stage and not saved:      # ended before there was a middle (Eleven Names, burned): then the ending goes through the save
+		saved = await quick_save_load()
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
