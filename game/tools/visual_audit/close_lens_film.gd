@@ -486,7 +486,7 @@ var _from := Vector3.ZERO
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
 func _count(name: String) -> void:
 	if not _sum.has(name):
-		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "blind": 0, "askew": 0.0, "askew_eyes": 0.0, "ghosts": 0, "gone": 0, "people": 0}
+		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "blind": 0, "askew": 0.0, "ghosts": 0, "gone": 0, "people": 0}
 	var s: Dictionary = _sum[name]
 	var cam := _pc.cam
 	var is_out := _pc.own_view_t >= 1.0
@@ -535,10 +535,10 @@ func _count(name: String) -> void:
 	s.was = state
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 6.0, 1, [_pc.actor.get_rid()])
 	q.hit_back_faces = false              # (from within a wall its own face is not drawn)
-	# where the key "forward" goes, beside the middle of the picture (his own head moves a little with his step)
-	if _pc._mix <= 0.0:
+	# where the key "forward" goes, beside the middle of the picture (his own head moves a little with his step). With a foe on him
+	# the lens looks across his line, and they cross at the foe: test_fight_axis asks that.
+	if _pc._mix <= 0.0 and absf(_pc._fight_turn) < 0.02:
 		s.askew = maxf(s.askew, absf(angle_difference(_pc.steps_yaw(), atan2(cam.global_basis.z.x, cam.global_basis.z.z))))
-		s.askew_eyes = maxf(s.askew_eyes, absf(angle_difference(_pc.cam_yaw, atan2(cam.global_basis.z.x, cam.global_basis.z.z))))      # (as his steps went before)
 	# a wall all over the picture, whoever's eyes it is: at its middle and near its corners
 	var half_y := tan(deg_to_rad(cam.fov) * 0.5) * 0.75
 	var all := not there

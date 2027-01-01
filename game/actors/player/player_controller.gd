@@ -1538,14 +1538,17 @@ const INTERIOR_OWN_VIEW_OFF_M := 1.15     # view is his own, until it is further
 const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at least this far over the floor
 ## A foe within arm's length before him, indoors, and no lock: he hid it (it stood exactly behind his head). The lens
 ## steps out to the locked view's own shoulder and turns a little across him, so the foe stands clear beside his head.
-## Only the view turns, never cam_yaw: his aim stays the player's. His steps go by the picture (steps_yaw).
+## Only the view turns, never cam_yaw: his aim and his steps stay the player's (steps_yaw).
 const INTERIOR_FIGHT_TURN := 0.30
 
 
-## The way the key "forward" takes him: into the middle of the picture, also while the view alone is turned (a foe on him, or his back to a
-## wall). He went up to 21 degrees beside it. Blows and shots go by cam_yaw, as before: that is where the foe was when the view turned.
+static var steps_by_lens := false          # (true: a planted fault, test_fight_axis)
+
+## The way the key "forward" takes him, and a blow with it: one axis, cam_yaw. While the view alone is turned (a foe on him) the lens stands
+## aside and looks across it: the two lines cross at the foe, near the middle of the picture. By the lens's own line, 17 to 21 degrees aside,
+## he walked and struck past him.
 func steps_yaw() -> float:
-	return cam_yaw + (_int_walk_off + _fight_turn if view == &"tp" else 0.0)
+	return cam_yaw + (_int_walk_off + _fight_turn if view == &"tp" and steps_by_lens else 0.0)
 
 
 const INTERIOR_FIGHT_RATE := 1.2          # rad/s

@@ -1790,6 +1790,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_input_and_prefs_wiring"; Script = "res://actors/player/tests/test_input_and_prefs_wiring.gd" },
         @{ Name = "test_mouse_capture_modals"; Script = "res://actors/player/tests/test_mouse_capture_modals.gd" },
         @{ Name = "test_open_shoulder"; Script = "res://actors/player/tests/test_open_shoulder.gd" },
+        @{ Name = "test_fight_axis"; Script = "res://actors/player/tests/test_fight_axis.gd" },
         @{ Name = "test_overhaul_p5_locomotion"; Script = "res://actors/player/tests/test_overhaul_p5_locomotion.gd" },
         @{ Name = "test_tight_camera"; Script = "res://actors/player/tests/test_tight_camera.gd" },
         @{ Name = "test_two_players"; Script = "res://actors/player/tests/test_two_players.gd" },

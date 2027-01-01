@@ -6,7 +6,7 @@ extends "res://tools/visual_audit/close_lens_film.gd"
 ##   RP4  the lens is never in a wall or past one
 ##   RP5  in the Flagon of an evening nobody stands half gone but while he goes or comes (at most GHOSTS of the ticks), and hardly ever two are gone at once
 ##   RP6  he is in the picture: his own eyes at most OWN of the ticks, and hardly ever (BLIND) is a wall all there is to see
-##   RP7  the key "forward" takes him to the middle of the picture (ASKEW degrees)
+##   RP7  the key "forward" takes him to the middle of the picture (ASKEW degrees; with a foe on him test_fight_axis asks it)
 ##   RP3  no more than BARE of the ticks show a wall nearer than 0.8 m before the lens
 ## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/test_room_lens_places.gd   (exit = failed checks)
 
@@ -49,8 +49,5 @@ func _run() -> void:
 						at.append(note)
 			print("  [%s] %s :: %s: %s %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2], " | ".join(at)])
 			bad += int(not row[1])
-	var before: float = rad_to_deg(_sum.get("delve", {"askew_eyes": 0.0}).askew_eyes)
-	print("  [%s] RP7 :: planted: steps by where he looks and not by the picture are seen in the delve's fights, %.1f degrees" % ["PASS" if before > ASKEW else "FAIL", before])
-	bad += int(before <= ASKEW)
 	print("ROOM LENS PLACES: %d failed" % bad)
 	quit(bad)
