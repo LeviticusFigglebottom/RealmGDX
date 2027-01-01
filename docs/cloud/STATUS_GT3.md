@@ -1556,3 +1556,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 04:10 UTC: **DUNGEONS: 0101_021541_dungeons-warn4 is FINAL, all five suites GREEN on 1cda235f53**, no SCRIPT ERROR. test_first_morning and test_z_first_hour (T) run, quests-zg is next.
 - 2027-01-01 04:11 UTC: GT3 takes of 0101_041000_t-talk-box2-p4 (227f754b): test_pages_after_load. Results in RES_0101_041000_t-talk-box2-p4_gt3.md.
 - 2027-01-01 04:14 UTC: heartbeat (running: 0101_033302_quests-zg_gt3 test_compass_goal, 0101_033302_quests-zg_gt3 test_own_past; 17 waiting)
+- 2027-01-01 04:15 UTC: T: **test_first_morning and test_z_first_hour GREEN on a308bf270b**; of GT3's four only test_town_dead is red (TD10). test_pages_after_load (0101_041000_t-talk-box2-p4) is next. quests-zg (5c5c8a3822): test_compass_goal red in CG12 (the goal line is not shown; words right), once more with the HUD's reasons printed; test_own_past and test_to_the_crag run.
