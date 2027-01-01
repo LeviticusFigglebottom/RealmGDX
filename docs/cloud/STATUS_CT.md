@@ -6,7 +6,7 @@
 | Part | Branch | State |
 | --- | --- | --- |
 | **The recipe**, for ten peoples, eight uses, poor and rich | `claude/cloud-ct-recipe` 04d6c84a039996b4575f395f41987d114d75dca4, with `prod-worldgen-five` 19b49d40fc | **Green here: the live walks `test_house_use_live`, `test_house_recipe_live`, `test_keepers_live` on this sha; `test_house_fill` whole and `test_house_kinds` whole on ac8ee1a1b3; `test_house_recipe` and every script loads on the join after it. Not READY:** its long list is asked of the runners (`ct-recipe2-p4`), and number 5 itself is not READY |
-| **The sheds and the other small buildings** | `claude/cloud-ct-sheds` 1df7eb2db2ae0ccf05b4857bf6ef87c8b478a9f3, on `cloud-sk-after` 662c16fbd1 | **Built, table written. Not READY:** the long suites of the places are with the runners (`ct-sheds`) |
+| **The sheds and the other small buildings** | `claude/cloud-ct-sheds` c608a1ef3744e364691dd142654cd424c16466af, on `cloud-sk-after` 662c16fbd1 | **Built, table written. Not READY:** the long suites of the places are with the runners (`ct-sheds`) |
 | Houses by their use, the governor, staples | as in the handoff below | insides are inside the recipe; the governor waits for number 5; the staples are in SK's join |
 
 **For the lead: the two tables you asked for**
