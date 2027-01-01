@@ -1,4 +1,4 @@
-# Result 0101_130825_interface-journal1-p4_gt8 (part, 2 to come, 13:53 UTC, by GT8)
+# Result 0101_130825_interface-journal1-p4_gt8 (part, 1 to come, 14:19 UTC, by GT8)
 - branch: claude/prod-interface-journal-p4@678d0fa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_m_realm_watch | PASS | 0 | 73 | 0 | 1 |
 | test_realm_law_book | PASS | 0 | 54 | 0 | 0 |
 | test_ui_strings | **FAIL** | 1 | 49 | 0 | 0 |
+| test_war_presets | **FAIL** | 1 | 1603 | 0 | 1 |
 
 All 1 rows whole: `RES_0101_130825_interface-journal1-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -37,6 +38,20 @@ FAIL [en.audit.zero_errors]: ["invalid key naming \'sheet.page.deed.Build\' (exp
 FAIL [en.audit.zero_schema_errors]
 FAIL [en.audit.zero_empty_entries]
 UI_STRINGS_TESTS: passed=168 failed=4 master_digest=4eb847d5086171fa2c7aee952d78d0bb913a15686f58c30528ec74a83f732ccd
+```
+
+**test_war_presets** (rc=1, 1603 s)
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war between you could go either way.)
+(tail)
+   villains:board:                              life         at (10,-22)  [@interact] Read the wanted notices
+   wayside:v:deepwood_glade_trail#1:woodcutters life         at (71,115)  [@interact] Ask the woodcutter
+PASS [BOUND] a realm bound to every neighbour is offered as a crown, and the player rules  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war bet
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war between you could go 
+PASS [BOUND] the decrees page names every bound neighbour, not enabled, with the reason  (The War Council Table / Belorgard, the village green / Leave /  / Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind. / The treasury / 
+war_campaign_journey: 51/52 checks pass
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 13:36 UTC: test_every_script_loads, test_heard_and_read, test_war_presets, test_m_realm_watch, test_ui_strings, test_realm_law_book, test_collector_absent.** What is not named here is free.
