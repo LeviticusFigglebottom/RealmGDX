@@ -107,6 +107,7 @@ func _end(r: Dictionary, log: Array) -> bool:
 
 func _run() -> void:
 	p = Play.new(self, "errands")
+	p.own_way = false                                 # (EW0 lets the first evening go)
 	if not await p.boot(11):
 		_ok("EW1", false, "New Journey", "")
 		return
