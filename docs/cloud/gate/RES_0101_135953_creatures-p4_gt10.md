@@ -1,6 +1,6 @@
-# Result 0101_135953_creatures-p4_gt10 (part, 5 to come, by GT10)
+# Result 0101_135953_creatures-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-creatures-arrows-p4 @ bba58764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 2 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **2 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 14:04 UTC: test_arrow_comes_to_rest, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_every_foe_hurts, test_first_evening_hall, test_every_script_loads.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | test_arrow_comes_to_rest [--fixed-fps 60] | bba58764 | **FAIL** rc=1 | 102 | 4.8 | 0 |
 | test_overhaul_p6a_weapons [--fixed-fps 60] | bba58764 | pass | 44 | 3.7 | 0 |
 | test_overhaul_p6b_live_combat [--fixed-fps 60] | bba58764 | **FAIL** rc=1 | 132 | 6.8 | 0 |
+| test_every_foe_hurts [--fixed-fps 60] | bba58764 | pass | 106 | 4.8 | 0 |
 
 **test_arrow_comes_to_rest [--fixed-fps 60]** @ bba58764 (rc=1, 102 s)
 ```
