@@ -63,7 +63,7 @@ const SECTIONS: Array[Dictionary] = [
 	{"id": "crafting", "label": "screen.hub.crafting", "pages": [&"crafting"]},
 	{"id": "character", "label": "screen.hub.character", "pages": [&"character", &"companions"]},
 	{"id": "realm", "label": "screen.hub.realm", "pages": [&"market", &"council", &"crime"]},
-	{"id": "books", "label": "screen.hub.books", "pages": [&"books", &"chronicle"]},
+	{"id": "books", "label": "screen.hub.books", "pages": [&"books", &"chronicle"]},  # theme-lint: ok (page ids and skin sheets, not words)
 ]
 ## Where a section's leaves are more than its pages: one row in the head, and the pages keep none of their own. [id, page, tab, label];
 ## the last two stand there only when he has somebody, or a house, to show (_leaf_there).
@@ -71,7 +71,7 @@ const LEAVES := {"character": [["you", &"character", &"overview", "screen.charac
 	["standing", &"character", &"standing", "screen.character.tab_standing"], ["companions", &"companions", &"companions", "screen.hub.companions"],
 	["houses", &"companions", &"properties", "sheet.page.group.houses"]]}
 ## Two leaves that are lists of doors and no pages of their own: the shelf of books, and every page there is.
-const SHELVES: Array[StringName] = [&"books", &"contents"]
+const SHELVES: Array[StringName] = [&"books", &"contents"]  # theme-lint: ok (page ids and skin sheets, not words)
 
 ## Largest window (spec 3.7); it shrinks to the safe canvas on smaller canvases and the pages scroll.
 const SCREEN_TYPES := {
@@ -90,13 +90,13 @@ const MAP_MAX_SIZE := Vector2(1480, 850)
 const SCRIM_ALPHA := 0.45
 ## The one frame every page is shown in. The window, its header and its tab row are this material on all ten
 ## tabs and never move or change size between them; only the page area inside follows the page.
-const WINDOW_MATERIAL := "forge_iron"
+const WINDOW_MATERIAL := "forge_iron"  # theme-lint: ok (page ids and skin sheets, not words)
 ## Realm material per page: worked goods on forged iron, written things on the manuscript page.
 const SCREEN_MATERIALS := {
-	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",
-	&"crafting": "forge_iron", &"chronicle": "manuscript", &"character": "forge_iron",
-	&"companions": "forge_iron", &"council": "manuscript", &"crime": "manuscript",
-	&"books": "manuscript", &"contents": "manuscript",
+	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",  # theme-lint: ok (page ids and skin sheets, not words)
+	&"crafting": "forge_iron", &"chronicle": "manuscript", &"character": "forge_iron",  # theme-lint: ok (page ids and skin sheets, not words)
+	&"companions": "forge_iron", &"council": "manuscript", &"crime": "manuscript",  # theme-lint: ok (page ids and skin sheets, not words)
+	&"books": "manuscript", &"contents": "manuscript",  # theme-lint: ok (page ids and skin sheets, not words)
 }
 
 const TAB_SPECS: Array[Dictionary] = [
@@ -403,7 +403,7 @@ func _pages_of(section: String) -> Array[StringName]:
 		if String(sec["id"]) == section:
 			var order := get_tab_order()
 			for sid: StringName in sec["pages"]:
-				if sid == &"books" and shelf_lines().size() > 1 or sid in order:
+				if sid == &"books" and shelf_lines().size() > 1 or sid in order:  # theme-lint: ok (page ids and skin sheets, not words)
 					out.append(sid)
 	return out
 
@@ -413,7 +413,7 @@ func shelf_lines() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if &"chronicle" in get_tab_order():
 		out.append({"id": "chronicle", "node": "HubChronicleButton", "title": _tab_label(&"chronicle"), "says": ScreenWords.w("screen.hub.shelf_chronicle"), "press": open_screen.bind(&"chronicle")})
-	for l: Array in [["book", "HubBookButton", "screen.hub.chronicle_book", "screen.hub.shelf_book", chronicle_book_requested, request_chronicle_book, &"menu_secondary"],
+	for l: Array in [["book", "HubBookButton", "screen.hub.chronicle_book", "screen.hub.shelf_book", chronicle_book_requested, request_chronicle_book, &"menu_secondary"],  # theme-lint: ok (page ids and skin sheets, not words)
 			["worldline", "HubWorldlineButton", "screen.hub.worldline", "screen.hub.shelf_worldline", worldline_requested, request_worldline, &"menu_tertiary"],
 			["ledger", "HubLedgerButton", "ledger.hub_button", "ledger.hub_button_hint", ledger_requested, request_ledger, &""],
 			["codex", "HubCodexButton", "hub.codex_button", "screen.hub.shelf_codex", codex_requested, request_codex, &""]]:
@@ -429,7 +429,7 @@ func contents_lines() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for sec: Dictionary in SECTIONS:
 		for sid: StringName in _pages_of(String(sec["id"])):
-			if sid != &"books" and sid != &"chronicle":
+			if sid != &"books" and sid != &"chronicle":  # theme-lint: ok (page ids and skin sheets, not words)
 				out.append({"id": String(sid), "node": "Contents_%s" % sid, "title": _tab_label(sid), "press": open_screen.bind(sid)})
 	out.append_array(shelf_lines())
 	return out
@@ -454,7 +454,7 @@ func _scr(sid: StringName, opening := false) -> Control:
 	if sid in SHELVES:
 		scr.name = "Shelf_%s" % sid
 		scr.set("title", _tab_label(sid))
-		scr.set("lines", shelf_lines if sid == &"books" else contents_lines)
+		scr.set("lines", shelf_lines if sid == &"books" else contents_lines)  # theme-lint: ok (page ids and skin sheets, not words)
 	_screens[sid] = scr
 	if "page_material" in scr:
 		scr.set("page_material", String(SCREEN_MATERIALS[sid]))

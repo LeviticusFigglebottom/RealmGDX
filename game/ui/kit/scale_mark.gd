@@ -3,10 +3,10 @@ extends Control
 ## It is as high as the letters beside it. No class_name: preload it.
 
 var step := 0
-var ink := Color(0.55, 0.12, 0.12)
+var ink := Color.BLACK
 
 
-func _init(p_step := 0, px := 18.0, p_ink := Color(0.55, 0.12, 0.12)) -> void:
+func _init(p_step := 0, px := 18.0, p_ink := Color.BLACK) -> void:
 	name = "ScaleMark"
 	step = p_step
 	ink = p_ink

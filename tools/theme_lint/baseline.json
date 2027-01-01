@@ -174,7 +174,7 @@
       "rule": 8
     },
     "game/ui/screens/player_screens_host.gd": {
-      "rule": 12
+      "rule": 7
     },
     "game/ui/screens_m7/banking_council_screen.gd": {
       "rule": 10
@@ -996,7 +996,7 @@
       }
     }
   ],
-  "total": 12659,
+  "total": 12654,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1045,7 +1045,7 @@
     "game/ui/screens/map_screen.gd": {"palette:#8a6a2c": 1},
     "game/ui/screens/market_screen.gd": {"palette:#a4d8b4": 1, "palette:#c4baa6": 1, "palette:#ede6d4": 1, "palette:#f0a486": 1, "palette:#f6d076": 1, "rule:coin": 15, "rule:forge": 1, "rule:iron": 2, "rule:purse": 1},
     "game/ui/screens/onboarding_overlay.gd": {"noun:inn": 1, "palette:color(0.8, 0.86, 1.0, 1.0)": 1, "rule:forge": 1, "rule:iron": 7},
-    "game/ui/screens/player_screens_host.gd": {"rule:forge": 6, "rule:guild": 1, "rule:iron": 5},
+    "game/ui/screens/player_screens_host.gd": {"rule:books": 5, "rule:forge": 1, "rule:guild": 1},
     "game/ui/screens_m7/banking_council_screen.gd": {"rule:coin": 5, "rule:counting_house": 2, "rule:loan": 2, "rule:noble": 1},
     "game/ui/screens_m7/character_screen.gd": {"rule:iron": 1},
     "game/ui/screens_m7/crime_status_screen.gd": {"noun:bailiff": 1, "noun:goblin": 5, "noun:magistrate": 2, "rule:coin": 4, "rule:crown": 1},

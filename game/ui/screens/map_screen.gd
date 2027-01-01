@@ -387,16 +387,15 @@ func _turn_to_chosen() -> void:
 	var foot := _inspector_box.get_node_or_null("Foot") as Control
 	if rule == null or foot == null:
 		return
-	for _i in 4:                                  # a wrapping line may find its height a frame later and push the section on
+	for _i in 5:                                  # a wrapping line may find its height a frame later and push the section on
 		var high := _inspector_scroll.size.y
 		var full := foot.position.y - _inspector_box.get_theme_constant("separation")
 		foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
 		await get_tree().process_frame
 		if not is_instance_valid(rule) or not rule.is_inside_tree():
 			return
-		if absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0:
-			return
-		_inspector_scroll.scroll_vertical = int(rule.position.y)
+		if absf(rule.position.y - _inspector_scroll.scroll_vertical) >= 2.0:      # (at rest for one frame is not yet at rest)
+			_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
 ## The chosen place comes onto the chart when it lies beyond its edge.

@@ -830,7 +830,7 @@ func _scale_line(step: int, key: String, node_name: StringName) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	var words := Page.line(tr_key(key), "SectionLabel")
-	var ink := page_theme().get_color("font_color", "SectionLabel") if page_theme() != null else Color(0.55, 0.12, 0.12)
+	var ink := page_theme().get_color("font_color", "SectionLabel") if page_theme() != null else Color.BLACK
 	row.add_child(ScaleMark.new(step, Page.body_px(text_scale), ink))
 	row.add_child(words)
 	return row

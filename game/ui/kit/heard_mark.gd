@@ -3,10 +3,10 @@ extends Control
 ## It is as high as the letters beside it. No class_name: preload it.
 
 var kind := &"talk"
-var ink := Color(0.55, 0.12, 0.12)
+var ink := Color.BLACK
 
 
-func _init(p_kind := &"talk", px := 18.0, p_ink := Color(0.55, 0.12, 0.12)) -> void:
+func _init(p_kind := &"talk", px := 18.0, p_ink := Color.BLACK) -> void:
 	name = "HeardMark"
 	kind = p_kind
 	ink = p_ink

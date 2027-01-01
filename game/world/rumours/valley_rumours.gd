@@ -989,10 +989,10 @@ static func stall_papers(lv: Node) -> Array:
 	var out: Array = []
 	for c: Dictionary in stall_choices(lv):
 		if String(c["id"]) == "rumours:map":
-			out.append({"id": "rumours:map", "name": ScreenWords.w("items.stall.map"), "price": int(self_r._words("talk").get("map_price", 12)), "about": ScreenWords.w("items.stall.map_about"), "icon": "letter"})
+			out.append({"id": "rumours:map", "name": ScreenWords.w("items.stall.map"), "price": int(self_r._words("talk").get("map_price", 12)), "about": ScreenWords.w("items.stall.map_about"), "icon": "letter"})  # theme-lint: ok (how a paper is filed, not a word he reads)
 		else:
 			var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
-			out.append({"id": String(c["id"]), "name": String(o["title"]), "price": int(o["price"]), "about": ScreenWords.w("items.stall.book_about", {"name": String(o["name"])}), "icon": "book"})
+			out.append({"id": String(c["id"]), "name": String(o["title"]), "price": int(o["price"]), "about": ScreenWords.w("items.stall.book_about", {"name": String(o["name"])}), "icon": "book"})  # theme-lint: ok (how a paper is filed, not a word he reads)
 	return out
 
 
