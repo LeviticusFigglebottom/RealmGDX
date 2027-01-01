@@ -60,6 +60,11 @@ func tell(title: String, paragraph: String, aim := "", kind: StringName = &"move
 	var c := {"title": title.strip_edges(), "paragraph": paragraph.strip_edges(), "aim": aim.strip_edges(), "kind": kind if KIND_WORDS.has(kind) else &"moved"}
 	if String(c["title"]) == "" or c == _now or _waiting.has(c):
 		return false
+	# What he has read the half of and is past already does not come back behind the new word of the same task; nor does a
+	# step of it that still waited (QA 14: "Look into the wagon.", when he had).
+	if not visible and String(_now.get("title", "")) == String(c["title"]):
+		_end()
+	_waiting.assign(_waiting.filter(func(o: Dictionary) -> bool: return o["title"] != c["title"] or o["kind"] != &"moved"))
 	_waiting.append(c)
 	return true
 

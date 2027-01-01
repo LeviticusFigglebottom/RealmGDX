@@ -143,7 +143,11 @@ static func paragraph(f: Dictionary, fact: String) -> String:
 		"aldric":
 			return "aldric" if has(f, "yes") and not has(f, "tally") else ""
 		"gorm", "crag":
-			return "" if has(f, "tally") or has(f, "no") else "gorm"
+			if has(f, "tally"):
+				return ""
+			if has(f, "no"):
+				return "gorm_no"                         # he wanted none of it, and has come there all the same
+			return "gorm" if has(f, "heard") else "gorm_first"      # (who Gorm was, and whose wagon: nobody has told him)
 		"tally":
 			return "tally" if has(f, "heard") else "tally_first"
 		"met":

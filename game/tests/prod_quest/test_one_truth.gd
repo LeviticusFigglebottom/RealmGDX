@@ -9,6 +9,8 @@ extends SceneTree
 ##   OT6  a bed that costs nothing is not "0 copper"; every sum of a past has its words
 ##   OT8  in Hollowbone the mark is where the boy is heard and the aim stands on the screen
 ##   OT9  a great story's word that was waiting before the line began keeps waiting
+##   OT10 who comes to the crag before he has met Marta, or after his no, has words for it; the Howe's aim has a way and a mark
+##   OT11 the town's own matters: silent on his first evening, after two days not, and after his no at once
 ##   OT7  before the Flagon's open door the aim says: go in
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -91,9 +93,21 @@ func _run() -> void:
 	await _frames(30)
 	_ok("OT7", not FlagonDoor.of(v).own_hall() or o.goal_line() == WilkinLine.words("aim.flagon_door"), "before the open door the aim says: go in", [FlagonDoor.of(v).own_hall(), o.goal_line()])
 
+	# ---- the town leaves him alone, and not for ever
+	var st: Dictionary = l._slots[s]
+	var since := int(st["offered_tick"])
+	var evening := OneVoice.held(v)
+	st["offered_tick"] = since - OneVoice.ALONE_MIN
+	_ok("OT11", evening and not OneVoice.held(v) and l.holds_others(s), "quiet on his first evening; after two days the town speaks, and the great lines wait on", [evening, OneVoice.held(v), since])
+	l._facts(s)["yes"] = 1
+	_ok("OT11", OneVoice.held(v), "who has taken the matter up is left alone longer")
+	l._facts(s).erase("yes")
+	st["offered_tick"] = since
+
 	# ---- he says no, and then yes
 	l.set_fact(s, "heard")
 	l.set_fact(s, "no")
+	_ok("OT11", not OneVoice.held(v), "after his no to Marta it speaks at once")
 	await _frames(40)
 	var after := WilkinLine.words("keep.wilkin_after_all")
 	var then := _rows_of(LineT.MARTA).has(after)
@@ -275,6 +289,15 @@ func _run() -> void:
 	for _k in 5:
 		fh._release()
 	_ok("OT9", fh.queue.is_empty() or not fh.may_show("Somebody is asking for you.", "story"), "and when he has let it go it may come", fh.queue)
+
+	# ---- who comes to the crag in his own way, and what comes after the end
+	_ok("OT10", WilkinLine.paragraph({"gorm": 1}, "gorm") == "gorm_first" and WilkinLine.paragraph({"heard": 1, "gorm": 1}, "gorm") == "gorm"
+		and WilkinLine.paragraph({"heard": 1, "no": 1, "gorm": 1}, "gorm") == "gorm_no" and not WilkinLine.words("para.gorm_first").contains("Gorm"),
+		"who has not met Marta is told of strangers, and who said no has his own words for it")
+	var far := l.howe_pos()
+	var there := Goal.place(v, s, {"quest_id": LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE})
+	_ok("OT10", (there.has("pos") and _flat(there["pos"], far) < 1.0 and l.howe_aim().contains(" of town") and not l.howe_aim().contains("{")) if far.is_finite() else there.is_empty(),
+		"the Howe's aim says which way, and the compass leads there", [far, there, l.howe_aim()])
 
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()
