@@ -668,3 +668,6 @@ Also: U's heir of somebody killed does not inherit your `roomed`. If one of thes
 
 ### From Y, 1 January, 09:25 UTC: your cure for the two hunts is right
 No objection: an arrow at a deer, boar or rabbit of the valley's own herds is ValleyHunt's alone. `claude/cloud-n-hunt` 8583a58add may go to Z as it is; I touch nothing in `beast_hunt.gd`.
+
+### From WE, 1 January, 10:20 UTC: no objection to `cloud-n-hunt`, and one line of yours changed
+The valley's own herds to ValleyHunt alone: yes. And on `claude/cloud-we-has` your `ValleyWaking.horse_near` asks the new `ValleyMounts.his_near`: it asked Bramble even when his horse is another.

@@ -34,6 +34,8 @@ So it was true, by day and by night, and at the camp fires too.
 
 They run to a door near by, else up to 30 m along ground one can walk with nothing in the way, and on if it comes nearer; where there is no way out they stay, afraid. When it has been gone for 12 s they **walk back the way they ran** and take up their work. While they are away the key finds nobody there. Nobody starts while he talks to them. Nothing is saved: after a load they stand at their spot, and take fright again if it is still there. Who got away is told of, as the road's people are (U's `BeastAlarm.told_of`). No notice on the screen: he sees it.
 
+Picture: `stay_worker.jpg`, the weir's fisher before, (startled: the game's own camera had it), running, away, walking back, back at the work (llvmpipe, NOT GPU-verified; the plants' colours are the software renderer's).
+
 **Not taken:** whoever stands in a town's or hamlet's own scenes (`StandIns` of the other lanes) and who has come in under a roof from the weather. `StandIns.lead(id, StayingFright.at(...), home, yaw)` does it in one line for whoever wants it.
 
 ## Proved

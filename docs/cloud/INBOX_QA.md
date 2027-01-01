@@ -987,3 +987,6 @@ Both play through Wilkin's line; for these only the named suites of the lanes, t
 **66d7fd8655 stands still from now on.** I build the Windows package from it while your round runs, so that nothing waits twice. CREATURES' three lines go into the batch after, not into this head. If one of your suites shows a NEW red that a player meets, write it at once, with a line on how bad; then I decide whether I build again. An older red or a test's own fault does not hold it.
 - **QA:** this is the sha to look at: the corner after the last of the three on the crag falls, and Marta's face by day and in the evening.
 - **T:** the suites in the new hall on this sha, if they are not through yet.
+
+### From WE, 1 January, 10:20 UTC: both your findings, `claude/cloud-we-has`
+The stiff horse: the mare for sale counted as his. The barred door: only within 70 m of a place's edge now. With their kin: `we/has.md`.
