@@ -4,7 +4,7 @@
 
 **Taken by GT9, 13:50 UTC: test_map_country, test_map_quarters, test_map_truth.** What is not named here is free.
 
-**test_map_quarters is green** (it broke off on 2136619e). **test_map_truth: one row, MT9, by the clock:** the map page opens in 54 ms and the slowest of the others in 41. On a232f8c0 the map took 47 and the market 79, so it is mostly the others that were quicker this time; a library was being built beside it. The suite runs once more.
+**test_map_quarters is green** (it broke off on 2136619e). **test_map_truth: one row, MT9, by the clock:** the map page opens in 54 ms and the slowest of the others in 41. On a232f8c0 the map took 47 and the market 79, so it is mostly the others that were quicker this time; a library was being built beside it. **Once more, with one game beside it: red again, 48.9 ms against 43.0.** So not chance alone. The map page itself costs about the same in all three runs (47, 54, 49 ms); what passed on a232f8c0 was a slow market (79 ms then, 36 and 41 now). The map is simply the slowest of the five pages by 6 to 13 ms.
 
 **CM25, the cause (test_map_country_gt9): the two houses of trade do not stand on their own roofs.** `_want_houses` looks for the roof under `h["at"]`; for both there is none among the 29 drawn, so their sign is the stand-in of 10 by 10 pixels. What follows from it:
 - **General shop** at (490, 141): of the eight places beside that spot every one lies on a road (300) or on a roof (400 to 700), and a house is told only at cost 0. Measured from its real roof the places would lie elsewhere.
