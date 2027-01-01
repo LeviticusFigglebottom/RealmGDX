@@ -1,7 +1,7 @@
 extends "res://rig/tests/test_gear_on_back.gd"
 ## The air between a shield on his back and what lies under it, as one sees it from the side: in every row of 2 cm the inner side of the
 ## shield (grip and straps too) less the outermost of what is beneath. Top third, middle, foot; and how deep it is in what is beneath.
-## Every shield with and without a bow and a cloak; by every way the bow can lie (ArmsWorn.bow_way, where there is one).
+## Every shield with and without a bow and a cloak; flat on his back and with its string off him (way 1).
 ## Numbers, no verdict (FAIL lines). Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/probe_board_air.gd
 
 var _way := 0
@@ -30,12 +30,12 @@ func _go() -> void:
 				men["%s%s%s" % [sh.trim_suffix("_shield"), " +bow" if bow != "" else "", " +cloak" if not worn.is_empty() else ""]] = row
 	ROWS = men
 	_states = PackedStringArray(["stand", "walk", "halt", "gallop"])
-	var gd := ArmsWorn as GDScript
-	var can := "bow_way" in gd
-	for way: int in ([0, 1, 2] if can else [0]):
+	for way: int in [0, 1]:
 		_way = way
-		if can:
-			gd.set("bow_way", way)
+		if way == 1:
+			if not "string_off" in (ArmsWorn as GDScript):
+				break
+			(ArmsWorn as GDScript).set("string_off", 0.30)
 		_only = PackedStringArray(men.keys().filter(func(k: String) -> bool: return way == 0 or "+bow" in k))
 		await _run()
 	quit(1)
@@ -126,6 +126,6 @@ func _look(rig: VoxelRig, _worst: Dictionary, f: int) -> void:
 				map[c] = maxf(map.get(c, -INF), outer[c])
 
 
-func _rank(rig: VoxelRig, place: StringName) -> int:
+func _rank(_rig: VoxelRig, place: StringName) -> int:
 	var i: int = [&"arms_back", &"stow_back", &"arms_back_l", &"shield_back"].find(place)
-	return 10 if _way == 2 and place != &"shield_back" and rig.sockets.get(place) != null and (rig.sockets[place] as Node3D).get_child_count() > 0 else i
+	return i
