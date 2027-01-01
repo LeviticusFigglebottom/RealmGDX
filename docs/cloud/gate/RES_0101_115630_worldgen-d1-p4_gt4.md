@@ -2,7 +2,9 @@
 - branch: claude/prod-worldgen-five-try48-p4; run on 37c18128; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has the whole list.**
+**37c18128: every script loads, and the four worlds (dark_age:3, shattered_provinces:4, free_cities:2, old_empire:3) have no fault in any row, TW1 to TW21.** The gap of 14.9 m at Zanodor and the 15.5 m at Ashebrook are gone.
+One row is red, the planted one: **P24, a road through the wall at a slant** (12.0 m, then 8.8). No town of these four shows it.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
