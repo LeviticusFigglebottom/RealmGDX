@@ -1,8 +1,8 @@
 # REACH: what of the game reaches a player who does not begin in Belorgard
 
-Z, 1 January, first edition (12:18 UTC). Head 66d7fd8655, New Journey with the country on. **The work list for "home anywhere"; WORLDGEN's five steps (`HOME_ANYWHERE.md`) are the way there.** Worst first.
+Z, 1 January, second edition (12:28 UTC). Head 66d7fd8655, New Journey with the country on. **The work list for "home anywhere"; WORLDGEN's five steps (`HOME_ANYWHERE.md`) are the way there.** Worst first.
 
-**How a row is known:** **P** played by the page's buttons, feet and keys; **R** read in the code, with the calls that lead there, not seen in play; **r** inferred from part of the code. So far one village (Fenarbrook, seed 5) is played from evening to morning; a town and a village in six worlds and an existing life are being played now, and their rows come in here. The column "home" is Belorgard and is taken from the suites of the head.
+**How a row is known:** **P** played by the page's buttons, feet and keys; **R** read in the code, with the calls that lead there, not seen in play; **r** inferred from part of the code. So far a village (Fenarbrook) and a town (Evorias, 233 people), both of seed 5, are played from evening to noon of the next day; a town and a village in more worlds and an existing life are being played now, and their rows come in here. The column "home" is Belorgard and is taken from the suites of the head.
 Marks: **works**, **poorer**, **silent** (it is not there), **wrong** (it says or does something false).
 
 ## The three causes behind most rows
@@ -54,9 +54,11 @@ Marks: **works**, **poorer**, **silent** (it is not there), **wrong** (it says o
 | **the ferry** | one far town only | | `valley_road_travel.gd` 1738 | W |
 | **the siege** | works: banner, lines, prices | works | bunting and stalls are changed in Belorgard meanwhile: `valley_siege_look.gd` 195 | W |
 
-## Works, and was played in Fenarbrook (P)
-Bed at dusk and waking at seven, kitchen and meals on the card, smith with forge and lessons, healer, temple, tower, tavern and its games, stable, quay, hall, quarry, mill, brewery, a lord's house; buying, leasing or robbing each; 72 people about, each with troubles of their own; the village's matter as the morning's goal; save and load to the same spot. **No card of a house, no shelf and no person said a word of Belorgard.**
-**By reading (R):** curfew, watch, witnesses, judge, cell and fence; houses to buy; crafts; rumours; prices and caravans as trade; waking after a defeat; the road post.
+## Works, and was played (P)
+**Fenarbrook, a village, and Evorias, a town:** bed at dusk and waking at seven, meals, smith with forge and lessons, healer or hospital, temple, tower, tavern and its games, stable, hall; in the village quay, quarry, mill, brewery and a lord's house, in the town gaol and courthouse; buying, leasing or robbing each; people about, each with troubles of their own; the village's matter as the morning's goal; save and load to the same spot.
+**Evorias, the next noon:** a supper for 15 coppers; the inn tells what the town is known for, what it lacks, whose granary is barred and that it is market day; the temple teaches; the hall's notices speak of Evorias; the watch looks him up in its roll by the keeper's own name. **Caught with the smith's tools** he is put out, no longer served, and has a bounty of 22 in that realm. **The nearest dungeon**, Evorias Grange, lies 288 m off; the mouth says how hard and how long it is; down, and up again at the same mouth.
+**No card of a house, no shelf and no person said a word of Belorgard.** All the while the goal read "Find a bed for the night at the Sunken Flagon."
+**By reading (R):** curfew, judge, cell and fence; houses to buy; crafts; rumours; prices and caravans as trade; waking after a defeat; the road post.
 
 ## The order I would take
 1. In the next build: the arrival and the first help for the first line (`cloud-z-p4-reach`), **and the list of lives on the page: another place's own people, or no list there.**
