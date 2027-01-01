@@ -1106,10 +1106,10 @@ def king_hears(n, rng):
     return x, 0.35
 
 
-def king_lies(n, rng):
-    """He lies down where he was laid once: a hand on the stone, the weight of his mail let down link by link, his bones after it, the
+def king_rests(n, rng):
+    """One whole: he hears his name (king_hears), and a breath later he is let down where he was laid once: a hand on the stone, the weight of his mail let down link by link, his bones after it, the
     sword set along him, and then dust that had been waiting."""
-    x = np.zeros(n)
+    x = np.zeros(n - int(1.55 * SR))
     put(x, stone(0.1, rng), 0.0, 0.35)
     for _ in range(190):
         t = 0.25 + 1.35 * rng.beta(2.2, 2.0)
@@ -1121,7 +1121,10 @@ def king_lies(n, rng):
     put(x, stone(0.16, rng), 2.15, 0.4)
     m = int(1.1 * SR)
     put(x, grit(m, rng, 1500, 7000, 500, 0.3) * ramp(m, (0, 0), (0.2, 1), (1, 0)), 2.3, 0.3)
-    return x, 0.3
+    whole = np.zeros(n)
+    put(whole, king_hears(int(2.3 * SR), rng)[0], 0.0, 1.0)
+    put(whole, x, 1.55, 1.0)
+    return whole, 0.3
 
 
 def dead_kindles(n, rng):
@@ -1210,8 +1213,7 @@ CUES = {
     "hull_rock": (hull_rock, 3.2, -19.0, "A ship strikes a reef far out, is lifted and set down, planks go"),
     **{f"saw_two_{i}": (saw_two, 1.5, -23.0, "One draw of a two-handed saw through a trunk, there and back") for i in (1, 2, 3)},
     **{f"clapper_wood_{i}": (clapper_wood, 0.22, -21.0, "A leper's wooden clapper strikes once") for i in (1, 2, 3)},
-    "king_hears": (king_hears, 2.3, -24.0, "A blade's point goes down on stone, mail comes to rest, a long breath out of dry ribs"),
-    "king_lies": (king_lies, 3.6, -23.0, "One in mail lies down on stone, bones after him, his sword is set along him, dust"),
+    "king_rests": (king_rests, 5.2, -23.0, "He in mail hears his name: a blade's point on stone, a long breath out of dry ribs, then he is let down, bones after him, his sword along him, dust"),
     **{f"dead_kindles_{i}": (dead_kindles, 1.5, -19.0, "Dry linen and old skin catch fire at once") for i in (1, 2)},
 }
 

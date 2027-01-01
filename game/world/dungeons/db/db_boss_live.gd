@@ -1554,6 +1554,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			out.events = rr.get("events", [])
 			out.text = DbBossBook.line(card, "endings/%s/done" % eid, {"cost": str(absi(int(e.get("cost_cp", 0))))})
 			_say(out.text)
+			_hear("ends_" + eid)                # (told while he is still there: he is out of sight at once)
 			_ended(String(e.get("result", "gone")), bool(e.get("forfeit_reward", false)))
 	return out
 

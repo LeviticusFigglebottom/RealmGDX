@@ -958,19 +958,10 @@
    "generator": "tools/audio_synth/moment_sounds.py"
   },
   {
-   "name": "king_hears",
+   "name": "king_rests",
    "kind": "sfx",
-   "seconds": 2.3,
-   "prompt": "A blade's point goes down on stone, mail comes to rest, a long breath out of dry ribs, no music",
-   "category": "dungeon",
-   "ext": "ogg",
-   "generator": "tools/audio_synth/moment_sounds.py"
-  },
-  {
-   "name": "king_lies",
-   "kind": "sfx",
-   "seconds": 3.6,
-   "prompt": "One in mail lies down on stone, bones after him, his sword is set along him, dust, no music",
+   "seconds": 5.2,
+   "prompt": "He in mail hears his name: a blade's point on stone, a long breath out of dry ribs, then he is let down, bones after him, his sword along him, dust, no music",
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/moment_sounds.py"

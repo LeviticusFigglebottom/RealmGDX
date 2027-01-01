@@ -89,6 +89,7 @@
   "wind_howl": ["pl_moan", 0.7, 5]
  },
  "deeds": {
+  "ends_rest": ["king_rests", 1, 3],
   "piece_cracked": "pillar.cracks",
   "piece_down": "pillar.goes",
   "piece_glowing": ["matter_ignite", 0.7, 3],

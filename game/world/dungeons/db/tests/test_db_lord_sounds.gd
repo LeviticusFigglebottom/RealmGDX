@@ -3,6 +3,7 @@ extends SceneTree
 ##   SO1 every sound a lord's words name has a row, every row is a sound the game has, played once and not in a loop; planted: a name nobody
 ##       made, a row to a sound that is not there and one that loops are told, and a deed that is not there
 ##   SO2 in a fight the phase, the stroke's sign, a deed in the hall and the fall each ask for theirs, and nothing else does
+##   SO3 the king of the barrow, called by his name when he is brought low, is heard going to rest, once; refused, nothing is heard
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_sounds.gd
 
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
@@ -93,5 +94,21 @@ func _fight() -> void:
 	var S: Dictionary = ThemeData.load_json(DbBossLive.SOUNDS_REL)
 	var names: Array = (bl.card.tx.cues as Array).map(func(c: Dictionary) -> String: return String(S.sounds[String(c.sound)][0]))
 	_ok(bl.heard == [["phase", names[0]], ["tell_heavy", names[1]], ["roof_down", "gallery_fall"], ["slain", "pl_quake"]], "SO2 phase, sign, deed and fall each ask for their sound, and nothing else does %s" % str(bl.heard))
+	w.site_dungeons.unmount(1)
+	_rests(w)
 	w.release()
 	w.queue_free()
+
+
+func _rests(w: DelveBotWorld) -> void:
+	var plan: Dictionary = Duels.plan_for(DbBossBook.def_of("barrow_king"), 2, DungeonRoster.resolve_knobs({}))
+	w.set_sites([{site_id = plan.site_id, plan = plan, slot = 1}])
+	w.mount(1, int(DbBossBook.boss_pack(plan).level))
+	var bl := w.site_dungeons.state(1).get("boss", null) as DbBossLive
+	bl.points["end:rest"] = {kind = "end", ending = "rest", follow = true}
+	var early := bl.use("end:rest", 0)
+	var none := bl.heard.is_empty()
+	bl._save().learn_boss(0, String(bl.site_id), "record")
+	bl.fight.phase = (bl.card.def.phases as Array).size() - 1
+	var out := bl.use("end:rest", 0)
+	_ok(not bool(early.ok) and none and bool(out.ok) and bl.heard.count(["ends_rest", "king_rests"]) == 1, "SO3 his name lays him to rest and that is heard once; to one who does not know it nothing is %s" % str([early.why, out.why, bl.heard]))
