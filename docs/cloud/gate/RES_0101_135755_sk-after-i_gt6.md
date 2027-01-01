@@ -1,11 +1,14 @@
-# Result 0101_135755_sk-after-i_gt6 (FINAL, complete, by GT6)
+# Result 0101_135755_sk-after-i_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_siege_own_town, test_war_march, 14:00 UTC. **What is not named here is free.**
 
 **test_siege_own_town on 070e4a28: 16 green, two red, OLDER: the two FALL rows, known since 25 December** (86ae5988, 6cde8006, e7710a3f; on Z's list): the town does not fall, so there is no new lord. One thing differs: the test waits 960 hours now where it was 576, and still it does not fall. The cure of 13e40f2dde ("the siege's town falls only to a realm with room for it", marked "not run") does not bring the fall about here.
 **test_war_recall green, as it was before the early waking; test_cloak_rider and test_gear_on_back green.** test_war_march follows.
+
+**test_war_march on 070e4a28: 19 green, 8 red, all after one: the battle does not end within the 240 seconds (wall clock) the test gives it;** the envoy, the terms and the peace have nothing to come from. All before it is green: the night, the muster, the march, the clocks. The suite took 1208 s, where it took 327 to 490 before. **Whether that is the slow look for who speaks first (RES_0101_094651_sk-after-c_gt6) is being asked:** once on f6866677, the commit under the first join, and once on a tree with the two cures (a local commit 510961de on 070e4a28, not pushed).
+**Of the d list on 070e4a28: test_n_week_e2e green whole** (WK01, WK04 and WK07 were red on batch 11).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
