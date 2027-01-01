@@ -4,6 +4,8 @@ extends SceneTree
 ##   HP2  thirty holdings: five stand there, the crown and the purse among them, in the order of their kinds; all thirty under seven words when unfolded
 ##   HP3  a place of his that is chosen asks for the map at that place, by the button's own press
 ##   HP4  a line that only counts noughts is not said; one with a number in it is
+##   HP5  a realm seen by an elder: how far to the next rank, what he may do now with the days said in words, and no bracket, knob or code word
+##   HP6  the same for a stranger: one right, and what a rank would open, folded until asked for
 ## Run: godot --headless --path game --script res://tests/ui/test_hero_page.gd
 
 const HeroPageModel := preload("res://ui/models/hero_page_model.gd")
@@ -56,8 +58,27 @@ func _run() -> void:
 	b.pressed.emit()
 	_ok(asked == [[0, 7]] and b.tooltip_text != "", "HP3 a house shows itself on the map: %s" % [asked])
 	_ok(not Page._says_something("Standing +0") and Page._says_something("Standing +10") and Page._says_something("You are hungry.") and Page._says_something("Level 20 of a limit of 60"), "HP4 no line of noughts")
+	await _realm(scr)
 	print("HERO PAGE: %d failed" % fails)
 	quit(mini(fails, 1))
+
+
+func _realm(scr: CharacterScreen) -> void:
+	var right: VBoxContainer = scr.get("_right_box")
+	var read := func() -> String:
+		return " | ".join(PackedStringArray(right.find_children("*", "", true, false).filter(func(x: Node) -> bool: return x is Label or x is Button).map(func(x: Node) -> String: return String(x.get("text")))))
+	var elder := {"faction_id": "f", "name": "the Empire of Osuric", "rank_label": "Elder", "rank_index": 4, "standing": 650, "trust": 380, "positive_deeds": 6, "negative_deeds": 0, "fame": 0, "infamy": 0,
+		"next_rank": {"label": "Councillor", "min_standing": 820, "min_trust": 520, "min_deeds": 8}, "unlocked_verbs": [], "can_promote": false}
+	var said: Array[String] = []
+	for who: Array in [[elder, 4, 650], [elder.merged({"rank_label": "Outsider", "rank_index": 0, "standing": 0, "trust": 0, "positive_deeds": 0}, true), 0, 0]]:
+		for all: bool in [false, true]:
+			_wipe(right)
+			scr.set("_all_rights", all)
+			scr.call(&"_render_realm", who[0], {"rank_index": who[1], "standing": who[2]}, null)
+			said.append(read.call())
+	var code := RegEx.create_from_string("[\\[\\]{}_]|player\\.|\\+\\d")
+	_ok(said[0].begins_with("The Empire of Osuric | You hold the rank of elder.") and said[0].contains("650 of 820") and said[1].contains("every seven days") and code.search(said[1]) == null, "HP5 an elder reads: %s" % said[1])
+	_ok(said[2].count("Hold a manor") == 0 and said[3].contains("Hold a manor | from sworn") and code.search(said[3]) == null, "HP6 a stranger reads: %s; all: %s" % [said[2], said[3]])
 
 
 func _wipe(box: Node) -> void:

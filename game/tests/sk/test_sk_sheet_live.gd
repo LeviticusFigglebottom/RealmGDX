@@ -111,14 +111,15 @@ func _run() -> void:
 	var right := page.find_child("RightBox", true, false)
 	var hand := " | ".join(PackedStringArray(_said(right)))
 	reached = reached and page.get_active_tab() == &"skills" and hand.contains("Time to answer after a parry: ") and hand.contains("Armour your blows go through")
-	var last := right.get_child(right.get_child_count() - 1) as Label
+	var shown := right.get_children().filter(func(c: Node) -> bool: return c is Control and (c as Control).is_visible_in_tree())
+	var last := shown[-1] as Control        # (a line, or the row of buttons under it)
 	var sc := page.find_child("RightScroll", true, false) as ScrollContainer
 	var pressed := 0
 	while pressed < 40 and last.get_global_rect().end.y > sc.get_global_rect().end.y + 1.0:
 		await J.press(self, &"menu_scroll_down")
 		pressed += 1
 	_gate("SHL2", reached and last.get_global_rect().end.y <= sc.get_global_rect().end.y + 1.0 and last.get_global_rect().position.y >= sc.get_global_rect().position.y - 1.0,
-		"the keys open his best skill, and how he fights with it is within reach", "list %s, %d presses of the scroll key; last line '%s'" % [reached, pressed, last.text])
+		"the keys open his best skill, and how he fights with it is within reach", "list %s, %d presses of the scroll key; last line '%s'" % [reached, pressed, String(last.get("text")) if last is Label else " | ".join(PackedStringArray(_said(last)))])
 	await _close()
 
 	var enc := v.combat_encounters

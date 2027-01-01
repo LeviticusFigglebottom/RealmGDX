@@ -123,9 +123,9 @@ func who_card() -> Dictionary:
 		f["taken_over"] = true
 		f["trade"] = _word("role_trade", role)
 		f["origin"] = t("sheet.who.taken", {"name": hero, "role": who}) if who != "" else t("sheet.who.taken_plain", {"name": hero})
-		var tie: Variant = _journey().get("opening") if _is_lead() else null
-		if tie is Dictionary and String((tie as Dictionary).get("kind", "")) == "liege" and String((tie as Dictionary).get("partner_name", "")) != "":  # theme-lint: ok (the opening tie's kind token)
-			f["goal"] = t("sheet.who.answers", {"name": String((tie as Dictionary)["partner_name"])})
+		var lord := _lord()
+		if not lord.is_empty():
+			f["goal"] = t("sheet.who.rules", {"realm": lord["realm"]}) if bool(lord["self"]) else t("sheet.who.answers", {"name": lord["name"]})
 	elif not c.is_empty():
 		var lp: Dictionary = c.get("lifepath", {})
 		f["trade"] = _word("trade", String(lp.get("became", "")))
@@ -198,6 +198,22 @@ func _standing(settled: bool) -> Array:
 		elif not settled:
 			out.append(t("sheet.who.realm.outsider", {"realm": realm}))
 	return out
+
+
+## Who holds the realm he lives in, today: {name, realm, self: he does}; {} where nobody is known to.
+func _lord() -> Dictionary:
+	var p := _progression()
+	var rv := ValleyRankVerbs.of(session) if p != null else null
+	var ch := session.get(&"chronicle") as Object if session != null else null
+	if rv == null or ch == null or not ch.has_method(&"get_realms"):
+		return {}
+	var fid := rv.home_faction(player_slot)
+	var lead := rv.leader_of(fid)
+	for r: Dictionary in (ch.call(&"get_realms") if lead != 0 else []):
+		if int(r.get("leader", 0)) == lead and String(r.get("leader_name", "")) != "":
+			var gs := session.get(&"game_session") as GameSession
+			return {"name": String(r["leader_name"]), "realm": rv.realm_name(fid), "self": gs != null and int(gs.slots.person_of(player_slot)) == lead}
+	return {}
 
 
 ## What his deeds have left on his body (BodyMarks), where the journey shows it.

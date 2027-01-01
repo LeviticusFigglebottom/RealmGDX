@@ -779,6 +779,11 @@ func _update_header_text() -> void:
 	})
 
 
+## Nothing stands beside its leaves in the hub's head: who rides with him, what he has and his purse are on the pages themselves.
+func page_subtitle() -> String:
+	return ""
+
+
 func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
@@ -842,8 +847,7 @@ func _render_current_view() -> void:
 
 
 func _render_companion_rows(include_orders: bool) -> void:
-	var cap: int = _prog.companion_party.companion_cap
-	_left_sec_lbl.text = "%s (%d/%d)" % [tr_key("screen.companions.sec_companions"), _cached_party.size(), cap]
+	_left_sec_lbl.text = tr_key("screen.companions.sec_companions")
 	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
 	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 
@@ -913,7 +917,7 @@ func _render_overview_tab() -> void:
 	# Right panel: Owned Properties with upkeep, tenants/stewardship & transfer/lease actions
 	var p_hdr := Label.new()
 	p_hdr.theme_type_variation = "SectionLabel"
-	p_hdr.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
+	p_hdr.text = tr_key("screen.companions.sec_properties")
 	_right_box.add_child(p_hdr)
 
 	if _cached_deeds.is_empty():
@@ -1009,7 +1013,7 @@ func _render_companions_tab() -> void:
 
 
 func _render_properties_tab() -> void:
-	_left_sec_lbl.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
+	_left_sec_lbl.text = tr_key("screen.companions.sec_properties")
 	if _cached_deeds.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))

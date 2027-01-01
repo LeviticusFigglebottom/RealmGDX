@@ -72,6 +72,12 @@ func standing_lines() -> Array:
 	return sheet.who_card().get("standing", [])
 
 
+## The realm he lives in: on the page of his standing it stands for everyone, a stranger too.
+func home_realm() -> String:
+	var rv := ValleyRankVerbs.of(sheet.session) if sheet.session != null and sheet.session.get(&"progression") != null else null
+	return rv.home_faction(slot) if rv != null else ""
+
+
 func _town_view() -> String:
 	var rv := ValleyRankVerbs.of(sheet.session) if sheet.session != null and sheet.session.get(&"progression") != null else null
 	if rv == null:
@@ -226,7 +232,7 @@ func _horses() -> Array:
 		if String(mine[hv]) == ValleyMounts.TAKEN or vm.is_gone(slot, hid):
 			continue                         # one he rode off on is not his, one stolen from him is not there
 		var st := vm.horse_state(slot, hid)
-		out.append(_row(String(st["name"]), _t("note.lent") if vm.is_lent(slot, hid) else _t("note.horse_" + String(st["state"])), 60))
+		out.append(_row(_t("horse", {"name": st["name"]}), _t("note.lent") if vm.is_lent(slot, hid) else _t("note.horse_" + String(st["state"])), 60))
 	return out
 
 
@@ -253,7 +259,7 @@ func _arms() -> Array:
 	var names: Array = []
 	for k: StringName in by:
 		names.append_array(by[k])
-	return [_row(sheet._names(names), "", 30)] if not names.is_empty() else []
+	return [_row(CharacterSheetModel._capital(sheet._names(names)), "", 30)] if not names.is_empty() else []
 
 
 func _money() -> Array:

@@ -79,6 +79,28 @@ static func band_size_for_rank(rank_index: int, scale: float = 1.0) -> int:
 	return maxi(0, int(round(float(base) * maxf(0.0, scale))))
 
 
+## What a verb gives, in words: the band he may lead and the days as this journey has them.
+static func effect_of(verb_def: Dictionary, band: int, session: Object = null) -> String:
+	return String(verb_def.get("effect", "")).format({"band": band,
+		"requisition_days": VoiceWords.number(int(knob(session, "player.requisition_days", 7))),
+		"levy_days": VoiceWords.number(int(knob(session, "player.levy_days", 7)))})
+
+
+## The same verbs for a page of its own: [{label, effect, open, rank}], the highest rank's first.
+static func rows(rep: Dictionary, session: Object = null) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var band := band_size_for_rank(int(rep.get("rank_index", 0)), float(knob(session, "player.war_band_scale", 1.0)))
+	for v: Variant in verbs():
+		var vd: Dictionary = v
+		if bool(vd.get("page", true)):
+			var need := int(vd.get("min_rank", 0))
+			var open := bool(check(rep, vd)["ok"])
+			out.append({"label": String(vd.get("label", "")), "open": open, "rank": need,
+				"effect": effect_of(vd, band if open else band_size_for_rank(need, float(knob(session, "player.war_band_scale", 1.0))), session)})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) > int(b["rank"]))
+	return out
+
+
 ## The standing page's P5 lines for one rep row: the rank, the next rank's requirement, each verb open or shut
 ## (numbers visible). `realm_name` and `band` fill the words.
 static func page_lines(rep: Dictionary, realm_name: String, band: int, with_verbs: bool = true) -> Array[String]:
@@ -95,7 +117,7 @@ static func page_lines(rep: Dictionary, realm_name: String, band: int, with_verb
 		if not bool(vd.get("page", true)):
 			continue
 		var c := check(rep, vd)
-		var eff := String(vd.get("effect", "")).format({"band": band})
+		var eff := effect_of(vd, band)
 		var key := "verb_open" if bool(c["ok"]) else "verb_shut"
 		out.append(word(key, {"label": String(vd.get("label", vd.get("id", ""))), "rank": rank_label(int(vd.get("min_rank", 0))), "effect": eff}))
 	return out

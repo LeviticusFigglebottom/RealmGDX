@@ -60,7 +60,7 @@
       "host": "station:sparring_ring",
       "label": "Requisition gear from the yard",
       "hint": "A sworn member may draw a weapon from the realm's stores",
-      "effect": "a weapon from the realm's stores into your pack (every player.requisition_days days)",
+      "effect": "a weapon from the realm's stores into your pack, every {requisition_days} days",
       "weapon_base": "wpn.blade.arming",
       "quality": "middling",
       "page": true
@@ -89,7 +89,7 @@
       "host": "waystone:assize_exchequer_pillar",
       "label": "Call on the levy to garrison your estate",
       "hint": "The realm's levy stands guard at your estate for some days",
-      "effect": "the levy garrisons your estate for player.levy_days days (raid defence)",
+      "effect": "the levy garrisons your estate for {levy_days} days, against raiders",
       "levy_defence": 70,
       "page": true
     },
@@ -99,7 +99,7 @@
       "host": "page:council",
       "label": "Take a council seat",
       "hint": "",
-      "effect": "back the court's notables on the Council page (O)",
+      "effect": "back the court's notables on the Council page",
       "page": true
     },
     {

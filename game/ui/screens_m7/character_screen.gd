@@ -89,6 +89,7 @@ var _selected_skill := ""            # cloud SK: the skill whose tree the Skills
 var _folds := {}                     # "skill:tier" -> bool, tiers the player opened or shut himself
 var _error_message: String = ""
 var _status_message: String = ""
+var _all_rights := false             # everything his rank opens is unfolded, and what a higher one would
 var _hall_word := ""                 # what the hall asks, said on this page when a higher rank is asked for here
 
 var _cached_display_name: String = ""
@@ -977,6 +978,9 @@ func _line(text: String, note: String, go := Callable(), node_name := "") -> Con
 		said = b
 	else:
 		said = _make_small_label(text, "", 0)
+		var edge := StyleBoxEmpty.new()      # begins where the words of a row that can be chosen begin
+		edge.content_margin_left = 14.0
+		said.add_theme_stylebox_override("normal", edge)
 	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	said.size_flags_stretch_ratio = 1.5
 	row.add_child(said)
@@ -1064,6 +1068,10 @@ func _yours_line(r: Dictionary) -> Control:
 
 
 ## A sentence with a number in it that is not nought.
+static func _capital(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
 static func _says_something(line: String) -> bool:
 	return RegEx.create_from_string("\\d").search(line) == null or RegEx.create_from_string("[1-9]").search(line) != null
 
@@ -1382,7 +1390,8 @@ func _render_standing_tab() -> void:
 	_left_sec_lbl.visible = false
 	var m := _hero()
 	var people: Array = m.people() if m != null else []
-	var known := _cached_factions.filter(func(f: Dictionary) -> bool: return int(f["standing"]) != 0 or int(f.get("rank_index", 0)) > 0 or int(f["fame"]) != 0 or int(f["infamy"]) != 0)
+	var home := m.home_realm() if m != null else ""
+	var known := _cached_factions.filter(func(f: Dictionary) -> bool: return String(f["faction_id"]) == home or int(f["standing"]) != 0 or int(f.get("rank_index", 0)) > 0 or int(f["fame"]) != 0 or int(f["infamy"]) != 0)
 	if not known.any(func(f: Dictionary) -> bool: return String(f["faction_id"]) == _selected_faction):
 		_selected_faction = String((known[0] as Dictionary)["faction_id"]) if not known.is_empty() else ""
 	_left_list.add_child(_make_small_label(ScreenWords.w("sheet.page.title.people"), "SectionLabel"))
@@ -1446,29 +1455,59 @@ func _render_person(p: Dictionary) -> void:
 
 
 func _render_faction(sel_f: Dictionary) -> void:
-	var sec := Label.new()
-	sec.theme_type_variation = "SectionLabel"
-	sec.text = "%s · %s" % [String(sel_f["name"]), String(sel_f["rank_label"]).capitalize()]
-	_right_box.add_child(sec)
+	var m := _hero()
+	var in_valley := _prog != null and _prog.faction_ledger.hall_fn.is_valid()
+	var fid := String(sel_f["faction_id"])
+	_render_realm(sel_f, _prog.faction_ledger.get_faction_rep(player_slot, fid) if _prog != null else {}, m.sheet.session if m != null else null,
+		m == null or not in_valley or fid == m.home_realm())
+	_render_ask(sel_f, in_valley)
 
-	var stats_line := ScreenWords.w("screen.character.standing_trust_fame_infamy", {"standing": "%+d" % [int(sel_f["standing"])], "trust": "%+d" % [int(sel_f["trust"])], "fame": int(sel_f["fame"]), "infamy": int(sel_f["infamy"]), "positive_deeds": int(sel_f["positive_deeds"]), "negative_deeds": int(sel_f["negative_deeds"])})
-	stats_line = " · ".join(Array(stats_line.split(" · ")).filter(_says_something))
-	if stats_line != "":
-		_right_box.add_child(_make_small_label(stats_line, "SubtitleLabel"))
 
-	var verbs: Array = sel_f["unlocked_verbs"]
-	var in_valley := _prog != null and _prog.faction_ledger.hall_fn.is_valid()      # the P5 lines below say it in words
-	var v_text := ScreenWords.w("screen.character.unlocked_verbs") + (", ".join(verbs) if not verbs.is_empty() else ScreenWords.w("screen.character.none_reach_initiate"))
-	if not in_valley:
-		_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
+## A realm (or a house, a guild) as it stands to him: his rank, how far it is to the next, and what the rank opens, where he lives.
+func _render_realm(sel_f: Dictionary, rep: Dictionary, session: Object, home := true) -> void:
+	_right_box.add_child(_make_small_label(_capital(String(sel_f["name"])), "TitleLabel"))
+	_right_box.add_child(_make_small_label(ScreenWords.w("sheet.page.rank.now", {"rank": String(sel_f["rank_label"]).to_lower()}), "", 1))
 
 	var next_r: Dictionary = sel_f.get("next_rank", {})
 	if not next_r.is_empty():
-		var req_line := ScreenWords.w("screen.character.next_rank_standing_trust_deeds", {"label": String(next_r["label"]), "min_standing": int(next_r["min_standing"]), "min_trust": int(next_r["min_trust"]), "min_deeds": int(next_r["min_deeds"])})
-		_right_box.add_child(_make_small_label(req_line, "SubtitleLabel", -2))
-	for p5_line: String in RankPrivileges.lines_for(_prog.faction_ledger if _prog != null else null, player_slot, String(sel_f["faction_id"])):
-		_right_box.add_child(_make_small_label(p5_line, "SubtitleLabel", -2))   # P5: what this rank opens in the valley
+		_head(ScreenWords.w("sheet.page.rank.next", {"rank": String(next_r["label"]).to_lower()}), _right_box)
+		for need: Array in [["good_name", "standing", "min_standing"], ["trust", "trust", "min_trust"], ["good_deeds", "positive_deeds", "min_deeds"]]:
+			var have := maxi(0, int(sel_f[need[1]]))
+			var want := int(next_r[need[2]])
+			if want <= 0:
+				continue
+			var row := _line(ScreenWords.w("sheet.page.rank." + String(need[0])), ScreenWords.w("sheet.page.rank.enough") if have >= want else ScreenWords.w("sheet.page.rank.of", {"have": have, "want": want}))
+			var bar := _make_progress_bar(float(mini(have, want)), float(want))
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(bar)
+			_right_box.add_child(row)
 
+	# What his rank opens: the highest first, five of them, the rest behind one line; then what a higher one would.
+	var rows: Array[Dictionary] = RankPrivileges.rows(rep, session)
+	if not home:
+		rows.clear()                         # (his rank counts where he lives)
+	var open := rows.filter(func(r: Dictionary) -> bool: return bool(r["open"]))
+	var shut := rows.filter(func(r: Dictionary) -> bool: return not bool(r["open"]))
+	shut.reverse()
+	if not open.is_empty():
+		_head(ScreenWords.w("sheet.page.rank.may"), _right_box)
+	for r: Dictionary in (open if _all_rights else open.slice(0, HeroPageModel.FIRST)):
+		_right_box.add_child(_make_small_label(String(r["label"]), "", 0))
+		_right_box.add_child(_make_small_label(_capital(String(r["effect"])) + ".", "SubtitleLabel"))
+	if _all_rights and not shut.is_empty():
+		_head(ScreenWords.w("sheet.page.rank.later"), _right_box)
+		for r: Dictionary in shut:
+			_right_box.add_child(_line(String(r["label"]), ScreenWords.w("sheet.page.rank.from", {"rank": RankPrivileges.rank_label(int(r["rank"])).to_lower()})))
+	if open.size() > HeroPageModel.FIRST or not shut.is_empty():
+		_right_box.add_child(_line(ScreenWords.w("sheet.page.fewer") if _all_rights else ScreenWords.w("sheet.page.rank.all"), "", func() -> void:
+			_all_rights = not _all_rights
+			_render_current_view()
+			_keep_keys("AllRights"), "AllRights"))
+
+
+## The button that asks for the next rank, and what the hall answers.
+func _render_ask(sel_f: Dictionary, in_valley: bool) -> void:
+	var verbs: Array = sel_f["unlocked_verbs"]
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 6)
 	_right_box.add_child(act_row)

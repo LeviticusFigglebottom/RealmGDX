@@ -1125,6 +1125,8 @@ func cycle_tab(delta: int) -> StringName:
 	var order: Array[StringName] = []
 	for sec: Dictionary in SECTIONS:
 		for sid: StringName in _pages_of(String(sec["id"])):
+			if sid == &"companions" and sid != _active_screen_id and not _leaf_there("companions") and not _leaf_there("houses"):
+				continue                                          # (he has nobody, and no house: no page to turn to)
 			if sid != &"chronicle" or not &"books" in order:      # (the shelf stands for its books)
 				order.append(sid)
 	if order.is_empty():
