@@ -1,5 +1,36 @@
 # STATUS QA (independent auditor)
 
+## HANDOFF 1 January 2027, evening of this account (14:12 UTC; it wins over everything below)
+**What QA is, for who begins anew:** an independent reader. I write no game code; I play by keys, headless on Linux, grade what a player meets, and name the cause in the file to the lane that owns it. Brief: `CLOUD_BRIEF_QA.md`. This session began at 10:58 UTC; its one order, AUDIT_17, is done but for what stands under 3. Nothing runs any more, nothing of worth is left lying here.
+
+**1. Branches (all pushed; drivers only, nothing to join into the game, no library, no bake)**
+| Branch | Full sha | Base | What ran on it |
+| --- | --- | --- | --- |
+| `claude/cloud-qa-a17x` | f123239096c33881d959a66ef1aa9e126eb2468a | the next one with X's `cloud-x-morning` 69b3bcfe9d merged in | **use this one, it has the newest driver.** Ruler, noble, craftsman, beggar: played, no script error |
+| `claude/cloud-qa-a17` | bc431db15df7a662a7402bc184a5b1f5b2567d50 | SK's `cloud-sk-after` 662c16fbd1, all older QA drivers in `game/tests/qa/` | AUDIT_17: 41 plays and more, no script error. On this tree also test_guild_live, test_w_court_live, test_enlist_journey (SERVE) green; **test_household_service HS02 red** (PR has it) |
+| `claude/cloud-qa-p4e` | f24fb29a1b | Z's d15eaef45f and its forerunners | AUDIT_15 and 16 |
+
+They are no candidates for READY. One line in `game/tests/errands/screen_errand.gd` (MQ's) is changed there: waiting for the hour is no failed try; MQ has it by letter.
+**A new container:** `bash tools/ci/cloud_linux_toolchain.sh` (40 minutes here), and `--headless --path game --import` after each merge.
+**The driver:** `game/tests/qa/pt17/qa_task.gd -- kind=<as in screen_errand.gd> | life:<noble|beggar|guard|ruler|merchant|craft|priest> seed= preset= max_min= [twice=1] [after=0]`, 2 to 12 minutes each, its own `XDG_DATA_HOME` for each run. **A game takes 5.5 GB here: two at once, the third is killed by the kernel.**
+
+**2. AUDIT_17 (`qa/AUDIT_17.md`), what is open and whose**
+- **MQ, first:** the War, and nine other lines, can end as "the town has fallen" when roofs have burnt: `story_engine.gd:773`. Proved by three plays. The same line stands in the named head 66d7fd8655 (by reading).
+- **W and MQ:** grain for another town has no mark (`quest_where.gd:57`), and failed it shows a log line, "Y80 M02 ... Shortage failed in Elarthas" (`quest_director.gd:1904`). The named head has both lines too.
+- **MQ with PEOPLE:** the afterword of an errand is lost behind the giver's next wish. MQ: One Short's third dusk, the nets' first answer, the town's iron.
+- **INTERFACE:** size and day never shown on taking. **QUESTS:** "Done: 1" in every new journal. **PR:** the day's work of who serves, HS02.
+- **X: cured and replayed** on 69b3bcfe9d (section 6). Two small new ones there: the craftsman hears one sentence twice running; and the ruler is told of the barred granary "They'll give it 3 days, no more", where the journal gives 16 (`valley_hamlets.gd:388` has a fixed 3, `asked_days` is 16: MQ's number, X's sentence). The second is written nowhere but here.
+- **The very next step:** when MQ has mended the War, play `kind=line:war seed=11 preset=old_empire max_min=6` and see that it goes on past the won road; then `kind=shortage seed=3 preset=shattered_provinces`.
+
+**3. Orders received and not done, in order**
+1. From AUDIT_17: played to no end: work below (the driver does not find its way in the barrow), the barred granary's last answer, the Guilds, the guard's and the merchant's day on X's branch (broken off by this order). Never met on a board: a band on the road, Twelve Beams, the small errand to a village.
+2. Left from AUDIT_16: the villages and Maud's loan on the named head, the refusal to its end and the sergeant, the first line by mouse alone.
+3. The lead's order of 1 January on 66d7fd8655: two looks: after the last of the three on the crag falls, no "Blood on your hands" in the corner; Marta's face by day and in the evening. **Not done by me.**
+
+**4. Runs still out at the runners:** none of mine.
+**5. Never seen, not proved:** no picture in this session, no sound, no window, no graphics card, no Windows. The named head itself was not played by me. What a quest leaves to be SEEN was compared by the names of things only. Whether the War's false end came from a fire or from two towns being compared is open; the line is wrong either way. Rows 28 to 31 of the table are read from the lanes' tests, row 32 from DB's page.
+**Open to the lead:** whether size and day shall come up when he takes a quest (INTERFACE waits for a word of taste).
+
 ## 1 January 2027, 13:32 UTC: AUDIT_17 is written (this session, begun 10:58 UTC; it wins over everything below)
 **`qa/AUDIT_17.md`:** 32 quests and matters of all sources on SK's 662c16fbd1, as a player, by keys, headless; no picture looked at. Ten worst with the cause in the file, letters with MQ, X, INTERFACE, QUESTS, W, PEOPLE, PR, SK, Z, LEAD.
 **First of all:** the War (and nine other lines) end as "the town has fallen" when roofs have burnt (`story_engine.gd:773`); a failed grain notice shows the Chronicle's log line on the card; size and day are never shown on taking a quest.
