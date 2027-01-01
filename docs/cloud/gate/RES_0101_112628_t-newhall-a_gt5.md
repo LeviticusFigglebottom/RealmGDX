@@ -1,4 +1,4 @@
-# Result 0101_112628_t-newhall-a_gt5 (partial, 12:13 UTC, by GT5; 2 of 3)
+# Result 0101_112628_t-newhall-a_gt5 (FINAL, 12:43 UTC, by GT5; 3 of 3)
 - taken by GT5, 2027-01-01 11:29 UTC
 - branch: claude/cloud-t-newhall @ 8fabf5d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_first_evening_keys | **red** (exit 1) | 469 | 5.6 | 0 | 1 |
 | test_first_ten_minutes_hall | **red** (exit 1) | 396 | 5.6 | 0 | 0 |
+| test_first_evening_old_room | PASS | 382 | 6.8 | 0 | 1 |
 
-Still to come: test_first_evening_old_room
+
 
 ### test_first_evening_keys: failing lines
 ```
