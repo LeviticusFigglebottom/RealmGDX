@@ -26,6 +26,7 @@ const DOC := "valley_family"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const TICK_S := 0.25
+const TASKS_S := 3.0                  # so often the journal is set right (ValleyOwnTasks)
 ## The first hour's name for each thing the key reaches here (ValleyFirstHour.may_meet: one new system at a time).
 const PACED_AS := {"table": "games", "stage": "stage", "stray": "pets", "pet": "pets"}
 
@@ -58,6 +59,7 @@ var _card_ref := ""
 var _card_slot := 0
 var _there: Dictionary = {}           # the country town's house whose table or barrel is open (ValleyTownHouse.here_of); {}: the Flagon's
 var _accum := 0.0
+var _tasks_in := 0.0
 var _day_seen := -1
 var _prompt_owned := false
 var _remembered: Dictionary = {}     # "gen:npc" -> true (one remembrance line per resident per generation)
@@ -394,6 +396,10 @@ func _physics_process(dt: float) -> void:
 			ValleyHousehold.of(host).days(slot, from, d)
 	_keep_spouse_home(slot)
 	_name_lineage(slot)
+	_tasks_in -= TICK_S
+	if _tasks_in <= 0.0:
+		_tasks_in = TASKS_S
+		ValleyOwnTasks.sync(self, slot)
 
 
 ## The day turned over (a night's rest, or the clock running): children come, pets grow hungry (the sim's own day

@@ -1687,7 +1687,7 @@ func _task_card_waits() -> bool:
 func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
 	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
 		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
-	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, String(entry.get("objective", "")) if kind in [&"begun", &"moved"] else "", kind)
+	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, "" if kind in [&"done", &"lost"] else String(entry.get("objective", "")), kind)
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")

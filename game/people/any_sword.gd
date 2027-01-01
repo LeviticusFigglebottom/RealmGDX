@@ -96,6 +96,7 @@ static func accept(session: Object, slot: int, qid: String) -> bool:
 		"clock": {"days_remaining": 30, "stage": "simmer"}}, int(session.get(&"chronicle").call(&"get_tick"))))
 	if ok:
 		ql.call(&"pin_quest", slot, qid)
+		ql.call(&"set_task", slot, qid, {"who": word("who", a), "scale": PlayerQuestLog.SCALE_REALM, "due": -1, "if_late": word("if_late", a)})
 	return ok
 
 
