@@ -6,6 +6,11 @@ taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, 
 
 **test_room_lens on eb8c436b: 22 of 24, 2 red (4 on 0a094f28).** His own eyes are nearly gone again: 3 % of the walk in the small house (35 % before), 1 change; 6 % and 2 changes on the upper floor (9 %, 4). RL1 and RL4 are green. Left is RL2 in the small house: in the middle of the picture in 191 and 198 of 1522 ticks, at the corner by the post, the end wall and the other corner, with the arm at 0.65 to 2.1 m; the same number as on 0ab33d31 (188 and 199).
 
+**test_room_lens_places on eb8c436b: 15 of 20, 5 red, and for the houses it is the best commit so far.** Nobody is cut in cottage, home and Flagon (RP1: 0 ticks in 1325, 1204 and 1906), and his own eyes are gone again where they had come in: home 0 % and 0 changes (42 % and 6 on 0a094f28), the Flagon 0 % (9 %), cottage 8 % (19 %), delve 1 % (6 %).
+Red:
+- RP4, in or behind a wall, for single ticks: cottage 5, home 14, the Flagon 1, delve 7 (3, 5, 1, 0 before).
+- RP1 in the delve: 80 of 9262 ticks, 0.86 % where 0.5 % is allowed; the first named with the hips at -1.04 and the arm on its way out ("0.95 of 4.00"). The delve's walk has another length in every run, so its shares compare badly (5 of 2642 before).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | eb8c436b | **FAIL** rc=5 | 365 | 5.3 | 0 |
