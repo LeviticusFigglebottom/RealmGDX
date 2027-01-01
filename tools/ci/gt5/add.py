@@ -21,8 +21,8 @@ for i,n in enumerate(names):
         src=subprocess.check_output(['git','-C',R,'show',c+':'+p[0]],text=True)[:6000]; fx=re.search(r'--fixed-fps \d+(?=[^\n]*'+re.escape(base)+r'\.gd)',src); fx=' '+fx[0] if fx else ''
         cmd=f'exec $G --headless{fx} --path game --script res://{p[0][5:]}'+(f' -- {args}' if args else ''); to=int(o.get('timeout',1500))
     labels.append(lab)
-    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.0),alone=base in o.get('alone','').split(','),drain=1)
-    if 'lines' in o: j['lines']=o['lines']; j['tool']=1
+    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.4 if re.search('_live|followups|greets|teachers|errand|first_half|matters|one_truth|own_past|hurt_on|bout|as_told|test_life_|test_w_|country|take_over|lord|killing|errands|inn|flagon|town_|play|journey|e2e|valley|walked|evening|day|mouse|text_fit|pointer|page|pad_|keys|goal|hamlet|talk|villages|p6b',base) else 3.9),alone=base in o.get('alone','').split(','),drain=1)
+    if 'lines' in o: j['lines']=o['lines']
     if 'env' in o: j['cmd']='export '+o['env']+'; '+j['cmd']
     if base=='op_lint': j['lines']='op_lint'; j['mem']=1
     json.dump(j,open(f"{B}/{'hold' if 'new' in o else 'q'}/{'3' if j['alone'] else o.get('prio','5')}_{int(time.time())}_{i:03d}_{req}__{lab[:80]}.json",'w'))
@@ -43,8 +43,8 @@ Still to come: {', '.join(labels)}
         subprocess.call('cd /home/user/hub && (flock 9; git checkout -q -f --detach origin/claude/cloud-hub) 9>/home/user/gt/hub.lock',shell=True); print('LOST the claim',req)
     sys.exit(rc)
 if 'extra' in o and labels:
-    p=f'{HUB}/RES_{req}.md'; s=open(p).read(); h=re.search(r'^# Result \S+ \((?:final|partial).*?(\d+) of (\d+)\)',s,re.M)
-    s=s.replace(h[0],h[0].replace('final','partial').replace(f'of {h[2]})',f'of {int(h[2])+len(labels)})'),1); t=', '.join(labels)
+    p=f'{HUB}/RES_{req}.md'; s=open(p).read(); h=re.search(r'^# Result \S+ \((?:final|FINAL|partial).*?(\d+) of (\d+)\)',s,re.M)
+    s=s.replace(h[0],h[0].replace("FINAL","partial").replace("final","partial").replace(f'of {h[2]})',f'of {int(h[2])+len(labels)})'),1); t=', '.join(labels)
     if 'Still to come: ' in s: s=s.replace('Still to come: ','Still to come: '+t+', ',1)
     else:
         L=s.split('\n'); k=max(i for i,l in enumerate(L) if l.startswith('|---'))

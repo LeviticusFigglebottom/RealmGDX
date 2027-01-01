@@ -34,3 +34,16 @@ What GT5 ran with on 23 December, as it stood. Paths are the cloud box's: `/home
 - `free.py` reads requests of 29 December on, and leaves out what its lane has withdrawn. A request that says `core` instead of suite names is not seen by it: read the inbox.
 - `clean.sh` keeps the comparison builds named in it.
 - Run `look.sh` as `bash look.sh SECONDS`.
+
+## State of 1 January 2027
+What is new since 30 December:
+- `seen_ny.py` in place of the hub's `seen.py`, which sorts pages named 0101_ as the oldest. `part.sh` uses it; `FORCE=1` runs a suite it calls SAME.
+- `clash.py REQ --dry` after every claim: who claimed a suite first keeps it. Do this at once; three times on 1 January another runner had been seconds faster.
+- `free.py 5`: what nobody has claimed. `look.sh SECONDS`: waits for a verdict or a new request, `woke.sh FILE` prints what it saw.
+- `hangguard2.sh`: ends a suite that is silent for eight minutes after a SCRIPT ERROR.
+- Memory: valley suites 5.4 GB, take_over, talk_menu, talk_scenes and n_family 6.5, the launcher 7; never a probe by hand beside two of them.
+- A probe is a copy `zz_*.gd` of the suite in the worktree with print lines, queued as a JSON with `lines` as the pattern to quote; remove it after.
+Traps:
+- Never wrap `part.sh` in `timeout`: claims stay half done in `hold/`.
+- The hub's clone collects thousands of packs: `git multi-pack-index write` under `hub.lock` when pushes get slow.
+- Read the WHOLE log of a red before writing a cause.

@@ -2,7 +2,7 @@
 """GT5 runner. Jobs are json files in gt/q, oldest name first. One verdict is pushed to the RES file as each job ends."""
 import os,sys,json,time,re,glob,subprocess,threading,signal,shutil,datetime
 B='/home/user/gt'; HUB='/home/user/hub'; W='/home/user/w'; CACHE='/home/user/.cache/realmgdx-cloud'
-G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=12.8; PREP=3.2
+G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=12.6; PREP=4.8
 lock=threading.Lock(); running={}; prepping=set(); bad=set(); reslock=threading.Lock()
 now=lambda f='%H:%M':datetime.datetime.utcnow().strftime(f)
 def ev(s):
@@ -27,7 +27,7 @@ def prep(c):
 def tree(pid):
     out=subprocess.run(['ps','-eo','pid=,pgid=,rss='],capture_output=True,text=True).stdout
     return sum(int(l.split()[2]) for l in out.splitlines() if l.split()[1]==str(pid))/1048576
-BADL=re.compile(r'(^|\W)(FAIL|FAILED|not ok)\b|SCRIPT ERROR|Parse Error',re.M)
+BADL=re.compile(r'^\s+x |(^|\W)(FAIL|FAILED|not ok)\b|SCRIPT ERROR|Parse Error',re.M)
 def run(j,path):
     d=wt(j['commit']); xdg=subprocess.check_output(['mktemp','-d',B+'/data/XXXXXX'],text=True).strip()
     log=f"{B}/logs/{j['req']}__{j['name'][:80]}.log"; j['log']=log
@@ -73,7 +73,7 @@ def report(j,txt):
             left=[x for x in m[1].split(', ') if x!=j['name']]
             s=s.replace(m[0],'Still to come: '+', '.join(left) if left else '')
         h=re.search(r'^# Result \S+ \(.*?(\d+) of (\d+)\)',s,re.M)
-        s=s.replace(h[0],f"# Result {j['req']} ({'partial' if left else 'final'}, {now()} UTC, by GT5; {int(h[1])+1} of {h[2]})",1)
+        s=s.replace(h[0],f"# Result {j['req']} ({'partial' if left else 'FINAL'}, {now()} UTC, by GT5; {int(h[1])+1} of {h[2]})",1)
         add=''
         if j.get('lines'):
             ls=[l for l in txt.splitlines() if re.search(j['lines'],l)]
@@ -99,7 +99,7 @@ def bots(j,txt):
         s=re.sub(r'BOT_ROW lines \d+',f'BOT_ROW lines {n}',s,1)
         left=[json.load(open(x))['name'] for x in glob.glob(B+'/q/*.json') if j['req'] in open(x).read()]; left=[x for x in left if x!=j['name']]
         ended=len(re.findall(r'(?m)^\| (?!part )\w',s))
-        s=re.sub(r'^(# Result \S+) \(.*?\)',lambda m:f"{m[1]} ({'part' if left else 'final'}, {now()} UTC, by GT5; {ended} parts ended"+(f", {len(left)} to come" if left else '')+")",s,1)
+        s=re.sub(r'^(# Result \S+) \(.*?\)',lambda m:f"{m[1]} ({'part' if left else 'FINAL'}, {now()} UTC, by GT5; {ended} parts ended"+(f", {len(left)} to come" if left else '')+")",s,1)
         if j['se']: s=re.sub(r'SCRIPT ERROR (\d+)',lambda m:f"SCRIPT ERROR {int(m[1])+j['se']}",s,1)
         open(p,'w').write(s); fs=[g+'.md']+([g+'_rows.md'] if rows else []); push(f"GT5: {j['name']} of {j['req']}",*fs)
 def heart():

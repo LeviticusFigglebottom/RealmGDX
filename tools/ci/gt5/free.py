@@ -15,7 +15,7 @@ def rank(n,b):
     return 5
 out=[]
 for f in fs:
-    m=re.search(r'/REQ_(1229_.*|123\d_.*)\.md$',f)
+    m=re.search(r'/REQ_(1231_.*|01\d\d_\d{6}_.*)\.md$',f)
     if not m or m[1] in struck: continue
     n=m[1]; s=g('show',f'{H}:{f}'); b=(re.search(r'branch: (\S+)',s) or [0,'?'])[1]; r=rank(n,b)
     if r>mx: continue
