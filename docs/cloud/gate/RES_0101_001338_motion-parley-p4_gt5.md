@@ -1,4 +1,4 @@
-# Result 0101_001338_motion-parley-p4_gt5 (partial, 01:02 UTC, by GT5; 2 of 2)
+# Result 0101_001338_motion-parley-p4_gt5 (partial, 01:41 UTC, by GT5; 3 of 2)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/cloud-z-p4 @ 55760a88; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|
 | test_n_fights_e2e_part_crag | PASS | 282 | 4.7 | 0 | 1 |
 | test_n_fights_e2e_part_crag_seed_15 | PASS | 273 | 5.2 | 0 | 1 |
+| test_n_fights_e2e_careful_then_crag_seed_15 | **red** (exit 1) | 972 | 5.2 | 0 | 1 |
 
 Still to come: test_n_fights_e2e_part_careful
 
@@ -24,6 +25,36 @@ Still to come: test_n_fights_e2e_part_careful
   [PASS] CAMP :: planted: without the fight's rule its words ("Creep up on the outlaws' camp") stand there
   [PASS] CAMP :: and E opens no card -- card ''
   [PASS] CAMP :: they strike at him -- hp 53 -> 53, 3 roused, nearest 1.7 m
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15: 21 lines
+```
+< var seed_two := SEED                              # the seed whose road held two toll-takers
+> var seed_two := 15                              # the seed whose road held two toll-takers
+< 	if only == "crag" or only == "careful":
+> 	if only != "":
+    TOAST [687.2] Travellers flee down the road to Belorgard: toll-takers with drawn blades.
+    toll-takers wait at (-409, -44) on road_16 (688 s)
+  [PASS] CAREFUL :: walking the road, two toll-takers wait ahead (seed 15) -- highwaymen
+  [PASS] CAREFUL :: E and "Fight them" put the two toll-takers on the road as fighters -- ["wild_0_8_0", "wild_0_8_1"]
+  [PASS] CAREFUL :: a careful player wins the fight against two toll-takers and stays on his feet -- 0 left, down false, hp 100
+  [PASS] LAWFUL :: no watchman is sent after the traveller the toll-takers set upon -- goal {  }, 3 deeds of self-defence, charges []
+  [FAIL] PARLEY :: on the path up the camp's men see him (they come) -- 0 roused
+    at the lookout: HUD '[@interact] Parley with Jory of Belaeias' -> card 'Jory of Belaeias' (chief Jory of Belaeias), 0 roused, nearest 25.4 m
+  [PASS] PARLEY :: at the lookout E opens the chief's card -- HUD '[@interact] Parley with Jory of Belaeias' card 'Jory of Belaeias'
+  [PASS] PARLEY :: twelve seconds with the chief's card open: nobody strikes him (no blow begun at him, no health lost) -- card 'Jory of Belaeias' hp 100 -> 100, blows begun at him 0
+  [PASS] PARLEY :: while their chief parleys the camp's men keep away (none within 8 m) -- nearest 24.1 m
+  [PASS] PARLEY :: card closed, ten seconds at the lookout: the camp keeps to its camp (none within 8 m, no blow) -- nearest 24.6 m, 0 roused, hp 100 -> 100
+  [PASS] CAMP :: the camp's card stands at its fire (within 4 m) with its men about (within 15 m) -- card (-38, 166), fire (-38, 166), 3 men within 15 m
+  [PASS] CAMP :: they saw him come: at their fire, in the fight, the HUD does not offer the camp -- HUD '', 3 roused, nearest 1.3 m
+  [PASS] CAMP :: planted: without the fight's rule its words ("Creep up on the outlaws' camp") stand there
+  [PASS] CAMP :: and E opens no card -- card ''
+  [PASS] CAMP :: they strike at him -- hp 84 -> 73, 3 roused, nearest 1.0 m
+```
+
+### test_n_fights_e2e_careful_then_crag_seed_15: failing lines
+```
+  [FAIL] PARLEY :: on the path up the camp's men see him (they come) -- 0 roused
 ```
 
 ## Notes
