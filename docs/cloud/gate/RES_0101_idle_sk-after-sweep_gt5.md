@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:19 UTC, by GT5; 18 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:20 UTC, by GT5; 19 of 61)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -22,8 +22,9 @@
 | test_settlement_reasons | PASS | 290 | 5.3 | 0 | 1 |
 | test_siege_fortifications_integrated | PASS | 101 | 3.7 | 0 | 0 |
 | test_siege_newcomer | **red** (exit 1) | 347 | 5.3 | 0 | 1 |
+| test_signal_relay_integrated | PASS | 78 | 3.7 | 0 | 0 |
 
-Still to come: test_save_memory_again, test_siege_journey, test_signal_relay_integrated, test_sk_balance, test_sk_magic_rain, test_sk_old_rites, test_sk_wits_keys, test_soundscape_integrated, test_stables_falconry_integrated, test_stall_day, test_stall_manned, test_stalls_open, test_start_gear, test_stealth_gather_integrated, test_stone_bridges_integrated, test_stop_and_ask_once, test_story_den, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_fronts, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_save_memory_again, test_siege_journey, test_sk_balance, test_sk_magic_rain, test_sk_old_rites, test_sk_wits_keys, test_soundscape_integrated, test_stables_falconry_integrated, test_stall_day, test_stall_manned, test_stalls_open, test_start_gear, test_stealth_gather_integrated, test_stone_bridges_integrated, test_stop_and_ask_once, test_story_den, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_fronts, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
