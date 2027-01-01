@@ -228,6 +228,18 @@ def _lich_clips(k):
     rise = dict(high, R=(-8.5, 24.0, 10.0), L=(5.0, 24.0, 12.0), pose=mix({q: v for q, v in high["pose"].items() if not q.startswith("fist")}, loose_, {"head": [6, 0, 0], "jaw": [10, 0, 0]}))
     point = dict(rise, R=(-3.5, 33.0, 23.0), pose=mix({q: v for q, v in rise["pose"].items() if not q.startswith("fist")}, fist("r", .1), {"body": [6, 8, 0], "head": [-6, 0, 0]}))
     P.once("signature", [dict(read, t=0), dict(read, t=.10, pose=mix({q: v for q, v in read["pose"].items() if q != "page0"}, {"page0": [0, -74, 0]})), dict(read, t=.24, pose=mix({q: v for q, v in read["pose"].items() if q != "page0"}, {"page0": [0, -74, 0], "neck": [-14, 0, 0], "head": [-24, 0, 0]})), dict(rise, t=.50), dict(point, t=.68), dict(point, t=.84), dict(stand, t=1)], 3.8)
+    # it writes on the air: the book held up open beside it, one long finger high, a stroke down, across, and round; it may stand so with the
+    # hand up as long as the hall wants, and then the hand comes down through what it wrote
+    one = fist("r", .1)
+    w0 = {"pose": mix({"body": [0, 4, 0, 0, .2 * u, -.4 * u], "spine": [-2, 2, 0], "chest": [-2, 6, 3], "neck": [0, 0, 0], "head": [-2, -6, 0], "jaw": [6, 0, 0]}, one, lies), "feet": {"leg_l": [.5, 0, 1.0], "leg_r": [-.5, 0, -2.2]}, "R": (-5.0, 46.0, 19.0), "L": (11.0, 25.0, 9.0), "palm_up": flat}
+    at_ = lambda x, y, z=17.0, j=0, h=0, **q: dict(w0, R=(x, y, z), pose=mix(w0["pose"], {"head": [j * .4 - 4, h, 0], "jaw": [j, 0, 0]}), **q)      # noqa: E731
+    up_ = at_(-4.0, 48.5, 17.0, 12)
+    P.once("write", [dict(stand, t=0), dict(w0, t=.22), dict(at_(-5.0, 30.0, 22.0, 4, 2), t=.36), dict(at_(3.0, 38.0, 21.0, 8, -6), t=.48), dict(at_(-13.0, 39.0, 18.0, 4, 8), t=.60), dict(at_(-4.0, 29.0, 22.0, 8, 2), t=.72), dict(at_(4.0, 33.0, 21.0, 4, -6), t=.82), dict(up_, t=1)], 1.2)
+    k.extra["still"] = {"write": 1}
+    press = dict(w0, pose=mix({q: v for q, v in w0["pose"].items() if not q.startswith("fist")}, open_, {"body": [14, 4, 0, 0, -2.6 * u, 1.6 * u], "spine": [10, 0, 0], "chest": [14, 0, 0], "head": [-16, 6, 0], "jaw": [22, 0, 0]}), R=(-4.0, 20.0, 24.0), feet={"leg_l": [.5, 0, 3.0], "leg_r": [-.5, 0, -2.2]})
+    P.once("write_end", [dict(up_, t=0), dict(press, t=.40), dict(press, t=.66), dict(stand, t=1)], .6)
+    # somebody is there: the finger stays on the line, and only the face comes up
+    P.once("notice", [dict(stand, t=0), dict(stand, t=.30, pose=mix(stand["pose"], {"neck": [-10, 0, 0], "head": [-16, 8, 8], "jaw": [8, 0, 0]}), R=(-3.0, 21.0, 16.0)), dict(stand, t=.72, pose=mix(stand["pose"], {"neck": [-12, 0, 0], "chest": [-4, 0, 0], "head": [-16, -8, -8], "jaw": [4, 0, 0]}), R=(-3.0, 21.0, 16.0)), dict(stand, t=1)], 1.6)
     hung(k, "sway", "sway1")
     k.once("dead", [(0, k.clips["stand"]["pose"], gf), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
     k.reach_bad = P.bad

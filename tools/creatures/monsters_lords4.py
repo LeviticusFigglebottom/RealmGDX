@@ -525,7 +525,16 @@ def _oracle_clips(k):
     a2 = dict(sit, pose=mix({q: v for q, v in sit["pose"].items() if not q.startswith("lid")}, {b: v for b, v in seers((1, 1, 1)).items() if b.startswith("lid")}))
     P.once("signature", [dict(sit, t=0), dict(a1, t=.14), dict(a2, t=.26), dict(a2, t=.36), dict(high, t=.60, R=(-9.0, 26.0, 6.0), blade=stand["blade"]), dict(high, t=.78, R=(-9.0, 26.0, 6.0), blade=stand["blade"]), end], 3.6)
     P.once("notice", [s0, dict(calm, t=.4, pose=mix({q: v for q, v in calm["pose"].items() if not q.startswith("lid")}, {b: v for b, v in seers().items() if b.startswith("lid")})), end], 1.2)
-    for n in ("rear", "strike", "rear2", "feint", "gaze", "reel", "signature"):
+    # she looks into the water: folded down over her own coils, both hands at its edge, the blade laid flat beside her, the hood let down over
+    # it like a tent, and all six eyes on what is under there. And up out of it, and the eyes on him
+    bent = down({"pose": mix({"body": [38, 0, 0, 0, -9.0 * u, 3.0 * u], "spine": [24, 0, 0], "chest": [24, 0, 0], "head": [16, 0, 0]}, coil, hood(20), seers((.7, 1, .7), ((0, -1.2), (0, -1.2), (0, -1.2)))), "R": (-9.0, 3.2, 20.0), "L": (8.0, 3.0, 21.0), "blade": ((-.55, .02, .83), (0, -1, 0)), "palm": ((-.3, 0, .95), (0, -1, 0))})
+    q, _ = P.held(bent)
+    k.loop("bends", q, [{"bone": "chest", "ch": "rx", "amp": 1.2}, {"bone": "head", "ch": "ry", "amp": 9, "at": .1}, {"bone": "head", "ch": "rz", "amp": 4, "at": .35}, {"bone": "hood_l", "ch": "ry", "amp": 4, "at": .4}, {"bone": "hood_r", "ch": "ry", "amp": -4, "at": .4}, {"bone": "tail7", "ch": "ry", "amp": 8, "at": .2}], 6.0)
+    b0 = dict(bent, pose=dict(bent["pose"]))
+    lifts = dict(bent, pose=mix({q: v for q, v in bent["pose"].items() if not q.startswith(("lid", "look", "hood"))}, seers((1.12, 1.12, 1.12), here_), hood(30), {"head": [-44, 0, 0]}))
+    stares = dict(see, R=(-9.5, 20.0, 5.0), L=(9.0, 15.0, 7.0), blade=stand["blade"])
+    P.once("rises", [dict(b0, t=0), dict(lifts, t=.20), dict(lifts, t=.34), dict(stares, t=.60), dict(stares, t=.84), end], 1.9)
+    for n in ("rear", "strike", "rear2", "feint", "gaze", "reel", "signature", "notice", "rises"):
         rows = k.clips[n]["keys"]
         out = [rows[0]]
         for a, b in zip(rows, rows[1:]):
@@ -535,7 +544,6 @@ def _oracle_clips(k):
                 out.append(dict(between(a, b, e), t=r(a["t"] + (b["t"] - a["t"]) * q, 4)))
             out.append(b)
         k.clips[n]["keys"] = out
-    k.clips.pop("notice")                                              # sixteen are the most: the signature serves for it
     k.once("dead", [(0, k.clips["stand"]["pose"]), (1, {"body": [84, 0, 0, 0, -12, 0]})], 1.0)
     k.reach_bad = P.bad
 

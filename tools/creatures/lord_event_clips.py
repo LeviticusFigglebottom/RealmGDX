@@ -54,6 +54,7 @@ class Holder(Poser):
         return out
 
 
+THROW, THROW_S = .6, 1.5                                              # it leaves the hand .9 s after he begins
 DRUM = 34.0                                                           # voxels from the hand to its far end
 
 
@@ -142,6 +143,15 @@ def troll(k, stand, high, lord_osc):
     past = {"pose": {"body": [12, -38, 0, 0, -4.2 * u, 1.0 * u], "spine": [6, -12, 0], "chest": [8, -26, 0], "head": [-20, 56, 0], "jaw": [16, 0, 0]}, "feet": wide["feet"], "R": (-20.0, 14.0, -12.0), "L": (-9.0, 15.0, 25.0), "D": ((-.9, .04, .42), (0, 1, 0))}
     P.once("rear2_c", [dict(carry, t=0), dict(wide, t=.6), dict(wide, t=.82), dict(wide, t=1, pose=mix(wide["pose"], {"body": [2, 5, 0, 0, -.6 * u, 0]}))], 1.1)
     P.once("strike2_c", [dict(wide, t=0, pose=mix(wide["pose"], {"body": [2, 5, 0, 0, -.6 * u, 0]})), dict(ahead, t=LAND), dict(past, t=.78), dict(carry, t=1)], .58)
+    # he throws it: turned side-on, the shaft laid level across behind his head, the stone arm under its far end. No blow stands so, and no shield
+    # stops it. It leaves his hand at THROW of the clip; from there on he is drawn without it (the coats), so the hand may open
+    side = {"pose": {"body": [-6, 44, -4, 0, -3.4 * u, -2.0 * u], "spine": [-4, 10, 0], "chest": [-12, 22, -6], "head": [8, -74, 4], "jaw": [26, 0, 0]}, "feet": {"leg_l": [2.0, 0, -6.4], "leg_r": [-1.4, 0, 5.4]}, "R": (-17.0, 46.0, -6.0), "L": (17.0, 46.0, -9.0), "D": ((-1, .16, .05), (0, .1, 1))}
+    side1 = dict(side, pose=mix(side["pose"], {"body": [-4, 5, 0, 0, -.8 * u, -1.0 * u], "chest": [-4, 4, 0]}), D=((-1, .10, -.10), (0, .1, 1)))
+    hurl = {"pose": {"body": [14, -18, 4, 0, -3.6 * u, 2.6 * u], "spine": [8, -6, 0], "chest": [14, -18, 4], "head": [-22, 30, -4], "jaw": [36, 0, 0]}, "feet": {"leg_l": [1.8, 0, 5.4], "leg_r": [-1.4, 0, -2.6]}, "R": (-20.0, 26.0, -2.0), "L": (9.0, 44.0, 25.0), "D": ((-.72, .22, .66), (.6, 0, .7))}
+    after = dict(hurl, pose=mix(hurl["pose"], {"body": [10, -14, 0, 0, -1.4 * u, .6 * u], "chest": [10, -14, 0], "head": [-8, 20, 0], "jaw": [-14, 0, 0]}), R=(-20.0, 14.0, 4.0), L=(-4.0, 17.0, 28.0), D=((-.6, -.5, .6), (0, .5, .5)))
+    P.once("throw_c", [dict(carry, t=0), dict(side, t=.24), dict(side, t=.44), dict(side1, t=.52), dict(hurl, t=THROW), dict(after, t=.76), dict(stand, t=1, D=((0, 1, 0), (0, 0, 1)))], THROW_S)
+    k.extra["throws"] = {"clip": "throw_c", "at": THROW, "bone": "drum"}
+    k.clips.pop("idle", None)                                         # 31 is all a body may have, and nobody sees him idle: he is a pillar, or asleep, or awake
     P.once("hurt_c", [dict(carry, t=0), dict(carry, t=.35, pose=mix(carry["pose"], {"body": [-5, 6, 4, 0, -.4 * u, -1.0 * u], "chest": [-8, 6, 5], "head": [-10, -14, 8], "jaw": [24, 0, 0]})), dict(carry, t=1)], .36)
     lean = {"pose": {"body": [16, 4, 4, 0, -5.6 * u, .2 * u], "spine": [8, 0, 0], "chest": [16, 4, 4], "head": [18, -6, 6], "jaw": [22, 0, 0]}, "feet": {"leg_l": [2.0, 0, 5.0], "leg_r": [-1.6, 0, -5.0]}, "R": (-13.0, .8, 17.0), "L": (17.0, 18.0, 17.0), "D": ((.35, .10, -.93), (0, 1, 0))}
     P.once("reel_c", [dict(carry, t=0), dict(carry, t=.14, pose=mix(carry["pose"], {"body": [-14, 6, 6, 0, 0, -2 * u], "chest": [-12, 6, 6], "head": [-10, -8, 8], "jaw": [28, 0, 0]})), dict(lean, t=.38), dict(lean, t=.58, pose=mix(lean["pose"], {"chest": [4, 0, 0], "head": [8, 0, 0]})), dict(lean, t=.76), dict(carry, t=1)], 2.0)
