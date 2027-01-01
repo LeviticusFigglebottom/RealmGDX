@@ -9,7 +9,7 @@
 | test_n_rv_words_e2e | **red** (exit 1) | 392 | 5.1 | 0 | 0 |
 | test_n_waking_e2e | **red** (exit 1) | 425 | 4.9 | 0 | 0 |
 
-Still to come: test_n_waking_e2e_on_eb1142ca, test_n_rv_words_e2e_on_eb1142ca, test_n_time_e2e_on_eb1142ca, test_n_waking_e2e_as_before, test_n_rv_words_e2e_as_before, test_n_time_e2e_as_before
+Still to come: test_n_waking_e2e_on_eb1142ca, test_n_rv_words_e2e_on_eb1142ca, test_n_time_e2e_on_eb1142ca, test_n_time_e2e_as_before
 
 ### test_n_time_e2e: failing lines
 ```
@@ -36,3 +36,4 @@ Still to come: test_n_waking_e2e_on_eb1142ca, test_n_rv_words_e2e_on_eb1142ca, t
 ## Notes
 - test_n_evening_e2e, test_sit_in_inns, test_n_tavern_e2e, test_n_family_e2e: GT6 claimed them first.
 - **test_n_time_e2e, 7 of 13 red, by the new hall and by the test's own path:** its to_flagon() (line 179) walks to the door and presses E there; with the hall the room is asked for at the bar, so there is no card, and TM03 to TM07, TM11 and TM12 follow. Its one row that uses the shared helper LJ.stand_for_rest (TM08) is green. Two more runs are coming: with REALM_TEST_AS_BEFORE=1, and a copy whose to_flagon() goes by LJ.stand_for_rest when the hall is there. test_n_weave_e2e is green.
+- test_n_rv_words_e2e (22 of 23, NIGHT: 0 minutes slept) and test_n_waking_e2e (68 of 69, WK11) both go to the bar by LJ.stand_for_rest and still get no bed: that is the fault eb1142ca mends. The three red suites run on eb1142ca now; that answers more than the old beginning would for these two, so their runs as before are left out.
