@@ -405,12 +405,14 @@ func offer(give: Array[int], take: Array[ItemModel], beside := 0) -> Dictionary:
 	var net := got - cost
 	var out := maxi(0, net - own - curio)
 	var purse := session.purse.reconcile(slot)
+	var short := ""
 	if no == "" and purse + net + beside < 0:
 		no = "You are %s short." % VoiceWords.money(-(purse + net + beside))
 	# (as over the counter one by one: the first thing of a day he takes whatever it costs)
 	if no == "" and out > 0 and paid_today() + out > day_purse() and (paid_today() > 0 or loose > 1):
 		no = "I can lay out %s more today. Take something of mine for the rest." % VoiceWords.money(left_today()) if left_today() > 0 else "I have laid out all I can today. Take something of mine for it."
-	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": net, "out_cp": out, "error": no}
+		short = "things"
+	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": net, "out_cp": out, "error": no, "short": short}
 
 
 ## Hands over both piles and what coin is left between them, all of it or nothing.

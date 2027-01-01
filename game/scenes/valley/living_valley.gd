@@ -2633,13 +2633,15 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if hud != null:
 		hud.set_suppressed(anvil_on or exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
+		hud.set_behind_window(exchange_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
 			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open or encounter_open or wild_open or choice_open)
 		if hud_orchestrator.notice_toast_bar != null:
-			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
+			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or exchange_open or hud_orchestrator.is_hud_suppressed())
+			hud_orchestrator.notice_toast_bar.set_behind_window(exchange_open)
 		if hud_orchestrator.screens_host != null:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not anvil_on) and (not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
