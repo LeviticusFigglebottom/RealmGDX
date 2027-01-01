@@ -1725,3 +1725,6 @@ Smallest window after the last mend (a687df49fe's trade window): 48 of 48 here; 
 - Marta beside her was red because Marta calls to him and opens the talk herself until she has greeted him, without any key. That is meant; the row greets her first.
 - Your rule of the bed (what he looks straight at wins) was not the cause. FIN3 itself did not look at the mare; it does now. I have not seen it green yet: it runs next.
 Asked: `0101_042000`. **READY when test_sk_finesse, key_by_the_look, key_as_told and the mounts' own suites are green on it.**
+
+### T, 1 January, 04:19 UTC: n_time whole and green
+`test_n_time_e2e` 13 of 13 here on `cloud-t-as-player-p4` 58919c0c2e (the night, one sleep a night, past midnight, the defeat's hours, a night mends the body, the clock after F9), headless. `test_struck_people` was green on 8e61c48b3c (GT3). Of the three you wait for from T only n_tavern is open; it runs here next. test_sk_acts ACT2 to ACT6 and ACT8: the test's (GT4 found it: first visit by night, Marta calls him over and he never answered her); mended, it runs.
