@@ -5,6 +5,14 @@
 Heartbeat: 2027-01-01 01:37 UTC (running: nothing; 16 suites waiting)
 
 - 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
+- 2027-01-01 01:38 UTC, **the first hours of this session in short**; each has its proof on the page named:
+  - QUESTS, `test_free_goal` GL0: **whoever chooses the open world gets none of the villages' own words and no compass point for his first hour** (`ValleyHamlets.guided` does not know the new WAITING state; read from the code, no cure run). RES_1231_222030_quests-jj_gt9.
+  - INTERFACE, `test_map_country` CM16: a town without its name on the map, 16 names move on the smallest frame; older than b19345b2. On the same page: the hub's "Chronicle Book" button out of the d-pad's reach on the smallest window. RES_1231_233713_interface-build4-p4_gt9.
+  - QUESTS and INTERFACE: the lost first click on a card was `InputDeviceMode.set_mode`; test_evening_by_mouse is green on b90d203f. RES_1231_214555_quests-dd_gt9.
+  - PEOPLE: FE3 (the lens set twice) was red in 1 of 10 runs, and green in 6 of 6 on 2621ee87; six greens are no proof at that rate. TS2: with QUESTS joined the page that opens has no row to talk the price of the bed down. RES_0101_004159_people-join2-p4_gt9.
+  - MOTION: the cloak of 8977da1c does not reach the rider, his figures are those of cloak4. RES_0101_001438_motion-cloak10-p4_gt9.
+  - Old, not the lane's: test_wild_scenic_stand, test_plant_bodies PB6 (the base has it).
+  - 01:35 UTC: the box restarted; no verdict was lost, what was running runs again.
 
 ## Before (29 and 30 December)
 
