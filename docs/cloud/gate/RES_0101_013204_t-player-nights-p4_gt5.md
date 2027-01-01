@@ -1,4 +1,4 @@
-# Result 0101_013204_t-player-nights-p4_gt5 (partial, 02:29 UTC, by GT5; 4 of 8)
+# Result 0101_013204_t-player-nights-p4_gt5 (FINAL, 02:33 UTC, by GT5; 5 of 8)
 - taken by GT5, 2027-01-01 02:05 UTC
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_n_time_e2e | **red** (exit 1) | 274 | 5.1 | 0 | 0 |
 | test_n_rv_words_e2e | **red** (exit 1) | 392 | 5.1 | 0 | 0 |
 | test_n_waking_e2e | **red** (exit 1) | 425 | 4.9 | 0 | 0 |
+| test_n_time_e2e_as_before | PASS | 331 | 5.0 | 0 | 1 |
 
-Still to come: test_n_time_e2e_on_eb1142ca, test_n_time_e2e_as_before
+
 
 ### test_n_time_e2e: failing lines
 ```
