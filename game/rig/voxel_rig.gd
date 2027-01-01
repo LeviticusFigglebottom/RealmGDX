@@ -632,6 +632,8 @@ func _hands_step() -> void:
 		main = null                      # put away (_stow_step)
 	if off != null and off.has_meta(&"in_hand"):
 		off = null
+	if main != null and main.has_meta(&"let_go"):
+		main = null                      # fallen from it (EncounterActor)
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null

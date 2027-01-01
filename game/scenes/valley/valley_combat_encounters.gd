@@ -2379,16 +2379,27 @@ func tick_encounters(
 				continue
 			if arec.has("spell"):
 				FoeCaster.step_bolt(self, arec, proj, safe_dt, space, rows)   # cloud SK magic: a foe's spell
+			elif proj.is_flying() and proj.is_spent():
+				proj.step_ballistic(safe_dt, space)
 			elif proj.is_flying():
+				_let_by(arec, proj, rows)
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
 				for row: Dictionary in rows:
 					if bool(row["down"]) or ppos.distance_to((row["pos"] as Vector3) + Vector3(0.0, 1.10, 0.0)) > 0.72:
 						continue
-					if not bool(row["untouchable"]) and not bool(row.get("held", false)):
-						_arrow_strikes(arec, proj, row, ppos)
-					proj.lodge_at(ppos, Vector3.UP, null, "wood", false)
+					var who := row["actor"] as RigActor
+					if who == null or (arec.get("by", {}) as Dictionary).has(who.get_instance_id()):
+						continue                            # it has gone past him already
+					var took := _arrow_strikes(arec, proj, row, ppos)
+					if took == &"dodged":
+						_goes_by(arec, proj, who)
+						continue
+					proj.met(who, took)
+					arec["rests"] = true
 					break
+			if proj.is_lodged() and not arec.has("spell"):
+				_arrow_rests(arec, proj)
 			keep_arrows.append(arec)
 		_enemy_arrows = keep_arrows
 
@@ -2413,10 +2424,10 @@ func tick_encounters(
 
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
-func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> void:
+func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> StringName:
 	var target := row["actor"] as RigActor
 	if target == null or not is_instance_valid(target):
-		return
+		return &"dodged"
 	var src: Dictionary = _targets_by_id.get(String(arec.get("attacker_id", "bandit_marksman")), {}) as Dictionary
 	var from: Vector3 = src.get("pos", at - Vector3(0.0, 0.0, 1.0)) as Vector3
 	var push := Vector3(target.global_position.x - from.x, 0.0, target.global_position.z - from.z)
@@ -2436,6 +2447,56 @@ func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictiona
 	info.result = result
 	info.hp_lost = maxf(0.0, hp_before - target.hp)
 	_report_blow(info, src, "enemy_arrow")
+	return result
+
+
+## Whom an arrow does not touch (who is getting up, who is held, who rolls) it flies past, and lands behind him.
+func _let_by(arec: Dictionary, proj: RangedArrowProjectile, rows: Array) -> void:
+	var at := proj.global_position if proj.is_inside_tree() else proj.position
+	for row: Dictionary in rows:
+		var who := row["actor"] as RigActor
+		if who == null or not is_instance_valid(who) or at.distance_squared_to(row["pos"] as Vector3) > 36.0:
+			continue
+		if bool(row["untouchable"]) or bool(row.get("held", false)):
+			_goes_by(arec, proj, who)
+
+
+func _goes_by(arec: Dictionary, proj: RangedArrowProjectile, who: RigActor) -> void:
+	var by: Dictionary = arec.get_or_add("by", {})
+	if by.has(who.get_instance_id()):
+		return
+	by[who.get_instance_id()] = true
+	proj.fly_on(who._hurt_rids)
+
+
+## It has stopped by itself, at a body or a wall. At a body it stands in that body's part and goes with it; nothing of
+## a foe's arrow hangs where somebody was.
+func _arrow_rests(arec: Dictionary, proj: RangedArrowProjectile) -> void:
+	if arec.has("rests"):
+		return
+	arec["rests"] = true
+	var col: Variant = proj.last_hit_info.get("collider", null)
+	if typeof(col) != TYPE_OBJECT or not is_instance_valid(col):
+		return
+	var who: RigActor = null
+	if col is Hurtbox:
+		who = (col as Hurtbox).actor as RigActor
+	elif col is Node and (col as Node).has_meta(&"combat_target_id"):
+		var t: Dictionary = _targets_by_id.get(String((col as Node).get_meta(&"combat_target_id")), {}) as Dictionary
+		var body: Variant = t.get("actor", null)
+		who = body as RigActor if is_instance_valid(body) else null
+		if who == null:
+			if String(t.get("kind", "")) in ["wolf", "stag"]:
+				proj.glance(proj.last_hit_info["dir"] as Vector3)
+			return                              # a post, a dummy: it stands in that
+	if who == null:
+		return
+	if who.fsm.invulnerable() and not who.is_down():
+		arec.erase("rests")
+		_goes_by(arec, proj, who)
+		return
+	proj.velocity = (proj.last_hit_info["dir"] as Vector3) * float(proj.last_hit_info["speed_mps"])
+	proj.met(who, &"blocked" if who.fsm.state == ActionFSM.State.BLOCK and not who.arm_shield().is_empty() else &"hit")
 
 
 ## A fallen fighter topples, lies a moment, and is taken off the field.
@@ -4026,6 +4087,10 @@ func pickup_loot_drop(drop_id: String, _loadout: WeaponLoadoutController = null,
 	var ln: Node3D = d.get("node", null) as Node3D
 	if ln != null and is_instance_valid(ln):
 		ln.visible = false
+	var of: Dictionary = _targets_by_id.get(String(d.get("source_id", "")), {}) as Dictionary
+	var body: Variant = of.get("actor", null)
+	if is_instance_valid(body) and body is EncounterActor and (body as EncounterActor).is_down():
+		(body as EncounterActor).weapon_taken()
 	return {"ok": true, "kind": "loot_drop", "drop_id": drop_id, "archetype": String(d["archetype"]), "material_tier": String(d["material_tier"]),
 		"shield_kind": String(d.get("shield_kind", "")), "notice": ""}
 

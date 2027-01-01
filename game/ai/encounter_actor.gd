@@ -580,6 +580,130 @@ func react_hit(push: Vector3, strength: float) -> void:
 	anim.hit_react(local, strength)
 
 
+# ---------- what he held falls from his hand ----------
+const LET_GO_S := 0.24                 # he has begun to fall
+const LIES_OVER_M := 0.015
+var _lets_go: Tween = null
+var _held_at := Transform3D.IDENTITY
+
+
+func _topple(push: Vector3) -> void:
+	super(push)
+	if weapon == null or not is_instance_valid(weapon) or not weapon.is_inside_tree() or rig.stowed or is_swimming or weapon.has_meta(&"let_go"):
+		return
+	_lets_go = create_tween()
+	_lets_go.tween_interval(LET_GO_S)
+	_lets_go.tween_callback(_let_go.bind(push))
+
+
+## It leaves the hand, turns over flat on its way down and lies beside him, pointing away from him.
+func _let_go(push: Vector3) -> void:
+	if weapon == null or not is_instance_valid(weapon) or not is_down() or not is_inside_tree():
+		return
+	_held_at = weapon.transform
+	var from := weapon.global_transform
+	weapon.set_meta(&"let_go", true)
+	weapon.top_level = true                # still his (it goes when he does), no longer moved by his hand
+	weapon.global_transform = from
+	rig._hands_due = true
+	var to := _lying(from, push)
+	var h := maxf(from.origin.y - to.origin.y, 0.05)
+	_lets_go = create_tween()
+	_lets_go.tween_method(_falls.bind(from, to), 0.0, 1.0, sqrt(2.0 * h / 9.8))
+	_lets_go.tween_method(_rocks.bind(to), 0.0, 1.0, 0.22)
+
+
+func _falls(u: float, from: Transform3D, to: Transform3D) -> void:
+	if weapon == null or not is_instance_valid(weapon):
+		return
+	var q := from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), smoothstep(0.0, 1.0, u))
+	var at := from.origin.lerp(to.origin, u)
+	at.y = lerpf(from.origin.y, to.origin.y, u * u)
+	weapon.global_transform = Transform3D(Basis(q).scaled(to.basis.get_scale()), at)
+
+
+func _rocks(u: float, to: Transform3D) -> void:
+	if weapon == null or not is_instance_valid(weapon):
+		return
+	var tilt := sin(u * PI) * 0.07 * (1.0 - u * 0.5)
+	weapon.global_transform = Transform3D(to.basis.rotated(to.basis.orthonormalized() * _long_axis(), tilt), to.origin + Vector3.UP * tilt * 0.3)
+
+
+func _long_axis() -> Vector3:
+	var a := Vector3.ZERO
+	a[RangedArrowProjectile.local_box(weapon).size.max_axis_index()] = 1.0
+	return a
+
+
+func _lying(from: Transform3D, push: Vector3) -> Transform3D:
+	var box := RangedArrowProjectile.local_box(weapon)
+	var li := box.size.max_axis_index()
+	var ti := box.size.min_axis_index()
+	if li == ti:
+		ti = (li + 1) % 3
+	var hips := (rig.bones[&"hips"] as Node3D).global_position
+	var fall := Vector3(push.x, 0.0, push.z)
+	fall = fall.normalized() if fall.length() > 0.05 else -global_basis.z
+	var side := Vector3(fall.z, 0.0, -fall.x)
+	var hand := from.origin - hips
+	hand.y = 0.0
+	if side.dot(hand) < 0.0:
+		side = -side
+	# The end that was furthest from the grip points away from him.
+	var c := box.get_center()
+	var far := 1.0 if c[li] >= 0.0 else -1.0
+	var l := (from.basis[li] * far)
+	l.y = 0.0
+	l = l.normalized() if l.length() > 0.2 else side
+	l = (side * maxf(l.dot(side), 0.55) + fall * l.dot(fall) * 0.6).normalized()
+	var size := from.basis.get_scale()
+	var grip := hips + side * maxf(hand.dot(side), 0.42) + fall * hand.dot(fall)
+	var mid := grip + l * absf(c[li]) * size[li]
+	var half := box.size[li] * size[li] * 0.4
+	var ya := _under(mid - l * half)
+	var yb := _under(mid + l * half)
+	var along := (Vector3(0.0, yb - ya, 0.0) + l * half * 2.0).normalized()
+	var n := along.cross(Vector3.UP).cross(along).normalized()
+	var b := Basis()
+	b[li] = along * far
+	b[ti] = n * (1.0 if from.basis[ti].y >= 0.0 else -1.0)
+	var oi := 3 - li - ti
+	b[oi] = b[(oi + 1) % 3].cross(b[(oi + 2) % 3])
+	b = b.scaled_local(size)
+	mid.y = (ya + yb) * 0.5
+	mid += n * (box.size[ti] * size[ti] * 0.5 + LIES_OVER_M)
+	return Transform3D(b, mid - b * c)
+
+
+func _under(p: Vector3) -> float:
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, global_position.y + 1.2, p.z), Vector3(p.x, global_position.y - 2.0, p.z), HitSweeper.WORLD_LAYER))
+	return (hit["position"] as Vector3).y if not hit.is_empty() else global_position.y
+
+
+## Somebody has gone through his things: it does not lie there any more.
+func weapon_taken() -> void:
+	if weapon != null and is_instance_valid(weapon) and weapon.has_meta(&"let_go"):
+		weapon.visible = false
+
+
+func _take_up() -> void:
+	if _lets_go != null:
+		_lets_go.kill()
+		_lets_go = null
+	if weapon != null and is_instance_valid(weapon) and weapon.has_meta(&"let_go"):
+		weapon.remove_meta(&"let_go")
+		weapon.top_level = false
+		weapon.transform = _held_at
+		weapon.visible = true
+		rig._hands_due = true
+
+
+func revive(at: Vector3, yaw: float) -> void:
+	_take_up()
+	super(at, yaw)
+
+
 ## Topples and stays down (the encounter hides the body after the fall).
 func fall(push: Vector3) -> void:
 	if dead:

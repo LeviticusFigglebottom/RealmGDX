@@ -318,6 +318,171 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 	return false
 
 
+const FALL_SEC := 6.0
+const MET_BODY_SEC := 1.6             # an arrow in somebody's body goes with him for so long
+const MET_SHIELD_N := 3               # and as many stand in one shield
+const MET_IN_M := 0.05                # as deep as its point is in
+const TIP_Z := 0.04                   # its point, before its origin
+var _in_body := false
+var _flew_in: Node = null             # where it hung while it flew
+
+
+## The host has found that it met `who` at the breast and how he took it (RigActor.receive_hit). The blow is the host's;
+## this is what becomes of the arrow, which never stays where it was in the air: it stands in his shield and goes with
+## it, stands in the part of the body its way leads into, or glances off and falls.
+func met(who: RigActor, result: StringName) -> void:
+	var way := velocity.normalized() if velocity.length_squared() > 1e-6 else get_forward_direction()
+	if who == null or not is_instance_valid(who) or who.rig == null or not is_inside_tree():
+		glance(way)
+		return
+	match result:
+		&"blocked":
+			var board := who.rig.held(&"weapon_l") if not who.arm_shield().is_empty() else null
+			if board == null or not _stand_in_board(board, way):
+				glance(way)
+		&"parried", &"guard_break":
+			glance(way)
+		_:
+			_stand_in_body(who, way)
+
+
+## Thrown off: it turns over and drops, and lies on the ground.
+func glance(way: Vector3) -> void:
+	var side := way.cross(Vector3.UP) * (0.9 if projectile_id % 2 == 0 else -0.9)
+	_spent = true
+	_remove_from_pool(self)
+	_bounces = 0
+	wind = Vector3.ZERO
+	state = State.FLYING
+	flight_time = 0.0
+	velocity = -Vector3(way.x, 0.0, way.z) * 1.1 + side + Vector3.UP * 1.5
+	_rebase(global_position if is_inside_tree() else position, velocity)
+
+
+## It has worked loose of the body it stood in: it drops and lies there.
+func _falls_out() -> void:
+	_in_body = false
+	var way := get_forward_direction()
+	reparent(_flew_in, true)
+	glance(way)
+	velocity = Vector3(-way.x, 0.0, -way.z) * 0.5          # (on the lens's hidden layer until it lies: _rest)
+	_rebase(global_position, velocity)
+
+
+func is_spent() -> bool:
+	return _spent
+
+
+## It had stopped at a body that lets it by (one who rolls, one just up again): it goes on as it came.
+func fly_on(past: Array[RID]) -> void:
+	for r: RID in past:
+		if not r in exclude_rids:
+			exclude_rids.append(r)
+	if state != State.LODGED or last_hit_info.is_empty():
+		return
+	_remove_from_pool(self)
+	var at: Vector3 = last_hit_info["position"]
+	velocity = (last_hit_info["dir"] as Vector3) * float(last_hit_info["speed_mps"])
+	state = State.FLYING
+	if is_inside_tree():
+		global_position = at
+	else:
+		position = at
+	_rebase(at, velocity)
+	last_hit_info = {}
+
+
+func _stand_in_body(who: RigActor, way: Vector3) -> void:
+	var from := global_position - way * 1.4
+	var best: Hurtbox = null
+	var tip := Vector3.ZERO
+	var near := INF
+	var s := 0.0
+	while s < 3.2 and near > 0.0:
+		var p := from + way * s
+		for h_v: Variant in who._hurt_areas():
+			var d := (h_v as Hurtbox).signed_distance(p)
+			if d < near - 0.001:
+				near = maxf(d, 0.0)
+				best = h_v
+				tip = p
+		s += 0.03
+	if best == null:
+		glance(way)
+		return
+	if near > 0.0:                            # its way leads just past him: into what was nearest
+		tip += (best.centre() - tip).limit_length(near)
+	_stand_in(best.get_parent() as Node3D, tip, way, best, MET_BODY_SEC)
+
+
+## Into the board where its way leads through it, or near the rim's inside; false where it only grazes it.
+func _stand_in_board(board: Node3D, way: Vector3) -> bool:
+	var box := local_box(board)
+	if box.size.length() < 0.1:
+		return false
+	var x := board.global_transform
+	var thin := box.size.min_axis_index()
+	var n := x.basis[thin].normalized()
+	if absf(n.dot(way)) < 0.35:
+		return false
+	var c := x * box.get_center()
+	var at := global_position
+	at += way * ((c - at).dot(n) / way.dot(n))
+	var l := x.affine_inverse() * at
+	for i: int in 3:
+		if i != thin:
+			var half := box.size[i] * 0.5 * 0.55
+			l[i] = clampf(l[i], box.get_center()[i] - half, box.get_center()[i] + half)
+	var stand: Array[RangedArrowProjectile] = []
+	for k: Node in board.get_children():
+		if k is RangedArrowProjectile and not k.is_queued_for_deletion():
+			stand.append(k)
+	while stand.size() >= MET_SHIELD_N:
+		(stand.pop_front() as RangedArrowProjectile)._expire_and_release()
+	_stand_in(board, x * l - way * box.size[thin] * 0.25 * x.basis[thin].length(), way, null, LODGE_DURATION_SEC)
+	var layers := 1
+	for m: Node in board.find_children("*", "MeshInstance3D", true, false):
+		if not is_ancestor_of(m):
+			layers = (m as MeshInstance3D).layers       # his own lens leaves it out where it leaves out the shield
+			break
+	_set_visual_layers(self, layers)
+	return true
+
+
+func _stand_in(on: Node3D, tip: Vector3, way: Vector3, flesh: Hurtbox, secs: float) -> void:
+	velocity = way * maxf(velocity.length(), 1.0)
+	if on != get_parent():
+		_flew_in = get_parent()
+		reparent(on, true)
+	_in_body = flesh != null
+	lodge_at(tip + way * (MET_IN_M - TIP_Z + 0.09), -way, flesh, "flesh" if flesh != null else "wood", false)
+	lodge_timer = secs
+
+
+## The box round everything drawn under `n`, in its own space (arrows standing in it left out).
+static func local_box(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for m_v: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var m := m_v as MeshInstance3D
+		if m.mesh == null or not m.visible:
+			continue
+		var x := Transform3D.IDENTITY
+		var up: Node = m
+		var skip := false
+		while up != n and up != null:
+			if up is RangedArrowProjectile or String(up.name) == "Scabbard":
+				skip = true
+			x = (up as Node3D).transform * x if up is Node3D else x
+			up = up.get_parent()
+		if skip:
+			continue
+		var b := x * m.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
 var _spent := false            # it has struck: it only falls now
 var _bounces := 0
 var _flown := 0.0
@@ -368,7 +533,7 @@ func _fall(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D) -> bool
 			var n: Vector3 = hit.normal
 			_bounces += 1
 			if (n.y > 0.5 and (velocity.length() < 3.4 or _bounces > 2)) or _bounces > 5:
-				_rest((hit.position as Vector3) + n * 0.02, Basis(Vector3.UP, float(projectile_id % 7) * 0.9), false)
+				_rest((hit.position as Vector3) + n * 0.02, Basis(Vector3.UP, float(projectile_id % 7) * 0.9) if Throwing.ROWS.has(variant) else _flat_on(n), false)
 				return false
 			velocity = velocity.bounce(n) * 0.35
 			if is_inside_tree():
@@ -381,13 +546,38 @@ func _fall(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D) -> bool
 	else:
 		position = to
 	_turn_over(from.distance_to(to) * 0.8)
-	if flight_time > 6.0:
+	if not Throwing.ROWS.has(variant):
+		var spin := Basis(Vector3.UP.rotated(Vector3.RIGHT, 1.1), from.distance_to(to) * 2.6)
+		if is_inside_tree():
+			global_basis = spin * global_basis
+		else:
+			basis = spin * basis
+	if flight_time > FALL_SEC:
 		_rest(to, Basis.IDENTITY, false)
 	return false
 
 
+## Lying on ground of this slope, the way it came down.
+func _flat_on(n: Vector3) -> Basis:
+	var z := global_basis.z if is_inside_tree() else basis.z
+	z -= n * z.dot(n)
+	if z.length() < 0.1:
+		z = n.cross(Vector3.RIGHT)
+	z = z.normalized()
+	return Basis(n.cross(z).normalized(), n, z)
+
+
 func _rest(at: Vector3, turn: Basis, stuck: bool) -> void:
 	velocity = Vector3.ZERO
+	if not Throwing.ROWS.has(variant):
+		if stuck or flight_time > FALL_SEC:
+			_expire_and_release()             # it found no ground: gone, not hung up in the air
+			return
+		if is_inside_tree():
+			global_transform = Transform3D(turn, at)
+		else:
+			transform = Transform3D(turn, at)
+		_set_visual_layers(self, 1)
 	state = State.LODGED
 	lodge_timer = LODGE_DURATION_SEC * 0.3
 	rested.emit(at, turn, stuck)
