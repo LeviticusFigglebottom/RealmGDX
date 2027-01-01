@@ -6,6 +6,8 @@
 
 **The stall rows are red as on 00abe216, H06 twice and H07 three times.** At stall 4 X is pressed, `_stall` finds neither the card nor the new window (`_trade_window()`), goes on, and he cannot move any more. So something has him, and it is not what the test looks for; I had taken it for the stall's window without proof. A probe prints what stands on the screen after that X (test_pad_first_hour_gt9, below). H12 (the road question) and H09 (the horse) are green here; H11 is 1.7 m off, the old row that cloud-z-p4 has mended (6cde182c).
 
+**Certain by the code: `_trade_window()` can never find the window.** It asks `find_children("*", "TradeWindow")`, but `TradeWindow` is only a local constant in valley_gear.gd; trade_window.gd has no `class_name`. Its parent class is `ExchangeWindow`, and that is a CanvasLayer, no Control, so the cast to Control would give null too. Cure: look for "ExchangeWindow", take it as a CanvasLayer and ask `visible`. Whether it is this window that stands there, the probe says.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_pad_first_hour | 5d29774c | **FAIL** rc=6 | 562 | 5.9 | 0 |
