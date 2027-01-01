@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 7 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 6 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **48 pass, 13 red, 7 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 43
+- **48 pass, 14 red, 6 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 43
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -80,6 +80,7 @@
 | test_wave7_valley_stations_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 146 | 5.0 | 0 |
 | test_war_preset_old_gt9 (waits_three_times_as_long) | 070e4a28 | **FAIL** rc=1 | 777 | 5.2 | 0 |
 | test_war_preset_old_gt9u (what_eats_the_frame_20_s_later) | 070e4a28 | **FAIL** rc=3 | 464 | 4.9 | 0 |
+| test_war_preset_old_gt9v (the_same_with_a_step_of_1.7_s) | 070e4a28 | **FAIL** rc=3 | 455 | 5.0 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -270,4 +271,65 @@ GT9 0.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/FlagonDoo
 GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/TaskCard (res://ui/hud/task_card.gd)
 GT9 0.1 ms _process mLauncher/WorldHost/LivingValley/WorldHudOrchestrator/PerfTelemetryHud (res://polish/perf_telemetry_hud.gd)
 GT9 timed 146 functions
+```
+
+**test_war_preset_old_gt9v (the_same_with_a_step_of_1.7_s)** @ 070e4a28 (rc=3, 455 s)
+```
+... last lines:
+GT9 4.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 2.6 ms _process mLauncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/RegionPager (res://world/region/region_pager.gd)
+GT9 1.6 ms _process Host/LivingValley/@Node3D@752/ValleyTerrain/VoxelOverworld/BuiltWaters (res://world/water/built_waters.gd)
+GT9 1.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLordWorks (res://scenes/valley/valley_lord_works.gd)
+GT9 1.0 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 0.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyWeRoads (res://scenes/valley/we/valley_we_roads.gd)
+GT9 0.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.6 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLand (res://scenes/valley/n/valley_land.gd)
+GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 timed 145 functions
+GT9 tweens 0
+```
+
+test_war_preset_old_gt9v (the_same_with_a_step_of_1.7_s) @ 070e4a28, lines asked for:
+```
+GT9 terms 0 s: terms at (-35.38453, 2.096945, 24.46834), 72.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 11 s: terms at (-30.61056, 2.365773, 25.22353), 67.5 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 delta 0.07 physics delta 0.017 time scale 1.00
+GT9 6 frames and 14 physics ticks in 4.02 s; monitors process 3.873 physics 0.003 nav 0.000 nodes 8089
+GT9 6 frames and 22 physics ticks in 8.10 s; monitors process 3.948 physics 0.003 nav 0.000 nodes 8105
+GT9 2562.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyTalk (res://scenes/valley/valley_talk.gd)
+GT9 1536.3 ms _process /root/RealmLauncher/WorldHost/LivingValley/SettlementTalk (res://world/settlement/settlement_talk.gd)
+GT9 74.5 ms _process /root/RealmLauncher/WorldHost/LivingValley (res://scenes/valley/living_valley.gd)
+GT9 5.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyHUD (res://scenes/valley/valley_hud.gd)
+GT9 3.3 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 1.9 ms _process mLauncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/RegionPager (res://world/region/region_pager.gd)
+GT9 1.1 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 1.0 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLordWorks (res://scenes/valley/valley_lord_works.gd)
+GT9 1.0 ms _process Host/LivingValley/@Node3D@752/ValleyTerrain/VoxelOverworld/BuiltWaters (res://world/water/built_waters.gd)
+GT9 0.9 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.7 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyWeRoads (res://scenes/valley/we/valley_we_roads.gd)
+GT9 0.6 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 0.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLand (res://scenes/valley/n/valley_land.gd)
+GT9 0.4 ms _process uncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/VoxelOverworld (res://world/grammar/voxel_overworld.gd)
+GT9 timed 146 functions
+GT9 tweens 0
+GT9 delta 0.05 physics delta 0.017 time scale 1.00
+GT9 6 frames and 23 physics ticks in 8.39 s; monitors process 4.090 physics 0.003 nav 0.000 nodes 8148
+GT9 6 frames and 16 physics ticks in 4.11 s; monitors process 3.955 physics 0.003 nav 0.000 nodes 8207
+GT9 2359.3 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyTalk (res://scenes/valley/valley_talk.gd)
+GT9 1550.9 ms _process /root/RealmLauncher/WorldHost/LivingValley/SettlementTalk (res://world/settlement/settlement_talk.gd)
+GT9 124.0 ms _process /root/RealmLauncher/WorldHost/LivingValley (res://scenes/valley/living_valley.gd)
+GT9 5.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyHUD (res://scenes/valley/valley_hud.gd)
+GT9 4.2 ms _process /root/RealmLauncher/WorldHost/LivingValley/RealmArrivals (res://world/realm/realm_arrivals_view.gd)
+GT9 2.6 ms _process mLauncher/WorldHost/LivingValley/@Node3D@752/ValleyTerrain/RegionPager (res://world/region/region_pager.gd)
+GT9 1.6 ms _process Host/LivingValley/@Node3D@752/ValleyTerrain/VoxelOverworld/BuiltWaters (res://world/water/built_waters.gd)
+GT9 1.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLordWorks (res://scenes/valley/valley_lord_works.gd)
+GT9 1.0 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/@Node3D@752/Actor1001 (res://actors/player/rig_actor.gd)
+GT9 0.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyWeRoads (res://scenes/valley/we/valley_we_roads.gd)
+GT9 0.8 ms _process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.6 ms _physics_process /root/RealmLauncher/WorldHost/LivingValley/PlayerController0 (res://actors/player/player_controller.gd)
+GT9 0.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLand (res://scenes/valley/n/valley_land.gd)
+GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
+GT9 timed 145 functions
+GT9 tweens 0
 ```
