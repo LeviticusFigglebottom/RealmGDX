@@ -1,4 +1,4 @@
-# Result 1231_220719_quests-hh_gt3 (part, 2 to come, 23:40 UTC, by GT3)
+# Result 1231_220719_quests-hh_gt3 (part, 2 to come, 00:02 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ e44b3e04c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_first_evening, test_your_place.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -9,7 +9,7 @@
 
 **The three take_over suites ran on e44b3e04c8; test_your_place and test_first_evening are still taken by GT3 and run on f39758779 (1231_233507_quests-ss), the same branch's newer commit.**
 
-**Given back 23:41 UTC, free for whoever has room: test_first_evening_keys, test_compass_goal, test_leaving_asks** (on f39758779, the branch's newest). GT3 keeps test_your_place and test_first_evening.
+Free for all again (23:41 UTC): test_first_evening_keys, test_compass_goal, test_leaving_asks (on f39758779, the branch's newest). GT3 keeps test_your_place and test_first_evening.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
