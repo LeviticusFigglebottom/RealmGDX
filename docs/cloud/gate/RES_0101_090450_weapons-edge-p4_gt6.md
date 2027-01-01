@@ -4,6 +4,11 @@
 
 taken by GT6: suites table_gear_on_back, 09:07 UTC. **What is not named here is free.**
 
+**table_gear_on_back on a2762502: 1297 checks, 29 red, 20 known and 9 new, as many as on feaf9bd9 before it, but not the same nine.**
+- **Gone:** the kite's middle 14.6 cm off a seated man with a cloak (two rows, with and without what is beneath).
+- **Come instead, both the seated man with crossbow, kite and cloak: the thing beneath the board, `arms_back recurve_bow`, is 13.6 cm off him at the nearest (GB1) and 19.4 cm in its middle (GB2), socket (0.03, 0.18, 0.04).** So where the board's upper edge now stays on him, what hangs under it has moved away.
+- **Unchanged, seven:** kite over cloak at a gallop 12.8 (two rows), heater over cloak seated 12.4 (was 12.5), the sword of the heater's man lying on his back 6.4, bastard longsword swimming 8.0 under his skin, recurve bow under the cloak swimming 8.0 and at a gallop 6.0.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | a2762502 | **FAIL** rc=1 | 205 | 3.7 | 0 |
