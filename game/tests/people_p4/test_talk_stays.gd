@@ -143,7 +143,7 @@ func _run() -> void:
 		var a: SettlementCrowd.Agent = null
 		for _i in 40:
 			for x: SettlementCrowd.Agent in tw.agents:
-				if a == null and (x.phase == SettlementCrowd.PH_WALK and x.age != "child" if want == "walking" else SettlementCrowd.at_stall(x)):
+				if a == null and x.drawn and (x.phase == SettlementCrowd.PH_WALK and x.age != "child" if want == "walking" else SettlementCrowd.at_stall(x)):
 					a = x
 			if a != null:
 				break
@@ -166,7 +166,7 @@ func _run() -> void:
 	var led: Array = []
 	var who: SettlementCrowd.Agent = null
 	for x: SettlementCrowd.Agent in tw.agents:
-		if who == null and x.phase == SettlementCrowd.PH_AT and x.age != "child" and not sc.sits(x):
+		if who == null and x.drawn and x.phase == SettlementCrowd.PH_AT and x.age != "child" and not sc.sits(x):
 			who = x
 	for mute: bool in [false, true]:
 		if who == null:
