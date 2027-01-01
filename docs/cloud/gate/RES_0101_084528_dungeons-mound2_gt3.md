@@ -1,4 +1,4 @@
-# Result 0101_084528_dungeons-mound2_gt3 (FINAL, 09:56 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (FINAL, 10:12 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time. FINAL: every suite has run.** What has ended stands in the table.

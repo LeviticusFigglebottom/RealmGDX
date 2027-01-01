@@ -1,4 +1,4 @@
-# Result 0101_080740_interface-pc4-p4_gt3 (FINAL, 09:58 UTC, by GT3)
+# Result 0101_080740_interface-pc4-p4_gt3 (FINAL, 10:12 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ ec367fd6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 8 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_hungry_night, test_w_fix_trade_live, test_w_own_trade_live, test_w_trade_felt
