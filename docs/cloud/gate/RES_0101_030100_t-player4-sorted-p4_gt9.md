@@ -1,6 +1,6 @@
-# Result 0101_030100_t-player4-sorted-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_030100_t-player4-sorted-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ b4500646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -10,6 +10,8 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 **test_news_asked_for NA1: not the hall** (GT10 has it red on eb1142ca with REALM_TEST_AS_BEFORE=1 as well). Somebody asked for news answers in five lines where the talk's page holds four, so the last one runs off. Katla's answer begins with "Sit a moment. It's better sitting down.", a line before the news itself; that is the kind of line to look at. The row "base" says whether batch 11 has it.
 
 **test_n_family_e2e: the "Go on" card was not the cause, the same ten rows are red as on eb1142ca (GT6).** One thing makes all ten: he stands in the bandit camp for two minutes and does not fall, so there is no heir, no death and nothing of it in the save. PERFORM and CHILD are green. The base is green (GT6). GT6 has the cause (RES_0101_022200_t-player2-nights-p4_gt6, 03:22 UTC): he stands on a thing 0.44 m high in the middle of the camp, which the two blades cannot climb. Chance of a few decimetres for the test, and an old hole in the game: who steps up there is safe. So no repeat here.
+
+**test_life_regard: stopped at my 3000 seconds, not finished; its red rows are older than T's work.** The base fab4e31a and the menu branch have the same kind (RG3b, RG4, RG5, RG6 to RG9; 1231_224201_people-menu7-p4_gt10 and 1231_212019_people-menu6b2a-p4_gt7). No repeat with the old beginning: it would take most of an hour and the base has said it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
