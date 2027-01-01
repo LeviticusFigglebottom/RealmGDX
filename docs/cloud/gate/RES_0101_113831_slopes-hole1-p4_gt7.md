@@ -1,7 +1,7 @@
 # RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 11:56 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 11:57 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_own_ground: one row is new, OG12 at the waterhole;** the other 73 are the old census, as on 57a47779 and b08920932 (GT5, GT6: 64 kinds lay earth in voxels, 10 water, 35 a bank). OG14, the country's water there, is green. OG12 whole: one soil face of a footing looks out of the ground on the third of the three slopes:
 ```
@@ -58,3 +58,4 @@ PASS OG12 windmill: faces of footings that look out of the ground, by role: [{ "
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_place_greens | 7fc7f2106 | pass | 79 | 3.7 | 0 |
+| test_place_signs | 7fc7f2106 | pass | 135 | 3.8 | 0 |
