@@ -3667,3 +3667,6 @@ The lead's yes for both stands in INBOX_T ("Saving over a card"); its condition 
 - **Still running, no verdict yet:** text_fit_largest, loot_by_hand, pages_after_load, trade_and_talk_small on the newest. I write if one is red.
 - No library, golden or cache changes. After it INTERFACE's words about the keeper's purse, as the lead says; its line in `trade_window.gd` `_fit_cols` and mine do not touch.
 Next from T: `claude/cloud-t-mare-p4` e040ac8925 (holds the head), not READY before `0101_042000`.
+
+### T, 1 January, 04:26 UTC: 227f754bfa: one red, by chance and the test's: test_pages_after_load PG2
+"Health: 100 of 100" then "You are soaked.": he stood in the rain between the two looks. Known since December; cured on `claude/cloud-t-chance-p4` 86c5cad95f, where the world stands still while the pages are compared. It is no reason to hold 227f754bfa. text_fit_largest is green on it too; still out: loot_by_hand, trade_and_talk_small.
