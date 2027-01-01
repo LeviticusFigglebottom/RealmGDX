@@ -20,9 +20,24 @@ const Goal := preload("res://quests/quest_goal.gd")
 const TICKS := 60.0
 const TURN_DEG := 12.0
 const SIGHT_M := 40.0
+const FAR_M := 90.0
 const WIDE := 0.34                    # half his shoulders
 const STEP_UP := 0.5
+const NO_NEARER_S := 30.0
 const LOOK_MOST := 11000
+
+
+## Only what a script did wrong: a headless window of two pixels makes the engine itself complain of a matrix.
+class ScriptErrors extends Logger:
+	var lines: Array[String] = []
+	var others := {}
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		var s := "%s:%d %s %s" % [file.get_file(), line, code.left(160), rationale.left(160)]
+		if error_type == ERROR_TYPE_SCRIPT:
+			lines.append(s)
+		elif error_type != ERROR_TYPE_WARNING:
+			others[s] = int(others.get(s, 0)) + 1
 
 
 class Watch extends RefCounted:
@@ -50,6 +65,7 @@ class Watch extends RefCounted:
 
 
 var vp: SubViewport = null
+var errors := ScriptErrors.new()
 var ticks := 0
 var watch := Watch.new()
 var watching := false
@@ -196,6 +212,7 @@ func click(b: Control) -> bool:
 func begin_as(words: Array, folk: String, seed_val: int, way := "") -> Dictionary:
 	_tmp = OS.get_user_data_dir().path_join("keys_walker_" + tag)
 	DirAccess.make_dir_recursive_absolute(_tmp)
+	OS.add_logger(errors)
 	vp = SubViewport.new()
 	vp.size = Vector2i(1600, 900)
 	vp.gui_embed_subwindows = true
@@ -413,6 +430,7 @@ func walk(where: Variant, stop := 2.0, max_s := 120.0, run := true) -> Dictionar
 	var to: Vector3 = at.call()
 	var stalls := 0
 	var best := INF
+	var best_t := ticks
 	var why := ""
 	while true:
 		if (at.call() as Vector3).is_finite():
@@ -430,20 +448,20 @@ func walk(where: Variant, stop := 2.0, max_s := 120.0, run := true) -> Dictionar
 			why = "time"
 			break
 		var way := way_to(to, stop)
-		var done: bool = not way.is_empty() and await _follow(way, to, stop, run, max_s - (ticks - t0) / TICKS, at)
+		if not way.is_empty():
+			await _follow(way, to, stop, run, max_s - (ticks - t0) / TICKS, at)
 		if flat(pos(), to) < best - 1.0:
 			best = flat(pos(), to)
+			best_t = ticks
 			stalls = 0
 		elif not open():
 			stalls += 1
-		if done or way.is_empty():
-			if way.is_empty() and stalls > 0:
-				var a := stalls * 1.9        # no way to be seen from here: a few steps aside, and he looks again
-				await _hold(KEY_W, pos() + Vector3(cos(a), 0, sin(a)) * 3.0, 0.8)
-			if stalls < 8:
-				continue
-		if stalls >= 8:
-			why = "stuck"
+		if way.is_empty() and stalls > 0:
+			var a := stalls * 1.9                                # no way to be seen from here: a few steps aside, and he looks again
+			await _hold(KEY_W, pos() + Vector3(cos(a), 0, sin(a)) * 3.0, 0.8)
+		await tree.physics_frame
+		if (ticks - best_t) / TICKS > NO_NEARER_S or stalls > 40:
+			why = "stuck"                                        # a way round takes him farther off first: so long he is given for it
 			break
 	_hands_off()
 	var left := flat(pos(), to)
@@ -531,22 +549,30 @@ func _follow(way: PackedVector3Array, to: Vector3, stop: float, run: bool, max_s
 ## A way round what is solid to `to`, or as near to it as he can see one; [] when there is none that brings him nearer.
 func way_to(to: Vector3, stop := 1.0) -> PackedVector3Array:
 	var me := pos()
-	var d := Vector3(to.x - me.x, 0.0, to.z - me.z)
-	var aim := to if d.length() <= SIGHT_M else me + d.normalized() * SIGHT_M
+	var far := flat(to, me)
 	var roof := not v.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(me + Vector3.UP * 1.9, me + Vector3.UP * 7.0, 1)).is_empty()
-	for cell: float in ([0.25, 0.5] if roof else [0.5, 0.25]):
-		var w := _seek_way(me, aim, cell, maxf(0.3, stop * 0.7) if aim == to else 3.0)
-		if not w.is_empty():
-			return w
+	for wet: bool in [false, true]:                          # dry-shod as long as there is a way; else he wades or swims
+		if far > 14.0 and not roof:
+			var w := _seek_way(me, me + (to - me).limit_length(FAR_M) * Vector3(1, 0, 1), 1.0, 1.5, wet)
+			if not w.is_empty() and _comes_there:
+				return w.slice(0, 30)                           # so far he goes, and looks again
+		for cell: float in ([0.25, 0.5] if roof else [0.5, 0.25]):
+			var aim := to if far <= SIGHT_M else me + (to - me).limit_length(SIGHT_M) * Vector3(1, 0, 1)
+			var w := _seek_way(me, aim, cell, maxf(0.3, stop * 0.7) if aim == to else 3.0, wet)
+			if not w.is_empty() and (_comes_there or wet or roof):
+				return w
 	return PackedVector3Array()
 
 
-func _seek_way(me: Vector3, aim: Vector3, cell: float, near: float) -> PackedVector3Array:
+var _comes_there := false                # the last look found a way the whole distance, not merely nearer
+
+
+func _seek_way(me: Vector3, aim: Vector3, cell: float, near: float, wade := false) -> PackedVector3Array:
 	var space := v.get_world_3d().direct_space_state
 	var not_me: Array[RID] = [v.player_actor.get_rid()]
 	var cap := CapsuleShape3D.new()
-	cap.radius = WIDE
-	cap.height = 1.1
+	cap.radius = WIDE if cell < 0.9 else 0.56            # a metre at a time he must not see through a thin wall
+	cap.height = 1.1 if cell < 0.9 else 1.2
 	var body := PhysicsShapeQueryParameters3D.new()
 	body.shape = cap
 	body.collision_mask = 1
@@ -584,10 +610,13 @@ func _seek_way(me: Vector3, aim: Vector3, cell: float, near: float) -> PackedVec
 				p = Vector3(me.x + q.x * cell, here.y, me.z + q.y * cell)
 				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.9, p + Vector3.DOWN * 1.4, 1, not_me))
 				if hit.is_empty():
-					shut[q] = true
-					continue
-				p.y = (hit["position"] as Vector3).y
-				if p.y - here.y > STEP_UP:
+					if flat(p, me) < 30.0:
+						shut[q] = true
+						continue
+					p.y = float(v.world.ground_y_at(p.x, p.z))      # farther off the ground is not laid out yet: he sees it all the same
+				else:
+					p.y = (hit["position"] as Vector3).y
+				if p.y - here.y > STEP_UP * maxf(1.0, cell * 1.6):
 					continue
 				body.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * (0.45 + 0.55))
 				if not space.intersect_shape(body, 1).is_empty():
@@ -603,17 +632,19 @@ func _seek_way(me: Vector3, aim: Vector3, cell: float, near: float) -> PackedVec
 					continue
 			else:
 				p = seen[q][0]
-				if p.y - here.y > STEP_UP:
+				if p.y - here.y > STEP_UP * maxf(1.0, cell * 1.6):
 					continue
 			var g: float = float(seen[c][2]) + cell * (1.414 if k.x != 0 and k.y != 0 else 1.0) + maxf(0.0, here.y - p.y - 0.5) * 3.0
-			if new_cell:
-				g += 0.0
 			var wet := float(v.world.water_level_at(p.x, p.z)) - p.y
-			if wet > 0.7 and wet < 60.0:
+			if wet > 0.55 and wet < 60.0:
+				if not wade:
+					shut[q] = true
+					continue
 				g += cell * 6.0
 			if new_cell or g < float(seen[q][2]):
 				seen[q] = [p, c, g]
 				_push(heap, [g + 1.3 * flat(p, aim), q])
+	_comes_there = best_h <= near
 	if best == Vector2i.ZERO or best_h > flat(me, aim) - 0.4 and best_h > near:
 		return PackedVector3Array()
 	var out := PackedVector3Array()

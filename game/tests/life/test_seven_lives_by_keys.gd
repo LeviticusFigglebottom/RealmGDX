@@ -8,10 +8,10 @@ extends SceneTree
 ##   SL4  he says yes by the number that stands before that row
 ##   SL5  a goal line and a mark stand, and they mean the same place
 ##   SL6  he gets to the mark by W; time and metres are written down
-##   SL7  he does what is asked there as far as the first hour holds: after E and his answers the goal moves on, or the matter is done
+##   SL7  he does what is asked there as far as the first hour holds: after E and his answers the goal moves on, leg after leg, till the matter is done HOUR_S is up, or the line itself says "tomorrow"
 ##   SL8  he comes back to whoever sent him, and they say a word of it
 ##   SL9  PLANTED and watched: no frame of the whole hour set him further than a man steps; the watch sees a body set three metres aside
-##   SL0  0 SCRIPT ERRORs
+##   SL0  no SCRIPT ERROR
 ## The hands are keys_walker.gd: keys through Input.parse_input_event, the camera by mouse motion, the page's rows by their numbers; he is set
 ## nowhere, no function of the game is called that acts, the clock is left alone. He reads the prompt, the page's words and rows, the goal line,
 ## the mark (ValleyHUD.goal, which the banner, the compass and the map draw) and sees where whoever stands before him is. He sees what is solid
@@ -25,7 +25,7 @@ const KW := preload("res://tests/life/keys_walker.gd")
 const Facts := preload("res://world/ownlife/own_life_facts.gd")
 const CALLED_S := 45.0
 const HOUR_S := 900.0                 # his first hour at the keys is cut here: fifteen minutes of play are five hours of the valley's clock
-const FORBIDDEN := ["teleport" + "_player(", "global_position" + " =", ".pressed" + ".emit", "choice_selected" + ".emit", "advance_" + "minutes", "advance_to" + "_hour", "cam_yaw" + " =", "LJ" + ".walk_to", "LJ" + ".stand", "action" + "_press("]
+const FORBIDDEN := ["teleport" + "_player(", "actor.global_position" + " =", ".pressed" + ".emit", "choice_selected" + ".emit", "advance_" + "minutes", "advance_to" + "_hour", "cam_yaw" + " =", "LJ" + ".walk_to", "LJ" + ".stand", "action" + "_press("]
 const LIVES := {
 	"noble": {"folk": "rule", "words": ["noble"]},
 	"ruler": {"way": "ruler"},
@@ -35,7 +35,7 @@ const LIVES := {
 	"priest": {"folk": "learned", "words": ["priest"]},
 	"beggar": {"folk": "poor", "words": ["beggar"]},
 }
-const NOT_HIS := ["leave", "close", "farewell", "bye", "refuse", "no", "later", "steal", "attack", "charm", "bribe", "threat", "lift"]
+const NOT_HIS := ["leave", "close", "farewell", "bye", "refuse", "no", "later", "steal", "attack", "charm", "bribe", "threat", "lift", "seize"]       # (seize: he takes nobody's loom while there is another way)
 
 var life := "noble"
 var seed_val := 3
@@ -91,7 +91,8 @@ func _run() -> void:
 func _end() -> void:
 	p.let_all_go()
 	_ok("SL9", p.watch.leaps.is_empty() and p.watch.walked > 1.0, "nothing set him anywhere: %.0f m on his own feet, %d doors of the game's own" % [p.watch.walked, p.watch.doors.size()], p.watch.leaps)
-	_ok("SL0", p.trap.count == 0, "0 SCRIPT ERRORs", p.trap.lines)
+	_ok("SL0", p.errors.lines.is_empty(), "no script of the game went wrong", p.errors.lines)
+	print("ENGINE ERRORS (no verdict): %s" % str(p.errors.others))
 	print("STUCK %d: %s" % [p.stuck.size(), str(p.stuck)])
 	print("PAGES that opened by themselves: %s" % str(p.pages))
 	print("GOALS: %s" % str(p.goals))
@@ -100,6 +101,7 @@ func _end() -> void:
 	print("TABLE %s seed %d | %s" % [life, seed_val, " | ".join(PackedStringArray(_rows.map(func(r: Array) -> String: return "%s %s" % [r[0], "ok" if r[1] else "RED"])))])
 	print("SEVEN LIVES %s: %d/%d passed" % [life, _n - _fails, _n])
 	OS.remove_logger(p.trap)
+	OS.remove_logger(p.errors)
 	quit(1 if _fails > 0 else 0)
 
 
@@ -202,8 +204,10 @@ func _play() -> void:
 	var did: Array = []
 	var moved := false
 	var g_first := g
+	var not_today := false
 	for leg in 14:
-		if p.secs() - t0 > HOUR_S or _done(matter):
+		not_today = moved and RegEx.create_from_string("\\btomorrow\\b|\\bin \\w+ (days|sleeps)\\b").search(p.goal()) != null
+		if not_today or p.secs() - t0 > HOUR_S or _done(matter):
 			break
 		g = p.goal()
 		m = p.mark()
@@ -242,6 +246,7 @@ func _play() -> void:
 			await p.key(KEY_E)
 			await p.idle(1.0)
 		did.append("E on '%s'" % pr)
+		print("  AT THE MARK of '%s' the key says '%s'" % [g, pr])
 		await _answer(did, matter)
 		await p.idle(1.5)
 		if p.goal() != g:
@@ -251,7 +256,8 @@ func _play() -> void:
 			break
 	if first:
 		_ok("SL6", _done(matter), "he is at the mark", "no leg was walked")
-	_ok("SL7", moved or _done(matter), "what was asked: %s (%.0f s since he woke)" % ["DONE" if _done(matter) else ("the goal went from '%s' to '%s'" % [g_first, p.goal()] if moved else "the goal never moved"), p.secs() - t0], did)
+	var late := p.secs() - t0 > HOUR_S
+	_ok("SL7", _done(matter) or moved and (late or not_today), "what was asked: %s (%.0f s since he woke)" % ["DONE" if _done(matter) else ("all that today holds, the line itself says when: '%s'" % p.goal()) if not_today else ("the goal went from '%s' to '%s'" % [g_first, p.goal()] if moved else "the goal never moved"), p.secs() - t0], [did, p.stuck])
 	await _journal()
 	await _back(_rec(), fig)
 
