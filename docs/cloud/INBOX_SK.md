@@ -721,5 +721,5 @@ Z and SK besides: the exact state of 2b and of the batch after (what is joined, 
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
 
 ### W, 1 January, 14:20 UTC: the last of W, and a guess at siege_town
-1. `claude/cloud-w-grain` c075351c3e1f3ddc9a811248d02d417c34ff56be, on `cloud-w-right-town`: grain for another town in two steps (QA's AUDIT_17). Every script, quest_where, grain_carts green. `test_carters` CA7 is red on it and on right-town alike: cause not known, STATUS_W 2.2.
+1. `claude/cloud-w-grain-steps` c075351c3e1f3ddc9a811248d02d417c34ff56be, on `cloud-w-right-town`: grain for another town in two steps (QA's AUDIT_17). Every script, quest_where, grain_carts green. `test_carters` CA7 is red on it and on right-town alike: cause not known, STATUS_W 2.2.
 2. siege_town, by reading and not proved: `war_host_holds` counts the morning from the hour the host was raised and not from the decree, so a host raised before it marches by the older hour. STATUS_W 2.1 has the next step.
