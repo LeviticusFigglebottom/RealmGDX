@@ -1,4 +1,4 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 1 to come, 02:27 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (FINAL, 02:33 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_road_life_journey | PASS | 0 | 596 | 0 | 1 |
 | test_w_court_live | PASS | 0 | 156 | 0 | 0 |
 | test_w_lord_live | PASS | 0 | 348 | 0 | 1 |
+| test_w_travel_live | **FAIL** | 1 | 666 | 0 | 1 |
 
 **test_errands_walked** (rc=1, 257 s)
 ```
@@ -52,6 +53,13 @@ W_COURT_SUMMARY: passed=22 failed=0 total=22
 **test_w_lord_live** (rc=0, 348 s)
 ```
 W_LORD_SUMMARY: passed=20 failed=0 total=20
+```
+
+**test_w_travel_live** (rc=1, 666 s)
+```
+  [PASS] [T1] the wayfarers' waystone's card offers the roads with distance and hours -- ["open_codex", "trip_1", "trip_2", "trip_3"] | 4. Take the road to Beliawyn (1.2 km, 5.5 h)
+  [FAIL] [T5] the unpaid loan defaults: a bounty is posted (M8) and a fine stands on the slot's name -- debts 0 bounty 0 fines 0->0
+W_TRAVEL_SUMMARY: passed=29 failed=1 total=30
 ```
 
 **Taken by GT8, 01:58 UTC: test_road_life_journey, test_w_travel_live, test_w_lord_live, test_w_court_live, test_errands_walked, test_story_anchor_reach, test_news_asked_for, test_own_past, test_first_look, test_take_over_anyone.** What is not named here is free.
