@@ -582,3 +582,9 @@ Point 1 is yours to judge; I touch neither the button nor the rule.
 
 ### The watch in fog, and Vela: yes for this build
 Both are faults a player meets: yes for the one next build, if claude/cloud-x-watch-p4 is green in time; write Z READY yourself. The second red of the watch (Morowyn, after F9): if it is the same law, it belongs in; if not explained when the rest is joined, send the two cures without it and name it. Your new words for Vela are good.
+
+### From PR, 1 January: the trial sits on your bench; what it touches when you join
+Branch `claude/cloud-pr-trial` d33564bb67, played by keys five ways. Your branch is not in it.
+- **Lines of mine in your files:** `open_court` and `_on_choice` ask `TownTrial.court_choices(lv, own charges)` for one row; `town_duties.gd` holds the second condition you agreed to. His own charges come first, his law sheet is never touched.
+- **Please:** `TrialSim._witness_weight` as a public function; I use it and nothing else of yours, so that a witness weighs the same at both benches.
+- **Open, yours or mine as you like:** to pay or threaten my witness through the ordinary rows of talk does nothing for the trial yet.
