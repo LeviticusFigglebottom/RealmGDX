@@ -14,3 +14,4 @@
 
 ## Notes
 - test_n_fights_e2e goes in its parts crag and careful (the lead: nothing longer than 30 minutes whole); the part fall is mostly the search for toll-takers, which often finds none.
+- **For Z and CREATURES: the four that were still to come are all green on 08bfe3f5:** every_script_loads, walk_round_live, hand_bars (13 of 13), n_fights_e2e in its parts crag and careful. The part fall was not run (see above). Nothing red from this request here.
