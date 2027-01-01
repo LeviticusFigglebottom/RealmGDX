@@ -1,6 +1,6 @@
-# Result 0101_121243_ct-sheds_gt6 (part, 5 to come, by GT6)
+# Result 0101_121243_ct-sheds_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-ct-sheds @ c608a1ef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 5 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 pass, 6 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodies, test_place_bodies_walk, test_place_bodies_stand, test_place_finds, test_place_signs, test_places_apart, test_we_places, test_we_hamlet_sky_journey, test_w_bridges, test_valley_grounding, test_finished_houses, 15:05 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 |---|---|---|---|---|---|
 | test_every_script_loads | c608a1ef | pass | 146 | 3.8 | 0 |
 | test_outbuildings | c608a1ef | pass | 70 | 3.8 | 0 |
+| test_place_bodies | c608a1ef | **FAIL** rc=1 | 1407 | 4.3 | 0 |
 | test_place_bodies_walk [--fixed-fps 60] | c608a1ef | **FAIL** rc=1 | 753 | 3.9 | 0 |
 | test_place_finds | c608a1ef | **FAIL** rc=1 | 84 | 3.8 | 0 |
 | test_place_signs | c608a1ef | pass | 48 | 3.8 | 0 |
@@ -22,6 +23,11 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 | test_place_bodies_walk -- kinds=frozen_ship (the_base) [--fixed-fps 60] | 662c16fb | **FAIL** rc=1 | 78 | 3.9 | 0 |
 | test_place_bodies_walk -- kinds=frozen_ship (that_place_alone) [--fixed-fps 60] | c608a1ef | **FAIL** rc=1 | 84 | 3.9 | 0 |
 | test_place_finds (the_base) | 662c16fb | **FAIL** rc=1 | 88 | 3.8 | 0 |
+
+**test_place_bodies** @ c608a1ef (rc=1, 1407 s)
+```
+FAIL PB2 cliff_dwellings: grows within its bounds  [seed 1: near 61496, far 8166, walls 19124, 2922 ms, seed 2: near 4420, far 994, walls 11844, 3942 ms]
+```
 
 **test_place_bodies_walk [--fixed-fps 60]** @ c608a1ef (rc=1, 753 s)
 ```
