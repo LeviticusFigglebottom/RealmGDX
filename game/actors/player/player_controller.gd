@@ -1245,7 +1245,7 @@ func poll(dt: float) -> void:
 	var dodge_edge := _edge(&"dodge")
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
-	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
+	var way_yaw := steps_yaw() + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
 	var fwd := Vector3(-sin(way_yaw), 0, -cos(way_yaw))
 	var right := Vector3(cos(way_yaw), 0, -sin(way_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
@@ -1538,8 +1538,16 @@ const INTERIOR_OWN_VIEW_OFF_M := 1.15     # view is his own, until it is further
 const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at least this far over the floor
 ## A foe within arm's length before him, indoors, and no lock: he hid it (it stood exactly behind his head). The lens
 ## steps out to the locked view's own shoulder and turns a little across him, so the foe stands clear beside his head.
-## Only the view turns, never cam_yaw: his aim and his steps stay the player's.
+## Only the view turns, never cam_yaw: his aim stays the player's. His steps go by the picture (steps_yaw).
 const INTERIOR_FIGHT_TURN := 0.30
+
+
+## The way the key "forward" takes him: into the middle of the picture, also while the view alone is turned (a foe on him, or his back to a
+## wall). He went up to 21 degrees beside it. Blows find the foe by themselves (_swing_by).
+func steps_yaw() -> float:
+	return cam_yaw + (_int_walk_off + _fight_turn if view == &"tp" else 0.0)
+
+
 const INTERIOR_FIGHT_RATE := 1.2          # rad/s
 const OPEN_FIGHT_HOLD_S := 1.2            # a foe who steps out of reach and in again does not swing the view each time
 var _open_hold := 0.0

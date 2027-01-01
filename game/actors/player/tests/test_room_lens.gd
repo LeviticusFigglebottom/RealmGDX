@@ -38,7 +38,7 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 	_s.was = state
 	if pc._mix <= 0.0:
 		var z := pc.cam.global_basis.z
-		_s.askew = maxf(_s.askew, absf(rad_to_deg(angle_difference(pc.cam_yaw, atan2(z.x, z.z)))))
+		_s.askew = maxf(_s.askew, absf(rad_to_deg(angle_difference(pc.steps_yaw(), atan2(z.x, z.z)))))
 	if Film.past_a_wall(pc):
 		_s.wall += 1
 		if String(_s.wall_at).length() < 300:
