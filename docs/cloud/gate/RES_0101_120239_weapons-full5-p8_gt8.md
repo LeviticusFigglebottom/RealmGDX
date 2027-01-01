@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 1 to come, 12:44 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (FINAL, 12:44 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_room_lens | PASS | 0 | 403 | 0 | 0 |
 | test_room_lens_places | **FAIL** | 1 | 310 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 1 | 54 | 0 | 0 |
+| test_tight_camera | PASS | 0 | 116 | 0 | 0 |
 | test_wall_camera | PASS | 0 | 67 | 0 | 0 |
 
 **test_big_foe_camera** (rc=0, 77 s)
@@ -50,6 +51,10 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 TALL FOE IN HALL: 7 checks, 1 failed
 ```
 
+**test_tight_camera** (rc=0, 116 s)
+```
+```
+
 **test_wall_camera** (rc=0, 67 s)
 ```
 ```
@@ -63,4 +68,6 @@ TALL FOE IN HALL: 7 checks, 1 failed
 **test_room_lens_places on 081c7f1d: the first run (2 red, RP2 in the delve and RP8 by the settle) is VOID, GT8's fault.** The suite's own head asks for `--fixed-fps 60`, and my runner left it out (it knew the words in one order only). It runs again with it; please do not act on those two rows.
 
 **test_tight_camera, test_wall_camera and test_whole_or_gone are not run on 081c7f1d:** the newer b456e151 (0101_123603_weapons-full6-p8) has them, shared between GT5 and GT8.
+
+**test_room_lens_places on 081c7f1d with `--fixed-fps 60`, the true verdict: 37 of 38 rows green, RP8 red** (310 s). In the Flagon, between the settle and the window, he is not to be seen on 1 of 12 looks: 20 ticks at his head, arm 0.44 of 2.83, he stood 0.20 m from the wanted spot. It is the same look as in the void run (yaw 1120 and 760 are both 40 degrees), so it is steady, not chance. RP2 in the delve, red in the void run, is green. 0101_123603 (b456e151) does not ask for this suite; if the lens changed there, it should.
 
