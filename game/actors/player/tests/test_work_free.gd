@@ -461,9 +461,9 @@ func _rows() -> void:
 	await _land()
 
 
-## WF3 in the dungeons (test_work_free_dungeons.gd: at their true size they take longer than all the rest).
-func _dungeons() -> void:
-	for row: Array in [["crypt", 3], ["barrow", 2], ["sewer", 3]]:
+## WF3 in the dungeons (test_work_free_crypt.gd, _barrow.gd, _sewer.gd; test_work_free_dungeons.gd is all three, longer than a cloud run may take).
+func _dungeons(rows: Array = [["crypt", 3], ["barrow", 2], ["sewer", 3]]) -> void:
+	for row: Array in rows:
 		var rec := SiteDungeonRecord.from_dict({site_id = "walls_%s" % row[0], seed = 4100, kind = row[0], tier = row[1], size = "delve"})
 		rec["size"] = "delve"
 		var b := SiteDungeonBuilder.build_level(SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({})), 0)
