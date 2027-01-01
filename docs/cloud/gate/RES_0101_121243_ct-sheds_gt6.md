@@ -1,6 +1,6 @@
-# Result 0101_121243_ct-sheds_gt6 (part, 1 to come, by GT6)
+# Result 0101_121243_ct-sheds_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-ct-sheds @ c608a1ef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 7 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **8 pass, 7 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodies, test_place_bodies_walk, test_place_bodies_stand, test_place_finds, test_place_signs, test_places_apart, test_we_places, test_we_hamlet_sky_journey, test_w_bridges, test_valley_grounding, test_finished_houses, 15:05 UTC. **What is not named here is free.**
 
@@ -9,6 +9,8 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 - **test_place_finds, 3 of 4:** FI2, in the ruined tower one find is told "0.2 m off, at 6.50 over 0.12": so it lies some 6.4 m above its deed, as I read it. Since when was not looked for.
 **None of your sheds is in either.**
 - **test_place_bodies, 842 of 843:** PB2, the cliff dwellings take 2.9 and 3.9 s to be made where 2.5 are allowed; the sizes are as ever. OLDER: the same row stands in four runs on the hub with 2.5 to 3.2 s, always with other games beside. A measure of this machine, no shed in it.
+
+**test_place_bodies_stand on c608a1ef: 24 red rows; whose they are is being asked: the whole suite runs on 662c16fb now (20 minutes), and the two are set side by side here.** Most are BS11 and BS9, the key from the saddle, at nearly every place asked. Besides, green: we_places, we_hamlet_sky_journey, w_bridges.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
