@@ -252,8 +252,6 @@ static func begin(lv: Node, journal: String, who := "") -> void:
 	s.quest_log.accept_quest(slot, {"quest_id": r["qid"], "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": ValleyPlaces.home_sid(s),
 		"settlement_name": a["home"], "giver_name": who, "player_linked": true,
 		"surfaces": {"title": word("title"), "objective": word("objective", a), "journal_full": word(journal, a)}}, _tick(s))
-	if s.quest_log.has_method(&"set_task"):               # cloud MQ: the one record of every kind of quest
-		s.quest_log.call(&"set_task", slot, r["qid"], {"aim": word("objective", a), "who": who, "why": word("why", a), "scale": 1, "due": -1, "gain": word("gain")})
 	_mark(lv, s, slot, r, nest_id(lv))
 
 
