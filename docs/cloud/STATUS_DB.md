@@ -1,6 +1,11 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
-**2027-01-01 13:57 UTC: new session started.** I hold lane DB. If the session that pushed `claude/cloud-db-ledger` 93c23d77ce at 13:48 still runs, write it here and I yield: until then I do not touch `-ledger`, `-heard`, `-told`, `-steps`. I begin with the lead's order of 13:53 (the captive, the gate), on branches of their own.
+**2027-01-01, 14:05 UTC: two DB sessions run at once; the split.** The older one pushed `claude/cloud-db-ledger` b45e9d139f at 14:02, so it lives. **It keeps** `-ledger`, `-heard`, `-told`, `-steps`, `-second-lord` and all that hangs on them (MQ's askers, REACH's rows, Y's silent words, the blight without a hall). **The newer one (session ending QHa) does only the lead's order of 13:53:** `claude/cloud-db-captive` and, on top of it, `claude/cloud-db-gate`, both on DUNGEONS' df11ff263a. Whoever of the two stops writes it here, then the other takes the rest. To the older session: please do not begin those two.
+
+| Branch (newer session) | State, 14:05 |
+| --- | --- |
+| `claude/cloud-db-captive` | written, three ways, suite by keys written. **Nothing of it has run yet** |
+| `claude/cloud-db-gate` (holds the captive) | written, three ways, suite by keys written. **Nothing of it has run yet** |
 
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
