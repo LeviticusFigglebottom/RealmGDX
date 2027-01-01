@@ -1617,7 +1617,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	combat_hit.emit(res)
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	if defeated and float(rec.rise_at) >= 0.0:
 		_say("bones", "The bones twitch on the flagstones. Smash them or burn them, or they will rise.")
 	return res
@@ -1682,8 +1684,10 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 		var n := bits.count(said[i])
 		if n > 1:
 			said[i] = "%d × %s" % [n, said[i]]
+	if rec.has("db_boss"):                     # (how a lord fell is told once, by his own words: DbBossLive._finish)
+		return "You take: %s." % ", ".join(said) if not said.is_empty() else ""
 	var nm := String(rec.display_name)
-	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower().trim_prefix("the ")
+	var who := "The " + nm.to_lower().trim_prefix("the ")
 	if said.is_empty():
 		return "%s falls. It carried nothing of worth." % who
 	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
@@ -3049,7 +3053,9 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 		"loot_drop": loot, "attacker_slot": slot, "blocked": false, "staggered": false, "is_headshot": false})
 	if bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	else:
 		_say("burned", "The %s burns in its own bedding." % String(rec.display_name).to_lower())
 

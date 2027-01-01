@@ -508,6 +508,7 @@ static func hooks(plan: Dictionary, near: Dictionary = {}, overrides: Dictionary
 	c_clear["is_actor"] = true
 	var c_boss := c_clear.duplicate()
 	var fell := DbBossBook.fallen_page(plan, near)        # cloud DB: a lord's own words, where he has some
+	var on_his_card := fell != ""                         # (his fall is told on the screen by the card of his hall, DbBossLive._finish: the page is for the journal)
 	if fell == "":
 		fell = journal(plan, "boss_slain", near)
 	c_boss["text"] = _cap(fell)
@@ -527,10 +528,7 @@ static func hooks(plan: Dictionary, near: Dictionary = {}, overrides: Dictionary
 				{"call": "push_situation", "situation_kind": sit, "stage": "closed", "ctx": c_clear},
 				_journal_op(ttl, journal(plan, "done", near)),
 			],
-			"boss_slain": [
-				{"call": "push_deed", "kind": "Defeat", "ctx": c_boss},
-				_journal_op(ttl, fell),
-			],
+			"boss_slain": ([] if on_his_card else [{"call": "push_deed", "kind": "Defeat", "ctx": c_boss}]) + [_journal_op(ttl, fell)],
 			"dungeon_looted": [_journal_op(ttl, journal(plan, "looted", near))],
 			"secret_found": [_journal_op(ttl, journal(plan, "secret_found", near))],
 		},
