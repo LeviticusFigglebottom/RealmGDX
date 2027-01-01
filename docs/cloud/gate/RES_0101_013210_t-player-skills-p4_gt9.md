@@ -10,6 +10,8 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
 
 **test_n_fix_barrel_dog:** walking up to the barrel in the new hall the HUD names the guest who stands there ("Talk to Pip Larkspur"), not the barrel, and E opens no barrel card. The second row of AGREE is red for the same reason: what the HUD names is a person. Whether a player can reach the barrel from another side I have not looked at.
 
+**Both answers: it is the hall.** test_n_battle_rest_e2e and test_n_fix_barrel_dog are green on the same tree with REALM_TEST_AS_BEFORE=1.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_permadeath | 3260f088 | pass | 801 | 6.7 | 0 |
