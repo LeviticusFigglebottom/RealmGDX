@@ -104,7 +104,7 @@
   "wings": ["wing_flap", 0.45, 8],
   "falls": ["gallery_fall", 0.7, 6],
   "lands": ["pl_quake", 0.9, 5],
-  "breath": ["matter_ignite", 0.5, 7],
+  "toll": ["pe_bell", 0.7, 5], "breath": ["matter_ignite", 0.5, 7],
   "charge": ["pl_growl_deep", 0.55, 7],
   "stones_fly": ["stone_drop", 0.8, 5],
   "shadow_over": ["wing_flap", 0.4, 8],

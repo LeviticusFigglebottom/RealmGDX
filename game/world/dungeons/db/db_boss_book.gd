@@ -408,6 +408,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			var c := float(st.get("cone_deg", 0.0))
 			if float(st.get("windup_k", 1.0)) < 0.6 or float(st.get("damage_k", 1.0)) > 2.0 or c < 0.0 or c > 360.0 or absf(float(st.get("reach_add_m", 0.0))) > (2.5 if float(st.get("windup_k", 1.0)) >= 1.6 else 1.5):      # (a long reach only for a slow stroke: a pillar in his hands)
 				errs.append("%s:stroke_%s_unfair_numbers" % [id, sk])
+			if st.has("tolls") and (int(st.tolls) < 3 or float(st.get("toll_s", 0.0)) < 0.4 or String(st.get("read", "")) != "parry"):
+				errs.append("%s:stroke_%s_uncountable" % [id, sk])
 			# every stroke has an answer: a guard, a step off its line, or a step out of its reach
 			if bool(st.get("guard_break", false)) and (c <= 0.0 or c > 200.0) and float(st.get("reach_add_m", 0.0)) > 0.0:
 				errs.append("%s:stroke_%s_no_answer" % [id, sk])
@@ -437,8 +439,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			for k: String in ["sig", "sig2"]:
 				var sid := String((p_v as Dictionary).get(k, "")) if p_v is Dictionary else ""
 				if sid != "":
-					reads[String((sigs.get(sid, {}) as Dictionary).get("read", ""))] = true
-					if k == "sig2" and not sigs.has(sid):
+					reads[String((strokes.get(sid, sigs.get(sid, {})) as Dictionary).get("read", ""))] = true
+					if k == "sig2" and not sigs.has(sid) and not strokes.has(sid):
 						errs.append("%s:unknown_second_signature:%s" % [id, sid])
 			for sq: Variant in (p_v as Dictionary).get("strokes", []) if p_v is Dictionary else []:
 				reads[String((strokes.get(String(sq), {}) as Dictionary).get("read", ""))] = true
@@ -471,7 +473,7 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			for sq: Variant in p.get("strokes", []):
 				if not strokes.has(String(sq)):
 					errs.append("%s:phase_%d_unknown_stroke:%s" % [id, i, String(sq)])
-			if (p.get("strokes", []) as Array).is_empty() and not sigs.has(String(p.get("sig", ""))):
+			if (p.get("strokes", []) as Array).is_empty() and not sigs.has(String(p.get("sig", ""))) and not strokes.has(String(p.get("sig", ""))):      # (a stroke of his own may take a signature's turn)
 				errs.append("%s:phase_%d_unknown_signature:%s" % [id, i, String(p.get("sig", ""))])
 			for ra: Variant in p.get("room", []):
 				if not ROOM_ACTIONS.has(String(ra)):

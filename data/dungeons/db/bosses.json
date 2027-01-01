@@ -122,19 +122,23 @@
    "hp_k": 3.2,
    "poise": 65,
    "fall": {"people": "fall", "glow": "#cbbd94", "dark": false},
+   "strokes": {
+    "toll": {"read": "parry", "shown": "heavy", "big": true, "tolls": 5, "toll_s": 0.55, "parry_reel_k": 2.2, "windup_k": 1.7, "damage_k": 1.8},
+    "toll_short": {"read": "parry", "shown": "heavy", "big": true, "tolls": 4, "toll_s": 0.55, "parry_reel_k": 2.2, "windup_k": 1.7, "damage_k": 1.8}
+   },
    "phases": [
     {
      "at": 1.0,
      "windup_k": 1.25,
      "damage_k": 0.85,
-     "sig": "heavy",
+     "sig": "toll",
      "room": []
     },
     {
      "at": 0.62,
      "windup_k": 1.15,
      "damage_k": 0.95,
-     "sig": "sweep", "sig2": "heavy",
+     "sig": "toll", "sig2": "sweep",
      "room": [
       "ward"
      ]
@@ -143,8 +147,7 @@
      "at": 0.3,
      "windup_k": 1.0,
      "damage_k": 1.05,
-     "sig": "heavy",
-     "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
+     "sig": "toll_short", "sig2": "sweep", "room": [
       "adds"
      ]
     }

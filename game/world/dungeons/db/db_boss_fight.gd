@@ -88,6 +88,13 @@ func opening_room() -> Array:
 	return room
 
 
+const TOLL_FIRST_S := 0.2               # his arms go up, then the first toll
+
+## Whether the next toll is due, `had` heard, `hold_s` before the blow lands.
+static func tolls_now(had: int, of: int, toll_s: float, hold_s: float) -> bool:
+	return had < of and hold_s <= (of - 1 - had) * toll_s + 0.03
+
+
 ## A boss with named strokes (def.strokes, a phase's `strokes` its order of them): the `n`th wind-up is one of them, {}
 ## for a boss without. A stroke has its own numbers and so its own answer:
 ##   windup_k, damage_k   its tell and its weight, on top of the phase's
@@ -97,6 +104,8 @@ func opening_room() -> Array:
 ##   commit_s             he turns after the hero until this long before it lands, then the line stands
 ##   shown                the name its body and its light know it by, when that is another's ("sweep": low and all round)
 ##   big                  a stroke worth a warning: its tell is longer for one who knows the weakness
+##   tolls, toll_s        it is counted: a bell tolls every toll_s seconds while he stands with his arms up, and with the last of `tolls`
+##                        it falls. Its length is the count's alone, whatever his phase or the dark
 func stroke(n: int) -> Dictionary:
 	var order: Array = phase_row().get("strokes", [])
 	if order.is_empty() or n <= 0:
@@ -124,6 +133,7 @@ func shape(id: String) -> Dictionary:
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
 		low = bool(st.get("low", false)), windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
+		tolls = int(st.get("tolls", 0)), toll_s = float(st.get("toll_s", 0.0)),
 		tell_min_s = float(st.get("tell_min_s", 0.0)), shown = String(st.get("shown", ""))}
 
 
@@ -158,6 +168,8 @@ func windup(n: int, base_s: float, known: bool, maimed := false, instead := "") 
 	var band: Array = R.get("tell_s", [0.45, 2.6])
 	var least := maxf(float(band[0]), float(R.get("tell_dark_min_s", 0.55))) if dark else float(band[0])
 	s = clampf(s, maxf(least, float(out.tell_min_s)), float(band[1]))
+	if int(out.tolls) > 0:
+		s = TOLL_FIRST_S + (int(out.tolls) - 1) * float(out.toll_s)
 	out["into"] = {}
 	out["turns_s"] = 0.0
 	var fe: Dictionary = row.get("feint", {})

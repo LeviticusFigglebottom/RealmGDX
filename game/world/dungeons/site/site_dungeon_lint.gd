@@ -50,7 +50,8 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 	# 4. shortcut from deep to shallow
 	var sc: Dictionary = plan.mission.get("shortcut", {})
 	if sc.is_empty():
-		v.append("NO_SHORTCUT")
+		if String((plan.mission.get("way_out", {}) as Dictionary).get("type", "")) != "none":      # (so near that nobody needs one: SiteWaysOut)
+			v.append("NO_SHORTCUT")
 	else:
 		var d: Dictionary = full.steps
 		if int(d.get(String(sc.from_room), 0)) <= int(d.get(String(sc.to_room), 0)):

@@ -1578,6 +1578,9 @@ class _B extends RefCounted:
 			"lift", "rope":
 				pt = _lift(rm, r, kind == "rope")
 				access = pt
+			"barred":
+				pt = _barred(rm, r, down)
+				access = pt
 			_:
 				_marker(pt, &"dmortar")
 		rm.erase("_annex")
@@ -1915,6 +1918,37 @@ class _B extends RefCounted:
 		vol.fill_cone(mc, 9.0, 8.0, 1.0, ids(rock_g), 0.4, c.x + c.y, true)
 		(anchors.sky as Array).append(Vector3(mc.x, fy, mc.z))
 		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
+
+	## A plank door in the wall, shut. On the lord's side (`down`) a beam lies across it in two irons; on the other there are only the heads
+	## of its nails, and nothing of what lies behind it is seen.
+	func _barred(rm: Dictionary, r: Rect2i, down: bool) -> Vector3i:
+		var fy := int(rm.fy)
+		var out := _wall_dir(rm, r)
+		var tan := Vector2i(absi(out.y), absi(out.x))
+		var c := r.get_center()
+		carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 4, r.end.y))
+		var half := (r.size.x if out.x != 0 else r.size.y) / 2
+		for t in range(-10, 11):
+			for y in range(fy, fy + HEAD + 4):
+				for k in 4:                                                     # a wall of its own behind, the leaf before it
+					var v := c + out * (half - 1 - k) + tan * t
+					var frame := absi(t) >= 8 or y >= fy + HEAD - 2
+					if k < 2 or frame:
+						put(v.x, y, v.y, trim_g if not natural else rock_g)
+					elif k == 2:
+						put(v.x, y, v.y, &"dplank", (t + 40) / 4 % 2)
+					elif y in [fy + 7, fy + 25] and not down and posmod(t, 4) == 0:
+						put(v.x, y, v.y, &"iron")   # theme-lint: ok (palette material id)
+		if down:
+			for t in range(-9, 10):
+				for y in range(fy + 15, fy + 18):
+					var b := c + out * (half - 5) + tan * t
+					put(b.x, y, b.y, &"dtimber", 1)
+				if absi(t) == 7:
+					for y in range(fy + 13, fy + 19):
+						var i := c + out * (half - 4) + tan * t
+						put(i.x, y, i.y, &"iron")   # theme-lint: ok (palette material id)
+		return Vector3i(c.x - out.x * 4, fy, c.y - out.y * 4)
 
 	func _lift(rm: Dictionary, r: Rect2i, rope: bool) -> Vector3i:
 		var fy := int(rm.fy)

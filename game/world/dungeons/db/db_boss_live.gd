@@ -548,6 +548,7 @@ func step() -> void:
 			_heard(rec)
 		rec.windup_s = float(w.s)
 		_shape(rec, w)
+		_tolled = 0
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
 		lessons.unlearnt(rec, striker)
@@ -572,6 +573,7 @@ func step() -> void:
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)
 			rec["blow_yaw"] = rec.yaw
+	_toll(rec)
 	if _gaze_at > now and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
 		_gaze_off(rec)                         # struck out of it: a gaze broken off finds nobody
 	if _gaze_at > 0.0 and now >= _gaze_at:
@@ -670,6 +672,20 @@ func _hold_back(o: Dictionary, late: float, rec: Dictionary) -> void:
 		o["held_back"] = float(o.get("held_back", 0.0)) + late
 
 
+var _tolled := 0                       # tolls sounded for the blow that is on him
+
+## A counted stroke (DbBossFight.stroke `tolls`): the bell, and a light on his raised weapon with it, brighter each time. Counted back from the
+## landing, so that the last toll and the blow are one, however long he was held back.
+func _toll(rec: Dictionary) -> void:
+	var n := int(_cur.get("tolls", 0))
+	if n <= 0 or float(rec.hold_t) <= 0.0 or not DbBossFight.tolls_now(_tolled, n, float(_cur.toll_s), float(rec.hold_t)):
+		return
+	_tolled += 1
+	rec["tolled"] = _tolled
+	_cue(fight.phase, "toll")
+	_gleam(best.cell_to_world(rec.cell as Vector3) + Vector3.UP * (best._height_of(rec) + 0.3), 1.2 + 0.9 * _tolled, 2.6)
+
+
 ## In his dark one hears him before one sees him: a breath, his foot on the stone, and the crown catches what light there is.
 func _heard(rec: Dictionary) -> void:
 	_cue(fight.phase, "breath")
@@ -679,6 +695,10 @@ func _heard(rec: Dictionary) -> void:
 	if bank is SoundBank and is_instance_valid(bank):
 		(bank as SoundBank).play_3d(&"pl_breath_near", at + Vector3.UP * 1.6, SoundBank.BUS_SFX, 12, slot, 0.8, 3.0, 28.0, "")
 		(bank as SoundBank).play_3d(&"pe_step_stone_heavy", at, SoundBank.BUS_SFX, 11, slot, 0.85, 3.0, 24.0, "")
+	_gleam(at + Vector3.UP * (best._height_of(rec) + 0.15) + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * 0.45, 2.4, 1.8)
+
+
+func _gleam(at: Vector3, energy: float, far_m: float) -> void:
 	if not is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
 	if _glint == null:
@@ -686,12 +706,12 @@ func _heard(rec: Dictionary) -> void:
 		_glint.name = "Glint"
 		_glint.top_level = true
 		_glint.light_color = Color("ffd98a")
-		_glint.omni_range = 1.8
 		_glint.shadow_enabled = false
 		add_child(_glint)
-	_glint.global_position = at + Vector3.UP * (best._height_of(rec) + 0.15) + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * 0.45
+	_glint.omni_range = far_m
+	_glint.global_position = at
 	var tw := _glint.create_tween()
-	tw.tween_property(_glint, ^"light_energy", 0.0, 0.5).from(2.4)
+	tw.tween_property(_glint, ^"light_energy", 0.0, 0.5).from(energy)
 
 
 var _glint: OmniLight3D = null
@@ -721,6 +741,7 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 			rec["blow_cone_deg"] = float(w.false_cone_deg)
 			rec["blow_yaw"] = float(rec.yaw)
 	rec["blow_low"] = bool(w.get("low", false))
+	rec["tolls"] = int(w.get("tolls", 0))
 	rec["stroke"] = String(w.stroke)
 	if not LordBowls.of(plan).is_empty():       # in a hall laid by hand he strikes in strings, and then stands and breathes: that is when one strikes him, or drinks
 		if _recover0 < 0.0:

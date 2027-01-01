@@ -241,6 +241,8 @@ static func _arc(adj: Dictionary, a: String, b: String) -> void:
 ## The interact line at the way out's foot: the author's own for a dungeon laid out by hand, else the kind's.
 static func way_out_prompt(plan: Dictionary) -> String:
 	var own := SitePreset.word(plan, "way_out_prompt")
+	if own == "" and String(((plan.get("mission", {}) as Dictionary).get("way_out", {}) as Dictionary).get("type", "")) == "bar":
+		own = String((data().get("barred", {}) as Dictionary).get("prompt", ""))
 	return own if own != "" else String((row(String(plan.get("kind", ""))).get("way_out", {}) as Dictionary).get("prompt", ""))
 
 
@@ -250,7 +252,9 @@ static func check(plan: Dictionary, J: Dictionary = {}) -> Array:
 	var mission: Dictionary = plan.get("mission", {})
 	var boss := String((mission.get("boss", {}) as Dictionary).get("room", ""))
 	var wo: Dictionary = mission.get("way_out", {})
-	if wo.is_empty() or (mission.get("shortcut", {}) as Dictionary).is_empty():
+	if String(wo.get("type", "")) in ["none", "barred"]:          # he walks, and it is short (SiteWaysOut)
+		v.append_array(SiteWaysOut.check(plan))
+	elif wo.is_empty() or (mission.get("shortcut", {}) as Dictionary).is_empty():
 		v.append("NO_WAY_OUT")
 	else:
 		if String(wo.get("from_room", "")) != boss:

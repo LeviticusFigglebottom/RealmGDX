@@ -253,14 +253,17 @@
    "phases": [
     "",
     "{name} calls the roll of the dead, and the effigies answer: their stone hands lift, and a cold light joins them.",
-    "\"Sons. Daughters. The house is robbed!\" The side vaults burst, and the family comes."
+    "\"Sons. Daughters. The house is robbed!\" The side vaults burst, and the family comes. One bell of the five has cracked and is silent."
    ],
    "tells": {
-    "heavy": "{name} takes the long sword in both hands and lifts it to the vault.",
-    "sweep": "{name} turns from the hips, the long sword held out level: it will clear the floor."
+    "toll": "{name} lifts the maul in both hands and waits, and a bell counts the house: with the fifth toll it falls.",
+    "toll_short": "{name} lifts the maul again, but one bell is cracked: it falls with the fourth toll.",
+    "sweep": "{name} turns from the hips, the maul held out level: it will clear the floor."
    },
+   "signs": {"toll": "On the fifth toll!", "toll_short": "On the fourth!"},
    "answer": {
-    "heavy": "The old mail is split under the raised arms: strike there, now.",
+    "toll": "The old mail is split under the raised arms: strike there, and be on your guard by the fifth.",
+    "toll_short": "Strike under the raised arms, and be on your guard by the fourth.",
     "sweep": "The turn is slow to start; be close before it comes round."
    },
    "cues": [

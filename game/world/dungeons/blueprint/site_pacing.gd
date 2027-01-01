@@ -138,6 +138,8 @@ static func pace(plan: Dictionary, puzzles: Dictionary = {}) -> Dictionary:
 	var sc: Dictionary = mission.get("shortcut", {})
 	if not sc.is_empty():
 		beats.way_out = [String(sc.get("from_room", ""))]
+	elif String((mission.get("way_out", {}) as Dictionary).get("type", "")) == "none":
+		beats.way_out = [String(mission.way_out.from_room)]
 	var missing: Array = []
 	for b: String in BEATS:
 		if (beats[b] as Array).is_empty() or String(beats[b][0]) == "":

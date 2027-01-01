@@ -270,6 +270,9 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	LordHalls.call_in(p, record)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
+	if bool(record.get("ways_out", false)):
+		p["ways_out"] = true
+		SiteWaysOut.settle(p)
 	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))

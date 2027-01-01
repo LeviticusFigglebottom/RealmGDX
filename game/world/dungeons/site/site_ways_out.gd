@@ -4,7 +4,9 @@ extends RefCounted
 ## room that ends at the way in. In a journey of country number FROM on, a place whose lord is down is left as it asks for:
 ##   none    from the lord to the way in it is at most ENOUGH_S at a run: he walks, and there is no rope
 ##   barred  the same, and the short walk goes through a door that only opened from the deep side: he passed its bar on his way in
-##   quick   farther than that: the kind's own rope or lift, as before (SiteJudge)
+##   bar     farther than that, in a house somebody built (judge.json `barred`): behind the lord a door with a beam across it and a stair up. In the
+##           first hall he passed the same door from without, shut, and saw nothing of what lies behind it
+##   quick   farther than that, elsewhere: the kind's own rope or lift, as before (SiteJudge)
 ## What he walks is measured in metres through the rooms, never counted in rooms. Marks the record `ways_out` (the planner copies it to
 ## the plan); a place laid out by hand keeps its author's way.
 ##   choose(rows, country)   which places are asked
@@ -12,8 +14,8 @@ extends RefCounted
 ##   back_s(plan, quick)     seconds at a run from the lord's room to the way in, INF when there is no way
 ##   check(plan)             faults of what is said in mission.way_out
 
-const FROM := LordHalls.FROM
-const ENOUGH_S := 60.0
+const FROM := 5                          # RegionSwitch: a journey begun with 3 or 4 keeps every rope that hung there
+const ENOUGH_S := 30.0
 const RUN_MPS := 4.0                     # (RigActor.SPRINT is 5; he turns corners, opens doors and looks where he goes)
 const LINK_S := 4.0                      # a stair, a shaft or a ladder between two levels
 const S := 0.0625
@@ -33,9 +35,18 @@ static func settle(plan: Dictionary) -> void:
 	if not bool(plan.get("ways_out", false)) or not plan.has("mission"):
 		return
 	var w := walk_back(plan)
-	if float(w.s) > ENOUGH_S:
-		return
 	var mission: Dictionary = plan.mission
+	if float(w.s) > ENOUGH_S:
+		if String(plan.get("kind", "")) in ((SiteJudge.data().get("barred", {}) as Dictionary).get("kinds", []) as Array) and not (mission.get("way_out", {}) as Dictionary).is_empty():
+			for lk: Dictionary in plan.links:
+				if bool(lk.get("shortcut", false)):
+					lk["kind"] = "barred"
+			for m: Dictionary in mission.get("mechanics", []):
+				if String(m.get("id", "")) == "m_shortcut":
+					m["kind"] = "barred"
+			(mission.shortcut as Dictionary)["kind"] = "barred"
+			mission.way_out.merge({type = "bar", kind = "barred"}, true)
+		return
 	var boss := String((mission.get("boss", {}) as Dictionary).get("room", ""))
 	var entry := String(plan.levels[0].entry)
 	plan["links"] = (plan.links as Array).filter(func(lk: Dictionary) -> bool: return not bool(lk.get("shortcut", false)))
@@ -71,6 +82,19 @@ static func walk_back(plan: Dictionary, quick := false) -> Dictionary:
 	return {s = float((d[entry] as Dictionary).s), door = door}
 
 
+## The way back, room by room from the lord's: [[room, the link taken there ("" when it is a door)], ...].
+static func way(plan: Dictionary) -> Array:
+	var boss := String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("room", ""))
+	var d := _dist(plan, boss, false)
+	var out: Array = []
+	var x := String(plan.levels[0].entry)
+	while d.has(x) and x != boss:
+		var step: Dictionary = d[x]
+		out.push_front([String(step.from), String((step.edge as Dictionary).id) if (step.edge as Dictionary).has("from_level") else ""])
+		x = String(step.from)
+	return out
+
+
 static func _dist(plan: Dictionary, start: String, quick: bool) -> Dictionary:
 	var adj := {}
 	for L: Dictionary in plan.levels:
@@ -86,9 +110,9 @@ static func _dist(plan: Dictionary, start: String, quick: bool) -> Dictionary:
 	for lk: Dictionary in plan.links:
 		if String(lk.from_room) == "" or String(lk.to_room) == "" or (bool(lk.get("shortcut", false)) and not quick):
 			continue
-		(adj.get_or_add(String(lk.from_room), []) as Array).append([String(lk.to_room), LINK_S, {}])
+		(adj.get_or_add(String(lk.from_room), []) as Array).append([String(lk.to_room), LINK_S, lk])
 		if not bool(lk.get("oneway", false)):
-			(adj.get_or_add(String(lk.to_room), []) as Array).append([String(lk.from_room), LINK_S, {}])
+			(adj.get_or_add(String(lk.to_room), []) as Array).append([String(lk.from_room), LINK_S, lk])
 	var d := {start: {s = 0.0, from = "", edge = {}}}
 	var open := {start: 0.0}
 	while not open.is_empty():

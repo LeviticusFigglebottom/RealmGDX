@@ -1968,6 +1968,10 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
+		if int(row.get("tolls", 0)) > 0 and not bool(skill.get("counts", true)):      # he hears no count, and waits as long as such a blow has always taken
+			left = float(skill.get("expects_s", 1.35)) - float(row.windup_sec) * float(row.windup_frac)
+			if left < 0.0:
+				continue
 		var turned: bool = _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false))
 		if turned:
 			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
