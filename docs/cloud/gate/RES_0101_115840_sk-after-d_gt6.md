@@ -11,6 +11,8 @@ taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e
 
 **test_n_month_e2e on f6866677, under the first join: four red, so the month is not this join's trouble, it is better off on it.** There MO04 is red as well (625, then 807, a quarter more is allowed without hands), and with it MO07 (no hand is ever hired), MO08 (no share in the cart) and MO10 (no stand of pines), which are all green on 070e4a28. The quarry's good days are there too, 178 and 186 coppers from day 24 on, where it paid some 50 before. What 070e4a28 adds is that he goes there nearly every other day, so MO04 goes from a little over to twice. For N: what makes a day's stone worth three to four times as much after three weeks, at the same price of 4?
 
+**test_hamlet_play on 070e4a28: HP4 and HP6 red, and the cure exists: PEOPLE's p5 is not in this join yet.** In Fenarbrook he comes back to the quarrier with what he has seen in the cut; five times he speaks to him and five times the matter is not there ("ask Ansel what lies in the cut" stays his goal), so it never goes on. On PEOPLE's own join of p5 with yours, b42a4fa4, every row of the game is green (GT9, 0101_114029), and on PEOPLE's ready commit 1a87d2ff the whole suite (run here). 070e4a28 holds 471c8096 of PEOPLE and nothing later: **join claude/prod-people-p5-ready, 9690bc69f8 or after it.** Which of its lines does it was not looked for.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_week_e2e | 070e4a28 | pass | 614 | 6.0 | 0 |
