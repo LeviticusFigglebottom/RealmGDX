@@ -5,10 +5,18 @@ extends SceneTree
 ##   ST2  it comes out of the place's own market: one bought is one less there, and when the handful is gone the row says so and nothing is sold
 ##   ST3  bought and sold again in the same place, in lots and one by one, nothing is gained
 ##   ST4  the next morning some have come in, never more than the handful
+##   ST6  emptied, it stays empty all that day however often he looks, leaves and comes again, sells there, or saves and loads; planted: the next day it does not
 ##   ST5  in countries as the menu lays them every place that trades has all three  [-- lay=old_empire:5,frontier_colonies:3]
 ## Exit code = failures. godot --headless --path game --script res://tests/townlife/test_staples.gd
 
 var fails := 0
+
+
+class Clock:                       # a Chronicle that only knows the time
+	extends RefCounted
+	var tick := 0
+	func get_tick() -> int:
+		return tick
 
 
 func _ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
@@ -67,12 +75,35 @@ func _run() -> void:
 		sf.refill_market(mid, 60, 600, {"timber": first}, int(cf["funds_back_bp"]), int(cf["stock_back_bp"]))
 		var late := int(SettlementServices.goods_rows(sf, slot, pt)[1]["left"])
 		_ok("ST4", next > 0 and next < first and late == first, "%d the next morning, %d after two months" % [next, late])
+	_all_day(rec, pt)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("lay="):
 			for j: String in a.trim_prefix("lay=").split(","):
 				_lay(j)
 	print("test_staples: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(fails)
+
+
+func _all_day(rec: Dictionary, pt: Dictionary) -> void:
+	var clock := Clock.new()
+	clock.tick = 10 * 1440 + 360
+	var sf := ValleySurfaces.new(1)
+	var slot := sf.join_player(0, 1, 5000)
+	var left := func(of: ValleySurfaces) -> int: return int(SettlementServices.goods_rows(of, slot, pt, clock)[1]["left"])
+	var first: int = left.call(sf)
+	SettlementServices.buy(sf, slot, rec, "timber", first, clock)
+	var seen: Array = []
+	for h in range(7, 24):
+		clock.tick = 10 * 1440 + h * 60
+		seen.append(left.call(sf))
+	_ok("ST6", first > 0 and seen.max() == 0, "emptied at six, it is empty at every hour until midnight", seen)
+	var back := ValleySurfaces.from_dict(JSON.parse_string(JSON.stringify(sf.to_dict())))
+	_ok("ST6", left.call(back) == 0, "and after a save and a load on the same day")
+	SettlementServices.sell(sf, slot, rec, "timber", 1, clock)
+	_ok("ST6", left.call(sf) == 1, "what he sells there is there, and no more")
+	SettlementServices.buy(sf, slot, rec, "timber", 1, clock)
+	clock.tick = 11 * 1440 + 360
+	_ok("ST6", left.call(sf) > 0 and left.call(sf) < first and left.call(back) > 0, "PLANTED: a day later some has come in, so the rows before could have been red", left.call(sf))
 
 
 func _lay(j: String) -> void:

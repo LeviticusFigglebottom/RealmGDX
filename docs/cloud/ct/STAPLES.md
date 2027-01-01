@@ -14,7 +14,7 @@ INTERFACE asked whether every size of place has a seller for the goods a beginne
 
 **The rule.** `stall_row.staples` in `settlement_people.json`: a staple that no stall of a place lays out lies beside the wares of the stall with the fewest. Nothing else is new: each place's market has always held a handful of every good
 (`services.stock_other`, 4) that no stall offered. So the lead's conditions hold by themselves:
-1. It comes out of the place's own storehouse and is missing there; empty is "None left today", and a quarter comes back each day.
+1. It comes out of the place's own storehouse and is missing there; empty is "None left today". Nothing comes back within the day, whatever he does and also after a save (`test_staples` ST6); each morning a quarter does.
 2. It costs what the place's board says, which is dearer where it is not made, and one market has one price: bought and sold in one place he loses each time.
 3. There is no "tomorrow" to keep: what a place has lies there, what it has not is not promised.
 
