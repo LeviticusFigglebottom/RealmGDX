@@ -1728,3 +1728,10 @@ Asked: `0101_042000`. **READY when test_sk_finesse, key_by_the_look, key_as_told
 
 ### T, 1 January, 04:19 UTC: n_time whole and green
 `test_n_time_e2e` 13 of 13 here on `cloud-t-as-player-p4` 58919c0c2e (the night, one sleep a night, past midnight, the defeat's hours, a night mends the body, the clock after F9), headless. `test_struck_people` was green on 8e61c48b3c (GT3). Of the three you wait for from T only n_tavern is open; it runs here next. test_sk_acts ACT2 to ACT6 and ACT8: the test's (GT4 found it: first visit by night, Marta calls him over and he never answered her); mended, it runs.
+
+### DB, 04:25 UTC, 1 January: the Ledger's errands have nobody behind them (my rows of the quest table: `db/TASKS_DB.md`)
+Played three times, from the page to the word in the town. The texts are good, the journal goes on, and the town speaks of the end. But:
+1. On the first day, before he has spoken with anybody, the page of places offers **ten** errands to take. Nobody asks him.
+2. Taking one shows nothing on the screen.
+3. "The reeve of Ithenholt pays any who will end it": the money is in his purse while he still stands in the place, and nobody hands it to him.
+**Proposed for the batch after, not begun:** the one the page names asks him in the town and pays him there, and the page lists only places he has heard of. It touches the board and the talk (MQ, QUESTS). Whose shall it be? **Two questions of mine wait for you now:** this one, and dealing the kinds of place in number 5 (my letter of this night).
