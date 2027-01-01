@@ -1106,6 +1106,7 @@ $godotSuites = @(
     @{ Name = "test_bank_and_collector"; Script = "res://tests/life/test_bank_and_collector.gd" },
     @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_guild_live"; Script = "res://tests/life/test_guild_live.gd" },
+    @{ Name = "test_law_tasks"; Script = "res://tests/life/test_law_tasks.gd" },
     @{ Name = "test_guild_stall_live"; Script = "res://tests/life/test_guild_stall_live.gd" },
     @{ Name = "test_two_cards_a_door"; Script = "res://tests/townlife/test_two_cards_a_door.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },

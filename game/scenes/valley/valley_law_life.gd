@@ -26,11 +26,13 @@ const DROP_REACH_M := 2.2
 const FENCE_FROM_MIN := 19 * 60
 const FENCE_TO_MIN := 5 * 60
 const TICK_S := 0.5
+const TASKS_S := 3.0                  # so often the journal is set right (ValleyLawTasks)
 const TAVERN_POS := Vector2(-23.0, -23.25)    # world/grammar/valley_site_plan.gd TAVERN_POS (the Flagon's hall)
 
 var _card: InteractionCardPresenter = null
 var _card_kind := ""
 var _acc := 0.0
+var _tasks_in := 0.0
 var _places: Dictionary = {}          # settlement id (0: the home valley) -> places
 var _places_world := 0
 var _towns: ValleyLawTowns = null
@@ -697,6 +699,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	lw.charge_known_live(slot)
 	lw.carry_warrant(slot)
 	lw.sync_warrant(slot)
+	_tasks_in -= TICK_S
+	if _tasks_in <= 0.0:
+		_tasks_in = TASKS_S
+		ValleyLawTasks.sync(lv, self)
 
 
 # ------------------------------------------------------------------ bodies (with a display only)
