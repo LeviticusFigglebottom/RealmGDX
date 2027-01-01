@@ -3,6 +3,7 @@
 - **0 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 12:22 UTC: test_inn_town, test_inn_town.** What is not named here is free.
+**test_inn_town IT1 (he is in the Flagon valley) is red twice on this base too:** not perf-ends' doing.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
