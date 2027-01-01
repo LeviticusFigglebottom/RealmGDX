@@ -1,4 +1,4 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 2 to come, 08:18 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 1 to come, 08:21 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_sk_teachers_live | **FAIL** | 1 | 445 | 0 | 1 |
 | test_talk_menu | PASS | 0 | 501 | 0 | 1 |
 | test_talk_scenes | PASS | 0 | 236 | 0 | 0 |
+| test_talk_stakes | PASS | 0 | 145 | 0 | 0 |
 
 **probe_marta_lesson** (rc=0, 166 s)
 ```
@@ -58,6 +59,10 @@ SUMMARY 0/0
 ```
 
 **test_talk_scenes** (rc=0, 236 s)
+```
+```
+
+**test_talk_stakes** (rc=0, 145 s)
 ```
 ```
 
