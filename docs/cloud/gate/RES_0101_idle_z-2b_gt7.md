@@ -1,11 +1,12 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 17:57 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
+- **in work, 27 to go**, GT7, 2027-01-01 18:02 UTC.  c8fdc7b2d. **Taken by GT7, 18:02 UTC: test_errands, test_errands_by_screen, test_quest_where, test_life_law, test_watch_sets_out, test_wild_road_party, test_wild_hunt_journey, test_valley_soak, test_person_foe, test_crag_camp, test_a_fight_won, test_we_shelter_journey, test_we_open_sky_journey, test_siege_own_town, test_story_play_war, test_story_play_crown, test_story_play_faith, test_story_ends_by_keys, test_life_family_home, test_ws3_valley_talk_live, test_inn_town, test_door_parking, test_carters, test_grain_carts, test_monster_forms, test_hurt_on_the_way.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **18 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **Both reds so far are on Z's list (STATUS_Z) with an owner, nothing new:**
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
 - test_pleas_live PL11: the test's, mended on claude/cloud-mq-join d99280f3e, which is not in this tip.
+- test_sk_teachers_live TL2 and TL6: the known fault of the test (one press of `menu:more`; GT8 in RES_0101_100624 and RES_0101_131355). TL9, red on SK's join, is green on this tip.
 
 ## Red
 - `test_pad_first_hour` rc 2, 642 s, 0 SCRIPT ERROR, peak 5831 MB, 1 beside at start
