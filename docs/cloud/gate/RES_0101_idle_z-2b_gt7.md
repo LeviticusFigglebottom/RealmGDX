@@ -1,7 +1,7 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 7 to go**, GT7, 2027-01-01 17:48 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2027-01-01 17:51 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **13 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **15 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **Both reds so far are on Z's list (STATUS_Z) with an owner, nothing new:**
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
@@ -30,3 +30,5 @@
 | test_lord_roofs | c8fdc7b2d | pass | 274 | 6.1 | 0 |
 | test_db_boss_duels | c8fdc7b2d | pass | 656 | 5.7 | 0 |
 | test_valley_matters | c8fdc7b2d | pass | 173 | 5.1 | 0 |
+| test_pleas_play | c8fdc7b2d | pass | 324 | 5.5 | 0 |
+| test_life_stealth | c8fdc7b2d | pass | 219 | 5.1 | yes |
