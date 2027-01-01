@@ -4,6 +4,8 @@
 
 **Taken by GT9, 12:01 UTC: test_every_script_loads, test_hero_page, test_hub_empty_states, test_m7_screens, test_msaa_told, test_screen_jargon_scrub, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
+**test_msaa_told MS2: new, from df1b4cbf (the small picture beside each save), and by reading it no harm.** `core/save_picture.gd:98` sets `vp.msaa_3d = root.msaa_3d`: the same samples as the player's view, so the thing the test guards against (a pipeline built for other samples) does not arise there. The test only knows a list of three files. Cure: name `res://core/save_picture.gd` first in `OWN`, with that reason in its comment. MS1 and its planted half are green. Nothing here draws (headless), so that no pipeline is built at the moment of saving is read from the code, not seen.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | afaa8731 | pass | 142 | 3.7 | 0 |
