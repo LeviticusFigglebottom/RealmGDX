@@ -2787,7 +2787,19 @@
   "kings_sleep_sand": {"tags": ["luxury"], "value": 19.0, "uses": ["trophy"], "doc": "A hundred years awake and some hundreds asleep. It is as coarse as gravel.", "stack": 20, "unique": true},
   "last_days_wine": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "They had it out for the last day, and there was so much else to drink.", "stack": 20, "unique": true},
   "root_bracelet": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It has gone round your wrist by itself, over and under, and holds on a little.", "stack": 20, "unique": true},
-  "spare_sleep": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It turned over when he breathed out. Whoever lays it on his eyes is gone until morning.", "stack": 20, "unique": true}
+  "spare_sleep": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It turned over when he breathed out. Whoever lays it on his eyes is gone until morning.", "stack": 20, "unique": true},
+  "agness_thimble": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "It was in the pocket of the other Agnes. The stitches are very small.", "stack": 20, "unique": true},
+  "cut_off_sleeve_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "With a bread knife, up a sleeve, in relief.", "stack": 20, "unique": true},
+  "eighty_year_postmark": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Two coppers were due on it. It came from three paces away.", "stack": 20, "unique": true},
+  "floating_candle_stub": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It came back to the bank, as if it had been lent. There were still seven.", "stack": 20, "unique": true},
+  "leek_soup_page": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It was stuck to the next one. On the back somebody has written: and then soup.", "stack": 20, "unique": true},
+  "letter_seal_dear": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "It held for eighty years what somebody could not bring himself to say.", "stack": 20, "unique": true},
+  "new_moon_candle": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Burnt down a finger's breadth each time, for eleven years.", "stack": 20, "unique": true},
+  "philomenas_bell": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was taken out so that the meetings should be secret. She never forgave them that.", "stack": 20, "unique": true},
+  "polished_soup_spoon": {"tags": ["luxury"], "value": 26.0, "uses": ["trophy"], "doc": "One can see oneself in it, upside down and well looked after.", "stack": 20, "unique": true},
+  "rattling_poppy_head": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "There are a good many afternoons in it.", "stack": 20, "unique": true},
+  "unbidden_feather": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Nobody told it to.", "stack": 20, "unique": true},
+  "used_thursday": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "A leaf from a calendar. It has been folded and unfolded rather often.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
