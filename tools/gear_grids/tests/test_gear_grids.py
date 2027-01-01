@@ -22,6 +22,7 @@ ARMOURY = {"great_sword", "rapier", "chopper", "belt_knife", "stiletto", "sickle
            "club", "flail", "warhammer", "maul", "quarterstaff", "boar_spear", "glaive", "pitchfork", "billhook", "knuckles",
            "shortbow", "longbow", "crossbow", "sling", "throwing_knife", "javelin", "throwing_axe", "sling_stone", "oil_flask", "casting_net"}
 YARD = {"waster"}                 # no row of its own: what a drill yard lends (ValleyGear.lend_practice_arms, AiProps)
+TOOLS = {"poker", "broom"}         # in working hands, no arms (AiProps.FIT)
 SHIELDS = {"buckler", "heater_shield", "kite_shield", "round_shield", "tower_shield", "barrel_lid", "plank_door"}
 BOWS = ("recurve_bow", "shortbow", "longbow")
 
@@ -131,7 +132,7 @@ def test_earclip_covers_a_concave_outline():
 # --- the shipped forms ---
 
 def test_all_items_present(data):
-    assert set(data["items"]) == WEAPONS | ARMOURY | YARD | SHIELDS | {"arrow", "bolt", "quiver"}
+    assert set(data["items"]) == WEAPONS | ARMOURY | YARD | SHIELDS | TOOLS | {"arrow", "bolt", "quiver"}
 
 
 def test_every_row_has_a_model(data):
