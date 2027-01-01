@@ -8,7 +8,13 @@ test_sk_teachers_live is GT4's (named in the same minute).
 **test_one_truth OT12 is a wish that has never been green, not something this join broke.** The row came with QUESTS' 44d2a6c8 and is red on every sha that has it (44d2a6c8 twice, b89db85b, 9c5667d7, 16c88905, here). In play: whoever said no to Marta and then reads the tally all the same has the task again, with the right aim in the journal and on the compass; only the pop-up that should tell him so does not come. A probe here prints what holds the card back. GT6 is on the same.
 
 **07:12 UTC, the cause of OT12, printed: a talk still stands open when the test looks, and the card waits behind it, as it should.** The card is there, whole and right, as the one thing waiting: "Wilkin's Wagon / Wilkin is not here. They sent him down Hollowbone Barrow on a rope ... / Find Wilkin in Hollowbone Barrow." What holds it: `_task_card_waits` is true because the HUD is suppressed by [&"dialogue"], a page is open (modal true, card_hold true) and the hero's input is off; `ValleyTalk.talking` is still somebody (72057594037927946). Not a fight, not the road, no gap. The pop-up queue of ValleyOrientation itself is empty, so the card was handed on.
-**So nothing of the game is missing for the build. The test's own cure: say goodbye before the row, then wait for the card. Whose talk it is, is not printed yet.** Not run with that change yet; it runs now as "talk closed first".
+**So nothing of the game is missing for the build. The test's own cure: say goodbye before the row, then wait for the card.**
+
+**07:19 UTC, proved: with the talk closed first test_one_truth is green, whole, on this very sha** (the row "talk closed first"). It is Ser Aldric's own talk ("Marta sent you? Good. I'd begun to think nobody would ask.") that has opened by itself while the test walks beside him on the green. Two lines before `var was := ...`, for QUESTS to take over:
+```
+	ValleyTalk.of(v).close()
+	await _frames(30)
+```
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
