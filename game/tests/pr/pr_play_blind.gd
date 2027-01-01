@@ -829,6 +829,32 @@ func _ended_below() -> bool:
 var every_story := false          # keeps the appointments of every line that has begun, not only of what he took on himself
 
 
+## What he has said he will do with his own hands (loaves to hand out, barrels to carry): the mark shows each piece, he goes there and does it by key.
+func with_own_hands() -> void:
+	var stories: Object = ValleyLife.of(v).provider("stories")
+	for _i in 12:
+		var mine: Array = (stories.call(&"works", v) as Array).filter(func(w: Dictionary) -> bool: return every_story or String(w["line"]) == took_line)
+		if mine.is_empty():
+			return
+		var ask := String(StoryEngine.hands_of(StoryEngine.of(v.session).run_of(v.local_slot, String(mine[0]["line"]))).get("prompt", "")).trim_prefix("[@interact] ")
+		var at: Vector3 = mine[0]["pos"][0]
+		await close()
+		await come(at, 1.4)
+		for k in 9:
+			p.look_at(at)
+			await p.frames(4)
+			if p.hud_prompt().contains(ask):
+				break
+			var a := TAU * k / 8.0
+			await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.4, 0.5, 2.0)
+		if not p.hud_prompt().contains(ask):
+			note("act", "", "A piece of my work is there, and I cannot get at it: %s." % ask)
+			return
+		await p.key("E")
+		await p.frames(8)
+		note("act", "", "I did it: %s." % ask)
+
+
 func follow_errand() -> void:
 	if took_line == "" and not every_story:
 		return
@@ -836,6 +862,7 @@ func follow_errand() -> void:
 	var stories: Object = ValleyLife.of(v).provider("stories")
 	var heard := {}
 	for _k in 6:
+		await with_own_hands()
 		var spot := {}
 		for s: Dictionary in stories.call(&"spots", v):
 			if spot.is_empty() and String(s.get("line", "")) != "" and (every_story or String(s["line"]) == took_line) and not heard.has(String(s["at"]) + str(s.get("who", {}))):

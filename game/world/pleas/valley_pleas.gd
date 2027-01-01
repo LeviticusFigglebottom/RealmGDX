@@ -327,9 +327,9 @@ func _by_anchor(lv: Node, at: String, k: int) -> Vector3:
 	var n := 0
 	var r := PleaBook.rule("ring_m")
 	var start := absi(hash(at)) % 12
-	for i in 24:
+	for i in (24 if planted_three else 48):
 		var ang := TAU * float((start + (i % 12) * 5) % 12) / 12.0
-		var p := c + Vector3(cos(ang), 0.0, sin(ang)) * (r if i < 12 else r * 1.5)
+		var p := c + Vector3(cos(ang), 0.0, sin(ang)) * r * (1.0 + 0.5 * (i / 12))
 		if _clear(lv, res, p, c):
 			if n == k:
 				out = p
@@ -355,9 +355,14 @@ static func _residents(lv: Node) -> ValleyResidents:
 static func _clear(lv: Node, res: ValleyResidents, p: Vector3, from: Vector3) -> bool:
 	var w: Object = lv.get(&"world")
 	var ls: Object = w.get(&"landscape")
-	if ls != null and ((ls.call(&"_query_river_info", p.x, p.z) as Vector2).x < 2.0 or not bool(ls.call(&"_is_building_clear", p.x, p.z))):
-		return false
 	var y := float(w.call(&"ground_y_at", p.x, p.z))
+	if ls != null:
+		# The way onto the bridge lies between the banks, high and dry, and is kept clear of houses: whoever stood by the bridge had no free step anywhere.
+		var banks := (ls.call(&"_query_river_info", p.x, p.z) as Vector2).x < 2.0
+		if banks and (planted_three or y < float(w.call(&"water_level_at", p.x, p.z)) + 0.5):
+			return false
+		if not banks and not bool(ls.call(&"_is_building_clear", p.x, p.z)):
+			return false
 	if absf(y - float(w.call(&"ground_y_at", from.x, from.z))) > 1.2:
 		return false
 	var q := Vector2(p.x, p.z)
@@ -385,6 +390,28 @@ static func _clear(lv: Node, res: ValleyResidents, p: Vector3, from: Vector3) ->
 	return true
 
 
+## Tests only: the three places there were to stand beside another, and the first of them where none was free.
+static var planted_three := false
+
+
+## Where somebody stands beside whoever is at `o`, by the place `c`: to one side, to the other, behind them; where none of these is free (the river
+## bend, a wagon) the nearest open ground round them, for one who cannot be walked up to cannot be spoken with either.
+func beside(lv: Node, o: Vector3, c: Vector3) -> Vector3:
+	var res := _residents(lv)
+	var side := Vector3(-(c.z - o.z), 0.0, c.x - o.x).normalized()
+	if side == Vector3.ZERO and not planted_three:             # they stand at the place itself, as by the bridge: both stood on one spot
+		side = Vector3.RIGHT
+	var back := Vector3(o.x - c.x, 0.0, o.z - c.z).normalized()
+	var ways: Array = [side * NEAR_STEP_M, -side * NEAR_STEP_M, back * NEAR_STEP_M]
+	for far: float in ([] if planted_three else [1.0, 1.4, 1.9, 2.6]):
+		for k in 12:
+			ways.append(side.rotated(Vector3.UP, TAU * k / 12.0) * NEAR_STEP_M * far)
+	for w: Vector3 in ways:
+		if w != Vector3.ZERO and _clear(lv, res, o + w, o):
+			return o + w
+	return o + ways[0]
+
+
 ## Where `role` of `run` stands. Kept with the run (whole centimetres), so nobody moves when another run ends.
 func spot(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
@@ -395,13 +422,7 @@ func spot(lv: Node, run: Dictionary, role: String) -> Vector3:
 		var out := Vector3.INF
 		if def.has("near"):
 			var o := spot(lv, run, String(def["near"]))
-			var c := ValleyStories.anchor_pos(String(p["at"]))
-			var side := Vector3(-(c.z - o.z), 0.0, c.x - o.x).normalized() * NEAR_STEP_M
-			for v: Vector3 in [side, -side, (o - c).normalized() * NEAR_STEP_M]:
-				if out == Vector3.INF and _clear(lv, _residents(lv), o + v, o):
-					out = o + v
-			if out == Vector3.INF:
-				out = o + side
+			out = beside(lv, o, ValleyStories.anchor_pos(String(p["at"])))
 		else:
 			var taken := {}
 			for r: Dictionary in book(lv).runs(_slot(lv)).values():
