@@ -1,10 +1,12 @@
-# Result 0101_100432_quests-after5_gt4 (part, 10:16 UTC, 1 to come)
+# Result 0101_100432_quests-after5_gt4 (part, 10:17 UTC, 1 to come)
 - branch: claude/prod-quests-after; run on 44d5866a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
 **The door that answers works. test_z_one_on_the_way on 44d5866a has two red rows, both the suite's own.**
 - **OW7, proven: green in my copy with one word more** ([false, true, false, false], as wanted). `_fh().met = kept` hands over the same dictionary, `pick()` writes the door he has just met into it, and from then on it answers as one already met. **Cure:** in `says`, `_fh().met = kept.duplicate()`, and the same line once before the first reading.
 - **OW3** is older: the walk is right (["stray hound", "companion comp_alden"]), but no great story stands by the way any more in the first evening (GT4, 0101_032503).
+- **With that cure OW6b will show again**, in the same words as on f20781d5 ({ "rest": 10 }, GT4 0101_032503): it is green on 44d5866a only because the leaked dictionary counted the door as met ("enter": 3). So it is no new fault of your change, and its cause is the one written there.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
