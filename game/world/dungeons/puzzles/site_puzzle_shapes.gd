@@ -10,6 +10,7 @@ const BRIGHT := &"gold"        # theme-lint: ok (VoxelPalette group id)
 const S := SitePuzzleStage.S
 const F := SitePuzzleStage.F
 const QUARTER := PI * 0.5
+const GRAVE_RIM := 13               # how high a grave stands, in its own fine voxels
 
 
 ## Cuts every shape this level's puzzles need: `built.work_shapes` {key: [ArrayMesh, ...]}. Worker-safe.
@@ -634,6 +635,40 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 				k.box(Vector3i(i, 2, floori(i * 0.5)), Vector3i(i, 3, floori(i * 0.5) + 1), &"dtimber" if absi(i) > 2 else &"dark")
 				k.box(Vector3i(floori(-i * 0.4), 1, i), Vector3i(floori(-i * 0.4) + 1, 2, i), &"dtimber" if absi(i) > 2 else &"dark")
 			k.turned(0, 0, func(_y: int) -> float: return 4.0, &"dark")
+		"grave":                                      # a grave set in stone slabs, its lid slid off beside it ("grave:1": robbed, and its owner gone)
+			k = Chisel.new(pal, Vector3i(26, GRAVE_RIM + 4, 30), 0)
+			k.box(Vector3i(-14, 0, -28), Vector3i(14, 2, 28), &"dflag")
+			for y in range(3, GRAVE_RIM):
+				for x in range(-14, 15):
+					for z in range(-28, 29):
+						if absi(x) >= 11 or absi(z) >= 25:
+							if not (y == GRAVE_RIM - 1 and VoxelVolume.hash3(floori(x / 3.0) + 9, 3, floori(z / 3.0) + 9) > 0.8):       # (a worn rim)
+								k.dot(x, y, z, &"dflag" if posmod(z + 28, 14) > 0 else &"dcobble")
+			for i in range(3, 12):                       # the lid leans on its side
+				k.box(Vector3i(15 + floori((12 - i) * 0.7), i - 3, -25), Vector3i(17 + floori((12 - i) * 0.7), i - 2, 25), &"dflag")
+			if n == 0:
+				k.box(Vector3i(-9, 3, -23), Vector3i(9, 3, 23), &"dcloth")
+				for z in range(-20, 12, 4):              # he who lies there, under it
+					k.box(Vector3i(-5, 4, z), Vector3i(5, 4, z), &"bone")
+				k.box(Vector3i(-1, 4, -22), Vector3i(1, 5, 12), &"bone")
+				k.box(Vector3i(-3, 4, 15), Vector3i(3, 8, 20), &"bone")
+				k.box(Vector3i(-2, 6, 14), Vector3i(-1, 7, 14), &"dark")
+				k.box(Vector3i(1, 6, 14), Vector3i(2, 7, 14), &"dark")
+			else:
+				k.box(Vector3i(-10, 3, -24), Vector3i(10, 3, 24), &"dark")
+				for i in 5:
+					k.box(Vector3i(-7 + i * 3, 4, -18 + i * 7), Vector3i(-5 + i * 3, 4, -12 + i * 7), &"dcloth")
+		"slab":                                       # a leaning slab somebody has scratched on
+			k = Chisel.new(pal, Vector3i(12, 34, 5), 0)
+			for y in range(0, 31):
+				var lean := floori(y / 9.0) - 1
+				var half := 10 if y < 26 else 10 - (y - 25)
+				k.box(Vector3i(-half, y, lean - 1), Vector3i(half, y, lean + 1), &"dflag")
+			for row in 4:
+				for x in range(-7, 7 - row * 2):
+					if posmod(x * 5 + row * 3, 4) != 0:
+						var y2 := 23 - row * 4 - posmod(x, 2)
+						k.dot(x, y2, floori(y2 / 9.0), &"dark", 0)
 		"weight":
 			var r := 2.4 + minf(3.0, n * 0.3)
 			k = Chisel.new(pal, Vector3i(6, 16, 6), 0)

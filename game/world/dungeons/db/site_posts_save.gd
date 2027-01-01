@@ -12,6 +12,9 @@ extends RefCounted
 ## Written by the bus op site_dungeon_progress, action "post", arg the tag (ValleySession.record_site_dungeon_progress).
 ## Everything is checked against the plan here: a tag the place does not have, or a price that cannot be paid, is refused.
 
+##   moment:<kind>:<how>  how the place's one great moment stands (SiteMoments)
+
+const Moments := preload("res://world/dungeons/db/site_moments.gd")
 const SET := "posts"
 
 
@@ -92,6 +95,8 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 		return {ok = true, first = false, events = []}
 	var out := {ok = true, first = true, events = ["post"], post = {}}
 	match parts[0]:
+		"moment":
+			return Moments.apply(session, save, slot, site_id, parts, plan, near)
 		"paid", "pried":
 			var p := price_of(posts, parts[1])
 			if p.is_empty() or String(p.kind) == "sleeper":

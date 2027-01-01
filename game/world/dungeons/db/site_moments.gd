@@ -1,0 +1,346 @@
+extends RefCounted
+## The one great thing that HAPPENS in a generated dungeon and changes what he does next (docs/cloud/db/MOMENTS.md). Rules in
+## data/dungeons/db/moments.json, words in the theme's dungeons/moments_text.json.
+##   choose(open)      the country deals each of its places at most one, the one it has met least, and how it goes there (`play`): two
+##                     places with the same moment never play alike while there are ways left
+##   deal(plan, rec)   into the finished plan: plan.moment {kind, play, level, room, ...}; an entered place keeps its own with its plan
+##   lay(...)          on a built level: the bodies and the points it needs, by how it stands in the save (pure, the level's worker)
+##   apply(...)        what the bus op site_dungeon_progress, action "post", does with a tag "moment:<kind>:<how>" (SitePostsSave keeps it)
+##   town_word(...)    what the nearest village says of it, whichever he did
+## GRAVES, the dead get up. He walks past heaps of bones to a grave with a gift worth having. Taken, they get up; laid back, they lie
+## down again. `stand`: they stand in the rooms between him and the way out. `pass`: each waits until he goes by. `come`: they come.
+## Nothing of it ever closes a way.
+## Journeys made before SiteDeal.FROM have no `moment` in their records, so nothing of this touches them.
+
+const RULES := "dungeons/db/moments.json"
+const WORDS := "dungeons/moments_text.json"
+const HEAPS := "moment:L%02d"
+const ROBBER := "moment_robber:L%02d"
+const AROUND := 20.0                    # voxels of open floor wanted round a grave, so that it never stands in a way
+
+static var planted_none := false        # (test: nothing is dealt)
+
+
+static func rules(kind: String) -> Dictionary:
+	var v: Variant = DataRoot.shared_json(RULES)
+	return (v as Dictionary).get(kind, {}) if v is Dictionary else {}
+
+
+static func words(path: String, vals: Dictionary = {}) -> String:
+	var v: Variant = ThemeData.cached_json(WORDS)
+	for k: String in path.split("/"):
+		v = (v as Dictionary).get(k, "") if v is Dictionary else ""
+	var s := String(v) if v is String else ""
+	for k: String in vals:
+		s = s.replace("{%s}" % k, String(vals[k]))
+	return s
+
+
+static func kinds() -> Array[String]:
+	var out: Array[String] = []
+	var v: Variant = DataRoot.shared_json(RULES)
+	for k: String in (v as Dictionary) if v is Dictionary else {}:
+		if (v as Dictionary)[k] is Dictionary:
+			out.append(k)
+	return out
+
+
+static func choose(open: Array) -> void:
+	var n := {}
+	for rec: Dictionary in open:
+		if String(SiteDungeonPlanner.head(rec).size) == SiteSize.DEN:
+			continue
+		var k := SiteDungeonRoster.kind_of(rec)
+		var best := ""
+		for m: String in kinds():
+			if (rules(m).get("kinds", []) as Array).has(k) and (best == "" or int(n.get(m, 0)) < int(n.get(best, 0))):
+				best = m
+		if best != "":
+			rec["moment"] = {kind = best, play = int(n.get(best, 0))}
+			n[best] = int(n.get(best, 0)) + 1
+
+
+static func deal(plan: Dictionary, rec: Dictionary) -> void:
+	var m: Dictionary = rec.get("moment", {})
+	if m.is_empty() or planted_none or String(plan.get("preset", "")) != "":
+		return
+	var out := {}
+	match String(m.kind):
+		"graves":
+			out = _graves(plan, int(m.play))
+	if not out.is_empty():
+		plan["moment"] = out
+
+
+static func of(plan: Dictionary) -> Dictionary:
+	return plan.get("moment", {}) as Dictionary
+
+
+static func tag(kind: String, how: String) -> String:
+	return "moment:%s:%s" % [kind, how]
+
+
+static func stands(save: SiteDungeonSave, site_id: String, plan: Dictionary, how: String) -> bool:
+	return save != null and SitePostsSave.has(save, site_id, tag(String(of(plan).get("kind", "")), how))
+
+
+# ------------------------------------------------------------------ where
+
+## The rooms from the way into a level to `room`, by doors he need not find: [] when there is no such way on the level itself.
+static func way_to(plan: Dictionary, tree: Dictionary, lv: int, room: String) -> Array[String]:
+	var out: Array[String] = [room]
+	var at := room
+	var entry := String((plan.levels[lv] as Dictionary).entry)
+	while at != entry:
+		var from := String(tree.get(at, ""))
+		if from == "" or SiteMission._lvl(from) != lv:
+			return []
+		var e := SitePosts.edge_of(plan, from, at)
+		if e.is_empty() or String(e.kind) in ["secret", "oneway", "walled"]:
+			return []
+		out.push_front(from)
+		at = from
+	return out
+
+
+static func _graves(plan: Dictionary, play: int) -> Dictionary:
+	var R := rules("graves")
+	var plays: Array = R.plays
+	var P: Dictionary = plays[play % plays.size()]
+	var busy := {String(((plan.mission as Dictionary).get("boss", {}) as Dictionary).get("room", "")): true}
+	var posts := SitePosts.of(plan)
+	for x: Dictionary in (posts.price as Array) + (posts.rests as Array) + (posts.held as Array):
+		busy[String(x.room)] = true
+	for s: Dictionary in (plan.mission as Dictionary).get("set_pieces", []):
+		busy[String(s.room)] = true
+	var spine: Array = (plan.mission as Dictionary).get("spine", [])
+	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
+	var best: Array[String] = []
+	var bs := -INF
+	for lv: int in (plan.levels as Array).size():
+		var L: Dictionary = plan.levels[lv]
+		var ids: Array = (L.rooms as Dictionary).keys()
+		ids.sort()
+		for id: String in ids:
+			if busy.has(id) or id in [String(L.entry), String(L.exit_down)] or String((L.rooms[id] as Dictionary).role) in ["secret", "lever", "key"] or SitePosts._is_stairwell(L.rooms[id]):
+				continue
+			var way := way_to(plan, tree, lv, id)
+			if way.size() < 3:
+				continue
+			var s := minf(way.size(), 5.0) * 2.0 + (0.0 if spine.has(id) else 3.0) + (2.0 if String((L.rooms[id] as Dictionary).role) == "reward" else 0.0) \
+				+ minf(float(SiteMission._area(L.rooms[id])) / 20000.0, 2.0) + float(lv)
+			if s > bs:
+				bs = s
+				best = way
+	if best.is_empty():
+		return {}
+	var room: String = best[-1]
+	var on_way: Array = best.slice(1, -1).slice(-int(R.rooms_max))
+	var tiers: Array = R.count_by_tier
+	return {kind = "graves", play = String(P.id), level = SiteMission._lvl(room), room = room, heaps = on_way,
+		count = mini(int(tiers[clampi(int(plan.get("tier", 1)), 1, tiers.size()) - 1]), on_way.size() * int(R.a_room)), gift = String(P.gift)}
+
+
+static func play_of(m: Dictionary) -> Dictionary:
+	for p: Dictionary in rules(String(m.kind)).get("plays", []):
+		if String(p.id) == String(m.play):
+			return p
+	return {}
+
+
+# ------------------------------------------------------------------ on a built level
+
+## {points: {id: {kind, cell, room}}, rows, heaps: [body ids], robber}
+static func lay(plan: Dictionary, level: int, built: Dictionary, cells: Dictionary, rows: Array, posts: Dictionary) -> Dictionary:
+	var out := {points = {}, rows = rows, heaps = [], robber = ""}
+	var m := of(plan)
+	if m.is_empty() or int(m.level) != level or cells.is_empty():
+		return out
+	var C := SitePostsLive.ground(plan, level, built, cells)
+	for p: Dictionary in (posts.get("points", {}) as Dictionary).values():
+		(C.avoid as Array[Vector3]).append(Vector3((p.cell as Vector3i) - (C.origin as Vector3i)))
+	match String(m.kind):
+		"graves":
+			_lay_graves(m, C, out)
+	return out
+
+
+## Open floor of `room` farthest from its doors and things, a grave's room on every side; NOWHERE when it has none.
+static func _open_floor(C: Dictionary, room: String, apart: float) -> Vector3i:
+	var pool: Array = (C.cells as Dictionary).get(room, [])
+	var has := {}
+	for c: Vector3i in pool:
+		has[Vector2i(c.x, c.z)] = true
+	var mid := SitePostsLive._mid(C, room)
+	var got := SitePostsLive.NOWHERE
+	var bd := INF
+	for c: Vector3i in pool:
+		var v := Vector3(c)
+		var d := v.distance_squared_to(mid)
+		if d >= bd or (C.avoid as Array[Vector3]).any(func(a: Vector3) -> bool: return a.distance_to(v) < apart):
+			continue
+		var clear := true
+		for i: int in 8:
+			var q := Vector2(c.x, c.z) + Vector2.from_angle(TAU * i / 8.0) * AROUND
+			if not has.has(Vector2i(q.round())):
+				clear = false
+				break
+		if clear:
+			bd = d
+			got = c
+	return got
+
+
+static func _lay_graves(m: Dictionary, C: Dictionary, out: Dictionary) -> void:
+	var R := rules("graves")
+	var P := play_of(m)
+	var lv := int(m.level)
+	var room := String(m.room)
+	var free := true
+	var g := SitePostsLive.NOWHERE
+	for apart: float in [34.0, 24.0, 16.0]:
+		g = _open_floor(C, room, apart)
+		if g != SitePostsLive.NOWHERE:
+			break
+	if g == SitePostsLive.NOWHERE:
+		g = SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
+		free = false
+	if g == SitePostsLive.NOWHERE:
+		return
+	(C.avoid as Array[Vector3]).append(Vector3(g))
+	out.points["gift"] = {kind = "gift", cell = g + (C.origin as Vector3i), room = room, free = free}
+	var rows: Array = (out.rows as Array).duplicate()
+	var key := HEAPS % lv
+	for i: int in int(m.count):
+		var in_room := String((m.heaps as Array)[i % (m.heaps as Array).size()])
+		var c := _aside(C, in_room)
+		if c == SitePostsLive.NOWHERE:
+			continue
+		rows.append({id = "%s#%d" % [key, i], pack_key = key, species = String(R.species), role = "moment", boss = false, room_id = in_room, cell = c,
+			yaw = SitePostsLive._yaw(Vector3(c), Vector3(g))})
+		(out.heaps as Array).append("site_%s#%d" % [key, i])
+	if (out.heaps as Array).is_empty():
+		(out.points as Dictionary).clear()
+		return
+	var sign_at := SitePostsLive.NOWHERE
+	match String(P.sign):
+		"robber":                               # he had got as far as the last room before the grave
+			var r_room := String((m.heaps as Array)[-1])
+			sign_at = _aside(C, r_room)
+			if sign_at != SitePostsLive.NOWHERE:
+				var rk := ROBBER % lv
+				rows.append({id = rk + "#0", pack_key = rk, species = String(R.robber), role = "moment", boss = false, room_id = r_room, cell = sign_at, yaw = SitePostsLive._yaw(Vector3(g), Vector3(sign_at))})
+				out.robber = "site_%s#0" % rk
+		"empty":
+			sign_at = _open_floor(C, room, 40.0)
+			if sign_at == SitePostsLive.NOWHERE:
+				sign_at = SitePostsLive._spot(C, room, SitePostsLive._far_end(C, room, Vector3(g)))
+		"words":
+			var from := Vector3(g).direction_to(SitePostsLive._mid(C, String((m.heaps as Array)[-1]))) * Vector3(1, 0, 1)
+			sign_at = SitePostsLive._spot(C, room, Vector3(g) + from.normalized() * 30.0, Vector3(g), 20.0)
+	if sign_at != SitePostsLive.NOWHERE:
+		out.points["sign"] = {kind = "sign", cell = sign_at + (C.origin as Vector3i), room = room, shows = String(P.sign)}
+	out.rows = rows
+
+
+## A cell at the side of `room`, clear of all its things, and of those laid aside before.
+static func _aside(C: Dictionary, room: String) -> Vector3i:
+	var avoid: Array[Vector3] = C.avoid
+	var mid := SitePostsLive._mid(C, room)
+	var got := SitePostsLive.NOWHERE
+	var bs := -INF
+	for c: Vector3i in (C.cells as Dictionary).get(room, []) as Array:
+		var v := Vector3(c)
+		if v.distance_to(C.mouth as Vector3) < SitePostsLive.MOUTH_CLEAR:
+			continue
+		var near := 48.0
+		for a: Vector3 in avoid:
+			near = minf(near, a.distance_to(v))
+		var s := near + minf(v.distance_to(mid), 60.0) * 0.25
+		if near >= 14.0 and s > bs:
+			bs = s
+			got = c
+	if got != SitePostsLive.NOWHERE:
+		avoid.append(Vector3(got))
+	return got
+
+
+# ------------------------------------------------------------------ kept
+
+static func _no(why: String) -> Dictionary:
+	return {ok = false, first = false, events = [], why = why}
+
+
+static func gift_name(plan: Dictionary) -> String:
+	return String(SiteLootCatalog.get_default().find_row("unique", String(of(plan).get("gift", ""))).get("name", ""))
+
+
+## The gift of this place as `slot` has it in his pack; null when he has not.
+static func gift_of(session: Object, slot: int, site_id: String, plan: Dictionary) -> ItemModel:
+	var led := SiteLoot.ledger_of(session, slot)
+	if led == null:
+		return null
+	for it: ItemModel in led.list_items(slot):
+		var mt := SiteLootGrant.meta(it)
+		if String(mt.get("id", "")) == String(of(plan).get("gift", "-")) and String(mt.get("site", "")) == site_id:
+			return it
+	return null
+
+
+static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: String, parts: PackedStringArray, plan: Dictionary, near: Dictionary) -> Dictionary:
+	var m := of(plan)
+	if parts.size() != 3 or m.is_empty() or String(m.kind) != parts[1]:
+		return _no("no_such_moment")
+	var out := {ok = true, first = true, events = ["moment"], post = {}}
+	var taken := tag("graves", "taken")
+	match "%s:%s" % [parts[1], parts[2]]:
+		"graves:taken":
+			var led := SiteLoot.ledger_of(session, slot)
+			if led == null:
+				return _no("no_pack")
+			var r: Dictionary = led.submit_command(slot, "add_site_find", {site_id = site_id, place = String(near.get("name", site_id)), finds = [{cls = "unique", id = String(m.gift)}], cp = 0, goods = []})
+			if not bool(r.get("ok", false)):
+				return _no("no_pack")
+			out.post = {thing = String((r.names as Array)[0]), item_id = int((r.item_ids as Array)[0])}
+			_drop(save, site_id, tag("graves", "back"))
+		"graves:back":
+			var it := gift_of(session, slot, site_id, plan)
+			if it == null or not SitePostsSave.has(save, site_id, taken):
+				return _no("nothing_to_lay_back")
+			SiteLoot.ledger_of(session, slot).remove_item(slot, it.item_id)
+			out.post = {thing = it.display_name}
+			_drop(save, site_id, taken)
+		_:
+			return _no("no_such_moment")
+	SitePostsSave._add(save, site_id, tag(parts[1], parts[2]))
+	return out
+
+
+static func _drop(save: SiteDungeonSave, site_id: String, t: String) -> void:
+	var st := save._site(site_id)
+	(st.get(SitePostsSave.SET, []) as Array).erase(t)
+
+
+# ------------------------------------------------------------------ in the town
+
+## {key, site_id, text}: one place near `town` where he did something they know of and nobody has said so yet (`told`: a key -> bool); {} for none.
+static func town_word(save: SiteDungeonSave, roster: Dictionary, town: String, told: Callable) -> Dictionary:
+	if town == "":
+		return {}
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	var nears: Dictionary = roster.get("near_by_site_id", {})
+	var ids := plans.keys()
+	ids.sort()
+	for id: String in ids:
+		var plan: Dictionary = plans[id]
+		if of(plan).is_empty() or String((nears.get(id, {}) as Dictionary).get("name", "")) != town:
+			continue
+		for how: Array in [["taken", "kept"], ["back", "back"]]:
+			var key := "moment|%s|%s" % [id, how[1]]
+			if not stands(save, id, plan, how[0]) or bool(told.call(key)):
+				continue
+			var v: Variant = ((ThemeData.cached_json(WORDS) as Dictionary).get(String(of(plan).kind), {}) as Dictionary).get("town", {})
+			var pool: Array = (v as Dictionary).get(how[1], [])
+			if not pool.is_empty():
+				return {key = key, site_id = id, text = String(pool[RealmRng.hash_string(id) % pool.size()]).replace("{gift}", gift_name(plan)).replace("{site}", SiteDungeonStory.name(plan, nears.get(id, {})))}
+	return {}

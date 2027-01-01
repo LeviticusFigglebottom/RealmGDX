@@ -20,6 +20,7 @@ extends RefCounted
 ## No player singletons: every per-player answer takes a player slot. No global RNG.
 
 const TICKS_PER_DAY := 1440
+const Moments := preload("res://world/dungeons/db/site_moments.gd")
 const TALK_META := &"site_after_talk"
 
 
@@ -290,12 +291,19 @@ static func _talk_state(session: Object, d: int) -> Dictionary:
 ## not yet told talk.repeats times, a site near `town` first. Records the telling.
 static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	var save := save_of(session)
-	if save == null or not (save.after.get("sites") is Dictionary) or (save.after.sites as Dictionary).is_empty():
+	if save == null:
 		return {}
 	var TK: Dictionary = SiteAfter.rules().get("talk", {})
 	var d := today(session)
 	var ts := _talk_state(session, d)
 	if int((ts.said as Dictionary).get(player_slot, 0)) >= int(TK.get("per_day", 3)):
+		return {}
+	var mw := Moments.town_word(save, _roster(session), town, func(k: String) -> bool: return (ts.told as Dictionary).has("%d|%s" % [player_slot, k]))
+	if not mw.is_empty():                     # what he did at a grave, or for somebody shut in there: the nearest village knows, and says it once
+		ts.told["%d|%s" % [player_slot, mw.key]] = 1
+		ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+		return {site_id = mw.site_id, state = "moment", who = "", text = mw.text}
+	if not (save.after.get("sites") is Dictionary) or (save.after.sites as Dictionary).is_empty():
 		return {}
 	for s: Dictionary in DbBossTalk.sites(session) if town != "" else []:      # the nearest village first speaks of the lord who fell, once
 		var fk := "fell|%d|%s" % [player_slot, String(s.site_id)]

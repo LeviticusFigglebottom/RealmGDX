@@ -13,6 +13,7 @@ extends RefCounted
 
 const FROM := 5                          # RegionSwitch: older journeys keep every lord
 const MANY := 2
+const Moments := preload("res://world/dungeons/db/site_moments.gd")
 
 static var planted_alike := false        # (test: nothing is dealt)
 
@@ -48,6 +49,7 @@ static func choose(rows: Array, country: int, world_seed: int) -> void:
 					k = other
 			rec["kind"] = k
 		kinds[k] = int(kinds.get(k, 0)) + 1
+	Moments.choose(open)
 	var greats := {}                          # room -> how many places have it
 	var both := {}                            # lord|room -> how many
 	for r: Array in rows:

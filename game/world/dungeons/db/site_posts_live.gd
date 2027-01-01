@@ -59,20 +59,10 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	var den: Dictionary = P.den
 	if mine.is_empty() and (den.is_empty() or int(den.level) != level):
 		return out
-	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rids: Array = rooms.keys()
 	rids.sort()
-	var C := {cells = SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin), avoid = [] as Array[Vector3],
-		mouth = Vector3((built.get("entrance_pos", Vector3i.ZERO) as Vector3i) - origin), origin = origin, rooms = rooms, vol = built.get("volume", null)}
+	var C := ground(plan, level, built, SiteDungeonOccupants._cells_by_room(rooms, rids, reach, built.get("origin", Vector3i.ZERO)))
 	out["cells"] = C.cells                                   # (who comes after asks for the same sorting: ValleySiteDungeons.prepare)
-	var avoid: Array[Vector3] = C.avoid
-	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
-		if not String((m as Dictionary).get("kind", "")) in ["set_piece", "boss"]:
-			avoid.append(Vector3(((m as Dictionary).pos as Vector3i) - origin))
-	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
-		avoid.append(Vector3((v as Vector3i) - origin))
-	for sp: Variant in SiteLive.points(plan, level).values():
-		avoid.append(Vector3(((sp as Dictionary).pos as Vector3i) - origin))
 	var stand: Array = []
 	for r: Variant in rows:
 		stand.append((r as Dictionary).duplicate())
@@ -94,6 +84,21 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	if not den.is_empty() and int(den.level) == level:
 		_lay_den(den, plan, built, C, stand, out)
 	return out
+
+
+## What a level offers to whoever lays something out on it: the cells of its rooms, and the points those things keep clear of. Pure.
+static func ground(plan: Dictionary, level: int, built: Dictionary, cells: Dictionary) -> Dictionary:
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var avoid: Array[Vector3] = []
+	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
+		if not String((m as Dictionary).get("kind", "")) in ["set_piece", "boss"]:
+			avoid.append(Vector3(((m as Dictionary).pos as Vector3i) - origin))
+	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
+		avoid.append(Vector3((v as Vector3i) - origin))
+	for sp: Variant in SiteLive.points(plan, level).values():
+		avoid.append(Vector3(((sp as Dictionary).pos as Vector3i) - origin))
+	return {cells = cells, avoid = avoid, mouth = Vector3((built.get("entrance_pos", Vector3i.ZERO) as Vector3i) - origin), origin = origin,
+		rooms = built.get("rooms", {}), vol = built.get("volume", null)}
 
 
 ## The stand cell of `room` nearest `want`, clear of the other points (closer to them in a cramped room) and of the way out.

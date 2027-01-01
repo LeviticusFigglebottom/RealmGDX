@@ -23,6 +23,8 @@ extends RefCounted
 const SiteFine := preload("res://world/dungeons/site/site_fine.gd")
 const SiteMovers := preload("res://world/dungeons/site/site_movers.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const Moments := preload("res://world/dungeons/db/site_moments.gd")
+const MomentsLive := preload("res://world/dungeons/db/site_moments_live.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
 const MeshKit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -147,6 +149,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		var rids: Array = (built.get("rooms", {}) as Dictionary).keys()
 		rids.sort()
 		room_cells = SiteDungeonOccupants._cells_by_room(built.get("rooms", {}), rids, reach, built.get("origin", Vector3i.ZERO))
+	var moments := Moments.lay(plan, level, built, room_cells, occ.get("occupants", []), posts)      # what happens there, once (docs/cloud/db/MOMENTS.md)
+	occ["occupants"] = moments.rows
 	var near_cells := DbBossLive.near_cells(plan, built, level, room_cells)
 	if tick >= 0 and DungeonWatch.kept(plan):
 		occ["occupants"] = DungeonWatch.away(occ.get("occupants", []) as Array, int(plan.get("seed", 1)) * 31 + level, tick)   # those out for food
@@ -209,7 +213,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = shell.faces, meshes = shell.meshes, fines = fines, movers = movers,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve, posts = posts, room_cells = room_cells, near_cells = near_cells, ms = ms,
+		delve = delve, posts = posts, moments = moments, room_cells = room_cells, near_cells = near_cells, ms = ms,
 	}
 
 
@@ -771,6 +775,10 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if posts != null:
 		slots[slot]["posts"] = posts
 		n.add_child(posts)
+	var moments := MomentsLive.make(self, slot, prep, site, ctx.bestiary)
+	if moments != null:
+		slots[slot]["moments"] = moments
+		n.add_child(moments)
 	_note("commit: scenes, things, posts", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 
 
@@ -1336,6 +1344,13 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			if (pps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "p", id = "p|" + String(id), pos = pps[id]}
+	var mo := MomentsLive.here(slots[slot])
+	for id: String in mo.use_points() if mo != null else {}:
+		var mp: Vector3 = mo.at(id)
+		var md := KeyChoice.eyed(mp - w, face)
+		if mp.distance_to(w) <= POINT_REACH_M and md < bd:
+			bd = md
+			best = {kind = "m", id = "m|" + id, pos = mp}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -1411,6 +1426,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return (slots[slot].keeper as HoweKeeper).words("look")
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
+	if String(u.kind) == "m":
+		return MomentsLive.here(slots[slot]).prompt(String(u.id).substr(2))
 	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid
 	if pl != null and (String(u.kind) == "p" or pl.asks(String(u.id))):
 		return pl.prompt(String(u.id).trim_prefix("p|"))
@@ -1503,6 +1520,9 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		var by_tool := EarthWaysHeap.press(self, slot, player_slot, Callable(stage as Object, &"use").bind(point_id.substr(2), player_slot) if stage is Object else Callable())
 		if not by_tool.is_empty():
 			return by_tool
+	if point_id.begins_with("m|"):
+		var mo := MomentsLive.here(slots[slot])
+		return mo.use(point_id.substr(2), player_slot) if mo != null else {ok = false, why = "no_moment", opened = [], events = [], results = []}
 	var pl := SitePostsLive.here(slots[slot])     # cloud DB: a price, a crawl, a fire, what a den asks
 	if point_id.begins_with("p|") or (pl != null and pl.asks(point_id)):
 		return pl.use(point_id.trim_prefix("p|"), player_slot) if pl != null else {ok = false, why = "no_post", opened = [], events = [], results = []}

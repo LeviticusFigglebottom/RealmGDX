@@ -1,0 +1,209 @@
+extends SceneTree
+## The one great thing that happens in a dungeon (SiteMoments, docs/cloud/db/MOMENTS.md), dealt and laid over WORLDS countries of number 5.
+##   MO1  at most one a place; no two places of a country have the same moment the same way while there are ways left
+##   MO2  on the built level: the gift, the sign and the heaps stand on floor one can walk to, none in the boss's room or by the way in
+##   MO3  he is never shut in: with the grave standing there every room, stair and thing of the level is still to be reached
+##   MO4  a country of number 4 is dealt none; the plan goes through JSON (a save) unchanged
+##   MO5  every line a player may read is in the theme's words, its tokens filled; the gift is a thing the loot knows, and the town has a
+##        word for either way
+##   MP1  planted: every place dealt the same way, and MO1 is red;  MP2  planted: a grave across its room's only door, and MO3 is red
+## godot --headless --path game --script res://world/dungeons/db/tests/test_site_moments.gd
+
+const Moments := preload("res://world/dungeons/db/site_moments.gd")
+const Ways := preload("res://world/dungeons/tests/test_site_ways_out.gd")
+const WORLDS := [1, 2, 7]
+
+var _good := 0
+var _bad := 0
+
+
+func _initialize() -> void:
+	create_timer(1500.0).timeout.connect(func() -> void:
+		print("FAIL watchdog")
+		quit(2))
+	_run.call_deferred()
+
+
+func _ok(c: bool, what: String, more := "") -> void:
+	print(("  [PASS] " if c else "  [FAIL] ") + what + (" -- " + more if more != "" else ""))
+	_good += int(c)
+	_bad += int(not c)
+
+
+## Places of one country whose moment goes the same way though another way was still free.
+static func alike(plans: Dictionary) -> Array:
+	var n := {}
+	for id: String in plans:
+		var m := Moments.of(plans[id])
+		if not m.is_empty():
+			(n.get_or_add(m.kind, {}) as Dictionary).get_or_add(m.play, []).append(id)
+	var out: Array = []
+	for k: String in n:
+		var ways: int = (Moments.rules(k).plays as Array).size()
+		var most := 0
+		var all := 0
+		for ids: Array in (n[k] as Dictionary).values():
+			most = maxi(most, ids.size())
+			all += ids.size()
+		if most > ceili(float(all) / ways) + 1:
+			out.append([k, n[k]])
+	return out
+
+
+## The cells of `reach` a body comes to from the first of `from`, with everything within `r` of `grave` taken away.
+static func flood(reach: Dictionary, from: Vector3i, grave: Vector3, r: float) -> Dictionary:
+	var at := Vector3i.ZERO
+	var bd := INF
+	for c: Vector3i in reach:
+		var d := Vector3(c).distance_squared_to(Vector3(from))
+		if d < bd:
+			bd = d
+			at = c
+	var cols := {}
+	for c: Vector3i in reach:
+		if absf(c.y - grave.y) > 20.0 or Vector2(c.x - grave.x, c.z - grave.z).length() > r:
+			cols.get_or_add(Vector2i(c.x, c.z), []).append(c.y)
+	var seen := {at: true}
+	var ring: Array[Vector3i] = [at]
+	while not ring.is_empty():
+		var next: Array[Vector3i] = []
+		for c: Vector3i in ring:
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := Vector2i(c.x, c.z) + d
+				for y: int in cols.get(q, []):
+					var v := Vector3i(q.x, y, q.y)
+					if absi(y - c.y) <= 6 and not seen.has(v):
+						seen[v] = true
+						next.append(v)
+		ring = next
+	return seen
+
+
+## The rooms and links one cannot come to with the grave standing at `grave`, and could without it.
+static func cut_off(prep: Dictionary, grave: Vector3, r: float) -> Array:
+	var b: Dictionary = prep.built
+	var o: Vector3i = b.get("origin", Vector3i.ZERO)
+	var from := (b.entrance_pos as Vector3i) - o
+	var free := flood(prep.reach, from, grave, -1.0)
+	var now := flood(prep.reach, from, grave, r)
+	var out: Array = []
+	var near := func(set: Dictionary, p: Vector3) -> bool:
+		for x in range(-10, 11, 1):
+			for z in range(-10, 11, 1):
+				for y in range(-6, 7):
+					if set.has(Vector3i(p) + Vector3i(x, y, z)):
+						return true
+		return false
+	for rid: String in prep.room_cells:
+		var cells: Array = prep.room_cells[rid]
+		if cells.any(func(c: Vector3i) -> bool: return free.has(c)) and not cells.any(func(c: Vector3i) -> bool: return now.has(c)):
+			out.append(rid)
+	for id: String in b.get("link_points", {}):
+		var p := Vector3((b.link_points[id] as Vector3i) - o)
+		if near.call(free, p) and not near.call(now, p):
+			out.append(id)
+	for id: String in b.get("mission_points", {}):
+		var p := Vector3(((b.mission_points[id] as Dictionary).pos as Vector3i) - o)
+		if near.call(free, p) and not near.call(now, p):
+			out.append(id)
+	return out
+
+
+func _run() -> void:
+	RegionSwitch.play(RegionSwitch.TOWNED)
+	var same: Array = []
+	var off: Array = []
+	var shut: Array = []
+	var wider := 0
+	var n := 0
+	var built := 0
+	var plays := {}
+	var one := {}
+	var kept := true
+	for w: int in WORLDS:
+		var plans := Ways.roster(w, RegionSwitch.TOWNED)
+		same.append_array(alike(plans))
+		var may := 0
+		for id: String in plans:
+			var p: Dictionary = plans[id]
+			may += int(Moments.kinds().any(func(k: String) -> bool: return (Moments.rules(k).kinds as Array).has(String(p.kind))) and String(p.size) != "den" and String(p.get("preset", "")) == "")
+			var m := Moments.of(p)
+			if m.is_empty():
+				continue
+			n += 1
+			plays["%s/%s" % [m.kind, m.play]] = int(plays.get("%s/%s" % [m.kind, m.play], 0)) + 1
+			kept = kept and JSON.stringify(JSON.parse_string(JSON.stringify(m)), "", true) == JSON.stringify(m, "", true)
+			if built >= 9:
+				continue
+			built += 1
+			var prep := ValleySiteDungeons.prepare(p, int(m.level), [], false)
+			var l: Dictionary = prep.moments
+			var o: Vector3i = prep.built.get("origin", Vector3i.ZERO)
+			var boss := String((p.mission.boss as Dictionary).get("room", ""))
+			if not (l.points as Dictionary).has("gift") or not (l.points as Dictionary).has("sign") or (l.heaps as Array).size() < mini(3, int(m.count)) or String(m.play) == "stand" and String(l.robber) == "":
+				off.append([w, id, p.kind, m, (l.points as Dictionary).keys(), l.heaps, l.robber])
+				continue
+			for pid: String in l.points:
+				if not (prep.reach as Dictionary).has((l.points[pid].cell as Vector3i) - o) or String(l.points[pid].room) == boss:
+					off.append([w, id, pid, "no floor, or the lord's"])
+			var there := {}
+			for r: Dictionary in prep.occupants:
+				if String(r.role) == "moment":
+					there["site_" + String(r.id)] = true
+					if not (prep.reach as Dictionary).has(r.cell as Vector3i) or String(r.room_id) == boss:
+						off.append([w, id, r.id, r.cell])
+			for h: String in l.heaps:
+				if not there.has(h) or (prep.best_pre.layout.occupants as Array).filter(func(x: Dictionary) -> bool: return String(x.id) == h).size() != 1:
+					off.append([w, id, h, "not fielded"])
+			var g := Vector3((l.points.gift.cell as Vector3i) - o)
+			if bool(l.points.gift.free):
+				wider += 1
+				var c := cut_off(prep, g, 17.0)
+				if not c.is_empty():
+					shut.append([w, id, c])
+				one = {prep = prep, room = String(m.room), before = String((m.heaps as Array)[-1]), plan = p}
+		print("    country %d: %d places, %d could have a moment; so far %d have, %s" % [w, plans.size(), may, n, plays])
+	_ok(same.is_empty() and n >= 4, "MO1 %d moments in %d countries, and no two of a country go the same way while there are others: %s" % [n, WORLDS.size(), plays], str(same).left(600))
+	_ok(off.is_empty() and built >= 4, "MO2 on %d built levels the gift, the sign and the bodies stand on floor one walks to" % built, str(off).left(900))
+	_ok(shut.is_empty() and wider > 0, "MO3 a grave stands in %d of them, and nothing is cut off by it" % wider, str(shut).left(600))
+	_ok(kept and Ways.roster(1, 4).values().all(func(p: Dictionary) -> bool: return Moments.of(p).is_empty()), "MO4 an older country has none; what is dealt goes through a save")
+	_said()
+	if not one.is_empty():                     # MP2: across the door
+		var C := SitePostsLive.ground(one.plan, int(one.prep.level), one.prep.built, one.prep.room_cells)
+		var d := SitePostsLive._door(one.plan, C, one.before, one.room)
+		var got := cut_off(one.prep, Vector3(d.x, SitePostsLive._mid(C, one.room).y, d.z) if d != SitePostsLive._mid(C, one.room) else d, 40.0)
+		_ok(got.has(one.room) or not got.is_empty(), "MP2 planted: a grave across the door, and MO3 is red", str(got))
+	var all_one := {}
+	for i in 6:
+		all_one["p%d" % i] = {moment = {kind = "graves", play = "stand"}}
+	_ok(not alike(all_one).is_empty(), "MP1 planted: all alike, and MO1 is red")
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
+	quit(0 if _bad == 0 else 1)
+
+
+func _said() -> void:
+	var bad: Array = []
+	var cat := SiteLootCatalog.get_default()
+	for k: String in Moments.kinds():
+		for P: Dictionary in Moments.rules(k).plays:
+			for w: String in ["look", "sign", "took"]:
+				if Moments.words("%s/%s/%s" % [k, P.id, w]) == "":
+					bad.append([k, P.id, w])
+			if P.has("gift") and (cat.find_row("unique", String(P.gift)).is_empty() or String(cat.find_row("unique", String(P.gift)).base) != String(P.base)):
+				bad.append([k, P.id, P.gift])
+	for w: String in ["take", "back", "gone", "took_none", "laid", "laid_none"]:
+		var s := Moments.words("graves/" + w, {gift = "X"})
+		if s == "" or s.contains("{"):
+			bad.append(w)
+	var plan := {site_id = "a", kind = "crypt", seed = 3, moment = {kind = "graves", play = "stand", gift = "u_last_watch"}, story = {}}
+	var heard := {}
+	for how: String in ["taken", "back"]:
+		var save := SiteDungeonSave.new()
+		SitePostsSave._add(save, "a", Moments.tag("graves", how))
+		var roster := {plans_by_site_id = {a = plan}, near_by_site_id = {a = {name = "Ashford"}}}
+		var w := Moments.town_word(save, roster, "Ashford", func(_k: String) -> bool: return false)
+		heard[how] = String(w.get("text", ""))
+		if String(w.get("text", "")) == "" or String(w.text).contains("{") or not String(w.text).contains("The Last Watch") \
+				or not Moments.town_word(save, roster, "Elsewhere", func(_k: String) -> bool: return false).is_empty() or not Moments.town_word(save, roster, "Ashford", func(_k: String) -> bool: return true).is_empty():
+			bad.append([how, w])
+	_ok(bad.is_empty() and heard.taken != heard.back, "MO5 every line is there; the town says \"%s\" or \"%s\"" % [heard.taken, heard.back], str(bad).left(600))

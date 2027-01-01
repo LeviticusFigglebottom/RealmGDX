@@ -282,6 +282,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	p.stats = stats(p)
 	LordHalls.furnish(p, record)
 	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
+	SiteDungeonRoster.SiteDeal.Moments.deal(p, record)
 	p.digest = digest(p)
 	return p
 

@@ -1,0 +1,18 @@
+{
+ "format": "realm.dungeon.moments",
+ "schema_version": 1,
+ "doc": "The one great thing that happens in a generated dungeon (docs/cloud/db/MOMENTS.md): at most one a place, in a journey of country number 5 and on. kinds: where it may happen. Each `plays` is one way the same moment goes, so that two places of a country never play alike.",
+ "graves": {
+  "kinds": ["barrow", "catacomb", "crypt"],
+  "species": "skeleton",
+  "robber": "grave_robbers",
+  "count_by_tier": [3, 3, 4, 4, 5, 5],
+  "rooms_max": 3,
+  "a_room": 2,
+  "plays": [
+   {"id": "stand", "gift": "u_last_watch", "base": "wpn.blade.long", "arch": "bastard_longsword", "sign": "robber", "leash_m": 7.0},
+   {"id": "pass", "gift": "u_sextons_mace", "base": "wpn.blunt.mace", "arch": "flanged_mace", "sign": "empty", "near_m": 4.5},
+   {"id": "come", "gift": "u_door_wardens_axe", "base": "wpn.heavy.hatchet", "arch": "battle_axe", "sign": "words", "step_s": 1.5}
+  ]
+ }
+}

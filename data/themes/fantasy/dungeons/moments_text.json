@@ -1,0 +1,34 @@
+{
+ "format": "realm.dungeon.moments_text",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "What is said of the one great thing that happens in a dungeon (data/dungeons/db/moments.json). {gift} the thing in the grave, {site} the place.",
+ "graves": {
+  "take": "[@interact] Take {gift} from the grave. (The bones on the way here all lie with their skulls toward it.)",
+  "back": "[@interact] Lay {gift} back in the grave. The dead will lie down again.",
+  "gone": "The grave is empty, and you no longer have what lay in it.",
+  "still": "Nobody is left down here to ask for it back.",
+  "took_none": "You lift {gift} out. Nothing stirs. Those who would have come for it are broken already.",
+  "laid": "You lay {gift} back where it was. Behind you, one after another, they lie down.",
+  "laid_none": "You lay {gift} back where it was. It is very quiet.",
+  "stand": {
+   "look": "[@interact] Look at the dead man",
+   "sign": "A grave robber, not long dead. His hand is still closed round something torn from a grave, and there are finger marks on his throat as thin as twigs. He had got this far.",
+   "took": "Bone scrapes on stone along the way you came. They are getting up, and they stand between you and the way out."
+  },
+  "pass": {
+   "look": "[@interact] Look into the open grave",
+   "sign": "This grave has been robbed already. Dust lies thick in it, but the bones of its owner are gone, and bare footprints lead to the passage and do not come back.",
+   "took": "Nothing happens. Then, somewhere on the way you came, a single bone rolls over the floor."
+  },
+  "come": {
+   "look": "[@interact] Read what is scratched on the slab",
+   "sign": "Scratched on the slab by somebody in a hurry: WE PUT IT BACK AND THEY LAY DOWN. LEAVE IT LIE.",
+   "took": "Far off, something gets to its feet. Then another. Their steps are coming here."
+  },
+  "town": {
+   "kept": ["They say {gift} has left its grave at {site}, and that somebody here carries it. I would not sleep with that in the house.", "My grandmother's people are buried at {site}. {gift} was theirs. Nobody will ask you for it. They will only know."],
+   "back": ["Somebody at {site} had {gift} in his hand and laid it back. People here have taken note of that.", "You could have walked out of {site} with {gift}. You put it back. My dead lie there too, so thank you."]
+  }
+ }
+}
