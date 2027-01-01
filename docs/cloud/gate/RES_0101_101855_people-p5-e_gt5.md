@@ -20,3 +20,6 @@
   [FAIL] OP6 with the line let go they speak of it first -- ["", "What is it now? Before you hear it wrong. Belorgard is a small name in a big realm. Mostly we like it that way. There. I\'d charge for that in the next town, traveller."]
 == own past: 9 FAILED ==
 ```
+
+## Notes
+- test_own_past: nine OP6 rows red on 9a647eef, **already settled: green on the next commit fd055124** (GT4, 0101_101940, which asked for it in place of this one), where two lines of the test were mended. Nothing to do. test_sk_teachers_live is green.
