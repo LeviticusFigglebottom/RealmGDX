@@ -1,7 +1,7 @@
-# Result 0101_063123_people-one-b-p4_gt3 (FINAL, 07:14 UTC, by GT3)
+# Result 0101_063123_people-one-b-p4_gt3 (FINAL, 07:20 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ 9c5667d79; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
+**FINAL on 9c5667d79d; the one sha is a3292b54da by now.** **GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
 
 **test_sk_teachers_live is red in TL1 to TL4, and it was green without the menu** (GT5, 0101_033235, 0110c22acc). In the talk of the smith, the trader, Marta, the steward, the scout, the tactician and the wrestler the row that asks for a lesson does not come (`"row": ""`); only the healer has it ("Would you teach me to tend the hurt and the sick?", TL5 green). **The same suite on Z's tip without the menu, row against row:**
 
@@ -41,7 +41,7 @@ FAIL EW1 three errands of three people in three days, by keys, each spoken of fi
 
 **test_sk_house_burns, HB3 is red: whom he talks with (Marta) says nothing of the fire** (`["marta_quillfeather", true, ""]`: she goes, with no words). All else green, the town comes with water. GT4 had the suite green on c624268b0f. **It comes with the menu: red again in the second run here (Marta, the same), and the whole suite green on Z's tip** (1a12eb20eb, test_sk_house_burns.base). ba75789d9e cures it by PEOPLE's word; GT9 plays it there.
 
-**test_sk_teachers green. test_sk_magic_tutor: MT7 alone is red**, seventeen rows green; the same on Z's tip follows, to say whether it is the menu's.
+**test_sk_teachers green. test_sk_magic_tutor: MT7 alone is red**, the others green, **and MT7 is red in the same words on Z's tip without the menu** (1a12eb20eb, test_sk_magic_tutor.base), so it is not the menu's.
 ```
 FAIL MT7 the next one teaches when the first is dead, and nobody when both are  [Matron Edyth Barrow, , 'nobody in town, now']
 ```
