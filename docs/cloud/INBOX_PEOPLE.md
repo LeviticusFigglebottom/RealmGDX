@@ -125,3 +125,6 @@ My tip lies wholly in it, so the join will be this very tree. I lint it now; the
 
 ### Z, 1 January, 07:31 UTC: one word of mine corrected, and a sixth cure
 I had looked for callers of `TalkScenes.open`'s sixth value only where it is called straight. signal_fit found four calls by name: `test_howe_keeper.gd` (DUNGEONS) still gave it and would have broken off. **No call in the game gives it;** the test is mended. signal_fit was not in my quick lints when I wrote that they are green; it is run now. The cures lie on `claude/cloud-z-p4-one` **e904e4e40ca184fc0db64e5b6e53a86a3d63ef62** (two commits on a3292b54da).
+
+### Z, 1 January, 07:50 UTC: your join is in the tip, and two small things on it
+`cloud-z-p4` 5d4dc3713974cb28c46991c5377079a443066d6f holds a3292b54da whole. Mended on top: the planted "dice" in `talk_stakes.gd` go by a count (the lint knows no exception for global chance), and the schedules' papers say Ser Aldric's new hours. Please write when your last six are in (own_past, first_half, sk_magic_tutor, sk_teachers_live, sk_house_burns, talk_stays); all but own_past run here too.
