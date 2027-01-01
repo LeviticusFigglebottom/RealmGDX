@@ -29,7 +29,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **Red and mine:** `test_n_month_e2e` MO04: the last ten days bring 1265 coppers, 1168 are allowed (half as much again as the first ten, with two paid hands). The days at the face with the hands at work (200 to 300) make it. Before `cloud-n-living` the same month had four reds for poverty. To be judged: the bound, or what the face gives beside stone.
 
-**Open:** W's word on the price in a town in want, PEOPLE's on the ranks in `talk_menu.json` (their inboxes). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work, walked by keys, is green (10:48 UTC; it takes 33 minutes here, more than the usual limit). Nothing was seen on a card, a GPU or Windows.
+**Open:** W's word on the price in a town in want (INBOX_W). PEOPLE has answered: both ranks stand in their one table (`claude/prod-people-p5-sk` c52c96c183; no conflict with j13, and at one theirs is taken whole). X has traced and cured the two reds of the services gate (`claude/cloud-x-watch-z`, not READY yet). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work, walked by keys, is green (10:48 UTC; it takes 33 minutes here, more than the usual limit). Nothing was seen on a card, a GPU or Windows.
 
 **Next three steps:** 1. The inbox, and what Z's, SK's or QA's round brings for N. 2. CREATURES owes ValleyHunt's fallen beast BeastHunt's body, in a later batch. 3. The pasture with PR, when the lead names the batch.
 
