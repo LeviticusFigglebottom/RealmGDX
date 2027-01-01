@@ -5,6 +5,7 @@
 2 name(s) not on the commit asked, not run.
 
 **Taken by GT10, 07:39 UTC: test_every_script_loads, test_stall_window, test_trade_window, test_counter_deal, test_goal_plate, test_hurt_and_fight, test_troll_signs, test_settings_window, test_journal_screen.** What is not named here is free.
+test_journal_screen: no such suite on this commit. test_stall_window: one SCRIPT ERROR (reads 'shop' of a freed object), red twice. test_troll_signs TS4 (the roof's line stands 0.03 s) red twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
