@@ -316,6 +316,7 @@ func _fit_cols() -> void:
 	for l: Label in [_purse_hdr, _pack_hdr]:
 		l.clip_text = not small
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if small else TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if small else TextServer.OVERRUN_TRIM_ELLIPSIS   # a wrapped line with the dots asks for no height of its own, and stood there as nothing
 	if win.subtitle_label != null:
 		win.subtitle_label.visible = not small
 	_side_btn.text = ScreenWords.w("items.exchange_window.for_sale" if showing_mine else "items.exchange_window.your_pack")
