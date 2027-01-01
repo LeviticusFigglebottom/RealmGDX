@@ -3820,7 +3820,7 @@ func _sync_crowds(dt: float) -> void:
 		var turn := 0.0
 		var read := LordShow.read_of(rec, lord) if shown.is_empty() and clip in ["rear", "strike"] else ""
 		if read != "":
-			sgn = (1.0 if int(rec.swing_n) % 2 == 0 else -1.0) if read == "sweep" else 0.0
+			sgn = -1.0 if read == "sweep" else 0.0           # (the low clips of all of them draw back to their right)
 		if sgn != 0.0 and clip == "rear":
 			turn = smoothstep(0.0, LordShow.turned_by(_cur_windup(rec) - OccupantBody.STRIKE_S), phase)
 		elif sgn != 0.0 and clip == "strike":
@@ -3830,10 +3830,9 @@ func _sync_crowds(dt: float) -> void:
 		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
 		if absf(float(rec.turned)) > 0.001:
 			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
-			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
-		if read != "" or rec.has("bows"):
-			rec["bows"] = lerpf(float(rec.get("bows", 0.0)), LordShow.lean(read, clip, phase, STRIKE_LANDS), 1.0 - exp(-maxf(dt, 0.0) * 14.0))
-			basis = basis * Basis(Vector3.RIGHT, float(rec.bows))
+			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned))
+			if read == "":                                     # (tipped over, a beast's forelegs went into the floor)
+				basis = basis * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
 		basis = basis * _on_slope(rec, at, clip, dt)
 		if lurking:
 			at.y += LURK_UP_M

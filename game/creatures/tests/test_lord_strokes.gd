@@ -18,6 +18,7 @@ const WIND_S := 1.2
 var _pass := 0
 var _fail := 0
 var _b: Object = null
+var _small := 1.0                        # how much smaller this body is drawn, the same in all its pictures
 
 
 func _ok(what: String, good: bool, more := "") -> void:
@@ -54,11 +55,10 @@ func _run() -> void:
 ## What is drawn of `sp` in the wind-up of `read`, his `swing`th: [[clip, basis] after 0.35 s, the same at its end, the stroke's clip].
 func _drawn(b: WildBestiary, read: String, swing: int) -> Array:
 	var rec: Dictionary = b.occupants[0]
-	rec.tell = READS[read][0]
+	rec["tell"] = READS[read][0]
 	rec["guard_break_blow"] = READS[read][1]
 	rec.swing_n = swing
 	rec.windup_s = WIND_S
-	rec.erase("bows")
 	rec.erase("turned")
 	rec.attack_t = -1.0
 	var out: Array = []
@@ -84,8 +84,12 @@ func _picture(arr: Array, m: CreatureMotion, d: Array) -> PackedByteArray:
 	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
 	var nv := PackedVector3Array()
 	nv.resize(vs.size())
+	var all := 0.0
 	for i in vs.size():
-		nv[i] = m.xf[bi[i * 4]].affine_inverse() * ((d[1] as Basis) * (m.xf[bi[i * 4]] * vs[i]))
+		all = maxf(all, (m.xf[bi[i * 4]] * vs[i]).y)
+	_small = minf(_small, 3.5 / maxf(all, 3.5))      # a drake of ten metres does not go into the picture: all of it smaller
+	for i in vs.size():
+		nv[i] = m.xf[bi[i * 4]].affine_inverse() * (((d[1] as Basis) * (m.xf[bi[i * 4]] * vs[i])) * _small)
 	at[Mesh.ARRAY_VERTEX] = nv
 	return _b._black(at, m, String(d[0]), float(d[2]))
 
@@ -112,6 +116,9 @@ func _creature(sp: String, heads: Array, planted: bool) -> void:
 	var spec := CreatureLibrary.spec_of(String(rec.figure))
 	var m := CreatureMotion.new(spec)
 	var arr: Array = CreatureMesh.new(spec).arrays({})
+	_small = 1.0
+	for c: String in ["rear", "rear2"]:
+		_picture(arr, m, [c, Basis.IDENTITY, 1.0])
 	var clips := {}
 	var at_once := 1.0
 	var at_end := 1.0

@@ -54,13 +54,10 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 
 ## A boss in a borrowed body (bosses.json without one of his own) has two blows drawn and had them by turns, whatever he meant: PARRY
 ## and NO PARRY looked the same. Now the clip follows the stroke. What may be parried comes from above, the higher of his two clips,
-## and for a heavy one he leans back under it; what may not is the lower one, turned out to a side and bent over it. So is the side cut
-## of one of the people (PersonFoe), and over the head what may be parried.
+## what may not is the lower one, his body turned
+## away to the side it comes from. So is the side cut of one of the people (PersonFoe), and over the head what may be parried.
 static var planted_turns := false        # (test: by turns, as it was)
 static var _high := {}                   # figure -> which of "rear", "rear2" goes higher
-
-const LEAN_BACK := 0.20                  # rad
-const LEAN_OVER := 0.26
 
 ## "heavy" PARRY, "sweep" NO PARRY, "gaze", "plain"; "" for who is no boss of a hall, or has a body made for it.
 static func read_of(rec: Dictionary, lord: bool) -> String:
@@ -106,12 +103,6 @@ static func told_by_person(read: String, clip: String) -> String:
 	if read == "" or not (clip.begins_with("rear") or clip.begins_with("strike")):
 		return clip
 	return clip.get_slice("_", 0).trim_suffix("2") + ("" if read == "sweep" else "2")
-
-
-## How far he leans over his blow (+) or back under it (-), at that part of the wind-up or the stroke.
-static func lean(read: String, clip: String, phase: float, lands: float) -> float:
-	var k := 1.0 if clip == "rear" else clampf(1.0 - phase / lands, 0.0, 1.0)
-	return -LEAN_BACK * k if read == "heavy" else (LEAN_OVER * k if read == "sweep" else 0.0)
 
 
 ## A quick blow is told by the body alone: no word on the screen can be read in that time. So where the wind-up is short the body goes
