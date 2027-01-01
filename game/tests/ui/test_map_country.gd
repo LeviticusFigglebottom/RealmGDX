@@ -257,9 +257,9 @@ func _the_task(page: MapScreen, canvas: Control, mk: MapKnowledge) -> void:
 		await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
 		var rows: Array[Dictionary] = canvas.call(&"layout")
 		var order: Array[Dictionary] = (canvas.get_script() as GDScript).call(&"drawn_order", rows)
-		var mine: Array = rows.filter(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("Marta of Aldwick"))
+		var mine: Array = rows.filter(func(r: Dictionary) -> bool: return String(r.get("word", "")).begins_with("Marta of Aldwick"))
 		u.check(order[-1]["what"] == "hero" and order[-2]["what"] == "goal", "CM19: his arrow lies over all, the banner of his quest under it alone (%s)" % mode, order.slice(-3).map(func(r: Dictionary) -> String: return r["what"]))
-		u.check(mine.size() == 1 and mine[0]["what"] == "call" and mine[0]["text"] == "Marta of Aldwick asks for you", "CM18: who waits has a sign of their own and a short name (%s)" % mode, mine)
+		u.check(mine.size() == 1 and mine[0]["what"] == "call" and String(canvas.call(&"_word_of", mine[0])) == "Marta of Aldwick asks for you", "CM18: who waits has a sign of their own and a short name (%s)" % mode, mine)
 	var box := page.find_child("InspectorBody", true, false) as Control
 	var stands: Array = ["WhereYouStand", "TaskHead", "TaskName", "TaskWay", "TaskLine", "MarksHead", "ChosenRule"].map(func(n: String) -> int:
 		var c := box.find_child(n, true, false) as Control

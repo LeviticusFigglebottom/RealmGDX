@@ -991,7 +991,11 @@ func _ensure_ui() -> void:
 	_inspector_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspector_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_inspector_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_inspector_panel.add_child(_inspector_scroll)
+	_column = VBoxContainer.new()
+	_column.name = "InspectorColumn"
+	_column.add_theme_constant_override("separation", 4)
+	_inspector_panel.add_child(_column)
+	_column.add_child(_inspector_scroll)
 
 	_inspector_box = VBoxContainer.new()
 	_inspector_box.name = "InspectorBody"
@@ -1063,6 +1067,7 @@ const CHART_LEAST := 220.0
 const SIGNS: Array[String] = ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]
 var _signs := false                           # the legend is unfolded
 var _btn_signs: Button
+var _column: VBoxContainer                    # what he reads beside the chart; over the whole country the keys stand at its foot
 
 
 ## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
@@ -1092,6 +1097,9 @@ func _shape_page() -> void:
 	if beside != _side.visible:
 		_side.visible = beside
 		_legend_box.reparent(_side if beside else _left)
+	var foot: Node = _column if square and not _folded else _left      # the country is square: its height is all it has
+	if _keys_lbl.get_parent() != foot:
+		_keys_lbl.reparent(foot)
 	_inspector_panel.visible = not _folded
 	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
