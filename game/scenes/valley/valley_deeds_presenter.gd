@@ -18,6 +18,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
 const DialogueCtx := preload("res://dialogue/dialogue_context.gd")
+const StallTrade := preload("res://items/stall_trade.gd")
 
 const GRANARY_REACH_M := 6.5
 const BOARD_REACH_M := 3.0
@@ -770,6 +771,8 @@ func _on_choice(id: String) -> void:
 				close_card()
 				if valley.get("valley_gear") is ValleyGear:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
+			elif (id == "buy_grain" or id.begins_with("buy:") or id.begins_with("sell:")) and by_the_window():
+				open_counter(int(_card_ctx.get("keeper", 0)), &"grain" if id == "buy_grain" else StringName(id.get_slice(":", 1)), id.begins_with("sell:"))
 			elif id == "buy_grain":
 				_toast(buy_grain())
 				_reopen_stall()      # (the card went on saying the price and the stock of before)
@@ -831,6 +834,36 @@ func arrest_act(choice: String) -> Dictionary:
 		r["resisted"] = String(rs.get("line", ""))
 		_resist_grace = RESIST_GRACE_S
 	return r
+
+
+## Coin is the trade window's; where goods go against goods the card's rows still do it.
+func by_the_window() -> bool:
+	return _session().surfaces.exchange == null and valley.get("valley_gear") is ValleyGear
+
+
+## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
+func open_counter(keeper: int, good: StringName, mine := false) -> ExchangeWindow:
+	var most := func(g: StringName) -> int:
+		var f: Dictionary = HungryNight.doc().get("food", {})
+		if not String(g) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(_session())).is_empty() \
+				or int((_session().surfaces.market.price_mult_bp as Dictionary).get(g, 0)) < int(f.get("dear_at_bp", 15000)):
+			return StallTrade.MOST
+		var had: Dictionary = _session().journey.get("food_had", {}) if _session().journey.get("food_had") is Dictionary else {}
+		return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(g), 0)) if int(had.get("day", -1)) == _today() else 0))
+	var sold := func(g: StringName, n: int) -> void:
+		for i in n:
+			_count_food(g)
+		_deeds().reconcile_purse(player_slot)
+	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most, sold)
+	close_card()
+	_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())      # (the card forgets it as it goes) what they struck holds in the window too
+	var w := (valley.get("valley_gear") as ValleyGear).open_goods(shop, good, mine)
+	w.changed.connect(func() -> void: _deeds().reconcile_purse(player_slot))
+	w.closed.connect(func() -> void:
+		_session().surfaces.counters.erase(player_slot)
+		if _player_pos().distance_to(stall_front_at(maxi(0, shut_stall_near(_player_pos())), _player_pos().y)) <= STALL_REACH_M:
+			open_stall.call_deferred(keeper))
+	return w
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors

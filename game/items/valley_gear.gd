@@ -448,6 +448,15 @@ func open_shop(keeper: String, place := 0) -> ExchangeWindow:
 	return _open(w._start(self, host.get("session"), slot, _text_scale()))
 
 
+## A stall's counter with raw goods (stall_trade.gd), the line of `good` framed: one press buys a measure of it.
+func open_goods(shop: ItemTrade, good: StringName, mine := false) -> ExchangeWindow:
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = shop
+	_open(w._start(self, host.get("session"), slot, _text_scale()))
+	w.call(&"frame", "good." + String(good), mine)
+	return w
+
+
 func open_chest(place: int) -> ExchangeWindow:
 	return _open(ExchangeWindow.open_body(self, host.get("session"), slot, LootBody.home_chest(host.get("session"), slot, place), _text_scale()))
 

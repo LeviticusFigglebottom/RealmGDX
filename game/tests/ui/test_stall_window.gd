@@ -1,0 +1,120 @@
+extends SceneTree
+## A stall trades in the one trade window (stall_trade.gd, trade_window.gd): a real valley, a kept stall, the mouse and one key.
+##   SW1  a press on a good of the card opens the window with that good framed; the card is gone while it stands
+##   SW2  one key buys one measure: goods, coin and the stall's stock move by exactly that, at the market's own price
+##   SW3  a click lays one on the counter, the line then says what the next one costs; the deal is the sum the market itself asks
+##   SW4  his own goods sell the same way, and the button always says what it does
+##   SW5  a button that stands still says why (no coin), and nothing moves
+##   SW6  the window shut, the card stands there again
+##   SW7  planted: an offer one coin off the market's own sum is seen
+##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
+
+const Host := preload("res://tests/ui/text_fit_host.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
+
+var h: Host
+var v: LivingValley
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_go.call_deferred()
+
+
+func _sf() -> ValleySurfaces:
+	return v.session.surfaces
+
+
+func _all(good: StringName) -> Array:
+	return [_sf().coin_of(v.local_slot), _sf().goods_of(v.local_slot, good), int(_sf().market.stock.get(good, 0)), int(_sf().market.merchant_coin)]
+
+
+func _act(w: ExchangeWindow) -> Button:
+	return w._acts.get_node(^"ActButton") as Button
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		h.vp.push_input(e, true)
+		await process_frame
+	await h.settle(3)
+
+
+func _go() -> void:
+	Host.for_mouse = true
+	h = Host.new(self)
+	v = await h.open_valley("stallwin")
+	await h.set_row(1.0, Vector2i(1600, 900))
+	v.atmosphere_rig.set_hour(10.0, true)
+	ValleyTalk.of(v).close()
+	v.hud_orchestrator.close_screens()
+	var dp := v.deeds_presenter
+	var slot := v.local_slot
+	_sf().credit_coin(slot, 400)
+	v.session.purse.reconcile(slot)
+	v.player_controller.global_position = dp.stall_front_at(0, v.player_controller.global_position.y)
+	await h.settle(6)
+	dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	await h.settle(4)
+	dp._on_choice("buy_grain")
+	await h.settle(6)
+	var w: ExchangeWindow = v.valley_gear._exchange
+	if not h.ok(w != null and is_instance_valid(w) and w.shop.keeper == "stall", "SW1 the press opens the counter in the trade window"):
+		quit(h.finish("test_stall_window"))
+		return
+	h.ok(w._pick != null and w._pick.base_id == "good.grain" and not w._pick_mine and w._focus.begins_with("their") and dp._card_kind == "", "SW1 with the grain framed, the card put away")
+	var b := _act(w)
+	h.ok(b.has_focus() and not b.disabled and b.text == ScreenWords.w("items.stall.buy_one"), "SW1 the keys are on \"%s\" (%s)" % [b.text, w._balance.text])
+
+	var a := _all(&"grain")
+	var one := _sf().buy_price_for(slot, &"grain")
+	await _key(KEY_ENTER)
+	var z := _all(&"grain")
+	h.ok(z[1] == a[1] + 1 and z[0] == a[0] - one and z[2] == a[2] - 1, "SW2 one key, one measure, %d coins: %s -> %s" % [one, a, z])
+	h.ok(w._pick != null and w._pick.base_id == "good.grain" and _act(w).has_focus(), "SW2 and the next press buys the next")
+
+	a = _all(&"grain")
+	var sum := _sf().trade_total(slot, &"buy", &"grain", 3)
+	var key := String(w._focus)
+	var first := String((w._rows[key] as Control).get("price")) if w._rows.has(key) else ""
+	for i in 3:
+		var why: String = await Mouse.click(h.vp, w._socks.get(key, w._rows.get(key)), false)
+		if why != "":
+			h.ok(false, "SW3 the pointer gets hold of the line: " + why)
+		await h.settle(2)
+	var o: Dictionary = w.shop.offer(w.give, w.take)
+	h.ok(w.take.size() == 3 and int(o["cost_cp"]) == sum, "SW3 three on the counter cost what the market asks for three: %d, the window %s" % [sum, o.get("cost_cp")])
+	h.ok(String((w._rows[key] as Control).get("price")) == str(_sf().buy_price_for(slot, &"grain", &"", 3)), "SW3 the line says what the next one costs: %s, before %s" % [(w._rows[key] as Control).get("price"), first])
+	h.ok(sum != int(o["cost_cp"]) + 1 and int(o["net_cp"]) == -sum, "SW7 planted: one coin more would not pass")
+	await Mouse.click(h.vp, _act(w), false)
+	await h.settle(4)
+	z = _all(&"grain")
+	h.ok(z[1] == a[1] + 3 and z[0] == a[0] - sum, "SW3 the deal by the mouse: %s -> %s" % [a, z])
+
+	h.ok(bool(w.call(&"frame", "good.grain", true)), "SW4 his own grain lies on his side")
+	await h.settle(3)
+	a = _all(&"grain")
+	one = _sf().sell_price_for(slot, &"grain")
+	h.ok(_act(w).text == ScreenWords.w("items.stall.sell_one"), "SW4 the button says \"%s\"" % _act(w).text)
+	await _key(KEY_ENTER)
+	z = _all(&"grain")
+	h.ok(z[1] == a[1] - 1 and z[0] == a[0] + one and z[3] == a[3] - one, "SW4 sold one for %d: %s -> %s" % [one, a, z])
+
+	_sf().credit_coin(slot, -_sf().coin_of(slot))
+	v.session.purse.reconcile(slot)
+	w.refresh()
+	w.call(&"frame", "good.grain", false)
+	await h.settle(3)
+	a = _all(&"grain")
+	h.ok(_act(w).disabled and w._balance.text != "" and w._balance.is_visible_in_tree(), "SW5 no coin: the button stands still and says \"%s\"" % w._balance.text)
+	await _key(KEY_ENTER)
+	h.ok(_all(&"grain") == a, "SW5 and nothing moves")
+
+	await _key(KEY_ESCAPE)
+	await h.settle(4)
+	h.ok(not v.valley_gear.is_exchange_open() and dp._card_kind == "stall", "SW6 the window shut, the card stands there again")
+	quit(h.finish("test_stall_window"))

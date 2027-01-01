@@ -78,6 +78,8 @@ static func kind(it: ItemModel) -> StringName:
 			return &"potion"
 		"loot_unique":
 			return &"curio"
+		"good":                     # a measure of raw goods on a stall's counter (stall_trade.gd); never in the pack's ledger
+			return &"good"
 	return &"tool"
 
 

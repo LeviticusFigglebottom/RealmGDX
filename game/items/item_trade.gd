@@ -212,6 +212,43 @@ func past_purse(it: ItemModel) -> bool:
 	return paid_today() > 0 and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
 
 
+# what a window needs to know of a counter, so that a stall with raw goods can answer for itself (StallTrade)
+
+## The player's own thing with this number on it.
+func thing(iid: int) -> ItemModel:
+	return PlayerGear.of(session, slot).item(iid)
+
+
+## His pack, each heap of alike things as one list.
+func my_piles() -> Array:
+	var gear := PlayerGear.of(session, slot)
+	return gear.stacks().map(func(st: Dictionary) -> Array: return (st["ids"] as Array).map(func(i: int) -> ItemModel: return gear.item(i)))
+
+
+func pile_key(it: ItemModel) -> String:
+	return PlayerGear.stack_key(it)
+
+
+## What the next of a heap costs when `laid` of it lie on the counter already (things: the same for each).
+func ask_next(it: ItemModel, _laid := 0) -> int:
+	return ask(it)
+
+
+## What one of it weighs in his pack.
+func kilos(it: ItemModel) -> float:
+	return it.effective_weight_kg()
+
+
+## With a bare counter the button buys or sells one of what he looks at.
+func one_at_a_time() -> bool:
+	return false
+
+
+## {title, says}: what stands over the window, and what the keeper says first.
+func heading() -> Dictionary:
+	return ItemSources.doc()["keepers"][keeper]
+
+
 func _day() -> int:
 	return int(session.chronicle.call(&"get_tick")) / 1440
 
