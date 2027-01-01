@@ -38,3 +38,7 @@ TOWN MARKET DAY: 12/12 passed
 
 **Taken by GT8, 07:10 UTC: test_w_trading_days_live, test_siege_seen, test_country_errand, test_life_law_country, test_life_thief_country, test_town_services_gate, test_town_market_day.** What is not named here is free.
 
+**test_life_thief_country: 7 of 9 on 65c32f75, TH6 and TH7.** TH6: he forced a shutter, and it was neither charged nor talked of (seen false, a loss false). TH7: the watchman came out with his lantern, called, and lost him in the fog after 200 s without a word first. **Both are old, not this branch's:** TH7 stands word for word on 86ae59887d (GT7, GT13); TH6 was red in the core round of 29 December, green on 30 December, and red with the same words on PEOPLE's ea6e93cc (GT10, 0101_000127). TH8, red till then, is green.
+
+Green on 65c32f75: test_country_errand (now it plays, 589 s), life_law_country, siege_seen, town_market_day.
+
