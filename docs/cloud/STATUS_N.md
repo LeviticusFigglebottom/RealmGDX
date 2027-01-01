@@ -18,15 +18,19 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 00:58 UTC: new session started** (the fifteenth). In order: batch 12's join, the heirs and the daylight in ONE branch on `cloud-z-p4` (`claude/cloud-n-b13`), suites on the join, one READY; then the house doors by the hour for ROOMS; then my rows by MQ's set_task. If the fourteenth still runs, say so here.
 
-## Now, fifteenth session (1 January, 01:52 UTC; kept true)
+## Now, fifteenth session (1 January, 03:24 UTC; kept true)
 | Part | Branch | State |
 | --- | --- | --- |
-| Household, wishes, heirs, daylight in one | `claude/cloud-n-b13`, on `cloud-z-p4` fd4e5e7851 | **NOT READY yet**, its suites run. Green so far: every script loads, the household's rules and page, light rules, WE's daylight, village day, X's houses inside and country home, the heirs by rule and by keys, the wishes' rules |
-| Who opens a house door, and when (`HouseDoors`) | `claude/cloud-n-doors` 13f452421a | 7 of 7 from New Journey; the letter is in INBOX_ROOMS. Planted runs are queued |
-| My rows by MQ's one record (`ValleyOwnTasks`) | `claude/cloud-n-tasks`, on cloud-n-b13 and `cloud-mq-tasks` 4708d2d367 | 8 of 8; planted runs are queued. Waits for MQ's READY |
+| Household, wishes, heirs, daylight in one | `claude/cloud-n-b13` 9981b9e9e9, on `cloud-z-p4` cbfbd58e7c | **NOT READY yet**, the last runs go on it. No `chronicle/`, no library |
+| Who opens a house door, and when (`HouseDoors`) | `claude/cloud-n-doors`, on the same tip | 7 of 7 from New Journey one merge earlier; the letter is in INBOX_ROOMS. Repeated on this tip, planted runs queued |
+| My rows by MQ's one record (`ValleyOwnTasks`) | `claude/cloud-n-tasks`, on cloud-n-b13 and `cloud-mq-tasks` 6d6cad4fe1 | 8 of 8 before the merge; repeated, planted runs queued. Waits for MQ's READY |
 
+**Green on the join before today's merge of the base (b711023bd6 and up to seven test commits after it), seed 1 unless the test says otherwise:** every script loads; household's rules and page; light rules; WE's daylight; village day; X's houses inside, country home and country curfew; heirs by rule and by keys; wishes' rules, in a village, the estate; family's unit; courting and house in a village; the hound; the villages; the evening by keys and by rule; the quarters; time; the captive.
 - **Two rooms for one house:** X (`OwnRoom`) and I (`CountryRoom`) had both built the room of a country house. X's stands; mine reads one only where a house grew without it (a journey of the first country).
-- **Found in the join, cured:** PERF's `first_looks.gd` still made `WeLandCap`, which WE's daylight replaced (`WeFrontAir`). git did not mark it.
+- **Found in the join, cured:** PERF's `first_looks.gd` still made `WeLandCap`, which WE's daylight replaced (`WeFrontAir`); git did not mark it. **Whoever of his family died in a village stood on the green for up to an hour more.**
+- **The bed at the Flagon's bar could not be asked for on `cloud-z-p4` while the goal speaks of Marta.** T had cured it already (8e61c48b3c), with the same rule: T's stands, mine (`cloud-n-bed-p4`) is dropped. Its two suites hear Marta out first now and come with the join.
+- **To QUESTS, seen in `test_n_family_e2e`, not traced:** whoever stands on the things of the robbed wagon in the middle of the crag's camp (-41, 20.94, 171) is not struck for two minutes: Gorm "chases" him from 2.7 m and never reaches him. `test_z_audit2` ZA2, ZA3, ZA4 still quote the old guided road.
+- Two games at a time. Four runs of mine were lost to a third one and to games I had paused; none of them counts as a verdict.
 
 ## HANDOFF, fourteenth session (1 January, 00:05 UTC): finished. For a new session, start here
 **Nothing runs any more; all is pushed.** What stands under "Now" below is the long form.
