@@ -1,8 +1,12 @@
-# Result 0101_011735_people-join3-p4_gt4 (part, 01:39 UTC, 1 to come)
+# Result 0101_011735_people-join3-p4_gt4 (part, 01:40 UTC, 1 to come)
 - branch: claude/prod-people-p4-join; run on c12d109c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 3 not green; SCRIPT ERROR 1
 
 **test_every_script_loads on c12d109c: one script of 4004 does not load: tests/playtest3/test_to_the_crag.gd:110, `var told := p.hud_prompt()`** (the type cannot be inferred). `var told: String = p.hud_prompt()` loads. The branch's tip e62a25980e still has the line, and it comes with the quests lane's test: **claude/prod-quests-p4 has the same line at its tip (looked at 01:25 UTC), so its test_to_the_crag will not run either.** No script of the game itself is among them.
+
+**test_town_voices_live on c12d109c: 9 of 10, TV1 red for 2 talks of 120.** Both open with the line that remembers him and bring no word of the person's own beside it: Draunbrook day 0, Ceita Balross ("The meat & fish, earlier today. I never forget a thing I've sold."), and Fenothas day 1, Juta of Wilaebrook ("You were here yesterday. I said you'd be back."). Both lines have the kind `remember`. TV2 to TV5 and the rest are green.
+
+**test_fallen_ruler_told on c12d109c: 7 of 8, the second FR04 red: of 7 who had news for him, the question for it stood with 1.** Named: Marta Quillfeather, Thirza Marsh, Odile Vane, Torwald Reed, Kit Marsh, Goodwife Berta Lowe. A copy of the suite that prints their page is next here; its lines follow below.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
