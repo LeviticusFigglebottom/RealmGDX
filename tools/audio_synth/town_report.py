@@ -96,16 +96,19 @@ def covers(rows: list[dict]) -> dict:
         if len(on) < 2:
             continue
         p = np.array([b * 10 ** (s["db"] / 10) for s, b in on])
-        whole = p.sum(axis=0)
+        base = np.array([s["c"].rstrip("0123456789").rstrip("_") for s, _ in on])
         for i, (s, b) in enumerate(on):
             if s["k"] in BACKGROUND or "m" not in s:
                 continue
             own = b > b.max() * 10 ** -1.5
             n[s["k"]] = n.get(s["k"], 0) + 1
-            if np.max(p[i][own] / np.maximum(whole[own] - p[i][own], 1e-15)) < 10 ** (UNDER_DB / 10):
+            others = base != base[i]                                       # (the stroke before it, of the same bell, covers nothing)
+            if not others.any():
+                continue
+            if np.max(p[i][own] / np.maximum(p[others][:, own].sum(axis=0), 1e-15)) < 10 ** (UNDER_DB / 10):
                 under[s["k"]] = under.get(s["k"], 0) + 1
                 rest = p[:, own].sum(axis=1)
-                rest[i] = 0
+                rest[~others] = 0
                 c = on[int(np.argmax(rest))][0]["c"]
                 by.setdefault(s["k"], {})[c] = by.setdefault(s["k"], {}).get(c, 0) + 1
     return {key: (pct(under.get(key, 0), n[key]), max(by[key], key=lambda c: by[key][c]) if key in by else "") for key in sorted(n)}

@@ -132,8 +132,19 @@ func _settle() -> void:
 			var m := ValleyMounts.of(v)
 			m.grant_horse(0, "bramble", "earned")
 			m.choose(0, "saddle")
-			print("WALK ride: in the saddle %s" % str(m.mount(0)))
+			var hb := m.body(0)
+			print("WALK ride: she is brought %s" % str(m.place_near(hb)))
+			var got := {}
+			for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+				LJ.stand(v, hb.global_position + side)
+				await p.idle(0.5)
+				got = m.mount(0)
+				if bool(got.get("ok", false)):
+					break
 			await p.idle(3.0)
+			print("WALK ride: in the saddle %s %s" % [m.is_mounted(0), got])
+			if not m.is_mounted(0):
+				_secs = 0.0                              # (a ride on foot is none)
 		"hall":
 			v.action_toggle_dungeon()
 			await p.idle(4.0)
@@ -160,6 +171,9 @@ func _go(to: Vector3) -> void:
 			if p.nearest_foe(20.0).is_empty():
 				await p.idle(2.0)
 		return
+	if args["town"] != "ride" and not p.nearest_foe(8.0).is_empty():
+		_mark("a fight")
+		await p.fight(20.0, "on the way")
 	var left: float = await p.walk_keys(to, 2.0, 6.0 + Vector2(to.x, to.z).distance_to(_here()) / 2.0, args["town"] == "ride" and fposmod(_t, 120.0) < 50.0)
 	if p.panel() != "":
 		await p.close_all()

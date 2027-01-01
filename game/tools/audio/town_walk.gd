@@ -164,6 +164,9 @@ func _beasts() -> PackedVector3Array:
 			var at: Variant = (cv as CreatureVoices)._rec[id].get("p")
 			if at is Vector3:
 				out_.append(at)
+		if (cv as CreatureVoices).fighters.is_valid():      # (who fights has his place in these rows)
+			for row: Dictionary in ((cv as CreatureVoices).fighters.call() as Array):
+				out_.append(row.get("pos", Vector3.INF))
 	return out_
 
 
