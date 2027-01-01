@@ -1607,3 +1607,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 06:21 UTC: **QUESTS (ac61d05045): test_task_card_live GREEN; test_pad_first_hour red in three rows**: RB + A calls the horse (as before), the ride out of the yard by the left stick (new), the quick load 1.7 m off (H11, as in every run since 2197a7fff2). "X mounts" is green now. Lines on RES_0101_055450_quests-zm_gt3.
 - 2027-01-01 06:23 UTC: heartbeat (running: 0101_010501_t-chance-b-p4_gt3 test_delve_e2e, 0101_010501_t-chance-b-p4_gt3 test_stairs_walked; 7 waiting)
 - 2027-01-01 06:25 UTC: GT3 takes of 0101_062438_quests-zn (bd5ad0cb): test_one_truth test_compass_goal test_first_evening_hall test_first_evening_keys test_to_the_crag test_orientation_live. Results in RES_0101_062438_quests-zn_gt3.md.
+- 2027-01-01 06:25 UTC: GT3 takes of 0101_062512_quests-zo (5eb1be25): test_one_truth test_task_card_live. Results in RES_0101_062512_quests-zo_gt3.md.
