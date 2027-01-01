@@ -1814,7 +1814,7 @@ func board(s: int) -> Array:
 		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 			continue
 		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else why_of(run))), "objective": fmt(s, run, String(nt["objective"])),
-			"days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
+			"matter": fmt(s, run, String(nt.get("matter", ""))) if _untouched(run) else "", "days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
 	return out
 
 

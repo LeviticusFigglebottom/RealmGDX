@@ -1053,6 +1053,9 @@ func fire_node() -> Node3D:
 
 # ------------------------------------------------------------------ cards
 
+var _card_spec: Dictionary = {}        # the open card with all its rows (TalkMenu.card shows six of them)
+
+
 func _present(lv: Node, ctx: Dictionary, spec: Dictionary) -> void:
 	var root := _root_of(lv)
 	if _card == null or not is_instance_valid(_card):
@@ -1063,7 +1066,8 @@ func _present(lv: Node, ctx: Dictionary, spec: Dictionary) -> void:
 		_card.dismissed.connect(_on_dismissed)
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
 	_card_ctx = ctx
-	_card.present(spec)
+	_card_spec = spec
+	_card.present(spec.merged({"choices": TalkMenu.card(spec.get("choices", []), false)}, true))
 	if lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
 
@@ -1086,6 +1090,9 @@ func _on_choice(id: String) -> void:
 	var what := String(_card_ctx.get("what", ""))
 	if id == "leave" or id == "":
 		close_card()
+		return
+	if id in [TalkMenu.CARD_MORE, TalkMenu.CARD_BACK]:
+		_card.present(_card_spec.merged({"choices": TalkMenu.card(_card_spec.get("choices", []), id == TalkMenu.CARD_MORE)}, true))
 		return
 	match what:
 		"talk":
