@@ -203,7 +203,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "matter"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
@@ -1288,7 +1288,8 @@ func _watch(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	role_ids.sort()
 	for r: String in role_ids:
 		var e: Dictionary = cast[r]
-		if String(e.get("kind", "")) == "person" and not StoryCast.alive(snap, int(e.get("ref", 0))):
+		if String(e.get("kind", "")) == "person" and not bool(e.get("gone", false)) and not StoryCast.alive(snap, int(e.get("ref", 0))):
+			e["gone"] = true                       # a death is answered once: told anew every day, the stage it sends him to began afresh each morning and its meeting never came
 			events.append("dead:" + r)
 	var now := _watch_state(snap, cast)
 	var was: Dictionary = run.get("world", {})
