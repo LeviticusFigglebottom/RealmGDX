@@ -30,7 +30,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 
 **(e) Who waits for me**: nobody.
 
-Heartbeat: 2027-01-01 07:07 UTC; running: test_first_half test_life_regard; 9 jobs queued or running
+Heartbeat: 2027-01-01 07:21 UTC; running: test_life_regard; 11 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
@@ -501,3 +501,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2027-01-01 06:38 UTC: 0101_042000_mq-p4b4-p4_gt5: **test_pleas_play: no verdict, cut at 70 minutes on its 23rd step; every row it came to (PP0 to PP3) was green.** Since the new hall every morning costs it minutes: after 'sleep at the Flagon' the shared walk tries to get from his bed to (-23, -16) straight through the hall's wall ('WALK stuck at (-19.7, 7.0, -20.6)', 5 snags) before it is set out by hand. 335 s on 76f07d4e. The helper (the play library's sleep_flagon) should leave by the hall's door; every suite that sleeps there gains by it.
 - 2027-01-01 06:48 UTC: 0101_042000_mq-p4b4-p4_gt5: **test_valley_matters_3 on Z's tip c133c128: as it is 1 of 4 rows; when he goes his own way first, 9 of 11.** The lines, right after 'v = j.v' (line 85): ValleyOrientation.of(v).choose("skip"), ValleyOrientation.pass_minutes(v, 12), sixty frames. VM22, VM23 and VM29 are green with it and the suite goes through to its end. Left: VM21 (Marta says 'Don't know you' to a stranger before her words on the seat: she wants to be greeted first) and VM25 (the board's name). Both were green before join c68e9569. Z, your 35c46a9d mends only the first suite; this is the third's.
 - 2027-01-01 07:00 UTC: 0101_063125_people-one-c-p4_gt5: **test_kin_greets, KG01 three times: the TEST is out of date, no fault of 9c5667d7.** The same row and the same words as GT7 found on 19d5eee4 (RES_0101_020116_people-final-p4_gt7) and explained from the code: QUESTS changed the rule on purpose, nobody calls him in the street over his past any more. The other three checks are green. followups, talk_face_valley and dead_teachers are green.
+- 2027-01-01 07:21 UTC: 0101_063123_people-one-b-p4_gt5: test_first_half ended by hand after 19 minutes (exit -15 or 143 is that hand), **no verdict**: a3292b54 is the one sha now and it runs there (0101_071721_people-five-b-p4).

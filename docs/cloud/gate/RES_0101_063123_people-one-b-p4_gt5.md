@@ -24,3 +24,6 @@ region settlement hamlet_3 "Drailwick" at (620, 0): grain, scatter round green, 
     TOAST [d1 15:10 +10m] The goblin falls. You take: 4 × goblin brew.
   [d1 15:10 +10m] (8194,-16) DUNGEON:Hollowbone Barrow Hollowbone Barrow | keys | DUEL guard half => {"at":"(8194,-16) DUNGEON:Hollowbone Barrow Hollowbone Barrow","blows_met":{"?":1},"blows_seen":2,"dodges":0,"downed":false,"foe_hits":2,"foe_hp_left":{"barrow_goblin_tribe_6":60.0,"barrow_goblin_tribe_7":11.21,"barrow_skeleton_1":64.0,"barrow_skeleton_2":64.0,"barrow_skeleton_3":64.0,"site_0/hero_
 ```
+
+## Notes
+- test_first_half ended by hand after 19 minutes (exit -15 or 143 is that hand), **no verdict**: a3292b54 is the one sha now and it runs there (0101_071721_people-five-b-p4).
