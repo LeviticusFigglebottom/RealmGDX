@@ -213,6 +213,9 @@ func _talk() -> bool:
 
 func _beasts() -> PackedVector3Array:
 	var out_ := super()
+	var m := ValleyMounts.of(v)
+	if m != null and m.is_mounted(0):
+		out_.append(m.body(0).global_position)
 	if v._in_dungeon and v.world.dungeon_bestiary != null:
 		for o: Dictionary in v.world.dungeon_bestiary.occupants:
 			out_.append(v.world.dungeon_bestiary.cell_to_world(o.cell))
