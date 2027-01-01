@@ -1,7 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
 ## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
-New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip ce29671ed611a98d745c776a541ed7e5da5f4bcb, 11:25 UTC: NOT READY.** PR's batch 14 is joined and being proved on a branch of its own (`claude/cloud-sk-after-pr`).
+New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip ce29671ed611a98d745c776a541ed7e5da5f4bcb, 11:25 UTC (now 12:40, more is in: the table): NOT READY.** PR's batch 14 is joined and being proved on a branch of its own (`claude/cloud-sk-after-pr`).
 
 **What ran** (on 64174805, by GT5, GT6, GT8, GT10, and here on the commits named):
 - **Green:** every script loads (4366 on 64174805; again on 662c16fbd1), first_evening_keys, first_evening_hall, one_truth, quest_where, talk_scenes, talk_menu (662c16fbd1), own_life, road_life_journey, road_killed_country, land_killed, beast_alarm, we_beast_fear, we_signs_quiet, falls_rim, falls_footing, cloak_rider, roll_cloak, gear_on_back, run_arms, place_moments_stage, every_store_read_back, hall_sounds, siege_task, counter_deal, staples, n_house_doors, n_own_tasks, stall_day, places_voice, sk_now, title_as_seen, body_and_chest_pages, stall_window, trade_window, **sk_acts_rules (ACTR1, red at the gate since 29 December, is cured)**.
@@ -44,8 +44,12 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 27 | Y `cloud-y-heard-p4` 084eae42b0, `cloud-y-looks-sk` 62a85da3e8; U `cloud-u-graves-look` a0aaed2a2a; Z `cloud-z-p4-after` 26ee2a8637 | in | the ranks again |
 | 28 | MQ `cloud-mq-join` d99280f3e8 | in | the ranks again |
 | 29 | X `cloud-x-watch-z` 80eb4b725e, `cloud-x-law-b14` 1124b328d9 | in | the stall's window stands; SAVES.md |
-| | PEOPLE `prod-people-p5-sk` c52c96c183, U `cloud-u-measure` | wait | READY not written yet |
-| | DB `cloud-db-heard` 1b2273867d | waits | no READY yet |
+| 30 | PR `cloud-pr-mj3` 09a7004d26, `cloud-pr-throne-words` 8142fdcfb0; X `cloud-x-tasks` 4eabbaf4b9 | in | N's register stood twice |
+| 31 | MOTION `prod-motion-croup-p4` 053d3d8a55; W `cloud-w-march` f11d5acf33 (**`chronicle/` again**), `cloud-w-deeds` cc1a9a8c6a | in | the talk's ranks |
+| 32 | WE `cloud-we-after` c0016cbf96; U `cloud-u-measure` 13b7ae7320 | in | seven files, both sides kept |
+| 33 | SLOPES `prod-slopes-falls2` de3acd1b62 (for 6f1a22d4ae), and its trodden way as on 7fc7f2106b | in | none; the lead's choice of the two |
+| | DB `cloud-db-heard` 17202c2012, QUESTS `prod-quests-after`, X `cloud-x-morning` | wait | READY not written yet |
+| | PEOPLE `prod-people-p5-sk` c52c96c183 | waits | READY not written yet |
 | | QUESTS' and PEOPLE's two small commits | in | with the head's candidate 66d7fd8655 |
 | | CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens and leap | not in | no READY, or number 5 |
 
