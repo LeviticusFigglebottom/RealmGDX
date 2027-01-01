@@ -1,5 +1,5 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 18 to go**, GT7, 2027-01-01 13:06 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 18 to go**, GT7, 2027-01-01 13:12 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -25,6 +25,14 @@
 `places_table:free_cities`
 ```
 
+```
+
+`places_table:dark_age` (still running)
+```
+```
+
+`places_table:daggerfall_classic` (still running)
+```
 ```
 
 ## Red
