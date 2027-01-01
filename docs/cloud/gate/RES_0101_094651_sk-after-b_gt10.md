@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-b_gt10 (part, 4 to come, by GT10)
+# Result 0101_094651_sk-after-b_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 suites green, 4 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **10 suites green, 4 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT10, 09:54 UTC: test_road_life_journey, test_rumours_journey, test_land_killed, test_land_inn, test_road_killed_country, test_beast_alarm, test_we_beast_fear_e2e, test_we_way_meets_e2e, test_we_front_e2e, test_old_lairs, test_wild_arts, test_sk_magic_soaked, test_sk_perks_felt, test_struck_people.** What is not named here is free.
 **test_rumours_journey is older than this join:** the rows RJ4, RJ5 and RJ6 are red in the same way on claude/prod-dungeons-lords 7b42c92862 (RES_0101_084528_dungeons-mound2_gt10, twice). RJ12 and RJ13 I have seen only here. (I may not write in INBOX_SK; the reds stand here and in the table.)
@@ -21,6 +21,7 @@
 | test_sk_magic_soaked | 64174805 | pass | 160 | 5.2 | 0 |
 | test_sk_perks_felt | 64174805 | **FAIL** rc=1 | 134 | 5.1 | 0 |
 | test_struck_people | 64174805 | pass | 189 | 5.5 | 0 |
+| test_rumours_journey (once more) | 64174805 | **FAIL** rc=1 | 201 | 5.2 | 0 |
 
 **test_rumours_journey** @ 64174805 (rc=1, 168 s)
 ```
@@ -49,4 +50,15 @@ FAIL FJ4c whoever is sent in is under a roof when it is here  [["most on the way
 **test_sk_perks_felt** @ 64174805 (rc=1, 134 s)
 ```
 FAIL PF1 a thing of the valley's own, too high for anybody else: forward and jump, and he is on top of it; without the perk he ends at its foot  [{  } with {  } without {  }]
+```
+
+**test_rumours_journey (once more)** @ 64174805 (rc=1, 201 s)
+```
+FAIL RJ4 Marta tells a rumour: her line, a journal line, a toast, a mark in her words  [ | mark:  | subject  | [false, 0, false, 0, 0, 0, ""]]
+FAIL RJ5 Marta tells at most 3 a day, then retells  [told 0 last ]
+FAIL RJ12 told aloud, no notice says it again: one word, the first time, that the map has it; planted, it does  [0 notices for 3 rumours, then 0]
+FAIL RJ6 walking there resolves the rumour and rewords its mark  [ -> : ]
+FAIL RJ13 whoever told him hears how it was, and says so once  [[{ "who": 72057594037927937, "text": "You have an honest face. Can you ask a man for money without starting a fight?", "kind": "errand" }]]
+FAIL RJ8 a trader sells the valley's map: paid once, every road and its band revealed  [marta_quillfeather ["scene:keep:ways_marta", "scene:keep:wilkin_asked", "flagon:room", "menu:questions", "farewell"] coin 130 -> 130 -> 130 cells 161 -> 161]
+FAIL RJ10 quick load brings back the map and the rumour book as saved  [map 5aa85f6d/5aa85f6d book 0b82df4c/0b82df4c]
 ```
