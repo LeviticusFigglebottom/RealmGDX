@@ -373,7 +373,7 @@ func _tend_horse(dt: float, p: Vector3) -> void:
 	var was := int(_went / 3.2)
 	_went += by
 	if int(_went / 3.2) > was:
-		sound("step_heavy_%d" % (1 + was % 2), to, 4.0, 0.6, 50.0)
+		sound("hoof_great_%d" % (1 + was % 3), to, 4.0, 1.0, 90.0)
 
 
 ## It turns round and goes back to its rise: he can say the name again.

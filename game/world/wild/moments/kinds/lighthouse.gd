@@ -278,7 +278,7 @@ func near(dt: float, p: Vector3) -> void:
 	glim = move_toward(glim, 0.0, dt / rule("burns_s"))
 	if turns > 0 and due() and not _clicked:
 		_clicked = true
-		sound("hand_lever_1", crank_at(), -2.0, 1.2, 12.0)
+		sound("crank_click_%d" % (1 + turns % 3), crank_at(), 7.0, 1.0, 20.0)
 	if ship >= 0.0:
 		_stand_in(dt)
 	_show_light()
@@ -314,8 +314,7 @@ func _ends(how: String) -> void:
 	_how = how
 	over_at = time + rule("end_s")
 	if how == "lost":
-		sound("pl_hull_1", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 6.0, 0.7, 120.0)
-		sound("pe_break_wood_2", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 4.0, 0.6, 120.0)
+		sound("hull_rock", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 8.0, 1.0, 160.0)
 	else:
 		fled = 0.0
 		sound("pe_cheer_1", lamp_mid() + (ship_pos() - lamp_mid()).normalized() * 25.0, -8.0, 0.9, 120.0)

@@ -492,7 +492,7 @@ func _sail(dt: float) -> void:
 	if time - _drum_t > 2.4 and not _there:
 		_drum_t = time
 		sound("pe_drum_skin_2", helm(), 0.0, 0.8, 60.0)
-		sound("pe_step_water_heavy_1", _at, 0.0, 0.7, 40.0)
+		sound("oars_beat_%d" % (1 + int(time / 2.4) % 3), _at, 2.0, 1.0, 60.0)
 	if _there:
 		return
 	var g := goal()
