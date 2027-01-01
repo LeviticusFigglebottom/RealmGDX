@@ -252,7 +252,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 338 knobs: 32 basic, 274 advanced and 32 hidden (52 flagged *live*, changeable during play). By scope: 291 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 339 knobs: 32 basic, 275 advanced and 32 hidden (53 flagged *live*, changeable during play). By scope: 292 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### How hard it is (`difficulty`)
 
@@ -449,6 +449,7 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.war_levy_floor_share` | float | 0.0..0.3 | `0.0` | advanced | chronicle.politics | - | A ruler's war: the share of a realm's people a declared war calls out at the least, between 40 and 120 hands. 0: at least 40, whatever its size. *(live)* |
 | `politics.war_league_max` | int | 0..6 | `3` | advanced | chronicle.politics | - | A ruler's war: at most this many realms answer when a small crown calls a league against a neighbour that outweighs it; their men join its host. 0: no such call. *(live)* |
 | `politics.court_initiative` | float | 0..4 | `1.0` | advanced | chronicle.politics | - | How often a neighbour's court turns to a realm a player rules by itself: a strong one asks a tribute, a friendly or a threatened one offers a pact. 0: never. *(live)* |
+| `politics.court_subjects` | float | 0..4 | `1.0` | advanced | chronicle.politics | - | How often, against politics.court_initiative, a strong neighbour asks a tribute of the ruler a player serves, so that his answer can be carried to the envoy by a common man. 0: never. *(live)* |
 
 ### Factions (`factions`)
 

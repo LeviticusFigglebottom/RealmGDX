@@ -10,6 +10,7 @@ void lairs_make(World& w);
 void lairs_day(World& w, Tick t);
 // The largest living den that hunts round `sid` (the town nearest to it), 0 when there is none.
 EntityId lair_of_town(const World& w, EntityId sid);
+EntityId lair_town(const World& w, const Site& l);      // the town a den lies by (0: none)
 bool lair_alive(const World& w, EntityId id);
 // The den falls on its town now: stores, herds, safety; its event (0 when nothing came of it).
 EventId lair_raid(World& w, EntityId lair, EventId cause);

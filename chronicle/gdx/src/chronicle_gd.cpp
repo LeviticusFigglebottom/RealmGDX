@@ -1414,6 +1414,10 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 const chr::Event& g = w.event(we.causes[0]);
                 d["why_kind"] = (int64_t)g.kind; d["why_subkind"] = (int64_t)g.subkind; d["why_year"] = (int64_t)chr::year_of(g.tick);
                 d["why_town"] = g.place && chr::id_type(g.place) == chr::T_SETTLEMENT ? S(theme::town(w, g.place)) : String();
+                if (g.kind == chr::EK_POLICY_ENACTED && g.subkind == chr::DIR_SEND_HOME && g.payload[1] >= chr::DIR_BEAR_AS_IS) {     // a man carried that answer (cloud W)
+                    d["why_bearer"] = (int64_t)g.actors[0].id; d["why_way"] = String(chr::directive_kind_token((chr::u8)g.payload[1]));
+                    d["why_mine"] = g.actors[0].id == (chr::EntityId)actor_id;
+                }
                 d["why_ours"] = g.actors[0].id == by;                 // the grievance is a deed of the declaring realm's own (an old victory)
             }
             const chr::EntityId rl = we.actors[2].id;
@@ -1525,6 +1529,30 @@ Array Chronicle::embassies(int64_t actor_id) const {
         d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);  // theme-lint: ok (field token)
         d["men"] = (int64_t)chr::war_power(w, e.from); d["our_men"] = (int64_t)chr::war_power(w, fid);
         d["since"] = (int64_t)e.since; d["until"] = (int64_t)e.until;
+        out.push_back(d);
+    }
+    return out;
+}
+
+// cloud W: the tributes asked of the ruler the actor serves (who is no player), for the man who carries the answer: as embassies, and
+// {pays (that ruler's answer, fixed), our_ruler, our_ruler_name, capital}. Answered by submit_directive with the kinds bear_*.
+Array Chronicle::court_embassies(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || !w.faction(fid).leader || w.is_player(w.faction(fid).leader) || w.P.court_subjects <= 0) return out;
+    for (const chr::Embassy& e : chr::embassies(w, fid)) {
+        const chr::Faction& of = w.faction(e.from);
+        if (of.settlements.empty() || !e.demand) continue;
+        Dictionary d;
+        d["realm"] = (int64_t)e.from; d["realm_name"] = S(theme::realm_name(w, e.from)); d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
+        d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);  // theme-lint: ok (field token)
+        d["men"] = (int64_t)chr::war_power(w, e.from); d["our_men"] = (int64_t)chr::war_power(w, fid);
+        d["since"] = (int64_t)e.since; d["until"] = (int64_t)e.until;
+        d["pays"] = chr::court_pays(w, fid, e); d["our_ruler"] = (int64_t)w.faction(fid).leader; d["our_ruler_name"] = S(theme::person_name(w, w.faction(fid).leader));
+        d["capital"] = (int64_t)w.faction(fid).capital; d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin;  // theme-lint: ok (field token)
         out.push_back(d);
     }
     return out;
@@ -2075,6 +2103,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("debug_declare_war", "realm_id", "on_realm_id"), &Chronicle::debug_declare_war);
     ClassDB::bind_method(D_METHOD("envoys", "actor_id"), &Chronicle::envoys);
     ClassDB::bind_method(D_METHOD("embassies", "actor_id"), &Chronicle::embassies);
+    ClassDB::bind_method(D_METHOD("court_embassies", "actor_id"), &Chronicle::court_embassies);
     ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
     ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "haul_loss", "host_loss"), &Chronicle::set_road_weather);
     ClassDB::bind_method(D_METHOD("get_road_weather"), &Chronicle::get_road_weather);

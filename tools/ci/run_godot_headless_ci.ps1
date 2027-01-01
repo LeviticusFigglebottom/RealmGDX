@@ -405,6 +405,8 @@ $godotSuites = @(
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
         @{ Name = "test_w_coin_ends_live"; Script = "res://tests/w_travel/test_w_coin_ends_live.gd" },
+        @{ Name = "test_w_road_den_live"; Script = "res://tests/w_travel/test_w_road_den_live.gd" },
+        @{ Name = "test_w_word_given_live"; Script = "res://tests/w_travel/test_w_word_given_live.gd" },
         @{ Name = "test_w_one_price"; Script = "res://tests/w_travel/test_w_one_price.gd" },
         @{ Name = "test_w_road_post_pays"; Script = "res://tests/w_travel/test_w_road_post_pays.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
@@ -940,10 +942,13 @@ $godotSuites = @(
     @{ Name = "test_war_brought"; Script = "res://tests/war/test_war_brought.gd" },
     @{ Name = "test_war_reasons"; Script = "res://tests/war/test_war_reasons.gd" },
     @{ Name = "test_war_prices"; Script = "res://tests/war/test_war_prices.gd" },
+    # Cloud W (docs/cloud/w/WAR_PLAYED.md): a tribute refused, the war of it, its battle, its peace and the week after, the screen read at every step (about 7 min).
+    @{ Name = "test_war_small_matter"; Script = "res://tests/war/test_war_small_matter.gd" },
     # The affairs a long prologue settled are history, not quests (a 52 MB quick save that could not be read back). About 1 min.
     @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
+    @{ Name = "test_envoy_bearer"; Script = "res://tests/war/test_envoy_bearer.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
     @{ Name = "test_war_worlds_same"; Script = "res://tests/war/test_war_worlds_same.gd" },
     @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },

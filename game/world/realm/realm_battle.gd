@@ -88,6 +88,23 @@ func slot_settlement(slot: int) -> int:
 	return int(session.get(&"active_settlement_id"))
 
 
+static var planted_at_once := false     # op_lint: static ok, a test's planted fault: neighbours' hosts fight where they muster
+
+
+## The war between `a` and `b` is declared and its hosts march at an hour that has not come (Chronicle.war_terms `march_tick`): they
+## muster. Two capitals can lie within a battle's reach of each other, and then a battle stood round the ruler in the minute he
+## declared war, a day before the hour he had been told (cloud W).
+func still_musters(realms: Dictionary, a: int, b: int) -> bool:
+	var ch := _ch()
+	if not ch.has_method(&"war_terms"):
+		return false
+	var now := int(ch.call(&"get_tick"))
+	for row: Dictionary in ch.call(&"war_terms", int((realms.get(a, {}) as Dictionary).get("leader", 0))):
+		if int(row.get("realm", 0)) == b:
+			return now < int(row.get("march_tick", 0))
+	return false
+
+
 ## The pair of hosts about to fight near `slot` ({} if none): {ours, theirs, our_realm, their_realm, why, dist_m}.
 ## `marching_army`: the host the slot marches with (0: none).
 func find_meeting(slot: int, marching_army: int = 0) -> Dictionary:
@@ -125,6 +142,8 @@ func find_meeting(slot: int, marching_army: int = 0) -> Dictionary:
 				why = "near"
 			if why == "near" and not planted_hopeless and hopeless(int(a.get("troops", 0)), int(b.get("troops", 0))):
 				continue                    # forty do not offer battle to nine hundred: the Chronicle tells how they fared
+			if why != "" and not planted_at_once and still_musters(realms, int(a.owner), int(b.owner)):
+				continue
 			if why == "":
 				continue
 			var ours := a

@@ -860,8 +860,8 @@ func status_text() -> String:
 		return ""
 	var b := battle
 	var lost: Array = b.get("lost", [0, 0])
-	return "Slice of %s vs %s: %d vs %d here. Down or fled: %d / %d%s" % [RealmWatch._num(int(b.troops[0])),
-		RealmWatch._num(int(b.troops[1])), int(b.n[0]), int(b.n[1]), int(lost[0]), int(lost[1]),
+	return "In sight: %d of our %s, %d of their %s. Down or fled: %d of ours, %d of theirs%s" % [int(b.n[0]), RealmWatch._num(int(b.troops[0])),
+		int(b.n[1]), RealmWatch._num(int(b.troops[1])), int(lost[0]), int(lost[1]),
 		(" - %s routed" % String(b.realm_names[0 if String(b.routed) == "a" else 1])) if String(b.routed) != "" else ""]
 
 
