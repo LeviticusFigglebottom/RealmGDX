@@ -1,11 +1,12 @@
-# Result 0101_015157_people-SET-ENV-REALM_ROOMS-2-rest-p4_gt5 (partial, 01:54 UTC, by GT5; 0 of 5)
+# Result 0101_015157_people-SET-ENV-REALM_ROOMS-2-rest-p4_gt5 (partial, 02:03 UTC, by GT5; 1 of 5)
 - taken by GT5, 2027-01-01 01:54 UTC
 - branch: claude/prod-people-p4-join @ 5dffb480; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_take_over_servant | PASS | 199 | 4.7 | 0 | 0 |
 
-Still to come: test_take_over_servant, test_take_over_lord, test_ws3_hamlet_talk_live, test_life_companions, test_life_thief_country
+Still to come: test_take_over_lord, test_ws3_hamlet_talk_live, test_life_companions, test_life_thief_country
 
 ## Notes
 - test_sk_house_burns, test_n_known_e2e: GT4 claimed them first.
