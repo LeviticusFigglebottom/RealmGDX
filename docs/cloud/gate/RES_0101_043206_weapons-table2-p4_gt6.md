@@ -1,6 +1,6 @@
-# Result 0101_043206_weapons-table2-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_043206_weapons-table2-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-p4 @ 73c505dc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_arms_worn, test_at_ease, test_ride_pose, test_saddle_fight, 04:34 UTC. **What is not named here is free.**
 
@@ -38,6 +38,7 @@ Of the 251, 122 are under 10 cm, 45 between 10 and 20, 79 between 20 and 40, 5 o
 | table_gear_on_back [--fixed-fps 60] | 73c505dc | **FAIL** rc=1 | 181 | 3.6 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 73c505dc | **FAIL** rc=1 | 62 | 3.6 | 0 |
 | test_arms_worn [--fixed-fps 60] | 73c505dc | pass | 46 | 3.3 | 0 |
+| test_at_ease [--fixed-fps 60] | 73c505dc | pass | 219 | 3.6 | 0 |
 | test_saddle_fight [--fixed-fps 60] | 73c505dc | pass | 54 | 3.5 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 73c505dc (rc=1, 181 s)
