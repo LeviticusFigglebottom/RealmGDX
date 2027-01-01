@@ -6,6 +6,8 @@
 
 **test_map_country: three rows red, CM16 twice and CM24's planted fault; green on 9d6bd438 (30 December).** Belorgard has no name at (450, 370), 1.5, and on the smallest frame 16 names move. Since then the map's file was changed by 9c9b6232 (the marks take a click) and b19345b2 (the map keeps inside the smallest window). The row "commit before b19345b2" says which.
 
+**test_every_place_page, one row:** on the smallest window at the largest text (1.75, 914x514) the hub's "Chronicle Book" button, in the header row, is reached by no d-pad press. All the other pages and sizes are green. The newest commit, cf3875d6, is the one that made the title and Close stand still outside the scrolling part, so it is the first to look at; not proved by a run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | cf3875d6 | **FAIL** rc=1 | 297 | 5.4 | 0 |
