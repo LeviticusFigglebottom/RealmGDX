@@ -5,7 +5,8 @@ extends SceneTree
 ##        named is no cause (PLANTED: a word without its realm, a secret, an event eleven days old)
 ##   SS02 the great line that waits: not before day 12, then with its cause, said by the one who asks; at once where the land is at
 ##        war from the start; from day 24 with what there is, or with nothing: it is never lost. A save from before waits for no day
-##   SS03 whoever plays ten days meets four of the seven at the least
+##   SS03 whoever plays ten days would meet four of the seven at the least, if no great line waited for another; SS03b with the rest between them
+##        (one at a time, and a week after each) they come one by one, and none is lost
 ##   SS04 from day 20 one of the world's own matters is always open while there is one left to tell; never two at once, never one
 ##        family twice running for the same cause, none again within sixty days; the great lines go on beside it
 ##   SS05 his own past comes back only by whom he has met on two days, from day 22, once, with what he did in the asker's mouth
@@ -70,6 +71,27 @@ func _live(e: StoryEngine) -> void:
 				break
 
 
+const GREAT: Array[String] = ["past", "crown", "below", "guilds", "war", "faith", "wild"]
+
+
+## Who begins in `days` days of a quiet land with a `raid` in it: {line: [day, cause, its words, the day it ended]}.
+func _begun(quiet: Dictionary, d0: int, days: int, raid: Dictionary) -> Dictionary:
+	var e := StoryEngine.new()
+	e.join(0)
+	e.seasons_on = false
+	var out := {}
+	for k in days:
+		e.advance(_at(quiet, d0 + k, [raid] if k >= 15 else []))
+		_live(e)
+		for lid: String in e.runs(0):
+			var r := e.run_of(0, lid)
+			if not out.has(lid):
+				out[lid] = [k, String(r.get("cause", "")), String(r.get("cause_text", "")), k]
+			if String(r["state"]) in ["lead", "active"]:
+				out[lid][3] = k
+	return out
+
+
 func _run() -> void:
 	var s := ValleySession.new()
 	var boot := s.boot({"preset": "old_empire", "seed": 13, "jump_in_year": 2, "player_slots": [0], "threads": 2})
@@ -103,23 +125,23 @@ func _run() -> void:
 		and not said.any(func(x: String) -> bool: return x == "" or x.contains("{")), "an event before a state, the nearer first, and nothing that cannot be named", [said, old, nameless])
 
 	# ---- SS02, SS03
-	var wait := StoryEngine.new()
-	wait.join(0)
-	wait.seasons_on = false
 	var quiet := _at(snap, d0)
 	quiet["realms"] = (snap["realms"] as Array).map(func(r: Dictionary) -> Dictionary: return r.merged({"at_war_with": [], "wars": 0}, true))
-	var began := {}
-	for k in 41:
-		wait.advance(_at(quiet, d0 + k, [raid.call(9, near, d0 + 15)] if k >= 15 else []))
-		_live(wait)
-		for lid: String in wait.runs(0):
-			if not began.has(lid):
-				began[lid] = [k, String(wait.run_of(0, lid).get("cause", "")), String(wait.run_of(0, lid).get("cause_text", ""))]
-	var great: Array = began.keys().filter(func(l: String) -> bool: return l in ["past", "crown", "below", "guilds", "war", "faith", "wild"])
+	# The waiting by itself: as if nothing rested between two great lines (StoryEngine.rests is MQ's, of 1 January: one at a time, and a week
+	# between). The War is not among them: it is offered only while his realm is at war (SE17 of test_story_engine), and here it is not.
+	StoryEngine.planted_no_rest = true
+	var began := _begun(quiet, d0, 41, raid.call(9, near, d0 + 15))
+	StoryEngine.planted_no_rest = false
+	var great: Array = began.keys().filter(func(l: String) -> bool: return l in GREAT)
 	var early := great.filter(func(l: String) -> bool: return int(began[l][0]) <= 10)
-	_gate("SS02a", great.size() == 7 and int(began["wild"][0]) >= 12 and int(began["war"][0]) >= 24 and int(began["faith"][0]) >= 24 and String(began["wild"][1]) in ["raid", "grown", "food_short"],
+	_gate("SS02a", great.size() == 6 and not began.has("war") and int(began["wild"][0]) >= 12 and int(began["faith"][0]) >= 24 and String(began["wild"][1]) in ["raid", "grown", "food_short"],
 		"two of them wait for the world, and none is lost", began)
-	_gate("SS03", early.size() >= 4, "whoever plays ten days meets four of the seven", early)
+	_gate("SS03", early.size() >= 4, "whoever plays ten days would meet four of them, if none waited for another", early)
+	var rested := _begun(quiet, d0, 200, raid.call(9, near, d0 + 15))
+	var came: Array = rested.keys().filter(func(l: String) -> bool: return l in GREAT)
+	came.sort_custom(func(x: String, y: String) -> bool: return int(rested[x][0]) < int(rested[y][0]))
+	var close: Array = range(1, came.size()).filter(func(i: int) -> bool: return StoryEngine._great(came[i - 1]) and int(rested[came[i]][0]) - int(rested[came[i - 1]][3]) < StoryEngine.REST_DAYS)
+	_gate("SS03b", came.size() == 6 and close.is_empty(), "with the week's rest they come one after another, and none is lost", rested)
 	var war_land := _at(snap, d0)
 	war_land["realms"] = (snap["realms"] as Array).map(func(r: Dictionary) -> Dictionary: return r.merged({"at_war_with": [other], "wars": 1}, true) if int(r["id"]) == ours else r)
 	var w := StoryEngine.new()
