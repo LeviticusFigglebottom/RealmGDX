@@ -1,8 +1,9 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 2 to come, 10:39 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 1 to come, 11:04 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 137 | 0 | 0 |
 | test_orientation_live | PASS | 0 | 260 | 0 | 0 |
 | test_place_word | PASS | 0 | 41 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 429 | 0 | 1 |
@@ -11,6 +12,10 @@
 | test_talk_stays | **FAIL** | 1 | 335 | 0 | 1 |
 | test_talk_stays_probe | PASS | 0 | 312 | 0 | 1 |
 | test_valley_matters_3 | **FAIL** | 1 | 283 | 0 | 1 |
+
+**test_every_script_loads** (rc=0, 137 s)
+```
+```
 
 **test_orientation_live** (rc=0, 260 s)
 ```
