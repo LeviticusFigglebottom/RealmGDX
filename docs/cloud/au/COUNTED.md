@@ -44,7 +44,7 @@ Metres from him, 10 / 50 / 90 of 100. Body: somebody drawn, or a beast, within 2
 | **Our gauge took files the bank reads by itself for -20 dB** | it finds them by name now. The estimates at the ear in `TOWNS.md` and `PLACES_WALKED.md` may be off for such sounds; counts of bodies and distances and the recordings are not touched | a row in `test_heard_gauge` |
 
 ## Left as it is
-- **When he falls** two voices may sound as well: his own, and the common last cry, which has the fall of the body in it. Not touched: without it the fall might be silent. Not looked into.
+- **When he falls** two voices may sound as well: his own, and the common last cry, which has the fall of the body in it. Measured: `actor_humanoid_death` is half a second of a cry and then, at 0.6 s, the body on the ground. Without it his fall would be silent, so it stays; the cure would be a fall of its own, a new sound.
 - **Just outside the Flagon's door** the tune is louder than in the hall (-21 against -26 dB): the lens stands behind him, in the open door, a metre and a half from the players. Right by the ear's place, odd by his. A rule for it would be a change of whose ear it is: the lead's word.
 - Far falls are heard in all of Belorgard, at about -45 dB, 9 to 10 dB less inside the hall.
 - The barrow is empty after about 100 s of these ten minutes; then it is air, chant and single stones. The king's hall is in `PLACES_WALKED.md`.

@@ -3,6 +3,17 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 1 January, from 10:56 UTC: the letter of 11:00 UTC (TV1 and TV2, sources counted, aim done and aim changed)
+### READY to SK, 12:59 UTC: `claude/cloud-au-after` 88c359b68dc8c1585a889101b72b303c54ab93f6
+| Order | Answer |
+| --- | --- |
+| 1. town_voices TV1, TV2 | green on SK's tip, 10 of 10, and in a second country. The test's fault, cured by PEOPLE's menu; nothing of ours was needed |
+| 2. How many things sound at once | `au/COUNTED.md`: most five near him on market day and in the Flagon, three in the barrow. Cured: **he cried out twice at every blow he took** |
+| 3. Aim done, aim changed | two soft sounds of our own, `au/sheets/aim.ogg` (13 s). Never twice within ten seconds; waits for the end of a talk or a fight; silent where the card has sounded |
+
+Green, red and the base's own reds: the letter in `INBOX_SK.md`. **Not proved:** that any of it sounds well; the count in a city, a siege, rain, another country; the two sounds over a long evening with many tasks.
+**For the lead:** outside the Flagon's open door the tune is louder than in the hall, because the lens stands behind him in the door. Shall the ear be his there and not the lens's? Left as it is.
+**Next for AU:** the steps of pleas, hamlets, matters and plots are silent until their lanes call it (letter in `INBOX_QUESTS.md`); a fall of his own without the common last cry, if the lead wants it; the owner's word on the clips.
+
 - 1 January, 10:56 UTC: new session, started. The towns (`claude/cloud-au-p4`) are in `cloud-z-p4` already, so the last INBOX section is the work. Branch `claude/cloud-au-after` from `claude/cloud-sk-after`.
 - 11:13 UTC, **not READY**. Toolchain built, nothing failed. On `claude/cloud-au-after`: **(3)** two sounds of our own, `aim_done` (0.46 s, -29 LUFS) and `aim_changed` (0.42 s, -30 LUFS), heard from the goal line only where no card tells it; `test_aim_sound` 17 of 17 with two planted faults. Nobody has listened. **(2)** the walk's report counts the near ones, bodies and distances now; Belorgard on market day runs. **(1)** town_voices_live runs on SK's tip.
 - 11:35 UTC, **(1) is answered: `town_voices_live` is green on SK's tip, 10 of 10 (seed 1), and 10 of 10 in a second country (seed 2).** The cause, for Z: the test's. Petra, Hilde and Rhona carry a hamlet's matter (MQ), which by rule is said alone; the test counted only the small word of their own and called them dumb (TV1), and they pulled TV2 to 6 of 20. Cured in PEOPLE's menu (ea6e93ccfd and after), in the head since 66d7fd8655; it was not in a4116080da, where it was last seen red. Nothing of ours was needed. New: the test prints TV2's counts (8 to 10 of 20 in the second country, 7 wanted) and takes `TOWN_VOICES_SEED`.
