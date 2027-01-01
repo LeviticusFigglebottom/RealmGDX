@@ -53,6 +53,12 @@ func _to_hour(h: float) -> void:
 	await _frames(240)
 
 
+## The aim stands on the screen: as the line, or on the journal's pop-up that has just told it.
+func _aim_is_read() -> bool:
+	var c: Dictionary = v.hud_orchestrator.task_card.current()
+	return v.hud.goal_text() != "" and (v.hud.is_goal_visible() or String(c.get("aim", "")) == v.hud.goal_text())
+
+
 func _rows_of(key: String) -> Array:
 	var ts := ValleyOrientation.of(v).scenes() as TalkScenes
 	return ts.kept(s, key).map(func(k: Dictionary) -> String: return String(k["label"]))
@@ -253,8 +259,11 @@ func _run() -> void:
 	await _frames(90)
 	var boy := ValleyWilkin.of(v)
 	var g3 := Goal.goal(v, s)
-	_ok("OT8", v._in_dungeon and not g3.is_empty() and String(g3["way"]) != "out" and _flat(g3["pos"], boy.ear.global_position) < 0.5 and v.hud.goal_text() != "" and not v.hud._goal_on_card,
+	_ok("OT8", v._in_dungeon and not g3.is_empty() and String(g3["way"]) != "out" and _flat(g3["pos"], boy.ear.global_position) < 0.5 and _aim_is_read(),
 		"in Hollowbone the mark is where the boy is heard, and the aim stands", [l.current_step_id(s), g3, boy.ear.global_position if boy.ear != null else null, v.hud.goal_text(), v.hud._goal_on_card])
+	v.hud_orchestrator.task_card.forget()
+	await _frames(90)
+	_ok("OT8", v.hud.is_goal_visible() and v.hud.goal_text() == WilkinLine.words("aim.barrow"), "and when the pop-up is gone the line has it", [v.hud.goal_text(), v.hud._goal_on_card, v.hud_orchestrator.task_card.current()])
 	var fh := ValleyFirstHour.of(v)
 	fh.queue.assign([{"text": "Somebody is asking for you.", "kind": "story", "duration": 3.5, "at": fh.now_min() - 500}])
 	for _k in 5:

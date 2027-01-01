@@ -613,10 +613,13 @@ func _release() -> void:
 
 
 ## The corner card is open on the very step the goal line would name.
-## While the journal's pop-up tells of a task the old aim beside it would say something else: it waits until the card is gone.
+## While the journal's pop-up tells the followed task's new aim, the line beside it would say it twice, or say the old one: it waits
+## until the card is gone. A pop-up of another task, or one without an aim, takes no aim from him (CG12: whatever was written into
+## the journal, his aim went out for twelve seconds).
 func _task_is_told() -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
-	return orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and not (orch as WorldHudOrchestrator).task_card.current().is_empty()
+	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
+	return String(card.get("aim", "")) != "" and String(card["title"]) == String(_QuestGoal.tracked(host, int(host.get(&"local_slot"))).get("title", "")).strip_edges()
 
 
 func _card_tells_goal() -> bool:
