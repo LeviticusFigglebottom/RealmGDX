@@ -48,9 +48,7 @@ func out(ch: String, who: String, text: String) -> void:
 
 ## The realm's card and the place by its size, by the page's own buttons; the rest is probe_reach's.
 func _begin() -> bool:
-	var node := Callable(self, &"_choose_realm")
-	if String(opt["preset"]) != "":
-		process_frame.connect(node)
+	process_frame.connect(_choose_realm)
 	if String(opt["kind"]) != "":
 		opt["place"] = "drawn"
 	return await super()
@@ -60,6 +58,9 @@ var _realm_done := false
 
 
 func _choose_realm() -> void:
+	if v != null:
+		return
+	OS.delay_msec(8)                     # the page plans the country on a worker, in real time: with --fixed-fps the frames would run past it
 	if _realm_done or D == null or D.launcher == null or D.launcher.menu_node == null:
 		return
 	var menu: Node = D.launcher.menu_node
@@ -125,7 +126,7 @@ func _words_of(n: Node) -> PackedStringArray:
 
 func _run() -> void:
 	E = Eyes.new(self)
-	if not await _begin():
+	if not await _begin() or opt.has("list"):      # list=1 with a place nobody has: only what the page offers in that world
 		say("NO JOURNEY", lives)
 		quit(1)
 		return
@@ -177,8 +178,26 @@ func _mine() -> Dictionary:
 	return {}
 
 
+## A long way, at a horse's trot (14 m/s: half the frames of a run); what comes of itself stops him, and is read and answered.
+func _ride(to: Vector2) -> void:
+	for _leg in 40:
+		var me := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+		if me.distance_to(to) < 1.0:
+			return
+		var n := ceili(minf(me.distance_to(to), 120.0) / 14.0 * Engine.physics_ticks_per_second)
+		var end := me.move_toward(to, 120.0)
+		for i in range(1, n + 1):
+			var p := me.lerp(end, float(i) / n)
+			LJ.stand(v, Vector3(p.x, 0.0, p.y), Vector3(to.x, 0.0, to.y))
+			await physics_frame
+			await D.wait_ground()
+			if v._is_any_modal_open():
+				await _clear()
+				break
+
+
 func _home() -> void:
-	await D.run_to(LJ.ground(v, Vector3(rec["pos"].x, 0.0, rec["pos"].y)))
+	await _ride(rec["pos"])
 	var cr: Object = ValleyLawLife.of(v).towns_of(v)
 	for _i in 900:
 		tw = cr.call(&"town", int(rec["settlement_id"])) if cr != null else null
@@ -328,7 +347,7 @@ func _walk_out(d: int) -> void:
 		to = c + (to - c).limit_length(FAR_M)
 	out("act", "", why)
 	var h0 := TownLife.hour_of(v)
-	await D.run_to(LJ.ground(v, Vector3(to.x, 0.0, to.y)))
+	await _ride(to)
 	await D.frames(240)
 	E.look("out")
 	out("act", "", "arrived, prompt '%s', %.1f h on the way, hp %.0f" % [D.prompt(), TownLife.hour_of(v) - h0, v.player_actor.hp])
