@@ -1,7 +1,9 @@
 # RES 0101_131347_weapons-full8-p8_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 13:45 UTC. claude/prod-weapons-lens-0813 2c9688624. **Taken by GT7, 13:16 UTC: test_room_lens, test_room_lens_places, test_tall_foe_in_hall.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 13:48 UTC. claude/prod-weapons-lens-0813 2c9688624. **Taken by GT7, 13:16 UTC: test_room_lens, test_room_lens_places, test_tall_foe_in_hall.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+
+**test_room_lens_places:** RP2 and RP6, only in the delve: his own eyes 8 % of the time, 7 changes. **test_tall_foe_in_hall:** one row of TF1: in the corner, 3.0 m off and 2.1 m tall, 1 of 24 is not whole (his crest is out of the picture at the side, -1.06). The rest is green.
 
 ## Red
 - `test_room_lens_places` rc 2, 280 s, 0 SCRIPT ERROR, peak 5292 MB, 1 beside at start
