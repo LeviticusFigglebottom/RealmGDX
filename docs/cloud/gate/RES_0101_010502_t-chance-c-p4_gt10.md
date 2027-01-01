@@ -3,6 +3,7 @@
 - **5 suites green, 3 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 05:13 UTC: test_country_parties, test_another_ground, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle, test_first_evening_keys, test_road_life_journey, test_pages_after_load.** What is not named here is free.
+test_world_key_receivers, _below and _saddle are red in one row, KR1: the key of sprint (Shift) also does "do dodge", which the action does not (the tap of the run key rolls since INTERFACE's roll key). Rows marked (base) are on a171c94e63.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
