@@ -13,7 +13,9 @@ extends RefCounted
 ##
 ## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
-## go to the smaller id, never to chance. A row with `bystander` (a townsman, a guest) is locked only when the button asks
+## go to the smaller id, never to chance. Before the score comes what he does (rank()): who fights this hero now, then who fights
+## another, then who only stands, sleeps or has not seen him, then the peaceful. One who fights him is taken up to 44 degrees off.
+## The button pressed on one who only stands goes over to one who fights, instead of letting go. A row with `bystander` (a townsman, a guest) is locked only when the button asks
 ## for it: the lock never goes over to one from a foe that fell, a flick away from a foe never finds one,
 ## and no shot is drawn onto one. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
 ## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
@@ -26,6 +28,8 @@ const ACQUIRE_HALF_ANGLE_DEG := 35.0
 const BREAK_RANGE_M := 20.0
 const LOS_BREAK_SEC := 1.5
 const RETARGET_RANGE_M := 8.0
+const FIGHTS_HALF_ANGLE_DEG := 44.0
+const SWITCH_STANDS_DEG := 30.0   # a flick finds one who only stands as if he stood so much further round
 const FELL_HOLD_SEC := 0.55       # P3: the view stays on a foe that falls this long before it turns to the next one
 const SWITCH_FLICK_PX := 120.0
 const SWITCH_FLICK_SEC := 0.15
@@ -145,38 +149,60 @@ static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float
 	return rad_to_deg(atan2(d.dot(right), d.dot(f)))
 
 
-## The acquire rule. Returns the winning candidate or {}.
-## Hostile candidates (`hostile != false`) always take priority over peaceful bystanders when any hostile
-## is valid, in range, in cone, and in sight; otherwise the best peaceful candidate wins.
+## What a candidate is to this hero, the lowest first. A row that says nothing of itself fights him.
+const FIGHTS_HIM := 0
+const FIGHTS := 1
+const STANDS := 2
+const PEACEFUL := 3
+const NOT_IN_IT := ["idle", "sleep", "asleep", "return", "flee", "parted"]
+static var fights_first := true          # (false: planted, test_lock_choice: a skeleton that waits is as good as the king)
+
+
+static func rank(r: Dictionary, for_slot: int) -> int:
+	if bool(r.get("bystander", false)) or bool(r.get("friendly", false)):
+		return PEACEFUL
+	if not fights_first:
+		return FIGHTS_HIM if bool(r.get("hostile", true)) else PEACEFUL
+	if not bool(r.get("hostile", true)):
+		return STANDS if r.has("aggro") else PEACEFUL
+	if not bool(r.get("aggro", true)):
+		return STANDS
+	if String(r.get("state", "")) in NOT_IN_IT:
+		return STANDS
+	var whom := int(r.get("target_slot", -1))
+	return FIGHTS_HIM if whom < 0 or whom == for_slot else FIGHTS
+
+
+## The acquire rule. Returns the winning candidate or {}: the lowest rank that is valid, in range, in cone and in sight, in it the best score.
 func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
 		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
-	var best_hostile: Dictionary = {}
-	var best_hostile_score := INF
-	var best_other: Dictionary = {}
-	var best_other_score := INF
+	var best: Dictionary = {}
+	var best_rank := 9
+	var best_score := INF
 	for r: Dictionary in rows:
 		if not bool(r.get("valid", true)) or String(r["id"]) == skip_id:
+			continue
+		var at := rank(r, slot)
+		if at > best_rank:
 			continue
 		var pt: Vector3 = r["point"]
 		var dist := Vector2(pt.x - hero.x, pt.z - hero.z).length()
 		if dist > max_range:
 			continue
 		var ang := absf(side_angle_deg(hero, cam_fwd, pt))
-		if ang > half_angle_deg:
+		# who fights him is taken from the edge of the picture too, before one in the middle who only stands there
+		if ang > (maxf(half_angle_deg, FIGHTS_HALF_ANGLE_DEG) if at == FIGHTS_HIM and fights_first and half_angle_deg == ACQUIRE_HALF_ANGLE_DEG else half_angle_deg):
+			continue
+		var score := ang + 2.0 * dist
+		if at == best_rank and (score > best_score + 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) >= String(best.get("id", "~")))):
 			continue
 		if not _in_sight(space, cam_pos, r, exclude):
 			continue
-		var score := ang + 2.0 * dist
-		if bool(r.get("hostile", true)):
-			if score < best_hostile_score - 0.0001 or (absf(score - best_hostile_score) <= 0.0001 and String(r["id"]) < String(best_hostile.get("id", "~"))):
-				best_hostile = r
-				best_hostile_score = score
-		else:
-			if score < best_other_score - 0.0001 or (absf(score - best_other_score) <= 0.0001 and String(r["id"]) < String(best_other.get("id", "~"))):
-				best_other = r
-				best_other_score = score
-	return best_hostile if not best_hostile.is_empty() else best_other
+		best = r
+		best_rank = at
+		best_score = score
+	return best
 
 
 ## `lock_on` pressed with no target. True if something was locked.
@@ -189,7 +215,11 @@ func acquire(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 	var got := pick(rows, hero, cam_pos, cam_fwd, space, exclude)
 	if face_fwd != Vector3.ZERO:
 		var faced := pick(rows, hero, cam_pos, face_fwd, space, exclude)
-		if not faced.is_empty() and (got.is_empty() or hero.distance_squared_to(faced["point"]) < hero.distance_squared_to(got["point"])):
+		if not faced.is_empty() and not got.is_empty() and rank(faced, slot) != rank(got, slot):
+			if rank(faced, slot) < rank(got, slot):
+				got = faced
+				cam_fwd = face_fwd
+		elif not faced.is_empty() and (got.is_empty() or hero.distance_squared_to(faced["point"]) < hero.distance_squared_to(got["point"])):
 			got = faced
 			cam_fwd = face_fwd
 	if got.is_empty():
@@ -207,6 +237,17 @@ func _set_target(row: Dictionary) -> void:
 	_los_lost_t = 0.0
 	_fell_t = 0.0
 	target_changed.emit(slot, target_id)
+
+
+## The button on one who only stands, with somebody fighting him: over to that one. False: nobody better, the lock lets go.
+func to_who_fights(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
+	if target_id == "" or not fights_first or rank(_current, slot) < STANDS:
+		return false
+	var got := pick(candidates(tree), hero, cam_pos, cam_fwd, space, exclude, ACQUIRE_RANGE_M, ACQUIRE_HALF_ANGLE_DEG, target_id)
+	if got.is_empty() or rank(got, slot) >= STANDS:
+		return false
+	_set_target(got)
+	return true
 
 
 ## Switch to the nearest candidate by flat angle on one side (-1 left, +1 right) of the current target.
@@ -235,11 +276,12 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		if not best.is_empty() and aside != bool(best.get("bystander", false)):
 			if not aside:
 				best = r
-				best_ang = absf(ang)
+				best_ang = absf(ang) + (SWITCH_STANDS_DEG if rank(r, slot) == STANDS else 0.0)
 			continue
-		if absf(ang) < best_ang - 0.0001 or (absf(absf(ang) - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
+		var far := absf(ang) + (SWITCH_STANDS_DEG if rank(r, slot) == STANDS else 0.0)
+		if far < best_ang - 0.0001 or (absf(far - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
 			best = r
-			best_ang = absf(ang)
+			best_ang = far
 	if best.is_empty():
 		return false
 	_set_target(best)
@@ -296,18 +338,22 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		_current = row
 		return
 	if row.is_empty() or not bool(row.get("valid", true)):
-		# Dead, downed or gone: take the nearest valid one within 8 m that he sees, else release. (It took one behind a wall.)
+		# Dead, downed or gone: take the nearest valid one within 8 m that he sees (who fights him within 15 m first), else release. (It took one behind a wall.)
 		var near: Dictionary = {}
 		var near_d := INF
+		var near_rank := 9
 		for r: Dictionary in rows:
 			if not bool(r.get("valid", true)) or String(r["id"]) == target_id or bool(r.get("bystander", false)):
 				continue
 			var pt: Vector3 = r["point"]
 			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
-			if d <= RETARGET_RANGE_M and (d < near_d - 0.0001 or (absf(d - near_d) <= 0.0001 and String(r["id"]) < String(near.get("id", "~")))) \
+			var at := rank(r, slot)
+			if d <= (ACQUIRE_RANGE_M if at == FIGHTS_HIM and r.has("aggro") else RETARGET_RANGE_M) and at <= near_rank \
+					and (at < near_rank or d < near_d - 0.0001 or (absf(d - near_d) <= 0.0001 and String(r["id"]) < String(near.get("id", "~")))) \
 					and _in_sight(space, cam_pos, r, exclude):
 				near = r
 				near_d = d
+				near_rank = at
 		if near.is_empty():
 			clear()
 		else:

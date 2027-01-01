@@ -23,6 +23,7 @@ const LENS_GONE_M := 0.60         # so near that even the ghost is a screen of d
 const HERO_CLEAR_M := 0.35       # the sight line is tested up to this far short of the hero
 const MAX_FADE := 0.85
 const LIES_K := 0.35             # head lower than this much of the figure's height: they lie there
+const WHOLE_RATE := 16.0          # under a roof: nobody stands there half gone
 const RATE := 6.0                # fade units a second (full fade in about 0.14 s)
 const AXIS_FOOT_M := 0.20
 const REACH_PAD_M := 3.5         # rigs farther than the boom plus this from the lens are skipped outright
@@ -53,6 +54,37 @@ static func wanted(lens: Vector3, hero_point: Vector3, feet: Vector3, height: fl
 	return maxf(clampf(f, 0.0, 1.0) * MAX_FADE, 1.0 - smoothstep(LENS_GONE_M, LENS_GONE_M + 0.35, near_lens))
 
 
+## The big foe he is locked on stays whole, but for when it stands between the lens and him: then he shows through it.
+const BIG_FADE := 0.5
+static func before_him(lens: Vector3, hero_point: Vector3, feet: Vector3, height: float) -> float:
+	var sight := hero_point - lens
+	if sight.length() < HERO_CLEAR_M + 0.05:
+		return 0.0
+	var pts := Geometry3D.get_closest_points_between_segments(lens, hero_point - sight.normalized() * HERO_CLEAR_M, feet, feet + Vector3(0.0, height, 0.0))
+	return BIG_FADE * (1.0 - smoothstep(LINE_FULL_M, LINE_NONE_M, pts[0].distance_to(pts[1])))
+
+
+## Under a roof (`whole`) nobody is a ghost: who covers the hero, or stands at the lens, is not drawn at all, the others are untouched; and
+## of several at the lens only the nearest, so that a full room stays full. `top`: his head as he is, standing or on a bench.
+var whole := false
+const COVERS_M := 0.36            # from the line lens to hero
+const AT_LENS_M := 0.62
+const STAYS_M := 0.16             # who is gone comes back only so much further off
+
+
+## [he covers the hero, how near (m) he is to the lens]
+static func in_the_way(lens: Vector3, hero_point: Vector3, feet: Vector3, top: float, gone: bool) -> Array:
+	var a := feet + Vector3(0.0, minf(AXIS_FOOT_M, top * 0.5), 0.0)
+	var b := feet + Vector3(0.0, maxf(top, AXIS_FOOT_M), 0.0)
+	var near := Geometry3D.get_closest_point_to_segment(lens, a, b).distance_to(lens)
+	var sight := hero_point - lens
+	var len := sight.length()
+	if len < HERO_CLEAR_M + 0.05:
+		return [false, near]
+	var pts := Geometry3D.get_closest_points_between_segments(lens, lens + sight * ((len - HERO_CLEAR_M) / len), a, b)
+	return [pts[0].distance_to(pts[1]) < COVERS_M + (STAYS_M if gone else 0.0), near]
+
+
 ## Whether the figure lies on the ground, whatever laid it there: by where its head is.
 static func lies(rig: VoxelRig) -> bool:
 	var head := rig.bones.get(&"head") as Node3D
@@ -66,9 +98,24 @@ static func _related(rig: Node, other: Node) -> bool:
 ## Once a frame. `active` false (first person, a tool driving the camera) lets every held fade go; `snap`
 ## drops them at once instead of easing.
 func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: Vector3, hero_rig: Node,
-		keep: Array = [], snap := false) -> void:
-	var k := 1.0 if (snap or dt <= 0.0) else RATE * dt
+		keep: Array = [], snap := false, big: Node = null) -> void:
+	var k := 1.0 if (snap or dt <= 0.0) else (WHOLE_RATE if whole else RATE) * dt
 	var seen := {}
+	var nearest := 0                 # of those at the lens
+	var nearest_m := INF
+	var ways := {}
+	if whole and active and tree != null:
+		for n: Node in tree.get_nodes_in_group(VoxelRig.GROUP):
+			var rig := n as VoxelRig
+			if rig == null or rig == hero_rig or not rig.is_inside_tree() or rig.global_position.distance_squared_to(lens) > pow(lens.distance_to(hero_point) + 2.0, 2.0):
+				continue
+			var head := rig.bones.get(&"head") as Node3D
+			var id := rig.get_instance_id()
+			var way := in_the_way(lens, hero_point, rig.global_position, head.global_position.y - rig.global_position.y + 0.2 if head != null else rig.height, _cur.has(id))
+			ways[id] = way
+			if way[1] < AT_LENS_M + (STAYS_M if _cur.has(id) else 0.0) and way[1] < nearest_m:
+				nearest = id
+				nearest_m = way[1]
 	if active and tree != null:
 		var reach := lens.distance_to(hero_point) + REACH_PAD_M
 		var reach2 := reach * reach
@@ -87,7 +134,11 @@ func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: V
 					if kn is Node and _related(rig, kn as Node):
 						skip = true
 						break
-				if not skip:
+				if skip and big != null and _related(rig, big):
+					want = before_him(lens, hero_point, feet, rig.height * absf(rig.global_basis.get_scale().y))
+				if whole and not skip:
+					want = 1.0 if ways.has(id) and (ways[id][0] or id == nearest) else 0.0
+				elif not skip:
 					want = wanted(lens, hero_point, feet, rig.height * absf(rig.global_basis.get_scale().y))
 			var cur := float(_cur.get(id, 0.0))
 			if want <= 0.0 and cur <= 0.0:
