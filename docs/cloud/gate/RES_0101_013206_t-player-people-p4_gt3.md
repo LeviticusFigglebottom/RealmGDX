@@ -1,7 +1,7 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:39 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 4 to come, 02:40 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_hold.new, MY_COPY_hold.old, test_fix_companions.before, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_hold.new, MY_COPY_hold.old, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
@@ -20,12 +20,17 @@ test_life_bond: the test broke off at its own line 351 (index 0 of an empty list
 In that copy's own run (the third as a player begins) she was free at eleven the next morning, as with the old beginning. So of three runs with the new beginning two had the TD10 reds and one had not.
 
 **What is firm by now about test_town_dead:** TD1 is red in all three runs as a player begins and green with the old beginning. Cause: Pip and the guard Torwald Reed sit in the new hall and come at him when he strikes Marta down; with two at him the key rightly offers no helping hand. That is the game behaving well, and the test wants the hall empty of fighters, or the fight over, before it asks for the key. TD10 is red in two of three; in the third the killing of TD4 had not come off, so it may hang on that death.
+With REALM_TEST_AS_BEFORE=1 test_life_bond is red in LB1 in the same way (approval -999), seen before GT3 broke that run off for the trade window's list; so Alden does not join with the old beginning either, and the hall is not the cause. The whole second run follows.
 
-**test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+**test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
 As a player begins:
 ```
 FAIL FC9 after a deed, talk gives each companion's own words (two differ)  [{  }]
+```
+With REALM_TEST_AS_BEFORE=1:
+```
+(no failing line)
 ```
 
 **test_life_bond: red (exit -15, SCRIPT ERROR 1) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
@@ -83,7 +88,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-9 pass, 7 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_struck.new, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
+10 pass, 7 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_dead.new, MY_COPY_struck.new, test_fix_companions.before, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -93,6 +98,7 @@ With REALM_TEST_AS_BEFORE=1:
 | MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
 | test_fix_companions | **red** | 253 | 4.9 | 1 |
+| test_fix_companions.before | PASS | 260 | 4.8 | 1 |
 | test_life_bond | **red** | 334 | 5.0 | 1 |
 | test_life_companions | PASS | 256 | 4.9 | 1 |
 | test_magic_on_the_fallen | **red** | 230 | 5.1 | 1 |
