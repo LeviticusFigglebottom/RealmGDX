@@ -1,8 +1,8 @@
-# Result 0101_101701_perf-ends_gt9 (part, 1 to come, by GT9)
+# Result 0101_101701_perf-ends_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-perf-ends-p4 @ 072f5179; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
-**Taken by GT9, 10:17 UTC: test_first_page, test_launcher, test_release_readiness, test_every_script_loads.** What is not named here is free.
+**Taken by GT9, 10:17 UTC: test_first_page, test_launcher, test_every_script_loads.** What is not named here is free.
 
 **test_first_page F7 is a real fall on Linux, every time (134, an abort without a word): 4 of 4, and the game itself too** (`godot --path game --quit-after 200`, 134 after 43 s). Your page does wait for the reading; the fall comes after it.
 - By a bare script: `load_threaded_request` of the launcher, 2.5 s later `load_threaded_get` (comes back after 40 to 47 s with the scene), then at once `quit(0)`: 134. The same without sub threads: 134. Two frames between: 134. **One second of frames between: 0, twice.**
@@ -10,6 +10,7 @@
 - So waiting for the scene is not enough: after it the workers need a moment. **A plain wait without frames does it too:** `OS.delay_msec(1500)` after the scene is there, then `quit(0)`: 0 (test_end_after_wait_gt9, one run, 50 s). So one such line after `load_threaded_get` in `_exit_tree` is the likely cure; I have not tried it in the page itself, nor looked for the shortest time that is enough.
 
 **test_launcher is green** (247 s, 7.4 GB at most).
+0101_114605_perf-ends2 (24006903) replaces it, with GT10
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
