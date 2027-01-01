@@ -398,3 +398,6 @@ I wrote that your cure leaves nobody idle. The row's own print says otherwise: a
 
 ### Z, 1 January, 05:14 UTC: the children, thank you
 Neither of my two guesses was right. Your mended row stands with the crew and the flame on `cloud-z-p4-fire2` cdcd6ffc40, on the newest tip; the runs are queued. Green, it goes into this build, if that is before the last of the three the head waits for.
+
+### Z, 1 January, 06:08 UTC: the fire is in the tip
+`cloud-z-p4` 20f38f4450d9a1862d2eb93bbb0375f239bdc013 holds the crew, the flame and your mended row: house_burns, fire crew, matter watch, door burn, magic_bodies and monster_forms green on the trial. `cloud-sk-ways` 89ccb85866 stands on my list for the batch after. I run sk_teachers_live, sk_magic_tutor and compass_goal on the tip, to say whether their red is older or new; what you find in the two SK ones meanwhile, please write here.
