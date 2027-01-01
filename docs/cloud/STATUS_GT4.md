@@ -801,3 +801,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 19:09 UTC (running: idle_0101_2b-cures_gt4 test_story_play_war (the base b10f8c60, again),1231_175012_db-halls-p4_gt4 test_site_dungeon_build, lava_depth; 50 waiting)
 - heartbeat 2027-01-01 19:27 UTC (running: 0101_idle_sk-after-sweep_gt4 test_luthiers_pipe_organs_integrated,0101_idle_sk-after-sweep_gt4 test_m13_depth_integrated,0101_idle_sk-after-sweep_gt4 test_m13_sdk_scaffold_roundtrip; 29 waiting)
 - heartbeat 2027-01-01 19:45 UTC (running: 0101_idle_sk-after-sweep_gt4 test_measured_ride,0101_idle_sk-after-sweep_gt4 test_manor_estates_integrated; 13 waiting)
+- heartbeat 2027-01-01 20:03 UTC (running: 0101_idle_sk-after-sweep_gt4 test_n_heirs_e2e,0101_idle_sk-after-sweep_gt4 test_n_home_pen_e2e,0101_idle_sk-after-sweep_gt4 test_n_horse_market; 7 waiting)
