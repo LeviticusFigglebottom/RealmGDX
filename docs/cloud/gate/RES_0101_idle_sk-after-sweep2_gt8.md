@@ -1,5 +1,16 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (taken by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 39 to come, 22:54 UTC, by GT8)
+- branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
+
+**test_wild_hunt_journey** (rc=0, 526 s)
+```
+test_wild_hunt_journey: 13/13 passed
+```
 
 **Taken by GT8, 22:44 UTC, 40 suites: test_wild_hunt_journey, test_plot_live, test_we_road_ahead_e2e, test_n_land_e2e, test_n_needs_e2e, test_dg_bot_e2e, test_dg_hamlet_e2e, test_w_craft_live, test_walked_siege_journey, test_b5_second_theme_journey, test_dg_country_build_e2e, test_old_deeds_live, test_sellsword_muster_journey, test_config_live_defeat, test_dg_ways_cell_e2e, test_n_angling_e2e, test_modkit_pack_e2e, test_road_days, test_we_sickness_journey, test_camp_days_e2e, test_n_siege_look_e2e, test_dg_alive_walls_e2e, test_config_live_people, test_db_barrow_traps_e2e, test_play_log, test_accessibility_live_reach, test_controls_remap_journey, test_day_clock, test_journey_rules_page, test_town_tables_live, test_hall_pages_by_keys, test_config_live_camera, test_live_play_fixes_b, test_known_land_journey, test_playable_wave5_integrated, test_we_country_e2e, test_dg_earth_e2e, test_we_roads_e2e, test_we_sight_journey, test_lives_rules.** What is not named here is free.
 
 The second part of GT8's idle work on SK's join 070e4a28, behind every request (the first: RES_0101_idle_sk-after-sweep_gt8). Played suites that no page of this join names, last run on 29 and 30 December.
+
