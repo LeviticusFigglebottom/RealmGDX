@@ -561,6 +561,7 @@ folders) to a chunk.
 | `game/rig/figure/tools/face_dump.gd` | `none:tooling` | - | people lane: the figures' faces as binary, to the dump= path; developer tool |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/world/dungeons/tools/s_sampler.gd` | `none:tooling` | - | cloud S: the 200-dungeon sample report (Markdown) to the `--out` path given; never the player's |
+| `game/core/save_picture.gd` | `none:derived` | - | `<save>.rlmsav.jpg`: the place as he saw it when he saved, shown in the load list; a journey opens the same without it |
 | `game/scenes/menu/title_backdrop.gd` | `none:client-prefs` | - | `title_view.txt` beside the prefs: the number of the last start, so that the title begins with another view |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
 | `game/world/dungeons/tools/site_room_frames.gd` | `none:tooling` | - | cloud K: headless room frames and their cameras.json under docs/slice/site-dungeons/frames |

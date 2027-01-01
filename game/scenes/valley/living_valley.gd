@@ -247,7 +247,10 @@ func save_before_leaving() -> Dictionary:
 	settle_fall()
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, ScreenWords.w("valley.living.exit", {"session": session.settlement_name()}), true, {"force": true, "background": false})
-	return action_quick_save(true)
+	var kept := action_quick_save(true)
+	if bool(kept.get("ok", false)):
+		SavePicture.take_now(self, quick_save_path())
+	return kept
 
 
 ## A foe is on him, above ground or below, or he strikes.
@@ -3035,8 +3038,15 @@ func action_toggle_map() -> void:
 
 func _on_autosave_completed(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
+	if _save_picture != null:
+		_save_picture.call(&"keep", String(result.get("path", "")) if bool(result.get("ok", false)) else "")
+		_save_picture = null
 	_unsaved_s = maxf(0.0, _unsaved_s - _unsaved_when_taken)
 	_unsaved_when_taken = 0.0
+
+
+const SavePicture := preload("res://core/save_picture.gd")
+var _save_picture: RefCounted = null    # of the autosave being written
 
 
 ## A save asked for by the clock or a deed waits for him to stand still (reading the session takes about a tenth of a second,
@@ -3096,6 +3106,9 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 func _flush_autosave(gs: GameSession, fl_opts: Dictionary) -> Dictionary:
 	if autosave_manager.has_pending() and autosave_manager.poll():
 		_unsaved_when_taken = _unsaved_s
+		if _save_picture != null:             # of one that was never written
+			_save_picture.call(&"keep", "")
+		_save_picture = SavePicture.take(self)
 	return autosave_manager.flush_pending(gs, fl_opts)
 
 
@@ -4525,9 +4538,9 @@ func action_quick_save_behind(said := Callable()) -> Dictionary:
 		return whole
 	var summary := _quick_summary(true)
 	var at := _play_s
-	var res := session.save_valley_behind(autosave_manager, quick_save_path(), summary, {save_kind = SaveGame.SAVE_KIND_QUICK}, _quick_saved.bind(at, said))
+	var res := session.save_valley_behind(autosave_manager, quick_save_path(), summary, {save_kind = SaveGame.SAVE_KIND_QUICK}, _quick_saved.bind(at, said, SavePicture.take(self)))
 	if not bool(res.get("ok", false)):
-		_quick_saved(res, at, said)
+		_quick_saved(res, at, said, null)
 		return res
 	if hud != null and not said.is_valid():
 		hud.drop_toast(ScreenWords.w("valley.living.journey_saved"))            # of the press before this one
@@ -4543,8 +4556,10 @@ func _poll_quick_save() -> void:
 		get_tree().process_frame.disconnect(_poll_quick_save)
 
 
-func _quick_saved(res: Dictionary, at: float, said: Callable) -> void:
+func _quick_saved(res: Dictionary, at: float, said: Callable, picture: RefCounted) -> void:
 	var ok := bool(res.get("ok", false))
+	if picture != null:
+		picture.call(&"keep", quick_save_path() if ok else "")
 	if ok:
 		_unsaved_s = minf(_unsaved_s, maxf(0.0, _play_s - at))
 	else:

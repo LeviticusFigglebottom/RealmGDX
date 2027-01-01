@@ -38,6 +38,12 @@ static func small(id: String) -> Texture2D:
 	return load(path_of(id)) as Texture2D if id != "" and ResourceLoader.exists(path_of(id)) else null
 
 
+## The large one of a world, to stand behind a whole screen; null when it has none of its own.
+static func wide(world: String) -> Texture2D:
+	var id := id_for("world:" + world)
+	return load(path_of(id, true)) as Texture2D if id != "" and ResourceLoader.exists(path_of(id, true)) else null
+
+
 ## The picture that was taken for `what` ("world:old_empire", "life:raised.farmstead", "place:belorgard"), "" when none was.
 static func id_for(what: String) -> String:
 	for r: Dictionary in rows():

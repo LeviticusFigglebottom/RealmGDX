@@ -50,6 +50,7 @@ const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 const WorldParkingT := preload("res://scenes/world_parking.gd")
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
+const MenuPicturesT := preload("res://scenes/menu/menu_pictures.gd")
 const HistoryHeadlinesT := preload("res://scenes/menu/history_headlines.gd")
 const DungeonSceneT := preload("res://scenes/dungeon/dungeon.gd")
 
@@ -701,6 +702,7 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 		ScreenWords.w("launcher.a_new_journey"), _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 	if _veiled_busy:                  # the card is up: what happened in this very world before him passes on it
 		loading_veil().call(&"set_headlines", HistoryHeadlinesT.lines(session_config.get("chronicle") as Object))
+		loading_veil().call(&"set_picture", MenuPicturesT.wide(String(session_config.get("preset", ""))))
 
 
 func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
@@ -709,9 +711,11 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
 	ThemeData.set_active(String(header.get("theme_id", "")))      # B5: the card of the save's own setting
-	var where := String(header.get("settlement_name", header.get("label", "")))
+	var where := MainMenu.place_line(String(header.get("settlement_name", header.get("label", ""))))
 	_veiled(ScreenWords.w("launcher.the_living_valley"), "", where if where != "" else ScreenWords.w("launcher.the_journey_goes_on"),
 		_start_and_prewarm.bind(load_world_from_save.bind(save_path, header)))
+	if _veiled_busy and menu_node != null and menu_node.has_method(&"_world_of"):
+		loading_veil().call(&"set_picture", MenuPicturesT.wide(String(menu_node.call(&"_world_of", header))))
 
 
 ## A valley start behind the card, then the Sunken Flagon built behind the same card (prewarm_inn).

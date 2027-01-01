@@ -30,6 +30,8 @@ const GLINT_PERIOD_MS := 1800.0
 const HEADLINE_MS := 2600.0
 const HEADLINE_FADE_MS := 350.0
 const HEADLINES_MAX := 5
+## How much of the ground's dark lies over the picture of the land ahead: the words stay as easy to read as on the plain card.
+const PICTURE_SHADE := 0.62
 
 const TIPS: Array[String] = [
 	"loading.the_flagons_door_is_always_open",
@@ -44,6 +46,8 @@ const TIPS: Array[String] = [
 
 var _root: Control
 var _ground: ColorRect
+var _view: TextureRect                 # the land he goes to (set_picture), dim behind the words
+var _shade: ColorRect
 var _vignette: TextureRect
 var _title: Label
 var _line: Label
@@ -101,6 +105,20 @@ func _build() -> void:
 	_ground.color = (pal["ground"] as Color).darkened(0.35)
 	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_ground)
+	_view = TextureRect.new()
+	_view.name = "LandAhead"
+	_view.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: the loading veil hides the whole screen while a place loads
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view.visible = false
+	_root.add_child(_view)
+	_shade = ColorRect.new()
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: the loading veil hides the whole screen while a place loads
+	_shade.color = Color(pal["ground"] as Color, PICTURE_SHADE)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.visible = false
+	_root.add_child(_shade)
 	# A warm glow in the middle falling to near black at the edges (lamplight on a dark wall).
 	var g := Gradient.new()
 	g.set_color(0, Color(0.42, 0.20, 0.10, 0.55))
@@ -243,6 +261,7 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_line.text = InputPrompt.fill(line) if line != "" else next_tip()
 	_place.text = place
 	_place.visible = place != ""
+	set_picture(null)
 	set_headlines(PackedStringArray())
 	tell("")
 	set_progress(progress)
@@ -258,6 +277,16 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_root.modulate.a = 1.0 if DisplayServer.get_name() == "headless" else maxf(_root.modulate.a, 0.0)
 	_tween = create_tween()
 	_tween.tween_property(_root, "modulate:a", 1.0, FADE_IN_S)
+
+
+## The land he goes to, dim behind the words; null: the plain ground. Called after raise(), before the load blocks.
+func set_picture(view: Texture2D) -> void:
+	if _view == null:
+		return
+	_view.texture = view
+	_view.visible = view != null
+	_shade.visible = view != null
+	_vignette.visible = view == null
 
 
 ## Lines that follow one another under the rule while the card is up (a new journey: what happened in this world before

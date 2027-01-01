@@ -31,6 +31,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
 const Pictures := preload("res://scenes/menu/menu_pictures.gd")
+const SavePicture := preload("res://core/save_picture.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -1648,10 +1649,23 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 # UI Construction
 # ------------------------------------------------------------------------------
 
-## The preset of the newest journey, as its label names it ("Galormar (old_empire)"); "" when there is none.
 func _last_world() -> String:
+	return _world_of(latest_valid_save)
+
+
+## The world a save was made in: by its own label, else by that of another save of the same journey (an autosave names its occasion).
+func _world_of(entry: Dictionary) -> String:
+	var id := _world_in(String(entry.get("label", "")))
+	for e: Dictionary in discovered_saves:
+		if id == "" and String(e.get("world_id", "")) != "" and e["world_id"] == entry.get("world_id", null):
+			id = _world_in(String(e.get("label", "")))
+	return id
+
+
+## The world a save's label names ("Galormar (old_empire)"); "" when it names none.
+func _world_in(label: String) -> String:
 	var re := RegEx.create_from_string("\\(([a-z0-9_]+)\\)\\s*$")
-	var hit := re.search(String(latest_valid_save.get("label", "")).strip_edges())
+	var hit := re.search(label.strip_edges())
 	var id := hit.get_string(1) if hit != null else ""
 	return id if schema_config != null and schema_config.preset_order.has(id) else ""
 
@@ -3497,7 +3511,16 @@ func _rebuild_load_list_ui() -> void:
 		var cvb := VBoxContainer.new()
 		cvb.add_theme_constant_override(&"separation", 2)
 		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(cvb)
+		cvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if ok:
+			var beside := HBoxContainer.new()
+			beside.add_theme_constant_override(&"separation", 14)
+			beside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(beside)
+			beside.add_child(_save_view(path, _world_of(e)))
+			beside.add_child(cvb)
+		else:
+			card.add_child(cvb)
 		var title_s := place_line(String(e.get("label", "")))
 		if title_s == "":
 			title_s = String(e.get("filename", ScreenWords.w("menu.journey"))).get_basename()
@@ -3531,6 +3554,20 @@ func _rebuild_load_list_ui() -> void:
 			card.modulate = Color(0.66, 0.64, 0.62, 1)
 			cvb.add_child(_label(ScreenWords.w("menu.this_file_could_not_be_read_and"), &"", true, _fs(16, Metrics.FLOOR_BODY)))
 	_select_load_card(_load_selected_path)
+
+
+## The place as he saw it when he saved; a journey saved without a picture shows its world's.
+func _save_view(path: String, in_world: String) -> TextureRect:
+	var pic := TextureRect.new()
+	pic.name = "Picture"
+	var own := SavePicture.read(path)
+	pic.texture = own if own != null else Pictures.of("world:" + in_world)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = Vector2(176, 99)
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
 
 
 func _select_load_card(path: String) -> void:

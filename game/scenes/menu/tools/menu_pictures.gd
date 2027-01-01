@@ -13,7 +13,8 @@ extends "res://world/region/tools/country_tour.gd"
 ##   view: of a settlement one of tier_frames.views_of (road, gate, square, across, street, compound, wall, above ...), else near|side|road,
 ##   people: who is in the picture besides those who live there, at their work: [{look: {role, culture, sex, age_band, person_seed}, pose (ResidentPoses),
 ##   t, right, left (AiProps), at: [metres to the right, metres from the lens], face: degrees from looking at the lens}].
-##   eye|high. turn, back, up, lift, fov, aside move the eye from there. What is not found is named: "MISS <id>".
+##   eye|high. {settlement, building: <type>, n} looks at that house's door from the way before it. beasts: [{kind: cow, clip, t, at, face, coat}].
+##   right/left "weapon:<archetype>" is a weapon. turn, back, up, lift, fov, aside move the eye from there. What is not found is named: "MISS <id>".
 
 const Tier := preload("res://world/settlement/tools/tier_frames.gd")
 const LIST := "res://scenes/menu/pictures/pictures.json"
@@ -87,7 +88,8 @@ func _set_people() -> void:
 		rig.rotation.y = atan2(to_lens.x, to_lens.z) + deg_to_rad(float(e.get("face", 0.0)))
 		for side: Array in [["right", &"weapon_r"], ["left", &"weapon_l"]]:
 			if String(e.get(side[0], "")) != "":
-				rig.hold(side[1], AiProps.make_prop(StringName(e[side[0]])))
+				var held := String(e[side[0]])
+				rig.hold(side[1], WeaponMeshFactory.build_weapon(held.trim_prefix("weapon:")) if held.begins_with("weapon:") else AiProps.make_prop(StringName(held)))
 		var anim := RigAnimator.new(load("res://rig/styles/default.tres") as RigStyle)
 		anim.on_floor = true
 		var pose := {}
@@ -100,6 +102,33 @@ func _set_people() -> void:
 			rig.set_pose(pose)
 			await process_frame
 	factory.close()
+	var crowds := {}
+	var plays: Array = []
+	for b: Dictionary in _row.get("beasts", []):
+		var kind := String(b["kind"])
+		if not crowds.has(kind):
+			crowds[kind] = CreatureCrowd.make("Picture_" + kind, kind, [], 24, true)
+			(crowds[kind] as CreatureCrowd).begin()
+			root.add_child(crowds[kind])
+			_staged.append(crowds[kind])
+		var herd: CreatureCrowd = crowds[kind]
+		var at2 := _cam.global_position + ahead * float(b["at"][1]) + ahead.cross(Vector3.UP) * float(b["at"][0])
+		at2.y = _world_of.ground_y_at(at2.x, at2.z)
+		var turn := atan2(_cam.global_position.x - at2.x, _cam.global_position.z - at2.z) + deg_to_rad(float(b.get("face", 90.0)))
+		var fwd := Vector3(sin(turn), 0.0, cos(turn)) * 0.5
+		var tilt := atan2(_world_of.ground_y_at(at2.x + fwd.x, at2.z + fwd.z) - _world_of.ground_y_at(at2.x - fwd.x, at2.z - fwd.z), 1.0)
+		var play := CreatureCrowd.Play.new()
+		plays.append(play)
+		herd.advance(play, String(b.get("clip", "stand")), float(b.get("t", 0.4)), float(b.get("t", 0.4)), 0.0)
+		herd.add(Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -tilt), at2), play, int(b.get("coat", plays.size() % 3)))
+	for k4 in 240:                           # a mesh still being laid by a worker comes in when it is there
+		var left := 0
+		for c: CreatureCrowd in crowds.values():
+			c.finish()
+			left += int(c.multimesh.mesh == null)
+		if left == 0:
+			break
+		await process_frame
 
 
 func _save(_name: String) -> void:
@@ -189,6 +218,13 @@ func _shot_of(d: RegionDesign, r: Dictionary) -> Dictionary:
 		var rec := _settlement(d, of)
 		if rec.is_empty():
 			return {}
+		if of.has("building"):
+			var houses := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["type"]) == String(of["building"]))
+			if houses.size() <= int(of.get("n", 0)):
+				return {}
+			var h: Dictionary = houses[int(of.get("n", 0))]
+			var door: Vector2 = h["door"]
+			v = [door + (door - (h["pos"] as Vector2)).normalized() * 7.0, door, EYE, 1.9]
 		for w: Array in Tier.views_of(d, rec):
 			if String(w[0]) == view:
 				v = [w[1], w[2], w[3], w[4]]

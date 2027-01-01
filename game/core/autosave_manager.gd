@@ -1134,7 +1134,7 @@ func on_player_death_ironman(
 		for fn: String in sorted_fnames:
 			if fn.ends_with(IRONMAN_ARCHIVE_EXT):
 				continue
-			if fn.ends_with(SaveGame.SAVE_EXT) or fn.ends_with(SaveGame.BAK_SUFFIX) or fn.ends_with(SaveGame.TMP_SUFFIX):
+			if fn.ends_with(SaveGame.SAVE_EXT) or fn.ends_with(SaveGame.BAK_SUFFIX) or fn.ends_with(SaveGame.TMP_SUFFIX) or fn.ends_with(SaveGame.SAVE_EXT + ".jpg"):      # (its picture, save_picture.gd)
 				var full := wdir.path_join(fn)
 				if DirAccess.remove_absolute(full) == OK:
 					deleted_files.append(fn)
