@@ -1,4 +1,4 @@
-# Result 0101_031621_rooms-walls3-p4_gt5 (partial, 03:34 UTC, by GT5; 2 of 4)
+# Result 0101_031621_rooms-walls3-p4_gt5 (FINAL, 03:34 UTC, by GT5; 2 of 4)
 - taken by GT5, 2027-01-01 03:18 UTC
 - branch: claude/prod-rooms-inside-p4 @ c5b633b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,7 +7,7 @@
 | test_life_house_inside | **red** (exit -15) | 221 | 5.2 | 0 | 0 |
 | test_life_home_country | **red** (exit -15) | 118 | 4.2 | 0 | 0 |
 
-Still to come: test_sk_teachers_live, test_town_home_journey
+Nothing to come here.
 
 ### test_life_house_inside: failing lines
 ```
@@ -33,3 +33,6 @@ PASS HI12 the civic page offers only houses with a door; planted: the roll names
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
 ```
+
+## Notes
+- **Void by the lead's word (c5b633b6 is replaced by 0110c22a): no verdict here.** Two runs were ended by hand, that is the exit -15; the suites run in 0101_033235_rooms-walls5-p4 (GT5).
