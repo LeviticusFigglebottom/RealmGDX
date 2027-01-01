@@ -78,3 +78,11 @@ CLOAK_UNDER_BOARD_SUMMARY: passed=53 failed=11
 
 **Taken by GT8, 14:56 UTC: test_cloak_under_board.** What is not named here is free.
 
+**test_cloak_under_board on 8f9e2e32: 53 of 64, the same eleven roll rows as on MOTION's 053d3d8a this morning** (0101_104610); no other row is red. Heater and kite: the same numbers within a cell or two. **Only the round shield differs, now that it is the game's own and no heater** (the short woman):
+
+| row | 053d3d8a | 8f9e2e32 |
+|---|---|---|
+| roll_ahead: cloth before the shield / calf through it | 234 cells, 21.4 cm / 11.2 cm | 195 cells, 18.8 cm / **25.3 cm** |
+| roll_back | 258 cells, 28.2 cm / 4.9 cm | 196 cells, 26.5 cm / 2.9 cm |
+| roll_left | 7 cells, 11.1 cm / 27.5 cm | **55 cells, 16.2 cm** / 18.8 cm |
+
