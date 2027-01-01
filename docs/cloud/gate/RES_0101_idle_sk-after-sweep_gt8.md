@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 34 to come, 19:40 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 34 to come, 19:41 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,7 @@
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_pack_preset_e2e | PASS | 0 | 223 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
+| test_sk_lore_keys | PASS | 0 | 52 | 0 | 0 |
 | test_story_play_below_2 | **FAIL** | 1 | 1689 | 0 | 1 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
@@ -20,7 +21,6 @@
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
-| test_wild_evenings_journey_probe | **FAIL** | 1 | 302 | 0 | 1 |
 
 **test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
 ```
@@ -68,6 +68,11 @@ test_n_orders_e2e: 9 passed, 0 failed
 
 **test_save_behind_play** (rc=0, 1466 s)
 ```
+```
+
+**test_sk_lore_keys** (rc=0, 52 s)
+```
+SK lore keys: 17/17 checks passed
 ```
 
 **test_story_play_below_2** (rc=1, 1689 s)
@@ -119,21 +124,6 @@ FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and an
 test_wild_evenings_journey (old_empire,dark_age, seed 11): 13/14 passed
 ```
 
-**test_wild_evenings_journey_probe** (rc=1, 302 s)
-```
-FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
-test_wild_evenings_journey (dark_age, seed 11): 3/4 passed
-(tail)
-GT8 step 13: clock 2875273, he (359.3106, 16.53277, 19.7821), they (362.0071, 16.31214, 21.6657) (3.3 m off in plan, -0.2 up), screen , still there false moved to 
-  CARD dark_age
-
-FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
-walk: keys 45, step 4, tp 0; 237 s
-test_wild_evenings_journey (dark_age, seed 11): 3/4 passed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
-```
-
 **Taken by GT8, 18:16 UTC, 50 suites: test_save_behind_play, test_two_journeys, test_we_camp_journey, test_story_play_past_2, test_n_horse_e2e, test_n_band_e2e, test_config_live_wave10_culture_biomes_world, test_n_healer_e2e, test_town_election_day, test_keys_come_back_pairs_1, test_wild_evenings_journey, test_pack_preset_e2e, test_keys_come_back_valley_rest, test_n_orders_e2e, test_story_play_below_2, test_keys_come_back_valley_pairs, test_wild_encounters_journey, test_sk_lore_keys, test_directive_desk_live, test_w_forge_game_live, test_config_live_world, test_sk_trees_live, test_keys_come_back_pairs_3, test_keys_come_back_over_1, test_n_share_e2e, test_story_play_guilds_2, test_keys_photo, test_dg_perils_dead_e2e, test_dg_works_e2e, test_config_live_look_knobs, test_w_stray_live, test_border_walk_2, test_w_table_live, test_sk_presence_keys, test_config_live_wave8b_world_rules, test_config_live_wave9_society_factions, test_keys_come_back_valley, test_we_places_journey, test_border_walk_4, test_pack_dungeon_e2e, test_w_fix_ruler_live, test_story_play_crown_2, test_n_horse_market_e2e, test_story_play_faith_2, test_keys_photo_valley, test_town_blessing_live, test_config_live_wave8a_magic_history, test_n_mixed_week_e2e, test_n_wading_e2e, test_wild_evenings_journey_3.** What is not named here is free.
 
 Idle work on SK's join 070e4a28, behind every request. These are played suites (live, journey, e2e, keys) that no page of this join names, and that were last run on 29 December. GT3, GT5 and GT9 have the rest of the sweep; nothing of theirs is in here.
@@ -141,4 +131,8 @@ Idle work on SK's join 070e4a28, behind every request. These are played suites (
 **Reds, one by one:**
 
 **test_town_election_day RED, 2 of 5 (ED1p, ED2, ED3), and the same three on the named head 66d7fd8655: not the join's, the test never gets to bed.** Its `_night` opens the inn's card in the evening and clicks "beds". By a probe no card opens there at all (no rows, no body, in every try), so after "15 nights" it is still the first evening and election day never comes. The Flagon is a hall of its own now and beds are had inside. Cure: pass the nights as test_life_regard does (`LJ.stand_for_rest`, E, `LJ.wait_to_night`, `LJ.answer_inn`). What election day itself does is therefore not tested on either tree.
+
+**test_story_play_below_2 RED in P8 alone ("the town says something of it"); every other row of the play is green to its end.** In the week after the ending only one of the town's story lines was heard, Brannoc on day 4, and that one belongs to another story (petition.json: "Somebody should have said something. I said so at the time. Not loudly."). GT4 found the same row red in test_story_play_war on 2b (RES_idle_0101_2b-cures_gt4) and reads it as the luck of who speaks in those seven days; what I saw fits that, I have not repeated it. The row would stand firmly if it asked the town's voice for the story's words, or let more days pass.
+
+**test_wild_evenings_journey RED in EJ2 for dark_age, and this one is the join's: the world's own first meeting is lost to a beast.** The woman carrying fire stands 23 m ahead on the road; he walks up to 1 m from her and no prompt ever comes, and after some nine seconds she is gone. The same steps on the named head 66d7fd8655: the prompt is there at once, 10 of 10 green. Twice red on 070e4a28. By the code it is WE's fear (`WildEncounters._frightened`, faed638406): people of a meeting who are no fighters are startled when a beast is near, cannot be spoken to from then on, and run out of the meeting after 9 s. For an ordinary meeting that is meant; here it takes the one meeting that only this world has, on the first evening. A question for WE and Y: should the evening's own meeting be spared (as it is spared other things), or come again later? A run that prints the beast is queued.
 
