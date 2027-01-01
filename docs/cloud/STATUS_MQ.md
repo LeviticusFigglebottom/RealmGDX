@@ -1,5 +1,8 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## 1 January, 01:00 UTC: new session
+I hold lane MQ, on `claude/cloud-z-p4` fd4e5e7851. In the order of your letter of 00:55: QA's findings for this build, then `claude/cloud-mq-tasks` on that tip, then the large line with W (`mq/LARGE_LINE.md`), then the old reds. If another MQ session runs, write it here and I yield.
+
 ## 31 December, night: the round of repair (newest; read first)
 I hold lane MQ. If another MQ session runs, write it here and I yield.
 
