@@ -177,7 +177,9 @@ func _run() -> void:
 	l.told_him.connect(ear)
 	l.set_fact(s, "tally")
 	var again := [heard.duplicate(), l.current_step_id(s), l.fact(s, "no"), l.aim(s, 600), OrientationLine.ST_ACTIVE == l.status(s)]
-	await _frames(60)
+	var until := Time.get_ticks_msec() + 5000              # (a pop-up waits a moment by the clock, and sixty frames can be less)
+	while v.hud_orchestrator.task_card.current().is_empty() and Time.get_ticks_msec() < until:
+		await _frames(1)
 	var card: Dictionary = v.hud_orchestrator.task_card.current()
 	_ok("OT12", again == [["tally_after_no"], "barrow", 0, WilkinLine.words("aim.barrow"), true] and String(card.get("paragraph", "")).contains("Marta") and String(card.get("aim", "")) == WilkinLine.words("aim.barrow"),
 		"the line is his again, and a pop-up says what, why and for whom", [again, card])

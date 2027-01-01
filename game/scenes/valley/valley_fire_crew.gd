@@ -82,10 +82,10 @@ func _call(site: ValleyMatterSite, burning := false) -> void:
 	for a: ValleyResidents.Agent in residents.agents:
 		if a.eid == 0 or a.seated and not burning:
 			continue
+		if burning and called.is_valid() and a.pos.distance_to(site.xf.origin) <= ValleySpellCaster.RESIDENT_REACH_M:
+			called.call(a)                       # (also who was counted to this house before: else she runs off and the talk stands open)
 		if caster.residents.has(a.eid) and (not burning or String((caster.residents[a.eid] as Dictionary).site) == site.site_id):
 			continue
-		if burning and called.is_valid() and a.pos.distance_to(site.xf.origin) <= ValleySpellCaster.RESIDENT_REACH_M:
-			called.call(a)
 		if burning and (a.hidden_as_duelist or residents.external_hold.has(a.eid)):
 			continue
 		if a.phase != ValleyResidents.PH_WALK and a.phase != ValleyResidents.PH_AT:
@@ -103,6 +103,12 @@ func _call(site: ValleyMatterSite, burning := false) -> void:
 			bold += HOME_BONUS
 		by_id[a.eid] = a
 		caster.add_resident(a.eid, a.pos, {bold = bold, role = "fire_warden" if role == "guard" else ""})
+
+
+## Is this one counted to a house that burns now?
+func wants(eid: int) -> bool:
+	var at := String((caster.residents.get(eid, {}) as Dictionary).get("site", "")) if by_id.has(eid) else ""
+	return at != "" and caster.sites.any(func(s: ValleyMatterSite) -> bool: return s.site_id == at and not s.watch.fires.is_empty())
 
 
 ## After every matter step (ValleySpellCaster.crew_sync).
@@ -143,7 +149,7 @@ func sync(_c: ValleySpellCaster) -> void:
 			caster.set_resident_position(eid, a.pos)
 		else:
 			_carry(eid, a, {})
-			if residents.external_hold.has(eid):
+			if residents.external_hold.get(eid, null) is bool:      # (the crew's own hold; a talk's stays)
 				residents.external_hold.erase(eid)
 				a.speed_now = 0.0
 				_was.erase(eid)

@@ -83,10 +83,10 @@
   "saved_for:": {"class": "question", "order": 9},
   "own:": {"class": "question", "order": 5},
 
-  "teach:": {"class": "question", "order": 10, "once": "stay", "group": "lessons"},
-  "raised:learn": {"class": "question", "order": 10, "once": "stay", "group": "lessons"},
-  "school:ask": {"class": "question", "order": 10, "once": "stay", "group": "lessons"},
-  "tutor:ask": {"class": "question", "order": 10, "once": "stay", "group": "lessons"},
+  "teach:": {"class": "question", "order": 3, "once": "stay", "group": "lessons"},
+  "raised:learn": {"class": "question", "order": 3, "once": "stay", "group": "lessons"},
+  "school:ask": {"class": "question", "order": 3, "once": "stay", "group": "lessons"},
+  "tutor:ask": {"class": "question", "order": 3, "once": "stay", "group": "lessons"},
   "menu:where": {"class": "question", "order": 11, "once": "stay"},
 
   "topic:people": {"class": "gone"},
