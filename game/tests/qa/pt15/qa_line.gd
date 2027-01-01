@@ -10,6 +10,7 @@ var since := 0.0
 
 func _run() -> void:
 	(load("res://ui/kit/modal_card.gd") as GDScript).set(&"force", true)
+	(load("res://scenes/valley/valley_arrival.gd") as GDScript).set(&"ask_without_window", true)      # the arrival asks its question as in a window
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("minutes="):
 			minutes = int(s.trim_prefix("minutes="))
@@ -17,10 +18,16 @@ func _run() -> void:
 			take = s.trim_prefix("take=")
 		elif s.begins_with("way="):
 			way = s.trim_prefix("way=")
+	hale = Array(OS.get_cmdline_user_args()).has("hale")
+	creep = Array(OS.get_cmdline_user_args()).has("creep")
+	if hale:
+		physics_frame.connect(func() -> void:          # HARNESS: he does not fall, so that the whole of the line is seen
+			if p != null and p.v != null and is_instance_valid(p.v) and p.v.player_actor != null and not p.v.player_actor.is_down():
+				p.v.player_actor.vitals.hp = maxf(p.v.player_actor.vitals.hp, 70.0))
 	process_frame.connect(func() -> void:          # HARNESS: the yard as a window has it (qa_first2h)
 		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
 			p.v.combat_encounters.visuals_built = true)
-	p = Walker.new(self, "line")
+	p = Feet.new(self, "line")
 	(p as Walker).m = self
 	if not await p.boot_clicks(way, 1):
 		quit(1)
@@ -65,6 +72,11 @@ func _run() -> void:
 		if p.v._is_any_modal_open() or p.goal() != g:
 			continue
 		var f := p.nearest_foe(26.0)
+		if creep and p.hud_prompt() != "":
+			f = {}
+		if empty_rounds >= 2:                       # two rounds and no blow landed (an archer who keeps away): he goes on with what he came for
+			empty_rounds = 0
+			f = {}
 		if not f.is_empty() and (bool(f.get("hostile", false)) or bool(f.get("aggro", false))):
 			say("a foe: %s at %.0f m" % [f.get("name", "?"), p.v.player_actor.global_position.distance_to(f.pos)])
 			if p.v.player_actor.hp < 40.0 and not told_hurt:
@@ -72,9 +84,15 @@ func _run() -> void:
 				print("[hurt] %s | he is at %d of 100 and a foe is before him; what has told him how to get well: %s" % [p.clock_str(), roundi(p.v.player_actor.hp), str(["linen", "bandage", "bed", "wound", "heal"].filter(func(w: String) -> bool: return told_text.contains(w)))])
 			await p.walk_keys(f.pos, 1.0, 2.5)                      # he steps in (my duel stands still at 1.6 m, where neither reaches the other)
 			var r: Dictionary = await p.duel("guard", 14.0, "the line", 30.0)
+			empty_rounds = empty_rounds + 1 if int(r.get("foe_hits", 0)) == 0 else 0
 			if int(r.get("foe_hits", 0)) == 0:
 				hands("no blow of his landed")
-			say("the fight: %s, health %d -> %d, %s" % [str(r.get("foes", {}).values()).left(200), int(r.get("hp0", 0)), int(r.get("hp1", 0)), "DOWN" if bool(r.get("downed", false)) else "on his feet"])
+			tries[g] = int(tries[g]) - 1
+			fights += 1
+			if fights > 60:
+				say("SIXTY ROUNDS of it and no end")
+				break
+			say("the fight: left %s, health %d -> %d, %s" % [str((r.get("foe_hp_left", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k.contains("bandit")).map(func(k: String) -> String: return "%s %d" % [k, int(r.foe_hp_left[k])])), int(r.get("hp0", 0)), int(r.get("hp1", 0)), "DOWN" if bool(r.get("downed", false)) else "on his feet"])
 			continue
 		var pr := p.hud_prompt()
 		say("there %s, %s from the mark; the words '%s'" % [there, ("%.1f m" % p.v.player_actor.global_position.distance_to(goal_at())) if goal_at() != Vector3.INF else "?", pr])
@@ -104,7 +122,24 @@ func hands(t: String) -> void:
 		str(p.v.last_melee_swing).left(330), f.get("name", "nobody"), f.get("state", ""), str((f.get("pos", Vector3.ZERO) as Vector3).snappedf(0.1)), str(a.global_position.snappedf(0.1)), str((p.v.combat_encounters.get_target_status("duelist_ser_aldric") as Dictionary).get("spar_active", "?"))])
 
 
+var hale := false
+var creep := false               # Ser Aldric's own word: keep to the trees, creep up to the wagon
+var fights := 0
+var empty_rounds := 0
 var told_hurt := false
+
+
+## The older walker SETS the body on where the keys do not carry it (LifeJourney's step), and so it set him into the wagon, where no blow reaches
+## him and none of his reaches out: my fault, not the game's. Near a mark he only ever walks, round what stands there.
+class Feet extends Walker:
+	func _step_to(to: Vector3, stop_short := 1.2) -> void:
+		var g: Vector3 = m.goal_at()
+		if g != Vector3.INF and v.player_actor.global_position.distance_to(g) < 8.0:
+			await seek(to, stop_short, 12.0)
+			return
+		await super._step_to(to, stop_short)                 # HARNESS, far from any mark: over the bank or the fence his straight line meets
+
+
 
 
 ## Not the player's: where the one named in the goal line really is, beside the mark.
@@ -136,6 +171,11 @@ func sense(g: String) -> bool:
 		await p.walk_keys(door + od * 1.2, 0.4, 5.0)
 		await p.walk_keys(door - od * 1.8, 0.4, 8.0)
 		await p.idle(1.0)
+		if p.hud_prompt().containsn("rest at") and (g.containsn("bed") or g.containsn("sleep")):
+			await p.key("E")
+			await p.idle(1.6)
+			await answer_("E on 'Rest at the tavern'")
+			return true
 		say("inside: %d people; %s" % [guests().size(), fire()])
 		return true
 	for a: Dictionary in folk_all():
@@ -160,6 +200,12 @@ func sense(g: String) -> bool:
 					await p.idle(1.6)
 					await answer_("E on '%s'" % nm)
 				return true
+	if in_hall() and (g.containsn("bed") or g.containsn("sleep")) and p.hud_prompt().containsn("rest at") and not sensed.has(g + "rest"):
+		sensed[g + "rest"] = true
+		await p.key("E")
+		await p.idle(1.6)
+		await answer_("E on 'Rest at the tavern'")
+		return true
 	if in_hall() and (g.containsn("bed") or g.containsn("sleep")) and int(sensed.get(g + "bar", 0)) < 2:
 		sensed[g + "bar"] = int(sensed.get(g + "bar", 0)) + 1
 		print("[guess] %s | '%s' | he looks for the keeper's bar" % [p.clock_str(), g])
@@ -239,9 +285,26 @@ func go_there() -> bool:
 		await walk_in(goal_at() if goal_at() != Vector3.INF else at, 1.2)
 		p.look_at(goal_at() if goal_at() != Vector3.INF else at)
 		await p.idle(0.7)
+	elif creep and p.goal().containsn("wagon") and not p.v._in_dungeon:
+		var h1 := p.v.player_actor.global_position
+		if h1.distance_to(at) > 60.0:
+			for w0: Vector3 in [Vector3(-11, 0, 108), Vector3(-32, 0, 155)]:      # the south road and its bend, as the older walks found it
+				await p.go(w0, 2.5, true)
+		Input.action_press(&"crouch")
+		print("[creep] %s | he creeps from %.0f m" % [p.clock_str(), p.v.player_actor.global_position.distance_to(at)])
+		for _i in 14:
+			var left := await p.walk_keys(at, 1.6, 8.0, false)
+			print("[creep] %s | %.1f m left; %s; seen: %s" % [p.clock_str(), left, str(p.foes().filter(func(f: Dictionary) -> bool: return String(f.id).contains("bandit")).map(func(f: Dictionary) -> String: return "%s %s %.0f m aggro %s" % [f.name, f.state, p.v.player_actor.global_position.distance_to(f.pos), f.aggro])), " | ".join(on_screen()).left(260)])
+			if left < 2.6 or p.hud_prompt() != "" or p.v.player_actor.is_down() or p.v._is_any_modal_open():
+				break
+		Input.action_release(&"crouch")
 	else:
+		var h2 := p.v.player_actor.global_position
+		if h2.z < 100.0 and at.distance_to(Vector3(-42, 20.5, 172)) < 20.0:
+			for w1: Vector3 in [Vector3(-11, 0, 108), Vector3(-32, 0, 155)]:
+				await p.go(w1, 2.5, true)
 		await super.follow(1.4)
-	return goal_at() != Vector3.INF and p.v.player_actor.global_position.distance_to(goal_at()) < 3.5
+	return goal_at() != Vector3.INF and p.v.player_actor.global_position.distance_to(goal_at()) < 4.0
 
 
 ## The hall's floors count: who sleeps upstairs is not reached from below.
