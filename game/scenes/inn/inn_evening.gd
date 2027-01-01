@@ -598,10 +598,23 @@ func _exit_tree() -> void:
 	prepare_for_teardown()
 
 
+func _let_workers_end() -> void:
+	if WorkersEnd.off:
+		return
+	if _region_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_region_task)
+		_region_task = -1
+	if not _clone_job.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_clone_job["task"]))
+		_clone_job = {}
+	super()
+
+
 func prepare_for_teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	_let_workers_end()
 	if mview != null and is_instance_valid(mview) and mview.get("stream") != null:
 		var st = mview.get("stream")
 		if st != null and st.has_method(&"finish"):

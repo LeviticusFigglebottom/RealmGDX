@@ -43,6 +43,16 @@ func _process(_dt: float) -> void:
 	poll()
 
 
+## The world is left: the cuts in hand are waited for (their workers read this node's lists), and drawn no more.
+func _exit_tree() -> void:
+	for p in _patches:
+		p.cancel()
+	_patches.clear()
+	for j: Dictionary in _jobs:
+		WorkerThreadPool.wait_for_task_completion(int(j.task))
+	_jobs.clear()
+
+
 func on_site_added(site: ValleyMatterSite) -> void:
 	set_draw_owner(site.site_id, site.xf, building_box_local(site), true)
 

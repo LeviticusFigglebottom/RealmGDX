@@ -39,6 +39,12 @@ var _told_bank := false
 var _told_fire: Dictionary = {}
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _mesh_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_mesh_task)      # the world is left while the water is being meshed
+		_mesh_task = -1
+
+
 static func num(key: String) -> float:
 	return EarthWays.num("ditch", key)
 

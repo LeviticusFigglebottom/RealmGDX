@@ -18,6 +18,7 @@ extends Node
 ##
 ## CLI overrides (passed after `--`):
 ##   --scene inn|hamlet|valley|menu   Boot directly into a target world scene or menu.
+##   --leave-after <frames>           With --scene: says in the log that the scene has stood so many frames, and ends the program.
 ##   --continue                       Boot directly into the latest valid `.rlmsav` save (fallback: MainMenu).
 ##   --load <path>                    Validate and boot directly from a specific `.rlmsav` save file.
 ##   --check-boot                     Verify DataRoot, Chronicle, realm_voxel, InputBinder, ClientPrefsStore,
@@ -144,6 +145,7 @@ var _park_next: bool = false
 var use_loading_veil: bool = true
 ## P1 perf: build the Sunken Flagon behind the loading card of a New Journey / Continue (prewarm_inn).
 var prewarm_inn_on_start: bool = true
+var inn_ahead: bool = DisplayServer.get_name() != "headless"       # (test_leaving_early builds it ahead without a window too)
 var last_prewarm_ms: int = 0
 ## P1 perf: the last card's phases (door_perf): when it was raised (usec), until drawn, the job, the lowering.
 var last_veiled_timings: Dictionary = {}
@@ -158,6 +160,7 @@ var _vault_road: Dictionary = {}               # dungeons lane: what the travell
 
 
 func _ready() -> void:
+	WorkersEnd.watch(get_tree())
 	_ensure_hosts()
 	if parse_cli_on_ready:
 		cli_options = parse_cli_args(OS.get_cmdline_user_args())
@@ -197,6 +200,7 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 		"slot": -1,
 		"saves_root": "",
 		"prefs_dir": "",
+		"leave_after": 0,
 	}
 	var i := 0
 	while i < args.size():
@@ -245,6 +249,9 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 			out["prefs_dir"] = String(args[i]).strip_edges()
 		elif raw.begins_with("--prefs-dir="):
 			out["prefs_dir"] = raw.substr(12).strip_edges()
+		elif raw == "--leave-after" and i + 1 < args.size():
+			i += 1
+			out["leave_after"] = maxi(0, String(args[i]).to_int())
 		i += 1
 	return out
 
@@ -443,12 +450,15 @@ func start_launcher(opts: Dictionary = {}) -> Dictionary:
 
 	var req_scene := normalize_scene_id(String(opts.get("scene", "")))
 	if req_scene != "" and req_scene != SCENE_MENU:
-		return start_world_from_config({
+		var begun := start_world_from_config({
 			"mode": "cli_direct",
 			"scene": req_scene,
 			"theme_id": active_theme_id,
 			"slot": slot,
 		})
+		if int(opts.get("leave_after", 0)) > 0:
+			_stand_and_leave(req_scene, int(opts["leave_after"]))
+		return begun
 
 	return enter_menu()
 
@@ -549,6 +559,21 @@ static func prefs_in_data() -> Dictionary:
 			out["all"] = int(out["all"]) + 1
 			out[scope] = int(out.get(scope, 0)) + 1
 	return out
+
+
+## `--scene X --leave-after N` (the finished game's own check): the scene asked for has stood N frames in the tree, which is said in the
+## log, and the program ends as by its window. A limit of frames from the program's start ends on the first page instead.
+func _stand_and_leave(want: String, n: int) -> void:
+	var stood := 0
+	while stood < n and active_scene_id == want and active_world != null and is_instance_valid(active_world) and active_world.is_inside_tree():
+		await get_tree().process_frame
+		stood += 1
+	if stood < n:
+		printerr("REALM_SCENE_GONE %s after %d of %d frames (now %s)" % [want, stood, n, active_scene_id])
+		get_tree().quit(3)
+		return
+	print("REALM_SCENE_STANDS %s frames=%d nodes=%d" % [want, stood, active_world.find_children("*", "", true, false).size()])
+	get_tree().quit(0)
 
 
 func _finish_and_quit(exit_code: int) -> void:
@@ -717,10 +742,10 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 ## A valley start behind the card, then the Sunken Flagon built behind the same card (prewarm_inn).
 func _start_and_prewarm(job: Callable) -> void:
 	# P1 perf: the Flagon's voxels (its cache read, or a 7 s cold build) generate on a worker under the valley build.
-	if prewarm_inn_on_start and park_valley_at_door and DisplayServer.get_name() != "headless" and not _parked_inn_ok():
+	if prewarm_inn_on_start and park_valley_at_door and inn_ahead and not _parked_inn_ok():
 		DungeonSceneT.prefetch_generate(DungeonSceneConfig.reference_default())
 	job.call()
-	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
+	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and inn_ahead:
 		if staged_inn_on_start:
 			# P1 perf (fourth pass): the valley is shown now; the inn is built behind play, a step a frame.
 			_inn_build_at = Time.get_ticks_msec() + inn_build_delay_ms
