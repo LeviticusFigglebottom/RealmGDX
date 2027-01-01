@@ -1774,7 +1774,7 @@ func _pan_for(lens: Vector3, feet: Vector3, yaw: float) -> float:
 	var low := maxf(a - lim, b - lim_b)
 	var high := minf(a + lim, b + lim_b)
 	# (one of 2.1 m is only half a big foe and got half the turn: in a corner his head stood outside the picture)
-	return (clampf(0.0, low, high) if low <= high else (a + b) * 0.5) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
+	return (clampf(0.0, low, high) if low <= high else ((low + high) if both_whole else (a + b)) * 0.5) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
 
 
 ## The locked view's shoulder for the foe he is at.

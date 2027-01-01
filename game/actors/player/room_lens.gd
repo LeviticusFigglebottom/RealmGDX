@@ -242,6 +242,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var snap := not _init_ or dt <= 0.0 or feet.distance_to(_last) > 3.0
 	if snap:
 		out = false
+	var stands := dt > 0.0 and feet.distance_to(_last) < 0.3 * dt
 	_last = feet
 	_init_ = true
 	_turning = 0.0 if snap else lerpf(_turning, angle_difference(_yaw_was, yaw) / dt, 1.0 - exp(-12.0 * dt))
@@ -403,8 +404,8 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			if clear < to.length():
 				stopped_by = 3
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M if i < 3 else minf(arm, arm_was - IN_STEP_M))      # (one step in a tick, whoever asks for it)
-		# a third of a second in one place short of the room it was promised
-		_stop_t = _stop_t + dt if stopped_by > 0 and arm < LEAST_M and got > arm + 0.15 and absf(_turning) < 0.2 and absf(side - to_side) < 0.05 and absf(_raise - _want_raise) < 0.02 else 0.0
+		# a third of a second standing in one place short of the room it was promised
+		_stop_t = _stop_t + dt if stands and stopped_by > 0 and arm < LEAST_M and got > arm + 0.15 and absf(_turning) < 0.2 and absf(side - to_side) < 0.05 and absf(_raise - _want_raise) < 0.02 else 0.0
 		if _stop_t > 0.3:
 			_stop[2 if _raise > 0.0 else int(side > 0.0)] = arm
 			_stop_t = 0.0
