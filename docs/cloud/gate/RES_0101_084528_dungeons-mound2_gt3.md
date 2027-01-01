@@ -1,7 +1,7 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 4 to come, 09:47 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 3 to come, 09:47 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_howe_rumour, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_sees, test_howe_rumour, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
 
@@ -34,12 +34,13 @@ SUMMARY: 1 PASS, 1 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-8 pass, 5 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
+8 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_barrow_end | PASS | 171 | 5.1 | 2 |
 | test_barrow_mouth | PASS | 259 | 4.8 | 2 |
+| test_boss_signs | **red** | 38 | 3.5 | 1 |
 | test_db_lord_sheets | **red** | 242 | 4.3 | 1 |
 | test_db_lord_told | PASS | 209 | 4.3 | 1 |
 | test_db_lord_why | **red** | 123 | 4.1 | 1 |
@@ -51,6 +52,12 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
 | test_site_found_way | PASS | 234 | 4.0 | 2 |
 | test_site_second_mouth | PASS | 259 | 3.9 | 1 |
 | test_site_ways_out | **red** | 298 | 4.0 | 1 |
+
+test_boss_signs:
+```
+CHECK FAIL BS1 three words or fewer for every stroke [["last_procession (hall)", "past_the_bier", 0, "Out of its way!", 1.18125, true, "Out of its way!"], ["last_procession (hall)", "past_the_bier", 1, "Out of its way!", 1.125, true, "Out of its way!"], ["last_procession (hall)", "along_the_floor", 2, "Out of its way!", 1.06875, true, "Out of its way!"], ["house_founder", "toll", 0, "On the fifth 
+TEST boss_signs FAIL (15 checks, 1 failed)
+```
 
 test_db_lord_sheets:
 ```
