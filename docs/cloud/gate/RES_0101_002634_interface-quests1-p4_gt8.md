@@ -1,4 +1,4 @@
-# Result 0101_002634_interface-quests1-p4_gt8 (part, 3 to come, 00:40 UTC, by GT8)
+# Result 0101_002634_interface-quests1-p4_gt8 (part, 3 to come, 00:41 UTC, by GT8)
 - branch: claude/prod-interface-p4@3e4cec4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -49,4 +49,6 @@ SUMMARY: 8/9 PASS, 1 FAIL
 **Taken by GT8, 00:27 UTC: test_toast_whole, test_room_words, test_riddle_memory, test_killing_in_the_hall, test_one_event_one_notice, test_hurt_and_fight, test_quest_pages, test_task_card_live.** What is not named here is free.
 
 **test_hurt_and_fight: 12 of 14; HF2 "after it" and "the journey keeps it" are one fault, the hint is not said after the fight.** `_hurt_hint` came back before `note_hinted`, so nothing was shown and nothing could be kept (the rows of 45951284 about keeping are not judged by this). By reading, not probed: the test ends the fight with `set_blade(false, 60.0)`, but `set_blade` (valley_hud.gd:1403) fills `_aside_s` again while `_vitals_in_combat` is true; the test has just set the hero's hp to a fifth, and if that flag is up, `in_the_thick()` stays true. In play the same would hold the hint back until that flag falls.
+
+**test_room_words: 8 of 9, RW5 "in a fight the name alone, the rest after it".** In the fight nothing at all was shown ([]), after it the words came whole. That is what this commit says it wants ("a blade is drawn: the notice that stands there goes at once and comes whole after the fight", TW27); RW5 still asks for the older rule, the name alone. One of the two must give way: the lane's to say which.
 
