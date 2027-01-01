@@ -12,6 +12,9 @@ taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_
 
 **15:04 UTC, PROVED: test_war_march is green whole, no red row, with the two cures on 070e4a28 (476 s against 1208).** So its eight reds are the slow look for who speaks first and nothing of the war's: in frames of a quarter of a second the battle cannot end within its four minutes. **The slowness is on 070e4a28 as well, then,** and it is not only a test's trouble: a ruler fights his battle in it. The cures are two short pieces, `OwnLifeFacts.rows` and `TalkScenes.first_keys` kept for the Chronicle's minute; lines and caveat in RES_0101_094651_sk-after-c_gt6. (The run on the base is dropped, it is not needed any more.)
 
+
+(The base run was under way already and ended green: test_war_march on f6866677, 419 s. So the eight reds are the joins', as the cured tree showed.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_recall | 070e4a28 | pass | 498 | 5.6 | 0 |
