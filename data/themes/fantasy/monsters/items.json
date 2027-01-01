@@ -1046,7 +1046,19 @@
   "pony_plate": {"name": "Brass plate that says MAJOR", "desc": "From a halter that is no longer needed. He held still for the screw."},
   "rubbed_slate": {"name": "Slate with nothing on it", "desc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them."},
   "threshold_nail": {"name": "Nail from a doorsill", "desc": "Worn bright by feet that were lifted over it and sometimes were not."},
-  "worn_in_hat": {"name": "Your own hat, some years from now", "desc": "Mended twice, by you. It knows where the beams are."}
+  "worn_in_hat": {"name": "Your own hat, some years from now", "desc": "Mended twice, by you. It knows where the beams are."},
+  "advocates_seal": {"name": "Advocate's seal", "desc": "He had to put it somewhere, as he needed both hands for a spoon."},
+  "count_page": {"name": "Page of the count", "desc": "Four thousand and seventeen, crossed out, and over it in a firm hand: and one."},
+  "counts_gloves": {"name": "Brother Count's gloves", "desc": "Grey wool, and the right thumb worn through."},
+  "counts_pencil": {"name": "Brother Count's pencil", "desc": "A finger long. With the rest of it he wrote down four thousand and eighteen people."},
+  "founders_chisel": {"name": "Bell founder's chisel", "desc": "It was used on a name, for one night. It is still sharp."},
+  "head_ticket": {"name": "Pawn ticket for one head", "desc": "The bearer may redeem it at any time. He is in no hurry."},
+  "last_chalk": {"name": "Stump of chalk", "desc": "It has drawn one line in its life, and that one is gone. She had kept it by her, in case."},
+  "margrets_bell": {"name": "Small cracked bell", "desc": "She made it herself, and told everybody so. It is the only one of his bells that he kept by his bed."},
+  "oak_ear": {"name": "Ear of oak", "desc": "The cooper had made three, to be on the safe side. It is a good listener."},
+  "spoon_receipt": {"name": "Receipt for one spoon", "desc": "Received and returned, signed by an advocate two hundred years dead. It would stand up in any court that could find him."},
+  "stone_pear": {"name": "Small stone pear", "desc": "From the better half of a house. So was the other."},
+  "sunday_button": {"name": "Button from a Sunday coat", "desc": "He had put the coat on for it, on a Thursday, in the hay harvest."}
  },
  "instance_grammar": {
   "victim_belongings": [

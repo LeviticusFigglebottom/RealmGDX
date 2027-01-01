@@ -882,7 +882,19 @@
   "pony_plate": "a brass plate that says MAJOR",
   "rubbed_slate": "a slate with nothing on it",
   "threshold_nail": "a nail from a doorsill",
-  "worn_in_hat": "your own hat, some years from now"
+  "worn_in_hat": "your own hat, some years from now",
+  "advocates_seal": "an advocate's seal",
+  "count_page": "a page of the count",
+  "counts_gloves": "Brother Count's gloves",
+  "counts_pencil": "Brother Count's pencil",
+  "founders_chisel": "a bell founder's chisel",
+  "head_ticket": "a pawn ticket for one head",
+  "last_chalk": "a stump of chalk",
+  "margrets_bell": "a small cracked bell",
+  "oak_ear": "an ear of oak",
+  "spoon_receipt": "a receipt for one spoon",
+  "stone_pear": "a small stone pear",
+  "sunday_button": "a button from a Sunday coat"
  },
  "templates": {
   "shrine": {

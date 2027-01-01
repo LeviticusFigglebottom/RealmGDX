@@ -2727,7 +2727,19 @@
   "pony_plate": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "From a halter that is no longer needed. He held still for the screw.", "stack": 20, "unique": true},
   "rubbed_slate": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them.", "stack": 20, "unique": true},
   "threshold_nail": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Worn bright by feet that were lifted over it and sometimes were not.", "stack": 20, "unique": true},
-  "worn_in_hat": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Mended twice, by you. It knows where the beams are.", "stack": 20, "unique": true}
+  "worn_in_hat": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Mended twice, by you. It knows where the beams are.", "stack": 20, "unique": true},
+  "advocates_seal": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "He had to put it somewhere, as he needed both hands for a spoon.", "stack": 20, "unique": true},
+  "count_page": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Four thousand and seventeen, crossed out, and over it in a firm hand: and one.", "stack": 20, "unique": true},
+  "counts_gloves": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Grey wool, and the right thumb worn through.", "stack": 20, "unique": true},
+  "counts_pencil": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "A finger long. With the rest of it he wrote down four thousand and eighteen people.", "stack": 20, "unique": true},
+  "founders_chisel": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It was used on a name, for one night. It is still sharp.", "stack": 20, "unique": true},
+  "head_ticket": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "The bearer may redeem it at any time. He is in no hurry.", "stack": 20, "unique": true},
+  "last_chalk": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "It has drawn one line in its life, and that one is gone. She had kept it by her, in case.", "stack": 20, "unique": true},
+  "margrets_bell": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "She made it herself, and told everybody so. It is the only one of his bells that he kept by his bed.", "stack": 20, "unique": true},
+  "oak_ear": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The cooper had made three, to be on the safe side. It is a good listener.", "stack": 20, "unique": true},
+  "spoon_receipt": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Received and returned, signed by an advocate two hundred years dead. It would stand up in any court that could find him.", "stack": 20, "unique": true},
+  "stone_pear": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "From the better half of a house. So was the other.", "stack": 20, "unique": true},
+  "sunday_button": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "He had put the coat on for it, on a Thursday, in the hay harvest.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
