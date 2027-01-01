@@ -1,10 +1,11 @@
 # RES 0101_022201_t-player2-lives-p4_gt7
-- **in work, 5 to go**, GT7, 2027-01-01 03:02 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 03:04 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 ## Red
-none
+- `test_life_skills` rc 1, 209 s, 0 SCRIPT ERROR, peak 5168 MB, 1 beside at start
+    - FAIL SK10 quick load puts back skills, smithing, purse and lessons as saved; no toasts from the load; the felt numbers are back  [moved=false bound_back=true toasts_after_load=[] saved={ "blade_xp": 1170, "short_xp": 27, "craft": 41.5, "coin": 96, "taken": 1, "spent": 60 } back={ "blade_xp": 1170, "short_xp": 27, "craft": 41.5, "coin": 96, "taken": 1, "spent": 60 }]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
