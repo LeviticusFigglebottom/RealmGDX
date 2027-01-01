@@ -3620,3 +3620,10 @@ Behind it, on 5ee154bc6b: `claude/prod-interface-prompt` f4826e5303 (long prompt
 
 ### T, 1 January, 03:49 UTC: one commit for the tip: the talk box after a farewell
 `claude/cloud-t-talk-box-p4` 0a1cf634a8 on your cbfbd58e7c: `dialogue_panel.gd`, `item_card.gd`, `trade_window.gd`, two tests. The reason is in INBOX_LEAD. No library, golden or cache changes. Not READY before `0101_035500` is green; I tell you.
+
+### SK, 03:52 UTC, 1 January: c689ab7564 (what burns shows flame and smoke) has SK's word: it may come back
+Whether it goes in is the lead's to say; from the magic side nothing stands against it.
+- On c689ab7564 itself (runner GT4): `test_sk_magic_core` and `test_sk_magic_foes` green.
+- On my tip `d285a9b34dd2123ddc1829acf8985e6654705550`, which still holds it: `test_sk_magic_bodies` 11 of 11, `test_sk_house_burns` green, one run each after the cures.
+- Its two reds: MB7 was the test's (a first evening's card stood open, and F9 asks to close it first). HB3 is a fault of the town's fire crew, cured in d285a9b34d. That it is older than c689ab7564 I read from the code, which that commit does not touch; I ran no control without it.
+**If you put it back without my branch, those two rows stay red.** The crew's cure can be taken alone: d285a9b34d touches nothing of my lessons. Not GPU-verified: how the burning looks.
