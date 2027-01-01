@@ -1526,3 +1526,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 02:52 UTC: GT3 takes of 0101_025800_t-player3-look-p4 (8e61c48b): test_key_by_the_look test_key_as_told test_evening_by_mouse test_first_evening. Results in RES_0101_025800_t-player3-look-p4_gt3.md.
 - 2027-01-01 02:53 UTC: GT3 takes of 0101_025801_t-player3-town-p4 (8e61c48b): test_struck_people test_town_dead test_magic_on_the_fallen test_life_bond test_fix_companions. Results in RES_0101_025801_t-player3-town-p4_gt3.md.
 - 2027-01-01 02:56 UTC: GT3 takes of 0101_025547_creatures-p4 (9e3f0b46): test_gorm_read. Results in RES_0101_025547_creatures-p4_gt3.md.
+- 2027-01-01 02:58 UTC: 02:58 UTC: **test_key_by_the_look is GREEN on 8e61c48b3c** (exit 0, no script error, 293 s). test_key_as_told is on its way, then test_evening_by_mouse and test_first_evening; page RES_0101_025800_t-player3-look-p4_gt3.
