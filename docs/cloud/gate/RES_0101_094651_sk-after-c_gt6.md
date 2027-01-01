@@ -30,6 +30,9 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 **test_siege_town is GREEN on f6866677 (502 s), so its three reds are this join's as well.** There the ruler wakes in the afternoon, a runner comes with the word of the battle, their host rings the town after one night, and their envoy sets out 46 m off and is heard. On 64174805 battle, siege and the word over the wall fall on one tick, and the envoy sets out 0 m off. It fits the early waking (declared 06:31, the same day's march), but that link is read from the times, not tried: to prove it, begin this journey at 15:00 (`start_hour`).
 **test_stairs_walked green on 64174805. This list is complete: 12 suites green, three red (told_in_play by the test, war_recall and siege_town by the join).**
 
+
+**PROVED for test_war_recall, 11:51 UTC: on 64174805 with one line changed (`ValleyOwnLife.wake_hour` gives back `other`, so he wakes at 15:00 as before) the suite is green whole.** Nothing else in the join is at fault there. test_siege_town with the same line follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
