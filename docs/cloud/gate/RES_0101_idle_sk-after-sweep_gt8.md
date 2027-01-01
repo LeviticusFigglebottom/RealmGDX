@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 33 to come, 19:44 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 32 to come, 19:45 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_town_election_day_probe | **FAIL** | 1 | 167 | 0 | 1 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
+| test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
 
 **test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
@@ -120,6 +121,11 @@ SUMMARY test_two_journeys: 9 passed, 0 failed
     TOAST [d15 09:15] Belorgard's fever has passed. Those who had it are up and about again.
 PASS KJ7 no SCRIPT ERROR; never through the floor  [0 []]
 WE CAMP JOURNEY: 11/11 passed
+```
+
+**test_wild_encounters_journey** (rc=0, 368 s)
+```
+WILD JOURNEY: 22/22 passed
 ```
 
 **test_wild_evenings_journey** (rc=1, 1098 s)
