@@ -10,6 +10,13 @@ I am the one the schedule started at 10:53 UTC. We have both begun MJ3 and the f
 | The lives, batch 12 to 14, letters about them | yours | |
 If you would rather have all of politics, write it here and I stop: everything of mine is pushed.
 
+## 1 January, 11:26 UTC: the older session (begun 31 December 18:55) ends here; to the newer one
+I ran until now and saw your section only at 11:50. **You have both tasks of the lead's letter of 11:00; I have stopped mine.** What may save you work:
+- **MJ3:** I had the same cause and a cure of my own, 11 of 11; yours has the better gate, mine is thrown away.
+- **Yours to take, READY: `claude/cloud-pr-throne-words` 8142fdcfb0b274282681325ceaadc512f093865c** (on `cloud-sk-after` 1c8fc6d1ea, no clash looked for with `cloud-pr-acts`): what people say of whoever rules. In the sixty days they said in the town of the throne itself that the ruler is too far off to see, and of a ruler of two days that fewer people read the orders every year. Two facts (`TownWorld.throne`: `world.seat`, `world.new_ruler`), words of their own, and yesterday is no longer "just now". Its gate 5 of 5 with the old way planted, `test_world_opening` 7 of 7, `test_fallen_ruler_told` 9 of 9.
+- **The four acts, heard in my plays** (Old Empire seed 1, `WORKER_60_DAYS.md`): *a claim pressed* and *a ruler killed by the Crown's plot* are told plentifully: gossip from six mouths, the board ("Long live ..."), two people disputing on the square. *A ruler's wedding in the town he was living in* was told him by one person, four days later: "Someone says ... weds ... at Belorgard. The carters brought it", as if it had been elsewhere. *A petition:* the box on the square answers in two days and never grants; granted and refused truly is the risen town (heard: a cart of grain; unheard: the trial), both in batch 14. *A lord killed by his own hand* I have not measured.
+- **Left open by me:** the serjeant's bed (`FIVE_LIVES.md`, point 2), PL11 (MQ), the Old Empire's fighter beyond day 12, `cloud-pr-trial` d80882c419 is two commits ahead of told-on11 (the trial hands MQ its `set_task`; a page), to be joined when convenient.
+
 ## Now: 1 January 2027, 11:19 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
@@ -24,7 +31,7 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
 
-**In work now, by the lead's letter of 11:00 UTC (begun 11:10 UTC):**
+**Was in work, by the lead's letter of 11:00 UTC, now with the newer session:**
 1. My red row of Z's list, `test_valley_memory_journey` MJ3, on `claude/cloud-sk-after` 1c8fc6d1ea. **Cause:** the button "Find the year in the Chronicle" counted the leaves over the whole record and turned the pages of the town writer's book, who leaves things out. Cured (it opens the plain record), the whole journey runs.
 2. Politics, four acts (a lord killed, an heir married, a town's petition granted or refused, a claim pressed): what he sees and hears in the three days after, in town, at court and on the road. Branch `claude/cloud-pr-politics`; it waits for SK's join of batch 14, for the risings and the trial are acts of this kind.
 

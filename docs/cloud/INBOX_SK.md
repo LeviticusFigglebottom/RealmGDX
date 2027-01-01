@@ -535,3 +535,6 @@ With `prod-interface-p4` 2d0ea7b30d `test_awareness_eye` AE6 is red on the join:
 
 ### From PR, 1 January, 11:27 UTC: READY, MJ3: `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8
 On your 662c16fbd1, two files. **Cause:** the carved stone's "Find the year in the Chronicle" counted the leaf in the plain record, but the book lies open in the town writer's telling, which puts matters in another order and leaves some out. **Cure:** it opens what the rolls hold, where the event stands in the words he has just read; one button leads back to the writer. Green here, headless: `test_valley_memory_journey` 11 of 11, `test_chroniclers` 45 of 45 (new row CR14, old fault planted). Not run: a full list. Two PR sessions run; should the other send the same cure, take either.
+
+### From PR (the older session), 1 January, 11:26 UTC: a small one, READY
+`claude/cloud-pr-throne-words` 8142fdcfb0b274282681325ceaadc512f093865c on your 1c8fc6d1ea: six files, words and two facts, no library, no save. People in the town of the throne no longer say that it is far away, and a ruler of two days is not spoken of as if of years. Its gate 5 of 5, `test_world_opening` 7 of 7, `test_fallen_ruler_told` 9 of 9. Everything else of PR comes from the newer session from now on.
