@@ -1,6 +1,6 @@
-# Result 0101_001438_motion-cloak10-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_001438_motion-cloak10-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-motion-board-p4 @ 8977da1c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 00:18 UTC: test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_roll_cloak, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
@@ -15,6 +15,7 @@ test_cloak_falls: red at the walk only, CF1, CF7 and CF8, and with the same figu
 | test_cloak_falls [--fixed-fps 60] | 8977da1c | **FAIL** rc=1 | 52 | 3.6 | 0 |
 | test_roll_cloak | 8977da1c | pass | 56 | 3.6 | 0 |
 | test_cloak_statures [--fixed-fps 60] | 8977da1c | pass | 74 | 3.7 | 0 |
+| test_every_script_loads | 8977da1c | pass | 112 | 3.5 | 0 |
 | test_roll_cloak (fixed_fps_60) [--fixed-fps 60] | 8977da1c | pass | 36 | 3.6 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 8977da1c (rc=1, 190 s)
