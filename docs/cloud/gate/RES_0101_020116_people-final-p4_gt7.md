@@ -1,5 +1,5 @@
 # RES 0101_020116_people-final-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 04:06 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 04:07 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -7,6 +7,7 @@ test_followups and test_every_script_loads: superseded by 0101_032323_people-las
 **test_fallen_ruler_told FR04 on c21eafd45 is new:** green on plain fab4e31a8 (181 s). "While there is news the question stands there" answers [4, 1]: four pieces of news, the question seen once.
 **test_kin_greets KG01 (19d5eee48), seed 11, seen in a run that was killed for memory and repeated below:** nobody comes on the first evening; Odile Vane's call is there ("state": "due", quiet to 2875170) and is not made.
 **KG01 is out of date, not a fault (04:00 UTC, read in the code):** QUESTS has changed the rule on purpose. A past made in the creator is with one of the walked town's own, and "nobody calls him in the street, for his past is no first errand" (town_kin.gd, 6bb5f6e35 and after); the three calls stand "due" with "own": true and wait for him to speak of them. test_own_past covers the new way. KG01 to KG03 want a past that is not the town's own, or the new rule in their words.
+What was not begun at 04:07 UTC and is asked for in 0101_040223_people-final3-p4 (bcfec17e2) runs there; the rest runs on that commit too, as the table says.
 
 ## Red
 - `test_fallen_ruler_told` rc 1, 155 s, 0 SCRIPT ERROR, peak 5100 MB, 1 beside at start
