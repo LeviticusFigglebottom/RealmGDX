@@ -642,9 +642,9 @@ func ask_how_many(key: String) -> void:
 			_ask_n.add_theme_constant_override(&"minimum_character_width", 3)
 			_ask_n.text_submitted.connect(func(_t: String) -> void: _asked_done.call_deferred())
 			_ask_n.gui_input.connect(func(e: InputEvent) -> void:
-				var mb := e as InputEventMouseButton
-				if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-					_ask_count(_asked() + (1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
+				var turned := InputBinder.pointer_press(e)
+				if turned in [&"wheel_up", &"wheel_down"]:
+					_ask_count(_asked() + (1 if turned == &"wheel_up" else -1))
 					_ask_n.accept_event())
 			_ask.add_child(_ask_n)
 	var every := Button.new()
