@@ -1,7 +1,7 @@
-# Result 0101_063123_people-one-b-p4_gt3 (part, 5 to come, 06:46 UTC, by GT3)
+# Result 0101_063123_people-one-b-p4_gt3 (part, 4 to come, 06:48 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ 9c5667d79; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers, test_sk_teachers_live, test_sk_teachers_live.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_sk_magic_tutor, test_sk_teachers, test_sk_teachers_live, test_sk_teachers_live.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
 
@@ -30,13 +30,19 @@ WALK stuck at (-19.3,6.8,-23.8) on the way to (-23,-16); HUD '[@interact] Rest a
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4 }]
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked
+0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_errands_walked | **red** | 445 | 5.1 | 1 |
+| test_sk_house_burns | **red** | 192 | 5.0 | 1 |
 
 test_errands_walked:
 ```
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4 }]
+```
+
+test_sk_house_burns:
+```
+FAIL HB3 whom he talks with says there is a fire, and goes  [["marta_quillfeather", true, ""]]
 ```
