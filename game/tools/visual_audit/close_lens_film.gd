@@ -6,6 +6,7 @@ extends SceneTree
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
 ## `kinds=home home=cottage_nw`: that house alone. Beside every picture its line in views.txt: third person or his own eyes, how far the lens is.
 ## `hand=1`: that house as somebody plays it, by key and mouse: to everything worth a look, looks about him, opens it, goes on (both=1: that too).
+## `arms=ash_spear,heater_shield`: he carries these.
 ## `hour=20.5`: the Flagon at that hour, with its guests.
 ## `most=500`: no more ticks than that in a place (the Flagon has three times as many).
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
@@ -148,6 +149,13 @@ func _valley() -> void:
 		(cl as CanvasLayer).visible = false
 	for i in 60:
 		await physics_frame
+	if _args.has("arms"):                    # arms=ash_spear,heater_shield: what he carries
+		lv.action_equip_weapon_in_slot(1, String(_args.arms).get_slice(",", 0), "steel", "")
+		if "," in String(_args.arms):
+			lv.weapon_loadout.equip_shield(1, String(_args.arms).get_slice(",", 1))
+		lv.action_select_weapon_slot(2)
+		await process_frame
+		lv.action_select_weapon_slot(1)
 	if _args.has("home"):
 		var h: Dictionary = {}
 		for i in 1200:

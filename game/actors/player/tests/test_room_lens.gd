@@ -168,6 +168,7 @@ func _run() -> void:
 	pc.room_lens._last = far_off
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door stays where the open is behind it")
 	_wall(far_off + Vector3(0, 3.4, 1.5), Vector3(6.0, 0.2, 6.0), things)
+	_wall(far_off + Vector3(0, 1.3, 4.4), Vector3(6.0, 2.6, 0.2), things)        # (a room has a wall at its end)
 	await physics_frame
 	await physics_frame
 	pc.room_lens.lens = far_off + Vector3(0.5, 1.3, 0)

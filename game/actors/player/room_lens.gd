@@ -34,11 +34,14 @@ const OUT_S := 0.35
 const BACK_S := 0.5
 const MUCH_M := 0.85
 const STAYS_S := 0.6
+const STEADY := 0.8               # rad a second: who looks round faster has other walls behind him in a moment: that room does not count
+const SIDE_RATE := 7.0
+const RAISED_OUT := 0.45
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
 const THIN_M := 0.32              # what is no thicker, with free air on both sides of it, is a thin thing
-const THIN_ROUND_M := 0.34
+const THIN_ROUND_M := 0.44         # (no less than _to_wall asks, or the lens hears only at the last moment that it may not stand there, and leaps)
 const OVER_HEAD_M := 0.15
 const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
 const WIDE_THIRD := 0.66          # ... and so far where there is little room behind him
@@ -230,6 +233,8 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		out = false
 	_last = feet
 	_init_ = true
+	var steady := snap or absf(angle_difference(_yaw_was, yaw)) <= STEADY * dt
+	_yaw_was = yaw
 	_q.exclude = excl
 	var soft := func(rate: float) -> float: return 1.0 if snap else 1.0 - exp(-rate * dt)
 	var over := head - feet
@@ -260,7 +265,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var level := up
 	var here := _free(space, from, _way(yaw, level, _want_side, slant), []) if _want_raise > 0.0 else 0.0
 	up = minf(level + _raise, maxf(UP_MOST, level))
-	slant /= maxf(cos(_raise), 0.55)      # (seen from above he goes to the middle)
+	slant /= lerpf(1.0, RAISED_OUT, minf(_raise, 1.0))      # (seen from above he goes to the middle)
 	var past := []
 	var got := reach
 	for look in LOOKS:
@@ -316,11 +321,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
 	_narrow = move_toward(_narrow, float(narrow), 5.0 * dt) if not snap else float(narrow)
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
-	side = move_toward(side, to_side, 4.5 * dt) if not snap else to_side
+	side = move_toward(side, to_side, SIDE_RATE * dt) if not snap else to_side
 	# the state
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
-	_much_t = _much_t + dt if got >= MUCH_M else 0.0
+	_much_t = _much_t + dt if got >= MUCH_M and steady else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
@@ -347,7 +352,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
 	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)) * (1.0 - _hall), soft.call(5.0))
 	up = minf(level + _raise, maxf(UP_MOST, level))
-	slant = third * (1.0 - _hall) / maxf(cos(_raise), 0.55)
+	slant = third * (1.0 - _hall) / lerpf(1.0, RAISED_OUT, minf(_raise, 1.0))
 	var way := _way(yaw, up, side, slant)
 	if not into_walls:                    # (it has gone on to the side since it was asked)
 		var on_way := []
@@ -461,6 +466,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 var _last := Vector3.ZERO
 var _head_was := Vector3.ZERO
+var _yaw_was := 0.0
 
 
 static var _given := 0.0
