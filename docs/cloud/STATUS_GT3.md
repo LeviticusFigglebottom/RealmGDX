@@ -1488,3 +1488,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:59 UTC: GT3 gives back: of people-menu14 test_talk_stays, test_life_companions, test_talk_face_valley; of quests-hh test_your_place, test_first_evening.
 - 2027-01-01 00:59 UTC: GT3 takes of 0101_005854_worldgen-out2-p4 (466404eb): test_every_script_loads test_second_mouths zz_out. Results in RES_0101_005854_worldgen-out2-p4_gt3.md.
 - 2027-01-01 01:08 UTC: claude/prod-worldgen-five-try37-p4 466404ebb does not compile: SitePlan is not declared in second_mouths.gd. See RES_0101_005854_worldgen-out2-p4_gt3.md.
+- 2027-01-01 01:09 UTC: GT3 takes of 0101_010854_worldgen-dun3-p4 (aee4a80e): zz_dun. Results in RES_0101_010854_worldgen-dun3-p4_gt3.md.
