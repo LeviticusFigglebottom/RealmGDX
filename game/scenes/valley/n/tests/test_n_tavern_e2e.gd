@@ -48,6 +48,10 @@ func _do(id: String) -> bool:
 
 func _at(p: Vector3) -> bool:
 	await be_at(p + Vector3(0.7, 0.0, 0.0), p)
+	for _i in 600:                       # a card of the first line that only tells him something is read first (LifeJourney.reads_on)
+		if not ValleyOrientation.is_asking(v):
+			break
+		await process_frame
 	await _press()
 	return fam.card_open()
 
