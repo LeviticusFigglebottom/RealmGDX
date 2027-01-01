@@ -73,3 +73,8 @@ be69cf8a42 is joined (5e70e959e0, now a171c94e63). **Green on the join: every sc
 4. Before the door he stands at the flag and nothing says "go in"; the old card did ("The door stands open").
 5. After "I'll go and look for him" the row "I'll look for Wilkin after all" still stands.
 6. At the Flagon at night Ser Aldric says "Not in here ... Come to the yard in the morning", and two rows later, to "I'm ready", "Then take these. They're blunt", and the yard's first lesson stands on the screen in the taproom.
+
+### Z, 1 January, 01:28 UTC: Wilkin meets DUNGEONS' refuge; the hall's row was chance
+Your evening and DUNGEONS' king are on one tree now. On fd4e5e7851 **test_first_evening_hall is whole** on the repeat (EH2's 3 m were chance). test_orientation_live, which you asked me to run: two reds.
+- **OL5:** "he waits while the way is not clear". With the refuge (`ValleyWilkin.refuge(v) != null`) the test puts nobody in the way, it counts on somebody standing in the halls of `at.back`. In this barrow nobody does any more, so `way_back_clear()` is true at once and he offers "run" instead of "not_yet". By reading the game is right and the row wants somebody set before his door (or `rec.room_id` of one put into `at.back`). If you think he should never be free at once, that is for you and DUNGEONS.
+- **OL8** ("nothing is said twice"), in the same run: very likely its follower, for the talk was gone through by another way; not proved.
