@@ -2,7 +2,7 @@ class_name TalkMenu
 extends RefCounted
 ## What a talk's page shows: the one rule between whoever adds rows and lines to a talk and the panel that draws them. Hosts
 ## and their helpers go on offering rows (`menu`, which stays as it is for whoever answers a choice); TalkMenu makes the page:
-##   first page     their matter (two at most), their service, what is at stake, "I have some questions", Goodbye: six rows
+##   first page     what he was sent for, their matter (two at most), their service, what is at stake, "I have some questions", Goodbye: six rows
 ##   second page    the questions that still have an answer he has not had today; "Never mind" goes back
 ##   as a talk opens   a greeting and one thing more, the most pressing; the rest waits for the next talk
 ##   names          nobody is asked about whom he has not met, been told of or read of (`names`: how, by whom, on which day)
@@ -45,7 +45,7 @@ const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
-static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again)
+static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn)
 
 var _slots: Dictionary = {}           # slot -> {names, words, asked, said, kept}
 var _now: Dictionary = {}             # slot -> {key, view, skip, follow, offers}: the talk going on; not saved
@@ -135,8 +135,15 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
-		if by.has(String(ru["class"])) and _holds(ctx, now, r, ru):
-			(by[ru["class"]] as Array).append(_worded(ctx, now, r, ru))
+		var sent := bool(r.get("sent", false)) and planted != "sent"
+		# `anew`: whoever put the row there knows that this one has something new to tell of it, though he asked this morning.
+		if by.has(String(ru["class"])) and (sent and bool(r.get("anew", false)) or _holds(ctx, now, r, ru)):
+			var w := _worded(ctx, now, r, ru)
+			var cl := String(ru["class"])
+			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
+				w["order"] = -1
+				cl = "matter" if cl != "answer" else cl
+			(by[cl] as Array).append(w)
 	if not (by["answer"] as Array).is_empty():
 		now["view"] = "first"
 		return ((by["answer"] as Array) + TalkStakes.rows(self, ctx, menu)).map(_plain) + ([] if ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) else [_bye(menu)])
@@ -514,6 +521,13 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 
 static var planted_asks_again := false   # planted fault: the same wish in the same words each time he comes by
 static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
+
+
+## What this one has kept back of a kind is not theirs to tell any more.
+func forget_kept(ctx: Dictionary, kind: String) -> void:
+	var kept: Dictionary = _of(int(ctx["slot"]))["kept"]
+	if kept.has(_who(ctx)):
+		kept[_who(ctx)] = (kept[_who(ctx)] as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) != kind)
 
 
 ## Yes and no to what somebody asks of him (ValleyRegard.ask_for) are the whole page: so the question is said now, whatever else had to come first.

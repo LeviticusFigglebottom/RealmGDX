@@ -300,7 +300,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
 	var guest := TownCity.guest_line(host, crowd(), crowd().agent(talking_key)) if opening and crowd() != null else ""      # lane N: in from a village for the market
-	if guest != "":
+	if guest != "" and _what_saw() == "":      # cloud X: who came in for the market and saw him steal has more to say than where he is from
 		lines.append({"who": npc, "text": guest, "kind": "place", "place": _cur})
 		resp["lines"] = lines
 		return resp
@@ -319,8 +319,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))
 	if opening:
-		var ll := ValleyLawLife.of(host) if host is LivingValley else null
-		var saw := ll.towns_of(host).what_saw(talking_key) if ll != null else ""      # cloud X roles: he says what he saw you do
+		var saw := _what_saw()      # cloud X roles: he says what he saw you do
 		if saw != "":
 			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
 	if opening and ag != null:
@@ -345,6 +344,11 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+func _what_saw() -> String:
+	var ll := ValleyLawLife.of(host) if host is LivingValley else null
+	return ll.towns_of(host).what_saw(talking_key) if ll != null else ""
 
 
 ## What a matter has laid on somebody is said alone (QA AUDIT_11 row 1: a confession, and in the same breath the grain price and a new bell):

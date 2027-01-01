@@ -722,7 +722,9 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			if bool(a.get("local", false)):
 				label = TownIdentity.only_label(label)
 			label = TownModel.priced(label, cost)
-			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": _act_hint(a, String(e["why"]), String(ctx["no_bed"])),
+			var barred := String(handlers["locks"].call(&"refusal", lv, b, a)) if bool(e["enabled"]) and handlers.has("locks") else ""      # cloud X: a lock he has been at already
+			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]) and barred == "",
+				"hint": barred if barred != "" else (_act_hint(a, String(e["why"]), String(ctx["no_bed"])) + (String(handlers["locks"].call(&"note", b, a)) if handlers.has("locks") and bool(e["enabled"]) else "")),
 				"harm": String(e["role"]) == "thief" or _breaks_law(a)})
 	if int(st.get("debt", 0)) > 0 and not banned(st):
 		var dv := v.duplicate()
@@ -964,7 +966,8 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var crises := crises_at(lv, String(b["sid"]))
 	var r := TownModel.row_of(b, row_id, crises)
 	var mw := String(TownCatalog.top().get("money_word", ""))
-	if r.is_empty() or banned(st) or not is_open_now(lv, b) and not (TownModel.sleeps(r.get("use", {})) and opens_to_a_knock(lv, b)):
+	if r.is_empty() or banned(st) or not is_open_now(lv, b) and not (TownModel.sleeps(r.get("use", {})) and opens_to_a_knock(lv, b)) \
+			and not (handlers.has("locks") and bool(handlers["locks"].call(&"lets_in", lv, b))):      # cloud X: with the keeper's spare key, after hours
 		return {"ok": false, "text": ""}
 	var left := int((st["stock"] as Dictionary).get(row_id, 0))
 	if left <= 0:
@@ -1120,9 +1123,19 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var res: Dictionary
 	if String(act.get("handler", "")) != "" and handlers.has(String(act["handler"])):
 		res = (handlers[String(act["handler"])] as Object).call(&"handle", self, lv, b, act, ctx) as Dictionary
+		if bool(res.get("pending", false)):      # cloud X: a lock stands between; the part ends the act itself (finish_act)
+			return res
 	else:
 		var busy := clampf(float(int(hour_of(lv)) in [11, 12, 13, 17, 18]) * 1.0, 0.0, 1.0)
 		res = TownModel.resolve(b, act, {"seed": _seed(s), "slot": slot, "serial": int(st.get("serial", 0)), "friend": int(st.get("friend", 0)), "busy": busy})
+	return finish_act(lv, b, st, act, role, res)
+
+
+## What an act done at `b` leaves behind, by its outcome `res` {ok, won, effects, text}; `told`: the law has heard of it already.
+func finish_act(lv: Node, b: Dictionary, st: Dictionary, act: Dictionary, role: String, res: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var aid := String(act["id"])
 	st["serial"] = int(st.get("serial", 0)) + 1
 	var went := bool(res.get("ok", true))
 	var first_today := int((st["done"] as Dictionary).get(aid, -1)) != today(lv)
@@ -1142,7 +1155,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	for a: Dictionary in applied:
 		if String(a["key"]) in ["rumour", "bless"] and String(a["value"]) != "":
 			text = (text + " " + String(a["value"])).strip_edges()
-	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
+	if role == "thief" and res.get("won", null) == true and not bool(res.get("told", false)) and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
 		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
 	if role == "thief" and res.get("won", null) == false:
 		_minded(lv, b, "caught")
