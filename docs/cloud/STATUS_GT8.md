@@ -1,11 +1,12 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 04:50 UTC, 1 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 08:32 UTC, 1 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` 11507df9d7, `docs/cloud/gt8/jan01/` (README there).
 
 **Since 18:45 UTC on 31 December: 75 requests answered whole or in part, the lead's list and T's lists first.** What matters and is not cured as far as I know:
-- **test_pad_first_hour on QUESTS' branch** (8b773109, twice): with the pad RB + A does not call the horse at Maud's rail, and a quick load sets him 1.6 m from where he saved. Green on fab4e31a. GT7 has the newer fe5396de.
-- **test_flagon_night_counts** (T, 0de94a14): "Continue" brings no valley back within 3,690 frames after return_to_menu; GT4 has the newer a7115239.
+- **PEOPLE's a5ad306e (claude/prod-people-p5), the newest I know:** 6 of GT8's 7 green; test_sk_teachers_live is the test's (one press of `menu:more` is missing, proved by two probes).
+- **QUESTS' bd5ad0cb / 5eb1be25:** GT8's ten green. test_text_fit_world_cards is green without measuring its longest card (it reads `offer`, which orientation.json has no more).
+- **The shield off his back (the owner's complaint):** measured on 08fcbad2, kite and heater stand 25 and 28 cm off at the foot with nothing under them, 10 allowed (0101_061248). WEAPONS has newer commits. What hung behind him on a ride came from his body drawn anew at speed and is cured on 678aacd2 (0101_055731).
 - **test_great_water** (SLOPES, f74803d8): at seed 1, medium land, one island has fewer than two landings. test_great_water_dry is green in all 20 seeds there.
 - **weapons, the whole gear table** (927d8ee8): 53 of 975 red; bow_and_kite, halberd, spear_heater, the short sword under the cloaks. test_ride_smooth on ecc11f25: two rows at 60 and two at 144 a second.
 - **The test's, not the game's:** test_killing_in_the_hall KH9 and KH11 (the cries moved to the HUD's say_over); test_errands_walked (no errands while the guided line is open, meant so); test_life_lines LN7 in the new hall (two more lines are said between the count and the save).
