@@ -1,4 +1,4 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 1 to come, 02:35 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 1 to come, 02:40 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -69,4 +69,6 @@ W_TRAVEL_SUMMARY: passed=29 failed=1 total=30
 **test_errands_walked: red with the new beginning AND with the old (REALM_TEST_AS_BEFORE=1), so not the hall.** The cause by reading: since QUESTS' first evening (c68e95696f) `ValleyErrands` gives nothing while the guided line is open, `if OrientationLine.holds(session, slot): return {}` "one worry at a time". In both runs the goal stands at "Ask Marta what is wrong" for all three days, so nobody has an errand for him and EW1 stays empty. That rule is meant; the test must end or decline the line first. On 76f07d4e the two lines were not there and it was green.
 
 **Beside it, seen only with the new beginning, and the game's:** at the hour of bed he stands where the bed is asked for and the HUD offers "Talk to Marta Quillfeather" (2.1 m, 30 degrees beside his look), 24 tries of 24 on two evenings; "Ask for a bed for the night" is there only when she is gone. The nights passed by the wait key. Whether Marta's own talk offers the bed I have not looked at.
+
+**test_w_travel_live: T5 alone red of 30, by the same bed.** "30 nights at the inn" passed one day only (sim_day 1997, the loan due on 2003): 327 times the bed had no word because of Marta's, so the loan never fell due. That is cured on eb1142ca (T: "the bed at the bar's end can be asked for while the goal speaks of Marta") and asked anew as 0101_022202, which GT5 and GT10 have. test_road_life_journey, test_w_court_live and test_w_lord_live are green on 3260f088.
 
