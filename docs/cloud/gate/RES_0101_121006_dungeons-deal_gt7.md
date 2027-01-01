@@ -1,7 +1,7 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 5 to go**, GT7, 2027-01-01 14:55 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 15:17 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **16 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **17 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **BU1 and BU42 are one matter, read from the message and DbBossBook.learn_use_change, not run again:** in these halls a part has the same move of its own as the part before it: bone_lich 2 and 3, naga_oracle 2 and 3, grey_lady 2 and 3. And last_procession's first part has "snuff" for its own, which that fight cannot do in its hall. A country's own deal of moves (the new commit) or the sheets must give these seven another.
 **The table of places, first and most wanted: whole in RES_0101_121006_dungeons-deal_gt7_places.md;** all six worlds, seeds 1 and 2, no SCRIPT ERROR.
@@ -28,6 +28,15 @@ roost_dragon  SUMMARY: 21 PASS, 0 FAIL
 hive_queen  SUMMARY: 21 PASS, 0 FAIL
     hive_queen: 20 falls of 20, by { "plain": 13, "sweep": 5, "heavy": 2 }
   [PASS] LW4 20 falls, each told why; 7 by a stroke with its name -- []
+gaoler  SUMMARY: 21 PASS, 0 FAIL
+    gaoler: 20 falls of 20, by { "plain": 14, "heavy": 6 }
+  [PASS] LW4 20 falls, each told why; 6 by a stroke with its name -- []
+grey_lady  SUMMARY: 21 PASS, 0 FAIL
+    grey_lady: 20 falls of 20, by { "heavy": 10, "from_the_sheet": 7, "sleeves": 3 }
+  [PASS] LW4 20 falls, each told why; 20 by a stroke with its name -- []
+rime_wight  SUMMARY: 21 PASS, 0 FAIL
+    rime_wight: 20 falls of 20, by { "plain": 12, "heavy": 8 }
+  [PASS] LW4 20 falls, each told why; 8 by a stroke with its name -- []
 ```
 
 ## Lines asked for
@@ -91,3 +100,4 @@ hive_queen  SUMMARY: 21 PASS, 0 FAIL
 | test_db_lord_why -- 20 falls hive_queen | 3557447dd | pass | 204 | 4.0 | 0 |
 | test_db_lord_why -- 20 falls gaoler | 3557447dd | pass | 185 | 4.0 | 0 |
 | test_db_lord_why -- 20 falls grey_lady | 3557447dd | pass | 229 | 4.2 | 0 |
+| test_db_lord_why -- 20 falls rime_wight | 3557447dd | pass | 264 | 4.1 | 0 |
