@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:51 UTC, by GT5; 87 of 103)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:54 UTC, by GT5; 88 of 103)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -91,8 +91,9 @@
 | test_story_play_wild | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
 | test_theme_fantasy_digest | **red** (exit 1) | 72 | 3.6 | 0 | 0 |
 | test_theme_town_build | PASS | 145 | 3.6 | 0 | 0 |
+| test_story_play_wild_2 | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
 
-Still to come: test_story_play_wild_an_hour, test_small_crown_again, test_sk_magic_seat_again, test_story_play_wild_2, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_story_play_wild_an_hour, test_small_crown_again, test_sk_magic_seat_again, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -335,6 +336,25 @@ You wait 10  | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at
   [FAIL] m5 eb5afe5ca2c8ae8f83844c89f80c9d7b170a1eaf65bc68dea1e37aa4d50abe71 (400 items) expected 255a2073fd41a44d6d4efa668e9499e9cb7f5388e46c70d375ecb0ca49ce361f
   [FAIL] tg 03b6cd39050c82e1a1ca5e8c33f2bc7d3423c66070bd4faa5660997ecbb0588d (54 items) expected ede0f830560feb0577ea7cab2248e04f66ecaad4fa557267c0317b700eabad19
 THEME DIGEST: FAIL (1/4 sections identical)
+```
+
+### test_story_play_wild_2: failing lines
+```
+  STOPPED by the realm's man => pay
+  STEP 110 [d29 09:00 3541 MB] (-98,19) walk to Ulf of Elaefell (The Wild) => the goal line names Ulf of Elaefell; the map pin 'Ulf of Elaefell (The Wild)'; 2.0 m short; HUD prompt '[@interact] Speak with Ulf of Elaefell' | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day.' | prompt '[@interact] Speak with Ulf of Elaefell'
+  STEP 111 [d29 09:00 3541 MB] (-98,19) E on '[@interact] Speak with Ulf of Elaefell' => Water at the Mill | The first logs from the low slope were floated down. Now they're jammed in the mill race like teeth in a bad mouth, and last night's rain is piling up behind them. The wheel groans. Ulf of Elaefell stands on the bank in good boots, frowning at the water as if  | goal 'The Wild: meet Ulf of 
+  STEP 112 [d29 09:00 3541 MB] (-98,19) click 'pay' of ["pay", "make", "let", "story:leave", "close"] on 'The Wild' => ok=true; the card said: Water at the Mill | The first logs from the low slope were floated down. Now they're jammed in the mill race like teeth in a bad mouth, and last night's rain is piling up behind them. The wheel groans; now: The Wild | Six men, ropes, one broken arm. The log
+  STEP 113 [d29 09:00 3541 MB] (-98,19) click 'close' of ["close"] on '' => ok=true; the card said: The Wild | Six men, ropes, one broken arm. The logs go through with a crack like thunder. The wheel turns.  The water is quiet again, and Isolde of Fenenthas wants to show you the first strip at the w; now:  |  | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, 
+  STEP 114 [d29 09:00 3543 MB] (23,15) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 0 -> 0; clock +0 min; Found: The old battlefield
+Found: The elder tree | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 3 days.' | prompt '[@interact] Work at the forge'
+  STEP 115 [d29 18:00 3541 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 3 days') => HUD said '[@interact] Ask for a bed for the night'; clock +480 min; You wait 8 h 41 min. It is 18:50. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 3
+  WALK stuck at (-20.6,3.1,-21.6) on the way to (22,16); HUD ''; 0 snags; held by 'The Sunken Flagon | A room for the night is 7 copper. You will sleep until 07:00' ["sleep", "wait_hour", "house", "leave"]
+  STEP 116 [d29 18:00 3541 MB] (-21,-22) a shift at the forge => HUD said ''; purse 0 -> 0; clock +0 min; You wait 8 h 41 min. It is 18:50. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 3 days.' | prompt ''
+  STEP 117 [d30 07:00 3542 MB] (-23,-17) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 3 days') (wait key: wait_dawn) => HUD said '[@interact] Ask for a bed for the night'; clock +780 min; The crier of Belorgard: the council of the Empire of Osuric has voted down 'Lower Market Tariff' (0-4). M
+  STEP 118 [d30 07:00 3543 MB] (23,15) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 0 -> 0; clock +0 min; The crier of Belorgard: the council of the Empire of Osuric has voted down 'Lower Market Tariff' (0- | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 2 days.' | prompt '[@interact] Work at the forge'
+  STEP 119 [d30 18:00 3543 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 2 days') => HUD said '[@interact] Ask for a bed for the night'; clock +660 min; You wait 11 h 15 min. It is 18:45. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 
+  WALK stuck at (-20.6,3.1,-21.6) on the way to (22,16); HUD ''; 0 snags; held by 'The Sunken Flagon | A room for the night is 7 copper. You will sleep until 07:00' ["sleep", "wait_hour", "house", "leave"]
+  STEP 120 [d30 18:00 3543 MB] (-21,-22) a shift at the forge => HUD said ''; purse 0 -> 0; clock +0 min; You wait 11 h 15 min. It is 18:45. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 2 days.' | prompt ''
 ```
 
 ## Notes
