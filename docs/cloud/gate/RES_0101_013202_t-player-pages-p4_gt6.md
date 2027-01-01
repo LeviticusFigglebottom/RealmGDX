@@ -1,6 +1,6 @@
-# Result 0101_013202_t-player-pages-p4_gt6 (part, 3 to come, by GT6)
+# Result 0101_013202_t-player-pages-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_mouse_every_page, test_mouse_every_page_hamlet, test_mouse_every_page_inn, test_mouse_every_page_vault, test_every_place_page, test_every_place_page_hamlet, test_every_place_page_inn, test_every_place_page_vault, 02:05 UTC. **What is not named here is free.**
 
@@ -22,6 +22,7 @@ What had not begun at 02:25 runs on T's newer eb1142ca (see the commit column).
 | test_every_place_page | 3260f088 | pass | 237 | 5.4 | 0 |
 | test_every_place_page_hamlet | 3260f088 | pass | 259 | 8.2 | 0 |
 | test_mouse_every_page (as_before) | 3260f088 | **FAIL** rc=5 | 594 | 5.2 | 0 |
+| test_mouse_every_page_gt6copy (probe_talk_and_choice) | eb1142ca | **FAIL** rc=4 | 137 | 4.8 | 0 |
 
 **test_mouse_every_page** @ 3260f088 (rc=5, 620 s)
 ```
@@ -39,4 +40,22 @@ What had not begun at 02:25 runs on T's newer eb1142ca (see the commit column).
   FAIL: 1.75 914x514 valley / the hub / map: a click on 'Close' puts it away (the wheel does not bring it into view)
   FAIL: 1.75 914x514 valley / a talk: a click on 'nothing' puts it away (not there)
   FAIL: 1.75 914x514 valley / the start choice: it opens
+```
+
+**test_mouse_every_page_gt6copy (probe_talk_and_choice)** @ eb1142ca (rc=4, 137 s)
+```
+  FAIL: 1.00 1600x900 valley / the start choice: a click on 'nothing' puts it away (not there)
+  FAIL: 1.75 914x514 valley / a talk: a click on 'nothing' puts it away (not there)
+  FAIL: 1.75 914x514 valley / the start choice: it opens
+  FAIL: ALL 3 pages of the valley were walked
+```
+
+test_mouse_every_page_gt6copy (probe_talk_and_choice) @ eb1142ca, lines asked for:
+```
+PROBE 1.00 1600x900 valley / the start choice: ["Plaque_told||[\"Go on\", \"Find a bed for the night at the Sunken Flagon.\"]|vis=true"]
+  FAIL: 1.00 1600x900 valley / the start choice: a click on 'nothing' puts it away (not there)
+PROBE 1.75 914x514 valley / a talk: ["LeaveButton|Leave|[]|vis=false", "Choice1|1. Who is Wilkin?|[]|vis=true", "Choice2|2. I need a bed.|[]|vis=true", "Choice3|3. Goodbye.|[]|vis=true"]
+  FAIL: 1.75 914x514 valley / a talk: a click on 'nothing' puts it away (not there)
+  FAIL: 1.75 914x514 valley / the start choice: it opens
+  FAIL: ALL 3 pages of the valley were walked
 ```
