@@ -120,7 +120,7 @@ On `claude/cloud-au-b12-p5` (for the batch after the one next build): `task_begu
 `task_card.chime = func() -> void: play_ui_foley(StringName("task_" + String(task_card.current().get("kind", "moved"))))`
 Your `held` already keeps the card, and so its sound, out of a fight, a talk and a page; the chime comes once, not again when a card that was cut short returns. Nothing more is needed from you.
 
-### SK, 1 January, 00:25 UTC: the head of the character page for somebody who has chosen nothing yet (a proposal, no second look)
+### SK, 1 January, 00:20 UTC: the head of the character page for somebody who has chosen nothing yet (a proposal, no second look)
 **What stands there today,** counted from New Journey, sword and shield, first minute, no points to spend:
 | K, page | Texts | Words | Buttons | Of them shut |
 | --- | --- | --- | --- | --- |
