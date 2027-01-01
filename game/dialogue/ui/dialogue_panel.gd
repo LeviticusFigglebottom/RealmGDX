@@ -524,8 +524,13 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 		for word: String in b4.text.split(" ", false):
 			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
 	for b3: Button in btns:
+		if not planted_unlaid_rows:       # a row never laid out yet counts its lines at no width, one letter each: the box stood four screens high
+			b3.size.x = w
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
+
+
+static var planted_unlaid_rows := false      # tests only: as it was, in the talk after a farewell
 
 
 ## How wide the words want to be: a short answer on its own line, a long one in lines of a comfortable length, wider again
