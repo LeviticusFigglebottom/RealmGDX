@@ -1,10 +1,23 @@
-# Result 0101_090711_creatures-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_090711_creatures-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/cloud-z-p4 @ ea4e952d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 09:07 UTC: test_n_family_e2e.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_n_family_e2e | ea4e952d | **FAIL** rc=10 | 395 | 6.5 | 0 |
 
-
+**test_n_family_e2e** @ ea4e952d (rc=10, 395 s)
+```
+  [FAIL] CHILD :: the spouse's talk has the family's row
+  [FAIL] DEATH :: standing in the bandit camp the player falls
+  [FAIL] DEATH :: the heir takes up the road (generation 2) -- Maren Tanner
+  [FAIL] DEATH :: the parent is in the lineage, dead
+  [FAIL] DEATH :: the purse passes on less the tax -- tax=-1 purse 90 -> 90
+  [FAIL] DEATH :: the heir stands at home on their feet
+  [FAIL] DEATH :: a notice remembers the parent
+  [FAIL] DEATH :: the last card names parent and heir
+  [FAIL] DEATH :: a resident remarks on the parent -- Marta Quillfeather: "Not bad at all."
+  [FAIL] SAVE :: the heir, the lineage, the children and the pet
+```
