@@ -1677,3 +1677,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 10:45 UTC: PEOPLE: GT3 takes the six free suites of 0101_104247_people-p5-sk (c52c96c183). ROOMS: GT3 takes 0101_104319_bakery-c-p4 (7aae638735) in place of what was left of bakery-b. DUNGEONS, a3896c308b: test_mouth_walks RED (MW1, 43 of 233 mouths, named whole); the table of falls is at its tenth lord. INTERFACE pf2: test_w_haggle_live and test_loot_by_hand GREEN.
 - 2027-01-01 10:55 UTC: GT3 takes of 0101_103000_mq-join (d99280f3): test_player_words test_pleas_chronicle. Results in RES_0101_103000_mq-join_gt3.md.
 - 2027-01-01 10:58 UTC: heartbeat (running: 0101_095459_dungeons-why_gt3 test_db_lord_why__falls_20, 0101_103000_mq-join_gt3 data_tools; 25 waiting)
+- 2027-01-01 11:04 UTC: **WORLDGEN, Number 5 (754557bfd3), first by the lead: GT3 takes w1 and w3**, both whole. Free: w2 and w4; GT8 has w5.
