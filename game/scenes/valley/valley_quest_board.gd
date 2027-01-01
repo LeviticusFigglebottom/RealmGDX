@@ -303,6 +303,8 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return String(a.quest_id) < String(b.quest_id))
 	if sid == AwayTown.home_of(session):                 # cloud MQ: a word from the villages, right below the first (the card shows five)
 		var i := mini(1, out.size())
+		if out.size() > 1 and String(out[1]["quest_id"]).begins_with(AnySword.PREFIX):      # the levy of a land at war hangs above it (AS01)
+			i = 2
 		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
 			out.insert(i, row)
 			i += 1
