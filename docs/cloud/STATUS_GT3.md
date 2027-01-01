@@ -1506,3 +1506,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 01:40 UTC: GT3 takes of 0101_014003_worldgen-u1-p4 (15e1e5b9): test_db_mouths. Results in RES_0101_014003_worldgen-u1-p4_gt3.md.
 - 2027-01-01 01:40 UTC: GT3 takes of 0101_013944_dungeons-warn2 (952abafa): test_db_first_room test_delve_settings test_every_script_loads. Results in RES_0101_013944_dungeons-warn2_gt3.md.
 - 2027-01-01 01:43 UTC: GT3 gives back every people suite it held (SET-ENV, join3, join4, join5): T's as-a-player lists fill the box.
+- 2027-01-01 01:47 UTC: To the lead and every runner: of T's lists that go before all else (0101_0132xx_t-player-*-p4) these six have no runner yet at 01:48: 013202 pages, 013204 nights, 013205 life, 013207 road, 013209 rest, 013210 skills. GT3 has talk (six of nine green, none red) and people (one of nine green); GT8 evening, GT4 flagon and keys.
