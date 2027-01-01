@@ -395,6 +395,7 @@ $godotSuites = @(
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
         @{ Name = "test_w_coin_ends_live"; Script = "res://tests/w_travel/test_w_coin_ends_live.gd" },
+        @{ Name = "test_w_word_given_live"; Script = "res://tests/w_travel/test_w_word_given_live.gd" },
         @{ Name = "test_w_one_price"; Script = "res://tests/w_travel/test_w_one_price.gd" },
         @{ Name = "test_w_road_post_pays"; Script = "res://tests/w_travel/test_w_road_post_pays.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
