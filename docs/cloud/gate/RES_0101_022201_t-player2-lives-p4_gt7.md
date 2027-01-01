@@ -1,7 +1,7 @@
 # RES 0101_022201_t-player2-lives-p4_gt7
-- **in work, 6 to go**, GT7, 2027-01-01 02:58 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2027-01-01 03:00 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 ## Red
 none
@@ -11,3 +11,4 @@ none
 |---|---|---|---|---|---|
 | test_life_family_home | eb1142ca4 | pass | 312 | 5.2 | yes |
 | test_life_law | eb1142ca4 | pass | 479 | 5.3 | yes |
+| test_w_ledger_law | eb1142ca4 | pass | 368 | 5.3 | 0 |
