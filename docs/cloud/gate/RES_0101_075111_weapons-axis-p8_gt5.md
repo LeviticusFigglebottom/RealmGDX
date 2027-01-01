@@ -1,4 +1,4 @@
-# Result 0101_075111_weapons-axis-p8_gt5 (partial, 08:04 UTC, by GT5; 2 of 4)
+# Result 0101_075111_weapons-axis-p8_gt5 (partial, 08:05 UTC, by GT5; 3 of 4)
 - taken by GT5, 2027-01-01 07:56 UTC
 - branch: claude/prod-weapons-p8 @ de4df4e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_fight_axis | **red** (exit 1) | 235 | 4.5 | 0 | 1 |
 | test_open_shoulder | PASS | 244 | 4.5 | 0 | 0 |
+| test_big_foe_camera | PASS | 104 | 3.4 | 0 | 0 |
 
-Still to come: test_big_foe_camera, test_tall_foe_in_hall
+Still to come: test_tall_foe_in_hall
 
 ### test_fight_axis: failing lines
 ```
