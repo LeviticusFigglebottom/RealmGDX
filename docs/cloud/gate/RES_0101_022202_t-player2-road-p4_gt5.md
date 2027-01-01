@@ -29,5 +29,5 @@ FAIL EW1 three errands of three people in three days, by keys, each spoken of fi
 ```
 
 ## Notes
-- test_errands_walked, EW1 (the only row): he sleeps in the hall on days 1, 2 and 3 and never gets out to ask anybody. After the second night the walk to (-23, -16) ends at (-19.8, -20.6), 5 snags, 'Read the letter' on the HUD: he is still inside, and the walk does not go by the hall's door. Green on deea9c3e and 4708d2d3, which begin the old way. It runs once more with REALM_TEST_AS_BEFORE=1.
+- test_errands_walked, EW1: **my first reading here was wrong; it is not the hall** (red with REALM_TEST_AS_BEFORE=1 too, asleep at the old door). The cause is the one GT4 and GT8 found: while the guided first line is open ValleyErrands.asks() gives nobody an errand (OrientationLine.holds()), and the goal stands at 'Ask Marta what is wrong' all three days. The test must end or refuse that line first.
 - test_killing_in_the_hall, two rows, one cause: 'she is at her habit when the blow falls' is not reached (ValleyHabits has nothing going for Marta, {}), and so the PLANTED row after it has nothing to hold her and comes out as if sound. Both belong to the planted scene 'her quirk'; every row about how the hall itself behaves is green. It runs once more with REALM_TEST_AS_BEFORE=1. 1,371 s here, 460 to 970 elsewhere: a part of it waits on the clock.
