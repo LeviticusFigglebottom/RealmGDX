@@ -60,13 +60,16 @@ func _props() -> void:
 		n.free()
 	for kind: StringName in [&"pail", &"lantern", &"basket", &"sack"]:
 		var n: Node3D = AiVoxelModels.make(String(kind)) if _plant else AiProps.make_prop(kind)
-		root.add_child(n)
 		var mi := n as MeshInstance3D if n is MeshInstance3D else n.find_child("Mesh", true, false) as MeshInstance3D
 		var a := mi.mesh.surface_get_arrays(0)
 		var shades := {}
 		for c: Color in (a[Mesh.ARRAY_COLOR] as PackedColorArray):
 			shades[c.to_rgba32()] = true
-		var to := n.global_transform.affine_inverse() * mi.global_transform
+		var to := Transform3D.IDENTITY                 # (nothing is in the tree yet: by hand)
+		var up: Node3D = mi
+		while up != n:
+			to = up.transform * to
+			up = up.get_parent() as Node3D
 		var box := to * mi.mesh.get_aabb()
 		var fist := INF
 		for p: Vector3 in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array):
