@@ -1,4 +1,4 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, 3 to come, 14:52 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 3 to come, 14:53 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_every_script_loads, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -20,7 +20,7 @@ test_every_people takes `-- only=...`, not `--only=...`; with two dashes it woul
 - fjordfolk: Fenothas, hamlet_4: barrels at (-468.1, 1290.9) name an owner that is not there (settlement_hamlet_4_b197)
 - imperial: Fenothas Wood, hamlet_12, quarter q0 saw_yard: 3 houses round it, 4 to 9 is right
 
-test_home_place: its `_run` broke off at the script error in line 38 and the process stood still from then on; GT3 stopped it at 14:53 UTC.
+test_home_place: its `_run` broke off at the script error in line 38 and the process stood still from then on; GT3 stopped it at 14:52 UTC.
 
 **Every line, whole, of the runs that have ended:**
 
