@@ -353,10 +353,10 @@ static func in_a_wall(space: PhysicsDirectSpaceState3D, from: Vector3, lens: Vec
 	return true
 
 
-## Neither from his eyes nor from over his head is there a clear line to the lens.
+## Neither from his head nor from over it is there a clear line to the lens: his head where it is drawn (on a stair his body is lifted step by step).
 static func past_a_wall(pc: PlayerController) -> bool:
-	for up: float in [1.6, 1.8]:
-		if not in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0.0, up * pc.body_scale, 0.0), pc.cam.global_position, [pc.actor.get_rid()]):
+	for up: float in [0.1, 0.25]:
+		if not in_a_wall(pc.actor.get_world_3d().direct_space_state, (pc.actor.rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, up * pc.body_scale, 0.0), pc.cam.global_position, [pc.actor.get_rid()]):
 			return false
 	return true
 
@@ -365,7 +365,7 @@ static func past_a_wall(pc: PlayerController) -> bool:
 func _what_wall() -> String:
 	var space := root.get_world_3d().direct_space_state
 	var out := ""
-	for from: Vector3 in [_pc.actor.global_position + Vector3(0.0, 1.8 * _pc.body_scale, 0.0), _pc.room_lens.begins]:
+	for from: Vector3 in [(_pc.actor.rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0), _pc.room_lens.begins]:
 		var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, _pc.cam.global_position, 1, [_pc.actor.get_rid()]))
 		if h.is_empty():
 			out += "clear "
