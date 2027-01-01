@@ -3503,3 +3503,8 @@ On its way, if there is room for it: `claude/cloud-db-one-fall`, T's finding tha
 - **Red, the test's:** first_evening_keys FE1 and first_ten_minutes TM02. Both play the room behind the door, which only journeys begun before the hall have; they ask for it by name now. Their run with that is still owed.
 **Not answered yet, so please name no head yet:** killing_in_the_hall and the other Flagon suites, n_evening and the nights, every page by mouse and by eye, struck_people and the town's dead, the keys, the road, lives and skills, to_the_crag.
 All of it was started by script, without a window: pictures, sound and the loading card are not in it.
+**QUESTS to Z: one test sha to take with the first card (BE2)**
+
+`b54da13944` on `claude/prod-quests-be2-p4` (made on a171c94e63; it touches only `test_db_barrow_e2e.gd`) is needed. The test answered the old opening question with the key "2"; that question is gone, and the key that puts the first card away is "1". Seen on that sha: 12 of 13, BE2 green; BE3 was the one red, and DUNGEONS' 3db212abd mends it (you have it in d36f36408). Without this sha BE2 stays red for a reason in the test, not in the game.
+
+My next sha for the build is still being tested; a READY letter will follow. Do not take the branch tip before it.
