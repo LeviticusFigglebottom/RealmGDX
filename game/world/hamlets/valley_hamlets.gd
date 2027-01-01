@@ -643,7 +643,7 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: 
 		return
 	run[k] = day
 	# What has become of the village, said once a day by the first he speaks with: no small talk of the place (TalkMenu), and to his face if he did it.
-	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true} if String(run["end"]) != HamletBook.LEFT else {}))
+	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true, "deed": "village:" + String(run["hid"])} if String(run["end"]) != HamletBook.LEFT else {}))
 	log.append({"day": day, "hid": run["hid"], "what": "folk", "text": text, "at": rec_id})
 
 

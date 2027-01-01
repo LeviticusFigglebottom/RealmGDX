@@ -25,7 +25,8 @@ static func decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> 
 
 static func _decorated(book: ValleyErrands, slot: int, key: String, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	if opening:
-		var say := String(book.sequel(slot, key).get("text", ""))
+		var sequel := book.sequel(slot, key)
+		var say := String(sequel.get("text", ""))
 		var came := say != ""
 		var r := book.asks(slot, key)
 		if say == "" and not r.is_empty():
@@ -34,7 +35,7 @@ static func _decorated(book: ValleyErrands, slot: int, key: String, out: Diction
 			var lines: Array = out.get("lines", [])
 			# What came of what he did for them is told to his face, as any deed of his (TalkMenu): it is not their next wish.
 			# It goes before the town's general word of his deeds, which is made anew at every talk.
-			var line := {"who": npc, "text": _bare(say), "kind": "errand"}.merged({"his": true} if came else {})
+			var line := {"who": npc, "text": _bare(say), "kind": "errand"}.merged({"his": true, "deed": "errand:" + String(sequel["id"])} if came else {})
 			var at := lines.find_custom(func(l: Dictionary) -> bool: return bool(l.get("his", false))) if came else -1
 			lines.insert(at if at >= 0 else lines.size(), line)
 			out["lines"] = lines

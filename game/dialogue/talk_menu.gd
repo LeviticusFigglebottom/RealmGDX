@@ -424,6 +424,7 @@ const FRESH := "fresh"            # what has just come over the place or over hi
 const VOICE := "voice"            # what this one says of his own accord (SettlementVoice): made for him, so it goes before the talk everybody has (town)
 const IDLE_RANK := 30             # from here on it is only talk, and whoever comes back the same day is greeted before it all the same
 static var planted_standing := false  # planted fault: his new standing is lost where somebody has more to say
+static var planted_thanks := false  # planted fault: their thanks for one gift go first at every talk, and what came of his errand is never said
 static var planted_stale := false  # planted fault: fresh news sinks among the idle talk again
 
 
@@ -450,7 +451,10 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		elif bool(l.get("voice", false)) and not planted_stale:
 			k = VOICE
 		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
-			k = HIS if String(l["kind"]) != "deed_consequence" or not said.has(HIS) else "deed_consequence"
+			if String(l["kind"]) == "deed_consequence":
+				k = HIS if not said.has(HIS) else k
+			elif planted_thanks or day - int(said.get(HIS + String(l.get("deed", "")), -9)) > KEEP_DAYS:
+				k = HIS                      # (the town's word for it is another each time: by each of them once, and not again while something may wait)
 		var h := str(String(l["text"]).hash())
 		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
 			continue
@@ -461,13 +465,11 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	for k: Dictionary in (me["kept"] as Dictionary).get(who, []):
 		if day - int(k["day"]) <= KEEP_DAYS and int(k["day"]) <= day:
 			var back := k.duplicate(true)
-			back["waited"] = true
 			for l: Dictionary in back["lines"]:
 				l["who"] = int(ctx["npc"])
 			pieces.append(back)
 	(me["kept"] as Dictionary).erase(who)
-	# Of two that press alike, what had to wait the last time goes first: the other is made anew each time, and would always win.
-	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]) if int(a["rank"]) != int(b["rank"]) else bool(a.get("waited", false)) and not bool(b.get("waited", false)))
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	var tie := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "personal_tie")
 	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and not greets.any(func(l: Dictionary) -> bool: return String(l.get("news", "")) != "") and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
 		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time
@@ -493,7 +495,9 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		pieces[0]["lines"] = (pieces[told]["lines"] as Array).slice(0, 1) + (pieces[0]["lines"] as Array)
 		pieces.remove_at(told)
 	if not pieces.is_empty() and String(pieces[0]["kind"]) == HIS:
-		((me["said"] as Dictionary).get_or_add(who, {}) as Dictionary)[HIS] = day
+		var told_him: Dictionary = (me["said"] as Dictionary).get_or_add(who, {})
+		told_him[HIS] = day
+		told_him[HIS + String((pieces[0]["lines"][0] as Dictionary).get("deed", ""))] = day
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
@@ -923,7 +927,7 @@ func _note_said(ctx: Dictionary, lines: Array) -> void:
 			for w: String in all.keys():
 				all[w] = (all[w] as Dictionary).duplicate()
 				for old: String in (all[w] as Dictionary).keys():
-					if int(all[w][old]) != day and old != HIS:
+					if int(all[w][old]) != day and not old.begins_with(HIS):
 						(all[w] as Dictionary).erase(old)
 				if (all[w] as Dictionary).is_empty():
 					all.erase(w)

@@ -410,6 +410,24 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 				"menu": [{"id": "hook:ask", "label": "You wanted something of me."}, {"id": "farewell", "label": "Goodbye."}]}, true)
 			wish.append([said(r).has("Would you carry a word for me?"), ids(r["menu"]).has("hook:ask"), said(r).size() > 0])
 	TalkMenu.planted_asks_again = false
+	var came: Array = []                       # what came of his errand, and their thanks for a gift, worded anew each time: three talks in one day, then one a day
+	for always: bool in [false, true]:
+		TalkMenu.planted_thanks = always
+		for a_day: int in [0, 1]:
+			talk.menus().from_dict(0, {})
+			var at := []
+			for visit in 3:
+				var ctx := talk.menu_ctx()
+				ctx["now"] = TalkMenu.now_of(ctx) + visit * a_day * 1440
+				var lines: Array = [{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": ["You gave when it mattered.", "People still speak of what you gave.", "You've been generous to us."][visit], "kind": "town", "his": true, "deed": "gave"}]
+				if visit == 0:
+					lines.append({"who": npc, "text": "You never said a word to Rowan about the oats. Take this grain.", "kind": "errand"})
+				var heard := said(talk.menus().page(ctx, {"speaker": "Orin", "lines": lines, "menu": [{"id": "farewell", "label": "Goodbye."}]}, true))
+				at.append("gift" if heard.any(func(t: String) -> bool: return t.contains("gave") or t.contains("generous")) else "errand" if heard.any(func(t: String) -> bool: return t.contains("oats")) else "")
+			came.append(at)
+	TalkMenu.planted_thanks = false
+	_ok("MU21", came[0].slice(0, 2) == ["gift", "errand"] and came[1].slice(0, 2) == ["gift", "errand"], "thanked for a gift, he hears by the second talk what came of his errand, the same day or the next", came.slice(0, 2))
+	_ok("MU21", not came[2].has("errand") and not came[3].has("errand"), "planted: the thanks go first every time, and it is never said", came.slice(2))
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
 	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"] and got[0][4] == ["town!"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
