@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:15 UTC, by GT5; 42 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 19:16 UTC, by GT5; 43 of 61)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -46,8 +46,9 @@
 | test_thermal_bathhouses_integrated | PASS | 87 | 3.7 | 0 | 0 |
 | test_travelling_troupes_integrated | PASS | 85 | 3.7 | 0 | 0 |
 | test_traits | PASS | 153 | 3.6 | 0 | 0 |
+| test_underworld_heists_integrated | PASS | 82 | 3.7 | 0 | 0 |
 
-Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_save_memory_again, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_stalls_open_seeds_1_2, test_stalls_open_seeds_3_4, test_save_memory_again, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
