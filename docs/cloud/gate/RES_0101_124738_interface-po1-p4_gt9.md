@@ -15,6 +15,8 @@ they run on the newer 00abe216 (0101_125308_interface-pq1-p4, GT9)
 **test_life_regard: this branch has the test as it was before PEOPLE's cure, and comes to no end.** Five rows red (RG3, RG3b, RG5, RG4, RG6); after 29 minutes it stood no further than RG6 (the whole suite takes 15 when green), so I ended it by hand (rc -15). On 7250ded8 it ran into its clock of 50 minutes the same way. The rows after RG6 were not reached and have no verdict. fae0f12991 on PEOPLE's side ("test_life_regard is played with the first line waiting") is not in 1fe3c3e5 or 857cab10; with it the whole suite is green in 15 minutes (7b067c0c and b42a4fa4, this runner). So most likely nothing of the Character page's; it clears with the join. I ran no copy to prove it.
 runs on 857cab10 (0101_132411)
 
+**test_ui_strings: the words' keys, already mended by the lane.** `sheet.page.deed.Build` and its like have a capital letter, and one entry is empty. 857cab10 ("its keys in lower case, no empty line") is made for it; the suite runs there next (0101_132411).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_book_head | 1fe3c3e5 | **FAIL** rc=2 | 205 | 5.1 | 0 |
