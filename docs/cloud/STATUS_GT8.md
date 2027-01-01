@@ -1,9 +1,15 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 12:50 UTC, 1 January)
+## HANDOFF 31 Dec and 1 Jan (kept true as I go; last 15:53 UTC, 1 January)
 GT8 has no game code. Every verdict, with its reading, stands in `gate/RES_1231_*_gt8.md` and `gate/RES_0101_*_gt8.md`; the scripts are on `claude/cloud-gt8-tools` f377557e28, `docs/cloud/gt8/jan01/` (README there).
 
 **News since 08:32 UTC (newest first):**
+- **15:53 UTC: nothing open in the queue; GT8 is free.**
+- **test_at_ease: five rows red since WEAPONS' 277c4c8e24** (scabbard beside a tall board); its parent and the named head are green. In SK's join too.
+- **SK's join 070e4a28:** GT8's 13 suites green but at_ease (above) and siege_asked_live LA7 (the town's own realm has no host in the field in that world, so the siege never ends).
+- **PEOPLE's cast, c134ac1e:** the old-saves suite, with a cure for its E key, 69 of 75: the three playtests of 18 to 23 December keep five old surnames in the store (Orin Forge ...); today's two preview journeys (branch claude/cloud-gt8-preview-saves) are whole.
+- **The lens, cc2a68c7:** TF1 2 % out; RP2 and RP6 in the delve since the settle was cured (his own eyes 8 %, 5 allowed).
+- **TL9 on SK's join is the test's:** E acts on the words already on the screen; the test presses four frames too soon.
 - **Number 5 (WORLDGEN):** all twenty journeys of test_towns_whole green on one sha, fdab99e1, no fault, no FAIL line (0101_121419).
 - **The lens under a roof (WEAPONS), 081c7f1d:** two rows left: TF1 (a 2.1 m foe's crest 6 % out in the corner) and RP8 (between settle and window, one look of twelve, the same in two runs). b456e151 is running.
 - **My runner left out `--fixed-fps` when a suite's head names it after `--path`:** mended 12:35. Void by it: three verdicts of test_room_lens_places (marked on their pages).
