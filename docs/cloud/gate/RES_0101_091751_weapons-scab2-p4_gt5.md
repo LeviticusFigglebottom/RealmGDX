@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_gear_on_back
+
+## Notes
+- test_board_air: not run: green on 67e29cfa, nothing that reaches it changed. 
