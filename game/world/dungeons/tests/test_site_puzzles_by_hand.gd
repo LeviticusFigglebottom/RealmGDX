@@ -525,10 +525,20 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 						SitePuzzlePieces.lay(on, p, int(lv))
 						var walked := SiteDungeonWalk.lint(on, p, int(lv))
 						print("    WALK level %s: %s" % [str(lv), str(walked.violations)])
+						var grid := SiteDungeonWalk.Grid.new(on, p, int(lv), {})
+						var o: Vector3i = on.origin
+						grid.flood(grid.nearest((on.entrance_pos as Vector3i) - o, 12))
 						for wk: Dictionary in on.get("works", []):
 							for pc: Dictionary in wk.get("pieces", []):
 								if String(wk.id) == String(z.id):
 									print("    PIECE level %s %s" % [str(lv), str(pc).left(500)])
+									var spot := Vector3i((pc.at as Vector3).floor())
+									var by := {}
+									for rad: int in [6, 10, 14, 18, 24, 32, 48]:
+										for dy: int in [4, 12, 40]:
+											if grid.near(spot, rad, dy):
+												by["%d/%d" % [rad, dy]] = true
+									print("    BODY comes within (voxels across / up or down) %s of %s" % [str(by.keys()), pc.id])
 						if int(lv) == int(z.level):
 							for c: Dictionary in z.get("clues", []):
 								print("    ROOM %s as built %s" % [c.room, str((on.rooms as Dictionary).get(String(c.room), {})).left(500)])
