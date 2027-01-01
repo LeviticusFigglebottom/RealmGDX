@@ -80,7 +80,7 @@ static func sell_bp(bp: int) -> int:
 ## The sum a share `bp` stands for at `market_id`: of his price when buying; when selling, the same share the other way round.
 static func sum_of(sf: ValleySurfaces, slot: int, good: StringName, bp: int, buying: bool, market_id: StringName = &"") -> int:
 	if buying:
-		return ValleySurfaces.struck_cp(sf.buy_price_for(slot, good, market_id), bp)
+		return sf.settled_buy(slot, good, market_id, bp) if bp < BP else ValleySurfaces.struck_cp(sf.buy_price_for(slot, good, market_id), bp)
 	return ValleySurfaces.struck_cp(sf.sell_price_for(slot, good, market_id), sell_bp(bp))
 
 
@@ -141,8 +141,24 @@ static func strike(sf: ValleySurfaces, slot: int, keeper: int, day: int, t: Dict
 	sf.strike_deal(slot, keeper, day, String(t.side), bp)
 	if (bp < BP) == buying and bp != BP:
 		@warning_ignore("integer_division")
-		return String(c.get("deal_buy" if buying else "deal_sell", "%s")) % (absi(bp - BP) / 100)
+		var off := absi(bp - BP) / 100
+		if buying:                        # what it truly comes to over his wares: no deal goes under what the town's keepers pay (ValleySurfaces)
+			var at: Array = sf.counters.get(slot, [])
+			off = _truly_off(sf, slot, StringName(at[2]) if at.size() == 3 else &"", bp)
+			if off <= 0:
+				return ""
+		return String(c.get("deal_buy" if buying else "deal_sell", "%s")) % off
 	return ""
+
+
+static func _truly_off(sf: ValleySurfaces, slot: int, market_id: StringName, bp: int) -> int:
+	var full := 0
+	var less := 0
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		full += sf.settled_buy(slot, g, market_id, BP)
+		less += sf.settled_buy(slot, g, market_id, bp)
+	@warning_ignore("integer_division")
+	return (full - less) * 100 / maxi(1, full)
 
 
 ## The temper of a keeper whom no store knows (a seller of the country's towns): his own for good, by who he is.

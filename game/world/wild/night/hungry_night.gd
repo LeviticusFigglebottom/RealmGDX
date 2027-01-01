@@ -51,6 +51,33 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## Where the night is hungry and food is dear at home, how many more measures of `good` one customer may have today (-1: as many as he
+## likes). Asked by the stall's card and by the counter (CounterDeal).
+static func food_left(s: Object, good: StringName) -> int:
+	var f: Dictionary = doc().get("food", {})
+	if s == null or not String(good) in (f.get("goods", []) as Array) or kinds_for(JK.overrides_of(s)).is_empty():
+		return -1
+	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
+		return -1
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(good), 0)) if int(had.get("day", -1)) == _day_of(s) else 0))
+
+
+static func food_taken(s: Object, good: StringName, n := 1) -> void:
+	if s == null or kinds_for(JK.overrides_of(s)).is_empty() or not String(good) in ((doc().get("food", {}) as Dictionary).get("goods", []) as Array):
+		return
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	if int(had.get("day", -1)) != _day_of(s):
+		had = {"day": _day_of(s)}
+	had[String(good)] = int(had.get(String(good), 0)) + n
+	s.journey["food_had"] = had
+
+
+static func _day_of(s: Object) -> int:
+	@warning_ignore("integer_division")
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
 static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
