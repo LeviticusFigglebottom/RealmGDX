@@ -12,3 +12,6 @@ Still to come: test_errands_walked_as_before, test_killing_in_the_hall, test_w_t
 ```
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4, "Escape": 1 }]
 ```
+
+## Notes
+- test_errands_walked, EW1 (the only row): he sleeps in the hall on days 1, 2 and 3 and never gets out to ask anybody. After the second night the walk to (-23, -16) ends at (-19.8, -20.6), 5 snags, 'Read the letter' on the HUD: he is still inside, and the walk does not go by the hall's door. Green on deea9c3e and 4708d2d3, which begin the old way. It runs once more with REALM_TEST_AS_BEFORE=1.
