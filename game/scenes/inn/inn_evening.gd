@@ -3579,6 +3579,7 @@ func _called_away() -> void:
 	if not mode in [&"fight", &"flee", &"fire"]:
 		return
 	panel.close()
+	n.set(&"talk_to", null)            # nobody keeps them any more: they come back to their place by themselves
 	var says: Array = TalkMenu.doc()["called_away"]["fire" if mode == &"fire" else "fight"]
 	BarkLabel.spawn(bubble, n.global_position + Vector3.UP * 1.9, String(says[posmod(talk_npc, says.size())]), 3.4, 90, talk_npc)
 
