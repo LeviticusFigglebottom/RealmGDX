@@ -8,6 +8,7 @@ extends RefCounted
 ## draw(k, kind, box, style): `box` {o: the back corner on the floor, u: along the piece, d: out of its wall, w, deep, high}, in voxels of
 ## the prefab; `style` of(people, wealth, seed). has(kind): whether it is drawn here; what is not stays as its voxels.
 
+const FineCraft := preload("res://world/grammar/fine_craft.gd")
 const Upper := preload("res://world/grammar/flagon_upper.gd")
 const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const _Theme := preload("res://themes/theme_data.gd")
@@ -150,22 +151,33 @@ func _motif(c: Vector3, a: Vector3, up: Vector3, n: Vector3, long: float, tall: 
 				k.turned(role, m, n, [Vector2(0.42, 0.0), Vector2(0.3, 0.26), Vector2(0.0, 0.36)], 7)
 
 
-## Withies or reeds woven round a box that stands at `c`: half sizes `hi`, `hj`; it bellies a little in the middle.
+## Withies or reeds woven round a box that stands at `c`: half sizes `hi`, `hj`; it bellies a little in the middle. Every strand goes over
+## one stake and under the next, so each little field bulges or sinks against its neighbours.
 func _weave(role: String, c: Vector3, hi: float, hj: float, tall: float, round := false) -> void:
-	var rows := maxi(3, roundi(tall / 1.15))
-	var n_of := 14
+	var rows := maxi(3, roundi(tall / 0.72))
+	var n_of := 2 * maxi(8, roundi((hi + hj) * 1.15))
+	var e := 1.0 if round else 0.42
+	var ways: Array[Vector3] = []
+	for i in n_of + 1:
+		var an := TAU * (float(i) + 0.5) / float(n_of)
+		ways.append(u * signf(cos(an)) * pow(absf(cos(an)), e) * hi + d * signf(sin(an)) * pow(absf(sin(an)), e) * hj)
+	var step := tall / float(rows)
 	for r in rows:
-		var f := (float(r) + 0.5) / float(rows)
-		var out := 1.0 - 0.10 * pow(absf(f * 2.0 - 1.1), 2.0)
-		var ring: Array[Vector3] = []
-		for i in n_of + 1:
-			var an := TAU * (float(i) + 0.5) / float(n_of)
-			var e := 1.0 if round else 0.42
-			var x := signf(cos(an)) * pow(absf(cos(an)), e) * hi * out
-			var z := signf(sin(an)) * pow(absf(sin(an)), e) * hj * out
-			var over := 0.22 * (1.0 if (i + r) % 2 == 0 else -1.0)
-			ring.append(c + u * x * (1.0 + over / maxf(hi, 1.0)) + d * z * (1.0 + over / maxf(hj, 1.0)) + U * f * tall)
-		k.rod(role, ring, tall / float(rows) * 0.56, 4, k.between(0.82, 1.1))
+		var y := step * float(r)
+		var belly := 1.0 - 0.10 * pow(absf((y + step * 0.5) / tall * 2.0 - 1.1), 2.0)
+		var tone := k.between(0.88, 1.08)
+		var t := k.rnd()
+		for i2 in n_of:
+			var q0 := ways[i2] * belly
+			var q1 := ways[i2 + 1] * belly
+			var n := ((q0 + q1) * 0.5).normalized()
+			var over := (i2 + r) % 2 == 0
+			var out := n * (0.34 if over else 0.05)
+			var m0 := c + q0 + out + U * (y + step * 0.5)
+			var m1 := c + q1 + out + U * (y + step * 0.5)
+			var g := tone * (1.06 if over else 0.78)
+			k.plain(role, c + q0 + U * y, c + q1 + U * y, m1, m0, (n - U * 0.5).normalized(), t, g * 0.88)
+			k.plain(role, m0, m1, c + q1 + U * (y + step), c + q0 + U * (y + step), (n + U * 0.5).normalized(), t, g)
 
 
 # ------------------------------------------------------------------ the pieces
@@ -280,7 +292,7 @@ func _bed() -> void:
 			for i2 in slat:
 				k.bar("husk", o + a * (long * (float(i2) + 0.5) / float(slat)) + b * 0.5 + U * 2.7, o + a * (long * (float(i2) + 0.5) / float(slat)) + b * (wide - 0.5) + U * 2.7, U, long / float(slat) * 0.48, 0.3, {"t": k.rnd()})
 			k.turned(String(s["cloth2"]), c + a * 3.0 - b * wide * 0.36 + U * 4.0, b, [Vector2(0.0, 0.0), Vector2(1.1, 0.2), Vector2(1.25, wide * 0.36), Vector2(1.1, wide * 0.72 - 0.2), Vector2(0.0, wide * 0.72)], 9)
-			h._spread(String(s["cloth"]), o + a * (long * 0.4) + U * 3.5, a, b, long * 0.56, wide, 1.5, k.rnd() * 9.0, 1.0, String(s["cloth2"]))
+			h._spread(String(s["cloth"]), o + a * (long * 0.4) + U * 4.1, a, b, long * 0.56, wide, 1.5, k.rnd() * 9.0, 1.0, String(s["cloth2"]))
 			return
 		"couch":                                                   # turned legs, a curved rest at the head
 			for e2: float in [1.4, long - 1.4]:
@@ -304,9 +316,9 @@ func _bed() -> void:
 				h._lump("fur" if f2 != 1 or step == 0 else String(s["cloth"]), at, r, 0.62, k.between(-0.14, 0.14), k.between(0.85, 1.1), 4, 14)
 			h._lump("fur", c + a * 3.2 + U * (rest + 1.5), _half(wide * 0.36, 1.2, 2.0) if along else _half(2.0, 1.2, wide * 0.36), 0.6, 0.0, 1.15, 4, 12)
 			return
-	h._lump("ticking", c + a * long * 0.5 + U * (rest - 0.2), _half(wide * 0.5 - 0.9, 1.6, long * 0.5 - 1.0) if along else _half(long * 0.5 - 1.0, 1.6, wide * 0.5 - 0.9), 0.25, 0.0, 0.95, 5, 18)
+	h._lump("ticking", c + a * long * 0.5 + U * (rest - 0.2), _half(wide * 0.5 - 0.9, 1.45, long * 0.5 - 1.0) if along else _half(long * 0.5 - 1.0, 1.45, wide * 0.5 - 0.9), 0.25, 0.0, 0.95, 5, 18)
 	h._lump("linen", c + a * 4.0 + U * (rest + 1.7), _half(wide * 0.34, 1.1, 2.2) if along else _half(2.2, 1.1, wide * 0.34), 0.55, k.between(-0.1, 0.1))
-	h._spread(String(s["cloth"]), o + a * (long * 0.36) + b * 0.9 + U * (rest + 1.5), a, b, long * 0.6, wide - 1.8, 1.6, k.rnd() * 9.0, 1.0, String(s["cloth2"]) if step > 0 else "")
+	h._spread(String(s["cloth"]), o + a * (long * 0.36) + b * 0.9 + U * (rest + 2.3), a, b, long * 0.6, wide - 1.8, 1.6, k.rnd() * 9.0, 1.0, String(s["cloth2"]) if step > 0 else "")
 
 
 ## Two beds, one over the other, and the way up.
@@ -618,9 +630,6 @@ func _seat() -> void:
 			var n_of := 2 if high > 4.0 else 1
 			for i4 in n_of:
 				h._lump(String(s["cloth"]) if i4 % 2 == 0 else String(s["cloth2"]), c + U * (high * (float(i4) + 0.5) / float(n_of)), Vector3(r * 0.95, high * 0.52 / float(n_of), r * 0.95), 0.55, k.rnd(), 1.0, 5, 16)
-				for e: float in [0.25, 0.75]:
-					var an4 := TAU * e
-					k.rod("weld", [c + Vector3(cos(an4), 0, sin(an4)) * r * 0.9 + U * 1.2, c + Vector3(cos(an4), 0, sin(an4)) * r * 1.12 + U * 0.3], 0.18, 4)
 		"woven":
 			_weave(wood, c, r * 0.86, r * 0.86, high - 0.8, true)
 			k.turned("husk", c + U * (high - 0.9), U, [Vector2(r * 0.94, 0.0), Vector2(r * 0.9, 0.7), Vector2(0.0, 0.5)], 14, 0.06)
