@@ -127,10 +127,10 @@ func _town() -> void:
 		if String((e["town"] as Dictionary).get("name", "")) == String(rec["name"]):
 			mine = e
 	await D.run_to(LJ.ground(v, Vector3(rec["pos"].x, 0.0, rec["pos"].y)))
-	var cr := SettlementCrowd.of_world(v.world)
+	var cr: Object = ValleyLawLife.of(v).towns_of(v)
 	var tw: Variant = null
 	for _i in 900:
-		tw = cr.town(int(rec["settlement_id"])) if cr != null else null
+		tw = cr.call(&"town", int(rec["settlement_id"])) if cr != null else null
 		if tw != null and tw.live and not tw.agents.is_empty():
 			break
 		await physics_frame
