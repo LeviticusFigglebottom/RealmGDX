@@ -18,6 +18,19 @@ The second line is new altogether: the thing under the board now stands off him 
 - **new, 8:** KR2, the board in the horse at the canter, 4.1 to 4.6 cm: heater, heater_small, kite_small, and heater_bow at the trot 4.3; KR1 heater (halt, walk) 18.3 cm off his back, 14.5 on foot; KR1 kite_large_bow (trot 26.0, canter 31.9), 27.5 on foot.
 So with less lift the boards touch her at the canter, each only a few millimetres over what is allowed; the tower's four rows and the cloak's (KR3, 4.4 to 5.3 cm) are as they were.
 
+**test_board_air on 92d96d53: 12 red (8 different rows), all NEW but one, and WORSE than on 96d9333e, where it was the heater over a cloak at a halt alone (6.9 cm). On the standing horse the cloak now comes through the board:**
+
+| BA2, in what is beneath | halt | gallop |
+|---|---|---|
+| kite with cloak | 17.1 cm | |
+| kite, bow, cloak | 18.2 | |
+| heater with cloak | 16.4 (was 6.9) | |
+| heater, bow, cloak | 18.8 | |
+| kite alone | 4.7 | 4.7 |
+| heater alone | 5.0 | 5.1 |
+
+So what the table gains by less lift the cloak pays for: this is the picture of the cloak through the shield, in the saddle.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 92d96d53 | **FAIL** rc=1 | 215 | 3.9 | 0 |
