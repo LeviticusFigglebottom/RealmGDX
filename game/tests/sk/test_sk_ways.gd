@@ -12,6 +12,7 @@ extends SceneTree
 ##   WY6  Warden Lyra: her bow and arrows; the stag is there, limps, and falls to an arrow of his; the string comes sooner after it
 ##   WY7  Dain's box: a wrong place says which side, the lid opens, no crime; more of the side counts as the back after it
 ##   WY8  the clerk: what it costs, what happens without it; no coin, no licence; with it he has one
+##   WY12 Dain is away with the levy: his box is under Marta's bar, and the scene is hers
 ##   WY9  whoever is dead is not spoken of
 ##   WY11 the spell book's page (Realm Ledger) offers the schools and shapes he was taught, not all there are
 ##   WY10 every row and every button of it all was pressed with a real mouse
@@ -183,7 +184,7 @@ func _run() -> void:
 		var only := ""
 		for a: String in OS.get_cmdline_user_args():
 			only = a.trim_prefix("only=") if a.begins_with("only=") else only
-		for part: String in ["magic", "bow", "hand", "paper", "dead"]:
+		for part: String in ["magic", "bow", "hand", "paper", "levy", "dead"]:
 			if only == "" or part in only.split(","):
 				await call(&"_" + part)
 	_gate("WY10", clicks > 0 and missed.is_empty(), "every row and every place of the lock was pressed with the mouse", [clicks, missed])
@@ -435,6 +436,40 @@ func _paper() -> void:
 	_gate("WY8", how == "key,key" and asked and not poor.has("scene:row:buy") and poor.has("scene:row:poor") and without.contains("watch") and not (without + cost).contains("{") and bought and c.licensed(slot)
 		and c.coin(slot) == coin - MagicLaw.price() and TalkScenes.of(v.session).kept(slot, ValleyWays.CLERK).is_empty(), "why, how much, and what happens without it",
 		{"met": how, "poor": poor, "without": without, "cost": cost, "coin": [coin, c.coin(slot)], "kept": TalkScenes.of(v.session).kept(slot, ValleyWays.CLERK)})
+
+
+## Dain is away with the levy: his box is under Marta's bar, and the whole of it is hers.
+func _levy() -> void:
+	_b()._slots.erase(slot)
+	ValleyWays._heist(v)._locks.erase(ValleyWays.LOCK_ID)
+	var st := v.session.deeds.ensure() as PersonStore
+	var dain := int(st.person_by_key(&"dain_copper"))
+	if not st.extra.has(dain):
+		st.extra[dain] = {}
+	st.extra[dain]["away"] = 1
+	await _beat()
+	await _ask(ValleyWays.MARTA, "scene:keep:ways_marta")
+	var asked := await _row("scene:row:hand_here")
+	var words := _said()
+	var page := _ids()
+	var yes := await _row("scene:row:yes")
+	await _shut()
+	var q := _log().get_entry(slot, "way:hand")
+	var tries := 0
+	while _w().card() != null and tries < 30:
+		var pin: Dictionary = ValleyWays._heist(v).get_lock_state(ValleyWays.LOCK_ID)
+		var sweet := int(((pin["pins"] as Array)[int(pin["active_pin_index"])] as Dictionary)["sweet_spot_mdeg"])
+		await _click(_card_button("try:%d" % clampi(roundi(float(sweet - 18000) / 36000.0), 0, 4)), "try")
+		tries += 1
+	await _beat()
+	var open := _b().stage(slot, "hand")
+	var back := await _ask(ValleyWays.MARTA, "scene:keep:ways_did_hand_marta")
+	await _row("scene:row:learn")
+	var taught := _said()
+	await _shut()
+	(st.extra[dain] as Dictionary).erase("away")
+	_gate("WY12", asked and page.has("scene:row:yes") and words.contains("levy") and not (words + taught).contains("{") and yes and String(q.get("objective", "")).contains("Marta") and open == "did" and bool(back[1])
+		and taught.contains("Half a turn") and _b().stage(slot, "hand") == "done", "with Dain at the war the box is Marta's to offer", [words, page, q.get("objective", ""), q.get("status", ""), tries, open, back, taught])
 
 
 func _dead() -> void:

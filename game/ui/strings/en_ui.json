@@ -10532,6 +10532,17 @@
     "quest.wilkin.term": "the {day} of {month}",
     "quest.ways.about": "about the town",
     "quest.ways.no_room": "You've nowhere to put it. Lay something down first.",
+    "quest.ways.ask.hand_marta": "Show me Dain's box.",
+    "quest.ways.who.hand_marta": "Marta Quillfeather",
+    "quest.ways.aim.hand_marta.told": "Ask Marta about Dain's box.",
+    "quest.ways.aim.hand_marta.taken": "Open Dain's box for Marta.",
+    "quest.ways.aim.hand_marta.did": "Tell Marta that it is open.",
+    "quest.ways.para.hand_marta.told": "Dain Holloway has left a locked box under Marta's bar. Nobody can open it.",
+    "quest.ways.para.hand_marta.taken": "Dain's box came from a dead man, and the key is in the river. Marta would like to know what she is keeping, and she will not have it broken.",
+    "quest.ways.para.hand_marta.did": "The box is open. There were eleven letters in it.",
+    "quest.ways.para.hand_marta.done": "Marta let me keep Dain's picks. A half turn behind a man is enough, he used to say.",
+    "quest.ways.box.body.hand_marta": "An iron padlock, green at the edges. Marta holds the box still and looks at the door.",
+    "quest.ways.box.more.hand_marta": "Marta finds you two more in the bottom of Dain's bag.",
     "quest.ways.go_on": "About what we were saying.",
     "quest.ways.ask.marta": "Who here could teach me something?",
     "quest.ways.ask.magic": "Your hands shake, Matron.",
@@ -10578,8 +10589,8 @@
     "quest.ways.gain.bow": "You draw a bow sooner now.",
     "quest.ways.gain.hand": "More of a man's side counts as his back to you now.",
     "quest.ways.box.title": "Dain's Box",
-    "quest.ways.box.body": "An iron padlock, green at the edges. Dain holds the box still and looks the other way.",
-    "quest.ways.box.more": "Dain hands you two more without a word.",
+    "quest.ways.box.body.hand": "An iron padlock, green at the edges. Dain holds the box still and looks the other way.",
+    "quest.ways.box.more.hand": "Dain hands you two more without a word.",
     "quest.ways.box.later": "Give it back for now"
   }
 }

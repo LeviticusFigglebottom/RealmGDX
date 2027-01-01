@@ -88,8 +88,26 @@ static func magic_open(lv: Node) -> bool:
 	return c != null and ValleyMagicLife._magic_on(lv) and c.school_on("heat")
 
 
+## Who has the matter in hand: the one whose it is; Dain's box is under Marta's bar while he is away with the levy, and when he is dead.
+static func teacher(lv: Node, way: String) -> String:
+	var own := String(WaysBook.TEACHER[way])
+	return MARTA if way == "hand" and not here(lv, own) else own
+
+
+static func dead(lv: Node, key: String) -> bool:
+	var st := ValleyTeachers._store(lv)
+	var p: Dictionary = st.persons.get(int(st.person_by_key(StringName(key))), {}) if st != null else {}
+	return p.is_empty() or (int(p["flags"]) & PersonStore.E.P_ALIVE) == 0
+
+
+## The words of one of his entries: Marta's own where the box is with her.
+static func _way_word(lv: Node, what: String, way: String, at := "") -> String:
+	var key := "%s.%s%s" % [what, way, "_marta" if way == "hand" and teacher(lv, way) == MARTA else ""]
+	return word(key + ("." + at if at != "" else ""))
+
+
 func _offered(lv: Node, way: String) -> bool:
-	return here(lv, String(WaysBook.TEACHER[way])) and (way != "magic" or magic_open(lv))
+	return here(lv, teacher(lv, way)) and (way != "magic" or magic_open(lv))
 
 
 # ------------------------------------------------------------------ the frame
@@ -120,9 +138,15 @@ func _rows(lv: Node) -> void:
 	st.keep("ways_marta", any, MARTA, word("ask.marta"), "way_marta")
 	for w: String in WaysBook.WAYS:
 		var at := b.stage(s, w)
-		st.keep("ways_ask_" + w, at in ["", "told"] and _offered(lv, w), KEEP[w][0], word("ask." + w), KEEP[w][1])
-		st.keep("ways_did_" + w, at == "did", KEEP[w][0], word("did." + w), KEEP[w][1], AFTER[w])
-	st.keep("ways_box", b.stage(s, "hand") == "taken" and _offered(lv, "hand"), KEEP["hand"][0], word("ask.again"), KEEP["hand"][1], "again")
+		var hers := teacher(lv, w) == MARTA              # (one of the two has each row, never both)
+		st.keep("ways_ask_" + w, at in ["", "told"] and _offered(lv, w) and not hers, KEEP[w][0], word("ask." + w), KEEP[w][1])
+		st.keep("ways_did_" + w, at == "did" and not hers, KEEP[w][0], word("did." + w), KEEP[w][1], AFTER[w])
+	var with_her := teacher(lv, "hand") == MARTA and here(lv, MARTA)
+	var box := b.stage(s, "hand")
+	st.keep("ways_box", box == "taken" and not with_her, KEEP["hand"][0], word("ask.again"), KEEP["hand"][1], "again")
+	st.keep("ways_ask_hand_marta", box == "told" and with_her, MARTA, word("ask.hand_marta"), "way_marta", "box")
+	st.keep("ways_box_marta", box == "taken" and with_her, MARTA, word("ask.again"), "way_marta", "again")
+	st.keep("ways_did_hand_marta", box == "did" and with_her, MARTA, word("did.hand"), "way_marta", "open")
 	st.keep("ways_licence", _wants_paper(lv), CLERK, word("ask.licence"), "way_rowan")
 
 
@@ -163,12 +187,14 @@ func talk_fact(p_slot: int, name: StringName, _person: String) -> Variant:
 	var w := n.get_slice("_", 0)
 	if w in WaysBook.WAYS:
 		match n.get_slice("_", 1):
-			"offered": return b.stage(p_slot, w) == "" and _offered(lv, w)
+			"offered": return b.stage(p_slot, w) == "" and _offered(lv, w) and teacher(lv, w) != MARTA
+			"here": return b.stage(p_slot, w) == "" and _offered(lv, w) and teacher(lv, w) == MARTA
 			"where": return where(lv, String(WaysBook.TEACHER[w]))
 			"lent": return b.has(p_slot, w, "lent")
 			_: return b.has(p_slot, w, n.get_slice("_", 1))
 	match n:
 		"staff": return _has(lv, "staff")
+		"dain_dead": return dead(lv, String(WaysBook.TEACHER["hand"]))
 		"bow_own": return _has(lv, "bow")
 		"fan": return c != null and c.knows(p_slot, "forms", "cone")
 		"law": return _law(c)
@@ -289,7 +315,7 @@ func _learn(lv: Node, way: String) -> void:
 	var ql := _log(lv)
 	if ql != null:
 		var mine := ql.get_pinned_quest_id(s) == q
-		ql.complete_quest(s, q, _now(lv), word("para.%s.done" % way), [], true, s)
+		ql.complete_quest(s, q, _now(lv), _way_word(lv, "para", way, "done"), [], true, s)
 		if mine and _pin_was != "":
 			ql.pin_quest(s, _pin_was)
 	var gain := word("gain." + way)
@@ -327,11 +353,11 @@ func _journal(lv: Node, way: String, at: String) -> void:
 	var s := _slot(lv)
 	var q := WaysBook.QUEST + way
 	var se := lv.get(&"session") as Object
-	var aim := word("aim.%s.%s" % [way, at])
-	var para := word("para.%s.%s" % [way, at])
+	var aim := _way_word(lv, "aim", way, at)
+	var para := _way_word(lv, "para", way, at)
 	if ql.get_entry(s, q).is_empty():
 		ql.accept_quest(s, {"quest_id": q, "quest_kind": WaysBook.KIND, "situation_kind": "", "state": "active", "state_token": "open", "player_linked": true,
-			"settlement_id": int(se.get(&"active_settlement_id")), "giver_name": word("who." + way),
+			"settlement_id": int(se.get(&"active_settlement_id")), "giver_name": _way_word(lv, "who", way),
 			"surfaces": {"title": word("title." + way), "objective": aim, "journal_full": para},
 			"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"}}, _now(lv))
 	else:
@@ -359,7 +385,7 @@ static func goal_at(lv: Node, slot: int, quest_id: String) -> Dictionary:
 		if way == "bow" and me._beast(lv) != null:
 			p = me._beast(lv).pos
 		return {"at": QuestGoal._at(lv.get(&"world") as ValleyWorld, Vector3(p.x, 0.0, p.y))} if p != Vector2.INF else {}
-	var at: Dictionary = QuestGoal._by_key(lv, String(WaysBook.TEACHER[way]))
+	var at: Dictionary = QuestGoal._by_key(lv, teacher(lv, way))
 	return {"at": at} if not at.is_empty() else {"at": {}, "why": "away"}
 
 
@@ -572,13 +598,13 @@ func open_lock(lv: Node, line := "") -> void:
 	if picks <= 0:                            # he snaps as many as it takes; Dain has more
 		h.add_picks(_slot(lv), 2)
 		picks = 2
-		line = (line + " " + word("box.more")).strip_edges()
+		line = (line + " " + _way_word(lv, "box.more", "hand")).strip_edges()
 	var choices: Array = []
 	for i in PLACES:
 		choices.append({"id": "try:%d" % i, "text": ValleyStealth.word_at("try", i), "enabled": true, "hint": ""})
 	choices.append({"id": "later", "text": word("box.later"), "enabled": true, "hint": ""})
 	var left := int(lk["pin_count"]) - int(lk["active_pin_index"])
-	_present(lv, {"title": word("box.title"), "subtitle": "", "body": word("box.body") + " " + (line if line != "" else ValleyStealth.word("try_first", {"n": left})),
+	_present(lv, {"title": word("box.title"), "subtitle": "", "body": _way_word(lv, "box.body", "hand") + " " + (line if line != "" else ValleyStealth.word("try_first", {"n": left})),
 		"facts": [{"k": ValleyStealth.word("fact_picks"), "v": str(picks)}], "choices": choices})
 
 
