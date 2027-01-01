@@ -63,7 +63,7 @@ Unlocked, he names another way (a wall that is none, or the one behind the chief
 earshot comes. One of them standing over him for a breath hurts him, twice kills him. The cage stays shut and out of every way.
 Out by any way with him near: he goes home, and the village says so; or that he was carried up dead.
 
-Signals: calls, key, unlocks, hasp, hurt, falls.
+Signals: far, near, key, opens, broken, guard, hurt, falls.
 
 ## The joint: how another kind is added
 
