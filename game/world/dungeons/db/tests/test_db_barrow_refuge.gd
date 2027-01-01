@@ -113,7 +113,6 @@ func _old(seed_v: int, theme: StringName) -> void:
 	var b: VoxelVolume = now.volume
 	var lo := (u.lo as Vector3i).min(u.face as Vector3i) - Vector3i(16, 3, 16)
 	var hi := (u.hi as Vector3i).max(u.face as Vector3i) + Vector3i(16, 6, 16)
-	var other := 0
 	var hall: Dictionary = (now.plan as DungeonGrammar.Plan).rooms[&"hero_room"]      # (his ceiling is clear now: from a man's height up it may differ)
 	var hlo: Vector3i = hall.lo
 	var hhi: Vector3i = hall.hi
@@ -121,19 +120,38 @@ func _old(seed_v: int, theme: StringName) -> void:
 	var new_lights: Array = (now.anchors.torches as Array).filter(func(t: Vector3) -> bool: return not old_lights.has(t))
 	_ok(new_lights.size() <= 2 and new_lights.all(func(t: Vector3) -> bool: return t.x >= hlo.x and t.x < hhi.x and t.z >= hlo.z and t.z < hhi.z),
 		"RF2 the only new lights are two torches on the king's own walls, where his lamps hung", str(new_lights))
-	var by_torch := 0
-	var sz := a.get_size()
-	for y in sz.y:
-		for z in sz.z:
-			for x in sz.x:
-				if a.get_voxel(x, y, z) != b.get_voxel(x, y, z) and (x < lo.x or y < lo.y or z < lo.z or x >= hi.x or y >= hi.y or z >= hi.z) \
-						and not (y >= int(hall.floor_y) + 34 and x >= hlo.x and x < hhi.x and z >= hlo.z and z < hhi.z):
-					var at := Vector3(x + 0.5, y + 0.5, z + 0.5)
-					if new_lights.any(func(t: Vector3) -> bool: return Vector2(t.x - at.x, t.z - at.z).length() <= 3.0 and at.y <= t.y and at.y >= t.y - 10.0):
-						by_torch += 1                # (the torch's own iron and stick hang a hand lower than that)
-					else:
-						other += 1
+	var count := func() -> Vector2i:              # (voxels that differ elsewhere, voxels of the torches' own)
+		var by_torch := 0
+		var other := 0
+		var sz := a.get_size()
+		for y in sz.y:
+			for z in sz.z:
+				for x in sz.x:
+					if a.get_voxel(x, y, z) != b.get_voxel(x, y, z) and (x < lo.x or y < lo.y or z < lo.z or x >= hi.x or y >= hi.y or z >= hi.z) \
+							and not (y >= int(hall.floor_y) + 34 and x >= hlo.x and x < hhi.x and z >= hlo.z and z < hhi.z):
+						var at := Vector3(x + 0.5, y + 0.5, z + 0.5)
+						if new_lights.any(func(t: Vector3) -> bool: return Vector2(t.x - at.x, t.z - at.z).length() <= 3.0 and at.y <= t.y and at.y >= t.y - 10.0):
+							by_torch += 1                # (the torch's own iron and stick hang a hand lower than that)
+						else:
+							other += 1
+		return Vector2i(other, by_torch)
+	var found: Vector2i = count.call()
+	var other := found.x
+	var by_torch := found.y
 	_ok(other == 0 and a.get_data() != b.get_data(), "RF2 and beside the chamber the new barrow is the old one", "%d voxels differ elsewhere, %d are the torches' own" % [other, by_torch])
+	if new_lights.is_empty():
+		return
+	var t := Vector3i((new_lights[0] as Vector3).floor())              # one voxel more, a hand beside the torch and lower than the hall's line
+	var spot := Vector3i(-1, -1, -1)
+	for step: Vector3i in [Vector3i(5, 0, 0), Vector3i(-5, 0, 0), Vector3i(0, 0, 5), Vector3i(0, 0, -5)]:
+		var q := Vector3i(t.x, int(hall.floor_y) + 30, t.z) + step
+		if b.get_voxel(q.x, q.y, q.z) == a.get_voxel(q.x, q.y, q.z):
+			spot = q
+	var kept := b.get_voxel(spot.x, spot.y, spot.z)
+	b.set_voxel(spot.x, spot.y, spot.z, 0 if kept != 0 else 1)
+	var planted: Vector2i = count.call()
+	b.set_voxel(spot.x, spot.y, spot.z, kept)
+	_ok(planted.x == 1 and planted.y == by_torch, "RP2 planted: one voxel more beside a torch and the row above is red", str(planted))
 
 
 func _planted(seed_v: int, theme: StringName) -> void:
