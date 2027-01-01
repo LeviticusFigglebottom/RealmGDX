@@ -1,4 +1,4 @@
-# Result 1231_233817_interface-tap2-p4_gt8 (FINAL, 23:49 UTC, by GT8)
+# Result 1231_233817_interface-tap2-p4_gt8 (FINAL, 00:08 UTC, by GT8)
 - branch: claude/prod-roll-tap@7da5cb55; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -347,4 +347,6 @@ ROLL_KEY_SUMMARY: passed=14 failed=0 cut=0
 ```
 
 **Taken by GT8, 23:44 UTC: test_roll_key.** What is not named here is free.
+
+test_roll_key: 14 of 14 with the mended row about the hitch of 250 ms.
 
