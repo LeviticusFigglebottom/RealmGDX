@@ -1,6 +1,8 @@
-# Result 0101_003525_creatures-p4_gt4 (part, 00:41 UTC, 3 to come)
+# Result 0101_003525_creatures-p4_gt4 (part, 00:42 UTC, 3 to come)
 - branch: claude/prod-creatures-tells-p4; run on 8a0a1a52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
+
+**test_lord_strokes on 8a0a1a52: 37 green, 3 red, and no SCRIPT ERROR at all (1,880 on 446bd15e): the clash of names is cured.** The three reds are the same as before, with the same numbers, all LS2 with "higher false": prism_drake (0.60, 0.59), rot_hulk (0.61, 0.57), draugr (0.52, 0.65): the two blows differ in outline, but the one to be parried does not stand higher. All lines asked for are below.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
