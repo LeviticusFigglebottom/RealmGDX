@@ -1,7 +1,9 @@
 # RES 0101_022201_t-player2-lives-p4_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 03:19 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 03:20 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **7 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+
+**test_life_skills SK10 is the forecourt again, not the save:** every saved value comes back as it was; red is only "moved", the next morning's shift. To get there the test sleeps by E two metres out from the Flagon's door (test_life_skills.gd:316 to 321), where a player's journey offers no bed now, so no morning comes. With REALM_TEST_AS_BEFORE=1 it is green. Of my lists the same place to mend: test_n_time_e2e `to_flagon`, test_life_skills SK10; **by a search, not run: test_n_battle_rest_e2e.gd:93, test_sk_grit.gd:233, test_enlist_journey.gd:200, test_n_weave_e2e.gd:398 and test_n_rv_words_e2e.gd:336 stand there too** (the last two are green on your commits all the same).
 
 ## Red
 - `test_life_skills` rc 1, 209 s, 0 SCRIPT ERROR, peak 5168 MB, 1 beside at start
@@ -16,3 +18,4 @@
 | test_life_skills -- REALM_TEST_AS_BEFORE=1 | eb1142ca4 | pass | 173 | 5.1 | yes |
 | test_fix_crime | eb1142ca4 | pass | 269 | 5.0 | yes |
 | test_fix_forge | eb1142ca4 | pass | 143 | 5.0 | 0 |
+| test_fix_lessons | eb1142ca4 | pass | 205 | 5.2 | 0 |

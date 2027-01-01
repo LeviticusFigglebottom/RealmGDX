@@ -1,5 +1,5 @@
-# RES 0101_013204_t-player-nights-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 03:19 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
+# RES 0101_013204_t-player-nights-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 03:20 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -9,6 +9,7 @@
 **test_n_time_e2e on eb1142ca4: the same seven rows** (TM03 to TM07, TM11, TM12). The cure for the bed at the bar's end does not reach it, because this suite never goes in: `to_flagon` stops two steps out from the door. Killed runs (-9) among the rows below are mine: three games at once, a wrong reckoning, since mended.
 
 **02:45 UTC: on eb1142ca4 test_n_rv_words_e2e is green with the player's own beginning,** and test_n_waking_e2e is green with the old one (3260f0880); its run on eb1142ca4 comes.
+test_n_waking_e2e on eb1142ca4 was not begun: superseded by T's fifth round (7250ded84).
 
 ## Red
 - `test_n_rv_words_e2e` rc 1, 273 s, 0 SCRIPT ERROR, peak 5139 MB, 1 beside at start
