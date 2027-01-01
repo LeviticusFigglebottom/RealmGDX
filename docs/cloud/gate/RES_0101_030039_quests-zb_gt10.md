@@ -1,6 +1,6 @@
-# Result 0101_030039_quests-zb_gt10 (part, 3 to come, by GT10)
+# Result 0101_030039_quests-zb_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-quests-p4 @ 6c633770; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 1 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **2 suites green, 1 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT10, 03:14 UTC: test_own_past, test_hurt_on_the_way, test_compass_goal, test_talk_scenes.** What is not named here is free.
 
@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|
 | test_hurt_on_the_way | 6c633770 | pass | 173 | 4.7 | 0 |
 | test_compass_goal | 6c633770 | **FAIL** rc=99 | 155 | 4.7 | 1 |
+| test_talk_scenes | 6c633770 | pass | 183 | 6.0 | 0 |
 
 **test_compass_goal** @ 6c633770 (rc=99, 155 s)
 ```
