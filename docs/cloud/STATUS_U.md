@@ -1,12 +1,20 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## 1 January, 01:05 UTC: new U session (this one counts; kept true)
-**Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one. In order: (1) residents run from beasts, (2) one branch for the batch, (3) the rows with `set_task`, (4) `test_siege_own_town` where the town falls.
+## 1 January, 01:34 UTC: new U session (this one counts; kept true)
+**Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one.
 
 | Branch | State | What |
 | --- | --- | --- |
-| `claude/cloud-u-after` | **WIP, joined, nothing run on it yet** | cloud-z-p4 fd4e5e7851 + cloud-u-killing eb2943dc94 (b4e571c250 in it) + cloud-u-standard 6eac9c3018. Two conflicts, both settled by keeping both sides (`road_life_view.gd`, `FORK_DRIFT.md`) |
-| `claude/cloud-u-tasks` | **WIP, joined, nothing run on it yet** | the same + cloud-mq-tasks 4708d2d367, for my rows of `set_task` |
+| `claude/cloud-u-after` 8d12ff0cf0 | **WIP, joined; its 25 suites are asked of the gate** (REQ_0101_010655_u-after), no verdict yet | cloud-z-p4 fd4e5e7851 + cloud-u-killing eb2943dc94 + cloud-u-standard 6eac9c3018; two conflicts, both sides kept (`road_life_view.gd`, `FORK_DRIFT.md`) |
+| `claude/cloud-u-tasks` 9c0e719b15 | **WIP, its own suites green** | the same + cloud-mq-tasks 4708d2d367. The plot against a ruler writes its record (`set_task`: who, why, a realm's matter, the day and hour, what if he does not come, gain, loss); `test_siege_own_town` in a world where the town falls |
+| `claude/cloud-u-fear` | **WIP** | the same as u-after + CREATURES' b13 6e7ac136a0 + WE's `BeastFear`: residents run from a beast (`game/world/killing/beast_alarm.gd`) |
+
+**Run here on Linux, headless, no picture looked at:**
+- `test_plot_join` 29 of 29 on cloud-u-tasks 13e40f2dde; a row with a planted fault came after it and has not run yet.
+- `test_siege_own_town` **18 of 18, FALL for the first time since 25 December**: the finder looked for its world without the player in it, and let realms besiege that were at their land's limit, which sack a town and go. Now he is joined first and only a realm with room has the strong host (shattered_provinces, seed 4; the town falls after 445 hours). `test_siege_own_town_faults` green on it too. No game code changed for this.
+- 12 lints on both trees. Red, not U's: `signal_fit` (`valley_orientation.gd` 1296 and 1304 call `tell_task`, which nobody has; by the code it comes with cloud-z-p4), `theme_lint` on b13 (written to CREATURES).
+
+**Nobody runs from a beast, tried first as the lead asked:** it is so. By day a wolf set down ten metres from people, in a village with 48 out of doors near him: not one of them took notice (row BA1 keeps that as the planted fault).
 
 ## 31 December, 18:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
