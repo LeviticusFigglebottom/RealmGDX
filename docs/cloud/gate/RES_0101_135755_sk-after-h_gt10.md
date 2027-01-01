@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-h_gt10 (part, 5 to come, by GT10)
+# Result 0101_135755_sk-after-h_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 5 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **11 suites green, 5 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 
@@ -22,6 +22,7 @@
 | test_db_bosses_e2e | 070e4a28 | pass | 233 | 6.0 | 0 |
 | test_db_after_reach | 070e4a28 | **FAIL** rc=1 | 409 | 6.7 | 0 |
 | test_ride_to_barrow | 070e4a28 | pass | 267 | 5.7 | 0 |
+| test_land_inn (once more) | 070e4a28 | **FAIL** rc=1 | 383 | 5.8 | 0 |
 
 **test_land_inn** @ 070e4a28 (rc=1, 373 s)
 ```
@@ -55,4 +56,12 @@ sk_magic_bodies: 11 checks, 1 failed
 **test_db_after_reach** @ 070e4a28 (rc=1, 409 s)
 ```
   [FAIL] AR5 :: a resident tells of the change, naming the place -- title=The Unhallowed Gall of Belabrook
+```
+
+**test_land_inn (once more)** @ 070e4a28 (rc=1, 383 s)
+```
+FAIL LI2 killed, and the body lies on the inn's floor  [down false, now on_foot, body at [0.0, -999.0, 0.0], floor 24.56, the boards there nan; said ["Mind that blade!", "What are you doing? Put that away!", "Easy, now! Easy!", "What are you doing? Put that away!", "Easy, now! Easy!", "What are you doing? Put that away!", "Easy, now! Easy!", "Mind that blade!", "Mind that blade!", "Mind that blade!", "Mind that blade!", "What are you doing? Put that away!", "Easy, now! Easy!", "What are you doing? Put that away!"]; last swing { "hit": false, "skill_reach_add_m": 0.12, "reach_m": 1.67, "arc_deg": 140.0, "lunge_m": 0.22065830230713, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "resident:2025901170833206932", "contact_gap_m": -0.08750592917204, "contact_c]
+FAIL LI4 the next evening others sit there, the dead one does not  [14 there]
+LAND INN: 2 FAILED
+SUMMARY 4/6
 ```
