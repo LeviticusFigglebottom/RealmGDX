@@ -1,7 +1,58 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
-## 1 January, 13:13 UTC: every people, every use; the sheds (newest; it wins over everything below)
-**Session of 11:00 UTC, still running.** The lead's letters of 11:00 (sheds) and 11:31 UTC ("the recipe goes first").
+## HANDOFF 1 January 2027, evening of this account (14:28 UTC; newest, it wins over everything below)
+Session of 11:00 UTC, ended on the lead's word. Everything is pushed; nothing of CT runs any more except at the runners.
+
+### 1. Branches
+| Branch, full sha | Base | State | Green on exactly which sha | Needs |
+| --- | --- | --- | --- | --- |
+| `claude/cloud-ct-recipe` **752e1689a77dfa338d5c8df699b96a7d01e2297f** (the recipe, houses by their use, ten peoples by eight uses, ROOMS' field) | `prod-worldgen-five` 19b49d40fc | **NOT READY: waits for number 5**, which is not READY, and for ten suites at GT4 | **On 752e1689a7** (an anvil more than the commit before): `test_house_fill` whole; `test_house_kinds` for forgefolk and clanfolk. **On 04d6c84a03, the commit before:** here the live walks `test_house_use_live`, `test_house_recipe_live`, `test_keepers_live` and `test_own_rooms`; at GT4 21 green, among them `test_house_kinds` whole | rooms number 4 (LIVED_IN) goes in with number 5. No `chronicle/`, no library. Shipped caches of grown houses: bake |
+| `claude/cloud-ct-sheds` **c608a1ef3744e364691dd142654cd424c16466af** (the small buildings of the open country, hen house and winter's wood of every farm) | `cloud-sk-after` 662c16fbd1 | **NOT READY: one suite was never finished** (`test_place_bodies`, below). All else ran | on it: `test_outbuildings` 19/19, every script loads, `test_place_signs`, `test_places_apart`, `test_we_places`, `test_w_bridges`, `test_valley_grounding`, `test_finished_houses`, `test_place_bodies` for the shepherd's hut. One to three commits earlier: CT's and W's bodies, place_sod, one_mark, place_materials, hamlet_sky, valley_ground, bodies_one_a_look | **shipped caches: bake after the join** (`voxel_craft.gd` is in their key). No `chronicle/`, no library |
+| `claude/cloud-ct-governor` 2be2ff4aef | number 5 at 168bc49b15 | waits for number 5, untouched today | see "1 January, 01:25 UTC" below | a join onto number 5 |
+| `claude/cloud-ct-dealers` 9c92bd6bf4 | | in SK's join already | | |
+| `claude/cloud-ct-insides-p4` af12368ae2, `cloud-ct-shells`, `cloud-ct-first-seat` | | nothing to take: the first two are inside the recipe, the third inside the governor | | |
+
+Commit counts in words: the message of ee52c6ec0c says "thirty kinds of the older builders"; the table has 28 new kinds of houses.
+
+### 2. Half done, red, and the very next step
+**Very next step, sheds:** run `test_place_bodies` on c608a1ef37 to its end, alone (over 15 minutes, 4 GB; here it was at 47 bodies of some 88 when I stopped, 0 red rows). Green but for time limits of a slow machine: READY to SK.
+**Very next step, recipe:** read `gate/RES_0101_131312_ct-recipe2-p4_gt4.md`; when WORLDGEN says number 5 READY, merge it, run `test_house_fill` (part=0..3 of=4), `test_house_kinds`, `test_house_recipe` and the three live walks, READY.
+
+| Red row | Where | Cause, whose |
+| --- | --- | --- |
+| `test_town_every_house` EHa2, EHc2: a door gives no card, E is "Trade with ..." or "Ask ... for a bed" | recipe 04d6c84a03, and EHa2 **on number 5 alone too** (GT3, `worldgen-k2-p4`) | whoever keeps the house stands nearer to him than the door, and takes the key. Not the recipe's. Owner open: N (who set the hands before the doors) or INTERFACE (which prompt wins) |
+| the same, EHa4: bakery and cooper unused all day | recipe | comes and goes since 24 December |
+| `test_place_bodies_stand`: BS11, BS9 (the rider's prompt), BS3 "0.7 m short" | sheds, **and the same on the base** for shepherd's hut and wayshrine; for the other kinds only seen on the sheds' branch | not CT's: the rider's key (WE, MOTION). In single runs of ours BS5 was red too, its voxels the same before and after |
+| `test_place_finds` FI2, ruined tower | sheds **and base** | DG's |
+| `test_we_hamlet_sky_journey` HJ3: after F9 in the rain 35 people are out, 5 before | sheds **and base**, the same numbers | N's or WE's |
+| `test_place_bodies` PB2 lighthouse, by 19 ms of 2500 | sheds and base (4.7 s there) | this machine's clock |
+| theme_lint (`heard_mark`, `scale_mark`, `journal_screen`, `player_screens_host`), voice_lint (`en_ui.json` 6029), client_prefs (50 settings, its test says 49) | `cloud-sk-after` 662c16fbd1 itself | INTERFACE, T. `audio_audit` wants scipy, which was not there |
+
+### 3. Orders received and not yet done, in order
+1. **READY of the recipe** as soon as number 5 is (the lead, 11:31 UTC). Done of that letter: join, every people and use, poor and rich, guest rooms with doors, the row that no two houses are alike, ROOMS' field, the table `docs/cloud/ct/PEOPLES.md`.
+2. **Not reached by it, misses of the table:** palace, inn, caravanserai, noble mansion stand round an open court (a plan is asked of ROOMS, `INBOX_ROOMS.md`); tree house and hat house have no free floor; **the hearthfolk's cottages are not touched: there means and use change little.** Guest rooms with doors exist only where an inn has upper floors, today the insula and the clans' tall house.
+3. ROOMS' plans for inns as rows of `rooms` in `house_fill.json`, when they come; ROOMS hands CT peoples and pieces to draw finely.
+4. **The sheds:** READY (above). Left at grade 2, not ordered: the two lean-tos of U's siege lines and border post (one line each, through `CtOutbuildings.instead`).
+5. The governor onto number 5: merge, its list, READY.
+6. Nobody drawn at a shop's or court's own place behind the counter (from this morning); `test_town_towns_journey` TTaA and TTcB go red by chance and want a cure.
+
+### 4. Runs still out
+- `ct-recipe2-p4` (GT4, on 04d6c84a03): to come: settlement_people, doors, tiers, town_variants, small_village, town_sizes, settlement_planner, hamlet_hours, town_towns_journey, n_village_day. In `n_village_day` VD3, VD4, VD7 were red before.
+- `ct-sheds`: taken by nobody. Of its list only `test_place_bodies` and `test_place_bodies_walk` have no verdict of ours.
+- `0101_040419_ct-recipe` and `0101_121243_ct-recipe-p4` are void.
+
+### 5. Never run, never seen, not proved
+- **No picture from a real window of anything of today.** Software pictures (NOT GPU-verified) on the branches: `docs/cloud/ct/outbuildings/`, `docs/cloud/ct/recipe/`. **Please look at:** country seed 5, `shepherd_hut` (312, 696), from behind; a farm yard's hen house; an imperial inn's top floor.
+- `test_place_bodies_walk` has no verdict; the older builders' new rooms were grown and measured, not walked by keys but for the use and keeper walks.
+- `PoiWorked` was changed for every place of the country (a post or board on end is one piece, no more a stack of bricks): seen in pictures of four kinds.
+- The ledge I made and took back: a level floor under the whole shepherd's place hid all its footings on a slope and barred his way in. Now 40 of 100 are hidden.
+
+**Questions open to the lead:** who settles the key between a keeper and his door (EHa2)? Do the hearthfolk's cottages come under the recipe's table, or stay ROOMS'?
+
+**Traps:** two Godot games at once on 15 GB, no more (today four ended in kills, rc 137 is no verdict). A suite's last line "FAILS 0" is no red. Picture tools: set `RenderingServer.render_loop_enabled = false` and use `force_draw`.
+
+## 1 January, 13:13 UTC: every people, every use; the sheds (the handoff above wins over it)
+**Session of 11:00 UTC, ended.** The lead's letters of 11:00 (sheds) and 11:31 UTC ("the recipe goes first").
 
 | Part | Branch | State |
 | --- | --- | --- |
