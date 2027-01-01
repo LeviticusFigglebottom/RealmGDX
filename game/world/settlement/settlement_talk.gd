@@ -246,7 +246,7 @@ func _acquaint(npc: int) -> void:
 		st.call(&"set_rel", npc, _player_person(), 700, 200, E.B_SPOUSE)
 	# By name only those who asked it over a drink, a lesson or a bed; to everybody else he is the wayfarer.
 	var hero := PlayerWords.hero_name(player_slot).get_slice(" ", 0)
-	var named := hero != "" and not PlayerWords.is_internal(hero) and TownMemory.of(sess as Object).has_name(player_slot, _here_sid(), a.name)
+	var named := hero != "" and not PlayerWords.is_internal(hero) and (TownMemory.of(sess as Object).has_name(player_slot, _here_sid(), a.name) or not KnownHere.of(st, _player_person()).is_empty())
 	(st.get(&"names") as Dictionary)[_player_person()].merge({"name": hero if named else WAYFARER, "first": hero if named else WAYFARER}, true)
 	var mem: DialogueMemory = svc.call(&"memory", _player_person())
 	var at := TownMemory.of(sess as Object).knows(player_slot, _here_sid(), a.name)

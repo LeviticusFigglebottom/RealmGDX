@@ -14,6 +14,7 @@ const LC := preload("res://tests/life/life_country.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const Facts := preload("res://world/ownlife/own_life_facts.gd")
+const QuestGoal := preload("res://quests/quest_goal.gd")
 var c: RefCounted
 
 
@@ -71,7 +72,7 @@ func _run() -> void:
 	var tl: TownLife = c.tl()
 	for _i in 80:                              # his town has to stand before he can wake in it
 		await c.seconds(0.25)
-		if not ValleyOwnLife.record(c.v).is_empty() and not TownOwn.start_shop(tl, c.v).is_empty():
+		if not ValleyOwnLife.record(c.v).is_empty() and not TownOwn.start_shop(tl, c.v).is_empty() and int(c.v.session.active_settlement_id) == sid:
 			break
 	await c.seconds(2.0)
 	var rec := ValleyOwnLife.record(c.v)
@@ -94,9 +95,12 @@ func _run() -> void:
 			if talk().is_open():
 				break
 			await c.D.frames(1)
+		print("    BEFORE E: open %s, rides %s, mount %s, E %s" % [talk().is_open(), c.v.player_actor.is_riding(), str(ValleyMounts.of(c.v).horse_state(0)).left(200), str(c.v.interact_target()).left(120)])
 		if not talk().is_open():
 			await c.D.press(&"interact")
 		await c.seconds(0.6)
+		print("    WHY open %s, figure %s at %s, he %s, hero %s, sees %s, keys %s, E %s, modal %s, due %s, fight %s, down %s, rides %s, placed %s" % [talk().is_open(), fig.visible, str(at), str(c.v.player_actor.global_position), str(talk().first_hero()), str(talk().first_sees(at)), str(talk().scenes().first_keys(0)), str(c.v.interact_target()).left(160), c.v._is_any_modal_open(),
+			str(ValleyOwnLife.of(c.v).talk_fact(0, &"due", "")), ValleyKeyGate.fight_on(c.v), c.v.player_actor.is_down(), c.v.player_actor.is_riding(), str(talk().scenes().placed(0, "own_life_caller")).left(160)])
 		turns.append(words())
 		for go: String in ["on", "wait"]:
 			await press_row(go)

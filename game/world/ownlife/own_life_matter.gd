@@ -29,7 +29,7 @@ static func open_to(lv: Node, slot: int) -> Array:
 	# His own people tell it, so in the words they have for it among themselves (`hint`), not in the notice's for strangers.
 	return [{"quest_id": HamletBook.QUEST + String(run["hid"]), "source": "own_town", "title": HamletBook.fill(run, String((HamletBook.def(run)["notice"] as Dictionary)["title"])),
 		"offer": HamletBook.hint(run), "objective": HamletBook.objective(run), "days_remaining": 0, "settlement_id": String(run["sid"]).to_int(), "settlement_name": run["v"]["village"],
-		"local": true, "accepted": HamletBook.open(run)}]
+		"local": true, "accepted": String(run["state"]) == "asked"}]
 
 
 static func pick(lv: Node, slot: int, fits: Dictionary, duty_words := "", never: Array = [], caller := "") -> Dictionary:
@@ -61,7 +61,8 @@ static func _not_for(s: ValleySession, slot: int, id: String, never: Array, call
 
 ## What the notice says, told by somebody: first what it is about (`matter`), where the paper itself speaks of it as "it".
 static func offer_of(n: Dictionary) -> String:
-	return ("%s %s" % [String(n.get("matter", "")), String(n["offer"])]).strip_edges()
+	var what := String(n.get("matter", "")).strip_edges()
+	return String(n["offer"]) if what == "" or String(n["offer"]).contains(what) else "%s %s" % [what, n["offer"]]
 
 
 ## The day's work of one who serves, still to be asked for: {} for everybody else, and once it is done or in hand.
