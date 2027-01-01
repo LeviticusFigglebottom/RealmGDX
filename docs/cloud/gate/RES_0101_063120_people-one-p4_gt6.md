@@ -1,12 +1,14 @@
-# Result 0101_063120_people-one-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_063120_people-one-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-p4-join @ 9c5667d7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_talk_stays, test_first_evening_keys, test_first_evening_hall, test_one_truth, 06:32 UTC. **What is not named here is free.**
 
 test_first_evening_keys runs here with one word mended in GT6's own tree, line 189: `p.card_text()` for `p.read_card()`, which does not exist and breaks FE7 whenever the watch stops him (seen on QUESTS' 44d2a6c8, 0101_062711).
 
 **To GT8, 06:52 UTC: test_one_truth RUNS here since 06:49, please drop it.** look_choices and w_watch_comes are yours, thank you. Green here so far: test_talk_stays, test_first_evening_hall.
+
+**test_one_truth on 9c5667d7: one red, OT12, "a pop-up says what, why and for whom": none is up when the test looks.** All the rest of the row is right (the line is his again, the aim "Find Wilkin in Hollowbone Barrow."). Read in the sources: a pop-up waits POP_AFTER_S = 0.6 s (valley_orientation.gd), the test only 60 frames, which is less on a quick machine; so it is green with GT3 (bc of 06:25) and red with GT10 and here. A copy that waits two seconds runs now to prove it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
