@@ -1,4 +1,4 @@
-# Result 0101_054401_motion-cloak13-p4_gt8 (part, 1 to come, 06:13 UTC, by GT8)
+# Result 0101_054401_motion-cloak13-p4_gt8 (FINAL, 06:14 UTC, by GT8)
 - branch: claude/prod-motion-board-p4@7d94d2f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_cloak_falls | **FAIL** | 1 | 56 | 0 | 0 |
 | test_cloak_statures | PASS | 0 | 84 | 0 | 0 |
 | test_cloak_under_board | **FAIL** | 1 | 219 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 141 | 0 | 0 |
 
 **test_cloak_falls** (rc=1, 56 s)
 ```
@@ -275,6 +276,10 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm
   [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
 CLOAK_UNDER_BOARD_SUMMARY: passed=51 failed=13
+```
+
+**test_every_script_loads** (rc=0, 141 s)
+```
 ```
 
 **Taken by GT8, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
