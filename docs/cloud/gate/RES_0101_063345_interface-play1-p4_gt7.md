@@ -1,7 +1,7 @@
-# RES 0101_063345_interface-play1-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 08:04 UTC. claude/prod-interface-p4 3d5374487. **Taken by GT7, 06:40 UTC: test_stall_window, test_trade_window, test_map_stall, test_w_haggle_live, test_life_wanted, test_valley_matters, test_every_script_loads.** What is not named here is not mine.
+# RES 0101_063345_interface-play1-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 08:05 UTC. claude/prod-interface-p4 3d5374487. **Taken by GT7, 06:40 UTC: test_stall_window, test_trade_window, test_map_stall, test_w_haggle_live, test_life_wanted, test_valley_matters, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 4 red.** SCRIPT ERROR lines: 2817. Orphan or leak lines: 0 suites.
+- **1 green, 5 red.** SCRIPT ERROR lines: 2889. Orphan or leak lines: 0 suites.
 
 **test_stall_window on 3d5374487: SW11 red,** the last line of the list, framed, reaches below it (277 + 82 over 146 + 209); then a SCRIPT ERROR, `_their_rows` asked of a freed window, and the test stood still; I ended it. On b5a531f56 (stall7) it was green whole.
 **test_map_stall, test_w_haggle_live (3d5374487): a test helper's fault, not the game's:** tests/life/stall_hand.gd:11 names the type `StallTrade`, which no file declares (items/stall_trade.gd has no class_name); it wants `const StallTrade := preload("res://items/stall_trade.gd")`; everything that depends on them fails to compile (2753 and 51 SCRIPT ERRORs).
@@ -113,6 +113,47 @@ test_valley_matters is red by the same helper. **The lane has mended it on its n
     - FAIL VM16 one messenger at a time: while the war's man is about, nobody of the town runs up -- [{ "phase": "", "hearing": false, "spot": [(-10.0, -26.0), (-8.8, -26.0)], "event": false, "runner": "", "called": false, "why": "" }, "coming", {  }]
     - FAIL VM16b planted: without the rule he sets out beside the war's man -- { "phase": "", "hearing": false, "spot": [(-10.0, -26.0), (-8.8, -26.0)], "event": false, "runner": "", "called": false, "why": "" }
     - FAIL VM8 somebody finds him with the outcome -- ["", "", ""]
+- `test_life_wanted` rc -15, 1027 s, 72 SCRIPT ERROR, peak 4858 MB, 1 beside at start
+    - SCRIPT ERROR: Parse Error: Could not find type "StallTrade" in the current scope.
+    - SCRIPT ERROR: Parse Error: Could not find type "StallTrade" in the current scope.
+    - SCRIPT ERROR: Parse Error: Cannot infer the type of "shop" variable because the value doesn't have a set type.
+    - SCRIPT ERROR: Parse Error: Cannot infer the type of "o" variable because the value doesn't have a set type.
+    - SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    - SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    - SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
+    - SCRIPT ERROR: Invalid call. Nonexistent function 'shut' in base 'GDScript'.
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
