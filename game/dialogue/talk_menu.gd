@@ -412,6 +412,12 @@ const CARD_BACK := "card:back"
 
 # ------------------------------------------------------------------ what is said as the talk opens
 
+const FRESH := "fresh"            # what has just come over the place or over him (a house on fire, the ruler dead, he himself pulled out of the pond): before anything they want
+const VOICE := "voice"            # what this one says of his own accord (SettlementVoice): made for him, so it goes before the talk everybody has (town)
+const IDLE_RANK := 30             # from here on it is only talk, and whoever comes back the same day is greeted before it all the same
+static var planted_stale := false  # planted fault: fresh news sinks among the idle talk again
+
+
 ## A greeting, and the most pressing thing beside it. What is left waits (kept), unless it is made anew every time.
 func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	var sf: Dictionary = doc()["said_first"]
@@ -425,15 +431,19 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	var kid := _is_kid(ctx)
 	for l: Dictionary in lines:
 		var k := String(l.get("kind", ""))
-		if kid and (sf["not_a_childs"] as Array).has(k):
+		if kid and (sf["not_a_childs"] as Array).has(k) and not bool(l.get("kid", false)):      # (kid: a line made in a child's words)
 			continue
 		if (sf["greets"] as Array).has(k):
 			greets.append(l)
 			continue
+		if bool(l.get("fresh", false)) and not planted_stale:
+			k = FRESH
+		elif bool(l.get("voice", false)) and not planted_stale:
+			k = VOICE
 		var h := str(String(l["text"]).hash())
 		if int(said.get(h, -1)) == day and int(rank.get(k, 50)) > 20:                       # he has heard it from them today
 			continue
-		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and k != "place" and k != "town":
+		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)
 			continue
 		pieces.append({"kind": k, "lines": [l], "day": day, "rank": int(rank.get(k, 50))})
@@ -456,9 +466,10 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			return {"kind": p["kind"], "day": p["day"], "rank": p["rank"], "lines": (p["lines"] as Array).map(func(l: Dictionary) -> Dictionary:
 				return {"text": String(l["text"]), "kind": String(l["kind"]), "feel": String(l.get("feel", ""))})})
 	var again := int(said.get(GREETED, -1)) == day
-	if one.is_empty() or not again:
+	var idle := one.is_empty() or (int(pieces[0]["rank"]) >= IDLE_RANK and not planted_stale)
+	if idle or not again:
 		greets = _greeting(ctx, greets, again)
-	if again and one.is_empty():
+	if again and idle:
 		pass
 	elif again or (not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
 		greets = greets.filter(func(l: Dictionary) -> bool: return bool(l.get("by_name", false)) and not again)

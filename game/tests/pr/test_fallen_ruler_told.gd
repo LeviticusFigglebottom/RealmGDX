@@ -76,13 +76,19 @@ var _last: Dictionary = {}
 
 ## The choice of that id, by its button in the panel.
 func _ask(id: String) -> bool:
-	var i := (_last.get("menu", []) as Array).find_custom(func(m: Dictionary) -> bool: return String(m.id) == id)
+	if not _on_page(id) and _on_page("menu:questions"):          # what is only asked stands on the second page (the talk's menu of 31 Dec)
+		await _ask("menu:questions")
+	var i := (ValleyTalk.of(v).last_response.get("page", []) as Array).find_custom(func(m: Dictionary) -> bool: return String(m.id) == id)
 	var btns: Array[Button] = ValleyTalk.of(v).panel.choice_buttons()
 	if i < 0 or i >= btns.size():
 		return false
 	btns[i].pressed.emit()
 	await d.frames(4)
 	return true
+
+
+func _on_page(id: String) -> bool:
+	return (ValleyTalk.of(v).last_response.get("page", []) as Array).any(func(m: Dictionary) -> bool: return String(m.id) == id)
 
 
 func _names(lines: Array, who: String) -> bool:
@@ -153,8 +159,10 @@ func _go() -> void:
 			if _names(news, who):
 				asked = key
 				print("asked, %s: %s" % [a.speaker, " / ".join(news)])
-				var again := _said() if await _ask("topic:rumours") else ["(no such choice)"]
-				u.check(not again.is_empty() and not _names(again, who) and again != ["(no such choice)"], "FR04 not told twice", again)
+				var more: bool = await _ask("topic:rumours")
+				var again := _said() if more else []
+				var talk := ValleyTalk.of(v)             # (whoever has no more news is not asked for any: the question goes)
+				u.check((not again.is_empty() and not _names(again, who)) if more else not (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking), "FR04 not told twice", [more, again])
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])
 	u.check(asked != "", "FR03 asked for news, a person tells it by name", met)

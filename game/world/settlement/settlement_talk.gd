@@ -313,10 +313,12 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
 	if opening and ag != null:
 		var own := TownSavedFor.speaks(host, talking_key)      # cloud W: once, in the place of their small word
+		var book: Dictionary = _today(ag, b)["said"]
+		var of_matter := int(book.get("matter", 0))
 		if own == "":
 			own = _voice(ag, b)
 		if own != "":
-			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur})
+			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur, "fresh": int(book.get("matter", 0)) > of_matter, "voice": true, "kid": child})
 			resp["lines"] = lines
 			return resp
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)

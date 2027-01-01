@@ -62,6 +62,7 @@ func _run() -> void:
 			var said := {}
 			var greets := {}
 			var see := 0
+			var weighty := 0
 			if day == 0:
 				at_door.append(await _at_door(rec, tw))
 			if day == 0 and customer.is_empty():
@@ -96,6 +97,11 @@ func _run() -> void:
 					if a.age == "child" and String(l.get("kind", "")) in ["town", "news"]:
 						grown.append(text)
 				talk.close()
+				var lines: Array = r.get("lines", [])
+				if own == "" and lines.any(func(l: Dictionary) -> bool: return not String(l.get("kind", "")) in ["greet", "remember", "town", "place"]):
+					weighty += 1                     # (one thing at a time: news, a matter or a need of theirs is said alone; the talk's menu of 31 Dec)
+					print("  %s | day %d | %s says what weighs more: %s" % [rec["name"], day, a.name, str(lines.map(func(l: Dictionary) -> String: return "[%s] %s" % [l.get("kind", ""), l.get("text", "")])).left(260)])
+					continue
 				if own == "" or said.has(own) or String(before.get(a.key, "")) == own:
 					twice.append("%s day %d: %s: %s" % [rec["name"], day, a.name, own])
 				said[own] = true
@@ -103,6 +109,8 @@ func _run() -> void:
 				see += int(_names_somewhere(own, String(rec["name"]), talk, tw))
 				print("  %s | day %d | %s (%s, %s): %s" % [rec["name"], day, a.name, a.age, a.r["role"], own])
 			n_place = maxi(n_place, n)
+			if weighty * 4 > n:
+				twice.append("%s day %d: %d of %d have no word of their own" % [rec["name"], day, weighty, n])
 			if see * 3 < n:
 				few.append("%s day %d: %d of %d" % [rec["name"], day, see, n])
 		places += int(n_place >= 8)

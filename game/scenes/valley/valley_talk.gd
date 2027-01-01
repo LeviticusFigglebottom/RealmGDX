@@ -291,7 +291,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		var wet := "" if (out.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed") else ValleyWater.heard_line(host, player_slot, _resident_key(npc),
 			String(((_store().get(&"extra") as Dictionary).get(npc, {}) as Dictionary).get("age_band", "adult")) == "child")
 		if wet != "":
-			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place"})
+			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place", "fresh": true, "kid": true})
 		_offer.erase(npc)
 		_ask.erase(npc)
 		_regard_opening(out, npc)

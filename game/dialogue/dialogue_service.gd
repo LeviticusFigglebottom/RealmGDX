@@ -247,12 +247,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		(lines[-1] as Dictionary)["by_name"] = true          # ValleyTalk's greeting by rank leaves this one be
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
-	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
+	var child := String(c.speaker.age_band) == "child"            # (who rules and what the harvest does to prices is their elders' talk)
+	var world_first := first_meeting and not hostile and not child and not (c.get("world", {}) as Dictionary).is_empty() \
 		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
 		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
 	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
 	# The first person he ever talks to here says what marks this world instead.
-	var fate := {} if hostile or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
+	var fate := {} if hostile or child or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
 	if not fate.is_empty():
 		world_first = false
 		_tell_fate(player_id, npc, c, fate, lines, "town")
@@ -262,7 +263,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			(lines[-1] as Dictionary)["to_known"] = _world_word(c, npc, player_id, true)
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
-		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
+		if first_meeting and not hostile and not child and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
 			tl = {"text": _world_word(c, npc, player_id, home != ""), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
@@ -755,6 +756,7 @@ func _tell_fate(player_id: int, npc: int, c: Dictionary, f: Dictionary, lines: A
 	_line(lines, npc, _say(cc, "fate.%s" % String(f.line), _seed(npc, "fate", int(f.event)), player_id, {"quirk_tics": false, "address": false}), kind, String(FEEL_OF_FATE.get(String(f.what), "")))
 	if lines.size() > n:
 		lines[n]["fate"] = int(f.event)
+		lines[n]["fresh"] = true
 	memory(player_id).mark_told(npc, -int(f.event))
 
 

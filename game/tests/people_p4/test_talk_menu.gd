@@ -346,10 +346,34 @@ func _town() -> void:
 	await _strangers(talk, folk)
 	await _of_the_town(talk, folk)
 	_what_is_wrong(talk)
+	_fresh(talk, dl)
 	_one_teacher(talk)
 	await _work(talk, dl)
 	_saved(talk)
 	_planted(talk, dl)
+
+
+## MU21. A house on fire, a ruler dead, he himself out of the pond: said before anything they want; and idle talk does not cost him the greeting.
+func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
+	var npc := dl.person_by_key("orin_forge")
+	var got: Array = []
+	for stale: bool in [false, true]:
+		TalkMenu.planted_stale = stale
+		talk.menus().from_dict(0, {})
+		talk.talking_key = ""
+		talk.talk_to(npc)
+		talk.close()                       # (greeted today)
+		talk.talking = npc
+		var ctx := talk.menu_ctx()
+		var long := "They say " + "a word and ".repeat(12) + "no more."
+		var of := func(lines: Array) -> Array: return talk.menus()._first_words(ctx, lines).map(func(l: Dictionary) -> String: return String(l["kind"]) + ("!" if bool(l.get("fresh", false)) else ""))
+		got.append([of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "The mill is on fire.", "kind": "place", "fresh": true}]),
+			of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": long, "kind": "news"}])])
+	TalkMenu.planted_stale = false
+	talk.talking = 0
+	talk.menus().from_dict(0, {})
+	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
+	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"], "planted: fresh news sinks", got[1])
 
 
 ## MU16. The names are gathered here from what stood on the panel, not from the menu's own book.

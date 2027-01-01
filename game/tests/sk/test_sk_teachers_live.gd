@@ -120,6 +120,12 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 			var row := ""
 			if talk.is_open() and talk._resident_key(talk.talking) == key:
 				out["met"] = true
+				for turn: String in [TalkMenu.QUESTIONS, TalkMenu.GROUP + "lessons"]:      # lessons stand behind the questions (the talk's menu of 31 Dec)
+					for btn: Button in talk.panel.choice_buttons():
+						if String(btn.get_meta(&"choice_id", "")) == turn:
+							btn.pressed.emit()
+							break
+					await J.frames(self, 3)
 				for btn: Button in talk.panel.choice_buttons():
 					if String(btn.get_meta(&"choice_id", "")) == ValleyTeachers.ASK + skill:
 						row = btn.text
