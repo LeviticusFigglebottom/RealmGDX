@@ -207,7 +207,7 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 					off += (d.normalized() if d.length() > 0.01 else inward.orthogonal()) * gap
 		off = off.limit_length(maxf(pace, 1.5 * dt))
 		if room > 0.0:                                     # the wall first: no step of its ring leads its hind end into it, and who turns about gives way as fast as it turns
-			off += _tail_off(space, f, on_to + off, y).limit_length(on_to.distance_to(a) + 5.0 * dt)
+			off += _tail_off(space, f, on_to + off, was.y).limit_length(on_to.distance_to(a) + 5.0 * dt)
 		if off.length() > 0.001:
 			on_to = walled(space, on_to, on_to + off, y)
 		(_inside.get_or_add(t["c"], {}) as Dictionary)[id] = [now, on_to]
@@ -217,7 +217,7 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 ## How far a beast at `p` has to step off, so that its hind end is in no wall, chest or stair behind it.
 static func _tail_off(space: PhysicsDirectSpaceState3D, f: Dictionary, p: Vector2, y: float) -> Vector2:
 	var back := -Vector2(sin(float(f["yaw"])), cos(float(f["yaw"]))) * (LONG_M + 0.2)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.7, p.y), Vector3(p.x + back.x, y + 0.7, p.y + back.y), HitSweeper.WORLD_LAYER))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.75, p.y), Vector3(p.x + back.x, y + 0.75, p.y + back.y), HitSweeper.WORLD_LAYER))
 	if hit.is_empty():
 		return Vector2.ZERO
 	var n := Vector2(hit["normal"].x, hit["normal"].z).normalized()
@@ -225,13 +225,17 @@ static func _tail_off(space: PhysicsDirectSpaceState3D, f: Dictionary, p: Vector
 	return n * maxf(0.0, -deep.dot(n))
 
 
-## The way a beast at `p` faces after this step: it turns as far as its hind end has room, and steps off the wall first (_tail_off).
-static func turned(space: PhysicsDirectSpaceState3D, p: Vector3, from: float, to: float) -> float:
-	var at := Vector2(p.x, p.z)
-	for yaw: float in [to, lerp_angle(from, to, 0.5)]:
-		if _ray(space, at, at - Vector2(sin(yaw), cos(yaw)) * LONG_M, p.y + 0.75):
-			return yaw
-	return from
+static func _tail_free(space: PhysicsDirectSpaceState3D, p: Vector2, yaw: float, y: float) -> bool:
+	return _ray(space, p, p - Vector2(sin(yaw), cos(yaw)) * LONG_M, y + 0.75)
+
+
+## [where, which way] a beast stands after this step from `was`, `from` to `p`, `to`: it goes and turns only as far as its hind end has room
+## (a pillar that stands out of the wall is no sooner seen than it would be in it). _tail_off makes that room, step by step.
+static func stands(space: PhysicsDirectSpaceState3D, was: Vector3, p: Vector3, from: float, to: float) -> Array:
+	for k: Array in [[p, to], [p, lerp_angle(from, to, 0.5)], [p, from], [was, to], [was, from]]:
+		if _tail_free(space, Vector2(k[0].x, k[0].z), k[1], k[0].y):
+			return k
+	return [p, to]
 
 
 ## Where the others stand who are in the house at `c`.

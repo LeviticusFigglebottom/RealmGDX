@@ -177,9 +177,15 @@ func _seen(who: Array) -> int:
 	var n := 0
 	for f: Dictionary in who:
 		if f.has("at_mouth"):
-			n += int(sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, (f["pos"] as Vector3) + Vector3(0, 0.6, 0), HitSweeper.WORLD_LAYER)).is_empty())
+			var it := int(sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, (f["pos"] as Vector3) + Vector3(0, 0.6, 0), HitSweeper.WORLD_LAYER)).is_empty())
+			if it > 0 and n + it < 2 and DoorWay.draws_back and lv.combat_encounters.sim_time - _told_at > 0.4:
+				_told_at = lv.combat_encounters.sim_time
+				print("      in his sight: %s %s %s, %s, before the door %s, he %s" % [f["id"], f["state"], f["at_mouth"], f["pos"], f["through"]["before"], a.global_position])
+			n += it
 	return n
 
+
+var _told_at := -INF
 
 ## The pack before the full room: what the one without room does, and what it does when he shoots at it.
 func _mouth(pack: Array, at: Vector3) -> void:

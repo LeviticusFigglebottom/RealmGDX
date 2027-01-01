@@ -3660,8 +3660,10 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	pos = _feet_on(w, w["pos"], pos, dt)
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
-	if in_by != Vector3.INF and WalkRound.of(w, false).through != Vector2.INF and String(w["state"]) != "active":
-		w["yaw"] = DoorWay.turned(_world.get_world_3d().direct_space_state, pos, yaw_was, float(w["yaw"]))
+	if in_by != Vector3.INF and WalkRound.of(w, false).through != Vector2.INF:
+		var it := DoorWay.stands(_world.get_world_3d().direct_space_state, w["pos"], pos, yaw_was, float(w["yaw"]))
+		pos = it[0]
+		w["yaw"] = it[1]
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
 	if frame == "stand" and move_spd > 0.3:
