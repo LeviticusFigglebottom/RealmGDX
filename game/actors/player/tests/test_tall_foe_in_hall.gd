@@ -104,6 +104,8 @@ func _run() -> void:
 		var run := 0
 		var longest := 0
 		var what := ""
+		var began := -1
+		var had := ""
 		var most := 0.0
 		var where := ""
 		for i in 1500:
@@ -120,6 +122,17 @@ func _run() -> void:
 			var out := _outside(pc, 2.5)
 			run = run + 1 if not out.is_empty() else 0
 			bad += int(not out.is_empty())
+			if view and i % 2 == 0 and (i > 729 and i < 790 or i > 262 and i < 276 or i > 1412 and i < 1424):
+				var l := pc.cam.global_position - at
+				print("  [FAIL] TK %d he %.2f/%.2f foe %.2f/%.2f lens %.2f/%.2f/%.2f yaw %.0f pitch %.2f arm %.2f raw %.2f goal %.2f sh %.2f sf %.2f ls %.0f ltd %.2f piv %.2f own %.1f fade %.1f fov %.0f headat %.2f %s %s" % [i, here.x - at.x, here.z - at.z, foe.x - at.x, foe.z - at.z, l.x, l.y, l.z, rad_to_deg(pc.cam_yaw), pc.cam.global_rotation.x,
+					pc.cam_hit_distance, pc.tp_target_distance, pc._tp_dist_goal_cur, pc._tp_shoulder_cur, pc._wall_sf, pc._lock_side, pc._lock_tight_dist, pc._tp_pivot_pos.y - at.y, pc.own_view_t, pc.actor.rig.fade, pc.cam.fov, pc._own_d, pc.tp_profile, ",".join(out.keys())])
+			if not out.is_empty():
+				had += "%s%s" % [" " if had != "" else "", ",".join(out.keys())]
+				began = i if began < 0 else began
+			elif began >= 0:
+				print("  [FAIL] TFS %s :: tick %d to %d; %s; he at %s, the foe %.1f m off, arm %.2f, tight %s, fade %.2f" % [name, began, i - 1, had.left(260), (here - at).snappedf(0.1), (foe - here).length(), pc.cam_hit_distance, pc.lock_tight, pc.actor.rig.fade])
+				began = -1
+				had = ""
 			if run > longest:
 				longest = run
 				what = str(out)
