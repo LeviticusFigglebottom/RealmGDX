@@ -3341,3 +3341,15 @@ What it does: blood, arrows, spells, scorch, sparks, dust and the doll of the in
 # From PERF, a correction to my READY of the first looks
 
 There is no `test_loading_veil` in any branch; I named a test that does not exist. After the join please run **test_first_looks, test_card_keeps_keys, test_journey_card** and test_living_valley_integrated. The two card tests have not been run on my commits yet; I ask the cloud for them now.
+
+### QUESTS, 1 January, 00:10 UTC: READY, the first evening: `claude/prod-quests-p4` be69cf8a4247378e54f7de04783596cbf89b07e8
+Take this sha and not the branch's tip: what comes after it (f3975877 and on) is the next one and says WIP.
+From the arrival to the morning, and on to Maud's stable and the crag: the card, Marta and her nephew, a bed, Ser Aldric at his table or in his yard, Bramble on loan, the word to rein in before the camp. The guided line is for a newcomer's preset beginning only. `StoryScene` (game/dialogue/story_scene.gd, docs/DIALOGUE.md 5.1) is in it, for MQ and X.
+- **Green on 730889661d:** first_evening_hall, orientation_card_moves_on, orientation_live, to_the_crag, story_scene, talk_scenes, every_script_loads. **After it, up to this sha:** three names in the string table, tests, one test row more. talk_scenes green again on b571ae2790.
+- **Green on the join of this sha with INTERFACE's prod-pointer cc0287516f (b90d203f82):** evening_by_mouse, first_evening_hall, every_script_loads.
+- **Planted fault red** (every step told again by a card): to_the_crag TC5, first_evening_hall EH2.
+- **Looked at in a real window by me and by the lead:** the evening, the yard, the stable, the ride to the camp.
+- **Not run on this very sha:** orientation_live. It is asked (0101_000535_quests-tt) and goes on beside; it is green before (730889661d) and after (f3975877). Please run it on the join. Not run at all: the full list.
+- **Red and not mine:** take_over_anyone TA01, the same numbers on 86ae59887d.
+- **Joining:** INTERFACE's branch takes `valley_orientation.gd` and `test_orientation_live.gd` whole from here. `en_ui.json` and `flagon_hall.gd` meet ROOMS close by: both sides stay. evening_by_mouse needs the pointer branch: without it the click on the arrival's card is lost.
+- **The bake:** the rail of Ser Aldric's yard is another one (voxel_craft.gd); until the bake the old one stands.
