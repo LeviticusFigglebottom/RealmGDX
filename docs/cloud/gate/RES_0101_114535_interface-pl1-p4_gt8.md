@@ -1,9 +1,15 @@
-# Result 0101_114535_interface-pl1-p4_gt8 (part, 2 to come, 11:51 UTC, by GT8)
+# Result 0101_114535_interface-pl1-p4_gt8 (part, 1 to come, 11:52 UTC, by GT8)
 - branch: claude/prod-interface-p4@dbca9ed3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_awareness_eye | PASS | 0 | 156 | 0 | 0 |
 | test_one_mark | PASS | 0 | 53 | 0 | 0 |
+
+**test_awareness_eye** (rc=0, 156 s)
+```
+AWARENESS EYE: 17 passed, 0 failed
+```
 
 **test_one_mark** (rc=0, 53 s)
 ```
