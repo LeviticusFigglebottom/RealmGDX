@@ -87,3 +87,5 @@ SUMMARY: 35/35 PASS, 0 FAIL
 - KH11, KH9 and KH9's plant: the test listens where nothing is said any more, the same three rows as on cce2f211 (GT7 read it, RES_1231_232129_interface-notices2-p4_gt7: a cry goes to `hud.say_over` and no more into `_cries`). Until they are mended nothing proves here that the dead do not call.
 - KH3 "she is at her habit when the blow falls" in one of its rounds ([{ }]: Marta had no habit when the blow came), its plant, and KH6's plant: not red at GT7. The two plants lean on a state the round did not reach, and in the other round the same KH3 row passed, so it looks like chance. It runs once more, row `again`.
 
+**Second run of test_killing_in_the_hall: KH3, its plant and KH6's plant are green;** they were chance. Only GT7's three stay (KH11, KH9 and its plant), the test's. GT8 is through with its eight suites: hurt_and_fight, room_words and killing_in_the_hall red as told above, the other five green.
+
