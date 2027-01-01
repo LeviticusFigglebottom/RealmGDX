@@ -78,7 +78,7 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 			_lay_rest(r, plan, C, stand, out, delve)
 	for l: Dictionary in P.get("loads", []):
 		if int(l.level) == level:
-			var c := _near(C, String(l.by), Vector3(float((l.at as Array)[0]), float(int((rooms[String(l.by)] as Dictionary).floor_y) - origin.y), float((l.at as Array)[1])))
+			var c := _near(C, String(l.by), Vector3(float((l.at as Array)[0]), float(int((rooms[String(l.by)] as Dictionary).floor_y) - (C.origin as Vector3i).y), float((l.at as Array)[1])))
 			if c != NOWHERE:
 				_put(out, C, "load:" + String(l.id), "load", c, {room = String(l.room), load = l})
 	if not den.is_empty() and int(den.level) == level:

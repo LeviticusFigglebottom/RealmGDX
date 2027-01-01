@@ -23,3 +23,28 @@ A heap struck to pieces beforehand never rises.
 The nearest village speaks of it once, whichever he did.
 
 Signals for sound (`sounded`): scrape, rattle, settle, roll. No sound exists for them yet.
+
+## Gallery: the roof comes down (mine, siege tunnel, hold)
+
+A passage on cracked pit props, only where a way round it is found without a key or a hidden door. Three seconds from the groan
+to the fall; the stones hurt him and never kill him. The rubble stays for good and holds whoever is behind it, blows and looks too.
+
+| way | what brings it down |
+| --- | --- |
+| behind | he is through its middle |
+| walk | he runs there, or whoever hunts him does |
+| strike | he knocks the wedge out |
+
+Signals: groan, grit, fall, wedge.
+
+## Water: it rises (cove, drowned temple, flooded depth, sewer)
+
+Something worth having lies on a ledge nobody can climb to, and the water carries him up. Every door of the room stays open.
+
+| way | sign | what happens |
+| --- | --- | --- |
+| wheel | a dark line round the walls, just under the ledge | he turns it, and may turn it back; the room stays as he left it |
+| plate | a dead man with a warning scratched beside him | the water comes, stands a while, and runs out by itself |
+| low | bones on the bottom, hands stretched out | the room stands full: he dives for it, or lets the water out, and then the bones get up |
+
+Signals: wheel, pours, drains, rattle.
