@@ -1,6 +1,6 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 14:02 UTC, 14 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 14:10 UTC, 13 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 18 pass, 0 not green; SCRIPT ERROR 0
+- 18 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has the whole list, house_fill in four parts.** Whoever is free may take from its end: name it, and I drop it.
 
@@ -27,5 +27,14 @@
 | test_town_model | - | PASS | 52 | 3.6 | 0 | - | 04d6c84a |
 | test_keepers_live | - | PASS | 246 | 5.5 | 0 | 2 | 04d6c84a |
 | test_house_trades | - | PASS | 155 | 3.7 | 0 | - | 04d6c84a |
+| test_town_every_house | - | RED (exit 1) | 1890 | 6.5 | 0 | 2 | 04d6c84a |
 
-To come: test_town_every_house, test_towns_whole, test_town_forms, test_settlement_people, test_settlement_doors, test_settlement_tiers, test_town_variants, test_small_village, test_town_sizes, test_settlement_planner, test_town_trade_rooms, test_hamlet_hours, test_town_towns_journey, test_n_village_day
+test_town_every_house, the failing lines:
+```
+FAIL EHa2 Draamere: every one of 47 doors has its keeper and its words  [["The Kiwiru Bequest (library): no card: \'[@interact] Trade with Kiwiru Kana\'"]]
+FAIL EHa4 Draamere: what was not used was shut all day by its hours or the rest day  [["bakery 04-14", "cooper 07-18"]; unexplained ["The Sign of the Peel", "The Tight Hoop"]]
+FAIL EHc2 Keliawyn: every one of 29 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Wynric Tanner\'", "The Hog in Armour (tavern): no card: \'[@interact] Ask Pru Fairweather for a bed\'"]]
+TOWN EVERY HOUSE: 12/15 passed
+```
+
+To come: test_towns_whole, test_town_forms, test_settlement_people, test_settlement_doors, test_settlement_tiers, test_town_variants, test_small_village, test_town_sizes, test_settlement_planner, test_town_trade_rooms, test_hamlet_hours, test_town_towns_journey, test_n_village_day
