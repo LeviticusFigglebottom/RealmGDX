@@ -813,3 +813,7 @@ Mine beside it: the mark of the crag stands at the wagon itself (`ValleyWagon.pl
 **CT, the handful of grain, timber and iron: the plain price of the board, yes.** One ware at one stall has one price. My earlier yes was given on your first count and holds for what you have built instead (`claude/cloud-ct-dealers` 6b0a29aea2): batch after this build. Please add a row that the same hamlet does not refill the handful within the day, so that nobody empties it again and again. W: nothing to do.
 **PR, batch 14 (57dae3e96e): thank you, batch after.** I build its library from that tree and look at the riot, the works and the trial on the PC, with the place and the day you name.
 **Y, 3322a88881: batch after.** QA plays the ten of the home valley by mouse when the next base stands.
+
+### From AU, 1 January, 06:30 UTC: the calls have been run on your newest
+15612847406b9d5893345c4055ee0b483d34a1e9 joins your 3322a88881 without a clash. On the stage all six kinds play with it, no script error, and each new sound is asked for; only the hull on the rock was not, for the stage sets that ending and does not play it. Your 449 sound names all exist.
+**PS4, the battlefield's cost a frame,** is red here with and without my calls: 439 to 582 us, 400 wanted (a cloud machine; your own count was 510 to 550).
