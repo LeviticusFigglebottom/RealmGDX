@@ -349,6 +349,36 @@ func rows() -> Array:
 	return out
 
 
+## Every button of a page that is neither a talk nor a card (the notice board, a counter), as it stands: for the pointer.
+func buttons() -> Array:
+	return vp.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled and (b.text.strip_edges().length() > 1 or screen_words(b) != ""))
+
+
+## At a stall's counter: the line of `good` pressed, then the button that closes the deal, `n` times. "" when it was bought, else what stood in the way.
+func buy(good: String, n: int) -> String:
+	for _k in n:
+		var w := LJ.StallHand.window(v)
+		if w == null:
+			return "no counter is open"
+		var line: Control = null
+		for r: Dictionary in w.get(&"_their_rows"):
+			if String((r["row"] as Object).get(&"words")).to_lower().contains(good):
+				line = r["row"]
+		if line == null:
+			return "no %s on this counter: %s" % [good, str((w.get(&"_their_rows") as Array).map(func(r: Dictionary) -> String: return String((r["row"] as Object).get(&"words"))))]
+		if not await click(line):
+			return "the line of %s cannot be pressed: %s" % [good, bad_clicks[-1]]
+		await idle(0.5)
+		var act := w.find_child("ActButton", true, false) as Button
+		if act == null or act.disabled:
+			return "the deal's button is shut: %s" % (screen_words(w).left(400))
+		print("  he presses '%s'" % act.text)
+		if not await click(act):
+			return "the deal's button cannot be pressed"
+		await idle(0.8)
+	return ""
+
+
 ## Takes a row by its number, or by the pointer where it has none.
 func take(r: Dictionary) -> void:
 	if int(r["n"]) > 0:
@@ -421,11 +451,15 @@ func _what_blocks(from: Vector3, to: Vector3) -> String:
 	return "nothing solid within 1.5 m ahead" if out.is_empty() else "; ".join(out)
 
 
+var till_goal_moves := false          # he follows a goal line: when it says something else he is there, or called elsewhere
+
+
 ## Walks to `where` (a Vector3, or a Callable that tells it anew: a mark moves with a person) until `stop` metres from it.
-## {left, s, m, why: "" there | "page" something opened | "stuck" | "time"}
+## {left, s, m, why: "" there | "page" something opened | "stuck" | "time" | "goal"}
 func walk(where: Variant, stop := 2.0, max_s := 120.0, run := true) -> Dictionary:
 	var t0 := ticks
 	var m0 := watch.walked
+	var g0 := goal()
 	var at := func() -> Vector3: return (where as Callable).call() if where is Callable else where
 	var to: Vector3 = at.call()
 	var stalls := 0
@@ -437,6 +471,9 @@ func walk(where: Variant, stop := 2.0, max_s := 120.0, run := true) -> Dictionar
 			to = at.call()
 		var left := flat(pos(), to)
 		if left <= stop:
+			break
+		if till_goal_moves and goal() != "" and goal() != g0:
+			why = "goal"
 			break
 		if open():
 			why = "page"

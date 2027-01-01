@@ -24,6 +24,7 @@ extends SceneTree
 const KW := preload("res://tests/life/keys_walker.gd")
 const Facts := preload("res://world/ownlife/own_life_facts.gd")
 const CALLED_S := 45.0
+const WAIT_S := 300.0                 # so long he waits for a mark: four hours of the valley's clock
 const HOUR_S := 900.0                 # his first hour at the keys is cut here: fifteen minutes of play are five hours of the valley's clock
 const FORBIDDEN := ["teleport" + "_player(", "actor.global_position" + " =", ".pressed" + ".emit", "choice_selected" + ".emit", "advance_" + "minutes", "advance_to" + "_hour", "cam_yaw" + " =", "LJ" + ".walk_to", "LJ" + ".stand", "action" + "_press("]
 const LIVES := {
@@ -35,7 +36,7 @@ const LIVES := {
 	"priest": {"folk": "learned", "words": ["priest"]},
 	"beggar": {"folk": "poor", "words": ["beggar"]},
 }
-const NOT_HIS := ["leave", "close", "farewell", "bye", "refuse", "no", "later", "steal", "attack", "charm", "bribe", "threat", "lift", "seize"]       # (seize: he takes nobody's loom while there is another way)
+const NOT_HIS := ["leave", "close", "farewell", "bye", "refuse", "no", "later", "steal", "attack", "charm", "bribe", "threat", "lift", "seize", "accept", "laws"]       # (seize: he takes nobody's loom while there is another way)
 
 var life := "noble"
 var seed_val := 3
@@ -129,6 +130,10 @@ func _play() -> void:
 	_name = String(((p.v.session.journey as Dictionary).get("background", {}) as Dictionary).get("character_name", ""))
 	print("  WAKES %s at %s, %.1f s after the load, clock %s; record %s" % [_name, me.snappedf(0.1), t0 - t_in, p.clock_str(), str(r)])
 	var where := _wakes_right(r, me)
+	if life == "ruler":                                              # New Journey's card told him what his treasury holds: is it so? (INFO)
+		for rm: Dictionary in p.v.session.chronicle.get_realms():
+			if int(rm["leader"]) == int(p.v.session.journey.get("person_id", 0)):
+				print("  INFO his realm %s: treasury %s; the card said: %s" % [rm["name"], rm.get("treasury"), b.get("crown", "")])
 	# ---- he is called: he stands and looks round, as somebody who has just woken does
 	var heard := ""
 	var t_call := -1.0
@@ -194,9 +199,7 @@ func _play() -> void:
 	var same := _same_place(g, m + Vector3(25.0, 0.0, 0.0) if plant == "mark" else m)
 	_ok("SL5", g != "" and m.is_finite() and same[0], "goal line and mark: '%s'" % g, "mark %s, %.0f m off; %s; prompt '%s'" % [m.snappedf(0.1), KW.flat(p.pos(), m), same[1], p.prompt()])
 	if not m.is_finite():
-		await _journal()
-		await _back(r, fig)
-		return
+		await _wait_for_a_mark(t0)
 	# ---- there, and what is asked
 	if plant == "leap":
 		p.v.world.call("teleport" + "_player", p.v.player_actor, p.pos() + Vector3(4.0, 0.2, 0.0))
@@ -219,7 +222,9 @@ func _play() -> void:
 				break
 			continue
 		var d := KW.flat(p.pos(), m)
-		var w := await _go(p.mark, 1.9, maxf(40.0, d * 0.6), g)
+		p.till_goal_moves = true
+		var w := await _go(p.mark, 1.9, maxf(60.0, d * 0.8), g)
+		p.till_goal_moves = false
 		print("  LEG %d '%s': %.0f m as the crow flies, %.0f m walked in %.0f s, %.1f m left %s" % [leg, g, d, w["m"], w["s"], w["left"], w["why"]])
 		if first:
 			_ok("SL6", float(w["left"]) <= 3.5 or p.goal() != g, "he is at the mark after %.0f s, %.0f m walked (%.0f m straight)" % [w["s"], w["m"], d], w)
@@ -247,7 +252,10 @@ func _play() -> void:
 			await p.idle(1.0)
 		did.append("E on '%s'" % pr)
 		print("  AT THE MARK of '%s' the key says '%s'" % [g, pr])
-		await _answer(did, matter)
+		if p.open() and p.rows().is_empty() and not p.talk().is_open():
+			await _at_a_page(g, did)
+		else:
+			await _answer(did, matter)
 		await p.idle(1.5)
 		if p.goal() != g:
 			moved = true
@@ -258,8 +266,56 @@ func _play() -> void:
 		_ok("SL6", _done(matter), "he is at the mark", "no leg was walked")
 	var late := p.secs() - t0 > HOUR_S
 	_ok("SL7", _done(matter) or moved and (late or not_today), "what was asked: %s (%.0f s since he woke)" % ["DONE" if _done(matter) else ("all that today holds, the line itself says when: '%s'" % p.goal()) if not_today else ("the goal went from '%s' to '%s'" % [g_first, p.goal()] if moved else "the goal never moved"), p.secs() - t0], [did, p.stuck])
+	if not moved and _done(matter):
+		print("  INFO done without the goal line having moved")
 	await _journal()
 	await _back(_rec(), fig)
+
+
+## The line stands and no mark with it. He does what anybody would: goes and looks where the line says ("at a market stall": he sees the stalls
+## on the square), stands there and waits. How long, and what the clock says when the mark comes, is written down; the clock is left to run.
+func _wait_for_a_mark(t0: float) -> void:
+	await _journal()
+	var t := p.secs()
+	if p.goal().contains("market stall"):
+		var near := Vector3.INF
+		for f: Vector3 in KW.Goal._fronts(p.v):
+			if not near.is_finite() or KW.flat(f, p.pos()) < KW.flat(near, p.pos()):
+				near = f
+		if near.is_finite():
+			var w: Dictionary = await p.walk(near, 1.5, 60.0)
+			print("  NO MARK: he goes to the nearest stall, %.0f m in %.0f s, %.1f m left; the key says '%s', the clock %s" % [w["m"], w["s"], w["left"], p.prompt(), p.clock_str()])
+	while not p.mark().is_finite() and p.secs() - t < WAIT_S:
+		await p.idle(2.0)
+		if p.open():
+			p.pages.append("%.0f s, waiting: %s" % [p.secs(), p.page_words().left(200)])
+			print("  A PAGE OPENS while he waits: %s" % p.page_words().left(500))
+			await p.close_all()
+	print("  INFO the mark %s %.0f s after he had said yes, %.0f s since he woke, the clock %s; goal '%s'" % ["came" if p.mark().is_finite() else "did not come in", p.secs() - t, p.secs() - t0, _clock(), p.goal()])
+
+
+func _clock() -> String:
+	return "%.1f h" % TownLife.hour_of(p.v)
+
+
+## The counter or the board that is open, worked with the pointer: what the goal line names is bought, or the button that speaks of it pressed.
+func _at_a_page(g: String, did: Array) -> void:
+	if KW.LJ.StallHand.is_open(p.v):
+		var m := RegEx.create_from_string("Buy (\\d+)? ?.*?of (\\w+)").search(g)
+		var why := await p.buy(m.get_string(2) if m != null else g.get_slice(" ", 1), maxi(1, int(m.get_string(1))) if m != null else 1)
+		did.append("bought" if why == "" else why)
+		print("  AT THE COUNTER: %s" % ("bought" if why == "" else why))
+	else:
+		print("  A PAGE: %s" % " | ".join(p.screen()).left(1500))
+		for b: Button in p.buttons():
+			var t := (b.text + " " + p.screen_words(b)).to_lower()
+			if ["hand over", "hand in", "deliver", "turn in", "bring", "give"].any(func(x: String) -> bool: return t.contains(x)):
+				did.append("'%s'" % b.text)
+				print("  he presses '%s'" % t)
+				await p.click(b)
+				await p.idle(1.0)
+				break
+	await p.close_all()
 
 
 ## To the mark; whatever opens on the way is read and put away, and he goes on.
@@ -280,10 +336,13 @@ func _go(to: Variant, stop: float, max_s: float, g: String) -> Dictionary:
 
 
 ## The open page read and answered: what he was sent for first (the row with the mark of his errand), else the first row that is not a way out.
-func _answer(did: Array, _matter: String) -> void:
+func _answer(did: Array, matter: String) -> void:
 	var taken := {}
 	for _t in 9:
 		if not p.open():
+			return
+		if _done(matter):                          # he has what he came for, and takes on nothing else
+			await p.close_all()
 			return
 		var ws := p.page_words()
 		var rs := p.rows()
@@ -294,7 +353,7 @@ func _answer(did: Array, _matter: String) -> void:
 		var pick := {}
 		for q: Dictionary in rs:
 			var id := String(q["id"])
-			if taken.has(q["text"]) or NOT_HIS.any(func(x: String) -> bool: return id.get_slice(":", id.get_slice_count(":") - 1).begins_with(x)):
+			if taken.has(q["text"]) or NOT_HIS.any(func(x: String) -> bool: return id.get_slice(":", id.get_slice_count(":") - 1).begins_with(x) or id.begins_with(x)):
 				continue
 			if id.begins_with("duty:") or keys.any(func(k: String) -> bool: return id.begins_with(k)):
 				pick = q
