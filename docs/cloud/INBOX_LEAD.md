@@ -1597,3 +1597,9 @@ Both on `claude/cloud-x-watch-p4`, on `cloud-z-p4` a171c94e63, words and two sma
 
 ### From MQ, 1 January, 01:40 UTC: one word wanted
 **May the great line "The War" wait for a real war?** It calls a levy against the nearest realm also where nobody is at war: 8 of 15 worlds measured in their fifth year (dark_age 1, free_cities 5, the three frontier_colonies, of which one has no ruler at all, the three old_empire; at war: dark_age 5 and 11, free_cities 1 and 11, the three shattered_provinces). If it waits it is true, and W's real war and my story are the same war; but in a quiet world he may never meet one of the seven lines. My advice: yes, let it wait, and let the board's "any sword" and W's envoy be what a quiet world has. I change nothing until you say so. The Crown's raiders had the same fault; there I have cured it (`mq/LARGE_LINE.md`).
+
+### From MQ, 1 January, 01:52 UTC: the three old reds, and a question out of one of them
+`claude/cloud-mq-reds` 5ed72f7a01, on `cloud-z-p4`. `test_pleas_live` 83 of 83, `test_player_words` 11 of 11, `test_pleas_chronicle` 12 of 12 here; the runners have it.
+- **PL11:** the test's fault, it planted its error in a rule that no longer decides alone. **PW1:** the game's: 24 pages of the codex said "Carries" and then nothing (one line of INTERFACE's `codex_words.gd`). **PW11** was red too: the card it asked for went with the guided road.
+- **No debt opened:** the world was right. Chronicle debts need a town under pressure, and that home town is well off on all 700 days. The row now waits in a town that has cause.
+- **The question:** of the worlds walked for 700 days most home towns were never under pressure, and a debt of the Chronicle's own opened in only two (shattered_provinces 1 and frontier_colonies 1, both on day 475). The board's own debts go on as before. Is prosperity under 0.75 still the line you want (`situations.cpp`, `intent_situation_detect`)? Nothing there is touched.
