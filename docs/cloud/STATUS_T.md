@@ -1,5 +1,61 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+## HANDOFF 1 January 2027, evening of this account
+Written 14:30 UTC on the lead's order to save and stop. Nothing of T runs any more. All branches start from `claude/cloud-sk-after` (662c16fbd1). None changes a library, `chronicle/`, a golden or a cache, so none needs a bake; after every checkout or merge run `bash tools/ci/cloud_linux_toolchain.sh` (import).
+
+### 1. The branches
+| Branch, full sha | Base | State |
+|---|---|---|
+| `claude/cloud-t-newhall` 013e02eebf468034489546a1bf7ca7bca283504e | sk-after c3bf45a37f merged in | **READY**: tests only, but for two comments in `inn_bubble.gd` |
+| `claude/cloud-t-pad-corner` 7b52cda18290c36f1c7cdb0a972cf459963c6d16 | 662c16fbd1 | **NOT READY**: the cures work, neighbours not played |
+| `claude/cloud-t-seven-lives` 960102fb062fed58c20e25bf25b91fd5c38c9482 | 662c16fbd1 | **WIP**: tests and a paper only, all seven lives played once |
+| `claude/cloud-t-close` 26435220e730ac08e9bd9ccf30ce7320686a95bf | 662c16fbd1 | **WAITS for ROOMS' window**: a likely cure, not proved |
+
+### 2. cloud-t-newhall: the suites in the hall the player has
+Which suite plays which Flagon: `docs/cloud/t/NEW_HALL.md` there.
+- **Green on ab2dc55a** (the tip but for one test file): first_evening_keys, first_ten_minutes_hall, z_one_on_the_way, n_hall_keys, no_template_words, inn_purse (GT4). town_life_journey 26 of 26 on the tip itself, here.
+- **Green only before the merge** (706bb134): z_audit2, flagon_night_counts, door_parking (GT6).
+- **Red, old:** first_evening_old_room FE3, the lens set once anew in Marta's talk, in the old room only (INTERFACE's).
+- **Red by load:** first_ten_minutes TM09 here on the tip (two runs differ by four frames; known since December, old room; GT4 had it green). Its TM01, red at GT4, is mended on the tip and green.
+- **Not seen:** the lens in the hall. Without a window nobody is drawn, so that row is left out with a note. A software window needs the whole box: beside another game it was killed for memory.
+
+### 3. cloud-t-pad-corner: RB + A "lost" by the stable
+**It was no matter of the place. The watch's card stood open for a blow in the market, and RB + A pressed its "Pay the fine": 22 coppers gone, no mare.** A player meets this.
+- Cured: a chord's button answers no card, road question or talk (`pad_layers.gd` `chord_over_a_card`); RB + B and LB + B no longer shut the journal's pop-up; RB let go before RT is no second blow; the menu without its data folder. The open almanac is mended by reading only, no test.
+- The tests: H09 and H11, mouse_every_page (two things at two text sizes), the count of settings by the data.
+- **Green, each on the commit named:** pad_first_hour 49/0 (d971a92e82); card_first_focus, card_numbers, card_keeps_keys (1e8d251cba); mouse_every_page_inn 77/0 (d9ef5446fb); task_card_live 37/0 (506d8f3670, before the cards' change).
+- **Red or open:** pad_layout_routes 91/1, its row R8 mended since and not run. mouse_every_page was killed for memory after its cure, 301 pass and 0 fail till then. unified_playable_audit 28/29, ROUNDTRIP, red in Z's run too, no cause. theme_lint 5 errors and op_lint: those looked at lie in files T did not touch; not compared with the base.
+- **Next step:** pad_layout_routes (wanted 92/0), mouse_every_page whole, test_list_guard; then the neighbours never run: talk_menu, input_and_prefs_wiring, esc_takes_the_top, roll_key, pad_reach_in_world, pad_reach_all_screens, pad_pages, trade_and_talk_small, mouse_business, mouse_every_card, the hamlet and vault pages, orientation_live, every_script_loads, the mare's suites; merge sk-after, pad_first_hour once more, READY.
+
+### 4. cloud-t-seven-lives: the first hour of each life by keys alone
+`test_seven_lives_by_keys.gd -- life=guard`; table and replays in `docs/cloud/t/SEVEN_LIVES.md`. Seed 3 only. All seven go from the title to their matter; each is called after 3.3 s. Guard, merchant, craftsman, ruler and priest played slightly older states of the walker than the one committed.
+**Faults of the game, not yet written to the lanes' inboxes:**
+1. **X:** whoever sent him has no word for him when he comes back, in all seven lives (`valley_own_life.gd:397`).
+2. **QUESTS, MQ:** merchant and craftsman are told "Buy 2 bars of iron at a market stall, by day" with no mark and no hour for two minutes (`quest_goal.gd:225`).
+3. **MQ with X:** Gisla wakes the ruler and is at the same time the officer on the east highroad (`story_engine.gd:726`).
+4. **X or MQ:** the ruler is told that an answer came "from the capital", which is his own.
+5. **U:** the treasury is 11,358 on New Journey's card and 29 on the first morning (`crown_picker.gd:120`); where it went is not traced.
+6. Small: "a caravan of Belorgard bound for Belorgard" (U); a smith's apron and a bakery (X).
+
+**Next step:** the guard again, jetty to mill without a STUCK line (the walker's last change was made for it and not played there); then ruler, merchant, craftsman and priest on the committed state; seed 11; the seven thin files, the list guard and the lints, none of which ran.
+
+### 5. The deaths
+- **At the closing (ROOMS, 8 of 8 in a window):** a windowed start leaves the inn's scene and its voxels loading, and nobody waited for them. `cloud-t-close` does. Its own test is 2 of 2. On Linux the death did not come (2 clean runs in a software window, 4 more killed for memory), so this is **a guess until ROOMS has run it**; the letter with the steps is in INBOX_ROOMS.
+- **The rare one at the start:** not traced. "propagate_notification ... from another thread" is, by my knowledge of the engine and WEAPONS' note of 22 December, printed by the crash handler itself and names no cause. The loop of starts was not run.
+
+### 6. Orders received and not done, in order
+1. pad-corner to READY (section 3). 2. The seven lives once more on the committed walker, and the six letters (section 4). 3. The loop of starts for the rare death, until it falls with a whole trace. 4. What ROOMS answers on cloud-t-close.
+From before: whether `cloud-t-told-once-p4` is taken lies with INTERFACE.
+
+### 7. Runs still out
+`REQ_0101_123447_t-newhall-c`: first_evening_keys a second time, and for cloud-t-close close_settles_loads, region_close, flagon_door (GT4); z_audit2 and first_evening_old_room on ab2dc55a (GT6).
+
+### 8. Open to the lead
+- "I will not go quietly" in a fight in the hall brings the same card every four seconds and holds his hands each time: eight cards in fifty seconds. Meant so (`RESIST_GRACE_S`); is it wanted?
+- A card that comes up by itself still takes a plain A, a jump pressed in that moment. Left as it is.
+
+**Never seen by any of this:** a GPU, Windows, sound.
+
 ## 1 January, 12:50 UTC: a new session of T (newest)
 Order of 11:00 UTC, base `cloud-sk-after` 662c16fbd1. If another T still runs, write it here and I yield. **Nothing is READY yet.**
 | Part | Branch | State |
