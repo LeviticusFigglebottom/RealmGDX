@@ -329,7 +329,7 @@ func _seat(slot: int, eid: int) -> void:
 		return
 	var sid := int((sim.estates[eid] as Dictionary)["chronicle_settlement_id"])
 	var row := h.empty_house(0 if sid == h.hub_settlement_id() else sid)
-	if not row.is_empty() and h.give(slot, int(row["bid"])):
+	if not row.is_empty() and h.give_with_estate(slot, int(row["bid"])):
 		meta[eid]["seat"] = int(row["bid"])
 
 
