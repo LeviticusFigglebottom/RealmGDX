@@ -1,15 +1,37 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 14 to come, 09:06 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 12 to come, 09:07 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_barrow_end, test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_db_lord_why, test_every_script_loads, test_first_looks, test_howe_rumour, test_rumours_journey, test_second_mouth_walked, test_site_found_way, test_site_second_mouth, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_db_lord_why, test_every_script_loads, test_howe_rumour, test_rumours_journey, test_second_mouth_walked, test_site_found_way, test_site_second_mouth, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+**GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
+
+**test_first_looks: red (exit 1).** Every failing line, whole:
+```
+FAIL FL1: 233 files draw: 29 on the list, 192 in the account; nobody knows of: ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_barrow_refuge.gd", "res://world/dungeons/db/db_lord_thing.gd", "res://world/dungeons/db/howe_keeper.gd", "res://world/dungeons/db/lord_bowls.gd", "res://world/dungeons/db/lord_pieces.gd", "res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd", "res://world/dungeons/db/lord_tide.gd", "res://world/dungeons/db/site_hung_load.gd", "res://world/dungeons/site/site_late_ways.gd", "res://world/dungeons/site/site_movers.gd"]
+FIRST LOOKS 1 FAILED
+```
+
+**test_mouth_walks: red (exit 1).** Every failing line, whole:
+```
+[FAIL] MW1 233 mouths of 6 countries, a step over 0.5 m on the way in: 23 ["seed 1 mine_adit/hold/1/highland/clanfolk/v6 (268, -1564): 0.69 m, 9.2 m before it", "seed 1 mine_adit/delve/3/arcane/hearthfolk/v6 (-2662, 2326): 0.56 m, 9.7 m before it", "seed 1 manor_steps/hold/2/temperate/imperial/v6 (-1608, 1656): 0.57 m, 6.3 m before it", "seed 2 warren_hole/delve/3/highland//v6 (294, -3652): 0.85 m, 5.7 m before it", "seed 2 mine_adit/hold/2/highland/hearthfolk/v6 (-1256, -2211): 0.92 m, 8.5 m before it", "seed 2 ice_mouth/delve/3/highland//v6 (776, -3189): 0.82 m, 5.5 m before it", "seed 2 roost_ledge/delve/3/highland//v6 (590, -3594): 0.92 m, 4.3 m before it", "seed 2 ice_mouth/delve/3/highland//v6 (-3496, -1991): 0.59 m, 5.3 m before it", "seed 3 mine_adit/delve/3/highland/imperial/v6 (-3250, -2128): 0.70 m, 7.6 m before it", "seed 3 ice_mouth/delve/3/highland//v6 (-3291, -1644): 0.51 m, 4.2 m before it", "seed 3 tower_door/hold/1/temperate/imperial/v6 (432, 544): 0.79 m, 6.4 m before it", "seed 3 ice_mouth/hold/2/highland//v6 (1858, -2990): 0.58 m, 4.2 m before it", "seed 4 lair_mouth/hold/2/highland//v6 (-771, -2604): 0.56 m, 1.0 m before it", "seed 4 ice_mouth/hold/2/highland//v6 (-1211, -2770): 0.52 m, 4.3 m before it", "seed 4 mine_adit/hold/2/highland/forgefolk/v6 (-668, -3184): 0.83 m, 9.4 m before it", "seed 4 roost_ledge/delve/3/highland//v6 (-1528, -1404): 0.53 m, 1.9 m before it", "seed 4 mine_adit/delve/3/highland/forgefolk/v6 (1078, -3076): 0.63 m, 9.5 m before it", "seed 5 mine_adit/delve/3/highland/imperial/v6 (-734, -3368): 0.96 m, 9.0 m before it", "seed 5 mine_adit/delve/3/highland/forgefolk/v6 (-1940, -3406): 0.50 m, 9.5 m before it", "seed 6 hive_mound/hold/2/highland//v6 (-48, -3628): 0.91 m, 7.2 m before it", "seed 6 geode_mouth/hold/2/arcane//v6 (3122, -2014): 0.64 m, 9.3 m before it", "seed 6 sea_cave_mouth/hold/2/highland//v6 (2328, -3656): 0.65 m, 6.9 m before it", "seed 6 ice_mouth/delve/3/highland//v6 (-2863, -1548): 0.93 m, 6.1 m before it"]
+SUMMARY: 1 PASS, 1 FAIL
+```
+
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_barrow_end | PASS | 171 | 5.1 | 2 |
 | test_barrow_mouth | PASS | 259 | 4.8 | 2 |
+| test_first_looks | **red** | 39 | 3.5 | 2 |
 | test_mouth_walks | **red** | 618 | 3.7 | 1 |
 | test_old_barrow | PASS | 124 | 4.1 | 1 |
+
+test_first_looks:
+```
+FAIL FL1: 233 files draw: 29 on the list, 192 in the account; nobody knows of: ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_barrow_refuge.gd", "res://world/dungeons/db/db_lord_thing.gd", "res://world/dungeons/db/howe_keeper.gd", "res://world/dungeons/db/lord_bowls.gd", "res://world/dungeons/db/lord_pieces.gd", "res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/
+FIRST LOOKS 1 FAILED
+```
 
 test_mouth_walks:
 ```
