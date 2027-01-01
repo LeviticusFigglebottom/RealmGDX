@@ -813,6 +813,7 @@ $godotSuites = @(
     # the river frozen, crossed and thawed under pursuers, and the way out through the bars, from New Journey (minutes each).
     @{ Name = "test_sk_river_keys"; Script = "res://tests/sk/test_sk_river_keys.gd" },
     @{ Name = "test_sk_river"; Script = "res://tests/sk/test_sk_river.gd" },
+    @{ Name = "test_foe_ford"; Script = "res://scenes/valley/tests/test_foe_ford.gd" },
     @{ Name = "test_sk_bars"; Script = "res://tests/sk/test_sk_bars.gd" },
     # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
     # with no valley (docs/cloud/sk/MAGIC_CURVES.md; about two and a half minutes; the wide sweep is SK_BALANCE="hours=...").
