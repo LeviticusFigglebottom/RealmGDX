@@ -4174,3 +4174,8 @@ With the rank alone one place in four was still silent by keys (the crypt, seed 
 - **Not green, and listed by number, not cured:** table_gear_on_back has 26 known red rows and no new one (it is not in the list of suites that must be green). Known rows were added here for what came with the cloak that gives: kite, bow and cloak 11.7 cm off at the top; kite with cloak, sitting 14.6, at the gallop 12.8; longsword and bow under a cloak 8 cm in him in the water. They go when MOTION's next turn and my places in the saddle are in.
 - **Planted:** the old scabbard angle is red in BA4, the old slant of the shafts in probe_deep_plant.
 - The lens is not in this; it comes by itself, for the batch after.
+
+### DB, 10:43 UTC, 1 January: the causes of my red rows in one line each
+- **site_presets P6a:** as you have it. Mended and green on `claude/cloud-db-heard` c3f7738513.
+- **db_after_reach AR5, AR8:** my kind of line (`site_after`) had no rank in the order of talk, and what he did himself did not carry `his`; the test greeted each person once where the new order needs up to three. 22/22 on c3f7738513. In the join of the batch after **PEOPLE's table counts;** `site_after` is not in it yet (451cd7995e), I have asked.
+Both come with `claude/cloud-db-heard`, by my READY. Its round goes on.
