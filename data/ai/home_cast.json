@@ -30,6 +30,15 @@
     "outlaw_young": {"key": "bandit_skirmisher", "sex": "m"},
     "outlaw_archer": {"key": "bandit_marksman", "sex": "f"}
   },
+  "others": {"doc": "Hand-written people without a post of the town: the lanterns' council, the companions, the boatman, the captains for hire, the boy of the first line and who sold him the oil. `name`: as written; `first`: that word alone is theirs wherever it stands; `own_docs`: that word alone, but only in the files of MORE_DOCS (it is a common name elsewhere).", "people": [
+    {"id": "wilkin", "name": "Wilkin", "sex": "m", "first": true}, {"id": "berend", "name": "Berend", "sex": "m", "first": true},
+    {"id": "osric", "name": "Osric Wade", "sex": "m", "own_docs": true}, {"id": "rusk", "name": "Rusk Hallam", "sex": "m"},
+    {"id": "alden", "name": "Ser Alden of Oakhaven", "sex": "m", "own_docs": true}, {"id": "vespera", "name": "Vespera the Cutpurse", "sex": "f", "first": true},
+    {"id": "bram", "name": "Bram Ironheel", "sex": "m", "own_docs": true}, {"id": "maren", "name": "Sister Maren", "sex": "f", "own_docs": true},
+    {"id": "torin", "name": "Torin Fairley", "sex": "m", "first": true}, {"id": "hilda", "name": "Hilda Brennick", "sex": "f", "own_docs": true},
+    {"id": "orsa", "name": "Orsa Vell", "sex": "f", "first": true}, {"id": "jaskar", "name": "Jaskar the Hound", "sex": "m", "first": true},
+    {"id": "sable_jack", "name": "Sable Jack Harrow", "sex": "m"}, {"id": "nyx", "name": "Kestrel Nyx", "sex": "f"}, {"id": "marek", "name": "Red Marek", "sex": "m"},
+    {"id": "lorne", "name": "Whispering Lorne", "sex": "m"}, {"id": "cinder", "name": "Mother Cinder", "sex": "f"}]},
   "fixed": [["torwald_reed", "garren_pike"], ["garren_pike", "torwald_reed"], ["lyra_fenwick", "torwald_reed"], ["torwald_reed", "bandit_cleaver"], ["tessa_road", "bandit_cleaver"], ["bandit_skirmisher", "bandit_cleaver"], ["bandit_marksman", "bandit_cleaver"]],
   "no_kin": ["ser_aldric"],
   "no_ties": ["bandit_cleaver", "bandit_skirmisher", "bandit_marksman", "children_0", "children_1", "night_watch", "baker", "maud_harrow"],

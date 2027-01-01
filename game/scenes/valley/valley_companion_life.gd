@@ -103,7 +103,7 @@ var _asking := ""                   # the companion being asked in person now (C
 func _init() -> void:
 	friends._life = weakref(self)
 	heart._life = weakref(self)
-	var raw: Variant = DataRoot.load_json(DATA)
+	var raw: Variant = HomeCast.told_doc("companion_life", DataRoot.load_json(DATA))
 	doc = raw if raw is Dictionary else {}
 	var w: Variant = DataRoot.load_json("combat/weapons.json")
 	if w is Dictionary and (w as Dictionary).get("melee") is Array:

@@ -68,9 +68,9 @@ func _names() -> void:
 	var hand := {}
 	for p: String in ValleyNames.canon()["people"]:
 		for w: String in p.split(" "):
-			if not w in (ValleyNames.canon()["titles"] as Array) and not w in ["of", "the", "Belorgard", "Crag", "Oakhaven"]:
+			if not w in (ValleyNames.canon()["titles"] as Array) and not w in ["of", "the", "Belorgard", "Crag", "Oakhaven", "Cutpurse", "Hound", "Jack"]:
 				hand[w] = true
-	var keys := (HomeCast.cfg()["offices"] as Dictionary).size()
+	var keys := (HomeCast.cfg()["offices"] as Dictionary).size() + (HomeCast.cfg()["others"]["people"] as Array).size()
 	for c: String in CULTURES:
 		for seed: int in [1, 7, 4242]:
 			var r := HomeCast.draw(seed, c, "Hallow")

@@ -133,6 +133,16 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 		else:
 			who["name"] = ("%s %s" % [title, who["speaker"]]).strip_edges()
 		people[key] = who
+	for o: Dictionary in (doc["others"] as Dictionary)["people"]:
+		var k2 := "other:" + String(o["id"])
+		for attempt in 24:
+			var h2 := AwayTown.holder(seed, 0, culture, "home:" + k2, String(o["sex"]), attempt)
+			if used.has(String(h2["first"])) or _hand_family(String(h2["name"])):
+				continue
+			used[String(h2["first"])] = true
+			people[k2] = {"first": h2["first"], "family": String(h2["name"]).substr(String(h2["first"]).length() + 1), "sex": o["sex"],
+				"speaker": h2["name"], "name": _as_written(String(o["name"]), h2)}
+			break
 	# The head of a house may come after the kin in the list: the kin takes that name now.
 	for key: String in family:
 		var k: Dictionary = people.get(key, {})
@@ -143,6 +153,18 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 			k[f] = String(k[f]).trim_suffix(String(k["family"])) + String(of["family"])
 		k["family"] = of["family"]
 	return {"v": 1, "culture": culture, "town": town, "people": people, "ties": ties, "inn": _inn(seed)}
+
+
+## A name of the same make as the written one: "Ser Alden of Oakhaven" -> "Ser Torvi of Oakhaven", "Wilkin" -> "Eskil",
+## "Red Marek" -> "Red Hauk", "Bram Ironheel" -> given and family name.
+static func _as_written(written: String, h: Dictionary) -> String:
+	var first := ValleyNames.first_of(written)
+	var at := written.find(first)
+	var head := written.left(at)
+	var tail := written.substr(at + first.length())
+	if tail == "" or tail.begins_with(" of ") or tail.begins_with(" the "):
+		return head + String(h["first"]) + tail
+	return head + String(h["name"])
 
 
 ## The inn's own name, of the names the theme gives its meeting houses ("Copper Kettle").
@@ -263,7 +285,11 @@ const COMMON := ["Marsh", "Vane", "Reed", "Pike", "Ash", "Barrow", "Harrow", "As
 const HAND_INN := "Sunken Flagon"
 const HAND_INN_SHORT := "Flagon"
 
+## Files that are all about one or two of the others: their first names alone are theirs there.
+const MORE_DOCS := ["ai/water_craft", "companion_life", "companions"]
+
 static var _re: RegEx = null
+static var _re_more: RegEx = null              # the same, with the first names that are theirs in MORE_DOCS only
 static var _swap: Dictionary = {}              # the preset's word -> this journey's
 static var _docs: Dictionary = {}              # id -> [the document read, the same in this journey's names]
 static var _docs_lock := Mutex.new()
@@ -271,8 +297,8 @@ static var _docs_lock := Mutex.new()
 
 ## Written words (a template, before its places are filled) with this journey's people where the preset's are named. The
 ## preset's journey, and words that name nobody, come back as they are.
-static func told(text: String) -> String:
-	var re := _re
+static func told(text: String, more := false) -> String:
+	var re := _re_more if more else _re
 	if re == null or text.length() < 3:
 		return text
 	var hits := re.search_all(text)
@@ -293,24 +319,29 @@ static func told_doc(id: String, doc: Variant) -> Variant:
 	_docs_lock.lock()
 	var kept: Variant = _docs.get(id)
 	if not (kept is Array) or not is_same((kept as Array)[0], doc):
-		kept = [doc, _told_in(doc)]
+		kept = [doc, _told_in(doc, id in MORE_DOCS)]
 		_docs[id] = kept
 	_docs_lock.unlock()
 	return (kept as Array)[1]
 
 
-static func _told_in(v: Variant) -> Variant:
+## A copy of `v`, a table about the companions, told so.
+static func told_in(v: Variant) -> Variant:
+	return _told_in(v, true) if _re != null else v
+
+
+static func _told_in(v: Variant, more: bool) -> Variant:
 	if v is String:
-		return told(v)
+		return told(v, more)
 	if v is Array:
 		var a: Array = []
 		for x: Variant in v:
-			a.append(_told_in(x))
+			a.append(_told_in(x, more))
 		return a
 	if v is Dictionary:
 		var d := {}
 		for k: Variant in v:
-			d[k] = _told_in((v as Dictionary)[k]) if not String(k) in ["doc", "_doc"] else (v as Dictionary)[k]
+			d[k] = _told_in((v as Dictionary)[k], more) if not String(k) in ["doc", "_doc"] else (v as Dictionary)[k]
 		return d
 	return v
 
@@ -335,6 +366,7 @@ static func _learn() -> void:
 	_docs_lock.unlock()
 	_swap = {}
 	_re = null
+	_re_more = null
 	if not on():
 		return
 	var hand := hand_names()
@@ -365,8 +397,26 @@ static func _learn() -> void:
 	if inn != "":
 		_swap[HAND_INN] = inn
 		_swap[HAND_INN_SHORT] = inn.get_slice(" ", inn.get_slice_count(" ") - 1)
-	var words: Array = _swap.keys()
+	var later: Array = []
+	for o: Dictionary in ((cfg()["others"] as Dictionary)["people"] as Array):
+		var h := holder("other:" + String(o["id"]))
+		if h.is_empty():
+			continue
+		var first := ValleyNames.first_of(String(o["name"]))
+		if first != String(o["name"]):
+			_swap[String(o["name"])] = h["name"]
+		if bool(o.get("first", false)):
+			_swap[first] = h["first"]
+		elif bool(o.get("own_docs", false)):
+			later.append([first, h["first"]])
+	_re = _of_words(_swap.keys())
+	for l: Array in later:
+		_swap[l[0]] = l[1]
+	_re_more = _of_words(_swap.keys())
+
+
+static func _of_words(words: Array) -> RegEx:
 	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length() or (a.length() == b.length() and a < b))
 	var re := RegEx.new()
 	re.compile("\\b(?:%s)\\b" % "|".join(PackedStringArray(words)))
-	_re = re
+	return re

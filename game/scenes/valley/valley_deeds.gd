@@ -286,6 +286,14 @@ func spared_now() -> Dictionary:
 func name_councillors() -> void:
 	var pr: Variant = session.get(&"progression") if is_instance_valid(session) else null
 	var fl: Variant = (pr as Object).get(&"faction_ledger") if pr is Object and pr != null else null
+	if HomeCast.on() and fl != null:
+		for f: Dictionary in ((fl as Object).get(&"factions") as Dictionary).values():
+			for c: Dictionary in f.get("councillors", []):
+				c["name"] = HomeCast.told(String(c.get("name", "")))
+		var cp: Variant = (pr as Object).get(&"companion_party")
+		if cp is CompanionParty:
+			for cid: String in (cp as CompanionParty).catalog:
+				(cp as CompanionParty).catalog[cid] = HomeCast.told_in((cp as CompanionParty).catalog[cid])
 	if fl == null or store == null or (store.lives as Dictionary).is_empty():
 		return
 	var posts: Dictionary = store.lives["posts"]
