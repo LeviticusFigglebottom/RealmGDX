@@ -1455,3 +1455,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 23:45 UTC: GT3 takes of 1231_234431_people-menu8-p4 (7aeca291): test_life_companions test_talk_face_valley test_followups. Results in RES_1231_234431_people-menu8-p4_gt3.md.
 - 2026-12-31 23:56 UTC: GT3 takes of 1231_234412_worldgen-r92-p4 (e7e478d9): test_towns_whole test_settlement_placement. Results in RES_1231_234412_worldgen-r92-p4_gt3.md.
 - 2026-12-31 23:57 UTC: heartbeat (running: 1231_233408_dungeons-t43-p4_gt3 test_db_barrow_refuge, 1231_233408_dungeons-t43-p4_gt3 test_life_dungeon_defeat, 1231_234411_worldgen-r91-p4_gt3 test_every_script_loads; 25 waiting)
+- 2027-01-01 00:01 UTC: GT3 takes of 0101_000127_people-menu9-p4 (ea6e93cc): test_fallen_ruler_told test_town_voices_live test_sk_teachers_live test_ws3_hamlet_talk_live. Results in RES_0101_000127_people-menu9-p4_gt3.md.
