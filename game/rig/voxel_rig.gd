@@ -1217,6 +1217,7 @@ const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
 var croup_y := NAN                         # how high her croup is, in the world (HorseBody)
 var back_y := NAN                          # ... and her back behind the saddle, where the foot of a board comes
+const GIVES_UNDER := 1.35                  # so much longer the cloth may be under a board in the saddle, where nobody sees it
 const CROUP_LINED := 0.03                  # m, the cloth's own thickness over it
 const CROUP := 1.6                         # voxels under his hips her croup is: what is left of the cloak lies on it
 const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
@@ -1417,6 +1418,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		for i in [1, 2]:                               # (it beats up from where it lies, never down into her)
 			a[i] += float(RIDE_FLUTTERS[i]) * beats * clampf(0.5 + 0.5 * sin(_rides_t - 1.3 * i) + 0.15 * sin(_rides_t * 1.7 - 2.1 * i), 0.0, 1.1)
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
+	var under_board := 1.0
 	if boarded and _pinned:
 		_give_board(board, at, out, down, a, lens, back + cloak_boarded * S / long, dt)
 	for i in 3:
@@ -1426,6 +1428,16 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		if _pinned:                                       # what is strapped over it holds it, and below that it hangs free
 			var most := cloak_boarded if boarded else CLOAK_PINNED
 			a[i] = minf(a[i], back + most * S / long + (_board_out if boarded else 0.0) if i < 2 or cloak_strapped else a[1] + CLOAK_BENDS)
+		if boarded and i == 2 and astride and not saddle_dead and not is_nan(back_y) and is_inside_tree():
+			# (the cloth gives under the board until its knee is at the board's foot or on her back, whichever comes first: from there it goes
+			# out over her croup. Its knee was higher than that foot, and the cloth went out through the board.)
+			var ends := -INF
+			for q in _corners_of(board):
+				ends = maxf(ends, (board.transform * q - at).dot(down))
+			ends = minf(ends, ((global_transform * (trunk * at)).y - back_y - CROUP_LINED) / maxf(up.dot(-down), 0.3))
+			under_board = clampf(ends / maxf(cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1]), 0.1), 1.0, GIVES_UNDER)
+			lens[0] *= under_board
+			lens[1] *= under_board
 		if boarded and i == 2:                            # what hangs out under the board falls plumb, and his legs push it out
 			var knee := Vector2(cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1]), sin(a[0]) * float(lens[0]) + sin(a[1]) * float(lens[1]))
 			var goes := atan2(-up.dot(out), -up.dot(down))
@@ -1451,7 +1463,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var p := at
 	for i in 3:
 		var goes := down * cos(a[i]) + out * sin(a[i])
-		var b := Basis(side, goes, side.cross(goes)) * from
+		var b := Basis(side, goes * (under_board if i < 2 else 1.0), side.cross(goes)) * from
 		b = Basis(out, (-aside + _hem_side * [0.0, 0.4, 1.0][i]) * (1.0 - _rolled)) * Basis(goes, _hem_twist * [0.0, 0.4, 1.0][i] * (1.0 - _rolled)) * b
 		var j: Vector3 = at + rest_d * float(joints[i])
 		links.append(Transform3D(b, p - b * j))
@@ -1472,7 +1484,7 @@ func _to_croup(a: PackedFloat32Array, lens: Array, hinge: Vector3, down: Vector3
 	var left := (global_transform * hinge).y - croup_y - CROUP_LINED
 	for i in 2:
 		left -= float(lens[i]) * Vector2(cos(a[i]), sin(a[i])).dot(falls)
-	return falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), -0.35, 1.0))      # (below zero: from behind the saddle up onto her)
+	return falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), -0.6, 1.0))      # (below zero: from behind the saddle up onto her)
 
 
 static var gown_gives := 0.04            # m: so far his gown gives itself before it pushes the cloth and the board out
@@ -2413,7 +2425,10 @@ func _swing_hung() -> void:
 		var up := clampf((floor_y - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
 		if up > (0.0 if rides else SHORT) and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
-			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * (smoothstep(SHORT, 0.3, up) if not rides else smoothstep(0.0, TURNS_BY, up) * _gains(at, SLANT if name == &"shield_back" else BOW_SLANT))
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
+			if rides:
+				most = (TURNED.x if name == &"shield_back" else TURNED.y) * smoothstep(0.0, TURNS_BY, up)
+				most *= _gains(at, TURNED.x if name == &"shield_back" else TURNED.y)
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2435,7 +2450,8 @@ func _swing_hung() -> void:
 			beneath = line
 
 
-const ON_HER := Vector2(0.01, 0.03)   # m over her back; and with a cloak between
+const TURNED := Vector2(0.8, -0.5)   # radians: a board and a bow in the saddle
+const ON_HER := Vector2(0.02, 0.04)   # m over her back; and with a cloak between
 const TURNS_BY := 0.16                # m her back may push it up before it is turned as far as it goes: higher, its head stands off where his neck is
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
