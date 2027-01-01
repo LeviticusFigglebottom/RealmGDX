@@ -1,6 +1,7 @@
 {
  "_": "Files that draw and are not on the list of scenes/valley/first_looks.gd. not_sudden: looked at, stands before the card goes or behind a card of its own, or is put up, hidden, with its level long before it is seen and wears what the level wears. not_judged_yet: nobody has looked; this list only gets shorter, a NEW effect goes on the list of first_looks.gd. not_judged_first_hours: met in the first two hours of play (weather, animals, fights, the Flagon, houses, the first dungeon, the horse): judged first.",
  "not_sudden": [
+  "res://scenes/valley/sk/valley_ways.gd",
   "res://world/dungeons/db/db_barrow_refuge.gd",
   "res://world/dungeons/db/howe_keeper.gd",
   "res://world/dungeons/db/lord_bowls.gd",
