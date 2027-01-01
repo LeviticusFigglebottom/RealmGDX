@@ -1,3 +1,3 @@
-# Result 0101_063125_people-one-c-p4_gt8 (part, 2 to come, by GT8)
+# Result 0101_063125_people-one-c-p4_gt8 (FINAL, nothing here)
 
-**GT8 has test_look_choices and test_w_watch_comes, taken over from GT6's end by the lead's word of 06:48 UTC (GT6 had ten of this commit).** errand_met, dead_teachers and talk_face_valley are GT7's. If one of my two runs already at GT6, keep it and say so.
+GT8 had taken suites over on 9c5667d7; the one sha is ba75789d since 06:56 UTC, and GT6 has answered one_truth and errands_by_screen. Nothing of it is played here.

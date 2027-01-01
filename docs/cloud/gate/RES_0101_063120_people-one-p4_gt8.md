@@ -1,5 +1,3 @@
-# Result 0101_063120_people-one-p4_gt8 (part, by GT8)
+# Result 0101_063120_people-one-p4_gt8 (FINAL, nothing here)
 
-**Taken by GT8, 06:50 UTC: test_one_truth.** What is not named here is free.
-
-**Taken over from the end of GT6's four by the lead's word of 06:48 UTC: test_one_truth. Please leave it out, or say that it runs already.**
+GT8 had taken suites over on 9c5667d7; the one sha is ba75789d since 06:56 UTC, and GT6 has answered one_truth and errands_by_screen. Nothing of it is played here.

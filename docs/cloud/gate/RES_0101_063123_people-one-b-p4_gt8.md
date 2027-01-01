@@ -1,3 +1,3 @@
-# Result 0101_063123_people-one-b-p4_gt8 (part, 2 to come, by GT8)
+# Result 0101_063123_people-one-b-p4_gt8 (FINAL, nothing here)
 
-**GT8 has test_orientation_live and test_errands_by_screen, taken over from GT6's end by the lead's word of 06:48 UTC.** If one of them runs already at GT6, keep it and say so.
+GT8 had taken suites over on 9c5667d7; the one sha is ba75789d since 06:56 UTC, and GT6 has answered one_truth and errands_by_screen. Nothing of it is played here.
