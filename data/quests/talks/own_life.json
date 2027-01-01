@@ -80,7 +80,8 @@
      "say": "{ask_money}",
      "answer": [
       "{money}"
-     ]
+     ],
+     "once": false
     },
     {
      "id": "home",
@@ -90,14 +91,16 @@
      ],
      "answer": [
       "{home}"
-     ]
+     ],
+     "once": false
     },
     {
      "id": "people",
      "say": "{ask_people}",
      "answer": [
       "{people}"
-     ]
+     ],
+     "once": false
     },
     {
      "id": "no",
@@ -106,14 +109,6 @@
       "matter_open"
      ],
      "do": "refuse"
-    },
-    {
-     "id": "bye",
-     "say": "{bye}",
-     "when": [
-      "!matter_open"
-     ],
-     "ends": true
     }
    ]
   }
