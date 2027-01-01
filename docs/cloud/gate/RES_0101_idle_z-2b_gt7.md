@@ -1,7 +1,7 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 10 to go**, GT7, 2027-01-01 20:37 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard; 18:02 UTC: test_errands, test_errands_by_screen, test_quest_where, test_life_law, test_watch_sets_out, test_wild_road_party, test_wild_hunt_journey, test_valley_soak, test_person_foe, test_crag_camp, test_a_fight_won, test_we_shelter_journey, test_we_open_sky_journey, test_siege_own_town, test_story_play_war, test_story_play_crown, test_story_play_faith, test_story_ends_by_keys, test_life_family_home, test_ws3_valley_talk_live, test_inn_town, test_door_parking, test_carters, test_grain_carts, test_monster_forms, test_hurt_on_the_way.** What is not named here is not mine.
+- **in work, 9 to go**, GT7, 2027-01-01 20:39 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard; 18:02 UTC: test_errands, test_errands_by_screen, test_quest_where, test_life_law, test_watch_sets_out, test_wild_road_party, test_wild_hunt_journey, test_valley_soak, test_person_foe, test_crag_camp, test_a_fight_won, test_we_shelter_journey, test_we_open_sky_journey, test_siege_own_town, test_story_play_war, test_story_play_crown, test_story_play_faith, test_story_ends_by_keys, test_life_family_home, test_ws3_valley_talk_live, test_inn_town, test_door_parking, test_carters, test_grain_carts, test_monster_forms, test_hurt_on_the_way.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **30 green, 12 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
+- **30 green, 13 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 **Both reds so far are on Z's list (STATUS_Z) with an owner, nothing new:**
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
@@ -81,6 +81,10 @@
     - base fab4e31a8: still to run
 - `test_life_family_home` rc 1, 545 s, 0 SCRIPT ERROR, peak 5071 MB, 1 beside at start
     - FAIL FH2 wed: the spouse moves into the bought house, told once by its name  [home= moved=0 toast=]
+    - base fab4e31a8: still to run
+- `test_ws3_valley_talk_live` rc 1, 125 s, 0 SCRIPT ERROR, peak 4850 MB, 1 beside at start
+    - CHECK FAIL L3 a topic choice answers on the panel ["I said a prayer for whoever came next, and that\'s you.", "Would you carry a word to Matron Edyth for me?"]
+    - TEST ws3_valley_talk_live FAIL (11 checks, 1 failed)
     - base fab4e31a8: still to run
 
 ## Green
