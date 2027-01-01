@@ -807,6 +807,88 @@ def hw_lamps():
     return s
 
 
+def hw_rope():
+    """The wheel with its hooks at one end, the strand going out from it, coils by thickness, hemp in a bale."""
+    s = _h()
+    s.box(-17, 0, -6, -16, 30, -5, "oak")
+    s.box(-17, 0, 3, -16, 30, 4, "oak")
+    s.box(-17, 0, -6, -5, 1, -5, "oak_d")
+    s.box(-17, 0, 3, -5, 1, 4, "oak_d")
+    s.box(-17, 29, -6, -16, 30, 4, "oak")
+    _wheel(s, -11, 20, -2, -1, 9, "oak_l", "pine", 8)
+    s.box(-17, 19, -5, -10, 21, -4, "oak")
+    s.box(-11, 19, -5, -10, 21, 0, "oak_d")
+    for k, y in enumerate((18, 20, 22)):
+        s.line((-2, y, -1), (18, 15 + k, -1), "hemp" if k % 2 else "hemp_d")
+    s.box(17, 0, -3, 18, 20, 1, "oak")
+    s.box(13, 0, -4, 18, 1, 3, "oak_d")
+    for i, (x, r) in enumerate(((-2, 5.4), (9, 4.4))):
+        for y in range(0, 8 - i * 2):
+            for (a, b, d) in disc_cells(r):
+                if d > r - 2.4:
+                    s.put(x + a, y, 3 + b, "hemp" if (y + int(math.atan2(b, a) * 3)) % 2 else "hemp_d")
+    s.box(0, 0, -9, 11, 9, -5, "straww")
+    s.box(3, 0, -9, 4, 10, -4, "hemp_d")
+    s.box(8, 0, -9, 9, 10, -4, "hemp_d")
+    return s
+
+
+def hw_cloth():
+    """Bolts to the ceiling by colour, a measuring table with the yard cut into its edge, the book of orders."""
+    s = _h()
+    s.box(-19, 0, -10, -18, 52, -5, "oak")
+    s.box(18, 0, -10, 19, 52, -5, "oak")
+    s.box(-19, 0, -10, 19, 52, -10, "oak_d")
+    cs = ("redc", "bluec", "greenc", "ochrec", "linen", "wool", "redc_d", "bluec_d")
+    for k, y in enumerate((23, 33, 43, 52)):
+        s.box(-19, y, -10, 19, y, -5, "oak")
+        if k < 3:
+            for i in range(6):
+                x = -17 + i * 6
+                if hash3(i, k, 0, 8) % 7:
+                    s.rounded(x, y + 1, -9, x + 4, y + 5 + hash3(i, k, 1, 8) % 3, -5, cs[(i * 3 + k * 5) % 8])
+    _bench(s, -19, 19, -4, 8, 20, 4)
+    for i in range(7):
+        s.put(-15 + i * 5, 20, 8, "inkw")
+    s.box(-12, 21, -2, 2, 21, 6, "redc")
+    s.box(-15, 21, -2, -11, 24, 6, "redc")
+    s.box(-12, 9, 9, -2, 21, 9, "redc")
+    s.box(-12, 21, 7, -2, 21, 9, "redc")
+    _book(s, 8, 21, 0, 8, 5, 1, "leather")
+    return s
+
+
+def hw_keel():
+    """A boat no longer than an arm on the table, ribs half in, the adzes in a row over it, tar and wool."""
+    s = _h()
+    _bench(s, -19, 19, -9, 6, 20, 6)
+    for x in range(-15, 16):
+        t = x / 15.5
+        lift = int(5 * t * t)
+        w = int(round(4.6 * math.sqrt(max(0.0, 1 - t * t))))
+        s.box(x, 21, -2, x, 22 + lift, -1, "oak")
+        for y in range(3):
+            if x < 3:
+                for side in (-1, 1):
+                    z = -2 + (w * (y + 1) // 3) if side > 0 else -1 - (w * (y + 1) // 3)
+                    s.box(x, 22 + y + lift // 2, min(z, -1), x, 23 + y + lift // 2, max(z, -2), "pine" if y % 2 else "pine_l")
+        if x in (5, 9, 12):
+            for side in (-1, 1):
+                for y in range(5):
+                    z = -1 + side * (w * (y + 1) // 5)
+                    s.box(x, 22 + y + lift // 2, min(z, -1), x, 22 + y + lift // 2, max(z, -1), "pine_l")
+    _rack(s, -19, 19, -10, 36, 48)
+    for i in range(5):
+        x = -15 + i * 7
+        s.box(x, 33 - i % 2 * 2, -8, x, 47, -8, "oak_l")
+        s.box(x - 1, 44, -8, x + 4, 46, -8, "steelw" if i % 2 else "iron_l")
+    _pot(s, -12, 1, 2, 4, 6, "inkw")
+    _basketw(s, 10, 0, 1, 5, 7, "wool")
+    for (a, b, d) in disc_cells(4.0):
+        s.put(-12 + a, 0, 2 + b, "oak_d")
+    return s
+
+
 # ------------------------------------------------------------------ the one odd thing
 
 def ho_milestone():
@@ -1386,7 +1468,7 @@ MODELS = [v for k, v in sorted(globals().items()) if k[:3] in ("hw_", "ho_", "hk
 ROOM = {"hw": (40, 20), "ho": (24, 16), "hk": (24, 16)}      # floor in voxels: HomeSpots.SLOTS times two
 
 
-MATTED = ("hw_boat", "hw_carter", "hw_plough", "hw_saddler", "hw_scribe", "hw_shoemaker", "hw_stitcher", "hw_trapper", "hw_washer", "hw_baskets", "hw_joiner", "hw_shepherd", "hw_painter")
+MATTED = ("hw_boat", "hw_carter", "hw_plough", "hw_saddler", "hw_scribe", "hw_shoemaker", "hw_stitcher", "hw_trapper", "hw_washer", "hw_baskets", "hw_joiner", "hw_shepherd", "hw_painter", "hw_rope", "hw_cloth", "hw_keel")
 
 
 def _mat(s):

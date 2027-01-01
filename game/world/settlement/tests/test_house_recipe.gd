@@ -127,7 +127,7 @@ func _country(j: String) -> RegionDesign:
 	var order := count.keys()
 	order.sort_custom(func(a: String, b: String) -> bool: return int(count[a]) > int(count[b]))
 	print("     trades: %s" % [order.map(func(k: String) -> String: return "%s%s %d" % ["" if not HouseRecipe.craft_of(k).is_empty() else "-", k, count[k]])])
-	_ok("HR4", with_craft * 2 >= all, "%s: %d of %d homes have a trade of the table" % [j, with_craft, all])
+	_ok("HR4", with_craft * 10 >= all * 6, "%s: %d of %d homes have a trade of the table" % [j, with_craft, all])
 	_ok("HR6", day.is_empty() and out_n > 0, "%s: %d are out at their trade by day, and all of them home at night" % [j, out_n], str(day.slice(0, 3)))
 	_ok("HR7", misplaced.is_empty() and took > 0, "%s: %d businesses in homes, %d in one of their own trade" % [j, took, took_own], str(misplaced.slice(0, 5)))
 	var was := var_to_str(big["buildings"])

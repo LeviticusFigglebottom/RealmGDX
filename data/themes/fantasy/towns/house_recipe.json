@@ -502,6 +502,54 @@
     "done": "It is cloudy, and cloudy, and then all at once there is {keeper} on the other side of it, yellow, looking back at you.",
     "again": "\"Your pane is in the lamp by the bridge. Go past it at night.\""
    }
+  },
+  "rope_maker": {
+   "model": "hw_rope",
+   "name": "rope wheel",
+   "look": [
+    "Short ends, twisted into long ones. The thin coil is for sale, the thick one is for hope.",
+    "A wheel with three hooks, three strands going out from it, and coils stacked by thickness.",
+    "New hemp by the bale, and a coil as thick as a wrist for a ship that will be spoken of."
+   ],
+   "act": {
+    "text": "Walk the strand back",
+    "hint": "Twenty minutes, backwards",
+    "minutes": 20,
+    "done": "You walk backwards with the strand, out by the door and across the yard, while {keeper} turns. You find the hen trough with your heel. The rope is even.",
+    "again": "\"Your length is on a bell. Listen for it. That pull is you.\""
+   }
+  },
+  "cloth_seller": {
+   "model": "hw_cloth",
+   "name": "bolts of cloth",
+   "look": [
+    "Ends and remnants, folded so that the best side shows.",
+    "Bolts up to the ceiling, a table with the yard cut into its edge, and a red cloth half measured.",
+    "Cloth from four countries. The book of orders lies open, at a page that somebody wishes you to read."
+   ],
+   "act": {
+    "text": "Hold the other end",
+    "hint": "Ten minutes; keep it taut",
+    "minutes": 10,
+    "done": "You hold, {keeper} measures, and counts aloud, and at eleven looks up. \"Twelve,\" says {keeper}, \"for an honest face,\" and cuts.",
+    "again": "\"The honest face! Come and hold this, and say nothing.\""
+   }
+  },
+  "boat_builder": {
+   "model": "hw_keel",
+   "name": "boat on the table",
+   "look": [
+    "A boat as long as an arm, made of what was left of a bigger one.",
+    "A boat as long as an arm, with half its ribs in. The real one will have the same mistakes, so they are made here first.",
+    "A model with every plank in its place. Somebody has signed the keel, where only fish will read it."
+   ],
+   "act": {
+    "text": "Say whether she is straight",
+    "hint": "Ten minutes, with one eye shut",
+    "minutes": 10,
+    "done": "You shut one eye, and then the other. She leans a hair to the left. {keeper} has known it for a week, and was waiting to hear if it could be seen.",
+    "again": "\"She is straight now. You cost me four days, and I thank you.\""
+   }
   }
  },
  "odd": {
