@@ -1,4 +1,4 @@
-# Result 0101_123603_weapons-full6-p8_gt8 (part, 2 to come, 12:46 UTC, by GT8)
+# Result 0101_123603_weapons-full6-p8_gt8 (part, 1 to come, 12:48 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0735@b456e151; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_hero_framing | PASS | 0 | 1 | 0 | 0 |
 | test_lock_choice | PASS | 0 | 48 | 0 | 0 |
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 49 | 0 | 0 |
+| test_whole_or_gone | PASS | 0 | 180 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 157 s)
 ```
@@ -30,6 +31,10 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 FAIL [dll.realm_voxel_bin_mirror_identical]
 OVERHAUL_P2_DIGEST: 2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
 OVERHAUL_P2_TESTS: passed=172 failed=1 digest=2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
+```
+
+**test_whole_or_gone** (rc=0, 180 s)
+```
 ```
 
 **Taken by GT8, 12:43 UTC: test_every_script_loads, test_hero_framing, test_lock_choice, test_overhaul_p2_perf_and_viewmodel, test_whole_or_gone.** What is not named here is free.
