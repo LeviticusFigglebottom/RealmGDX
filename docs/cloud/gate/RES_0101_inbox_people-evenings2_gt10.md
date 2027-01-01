@@ -5,6 +5,7 @@
 PEOPLE's second request in INBOX_GT10 (the three evenings in three peoples' towns), on dd839fff6c (claude/prod-people-ask-evenings-2).
 **Where the text is:** Each evening stands whole in `gate/RES_0101_people-evening2_<FOLK>_gt10.md`.
 **FAIL TA0 for the three you named: none of them has a town there.** The peoples of the towns, as printed: dark_age fenfolk 5, imperial 3, clanfolk 5, hearthfolk 7; free_cities hearthfolk 5, fenfolk 5, imperial 1, clanfolk 3; daggerfall_classic fenfolk 22, clanfolk 24, imperial 9, hearthfolk 25, fjordfolk 10. So I took: dark_age **imperial**, free_cities **clanfolk**, daggerfall_classic **fjordfolk**. (No forgefolk or wellfolk town in any of the three.)
+**All three are through, each whole on its page:** `RES_0101_people-evening2_imperial_gt10.md`, `..._clanfolk_gt10.md`, `..._fjordfolk_gt10.md`.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
