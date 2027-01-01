@@ -1,30 +1,43 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-## 1 January 2027, 02:10 UTC: batch for after the one next build. Newest; it wins over everything below
-**The branch: `claude/cloud-y-nature-join`.** At this hour 52f6d23ce06241a318a87ed537febcc2d1545622. It is `cloud-y-next` 5f513bf93f, batch 11's tip 70c780f260 and NATURE's last finished tip 251ba12a71 in one tree, with 73 of 88 kinds that have a moment, all 31 voices, the table of places and its checks. No C++, no library. NATURE's two newer commits (4b49b74b57, 61955857e8) say WIP and are not in it.
-**Not READY yet, for one reason:** the home valley's second and third tales, its second ends and seeds 1 and 11 are being played by keys now (the lead's order). What is red is mended first; then I write READY here.
+## HANDOFF, 1 January 2027, 04:55 UTC. Newest; it wins over everything below
+### READY for the batch after the one next build: `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
+`cloud-y-next` 5f513bf93f, batch 11's tip 70c780f260 and NATURE's last finished tip 251ba12a71 in one tree: 73 of 88 kinds with a moment, all 31 voices, the table of places (`y/PLACES_TABLE.md`). No C++, no library. It merged into `cloud-z-p4` without a clash at 03:45 UTC (only the merge was tried, nothing was run on it). NATURE's three newer commits say WIP and are not in it.
+### Already in Z's open tip: `claude/cloud-y-crag-p4` fcac0d1f88
+The outlaws' camp on the crag: its card and its three living men say the same (QA). QUESTS took out its own lock in favour of it; the five copper may stay.
 
-| proof | result |
-|---|---|
-| the stage, all 73 kinds, every tale, every end, a load (on 1c5006f44c) | 1956/1956 |
-| data of the moments 78/78; of the places 21/21; words 5/5; signs 5/5; apart 5/5 | green |
-| great forms (the chalk horse is asked in its own drawing now) | 16/16 |
-| the country's dens by keys | 8/8, see below |
-| by keys, home valley, seed 5, first tale | all sixteen whole |
-| by keys, seed 1 (windmill, battlefield, gallows hill, hermit), seed 11 (windmill, battlefield, hillfort, tor), first tale | whole; the hermit after his goat was moved out of the door |
-| troubles 9/9, encounters 22/22, onward 14/14, villains 16/16 | green |
-| tools list on 1c5006f44c | 118 of 119; red: signal_fit at NATURE's `own_ground.gd:208`, a false alarm by name. Overhaul checks ok |
+| proof | on | result |
+|---|---|---|
+| the stage: all 73 kinds, every tale, every end, a load | 3322a88881 | **1959/1959** |
+| the home valley by keys, seed 5: every place that has a moment, **first, second and third tale** | its branch, in the course of the night | whole; of the shrine at home the third tale only at the next shrine out in the country |
+| the same, **second ends**, first tale | as above | whole |
+| seeds 1 and 11 by keys: shrine, ring of stones, wolf den, monster lair, lodge, shepherd, millpond weir, windmill, battlefield on both; gallows hill and hermit on 1; hillfort and tor on 11 | as above | whole (battlefield, gallows hill and hillfort: also the second end, on 11) |
+| moments' data 78/78, places' data 21/21, word 5/5, signs 5/5, reach 9/9, country places 8/8, country dens 8/8, troubles 9/9, great forms 16/16 | great forms on 665ee269d7, places' data on 6d7dc8ce0f's parent, the others on 3322a88881 or its data | green |
+| the tools list | 3322a88881 | 118 of 119; red: signal_fit, see below. Every script loads (4041) |
 
-**A fault for a newcomer, mended:** since a country den's beasts are live, whoever walked up to the wolf earths upright was in a fight before its key could show; the word he got said only "go closer". It now says to creep, and by which key. The test walked upright too, and was red on batch 11's base for that reason (6 of 8); it creeps now.
+### What a newcomer would have met, found by the keys tonight and mended
+1. **The shrine 88 m from the start and the ring of stones had no moment**, though I had told the lead so: they are the valley's own hand-built places, and a moment lived only at a body. Both have theirs now. The falls' spit and the crag have none, and their cards no longer speak of one.
+2. **Beside the wolf den there was nothing to do** when three other places lay within 95 m (seed 11): the first three in the list had the room. The nearest comes first now, and six may live.
+3. **Facing the ring of stones he could not howl** at the den (seed 1): the ring's card took the key. At the thing of a moment no farther place's card does now.
+4. **What a moment laid on a seat sometimes lay on the land below** (the rocking stone on the tor, two times in five): it began in the body's first frame, before physics knew the body. It waits for two steps now. My explanation of yesterday, the narrow seat, was wrong.
+5. **The wolf earths in the country:** walked at upright he was in a fight before the key could show. The word he gets says to creep, and by which key.
 
-- **Known red:** `test_place_finds` 3 of 4 (the ruined tower's find lies 6.5 m off) and `test_own_ground` for kinds NATURE has not turned yet: both NATURE's, both listed with their reason.
-- **Never run or seen:** the moments by mouse; second and third tales out in the country, but for a few; two players; core profile; a real card; sound. All pictures are llvmpipe / NOT GPU-verified.
-- **No voice is heard by a player yet:** the 31 rows wait for PEOPLE's panel to read them (`y/VOICES_NEEDS.md`). Then the ten nearest first, by keys and by mouse.
-- **Kurgan on craggy ground:** 8 of 9 stones in two rides by keys; the third ride was not ridden. Whole on plain ground.
-- **The bounty as a goal** is `claude/cloud-y-villain-task` (on MQ's `cloud-mq-tasks`), 21/21; it goes with MQ's. A villain's messenger and a rising have no goal yet.
-- **Waits:** AU's calls (`cloud-au-calls-places`) until Z has both branches. WORLDGEN: two great places in every country.
-- **Stray branch:** `claude/cloud-y-kin-lock`, empty, equal to `cloud-z-b11`. Deleting it failed: "RPC failed; HTTP 403 ... send-pack: unexpected disconnect while reading sideband packet". I left it.
-- All older `cloud-y-b11`, `-rest*`, `-voices-*` are contained in the join.
+### Known red, not mine to cure
+`test_place_finds` 3 of 4 (the ruined tower's find, 6.5 m off) and `test_own_ground` for kinds not turned yet: NATURE's. `signal_fit` at NATURE's `own_ground.gd:208`: a false alarm by name.
+### Never run or seen
+Moments by mouse; second and third tales and second ends out in the country, but for a few; two players; the core profile; a real card; sound. All pictures are llvmpipe / NOT GPU-verified. Kurgan on craggy ground: 8 of 9 stones in two rides, the third not ridden.
+### Waits for others
+- **PEOPLE:** no code reads the 31 voices yet (`y/VOICES_NEEDS.md`). Then the ten nearest first, by keys and by mouse.
+- **AU:** `cloud-au-calls-places` until Z has `cloud-au-b12-p5` in the same tree.
+- **WORLDGEN:** two of the six great places in every country, one within two days' ride; then somebody near the start must have heard of it.
+- **NATURE:** the next finished tip, to be joined; the meadow and the finds are in it.
+- **MQ:** the bounty as a goal, `claude/cloud-y-villain-task` (on `cloud-mq-tasks`), 21/21, goes with MQ's. A villain's messenger and a rising have no goal yet.
+### Next for Y
+The voices when they can be heard; the moments by mouse; the country's second tales; the kurgan's third ride. The fifteen mouths of dungeons are left alone unless the lead wants them.
+### Traps
+- `test_place_moments.gd`: `Y_NEAR=1` is the nearest place that truly has a moment; `Y_END=2` the second end; `Y_TALE`; dens and hunting grounds by `test_place_moments_dens.gd`. A kind "none in this country" is played on another place's ground: that proves the moment, not the place.
+- Stray branch `claude/cloud-y-kin-lock`, empty, equal to `cloud-z-b11`. Deleting it failed: "RPC failed; HTTP 403 ... send-pack: unexpected disconnect while reading sideband packet". I left it.
+- The branches `cloud-y-b11`, `-rest*`, `-voices-*` are contained in the join.
 
 **2026-12-31 19:30 UTC. In work, nothing READY yet.** For batch 12, 5f513bf93f stays the named sha until I write another.
 
