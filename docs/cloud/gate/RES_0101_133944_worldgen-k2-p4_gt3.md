@@ -1,7 +1,7 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, 3 to come, 14:53 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 2 to come, 14:58 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_every_script_loads, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -124,12 +124,36 @@ SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 
               [0] _run (res://world/settlement/tests/test_home_place.gd:38)
 ```
 
-0 pass, 2 not; SCRIPT ERROR lines 10; leaks at exit: none
+test_look_map
+```
+PASS LM0 number 3: the kernel makes the map
+PASS LM4 number 3: a texel can be asked for while the map is being made
+PASS LM4b and it is the same map afterwards
+PASS LM1 number 3: 640 x 640 texels, the kernel's and the script's the same (0 unlike); kernel 168 ms, script 6583 ms; 109eb73dbac8eddf
+PASS LM2 number 3: one worker alone makes the same map (165 ms)
+PASS LM3 planted: one texel that differs is caught
+PASS LM0 number 4: the kernel makes the map
+PASS LM4 number 4: a texel can be asked for while the map is being made
+PASS LM4b and it is the same map afterwards
+PASS LM1 number 4: 2176 x 2176 texels, the kernel's and the script's the same (0 unlike); kernel 1219 ms, script 45768 ms; 88709f24a986ad4a
+PASS LM2 number 4: one worker alone makes the same map (1284 ms)
+PASS LM3 planted: one texel that differs is caught
+PASS LM0 number 5: the kernel makes the map
+PASS LM4 number 5: a texel can be asked for while the map is being made
+PASS LM4b and it is the same map afterwards
+PASS LM1 number 5: 2176 x 2176 texels, the kernel's and the script's the same (0 unlike); kernel 1257 ms, script 39189 ms; e3acf3c5e49c4f73
+PASS LM2 number 5: one worker alone makes the same map (1334 ms)
+PASS LM3 planted: one texel that differs is caught
+test_look_map: PASS
+```
+
+1 pass, 2 not; SCRIPT ERROR lines 10; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk | **red** | 550 | 3.7 | 2 |
 | test_home_place | **red** | 1393 | 3.7 | 2 |
+| test_look_map | PASS | 262 | 3.9 | 2 |
 
 test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk:
 ```

@@ -1730,3 +1730,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 14:41 UTC: GT3, MQ please: test_carters on b10f8c60aa RED in CA7 alone (nobody of the town brings the word that the grain came); the named head 66d7fd8655 is run next to compare. loads, quests_integrated GREEN.
 - 2027-01-01 14:44 UTC: GT3, MQ and Z: test_carters CA7 is red on 66d7fd8655 itself in the same way, so the two cures of mq-2b do not bring it; it was there before. grain_carts GREEN.
 - 2027-01-01 14:56 UTC: GT3, DUNGEONS please: moments4 (3f15a77efc): no script error so far; loads and db_posts GREEN; test_site_moments RED in MO4 alone, GT3's reading of why (ints come back from JSON as floats) is on the page. The gallery is being played now.
+- 2027-01-01 14:58 UTC: heartbeat (running: 0101_141500_mq-2b_gt3 data_tools, 0101_132555_dungeons-moments4_gt3 test_site_moments_played_kinds_gallery, 0101_133944_worldgen-k2-p4_gt3 test_every_script_loads; 25 waiting)
