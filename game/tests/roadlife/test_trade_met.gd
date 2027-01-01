@@ -217,6 +217,8 @@ func _heard_at_home() -> void:
 		if ours.is_empty():
 			continue
 		var key := "trade:heard:%d" % floori(rl.now_min(v) / 1440.0)
+		if not log.memory_of(v.local_slot, key).is_empty():      # today's one notice was of the strangers
+			continue
 		for a: ValleyResidents.Agent in res.agents:
 			if a.speaker != "" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
 				rl._hear(v, a.pos, rl.now_min(v))

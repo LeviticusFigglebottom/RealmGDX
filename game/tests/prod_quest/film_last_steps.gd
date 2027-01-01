@@ -15,6 +15,9 @@ func _rein_room(mo: ValleyMounts) -> void:
 	mo.grant_horse(s, "bramble", "earned")
 	mo.saddle_horse(s)
 	await _frames(20)
+	var ori := ValleyOrientation.of(v)            # what the rows before have told him on a card would take the first key
+	(ori.get(&"_pops") as Array).clear()
+	ori.call(&"_close_road_choice")
 	var hb := mo.body(s, "bramble")
 	for t in TIGHT.size():
 		var c := TIGHT[t]
