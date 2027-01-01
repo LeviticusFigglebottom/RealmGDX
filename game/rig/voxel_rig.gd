@@ -1168,6 +1168,7 @@ static var cloak_boarded := 0.4            # ... under a board on his back: more
 const UNDER_BOARD := 0.9                   # rad: so far it bends under the board's foot
 const BOARD_THICK := 0.6                   # voxels
 ## What his calves push out below the board's foot takes the foot with it: the board lies on the cloak and gives, at once, and sinks back.
+static var board_by_edge := true           # (false: about the cloak's hinge, planted)
 static var board_gives := 0.16             # rad at most
 const BOARD_BELOW := 0.87                  # of the cloak's length
 const BOARD_SINKS := 0.5                   # rad/s
@@ -1492,8 +1493,11 @@ func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: Pac
 		need += short
 	need = minf(need, board_gives) * (1.0 - _rolled)
 	_board_out = maxf(need, _board_out - BOARD_SINKS * dt)
-	var turn := Basis(down.cross(out).normalized(), _board_out)
-	board.transform = Transform3D(turn, at - turn * at) * hangs
+	# about its upper edge, where that hangs under the cloak's hinge: over a bow the edge itself came off him. So much more, that its foot goes as far
+	var top := clampf((hangs * _top_of(board) - at).dot(down), 0.0, foot * 0.5) if board_by_edge else 0.0
+	var about := at + down * top
+	var turn := Basis(down.cross(out).normalized(), _board_out * foot / maxf(foot - top, 0.01))
+	board.transform = Transform3D(turn, about - turn * about) * hangs
 	_board_as[1] = board.transform
 
 
@@ -2296,6 +2300,28 @@ func _foot_of(at: Node3D) -> Vector3:
 		if f.y < foot.y:
 			foot = f
 	return foot
+
+
+## And its highest.
+func _top_of(at: Node3D) -> Vector3:
+	var top := Vector3.DOWN * 9.0
+	for it: Node3D in at.get_children():
+		if not it.has_meta(&"top") or it.get_meta(&"top_as") != it.transform:
+			var high := Vector3.DOWN * 9.0
+			for m: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh == null:
+					continue
+				var x := it.transform * GearSeat._within(it, m)
+				for v: Vector3 in m.mesh.get_faces():
+					var p := x * v
+					if p.y > high.y:
+						high = p
+			it.set_meta(&"top", high)
+			it.set_meta(&"top_as", it.transform)
+		var f: Vector3 = it.get_meta(&"top")
+		if f.y > top.y:
+			top = f
+	return top
 
 
 ## The arm is loose in the straps when nobody is near: the board hangs from it, its point nearly down, as far as they give.
