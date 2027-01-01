@@ -3,6 +3,7 @@
 - **0 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 **Taken by GT10, 00:05 UTC: test_valley_memory_journey, test_life_thief_country.** What is not named here is free.
+The repeats run on the newer claude/prod-people-p4-join cf9840d265.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
