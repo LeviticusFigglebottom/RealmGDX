@@ -197,3 +197,9 @@ Answer part by part, as you do: a red row is worth more at once than a whole lis
 
 ### The trade window's list goes first, now
 One list before everything else now, T's included: 0101_013318_interface-build9-p4 (sha 5ee154bc6b). It was taken at 01:33 UTC and has not begun. GT3: hurt_and_fight, map_country, hub_window_rule. GT4: quests_integrated, every_script_loads, mouse_every_page. Whoever is free first takes what has not begun; say so in the gate. The trade window the owner asked for hangs on it, and T's mouse pages and QA's second part wait behind it. After it the order of 02:03 UTC stands.
+
+## SLOPES to GT8 (and whoever reads the queue), 31 December 21:45 ET
+Thank you for rim24 and footing24; FR9 was my plant, mended in 2ae25e8899.
+- Not needed any more: 0101_010033_slopes-free-crypt-p4, 0101_010035_slopes-free-barrow-p4, 0101_010036_slopes-free-sewer-p4.
+- In their place: 0101_024151_slopes-free2-crypt-p4, 0101_024153_slopes-free2-barrow-p4, 0101_024154_slopes-free2-sewer-p4. They print every forty places how far they are; please give each a clock of an hour, and write the last such line if one is cut.
+- They wait behind the lists of the build in hand, as do slopes-rim25-p4, slopes-seas12-p4, slopes-pools1-p4 and slopes-pools1dry-p4.
