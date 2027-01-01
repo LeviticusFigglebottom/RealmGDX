@@ -20,6 +20,7 @@ const SHORE_RISE := 0.7                 # ... and by the water no steeper than t
 const FLAT_M := 0.03                     # trodden earth lies this much over the land
 const THIN := 2                          # columns of earth so many voxels thick are trodden ground, no heap
 const GONE := -1000.0
+const SKIN_UV := 64                      # UV2.x of its mesh from here on: this and the material of its bare ground; UV2.y how much of it is bare (voxel_terrain.gdshader)
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
@@ -479,6 +480,14 @@ func mesh() -> ArrayMesh:
 	M.ensure_tables()
 	var buf := M._Buf.new()
 	var w := nx + 1
+	var told := PackedVector2Array()                      # for the ground's shader, which reads what lies here from the country's page and cannot know of this
+	var worn := PackedFloat32Array()                      # a node: how much of the four cells round it is bare, 0..1
+	worn.resize(w * (nz + 1))
+	for b in nz:
+		for a in nx:
+			if m[b * nx + a] < 254:
+				for q: int in [b * w + a, b * w + a + 1, (b + 1) * w + a, (b + 1) * w + a + 1]:
+					worn[q] += 0.25
 	for b in nz:
 		for a in nx:
 			var mt := int(m[b * nx + a])
@@ -491,6 +500,11 @@ func mesh() -> ArrayMesh:
 			var col := M.top_color(mb)
 			buf.quad(Vector3(xa, h[at], za), Vector3(xa + CELL, h[at + 1], za), Vector3(xa + CELL, h[at + w + 1], za + CELL), Vector3(xa, h[at + w], za + CELL), Vector3.UP,
 				col, col, col, col, M._kind[mb >> 2], absf(h[at] - h[at + w + 1]) > absf(h[at + 1] - h[at + w]), mb)
+			var by := float(SKIN_UV + (mt if mt != 254 else (_worn_by(a, b) if worn[at] + worn[at + 1] + worn[at + w] + worn[at + w + 1] > 0.0 else F.Mat.DIRT)))
+			told.append(Vector2(by, worn[at]))
+			told.append(Vector2(by, worn[at + 1]))
+			told.append(Vector2(by, worn[at + w + 1]))
+			told.append(Vector2(by, worn[at + w]))
 			var e := buf.n.size()
 			buf.n[e - 4] = _normal(a, b)
 			buf.n[e - 3] = _normal(a + 1, b)
@@ -504,10 +518,23 @@ func mesh() -> ArrayMesh:
 	arr[Mesh.ARRAY_NORMAL] = buf.n
 	arr[Mesh.ARRAY_COLOR] = buf.c
 	arr[Mesh.ARRAY_TEX_UV] = buf.uv
+	arr[Mesh.ARRAY_TEX_UV2] = told
 	arr[Mesh.ARRAY_INDEX] = buf.idx
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return out
+
+
+func _is_worn(a: int, b: int) -> bool:
+	return a >= 0 and b >= 0 and a < nx and b < nz and m[b * nx + a] != NONE and m[b * nx + a] != 254
+
+
+## What lies bare at a cell, or next to it where turf grows in it: there the bare ground may reach over.
+func _worn_by(a: int, b: int) -> int:
+	for q: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+		if _is_worn(a + q.x, b + q.y):
+			return m[(b + q.y) * nx + a + q.x]
+	return F.Mat.DIRT
 
 
 ## What feet, hooves, arrows and thrown things meet: the same surface; cells of a row that lie in one plane are one piece.

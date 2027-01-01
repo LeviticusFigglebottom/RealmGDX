@@ -1,7 +1,7 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The places of the open country in the real game, each near by and from its road, at the hours asked, many in one start.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/country_tour.gd -- out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [kinds=windmill,crypt] [hours=12.5,18.7] [views=near,road,side] [each=1] [dry=1] and region_tour's own arguments
+##     --prefs-dir=<dir> [kinds=windmill,crypt] [hours=12.5,18.7] [views=near,road,side,coming,in] [each=1] [dry=1] and region_tour's own arguments
 ## The rows are the ones the game itself plans (ValleyPlaces: the valley's, the country's, dens and scenic places) and the region's
 ## dungeon mouths, and its hamlets (kind `hamlet`, from its green); nothing is put down for the picture. A kind the land did not get is named: "MISS <kind>". Kinds are brought
 ## together by a data folder whose lands name only those (REALM_DATA_DIR).
@@ -105,6 +105,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			var half := PoiBody.half_of(kind)
 			var from := (lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.35, half.y + 3.5), float(lie["yaw"]))
 			views["near"] = [from, clampf(PoiBody.tall_m(kind) * 0.35, 1.2, 4.0)]
+			views["in"] = [(lie["mid"] as Vector2) + PoiBody.turn(Vector2(0.0, half.y * 0.95), float(lie["yaw"])), 0.9]      # among its things
 			views["side"] = [(lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.9, half.y + 1.0), float(lie["yaw"])), 1.8]
 		if r.has("radius"):
 			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.

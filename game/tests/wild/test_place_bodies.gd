@@ -10,6 +10,7 @@ extends SceneTree
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB17 where a place leaves its ground alone the meadow's grass may grow (OwnGround.free_of), and nowhere through what stands there
 ##   PB18 ground trodden into the land as it lies is seen on rolling land (planted: the land read too coarsely, and the turf covers it)
+##   PB19 a place's smooth ground tells the shader where it is bare and of what (planted: a mesh that tells nothing; the page's turf was painted over it)
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
@@ -180,6 +181,32 @@ static func _trodden_seen(kind: String, n: int) -> Vector2i:
 	return out
 
 
+## Cells of a place's ground whose mesh tells the shader what lies there, and all that were asked: bare ones among bare ones, turf among turf.
+static func _told(g: OwnGround, arr: Array) -> Vector2i:
+	var out := Vector2i.ZERO
+	var uv2: Variant = arr[Mesh.ARRAY_TEX_UV2]
+	var q := 0
+	for b in g.nz:
+		for a in g.nx:
+			if g.m[b * g.nx + a] == OwnGround.NONE:
+				continue
+			q += 4
+			var round_it := 0
+			for k in 9:
+				round_it += int(g._is_worn(a + k % 3 - 1, b + k / 3 - 1))
+			if round_it != 0 and round_it != 9:
+				continue
+			out.y += 1
+			if not uv2 is PackedVector2Array or (uv2 as PackedVector2Array).size() < q:
+				continue
+			var ok := true
+			for k in 4:
+				var t: Vector2 = uv2[q - 4 + k]
+				ok = ok and t.x >= OwnGround.SKIN_UV and is_equal_approx(t.y, 1.0 if round_it == 9 else 0.0) and (round_it == 0 or int(t.x) == OwnGround.SKIN_UV + g.m[b * g.nx + a])
+			out.x += int(ok)
+	return out
+
+
 func _run() -> void:
 	var a := {}
 	for s: String in OS.get_cmdline_user_args():
@@ -285,6 +312,15 @@ func _one(kind: String, wp: WildPlaces) -> void:
 				room += int(gap > 0.3)
 				grown += int(gap > 0.3 and c.vol.get_voxel(i, c.gy + 6, k) != 0)
 	_gate("PB17", grown == 0, kind + ": the meadow comes up to what stands there and not through it", "%d through, %d spots free" % [grown, room])
+	if made[0].get("own") != null:
+		var g: OwnGround = made[0]["own"]
+		var sm := g.mesh()
+		if sm != null:
+			var arr := sm.surface_get_arrays(0)
+			var told := _told(g, arr)
+			arr[Mesh.ARRAY_TEX_UV2] = null
+			var mute := _told(g, arr)
+			_gate("PB19", told.y > 0 and told.x == told.y and mute.x == 0, kind + ": its ground tells the shader where it is bare", "%d of %d cells; planted, a mesh that tells nothing: %d" % [told.x, told.y, mute.x])
 	if kind == "fishing_weir":
 		var fine := _trodden_seen(kind, int(PoiBody.row(kind).get("relief", PoiBody.RELIEF)))
 		var coarse := _trodden_seen(kind, PoiBody.RELIEF)
