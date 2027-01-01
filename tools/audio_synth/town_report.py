@@ -24,6 +24,7 @@ from play_sheet import clicks  # noqa: E402
 
 BACKGROUND = ("bed", "music")
 GONE_M = 10.0
+SEEN_M = 15.0                  # a stag that roars forty metres off in a wood need not be there to be seen; one beside him must
 
 
 def looks(path: Path) -> list[dict]:
@@ -63,8 +64,8 @@ def sums(rows: list[dict]) -> dict:
     for r in walk:
         for s in r["on"]:
             by[s["c"].rstrip("0123456789").rstrip("_")] = by.get(s["c"].rstrip("0123456789").rstrip("_"), 0) + 1
-    beasts = [s for r in walk for s in r["on"] if s["k"] == "beast" and "me" in s]
-    out["% of the beasts' voices and steps without a body"] = pct(sum(not has_body(s) for s in beasts), len(beasts))
+    beasts = [s for r in walk for s in r["on"] if s["k"] == "beast" and s.get("me", 99.0) <= SEEN_M]
+    out["% of the beasts' voices and steps within 15 m without a body"] = pct(sum(not has_body(s) for s in beasts), len(beasts))
     out["covered by the rest, % of a kind's looks (mostly by)"] = ", ".join(f"{key} {v:.0f}{f' ({c})' if c else ''}" for key, (v, c) in covers(walk).items())
     out["most often"] = ", ".join(f"{c} {pct(n, len(walk)):.0f}%" for c, n in sorted(by.items(), key=lambda q: -q[1])[:12])
     return out

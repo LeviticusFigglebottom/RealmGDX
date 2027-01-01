@@ -51,4 +51,4 @@ def test_what_covers_what():
 
 def test_a_beast_without_a_body_is_counted():
     b = {"c": "wolf_growl_1", "k": "beast", "db": -40.0, "m": 5.0, "me": 5.0}
-    assert t.sums([look(0, [b | {"body": False}, b | {"body": True}])])["% of the beasts' voices and steps without a body"] == 50.0
+    assert t.sums([look(0, [b | {"body": False}, b | {"body": True}])])["% of the beasts' voices and steps within 15 m without a body"] == 50.0

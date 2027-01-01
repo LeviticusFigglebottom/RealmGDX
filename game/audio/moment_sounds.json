@@ -967,6 +967,42 @@
    "generator": "tools/audio_synth/moment_sounds.py"
   },
   {
+   "name": "pod_swells",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "A wet hide is stretched from within, faster and higher for two seconds, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_ripe",
+   "kind": "loop",
+   "seconds": 2.5,
+   "prompt": "Stretched to its end it trembles, high and tight, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_bursts_1",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "It bursts dully, and what was in it falls about, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pod_bursts_2",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "It bursts dully, and what was in it falls about, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
    "name": "dead_kindles_1",
    "kind": "sfx",
    "seconds": 1.5,
