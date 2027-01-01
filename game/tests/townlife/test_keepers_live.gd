@@ -39,8 +39,8 @@ func _run() -> void:
 		if String((e["town"] as Dictionary)["tier"]) == "village" and ASKED.keys().all(func(k: String) -> bool: return kinds.has(k)):
 			place = e
 	_ok("KL1", not place.is_empty(), "a village with a court and a bathhouse, and both are kept", (place.get("town", {}) as Dictionary).get("name", ""))
-	await _to_morning(drive, v)
 	for kind: String in ASKED if not place.is_empty() else {}:
+		await _to_morning(drive, v)            # (a juror sits all day: the baths are for the next)
 		await _at(drive, v, tl, place, TD.kinds_of(place)[kind], String(ASKED[kind]))
 	print("KEEPERS LIVE: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	await drive.finish()

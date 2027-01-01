@@ -1,5 +1,5 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free; floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free (or by use); floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
  "share_by_wealth": [0.11, 0.15, 0.17, 0.19],
  "use_of": {
   "inn": "inn",
@@ -479,6 +479,19 @@
   "podium_temple": {
    "pieces": ["candles", "jars", "lampstand", "chest", "candles", "lampstand"],
    "own": "temple",
+   "clear": ["court"],
+   "open": {
+    "court": [92, 66]
+   },
+   "rooms": {
+    "court": [
+     {
+      "name": "the court",
+      "pieces": ["high_seat", "stalls", "stalls", "bench", "lampstand", "lampstand"],
+      "share": 2.0
+     }
+    ]
+   },
    "hang": "fresco"
   },
   "roundhouse": {

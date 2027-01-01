@@ -177,8 +177,9 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 	var from := Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
 	var heights: Array = row.get("floors", [])
 	var landings: Array[Vector3i] = []
-	if row.has("open"):
-		open_at = Vector2i(int(row["open"][0]), int(row["open"][1])) / E
+	var middle: Variant = (row["open"] as Dictionary).get(use) if row.get("open") is Dictionary else row.get("open")
+	if middle is Array:
+		open_at = Vector2i(int(middle[0]), int(middle[1])) / E
 	for up: int in heights:                           # the ways up first, one over the other: each begins where the last one ended
 		_must.clear()
 		if not _read(from, landings.size() > 0):
@@ -928,13 +929,13 @@ var stood := {}                      # piece -> [x, z]: who serves at it stands 
 func _spot_at(p: Vector2i) -> Array:
 	var x := int(_at["x"])
 	var z := int(_at["z"])
-	match _at["back"] as Vector2i:
-		Vector2i(0, 1):
-			return [x + p.x, z + int(_at["d"]) - 1 - p.y]
-		Vector2i(-1, 0):
-			return [x + p.y, z + p.x]
-		Vector2i(1, 0):
-			return [x + int(_at["w"]) - 1 - p.y, z + p.x]
+	var back: Vector2i = _at["back"]
+	if back.y > 0:
+		return [x + p.x, z + int(_at["d"]) - 1 - p.y]
+	if back.x < 0:
+		return [x + p.y, z + p.x]
+	if back.x > 0:
+		return [x + int(_at["w"]) - 1 - p.y, z + p.x]
 	return [x + p.x, z + p.y]
 
 

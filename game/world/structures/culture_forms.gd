@@ -1700,6 +1700,8 @@ func _podium_temple() -> void:
 				put(ix2, 15, iz2, &"slab")
 	doorway(cx, 16, 96, 100, 20, 38, &"ochre")
 	steps(cx, z1 + 3, 16, 30, &"ashlar")
+	if cleared:                                                       # a court of law: no altar, its judge sits here
+		return
 	box(cx - 10, 16, 34, cx + 10, 24, 43, &"ashlar")
 	box(cx - 4, 25, 35, cx + 4, 52, 41, &"ochre")
 	drum(cx, 38, 53, 60, 0.0, 4.0, &"ochre")
