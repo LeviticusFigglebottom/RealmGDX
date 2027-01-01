@@ -1483,3 +1483,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:52 UTC: GT3 takes of 0101_005149_interface-build8-p4 (44b075da): test_killing_in_the_hall test_one_event_one_notice test_toast_whole test_every_script_loads. Results in RES_0101_005149_interface-build8-p4_gt3.md.
 - 2027-01-01 00:52 UTC: heartbeat (running: 0101_004150_worldgen-dun2-p4_gt3 zz_dun, 0101_004150_worldgen-dun2-p4_gt3 test_site_kept, 1231_233408_dungeons-t43-p4_gt3 test_db_lord_halls; 42 waiting)
 - 2027-01-01 00:55 UTC: GT3 takes of 0101_005142_perf-weather (fd582e65): test_every_script_loads. Results in RES_0101_005142_perf-weather_gt3.md.
+- 2027-01-01 00:59 UTC: GT3 takes of 0101_005836_rooms-inside-p4 (2398e486): test_life_house_inside test_life_house_outside test_life_home_country. Results in RES_0101_005836_rooms-inside-p4_gt3.md.
