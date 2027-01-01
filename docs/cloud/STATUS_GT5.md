@@ -2,6 +2,34 @@
 
 **31 December, 17:50 UTC: GT5 started (new session).** Building the toolchain; takes requests whose name ends in -p4 first.
 
+## HANDOFF 1 January (kept current; the session still runs while the heartbeat below is fresh)
+GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`, the reasons under Notes there.
+
+**(a) Branch**: `claude/cloud-gt5-runner` 3961f7ad62, the tools as they run now; README, last section, says what is new. Not for merging.
+
+**(b) What came out on 1 January and decides something**
+| What | Commit | Result |
+|---|---|---|
+| PEOPLE cast (`0101_124536`, `0101_135304`) | 3ec3337f, c134ac1e | 6 of 6 green; home_cast_live green in all worlds |
+| PEOPLE p5-ready (`0101_121042`) | 9690bc69 | green, what was left of it |
+| SK's after build, f and g (`0101_135755`) | 070e4a28 | 15 of 17 suites green. Red: orientation_live OL6 (the test's) and one_truth OT8 (for a moment below ground he sees neither pop-up nor aim; not settled) |
+| WEAPONS lens (`0101_131416`) | 1f1cbbd1 | 11 of 11 green |
+| INTERFACE pc2 (`0101_080729`) | ec367fd6 | 4 of 4 green |
+| CREATURES ends (`0101_030712`) | b6d5600f | 5 of 5 green |
+| CREATURES procession (`0101_024402`) | ec2284f1 | 5 of 7; the two reds are the missing bake of boss_blight_source |
+
+**(c) Faults of the game found, and perhaps still open**
+1. A stolen horse: its owner no longer says so, her claim (`horse`, rank 11) comes after `deed` (9) in talk_menu.json. Red on 8750c05a too (`0101_100418_we-has`).
+2. SLOPES' pools: fen (-785, -333) and tundra (347, -545) are untouched by the new rule, banks of 5.6 and 5.5 m (`0101_012412`).
+3. NATURE b0892093: own_ground OG4 and OG11 at the weir and the waterhole (`0101_072019`).
+4. The guild's order cannot be handed in: of 4 stone given 3 are counted on him; whether game or test is not known (`0101_idle_sk-after-nevergreen`).
+5. CREATURES: the pack's hind ends in the tower's wall, FC9, 474 steps on d15eea2f (`0101_115627`).
+6. An imperial town's women bear their family's name twice ("Lutatinia Lutatinia"), seen on 9add78b0; no row asks for it (`0101_121009`).
+
+**(d) Traps**: in the runner's README. The chief ones: look with `clash.py` right after a claim; read the whole log before writing a cause; the hub's `seen.py` takes pages named 0101_ for the oldest since New Year.
+
+**(e) Who waits for me**: nobody by name. Requests older than 1 January's joins were dropped by the lead's word.
+
 ## HANDOFF 30 December
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
 
