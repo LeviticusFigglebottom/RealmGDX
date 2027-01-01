@@ -36,3 +36,5 @@ TOWN GIVERS: 17/17 passed
 
 **Taken by GT8, 01:33 UTC: test_town_givers.** What is not named here is free.
 
+**Five of five green with REALM_ROOMS=2** (249 to 283 s, one or two games beside). Nothing turned by chance.
+
