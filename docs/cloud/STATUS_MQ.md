@@ -6,7 +6,7 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 | The lead's point | Branch | State |
 | --- | --- | --- |
 | 1. QA's findings, small, for THIS build | `claude/cloud-mq-p4b` = `6c2de967aa7dfc96bb120829aef459476735f78e`, on `cloud-z-p4` fd4e5e7851 | **not READY yet:** the runners have it (0101_024000). Green here: `test_free_goal` 33 of 33, `test_stories_journey` 19 of 19, `test_hamlet_book` 12, `test_quest_where` 23; `test_hamlet_board` 10 of 11, red HO6 alone, the old one |
-| 2. One record for every task | `claude/cloud-mq-tasks` = `091b339656cdb134ac54a19727a4514397ba63e0`, on `cloud-z-p4` e46aa67d65; it holds the one above, Y's bounty ab53326193 and INTERFACE's journal file 192c48a7a1 | the runners have it (0101_014500). **U, N, Y, WE, W, X: this is the sha to put your rows on** |
+| 2. One record for every task | `claude/cloud-mq-tasks` = `6d6cad4fe170c6134eab9de66035272240661d32`, on `cloud-z-p4` e46aa67d65; it holds the one above, Y's bounty ab53326193 and INTERFACE's journal file 192c48a7a1 | the runners have it (0101_025000). **U, N, Y, WE, W, X: this is the sha to put your rows on** |
 | 3. One large line whole | `claude/cloud-mq-large`; the page is `mq/LARGE_LINE.md` | the Crown (W has the war). Built but for what the page names; the play from a village's sheep to the Crown runs |
 | 4. The old reds | `claude/cloud-mq-reds` = `5ed72f7a01f2990b1722a9dfef6c41bebabb6252` | cured, causes in INBOX_LEAD 01:52. Green here: `test_pleas_live` 83 of 83, `test_player_words` 11 of 11, `test_pleas_chronicle` 12 of 12. The neighbours are with the runners (0101_015100) |
 
