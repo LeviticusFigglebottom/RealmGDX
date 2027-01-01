@@ -18,7 +18,7 @@ The craftsman's, the ruler's and the priest's rows are from a somewhat older sta
 
 ## Faults of the game
 1. **Nobody who sent him says a word when he comes back, in all seven** (lane X). His matter is done, and she says what she said at dawn ("There's bread for 16 days"). Her first words may even say nobody has taken it up. `game/scenes/valley/x/valley_own_life.gd:397` (`_came_of_it` gives "" as soon as he has said yes) and `data/quests/talks/own_life_again.json` (only `{said_1}`). Still so in `cloud-x-morning` 8ecc35ef5b, by reading. Any life, seed 3.
-2. **"Buy 2 bars of iron at a market stall, by day": no mark, and no hour** (QUESTS for line and mark, MQ for the words). He wakes at six, it is light, the stalls stand there, the key says "Look over the stall", and nothing says that they are kept from about eight; the mark came at 7.8 h. `game/quests/quest_goal.gd:247` gives no mark and counts on the line to say when; `data/themes/fantasy/quests/town_work.json:7` says "by day". Merchant or craft, seed 3.
+2. **"Buy 2 bars of iron at a market stall, by day": no mark, and no hour** (QUESTS for line and mark, MQ for the words). He wakes at six, it is light, the stalls stand there, the key says "Look over the stall", and nothing says that they are kept from about eight; the mark came at 7.8 h. `game/quests/quest_goal.gd:225` gives no mark and counts on the line to say when; `data/themes/fantasy/quests/town_work.json:7` says "by day". Merchant or craft, seed 3.
 3. **The ruler's counsellor is in two places** (MQ with X). Gisla of Belordor wakes him, and the story she sends him into names her as the officer waiting on the east highroad. `game/world/stories/story_engine.gd:726` (`cast_line` knows nothing of the caller), role `officer` in `data/stories/lines/petition.json`. Ruler, seed 3.
 4. **The ruler is told "An answer has come from the capital"**: he is the realm that answered (X, `data/themes/fantasy/lives/own_life.json`, `lives.ruler.fits.story`; or MQ, petition's `requires`). Ruler, seed 3.
 5. **His treasury is 11,358 on New Journey's card and 29 on his first morning** (U, `game/core/crown_picker.gd:120`, against `game/world/ownlife/own_life_facts.gd`, "treasury"). Read in the Chronicle too: 28.8. Where it went is not traced. Ruler, seed 3.
@@ -32,7 +32,7 @@ Only between the jetty and the mill (guard, west round): at (-91.9, 1.8, 15.6), 
 - `plant=mark` (mark read 25 m aside): SL5 red, "the line names Torwald Reed, 25 m from the mark".
 
 ## Half done, and the very next step
-- The last change was **never played, only compiled**: the walker keeps to the whole way round he has seen, looks twice as far, and presses nothing while more than 6 m from the mark (the guard had hired a boat at the jetty). Next step: `life=guard`, seed 3; he should go from jetty to mill without a STUCK line.
+- The last change was played by the beggar alone (the same table row), **never on the guard's way, for which it was made**: the walker keeps to the whole way round he has seen, looks twice as far, and presses nothing while more than 6 m from the mark (the guard had hired a boat at the jetty). Next step: `life=guard`, seed 3; he should go from jetty to mill without a STUCK line.
 - Then one run each of ruler, craft and priest on the committed state, and seed 11 for guard, noble, craft, beggar (queued, none ran).
 - Never run: the seven thin files themselves, the runner's list, the tools' checks (test_list_guard, lints), any seed but 3, any world but Old Empire, the refusal, F5 and F9.
 
