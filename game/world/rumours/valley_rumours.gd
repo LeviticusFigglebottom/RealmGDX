@@ -863,6 +863,35 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	return self_r._talk_choice(talk, choice)
 
 
+static var planted_untold := false     # op_lint: static ok, tests only (test_rumours_journey RJ4): as it was, the menu knew nothing of these tales
+var _tale_for := ""
+var _tale := false
+
+## ValleyTalk.menu_ctx "more_news": the one he speaks with has a place to tell him of now, so that the talk's menu asks for the news (the
+## service knows only what has happened in the town). Nothing is told and nothing is drawn: RumourMill's draws count by day and teller.
+static func has_tale(talk: Object) -> bool:
+	var r := of_talk(talk)
+	if r == null or planted_untold:
+		return false
+	var lv := talk.get(&"host") as Node
+	var b := r.book(lv)
+	var t := r.teller_of_talk(talk)
+	if b == null or t.is_empty():
+		return false
+	var slot := _slot(lv)
+	var d := today(lv)
+	var tid := String(t["id"])
+	var n := b.told_today(slot, tid, d)
+	var open := b.open_count(slot)
+	var key := "%d:%s:%d:%d:%d" % [slot, tid, d, n, open]
+	if key != r._tale_for:                       # asked at every page of a talk; what is there to tell changes with what was told
+		r._tale_for = key
+		t["country"] = not country_roads(lv).is_empty()
+		t["town"] = town_by(lv, t["pos"])
+		r._tale = n < r.mill.per_day(String(t["kind"])) and r.mill.may_tell(_seed(lv), tid, d, n, open) and not r.mill.compose(_seed(lv), t, r.subjects(lv), b.known_subjects(slot), d, n).is_empty()
+	return r._tale
+
+
 static var planted_twice := false      # op_lint: static ok, tests only (test_rumour_ends RE1): a notice says it again, as it did
 const ANSWER_DAYS := 14                # so long whoever told him of a place asks after it
 
