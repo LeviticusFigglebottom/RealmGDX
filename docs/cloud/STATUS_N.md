@@ -1,5 +1,55 @@
 # STATUS N: livelihoods, home and family (B6, B8 parts)
 
+## HANDOFF 1 January 2027, evening of this account (sixteenth session, 14:25 UTC). For a new session, start here
+Everything is pushed; nothing of mine runs any more but the two requests at the runners (4).
+
+### 1. Branches
+| Branch, full sha | Base | State | Needs |
+| --- | --- | --- | --- |
+| **`claude/cloud-n-intime`** 46b6dc288254a4ef296ae4a0f56413d9245e1e62 | `cloud-sk-after` b2011ff804 | **READY** (letter in INBOX_SK). In a large city the bread line and the curfew find people in time; an innkeeper minds no second house. Cures the four red rows CD4 of `test_n_city_day` (PR's letter). On exactly this sha: `test_n_city_day` 21 of 21 | nothing |
+| **`claude/cloud-n-drill`** 5f8229a7951278d2e43f087a6ac97d842a6e1044 | `prod-worldgen-five` 19b49d40fc; must go in with country number 5 | **Not READY: waits for the gate only.** The drill yard of every town, the tools and motions of people at work, lantern and spear of the night's watch, children at play; holds the cures of `cloud-n-intime` too. What it is: `n/DRILL.md` | `--import` (new class `DrillYard`) |
+| **`claude/cloud-n-home`** ecfc60e39c5ea9d907c02664bb2fc0611f4f6981 | `cloud-n-drill` 5f8229a795 joined with `prod-worldgen-five-try55-p4` 86f7e759f4 (for `HomePlace`) | **WIP.** What follows home to another town: the heir, the neglected horse, shoes, the night's thief | `--import`; WORLDGEN's file `towns/home_roles.json`, see 2 |
+| `claude/cloud-n-j13` 18c2c5a3fe9190d3a3a68e2be7a400c32719af47 | | in `cloud-sk-after` already | |
+| `claude/cloud-n-pasture` b6ed921c76 | with PR's plots | waits for the batch that moves `chronicle/`; not touched | |
+
+**Joining intime and drill:** git marks three places in `settlement_crowd.gd`, all additions of the drill beside the same lines: take the drill's side whole.
+
+**What ran for `cloud-n-drill`, headless.** 5f8229a795 differs from 5a72338acb in one line of one test.
+| Suite | On | Result |
+| --- | --- | --- |
+| `test_n_city_day` | 5a72338acb | 24 of 24 (the untouched base: 17 of 21) |
+| `test_n_drill_e2e`, by keys from New Journey, a city and a town; planted fault found red | 5a72338acb | 11 of 11 |
+| `test_n_drill` | 5a72338acb, GT10 | pass; here, one commit earlier, 12 of 12 in each of free_cities, shattered_provinces, daggerfall_classic |
+| every_script_loads, lost_people, first_evening_hall, talk_scenes, land_killed (leak lines: yes, not compared with the base), law_abroad | 5a72338acb, GT7 and GT10 | pass |
+| stalls 6, village day 11, quarters by the hour 10, house doors 7, SK's schools the yard 7 | run while the last commits were being written (the children at play came in during them) | green |
+
+### 2. Half done: `cloud-n-home`, `test_n_home_elsewhere_e2e` 4 of 6, the planted fault not run to its end
+- **Green, in Caelenmere (free_cities, seed 1, `place=hamlet_5`):** home is that town; the unfed horse walks to its stable and the words say so; with the horse far off he is told to bring her; the heir stands before its inn.
+- **HM3 red:** the stable's card was to have a row for shoes. The card that opened sells timber, so it was most likely a neighbour's: the test's way to the door. **Next step:** see whose card it is; go to the door by the crowd's doorway (`test_n_evening_e2e` `at_door`). The row itself is not proved on a card yet.
+- **HM5 red in its planted half only:** nobody of Belorgard sets out, as wanted, but with the fault planted nobody does either, so the row proves nothing yet. Cause not looked for (`ValleyNightLife._maybe_begin` asks for a place out of doors within 60 m of the fence, and for somebody willing).
+- **No branch has WORLDGEN's `data/themes/fantasy/towns/home_roles.json`**, and `HomePlace` breaks without it (letter in INBOX_WORLDGEN). I tested with one of my own, not committed: `kinds` and `basin` are the constants `KINDS` and `BASIN` of `home_place.gd` on try53, and `"bed": "inn"`.
+- `data/ai/mounts.json` now has {name}, {yard}, {town} in its words; `test_n_horse_e2e` was not run since.
+
+### 3. Orders received and not done, in order
+1. `cloud-n-drill`: when both requests are answered without a red of ours, READY to WORLDGEN and Z, to go in with number 5.
+2. `cloud-n-home` to its end, then READY. Its two pieces about the horse (way home, shoes) are offered to **WE**, who has the horses in every town now by the lead's letter; WE has mine.
+3. WORLDGEN's letter and `z/REACH.md`, N's rows, the rest: what only the home town has: beds, camp, hall, night; fairs, visiting traders, elections (`town_fair.gd`, `town_visitors.gd`, `town_election.gd`); courting, wedding and home in a country town (Z did not find them in play; `test_n_country_family_e2e` walks them in a village: look first).
+4. `n/DRILL.md`, the table, open rows 3 (sitting before one's door, a quarrel), 6 (a word in passing: AU has the order that there is to be less, ask first), 7 (loading and carrying).
+5. `test_n_month_e2e` MO04 (fifteenth session): the bound, or what the face gives beside stone.
+6. The pasture with PR, when the lead names the batch.
+
+### 4. Out at the runners
+`REQ_0101_133118_n-drill` (GT10: two of eight answered; to come: n_city_e2e, n_evening_e2e, n_villages_e2e, city_hours, hamlet_hours, n_house_doors) and `REQ_0101_133118_n-drill2` (GT7: five of nine; to come: towns_whole, house_trades, town_services_gate, town_home_visits). Both on 5a72338acb.
+
+### 5. Never run, never seen, not proved
+- **Nothing was seen on a card, a GPU or Windows.** Without a window nobody has a body: the sword, the hammer, the lantern in the hand and the running child are what the crowd is told. To photograph: a drill yard at nine, a smith's front at ten, the square's children on a market day, the night's watch at eleven.
+- The tools list on `cloud-n-drill` ran as far as mod_lint (92 passes); the rest not. Red in it: client_prefs (50 settings, 49 expected), theme_lint, voice_lint (`en_ui.json` 6029), op_lint and lambda_lint, dll_lint: what they name is in no file of mine, but I have not run them on the base. audio_audit: scipy is not installed here.
+- `cloud-n-intime` ran with a Linux library two `chronicle/` files older than its tree.
+- Questions to the lead: none.
+
+**Traps:** two games at a time on a 15 GB machine, a third gets one killed (EXIT 137, no red). After a leap of the clock a city of 900 takes some seconds to take up its new day: wait for `day_rev`. `git add game` in a worktree after an import stages hundreds of `.uid` files: name the files. `bash tools/ci/cloud_linux_toolchain.sh` takes 13 minutes.
+
+
 Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render is `llvmpipe / NOT GPU-verified`.
 
 **2026-12-25 03:14 UTC: new session started** (the lead's newest order). f34e10a4e is already in Z's batch 7 2e92facd4, so I work on that sha: branch `claude/cloud-n-keepers`. First the stalls lit and laden without a keeper, then MQ's three hamlets by the hour.
@@ -20,7 +70,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 12:05 UTC: new session started** (the sixteenth). The drill yards of all other towns (the newest letters in the inbox): `claude/cloud-n-drill`, on `claude/prod-worldgen-five`, where the plan notes the yard. Then the table of what a town elsewhere lacks of a day at home, the worst first. If the fifteenth still runs, say so here.
 
-## Now, sixteenth session (1 January; kept true)
+## Sixteenth session, the long form (1 January; where it differs the handoff above wins)
 **`claude/cloud-n-drill` `5a72338acb0131ba4308b51a4ab96abb3e8026a9`, on `claude/prod-worldgen-five` 19b49d40fc. Not READY yet: the gate is asked** (two requests, n-drill and n-drill2). No `chronicle/`, no library, nothing new in the save. One new class (`DrillYard`): `--import`.
 - **The drill yard of every town:** who, when and where in `n/DRILL.md`. E beside the leader opens his talk, and he teaches what the yard's house teaches.
 - **Everybody at work has the tool and the motion of their trade** (41 kinds of house), the first hand at CT's anvil, counter or bench.
