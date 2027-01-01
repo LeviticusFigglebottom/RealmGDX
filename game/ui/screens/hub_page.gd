@@ -335,6 +335,7 @@ static func compact(btn: Button, th: Theme, px_h: int, px_v: int) -> void:
 ## A small-caps toolbar or tab button that can shrink with its row instead of pushing the window wider.
 static func toolbar_button(btn: Button, th: Theme, text_scale: float, selected: bool) -> void:
 	btn.theme_type_variation = &"PrimaryButton" if selected else &""
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # beside a sentence of three lines it stays a button's height
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn.add_theme_font_size_override(&"font_size", button_px(text_scale))
@@ -560,7 +561,7 @@ static func wrap_lines(root: Node) -> int:
 			continue
 		for ch in n.get_children():
 			stack.append(ch)
-		if not (n is Label or (n is Button and not n is OptionButton)) or bool(n.get(&"clip_text")):
+		if not (n is Label or (n is Button and not n is OptionButton)) or bool(n.get(&"clip_text")) or (n as Control).theme_type_variation == &"TabWord":
 			continue
 		var c := n as Control
 		if int(c.get(&"autowrap_mode")) != TextServer.AUTOWRAP_OFF or not String(c.get(&"text")).strip_edges().contains(" "):

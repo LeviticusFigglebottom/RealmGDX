@@ -1294,6 +1294,12 @@ func _device_action_label(action_id: StringName, fallback: String) -> String:
 	return _resolved_action_label(action_id, fallback)
 
 
+## The key itself on the head's two buttons; without one an arrow, for "(unbound: previous page)" would push the words off the row.
+func _head_cap(action_id: StringName, arrow: String) -> String:
+	var t := _device_action_label(action_id, "")
+	return arrow if t == "" or t.begins_with("(") or t.length() > 9 else t
+
+
 func _resolved_hotkey_label(spec: Dictionary) -> String:
 	return _resolved_action_label(spec["action"] as StringName, "")
 
@@ -1530,8 +1536,10 @@ func _sync_tab_bar() -> void:
 		wb.visible = sid in here
 		Page.word_tab(wb, window_theme, text_scale, sid == shown)
 	_say_subtitle()
-	_prev_btn.text = _device_action_label(&"menu_tab_prev", "")
-	_next_btn.text = _device_action_label(&"menu_tab_next", "")
+	for kb: Button in [_prev_btn, _next_btn]:
+		kb.custom_minimum_size.x = 52.0 * clampf(text_scale, 1.0, 1.25)      # whichever key it is, the words beside it stay where they are
+	_prev_btn.text = _head_cap(&"menu_tab_prev", "‹")
+	_next_btn.text = _head_cap(&"menu_tab_next", "›")
 	_prev_btn.tooltip_text = ScreenWords.w("screen.hub.previous_page")
 	_next_btn.tooltip_text = ScreenWords.w("screen.hub.next_page")
 	_name_btn.tooltip_text = ScreenWords.w("screen.hub.contents")

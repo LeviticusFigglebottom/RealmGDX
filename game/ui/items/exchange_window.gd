@@ -14,6 +14,7 @@ const UiWindow := preload("res://ui/kit/ui_window.gd")
 const PadNav := preload("res://ui/kit/pad_nav.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const MATERIAL := "forge_iron"  # theme-lint: ok (ui art material id)
+const TradeRow := preload("res://ui/items/trade_row.gd")
 const COLS_THEIRS := 5
 const COLS_MINE := 5
 
@@ -39,6 +40,8 @@ static var planted_passing_chooses := false
 var _focus := ""
 var _socks := {}
 var text_scale := 1.0
+## How a body's things are named: &"list" (a line for each, as in the trade window) | &"under" (the name below the picture).
+static var names := &"list"
 
 
 static func open_body(parent: Node, p_session: ValleySession, p_slot: int, b: LootBody, scale := 1.0) -> ExchangeWindow:
@@ -145,6 +148,9 @@ var _cols := COLS_THEIRS
 func _fit_cols() -> void:
 	if win == null or win.panel == null or not is_inside_tree():
 		return
+	if shop == null:
+		_fit_lists()
+		return
 	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
 	# (Five columns ask a little more than the window's width and always did; it may grow by that where the screen has it.)
 	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1170, 660)).x
@@ -159,6 +165,36 @@ func _fit_cols() -> void:
 			break
 
 
+## A body's page: two lists and the sheet. Where the canvas has no room for three, his pack stands aside: from a body he only takes, and at
+## a chest one button turns from the one list to the other.
+var _mine_up := false
+func _fit_lists() -> void:
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1120, 660)).x - 60.0
+	var few := room < 980.0 * lerpf(1.0, text_scale, 0.5)
+	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
+	var tag := win.content().find_child("Tag", true, false) as Control
+	tag.custom_minimum_size.x = minf(310.0, room * 0.42)
+	for i in 2:
+		var g: GridContainer = [_theirs, _mine][i]
+		var side := wells[i].get_parent() as Control
+		side.visible = not few or (i == 1) == _mine_up
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wells[i].custom_minimum_size.x = room * 0.5 if few else 330.0
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.columns = 1 if _listed() or their_things().is_empty() and i == 0 else maxi(1, int((wells[i].custom_minimum_size.x - 30.0) / 106.0))
+	if few and body.away_id != "" and _acts.get_node_or_null(^"OtherList") == null:
+		var b := Button.new()
+		b.name = "OtherList"
+		b.text = ScreenWords.w("items.exchange_window.your_pack") if not _mine_up else _their_hdr.text
+		b.pressed.connect(func() -> void:
+			_mine_up = not _mine_up
+			_pick = null
+			_focus = ""
+			refresh()
+			_frame_it(""))
+		_acts.add_child(b)
+
+
 func close() -> void:
 	if is_queued_for_deletion():
 		return
@@ -168,7 +204,7 @@ func close() -> void:
 
 func _first() -> Control:
 	for k: String in _socks:
-		if is_instance_valid(_socks[k]):
+		if is_instance_valid(_socks[k]) and (_socks[k] as Control).is_visible_in_tree():
 			return _socks[k]
 	return win.close_button
 
@@ -202,9 +238,8 @@ func refresh() -> void:
 		c.icon_key = GearIcon.MONEY
 		c.count = body.coin_cp
 		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % VoiceWords.money(body.coin_cp)
-		c.pressed.connect(func() -> void:
-			var got := body.take_purse(slot)
-			_say(GearCatalog.word("take_money") % VoiceWords.money(got)))
+		_name_it(c, c.tooltip_text if c.tooltip_text != "" else VoiceWords.money(body.coin_cp), "")
+		c.pressed.connect(_take_purse)
 	var alike := {}                       # eight loaves are one loaf and an 8
 	for i in their_things().size():
 		var it: ItemModel = their_things()[i]
@@ -212,10 +247,14 @@ func refresh() -> void:
 		if key != "" and shop != null:
 			key += "|%d" % shop.ask(it)
 		if key != "" and alike.has(key):
-			(alike[key] as ItemSocket).count += 1
+			var k0: ItemSocket = alike[key]
+			k0.count += 1
+			if k0 is TradeRow:
+				k0.left = k0.count
 			continue
 		var k := _add(_theirs, "their:%d" % i, it)
 		k.count = 1
+		_name_it(k, GearCatalog.title(it), _weight(it))
 		if key != "":
 			alike[key] = k
 		if shop != null:
@@ -228,6 +267,7 @@ func refresh() -> void:
 		var k := _add(_mine, "mine:%d" % it.item_id, it)
 		k.count = int(st["count"])
 		k.worn = gear.slot_of(it.item_id) != ""
+		_name_it(k, GearCatalog.title(it), _weight(it))
 		if shop != null and shop.refuses(it) == "":
 			k.tag = str(shop.pays(it))
 			k._fit()
@@ -241,24 +281,67 @@ func refresh() -> void:
 		_pick = null
 	if _pick == null:
 		_pressed = false
+		if body != null and not _at_purse():           # the sheet tells of what is framed, from the first moment
+			var at: ItemSocket = _socks.get(keep) if _socks.has(keep) else _first() as ItemSocket
+			if at != null and at.item != null:
+				_pick = at.item
+				_pick_mine = at.place.begins_with("mine")
+				at.chosen = true
+	if _at_purse():
+		(_socks["money"] as ItemSocket).chosen = true
 	_draw_card()
 	_draw_acts()
 	_fit_cols()
 	if keep != "" and _socks.has(keep):
-		(_socks[keep] as Control).grab_focus.call_deferred()
+		_frame_it.call_deferred(keep)
 	elif keep != "":
-		_first().grab_focus.call_deferred()
+		_frame_it.call_deferred("")
+
+
+func _frame_it(key: String) -> void:
+	var c: Control = _socks[key] if _socks.has(key) else _first()
+	if is_instance_valid(c) and c.is_inside_tree():
+		c.grab_focus()
+
+
+func _weight(it: ItemModel) -> String:
+	return ScreenWords.w("items.trade_window.kilos", {"n": "%.1f" % it.effective_weight_kg()})
+
+
+## The coin is what is framed: nothing else is chosen.
+func _at_purse() -> bool:
+	return body != null and _pick == null and _socks.has("money") and (_focus == "money" or _focus == "")
+
+
+func _take_purse() -> void:
+	var got := body.take_purse(slot)
+	_say(GearCatalog.word("take_money") % VoiceWords.money(got))
+
+
+func _listed() -> bool:
+	return shop == null and names == &"list"
+
+
+func _name_it(k: ItemSocket, words: String, weight: String) -> void:
+	if k is TradeRow:
+		k.words = words
+		k.weight = weight
+		k.left = 1 if k.place == "money" else k.count
+		k.tooltip_text = ""
+	elif shop == null:
+		var l := (k.get_parent() as Control).get_node(^"Name") as Label
+		l.text = words
 
 
 func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
-	var k := ItemSocket.new(key, 58.0)
+	var k: ItemSocket = TradeRow.new(key, text_scale) if _listed() else ItemSocket.new(key, 58.0)
 	if it != null:
 		k.show_item(it)
 		k.chosen = it == _pick
 	_socks[key] = k
 	k.focus_entered.connect(func() -> void:
 		_focus = key
-		if it != null:
+		if it != null or body != null:
 			_choose(it, key.begins_with("mine")))
 	k.mouse_entered.connect(func() -> void:
 		if it != null and (not _pressed or planted_passing_chooses):
@@ -269,7 +352,19 @@ func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
 			act())
 	k.accepts = func(data: Dictionary) -> bool: return String(data["from"]).begins_with("mine") != key.begins_with("mine")
 	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void: _heap_given(Vector2.ZERO, data))
-	g.add_child(k)
+	if shop != null or _listed():
+		g.add_child(k)
+		return k
+	var v := VBoxContainer.new()
+	v.add_child(k)
+	var l := Label.new()
+	l.name = "Name"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 100.0
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(l)
+	g.add_child(v)
 	return k
 
 
@@ -291,8 +386,9 @@ func _choose(it: ItemModel, mine: bool) -> void:
 	_pick_mine = mine
 	for key: String in _socks:
 		var s: ItemSocket = _socks[key]
-		if is_instance_valid(s) and s.chosen != (s.item == it):
-			s.chosen = s.item == it
+		var on := s.item == it if it != null else key == _focus
+		if is_instance_valid(s) and s.chosen != on:
+			s.chosen = on
 			s.queue_redraw()
 	_draw_card()
 	_draw_acts()
@@ -309,7 +405,7 @@ func _act_or_pick(it: ItemModel, mine: bool) -> void:
 
 func verb() -> String:
 	if _pick == null:
-		return ""
+		return ScreenWords.w("items.exchange_window.take") if _at_purse() else ""
 	if shop != null:
 		return ScreenWords.w("items.exchange_window.sell") if _pick_mine else ScreenWords.w("items.exchange_window.buy")
 	if _pick_mine:
@@ -319,6 +415,9 @@ func verb() -> String:
 
 ## Does what the button says with the chosen thing.
 func act() -> Dictionary:
+	if _at_purse():
+		_take_purse()
+		return {"ok": true}
 	if _pick == null or verb() == "":
 		return {"ok": false}
 	var it := _pick
@@ -366,6 +465,9 @@ func _draw_card() -> void:
 	for c in _card.get_children():
 		_card.remove_child(c)
 		c.queue_free()
+	if _at_purse():
+		_card.add_child(Page.line((_socks["money"] as Control).tooltip_text if not _listed() else String(_socks["money"].words), "TitleLabel"))
+		return
 	if _pick == null:
 		_card.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.look_at_a_thing_to_read_its"), "SubtitleLabel")))
 		return

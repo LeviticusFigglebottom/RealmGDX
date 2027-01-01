@@ -807,20 +807,20 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 			hinted[String(k)] = true
 	var heard_p := _parse_int64(raw_slot.get("heard_until", -1))
 
-	return {
-		"ok": true,
-		"error": "",
-		"value": {
-			"heard_until": int(heard_p["value"]) if bool(heard_p["ok"]) else -1,
-			"hinted": hinted,
-			"player_slot": slot_key,
-			"accepted": clean_acc,
-			"pinned_quest_id": pin_id,
-			"discovered_rumors": clean_rums,
-			"chronicle_bookmarks": clean_bm,
-			"next_seq": int(next_seq_p["value"]),
-		},
+	var value := {
+		"player_slot": slot_key,
+		"accepted": clean_acc,
+		"pinned_quest_id": pin_id,
+		"discovered_rumors": clean_rums,
+		"chronicle_bookmarks": clean_bm,
+		"next_seq": int(next_seq_p["value"]),
 	}
+	# Only when there is something: a journal read back is the one that was saved, key by key (QuestIntegration INT-SAV hashes it).
+	if not hinted.is_empty():
+		value["hinted"] = hinted
+	if bool(heard_p["ok"]) and int(heard_p["value"]) >= 0:
+		value["heard_until"] = int(heard_p["value"])
+	return {"ok": true, "error": "", "value": value}
 
 
 func _resolve_fail_stage(sit_kind: String) -> String:

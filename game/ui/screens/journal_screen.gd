@@ -431,6 +431,7 @@ func refresh() -> void:
 			return ta > tb
 		return String(a.get("_row_id", "")) < String(b.get("_row_id", ""))
 	)
+	_cached_rumours = _once(_cached_rumours)
 
 	_chronicle_read = false              # the book is read when its own tab asks for it, not at every opening
 
@@ -560,9 +561,9 @@ func _ensure_ui() -> void:
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "JournalTabRow"
-	tab_row.add_theme_constant_override("separation", 22)
+	tab_row.separation = 22
 	root_v.add_child(tab_row)
 	_word_row = tab_row
 
@@ -755,6 +756,18 @@ func _heard_all() -> void:
 			_quest_log.note_heard(player_slot, int(r["tick"]))
 
 
+## What stands on the board, came as a notice and is told in the street is one thing to read, not three: the same words of one day are
+## listed once, where they were last told.
+static func _once(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var said := {}
+	return rows.filter(func(r: Dictionary) -> bool:
+		var key := "%d:%s" % [int(r["tick"]) / 1440, String(r["text"]).strip_edges()]
+		if said.has(key) and String(r["text"]).strip_edges() != "":
+			return false
+		said[key] = true
+		return true)
+
+
 ## In a window too small for two leaves beside each other one is open at a time: first what he has chosen, and "All tasks" leads to the list.
 var one_leaf := false:
 	set(v):
@@ -764,7 +777,7 @@ var one_leaf := false:
 			if _ui_built:
 				_render_current_view()
 var _on_leaf := true
-var _word_row: HBoxContainer
+var _word_row: Container
 
 
 func _show_leaf() -> void:

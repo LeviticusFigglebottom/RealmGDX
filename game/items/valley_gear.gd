@@ -383,6 +383,8 @@ func disarmed() -> void:
 const TradeWindow := preload("res://ui/items/trade_window.gd")
 
 var _exchange: ExchangeWindow
+## Tests only (test_loot_by_hand.gd): the page a player sees, without a screen too.
+static var page_always := false
 
 
 func is_exchange_open() -> bool:
@@ -396,7 +398,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
 		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if DisplayServer.get_name() == "headless" and not page_always or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		var r := b.take_all(slot)
 		_done_with(id)
 		r["kind"] = "loot_drop"
@@ -433,7 +435,7 @@ func kept_in(id: String) -> Array[ItemModel]:
 
 func open_found(id: String, fill: Callable) -> Dictionary:
 	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if DisplayServer.get_name() == "headless" and not page_always or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
 	_exchange.closed.connect(func() -> void: b.take_purse(slot))

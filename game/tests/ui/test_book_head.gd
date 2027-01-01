@@ -9,6 +9,7 @@ extends SceneTree
 ##   BH5  the journal has two words; "Heard and read" counts only what he has not looked at, nothing once he has, and a saved journey
 ##        remembers it; an older journey opens
 ##   BH6  in the smallest window the task stands alone on its leaf, "All tasks" leads to the list and a row back to the leaf
+##   BH7  the same words on the board, as a notice and in the street are listed once; planted: another day, other words stay
 ##   godot --headless --path game --script res://tests/ui/test_book_head.gd
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
@@ -198,3 +199,7 @@ func _journal() -> void:
 	h.ok(left.is_visible_in_tree() and row != null, "BH6 \"All tasks\" leads to the list")
 	await _press(row)
 	h.ok(not left.is_visible_in_tree() and js.find_child("BackToList", true, false) != null, "BH6 and a row back to the leaf")
+	var toll := "The toll at the bridge is 3 coppers."
+	var three: Array[Dictionary] = [{"tick": 1500, "text": toll}, {"tick": 1500, "text": toll + " "}, {"tick": 1490, "text": toll}]
+	var other: Array[Dictionary] = [{"tick": 1500, "text": toll}, {"tick": 20, "text": toll}, {"tick": 1500, "text": "The sluice is shut."}]
+	h.ok(JournalScreen._once(three).size() == 1 and JournalScreen._once(other).size() == 3, "BH7 one thing told three ways is listed once")
