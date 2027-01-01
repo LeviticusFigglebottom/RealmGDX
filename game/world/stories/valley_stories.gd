@@ -677,6 +677,22 @@ func marks(lv: Node) -> Array:
 	return out
 
 
+## What stands about a meeting while it waits for him ("sight": the cage by the cottage, the tents at the stones): [{line, prop, pos, at}].
+func sights(lv: Node) -> Array:
+	var out: Array = []
+	var e := _engine(lv)
+	for s: Dictionary in spots(lv) if e != null and not planted_bare else []:
+		if String(s["line"]) == "" or bool(s.get("after", false)):
+			continue
+		var a := anchor_pos(String(s["at"]))
+		for g: Dictionary in e.stage_of(e.run_of(int(lv.get(&"local_slot")), String(s["line"]))).get("sight", []):
+			out.append({"line": s["line"], "prop": String(g["prop"]), "at": String(s["at"]), "pos": Vector3(a.x + float(g["off"][0]), 0.0, a.z + float(g["off"][1]))})
+	return out
+
+
+static var planted_bare := false      # tests: as it was, a story's places were words only
+
+
 func _mark_of(lv: Node, line_id: String) -> Dictionary:
 	for m: Dictionary in marks(lv):
 		if String(m["line"]) == line_id:
@@ -1316,6 +1332,9 @@ func _sync_bodies(lv: Node) -> void:
 	var sig := ""
 	for s: Dictionary in sp:
 		sig += "%s:%s:%s|" % [String(s["line"]), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+	var about := sights(lv)
+	for g: Dictionary in about:
+		sig += "%s:%s|" % [g["line"], g["prop"]]
 	var left := marks(lv)
 	for m: Dictionary in left:
 		sig += "%s:%s|" % [m["line"], m["ending"]]
@@ -1343,7 +1362,7 @@ func _sync_bodies(lv: Node) -> void:
 			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
-	for m: Dictionary in left:
+	for m: Dictionary in about + left:
 		var model := String(m["prop"])
 		var lift := float((AiVoxelModels.model(model).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(model))   # a thing made to be held stands on the ground here
 		var at := StandIns.low_ground(world, m["pos"], 0.4)

@@ -26,7 +26,7 @@
               "look": {"role": "farmer", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
     "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer",
                "look": {"role": "farmer", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
-    "raiders": {"rule": "enemy_realm", "fallback": "near_town", "label": "the raiders' realm"}
+    "raiders": {"rule": "realm_at_odds", "fallback": "figure:raiders", "label": "the raiders' realm"}
   },
   "start": "petition",
   "stages": {
@@ -76,6 +76,7 @@
     "hand": {
       "act": 1, "at": "granary", "hours": "day", "who": "hand", "wait_days": 0,
       "title": "The Hand at the Granary",
+      "sight": [{"prop": "stocks", "off": [-3.0, -1.5]}],
       "body": "{hand} is overseeing the tithe count. A man who shorted it is in the stocks nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raids because {king} writes letters. {claimant} grows because {king} writes letters. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
       "task": "ask {hand} what can be done about the raids",
       "journal": "Letters haven't stopped {raiders}. {hand} might: that is who {king} leaves such things to, at the granary.",
@@ -98,6 +99,7 @@
     "hills": {
       "act": 1, "at": "stones", "who": "claimant", "wait_days": 2,
       "title": "The Camp at the Stones",
+      "sight": [{"prop": "watch_fire", "off": [-3.2, 1.5]}, {"prop": "camp_tent", "off": [-6.0, -3.0]}, {"prop": "camp_tent", "off": [-5.0, 6.0]}],
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A pardon. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's will named my line. The council tore it up to keep a gentle fool on the seat. Now {raiders} burns our fields and the fool writes letters. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
@@ -122,6 +124,7 @@
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
       "title": "The Back-Lane Cottage",
+      "sight": [{"prop": "lockup", "off": [5.0, 1.0]}],
       "body": "A boy of maybe twelve, in a cage outside the back-lane cottage. Bread crumbs down the shirt. \"Carried loaves to the stones,\" {hand} says. \"Tomorrow the boy hangs on the green, and no one in {home} will carry so much as a crust to {claimant} again.\" Quietly: \"It's not cruelty. It's arithmetic. One boy, against a war. You think I'm a monster. Show me the cheaper sum.\"",
       "task": "speak to {hand} about the one who was caught",
       "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with bread.",
@@ -179,7 +182,8 @@
     "raid": {
       "act": 2, "at": "terraces", "who": "farmer", "wait_days": 1,
       "title": "The Wheat Terraces",
-      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet sack while the {raiders} riders vanish over the ridge with somebody's cows. \"Oh, now you come.\" Spit. \"Three of them arguing over a chair in the hall. A ruler who writes. A claimant who talks. A hand who hangs. And not one of them here.\" A sack shoved at you. \"Make yourself useful or get off my field.\"",
+      "sight": [{"prop": "burnt_fence", "off": [-3.5, 3.5]}, {"prop": "pail", "off": [-2.4, -1.5]}],
+      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet sack while riders from {raiders} vanish over the ridge with somebody's cows. \"Oh, now you come.\" Spit. \"Three of them arguing over a chair in the hall. A ruler who writes. A claimant who talks. A hand who hangs. And not one of them here.\" A sack shoved at you. \"Make yourself useful or get off my field.\"",
       "task": "help {farmer} put out the fires",
       "journal": "The riders from {raiders} were quicker than you or {hand}, and there is smoke over the terraces. {farmer}'s fields are the first ones there.",
       "choices": [
@@ -188,10 +192,10 @@
          "result": "By dark the fire's out and you're the same colour as the field. {farmer} gives you bread. Grudgingly.",
          "next": "green", "set": {"town": 1}},
         {"id": "chase", "text": "Ride after the raiders with {hand}'s men.",
-         "hint": "{hand}'s riders want an example. They may hang the first {raiders} shepherd they find.",
+         "hint": "{hand}'s riders want an example. They may hang the first shepherd of {raiders} they find.",
          "result": "You catch three. {hand}'s men hang two before you can ask which ones were riders.",
          "next": "hour", "needs": {"var": {"rode": 1}}, "set": {"hard": 1},
-         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged {raiders} men on the ridge. Not all of them were riders."}]},
+         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged men of {raiders} on the ridge. Not all of them were riders."}]},
         {"id": "argue", "text": "\"{claimant} would have come.\"",
          "hint": "{farmer} might believe it. You'll owe it to the field to find out.",
          "result": "\"Then fetch the claimant here,\" {farmer} says. \"I'll wait. I'm good at it.\"",
@@ -250,7 +254,7 @@
     "feast": {
       "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 2,
       "title": "The Night of the Feast",
-      "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
+      "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "task": "meet {claimant} at the mill on the night of the feast",
       "journal": "{claimant} rises on the night of the feast. The people meet at the mill, and somebody has to hold the hall's back door: you.",
     "because": {"council": "If it's to be one crown, {claimant} means to take it, on the night of the feast. They are gathering at the mill, and want you there."},
@@ -329,7 +333,7 @@
       "month": "A month of it. {king} came out to see the terraces, and wept. It was kindly meant. It was still our wheat.",
       "title": "The Good King Kept",
       "text": "{king} rules on, kindly and badly. Nobody is hanged for bread. Nobody stops the riders either.",
-      "later": "A year on, the terraces are half sown and {raiders} riders water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
+      "later": "A year on, the terraces are half sown and riders from {raiders} water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
       "after": {"at": "flagon", "who": "farmer", "title": "The Same Riders",
         "body": "{farmer} has a bandage and no cows. \"They came back. Watered their horses first. Very civil.\" A long drink. \"I heard you told {king} to keep the chair. Kind soul, {king}. Sent me a letter about the cows.\" The letter comes out, folded small. \"It's a good letter. I can't milk it.\""},
       "town": ["Heard you told {king} to keep the chair. Kind of you. Kind of {king}. The riders send their thanks.", "Flour's up again. It's the terraces. You can't grind what's been burned."],
@@ -339,7 +343,7 @@
         {"do": "mood", "by": 2},
         {"do": "price", "by": 700},
         {"do": "nudge", "on": "king", "trait": "kind", "by": 1},
-        {"do": "rumour", "text": "{raiders} riders were seen on the {home} terraces again. Nobody rode out."},
+        {"do": "rumour", "text": "Riders from {raiders} were seen on the {home} terraces again. Nobody rode out."},
         {"do": "song", "text": "A gentle hand upon the seal, / a hungry field, a burning wheel."}
       ]
     },
@@ -347,7 +351,7 @@
       "month": "A month now, and not one rider on the ridge. {claimant} asked me my name last week. I gave my brother's.",
       "title": "The Crown in Blood",
       "text": "{king} dies in the hall in a nightshirt, still asking for someone to be reasonable. By morning {claimant}'s banner hangs over the door, and the people on the green don't know whether to cheer.",
-      "later": "A year on, the riders are gone: {claimant} burned two of {raiders}' villages to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
+      "later": "A year on, the riders are gone: {claimant} burned two villages of {raiders} to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
       "after": {"at": "hall", "who": "claimant", "title": "A Scrubbed Floor",
         "body": "{claimant} has had the hall floor scrubbed twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" A ring turns on a finger; it is a size too large. \"I said I'd be better at this than {king}. I am. Four hangings signed before breakfast, and not one letter.\" Quieter: \"People ask who held the door. I say I don't recall. You're welcome.\""},
       "town": ["They say the back door of the hall was held open that night. Held, mind. Not broken. You didn't hear who?", "Flour's down a little, I'll give {claimant} that. My mother still won't walk past the hall."],

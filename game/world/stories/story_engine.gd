@@ -391,7 +391,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 		for ph: String in _placeholders(t):
 			if not (ph in known_args):
 				errs.append("%s: %s uses {%s}, not a role or known word" % [id, where, ph])
-			if ph in ["realm", "enemy"] and RegEx.create_from_string("(?i)\\b(the|an?|this|that) \\{%s\\}" % ph).search(t) != null:
+			if (ph in ["realm", "enemy"] or String((StoryCast.PLACE_RULES.get(String((roles.get(ph, {}) as Dictionary).get("rule", "")), {}) as Dictionary).get("kind", "")) == "realm") and RegEx.create_from_string("(?i)\\b(the|an?|this|that) \\{%s\\}" % ph).search(t) != null:
 				errs.append("%s: %s says an article before {%s}, which brings its own (\"the the\")" % [id, where, ph])
 	var check_target := func(where: String, t: String) -> void:
 		if t.begins_with("end:"):
@@ -487,6 +487,9 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if String(c.get("next", "")) in ["end:refused", "end:left"]:
 				can_leave = true
 			check_effects.call("%s choice %s" % [where, cid], c.get("effects", []))
+		for g: Variant in st.get("sight", []):
+			if not (g is Dictionary) or String((g as Dictionary).get("prop", "")) == "" or not ((g as Dictionary).get("off") is Array) or ((g as Dictionary)["off"] as Array).size() != 2:
+				errs.append("%s: %s shows a thing without a prop or a place" % [id, where])
 		if sid == String(def.get("start", "")):
 			refusable = can_leave
 		if st.has("along"):
@@ -786,7 +789,7 @@ func _watch_state(snap: Dictionary, cast: Dictionary) -> Dictionary:
 	var ours := int(snap.get("realm", 0))
 	var enemy := 0
 	for e: Dictionary in cast.values():
-		if String(e.get("rule", "")) == "enemy_realm":
+		if String(e.get("rule", "")) in ["enemy_realm", "realm_at_odds"]:
 			enemy = int(e.get("ref", 0))
 	var home := StoryCast.settlement(snap, int(snap.get("home", 0)))
 	return {"realm": ours, "enemy": enemy, "at_war": StoryCast.at_war(snap, ours, enemy),

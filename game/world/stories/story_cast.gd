@@ -84,6 +84,7 @@ const PLACE_RULES := {
 	"home": {"kind": "town"},
 	"realm": {"kind": "realm"},
 	"enemy_realm": {"kind": "realm", "special": "enemy_realm"},
+	"realm_at_odds": {"kind": "realm", "special": "realm_at_odds"},      # only one that truly is; none: the role's fallback
 	"enemy_town": {"kind": "town", "special": "enemy_town"},
 	"near_town": {"kind": "town", "special": "near_town"},
 	"deep_site": {"kind": "site", "sites": ["dungeon", "burial", "ruin", "lair"]},
@@ -151,7 +152,10 @@ static func settlement(snap: Dictionary, sid: int) -> Dictionary:
 
 ## The realm the valley's realm fights first; else one that claims it or that it claims; else the nearest other
 ## realm by its seat. 0 when the world has one realm.
-static func enemy_realm(snap: Dictionary) -> int:
+static var planted_innocent := false      # tests: as it was, the nearest realm was called the raiders' where nobody is at odds with his own (7 worlds of 15)
+
+
+static func enemy_realm(snap: Dictionary, at_odds_only := false) -> int:
 	var ours := int(snap.get("realm", 0))
 	var row := realm_row(snap, ours)
 	for e: Variant in row.get("at_war_with", []):
@@ -165,6 +169,8 @@ static func enemy_realm(snap: Dictionary) -> int:
 		for c: Variant in rr.get("claims", []):
 			if int(c) == ours and int(rr.get("id", 0)) != ours:
 				return int(rr.get("id", 0))
+	if at_odds_only and not planted_innocent:
+		return 0
 	var home := home_xz(snap)
 	var best := 0
 	var best_d := INF
@@ -349,7 +355,7 @@ static func cast_place(snap: Dictionary, rule: String) -> Dictionary:
 				nm = String(snap["home_name"])
 			return {"kind": "town", "ref": sid, "name": nm, "rule": rule}
 		"realm":
-			var rid := ours if String(spec.get("special", "")) == "" else enemy_realm(snap)
+			var rid := ours if String(spec.get("special", "")) == "" else enemy_realm(snap, String(spec["special"]) == "realm_at_odds")
 			var rr := realm_row(snap, rid)
 			if rid == 0 or rr.is_empty():
 				return {}

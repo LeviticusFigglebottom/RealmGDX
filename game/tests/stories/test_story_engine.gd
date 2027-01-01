@@ -21,6 +21,7 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
 ##   SE15 what he refused or put aside comes out without him ("goes_on")
 ##   SE14 a law that an ending proclaims stands in the realm's law book
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
@@ -172,6 +173,30 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE16: whom the petition names is truly at odds with his own realm, and where nobody is, no neighbour is blamed; planted: the nearest is.
+func _at_odds(snap: Dictionary) -> void:
+	var ours := int(snap["realm"])
+	var got: Array = []
+	for c: String in ["peace", "war", "claim", "planted"]:
+		StoryCast.planted_innocent = c == "planted"
+		var sn: Dictionary = snap.duplicate(true)
+		sn.erase("_by_id")
+		var foe := 0
+		for r: Dictionary in sn["realms"]:
+			r["at_war_with"] = []
+			r["claims"] = []
+			if int(r["id"]) != ours and foe == 0:
+				foe = int(r["id"])
+				if c == "claim":
+					r["claims"] = [ours]
+		if c == "war":
+			StoryCast.realm_row(sn, ours)["at_war_with"] = [foe]
+		var who := StoryCast.cast_role(sn, "crown", "raiders", StoryEngine.line("crown")["roles"]["raiders"], {})
+		got.append([c, int(who.get("ref", 0)) == foe, int(who.get("ref", 0)) != 0, String(who["name"])])
+	StoryCast.planted_innocent = false
+	_gate("SE16", not got[0][2] and got[0][3] == "the Scar" and got[1][1] and got[2][1] and got[3][2], "the raiders are a realm at odds with his own, or nobody's men; planted: the nearest realm is blamed", got)
 
 
 ## SE15: he says no to the Crown, or puts it aside half way: a month later the hand rules all the same, and the town feels it; not when the king has died.
@@ -410,6 +435,7 @@ func _run() -> void:
 	_a_month(snap, d0)
 	_decree(s, snap, d0)
 	_refused(snap, d0)
+	_at_odds(snap)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()
