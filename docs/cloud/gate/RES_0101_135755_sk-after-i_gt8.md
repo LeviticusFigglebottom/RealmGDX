@@ -1,9 +1,10 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 6 to come, 14:59 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (part, 5 to come, 15:00 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_at_ease | **FAIL** | 1 | 227 | 0 | 0 |
+| test_guild_stall_live | PASS | 0 | 213 | 0 | 0 |
 | test_law_tasks | PASS | 0 | 133 | 0 | 0 |
 
 **test_at_ease** (rc=1, 227 s)
@@ -13,6 +14,11 @@
   [FAIL] robe: run stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 6.0 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
   [FAIL] robe: sprint stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 5.9 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
   [FAIL] robe: sit stow_hip is off the ground -- -2.1 cm
+```
+
+**test_guild_stall_live** (rc=0, 213 s)
+```
+SUMMARY 9/9
 ```
 
 **test_law_tasks** (rc=0, 133 s)
