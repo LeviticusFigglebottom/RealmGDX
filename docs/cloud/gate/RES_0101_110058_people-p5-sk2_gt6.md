@@ -1,6 +1,6 @@
-# Result 0101_110058_people-p5-sk2_gt6 (part, 3 to come, by GT6)
+# Result 0101_110058_people-p5-sk2_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-p5-sk @ 7b067c0c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_orientation_live, test_n_family_e2e, test_wagon_and_boy, test_quest_where, test_talk_stays, 11:01 UTC. **What is not named here is free.**
 
@@ -10,10 +10,17 @@ taken by GT6: suites test_orientation_live, test_n_family_e2e, test_wagon_and_bo
 |---|---|---|---|---|---|
 | test_orientation_live | 7b067c0c | **FAIL** rc=1 | 259 | 5.6 | 0 |
 | test_n_family_e2e | 7b067c0c | pass | 325 | 6.6 | 0 |
+| test_wagon_and_boy | 7b067c0c | **FAIL** rc=1 | 187 | 5.4 | 0 |
 
 **test_orientation_live** @ 7b067c0c (rc=1, 259 s)
 ```
   [FAIL] OL1 after his promise she has a bed for him and a goodbye, and no small talk -- ["scene:keep:ways_marta", "flagon:room", "farewell"]
   [FAIL] OL9 refused: no aim, she calls no more, and her row stays -- [{ "first": ["scene:row:who", "scene:row:bed", "farewell"], "missing": "", "scene": "wilkin_marta", "last": ["scene:keep:ways_marta", "scene:keep:wilkin_after_all", "flagon:room", "farewell"] }, "waiting", [{ "id": "scene:keep:ways_marta", "label": "Who here could teach me something?" }, { "id": "scene:keep:wilkin_after_all", "label": "I\'ll look for Wilkin after all." }]]
 TEST orientation_live FAIL (2)
+```
+
+**test_wagon_and_boy** @ 7b067c0c (rc=1, 187 s)
+```
+  [FAIL] WB9 behind his shut door his face is seen while he speaks -- [[true, false, 7], [true, false, 7]]
+TEST wagon_and_boy FAIL (1)
 ```
