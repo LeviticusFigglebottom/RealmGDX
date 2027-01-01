@@ -59,6 +59,8 @@ static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
 	if menu.is_empty() or lv == null or planted_any_row:
 		return menu
 	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	if keys.is_empty() and ValleyHamlets.to_ask(lv, slot) != "":       # nothing in hand for this one: the goal line sends him to ask anybody here
+		keys = row_keys(HamletBook.QUEST + ValleyHamlets.to_ask(lv, slot))
 	var his: Array = []
 	var rest: Array = []
 	for r: Dictionary in menu:

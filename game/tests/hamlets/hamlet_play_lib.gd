@@ -161,6 +161,12 @@ func rows() -> Dictionary:
 ## Chooses the row `id` by its number key, or by a click where it has none.
 func say(id: String) -> String:
 	var rs := rows()
+	for to: String in ["menu:questions", "menu:more", "menu:more"]:      # a question stands on the second page (TalkMenu): he turns it, as anybody would
+		if rs.has(id) or not rs.has(to):
+			continue
+		await key((KEY_1 + rs.keys().find(to)) as Key)
+		await frames(6)
+		rs = rows()
 	if not rs.has(id):
 		return ""
 	var n := rs.keys().find(id)
