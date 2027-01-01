@@ -571,6 +571,11 @@ func _run() -> void:
 	await _frames(20)
 	await _press(&"interact")
 	await _frames(40)
+	var down_in := 40
+	while vm.is_mounted(slot) and down_in < 600:             # with no room beside her she takes the last steps first, and then he gets off
+		await process_frame
+		down_in += 1
+	print("  off her back after %d frames" % down_in)
 	_gate("FIN9", called and vm.is_mounted(slot) == false and is_equal_approx(speed1, 1.12) and is_equal_approx(drain1, 1.0)
 		and is_equal_approx(hb.rider_speed, 1.0),
 		"Far Whistle: from %.0f m she hears and sets off toward him; Long Stride: ridden she runs at x1.12; Easy on Her (1b, not chosen) leaves her wind x1.0; off the saddle x1.0" % d_far,

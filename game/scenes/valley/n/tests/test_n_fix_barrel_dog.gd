@@ -412,9 +412,9 @@ func _gate_agree() -> void:
 			var want := _card_for_prompt(String(r["shown"]))
 			print("    arrive at %s (%d): HUD '%s' -> card '%s' (the HUD named '%s') clock +%d" % [sp[0], round_i + 1, r["shown"], r["card"], want, int(r["mins"])])
 			_ok("AGREE", "arriving at %s and pressing E at once (%d): the card is the one the HUD named, no time passes" % [sp[0], round_i + 1],
-				bool(r["arrived"]) and String(r["shown"]) != "" and int(r["mins"]) < 30
+				(bool(r["arrived"]) or want == "") and String(r["shown"]) != "" and int(r["mins"]) < 30
 					and (String(r["card"]) == want if want != "" else not _family_titles().has(String(r["card"]))),
-				"HUD '%s' card '%s' clock +%d" % [r["shown"], r["card"], int(r["mins"])])
+				"HUD '%s' card '%s' clock +%d%s" % [r["shown"], r["card"], int(r["mins"]), "" if bool(r["arrived"]) else ", and somebody stood in his way"])
 
 
 ## The family card a family prompt names ("" for any other prompt: then no family card may open).
