@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 08:56 UTC (running: 0101_083553_bedstip-p4_gt6 test_w_trading_days_live_gt6copy, 0101_085205_slopes-rim30-p4_gt6 test_falls_rim; 13 suites waiting)
+Heartbeat: 2027-01-01 09:10 UTC (running: 0101_081253_slopes-rim28-p4_gt6 test_falls_footing, 0101_090450_weapons-edge-p4_gt6 table_gear_on_back; 10 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 08:16 UTC: **PEOPLE's a5ad306e: first_evening_keys 15/15, evening_by_mouse, first_evening_hall green; orientation_live red by the test alone** (it leaves Marta by Escape and does not pick the kept row of the new rule; a copy that picks it is green, 0101_075224). CREATURES 288eb6aa: the safe spot of the crag camp is gone (camp 7/7, climbs 11/11). INTERFACE 65c32f75: six suites, only test_town_voices_live red, older than the lane's work. WEAPONS: the giving board is not by itself the cause of the air (0101_075500).
