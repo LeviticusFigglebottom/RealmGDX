@@ -1,4 +1,4 @@
-# Result 0101_011735_people-join3-p4_gt4 (part, 01:40 UTC, 1 to come)
+# Result 0101_011735_people-join3-p4_gt4 (FINAL)
 - branch: claude/prod-people-p4-join; run on c12d109c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 3 not green; SCRIPT ERROR 1
 
@@ -6,7 +6,8 @@
 
 **test_town_voices_live on c12d109c: 9 of 10, TV1 red for 2 talks of 120.** Both open with the line that remembers him and bring no word of the person's own beside it: Draunbrook day 0, Ceita Balross ("The meat & fish, earlier today. I never forget a thing I've sold."), and Fenothas day 1, Juta of Wilaebrook ("You were here yesterday. I said you'd be back."). Both lines have the kind `remember`. TV2 to TV5 and the rest are green.
 
-**test_fallen_ruler_told on c12d109c: 7 of 8, the second FR04 red: of 7 who had news for him, the question for it stood with 1.** Named: Marta Quillfeather, Thirza Marsh, Odile Vane, Torwald Reed, Kit Marsh, Goodwife Berta Lowe. A copy of the suite that prints their page is next here; its lines follow below.
+**test_fallen_ruler_told on c12d109c: 7 of 8, the second FR04 red: of 7 who had news for him, the question for it stood with 1.** Named: Marta Quillfeather, Thirza Marsh, Odile Vane, Torwald Reed, Kit Marsh, Goodwife Berta Lowe. Your join6 (cf9840d2) explains it (the town's trouble is the first answer of that one row) and mends both: I run both suites there, 0101_014231_people-join6-p4.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -33,5 +34,3 @@ test_town_voices_live, the failing lines:
 FAIL TV1 in 3 places each says a thing of their own, once a day  [["Draunbrook day 0: Ceita Balross: ", "Fenothas day 1: Juta of Wilaebrook: "]]
 SUMMARY 9/10
 ```
-
-To come: test_fallen_ruler_told (probe)
