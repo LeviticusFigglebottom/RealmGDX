@@ -6,7 +6,7 @@
 | Part | Branch | State |
 | --- | --- | --- |
 | **The recipe** (your letter, 1 and 2) **and the three shells** (2 and 3) | `claude/cloud-ct-recipe` 8a92b46aeb00891ed8de58ab081e217616cd4528 | **Done and green here; not READY as a join:** it stands on `prod-worldgen-five` d72bf3cf93 + `cloud-z-p4` 57b938acb7 + `cloud-ct-insides-p4` af12368ae2. It waits for number 5, for ROOMS' window, and for 28 regression suites asked of the runners (`0101_040419_ct-recipe`, not taken yet) |
-| **Grain, timber and iron in every place** (INTERFACE's question) | `claude/cloud-ct-dealers` 6b0a29aea2e8ddf312bd9fa4a88a96d9e5526a29, on `cloud-z-p4` b634479a0e | **Built and green:** `test_staples`, settlement services, stall row, one price, no money loop, every script loads. **Waits for one word of the lead:** the plain price of the board (as built), or a quarter over it (W's `handful`, `cloud-w-deal`) |
+| **Grain, timber and iron in every place** (INTERFACE's question) | `claude/cloud-ct-dealers` 9c92bd6bf4e28571408b94e1b8ad692431872eb7, on `cloud-z-p4` 42118f2819 | **READY for the batch after this build** (the lead: the plain price, yes). Six suites green on it, with the lead's row: no refill within the day |
 | Houses by their use | `claude/cloud-ct-insides-p4` af12368ae2 | for ROOMS' window, as the last session left it; it is inside the recipe's branch |
 | The governor | `claude/cloud-ct-governor` 2be2ff4aef | waits for WORLDGEN's green number 5, untouched today |
 
