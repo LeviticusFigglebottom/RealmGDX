@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-f_gt5 (FINAL, 14:48 UTC, by GT5; 10 of 8)
+# Result 0101_135755_sk-after-f_gt5 (FINAL, 14:56 UTC, by GT5; 11 of 8)
 - taken by GT5, 2027-01-01 13:59 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -14,6 +14,7 @@
 | test_quest_where | PASS | 225 | 4.7 | 0 | 0 |
 | test_every_store_read_back | PASS | 616 | 5.4 | 0 | 0 |
 | test_orientation_live_purse_told_2 | PASS | 469 | 5.5 | 0 | 0 |
+| test_orientation_live_purse_told_3 | PASS | 502 | 5.4 | 0 | 0 |
 
 
 
@@ -41,6 +42,14 @@ PROBE purse 220 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.031
 PROBE purse 120 -> 120, hour 17314.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk 'marta_quillfeather', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
 PROBE purse 120 -> 220, hour 17319.02, step , at (-48.421, 20.759, 176.001), toast 'Journey restored.', talk 'marta_quillfeather', readings { "authority": 220, "ledger": 220, "deeds": 220, "m8": 220, "trials": 220, "underworld": 220, "family": 220, "political": 220, "m13_civic": 220 }
 PROBE purse 220 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk '', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
+```
+
+### test_orientation_live_purse_told_3: 4 lines
+```
+PROBE purse 120 -> 120, hour 17314.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk 'marta_quillfeather', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
+PROBE purse 120 -> 220, hour 17319.02, step , at (-48.817, 20.759, 176.311), toast 'Journey restored.', talk 'marta_quillfeather', readings { "authority": 220, "ledger": 220, "deeds": 220, "m8": 220, "trials": 220, "underworld": 220, "family": 220, "political": 220, "m13_civic": 220 }
+PROBE purse 220 -> 110, hour 17319.02, step , at (60.0, 3.128299, 60.0), toast 'The post says these deer are Ser Aldric of Belorgard's. Without a licence, one of them is a crime on your head.', talk '', readings { "authority": 110, "ledger": 110, "deeds": 110, "m8": 110, "trials": 110, "underworld": 110, "family": 110, "political": 110, "m13_civic": 110 }
+PROBE purse 110 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk '', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
 ```
 
 ## Notes
