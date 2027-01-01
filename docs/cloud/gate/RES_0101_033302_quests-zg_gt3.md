@@ -1,7 +1,7 @@
-# Result 0101_033302_quests-zg_gt3 (part, 4 to come, 04:58 UTC, by GT3)
+# Result 0101_033302_quests-zg_gt3 (part, 3 to come, 05:07 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 5c5c8a382; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_bout_and_guard, test_overhaul_p6b_live_combat, test_own_past.again, test_valley_life.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_bout_and_guard, test_overhaul_p6b_live_combat, test_valley_life.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 5c5c8a3822.**
 
@@ -20,13 +20,14 @@ CHECK FAIL CG12: another quest followed: the line tells that one
 [FAIL] OP5 an errand is a kindness -- []
 ```
 
-1 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_to_the_crag
+2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_to_the_crag
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_COPY_compass_goal | **red** | 139 | 4.6 | 1 |
 | test_compass_goal | **red** | 128 | 4.6 | 1 |
 | test_own_past | **red** | 608 | 5.1 | 1 |
+| test_own_past.again | PASS | 637 | 5.1 | 1 |
 | test_to_the_crag | PASS | 248 | 5.4 | 1 |
 
 MY_COPY_compass_goal:
