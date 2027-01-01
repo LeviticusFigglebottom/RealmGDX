@@ -1,8 +1,15 @@
-# Result 0101_013202_t-player-pages-p4_gt6 (part, 5 to come, by GT6)
+# Result 0101_013202_t-player-pages-p4_gt6 (part, 6 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_mouse_every_page, test_mouse_every_page_hamlet, test_mouse_every_page_inn, test_mouse_every_page_vault, test_every_place_page, test_every_place_page_hamlet, test_every_place_page_inn, test_every_place_page_vault, 02:05 UTC. **What is not named here is free.**
+
+Every red suite runs once more with REALM_TEST_AS_BEFORE=1 (row "as_before").
+
+**test_mouse_every_page: 492 of 497, five red.** The same test was green on de4f8f32 and 7a2c232a, both in this tree, so the reds came with what was joined since.
+- **The map at the largest text (1.75): "Close" cannot be wheeled into view.** INTERFACE has the cure, cf3875d6 "The way out of a book page is always in sight", green there; **it is not in this tree and not in claude/cloud-z-p4 yet.**
+- A talk, at both sizes: the test finds no button named Close, Leave, Farewell, Resume, Back, Done or Later on the page ("nothing").
+- The start choice: the same at 1.00 ("nothing"); at 1.75 it does not open at all.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
