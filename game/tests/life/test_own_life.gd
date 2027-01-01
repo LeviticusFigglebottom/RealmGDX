@@ -132,7 +132,11 @@ func _run() -> void:
 		var s: String = ol().said(c.v, rec(), c.v.local_slot, i)
 		if s != "" and not first.contains(s):
 			missing.append(s)
-	c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
+	var quiet: bool = OS.get_environment("LIFE_THEME") != "" and Matter.pick(c.v, c.v.local_slot, ValleyOwnLife.life(rec())["fits"]).is_empty()      # the camp's stone asks for goods, and his hands are empty
+	if quiet:
+		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
+	else:
+		c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
 	_three_ways()
 	var before := rec().duplicate(true)
 	if not ValleyTalk.of(c.v).is_open() or not is_instance_valid(ol().figure):
@@ -166,6 +170,12 @@ func _run() -> void:
 	print("    AGAIN ", words(), " ", ids())
 	if OS.get_environment("LIFE_ANSWER") == "no":
 		await _left_to_others()
+		quit(await c.end("OWN LIFE"))
+		return
+	if quiet:
+		ValleyTalk.of(c.v).close()
+		await _planted()
+		_address()
 		quit(await c.end("OWN LIFE"))
 		return
 	var took := await press_row("yes")
