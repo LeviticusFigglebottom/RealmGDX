@@ -1,6 +1,6 @@
-# Result 0101_022200_t-player2-nights-p4_gt10 (part, 1 to come, by GT10)
+# Result 0101_022200_t-player2-nights-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 02:24 UTC: test_bed_at_the_bar, test_n_time_e2e, test_n_waking_e2e, test_n_rv_words_e2e, test_n_battle_rest_e2e, test_n_week_e2e.** What is not named here is free.
 test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 are answered here: f5452c6ccb differs from eb1142ca43 by tests only.
@@ -14,6 +14,7 @@ test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 ar
 | test_n_battle_rest_e2e | eb1142ca | pass | 116 | 4.7 | 0 |
 | test_n_week_e2e | eb1142ca | **FAIL** rc=5 | 492 | 5.7 | 0 |
 | test_n_time_e2e (REALM_TEST_AS_BEFORE=1) | eb1142ca | pass | 239 | 5.1 | 0 |
+| test_n_week_e2e (REALM_TEST_AS_BEFORE=1) | eb1142ca | **FAIL** rc=5 | 429 | 5.6 | 0 |
 
 **test_n_time_e2e** @ eb1142ca (rc=1, 243 s)
 ```
@@ -27,6 +28,15 @@ test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 ar
 ```
 
 **test_n_week_e2e** @ eb1142ca (rc=5, 492 s)
+```
+  [FAIL] WK01 :: a week by 'fish' leaves more than it began with -- 150 -> 137, and beasts for 0
+  [FAIL] WK07 :: two nights on she buys as many as her purse stretches to -- purse 320, sold 40 of 40 for 285: The buyer weighs it and counts out 285 for 40 Meat & Fish (about 7 each). "Meat & Fish again? Half the square is selling it today. It is 7 each now, and I will not go higher until the stalls clear."
+  [FAIL] WK01 :: a week by 'hunt' leaves more than it began with -- 150 -> 76, and beasts for 0
+  [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 5, and beasts for 60
+  [FAIL] WK04 :: no need at its worst -- { "hunger": 26.0, "thirst": 9.18, "fatigue": 100.0 }
+```
+
+**test_n_week_e2e (REALM_TEST_AS_BEFORE=1)** @ eb1142ca (rc=5, 429 s)
 ```
   [FAIL] WK01 :: a week by 'fish' leaves more than it began with -- 150 -> 137, and beasts for 0
   [FAIL] WK07 :: two nights on she buys as many as her purse stretches to -- purse 320, sold 40 of 40 for 285: The buyer weighs it and counts out 285 for 40 Meat & Fish (about 7 each). "Meat & Fish again? Half the square is selling it today. It is 7 each now, and I will not go higher until the stalls clear."
