@@ -271,6 +271,10 @@ func _check_verbs(session: Object, strings: UiStrings) -> void:
 	r = h0.get_page(&"camp").invoke("camp.summary", "sharpen")
 	_ok(String(r.get("message", "")) != "", "L7 sharpen answers in the player's words")
 
+	var craft := (session.get(&"game_session") as GameSession).get_subsystem(SpellCraft.SUB_NAME) as SpellCraft
+	if craft != null:
+		(craft._st(0)["schools"] as Array).append("cold")          # (the page offers what he was taught)
+	h0.get_page(&"spells").refresh()
 	r = h0.get_page(&"spells").invoke("spell.school.cold", "choose")
 	_ok(bool(r.get("ok", false)) and (h0.model_of(&"spells") as SpellComposerModel).school == "cold", "L7 choose a school on the spell page")
 	_ok((h1.model_of(&"spells") as SpellComposerModel).school == "heat", "L7 slot 1's spell choice is its own")
@@ -318,10 +322,10 @@ func _check_game_paths(session: Object) -> void:
 	_ok(not host.request_ledger(), "L9 the hub asks for nothing while no scene listens")
 	var asked: Array[int] = []
 	host.ledger_requested.connect(func(slot: int) -> void: asked.append(slot))
-	host.open_screen(&"journal")
+	host.open_screen(&"books")
 	await process_frame
 	var btn: Button = host.find_child("HubLedgerButton", true, false)
-	_ok(btn != null and btn.visible and btn.text != "" and btn.focus_mode == Control.FOCUS_ALL, "L9 the hub shows a focusable Realm Ledger button")
+	_ok(btn != null and btn.visible and btn.text != "" and btn.focus_mode == Control.FOCUS_ALL, "L9 the shelf of books has a focusable line for the Realm Ledger")
 	if btn != null:
 		btn.pressed.emit()
 	_ok(asked == [1], "L9 the hub button asks for the ledger of its own slot (%s)" % str(asked))

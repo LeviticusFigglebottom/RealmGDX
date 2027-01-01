@@ -68,6 +68,7 @@ class Buf:
 	var fallen: Array = []                 # [place, breadth, hash, hash]: what has broken off a wall
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
+	var sound := false                     # its soft beds are not weathered out (`build`)
 	var thin := PackedInt32Array()         # [from, to) of `v`, pair by pair: narrow strips, on which no snow lies
 	var faces := {}                       # Vector2i square of FACE_TILE_M -> PackedVector3Array, the walls' triangles
 
@@ -75,9 +76,10 @@ class Buf:
 ## The rock of the square `rect`. `col`: its heights by the half metre, `side` nodes a side (RegionPager._collision_heights).
 ## `fld` may be null (then only `keep` and `clear` bar it). `keep` rectangles, `clear` circles (x, z, radius): what stays free. Gives {} or {arrays, shapes: [[size, transform, corners]] of
 ## the loose stones, faces: [triangles] of the walls, walls (their parts, the mesh's first `walled` corners), ledges (a bank's blocks), stones, outcrops}; the arrays are world metres in the ground's vertex form.
-static func build(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: Array, clear: Array, seed_v: int, lay := PackedFloat32Array()) -> Dictionary:
+static func build(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: Array, clear: Array, seed_v: int, lay := PackedFloat32Array(), sound := false) -> Dictionary:
 	var o := rect.position
 	var buf := Buf.new()
+	buf.sound = sound
 	var shapes: Array = []
 	var got := [0, 0, 0, 0]
 	buf.wide = int(ceilf(rect.size.x))
@@ -556,8 +558,8 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 	for q in n:
 		if on_line[q] == 1:
 			var q1 := posmod(q + 1, n)
-			var a := _profile(rect, col, side, rim[q], out[q], high[q], worn[q], top[q], y, c, k, seed_v)
-			var b := _profile(rect, col, side, rim[q1], out[q1], high[q1], worn[q1], top[q1], y, c, k, seed_v)
+			var a := _profile(rect, col, side, rim[q], out[q], high[q], worn[q], top[q], y, c, k, seed_v, buf.sound)
+			var b := _profile(rect, col, side, rim[q1], out[q1], high[q1], worn[q1], top[q1], y, c, k, seed_v, buf.sound)
 			var o3 := Vector3(out[q].x + out[q1].x, 0.0, out[q].y + out[q1].y).normalized()
 			for e in a.size() - 1:
 				if a[e].y - a[e + 1].y < 0.001 and b[e].y - b[e + 1].y < 0.001:
@@ -626,7 +628,7 @@ static func _holds_snow(rect: Rect2, col: PackedFloat32Array, side: int, top: Pa
 
 
 ## The wall from its worn brow down into the ground at one point of its line.
-static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, out: Vector2, high: float, worn: float, top: Vector3, y: float, c: int, k: int, seed_v: int) -> PackedVector3Array:
+static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, out: Vector2, high: float, worn: float, top: Vector3, y: float, c: int, k: int, seed_v: int, sound := false) -> PackedVector3Array:
 	var m := MASS_M[c]
 	var brow := y + p.dot(DIP) - minf(high * 0.25, m * lerpf(0.03, 0.15, worn))
 	var full := WALL_M[c]
@@ -639,7 +641,7 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 	var thick := full * (0.02 + (0.09 if c < 2 else 0.24) * bite)
 	# The soft bed is weathered out where the wall goes on well below it, and closes toward the wall's ends.
 	var in_ := 0.0 if c < 2 and bed_share(k, c, seed_v) < 0.7 else full * (0.14 if c < 2 else 0.30) * bite * smoothstep(0.0, full * 0.3, high - (y + p.dot(DIP) - soft) - thick * 1.6)      # (by its height as laid: the ground's own nodes end at the square's border)
-	if in_ < 0.02 * full:                 # hardly any: between a lip and none lies a face that stands plumb
+	if sound or in_ < 0.02 * full:                 # hardly any: between a lip and none lies a face that stands plumb
 		in_ = 0.0
 	var ys: Array[float] = [brow, soft + 0.08 * thick, soft - 0.5 * thick, soft - thick, soft - thick * 1.6, foot]
 	var outs: Array[float] = [0.0, 0.02 * full * float(in_ > 0.0), -in_, -in_, 0.0, 0.0]

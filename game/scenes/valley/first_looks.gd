@@ -31,7 +31,12 @@ const KINDS := {
 	"sparks": ["res://combat/vfx/weapon_trail_vfx.gd", "res://combat/vfx/combat_feedback_vfx.gd"],
 	"dust": ["res://mounts/hoof_dust.gd"],
 	"wake": ["res://surfaces/swim_wake.gd", "res://shaders/swim_ring.gdshader", "res://shaders/swim_vee.gdshader"],
-	"land_cap": ["res://scenes/valley/we/we_land_cap.gd", "res://scenes/valley/we/we_land_cap.gdshader"],
+	"boss_signs": ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_lord_thing.gd",
+		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
+	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
+	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
+	"moments": ["res://world/wild/moments/place_moments.gd", "res://world/wild/moments/kinds/hanging_tree.gd", "res://world/wild/moments/kinds/lighthouse.gd",
+		"res://world/wild/moments/kinds/sinkhole.gd"],
 }
 
 var _lv: Node = null
@@ -250,10 +255,78 @@ func _make_wake() -> Node:
 	return out
 
 
-func _make_land_cap() -> Node:
-	var cap := WeLandCap.new()
-	cap._build()
-	return cap
+## What a lord's room throws at the hero (a stone on its way down, ground that will burn), and the one thing a lord has on him.
+func _make_boss_signs() -> Node:
+	var out := Node3D.new()
+	add_child(out)                                          # they are put at a place of the world
+	BossSigns.stone(out, Vector3.ZERO, Vector2.ONE, 3.0, 1.0, Color.GRAY, 1)
+	BossSigns.stone(out, Vector3.ZERO, Vector2.ONE, 3.0, 1.0, Color.GRAY, 1, true)
+	BossSigns.fire(out, Vector3.ZERO, 1.0, 1)
+	var shade := MeshInstance3D.new()                       # the dragon's shadow and the falling mast's: as LordRoost._draw_shade makes them
+	shade.mesh = PlaneMesh.new()
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.material_override = dark
+	out.add_child(shade)
+	for item: String in DbLordThing.doc().get("forms", {}):
+		var thing := DbLordThing.node(item)
+		if thing != null:
+			out.add_child(thing)
+	remove_child(out)
+	return out
+
+
+## A page's distant houses and their chimneys' smoke, put together as RegionPager._far_sites_task does: they first come into
+## view from a stair's head or a hill, long after the card.
+func _make_far_houses() -> Node:
+	var tri := []
+	tri.resize(Mesh.ARRAY_MAX)
+	tri[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	tri[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	tri[Mesh.ARRAY_COLOR] = PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK])
+	tri[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var mats: Array[ShaderMaterial] = []
+	for path: String in KINDS["far_houses"]:
+		var m := ShaderMaterial.new()
+		m.shader = load(path)
+		mats.append(m)
+	var out := Node3D.new()
+	var mi := MeshInstance3D.new()
+	RegionPager.pend_mesh(mi, [[RegionSites.far_page([{"arrays": tri}], PackedInt32Array([0])), mats[0]]], null)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out.add_child(mi)
+	out.add_child(RegionPager.site_smoke_node([Vector3.ZERO] as Array[Vector3], mats[1], "Smoke"))      # l10n: ok (a node's name)
+	return out
+
+
+func _make_front_air() -> Node:
+	var air := WeFrontAir.new()
+	air._build()
+	return air
+
+
+## What the places' moments set down: one thing many times over, in the country's own material (what they set down singly is made as the places'
+## bodies are, which stand before); a shadow that lies on the grass; the light in the air.
+func _make_moments() -> Node:
+	var n := Node3D.new()
+	var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(0.5, 0.5), 0.6, 0.5, 1, "intact", "low")      # land: ok, the material is the same in every land
+	c.fill("stone", c.cx, c.gy, c.cz, c.cx, c.gy, c.cz)
+	var mesh := PoiBody._shape(c, true, Vector3.ZERO, false)["mesh"] as ArrayMesh
+	var world: Variant = _lv.get(&"world") if is_instance_valid(_lv) else null
+	var ow: Variant = (world as Object).get(&"overworld") if world is Object and is_instance_valid(world) else null
+	if ow is VoxelOverworld and is_instance_valid(ow):
+		for si in mesh.get_surface_count():
+			mesh.surface_set_material(si, (ow as VoxelOverworld).material())
+	var many := MultiMeshInstance3D.new()
+	many.multimesh = MultiMesh.new()
+	many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	many.multimesh.mesh = mesh
+	n.add_child(many)
+	n.add_child((load("res://world/wild/moments/kinds/hanging_tree.gd") as GDScript).call(&"shade_node", ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))))
+	n.add_child((load("res://world/wild/moments/kinds/lighthouse.gd") as GDScript).call(&"cone_node"))
+	n.add_child((load("res://world/wild/moments/kinds/sinkhole.gd") as GDScript).call(&"deep_node", PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]), PackedFloat32Array([0.0, 0.5, 1.0])))
+	return n
 
 
 # ------------------------------------------------------------------ the doll: a view of its own, with samples of its own

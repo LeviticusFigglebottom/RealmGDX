@@ -10,6 +10,7 @@
   "put_aside_hint": "The story closes for you. The world goes on without you in it.",
   "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
   "asleep": "The mod this story came from is switched off. Switch it on again and the story goes on.",
+  "if_late": "If you don't come, it will be settled without you.",
   "refused_done": "You say no, and mean it. They go to look for somebody else.",
   "costs": "Costs {cost} copper.",
   "odds": "About {odds} it goes your way.",
@@ -81,9 +82,11 @@
     "clock": "Time left"
   },
   "journal": {
+    "aim": "{task}, {spot}",
     "line": "{title}: {task}, {spot}. {why}"
   },
   "notes": {
+    "fallen": "While you were elsewhere {home} fell, and this fell with it.",
     "recast": "{old} is dead. {new} stands where they stood.",
     "dead": "{old} is dead, and what they carried went into the ground with them."
   },

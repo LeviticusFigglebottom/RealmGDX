@@ -208,22 +208,23 @@ func armour_of(slot_key: int) -> float:
 ## CLIMB_REACH over the water at `level` (CLIMB_STAND over his feet when he stands on a shoal at the water's edge), ground a man can stand on, and the whole body fits the way there: up, over, down. So a
 ## ceiling, a grating, a rail on the edge, somebody standing there or a cliff refuse it. {} or {land, edge, rise}: where his feet
 ## come to stand, the edge under his hands, and how high it is over his feet.
-static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius: float) -> Dictionary:
+static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius: float, more := 0.0) -> Dictionary:
 	for aside: float in CLIMB_ASIDE:
 		for lean: float in CLIMB_LEAN:                 # back from it first, where a lip hangs over his head
-			var e := _edge_from(body, dir, level, radius, lean, aside)
+			var e := _edge_from(body, dir, level, radius, lean, aside, more)
 			if not e.is_empty():
 				return e
-	return {}
+	# He who reaches higher looks from higher, and an eave or a beam over the wall hides it from there: then as anybody else.
+	return edge_over(body, dir, level, radius) if more > 0.0 else {}
 
 
-static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float, aside: float) -> Dictionary:
+static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float, aside: float, more := 0.0) -> Dictionary:
 	var at := body.global_position
 	var along := Vector3(dir.z, 0.0, -dir.x) * aside
 	var reach := level + CLIMB_REACH
 	if body.is_on_floor() or at.y > level - 0.7:       # he stands, or clings to a slope he cannot stand on; a swimmer hangs deeper
-		reach = maxf(reach, at.y + CLIMB_STAND)
-	var top := minf(reach, at.y + CLIMB_FEET)
+		reach = maxf(reach, at.y + CLIMB_STAND + more)
+	var top := minf(reach, at.y + CLIMB_FEET + more)
 	if top <= at.y + CLIMB_STEP:
 		return {}
 	var space := body.get_world_3d().direct_space_state

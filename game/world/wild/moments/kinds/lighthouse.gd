@@ -278,7 +278,7 @@ func near(dt: float, p: Vector3) -> void:
 	glim = move_toward(glim, 0.0, dt / rule("burns_s"))
 	if turns > 0 and due() and not _clicked:
 		_clicked = true
-		sound("hand_lever_1", crank_at(), -2.0, 1.2, 12.0)
+		sound("crank_click_%d" % (1 + turns % 3), crank_at(), 7.0, 1.0, 20.0)
 	if ship >= 0.0:
 		_stand_in(dt)
 	_show_light()
@@ -314,8 +314,7 @@ func _ends(how: String) -> void:
 	_how = how
 	over_at = time + rule("end_s")
 	if how == "lost":
-		sound("pl_hull_1", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 6.0, 0.7, 120.0)
-		sound("pe_break_wood_2", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 4.0, 0.6, 120.0)
+		sound("hull_rock", lamp_mid() + (reef() - lamp_mid()).normalized() * 25.0, 8.0, 1.0, 160.0)
 	else:
 		fled = 0.0
 		sound("pe_cheer_1", lamp_mid() + (ship_pos() - lamp_mid()).normalized() * 25.0, -8.0, 0.9, 120.0)
@@ -371,28 +370,7 @@ func _show_beam() -> void:
 		s.spot_angle = 5.0
 		s.spot_attenuation = 0.4
 		n.add_child(s)
-		var mi := MeshInstance3D.new()
-		mi.name = "Cone"
-		var cone := CylinderMesh.new()
-		cone.top_radius = 9.0
-		cone.bottom_radius = 0.25
-		cone.height = 170.0
-		cone.radial_segments = 16
-		cone.rings = 1
-		cone.cap_top = false
-		cone.cap_bottom = false
-		mi.mesh = cone
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.disable_fog = true
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
-		mi.position = Vector3(0.0, 0.0, -87.0)
-		n.add_child(mi)
+		n.add_child(cone_node())
 		node.add_child(n)
 		_things["beam"] = n
 	var from := lamp_mid() + Vector3(0.0, 1.35, 0.0)
@@ -525,3 +503,29 @@ func _lasting(dt: float, p: Vector3) -> void:
 
 func mid3() -> Vector3:
 	return Vector3(mid.x, floor_y, mid.y)
+
+
+## The light one sees in the air. (FirstLooks draws one behind the loading card.)
+static func cone_node() -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Cone"
+	var cone := CylinderMesh.new()
+	cone.top_radius = 9.0
+	cone.bottom_radius = 0.25
+	cone.height = 170.0
+	cone.radial_segments = 16
+	cone.rings = 1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	mi.mesh = cone
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_fog = true
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	mi.position = Vector3(0.0, 0.0, -87.0)
+	return mi

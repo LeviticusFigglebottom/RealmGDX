@@ -154,7 +154,7 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 					return h
 			await process_frame
 		var shot := v._solve_shot(34.0, 0.0, 0.4)
-		print("INFO %s missed %s at %.1f m (%s); locked %s, it stands %s (%s, r %.2f h %.2f), aim %s from %s, bolt met %s" % [spell, r.id, W.flat(b.cell_to_world(r.cell), here()), field.last.form,
+		print("INFO %s missed %s at %.1f m (%s); locked %s, it stands %s (%s, r %.2f h %.2f), aim %s from %s, bolt met %s" % [spell, r.id, W.flat(b.cell_to_world(r.cell), here()), field.last.get("form", "no spell left his hand"),
 			v.player_ctrl.lock.target_id, b.cell_to_world(r.cell), (r.ai as MonsterAI).state, float(r.radius), b._height_of(r), shot["aim_point"], shot["muzzle"],
 			(v.last_projectile_fired.get("projectile") as RangedArrowProjectile).last_hit_info.get("position", "-") if is_instance_valid(v.last_projectile_fired.get("projectile")) else "-"])
 	return {}

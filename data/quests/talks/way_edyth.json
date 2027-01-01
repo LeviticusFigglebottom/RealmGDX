@@ -1,0 +1,123 @@
+{
+ "id": "way_edyth",
+ "doc": "Cloud SK: the first lesson of magic (ValleyWays).",
+ "who": "edyth_barrow",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "They do. Forty years I held fire in them, and now I can't hold a cup.",
+    "Two people died in my back room this winter. Their straw is heaped out past the last fence, and it has to burn before the rain takes what's in it down to the well. It's too wet for a torch. It isn't too wet for a spell."
+   ],
+   "again": [
+    "It's still lying out there."
+   ],
+   "rows": [
+    {
+     "id": "others",
+     "say": "Why has nobody else done it?",
+     "answer": [
+      "They'd have to go up to it. You won't. You can stand ten paces off."
+     ]
+    },
+    {
+     "id": "law",
+     "say": "Is casting allowed here?",
+     "when": [
+      "law == paper"
+     ],
+     "answer": [
+      "Out there, nobody minds. In the streets you need a paper from Rowan Ash, the clerk, for anything that can hurt somebody.",
+      "Without it they tell you once. After that it's the watch, and {fine}."
+     ]
+    },
+    {
+     "id": "law_shut",
+     "say": "Is casting allowed here?",
+     "when": [
+      "law == shut"
+     ],
+     "answer": [
+      "Not in the town. Not even a small one. Out there nobody will see you, and I'll not have seen you either."
+     ]
+    },
+    {
+     "id": "never",
+     "say": "I've never cast anything.",
+     "when": [
+      "!staff"
+     ],
+     "answer": [
+      "Nobody has, until they do. You'll take my old staff.",
+      "Look at the straw, and think of it burning. Don't think about your sleeve."
+     ]
+    },
+    {
+     "id": "yes",
+     "say": "I'll burn it.",
+     "do": "take_magic",
+     "answer": [
+      "Ten paces, mind. Then come and tell me."
+     ],
+     "ends": true
+    },
+    {
+     "id": "no",
+     "say": "I'd sooner not.",
+     "answer": [
+      "Then I'll have to find somebody who would."
+     ],
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "burnt": {
+   "says": [
+    "I saw the smoke. It went straight up.",
+    {
+     "when": [
+      "magic_lent"
+     ],
+     "say": "Keep the staff. I've a stick to lean on, and that thing always wanted to do more than be leant on."
+    },
+    {
+     "when": [
+      "!fan"
+     ],
+     "say": "I'll show you one thing, because you'll want it the first time something gets close. You open your hand instead of pointing it."
+    }
+   ],
+   "again": [
+    "Well? Hold out your hand."
+   ],
+   "rows": [
+    {
+     "id": "learn",
+     "say": "Show me.",
+     "when": [
+      "!fan"
+     ],
+     "do": "learn_magic",
+     "answer": [
+      "There. That's the Fan. It's short, it's wide, and it doesn't ask who is standing in it. I've written it in your book.",
+      "My pages lie on the table by my bench, when you want more."
+     ],
+     "ends": true
+    },
+    {
+     "id": "thanks",
+     "say": "I'm glad it's gone.",
+     "when": [
+      "fan"
+     ],
+     "do": "learn_magic",
+     "answer": [
+      "So am I. My pages lie on the table by my bench, when you want more."
+     ],
+     "ends": true
+    }
+   ]
+  }
+ }
+}

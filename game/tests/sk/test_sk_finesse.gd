@@ -456,6 +456,13 @@ func _run() -> void:
 	var far_dir := Vector3(-hb.global_position.x, 0.0, -hb.global_position.z).normalized()
 	if far_dir.length() < 0.5:
 		far_dir = Vector3(1.0, 0.0, 0.0)
+	# Where she can stand and he can get up on her: by where the ride ended the spot lay in the river or not, and a swimmer mounts nobody.
+	for k in 24:
+		var way := far_dir.rotated(Vector3.UP, 0.13 * float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0))
+		var there := hb.global_position + way * 232.0
+		if [Vector3.ZERO, Vector3(2.0, 0.0, 0.0), Vector3(3.3, 0.0, 0.0)].all(func(o: Vector3) -> bool: return not hb.refuses_at(there + o, 0.0, true)):
+			far_dir = way
+			break
 	await LJ.walk_to(self, v, hb.global_position + far_dir * 232.0, 0.0)
 	var far_at := v.player_actor.global_position
 	var d_far := hb.global_position.distance_to(far_at)
@@ -548,13 +555,23 @@ func _run() -> void:
 	while hb.mode == &"called" and t < 60.0:
 		await physics_frame
 		t += 1.0 / float(Engine.physics_ticks_per_second)
+	var came := t
 	var arrived := hb.mode != &"called" and hb.global_position.distance_to(v.player_actor.global_position) < 8.0
 	if not arrived:
 		hb.place(v.player_actor.global_position + Vector3(2.0, 0.0, 0.0), 0.0)   # she was slow on the ground: brought beside him
 	LJ.stand(v, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _physics(2)
+	t = 0.0
+	while not bool(vm.can_mount(slot)["ok"]) and t < 10.0:      # (a blow or a stumble takes its time first)
+		await physics_frame
+		t += 1.0 / float(Engine.physics_ticks_per_second)
+	var by := "can %s, key at %s, state %d, swims %s, hp %.0f" % [vm.can_mount(slot), v.interact_target(), v.player_actor.fsm.state, v.player_actor.is_swimming, v.player_actor.hp]
 	await _press(&"interact")
-	await _frames(70)
+	var up1 := vm.is_mounted(slot)
+	t = 0.0
+	while up1 and v.player_actor.anim.getting_on != null and t < 10.0:      # she stands until he sits
+		await physics_frame
+		t += 1.0 / float(Engine.physics_ticks_per_second)
 	v.player_ctrl.cam_yaw = hb.heading + PI
 	_hold_key(&"move_forward", true)
 	_hold_key(&"sprint", true)
@@ -579,7 +596,7 @@ func _run() -> void:
 	_gate("FIN9", called and vm.is_mounted(slot) == false and is_equal_approx(speed1, 1.12) and is_equal_approx(drain1, 1.0)
 		and is_equal_approx(hb.rider_speed, 1.0),
 		"Far Whistle: from %.0f m she hears and sets off toward him; Long Stride: ridden she runs at x1.12; Easy on Her (1b, not chosen) leaves her wind x1.0; off the saddle x1.0" % d_far,
-		"called=%s arrived=%s in %.1f s; rider_speed %.2f drain %.2f; top %.2f -> %.2f m/s" % [str(called), str(arrived), t, speed1, drain1, top0, top1])
+		"called=%s arrived=%s in %.1f s; mounted=%s (%s); rider_speed %.2f drain %.2f; top %.2f -> %.2f m/s" % [str(called), str(arrived), came, str(up1), by, speed1, drain1, top0, top1])
 
 	# ---- FIN10: quick save, quick load
 	var keys := {"short.backstab_arc_deg": b.fx(slot, "short.backstab_arc_deg"), "ranged.arrow_speed_mult": b.fx(slot, "ranged.arrow_speed_mult"),

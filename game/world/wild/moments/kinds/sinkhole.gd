@@ -173,30 +173,38 @@ func _pit() -> void:
 ## No light comes back out of it: whatever the sky does, it is black, and browner toward its lip.
 func _deep(highs: Array[float], rows: int, far_: float) -> void:
 	gone("deep")
-	var n := MeshInstance3D.new()
+	var at_ := PackedVector3Array()
+	var dark := PackedFloat32Array()
+	for v in rows if pm.pl.bodies.visuals else 0:
+		for u in 8:
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				at_.append(_pit_at(highs, rows, far_, u + k.x, v + k.y) + Vector3(0.0, 0.03, 0.0))
+				dark.append(clampf(minf(minf(float(u + k.x), float(8 - u - k.x)), minf(float(v + k.y), float(rows - v - k.y))), 0.0, 1.0))
+	var n := deep_node(at_, dark) if not at_.is_empty() else MeshInstance3D.new()
 	n.name = "deep"
-	if pm.pl.bodies.visuals:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for v in rows:
-			for u in 8:
-				for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-					var q := _pit_at(highs, rows, far_, u + k.x, v + k.y)
-					var rim := minf(minf(float(u + k.x), float(8 - u - k.x)), minf(float(v + k.y), float(rows - v - k.y)))
-					st.set_color(Color(0.012, 0.010, 0.012, clampf(rim, 0.0, 1.0)))      # theme-lint: ok (the dark of a hole)
-					st.add_vertex(q + Vector3(0.0, 0.03, 0.0))
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.vertex_color_use_as_albedo = true
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.disable_fog = true
-		st.set_material(mat)
-		n.mesh = st.commit()
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(n)
 	n.global_transform = Transform3D(Basis(Vector3.UP, yaw), mid_)
 	_things["deep"] = n
+
+
+## The dark over those triangles, `dark` of it at each corner. (FirstLooks draws one behind the loading card.)
+static func deep_node(at_: PackedVector3Array, dark: PackedFloat32Array) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in at_.size():
+		st.set_color(Color(0.012, 0.010, 0.012, dark[i]))      # theme-lint: ok (the dark of a hole)
+		st.add_vertex(at_[i])
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_fog = true
+	st.set_material(mat)
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
 
 
 func _flat(x: float, z: float) -> Vector3:

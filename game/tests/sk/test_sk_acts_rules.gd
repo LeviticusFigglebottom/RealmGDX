@@ -4,8 +4,8 @@ extends SceneTree
 ## on a body and a field of the test's own. The way there by keys from New Journey is test_sk_acts.gd.
 ##   ACTR0  the count: every one of the 400 perks is marked an act or a number, the mark agrees with what it does, and
 ##          every skill has an act by level 50; a mark taken off in a copy (the planted fault) is caught
-##   ACTR1  athletics.act_climb: a jump at a 1.5 m wall ends on top of it; without it, or without wind, at its foot; a
-##          house wall (2.4 m) is climbed by nobody
+##   ACTR1  athletics.act_climb: a wall of 2.4 m is climbed from the jump, which the other side stands before; what
+##          everybody climbs (1.4 m) takes him little over half the time and no wind; a house (3 m) is climbed by nobody
 ##   ACTR2  elements.act_blood: with the Will gone the spell goes for health; not the last of it; not for other schools
 ##   ACTR3  roguery.act_purse is his only once it is chosen
 ##   ACTR4  charm.act_word: let go a day; broken, a quarter more and no second word; paid, it is as before; not for blood
@@ -149,36 +149,44 @@ func _climb() -> void:
 	var w := Node3D.new()
 	root.add_child(w)
 	_box(w, Vector3(200.0, 1.0, 200.0), Vector3(0.0, -0.5, 0.0))
-	for i in 3:
-		_box(w, Vector3(4.0, 1.5, 4.0), Vector3(10.0 * i, 0.75, 4.0))
-	_box(w, Vector3(4.0, 2.4, 4.0), Vector3(30.0, 1.2, 4.0))
+	var modes: Array[String] = ["perk", "other side", "perk, everybody's wall", "other side, everybody's wall", "perk, a house"]
+	var high: Array[float] = [2.4, 2.4, 1.4, 1.4, 3.0]
+	for i in modes.size():
+		_box(w, Vector3(4.0, high[i], 4.0), Vector3(10.0 * i, high[i] * 0.5, 4.0))
 	await physics_frame
+	var swim := SwimController.new(func(_p: Vector3) -> float: return -INF)
 	var mat := StandardMaterial3D.new()
 	var out := {}
-	for i in 4:
-		var mode: String = ["perk", "other side", "no wind", "house wall"][i]
-		var sess := _fake("athletics_2b", mode == "other side")
+	for i in modes.size():
+		var sess := _fake("athletics_2b", modes[i].begins_with("other side"))
 		var a := RigWorld.spawn_actor(w, Vector3(10.0 * i, 0.05, 1.2), 0.0, mat, mat, RigParts.villager(), &"blade", 7400 + i)
 		a.standalone = false
 		a.slot = 0
+		a.set_swim_controller(swim)
+		swim.ensure_slot(0)
 		a.athletic_mods = GH.body_mods(SkillBook.of(sess), 0)
-		if mode == "no wind":
-			a.vitals.stamina = 5.0
-		var low := a.vitals.stamina
-		for k in 90:
-			if mode == "no wind":
-				a.vitals.stamina = minf(a.vitals.stamina, 5.0)
-			a.command(&"move", {"dir": Vector3(0.0, 0.0, 1.0), "ahead": true})
-			if k in [10, 45]:
+		a.vitals.regen_per_s = 0.0
+		var ticks := 0
+		var paid := 0.0
+		for k in 200:
+			a.command(&"move", {"dir": Vector3(0.0, 0.0, 1.0) if a.global_position.z < 3.0 else Vector3.ZERO, "ahead": true})
+			if k == 50:
 				a.command(&"jump")
+			var had := a.vitals.stamina
+			var was := a.climbing()
 			a.tick(DT)
-			low = minf(low, a.vitals.stamina)
+			ticks += 1 if a.climbing() else 0
+			paid += maxf(had - a.vitals.stamina, 0.0) if a.climbing() and not was else 0.0
 			await physics_frame
-		out[mode] = [snappedf(a.global_position.y, 0.01), a.wall_steps, snappedf(low, 0.1), a.vitals.max_stamina]
+		out[modes[i]] = {"stands": snappedf(a.global_position.y, 0.01), "his": a.wall_steps, "ticks": ticks, "wind": snappedf(paid, 0.1), "up_m": snappedf(a.hauled_m, 0.01)}
 	w.queue_free()
-	_gate("ACTR1", float(out["perk"][0]) > 1.4 and int(out["perk"][1]) == 1 and float(out["perk"][2]) <= float(out["perk"][3]) - RigActor.WALL_STAMINA + 3.0
-		and float(out["other side"][0]) < 0.9 and float(out["no wind"][0]) < 0.9 and float(out["house wall"][0]) < 0.9,
-		"athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; not without the perk, not winded, and no house is climbed", str(out))
+	var p: Dictionary = out["perk"]
+	var q: Dictionary = out["perk, everybody's wall"]
+	var o: Dictionary = out["other side, everybody's wall"]
+	_gate("ACTR1", float(p["stands"]) > 2.3 and int(p["his"]) == 1 and float(out["other side"]["stands"]) < 0.9 and int(out["other side"]["his"]) == 0
+		and float(q["stands"]) > 1.3 and int(q["his"]) == 0 and float(o["stands"]) > 1.3 and float(out["perk, a house"]["stands"]) < 0.9
+		and int(q["ticks"]) < int(o["ticks"]) * 0.65 and float(q["wind"]) == 0.0 and float(p["wind"]) == 0.0 and float(o["wind"]) > 3.0,
+		"athletics.act_climb: a wall of 2.4 m, which the other side stands before; a wall everybody climbs in little over half the time, for no wind; no house is climbed", str(out))
 
 
 # ------------------------------------------------------------------ blood

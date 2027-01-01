@@ -369,6 +369,7 @@ gate "worldgen_audit tests"                                       pytest_suite t
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
+gate "by_chance tests (a row that turns is named)"                    pytest_suite tools/ci/by_chance_tests
 gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
 gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
 gate "place voices: nine planted faults (cloud Y)"                   $PY -I -B tools/moments/voices_check.py --self-test

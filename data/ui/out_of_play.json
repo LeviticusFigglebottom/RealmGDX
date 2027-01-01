@@ -310,7 +310,6 @@
   "magic.witch_hunts": "Read only where a cast is judged by the composer's law, which no cast in play passes through.",
   "combat.arms_level": "M9ArmourMaterials.equip_commoner_levy, its only reader, has no caller: the people a player fights carry their own kits.",
   "combat.durability": "No blow in the walked world wears a weapon or armour: the wear is taken only by the armour model of the realm houses.",
-  "player.morphology": "The marks it would show are worked out only on the console; no body in play carries one.",
   "crafting.regional_spread": "ItemLedger.compute_regional_profile_delta has no caller: goods are the same in every town.",
   "crafting.resource_personality": "ItemLedger.scale_resource_trait_nudge has no caller.",
   "crafting.lore_density": "ItemLedger.effective_craft_lore_yield has no caller: the craft masters in town are placed by hand.",

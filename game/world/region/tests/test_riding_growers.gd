@@ -3,14 +3,19 @@ extends SceneTree
 ##   RG1  what is near him has every grower, on the way as standing
 ##   RG2  near him all is there: for what lies ahead and for the horizon no more than two work while he rides ...
 ##   RG3  ... and all of them again as soon as he stands
-## -- --planted: as many on the way as standing (RG2 is red).
+##   RG4  planted: as many on the way as standing, and four are at work for what lies ahead
+## The houses are held in the making (their locks are the test's until it has counted), so that what is counted is whom the pager
+## sets to work, and not how fast this machine is or how many cores it has.
 ## godot --headless --path game --script res://world/region/tests/test_riding_growers.gd [-- seed=1]
 
 const AT_M := 800.0
 const MOST_MS := 240000
 const ALL := 4                         # as on the owner's chip, wherever this runs
+const ASKED := 12                      # so many times over he is asked what he wants (ten times a second) before a count stands
+const RING_M := 40.0
 
 var fails := 0
+var _held := {}                        # prefab key -> its lock, ours for now
 
 
 func _ok(c: bool, what: String, detail := "") -> void:
@@ -47,46 +52,90 @@ func _run() -> void:
 	var at := [Vector3(p.x, rg.ground_y(p.x, p.y), p.y), true, 0.0]
 	rg.growers = ALL
 	rg.held_growers = ALL
-	if OS.get_cmdline_user_args().has("--planted"):
-		rg.riding_growers = ALL
-	var one := func() -> Array[Vector3]:             # a ring of 40 m at 9 m/s, or he stands
+	var one := func() -> Array[Vector3]:             # a ring of RING_M at 9 m/s, or he stands
 		if at[1]:
-			at[2] = Time.get_ticks_msec() * 0.009 / 40.0
-		return [at[0] + Vector3(cos(at[2]), 0.0, sin(at[2])) * 40.0]
+			at[2] = Time.get_ticks_msec() * 0.009 / RING_M
+		return [at[0] + Vector3(cos(at[2]), 0.0, sin(at[2])) * RING_M]
 	rg.focus_fn = one
 	rg.bodies_fn = one
+	# Near him somewhere on the ring, and ahead of him wherever he is on it.
 	var near := {}
+	var ahead := {}
 	for r: RegionPager.SiteRun in rg.site_runs:
-		if RegionGrid.rect_distance(r.rect, p.x, p.y) <= rg.load_m + RegionPager.HOLD_MORE_M - 41.0:
-			for k: String in r.keys:
+		var d := RegionGrid.rect_distance(r.rect, p.x, p.y)
+		for k: String in r.keys:
+			if d <= rg.load_m + RegionPager.HOLD_MORE_M + RING_M + 1.0:
 				near[k] = true
-	var most_near := 0
+			else:
+				ahead[k] = true
+	for k: String in near:
+		ahead.erase(k)
+	_ok(near.size() >= ALL and ahead.size() >= ALL * 2, "RG0 there is enough to grow", "%d kinds near him, %d farther on" % [near.size(), ahead.size()])
+	_hold(rg, near)
+	_hold(rg, ahead)
+	var most_near := await _at_work(rg, near, ALL, true)
+	_ok(most_near[0] == ALL, "RG1 near him, while he rides", "%d at once of %d kinds" % [most_near[0], near.size()])
+	_let_go(near.keys())
 	var t0 := Time.get_ticks_msec()
-	while not rg.site_prefabs_ready() and Time.get_ticks_msec() - t0 < MOST_MS:
+	while not near.keys().all(func(k: String) -> bool: return not rg._want.has(k) and not rg._key_state.has(k) or int(rg._key_state.get(k, 0)) == 3) and Time.get_ticks_msec() - t0 < MOST_MS:
 		await process_frame
-		if rg._grow.size() > 0 and rg._grow.all(func(g: Array) -> bool: return near.has(g[1])):
-			most_near = maxi(most_near, rg._grow.size())
-	_ok(most_near == ALL, "RG1 near him, while he rides", "%d at once of %d kinds, all there after %.1f s: %s" % [most_near, near.size(), (Time.get_ticks_msec() - t0) / 1000.0, rg.site_prefabs_ready()])
-	await _watch(rg, 2000)                           # those begun for his sake end
-	var on_way: Array = await _watch(rg, 12000)
-	_ok(rg._rides() and on_way[0] >= 1 and on_way[0] <= 2, "RG2 what lies ahead, while he rides", "at most %d at once, %d kinds in 12 s" % on_way)
+	var on_way := await _at_work(rg, ahead, rg.riding_growers, true)
+	_ok(on_way[0] == rg.riding_growers and rg.riding_growers == 2 and on_way[1] > 2, "RG2 what lies ahead, while he rides", "%d at once, %d kinds wanted" % on_way)
 	at[1] = false
-	await _watch(rg, 2500)
-	var stands: Array = await _watch(rg, 12000)
-	_ok(not rg._rides() and stands[0] == ALL, "RG3 and while he stands", "at most %d at once, %d kinds in 12 s" % stands)
+	var stands := await _at_work(rg, ahead, ALL, false)
+	_ok(stands[0] == ALL, "RG3 and while he stands", "%d at once, %d kinds wanted" % stands)
+	# Planted: he rides again, those at work are let go, and the next are set to work as if he stood.
+	at[1] = true
+	rg.riding_growers = ALL
+	while not rg._rides() and Time.get_ticks_msec() - t0 < MOST_MS:
+		await process_frame
+	_let_go(rg._grow.map(func(g: Array) -> String: return g[1]))
+	while rg._grow.any(func(g: Array) -> bool: return not _held.has(g[1])) and Time.get_ticks_msec() - t0 < MOST_MS:
+		await process_frame
+	var planted := await _at_work(rg, ahead, ALL, true)
+	_ok(planted[0] > 2, "RG4 planted: as many on the way as standing, and more than two are found", "%d at once, %d kinds wanted" % planted)
+	_let_go(_held.keys())                            # nobody may be left waiting when the game ends
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
 
-## [the most that grew at once, how many kinds were begun] in so many ms.
-func _watch(rg: RegionPager, ms: int) -> Array:
+## Whoever begins one of these kinds stays at work on it until _let_go (RegionSites.prefab takes the kind's lock first).
+func _hold(rg: RegionPager, kinds: Dictionary) -> void:
+	for k: String in kinds:
+		var m := Mutex.new()
+		m.lock()
+		rg.sites_kit._mutex.lock()
+		rg.sites_kit._key_locks[k] = m
+		rg.sites_kit._mutex.unlock()
+		_held[k] = m
+
+
+func _let_go(kinds: Array) -> void:
+	for k: String in kinds:
+		if _held.has(k):
+			(_held[k] as Mutex).unlock()
+			_held.erase(k)
+
+
+## [the most of `kinds` at work at once, how many of them are wanted]: once `want` of them are at work, and the pager has been asked ASKED times
+## over since with nobody finishing. Counted only while he rides (or stands), as `riding` says.
+func _at_work(rg: RegionPager, kinds: Dictionary, want: int, riding: bool) -> Array:
 	var most := 0
-	var had := rg._key_t0.size()
+	var wanted := 0
+	var asked := 0
+	var at := rg._want_at
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < ms:
+	while asked < ASKED and Time.get_ticks_msec() - t0 < MOST_MS:
 		await process_frame
-		most = maxi(most, rg._grow.size())
-	return [most, rg._key_t0.size() - had]
+		if rg._rides() != riding:
+			continue
+		var n := rg._grow.filter(func(g: Array) -> bool: return kinds.has(g[1])).size()
+		most = maxi(most, n)
+		wanted = maxi(wanted, rg._want.keys().filter(func(k: String) -> bool: return kinds.has(k)).size())
+		if n >= want and rg._want_at != at:
+			asked += 1
+		at = rg._want_at
+	return [most, wanted]
 
 
 func _off(its: Array, p: Vector2) -> float:

@@ -34,6 +34,7 @@
   "casters": {
    "outlaw_caster": {
     "will": 32.0, "regen_per_s": 0.9, "wake_frac": 0.4, "keep_m": [6.5, 13.0], "strike_m": 1.9,
+    "temper": {"doc": "The man himself (npc_casters.json traits, -100 to 100): two draws of up to spread each, and what the trade bends in him (its outlaw_caster trait_bias).", "spread": 80, "bias": {"kind": -30, "hot": 20}},
     "pairs": [["heat_bolt", "cold_fan"], ["cold_bolt", "heat_fan"], ["charge_bolt", "cold_fan"]]
    },
    "arch_undead": {
@@ -41,8 +42,23 @@
     "pairs": [["cold_lance"]]
    }
   },
+  "temper": {"doc": "Spec G121. Would this man throw this school at a man, under this realm's law? npc_casters.json `willingness` with legality.json `npc_penalty` (M9CasterLawMorph.evaluate_cast): above nothing unprovoked he casts first; above nothing only once he is hurt he holds it back and warns; else he refuses it and comes with the staff. seat_base, seat_min: how much likelier the man who would is the one of the band who bears the staff. pair: how a pair of spells is weighed by what he would do with each. say_after_s: his one line, after the fight has begun.",
+   "class": "harmful", "witnesses": 1, "seat_base": 0.8, "seat_min": 0.25, "pair": {"first": 1.0, "holds": 0.5, "refuses": 0.08}, "say_after_s": 1.5, "hurt_m": 0.5},
   "road": {"doc": "A caster among people met on the road (surfacing/wild_encounters.json fighters.caster names who): never in a player's first fights_first fights there, then by his chance times prevalence.",
    "fights_first": 1, "prevalence": {"none": 0.0, "rare": 0.35, "common": 1.0, "everywhere": 2.0}}
+ },
+ "overcast": {
+  "doc": "Spec G118 (game/magic/overcast.gd): a spell for which he has too little Will still answers, down to half his pool in debt. hp_per_will: health for each point he had not, never under least_hp, never his last. touches: the school's own turn on him. Times the journey's magic.backlash and the tree's backlash_mult.",
+  "hp_per_will": 0.25, "least_hp": 3.0,
+  "touches": {
+   "heat": {"kind": "burn", "s": 2.0, "hp_per_s": 1.5},
+   "cold": {"kind": "slow", "s": 3.0},
+   "charge": {"kind": "jolt", "stamina": 25.0},
+   "water": {"kind": "slow", "s": 1.5},
+   "earth": {"kind": "slow", "s": 3.0},
+   "rot": {"kind": "slow", "s": 2.0},
+   "sanctity": {"kind": "hush", "s": 20.0}
+  }
  },
  "start": {"schools": ["heat", "water", "charge"], "forms": ["touch", "bolt"]},
  "book_max": 6,
@@ -181,8 +197,8 @@
   "schools": {
    "heat": {"hurt": 1.0, "pierce": 0.3, "poise": 14.0, "dtype": ["heat"], "on_wet": 0.6},
    "cold": {"hurt": 0.95, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
-   "charge": {"iron": 1.38, "iron_pierce": 0.9, "hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
-   "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6},
+   "charge": {"iron": 1.38, "iron_pierce": 0.9, "hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6, "chain_m": 5.0, "chain_most": 4},
+   "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6, "splash_m": 3.0},
    "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
    "rot": {"hurt": 0.75, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
    "sanctity": {"hurt": 0.3, "pierce": 0.3, "poise": 8.0, "dtype": ["sanctity"], "dead_from": 1.8, "hurt_dead": 0.8, "bones_m": 1.2,

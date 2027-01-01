@@ -74,6 +74,7 @@ var day_runs := 0
 var hands: ValleyHands = null           # the hired hands (valley_hands.gd)
 var upland: ValleyUpland = null         # the second plot, above Halungard (valley_upland.gd)
 var angling: ValleyAngling = null       # the rod in hand (valley_angling.gd)
+var home_pen: HomePen = null            # the pen by his own house (home_pen.gd)
 var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
 var _card: InteractionCardPresenter = null
@@ -205,6 +206,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		upland = ValleyUpland.new(self)
 		angling = ValleyAngling.new(self)
 		hunt = ValleyHunt.make(self)
+		home_pen = HomePen.new(self)
 		_place(ValleyHands.data().get("place", {}) as Dictionary)
 	_bind_clock()
 	_bind_surfaces()
@@ -227,6 +229,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 func _hands_day(slot: int) -> void:
 	hands.day(slot)
 	upland.day(slot)
+	CountryPines.day(self, slot)
 
 
 func _clear() -> void:
@@ -648,17 +651,37 @@ func _one_day(d: int) -> void:
 	var ses := _session()
 	if ses != null and ses.surfaces != null and ses.surfaces.market.has("merchant_coin"):
 		ses.surfaces.market["merchant_coin"] = purse_after_day(int(ses.surfaces.market["merchant_coin"]), int(m.get("purse_mean_cp", 2000)), int(m.get("purse_step_cp", 160)))
-	var pc := cfg("pen")
 	for sk: Variant in slots.keys():
-		var rec: Dictionary = slots[sk]
-		if int(rec["fed_day"]) >= d - 1 and int(rec["hens"]) + int(rec["goats"]) > 0:
-			var keep := int(pc.get("keep_days", 3))
-			var per := int(pc.get("per_measure", 1))     # one lone hen must be able to fill a basket
-			rec["eggs"] = mini(int(rec["eggs"]) + int(rec["hens"]) * int(pc.get("egg_per_hen", 1)), maxi(int(rec["hens"]) * keep, per if int(rec["hens"]) > 0 else 0))
-			rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), maxi(int(rec["goats"]) * keep, per if int(rec["goats"]) > 0 else 0))
+		pen_day(slots[sk], d)
+		if HomePen.planted != "barren":
+			pen_day(pen_of(int(sk), HomePen.PLACE), d)
+		if home_pen != null:
+			home_pen.day(int(sk), d)
 	for sk2: Variant in slots.keys():
 		_throw_out_spoilt(int(sk2), d * 1440)
 		_orders_day(int(sk2), d)
+
+
+## A day of the animals of one pen's record: fed yesterday or today they lay and give, up to what is kept for him.
+static func pen_day(rec: Dictionary, d: int) -> void:
+	if HomePen.beasts(rec) <= 0 or int(rec["fed_day"]) < d - 1:
+		return
+	var pc := cfg("pen")
+	var keep := int(pc.get("keep_days", 3))
+	var per := int(pc.get("per_measure", 1))     # one lone hen must be able to fill a basket
+	rec["eggs"] = mini(int(rec["eggs"]) + int(rec["hens"]) * int(pc.get("egg_per_hen", 1)), maxi(int(rec["hens"]) * keep, per if int(rec["hens"]) > 0 else 0))
+	rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), maxi(int(rec["goats"]) * keep, per if int(rec["goats"]) > 0 else 0))
+
+
+## The record the pen `place_id` goes by: the slot's own for the farm's, else that of the pen by his house.
+func pen_of(slot: int, place_id: String) -> Dictionary:
+	var rec := _ensure_slot(slot)
+	return rec.get(HomePen.PLACE, {}) if place_id == HomePen.PLACE else rec
+
+
+## How many of `key` ("hens", "goats") he keeps in both pens together: the most is counted so.
+func kept_of(slot: int, key: String) -> int:
+	return int(_ensure_slot(slot)[key]) + int(pen_of(slot, HomePen.PLACE).get(key, 0))
 
 
 # ------------------------------------------------------------------ a neighbour's order (ValleyOrders)
@@ -1386,7 +1409,7 @@ func market_for(g: String, board_bp := -1, sid := 0) -> Dictionary:
 	var share := LandWorth.load_share(_session(), sid, g)
 	# (What the long carts pay well for that day is no want of the town's: it goes by the cartload, unless hunger has made it dearer still.)
 	var hauled := share < 1.0 and asks <= roundi(float((RoadDays.doc()["buys"] as Dictionary)["at"]) * 1.2 * float(BP)) and RoadDays.by_the_cart(sid, g, LandWorth.day_of(_session()))
-	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) and not hauled else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
+	return shown_dearth(want_steps(m, g, asks) if in_want(g, board_bp) and not hauled else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
 
 
 ## The market's steps for `g`, both ways, at `share` of themselves.
@@ -1401,13 +1424,23 @@ static func load_steps(m: Dictionary, g: String, share: float) -> Dictionary:
 
 ## A town in want goes by short_glut_step_bp both ways: what he sells it stills the want, what he buys (or had bought before
 ## the want came) makes it dearer, by one step, so to and fro leads over the same prices.
-static func want_steps(m: Dictionary, g: String) -> Dictionary:
+## A want_good (stone, meat) falls by it no lower than a town just short of want pays when full: winter lifted meat over the
+## mark, and the hunter got 3 coppers a measure where autumn's cheaper board paid him 7.
+static func want_steps(m: Dictionary, g: String, asks := 0) -> Dictionary:
 	var out := m.duplicate()
 	for k: Array in [["glut_step_bp_by_good", "short_glut_step_bp", 1500], ["dearth_step_bp_by_good", "short_glut_step_bp", 1500], ["glut_max_bp_by_good", "short_glut_max_bp", 8000]]:
 		var by: Dictionary = (m.get(k[0], {}) as Dictionary).duplicate()
 		by[g] = int(m.get(k[1], k[2]))
+		if k[0] == "glut_max_bp_by_good" and asks > 0 and g in (m.get("want_goods", []) as Array):
+			by[g] = mini(int(by[g]), want_floor_glut(m, g, asks))
 		out[k[0]] = by
 	return out
+
+
+## The glut (bp) at which a board of `asks` pays what one at the want's mark pays under its usual fullest glut.
+static func want_floor_glut(m: Dictionary, g: String, asks: int) -> int:
+	var mark := mini(int(m.get("short_at_bp", 15000)), asks)
+	return BP - roundi(float(mark) / float(asks) * float(BP - step_of(m, "glut_max_bp", g, 3000)))
 
 
 static var planted_hidden_dearth := false     # tests: a dearth above the price's ceiling counts, as before
@@ -1508,8 +1541,7 @@ func words_for(slot: int, place_id: String) -> String:
 		"hunt":
 			own = has_tool(slot, "bow")
 		"pen":
-			var rec := _ensure_slot(slot)
-			own = int(rec["hens"]) + int(rec["goats"]) > 0
+			own = HomePen.beasts(pen_of(slot, place_id)) > 0
 		"hiring":
 			own = not keeper_here(place_id) and _ensure_slot(slot).has("hands") and not (hands.rec_of(slot)["list"] as Array).is_empty()
 		"share":
@@ -1804,6 +1836,8 @@ static func minutes_of(choice_id: String) -> int:
 			return int(pc.get("collect_min", 15))
 	if choice_id.begins_with("sow:"):
 		return int(fc.get("plant_min", 30))
+	if choice_id.begins_with("pen:"):
+		return HomePen.minutes_of(choice_id)
 	if choice_id.begins_with("eat:"):
 		return int((cfg("eat").get(choice_id.substr(4), {}) as Dictionary).get("minutes", 20))
 	return 0
@@ -1955,16 +1989,20 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				choices.insert(0, WildHunt.ask_row())   # cloud Y: the way into the real hunt, first
 		"pen":
 			var pc := cfg("pen")
+			var farm := place_id != HomePen.PLACE
+			rec = pen_of(slot, place_id)
 			var hens := int(rec["hens"])
 			var goats := int(rec["goats"])
 			facts.append({"k": ScreenWords.w("valley.land.your_animals"), "v": ScreenWords.w("valley.land.hens_goats", {"hens": hens, "goats": goats})})
 			facts.append({"k": ScreenWords.w("valley.land.waiting"), "v": ScreenWords.w("valley.land.eggs_milk", {"eggs": int(rec["eggs"]), "milk": int(rec["milk"])})})
 			if hens + goats == 0:
 				body = line("pen_empty")
-			if hens < int(pc.get("max_hens", 4)):
+			if not farm:
+				body = home_pen.body(slot)
+			if farm and kept_of(slot, "hens") < int(pc.get("max_hens", 4)):
 				var hc2 := int(pc.get("hen_cp", 15))
 				choices.append({"id": "buy:hen", "text": ScreenWords.w("valley.land.buy_a_hen", {"hc2": hc2}), "enabled": purse >= hc2, "hint": ScreenWords.w("valley.land.an_egg_a_day_while_she_is_fed")})
-			if goats < int(pc.get("max_goats", 2)):
+			if farm and kept_of(slot, "goats") < int(pc.get("max_goats", 2)):
 				var gc := int(pc.get("goat_cp", 60))
 				choices.append({"id": "buy:goat", "text": ScreenWords.w("valley.land.buy_a_goat", {"gc": gc}), "enabled": purse >= gc, "hint": ScreenWords.w("valley.land.milk_every_day_while_she_is_fed")})
 			if hens + goats > 0:
@@ -1973,8 +2011,11 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				if not fed:
 					if _goods(slot, &"grain") >= int(pc.get("feed_grain", 1)):
 						choices.append({"id": "feed", "text": ScreenWords.w("valley.land.feed_them_a_measure_of_your"), "enabled": true, "hint": ""})
+					elif not farm:
+						choices.append({"id": "feed", "text": ScreenWords.w("valley.land.feed_them_a_measure_of_your"), "enabled": false, "hint": ScreenWords.w("valley.land.you_carry_no_grain")})
 					var fcp := int(pc.get("fodder_cp", 3))
-					choices.append({"id": "fodder", "text": ScreenWords.w("valley.land.buy_fodder_from_the_farmer_and", {"fcp": fcp}), "enabled": purse >= fcp, "hint": ""})
+					if farm:
+						choices.append({"id": "fodder", "text": ScreenWords.w("valley.land.buy_fodder_from_the_farmer_and", {"fcp": fcp}), "enabled": purse >= fcp, "hint": ""})
 			if int(rec["eggs"]) + int(rec["milk"]) > 0:
 				var per := maxi(1, int(pc.get("per_measure", 1)))
 				var full := int(rec["eggs"]) + int(rec["milk"]) >= per
@@ -1982,8 +2023,12 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					"hint": ScreenWords.w("valley.land.for_the_market") if full else line("pen_wait") % per})
 			if _goods(slot, &"meat_fish") > 0:
 				choices.append(_eat_row(slot, &"meat_fish"))  # lane N weave: eat your own eggs and meat
-			if not rented(slot):
+			if farm and not rented(slot):
 				choices = hands.shed_rows(slot) + choices
+			if home_pen != null:
+				choices.append_array(home_pen.rows(slot, place_id))
+		HomePen.PLACE:
+			choices = home_pen.rows(slot, place_id)
 		"buyer":
 			var s := _session()
 			for g: StringName in LAND_GOODS:
@@ -2033,7 +2078,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 
 ## How well the fish bite at this hour (data fishing.bite_by_hour).
 func bite_mult() -> float:
-	var h := _hour()
+	var h := DayLight.sun_hour(_hour())
 	for r_v: Variant in (cfg("fishing").get("bite_by_hour", []) as Array):
 		var r: Array = r_v
 		if h >= float(r[0]) and h < float(r[1]):
@@ -2080,6 +2125,8 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		return hands.choose(slot, choice_id)
 	if place_id == ValleyUpland.PLACE:
 		return upland.choose(slot, choice_id)
+	if choice_id.begins_with("pen:"):
+		return home_pen.choose(slot, place_id, choice_id)
 	if choice_id.begins_with("share:"):
 		return ValleyShare.of(host).choose(slot, choice_id)
 	match choice_id:
@@ -2164,6 +2211,7 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			return WildHunt.sell(self, slot)
 		"feed", "fodder":
 			var pc := cfg("pen")
+			rec = pen_of(slot, place_id)
 			if int(rec["hens"]) + int(rec["goats"]) <= 0:
 				return {"ok": false, "line": ScreenWords.w("valley.land.you_have_no_animals_here")}
 			if choice_id == "feed":
@@ -2176,6 +2224,7 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			pass_time(minutes_of(choice_id))
 			return {"ok": true, "line": ScreenWords.w("valley.land.the_hens_scratch_at_the_feed")}
 		"collect":
+			rec = pen_of(slot, place_id)
 			if int(rec["eggs"]) + int(rec["milk"]) <= 0:
 				return {"ok": false, "line": ScreenWords.w("valley.land.nothing_to_collect_yet")}
 			var got := gather_pen(rec)
@@ -2234,6 +2283,8 @@ func _buy(slot: int, what: String) -> Dictionary:
 	if what in ["hen", "goat"]:
 		var pc := cfg("pen")
 		var key := "hens" if what == "hen" else "goats"
+		if kept_of(slot, key) > int(rec[key]) and kept_of(slot, key) >= int(pc.get("max_" + key, 2)):
+			return {"ok": false, "line": HomePen.word("most")}
 		if int(rec[key]) >= int(pc.get("max_" + key, 2)):
 			return {"ok": false, "line": ScreenWords.w("valley.land.the_pen_holds_as_many_as_it_can")}
 		var cost := int(pc.get(what + "_cp", 15))
@@ -2406,7 +2457,7 @@ func _hunt(slot: int) -> Dictionary:
 		return {"ok": false, "line": line("tired")}
 	var st: Dictionary = shared["stock"]
 	var left := int(st.get("hunt", 0))
-	var h := _hour()
+	var h := DayLight.sun_hour(_hour())
 	var p := float(hc.get("hit_chance", 0.55)) * (float(hc.get("night_mult", 0.5)) if (h < 5.0 or h >= 21.0) else 1.0)
 	pass_time(minutes_of("hunt"))
 	if left <= 0:
@@ -2478,6 +2529,7 @@ func _process(dt: float) -> void:
 		for id: String in _keeper_ids:
 			_keepers.set_person_shown(id, keeper_here(id))
 	hands.sync()
+	home_pen.sync(_slot())
 	_watch_keeper()
 	if slots.has(_slot()):
 		_try_thanks(_slot())

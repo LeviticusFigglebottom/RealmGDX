@@ -978,7 +978,8 @@ func _tend_scenic(lv: Node) -> void:
 
 
 ## How dark it is out of doors, 0 to 1, for the lamps.
-static func darkness(h: float) -> float:
+static func darkness(at_hour: float) -> float:
+	var h := DayLight.sun_hour(at_hour)
 	return clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0)
 
 
@@ -2737,6 +2738,7 @@ func clear_nest(lv: Node, id: String, by_player := true) -> void:
 			ls.clear_lair(ref, _slot(lv), 0, by_player and not bool(wn.rec(id).get("history", false)))
 	if s != null and bool(wn.rec(id).get("history", false)) and s.deeds != null and by_player:
 		ns["history_den"] = ""                          # his own work: no news to him that it is empty
+		RoadDen.by_him(s, _slot(lv))
 		s.deeds.den_cleared(_slot(lv))
 
 

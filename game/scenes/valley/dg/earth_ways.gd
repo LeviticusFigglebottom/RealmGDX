@@ -74,6 +74,11 @@ static func tick_of(lv: Node) -> int:
 	return int((ch as Object).call(&"get_tick")) if ch != null else 0
 
 
+## The same by the hours the sun has (DayLight): for what is done in the dark.
+static func sun_minute(lv: Node) -> int:
+	return int(DayLight.sun_hour(float(minute_of_day(lv)) / 60.0) * 60.0)
+
+
 static func minute_of_day(lv: Node) -> int:
 	var ll := ValleyLawLife.of(lv)
 	return ll.minute_of_day(lv) if ll != null else posmod(tick_of(lv), 1440)

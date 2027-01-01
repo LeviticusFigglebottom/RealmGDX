@@ -322,6 +322,7 @@ func _wait(dt: float, p: Vector3) -> void:
 	if _beat <= 0.0:
 		_beat = 5.0
 		sound("pe_drum_war_2", stone(), -8.0, 0.6, 60.0)
+		sound("mist_breathes", p + (stone() - p).limit_length(6.0), 6.0, 1.0, 40.0)
 	for side in 2:
 		if absf(local(p).y - (_stone.y + (-1.0 if side == 0 else 1.0) * (FRONT_M + 2.5))) > 9.0:
 			continue

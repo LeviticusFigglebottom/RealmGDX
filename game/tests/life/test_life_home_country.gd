@@ -167,6 +167,10 @@ func _village(rec: Dictionary) -> void:
 	if not ValleyOrientation.may_sleep(c.v):
 		await c.pass_to_hour(20.0)
 	var hs := homes().house(String(b["h"]["site"]))
+	for _i in 900:                                   # his house has grown, and its room is known
+		if not hl().room.frame(c.v, String(hs["site"])).is_empty():
+			break
+		await c.D.frames(1)
 	var came: bool = await LJ.at_home(self, c.v, hs, "in")
 	var f := hl().room.frame(c.v, String(hs["site"]))
 	var p: Vector3 = c.v.player_actor.global_position

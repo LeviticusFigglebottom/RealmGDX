@@ -148,6 +148,19 @@ func _shut_door_ahead(way: Array[Vector3i], i: int) -> DungeonDoor:
 	return null
 
 
+const OFF := "off the way"
+
+
+## A blow has thrown him off it: half a metre and more from every point he could be at now, or as far under it. On he would only push at
+## the flank of the stair he fell from; whoever sees where he stands looks for the way from there.
+func _off_the_way(way: Array[Vector3i], i: int) -> bool:
+	for k in range(maxi(0, i - 4), mini(i + 24, way.size())):
+		var w := _world(way[k])
+		if Vector2(w.x - hero.global_position.x, w.z - hero.global_position.z).length() < 0.5 and absf(w.y - hero.global_position.y) < 0.4:
+			return false
+	return true
+
+
 ## Walks the way with the keys. "" when he arrived, else where and why he did not.
 func _walk(way: Array[Vector3i], may_jump: bool, patience_s: int) -> String:
 	var i := 0
@@ -188,6 +201,9 @@ func _walk(way: Array[Vector3i], may_jump: bool, patience_s: int) -> String:
 				i = k
 				best_at = t
 				break
+		if t - best_at > 20 and hero.is_on_floor() and _off_the_way(way, i):
+			_go(false)
+			return OFF
 		var aim := way[mini(i + 4, way.size() - 1)]
 		_face(_world(aim))
 		_go(true)

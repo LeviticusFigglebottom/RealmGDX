@@ -424,6 +424,7 @@ func _run_two() -> void:
 	dp.open_stall(v.session.deeds.person_by_key("dain_copper"))
 	await process_frame
 	var other_card := _choices()
+	LJ.StallHand.shut(v)
 	dp.close_card()
 	dp.open_stall(v.session.deeds.person_by_key("vela_loom"))
 	await process_frame

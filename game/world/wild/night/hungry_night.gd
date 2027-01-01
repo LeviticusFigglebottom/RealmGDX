@@ -29,6 +29,7 @@ const DOC := "surfacing/hungry_night.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 const SALT := 0x4E495445        # "NITE"
 const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
+const WON := "fought"                                   # how a night he won goes into the road's log, and what the watch pays for (WildEncounterLog.BOUNTY_TRACES)
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
 const PACK_R := 2.2                  # how far round their middle they are set down
@@ -51,12 +52,40 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## Where the night is hungry and food is dear at home, how many more measures of `good` one customer may have today (-1: as many as he
+## likes). Asked by the stall's card and by the counter (CounterDeal).
+static func food_left(s: Object, good: StringName) -> int:
+	var f: Dictionary = doc().get("food", {})
+	if s == null or not String(good) in (f.get("goods", []) as Array) or kinds_for(JK.overrides_of(s)).is_empty():
+		return -1
+	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
+		return -1
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(good), 0)) if int(had.get("day", -1)) == _day_of(s) else 0))
+
+
+static func food_taken(s: Object, good: StringName, n := 1) -> void:
+	if s == null or kinds_for(JK.overrides_of(s)).is_empty() or not String(good) in ((doc().get("food", {}) as Dictionary).get("goods", []) as Array):
+		return
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	if int(had.get("day", -1)) != _day_of(s):
+		had = {"day": _day_of(s)}
+	had[String(good)] = int(had.get(String(good), 0)) + n
+	s.journey["food_had"] = had
+
+
+static func _day_of(s: Object) -> int:
+	@warning_ignore("integer_division")
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
 static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
 
-## One idea of dark: 20:30 to 05:00.
-static func is_dark(hour: float) -> bool:
+## One idea of dark: 20:30 to 05:00 of the sun's hours (DayLight).
+static func is_dark(at_hour: float) -> bool:
+	var hour := DayLight.sun_hour(at_hour)
 	var d: Dictionary = doc().get("dark", {})
 	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
 
@@ -313,7 +342,7 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if int(n["told"]) >= 0:
 		return
-	var h := WildEncounters.hour_of(lv)
+	var h := DayLight.sun_hour(WildEncounters.hour_of(lv))
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now
@@ -517,7 +546,7 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
 			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
 		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
-		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+		wild._trace(lv, slot, e, how, {"fought": WON, "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
 	if _packs.has(slot):
 		live["end"] = now
 	else:

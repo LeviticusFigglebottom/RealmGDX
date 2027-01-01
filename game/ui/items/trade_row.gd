@@ -20,7 +20,7 @@ func _init(p_place := "", p_scale := 1.0) -> void:
 	scale_t = p_scale
 	_body = load("res://ui/ui_skin.gd").load_font(Art.FONT_BODY)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_minimum_size = Vector2(200, ROW * lerpf(1.0, scale_t, 0.6))
+	custom_minimum_size = Vector2(200, ceilf(ROW * lerpf(1.0, scale_t, 0.6)))      # whole pixels: the list counts no others, and with large letters its last line stood half under the edge
 
 
 func _fit() -> void:
@@ -69,7 +69,7 @@ func _draw() -> void:
 		right -= maxf(w, small * 2.6) + 8.0
 	var one := _lines(line, right - x, fs)
 	var high := fs * 1.12
-	var want := maxf(ROW * lerpf(1.0, scale_t, 0.6), one.size() * high + (small * 1.2 if under else 0.0) + 10.0)
+	var want := ceilf(maxf(ROW * lerpf(1.0, scale_t, 0.6), one.size() * high + (small * 1.2 if under else 0.0) + 10.0))
 	if not is_equal_approx(custom_minimum_size.y, want):
 		set_deferred(&"custom_minimum_size", Vector2(custom_minimum_size.x, want))
 	if under:

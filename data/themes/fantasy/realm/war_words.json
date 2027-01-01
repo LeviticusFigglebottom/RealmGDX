@@ -112,6 +112,8 @@
     "why.hunger": "\"The granaries of %s are empty, and yours are not,\" the herald says.",
     "why.new_crown": "\"%s wears a new crown, and a new crown wants a victory,\" the herald says.",
     "why.more": "\"%s has won against you before, and comes for the rest,\" the herald says.",
+    "why.tribute": "\"%s asked for a tribute, and it was refused,\" the herald says.",
+    "why.tribute_mine": "\"%s asked for a tribute, and you brought the no,\" the herald says.",
     "why.none": "The herald names no wrong that was done.",
     "why.temper.greedy": "It is said of %s that no purse is safe but one's own.",
     "why.temper.ambitious": "It is said of %s that no border was ever wide enough.",

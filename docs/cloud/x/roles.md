@@ -132,3 +132,9 @@ country house has no `ValleyHouseRoom` frame, so its card carries bed, chest and
 - `game/tests/townlife/test_town_services_gate.gd`: the gate. `GATE_PART=1..4` (40 places of ten peoples), or `GATE_BOOTS`; `GATE_USE=0`
   for reach only. It prints the table place by service and a NOTE for each thing missing. Planted: a town without its healer's house.
 - What is staged by code (hours passed, the purse filled, the realms of LC10) is said in the tests' headers.
+
+## Two cards at one door (30 December)
+A shop's door in the country has two cards about 1.15 m apart: the house's own (TownLife) and the plain goods sold at the door (SettlementServices). All 38 shop doors of the three places of seed 6 have both. The house's nearly always answers the key; from one side in 24 the goods did, and there the stable of Osarwyn sold fish
+and would not take his horse (the services gate, stable row). Now each leads to the other: "To the counter of Brannan's Livery" on the goods' card, "Plain goods at the door: meat & fish" on the house's. Proof: `game/tests/townlife/test_two_cards_a_door.gd`. The gate takes that row where it meets it, as a player would.
+
+**Seed 6 of the gate, place by place, on 1f359d52d9 (round two in it):** Ulilmund and Alargard whole; the two rows that were open are closed: the court at Ulilmund has its bench (it came with round two), at Alargard two of eight said what they saw. Osarwyn: all but this stable row.

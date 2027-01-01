@@ -375,7 +375,7 @@ func _go() -> void:
 	print("INFO marta: ", m)
 	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 6,
 		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
-	_ok("EH2", String(m.words).begins_with("Wilkin?") and m.get("after", []) == [FlagonRoom.ASK, "farewell"], "her call stands on the page too, and after his promise there is a bed and a goodbye", [m.get("called", ""), m.get("words", ""), m.get("after", [])])
+	_ok("EH2", String(m.words).begins_with("Wilkin?") and Array(m.get("after", [])).filter(func(i: String) -> bool: return i != "scene:keep:ways_marta") == [FlagonRoom.ASK, "farewell"], "her call stands on the page too, and after his promise there is a bed and a goodbye (and who here teaches, SK's ways)", [m.get("called", ""), m.get("words", ""), m.get("after", [])])
 	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))
 	var pop := ""                                    # she has just said it: no card says it a second time
 	for _i in 180:

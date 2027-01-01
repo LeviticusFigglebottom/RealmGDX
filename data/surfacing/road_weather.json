@@ -1,0 +1,908 @@
+{
+ "format": "realm-road-weather",
+ "schema_version": 1,
+ "doc": "Meetings on the road that the weather makes (docs/cloud/we/between.md). Read with wild_encounters.json, whose kinds and looks these join (WildEncounterDirector.doc); same fields and effects. They have no weight of their own: ValleyWayMeets offers those the sky, the ground and the spot allow (`sky`), so they take the place of an ordinary meeting and never come beside one. `bodies`: the scenes of a kind, one for each time it comes. Further keys of a choice: `dry` (keep: the time passes under cover; soak: he is wet through), `warm` (dry and warm, as at any fire), `bond` (this one will know him again: helped, wronged, shared), `settles` (what lay between them is done), needs `goods` or `mounted`.",
+ "pacing": {
+  "weight": 3.0,
+  "per_day": 2,
+  "rest_days": 5,
+  "quiet_s": 75.0,
+  "quiet_m": 80.0,
+  "words_s": 8.0,
+  "town_ahead_m": 140.0,
+  "again_days": [
+   1,
+   20
+  ],
+  "ahead_m": [
+   24.0,
+   58.0
+  ],
+  "tree_m": 9.0,
+  "bridge_m": 60.0,
+  "over_min": 25,
+  "bonds_cap": 12,
+  "hear_m": 75.0,
+  "hear_every_s": 7.0,
+  "fire_hours": [
+   17.0,
+   7.0
+  ],
+  "own_first_min": 720,
+  "doc": "fire_hours: by the sun of a middling day (DayLight.sun_hour). per_day: so many of these on one day, each kind once, and then not for rest_days days. again_days: from and to how many days after it somebody who knows him may stand on the road. quiet_s, quiet_m: so much play and road after the last meeting of any kind (the road's own quiet_play_s is 210). words_s, town_ahead_m: so long after anybody's words, and with no town nearer than this ahead, one of these may come where an ordinary meeting would still wait (hold_words_s, hold_ahead_m of wild_encounters.json). ahead_m: how far before him a spot is looked for (farther for a rider: WildEncounters.rider_lead_m). over_min: so long after the weather that made it a meeting he has not spoken with goes home. own_first_min: while the world's own first meeting is owed (wild_evenings.json) these stand back for it, so many minutes of his day after the journey began."
+ },
+ "kinds": {
+  "sky_oak": {
+   "who": "a wayfarer",
+   "sky": [
+    "rain"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "commoner",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {},
+   "texts": {
+    "prompt": "[@interact] Step in under the tree",
+    "title": "Room for two",
+    "body": "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
+    "travel": "Shared a tree with a stranger until the rain thinned.",
+    "rumour_seen": "Somebody stood under a tree by {road} the whole of the rain, with room beside them.",
+    "bodies": [
+     "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
+     "The tree is hardly a tree, and {name} is hardly under it, but it is the only one on this stretch of {road}. A pack has the best place. {name} takes it into their arms like a child and nods at the dry earth where it was.",
+     "{name} has hung a cloak between two boughs, and the rain has found the middle of it. Every so often {name} pushes it up with a stick, and a bucketful goes over the side. \"Left of that,\" says {name}, by way of good day."
+    ]
+   },
+   "choices": [
+    {
+     "id": "talk",
+     "label": "Stand in with them",
+     "hint": "Three quarters of an hour. You stay as wet as you are, and hear what the road knows.",
+     "minutes": 45,
+     "news": true,
+     "trace": "talked",
+     "dry": "keep",
+     "bond": "shared",
+     "outcome": "You count drops together. {name} was going to say nothing, and then says this: {news}"
+    },
+    {
+     "id": "help",
+     "label": "Share what you have to eat",
+     "hint": "One measure of meat or fish. Hunger makes the rain longer.",
+     "needs": {
+      "goods": "meat_fish"
+     },
+     "goods": {
+      "meat_fish": -1
+     },
+     "minutes": 45,
+     "trace": "helped",
+     "dry": "keep",
+     "bond": "helped",
+     "standing": "civic_service",
+     "standing_mag": 0.3,
+     "outcome": "{name} eats slowly, to be polite about it, and asks your name twice so as to have it right.",
+     "echo": "A traveller under a tree on {road} was fed by a stranger, and tells it at every door."
+    },
+    {
+     "id": "rob",
+     "label": "Tell them to find another tree",
+     "hint": "It is a good tree. They will remember whose it was.",
+     "minutes": 30,
+     "trace": "robbed",
+     "dry": "keep",
+     "bond": "wronged",
+     "standing": "steal",
+     "standing_mag": 0.3,
+     "outcome": "{name} goes out into it without a word. The dry patch is just as wide as it was, and there is a good deal of room.",
+     "echo": "They say somebody was turned out from under a tree on {road}, in that rain."
+    },
+    {
+     "id": "avoid",
+     "label": "Walk on through it",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "You are wet already. Behind you {name} moves back to the middle of the dry patch."
+    }
+   ]
+  },
+  "sky_storm_oak": {
+   "who": "a shepherd",
+   "sky": [
+    "storm"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "shepherd",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {},
+   "texts": {
+    "prompt": "[@interact] Call to the one under the tree",
+    "title": "The wrong tree",
+    "body": "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
+    "travel": "Called somebody out from under a tree in a storm.",
+    "rumour_seen": "There was somebody under the lone tree on {road} in all that thunder.",
+    "bodies": [
+     "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
+     "{name} came under the tree with the first drops, and has just begun to count between the light and the noise. The last count was four. There is not another tree as tall as this one the whole length of {road}.",
+     "There is a cow under the tree as well, which {name} takes for a good sign. It is not one. The hair is standing up along the cow's back, and along yours."
+    ]
+   },
+   "choices": [
+    {
+     "id": "help",
+     "label": "Call them out into the ditch",
+     "hint": "A quarter of an hour, lying flat and very wet. It is the safest place there is.",
+     "minutes": 15,
+     "trace": "helped",
+     "dry": "soak",
+     "bond": "helped",
+     "standing": "civic_service",
+     "standing_mag": 0.6,
+     "outcome": "You lie in the ditch like two sacks. {name} is about to say what a fool you are when the whole field goes white. Nobody says anything for a while.",
+     "echo": "A shepherd on {road} was called out from under a tree, and the tree was struck. They will tell it until they die, which will now be later."
+    },
+    {
+     "id": "talk",
+     "label": "Go in and stand with them",
+     "hint": "It is dry in there. Lone trees are struck, and this one has been before.",
+     "odds": {
+      "base": 0.75
+     },
+     "win": {
+      "minutes": 30,
+      "trace": "talked",
+      "dry": "keep",
+      "bond": "shared",
+      "outcome": "It goes over. {name} pats the trunk as one pats a cow. \"She has only ever been hit the once,\" says {name}, and that seems to settle it."
+     },
+     "lose": {
+      "minutes": 30,
+      "hp": -30,
+      "trace": "beaten",
+      "bond": "shared",
+      "outcome": "There is no sound, only light. Then you are both sitting in the field, with the smell of hot iron, and the tree has a second scar."
+     }
+    },
+    {
+     "id": "avoid",
+     "label": "Keep to the road and keep low",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "You go on with your head down. The tree is still standing when you look back, and so is {name}."
+    }
+   ]
+  },
+  "sky_cart": {
+   "who": "a carter",
+   "sky": [
+    "mud"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "carter",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {
+    "fee": {
+     "pct": 0.0,
+     "min": 6,
+     "max": 12
+    },
+    "spoils": {
+     "pct": 0.0,
+     "min": 8,
+     "max": 16
+    }
+   },
+   "texts": {
+    "prompt": "[@interact] Speak with the carter",
+    "title": "In to the axle",
+    "body": "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
+    "travel": "Helped a cart out of the mud.",
+    "rumour_seen": "A cart sat in the mud on {road} so long that people have begun to use it as a mark.",
+    "bodies": [
+     "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
+     "Two wheels are on {road} and two are not. {name} has unloaded everything, carried it ten steps, found that the cart is no lighter to speak of, and sat down on the load to think. It is turnips.",
+     "\"It was dry on the way out,\" says {name}, from under the cart. There is a spade, there is a hole, and the hole is filling up from below. The mule has eaten the brushwood that was meant for the wheels."
+    ]
+   },
+   "choices": [
+    {
+     "id": "help",
+     "label": "Put your shoulder to the wheel",
+     "hint": "Half an hour. You will be mud to the chin. They pay what they can.",
+     "minutes": 30,
+     "money": "+fee",
+     "trace": "helped",
+     "dry": "soak",
+     "bond": "helped",
+     "standing": "escort_caravan",
+     "standing_mag": 0.5,
+     "law": "Repair",
+     "law_report": "tessa_road",
+     "outcome": "At the third heave the mud lets go with a noise that makes the mule look round. {name} counts out {fee} {money} and says it is not the end of it.",
+     "rumour": "A traveller put a shoulder to a stuck cart on {road}, and was seen afterwards washing for an hour."
+    },
+    {
+     "id": "horse",
+     "label": "Hitch your horse beside the mule",
+     "hint": "A few minutes, and hardly a splash. You must have her here.",
+     "needs": {
+      "mounted": true
+     },
+     "minutes": 10,
+     "money": "+fee",
+     "trace": "helped",
+     "bond": "helped",
+     "standing": "escort_caravan",
+     "standing_mag": 0.5,
+     "law": "Repair",
+     "law_report": "tessa_road",
+     "outcome": "Your horse leans into it once and the thing is done. The mule looks away. {name} pays {fee} {money} and would like to know what you feed her."
+    },
+    {
+     "id": "rob",
+     "label": "Lighten the cart",
+     "hint": "It would come out more easily. {name} would see where it goes.",
+     "money": "+spoils",
+     "trace": "robbed",
+     "bond": "wronged",
+     "standing": "steal",
+     "law": "Theft",
+     "law_report": "torwald_reed",
+     "outcome": "You take what is worth taking. {name} stands up to the knees in {road} and learns your face.",
+     "rumour": "Somebody robbed a cart on {road} while it could not run away.",
+     "echo": "A carter is asking along {road} after somebody with light fingers and clean boots."
+    },
+    {
+     "id": "avoid",
+     "label": "Go round by the verge",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "You go round on the grass. {name} says good day, in the voice of one who has said it to several."
+    }
+   ]
+  },
+  "sky_river": {
+   "who": "a packman",
+   "sky": [
+    "river"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "merchant",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {
+    "fee": {
+     "pct": 0.0,
+     "min": 8,
+     "max": 14
+    }
+   },
+   "texts": {
+    "prompt": "[@interact] Speak with the packman",
+    "title": "Where the ford was",
+    "body": "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
+    "travel": "Talked a packman out of a river in spate.",
+    "rumour_seen": "Somebody stood at the river by {road} with one boot off, for hours, waiting for it to be reasonable.",
+    "bodies": [
+     "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
+     "{name} throws in a stick and walks along with it, to see how fast the water goes. {name} has to run. This is done three times. The bridge stands just there, and {name} has not looked at it once.",
+     "The stepping stones that {name}'s father laid are somewhere under that. {name} knows how many there are and how far apart. What {name} does not know, and is saying aloud, is whether they are all still there."
+    ]
+   },
+   "choices": [
+    {
+     "id": "help",
+     "label": "Walk them over the bridge",
+     "hint": "Ten minutes and some tact. They owe the river nothing.",
+     "minutes": 10,
+     "trace": "helped",
+     "bond": "helped",
+     "standing": "civic_service",
+     "standing_mag": 0.4,
+     "outcome": "{name} crosses with both eyes on the planks. On the other side the second boot goes on, and nothing more is said about fords.",
+     "echo": "A packman was walked over a bridge like a child, and is telling it as a joke, or nearly."
+    },
+    {
+     "id": "ask",
+     "label": "Ask where else they know a way",
+     "hint": "Whoever has gone thirty years without bridges has seen other things.",
+     "minutes": 10,
+     "place": "hunter",
+     "trace": "talked",
+     "bond": "shared",
+     "outcome": "\"Ways? I know nothing else.\" {place}"
+    },
+    {
+     "id": "rope",
+     "label": "Hold a rope and let them try it",
+     "hint": "The river is up. It may take the pack, and it may take you off your feet.",
+     "odds": {
+      "base": 0.45
+     },
+     "win": {
+      "minutes": 25,
+      "money": "+fee",
+      "trace": "helped",
+      "bond": "helped",
+      "dry": "soak",
+      "outcome": "{name} goes in to the ribs and comes out on the far side roaring with joy. {fee} {money} come back along the rope, tied in a wet cloth."
+     },
+     "lose": {
+      "minutes": 40,
+      "hp": -10,
+      "trace": "beaten",
+      "bond": "wronged",
+      "dry": "soak",
+      "outcome": "The pack goes first, then your footing. You both come out on the side you went in. {name} watches thirty years of needles and ribbon sail round the bend, and then looks at who held the rope."
+     }
+    },
+    {
+     "id": "avoid",
+     "label": "Leave them to it",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "You go over the bridge. {name} watches you do it with some pity."
+    }
+   ]
+  },
+  "sky_fog": {
+   "who": "a sheep-hand",
+   "sky": [
+    "fog"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "shepherd",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {},
+   "texts": {
+    "prompt": "[@interact] Answer the bell",
+    "title": "The bell in the fog",
+    "body": "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
+    "travel": "Led somebody out of the fog by a bell.",
+    "rumour_seen": "There was a bell in the fog by {road} all day, going round and round.",
+    "bodies": [
+     "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
+     "\"Stand still!\" says the fog, and rings a bell at you. Then it is {name}, with an arm round the neck of a sheep. The others are roped to that one, in a row that goes back into the white. {name} asks if you have seen the end of it.",
+     "The bell stops when you stop. When you go on, it goes on. After a while you both say \"Who is there?\" at the same moment, and {name} comes out of it a good deal nearer than either of you had thought, with one sheep, and a bell that belongs to another."
+    ]
+   },
+   "choices": [
+    {
+     "id": "help",
+     "label": "Walk ahead and keep talking",
+     "hint": "Half an hour, until there is a hedge that {name} knows.",
+     "minutes": 30,
+     "trace": "helped",
+     "bond": "helped",
+     "standing": "civic_service",
+     "standing_mag": 0.4,
+     "outcome": "You talk about nothing for half an hour, loudly. Then {name} puts a hand on a gatepost and says its name, as one greets an aunt.",
+     "echo": "Somebody walked a lost flock home through the fog by talking at it."
+    },
+    {
+     "id": "talk",
+     "label": "Stand still together and listen",
+     "hint": "In fog one hears a road before one sees it, and those who use it.",
+     "minutes": 15,
+     "news": true,
+     "trace": "talked",
+     "bond": "shared",
+     "outcome": "You hold your breath, both of you. Far off two riders go by who think nobody hears them. {news}"
+    },
+    {
+     "id": "rob",
+     "label": "Take a sheep and be gone in ten steps",
+     "hint": "Nobody will see it. The bell is on another one.",
+     "goods": {
+      "meat_fish": 2
+     },
+     "trace": "robbed",
+     "bond": "wronged",
+     "standing": "steal",
+     "law": "Theft",
+     "law_report": "torwald_reed",
+     "outcome": "Ten steps, and there is nobody in the world but you and a warm, trusting weight. Behind you {name} begins to count aloud. The count stops. It begins again.",
+     "echo": "A sheep went out of the fog by {road} and never came home. They count them twice there now."
+    },
+    {
+     "id": "avoid",
+     "label": "Say yes, it is the road, and go on",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "\"Then I have crossed it four times,\" says {name}. The bell goes with you for a while, on one side and then on the other."
+    }
+   ]
+  },
+  "sky_fire": {
+   "who": "a tinker",
+   "sky": [
+    "cold",
+    "night"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "merchant",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {
+    "spoils": {
+     "pct": 0.0,
+     "min": 8,
+     "max": 18
+    }
+   },
+   "texts": {
+    "prompt": "[@interact] Come up to the fire",
+    "title": "Somebody makes room",
+    "body": "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
+    "travel": "Sat an hour at somebody's fire.",
+    "rumour_seen": "There was a fire by {road}, and room at it.",
+    "bodies": [
+     "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
+     "The fire is in a ring of stones that others laid. {name} is only the one who has it tonight. There is a second stone to sit on, worn smooth. \"It is always somebody's turn,\" says {name}, and turns the pot so that the handle is on your side.",
+     "{name} heard you a long way off and has put on another stick, which can be read in more ways than one. Then the light falls on you, and {name}'s hand comes away from the poker. \"Sit, sit. I had you down for something larger.\""
+    ]
+   },
+   "choices": [
+    {
+     "id": "rest",
+     "label": "Sit down",
+     "hint": "Half an hour. Warm and dry again, and a story you did not know.",
+     "minutes": 30,
+     "warm": true,
+     "news": true,
+     "trace": "talked",
+     "bond": "shared",
+     "outcome": "The warmth comes in by the hands first. {name} mends a pot and does not ask where you have been. {news}"
+    },
+    {
+     "id": "help",
+     "label": "Sit down, and lay your own timber on",
+     "hint": "One measure of timber. It will last them the night.",
+     "needs": {
+      "goods": "timber"
+     },
+     "goods": {
+      "timber": -1
+     },
+     "minutes": 30,
+     "warm": true,
+     "trace": "helped",
+     "bond": "helped",
+     "standing": "civic_service",
+     "standing_mag": 0.3,
+     "outcome": "The fire takes it and stands up. {name} looks at it, and at you, and unpacks the good cheese.",
+     "echo": "A tinker slept warm by {road} on another's wood, and has told it in two villages."
+    },
+    {
+     "id": "rob",
+     "label": "Take the pack from beside the fire",
+     "hint": "{name} made room for you with it.",
+     "money": "+spoils",
+     "trace": "robbed",
+     "bond": "wronged",
+     "standing": "steal",
+     "law": "Theft",
+     "law_report": "torwald_reed",
+     "outcome": "You pick it up, and {name} thinks you are only moving it. That is the look you take with you.",
+     "rumour": "Somebody took a tinker's pack from their own fire on {road}.",
+     "echo": "A tinker by {road} sits with the pack under them now, and leaves nobody the good side."
+    },
+    {
+     "id": "avoid",
+     "label": "Wish them a good night and go on",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "{name} lifts a hand and leaves the place free a little longer, in case."
+    }
+   ]
+  },
+  "sky_thanks": {
+   "who": "somebody who knows you",
+   "sky": [
+    "again"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "commoner",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {
+    "gift": {
+     "pct": 0.0,
+     "min": 8,
+     "max": 18
+    }
+   },
+   "texts": {
+    "prompt": "[@interact] {name} knows you",
+    "title": "{name}, by daylight",
+    "body": "You do not know the face at first, dry and in good weather. {name} knows yours. \"{deed} That was you.\" It is not a question. A bundle comes off a shoulder.",
+    "travel": "Met {name} again.",
+    "rumour_seen": "{name} has been asking on {road} after somebody who once did them a good turn."
+   },
+   "choices": [
+    {
+     "id": "take",
+     "label": "Take what they have for you",
+     "hint": "They have carried it since that day.",
+     "money": "+gift",
+     "trace": "talked",
+     "settles": true,
+     "outcome": "It is {gift} {money} in a twist of cloth, warm from being carried. {name} looks lighter by more than that."
+    },
+    {
+     "id": "ask",
+     "label": "Ask for a word instead of a gift",
+     "hint": "Whoever is always on the road knows where things lie.",
+     "place": "hunter",
+     "trace": "talked",
+     "settles": true,
+     "outcome": "{name} looks along {road} both ways before saying it. {place}"
+    },
+    {
+     "id": "help",
+     "label": "Say that it is even",
+     "hint": "They will not think so, and they will say so everywhere.",
+     "trace": "helped",
+     "standing": "civic_service",
+     "standing_mag": 1.0,
+     "settles": true,
+     "outcome": "{name} stands there with the bundle held out for some time. Then it goes back on the shoulder, and you are told that you are a strange one, and warmly.",
+     "echo": "{name} tells everyone on {road} of somebody who would not take a thing for it."
+    },
+    {
+     "id": "avoid",
+     "label": "Greet them and go on",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "\"Another day, then,\" says {name}, and means it."
+    }
+   ]
+  },
+  "sky_grudge": {
+   "who": "somebody who knows you",
+   "sky": [
+    "again"
+   ],
+   "weight": {
+    "base": 0.0,
+    "add": {},
+    "mult": {},
+    "need": [
+     "on_road"
+    ],
+    "never": [
+     "in_town"
+    ]
+   },
+   "cast": {
+    "role": "commoner",
+    "count": [
+     1,
+     1
+    ]
+   },
+   "amounts": {
+    "debt": {
+     "pct": 0.0,
+     "min": 12,
+     "max": 18
+    }
+   },
+   "texts": {
+    "prompt": "[@interact] {name} knows you",
+    "title": "{name} has found you",
+    "body": "{name} has stopped in the middle of {road} and does not step aside. \"{deed} I said I would know you.\" There is no weapon to be seen, only somebody who has walked a long way with one thought.",
+    "travel": "Met {name} again, who had not forgotten.",
+    "rumour_seen": "{name} is asking on {road} after a face. They describe it well."
+   },
+   "choices": [
+    {
+     "id": "pay",
+     "label": "Pay what it was worth ({debt} {money})",
+     "hint": "It was theirs. This ends it.",
+     "needs": {
+      "money": "debt"
+     },
+     "money": "-debt",
+     "trace": "paid",
+     "standing": "civic_service",
+     "standing_mag": 0.4,
+     "settles": true,
+     "outcome": "{name} counts it, twice, and seems almost sorry that it is all there. \"Well,\" says {name}. \"Well.\" And steps aside."
+    },
+    {
+     "id": "talk",
+     "label": "Say that you are sorry for it",
+     "hint": "It costs nothing, and may be worth as much.",
+     "odds": {
+      "base": 0.45,
+      "fame": 0.002
+     },
+     "win": {
+      "trace": "talked",
+      "settles": true,
+      "minutes": 10,
+      "outcome": "{name} had an answer ready for everything but that. After some time you are told to go, and not to do it again to anybody."
+     },
+     "lose": {
+      "trace": "declined",
+      "minutes": 10,
+      "standing": "steal",
+      "standing_mag": 0.3,
+      "outcome": "\"Sorry is what I was,\" says {name}. You will hear of this again."
+     }
+    },
+    {
+     "id": "rob",
+     "label": "Tell them they have the wrong face",
+     "hint": "They have not, and they will take it to the watch.",
+     "trace": "declined",
+     "law": "Theft",
+     "law_report": "torwald_reed",
+     "law_mag": 0.6,
+     "settles": true,
+     "outcome": "{name} nods slowly, as one does at a price. Then goes past you toward the town, walking fast.",
+     "rumour": "{name} went to the watch about a face met on {road}."
+    },
+    {
+     "id": "avoid",
+     "label": "Go round them",
+     "hint": "",
+     "trace": "avoided",
+     "outcome": "You go round. For a good while there are steps behind you, and then there are not."
+    }
+   ]
+  }
+ },
+ "deeds": {
+  "sky_oak": {
+   "shared": "We stood under a tree on {where} until it thinned.",
+   "helped": "You fed me under a tree on {where}, in all that rain.",
+   "wronged": "You put me out from under a tree on {where}, in that rain."
+  },
+  "sky_storm_oak": {
+   "helped": "You called me out from under the tree on {where}, and then it was struck."
+  },
+  "sky_cart": {
+   "helped": "My cart was in to the axle on {where}.",
+   "wronged": "I stood in the mud on {where} and watched you carry it off."
+  },
+  "sky_river": {
+   "helped": "The river was up at {where}, and I was being stubborn at it.",
+   "wronged": "You held the rope at {where}, and the river has my pack."
+  },
+  "sky_fog": {
+   "helped": "There was fog on {where}, and I had gone round in it since morning.",
+   "wronged": "There was fog on {where}, and I counted, and there was one too few."
+  },
+  "sky_fire": {
+   "helped": "You laid your own wood on my fire by {where}.",
+   "wronged": "I made room for you at my fire by {where}."
+  }
+ },
+ "looks": {
+  "sky_oak": {
+   "people": [
+    [
+     {
+      "role": "commoner",
+      "wealth": "common"
+     },
+     "sack"
+    ]
+   ]
+  },
+  "sky_storm_oak": {
+   "people": [
+    [
+     {
+      "role": "farmer",
+      "wealth": "poor"
+     },
+     "staff"
+    ]
+   ]
+  },
+  "sky_cart": {
+   "people": [
+    [
+     {
+      "role": "farmer",
+      "wealth": "common"
+     },
+     ""
+    ]
+   ],
+   "beside": "cart",
+   "sunk": [
+    0.42,
+    7.0
+   ]
+  },
+  "sky_river": {
+   "people": [
+    [
+     {
+      "role": "merchant",
+      "wealth": "common"
+     },
+     "sack"
+    ]
+   ]
+  },
+  "sky_fog": {
+   "people": [
+    [
+     {
+      "role": "farmer",
+      "wealth": "poor"
+     },
+     "staff"
+    ]
+   ],
+   "watcher": [
+    "sheep",
+    0,
+    1.0,
+    "stand",
+    1.4
+   ]
+  },
+  "sky_fire": {
+   "people": [
+    [
+     {
+      "role": "merchant",
+      "wealth": "poor"
+     },
+     "poker"
+    ]
+   ],
+   "things": [
+    [
+     "bedroll",
+     0.5,
+     -1.3,
+     0.6
+    ],
+    [
+     "watch_fire",
+     1.3,
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "stand_stump",
+     2.3,
+     0.5,
+     0.4
+    ]
+   ]
+  },
+  "sky_thanks": {
+   "people": [
+    [
+     {
+      "role": "commoner",
+      "wealth": "common"
+     },
+     "sack"
+    ]
+   ]
+  },
+  "sky_grudge": {
+   "people": [
+    [
+     {
+      "role": "commoner",
+      "wealth": "common"
+     },
+     "staff"
+    ]
+   ]
+  }
+ }
+}

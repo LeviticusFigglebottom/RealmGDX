@@ -9,6 +9,7 @@ extends Node
 ##     hunts they stop, and come back slowly. Calls go through the SoundBank's pool, so the mix desk and the gauge see them.
 ##   - Outside is the Ambience bus (its low pass closes behind walls), inside the SFX bus: rain on the roof, the hearth.
 ##     Both effects of the Ambience bus are the SpatialAcousticsDirector's, lent to this layer; its captions go on.
+##   - Waterfalls stand where they are (falls_voice.gd): a broad crash near by, a low roar over the land, at most two at once.
 ## While this layer lives the old bed (WorldAudioBridge.set_biome_ambience) and NatureVoice's birds are silent.
 
 ## Lightning somewhere: how far (metres) and in which direction. The thunder follows by itself. A picture of the flash may
@@ -50,6 +51,7 @@ class Singer extends RefCounted:
 var ws: WorldSound = null
 var rule: PlacesRule = null
 var place := ""                            # the recipe that sounds: a biome's id or "under:<kind>"
+var air := ""                              # the row of `airs` of the room he is in (PlacesRule.air_of), "" as the kind sounds
 var x: PackedFloat64Array = []             # the numbers of now (PlacesRule.NAMES)
 var shut := 0.0
 var hush := 0.0
@@ -57,9 +59,11 @@ var loops: Array[Loop] = []
 var singers: Array[Singer] = []
 var played: Array = []                     # the last calls [cue, place, s] (tests, the gauge)
 var strikes := 0
+var falls: FallsVoice = null
 var _t := 0.0
 var _think := 0.0
 var _threshold := 0.0                      # s left of a step over a threshold: the old place goes quickly
+var _next_room := 0.0                      # s left of a step from one room into the next
 var _look := 0.0
 var _own: Dictionary = {}                  # layers_of(place)
 var _wants: Dictionary = {}                # layer -> amplitude without its weight
@@ -99,6 +103,10 @@ func setup(p_ws: WorldSound) -> void:
 		l.player.volume_db = -80.0
 		add_child(l.player)
 		loops.append(l)
+	falls = FallsVoice.new()
+	falls.name = "Falls"
+	add_child(falls)
+	falls.setup(rule, OUT_BUS)
 	_take_room()
 
 
@@ -133,6 +141,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 		_think = THINK_S
 		_consider(f)
 	_slew(dt)
+	_fall(dt, f)
 	_sing(dt, f)
 	_storm(dt, f)
 	_echo(dt, f)
@@ -154,8 +163,9 @@ static func place_of(f: SoundFacts) -> String:
 
 func _consider(f: SoundFacts) -> void:
 	var now := place_of(f)
-	if now != place:
-		_enter(now)
+	var now_air := rule.air_of(now, f.room)
+	if now != place or now_air != air:
+		_enter(now, now_air)
 	x = rule.numbers_of(f, shut, hush, _t)
 	var under := rule.is_under(place)
 	var floor_ := float(rule.rule.get("floor", 0.03))
@@ -186,27 +196,31 @@ func _consider(f: SoundFacts) -> void:
 	for key: String in _wants:
 		if not on.has(key) and _begin(key):
 			break                                         # one a turn: a decoder is made in the frame that begins it
-	_calls = rule.calls_now(place, x, f.season, f.weather)
+	_calls = rule.calls_now(place, x, f.season, f.weather, air)
 	_active["life"] = 0.0
 	_active["land"] = 0.0
 	for key: String in _calls:
 		_active[_choir(key)] += float(_calls[key])
 
 
-func _enter(now: String) -> void:
+func _enter(now: String, now_air := "") -> void:
 	var first := place == ""
 	if not first and rule.is_under(now) != rule.is_under(place):
 		_threshold = 2.0 * float(rule.rule.get("fade_threshold_s", 1.6))
+	if now == place:
+		_next_room = 2.0 * float(rule.rule.get("fade_room_s", 3.0))
 	place = now
-	_own = rule.layers_of(place)
-	for key: String in rule.recipe(place).get("calls", {}):
+	air = now_air
+	_own = rule.layers_of(place, air)
+	var lives := rule.calls_of(place, air)
+	for key: String in lives:
 		_ask_call((rule.calls[key] as PlacesRule.Row).cue)
 	if not rule.is_under(place):
 		for d: String in ["near", "mid", "far"]:
 			_ask_call(StringName("pl_thunder_" + d))
 	if not first:
 		for i in range(singers.size() - 1, -1, -1):       # whoever does not live here has said his last
-			if not (rule.recipe(place).get("calls", {}) as Dictionary).has(singers[i].call):
+			if not lives.has(singers[i].call):
 				singers.remove_at(i)
 
 
@@ -295,7 +309,8 @@ func _begin(key: String) -> bool:
 
 func _slew(dt: float) -> void:
 	_threshold -= dt
-	var fade := dt / float(rule.rule.get("fade_threshold_s" if _threshold > 0.0 else "fade_s", 4.0))
+	_next_room -= dt
+	var fade := dt / float(rule.rule.get("fade_threshold_s" if _threshold > 0.0 else ("fade_room_s" if _next_room > 0.0 else "fade_s"), 4.0))
 	var follow := 1.0 - exp(-dt / float(rule.rule.get("follow_s", 0.7)))
 	for l: Loop in loops:
 		if l.layer == "":
@@ -309,6 +324,27 @@ func _slew(dt: float) -> void:
 			l.layer = ""
 			continue
 		l.player.volume_db = linear_to_db(maxf(a, 0.0001))
+
+
+## The falls near him. Their two files are asked for when the first fall comes into his country, not before.
+func _fall(dt: float, f: SoundFacts) -> void:
+	if x.is_empty() or f.falls.is_empty() and falls.heard().is_empty():
+		return
+	var s: Array[AudioStream] = []
+	var g: Array[float] = []
+	var under := rule.is_under(place)
+	for key: String in [FallsVoice.NEAR, FallsVoice.FAR]:
+		var path := _path((rule.layers[key] as PlacesRule.Row).cue)
+		if not _streams.has(path):
+			_ask(path)
+		s.append(_streams.get(path) as AudioStream)
+		g.append(0.0 if under else rule.layer_level(key, x, f.season, f.weather, false))
+	if s.has(null):
+		_collect()
+	var was := falls.heard()
+	falls.tick(dt, f, Vector2(g[0], g[1]), s[0], s[1])
+	if falls.heard().size() > was.size():
+		_tell((rule.layers[FallsVoice.FAR] as PlacesRule.Row).cue, OUT_BUS)
 
 
 ## The gauge that logs what a session plays listens to the bank; the loops are told to it as they begin.
@@ -335,7 +371,7 @@ func _sing(dt: float, f: SoundFacts) -> void:
 		s.wait -= dt
 		if s.wait > 0.0:
 			continue
-		if s.left <= 0 or not _calls.has(s.call) or s.at.distance_to(f.pos) > 90.0:      # done, or it is no time to sing
+		if s.left <= 0 or not _calls.has(s.call) or s.at.distance_to(f.pos) > 90.0 or _shies(s, f):      # done, or it is no time to sing
 			singers.remove_at(i)
 			continue
 		s.left -= 1
@@ -356,6 +392,14 @@ func _sing(dt: float, f: SoundFacts) -> void:
 		_n += 1
 		_rest[choir] = _between(rule.rule.get(choir + "_rest_s", [6, 14]), _u(4))
 		_choose(choir, a, f)
+
+
+## He has walked up to it. A stag that roars eight metres from him and is not there is a ghost; so it holds its tongue, as a stag would.
+func _shies(s: Singer, f: SoundFacts) -> bool:
+	if _choir(s.call) != "life":
+		return false
+	var least := float(((rule.calls[s.call] as PlacesRule.Row).spec.get("dist", [10, 30]) as Array)[0])
+	return Vector2(s.at.x - f.pos.x, s.at.z - f.pos.z).length() < least * float(rule.rule.get("shy", 0.0))
 
 
 func _busy(choir: String) -> int:
@@ -548,5 +592,5 @@ func row() -> Dictionary:
 	for l: Loop in loops:
 		if l.layer != "":
 			on[l.layer] = snappedf(linear_to_db(maxf(l.weight * l.level, 0.0001)), 0.1)
-	return {"place": place, "loops": on, "singers": singers.map(func(s: Singer) -> String: return s.call), "shut": snappedf(shut, 0.01), "hush": snappedf(hush, 0.01),
-		"wet": snappedf(_space[2], 0.01), "room_wet": snappedf(_space[3], 0.01)}
+	return {"place": place, "air": air, "loops": on, "singers": singers.map(func(s: Singer) -> String: return s.call), "shut": snappedf(shut, 0.01), "hush": snappedf(hush, 0.01),
+		"falls": falls.row(), "wet": snappedf(_space[2], 0.01), "room_wet": snappedf(_space[3], 0.01)}

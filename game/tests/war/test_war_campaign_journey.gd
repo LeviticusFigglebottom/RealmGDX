@@ -681,6 +681,10 @@ func _journey_recall() -> void:
 	if (await _declare("RECALL")).is_empty():
 		await _quit_journey()
 		return
+	await _frames(90)
+	var war: Array = v.session.quest_log.tasks(v.local_slot).filter(func(t: Dictionary) -> bool: return String(t["quest_id"]).begins_with("word_war_"))      # cloud W: one standard for every quest
+	_ok("RECALL", "a war of his own stands in his journal: against whom, that it is his, and when the hosts march", war.size() == 1 and String(war[0]["why"]).begins_with("You made this war") and int(war[0]["due"]) >= 0
+		and int(war[0]["due_hour"]) == 8 and String(war[0]["if_late"]) != "", str(war))
 	var leg0 := float(_pol().get("legitimacy", 0.0))
 	if await _envoys("RECALL"):
 		var got := await _click("terms_recall_war:")
@@ -688,6 +692,8 @@ func _journey_recall() -> void:
 		print("  clicked '%s': %s" % [got, str(v.session.directive_desk().last_result(v.local_slot)).left(400)])
 	_ok("RECALL", "the heralds are called back: no war, and the crown's standing pays", int(_pol().get("wars", 0)) == 0 and float(_pol().get("legitimacy", 0.0)) < leg0,
 		"wars %s, legitimacy %.3f -> %.3f" % [str(_pol().get("wars")), leg0, float(_pol().get("legitimacy", 0.0))])
+	await _frames(90)
+	_ok("RECALL", "and it is closed there when there is peace", not war.is_empty() and String(v.session.quest_log.accepted_entry(v.local_slot, String(war[0]["quest_id"])).get("status", "")) == "completed")
 	await _quit_journey()
 
 

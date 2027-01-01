@@ -472,8 +472,12 @@ func _lay_out() -> Array[Dictionary]:
 			tries.append([o, ts, [], false])
 		if w["what"] == "goal" and view().size.y > WILD_NAMES_M and not _free_near(tries.slice(0, close_by), taken, page):
 			_make_room(tries.slice(0, close_by), out, taken, page)
+		if w["what"] == "town" and home.has(int(w["id"])) and not _free_near(tries.slice(0, 1), taken, page):
+			_make_room(tries.slice(0, 1), out, taken, page, 3)      # the name he has learned to find stays, and the small signs under it step back
 		if w["what"] == "town" and view().size.y > FAMILIES_FROM_M and not _free_near(tries, taken, page):
 			_make_room(tries, out, taken, page)           # no town without its name
+			if not _free_near(tries, taken, page):
+				_make_room(tries, out, taken, page, 99)   # whatever lies there that he has only heard of or passed by
 		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
 		var second_hits := 1 << 20
 		var own_house: bool = String(w.get("sign", "")) != "" and w["what"] in ["landmark", "call"]
@@ -566,7 +570,7 @@ static func _free_near(tries: Array[Array], taken: Array[Rect2], page: Rect2) ->
 
 ## Far off, where signs crowd the banner of his quest, one or two of places he has not been to make room for its name; nearer
 ## they are there.
-static func _make_room(tries: Array[Array], out: Array[Dictionary], taken: Array[Rect2], page: Rect2) -> void:
+static func _make_room(tries: Array[Array], out: Array[Dictionary], taken: Array[Rect2], page: Rect2, most := 2) -> void:
 	var best: Array = []
 	var soft := out.filter(func(o: Dictionary) -> bool: return o["what"] in ["hint", "heard", "seen"] and int(o["rank"]) > 0)
 	for t: Array in tries:
@@ -574,7 +578,7 @@ static func _make_room(tries: Array[Array], out: Array[Dictionary], taken: Array
 		if not page.encloses(r):
 			continue
 		var on: Array = soft.filter(func(o: Dictionary) -> bool: return (o["mark"] as Rect2).intersects(r))
-		if on.size() <= 2 and taken.filter(func(q: Rect2) -> bool: return q.intersects(r)).size() == on.size() and (best.is_empty() or on.size() < best.size()):
+		if on.size() <= most and taken.filter(func(q: Rect2) -> bool: return q.intersects(r)).size() == on.size() and (best.is_empty() or on.size() < best.size()):
 			best = on
 	for o: Dictionary in best:
 		o["gave"] = true

@@ -41,7 +41,14 @@ static func _i(ctx: Dictionary, ri: int, what: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0, lo, hi)
 
 
-static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
+const HOME_BY := 24.3
+const NEAR_H := 0.6                # who carries the lantern is one of those nearest to the inn, by steps of this many hours on foot
+const LANES := 1.3                 # so much longer than the straight line is the way through the lanes, where nobody has measured it (`more.ways`)
+const LONG_H := 1.6                # whoever lives farther from the inn than this many hours on foot goes home by day's end, or stays at home
+
+
+## `more`: {core: {rec, cast} (the village this hamlet belongs to), land (SettlementAnimals.land_of), mpm (metres walked in a minute of the clock)}, for QuarterDay.
+static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) -> Dictionary:
 	var ctx := {"village": true, "seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "fields": (rec.get("fields", []) as Array).size(), "tap": tap_of(cast)}
 	var pieces := {}
 	for p: Dictionary in rec.get("centre_pieces", []):
@@ -86,15 +93,17 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 		if String(r2.get("work", "")) == "" and not (ctx["water"] as Dictionary).has(String(r2["id"])) and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
 			rank.append([_f(ctx, ri2, 2), String(r2["id"])])
 	rank.sort()
+	ctx["seats"] = []                  # and their places among the residents: a bench is kept for them
 	ctx["sits"] = []                   # the old who are always to be found on the green, however few there are
 	var old: Array = []
 	for ri5 in residents.size():
 		var r5: Dictionary = residents[ri5]
 		if String(r5.get("age_band", "")) == "elder" and String(r5.get("work", "")) == "" and String(r5.get("role", "")) != "innkeep" and not r5.has("visitor") and not (ctx["sellers"] as Dictionary).has(String(r5["id"])):
-			old.append([_f(ctx, ri5, 7), String(r5["id"])])
+			old.append([_f(ctx, ri5, 7), String(r5["id"]), ri5])
 	old.sort()
 	for o: Array in old.slice(0, int(_r("elders")["always"])):
 		ctx["sits"].append(String(o[1]))
+		ctx["seats"].append(int(o[2]))
 	if rank.is_empty() and int(ctx["fields"]) > 0 and planted != "still":      # nobody young is free: one of the old works the field, else who keeps a house
 		if old.is_empty():
 			for w5: String in (ctx["water"] as Dictionary):
@@ -103,18 +112,28 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 		else:
 			rank.append(old.back())
 	# However small the place, a few are always to be found in its inn of an evening, and one of them late: those with the lowest lots.
+	# In a large village the way home is long: those who live near are the regulars, and `inn_h` has everybody's hours on foot, at the pace of his years.
 	var sits: Array = []
+	var inn_at := Vector2.INF
+	var home_at := {}
+	for b3: Dictionary in rec.get("buildings", []):
+		home_at[String(b3["id"])] = b3["pos"]
+		if String(b3["id"]) == String(ctx["tap"]):
+			inn_at = b3["pos"]
+	ctx["way_h"] = {}
 	for ri3 in residents.size():
 		var r3: Dictionary = residents[ri3]
 		if String(r3.get("age_band", "")) != "child" and String(r3.get("role", "")) != "innkeep" and not r3.has("visitor") and String(ctx["tap"]) != "":
-			sits.append([_f(ctx, ri3, 8), String(r3["id"])])
+			var far: float = float((more.get("ways", {}) as Dictionary).get(String(r3["home"]), (home_at.get(String(r3["home"]), inn_at) as Vector2).distance_to(inn_at) * LANES)) / maxf(float(more.get("mpm", 4.32)) * float((more.get("paces", {}) as Dictionary).get(String(r3.get("age_band", "adult")), 1.0)), 0.01) / 60.0 if inn_at.is_finite() else 0.0
+			ctx["way_h"][String(r3["id"])] = far
+			sits.append([int(far > LONG_H and planted != "last_far"), _f(ctx, ri3, 8), String(r3["id"])])
 	sits.sort()
-	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[1]))
+	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[2]))
 	_give_lantern(ctx, rec, residents)
 	# The place's beasts, the great ones first, and who sees to them: those who keep the house, the nearest of them, one herd each.
 	ctx["herds"] = []
 	if planted != "still":
-		var of: Array = _r("beasts")["species"]
+		var of: Array = _r("beasts")["herds"]
 		for f: Dictionary in SettlementAnimals.plan(rec, seed):
 			if String(f["species"]) in of:
 				ctx["herds"].append({"species": String(f["species"]), "at": f["at"], "radius": float(f["radius_m"])})
@@ -151,6 +170,7 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
 	ctx["first"] = String((rank[0] as Array)[1]) if not rank.is_empty() else ""
+	QuarterDay.context(ctx, rec, cast, more.get("core", {}), more.get("land", Callable()), float(more.get("mpm", 4.32)))
 	return ctx
 
 
@@ -171,7 +191,7 @@ static func _give_lantern(ctx: Dictionary, rec: Dictionary, residents: Array) ->
 		var r: Dictionary = residents[ri]
 		if String(r.get("age_band", "")) == "adult" and String(r.get("work", "")) == "" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") \
 				and not (ctx["sellers"] as Dictionary).has(String(r["id"])) and not String(r["id"]) in (ctx["regulars"] as Array) and not (ctx["water"] as Dictionary).has(String(r["id"])):
-			var u := _f(ctx, ri, 21)
+			var u := _f(ctx, ri, 21) + (floorf(float((ctx["way_h"] as Dictionary).get(String(r["id"]), 0.0)) / NEAR_H) if planted != "last_far" else 0.0)      # he goes home at two: one of those who live nearest
 			if u < best:
 				best = u
 				ctx["lantern"] = String(r["id"])
@@ -189,6 +209,26 @@ static func tap_of(cast: Dictionary) -> String:
 
 static func _season(st: Dictionary) -> int:
 	return clampi(int(st.get("season", 1)), 0, 3)
+
+
+## Work out of doors keeps the season's hours as far as there is light for it: [from, until) of the field, the last hour at the well.
+## `st.light` [sunrise, sunset] of that day; without it the season's table alone.
+static func field_hours(st: Dictionary) -> Array[int]:
+	var fi := _r("field")
+	var si := _season(st)
+	var from := int((fi["from"] as Array)[si])
+	var until := int((fi["until"] as Array)[si])
+	var light: Array = st.get("light", [])
+	if light.size() == 2 and planted != "clock":
+		from = maxi(from, ceili(float(light[0])))
+		until = mini(until, floori(float(light[1])))
+	return [from, until]
+
+
+static func well_latest(st: Dictionary) -> int:
+	var last := int((_r("well")["evening"] as Array)[1])
+	var light: Array = st.get("light", [])
+	return last if light.size() != 2 or planted == "clock" else clampi(floori(float(light[1])) - 1, int(_r("noon")["until"]) + 1, last)
 
 
 static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary, plain: Array, home: Array) -> Array:
@@ -225,7 +265,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ages: Array = fi["reap_ages"] if si == 2 else fi["ages"]
 	if not job and not seller and int(ctx["fields"]) > 0 and (band in ages or (share < 1.0 and not band in (fi["ages"] as Array))) and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
 		var plot: Array = ["field", str(_i(ctx, ri, 3, 0, int(ctx["fields"]) - 1))]
-		for h2 in range(int((fi["from"] as Array)[si]), int((fi["until"] as Array)[si])):
+		var fh := field_hours(st)
+		for h2 in range(fh[0], fh[1]):
 			if h2 < int(fi["noon"][0]) or h2 >= int(fi["noon"][1]):
 				out[h2] = plot
 			elif not still and si != 3 and _eats_out(ctx, id, share, float(fi["meal_p"])):
@@ -245,12 +286,14 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		if job and not keeper and not seller and (ctx["yards"][yk]["works"] as Array).has(String(r["work"])):
 			for h20 in range(int(_r("yard")["trade"][0]), int(_r("yard")["trade"][1])):
 				out[h20] = ["yard", str(yk)]
+	QuarterDay.work(out, id, ctx, st, home)          # what his quarter lives by
 	# ---- the well
 	var we := _r("well")
 	if (ctx["water"] as Dictionary).has(id) and String(ctx["well"]) != "" and not seller:
 		out[_i(ctx, ri, 4, int(we["morning"][0]), int(we["morning"][1]))] = ["centre", String(ctx["well"])]
 		if _f(ctx, ri, 5) < float(we["evening_p"]):
-			out[int(we["evening"][1]) if not (ctx["herds"] as Array).is_empty() else _i(ctx, ri, 6, int(we["evening"][0]), int(we["evening"][1]))] = ["centre", String(ctx["well"])]
+			var late := well_latest(st)
+			out[late if not (ctx["herds"] as Array).is_empty() else _i(ctx, ri, 6, mini(late, int(we["evening"][0])), late)] = ["centre", String(ctx["well"])]
 	# ---- the beasts, morning and evening, by whoever keeps the house; a child with the small ones before noon
 	var be := _r("beasts")
 	if (ctx["tends"] as Dictionary).has(id) and not still:
@@ -300,11 +343,18 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) and not CityDay._any(st, ta["late_spared"] as Array) else int(ta["until"])
-		if regular >= 0 and regular < 2 and not seller:
+		var far_h := float((ctx["way_h"] as Dictionary).get(id, 0.0)) if planted != "last_far" else 0.0
+		if far_h > LONG_H:
+			last = mini(int(ta["until"]), floori(float(ta["until"]) + LONG_H - far_h))
+			if float(last) < float(ta["from"]) + far_h + 1.0:
+				u = 1.0                                   # he would be there for less than an hour
+		elif last > int(ta["until"]):                 # the last table: each is up in time to be at home by midnight
+			last = clampi(floori(HOME_BY - far_h), int(ta["until"]), last)
+		if regular >= 0 and regular < 2 and u < 1.0 and not seller and String((out[int(ta["from"]) - 1] as Array)[0]) != "part":
 			out[int(ta["from"]) - 1] = [CityDay.INN, String(ctx["tap"])]      # two are there before the rest, whenever he comes
-		for h4 in range(int(ta["from"]), last):
+		for h4 in range(int(ta["from"]), maxi(last, int(ta["until"]))):       # (the plain day's own table lasts until nine: whoever lives far is off before)
 			if String((out[h4] as Array)[0]) in ["home", "centre", CityDay.INN]:
-				if String(ctx["tap"]) != "" and u < float(ta["p"]):
+				if h4 < last and String(ctx["tap"]) != "" and u < float(ta["p"]):
 					out[h4] = [CityDay.INN, String(ctx["tap"])]
 				else:
 					out[h4] = green if String(ctx["tap"]) == "" and u < float(ta["green_p"]) and h4 == int(ta["from"]) and not green.is_empty() else home
@@ -343,6 +393,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		for h8 in range(int(fe["from"]), in_by):
 			if not keeper:
 				out[h8] = green
+	QuarterDay.after(out, r, ri, ctx, st, home)
 	# ---- the lantern's round
 	var doors: Array = ctx["round"]
 	if String(ctx["lantern"]) == id and not doors.is_empty() and planted != "dark":
@@ -361,7 +412,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	if hard:
 		for h9 in 24:
-			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
+			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post", "part", "core"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
 				out[h9] = home
 	return out
 
@@ -378,8 +429,8 @@ static func yards_of(rec: Dictionary) -> Array:
 	var qs: Array = rec.get("quarters", [])
 	var sp: Dictionary = rec.get("space", {})
 	for q: Dictionary in qs:
-		var at: Vector2 = q["common"]["pos"]
-		var face: Vector2 = q["common"]["dir"]
+		var at := QuarterDay._common(q)
+		var face := QuarterDay._face(q)
 		var jet: Dictionary = sp.get("jetty", {})
 		var edge: Array = sp.get("edge_at", []) if sp.get("edge_at", []) is Array else []
 		if qs.size() == 1 and not jet.is_empty():                       # at the landward end of the boards

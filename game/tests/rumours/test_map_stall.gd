@@ -14,6 +14,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/rumours/test_map_stall.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const ROW := "rumours:map"
 
 var checks := 0
@@ -48,8 +49,7 @@ func _set_purse(cp: int) -> void:
 
 
 func _row() -> Dictionary:
-	var card: Control = v.hud_orchestrator.interaction_card
-	for c: Dictionary in ((card.get(&"_spec") as Dictionary).get("choices", []) as Array):
+	for c: Dictionary in (StallHand.spec(v).get("choices", []) as Array):
 		if String(c["id"]) == ROW:
 			return c
 	return {}

@@ -456,6 +456,7 @@
     "prefs.gameplay.guard_linger_s": "Stay On Guard After a Fight ({s} s)",
     "prefs.gameplay.gore": "Gore Presentation",
     "prefs.gameplay.quest_marks": "Quest Marks",
+    "prefs.gameplay.journal_detail": "Hints in the Journal",
     "prefs.gameplay.blow_marks": "Blow Marks over Foes",
     "prefs.gameplay.aim_assist": "Aim Assist ({pct}%)",
     "prefs.save.autosave_slots": "Rotating Autosave Slots",

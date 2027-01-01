@@ -18,6 +18,7 @@ extends SceneTree
 ##   FK9  a wall stops it; one of his own in the line makes him wait, and one who steps in takes it
 ##   FK10 the fighter himself: he winds up (the lock-on row says so and for how long), looses, runs dry, waits; a blow
 ##        breaks him and opens him; bolts in the air are capped
+##   FK12 his staff: a blow of it lands from 1.3 to 1.4 m, where he stops to strike (planted: swung round, as it was, it goes by)
 ##   FK11 the lich: a 1.9 s tell on his lock-on row, his bolt hits one who stands, misses one who steps out, a ward turns
 ##        it, a heavy blow breaks it and he reels, a light one does not; another boss casts nothing
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_foes_keys.gd
@@ -54,7 +55,7 @@ func _run() -> void:
 	await _bodies()
 	await _boss()
 	print("sk_magic_foes_keys: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 17 else 0)
+	quit(1 if fails > 0 or checks < 21 else 0)
 
 
 func _rules() -> void:
@@ -369,8 +370,41 @@ func _bodies() -> void:
 		c.casting = FoeCaster.spell("heat_bolt")
 		c.loose(ce, foe, {"pos": hero.global_position})
 	_gate("FK10c", ce._enemy_arrows.size() <= int(FoeCaster.rules().max_bolts), "bolts in the air are capped", "%d after 30" % ce._enemy_arrows.size())
+	await _staff()
 	ce.queue_free()
 	await process_frame
+
+
+## The staff itself, at the distances he strikes from: what its end does, and what a swing round did.
+func _staff() -> void:
+	foe = _place_foe("fk_staff", Vector3(600.0, 0.0, 602.0))
+	await physics_frame
+	var a := foe.actor as EncounterActor
+	var lost := {}
+	foe["attack_id"] = "strike"
+	foe["windup_sec"] = 0.65
+	foe["active_sec"] = 0.15
+	foe["recover_sec"] = 0.8
+	for way: String in ["his", "right"]:
+		lost[way] = []
+		for d: float in [1.3, 1.35, 1.4]:
+			hero.vitals.reset()
+			hero.fsm.revive()
+			hero.fsm.hitstop = 0.0
+			hero.global_position = Vector3(600.0, 0.0, 600.0)
+			hero.rotation.y = 0.0
+			a.fsm.revive()
+			a.place(hero.global_position + Vector3(0.0, 0.0, d), PI)
+			a.targets = [hero]
+			var spec := ce._attack_spec(foe)
+			if way != "his":
+				spec["dir"] = way                       # planted: what it was
+			var hp := hero.hp
+			a.begin(spec)
+			for _i in 120:
+				a.encounter_tick(DT)
+			(lost[way] as Array).append(snappedf(hp - hero.hp, 0.1))
+	_gate("FK12", float((lost["his"] as Array).min()) > 0.0 and (lost["right"] as Array).filter(func(x: float) -> bool: return x <= 0.0).size() >= 2, "a blow of his staff lands from where he strikes", "%s; planted, swung round: %s" % [lost["his"], lost["right"]])
 
 
 # ------------------------------------------------------------------ the lich

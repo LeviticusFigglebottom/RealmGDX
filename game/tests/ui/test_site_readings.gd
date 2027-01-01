@@ -1,12 +1,12 @@
 extends SceneTree
 ## What is cut in stone below ground can be read in peace and found again (owner, 29 December). The real valley with the country, a real
 ## place of it, the reading sent by the game's own command.
-##   RP1  what he read stands in the journal under the place's name, by riddle, open or solved; what he has not read does not, another
+##   RP1  what he read stands beside the map under the place's name, by riddle, open or solved; what he has not read does not, another
 ##        player's journal has none of it, an unknown reference makes no empty line; it is there again from the save alone
 ##   RP2  a long text is cut into pages between sentences and nothing is lost; planted: one page too long for the card
 ##   RP3  a page opens under its title, turns, and stays until he closes it, by the key as by the button
 ##   RP4  a hurt shuts it; planted: it stays open
-##   RP6  in the journal each text stands under the room it was read in; a solved riddle is paler
+##   RP6  on that leaf each text stands under the room it was read in; a solved riddle is paler
 ##   RP7  a page alone has one button, more pages have three
 ##   RP5  with a foe on him no page opens; the same words without the foe do
 ##   godot --headless --path game --script res://tests/ui/test_site_readings.gd   (exit = failures)
@@ -107,19 +107,28 @@ func _journal() -> void:
 	await _in_the_window(String(rows[0].title), one)
 
 
-## The journal's own page: the section is there, the place is a row of it, and its text is on the page.
+## Beside the map: the place is a line of the list, and pressed it shows its texts; a line over them leads back.
 func _in_the_window(title: String, words: String) -> void:
-	lv.hud_orchestrator.screens_host.open_screen(&"journal")
+	lv.hud_orchestrator.screens_host.open_screen(&"map")
 	await _settle(20)
-	var js: JournalScreen = lv.hud_orchestrator.screens_host.journal_screen
+	var js: MapScreen = lv.hud_orchestrator.screens_host.map_screen
 	js.refresh()
-	var there := js.select_tab(&"places")
+	var rows := js.find_children("Read_*", "Button", true, false)
+	var there: bool = rows.size() == 1 and (rows[0] as Button).is_visible_in_tree() and (rows[0] as Button).text == title
+	if there:
+		(rows[0] as Button).pressed.emit()
 	await _settle(3)
 	var shown: Array = js.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree()).map(func(l: Label) -> String: return l.text)
 	u.check(shown.has(SiteReadings.places(lv.session, 0)[0].texts[0].parts[0].at), "RP6 the room's name stands over it on the page", shown)
 	var solved: Array = js.find_children("Reading", "VBoxContainer", true, false)
 	u.check(solved.size() == 1 and is_equal_approx((solved[0] as Control).modulate.a, JournalScreen.SOLVED_ALPHA), "RP6 solved, it is paler", solved.size())
-	u.check(there and title in shown and shown.any(func(t: String) -> bool: return t.contains(words)), "RP1 the journal shows the place and what he read there", shown)
+	u.check(there and title in shown and shown.any(func(t: String) -> bool: return t.contains(words)), "RP1 beside the map stands the place and what he read there", shown)
+	var back := js.find_child("BackToMap", true, false) as Button
+	var led := back != null                       # (pressed, it is freed with the leaf)
+	if led:
+		back.pressed.emit()
+	await _settle(3)
+	u.check(led and js.find_children("Read_*", "Button", true, false).size() == 1 and js.find_child("BackToMap", true, false) == null, "RP1 and the way back to the map's own words", [led, js._inspector_box.get_children().map(func(c: Node) -> String: return String(c.name))])
 	lv.hud_orchestrator.screens_host.close()
 	await _settle(5)
 

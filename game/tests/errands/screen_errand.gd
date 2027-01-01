@@ -3,7 +3,7 @@ extends SceneTree
 ## from New Journey by keys; he gets an errand of the kind `kind`, and from then on he reads only: the line under the sky, the mark
 ## on the compass, the journal's page, the prompt, the rows of a card or a talk. Every step is printed with the game's clock.
 ##   godot --headless --path game --script res://tests/errands/screen_errand.gd -- kind=town [seed=11] [preset=dark_age] [max_min=14] [pick=0] [mouse=1]
-##   kind   town | shortage | story[:line] | hamlet | wish | plea[:situation kind] | asked[:errand] | giver:<resident> | muster | below
+##   kind   town | shortage | story[:line] | hamlet | wish | plea[:situation kind] | asked[:errand] | giver:<resident> | muster | below | line:<great line>
 ##   pick   which of the ways open to him he takes, when several are as good (0: the first)
 ## What of the code it uses beyond the screen: which notice is of which kind, to get one of the kind; the errand's state, to know
 ## that it is over. Prints "ERRAND <kind> ENDED|LOST|LATE|NEVER GOT" and leaves with 0 when it ended, 1 when it did not, 3 when he got none.
@@ -130,6 +130,8 @@ func _run() -> void:
 			t_took = p.chron()
 			title = String(_entry().get("title", ""))
 			code = 0 if await _follow() else 1
+			if code == 0 and String(opt.kind).begins_with("line:"):
+				await _afterwards()
 	var how := "NEVER GOT" if code == 3 else ("ENDED" if code == 0 else ("LATE" if String(_entry().get("status", "active")) != "active" else "LOST"))
 	print("ERRAND %s %s '%s' seed %s %s: %d min of the clock, status %s, '%s'" % [opt.kind, how, title, opt.seed, opt.preset, p.chron() - t_took, _entry().get("status", "-") if qid != "" else "-", String(_entry().get("outcome_note", "")).left(200) if qid != "" else ""])
 	if String(opt.get("mouse", "0")) == "1":
@@ -149,6 +151,19 @@ func _run() -> void:
 func _obtain() -> bool:
 	var kind := String(opt.kind).get_slice(":", 0)
 	var of_kind := String(opt.kind).get_slice(":", 1) if String(opt.kind).contains(":") else ""
+	if kind == "line":                                   # a great line, begun by hand as if its asker had just told him (they come weeks in)
+		var e := StoryEngine.of(p.v.session)
+		await p.to_daytime(8.5, 16.0)
+		if e.run_of(p.v.local_slot, of_kind).is_empty():
+			e._begin_run(ValleyStories.snapshot(p.v.session), p.v.local_slot, of_kind, e.day)
+		var run := e.run_of(p.v.local_slot, of_kind)
+		run["state"] = "active"
+		qid = "story:" + of_kind
+		told = String(StoryEngine.line(of_kind).get("summary", ""))
+		(ValleyLife.of(p.v).provider("stories") as ValleyStories).sync(p.v)
+		await p.idle(1.0)
+		_say("BEGUN BY HAND '%s'" % of_kind)
+		return not _entry().is_empty()
 	for _day in 9:
 		await p.to_daytime(8.5, 18.0)
 		if kind == "asked" or kind == "giver":
@@ -286,6 +301,25 @@ func _follow_in_journal() -> bool:
 	_say("the journal did not open")
 	await p.close_all()
 	return false
+
+
+## What the town and the land show him of it in the nine days after: the line under the sky, what is told him, what stands there.
+func _afterwards() -> void:
+	var e := StoryEngine.of(p.v.session)
+	var lid := qid.trim_prefix("story:")
+	_say("THE END", str(e.run_of(p.v.local_slot, lid).get("ending", "")) + " | marks " + str(e.marks))
+	var ev := int(p.v.session.chronicle.call(&"latest_event_id")) if p.v.session.chronicle.has_method(&"latest_event_id") else 0
+	for d in 9:
+		await p.wait_for(["wait_dawn", "wait_dusk", "wait_hour"])
+		await p.to_daytime(9.0, 16.0)
+		var toast: Variant = p.v.hud.get(&"_status_toast_lbl")
+		_say("day %d after: line '%s'" % [d + 1, p.goal()], "last told: " + (String(toast.text) if toast is Label else ""))
+		if d in [0, 4, 8]:
+			await _greet("wendel_marsh")
+			var tk := ValleyTalk.of(p.v)
+			if tk != null and tk.is_open():
+				_say("Wendel says", tk.panel.speech_text())
+			await p.close_all()
 
 
 # ------------------------------------------------------------------ how he goes about it

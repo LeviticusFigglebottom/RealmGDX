@@ -580,6 +580,20 @@
       "doc": "Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only."
     },
     {
+      "key": "gameplay.journal_detail",
+      "type": "enum",
+      "default": "full",
+      "values": [
+        "full",
+        "light",
+        "none"
+      ],
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How much the journal spells out of a task (full = the next step too; light = without it; none = only whom it is for and by when). Presentation only."
+    },
+    {
       "key": "gameplay.blow_marks",
       "type": "bool",
       "default": true,
