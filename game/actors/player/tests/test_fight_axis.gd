@@ -36,9 +36,9 @@ func _walk_and_strike(name: String, bow: bool) -> Dictionary:
 	await _secs(1.6)
 	var from := a.global_position
 	Input.action_press(&"move_forward")
-	for i in 26:
-		if bow:
-			pc.ranged_aiming = true
+	if bow:
+		Input.action_press(&"attack")
+	for i in 60 if bow else 26:
 		await physics_frame
 		await process_frame
 	var went := a.global_position - from
@@ -46,6 +46,7 @@ func _walk_and_strike(name: String, bow: bool) -> Dictionary:
 	if bow:
 		var ray := pc.aim_ray()
 		got["blow"] = atan2((ray.forward as Vector3).x, (ray.forward as Vector3).z)
+		got["striking"] = pc.ranged_aiming
 	else:
 		Input.action_press(&"attack")
 		for i in 14:
@@ -53,7 +54,7 @@ func _walk_and_strike(name: String, bow: bool) -> Dictionary:
 			await process_frame
 		got["blow"] = a.face_yaw
 		got["striking"] = a.fsm.is_attack()
-		Input.action_release(&"attack")
+	Input.action_release(&"attack")
 	Input.action_release(&"move_forward")
 	var to: Vector3 = (_foe.feet as Vector3) - a.global_position
 	got["foe"] = atan2(to.x, to.z)
@@ -85,9 +86,11 @@ func _run() -> void:
 	_ok("FA1 step and blow are one axis", absf(_off(s.step, s.blow)) <= ONE, more)
 	_ok("FA2 the foe is in the narrowest thrust", absf(_off(s.foe, s.blow)) <= HALF_THRUST, more)
 	_ok("FA3 he strikes where the picture's middle is", absf(s.foe_seen) <= MIDDLE and absf(s.foe_seen) < absf(s.he_seen), more)
+	lv.action_equip_weapon_in_slot(1, "wpn.ranged.longbow", "steel")
+	await _secs(0.5)
 	var b := await _walk_and_strike("bow", true)
-	var said := "step %.1f, foe %.1f, lens %.1f degrees off the shot; the foe %.1f from the picture's middle" % [_off(b.step, b.blow), _off(b.foe, b.blow), _off(b.lens, b.blow), b.foe_seen]
-	_ok("FA4 bow: step and shot one way, to the picture's middle", absf(_off(b.step, b.blow)) <= ONE and absf(_off(b.lens, b.blow)) <= ONE, said)
+	var said := "drawn %s; step %.1f, foe %.1f, lens %.1f degrees off the shot; the foe %.1f from the picture's middle" % [b.striking, _off(b.step, b.blow), _off(b.foe, b.blow), _off(b.lens, b.blow), b.foe_seen]
+	_ok("FA4 bow: step and shot one way, to the picture's middle", bool(b.striking) and absf(_off(b.step, b.blow)) <= ONE and absf(_off(b.lens, b.blow)) <= ONE, said)
 	PlayerController.steps_by_lens = true
 	var p := await _walk_and_strike("planted", false)
 	PlayerController.steps_by_lens = false

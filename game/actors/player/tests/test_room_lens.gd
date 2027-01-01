@@ -250,7 +250,7 @@ func _run() -> void:
 	await _round_the_house(arena, at, false)
 	RoomLens.before = 0
 	_ok("RL7", _s.middle * 10 > _s.ticks, "planted: slow from shoulder to shoulder he is seen in the middle, %d of %d ticks" % [_s.middle, _s.ticks])
-	for way: int in [0, 8]:
+	for way: int in [0, 2, 8, 16]:
 		RoomLens.before = way
 		_reset()
 		var in_corner := await _player(arena, at + Vector3(-1.6, 0, 1.8), false)
