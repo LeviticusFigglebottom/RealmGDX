@@ -1,4 +1,4 @@
-# Result 0101_115430_PEOPLE-cast2_gt5 (partial, 12:01 UTC, by GT5; 2 of 3)
+# Result 0101_115430_PEOPLE-cast2_gt5 (FINAL, 12:01 UTC, by GT5; 3 of 3)
 - taken by GT5, 2027-01-01 11:57 UTC
 - branch: claude/prod-people-cast @ bbb87d71; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_home_cast | **red** (exit 1) | 1 | 0.0 | 1 | 0 |
 | test_talk_menu | **red** (exit -15) | 125 | 6.1 | 0 | 0 |
+| test_followups | **red** (exit -15) | 54 | 3.7 | 0 | 0 |
 
-Still to come: test_followups
+
 
 ### test_home_cast: failing lines
 ```
@@ -27,6 +28,12 @@ Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
 InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 130 ms; the rest in the background
 InnEvening: ready in 25666 ms { &"generate": 11108, &"region": 9117, &"world_mesh": 2408, &"set": 935, &"people": 2098, &"total": 25666 }
   [PASS] MU11 :: in the Flagon's room the same page -- [27, 27, []]
+```
+
+### test_followups: failing lines
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
 
 ## Notes
