@@ -15,7 +15,7 @@
 
 **Found on the way, for others:** the crag's three outlaws do not bring down a man who stands still (GT6; CREATURES, WEAPONS). Who runs from him runs by seconds of play, however many hours pass (PEOPLE). An outlaw carries four "Bandit Loot" (INTERFACE). RG3, RG3b of test_life_regard, NA1 of news_asked_for and WK01 of n_week are red the old way too.
 
-**Next:** 1. the last round's answers; what is the game's to its lane. 2. The trade window and the short talk menu by mouse at the smallest window: `test_trade_and_talk_small` is written in the worktree of `cloud-t-said-once`, not run, not pushed. 3. The lead's rule for errands (after the first evening or two days): a test, when MQ has changed it. 4. The neighbours of the E key. 5. `test_title_as_seen` is written on `cloud-t-as-seen`, not run, not pushed.
+**Next:** 1. the last round's answers; what is the game's to its lane. 2. The trade window and the short talk menu by mouse at the smallest window: `test_trade_and_talk_small` is written in the worktree of `cloud-t-said-once`, pushed as `claude/cloud-t-small-mouse`, not run. 3. The lead's rule for errands (after the first evening or two days): a test, when MQ has changed it. 4. The neighbours of the E key. 5. `test_title_as_seen` is written on `cloud-t-as-seen`, pushed, not run.
 
 ## HANDOFF 31 December, 23:50 UTC
 | Work | Branch, full sha | State |
