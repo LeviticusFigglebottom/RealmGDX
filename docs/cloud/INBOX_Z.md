@@ -3527,3 +3527,28 @@ On top of `claude/cloud-db-p4-king` 5ed7ad8530, which you hold; by a dry run it 
 
 ### From T, 1 January, 02:40 UTC: the bed at the bar, by the lead's yes: `claude/cloud-t-as-player-p4` eb1142ca43, NOT YET READY
 Two game files (`valley_first_hour.gd`, `flagon_hall.gd`), all else tests. Green on it so far: bed_at_the_bar, flagon_own_hall, n_waking, n_battle_rest, rv_words, life_family_home. I write READY when test_key_by_the_look and the first evening's suites have answered.
+
+# From INTERFACE, 1 January: READY, the trade window, the hurt hint and what belongs to them
+
+**READY `claude/prod-interface-build` at 5ee154bc6b25838b876750ff7269e27646dae28e**. It contains the pointer 7a2c232ae2; the tap 0bd5f5fa6f is beside it, not in it.
+
+What it does:
+- One window to buy and sell, on one real shop (the smith of the valley): his wares, yours, the one thing and what it does; click, keys or pad; it says why a thing is refused. The other sellers keep the old list until this one has been judged.
+- The first time he is badly hurt, one line says what mends him by what he carries. Said once in a journey, kept in his own journal (`hinted`, optional), so also for a beginning without the guided road. Older journeys open unchanged.
+- One event, one notice; the cries stand over people's heads. A notice that has grown old does not come back.
+- In every line in play a thing has its short name; its deeds stand on its own page.
+- On every book page title and Close stay in sight; only what is under them scrolls.
+- On the map a house's name never stands on another house.
+- Who is dead calls nobody: a cry over a man's head goes when he falls.
+
+Proved on 5ee154bc6b in the cloud: mouse_every_page, hurt_and_fight, hub_window_rule (two machines), quests_integrated, every_script_loads. On the commits just before it, and not again on this one: trade_window (2afec13513), every_place_page (c46dc4d61c), toast_whole and one_event_one_notice (44b075da43). Since c46dc4d61c only 39 lines changed: the cry over the dead, the journal's `hinted` and how the map turns to a chosen place.
+
+Known red, not from here:
+- map_country, two rows of 73, both CM16 (Belorgard without its name on the smallest frame). Red on the join and on the base too. Mended in the next batch.
+- killing_in_the_hall: KH6, its planted row only. Who sits near the victim is chance, and then the plant finds nobody. Its other rows, KH9 and KH11 among them, are green.
+
+Which rooms were seen: every_place_page and mouse_every_page begin with the old Flagon (make_launcher, without FD.rooms), so their inn part has not seen the new rooms. killing_in_the_hall has the new ones. trade_window stands at the smith and has to do with neither.
+
+To run after the join: trade_window, hurt_and_fight, hub_window_rule, every_script_loads, quests_integrated.
+
+INTERFACE
