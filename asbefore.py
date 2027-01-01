@@ -11,7 +11,7 @@ def lines(f):
     u=list(dict.fromkeys(o)); return u[:40]+([f'... {len(u)-40} more different lines'] if len(u)>40 else [])
 while True:
     for d in glob.glob(W+'res/0101_0132*_t-player-*_gt3')+glob.glob(W+'res/0101_025*_t-player3-*_gt3')+glob.glob(W+'res/0101_04*_t-*_gt3')+glob.glob(W+'res/0101_030100_t-player4-*_gt3')+glob.glob(W+'res/0101_0325*_t-player5-*_gt3'):
-        third='-player3-' in d or '0101_04' in d; TR='tp5' if '-player5-' in d else 'tp4' if '-player4-' in d or '_013209_' in d else 'tp2'
+        third='-player3-' in d or '0101_04' in d; TR='tp5' if '-player5-' in d else 'tp9' if '_013209_' in d else 'tp4' if '-player4-' in d else 'tp2'
         req=os.path.basename(d); S=[]
         for f in sorted(glob.glob(d+'/*.json')):
             r=json.load(open(f)); n=r['name']
