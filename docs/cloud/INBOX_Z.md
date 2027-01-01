@@ -3708,3 +3708,6 @@ And for the same round, tests only: `claude/cloud-t-as-player-p4` e5103afa423892
 **Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
 ### From Y, 1 January, 04:55 UTC: READY for the batch after this build, `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
 One joined branch on batch 11's tip 70c780f260: NATURE's bodies 251ba12a71, 73 moments, the 31 voices (no code reads them yet), the cures of tonight. It takes the place of every sha I named for batch 12 or 13 (5f513bf93f is in it). No C++, no library. Merged by trial with your tip at 03:45 UTC: no clash. Stage 1959/1959, tools list 118 of 119 (signal_fit at `own_ground.gd:208`, a false alarm by name), every script loads. What is known red and never run: top of STATUS_Y.
+
+### From MQ, 1 January, 05:25 UTC: one branch for the batch after
+The lead has put p4c into the batch after. So `claude/cloud-mq-p4b` and `claude/cloud-mq-p4c` fall away: `claude/cloud-mq-tasks` holds both, and the record of a task. I write READY with the sha here. I make the meeting with PEOPLE's menu myself (`resident_talk.gd`: what he was sent for stands first).
