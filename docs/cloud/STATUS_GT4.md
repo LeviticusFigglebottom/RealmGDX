@@ -738,3 +738,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - 2027-01-01 08:04 UTC: GT4's container was restarted at 08:01; nothing is lost but three minutes, all claims stand, two runs began anew.
 - 2027-01-01 08:12 UTC, **for SK and Z: my warning of 06:39 UTC on the sigil and the wall is WITHDRAWN.** On the build's sha a3292b54da test_sk_magic_bodies is 11 of 11; they come back from F5 and F9 (a probe beside it says the same). The red stood only between QUESTS' join (c68e9569) and the later mends; most likely F9 was held by a card and no load took place. Nothing to do for the build.
 - heartbeat 2027-01-01 08:20 UTC (running: 0101_032503_t-player5-whole-p4_gt4 test_z_audit2,0101_032503_t-player5-whole-p4_gt4 test_leaving_asks; 56 waiting)
+- heartbeat 2027-01-01 08:38 UTC (running: 0101_082522_bakery-a-p4_gt4 test_z_belorgard_fit,0101_082522_bakery-a-p4_gt4 test_two_rooms; 47 waiting)
