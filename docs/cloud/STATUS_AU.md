@@ -8,7 +8,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | Part | Branch, commit | State |
 | --- | --- | --- |
 | **For the one next build:** the rider's own footsteps on wooden boards, cured | `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559 | on `cloud-z-p4` eba0ed5446, two files. world_audio_bridge 90 of 90 on the other branch with the same two files; the gate (`au-rider-p4`) has it |
-| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` da0f2322fe8ea69878a7e1e99400e031aa0e2645 | on `cloud-z-p4` a171c94e63. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
+| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` 208947f340b84f8c7c2673e5c8cc577e772c2cd5 | on `cloud-z-p4` a171c94e63. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
 | Calls for Y's great places | `claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9 | one commit, **not run in the engine**; waits until Y's branch and the one above meet |
 | The dead man catches fire | `claude/cloud-au-calls-kindles` 09d377a808 | CREATURES takes it |
 
