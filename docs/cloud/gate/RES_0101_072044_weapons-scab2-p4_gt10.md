@@ -1,6 +1,6 @@
 # Result 0101_072044_weapons-scab2-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 3 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 suites green, 4 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the commit asked, not run.
 
@@ -14,6 +14,7 @@ probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
 | test_gear_on_back [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 60 | 3.6 | 0 |
 | test_arms_worn [--fixed-fps 60] | 277c4c8e | pass | 40 | 3.3 | 0 |
 | test_ride_pose | 277c4c8e | pass | 44 | 3.5 | 0 |
+| test_at_ease [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 210 | 3.6 | 0 |
 | test_list_guard | 277c4c8e | **NOT RUN** | 0 |  | 0 |
 | probe_scabbard [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 70 | 3.6 | 0 |
 
@@ -50,6 +51,15 @@ BOARD AIR: 96 checks, 6 failed, 8 open and known
   [FAIL] GB6 :: longsword_plate_cloak, gallop, stow_back bastard_longsword: 34.5 cm under his skin (tick 150)
   [FAIL] GB6 :: bow_short, run, stow_back recurve_bow: 10.9 cm under his skin (tick 40)
 GEAR ON BACK: 148 checks, 19 failed
+```
+
+**test_at_ease [--fixed-fps 60]** @ 277c4c8e (rc=1, 210 s)
+```
+  [FAIL] small: sit stow_hip is off the ground -- -2.1 cm
+  [FAIL] tall: ride arms_hip touches him -- off him 5.8 cm (arming_sword heater_shield), into him 0.0 cm (war_hammer ; torso, -25 cm under the seat's middle)
+  [FAIL] robe: run stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 6.0 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sprint stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 5.9 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sit stow_hip is off the ground -- -2.1 cm
 ```
 
 **test_list_guard** @ 277c4c8e (rc=-2, 0 s)
