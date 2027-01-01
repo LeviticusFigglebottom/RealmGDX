@@ -1,6 +1,6 @@
 # Result 0101_030100_t-player4-sorted-p4_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ b4500646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 03:02 UTC: test_n_family_e2e, test_news_asked_for, test_life_regard, test_w_travel_live.** What is not named here is free.
 test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8: 0101_032502 and 0101_032501). What is left here runs on 7250ded8 too; the game is the same.
@@ -9,7 +9,22 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_n_family_e2e | b4500646 | **FAIL** rc=10 | 449 | 6.6 | 0 |
 | test_news_asked_for [--fixed-fps 60] | b4500646 | **FAIL** rc=1 | 118 | 4.9 | 0 |
+
+**test_n_family_e2e** @ b4500646 (rc=10, 449 s)
+```
+  [FAIL] DEATH :: standing in the bandit camp the player falls
+  [FAIL] DEATH :: the heir takes up the road (generation 2) -- Maren Tanner
+  [FAIL] DEATH :: the parent is in the lineage, dead
+  [FAIL] DEATH :: the purse passes on less the tax -- tax=-1 purse 90 -> 90
+  [FAIL] DEATH :: the heir stands at home on their feet
+  [FAIL] DEATH :: a notice remembers the parent
+  [FAIL] DEATH :: the last card names parent and heir
+  [FAIL] DEATH :: a resident remarks on the parent -- Marta Quillfeather: "Not bad at all."
+  [FAIL] SAVE :: the family's records come back the same
+  [FAIL] SAVE :: the heir, the lineage, the children and the pet
+```
 
 **test_news_asked_for [--fixed-fps 60]** @ b4500646 (rc=1, 118 s)
 ```
