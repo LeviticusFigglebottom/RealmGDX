@@ -1,4 +1,4 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 1 to come, 08:25 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 1 to come, 08:28 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -72,13 +72,17 @@ SUMMARY 0/0
 SUMMARY 0/0
 ```
 
+**In short: the one red, test_sk_teachers_live TL2 and TL6, is the test's. A player reaches Marta's lesson; it does not hold the build.**
+
 **GT8 has all seven.**
 
 **test_sk_teachers_live on a5ad306e: 9 of 11, the same two rows as on a3292b54** (TL2 and TL6, Marta's charm alone: met, her talk open, no row for the lesson). **What her talk offers, press by press** (probe_marta_lesson, a copy of the suite that prints the rows; whole above):
 1. She opens with the slate: pay, later, refuse, how, goodbye. "Later" is taken, and the scene ends as it should: "It's waited since the snow ...", with `scene:keep:past`, `scene:keep:wilkin_asked` and goodbye.
 2. Asked again a minute later she gives the usual page: the two kept matters, the room, `menu:questions`, goodbye. So both rules work.
 3. Behind `menu:questions` stand four rows, `errand:ask`, `menu:group:goods`, `topic:town`, `stories:ask`, and then **`menu:more` "I'd like to ask something else."** No `menu:group:lessons` on this page.
-The test presses `menu:questions` and then the group of the lessons, never `menu:more`; she has more to say than the others, so hers slip to the next page. Whether the lesson stands behind `menu:more` the next probe shows (probe_marta_more). If it does, a player reaches it with one press more, and the test wants that press.
+The test presses `menu:questions` and then the group of the lessons, never `menu:more`; she has more to say than the others, so hers slip to the next page. 
 
-talk_menu, talk_scenes, talk_stakes, hamlet_book and every_script_loads are green on a5ad306e.
+**Proved by the second probe (probe_marta_more, one press more): behind `menu:more` the first row is `teach:charm`, "You put everybody at ease. How is it done?"** The cure for the test, in `_ask`: between `menu:questions` and the group of the lessons press `menu:more` as long as the page has neither `teach:<skill>` nor `menu:group:lessons`. With her it stands as a row of its own, without the group.
+
+talk_menu, talk_scenes, talk_stakes, talk_stays, hamlet_book and every_script_loads are green on a5ad306e.
 
