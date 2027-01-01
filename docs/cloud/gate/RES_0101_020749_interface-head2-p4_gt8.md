@@ -1,4 +1,4 @@
-# Result 0101_020749_interface-head2-p4_gt8 (part, 2 to come, 02:57 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (FINAL, 02:59 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,10 +8,12 @@
 | test_hub_window_rule | PASS | 0 | 44 | 0 | 0 |
 | test_loot_by_hand | PASS | 0 | 124 | 0 | 0 |
 | test_pages_after_load | **FAIL** | 1 | 218 | 0 | 1 |
+| test_pages_after_load_again | PASS | 0 | 206 | 0 | 1 |
 | test_press_every_button | **FAIL** | 1 | 367 | 0 | 1 |
 | test_release_dev_gate | PASS | 0 | 167 | 0 | 0 |
+| test_ten_screens_host | PASS | 0 | 62 | 0 | 0 |
 
-All 1 rows whole: `RES_0101_020749_interface-head2-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+All 2 rows whole: `RES_0101_020749_interface-head2-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **test_every_script_loads** (rc=0, 131 s)
 ```
@@ -48,6 +50,10 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+**test_pages_after_load_again** (rc=0, 206 s)
+```
+```
+
 **test_press_every_button** (rc=1, 367 s)
 ```
 FAIL PB3 593 buttons pressed in 52 windows without an engine error  [1 faults at presses, 0 on opening; []]
@@ -66,6 +72,12 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 **test_release_dev_gate** (rc=0, 167 s)
 ```
 SLICE_WS1_DEV_GATE_SUMMARY: passed=12 failed=0 total=12
+```
+
+**test_ten_screens_host** (rc=0, 62 s)
+```
+TEN SCREENS & HUD SUITE: PASS (20/20 passed, failed=0, 17044 ms)
+1 rows
 ```
 
 **Taken by GT8, 02:34 UTC: test_loot_by_hand, test_hub_window_rule, test_ten_screens_host, test_extra_screens, test_press_every_button, test_pages_after_load, test_release_dev_gate, test_every_script_loads.** What is not named here is free.
