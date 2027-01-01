@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
+**Taken from GT5's end at 06:49 UTC by the lead's word (06:48), GT5 having nine suites of this commit: test_errand_met test_dead_teachers test_kin_greets test_talk_face_valley. GT5: please go on from your front and leave these, unless one already runs with you.**
+
 ## Red
 none
 
