@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_n_fights_e2e_part_careful, test_n_fights_e2e_part_crag, test_walk_round_live, test_hand_bars, test_every_script_loads
+
+## Notes
+- test_n_fights_e2e goes in its parts crag and careful (the lead: nothing longer than 30 minutes whole); the part fall is mostly the search for toll-takers, which often finds none.
