@@ -1,6 +1,6 @@
-# Result 0101_010500_t-chance-a-p4_gt9 (part, 5 to come, by GT9)
+# Result 0101_010500_t-chance-a-p4_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-chance-p4 @ 1da52b0d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 05:26 UTC: test_every_script_loads, test_hamlet_play, test_key_as_told, test_key_as_told_country, test_key_by_the_look, test_rig, test_sit_by_key, test_z_e_rule.** What is not named here is free.
 
@@ -11,9 +11,15 @@
 | test_every_script_loads | 1da52b0d | pass | 132 | 3.6 | 0 |
 | test_hamlet_play | 1da52b0d | pass | 1236 | 6.4 | 0 |
 | test_key_as_told | 1da52b0d | **FAIL** rc=1 | 391 | 5.1 | 0 |
+| test_key_as_told_country | 1da52b0d | **FAIL** rc=1 | 261 | 5.6 | 0 |
 | test_rig [--fixed-fps 60] | 1da52b0d | pass | 54 | 3.6 | 0 |
 
 **test_key_as_told** @ 1da52b0d (rc=1, 391 s)
 ```
   [FAIL] [KT5] the old uses: where the HUD is empty E changes nothing (110 such spots)  [1 bad: 3.5 m from the bar: 1040760 min, 113 copper, 1 nights, window false, talk false, mounted false, below false -> 1040760 min, 113 copper, 1 nights, window true, talk false, mounted false, below false]
+```
+
+**test_key_as_told_country** @ 1da52b0d (rc=1, 261 s)
+```
+  [FAIL] [KC2] where the HUD is empty E changes nothing (80 such spots)  [1 bad: 4.6 m from bed: 1039140 min, 120 copper, 0 nights, window false, talk false, mounted false, below false -> 1039140 min, 120 copper, 0 nights, window true, talk true, mounted false, below false]
 ```
