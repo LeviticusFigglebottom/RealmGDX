@@ -1,11 +1,23 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 3 to come, 09:47 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 2 to come, 09:48 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_lord_sees, test_howe_rumour, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_sees, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
 
 **test_site_ways_out:** after the SCRIPT ERROR at test_site_ways_out.gd:92 (a Nil where a Dictionary is wanted) nothing more came for four minutes; GT3 stopped it, its exit code is GT3's. WY1 and WY2 stood by then.
+
+**test_boss_signs: red (exit 1).** Every failing line, whole:
+```
+CHECK FAIL BS1 three words or fewer for every stroke [["last_procession (hall)", "past_the_bier", 0, "Out of its way!", 1.18125, true, "Out of its way!"], ["last_procession (hall)", "past_the_bier", 1, "Out of its way!", 1.125, true, "Out of its way!"], ["last_procession (hall)", "along_the_floor", 2, "Out of its way!", 1.06875, true, "Out of its way!"], ["house_founder", "toll", 0, "On the fifth toll!", 2.4, false, "On the fifth toll!"], ["house_founder", "toll", 1, "On the fifth toll!", 2.4, false, "On the fifth toll!"]]
+TEST boss_signs FAIL (15 checks, 1 failed)
+```
+
+**test_db_lord_sheets: red (exit 1).** Every failing line, whole:
+```
+[FAIL] GP1 planted: a blow on her cloth is a blow like any, and LG3 is red
+SUMMARY: 6 PASS, 1 FAIL
+```
 
 **test_db_lord_why: red (exit 1).** Every failing line, whole:
 ```
@@ -34,7 +46,7 @@ SUMMARY: 1 PASS, 1 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-8 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
+9 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -46,6 +58,7 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
 | test_db_lord_why | **red** | 123 | 4.1 | 1 |
 | test_every_script_loads | PASS | 125 | 3.5 | 2 |
 | test_first_looks | **red** | 39 | 3.5 | 2 |
+| test_howe_rumour | PASS | 34 | 3.5 | 1 |
 | test_mouth_walks | **red** | 618 | 3.7 | 1 |
 | test_old_barrow | PASS | 124 | 4.1 | 1 |
 | test_second_mouth_walked | PASS | 321 | 5.9 | 1 |
