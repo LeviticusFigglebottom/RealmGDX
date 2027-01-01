@@ -5,6 +5,7 @@ extends SceneTree
 ##   RL3  the work place offers its one thing to do while the head of the house is in; it takes its minutes of the day, and once a day is enough
 ##   RL4  at the door they know him by it from then on; saved and loaded, they still do
 ##   RL5  the house next door has other things; planted: one thing for everybody is seen
+##   RL7  the head of the house stands by the work while the day has them in, and is spoken to; planted: an empty house is seen; at night nobody stands
 ##   RL6  out of the street nothing is left standing
 ##   godot --headless --path game --script res://tests/townlife/test_house_recipe_live.gd [-- preset=old_empire] [seed=1]
 
@@ -105,6 +106,29 @@ func _home(drive: RefCounted, hv: HomeVisits, h: Dictionary) -> void:
 	await drive.frames(20)
 	var inside: float = ((dr["door"] as Vector3) - v.player_actor.global_position).dot(dr["out_dir"])
 	_ok("RL2", went and inside > 0.3, "by the door's card he goes in", "%.2f m past the sill, card %s" % [inside, hv.last_card.get("choices", []).map(func(c: Dictionary) -> String: return c["id"])])
+	var head := String((r["keeper"] as Dictionary)["id"])
+	await drive.frames(60)
+	var folk: Dictionary = hv.things.folk().get(bid, {})
+	_ok("RL7", folk.has(head) and bool(folk[head]["head"]), "%d of the house stand in it, the head by the work" % folk.size(), folk.values().map(func(f: Dictionary) -> String: return f["name"]))
+	if folk.has(head):
+		var hp: Vector3 = folk[head]["pos"]
+		_ok("RL7", hp.distance_to(things["work"]["pos"]) < 2.0 and folk.values().all(func(f: Dictionary) -> bool: return things.values().all(func(t: Dictionary) -> bool: return (f["pos"] as Vector3).distance_to(t["pos"]) > 0.35)), "nobody stands in a thing, and the head is %.2f m from it" % hp.distance_to(things["work"]["pos"]))
+		var to_him := hp - v.player_actor.global_position
+		LJ.face(v, hp)
+		if Vector2(to_him.x, to_him.z).length() > 1.8:
+			v.player_actor.global_position = (things["work"]["pos"] as Vector3) + (things["work"]["out"] as Vector3) * 1.2 + Vector3(0.0, 0.1, 0.0)
+			LJ.face(v, hp)
+		await drive.frames(12)
+		var line0: String = drive.prompt()
+		_ok("RL7", line0.contains(String(folk[head]["name"])), "looked at, the key's line names them", line0)
+		await drive.press(&"interact")
+		await drive.frames(4)
+		_ok("RL7", drive.card_ids().has("lend_a_hand"), "spoken to, they offer the work", drive.card_ids())
+		await drive.click("leave")
+	HomeThings.planted_empty = true
+	await drive.frames(60)
+	_ok("RL7", not hv.things.folk().has(bid), "PLANTED: a house with nobody in it is seen")
+	HomeThings.planted_empty = false
 	for slot: String in ["odd", "kin", "work"]:
 		if not things.has(slot):
 			continue
@@ -145,6 +169,13 @@ func _home(drive: RefCounted, hv: HomeVisits, h: Dictionary) -> void:
 	await _knock(drive, dr, h, hv)
 	_ok("RL4", String(hv.last_card.get("body", "")) == again, "the record read back from the save's own form, they do")
 	await drive.click("leave")
+	for _n in 40:
+		if HomeVisits.is_night(TownLife.hour_of(v)):
+			break
+		ValleyOrientation.pass_minutes(v, 30)
+		await drive.frames(4)
+	await drive.frames(60)
+	_ok("RL7", not hv.things.folk().has(bid), "at %.1f nobody stands in it: they are asleep" % TownLife.hour_of(v))
 	var beside: Array = (h["rec"]["buildings"] as Array).filter(func(o: Dictionary) -> bool: return o.has(HouseRecipe.ODD) and o["id"] != b["id"] and (o["pos"] as Vector2).distance_to(b["pos"]) < HouseRecipe.NEAR_M)
 	_ok("RL5", beside.all(func(o: Dictionary) -> bool: return o[HouseRecipe.ODD] != b[HouseRecipe.ODD]), "%d next door, none with the same odd thing" % beside.size(), beside.map(func(o: Dictionary) -> String: return o[HouseRecipe.ODD]))
 	var away: Vector3 = (dr["door"] as Vector3) + (dr["out_dir"] as Vector3) * 45.0

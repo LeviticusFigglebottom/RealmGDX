@@ -904,7 +904,8 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 	if meta.has("spots"):
 		# Prefab space: where a household's own things stand (HomeSpots), and the way each looks.
 		out2["spots"] = (meta["spots"] as Array).map(func(s: Array) -> Dictionary:
-			return {"slot": String(s[0]), "pos": Vector3(float(s[1]), float(s[2]), float(s[3])) * S + off2, "way": Vector3(float(s[4]), 0.0, float(s[5]))})
+			return {"slot": String(s[0]), "pos": Vector3(float(s[1]), float(s[2]), float(s[3])) * S + off2, "way": Vector3(float(s[4]), 0.0, float(s[5])),
+				"by": Vector3(float(s[6]) + 0.5, float(s[2]), float(s[7]) + 0.5) * S + off2 if int(s[6]) >= 0 else Vector3.INF})
 	if meta.has("room"):
 		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
 		var rm: Array = meta["room"]

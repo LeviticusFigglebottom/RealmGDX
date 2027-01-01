@@ -117,7 +117,7 @@ func _country(j: String) -> RegionDesign:
 		for z: Dictionary in TownModel.plan_town(d.seed_val, town):
 			var want := HouseRecipe.trade_of_kind(String(z["kind"]))
 			for b2: Dictionary in homes(rec):
-				if String(b2["id"]) == String(z["building_id"]) and want != "":
+				if String(b2["id"]) == String(z["building_id"]) and want != "" and not String(b2["type"]) in (TownCatalog.kind(String(z["kind"]))["types"] as Array):      # (a house built for the kind is its own first)
 					took += 1
 					if String(b2[HouseTrades.KEY]) == want:
 						took_own += 1

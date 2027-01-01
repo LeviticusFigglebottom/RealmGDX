@@ -576,6 +576,7 @@ static func _read_sources() -> String:
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
 		_collect(data.path_join(sub), ".json", files)
+	files.append(data.path_join(preload("res://themes/theme_data.gd").resolve_rel(HouseFill.TABLE)))      # what stands in the peoples' houses is grown from it
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)

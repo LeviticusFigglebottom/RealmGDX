@@ -186,7 +186,10 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 	for sp: Dictionary in loc.get("spots", []):
 		var sp2 := pos + SettlementPlanner.in_world(b, Vector2((sp["pos"] as Vector3).x, (sp["pos"] as Vector3).z))
 		var sw := SettlementPlanner.in_world(b, Vector2((sp["way"] as Vector3).x, (sp["way"] as Vector3).z))
-		spots.append({"slot": String(sp["slot"]), "pos": Vector3(sp2.x, gy + (sp["pos"] as Vector3).y, sp2.y), "yaw": atan2(sw.x, sw.y)})
+		var by: Vector3 = sp.get("by", Vector3.INF)
+		var by2 := pos + SettlementPlanner.in_world(b, Vector2(by.x, by.z)) if by.is_finite() else Vector2.ZERO
+		spots.append({"slot": String(sp["slot"]), "pos": Vector3(sp2.x, gy + (sp["pos"] as Vector3).y, sp2.y), "yaw": atan2(sw.x, sw.y),
+			"by": Vector3(by2.x, gy + by.y, by2.y) if by.is_finite() else Vector3.INF})
 	# (the step before the door is the ground at the foot of the house's own steps, not the mud under its deck nor a stair)
 	var prof: PackedFloat32Array = loc.get("profile", PackedFloat32Array())
 	var o_m := maxf(float(c.get("out_step_m", 1.15)), prof.size() * PROF_M + 0.4 if not prof.is_empty() else 0.0)

@@ -27,6 +27,7 @@ const KEEPER_DRAW_M := 45.0
 const ID_TOWN := "home_town:"      # a house of the country, by its building id
 const ID_ROUND := "home_round:"
 const ID_TOWN_OUT := "home_town_out:"
+const ID_FOLK := "home_folk:"       # one of a home's people under their own roof, by building id and resident id
 const ID_THING := "home_thing:"     # one of a home's own things (HomeThings), by building id and slot
 const NEAR_M := 16.0           # houses whose middle is this near are asked for their door
 const PART := "homes"
@@ -319,6 +320,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
+	if id.begins_with(ID_FOLK):
+		return HomeThings.word("prompt_folk", {"who": String(((things.folk().get(_folk_of(id)[0], {}) as Dictionary).get(_folk_of(id)[1], {}) as Dictionary).get("name", ""))})
 	if id.begins_with(ID_THING):
 		var of := _thing_of(id)
 		return HomeThings.word("prompt", {"thing": String((things.things_of(of[0]).get(of[1], {}) as Dictionary).get("name", ""))})
@@ -342,6 +345,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		step(lv, id.trim_prefix(ID_OUT), false)
 	elif id.begins_with(ID_TOWN):
 		knock_town(lv, id.trim_prefix(ID_TOWN))
+	elif id.begins_with(ID_FOLK):
+		speak_to(lv, _folk_of(id)[0], _folk_of(id)[1])
 	elif id.begins_with(ID_THING):
 		look_thing(lv, _thing_of(id)[0], _thing_of(id)[1])
 	elif id.begins_with(ID_ROUND):
@@ -546,6 +551,9 @@ func town_house(lv: Node, bid: String) -> Dictionary:
 
 func _town_candidates(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
+	for w: Dictionary in things.folk_near(pos):
+		var wp: Vector3 = w["at"]
+		out.append({"id": "%s%s:%s" % [ID_FOLK, w["bid"], w["id"]], "pos": Vector3(wp.x, pos.y, wp.z), "reach": KEEPER_REACH_M, "fixed": true, "person": true})
 	for t: Dictionary in things.near(pos):
 		var tp: Vector3 = t["at"]
 		out.append({"id": "%s%s:%s" % [ID_THING, t["bid"], t["slot"]], "pos": Vector3(tp.x, pos.y, tp.z), "reach": HomeThings.REACH_M, "fixed": true,
@@ -674,6 +682,26 @@ static func _thing_of(id: String) -> PackedStringArray:
 	return id.trim_prefix(ID_THING).split(":")
 
 
+static func _folk_of(id: String) -> PackedStringArray:
+	return id.trim_prefix(ID_FOLK).split(":", true, 1)
+
+
+## Spoken to at home: the head of the house has the work and what it offers, the others a word of their own.
+func speak_to(lv: Node, bid: String, who: String) -> String:
+	_lv = lv
+	var r := things.recipe_of(bid)
+	var p: Dictionary = (things.folk().get(bid, {}) as Dictionary).get(who, {})
+	if p.is_empty():
+		return ""
+	var slot := String((r.get("act", {}) as Dictionary).get("slot", ""))
+	if bool(p["head"]) and not things.act_at(bid, slot).is_empty():
+		return look_thing(lv, bid, slot)
+	var says: Array = HouseRecipe.table()["says"]
+	last_text = TownModel.fill(String(says[posmod(who.hash() + TownLife.today(lv), says.size())]), {"who": String(p["name"]), "keeper": String(_thing_vars(r, {})["keeper"])})
+	_say(lv, last_text)
+	return last_text
+
+
 static func _thing_vars(r: Dictionary, v: Dictionary) -> Dictionary:
 	var name := String((r.get("keeper", {}) as Dictionary).get("name", v.get("owner", ""))).replace("~", "").replace("  ", " ")
 	return v.merged({"keeper": name}, true)
@@ -681,15 +709,8 @@ static func _thing_vars(r: Dictionary, v: Dictionary) -> Dictionary:
 
 ## Whether the head of the house is in and up, by their own day.
 func _keeper_in(lv: Node, h: Dictionary, r: Dictionary) -> bool:
-	var who := String((r.get("keeper", {}) as Dictionary).get("id", ""))
-	var bid := String((h["b"] as Dictionary)["id"])
-	var hour := int(TownLife.hour_of(lv))
-	if who == "" or is_night(hour):
-		return false
-	for p: Dictionary in TownCity.household_today(lv, h["rec"], bid, _cast(lv, h)).get("residents", []):
-		if String(p["id"]) == who:
-			return SettlementDoors.place_at(p, hour)[1] == bid
-	return false
+	var k: Dictionary = r.get("keeper", {})
+	return not k.is_empty() and HomeThings.is_in(lv, h["rec"], _cast(lv, h), String((h["b"] as Dictionary)["id"]), k)
 
 
 ## What the thing says; where the home has its one thing to do, a card that offers it.
@@ -777,6 +798,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	_keep(lv, pc.global_position)
 	things.sync(lv, pc.global_position, _with_things(lv, pc.global_position))
+	things.sync_folk(lv, pc.global_position)
 	var site := inside_of(lv, pc.global_position)
 	if site == "" or home_state(lv, site) != "asleep":
 		return

@@ -2,7 +2,8 @@ extends "res://world/grammar/own_room.gd"
 ## Cloud CT (docs/cloud/ct/RECIPE.md): where in a grown home there is room for what its people live by. The houses of a town are a few dozen
 ## shared prefabs, so what makes one home unlike the next cannot be grown into it: the prefab only says where things may stand, and
 ## HomeThings (townlife) sets them there, house by house (HouseRecipe).
-##   meta["spots"]: [[slot "work" | "odd" | "kin", x, y, z, way x, way z]], the middle of each spot's floor and the way its front looks.
+##   meta["spots"]: [[slot "work" | "odd" | "kin", x, y, z, way x, way z, by x, by z]], the middle of each spot's floor, the way its front
+##                  looks, and where one of the house stands beside it, out of the way of who comes to look (-1: there is no such place).
 ## A spot lies under the roof on level floor, its back to a wall, off the way in, off every place something else is used from; and whoever could
 ## walk anywhere in the room before still can. Runs on the craft worker on this house's own volume, writes nothing into it. No dice.
 
@@ -11,6 +12,7 @@ const SLOTS := {"work": Vector2i(20, 10), "odd": Vector2i(12, 8), "kin": Vector2
 const ORDER: Array[String] = ["work", "odd", "kin"]
 const BODY := 6                    # a body's half width and a hair
 const FRONT := 10                  # so far out from a spot somebody can stand
+const ASIDE := 13                   # a shoulder and a hand between two who stand
 const LOST := 24                   # places a spot may cost beside those it stands on itself: a corner behind it
 const CLEAR := 48                  # three metres: the open floor a room keeps, or as much as it had
 const MOST := 14                   # spots tried for a slot
@@ -49,8 +51,32 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 		var mid := r.get_center()
 		taken.append(Rect2i(mid + way * (r.size.x + r.size.y) / 4 - Vector2i(BODY, BODY), Vector2i(2 * BODY + 1, 2 * BODY + 1)))      # and nothing before its front
 		out.append([slot, mid.x, level[mid.x + sz.x * mid.y], mid.y, way.x, way.y])
+	var by: Array[Vector2i] = []
+	for row2: Array in out:
+		var b := _beside(Vector2i(int(row2[1]), int(row2[3])), Vector2i(int(row2[4]), int(row2[5])), SLOTS[String(row2[0])], by)
+		by.append(b)
+		row2.append_array([b.x, b.y])
 	if not out.is_empty():
 		meta["spots"] = out
+
+
+## The reached place nearest to the thing at `mid` that leaves the floor before it free, and the places of the others.
+func _beside(mid: Vector2i, way: Vector2i, size: Vector2i, others: Array[Vector2i]) -> Vector2i:
+	var before := mid + way * (size.y / 2 + 12)
+	var best := Vector2i(-1, -1)
+	var least := INF
+	for z in range(maxi(mid.y - 30, 0), mini(mid.y + 31, sz.z)):
+		for x in range(maxi(mid.x - 30, 0), mini(mid.x + 31, sz.x)):
+			var p := Vector2i(x, z)
+			if stand[x + sz.x * z] == 0 or level[x + sz.x * z] != fy or roofed[x + sz.x * z] == 0 or Vector2(p - before).length() < ASIDE:
+				continue
+			if others.any(func(o: Vector2i) -> bool: return Vector2(p - o).length() < ASIDE) or _deep(p).y < 20 and _deep(p).x < 20:
+				continue
+			var far := Vector2(p - mid).length()
+			if far < least:
+				least = far
+				best = p
+	return best
 
 
 ## [its floor, the way it looks], [] where the house has no room for it. What is left of the reached floor is in `stand` afterwards.

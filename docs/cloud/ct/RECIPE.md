@@ -28,6 +28,10 @@ A home has up to three things, each on a spot of its own:
 **Who is at home when:** who works at home is at home. Carter, porter, ploughman, boatman and trapper are out at the hours the table gives (`away`), at the houses their trade goes to (`at`: warehouse, granary, market hall ...) or about the middle of the
 place, and in at the end of it. It is written into the day of `SettlementPeople.cast`, so the street, the door and the card agree.
 
+**They stand in their own house.** Until now whoever was at home was drawn nowhere. From 16 m before the door the head of the house stands by the work, and up to two others by the odd thing and the family's: the same faces as in the street
+(`SettlementCrowd.look_of`), only while their own day has them in and awake (`whereabouts`). Spoken to, the head offers the work, the others have a word of their own. They stand on places the grown house names beside each thing (`HomeSpots`), never in the
+way of who comes to look.
+
 **A business in an ordinary home** (TWENTY rows 17 and 18): `TownModel` first takes the home of who does that trade already: the seamstress' house becomes the tailor's. Where the place has no such home it takes the one it always took, and the room
 is that trade's all the same (`kinds`). A business keeps its own card and its own things to do.
 

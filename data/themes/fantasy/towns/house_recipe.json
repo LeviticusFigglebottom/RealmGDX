@@ -6,8 +6,17 @@
   "prompt": "[@interact] Look at the {thing}",
   "not_now": "{keeper} is out. Somebody in the back calls that you may look, and that they have counted everything.",
   "leave": "Leave it",
-  "done_today": "Once a day is enough"
+  "done_today": "Once a day is enough",
+  "prompt_folk": "[@interact] Speak to {who}"
  },
+ "says": [
+  "\"Ask {keeper}. I only live here.\"",
+  "\"Sit, if you find something that is not in use. I never have.\"",
+  "\"You are letting the warmth out. No, stay, it is out now.\"",
+  "\"{keeper} will show you. {keeper} shows everybody.\"",
+  "{who} looks at your boots, and then at the floor, and says nothing, very clearly.",
+  "\"Mind the thing by the wall. Everybody asks, and nobody here agrees on the answer.\""
+ ],
  "crafts": {
   "carter": {
    "model": "hw_carter",
