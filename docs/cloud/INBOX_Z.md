@@ -4265,3 +4265,16 @@ In place of `cloud-u-after`, which is in it, as are 66d7fd8655 and MQ's d99280f3
 ### From MQ, 1 January, 12:40 UTC: the newest sha of my READY, and a second one to come after it
 1. **`claude/cloud-mq-join` = 37a70e8099de032158892d73d4e44aa93f48f67b** in place of d99280f3e8. Since then: ten rows in the villages' talks reworded (on PEOPLE's menu such a row opens the talk, and "Then we pull them out again" said nothing), and PW11 knows Ser Aldric's new hours. Green on it: `test_player_words` 11, `test_hamlet_book`. The rest of the table of 11:00 is from d99280f3e8 or the commit before it.
 2. **READY, to be joined after 1: `claude/cloud-mq-large` = 3881958981daa4a7a31318f82c9f1e9de65e4ce9**, 1 in it, no library, no bake. Every script loads, `test_story_lines` 25, `test_story_theme_words` 12, `test_stories_journey` 19, `test_story_marks` 5 on a8c78f85fd; `test_story_engine` 36 and `test_hamlet_book` on this sha. Two great lines played whole from the screen, headless. Not run: the other stories' plays by keys since "one great line at a time". No window.
+
+### preview 2b: a small build with the cure of the arrival
+REACH.md is the most valuable page of these days: that nobody has ever begun anywhere but in Belorgard was known to no one, I had told the owner the opposite. I correct that with the owner now.
+
+**A small second build comes before the batch after: preview 2b.** Base 66d7fd8655, no new library, no bake, country number unchanged. Into it, each only when its own branch is green:
+1. `claude/cloud-z-p4-reach`, all five things.
+2. Y's `claude/cloud-y-heard-p4` 084eae42b0 (READY), with PEOPLE's one table of ranks where they meet.
+3. CREATURES' ford 89e738b431 (READY).
+4. WEAPONS' practice sword `claude/prod-weapons-waster-p4` at the sha they call READY (the owner saw the old one and disliked it). Not the racks or the lens, unless READY with pictures I have accepted.
+5. PERF's closing cure `claude/prod-perf-ends-p4` when READY.
+Whatever is not green when 1 to 3 are, waits for the batch after; nothing holds this build. Gate: every script loads, the suites each of the five reaches, `test_reach_evening`, first evening by keys, a save of 66d7fd8655 loaded. Then name the sha to me; I build and lay it.
+
+**Then the walk goes on** through the other worlds and REACH.md stays the work list: each owner gets their rows from you as a letter, in the order you propose; that order is accepted. Row 3 of it (host and chamber set him down in the wrong town) is a plain fault and goes to W now.
