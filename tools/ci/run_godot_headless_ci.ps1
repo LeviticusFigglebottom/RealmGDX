@@ -1453,6 +1453,7 @@ $godotSuites = @(
     @{ Name = "test_onboarding_card_height"; Script = "res://ui/tests/test_onboarding_card_height.gd" },
     @{ Name = "test_martas_room"; Script = "res://tests/prod_quest/test_martas_room.gd" },
     @{ Name = "test_health_and_minute"; Script = "res://tests/saves/test_health_and_minute.gd" },
+    @{ Name = "test_one_truth"; Script = "res://tests/prod_quest/test_one_truth.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
     @{ Name = "test_wagon_and_boy"; Script = "res://tests/prod_quest/test_wagon_and_boy.gd" },
     @{ Name = "test_own_past"; Script = "res://tests/prod_quest/test_own_past.gd" },
