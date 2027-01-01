@@ -16,9 +16,18 @@
  "nodes": {
   "start": {
    "says": [
-    "Marta sent you? Good. I'd begun to think nobody would ask.",
-    "There are three. Gorm has a great axe. When he takes his time and puts his whole weight behind it, no shield will hold it: be somewhere else. Ketil is quick. Sabe sits in the tower with a bow.",
-    "Keep to the trees, not the road. If you can creep up to that wagon, do that. I want the boy back, not a war."
+    {
+     "say": "Marta sent you? Good. I'd begun to think nobody would ask.",
+     "feel": "stern"
+    },
+    {
+     "say": "There are three. Gorm has a great axe. When he takes his time and puts his whole weight behind it, no shield will hold it: be somewhere else. Ketil is quick. Sabe sits in the tower with a bow.",
+     "feel": "stern"
+    },
+    {
+     "say": "Keep to the trees, not the road. If you can creep up to that wagon, do that. I want the boy back, not a war.",
+     "feel": "stern"
+    }
    ],
    "again": [
     "Still here? Ask."
@@ -50,7 +59,10 @@
      "id": "dead",
      "say": "And if he is dead?",
      "answer": [
-      "Then she'll want to know that too."
+      {
+       "say": "Then she'll want to know that too.",
+       "feel": "sad"
+      }
      ]
     },
     {

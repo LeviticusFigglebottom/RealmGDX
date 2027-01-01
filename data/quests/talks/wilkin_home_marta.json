@@ -17,9 +17,9 @@
      "when": [
       "heard == false"
      ],
-     "say": "It's you. He told us about you."
+     "say": "It's you. He told us about you.", "feel": "relieved"
     },
-    "He's eaten a whole loaf and fallen asleep twice. Sit down. No, sit.",
+    {"say": "He's eaten a whole loaf and fallen asleep twice. Sit down. No, sit.", "feel": "relieved"},
     {
      "when": [
       "crag == true"
@@ -42,7 +42,7 @@
      ],
      "to": "howe",
      "answer": [
-      "Did he."
+      {"say": "Did he.", "feel": "stern"}
      ]
     },
     {
@@ -60,7 +60,7 @@
      "id": "boy",
      "say": "How is he?",
      "answer": [
-      "Thin. He won't have the lamp put out. I've let him."
+      {"say": "Thin. He won't have the lamp put out. I've let him.", "feel": "relieved"}
      ]
     },
     {
@@ -68,14 +68,14 @@
      "say": "I'm glad he's home.",
      "ends": true,
      "answer": [
-      "So am I. I'll say it once, so listen. Thank you."
+      {"say": "So am I. I'll say it once, so listen. Thank you.", "feel": "relieved"}
      ]
     }
    ]
   },
   "howe": {
    "says": [
-    "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better."
+    {"say": "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better.", "feel": "worried"}
    ],
    "again": [
     "That howe is still dark, if you were wondering. I was."

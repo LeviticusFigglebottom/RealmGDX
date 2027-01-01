@@ -21,17 +21,22 @@
      "when": [
       "watch == true"
      ],
-     "say": "I'm sorry. I look up every time that door goes, and it's never him."
+     "say": "I'm sorry. I look up every time that door goes, and it's never him.",
+     "feel": "sad"
     },
     {
      "when": [
       "watch == false"
      ],
-     "say": "Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house."
+     "say": "Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.",
+     "feel": "worried"
     }
    ],
    "again": [
-    "You're back. Sit down."
+    {
+     "say": "You're back. Sit down.",
+     "feel": "worried"
+    }
    ],
    "rows": [
     {
@@ -39,7 +44,10 @@
      "say": "Who are you waiting for?",
      "do": "heard",
      "answer": [
-      "Wilkin. My sister's boy. He's sixteen. He had our wagon, with oil and salt from {town}. They say the crag is empty now, and that you had a hand in it. Was there a boy?"
+      {
+       "say": "Wilkin. My sister's boy. He's sixteen. He had our wagon, with oil and salt from {town}. They say the crag is empty now, and that you had a hand in it. Was there a boy?",
+       "feel": "worried"
+      }
      ]
     },
     {
@@ -48,7 +56,10 @@
      "service": "flagon:room",
      "done_when": "roomed",
      "then": [
-      "Forgive me if I watch the door."
+      {
+       "say": "Forgive me if I watch the door.",
+       "feel": "worried"
+      }
      ]
     },
     {
@@ -60,7 +71,10 @@
      "do": "yes",
      "ends": true,
      "answer": [
-      "Then look in it. Please. I've been telling myself for two days that he's only slow."
+      {
+       "say": "Then look in it. Please. I've been telling myself for two days that he's only slow.",
+       "feel": "worried"
+      }
      ]
     },
     {
@@ -72,7 +86,10 @@
      "do": "no",
      "ends": true,
      "answer": [
-      "No. Why should it be. The bed is {rate}."
+      {
+       "say": "No. Why should it be. The bed is {rate}.",
+       "feel": "sad"
+      }
      ]
     }
    ]

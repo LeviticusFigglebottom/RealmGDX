@@ -186,5 +186,11 @@ func _run() -> void:
 		p.v.living_clock.flush_jobs()
 		await p.frames(10)
 	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
-	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
+	var talks := 1
+	while told != "" and not told.contains(want) and talks < 3:      # the most pressing thing is said first, the rest the next time he is spoken to (TalkMenu)
+		print("  talk %d, not yet: %s" % [talks, told.left(260)])
+		talks += 1
+		told = await _greet(String(a["who"]))
+		await p.close_all()
+	_ok("EW3", told.contains(want), "days later it is named what he did, by the third talk at the latest", [a["who"], "talk %d" % talks, want, told.left(900)])
 	await p.finish()
