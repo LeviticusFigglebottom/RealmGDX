@@ -2,13 +2,13 @@ extends SceneTree
 ## The first line where a player met two truths, or a word that led nowhere (QA, 1 January), in the walked valley, headless.
 ##   OT1  Ser Aldric stands in his yard at every hour at which Marta sends somebody there, and the mark is at him
 ##   OT2  beside him the key is his talk, whoever else stands near; the bout is a row of it, and begins when it is taken
-##   OT3  while the boy is missing the camp's own card says nothing on the crag; the mark stands at the wagon, and from every side
-##        where he can stand the wagon has its words
+##   OT3  the camp's own card empties no camp while the three stand there (its rules: test_crag_camp); the mark stands at the wagon, and
+##        from every side where he can stand the wagon has its words
 ##   OT4  of an evening, with Ser Aldric in the hall, the mark is at him, and he offers no lesson at the table
 ##   OT5  who has said yes is not offered to say it after all
 ##   OT6  a bed that costs nothing is not "0 copper"; every sum of a past has its words
 ##   OT7  before the Flagon's open door the aim says: go in
-## `-- plant=bout` and `-- plant=camp`: the two old faults; OT2 and OT3 must be red.
+## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
@@ -62,7 +62,6 @@ func _run() -> void:
 		if a.begins_with("plant="):
 			plant = a.trim_prefix("plant=")
 	LivingValley.planted_bout_first = plant == "bout"
-	ValleyPlaces.planted_two_truths = plant == "camp"
 	v = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
 	v.apply_session_config({"orientation": "offer", "seed": 11})
 	var tmp := OS.get_user_data_dir().path_join("one_truth")
@@ -113,6 +112,22 @@ func _run() -> void:
 		if d > 14.0 or g.is_empty() or _flat(g["pos"], him.pos) > 3.0:
 			wrong.append([h, him.activity, "from the yard %.1f" % d, "mark off %.1f" % (_flat(g["pos"], him.pos) if not g.is_empty() else -1.0)])
 	_ok("OT1", wrong.is_empty(), "Ser Aldric is where Marta sends him, and the mark with him", wrong)
+
+	# ---- the drill is over and he walks across the green
+	var way: Array = []
+	for h: float in [17.55, 17.8, 18.5]:
+		await _to_hour(h)
+		him = v.ai_director.residents.agent(LineT.ALDRIC)
+		if o.aldric_in():
+			continue
+		_stand(him.pos + Vector3(0.0, 0.0, 1.4), him.pos)
+		await _frames(3)
+		_stand(him.pos + Vector3(0.0, 0.0, 1.4), him.pos)
+		await _frames(2)
+		var said := v.interact_prompt()
+		if not said.contains("Ser Aldric") or said.contains("Spar"):
+			way.append([h, him.activity, said])
+	_ok("OT2", way.is_empty(), "asked on his way from the yard he speaks too", way)
 
 	# ---- the evening
 	await _to_hour(20.0)
@@ -194,14 +209,12 @@ func _run() -> void:
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
 	var camp := pl.pos_of(v, "bandit_camp")
-	var offers := {}
-	for k in 16:
-		var a := TAU * k / 16.0
-		for r: float in [1.0, 2.5, 4.0]:
-			for c: Dictionary in pl.interact_candidates(v, Vector3(camp.x + sin(a) * r, camp.y, camp.z + cos(a) * r), Vector3.FORWARD):
-				if String(c["id"]).contains("bandit_camp"):
-					offers[String(c["id"])] = true
-	_ok("OT3", camp != Vector3.INF and offers.is_empty(), "while the boy is missing the camp's own card stays shut", [camp, offers.keys()])
+	pl._open = {"type": "place", "id": "wp:bandit_camp"}
+	pl._place_choice(v, "wp:bandit_camp", "raid")              # the camp's card (CragCamp): who goes in by it meets the men who stand there
+	await _frames(10)
+	var up := ValleyOrientation.CRAG_OUTLAWS.filter(func(id: String) -> bool: return bool(v.combat_encounters.get_target_status(id).get("alive", false)))
+	_ok("OT3", camp != Vector3.INF and up.size() == 3 and not pl.store(v).place("wp:bandit_camp").has("cleared_until") and l.current_step_id(s) == "crag",
+		"by the camp's own card nobody runs away: the three stand there still, and so does the line", [camp, up, pl.store(v).place("wp:bandit_camp"), l.current_step_id(s)])
 	var mark := Goal.goal(v, s)
 	_ok("OT3", l.current_step_id(s) == "crag" and not mark.is_empty() and _flat(mark["pos"], wg.root.global_position) < 0.5, "the mark stands at the wagon", [l.current_step_id(s), mark, wg.root.global_position])
 	v.action_select_weapon_slot(1)
@@ -232,7 +245,6 @@ func _run() -> void:
 	_ok("OT3", sides >= 10 and mute.is_empty(), "from every side the wagon has its words (%d sides)" % sides, mute)
 
 	LivingValley.planted_bout_first = false
-	ValleyPlaces.planted_two_truths = false
 	v.prepare_for_teardown()
 	root.remove_child(v)
 	v.free()
