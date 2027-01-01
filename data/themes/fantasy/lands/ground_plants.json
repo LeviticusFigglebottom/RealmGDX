@@ -1,12 +1,14 @@
 {
  "format": "realm-ground-plants",
  "schema_version": 1,
- "doc": "The small plants of the ground by biome (game/world/nature/ground_carpet.gd). `winter`: what stands over snow; nothing else grows where the ground is white. `wade`: what stands in water: [the deepest it stands in, m; how high its lowest head or leaf tip reaches at size 1, m, so it is grown tall enough to show over the water; none: it lies on the bed]; whatever is not named stands on dry ground. `kinds`: how far each plant is drawn: it grows in between the first two metres and dies away between the next two; near, mid or far is the ring of cells that holds it. `default` and `biomes`: `grass` = tint over the turf's own colour, height, how much of the sward is filled, share of tall seeding grass; then per habitat (open meadow, lush, dry, forest floor, verge of a road, shore, rock, bare earth) plant -> [chance inside its drift, drift size m, how rare drifts are 0..1]. A habitat a biome does not name is the default's. `air`: the small life of the air per 8 m cell [in the open, under trees]: butterfly, bee, dragonfly, moth, firefly, down, petal, leaf, wisp, spark (nature_flier.gdshader). `hollows`: true = all its small plants keep to the hollows; `wash`: the kinds that keep to them alone. `moods`: rare patches (NatureDesign.mood) that lie over the biomes named in fey_in and stark_in, with a sward, plants and small life of their own. `far`: flower -> [colour, how much it shows] in the ground's tint beyond the reach of the plants (bloom_map.gd). `afloat`: what lies on the water beyond the reeds: kind -> [least and most depth of the bed (m), share of the spots, the noise from which its patches begin, whether it wants running water].",
- "winter": ["deadstalk", "pebbles", "needles", "cones", "acorns", "stubble", "frozen_reed", "snow_lichen", "feather_grass", "frost_flower", "reindeer_moss", "heather", "antler", "cairn"],
- "wade": {"reed": [0.9, 0.9], "cattail": [0.75, 0.9], "papyrus": [0.8, 1.5], "flag_iris": [0.35, 0.6], "frozen_reed": [0.4], "bogbean": [0.09], "horsetail": [0.15], "sedge": [0.12], "water_mint": [0.1], "marigold": [0.08], "meadowsweet": [0.06], "fen_lamp": [0.06], "pebbles": [0.35], "shells": [0.35], "flints": [0.35]},
+ "doc": "The small plants of the ground by biome (game/world/nature/ground_carpet.gd). `winter`: what stands over snow; nothing else grows where the ground is white. `wade`: what stands in water: [the deepest it stands in, m; how high its lowest head or leaf tip reaches at size 1, m, so it is grown tall enough to show over the water; none: it lies on the bed]; whatever is not named stands on dry ground. `kinds`: how far each plant is drawn: it grows in between the first two metres and dies away between the next two; near, mid or far is the ring of cells that holds it. `default` and `biomes`: `grass` = tint over the turf's own colour, height, how much of the sward is filled, share of tall seeding grass; then per habitat (open meadow, lush, dry, forest floor, verge of a road, shore, rock, bare earth) plant -> [chance inside its drift, drift size m, how rare drifts are 0..1]. A habitat a biome does not name is the default's. `air`: the small life of the air per 8 m cell [in the open, under trees]: butterfly, bee, dragonfly, moth, firefly, down, petal, leaf, wisp, spark (nature_flier.gdshader), spindrift (loose snow over ice, nature_spindrift.gdshader). `hollows`: true = all its small plants keep to the hollows; `wash`: the kinds that keep to them alone. `moods`: rare patches (NatureDesign.mood) that lie over the biomes named in fey_in and stark_in, with a sward, plants and small life of their own. `far`: flower -> [colour, how much it shows] in the ground's tint beyond the reach of the plants (bloom_map.gd). `walls`: what comes up along a house's wall where nobody mows, by land. `afloat`: what lies on the water beyond the reeds: kind -> [least and most depth of the bed (m), share of the spots, the noise from which its patches begin, whether it wants running water].",
+ "winter": ["deadstalk", "pebbles", "needles", "cones", "acorns", "stubble", "frozen_reed", "snow_lichen", "feather_grass", "frost_flower", "reindeer_moss", "heather", "antler", "cairn", "wind_ridge", "ice_crack"],
+ "wade": {"reed": [0.9, 0.9], "cattail": [0.75, 0.9], "papyrus": [0.8, 1.5], "flag_iris": [0.35, 0.6], "frozen_reed": [0.4], "bogbean": [0.09], "horsetail": [0.15], "sedge": [0.12], "water_mint": [0.1], "marigold": [0.08], "meadowsweet": [0.06], "fen_lamp": [0.06], "pebbles": [0.35], "bank_stones": [0.2], "bank_roots": [0.3], "shells": [0.35], "flints": [0.35]},
  "afloat": {"water_lily": [0.2, 1.7, 0.30, 0.56, false], "crowfoot": [0.15, 0.8, 0.22, 0.62, true]},
  "fields": {"steppe": {"crop": "millet"}, "cactus_scrub": {"wheat": "millet", "crop": "succulent"}, "taiga": {"wheat": "stubble", "crop": "stubble"}, "savanna": {"wheat": "millet"}},
  "far": {"cyclamen": ["#d868a4", 0.7], "field_rose": ["#f0d4d4", 0.7], "marram": ["#d8c98c", 0.7], "wild_tulip": ["#d8341c", 0.9], "spear_aloe": ["#e0641c", 0.6], "sulphur_flower": ["#e8cc34", 0.8], "canary_bell": ["#e07428", 0.5], "oleander": ["#e06c98", 0.8], "cloud_plume": ["#e0e8f4", 0.8], "arctic_poppy": ["#f0dc5c", 0.8], "black_iris": ["#382840", 0.5], "bogbean": ["#f0e4e8", 0.6], "barrel_cactus": ["#c0542c", 0.3], "quaking_grass": ["#dcc494", 0.6], "knapweed": ["#b454a4", 0.8], "wood_sorrel": ["#e8f0dc", 0.6], "nightshade": ["#4c3450", 0.5], "cuckoo_pint": ["#e86420", 0.5], "alpenrose": ["#d8486c", 0.9], "down_vetch": ["#f4c42c", 0.9], "coral_fungus": ["#ec8c40", 0.6], "giant_puffball": ["#ece6d8", 0.5], "thyme": ["#a060b8", 0.9], "spurge": ["#bcc83c", 0.9], "goldenrod": ["#ecba30", 0.9], "ramsons": ["#f4f6ee", 0.9], "meadowsweet": ["#f4ecd0", 0.9], "peony": ["#ea78a4", 0.9], "grape_bell": ["#5c68d4", 0.8], "petal_drift": ["#f8d8e0", 0.7], "labrador_tea": ["#f2f0e4", 0.8], "cloudberry": ["#e09838", 0.4], "glass_grass": ["#a0d0f0", 0.8], "shard_bloom": ["#a8c0ff", 0.5], "ember_moss": ["#d8601c", 0.4], "ash_lily": ["#f0e8dc", 0.8], "hanged_sun": ["#5c4820", 0.6], "rot_bell": ["#7a4468", 0.6], "heliconia": ["#e85020", 0.8], "water_mint": ["#b094d8", 0.5], "cowberry": ["#b03428", 0.3], "snow_lichen": ["#d08c34", 0.4], "sage": ["#a494cc", 0.6], "paintbrush": ["#d8452a", 0.9], "fireweed": ["#d450a0", 1], "gentian": ["#3a58dc", 0.8], "saxifrage": ["#ec9cc0", 0.6], "reindeer_moss": ["#dce2cc", 0.7], "feather_grass": ["#eee6cc", 0.7], "red_grass": ["#b0583a", 0.7], "harebell": ["#8ca0ea", 0.7], "bog_asphodel": ["#ecc040", 0.9], "flag_iris": ["#f2d038", 0.8], "sky_bell": ["#8ce0f0", 0.8], "asphodel": ["#efeae4", 0.8], "creeping_willow": ["#a87a40", 0.5], "prickly_pear": ["#e8c050", 0.4], "sea_lavender": ["#a090d0", 0.9], "daisy": ["#fbf8ee", 1], "buttercup": ["#f8cc30", 1], "cowslip": ["#f0cc50", 0.9], "poppy": ["#de3222", 1], "cornflower": ["#6080e4", 0.9], "bluebell": ["#7c86ea", 1], "foxglove": ["#c070b0", 1], "lupin": ["#b478c8", 1], "orchid": ["#dc80bc", 0.8], "marigold": ["#f4a820", 1], "yarrow": ["#f4ecdc", 0.8], "moonflower": ["#b8e8f4", 0.8], "cotton": ["#f4f0e8", 1], "heather": ["#a86aa0", 1], "edelweiss": ["#ecebdc", 0.5], "lily": ["#fbfbf6", 0.7], "violet": ["#8a5ac8", 0.4], "thistle": ["#b068c0", 0.4], "clover": ["#cfa0a8", 0.3], "saltwort": ["#b86a5a", 0.6]},
+ "walls": {"temperate_meadow": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "mixed_forest": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "lakeland": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "birch_hills": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "coastal_cliffs": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "river_delta": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "karst": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "laurel_forest": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "archipelago": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "chalk_downs": ["nettle", "dock", "foxglove", "cowslip", "ivy"], "deepwood": ["nettle", "dock", "fern", "ivy"], "witchwood": ["nettle", "dock", "fern", "ivy"], "warscar": ["nettle", "dock", "fern", "ivy"], "blighted_land": ["nettle", "dock", "fern", "ivy"], "fungal_forest": ["nettle", "dock", "fern", "ivy"], "fen": ["nettle", "dock", "fern", "ivy"], "blossom_vale": ["nettle", "peony", "grape_bell", "ivy"], "taiga": ["nettle", "dock", "fireweed", "fern"], "pine_upland": ["nettle", "dock", "fireweed", "fern"], "highland_moor": ["nettle", "dock", "fireweed", "fern"], "alpine": ["nettle", "dock", "fireweed", "fern"], "olive_terraces": ["thyme", "thistle", "poppy", "deadstalk"], "steppe": ["thistle", "deadstalk", "dock"], "savanna": ["thistle", "deadstalk", "dock"], "tundra": ["dock", "deadstalk"], "salt_marsh": ["saltwort", "sedge", "dock"], "oasis": ["oleander", "sedge", "marigold"], "jungle": ["taro", "fern", "ivy"], "desert_dunes": ["deadstalk", "saltwort", "sage"], "badlands": ["deadstalk", "saltwort", "sage"], "redrock_canyon": ["deadstalk", "saltwort", "sage"], "cactus_scrub": ["deadstalk", "saltwort", "sage"]},
+ "sheds": ["oak_a", "oak_b", "beech", "copper_beech", "ash_tree", "lime_tree", "elm", "maple", "amber_maple", "birch_", "aspen", "poplar", "rowan", "witch_tree"],
  "kinds": {
   "grass": [0, 0, 18, 30, "near"],
   "grass_far": [17, 27, 48, 78, "far"],
@@ -15,6 +17,7 @@
   "clover": [0, 0, 24, 46, "mid"],
   "violet": [0, 0, 24, 46, "mid"],
   "litter": [0, 0, 18, 32, "near"],
+  "leaf_drift": [0, 0, 24, 36, "near"],
   "needles": [0, 0, 18, 32, "near"],
   "moss": [0, 0, 24, 46, "mid"],
   "pebbles": [0, 0, 18, 32, "near"],
@@ -65,6 +68,8 @@
   "creeping_willow": [0, 0, 30, 50, "mid"],
   "reindeer_moss": [0, 0, 30, 50, "mid"],
   "frost_flower": [0, 0, 30, 50, "mid"],
+  "wind_ridge": [0, 0, 44, 60, "mid"],
+  "ice_crack": [0, 0, 34, 52, "mid"],
   "feather_grass": [0, 0, 42, 60, "mid"],
   "red_grass": [0, 0, 42, 60, "mid"],
   "harebell": [0, 0, 30, 50, "mid"],
@@ -166,6 +171,9 @@
   "papyrus": [0, 0, 42, 60, "mid"],
   "sea_lavender": [0, 0, 34, 56, "mid"],
   "wheat": [0, 0, 42, 60, "mid"],
+  "bank_grass": [0, 0, 40, 62, "mid"],
+  "bank_stones": [0, 0, 34, 56, "mid"],
+  "bank_roots": [0, 0, 30, 50, "mid"],
   "hang": [0, 0, 40, 62, "mid"],
   "rim_stones": [0, 0, 40, 62, "mid"],
   "hang_wood": [0, 0, 40, 62, "mid"]
@@ -290,6 +298,7 @@
    }
   },
   "mixed_forest": {
+   "leaves": 0.45,
    "grass": {
     "tint": [1, 1, 0.95],
     "h": 1,
@@ -329,6 +338,7 @@
    }
   },
   "deepwood": {
+   "leaves": 0.45,
    "grass": {
     "tint": [0.82, 0.95, 0.85],
     "h": 0.95,
@@ -889,6 +899,7 @@
    "else": "open",
    "grass": {
     "tint": [1.1, 1.02, 0.72],
+    "mingle": 0.45,
     "h": 1.25,
     "fill": 0.88,
     "tall": 0.85
@@ -1622,6 +1633,8 @@
     "tall": 0
    },
    "open": {
+    "wind_ridge": [0.30, 16, 0.42],
+    "ice_crack": [0.10, 11, 0.6],
     "frost_flower": [0.12, 8, 0.62]
    },
    "lush": {},
@@ -1643,7 +1656,9 @@
     "frozen_reed": [0.55, 7, 0.42],
     "pebbles": [0.2, 6, 0.4]
    },
-   "air": {}
+   "air": {
+    "spindrift": [0.55, 0.2]
+   }
   },
   "tundra": {
    "else": "open",
@@ -1996,6 +2011,7 @@
    }
   },
   "witchwood": {
+   "leaves": 1.0,
    "grass": {
     "tint": [0.86, 0.86, 0.72],
     "h": 0.95,

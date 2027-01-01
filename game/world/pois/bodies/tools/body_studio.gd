@@ -5,6 +5,9 @@ extends SceneTree
 ##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [rites=wake] [hours=day,dusk,night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
 ## Each kind: `n` seeds (each on the next of `lands`) from three quarters, from a man's eyes at its spot, and from 80 m (as the
 ## player sees it there: what must tell him what it is); far=1 also draws the half-metre body that stands beyond 110 m, near by.
+## close=1: once more from two metres before its wall, where grain, joints and wear show.
+## road=80,150: and from a road so many metres before it.
+## beside=1: and once with a town's house and a figure next to that wall: they must look like one game.
 ## hours: a word or an hour of the clock, more than one with commas; sun, sky and lamps come from the game's own AtmosphereRig, so a
 ## lamp is lit here when it is lit there (day 10:00, dusk 19:30, night 22:00: at 19:00 the game still burns no lamp).
 ## lands=own: two lands whose own list of places (data/biomes) names the kind, with a people that builds there.
@@ -99,6 +102,15 @@ func _run() -> void:
 					continue
 				await _shot(cam, 70.0, Vector3(spot.x, 1.65, spot.y + 1.5), Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0), out.path_join(tag + "_eye.jpg"))
 				await _shot(cam, 70.0, Vector3(-38.0, 1.65 - (38.0 + half.x) * slope, 70.0), Vector3(0, tall * 0.4, 0), out.path_join(tag + "_80m.jpg"))
+				if _a.has("road"):                                 # road=80,150: as he sees it from a road that passes so far before it
+					for m2: String in String(_a["road"]).split(","):
+						await _shot(cam, 70.0, Vector3(-0.25 * m2.to_float(), 1.65, m2.to_float()), Vector3(0, tall * 0.3, 0), out.path_join("%s_road%s.jpg" % [tag, m2]))
+				if _a.has("close"):
+					var from := Vector3(spot.x, 1.65, spot.y + 1.5)
+					var wall := _wall(made["faces"], from, tall)
+					await _shot(cam, 60.0, wall + (from - wall).slide(Vector3.UP).normalized() * 2.0, wall, out.path_join(tag + "_close.jpg"))
+					if _a.has("beside"):
+						await _beside(node, cam, ow, land, from, Vector3(wall.x, 0.0, wall.z), out.path_join(tag + "_beside.jpg"))
 			if seeds > 0 and nth == seeds - 1:
 				_sheet(out.path_join("%s_seeds_%s.jpg" % [kind, land.get_slice(":", 0)]), 4)
 			if _a.has("far"):
@@ -109,7 +121,7 @@ func _run() -> void:
 			node.queue_free()
 			await process_frame
 		if _a.has("sheet") and seeds == 0:
-			_sheet(out.path_join(kind + "_sheet.jpg"), 3 * hours.size())
+			_sheet(out.path_join(kind + "_sheet.jpg"), (4 if _a.has("close") else 3) * hours.size())
 	ow.free()
 	quit()
 
@@ -141,10 +153,51 @@ func _shot(cam: Camera3D, fov: float, at: Vector3, to: Vector3, path: String) ->
 	RenderingServer.force_draw()
 	var im := root.get_texture().get_image()
 	im.save_jpg(path, 0.9)
-	if (_a.has("sheet") or _a.has("seeds")) and not path.ends_with("_far.jpg"):
+	if (_a.has("sheet") or _a.has("seeds")) and not path.ends_with("_far.jpg") and not path.ends_with("_beside.jpg"):
 		im.convert(Image.FORMAT_RGB8)
 		im.resize(TILE.x, TILE.y, Image.INTERPOLATE_LANCZOS)
 		_tiles.append(im)
+
+
+func _beside(node: Node3D, cam: Camera3D, ow: VoxelOverworld, land: String, from: Vector3, wall: Vector3, path: String) -> void:
+	var back := (from - wall).slide(Vector3.UP).normalized()
+	var right := Vector3.UP.cross(back).normalized()
+	var pf: Dictionary = load("res://world/grammar/voxel_craft.gd").new().build_structure("cottage", 7, {"biome": land.get_slice(":", 0), "culture": land.get_slice(":", 1), "wealth": 2})
+	var mi := MeshInstance3D.new()
+	mi.mesh = pf["mesh"]
+	for si in mi.mesh.get_surface_count():
+		mi.set_surface_override_material(si, ow.glow_material() if (mi.mesh as ArrayMesh).surface_get_name(si) == "glow" else ow.material())
+	node.add_child(mi)
+	mi.rotation.y = atan2(back.x, back.z)
+	var bb := mi.mesh.get_aabb()
+	mi.position = wall + right * (2.6 - bb.position.x) - back * bb.end.z
+	FigureModel.enabled = true
+	var who := VoxelRig.new()
+	who.build(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 5, role = &"smith", age_band = &"adult"})), null, null)
+	node.add_child(who)
+	who.position = wall + right * 1.5 + back * 1.3
+	who.rotation.y = atan2(back.x, back.z)
+	for _f in 40:
+		await process_frame
+	await _shot(cam, 60.0, wall + right * 1.6 + back * 5.2 + Vector3.UP * 1.65, wall + right * 1.8 + Vector3.UP * 1.5, path)
+	who.queue_free()
+	mi.queue_free()
+
+
+## Where his look meets the body from `from`, the largest thing first: to its middle, else past it on either side.
+func _wall(faces: PackedVector3Array, from: Vector3, tall: float) -> Vector3:
+	for high: float in [minf(tall * 0.5, 6.0), 2.2, 1.0]:                # (what stands high is no barrel in the yard)
+		for turn: float in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6]:
+			var at := Vector3(from.x, high, from.z)
+			var dir := Vector3(-from.x, 0.0, -from.z).normalized().rotated(Vector3.UP, turn)
+			var best := INF
+			for t in range(0, faces.size(), 3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(at, dir, faces[t], faces[t + 1], faces[t + 2])
+				if hit != null:
+					best = minf(best, at.distance_to(hit))
+			if best < 60.0:
+				return at + dir * best
+	return Vector3(0.0, 1.2, 0.0)
 
 
 ## The hour as the game's own rig lights it, and the lamps as PoiBodyStand.tend lights them.

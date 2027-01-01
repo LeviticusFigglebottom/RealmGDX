@@ -1,0 +1,77 @@
+{
+ "doc": "The slot canyon: the flood. He lays his hand on the rock while he stands on a door on the sand; comes_s, and up to comes_more_s more, later the water is there (front_mps). Whoever stands on the door rides it over the land (out_m from the mouth, the first that the ground allows) for ride_s seconds; whoever stands in the slot otherwise is washed out of it (washed_mps). Out there two things come alongside, by_mps faster than he goes: loads [left, right], load_s: how long after the mouth each sets out, arm_m: how near he can take hold. drains_s: so long the water runs off. A tale's `beast`, in an end: what stands by the thing for good.",
+ "out_m": [38.0, 32.0, 26.0], "comes_s": 9.0, "comes_more_s": 5.0, "front_mps": 6.5, "washed_mps": 5.5, "ride_s": 13.0, "load_s": [1.6, 6.4], "by_mps": 1.4, "arm_m": 2.0, "drains_s": 3.0,
+ "said": "People say that it has not rained up there since the old king. They say as well that one should not leave anything lying in the canyon that one is fond of.",
+ "words": {
+  "listen": "Stand on the door, and lay your hand on the rock", "hark": "Leave your hand where it is",
+  "hums": "It is a good door, with a knob. Somebody must be missing it. The rock hums under your hand, very low, like a man who does not know that he is being listened to. The strip of sky up there is blue from edge to edge. It has rained in somebody else's country.",
+  "hums_again": "It hums. You know this tune by now. The door lies there as quietly as a dog that has understood the word \"walk\".",
+  "air": "Air comes round the bend, cold, and pushes at you like a cow. It smells of other people's cellars. Behind it a pebble comes rolling, quite alone, and in a hurry.",
+  "rides": "The door gets up under you, hind end first. Then the whole canyon goes past on both sides, and you are out in the daylight, standing, on a door.",
+  "washed": "It takes you round the knees, and then round everything. You leave the canyon on your back, quicker than you have ever left anything. Behind you the door comes out, quite level, with nobody on it. It looks like the better way to travel.",
+  "watched": "The water comes out like cattle at a gate. In the middle of it, quite level, with nobody on it, goes a door.",
+  "door_back": "It runs off and is gone, as though it had only wanted to look. The eddy has taken the door in again and laid it down where it lay.",
+  "empty": "The door sets you down in the grass, politely, and goes home with the eddy. You had two hands the whole way.",
+  "see_left": "Something comes up on your left, nodding. It is a cradle. It is covered over, and it is dry.",
+  "see_right": "And on your right a chest, low in the water, roped up as people rope who mean it.",
+  "take_left": "Catch hold of the cradle", "take_right": "Catch hold of the chest",
+  "got": "You have it. You have it with one hand and the door with the other, and no hand left for anything else."
+ },
+ "ends": [
+  {"id": "left", "title": "What was in the cradle", "beast": "cat",
+   "text": "You had been afraid to lift the blanket, all that way. Under it lies a grey cat with four kittens, and not a hair of them is wet. She looks at you as one looks at a porter. Whether she was carried off, or whether she had simply decided to move and knew about the door, is not to be got out of her. She has the cradle set down here, and there, and then here after all, on the dry side, with a view.",
+   "win": {"item": "drowned_ribbon", "count": 1, "boon": "small_wish", "boon_days": 6},
+   "after": "By the mouth of the canyon stands a cradle, and beside it a door that somebody has propped up. The cat sits before it when she wishes to be let in.",
+   "heard": "There's a cat living in a cradle, out by the canyon. My youngest takes her the milk. It's two miles! That child wouldn't cross the street for *me*."},
+  {"id": "right", "title": "Not before the wedding",
+   "text": "On the lid it says, in chalk, and the chalk has held: \"Martha's. NOT before the wedding.\" You sit down on it to wait for your breath. On the second day an old woman comes down the canyon on foot, with her skirts tied up, and looks at the chest, and at the ropes, which nobody has touched. \"Well,\" she says. She is seventy if she is a day. \"I never did find out what my mother put in there. He drowned, you see, the week before.\" She thinks about it. \"I believe I'll be curious now,\" says Martha.",
+   "win": {"item": "chest_spoon", "count": 1, "boon": "humble_heart", "boon_days": 6},
+   "after": "By the mouth of the canyon stands an open chest, and beside it a door that somebody has propped up. Whoever has something over lays it in there. Whoever needs it takes it.",
+   "heard": "Old Martha's got married! To the carter, who's sixty-eight. She came down the aisle in linen that had been folded for fifty years. You could see all the creases. She wouldn't have them ironed out."}
+ ],
+ "tales": [
+  {"loads": ["cradle", "chest"]},
+  {"said": "People say that a whole farm once came down there, a piece at a time, and that they could have put it together again if anybody had caught the stairs.",
+   "loads": ["tub", "hat"],
+   "words": {
+    "see_left": "Something comes up on your left, turning slowly. It is a wash tub, and in it, upright, with her trotters together, sits a pig.",
+    "see_right": "And on your right there goes a hat, a good black one, quite level. You did not know that hats float so level.",
+    "take_left": "Catch hold of the tub", "take_right": "Catch hold of the hat"},
+   "ends": {
+    "left": {"title": "Much obliged", "beast": "",
+     "text": "You have the tub by its rim. The pig looks straight ahead. And the hat, going by, is lifted. \"Much obliged,\" says a voice from under it. \"She can't swim.\" Then it is put on again, and goes on toward the next parish at the pace of the water. He comes back on foot three days after, a small dry man, with the hat on, and shakes hands first with you and then with her. He had walked most of it along the bottom, he says. He had not liked to let go of the tub before he saw that there was somebody.",
+     "win": {"item": "tub_hoop", "count": 1, "boon": "fair_meeting", "boon_days": 6},
+     "after": "By the mouth of the canyon stands a wash tub full of apples, and beside it a door that somebody has propped up. The apples are from the man with the hat. They are for whoever comes by with a pig.",
+     "heard": "He's bought her a cork collar, the man with the black hat. For the *pig*. He takes her down to the ford on Sundays, to practise. She sits on the bank, and he goes in."},
+    "right": {"title": "Under the hat", "beast": "",
+     "text": "It is heavier than hats are. There is a man under it. He comes up streaming, small and polite, gets his elbows on the door and looks after the tub, which grows smaller. \"She'll be through the next parish by noon,\" he says. \"She'll have the wind behind her.\" He does not say it as one says something sad. On the fourth day a letter comes from the coast. It says that a pig has landed there in a tub, and that the children have stood her a dinner, and do they have to give her back. He thinks for a long time. \"No,\" he writes. \"But tell me how she is.\"",
+     "win": {"item": "wet_hatband", "count": 1, "boon": "road_news", "boon_days": 6},
+     "after": "By the mouth of the canyon a black hat hangs on a post, beside a door that somebody has propped up. He has got a new one. This one, he says, knows the way.",
+     "heard": "We've had a letter from the sea. It isn't for us, it's for him with the hat, but everybody's read it. She's put on two stone, and she's been to a christening."}}},
+  {"said": "People say that there is a churchyard somewhere up there, very well kept, and that the dead do not stay in it.",
+   "loads": ["coffin", "board"],
+   "words": {
+    "see_left": "Something comes up on your left, long and narrow, feet first, as is proper. It is a coffin. There is no name on it.",
+    "see_right": "And on your right comes the name. It is on a wooden cross, lying on its back, with its arms out.",
+    "take_left": "Catch hold of the coffin", "take_right": "Catch hold of the cross"},
+   "ends": {
+    "left": {"title": "Without a name", "beast": "",
+     "text": "You bring him to land. He is not heavy. You dig until it is dark, on the dry side, under the rock, and lay him in it feet to the east, and then you stand there and it is your part to say something, and you do not know who he was. \"He came a long way,\" you say at last, \"and he kept dead straight.\" It seems to do. When you have gone some steps you turn round once more, since you would swear that somebody down there had laughed, short, and through the nose, as one does who had been afraid that it was going to be a sermon.",
+     "win": {"item": "coffin_nail", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+     "after": "By the mouth of the canyon there is a grave with nothing on its board, and beside it a door that somebody has propped up. It stands ajar. People have begun to call him Mr. Door.",
+     "heard": "I've been up to that grave with no name. I'd a brother who went off and never wrote. I don't say it's him. I just told him what's been happening. It took all afternoon, there's been such a lot."},
+    "right": {"title": "Without a man", "beast": "",
+     "text": "\"Adam Pell,\" it says on it, \"who could whistle.\" You set it up on the dry side, under the rock, with nobody beneath. The man himself went by on the other hand, low in the water, without looking up, and is at sea by now. In the evening the wind goes round and comes out of the canyon as it has done every evening since there was a canyon. Only that it always had just the one note. You stay till it is quite dark. It is a silly tune, and very well done.",
+     "win": {"item": "cross_splinter", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
+     "after": "By the mouth of the canyon stands a cross with a name on it and nobody under it, and beside it a door that somebody has propped up. There are always flowers. In the evenings it whistles there.",
+     "heard": "Pell? He owed my father for a ladder. But whistle! He could whistle so that you put down whatever you were carrying. My father used to say that he had never been paid so well for a ladder."}}}
+ ],
+ "items": {
+  "drowned_ribbon": {"name": "a ribbon off a cradle", "desc": "It was tied by somebody with small fingers. A cat has given it up to you, after some thought.", "value": 7},
+  "chest_spoon": {"name": "a silver spoon with an M", "desc": "There were twelve. She said that eleven were enough for two people.", "value": 15},
+  "tub_hoop": {"name": "the hoop of a wash tub", "desc": "There are trotter marks along the upper edge, very evenly set.", "value": 6},
+  "wet_hatband": {"name": "a hatband, still damp", "desc": "It has been under water as far as the next parish, and on a gentleman the whole time.", "value": 9},
+  "coffin_nail": {"name": "a coffin nail", "desc": "It was over. He was better nailed down than you thought, and nicer.", "value": 5},
+  "cross_splinter": {"name": "a splinter from a wooden cross", "desc": "Hold it between your teeth and blow, and it gives a note. It is not your note.", "value": 8}
+ }
+}

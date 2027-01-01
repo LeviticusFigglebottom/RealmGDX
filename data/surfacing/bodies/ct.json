@@ -56,6 +56,7 @@
    "by_card": ["talk", "news"]
   },
   "nomad_camp": {
+   "tents": ["canvas", "hide"],
    "half": [15, 14],
    "height": 7,
    "lay": "level",
@@ -67,16 +68,18 @@
    "by_card": ["talk", "news"]
   },
   "mushroom_hollow": {
+   "crag_soft": ["canvas", "bone", "cap"],
    "half": [9.5, 9.5],
    "height": 14,
    "lay": "level",
    "ground": "wood",
    "spot": [0, 7],
    "seen": 420,
-   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "child"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "child"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
    "by_card": ["talk", "news"]
   },
   "oracle_cave": {
+   "rock": true, "crag": ["rubble", "stone2"],
    "half": [10, 11],
    "height": 10,
    "lay": "level",
@@ -135,6 +138,7 @@
    "by_card": ["listen", "oil"]
   },
   "hanging_tree": {
+   "crag_soft": ["deadwood"],
    "half": [9, 9],
    "height": 14,
    "lay": "level",

@@ -1,0 +1,144 @@
+{
+ "doc": "The spore shrine: seven threads run out from a root before the altar to things round about (ends: names, looks: how each is drawn; far_m off), and cross on the way. By night (hours), or dust_s after a breath by day, one sees them and the lights in them. Whoever stands within tread_m of one for sure_s closes it. sign: what tells the one that is sought: takes (its thing goes out, all the others burn up), gives (its thing burns up, the others grow thinner), his (no thing goes out, it goes dark round his own boots; that thread ends at him, wherever he stands). special: name and look of what hangs on the sought one. dark: the small one that gets nothing. Two answers: one, other. laid 1: the thread goes to the small one from then on; hairs 1: thin ones from all of them to him; follows 1: it goes on following him; loop 1: a loop in it; sits 1: the keeper sits by the small one. burning: how bright the sought thing and the small one are afterwards.",
+ "hours": [19.5, 5.5],
+ "dust_s": 420.0,
+ "far_m": 8.4,
+ "tread_m": 0.42,
+ "sure_s": 0.7,
+ "gone_m": 26.0,
+ "ends_of": ["the birch", "the crooked pine", "the willow", "the thorn", "the mossy stone", "the young beech"],
+ "looks": ["birch", "pine", "willow", "thorn", "stone", "beech"],
+ "special": ["the stump", "stump"],
+ "sign": "takes",
+ "keeper": {"role": "healer", "sex": "f", "age_band": "elder"},
+ "cues": {"breath": "pl_puff_1", "out": "pl_puff_3", "up": "glow_wakes_1", "lift": "hand_lift_1", "lays": "glow_wakes_2"},
+ "said": "People say that the trees up there talk to one another, under the ground and behind our backs, and mostly about food.",
+ "words": {
+  "look": "A little dust hangs in the air here, and something moves in it",
+  "look_night": "Threads of light run out here from under the altar",
+  "breathe": "Breathe in the dust again",
+  "lay": "Take up this thread and lay it over to the small dark one",
+  "met_title": "What goes out, and what comes back",
+  "met_text": "You breathe in a little of it. Then you see them. Seven threads run out over the ground to seven things that stand about, and small lights go along them; and they cross, and creep under one another, and no eye can follow a single one to its end. The keeper has known them for forty years, and goes about in soft shoes. \"Everybody gives a bit and gets a bit,\" she says. \"Only there's *one* that takes and takes, and nothing comes back from it, and I can't find out which. And over there's a small one that gets nothing at all.\" It stands there quite dark. \"Tread on one. Go on, they don't mind. Whatever hangs on it goes out, for as long as you stand there. But when it's the greedy one, you'll see, then all the *others* burn up.\"",
+  "dust": "There they are again.",
+  "day": "In the plain light of day it is grass. One would have to breathe the dust again, or wait until it is dark.",
+  "tread": "You stand on it. Over there {what} goes out. The others take no notice.",
+  "cross": "Here one lies over the other: {a} goes out, and {b} with it. A little way along they lie apart.",
+  "found": "You stand on it. Over there {what} goes out. And all the others burn up at once, as the talk does when a certain person has left the table. So it is this one.",
+  "refuse": "You take it up and lay it over. {what} goes dark, and the small one gets no brighter: there was nothing to spare in that thread. You put it back where it lay, and beg its pardon.",
+  "refuse2": "{what} goes dark, and nobody is any the better for it. You put the thread back. \"Not *that* one,\" says the keeper. \"The one where all the others burn up when you stand on it.\"",
+  "ask_title": "The stump",
+  "ask_text": "You feel your way along it to the end. It is a stump. It was cut down two hundred years ago; one can count the strokes. It has not a leaf and not a twig, and under the bark it is as green as a cucumber. \"Oh,\" says the keeper. \"It's *that* one.\" It must have been the greatest tree here, once, and have fed all the others when they were as long as a finger. And when it had been felled they simply went on. Each of them a little, every night, so that nobody should have to be the first to say that it was dead. And here beside your boot stands the small one, and is dark.",
+  "one": "Lay the thread over to the small one",
+  "other": "Put it back, and say nothing"
+ },
+ "ends": [
+  {
+   "id": "one",
+   "title": "Something left over",
+   "laid": 1,
+   "burning": [0.0, 1.2],
+   "text": "You lay it over. Out there the stump grows dark, quite slowly, from the rim inwards, as a room does when somebody carries the lamp out of it. It does not look like dying. That was over long ago. It looks more as if somebody had at last been allowed to go to bed. Then the lights have found the new way, and the small one gets the first of them, and stands there as if its name had been called out in church. \"Now look at that,\" says the keeper. In the middle of the stump, where it is soft, something is coming up with two leaves. \"That's how they do it. One only has to let them.\" She wipes her nose on her sleeve. It is the dust, she says.",
+   "win": {"item": "stump_ring", "count": 1, "boon": "deep_roots", "boon_days": 7},
+   "after": "By night seven threads run out from the spore shrine, and one of them goes to a young tree that has grown by a foot since the spring. The stump is dark. There is moss on it, and in the moss a nest.",
+   "heard": "They cut down the great one up there in my great-grandmother's time, and she always said that it still groaned at night. Not any more, says the keeper, it's asleep now. And I, old fool that I am, have gone up there and put a shawl on it."
+  },
+  {
+   "id": "other",
+   "title": "A little, every night",
+   "sits": 1,
+   "burning": [1.0, 0.7],
+   "text": "You put it back exactly as it was. The stump lights up again, and all round, one after another, they go back to being a little dimmer than they need be; and one could swear that they are relieved. Nobody says anything. \"And that one?\" you say after a time, and mean the small one. The keeper sighs, and takes off her soft shoes, and sets one bare foot on its root and the other one on the altar's. It begins to glimmer, as far as the lowest leaves. \"An hour every evening,\" she says. \"I've nothing else on. At my age one's glad to be in between.\"",
+   "win": {"item": "stump_ring", "count": 1, "boon": "humble_heart", "boon_days": 7},
+   "after": "By night seven threads run out from the spore shrine, and one of them goes to a stump that was felled two hundred years ago. Beside it sits the keeper with her shoes off, and keeps a small tree company.",
+   "heard": "The trees are just like us, says the keeper. Everybody knows that old Jost can't saw straight any more, and everybody still brings him their planks. Now who told *her* that? And there stands Jost, behind me, and wants to know why I've gone so red."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "sign": "gives",
+   "special": ["the oak", "oak"],
+   "said": "People say that the oak up there is the greatest tree in the parish, and that it looks like somebody who has not slept.",
+   "words": {
+    "met_text": "You breathe in a little of it. Then you see them. Seven threads run out over the ground to seven things that stand about, and small lights go along them; and they cross, and creep under one another, and no eye can follow a single one to its end. The keeper has known them for forty years, and goes about in soft shoes. \"Everybody gives a bit and gets a bit,\" she says. \"Only there's *one* that gives more than it's got, and it'll be the death of it, and I can't find out which thread is its. And over there's a small one that gets nothing at all.\" It stands there quite dark. \"Tread on one. Go on, they don't mind. Whatever hangs on it goes out, for as long as you stand there. But when it's the one that gives too much, it's the other way round. Then it'll get its breath back, and burn *up*.\"",
+    "found": "You stand on it. And over there {what} burns up, right into the smallest twigs, like somebody who has at last been told to sit down. The others grow a little thinner. So it is this one.",
+    "refuse2": "{what} goes dark, and nobody is any the better for it. You put the thread back. \"Not *that* one,\" says the keeper. \"The one where somebody burns up when you stand on it.\"",
+    "ask_title": "The oak",
+    "ask_text": "You feel your way along it to the end. There stands the oak. It is four hundred years old, and its leaves hang on it like washing. The keeper lays her hand on the bark, and keeps it there. \"It's *frightened*,\" she says. An acorn of its own has come up, nine years ago, over there, a few steps off. It is the small dark one. The oak cannot see it, there is a stone between. So every night it sends all that it has into the middle, for somebody there to pass on. And in the middle everybody sends, and everybody takes, and nobody has ever said whose it was. The small one has never had a drop of it.",
+    "one": "Lay the oak's thread straight over to the small one",
+    "other": "Tie a loop in it, so that only half goes through"
+   },
+   "ends": {
+    "one": {
+     "title": "Straight over",
+     "laid": 1,
+     "burning": [1.3, 1.2],
+     "text": "You lay it over. The first light goes across and stops in front of the small one, as one does at a door, and goes in. Then nothing happens for so long that the keeper sits down. And then the oak lets go. One can hear it; it creaks from the top to the bottom, like a man who has got his boots off. For nine years it has been sending all that it had out into the world, by way of strangers, with no name on it, and it had only had to go a few steps. In the morning there are buds on it. It is quite the wrong time for that. \"There'll be talk,\" says the keeper, and looks at the ground. \"You've no idea how they talk.\"",
+     "win": {"item": "worried_acorn", "count": 1, "boon": "deep_roots", "boon_days": 7},
+     "after": "By night the threads run out from the spore shrine, and one of them runs from the old oak straight to a young one. The young one has begun to give itself airs. The oak has slept through two storms.",
+     "heard": "My mother sends me a cheese every month, by the carter, by way of my aunt, because she doesn't know whether I'm eating. She lives across the *green*. So I went over yesterday, and knocked. The keeper up there had been saying something about an oak."
+    },
+    "other": {
+     "title": "Only half",
+     "sits": 0,
+     "loop": 1,
+     "burning": [1.2, 0.5],
+     "text": "You tie it as one ties a shoe. The oak feels it. One sees how it sends, and how half of that comes back to it; and it sends that, and half of it comes back; and for the first time in nine years there is something left over, and it does not know what to do with it. So it puts it into acorns. They come down all night and on every side, as when somebody turns out his pockets, and the keeper sits among them with a pot on her head. One of them rolls as far as the small dark one, and leans against it. In the morning the small one is a very little bit less dark. It may be the company.",
+     "win": {"item": "worried_acorn", "count": 1, "boon": "patience", "boon_days": 7},
+     "after": "By night the threads run out from the spore shrine, and in one of them there is a loop. The oak has leaves again, right to the top. The ground is covered with acorns and jays, and the small one stands in the midst of them and is not alone.",
+     "heard": "There's such a year for acorns up there that they've driven the pigs over from *both* villages. One only has to stop it from worrying, says the keeper. I said, the pig? No, she says. The oak."
+    }
+   }
+  },
+  {
+   "sign": "his",
+   "special": ["", ""],
+   "said": "People say that whoever has breathed that dust is never quite alone again. They don't say whether that's a good thing.",
+   "words": {
+    "met_text": "You breathe in a little of it. Then you see them. Seven threads run out over the ground to the things that stand about, and small lights go along them; and they cross, and creep under one another, and no eye can follow a single one to its end. You count what they lead to. There are six. \"Yes,\" says the keeper, who has known them for forty years, and goes about in soft shoes. \"Since yesterday it's seven threads, and six at the other end. And over there's a small one that would have been glad of the seventh.\" It stands there quite dark. \"Tread on one. Go on, they don't mind. Whatever hangs on it goes out, for as long as you stand there. And if none of the six goes out, look round you *carefully*.\" About your boots the grass is shining a little. It will be the dew.",
+    "found": "You stand on it. You look round. They burn, all six of them. It has gone dark about your own boots. You lift your foot, and it comes back. You put it down, and it is gone. So it was not the dew.",
+    "refuse2": "{what} goes dark, and nobody is any the better for it. You put the thread back. \"Not one of the six,\" says the keeper. \"The seventh. The one where they all go on burning.\"",
+    "ask_title": "The seventh",
+    "ask_text": "It ends at you. You take three steps to the side, and it comes along over the grass, in no hurry, like a dog that knows the way. \"They don't do that for everybody,\" says the keeper. \"You'll have slept out a good deal. And they've no eyes, you see. What lies there on the ground they take for one of their own; and when it's cold, and a long way from the others, they send a bit more.\" You think of certain nights when you woke up and it was freezing, and you were less cold than you ought to have been. Over there stands the small one, and is dark.",
+    "one": "\"Give it to the small one. I'll manage.\"",
+    "other": "Leave it where it is"
+   },
+   "ends": {
+    "one": {
+     "title": "I'll manage",
+     "laid": 1,
+     "hairs": 1,
+     "burning": [0.0, 1.2],
+     "text": "You lay it over. The small one takes it and does not say thank you; at that age they don't. About your boots it is dark, and the grass is only grass, and wet. So that is that. You button up your coat. You have not gone ten steps when it is shining again about your feet. You look round. There stand the six, and each of them is a little darker than it was; and from every one of them comes a thread as thin as a hair, and they all go to you. \"Well,\" says the keeper, \"did you think that they can't count?\"",
+     "win": {"item": "hair_of_light", "count": 1, "boon": "warm_bones", "boon_days": 7},
+     "after": "By night the threads run out from the spore shrine, and one of them goes to a small tree that has put out a leaf. When you are there six more can be seen, as thin as hairs. They are yours.",
+     "heard": "The keeper asks after you every time! Is he eating? Has he got a coat? I said, who? The one with the boots, she says; *they* want to know. Who's they? And then she just waved her arm about, at the whole of the wood."
+    },
+    "other": {
+     "title": "Like a dog",
+     "sits": 0,
+     "follows": 1,
+     "burning": [0.0, 0.7],
+     "text": "You leave it where it is. One ought not to be too proud to be given something in the dark. The keeper nods. She gives the small one a spoonful out of her own bowl; that will do until the spring, she says, there is always somebody who comes along after. When you go it goes with you as far as the last tree. There it stops, and lifts its end a little, which a thread really cannot do. That night you lie on the bare ground, in the rain, and in the morning you are dry down one side.",
+     "win": {"item": "hair_of_light", "count": 1, "boon": "warm_bones", "boon_days": 7},
+     "after": "By night seven threads run out from the spore shrine. Six of them end somewhere. The seventh lies in the grass by the way with its end a little raised, and when you come, it comes.",
+     "heard": "I'd fallen asleep in the wood, over the berries. And I wake up, and there's moss on me, up to here, and it's been tucked in. *Tucked in!* I've told nobody but you. One says thank you, doesn't one? I said it to a birch."
+    }
+   }
+  }
+ ],
+ "items": {
+  "stump_ring": {"name": "a ring of wood from an old stump", "desc": "It is the outermost. It grew two hundred years after the tree had been cut down.", "value": 9},
+  "worried_acorn": {
+   "name": "an acorn from a worried oak",
+   "desc": "It is much heavier than the others. Everything has been put in, to be on the safe side.",
+   "value": 8
+  },
+  "hair_of_light": {
+   "name": "a thread as thin as a hair",
+   "desc": "By day one does not see it. It lies across your hand, and one end of it always points back the way you came.",
+   "value": 10
+  }
+ }
+}

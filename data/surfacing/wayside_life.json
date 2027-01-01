@@ -28,7 +28,8 @@
     "hide_m": 115.0,
     "reach_m": 4.5,
     "watch_reach_m": 14.0,
-    "people_cap": 64
+    "people_cap": 64,
+    "people_within_m": 230.0
   },
   "hours": {
     "doc": "Named spans of the valley clock (from, to; to < from wraps midnight).",
@@ -97,10 +98,10 @@
     },
     "traveller_rest": {
       "hours": "all", "seasons": [], "weight": 0.8, "night_weight": 0.3, "people": [1, 2], "peace": true, "war_trace": "",
-      "role": "traveller", "poses": ["lean_rest", "sit", "idle_look"], "teller": "traveller", "filler": true,
+      "role": "traveller", "poses": ["sit_drink", "sit_talk"], "teller": "traveller", "filler": true,
       "prompt": "[@interact] Talk with the traveller", "title": "A traveller resting",
       "body_day": "Someone on the road has stopped to rest their feet and watch who passes.",
-      "body_night": "A late walker leans on the stone, catching their breath before the last mile.",
+      "body_night": "A late walker sits by the road, catching their breath before the last mile.",
       "body_wet": "Someone has stopped with their hood down over their face, making up their mind whether to go on in this.",
       "body_hard": "Someone has stopped behind what little shelter there is and will not go a step further until it has blown over.",
       "choices": ["talk", "leave"]
@@ -143,7 +144,7 @@
     },
     "field_work": {
       "hours": "work", "seasons": ["spring", "summer", "autumn"], "weight": 1.6, "people": [2, 4], "peace": true, "war_trace": "abandoned_field",
-      "role": "farmhand", "season_poses": {"spring": ["hoe", "hoe", "carry"], "summer": ["mow", "mow", "carry"], "autumn": ["carry", "mow", "carry"]},
+      "role": "farmhand", "season_poses": {"spring": ["hoe", "hoe", "tend"], "summer": ["mow", "mow", "tend"], "autumn": ["mow", "tend", "mow"]},
       "poses": ["hoe"], "teller": "child",
       "prompt": "[@interact] Lend a hand in the field", "title": "Work in the fields",
       "body_spring": "Sowing: {count_word} bent over the furrows, a child scaring the crows off the seed.",
@@ -294,11 +295,9 @@
     "seasons": {"spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter"}
   },
   "looks": {
-    "doc": "Placeholder looks (no theme colours in code): the trace markers' colour by trace kind, the camp fire's light, and the crowd rig role each scene role is dressed as (NpcAssembler roles).",
+    "doc": "Placeholder looks (no theme colours in code): the camp fire's light, and the crowd rig role each scene role is dressed as (NpcAssembler roles).",
     "fire_light": [1.0, 0.6, 0.3],
-    "smoke": {"colour": [0.55, 0.53, 0.5, 0.35], "amount": 10, "amount_thick": 24, "lifetime_s": 6.0},
-    "marker_default": [0.18, 0.15, 0.13],
-    "markers": {"battle": [0.33, 0.28, 0.2], "plague": [0.33, 0.28, 0.2], "abandoned_field": [0.45, 0.4, 0.25]},
+    "smoke": {"colour": [0.55, 0.53, 0.5, 0.35], "amount": 18, "amount_thick": 30, "lifetime_s": 6.0},
     "rig_roles": {"pilgrim": "priest", "mourner": "priest", "guard": "guard", "default": "commoner"}
   },
   "animals": {

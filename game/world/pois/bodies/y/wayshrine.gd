@@ -13,6 +13,7 @@ extends RefCounted
 ##   marks   tended: a garland and flowers, all candles lit; neglected (a poor land, nobody's offering): the lamp out, webs, weeds, moss,
 ##           and nobody kneels there
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const S := PoiCanvas.S
 const STARS := [[Vector2i(-3, 3), Vector2i(-1, 5), Vector2i(1, 4), Vector2i(3, 6), Vector2i(2, 9)], [Vector2i(-3, 8), Vector2i(-1, 6), Vector2i(0, 3), Vector2i(2, 5), Vector2i(3, 9)],
@@ -475,8 +476,7 @@ static func _gifts(c: PoiCanvas, spec: Dictionary, p: Dictionary, lit: bool, y: 
 		for q in (9 if fresh else 3):                                         # flowers laid at its foot
 			var i := c.cx + (6 + int(c.h(q, 15) * 4.0)) * (1 if q % 2 == 0 else -1)
 			var kk := k + 4 + int(c.h(q, 17) * 2.0)
-			c.fill("tuft", i, c.gy, kk, i, c.gy + 1, kk)
-			c.fill("bloom" if q % 2 == 0 else "accent", i, c.gy + 2, kk, i, c.gy + 2, kk)
+			Green.small(c, "flower", float(i - c.cx) * PoiCanvas.S, float(kk - c.cz) * PoiCanvas.S, 0.8 + 0.3 * c.h(q, 18), 0.0, q % 2)
 
 
 ## The star stone: a leaning slab bored with holes, a figure of the sky; chalk joins them when it has been read.

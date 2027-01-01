@@ -4209,6 +4209,26 @@
    ]
   },
   {
+   "id": "surfacing.place_voices",
+   "match": "surfacing/place_voices.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.place_kin",
+   "match": "surfacing/place_kin.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments_list",
+   "match": "surfacing/moments/_moments.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments",
+   "match": "surfacing/moments/*.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.bodies",
    "match": "surfacing/bodies/*.json",
    "collections": [

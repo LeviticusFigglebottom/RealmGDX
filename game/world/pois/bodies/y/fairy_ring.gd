@@ -12,6 +12,7 @@ extends RefCounted
 ##   card    ritual: a crust of bread inside the ring; rest: the log swept of its leaves, the grass before it pressed flat
 ##   parts   by night only, small lights that go round it, slowly, some one way and some the other; the caps' gills shine
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const S := PoiCanvas.S
 
@@ -42,7 +43,7 @@ static func _roles(c: PoiCanvas) -> void:
 	Kit.role(c, "gill", "gill", "fungal_forest", false, VoxelPalette.Surface.SKIN)
 	Kit.role(c, "shine", "sporeglow", "fungal_forest", true)
 	Kit.role(c, "mote", "firefly", "mangrove", true)
-	Kit.role(c, "rank", "karstgreen", "karst", false, VoxelPalette.Surface.GRASS)
+	c.roles["rank"] = c.roles["ground"]                                       # the land's own turf
 	Kit.role(c, "thread", "mycelium", "fungal_forest")
 	Kit.role(c, "crust", "sandstone")
 	Kit.role(c, "tuft", "tuft")
@@ -154,7 +155,10 @@ static func _ground(c: PoiCanvas, spec: Dictionary, at: Vector2, r: float) -> vo
 			elif d < r + 1.4:
 				var thin := (d - r) / 1.4
 				if c.h(i / 2, k / 2, 6) * 0.6 + Kit.noise(sd + 4, float(di) * S, float(dk) * S, 0.7) * 0.4 > 0.42 + 0.5 * thin:
-					c.fill_id(c.shade("rank" if thin < 0.35 else "tuft", i / 4, k / 4), i, l, k, i, l + int(c.h(i, k, 8) * (3.2 - 2.5 * thin)), k)
+					if thin < 0.5:
+						c.fill_id(c.shade("rank", i / 4, k / 4), i, l - 1, k, i, l - 1, k)
+					if posmod(i, 3) == 0 and posmod(k, 3) == 0 and c.h(i, k, 8) < 0.55 - 0.3 * thin:
+						Green.small(c, "tuft", float(i - c.cx) * S, float(k - c.cz) * S, 1.15 - 0.4 * thin, NAN, di)
 	for q in 11:                                                                             # the threads
 		var a := TAU * (float(q) + 0.6 * c.h(q, 31)) / 11.0
 		var d := 0.35 + 0.8 * c.h(q, 33)
@@ -201,48 +205,10 @@ static func _table(c: PoiCanvas, _spec: Dictionary, at: Vector2, r: float) -> vo
 	c.blob("stone", Vector3(i, y + h + 2, k), Vector3(10.0, 2.6, 8.0), 0.12)
 
 
-## One toadstool, `hi` metres high: a stem swollen at its foot, a cap with pale gills, a ring on the tall ones, a slight lean outward.
-static func _cap(c: PoiCanvas, q: Vector2, hi: float, a: float, n: int) -> void:
-	var hv := maxi(int(roundf(hi * 8.0)), 1)
-	var i := c.vi(q.x)
-	var k := c.vk(q.y)
-	var y := c.ground_at(i, k)
-	if hv <= 3:                                                                               # a button
-		c.fill("gill", i, y - 1, k, i, y + hv - 2, k)
-		c.fill("cap", i, y + hv - 1, k, i, y + hv - 1, k)
-		if hv == 3:
-			for e: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				c.fill("cap", i + e.x, y + 1, k + e.y, i + e.x, y + 1, k + e.y)
-		return
-	var rc := clampf(1.3 + float(hv) * 0.36 * (0.85 + 0.4 * c.h(n, 41)), 1.5, 7.6)
-	var rs := maxf(rc * 0.24, 0.6)
-	var lean := Vector2(sin(a), cos(a)) * float(hv) * 0.07 * c.h(n, 43)
-	var gill := c.shade("gill", n)
-	var skin := c.shade("cap", n, 1)
-	Kit.disc(c, gill, i, k, rs + 0.7, y - 1, y + maxi(hv / 9, 0))
-	for t in hv - 1:
-		var o := lean * float(t) / float(hv)
-		Kit.disc(c, gill, i + int(roundf(o.x)), k + int(roundf(o.y)), rs, y + t, y + t)
-	var ti := i + int(roundf(lean.x))
-	var tk := k + int(roundf(lean.y))
-	var dome := maxi(int(roundf(rc * 0.62)), 2)
-	var top := y + hv - 1
-	if hv > 9:
-		c.disc("gill", i + int(roundf(lean.x * 0.6)), k + int(roundf(lean.y * 0.6)), rs + 1.0, y + hv * 3 / 5, y + hv * 3 / 5, 1)
-		Kit.disc(c, c.shade("shine", n), ti, tk, maxf(rc * 0.45, rs + 1.0), top - 1, top - 1)
-	Kit.disc(c, c.shade("thread", n), ti, tk, rc * 0.86, top, top)
-	for t in dome:
-		var u := (float(t) + 0.5) / float(dome)
-		Kit.disc(c, skin, ti, tk, maxf(rc * sqrt(maxf(1.0 - u * u, 0.0)), 0.6), top + 1 + t, top + 1 + t)
-	if hv > 9:                                                                                # flecks of the skin it grew out of
-		for f in 5:
-			var fa := TAU * c.h(n, 51 + f)
-			var fd := rc * (0.25 + 0.5 * c.h(n, 61 + f))
-			var fi := ti + int(cos(fa) * fd)
-			var fk := tk + int(sin(fa) * fd)
-			var ft := c.vol.get_column_top(fi, fk)
-			if ft > top:
-				c.fill("thread", fi, ft + 1, fk, fi + 1, ft + 1, fk)
+## One toadstool, `hi` metres high, leaning a little as each likes: the woods' own kind, pale, its gills alight by night.
+static func _cap(c: PoiCanvas, q: Vector2, hi: float, _a: float, n: int) -> void:
+	Green.put(c, "ring_cap", q.x, q.y, maxf(hi, 0.14), NAN, n)
+	c.plants.back()["soft"] = hi < 0.7                                                       # only the great ones stand in one's way
 
 
 ## The one thing in its middle, by which people know this ring from the next.

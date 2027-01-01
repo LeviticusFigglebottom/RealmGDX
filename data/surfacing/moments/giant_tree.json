@@ -1,0 +1,73 @@
+{
+ "doc": "The elder tree: plant what lies among the roots (tale: an acorn, a horseshoe, a wooden bird) out of its shade, farther than shade_m from its middle. The next day it is up and wants tying; the day after it is a tree. In the shade it has come to nothing by the next day. Two answers under the new tree: keep, open.",
+ "shade_m": 13.0, "cues": {"taken": "hand_wood_1", "taken_2": "pl_coins_1"},
+ "said": "People say that whatever is laid between its roots is not a gift to the tree. It is something that somebody could not bring himself to plant.",
+ "words": {
+  "take": "Pick up the acorn", "plant": "Bury it here", "tie": "Tie it to a stick", "tree": "Stand under the new tree",
+  "taken": "It is as large as a hen's egg, and it is warm. You have the feeling that it is in a hurry. It wants to go into the ground, but not here, where not even grass will grow.",
+  "light_here": "Here there is sky over you again. Here something might come up.",
+  "in_shade": "You press the earth down with your boot. Above you the old crown shuts over the last bit of blue.",
+  "in_light": "You press the earth down with your boot. The sun lies on it. One could think that it moved. Look in again tomorrow.",
+  "withered": "Nothing has come up. It lies between the roots again, washed clean, as though somebody had brought it back. Too dark, no doubt. It wants the sky.",
+  "tied": "Overnight, as high as your chest, and it cannot stand yet. You lend it a stick and your neckcloth. Tomorrow it will know how.",
+  "tree_title": "Since yesterday", "tree_text": "It is a tree. It has a crown one can sit under and a bird that sits there already, looking as if it had been born here. It is three days old. From over there the old one leans across a little, in no wind at all. You have a hand on the bark, and under the bark something is still running upward as fast as it can.",
+  "keep": "Say to it: \"Slowly. There is time.\"", "open": "Say to it: \"As high as you like.\""
+ },
+ "ends": [
+  {"id": "keep", "title": "There is time",
+   "text": "You say it. What was running under your hand hesitates. Then it goes on, but at another pace, the pace at which such things are done, and you have to wait a long time to feel it at all. One leaf comes down, green, into your open hand, and that is that. In two hundred years people will sit here and say that it must be very old. You are the only one who knew it when it was in a hurry.",
+   "win": {"item": "first_leaf", "count": 1, "boon": "patience", "boon_days": 7},
+   "after": "In the light before the elder tree stands a young one with your neckcloth round it. It is in no hurry.",
+   "heard": "There's a tree up there that wasn't there on Sunday. I said, one doesn't notice trees. My wife said, *that* one has a neckcloth on."},
+  {"id": "open", "title": "As high as you like",
+   "text": "You say it. There is a sort of gasp in the wood. It goes up through your hand like a shout up a stairwell, twigs come down, the bird says something rude, and high up, where you can hardly see it any more, a last small leaf unfolds, and is looking over the old one's shoulder. Then it stops. It has seen the sea, you think. It seems to have been that.",
+   "win": {"item": "first_leaf", "count": 1, "boon": "far_sight", "boon_days": 7},
+   "after": "In the light before the elder tree stands another with your neckcloth round it. The two have their heads together. By night one hears the young one ask.",
+   "heard": "The big tree has got a child! It's out there with its hair on end, a yard taller every time I look. The old one has put a branch round it. You may laugh."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that a smith laid the horseshoe there when his mare died, and that he said that it was for next time.",
+   "words": {
+    "take": "Pick up the horseshoe",
+    "taken": "It is worn through at the toe, off a heavy horse, and somebody has polished it for years. You feel a fool. All the same, it would like to be in the ground, and not here, where not even grass will grow.",
+    "tied": "Overnight, as high as your chest: a grey stem, and leaves the colour of rust, which click. It cannot stand yet. You lend it a stick and your neckcloth.",
+    "tree_text": "It is a tree. Its leaves are iron, red with rust, and the wind goes through them like somebody looking for a key. It is three days old. Somewhere up there a shoe hangs, and another, still small, quite soft. Then the whole crown rings, once, and you hear why: a horse has come out of the wood, an old mare, heavy, unshod on one foot. She stands there and holds it up.",
+    "keep": "Pick her a shoe that is ripe", "open": "Let her take one herself"},
+   "ends": {
+    "keep": {"title": "Ripe",
+     "text": "You take one that comes away of itself. It fits. It needs no nails, it goes on as one puts one's hand into another's. She sets the foot down and leans her whole great head against you, so that you have to take a step back, and there is somebody's old brand on her neck: a hammer. In the evening you hear a forge going, in a village where the smith, they tell you, has not lit it since she died.",
+     "win": {"item": "rust_leaf", "count": 1, "boon": "ancestors_nod", "boon_days": 7},
+     "after": "In the light before the elder tree stands one with iron leaves and your neckcloth. Whoever has a horse that is lame finds a shoe under it, and it is the right one.",
+     "heard": "Our smith has got his mare back. I'm not saying anything. She died, I was *there*. She's in the yard. He's telling her about the last nine years, and she's eating his hat."},
+    "open": {"title": "Herself",
+     "text": "She stretches her neck and picks one as she would an apple. She looks at you, with the shoe between her teeth, and you understand that this one is not for her. She lays it before your feet. Then she goes back into the wood with three shoes on, unevenly, and in no way sad, and long after one has stopped seeing her one hears it: three, and a soft one. Three, and a soft one.",
+     "win": {"item": "ripe_horseshoe", "count": 1, "boon": "light_feet", "boon_days": 7},
+     "after": "In the light before the elder tree stands one with iron leaves and your neckcloth. At night a horse goes by there that has three shoes.",
+     "heard": "I heard a horse last night with one foot bare. The smith heard it too. He was at the window in his shirt, and do you know, he was *smiling*. He's left the yard gate open since."}}},
+  {"said": "People say that a child carved that bird with one short wing, and laid it there so that it should learn.",
+   "words": {
+    "take": "Pick up the wooden bird",
+    "taken": "One wing is shorter than the other. Somebody small has cut it, and pressed hard. It would like to be in the ground, oddly enough, for a bird. But not here, where not even grass will grow.",
+    "tied": "Overnight, as high as your chest, and the buds on it have beaks. It cannot stand yet. You lend it a stick and your neckcloth.",
+    "tree_text": "It is a tree. It is three days old, and it is full of birds, and they are wood. They sit along the boughs like pears, by the stalk, and each of them has one short wing. Now and then one of them opens an eye to see whether it is time. They are all looking at you. It seems that somebody has to say it.",
+    "keep": "\"Stay as long as you like.\"", "open": "\"Now.\""},
+   "ends": {
+    "keep": {"title": "As long as you like",
+     "text": "They shut their eyes again, one after the other, with a tiny click. It was not what they had expected, and you see that they are glad. In the evening they begin to sing, quite softly, each with its beak shut, and it sounds like somebody whittling. The one nearest to you has turned its short wing to you so that you can see the marks of the knife. Whoever cut it pressed hard, and was very fond of it.",
+     "win": {"item": "bird_bud", "count": 1, "boon": "small_wish", "boon_days": 7},
+     "after": "In the light before the elder tree stands one with your neckcloth, full of wooden birds. They are thinking about it.",
+     "heard": "You must go and hear that tree. My little one has been every evening. She says that they aren't asleep, they're practising."},
+    "open": {"title": "Now",
+     "text": "All of them. It makes a noise like a cart of kindling being tipped out into the sky. They fly badly, with one short wing each, in circles, a whole flock that keeps turning to the left, and they shout with joy. They go three times round the elder tree. Then they get the knack of it, and grow small, over the wood, still leaning. One has stayed on your shoulder. It is only wood, when you take hold of it.",
+     "win": {"item": "bird_bud", "count": 1, "boon": "light_feet", "boon_days": 7},
+     "after": "In the light before the elder tree stands one with your neckcloth and nothing else in it but stalks. In spring they come back to it. They always come from the left.",
+     "heard": "Wooden birds! A flock of them, over the church, going round to the left! The old woman from the mill sat down in the road. She said, I made that. When I was *six*. I made that."}}}
+ ],
+ "items": {
+  "first_leaf": {"name": "the first leaf of a tree", "desc": "Green, and it stays so. You knew the tree when it was in a hurry.", "value": 9},
+  "rust_leaf": {"name": "an iron leaf", "desc": "It clicks when a horse goes by. It has never yet been wrong.", "value": 12},
+  "ripe_horseshoe": {"name": "a horseshoe, picked ripe", "desc": "It has a stalk. The farrier has asked you to put it away.", "value": 14},
+  "bird_bud": {"name": "a wooden bird on a stalk", "desc": "One wing is short. At times, when nobody holds it, it has its eyes open.", "value": 11}
+ }
+}

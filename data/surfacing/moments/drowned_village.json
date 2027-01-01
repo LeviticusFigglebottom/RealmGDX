@@ -1,0 +1,384 @@
+{
+ "doc": "The ninth bell: at low light (hours) eight strokes come up from below, stroke_s apart; the ninth is his. water_m: the water's face over the floor. street_s: so long the village stands when nobody hurries it; after_s: from the last answer to the bell. asks: the three who ask him something (who; at: street or loft), q0 to q2 with who, text, true, kind and what each answer brings; people: how many stand there, the askers among them; others: who they are. Ends: told (two true answers of three), kind, supper (he sat down and stayed).",
+ "live_m": 95.0,
+ "shows": [
+  "up",
+  "told"
+ ],
+ "hours": [
+  18.5,
+  23.5
+ ],
+ "stroke_s": 2.6,
+ "street_s": 200.0,
+ "after_s": 14.0,
+ "water_m": 0.3,
+ "people": 12,
+ "asks": [
+  {
+   "who": {
+    "role": "commoner",
+    "sex": "f",
+    "age_band": "elder",
+    "wealth": "poor"
+   },
+   "at": "street"
+  },
+  {
+   "who": {
+    "role": "worker",
+    "sex": "m",
+    "age_band": "adult",
+    "wealth": "poor"
+   },
+   "at": "street"
+  },
+  {
+   "who": {
+    "role": "commoner",
+    "sex": "m",
+    "age_band": "elder",
+    "wealth": "poor"
+   },
+   "at": "street"
+  }
+ ],
+ "others": [
+  {
+   "role": "commoner",
+   "sex": "f",
+   "age_band": "adult",
+   "wealth": "poor"
+  },
+  {
+   "role": "commoner",
+   "sex": "m",
+   "age_band": "young",
+   "wealth": "poor"
+  },
+  {
+   "role": "worker",
+   "sex": "m",
+   "age_band": "adult",
+   "wealth": "poor"
+  },
+  {
+   "role": "commoner",
+   "sex": "f",
+   "age_band": "young",
+   "wealth": "poor"
+  },
+  {
+   "role": "fisher",
+   "sex": "m",
+   "age_band": "elder",
+   "wealth": "poor"
+  },
+  {
+   "role": "commoner",
+   "sex": "f",
+   "age_band": "adult",
+   "wealth": "poor"
+  },
+  {
+   "role": "commoner",
+   "sex": "m",
+   "age_band": "adult",
+   "wealth": "poor"
+  },
+  {
+   "role": "commoner",
+   "sex": "f",
+   "age_band": "elder",
+   "wealth": "poor"
+  },
+  {
+   "role": "worker",
+   "sex": "m",
+   "age_band": "young",
+   "wealth": "poor"
+  }
+ ],
+ "said": "People say that a bell is heard from there at low light, and that one should count, and not help.",
+ "words": {
+  "stone": "Read what is cut low on the stone",
+  "stone_title": "Under the names",
+  "stone_text": "Forty names, and a line for how high it stood. Lower down, where one has to kneel and push the moss aside, somebody with a worse chisel has added: THE BELL GAVE EIGHT. THEN THE ROPE WAS WET. So it was at low light, you think, when people sit down to eat; and the ninth stroke is owing.",
+  "clear": "Free the bell of its weed",
+  "ring": "Ring the bell",
+  "cleared": "It comes off in ropes, black, with small shells in it. Then the clapper swings by itself, once, and does not quite touch. The bell would sound now. Wait for low light, and count.",
+  "by_day": "It rings out over grass and roofs, and a few crows go up. Nothing else had been waiting for it. The stone says nine, and low light.",
+  "spent": "It rings. Down there it stays quiet, as in a house where somebody has just left by the wrong door. Tomorrow evening, then.",
+  "too_soon": "One stroke, and it is yours. The other eight have not been rung yet. Be still for a moment, and listen down.",
+  "into": "You have rung into them. Below, somebody stops, and one can hear him being patient. They begin again at one.",
+  "first": "A bell. Not this one: it hangs still, and you are looking at it. The stroke came up from below, through the boards and your feet. One.",
+  "eighth": "Eight. And then the place where the ninth should be, as clear as a missing tooth.",
+  "goes_down": "Nine. The water gives a sigh, and begins to go. But it is not the water alone, you see then: the roofs shake themselves, and there are walls under them. The village is getting up.",
+  "home": "Doors stand open, with light in them. Somebody has carried out a table. There are a dozen people down there and a dog, and they look up to the tower, and one of them waves with a spoon.",
+  "sit": "Sit down where a place is laid",
+  "sat": "There is one place more than there are people, and you sit in it. A bowl is put before you. Nobody asks whether you are hungry. It smells of leek. It would be easy to stay.",
+  "again": "The bell. Nobody is up there. Everybody at the table puts down what he has in his hand. One.",
+  "knees": "Four. There is water about your knees, and it is not cold. Get up on the boards, or to the bank.",
+  "from_boards": "Four. Where the street was the water runs in, quite quietly, from under every door. They have gone inside. They shut the doors behind them, as one does.",
+  "caught": "Eight. It closes over the street with you in it, and something lifts you under the arms, not roughly, and puts you on the bank. You cough up half a pail. Tomorrow evening you should mind the bell.",
+  "unasked": "Eight, and it is water again and a few old roofs. Somebody had still wanted to ask you something. You saw it in how she stood. Tomorrow evening, then.",
+  "q0": "Speak to the woman with the bowls",
+  "q0_who": "The woman with the bowls",
+  "q0_text": "She counts the bowls, and counts the people, and looks at you as if you might help with it. \"You come from outside,\" she says. \"One loses track, with the washing and all. What year have we now?\"",
+  "q0_true": "\"It is the year {year}.\"",
+  "q0_kind": "\"The same as yesterday. Only a day later.\"",
+  "q0_true_a": "She moves her lips over it. Then she takes four bowls off the table again, very gently, and puts them under her arm.",
+  "q0_kind_a": "\"That's what I said!\" she says, over her shoulder, to somebody who must have said something else, and she lays another spoon.",
+  "q1": "Speak to the man with wet sleeves",
+  "q1_who": "The man with wet sleeves",
+  "q1_text": "He had the watch on the dyke. He says so at once, before his name. \"I went round it at dusk, all of it, with the lantern. It was sound. And then it went, all the same. What did I not see?\" On the stone outside there are marks beside one name; you have read them. The next village cut the dyke, to save its own.",
+  "q1_true": "\"Nothing. It was cut, from the other side, by your neighbours.\"",
+  "q1_kind": "\"Nothing. No dyke could have held that night.\"",
+  "q1_true_a": "He sits down on the ground. For two hundred years, it seems, he has been standing. \"Cut,\" he says. \"Oh, thank God.\" Then he hears what he has said.",
+  "q1_kind_a": "He nods, as he has nodded to everybody who told him so. His sleeves drip. He looks towards the dyke.",
+  "q2": "Speak to the old man by himself",
+  "q2_who": "The old man by himself",
+  "q2_text": "He waits until the others are talking. \"I'll not have them hear it,\" he says. \"But you'd know. Does anybody out there ask after us?\"",
+  "q2_true": "\"No. But they cut your names in stone, every one, and somebody keeps it clean.\"",
+  "q2_kind": "\"Every day. They talk of nothing else.\"",
+  "q2_true_a": "\"In stone,\" he says. \"Well. That will have cost something.\" And after a while: \"Is mine spelled with two l's?\" It is.",
+  "q2_kind_a": "\"Every day,\" he says. He has been lied to by grandchildren, and he pats your arm. \"You're a good lad to say so,\" he says to whoever you are."
+ },
+ "ends": [
+  {
+   "id": "told",
+   "title": "They know it now",
+   "win": {
+    "item": "village_door_key",
+    "count": 1,
+    "boon": "true_answer",
+    "boon_days": 3
+   },
+   "text": "They have it from you, and they have told one another; you saw it go round the table like the salt. When the eighth stroke falls nobody runs. They put the benches up, as one does before a journey, and the woman hangs the key on the nail outside and looks up, to be sure that you have seen it. Then the water comes, a hand lower than it used to stand. One house does not go down with the rest. There is a light in it, and it is dry to the threshold.",
+   "after": "One house stands clear of the water now, and at night there is a light in it. Nobody lives there. Whoever has got wet can go in and get dry.",
+   "heard": "There's a house standing out at the drowned village! A whole one, with a door! My cousin slept in it. He says that the bed had been turned down for him, and that he was never so well rested in his life.",
+   "beacon": {
+    "role": "lamp",
+    "y_m": 5.2,
+    "m": 500.0
+   }
+  },
+  {
+   "id": "kind",
+   "title": "They will ask again",
+   "win": {
+    "item": "supper_bread",
+    "count": 1,
+    "boon": "quiet_dead",
+    "boon_days": 4
+   },
+   "text": "They go in laughing, and somebody calls back to you to come sooner next time, and bring your appetite. Eight. The water lies there and has nothing to say. In your hand is half a loaf, wrapped in a cloth; it is still warm, and it will be so tomorrow. They do not know. They will lay the table again, and ask, and somebody will have to think of an answer.",
+   "after": "At low light there are lamps under the water, where the roofs are. They are laying the table. They do not know, and nobody who comes by has the heart.",
+   "heard": "You can see them again, out there, of an evening. Lights, down in the water, going from house to house. My mother always said that they were happy. I used to think that she only said so."
+  },
+  {
+   "id": "supper",
+   "title": "You stayed to supper",
+   "win": {
+    "item": "drowned_spoon",
+    "count": 1,
+    "boon": "guest_right",
+    "boon_days": 3,
+    "minutes": 420,
+    "hurt": 0.05
+   },
+   "text": "It was leek, and after the leek there was a pie. Somebody told the one about the miller. You remember laughing, and the water in your lap, and that nobody minded it. Then it is morning, and you lie on the bank with your boots off and set side by side, as your hostess would have them. In your fist is a spoon. Your belly is full. You think that you were asked whether you would like to stay, and that you said: another time.",
+   "after": "On the bank stands a table with one place laid, and a bench. In the morning there is dew on everything but the bowl.",
+   "heard": "You're the one who ate with them! Don't deny it, you smell of leeks. The last one who sat down there was my great-uncle, and all he would ever say of it was that we don't salt enough."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "said": "People say that one child was not at table that night. It had climbed up on the roof with a cat, because there was fish.",
+   "asks": [
+    {
+     "who": {
+      "role": "commoner",
+      "sex": "f",
+      "age_band": "adult",
+      "wealth": "poor"
+     },
+     "at": "street"
+    },
+    {
+     "who": {
+      "role": "commoner",
+      "sex": "m",
+      "age_band": "adult",
+      "wealth": "poor"
+     },
+     "at": "street"
+    },
+    {
+     "who": {
+      "role": "commoner",
+      "sex": "f",
+      "age_band": "child",
+      "wealth": "poor"
+     },
+     "at": "loft"
+    }
+   ],
+   "words": {
+    "stone_text": "Thirty-nine names, and a line for how high it stood. The fortieth has been begun and struck out again, with one good stroke. Under it, on one's knees, one finds: THE BELL GAVE EIGHT. SHE WAS ON THE ROOF. So it was at low light, when they called the children in; and the ninth stroke is owing.",
+    "home": "Doors stand open, with light in them. There is a table, and round it people who do not sit. They are calling a name, all of them, up and down the street, not frightened yet, only cross. The gable at the end of the boards is dark. In it sits somebody small, with a cat.",
+    "sat": "You sit down in the one place that is empty. It is a low one, with a cushion on it. The talk stops. Then a bowl is put before you all the same, and a man says to his plate that it would only have got cold.",
+    "q0": "Speak to the woman who is calling",
+    "q0_who": "The woman who is calling",
+    "q0_text": "\"Ilse!\" she calls, and to you, quickly: \"So high, a red ribbon, and will not eat fish. It's nearly dark. You came along the boards. Have you seen her?\"",
+    "q0_true": "\"She is on the roof. She stayed there, that night, and the water did not get her.\"",
+    "q0_kind": "\"She will be playing somewhere. Children come when they are hungry.\"",
+    "q0_true_a": "She does not call any more. She looks up at the gable for a long time, with her hand over her mouth, and what is behind the hand is not grief.",
+    "q0_kind_a": "\"That one?\" she says. \"She'd starve sooner.\" She laughs, and calls again. One hears that she has called for a very long while.",
+    "q1": "Speak to the man with the lantern",
+    "q1_who": "The man with the lantern",
+    "q1_text": "He has a lantern, and has looked in the well. \"I boxed her ears today,\" he says. \"About the cat. I said she could sleep on the roof with it, for all I cared.\" He turns the lantern in his hands. \"One says such things. Do you think that she took it to heart?\"",
+    "q1_true": "\"She did as you told her. It is why she lived.\"",
+    "q1_kind": "\"She has forgotten it already.\"",
+    "q1_true_a": "\"Because I...\" he says. He sets the lantern down so carefully that it might be asleep. \"Then I was good for something,\" he says.",
+    "q1_kind_a": "\"I haven't,\" he says, and goes to look in the well.",
+    "q2": "Speak to the child in the gable",
+    "q2_who": "The child in the gable",
+    "q2_text": "She has a red ribbon and an armful of cat. \"I can see them,\" she says. \"They can't see me. I grew up, you know. I had four children and a boat. But of an evening I'm up here again.\" Down there they are calling. \"Should I go down? It's fish.\"",
+    "q2_true": "\"Not yet. But call to them. Let them hear that you are there.\"",
+    "q2_kind": "\"Go down to them. It was long enough.\"",
+    "q2_true_a": "She takes a breath as large as she is. \"I'M UP HERE!\" she shouts. \"I'M ALL RIGHT! I HAD FOUR!\" It goes quiet in the street. Then somebody begins to clap.",
+    "q2_kind_a": "She thinks about it, and gives you the cat to hold, and you hold nothing, a little warm. When you look down there is a red ribbon at the table, and it is getting a talking-to."
+   },
+   "ends": {
+    "told": {
+     "title": "She was on the roof",
+     "text": "She stood in the gable and told them all of it, at the top of her voice: the boat, the four, their names, and which of them would not eat fish. They stood in the street with their faces up as people stand at a fair. They were still asking her things when the water came, and nobody looked at it. It stands a hand lower now. One house has stayed up. A red ribbon is tied to the latch, and the key was put into your hand by somebody not much higher than your belt.",
+     "after": "One house stands clear of the water, with a light in it and a ribbon on the latch. On the bank people have begun to leave saucers for the cat.",
+     "heard": "My grandmother had it from hers, that she'd come off a roof out there as a child, and we never believed it, and now there's the house! With her ribbon! Four, she had. I come from the third, the one who wouldn't eat fish."
+    },
+    "kind": {
+     "title": "She has come in",
+     "text": "The table was full, for once. She was scolded, and kissed, and scolded, and had the bones picked out for her. She looked round for you when the eighth stroke fell, and laid her finger on her lips: she had not told them. Then there was water. In your pocket, wrapped in a leaf, lies somebody's piece of fish.",
+     "win": {
+      "item": "fish_in_a_leaf",
+      "count": 1,
+      "boon": "quiet_dead",
+      "boon_days": 4
+     },
+     "after": "At low light there are lamps under the water, and nobody calls any more. Now and then a cat sits on the highest roof, and it is quite dry.",
+     "heard": "They've stopped calling, out there. All my life, on still evenings, somebody was calling somebody in. I couldn't sleep last night for the quiet."
+    },
+    "supper": {
+     "title": "In her place",
+     "text": "They let you eat in her place, and were good to you, and none of them looked at the door while you did. When the water was at your chin somebody lifted you out of the chair under the arms, as one lifts a child, and carried you up a ladder, and put you down on something flat. It is morning. You are on the bank. Your hair has been combed, and in your fist you have a small spoon with a bent handle.",
+     "after": "On the bank stands a table with one place laid, a low one, with a cushion. It is always dry. The cat sleeps there.",
+     "heard": "You sat in the child's chair? And they let you? ... No, it's nothing. It's only that my people always left that one free at table, and nobody could ever tell me what for."
+    }
+   }
+  },
+  {
+   "said": "People say that whoever goes there of an evening comes back rather quiet, and is kinder to his wife for about a week.",
+   "asks": [
+    {
+     "who": {
+      "role": "commoner",
+      "sex": "f",
+      "age_band": "elder",
+      "wealth": "poor"
+     },
+     "at": "street"
+    },
+    {
+     "who": {
+      "role": "worker",
+      "sex": "m",
+      "age_band": "adult",
+      "wealth": "poor"
+     },
+     "at": "street"
+    },
+    {
+     "who": {
+      "role": "commoner",
+      "sex": "f",
+      "age_band": "adult",
+      "wealth": "poor"
+     },
+     "at": "street"
+    }
+   ],
+   "words": {
+    "stone_text": "Forty names, and a line for how high it stood. Lower down, for somebody who kneels, there is something more, and it is quite freshly cut, with water still standing in the letters: THE BELL GAVE EIGHT. WE HAVE ALL THE TIME IN THE WORLD. HAVE YOU EATEN?",
+    "home": "Doors stand open, with light in them. A dozen people and a dog have come out to meet you, and they stand as people stand who have been told to be careful of somebody. \"There,\" says a woman softly. \"Another one. And so thin.\"",
+    "sat": "You sit down. They all sit down, very quickly, so that you need not feel looked at. A bowl is put before you, and a second one. Nobody speaks of anything sad. You begin to wonder what they know.",
+    "again": "The bell. \"Oh, that,\" says the woman. \"Take no notice, dear. It does that.\" One.",
+    "from_boards": "Four. The water runs in from under the doors. They look down at it, and then at you up there, and one of them takes off his hat, as one does when a cart goes by with somebody's coffin on it.",
+    "q0": "Speak to the woman who smiles at you",
+    "q0_who": "The woman who smiles at you",
+    "q0_text": "\"We know about us, dear,\" she says. \"It was a Tuesday. It was very quick. It's you we worry about, all of you, up there, going to and fro.\" She lays her hand on your cheek; it is cool, and damp. \"Do you know that you'll die?\"",
+    "q0_true": "\"Yes. I try not to look at it.\"",
+    "q0_kind": "\"I had not heard.\"",
+    "q0_true_a": "\"There,\" she says. \"That's all it is. One looks at it once, and then one goes and sees to the hens.\"",
+    "q0_kind_a": "She looks round at the others, and they all look at their shoes. \"Well,\" she says brightly, \"there's no hurry about it.\"",
+    "q1": "Speak to the man with his hat in his hands",
+    "q1_who": "The man with his hat in his hands",
+    "q1_text": "He has been pushed forward by the rest. \"They want to know,\" he says to the hat, \"whether there's somebody who'd come and look for you. If you didn't come home tonight, say. Before Thursday.\"",
+    "q1_true": "\"I am not sure that there is.\"",
+    "q1_kind": "\"Dozens.\"",
+    "q1_true_a": "He puts the hat on, and takes it off. \"We would,\" he says. \"We can't go far. But as far as the bank, any evening.\" Behind him eleven people nod.",
+    "q1_kind_a": "\"Dozens!\" he says to the others, much relieved. The dog is not. It comes and leans against your knee.",
+    "q2": "Speak to the woman with the empty chair",
+    "q2_who": "The woman with the empty chair",
+    "q2_text": "There is one place more than there are people, and she stands behind it. \"That's not for anybody who drowned,\" she says. \"It's for whoever's next by. There are more of you every year, and you never have time.\" She pushes the chair out by an inch. \"What are you all in such a hurry for?\"",
+    "q2_true": "\"I have forgotten. I think that I was looking for something.\"",
+    "q2_kind": "\"There is so much to be done.\"",
+    "q2_true_a": "\"Look for it here for a bit,\" she says. \"It's as likely as anywhere.\" It is said so simply that you do look round, and there are the lamps, and the bread, and the evening.",
+    "q2_kind_a": "\"Yes,\" she says. \"I had a whole wash hanging out.\""
+   },
+   "ends": {
+    "told": {
+     "title": "They will keep an eye on you",
+     "text": "\"He'll do,\" says the woman to the others, or \"she'll do\"; the bell goes over it. They see you off as far as the boards, all twelve, and stand there with the water coming up round them, telling you to button your coat. Eight. It is a hand lower than it was. One house has stayed up, with a lamp in it, and on the nail outside hangs a key. That is for you, for when it gets too much. You need not say when you come.",
+     "after": "One house stands clear of the water, with a light in it. It is for whoever cannot go on for the moment. The bed is always made.",
+     "heard": "I was in a bad way last night, and I walked out there. I don't know why. There's a house, with a light in it! Somebody had put a bowl on the table. I ate it, and I cried a good deal, and I came home. I've not told my husband. I'm telling you."
+    },
+    "kind": {
+     "title": "Poor soul",
+     "text": "They do not press you. They give you bread for the road, in a cloth, and somebody ties it for you with a double knot, as for a child. When the water has closed you hear them still, quite low, as one talks in the room next to a sickbed. \"Doesn't know,\" one says. \"Hush,\" says another. \"That comes by itself. Did you put in the crust? There was such a look, at the crust.\"",
+     "after": "At low light there are lamps under the water. If one stands still on the bank one hears that one is being talked about, with great kindness.",
+     "heard": "Do you ever feel that somebody's sorry for you, out by the drowned village? I went past there with the cart, singing, and I'd have sworn that somebody said \"Bless him\"."
+    },
+    "supper": {
+     "title": "One evening off",
+     "text": "You ate, and nobody wanted anything of you. They talked about hens. When the water was at your chest the woman said that you must not think you had to go, and must not think you had to stay; and because she had said both, you could laugh. Then somebody carried you up, and it is morning, on the bank, and your coat is dry and has been mended at the elbow. In your fist is a spoon.",
+     "after": "On the bank stands a table with one place laid, for whoever is next by. People do sit down there now. They are not in such a hurry afterwards.",
+     "heard": "There's a table out by the drowned village, laid for one. I sat down, just for a moment. I've been thinking about hens ever since, and I can't tell you how much good it has done me."
+    }
+   }
+  }
+ ],
+ "items": {
+  "village_door_key": {
+   "name": "a key to a house in the water",
+   "desc": "Iron, long as a hand, and never rusty. The door it fits stands open.",
+   "value": 18
+  },
+  "supper_bread": {
+   "name": "half a loaf from the drowned village",
+   "desc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years.",
+   "value": 9
+  },
+  "fish_in_a_leaf": {
+   "name": "a piece of fish in a leaf",
+   "desc": "Somebody's, who does not like fish. Another somebody has been over it for bones.",
+   "value": 6
+  },
+  "drowned_spoon": {
+   "name": "a spoon from below",
+   "desc": "Horn, worn thin on the left side by people who eat with the right hand. It smells of leeks.",
+   "value": 12
+  }
+ }
+}
