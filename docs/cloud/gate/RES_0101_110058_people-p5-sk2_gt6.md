@@ -6,6 +6,9 @@ taken by GT6: suites test_orientation_live, test_n_family_e2e, test_wagon_and_bo
 
 **test_orientation_live on 7b067c0c: OL1 and OL9 red, the same two rows as on QUESTS' f2cd6525 (0101_095724):** SK's row `ways_marta`, "Who here could teach me something?", stands on Marta's page and the test asks for the page word by word. The line itself is whole, every other row green.
 
+**test_wagon_and_boy on 7b067c0c: 14 green, WB9 red, the same as on 51622487 and explained there by GT4 (RES_0101_104049):** without a screen the boy has no body (`story_figure.gd:39`), so no camera can show his face; it says nothing of the game.
+**test_n_family_e2e is green whole,** the row of the family in the spouse's talk and the fall in the camp with it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_live | 7b067c0c | **FAIL** rc=1 | 259 | 5.6 | 0 |
