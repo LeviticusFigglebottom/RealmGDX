@@ -23,7 +23,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 ## Now, sixteenth session (1 January; kept true)
 | Part | Branch | State |
 | --- | --- | --- |
-| the drill yard of every town | `claude/cloud-n-drill`, on `claude/prod-worldgen-five` 19b49d40fc | WIP. Rules green in six towns of four worlds; by keys the lesson asked of the leader in two towns. Runs again on its newest state |
+| the drill yard of every town | `claude/cloud-n-drill`, on `claude/prod-worldgen-five` 19b49d40fc | WIP. Rules green in five towns of three worlds; by keys the lesson asked of the leader in two towns. Runs again on its newest state |
 | everybody at work has the tool and the motion of their trade (40 kinds of house), the first hand at CT's anvil, counter or bench | the same | WIP; green in `test_n_city_day` (CD11) |
 | the night's watch carries lantern and spear, two and two | the same | WIP; green (CD12) |
 | **cured, and older:** in a large city the bread line stood empty till eight and people were met on the street hours after the curfew's bell; an innkeeper was given a second house to mind, which stood open and empty | the same | `test_n_city_day` 23 of 23; on the untouched base 17 of 21 |
