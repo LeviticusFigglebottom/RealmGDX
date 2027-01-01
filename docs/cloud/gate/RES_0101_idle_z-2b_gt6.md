@@ -8,7 +8,7 @@ Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of 
 
 **17:08 UTC, the saves on the tip c8fdc7b2, with DB, the sword and PERF in it: five of five green** (save_released_formats, save_scale_recovery_and_migration, map_old_save, save_over_a_card, wild_encounter_save). The sixth, every_store_read_back, follows.
 
-**17:35 UTC: the first thirteen are all green,** the six of the saves (every_store_read_back with them), wolves_wary, every_foe_hurts, town_voices_live (Y's silent towns: three people without a word on older commits, none here), z_audit2, story_town, gear_on_back, board_air, ride_pose. The second helping follows what 2b has changed: gear, arrival, dungeons, houses, the inn's evening, foes in water.
+**17:35 UTC: the first fourteen are all green,** the six of the saves (every_store_read_back with them), wolves_wary, every_foe_hurts, town_voices_live (Y's silent towns: three people without a word on older commits, none here), z_audit2, story_town, gear_on_back, board_air, ride_pose. The second helping follows what 2b has changed: gear, arrival, dungeons, houses, the inn's evening, foes in water.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
