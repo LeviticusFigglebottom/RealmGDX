@@ -104,7 +104,17 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 			if how.get_script_method_list().any(func(f: Dictionary) -> bool: return String(f["name"]) == "way") and local_in(m, at):
 				for q2: Vector3 in how.call(&"way", m):             # ... or by the body's own hooks, where every build has another
 					await p.walk_keys(q2, 0.7, 15.0)
-		await p.walk_keys(at, 0.7, secs)
+		var was_at: Vector3 = p.v.player_actor.global_position
+		await p.walk_keys(at, 0.7, minf(secs, 12.0))
+		for round_it in 6:                                       # a trunk or a fence's end in the straight way: he steps round it, as anybody does
+			var he: Vector3 = p.v.player_actor.global_position
+			if PlaceMoment.flat(he, at) <= 1.6:
+				break
+			if PlaceMoment.flat(he, was_at) < 1.0:
+				var on := Vector3(at.x - he.x, 0.0, at.z - he.z).normalized()
+				await p.walk_keys(he + on.rotated(Vector3.UP, 1.5 if round_it % 2 == 0 else -1.5) * (2.5 + 1.5 * float(round_it / 2)) + on * 0.5, 0.6, 4.0)
+			was_at = p.v.player_actor.global_position
+			await p.walk_keys(at, 0.7, minf(secs, 12.0))
 		p.look_at(at)
 		await p.frames(12)
 		if p.hud_prompt().contains(VoiceWords.say(String(s["text"]))):

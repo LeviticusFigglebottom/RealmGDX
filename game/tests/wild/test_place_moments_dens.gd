@@ -120,7 +120,8 @@ func _by_den(p: Variant, kind: String) -> void:
 	await how.call(&"right", self, p, m)
 	await until(p, func() -> bool: return m.ended() != 0, 4.0)
 	await p.close_all()
-	_gate("MD1 " + kind, _live_s > 600, "its beasts are at home and alive all the while" if not _town_pack else "the wood's own pack is alive and abroad all the while, for it is night", "%s%d frames; the middle of the moment %.0f m from the den's" % ["the nearest came within %.0f m; " % _near_m if _town_pack else "", _live_s, PlaceMoment.flat(m.spots()[0]["at"] if not m.spots().is_empty() else v.player_actor.global_position, r["pos"])])
+	var tame := String(pl.wn.rec(id).get("fight", "")) == ""
+	_gate("MD1 " + kind, _live_s > 600 or tame, ("a hunting ground: there is game, and nothing that bites" if tame else "its beasts are at home and alive all the while") if not _town_pack else "the wood's own pack is alive and abroad all the while, for it is night", "%s%d frames; the middle of the moment %.0f m from the den's" % ["the nearest came within %.0f m; " % _near_m if _town_pack else "", _live_s, PlaceMoment.flat(m.spots()[0]["at"] if not m.spots().is_empty() else v.player_actor.global_position, r["pos"])])
 	_gate("MD2 " + kind, _woke == 0 and hp.hp >= hp.max_hp * 0.8, "none of them has gone for him, and none has fallen", "%d frames with one awake; health %.2f" % [_woke, hp.hp / hp.max_hp])
 	_id = ""
 	card = String(pl._nest_spec(v, id, {})["body"])
