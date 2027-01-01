@@ -1,3 +1,13 @@
-# Result 0101_122504_PEOPLE-cast5_gt8 (taken by GT8, 12:27 UTC)
+# Result 0101_122504_PEOPLE-cast5_gt8 (part, 2 to come, 12:41 UTC, by GT8)
+- branch: claude/prod-people-cast@8e9f1725; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 165 | 0 | 0 |
+
+**test_every_script_loads** (rc=0, 165 s)
+```
+```
 
 **Taken by GT8, 12:27 UTC: test_home_cast, test_grammar_fixes, test_every_script_loads.** What is not named here is free.
+
