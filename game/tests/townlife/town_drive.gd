@@ -15,7 +15,7 @@ extends RefCounted
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const RUN_MPS := 7.0
 ## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
 ## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
