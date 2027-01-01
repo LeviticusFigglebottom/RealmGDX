@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_practice_arms, test_item_loop, test_spear_stands, test_every_script_loads, test_weapon_fit, test_worn_tools
+
+## Notes
+- test_hand_grip: not run: green on 736a9d5aa, nothing that reaches it changed. 
