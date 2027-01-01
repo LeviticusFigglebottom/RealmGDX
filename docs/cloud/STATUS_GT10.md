@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 01:38 UTC (running: 1231_192004_people-menu2-p4_gt10 test_town_services_gate, 0101_012600_mq-p4b-p4_gt10 test_pack_errands_e2e; 9 suites waiting)
+Heartbeat: 2027-01-01 01:52 UTC (running: 0101_012600_mq-p4b-p4_gt10 test_hamlet_play, 0101_012600_mq-p4b-p4_gt10 test_town_voices_live; 17 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
