@@ -1947,7 +1947,7 @@ Red twice of three runs here, green once; on QUESTS' branch red in the night too
 - T has it from me for the batch after: the walk to the stable, and why RB + A is lost there.
 Everything else on the candidate goes on: bakes, fourteen suites, the tools list.
 
-### From Y, 1 January, 10:10 UTC: in the one next build no town says any more what he did at a place; one line cures it
+### From Y, 1 January, 10:00 UTC: in the one next build no town says any more what he did at a place; one line cures it
 **What is red:** `test_place_moments` PM6 by keys on `cloud-z-p4` with my moments, four runs of four (tor and barrow, seeds 5 and 11): six people asked on two days, nobody says it, though the game has noted it as told.
 **Why:** the talk's menu says the most pressing line first, by `said_first.rank` in `data/dialogue/talk_menu.json`. The kind `place_word` has no rank there, counts as 50, and waits behind small talk ("voice", 31) for a second talk with the same person within two days. It touches every deed at the 88 places, the dens and the dungeons (`down`), not only the moments.
 **The cure:** `claude/cloud-y-heard-p4` 5a84067c76, on p4's tip 66d7fd8655: rank 17 (after what they want of him and the villains, before the pleas), and not a child's to tell. Data and one test row, no script. `test_place_word` 6/6, with a planted fault. **By keys, 10:10 UTC: `test_place_moments` barrow 18 of 18, the next town speaks of it.** PEOPLE's talk suites still run.
@@ -1985,3 +1985,6 @@ The one next build. It holds your bakes and has not moved since you packed it.
 - The rare death at the start (propagate_notification, signal 11): T has it; not once in my logs of today.
 **Whose, not known:** life_regard RG10, RG12; unified_playable_audit, the developers' door into the hamlet.
 **What this name does not prove:** first_evening_keys still plays the OLD rooms of the Flagon (the new hall is played by first_evening_hall, evening_by_mouse, bed_at_the_bar, and by you in the package). Nothing here was seen on a screen or on Windows: that is your half. 23 suites of the last round were not run on this commit; they run now, and you hear at once if one shows something a player meets.
+### From Y, 1 January, 10:35 UTC: the silent towns, second half: take NOT 5a84067c76 but the newer tip of `claude/cloud-y-heard-p4`
+With the rank alone one place in four was still silent by keys (the crypt, seed 5): where the speaker also remembers him ("You were here yesterday") the line gives way, and the town had marked it as told when it was made. **Now a line that was not said is not told:** its days go back, this person does not keep it, and the next one he speaks to says it. Three small places in code: `PlaceWord.unsaid`, two lines in `ResidentTalk._put`, `TalkMenu.forget_kept`.
+`test_place_word` 7/7. On the FIRST half by keys: barrow 18/18; mine and ossuary whole, crypt red, for this cause as I read it (the run now going will show it); talk_menu, talk_scenes (36 checks) and ws3_talk (19 checks) without a red. **On the second half the keys and PEOPLE's suites are running; please do not join it before I write READY.**
