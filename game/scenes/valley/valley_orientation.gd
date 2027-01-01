@@ -967,6 +967,7 @@ static func in_the_flagon(valley: Node) -> bool:
 # his hand ("quest.wilkin.lesson.do_<n>"), Ser Aldric says the rest.
 var _teach := 0                         # 0 none, 1 block, 2 out from under, 3 strike back
 var _card_due := false
+var _bout_due := false                  # asked for: it begins when the talk is shut
 var _teach_due := false                 # asked for: it begins when the talk is shut
 var _rolled := false
 var _swung := false
@@ -1005,6 +1006,9 @@ func _tick_teach() -> void:
 			_teach_stage(1)
 		else:
 			_yard_arms(false)
+	if _bout_due and not bool(host.call(&"_is_any_modal_open")):
+		_bout_due = false
+		_toast(String(ce.start_sparring_duel().get("notice", "")))
 	if _teach <= 0:
 		return
 	var at := ce.duelist_at()
@@ -1060,8 +1064,7 @@ func _tick_talks(l: OrientationLine) -> void:
 	var ts := scenes()
 	if ts == null or _poll_n % POLL_FRAMES != 0:
 		return
-	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l), LineT.ALDRIC, "wilkin_aldric_course")
-	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	_kept_rows(l)
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
 		return
@@ -1076,14 +1079,27 @@ func _tick_talks(l: OrientationLine) -> void:
 		story().overtaken(["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"])
 	if WilkinLine.has(f, "sent"):
 		story().overtaken([ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"])
+	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
+		ts.call(&"begin", slot, ASKS)
+
+
+## The rows of the line that stand with people beside their scenes, as its facts have them now.
+func _kept_rows(l: OrientationLine) -> void:
+	var ts := scenes()
+	if ts == null:
+		return
+	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
+	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	if not l.is_open(slot):
+		return
+	var f := l.facts(slot)
 	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
 	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
 	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
 	_keep(ts, "wilkin_asked", may_ask and not l.is_resident(slot), LineT.MARTA, "wilkin_marta_watching")
 	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
 	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
-	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
-		ts.call(&"begin", slot, ASKS)
 
 
 func guided(l: OrientationLine) -> bool:
@@ -1094,6 +1110,12 @@ func guided(l: OrientationLine) -> bool:
 func _axe_row(l: OrientationLine) -> bool:
 	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC) \
 		and not aldric_in()
+
+
+## He stands in his yard and may be asked for a bout: a row of his talk, and not what the key does beside him.
+func _bout_row() -> bool:
+	var ce := _encounters() as ValleyCombatEncounters
+	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0 and not aldric_in()
 
 
 ## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.
@@ -1146,6 +1168,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		f = {}
 	match String(name):
 		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
+		"leads": return not closed                                 # TalkScenes: the line goes before every other matter and never waits
 		"over": return closed or WilkinLine.over(f)
 		"howe_here": return l != null and l.howe_site() != ""
 		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
@@ -1199,6 +1222,8 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_fact("no")
 		"lesson":
 			_teach_due = true
+		"bout":
+			_bout_due = true
 		"course":
 			take_course(true)
 		"lend":
@@ -1219,6 +1244,7 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_card_due = true                # Maud's card, when the talk is shut
 		_:
 			_fact(String(name))
+	_kept_rows(l)                               # her next rows come with this very answer: none he has just settled
 	return {"ok": true, "to": "", "says": []}
 
 
@@ -1290,8 +1316,20 @@ func goal_line() -> String:
 	if _hurt:
 		var h := healer()
 		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
+	if l.current_step_id(slot) in WilkinLine.EVENING and _before_the_door():
+		return WilkinLine.words("aim.flagon_door")
 	var aim := _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
 	return WilkinLine.words("aim.well", {"aim": aim}) if _well_s > 0.0 and aim != "" else aim
+
+
+const DOOR_M := 7.0
+
+## He stands before the Flagon's open door: the mark is at it, and nothing else would tell him to walk in.
+func _before_the_door() -> bool:
+	var fd := FlagonDoor.of(host)
+	var pa := host.get(&"player_actor") as Node3D
+	var d: Variant = fd.entry().get("door")
+	return pa != null and d is Vector3 and fd.own_hall() and not _in_the_hall() and pa.global_position.distance_to(d) <= DOOR_M
 
 
 func _in_the_hall() -> bool:
@@ -1340,7 +1378,7 @@ func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
 	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
-		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
 
 
 ## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.

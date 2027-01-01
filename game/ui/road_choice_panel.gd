@@ -224,8 +224,12 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	row.add_theme_constant_override(&"separation", 16)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(row)
-	# The number keys pick a plaque from the keyboard; a pad moves to it and confirms (the foot says so).
-	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i]) if not KeyCap.pad_connected() else PackedStringArray()
+	# The number keys pick a plaque from the keyboard; a pad moves to it and confirms (the foot says so; one plaque alone has no foot
+	# and bears the button itself).
+	var pad: bool = KeyCap.pad_connected()
+	var caps := PackedStringArray()
+	if not pad or is_told():
+		caps = KeyCap.action_caps(&"ui_accept" if pad else PICK_ACTIONS[i], pad)
 	if not caps.is_empty():
 		row.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 18.0))
 	var col := VBoxContainer.new()
