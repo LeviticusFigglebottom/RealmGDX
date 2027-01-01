@@ -4,6 +4,7 @@
 
 **Taken by GT10, 13:08 UTC: test_every_script_loads, test_sk_sheet_live, test_book_head, test_hero_page.** What is not named here is free.
 test_sk_sheet_live: red in SHL5 only (a staff-bearer and a taken-over person read as themselves).
+test_sk_sheet_live SHL5: red twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
