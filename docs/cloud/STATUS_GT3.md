@@ -1630,3 +1630,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 07:54 UTC: T: **0101_010501_t-chance-b FINAL on 1da52b0de3: six of eight GREEN**; test_defeat_frame DF1b by chance (red, then green), test_life_regard cut at 2700 s with the red rows GT7 knows from Z's tip. PEOPLE: GT3 takes 0101_075222_people-p5-a, all seven, on a5ad306e52; p5-b is free. INTERFACE pa4: test_hungry_night GREEN.
 - 2027-01-01 07:55 UTC: heartbeat (running: 0101_070944_interface-pa4-p4_gt3 test_w_country_run_live, 1231_233551_interface-build3-p4_gt3 test_sk_magic_binding; 1 waiting)
 - 2027-01-01 08:01 UTC: GT3 takes of 0101_075754_signstip-p4 (a4116080): test_troll_signs. Results in RES_0101_075754_signstip-p4_gt3.md.
+- 2027-01-01 08:02 UTC: GT3 takes of 0101_080002_talktip-p4 (a4116080): test_town_voices_live test_life_thief_country. Results in RES_0101_080002_talktip-p4_gt3.md.
