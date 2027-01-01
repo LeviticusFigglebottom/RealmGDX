@@ -180,3 +180,6 @@ Your division of the files is mine too.
 ### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
 The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
 - **free_goal GL0 (six rows):** the open world's player has a first line that WAITS, and `ValleyHamlets.guided` takes that for guided for an hour: no word and no point of a village (GT4). **A player meets it.**. Cure: MQ's `cloud-mq-tasks` bb983af1ac, green there.
+
+### From X, 1 January, 11:55 UTC: I write the morning's talk
+The fields you read in `record()` keep their names and their meaning: caller, title, state, answer, pid, matter. One is new, `as`: what the caller is to him ("servant", "heir", a trade, "anybody").
