@@ -180,10 +180,13 @@ func _fit_lists() -> void:
 		wells[i].custom_minimum_size.x = room * 0.5 if few else 330.0
 		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.columns = 1
-	if few and body.away_id != "" and _acts.get_node_or_null(^"OtherList") == null:
-		var b := Button.new()
+	var b := _acts.get_node_or_null(^"OtherList") as Button
+	if b != null and not few:
+		_acts.remove_child(b)
+		b.queue_free()
+	if few and body.away_id != "" and b == null:
+		b = Button.new()
 		b.name = "OtherList"
-		b.text = ScreenWords.w("items.exchange_window.your_pack") if not _mine_up else _their_hdr.text
 		b.pressed.connect(func() -> void:
 			_mine_up = not _mine_up
 			_pick = null
@@ -191,6 +194,9 @@ func _fit_lists() -> void:
 			refresh()
 			_frame_it(""))
 		_acts.add_child(b)
+	if few and b != null:
+		b.text = ScreenWords.w("items.exchange_window.your_pack") if not _mine_up else _their_hdr.text
+		_acts.move_child(b, 0)          # first, so that the others coming and going do not push it
 
 
 func close() -> void:
@@ -468,6 +474,8 @@ func _draw_card() -> void:
 
 func _draw_acts() -> void:
 	for c in _acts.get_children():
+		if c.name == &"OtherList":        # it stands still: the pointer on its way to it crosses rows, and each of them draws the others anew
+			continue
 		_acts.remove_child(c)
 		c.queue_free()
 	if verb() != "":

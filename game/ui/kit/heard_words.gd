@@ -32,7 +32,7 @@ static func cut(line: String, most := MOST) -> String:
 	while n < words.size() and long + 1 + words[n].length() <= most - 2:
 		long += 1 + words[n].length()
 		n += 1
-	while n > 1 and (LEADS.has(words[n - 1].to_lower()) or (n < words.size() and _big(words[n - 1]) and not words[n - 1].ends_with(",") and _big(words[n]))):
+	while n > 1 and (LEADS.has(words[n - 1].to_lower()) or words[n - 1].is_valid_int() or (n < words.size() and _big(words[n - 1]) and not words[n - 1].ends_with(",") and _big(words[n]))):
 		n -= 1
 	return " ".join(words.slice(0, maxi(1, n))).trim_suffix(",").trim_suffix(";") + " ..."
 

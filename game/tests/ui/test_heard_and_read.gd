@@ -27,7 +27,7 @@ static func whole(line: String, text: String) -> bool:
 	var last := kept.get_slice(" ", kept.get_slice_count(" ") - 1)
 	var next := text.substr(kept.length()).strip_edges().get_slice(" ", 0)
 	var cut_in_word := not (text.substr(kept.length(), 1) in [" ", ",", ";"])
-	return text.begins_with(kept) and not cut_in_word and not W.LEADS.has(last.to_lower()) and not (W._big(last) and W._big(next) and text.substr(kept.length(), 1) == " ")
+	return text.begins_with(kept) and not cut_in_word and not W.LEADS.has(last.to_lower()) and not last.is_valid_int() and not (W._big(last) and W._big(next) and text.substr(kept.length(), 1) == " ")
 
 
 func _go() -> void:
