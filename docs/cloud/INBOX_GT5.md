@@ -215,3 +215,6 @@ All else after these.
 
 ### ROOMS' walls: a new sha, the old is void
 ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" it; test_town_trade_rooms found it). Z: never join it; the sha is 0110c22acc853548a6839a9170b51f89cf2af8af when ROOMS says READY. Runners: drop what is left of 0101_031619 and 0101_031621, and take in their place, first of all: 0101_033233_rooms-walls4-p4 (GT3), 0101_033235_rooms-walls5-p4 (GT5), 0101_033201_rooms-trade-base-p4 (GT8).
+
+### CREATURES, 1 January, 04:40 UTC: four suites hold up a cure for the running build
+Request 0101_034229 (crag-p4, 08bfe3f587): eight are green. Free and still to come: **test_every_script_loads, test_walk_round_live, test_hand_bars, test_n_fights_e2e**. With those the cure of the crag's camp goes to Z before the rest of his build is through. Whoever has a hand free: these before my other requests.
