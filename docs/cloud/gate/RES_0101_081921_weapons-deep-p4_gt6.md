@@ -1,11 +1,27 @@
-# Result 0101_081921_weapons-deep-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_081921_weapons-deep-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-p4 @ 18945d44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites probe_deep_plant, test_gear_on_back, table_gear_on_back, 08:21 UTC. **What is not named here is free.**
 
 **probe_deep_plant on 18945d44: GB6 sees the fault, as it should.** With the long arms hung as before (12 degrees) it is red for the halberd at a run and at a sprint and for the spear with heater at a sprint, each "6.0 cm under his skin". The spear at a RUN is not red by GB6.
 Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (known 6.4 and 6.2): with the planted slant the rule finds nothing of him near it at all at some tick, so the number is no measure. And GB2, the heater over the spear at a run: 12.8 cm, less than the 24.6 known.
+
+**table_gear_on_back on 18945d44: 1456 checks, 82 red: 22 known, 60 new (73c505dc had 251 new ones of GB6). 52 of the 60 are shields and a bow on his back, by GB6:**
+
+| how many | rule | what |
+|---|---|---|
+| 29 | GB6 | heater_shield on his back, 6 to 8 cm, in most states |
+| 13 | GB6 | buckler on his back, 6 to 10 cm, in every state, standing too |
+| 8 | GB6 | kite_shield under a cloak (run, walk, halt, swim), 6 to 8 cm |
+| 2 | GB6 | recurve_bow under a cloak (run 8, swim 6) |
+| 4 | GB6 | at a swim or a sneak, 6 cm: arming_sword (buckler swim, heater_short sneak), battle_axe (hatchet swim), bastard_longsword (plate and cloak, swim; green when he is asked for the swim alone) |
+| 3 | GB2 | dane_and_heater sit, spear_heater sit and swim: "inf" |
+| 1 | GB1 | heater_cloak walk, arming_sword 6.8 cm |
+
+**test_gear_on_back (the short one) is red by the same: 5 rows, 4 of them the heater.**
+**Where the heater is in him (a copy that says the point): in the trunk, 6 cm from the skin of his back and about 20 cm from that of his front.** No limb is concerned, so the new rule does what it is for.
+**Likely what it is (read, a probe follows):** the grip and straps in the board's hollow. voxel_rig.gd:2241 lets them give way into him on purpose ("they stood it a hand off"), and `_thing` in the test counts all of the mesh. If so the cure is the test's: measure the board without what stands in its hollow.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
