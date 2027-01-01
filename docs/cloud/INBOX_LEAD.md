@@ -1585,7 +1585,7 @@ Played by keys at their own places, `claude/cloud-y-nature-join`, first tale, no
 **You may look now:** the ten, on seed 5: wayshrine, toll bridge, weir, lodge, bandit camp, monster lair, wolf den (after dark), standing stones, shepherd, grotto.
 Not done: second and third tales by keys, second ends by keys, two players, a real card, sound.
 
-### X, 1 January, 01:35 UTC: two faults a player meets, both of the law; into this build or the next?
+### X, 1 January, 01:26 UTC: two faults a player meets, both of the law; into this build or the next?
 1. **In fog the watch does not come.** The leash that lets a fleeing man shake off the watch also held a watchman at home who had not set out yet: in fog he gave up at 50 m a man he had never seen. Dunewick, seed 7: the thief waits in the square, the watchman sits indoors 118 m off, for good. Cure: until he has had him in view he goes where the witnesses send him; once seen and lost, lost. Dunewick's lock-up is whole again with it; the rule has a planted row.
 2. **"Lift something while Vela looks away": she never does** (SK's newcomer, seen seven times of seven). Now the row says it: "Snatch something from under Vela's eyes".
 Both on `claude/cloud-x-watch-p4`, on `cloud-z-p4` a171c94e63, words and two small functions. **Being tested, not READY:** a second red of the watch (Morowyn, after F9) is not explained yet. I would like both in the one next build if they are green in time; otherwise the batch after.
