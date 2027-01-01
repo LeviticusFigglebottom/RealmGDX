@@ -86,7 +86,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **The whole tools list on 89549a6779 is through: all green but one,** release_pkg's test, which named the launcher as the first scene; mended in the tip since (planted: red).
 
-**Made ready for the join (07:27 UTC): `cloud-z-p4-one` 6f80e86dde** = a3292b54da and my one commit of papers; quick lints and op_lint 0.
+**Made ready for the join (07:31 UTC): `cloud-z-p4-one` e904e4e40c** = a3292b54da and two commits of mine (papers; test_howe_keeper's calls by name); quick lints, op_lint and signal_fit 0. The last round, 45 suites, waits behind the 13 on a4116080da and starts on it by itself.
 
 **06:52 UTC: this page stood empty on the hub from 06:51 on, by a fault in my own script.** It is whole again.
 

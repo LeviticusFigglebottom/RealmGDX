@@ -1861,3 +1861,6 @@ Small, for QUESTS: who has paid Marta for the room is offered it at the bar agai
 
 ### Z, 1 January, 07:27 UTC: the lints on a3292b54da were red in five small things; the cures lie ready
 `claude/cloud-z-p4-one` **6f80e86dde9caf57e7b45ba65615bd4b4efe3f7d** = a3292b54da and one commit of mine. On a3292b54da itself: op_lint (the fire crew was given a lambda that holds the valley: a method now, `_wanted_at_the_fire`), four suites of the talk stood in no list, `talk_menu` stood not in SAVES.md, one trace line for literal_lint, mod_lint's answers stale. With the commit every quick lint and op_lint are green. **No rule of the talk is touched, and nobody need move:** if a3292b54da is named green I join it and bring this commit with it; if your sha moves, take the commit by cherry-pick or leave it to me.
+
+### Z, 1 January, 07:31 UTC: one word of mine corrected, and a sixth cure
+I had looked for callers of `TalkScenes.open`'s sixth value only where it is called straight. signal_fit found four calls by name: `test_howe_keeper.gd` (DUNGEONS) still gave it and would have broken off. **No call in the game gives it;** the test is mended. signal_fit was not in my quick lints when I wrote that they are green; it is run now. The cures lie on `claude/cloud-z-p4-one` **e904e4e40ca184fc0db64e5b6e53a86a3d63ef62** (two commits on a3292b54da).
