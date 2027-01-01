@@ -686,6 +686,21 @@ func own_horse_id(slot: int) -> String:
 	return ""
 
 
+## Cloud WE: the nearest horse that goes with him (his own, lent, or one he took) and stands in sight within `within` metres of `pos`, null for none.
+## `bodies` holds the one for sale in the stable as well: whoever says "your horse" asks here.
+func his_near(slot: int, pos: Vector3, within: float) -> HorseBody:
+	var best: HorseBody = null
+	for hv: Variant in (owned.get(slot, {}) as Dictionary):
+		var hv_b: Variant = (bodies.get(slot, {}) as Dictionary).get(hv)
+		var hb := hv_b as HorseBody if is_instance_valid(hv_b) else null
+		if hb == null or not hb.is_inside_tree() or not hb.visible or is_gone(slot, String(hv)):
+			continue
+		var d := hb.global_position.distance_to(pos)
+		if d < within and (best == null or d < best.global_position.distance_to(pos)):
+			best = hb
+	return best
+
+
 func owns_horse(slot: int) -> bool:
 	for how: Variant in (owned.get(slot, {}) as Dictionary).values():
 		if String(how) != TAKEN:              # cloud WE: a horse he rode off on is not his

@@ -34,6 +34,7 @@ const KINDS := {
 	"boss_signs": ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_lord_thing.gd",
 		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
+	"camp_smoke": ["res://world/wayside/camp_smoke.gdshader"],
 	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 	"moments": ["res://world/wild/moments/place_moments.gd", "res://world/wild/moments/kinds/hanging_tree.gd", "res://world/wild/moments/kinds/lighthouse.gd"],
 }
@@ -297,6 +298,24 @@ func _make_far_houses() -> Node:
 	out.add_child(mi)
 	out.add_child(RegionPager.site_smoke_node([Vector3.ZERO] as Array[Vector3], mats[1], "Smoke"))      # l10n: ok (a node's name)
 	return out
+
+
+## The smoke of a scene beside the road, as its own code makes it; the engine draws such particles as a multimesh with colours and data of their own.
+func _make_camp_smoke() -> Node:
+	var at := Node3D.new()
+	WaysideLife.new()._smoke(at, false)
+	var p := at.get_node(^"Smoke") as CPUParticles3D
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = p.mesh
+	mm.instance_count = 1
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = p.cast_shadow
+	at.free()
+	return mi
 
 
 func _make_front_air() -> Node:

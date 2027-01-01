@@ -180,7 +180,7 @@ func _run() -> void:
 	await _hour(23.0)
 	await _put(0)
 	await _go(0, 4.0, func() -> bool: return int(_rec().get("told", -1)) >= 0)
-	_ok("WN3", _said(HungryNight._w("told_wood")) and _pack() == null, "he is told first", said)
+	_ok("WN3", _said(HungryNight._w("told_wood_far")) and _pack() == null, "he is told first", said)
 	await _the_watch(p)
 	await _the_hunt(p)
 	await _the_light(p)
