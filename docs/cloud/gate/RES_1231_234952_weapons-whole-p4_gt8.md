@@ -67,3 +67,25 @@ GEAR ON BACK: 975 checks, 53 failed
 
 **Taken by GT8, 00:06 UTC: table_gear_on_back.** What is not named here is free.
 
+**The whole table on 927d8ee8: 53 of 975 red; 55 of 975 on a807e7a7.** The rows that differ between the two (< before, > now), all others are the same to the millimetre:
+```
+1d0
+<   [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: 6.8 cm off at the nearest (tick 40)
+34,35c33
+<   [FAIL] GB2 :: bow_and_kite, sit, arms_back recurve_bow: its middle 15.3 cm off (tick 15), socket (0.0, 0.26, 0.04)
+<   [FAIL] GB2 :: bow_and_kite, sit, shield_back kite_shield: its middle 25.0 cm off (tick 10), socket (0.33, -0.03, 0.04)
+---
+>   [FAIL] GB2 :: bow_and_kite, sit, shield_back kite_shield: its middle 25.2 cm off (tick 65), socket (0.37, 0.16, 0.04)
+42,43c40,41
+<   [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 18.7 cm off (tick 10), socket (0.0, 0.27, 0.04)
+<   [FAIL] GB2 :: crossbow, sit, stow_back recurve_bow: its middle 12.3 cm off (tick 30), socket (0.0, 0.31, 0.04)
+---
+>   [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 13.3 cm off (tick 5), socket (0.02, 0.16, 0.04)
+>   [FAIL] GB2 :: bow_short, sneak, stow_back recurve_bow: its middle 13.8 cm off (tick 20), socket (0.02, 0.16, 0.04)
+54c52
+<   [FAIL] GB4 :: bow_and_kite, sit, shield_back kite_shield: its middle 27.8 cm from his back
+---
+>   [FAIL] GB4 :: bow_and_kite, sit, shield_back kite_shield: its middle 30.7 cm from his back
+```
+What is left, by outfit: bow_and_kite (GB2 in 13 states, GB4 2), halberd (GB1 8), spear_heater (7), dane with and without the heater (GB1 5), the short sword at the hip under the cloaks (GB1 4 each for crossbow_and_kite, heater and kite), single rows.
+
