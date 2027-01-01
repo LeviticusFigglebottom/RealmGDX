@@ -111,6 +111,8 @@ func _walls(who: Array) -> void:
 			if (WalkRound.of(who[i]).through != Vector2.INF or WalkRound.of(who[j]).through != Vector2.INF) \
 					and Vector2(who[i]["pos"].x - who[j]["pos"].x, who[i]["pos"].z - who[j]["pos"].z).length() < 0.35:
 				in_each += 1
+				if in_each % 20 == 1:
+					print("      two in one another: %s %s %s inside %s, %s %s %s inside %s" % [who[i]["id"], who[i]["state"], who[i]["pos"], WalkRound.of(who[i]).through != Vector2.INF, who[j]["id"], who[j]["state"], who[j]["pos"], WalkRound.of(who[j]).through != Vector2.INF])
 	var sp := lv.world.get_world_3d().direct_space_state
 	for f: Dictionary in who:
 		var p: Vector3 = f["pos"] + Vector3(0, 1.2, 0)
@@ -130,7 +132,7 @@ func _walls(who: Array) -> void:
 			var mid := (f["pos"] as Vector3) + Vector3(0, 0.75, 0)
 			var tail := sp.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid - Vector3(sin(float(f["yaw"])), 0, cos(float(f["yaw"]))) * 0.55, HitSweeper.WORLD_LAYER))
 			hind_in += int(not tail.is_empty())
-			if not tail.is_empty() and hind_in % 100 == 1:
+			if not tail.is_empty() and hind_in % 40 == 1:
 				print("      a hind end in the wall: %s %s at %s, yaw %.2f, in by %.2f m; inside %s, waits %s" % [f["id"], f["state"], f["pos"], float(f["yaw"]), 0.55 - mid.distance_to(tail["position"]), WalkRound.of(f).through != Vector2.INF, f.has("door_wait")])
 
 

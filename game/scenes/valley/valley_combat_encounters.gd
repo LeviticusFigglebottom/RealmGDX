@@ -3166,6 +3166,14 @@ func _feet_on(f: Dictionary, was: Vector3, pos: Vector3, dt: float) -> Vector3:
 		pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 		return pos
 	var way := Vector3(pos.x - was.x, 0.0, pos.z - was.z)
+	if climbs and f.has("role") and String(f["state"]) == "active":      # a beast that springs at him rises on the way: at the edge the spring was spent
+		var land := pos + (f["lunge_dir"] as Vector3) * minf(float(f.get("lunge_left", 0.0)), 1.6)
+		var up := _top_at(land, float(f["up_y"]) + 1.6, _ground_y(land.x, land.z, was.y))
+		var under := _top_at(pos, float(f["up_y"]) + 1.6, _ground_y(pos.x, pos.z, was.y))
+		if up - was.y <= CLIMB_M and up <= float(f["up_y"]) + 0.5 and up > was.y + 0.05:
+			var y := minf(up, was.y + 1.5 * CLIMB_MPS * dt)
+			f["is_up"] = true
+			return Vector3(pos.x, maxf(y, under), pos.z) if under - y < 0.2 else Vector3(was.x, y, was.z)
 	for turn: float in UP_TURNS:
 		var to := was + way.rotated(Vector3.UP, turn)
 		var ground := _ground_y(to.x, to.z, was.y)
