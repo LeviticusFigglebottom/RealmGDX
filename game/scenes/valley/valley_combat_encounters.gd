@@ -3033,7 +3033,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var round_it := WalkRound.of(f)
 	_after_him_up(f, round_it, was, player_pos if engaged and has_target and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF)      # (who runs, begs or is sent somewhere climbs on nothing)
 	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
-	var by_door := _by_the_door(f, round_it, was, pos, player_pos if engaged and has_target and not is_ranged and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF, speed * dt if state in ["chase", "return", "flee"] else 0.0, dt)
+	var by_door := _by_the_door(f, round_it, was, pos, player_pos if engaged and has_target and not bool(f.get("ranged", false)) and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF, speed * dt if state in ["chase", "return", "flee"] else 0.0, dt)
 	if door != Vector2.INF and state == "chase":
 		pos = _at_the_mouth(f, was, door, speed, dt)
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
