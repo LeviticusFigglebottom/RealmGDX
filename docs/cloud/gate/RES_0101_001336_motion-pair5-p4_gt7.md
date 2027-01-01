@@ -1,7 +1,7 @@
 # RES 0101_001336_motion-pair5-p4_gt7
-- **in work, 7 to go**, GT7, 2027-01-01 00:24 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 00:26 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Lines asked for
 
@@ -341,6 +341,25 @@ ERROR: Condition "det == 0" is true.
 ROLL_KEY_SUMMARY: passed=15 failed=0 cut=0
 ```
 
+`test_roll_cloak`, every line:
+```
+       ahead: { &"over": -0.15594248771667, &"at": 0.21666666666667, &"under": 0.13805113315582, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.02 }
+       back: { &"over": -0.09106494426727, &"at": 0.31666666666667, &"under": 0.00017576247454, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.12 }
+       left: { &"over": -0.21171052694321, &"at": 0.2, &"under": 0.06473313599825, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.00333333333333 }
+       ahead as it was: { &"over": 0.63584648132324, &"at": 0.18333333333333, &"under": -0.59507348060608, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+       back as it was: { &"over": 0.92394863128662, &"at": 0.31666666666667, &"under": -0.81207360744476, &"seen": 34, &"late": 0.0, &"hangs": 0.08666666666667 }
+       left as it was: { &"over": 0.61908702611923, &"at": 0.18333333333333, &"under": -0.52146079063416, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+  [PASS] RC1 ahead: the hem at most -0.16 m over the highest of him (at 0.22 s), 0.14 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 ahead: it goes round him 0.02 s after he goes over, and hangs 0.02 s after the roll
+  [PASS] RC1 back: the hem at most -0.09 m over the highest of him (at 0.32 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 back: it goes round him 0.02 s after he goes over, and hangs 0.12 s after the roll
+  [PASS] RC1 left: the hem at most -0.21 m over the highest of him (at 0.20 s), 0.06 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 left: it goes round him 0.02 s after he goes over, and hangs 0.00 s after the roll
+  [PASS] PLANT as it was, going back: 0.92 m over him
+  [PASS] RC3 no breath: his hips go down 0.28 m by 0.08 s, half a second on -0.012 m, no roll
+ROLL_CLOAK_SUMMARY: passed=8 failed=0
+```
+
 ## Red
 none
 
@@ -349,3 +368,6 @@ none
 |---|---|---|---|---|---|
 | test_roll_held | 001f0c4b2 | pass | 84 | 3.4 | 0 |
 | test_roll_key | 001f0c4b2 | pass | 131 | 4.6 | 0 |
+| test_roll_cloak | 001f0c4b2 | pass | 62 | 3.5 | 0 |
+| test_hud_layout | 001f0c4b2 | pass | 38 | 3.4 | 0 |
+| test_dodge_feet | 001f0c4b2 | pass | 88 | 3.4 | 0 |
