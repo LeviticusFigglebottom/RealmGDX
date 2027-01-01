@@ -6,6 +6,9 @@
 
 **On a3292b54da: test_talk_scenes 36 of 36, TS13 among them ("one matter a visit", the line goes first, the plants red as they should be): the rules the older joins had lost are in. test_every_script_loads green. test_own_past runs, no red row so far.**
 
+**test_own_past on a3292b54da: PASS, all five pasts, 1072 s.** With that GT4's three here are all green.
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 234 | 3.5 | 0 | - | a3292b54 |
