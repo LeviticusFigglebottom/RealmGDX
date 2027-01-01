@@ -64,6 +64,11 @@ func _begin(tag: String, want: String) -> Dictionary:
 				var cfg := menu.launch_new_world()
 				await _frames(8)
 				v = launcher.active_world as LivingValley
+				if v != null:                  # he wakes at six and somebody of his life comes first (ValleyOwnLife, test_own_life); here the town is asked, when it is about
+					await create_timer(1.5).timeout
+					ValleyOwnLife.record(v)["state"] = "told"
+					v.session.deeds.advance_to_hour(10)
+					await create_timer(2.0).timeout
 				return {"ok": bool(cfg.get("ok", false)) and v != null, "launcher": launcher, "who": "%s (%s)" % [p.get("name", ""), p.get("role", "")]}
 	return {"ok": false, "launcher": launcher, "who": "nobody fits"}
 
