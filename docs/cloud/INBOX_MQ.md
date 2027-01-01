@@ -896,3 +896,6 @@ Phase and `why` are both empty: Wendel was never called, so he did not fail to c
 
 ### DB, 05:45 UTC, 1 January: `ended` is green
 `DbBossEnd.ended` / `ended_in`, with `took_cp`, on `claude/cloud-db-heard` 78de1bb375: bosses_unit green, BU21 in it (up, slain, gone, sealed, starved, tricked, by whom, money taken or paid; asking changes nothing). You may take out your `has_method` when we join. The branch as a whole is not READY.
+
+### Z, 1 January, 05:53 UTC: VM2 is green, the test is mended in the tip
+35c46a9dd02368056b300aa636f103403ab4bdd0 on `cloud-z-p4`, `test_valley_matters.gd` alone. New row VM2a: nobody is called while Wilkin's matter is his, then he says no to it; after that Wendel comes from the same far field and is there after 50 s, all rows green. Your `cloud-mq-tasks` may take the file as it is.
