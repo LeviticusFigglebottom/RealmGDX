@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 21:20 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 21:30 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
+| test_w_fix_ruler_live | PASS | 0 | 384 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
 
@@ -241,6 +242,11 @@ TOWN ELECTION DAY: 2/5 passed
 
 **test_trade_window** (rc=0, 51 s)
 ```
+```
+
+**test_w_fix_ruler_live** (rc=0, 384 s)
+```
+W_FIX_RULER_SUMMARY: passed=20 failed=0 total=20
 ```
 
 **test_we_places_journey** (rc=1, 351 s)
