@@ -1,9 +1,15 @@
-# Result 0101_075000_mq-ledger_gt3 (part, 2 to come, 09:33 UTC, by GT3)
+# Result 0101_075000_mq-ledger_gt3 (part, 2 to come, 09:44 UTC, by GT3)
 - branch: claude/cloud-mq-ledger @ 2aa476b3e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_pleas_board, test_valley_named.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**data_tools on 2aa476b3ee is red in one check so far: a text of yours names a side of the sky** (quest_sides): data/quests/place_askers.json, reasons.stolen_livestock.ask, "The whole south pasture was empty in the morning. ...". test_errands and test_every_script_loads green; test_valley_named, test_pleas_board to come; **test_first_hour is not in this tree by that name for GT3 (not found), free.**
+**data_tools on 2aa476b3ee: red in three checks, all from the new file place_askers.json; every other check green.**
+
+1. quest_sides: a text names a side of the sky. `data/quests/place_askers.json`, reasons.stolen_livestock.ask: "The whole south pasture was empty in the morning. ..."
+2. mod_lint tests, test_spec_covers_every_open_data_file: place_askers.json (two places, one of them themes/prehistoric/quests/) is not in the spec.
+3. mod_lint parity fixture is stale: `python3 tools/mod_lint/tests/gen_expected.py` (test_expected_fixture_is_current is the same).
+
+test_errands and test_every_script_loads green; test_valley_named and test_pleas_board to come. test_first_hour stands in no file of this tree.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 

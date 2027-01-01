@@ -1,9 +1,11 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 7 to come, 09:43 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 6 to come, 09:44 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_howe_rumour, test_rumours_journey, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_howe_rumour, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
+
+**test_site_ways_out:** after the SCRIPT ERROR at test_site_ways_out.gd:92 (a Nil where a Dictionary is wanted) nothing more came for four minutes; GT3 stopped it, its exit code is GT3's. WY1 and WY2 stood by then.
 
 **test_db_lord_why: red (exit 1).** Every failing line, whole:
 ```
@@ -26,7 +28,13 @@ FIRST LOOKS 1 FAILED
 SUMMARY: 1 PASS, 1 FAIL
 ```
 
-7 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_second_mouth_walked
+**test_site_ways_out: red (exit -15).** Every failing line, whole:
+```
+[FAIL] WY1 every place is left as its walk asks: { "none": 27, "bar": 6, "its own": 16 } -- [["site_8", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_7", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_11", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_4", "NOT_OWN_BOSS:pillar_troll/cave_troll"]]
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+```
+
+7 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -40,6 +48,7 @@ SUMMARY: 1 PASS, 1 FAIL
 | test_second_mouth_walked | PASS | 321 | 5.9 | 1 |
 | test_site_found_way | PASS | 234 | 4.0 | 2 |
 | test_site_second_mouth | PASS | 259 | 3.9 | 1 |
+| test_site_ways_out | **red** | 298 | 4.0 | 1 |
 
 test_db_lord_why:
 ```
@@ -60,4 +69,10 @@ test_mouth_walks:
 ```
   [FAIL] MW1 233 mouths of 6 countries, a step over 0.5 m on the way in: 23 ["seed 1 mine_adit/hold/1/highland/clanfolk/v6 (268, -1564): 0.69 m, 9.2 m before it", "seed 1 mine_adit/delve/3/arcane/hearthfolk/v6 (-2662, 2326): 0.56 m, 9.7 m before it", "seed 1 manor_steps/hold/2/temperate/imperial/v6 (-1608, 1656): 0.57 m, 6.3 m before it", "seed 2 warren_hole/delve/3/highland//v6 (294, -3652): 0.85
 SUMMARY: 1 PASS, 1 FAIL
+```
+
+test_site_ways_out:
+```
+  [FAIL] WY1 every place is left as its walk asks: { "none": 27, "bar": 6, "its own": 16 } -- [["site_8", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_7", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_11", "NOT_OWN_BOSS:pillar_troll/cave_troll"], ["site_4", "NOT_OWN_BOSS:pillar_troll/cave_troll"]]
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```

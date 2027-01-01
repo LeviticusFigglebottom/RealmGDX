@@ -1,9 +1,11 @@
-# Result 0101_090433_quests-after1_gt3 (FINAL, 09:34 UTC, by GT3)
+# Result 0101_090433_quests-after1_gt3 (FINAL, 09:44 UTC, by GT3)
 - branch: claude/prod-quests-after @ bbfeca0cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_orientation_line does not load on 29e14d1d3b:** `Parse Error: There is already a variable named "began" declared in this scope`, res://quests/tests/test_orientation_line.gd:215. The lines are the same on bbfeca0cb4.
 
 test_quests_integrated green on 29e14d1d3b, test_takeover_anyone green there. **The others play on bbfeca0cb4**, QUESTS' next commit (test_free_goal and test_lost_people green): test_free_goal, test_lost_people, test_your_place, test_orientation_never_sticks. test_compass_goal and test_one_truth: superseded by 0101_090918_quests-after2, other runners have them there.
+
+test_your_place and test_orientation_never_sticks green on bbfeca0cb4. **FINAL.**
 
 6 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: test_free_goal
 
