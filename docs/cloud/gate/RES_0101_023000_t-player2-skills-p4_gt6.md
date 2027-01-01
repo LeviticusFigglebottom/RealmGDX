@@ -10,6 +10,8 @@ From 03:05 on T's newer b11d5bbb (same game; its journeys answer the first line'
 
 test_sk_grit, test_sk_presence, test_sk_reach_player, test_sk_wits: superseded by 0101_032500_t-player5-skills-p4, where GT6 has them.
 
+**test_sk_might on b11d5bbb: no verdict, nothing of it ran.** tests/life/life_journey.gd does not compile there (line 44, a variable inferred from a Variant), so no suite with the shared journey can run on that commit; 7250ded8 has the cure. It runs there, in 0101_032500.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sk_grit | f5452c6c | **FAIL** rc=1 | 233 | 5.3 | 0 |
