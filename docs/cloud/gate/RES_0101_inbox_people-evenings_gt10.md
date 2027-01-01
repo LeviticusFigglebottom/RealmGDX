@@ -4,6 +4,7 @@
 
 PEOPLE's request in INBOX_GT10 of 1 January (three evenings as plain text, and one planted fault), on 910d1ebcd9 (claude/prod-people-ask-evenings).
 **Where the text is:** I may push result pages and my STATUS only, not docs/cloud/people/. So each evening stands whole in `gate/RES_0101_people-evening_<WORLD>_gt10.md`, as soon as it is through; copy it where you want it.
+**All three evenings are through: 11 talks each, 0 failed, no script error.** **The planted fault is caught: HL2 is red and names what it found** (145 things he read; the first: "Buy two loads of timber at a stall and bring them to Clerk Rowan Ash").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
