@@ -1,12 +1,13 @@
-# Result 0101_083644_quests-abc_gt4 (part, 08:53 UTC, 2 to come)
+# Result 0101_083644_quests-abc_gt4 (part, 08:55 UTC, 2 to come)
 - branch: claude/prod-quests-p4; run on e871b9b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **test_free_goal on e871b9b6: 27 of 33, the six red rows are GL0, known and not yours:** who chooses the open world is taken for guided for his first 60 minutes (`ValleyHamlets.guided`, valley_hamlets.gd:344 to 349), so the villages' words and their point on the compass are silent. Mended in MQ's 6c2de967aa (green there, planted HO1), which is in claude/cloud-mq-p4c and not in e871b9b6, a3292b54da or cloud-z-p4.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_free_goal | - | RED (exit 6) | 345 | 6.4 | 0 | 2 | e871b9b6 |
+| test_compass_goal | - | PASS | 136 | 4.7 | 0 | - | e871b9b6 |
 
 test_free_goal, the failing lines:
 ```
@@ -18,4 +19,4 @@ FAIL GL0 at (-80.0, -580.0) the villages' own words stand  [["", "Quenuven has w
 FAIL GL0 and the compass is theirs  [[(-79.63432, 23.75, -592.4124), (inf, inf, inf)]]
 ```
 
-To come: test_compass_goal, test_valley_matters
+To come: test_valley_matters, test_free_goal (the build's sha a3292b54 with only valley_hamlets.gd of 6c2de967)
