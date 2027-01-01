@@ -114,8 +114,79 @@ func _run() -> void:
 	process_frame.connect(func() -> void:
 		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
 			p.v.combat_encounters.visuals_built = true)
-	await super._run()
+	for s2: String in OS.get_cmdline_user_args():
+		if s2 == "talks=0":
+			talks = false
+		elif s2.begins_with("days="):
+			days = int(s2.trim_prefix("days="))
+		elif s2.begins_with("way="):
+			way = s2.trim_prefix("way=")
+	p = Walker.new(self, "newcomer")
+	(p as Walker).m = self
+	if not await p.boot_clicks(way, 1):
+		quit(1)
+		return
+	var hub := String((p.v.session.valley_map.hamlets[0] as Dictionary).get("name", ""))
+	for h: Dictionary in p.v.session.valley_map.hamlets:
+		if String(h.get("name", "")) != hub:
+			places.append(String(h.get("name", "")))
+	print("[free] home %s; the country's places: %s" % [hub, str(places)])
+	var ta := Time.get_ticks_msec()
+	while way == "" and not ValleyOrientation.is_asking(p.v) and Time.get_ticks_msec() - ta < 12000:
+		await p.idle(0.2)
+	if way == "":
+		say("the question after %d ms: %s" % [Time.get_ticks_msec() - ta, fire()])
+		await p.key("ENTER")
+	await p.idle(1.5)
+	say("after Enter: %s" % fire())
+	await guided()
+	say("THE GUIDED ROAD IS OVER; goal '%s', compass %s" % [p.goal(), str(goal_at())])
+	await free_days()
 	the_end()
+
+
+## The same hands, but a way of more than 60 m goes by the roads, as anybody walks it.
+class Walker extends PT:
+	var m: Object
+	var by_road := false
+
+	func go(to: Vector3, stop := 1.5, sprint := true) -> String:
+		var h := v.player_actor.global_position
+		if not by_road and not v._in_dungeon and v.world.region != null and Vector2(to.x - h.x, to.z - h.z).length() > 60.0:
+			by_road = true
+			var left: float = await m.travel(to, stop, 600.0)
+			by_road = false
+			return "keys, by the road, %.0f m left" % left
+		return await super.go(to, stop, sprint)
+
+
+const COMMON := ["heard any", "tell me about", "small talk", "weather", "how's trade", "(charm)", "(bribe)", "(threaten)", "farewell", "ask about something", "what do you make", "what has gone", "how are things", "what trade did", "room for the night", "anyone need", "a map of", "traveller's book", "so far as one may"]
+
+
+## He was sent to this one: the rows that are not everybody's, one after another, until the goal line moves on. Two or three answers may be
+## asked of him in a row (he takes the first).
+func matter() -> void:
+	var g := p.goal()
+	var pressed := {}
+	for _k in 8:
+		if p.panel() == "":
+			return
+		var pick: Button = null
+		for b: Button in root.find_children("*", "Button", true, false):
+			var low := b.text.to_lower()
+			if b.is_visible_in_tree() and not b.disabled and b.text.length() > 4 and (b.text[1] == "." or b.text[0] == "(") and not pressed.has(b.text.substr(2)) \
+					and not COMMON.any(func(w: String) -> bool: return low.contains(w)):
+				pick = b
+				break
+		if pick == null:
+			return
+		var t := pick.text
+		pressed[t.substr(2)] = true
+		pick.pressed.emit()
+		await p.idle(1.2)
+		say("to whom he was sent he says '%s': %s" % [t, fire()])
+	if p.goal() != g:
+		say("and the goal moves on: '%s'" % p.goal())
 
 
 ## The watch's page stands before everything till he answers it: he pays.
@@ -130,7 +201,31 @@ func law_() -> void:
 
 func follow(stop := 1.4) -> bool:
 	await law_()
-	return await super.follow(stop)
+	await five()
+	var there := await super.follow(stop)
+	if there and step() in ["", "done"] and (p.hud_prompt().containsn("speak with") or p.hud_prompt().containsn("talk to")):
+		await p.key("E")
+		await p.idle(1.2)
+		say("%s: %s" % [p.panel(), fire()])
+		await matter()
+		await p.close_all()
+	return there
+
+
+## The lead's five questions of 31 December, asked at every new goal: what am I doing, for whom, why, how big, by when? The answer as the screen
+## gives it: the goal line, the card beside it and the journal's right-hand page. To be read by eyes, not judged here.
+var asked_five := {}
+func five() -> void:
+	var g := p.goal()
+	if g == "" or asked_five.has(g):
+		return
+	asked_five[g] = true
+	var cd := on_screen()
+	await p.key("J")
+	await p.idle(1.0)
+	var j := on_screen().filter(func(x: String) -> bool: return not cd.has(x) and x.length() > 12)
+	print("[five] %s | GOAL '%s' | BESIDE IT %s | JOURNAL %s" % [p.clock_str(), g, " / ".join(PackedStringArray(cd.filter(func(x: String) -> bool: return x.length() > 12 and x != g))).left(500), " / ".join(PackedStringArray(j)).left(1500)])
+	await p.close_all()
 
 
 func page(k: String) -> void:
