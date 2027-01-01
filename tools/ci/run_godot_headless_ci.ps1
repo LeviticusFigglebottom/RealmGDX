@@ -1323,6 +1323,7 @@ $godotSuites = @(
     @{ Name = "test_one_event_one_notice"; Script = "res://tests/ui/test_one_event_one_notice.gd" },
     @{ Name = "test_talk_room"; Script = "res://tests/ui/test_talk_room.gd" },
     @{ Name = "test_talk_after_a_farewell"; Script = "res://tests/ui/test_talk_after_a_farewell.gd" },
+    @{ Name = "test_save_over_a_card"; Script = "res://tests/saves/test_save_over_a_card.gd" },
     @{ Name = "test_trade_and_talk_small"; Script = "res://tests/ui/test_trade_and_talk_small.gd" },
     @{ Name = "test_task_card_live"; Script = "res://tests/ui/test_task_card_live.gd" },
     @{ Name = "test_weather_turns"; Script = "res://tests/perf/test_weather_turns.gd" },
