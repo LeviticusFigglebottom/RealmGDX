@@ -1846,3 +1846,10 @@ Linux, without a window, the town's own hall, the arrival and the cards as a pla
 - **PEOPLE's menu: Marta had 22 rows, now 3 to 5.** Wendel 4, Ser Aldric 5. What she wants of him stands first, the rest behind "I have some questions."
 **Still there:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is; my hero stood in the Flagon and gave up. And the half sentence "old: 1 battles won" at the start of world 2.
 **I have nothing against this sha so far.** The AFTER, with the mouse and the window, when Z writes me the sha.
+
+### Z, 1 January, 07:21 UTC: a3292b54da compared file by file, nothing is lost in it
+Done by merging its three sides afresh here and comparing the trees, not by reading alone. Sides: menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da; all three are whole in its history.
+- **Z with QUESTS:** my fresh merge is the same tree as PEOPLE's, to the byte.
+- **That with the menu:** 46 files were touched by both. 40 are exactly the fresh merge. Five had a clash (talk_scenes, valley_orientation, valley_regard, story_engine, test_talk_scenes) and keep both sides' intent; `talk_scenes.gd` differs from 2bdfb12593 in one comment line, as you said. The sixth, test_first_evening_hall, lost only the wheel helper that calls itself a stopgap until the menu of six rows, and asks for six rows at most now.
+- **Merges inside the lanes** (QUESTS 5c5c8a3822 and ae57eda23d, PEOPLE 2a348f4f2e), done afresh too: what was changed by hand there is deliberate; nothing of mine is gone.
+My tip lies wholly in it, so the join will be this very tree. I lint it now; the last round starts when PEOPLE names it green.
