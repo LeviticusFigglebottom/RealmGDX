@@ -3831,9 +3831,9 @@ func _sync_crowds(dt: float) -> void:
 		if absf(float(rec.turned)) > 0.001:
 			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
 			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
-		if read != "" or rec.has("leans"):
-			rec["leans"] = lerpf(float(rec.get("leans", 0.0)), LordShow.lean(read, clip, phase, STRIKE_LANDS), 1.0 - exp(-maxf(dt, 0.0) * 14.0))
-			basis = basis * Basis(Vector3.RIGHT, float(rec.leans))
+		if read != "" or rec.has("bows"):
+			rec["bows"] = lerpf(float(rec.get("bows", 0.0)), LordShow.lean(read, clip, phase, STRIKE_LANDS), 1.0 - exp(-maxf(dt, 0.0) * 14.0))
+			basis = basis * Basis(Vector3.RIGHT, float(rec.bows))
 		basis = basis * _on_slope(rec, at, clip, dt)
 		if lurking:
 			at.y += LURK_UP_M

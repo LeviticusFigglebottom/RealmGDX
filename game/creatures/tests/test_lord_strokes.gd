@@ -58,7 +58,7 @@ func _drawn(b: WildBestiary, read: String, swing: int) -> Array:
 	rec["guard_break_blow"] = READS[read][1]
 	rec.swing_n = swing
 	rec.windup_s = WIND_S
-	rec.erase("leans")
+	rec.erase("bows")
 	rec.erase("turned")
 	rec.attack_t = -1.0
 	var out: Array = []
@@ -132,7 +132,7 @@ func _creature(sp: String, heads: Array, planted: bool) -> void:
 			at_once = minf(at_once, float(_b._apart(u0, l0)))
 			at_end = minf(at_end, float(_b._apart(u1, l1)))
 			higher = higher and _top(u1) < _top(l1)
-	var one := (clips.heavy as Array).all(func(c: String) -> bool: return c == clips.heavy[0]) and (clips.sweep as Array).all(func(c: String) -> bool: return c == clips.sweep[0]) and clips.heavy[0] != clips.sweep[0]
+	var one: bool = (clips.heavy as Array).all(func(c: String) -> bool: return c == clips.heavy[0]) and (clips.sweep as Array).all(func(c: String) -> bool: return c == clips.sweep[0]) and clips.heavy[0] != clips.sweep[0]
 	var row := "%s (%s): PARRY %s, NO PARRY %s, plain %s; apart at once %.2f, at its end %.2f; PARRY the higher: %s" % [sp, ", ".join(PackedStringArray(heads)), clips.heavy, clips.sweep, clips.plain, at_once, at_end, higher]
 	if planted:
 		print("BEFORE " + row)
@@ -203,7 +203,7 @@ func _language() -> void:
 			var as_ := String(rows[st]).get_slice(" as ", 1) if String(rows[st]).contains(" as ") else st
 			var c: Array = LordShow.stroke(spec, as_, 0.0, "rear", 1.0, 0.2, 1.4, 0.2)
 			var sh := _shape(arr, m, String(c[0]), float(c[1]), "rear")
-			var wrong := sh == "low and wide" and String(rows[st]).begins_with("parry") or sh == "above" and String(rows[st]).begins_with("dodge")
+			var wrong: bool = sh == "low and wide" and String(rows[st]).begins_with("parry") or sh == "above" and String(rows[st]).begins_with("dodge")
 			odd += int(wrong)
 			out.append("%s (%s) %s %s%s" % [st, rows[st], c[0], sh, " WRONG WAY" if wrong else ""])
 		print("COUNT lord %s: %s" % [b.id, "; ".join(out)])
