@@ -89,6 +89,9 @@ var loft_gone := false
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
 var home_land := ""
+## Where this journey's home is (HomePlace): "" the hand-made basin, else the id of a settlement of the country's plan. Decided when a
+## journey is begun; a save without the field was begun in the basin, whatever its settings said (until 1 January every hero stood there).
+var home_place := ""
 ## Whether this journey was begun when places had a land of their own (LandOf); one from before keeps the words it had.
 var lands_told := true
 const LandOf := preload("res://world/region/land_of.gd")
@@ -902,6 +905,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
 	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
 	home_land = HomeLandT.known(land_word)
+	home_place = String(opts.get(HomePlace.KEY, HomePlace.asked(overrides)))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -3632,6 +3636,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
+		home_place = ""
 		lands_told = false
 		country_rev = RegionSwitch.UNSAID
 		rooms_rev = RoomsSwitch.OLD
@@ -4175,6 +4180,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
 			"home_land_rev": _session.home_land_rev,
+			HomePlace.KEY: _session.home_place,
 			RegionSwitch.KEY: _session.country_rev,
 			RoomsSwitch.KEY: _session.rooms_rev,
 			"ground_rev": _session.ground_rev,
@@ -4279,6 +4285,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.rooms_rev = RoomsSwitch.of_save(had)
 		_session.loft_gone = _session.rooms_rev != had
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
+		_session.home_place = String(vs.get(HomePlace.KEY, ""))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		_session.saved_country_shape = int(vs.get("country_shape", RegionDesign.FIRST_KEPT))
@@ -4464,6 +4471,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("packs_played") and PackRoll.fault(vs["packs_played"]) != "":
 			return "TRVL.packs_played " + PackRoll.fault(vs["packs_played"])
+		if vs.has(HomePlace.KEY) and not (vs[HomePlace.KEY] is String):
+			return "TRVL.home_place must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "rooms_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:

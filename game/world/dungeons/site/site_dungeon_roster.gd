@@ -238,8 +238,9 @@ static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 
 const WAY_MIX := 1.5                # the draw that keeps the order from being a staircase: a tier 2 may lie nearer than a tier 1
 
-## Writes on every site of a region plan how far it lies from home by road and trail (`way_m`): what _by_way deals by.
-static func tell_ways(plan: Dictionary) -> void:
+## Writes on every site of a region plan how far it lies from home by road and trail (`way_m`): what _by_way deals by. `home`: the hamlet
+## of the plan where the journey lives (HomePlace), "" the basin.
+static func tell_ways(plan: Dictionary, home := "") -> void:
 	var ways := {}
 	for r: Dictionary in plan.get("roads", []):
 		for e: Array in [[r["from"], r["to"]], [r["to"], r["from"]]]:
@@ -247,7 +248,7 @@ static func tell_ways(plan: Dictionary) -> void:
 	var far := {}
 	var open: Array[String] = []
 	for h: Dictionary in plan.get("hamlets", []):
-		if bool(h.get("hub", false)):
+		if String(h["id"]) == home if home != "" else bool(h.get("hub", false)):
 			far[String(h["node"])] = 0.0
 			open.append(String(h["node"]))
 	while not open.is_empty():

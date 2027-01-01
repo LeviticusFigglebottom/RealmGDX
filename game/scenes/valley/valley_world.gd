@@ -1749,9 +1749,7 @@ func nearest_haven(p: Vector3) -> Vector3:
 func start_place() -> Vector3:
 	if region == null or region.design == null or session == null:
 		return Vector3.INF
-	var gs: Variant = session.get("game_session")
-	var over: Dictionary = (gs as Object).get("config_overrides") if gs is Object and (gs as Object).get("config_overrides") is Dictionary else {}
-	var rec := SettlementPlanner.start_record(region.design, String(over.get("start.place", "")))
+	var rec := HomePlace.record(session, region.design)
 	if rec.is_empty():
 		return Vector3.INF
 	var q: Vector2 = rec["arrival"]
