@@ -1109,6 +1109,8 @@ static func rule_lights(lights: Array, off: Vector3, origin: Vector3) -> Array:
 ## mouth leads to the first one again. What was done there is in the save. `fell`: he was carried out and hours have gone by:
 ## the first level is put away too, or whoever struck him down would stand by the door still, where the chase had ended.
 func left(slot: int, fell := false) -> void:
+	if slots.has(slot) and MomentsLive.here(slots[slot]) != null:
+		MomentsLive.here(slots[slot]).goes_out(fell)
 	if slots.has(slot) and (fell or int(slots[slot].level) > 0):
 		_drain(slot)
 		unmount(slot)

@@ -86,5 +86,46 @@
   "town": {
    "kept": ["{gift} out of {site}? My father dived for that and came home blue, and never spoke of it. And you walk in here with it.", "So somebody has had {gift} up out of {site} at last. The water kept it long enough."]
   }
+ },
+ "captive": {
+  "calls": "Somebody is calling, not loudly, from behind bars: \"Is that you, or one of them?\"",
+  "key_belt": "[@interact] Lift the key from his belt, while he does not see you",
+  "key_dead": "[@interact] Take the key from the dead man",
+  "key_nail": "[@interact] Take the key",
+  "key_lies": "[@interact] Pick up the key",
+  "got_key": "An iron key, too big for a door. It is for the cage.",
+  "unlock": "[@interact] Unlock the cage",
+  "break": "[@interact] Break the hasp off the cage (they will hear it)",
+  "broke": "The hasp flies off and rings on the stone. Far and near, they have heard it.",
+  "stay": "[@interact] \"Wait here.\"",
+  "come": "[@interact] \"Come with me.\"",
+  "stays": "\"Then come back for me.\"",
+  "comes": "\"Right behind you.\"",
+  "hit": "They have hurt the one you let out. \"Keep them off me!\"",
+  "dead": "The one you let out is down, and does not get up.",
+  "out": "Outside he stands still and breathes. \"I know the road from here,\" he says, and is off.",
+  "gone": "The one you let out is through the way in and gone. He has not looked back.",
+  "back_secret": "\"There is a wall in the {room} that is no wall. I have seen them come out of it.\"",
+  "back_out": "\"Behind their chief there is another way out. They carry their own things in by it.\"",
+  "guard": {
+   "look": "[@interact] Speak to the one in the cage",
+   "sign": "\"Quiet. One of them in the {guard} has the key on his belt. Or break the hasp, but then they all come.\"",
+   "free": "\"I can run. You go first, and I stay behind you as far as the daylight.\""
+  },
+  "nail": {
+   "look": "[@interact] Speak to the one in the cage",
+   "sign": "\"The key hangs on a post in the {guard}, where they can look at it. I cannot run, they have seen to that.\"",
+   "free": "\"Slowly. My foot is no good. If you run, you run without me.\""
+  },
+  "own": {
+   "look": "[@interact] Speak to the one in the cage",
+   "sign": "He has the same mark on his hand as they have. \"I took what was mine from the chest, and they call it stealing. One in the {guard} has the key. Let me out, and I tell you something for it.\"",
+   "free": "\"We are quits. Do not look for me, and I have never seen you.\" He goes, and nobody here will stop him."
+  },
+  "town": {
+   "out": ["One of ours came home from {site} on his own feet. He sits by the fire and says a stranger opened the cage. That was you, was it not?", "We had already told the children that he was dead, and then he walks in, out of {site}. You have friends here now."],
+   "gone": ["A man with a brand on his hand came through from {site}, ate for three and paid with a good knife. He said somebody had let him out. I hope somebody knew what he was doing."],
+   "dead": ["They carried one of ours up out of {site}. The cage was open, and he had got as far as the passage. Somebody tried, at least."]
+  }
  }
 }

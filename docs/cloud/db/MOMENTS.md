@@ -49,6 +49,22 @@ Something worth having lies on a ledge nobody can climb to, and the water carrie
 
 Signals: wheel, pours, drains, rattle.
 
+## Captive: somebody calls from a cage (warren, hideout, gaol, shrine)
+
+Only where goblins, outlaws or a cult keep the first level. He calls when the hero comes near, and says where the key is.
+
+| way | the key | freed |
+| --- | --- | --- |
+| guard | on the belt of one of them: off a dead man, or off one who has not noticed | goes with him to the daylight |
+| nail | on a post in the guards' room | goes with him, slowly: he is lame |
+| own | on a belt | he is one of theirs: walks out by himself, and no guard touches him |
+
+Unlocked, he names another way (a wall that is none, or the one behind the chief). The hasp broken, he is free as well and everybody in
+earshot comes. One of them standing over him for a breath hurts him, twice kills him. The cage stays shut and out of every way.
+Out by any way with him near: he goes home, and the village says so; or that he was carried up dead.
+
+Signals: calls, key, unlocks, hasp, hurt, falls.
+
 ## The joint: how another kind is added
 
 One row in `moments.json`, its words in `moments_text.json`, and one script `game/world/dungeons/db/moment_<kind>.gd` that
@@ -70,6 +86,7 @@ The row: `kinds` (kinds of dungeon), `plays` (each `{id, ...}`: one way it goes;
 | `_man()` | mounted, or built again after a load: stands everything as `stands(how)` has it |
 | `step()` | each physics tick: what sets it off |
 | `use_points()`, `prompt(id)`, `use(id, player_slot)` | what he can press now, the line, what it does |
+| `goes_out(fell)` | he leaves the place by any way, or is carried out |
 | `_send("post", Moments.tag(kind, how), player_slot)` | the one way a mark is set, spent and undone (bus op `site_dungeon_progress`); the save keeps it |
 | `_tell(text)`, `sounded.emit(what, where)`, `_draw()` | said to him; for AU; to be seen |
 

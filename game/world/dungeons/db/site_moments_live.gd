@@ -62,6 +62,11 @@ func _tell(t: String) -> void:
 		best.notice.emit(t)
 
 
+## Whoever is down here leaves the place by any way (ValleySiteDungeons.left), or is carried out of it (`fell`).
+func goes_out(_fell: bool) -> void:
+	pass
+
+
 func stands(how: String) -> bool:
 	return Moments.stands(_save(), site_id, plan, how)
 
