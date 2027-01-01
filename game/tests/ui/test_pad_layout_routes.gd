@@ -21,6 +21,7 @@ extends SceneTree
 
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
+const InteractionCard := preload("res://ui/interaction_card.gd")
 
 var _passed := 0
 var _failed := 0
