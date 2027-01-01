@@ -398,6 +398,9 @@ func _spent(vp: SubViewport, tw: Trade, glass: Rect2, ts: float) -> void:
 	tw.lay(String(r.get(&"place")), 1)
 	await _frames(4)
 	u.check(axe.item_id in tw.give and deal.disabled and tw._line.is_visible_in_tree() and glass.encloses(tw._line.get_global_rect()) and tw._line.text.contains("lay out"), "TW28 laid down: the still button says why (%.2f)" % ts, tw._line.text)
+	rec["paid"] = [tw.shop._day(), tw.shop.day_purse() + 16]
+	tw._touch()
+	u.check(deal.disabled and tw._line.text.contains("laid out all"), "TW28 and with nothing left at all he says it in plain words (%.2f)" % ts, tw._line.text)
 	tw.clear_counter()
 	rec["paid"] = was
 	if tw.showing_mine:
