@@ -5,6 +5,8 @@ extends SceneTree
 ##   TC2  a thing sold is had back for the same coin until he leaves, and leaves no trace in the keeper's purse
 ##   TC3  neither side pays what it has not: his day's purse, my purse; a refused deal moves nothing
 ##   TC4  no round of selling and having back ends with more coin or goods than it began
+##   TC5  three stalls of one market: each pays out of a purse of his own, and a day of finds brings at all of them together no more than
+##        the one shop laid out; the one great find of a day is sold once. Planted: each with the whole purse, and it brings more
 ##   TW1  one click lays one down, a click on the counter takes it back, and looking about moves nothing
 ##   TW2  Shift and a click ask how many, and that many go down
 ##   TW3  kinds, search and order; every row says its price
@@ -69,6 +71,7 @@ func _go() -> void:
 	s.surfaces.credit_coin(0, 400)
 	_coin()
 	_counter()
+	_stalls_purse()
 	await _window()
 	quit(u.finish())
 
@@ -461,3 +464,35 @@ func _small_glass() -> void:
 		u.check(gone[0], "TW9 Close closes at %.2f" % ts)
 		vp.queue_free()
 		await _frames()
+
+
+## Great axes carried from stall to stall until nobody takes one more today.
+func _stalls_purse() -> void:
+	var sum := {}
+	var over := {}
+	for planted: bool in [false, true]:
+		ItemTrade.planted_full_purse = planted
+		s.journey.erase("shops")
+		var got := 0
+		var great := 0
+		for name: String in ["vela", "dain", "maelis"]:
+			for i in 12:
+				var it := _make("wpn.heavy.great_axe", 400 + i)
+				var t := ItemTrade.open(s, 0, "market", 0, name)
+				var worth := t.pays(it)
+				great += int(worth > t.left_today() and t.refuses(it) == "")
+				var r := t.sell(it.item_id)
+				if not bool(r["ok"]):
+					g.ledger.remove_item(0, it.item_id)
+					break
+				got += int(r["got_cp"])
+		sum[planted] = got
+		over[planted] = great
+	ItemTrade.planted_full_purse = false
+	s.journey.erase("shops")
+	var one := ItemTrade.open(s, 0, "market")
+	var axe := _make("wpn.heavy.great_axe", 500)
+	var first := one.pays(axe)
+	g.ledger.remove_item(0, axe.item_id)
+	u.check(int(sum[false]) > 0 and int(sum[false]) <= maxi(one.day_purse(), first) and int(over[false]) <= 1, "TC5 three stalls pay no more for finds in a day than the one shop did", [sum, over, one.day_purse(), first])
+	u.check(int(sum[true]) > int(sum[false]), "TC5 planted: each with the whole purse they pay more", sum)
