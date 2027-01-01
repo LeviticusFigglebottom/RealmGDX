@@ -975,6 +975,8 @@ func _journal(lv: Node, s: int, t: Dictionary) -> void:
 
 
 ## What the card says of it (PlayerQuestLog.TASK): only what he was told, and a day only where the plot has one. Who leads it, never more names.
+static var planted_no_day := false      # op_lint: static ok, tests only (test_plot_join JOIN): the card knows no day
+
 func _task_of(lv: Node, t: Dictionary) -> Dictionary:
 	var v := _vars()
 	var out := {"who": _name(lv, int(t.by)) if int(t.by) != 0 else String(v.leader), "why": W("task_why", v), "scale": PlayerQuestLog.SCALE_REALM, "gain": W("fact.gain_v", v),
@@ -985,7 +987,7 @@ func _task_of(lv: Node, t: Dictionary) -> Dictionary:
 		"task": at = int(t.until)
 		"meet": at = int(t.due)
 		"strike": at = int(t.due)
-	if at >= 0:
+	if at >= 0 and not planted_no_day:
 		@warning_ignore("integer_division")
 		out.merge({"due": at / PlotThread.DAY, "due_hour": posmod(at, PlotThread.DAY) / 60, "due_what": W("due_what." + String(t.stage)), "if_late": W("if_late." + String(t.stage), v.merged({"name": _name(lv, int(t.target))}, true))}, true)
 	return out

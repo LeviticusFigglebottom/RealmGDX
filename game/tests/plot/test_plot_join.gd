@@ -194,6 +194,12 @@ func _join() -> void:
 	_ok("JOIN", "he is in the plot", bool(st.in_plot) and bool(_t().member) and String(_t().stage) in ["task", "meet"], _bodies())
 	_ok("JOIN", "the journal knows what is asked", _journal_line() != "", _journal_line())
 	_ok("JOIN", "the card has who, why, how big, by when, and what if he does not come", _task_ok(), str(_task()))
+	PlotLife.planted_no_day = true
+	_life().look(v)
+	var blind := _task_ok()
+	PlotLife.planted_no_day = false
+	_life().look(v)
+	_ok("JOIN", "PLANTED, no day: the row above is red, and green again without the fault", not blind and _task_ok(), str(_task().get("due", -1)))
 	await _tasks()
 	if not bool(_plot().get("in_plot", false)):
 		await _ending("told on")
