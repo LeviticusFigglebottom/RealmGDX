@@ -45,3 +45,5 @@ TO THE CRAG: 10/10 passed
 
 **GT8 has: test_first_evening_keys, test_first_evening_hall, test_to_the_crag, test_own_past, test_task_card_live, test_wagon_and_boy, test_first_half.** GT4 has the other three.
 
+**All seven green on c474b01f, one run each, nothing red and no SCRIPT ERROR:** both first evenings, the crag, own_past, task_card_live, wagon_and_boy, first_half.
+
