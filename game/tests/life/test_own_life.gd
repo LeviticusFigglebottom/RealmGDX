@@ -208,7 +208,7 @@ func _run() -> void:
 	if c.v.hud.goal_text().contains("market stall"):      # before they open: the line says when, the mark where
 		c.gate("OL7n", c.hour() < 7.5 and c.v.hud.goal_text().contains("open at eight"), "before the market he is told when it opens", c.v.hud.goal_text())
 		QuestGoal.planted_no_hours = true
-		c.gate("OL7n", (QuestGoal.goal(c.v, c.v.local_slot) as Dictionary).is_empty(), "PLANTED: as it was, a goal and no way to it", QuestGoal.goal(c.v, c.v.local_slot))
+		c.gate("OL7n", (QuestGoal.goal(c.v, c.v.local_slot) as Dictionary).is_empty(), "PLANTED: as it was, a goal and no way to it", str(QuestGoal.goal(c.v, c.v.local_slot)))
 		QuestGoal.planted_no_hours = false
 	c.gate("OL7m", c.v.hud.goal_text() != "" and not mark2.is_empty() and (mark2["pos"] as Vector3).is_finite() and abed == "", "the matter has an aim and a mark, and whoever it leads to is up at that hour", "%s | %s | %s" % [c.v.hud.goal_text(), str(mark2), abed])
 	await _planted()
