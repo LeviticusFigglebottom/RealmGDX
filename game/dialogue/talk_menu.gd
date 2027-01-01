@@ -142,8 +142,9 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 			ru = UNKNOWN
 		if settled and String(ru["class"]) != "question" and (((doc()["a_life_taken_over"] as Dictionary)["questions"]) as Array).has(id):
 			ru = ru.merged({"class": "question", "order": 9}, true)
-		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
-		if by.has(String(ru["class"])) and (sent and not bool(r.get("anybody", false)) or _holds(ctx, now, r, ru)):
+		var sent := bool(r.get("sent", false)) and planted != "sent"
+		# `anew`: whoever put the row there knows that this one has something new to tell of it, though he asked this morning.
+		if by.has(String(ru["class"])) and (sent and bool(r.get("anew", false)) or _holds(ctx, now, r, ru)):
 			var w := _worded(ctx, now, r, ru)
 			var cl := String(ru["class"])
 			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
@@ -541,6 +542,13 @@ static var planted_unasked := false      # planted fault: yes and no stand there
 ## What of his a line speaks of: the deed it names, else its kind (what came of an errand, of a village).
 static func _deed(l: Dictionary) -> String:
 	return HIS + String(l.get("deed", l.get("kind", "")))
+
+
+## What this one has kept back of a kind is not theirs to tell any more.
+func forget_kept(ctx: Dictionary, kind: String) -> void:
+	var kept: Dictionary = _of(int(ctx["slot"]))["kept"]
+	if kept.has(_who(ctx)):
+		kept[_who(ctx)] = (kept[_who(ctx)] as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) != kind)
 
 
 ## Yes and no to what somebody asks of him (ValleyRegard.ask_for) are the whole page: so the question is said now, whatever else had to come first.

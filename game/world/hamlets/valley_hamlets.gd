@@ -603,7 +603,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 			if role != "" and (int(run["people"][role]["far"]) == 0 or HamletBook.heard_of(run)):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
-				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))}.merged({"anybody": true} if role == "" else {}))      # (anybody here is asked: once a day, and no child; whom it concerns, whenever there is something new)
+				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))}.merged({"anew": true} if role != "" else {}))      # anew: there is something he has not heard from this one (TalkMenu)
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
@@ -643,7 +643,7 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: 
 		return
 	run[k] = day
 	# What has become of the village, said once a day by the first he speaks with: no small talk of the place (TalkMenu), and to his face if he did it.
-	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true} if String(run["end"]) != HamletBook.LEFT else {}))
+	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true, "deed": "village:" + String(run["hid"])} if String(run["end"]) != HamletBook.LEFT else {}))
 	log.append({"day": day, "hid": run["hid"], "what": "folk", "text": text, "at": rec_id})
 
 

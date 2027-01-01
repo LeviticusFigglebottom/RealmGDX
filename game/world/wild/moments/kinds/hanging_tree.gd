@@ -134,24 +134,30 @@ func _flat(name: String, which: int) -> void:
 	if _made.get(name) == which + 1 and has_thing(name):
 		return
 	gone(name)
-	var n := MeshInstance3D.new()
+	if pm.pl.bodies.visuals and not _pictures.has(which):
+		_pictures[which] = ImageTexture.create_from_image(_picture(which))
+	var n := shade_node(_pictures.get(which) as Texture2D, pm.pl.bodies.visuals)
 	n.name = name
-	if pm.pl.bodies.visuals:
-		if not _pictures.has(which):
-			_pictures[which] = ImageTexture.create_from_image(_picture(which))
+	node.add_child(n)
+	_things[name] = n
+	_made[name] = which + 1
+
+
+## The dark place itself, lying along +z from its foot. (FirstLooks draws one behind the loading card.)
+static func shade_node(picture: Texture2D, seen := true) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	if seen:
 		var pl_ := PlaneMesh.new()
 		pl_.size = Vector2(SHADE_M * 0.5, SHADE_M)
 		pl_.center_offset = Vector3(0.0, 0.0, SHADE_M * 0.5)
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_texture = _pictures[which]
+		mat.albedo_texture = picture
 		pl_.material = mat
 		n.mesh = pl_
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(n)
-	_things[name] = n
-	_made[name] = which + 1
+	return n
 
 
 ## The picture of a shadow, its near end above: where it is dark, with a soft edge, softer the farther it falls. His has shoulders and a bowed

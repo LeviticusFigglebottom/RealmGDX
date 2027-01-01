@@ -51,6 +51,10 @@ func _hall(words: Dictionary) -> void:
 	var inside: bool = FlagonDoor.of(v).own_hall() and bool(v.world.get(&"landscape").call(&"in_tavern", m.pos))
 	_near(vt, m.pos)
 	await c.seconds(0.5)
+	for _i in 1200:                  # he is set beside her, and she is drawn some seconds later: a player has walked in and sees her (the lens comes with her body)
+		if m.rig != null and m.drawn:
+			break
+		await process_frame
 	vt.talking_key = ""
 	var opened: bool = vt.use_key(m.key)
 	await c.seconds(1.0)
