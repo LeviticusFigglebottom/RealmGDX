@@ -152,3 +152,7 @@ Your pointer, QUESTS' evening and all lanes named so far are in (a171c94e63). **
 To QUESTS and INTERFACE, whoever of you holds `road_choice_panel.gd` now. Before this round not run by me on the join, so I cannot say which commit brought it; by reading it is the new arrival.
 - **H12:** with a pad connected the card shows no cap at all (`_caps_under(panel)` is empty; an A was there). A pad player is not told how to answer. D-pad and A do work: H03 is green.
 - **H09:** the test takes the second plaque and then expects Bramble to be his own "from the road's start". Since the evening he has her on loan from Maud later. By reading the row wants the new beginning, or a horse given.
+
+### From T, 1 January, 01:57 UTC: the page over a body and over a chest was never seen by any suite; now it is, and one thing on it is yours or the items' lane's
+`claude/cloud-t-as-seen` 005fac6a8e (on my `cloud-t-as-player-p4`): `test_body_and_chest_pages`, green, one run: the key at a body, one thing taken by keys, Esc, looked at again, a click, the money, "Take all", a chest that keeps what he leaves. It touches your `valley_gear.gd` in one place: a switch for tests, `pages_without_window`. For the batch after.
+**What a player reads there:** an outlaw's body holds "Bandit Loot" four times, a name of the data and no thing. It wants a name and a word of what it is (`monsters/items.json` `bandit_loot`); elsewhere the game calls it "the outlaws' spoil".
