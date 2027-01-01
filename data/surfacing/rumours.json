@@ -81,13 +81,17 @@
       "One knock, the other night, and nobody on the step. We sat up with the lamp till it was light.",
       "Somebody knocked once the other night, and went on to the next house. Nobody opened. Nobody will say so, but nobody opened.",
       "You heard it too, then. Once. My mother counted under her breath, waiting for the second."
+    ], "beast_at_doors": [
+      "We ran for our doors, old and young. A beast, in among the houses, as if it lived here.",
+      "I have never seen that lane empty so fast. It walked up between the houses and looked about.",
+      "My neighbour will not go out after dark now. Not since that beast came up to the houses."
     ]},
     "beast_name": "the ground of the {plural}",
     "ground": "game",
     "villain": {"outlaw": "bandits", "cult": "villain"},
     "villain_places": {"cult": "the quarry hollow"},
     "heard_name": "that stretch of {road}",
-    "heard": {"knock": "knock", "fled_bandits": "seen", "bandits": "seen", "hanging": "seen", "beast": "seen", "wolves": "seen", "fight": "seen", "camp": "seen"}
+    "heard": {"knock": "knock", "beast_at_doors": "seen", "fled_bandits": "seen", "bandits": "seen", "hanging": "seen", "beast": "seen", "wolves": "seen", "fight": "seen", "camp": "seen"}
   },
   "claims": {
     "doc": "What is said about a subject {name} at a level: 0 there is nothing now, 1 there is something, 2 a lot, 3 a great deal. A true rumour says the subject's own topic at its level; an exaggerated one says it bigger; a false one says one of the teller's false_topics. truth: what you find (the journal and the corrected mark).",
