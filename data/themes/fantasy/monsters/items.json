@@ -1052,7 +1052,13 @@
   "clever_hinge": {"name": "Hinge with a second opinion", "desc": "Made by one and corrected by another. It has never yet creaked."},
   "curled_hook": {"name": "Hook with a curl in it", "desc": "The first thing off the old fire. It is no use for anything, and hangs very well."},
   "small_tongs": {"name": "Small tongs", "desc": "They were behind the quenching tub, where they always are."},
-  "speckled_shell": {"name": "Piece of speckled shell", "desc": "As thick as a plate. Somebody knocked on it from the inside."}
+  "speckled_shell": {"name": "Piece of speckled shell", "desc": "As thick as a plate. Somebody knocked on it from the inside."},
+  "day_after_tomorrow": {"name": "Stone chip with a day on it", "desc": "It is the day after tomorrow, in a very small hand."},
+  "gardeners_seed": {"name": "Seed out of her hair", "desc": "She did not say what of. She said where: \"Anywhere. It'll tell you.\""},
+  "kings_sleep_sand": {"name": "Sand out of a king's eye", "desc": "A hundred years awake and some hundreds asleep. It is as coarse as gravel."},
+  "last_days_wine": {"name": "Bottle that was being saved", "desc": "They had it out for the last day, and there was so much else to drink."},
+  "root_bracelet": {"name": "Bracelet of root", "desc": "It has gone round your wrist by itself, over and under, and holds on a little."},
+  "spare_sleep": {"name": "Leaf from the eleventh step", "desc": "It turned over when he breathed out. Whoever lays it on his eyes is gone until morning."}
  },
  "instance_grammar": {
   "victim_belongings": [
