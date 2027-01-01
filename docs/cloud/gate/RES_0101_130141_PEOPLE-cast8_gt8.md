@@ -11,3 +11,5 @@
 
 **Taken by GT8, 13:07 UTC: test_home_cast.** What is not named here is free.
 
+**test_home_cast on 512c9da0: green (46 s).**
+
