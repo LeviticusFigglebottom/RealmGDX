@@ -4,6 +4,8 @@
 
 **Taken by GT9, 01:22 UTC: test_first_evening_hall, test_orientation_live, test_talk_menu.** What is not named here is free.
 
+**test_talk_menu: the same two planted MU10 rows as on 81029ceb** (0101_004159_people-join2-p4_gt9 says why); every row of the game is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_hall | c12d109c | pass | 253 | 5.6 | 0 |
