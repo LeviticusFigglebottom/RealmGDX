@@ -128,13 +128,42 @@ func _run() -> void:
 	await c.seconds(1.0)
 	var first := words()
 	print("    FIRST ", first)
+	# In three short turns where there is something to tell, and he answers in between (the lead, 1 January).
+	if ValleyOwnLife.life(r).has("more"):
+		var turns: Array = [first]
+		var asked: Array = [ids()]
+		if OS.get_environment("LIFE_ANSWER") == "later":
+			await _later()
+			return
+		for go: String in ["on", "wait"]:
+			if ids().has(go):
+				await press_row(go)
+				turns.append(words())
+				asked.append(ids())
+		print("    TURNS ", "\n          ".join(PackedStringArray(turns.slice(1))))
+		c.gate("OL3t", turns.size() == 3 and turns.slice(0, 2).all(func(t: String) -> bool: return _sentences(t) <= 5) and asked[0].has("later") and not asked[0].has("yes") and not asked[1].has("yes") and asked[2].has("yes") and asked[2].has("no"),
+			"three turns, the first two short, and nothing is asked of him before the third", "%s %s" % [str(turns.map(_sentences)), str(asked)])
+		first = " ".join(PackedStringArray(turns))
 	print("    ROWS ", rows().map(func(q: Dictionary) -> String: return String(q["label"])))
 	var facts := Facts.rows(c.v, c.v.local_slot, String(ValleyOwnLife.life(r)["station"]))
-	var missing: Array = []
-	for i in 2:
-		var s: String = ol().said(c.v, rec(), c.v.local_slot, i)
-		if s != "" and not first.contains(s):
-			missing.append(s)
+	# The lead's order of 1 January: who he is to him, how the house stands, then the one matter.
+	var he := String(ol().talk_fact(c.v.local_slot, &"who_he_is", ""))
+	var stand := String(ol().talk_fact(c.v.local_slot, &"stands", ""))
+	var standing := String(ol().talk_fact(c.v.local_slot, &"standing", ""))
+	var press := String(ol().talk_fact(c.v.local_slot, &"pressing", ""))
+	var more := String(ol().talk_fact(c.v.local_slot, &"more", ""))
+	var order: Array = [he, stand, more, standing, press, ol().matter_words(rec())].filter(func(w: String) -> bool: return w != "").map(func(w: String) -> int: return first.find(w))
+	var missing: Array = order.filter(func(i: int) -> bool: return i < 0)
+	var sorted := order.duplicate()
+	sorted.sort()
+	c.gate("OL3a", he.contains(String(r["caller"]).get_slice(" of ", 0)) and stand != "" and missing.is_empty() and order == sorted and not (he + stand).contains("{"),
+		"who he is to him, how the house stands, then the matter, in this order", "%s | %s | %s | %s" % [he, stand, standing, str(order)])
+	var said_all := first + " " + String(ol().talk_fact(c.v.local_slot, &"people", ""))
+	var thinks: bool = facts.any(func(q: Dictionary) -> bool: return String(q["id"]) in ValleyOwnLife.STANDING)
+	c.gate("OL3n", not thinks or not said_all.contains(String(ol().sentence(rec(), "nobody", {}))), "nobody has spoken of him only where nobody has", "%s, %s" % [str(thinks), said_all.right(200)])
+	c.gate("OL3c", not String(rec()["matter"]).trim_prefix("story:") in ValleyOwnLife.life(r).get("never", []) and not (String(rec()["matter"]).begins_with("story:") and (StoryEngine.of(c.v.session).run_of(c.v.local_slot, String(rec()["matter"]).trim_prefix("story:")).get("cast", {}) as Dictionary).values().any(
+		func(w: Variant) -> bool: return w is Dictionary and String((w as Dictionary).get("name", "")).get_slice(" of ", 0) == String(r["caller"]).get_slice(" of ", 0))), "no story against himself, and whoever tells him of it is not in it", String(rec()["matter"]))
+	c.gate("OL3s", stand.contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))) and (not housed or (stand + more).contains(String(homes.house(String(r["home"]))["label"]))), "the sum and the house are his", stand)
 	var quiet: bool = OS.get_environment("LIFE_THEME") != "" and Matter.pick(c.v, c.v.local_slot, ValleyOwnLife.life(rec())["fits"]).is_empty()      # the camp's stone asks for goods, and his hands are empty
 	if quiet:
 		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
@@ -190,6 +219,10 @@ func _run() -> void:
 	var e: Dictionary = c.v.session.quest_log.get_entry(c.v.local_slot, String(rec()["matter"]))
 	var tracked: Dictionary = QuestGoal.tracked(c.v, c.v.local_slot)
 	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
+	var left: Array = ids()
+	c.gate("OL7q", ValleyTalk.of(c.v).is_open() and left.has("money") and left.has("people") and not left.has("yes") and not left.has("no"), "after his yes he may go on asking, until he says goodbye", str(left))
+	await press_row("money")
+	c.gate("OL7m", words().contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))), "and is answered", words())
 	ValleyTalk.of(c.v).close()
 	await _planted()
 	_address()
@@ -278,6 +311,31 @@ func _left_to_others() -> void:
 	ValleyTalk.of(c.v).close()
 	await c.seconds(1.0)
 	c.gate("OL14", ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "" and String(rec().get("after", "")) == "told", "once", str(rec()))
+
+
+func _sentences(t: String) -> int:
+	return RegEx.create_from_string("[.!?](\\s|$)").search_all(t).size()
+
+
+## "Later." after the first turn: the talk is over, nobody has a word for him any more, and at the same person he finds the rest when he likes.
+func _later() -> void:
+	await press_row("later")
+	var left := words()
+	var only: Array = ids()
+	await press_row("farewell")
+	await c.seconds(5.0)
+	c.gate("OL16", left.length() > 10 and not left.contains("{") and not only.has("on") and not ValleyTalk.of(c.v).is_open() and String(rec()["state"]) == "told" and ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "",
+		"later: they leave him be, and call him no more", "%s %s" % [left, str(only)])
+	await _to_them(ol().figure.global_position)
+	await c.D.press(&"interact")
+	await c.seconds(0.6)
+	await press_row("own_life_ask")
+	print("    ASKED ", words(), " ", ids())
+	await press_row("home")
+	c.gate("OL18", words().contains(String(ValleyHomes.of(c.v.session).house(String(rec()["home"]))["label"])), "and the rest of it", words())
+	await press_row("wait")
+	c.gate("OL17", words().contains(ol().matter_words(rec())) and ids().has("yes") and ids().has("no"), "what will not wait is there to be asked for", "%s %s" % [words(), str(ids())])
+	quit(await c.end("OWN LIFE"))
 
 
 ## Every life's sentences find their form of address: a life without one says none (it read "Nobody's spoken against you, .").

@@ -5,7 +5,7 @@ extends RefCounted
 ## The sentences are data (themes/<theme>/lives/own_life.json, `says`), by the fact's id and the group of the life.
 
 const PRESS := {"siege": 100, "famine": 92, "plague": 85, "war": 75, "war_new": 88, "debt": 60, "trouble": 45, "disliked": 58, "liked": 20, "means_low": 40,
-	"means": 16, "house": 14, "mount": 12, "wed_far": 24, "wed": 18, "heir": 9, "shop": 26, "treasury": 42, "court_likes": 15,
+	"means": 16, "house": 14, "mount": 12, "wed_far": 24, "wed": 18, "heir": 9, "heir_own": 9, "shop": 26, "treasury": 42, "court_likes": 15,
 	"court_grumbles": 62}
 const BREAD_LOW := 30              # days: from here on a town speaks of nothing else
 const MEANS_LOW := 60              # coppers
@@ -75,7 +75,7 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 	if ruler != 0 and group == "rule" and int(realm.get("heir", 0)) != 0 and int(realm["heir"]) != me:
 		for h: Dictionary in ch.call(&"get_notables", 0):
 			if int(h["id"]) == int(realm["heir"]):
-				_add(out, "heir", {"heir": String(h["name"]), "ruler": String(realm["leader_name"])})
+				_add(out, "heir_own" if ruler == me else "heir", {"heir": String(h["name"]), "ruler": String(realm["leader_name"])})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["press"]) > int(b["press"]) or (int(a["press"]) == int(b["press"]) and String(a["id"]) < String(b["id"])))
 	return out
 

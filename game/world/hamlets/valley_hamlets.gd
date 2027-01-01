@@ -453,6 +453,13 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 	return Vector3.INF
 
 
+## The village he stands in, when its matter is begun and nobody has been asked yet: the goal line says "Go and ask." "" for none.
+static func to_ask(lv: Node, slot: int) -> String:
+	var vh := of(lv)
+	var b := book(lv) if vh != null else null
+	return vh._in if b != null and vh._in != "" and String(b.run_of(slot, vh._in).get("state", "")) == "seen" else ""
+
+
 const HOME_M := 170.0
 const CALLED_REACH := 1.5      # so far out, in lengths of its own way from home, a village that called is still where he is bound
 
@@ -596,13 +603,13 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
-				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
+				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))}.merged({"anew": true} if role != "" else {}))      # anew: there is something he has not heard from this one (TalkMenu)
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
 	if opening and not kept.is_empty() and int(kept["said"]) != day and day - int(kept["day"]) <= int(HamletBook.rule("minds_days")):
 		kept["said"] = day
-		lines.append({"who": int(resp.get("npc", 0)), "text": kept["text"], "kind": "place"})
+		lines.append({"who": int(resp.get("npc", 0)), "text": kept["text"], "kind": "hamlet"})
 		vh.log.append({"day": day, "hid": "", "what": "mind", "text": kept["text"], "at": rec_id})
 	for e: Dictionary in b.errands(slot):
 		if String(e["state"]) == "taken" and String(e["key"]) == key:
@@ -635,7 +642,8 @@ func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: 
 	if int(run[k]) == day or text == "" or HamletBook.names_them(run, key, text):
 		return
 	run[k] = day
-	lines.append({"who": npc, "text": text, "kind": "place"})
+	# What has become of the village, said once a day by the first he speaks with: no small talk of the place (TalkMenu), and to his face if he did it.
+	lines.append({"who": npc, "text": text, "kind": "hamlet"}.merged({"his": true, "deed": "village:" + String(run["hid"])} if String(run["end"]) != HamletBook.LEFT else {}))
 	log.append({"day": day, "hid": run["hid"], "what": "folk", "text": text, "at": rec_id})
 
 

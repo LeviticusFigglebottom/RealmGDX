@@ -15,11 +15,11 @@ static func kind_of(session: Object, slot: int, n: Dictionary) -> String:
 	return "shortage" if String(n["quest_id"]).begins_with("errand_town") else String(n["source"])
 
 
-static func pick(lv: Node, slot: int, fits: Dictionary, duty_words := "") -> Dictionary:
+static func pick(lv: Node, slot: int, fits: Dictionary, duty_words := "", never: Array = [], caller := "") -> Dictionary:
 	var s: ValleySession = lv.get(&"session")
 	var best := duty(lv, int(fits.get("duty", 0)), duty_words)
 	for n: Dictionary in s.quest_board.notices(slot):
-		if bool(n.get("accepted", false)):
+		if bool(n.get("accepted", false)) or _not_for(s, slot, String(n["quest_id"]), never, caller):
 			continue
 		var kind := kind_of(s, slot, n)
 		var pts := int(fits.get(kind, 0))
@@ -27,9 +27,24 @@ static func pick(lv: Node, slot: int, fits: Dictionary, duty_words := "") -> Dic
 			continue
 		pts += 10 if bool(n["local"]) else 0
 		if best.is_empty() or pts > int(best["points"]) or (pts == int(best["points"]) and String(n["quest_id"]) < String(best["quest_id"])):
-			best = {"quest_id": String(n["quest_id"]), "kind": kind, "title": String(n["title"]), "offer": String(n["offer"]), "objective": String(n["objective"]),
+			best = {"quest_id": String(n["quest_id"]), "kind": kind, "title": String(n["title"]), "offer": offer_of(n), "objective": String(n["objective"]),
 				"days": int(n.get("days_remaining", 0)), "town": String(n.get("settlement_name", "")), "points": pts}
 	return best
+
+
+## Not a story against himself (`never`, of his life: a ruler is not asked to speak against his own answer), and none in whose cast the one stands
+## who tells him of it: she would meet him twice, as two people (QA, AUDIT_17).
+static func _not_for(s: ValleySession, slot: int, id: String, never: Array, caller: String) -> bool:
+	if not id.begins_with(ValleyQuestBoard.STORY_PREFIX):
+		return false
+	var line := id.trim_prefix(ValleyQuestBoard.STORY_PREFIX)
+	return never.has(line) or (caller != "" and (StoryEngine.of(s).run_of(slot, line).get("cast", {}) as Dictionary).values().any(
+		func(w: Variant) -> bool: return w is Dictionary and String((w as Dictionary).get("name", "")).get_slice(" of ", 0) == caller.get_slice(" of ", 0)))
+
+
+## What the notice says, told by somebody: first what it is about (`matter`), where the paper itself speaks of it as "it".
+static func offer_of(n: Dictionary) -> String:
+	return ("%s %s" % [String(n.get("matter", "")), String(n["offer"])]).strip_edges()
 
 
 ## The day's work of one who serves, still to be asked for: {} for everybody else, and once it is done or in hand.

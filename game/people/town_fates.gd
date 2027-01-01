@@ -76,7 +76,7 @@ static func brings_up(npc: int, f: Dictionary) -> bool:
 
 static func ago(days: int) -> String:
 	if days <= 2:
-		return "just now"
+		return ["just now", "yesterday", "two days ago"][maxi(0, days)]
 	if days <= 12:
 		return "a few days ago"
 	if days <= 24:

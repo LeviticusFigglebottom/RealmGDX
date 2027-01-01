@@ -6,10 +6,88 @@
  "nodes": {
   "start": {
    "says": [
-    "{said_1}"
+    {
+     "when": [
+      "said_1"
+     ],
+     "say": "{said_1}"
+    }
    ],
    "again": [
-    "{said_1}"
+    {
+     "when": [
+      "said_1"
+     ],
+     "say": "{said_1}"
+    }
+   ],
+   "rows": [
+    {
+     "id": "wait",
+     "say": "{wait}",
+     "when": [
+      "matter_open"
+     ],
+     "do": "name",
+     "to": "matter"
+    },
+    {
+     "id": "money",
+     "say": "{ask_money}",
+     "answer": [
+      "{money}"
+     ],
+     "once": false
+    },
+    {
+     "id": "home",
+     "say": "{ask_home}",
+     "when": [
+      "has_home"
+     ],
+     "answer": [
+      "{home}"
+     ],
+     "once": false
+    },
+    {
+     "id": "people",
+     "say": "{ask_people}",
+     "answer": [
+      "{people}"
+     ],
+     "once": false
+    }
+   ]
+  },
+  "matter": {
+   "says": [
+    {
+     "when": [
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
+   ],
+   "again": [
+    {
+     "when": [
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
    ],
    "rows": [
     {
@@ -18,8 +96,7 @@
      "when": [
       "matter_open"
      ],
-     "do": "take",
-     "ends": true
+     "do": "take"
     },
     {
      "id": "money",
@@ -49,10 +126,12 @@
      "once": false
     },
     {
-     "id": "bye",
-     "say": "{bye}",
-     "ends": true,
-     "once": false
+     "id": "no",
+     "say": "{no}",
+     "when": [
+      "matter_open"
+     ],
+     "do": "refuse"
     }
    ]
   }

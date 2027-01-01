@@ -70,6 +70,8 @@ $godotSuites = @(
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_life_stealth"; Script = "res://tests/life/test_life_stealth.gd" },
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
+    @{ Name = "test_life_locks"; Script = "res://tests/life/test_life_locks.gd" },
+    @{ Name = "test_locks_country"; Script = "res://tests/life/test_locks_country.gd" },
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
     @{ Name = "test_we_house_unit"; Script = "res://tests/life/test_we_house_unit.gd" },
     @{ Name = "test_we_beast_fear"; Script = "res://tests/we/test_we_beast_fear.gd" },
@@ -222,6 +224,7 @@ $godotSuites = @(
     @{ Name = "test_kin_greets_ruler"; Script = "res://tests/pr/test_kin_greets_ruler.gd" },
     @{ Name = "test_kin_greets_refused"; Script = "res://tests/pr/test_kin_greets_refused.gd" },
     @{ Name = "test_world_opening"; Script = "res://tests/pr/test_world_opening.gd" },
+    @{ Name = "test_throne_words"; Script = "res://tests/pr/test_throne_words.gd" },
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
@@ -918,6 +921,7 @@ $godotSuites = @(
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },
     # Cloud X silencing a witness (law.md): price, odds, fear, court, saves and their planted faults on a headless session (under a minute).
     @{ Name = "test_silence_rules"; Script = "res://tests/life/test_silence_rules.gd" },
+    @{ Name = "test_hearing_rules"; Script = "res://tests/life/test_hearing_rules.gd" },
     # The same from New Journey: the stall's quiet word, paid, refused and told, frightened, F5/F9, the assize without her (several minutes).
     @{ Name = "test_life_silence"; Script = "res://tests/life/test_life_silence.gd" },
     # Cloud X people with lives (lives.md): ten years of births, deaths and heirs in eight towns, saves, planted faults (seconds).
@@ -1102,6 +1106,7 @@ $godotSuites = @(
     @{ Name = "test_bank_and_collector"; Script = "res://tests/life/test_bank_and_collector.gd" },
     @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_guild_live"; Script = "res://tests/life/test_guild_live.gd" },
+    @{ Name = "test_guard_fights"; Script = "res://tests/life/test_guard_fights.gd" },
     @{ Name = "test_guild_stall_live"; Script = "res://tests/life/test_guild_stall_live.gd" },
     @{ Name = "test_two_cards_a_door"; Script = "res://tests/townlife/test_two_cards_a_door.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
@@ -1284,6 +1289,8 @@ $godotSuites = @(
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
     # Cloud MQ: one record for every task (what, for whom, why, how big, by when), every notice of three worlds (about half a minute).
     @{ Name = "test_task_record"; Script = "res://tests/errands/test_task_record.gd" },
+    # Cloud MQ: six days of every notice and every yes, and no aim without a mark or the reason why there is none (about 4 min).
+    @{ Name = "test_every_aim_has_a_place"; Script = "res://tests/errands/test_every_aim_has_a_place.gd" },
     @{ Name = "test_errands_wait"; Script = "res://tests/life/test_errands_wait.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
     @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },
@@ -1693,6 +1700,7 @@ $godotSuites = @(
     @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
     @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
+    @{ Name = "test_run_arms"; Script = "res://rig/tests/test_run_arms.gd" },
     @{ Name = "test_cloak_rider"; Script = "res://mounts/tests/test_cloak_rider.gd" },
     @{ Name = "test_work_free_dungeons"; Script = "res://actors/player/tests/test_work_free_dungeons.gd" },
     @{ Name = "test_board_air"; Script = "res://rig/tests/test_board_air.gd" },

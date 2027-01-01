@@ -31,7 +31,8 @@ const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
 const ARREST_CARD_LEAVE_M := 8.0          # walked this far from the guard, his arrest card is put away
 const COURT_GRACE_S := 30.0              # this long at the assize to give yourself up; then the watch takes you there too
-const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you again this many seconds later
+const RESIST_GRACE_S := 45.0             # after "Resist", where no guard has a body to fight with (TownFighters.refused), this long until he asks again
+const ESCAPED_S := 12.0                  # he broke off and got away: so long he has until he is spoken to again
 
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
@@ -42,6 +43,7 @@ var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
 var _announced_arrest := 0
 var _resist_grace := 0.0
+var _refused := ""                       # the guard who fights him since he would not go quietly
 var _court_s := 0.0                      # how long the player has stood at the assize
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
@@ -944,11 +946,28 @@ func arrest_act(choice: String) -> Dictionary:
 	law.on_arrest(player_slot, r)
 	if String(r.get("outcome", "")) == "combat":
 		# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
-		# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
+		# fights. He has answered: nobody asks him again before that fight has stopped (the lead, 1 January; it was every four seconds).
 		var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), _player_pos(), observers())
 		r["resisted"] = String(rs.get("line", ""))
 		_resist_grace = RESIST_GRACE_S
+		var key := String(_deeds().arrest_goal(player_slot).get("guard_key", ""))
+		if valley is LivingValley and ((valley as LivingValley).town_fighters().refused(key) or (valley as LivingValley).land_fighters().refused(key)):
+			_refused = key
 	return r
+
+
+## The fight over his refusal goes on (then nobody speaks of a fine), or has just stopped: who is down, kneels or has put up his weapon is asked
+## at once, who has got away has ESCAPED_S.
+func _still_fights() -> bool:
+	if _refused == "":
+		return false
+	var lv := valley as LivingValley
+	if lv.town_fighters().fights(_refused) or lv.land_fighters().fights(_refused):
+		return true
+	_refused = ""
+	var me := lv.player_actor
+	_resist_grace = 0.0 if me.is_down() or me.yielded or not TownFighters._weapon_out(me) else ESCAPED_S
+	return false
 
 
 ## Coin is the trade window's; where goods go against goods the card's rows still do it.
@@ -1567,7 +1586,7 @@ func tick(dt: float) -> void:
 	else:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
-		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
+		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley), TownLife.now_min(valley)).get("lost", false)):
 			var in_what := we.air() if we != null and WeWeatherLife.room_of(valley, pos) == "" else ""
 			_toast_while(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"), func() -> bool: return pursuit.guard_key == "")        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
@@ -1617,7 +1636,7 @@ func tick(dt: float) -> void:
 	var bench := ValleyLawLife.of(valley)
 	if bench != null and bench.card_kind() == "court":
 		return                      # he stands before the bench: the watch waits for what it says
-	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
+	if _still_fights() or is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if valley is LivingValley and not planted_floored_arrest and ((valley as LivingValley).town_fighters().is_floored(String(g.guard_key)) or (valley as LivingValley).land_fighters().is_floored(String(g.guard_key))):
 		return                      # who lies on the ground arrests nobody

@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is.",
+ "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -29,7 +29,14 @@
    "Nobody asks for it any more. I never heard that it ended well."
   ],
   "bye": "That's all.",
-  "duty": "{boss} has the day's work for you. Look {find}."
+  "duty": "{boss} has the day's work for you. Look {find}.",
+  "go_on": "Go on.",
+  "later": "Later.",
+  "wait": "Is there anything that will not wait?",
+  "later_said": [
+   "As you like. Ask me when it suits you.",
+   "It'll keep till you ask."
+  ]
  },
  "says": {
   "siege": [
@@ -107,6 +114,9 @@
   ],
   "court_grumbles": [
    "The elders of {realm} are grumbling. Not loudly. That's worse."
+  ],
+  "heir_own": [
+   "{heir} comes after you, and can wait, they say. It's what they all say."
   ]
  },
  "read_out": [
@@ -137,6 +147,27 @@
    "call": [
     "{name}. The fire's been fed without you.",
     "You're awake, {name}. Good. There's a thing or two."
+   ],
+   "who": {
+    "servant": [
+     "It's {caller}. I keep your fire, and sleep by the door."
+    ],
+    "laborer": [
+     "It's {caller}. I carry your water and your wood."
+    ],
+    "artisan": [
+     "It's {caller}. I mend what breaks at your fire."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge. There was nobody else up to send."
+    ]
+   },
+   "stands": [
+    "You have {sum} put by. The roof held."
+   ],
+   "more": [
+    "You have {arms}, and your place by the fire.",
+    "You have your place by the fire, and not a point of your own."
    ],
    "yes": "I'll go and see.",
    "no": "Not today. Let them ask another fire.",
@@ -217,6 +248,31 @@
     "Forgive me, {name}. It's early.",
     "You're awake. They're not all up yet, and that's why I came now."
    ],
+   "who": {
+    "heir": [
+     "It's {caller}. I come after you, so I get up early."
+    ],
+    "noble": [
+     "It's {caller}. I sit at your fire when the elders do."
+    ],
+    "servant": [
+     "It's {caller}. I keep your fire, and sleep by the door."
+    ],
+    "priest": [
+     "It's {caller}. I read the smoke."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge. There was nobody else up to send."
+    ]
+   },
+   "stands": [
+    "{realm} has {chest} put by, and you have {sum} of your own.",
+    "You have {sum} of your own."
+   ],
+   "more": [
+    "You have {arms}, and the best place by the fire.",
+    "You have the best place by the fire, and not a point of your own."
+   ],
    "yes": "I'll go myself.",
    "no": "Not by my hand. Let it run.",
    "yes_said": [
@@ -261,7 +317,10 @@
     "ambition_blocked": 40,
     "threat_wolves": 45,
     "lost_item": 0
-   }
+   },
+   "never": [
+    "petition"
+   ]
   },
   "merchant": {
    "roles": [
@@ -285,6 +344,24 @@
     "{name}, before you spread your hides.",
     "You're early, {name}. So am I."
    ],
+   "who": {
+    "laborer": [
+     "It's {caller}. I carry for you."
+    ],
+    "artisan": [
+     "It's {caller}. I knap by the next fire."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge."
+    ]
+   },
+   "stands": [
+    "You have {sum} to trade with."
+   ],
+   "more": [
+    "You have {arms}, and your own back to carry with.",
+    "You have your own back to carry with, and not a point to guard it."
+   ],
    "yes": "I'll look into it.",
    "no": "There's nothing in it for me.",
    "yes_said": [
@@ -305,7 +382,7 @@
      "There are bundles on the trail that aren't arriving. That's our trade, whoever carries them."
     ],
     "shortage": [
-     "The camp wants something and gives well for it. It's scratched on the speaking stone."
+     "The camp wants something laid by, and gives for the bringing. It's scratched on the speaking stone."
     ],
     "debt": [
      "There's a thing owed that has gone sour. You know how that goes."
@@ -349,6 +426,27 @@
     "Morning, {name}. I've swept the chips.",
     "{name}. You're looking at that flint as if it were somebody else's."
    ],
+   "who": {
+    "laborer": [
+     "It's {caller}. I fetch and carry for you."
+    ],
+    "artisan": [
+     "It's {caller}. I knap by the next fire."
+    ],
+    "farmer": [
+     "It's {caller}. I bring you what we dig up."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge."
+    ]
+   },
+   "stands": [
+    "You have {sum} put by, and your stones are where you left them."
+   ],
+   "more": [
+    "You have {arms}, and the next one half done.",
+    "Not a point of your own, and you the one who makes them."
+   ],
    "yes": "Give me the morning for it.",
    "no": "I've work of my own.",
    "yes_said": [
@@ -366,7 +464,7 @@
    "ask_people": "What do they say of our work?",
    "leads": {
     "shortage": [
-     "The camp's short, and gives well for more. It's on the speaking stone."
+     "The camp's laying things by, and gives to whoever brings them. It's on the speaking stone."
     ],
     "hamlets": [
      "A far camp asks for somebody with hands."
@@ -409,6 +507,27 @@
    "call": [
     "On your feet, {name}. It's getting light.",
     "{name}. You're out before me this morning."
+   ],
+   "who": {
+    "soldier": [
+     "It's {caller}. Same watch, same cold feet."
+    ],
+    "guard": [
+     "It's {caller}. Same watch, same cold feet."
+    ],
+    "laborer": [
+     "It's {caller}. I feed the watch fire."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge. They sent me to wake you."
+    ]
+   },
+   "stands": [
+    "You have {sum}. The rest belongs to the clan."
+   ],
+   "more": [
+    "You have {arms}, and none of it cracked.",
+    "The spear's the clan's. You have none of your own."
    ],
    "yes": "I'm going.",
    "no": "They can do without me this once.",
@@ -475,6 +594,27 @@
     "You fell asleep by the smoke again, {name}.",
     "{name}? It's light."
    ],
+   "who": {
+    "gravedigger": [
+     "It's {caller}. I dig where you tell me."
+    ],
+    "laborer": [
+     "It's {caller}. I bring wood for your smoke."
+    ],
+    "farmer": [
+     "It's {caller}. I bring you roots."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge."
+    ]
+   },
+   "stands": [
+    "There's {sum} on the stone. The fire hasn't gone out."
+   ],
+   "more": [
+    "You have {arms}. I've not told anybody.",
+    "There isn't a point among your things. As it should be."
+   ],
    "yes": "I'll go to them.",
    "no": "I'll burn something for them. That is all I can do today.",
    "yes_said": [
@@ -539,6 +679,26 @@
    "call": [
     "{name}. Up. They take the covers off the racks soon and you're lying in the way.",
     "You're not dead, then, {name}. I'd have taken the hide."
+   ],
+   "who": {
+    "beggar": [
+     "It's only me, {caller}. I lie on the other side of the racks."
+    ],
+    "priest": [
+     "It's {caller}. I read the smoke."
+    ],
+    "gravedigger": [
+     "It's {caller}. I dig for the dead, and I don't sleep well."
+    ],
+    "laborer": [
+     "It's {caller}. I hang the meat here."
+    ],
+    "anybody": [
+     "It's {caller}, from the next lodge."
+    ]
+   },
+   "stands": [
+    "You have {sum}, the hide you're in, and this spot till they come."
    ],
    "yes": "Where do I go?",
    "no": "I'll sit here a while yet.",
