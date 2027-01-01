@@ -30,16 +30,16 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 
 
 ## Why a mark of model `prop` cannot stand at `at`, "" when it can. `others`: the other lines' marks.
-func _fault(at: Vector3, prop: String, others: Array) -> String:
+func _fault(at: Vector3, prop: String, others: Array, widest := 1.2) -> String:
 	var size := AiVoxelModels.size_m(prop)
-	var half := clampf(maxf(size.x, size.z) * 0.5, 0.3, 1.2)
+	var half := clampf(maxf(size.x, size.z) * 0.5, 0.3, widest)
 	if p.v.ai_director.residents.nav.box_index_at(Vector2(at.x, at.z), half) >= 0:
 		return "in a house or a stall"
 	for a: String in StoryEngine.anchors().keys():
-		if SP._flat(ValleyStories.anchor_pos(a), at) < 2.1 + half * 0.5:
+		if SP._flat(ValleyStories.anchor_pos(a), at) < (2.1 + half * 0.5 if half <= 1.2 else 1.6 + half):
 			return "on the meeting place %s" % a
 	for o: Vector3 in others:
-		if SP._flat(o, at) < 2.3:
+		if SP._flat(o, at) < maxf(2.3, half + 0.6):
 			return "on another line's mark"
 	var ls: Object = p.v.world.landscape
 	var y := float(ls.ground_y_at(at.x, at.z))
@@ -82,6 +82,9 @@ func _before(at: Vector3, anchor: Vector3) -> String:
 	return pr
 
 
+const WHOLE := 2.5          # half the width of the widest of them (a lock-up is four metres): taken for what it is
+
+
 ## MK4: each step's things, looked at where they stand.
 func _sights(e: StoryEngine, vs: ValleyStories, find: bool) -> void:
 	var bad: Array = []
@@ -104,12 +107,12 @@ func _sights(e: StoryEngine, vs: ValleyStories, find: bool) -> void:
 			for g: Dictionary in st["sight"]:
 				n += 1
 				var at := Vector3(a.x + float(g["off"][0]), 0.0, a.z + float(g["off"][1]))
-				var why := _fault(at, String(g["prop"]), marks_ + here)
+				var why := _fault(at, String(g["prop"]), marks_ + here, WHOLE)
 				if find and why != "":
 					for r: float in [3.0, 3.6, 4.3, 5.0, 6.0, 7.0, 8.0]:
 						for i in 24:
 							var q := a + Vector3(cos(TAU * i / 24.0), 0.0, sin(TAU * i / 24.0)) * r
-							if why != "" and _fault(q, String(g["prop"]), marks_ + here) == "":
+							if why != "" and _fault(q, String(g["prop"]), marks_ + here, WHOLE) == "":
 								why = ""
 								at = q
 				if find:

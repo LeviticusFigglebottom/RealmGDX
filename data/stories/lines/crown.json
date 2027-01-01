@@ -124,7 +124,7 @@
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
       "title": "The Back-Lane Cottage",
-      "sight": [{"prop": "lockup", "off": [5.0, 1.0]}],
+      "sight": [{"prop": "lockup", "off": [-0.9, -3.5]}],
       "body": "A boy of maybe twelve, in a cage outside the back-lane cottage. Bread crumbs down the shirt. \"Carried loaves to the stones,\" {hand} says. \"Tomorrow the boy hangs on the green, and no one in {home} will carry so much as a crust to {claimant} again.\" Quietly: \"It's not cruelty. It's arithmetic. One boy, against a war. You think I'm a monster. Show me the cheaper sum.\"",
       "task": "speak to {hand} about the one who was caught",
       "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with bread.",

@@ -212,6 +212,7 @@ const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "p
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+static var planted_old_call := false       # tests: as it was, the levy went on calling after the peace
 static var planted_stands_still := false   # tests: as it was, whatever he refused never happened
 static var planted_mute_fight := false      # tests: as it was, a fight ended in the same words everywhere
 static var planted_by_list := false         # tests: as it was, the next great line came by its number, whatever he had done
@@ -1442,6 +1443,10 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 			_begin_run(snap, s, lid, d)
 	var sl := _slot(s)
 	var cur := String(sl.get("lead", ""))
+	if cur != "" and not planted_old_call and String(run_of(s, cur).get("state", "")) == "lead" and not requires_met(snap, line(cur)):
+		runs(s).erase(cur)               # what it was about is over before he said yes (a peace): nobody asks for him any more, and it may come another time
+		cur = ""
+		sl["lead"] = ""
 	if cur != "" and String(run_of(s, cur).get("state", "")) == "lead":
 		if run_of(s, cur).has("grew") or bool(run_of(s, cur).get("called", false)) or _grown(snap, s, cur, d).is_empty() and not line_ids().any(func(l: String) -> bool: return run_of(s, l).is_empty() and _may_come(snap, s, l, d) and not _grown(snap, s, l, d).is_empty()):
 			return

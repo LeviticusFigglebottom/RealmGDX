@@ -21,6 +21,7 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE17 the War is offered only while there is one
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
 ##   SE15 what he refused or put aside comes out without him ("goes_on")
 ##   SE14 a law that an ending proclaims stands in the realm's law book
@@ -173,6 +174,39 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE17: the War is offered while his realm is at war and at no other time (the lead, 1 January); a peace before he has signed takes the call back.
+func _war_waits(snap: Dictionary, d0: int) -> void:
+	var ours := int(snap["realm"])
+	var world := func(at_war: bool, d: int) -> Dictionary:
+		var sn: Dictionary = _at(snap.duplicate(true), d)
+		var foe := 0
+		for r: Dictionary in sn["realms"]:
+			r["at_war_with"] = []
+			if int(r["id"]) != ours and foe == 0:
+				foe = int(r["id"])
+		StoryCast.realm_row(sn, ours)["at_war_with"] = [foe] if at_war else []
+		return sn
+	var got: Array = []
+	for planted: bool in [false, true]:
+		StoryEngine.planted_old_call = planted
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(world.call(false, d0))
+		for l: String in StoryEngine.line_ids():
+			if l != "war" and e.run_of(0, l).is_empty():
+				e.runs(0)[l] = {"line": l, "state": "refused", "stage": String(StoryEngine.line(l)["start"]), "cast": {}, "ended": d0 + 9999}
+		e.slots[0]["lead"] = ""
+		e.slots[0]["asked"] = true
+		e.advance(world.call(false, d0 + 3))
+		var quiet := String(e.slots[0]["lead"])
+		e.advance(world.call(true, d0 + 6))
+		var called := String(e.slots[0]["lead"])
+		e.advance(world.call(false, d0 + 7))
+		got.append([quiet, called, String(e.slots[0]["lead"]), e.run_of(0, "war").is_empty()])
+	StoryEngine.planted_old_call = false
+	_gate("SE17", got[0] == ["", "war", "", true] and got[1] == ["", "war", "war", false], "the War waits for a war, and a peace before he has signed takes the call back; planted: the levy goes on calling", got)
 
 
 ## SE16: whom the petition names is truly at odds with his own realm, and where nobody is, no neighbour is blamed; planted: the nearest is.
@@ -452,6 +486,7 @@ func _run() -> void:
 	_decree(s, snap, d0)
 	_refused(snap, d0)
 	_at_odds(snap)
+	_war_waits(snap, d0)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()
