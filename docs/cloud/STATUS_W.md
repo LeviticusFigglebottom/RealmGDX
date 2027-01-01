@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 05:32 UTC (newest)
-**Nothing here is READY yet: the neighbours are with the runners.** All for the batch after the one next build. The stall stays 6be0ebf871.
+## 1 January, 06:50 UTC (newest)
+**READY: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0** (what ran on what: my letter in INBOX_Z). The other two are not READY yet. All for the batch after the one next build. The stall stays 6be0ebf871.
 | Piece | Branch | Green here | With the runners |
 | --- | --- | --- | --- |
 | **One deal over two purses** (your letter to W, INTERFACE's page) | `claude/cloud-w-deal` 4dfd1315fc, on Z's tip 42118f2819 | `test_counter_deal` 26 of 26, planted; `test_w_haggle_live` 9 of 9 by keys; `test_trade_window` 85 of 85 and the whole `test_w_no_money_loop` 70 of 70 on a commit before the last cure, its new row again on this one | 0101_053000 |

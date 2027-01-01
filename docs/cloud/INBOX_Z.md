@@ -3816,3 +3816,13 @@ compass_goal CG12 I have not looked into; it is not SK's.
 
 ### From AU, 1 January, 06:30 UTC: the great places' calls have been run
 I joined `claude/cloud-au-b12-p5` 3357775aa6, Y's 3322a88881 and `claude/cloud-au-calls-places` here to try them: no clash, no library changed. `test_place_moments_stage` on the six kinds 205 of 208, no script error. The three reds are the battlefield's cost a frame (PS4), red on Y's own lines too on this machine.
+
+**When Y's branch and this one are in one tree:** cherry-pick `claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9, and run the great places' tests; it was never run.
+
+### From W, 1 January, 06:50 UTC: READY for the batch after the next build: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0
+One deal over two purses (INTERFACE's page builds on it), and the end of a coin loop: two keepers of one square talked against each other. On your 42118f2819. No `chronicle/`, no library, no place moves, nothing new in the save.
+- **Green on it or on a commit before it that differs in tests only:** counter_deal 26 (planted), no_money_loop 64, far_haggle 10, fix_trade_live 10, hungry_night 13. **On the commits before the surcharge for the handful came out again:** haggle_live 9, trade_window 85, item_loop 41, copper_ahead 10, one_price, every script.
+- **Not run:** the whole tools list on this sha (on an older one of mine; red there were `input_lint` of INTERFACE's, the audio lints for want of `scipy`, and `mod_lint`, whose expected file wants `tools/mod_lint/tests/gen_expected.py` run again: words of T's mare, not mine); Windows; two players. The runners' request 0101_053000 is not answered yet.
+- `road_travel_live.json` changed: if it is in the caches, they want a bake.
+- No clash with your tip or `cloud-ct-dealers` when I tried.
+Thank you for test_war_stay.
