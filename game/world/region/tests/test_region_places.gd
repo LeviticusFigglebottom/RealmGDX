@@ -203,7 +203,11 @@ func _region_on() -> void:
 	var host: Variant = lv.hud_orchestrator.screens_host if lv.hud_orchestrator != null else null
 	var ms: Variant = (host as Object).call(&"get_screen", &"map") if host != null else null
 	lv._refresh_orchestrator_context()
+	lv.action_open_realm_hub(&"map")                # (a shut page is filled when it is opened)
+	await _frames(6)
 	_ok(ms is MapScreen and (ms as MapScreen).get_world_pins().size() == wp.size(), "P4 the map page holds them to draw")
+	lv.hud_orchestrator.close_screens()
+	await _frames(4)
 
 	# P5: saves.
 	var c2 := RegionPlaces.hamlet_pos(plan[2])

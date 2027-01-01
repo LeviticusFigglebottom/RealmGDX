@@ -2870,7 +2870,9 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 	var realm_name := String(dossier.get("realm_name", "")).strip_edges()
 	var ruler := String(dossier.get("ruler_name", "")).strip_edges()
 	if realm_name != "":
-		detail.add_child(_label((ScreenWords.w("menu.it_answers_to_under", {"realm_name": realm_name, "ruler": ruler})) if ruler != "" else ScreenWords.w("menu.it_answers_to", {"realm_name": realm_name}), &"SubtitleLabel", true))
+		var owes := _label((ScreenWords.w("menu.it_answers_to_under", {"realm_name": realm_name, "ruler": ruler})) if ruler != "" else ScreenWords.w("menu.it_answers_to", {"realm_name": realm_name}), &"SubtitleLabel", true)
+		owes.name = "AnswersTo"
+		detail.add_child(owes)
 	var sights: Array = at.get("sights", [])
 	if sights.is_empty():
 		return
@@ -2916,6 +2918,9 @@ func _build_origin_page() -> void:
 			at = p
 	_start_place[player_slot] = String(at.get("place", JourneyPlaces.HUB))
 	spawn_ui_handle["places"] = places
+	for r: Dictionary in roster:                      # whose land it is: the chosen place's own realm, not the first place's
+		if int(r.get("id", 0)) == int(at.get("settlement_id", sel_sid)):
+			dossier = r
 
 	var row := HBoxContainer.new()
 	row.name = "OriginColumns"

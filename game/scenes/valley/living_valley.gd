@@ -1704,6 +1704,7 @@ func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragr
 		n["paragraph"] = paragraph
 
 
+static var planted_untold := false            # tests only: a task taken in a talk begins without a word of its size and its day
 static var planted_said_again := false        # tests only: the card repeats what the talk on the page has just said
 
 
@@ -1720,7 +1721,7 @@ func _was_just_said(paragraph: String) -> bool:
 
 
 ## What a talk or a page has just said to him is not said again: then only the aim at the left changes. A task that has grown always
-## says so, and so does one that is over.
+## says so, and so does one that is over; of one he has just taken on it says how big it is and by when.
 func _tell_task_news() -> void:
 	var news := _task_news
 	_task_news = {}
@@ -1733,6 +1734,10 @@ func _tell_task_news() -> void:
 		var told_him := not bool(task["fresh"]) if task.has("fresh") else bool(n["heard"])
 		task.erase("fresh")                     # said for this step
 		var open := kind in [&"begun", &"moved", &"grown"]
+		if told_him and kind == &"begun" and (task.has("scale") or task.has("due")) and not planted_untold:
+			# What it is he has been told to his face; how big it is and by when, nobody said (QA 17: 32 tasks taken, and not one said it).
+			hud_orchestrator.tell_task(String(entry.get("title", "")), "", "", kind, {"scale": int(task.get("scale", 0)), "due": TaskWords.due_line(task, today), "brief": true})
+			continue
 		if told_him and kind in [&"begun", &"moved"]:
 			continue
 		var aim := String(task.get("aim", ""))

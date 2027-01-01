@@ -174,6 +174,10 @@ func _places(menu: MainMenu) -> void:
 	var pictured := pic != null and pic.texture != null     # read now: choosing a place builds the page anew
 	# The region's hamlets, as the plan lists them: the hub, one of the Chronicle's settlements, one it does not know.
 	var other: Dictionary = roster[1]
+	for r: Dictionary in roster:                 # one under another crown, where there is one
+		if String(r.get("realm_name", "")) != String(roster[0].get("realm_name", "")) and String(r.get("realm_name", "")) != "":
+			other = r
+			break
 	var plan := func() -> Array:
 		return [{"id": "hub", "hub": true, "settlement_id": int(roster[0]["id"])}, {"id": "hamlet_1", "settlement_id": int(other["id"]), "biome": "birch_hills"}, {"id": "hamlet_2", "settlement_id": 0}]
 	var q := JourneyPlaces.new()
@@ -193,6 +197,9 @@ func _places(menu: MainMenu) -> void:
 	await _frames(2)
 	var cards := menu.find_children("Place_*", "PanelContainer", true, false).size()
 	var chosen := menu.start_place()
+	var owes := menu.find_child("AnswersTo", true, false) as Label
+	_gate("PW12", other.get("realm_name", "") != roster[0].get("realm_name", "") and owes != null and owes.text.contains(String(other["realm_name"])) and not owes.text.contains(String(roster[0].get("realm_name", "-"))),
+		"the place he chooses answers to its own realm, not to Belorgard's", owes.text if owes != null else "no line")
 	menu.choose_start_place("hamlet_2")
 	var refused := menu.start_place()
 	menu.schema_config.knobs_by_key = had

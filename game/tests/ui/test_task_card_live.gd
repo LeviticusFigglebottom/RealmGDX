@@ -7,6 +7,7 @@ extends SceneTree
 ##   TK5  he walks while it is up; by itself it goes after twelve seconds
 ##   TK6  the guided line tells its step on it, and no card stands in the corner
 ##   TK8  a talk that has just told him the step is not repeated by a card; a task that has grown always says so
+##   TK9  a task taken on in a talk says its size and its day when the talk is over, and nothing he has just heard; planted: no word
 ##   TK7  a long text stands whole on the screen at 1600x900 and in the smallest window with the largest letters
 ##   HB1  while the camera has the pointer nothing on the screen looks like a button; what a card offers is named by its key
 ##   HB2  in a keeper's window the keys 1 to 9 deal nothing, lay nothing down and draw no weapon
@@ -15,6 +16,7 @@ extends SceneTree
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const TaskWords := preload("res://ui/kit/task_words.gd")
 const LONG := "Marta's nephew Wilkin is two days late with a wagon of oil and salt. She fears the men on the crag have him. Ser Aldric has seen their camp, and he will tell me what he saw if I ask him at his yard on the far side of the green."
 const AIM := "Sleep at the Flagon, and ask Ser Aldric in the morning"
 
@@ -210,6 +212,27 @@ func _go() -> void:
 	log.add_paragraph(0, "test.wagon", "The ford is shut.", "Go round by the mill.")
 	h.ok(await _up() and _text("Paragraph") == "The ford is shut.", "TK8 and what nobody told him comes up by itself")
 	await _clear()
+
+	# TK9
+	var today := int(v.session.chronicle.call(&"get_tick")) / 1440
+	for planted: bool in [true, false]:
+		LivingValley.planted_untold = planted
+		v.overhaul_probe_open("talk")
+		await h.settle(4)
+		q["quest_id"] = "test.whistle_%s" % planted
+		q["surfaces"] = {"title": "The Sergeant's Whistle", "objective": AIM, "journal_full": LONG}
+		log.accept_quest(0, q, 11)
+		log.set_task(0, String(q["quest_id"]), {"scale": 1, "due": today + 8})
+		await h.settle(6)
+		var early := tc.visible
+		_shut()
+		var came := await _up(1.2)
+		if planted:
+			h.ok(not came, "TK9 planted: no word of it")
+		else:
+			h.ok(not early and came and _text("Title") == "The Sergeant's Whistle" and _text("Scale") != "" and _text("Due") == TaskWords.due_line({"due": today + 8}, today) and _text("Due") != "", "TK9 taken on in a talk, its size and its day are said when the talk is over (%s, %s)" % [_text("Scale"), _text("Due")])
+			h.ok(_text("Paragraph") == "" and _text("Aim") == "", "TK9 and nothing of what he has just heard")
+		await _clear()
 
 	# TK6
 	var ov := o.onboarding_overlay

@@ -7,7 +7,7 @@ extends Control
 ##   hud_orchestrator.tell_task("Wilkin's Wagon", "Marta's nephew ...", "Ask Ser Aldric about the crag.", &"begun")
 ##
 ## Kinds: begun | grown | moved | done | lost. A task that is new or has grown has the whole card, with its size and its day
-## (`task`: {scale, due}, see ui/kit/task_words.gd); every other piece of news has one small form: the news, and what to do now. One per player slot, a child of that slot's WorldHudOrchestrator; it keeps nothing
+## (`task`: {scale, due}, see ui/kit/task_words.gd; with `brief`, for one he has just taken on in a talk, these alone); every other piece of news has one small form: the news, and what to do now. One per player slot, a child of that slot's WorldHudOrchestrator; it keeps nothing
 ## the journal does not have, so it is not saved. No class_name: preload it.
 
 signal shown(card: Dictionary)
@@ -63,7 +63,7 @@ func _exit_tree() -> void:
 
 
 static func is_news(c: Dictionary) -> bool:
-	return not c.is_empty() and not (c["kind"] in [&"begun", &"grown"])
+	return not c.is_empty() and (not (c["kind"] in [&"begun", &"grown"]) or bool((c["task"] as Dictionary).get("brief", false)))
 
 
 ## Puts a card in the line. The same words twice are said once.
@@ -176,16 +176,9 @@ func _write() -> void:
 		_write_news(col)
 		_lay()
 		return
-	var top := HBoxContainer.new()
-	top.name = "Top"
-	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	top.add_theme_constant_override(&"separation", 10)
-	col.add_child(top)
-	top.add_child(_line(ScreenWords.w(String(KIND_WORDS[_now["kind"]])), &"SectionLabel", &"Kind", false))
 	var task: Dictionary = _now["task"]
 	var ink := theme.get_color(&"font_color", &"SectionLabel")
-	top.add_child(ScaleMark.new(TaskWords.step(task), Metrics.font(18.0, _letters, Metrics.FLOOR_BODY), ink))
-	top.add_child(_line(ScreenWords.w(TaskWords.SCALES[TaskWords.step(task)]), &"SectionLabel", &"Scale", false))
+	col.add_child(_top(task, ink))
 	var title := _line(String(_now["title"]), &"TitleLabel", &"Title")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
@@ -195,9 +188,7 @@ func _write() -> void:
 		col.add_child(HSeparator.new())
 		col.add_child(_line(String(_now["aim"]), &"HeadingLabel", &"Aim"))
 	if String(task.get("due", "")) != "":
-		var due := _line(String(task["due"]), &"SubtitleLabel", &"Due")
-		due.add_theme_color_override(&"font_color", ink)
-		col.add_child(due)
+		col.add_child(_due(task, ink))
 	var foot := HBoxContainer.new()
 	foot.name = "Foot"
 	foot.alignment = BoxContainer.ALIGNMENT_END
@@ -213,12 +204,37 @@ func _write() -> void:
 	_lay()
 
 
+## What it is, and how big.
+func _top(task: Dictionary, ink: Color) -> HBoxContainer:
+	var top := HBoxContainer.new()
+	top.name = "Top"
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_theme_constant_override(&"separation", 10)
+	top.add_child(_line(ScreenWords.w(String(KIND_WORDS[_now["kind"]])), &"SectionLabel", &"Kind", false))
+	top.add_child(ScaleMark.new(TaskWords.step(task), Metrics.font(18.0, _letters, Metrics.FLOOR_BODY), ink))
+	top.add_child(_line(ScreenWords.w(TaskWords.SCALES[TaskWords.step(task)]), &"SectionLabel", &"Scale", false))
+	return top
+
+
+func _due(task: Dictionary, ink: Color) -> Label:
+	var due := _line(String(task["due"]), &"SubtitleLabel", &"Due")
+	due.add_theme_color_override(&"font_color", ink)
+	return due
+
+
 ## A leader is dead, the aim has changed out of his sight, time has run out, it is done: which task, what happened, what now.
 func _write_news(col: VBoxContainer) -> void:
 	var kind: StringName = _now["kind"]
 	var news := String(_now["paragraph"])
 	var over := kind in [&"done", &"lost"]
-	if over:
+	var task: Dictionary = _now["task"]
+	if bool(task.get("brief", false)):              # he has just been told what it is: how big, and by when
+		var ink := theme.get_color(&"font_color", &"SectionLabel")
+		col.add_child(_top(task, ink))
+		col.add_child(_line(String(_now["title"]), &"HeadingLabel", &"Title"))
+		if String(task.get("due", "")) != "":
+			col.add_child(_due(task, ink))
+	elif over:
 		col.add_child(_line(ScreenWords.w(String(KIND_WORDS[kind])), &"SectionLabel", &"Kind"))
 		col.add_child(_line(String(_now["title"]), &"HeadingLabel", &"Title"))
 	else:
@@ -228,7 +244,8 @@ func _write_news(col: VBoxContainer) -> void:
 	if String(_now["aim"]) != "":
 		col.add_child(_line(String(_now["aim"]), &"SubtitleLabel", &"Aim"))
 	for l: Node in col.get_children():
-		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if l is Label:
+			(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _line(words: String, kind: StringName, p_name: StringName, wraps := true) -> Label:

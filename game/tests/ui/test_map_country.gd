@@ -742,7 +742,7 @@ func _close_over_town(v: LivingValley, canvas: Control) -> void:
 		named = close.filter(func(r: Dictionary) -> bool: return r["what"] == "house")
 	var told := named.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area())
 	print("CM25: on roofs %s; houses told %s of %d" % [on_land, told.map(func(r: Dictionary) -> String: return r["text"]), named.size()])
-	u.check(not told.is_empty() and told.all(func(r: Dictionary) -> bool: return not String(r["text"]) in on_land[false]), "CM25: close over the town its houses of trade say what they are for, beside their roofs", told.size())
+	u.check(not told.is_empty() and told.all(func(r: Dictionary) -> bool: return not String(r["text"]) in on_land[false]), "CM25: close over the town its houses of trade say what they are for, beside their roofs", [told.size(), _why_bare(canvas, named)])
 	u.check((on_land[false] as Array).size() <= 1 and (on_land[true] as Array).size() > (on_land[false] as Array).size(), "CM25: no name lies on a house while there is free ground; planted: they do", on_land)
 	var mute := (canvas.call(&"layout") as Array).filter(func(r: Dictionary) -> bool: return not (r["label"] as Rect2).has_area() and r["what"] in ["house", "call", "landmark", "mark"])
 	if not mute.is_empty():
@@ -751,6 +751,24 @@ func _close_over_town(v: LivingValley, canvas: Control) -> void:
 		u.check(not asked.is_empty() and String(canvas.call(&"_word_of", asked)) != "", "CM26: a sign without a name says its word when it is pointed at", [mute[0]["what"], asked.get("what", "")])
 		canvas.call(&"_ask_at", Vector2.INF)
 		u.check((canvas.get(&"_asked") as Dictionary).is_empty(), "CM26: and no longer once the pointer is gone")
+
+
+## Why the houses' words have no room: of the places at their walls, how many lie off the paper, on a sign, on a house, on a road.
+func _why_bare(canvas: Control, named: Array) -> Array:
+	var page := Rect2(Vector2.ZERO, canvas.size)
+	var land: Dictionary = canvas.call(&"_solid_land", page)
+	var taken: Array = []
+	for r: Dictionary in canvas.call(&"layout"):
+		taken.append_array([r["mark"], r["label"]])
+	return named.slice(0, 12).map(func(w: Dictionary) -> Array:
+		var n := {"off": 0, "taken": 0, "house": 0, "road": 0, "free": 0}
+		var ts: Vector2 = (canvas.get(&"name_font") as Font).get_string_size(String(w["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(w.get("px", 14)))
+		for at: Vector2 in canvas.call(&"_round", w["mark"], ts):
+			var r := Rect2(at, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+			var on_house: bool = (land["roofs"] as Array).any(func(q: Rect2) -> bool: return q.intersects(r))
+			var cost: float = canvas.get_script().call(&"_on_land", r, land["roofs"], land["ways"])
+			n["off" if not page.encloses(r) else ("taken" if taken.any(func(q: Rect2) -> bool: return q.has_area() and q != w["mark"] and q.intersects(r)) else ("house" if on_house else ("road" if cost > 0.0 else "free")))] += 1
+		return [w["text"], (w["mark"] as Rect2).size.round(), ts.round(), n])
 
 
 func _sheets_kept(w: ValleyWorld) -> int:
