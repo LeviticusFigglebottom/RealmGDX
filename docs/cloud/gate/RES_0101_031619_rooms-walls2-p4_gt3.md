@@ -1,7 +1,7 @@
-# Result 0101_031619_rooms-walls2-p4_gt3 (part, 3 to come, 03:29 UTC, by GT3)
+# Result 0101_031619_rooms-walls2-p4_gt3 (part, 2 to come, 03:29 UTC, by GT3)
 - branch: claude/prod-rooms-inside-p4 @ c5b633b64; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_trade_rooms, test_life_house_outside, test_town_trade_rooms.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_trade_rooms, test_town_trade_rooms.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has all four of this list, on c5b633b647.**
 
@@ -19,10 +19,11 @@ FAIL VR3 farmstead_barn the keeper's own card, and one job done:   ['[@interact]
 
 Next, at once: the same suite on 16d9bf7e2f (what this branch stands on, before its change to HomeVisits.inside_of), and a second run on c5b633b647 that prints where he stands and what the house says of itself.
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_life_house_outside | PASS | 151 | 4.7 | 1 |
 | test_town_home_visits | PASS | 34 | 3.5 | 1 |
 | test_town_home_walls | PASS | 254 | 4.9 | 1 |
 | test_town_trade_rooms | **red** | 217 | 5.1 | 1 |
