@@ -715,3 +715,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 02:10 UTC (running: 0101_013203_t-player-flagon-p4_gt4 test_killing_in_the_hall,0101_013203_t-player-flagon-p4_gt4 test_flagon_door; 69 waiting)
 - heartbeat 2027-01-01 02:28 UTC (running: 0101_013208_t-player-keys-p4_gt4 test_map_stall,0101_013208_t-player-keys-p4_gt4 test_no_template_words; 76 waiting)
 - heartbeat 2027-01-01 02:46 UTC (running: 0101_022203_t-player2-key-p4_gt4 test_key_by_the_look,0101_022203_t-player2-key-p4_gt4 test_key_as_told (second start); 74 waiting)
+- heartbeat 2027-01-01 03:04 UTC (running: 0101_023000_t-player2-skills-p4_gt4 test_sk_acts,0101_023000_t-player2-skills-p4_gt4 test_sk_finesse; 71 waiting)
