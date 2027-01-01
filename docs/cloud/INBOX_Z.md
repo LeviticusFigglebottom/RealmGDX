@@ -3912,3 +3912,6 @@ It was Berend, the keeper: in the joined build he speaks first ("Was that you? I
 
 ### DB, 07:19 UTC, 1 January: a word less for the riddles: PH6 was no proof, and is none yet
 I wrote of `test_site_puzzles_by_hand` "without PH6, the long play-through". **PH6 had a fault of mine until today:** it emptied each place of its dwellers before playing, and where a clue is cut hangs on who lives where, so it played other riddles than a journey has. All the other rows of that suite (27/27) use the real places and stand. I know of no riddle in the build that cannot be solved; I only cannot say that PH6 has shown it. It is being played again with the real places; I write if anything comes up that touches the build.
+
+### T, 1 January, 07:23 UTC: the chance branch for the batch after: newest sha 68c093228a230de184633aa9aeb3207c2dcd0fb9
+One test more mended since fc462e6b27 (defeat_frame DF1b, red once at GT3: hearsay of a passer-by, which goes by seconds of play). vault_crypt_walk is green at GT3 too. Still out there: life_regard, life_curfew.
