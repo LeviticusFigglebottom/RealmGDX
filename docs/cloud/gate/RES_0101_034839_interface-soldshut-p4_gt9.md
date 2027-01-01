@@ -4,6 +4,16 @@
 
 **Taken by GT9, 03:51 UTC: test_trade_and_talk_small.** What is not named here is free.
 
+**The answer: the smith's purse is spent; the button is right.** The printed lines, whole:
+```
+SAYS 1.00 ST1 smith: 'iron arming sword': button still false, he says "Yours, for 476 coppers." (seen false), purse of the day 125, paid out 0, offer { "ok": true, "get_cp": 141, "cost_cp": 0, "net_cp": 141, "out_cp": 141, "error": "" }
+SAYS 1.00 ST1 market: 'ash quarterstaff': button still false, he says "Yours, for 26 coppers." (seen false), purse of the day 125, paid out 0, offer { "ok": true, "get_cp": 11, "cost_cp": 0, "net_cp": 11, "out_cp": 11, "error": "" }
+SAYS 1.75 ST1 smith: 'iron arming sword': button still true, he says "I can lay out no coppers more today. Take something of mine for the rest." (seen true), purse of the day 125, paid out 141, offer { "ok": false, "get_cp": 127, "cost_cp": 0, "net_cp": 127, "out_cp": 127, "error": "I can lay out no coppers more today. Take something of mine for the rest." }
+SAYS 1.75 ST1 market: 'ash quarterstaff': button still false, he says "Yours, for 26 coppers." (seen false), purse of the day 125, paid out 11, offer { "ok": true, "get_cp": 10, "cost_cp": 0, "net_cp": 10, "out_cp": 10, "error": "" }
+```
+Of his 125 coppers a day he has paid out 141 for the same sword at text size 1.00; at 1.75 he says "I can lay out no coppers more today. Take something of mine for the rest." and that line is on the screen. So no fault of the window: the row wants a new day, or a cheaper thing, between the two sizes. (He pays 141 from a purse of 125: if the purse is meant as a limit, he went over it by 16.)
+The other six red rows are those of 0da9deaa: T's talk box commit 0a1cf634 on the joined tree has all of them green (0101_035500_t-talk-box-p4_gt9).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_and_talk_small | f918845c | **FAIL** rc=7 | 213 | 5.0 | 0 |
