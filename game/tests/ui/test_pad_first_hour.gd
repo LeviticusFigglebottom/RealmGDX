@@ -759,17 +759,10 @@ func _magic() -> void:
 
 func _horse() -> void:
 	var m := _mounts()
-<<<<<<< HEAD
 	if not m.owns_horse(v.local_slot):          # a newcomer walks in; how he comes by Bramble is test_orientation_live
 		m.grant_horse(v.local_slot, "bramble", "bought")
 		await _frames(4)
 	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's"):
-=======
-	if not m.owns_horse(v.local_slot):       # given: the road's story brings her later than this hour
-		m.grant_horse(v.local_slot)
-		await _frames(10)
-	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's (Bramble; given)"):
->>>>>>> 77eb6704e0 (The pad's first hour buys through the stall's own window; a card with one plaque shows the button that closes it)
 		return
 	await _rail()
 	if _card_button("saddle") != null:
