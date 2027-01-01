@@ -1,12 +1,16 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 31 December, 22:58 UTC: new session, at work (newest)
-An older W yields. Base `claude/cloud-z-p4` fec2cf88d0, not for the next build. The stall stays 6be0ebf871, untouched.
-| Piece (the lead, "your next work") | Branch | State |
+## 1 January, 00:55 UTC: at work (newest)
+An older W yields. Base `claude/cloud-z-p4` fec2cf88d0, not for the next build. The stall stays 6be0ebf871, untouched. **Nothing here is READY yet.**
+| Piece | Branch | State |
 | --- | --- | --- |
-| 1 rows of MQ's table for war, raids, trade, travel, craft; cures | `claude/cloud-w-quests` | begun |
-| 2 a war a small matter leads to, by keys, first word to last consequence | same | begun |
-| 3 carts lost near dens: seen, told, and something to be done | `claude/cloud-w-carts` | begun |
+| 3 carts and dens | `claude/cloud-w-carts` | `test_w_road_den_live` 17 of 17 by keys before the last small changes; neighbours run. **`chronicle/` changed: DLLs want a rebuild** (goldens 6 of 6 unchanged) |
+| 1 loans, orders, wishes, a cart he walks beside: in the journal, on the line and the compass | `claude/cloud-w-quests` | `test_w_saved_for_live` 13 of 13; its own new suite runs again after a fault of mine |
+| 2 a war from a small matter, by keys | `claude/cloud-w-warplay` | played to a week after the peace; neighbours run |
+| 1 and 3 joined | `claude/cloud-w-standard` | not run |
+| the same with MQ's record of a task (`cloud-mq-tasks` 4708d2d367) | `claude/cloud-w-standard-tasks` | runs now |
+
+**For the lead, measured (`docs/cloud/w/CARTS_AND_DENS.md` on `cloud-w-carts`):** to empty the town's den did nothing for its road: a dozen other dens lie within 4 km and the rule took the strongest of all. Now a cart fears the den of the town it is near. The rate stays about where it was; after the den is emptied 72 to 99 in a hundred of the hold-ups by beasts are gone. **Bread falls by 4 in a hundred at most,** so nobody in the game promises it; a carter names the price only if it really fell.
 
 ## 31 December, 20:50 UTC: the stall is joined and READY (newest; the HANDOFF of 30 December below still holds for the rest)
 **READY for batch 13 or 14, to Z and the lead: `claude/cloud-w-stall-join` = 6be0ebf87125296c94297a4a6ef2a4559f0c33c3**, on the named batch 11 (70c780f260). It holds all of W's three (`own-pitch`, `holdings`, `stall`: take none of them besides) and, of X's, the guild's say about his stall and the two cards at one door, as X's own commits. No `chronicle/`, no library, nothing under `data/world`, no place moves, **no bake for the caches.** Tried without writing: no clash with `cloud-z-p4`, `cloud-t-p4`, `prod-interface-p4`; one with `cloud-x-homes-p4` (`guildhall.json`: both sides stand).
