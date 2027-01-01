@@ -11,6 +11,7 @@ extends RefCounted
 ## teaches and is dead or away is not spoken of. A ValleyLife provider; per player slot (lv.local_slot); no draws.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const _KeyCap := preload("res://ui/kit/ui_keycap.gd")
 const SPOTS_REL := "quests/spots.json"
 const MARTA := "marta_quillfeather"
 const CLERK := "rowan_ash"
@@ -269,7 +270,9 @@ func _learn(lv: Node, way: String) -> void:
 		if STEP.has(way):
 			sk.give_step(s, String(STEP[way]))
 	if way == "magic":
-		ValleyMagicLife.craft(lv).gift(s, "forms", "cone")
+		var c := ValleyMagicLife.craft(lv)
+		c.gift(s, "forms", "cone")
+		c.write(s, "heat", "cone", [], true)             # the first page is in her hand: he can cast it as he walks away
 	var q := WaysBook.QUEST + way
 	var ql := _log(lv)
 	if ql != null:
@@ -277,7 +280,10 @@ func _learn(lv: Node, way: String) -> void:
 		ql.complete_quest(s, q, _now(lv), word("para.%s.done" % way), [], true, s)
 		if mine and _pin_was != "":
 			ql.pin_quest(s, _pin_was)
-	_say(lv, word("gain." + way))
+	var gain := word("gain." + way)
+	for m: RegExMatch in RegEx.create_from_string("\\[@(\\w+)\\]").search_all(gain):
+		gain = gain.replace(m.get_string(), _KeyCap.action_text(StringName(m.get_string(1)), _KeyCap.pad_connected()))
+	_say(lv, gain)
 
 
 func _give(lv: Node, base: String, opts: Dictionary) -> bool:
@@ -318,6 +324,8 @@ func _journal(lv: Node, way: String, at: String) -> void:
 	else:
 		(ql.accepted_entry(s, q)["notes"] as Array).append(para)
 		ql.set_objective(s, q, aim)
+	if ql.has_method(&"set_task"):                 # MQ's record of a task (docs/cloud/mq/TASKS_30.md), where this build has it
+		ql.call(&"set_task", s, q, {"who": word("who." + way), "why": word("why." + way), "scale": 0, "due": -1})
 	if at == "taken":
 		var was := ql.get_pinned_quest_id(s)
 		_pin_was = was if was != q and not was.begins_with(WaysBook.QUEST) else _pin_was

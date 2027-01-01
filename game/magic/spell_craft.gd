@@ -518,9 +518,9 @@ func flourishes(slot: int, school: String, form: String) -> Array[String]:
 
 
 ## Writes a spell at a table: {ok, reason, price_cp, minutes, recipe}.
-func write(slot: int, school: String, form: String, mods: Array = []) -> Dictionary:
+func write(slot: int, school: String, form: String, mods: Array = [], given := false) -> Dictionary:
 	var w: Dictionary = rules().get("write", {})
-	var out := {"ok": false, "reason": "", "price_cp": int(w.get("price_cp", 0)), "minutes": int(w.get("minutes", 0))}
+	var out := {"ok": false, "reason": "", "price_cp": 0 if given else int(w.get("price_cp", 0)), "minutes": int(w.get("minutes", 0))}
 	var br := bridge()
 	if br == null:
 		out["reason"] = "not_here"

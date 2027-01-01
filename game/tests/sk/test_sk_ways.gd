@@ -177,6 +177,8 @@ func _magic() -> void:
 	_gate("WY0", rows.values() == [1, 1, 1, 1] and WaysBook.WAYS.all(func(w: String) -> bool: return _b().stage(slot, w) == "" and _log().get_entry(slot, "way:" + w).is_empty())
 		and not is_instance_valid(_w()._heap) and _w()._beast(v) == null, "one row each, nothing else", rows)
 
+	_log().accept_quest(slot, {"quest_id": "older", "surfaces": {"title": "Something older", "objective": "See to it."}}, 0)      # he has another matter in hand
+	_log().pin_quest(slot, "older")
 	var pin0 := _log().get_pinned_quest_id(slot)
 	var met := await _ask(ValleyWays.MARTA, "scene:keep:ways_marta")
 	var how := String(met[0])
@@ -252,7 +254,20 @@ func _magic() -> void:
 	await _shut()
 	_gate("WY5", how == "key" and asked and words.contains("smoke") and learnt and ValleyMagicLife.craft(v).knows(slot, "forms", "cone") and _b().stage(slot, "magic") == "done" and _has_arm("staff")
 		and String(_log().get_entry(slot, "way:magic").get("status", "")) == "completed" and _log().get_pinned_quest_id(slot) == pin0, "the Fan is his, and the older quest is back",
-		[how, asked, words, learnt, _log().get_entry(slot, "way:magic").get("status", ""), _log().get_pinned_quest_id(slot), pin0])
+		[how, asked, words, learnt, _w().last_line, _log().get_entry(slot, "way:magic").get("status", ""), _log().get_pinned_quest_id(slot), pin0])
+	await _fan()
+
+
+## Flame's Fan, in his book since Edyth's lesson: readied with the spell key, cast with the cast key.
+func _fan() -> void:
+	var staffed := await J.staff(self, v)
+	var name_ := ""
+	for sp: Dictionary in v._valley_spells().spells_of(slot):
+		name_ = String(sp.get("name", "")) if String(sp.get("name", "")).contains("Fan") else name_
+	var is_ready := name_ != "" and await J.ready(self, v, name_)
+	J.fill(v)
+	var c := await J.cast(self, v)
+	_gate("WY5", staffed and is_ready and bool(c.get("ok", false)) and not _w().last_line.contains("@"), "and he can cast it as he walks away", [name_, c, _w().last_line, v._valley_spells().spells_of(slot)])
 
 
 func _bow() -> void:
