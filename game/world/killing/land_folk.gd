@@ -106,7 +106,7 @@ func teardown() -> void:
 	super.teardown()
 
 
-const BY_WALL_M := 0.5                # the room's plan ends at its cells; who falls against the wall lies this much past it
+const BY_WALL_M := 1.5                # the room's plan ends at its cells; who is thrown against the wall lies up to a man's length past it (half a metre was too little: SK, 1 January). Asked only while he is in that room
 
 ## The height of the inn's boards at (x, z), NAN outside its room.
 func boards_at(x: float, z: float) -> float:

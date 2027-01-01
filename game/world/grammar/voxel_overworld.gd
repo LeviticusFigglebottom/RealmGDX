@@ -3133,6 +3133,8 @@ const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
 const SHEET_IN_M := 1.0              # so far the falls of ground 4 run on into the rock at their right side
 const FALLS_ROW_M := 0.25
+static var sheet_rides := true       # false: at its right side the sheet ran into the slope at the foot of each drop, and the rock stood out of it in teeth (tests)
+const SHEET_RIDES_M := 3.0           # ... so high a slope it still runs over there; what is higher is the channel's wall
 const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
 ## ledge to the next lip. The ledges themselves are ValleyLandscapeBuilder.falls_bed's.
@@ -3210,7 +3212,7 @@ func _falls_task(out: Array) -> void:
 			for di: int in [-2, -1, 0, 1, 2]:
 				for dk: int in [-1, 0, 1]:
 					ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j + dk) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
-			if ground + 0.3 > h and ground - h < 5.0 and not (bends and ground > UPPER_WATER_Y) and x > FALLS_X0 + 2.0 and x < FALLS_X1 - 3.0:
+			if ground + 0.3 > h and ground - h < 5.0 and not (bends and ground > UPPER_WATER_Y) and x > FALLS_X0 + 2.0 and (x < FALLS_X1 - 3.0 or bends and sheet_rides and ground - h < SHEET_RIDES_M):
 				h = minf(ground + 0.3, float(FALLS_DROPS[0][1]))
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
@@ -3254,8 +3256,10 @@ func _falls_task(out: Array) -> void:
 				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
 				uv2.append(Vector2(fell[k], 0.0))
-		for i in cols - 1:
-			for j in rows - 1:
+		# Row by row down the fall, for it is drawn in this order and no depth is kept of it: column by column the river behind a lip was
+		# painted over the water falling beside it, a row of dark triangles along every lip.
+		for j in rows - 1:
+			for i in cols - 1:
 				var a := base + i * rows + j
 				ix.append_array(PackedInt32Array([a, a + rows, a + rows + 1, a, a + rows + 1, a + 1]))
 	var arr: Array = []
@@ -3676,7 +3680,10 @@ func _water_top(li: int, lj: int, beyond := false) -> float:
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
 			return tier
 		return -1000.0
-	return field.water_level if ground_lo < field.water_level - 0.1 else -1000.0
+	if ground_lo < field.water_level - 0.1:
+		return field.water_level
+	# The bank before the falls bends (F.soft_pads): the pool goes on to where it rises out of it. By its steps it ended in squares, short of it.
+	return field.water_level if F.soft_pads and F.grown_cliff and field.land_rev >= F.SPRAY_REV and F._pool_shore(x, z) and drawn_low(field, li, lj) < field.water_level - 0.01 else -1000.0
 
 
 ## The bank under the road beside the mill (ValleySitePlan.ROAD_BANK): turf from the road's edge to the water.

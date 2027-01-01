@@ -652,6 +652,10 @@ func _run() -> void:
 		else:
 			var at := ValleySiege.of(v).lines_pos()
 			p.points = {"side:siege": {"id": "side:siege", "kind": "side", "prompt": "Siege lines", "stand": at, "at": at, "yaw": 0.0, "d": 0.0}}
+			var works := ValleySiege.of(v).asks.post()          # the town's own two answers are asked for there (SiegeWatch)
+			if works != Vector3.INF:
+				var by := works + ValleySiege.of(v).dir() * 1.4
+				p.points["side:watch"] = {"id": "side:watch", "kind": "side", "prompt": ValleySiege.words("watch.prompt"), "stand": by, "at": works, "yaw": 0.0, "d": 0.0}
 	stage("the start")
 	base_path = save_as("depth_start_" + String(opt.start))
 	stage("saved")

@@ -318,7 +318,8 @@ func _on_choice(id: String) -> void:
 		"yield":
 			ValleyLawLife.of(lv).taken(lv, String(w["speaker"]))
 		_:
-			_toast("sends" if bool(on["killed"]) else "goes", w)
+			if not bool(on["killed"]):       # where the word goes, the oldest has just said
+				_toast("goes", w)
 	for e: int in men:
 		if f.rows.has(e) and String(f.rows[e]["f"]["state"]) != "floored":
 			f._run_home(f.rows[e], TownFighters.WALK_MPS)

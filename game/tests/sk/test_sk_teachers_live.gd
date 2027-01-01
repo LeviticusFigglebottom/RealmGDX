@@ -305,6 +305,9 @@ func _books_held() -> Array[ItemModel]:
 	return out
 
 
+var _wants := ""                       # the book the market has that day
+
+
 ## The minutes until ten in the morning of the first day on which the market has such a book (0: now; -1: never).
 func _until_a_book() -> int:
 	var shop := ItemTrade.open(v.session, slot, "market")
@@ -313,6 +316,7 @@ func _until_a_book() -> int:
 		var week := shop._week() + k
 		var plan := ItemSources.shop_plan("market", shop.place & 0x7FFFFFFF, week, v.session.world_seed, shop.population(), String(ctx["biome"]), String(ctx["culture"]))
 		if plan.any(func(e: Dictionary) -> bool: return SkillTeachers.book_of(String(e["base"])) != ""):
+			_wants = "kit." + String((plan.filter(func(e: Dictionary) -> bool: return SkillTeachers.book_of(String(e["base"])) != "")[0] as Dictionary)["base"])
 			var day := maxi(week * ItemSources.DAYS, shop.p_day() + (0 if ValleyLawLife.of(v).minute_of_day(v) < 600 else 1))
 			if day / ItemSources.DAYS == week:
 				return day * 1440 + 600 - _tick()
@@ -329,7 +333,7 @@ func _stall_book() -> void:
 	ValleyLawLife.pass_minutes(v, posmod(600 - ValleyLawLife.of(v).minute_of_day(v), 1440))
 	await J.frames(self, 80)
 	_purse(500)
-	var w := await _any_boards()
+	var w := await _any_boards(_wants)      # the market's boards are shared out among its stalls: the one that lays the book
 	var opened := w != null
 	var key := ""
 	if w != null:

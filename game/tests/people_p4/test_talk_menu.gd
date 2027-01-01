@@ -21,6 +21,7 @@ extends SceneTree
 ##   MU18 one who took over a person of the town: nobody speaks to him as to a stranger, and he can ask by name about his own at once
 ##   MU19 whoever speaks of another's trouble says first what is wrong, then where to go; planted: only the place
 ##   MU20 one past, one teacher: the resident of the tie names the one the first card names
+##   MU25 what had to wait is said once, not at every talk of the day; so what he did is spoken of too
 ##   MU22 a word of their own names what it is about (the fire, the town's cheese); five rows with long words stand whole on the page
 ##   MU17 work is asked for as people ask: what it is about, one row that asks, then the work itself with its days in plain words, taken
 ##        or not; no title read aloud, no brackets, never two rows for one errand
@@ -410,6 +411,19 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 				"menu": [{"id": "hook:ask", "label": "You wanted something of me."}, {"id": "farewell", "label": "Goodbye."}]}, true)
 			wish.append([said(r).has("Would you carry a word for me?"), ids(r["menu"]).has("hook:ask"), said(r).size() > 0])
 	TalkMenu.planted_asks_again = false
+	var late: Array = []                       # cloud W: an errand's word that had to wait comes once; then what the town says of his deed
+	for asks: bool in [false, true]:
+		TalkMenu.planted_asks_again = asks
+		talk.menus().from_dict(0, {})
+		var at := []
+		for _visit in 4:
+			at.append(said(talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "Would you carry a word for me?", "kind": "hook"},
+				{"who": npc, "text": "Ask Wendel how old he is.", "kind": "errand"}, {"who": npc, "text": "Since the granary burned, grain is dear.", "kind": "deed_consequence"}], "menu": [{"id": "farewell", "label": "Goodbye."}]}, true)))
+		late.append(at)
+	TalkMenu.planted_asks_again = false
+	var times := func(at: Array, what: String) -> int: return at.filter(func(x: Array) -> bool: return x.any(func(t: String) -> bool: return t.contains(what))).size()
+	_ok("MU25", times.call(late[0], "Wendel") == 1 and times.call(late[0], "granary") == 1, "what waited is said once, and what the town says of his deed comes after it", late[0])
+	_ok("MU25", times.call(late[1], "granary") == 0, "planted: the same errand at every talk, and the granary never", late[1])
 	var came: Array = []                       # what came of his errand, and their thanks for a gift, worded anew each time: three talks in one day, then one a day
 	for always: bool in [false, true]:
 		TalkMenu.planted_thanks = always

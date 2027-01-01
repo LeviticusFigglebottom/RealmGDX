@@ -1065,6 +1065,8 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if flush:
 					if u < (0.07 if to_rock else 0.45):       # (beside grown rock few: one at every hand's breadth, they lay there like a string of dice)
 						var size := lerpf(0.8, 2.1, fposmod(u * 57.0, 1.0))
+						if to_rock and not wade.is_empty() and _water_over(fld, home, x, z, y - 0.12 * size) > WET_M:
+							continue                           # sunk so far it would lie in the pool
 						var tone := M.top_color(int(F.Mat.ROCK if to_rock else F.Mat.WET) * 4 + int(u * 7.0))
 						_put(out, "rim_stones", x, y - (0.12 * size if to_rock else 0.0), z, yaw, size, size, tone.darkened(0.42) if to_rock else tone, u)      # (sunk in the turf and as dark as the wall: they lay there like boxes)
 					elif u < (0.42 if to_rock else 0.62):
@@ -1261,7 +1263,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 			rects.append(rc)
 	var let_near: Array = []
 	var let: Dictionary = _grass_to if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
+	var shelf := home and not (fld is RegionPageField)
 	for kc: Vector3 in src[1]:
+		if shelf and fld.shelf_grows(kc.x, kc.y):
+			continue                                     # the shelf before the falls: no trees in the view of them, but grass
 		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
 		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):
 			circles.append(kg)

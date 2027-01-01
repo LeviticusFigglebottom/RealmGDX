@@ -1677,12 +1677,16 @@ func _fill_orchestrator_pages() -> void:
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
+func _under_compass_taken() -> bool:
+	return hud != null and hud.under_compass_taken()
+
+
 ## What is written into this journey's journal comes up as a card, once he is free to read it.
 func _bind_task_card() -> void:
 	var tc := hud_orchestrator.task_card
 	tc.forget()
 	tc.held = _task_card_waits
-	tc.taken = func() -> bool: return hud != null and hud.under_compass_taken()
+	tc.taken = _under_compass_taken
 	if hud != null:
 		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
 	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):

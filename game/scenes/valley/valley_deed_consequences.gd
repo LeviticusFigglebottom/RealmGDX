@@ -22,6 +22,7 @@ const OldDeeds := preload("res://people/old_deeds.gd")
 const UNITS_PER_MEASURE := 400
 const LIFT_DAYS := 8
 const DAYS_PER_MONTH := 30
+const LOAD_DAYS := 20          # so long a cart that never came in is talked of, once its price has come back
 
 const BADGE_WORDS := {
 	"FAMINE": "famine",
@@ -130,6 +131,25 @@ static func note(session: Object, slot: int, kind: String, sid: int, before: Dic
 			d["consequences"] = rec
 			break
 	return rec
+
+
+## Cloud W: the same snapshot, and what the cart `caravan` carries most of, with its price in `sid` before anybody fell on it.
+static func with_load(session: Object, sid: int, caravan: int) -> Dictionary:
+	var out := snapshot(session, sid)
+	if out.is_empty() or caravan == 0:
+		return out
+	for c: Dictionary in session.chronicle.call(&"view").call(&"get_active_caravans"):
+		if int(c.get("id", 0)) == caravan:
+			out["load"] = ValleyEconomyNews._main_good(c.get("cargo_manifest", {}))
+			out["load_cp"] = price_cp(session, sid, String(out["load"]))
+	return out
+
+
+static func price_cp(session: Object, sid: int, good: String) -> int:
+	for r: Dictionary in session.price_board(sid).get("goods", []):
+		if String(r.get("theme_id", "")) == good:
+			return int(r.get("shop_buy_cp", 0))
+	return 0
 
 
 static func _badge_text(badges: Array) -> String:
@@ -277,4 +297,23 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 			var heard := heard_count(session, int(d.get("player_slot", 0)), int(c.get("people_event", 0)))
 			return ScreenWords.w("valley.deed_consequences.since_the_watch_counts_the_crag", {"who": who, "heard": int(heard)}) if heard > 1 \
 				else ScreenWords.w("valley.deed_consequences.since_the_watch_counts_the_crag_2", {"who": who})
+		"clear_lair":                                # cloud W: what the road makes of it, and only while it is so
+			var r := RoadDen.rec(session, slot)
+			RoadDen.listen(session, r)
+			if int((r.get("ev", {}) as Dictionary).get("tick", 0)) > int(b.get("tick", 0)):
+				return ""
+			var n := RoadDen.days_since(session, int(b.get("tick", 0)))
+			if n < 2:
+				return ScreenWords.w("valley.deed_consequences.den_empty_you" if knows else "valley.deed_consequences.den_empty")
+			return ScreenWords.w("valley.deed_consequences.den_quiet_you" if knows else "valley.deed_consequences.den_quiet", {"days": WildPlaces.cap(VoiceWords.count(n, "day"))})
+		"raid_caravan":                              # never "you": who was seen at it is the law's to say
+			var load := String(b.get("load", ""))
+			if load == "" or RoadDen.days_since(session, int(b.get("tick", 0))) < 1:      # nobody misses it before the next morning
+				return ""
+			var good := ValleySurfaces.display_name(StringName(load)).to_lower()
+			var was := int(b.get("load_cp", 0))
+			var cp := price_cp(session, sid, load)
+			if was > 0 and cp > was:
+				return ScreenWords.w("valley.deed_consequences.cart_robbed", {"good": good, "now": _cp(cp), "was": _cp(was)})
+			return ScreenWords.w("valley.deed_consequences.cart_robbed_bare", {"good": good}) if RoadDen.days_since(session, int(b.get("tick", 0))) <= LOAD_DAYS else ""
 	return ""

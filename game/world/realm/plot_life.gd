@@ -401,6 +401,13 @@ func _vars(extra: Dictionary = {}) -> Dictionary:
 	return v
 
 
+## Why they come to him of all people: what he is to this town (SiegeTurncoat.tie), and never more than is so.
+static func why_you(lv: Node, slot: int, v: Dictionary) -> String:
+	var ses: Object = lv.get(&"session")
+	var t := SiegeTurncoat.tie(ses, slot, int(ses.get(&"active_settlement_id")))
+	return W("why_you." + (t if t != "" else "stranger"), v)
+
+
 ## Why its leader wants the ruler gone: the two heaviest things the Chronicle has them hold against the ruler, what kind of person they are,
 ## and what is rotten in the realm. Never a guess.
 static func reasons(leader: Dictionary, st: Dictionary) -> Array[String]:
@@ -458,6 +465,7 @@ func spec(lv: Node, kind: String) -> Dictionary:
 	var out := {"title": W(kind + ".title", v), "subtitle": W(kind + ".sub", v), "body": "", "facts": [], "choices": [], "show_hints": true, "realm_material": W("card_material")}
 	match kind:
 		"offer":
+			v["why_you"] = why_you(lv, s, v)
 			out["body"] = W("offer.body_again" if again else ("offer.body_alone" if alone else "offer.body"), v)
 			out["facts"] = [_fact("whom", W("fact.whom_v", v)), _fact("why", " ".join(PackedStringArray(reasons(_leader_row(), _st)))), _fact("ask", W("fact.ask_v", v)),
 				_fact("gain", W("fact.gain_v", v)), _fact("risk", W("fact.risk." + String(_st.get("fate", "gallows")), v)), _fact("odds", W("fact.odds_v", v))]
