@@ -1,6 +1,6 @@
-# Result 0101_114029_people-p5-sk3_gt9 (part, 1 to come, by GT9)
+# Result 0101_114029_people-p5-sk3_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-people-p5-sk @ b42a4fa4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 3
+- **11 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 4
 
 **Taken by GT9, 11:41 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_stays, test_hamlet_play, test_hamlet_book, test_quest_where, test_own_past, test_wagon_and_boy, test_place_word, test_grammar_fixes, test_life_regard, test_talk_face.** What is not named here is free.
 
@@ -21,6 +21,7 @@
 | test_wagon_and_boy | b42a4fa4 | **FAIL** rc=-15 | 263 | 5.0 | 1 |
 | test_place_word | b42a4fa4 | pass | 44 | 3.6 | 0 |
 | test_grammar_fixes | b42a4fa4 | pass | 54 | 3.7 | 0 |
+| test_life_regard | b42a4fa4 | pass | 957 | 5.7 | 0 |
 | test_talk_face | b42a4fa4 | pass | 46 | 3.8 | 0 |
 
 **test_hamlet_play** @ b42a4fa4 (rc=1, 1322 s)
