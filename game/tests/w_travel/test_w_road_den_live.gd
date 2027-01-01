@@ -146,7 +146,7 @@ func _run() -> void:
 	var ended := int(_r()["end"])
 	await _days(int(RoadDen.rule("quiet_days")))
 	var stopped := String(_r()["state"]) != "done"
-	print("  since then: ", _r(), " bread ", RoadDen.bread(v.session))
+	print("  since then: ", _r(), " bread ", RoadDen.staple_price(v.session))
 	_gate("RD5", not stopped, "no cart was stopped by beasts here since")
 	var st := _r().duplicate(true)
 	# planted: one was stopped yesterday, in the log not yet read

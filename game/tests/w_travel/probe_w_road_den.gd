@@ -24,6 +24,6 @@ func _run() -> void:
 		var was := int((r.get("ev", {}) as Dictionary).get("id", 0))
 		RoadDen.listen(v.session, r)
 		if int((r.get("ev", {}) as Dictionary).get("id", 0)) != was:
-			print("ROW   day ", d + 1, " ", r["ev"], " bread ", RoadDen.bread(v.session))
+			print("ROW   day ", d + 1, " ", r["ev"], " bread ", RoadDen.staple_price(v.session))
 	await D.finish()
 	quit(0)

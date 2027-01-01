@@ -1,6 +1,9 @@
 {
   "doc": "Cloud W: carts and the den by the home town (docs/cloud/w/CARTS_AND_DENS.md, game/world/roadlife/road_den.gd). Each word is said only when the history says so. {den} the den's name, {beasts} what lives there, {who} the carter, {from}/{to}/{home} towns, {days} so many days in words, {ago} how long ago.",
   "schema": "realm-road-den/1",
+  "prop": "cart_raided",
+  "skin": "forge_iron",
+  "staple": "grain",
   "rules": {"fresh_days": 14, "quiet_days": 6, "tell_days": 40, "wreck_days": 60, "from_town_m": 70, "from_den_m": 30, "reach_m": 3.6},
   "words": {
     "ago_0": "today",
@@ -28,6 +31,6 @@
     "others": "Men of {home} have emptied {den}. You need not go.",
     "after": "\"{days}, and not a cart stopped,\" says {who}. \"That was you, up at {den}. We'd have gone round by the hills.\"",
     "after_more": "\"It wasn't only the one den,\" says {who}. \"{Beasts} again, {ago}, from further out. There's fewer of them, I'll say that.\"",
-    "after_bread": " \"Bread's down, too. {now}. It was {was}.\""
+    "after_cheaper": " \"Bread's down, too. {now}. It was {was}.\""
   }
 }

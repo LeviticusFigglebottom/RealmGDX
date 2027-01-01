@@ -7,7 +7,7 @@ extends RefCounted
 ##            (ask, road_line), and a cart that was lost lies broken by the road nearest the den (the interact key). From either he
 ##            has the goal in his journal, and the den on his map.
 ##   ended    he empties the den (ValleyPlaces.clear_nest): the goal is done. The town's men were there first: one notice says so.
-##   after    some days on, and only when no cart has been stopped since, a carter tells him; the price of bread too, if it fell. Were
+##   after    some days on, and only when no cart has been stopped since, a carter tells him; the price of food too, if it fell. Were
 ##            more stopped, he is told that there is another den, further out.
 ##
 ## Per player slot; saved in the road's memory (RoadLifeLog, optional key "den", docs/SAVES.md).
@@ -221,16 +221,16 @@ static func _after(lv: Node, who: String) -> String:
 			return _after(lv, who)
 	r["state"] = "said"
 	var out := word("after", args(lv, who).merged({"days": WildPlaces.cap(VoiceWords.count(n, "day"))}))
-	var now := bread(s)
-	if now > 0 and now < int(r.get("bread", 0)):
-		out += word("after_bread", {"now": VoiceWords.money(now), "was": VoiceWords.money(int(r["bread"]))})
+	var now := staple_price(s)
+	if now > 0 and now < int(r.get("staple", 0)):
+		out += word("after_cheaper", {"now": VoiceWords.money(now), "was": VoiceWords.money(int(r["staple"]))})
 	return out
 
 
-## What grain is asked for at home today, in coppers.
-static func bread(s: ValleySession) -> int:
+## What the staple food is asked for at home today, in coppers.
+static func staple_price(s: ValleySession) -> int:
 	for g: Dictionary in s.price_board(ValleyPlaces.home_sid(s)).get("goods", []):
-		if String(g.get("theme_id", "")) == "grain":
+		if String(g.get("theme_id", "")) == String(doc()["staple"]):
 			return int(g.get("shop_buy_cp", 0))
 	return 0
 
@@ -265,7 +265,7 @@ static func _ended(lv: Node, s: ValleySession, slot: int, r: Dictionary, id: Str
 	var a := args(lv)
 	var his := int(r.get("his", -1)) >= int(r["ev"]["tick"])
 	r["end"] = _tick(s)
-	r["bread"] = bread(s)
+	r["staple"] = staple_price(s)
 	r["state"] = "done" if his else "said"
 	if int(r.get("plea", 0)) == 1:
 		return
@@ -313,10 +313,10 @@ func _stand_wreck(lv: Node, s: ValleySession, r: Dictionary, id: String) -> void
 	if gp.world.ground_moved_since(pos.x, pos.z):
 		pos.y = gp.world.terrain_y_at(pos.x, pos.z)
 	var b := Basis(Vector3.UP, float(w["yaw_mrad"]) / 1000.0)
-	_wreck = {"key": key, "pos": pos, "use": pos + b * ValleyGroundedProps.use_local("cart_raided"), "node": null,
-		"body": gp._make_body("DenCartBody", "cart_raided", Transform3D(b, pos))}
+	_wreck = {"key": key, "pos": pos, "use": pos + b * ValleyGroundedProps.use_local(String(doc()["prop"])), "node": null,
+		"body": gp._make_body("DenCartBody", String(doc()["prop"]), Transform3D(b, pos))}
 	if gp.visuals:
-		_wreck["node"] = gp._make_node("DenCart", "cart_raided", Transform3D(b, pos))
+		_wreck["node"] = gp._make_node("DenCart", String(doc()["prop"]), Transform3D(b, pos))
 
 
 static func wreck_spot(lv: Node, den: Vector3) -> Dictionary:
@@ -396,7 +396,7 @@ static func card_spec(lv: Node) -> Dictionary:
 	var rows: Array = [{"id": "leave", "text": word("wreck_leave"), "hint": "", "enabled": true}]
 	if live:
 		rows.push_front({"id": "follow", "text": word("wreck_follow"), "hint": word("wreck_follow_hint", a), "enabled": true})
-	return {"title": word("wreck_title"), "subtitle": "", "body": word("wreck_body" if live else "wreck_body_after", a), "choices": rows, "show_hints": true, "realm_material": "forge_iron"}
+	return {"title": word("wreck_title"), "subtitle": "", "body": word("wreck_body" if live else "wreck_body_after", a), "choices": rows, "show_hints": true, "realm_material": String(doc()["skin"])}
 
 
 func _on_choice(id: String) -> void:
