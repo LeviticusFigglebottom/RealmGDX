@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 11:02 UTC (running: 0101_095244_slopes-rim31-p4_gt10 test_falls_rim, 0101_095244_slopes-rim31-p4_gt10 test_falls_footing; 8 suites waiting)
+Heartbeat: 2027-01-01 11:16 UTC (running: 0101_093517_people-p5-c_gt10 test_sk_teachers_live, 0101_094651_sk-after-b_gt10 test_land_inn; 4 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
