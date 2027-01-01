@@ -679,6 +679,7 @@
     ]
    },
    "known": "a cheese older than its mayor",
+   "ours": "a cheese older than our mayor",
    "host": [
     "cookshop",
     "general_shop",

@@ -1226,7 +1226,8 @@ static func is_asking(valley: Node) -> bool:
 func _behind_talk() -> void:
 	if not is_asking(host):
 		return
-	var talk := ValleyTalk.of(host).is_open()
+	var out_there := host.get_node_or_null(SettlementTalk.NODE_NAME) as SettlementTalk      # (the villages' people too, not only the town's)
+	var talk := ValleyTalk.of(host).is_open() or (out_there != null and out_there.is_open())
 	var layer := _choice.get_parent() as CanvasLayer
 	if layer.visible == talk:
 		layer.visible = not talk

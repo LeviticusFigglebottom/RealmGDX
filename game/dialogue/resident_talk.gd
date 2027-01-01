@@ -52,6 +52,7 @@ var _stood_in := 0.0
 var shot: Dictionary = {}
 var shot_why := ""                               # why the lens took its place last: speaker, face, he, stood (somebody before it), turned
 var _in_way := false
+var _away_from := 360.0                         # the least it has been since they began to come round
 var _shot_key := ""
 ## Whoever speaks first (TalkScenes): what they have called to him, and whether he has answered.
 var first := TalkFirst.new()
@@ -456,6 +457,7 @@ func _tick_lens() -> void:
 		var skip: Array[RID] = sp.get("skip", [] as Array[RID])
 		if me is CollisionObject3D:
 			skip.append((me as CollisionObject3D).get_rid())
+		_away_from = 360.0
 		_stood_in = 0.0
 		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
 		lens.meet_sun(_sun(), face, shot.at, skip)
@@ -463,7 +465,11 @@ func _tick_lens() -> void:
 		lens.enter(_own_camera(), me)
 	var who := _speaker_rig(talking)
 	_in_way = TalkLens.in_the_way(shot.at, face, sp.others)
-	_stood_in = _stood_in + get_process_delta_time() if _in_way or _looks_away(who, face) else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	var away := _away_deg(who, face)
+	if away < _away_from - 3.0 or away <= AWAY_DEG:          # they are still coming round to the lens: it waits for them
+		_away_from = away
+		_stood_in = _stood_in if _in_way else 0.0
+	_stood_in = _stood_in + get_process_delta_time() if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
 	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side
@@ -472,9 +478,9 @@ func _tick_lens() -> void:
 	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
 
 
-## Whether the drawn face is turned farther from the lens than a portrait bears: another matter has hold of their body.
-func _looks_away(rig: VoxelRig, face: Vector3) -> bool:
-	return rig != null and absf(rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(shot.at.x - face.x, shot.at.z - face.z)))) > AWAY_DEG
+## How far (degrees) the drawn face is turned from the lens: past AWAY_DEG it is no portrait, another matter has hold of their body.
+func _away_deg(rig: VoxelRig, face: Vector3) -> float:
+	return absf(rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(shot.at.x - face.x, shot.at.z - face.z)))) if rig != null else 0.0
 
 
 ## The heads of those with a body of their own near `face` (a companion, a wayfarer): the places' own crowds are in _speaker()'s list.
