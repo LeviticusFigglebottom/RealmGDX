@@ -3,7 +3,7 @@ extends SceneTree
 ## ground behind it. GPU:
 ##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [size=medium] [forms=beach,cliff,marsh,fjord]
 ##       [views=near,hill,town] [hour=12] [quit_s=280]
-## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. "town": from the shore toward the nearest place, if one lies within 260 m.
+## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. `kinds=`: places of these kinds as well. "town": from the shore toward the nearest place, if one lies within 260 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 
@@ -48,7 +48,11 @@ func _run() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	lv.player_actor.visible = false
-	for s: Dictionary in shots(rg.design, String(args.get("forms", "beach,cliff,marsh,fjord")).split(","), String(args.get("views", "near,hill,town")).split(",")):
+	var all := shots(rg.design, String(args.get("forms", "beach,cliff,marsh,fjord")).split(","), String(args.get("views", "near,hill,town")).split(","))
+	if args.has("kinds"):
+		all.append_array(_places(lv, rg.design, String(args["kinds"]).split(",")))
+	print("SH %d shots: %s" % [all.size(), all.map(func(q: Dictionary) -> String: return q["name"])])
+	for s: Dictionary in all:
 		var at: Vector2 = s["at"]
 		var to: Vector2 = s["look"]
 		w.teleport_player(lv.player_actor, Vector3(at.x, w.ground_y_at(at.x, at.y) + 0.3, at.y))
@@ -149,6 +153,29 @@ static func shots(d: RegionDesign, forms: PackedStringArray, views: PackedString
 				if c2.distance_to(s) < 260.0:
 					list.append({"name": form + "_town", "at": s - out_dir * 12.0, "look": c2, "h": 1.8, "y": d.sample_height(c2.x, c2.y) + 4.0})
 					break
+	return list
+
+
+## The first two places of each kind (`kinds=`, as the country's tour names them), from two sides, and looking down into the yard.
+static func _places(lv: LivingValley, d: RegionDesign, kinds: PackedStringArray) -> Array:
+	var list: Array = []
+	var vp: ValleyPlaces = ValleyLife.of(lv).provider("places") as ValleyPlaces
+	if vp == null:
+		return list
+	vp.ensure_plan(lv)
+	var met := {}
+	var has := {}
+	for r: Dictionary in vp.plan_list:
+		var kind := String(r["poi"]).replace(":", "_")
+		has[kind] = true
+		if not kinds.has(kind) or int(met.get(kind, 0)) >= 2:
+			continue
+		met[kind] = int(met.get(kind, 0)) + 1
+		var p := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+		for k in 3:
+			var at := p + Vector2.from_angle(0.6 + 2.2 * k) * [11.0, 16.0, 9.0][k]
+			list.append({"name": "%s_%d_%d" % [kind, met[kind], k], "at": at, "look": p, "h": [1.8, 1.8, 4.5][k], "y": d.design_height(p.x, p.y) + 0.8})
+	print("SH places met %s; the country has %s" % [met, has.keys()])
 	return list
 
 
