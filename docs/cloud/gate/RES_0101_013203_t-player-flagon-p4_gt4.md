@@ -1,6 +1,6 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 07:51 UTC, 1 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (FINAL)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 6 pass, 4 not green; SCRIPT ERROR 0
+- 6 pass, 5 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_inn_town, test_n_own_bar. test_inn_purse runs for 0101_022203_t-player2-key-p4.
 
@@ -39,6 +39,7 @@ On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
 | test_martas_room (as before) | - | PASS | 332 | 5.9 | 0 | - | 7250ded8 |
 | test_inn_town | - | RED (exit 1) | 310 | 5.0 | 0 | - | f20781d5 |
 | test_inn_town (as before) | - | PASS | 249 | 5.9 | 0 | - | f20781d5 |
+| test_n_own_bar | - | RED (exit 1) | 224 | 5.0 | 0 | - | f20781d5 |
 
 test_flagon_door, the failing lines:
 ```
@@ -65,4 +66,10 @@ test_inn_town, the failing lines:
 CHECK FAIL IT1 he is in the Flagon valley
 ```
 
-To come: test_n_own_bar
+test_n_own_bar, the failing lines:
+```
+FAIL OB2 E at the bar opens the Flagon's card, with a row for the rest of the house (first evening) -- [[], "dialogue,talk"]
+FAIL OB2 the row leads to the Flagon's own page, and Marta keeps it (first evening) --  | 
+FAIL OB2 no second bed is let there and the house is not for sale (first evening) -- []
+THE HOUSE'S OWN BAR: 10/13 passed
+```
