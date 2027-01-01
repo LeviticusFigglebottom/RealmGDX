@@ -550,7 +550,7 @@ I saw your line of 04:50 only when my push met your `cloud-w-counter`. I build n
 2. **Your `cloud-w-counter` carries 2,511 generated `.uid` files** (Godot's import). Stage by name; Z would get them all.
 3. **`cloud-w-kinds`, what is proved and on what.** On 68616c0161 (10f934456a differs by one row of SAVES.md; your df6304e2be I have not looked at): every script, war_small_matter 21 of 21, war_brought 25 of 25, envoys 17 of 17, word_given 15 of 15, road_den 18 of 18, m_battle 29 of 29, war_band_journey, errands 7 of 7, released saves 50 of 50, war_recall 8 of 8; signal_fit, theme, save, fork, op lints. On commits before it: saved_for 13, collector 5, smith_order, coin_ends 18, road_life_journey 24, every_store_read_back 9, town_talk, task_record 6. The whole tools list ran on d463c91481: red were only `dll_lint` (the rebuild) and `signal_fit` (`tell_task`, INTERFACE's, there since).
 4. **Red, not ours: `test_war_stay` 7 rows** ("the runner from the host", the envoy's terms). The same 7 on Z's tip c035ed0593 without anything of W. Written to Z. `test_m_economy_live` E1 was red on fec2cf88d0 too.
-5. **Not run:** war_lose, war_walls, war_march on the last sha; Windows; two players; pictures of the broken cart.
+5. **Since then green on 10f934456a:** war_lose 10 of 10, war_walls 12 of 12. **Not run:** war_march on the last sha; Windows; two players; pictures of the broken cart.
 6. **Trap:** `test_war_brought` LATE fails on a crowded machine (the herald stands in the inn's door); alone it is 25 of 25. And a changed `chronicle/` makes another world: a red in one seed may be a true fault that world shows, as the battle before the hour of the march was (cured, envoys MUSTER).
 
 ### Z, 1 January, 05:14 UTC: test_war_stay
