@@ -241,9 +241,19 @@ func _run() -> void:
 	var cells0 := mk.revealed_cells(slot)
 	var dark0 := _dark_road(v, mk, slot)          # before he buys some road lies dark on his map: the same count is the planted fault
 	var trader := "marta_quillfeather"
-	await _walk_to_person(v, trader)
-	await LJ.press(self, v, &"interact")
-	await _frames(3)
+	for _i in 8:                             # by now it is later in the day, and somebody else may stand nearer: then he takes leave and turns to her again
+		await _walk_to_person(v, trader)
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+		if talk.is_open() and talk.talking_key == trader:
+			break
+		print("    E met %s" % (talk.talking_key if talk.is_open() else "nobody"))
+		if talk.is_open():
+			await _talk_button(talk, "farewell")
+			await _frames(6)
+			if talk.is_open():
+				talk.close()
+		await _frames(90)
 	await _past_her_slate(v)
 	var ends: Array = []
 	for k in 3:                              # (a graver word of the day's may stand before it)
