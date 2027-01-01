@@ -147,6 +147,12 @@ func _test_viewmodel_shader() -> void:
 	_check("PROJECTION_MATRIX" in code and "POSITION = clip_pos;" in code, "shader.clip_depth_override")
 	_check("depth_scale" in code and "viewmodel_fov" in code, "shader.depth_and_fov_uniforms")
 	_check("METALLIC" in code and "ROUGHNESS" in code and "ALBEDO" in code, "shader.pbr_outputs")
+	# the same light as on the body, number for number: with its own the hand stood burnt white at noon
+	var body := (load("res://rig/rig_voxel.gdshader") as Shader).code
+	_check(code.count("rig_light.gdshaderinc") == 1 and body.count("rig_light.gdshaderinc") == 1 and not "void light()" in code and not "void light()" in body, "shader.takes_light_as_the_body")
+	for k: String in ["leather_spec", "metal_rough", "metal_spec", "metal_mirror", "metal_polish", "bounce"]:
+		var line := "uniform float %s = " % k
+		_check(line in code and code.get_slice(line, 1).get_slice(";", 0) == body.get_slice(line, 1).get_slice(";", 0), "shader.same_" + k)
 
 	var sm := ShaderMaterial.new()
 	sm.shader = sh
@@ -233,6 +239,11 @@ func _test_zero_subviewport_viewmodel() -> void:
 			if not (mat is ShaderMaterial and (mat as ShaderMaterial).shader == vm_shader):
 				all_shader_ok = false
 	_check(all_shader_ok, "vm.all_voxel_surfaces_use_viewmodel_depth_shader")
+	# ... and knows of every face what it is made of, whatever plain material the actor brings
+	var plain := ViewModel.new(null, {}, StandardMaterial3D.new(), StandardMaterial3D.new())
+	plain._ensure_vm_materials()
+	_check(bool(plain._vm_mat.get_shader_parameter(&"use_voxel_surface_pbr")), "vm.faces_keep_their_materials")
+	plain.free()
 	_check(all_layer_ok, "vm.all_meshes_on_main_render_layer")
 	_check(all_no_shadow, "vm.all_meshes_cast_no_shadows")
 

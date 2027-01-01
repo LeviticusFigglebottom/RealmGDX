@@ -173,7 +173,9 @@ static func create_viewmodel_material(
 
 func _ensure_vm_materials() -> void:
 	if _vm_mat == null:
-		_vm_mat = create_viewmodel_material(_mat if _mat is StandardMaterial3D else null, false, depth_scale, VM_FOV)
+		# The figure's meshes say of every face what it is made of. (The actor's old plain material, copied here, threw that away: skin,
+		# wood and steel all had its one sheen, and a hand in the noon sun stood burnt white.)
+		_vm_mat = create_viewmodel_material(null, false, depth_scale, VM_FOV)
 	if _vm_glow_mat == null:
 		_vm_glow_mat = create_viewmodel_material(_glow if _glow is StandardMaterial3D else null, true, depth_scale, VM_FOV)
 
