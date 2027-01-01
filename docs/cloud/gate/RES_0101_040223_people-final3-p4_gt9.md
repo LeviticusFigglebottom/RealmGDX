@@ -1,6 +1,6 @@
-# Result 0101_040223_people-final3-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_040223_people-final3-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p4-join @ bcfec17e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 04:07 UTC: test_trade_and_talk_small, test_talk_after_a_farewell, test_first_evening_hall, test_talk_scenes, test_followups, test_fallen_ruler_told.** What is not named here is free.
 
@@ -9,5 +9,6 @@
 | test_trade_and_talk_small | bcfec17e | pass | 183 | 4.8 | 0 |
 | test_talk_after_a_farewell | bcfec17e | pass | 48 | 3.6 | 0 |
 | test_first_evening_hall | bcfec17e | pass | 333 | 5.6 | 0 |
+| test_talk_scenes | bcfec17e | pass | 173 | 6.5 | 0 |
 | test_followups [--fixed-fps 60] | bcfec17e | pass | 66 | 5.7 | 0 |
 
