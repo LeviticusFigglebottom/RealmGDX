@@ -245,7 +245,7 @@ func _past_posts(e: Dictionary) -> void:
 			if free and thin.all(func(q: Vector3) -> bool: return q.distance_to(hit) > 0.6):
 				thin.append(hit)
 	print("POSTS: %d thin things: %s" % [thin.size(), thin.map(func(q: Vector3) -> String: return str((q - at).snappedf(0.1)))])
-	for post in thin.slice(0, 4):
+	for post: Vector3 in thin.slice(0, 4):
 		for cross_: float in [0.0, PI * 0.5]:
 			var best: Array = []
 			for i in 8:                       # the longest free line by it
@@ -260,7 +260,7 @@ func _past_posts(e: Dictionary) -> void:
 					best = [line, d]
 			var way: PackedVector3Array = best[0]
 			if way.size() < 6:
-				print("POST at %s: no way by it" % (post - at).snappedf(0.1))
+				print("POST at %s: no way by it" % str((post - at).snappedf(0.1)))
 				continue
 			_pc.actor.global_position = way[0] + Vector3.UP * 0.05
 			_pc.cam_yaw = atan2((best[1] as Vector3).x, (best[1] as Vector3).z) + PI + cross_
@@ -284,7 +284,7 @@ func _past_posts(e: Dictionary) -> void:
 							swings += 1
 				way.reverse()
 			_pc.actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
-			print("  [FAIL] POST at %s looking %s :: %d steps there and back, the lens goes round him at most %.1f degrees in a tick, %d changes of shoulder" % [(post - at).snappedf(0.1), "ahead" if cross_ == 0.0 else "across", way.size(), rad_to_deg(most), swings])
+			print("  [FAIL] POST at %s looking %s :: %d steps there and back, the lens goes round him at most %.1f degrees in a tick, %d changes of shoulder" % [str((post - at).snappedf(0.1)), "ahead" if cross_ == 0.0 else "across", way.size(), rad_to_deg(most), swings])
 
 
 ## Tight places of the Flagon where somebody stops (the hall's own metres, +z to its door): between the settle and the back window by the
