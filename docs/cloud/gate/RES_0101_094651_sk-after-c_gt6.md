@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (FINAL, complete, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 10 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **19 pass, 10 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -43,6 +43,18 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 | 64174805 (the join) | **89.2 s, and 94.5 s for the next 600** | has not set out after 1200 frames and 184 s |
 
 A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looked for now.
+
+**13:56 UTC, WHERE THE TIME GOES, by Godot's own script profiler (44 frames in the slow hall, 19.9 of some 21 s of script): one path, `TalkFirst.tick`.**
+```
+ResidentTalk._process > TalkFirst.tick > TalkScenes.first_keys      363 ms each time it is asked
+  > first_words > _said > _filled / _holds > _fact
+    > ValleyOwnLife.talk_fact > said > OwnLifeFacts.rows            78 ms each, four times a look
+      > TownReasons.rows                                            75 ms each: reads the Chronicle's events back and writes the town's reasons anew
+```
+`TalkFirst` looks round every few tenths of a second for who would speak first. Since X's own life somebody always would, until he has been heard, and to know his first sentence (`first_words`) the whole of what presses in the town is worked out anew, four times for one look, and thrown away. It begins when he has stood quiet for a moment (`QUIET_S`), which is why the first 30 to 45 frames are quick. On the base no scene of that kind exists, so `first_keys` costs nothing there.
+**What a player has of it:** whoever takes over such a life and stands still before he has heard the one who comes to him gets a hitch of a third of a second, several times a second. Measured headless on this machine; the events of an older world are more, so there it is dearer.
+**Cure, for X (or PEOPLE):** keep `OwnLifeFacts.rows` for the minute of the Chronicle it was asked in (slot, group, town, tick), or ask in `first_keys` only whether the scene is due and not for its words. The first is put into my copy and runs next, the siege suite with it.
+(Looked at and innocent: the barrow's traps, the walkers of `realm_arrivals_view.gd`, every node by itself.)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
