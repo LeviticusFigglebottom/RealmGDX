@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 14 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 suites green, 0 red at the first run, 14 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **15 suites green, 0 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip has had few suites. These are the suites of its section 2, step 3, on the tip as it stands, without the arrows, then those last run before DB, the sword and PERF came in. db_after_reach, practice_arms and first_evening_keys are Z's own on this tip and are not run again.
 **Taken by GT10, 15:57 UTC: test_every_script_loads, test_reach_evening, test_talk_menu, test_leaving_early, test_first_page, test_launcher, test_item_loop, test_worn_tools, test_arms_worn, test_hand_grip, test_spear_stands, test_viewmodel_coverage, test_weapon_fit, test_yard_lessons_near, test_prop_solids.** What is not named here is free.
@@ -20,6 +20,7 @@ Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip h
 | test_spear_stands [--fixed-fps 60] | c8fdc7b2 | pass | 48 | 3.7 | 0 |
 | test_viewmodel_coverage | c8fdc7b2 | pass | 56 | 3.7 | 0 |
 | test_weapon_fit [--fixed-fps 60] | c8fdc7b2 | pass | 62 | 3.8 | 0 |
+| test_yard_lessons_near [--fixed-fps 60] | c8fdc7b2 | pass | 319 | 5.0 | 0 |
 | test_prop_solids | c8fdc7b2 | pass | 50 | 3.7 | 0 |
 | test_orientation_line | c8fdc7b2 | pass | 54 | 3.4 | 0 |
 
