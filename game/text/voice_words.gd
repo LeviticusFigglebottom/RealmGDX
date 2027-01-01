@@ -70,6 +70,12 @@ static func count(n: int, one: String, many: String = "") -> String:
 	return "%d %s" % [n, one if absi(n) == 1 else (many if many != "" else one + "s")]
 
 
+## A small number as it is said in a sentence ("one other can see you"); from thirteen on in figures.
+static func number(n: int) -> String:
+	const WORDS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+	return WORDS[n] if n >= 0 and n < WORDS.size() else str(n)
+
+
 static var _fill_rx: RegEx = null
 
 

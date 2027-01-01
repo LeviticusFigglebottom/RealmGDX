@@ -70,10 +70,11 @@ static func foes_reading(rows: Array) -> Dictionary:
 	return {"level": lv, "pm": mini(best_pm, 1000), "line": Words.w(key, {"who": String(best.name)})}
 
 
-## "Maelis", "Maelis and 2 more".
+## "Maelis", "Maelis and one other", "Maelis and two others".
 static func names(store: Object, ids: Array) -> String:
 	var first := String(store.call(&"first_name", int(ids[0])))
-	return first if ids.size() == 1 else Words.w("hud.aware.and_more", {"who": first, "n": ids.size() - 1})
+	var more := ids.size() - 1
+	return first if more == 0 else Words.w("hud.aware.and_one" if more == 1 else "hud.aware.and_more", {"who": first, "n": VoiceWords.number(more)})
 
 
 static func _face(line: String, named: bool) -> String:

@@ -245,6 +245,9 @@ func _go() -> void:
 	var silent := eye.read().is_empty()
 	(asks.get(&"_spec") as Dictionary).erase("tells_who_sees")
 	h.ok(silent and not eye.read().is_empty(), "SW19 the eye leaves it to the card (planted: a card that does not say so, and the eye says it again)")
+	var crowd := v.deeds_presenter.observers().map(func(o: Dictionary) -> int: return int(o["id"])).filter(func(i: int) -> bool: return i > 0)
+	h.ok(crowd.size() >= 3 and Awareness.names(v.session.deeds.store, crowd.slice(0, 2)).ends_with(" and one other") and Awareness.names(v.session.deeds.store, crowd.slice(0, 3)).ends_with(" and two others"),
+		"SW19 others are counted in words: \"%s\"" % (Awareness.names(v.session.deeds.store, crowd.slice(0, 2)) if crowd.size() >= 2 else "too few stand there"))
 	(asks.call(&"choice_button", "let_be") as Button).pressed.emit()
 	await h.settle(5)
 	n = v.valley_gear._exchange
