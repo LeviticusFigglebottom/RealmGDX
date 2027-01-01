@@ -9,6 +9,7 @@
   "arrest:": {"class": "answer"},
 
   "scene:keep:": {"class": "matter", "order": 0, "kid": true},
+  "scene:keep:aldric_bout": {"class": "service", "order": 1},
   "hook:turn_in": {"class": "matter", "order": 1, "kid": true},
   "word:dark": {"class": "matter", "order": 2, "kid": true},
   "keepsake:": {"class": "matter", "order": 2, "kid": true},
