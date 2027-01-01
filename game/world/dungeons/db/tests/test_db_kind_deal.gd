@@ -35,7 +35,7 @@ static func plan_of(world: int, country: int) -> Dictionary:
 
 
 static func heads(plan: Dictionary) -> Dictionary:
-	return SiteMouths.heads(plan, DungeonRoster.plan(plan.sites, int(plan.seed), {}, DungeonRoster.load_kinds()))
+	return SiteMouths.heads(plan, DungeonRoster.plan(plan.sites, int(plan.seed), DungeonRoster.resolve_knobs({}), DungeonRoster.load_kinds()))
 
 
 static func counted(r: Dictionary) -> Dictionary:

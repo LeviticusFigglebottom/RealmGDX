@@ -12,7 +12,7 @@ extends SceneTree
 ##   PH8 what one cannot see of how a thing stands has a word; the things nobody has tried yet are named, and a tried one no more
 ##   PH7 a locked door without its key says which way the key lies, as the stairs go (planted: the words that always said
 ##       "below"), and once it stands open no lock is offered any more
-## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
+## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_FROM=<n> leaves out the first n of them; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
 var _passed := 0
@@ -485,8 +485,12 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 	cfg["_settings_doc"] = DelveBotRun.settings_doc()
 	var only := OS.get_environment("REALM_PZ_ONLY")
 	var save := SiteDungeonSave.of(vs)
+	var left_out := OS.get_environment("REALM_PZ_FROM").to_int()
 	for name: String in plans:
 		if only != "" and not name.contains(only):
+			continue
+		left_out -= 1
+		if left_out >= 0:
 			continue
 		var p: Dictionary = (plans[name] as Dictionary).duplicate(true)
 		p.site_id = "php_" + name

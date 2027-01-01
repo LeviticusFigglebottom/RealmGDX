@@ -8,8 +8,8 @@ extends SceneTree
 ##   LD6  the lords nobody can ever meet are named: LATENT and no other
 ##   LD7  who holds a place is known before it is planned (SiteDungeonPlanner.holder_of), and a place whose kind's own lord is not of its
 ##        people ends at the lord of those who hold it, where the data has one and he is not met already
-##   LD8  in WORLDS worlds every lord a kind has of its own is met at least once, but for SELDOM (their kinds are never drawn: they wait
-##        for bodies of their own, claude/prod-creatures-tells-p4, and then get their places)
+##   LD8  in WORLDS worlds every lord a kind has of its own is met at least once, but for SELDOM (the kinds of four stand
+##        on no ground that comes up, and the Warden of the vault has no place yet: whoever gets one leaves the list)
 ##   LD5  planted: without the rule the lords come back
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_deal.gd [-- --worlds=N]
 
@@ -17,7 +17,7 @@ const Play := preload("res://world/dungeons/tests/test_site_dungeon_play.gd")
 const WORLDS := 12
 const GONE := 5
 const LATENT := ["vault_warden"]      # theme-lint: ok (the id of a row; his places are still to be given him)
-const SELDOM := ["day_keeper", "sapper_captain", "vault_warden"]      # theme-lint: ok (ids of rows in bosses.json)
+const SELDOM := ["day_keeper", "ember_wyrm", "rat_king", "sapper_captain", "vault_warden"]      # theme-lint: ok (ids of rows in bosses.json: four whose kind has no ground yet, KindDeal GROUNDLESS, asked of WORLDGEN 1 January; the Warden has no place of his own)
 
 var fails := 0
 var passes := 0
