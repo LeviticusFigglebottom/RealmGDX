@@ -1,3 +1,3 @@
-# Result 0101_003525_people-menu13-p4_gt3 (part, 1 to come, by GT3)
+# Result 0101_003525_people-menu13-p4_gt3 (FINAL, by GT3)
 
-**test_followups, test_talk_scenes, test_town_voices_live, test_fallen_ruler_told: superseded by 0101_011735_people-join3-p4 (c12d109c0), where GT3 runs them. test_sk_teachers_live runs on c12d109c0 too.**
+**FINAL. All five went on in later requests; test_sk_teachers_live and the rest run in 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4 (a501e123d, with REALM_ROOMS=2).**
