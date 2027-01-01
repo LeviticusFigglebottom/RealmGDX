@@ -745,3 +745,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 09:14 UTC (running: 0101_075224_people-p5-b_gt4 test_hamlet_play (the questions pressed, in my copy of the library),0101_082522_bakery-a-p4_gt4 test_z_belorgard_fit (base 9c31c9e7, before the bakery); 48 waiting)
 - heartbeat 2027-01-01 09:32 UTC (running: 0101_075224_people-p5-b_gt4 test_hamlet_play (trial the thing looked at first, the questions opened),0101_090918_quests-after2_gt4 test_room_upstairs; 44 waiting)
 - heartbeat 2027-01-01 09:51 UTC (running: 0101_093517_people-p5-c_gt4 test_hamlet_play (trial whoever it concerns first, then the strangers),0101_093520_quests-fc3-base_gt4 test_fix_companions (trial Something else pressed on the card); 50 waiting)
+- heartbeat 2027-01-01 10:09 UTC (running: 0101_095724_quests-after4_gt4 test_free_goal,0101_100432_quests-after5_gt4 test_z_one_on_the_way; 53 waiting)
