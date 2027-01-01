@@ -433,11 +433,10 @@ func _journey_serve() -> void:
 	var rid := await _war_boot("serve", "SERVE", _war_seed())
 	if rid == 0:
 		return
-	var roll_by := int(_st().roll) + 6
-	_ok("TASK", "the journal says what is asked of him, for whom, why, by when and what if he does not come", _asks("roll") and int(_task()["due"]) == roll_by, str(_task()))
+	_ok("TASK", "the journal says what is asked of him, for whom, why, by when and what if he does not come", _asks("roll" if (_st().call as Dictionary).is_empty() else "fall"), str(_task()))
 	ValleyService.planted_no_day = true
 	_sv()._to_tasks(v.local_slot)
-	_ok("TASK", "PLANTED, no day: the row above is red", not _asks("roll"))
+	_ok("TASK", "PLANTED, no day: the row above is red", not _asks(""))
 	ValleyService.planted_no_day = false
 	_sv()._to_tasks(v.local_slot)
 	var before := _st().duplicate(true)
@@ -708,6 +707,7 @@ func _journey_walk() -> void:
 	if not _ok("WALK", "New Journey, \"The Open World\", boots the valley", await _boot("walk", "sandbox", WW.town_where("", "sandbox", WW.long_quiet))):
 		return
 	var rid := await _enlist("WALK", 7)
+	_ok("TASK", "no drum beats: the roll is asked for, with the last day to answer it", _asks("roll") and int(_task()["due"]) == int(_st().roll) + 6, str(_task()))
 	await _wait(func() -> bool: return _day() - int(_st().start) >= 2, 60)
 	var regard0 := _regard(rid)
 	await _to_post()
