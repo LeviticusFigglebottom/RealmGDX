@@ -1,4 +1,4 @@
-# Result 0101_114611_weapons-tf2b-p8_gt8 (part, 1 to come, 12:01 UTC, by GT8)
+# Result 0101_114611_weapons-tf2b-p8_gt8 (FINAL, 12:01 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0646@3f0d66a2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_room_lens_places | **FAIL** | 1 | 1 | 1 | 0 |
 | test_tall_foe_in_hall | **FAIL** | 2 | 47 | 0 | 0 |
 | test_tight_camera | PASS | 0 | 107 | 0 | 0 |
+| test_wall_camera | PASS | 0 | 62 | 0 | 0 |
 
 **test_big_foe_camera** (rc=0, 71 s)
 ```
@@ -445,6 +446,10 @@ TALL FOE IN HALL: 7 checks, 2 failed
 ```
 
 **test_tight_camera** (rc=0, 107 s)
+```
+```
+
+**test_wall_camera** (rc=0, 62 s)
 ```
 ```
 
