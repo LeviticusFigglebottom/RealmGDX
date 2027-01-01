@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (FINAL, 02:12 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 1 to come, 02:12 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
