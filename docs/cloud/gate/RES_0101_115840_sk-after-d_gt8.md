@@ -1,4 +1,4 @@
-# Result 0101_115840_sk-after-d_gt8 (FINAL, 12:12 UTC, by GT8)
+# Result 0101_115840_sk-after-d_gt8 (FINAL, 12:13 UTC, by GT8)
 - branch: claude/cloud-sk-after@c3bf45a3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -53,4 +53,6 @@ SUMMARY 21/21
 ```
 
 **Taken by GT8, 12:01 UTC: test_place_word, test_place_moments, test_story_engine, test_any_sword, test_player_words, test_every_aim_has_a_place.** What is not named here is free.
+
+**GT8's six on c3bf45a3: five green (place_word, place_moments, story_engine, any_sword, every_aim_has_a_place); test_player_words 10 of 11, PW11 red by an old number in the test.** Since 6c63377010 ("Ser Aldric in his yard until evening") his hours on the yard read "from Morning into Dusk, 08:00 to 17:30"; the row still wants "08:00 to 13:00" (test_player_words.gd:142). The words of the aim ("ask Ser Aldric in the morning") are right and he is in the yard all morning. Cure: "08:00 to 17:30" in the row. It will be red on every sha that holds that commit.
 
