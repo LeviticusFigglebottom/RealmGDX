@@ -289,7 +289,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _weather_row(out)                       # cloud WE: a plain question about the weather
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	if host is LivingValley and not AwayTown.is_away(host):      # cloud PR: somebody of a risen town is called before the bench
-		out = TownTrial.talk(host, out, _resident_key(npc), String(out.get("speaker", "")), int(_session().active_settlement_id), Vector2.ZERO, opening and not OneVoice.spoken(out))
+		out = TownTrial.talk(host, out, _resident_key(npc), String(out.get("speaker", "")), AwayTown.home_of(host), Vector2.ZERO, opening and not OneVoice.spoken(out))
 	out = ValleyStories.talk_decorate(self, out, npc, opening)  # cloud MQ: what the town says of a great line that has ended; "Anyone need a hand?" at the innkeeper
 	out = ValleyPleas.talk_decorate(self, out, npc, opening)  # cloud MQ: how a notice he left was ended by others (said once: the road, which is spoken of every day, waits)
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road

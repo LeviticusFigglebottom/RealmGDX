@@ -293,7 +293,7 @@ static func as_person(lv: Node, sid: int, id: int, name_: String, age: int, sex:
 ## What one calls them there: the first name, or the whole of it where somebody of the town's cast has the same first name.
 static func call_name(lv: Node, sid: int, full: String) -> String:
 	var one := full.get_slice(" ", 0)
-	return full if _cast(lv, sid).any(func(n: String) -> bool: return n.get_slice(" ", 0) == one) else one
+	return full if _cast(lv, sid).any(func(n: String) -> bool: return n != full and n.get_slice(" ", 0) == one) else one
 
 
 ## The names of the town's cast; [] where nobody has come near it yet.

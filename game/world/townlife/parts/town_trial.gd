@@ -256,8 +256,16 @@ static func talk(lv: Node, out: Dictionary, key: String, name_: String, sid: int
 		return out
 	var b := book(lv)
 	var npc := int(out.get("npc", 0))
-	var line := me._wit_line(lv, b, key) if opening else ""
-	if line == "" and opening and String(b.get("wit", "")) != key:
+	var own := me._own_case(lv, key)
+	var line := ""
+	if opening and not own.is_empty():                   # the one accused himself: once for each way it stands
+		var tag := "%dm%s" % [int(own["id"]), _met(lv, own)]
+		if not (b["told"] as Dictionary).has(tag):
+			(b["told"] as Dictionary)[tag] = TownLife.today(lv)
+			line = me.words(lv, own, spoken(String((doc()["met"] as Dictionary)[_met(lv, own)])))
+	elif opening:
+		line = me._wit_line(lv, b, key)
+	if line == "" and opening and own.is_empty() and String(b.get("wit", "")) != key:
 		line = me.word_of(lv, sid, at, npc, key, name_)
 	if line != "":
 		out["lines"] = (out.get("lines", []) as Array) + [{"who": npc, "text": line, "kind": "stories" if sid == _home(lv) else "place", "feel": "stern"}]      # (one strong thing at a time in his own town: OneVoice)
@@ -375,7 +383,8 @@ func _wit_line(lv: Node, b: Dictionary, key: String) -> String:
 	return words(lv, c, String((doc()["fear"] as Dictionary)[b["fear"]])) if int(b.get("tried", -1)) != TownLife.today(lv) else ""
 
 
-## One grown person of the town's own cast, by the case's number: nobody of the watch, no innkeeper, nobody of the accused's name, not who asked.
+## One grown person of the town's own cast, by the case's number: nobody of the watch, no innkeeper, nobody of the accused's name, not who asked, nobody
+## with a matter of their own.
 func _find_witness(lv: Node, c: Dictionary, b: Dictionary) -> void:
 	var sid := int(c["sid"])
 	var one := String(accused(lv, c)["name"]).get_slice(" ", 0)
@@ -391,7 +400,9 @@ func _find_witness(lv: Node, c: Dictionary, b: Dictionary) -> void:
 		for r: Dictionary in tw.cast.get("residents", []) if tw != null else []:
 			if String(r.get("age_band", "")) == "adult" and not r.has("watch") and not r.has("visitor") and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0:
 				can.append([String(r["id"]), String(r["name"])])
-	can = can.filter(func(x: Array) -> bool: return String(x[1]).split(" ", false).size() <= 2 and x[0] != String(b.get("asker_key", "")) and String(x[1]).get_slice(" ", 0) != one)
+	var hb := ValleyHamlets.book(lv)
+	var runs: Array = hb.runs(TownLife._slot(lv)).values() if hb != null else []      # whoever has a matter of their own to speak of (cloud MQ) has no room for this
+	can = can.filter(func(x: Array) -> bool: return not runs.any(func(run: Dictionary) -> bool: return HamletBook.role_of(run, x[0]) != "") and String(x[1]).split(" ", false).size() <= 2 and x[0] != String(b.get("asker_key", "")) and String(x[1]).get_slice(" ", 0) != one)
 	if can.is_empty():
 		return
 	can.sort()
@@ -520,7 +531,7 @@ func look(lv: Node) -> void:
 	_follow(lv)
 	var sc := SettlementTalk.crowd_of(lv)
 	for tw: SettlementCrowd.Town in sc.towns if sc != null else []:
-		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)) or String(tw.working.get("work", "")) == RiotCrew.RISEN:
+		if tw.day.is_empty() or tw.ctx.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)) or String(tw.working.get("work", "")) == RiotCrew.RISEN:
 			continue
 		var c := of_town(lv, int(tw.rec.get("settlement_id", 0)))
 		var on := open(c) and TownLife.today(lv) == int(c["bench"])
@@ -570,7 +581,44 @@ static func _court(tw: SettlementCrowd.Town, building_id: String) -> Dictionary:
 	return {"at": at, "face": o, "crowd": crowd}
 
 
-## Whoever stands accused, or stood: where they are about now, [{... as accused(), case, sid, met (whose words), pos, yaw}].
+## The one accused among the cast of `tw`: whoever is called becomes a person of the Chronicle, and the next time the country is laid (a load) they are
+## one of the town's people like any other, with a house and a day. {} until then.
+static func resident(tw: SettlementCrowd.Town, who: int) -> Dictionary:
+	for r: Dictionary in tw.cast.get("residents", []):
+		if who != 0 and int(r.get("person", 0)) == who:
+			return r
+	return {}
+
+
+## Whose words the one accused has now (`met` in the data).
+static func _met(lv: Node, c: Dictionary) -> String:
+	if open(c):
+		return "called"
+	return "broken" if String(book(lv).get("broke", "")) == str(int(c["id"])) else String(c["end"]) + mine(lv, c)
+
+
+## Only what is said of a card's words, for a talk, where nobody has to be told who speaks.
+static func spoken(text: String) -> String:
+	var parts := text.split("\"")
+	var out: Array = []
+	for i in range(1, parts.size(), 2):
+		out.append(parts[i].trim_suffix(",") + ("." if parts[i].ends_with(",") else ""))
+	return " ".join(out)
+
+
+## The case of the resident `key`, who is the one accused himself; {} for anybody else.
+func _own_case(lv: Node, key: String) -> Dictionary:
+	var sc := SettlementTalk.crowd_of(lv)
+	var a := sc.agent(key) if sc != null else null
+	if a == null or int(a.r.get("person", 0)) == 0:
+		return {}
+	for c: Dictionary in cases(lv):
+		if int(c["who"]) == int(a.r["person"]):
+			return c
+	return {}
+
+
+## Whoever stands accused, or stood, and has no house in the town yet: where they are about now, [{... as accused(), case, sid, met (whose words), pos, yaw}].
 func folk_now(lv: Node) -> Array:
 	var out: Array = []
 	var hr := TownLife.hour_of(lv)
@@ -588,13 +636,14 @@ func folk_now(lv: Node) -> Array:
 			pl = RiotHome.place(nav as TownNav) if nav is TownNav else {}
 		else:
 			var tw := TownRiot._town(lv, "s%d" % sid)
+			if tw != null and not resident(tw, int(c["who"])).is_empty():
+				continue                                     # he goes about among them himself by now
 			pl = RiotCrew.place(tw.rec) if tw != null else {}
 		var crowd: Array = pl.get("crowd", [])
 		if crowd.is_empty():
 			continue
 		var o: Vector2 = pl["face"]
-		var broke := open(c) == false and String(book(lv).get("broke", "")) == str(int(c["id"]))
-		out.append(p.merged({"case": c, "sid": sid, "met": "called" if open(c) else ("broken" if broke else String(c["end"]) + mine(lv, c)), "pos": crowd[mini(3, crowd.size() - 1)], "yaw": atan2(o.x, o.y), "bench": phase(lv, c) == "sits"}))
+		out.append(p.merged({"case": c, "sid": sid, "met": _met(lv, c), "pos": crowd[mini(3, crowd.size() - 1)], "yaw": atan2(o.x, o.y), "bench": phase(lv, c) == "sits"}))
 	return out
 
 

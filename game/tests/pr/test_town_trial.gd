@@ -253,7 +253,7 @@ func _tried() -> void:
 	var yes := await say("trial:yes")
 	print("NOTE %s" % yes)
 	talk().close()
-	await D.frames(10)
+	await D.frames(150)
 	var e := entry()
 	print("NOTE journal: %s | %s | %s | %s days" % [e.get("title"), e.get("objective"), str(e.get("notes")), str(e.get("days_remaining"))])
 	print("NOTE goal line: %s" % v.hud.goal_text())
@@ -308,6 +308,13 @@ func _by_word(sid: int, c: Dictionary, base: int) -> void:
 	await D.click("leave")
 	u.check(bool(early[0]) and ids.has("trial:fine") and ids.has("trial:promise") and not ids.has("trial:for"), "TB6b before the day the clerk takes the fine, and nobody is judged", [early, ids])
 	await _to_day(int(c["bench"]), 10.2)
+	LJ.stand(v, Vector3(town(sid).rec["pos"].x, 0, town(sid).rec["pos"].y))
+	await wait_live(sid)
+	for _i in 3000:                                      # he is there by ten, and so are they, walking
+		await physics_frame
+		if town(sid).agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit and a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT):
+			break
+	print("NOTE crew: %s, %d called" % [town(sid).working.get("id", ""), (town(sid).working.get("who", {}) as Dictionary).size()])
 	var on := await to_bench(sid)
 	var stood := town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND)
 	print("NOTE the bench: %s | %s | %s | %d stand before it, the witness among them: %s" % [str(on), card().get("body"), str(D.card_ids()), stood.size(), stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit)])
@@ -386,7 +393,12 @@ func _afterwards(sid: int, rec: Dictionary) -> void:
 	var folk := trial()._folk.filter(func(f: Dictionary) -> bool: return int(f["case"]["id"]) == int(c["id"]))
 	var said := ""
 	var prompt := ""
-	if not folk.is_empty():
+	var self_ := TownTrial.resident(town(sid), int(c["who"])) if String(c["end"]) != "sent" else {}
+	if not self_.is_empty():                             # after a load he has a house there, and is one body, not two
+		if await talk_with(sid, String(self_["id"])) != "":
+			said = " ".join(lines())
+			talk().close()
+	elif not folk.is_empty():
 		var p: Vector2 = folk[0]["pos"]
 		LJ.stand(v, Vector3(p.x + 1.2, 0, p.y), Vector3(p.x, 0, p.y))
 		await D.frames(300 if int(folk[0]["sid"]) != sid else 60)
@@ -396,8 +408,9 @@ func _afterwards(sid: int, rec: Dictionary) -> void:
 		await D.press(&"interact")
 		await D.frames(8)
 		said = String(card().get("body", ""))
-	var near: bool = not folk.is_empty() or String(c["end"]) == "sent"      # sent to a town outside the near country: nobody meets them here
+	var near: bool = folk.is_empty() != self_.is_empty() or String(c["end"]) == "sent"      # sent to a town outside the near country: nobody meets them here
 	var op := int(v.session.chronicle.call(&"opinion_of", int(c["who"]), TownRiot.person_of(v)))
 	print("NOTE %s | %s | thinks %d of him" % [prompt, said, op])
 	u.check(pool.any(func(t: String) -> bool: return after.contains(t)), "TB8 told afterwards, as what he did", [key, after])
-	u.check(near and (folk.is_empty() or said == trial().words(v, c, String((TownTrial.doc()["met"] as Dictionary)[key]))) and signi(op) == int({"for": 1, "fine": 1, "against": -1, "nothing": 0}[String(opt["way"])]), "TB8b whoever stood accused is met again, and knows him", [folk, prompt, said, op])
+	var want := trial().words(v, c, String((TownTrial.doc()["met"] as Dictionary)[key]))
+	u.check(near and (said == "" and String(c["end"]) == "sent" and folk.is_empty() or said.contains(want if self_.is_empty() else TownTrial.spoken(want))) and signi(op) == int({"for": 1, "fine": 1, "against": -1, "nothing": 0}[String(opt["way"])]), "TB8b whoever stood accused is met again, and knows him", [folk, prompt, said, op])
