@@ -1,4 +1,4 @@
-# Result 0101_002634_interface-quests1-p4_gt8 (part, 1 to come, 00:49 UTC, by GT8)
+# Result 0101_002634_interface-quests1-p4_gt8 (part, 2 to come, 00:49 UTC, by GT8)
 - branch: claude/prod-interface-p4@3e4cec4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -68,4 +68,8 @@ TASK_CARD_SUMMARY: passed=32 failed=0 cut=0
 **test_hurt_and_fight: 12 of 14; HF2 "after it" and "the journey keeps it" are one fault, the hint is not said after the fight.** `_hurt_hint` came back before `note_hinted`, so nothing was shown and nothing could be kept (the rows of 45951284 about keeping are not judged by this). By reading, not probed: the test ends the fight with `set_blade(false, 60.0)`, but `set_blade` (valley_hud.gd:1403) fills `_aside_s` again while `_vitals_in_combat` is true; the test has just set the hero's hp to a fifth, and if that flag is up, `in_the_thick()` stays true. In play the same would hold the hint back until that flag falls.
 
 **test_room_words: 8 of 9, RW5 "in a fight the name alone, the rest after it".** In the fight nothing at all was shown ([]), after it the words came whole. That is what this commit says it wants ("a blade is drawn: the notice that stands there goes at once and comes whole after the fight", TW27); RW5 still asks for the older rule, the name alone. One of the two must give way: the lane's to say which.
+
+**test_killing_in_the_hall: 6 rows red, two causes.**
+- KH11, KH9 and KH9's plant: the test listens where nothing is said any more, the same three rows as on cce2f211 (GT7 read it, RES_1231_232129_interface-notices2-p4_gt7: a cry goes to `hud.say_over` and no more into `_cries`). Until they are mended nothing proves here that the dead do not call.
+- KH3 "she is at her habit when the blow falls" in one of its rounds ([{ }]: Marta had no habit when the blow came), its plant, and KH6's plant: not red at GT7. The two plants lean on a state the round did not reach, and in the other round the same KH3 row passed, so it looks like chance. It runs once more, row `again`.
 
