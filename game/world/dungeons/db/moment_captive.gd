@@ -492,7 +492,7 @@ func _dress() -> void:
 	rig.name = "Captive"
 	rig.encounter_id = "captive:" + site_id
 	add_child(rig)
-	rig.setup_fighter(NpcAssembler.build_rig_desc(look), ResourceLoader.load("res://rig/styles/default.tres") as RigStyle, "unarmed", "iron", "", AiData.key_id("captive:" + site_id))
+	rig.setup_fighter(NpcAssembler.build_rig_desc(look), ResourceLoader.load("res://rig/styles/default.tres") as RigStyle, "unarmed", "iron", "", AiData.key_id("captive:" + site_id))      # theme-lint: ok (a tier's id)
 	rig.collision_layer = 0
 	rig.at_peace(true, true)
 
