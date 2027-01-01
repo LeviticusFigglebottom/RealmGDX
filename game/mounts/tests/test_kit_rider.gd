@@ -94,10 +94,6 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 	a.rig.stowed = true
 	a.anim.stowed = true
 	a.rig.sling(&"")
-	var on := {}
-	for i in _pts.size():
-		on[_on[i * 4]] = int(on.get(_on[i * 4], 0)) + 1
-	print("       %s: %d points, %d loose, on %s; cloak bones %s; board at %s" % [who, _pts.size(), _loose.count(1), on, _cloak_bones().keys(), a.rig.held(&"weapon_l").get_parent().name if a.rig.held(&"weapon_l") != null else "-"])
 	var foot := {}
 	_enter(a, "stand")
 	for f in 120:
@@ -153,6 +149,9 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 	if rig.skins[0].mesh != _of:            # (the cloak comes with another figure, later)
 		_of = rig.skins[0].mesh
 		_body_of(rig)
+		for i in _pts.size():                 # (its cloth hangs by its second bone, the trunk is the first)
+			if _on_cloak(i):
+				_loose[i] = 1
 	var body := _drawn_body(rig)
 	var trunk := rig.drawn_bone(rig._bone_list.find(rig.bones[&"torso"])).orthonormalized()
 	var inv := trunk.affine_inverse()
@@ -225,7 +224,10 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 
 
 func _on_cloak(i: int) -> bool:
-	return _cloak_bones().has(_on[i * 4])
+	for k in 4:
+		if _w[i * 4 + k] > 0.3 and _cloak_bones().has(_on[i * 4 + k]):
+			return true
+	return false
 
 
 func _cloak_bones() -> Dictionary:
