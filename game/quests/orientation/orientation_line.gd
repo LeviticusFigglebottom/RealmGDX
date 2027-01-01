@@ -472,6 +472,14 @@ func is_finished(slot: int) -> bool:
 	return status(slot) in [ST_COMPLETE, ST_SKIPPED]
 
 
+const UNTOUCHED_MIN := 7 * 1440
+
+## He has gone his own way for a week and never spoke to Marta: the line steps back from the screen and the compass. It stays in the
+## journal, and at her door it goes on.
+func rests(slot: int) -> bool:
+	return is_active(slot) and not WilkinLine.begun(_facts(slot)) and _tick() - int(_slots[slot].get("offered_tick", 0)) >= UNTOUCHED_MIN
+
+
 ## Where the line stands (WilkinLine.step_of), "" when it asks nothing of him.
 func current_step_id(slot: int) -> String:
 	return WilkinLine.step_of(_facts(slot), is_gone(ALDRIC)) if is_active(slot) else ""

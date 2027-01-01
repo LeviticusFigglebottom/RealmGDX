@@ -341,11 +341,13 @@ const HOME := Vector2.ZERO
 
 
 ## Still on the guided road, or in the first hour of a journey that has not been asked yet whether it wants one.
+static var planted_led_all := false      # tests: as it was, everybody for his first hour
+
 static func guided(lv: Node) -> bool:
 	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l := o.line() if o != null else null                    # (in a journey's first moment neither is there)
-	if l != null and l.is_finished(_slot(lv)):
-		return false
+	if l != null and (l.is_finished(_slot(lv)) or l.status(_slot(lv)) == OrientationLine.ST_WAITING and not planted_led_all or l.rests(_slot(lv))):
+		return false                         # who chose the open world, said no, or lives here already is led by nobody
 	return (l != null and (l.is_active(_slot(lv)) or l.offer_pending(_slot(lv)))) or ValleyFirstHour.of(lv).played_min() < 60
 
 

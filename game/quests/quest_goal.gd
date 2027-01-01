@@ -39,15 +39,22 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	var e := ql.get_entry(slot, due if due != "" else ql.get_pinned_quest_id(slot))
 	var l := _line(lv)
 	var waits := due == "" and String(e.get("quest_id", "")).begins_with(STORY_PREFIX) and l != null and l.is_active(slot)   # days off: the road goes on meanwhile
-	if String(e.get("status", "")) == "active" and not waits:
+	if String(e.get("status", "")) == "active" and not waits and not resting_first(lv, slot, e):
 		return e
-	if l != null and l.is_active(slot):
+	if l != null and l.is_active(slot) and not l.rests(slot):
 		e = ql.get_entry(slot, l.entry_id(slot))
 		if not e.is_empty():
 			return e
 	for q: Dictionary in ql.get_entries(slot, "active"):
-		return q
+		if not resting_first(lv, slot, q):
+			return q
 	return {}
+
+
+## The first line's entry, untouched for a week, and not chosen in the journal by his own hand.
+static func resting_first(lv: Node, slot: int, e: Dictionary) -> bool:
+	var l := _line(lv)
+	return l != null and l.rests(slot) and String(e.get("quest_id", "")) == l.entry_id(slot) and not e.has(BY_HAND)
 
 
 static func _flat2(a: Vector3, b: Vector3) -> float:

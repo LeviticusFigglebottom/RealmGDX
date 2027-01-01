@@ -656,7 +656,8 @@ func goal() -> String:
 		g = String(word["line"])
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
-	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
+	var first := o.line() if o != null else null
+	if g == "" and o != null and (first == null or not first.rests(int(host.get(&"local_slot"))) or not followed.is_empty()) and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 	if g == "":
 		g = String(word.get("line", ""))
@@ -666,6 +667,8 @@ func goal() -> String:
 	if g == "" and ql is PlayerQuestLog and (ql as PlayerQuestLog).has_slot(slot):
 		var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
 		for e: Dictionary in (ql as PlayerQuestLog).get_entries(slot, "active"):
+			if _QuestGoal.resting_first(host, slot, e):
+				continue
 			var obj := String(e.get("objective", "")).strip_edges()
 			var qid := String(e.get("quest_id", ""))
 			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:

@@ -14,6 +14,7 @@ extends SceneTree
 ##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
 ##   OT13 the boy has run: the way home stands on the screen below ground too
+##   OT15 a first step untouched for a week is off the screen and in the journal
 ##   OT14 after Marta's thanks: nothing new in the Flagon, then one thing, and after three hours one caller, whom the aim names
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -95,6 +96,18 @@ func _run() -> void:
 	_stand((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 3.0, e["door"])
 	await _frames(30)
 	_ok("OT7", not FlagonDoor.of(v).own_hall() or o.goal_line() == WilkinLine.words("aim.flagon_door"), "before the open door the aim says: go in", [FlagonDoor.of(v).own_hall(), o.goal_line()])
+
+	# ---- a week in which he never went to her: the line steps back from the screen and stays in the journal
+	var fh0 := ValleyFirstHour.of(v)
+	var first_aim := fh0.goal()
+	var was_offered := int((l._slots[s] as Dictionary)["offered_tick"])
+	(l._slots[s] as Dictionary)["offered_tick"] = l._tick() - LineT.UNTOUCHED_MIN
+	var later := fh0.goal()
+	var kept_open := String(v.session.quest_log.get_entry(s, l.entry_id(s)).get("status", ""))
+	_ok("OT15", first_aim != "" and later != first_aim and Goal.tracked(v, s).is_empty() and kept_open == "active" and not ValleyHamlets.guided(v),
+		"after a week the screen speaks of something else, and the journal keeps it", [first_aim, later, kept_open])
+	(l._slots[s] as Dictionary)["offered_tick"] = was_offered
+	_ok("OT15", fh0.goal() == first_aim, "before that it stands", fh0.goal())
 
 	# ---- the town leaves him alone, and not for ever
 	var kept_st: Dictionary = l._slots[s]

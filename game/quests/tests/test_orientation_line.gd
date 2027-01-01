@@ -209,6 +209,17 @@ func _initialize() -> void:
 	u.check(l9.is_active(0) and l9.current_step_id(0) == "barrow" and s9.quest_log.get_entries(0, "active").size() == 1 and _pops == ["tally_first"],
 		"WL09 and the wagon begins it all the same", [l9.status(0), _pops])
 
+	# ---- WL11
+	var sw := _boot()
+	var lw := _line(sw, "blade")
+	var began: Dictionary = lw._slots[0]
+	var weeks := []
+	for ago: int in [LineT.UNTOUCHED_MIN - 1, LineT.UNTOUCHED_MIN]:
+		began["offered_tick"] = lw._tick() - ago
+		weeks.append(lw.rests(0))
+	lw.set_fact(0, "spoke")
+	u.check(weeks == [false, true] and not lw.rests(0) and lw.is_active(0), "WL11 untouched for a week it steps back; one word with Marta and it is there again", [weeks, lw.rests(0)])
+
 	# ---- WL10
 	var sx := _boot()
 	var lx := _line(sx, "staff")
