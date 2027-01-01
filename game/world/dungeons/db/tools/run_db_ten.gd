@@ -15,7 +15,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _arg(name: String, def := "") -> String:
+static func _arg(name: String, def := "") -> String:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--%s=" % name):
 			return a.substr(name.length() + 3)
