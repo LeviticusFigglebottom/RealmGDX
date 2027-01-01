@@ -6,7 +6,8 @@ extends RefCounted
 ##         A post, a rail or a lamp on that line does not move it: it gives way in the picture (cuts()), and so does a door's open leaf
 ##         that stands before one side of it. In a hall, where there is room for the whole arm, it is the open's own lens: behind him.
 ##   OUT   his own eyes, his body gone, his hands up.
-##         With his back to a wall and no room over him it goes round him, along the wall, and the picture turns with it (SWINGS).
+##         With his back near a wall it first goes further out to the side, close over his shoulder (WIDE_THIRD), then up. It never turns
+##         his view: the picture's middle is where he looks, and where the key "forward" takes him.
 ## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again when there has been room for BACK_S and he has gone BACK_M
 ## from where it failed, or has stood with much room behind him for STAYS_S.
 ## PlayerController asks step() once a frame and draws what stands here; the test is tests/test_room_lens.gd.
@@ -33,10 +34,6 @@ const OUT_S := 0.35
 const BACK_S := 0.5
 const MUCH_M := 1.1
 const STAYS_S := 0.9
-const SWING_STEP := 0.15           # rad: looked so finely for the least turn that gives it room
-const SWINGS := 9
-const SWING_OTHER := 0.5           # so much dearer is the other way round than the one it is on
-const SWING_RATE := 4.0
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
@@ -44,6 +41,7 @@ const THIN_M := 0.32              # what is no thicker, with free air on both si
 const THIN_ROUND_M := 0.34
 const OVER_HEAD_M := 0.15
 const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
+const WIDE_THIRD := 0.66          # ... and so far where there is little room behind him
 const BELT_AT := -0.86            # of half the picture's height
 const CROWN_AT := 0.90
 const TURN_ROOM := 3.0            # m a rad: so early the lens comes in for what it turns toward
@@ -65,6 +63,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
+static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
 
@@ -85,8 +84,8 @@ var _raise := 0.0
 var at_his_head := false
 var begins := Vector3.ZERO         # where its line begins, over his head
 var _want_raise := 0.0
-var swing := 0.0                   # so far round him the lens is turned from where he looks
-var _want_swing := 0.0
+var _wide := 0.0
+var _want_wide := 0.0
 var _much_t := 0.0
 var _sides := [0.0, 0.0, 0.0, 0.0]
 var _init_ := false
@@ -218,29 +217,6 @@ func _is_thin(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3, deep:
 	return false
 
 
-func _least_swing(space: PhysicsDirectSpaceState3D, from: Vector3, yaw: float, up: float, slant: float) -> float:
-	var need := LEAST_M + (0.17 if _want_swing != 0.0 else 0.07)
-	var best := 0.0
-	var has := _free(space, from, _way(yaw, up, _want_side, slant), [])
-	if has >= need:
-		return 0.0
-	var costs := INF
-	for i in range(1, SWINGS + 1):
-		for sign_: float in [1.0, -1.0]:
-			var by := sign_ * i * SWING_STEP
-			var cost := absf(by) + (SWING_OTHER if _want_swing * sign_ < 0.0 else 0.0)
-			if cost >= costs:
-				continue
-			var a := _free(space, from, _way(yaw + by, up, _want_side, slant), [])
-			if a >= need:
-				costs = cost
-				best = by
-			elif costs == INF and a > has + 0.08:       # (enough nowhere: where there is most)
-				has = a
-				best = by
-	return best
-
-
 func _way(yaw: float, up: float, s: float, slant: float) -> Vector3:
 	var b := Basis(Vector3.UP, yaw)
 	return ((b.z + b.x * s * slant) * cos(up) + Vector3.UP * sin(up)).normalized()
@@ -261,13 +237,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_head = Vector3(feet.x, clampf(lerpf(_head.y, tall, soft.call(9.0)), tall - 0.5, tall + 0.5), feet.z)
 	_belt_y = lerpf(_belt_y, hips.y - feet.y, soft.call(6.0))
 	_crown_y = lerpf(_crown_y, over.y + 0.24 * size, soft.call(6.0))
-	if snap:
-		swing = 0.0
-		_want_swing = 0.0
-	var asked := yaw
-	yaw += swing
 	var half := deg_to_rad(angle + fov_add) * 0.5
-	var third := THIRD * tan(half) * aspect
+	if snap:
+		_wide = 0.0
+		_want_wide = 0.0
+	var third := lerpf(THIRD, WIDE_THIRD, _wide) * tan(half) * aspect
 	var up := clampf(-pitch * 0.9, -0.15, 1.0)
 	# How much of a hall it is: what is free straight behind him and over his shoulder, whichever the lens has now.
 	var from := _head + Vector3(0.0, OVER_HEAD_M * size, 0.0)
@@ -310,7 +284,16 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	# the other shoulder, when there is more room behind it
 	var there := _free(space, from, _way(yaw, level, -_want_side, slant), []) if (got < 0.95 or _want_raise > 0.0) and signf(side) == _want_side and absf(side) > 0.5 else 0.0
 	var over_there := there > maxf(here, got) + 0.5 or there >= LEAST_M + 0.1 and (tight or _want_raise > 0.0) and here < LEAST_M
-	# neither has any: over him, no steeper than it must; down again when there is room behind him
+	# neither has any: further out over the shoulder it has
+	var plain := THIRD * tan(half) * aspect * (1.0 - _hall)
+	var far_out := WIDE_THIRD * tan(half) * aspect * (1.0 - _hall)
+	if _want_wide > 0.0 or tight and not over_there:
+		var close := _free(space, from, _way(yaw, level, _want_side, plain), [])
+		_want_wide = float(close < LEAST_M + (0.3 if _want_wide > 0.0 else 0.0) and _free(space, from, _way(yaw, level, _want_side, far_out), []) > close + 0.06)
+	_wide = _want_wide if snap else move_toward(_wide, _want_wide, 3.0 * dt)
+	if _want_wide > 0.0:
+		slant = far_out
+	# nor there: over him, no steeper than it must; down again when there is room behind him
 	if _want_raise > 0.0 and here >= NEAR_M:
 		_want_raise = 0.0
 	elif tight and not over_there:
@@ -321,10 +304,6 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 				best = a
 				_want_raise = r
 	_raise = _want_raise if snap else move_toward(_raise, _want_raise, RAISE_RATE * dt)
-	# nor over him: round him, by the least turn that gives it room
-	if _want_swing != 0.0 or tight and not over_there:
-		_want_swing = _least_swing(space, from, asked, minf(level + _want_raise, maxf(UP_MOST, level)), third * (1.0 - _hall))
-	swing = _want_swing if snap else move_toward(swing, _want_swing, SWING_RATE * dt)
 	if not over_there and beside and absf(side) > 0.25 and signf(side) == _want_side:
 		# over the shoulder that has air beside it
 		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
@@ -368,6 +347,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
 	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)) * (1.0 - _hall), soft.call(5.0))
 	up = minf(level + _raise, maxf(UP_MOST, level))
+	slant = third * (1.0 - _hall) / maxf(cos(_raise), 0.55)
 	var way := _way(yaw, up, side, slant)
 	if not into_walls:                    # (it has gone on to the side since it was asked)
 		var on_way := []
@@ -393,7 +373,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var belt := atan2(feet.y + _belt_y - lens.y, depth) + atan(-BELT_AT * k)
 	var crown := atan2(feet.y + _crown_y - lens.y, depth) - atan(CROWN_AT * k)
 	var p := minf(maxf(pitch + lerpf(0.06, 0.10, _hall), crown), belt)
-	basis = Basis.from_euler(Vector3(p, yaw, 0.0))
+	basis = Basis.from_euler(Vector3(p, yaw + turns, 0.0))
 	thin = past.any(func(d: Vector2) -> bool: return d.x < arm * size)
 	# What is between the lens and him gives way (a lamp has no body to ask for); and a leaf, a post, a lamp's chain that stands near the
 	# lens before one side of the picture: looked for toward four places beside him.
