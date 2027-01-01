@@ -271,6 +271,10 @@ func _check_verbs(session: Object, strings: UiStrings) -> void:
 	r = h0.get_page(&"camp").invoke("camp.summary", "sharpen")
 	_ok(String(r.get("message", "")) != "", "L7 sharpen answers in the player's words")
 
+	var craft := (session.get(&"game_session") as GameSession).get_subsystem(SpellCraft.SUB_NAME) as SpellCraft
+	if craft != null:
+		(craft._st(0)["schools"] as Array).append("cold")          # (the page offers what he was taught)
+	h0.get_page(&"spells").refresh()
 	r = h0.get_page(&"spells").invoke("spell.school.cold", "choose")
 	_ok(bool(r.get("ok", false)) and (h0.model_of(&"spells") as SpellComposerModel).school == "cold", "L7 choose a school on the spell page")
 	_ok((h1.model_of(&"spells") as SpellComposerModel).school == "heat", "L7 slot 1's spell choice is its own")

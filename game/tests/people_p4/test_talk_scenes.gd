@@ -453,7 +453,7 @@ func _inn(la: RealmLauncher, v: LivingValley, ts: TalkScenes, o: Owner) -> void:
 	inn.panel.choice_selected.emit(marta, "scene:row:yes")
 	await _frames(3)
 	var usual := _ids({"menu": inn.panel._menu})
-	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.size() <= 3 and not usual.has("yes"), "the mouse leaves; after the end: a bed and a goodbye", [left, _under, usual])
+	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.filter(func(i: String) -> bool: return i != "scene:keep:ways_marta").size() <= 3 and not usual.has("yes"), "the mouse leaves; after the end: a bed and a goodbye (and who here teaches, SK's ways)", [left, _under, usual])
 	inn.panel.close()
 	await _wilkin(inn, ts)
 	# she calls across her own room
