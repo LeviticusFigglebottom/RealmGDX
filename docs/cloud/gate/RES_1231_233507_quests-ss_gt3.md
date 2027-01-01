@@ -1,7 +1,5 @@
-# Result 1231_233507_quests-ss_gt3 (part, 1 to come, 00:07 UTC, by GT3)
+# Result 1231_233507_quests-ss_gt3 (FINAL, 00:13 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ f39758779; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: MY_COPY_crag.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_hurt_on_the_way: 16 of 18; the hurt man, Maud and the mare are all green. The two reds are places without room to get off, and few:**
 
@@ -13,10 +11,11 @@
 **test_to_the_crag: red in TC3 and at the stop "he has got off" (8 of 10); green on 730889661.** What the numbers say: word 39 m ahead, pace 10.1 m/s, he stands 31 m before the camp, unseen, the aim right; so what fails in TC3 can only be `mo.is_mounted(0)`: **he is already off his horse** when the row asks (he stands at (-19.5, 120.1), the horse at (-18.2, 119.7)). The test's next E then puts him back in the saddle, and "he has got off" waits in vain (its prompt: "[@interact] Dismount"). On 730889661 that hillside refused the dismount; on f39758779 it is allowed (`_even_slope`). Whether the E meant for "Rein in" is taken as a dismount, or something else gets him off, a copy of the test with more prints is asking now.
 
 
-1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_to_the_crag
+2 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_to_the_crag
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| MY_COPY_crag | PASS | 326 | 5.3 | 2 |
 | test_hurt_on_the_way | **red** | 140 | 4.4 | 2 |
 | test_orientation_live | PASS | 310 | 4.8 | 2 |
 | test_to_the_crag | **red** | 306 | 5.3 | 1 |
