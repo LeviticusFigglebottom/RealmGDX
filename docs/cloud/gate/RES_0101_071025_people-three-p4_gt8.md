@@ -1,3 +1,3 @@
-# Result 0101_071025_people-three-p4_gt8 (taken by GT8, 07:12 UTC)
+# Result 0101_071025_people-three-p4_gt8 (FINAL, not run: superseded by 0101_071718 and 0101_071721 on a3292b54)
 
-**Taken by GT8, 07:12 UTC: test_talk_menu, test_fallen_ruler_told, test_sk_magic_tutor, test_every_script_loads.** What is not named here is free.
+Nothing of mine had begun.
