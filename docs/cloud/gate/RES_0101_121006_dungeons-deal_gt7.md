@@ -1,9 +1,15 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 23 to go**, GT7, 2027-01-01 12:30 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 23 to go**, GT7, 2027-01-01 12:54 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **BU1 and BU42 are one matter, read from the message and DbBossBook.learn_use_change, not run again:** in these halls a part has the same move of its own as the part before it: bone_lich 2 and 3, naga_oracle 2 and 3, grey_lady 2 and 3. And last_procession's first part has "snuff" for its own, which that fight cannot do in its hall. A country's own deal of moves (the new commit) or the sheets must give these seven another.
+
+## Lines asked for
+
+`places_table:old_empire` (still running)
+```
+```
 
 ## Red
 - `test_db_bosses_unit` rc 1, 44 s, 0 SCRIPT ERROR, peak 3563 MB, 2 beside at start
