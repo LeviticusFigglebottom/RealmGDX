@@ -1667,6 +1667,7 @@ func _bind_task_card() -> void:
 	var tc := hud_orchestrator.task_card
 	tc.forget()
 	tc.held = _task_card_waits
+	tc.taken = func() -> bool: return hud != null and hud.under_compass_taken()
 	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
 		tc.spent.connect(player_ctrl.spend_press)
 	if session.quest_log != null and not session.quest_log.told.is_connected(_on_task_told):
@@ -1674,7 +1675,7 @@ func _bind_task_card() -> void:
 
 
 func _task_card_waits() -> bool:
-	return is_in_fight() or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
+	return is_in_fight() or (hud != null and hud.in_the_thick()) or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
 		or ValleyArrival.is_arriving(self) or (player_ctrl != null and not player_ctrl.input_enabled)
 
 

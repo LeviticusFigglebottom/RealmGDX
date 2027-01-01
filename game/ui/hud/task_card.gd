@@ -26,6 +26,8 @@ const DEAF_S := 0.5                  # a press already on its way when the card 
 const GAP_S := 0.6                   # between one card and the next
 const WIDTH := 640.0
 const TOP := 162.0                   # under the compass and the place's name (HudLayout.DIGEST)
+const NEWS_TOP := 72.0               # a short piece of news lies close under the compass, never on what he looks at
+const NEWS_WIDTH := 520.0
 const NEWS_HEAD := 64                # letters: a short piece of news stands as a heading, a longer one as a paragraph
 const KIND_WORDS := {&"begun": "task_card.begun", &"grown": "task_card.grown", &"moved": "task_card.moved", &"done": "task_card.done", &"lost": "task_card.lost"}
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel", &"pause"]
@@ -33,6 +35,7 @@ const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel", &"pause"]
 var text_scale := 1.0
 var _letters := 1.0                  # the size drawn: his own, or the largest at which the whole text stands on a low screen
 var held := Callable()               # () -> bool: a fight, a talk or a page is on; unset: never
+var taken := Callable()              # () -> bool: a place's name or a foe's bar stands where a short piece of news would
 var chime := Callable()              # () -> void
 var panel: PanelContainer = null
 var _waiting: Array[Dictionary] = []
@@ -57,6 +60,10 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if get_viewport() != null and get_viewport().size_changed.is_connected(_lay):
 		get_viewport().size_changed.disconnect(_lay)
+
+
+static func is_news(c: Dictionary) -> bool:
+	return not c.is_empty() and not (c["kind"] in [&"begun", &"grown"])
 
 
 ## Puts a card in the line. The same words twice are said once.
@@ -101,6 +108,8 @@ func _end() -> void:
 
 func _process(dt: float) -> void:
 	var stop := held.is_valid() and bool(held.call())
+	var next: Dictionary = _now if not _now.is_empty() else (_waiting[0] if not _waiting.is_empty() else {})
+	stop = stop or (is_news(next) and taken.is_valid() and bool(taken.call()))
 	if _now.is_empty():
 		_gap = maxf(0.0, _gap - dt)
 		if stop or _gap > 0.0 or _waiting.is_empty():
@@ -163,7 +172,7 @@ func _write() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 6)
 	panel.add_child(col)
-	if not (_now["kind"] in [&"begun", &"grown"]):
+	if is_news(_now):
 		_write_news(col)
 		_lay()
 		return
@@ -244,8 +253,9 @@ func _lay() -> void:
 	var canvas := Metrics.canvas_size(get_viewport())
 	var safe := Metrics.safe_rect(canvas)
 	var frame := HudLayout.frame(canvas)
-	var top := frame.position.y + TOP * frame.size.y / 836.0
-	var w := minf(WIDTH * Metrics.text_scale(_letters), safe.size.x)
+	var news := is_news(_now)
+	var top := frame.position.y + (NEWS_TOP if news else TOP) * frame.size.y / 836.0
+	var w := minf((NEWS_WIDTH if news else WIDTH) * Metrics.text_scale(_letters), safe.size.x)
 	for _i in 6:
 		panel.custom_minimum_size.x = w
 		panel.size = Vector2(w, 0.0)

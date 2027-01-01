@@ -123,6 +123,14 @@ func _go() -> void:
 	card.tell("The Dry Mill", "The Barrow King is dead.", "Tell Osric that his road is open.", &"moved")
 	await _up(card)
 	ok(words(card, "Paragraph") == "The Barrow King is dead." and words(card, "Aim") != "" and card.find_child("Foot", true, false) == null and card.find_child("Scale", true, false) == null, "QP6 other news has the small form")
+	var r := (card.panel as Control).get_global_rect()
+	ok(r.end.y < 0.30 * 900.0, "QP6 and lies close under the compass, not on what he looks at", r)
+	card.taken = func() -> bool: return true
+	card._process(0.05)
+	ok(not card.visible, "QP6 it makes room for a place's name or a foe's bar")
+	card.taken = Callable()
+	card._process(0.05)
+	ok(card.visible, "QP6 and comes back after it")
 	card.forget()
 
 	# QP7

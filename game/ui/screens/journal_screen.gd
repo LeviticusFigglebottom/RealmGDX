@@ -821,12 +821,17 @@ func _put_right(btn: Button, words: String) -> void:
 	l.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	l.offset_right = -12.0
-	var clear := l.get_combined_minimum_size().x + 24.0
+	var own := {}                        # the row's own margins, before the time took its room
 	for st: String in Page.BUTTON_STATES:
 		if btn.has_theme_stylebox_override(st):
-			var sb := btn.get_theme_stylebox(st).duplicate() as StyleBox
-			sb.content_margin_right += clear
+			own[st] = btn.get_theme_stylebox(st)
+	var make_room := func() -> void:     # again when the letters get their size: that comes after the row is in the page
+		for st: String in own:
+			var sb := (own[st] as StyleBox).duplicate() as StyleBox
+			sb.content_margin_right += l.get_combined_minimum_size().x + 24.0
 			btn.add_theme_stylebox_override(st, sb)
+	make_room.call()
+	l.minimum_size_changed.connect(make_room)
 
 
 ## "Done: 14   Lost: 2" under the open ones: the way to how each of them ended.
