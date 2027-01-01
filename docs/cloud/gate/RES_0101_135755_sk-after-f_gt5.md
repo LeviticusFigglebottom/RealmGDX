@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-f_gt5 (partial, 14:24 UTC, by GT5; 5 of 8)
+# Result 0101_135755_sk-after-f_gt5 (partial, 14:29 UTC, by GT5; 6 of 8)
 - taken by GT5, 2027-01-01 13:59 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,6 +9,7 @@
 | test_one_truth | **red** (exit 1) | 313 | 5.0 | 0 | 0 |
 | test_talk_scenes | PASS | 274 | 6.1 | 0 | 0 |
 | test_first_lesson | PASS | 500 | 5.2 | 0 | 1 |
+| test_orientation_live_purse_told | PASS | 468 | 5.6 | 0 | 0 |
 
 Still to come: test_sk_ways, test_every_store_read_back, test_quest_where
 
@@ -22,6 +23,13 @@ TEST orientation_live FAIL (1)
 ```
   [FAIL] OT8 in Hollowbone the mark is where the boy is heard, and the aim stands -- ["barrow", { "key": "orient_wilkin", "title": "Wilkin\'s Wagon", "pos": (8205.781, 2.51875, 4.03125), "person": false, "tall": 0.0, "way": "" }, (8205.781, 2.51875, 4.03125), "Find Wilkin in Hollowbone Barrow.", true, {  }]
 TEST one_truth FAIL (1)
+```
+
+### test_orientation_live_purse_told: 3 lines
+```
+PROBE purse 120 -> 120, hour 17314.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk 'marta_quillfeather', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
+PROBE purse 120 -> 220, hour 17319.02, step , at (-48.74418, 20.759, 176.6163), toast 'Journey restored.', talk 'marta_quillfeather', readings { "authority": 220, "ledger": 220, "deeds": 220, "m8": 220, "trials": 220, "underworld": 220, "family": 220, "political": 220, "m13_civic": 220 }
+PROBE purse 220 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk '', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
 ```
 
 ## Notes
