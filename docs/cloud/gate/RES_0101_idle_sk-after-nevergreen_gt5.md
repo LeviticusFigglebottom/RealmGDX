@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:27 UTC, by GT5; 11 of 18)
+# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:30 UTC, by GT5; 12 of 18)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -15,8 +15,9 @@
 | test_ease_after_bout_again | PASS | 284 | 4.9 | 0 | 1 |
 | test_guild_live_what_the_card_says | **red** (exit 1) | 430 | 5.4 | 0 | 1 |
 | test_kin_greets_servant | PASS | 973 | 5.5 | 0 | 0 |
+| test_life_lines | PASS | 279 | 5.0 | 0 | 0 |
 
-Still to come: test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
+Still to come: test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
 
 ### test_db_barrow_e2e: failing lines
 ```
