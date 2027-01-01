@@ -8,6 +8,8 @@
 
 test_first_ten_minutes_hall, test_z_one_on_the_way, test_first_ten_minutes, test_n_hall_keys: superseded by 0101_123447_t-newhall-c, see there (ab2dc55a).
 
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_first_evening_keys | - | RED (exit 1) | 343 | 5.8 | 0 | - | 706bb134 |
