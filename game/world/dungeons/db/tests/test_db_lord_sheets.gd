@@ -71,13 +71,13 @@ func _run() -> void:
 		var t1: int = took[0]
 		var r0: int = ev.rose_n
 		var once := [-1]
-		_goes_by(bot, 60.0, func() -> Vector3: return mid, func() -> bool: return ev.found_n > f0 or ev.rose_n > r0, func() -> void:
+		var did := _goes_by(bot, 60.0, func() -> Vector3: return mid, func() -> bool: return ev.found_n > f0 or ev.rose_n > r0, func() -> void:
 			if ev.doing == "lies" and once[0] != ev.times_n:      # (one blow each time she lies there: a shower of them would stagger anybody)
 				once[0] = ev.times_n
 				bl.best._damage_occupant(him, 1.0, "cut", 0, Vector3.FORWARD, 0, "melee"))
 		var reels := float(him.reel_t) if String(him.reel_kind) == "staggered" else 0.0
 		if planted:
-			_ok(ev.found_n == f0 and took[0] > t1, "GP1 planted: a blow on her cloth is a blow like any, and LG3 is red", str([ev.found_n - f0, ev.rose_n - r0, took[0] - t1, ev.times_n, ev.doing, him.reel_kind, him.reel_t, bot.hero.is_down(), DbBossLive._flat(bl.best.cell_to_world(him.cell as Vector3), bot.hero.global_position)]))
+			_ok(ev.found_n == f0 and took[0] > t1, "GP1 planted: a blow on her cloth is a blow like any, and LG3 is red", str([did.hits, ev.found_n - f0, ev.rose_n - r0, took[0] - t1, ev.times_n, ev.doing, him.reel_kind, him.reel_t, bot.hero.is_down(), DbBossLive._flat(bl.best.cell_to_world(him.cell as Vector3), bot.hero.global_position)]))
 		else:
 			_ok(ev.found_n == f0 + 1 and ai.hp < ai.max_hp * 0.96 and reels > 1.5 and took[0] == t1 and ev.sheets.is_empty(), "LG3 struck while it lies: it costs her %.0f of %.0f, and she reels %.1f s" % [ai.max_hp - ai.hp, ai.max_hp, reels])
 		_goes_by(bot, 4.0, func() -> Vector3: return off)

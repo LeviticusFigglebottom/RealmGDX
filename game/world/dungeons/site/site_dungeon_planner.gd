@@ -269,6 +269,8 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	LordHalls.call_in(p, record)
+	if String(record.get("deal", "")) != "" and (p.mission as Dictionary).get("boss", {}) is Dictionary and not ((p.mission as Dictionary).get("boss", {}) as Dictionary).is_empty():
+		p.mission.boss["deal"] = String(record.deal)      # (who of those who may live here does: SiteDeal)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	if bool(record.get("ways_out", false)):
 		p["ways_out"] = true

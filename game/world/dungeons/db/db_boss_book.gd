@@ -117,6 +117,9 @@ static func pick(plan: Dictionary, D: Dictionary = {}) -> Dictionary:
 	var body := String(pk.get("species", ""))
 	var bosses: Array = (D if not D.is_empty() else data()).get("bosses", [])
 	var place := String(plan.get("preset", ""))
+	var dealt := def_of(String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("deal", "")), D)
+	if (dealt.get("bodies", []) as Array).has(body):      # (two lords may share a body: the one this place was dealt)
+		return dealt
 	for b_v: Variant in bosses:                       # one who belongs to a place laid out by hand stands there, in a country new enough to know him
 		if b_v is Dictionary and place != "" and ((b_v as Dictionary).get("places", []) as Array).has(place) \
 				and RegionSwitch.number() >= int((b_v as Dictionary).get("from", 0)):

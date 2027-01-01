@@ -53,6 +53,7 @@ static func heads(region_plan: Dictionary, roster: Dictionary) -> Dictionary:
 	var rows: Array = SiteDungeonRoster.rows_of(region_plan, roster)
 	LordHalls.choose(rows, int(region_plan.get("country_rev", RegionSwitch.number())), int(region_plan.get("seed", 0)))      # (the same place as from_region_plan calls)
 	SiteDungeonRoster.SiteMade.choose(rows, region_plan, int(region_plan.get("country_rev", RegionSwitch.number())))      # (the same place as from_region_plan calls)
+	SiteDungeonRoster.SiteDeal.choose(rows, int(region_plan.get("country_rev", RegionSwitch.number())), int(region_plan.get("seed", 0)))      # (the same place as from_region_plan calls)
 	var laid := SitePreset.choose(rows.map(func(r: Array) -> Dictionary: return r[0]), int(region_plan.get("seed", 0)))
 	var out := {}
 	for r: Array in rows:

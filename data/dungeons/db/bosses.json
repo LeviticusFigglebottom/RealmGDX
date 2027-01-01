@@ -355,7 +355,7 @@
    "endings": [{"id": "burn_the_stores", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "den_mother", "beginner": true, "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
+   "id": "den_mother", "beginner": true, "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest", "ice_cavern"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
    "named": false, "hp_k": 2.7, "poise": 80,
    "fall": {"people": "run", "glow": "", "dark": false},
    "phases": [
@@ -378,7 +378,7 @@
    "endings": [{"id": "leave_it_the_lake", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "naga_oracle", "body": "boss_naga_oracle", "sim_archetype": "ashwing_wyrm", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
+   "id": "naga_oracle", "body": "boss_naga_oracle", "sim_archetype": "ashwing_wyrm", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth", "ziggurat"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
    "named": true, "hp_k": 3.1, "poise": 45,
    "fall": {"people": "run", "glow": "#6fd0a0", "dark": false},
    "phases": [
@@ -389,9 +389,9 @@
    "hall": {
     "needs": "any", "play": "sees", "from": 5, "band_k": 0.74,
     "doc": "She sees where a man will be (LordSees): an eye opens there in the floor, by the way he goes, and the water under it leaps up. Seen wrongly every time she looked, she sways.",
-    "look": {"every_s": 9.0, "bends_s": 2.4, "opens_s": 1.1, "falls_s": 1.0, "apart_s": 0.75, "radius_m": 1.25, "hurt": 20.0, "coils_k": 0.35, "lord": 0.06, "reels_s": 2.6},
+    "look": {"every_s": 9.0, "bends_s": 2.4, "opens_s": 1.1, "falls_s": 1.0, "apart_s": 0.75, "radius_m": 1.25, "hurt": 14.0, "coils_k": 0.35, "lord": 0.06, "reels_s": 2.6},
     "strokes": {
-     "both": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.7, "windup_k": 1.35, "damage_k": 1.15, "cone_deg": 70.0, "commit_s": 0.4},
+     "both": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.7, "windup_k": 1.35, "damage_k": 0.85, "cone_deg": 70.0, "commit_s": 0.4},
      "tail": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.5, "damage_k": 1.0, "cone_deg": 220.0, "commit_s": 0.45}
     },
     "phases": [
@@ -415,7 +415,7 @@
    "endings": [{"id": "open_the_sluice", "kind": "free", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "obsidian_warden", "body": "boss_obsidian_warden", "band_k": 2.2, "kinds": ["geode", "delve_hold", "spire", "vault_library", "lava_depth"], "factions": ["constructs"], "bodies": ["obsidian_golem", "crystal_golem", "chalk_giant"],
+   "id": "obsidian_warden", "body": "boss_obsidian_warden", "band_k": 2.2, "kinds": ["geode", "delve_hold", "spire", "vault_library", "lava_depth", "ziggurat", "ice_cavern"], "factions": ["constructs"], "bodies": ["obsidian_golem", "crystal_golem", "chalk_giant"],
    "named": false, "hp_k": 3.1, "poise": 120,
    "fall": {"people": "fall", "glow": "#e06a22", "dark": true},
    "phases": [
@@ -529,7 +529,7 @@
    "hall": {
     "needs": "any", "play": "sheets", "from": 5,
     "doc": "She goes down into a dust sheet among others (LordSheets); they close about the man, and hers stands up. On hers lies her wreath: struck while it lies, it is torn off her.",
-    "sheet": {"every_s": 9.0, "sinks_s": 1.6, "slides_s": 2.2, "mps": 3.0, "near_m": 2.2, "lies_s": 1.5, "reach_m": 2.8, "lord": 0.12, "reels_s": 2.6},
+    "sheet": {"every_s": 9.0, "sinks_s": 1.6, "slides_s": 2.2, "mps": 3.0, "near_m": 2.2, "lies_s": 1.5, "reach_m": 2.1, "lord": 0.12, "reels_s": 2.6},
     "strokes": {
      "hand": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.8, "windup_k": 1.4, "damage_k": 1.15, "cone_deg": 70.0, "commit_s": 0.4},
      "sleeves": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.5, "damage_k": 1.0, "cone_deg": 200.0, "commit_s": 0.4},

@@ -91,6 +91,8 @@ func _bends(rec: Dictionary, now: float) -> void:
 
 func _sees(rec: Dictionary, who: Dictionary, now: float) -> void:
 	if String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
+		if _at_floor >= 0.0 and (doing != "bends" or _until - now < 1.2):      # (struck out of what she owed: that is an answer to it, and she is not kept whole for another)
+			_saw(STROKE)
 		_lets_be(rec, now)
 		return
 	match doing:

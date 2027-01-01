@@ -161,6 +161,7 @@ func _goes_under(rec: Dictionary, who: Dictionary, now: float, dt: float) -> voi
 			rose_n += 1
 			rec.hold_t = 0.0
 			var reach := float(_sheet().get("reach_m", 2.3))
+			rec["blow_reach_add_m"] = reach        # (whom it finds is said here, and by the grit: not by the arm of the body she took)
 			for row: Dictionary in live.best._rows:
 				var a := row.get("actor") as RigActor
 				if a != null and is_instance_valid(a) and not a.is_down() and not bool(row.get("untouchable", false)) \

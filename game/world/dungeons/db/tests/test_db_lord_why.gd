@@ -8,6 +8,7 @@ extends "res://world/dungeons/db/tests/test_db_lord_bier.gd"
 ##   LP1  planted: no grit, and LW1 is red for every one of them
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_why.gd
 
+const Sluice := preload("res://world/dungeons/db/tests/test_db_lord_sluice.gd")
 const LORDS: Array[String] = ["bone_lich", "naga_oracle", "grey_lady", "blight_source", "smuggler_queen"]
 
 
@@ -20,7 +21,7 @@ func _run() -> void:
 	_world.setup(DelveBotRun.boot(""))
 	RegionSwitch.play(5)
 	for id: String in LORDS:
-		_plan = Duels.plan_for(DbBossBook.def_of(id), 2, knobs)
+		_plan = Duels.plan_for(DbBossBook.def_of(id), 2, knobs) if id != "smuggler_queen" else Sluice.sluice_place("qu")      # (her chain belongs to the hall with quays)
 		if _plan.is_empty():
 			_ok(false, "%s has a place" % id)
 			continue
@@ -28,7 +29,7 @@ func _run() -> void:
 		var got := _low_blow()
 		_ok(bool(got.came) and bool(got.rim) and float(got.far) >= float(got.stood), "LW1 %s, %s: the grit runs %.1f m out, he was found at %.1f m" % [id, got.stroke, got.far, got.stood], str(got))
 		_ok(bool(got.fell) and String(got.why) != "" and String(got.why).contains(String(got.tell)) and String(got.why).length() > String(got.tell).length() + 8, "LW2 %s: %s" % [id, got.why], str(got))
-		_ok(String(got.broke) != "" and String(got.late) == "", "LW3 %s: felled into a broken guard he is told of the blow that broke it, later not" % id, str(got))
+		_ok(String(got.tell) != "" and String(got.broke).contains(String(got.tell)) and not String(got.late).contains(String(got.tell)), "LW3 %s: felled into a broken guard he is told of the blow that broke it, later not" % id, str(got))
 		DbBossLive.planted_no_rim = true
 		var bare := _low_blow()
 		DbBossLive.planted_no_rim = false

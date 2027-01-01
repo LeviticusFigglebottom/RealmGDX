@@ -3,6 +3,7 @@
   "schema_version": 1,
   "theme": "fantasy",
   "barred": {"kinds": ["barrow", "crypt", "cult_shrine", "haunted_manor"], "prompt": "[@interact] Lift the beam and go up to the first hall"},
+  "others": {"ziggurat": ["obsidian_warden", "naga_oracle"], "ice_cavern": ["den_mother", "obsidian_warden"]},
   "second": {
     "hole": {"prompt": "[@interact] Climb the robbers' rope up to their hole", "out": "You crawl out of the robbers' hole. The way you went in is {m} paces to the {way}."},
     "shaft": {"prompt": "[@interact] Climb the old shaft to the daylight", "out": "You climb out of the old shaft, and the grate falls shut behind you. The way you went in is {m} paces to the {way}."},

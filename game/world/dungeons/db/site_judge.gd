@@ -122,10 +122,15 @@ static func _before_boss(plan: Dictionary, boss: String) -> String:
 	return boss
 
 
+## The lord this place was dealt (SiteDeal), else the one its kind is known for.
+static func dealt(plan: Dictionary, own: String) -> String:
+	return String(((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("deal", own))
+
+
 ## The kind's own boss: when the plan's boss body is not one of the kind's boss definition's bodies, it becomes one
 ## (one the kind's dwellers name as a boss when there is one), so DbBossBook.pick gives the kind its own boss.
 static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
-	var want := String(r.get("boss", ""))
+	var want := dealt(plan, String(r.get("boss", "")))
 	if want == "" or ((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).has("lord"):      # (a lord was called here: LordHalls)
 		return
 	var def: Dictionary = {}
@@ -273,7 +278,7 @@ static func check(plan: Dictionary, J: Dictionary = {}) -> Array:
 			has_end = true
 	if not has_end:
 		v.append("NO_CHOICE")
-	var want := String(row(String(plan.get("kind", "")), J).get("boss", ""))
+	var want := dealt(plan, String(row(String(plan.get("kind", "")), J).get("boss", "")))
 	var body := String(DbBossBook.boss_pack(plan).get("species", ""))
 	if LordHalls.has_come(plan):                                  # (the one called to a village's nearest place, whatever its kind)
 		want = LordHalls.LORD
