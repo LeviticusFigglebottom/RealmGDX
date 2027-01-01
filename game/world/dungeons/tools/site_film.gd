@@ -6,6 +6,7 @@ extends SceneTree
 ##   ... -- out=<dir> id=made_bearers_fire_1 lord
 ##       how he comes and what breaks: the hero walks up his hall, a frame every 0.4 s until he fights; then his last phase, the bowls lit
 ##       one after another, and what follows (lord_<nn>.jpg, the clock and the event's state in the FILM lines)
+##       dark: instead of the last phase, what a frame costs before, in and after his dark, with nobody but the game at work (also --headless)
 ##       blows=3: instead of the last phase, how he stands, goes round him and strikes, as far as his third blow (blow_<nnn>.jpg)
 ##   ... -- out=<dir> id=last_procession play [god]
 ##       he walks it from mouth to way out by keys alone: move_forward, interact, the attack key; a frame every two seconds,
@@ -279,6 +280,9 @@ func _his_coming() -> void:
 	if _args.has("blows"):
 		await _his_blows(b, int(_args.blows))
 		return
+	if _args.has("dark"):
+		await _dark_cost(b)
+		return
 	# his last phase, seen from the side
 	_lv.world.teleport_player(a, bed + way * 9.0 + side * 6.5 + Vector3(0, 0.1, 0))
 	_turn(bed + way * 3.0)
@@ -305,6 +309,36 @@ func _his_coming() -> void:
 	_turn(bed)
 	await _frames(30)
 	_shot("lord_%02d" % n)
+
+
+## What a frame costs before and in his dark, by nobody but the game: the hero stands, then struggles on by himself (no bot thinks here).
+func _dark_cost(b: DbBossLive) -> void:
+	var ai := b.boss_rec().ai as MonsterAI
+	for part: Array in [["light", 1.0], ["called", 0.6], ["dark", 0.3], ["dark_blows", 0.3], ["dark_ended", 0.3]]:
+		ai.hp = ai.max_hp * float(part[1])
+		b._phases(b.fight.on_hp(float(part[1])), 0)
+		await _frames(30)
+		var proc: Array[float] = []
+		var phys := 0.0
+		var whole: Array[float] = []
+		var began := _clock
+		while _clock - began < 8.0:
+			_turn(b.best.cell_to_world(b.boss_rec().cell as Vector3))
+			if String(part[0]) == "dark_blows" and proc.size() % 40 == 0:       # a blade that slides off him
+				b.best._damage_occupant(b.boss_rec(), 5.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+			if String(part[0]) == "dark_ended" and proc.is_empty():
+				for i in 4:
+					b.use("bowl:%d" % i, 0)
+			var t := Time.get_ticks_usec()
+			await _frame()
+			whole.append((Time.get_ticks_usec() - t) / 1000.0)
+			proc.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+			phys = maxf(phys, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		whole.sort()
+		proc.sort()
+		print("FILM DARK %s: dark %s, %d frames, middle %.1f ms, 99th %.1f, worst %.1f; script middle %.1f, worst %.1f; physics worst %.1f; foes awake %d" % [String(part[0]), str(b.fight.dark), whole.size(),
+			whole[whole.size() / 2], whole[int(whole.size() * 0.99)], whole[-1], proc[proc.size() / 2], proc[-1], phys, b.best.occupants.filter(func(o: Dictionary) -> bool: return bool(o.alive) and bool(o.awake)).size()])
+		_shot("dark_%s" % String(part[0]))
 
 
 ## How he stands, goes round him and strikes, through `want` blows: a frame every 0.12 s, the hero on his feet before him.

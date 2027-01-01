@@ -176,6 +176,20 @@ func _hall() -> void:
 	_put(bl, far)
 	_tick(bl, 2.0)
 	var still := not bl.engaged and ev.arriving == "still"
+	bl.best.rouse_keeper(0, bl.best.cell_to_world(far), "another_room")
+	_tick(bl, 3.0)
+	var deaf := not bl.engaged
+	var heard := bl.best.rouse_keeper(0, bl.best.cell_to_world(far), String(bl.card.room)) == bl.boss_id
+	_tick(bl, DungeonBestiary.ROUSE_S * 0.6)
+	var turns := not bl.engaged
+	_tick(bl, DungeonBestiary.ROUSE_S * 0.6)
+	_ok(heard and turns and bl.engaged, "LE4 whoever opens the hoard in his hall has him up, however far from him it lies, after the pause a robber is given", "heard %s, engaged %s" % [heard, bl.engaged])
+	_ok(deaf, "LE4 planted: the hoard of another room does not get him up")
+	bl = _mount()
+	rec = bl.boss_rec()
+	ev = bl.event
+	_put(bl, far)
+	_tick(bl, 1.0)
 	hero.global_position = bl.best.cell_to_world(rec.cell as Vector3) + Vector3(7.0, 0, 0)
 	_tick(bl, 0.2)
 	var up := bl.engaged and ev.arriving == "up"

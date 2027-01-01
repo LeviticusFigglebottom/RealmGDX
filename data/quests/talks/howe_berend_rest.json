@@ -1,0 +1,20 @@
+{
+  "_doc": "Berend, when the king has been laid to rest: his light must burn on, and somebody has to buy the oil. {price}: rules.winter_cp in coppers.",
+  "id": "howe_berend_rest",
+  "who": "howe_berend",
+  "owner": "howe_keeper",
+  "starts_when": ["rested", "!paid"],
+  "speaks_first": {"how": "calls_then_opens", "within_m": 6.0, "opens_m": 2.5},
+  "nodes": {
+    "start": {
+      "says": ["Six barrels a winter, honestly bought. I've four coppers. Who buys the oil now?"],
+      "again": ["It's the oil again. Who buys it?"],
+      "rows": [
+        {"id": "i_will", "say": "I will. ({price} coppers for this season)", "when": ["can_pay"], "do": "pay", "once": false, "ends": true, "answer": ["Then you'll see it from the road, when you come by at night."]},
+        {"id": "marta", "say": "Ask Marta at the Flagon.", "when": ["marta_lives", "boy_home"], "do": "ask_marta", "ends": true, "answer": ["After what it cost her?", "I'll go down and ask."]},
+        {"id": "nobody", "say": "Nobody will.", "do": "nobody", "ends": true, "answer": ["Then I'll make it last."]},
+        {"id": "oil", "say": "The last of it was stolen. A boy nearly died for it.", "when": ["oil_known", "!oil_told"], "do": "told_oil", "answer": ["I knew it was too cheap. I didn't ask.", "Is he alive? Then tell him it was me, and that I'm sorry."]}
+      ]
+    }
+  }
+}

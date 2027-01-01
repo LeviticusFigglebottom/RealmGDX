@@ -660,7 +660,15 @@ static func _has_token(s: String) -> bool:
 static func _cap(s: String) -> String:
 	if s == "":
 		return s
-	return s.substr(0, 1).to_upper() + s.substr(1)
+	var out := s.substr(0, 1).to_upper() + s.substr(1)
+	for stop: String in [". ", "! ", "? "]:                # ({near}, {boss} may begin a later sentence: "the great cave troll ...")
+		var at := out.find(stop)
+		while at >= 0:
+			var i := at + stop.length()
+			if i < out.length():
+				out = out.substr(0, i) + out.substr(i, 1).to_upper() + out.substr(i + 1)
+			at = out.find(stop, i)
+	return out
 
 
 static func _draw(plan: Dictionary, salt: int, n: int, lo: int, hi: int) -> int:
