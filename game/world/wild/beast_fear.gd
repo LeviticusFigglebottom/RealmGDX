@@ -105,6 +105,15 @@ static func away(pos: Vector3, dir: Vector3, beast: Vector3) -> float:
 	return -1.0 if dir.dot(beast - pos) > 0.0 else 1.0
 
 
+## Whoever wants to hear that somebody got away from one and goes on (lane U: the tale reaches the next place): called with (lv, at, species).
+static var hears: Array[Callable] = []
+
+static func got_away(lv: Node, at: Vector3, species: String) -> void:
+	hears = hears.filter(func(c: Callable) -> bool: return c.is_valid())
+	for c: Callable in hears:
+		c.call(lv, at, species)
+
+
 static func over(lv: Node, pos: Vector3) -> bool:
 	return near(lv, pos, num("clear_m"), true).is_empty()
 

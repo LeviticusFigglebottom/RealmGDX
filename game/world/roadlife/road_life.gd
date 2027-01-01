@@ -946,6 +946,7 @@ func _turn_back(lv: Node, sid: String, fd: Dictionary, T: float, where: Vector3)
 	var r: Dictionary = _roads[String(fd["road"])]
 	var stood := float(fd["s"]) if fd.has("door") else _ran_to(r, fd, T)
 	fd["turn"] = T
+	BeastFear.got_away(lv, where, String(fd["beast"]))
 	for p: Dictionary in parties_near(lv, where, 3000.0):
 		if String(p["sid"]) == sid:
 			fd["lost"] = float(fd["lost"]) + RoadParties.lost_min(p, stood)
