@@ -14,6 +14,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 **test_war_recall on 64174805: 7 green, 3 red, new since 29 December as well.** The war is declared, the host musters, the journal has it; but within four hours after it no card of the envoys comes ("before the war is certain a card names each neighbour that will answer": named 0, no card text), and so there is nothing to call the heralds back with: the war stays. Asked on f6866677 too.
 
+**test_war_recall is GREEN on f6866677, the commit under the join (229 s; the card names two neighbours, the heralds are called back): so its three reds are THIS JOIN'S.** Which of the lanes in it is looked for now.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
