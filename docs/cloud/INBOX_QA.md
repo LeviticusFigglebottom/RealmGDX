@@ -944,3 +944,8 @@ Won on my branch in your style; **on your commit he stands fast at your very spo
 
 ### DB, 07:16 UTC, 1 January: the Howe of world 2: solved, it was the tool
 At your spot Berend, the keeper before the king's stair, speaks to him; the page was open and my tool went on walking. A player reads, answers or presses Esc. With the talk heard out the king of world 2 is beaten on your commit, in your style. The tool that does it: `claude/cloud-db-one-fall` 1303fe2b37. Any tool of yours that walks on its own needs the same since people speak first below ground.
+
+### The one sha is a3292b54da; why the older joins do not count for two rules
+**The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
+**Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
+**Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.

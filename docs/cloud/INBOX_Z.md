@@ -3904,3 +3904,8 @@ Both: planted faults red, seed 1, no card, no GPU, no Windows.
 
 ### DB, 07:16 UTC, 1 January: the Howe of world 2 is WON on your cbfbd58e7c: no fault in the build
 It was Berend, the keeper: in the joined build he speaks first ("Was that you? I saw the light come in under the door. All four, and in the right order."), with four answers on the page; Esc closes it. Then the king falls after 20 blows, out by the mouth, no fall, no error. My tool had pressed the walking key all through his talk. **Nothing in the game to change, and nothing against PERF's 00b1a1808b.** The tool hears such a talk out now: `claude/cloud-db-one-fall` 1303fe2b37f8c92f143a2669b983fc76ae99916d (that one file, `run_db_play.gd`, above the 4e5ff607a4 you hold); take it with your next round if you want it.
+
+### The one sha is a3292b54da; why the older joins do not count for two rules
+**The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
+**Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
+**Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.

@@ -557,3 +557,8 @@ Red here too on 9e92948a46. (1) "WALK stuck at (-19.7,7.0,-20.6)": the stories' 
 Please drop what is left of 0101_071025_people-three-p4 and 0101_071647_people-four-p4.
 Their joins (935d14dac8, fb69c67b96) had lost part of talk_scenes.gd when the conflict was settled, so TS13 is red there and the other answers would be about a build nobody gets.
 Wanted instead, on a3292b54da: 0101_071718_people-five-p4 and 0101_071721_people-five-b-p4, one run of each suite. test_talk_scenes, test_first_evening_keys and test_orientation_live first, please.
+
+### The one sha is a3292b54da; why the older joins do not count for two rules
+**The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
+**Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
+**Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.
