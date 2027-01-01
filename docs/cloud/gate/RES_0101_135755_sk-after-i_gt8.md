@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (FINAL, 15:45 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (FINAL, 15:51 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -74,4 +74,8 @@ W_STALL_DAY: 15 passed, 0 failed
 **LA7's cause, by the probe: the town's own realm has no host in the field, so none can come.** In all 40 days of the wait the Chronicle lists six to eight armies, and not one belongs to Duniafell's owner; the test gives 6000 men to hosts of that owner, which is nobody. The besiegers stand at Duniafell the whole time with their 40 men, and the works go on slowly (`done_bp` 1944 to 3622 in 36 days). So the row rests on a world in which the town's ruler has called out a host; with this join's Chronicle seed 3 is not such a world any more. Two cures for the test: look for a seed whose besieged town has its own realm's army in the field, or end the siege by another staged way (peace). Whether a ruler should leave a town to 40 men for 40 days without calling anybody out is a question for W; I have not looked into that rule.
 
 **test_at_ease once more: my "not the join's" was too quick. On the named head 66d7fd8655 the suite is green (267 s).** The five rows came with WEAPONS' gear commits that this join holds: it is green on 73c505dc, 08fcbad2 and 10182a88, and red in these five rows on 277c4c8e ("Beside a tall board the scabbard hangs closer to his leg"). That commit's parent is running here now, to say whether it is that one.
+
+**test_at_ease, proved: its five red rows begin with 277c4c8e24 ("Beside a tall board the scabbard hangs closer to his leg, not through the board's edge").** On the commit before it, dbb3ddb5c9, the suite is green (220 s, GT8, 15:50 UTC); on 277c4c8e it is red twice (GT10, 0101_072044). The rows: a robe running and sprinting with battle axe and kite on the hip (6.0 and 5.9 cm into the skirt), robe and small man sitting (2.1 cm into the ground), a tall man riding with sword and heater (5.8 cm off him). Named head 66d7fd8655: green.
+
+**All eight of GT8's here have run on 070e4a28: six green (guild_stall_live, w_stall_day_live, n_own_tasks, law_tasks, falls_footing, falls_rim), at_ease and siege_asked_live red as told above.**
 
