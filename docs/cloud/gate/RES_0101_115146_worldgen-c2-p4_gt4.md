@@ -1,12 +1,13 @@
-# Result 0101_115146_worldgen-c2-p4_gt4 (part, 12:02 UTC, 1 to come)
+# Result 0101_115146_worldgen-c2-p4_gt4 (FINAL)
 - branch: claude/prod-worldgen-five-try47-p4; run on 4a796e3f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 **GT4 has both counts.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | zz_census, three worlds | dark_age:1 shattered_provinces:2 free_cities:1 | PASS | 373 | 3.7 | 0 | - | 4a796e3f |
+| zz_census, the scan | scan:old_empire:1:6 scan:free_cities:1:6 scan:frontier_colonies:1:6 scan:dark_age:1:6 scan:shattered_provinces:1:6 scan:daggerfall_classic:1:6 | PASS | 753 | 5.5 | 0 | - | 4a796e3f |
 
 zz_census, three worlds, the lines asked for:
 ```
@@ -107,4 +108,42 @@ TEACH {"schools":["yard","temple","study","guild","counting","butts","hearth"],"
 TEACH {"schools":["mages","temple","yard","ring","hall","hearth","forge","guild","counting","study","saddle","healer","back_room"],"sid":"s216172782113783821","skills":[["elements"],["mysteries"],["blade","heavy","polearm"],["unarmed","athletics"],["stewardship","leadership"],["charm"],["smithing"],["engineering"],["trade"],["tactics","scouting"],["riding"],["medicine"],["roguery","short"]],"world":"free_cities:1"}
 ```
 
-To come: zz_census, the scan
+zz_census, the scan, the lines asked for:
+```
+SCAN old_empire:1 home Belorgard country { "clanfolk 3": 2, "clanfolk 1": 3, "clanfolk 0": 10, "clanfolk 2": 1 } world { "?": 40 }
+SCAN old_empire:2 home Belorgard country { "imperial 3": 1, "imperial 1": 5, "clanfolk 2": 1, "hearthfolk 3": 1, "clanfolk 1": 4, "fjordfolk 1": 2, "fjordfolk 0": 4, "imperial 0": 10, "clanfolk 0": 9, "hearthfolk 0": 2 } world { "?": 40 }
+SCAN old_empire:3 home Belorgard country { "imperial 3": 1, "imperial 1": 2, "clanfolk 1": 5, "fjordfolk 2": 1, "clanfolk 3": 1, "fjordfolk 1": 1, "fjordfolk 0": 5, "clanfolk 0": 10, "fenfolk 1": 1, "imperial 0": 6, "fenfolk 0": 2 } world { "?": 40 }
+SCAN old_empire:4 home Belorgard country { "fjordfolk 3": 2, "fjordfolk 1": 1, "imperial 1": 1, "clanfolk 1": 1, "fjordfolk 2": 1, "hearthfolk 1": 1, "clanfolk 0": 4, "fjordfolk 0": 5, "imperial 0": 1, "hearthfolk 0": 1 } world { "?": 40 }
+SCAN old_empire:5 home Belorgard country { "hearthfolk 3": 2, "hearthfolk 1": 3, "hearthfolk 0": 10, "hearthfolk 2": 1 } world { "?": 40 }
+SCAN old_empire:6 home Belorgard country { "hearthfolk 3": 1, "hearthfolk 0": 6, "hearthfolk 1": 3, "fenfolk 1": 1, "fjordfolk 2": 1, "fjordfolk 3": 1, "clanfolk 1": 1, "fenfolk 0": 2, "imperial 1": 1, "fjordfolk 0": 3, "clanfolk 0": 2, "imperial 0": 1 } world { "?": 40 }
+SCAN free_cities:1 home Belorgard country { "hearthfolk 4": 1, "clanfolk 0": 1, "fjordfolk 1": 2, "fjordfolk 3": 1, "hearthfolk 2": 1, "fjordfolk 0": 6, "hearthfolk 0": 2 } world { "?": 14 }
+SCAN free_cities:2 home Belorgard country { "imperial 4": 1, "fjordfolk 1": 2, "imperial 1": 2, "imperial 3": 1, "clanfolk 2": 1, "hearthfolk 1": 1, "fjordfolk 0": 4, "imperial 0": 6, "clanfolk 0": 2, "hearthfolk 0": 1 } world { "?": 14 }
+SCAN free_cities:3 home Belorgard country { "fjordfolk 3": 1, "fjordfolk 0": 5, "fjordfolk 1": 2, "clanfolk 2": 1, "imperial 3": 1, "hearthfolk 1": 1, "clanfolk 0": 2, "imperial 0": 2, "hearthfolk 0": 2 } world { "?": 14 }
+SCAN free_cities:4 home Belorgard country { "clanfolk 4": 1, "clanfolk 2": 1, "clanfolk 1": 1, "fjordfolk 1": 1, "imperial 2": 1, "fjordfolk 4": 1, "clanfolk 0": 3, "fjordfolk 0": 5, "imperial 0": 1 } world { "?": 14 }
+SCAN free_cities:5 home Belorgard country { "fenfolk 3": 1, "fenfolk 1": 1, "hearthfolk 0": 2, "fjordfolk 0": 1, "fenfolk 2": 1, "hearthfolk 3": 1, "fenfolk 0": 3 } world { "?": 14 }
+SCAN free_cities:6 home Belorgard country { "hearthfolk 4": 1, "hearthfolk 1": 2, "hearthfolk 0": 3, "imperial 4": 1, "clanfolk 2": 1, "imperial 0": 1, "clanfolk 0": 2 } world { "?": 14 }
+SCAN frontier_colonies:1 home Belorgard country { "clanfolk 2": 2, "clanfolk 0": 9, "clanfolk 1": 3, "hearthfolk 2": 1, "imperial 1": 1, "fjordfolk 1": 2, "hearthfolk 0": 5, "imperial 0": 2, "hearthfolk 1": 1, "fjordfolk 0": 3 } world { "?": 28 }
+SCAN frontier_colonies:2 home Belorgard country { "clanfolk 2": 1, "clanfolk 0": 8, "hearthfolk 1": 1, "clanfolk 1": 4, "hearthfolk 2": 1, "imperial 2": 1, "hearthfolk 0": 8, "imperial 0": 2 } world { "?": 28 }
+SCAN frontier_colonies:3 home Belorgard country { "imperial 2": 1, "clanfolk 1": 5, "clanfolk 0": 11, "fjordfolk 2": 2, "fenfolk 0": 3, "fjordfolk 1": 3, "fenfolk 1": 1, "fjordfolk 0": 9 } world { "?": 28 }
+SCAN frontier_colonies:4 home Belorgard country { "fjordfolk 2": 2, "fjordfolk 1": 4, "fenfolk 1": 1, "clanfolk 2": 1, "hearthfolk 1": 2, "imperial 0": 1, "clanfolk 1": 1, "fjordfolk 0": 6, "fenfolk 0": 2, "clanfolk 0": 3, "hearthfolk 0": 3 } world { "?": 28 }
+SCAN frontier_colonies:5 home Belorgard country { "hearthfolk 2": 2, "hearthfolk 1": 3, "hearthfolk 0": 7, "fenfolk 2": 1, "clanfolk 1": 1, "fenfolk 0": 1, "clanfolk 0": 2 } world { "?": 28 }
+SCAN frontier_colonies:6 home Belorgard country { "fenfolk 2": 2, "fenfolk 1": 4, "hearthfolk 2": 1, "fenfolk 0": 9, "hearthfolk 1": 3, "imperial 0": 2, "imperial 1": 1, "hearthfolk 0": 7 } world { "?": 28 }
+SCAN dark_age:1 home Belorgard country { "clanfolk 1": 3, "hearthfolk 0": 5, "imperial 0": 2, "hearthfolk 2": 1, "hearthfolk 3": 1, "fjordfolk 0": 1, "clanfolk 0": 6 } world { "?": 20 }
+SCAN dark_age:2 home Belorgard country { "hearthfolk 2": 2, "hearthfolk 1": 2, "hearthfolk 0": 7, "imperial 2": 1, "clanfolk 0": 1, "fenfolk 1": 1, "fjordfolk 1": 1, "imperial 0": 2, "fenfolk 0": 1, "fjordfolk 0": 1 } world { "?": 20 }
+SCAN dark_age:3 home Belorgard country { "clanfolk 1": 4, "clanfolk 3": 1, "clanfolk 2": 1, "clanfolk 0": 11 } world { "?": 20 }
+SCAN dark_age:4 home Belorgard country { "clanfolk 1": 2, "fjordfolk 1": 2, "clanfolk 2": 1, "clanfolk 3": 1, "fjordfolk 0": 5, "clanfolk 0": 4 } world { "?": 20 }
+SCAN dark_age:5 home Belorgard country { "clanfolk 2": 1, "clanfolk 0": 2, "fjordfolk 0": 1, "hearthfolk 1": 1, "hearthfolk 3": 1, "hearthfolk 2": 1, "hearthfolk 0": 5, "fenfolk 1": 1, "fenfolk 0": 1 } world { "?": 20 }
+SCAN dark_age:6 home Belorgard country { "imperial 1": 2, "clanfolk 1": 1, "fjordfolk 1": 1, "imperial 2": 1, "hearthfolk 3": 1, "clanfolk 0": 1, "imperial 0": 2, "fjordfolk 0": 1, "hearthfolk 0": 2 } world { "?": 20 }
+SCAN shattered_provinces:1 home Belorgard country { "fjordfolk 3": 2, "fjordfolk 1": 3, "fjordfolk 0": 10, "fjordfolk 2": 1, "hearthfolk 1": 2, "hearthfolk 0": 5 } world { "?": 48 }
+SCAN shattered_provinces:2 home Belorgard country { "hearthfolk 3": 1, "hearthfolk 1": 2, "hearthfolk 0": 9, "fjordfolk 1": 3, "hearthfolk 2": 1, "imperial 2": 1, "fenfolk 1": 2, "clanfolk 1": 2, "fjordfolk 0": 5, "imperial 0": 2, "fenfolk 0": 3, "clanfolk 0": 3 } world { "?": 48 }
+SCAN shattered_provinces:3 home Belorgard country { "clanfolk 3": 2, "clanfolk 1": 3, "clanfolk 2": 1, "clanfolk 0": 11 } world { "?": 48 }
+SCAN shattered_provinces:4 home Belorgard country { "fjordfolk 3": 2, "clanfolk 0": 2, "imperial 1": 1, "fjordfolk 1": 2, "fjordfolk 2": 1, "hearthfolk 1": 1, "imperial 0": 1, "fjordfolk 0": 7, "hearthfolk 0": 1 } world { "?": 48 }
+SCAN shattered_provinces:5 home Belorgard country { "hearthfolk 2": 2, "hearthfolk 1": 5, "hearthfolk 0": 14, "hearthfolk 3": 1 } world { "?": 48 }
+SCAN shattered_provinces:6 home Belorgard country { "hearthfolk 1": 5, "fenfolk 1": 5, "hearthfolk 2": 1, "fenfolk 3": 1, "hearthfolk 0": 9, "fenfolk 0": 10 } world { "?": 48 }
+SCAN daggerfall_classic:1 home Belorgard country { "clanfolk 3": 1, "clanfolk 1": 2, "fjordfolk 1": 1, "clanfolk 0": 7, "clanfolk 2": 1, "fjordfolk 3": 1, "fjordfolk 0": 3 } world { "?": 90 }
+SCAN daggerfall_classic:2 home Belorgard country { "fenfolk 3": 2, "fenfolk 1": 4, "fjordfolk 1": 3, "fenfolk 2": 1, "clanfolk 0": 1, "fenfolk 0": 12, "fjordfolk 0": 6 } world { "?": 90 }
+SCAN daggerfall_classic:3 home Belorgard country { "fenfolk 3": 1, "clanfolk 1": 5, "fenfolk 1": 2, "fenfolk 2": 1, "clanfolk 3": 1, "clanfolk 0": 14, "fenfolk 0": 7 } world { "?": 90 }
+SCAN daggerfall_classic:4 home Belorgard country { "imperial 3": 1, "imperial 1": 2, "imperial 0": 4, "clanfolk 1": 2, "clanfolk 2": 1, "clanfolk 3": 1, "hearthfolk 0": 1, "clanfolk 0": 5 } world { "?": 90 }
+SCAN daggerfall_classic:5 home Belorgard country { "fjordfolk 3": 1, "fjordfolk 1": 4, "fjordfolk 2": 1, "clanfolk 3": 1, "clanfolk 1": 6, "imperial 1": 2, "clanfolk 0": 15, "fjordfolk 0": 8, "imperial 0": 3 } world { "?": 90 }
+SCAN daggerfall_classic:6 home Belorgard country { "fenfolk 3": 2, "fenfolk 1": 4, "imperial 1": 2, "fenfolk 2": 1, "fenfolk 0": 9, "imperial 0": 2 } world { "?": 90 }
+```
