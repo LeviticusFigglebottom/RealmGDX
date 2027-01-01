@@ -1,9 +1,10 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 31 to come, 19:48 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 30 to come, 19:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
+| test_config_live_world | PASS | 0 | 69 | 0 | 0 |
 | test_directive_desk_live | PASS | 0 | 134 | 0 | 0 |
 | test_keys_come_back_pairs_1 | PASS | 0 | 192 | 0 | 0 |
 | test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
@@ -26,6 +27,10 @@
 | test_wild_evenings_journey_probe | **FAIL** | 1 | 295 | 0 | 1 |
 
 **test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
+```
+```
+
+**test_config_live_world** (rc=0, 69 s)
 ```
 ```
 
