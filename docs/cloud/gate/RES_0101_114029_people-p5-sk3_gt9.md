@@ -1,6 +1,6 @@
-# Result 0101_114029_people-p5-sk3_gt9 (part, 2 to come, by GT9)
+# Result 0101_114029_people-p5-sk3_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p5-sk @ b42a4fa4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **10 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 3
 
 **Taken by GT9, 11:41 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_stays, test_hamlet_play, test_hamlet_book, test_quest_where, test_own_past, test_wagon_and_boy, test_place_word, test_grammar_fixes, test_life_regard, test_talk_face.** What is not named here is free.
 
@@ -12,6 +12,7 @@
 | test_talk_menu | b42a4fa4 | pass | 520 | 6.7 | 0 |
 | test_talk_scenes | b42a4fa4 | pass | 185 | 6.7 | 0 |
 | test_talk_stays | b42a4fa4 | pass | 365 | 6.2 | 0 |
+| test_hamlet_play | b42a4fa4 | **FAIL** rc=1 | 1322 | 6.6 | 1 |
 | test_hamlet_book | b42a4fa4 | pass | 225 | 3.8 | 0 |
 | test_quest_where | b42a4fa4 | pass | 157 | 5.0 | 0 |
 | test_own_past | b42a4fa4 | pass | 737 | 5.6 | 0 |
@@ -19,6 +20,14 @@
 | test_place_word | b42a4fa4 | pass | 44 | 3.6 | 0 |
 | test_grammar_fixes | b42a4fa4 | pass | 54 | 3.7 | 0 |
 | test_talk_face | b42a4fa4 | pass | 46 | 3.8 | 0 |
+
+**test_hamlet_play** @ b42a4fa4 (rc=1, 1322 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'speaker' on a base object of type 'RefCounted (Agent)'.
+FAIL HP9 no SCRIPT ERROR  [["hamlet_play_lib.gd:205 talk_with Invalid access to property or key \'speaker\' on a base object of type \'RefCounted (Agent)\'. "]]
+HAMLET PLAY seed 5: 1 FAILED
+SUMMARY 14/15
+```
 
 **test_wagon_and_boy** @ b42a4fa4 (rc=-15, 263 s)
 ```
