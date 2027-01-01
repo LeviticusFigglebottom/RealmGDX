@@ -1,11 +1,12 @@
-# Result 0101_003738_interface-head1-p4_gt10 (part, 5 to come, by GT10)
+# Result 0101_003738_interface-head1-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-interface-p4 @ f1b8d51e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 1 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **3 suites green, 1 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **Taken by GT10, 00:48 UTC: test_m7_screens, test_valley_polish, test_hub_window_rule, test_every_script_loads, test_realm_ledger, test_pad_first_hour, test_pad_pages.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_m7_screens [--fixed-fps 30] | f1b8d51e | pass | 50 | 3.3 | 0 |
 | test_valley_polish [--fixed-fps 60] | f1b8d51e | **FAIL** rc=1 | 281 | 4.9 | 0 |
 | test_every_script_loads | f1b8d51e | pass | 136 | 3.3 | 0 |
 | test_realm_ledger | f1b8d51e | pass | 50 | 3.4 | 0 |
