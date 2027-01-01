@@ -1,5 +1,5 @@
 # RES 0101_063127_people-one-regard-let-it-run-3000-s-RG12-is-wanted_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 08:30 UTC. claude/prod-people-p4-join 9c5667d79. **Taken by GT7, 06:49 UTC: test_life_regard.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 08:32 UTC. claude/prod-people-p4-join 9c5667d79. **Taken by GT7, 06:49 UTC: test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
@@ -8,6 +8,13 @@
 - **RG9 and RG10 turn green:** these two are the rule `OrientationLine.holds_others` (nobody stops him with his own matter while the first line is open), and the test wants the line ended or the switch on.
 - **RG7 and RG8 stay red, so they are NOT explained by it and are open:** no guard asks the Warden for a shift ("There's work on the board that wants doing" is all he says), and the promise of RG8 follows from that. Green on plain fab4e31a8.
 - RG4, RG5 and RG6 are red in that run and green without the switch; RG3, RG3b and RG12 are red in both.
+
+**08:35 UTC, a probe of every guard and night (six days), and what it allows to say about RG7 and RG8:**
+- In the journey as it is played, the first line's rule is enough by itself: `ValleyTalk._regard_ask` returns on its first line while `OrientationLine.holds` is true.
+- **The run with the rule off says nothing about RG7 after all:** in it he is not taken for a Warden (the room costs 7 and not 3, RG4 to RG6 are red), and only a Warden or an Elder is asked for a shift (`_ask_watch`). Why the switch costs him his standing I do not know; that is a question of its own.
+- The nights pass (7 copper each, the purse goes down), so it is not the old bed at the door.
+- Guards bring him the board's work instead (three times in six days).
+**So RG7 and RG8 are open, with one sufficient cause known.** The clean test: take the line to its end (or let it go in the journal) and then ask; then RG7 speaks for itself.
 
 ## Red
 - `test_life_regard` rc 7, 1770 s, 0 SCRIPT ERROR, peak 5175 MB, 1 beside at start
