@@ -436,6 +436,27 @@
       {"t": "Ask anyone: #why.cause_body#.", "tags": ["curt"]},
       "Because #why.cause_body#."
     ],
+    "why.event": [
+      {"t": "It began with the wagons. They set out on {fact.cause.place}, and that's the last anybody saw of them.", "when": ["fact.cause.kind == situation.caravan_missing"]},
+      {"t": "Because the wagons never came in. You don't notice how much is on a wagon until it isn't there.", "when": ["fact.cause.kind == situation.caravan_missing"]},
+      {"t": "It's the caravan. Nobody's found so much as a wheel.", "when": ["fact.cause.kind == situation.caravan_missing"]},
+      {"t": "Because of the siege at {fact.cause.place}. Nothing goes in and nothing comes out.", "when": ["fact.cause.kind == situation.siege"]},
+      {"t": "There's an army round {fact.cause.place}. It all comes of that.", "when": ["fact.cause.kind == situation.siege"]},
+      {"t": "It was the fire. Everything after it was only ash.", "when": ["fact.cause.kind == event.FireStarted"]},
+      {"t": "There was a fire at {fact.cause.place}. It took more than the roof.", "when": ["fact.cause.kind == event.FireStarted"]},
+      {"t": "A house burned down at {fact.cause.place}. That's how it began.", "when": ["fact.cause.kind == event.BuildingBurned"]},
+      {"t": "Because there's a war on. There's no better reason, and no worse.", "when": ["fact.cause.kind == event.WarDeclared"]},
+      {"t": "It's the war. It gets into everything, like sand.", "when": ["fact.cause.kind == event.WarDeclared"]},
+      {"t": "There was a battle at {fact.cause.place}. It came home with the wounded.", "when": ["fact.cause.kind == event.Battle"]},
+      {"t": "It was the sickness. Once one was dead of it, the rest followed.", "when": ["fact.cause.kind == event.PlagueDeath"]},
+      {"t": "Prices went up. People go strange when bread does.", "when": ["fact.cause.kind == event.PriceShock"]},
+      {"t": "Somebody died, and it all came loose from there.", "when": ["fact.cause.kind == event.Death"]},
+      {"t": "There was a killing at {fact.cause.place}. A thing like that isn't over when it's over.", "when": ["fact.cause.kind == event.Killed"]},
+      {"t": "Something was stolen at {fact.cause.place}. It began with that.", "when": ["fact.cause.kind == event.Theft"]},
+      {"t": "Somebody set a fire on purpose at {fact.cause.place}. That's where it began.", "when": ["fact.cause.kind == event.Arson"]},
+      {"t": "They hanged somebody at {fact.cause.place}. Not everybody thought they should.", "when": ["fact.cause.kind == event.Execution"]},
+      {"t": "There's a new hand on the seal, and everybody's finding out what it does.", "when": ["fact.cause.kind == event.Succession"]}
+    ],
     "why.cause_body": [
       "{fact.cause.agent} {fact.cause.kind|verb_past} {fact.cause.victim}",
       {"t": "{fact.cause.kind|noun} at {fact.cause.place}", "w": 0.7}

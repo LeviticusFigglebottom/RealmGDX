@@ -444,7 +444,7 @@ func talk(secs: float) -> void:
 
 ## Says some lines one after another: [[the text, the mood it is said in], ...]. The mouth moves as long as they take, the
 ## face goes from one to the next with them and stays with the last for a while.
-func say(lines: Array) -> void:
+func say(lines: Array, stays := false) -> void:
 	_saying.clear()
 	_said_end()
 	for l: Array in lines:
@@ -461,7 +461,7 @@ func say(lines: Array) -> void:
 		if words != "":
 			at += int(speech_secs(words) * 1000.0)
 	_talk_ms = mini(at, Time.get_ticks_msec() + 12000)
-	_saying.append([at + 2600, &"rest"])
+	_saying.append([at + 2600, &"rest"] if not stays or not (_saying[-1][1] in FacePlay.GRAVE) else [at + 2600, _saying[-1][1]])
 
 
 func stop_talking() -> void:
@@ -494,6 +494,11 @@ func said_now() -> Array:
 		_said_from = now
 	_said_seen = now
 	return [_said, (now - _said_from) / 1000.0]
+
+
+## Whether a line of his has a gesture going or to come; asking begins nothing.
+func in_gesture() -> bool:
+	return _said != &"" and Time.get_ticks_msec() <= _said_until
 
 
 ## Nothing in this hand but what he took out himself for the line.

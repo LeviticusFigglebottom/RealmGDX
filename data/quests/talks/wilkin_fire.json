@@ -12,31 +12,31 @@
      "when": [
       "by_his_hand == true"
      ],
-     "say": "They told me who did it."
+     "say": "They told me who did it.", "feel": "stern"
     },
     {
      "when": [
       "marta_dead == true",
       "by_his_hand == false"
      ],
-     "say": "She'd have had the lamp in the window."
+     "say": "She'd have had the lamp in the window.", "feel": "grief"
     },
     {
      "when": [
       "by_his_hand == false"
      ],
-     "say": "I keep thinking about the old man. Who buys six barrels of oil and leaves the salt?"
+     "say": "I keep thinking about the old man. Who buys six barrels of oil and leaves the salt?", "feel": "weary"
     }
    ],
    "again": [
-    "It's you."
+    {"say": "It's you.", "feel": "weary"}
    ],
    "rows": [
     {
      "id": "where",
      "say": "Where did he go with it?",
      "answer": [
-      "Down the hill, with his handcart, in the dark. Six barrels of oil, and he never lit a lamp."
+      {"say": "Down the hill, with his handcart, in the dark. Six barrels of oil, and he never lit a lamp.", "feel": "worried"}
      ],
      "when": [
       "by_his_hand == false"
@@ -64,7 +64,7 @@
      ],
      "to": "howe",
      "answer": [
-      "There's only one place anybody talks about."
+      {"say": "There's only one place anybody talks about.", "feel": "worried"}
      ]
     },
     {
@@ -72,7 +72,7 @@
      "say": "Get some rest.",
      "ends": true,
      "answer": [
-      "I've slept for two days. I'll sit a bit."
+      {"say": "I've slept for two days. I'll sit a bit.", "feel": "weary"}
      ],
      "when": [
       "by_his_hand == false"
@@ -86,14 +86,14 @@
      ],
      "ends": true,
      "answer": [
-      "Go."
+      {"say": "Go.", "feel": "stern"}
      ]
     }
    ]
   },
   "howe": {
    "says": [
-    "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better."
+    {"say": "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better.", "feel": "worried"}
    ],
    "again": [
     "That howe is still dark, if you were wondering. I was."

@@ -1,0 +1,31 @@
+{
+ "id": "aldric_bout",
+ "who": "ser_aldric",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "Gladly. Until one of us has had enough, and nobody is carried home."
+   ],
+   "rows": [
+    {
+     "id": "now",
+     "say": "I'm ready.",
+     "do": "bout",
+     "ends": true,
+     "answer": [
+      "Then show me your guard."
+     ]
+    },
+    {
+     "id": "later",
+     "say": "Another time.",
+     "ends": true,
+     "answer": [
+      "You know where I stand."
+     ]
+    }
+   ]
+  }
+ }
+}

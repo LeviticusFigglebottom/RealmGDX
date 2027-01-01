@@ -59,6 +59,8 @@ static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
 	if menu.is_empty() or lv == null or planted_any_row:
 		return menu
 	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	if keys.is_empty() and ValleyHamlets.to_ask(lv, slot) != "":       # nothing in hand for this one: the goal line sends him to ask anybody here
+		keys = row_keys(HamletBook.QUEST + ValleyHamlets.to_ask(lv, slot))
 	var his: Array = []
 	var rest: Array = []
 	for r: Dictionary in menu:
@@ -70,6 +72,31 @@ static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
 			r.erase("sent")
 			rest.append(r)
 	return his + rest
+
+
+const SENT_DEG := 25.0                     # as whoever has a meeting with him in a story (ValleyStories.MEET_FIRST_DEG)
+static var planted_as_anybody := false     # tests: as it was, the shop door behind her had the key
+
+
+## How far the one he was sent to goes before a fixed thing in the same line of his look (InteractPick's bias): she waits in the queue before a shop,
+## and the key was the shop's (test_hamlet_board HO6, one time in three). 0 for anybody else.
+static func sent_deg(lv: Node, slot: int, key: String) -> float:
+	return SENT_DEG if key != "" and not planted_as_anybody and key in sent_to(lv, slot) else 0.0
+
+
+## The keys of those to whom the followed quest sends him now: of a village's matter or errand, of a resident's errand.
+static func sent_to(lv: Node, slot: int) -> Array:
+	var e := tracked(lv, slot)
+	var qid := String(e.get("quest_id", ""))
+	if not qid.begins_with(HamletBook.QUEST):
+		return Where.people(lv, slot, e) if not e.is_empty() else []
+	var b := HamletBook.of(lv.get(&"session"))
+	var small := b.errand_by_quest(slot, qid) if b != null else {}
+	if not small.is_empty():
+		return [String(small["key"])]
+	var run := b.run_by_quest(slot, qid) if b != null else {}
+	var who := String(HamletBook.goal(run).get("who", "")) if not run.is_empty() and HamletBook.open(run) else ""
+	return [String(run["people"][who]["key"])] if who != "" and (run["people"] as Dictionary).has(who) else []
 
 
 ## With what the ids of the rows begin that belong to the quest `qid`.
@@ -185,6 +212,8 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var qid := String(e.get("quest_id", ""))
 	var s: Object = lv.get(&"session")
 	var w := lv.get(&"world") as ValleyWorld
+	if qid == LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE:
+		return _at(w, _line(lv).howe_pos()) if _line(lv) != null else {}
 	if qid.begins_with(LineT.QUEST_PREFIX):
 		return _step_place(lv, slot)
 	if qid.begins_with(STORY_PREFIX):
@@ -252,6 +281,10 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 			return edyth
 		sid = "flagon"
 	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
+		if o != null and o.aldric_in() and ValleyOrientation.in_the_flagon(lv):
+			var him := _by_key(lv, LineT.ALDRIC)          # the aim says: he is here tonight
+			if not him.is_empty():
+				return him
 		sid = "flagon"                                   # the aim says: sleep first
 	match String(WilkinLine.PLACE.get(sid, "")):
 		"flagon":
@@ -263,9 +296,13 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 				return _at(w, d["door"])
 		"yard":
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
+			if al.is_empty() and sid == "aldric":
+				al = _by_key(lv, LineT.ALDRIC)            # on his way there: the mark is where he is
 			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
-			return _at(w, l.place_pos("crag"))           # the wagon, not the nearest of the men who stand about it
+			return _at(w, ValleyWagon.place(lv))         # the wagon, not the nearest of the men who stand about it
+		"barrow" when ValleyWilkin.heard_at(lv) != Vector3.INF:      # theme-lint: ok (a place id of orientation.json); he is down there himself, and so is the one he looks for
+			return {"pos": ValleyWilkin.heard_at(lv)}
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
 	return {}

@@ -800,6 +800,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
 	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
+	TalkMenu.register(self)    # whom he has heard of, what he asked today (PLYR, talk_menu)
 	TalkScenes.register(self)  # the talks a story owns: where each stands, the rows kept (PLYR, talk_scenes)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -2813,7 +2814,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					st["granary_condition"] = 55
 		"kill_bandit_captain":
 			var target_id := int(opts.get("target_id", 0))
-			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
+			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log, true)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
 		"clear_lair":
