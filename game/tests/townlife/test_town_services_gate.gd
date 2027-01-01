@@ -166,6 +166,10 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 func _leave() -> void:
 	if c.tl().card_open():
 		await c.D.click("leave")
+	# A house's own card ("go in"), which is not the services': left open it held every key after it.
+	if c.v.hud_orchestrator.is_interaction_card_open() and not Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("arrest:")):
+		c.v.hud_orchestrator.interaction_card.close()
+		await c.D.frames(2)
 
 
 ## The first row of the shelf whose use has `key` ("" for none).
@@ -427,6 +431,9 @@ func _witness_free(rec: Dictionary) -> bool:
 			break
 		if not (c.law().charges_here(_slot()) as Array).is_empty():
 			return true
+		var eyes: Array = c.life().towns_of(c.v).observers(c.v.session.deeds.ensure())
+		print("  WHY no charge: theft %d at %02d:%02d, eyes within 14 m %d, last deed %s" % [_t + 1, int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), eyes.filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(c.v.player_actor.global_position) < 14.0).size(),
+			str((c.v.session.deeds.log as Array).back()).left(260)])
 		await c.seconds(3.0)
 	# Nobody in the street saw it (a small place at noon): within the hour whoever he robbed at their own stall counts the till.
 	ValleyLawLife.pass_minutes(c.v, 61)
@@ -484,6 +491,9 @@ func _why(what: String, at: Vector3) -> void:
 	var we := WeWeatherLife.on(c.v)
 	print("  WHY guard: %s; the law holds the watch: %s; in a fight %s; sight %.2f, air '%s'; body %s" % [ag.get("guard_name", "-"), c.law().holds_watch(_slot(), p, Vector3.INF), c.v._deeds_presenter()._in_a_fight(),
 		(we.eyes() if we != null else 1.0) * ValleyStealth.share(c.v), we.air() if we != null else "", "none" if body == null else "%s, %.1f m, phase %s, held %s" % [str(body.pos), Vector2(body.pos.x - p.x, body.pos.z - p.z).length(), str(body.phase), str(body.get(&"held"))]])
+	var orch: Object = c.v.hud_orchestrator
+	print("  WHY open: any %s, orchestrator %s, card '%s', talks %s/%s, road's page %s, held %s" % [c.v._is_any_modal_open(), orch.is_any_modal_open(), str((orch.interaction_card.get(&"_spec") as Dictionary).get("title", "")) if orch.is_interaction_card_open() else "", ValleyTalk.of(c.v).is_open(),
+		SettlementTalk.of(c.v).is_open(), ValleyOrientation.is_asking(c.v), c.v.world.is_held(c.v.player_actor)])
 	print("  WHY %s: he at %s, %.1f m from it, %02d:%02d; card %s, services' card %s; E: %s; near: %s; goal %s; pursuit %s" % [what, str(p.snapped(Vector3.ONE * 0.1)),
 		Vector2(p.x - at.x, p.z - at.z).length(), int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), str(c.D.card_ids()), str(SettlementServices.of(c.v)._card_ctx.keys()),
 		str(c.v.interact_target()).left(200), str(stalls), str(c.v.session.deeds.arrest_goal(_slot())).left(300),
