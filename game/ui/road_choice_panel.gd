@@ -322,6 +322,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouse:
 		return
+	if PadLayers.chord_over_a_card(event):
+		_take()
+		return
 	for i in _ids.size():
 		if _is(event, [PICK_ACTIONS[i]]):
 			_take()

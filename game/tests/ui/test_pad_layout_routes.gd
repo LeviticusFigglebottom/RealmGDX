@@ -13,6 +13,8 @@ extends SceneTree
 ##       LB casts, of View opens the hub; a long hold casts nothing; LB still turns menu tabs at once; the layer card
 ##   R7  every chord of the layout pressed for real: its own action goes down and no other action of the world does, and a
 ##       base let go after its modifier does not turn into the plain action; planted: a plain action left on the button
+##   R8  a card, a question and a talk hold the focus: RB + A (the whistle) answers none of them and A alone does; B the same with LB + B;
+##       planted: the card that hears the A of a chord, as the watch's card did when it took his fine
 ##   R6  glyphs flip: one pad event and the controls help, the road choice and the interact text name pad buttons
 ##       within two frames; one key and they name keys again; planted: a label drawn once is caught as stale
 ##   godot --headless --path game --script res://tests/ui/test_pad_layout_routes.gd   (exit = failures)
@@ -105,6 +107,7 @@ func _run() -> void:
 	await _frames(2)
 	await _live()
 	await _every_chord()
+	await _over_a_card()
 	await _glyphs()
 	print("=== test_pad_layout_routes: %d passed, %d failed ===" % [_passed, _failed])
 	quit(_failed)
@@ -172,6 +175,64 @@ func _every_chord() -> void:
 	_btn(JOY_BUTTON_RIGHT_SHOULDER, false)
 	await _frames(2)
 	_binder.apply_slot_to_input_map(0)
+
+
+# ------------------------------------------------------------------ R8
+## What RB + A, LB + B and then A alone answer on a thing that hands its answers to `got`.
+func _three_presses(got: Array) -> Array:
+	var out := []
+	for press: Array in [[JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_A], [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_B], [JOY_BUTTON_INVALID, JOY_BUTTON_A]]:
+		got.clear()
+		for b: JoyButton in press:
+			if b != JOY_BUTTON_INVALID:
+				_btn(b, true)
+				await _frames(2)
+		for b: JoyButton in [press[1], press[0]]:
+			if b != JOY_BUTTON_INVALID:
+				_btn(b, false)
+				await _frames(2)
+		out.append(got.duplicate())
+	return out
+
+
+func _over_a_card() -> void:
+	var got := []
+	var hear := func(id: String) -> void: got.append(id)
+	var card := InteractionCard.new()
+	root.add_child(card)
+	card.choice_selected.connect(hear)
+	card.dismissed.connect(hear.bind("shut"))
+	card.configure_card({"title": "The watch", "body": "Words.", "choices": [{"id": "pay", "text": "Pay", "hint": "", "enabled": true}, {"id": "jail", "text": "Jail", "hint": "", "enabled": true}]})
+	card.open()
+	await _frames(4)
+	var on_card := await _three_presses(got)
+	_ok(on_card == [[], [], ["pay"]], "R8 a card: RB + A and LB + B answer nothing, A alone pays", on_card)
+	PadLayers.planted_answers = true
+	got.clear()
+	on_card = await _three_presses(got)
+	PadLayers.planted_answers = false
+	_ok(on_card[0] == ["pay"], "R8 planted: the card that hears a chord's A pays the fine", on_card)
+	card.queue_free()
+	await _frames(2)
+	var q := RoadChoicePanel.new()
+	root.add_child(q)
+	q.chosen.connect(hear)
+	q.configure({"title": "T", "body": "B", "begin": "One", "skip": "Two"})
+	q.open()
+	await create_timer(RoadChoicePanel.DEAF_S + 0.2).timeout
+	var on_q := await _three_presses(got)
+	_ok(on_q == [[], [], ["begin"]], "R8 a question: the same", on_q)
+	q.queue_free()
+	await _frames(2)
+	var talk: CanvasLayer = preload("res://dialogue/ui/dialogue_panel.gd").new()
+	root.add_child(talk)
+	talk.connect(&"choice_selected", func(_npc: int, id: String) -> void: got.append(id))
+	talk.call(&"show_response", {"npc": 7, "speaker": "Marta", "lines": [{"text": "Words."}], "menu": [{"id": "news", "label": "News?"}, {"id": "farewell", "label": "Farewell."}]})
+	await _frames(6)
+	var on_talk := await _three_presses(got)
+	_ok(on_talk == [[], [], ["news"]], "R8 a talk: the same", on_talk)
+	talk.queue_free()
+	await _frames(2)
 
 
 # ------------------------------------------------------------------ R1

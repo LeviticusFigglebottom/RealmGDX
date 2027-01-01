@@ -266,6 +266,21 @@ static func is_base_of_active(ev: InputEvent) -> bool:
 	return false
 
 
+## What answers, walks or shuts a card: the menu's and the talk's own buttons.
+const ANSWERS: Array[StringName] = [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right", &"menu_back",
+	&"dialogue_confirm", &"dialogue_close", &"dialogue_prev", &"dialogue_next"]
+static var planted_answers := false      # tests only: a chord's button answers a card, as it did
+
+
+## True for a press that belongs to a chord and would answer a card as well. A card, a question and a talk have no use for a layer, and
+## they may come up while he plays: the watch stops him, he holds RB and presses A for his horse, and A paid the fine. Such a press is
+## nobody's: a card takes it from the buttons under it (`_input`, before the focus hears it). Save and load by View and LB go through.
+static func chord_over_a_card(ev: InputEvent) -> bool:
+	if planted_answers or not is_base_of_active(ev) or not ev.is_pressed():
+		return false
+	return ANSWERS.any(func(a: StringName) -> bool: return InputMap.has_action(a) and ev.is_action_pressed(a))
+
+
 static func _contexts_of(aid: String) -> Array:
 	return _ctx_cache.get(aid, [])
 

@@ -233,6 +233,13 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> f
 	var rounds := 0
 	while n < steps:
 		n += 1
+		if _card() != null:          # he is stopped on his way: nobody walks out of a card, he answers it
+			_axis(JOY_AXIS_LEFT_Y, 0.0)
+			_axis(JOY_AXIS_RIGHT_X, 0.0)
+			await _answer_him()
+			best = INF
+			since_best = 0
+			continue
 		if where.is_valid():
 			to = where.call()
 		var d: float = Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
@@ -269,6 +276,25 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> f
 	if rounds > 0:
 		_note("went round something %d times on the way to (%.0f, %.0f)" % [rounds, to.x, to.z])
 	return Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
+
+
+## Somebody stopped him with a card of his own (the strikes of H07 in the market hit whom they hit, and the watch comes for it: Z's "corner"
+## by (15, 32) was this card, over which the walker stood for minutes, X "opened" it, and RB + A paid its fine and called no horse).
+## The chord for the horse answers nothing; then he pays, or takes the card's way out, by the d-pad and A.
+func _answer_him() -> void:
+	var ids := _card_ids()
+	var c0 := _coin()
+	await _secs(0.3)
+	await _chord(JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_A)
+	await _frames(4)
+	_ok("H09", _card_ids() == ids and _coin() == c0, "stopped on the way by %s: RB + A answers nothing for him" % str(ids), "%s, purse %d -> %d" % [str(_card_ids()), c0, _coin()])
+	var pay := _first_choice(["arrest:pay"])
+	if pay != "":
+		await _pad_to(_card_button(pay))
+		await _tap(JOY_BUTTON_A)
+		await _frames(6)
+	await _close_card()
+	_note("he answered it: purse %d -> %d, card open %s" % [c0, _coin(), str(_card() != null)])
 
 
 # ------------------------------------------------------------------ the hour
@@ -631,7 +657,8 @@ func _rail() -> void:
 	_note("at the stable: %.1f m left, Maud's yard answers %s" % [left, str(m.interact_target(v.local_slot))])
 	await _tap(JOY_BUTTON_X)
 	await _frames(6)
-	_ok("H09", _card() != null, "steered by the sticks to Maud's rail, X opens the stable's card", _card_ids())
+	# (the stable's own card: any card at all passed here, and 11 m short of the rail it was the watch's)
+	_ok("H09", left <= 3.0 and m._card != null and m._card.is_open(), "steered by the sticks to Maud's rail, X opens the stable's card", "%.1f m left, %s" % [left, str(_card_ids())])
 
 
 func _fsm() -> ActionFSM:

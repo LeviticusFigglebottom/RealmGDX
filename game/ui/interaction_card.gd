@@ -584,6 +584,11 @@ func _on_close_requested() -> void:
 	dismissed.emit()
 
 
+func _input(event: InputEvent) -> void:
+	if visible and is_visible_in_tree() and PadLayers.chord_over_a_card(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return

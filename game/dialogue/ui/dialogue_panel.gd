@@ -838,6 +838,11 @@ static func _event_matches_action_pressed(e: InputEvent, action: StringName) -> 
 	return false
 
 
+func _input(e: InputEvent) -> void:
+	if visible and PadLayers.chord_over_a_card(e):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if not visible or e == null:
 		return
