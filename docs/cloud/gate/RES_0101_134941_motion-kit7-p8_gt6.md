@@ -10,6 +10,16 @@ taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:50 U
 
 **test_kit_rider on 4cbfedc6: 212 green, 25 red (92d96d53: 209 and 28); three gone, none new.** Gone: the boards in her at the canter (KR2 heater, heater_small, kite_small). Worse by a little: the small one's cloak in her at halt and walk, 5.7 cm (4.8 to 5.3 before; 4 allowed), and kite_large_bow at the trot, 33.1 cm off his back (26.0). Better: the tower, 23 cm off (24 to 27). Every line stands below.
 
+**test_board_air on 4cbfedc6, every FAIL:**
+```
+  [FAIL] BA2 :: heater_shield +bow +cloak, halt: 13.9 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 13.5 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 13.8 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, gallop: 5.1 cm of it in what is beneath
+  [FAIL] BA2 :: kite_shield +cloak, halt: 16.8 cm of it in what is beneath
+```
+**7 red (4 different rows) against 12 (8) on 92d96d53, but the cloak still comes through the board on the standing horse:** kite 16.8 cm (17.1 before), heater 13.5 to 13.8 (16.4), heater over a bow 13.9 (18.8); gone are kite over a bow (was 18.2) and the bare boards at a halt. On 96d9333e the heater had 6.9 and the kite none. What this commit says it does, the cloak giving way under the board, holds for the kite over a bow alone.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=1 | 217 | 3.9 | 0 |
