@@ -1,0 +1,330 @@
+{
+ "doc": "The sinkhole: four things (kinds/sinkhole.gd). things: seven, two at the back, two before them, two before those, one in front: form (how it is drawn), worth 1 (worth something) or 0 (somebody held it every day), take (what he reads as he stands before it), eye (what whoever waits does when he lifts it), the (its name in a list), lost (its name when the ground takes it, where that is another). Every thing set down in the grass costs one row from the back; after the fourth the house is gone. Two ends: worth, dear: whichever three or more of the four are; two and two, the first one decides. lost_m: so far off he has carried a thing away and it is brought back. roof_days: after so many days the tarpaulin is a roof.",
+ "lost_m": 16.0,
+ "roof_days": 3,
+ "who": {
+  "role": "farmer",
+  "sex": "f",
+  "age_band": "elder",
+  "wealth": "poor"
+ },
+ "things": [
+  {
+   "form": "box",
+   "worth": 1,
+   "take": "Take the money box: iron, and heavy",
+   "eye": "You have the money box. She nods, as one does when the tax man has got the sum right.",
+   "the": "the money box"
+  },
+  {
+   "form": "jar",
+   "worth": 0,
+   "take": "Take the jar of buttons: forty years of them, no two alike",
+   "eye": "You have the jar of buttons. She has taken a step forward, and looks as if she had not.",
+   "the": "the jar of buttons"
+  },
+  {
+   "form": "featherbed",
+   "worth": 1,
+   "take": "Take the feather bed: goose, and nearly new",
+   "eye": "You have the feather bed. \"That was dear,\" she says, and looks past it, into the house.",
+   "the": "the feather bed"
+  },
+  {
+   "form": "boots",
+   "worth": 0,
+   "take": "Take the boots by the wall: a man's, and greased",
+   "eye": "You have the boots. She shuts her eyes, and has to open them again to see whether you have both.",
+   "the": "the boots"
+  },
+  {
+   "form": "clock",
+   "worth": 1,
+   "take": "Take the clock: walnut, and it goes",
+   "eye": "You have the clock. \"Ten to four,\" she says. She is not even looking at it.",
+   "the": "the clock"
+  },
+  {
+   "form": "cat",
+   "worth": 0,
+   "take": "Take the cushion, with the cat on it",
+   "eye": "You have the cushion, and the cat, who has not got up. She laughs out loud, and lays a hand over her mouth.",
+   "the": "the cat",
+   "lost": "the cat's cushion (the cat has gone by the window)"
+  },
+  {
+   "form": "frame",
+   "worth": 0,
+   "take": "Lift out the door frame: it has notches in it",
+   "eye": "You have the door frame. She looks at the notches, one after another, from the bottom to the top.",
+   "the": "the door frame"
+  }
+ ],
+ "said": "Behind the house by the hole the ground is going, and it takes a room at a time. The woman stands outside and will not set foot in it again. She has asked whether somebody would fetch her out what can still be fetched.",
+ "words": {
+  "talk": "Speak to the woman before the house",
+  "lay": "Set it down in the grass",
+  "back": "Put it back in its place",
+  "met_title": "The edge is coming on",
+  "met_text": "The house has no front wall any more. One sees into it as into a cupboard: seven things, and boards, and behind the boards nothing. \"It went in the night,\" says the woman. She is called Berthe. \"First the goat shed. Then the wall, as if somebody had undone a button. It's quite civil. It waits while I stand still.\" Whenever somebody sets his foot down with a load, she says, it takes another yard, from the *back*, and what stands there goes too. You can carry one thing at a time. You work it out: that makes four, and after the fourth there is no more house. \"Bring me whatever you like,\" she says. \"I'm not going to tell you. It would sound so stupid.\" But she keeps her eyes on your hands.",
+  "groans": "The house groans. The crack across the floor is where it will go next; whatever stands behind that goes with it.",
+  "back1": "You put it back. The beams groan. Nothing has gone, for it only takes a yard when something is set down outside.",
+  "back2": "\"Take your time,\" somebody would say who had some. Four things, no more. What stands at the very back goes first, two at a time; what stands in front waits for you. And watch the face outside when you lift something.",
+  "went": "The ground takes a yard, quite softly. There was nothing left standing there but boards.",
+  "went_with": "The ground takes a yard, quite softly, and with it {lost}. One listens for it to arrive somewhere.",
+  "all_gone": "You have hardly let go of it when the last of the house sits down. It does so slowly and straight, like an old lady. Then there is a little dust.",
+  "too_far": "You are about to walk off with it. You remember yourself, and carry it back to where it stood."
+ },
+ "ends": [
+  {
+   "id": "worth",
+   "title": "What it comes to",
+   "text": "In the grass stand {things}. Berthe goes round them, and does the sum out loud, for she was always good at that. It comes to a room with a stove at her sister's, and wood for it, and nobody need do her a kindness. \"You've an eye,\" she says. \"My Anselm would have run for the cat.\" She folds her hands over her apron. It is a good sum. She does it again, and it is still good. At dusk, when the cart is loaded, she goes back once more and stands where the door was, and lifts one foot, quite high, for the sill that used to be there. Then she comes, and pays you what one pays a man for a day, and will not hear of less.",
+   "win": {
+    "item": "threshold_nail",
+    "count": 1,
+    "pay_cp": 12,
+    "boon": "clear_head",
+    "boon_days": 8
+   },
+   "after": "Where Berthe's house was the ground is round, and as smooth as a plate. Four things stand in the grass beside it under a roof, until her sister has made room.",
+   "heard": "Berthe from the hole's moved in with her sister. She's got money, she pays for her own candles! Only she lifts her foot when she comes in at our door, like a hen. We haven't a sill. My husband's begun to do it too."
+  },
+  {
+   "id": "dear",
+   "title": "Nothing that one could sell",
+   "text": "In the grass stand {things}. \"Oh, you fool,\" says Berthe. \"For that nobody gives one a copper.\" And then she sits down in the middle of it, and for a time there is nothing to be done with her. The boots are spoken to; or it is something else that is, one does not look too closely. She shows you each thing. They are long stories, and in most of them somebody is late for dinner. When it gets dark she is still at it, and there are neighbours sitting round in the grass by then, who had only come to help carry. They argue about who is to have her. She is to live in five houses, a week in each. \"But I'm bringing all of it,\" says Berthe.",
+   "win": {
+    "item": "odd_button",
+    "count": 1,
+    "boon": "humble_heart",
+    "boon_days": 9
+   },
+   "after": "Where Berthe's house was the ground is round, and as smooth as a plate. Beside it four things stand in the grass under a roof, and somebody has put a chair there, and usually there is somebody on it.",
+   "heard": "We've got Berthe this week! She comes with her own rubbish, all of it, on a handcart, and on the Sunday it goes on to the miller's. I thought that the children would laugh. They've been sitting under the table since Monday, and she's telling them about a *goat*."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "who": {
+    "role": "farmer",
+    "sex": "m",
+    "age_band": "adult",
+    "wealth": "common"
+   },
+   "two": {
+    "role": "farmer",
+    "sex": "m",
+    "age_band": "elder",
+    "wealth": "common"
+   },
+   "things": [
+    {
+     "form": "spoons",
+     "worth": 1,
+     "take": "Take the case of spoons: twelve, and silver",
+     "eye": "You have the spoons. \"*Mine*,\" say both of them, and it is the first word in nine years that they have said together.",
+     "the": "the silver spoons"
+    },
+    {
+     "form": "cradle",
+     "worth": 0,
+     "take": "Take the cradle: somebody has bitten its edge",
+     "eye": "You have the cradle. Jost looks at Lenz. Lenz looks at the edge, where the teeth were his.",
+     "the": "the cradle"
+    },
+    {
+     "form": "saddle",
+     "worth": 1,
+     "take": "Take the saddle: good leather, hardly ridden",
+     "eye": "You have the saddle. \"I paid for that,\" says Lenz to the air. \"Tell him that he didn't,\" says Jost to you.",
+     "the": "the saddle"
+    },
+    {
+     "form": "apron",
+     "worth": 0,
+     "take": "Take the apron from its nail",
+     "eye": "You have the apron. There is a clothes peg in the pocket. Neither of them says whose it is. Both take off their caps.",
+     "the": "their mother's apron"
+    },
+    {
+     "form": "still",
+     "worth": 1,
+     "take": "Take the still: copper, and it has earned its keep",
+     "eye": "You have the still. \"There's forty a year in that,\" says Jost, and says it to the still.",
+     "the": "the copper still"
+    },
+    {
+     "form": "fiddle",
+     "worth": 0,
+     "take": "Take the fiddle: one string is new",
+     "eye": "You have the fiddle. One of them hums two bars of something, and the other one stops himself at the third.",
+     "the": "the fiddle"
+    },
+    {
+     "form": "table",
+     "worth": 0,
+     "take": "Take the table, with a chalk line down its middle",
+     "eye": "You have the table. The chalk line has been gone over every morning. On both sides of it there is the same burn from the same pan.",
+     "the": "the table"
+    }
+   ],
+   "said": "Two brothers share the house by the hole, and have not spoken to each other for nine years. Now the ground is taking it, a room at a time, and each of them has asked that somebody fetch out what is his.",
+   "words": {
+    "talk": "Speak to the brothers before the house",
+    "met_title": "Tell him that it's his fault",
+    "met_text": "The house has no front wall any more, and one sees into it as into a cupboard: seven things, and boards, and behind the boards nothing. To the right and the left of it, as far apart as possible, stands a man. \"Tell my brother,\" says the one, \"that I always said so about the cellar.\" \"Tell *my* brother,\" says the other, \"that it was his shelf.\" Jost and Lenz. Nine years. Neither will go in again. Whenever you set something down outside, the ground takes a yard of it, from the *back*, and what stands there goes too; you can carry one thing at a time, so it will be four, and then there is no more house. \"*My* things,\" says Lenz. \"His are rubbish.\" You ask which are whose. Each of them begins to count on his fingers, and stops at the same one. Watch what they do when you lift something.",
+    "back2": "\"Tell him to take his time,\" says Jost. \"Tell him he hasn't any,\" says Lenz. Four things, no more. What stands at the very back goes first, two at a time; what stands in front waits for you. And watch the two outside when you lift something.",
+    "all_gone": "You have hardly let go of it when the last of the house sits down, slowly and straight. \"The cellar,\" says Jost. \"The shelf,\" says Lenz. Then there is a little dust."
+   },
+   "ends": {
+    "worth": {
+     "title": "Down to the copper",
+     "text": "In the grass stand {things}. They divide it, and you have to stand in the middle and pass things on. It goes very well. It comes out even, down to the last copper, which is sawn through, and you have the one half of it over for your trouble; each has said the same number, and neither can find anything wrong with it. They look for quite a while. There is nothing left to have been robbed of. So they go, Jost to the left, along the road to the mill, and Lenz to the right, along the road to the chapel, and each has his half on his back. You have seldom seen two people who had got their rights and walked so slowly. At the bend by the alders the two roads meet again. They had forgotten that. When you last see them they are standing there, and each is waiting for the other to go first.",
+     "win": {
+      "item": "half_a_copper",
+      "count": 1,
+      "pay_cp": 10,
+      "boon": "true_answer",
+      "boon_days": 8
+     },
+     "after": "Where the brothers' house was the ground is round, and as smooth as a plate. What they have not fetched yet stands under a roof beside it, and somebody has drawn a chalk line through the middle of the grass.",
+     "heard": "Jost's with the miller now and Lenz is with the sexton, and every evening each of them asks me what the other one's had for supper. I've begun to make things up! Yesterday I gave Lenz a goose. Jost didn't sleep, his landlady says."
+    },
+    "dear": {
+     "title": "Three bars",
+     "text": "In the grass stand {things}. \"Tell my brother...\" says Jost, and then he does not know what. One looks in vain for a line to divide it along. One could saw it through. They stand one on this side of it and one on that, and look at it, and it is the whole kitchen as it was when they were both small enough to go under it. \"She'd have had our ears,\" says Lenz. He says it to you. But you have gone to have a look at the hole. So that it must have been Jost he said it to. Behind you it is quiet, and then somebody hums two bars of something. Then there is a pause in which one could build a house. \"It goes *up* there,\" says Jost. \"It never went up,\" says Lenz. And then they shout at each other, until it is quite dark, and do not stop for so much as a breath. It is nine years' worth.",
+     "win": {
+      "item": "clothes_peg",
+      "count": 1,
+      "boon": "fair_meeting",
+      "boon_days": 9
+     },
+     "after": "Where the brothers' house was the ground is round, and as smooth as a plate. Beside it a roof stands on four posts over what was saved, and there are walls begun on two sides of it. They do not quite meet.",
+     "heard": "They're building again, those two, and one hears it as far as the church. \"Not like *that!*\" from seven in the morning! My wife took them some soup, and had to hear both sides of it. She says it's a beautiful quarrel. She's been back twice."
+    }
+   }
+  },
+  {
+   "things": [
+    {
+     "form": "chest",
+     "worth": 1,
+     "take": "Take the chest: silver hinges, and it is locked",
+     "eye": "You have the chest. Indoors it is quite still. It is as if somebody had said, oh, that.",
+     "the": "the chest with the silver hinges"
+    },
+    {
+     "form": "stool",
+     "worth": 0,
+     "take": "Take the low stool: two hollows, worn by knees",
+     "eye": "You have the stool. Somewhere in the house the bell rings once, very lightly.",
+     "the": "the low stool"
+    },
+    {
+     "form": "mirror",
+     "worth": 1,
+     "take": "Take the mirror: gilt, and as tall as a child",
+     "eye": "You have the mirror. The house stands behind you in it, and looks at itself, and away.",
+     "the": "the gilt mirror"
+    },
+    {
+     "form": "kettle",
+     "worth": 0,
+     "take": "Take the kettle: black, and a dent in it",
+     "eye": "You have the kettle. The bell rings once, and one of the stairs creaks, as it does under somebody who hears that there is tea.",
+     "the": "the kettle"
+    },
+    {
+     "form": "cloth",
+     "worth": 1,
+     "take": "Take the bale of cloth: fine, and never cut",
+     "eye": "You have the cloth. Nothing rings. It had lain here for best.",
+     "the": "the good cloth"
+    },
+    {
+     "form": "key",
+     "worth": 0,
+     "take": "Take the key on its board: For next door, it says",
+     "eye": "You have the key. The bell rings once. Next door has not been there for eighty years, and the house still has the key.",
+     "the": "the neighbour's key"
+    },
+    {
+     "form": "doorbell",
+     "worth": 0,
+     "take": "Take the bell by the door",
+     "eye": "You have the bell. It is quite still, and heavier than it looks, as somebody is who is being carried over a brook.",
+     "the": "the doorbell"
+    }
+   ],
+   "said": "The house by the hole has been empty for as long as anybody can think, and the ground is taking it, a room at a time. Yet somebody in there is ringing a bell, as if he wanted to be fetched out.",
+   "words": {
+    "talk": "Listen at what was the front door",
+    "met_title": "Somebody rings",
+    "met_text": "The house has no front wall any more, and one sees into it as into a cupboard: seven things, and boards, and behind the boards nothing. A bell hangs by the door, and it rings. There is no wind. \"Is anybody there?\" you say. It rings. \"Are you hurt?\" It is silent, and has to think about that. You go through all the rooms with your eyes, and there are only two of them, and they are empty: no bed slept in, no cup. Nobody lives here but the house. Then you understand it. Behind it the ground takes a yard whenever something is set down outside, from the *back*, and whatever stands there goes too; you can carry one thing at a time, so that makes four, and then there is no more house. It does not want to be *saved*. It would like somebody to have something to remember it by. When you lift something, listen whether it rings.",
+    "back2": "The bell rings once, kindly. Four things, no more. What stands at the very back goes first, two at a time; what stands in front waits for you. And listen, when you lift something: at what it cares for it rings, and at the rest it says nothing.",
+    "all_gone": "You have hardly let go of it when the last of the house sits down. It does so slowly and straight, as if it did not want to tread on anybody. Then there is a little dust."
+   },
+   "ends": {
+    "worth": {
+     "title": "For best",
+     "text": "In the grass stand {things}. They are good things, and somebody will be glad of them. You look at them for some time, and try to think what sort of a house it was. It was one in which there were things for best. On Sundays they were shown, and then they were put away again, and the people sat in the kitchen. What the people were like they do not tell one. They look at you quite politely. You find the owner, for there is always an owner: a clerk, two towns away, who has never been here. He sells them by letter, in an afternoon, and sends you your share and his thanks. In the envelope there is a splinter of painted wood, green, which must have got in by mistake. It is from a front door. You keep that.",
+     "win": {
+      "item": "green_splinter",
+      "count": 1,
+      "pay_cp": 14,
+      "boon": "patience",
+      "boon_days": 8
+     },
+     "after": "Where the house was the ground is round, and as smooth as a plate. Beside it the good things stand under a roof until the carter comes for them, and he has had to be asked twice.",
+     "heard": "I've got the mirror from that house on the hole, or it's the one from the other sale, one can't tell. A lovely piece. But when I go by it with the coal scuttle it *looks* at me. As if I ought to have gone round by the back."
+    },
+    "dear": {
+     "title": "That makes two of you",
+     "text": "In the grass stand {things}. You set them out as they must have stood, and sit down in the middle, and then you know it all. There were five of them, and the smallest said her prayers on tiptoe. Somebody was always asked in. The tea was too strong. They had a neighbour whom one could not do with and could not do without. It goes on until the evening, and you have not invented any of it. When you get up there is a door in the air, quite plain, the height of a door and green, and behind it somebody puts out the lamps in one room after another. You say good night. It does not ring. It had only wanted to be quite sure. Now that there is somebody who knows it, it can go; and a house, when it goes, leaves the key under the mat.",
+     "win": {
+      "item": "key_under_mat",
+      "count": 1,
+      "boon": "guest_right",
+      "boon_days": 9
+     },
+     "after": "Where the house was the ground is round, and as smooth as a plate. Beside it a few things stand under a roof, as they stood indoors. Whoever sits down there knows for a while where the cups are.",
+     "heard": "My boy's been up at that hole, and comes home and wipes his *feet*. And then he says, \"At Number Nine they always had to.\" What Number Nine? There's never been a house up there! But my mother put down her spoon. \"Green door,\" she said."
+    }
+   }
+  }
+ ],
+ "items": {
+  "threshold_nail": {
+   "name": "a nail from a doorsill",
+   "desc": "Worn bright by feet that were lifted over it and sometimes were not.",
+   "value": 11
+  },
+  "odd_button": {
+   "name": "an odd button",
+   "desc": "It was lying in the grass where she sat. It is off a coat that was late for dinner.",
+   "value": 7
+  },
+  "half_a_copper": {
+   "name": "half a copper",
+   "desc": "There was one left over, in the end. They had it sawn through, so that it should come out even.",
+   "value": 8
+  },
+  "clothes_peg": {
+   "name": "a clothes peg",
+   "desc": "It belonged to their mother's apron, and has been in Lenz's pocket for nine years. Both of them wanted you to have it.",
+   "value": 6
+  },
+  "green_splinter": {
+   "name": "a splinter of green paint",
+   "desc": "From a front door. It got into the envelope by mistake.",
+   "value": 5
+  },
+  "key_under_mat": {
+   "name": "a key to a house that has gone",
+   "desc": "It fits nothing. Turn it anyway, and for a moment there is a smell of strong tea.",
+   "value": 13
+  }
+ }
+}

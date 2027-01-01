@@ -870,7 +870,19 @@
   "game_box_key": "a small key to a games box",
   "losers_ring": "a loser's ring",
   "rush_crown": "a crown of rushes",
-  "warm_knucklebone": "a warm knucklebone"
+  "warm_knucklebone": "a warm knucklebone",
+  "clothes_peg": "a clothes peg",
+  "first_shift_candle": "a first shift's candle",
+  "green_splinter": "a splinter of green paint",
+  "half_a_copper": "half a copper",
+  "key_under_mat": "a key to a house that has gone",
+  "note_to_self": "a note in your own hand",
+  "odd_button": "an odd button",
+  "pony_oats": "a handful of oats from below",
+  "pony_plate": "a brass plate that says MAJOR",
+  "rubbed_slate": "a slate with nothing on it",
+  "threshold_nail": "a nail from a doorsill",
+  "worn_in_hat": "your own hat, some years from now"
  },
  "templates": {
   "shrine": {

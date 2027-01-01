@@ -2715,7 +2715,19 @@
   "game_box_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The box is in the barrow, and will be wanted there.", "stack": 20, "unique": true},
   "losers_ring": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "One got it for losing, so that one came back. It has never been given away before.", "stack": 20, "unique": true},
   "rush_crown": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Still green. Her country goes as far as the brook.", "stack": 20, "unique": true},
-  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true}
+  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true},
+  "clothes_peg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It belonged to their mother's apron, and has been in Lenz's pocket for nine years. Both of them wanted you to have it.", "stack": 20, "unique": true},
+  "first_shift_candle": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "What they give a new boy at the windlass. One does not burn it.", "stack": 20, "unique": true},
+  "green_splinter": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "From a front door. It got into the envelope by mistake.", "stack": 20, "unique": true},
+  "half_a_copper": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "There was one left over, in the end. They had it sawn through, so that it should come out even.", "stack": 20, "unique": true},
+  "key_under_mat": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It fits nothing. Turn it anyway, and for a moment there is a smell of strong tea.", "stack": 20, "unique": true},
+  "note_to_self": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "\"Third gallery on the left, never the right.\" You have not written it yet.", "stack": 20, "unique": true},
+  "odd_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was lying in the grass where she sat. It is off a coat that was late for dinner.", "stack": 20, "unique": true},
+  "pony_oats": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Forty years old, and dry. He left them in the sling, for the trouble.", "stack": 20, "unique": true},
+  "pony_plate": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "From a halter that is no longer needed. He held still for the screw.", "stack": 20, "unique": true},
+  "rubbed_slate": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them.", "stack": 20, "unique": true},
+  "threshold_nail": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Worn bright by feet that were lifted over it and sometimes were not.", "stack": 20, "unique": true},
+  "worn_in_hat": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Mended twice, by you. It knows where the beams are.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
