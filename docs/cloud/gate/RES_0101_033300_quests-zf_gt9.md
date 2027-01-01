@@ -1,0 +1,10 @@
+# Result 0101_033300_quests-zf_gt9 (part, 4 to come, by GT9)
+- branch: claude/prod-quests-p4 @ e148fced; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT9, 04:56 UTC: test_every_script_loads, test_first_evening_keys, test_talk_named, test_orientation_live, on the branch's newest e148fced** (the request's 5c5c8a38 is five commits old; nobody had these four).
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
