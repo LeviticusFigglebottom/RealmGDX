@@ -1,5 +1,5 @@
 # RES 1231_194527_people-stakes-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 08:06 UTC. claude/prod-people-p4-menu 55730f5f0. **Taken by GT7, 20:08 UTC: test_talk_stakes, test_talk_menu, test_ws3_arrest_in_talk, test_law_abroad, test_ws3_bribe_kept, test_life_silence, test_silence_rules, test_flagon_first_minute, test_first_evening_hall.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 08:08 UTC. claude/prod-people-p4-menu 55730f5f0. **Taken by GT7, 20:08 UTC: test_talk_stakes, test_talk_menu, test_ws3_arrest_in_talk, test_law_abroad, test_ws3_bribe_kept, test_life_silence, test_silence_rules, test_flagon_first_minute, test_first_evening_hall.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 1 suites.
 
