@@ -3,6 +3,7 @@
 - **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_loot_by_hand, test_trade_window, 04:53 UTC. **What is not named here is free.**
+On the newer b322380b (heard3).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
