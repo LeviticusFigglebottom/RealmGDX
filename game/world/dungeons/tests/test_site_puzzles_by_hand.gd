@@ -524,7 +524,7 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 						var on := SiteDungeonBuilder.build_level(p, int(lv))
 						for wk: Dictionary in on.get("works", []):
 							for pc: Dictionary in wk.get("pieces", []):
-								if String((wk.pz as Dictionary).id) == String(z.id):
+								if String(wk.id) == String(z.id):
 									print("    PIECE level %s %s" % [str(lv), str(pc).left(500)])
 						if int(lv) == int(z.level):
 							for c: Dictionary in z.get("clues", []):
