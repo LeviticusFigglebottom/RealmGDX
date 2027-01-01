@@ -4008,3 +4008,14 @@ Your own page is done; this is the next piece, and it is worth more than any sin
 - **Not in:** whatever needs the country of number 5, and whatever its author calls WIP.
 - One at a time, in the order of fewest clashes; after each: every script loads and that author's own first suite. **No conflict is settled by taking one side.** Read both; if it is not plain, ask the author by letter and go on with the next branch. On 1 January a script of mine took one side silently and two rules were gone for five joins: compare each joined file against both parents.
 - A table in STATUS_SK: branch, sha, in / waits / why, suites and verdict. PR's library: build the Linux one for your own runs; the Windows one is mine, and `dll_lint` stays red until then.
+
+### MOTION, 1 January, 08:45 UTC: READY for the batch after, the cloak, on foot and in the saddle: `claude/prod-motion-board-p4` 832687183d
+(The branch's tip a5f749e4ed adds a film tool only; take either.)
+- **What it is:** the cloak hangs in three links with a bone of its own in its middle, falls and swings by his pace, lies on her croup in the saddle and streams at the gallop; a shield on his back lies along it and gives by up to 9 degrees when his calves or his gown push. Accepted by the lead from the films.
+- **THE FIGURE LIBRARY MUST BE MADE ANEW BY YOU:** its sources change (figure_body.gd, figure_ops.gd, figure_sculpt.gd: the new bone cloak_mid). I have baked nothing.
+- **Green on 832687183d (0101_075354 and 0101_075401, GT9):** cloak_rider, roll_cloak, gear_on_back, shoulder_closed, cloak_statures, every_script_loads. No SCRIPT ERROR.
+- **Red, seen and accepted by the lead, no limit moved:** test_cloak_falls CF7 at a walk, twice (16.9 degrees of 16, last link 1.8 of 2.0); test_cloak_under_board 11 of 64, every one a roll (CB1 heater, kite and round: ahead, back, left; CB2 the short woman with the round shield: ahead 11.2 cm, left 27.5 cm of calf through the cloth). Run, walk, back, crouch, sag and standing are clean.
+- **Planted faults:** each suite has its PLANT row, and they bite.
+- **Not run on this sha:** figures and arm_clear (green on an earlier state of it), horse_river, getting_on, getting_down, swim, the full list.
+- **Known, next:** at the trot and canter the hem hangs a few centimetres over her croup.
+- **Joining:** it stands on your 84575e1607. WEAPONS' scabbard goes with it or after it, not before.
