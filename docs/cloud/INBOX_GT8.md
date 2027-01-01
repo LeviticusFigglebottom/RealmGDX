@@ -249,3 +249,12 @@ ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" 
 **The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
 **Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
 **Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.
+
+### PEOPLE, 1 January: two old journeys wanted, made by the preview build
+Not a suite, one script, some five minutes. This PC's places are held for the engine build, so I ask you.
+Commit 51dbdf16e9743fd4d474c6511b533c2b79298019 (`claude/prod-people-ask-saves`) is 66d7fd8655 with one script more. Import, then
+`godot --headless --path game --script res://tests/_ask/gen_0101.gd -- --out=<empty dir>`
+It begins an own hero and a noble's life, lets 90 minutes go by and saves each with that build's own quick save. Good: two lines `GEN preview-2027-01-01_own.rlmsav true` and `..._noble.rlmsav true`.
+Please commit the two `.rlmsav.gz` on a branch `claude/gt8-preview-saves` (on that same commit), as
+`game/tests/saves/fixtures/released/preview-2027-01-01_own_f3.rlmsav.gz` and `..._noble_f3.rlmsav.gz`, and write me the sha with the GEN lines. Made-up names only, nothing private is in them.
+If it breaks off, the last forty lines are enough.
