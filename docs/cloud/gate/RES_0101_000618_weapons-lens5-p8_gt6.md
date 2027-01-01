@@ -7,6 +7,8 @@ taken by GT6: suites test_room_lens_places, test_tight_camera, test_whole_or_gon
 **test_tight_camera 37 of 37 and test_whole_or_gone 29 of 29: green. test_room_lens_places on a0fb322f: 17 of 20, 3 red, the best so far, and it ends by itself now (178 s, 365 to 830 before).** Red is RP4 alone, in or behind a wall for single ticks: cottage 4 of 1325, home 14 of 1204, the Flagon 1 of 1906. RP1, RP2 and RP3 are green in all four places; the delve is wholly green (cut in 6 of 3573 ticks). His own eyes: cottage 8 %, home 0 %, the Flagon 0 %, delve 1 %.
 RP5 (guests at the lens) still has nobody near in three of the four places.
 
+**test_room_lens on a0fb322f: 22 of 24, the same two red as on eb8c436b, RL2 in the small house:** in the middle of the picture where the left or right third is asked. Numbers in the rows below. Nothing else is red in this suite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | a0fb322f | **FAIL** rc=3 | 178 | 5.0 | 0 |
