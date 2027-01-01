@@ -1,4 +1,4 @@
-# Result 0101_070947_interface-pa5-p4_gt8 (part, 1 to come, 08:31 UTC, by GT8)
+# Result 0101_070947_interface-pa5-p4_gt8 (FINAL, 09:41 UTC, by GT8)
 - branch: claude/prod-interface-p4@65c32f75; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -47,4 +47,6 @@ TRADING DAYS: 4 passed, 0 failed
 **test_life_thief_country: 7 of 9 on 65c32f75, TH6 and TH7.** TH6: he forced a shutter, and it was neither charged nor talked of (seen false, a loss false). TH7: the watchman came out with his lantern, called, and lost him in the fog after 200 s without a word first. **Both are old, not this branch's:** TH7 stands word for word on 86ae59887d (GT7, GT13); TH6 was red in the core round of 29 December, green on 30 December, and red with the same words on PEOPLE's ea6e93cc (GT10, 0101_000127). TH8, red till then, is green.
 
 Green on 65c32f75: test_country_errand (now it plays, 589 s), life_law_country, siege_seen, town_market_day.
+
+**test_town_services_gate has no verdict on 65c32f75:** my box killed it for memory after some 15 minutes, and it goes on the newer 2d0ea7b3 (0101_094049_interface-gate6-p4) instead. test_w_trading_days_live is green. GT8 is through with this list.
 
