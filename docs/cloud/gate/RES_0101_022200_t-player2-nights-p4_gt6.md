@@ -1,6 +1,6 @@
-# Result 0101_022200_t-player2-nights-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_022200_t-player2-nights-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **6 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_n_evening_e2e, test_n_family_e2e, 02:23 UTC. **What is not named here is free.**
 
@@ -30,6 +30,7 @@ test_n_evening_e2e: green on eb1142ca.
 | test_gt6_camp (probe_camp) | eb1142ca | pass | 217 | 5.5 | 0 |
 | test_gt6_camp (probe_camp) | fab4e31a | pass | 181 | 5.1 | 0 |
 | test_gt6_camp2 (probe_camp2) | eb1142ca | pass | 253 | 5.6 | 0 |
+| test_gt6_camp2 (probe_camp2) | fab4e31a | pass | 241 | 5.5 | 0 |
 
 **test_n_family_e2e** @ eb1142ca (rc=10, 437 s)
 ```
@@ -100,4 +101,33 @@ PROBE after 6300 frames: hp 76.0 stamina <null> poise <null> state 0 blocking <n
 PROBE after 6600 frames: hp 76.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.4017, 20.94601, 171.4521) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman recover false 12 m from him"]
 PROBE after 6900 frames: hp 76.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.4017, 20.94601, 171.4521) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman chase false 12 m from him"]
 PROBE after 7200 frames: hp 76.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.4017, 20.94601, 171.4521) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman windup false 12 m from him"]
+```
+
+test_gt6_camp2 (probe_camp2) @ fab4e31a, lines asked for:
+```
+PROBE before: hp 100.0 stamina <null> poise <null> state 0 blocking <null> | swept 0 results {  } peak 0 | ground under him 3.25, he (4.9, 3.259167, 15.6) | ["bandit_skirmisher idle <null> 157 m from him", "bandit_cleaver idle <null> 162 m from him", "bandit_marksman idle <null> 172 m from him"]
+PROBE after 300 frames: hp 100.0 stamina <null> poise <null> state 0 blocking <null> | swept 0 results {  } peak 1 | ground under him 20.50, he (-41.0, 20.93871, 171.1032) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver recover false 1 m from him", "bandit_marksman windup false 10 m from him"]
+PROBE after 600 frames: hp 79.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-40.75682, 20.94699, 171.1104) | ["bandit_skirmisher recover false 2 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 900 frames: hp 67.0 stamina <null> poise <null> state 0 blocking <null> | swept 3 results { "hit": 3 } peak 1 | ground under him 20.50, he (-40.69346, 20.94699, 171.1029) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman windup false 12 m from him"]
+PROBE after 1200 frames: hp 67.0 stamina <null> poise <null> state 0 blocking <null> | swept 3 results { "hit": 3 } peak 1 | ground under him 20.50, he (-40.69346, 20.94699, 171.1029) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver active false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 1500 frames: hp 55.0 stamina <null> poise <null> state 0 blocking <null> | swept 4 results { "hit": 4 } peak 1 | ground under him 20.50, he (-40.6322, 20.94699, 171.1032) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver recover false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 1800 frames: hp 43.0 stamina <null> poise <null> state 0 blocking <null> | swept 5 results { "hit": 5 } peak 1 | ground under him 20.50, he (-40.56055, 20.94699, 171.0957) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver recover false 2 m from him", "bandit_marksman windup false 12 m from him"]
+PROBE after 2100 frames: hp 43.0 stamina <null> poise <null> state 0 blocking <null> | swept 5 results { "hit": 5 } peak 1 | ground under him 20.50, he (-40.56055, 20.94699, 171.0957) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 2400 frames: hp 31.0 stamina <null> poise <null> state 0 blocking <null> | swept 6 results { "hit": 6 } peak 1 | ground under him 20.50, he (-40.45813, 20.94699, 171.0506) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 2700 frames: hp 19.0 stamina <null> poise <null> state 0 blocking <null> | swept 7 results { "hit": 7 } peak 1 | ground under him 20.50, he (-40.35978, 20.94699, 170.9318) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver active false 2 m from him", "bandit_marksman windup false 12 m from him"]
+PROBE after 3000 frames: hp 19.0 stamina <null> poise <null> state 0 blocking <null> | swept 7 results { "hit": 7 } peak 1 | ground under him 20.50, he (-40.35978, 20.94699, 170.9318) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver recover false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE after 3300 frames: hp 7.0 stamina <null> poise <null> state 0 blocking <null> | swept 8 results { "hit": 8 } peak 1 | ground under him 20.50, he (-40.2932, 20.94699, 170.776) | ["bandit_skirmisher active false 2 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman windup false 13 m from him"]
+PROBE after 3600 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher recover false 47 m from him", "bandit_cleaver idle false 51 m from him", "bandit_marksman idle false 59 m from him"]
+PROBE after 3900 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 48 m from him", "bandit_cleaver idle false 54 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 4200 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 57 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 4500 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 55 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 4800 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 49 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 5100 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 47 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 5400 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 50 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 5700 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 54 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 6000 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 57 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 6300 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 56 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 6600 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 50 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 6900 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 47 m from him", "bandit_marksman idle false 55 m from him"]
+PROBE after 7200 frames: hp 25.0 stamina <null> poise <null> state 0 blocking <null> | swept 9 results { "hit": 9 } peak 1 | ground under him 4.91, he (-29.21179, 4.960053, 123.901) | ["bandit_skirmisher idle false 51 m from him", "bandit_cleaver idle false 50 m from him", "bandit_marksman idle false 55 m from him"]
 ```
