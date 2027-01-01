@@ -4,13 +4,15 @@ extends SceneTree
 ## on the side of the working hand. Every cell is the same cut of the window, never scaled: what is small in the game
 ## is small here.
 ##
-## godot --path game --script res://tools/visual_audit/hands_sheet.gd -- out=<dir> [only=people|fighters] [t=0.3]
+## godot --path game --script res://tools/visual_audit/hands_sheet.gd -- out=<dir> [only=people|fighters|things] [t=0.3]
 ## Writes <out>/hands_people.png and <out>/hands_fighters.png.
 
 const DT := 1.0 / 60.0
 const WINDOW := Vector2i(1280, 720)
 const CELL := Vector2i(360, 400)
 const DIST: Array[float] = [2.0, 6.0, 15.0]
+## `things`: what is carried and worked with, from 2 m only.
+const THINGS: Array[StringName] = [&"broom", &"poker", &"pail", &"lantern", &"basket", &"ladle", &"sack"]
 const YAWS: Array[float] = [0.0, -40.0]
 const HEAD := 22
 ## [name, prop in the right hand, prop in the left, pose (ResidentPoses), role]
@@ -107,7 +109,7 @@ func _run() -> void:
 	cam.make_current()
 	if _only != "fighters":
 		await _people(stage, cam)
-	if _only != "people":
+	if _only != "people" and _only != "things":
 		await _fighters(stage, cam)
 	stage.queue_free()
 	await process_frame
@@ -127,6 +129,8 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 	var rows: Array[Image] = []
 	for i in PEOPLE.size():
 		var e := PEOPLE[i] as Array
+		if _only == "things" and not THINGS.has(e[1]) and not THINGS.has(e[2]):
+			continue
 		var person := {person_seed = 4242 + i * 97, lineage_seed = 3 + i, culture = &"hearthfolk", role = e[4], wealth = &"common",
 			sex = &"m" if i % 2 == 0 else &"f", age_band = &"adult"}
 		factory.begin_frame()
@@ -190,14 +194,15 @@ func _fighters(stage: Node3D, cam: Camera3D) -> void:
 
 ## One subject: six cells. The camera looks at the height of the hands; the cut is the middle of the window.
 func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Image:
-	var out := Image.create(CELL.x * DIST.size() * YAWS.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
+	var far := DIST.slice(0, 1) if _only == "things" else DIST
+	var out := Image.create(CELL.x * far.size() * YAWS.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
 	out.fill(Color(0.07, 0.07, 0.09))
 	_label(out, title, Vector2i(6, 3))
 	var hr := (rig.bones[&"hand_r"] as Node3D).global_position
 	var hl := (rig.bones[&"hand_l"] as Node3D).global_position
 	var mid := (hr + hl) * 0.5
 	var c := 0
-	for d: float in DIST:
+	for d: float in far:
 		for yaw: float in YAWS:
 			var dir := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw))
 			var at := Vector3(mid.x, clampf(mid.y, 0.9, 1.25), mid.z)

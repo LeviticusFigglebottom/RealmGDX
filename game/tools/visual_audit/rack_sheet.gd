@@ -40,14 +40,17 @@ func _run() -> void:
 		# from the volume to the prefab: the first row's own two places tell it
 		var at := Vector3.ZERO
 		var n := 0
-		var face := Vector3(rows[0][12], 0, rows[0][14])
+		var face := Vector3.BACK
 		for r: Array in rows:
 			if Vector3(r[12] - rows[0][12], r[13] - rows[0][13], r[14] - rows[0][14]).length() < 24.0:
 				at += RackArms.place(r).origin
 				n += 1
 		at /= float(n)
-		face = Vector3(rows[0][2] - rows[0][12] - 0.5, 0, rows[0][4] - rows[0][14] - 0.5)
-		face = Vector3(signf(face.x), 0, 0) if absf(Vector3(rows[-1][8], 0, rows[-1][10]).x) > 0.5 else Vector3(0, 0, signf(face.z))
+		for r: Array in rows:                     # out of the rack: from what it leans on to its foot
+			if int(r[11]) != 2:
+				face = Vector3(r[2] - r[12] - 0.5, 0, r[4] - r[14] - 0.5)
+				face = Vector3(signf(face.x), 0, 0) if absf(Vector3(r[8], 0, r[10]).x) > 0.5 else Vector3(0, 0, signf(face.z))
+				break
 		at += _offset(g)
 		var foot := at.y
 		for r: Array in rows:
