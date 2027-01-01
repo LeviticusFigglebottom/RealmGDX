@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (FINAL, 15:39 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (FINAL, 15:45 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -72,4 +72,6 @@ W_STALL_DAY: 15 passed, 0 failed
 **test_siege_asked_live on 070e4a28: 11 of 13, LA7 red in both its rows, because the siege does not end.** The test cuts every foreign host to 40 men, gives the town's realm hosts of 6000, and waits up to 160 quarter days for it to come and lift the siege of Duniafell. It never does: after 40 days the serjeant still asks for help ("over the works in 166 days"), so there is no end to be told and nobody to be thanked. LA0 to LA6 are green. On W's own 13b7ae7320 the suite was 13 of 13; this tree has W's march and PR's batch 14 in the Chronicle. A probe of where the armies stand in those 40 days follows.
 
 **LA7's cause, by the probe: the town's own realm has no host in the field, so none can come.** In all 40 days of the wait the Chronicle lists six to eight armies, and not one belongs to Duniafell's owner; the test gives 6000 men to hosts of that owner, which is nobody. The besiegers stand at Duniafell the whole time with their 40 men, and the works go on slowly (`done_bp` 1944 to 3622 in 36 days). So the row rests on a world in which the town's ruler has called out a host; with this join's Chronicle seed 3 is not such a world any more. Two cures for the test: look for a seed whose besieged town has its own realm's army in the field, or end the siege by another staged way (peace). Whether a ruler should leave a town to 40 men for 40 days without calling anybody out is a question for W; I have not looked into that rule.
+
+**test_at_ease once more: my "not the join's" was too quick. On the named head 66d7fd8655 the suite is green (267 s).** The five rows came with WEAPONS' gear commits that this join holds: it is green on 73c505dc, 08fcbad2 and 10182a88, and red in these five rows on 277c4c8e ("Beside a tall board the scabbard hangs closer to his leg"). That commit's parent is running here now, to say whether it is that one.
 
