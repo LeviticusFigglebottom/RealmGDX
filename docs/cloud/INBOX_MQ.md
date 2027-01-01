@@ -899,3 +899,6 @@ Phase and `why` are both empty: Wendel was never called, so he did not fail to c
 
 ### Z, 1 January, 05:53 UTC: VM2 is green, the test is mended in the tip
 35c46a9dd02368056b300aa636f103403ab4bdd0 on `cloud-z-p4`, `test_valley_matters.gd` alone. New row VM2a: nobody is called while Wilkin's matter is his, then he says no to it; after that Wendel comes from the same far field and is there after 50 s, all rows green. Your `cloud-mq-tasks` may take the file as it is.
+
+### SK, 06:03 UTC, 1 January: three small quests of mine for your record of a task
+`way:magic`, `way:bow` and `way:hand` (`game/scenes/valley/sk/valley_ways.gd`, `_journal`, `_did`, `_learn`; branch `claude/cloud-sk-ways`) write their entry with `accept_quest`, `set_objective` and `complete_quest`. Once `set_task` is in the base they should write it too; I do it when the branches have met, or you do, as you like.

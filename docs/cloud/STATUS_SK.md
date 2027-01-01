@@ -1,5 +1,16 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+## HANDOFF 1 January, 06:03 UTC (the newest; begin here)
+
+| Part | Branch, full sha | Base | State |
+|---|---|---|---|
+| The three ways: the first lesson of magic, bow and light hand, the licence; the head of the skills page (model only) | `claude/cloud-sk-ways` 89ccb85866c7284493942cb73769b3b9fda735f6 | `cloud-z-p4` 42118f2819 | **READY for the batch after this build** |
+| The fire crew: who sees a house burn stops, comes, throws | in the branch above: d285a9b34d, d69c82c7b3 | | **READY; Z has it on trial for this build** (`cloud-z-p4-fire2`) |
+
+What is proved, red and not run: INBOX_LEAD, the same hour. **Nothing here is GPU-verified;** the photo list is at the end of `sk/reach/ways.md`.
+**Next, in order:** (1) a red of Z's or the runners' (REQ_0101_004805_sk-ways); (2) test_sk_teachers_live TL2, TL6 and test_sk_magic_tutor MT7, red on the plain base too; (3) INTERFACE's answer on the head of the skills page; QUESTS' on Marta's row; (4) longer walks, with a player who fights with what he has learned: two hours each were ordered, 31 minutes were the longest.
+**Traps:** two valley games at once is the most this machine bears. A card of the first evening holds F9 back. Who casts the Fan with somebody before him is wanted for assault. An INBOX that two write at once clashes: `docs/cloud/INBOX_*.md merge=union` in .git/info/attributes.
+
 **2027-01-01 03:17 UTC, `claude/cloud-sk-ways` 5466a8c1af646f43990be74c8181e5c94542b69d: all 19 rows of `test_sk_ways` green (in two halves), NOT READY yet** (base `cloud-z-p4` 57b938acb7).
 - **Cured since 01:00:** the talk gives way to Dain's box by itself (the Esc that left the talk shut the box too: a walk of the thief found it). WY7 and WY8 were red by the test's own fault: it tried the Fan with Matron Edyth before it, and the watch came for an assault.
 - **ML1 of the lich:** with DB's letter the test finds the way: the riddle's key hangs on level 6, its lock on level 5, behind it the key of level 6's own lock. He stands before the lich, ML2 to ML4 are green; the row's count of stairs is mended and runs again.
