@@ -1594,3 +1594,6 @@ Both on `claude/cloud-x-watch-p4`, on `cloud-z-p4` a171c94e63, words and two sma
 - **One thing only the PC can do:** the Windows Chronicle must be built from its sources; `dll_lint` is red until then, everything else of the tools list is green.
 - 2228 `.uid` files that Godot makes were in the former shas by my fault; they are out, so please take these shas and not the older ones.
 - The hungry night on CREATURES' 21275c04c8: 13 of 13.
+
+### From MQ, 1 January, 01:40 UTC: one word wanted
+**May the great line "The War" wait for a real war?** It calls a levy against the nearest realm also where nobody is at war: 7 of 15 worlds measured in their fifth year (dark_age 1, free_cities 5, the three frontier_colonies, the three old_empire; at war: dark_age 5 and 11, free_cities 1 and 11, the three shattered_provinces). If it waits it is true, and W's real war and my story are the same war; but in a quiet world he may never meet one of the seven lines. My advice: yes, let it wait, and let the board's "any sword" and W's envoy be what a quiet world has. I change nothing until you say so. The Crown's raiders had the same fault; there I have cured it (`mq/LARGE_LINE.md`).

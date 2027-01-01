@@ -20,12 +20,13 @@ MQ, 1 January, for the lead's letter of 00:55, point 3. **Why this one:** W has 
 | **How big, by when** | No | In the record: a realm's matter; a day only at the two steps that have a clock, with what happens then |
 
 ## What is still missing
-1. **The raids are only told.** "Riders had the terrace flocks again": nobody can see a stolen flock, and a neighbour who raids in the story does nothing of the kind in the Chronicle. W's carts and U's raids are real. Wanted: the realm named in the petition is one that truly raids or is at odds with his own, and where there is none the line waits. *W or U would have to say what the Chronicle can answer.*
+1. **The raids: half cured.** The petition named the nearest realm as the raiders' wherever nobody was at war: in 7 of 15 worlds measured (five presets, seeds 1, 5, 11, fifth year) that neighbour had done nothing. Now it is a realm truly at war with his own (W's word: riders of a realm exist only then), or else masterless riders "from the Scar", whom no map accuses (SE16, *test*). Still only told: nobody can see a stolen flock.
 2. **The king, the hand and the claimant stand at their marks and nowhere else.** One meets the hand at the granary when the line wants it, and never by chance. PEOPLE and CT.
-3. **The cage is a card.** The boy is not there to be seen; the cage that stays after *The Iron Hand* is. Wanted: a cage by the cottage while that step is open. Mine, next.
+3. **The cage was a card.** Built: a lock-up by the cottage while the boy is in it, stocks at the granary, tents and a fire at the stones, a burnt fence at the terraces, each only as long as that step waits for him (MK4; *the places on the ground are not tried yet*). The boy himself is not shown.
 4. **Nobody fears him or thanks him by name** among the lords afterwards: the realm's standing moves only in some ends. Mine with X (`OWN_LIFE.md`).
 5. **Only the Crown goes on without him.** The other six still stand still when he says no. The rule is one line of data each (`lead.goes_on`), but each needs an end that is true without him. Mine.
 6. **Small into large exists for six lines** (the Crown, the War, the Thing Below, the Faith, the Guilds, the Wild; 15 causes). *Your Own Past* needs none. What W found for the embassy (81 coppers refused, war eighteen hours later) is better than any of them, for there it is the Chronicle that grows, not a story: where a real war comes, mine should step back. To be settled with W.
+7. **The War has the same untruth** and is not touched: "{enemy} wants the south road" is said in a world at peace, of the nearest realm. If it waited for a real war it would be true, and would come in about half the worlds only until one breaks out. **The lead's word is wanted** (INBOX_LEAD).
 
 ## Plays
 See the end of this page; filled in as they finish.

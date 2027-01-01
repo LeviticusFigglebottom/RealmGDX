@@ -116,16 +116,38 @@ One row a kind. **yes / no / part**: seen in the running game (the screen player
 | A small errand to a village (8) | MQ | yes | yes | yes | yes | yes | yes | **no** | By keys in `test_hamlet_board` |
 | The town's short stories (5) | MQ | yes | yes | yes | yes | yes | yes | yes | *One Short* and *In Answer to Yours* by mouse |
 | The great lines (7) | MQ | yes | yes | **cured** | yes | part | yes | yes | *War* and *Crown* from the screen alone, below. A day only where a step has a clock |
-| Small into large (rule 6) | MQ, PR | **no** | | | | | | | Nothing of mine grows by a cause: the great lines come one after another by a gap of days |
+| Small into large (rule 6) | MQ | **cured** | yes | n/a | yes | n/a | yes | n/a | Six great lines come of 15 small matters he ended himself, the next morning, and whoever asks says so (`cloud-mq-large`). Seen in play once: a feud settled, and next day the Wild asks for him |
 | The guided road | QUESTS | ? | ? | ? | ? | ? | ? | ? | |
 | The word of the caller from his past; the master's work of the day | PR | ? | ? | ? | **no** | **no** | ? | ? | Neither stands in the journal, so neither has a record |
-| Matters of the town, offices, council, succession, weddings | PR | ? | ? | ? | ? | ? | ? | ? | |
+| A town rises for bread; works of the crown or a ruler | PR | yes | yes | yes | no | yes | yes | part | `pr/KINDS_PR.md`, played. The scale is theirs to write with `set_task` |
+| The council's vote | PR | part | ? | yes | ? | yes | ? | ? | By data |
+| A succession out of the Chronicle | PR, MQ | yes | **no** | yes | no | no | yes | part | It is news and leads him nowhere. The Crown (`LARGE_LINE.md`) is the line beside it, not the same thing |
+| A wedding, a cradle, a burial; a log owed; service in a household | PR | yes | yes | n/a | no | yes | part | part | |
+| The second month (4 matters) | PR, MQ | yes | yes | n/a | no | no | yes | yes | Each played to one ending |
 | Work below | PR, DB | yes | yes | ? | yes | part | ? | ? | Taken and begun by keys; the driver cannot walk the barrow. "I'll go myself by noon" is not in the record yet |
 | Dungeon tasks, lords, bosses | DB | ? | ? | ? | ? | ? | ? | ? | |
 | Any sword, and the service after it | U | yes | ? | ? | yes | n/a | ? | ? | Signed by keys, not served |
-| Rumours, killings, plots | U | ? | ? | ? | ? | ? | ? | ? | |
-| War, raids, sieges, caravans, trade | W | ? | ? | ? | ? | ? | ? | ? | |
-| Villains; places he is told of | Y | ? | ? | ? | ? | ? | ? | ? | |
+| A rumour of a place; a rumour of trade | U | yes | yes | yes | no | no | yes | yes | "Why him" is open on purpose: it is told to whoever asks. Whoever told him asks after it when he comes back (`cloud-u-standard`). No task unless he keeps it |
+| Who wants the realm's chair (a name at the wanted post) | U | yes | yes | yes | part | no | ? | ? | Told in the street since `cloud-u-news-p4`; from the post on it is Y's bounty |
+| He has struck or killed somebody of a small place | U | yes | yes | yes | part | yes | yes | yes | "By tomorrow they know your name there." A line, no quest: nobody sets him an aim |
+| He has killed on the road; nobody saw it; one of the dead one's house comes | U | yes | yes | yes | no | part | yes | yes | How soon the town knows is now what the game knows (`cloud-u-killing`) |
+| Plots and murders at court | U | ? | ? | ? | ? | ? | ? | ? | Not played |
+| A neighbour's envoy before a ruler | W | yes | yes | yes | yes | yes | yes | yes | Before: no row in the journal for one let wait. `test_war_small_matter` SM1, SM11 |
+| A war brought to a ruler | W | yes | yes | yes | yes | yes | yes | yes | Before: "names no wrong", no row, the goal line spoke of a cart. Iron 20 to 63 and back to 9, three faces gone, one dead named. SM2 to SM11, `WAR_PLAYED.md` |
+| The levy, seen from the town | W | yes | yes | yes | n/a | **no** | yes | yes | It is no task of his; who comes back is told by name |
+| Walking beside a cart | W | yes | yes | yes | n/a | n/a | yes | part | Before: no goal while he walked, and the compass led elsewhere. Now line and compass are the cart's. Where beasts stopped one lately the carter says so and asks. WG4, RD2 |
+| The den whose beasts stop the carts (new) | W | yes | yes | yes | yes | n/a | yes | yes | A lost cart lies by the road; emptied, the hold-ups by beasts really fall by 72 to 99 in a hundred. `test_w_road_den_live`, `CARTS_AND_DENS.md` |
+| A loan at the counting house | W | yes | yes | yes | yes | yes | yes | part | Before: nothing in the journal but a machine's note (`bank_loan: {"branch_id"...}`), one word the day before. Paid, or somebody comes. WG1, WG2 |
+| A piece ordered from the smith | W | yes | yes | yes | yes | n/a | part | yes | Before: only on his card. When it is ready the line says so; nobody comes to say it. WG3 |
+| The thing he saves for | W | yes | yes | yes | yes | n/a | yes | yes | Before: on the map only. WW4, WW5 |
+| A load carried for its price (the road post) | W | part | yes | n/a | **no** | **no** | yes | yes | A hint, not a task: the post names what to carry, the other town's card what it fetched. Left so on purpose |
+| Falling on a cart | W | n/a | n/a | n/a | n/a | n/a | yes | yes | His own deed, no task: the cart lies stripped, a bounty, dearer goods |
+| A siege he can answer; his own war by decree; service in the field | W | ? | ? | ? | ? | ? | ? | ? | Not played from the screen |
+| A bounty on a villain | Y | yes | **cured** | part | **cured** | no | part | part | Taken up it stood nowhere and was never paid; now an aim, a reason, a price, and the watch pays (`cloud-y-villain-task`, in `cloud-mq-large`) |
+| A villain who wants something of him | Y | yes | yes | yes | no | no | ? | part | A rumour in the journal, no task |
+| The rising against a tyrant | Y | yes | part | yes | no | no | yes | part | No goal stands between the steps |
+| A place's moment (73 kinds); a place he is told of; meetings on the road | Y | yes | yes | n/a | n/a | n/a | yes | yes | No tasks: they begin and end where they stand |
+| A wish of one who lives there (31) | Y, PEOPLE | yes | yes | yes | yes | yes | yes | **no** | Written, not read by the game yet |
 | Life, guild, property, a hand, a house | X, N | ? | ? | ? | ? | ? | ? | ? | |
 
 ## Two large ones, from the first word to nine days after
