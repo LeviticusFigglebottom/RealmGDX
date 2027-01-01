@@ -1,7 +1,7 @@
-# Result 0101_055407_people-ready4-p4_gt3 (part, 2 to come, 06:04 UTC, by GT3)
+# Result 0101_055407_people-ready4-p4_gt3 (part, 1 to come, 06:06 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ fa30e14ee; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_one_truth, test_talk_scenes.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_talk_scenes.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_talk_stays on fa30e14eeb: red in ST5 alone, 7 of 8 (one run, one other game beside it).** test_one_truth and test_talk_scenes follow. Every ST row whole:
 ```
@@ -17,11 +17,23 @@ TALK STAYS: FAIL (8 checks, 1 failed)
 TALK STAYS: PASS
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_talk_stays
+**test_one_truth on fa30e14eeb: OT8 alone is red, and it is known:** the test's haste, no fault of the game (GT6, RES_0101_045929_people-ready2-p4_gt6 and RES_0101_053914_people-ready3-p4_gt6): the journal's pop-up of the step before still stands for its 12 seconds when he goes below.
+```
+[FAIL] OT8 in Hollowbone the mark is where the boy is heard, and the aim stands
+```
+
+0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_talk_stays
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_one_truth | **red** | 158 | 4.6 | 1 |
 | test_talk_stays | **red** | 290 | 5.6 | 1 |
+
+test_one_truth:
+```
+  [FAIL] OT8 in Hollowbone the mark is where the boy is heard, and the aim stands -- ["barrow", { "key": "orient_wilkin", "title": "Wilkin\'s Wagon", "pos": (8205.781, 2.51875, 4.03125), "person": false, "tall": 0.0, "way": "" }, (8205.781, 2.51875, 4.03125), "Find Wilkin in Hollowbone Barrow.", true]
+TEST one_truth FAIL (1)
+```
 
 test_talk_stays:
 ```
