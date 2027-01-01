@@ -255,3 +255,5 @@ ROLL_CLOAK_SUMMARY: passed=8 failed=0
 
 **Taken by GT8, 10:47 UTC: test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_cloak_statures, test_gear_on_back.** What is not named here is free.
 
+**GT8's five on 053d3d8a: cloak_rider, cloak_statures, roll_cloak and gear_on_back green; under_board 53 of 64.** Its 11 red rows are all rolls (nine CB1, two CB2), as the request foretold. Beside 0101_054401_motion-cloak13 (13 red here): `CB2 kite, mail, roll_back` (calf 16.1 cm, now 9.3) and `CB2 round, short woman, back` (7.5 cm) are green now, nothing is newly red, and no calf lies deeper than it did there (heater roll_back 14.8 to 12.2; kite roll_left 3.1 to -2.8; short woman roll_left still 27.5). The cloth before the shield has not changed (201 to 258 cells in the worst rolls). Under_board prints no CF7 row in this run.
+
