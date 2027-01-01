@@ -42,7 +42,12 @@ const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
 const THIN_M := 0.32              # what is no thicker, with free air on both sides of it, is a thin thing
-const THIN_ROUND_M := 0.44         # (no less than _to_wall asks, or the lens hears only at the last moment that it may not stand there, and leaps)
+const THIN_ROUND_M := 0.52         # (no less than _to_wall asks, or the lens hears only at the last moment that it may not stand there, and leaps)
+const POST_M := 0.31               # (a post of 0.2 m is 0.28 across its corners: asked nearer than that it was met itself, and was a wall)
+const EYE_AHEAD_S := 0.08         # so long before a wall stands between his eyes and the lens it sets out
+const END_M := 0.37                # free so far to both sides of it, it is no wall ...
+const END_SOON_M := 0.5           # ... and with less than this it will be one in a moment
+const IN_STEP_M := 0.28
 const OVER_HEAD_M := 0.15
 const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
 const WIDE_THIRD := 0.66          # ... and so far where there is little room behind him
@@ -67,7 +72,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
-static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there)
+static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there, 16 a post met at its corner is a wall to his eyes' line, and no wall is heard coming there)
 static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
@@ -200,14 +205,17 @@ func _to_wall(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, far
 	var at: Vector3 = hit["position"]
 	var h := from.distance_to(at)
 	var t := _ray(space, at + way, at)
+	var soon := false
 	if t < INF and 1.0 - t <= 0.33:
 		var side := way.cross(Vector3.UP).normalized()
 		for e: Vector3 in [side, side.cross(way).normalized()]:
-			var ends := true                 # (with a hand to spare: his head goes on a little after this was asked)
-			for k: float in [0.28, -0.28, 0.42, -0.42]:
-				ends = ends and _ray(space, at + e * k - way * 0.1, at + e * k + way * 0.45) == INF
-			if ends:
-				return far
+			var free := func(m: float) -> bool: return _ray(space, at + e * m - way * 0.1, at + e * m + way * 0.45) == INF and _ray(space, at - e * m - way * 0.1, at - e * m + way * 0.45) == INF
+			if free.call(0.28 if before & 16 else POST_M) and free.call(0.42 if before & 16 else END_M):
+				if before & 16 or free.call(END_SOON_M):
+					return far
+				soon = true                  # (a wall is coming near beside it: in, but not in one tick)
+	if soon:
+		return maxf(h - 0.08, far - IN_STEP_M)
 	return h - 0.08
 
 
@@ -334,7 +342,8 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
 	_much_t = _much_t + dt if got >= MUCH_M and (then >= MUCH_M or before & 2) else 0.0
-	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
+	# (who looks round and will have room in a moment waits for it a little longer)
+	if not out and (_bad_t >= (OUT_S if then < LEAST_M or before & 2 else 2.0 * OUT_S) or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
 		_good_t = 0.0
@@ -346,7 +355,9 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	elif out and got < HOLD_M:
 		_out_at = feet                  # (room is counted from the last place that had none)
 	room_m = got
+	why = "%s got %.2f then %.2f there %.2f (%s) tight %s want %.0f raise>%.2f wide>%.0f bad %.2f much %.2f was %.2f" % ["OUT" if out else "room", got, then, there, over_there, tight, _want_side, _want_raise, _want_wide, _bad_t, _much_t, arm]
 	got = maxf(got, TOUCH_M)
+	var arm_was := arm
 	if snap:
 		arm = got
 	elif got < arm:
@@ -373,12 +384,15 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
 		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
 		var goes_on := (head - _head_was).limit_length(0.12) if not snap else Vector3.ZERO      # (nor where it will be when this is drawn)
-		for i in 3:
+		for i in 4:
+			if i == 3 and (snap or before & 16 or absf(_turning) < 0.2):
+				break
 			var eye := head + Vector3(0.0, 0.1, 0.0) + (goes_on if i == 1 else Vector3.ZERO)
-			var to := from + way * arm * size - eye
+			var to := from + (way if i < 3 else _way(yaw + _turning * EYE_AHEAD_S, up, side, slant)) * arm * size - eye
 			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
-				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M)
+				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M if i < 3 else minf(arm, arm_was - IN_STEP_M))      # (one step in a tick, whoever asks for it)
+	why += ", eye %.2f, raise %.2f side %.2f his %s" % [arm, _raise, side, at_his_head]
 	_head_was = head
 	lens = from + way * arm * size
 	begins = from
@@ -473,6 +487,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+var why := ""
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
 var _turning := 0.0                # rad a second
