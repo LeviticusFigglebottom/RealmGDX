@@ -84,6 +84,13 @@ func current() -> Dictionary:
 	return _now if visible else {}
 
 
+## Does a card say this aim now, or in the next moment? One that has to wait for a fight or a talk does not count.
+func tells(aim: String) -> bool:
+	if visible and not _now.is_empty():
+		return String(_now["aim"]) == aim
+	return not (held.is_valid() and bool(held.call())) and _waiting.any(func(c: Dictionary) -> bool: return c["aim"] == aim)
+
+
 func waiting() -> int:
 	return _waiting.size()
 

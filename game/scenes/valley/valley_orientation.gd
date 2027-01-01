@@ -385,7 +385,7 @@ func tick(dt: float) -> void:
 	_quiet_card()
 	_behind_talk()
 	_tick_loan(l)
-	_tick_teach()
+	_tick_teach(dt)
 	_tick_talks(l)
 	if _card_due and not bool(host.call(&"_is_any_modal_open")):
 		_card_due = false
@@ -537,8 +537,17 @@ func way_words() -> Dictionary:
 			return ScreenWords.w(t)
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
 			.replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
-	return {"title": fill.call(String(w.get("title", ""))), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": fill.call(String(w.get("act", ""))),
+	return {"title": fill.call(String(w.get("title", ""))), "body": (_one_lord(fill.call(String(w.get("body", "")))) + "\n\n" + _own_morning()).strip_edges(), "told": fill.call(String(w.get("act", ""))),
 		"told_hint": fill.call(String(w.get("hint", "")))}
+
+
+## A life taken over: who spoke to him on his first morning, and of what ("" in every other journey, and while nobody lives who would).
+func _own_morning() -> String:
+	var r := ValleyOwnLife.record(host)
+	if String(r.get("caller", "")) == "":
+		return ""
+	var key: String = "waits" if String(r["state"]) == "due" else ("told" if String(r["title"]) == "" else {"yes": "yes", "no": "no"}.get(String(r["answer"]), "open"))
+	return ScreenWords.w("valley.own_life." + key, {"who": String(r["caller"]), "what": String(r["title"])})
 
 
 ## "You answer to Njal. Njal the ruler expects..." names one lord twice: "You answer to Njal, who expects...".
@@ -593,6 +602,7 @@ func _wire_line(l: OrientationLine) -> void:
 	l.names["town"] = market_town()
 	if not l.told_him.is_connected(_on_told):
 		l.told_him.connect(_on_told)
+		l.fact_set.connect(func(_s: int, _n: String) -> void: _look_now.call_deferred())
 		l.line_finished.connect(_on_line_finished)
 
 
@@ -737,7 +747,7 @@ func _see_hurt(l: OrientationLine) -> void:
 		return
 	var share := pa.hp / maxf(1.0, pa.max_hp)
 	var was := _hurt
-	_hurt = l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
+	_hurt = _teach <= 0 and l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
 		and ValleyWorld.dungeon_slot_at(pa.global_position) < 0 and (_hurt or not bool(host.call(&"is_in_fight")))   # theme-lint: ok (ids of the line's steps)
 	_well_s = 0.0 if _hurt else WELL_S if was and share >= HURT_UNTIL else _well_s
 
@@ -899,9 +909,11 @@ func _on_enemy_attack(ev: Dictionary) -> void:
 		var res := String(ev.get("result", ""))
 		if _teach == 1 and res == "blocked":
 			_taught()
+		elif _teach == 1 and res == "hit":
+			_unmet_blow()
 		elif _teach == 2 and res != "dodged":
 			_rolled = false
-			_aldric_says("lesson.again")
+			_unmet_blow()
 	if _yard_open() and _teaches(String(ev.get("attacker_id", ""))) and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
 
@@ -973,15 +985,34 @@ var _bout_due := false                  # asked for: it begins when the talk is 
 var _teach_due := false                 # asked for: it begins when the talk is shut
 var _rolled := false
 var _swung := false
+# A lesson is a lesson: two blows he did nothing about, and Ser Aldric stops, says what to do and waits for it; the third, and he shows it,
+# once. Who still does nothing, or walks away, is told so in one sentence, and asks again when he likes.
+const SHOWS_AFTER_S := 12.0             # told, and he still stands there: it is shown him
+const WAITS_S := 30.0                   # shown, and still nothing: enough for now
+const STAGE_S := 90.0                   # no one thing is taught longer than this
+const MOVES_ON_S := 6.0                 # for the wide cut he need only face him: it can only be stepped out of when it comes
+static var planted_no_patience := false # tests: he strikes on whatever the pupil does
+var _unmet := 0                         # blows of this stage he did nothing about
+var _waits := ""                        # "" he strikes, "told" he has stopped and said it, "shown" he shows it
+var _shown := false
+var _wait_s := 0.0
+var _stage_s := 0.0
+var _ready_s := 0.0
 
 func _aldric_says(key: String) -> void:
-	_toast(WilkinLine.words("lesson.aldric", {"words": WilkinLine.words(key)}))
+	var hud := host.get(&"hud") as ValleyHUD
+	if hud != null:
+		hud.show_lesson(WilkinLine.words("lesson.aldric", {"words": WilkinLine.words(key)}))
 
 
 func _teach_stage(n: int) -> void:
 	_teach = n
 	_rolled = false
 	_swung = false
+	_unmet = 0
+	_waits = ""
+	_shown = false
+	_stage_s = 0.0
 	(_encounters() as ValleyCombatEncounters).teach(["over", "block", "roll", "open"][n])
 	_aldric_says("lesson.say_%d" % n if n > 0 else "lesson.done")
 
@@ -997,7 +1028,92 @@ func _taught() -> void:
 	_yard_arms(false)
 
 
-func _tick_teach() -> void:
+func _unmet_blow() -> void:
+	if planted_no_patience:
+		return
+	_unmet += 1
+	if _unmet == 1:
+		_aldric_says("lesson.again" if _teach == 2 else "lesson.first")
+	elif _unmet == 3 and not _shown:
+		_stop("shown")
+	elif _unmet >= 5:
+		_enough()
+	else:
+		_stop("told")
+
+
+## He strikes no more until it is done: he says it, or shows it.
+func _stop(how: String) -> void:
+	_waits = how
+	_wait_s = 0.0
+	_ready_s = 0.0
+	_shown = _shown or how == "shown"
+	(_encounters() as ValleyCombatEncounters).lesson_waits(true, "" if how == "told" else ("guard" if _teach == 1 else "roll"))
+	_aldric_says("lesson.%s_%d" % [how, _teach])
+
+
+## That is all for now, and nothing is lost by it.
+func _enough() -> void:
+	_teach = 0
+	(_encounters() as ValleyCombatEncounters).teach("over")
+	_aldric_says("lesson.enough")
+	_yard_arms(false)
+
+
+## Has he done what Ser Aldric waits for? His face to him and his guard up; for the wide cut his face alone, or the step tried once.
+func _does_it(dt: float) -> bool:
+	var pa := host.get(&"player_actor") as RigActor
+	var two: Array = (_encounters() as ValleyCombatEncounters).lesson_line()
+	if pa == null or two.is_empty():
+		return false
+	if _teach == 2 and pa.fsm.state == ActionFSM.State.DODGE:
+		_ready_s = MOVES_ON_S
+	var to := ((two[0] as Vector3) - pa.global_position) * Vector3(1, 0, 1)
+	var faces := to.length() < 0.1 or pa.global_basis.z.dot(to.normalized()) > 0.5
+	var does := faces and (_teach == 2 or pa.fsm.state == ActionFSM.State.BLOCK)
+	_ready_s = _ready_s + dt if does else 0.0 if _teach == 1 else _ready_s
+	return _ready_s >= (0.4 if _teach == 1 else MOVES_ON_S)
+
+
+func _tick_patience(dt: float) -> void:
+	if planted_no_patience or bool(host.call(&"_is_any_modal_open")):
+		return
+	_stage_s += dt
+	if _teach == 3:
+		if _waits == "" and _stage_s > SHOWS_AFTER_S:
+			_waits = "told"
+			_aldric_says("lesson.told_3")
+		elif _stage_s > WAITS_S:
+			_enough()
+		return
+	if _stage_s > STAGE_S:
+		_enough()
+		return
+	if _waits == "":
+		return
+	_wait_s += dt
+	if _wait_s > 1.0 and _does_it(dt):
+		_waits = ""
+		(_encounters() as ValleyCombatEncounters).lesson_waits(false)
+	elif _waits == "told" and _wait_s > SHOWS_AFTER_S and not _shown:
+		_stop("shown")
+	elif _wait_s > WAITS_S:
+		_enough()
+
+
+## The pupil's eyes and his body go to his master, who stands before him: a lesson does not begin behind his back.
+func _turn_to_master() -> void:
+	var pa := host.get(&"player_actor") as RigActor
+	var pc := host.get(&"player_ctrl") as PlayerController
+	var f: Variant = (_encounters() as ValleyCombatEncounters).duelist_at().get("pos")
+	if pa == null or pc == null or not (f is Vector3):
+		return
+	var to := (f as Vector3) - pa.global_position
+	pa.face_yaw = atan2(to.x, to.z)
+	pc.swing_view(pa.face_yaw, true)
+
+
+func _tick_teach(dt: float) -> void:
 	var ce := _encounters() as ValleyCombatEncounters
 	if ce == null:
 		return
@@ -1006,6 +1122,7 @@ func _tick_teach() -> void:
 		_yard_arms(true)
 		if bool(ce.start_sparring_duel().get("ok", false)):
 			_teach_stage(1)
+			_turn_to_master()
 		else:
 			_yard_arms(false)
 	if _bout_due and not bool(host.call(&"_is_any_modal_open")):
@@ -1017,6 +1134,10 @@ func _tick_teach() -> void:
 	if not bool(at["spar"]):                # he walked away, or lies on the ground: the row stands with Ser Aldric still
 		_teach = 0
 		_yard_arms(false)
+		_aldric_says("lesson.enough")
+		return
+	_tick_patience(dt)
+	if _teach <= 0:
 		return
 	if _teach == 3 and String(at["state"]) != "staggered":
 		ce.teach("open")
@@ -1312,7 +1433,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot):
 		return ""
 	if _teach > 0:
-		return _resolve_tokens(WilkinLine.words("lesson.do_%d" % _teach))
+		return _resolve_tokens(WilkinLine.words("lesson.wait_1" if _teach == 1 and _waits != "" else "lesson.do_%d" % _teach))
 	if l.in_course(slot) and _in_the_yard(l):
 		return LineT.lesson_text(l.next_lesson(slot), "label", l.flavour(slot))
 	if _hurt:
@@ -1381,6 +1502,17 @@ func _on_told(p_slot: int, para: String) -> void:
 	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
 		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+
+
+func _look_now() -> void:
+	var fh := ValleyFirstHour.of(host) if is_instance_valid(host) and host.is_inside_tree() else null
+	if fh != null and fh.host != null:
+		fh.look_now()
+
+
+## Is a card with this aim on its way to the screen?
+func will_tell(aim: String) -> bool:
+	return _pops.any(func(c: Dictionary) -> bool: return String(c.get("aim", "")) == aim)
 
 
 ## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.

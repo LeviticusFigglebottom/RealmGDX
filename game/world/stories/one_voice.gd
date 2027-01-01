@@ -37,8 +37,8 @@ static func held(lv: Node) -> bool:
 	var slot := int(lv.get(&"local_slot")) if lv != null else 0
 	if planted_crowd or l == null:
 		return false
-	var since := l.home_for(slot)
-	if not l.holds_others(slot):        # the day he brought Wilkin home one matter comes to him: none while a great line's caller is there
+	var since := l.free_for(slot)
+	if not l.holds_others(slot):        # the day he brought Wilkin home, or is free of a line he let lie, one matter comes to him: none while a great line's caller is there
 		return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(lv) != ""
 	if since >= 0:
 		return true                     # just home: Marta's thanks have the evening

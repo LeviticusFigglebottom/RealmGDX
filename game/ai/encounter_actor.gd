@@ -155,6 +155,8 @@ func place(pos: Vector3, yaw: float) -> void:
 	_prev_yaw = yaw
 
 
+const PULLED_HP := 4.0               # what a lesson's blow costs at most ...
+const PULLED_LEAVES := 0.4           # ... and this share of his health it never touches
 const STAND_FULL_M := 60.0          # as near as this whoever sees him sees him move in every frame
 const STAND_FAR_S := 0.097          # further off ten times a second (ValleyResidents.pose_step)
 const STAND_NONE_M := 400.0         # a man is no more than a few dots there
@@ -538,6 +540,9 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 	var dmg := float(spec.get("damage", 12.0)) * hb.multiplier()
 	var counter := EncounterTuning.counter_mult(target, EncounterTuning.attack_age(fsm))   # P3: the hero caught mid-swing
 	dmg *= counter
+	var pulled := bool(spec.get("pulled", false))      # a lesson's blow: a bruise, and never the one that brings him down
+	if pulled:
+		dmg = minf(minf(dmg, PULLED_HP), maxf(0.0, target.hp - target.max_hp * PULLED_LEAVES))
 	var kb: Dictionary = CombatData.combat("feedback").get("knockback_mps", {})
 	var knock_v := float(kb.get("shove", 3.4)) if shove else (float(fam.knock[1 if fsm.heavy else 0]) if fam.has("knock") else 1.2)
 	var hp_before := target.hp
@@ -549,12 +554,13 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 		zone_gap = hb.signed_distance(r.point),
 		from = global_position, dir = (travel if travel.length() > 0.001 else global_transform.basis.z).normalized(),
 		push = (target.global_position - global_position) * Vector3(1, 0, 1),
-		swing = fsm.dir, heavy = fsm.heavy, family = family, kind = &"shove" if shove else &"swing",
+		swing = fsm.dir, heavy = fsm.heavy and not pulled, family = family, kind = &"shove" if shove else &"swing",
 		style = &"simple", stance = stance, from_back = from_back,
 		damage = dmg, dtype = "crush" if (shove or family == &"heavy") else "cut",
-		knock = knock_v,
+		knock = knock_v if not pulled else 0.3,
+		pulled = pulled,
 		guard_break = bool(spec.get("guard_break", false)),
-		poise = float(spec.get("poise", 10.0)) * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
+		poise = 0.0 if pulled else float(spec.get("poise", 10.0)) * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false,
 		clip_t = fsm.clip_t,
 		counter = counter > 1.0,

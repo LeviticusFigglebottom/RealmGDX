@@ -984,9 +984,11 @@ func held(s: int) -> bool:
 	return holds.is_valid() and not bool(_slot(s).get("asked", false)) and bool(holds.call(s))
 
 
-## May line `lid` not come to him yet?
+## May line `lid` not come to him yet? (Whoever came while he let his first line lie stays where they are, though he takes it up again.)
+static var planted_called_away := false     # tests: they are gone the moment he speaks with Marta
+
 func hushed(s: int, lid: String, at := -1) -> bool:
-	return held(s) or (quiet(s, at) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)))
+	return held(s) and (planted_called_away or not bool(run_of(s, lid).get("came", false))) or (quiet(s, at) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)))
 
 
 ## Is slot s still in its first hour, not having asked? (at game minute `at`; default now)

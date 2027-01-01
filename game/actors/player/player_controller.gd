@@ -1422,7 +1422,8 @@ func _rise_by_walking(way: Vector3, dt: float) -> void:
 ## Turns the view softly until it looks along `yaw` (a body's yaw): in the saddle, where she looks. It stops where it is when
 ## the player turns the view himself, at a blow, out of the saddle, and when a page takes the keys. With "Reduce Camera
 ## Motion" the view is there at once.
-func swing_view(yaw: float) -> void:
+func swing_view(yaw: float, afoot := false) -> void:
+	_swing_afoot = afoot
 	_swing_by = 0.0 if is_locked() else angle_difference(cam_yaw, yaw + PI)
 	_swing_s = 0.45 + 0.35 * absf(_swing_by)
 	_swing_t = 0.0
@@ -1433,6 +1434,7 @@ func swing_view(yaw: float) -> void:
 		_swing_t = _swing_s
 
 
+var _swing_afoot := false                 # a view turned for him while he stands (to who begins a lesson with him)
 var _bench_seen: BenchSeat = null
 
 
@@ -1451,7 +1453,7 @@ func _swing(dt: float) -> void:
 	var hit := actor.anim.hit if actor.anim != null else Vector3.ZERO
 	var struck := hit.length() > _swing_hit.length() + 0.01 or (actor.fsm != null and actor.fsm.is_attack())
 	_swing_hit = hit
-	if struck or not (actor.is_riding() or actor.on_seat()) or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
+	if struck or not (_swing_afoot or actor.is_riding() or actor.on_seat()) or is_locked() or not input_enabled or camera_override or _swing_hand > SWING_HAND:
 		_swing_t = _swing_s
 		return
 	var was := smoothstep(0.0, _swing_s, _swing_t)

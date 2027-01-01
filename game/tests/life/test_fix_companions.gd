@@ -247,13 +247,15 @@ func _run() -> void:
 	# FC3: no remark before a deed.
 	var n3 := life.spoken.size()
 	var card3 := await _go_and_e("comp_maren", "comp:card:")
+	if _button("talk").is_empty():          # what cannot be done yet lies behind "Something else" (TalkMenu.card)
+		await _press("card:more")
 	var talk3 := _button("talk")
 	var pressed3 := await _press("talk")
 	await _close()
 	_gate("FC3", card3 and not talk3.is_empty() and not bool(talk3["enabled"]) and not pressed3 and _spoken_since(n3, ["talk"]).is_empty()
 		and not String(talk3.get("hint", "")).is_empty(),
 		"before any deed, Talk on a companion's card is shut with a reason and nothing is said",
-		"hint: %s" % String(talk3.get("hint", "")))
+		"hint: %s; card %s, talk %s, pressed %s, said %s" % [String(talk3.get("hint", "")), card3, talk3, pressed3, _spoken_since(n3, ["talk"])])
 
 	# FC4: Bram after a lesson at the drill ring.
 	var sk := ValleyLife.of(v).provider("skills")

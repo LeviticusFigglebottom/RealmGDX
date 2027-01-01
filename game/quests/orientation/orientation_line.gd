@@ -472,6 +472,14 @@ func is_finished(slot: int) -> bool:
 	return status(slot) in [ST_COMPLETE, ST_SKIPPED]
 
 
+const UNTOUCHED_MIN := 7 * 1440
+
+## He has gone his own way for a week and never spoke to Marta: the line steps back from the screen and the compass. It stays in the
+## journal, and at her door it goes on.
+func rests(slot: int) -> bool:
+	return is_active(slot) and not WilkinLine.has(_facts(slot), "spoke") and not WilkinLine.begun(_facts(slot)) and _tick() - int(_slots[slot].get("offered_tick", 0)) >= UNTOUCHED_MIN
+
+
 ## Where the line stands (WilkinLine.step_of), "" when it asks nothing of him.
 func current_step_id(slot: int) -> String:
 	return WilkinLine.step_of(_facts(slot), is_gone(ALDRIC)) if is_active(slot) else ""
@@ -560,10 +568,11 @@ func let_go(slot: int) -> bool:
 ## (ValleyErrands.asks). Why: in playtest 3 four people wanted something of a newcomer before he had a bed (Marta's coppers, her
 ## slate, "What You Left Behind" at her very door, a lead by the board), and he could follow none of it. One worry at a time:
 ## theirs come when Wilkin's matter is ended, refused or let go. What he goes and asks for himself is never held.
+## Who has let it lie untouched for a week is free of it too (rests); once he takes it up again nothing new calls him till the boy is home.
 ## And for the evening he brought Wilkin home it is his still: a minute after her thanks another asked for him at the door.
 func holds_others(slot: int) -> bool:
 	var since := home_for(slot)
-	return (is_active(slot) or since >= 0 and since < JUST_HOME_MIN) and not planted_all_at_once
+	return (is_active(slot) and (planted_waits_for_ever or not rests(slot)) or since >= 0 and since < JUST_HOME_MIN) and not planted_all_at_once
 
 
 const JUST_HOME_MIN := 180              # so long nobody else wants anything of him
@@ -577,6 +586,13 @@ func home_for(slot: int) -> int:
 	return maxi(-1, _tick() - int(st["finished_tick"]))
 
 
+## Game minutes since others may come to him, one of them on the first day (OneVoice.held): since he brought Wilkin home, or since the week
+## was over in which he let it lie; -1 while it is his, or never was.
+func free_for(slot: int) -> int:
+	return _tick() - int(_slots[slot].get("offered_tick", 0)) - UNTOUCHED_MIN if rests(slot) and not planted_waits_for_ever else home_for(slot)
+
+
+static var planted_waits_for_ever := false   # tests: as it was, a first line never touched shut every great line's mouth for good
 static var planted_all_at_once := false      # tests: everybody at once, as it was
 
 

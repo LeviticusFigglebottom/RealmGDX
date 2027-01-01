@@ -1487,6 +1487,15 @@ func _int_notice_feed_wiring(qdata: _QuestData, catalog: _Catalog) -> void:
 	ch.advance_days(2)
 	qdir.sync(ch, qlog, 0)
 
+	# The thanks for a threat ended are told as a fight won, and never as a murder seen
+	var heads := {}
+	for t: Variant in feed_m4.get_toasts(0) + feed_m4.get_pending_toasts(0):
+		if t is Dictionary and String((t as Dictionary).get("entry_key", "")).begins_with("deed."):
+			heads[String((t as Dictionary)["entry_key"])] = (heads.get(String((t as Dictionary)["entry_key"]), []) as Array) + [String((t as Dictionary).get("text", ""))]
+	var thanks := String(qlog.get_entry(0, qid).get("outcome_note", ""))
+	_check("INT-NTF-THANKS", String(qlog.get_entry(0, qid).get("status", "")) == "completed" and heads.has("deed.Defeat") and not (heads.get("deed.Kill", []) as Array).any(func(x: String) -> bool: return x == (heads["deed.Defeat"] as Array)[0]),
+		"the thanks stand under a fight won, not under blood on his hands: %s (%s)" % [heads, thanks])
+
 	# Also verify fail + moot notice paths on Slot 0 without touching Slot 1
 	var synth_f := {"quest_id": "q_ntf_fail", "situation_id": 9101, "situation_kind": "shortage", "settlement_id": s4, "state": "active", "surfaces": {"title": "Grain", "objective": "Deliver", "journal_full": "Deliver"}, "clock": {"days_remaining": 2}}
 	var synth_m := {"quest_id": "q_ntf_moot", "situation_id": 9102, "situation_kind": "debt", "settlement_id": s4, "state": "active", "surfaces": {"title": "Debt", "objective": "Collect", "journal_full": "Collect"}, "clock": {"days_remaining": 2}}

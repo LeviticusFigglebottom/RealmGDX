@@ -90,10 +90,43 @@ func _stand() -> void:
 	await _phys(5)
 
 
+## The key beside him is his talk, and the bout is a row of it, taken there (never a blow by the key alone).
+func _ask() -> void:
+	for _k in 3:                   # (what he has to say himself may come first)
+		if await _ask_once():
+			return
+		await _phys(60)
+
+
+func _ask_once() -> bool:
+	lv.action_context_interact()
+	await _phys(6)
+	var t := ValleyTalk.of(lv)
+	var label := WilkinLine.words("keep.aldric_bout")
+	for more: String in ["", "card:more"]:
+		if more != "":
+			t.choose(more)
+		for m: Dictionary in t.last_response.get("menu", []):
+			if String(m.get("label", "")) == label:
+				t.choose(String(m["id"]))
+				t.choose(TalkScenes.ROW + "now")
+				t.close()
+				await _phys(4)
+				for _i in 90:
+					if bool(_aldric()["spar_active"]):
+						return true
+					await physics_frame
+				return false
+	print("     no row for a bout: ", (t.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.get("label", ""))))
+	t.close()
+	await _phys(4)
+	return false
+
+
 func _bouts() -> void:
 	await _stand()
-	lv.action_context_interact()
-	_ok("BT1", bool(_aldric()["spar_active"]), "he asks for the bout with the interact key")
+	await _ask()
+	_ok("BT1", bool(_aldric()["spar_active"]), "he asks for the bout in Ser Aldric's talk")
 	# ---- one rule for every fight: nothing is offered while it runs, everything again after it
 	var said := 0
 	var acted := false
@@ -234,7 +267,8 @@ func _bouts() -> void:
 		dl.advance_minutes(60)
 		minutes += 60
 	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
-	lv.action_context_interact()
+	await _stand()
+	await _ask()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
 	for _w in 30:
 		if (_aldric()["actor"] as RigActor).anim.ready:

@@ -1570,6 +1570,8 @@ func _remark_on_moment(lv: Node, cp: CompanionParty, slot: int) -> void:
 
 # ------------------------------------------------------------------ words
 
+static var planted_in_the_fight := false      # tests: as it was
+
 ## One line said: a bark over `actor` (or the speaker's band body) when there is one, and a toast; kept in `spoken`.
 func _say(lv: Node, slot: int, cid: String, nm: String, kind: String, toast: String, actor: EncounterActor, bark := "") -> void:
 	if toast == "":
@@ -1586,6 +1588,9 @@ func _say(lv: Node, slot: int, cid: String, nm: String, kind: String, toast: Str
 		BarkLabel.spawn(a.get_parent(), a.global_position + Vector3(0.0, a.figure_height, 0.0), bark if bark != "" else toast, 3.0, 30, a.actor_id)
 		if bark != "":
 			WorldSound.utter(a, {"key": cid if cid != "" else nm, "sex": String(look_of(cid).get("sex", "")), "node": weakref(a)}, bark, a.global_position + Vector3.UP * 1.55)   # cloud AU
+	if kind == "earned" and not planted_in_the_fight:      # word that reaches him from afar: not in the fight that earned it, nor over his first line
+		ValleyFirstHour.tell(lv, toast, "afar")
+		return
 	var h: Variant = lv.get(&"hud")
 	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", toast)

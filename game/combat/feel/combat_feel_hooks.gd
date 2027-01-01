@@ -235,7 +235,7 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	if counter:
 		_show_word(String(event_info.get("attacker_name", "")), -1.0,
 			String((CombatImpactFeel.doc().get("words", {}) as Dictionary).get("counter", "Caught mid-swing!")))
-	if kind == "hit_taken":
+	if kind == "hit_taken" and not bool(event_info.get("pulled", false)):      # (a bruise does not bleed)
 		_hero_bleeds(event_info, at, bool(ev.heavy))
 	_play(feel.audio, at, {"material": ev.material, "family": "blade", "heavy": ev.heavy, "kind": kind, "weight": weight,
 		"foe": attacker + " " + String(event_info.get("species", "")), "on_hero": kind == "hit_taken"} if kind != "parry" else {})
@@ -404,7 +404,7 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 ## body it is (`blood_of`): a rig that shows the wound, or a beast of the crowd whose hide goes bloody.
 func _bleed(hit_info: Dictionary, arch: String, heavy: bool, at: Vector3, dir: Vector3, swing: Vector3) -> void:
 	var blood := Blood.on(host)
-	if blood == null:
+	if blood == null or bool(hit_info.get("pulled", false)):      # (nor does the master's own bruise in a lesson)
 		return
 	var tid := String(hit_info.get("target_id", ""))
 	var foes: Variant = host.call(&"_melee_foes") if host.has_method(&"_melee_foes") else null

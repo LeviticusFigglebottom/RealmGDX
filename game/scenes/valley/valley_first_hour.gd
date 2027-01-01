@@ -294,7 +294,7 @@ func note_shown(text: String, kind := "") -> void:
 func offer(text: String, kind: String, duration := 3.5) -> void:
 	if not ThemeTown.offers("notice:" + kind):
 		return                       # B5: the active theme's town does not speak of this
-	if may_show(text, kind):
+	if (kind != "afar" or not _not_yet(kind)) and may_show(text, kind):
 		_show(text, kind, duration)
 		return
 	held += 1
@@ -485,6 +485,13 @@ func _watch_standing(dt: float) -> void:
 	_still_at = at
 
 
+static var planted_dumb_doors := false        # tests only: as it was, a door he had not met yet had no word however long he stood before it
+
+## A fixed thing he has stopped before and looks straight at has its word too: nobody could go into the town hall in his first hour.
+func _looks_at_it(c: Dictionary, pos: Vector3, fwd: Vector3) -> bool:
+	return bool(c.get("fixed", false)) and not planted_dumb_doors and float(InteractPick.choose([c], pos, fwd).get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG
+
+
 ## LivingValley.interact_target: the pick among what may come up now.
 func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	var asked := _who_the_goal_asks_for(rule, cands, pos, fwd)
@@ -495,7 +502,7 @@ func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dicti
 		return rule.pick(cands, pos, fwd)
 	var stands := stands_before_one()
 	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool:
-		return stands and who_of(c) != "" or may_meet(system_of(c), who_of(c))), pos, fwd)
+		return stands and (who_of(c) != "" or _looks_at_it(c, pos, fwd)) or may_meet(system_of(c), who_of(c))), pos, fwd)
 	meet(system_of(t), who_of(t))
 	return t
 
@@ -643,9 +650,22 @@ static func _mends(it: ItemModel) -> bool:
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
 ## A great line's word, said before the first line had begun and waiting here since, keeps waiting until the line is his no more.
+## A word from afar ("afar": who would ride with him now) also waits on the day he brought Wilkin home while somebody calls him: one
+## caller a day.
 func _not_yet(kind: String) -> bool:
-	var e := StoryEngine.of(host.get(&"session") as Object) if kind == "story" and host.get(&"session") != null else null
-	return e != null and e.held(int(host.get(&"local_slot")))
+	var e := StoryEngine.of(host.get(&"session") as Object) if kind in ["story", "afar"] and host.get(&"session") != null else null
+	var slot := int(host.get(&"local_slot"))
+	if e == null or kind == "story" or e.held(slot):
+		return e != null and e.held(slot)
+	var l := OrientationLine.of(host.get(&"session") as Object)
+	var since := l.free_for(slot) if l != null else -1
+	return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(host) != ""
+
+
+## His step has just changed: the line follows in the same frame. The old aim stood for a moment beside the word of the new one.
+func look_now() -> void:
+	_goal_t = 0.0
+	tick(0.0)
 
 
 func _release() -> void:
@@ -669,8 +689,9 @@ func _release() -> void:
 ## whatever was written into the journal, his aim went out for twelve seconds).
 func _task_is_told(aim: String) -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
-	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
-	return String(card.get("aim", "")) != "" and String(card["aim"]) == aim.strip_edges()
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	return aim.strip_edges() != "" and (orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and (orch as WorldHudOrchestrator).task_card.tells(aim.strip_edges())
+		or o != null and o.will_tell(aim.strip_edges()))
 
 
 func _card_tells_goal() -> bool:
@@ -707,12 +728,13 @@ func goal() -> String:
 		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
 		goal_led = "word:beside" if g != "" else ""
 	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
-	if String(word.get("key", "")) == "given:duty":
+	if String(word.get("key", "")) in ["given:duty", "given:own_life"]:
 		g = String(word["line"])
 		goal_led = "given:duty"
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
-	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
+	var first := o.line() if o != null else null
+	if g == "" and o != null and (first == null or not first.rests(int(host.get(&"local_slot"))) or not followed.is_empty()) and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 		goal_led = String(followed.get("quest_id", "")) if g != "" else ""
 	if g == "":
@@ -724,6 +746,8 @@ func goal() -> String:
 	if g == "" and ql is PlayerQuestLog and (ql as PlayerQuestLog).has_slot(slot):
 		var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
 		for e: Dictionary in (ql as PlayerQuestLog).get_entries(slot, "active"):
+			if _QuestGoal.resting_first(host, slot, e):
+				continue
 			var obj := String(e.get("objective", "")).strip_edges()
 			var qid := String(e.get("quest_id", ""))
 			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:
@@ -739,9 +763,9 @@ func goal() -> String:
 			g = abed
 	if g == "":
 		var l := OrientationLine.of(s as Object)
-		var since := l.home_for(slot) if l != null else -1
+		var since := l.free_for(slot) if l != null else -1
 		if since >= 0 and since < OrientationLine.HOME_DAY_MIN and not OrientationLine.planted_all_at_once:
-			if since < OrientationLine.JUST_HOME_MIN and ValleyOrientation.in_the_flagon(host):
+			if since < OrientationLine.JUST_HOME_MIN and l.home_for(slot) >= 0 and ValleyOrientation.in_the_flagon(host):
 				return ""                                                # Marta's thanks have the room to themselves
 			g = ValleyStories.calling(host)                            # who asks for him then is his one matter: the aim names nothing else
 	if g == "":

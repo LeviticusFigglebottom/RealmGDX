@@ -6,6 +6,7 @@ extends SceneTree
 ##   RU4  he stands on the boards there, in the room, and not in the wall or on the floor below
 ##   RU5  the quick way, on the bar's own card, ends in the same room
 ##   RU6  a journey with the older rooms wakes where he lay down, as it always did
+##   RU7  at the bar the room he has paid for has no price a second time
 ##   godot --headless --path game --script res://tests/prod_quest/test_room_upstairs.gd
 
 var _bad := 0
@@ -117,6 +118,16 @@ func _run() -> void:
 	var said := " ".join((talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
 	_ok("RU2", hall.has_key() and _nights() == 0 and v.session.surfaces.coin_of(s) == coin - rate and said.contains("last door"), "paid, the key is his, and no night has passed", [said, hall.has_key(), _nights(), coin, rate])
 	_ok("RU2", not (talk.last_response.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.ASK), "she sells it once")
+	var rest := ValleyRest.of(v)
+	rest._mode = "inn"
+	var bar := rest.card_spec()
+	var bed: Array = (bar["choices"] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "sleep")
+	ValleyRest.planted_paid_again = true
+	var again := str(rest.card_spec())
+	ValleyRest.planted_paid_again = false
+	rest._mode = ""
+	_ok("RU7", bed.size() == 1 and bool(bed[0]["enabled"]) and String(bar["body"]).contains("paid for") and not str([bar["body"], bed]).contains("copper") and again.contains("copper"),
+		"at the bar the room he has paid for has no price a second time; planted, it has", [bar["body"], bed])
 	talk.close()
 	await _stand(by, hall.in_hall(FlagonHall.BED_AT))
 	t = _bed()
