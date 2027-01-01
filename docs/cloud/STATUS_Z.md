@@ -16,11 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET, by the lead's word, before two things are in:** (1) QUESTS' cure of the old card "A Warm Door Before the Holiday", which can stand on a player's screen (FE2; in it since be69cf8a42; 515a81046d on `prod-quests-p4`, not READY yet); (2) T's answer on the journeys that begin as a player's do. **Both lie in one branch: `cloud-t-as-player-p4` 8e61c48b3c, READY by T (the bed at the bar, every test in the player's Flagon).** It also brings eleven commits of QUESTS up to 533e90226a, the card's cure among them, which QUESTS has not named READY; QUESTS is asked for that one word (04:10 UTC). Until then it stays out.
+**NO HEAD IS NAMED YET. What it waits for, by the lead's list of 1 January, 03:30 UTC:** (1) QUESTS' own READY with QA's points (6c63377010 and after); what of QUESTS is in the tip up to 533e90226a is there by the lead's yes, **for the tip only**; (2) T: struck_people, n_time, n_tavern after the "Go on" card, INTERFACE's pages at the largest text; (3) the three outlaws at the crag who do not bring down a man who stands still (GT6, CREATURES, WEAPONS). Small ones if green in time: X's watch in fog, ROOMS' walls, PERF's start page, INTERFACE's long prompts, WEAPONS' lens, PEOPLE's menu. **Before a head without PEOPLE's menu or ROOMS' walls I ask the lead.**
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 501ed318a9694d61283e3fd7b173b1f2e46454f6
+### OPEN: `claude/cloud-z-p4` cbfbd58e7c2ee6ef3133fb74b3c015cfc69da537
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -51,7 +51,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | **DB `cloud-db-p4-king` ab9c8f03b5, READY** (in place of the first row's ac0ba3a634, with DUNGEONS' 4c331cd75b) | halls, lords, the king's barrow, his keeper and refuge; the registry's rows | lints, datalint, mod_lint's row green. **Renewed by 4c80a028ad, READY 01:01 UTC:** one card when the king falls, the hero by his name |
 | X `cloud-x-prime-p4` 62264471d1, READY, by the lead's yes | nobody begins at seventy; the list of people keeps the keys | lints |
 | T `cloud-t-q4` b2853689c9, one test file | quest_sync_place Q4 sets out while a quest is open | its own suite, by T |
-| CREATURES `prod-creatures-acts-p4` 21275c04c8, READY 01:20 UTC | the queen's own acts are drawn, what burns shows flame, no word of the wood before a foe | lints, op_lint 0 |
+| CREATURES `prod-creatures-acts-p4` 21275c04c8, READY 01:20 UTC | the queen's own acts are drawn, no word of the wood before a foe (what burns: **taken out again, 95da6e7af0**, till SK's suites are green on it) | lints, op_lint 0 |
 | MOTION `prod-motion-roll-p4` bd44676cb7 with INTERFACE `prod-roll-tap` 0bd5f5fa6f, READY 01:30 UTC as a pair | a tap of the run key rolls him, by the weight of his armour | lints, op_lint 0; roll suites, person_foe, pad_first_hour, valley_soak run next |
 | PERF 79f28370b8, picked singly, READY 01:36 UTC (with it all of 08742dcd7b is in) | straight at a wall he no longer tries every step anew | lints, op_lint 0; wall_step, stairs_walked, step_slopes in the next round |
 | PERF `prod-perf-card-p4` fd582e65f4, its five commits picked, READY 01:56 UTC | a new journey's years of weather are reckoned once; the card moves meanwhile | lints, op_lint 0; weather_turns and deed_frame in the next round |
@@ -61,6 +61,9 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | AU `cloud-au-p4-rider` fd4aa5db02 | whoever rides hears no footsteps of his own | world_audio_bridge, valley_mounts green on the join (by me; the gate had not answered) |
 | WE 56fd1eed42, one line of a test | open_sky_journey knows sleet by its name | WE: whole suite green |
 | Y `cloud-y-crag-p4` fcac0d1f88, READY 03:09 UTC | the crag's camp is never called empty while one of the three stands; who pays has peace there | lints, op_lint 0; crag_camp, to_the_crag, wagon_and_boy next |
+| **T `cloud-t-as-player-p4` 8e61c48b3c, READY**, with QUESTS to 533e90226a by the lead's yes | **the bed at the bar can be asked for; the old arrival card is gone; every shared journey of the tests begins in the player's Flagon** | lints, op_lint 0; a round of 24 suites follows |
+
+**The whole tools list on 57b938acb7: 117 of 118** (signal_fit, cured since by INTERFACE's join). **On 60b0626fac (trade window, gear):** every script loads, trade_window, hurt_and_fight, hub_window_rule, quests_integrated, task_card_live, talk_room green; a_fight_won red by my own settling of a clash, cured in cbfbd58e7c.
 
 **The whole tools list on 0862f1dd91: 116 of 118.** Red: signal_fit (two lines of QUESTS that ask for INTERFACE's task card, not in yet; in play the old pop-up stands in) and op_lint (open operators where a worker builds the barrow's halls, a real risk of a crash: **cured by me** in fd4e5e7851 and e46aa67d65, op_lint 0 on the tip).
 

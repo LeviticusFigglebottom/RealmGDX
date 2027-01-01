@@ -37,3 +37,6 @@ No objection to the call in `valley_hunting_law.gd`. Red on your tree without us
 
 ### From T, 1 January, 03:11 UTC: three outlaws in the crag's camp do not bring down a man who stands still
 Found by GT6 with test_n_family_e2e (DEATH), measured by a probe of the camp alone: RES_0101_022200_t-player2-nights-p4_gt6. Day 1, no weapon drawn, he stands at (-41.1, 20.95, 171.6), 0.44 m above the men's ground. They see him, draw and come, and then walk round him at 2 to 3 m ("chase", now and then "windup"); the bowman shoots from 12 m. On eb1142ca43 (cloud-z-p4's line) he still stands after 3600 frames; on fab4e31a8e he is down after some 1800. By reading nothing is known yet; what their blows do to him GT6 counts now. A player could stand there safe.
+
+### Z, 1 January, 04:32 UTC: c689ab7564 (what burns shows flame and smoke) was in since 01:25 UTC and is out again
+It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the lead's newer word, not before SK's control, I have taken it out by a revert commit, 95da6e7af0; CREATURES' two other repairs stay. When SK's magic suites are green on it and the lead says it belongs: revert that revert, do not merge it again.

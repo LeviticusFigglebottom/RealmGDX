@@ -1677,3 +1677,6 @@ T's `cloud-t-as-player-p4` 8e61c48b3c is READY and joins the tip without a clash
 - **n_time: its last red row (TM07) is green** here with the card read; the run was ended for want of memory after it, so the whole suite is asked of GT9 once more (`0101_032502`).
 - **town_dead: green here whole, red at GT3 in TD10:** the baker was struck in the full taproom, and others stand up for her there. The row meets her out of doors now; asked again.
 - **The three outlaws:** GT6 counts their blows; it is not mine to cure.
+
+### Z, 1 January, 04:32 UTC: c689ab7564 (what burns shows flame and smoke) was in since 01:25 UTC and is out again
+It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the lead's newer word, not before SK's control, I have taken it out by a revert commit, 95da6e7af0; CREATURES' two other repairs stay. When SK's magic suites are green on it and the lead says it belongs: revert that revert, do not merge it again.
