@@ -515,11 +515,11 @@
    "hall": {
     "needs": "any", "play": "sheets", "from": 5,
     "doc": "She goes down into a dust sheet among others (LordSheets); they close about the man, and hers stands up. On hers lies her wreath: struck while it lies, it is torn off her.",
-    "sheet": {"every_s": 9.0, "sinks_s": 1.6, "slides_s": 2.2, "mps": 3.0, "near_m": 2.2, "lies_s": 1.5, "reach_m": 2.3, "lord": 0.12, "reels_s": 2.6},
+    "sheet": {"every_s": 9.0, "sinks_s": 1.6, "slides_s": 2.2, "mps": 3.0, "near_m": 2.2, "lies_s": 1.5, "reach_m": 2.8, "lord": 0.12, "reels_s": 2.6},
     "strokes": {
      "hand": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.8, "windup_k": 1.4, "damage_k": 1.15, "cone_deg": 70.0, "commit_s": 0.4},
      "sleeves": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.5, "damage_k": 1.0, "cone_deg": 200.0, "commit_s": 0.4},
-     "from_the_sheet": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.3, "damage_k": 1.9, "cone_deg": 0.0, "commit_s": 0.5}
+     "from_the_sheet": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 0.85, "damage_k": 1.9, "cone_deg": 0.0, "commit_s": 0.5}
     },
     "phases": [
      {"at": 1.0, "own": "from_the_sheet", "shows": 2, "sheets": 2, "windup_k": 1.0, "damage_k": 1.05, "strokes": ["hand", "hand", "sleeves"], "room": []},
