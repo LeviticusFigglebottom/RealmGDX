@@ -7,6 +7,7 @@ extends "res://tests/z/probe_reach.gd"
 ##   RE4  the houses: wares to buy, a healer, somebody who teaches, work for pay, each on a card of its own
 ##   RE5  three people of the place answer him
 ##   RE6  a meal for his coin; a bed from dusk, and he wakes in the morning in the same town
+##   RE8  the page offers no life of Belorgard's people under the other town's name
 ##   RE7  saved and loaded he stands where he stood, and the first line waits as before
 ## Exit code = failures.
 ## Run: godot --headless --path game --script res://tests/z/test_reach_evening.gd [-- --seed=5]
@@ -32,6 +33,7 @@ func _run() -> void:
 	if not _ok("RE1", "New Journey begins, the place pressed on its page", await _begin(), str(opt["place"])):
 		quit(1)
 		return
+	_ok("RE8", "the page shows nobody of Belorgard's as a life to be had there (for Belorgard itself it shows them)", lives.size() == 2 and lives[0] > 0 and lives[1] == 0, str(lives))
 	v.enable_autosave = false
 	E.seen.clear()                      # the page offers Belorgard too, and may name it: from here on he is elsewhere
 	E.found.clear()

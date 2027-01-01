@@ -13,6 +13,7 @@ var D: RefCounted
 var v: LivingValley
 var E: RefCounted
 var rec: Dictionary = {}
+var lives: Array = []             # how many lives to step into the page shows: for Belorgard, and for the place chosen
 var opt := {"seed": "5", "place": "hamlet_1"}
 
 
@@ -70,6 +71,7 @@ func _begin() -> bool:
 		if all.is_empty():
 			return false
 		opt["place"] = String(all[0]["place"])
+	lives.append(menu.find_children("Takeover_*", "", true, false).size())
 	if opt["place"] != "hub":
 		var card := menu.find_child("Place_" + String(opt["place"]), true, false)
 		var pick := card.find_child("Choose", true, false) as Button if card != null else null
@@ -81,6 +83,7 @@ func _begin() -> bool:
 		say("PAGE chosen", menu.call(&"start_place"))
 	await D.frames(6)
 	E.look("the page, chosen")
+	lives.append(menu.find_children("Takeover_*", "", true, false).size())
 	if opt.has("life"):                   # the life of somebody of that place, by the button on his card: a grown one with a trade, if the page has him
 		var cards: Array = menu.find_children("Takeover_*", "", true, false)
 		say("PAGE lives", [cards.size(), cards.slice(0, 8).map(func(n: Node) -> String: return " ".join(n.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)))])
