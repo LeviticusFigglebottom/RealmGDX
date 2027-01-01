@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 24 to come, 23:47 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 23 to come, 23:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,6 +15,7 @@
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
+| test_road_days | PASS | 0 | 135 | 0 | 0 |
 | test_sellsword_muster_journey | PASS | 0 | 365 | 0 | 0 |
 | test_w_craft_live | PASS | 0 | 232 | 0 | 1 |
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
@@ -112,6 +113,11 @@ TEST old_deeds_live FAIL (17 checks, 1 failed)
 
 **test_plot_live** (rc=0, 151 s)
 ```
+```
+
+**test_road_days** (rc=0, 135 s)
+```
+ROAD DAYS: 8/8 passed
 ```
 
 **test_sellsword_muster_journey** (rc=0, 365 s)
