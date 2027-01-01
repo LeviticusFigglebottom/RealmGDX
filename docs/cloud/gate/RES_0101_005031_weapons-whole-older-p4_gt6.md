@@ -4,6 +4,20 @@
 
 taken by GT6: suites table_gear_on_back, 00:53 UTC. **What is not named here is free.**
 
+**The older code has 115 red of 975, the new one (927d8ee8, GT8's page 1231_234952) 53 of 975. 63 rows are cured, one is new, 52 are red in both.**
+
+| row | older b305c3be | new 927d8ee8 |
+|---|---|---|
+| GB1 | 27 | 26 |
+| GB2 | 49 | 24 |
+| GB3 | 10 | 0 |
+| GB4 | 29 | 3 |
+
+- Cured: the shield over a crossbow (heater 26 rows, kite under the cloak 25), everything about hanging and taking a thing under another (GB3, 10), one each of bow_short GB1 and bow_and_kite GB2.
+- **New red:** GB2 bow_short, sneak, recurve_bow on the back: its middle 13.8 cm off (tick 20).
+- Red in both and worse by 3 cm: GB4 bow_and_kite, sit: 27.8 to 30.7 cm from his back. Better: crossbow_and_kite_cloak, sit: 46.0 to 12.8; bow_short, sit: 18.7 to 13.3. The other 49 are the same within 3 mm.
+- So what is left (halberd, short sword at the hip under a cloak, great axe, bow with kite shield) was there before the new code. The table takes 2 min 40, not an hour.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | b305c3be | **FAIL** rc=1 | 159 | 3.6 | 0 |
