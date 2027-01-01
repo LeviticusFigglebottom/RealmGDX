@@ -8,6 +8,8 @@ extends SceneTree
 ##   RA5  his empty hands are closed; walking they are open
 ##   RA6  with a sword in his right hand and no foe near his left arm runs as well, and the right one moves a little; on guard both keep it
 ##   RA7  the blade he runs with keeps CLEAR from his shins and thighs and its point over the ground, at every pace, alone and with a shield
+##   RA8  with a shield, a spear, a bow or a staff the empty hand runs and the other goes along
+##   RA9  the town's people run so too
 ##   PLANT  as it was (RigAnimator.run_reaches): RA1 and RA5 are red
 ##   godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_run_arms.gd
 
@@ -66,6 +68,22 @@ func _run() -> void:
 	a.anim.ready = true
 	var guards := _stride(a, 4.2)
 	_ok("RA6", guards.sways.y < SWAYS, "on guard: the empty hand %.2f m, the other %.2f" % [guards.sways.y, guards.sways.x])
+	for how: Array in [["owner", "arming_sword", "a sword and a shield", 0.15, 0.10], ["shirt", "ash_spear", "a spear", 0.0, SWAYS], ["shirt", "recurve_bow", "a bow", SWAYS, 0.08], ["mage", "spell_staff", "a staff", 0.0, SWAYS]]:
+		a.queue_free()
+		a = Sheet.dressed(root, (Sheet.PEOPLE[how[0]] as Dictionary).merged({arch = how[1]}, true))
+		a.set_physics_process(false)
+		a.anim.ready = false
+		await process_frame
+		var h := _stride(a, 4.2)
+		_ok("RA8", h.sways.x >= how[3] and h.sways.y >= how[4], "%s: his right hand goes %.2f m to and fro, his left %.2f" % [how[2], h.sways.x, h.sways.y])
+	for v: float in [3.9, 4.3]:                      # the town's own run without a run key (town_fighters RUN_MPS, FLEE_MPS)
+		a.queue_free()
+		a = Sheet.person(root, "unarmed")
+		a.set_physics_process(false)
+		a.anim.ready = false
+		await process_frame
+		var f := _stride(a, v, 0.0)
+		_ok("RA9", f.up >= UP and f.ahead <= AHEAD and f.back >= BACK and f.closed, "one of the town at %.1f m/s: %.0f degrees, %.2f m before, %.2f behind, hands %s" % [v, f.up, f.ahead, f.back, "closed" if f.closed else "open"])
 	for who: String in ["shirt", "owner", "traveller"]:
 		a.queue_free()
 		a = Sheet.person(root, who)
@@ -81,13 +99,13 @@ func _run() -> void:
 	quit(1 if _f > 0 else 0)
 
 
-func _stride(a: RigActor, v: float) -> Dictionary:
+func _stride(a: RigActor, v: float, key := 1.0) -> Dictionary:
 	var r := {up = 90.0, ahead = -INF, back = 0.0, cross = 0.0, closed = true, sways = Vector2.ZERO, leg = INF, part = "", ground = INF}
 	var counted := 0
 	var lo := {r = INF, l = INF}
 	var hi := {r = -INF, l = -INF}
 	for i in 180:
-		a.sprint_blend = float(v > 2.8)            # (past his walk he goes faster only with the run key down, however slow a load makes his run)
+		a.sprint_blend = key * float(v > 2.8)            # (past his walk he goes faster only with the run key down, however slow a load makes his run)
 		a.anim.sprint_blend = a.sprint_blend
 		a.anim.speed = v
 		a.anim.local_vel = Vector3(0.0, 0.0, v)
