@@ -1,6 +1,6 @@
-# Result 0101_022200_t-player2-nights-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_022200_t-player2-nights-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **6 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_n_evening_e2e, test_n_family_e2e, 02:23 UTC. **What is not named here is free.**
 
@@ -21,6 +21,8 @@ test_n_evening_e2e: green on eb1142ca.
 **He stands on a thing in the middle of the camp: his feet are 0.44 m over the ground (20.94 against 20.50), on both trees.** The two men with blades cannot step up to him; they go round him at 2 to 3 m in "chase" and only reach him where he is near its edge. On the old tree the blows pushed him toward the edge, on the new one toward the middle, and from there nobody touches him any more. The bowman draws and looses at 12 m, but the count stays where it is.
 - **So this red is chance of a few decimetres, not the first line, the card or the hall.** For the test: put him on the open ground beside the camp (4 m off), then he falls.
 - **But it is a hole in the game as well, and older than this build:** who steps onto that thing in the camp is safe from two blades and, it seems, a bow. For the lane of the fights, after the build.
+
+**03:30 UTC, FOR THE LEAD, the crag's measurement is done: the build need not wait for it.** The same probe with him on open ground, 5 m from the middle of the camp: on eb1142ca he is down within 600 frames (8 blows), on fab4e31a within 600 frames too (7 blows). **The three outlaws strike as they did; nothing of this build has made them tame.** What makes test_n_family_e2e red is only the thing in the middle of the camp he is put on. Cure, one line in `_gate_death`: `_stand(lv, camp + Vector3(5.0, 0, -5.0))`. The safe place itself is old (base has it) and can wait.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
