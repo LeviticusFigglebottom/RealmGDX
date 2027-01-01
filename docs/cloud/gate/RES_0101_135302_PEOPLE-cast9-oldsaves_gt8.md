@@ -1,3 +1,28 @@
-# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (taken by GT8, 13:54 UTC)
+# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 2 to come, 14:17 UTC, by GT8)
+- branch: claude/prod-people-cast@c134ac1e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_home_cast_old_saves | no verdict (killed) | 143 | 1183 | 0 | 0 |
+
+**test_home_cast_old_saves** (rc=143, 1183 s)
+```
+  [FAIL] CO2 playtest-2026-12-18_valley: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO4 playtest-2026-12-18_valley: he speaks with one of them -- 
+(tail)
+  [ok] CO1 playtest-2026-12-18_valley: no cast is laid on it
+  [ok] CO2 playtest-2026-12-18_valley: 15 residents bear the written names
+  [FAIL] CO2 playtest-2026-12-18_valley: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [ok] CO3 playtest-2026-12-18_valley: what is written is read as written
+  [FAIL] CO4 playtest-2026-12-18_valley: he speaks with one of them -- 
+  [ok] CO4 playtest-2026-12-18_valley: a day goes by
+  [ok] CO4 playtest-2026-12-18_valley: it is saved
+Terminated
+```
 
 **Taken by GT8, 13:54 UTC: test_home_cast_old_saves, test_save_released_formats.** What is not named here is free.
+
+**test_home_cast_old_saves on c134ac1e: first look, no verdict; stopped by GT8 after 22 minutes.** With the oldest save, playtest-2026-12-18_valley:
+- **CO2 red, "so do the store and their faces":** five residents bear another name in the store than in the town: Mastersmith Orin Forge, Factor Maelis Coin, Mistress Vela Loom, Broker Dain Copper, Caravaner Tessa Road. They read like names made from the residents' keys with a title, as the store of that day had them. CO1, CO3 and CO5 (so far) are ok.
+- **CO4: he speaks with nobody.** From 14:00 to 14:22 UTC not one talk opened at the well, and the test goes on for 12 rounds of all residents, longer than any runner's clock. GT8 now runs a copy with two rounds that prints why, and so gets to the other five saves.
+
