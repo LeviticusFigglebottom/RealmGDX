@@ -1,4 +1,4 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 1 to come, 06:26 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (FINAL, 06:26 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_board_air | **FAIL** | 1 | 1 | 1 | 0 |
 | test_board_air_with_DEEP_0.04 | **FAIL** | 80 | 81 | 0 | 0 |
 | test_bow_on_his_back | **FAIL** | 2 | 205 | 0 | 1 |
+| test_every_script_loads | PASS | 0 | 148 | 0 | 0 |
 
 **probe_board_air** (rc=1, 0 s)
 ```
@@ -472,6 +473,10 @@ region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 
 BOW ON HIS BACK: 20 of 22
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_every_script_loads** (rc=0, 148 s)
+```
 ```
 
 **Taken by GT8, 06:13 UTC: test_board_air, probe_board_air, test_gear_on_back, test_arms_worn, test_bow_on_his_back, test_ride_pose, test_gear_through_play, test_cloak_under_board, test_at_ease, test_every_script_loads, test_list_guard.** What is not named here is free.
