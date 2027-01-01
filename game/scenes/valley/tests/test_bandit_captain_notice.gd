@@ -9,6 +9,7 @@ extends SceneTree
 ##   BC-05  the visit consumes it: a second arrival there brings no second notice
 ##   BC-06  the other slot gets none (no queue item, no board paper, no toast, nothing in its saved feed)
 ##   BC-07  the Chronicle holds no event of that name (a surfacing entry only)
+##   BC-08  a chief killed in an open fight brings no notice of a crime, a murder does
 ## godot --headless --path game --script res://scenes/valley/tests/test_bandit_captain_notice.gd
 
 const NAME := "BanditCaptainSlain"
@@ -79,7 +80,21 @@ func _run() -> void:
 		if JSON.stringify(e).contains(NAME):
 			in_chron = true
 	_ok(not in_chron, "BC-07", "no Chronicle event named %s among the deed's %d worldline events" % [NAME, (res.get("worldline_events", []) as Array).size()])
+
+	# An open fight with an outlaw is no murder: nothing says "Blood on your hands. You were seen." Who kills for a story's sake is told.
+	var fair := _crimes(nf, 0)
+	s.quest_director.deed_kill_bandit_captain(s.chronicle, 1, sid, 0, s.quest_log)
+	var murder := _crimes(nf, 1)
+	_ok(fair == 0 and murder == 1, "BC-08", "told of blood on his hands: after the fight %d, after a murder %d" % [fair, murder])
+	QuestDirector.planted_all_murder = true
+	s.quest_director.deed_kill_bandit_captain(s.chronicle, 0, sid, 0, s.quest_log, true)
+	QuestDirector.planted_all_murder = false
+	_ok(_crimes(nf, 0) == 1, "BC-08", "planted, the fight is told as a murder (%d)" % _crimes(nf, 0))
 	_finish()
+
+
+func _crimes(nf: NoticeFeed, slot: int) -> int:
+	return (nf.get_toasts(slot) + nf.get_pending_toasts(slot)).filter(func(t: Variant) -> bool: return t is Dictionary and String((t as Dictionary).get("entry_key", "")) == "deed.Kill").size()
 
 
 func _finish() -> void:

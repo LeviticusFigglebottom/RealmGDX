@@ -631,10 +631,16 @@ func _card_tells_goal() -> bool:
 	return String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND
 
 
+static var planted_no_way_home := false      # tests: as it was
+
 ## Below ground a goal above it has no line: it is told again when he is out (the compass shows the way out).
 func _goal_is_above() -> bool:
 	if not bool(host.get(&"_in_dungeon")):
 		return false
+	var slot := int(host.get(&"local_slot"))
+	var l := OrientationLine.of(host.get(&"session") as Object)
+	if not planted_no_way_home and l != null and l.current_step_id(slot) == "home" and String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND:
+		return false                    # the boy runs, and nothing else says what is next: his line stood empty all the way up
 	var g := _QuestGoal.goal(host, int(host.get(&"local_slot")))
 	return g.is_empty() or String(g["way"]) == "out"
 
@@ -672,6 +678,13 @@ func goal() -> String:
 		var abed := _QuestGoal.sleeps(host, slot) if g != "" else ""      # lane N: the mark leads to a door behind which somebody sleeps
 		if abed != "":
 			g = abed
+	if g == "":
+		var l := OrientationLine.of(s as Object)
+		var since := l.home_for(slot) if l != null else -1
+		if since >= 0 and since < OrientationLine.HOME_DAY_MIN and not OrientationLine.planted_all_at_once:
+			if since < OrientationLine.JUST_HOME_MIN and ValleyOrientation.in_the_flagon(host):
+				return ""                                                # Marta's thanks have the room to themselves
+			g = ValleyStories.calling(host)                            # who asks for him then is his one matter: the aim names nothing else
 	if g == "":
 		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
 	if g == "":

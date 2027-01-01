@@ -420,8 +420,8 @@ func close() -> void:
 
 
 ## The light of the hour, where the talk is under the sky (else null).
-func _sun() -> DirectionalLight3D:
-	return null
+func _suns() -> Array:
+	return []
 
 
 const SHOT_RECOMPOSE_M := 0.75
@@ -471,7 +471,9 @@ func _tick_lens() -> void:
 		_away_from = 360.0
 		_stood_in = 0.0
 		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
-		lens.meet_sun(_sun(), face, shot.at, skip)
+		lens.skip = skip
+		lens.suns = _suns()
+		lens.skin = TalkLens.skin_of(_speaker_rig(talking))
 	if not lens.current:
 		lens.enter(_own_camera(), me)
 	var who := _speaker_rig(talking)
@@ -591,7 +593,7 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 		secs += VoxelRig.speech_secs(text)
 	if said.is_empty():
 		return
-	rig.say(said)
+	rig.say(said, true)
 	if to != null:
 		rig.glance(to.global_position + Vector3.UP * 1.6, secs + 2.6)
 

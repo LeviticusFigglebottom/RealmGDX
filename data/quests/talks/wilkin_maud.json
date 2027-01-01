@@ -16,8 +16,14 @@
  "nodes": {
   "start": {
    "says": [
-    "You're the one who's going up there. He came by at noon that day, and he waved his hat at me.",
-    "That same week they had two of my colts. Take Bramble. She's faster than anything they've got, and they've got mine. Bring the boy home and you can keep her."
+    {
+     "say": "You're the one who's going up there. He came by at noon that day, and he waved his hat at me.",
+     "feel": "worried"
+    },
+    {
+     "say": "That same week they had two of my colts. Take Bramble. She's faster than anything they've got, and they've got mine. Bring the boy home and you can keep her.",
+     "feel": "stern"
+    }
    ],
    "again": [
     "Well? Do you want her?"
