@@ -1,6 +1,9 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 07:45 UTC (newest)
+## 1 January, 11:00 UTC (newest): begun, the work of 11:00 UTC
+On `claude/cloud-sk-after` 662c16fbd1. In this order: **TD1 and TD2** of `test_w_trading_days_live` (Z's letter), **stalls with a single ware** (count, proposal), **what his deeds do to trade** (road made safe, wagon lost, mine opened, war begun). Branches: `claude/cloud-w-thin-stalls`, `claude/cloud-w-deeds`.
+
+## 1 January, 07:45 UTC
 **READY, both for the batch after the one next build: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0 and `claude/cloud-w-bearer` 5bbdcced9fb30798bae93160129b1be17effb7e4** (it holds `cloud-w-kinds`; libraries and caches anew). What ran on what: my two letters in INBOX_Z. With INTERFACE: `claude/cloud-w-stall-purse` 778b738cd0, three stalls lay out no more in a day than the one shop did.
 | Piece | Branch | Green here | With the runners |
 | --- | --- | --- | --- |
