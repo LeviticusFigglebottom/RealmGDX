@@ -4,6 +4,9 @@
 
 taken by GT6: suites test_z_audit2, 04:29 UTC. **What is not named here is free.**
 
+(GT7 has run this suite as well; the same single red row.)
+**test_z_audit2 on fe5396de: 29 of 30. ZA4 is the test's order, not a skipped step.** It asks that `at_flagon` is still 0 after a word with Marta in the street. But three rows before, in the same journey, ZA3 has walked him to her door and found "at the Flagon's door the arrival is counted", green; `_poll_facts` (valley_orientation.gd:783) sets the fact whenever he stands at the door. So it was 1 before he spoke with her, and the talk in the street has added nothing. Cure: remember the fact before the talk and compare, or ask in a journey that has not stood at the door.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_z_audit2 | fe5396de | **FAIL** rc=1 | 277 | 5.9 | 0 |
