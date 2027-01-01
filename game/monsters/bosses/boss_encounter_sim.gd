@@ -2087,8 +2087,11 @@ func _surface_boss_triumph_notice(b: Dictionary, _actor_slot: int, text: String)
 	var sid := int(b["anchor_settlement_id"])
 	for sl: int in notice_feed.slot_ids():
 		# Immediate on-screen triumph toast + journal entry via canonical `deed.Defeat` (`urgency: "now"`)
+		# A boss killed live has had his end told by the fight itself (DbBossLive): the journal has it, and no second box comes up.
 		if not told_by_the_place:
-			notice_feed.push_deed(sl, "Defeat", _make_notice_ctx(sid, 0.98, text, true))
+			var now := _make_notice_ctx(sid, 0.98, text, true)
+			now["told"] = String(b.get("live_key", "")) != ""
+			notice_feed.push_deed(sl, "Defeat", now)
 		# Settlement arrival news + Chronicle record via `event.FellInBattle` (`next_visit`) & `event.SiteCleared`
 		notice_feed.push_event(sl, "FellInBattle", _make_notice_ctx(sid, 0.95, text, true))
 		notice_feed.push_event(sl, "SiteCleared", _make_notice_ctx(sid, 0.95, text, true))

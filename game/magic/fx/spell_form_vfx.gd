@@ -151,7 +151,7 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 			out["land"] = flight if f == 1 else (0.07 if f == 0 else flight * 0.6)
 			var floor_at := point.y - origin.y - 0.02 if n.y > 0.7 else -1000.0
 			SpellBody.dress(out, look, {aim = aim, seen_from = off, normal = n, flight = flight if f in [1, 3] else (0.07 if f == 0 else 0.01),
-				radius = {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc, floor_y = floor_at, ring = bool(opts.get("ring", true))}, _rand)
+				radius = {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc, floor_y = floor_at}, _rand)
 			out["end"] = flight + maxf(float(LIFE[f]), SpellBody.SHARD_S + 0.1 if k in ["cold", "earth"] else 1.9)
 			out["normal"] = n
 			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc if bool(opts.get("marks", true)) else 0.0
