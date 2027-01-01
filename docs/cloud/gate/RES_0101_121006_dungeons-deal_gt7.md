@@ -1,5 +1,5 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 9 to go**, GT7, 2027-01-01 14:14 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 9 to go**, GT7, 2027-01-01 14:15 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **12 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -7,6 +7,22 @@
 **The table of places, first and most wanted: whole in RES_0101_121006_dungeons-deal_gt7_places.md;** all six worlds, seeds 1 and 2, no SCRIPT ERROR.
 **test_site_deal:** SD2 finds 4 places dealt a lord of their own in its three countries and asks for more than 10 (nothing is wrong with the 4); SP1's planted fault is not caught, since without any dealing no lord comes more than three times there either. So few places stand in these countries that the suite has nothing to grip, I think; the table of places counts 35 to 40 a country.
 **Newer commits (4de843922, 3f15a77ef) take this one's place for all but the walks and the falls,** as the lane says in 0101_130145; so test_lord_rooms is not run here, and the falls go on.
+**The falls, test_db_lord_why -- --falls=20 --lord=...: line of falls and LW4 of each (the first is the suite as it stands):**
+```
+as it stands  SUMMARY: 21 PASS, 0 FAIL
+    blight_source: 3 falls of 3, by { "staff": 3 }
+    bone_lich: 3 falls of 3, by { "fist": 2, "hand": 1 }
+    smuggler_queen: 3 falls of 3, by { "plain": 2, "heavy": 1 }
+    naga_oracle: 3 falls of 3, by { "both": 3 }
+    grey_lady: 3 falls of 3, by { "heavy": 3 }
+  [PASS] LW4 15 falls, each told why; 13 by a stroke with its name -- []
+basilisk  SUMMARY: 21 PASS, 0 FAIL
+    basilisk: 20 falls of 20, by { "plain": 10, "heavy": 10 }
+  [PASS] LW4 20 falls, each told why; 10 by a stroke with its name -- []
+bog_hag  SUMMARY: 21 PASS, 0 FAIL
+    bog_hag: 20 falls of 20, by { "plain": 15, "sweep": 5 }
+  [PASS] LW4 20 falls, each told why; 5 by a stroke with its name -- []
+```
 
 ## Lines asked for
 
