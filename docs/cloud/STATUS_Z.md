@@ -20,7 +20,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 42118f28190705c7ce25be3af52303964d9ce26c
+### OPEN: `claude/cloud-z-p4` 84575e1607f539f08891a297db0bd185bc890ae7
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -68,10 +68,11 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | INTERFACE `prod-interface-prompt` at f4826e5303, READY (not the branch's tip) | a long prompt stands whole at every letter size | lints, op_lint 0; INTERFACE's seven suites at the gate |
 | T `cloud-t-mare-p4` at c15a80139e, READY | getting on his own horse | lints, op_lint 0; mare_by_key, sk_finesse, valley_mounts, key_by_the_look in the round below |
 | T `cloud-t-as-player-p4` at e5103afa42, the lead's word | tests only: cards that only tell are read before the next key | lints, op_lint 0; T's run of its last three commits together (0101_044500) is not answered yet |
+| INTERFACE `prod-interface-on-tip` at 808ab223fe, READY | the keeper says it before his purse is empty, no raw mouse button, goal line and quick bar in the smallest picture | **input_lint is green with it**: all quick lints and op_lint 0; trade_window and trade_and_talk_small on the join as the lead asked, queued |
 
 **What runs (04:55 UTC):** 26 suites on 42118f2819. The eighteen I announced for c035ed0593 **never ran**: I had given the list a wrong path. They are in this round.
 **The fire trial 3421ee5642 is through: eleven of twelve green** (valley_fire_crew, matter_watch_moves, door_burn, all five magic suites, magic_on_the_fallen, people_harm, monster_forms). Red: sk_house_burns HB4, run once; SK is asked. It is not in the tip.
-**The list is closed (the lead).** The head waits for QUESTS, PEOPLE's menu, ROOMS' walls. If READY before the last of them, also: INTERFACE 808ab223fe (in place of f0f850e798 and 0f889f9520, one test file more; not READY yet), WEAPONS' lens, CREATURES' climbers 08bfe3f587, SK's fire, PERF's start page. MQ's p4c: batch after. Also READY for the batch after: Y `cloud-y-nature-join` 3322a88881, T `cloud-t-as-seen` 94415dd599; MQ's `cloud-mq-tasks` takes the place of p4b and p4c, no sha yet.
+**The list is closed (the lead).** The head waits for QUESTS, PEOPLE's menu, ROOMS' walls. If READY before the last of them, also: WEAPONS' lens, CREATURES' climbers 08bfe3f587, SK's fire, PERF's start page. MQ's p4c: batch after. Also READY for the batch after: Y `cloud-y-nature-join` 3322a88881, T `cloud-t-as-seen` 94415dd599, X `cloud-x-mouse-z` ce31ab1cf5 (tests only); MQ's `cloud-mq-tasks` takes the place of p4b and p4c, no sha yet.
 **05:14 UTC.** Of the 26 on 42118f2819 thirteen are through, all green. **The fire, second trial: `cloud-z-p4-fire2` cdcd6ffc40** = that tip + d285a9b34d + the flame put back + SK's mended row d69c82c7b3 (READY); queued: house_burns, fire crew, matter watch, door burn, magic_bodies, monster_forms; the other magic suites were green on the first trial. Green, it goes in.
 **A red W found on c035ed0593: `test_war_stay`, 7 rows** (the key opens the inn's card and not the host's runner). Not traced; queued here on 42118f2819. Neither the runner's file nor the key's rule changed since fec2cf88d0, where W had it green.
 **CREATURES' climbers 08bfe3f587: green, but held** until the lead's word on the film.
