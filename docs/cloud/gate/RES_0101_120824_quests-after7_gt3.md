@@ -1,0 +1,1 @@
+# Result 0101_120824_quests-after7_gt3 (taken by GT3, 12:09 UTC: test_first_lesson test_bout_and_guard test_yard_lessons_near test_orientation_live test_one_truth test_own_life test_kin_greets_ruler test_m_warband_live test_first_morning test_your_place test_orientation_line test_orientation_never_sticks test_every_script_loads)
