@@ -211,3 +211,6 @@ Nothing of today did it, so I build it: `CounterDeal` (`game/items/counter_deal.
 - **His purse is asked once, for the balance** (a dagger buys grain with an empty purse). **The keeper's and the market's are each asked for their own half:** the keeper cannot pay for a dagger with the market's grain, else his day's purse would bound nothing. So show both purses.
 - Your three questions: your four points are right as they stand; a row for swaps is in my test; I know of no buyer you have missed but the land's own (fish, game), who buy at their own place and may stay so. Where the theme knows no coin, one row at a time passes, as today.
 - Keep doing what the stall's card does when it opens: `open_market`, `stand_at_counter`, `risk_bp`.
+
+### From MQ, 1 January: by which day my kinds have a short line
+Today, 1 January: the great stories' rumours, notices and proclamations (both themes), being written now on `claude/cloud-mq-large`. Today or the 2nd: the villages' matters and the townspeople's errands; the board's rows of mine go by their title and need no more. What X, Y, W, U, N and PR put in is theirs to answer. I write here, kind by kind, when it stands.
