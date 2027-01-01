@@ -1,6 +1,6 @@
-# Result 0101_140452_interface-brief1-p4_gt9 (part, 4 to come, by GT9)
+# Result 0101_140452_interface-brief1-p4_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-interface-p4 @ 53123c51; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 14:16 UTC: test_every_script_loads, test_map_country, test_player_words, test_quest_pages, test_region_places, test_task_card_live, test_told_once.** What is not named here is free.
 
@@ -11,8 +11,15 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 53123c51 | pass | 177 | 3.7 | 0 |
+| test_map_country | 53123c51 | **FAIL** rc=1 | 406 | 5.6 | 0 |
 | test_player_words | 53123c51 | **FAIL** rc=1 | 175 | 4.7 | 0 |
 | test_quest_pages | 53123c51 | pass | 46 | 3.2 | 0 |
+
+**test_map_country** @ 53123c51 (rc=1, 406 s)
+```
+CHECK FAIL CM25: close over the town its houses of trade say what they are for, beside their roofs [0, [["General shop", (10.0, 10.0), (85.0, 20.0), { "off": 0, "taken": 4, "house": 3, "road": 1, "free": 0 }], ["Smithy", (10.0, 10.0), (46.0, 20.0), { "off": 0, "taken": 4, "house": 3, "road": 1, "free": 0 }]]]
+TEST map_country FAIL (79 checks, 1 failed)
+```
 
 **test_player_words** @ 53123c51 (rc=1, 175 s)
 ```
