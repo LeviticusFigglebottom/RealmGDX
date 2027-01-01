@@ -18,6 +18,7 @@ func hang(at: Dictionary, id: int) -> void:
 	_leaf = AnimatableBody3D.new()
 	_leaf.name = "Leaf"
 	_leaf.sync_to_physics = false
+	_leaf.add_to_group(DoorWay.LEAF)
 	_leaf.collision_layer = 1
 	_leaf.collision_mask = 0
 	_leaf.set_meta(&"works_id", id)

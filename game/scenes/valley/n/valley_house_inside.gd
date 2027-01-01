@@ -299,6 +299,7 @@ func _build_leaf(g: Dictionary) -> void:
 	cs.shape = box
 	cs.position = Vector3(size.x * 0.5, size.y * 0.5, 0.0)
 	body.add_child(cs)
+	body.add_to_group(DoorWay.LEAF)
 	_leaf.add_child(body)
 	if visuals:
 		var mi := _mesh_of(d["vol"], Vector3(0.0, 0.0, -0.5))

@@ -6785,6 +6785,45 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "pe_door_scratch_1",
+   "kind": "sfx",
+   "seconds": 1.25,
+   "prompt": "A door: scratch, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:scratch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_scratch_2",
+   "kind": "sfx",
+   "seconds": 1.24,
+   "prompt": "A door: scratch, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:scratch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_door_scratch_3",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "prompt": "A door: scratch, close, no music",
+   "category": "door",
+   "priority": 2,
+   "covers": [
+    "door:scratch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_tool_anvil_1",
    "kind": "sfx",
    "seconds": 1.51,

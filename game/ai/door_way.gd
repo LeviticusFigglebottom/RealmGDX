@@ -9,6 +9,7 @@ extends RefCounted
 
 static var on := true                 # tests: false = as it was, a house is one block
 
+const LEAF := &"door_leaf"            # the group of a door's own body, which turns away when it is opened
 const SEEK_M := 12.0                  # so near the house he looks for its door
 const BEFORE_M := 0.85                # the ground before an opening, from the house's edge
 const DEPTHS: Array[float] = [0.7, 1.5, 2.3, 3.1]      # the floor behind it: a house's box may be wider than its walls
@@ -21,11 +22,13 @@ const TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]
 
 static var _pass: Dictionary = {}     # op_lint: static ok, a house's middle -> [who is in its doorway, when]; cleared when it grows
 static var _waits: Dictionary = {}    # op_lint: static ok, a house's middle -> {who waits beside it: [when, his place]}; cleared with it
+static var _leaves: Array[RID] = []   # op_lint: static ok, set only while shut_way looks: the door leaves its rays go through
+static var _shut: Dictionary = {}     # op_lint: static ok, a house's middle -> [when, before, behind]; cleared when it grows
 static var _known: Dictionary = {}    # op_lint: static ok, a house's middle -> [when, where he stood, before, behind]; cleared when it grows
 
 
 static func _ray(space: PhysicsDirectSpaceState3D, a: Vector2, b: Vector2, y: float) -> bool:
-	return space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), HitSweeper.WORLD_LAYER)).is_empty()
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), HitSweeper.WORLD_LAYER, _leaves)).is_empty()
 
 
 ## From `a` one comes to somebody at `b` without a wall between. (He may stand hard against a stair or a chest: an arm's length of it is his.)
@@ -52,14 +55,43 @@ static func clear(space: PhysicsDirectSpaceState3D, a: Vector2, b: Vector2, floo
 
 ## [the ground before the opening, the floor behind it] of the house `i` of `n`, for one who stands in it at `him`; [] if none stands open.
 static func way_in(space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Vector3, now: float) -> Array:
-	var box: Dictionary = n.boxes[i]
-	var c: Vector2 = box["c"]
+	var c: Vector2 = n.boxes[i]["c"]
 	var h2 := Vector2(him.x, him.z)
 	var k: Variant = _known.get(c)
 	if k != null and now >= float(k[0]) and now - float(k[0]) < AGAIN_S and (k[1] as Vector2).distance_to(h2) < 1.0:
 		return k[2]
 	if _known.size() > 32:
 		_known.clear()
+	var best := _look(space, n, i, him)
+	_known[c] = [now, h2, best]
+	return best
+
+
+## The same for a door that is shut: where it is, when nothing but its leaf stands in the way; [] if he has none.
+static func shut_way(tree: SceneTree, space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Vector3, now: float) -> Array:
+	var box: Dictionary = n.boxes[i]
+	var c: Vector2 = box["c"]
+	var k: Variant = _shut.get(c)
+	if k != null and now >= float(k[0]) and now - float(k[0]) < AGAIN_S:
+		return k[1]
+	if _shut.size() > 32:
+		_shut.clear()
+	var best: Array = []
+	for l: Node in tree.get_nodes_in_group(LEAF):
+		var b := l as CollisionObject3D
+		if b != null and Vector2(b.global_position.x, b.global_position.z).distance_to(c) < Vector2(box["hx"], box["hz"]).length() + 1.5:
+			_leaves.append(b.get_rid())
+	if not _leaves.is_empty():
+		best = _look(space, n, i, him)
+		_leaves = []
+	_shut[c] = [now, best]
+	return best
+
+
+static func _look(space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Vector3) -> Array:
+	var box: Dictionary = n.boxes[i]
+	var c: Vector2 = box["c"]
+	var h2 := Vector2(him.x, him.z)
 	var best: Array = []
 	var near := INF
 	for side in 4:
@@ -81,7 +113,6 @@ static func way_in(space: PhysicsDirectSpaceState3D, n: TownNav, i: int, him: Ve
 						near = far
 						best = [at, behind]
 					break
-	_known[c] = [now, h2, best]
 	return best
 
 

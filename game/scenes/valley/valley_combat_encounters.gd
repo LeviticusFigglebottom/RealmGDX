@@ -792,9 +792,10 @@ func friendly_fire_mult() -> float:
 
 ## He has gone into a tent: they are not shaken off. They come round to its mouth, stand before it in a half ring, one
 ## of them where his blow reaches in, and call him out.
-func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float) -> Vector3:
+func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float, outward := Vector2.ZERO, says := "call_out", who: Array = _fighters) -> Vector3:
 	var there: Array = []
-	for o: Dictionary in _fighters:
+	f["first"] = false
+	for o: Dictionary in who:
 		if bool(o["alive"]) and bool(o.get("aggro", false)) and _flat_dist(o["pos"] as Vector3, Vector3(door.x, 0.0, door.y)) < 14.0:
 			there.append(String(o["id"]))
 	there.sort()
@@ -802,7 +803,7 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 	var here := Vector2(was.x, was.z)
 	var place := door
 	if k > 0:                                        # the others to both sides, further out by twos
-		var out := WalkRound.facing_out(door)
+		var out := outward if outward != Vector2.ZERO else WalkRound.facing_out(door)
 		var turn := deg_to_rad(38.0) * float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)
 		place = door + out.rotated(clampf(turn, -1.35, 1.35)) * (1.5 + 0.35 * float(k / 4))
 	var to := place - here
@@ -810,9 +811,11 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 	if to.length() > 0.12:
 		var way := to.normalized() * minf(speed * dt, to.length())
 		to3 = WalkRound.of(f).next(was, was + Vector3(way.x, 0.0, way.y), dt, Vector3(place.x, was.y, place.y))
-	elif sim_time >= _call_out_at and k <= 1 and f.get("actor") is Node3D:
+		return to3
+	f["first"] = k == 0
+	if sim_time >= _call_out_at and k <= 1 and f.get("actor") is Node3D:
 		_call_out_at = sim_time + 7.0
-		var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get("call_out", [])
+		var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get(says, [])
 		if not lines.is_empty():
 			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
 			called_out += 1
@@ -1954,6 +1957,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)) and not bool(f.get("hostile", true)):
 			continue                                 # Ser Aldric spars with the hero, not with his band
+		if f.has("let_be") and _lets_be(f, r):
+			continue
 		var score := _flat_dist(pos, r["pos"] as Vector3)
 		if bool(r["down"]):
 			score += 500.0
@@ -2771,6 +2776,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
 	var speed := float(f["move_speed"])
 	var closing := false
+	var round_goal := Vector3.INF
 
 	if state == "staggered":
 		_release_tokens(id)
@@ -2915,6 +2921,17 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					left = true
 			if left:
 				pass
+			elif not _at_his_door(f, player_pos).is_empty():
+				f["blocking"] = false                     # a shut door between them: what he does there comes below (_by_the_shut_door)
+			elif _leaves_him_up(f, dt, pos, player_pos, dist, row, is_ranged or f.has("caster")):
+				# No blade of his gets up there: he waits where no arrow finds him.
+				f["blocking"] = not String(f["shield_kind"]).is_empty()
+				var to_c := Vector3((f["cover"] as Vector2).x - pos.x, 0.0, (f["cover"] as Vector2).y - pos.z)
+				if to_c.length() > 0.25:
+					move_speed_actual = minf(speed, to_c.length() / maxf(dt, 0.001))
+					pos += to_c.normalized() * move_speed_actual * dt
+					round_goal = Vector3((f["cover"] as Vector2).x, pos.y, (f["cover"] as Vector2).y)
+					f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(to_c.x, to_c.z), 12.0 * dt)
 			elif f.has("caster"):
 				var went := FoeCaster.of(f).drive(self, f, dt, row, dir_p, dist, pool)   # cloud SK magic
 				pos = went[0]
@@ -3002,7 +3019,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
 						f["blocking"] = true
-		pos = _brain_separate(f, pos, _fighters)
+		pos = _brain_separate(f, pos, _fighters) if not bool(f.get("waits", false)) else pos
 		# Never into the body it is fighting.
 		if has_target and (closing or move_speed_actual > 0.0):
 			var gap := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
@@ -3039,14 +3056,21 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	if door != Vector2.INF and state == "chase":
 		pos = _at_the_mouth(f, was, door, speed, dt)
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+	elif engaged and has_target and not (f.get("door_shut", {}) as Dictionary).is_empty() and String(f["state"]) in ["chase", "windup", "active", "recover"]:
+		pos = _by_the_shut_door(f, was, pos, speed, dt)
+		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 	elif by_door != Vector3.INF:
 		pos = by_door
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 	else:
+<<<<<<< 66e29581b96207564acac0361366323ed3298e5a
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if f.has("door_wait"):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(f["door_wait"]), 10.0 * dt)
 	elif round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
+=======
+		pos = round_it.next(was, pos, dt, round_goal if round_goal.is_finite() else player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
+	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	if SkFoeActs.pinned(f):
 		pos = f["pos"]                              # cloud SK acts: an arrow through his foot
@@ -3124,7 +3148,7 @@ static var climbs_after := true     # tests: false = as it was, they go round hi
 func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3) -> void:
 	round_it.up_at = Vector2.INF
 	f["climbs"] = false
-	if not climbs_after or not him.is_finite() or _flat_dist(at, him) > WalkRound.UP_NEAR_M:
+	if bool(f.get("waits", false)) or not climbs_after or not him.is_finite() or _flat_dist(at, him) > WalkRound.UP_NEAR_M:
 		return
 	var h := him.y - _ground_y(him.x, him.z, him.y)
 	var rock := WalkRound.rock_fn.is_valid() and bool(WalkRound.rock_fn.call(him.x, him.z))
@@ -3139,6 +3163,7 @@ func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3
 		round_it.up_at = Vector2(him.x, him.z)
 
 
+<<<<<<< 66e29581b96207564acac0361366323ed3298e5a
 ## One step of a hunter through an open door after him, or out again (DoorWay); INF: he has nothing to do with a house now.
 func _by_the_door(f: Dictionary, round_it: WalkRound, was: Vector3, pos: Vector3, him: Vector3, pace: float, dt: float) -> Vector3:
 	if _world == null or not is_instance_valid(_world) or not _world.is_inside_tree():
@@ -3150,12 +3175,191 @@ func _by_the_door(f: Dictionary, round_it: WalkRound, was: Vector3, pos: Vector3
 	return to
 
 
+## He has shut the door behind him. Who hunts him does not come through it: he stands before it, the foremost beats on it or calls, a wolf
+## scratches, and after a while they let him be (he is not besieged for ever). Opens he it again while they are about, they come.
+static var besieges := true         # tests: false = as it was, they go round the house for ever
+const SIEGE_M := 14.0
+
+## The shut door `f` has before him while he hunts one at `him`: {c, box, at, out, since}; {} when there is none, or an open way.
+func _at_his_door(f: Dictionary, him: Vector3) -> Dictionary:
+	if not besieges or not him.is_finite() or f.has("side") or String(f.get("kind", "")) == TOWNSMAN \
+			or _world == null or not is_instance_valid(_world) or not _world.is_inside_tree():
+		f.erase("door_shut")
+		return {}
+	if sim_time < float(f.get("door_look", -INF)) and sim_time >= float(f.get("door_look", -INF)) - 1.0:
+		return f.get("door_shut", {})
+	f["door_look"] = sim_time + 0.4
+	var was: Dictionary = f.get("door_shut", {})
+	f.erase("door_shut")
+	var h2 := Vector2(him.x, him.z)
+	var at := Vector2((f["pos"] as Vector3).x, (f["pos"] as Vector3).z)
+	var n := WalkRound.walls(h2)
+	var i := n.box_index_at(h2, 0.0)
+	if i < 0 or at.distance_to(h2) > SIEGE_M or WalkRound.thing_at(h2) != Vector2.INF or DoorWay._in(n.boxes[i], at):
+		return {}
+	var space := _world.get_world_3d().direct_space_state
+	if not DoorWay.way_in(space, n, i, him, sim_time).is_empty():
+		return {}
+	var shut := DoorWay.shut_way(_world.get_tree(), space, n, i, him, sim_time)
+	if shut.is_empty():
+		return {}
+	var c: Vector2 = n.boxes[i]["c"]
+	f["door_shut"] = {"c": c, "box": n.boxes[i], "at": shut[0], "out": ((shut[0] as Vector2) - (shut[1] as Vector2)).normalized(),
+		"since": float(was["since"]) if was.get("c", Vector2.INF) == c else sim_time}
+	return f["door_shut"]
+
+
+func _by_the_shut_door(f: Dictionary, was: Vector3, pos: Vector3, speed: float, dt: float) -> Vector3:
+	var s: Dictionary = f["door_shut"]
+	var wolf := f.has("role")
+	var state := String(f["state"])
+	if state in ["windup", "active", "recover"]:
+		if state == "active" and not bool(f.get("beat", false)):
+			f["beat"] = true
+			_at_the_boards(s, "door:knock", float((f["pos"] as Vector3).y))
+		return WalkRound.of(f).next(was, pos, dt)
+	f["beat"] = false
+	var d: Dictionary = (_brain.doc.get("states", {}) as Dictionary).get("shut_door", {})
+	var span: Array = d.get("wolf_s" if wolf else "patience_s", [20.0, 30.0])
+	if sim_time - float(s["since"]) > lerpf(float(span[0]), float(span[1]), fposmod(float((s["c"] as Vector2).x) * 0.618034 + float(int(s["since"])) * 0.37, 1.0)):
+		_let_him_be(f, s)
+		return was
+	var to := _at_the_mouth(f, was, s["at"], speed, dt, s["out"], "" if wolf else "at_the_door", _wolves if wolf else _fighters)
+	if bool(f["first"]):
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(-(s["out"] as Vector2).x, -(s["out"] as Vector2).y), 8.0 * dt)
+		if wolf:
+			if sim_time >= float(f.get("scratch_at", 0.0)):
+				f["scratch_at"] = sim_time + 3.2
+				_at_the_boards(s, "door:scratch", float(was.y) - 0.8)
+		elif float(f["cooldown_t"]) <= 0.0 and not bool(f.get("ranged", false)) and not f.has("caster") and f.get("actor") is EncounterActor:
+			_brain_select_attack(f, "")                       # his own blow, into the boards
+			_brain_begin_windup(f, _pool_for(int(f.get("target_slot", 0))))
+	return to
+
+
+var boards_struck := 0              # tests: how often a shut door was beaten or scratched
+
+func _at_the_boards(s: Dictionary, what: String, y: float) -> void:
+	boards_struck += 1
+	var at := (s["at"] as Vector2) - (s["out"] as Vector2) * DoorWay.BEFORE_M
+	var n: Node = self
+	while n != null:
+		if WorldSound.of(n) != null:
+			WorldSound.tell(n, what, Vector3(at.x, y + 1.1, at.y))
+			return
+		n = n.get_parent()
+
+
+## They go home and let him be, all who stood before this door: until he comes out, opens, or hurts one of them.
+func _let_him_be(f: Dictionary, s: Dictionary) -> void:
+	var wolf := f.has("role")
+	var said := false
+	for o: Dictionary in _wolves if wolf else _fighters:
+		if (o.get("door_shut", {}) as Dictionary).get("c", Vector2.INF) != s["c"]:
+			continue
+		o["let_be"] = {"box": s["box"], "slot": int(o.get("target_slot", -1)), "at": sim_time, "look": sim_time + 1.0}
+		o.erase("door_shut")
+		if wolf:
+			continue
+		_release_tokens(String(o["id"]))
+		o["aggro"] = false
+		o["far_t"] = 0.0
+		if not (String(o["state"]) in ["staggered", "windup", "active", "recover"]):
+			o["state"] = "return"
+			o["state_t"] = 0.0
+		if not said and o.get("actor") is Node3D:
+			said = true
+			var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get("lets_be", [])
+			if not lines.is_empty():
+				var line := String(lines[RealmRng.draw_int_range(world_seed, int(o["eid"]), RealmRng.STREAM_MON_HUNT, 12, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
+				_call_out_at = sim_time + 7.0
+				BarkLabel.spawn(_encounters_root, (o["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(o["eid"]))
+				WorldSound.utter(self, {"id": int(o["eid"]), "sex": "m"}, line, (o["pos"] as Vector3) + Vector3.UP * 1.55, true)
+	if wolf:
+		_wolf_pack_break_off(String(f.get("pack", "")))
+
+
+## He whom `r` stands for is still behind the door `f` has turned away from.
+func _lets_be(f: Dictionary, r: Dictionary) -> bool:
+	var l: Dictionary = f["let_be"]
+	if int(r["slot"]) != int(l["slot"]):
+		return false
+	var p: Vector3 = r["pos"]
+	var still := DoorWay._in(l["box"], Vector2(p.x, p.z)) and float(f.get("hurt_at", -100.0)) <= float(l["at"])
+	if still and sim_time >= float(l["look"]):
+		l["look"] = sim_time + 0.5
+		var n := WalkRound.walls(Vector2(p.x, p.z))
+		var i := n.box_index_at(Vector2(p.x, p.z), 0.0)
+		still = i >= 0 and _world != null and _world.is_inside_tree() and DoorWay.way_in(_world.get_world_3d().direct_space_state, n, i, p, sim_time).is_empty()
+	if not still:
+		f.erase("let_be")
+	return still
+
+
 ## The rest of a step his own blow carries him, while he is in a house: no wall lets him through.
 func _in_the_room(round_it: WalkRound, was: Vector3, pos: Vector3, y: float) -> Vector3:
 	if round_it.through == Vector2.INF or _world == null or not _world.is_inside_tree():
 		return pos
 	var q := DoorWay.walled(_world.get_world_3d().direct_space_state, Vector2(was.x, was.z), Vector2(pos.x, pos.z), y)
 	return Vector3(q.x, pos.y, q.y)
+
+
+## He is higher up than they climb. Who has nothing to throw does not go round below him for ever: after some seconds he leaves him, calls for
+## the one with the bow, and waits behind something that stands there, or far off. A wagon's roof is a place to breathe in, and no tower to
+## win from. True while `f` keeps away; `cover` is where to.
+static var leaves_him := true       # tests: false = as it was
+
+func _leaves_him_up(f: Dictionary, dt: float, at: Vector3, him: Vector3, dist: float, row: Dictionary, shoots: bool) -> bool:
+	var u: Dictionary = (_brain.doc.get("states", {}) as Dictionary).get("up_there", {})
+	var hero := row.get("actor", null) as RigActor
+	var up := him.y - _ground_y(him.x, him.z, him.y) > CLIMB_M and at.y < him.y - CLIMB_M \
+		and (hero == null or not is_instance_valid(hero) or hero.saddle == null and hero.carrier == null)
+	var span: Array = u.get("patience_s", [4.0, 7.0])
+	var patience := lerpf(float(span[0]), float(span[1]), fposmod(int(f["eid"]) * 0.618034, 1.0))
+	var t := float(f.get("no_way_t", 0.0))
+	if up:
+		t = t + dt if dist < float(u.get("near_m", 6.0)) or t > patience else t
+	else:
+		t = minf(t, patience) - patience * dt          # (down again: a second later they are at him)
+	f["no_way_t"] = clampf(t, 0.0, patience + 1.0)
+	var was := bool(f.get("waits", false))
+	var now := leaves_him and not shoots and (t > patience or was and t > 0.0)
+	f["waits"] = now
+	if now and (not was or _flat_dist(f["cover_him"], him) > 3.0):      # (he went along up there: another place hides them now)
+		f["cover_him"] = him
+		f["cover"] = _cover_from(Vector2(at.x, at.z), Vector2(him.x, him.z), float(u.get("cover_m", 30)), float(u.get("far_m", 24)), f)
+	if now and not was:
+		_release_tokens(String(f["id"]))
+		if sim_time >= _call_out_at and f.get("actor") is Node3D:
+			_call_out_at = sim_time + 7.0
+			var bow := _fighters.any(func(o: Dictionary) -> bool: return o != f and bool(o["alive"]) and bool(o.get("ranged", false)) and bool(o.get("aggro", false)) and _flat_dist(o["pos"], at) < 40.0)
+			var lines: Array = u.get("bow" if bow else "wait", [])
+			if not lines.is_empty():
+				var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 11, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
+				called_out += 1
+				BarkLabel.spawn(_encounters_root, at + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+				WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, at + Vector3.UP * 1.55, true)
+	return now
+
+
+## Where he waits: behind the nearest thing that stands between, or `far` from him. Nobody stands where another already waits.
+func _cover_from(at: Vector2, him: Vector2, within: float, far: float, f: Dictionary) -> Vector2:
+	var best := Vector2.INF
+	var score := INF
+	for c: Vector2 in WalkRound.covers(at, him, within):
+		var mine := c
+		for o: Dictionary in _fighters:
+			if o != f and bool(o.get("waits", false)) and (o["cover"] as Vector2).distance_to(mine) < 0.9:
+				mine += (c - him).orthogonal().normalized() * 1.0
+		var s := at.distance_to(mine)
+		if s < score and mine.distance_to(him) < far + 3.0:             # (farther off they would lose him and go home)
+			score = s
+			best = mine
+	if best != Vector2.INF:
+		return best
+	var away := (at - him).normalized() if at.distance_to(him) > 0.1 else Vector2(0, 1)
+	return WalkRound.outside(him + away.rotated((fposmod(int(f["eid"]) * 0.618034, 1.0) - 0.5) * 1.2) * far)
+>>>>>>> ceff3ae1dbe1797bb64bc0fc053509645280bc8c
 
 
 ## `pos` with the feet on what is under them: the ground, and for one who climbs (or is still up there) the top of the thing. Where that
@@ -3454,6 +3658,13 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			move_spd = float(lz_r.get("return_speed_mps", 3.0))
 			pos += dh * move_spd * dt
 			w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(dh.x, dh.z), 6.0 * dt)
+	elif bool(w["aggro"]) and has_target and state in ["circle", "chase", "stalk"] and not _at_his_door(w, player_pos).is_empty():
+		_wolf_tokens.release(id, sim_time)
+		pos = _by_the_shut_door(w, pos, pos, float(pk.get("circle_speed_mps", 2.4)), dt)
+		move_spd = Vector2(pos.x - (w["pos"] as Vector3).x, pos.z - (w["pos"] as Vector3).z).length() / maxf(dt, 0.001)
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 7.0 * dt)
+		if bool(w["aggro"]) and bool(w.get("first", false)):        # the foremost scratches at the boards
+			frame = "crouch" if fmod(sim_time, 3.2) < 1.9 and fmod(sim_time, 0.36) < 0.18 else "stand"
 	elif bool(w["aggro"]):
 		if state == "windup":
 			# Crouch, hackles, snarl. The line of the lunge is fixed at the commit point.

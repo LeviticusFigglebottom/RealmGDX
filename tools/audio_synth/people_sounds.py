@@ -589,6 +589,16 @@ def door(what: str, rng: Rng) -> np.ndarray:
     elif what == "flap":
         put(out, swell(0.42, 260, 2600, 0.35, rng, "pink"), 0.0, 0.8)
         put(out, burst(0.12, 200, 1500, 0.03, rng, 0.004, "pink"), 0.3, 0.6)
+    elif what == "scratch":                             # a wolf's forepaws at the boards: claws drawn down dry wood, one paw after the other
+        out = blank(1.8)
+        at = 0.02
+        for _ in range(4):
+            dur = rng.uniform(0.2, 0.3)
+            for _claw in range(3):
+                x = stick_slip(dur, ((0, rng.uniform(75, 95)), (0.5, rng.uniform(120, 150)), (1, rng.uniform(60, 80))), (410, 760, 1290, 2300), (0.004, 0.006), rng, rough=0.3)
+                put(out, 0.7 * x + 0.5 * swell(dur, 1900, 7200, 0.3, rng), at + rng.uniform(0, 0.03), rng.uniform(0.5, 1.0))
+            put(out, thud(150, 90, 0.1, rng), at, 0.3)
+            at += dur + rng.uniform(0.05, 0.11)
     elif what == "knock":
         for i in range(3):
             put(out, modes(0.2, [142, 262, 455, 810], [0.03, 0.026, 0.018, 0.01], rng, drift=0.04), i * 0.21 + rng.uniform(0, 0.02), 0.9)
@@ -976,7 +986,7 @@ def cues() -> list[dict]:
                               ("actor_skeleton_death", 2, ["bones", "fall"], -19.0, "A skeleton comes apart on the floor")):
         add(base, n, mk, l, p, "combat" if mk[0] == "bones" else "surface", [f"cue:{base}"], peak=-2.0)
 
-    for d, n, l in (("open", 4, -25), ("shut", 4, -21), ("locked", 3, -23), ("gate_open", 2, -20), ("gate_shut", 2, -17), ("hatch_open", 3, -22), ("hatch_shut", 3, -19), ("grate", 3, -21), ("flap", 3, -28), ("knock", 3, -22)):
+    for d, n, l in (("open", 4, -25), ("shut", 4, -21), ("locked", 3, -23), ("gate_open", 2, -20), ("gate_shut", 2, -17), ("hatch_open", 3, -22), ("hatch_shut", 3, -19), ("grate", 3, -21), ("flap", 3, -28), ("knock", 3, -22), ("scratch", 3, -25)):
         add(f"pe_door_{d}", n, ["door", d], float(l), f"A door: {d.replace('_', ' ')}", "door", [f"door:{d}"])
 
     for d, n, l in (("anvil", 6, -19), ("quench", 2, -25), ("stoke", 3, -27), ("sweep", 5, -31), ("hoe", 5, -25), ("spade", 4, -26), ("scythe", 4, -28), ("pell", 4, -22), ("pack", 4, -27), ("saw", 6, -25),

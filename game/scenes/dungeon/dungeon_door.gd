@@ -49,6 +49,7 @@ func setup(spot: Dictionary, doors: DoorBuilder, mat: Material, world_pos: Vecto
 	_sign = -1.0 if local_z.dot(Vector3(out)) > 0.0 else 1.0
 	_leaf = AnimatableBody3D.new()
 	_leaf.sync_to_physics = false
+	_leaf.add_to_group(DoorWay.LEAF)
 	_leaf.collision_layer = 1
 	_leaf.collision_mask = 0
 	add_child(_leaf)

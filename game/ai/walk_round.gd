@@ -164,6 +164,26 @@ static func thing_at(p: Vector2) -> Vector2:
 	return Vector2.INF
 
 
+## Places behind what stands within `within` of `at`, out of sight of `him`: none nearer to him than 7 m, none behind a thing too narrow to
+## hide a man. (Only how broad a thing is stands here, not how high.)
+static func covers(at: Vector2, him: Vector2, within: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var under := thing_at(him)
+	for id: int in _standing:
+		var s: Array = _standing[id]
+		var c := s[0] as Vector2
+		if c.distance_to(at) > within or c == under or c.distance_to(him) < 6.0:
+			continue
+		var d := (c - him).normalized()
+		var ax := (s[3] as Vector2).normalized()
+		var az := (s[4] as Vector2).normalized()
+		var broad := absf(d.orthogonal().dot(ax)) * float(s[1]) + absf(d.orthogonal().dot(az)) * float(s[2])
+		if broad < 0.6:
+			continue
+		out.append(c + d * (absf(d.dot(ax)) * float(s[1]) + absf(d.dot(az)) * float(s[2]) + BODY_M + 0.3))
+	return out
+
+
 # ------------------------------------------------------------------ a walker
 
 const UP_NEAR_M := 4.0              # so near him the thing he stands on is no wall

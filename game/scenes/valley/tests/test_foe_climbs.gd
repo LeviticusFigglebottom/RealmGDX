@@ -10,6 +10,9 @@ extends SceneTree
 ##   FU6  on a thing higher than they climb (2.2 m) no blade comes, and nobody goes into it
 ##   FU8  he steps down and goes off: whoever was up there comes down after him, and nobody is left on or in it
 ##   FU9  one who flees, his way straight across it, goes round it: on it in no frame, in it in none
+##   FU10 up there he may breathe: who has no bow leaves him after some seconds, out of a spear's throw, and one of them calls it out;
+##        the bowman goes on shooting; he comes down and they are at him again
+##   FU11 planted: leaves_him off: they go round below him as long as he stands there
 ##   FU7  planted: climbs_after off, as it was: on the low block no blade lands
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_foe_climbs.gd
 
@@ -115,6 +118,35 @@ func _no_rest() -> void:
 	lv.combat_encounters.set_wolves_lie_low(false)
 
 
+## Nearest that one without a bow is to him, at the end of a stand.
+func _nearest(at: Vector3, who: Array) -> float:
+	var n := INF
+	for f: Dictionary in who:
+		if not bool(f.get("ranged", false)):
+			n = minf(n, Vector2(f["pos"].x - at.x, f["pos"].z - at.z).length())
+	return n
+
+
+func _up_and_down(at: Vector3, h: float, who: Array) -> void:
+	var ce := lv.combat_encounters
+	var far := _nearest(at, who)
+	var bow := who.filter(func(f: Dictionary) -> bool: return bool(f.get("ranged", false)) and int(f["shots"]) + int(float(f["relocate_t"]) > 0.0) > 0).size()
+	_ok(far >= 6.0 and ce.called_out > 0, "FU10 who cannot reach him leaves him: the nearest %.1f m off, %d calls" % [far, ce.called_out])
+	_ok(bow >= 1, "FU10 the bowman shoots on")
+	var off := at + Vector3(4.0, 0.0, 0.0)
+	off.y = lv.world.stand_y_at(off.x, off.z) + 0.02
+	lv.world.teleport_player(a, off)
+	var back := INF
+	for i in 720:
+		a.vitals.reset()
+		if a.is_down():
+			a.revive(off, 0.0)
+		a.global_position = off
+		await _both(1)
+		back = minf(back, _nearest(off, who))
+	_ok(back < 2.5, "FU10 he comes down and they are at him again: %.1f m" % back)
+
+
 func _about(f: Dictionary, at: Vector3, h: float) -> Array:
 	var d := (f["pos"] as Vector3) - at
 	var over := maxf(absf(d.x), absf(d.z)) < BROAD * 0.5 - 0.05
@@ -190,8 +222,14 @@ func _run() -> void:
 	var cart := await _stands(at, 1.1, men, 5.0)
 	_ok(cart >= 3 and cart * 2 >= open, "FU3 and as high as a cart's side: %d" % cart)
 	_ok(_up > 30 and _in_it == 0, "FU5 who comes stands on it (%d frames), never in it (%d)" % [_up, _in_it])
-	var high := await _stands(at, 2.2, men, 5.0)
+	ce.called_out = 0
+	var high := await _stands(at, 2.2, men, 5.0, _up_and_down)
 	_ok(high == 0 and _in_it == 0, "FU6 on a thing higher than they climb no blade comes: %d; in it %d" % [high, _in_it])
+	ce.leaves_him = false
+	var under := {"m": 0.0}
+	await _stands(at, 2.2, men, 5.0, func(p: Vector3, _h: float, who: Array) -> void: under.m = _nearest(p, who))
+	_ok(float(under.m) < 5.0, "FU11 planted: as it was they stay below him: %.1f m" % float(under.m))
+	ce.leaves_him = true
 	ce.climbs_after = false
 	var old := await _stands(at, 0.44, men, 5.0)
 	_ok(old == 0, "FU7 planted: as it was no blade lands on the low block: %d" % old)
