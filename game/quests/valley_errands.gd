@@ -50,6 +50,8 @@ var _session_ref: WeakRef = null
 var _rows: Array = []
 var _loaded := false
 var _words: Dictionary = {}
+var sky := Callable()               # the minute by the sky (ValleyFirstHour.now_min): the Chronicle goes by whole hours. Not saved
+var _waits: Dictionary = {}       # "rules": how long the residents keep their errands back (`too_early`)
 
 var session: Object:
 	get:
@@ -71,6 +73,7 @@ func rows() -> Array:
 		var doc: Variant = DataRoot.load_json(REL)
 		if doc is Dictionary:
 			_words = (doc as Dictionary).get("words", {})
+			_waits = (doc as Dictionary).get("rules", {})
 			for r: Variant in (doc as Dictionary).get("errands", []):
 				if r is Dictionary and String((r as Dictionary).get("id", "")) != "" \
 						and (r as Dictionary).get("goal") is Dictionary and (r as Dictionary).get("reward") is Dictionary:
@@ -693,10 +696,27 @@ func dead_end(st: Dictionary, r: Dictionary) -> String:
 	return ""
 
 
+## Does the town still leave him alone with its errands (the lead, 1 January)? A newcomer on the first line until his first evening is done (he has
+## spoken with Marta or slept in her house, and it is morning) or two days have gone by, whichever comes first: Wilkin's matter must not shut the
+## town's mouth for whoever goes his own way. Everybody else for the first ten minutes alone.
+func too_early(slot: int) -> bool:
+	var l := OrientationLine.of(session)
+	if l == null or not l.has_slot(slot) or OrientationLine.planted_all_at_once:
+		return false
+	rows()                                           # (reads the numbers)
+	var began := int(l.state(slot).get("offered_tick", 0))
+	if not l.holds_others(slot):
+		return (int(sky.call()) if sky.is_valid() else _tick()) - began < int(_waits.get("first_minutes", 0))
+	var dawn := began - posmod(began - WilkinLine.LATE_UNTIL, TICKS_PER_DAY) + TICKS_PER_DAY
+	var evening_over := _tick() >= dawn and l.marta_knows(slot) != OrientationLine.MARTA_NEW
+	return not evening_over and _tick() - began < int(_waits.get("newcomer_days", 0)) * TICKS_PER_DAY
+
+
 ## The errand resident `key` would ask of `slot` now, {} when none.
 func asks(slot: int, key: String) -> Dictionary:
-	if OrientationLine.holds(session, slot):
-		return {}                                        # one worry at a time (OrientationLine.holds_others)
+	if too_early(slot):
+		return {}
+	var most := 1 if OrientationLine.holds(session, slot) else MAX_ASKED      # while Wilkin is still missing one at a time
 	var open := 0
 	var out := {}
 	for r: Dictionary in asked_rows():
@@ -707,7 +727,7 @@ func asks(slot: int, key: String) -> Dictionary:
 			out = r
 	if not planted_all_at_once and not sayings(slot, key).is_empty():
 		return {}                                        # he has come with somebody else's business: one thing at a time
-	return out if open < MAX_ASKED else {}
+	return out if open < most else {}
 
 
 ## Is this resident alive and the one the errands were written of, not an heir under the same key?

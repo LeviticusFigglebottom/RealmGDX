@@ -158,8 +158,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 			return {"ok": true, "how": String(biz["name"]), "ids": c.D.card_ids(), "biz": biz}
 		if "arrest:resist" in c.D.card_ids():
 			await c.D.click("arrest:resist")
-		elif c.tl().card_open():
+		elif "leave" in c.D.card_ids():            # another house's card: an inn beside it let him a bed, and no key did anything until he put it away
 			await c.D.click("leave")
+			await c.D.frames(20)
 	return {"ok": false, "how": "no card at the door of %s" % biz.get("name", "-"), "saw": "prompt '%s', cards %s" % [c.v.interact_prompt(), str(c.D.card_ids())]}
 
 

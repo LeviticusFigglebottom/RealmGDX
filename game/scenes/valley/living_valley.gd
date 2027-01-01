@@ -1671,6 +1671,8 @@ func _bind_task_card() -> void:
 	var tc := hud_orchestrator.task_card
 	tc.forget()
 	tc.held = _task_card_waits
+	if hud != null:
+		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
 	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
 		tc.spent.connect(player_ctrl.spend_press)
 	if session.quest_log != null and not session.quest_log.told.is_connected(_on_task_told):
@@ -1685,7 +1687,7 @@ func _task_card_waits() -> bool:
 func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
 	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
 		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
-	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, String(entry.get("objective", "")) if kind in [&"begun", &"moved"] else "", kind)
+	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, "" if kind in [&"done", &"lost"] else String(entry.get("objective", "")), kind)
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")

@@ -10,6 +10,7 @@ extends SceneTree
 ##   TW3  kinds, search and order; every row says its price
 ##   TW4  the deal by its button; "clear" clears; Esc closes
 ##   TW5  the spare gear is laid down, never what he wears, has on the bar or is better than what he wears
+##   TW28 a still button says why where he looks, in the smallest window too; a keeper whose purse no longer reaches says so before
 ##   TW11 the list does not move under the pointer because the card beside it is wider for one thing than for another
 ##   PLANT (TRADE_PLANT=1) the old window's fault, looking is choosing: TW1 must go red
 ##   godot --headless --path game --script res://items/tests/test_trade_window.gd
@@ -366,6 +367,48 @@ func _refusals() -> void:
 	await _frames()
 
 
+## TW28: a button that stands still says why where he looks, and a keeper whose purse no longer reaches says so before the thing is laid down.
+func _spent(vp: SubViewport, tw: Trade, glass: Rect2, ts: float) -> void:
+	var axe := _make("wpn.heavy.great_axe", 180 + int(ts * 10.0))
+	var rec := tw.shop._record()
+	var was: Variant = rec.get("paid", [])
+	tw.clear_counter()
+	rec["paid"] = []
+	tw._relist()
+	var row := func() -> Control:
+		for p: Dictionary in tw._my_rows:
+			if axe in p["items"]:
+				return p["row"]
+		return null
+	if not tw.showing_mine:
+		await Mouse.click(vp, tw._side_btn, false)
+	await _frames(4)
+	var deal := tw._acts.get_node("ActButton") as Button
+	u.check(String(row.call().get(&"hint")) == "" and not tw.shop.past_purse(axe), "TW28 the first thing of a day he takes whatever it costs (%.2f)" % ts)
+	rec["paid"] = [tw.shop._day(), tw.shop.day_purse() - 3]
+	tw._relist()
+	await _frames(4)
+	var r: Control = row.call()
+	u.check(String(r.get(&"hint")) != "" and String(r.get(&"price")) != "", "TW28 the line says he has not that much left, beside its price (%.2f)" % ts, r.get(&"hint"))
+	u.check(deal.disabled and tw._balance.is_visible_in_tree() and glass.encloses(tw._balance.get_global_rect()) and tw._balance.text.contains("bare") and tw._balance.text.contains(VoiceWords.money(3)), "TW28 nothing laid down: the still button is explained, and what he has left is said (%.2f)" % ts, tw._balance.text)
+	tw._point_at(r, axe, true)
+	await _frames(4)
+	var said := tw._card.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("left for today") and l.is_visible_in_tree())
+	u.check(said and tw.give.is_empty(), "TW28 the sheet says it before the thing is laid down (%.2f)" % ts)
+	tw.lay(String(r.get(&"place")), 1)
+	await _frames(4)
+	u.check(axe.item_id in tw.give and deal.disabled and tw._line.is_visible_in_tree() and glass.encloses(tw._line.get_global_rect()) and tw._line.text.contains("lay out"), "TW28 laid down: the still button says why (%.2f)" % ts, tw._line.text)
+	rec["paid"] = [tw.shop._day(), tw.shop.day_purse() + 16]
+	tw._touch()
+	u.check(deal.disabled and tw._line.text.contains("laid out all"), "TW28 and with nothing left at all he says it in plain words (%.2f)" % ts, tw._line.text)
+	tw.clear_counter()
+	rec["paid"] = was
+	if tw.showing_mine:
+		await Mouse.click(vp, tw._side_btn, false)
+	tw._relist()
+	await _frames(4)
+
+
 ## TW9: the smallest glass, at ordinary and at the largest letters: the way out, the balance and the deal stand on it, and a deal is made there.
 func _small_glass() -> void:
 	for ts: float in [1.0, 1.75]:
@@ -411,6 +454,7 @@ func _small_glass() -> void:
 		var cost := tw.shop.ask(tw.take[0]) if not tw.take.is_empty() else -1
 		await press.call(tw._acts.get_node("ActButton") as Control)
 		u.check(_coin() == c0 - cost, "TW9 a deal is made there at %.2f" % ts, [c0, _coin(), cost])
+		await _spent(vp, tw, glass, ts)
 		var gone := [false]
 		w.closed.connect(func() -> void: gone[0] = true)
 		await press.call(tw.win.close_button)

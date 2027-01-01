@@ -344,10 +344,11 @@ func look_at(to: Vector3) -> void:
 
 ## Holds W (and Shift) with the camera turned toward `to` (the mouse's job); stops when there, at a window, or after
 ## four seconds without getting closer. Returns the distance still to go.
-func walk_keys(to: Vector3, stop := 2.0, max_s := 60.0) -> float:
+func walk_keys(to: Vector3, stop := 2.0, max_s := 60.0, run := true) -> float:
 	var start := Time.get_ticks_msec()
 	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
+	if run:
+		Input.action_press(&"sprint")
 	var best := INF
 	var best_frame := 0
 	var nframe := 0
@@ -592,12 +593,42 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 
 ## Walks to a target by keys, and on again when somebody stopped him on the way with a question.
 func go(to: Vector3, stop := 2.2) -> float:
+	await down_the_stair()
 	var left := INF
 	for _i in 4:
 		left = await _go(to, stop)
 		if left <= stop + 0.6 or not await LJ.answer_official(tree, v):
 			break
 	return left
+
+
+## The way from his bed in the Flagon's own hall to its door, in the hall's sixteenths of a metre (test_first_evening_hall UPSTAIRS, which
+## walks it up; test_night_in_the_hall NH3 down).
+const FROM_HIS_BED := [Vector3(56, 60, 28), Vector3(56, 60, 4), Vector3(-62, 60, 4), Vector3(-66, 60, -46), Vector3(-84, 60, -52), Vector3(-84, 0, 44), Vector3(-80, 0, 60)]
+
+
+## He woke upstairs: down by the passage and the stair, and out at the door, by W. Nothing to do anywhere else.
+func down_the_stair() -> void:
+	var fd := FlagonDoor.of(v)
+	var fh := FlagonHall.of(v)
+	if fd == null or fh == null or not fd.own_hall() or v._is_any_modal_open():
+		return
+	var e := fd.entry()
+	if pos().y < float(e["floor_y"]) + 2.0 or _flat(pos(), fh.bedside()) > 16.0 or (pos() - (e["door"] as Vector3)).dot(e["out_dir"]) > 0.0:
+		return
+	var at := 0                                       # from the corner nearest to where he stands
+	for i in FROM_HIS_BED.size() - 1:
+		if _flat(pos(), fh.in_hall(FROM_HIS_BED[i] / 16.0)) < _flat(pos(), fh.in_hall(FROM_HIS_BED[at] / 16.0)):
+			at = i
+	for i in range(at, FROM_HIS_BED.size()):
+		await walk_keys(fh.in_hall(FROM_HIS_BED[i] / 16.0), 0.35, 12.0, false)
+	if pos().y > float(e["floor_y"]) + 1.5:
+		print("  STILL UPSTAIRS at %s" % pos())
+		return
+	for off: float in [-1.0, 2.5]:
+		await walk_keys((e["door"] as Vector3) + (e["out_dir"] as Vector3) * off, 0.3, 12.0, false)
+	if (pos() - (e["door"] as Vector3)).dot(e["out_dir"]) < 0.5:
+		print("  STILL IN THE HALL at %s: %s" % [pos(), prompt()])
 
 
 ## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the

@@ -115,28 +115,34 @@ func _run() -> void:
 	# for the open world, and nobody asks him anything before that is said.
 	var early: Array = ABOUT.filter(func(k: String) -> bool: return not p.v.session.quest_board.errand_book().asks(0, k).is_empty())
 	ValleyOrientation.of(p.v).choose("skip")
+	ValleyOrientation.pass_minutes(p.v, 12)            # (ten minutes the town leaves everybody alone: test_errands_wait)
 	await p.idle(1.0)
 	_ok("EW0", early.is_empty() and not OrientationLine.holds(p.v.session, 0), "while the first evening has him nobody asks an errand of him; the open world lets them", early)
 	var taken: Array = []
 	var days: Array = []
 	for day in 3:
 		var book := p.v.session.quest_board.errand_book()
-		for key: String in ABOUT:
-			var r := book.asks(0, key)
-			if r.is_empty():
-				continue
-			var words := await _greet(key)
-			if words == "":
-				continue
-			var hinted: bool = words.contains(book.named(String(r["hook"])).trim_prefix("\"").trim_suffix("\"").left(30))
-			await _click(ValleyErrandTalk.PREFIX + "ask")
-			var got := await _click(ValleyErrandTalk.PREFIX + "take:")
-			await p.close_all()
-			if got != "" and String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(String(r["id"]))).get("status", "")) == "active":
-				taken.append(String(r["id"]))
-				days.append([p.day(), r["title"], "said first: %s" % hinted])
-				print("  day %d: %s" % [p.day(), r["title"]])
+		for round_ in 4:                                  # whoever is indoors at seven is met later in the day (a feast, a late riser)
+			if taken.size() > day:
 				break
+			if round_ > 0:
+				await p._hour_to(minf(float(posmod(p.chron(), 1440)) / 60.0 + 2.0, 17.0))
+			for key: String in ABOUT:
+				var r := book.asks(0, key)
+				if r.is_empty():
+					continue
+				var words := await _greet(key)
+				if words == "":
+					continue
+				var hinted: bool = words.contains(book.named(String(r["hook"])).trim_prefix("\"").trim_suffix("\"").left(30))
+				await _click(ValleyErrandTalk.PREFIX + "ask")
+				var got := await _click(ValleyErrandTalk.PREFIX + "take:")
+				await p.close_all()
+				if got != "" and String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(String(r["id"]))).get("status", "")) == "active":
+					taken.append(String(r["id"]))
+					days.append([p.day(), r["title"], "said first: %s" % hinted])
+					print("  day %d: %s" % [p.day(), r["title"]])
+					break
 		if day < 2:
 			var today := p.day()
 			for t in 6:
