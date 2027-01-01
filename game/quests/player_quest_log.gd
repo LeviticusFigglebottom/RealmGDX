@@ -735,11 +735,10 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		for k: Variant in raw_hinted:
 			hinted[String(k)] = true
 
-	return {
+	var out := {
 		"ok": true,
 		"error": "",
 		"value": {
-			"hinted": hinted,
 			"player_slot": slot_key,
 			"accepted": clean_acc,
 			"pinned_quest_id": pin_id,
@@ -748,6 +747,9 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 			"next_seq": int(next_seq_p["value"]),
 		},
 	}
+	if not hinted.is_empty():            # only when there is something: a journal read back is the one that was saved, key by key
+		(out["value"] as Dictionary)["hinted"] = hinted
+	return out
 
 
 func _resolve_fail_stage(sit_kind: String) -> String:
