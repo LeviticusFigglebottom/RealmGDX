@@ -1,6 +1,6 @@
-# Result 0101_080729_interface-pc2-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_080729_interface-pc2-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-interface-p4 @ ec367fd6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trading_days_live, 08:15 UTC. **What is not named here is free.**
 
@@ -10,7 +10,26 @@ taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trad
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_law_country | ec367fd6 | pass | 560 | 6.7 | 0 |
+| test_town_services_gate | ec367fd6 | **CUT at 1501 s** | 1501 | 6.7 | 0 |
 | test_w_trading_days_live | ec367fd6 | **FAIL** rc=1 | 361 | 6.0 | 0 |
+
+**test_town_services_gate** @ ec367fd6 (rc=-9, 1501 s)
+```
+FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): witness  [2 saw it, 1 said so ["settlement_hamlet_3_p1: That was thieving, what you did. I saw it from where I stood."]47]
+... last lines:
+ValleyWorld arrival: a plant stands at (-89.19, 23.35, -545.38); set down beside it at (-88.44, 23.30, -545.38)
+ValleyWorld arrival: a plant stands at (-89.24, 23.35, -545.49); set down beside it at (-88.49, 23.30, -545.49)
+ValleyWorld arrival: a plant stands at (-89.28, 23.35, -545.59); set down beside it at (-88.53, 23.30, -545.59)
+ValleyWorld arrival: a plant stands at (-89.33, 23.35, -545.70); set down beside it at (-88.58, 23.30, -545.70)
+ValleyWorld arrival: a plant stands at (-89.37, 23.35, -545.81); set down beside it at (-88.62, 23.30, -545.81)
+ValleyWorld arrival: a plant stands at (-89.42, 23.35, -545.92); set down beside it at (-89.04, 23.30, -545.27)
+ValleyWorld arrival: a plant stands at (-89.46, 23.35, -546.02); set down beside it at (-89.83, 23.30, -545.38)
+ValleyWorld arrival: a plant stands at (-89.50, 23.35, -546.13); set down beside it at (-89.88, 23.30, -545.48)
+ValleyWorld arrival: a plant stands at (-89.55, 23.35, -546.24); set down beside it at (-90.20, 23.30, -545.87)
+ValleyWorld arrival: a plant stands at (-89.59, 23.35, -546.35); set down beside it at (-90.24, 23.30, -545.97)
+ValleyWorld arrival: a plant stands at (-89.64, 23.35, -546.46); set down beside it at (-88.89, 23.30, -546.46)
+ValleyWorld arrival: a plant stands at (-89.68, 23.35, -546.56); set down beside it at (-88.93, 23.30, -546.56)
+```
 
 **test_w_trading_days_live** @ ec367fd6 (rc=1, 361 s)
 ```
