@@ -7,8 +7,8 @@ It stands beside the older session's handoff below, which has everything else. I
 ### 1. Branches, each holds the one above it
 | Branch | Full sha | Base | State |
 | --- | --- | --- | --- |
-| `claude/cloud-db-captive` | cba4c5441ba78fe5274684b314d2b3a8c30479ad | DUNGEONS' `prod-dungeons-lords` 3054286874 | three ways by keys 33 of 33 on 83a52ee5c4's files; since then the cage was moved out of the room's middle and the base merged: a replay on this sha is running |
-| `claude/cloud-db-gate` | df313a2cff42f88fc0e0d1b7a081a07a7d910f1e | the captive | three ways by keys 30 of 30 before the shrines were added and the base merged: a replay on this sha is running |
+| `claude/cloud-db-captive` | cba4c5441ba78fe5274684b314d2b3a8c30479ad | DUNGEONS' `prod-dungeons-lords` 3054286874 | **`test_db_captive_played` 33 of 33 on exactly this sha**, all three ways, saved and loaded in the middle, with their plants |
+| `claude/cloud-db-gate` | df313a2cff42f88fc0e0d1b7a081a07a7d910f1e | the captive | **`test_db_gate_played` 30 of 30 on exactly this sha**, all three ways, the same |
 | `claude/cloud-db-moments-deal` | 82a89f54bba93e03e37f927d3066bb87663c1334 | the gate | **a proposal to DUNGEONS, in their file** `site_moments.gd` (`choose`, `deal`): `test_site_moments` 9 of 9 on the same files |
 
 None is READY: their base is DUNGEONS' unfinished branch, and they go in with it. They use DUNGEONS' joint as it is written in `docs/cloud/db/MOMENTS.md`; the two kinds are described there. New in the joint: `goes_out(fell)`, a word to the moment when he leaves the place by any way (two lines in `ValleySiteDungeons.left`), and `riddle_rooms(plan)`.
@@ -29,7 +29,8 @@ Nothing of mine.
 
 ### 5. Not proved
 - By keys means: health given back and the foes held still, so the way is proved and not the fight. Nobody has fought in the hall behind the gate, nor led the captive past living foes.
-- Two worlds' worth of places at tier 2 were played, each put in the place of a country's own dungeon.
+- Six places of tier 2 were played (hideout, warren, shrine), each put by the test in the place of a country's own dungeon in world 1. Gaol, hold and cove were not played.
+- Two objects are left over at the end of both suites; I have not looked whose they are.
 - He follows on the first level only, up no stair and down none; companions follow nobody underground, so "with a follower" is tested for nobody. A lord in the hall is ruled out, not tested.
 - Lints on my tip: theme, l10n, literal, raw_rng, datalint, fork_drift 0 errors. `data_tools_ci.sh` was cut off after nine minutes, half way; its reds up to there name none of my files: config_lint L21 (blight_pod), save_audit (`places_table.gd`), input_lint (`lord_fight_film.gd`), signal_fit (`card_tells`, `tell_task`), and audio_audit for want of scipy here.
 <!-- newer-end -->
