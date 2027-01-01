@@ -17,6 +17,9 @@
 4. **Two words wanted.** (a) That envoy costs the world something: 47 wars in place of 42, six worlds, thirty years each, a player who never answers. It is on by default, and **old journeys get it too**, as they got U's embassies. Shall it stay so? Set to 0 nothing changes for anybody. (b) The older W's question just below, about the carts.
 5. He meets it seldom: 4 of 25 worlds had such an envoy, three of them on day 58; an empire nobody outweighs never has one. It is one door to the war, not the door.
 
+6. **The first two days in coppers** (your question of 31 December): `docs/cloud/w/FIRST_DAYS.md`, a table and three proposals, nothing built. In short: bed and bread are no worry (35 of his 130 coppers); **there is no better blade to save for, he arrives with the best sword in the town**; what he lacks is a helm, and nobody tells him.
+7. **The siege, met by a newcomer** (`test_siege_newcomer`, by keys but for the setup): the cry now says where the lines are, the journal and the line under the sky have it from there to the end. U, it is your file by four lines (`valley_siege.gd`).
+
 **Done wrong by me, and mended:** `claude/cloud-w-counter` carries 2,608 generated files (I staged everything at once). **Nobody takes it;** `cloud-w-deal` is the clean one.
 **Checks that are red here and not from this work:** `input_lint tests` (raw mouse buttons in INTERFACE's trade window and task card, cured on `prod-interface-pointer-words`), `audio_audit tests` (this machine has no `scipy`), and in `chronicle_ci.sh` the planted fault "threads" of `places_centuries`, uncaught on `cloud-w-kinds` too. The rest of the tools list ran on `cloud-w-counter` only.
 **Not run:** Windows, a real card, two players, MQ's words on the envoy.
