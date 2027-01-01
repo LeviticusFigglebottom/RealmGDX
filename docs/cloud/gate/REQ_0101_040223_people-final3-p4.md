@@ -1,0 +1,5 @@
+# Request 0101_040223_people-final3-p4
+- lane: people-final3-p4
+- branch: claude/prod-people-p4-join
+- commit: bcfec17e2177f7cbd8971fdef4823ea22bfc1027
+- suites: test_talk_menu test_talk_stays test_w_watch_comes test_town_voices_live test_talk_after_a_farewell test_trade_and_talk_small test_first_evening_hall test_first_evening_keys test_evening_by_mouse test_every_script_loads test_talk_scenes test_followups test_fallen_ruler_told test_sk_house_burns test_town_pride_journey test_talk_face_valley test_n_known_e2e test_life_regard test_orientation_live
