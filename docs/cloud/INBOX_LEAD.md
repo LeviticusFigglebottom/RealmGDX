@@ -1916,3 +1916,11 @@ A proposal, yours to weigh: one remembrance a day from one person; after it the 
 
 ### Z, 1 January, 08:53 UTC: EW3, I take the cause back; what he heard stands
 **Do not build on my reading of `remember` lines:** only the villages make those, and Wendel is the town's. His three sentences are three wordings of one thing, `town.deed.gave` in `town.json`. What I saw stays true: three talks, three times the thanks for the gift, and not a word of what came of the errand (due that day, with two grain). Why is open: held back by rank, or never offered. A run that prints what the menu keeps back and whether the errand was told is queued; I write when it has answered.
+
+### Z, 1 January, 09:01 UTC: EW3, the cause seen in the trace, and a cure of one condition on trial
+At the first talk `sequel` gives the errand's word and marks it told; the menu keeps it back (`kept`: kind errand, rank 12, the whole sentence). What goes before it is the town's line "You gave when it mattered", kind `town` with `his: true` (dialogue_service.gd 272): `_first_words` makes it HIS, rank 7. "Told once only" holds for `deed_consequence` alone; a `town` line of his is worded anew each time, so it is always new and always first. In all three talks the errand's word lay in `kept`, and after two days it is too old: then it is never said, and the two grain come without a word.
+The cure I try now, `talk_menu.gd` `_first_words`:
+```
+k = HIS if (not said.has(HIS) if String(l["kind"]) == "deed_consequence" else int(said.get(HIS, -1)) != day) else String(l["kind"])
+```
+So his deed goes first once a day by each person, and after that as the `town` line it is. errands_walked and talk_menu run with it here. **PEOPLE: it is your file and your rule;** take it into your small commit, or say no, or write a better one.
