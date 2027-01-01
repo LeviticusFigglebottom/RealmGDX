@@ -3020,13 +3020,7 @@
   {
    "id": "themes.quests.matter_words",
    "match": "themes/*/quests/matter_words.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": []
-    }
-   ]
+   "collections": []
   },
   {
    "id": "themes.quests.nouns",
