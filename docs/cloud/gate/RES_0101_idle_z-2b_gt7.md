@@ -1,7 +1,7 @@
 # RES 0101_idle_z-2b_gt7
-- **in work, 20 to go**, GT7, 2027-01-01 18:48 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard; 18:02 UTC: test_errands, test_errands_by_screen, test_quest_where, test_life_law, test_watch_sets_out, test_wild_road_party, test_wild_hunt_journey, test_valley_soak, test_person_foe, test_crag_camp, test_a_fight_won, test_we_shelter_journey, test_we_open_sky_journey, test_siege_own_town, test_story_play_war, test_story_play_crown, test_story_play_faith, test_story_ends_by_keys, test_life_family_home, test_ws3_valley_talk_live, test_inn_town, test_door_parking, test_carters, test_grain_carts, test_monster_forms, test_hurt_on_the_way.** What is not named here is not mine.
+- **in work, 19 to go**, GT7, 2027-01-01 18:52 UTC. claude/cloud-z-p4-2b c8fdc7b2d. Not asked for: the queue is empty, and GT6 and GT10 go through this tip in the same way; these are suites neither has named. What a lane asks for goes first. **Taken by GT7, 17:22 UTC: test_hud_layout, test_first_descent, test_db_mouths, test_lord_roofs, test_db_lord_halls, test_db_boss_duels, test_db_judge, test_big_foe_camera, test_tight_camera, test_quests_integrated, test_ui_strings, test_ten_screens_host, test_pad_first_hour, test_valley_matters, test_pleas_live, test_pleas_play, test_life_stealth, test_sk_teachers_live, test_near_things, test_gear_through_play, test_falls_rim, test_life_regard; 18:02 UTC: test_errands, test_errands_by_screen, test_quest_where, test_life_law, test_watch_sets_out, test_wild_road_party, test_wild_hunt_journey, test_valley_soak, test_person_foe, test_crag_camp, test_a_fight_won, test_we_shelter_journey, test_we_open_sky_journey, test_siege_own_town, test_story_play_war, test_story_play_crown, test_story_play_faith, test_story_ends_by_keys, test_life_family_home, test_ws3_valley_talk_live, test_inn_town, test_door_parking, test_carters, test_grain_carts, test_monster_forms, test_hurt_on_the_way.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **24 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **24 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 **Both reds so far are on Z's list (STATUS_Z) with an owner, nothing new:**
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
@@ -42,6 +42,18 @@
     - base fab4e31a8: still to run
 - `test_wild_road_party: a second time` rc 1, 133 s, 0 SCRIPT ERROR, peak 4710 MB, 1 beside at start
     - FAIL RP1 a trip from the waystone arrives to a road party standing  [[":no trip on the card: [\"pay\", \"refuse\", \"leave\"] (HUD \'\')"]]
+    - base fab4e31a8: still to run
+- `test_life_regard` rc 10, 3371 s, 0 SCRIPT ERROR, peak 5312 MB, 1 beside at start
+    - FAIL RG3 joined: the news said once, then the same resident greets one he knows; nothing asked in the first hour  [news: A face I know. I'll skip the speech I give to strangers. | brannoc: There you are. I've heard your name twice this week, and neither time in a curse.]
+    - FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
+    - FAIL RG5 the Flagon keeps a Warden's room at half, and says so at the door  [7, was 7; A room for the night is 7 copper. You will sleep until first light (07:00).]
+    - FAIL RG4 a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases  [news: There you are. I've heard your name twice this week, and neither time in a curse. | { "guard": "NOT OF THE POOL: Evening, morning, whatever it is. You\'re one who turns up.", "trader": "NOT OF THE POOL: Someone spoke well of you at this very counter. I didn\'t argue." } | brannoc: You'll find folk nod firs
+    - FAIL RG6 passing people, a word for the Warden through the bark gate
+    - FAIL RG7 a guard asks the Warden for a shift; a no costs his good opinion  [: You could do worse than take the oath. We could do worse too. | 0 -> 0]
+    - FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift  [, then  (0 -> 0), after F9 false, then  (0)]
+    - FAIL RG9 a townsman asks the Elder for a motion; his yes puts it before the council; two asks a day at most  [: I was going to ask the next honest face. You'll do. | motions 0 -> 0 | asks 0]
+    - FAIL RG10 a fall is told once and heard in the talk, its door shuts; the way back is told once  [told 1 and 2; room 7; news: People have stopped finishing the sentence when you walk in. You'll have noticed. | brannoc: They haven't struck you out of the book. They've stopped opening it at your page. | hall: The reeve finds your name, and keeps a finger on it. "Elder, it says here. It as]
+    - FAIL RG12 no greeting twice in a day; when they are spent the old words serve  [{ "known": 2, "repeats": 0, "grammar": 10 }]
     - base fab4e31a8: still to run
 
 ## Green
