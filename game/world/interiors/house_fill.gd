@@ -27,9 +27,9 @@ const MOST := 16
 
 const _Theme := preload("res://themes/theme_data.gd")
 ## What takes a stuff's place where a builder's palette (fill_built) does not have it.
-const LIKE := {&"oak": [&"doak", &"dtimber", &"wood"], &"plank": [&"dplank", &"wood"], &"ochre": [&"brass", &"straw", &"sand"], &"rpaint": [&"paint", &"brick"], &"straw": [&"hay", &"thatch", &"ochre"],
+const LIKE := {&"oak": [&"doak", &"dtimber", &"wood"], &"plank": [&"dplank", &"wood"], &"ochre": [&"straw", &"sand"], &"rpaint": [&"paint", &"brick"], &"straw": [&"hay", &"thatch", &"ochre"],
 	&"linen": [&"canvas", &"whitewash"], &"rug": [&"rpaint", &"paint"], &"tunic": [&"bluewash", &"paint"], &"belt": [&"leather", &"wood"], &"bluewash": [&"tunic", &"slate"],
-	&"whitewash": [&"plast", &"linen", &"canvas"], &"rope": [&"straw", &"canvas"], &"lamp": [&"glass", &"ember"], &"ember": [&"lamp"], &"ashlar": [&"stone"], &"cobble": [&"stone"], &"iron": [&"dstone", &"stone"],
+	&"whitewash": [&"plast", &"linen", &"canvas"], &"rope": [&"straw", &"canvas"], &"lamp": [&"glass", &"ember"], &"ember": [&"lamp"], &"ashlar": [&"stone"], &"cobble": [&"stone"], IRON: [&"dstone", &"stone"],
 	&"soot": [&"dark", &"dstone"], &"char": [&"dark", &"dstone"]}
 ## Along the wall, off the wall, up: voxels. `free`: it stands in the room and not against a wall, with room on all sides.
 const SIZES := {
@@ -41,7 +41,7 @@ const SIZES := {
 	"high_seat": Vector3i(18, 16, 28), "stalls": Vector3i(30, 14, 12), "tally": Vector3i(26, 17, 26),
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
-	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "saddle": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
+	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "tack": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
 	"towels": Vector3i(12, 8, 28), "jar": Vector3i(9, 8, 13), "tub": Vector3i(24, 18, 12),
 }
 ## Who serves stands behind or at a piece: along it and out from its wall, in voxels (the table's `keeper` names the piece).
@@ -980,7 +980,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "saddle": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1254,7 +1254,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(5, 8, 1, u - 8, 10, v - 5, &"straw")
 			_b(4, 8, v - 3, u - 3, 8, v - 3, &"oak")
 			_b(2, 8, v - 5, 3, 8, v - 1, IRON)
-		"saddle":                                       # on its trestle, a bridle over the end
+		"tack":                                       # on its trestle, a bridle over the end
 			for x16: int in [2, u - 3]:
 				_b(x16, 0, 1, x16 + 1, 7, 2, &"oak")
 				_b(x16, 0, v - 2, x16 + 1, 7, v - 1, &"oak")

@@ -40,7 +40,7 @@
  "uses": {
   "stable": {
    "keeper": "beast_stalls",
-   "pieces": ["beast_stalls", "hay", "saddle", "sacks", "beast_stalls", "barrels", "stool"],
+   "pieces": ["beast_stalls", "hay", "tack", "sacks", "beast_stalls", "barrels", "stool"],
    "upstairs": ["hay", "sacks", "hay", "berth"]
   },
   "fishing": {
@@ -179,7 +179,7 @@
     "stable": [
      {
       "name": "the stalls",
-      "pieces": ["beast_stalls", "hay", "saddle", "sacks", "hay", "barrels", "stool"],
+      "pieces": ["beast_stalls", "hay", "tack", "sacks", "hay", "barrels", "stool"],
       "share": 6.0
      }
     ],
