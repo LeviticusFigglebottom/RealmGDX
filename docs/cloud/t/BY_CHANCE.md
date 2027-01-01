@@ -10,15 +10,18 @@ Order of 30 December, 15:00 UTC. Base `d972e8f90c`, branch `claude/cloud-t-chanc
 | test, row | what was found | state |
 |---|---|---|
 | test_road_life_journey RJ21 | T: the run came to the row in a storm that already blew, so nothing turned | it begins under a clear sky now; hurried 1/1 green, with the storm in it. A second run was ended by the box for want of memory: no verdict |
-| the same, RJ15 | red once, plain: met again, he still says the words of the meeting before. Green hurried | open |
+| the same, RJ15 | T: the party had walked 3.8 m on, no words stood there and nothing opened; the row read the card of the meeting before | he goes after them and presses again; 2/2 green, whole |
 | test_killing_in_the_hall KH6 planted | T, by reading: everybody is sent home once before the cuts, and who walks back in while the cuts fall counts as there. Red at GT8 on INTERFACE's branch too, so not ours | sent home in every step until the last cut; the whole suite green 1/1 (1 January, on today's tip) |
 | test_key_as_told KT10 planted | T: red once with 0 of 0 spots: a page that had come up by itself stood over every one of them, and the sweep passed each by | it is put away and the spot is played; the spots lost are counted. 1/1 green after it, 14 of 29 |
 | test_n_time TM07, test_n_tavern TV04 to TV06, test_sk_acts ACT2 to 8, test_fix_companions FC9 | T: a card that only tells him something took the press; or Marta, or the watch, had the key | `LifeJourney.read_first` before every press; in `cloud-z-p4` since 42118f2819 |
+| test_key_as_told KT5 (3.5 m from the bar), KC2 | T: words that came up with the press were hidden again by the card it opened, and the spot was called silent, 7 of 20 rounds. At the spot itself screen and key agreed 24 of 24 | the screen is read in the instant before the press; 20 rounds more about the bar: 0 |
+| test_world_key_receivers KR1, KR3 | T: a tap of the run key is a roll since 31 December, and the press was a tap; an order's line waits for the line before it | held as a run; looked at up to three times. The three suites green 1/1 |
+| test_pleas_left, and whatever sleeps at the Flagon in `story_play_lib` | T: no walker came down the stair | `down_and_out`; whole and green, LF2 too. Also alone on `claude/cloud-t-stair-p4` |
 | test_life_regard RG10 | T: a line that waits for its turn on the HUD is not in the journal yet | counted with the waiting ones; 1/1 green |
 | test_key_by_the_look KL2 | T, by reading: it took the first two people who stood there in that instant, and once there was one | it waits for two; 3/3 green |
 | test_pages_after_load PG2 hurried | the same waiting line as RG10 | see below |
 | test_first_evening_keys FE3 | no chance and not ours: red on batch 11 too (Z), the lens set anew in Marta's talk | INTERFACE's |
-| test_life_family_home FH2 | red once in three at GT5: no wedding took place (home empty). Where it stuck is not known, the log is gone | open; the test says now whom he met and did not |
+| test_life_family_home FH2 | red once in three at GT5: no wedding took place (home empty). Where it stuck is not known, the log is gone | T, two causes: the one he courts kept indoors at the hour he looked, ten days running (looked for at other hours now); and at the door he pressed within a tenth of a second, on the words of the spot before (read first now). 4/4 green after it |
 
 ## 31 December, on batch 11's 70c780f260 (`claude/cloud-t-chance-p4`): this goes before everything below
 
