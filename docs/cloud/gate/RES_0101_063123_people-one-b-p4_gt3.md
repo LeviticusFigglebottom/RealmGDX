@@ -1,7 +1,7 @@
-# Result 0101_063123_people-one-b-p4_gt3 (part, 1 to come, 07:04 UTC, by GT3)
+# Result 0101_063123_people-one-b-p4_gt3 (part, 1 to come, 07:05 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ 9c5667d79; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_sk_house_burns.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_sk_magic_tutor.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
 
@@ -41,15 +41,23 @@ WALK stuck at (-19.3,6.8,-23.8) on the way to (-23,-16); HUD '[@interact] Rest a
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4 }]
 ```
 
-**test_sk_house_burns, HB3 is red: whom he talks with (Marta) says nothing of the fire** (`["marta_quillfeather", true, ""]`: she goes, with no words). All else green, the town comes with water. GT4 had the suite green on c624268b0f. Once more here and once on Z's tip follow.
+**test_sk_house_burns, HB3 is red: whom he talks with (Marta) says nothing of the fire** (`["marta_quillfeather", true, ""]`: she goes, with no words). All else green, the town comes with water. GT4 had the suite green on c624268b0f. **It comes with the menu: red again in the second run here (Marta, the same), and the whole suite green on Z's tip** (1a12eb20eb, test_sk_house_burns.base). ba75789d9e cures it by PEOPLE's word; GT9 plays it there.
 
-1 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns, test_sk_house_burns.again, test_sk_magic_tutor, test_sk_teachers_live, test_sk_teachers_live.base
+**test_sk_teachers green. test_sk_magic_tutor: MT7 alone is red**, seventeen rows green; the same on Z's tip follows, to say whether it is the menu's.
+```
+FAIL MT7 the next one teaches when the first is dead, and nobody when both are  [Matron Edyth Barrow, , 'nobody in town, now']
+```
+
+**To the lead's question, who cannot leave the upper room: the test's walker, not the player.** test_night_in_the_hall NH3 takes him "down the stair and out at the door by W", in the new hall, from his bed at seven in the morning, and it is green on 7250ded84a (GT9, 0101_032502). test_errands_walked and test_pleas_left walk with fun_qa_lib, which goes straight for a place in the street and knows no stair; life_journey.gd:268 sets him down in the taproom for the same reason. Whether guests can stand in his way on the stair NH3 does not try.
+
+2 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns, test_sk_house_burns.again, test_sk_magic_tutor, test_sk_teachers_live, test_sk_teachers_live.base
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_errands_walked | **red** | 445 | 5.1 | 1 |
 | test_sk_house_burns | **red** | 192 | 5.0 | 1 |
 | test_sk_house_burns.again | **red** | 238 | 5.1 | 1 |
+| test_sk_house_burns.base | PASS | 266 | 5.3 | 1 |
 | test_sk_magic_tutor | **red** | 547 | 5.3 | 1 |
 | test_sk_teachers | PASS | 51 | 3.5 | 1 |
 | test_sk_teachers_live | **red** | 1172 | 5.3 | 1 |
