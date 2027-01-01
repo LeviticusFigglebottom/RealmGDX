@@ -1,4 +1,4 @@
-# Result 0101_003408_worldgen-out1-p4_gt3 (FINAL, 00:40 UTC, by GT3)
+# Result 0101_003408_worldgen-out1-p4_gt3 (FINAL, 00:41 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try35-p4 @ 8a05bbb1c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -28,4 +28,4 @@ TOTAL { "mouths": 118, "shaft": 104, "river": 4, "hole": 108, "any": 110 }
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
-| zz_out | PASS | 46 | 3.3 | 2 |
+| zz_out | PASS | 321 | 3.3 | 2 |
