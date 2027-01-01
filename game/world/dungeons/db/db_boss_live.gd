@@ -458,6 +458,7 @@ func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 func _ready() -> void:
 	if best != null and not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
+		best.enemy_attack_resolved.connect(_was_met)
 	_learns_sounds()
 
 
@@ -497,7 +498,7 @@ func step() -> void:
 			return
 		if bool(rec.get("unaware", false)) and not bool(rec.awake):
 			return                                 # he came round behind him (SitePostsLive): met when he is noticed, or strikes
-		if event != null and event.holds(who):
+		if event != null and event.holds(who) and (planted_robbed or int(rec.hurt_by_slot) < 0):      # (whose hoard was opened, DungeonBestiary.rouse_keeper, waits for nobody to come near)
 			return
 		engaged = true
 		_rise(rec, (who.actor as Node3D).global_position)
@@ -505,11 +506,9 @@ func step() -> void:
 		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
 		var intro := _intro() if resumed == 0 else DbBossBook.line(card, "phases/%d" % resumed)
-		if known(int(who.slot)):
+		if known(int(who.slot)) and not hosted:      # (in the barrow his book lies a room before him, and one line is read as he comes)
 			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
 		_say(intro)
-		if household.any(func(id: String) -> bool: return bool(best.find(id).get("db_held", false))):
-			_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("stand_back", "")))
 		_cue(resumed)
 		_start_room(fight.opening_room() if resumed == 0 else _room_so_far(), int(who.slot))
 		if event != null:
@@ -526,6 +525,8 @@ func step() -> void:
 		_unsay_tell()
 	if lessons != null:
 		lessons.step(rec, now)
+	if _follows or _presses:                   # it is his own blow he follows: the breath between two attackers is not for him
+		best._token_free_at = minf(best._token_free_at, now)
 	# a new wind-up
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
@@ -533,10 +534,14 @@ func step() -> void:
 		var striker := int(who.get("slot", 0))
 		var was_dark := fight.dark
 		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
-		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
+		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"), _against_a_shield())
 		fight.dark = was_dark
 		if String(w.sig) == "" and String(w.stroke) == "":      # his everyday blow comes fast, never faster than one can see it
 			w.s = maxf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
+			if _follows:                          # into a guard he has just broken he strikes as fast as he may
+				w.s = minf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
+		_follows = false
+		_presses = false
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		if was_dark:
@@ -577,6 +582,53 @@ func step() -> void:
 	_apart(rec, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
+
+
+## What a raised guard does to him (his row's `shield`): blow upon blow held by it, and he takes the stroke no guard holds; a guard
+## he has broken he does not wait for.
+var name_hold := false                 # the key is being held to speak his name (DbBarrow)
+var _held_in_row := 0
+var _follows := false
+var _presses := false
+var _shield_told := false
+
+func _against_a_shield() -> String:
+	var s: Dictionary = fight.def.get("shield", {})
+	if _follows:
+		return "plain"
+	return String(s.get("then", "")) if not s.is_empty() and _held_in_row >= int(s.get("held", 2)) else ""
+
+
+func _was_met(ev: Dictionary) -> void:
+	var s: Dictionary = fight.def.get("shield", {}) if fight != null else {}
+	if s.is_empty() or String(ev.get("attacker_id", "")) != boss_id:
+		return
+	match String(ev.get("result", "")):
+		"blocked":
+			_held_in_row += 1
+			var him := best.find(boss_id)
+			if not him.is_empty() and String(him.reel_kind) == "recover" and s.has("press_s"):      # he presses on: a guard that only holds wins little time
+				him.reel_t = minf(float(him.reel_t), float(s.press_s))
+				_presses = true
+		"guard_break":
+			_held_in_row = 0
+			_follows = true
+			var rec := best.find(boss_id)
+			if not rec.is_empty() and String(rec.reel_kind) == "recover":
+				rec.reel_t = minf(float(rec.reel_t), float(s.get("follow_s", 0.1)))
+			var row: Dictionary = best._row_for(best._rows, (rec.ai as MonsterAI).target_slot) if not rec.is_empty() else {}
+			var act := row.get("actor") as RigActor       # the one he struck, nobody beside him
+			if act != null and is_instance_valid(act) and String(_cur.get("read", "")) == "dodge" and not act.is_down():      # what no guard holds comes through it, though never to the death
+				var had := act.vitals.hp
+				act.vitals.hp = maxf(minf(had, 1.0), had - float(ev.get("damage", 0.0)) * float(s.get("through", 0.0)))
+				ev["hp_lost"] = float(ev.get("hp_lost", 0.0)) + had - act.vitals.hp
+				if not _shield_told:                  # once a fight he says what it was
+					_shield_told = true
+					_say(DbBossBook.line(card, "shield"))
+			if act != null and is_instance_valid(act) and act.fsm.state == ActionFSM.State.STAGGER and act.fsm.stagger_len < float(s.get("arm_s", 0.0)):
+				act.fsm.stagger(float(s.arm_s))
+		_:
+			_held_in_row = 0
 
 
 ## Two blows from two sides never land closer together than `blows_apart_s`: the later one is held back, and shown as much longer.
@@ -708,6 +760,8 @@ func _gaze_off(rec: Dictionary) -> void:
 	_gaze_at = -1.0
 	rec.erase("gaze_until")
 
+
+static var planted_robbed := false       # tests only: he lets himself be robbed where he lies, as before
 
 func _nearest_row(rec: Dictionary) -> Dictionary:
 	var me := best.cell_to_world(rec.cell)
@@ -887,7 +941,7 @@ func _furnishing() -> Array:
 func _others() -> Array[Vector3i]:
 	var out: Array[Vector3i] = [built.get("entrance_pos", Vector3i.ZERO) as Vector3i]
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
-		out.append((m as Dictionary).pos as Vector3i)
+		out.append((m as Dictionary).get("was", (m as Dictionary).pos) as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		out.append(v as Vector3i)
 	for v: Variant in _furnishing():
@@ -918,6 +972,8 @@ func _show_trophy() -> void:
 
 func _centre_world() -> Vector3:
 	var rm: Dictionary = (built.rooms as Dictionary).get(String(card.room), {})
+	if not rm.has("centre") and rm.has("lo"):          # (the barrow's rooms say only their corners: his dark put out no light, for it looked elsewhere)
+		return sd._stand_world(slot, Vector3i((int(rm.lo.x) + int(rm.hi.x)) / 2, int(rm.get("floor_y", rm.lo.y)), (int(rm.lo.z) + int(rm.hi.z)) / 2))
 	return sd._stand_world(slot, rm.get("centre", Vector3i.ZERO) as Vector3i)
 
 
@@ -930,15 +986,18 @@ func _start_room(actions: Array, striker: int) -> void:
 		match a:
 			"adds":
 				var n := 0
-				var one := not LordBowls.of(plan).is_empty()      # in a hall laid by hand they come one after another: three who strike by turns leave no breath between two blows
-				for id: String in add_ids:
-					if one and n > 0:
+				var most := _adds_out() - (_out_now() if _add_turn else 0)      # so many of them fight at once: three who strike by turns leave no breath between two blows
+				var held := func(id: String) -> bool: return bool(best.find(id).get("db_held", false))
+				# who still waits comes before one who was felled gets up again; when a turn comes round only they do
+				for id: String in add_ids.filter(held) + ([] if _add_turn else add_ids.filter(func(id: String) -> bool: return not held.call(id))):
+					if n >= most:
 						_next_add = maxf(_next_add, 0.0)
 						_add_for = striker
 						break
 					var rec := best.find(id)
 					if household.has(id) and not rec.is_empty() and _bones_whole(rec):
 						rec.rise_at = now + DungeonBestiary.STIR_S      # felled, and nobody broke his bones: he comes again
+						_called[id] = rec.rise_at
 						rec.hurt_by_slot = striker
 						n += 1
 						continue
@@ -949,7 +1008,7 @@ func _start_room(actions: Array, striker: int) -> void:
 					rec.awake = true
 					rec.hurt_by_slot = striker
 					n += 1
-				if n > 0:
+				if n > 0 and not _add_turn and not hosted:      # (in the barrow his own words call them)
 					_say(DbBossBook.line(card, "room/adds"))
 			"ward":
 				fight.raise_ward(known(striker))
@@ -965,7 +1024,8 @@ func _start_room(actions: Array, striker: int) -> void:
 				_room[a] = {next = now}
 			"dark":
 				_room[a] = {next = now + float(r.get("warn_s", 1.5)), warned = true}
-				_say(DbBossBook.line(card, "room/dark_warn"))
+				if not hosted:                        # (he has just said it himself, and one line at a time is read in a fight)
+					_say(DbBossBook.line(card, "room/dark_warn"))
 			"flood":
 				_room[a] = {next = now + float(r.get("rise_s", 4.0))}
 				_say(DbBossBook.line(card, "room/flood"))
@@ -973,25 +1033,59 @@ func _start_room(actions: Array, striker: int) -> void:
 				_room[a] = {next = now}
 
 
-## In a hall laid by hand: the next of his people steps out some seconds after the one before him has fallen.
-var _next_add := -1.0                     # -1: nobody is to come; 0: when the one who is out falls; else at this time
+## How many of his people fight at once; the others stand and wait. One in a hall laid by hand; as many as the place says (`adds_out`,
+## the barrow of every journey) or all of them.
+func _adds_out() -> int:
+	return 1 if not LordBowls.of(plan).is_empty() else maxi(1, int(plan.get("adds_out", 99)))
+
+
+func _out_now() -> int:
+	return add_ids.filter(func(id: String) -> bool:
+		var a := best.find(id)
+		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false))).size()
+
+
+## The next of his people steps out some seconds after one before him has fallen.
+var _next_add := -1.0                     # -1: nobody is to come; 0: when one who is out falls; else at this time
 var _add_for := 0
+var _add_turn := false                    # the next of those who wait, not a call for all of them
+
+## Bones nobody broke stand up again of themselves (DungeonBestiary): he too waits until none of the others is out and the breath
+## between two of them is over, or two would fight at once where one may.
+var _called := {}                         # id: when he whom a call raised will stand
+
+func _risers_wait(now: float) -> void:
+	if _adds_out() >= add_ids.size():
+		return
+	var pause := float(plan.get("next_add_s", DbBossBook.rules().get("next_add_s", 6.0)))
+	var room_left := _adds_out() - _out_now() - int(_next_add >= 0.0)
+	for id: String in add_ids:
+		var rec := best.find(id)
+		if rec.is_empty() or bool(rec.alive) or float(rec.rise_at) < 0.0 or float(rec.rise_at) >= DungeonBestiary.DORMANT_AT:
+			continue
+		if float(rec.rise_at) == float(_called.get(id, -1.0)):
+			continue
+		if room_left <= 0:
+			rec.rise_at = maxf(float(rec.rise_at), now + pause)
+		elif float(rec.rise_at) <= now + DungeonBestiary.STIR_S:
+			room_left -= 1
+
 
 func _add_tick(now: float) -> void:
+	_risers_wait(now)
 	if _next_add < 0.0:
 		return
-	var out := add_ids.any(func(id: String) -> bool:
-		var a := best.find(id)
-		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false)))
-	if out:
+	if _out_now() >= _adds_out():
 		_next_add = 0.0
 		return
 	if _next_add == 0.0:
-		_next_add = now + float(DbBossBook.rules().get("next_add_s", 6.0))
+		_next_add = now + float(plan.get("next_add_s", DbBossBook.rules().get("next_add_s", 6.0)))
 	elif now >= _next_add:
 		_next_add = -1.0
 		if add_ids.any(func(id2: String) -> bool: return bool(best.find(id2).get("db_held", false))):
+			_add_turn = true                     # (the next of those who wait, not another call)
 			_start_room(["adds"], _add_for)
+			_add_turn = false
 
 
 func _room_tick(rec: Dictionary, now: float) -> void:
@@ -1032,7 +1126,9 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 					fight.dark = true
 					_dark_until = now + float(r.get("dur_s", 12.0))
 					_lights_down(float(r.get("light_k", 0.12)))
-					_say(DbBossBook.line(card, "room/dark"))
+					if not hosted or not bool(st.get("warned", false)):
+						_say(DbBossBook.line(card, "room/dark"))
+					st.erase("warned")
 					_cue(fight.phase, "dark")
 					st.next = _dark_until
 				else:
@@ -1282,7 +1378,7 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 	var cells: Dictionary = sorted if nearest or not sorted.is_empty() else SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
 	var avoid: Array[Vector3i] = []
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
-		avoid.append((m as Dictionary).pos as Vector3i)
+		avoid.append((m as Dictionary).get("was", (m as Dictionary).pos) as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		avoid.append(v as Vector3i)
 	for v: Variant in _furnishing():       # clues and puzzles: they would take the key pressed at his book
@@ -1310,14 +1406,12 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 			points["record"] = {kind = "record", cell = c3}
 			avoid.append(c3)
 	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
-	if (built.get("mission_points", {}) as Dictionary).has("rest"):
-		dais = (built.mission_points["rest"] as Dictionary).pos      # (a hall where other things have the key by his seat: DbBarrow)
 	var k := 0
 	for e: Variant in def.get("endings", []):
 		var ed: Dictionary = e
 		if String(ed.get("result", "")) == "sealed":
 			continue
-		if String(ed.get("kind", "")) in ["spare", "leave"]:
+		if String(ed.get("kind", "")) in ["spare", "leave"] or hosted:      # (in the barrow it is said to his face)
 			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), follow = true}
 		else:
 			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), cell = dais + Vector3i(k * 26, 0, 0)}
@@ -1409,14 +1503,24 @@ func use_points() -> Dictionary:
 	return out
 
 
-## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name. Elsewhere, as it was.
+## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name.
+## In the barrow of every journey: for one who has read his name, and only while he stands open (or the key is being held:
+## DbNameHold). Elsewhere, as it was.
 func _may_end(ending: String) -> bool:
 	var from := _end_from()
 	if from < 0:
-		return true
+		if not hosted or fight == null:
+			return true
+		return (stands_open() or name_hold) and (not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot()))
 	if fight == null or fight.phase < from:
 		return false
 	return not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
+
+
+## Thrown out of his guard: broken, parried, or between two parts of the fight.
+func stands_open() -> bool:
+	var rec := boss_rec()
+	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0
 
 
 ## The phase from which an ending stands open in this hall; -1 where the hall says nothing.

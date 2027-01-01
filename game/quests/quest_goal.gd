@@ -19,7 +19,6 @@ const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 const BY_HAND := "followed_by_hand"       # on a journal entry: he said himself "follow this", so no word given stands before it
-const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
 
 
 static func _log(lv: Node) -> PlayerQuestLog:

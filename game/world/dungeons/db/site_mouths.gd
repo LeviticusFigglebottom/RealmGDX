@@ -95,12 +95,14 @@ static func piece(spec: Dictionary, head: Dictionary) -> Dictionary:
 	var h: Array = row.half
 	var d: Array = row.door
 	var g: Array = row.dug
-	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d" % [eid, band, tier, fam, cul, VERSION], "seed": seed_of(eid, band, tier, k),
+	var yard := SiteMouthYard.of(String(head.get("made", "")))       # what somebody left before this one mouth
+	var own := {} if yard == "" else {"yard": yard, "half": [int(h[0]), int(h[1])]}
+	return {"kind": "mouth", "type": "%s/%s/%d/%s/%s/v%d%s" % [eid, band, tier, fam, cul, VERSION, "" if yard == "" else "/" + yard], "seed": seed_of(eid, band, tier, k),
 		"half": Vector2(float(h[0]), float(h[1])) * S, "forecourt_m": 3.0, "mouth_m": float(row.mouth) * S,
 		"door": Vector3(float(d[0]), float(d[1]), float(d[2])) * S,
 		"dug": Rect2(float(g[0]) * S, float(g[1]) * S, float(int(g[2]) - int(g[0])) * S, float(int(g[3]) - int(g[1])) * S) if not g.is_empty() else Rect2(),
 		"depth_m": float(row.depth) * S,
-		"spec": {"entrance_piece": eid, "seed": seed_of(eid, band, tier, k), "tier": tier, "family": fam, "size": band, "culture": cul}}
+		"spec": {"entrance_piece": eid, "seed": seed_of(eid, band, tier, k), "tier": tier, "family": fam, "size": band, "culture": cul}.merged(own)}
 
 
 ## SiteDungeonEntrance.build of a part's `spec`.
@@ -109,7 +111,10 @@ static func grow(spec: Dictionary) -> Dictionary:
 		size = String(spec.size), era_layers = []}
 	if String(spec.culture) != "":
 		p.era_layers = [{era = "builder", culture = String(spec.culture)}]
-	return SiteDungeonEntrance.build(p)
+	var b := SiteDungeonEntrance.build(p)
+	if spec.has("yard") and not b.is_empty():
+		SiteMouthYard.lay(b, String(spec.yard), Vector2i(int(spec.half[0]), int(spec.half[1])))
+	return b
 
 
 ## What a grown piece takes of the land, in voxels from its middle: {half [x, z], mouth, door [x, y, z], dug [x0, z0, x1, z1] or

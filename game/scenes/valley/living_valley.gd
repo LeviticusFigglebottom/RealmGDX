@@ -753,6 +753,7 @@ func _ready() -> void:
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	(load("res://world/dungeons/db/howe_light.gd") as GDScript).call(&"of", self)     # the light on the hill, for whoever pays for its oil
 	ValleyArrival.of(self).after_world_ready()  # prod-first-look: a new journey's first frame
 	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
@@ -768,6 +769,7 @@ func _ready() -> void:
 	_ready_done = true
 	_say_packs_off()
 	_warm_spell_looks()
+	(load("res://scenes/valley/first_looks.gd") as GDScript).call(&"put", self)      # what can appear suddenly, met behind the card
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -2290,6 +2292,8 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 func _lord_fighting() -> DbBossLive:
 	var slot := site_dungeon_slot_here()
 	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if boss == null and _in_dungeon and world.barrow != null:       # the barrow's king has the floor in his hall as any other
+		boss = world.barrow.boss_live()
 	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
 		return null
 	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)

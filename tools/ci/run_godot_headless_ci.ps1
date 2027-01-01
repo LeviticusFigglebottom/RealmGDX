@@ -418,6 +418,7 @@ $godotSuites = @(
     @{ Name = "test_we_hamlet_sky_journey"; Script = "res://tests/we/test_we_hamlet_sky_journey.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_saddle_quiet"; Script = "res://tests/we/test_we_saddle_quiet.gd" },
+    @{ Name = "test_we_signs_quiet"; Script = "res://tests/we/test_we_signs_quiet.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_snow_seen"; Script = "res://tests/we/test_we_snow_seen.gd" },
@@ -1314,6 +1315,15 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_ride_smooth"; Script = "res://mounts/tests/test_ride_smooth.gd" },
+    @{ Name = "test_ride_smooth_144"; Script = "res://mounts/tests/test_ride_smooth_144.gd" },
+    @{ Name = "test_first_half"; Script = "res://tests/gauges/test_first_half.gd" },
+    @{ Name = "test_evening_by_mouse"; Script = "res://tests/playtest3/test_evening_by_mouse.gd" },
+    @{ Name = "test_to_the_crag"; Script = "res://tests/playtest3/test_to_the_crag.gd" },
+    @{ Name = "test_own_life_beggar"; Script = "res://tests/prod_quest/test_own_life_beggar.gd" },
+    @{ Name = "test_own_life_unasked"; Script = "res://tests/prod_quest/test_own_life_unasked.gd" },
+    @{ Name = "test_story_scene"; Script = "res://tests/prod_quest/test_story_scene.gd" },
+    @{ Name = "test_first_looks"; Script = "res://tests/perf/test_first_looks.gd" },
     @{ Name = "test_deed_frame"; Script = "res://tests/world/test_deed_frame.gd" },
     @{ Name = "test_card_to_read"; Script = "res://tests/ui/test_card_to_read.gd" },
     @{ Name = "test_roll_key"; Script = "res://tests/ui/test_roll_key.gd" },
@@ -1637,6 +1647,8 @@ $godotSuites = @(
     # Cloud DB: the great boss of the default game, in the barrow's last room: his seat, the faction's save untouched, beaten by parry, by
     # dodge, by guard, his fall saved (planted faults); then from New Journey by keys to him, his hoard and Continue (~4 min).
     @{ Name = "test_db_barrow_king"; Script = "res://world/dungeons/db/tests/test_db_barrow_king.gd" },
+    @{ Name = "test_db_barrow_refuge"; Script = "res://world/dungeons/db/tests/test_db_barrow_refuge.gd" },
+    @{ Name = "test_howe_keeper"; Script = "res://world/dungeons/db/tests/test_howe_keeper.gd" },
     @{ Name = "test_db_barrow_e2e"; Script = "res://scenes/valley/tests/test_db_barrow_e2e.gd" },
     # Cloud DB (A55, V55): the barrow's web and hanging spider, seen before they reach and got rid of by blade, hand, stone and fire; its secret.
     @{ Name = "test_db_barrow_traps"; Script = "res://world/dungeons/db/tests/test_db_barrow_traps.gd" },

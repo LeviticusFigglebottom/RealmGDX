@@ -517,7 +517,7 @@ func flourishes(slot: int, school: String, form: String) -> Array[String]:
 	return out
 
 
-## Writes a spell at a table: {ok, reason, price_cp, minutes, recipe}.
+## Writes a spell at a table: {ok, reason, price_cp, minutes, recipe}. `given`: another hand writes it into his book, and it costs him nothing.
 func write(slot: int, school: String, form: String, mods: Array = [], given := false) -> Dictionary:
 	var w: Dictionary = rules().get("write", {})
 	var out := {"ok": false, "reason": "", "price_cp": 0 if given else int(w.get("price_cp", 0)), "minutes": int(w.get("minutes", 0))}

@@ -128,6 +128,11 @@ const STRAFE_TILT_MAX_DEG := 1.5
 const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
+## In the saddle it goes up and down slowly, and by itself as fast as she has been climbing: on a hill it does not stay behind.
+const RIDE_FOLLOW_VERT_RATE := 3.0
+const RIDE_CLIMB_RATE := 1.0
+var _ride_climb := 0.0             # m/s, eased
+var _ride_was_y := INF
 const TP_RECOVER_RATE := 4.0
 const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
 const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
@@ -1960,15 +1965,17 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
-## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
+## In the water the head goes up and down with every stroke, in the saddle with her every step; the eye follows it slowly, so the
+## horizon stays calm.
+const RIDE_EYE := 0.9
 var _wet_eye := INF
 var _swim_cam := 0.0
 func _calm_eye(h: float, dt: float) -> float:
-	var w := actor.anim.swim_w
+	var w := maxf(actor.anim.swim_w, actor.anim.ride_w * RIDE_EYE if actor.is_riding() else 0.0)
 	if w < 0.01 or _wet_eye == INF:
 		_wet_eye = h
 		return h
-	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 2.5 if actor.is_riding() else 4.0) * dt))
 	return lerpf(h, _wet_eye, w)
 
 
@@ -1995,7 +2002,8 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
-		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
+		var calm := body.origin.y - actor.borne_bob
+		eye.y = _calm_eye(eye.y - calm, eff_dt) + calm
 		if eye_over_belt and not actor.is_down() and not actor.is_swimming:
 			# Thrown back by a blow, his head was so far behind his hips that he saw his own belt cut off at the waist.
 			var ahead := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
@@ -2119,7 +2127,7 @@ func update_camera(dt: float = -1.0) -> void:
 	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
-	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur - actor.borne_bob + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
 	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
 		_tp_pivot_jumped = _tp_pivot_init and not snap      # (a teleport: what held the last place's view lets go)
 		_tp_pivot_pos = target_base
@@ -2130,7 +2138,15 @@ func update_camera(dt: float = -1.0) -> void:
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
 		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
+		if actor.is_riding() and eff_dt > 0.0:
+			var climbs := (target_base.y - _ride_was_y) / eff_dt if _ride_was_y != INF else 0.0
+			_ride_climb = lerpf(_ride_climb, clampf(climbs, -6.0, 6.0), 1.0 - exp(-RIDE_CLIMB_RATE * eff_dt))
+			_tp_pivot_pos.y += _ride_climb * eff_dt
+			kv = 1.0 - exp(-RIDE_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
+	if not actor.is_riding() or snap:
+		_ride_climb = 0.0
+	_ride_was_y = target_base.y if actor.is_riding() else INF
 
 	var space := actor.get_world_3d().direct_space_state
 	var excl: Array[RID] = [actor.get_rid()]

@@ -122,6 +122,11 @@ func _one_face() -> void:
 	var town := StringName(v.session.settlement_culture(v.session.active_settlement_id))
 	var hers := [NpcAssembler.look_for(rs._look_person(m), rs._look_ctx(m)), InnGuest.look_of(&"marta", v.session.world_seed, town), InnGuest.look_of(&"marta")]
 	_ok("OL11", of.call(hers[0]) == of.call(hers[1]) and of.call(hers[0]) != of.call(hers[2]), "Marta has one face, in the town's hall and in the room behind the door", hers.map(of))
+	var told := JSON.stringify((ValleyOrientation.of(v).scenes() as TalkScenes).doc("wilkin_aldric"))
+	var three := ValleyOrientation.CRAG_OUTLAWS.map(func(id: String) -> String: return String((v.combat_encounters._targets_by_id[id] as Dictionary)["display_name"]))
+	_ok("OL11", three.all(func(n: String) -> bool: return told.contains(n.get_slice(" ", 0) + " ")), "the three on the crag have in the fight the names Ser Aldric gave them", three)
+	var boy := [ValleyWilkin.PERSON, ValleyFireside._person(ValleyWilkin.KEY)]
+	_ok("OL11", boy[0] == boy[1] and boy[0] != ValleyFireside._person("howe_berend"), "Wilkin has one face, under the barrow and by the Flagon's fire, and it is not the buyer's", boy)
 	_ok("OL11", of.call(there) == of.call(here) and not NamedFaces.of("ser_aldric").is_empty() and of.call(there) != of.call(strange), "Ser Aldric has one face, at the table and in his yard", [of.call(there), of.call(here)])
 
 

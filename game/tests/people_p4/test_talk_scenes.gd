@@ -282,6 +282,10 @@ func _played() -> void:
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
 	await _frames(4)
 	var v := la.active_world as LivingValley
+	var until := Time.get_ticks_msec() + 60000       # while the loading card is up it takes every key: on a slow machine also the Escape
+	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
+		await process_frame
+	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived", "")
 	var ori := ValleyOrientation.of(v)
 	if ori.line().offer_pending(0):
 		ori.choose("begin")
