@@ -2,7 +2,7 @@ extends "res://world/dungeons/db/site_moments_live.gd"
 ## Water rises in one room of the level and carries him up (SiteMoments, WATER; the water itself is LordTide, which stands before the level's
 ## own). What the wheel does is kept: the room stands as he left it. What the plate does runs out again by itself. Every door of the room stays
 ## open, and is no more than the water's depth under it: he swims out as he came.
-## sounded: wheel (by hand) | pours (it rises) | drains (it falls) | rattle (bones gather)
+## sounded: wheel (by hand) | plate (the stone lifted off it) | pours (it rises) | drains (it falls) | rattle (bones gather)
 
 var tide: LordTide = null
 var ebbs_at := -1.0                      # the sim time the plate's water begins to run out
@@ -128,7 +128,7 @@ func use(id: String, player_slot: int) -> Dictionary:
 				_show_gift()
 		"works":
 			_taker = player_slot
-			sounded.emit("wheel", at("works"))
+			sounded.emit("plate" if way == "plate" else "wheel", at("works"))
 			if way == "plate":
 				if ebbs_at >= 0.0 or _full or tide.y > 0.01:
 					out.text = prompt(id)

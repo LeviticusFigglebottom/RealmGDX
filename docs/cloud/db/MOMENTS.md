@@ -22,7 +22,7 @@ A heap struck to pieces beforehand never rises.
 
 The nearest village speaks of it once, whichever he did.
 
-Signals for sound (`sounded`): scrape, rattle, settle, roll. No sound exists for them yet.
+Signals for sound (`sounded`): scrape, rattle, settle, roll.
 
 ## Gallery: the roof comes down (mine, siege tunnel, hold)
 
@@ -47,7 +47,7 @@ Something worth having lies on a ledge nobody can climb to, and the water carrie
 | plate | a dead man with a warning scratched beside him | the water comes, stands a while, and runs out by itself |
 | low | bones on the bottom, hands stretched out | the room stands full: he dives for it, or lets the water out, and then the bones get up |
 
-Signals: wheel, pours, drains, rattle.
+Signals: wheel, plate, pours, drains, rattle.
 
 ## The joint: how another kind is added
 
@@ -71,7 +71,7 @@ The row: `kinds` (kinds of dungeon), `plays` (each `{id, ...}`: one way it goes;
 | `step()` | each physics tick: what sets it off |
 | `use_points()`, `prompt(id)`, `use(id, player_slot)` | what he can press now, the line, what it does |
 | `_send("post", Moments.tag(kind, how), player_slot)` | the one way a mark is set, spent and undone (bus op `site_dungeon_progress`); the save keeps it |
-| `_tell(text)`, `sounded.emit(what, where)`, `_draw()` | said to him; for AU; to be seen |
+| `_tell(text)`, `sounded.emit(what, where)`, `_draw()` | said to him; heard, as the row `moment.<kind>.<what>` of `data/audio/deeds.json`, without any call more; to be seen |
 
 Cells to world: `best.cell_to_world(c)`; a child of the node stands at `(c + local_off) * S`, for the node is at the slot's origin.
 To shut a way for everybody: `best._walls.fill_box`, `best.paths.shut_door(id, lo, hi)` and a `StaticBody3D`, as `moment_gallery.gd` `_shut`

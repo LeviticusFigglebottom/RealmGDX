@@ -47,8 +47,17 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 	n.laid = l
 	n.points = l.points
 	n.best = bestiary
+	n.sounded.connect(n._heard)
 	n._man()
 	return n
+
+
+## What happens is heard where it happens: a row of data/audio/deeds.json, "moment.<kind>.<what>". A kind or a word without a row
+## is silent. Nobody need call this: whoever emits `sounded` is heard.
+func _heard(what: String, where: Vector3) -> void:
+	if sd == null or not is_instance_valid(sd) or sd.world == null or not is_instance_valid(sd.world) or not where.is_finite():
+		return
+	WorldAudioBridge.told(sd.world.get_parent(), "moment.%s.%s" % [String(m.get("kind", "")), what], where)
 
 
 func _save() -> SiteDungeonSave:
