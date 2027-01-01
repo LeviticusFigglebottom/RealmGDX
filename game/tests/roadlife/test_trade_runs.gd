@@ -8,6 +8,8 @@ extends SceneTree
 ##   TR4  while something stops them nobody sets out, and who is on the way already arrives
 ##   TR5  every line is whole, and every trouble that stops a cart has its words
 ##   TR6  a price's level: nobody speaks of a fair one
+##   TR7  the rumour of a load that does not come says why, and who goes without where the board shows it; a lie has no such reason;
+##        planted "no words for the sickness" and "the reason in every tale": both are seen
 ## Run: godot --headless --path game --script res://tests/roadlife/test_trade_runs.gd
 
 const Table := preload("res://world/settlement/tools/niche_table.gd")
@@ -93,6 +95,11 @@ func _run() -> void:
 	_words(broken)
 	_gate("TR5", broken.is_empty(), "every line is whole", str(broken.slice(0, 4)))
 	_gate("TR6", [0.6, 1.0, 1.19, 1.2, 1.9, 3.0].map(func(x: float) -> int: return TradeRuns.dear_level(x)) == [0, 0, 0, 1, 2, 3], "the level of a price")
+	var told := _reasons(RumourMill.load_data(), false)
+	var mute := RumourMill.load_data().duplicate(true)
+	(mute["topics"]["trade"]["because"] as Dictionary).erase("plague")
+	_gate("TR7", told.is_empty() and not _reasons(mute, false).is_empty() and not _reasons(RumourMill.load_data(), true).is_empty(),
+		"a load that does not come has its reason in the rumour", str(told.slice(0, 3)))
 	print("%d/%d checks" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -153,6 +160,36 @@ func _stopping(prs: Array, d: Dictionary, net: Dictionary, sd: int, names: Dicti
 			if not after.has(id) and TradeRuns.gone_m(d, float(on[id][0]["t_at"]), T + 1.0) < L:
 				out.append(["gone from the road", sd, id])
 		break
+	return out
+
+
+## What is wrong with the rumours of every trouble that stops a cart, told by six people each; `everywhere` plants the reason in a lie too.
+func _reasons(data: Dictionary, everywhere: bool) -> Array:
+	var out: Array = []
+	var mill := RumourMill.new(data)
+	var names: Dictionary = data["topics"]["trade"]
+	var doc := TradeRuns.doc()
+	var pr := {"i": 0, "good": "stone", "ware": "stone", "from_name": "Ashford", "to_name": "Thornby"}
+	for why: String in (doc["stops"]["maker"] as Array) + ["flood"]:
+		for lvl in [0, 2]:
+			var tail := ValleyRumours.trade_because(names, {"pair": pr, "why": why, "place": "" if why == "flood" else "Ashford", "level": lvl})
+			if tail == "" or tail.contains("{") or tail.contains("Thornby") != (lvl > 0):
+				out.append([why, lvl, tail])
+			var sb := {"id": "trade:shut:1:stone", "topic": "trade_shut", "level": 2, "name": "stone from Ashford", "pos": Vector3(200, 0, 0), "because": tail}
+			for k in 40:
+				var r := mill.compose(5, {"kind": "innkeeper", "id": "t%d" % k, "pos": Vector3.ZERO}, [sb], {}, 1, 0)
+				if r.is_empty():
+					continue
+				if k == 0 and not everywhere and (names["because"] as Dictionary).has("plague"):
+					print("  %s: %s" % [why, r["line"]])
+				var said := String(r["text"]) + (tail if everywhere and String(r["claim_topic"]) != "trade_shut" else "")
+				if said.ends_with(tail) != (String(r["claim_topic"]) == "trade_shut"):
+					out.append([why, lvl, said])
+	var theirs := ValleyRumours.trade_because(names, {"pair": pr, "why": "siege", "place": "Thornby", "level": 0})
+	if not theirs.contains("Thornby"):
+		out.append(["the buyer's trouble", theirs])
+	if ValleyRumours.trade_because(names, {"pair": pr, "why": "", "place": "", "level": 2}) != "":
+		out.append("a reason for a price")
 	return out
 
 

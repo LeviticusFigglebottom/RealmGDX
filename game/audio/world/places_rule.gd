@@ -5,7 +5,7 @@ extends RefCounted
 
 const DATA := "audio/places.json"
 const NAMES: Array[String] = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege",
-	"hearth", "room", "hush", "level", "swell", "ebb", "mouth", "sun"]
+	"hearth", "room", "hush", "level", "swell", "ebb", "mouth", "asleep", "sun"]
 const X_HOUR := 0
 const X_NIGHT := 1
 const X_GUST := 3
@@ -125,7 +125,7 @@ func numbers_of(f: SoundFacts, shut: float, hush: float, t: float) -> PackedFloa
 	var gust := clampf(f.wind * (1.0 + float(g.get("depth", 0.0)) * waves(g.get("waves", []), t)), 0.0, 1.3)
 	return PackedFloat64Array([f.hour, SoundFacts.night_of(f.hour), f.wind, gust, f.rain, f.lightning, f.temp_c, f.woods, shut, f.town_near, float(f.town_people),
 		1.0 if f.market_day else 0.0, 1.0 if f.siege else 0.0, 1.0 if f.hearth else 0.0, f.room_m, hush, float(f.dungeon_level),
-		clampf(0.5 + waves(rule.get("swell", []), t), 0.0, 1.0), clampf(0.5 + waves(rule.get("ebb", []), t), 0.0, 1.0), f.mouth, DayLight.sun_hour(f.hour)])
+		clampf(0.5 + waves(rule.get("swell", []), t), 0.0, 1.0), clampf(0.5 + waves(rule.get("ebb", []), t), 0.0, 1.0), f.mouth, f.asleep, DayLight.sun_hour(f.hour)])
 
 
 ## `place`: a biome's id, or "under:<kind>". One that is not there sounds like the meadow, or like a cave.
@@ -141,8 +141,24 @@ func is_under(place: String) -> bool:
 	return place.begins_with("under:") or bool(recipe(place).get("under", false))
 
 
-## layer -> [weight, pitch]: the recipe's own and, above ground, the sky's.
-func layers_of(place: String) -> Dictionary:
+## The row of `airs` a room of this place has, by what the room is known by (SoundFacts.room): the first in the order of the
+## data whose name is among `keys`. "": the room sounds as its kind does.
+func air_of(place: String, keys: Array[String]) -> String:
+	if keys.is_empty() or not is_under(place):
+		return ""
+	for key: String in doc.get("airs", {}):
+		if keys.has(key):
+			return key
+	return ""
+
+
+func _air(air: String) -> Dictionary:
+	return (doc.get("airs", {}) as Dictionary).get(air, {})
+
+
+## layer -> [weight, pitch]: the recipe's own and, above ground, the sky's. In a room with an air of its own the kind's bed is
+## that much quieter (`bed`), and what the room says of a layer stands in place of what the kind says.
+func layers_of(place: String, air := "") -> Dictionary:
 	var out: Dictionary = {}
 	if not is_under(place):
 		for key: String in doc.get("sky", {}):
@@ -152,6 +168,33 @@ func layers_of(place: String) -> Dictionary:
 		var w: Variant = own[key]
 		out[key] = [float((w as Array)[0]), float((w as Array)[1])] if w is Array else [float(w), 1.0]
 		if float((out[key] as Array)[0]) <= 0.0:
+			out.erase(key)
+	var a := _air(air)
+	if a.is_empty():
+		return out
+	for key: String in out:
+		out[key][0] *= float(a.get("bed", 1.0))
+	for key: String in a.get("layers", {}):
+		var v: Variant = a["layers"][key]
+		var kept := float((out[key] as Array)[1]) if out.has(key) else 1.0      # a loop that goes on keeps its pitch
+		out[key] = [float((v as Array)[0]), float((v as Array)[1])] if v is Array else [float(v), kept]
+	for key: String in out.keys():
+		if float((out[key] as Array)[0]) <= 0.0:
+			out.erase(key)
+	return out
+
+
+## call -> weight, the same way: the kind's, `say` times as often, and the room's own in their place.
+func calls_of(place: String, air := "") -> Dictionary:
+	var out: Dictionary = (recipe(place).get("calls", {}) as Dictionary).duplicate()
+	var a := _air(air)
+	if a.is_empty():
+		return out
+	for key: String in out:
+		out[key] = float(out[key]) * float(a.get("say", 1.0))
+	out.merge(a.get("calls", {}), true)
+	for key: String in out.keys():
+		if float(out[key]) <= 0.0:
 			out.erase(key)
 	return out
 
@@ -180,10 +223,10 @@ func most(x: PackedFloat64Array) -> int:
 
 
 ## The loops one would hear: layer -> amplitude, the loudest `max_loops` of those above the floor.
-func heard(place: String, x: PackedFloat64Array, season: String, weather: String) -> Dictionary:
+func heard(place: String, x: PackedFloat64Array, season: String, weather: String, air := "") -> Dictionary:
 	var under := is_under(place)
 	var rows: Array = []
-	var own := layers_of(place)
+	var own := layers_of(place, air)
 	for key: String in own:
 		var g := float((own[key] as Array)[0]) * layer_level(key, x, season, weather, under) * turn_of(place, key, season, x)
 		if g >= float(rule.get("floor", 0.03)):
@@ -205,9 +248,9 @@ func turn_of(place: String, key: String, season: String, x: PackedFloat64Array) 
 	return float(by_season.get(key, 1.0)) * lerpf(1.0, float(by_night.get(key, 1.0)), x[X_NIGHT])
 
 
-func calls_now(place: String, x: PackedFloat64Array, season: String, weather: String) -> Dictionary:
+func calls_now(place: String, x: PackedFloat64Array, season: String, weather: String, air := "") -> Dictionary:
 	var out: Dictionary = {}
-	var own: Dictionary = recipe(place).get("calls", {})
+	var own := calls_of(place, air)
 	for key: String in own:
 		var g := float(own[key]) * turn_of(place, key, season, x) * call_level(key, x, season, weather)
 		if g > 0.0:

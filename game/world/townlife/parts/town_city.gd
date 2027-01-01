@@ -255,14 +255,25 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
 
 
+## Cloud U: somebody was killed, or has a dead one's place (LandDead): everything read once an hour is read again now.
+func people_changed() -> void:
+	_lost.clear()
+	_asked.clear()
+
+
 ## Whom of its people nobody can meet now (LostPeople), read once an hour, and at once when his own family has lost somebody: whoever had died at
 ## eight stood on the green until nine.
 func lost_of(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
 	var hour := floori(TownLife.now_min(lv) / 60.0) * 1000 + ValleyHousehold.deaths % 1000
 	if int((_lost.get(tw.idx, [-1]) as Array)[0]) != hour:
 		var s: Object = lv.get(&"session")
-		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])
-			.merged(ValleyHousehold.gone_of(lv, int(tw.rec.get("settlement_id", 0))))]
+		var gone := LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])
+		var book := LandDead.of(s)                        # cloud U: whoever was killed, until somebody has their place
+		if book != null:
+			@warning_ignore("integer_division")
+			gone.merge(book.gone_of(tw.cast["residents"], TownMemory.tick_of(s) / 1440))
+		gone.merge(ValleyHousehold.gone_of(lv, int(tw.rec.get("settlement_id", 0))))      # lane N: his own family's dead
+		_lost[tw.idx] = [hour, gone]
 	return _lost[tw.idx][1]
 
 
@@ -274,6 +285,9 @@ static func dead_of(lv: Node, sid: int) -> Array:
 	if sid == 0 or not (ch is Object) or ch == null or not (ch as Object).has_method(&"events_since"):
 		return out
 	var so := VillageDay._r("sorrow")
+	var book := LandDead.of(s)
+	if book != null:                                  # cloud U: and whom the Chronicle knows nothing of
+		out.append_array(book.mourned(sid, int((ch as Object).call(&"get_tick"))).slice(0, 2))
 	var now := int((ch as Object).call(&"get_tick"))
 	var evs: Array = (ch as Object).call(&"events_since", maxi(0, int((ch as Object).call(&"event_count")) - int(so.get("back", 400))), 0.0, false)
 	for i in range(evs.size() - 1, -1, -1):

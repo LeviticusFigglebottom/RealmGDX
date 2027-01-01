@@ -679,6 +679,7 @@
     ]
    },
    "known": "a cheese older than its mayor",
+   "ours": "a cheese older than our mayor",
    "host": [
     "cookshop",
     "general_shop",
@@ -918,7 +919,7 @@
     }
    ],
    "near": [
-    "They clean their pans with it in {near}, and then they drink it.",
+    "The plum water of {near}? They clean their pans with it, and then they drink it.",
     "If somebody from {near} offers you a very small cup, sit down first."
    ],
    "wild": {
@@ -1191,7 +1192,7 @@
    ],
    "near": [
     "{near} was besieged once, and you'll hear about it. Eleven weeks. It gets longer.",
-    "They held, in {near}. We didn't. That's all there is to it."
+    "{near}'s wall held. Ours didn't. That's all there is to it."
    ],
    "wild": {
     "poi": [
@@ -1366,7 +1367,7 @@
    ],
    "near": [
     "Lost something? Then go to {near} and tell a stone. It'll be under your bed.",
-    "I went to the one in {near} about my ring. It was in the goose. How would she know a thing like that?"
+    "I went to the saint in {near} about my ring. It was in the goose. How would she know a thing like that?"
    ],
    "wild": {
     "poi": [
@@ -1549,7 +1550,7 @@
    ],
    "near": [
     "{near} prays to a thief. I count my change there, out of respect.",
-    "They forgave theirs, in {near}. We hanged ours. I don't always sleep well on it."
+    "They had a thief in {near} and forgave him. We hanged ours. I don't always sleep well on it."
    ],
    "wild": {
     "poi": [

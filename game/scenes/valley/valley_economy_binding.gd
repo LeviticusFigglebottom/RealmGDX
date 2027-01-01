@@ -749,10 +749,11 @@ func _present_card(notice: Dictionary) -> void:
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	var no_escort := caravans.escort_refused(_slot(), _card_tid)
+	var asks := RoadDen.ask(host, String(carters[0]) if not carters.is_empty() else ScreenWords.w("valley.economy_binding.a_weathered_carter")) if notice.is_empty() and not raided else ""
 	_card.present({
 		"title": ScreenWords.w("valley.economy_binding.a_caravan_on_the_road") if not bool(p["wagon"]) else ScreenWords.w("valley.economy_binding.a_tilt_wagon_on_the_road"),
 		"subtitle": ScreenWords.w("valley.economy_binding.road", {"road": String(p["road"]).replace("_", " ").capitalize()}),
-		"body": ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
+		"body": asks if asks != "" else ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
 			else ScreenWords.w("valley.economy_binding.the_cart_stands_stripped_by_the"),
 		"facts": facts,
 		"notice": notice,

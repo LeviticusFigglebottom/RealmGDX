@@ -33,6 +33,7 @@ const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
+static var planted_no_crown := false      # the same for crown_goal (test_war_small_matter --planted)
 static var planted_in_a_fight := false      # tests only: it is told in the middle of one
 static var _rules: Dictionary = {}
 static var _common: Dictionary = {}
@@ -137,6 +138,16 @@ func first_morning() -> bool:
 func _stale(kind: String, since: int) -> bool:
 	var ripe := maxi(since, morning_min()) if kind in (_r("hold_until_first_morning", []) as Array) else since
 	return now_min() - ripe > int(_r("drop_after_min", 90))
+
+
+## Whether the towns' talk of who is on the roads may reach him as a notice yet: a newcomer who is being shown the valley
+## hears none of it on his first evening; everybody else none in his first `road_news.after_real_min` minutes at the
+## keyboard (they pass at the clock's own rate).
+func road_news_open() -> bool:
+	if shown_round or _resumed():
+		return first_morning()
+	var wait := float((_r("road_news", {}) as Dictionary).get("after_real_min", 10.0))
+	return float(played_min()) >= wait * RoadLifeMix.time_scale()
 
 
 # ------------------------------------------------------------------ names
@@ -514,6 +525,10 @@ func bind() -> void:
 	if bar is NoticeToastBar and is_instance_valid(bar) and (_bar_ref == null or _bar_ref.get_ref() != bar):
 		_bar_ref = weakref(bar)
 		(bar as NoticeToastBar).gate = Callable(self, &"feed_gate")
+		(bar as NoticeToastBar).fall_told.connect(func(who: String) -> void:
+			var hud := host.get(&"hud") as ValleyHUD if is_instance_valid(host) else null
+			if hud != null:
+				hud.fall_told(who))
 
 
 ## The one-line hook in LivingValley._process.
@@ -534,8 +549,8 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal() or _task_is_told() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
+	h.set_goal_on_card(_card_tells_goal() or _task_is_told(g) or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
@@ -584,24 +599,35 @@ static func _mends(it: ItemModel) -> bool:
 
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
+## A great line's word, said before the first line had begun and waiting here since, keeps waiting until the line is his no more.
+func _not_yet(kind: String) -> bool:
+	var e := StoryEngine.of(host.get(&"session") as Object) if kind == "story" and host.get(&"session") != null else null
+	return e != null and e.held(int(host.get(&"local_slot")))
+
+
 func _release() -> void:
 	for i in range(queue.size() - 1, -1, -1):
-		if _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
+		if _not_yet(String((queue[i] as Dictionary)["kind"])):
+			(queue[i] as Dictionary)["at"] = now_min()
+		elif _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
 			queue.remove_at(i)
 			dropped += 1
 	for i in queue.size():
 		var q: Dictionary = queue[i]
-		if may_show(String(q.text), String(q.kind)):
+		if not _not_yet(String(q.kind)) and may_show(String(q.text), String(q.kind)):
 			queue.remove_at(i)
 			_show(String(q.text), String(q.kind), float(q.duration))
 			return
 
 
 ## The corner card is open on the very step the goal line would name.
-## While the journal's pop-up tells of a task the old aim beside it would say something else: it waits until the card is gone.
-func _task_is_told() -> bool:
+## While the journal's pop-up tells his aim, the line beside it would say it twice: it waits until the card is gone. A pop-up of
+## another task, one without an aim, or one that waited so long that he is already further on, takes no aim from him (CG12, OT8:
+## whatever was written into the journal, his aim went out for twelve seconds).
+func _task_is_told(aim: String) -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
-	return orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and not (orch as WorldHudOrchestrator).task_card.current().is_empty()
+	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
+	return String(card.get("aim", "")) != "" and String(card["aim"]) == aim.strip_edges()
 
 
 func _card_tells_goal() -> bool:
@@ -613,10 +639,16 @@ func _card_tells_goal() -> bool:
 	return String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND
 
 
+static var planted_no_way_home := false      # tests: as it was
+
 ## Below ground a goal above it has no line: it is told again when he is out (the compass shows the way out).
 func _goal_is_above() -> bool:
 	if not bool(host.get(&"_in_dungeon")):
 		return false
+	var slot := int(host.get(&"local_slot"))
+	var l := OrientationLine.of(host.get(&"session") as Object)
+	if not planted_no_way_home and l != null and l.current_step_id(slot) == "home" and String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND:
+		return false                    # the boy runs, and nothing else says what is next: his line stood empty all the way up
 	var g := _QuestGoal.goal(host, int(host.get(&"local_slot")))
 	return g.is_empty() or String(g["way"]) == "out"
 
@@ -627,6 +659,8 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
+	if g == "":
+		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
 	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
 	if String(word.get("key", "")) == "given:duty":
 		g = String(word["line"])
@@ -654,6 +688,13 @@ func goal() -> String:
 		var abed := _QuestGoal.sleeps(host, slot) if g != "" else ""      # lane N: the mark leads to a door behind which somebody sleeps
 		if abed != "":
 			g = abed
+	if g == "":
+		var l := OrientationLine.of(s as Object)
+		var since := l.home_for(slot) if l != null else -1
+		if since >= 0 and since < OrientationLine.HOME_DAY_MIN and not OrientationLine.planted_all_at_once:
+			if since < OrientationLine.JUST_HOME_MIN and ValleyOrientation.in_the_flagon(host):
+				return ""                                                # Marta's thanks have the room to themselves
+			g = ValleyStories.calling(host)                            # who asks for him then is his one matter: the aim names nothing else
 	if g == "":
 		g = ThemeLife.goal_for(host, slot)      # B5: the theme's own first days (ThemeLife), "" for the default theme
 	if g == "":
@@ -686,6 +727,9 @@ static func whole(g: String, cap: int) -> String:
 ## (QA V10: the board and the Flagon it named know of no war). The war and the man stand in one sentence: with long names only the
 ## first has room (`whole`), and then the line said that there is a war and not what to do. "" in every other journey, and where no banner is at war.
 static func war_goal(p_host: Node, slot: int) -> String:
+	var crown := crown_goal(p_host, slot)
+	if crown != "":
+		return crown
 	var s: Variant = p_host.get(&"session")
 	var j: Variant = (s as Object).get(&"journey") if s != null else null
 	var ex: Variant = (j as Dictionary).get("experience", {}) if j is Dictionary else {}
@@ -697,6 +741,29 @@ static func war_goal(p_host: Node, slot: int) -> String:
 		return ""
 	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
 	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "foe": short_realm(String(b0.get("enemy_name", "")))})
+
+
+## A ruler at war: the war is his errand before any village's (docs/cloud/w/WAR_PLAYED.md: the line spoke of a cart in Bramaewick from
+## the herald to the peace). Until the hosts march, the hour and where he says that he comes too; after it, where he reads how it stands.
+static func crown_goal(p_host: Node, slot: int) -> String:
+	if planted_no_crown:
+		return ""
+	var c := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
+	var desk := c._desk() if c != null else null
+	if desk == null or not desk.is_ruler(slot):
+		return ""
+	if c.queued().any(func(q: Dictionary) -> bool: return String(q.kind) == "brought"):
+		return ""                                     # their herald is still on the road with it
+	var wars: Array = desk.wars(slot)
+	if wars.is_empty():
+		return ""
+	var w: Dictionary = wars[0]
+	var foe := short_realm(String(w.get("realm_name", "")))
+	var marches := int(w.get("march_tick", 0))
+	var key := "hud.goal.war_stands"
+	if c._now() < marches:
+		key = "hud.goal.war_pledged" if int(ValleyBattle.of(p_host).marching.get(slot, 0)) != 0 else "hud.goal.war_march"
+	return UiPanelModel.shared_strings().tr_key(key, {"foe": foe, "when": ValleyWarCampaign.when(marches, c._now())})
 
 
 ## "the Holy See of Torimund" -> "Torimund"; a name without "of" stays whole.

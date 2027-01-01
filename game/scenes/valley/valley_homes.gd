@@ -573,6 +573,15 @@ func buy(slot: int, bid: int) -> Dictionary:
 	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
 
 
+## Cloud X (OWN_LIFE.md): the house was his before the journey began (ValleyOwnLife). Nothing is paid and nothing is told.
+func hand_down(slot: int, bid: int) -> bool:
+	var book := deeds_book()
+	if book == null or house_by_bid(bid).is_empty() or is_ruin_for_nobody(bid) or not book.hold_from_before(slot, bid):
+		return false
+	_move_in(slot, bid)
+	return true
+
+
 ## A house that is newly the slot's: its bare state, and the first of its weeks if it is their first house.
 func _move_in(slot: int, bid: int) -> void:
 	_start_weeks(slot)

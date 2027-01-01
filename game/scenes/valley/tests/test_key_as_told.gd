@@ -11,6 +11,9 @@ extends SceneTree
 ##   KT5  all round the Flagon's door, the forge, the barrow's stair and every place of the valley that owns the key
 ##        itself (the muster yard, the stable, the jetties, the homestead, the board, the granary), 1 to 9 m out: wherever
 ##        the HUD is empty, E changes nothing (hour, purse, nights, windows, talk, saddle, above or below ground)
+##   KT5c a fighter who steps into reach right after an asking, the screen still empty: the press brings his words up and is his;
+##        PLANTED (planted_unsaid): the key that does not ask for the words begins the bout under an empty screen
+##   KT5d somebody steps before the forge whose words stand there: the press is the forge's, as the screen said; PLANTED the same
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair
 ##        and E takes it; four metres on there are no words and E does nothing
 ##   KT7  standing still, the HUD asks the world ten times a second at most, not every frame
@@ -172,6 +175,95 @@ func _foe_walks_by() -> void:
 		"ms late %s, longest frame %d ms, hero moved %.2f m, on his post %s" % [late, longest, still, al.get("present")])
 
 
+## One press of E, all of it in this instant: the world has not moved a step when it is done.
+func _press_now() -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_E
+		e.physical_keycode = KEY_E
+		e.pressed = down
+		root.push_input(e)
+
+
+## The instant after the HUD has asked the world: until the next asking it says what it says now.
+func _just_asked() -> void:
+	var n := lv.hud.asked
+	for _i in 600:
+		await process_frame
+		if lv.hud.asked > n:
+			return
+
+
+## Ser Aldric set at `to` in this instant. True when a press of E there and then begins his bout (which is called off again).
+func _press_with_him_at(to: Vector3) -> bool:
+	var ce := lv.combat_encounters
+	var al: Dictionary = ce._targets_by_id["duelist_ser_aldric"]
+	var at: Vector3 = al["pos"]
+	var state: Variant = al["state"]
+	ce.nudge_target("duelist_ser_aldric", Vector3(to.x - at.x, 0.0, to.z - at.z))
+	_press_now()
+	var began := bool(al.get("spar_active", false))
+	al["spar_active"] = false
+	al["state"] = state
+	ce.nudge_target("duelist_ser_aldric", Vector3(at.x - to.x, 0.0, at.z - to.z))
+	return began
+
+
+## Between two askings of the HUD somebody walks into reach: the key does what the screen says, not what the world knows.
+func _steps_in_between() -> void:
+	var ce := lv.combat_encounters
+	lv.ai_director.set_hour(11.0)
+	var al: Dictionary = ce._targets_by_id["duelist_ser_aldric"]
+	for _i in 120:
+		if bool(al.get("present", false)):
+			break
+		await _settle(1)
+	var post: Vector3 = al["home_pos"]
+	var free := false
+	for k in 12:                           # a side of him where nothing else has words
+		await _stand(post + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 6.0, post)
+		await _settle(18)
+		if _words() == "":
+			free = true
+			break
+	var me := lv.player_actor.global_position
+	var before_him := me + lv.interact_forward() * 1.6
+	var got := {}
+	for planted: bool in [false, true]:
+		await _just_asked()
+		var empty := lv.hud.prompt_text() == ""
+		LivingValley.planted_unsaid = planted
+		var first := _press_with_him_at(before_him)
+		LivingValley.planted_unsaid = false
+		var up := lv.hud.prompt_text().contains("Ser Aldric")
+		got[planted] = [empty, first, up]
+		await _settle(12)
+	_ok("KT5c", free and got[false] == [true, true, true], "a fighter steps into reach between two askings: his words come up with the press, and it is his",
+		"[screen empty, bout, his words up] %s" % str(got[false]))
+	_ok("KT5c", free and got[true] == [true, true, false], "PLANTED FAULT: a bout begins under an empty screen", str(got[true]))
+
+	var forge: Vector3 = lv.world.smithy_pos
+	var stood := false
+	for k in 12:
+		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
+		if _words().to_lower().ends_with("work at the smithy"):
+			stood = true
+			break
+	await _just_asked()
+	var his := _press_with_him_at(lv.player_actor.global_position + lv.interact_forward() * 1.6)
+	await _settle(4)
+	var asked := _card() != null and _card().call(&"choice_button", "shift_yes") != null
+	_ok("KT5d", stood and asked and not his, "somebody steps before the forge whose words stand there: the press is the forge's", "words %s, bout %s, the forge's card %s" % [stood, his, asked])
+	await _clear()
+	await _settle(18)
+	await _just_asked()
+	LivingValley.planted_unsaid = true
+	his = _press_with_him_at(lv.player_actor.global_position + lv.interact_forward() * 1.6)
+	LivingValley.planted_unsaid = false
+	_ok("KT5d", his, "PLANTED FAULT: without the screen's word the press is his", "bout %s" % his)
+	await _clear()
+
+
 func _boot(tag: String) -> void:
 	root.size = Vector2i(1600, 900)
 	var base := OS.get_user_data_dir().path_join(tag)
@@ -189,6 +281,8 @@ func _boot(tag: String) -> void:
 ## Stands in rings about each place ([name, point]) and presses E wherever the HUD is empty: {silent, bad, seen}.
 func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 	var silent := 0
+	var later := 0                         # what came up by itself a moment after the press
+	var shut := 0                          # spots lost to a page that would not go away
 	var bad: Array[String] = []
 	var seen := {}
 	for place: Array in places:
@@ -198,19 +292,48 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 				var c: Vector3 = place[1]
 				await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
 				if lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					await _clear()             # somebody's card came up by itself: put away, and the spot is played all the same
+				if lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					shut += 1
 					continue
 				if _words() == "":
 					await _settle(18)          # a prompt that is only on its way (0.3 s) is not a silent key
 				if _words() != "":
 					seen[_words()] = int(seen.get(_words(), 0)) + 1
 					continue
+				# The press asks the world anew before it acts, and words that come up in that instant are words (KT5c). They are read here, just
+				# before it: a card that the press then opens hides them again, and the spot was called silent (the bed at the bar, 7 of 20).
+				lv.hud.ask_prompt_now()
+				if _words() != "":
+					seen[_words()] = int(seen.get(_words(), 0)) + 1
+					continue
 				silent += 1
 				var s0 := _state()
-				await _key(KEY_E)
-				if _state() != s0:
-					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
+				_press_now()
+				var came := _words()
+				var by_key := _state() != s0       # the key acts in the instant of the press; who calls him over, or a card of the first line, comes later and by itself
+				await _settle(2)
+				if _state() != s0 and not by_key:
+					later += 1
+					print("INFO it came after the press, not by it: %.1f m from %s: %s -> %s, '%s'" % [r, place[0], s0, _state(), came])
+				if _state() != s0 and (came != "" or not by_key):
+					# Somebody walked up in this very instant and his words came with the press: that is told. But a spot
+					# where the screen is empty again and again and the key does something is a fault: he stands there anew.
 					await _clear()
-	return {"silent": silent, "bad": bad, "seen": seen}
+					await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
+					await _settle(18)
+					if _words() != "" or lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+						seen[came] = int(seen.get(came, 0)) + 1
+						continue
+					s0 = _state()
+					_press_now()
+					await _settle(2)
+				if _state() != s0:
+					var card: Control = lv.hud_orchestrator.interaction_card
+					bad.append("%.1f m from %s, he at %s looks %s: %s -> %s; the card %s, after the press '%s', the key is for %s" % [r, place[0], lv.player_actor.global_position.snappedf(0.01),
+						lv.interact_forward().snappedf(0.01), s0, _state(), (card.get(&"_spec") as Dictionary).get("title", "") if card != null and bool(card.call(&"is_open")) else "none", came, lv.key_use()])
+					await _clear()
+	return {"silent": silent, "bad": bad, "seen": seen, "shut": shut, "later": later}
 
 
 ## Round every place the words of the pieces against the words of the whole: {n, worded, differ, frames}.
@@ -333,11 +456,16 @@ func _run() -> void:
 	var old: Array = [["the Flagon", door], ["the bar", bar], ["the forge", forge], ["the stair", stair], ["the green", green]]
 	var sw := await _sweep(old, [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0])
 	_ok("KT5", int(sw.silent) > 30 and (sw.bad as Array).is_empty(), "the old uses: where the HUD is empty E changes nothing (%d such spots)" % int(sw.silent), "%d bad: %s" % [(sw.bad as Array).size(), "; ".join((sw.bad as Array).slice(0, 5))])
+	for a: String in OS.get_cmdline_user_args():             # bar=20: that many more rounds about the bar, for a spot that is red once in many
+		for k in int(a.trim_prefix("bar=")) if a.begins_with("bar=") else 0:
+			var more := await _sweep([["the bar", bar]], [2.5 + 0.1 * k, 3.5, 4.5 - 0.1 * k], 12)
+			print("INFO bar round %d: %d silent, bad %s" % [k, int(more.silent), more.bad])
 	var own := _own_key_places()
 	var sw2 := await _sweep(own, [1.0, 2.0, 3.0, 4.5, 6.0])
 	_ok("KT5b", own.size() >= 6 and int(sw2.silent) > 30 and (sw2.bad as Array).is_empty(), "%d places that hear the key themselves: the same (%d such spots)" % [own.size(), int(sw2.silent)],
 		"%d bad: %s | words met: %s" % [(sw2.bad as Array).size(), "; ".join((sw2.bad as Array).slice(0, 5)), str(sw2.seen)])
 
+	await _steps_in_between()
 	var asked := false
 	var worked := false
 	for k in 12:
@@ -413,7 +541,7 @@ func _run() -> void:
 	lv.planted_old_reach = true
 	var sw10 := await _sweep(old, [4.5, 5.5])
 	lv.planted_old_reach = false
-	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw10.bad as Array).size(), int(sw10.silent)])
+	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d, behind a page %d, words met %s" % [(sw10.bad as Array).size(), int(sw10.silent), int(sw10.shut), sw10.seen])
 	await _end()
 
 

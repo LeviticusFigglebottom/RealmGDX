@@ -28,6 +28,7 @@ const POSE_FULL_M := 20.0
 const POSE_THIRD_M := 30.0
 ## Measuring tools switch the distance stagger off to compare (route_perf exp=2). Always true in play.
 static var pose_stagger := true
+static var planted_looks_aside := false      # planted fault: who is spoken to looks aside for his habit
 const HEAD_YAW_MAX := deg_to_rad(70.0)
 const HEAD_SLEW := 4.0
 const WALK_SPEED := {"child": 1.25, "youth": 1.52, "adult": 1.44, "elder": 1.18}
@@ -1338,9 +1339,10 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 		a.look_hold = 0.0
 	a.head_yaw = _turn(a.head_yaw, want, HEAD_SLEW * dt)
 	a.head_yaw = clampf(a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX)
-	if absf(a.head_yaw) > 0.001:
+	var talks := not is_nan(a.talk_look) and not planted_looks_aside and not a.rig.in_gesture()      # (a habit that looks down the street waits: he is being spoken to; what his line says he does he does)
+	if absf(a.head_yaw) > 0.001 or talks:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
-		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+		pose[&"head"] = Vector3(h.x, clampf((0.0 if talks else h.y) + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 
 
 ## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.

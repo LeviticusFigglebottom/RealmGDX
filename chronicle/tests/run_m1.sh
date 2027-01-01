@@ -109,6 +109,12 @@ bash tests/claim.sh > $OUT/m1_claim.txt; crrc=$?
 cat $OUT/m1_claim.txt
 (( crrc == 0 )) || fail "claim"
 
+echo "== (4h3) the common man at his ruler's court (tests/bear.sh): a tribute asked, his answer carried four ways, the war that names the bearer, planted"
+bash tests/bear.sh > $OUT/m1_bear.txt; berc=$?
+cat $OUT/m1_bear.txt
+(( berc == 0 )) || fail "bear"
+BEAR_PLANT=1 ./build/linux/bear_test > /dev/null && fail "bear: the planted fault was not caught"
+
 echo "== (4i) roads up for a small realm (tests/rise.sh): politics.model=living leagues, momentum, claims and unions, able rulers, hired swords, why() chains"
 bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
 cat $OUT/m1_rise.txt

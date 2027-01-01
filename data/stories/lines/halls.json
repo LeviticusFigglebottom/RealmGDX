@@ -8,6 +8,7 @@
     "priority": 5,
     "first_hour": true,
     "notice": {
+      "matter": "{guild_a} and {guild_b} have fallen out over {matter}, and half the town won't eat with the other half.",
       "title": "{guild_a} and {guild_b}: a stranger's word wanted",
       "text": "The council is to hear the quarrel over {matter}. Anyone with no cousin in either hall may speak. Ask {teller}, by the fountain.",
       "objective": "Hear what {teller} has to say, by the fountain."

@@ -20,6 +20,7 @@ var wildlife: WildlifeHerds = null
 var wild: WildMonsters = null          # the monsters' lairs of the open country (region on)
 var yard: YardAnimals = null
 var voices: CreatureVoices = null      # what the animals say
+var lords: LordVoices = null           # and what a lord's body is heard to do
 ## The outlying settlements' people (region on only; null in Belorgard alone): world/settlement/settlement_crowd.gd.
 var settlements: SettlementCrowd = null
 ## Their tame animals (region on only): world/settlement/settlement_animals.gd, through YardAnimals.
@@ -141,6 +142,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if rs_v is RegionRoadside and bool(opts.get("ai_roadside", true)):
 		roadside_travellers = RoadsideTravellerView.new()
 		add_child(roadside_travellers)
+		roadside_travellers.fright.lv = valley as Node
 		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
 	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
 		poi_people = PoiPeopleView.new()
@@ -174,6 +176,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		add_child(traffic)
 		var t_opts := common.duplicate()
 		t_opts["bandits_cleared"] = bool(opts.get("bandits_cleared", false))
+		traffic.fright.lv = valley as Node
 		traffic.setup(world, clock, gate, t_opts)
 	if bool(opts.get("ai_wildlife", true)):
 		wildlife = WildlifeHerds.new()
@@ -198,6 +201,8 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var ov: Variant = (gs as Object).get(&"config_overrides") if gs is Object and is_instance_valid(gs) else null
 		m_opts["knobs"] = ov if ov is Dictionary else {}
 		m_opts["towns"] = wildlife.towns
+		if m_ses is Object and is_instance_valid(m_ses) and (m_ses as Object).get(&"country_rev") is int:
+			m_opts["country_rev"] = int((m_ses as Object).get(&"country_rev"))      # the journey's own number, never the newest
 		wild = WildMonsters.new()
 		wild.name = "WildMonsters"
 		add_child(wild)
@@ -212,12 +217,20 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
 	voices.fighters = _barrow_fighters
+	lords = LordVoices.new()
+	lords.deed = _lord_deed
+	lords.loop = _lord_loop
+	add_child(lords)
 	if region_fauna != null:
 		voices.country = region_fauna.heard
 	if wild != null:
 		wild.warned.connect(func(species: String, at: Vector3, how: String) -> void:
 			if voices != null:
 				voices.warning(species, at, how))
+		if valley != null:
+			wild.at_home = _somebody_home
+			wild.within = _house_round
+			wild.knocked.connect(_knocked)
 	_sync_duelist()
 	_bind_sound_clock(true)
 
@@ -232,6 +245,22 @@ func _hunts_monsters() -> Object:
 
 func _hunts_packs() -> Object:
 	return combat if combat != null and is_instance_valid(combat) else null
+
+
+func _somebody_home(bid: String) -> bool:
+	return WildArts.somebody_home(valley as Node, bid)
+
+
+func _house_round(p: Vector3) -> String:
+	return WildArts.house_round(valley as Node, p)
+
+
+## One knock at a door: by daylight the people speak of it (ValleyRumours), once for each night and lair.
+func _knocked(lair_id: int, at: Vector3) -> void:
+	var vr := ValleyLife.of(valley as Node).provider("rumours") as ValleyRumours if valley is Node else null
+	if vr != null:
+		var town := ValleyRumours.town_by(valley as Node, at)
+		vr.hear_event(valley as Node, {"kind": "knock", "pos": at, "level": 3, "id": "knock:%d:%d" % [lair_id, _today() if wild.hour >= 12.0 else _today() - 1], "name": town if town != "" else "the houses"})
 
 
 func _today() -> int:
@@ -282,11 +311,30 @@ func _barrow_fighters() -> Array:
 		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
 	if here:
-		var ear := _listener()
-		var b: Variant = world.call(&"bestiary_at", ear["pos"]) if not ear.is_empty() and world.has_method(&"bestiary_at") else world.get(&"dungeon_bestiary")
-		if b is DungeonBestiary and is_instance_valid(b):
-			rows.append_array((b as DungeonBestiary).get_lock_on_candidates())
+		var b := _bestiary_here()
+		if b != null:
+			rows.append_array(b.get_lock_on_candidates())
 	return rows
+
+
+## Those of the dungeon the listener stands in: a site's own, else the barrow's.
+func _bestiary_here() -> DungeonBestiary:
+	if world == null or not is_instance_valid(world):
+		return null
+	var ear := _listener()
+	var b: Variant = world.call(&"bestiary_at", ear["pos"]) if not ear.is_empty() and world.has_method(&"bestiary_at") else world.get(&"dungeon_bestiary")
+	return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
+
+
+func _lord_deed(when: String, at: Vector3) -> void:
+	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
+	if br is WorldAudioBridge and is_instance_valid(br):
+		(br as WorldAudioBridge).deed(when, at, local_slot)
+
+
+func _lord_loop(when: String, under: Node) -> LoopVoice:
+	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
+	return (br as WorldAudioBridge).deed_loop(when, under) if br is WorldAudioBridge and is_instance_valid(br) else null
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
@@ -410,6 +458,9 @@ func teardown() -> void:
 	wildlife = null
 	yard = null
 	voices = null
+	if is_instance_valid(lords):
+		lords.free()
+	lords = null
 	settlement_animals = null
 	settlements = null
 	places = null
@@ -545,6 +596,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		if _season_wait <= 0.0:
 			_season_wait = 5.0
 			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
+			wild.sky = String(_fauna_weather().get("state", "clear"))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)
@@ -557,6 +609,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
+				var lair := _bestiary_here()
+				lords.step(dt, lair.occupants if lair != null else [])
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
 				break
 	tp = _part(parts, "voices", tp)

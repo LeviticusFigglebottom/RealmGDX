@@ -529,8 +529,10 @@ func _hands() -> void:
 
 # ---------- over-garments ----------
 
-## How far down its length a cloak goes wholly with its lower bone: at the hips, so that it can stand off from them there.
-const CLOAK_GOES := 0.62
+## A cloak hangs in three links from the shoulder blades (VoxelRig._cloak_chain): where each begins, of its length from the hinge down,
+## and how long the way is on which the next one takes the cloth over.
+const CLOAK_JOINTS: Array[float] = [0.0, 0.36, 0.68]
+const CLOAK_BLEND := 0.3
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:
 	if not ["cloak", "fur_cloak"].has(s.over):
@@ -550,8 +552,12 @@ func _cloak() -> void:
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
-	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, lerpf(tt - 4.5, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
-	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - 4.5, low, CLOAK_GOES), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	# Right under the hinge it goes with the first link; at each joint the next one takes it over, stronger than what was before it.
+	var hi := Vector3(99, tt - 2.9, 99)
+	o.sway(TORSO, &"cloak_low", g, 1, tt - 2.9, lerpf(tt - 2.5, low, 0.18), 1.0, Vector3(-99, -99, -99), hi)
+	for i in [1, 2]:
+		var from := CLOAK_JOINTS[i] - 0.15 * CLOAK_BLEND
+		o.sway(TORSO, [&"", &"cloak_mid", &"cloak_hem"][i], g, 1, lerpf(tt - 2.5, low, from), lerpf(tt - 2.5, low, from + CLOAK_BLEND), pow(16.0, i), Vector3(-99, -99, -99), hi)
 
 
 ## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over

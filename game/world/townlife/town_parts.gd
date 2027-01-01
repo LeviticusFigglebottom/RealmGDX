@@ -16,6 +16,9 @@ extends RefCounted
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
+const TownLocks := preload("res://world/townlife/parts/town_locks.gd")
+
+
 static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "about", TownAbout.new())  # cloud CT: ask a keeper about the town (parts/town_about.gd)
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
@@ -31,6 +34,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", TownFronts.PART, TownFronts.new())  # cloud CT: signs and counters before the doors of a country town (parts/town_fronts.gd)
 	(tl as Object).call(&"add_handler", "hamlet", TownHamlet.new())  # cloud MQ: prices after a hamlet's matter (parts/town_hamlet.gd)
 	(tl as Object).call(&"add_handler", "horses", TownHorses.new())  # lane N: the horse market on a town's market day (parts/town_horses.gd)      # theme-lint: ok (part id)
+	(tl as Object).call(&"add_handler", TownLocks.PART, TownLocks.new())  # cloud X: back doors and boxes, by pick, key or a blow (parts/town_locks.gd)
 	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
 	(tl as Object).call(&"add_handler", "duty", TownDuty.new())  # cloud PR: the day's work of one who serves a household (parts/town_duty.gd)
 	(tl as Object).call(&"add_handler", "kin", TownKin.new())  # cloud PR: somebody of the past the player chose, on the first evening (parts/town_kin.gd)
@@ -41,6 +45,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)
 	(tl as Object).call(&"add_handler", "school", TownSchoolPart.new())  # cloud SK: who keeps a house and teaches (parts/town_school.gd)
 	(tl as Object).call(&"add_handler", "road", TownRoad.new())  # cloud W: the days the long carts stand in one place of the country (parts/town_road.gd)
+	(tl as Object).call(&"add_handler", TownStand.PART, TownStand.new())  # cloud W: a day behind his own stall on the square (parts/town_stand.gd)
 	(tl as Object).call(&"add_handler", TownSavedFor.PART, TownSavedFor.new())  # cloud W: a thing of the place worth saving for (parts/town_saved_for.gd)
 	(tl as Object).call(&"add_handler", "service", TownDuties.new())  # cloud W: forge, kitchen and still at the town's own houses, by role (parts/town_duties.gd)
 	(tl as Object).call(&"add_handler", TownTables.PART, TownTables.new())  # cloud CT: mugs and food before who sits at an inn's table (parts/town_tables.gd)

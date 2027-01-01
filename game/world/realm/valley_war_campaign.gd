@@ -37,6 +37,7 @@ const MARCH_CAP_H := 48            # the march ends at a siege's lines after two
 const WARN_KM := 2.6               # two hours of two hosts closing at 600 m an hour each
 const EVENTS_BACK := 4000           # how far back the Chronicle's record is read for a peace or a march just made
 const DIR_DICTATED := 13           # core_tokens.h DIR_TERMS_DICTATED
+const DIR_SENT_HOME := 20          # core_tokens.h DIR_SEND_HOME: an envoy sent home without what he asked
 const AC_WAR_ANSWERED := 3         # core_tokens.h AC_WAR_ANSWERED
 ## The Chronicle's events that take a crown (theme-neutral kind names).
 const REIGN_ENDS: Array[String] = ["RealmFell", "Succession", "Inheritance", "Annexed", "RevoltRecognised", "SettlementCaptured"]
@@ -60,6 +61,7 @@ var _march_wait := 0               # frames between two marching hours (ValleyBa
 
 
 static var _words: Dictionary = {}
+static var planted_no_tribute := false      # op_lint: static ok, a test's planted fault
 
 
 ## A word of the war that belongs to the theme (data/themes/<active>/realm/war_words.json): its money, its crown.
@@ -441,6 +443,8 @@ static func why_war(row: Dictionary) -> String:
 	var kind := String(DirectiveDesk._event_kind_name(int(row.get("why_kind", 0)))) if row.has("why_kind") else ""
 	var key := {"SettlementCaptured": "town", "Sacked": "sack", "Revolt": "rising", "Inheritance": "claim", "AllianceCall": "league", "Battle": "battle", "Peace": "old_war", "SiegeLaid": "siege",
 		"Famine": "hunger", "Succession": "new_crown"}.get(kind, "none") as String     # theme-lint: ok (a key of war_words)
+	if kind == "PolicyEnacted" and int(row.get("why_subkind", 0)) == DIR_SENT_HOME:      # theme-lint: ok (an event kind)
+		key = "none" if planted_no_tribute else ("tribute_mine" if bool(row.get("why_mine", false)) else "tribute")      # (he carried that answer: EnvoyBearer)
 	if bool(row.get("why_ours", false)) and key in ["town", "sack", "battle", "siege"]:
 		key = "more"                                  # their own victory once: they come for the rest
 	var line := words("why." + key)
@@ -516,6 +520,7 @@ func read_world(realm_id := 0) -> Dictionary:
 	var setl := {}
 	for st: Dictionary in ch.call(&"get_settlements"):
 		setl[int(st.id)] = st
+	RealmWatch.name_towns(s, setl)
 	var here: Dictionary = setl.get(sid, {})
 	var vr := realm_id if realm_id != 0 else int(here.get("owner", 0))
 	var realms := {}
@@ -651,7 +656,8 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	if not ours.is_empty() and not theirs.is_empty():
 		var d_km := _dist_m(ours, theirs) / 1000.0
 		var wk := "warn|%d|%d" % [int(ours.id), int(theirs.id)]
-		if d_km <= WARN_KM and not _told(slot, wk) and not (_vb() != null and _vb().is_active()):
+		# Two neighbours' capitals can lie nearer than that: until the hour of the march both hosts stand at home, and he is told that hour.
+		if d_km <= WARN_KM and _now() >= marches and not _told(slot, wk) and not (_vb() != null and _vb().is_active()):
 			_mark(slot, wk)
 			_tell(slot, "warning", "Scouts ride in: the host of %s is %.1f km from ours. The two will meet within two hours%s." % [
 				vars.enemy, d_km, " - you stand in the line" if not (st["march"] as Dictionary).is_empty() else ""])

@@ -11,6 +11,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   LS3  an honest keeper refuses and goes to the watch: the bribe is on the sheet, and next hour the theft too
 ##   LS4  asked again when for sale, she takes it: the charge stands, and the assize card has one witness fewer and
 ##        says somebody will not speak; the trial counts as the card did; PLANTED: a deaf court counts her
+##   LS4h before he pleads he hears the witnesses by the card's row; each says their piece and is answered once
 ##   LS5  a frightened keeper says nothing while the fear lasts; when it has worn off, the theft is charged
 ##   LS6  zero script errors, zero orphan nodes
 ##   godot --headless --path game --script res://tests/life/test_life_silence.gd
@@ -27,7 +28,7 @@ func _talk() -> ValleyTalk:
 func _panel_label(id: String) -> String:
 	for b: Button in (_talk().panel.choice_buttons() if _talk().is_open() else []):
 		if String(b.get_meta(&"choice_id", "")) == id:
-			return b.tooltip_text
+			return "%s %s" % [b.text, b.tooltip_text]      # (the words and the odds stand on the row itself, TalkMenu)
 	return ""
 
 
@@ -56,6 +57,15 @@ func _answer(id: String, yes: bool) -> void:
 		dl.store.knobs.erase("dialogue.persuasion_difficulty")
 	else:
 		dl.store.knobs["dialogue.persuasion_difficulty"] = was
+
+
+func _card_text() -> String:
+	var out: Array = []
+	for n: Node in v.hud_orchestrator.interaction_card.find_children("*", "Label", true, false):
+		out.append((n as Label).text)
+	for n2: Node in v.hud_orchestrator.interaction_card.find_children("*", "RichTextLabel", true, false):
+		out.append((n2 as RichTextLabel).text)
+	return " | ".join(PackedStringArray(out))
 
 
 func _said() -> String:
@@ -206,6 +216,9 @@ func _live() -> void:
 		"an honest keeper refuses and goes to the watch: a second charge; the hour brings the theft; one record", "%s | %s then %s, bounty %d -> %d" % [said3, str(told), _charges(), b3, law().bounty(slot)])
 
 	# ---- LS4: for sale after all; the assize without her ----
+	# Whoever has said no is not asked a second time that day (TalkMenu). STAGED: the day is struck out of the menu's book, for in a real
+	# one the town would have talked, and the bench hears eight at most, with her or without.
+	(TalkMenu.register(v.session)._of(slot)["asked"] as Dictionary).clear()
 	_temper(kb, {HONEST: -100, GREEDY: 100})
 	var theft_ev := int(b.rec.event)
 	var talked4 := await _word_with(kb)
@@ -224,6 +237,21 @@ func _live() -> void:
 	ValleyLaw.planted_court_deaf = true
 	var deaf := law().court_witnesses(slot).size()
 	ValleyLaw.planted_court_deaf = false
+	# He hears them first, by the card's own rows: each is answered once, and then the bench has no more to call.
+	var spoke: Array = []
+	var w0 := wit.duplicate(true)
+	await _press_card("hear")
+	for _i in 3:
+		await _frames(2)
+		if not "sway" in LJ.card_ids(v):
+			break
+		spoke.append(_card_text())
+		await _press_card("sway")
+	await _frames(2)
+	var heard := law().hearing(slot).size()
+	var moved := law().court_witnesses(slot).filter(func(w: Dictionary) -> bool: return float(w.credibility) != 1.0).size()
+	_gate("LS4h", spoke.size() == mini(2, w0.size()) and heard == spoke.size() and moved == heard and not "hear" in LJ.card_ids(v) and "plead_not_guilty" in LJ.card_ids(v)
+		and spoke.all(func(t: String) -> bool: return t.length() > 40 and not "{" in t), "the witnesses speak at the bench and each is answered once", "%s | %s" % [str(spoke), str(law().hearing(slot))])
 	await _press_card("plead_not_guilty")
 	await _frames(4)
 	var line := ValleyLawLife.of(v).last_line

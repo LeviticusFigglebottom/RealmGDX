@@ -65,6 +65,7 @@ SHEETS = [
     ("wagon", "Four-wheel wagon with canvas tilt (wagon_body + 2 x cart_wheel + 2 x wagon_wheel_front)", [("wagon, wheels on", "wagon"), "wagon_wheel_front"]),
     ("furniture", "Bench, trestle table, stool", ["bench", "table", "stool"]),
     ("goods", "Market crate, basket of goods, barrel", ["crate", "basket_goods", "barrel", "bedroll"]),
+    ("goods_stall", "What lies on a stall of his own (TownStand)", ["grain_sack", "cloth_bolts", "iron_bars", "tool_box", "finery_box", "goods_cover"]),
     ("tools", "Held tools (origin = the fist, +z out of the fist)", ["hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe"]),
     ("tools_other", "Other held props the game asks for", ["tankard", "poker", "sack", "waster", "spear", "ledger", "pail", "staff"]),
     ("tools_small", "What people take out while the panel says so (SaidGestures)", ["knife_small", "carving", "flask", "cards", "candle", "morsel"]),

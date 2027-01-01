@@ -99,6 +99,7 @@ var _split: HBoxContainer
 var _left: VBoxContainer
 var _side: VBoxContainer                       # beside the whole country: the legend and the keys, so that the sheet is as high as the page
 var _chart_source := Callable()               # (sites) -> what chart_source.gd reads; asked while the page is up
+var way_source := Callable()                  # (a town's id) -> {no_road, way} at this hour, over what set_sites was told; asked at each refresh
 var _chart := {}
 var _chart_t := 0.0
 var _inspector_panel: PanelContainer
@@ -573,6 +574,8 @@ func refresh() -> void:
 			rs["id"] = sid
 			if not rs.has("pos") or not (rs["pos"] is Vector2):
 				rs["pos"] = _deterministic_pos_for_id(sid, idx, _raw_sites.size())
+			if way_source.is_valid() and String(rs.get("kind", "")) == "settlement":
+				rs.merge(way_source.call(sid) as Dictionary, true)
 			if chron_by_id.has(sid):
 				var cs: Dictionary = chron_by_id[sid]
 				if not rs.has("population"):
@@ -1167,7 +1170,9 @@ func _render_inspector() -> void:
 	var turned := rule != null and _inspector_scroll.scroll_vertical > 0 and absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0
 	var room := foot.custom_minimum_size.y if foot != null else 0.0
 	_clear_box(_inspector_box)
-	_write_inspector()
+	if not _write_reading():
+		_write_inspector()
+		_list_readings()
 	foot = Control.new()
 	foot.name = "Foot"
 	foot.custom_minimum_size.y = room if turned else 0.0
@@ -1178,6 +1183,57 @@ func _render_inspector() -> void:
 		var again := _inspector_box.find_child(held_name, true, false) as Button
 		if again != null and not again.disabled:
 			again.grab_focus.call_deferred()
+
+
+## (player_slot) -> what he has read below ground, by place (SiteReadings.places). It stands beside the chart: a list, and each place's texts.
+var places_read := Callable()
+var _reading_of := ""
+
+
+func _list_readings() -> void:
+	var of: Array = places_read.call(player_slot) if places_read.is_valid() else []
+	if of.is_empty():
+		return
+	_inspector_box.add_child(HSeparator.new())
+	_inspector_box.add_child(Page.line(tr_key("screen.map.read_there"), "SectionLabel"))
+	for p: Dictionary in of:
+		var b := Button.new()
+		b.name = "Read_%s" % String(p["site_id"]).validate_node_name()
+		b.text = String(p["title"])
+		b.pressed.connect(open_reading.bind(String(p["site_id"])))
+		_inspector_box.add_child(b)
+		Page.list_row(b, page_theme(), text_scale, false)
+
+
+func open_reading(site_id: String) -> void:
+	_reading_of = site_id
+	for p: Dictionary in _chart.get("places", []):
+		if String(p.get("key", "")) == site_id and site_id != "":
+			select_site(int(p["id"]))
+			break
+	_render_inspector()
+	_inspector_scroll.scroll_vertical = 0
+	var back := _inspector_box.get_node_or_null("BackToMap") as Button
+	if back != null:
+		back.grab_focus()
+
+
+func _write_reading() -> bool:
+	if _reading_of == "" or not places_read.is_valid():
+		return false
+	for p: Dictionary in places_read.call(player_slot):
+		if String(p["site_id"]) == _reading_of:
+			var back := Button.new()
+			back.name = "BackToMap"
+			back.text = tr_key("screen.map.back_from_reading")
+			Page.word_tab(back, page_theme(), text_scale, false)
+			back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			back.pressed.connect(open_reading.bind(""))
+			_inspector_box.add_child(back)
+			JournalScreen.write_place(_inspector_box, p)
+			return true
+	_reading_of = ""
+	return false
 
 
 func _write_inspector() -> void:

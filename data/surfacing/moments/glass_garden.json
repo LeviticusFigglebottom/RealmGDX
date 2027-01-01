@@ -1,0 +1,137 @@
+{
+ "doc": "The glass garden: eight own glasses in a ring (ring_m) out_m before the body, 0 the tallest and deepest, 7 the smallest and highest. The wind plays a line of `song` when he stands in the middle (mid_m), one glass every note_s (slow_s after two failures); he walks past them in the same order, each counts within near_m and not again until he is off_m away. Of the last line the wind knows only what stands there, and `own` notes more are his. Whether his last one is one of the four tall ones (rest) or of the four small ones (open) is the end. idle_s: so long without a note and it is played again when he stands in the middle. evening: when it plays by itself afterwards. glasses: how each is called. who: somebody who sits or stands there; bird 1: a bird on the tallest.",
+ "out_m": [7.0, 9.5, 12.0],
+ "ring_m": 3.7,
+ "mid_m": 1.7,
+ "near_m": 0.85,
+ "off_m": 1.15,
+ "note_s": 0.8,
+ "slow_s": 1.25,
+ "idle_s": 16.0,
+ "own": 3,
+ "evening": [18.5, 21.5],
+ "again_s": 45.0,
+ "bird": 0,
+ "song": ["02431", "524613", "7350"],
+ "notes": [0.5, 0.56, 0.63, 0.75, 0.84, 1.0, 1.12, 1.26],
+ "glasses": [
+  "the tallest one",
+  "the one that has lost its tip",
+  "the one that leans",
+  "the forked one",
+  "the broad one",
+  "the one with a hole in it",
+  "the short one",
+  "the smallest, which comes up to your knee"
+ ],
+ "who": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"},
+ "holds": "",
+ "does": "sit",
+ "cues": {"note": "pl_glass_ping_1", "wrong": "clink_glass", "line": "pl_crystal_chime_1", "last": "pl_crystal_chime_3"},
+ "said": "People say that the glass sings of an evening, always the same beginning, and that whoever has heard it lies awake over how it goes on.",
+ "words": {
+  "listen": "Eight tall glasses in a ring, and the wind is in them",
+  "met_title": "As far as it got",
+  "met_text": "An old woman sits outside the ring on a stool that she has brought with her. \"Stand in the middle,\" she says, \"and keep still, and it'll begin.\" One glass after another gives a gleam and a note, and that is a song. \"And then you walk past them, in the same order. That's all they want. When it's the right one it stays bright behind you. When it's the wrong one they all go dark, and it begins again; it's very patient.\" She was three, she says, when the mountain came. They all got out, in their shirts, and her nurse ran with her under one arm and sang into her ear, so that she should not look round. Behind them the glass came down over the garden, and it has kept what was in the air just then. \"She'd never tell me how it went on. She'd been running too hard, she said. And *I*,\" says the old woman, \"haven't slept a night through in seventy-nine years.\"",
+  "line1": "Five of them stay bright for a moment. \"That's right,\" says the old woman. \"And then comes the bit about the goose.\" It goes on when you stand in the middle.",
+  "line2": "\"And here she stumbled,\" says the old woman. The wind has only four notes more; it has never known any further. After those it wants three that nobody has heard. The tall glasses are deep, and come to rest. The small ones stay open, like a question. With which one it ends is your affair.",
+  "wrong1": "That was not the one. It runs round the ring from glass to glass, and they all go dark. The wind takes a breath, and waits until you stand in the middle again.",
+  "wrong2": "They all go dark. After {a} comes {b}. The wind will play it more slowly now, as one speaks to visitors.",
+  "wrong_first": "They all go dark. It begins with {b}. The wind will play it more slowly now, as one speaks to visitors.",
+  "yours": "That was as far as it got. The next three are nobody's yet.",
+  "evening": "It is evening, and the glasses begin by themselves, one after another. The last three are yours."
+ },
+ "ends": [
+  {
+   "id": "rest",
+   "title": "The last note",
+   "text": "The last one goes on humming in the ground for a long time. You look round. The old woman sits on her stool with her chin on her chest and her mouth a little open, and snores. You lay your coat over her. You cannot very well leave now; so you sit there while it gets dark, and while it gets light, and towards eight she opens one eye. \"That's not how it went,\" she says. \"I'd have known. It was quite different.\" She stretches, and something cracks. She looks at the sun, which is standing where she has never seen it from a stool. \"Don't you *dare* change it,\" she says.",
+   "win": {"item": "glass_goose", "count": 1, "boon": "glass_chime", "boon_days": 6},
+   "after": "Every evening the eight glasses play a lullaby, and it has an end. Somebody has set out a row of stools. Hardly anybody has heard the last note.",
+   "heard": "If you can't sleep, go up to the glass. I went with my husband, who hasn't shut an eye since the business with the roof. I can't tell you how it goes. Nobody can. I've never got past the goose."
+  },
+  {
+   "id": "open",
+   "title": "Like a question",
+   "text": "It goes up, and stays up there. One waits for it to come down, and it does not. The old woman has got to her feet. \"*Yes*,\" she says. \"That's how it was! She wasn't singing it to me at all. She was singing it to her own legs!\" She laughs until she has to hold on to you. It was a song for running. And with that in her ear she has lain down every night for seventy-nine years, and shut her eyes, and wondered. She goes home at a march, singing, with the stool on her shoulder, and in the houses that she passes people sit up in their beds.",
+   "win": {"item": "glass_goose", "count": 1, "boon": "light_feet", "boon_days": 6},
+   "after": "Every evening the eight glasses play a song, and it stops on one leg. Whoever has heard it goes home faster than he came, and gets things done.",
+   "heard": "She's eighty-two, and she's digging over the whole of her garden. At *night*! With a lantern, and singing. I opened the window to say something, and when I shut it again I'd swept the stairs."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "bird": 1,
+   "who": {},
+   "song": ["31542", "042651", "6413"],
+   "said": "People say that there is a bird in the glass garden that has been right for a hundred years, and will tell anybody.",
+   "words": {
+    "met_text": "On the tallest of them sits a small grey bird, and looks at you as if you had come about a complaint. The wind goes through the ring. One glass after another gives a gleam and a note, and that is a song; and at the end of it the bird opens its beak and puts it right. One has heard about this. Its great-grandfather learnt the song from the glass, on a windy day, and learnt it wrong, and handed it on, and by now they sing it so in all the woods from here to the river. The wind begins again. It wants you to stand in the middle until it has done, and then to walk past the glasses in the same order. Where it was the right one it stays bright behind you; where it was the wrong one they all go dark, and it begins from the beginning. The bird has turned its back on you. But it is listening.",
+    "line1": "Five of them stay bright for a moment. \"*Tk*,\" says the bird, like somebody whose bread has been cut by somebody else. It goes on when you stand in the middle.",
+    "line2": "Now comes the place. The wind has four notes more, and then it and the bird go different ways, and have done for a hundred years. The wind goes down to the tall glasses and comes to rest. The bird goes up to the small ones and stops there with its beak open. They leave the last three notes to you. With which glass it ends is your affair.",
+    "yours": "This is the place. The wind has dropped, and the bird has turned round.",
+    "evening": "It is evening, and the glasses begin by themselves, one after another. At the last three the bird looks over at you."
+   },
+   "ends": {
+    "rest": {
+     "title": "As it was made",
+     "text": "You end it deep, as the glass has it. The bird looks at you with one eye, and then, so that there shall be no mistake, with the other. It sings its own ending once more, slowly, for the hard of hearing. Then it flies down to the tallest glass's foot, and lays its head against it, and is quiet for a very long time. Towards evening, when the wind has gone, you hear it in the thorn, quite low: the deep ending, and then a small disgusted *tk*, and the deep ending. By the time you are on the road it has it. And from the next wood another one puts it right.",
+     "win": {"item": "grey_bird_feather", "count": 1, "boon": "true_answer", "boon_days": 6},
+     "after": "Every evening the eight glasses play their song, and on the tallest sits a grey bird and sings it with them as it was made. It is the only one for miles that does, and it has the look of somebody who has been told.",
+     "heard": "The birds are quarrelling this year. I've never known it. One of them begins, and all the others shout it down, and it begins again. My husband says it'll be about a nest. No, I said, that's not about a nest. That's how my uncle sounds about the church roof."
+    },
+    "open": {
+     "title": "As it is sung",
+     "text": "You go up to the small ones, and stop there. It is quite still. The bird has opened its beak, from habit, and finds that there is nothing to put right. It shuts it again. One can see that this has not happened to it before. It walks up and down on its glass, twice. Then the wind comes back and goes through the ring, and at the place it hesitates, as one does before a door that has always been locked; and it ends high. The bird bows to you. You had not known that their necks went that way.",
+     "win": {"item": "grey_bird_feather", "count": 1, "boon": "fey_luck", "boon_days": 6},
+     "after": "Every evening the eight glasses play their song, and end it as the birds do. The wind has got used to it. Only in a gale, when it is not thinking, does it still go down.",
+     "heard": "My girl sings that song of the glasses with the wrong ending, I said to the schoolmaster. No, he says, that *is* the ending, he's been up there with a slate. And I've been putting her right since Candlemas! Now I'll have to go in there and tell her."
+    }
+   }
+  },
+  {
+   "who": {"role": "commoner", "sex": "m", "age_band": "elder", "wealth": "common"},
+   "holds": "staff",
+   "does": "idle_look",
+   "song": ["15243", "360472", "2461"],
+   "said": "People say that an old man goes up to the glass every evening with a long pipe on his shoulder, and waits until somebody tells him that he may.",
+   "words": {
+    "met_text": "An old man stands outside the ring with a glassblower's pipe, and at the end of the pipe is a lump as grey as a potato. \"I was the boy,\" he says. \"The master never spoke. He whistled, and one knew. Turn it. Raise it. And the last thing that he whistled, that night, was a new one, and halfway through it the mountain was in the yard.\" They all got out. The master went on a ship, and never wrote. But glass keeps things. \"Stand in the middle, and the wind'll whistle it for you, one glass after another. Then you walk past them in the same order. If it's the right one it stays bright behind you. If it's the wrong one they all go dark, and it begins again. I can't do it. They go dark if I so much as *look* at them. I was the boy.\"",
+    "line1": "\"'Turn it,'\" says the old man, and turns the pipe. He has not noticed that he is doing it. It goes on when you stand in the middle.",
+    "line2": "\"'Raise it.'\" He raises it. \"And *now*.\" The wind has four notes more, and then the mountain came. Three are missing. \"When he went down to the deep ones, the tall ones there, that was 'Leave it in',\" says the old man. \"When he went up to the small ones, that was 'Out with it'. It was always the one or the other.\" With which glass it ends is your affair.",
+    "yours": "Here it breaks off. The old man has shut his eyes, and holds the pipe as one holds a child at a christening.",
+    "evening": "It is evening, and the glasses begin by themselves, one after another: turn it, raise it. The last three are yours."
+   },
+   "ends": {
+    "rest": {
+     "title": "One breath longer",
+     "text": "Leave it in. The old man nods slowly, and holds the pipe out into the place where there has been no fire for sixty years, and counts one breath. It is a long one. And in the grey lump something comes up, red, and then yellow: it is the fire of that night. It has been in there the whole time. He had always taken it for cold. When he draws it out there is a glass on the end of the pipe, so thin that one sees it only because the evening is standing in it. \"He'd have whistled for *that*,\" says the old man. More he cannot say just now, he has to hold it quite still. With his free hand he feels in his waistcoat for something to give you.",
+     "win": {"item": "first_stopper", "count": 1, "boon": "patience", "boon_days": 6},
+     "after": "Every evening the eight glasses play a signal, and it ends deep. In the middle of the ring stands a wine glass on a stone. Nobody has ever drunk out of it. When the last note comes, it answers.",
+     "heard": "He's *selling* now, the old one with the pipe! All those years he told us that he wasn't allowed. I've got one here, look. No, not so hard. My sister looked at hers too hard."
+    },
+    "open": {
+     "title": "Out with it",
+     "text": "Out with it! He is sixty years older than his hands, and they have done it before he knows. He swings the pipe round and knocks, and the grey thing falls into the sand and breaks like an egg. In it lies a glass stopper, a little crooked, with a bubble in it. \"But that's *mine*,\" says the old man. \"The first that I was allowed. He'd put his own over it, so that nothing should happen to it.\" He holds it up to the light, and then he gives it to you; he knows now what it looks like. He leans the pipe against the tallest glass, and goes home without it, swinging his arms, like somebody who has been let out of school.",
+     "win": {"item": "first_stopper", "count": 1, "boon": "light_feet", "boon_days": 6},
+     "after": "Every evening the eight glasses play a signal, and it ends high. A long pipe leans against the tallest of them, and a bee has moved in.",
+     "heard": "I didn't know him, without the pipe. He's so much shorter! He stops by my boy, who's learning with the cooper, and says to him, \"The first one's allowed to be crooked.\" That's all he said. My boy has talked of nothing else."
+    }
+   }
+  }
+ ],
+ "items": {
+  "glass_goose": {
+   "name": "a small glass goose",
+   "desc": "It lay in the ash beside the smallest of them. It is from the second line, the old woman says. One would have to know the song.",
+   "value": 11
+  },
+  "grey_bird_feather": {"name": "a small grey feather", "desc": "It belonged to somebody who was right.", "value": 6},
+  "first_stopper": {
+   "name": "a crooked glass stopper",
+   "desc": "There is a bubble in it, and in the bubble a breath that somebody held when he was eleven.",
+   "value": 14
+  }
+ }
+}

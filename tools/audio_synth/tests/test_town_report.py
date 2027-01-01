@@ -38,3 +38,17 @@ def test_each_planted_fault_is_caught():
 def test_no_body_is_told_as_a_share():
     s = t.sums([look(0, [NEAR, src("voice")]), look(0.25, [])])
     assert s["% of the made-up voices without a body"] == 50.0 and s["% of the time a made-up voice sounds"] == 50.0
+
+
+def test_what_covers_what():
+    step = src("step", m=4.0, me=4.0)
+    clear = t.covers([look(0, [step, src("bed") | {"db": -60.0}])])
+    drowned = t.covers([look(0, [step | {"db": -60.0}, src("bed") | {"c": "pl_rain_heavy", "db": -20.0}])])
+    assert clear["step"] == (0.0, "")
+    assert drowned["step"] == (100.0, "pl_rain_heavy"), "and it is told by what"
+    assert t.covers([look(0, [step])]) == {}, "alone nothing covers it"
+
+
+def test_a_beast_without_a_body_is_counted():
+    b = {"c": "wolf_growl_1", "k": "beast", "db": -40.0, "m": 5.0, "me": 5.0}
+    assert t.sums([look(0, [b | {"body": False}, b | {"body": True}])])["% of the beasts' voices and steps within 15 m without a body"] == 50.0

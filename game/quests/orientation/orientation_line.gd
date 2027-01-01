@@ -560,8 +560,21 @@ func let_go(slot: int) -> bool:
 ## (ValleyErrands.asks). Why: in playtest 3 four people wanted something of a newcomer before he had a bed (Marta's coppers, her
 ## slate, "What You Left Behind" at her very door, a lead by the board), and he could follow none of it. One worry at a time:
 ## theirs come when Wilkin's matter is ended, refused or let go. What he goes and asks for himself is never held.
+## And for the evening he brought Wilkin home it is his still: a minute after her thanks another asked for him at the door.
 func holds_others(slot: int) -> bool:
-	return is_active(slot) and not planted_all_at_once
+	var since := home_for(slot)
+	return (is_active(slot) or since >= 0 and since < JUST_HOME_MIN) and not planted_all_at_once
+
+
+const JUST_HOME_MIN := 180              # so long nobody else wants anything of him
+const HOME_DAY_MIN := 1440              # and so long, when somebody does, it is one of them (OneVoice.held)
+
+## Game minutes since he brought Wilkin home, -1 when he has not.
+func home_for(slot: int) -> int:
+	var st: Dictionary = _slots.get(slot, {})
+	if String(st.get("status", "")) != ST_COMPLETE or int(st.get("finished_tick", -1)) < 0 or not ("home" in (st.get("rewarded", []) as Array)):
+		return -1
+	return maxi(-1, _tick() - int(st["finished_tick"]))
 
 
 static var planted_all_at_once := false      # tests: everybody at once, as it was
@@ -603,8 +616,9 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		return false
 	var st: Dictionary = _slots[slot]
 	f[name] = value
-	if name == "yes":
-		f.erase("no")                                    # he thought better of it
+	var after_no := name in ["tally", "met"] and int(f.get("no", 0)) == 1      # the line is his again, and a card says so; he may
+	if name == "yes" or after_no:                                              # let it go in the journal, and that stands (no = 2)
+		f.erase("no")                                    # he thought better of it, in words or by looking into the wagon
 	if name == "no":
 		f.erase("yes")
 	if name == "crag":
@@ -617,7 +631,7 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		_close_bed(slot)
 	if status(slot) == ST_WAITING and WilkinLine.taken_up(f):
 		st["status"] = ST_ACTIVE
-	var para := WilkinLine.paragraph(f, name)
+	var para := name + "_after_no" if after_no else WilkinLine.paragraph(f, name)
 	if para != "":
 		_tell(slot, para)
 	if name == "no":
@@ -650,6 +664,19 @@ func howe_site() -> String:
 	return String(k.call(&"site_of", session)) if k != null and session != null else ""
 
 
+## Where it lies, INF where there is none.
+func howe_pos() -> Vector3:
+	var site := howe_site()
+	var plan: Dictionary = ((session.get(&"site_dungeon_roster") as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site, {}) if site != "" else {}
+	return Vector3((plan["pos"] as Vector2).x, 0.0, (plan["pos"] as Vector2).y) if plan.get("pos") is Vector2 else Vector3.INF
+
+
+## The sequel's aim, with the way: the old man's light went out in a place he has never been.
+func howe_aim() -> String:
+	var dir := HorseStock.dir_word(place_pos("yard"), howe_pos()) if howe_pos().is_finite() else ""
+	return say("aim.howe_at").replace("{dir}", dir) if dir != "" else say("aim.howe")
+
+
 ## Has the man who bought the oil owned to it?
 func buyer_known() -> bool:
 	var k := _keeper()
@@ -667,9 +694,8 @@ func _open_howe(slot: int) -> void:
 	if site == "" or _log() == null or not _log().get_entry(slot, QUEST_PREFIX + WilkinLine.ENTRY_HOWE).is_empty():
 		return
 	_accept(slot, WilkinLine.ENTRY_HOWE, say("para.howe"))
-	var plan: Dictionary = ((session.get(&"site_dungeon_roster") as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site, {})
-	if plan.get("pos") is Vector2:
-		_mark("howe", Vector3((plan["pos"] as Vector2).x, 0.0, (plan["pos"] as Vector2).y), slot)
+	if howe_pos().is_finite():
+		_mark("howe", howe_pos(), slot)
 	told_him.emit(slot, "howe")
 
 
@@ -851,7 +877,7 @@ func quest_dict(slot: int, entry: String, text: String) -> Dictionary:
 		"settlement_id": sett, "settlement_name": String(s.call(&"settlement_name", sett)) if s != null and s.has_method(&"settlement_name") else "Belorgard",
 		"giver_name": "" if entry == WilkinLine.ENTRY_BED or is_gone(MARTA) else String(data().get("giver_default", "")),
 		"template_id": String(data().get("line_id", "")),
-		"surfaces": {"title": say(entry + ".title"), "objective": say("aim.howe") if entry == WilkinLine.ENTRY_HOWE else aim(slot, _minute()), "journal_full": text},
+		"surfaces": {"title": say(entry + ".title"), "objective": howe_aim() if entry == WilkinLine.ENTRY_HOWE else aim(slot, _minute()), "journal_full": text},
 		"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"},
 	}
 
@@ -896,9 +922,9 @@ func _tell(slot: int, para: String) -> void:
 			_accept(slot, WilkinLine.ENTRY, say("para." + para))
 		else:
 			(ql.accepted_entry(slot, qid)["notes"] as Array).append(say("para." + para))
-			if not (para in ["no", "let_go"]) and ql.get_pinned_quest_id(slot) == "":
+			if not (para in ["no", "let_go", "gorm_no"]) and ql.get_pinned_quest_id(slot) == "":
 				ql.pin_quest(slot, qid)
-		ql.set_objective(slot, qid, say("aim.none") if para in ["no", "let_go"] else aim(slot, _minute()))
+		ql.set_objective(slot, qid, say("aim.none") if fact(slot, "no") > 0 else aim(slot, _minute()))
 	told_him.emit(slot, para)
 
 

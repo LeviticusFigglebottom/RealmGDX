@@ -11,6 +11,7 @@ extends SceneTree
 ##   FE7  F9: the charge stands; in again: the dead man's seat is empty
 ##   godot --headless --path game --script res://tests/playtest3/test_first_evening_keys.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/gauges/fun_qa_lib.gd")
 var victim := &"tobble"             # or, when he has gone out, the next of the guests who sits here (_killing)
 
@@ -182,6 +183,14 @@ func _enter() -> bool:
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	p.v = v
 	var how: String = await p.go(door, 0.9, false)
+	for _try in 6:                       # the watch may stop him on the way for the price on his head: he will not go quietly, and runs on
+		if not how.begins_with("keys(interrupted"):
+			break
+		print("INFO stopped on his way: %s, card %s" % [how, str(p.card_text()).left(200)])
+		if not LJ.press_card(v, "arrest:resist"):
+			p.close_all()
+		await _frames(10)
+		how = await p.go(door, 0.9, true)
 	print("INFO to the door: %s; the prompt: %s" % [how, p.hud_prompt()])
 	for _try in 4:
 		await _key(KEY_E)
@@ -247,6 +256,7 @@ func _talk(key: StringName) -> Dictionary:
 		var at: Vector3 = (inn.get(&"_shot") as Dictionary).get("at", Vector3.INF)
 		if last != Vector3.INF and at.distance_to(last) > 0.05:
 			out.shots += 1
+			print("INFO the lens went from %s to %s; speaking: %s at %s, he at %s; asked %s" % [last, at, panel.get(&"npc"), _npc(key).global_position, (inn.get(&"pc") as PlayerController).actor.global_position, asked.keys()])
 		last = at
 		out.rows.append(String(panel.call(&"speech_text")).right(160))
 		var menu: Array = panel.get(&"_menu")
@@ -1037,6 +1047,8 @@ func _killing() -> void:
 	law = ValleyLaw.of(v.session)
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
+	law.answer_all(0)          # (he is wanted out here, and whether the watch stops him before the door hangs on how fast the box is: this row is about the room)
+	p.close_all()
 	var again := await _enter()
 	var there: Node3D = _npc(victim) if again else null
 	var lies := there != null and bool(there.get(&"dead")) and bool(there.call(&"is_down"))       # the same evening: his body may still lie there

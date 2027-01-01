@@ -551,7 +551,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_carcass.clear()
 	if not _in_bowshot(lv, a.global_position):
 		_warned = false
-	elif not _warned:
+	elif not _warned and not WildBestiary.at_hand(lv, a.global_position):      # (the post is read when nothing hunts near him)
 		_warn(lv, slot)
 	_draw(lv, slot, a)
 

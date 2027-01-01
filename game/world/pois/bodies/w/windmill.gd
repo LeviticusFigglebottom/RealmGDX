@@ -120,10 +120,20 @@ static func _house(c: PoiCanvas, spec: Dictionary, p: Dictionary, w: int, l: int
 	c.fill("timber", c.cx - w, fy - 4, c.cz - l + 4, c.cx - w + 2, fy - 2, c.cz + l - 4)
 	c.fill("timber", c.cx + w - 2, fy - 4, c.cz - l + 4, c.cx + w, fy - 2, c.cz + l - 4)
 	c.fill("timber", c.cx - w, fy - 4, c.cz - 2, c.cx + w, fy - 2, c.cz + 2)                # the crown tree
-	# Weather boards, each course its own shade, a board gone here and there as it ages.
+	# Weather boards, each course its own shade. Where a miller lives a board that went is mended with a newer one: flour wants a dry
+	# house. Where nobody does they are gone, more of them as the years pass.
 	var y := fy + 1
+	var kept := D.alive(c) and int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED
 	while y <= eave:
 		var gone := (0.04 + old * 0.1) if not down else 0.6
+		if kept:
+			for s0: int in [-1, 1]:
+				for k0 in range(-l, l, 6):
+					c.fill("plank" if c.h(y, k0, s0) >= gone * 0.6 else "deadwood", c.cx + s0 * w, y, c.cz + k0, c.cx + s0 * w, y + 1, c.cz + mini(k0 + 5, l))
+				for i0 in range(-w, w, 6):
+					c.fill("plank" if c.h(y, i0, s0 * 3) >= gone * 0.6 else "deadwood", c.cx + i0, y, c.cz + s0 * l, c.cx + mini(i0 + 5, w), y + 1, c.cz + s0 * l)
+			y += 2
+			continue
 		for s: int in [-1, 1]:
 			for k in range(-l, l, 6):
 				if c.h(y, k, s) >= gone:

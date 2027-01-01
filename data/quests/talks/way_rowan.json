@@ -1,0 +1,88 @@
+{
+ "id": "way_rowan",
+ "doc": "Cloud SK: the licence to cast: from whom, why, and what happens without it (ValleyWays).",
+ "who": "rowan_ash",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "For casting? Yes. Sit down.",
+    "Tanner's Row burnt eleven years ago. One man was showing his children a trick. So now there's a roll, and whoever casts anything that burns, freezes or strikes has their name in it."
+   ],
+   "again": [
+    "The roll is still open."
+   ],
+   "rows": [
+    {
+     "id": "cost",
+     "say": "What does it cost?",
+     "answer": [
+      "{price}. It holds for {days} days."
+     ]
+    },
+    {
+     "id": "without",
+     "say": "And if I don't?",
+     "answer": [
+      "The first time, whoever sees you will tell you to stop. The second time they call the watch, and it's {fine}.",
+      "Nobody minds in Ser Aldric's yard, or outside the town. Nor if somebody is trying to kill you."
+     ]
+    },
+    {
+     "id": "all",
+     "say": "Does that cover everything?",
+     "when": [
+      "banned != "
+     ],
+     "answer": [
+      "Not {banned}. There's no paper for that."
+     ]
+    },
+    {
+     "id": "buy",
+     "say": "Put my name in it. ({price})",
+     "when": [
+      "can_pay",
+      "!wanted"
+     ],
+     "do": "licence",
+     "answer": [
+      "{name}. There. Do try to be dull."
+     ],
+     "ends": true
+    },
+    {
+     "id": "poor",
+     "say": "I haven't that much.",
+     "when": [
+      "!can_pay"
+     ],
+     "answer": [
+      "Then don't cast in the street until you have."
+     ],
+     "ends": true,
+     "once": false
+    },
+    {
+     "id": "wanted",
+     "say": "Put my name in it.",
+     "when": [
+      "wanted",
+      "can_pay"
+     ],
+     "answer": [
+      "Not while the watch is asking after you. Settle that first."
+     ],
+     "ends": true,
+     "once": false
+    },
+    {
+     "id": "later",
+     "say": "I'll think about it.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

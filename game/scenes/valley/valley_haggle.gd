@@ -77,11 +77,13 @@ static func sell_bp(bp: int) -> int:
 	return BP * BP / maxi(1, bp)
 
 
-## The sum a share `bp` stands for at `market_id`: of his price when buying; when selling, the same share the other way round.
+## The sum a share `bp` stands for at `market_id`: of his price when buying; when selling, the same share the other way round. What a
+## keeper may agree to (floor_min_bp and over) is the sum that is then paid; an offer under that is only what the player says.
 static func sum_of(sf: ValleySurfaces, slot: int, good: StringName, bp: int, buying: bool, market_id: StringName = &"") -> int:
+	var real := bp < BP and bp >= int(cfg().get("floor_min_bp", 9000))
 	if buying:
-		return ValleySurfaces.struck_cp(sf.buy_price_for(slot, good, market_id), bp)
-	return ValleySurfaces.struck_cp(sf.sell_price_for(slot, good, market_id), sell_bp(bp))
+		return sf.settled_buy(slot, good, market_id, bp) if real else ValleySurfaces.struck_cp(sf.buy_price_for(slot, good, market_id), bp)
+	return sf.settled_sell(slot, good, market_id, sell_bp(bp)) if real else ValleySurfaces.struck_cp(sf.sell_price_for(slot, good, market_id), sell_bp(bp))
 
 
 ## What the talk is about: the dearest ware of his `line` when buying, the player's own best good when selling.
@@ -141,8 +143,23 @@ static func strike(sf: ValleySurfaces, slot: int, keeper: int, day: int, t: Dict
 	sf.strike_deal(slot, keeper, day, String(t.side), bp)
 	if (bp < BP) == buying and bp != BP:
 		@warning_ignore("integer_division")
-		return String(c.get("deal_buy" if buying else "deal_sell", "%s")) % (absi(bp - BP) / 100)
+		# What it truly comes to over all goods: the two talks of a town meet half way (ValleySurfaces.DEAL_MID_BP).
+		var at: Array = sf.counters.get(slot, [])
+		var off := _truly_off(sf, slot, StringName(at[2]) if at.size() == 3 else &"", bp, buying)
+		if off <= 0:
+			return ""
+		return String(c.get("deal_buy" if buying else "deal_sell", "%s")) % off
 	return ""
+
+
+static func _truly_off(sf: ValleySurfaces, slot: int, market_id: StringName, bp: int, buying: bool) -> int:
+	var full := 0
+	var now := 0
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		full += sf.settled_buy(slot, g, market_id, BP) if buying else sf.settled_sell(slot, g, market_id, BP)
+		now += sf.settled_buy(slot, g, market_id, bp) if buying else sf.settled_sell(slot, g, market_id, bp)
+	@warning_ignore("integer_division")
+	return absi(full - now) * 100 / maxi(1, full)
 
 
 ## The temper of a keeper whom no store knows (a seller of the country's towns): his own for good, by who he is.

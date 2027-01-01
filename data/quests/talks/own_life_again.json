@@ -1,0 +1,60 @@
+{
+ "_doc": "Cloud X: the same person, asked again on a later day.",
+ "id": "own_life_again",
+ "who": "own_life_caller",
+ "owner": "own_life",
+ "nodes": {
+  "start": {
+   "says": [
+    "{said_1}"
+   ],
+   "again": [
+    "{said_1}"
+   ],
+   "rows": [
+    {
+     "id": "yes",
+     "say": "{yes}",
+     "when": [
+      "matter_open"
+     ],
+     "do": "take",
+     "ends": true
+    },
+    {
+     "id": "money",
+     "say": "{ask_money}",
+     "answer": [
+      "{money}"
+     ],
+     "once": false
+    },
+    {
+     "id": "home",
+     "say": "{ask_home}",
+     "when": [
+      "has_home"
+     ],
+     "answer": [
+      "{home}"
+     ],
+     "once": false
+    },
+    {
+     "id": "people",
+     "say": "{ask_people}",
+     "answer": [
+      "{people}"
+     ],
+     "once": false
+    },
+    {
+     "id": "bye",
+     "say": "{bye}",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

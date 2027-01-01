@@ -88,3 +88,19 @@ def test_each_surface_cue_is_its_own():
     near = [(a, b) for a in xs for b in xs if a < b and np.linalg.norm(xs[a] - xs[b]) < 3.0]
     assert not near, near
     assert np.linalg.norm(feel(p.make(CUES["land_mud"])) - xs["land_mud"]) < 3.0        # planted: a cue against itself is near
+
+
+def draws(x):
+    """Suction or splash? In the band a wet hiss lies in (500-2600 Hz): dB by which the 80 ms before the loudest moment outdo the 80 ms after it."""
+    y = np.concatenate((np.zeros(4000), p.g.sos_filter(x, 500, 2600, order=2) ** 2, np.zeros(4000)))
+    top, w = int(np.argmax(np.convolve(y, np.ones(400), "same"))), int(0.08 * p.SR)
+    return 10 * np.log10((y[top - w - 200: top - 200].mean() + 1e-9) / (y[top + 200: top + 200 + w].mean() + 1e-9))
+
+
+def test_mud_lets_go_of_a_foot_with_a_pull_not_a_splash():
+    got = [(round(draws(x), 1), round(draws(x[::-1]), 1)) for x in (p.make(CUES[f"pe_pull_mud_{i}"]) for i in (1, 2, 3, 4))]
+    assert min(a for a, _ in got) > 5.0, got                                   # it draws, louder and louder, and lets go
+    assert max(b for _, b in got) < 0.0, got                                   # planted: the same backwards is a splash
+    steps = [round(draws(p.make(CUES[f"pe_step_mud_common_{i}"])), 1) for i in (1, 2, 3, 4)]
+    assert max(steps) < 5.0, steps                                             # ... and so is the step in mud by itself: this is why the pull is there
+    print(got, steps)

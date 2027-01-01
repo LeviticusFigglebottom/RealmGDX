@@ -52,6 +52,33 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## Where the night is hungry and food is dear at home, how many more measures of `good` one customer may have today (-1: as many as he
+## likes). Asked by the stall's card and by the counter (CounterDeal).
+static func food_left(s: Object, good: StringName) -> int:
+	var f: Dictionary = doc().get("food", {})
+	if s == null or not String(good) in (f.get("goods", []) as Array) or kinds_for(JK.overrides_of(s)).is_empty():
+		return -1
+	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
+		return -1
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(good), 0)) if int(had.get("day", -1)) == _day_of(s) else 0))
+
+
+static func food_taken(s: Object, good: StringName, n := 1) -> void:
+	if s == null or kinds_for(JK.overrides_of(s)).is_empty() or not String(good) in ((doc().get("food", {}) as Dictionary).get("goods", []) as Array):
+		return
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	if int(had.get("day", -1)) != _day_of(s):
+		had = {"day": _day_of(s)}
+	had[String(good)] = int(had.get(String(good), 0)) + n
+	s.journey["food_had"] = had
+
+
+static func _day_of(s: Object) -> int:
+	@warning_ignore("integer_division")
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
 static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
@@ -268,7 +295,17 @@ func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
 	var by: Array = doc()["kinds"][kind]["held_by"]
 	if _is_lit(lv, slot) and String(n["lit"]["base"]) in by:
 		return true
-	return "fire" in by and bool(lv.get(&"_last_near_hearth"))
+	if not "fire" in by:
+		return false
+	var a := lv.get(&"player_actor") as Node3D
+	var ms := _moments(lv)
+	return bool(lv.get(&"_last_near_hearth")) or ms != null and a != null and ms.at_a_fire(a.global_position)
+
+
+## The places' moments: one may keep a fire, or the peace.
+static func _moments(lv: Node) -> PlaceMoments:
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return pl.moments if pl != null else null
 
 
 # ------------------------------------------------------------------ the road and the lamps
@@ -293,6 +330,9 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	if ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot)):
 		return true
 	if not WildEncounters.road_party_of(lv, slot).is_empty():
+		return true
+	var ms := _moments(lv)
+	if ms != null and ms.keeps_peace(pa.global_position):
 		return true
 	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
 	var e: Dictionary = wild.live_of(slot) if wild != null else {}

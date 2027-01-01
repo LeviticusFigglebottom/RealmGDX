@@ -8,9 +8,12 @@ const UiArtT := preload("res://ui/kit/ui_art.gd")
 const Row := preload("res://ui/items/trade_row.gd")
 const Stage := preload("res://ui/items/thing_stage.gd")
 
+signal asked_else(id: String)      # what can be done here besides trade (ItemTrade.also)
+
+const LONG_LIST := 12                  # lines from which on a search and an order help; with three wares they are furniture
 const KINDS := {
 	"all": [], "weapons": [&"weapon"], "armour": [&"shield", &"armour"], "clothes": [&"clothing"],  # theme-lint: ok (item kind token)
-	"food": [&"food", &"potion"], "other": [&"tool", &"curio"],  # theme-lint: ok (item kind token)
+	"goods": [&"good", &"paper"], "food": [&"food", &"potion"], "other": [&"tool", &"curio"],  # theme-lint: ok (item kind token)
 }
 const SORTS: Array[String] = ["kind", "name", "price", "weight"]
 const LOW := 640.0                    # a canvas lower or narrower than this (at the letters' size) shows one list at a time
@@ -34,6 +37,8 @@ var _tray_take: HFlowContainer
 var _balance: Label
 var _purse_hdr: Label
 var _pack_hdr: Label
+var _leaf: PanelContainer
+var _lines := 0                        # how many lines there are to look through, before any search
 var _kind_btn: Button                 # small screens: the kinds on one button, and the two lists behind another
 var _side_btn: Button
 var _bar: Page.WordRow
@@ -55,7 +60,7 @@ var _ask_of := {}
 func _build() -> void:
 	win = UiWindow.new()
 	win.name = "Window"
-	win.configure({realm_material = MATERIAL, max_size = Vector2(1480, 800), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.45, text_scale = text_scale, reserve_subtitle = true})
+	win.configure({realm_material = MATERIAL, max_size = Vector2(1180, 600) if shop.one_at_a_time() else Vector2(1480, 800), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.45, text_scale = text_scale, reserve_subtitle = true})
 	add_child(win)
 	win.resized.connect(_fit_cols)
 	win.close_requested.connect(close)
@@ -88,6 +93,9 @@ func _build() -> void:
 		var here: Array = _tabs.get_meta(&"here", ["all"])
 		_to_tab(here[wrapi(here.find(tab) + 1, 0, here.size())]))
 	tools.add_child(_kind_btn)
+	for c: Dictionary in shop.also():
+		if not bool(c.get("deal", false)):
+			tools.add_child(_else_button(c))
 	_find = LineEdit.new()
 	_find.name = "Find"
 	_find.placeholder_text = ScreenWords.w("items.trade_window.find")
@@ -157,6 +165,14 @@ func _side(row: Control, p_name: String, _c: int) -> GridContainer:
 	return g
 
 
+func _else_button(c: Dictionary) -> Button:
+	var b := Button.new()
+	b.name = "Also_" + String(c["id"])
+	b.text = String(c["text"])
+	b.pressed.connect(func() -> void: asked_else.emit(String(c["id"])))
+	return b
+
+
 func _middle() -> Control:
 	var v := VBoxContainer.new()
 	v.name = "Middle"
@@ -170,6 +186,7 @@ func _middle() -> Control:
 	leaf.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	leaf.theme = Page.tag_theme(MATERIAL, false, null, text_scale)
 	leaf.clip_contents = true
+	_leaf = leaf
 	v.add_child(leaf)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override(&"separation", 4)
@@ -278,6 +295,21 @@ func _pile(row: Control, title: String) -> HFlowContainer:
 	return f
 
 
+## The deal's buttons keep their width beside the balance on a small screen.
+func _acts_wide() -> void:
+	_acts.custom_minimum_size.x = 0.0
+	if small:
+		for b: Control in _acts.get_children():
+			if b.visible and String(b.name) != "SpareButton":
+				_acts.custom_minimum_size.x += b.get_combined_minimum_size().x + 8.0
+
+
+## A search and an order only over a long list.
+func _furnish() -> void:
+	for c: Control in [_find, _sort_btn]:
+		c.visible = not _tools_up and (_lines >= LONG_LIST or find != "")
+
+
 ## A small screen, or large letters on it: one list at a time beside the card, the kinds on one button, no picture and no
 ## piles; the row itself says that a thing lies on the counter, and a press on it takes it back.
 func _fit_cols() -> void:
@@ -288,6 +320,8 @@ func _fit_cols() -> void:
 	small = room.y <= LOW or room.x < NARROW
 	if small != was_small:
 		_draw_balance()                   # it says more where the purses over the lists are not in sight
+		if _acts.get_child_count() > 0:
+			_draw_acts()
 	var tight := room.x < 700.0           # and the largest letters on it: no search, no purses over the lists
 	var home: Control = _foot if small else _mid
 	if _tray.get_parent() != home:
@@ -297,12 +331,12 @@ func _fit_cols() -> void:
 		_acts.size_flags_horizontal = Control.SIZE_FILL
 	_foot.visible = small
 	_acts.visible = not small or not _ask.visible
-	_acts.custom_minimum_size.x = 0.0
-	if small and _acts.get_child_count() > 1:
-		for b: Control in [_acts.get_node("ActButton"), _acts.get_node("ClearButton")]:
-			_acts.custom_minimum_size.x += b.get_combined_minimum_size().x + 8.0
-	for c: Control in [_find, _sort_btn, _purse_hdr, _pack_hdr]:
+	_acts_wide()
+	for c: Control in [_purse_hdr, _pack_hdr]:
 		c.visible = not tight
+	_leaf.size_flags_vertical = Control.SIZE_EXPAND_FILL if small or not shop.one_at_a_time() else Control.SIZE_FILL      # a good has little to say: the counter takes the room
+	_leaf.custom_minimum_size.y = 0.0 if small or not shop.one_at_a_time() else 168.0
+	_tray.size_flags_vertical = Control.SIZE_FILL if small or not shop.one_at_a_time() else Control.SIZE_EXPAND_FILL
 	win.title_label.visible = not tight
 	if tight != _tools_up:                # the tools stand in the title's place
 		_tools_up = tight
@@ -310,10 +344,13 @@ func _fit_cols() -> void:
 		win.title_label.get_parent().visible = not tight
 		win.header_extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tight else Control.SIZE_FILL
 	_bar.visible = not tight
+	_furnish()
 	for c: Control in [_tabs, _stage_box, _piles, _their_hdr, _mine.get_meta(&"hdr")]:
 		c.visible = not small
 	for c: Control in [_kind_btn, _side_btn]:
 		c.visible = small
+	if (_tabs.get_meta(&"here", ["all"]) as Array).size() < 2:
+		_kind_btn.visible = false
 	(_theirs.get_meta(&"side") as Control).visible = not small or not showing_mine
 	(_mine.get_meta(&"side") as Control).visible = not small or showing_mine
 	for l: Label in [_purse_hdr, _pack_hdr]:
@@ -321,16 +358,20 @@ func _fit_cols() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if small else TextServer.AUTOWRAP_OFF
 		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if small else TextServer.OVERRUN_TRIM_ELLIPSIS   # a wrapped line with the dots asks for no height of its own, and stood there as nothing
 	if win.subtitle_label != null:
-		win.subtitle_label.visible = not small
+		win.subtitle_label.visible = not small or (shop.one_at_a_time() and not tight)
 	_side_btn.text = ScreenWords.w("items.exchange_window.for_sale" if showing_mine else "items.exchange_window.your_pack")
 	var j := _acts.get_node_or_null(^"SpareButton") as Button
 	if j != null:
-		j.visible = not small
+		j.visible = not small and not shop.one_at_a_time()
 	_line.visible = not _ask.visible and (not small or _line.has_meta(&"complaint"))
 	_balance.visible = not _ask.visible and (not small or not _line.has_meta(&"complaint"))
 
 
 func _first() -> Control:
+	if shop.one_at_a_time() and _focus != "" and _pick != null:      # a line is framed: the keys begin on the deal's button
+		var b := _acts.get_node_or_null(^"ActButton") as Button
+		if b != null and b.is_visible_in_tree():
+			return b
 	for r: Dictionary in _their_rows + _my_rows:
 		if is_instance_valid(r["row"]) and (r["row"] as Control).is_visible_in_tree():
 			return r["row"]
@@ -348,14 +389,14 @@ func _back() -> void:
 # ------------------------------------------------------------------------------------------- the two lists
 
 func refresh() -> void:
-	var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
-	win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), session.settlement_name(shop.place))
+	var k := shop.heading()
+	win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), String(k["says"]) if shop.one_at_a_time() else session.settlement_name(shop.place))      # the keeper's first word on top
 	_their_hdr.text = ScreenWords.w("items.exchange_window.for_sale")
-	if _line.text == "":
+	if _line.text == "" and not shop.one_at_a_time():
 		_line.text = String(k["says"])
-	give = give.filter(func(i: int) -> bool: return gear.item(i) != null)
+	give = give.filter(func(i: int) -> bool: return shop.thing(i) != null)
 	take = take.filter(func(it: ItemModel) -> bool: return it in shop.stock)
-	if _pick != null and not (_pick in shop.stock) and gear.item(_pick.item_id) == null:
+	if _pick != null and not (_pick in shop.stock) and shop.thing(_pick.item_id) == null:
 		_pick = null
 	_relist()
 
@@ -369,6 +410,7 @@ func _relist() -> void:
 			c.queue_free()
 	var all_theirs := _their_piles()
 	var all_mine := _my_piles()
+	_lines = all_theirs.size() + (0 if shop.one_at_a_time() else all_mine.size())      # at a stall his wares alone count: one sack of grain needs no leaves, however much the other carries
 	_draw_tabs(all_theirs, all_mine)
 	_their_rows = _show(_theirs, all_theirs, ScreenWords.w("items.exchange_window.nothing_more"))
 	_my_rows = _show(_mine, all_mine, ScreenWords.w("items.trade_window.nothing_of_that_kind"))
@@ -377,6 +419,7 @@ func _relist() -> void:
 		var to: Control = _socks[keep] if _socks.has(keep) else _first()
 		if to.is_inside_tree():
 			to.grab_focus()
+	_furnish()
 	_touch()
 
 
@@ -386,7 +429,7 @@ func _their_piles() -> Array[Dictionary]:
 	var at := {}
 	for i in shop.stock.size():
 		var it := shop.stock[i]
-		var key := PlayerGear.stack_key(it)
+		var key := shop.pile_key(it)
 		var cost := shop.ask(it)
 		if key != "":
 			key += "|%d|%s" % [cost, shop.was_mine(it)]
@@ -394,14 +437,13 @@ func _their_piles() -> Array[Dictionary]:
 				((out[int(at[key])])["items"] as Array).append(it)
 				continue
 			at[key] = out.size()
-		out.append({"key": "their:%d" % i, "items": [it], "price": cost, "no": ""})
+		out.append({"key": "their:%d" % i, "items": [it], "price": cost, "no": shop.withheld(it)})
 	return out
 
 
 func _my_piles() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for st: Dictionary in gear.stacks():
-		var its: Array = (st["ids"] as Array).map(func(i: int) -> ItemModel: return gear.item(i))
+	for its: Array in shop.my_piles():
 		var no := shop.refuses(its[0], true)
 		var pay := shop.pays(its[0]) if no == "" else 0
 		var twin := out.filter(func(p: Dictionary) -> bool:       # loaves of one name and one price are one line, whatever the baker's hand
@@ -424,6 +466,8 @@ func _draw_tabs(a: Array[Dictionary], b: Array[Dictionary]) -> void:
 	for id: String in KINDS.keys() + ["back"]:
 		if id != "all" and (a + b).any(func(p: Dictionary) -> bool: return _in_tab(p["items"][0], id)):
 			here.append(id)
+	if shop.one_at_a_time() and (here.size() == 2 or _lines < LONG_LIST):      # nothing but goods, or few of them: no leaves to turn
+		here = ["all"]
 	if not tab in here:
 		tab = "all"
 	if _tabs.get_meta(&"here", []) != here:
@@ -435,13 +479,16 @@ func _draw_tabs(a: Array[Dictionary], b: Array[Dictionary]) -> void:
 			var t := Button.new()
 			t.name = "Kind_" + id
 			t.text = ScreenWords.w({"all": "items.trade_window.all", "weapons": "items.trade_window.weapons", "armour": "items.trade_window.armour", "clothes": "items.trade_window.clothes",  # theme-lint: ok (key of a word)
-				"food": "items.trade_window.food", "other": "items.trade_window.other", "back": "items.trade_window.sold_to_him"}[id])
+				"goods": "items.trade_window.goods", "food": "items.trade_window.food", "other": "items.trade_window.other", "back": "items.trade_window.sold_to_him"}[id])
 			t.pressed.connect(func() -> void: _to_tab(id))
 			_tabs.add_child(t)
 	for c in _tabs.get_children():
 		if String(c.name) == "Kind_" + tab:
 			_kind_btn.text = (c as Button).text
 		(c as Button).theme_type_variation = &"PrimaryButton" if String(c.name) == "Kind_" + tab else &""
+		(c as Button).disabled = here.size() < 2
+	_tabs.modulate.a = 1.0 if here.size() > 1 else 0.0      # one leaf: nothing to turn, and the tools keep their place
+	_kind_btn.visible = small and here.size() > 1
 
 
 func _to_tab(id: String) -> void:
@@ -466,7 +513,7 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		match sort:
 			"name": return [nm, 0]
 			"price": return [-int(p["price"]), nm]
-			"weight": return [-it.effective_weight_kg(), nm]
+			"weight": return [-shop.kilos(it), nm]
 		return [kinds.find(String(GearCatalog.kind(it))), nm]
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		var a: Array = rank.call(x)
@@ -483,7 +530,7 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		if GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] and out.any(func(o: Dictionary) -> bool: return o != p and GearCatalog.title(o["items"][0]) == r.words and GearCatalog.band(o["items"][0]) != GearCatalog.band(it)):  # theme-lint: ok (item kind token)
 			r.words += ", " + ScreenWords.w(ItemCard.BAND_WORDS[GearCatalog.band(it)])      # two lines of one name: what tells them apart
 		r.price = str(p["price"]) if String(p["no"]) == "" else ""
-		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(it.effective_weight_kg())})
+		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(shop.kilos(it))}) if shop.kilos(it) >= 0.05 else ""
 		r.worn = mine and gear.slot_of(it.item_id) != ""
 		r.quiet = String(p["no"]) != ""
 		r.chosen = it == _pick
@@ -523,7 +570,7 @@ func _pile_of(key: String) -> Dictionary:
 
 
 func _on_counter(it: ItemModel) -> bool:
-	return it in take or it.item_id in give and gear.item(it.item_id) == it
+	return it in take or it.item_id in give and shop.thing(it.item_id) == it
 
 
 func _loose(p: Dictionary) -> Array:
@@ -557,11 +604,11 @@ func lay(key: String, n := 1) -> int:
 
 
 func lift(it: ItemModel, all := false) -> void:
-	var alike := func(o: ItemModel) -> bool: return o == it or (all and PlayerGear.stack_key(o) != "" and PlayerGear.stack_key(o) == PlayerGear.stack_key(it))
+	var alike := func(o: ItemModel) -> bool: return o == it or (all and shop.pile_key(o) != "" and shop.pile_key(o) == shop.pile_key(it))
 	if it in take:
 		take = take.filter(func(o: ItemModel) -> bool: return not alike.call(o))
 	else:
-		give = give.filter(func(i: int) -> bool: return not alike.call(gear.item(i)))
+		give = give.filter(func(i: int) -> bool: return not alike.call(shop.thing(i)))
 	_touch()
 
 
@@ -587,9 +634,62 @@ func spare_things() -> Array[int]:
 	return out
 
 
+## The one thing he looks at, as the two sides of a deal.
+func _one(_mine_side: bool) -> Array[int]:
+	var out: Array[int] = []
+	if _pick != null and _pick_mine:
+		out.append(_pick.item_id)
+	return out
+
+
+func _one_of_his() -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	if _pick != null and not _pick_mine:
+		out.append(_pick)
+	return out
+
+
+## Frames the line whose goods these are (ItemModel.base_id), and lets the deal's button have the keys: one press buys one.
+func frame(base_id: String, mine := false) -> bool:
+	for p: Dictionary in _my_rows if mine else _their_rows:
+		if (p["items"][0] as ItemModel).base_id == base_id:
+			showing_mine = mine
+			_focus = String(p["key"])
+			_choose(p["items"][0], mine)
+			_fit_cols()
+			(_acts.get_node(^"ActButton") as Button).grab_focus.call_deferred()
+			_bring_up.call_deferred(_focus)
+			return true
+	return false
+
+
+## A framed line stands whole in its list.
+func _bring_up(key: String) -> void:
+	var stands := 0
+	for _i in 40:                    # (the list has its height only when the columns are fitted, and a line with a long name grows when it is drawn)
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+		if not is_inside_tree() or _focus != key or not is_instance_valid(_socks.get(key)):
+			return
+		var at: Node = (_socks[key] as Control).get_parent()
+		while at != null and not at is ScrollContainer:
+			at = at.get_parent()
+		if at != null:
+			stands = stands + 1 if (at as Control).get_global_rect().grow(0.5).encloses((_socks[key] as Control).get_global_rect()) else 0
+			if stands > 3:              # it has stood whole for some frames: the list is his again
+				return
+			(at as ScrollContainer).ensure_control_visible(_socks[key])
+
+
 func strike() -> Dictionary:
 	if give.is_empty() and take.is_empty():
-		return {"ok": false}
+		if not shop.one_at_a_time() or _pick == null:
+			return {"ok": false}
+		give = _one(true)
+		take = _one_of_his()
+	var of := _pick.base_id if _pick != null else ""
+	var of_mine := _pick_mine
 	var r := shop.deal(give.duplicate(), take.duplicate())
 	if not bool(r["ok"]):
 		_say(String(r["error"]))
@@ -599,8 +699,12 @@ func strike() -> Dictionary:
 	take.clear()
 	var net := int(r["net_cp"])
 	_line.text = GearCatalog.word("sold") % VoiceWords.money(net) if net > 0 and int(r["cost_cp"]) == 0 else (GearCatalog.word("bought") % VoiceWords.money(-net) if net < 0 and int(r["get_cp"]) == 0 else ScreenWords.w("items.trade_window.done"))
+	if String(r.get("said", "")) != "":
+		_line.text = String(r["said"])
 	changed.emit()
 	refresh()
+	if shop.one_at_a_time() and of != "":      # he goes on from the same line: another press, another measure
+		frame(of, of_mine)
 	return r
 
 
@@ -704,6 +808,9 @@ func _touch() -> void:
 		var n := _loose(p).size()
 		if r.left != n:
 			r.left = n
+			if shop.one_at_a_time() and String(p["no"]) == "" and n > 0:      # each measure moves the price a little: the line says what the next one costs
+				var laid := (p["items"] as Array).size() - n
+				r.price = str(shop.pays(p["items"][0], laid) if String(p["key"]).begins_with("mine") else shop.ask_next(p["items"][0], laid))
 			r.queue_redraw()
 	for f: HFlowContainer in [_tray_give, _tray_take]:
 		for c in f.get_children():
@@ -711,7 +818,7 @@ func _touch() -> void:
 			c.queue_free()
 	var mine: Array[ItemModel] = []
 	for i in give:
-		mine.append(gear.item(i))
+		mine.append(shop.thing(i))
 	_fill_pile(_tray_give, mine, true)
 	_fill_pile(_tray_take, take, false)
 	_draw_card()
@@ -734,7 +841,7 @@ func _lead_to_the_deal() -> void:
 func _fill_pile(f: HFlowContainer, things: Array[ItemModel], mine: bool) -> void:
 	var at := {}
 	for it: ItemModel in things:
-		var key := PlayerGear.stack_key(it)
+		var key := shop.pile_key(it)
 		if key != "" and at.has(key):
 			(at[key] as ItemSocket).count += 1
 			continue
@@ -756,18 +863,24 @@ func _draw_balance() -> void:
 	var kg := float(led.slot_state(slot).get("encumbrance_kg", 0.0))
 	var after := kg
 	for it: ItemModel in take:
-		after += it.effective_weight_kg()
+		after += shop.kilos(it)
 	for i in give:
-		after -= gear.item(i).effective_weight_kg()
-	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(shop.left_today())})
+		after -= shop.kilos(shop.thing(i))
+	_purse_hdr.text = shop.purses()
 	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
 	var b := _acts.get_node_or_null("ActButton") as Button
 	if give.is_empty() and take.is_empty():
 		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
 		if small:                         # why the button stands still, and whose purse the list in sight is bought from
-			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_today() if showing_mine else purse)})
+			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_for(_pick) if showing_mine else purse)})
 		if b != null:
 			b.disabled = true
+			b.text = verb()
+			if shop.one_at_a_time() and _pick != null:
+				var one := shop.offer(_one(true), _one_of_his())
+				b.disabled = not bool(one["ok"])
+				b.text = ScreenWords.w("items.stall.sell_one" if _pick_mine else "items.stall.buy_one")
+				_balance.text = String(one["error"]) if b.disabled else ScreenWords.w("items.trade_window.he_pays" if _pick_mine else "items.trade_window.you_pay", {"money": VoiceWords.money(absi(int(one["net_cp"])))})
 		return
 	var o := shop.offer(give, take)
 	var net := int(o["net_cp"]) if o.has("net_cp") else 0
@@ -778,6 +891,7 @@ func _draw_balance() -> void:
 	else:
 		_balance.text = ScreenWords.w("items.trade_window.even")
 	if b != null:
+		b.text = verb()
 		b.disabled = not bool(o["ok"])
 	if String(o.get("error", "")) != "":
 		_line.text = String(o["error"])
@@ -801,6 +915,9 @@ func _draw_acts() -> void:
 		c.text = ScreenWords.w("items.trade_window.take_back")
 		c.pressed.connect(clear_counter)
 		_acts.add_child(c)
+		for e: Dictionary in shop.also():
+			if bool(e.get("deal", false)):
+				_acts.add_child(_else_button(e))
 		var j := Button.new()
 		j.name = "SpareButton"
 		j.text = ScreenWords.w("items.trade_window.spare")
@@ -815,6 +932,16 @@ func _draw_acts() -> void:
 					_line.text = ScreenWords.w("items.trade_window.spare_none" if spare_things().is_empty() else "items.trade_window.spare_tip"))
 	(_acts.get_node("ClearButton") as Button).disabled = give.is_empty() and take.is_empty()
 	(_acts.get_node("SpareButton") as Button).disabled = spare_things().is_empty()
+	(_acts.get_node("SpareButton") as Button).visible = not small and not shop.one_at_a_time()
+	var hag := _acts.get_node_or_null(^"Also_haggle") as Button
+	if hag != null:              # one of the two has something to do: talk of the price before, clear the counter after
+		var bare := give.is_empty() and take.is_empty()
+		var clear := _acts.get_node("ClearButton") as Button
+		if (hag if not bare else clear).has_focus():
+			(_acts.get_node("ActButton") as Button).grab_focus()
+		hag.visible = bare
+		clear.visible = not bare
+	_acts_wide()
 
 
 ## The pointer over a thing does what the keys do on it: the keys go on from there. (Not while he types a name, and not for a
@@ -839,6 +966,8 @@ func _choose(it: ItemModel, mine: bool) -> void:
 			s.chosen = s.item == it
 			s.queue_redraw()
 	_draw_card()
+	if shop.one_at_a_time() and give.is_empty() and take.is_empty() and _acts.get_child_count() > 0:
+		_draw_balance()
 
 
 func _say(line: String) -> void:
@@ -868,10 +997,16 @@ func _draw_card() -> void:
 		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
 		note = no if no != "" else shop.why(_pick, true)
 		if no == "" and shop.past_purse(_pick):
-			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_today())})
+			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_for(_pick))})
 	else:
-		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
+		var laid := take.filter(func(i: ItemModel) -> bool: return shop.pile_key(i) != "" and shop.pile_key(i) == shop.pile_key(_pick)).size() if shop.one_at_a_time() else 0
+		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask_next(_pick, laid))})
 		note = shop.why(_pick, false)
+		if shop.withheld(_pick) != "":
+			price = ""
+			note = shop.withheld(_pick)
+	if shop.one_at_a_time() and small:      # the foot says it
+		price = ""
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head, "tight": small})
 
 

@@ -713,6 +713,12 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 	_sync_ambient_visibility()
 
 
+## A card tells that he fell: his empty bar and the word under it need not say it again.
+func fall_told(who: String) -> void:
+	if _target_name_lbl != null and _target_name_lbl.text != "" and (who.contains(_target_name_lbl.text) or _target_name_lbl.text.contains(who)):
+		clear_combat_target()
+
+
 func clear_combat_target() -> void:
 	_target_timer = 0.0
 	_target_locked = false
@@ -1306,6 +1312,7 @@ func forget_toasts() -> void:
 	_came_back.clear()
 	_back_at.clear()
 	_toasts_waiting.clear()
+	_laid_by.clear()
 	_place_words.clear()
 	_place_says = ""
 	_said_in_fight.clear()
@@ -1359,6 +1366,7 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
 	if not planted_stale:
 		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
+		_laid_by = _laid_by.filter(func(r: Array) -> bool: return r[0] != told and r[0] != msg)
 	var was_sign := _sign != "" and (_sign == told or _sign == msg)         # its blow is over: a sign is not read to its end
 	if waiting_only and not was_sign or _status_toast_panel == null or _status_toast_timer <= 0.0:
 		return
@@ -1407,7 +1415,7 @@ var _while := {}                       # line -> Callable -> bool
 
 func show_toast_while(msg: String, still: Callable, duration := 3.5) -> void:
 	for l: String in _while.keys():
-		if not _toasts_waiting.has(l):
+		if not _toasts_waiting.has(l) and not _laid_by.any(func(r: Array) -> bool: return r[0] == l):
 			_while.erase(l)
 	_while[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = still
 	show_toast(msg, duration)
@@ -1426,6 +1434,11 @@ func _next_waiting() -> String:
 		if still == null or planted_stale or (still as Callable).is_valid() and bool((still as Callable).call()):
 			return next
 		_while.erase(next)
+	while not in_the_thick() and not _laid_by.is_empty():
+		var row: Array = _laid_by.pop_front()
+		var still: Variant = _while.get(row[0])
+		if String(row[1]) == _last_banner_key.get_slice("|", 1) and (still == null or (still as Callable).is_valid() and bool((still as Callable).call())):
+			return String(row[0])
 	return ""
 
 
@@ -1523,6 +1536,11 @@ var _said_in_fight := {}                 # what this fight has said: the same li
 static var planted_fight_again := false  # tests only
 
 
+## A place's name or a foe's bar stands close under the compass now.
+func under_compass_taken() -> bool:
+	return (_location_banner != null and _location_banner.visible) or (_target_panel != null and _target_panel.visible)
+
+
 func in_the_thick() -> bool:
 	return _aside_s > 0.0
 
@@ -1536,13 +1554,66 @@ func set_blade(at_work: bool, dt: float) -> void:
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
 	_stand_toast()
-	if in_the_thick() and _status_toast_timer > 0.0:
+	if not planted_reads_on:
+		if in_the_thick():
+			_lay_by()
+		elif _status_toast_timer <= 0.0:
+			_tell_next()
+	elif in_the_thick() and _status_toast_timer > 0.0:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
 			_steps_back(lines[i])
 		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
+
+
+## A blade is drawn on him: nobody reads on while he is struck. What stands there goes at once, and with what still waited it comes whole
+## when the fight is over, if he had no time to read it and it is still so. What belonged to that moment alone (a cry, the hour) does not.
+var _laid_by: Array = []                     # [line, "dungeon" or "surface"]
+static var planted_reads_on := false         # tests only: as it was, it stays for its whole reading time
+
+
+func _lay_by() -> void:
+	var name_stands := _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and _place_says == _room_said      # one short row: where he is
+	if _status_toast_timer > 0.0 and _sign != "" and _status_toast_lbl.text == _sign:        # the sign of a blow is for this very moment
+		name_stands = true
+	var where := _last_banner_key.get_slice("|", 1)
+	var lines: Array = []
+	if name_stands:
+		pass
+	elif _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says:
+		_place_words.push_front(_place_says)
+		_place_says = ""
+	elif _status_toast_timer > 0.0:
+		for l: String in _status_toast_lbl.text.split("\n"):
+			if planted_comes_back or float(_stood.get(l, 0.0)) < maxf(STOOD_READ_S, l.length() / TOAST_LETTERS_PER_S):
+				lines.append(l)
+	lines.append_array(_toasts_waiting)
+	var before := _laid_by
+	_laid_by = []
+	for l: String in lines:
+		if l != "" and not _cries.has(l) and not _only_now.has(l):
+			_laid_by.append([l, where])
+	_laid_by.append_array(before)
+	_toasts_waiting.clear()
+	_waits_since.clear()
+	_stood.clear()
+	_came_back.clear()
+	if name_stands:
+		return
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+	_status_toast_panel.visible = false
+
+
+func _tell_next() -> void:
+	var next := _next_waiting()
+	if next != "":
+		_returns = next
+		show_toast(next)
+		_returns = ""
 
 
 ## The few words at a blow stand under his foe's name, where the eyes are, clear of both bodies; not in the column at the side, where nobody
@@ -1743,6 +1814,7 @@ func toasts_anew() -> void:
 	_came_back.clear()
 	_back_at.clear()
 	_toasts_waiting.clear()
+	_laid_by.clear()
 	_waits_since.clear()
 	_sign = ""
 	_place_words.clear()

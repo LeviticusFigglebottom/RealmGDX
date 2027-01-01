@@ -595,7 +595,11 @@ func _gate_child(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	# The spouse's "Our family" topic tells of them.
 	if await _talk_to(lv, _suitor_key):
 		var talk := ValleyTalk.of(lv)
-		_ok("CHILD", "the spouse's talk has the family's row", _has_row(talk.last_response, "family:household"))
+		if (talk.last_response.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("scene:")):
+			await _bye(lv)                 # a story of theirs has the page to itself: later, and the next talk is the usual one
+			await _talk_to(lv, _suitor_key)
+		_ok("CHILD", "the spouse's talk has the family's row", _has_row(talk.last_response, "family:household"),
+			"%s %s" % [(talk.last_response.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"])), (talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l["text"]])])
 		var h := talk.choose("family:household")
 		_ok("CHILD", "and names the heir", str(h.get("lines", [])).contains(String(child["given_name"])))
 		await _bye(lv)

@@ -17,6 +17,7 @@ extends SceneTree
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const LOOK_S := 0.25
+const BEAST_M := 4.0                      # a great beast's mouth is that far from its middle
 const BODY_M := 2.2                       # so far from its body a sound may stand (a head, a tool's reach)
 
 var args := {"town": "home", "out": "user://walk", "secs": "600", "seed": "11", "voices": "", "day": "", "weather": "clear", "name": ""}
@@ -60,10 +61,10 @@ func _run() -> void:
 	v.sound_bank.enforce_cue_cooldown_in_headless = true
 	g.host = v
 	v.set_live_weather(String(args["weather"]))
-	_clock(18.5 if args["town"] == "inn" else 10.0)
+	_clock(_first_hour())
 	if String(args["voices"]) != "":
 		v.sound_bank._prefs.set_pref(0, "audio.passing_voices", args["voices"])
-	var way := _way_big() if args["town"] == "big" else (_way_inn() if args["town"] == "inn" else _way_home())
+	var way := _way()
 	if way.is_empty():
 		print("WALK: no way")
 		quit(1)
@@ -77,6 +78,7 @@ func _run() -> void:
 		await p.idle(1.0)
 	if town != null:
 		way = _round()
+	await _settle()
 	print("WALK way: %d places" % way.size())
 	out = FileAccess.open(_base() + ".jsonl", FileAccess.WRITE)
 	rec = WorldRecorder.new()
@@ -133,6 +135,40 @@ func _follow_clock() -> void:
 
 
 # ------------------------------------------------------------------ the ways
+
+# What place_walk.gd has otherwise, for the places that are no town.
+
+func _first_hour() -> float:
+	return 18.5 if args["town"] == "inn" else 10.0
+
+
+func _has_evening() -> bool:
+	return args["town"] != "inn"
+
+
+func _way() -> Array:
+	return _way_big() if args["town"] == "big" else (_way_inn() if args["town"] == "inn" else _way_home())
+
+
+## Once he stands there, before anything is written down.
+func _settle() -> void:
+	pass
+
+
+## Where beasts and foes have their bodies.
+func _beasts() -> PackedVector3Array:
+	var out_ := PackedVector3Array()
+	var cv: Variant = v.ai_director.voices
+	if cv is CreatureVoices:
+		for id: int in (cv as CreatureVoices)._rec:
+			var at: Variant = (cv as CreatureVoices)._rec[id].get("p")
+			if at is Vector3:
+				out_.append(at)
+		if (cv as CreatureVoices).fighters.is_valid():      # (who fights has his place in these rows)
+			for row: Dictionary in ((cv as CreatureVoices).fighters.call() as Array):
+				out_.append(row.get("pos", Vector3.INF))
+	return out_
+
 
 func _way_home() -> Array:
 	var w := v.world
@@ -313,7 +349,7 @@ func _frame() -> void:
 	_t = rec.frames.size() / _rate
 	if _t - _clock_at >= 1.0:
 		_clock_at = _t
-		if not _evening and args["town"] != "inn" and _t >= _secs * 0.7:
+		if not _evening and _has_evening() and _t >= _secs * 0.7:
 			_evening = true
 			_clock(18.5)
 		_follow_clock()
@@ -321,6 +357,7 @@ func _frame() -> void:
 		return
 	_look = _t
 	var folk := _folk()
+	var beasts := _beasts()
 	var ear := g.ear()
 	var on: Array = []
 	for id: int in g._voices:
@@ -336,7 +373,11 @@ func _frame() -> void:
 			var least := INF
 			for a: Object in folk:
 				least = minf(least, _flat(a).distance_to(Vector2(at.x, at.z)))
-			row["body"] = least <= BODY_M
+			if row["k"] == "beast":
+				least = INF
+				for q: Vector3 in beasts:
+					least = minf(least, Vector2(q.x, q.z).distance_to(Vector2(at.x, at.z)))
+			row["body"] = least <= (BEAST_M if row["k"] == "beast" else BODY_M)
 		on.append(row)
 	var near := 0
 	var stand: Array = []                              # of those within 10 m who stand: how far from him, how far from the next who stands
@@ -372,4 +413,11 @@ static func kind_of(cue: String, bus: String) -> String:
 			["pe_bell", "bell"], ["pe_toll", "bell"], ["pl_hearth", "fire"], ["pl_", "bed"]]:
 		if cue.begins_with(row[0]):
 			return row[1]
-	return "ui" if bus == "UI" else "other"
+	if _beast_cues.is_empty():
+		for l: String in ["creature_sounds", "mount_sounds"]:
+			for row: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://audio/%s.json" % l)) as Dictionary)["sounds"]:
+				_beast_cues[String(row["name"])] = true
+	return "ui" if bus == "UI" else ("beast" if _beast_cues.has(cue) else "other")
+
+
+static var _beast_cues: Dictionary = {}

@@ -302,6 +302,8 @@ func _fires() -> void:
 			WaysideLife.camp_fire(root, WeShelter.fire_burns(WeatherActs.state(v), WeatherActs.strength(v)))
 			seen.append([st, (root.get_node(^"Fire") as OmniLight3D).visible, (root.get_node(^"Smoke") as CPUParticles3D).emitting])
 		_gate("CK6", seen == [["clear", true, true], ["rain", false, false], ["snow", true, true], ["clear", true, true]], "its fire goes out in the rain, not in the snow, and burns again after", seen)
+		var puff := ((root.get_node(^"Smoke") as CPUParticles3D).mesh as QuadMesh).material as ShaderMaterial
+		_gate("CK6b", puff != null and not puff.shader.code.contains("unshaded"), "its smoke is soft and takes the night's light (it stood by the road as white cubes)", [puff])
 		root.queue_free()
 		_sky("rain")
 		await _frames(20)

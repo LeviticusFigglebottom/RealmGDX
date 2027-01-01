@@ -17,13 +17,23 @@ static func _span(spec: Dictionary) -> float:
 	return D.span_half(spec)
 
 
+## Belorgard's own: a gate across a road before a bridge that is not this body's. Its far end, the keeper's house and the ricks are left out;
+## the number says which side the booth is on.
+static func _astride(spec: Dictionary) -> float:
+	return float((spec.get("extras", {}) as Dictionary).get("astride", 0.0))
+
+
 ## Where the gate stands on the bank.
 static func _tz(spec: Dictionary) -> float:
+	if _astride(spec) != 0.0:
+		return PoiBody.ASTRIDE_M
 	return minf(_span(spec) + 2.75 + 0.5 * floorf(D.of_seed(spec, 8) * 3.999), PoiBody.half_of("toll_bridge").y - PAST)  # theme-lint: ok (its own kind id)
 
 
 ## The booth's side of the road: as the seed has it, unless the land rises into it there and does so less on the other.
 static func _side(spec: Dictionary) -> float:
+	if _astride(spec) != 0.0:
+		return signf(_astride(spec))
 	var s := 1.0 if (int(spec["seed"]) & 1) == 0 else -1.0
 	var here := _booth_land(spec, s)
 	return -s if here > 0.25 and _booth_land(spec, -s) < here else s
@@ -49,6 +59,15 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_:
 			_timber_gate(c, lane, tz, side)
 	_booth(c, spec, side * (lane + 3.0), tz + 3.6, side, D.of_seed(spec, 3))
+	if not is_nan(D.water(spec)) and int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED:
+		_wings(c, lane, span, tz)
+	D.act(c, "toll", side * (lane + 0.7), tz + 3.6, side * PI * 0.5)
+	D.person(c, "keeper", side * (lane + 3.0), tz + 3.7, -side * PI * 0.5, 0.125)
+	_rest(c, side, lane, tz)
+	if _astride(spec) != 0.0:
+		_board(c, side * (lane + 1.4), tz + 5.9)
+		D.own_thing(c, spec, [Vector2(side * 7.4, tz - 1.2)])
+		return
 	_board(c, -side * (lane + 1.4), tz + 3.0)
 	D.box(c, "plank", -side * (lane + 2.6) - 1.0, 0.375, tz + 4.6, -side * (lane + 2.6) + 1.0, 0.5, tz + 5.0)
 	for s: float in [-0.8, 0.7]:
@@ -71,9 +90,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if c.is_free(gx, gz, 1.8, 1.8):
 				D.put(c, ["haystack", "logpile", "deadtree", D.CART][(q + int(D.of_seed(spec, 12) * 3.999)) % 4], gx, gz)
 				break
-	# The rest of the pole: a fork over the road from its post.
-	D.box(c, "timber", -side * (lane + 0.4) - 0.125, 0.0, tz + 2.4, -side * (lane + 0.4) + 0.125, 1.0, tz + 2.65)
-	D.box(c, "timber", side * (lane + 0.45) - 0.25, 0.0, tz + 2.3, side * (lane + 0.45) + 0.25, 1.375, tz + 2.75)
 	# The far pillars.
 	for s2: float in [-1.0, 1.0]:
 		var x := s2 * (lane + 0.7)
@@ -82,10 +98,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.rod(c, "timber", Vector3(x, 2.75, -span - 2.5), Vector3(x, 5.5, -span - 2.5), 1)
 		if c.state != "ruined":
 			D.box(c, "cloth", x + 0.125, 4.4, -span - 2.5, x + 1.0, 5.4, -span - 2.375)
-	D.act(c, "toll", side * (lane + 0.7), tz + 3.6, side * PI * 0.5)
-	D.person(c, "keeper", side * (lane + 3.0), tz + 3.7, -side * PI * 0.5, 0.125)
 	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
 		D.way(c, spec, 1.5)
+
+
+## The rest of the pole: a fork over the road from its post.
+static func _rest(c: PoiCanvas, side: float, lane: float, tz: float) -> void:
+	D.box(c, "timber", -side * (lane + 0.4) - 0.125, 0.0, tz + 2.4, -side * (lane + 0.4) + 0.125, 1.0, tz + 2.65)
+	D.box(c, "timber", side * (lane + 0.45) - 0.25, 0.0, tz + 2.3, side * (lane + 0.45) + 0.25, 1.375, tz + 2.75)
+
+
+## From the gate to the bridge's parapets a wall on either side: whoever will over the water goes through the arch.
+static func _wings(c: PoiCanvas, lane: float, span: float, tz: float) -> void:
+	for s: float in [-1.0, 1.0]:
+		D.box(c, "stone", s * (lane + 0.75) - 0.25, -0.5, span - 0.25, s * (lane + 0.75) + 0.25, 1.375, tz, "courses")
+		D.box(c, "stone2", s * (lane + 0.75) - 0.375, 1.375, span - 0.25, s * (lane + 0.75) + 0.375, 1.5, tz)
 
 
 static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
@@ -266,7 +293,7 @@ static func _board(c: PoiCanvas, x: float, z: float) -> void:
 
 ## The pole: down across the road, up on its post for who has paid.
 static func parts(spec: Dictionary) -> Array:
-	if String(spec["state"]) in ["ruined", "abandoned"]:
+	if String(spec["state"]) in ["ruined", "abandoned"] or D.did(spec, "mo_bar"):      # (whoever has minded it once has it from his moment)
 		return []
 	var side := _side(spec)
 	var ln := _lane(spec) * 2.0 + 1.6
@@ -275,7 +302,7 @@ static func parts(spec: Dictionary) -> Array:
 
 static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 	var side := int(_side(spec))
-	var up := D.did(spec, "toll")
+	var up := D.did(spec, "toll") or _astride(spec) != 0.0      # over the town's own road folk go all day: down it would stop them all
 	for t in int((_lane(spec) * 2.0 + 1.0) * PoiCanvas.INV):
 		var i := c.cx - (0 if up else side * t)
 		var y := c.gy + (t if up else 0)

@@ -24,6 +24,7 @@ from play_sheet import clicks  # noqa: E402
 
 BACKGROUND = ("bed", "music")
 GONE_M = 10.0
+SEEN_M = 15.0                  # a stag that roars forty metres off in a wood need not be there to be seen; one beside him must
 
 
 def looks(path: Path) -> list[dict]:
@@ -63,8 +64,55 @@ def sums(rows: list[dict]) -> dict:
     for r in walk:
         for s in r["on"]:
             by[s["c"].rstrip("0123456789").rstrip("_")] = by.get(s["c"].rstrip("0123456789").rstrip("_"), 0) + 1
+    beasts = [s for r in walk for s in r["on"] if s["k"] == "beast" and s.get("me", 99.0) <= SEEN_M]
+    out["% of the beasts' voices and steps within 15 m without a body"] = pct(sum(not has_body(s) for s in beasts), len(beasts))
+    out["covered by the rest, % of a kind's looks (mostly by)"] = ", ".join(f"{key} {v:.0f}{f' ({c})' if c else ''}" for key, (v, c) in covers(walk).items())
     out["most often"] = ", ".join(f"{c} {pct(n, len(walk)):.0f}%" for c, n in sorted(by.items(), key=lambda q: -q[1])[:12])
     return out
+
+
+def bands_of(cue: str, sfx: Path = Path(__file__).resolve().parents[2] / "game" / "audio") -> np.ndarray | None:
+    """The cue's shape in thirds of an octave, its whole at 0 dB; None when it is no file (a player with a stream of its own)."""
+    if cue not in _BANDS:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audio_audit"))
+        import heard_beside as hb
+        f = next((q for d in ("sfx", "amb", "music") for q in sorted((sfx / d).glob(f"{cue}*")) if q.suffix in (".ogg", ".mp3", ".wav")), None)
+        e = None if f is None else np.mean(hb.spectrum(k.read(f)[: 12 * k.SR]), axis=0)
+        _BANDS[cue] = None if e is None else e / max(1e-12, float(e.sum()))
+    return _BANDS[cue]
+
+
+_BANDS: dict[str, np.ndarray | None] = {}
+UNDER_DB = 3.0                 # a source is covered when in no band of its own it stands so far over all the others together
+
+
+def covers(rows: list[dict]) -> dict:
+    """What covers what, look by look: of each kind of source that stands at a place, in how many of its looks it is covered by the rest,
+    and by which cue most of all. By the loudness at his ear and the shape of the files; it says nothing of a sound that swells and sinks."""
+    n: dict[str, int] = {}
+    under: dict[str, int] = {}
+    by: dict[str, dict[str, int]] = {}
+    for r in rows:
+        on = [(s, b) for s in r["on"] if (b := bands_of(s["c"])) is not None]
+        if len(on) < 2:
+            continue
+        p = np.array([b * 10 ** (s["db"] / 10) for s, b in on])
+        base = np.array([s["c"].rstrip("0123456789").rstrip("_") for s, _ in on])
+        for i, (s, b) in enumerate(on):
+            if s["k"] in BACKGROUND or "m" not in s:
+                continue
+            own = b > b.max() * 10 ** -1.5
+            n[s["k"]] = n.get(s["k"], 0) + 1
+            others = base != base[i]                                       # (the stroke before it, of the same bell, covers nothing)
+            if not others.any():
+                continue
+            if np.max(p[i][own] / np.maximum(p[others][:, own].sum(axis=0), 1e-15)) < 10 ** (UNDER_DB / 10):
+                under[s["k"]] = under.get(s["k"], 0) + 1
+                rest = p[:, own].sum(axis=1)
+                rest[~others] = 0
+                c = on[int(np.argmax(rest))][0]["c"]
+                by.setdefault(s["k"], {})[c] = by.setdefault(s["k"], {}).get(c, 0) + 1
+    return {key: (pct(under.get(key, 0), n[key]), max(by[key], key=lambda c: by[key][c]) if key in by else "") for key in sorted(n)}
 
 
 def loud(path: Path) -> dict:

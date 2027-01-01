@@ -13,10 +13,16 @@
  "nodes": {
   "start": {
    "says": [
-    "Sergeant Pike brought him home in the night. He's thin. He's asleep."
+    {
+     "say": "Sergeant Pike brought him home in the night. He's thin. He's asleep.",
+     "feel": "relieved"
+    }
    ],
    "again": [
-    "He's still asleep."
+    {
+     "say": "He's still asleep.",
+     "feel": "relieved"
+    }
    ],
    "rows": [
     {
@@ -24,7 +30,10 @@
      "say": "I said that I would go.",
      "ends": true,
      "answer": [
-      "You did."
+      {
+       "say": "You did.",
+       "feel": "stern"
+      }
      ]
     },
     {
@@ -32,7 +41,10 @@
      "say": "I'm glad he's home.",
      "ends": true,
      "answer": [
-      "Yes. So am I."
+      {
+       "say": "Yes. So am I.",
+       "feel": "relieved"
+      }
      ]
     },
     {

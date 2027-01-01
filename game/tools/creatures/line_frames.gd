@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane creatures: the smugglers' queen with her chain and her rope (creatures/hand_line.gd), six moments beside each other.
 ##   godot --path game --script res://tools/creatures/line_frames.gd -- out=<dir>
 
-const MOMENTS := [["chain", 0.2], ["chain", 0.55], ["chain", 0.8], ["hook", 0.2], ["hook_stuck", 0.5], ["swings_over", 0.4]]
+const MOMENTS := [["chain", 0.55], ["hook", 0.24], ["hook", 0.5], ["hook", 0.7], ["hook_stuck", 0.5], ["swings_over", 0.4]]
 
 
 func _initialize() -> void:

@@ -148,6 +148,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 		await c.D.go_to(biz)
 		await c.D.press(&"interact")
 		await c.D.frames(3)
+		if "evening:counter" in c.D.card_ids():        # from this side the key opens the wares sold at the same door: its row leads in
+			await c.D.click("evening:counter")
+			await c.D.frames(3)
 		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
 			if not c.tl().is_open_now(c.v, biz):
 				await c.D.click("leave")
@@ -167,6 +170,10 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 func _leave() -> void:
 	if c.tl().card_open():
 		await c.D.click("leave")
+	# A house's own card ("go in"), which is not the services': left open it held every key after it.
+	if c.v.hud_orchestrator.is_interaction_card_open() and not Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("arrest:")):
+		c.v.hud_orchestrator.interaction_card.close()
+		await c.D.frames(2)
 
 
 ## The first row of the shelf whose use has `key` ("" for none).
@@ -264,11 +271,13 @@ func _witness(rec: Dictionary) -> Dictionary:
 	var towns: ValleyLawTowns = c.life().towns_of(c.v)
 	var tw := towns.town(int(rec["settlement_id"]))
 	var skip := {}
+	var grave := {}
 	for _t in 6:
 		if not await _theft(rec, skip):
 			return {"ok": false, "how": "nothing to steal in sight of anybody"}
 		var store: Object = c.v.session.deeds.store
-		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS)
+		# Whoever has a matter of the place on his mind says that alone for the day (SettlementTalk.grave_only): he is not asked (`grave` below).
+		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS and not grave.has(a.key))
 		# A quiet village may have one pair of eyes near its stalls all morning (Osustead: 15 of 114 out of doors, one within 14 m). From the
 		# fourth theft on that one is enough, and must say so.
 		var want := 2 if _t < 3 else 1
@@ -293,17 +302,29 @@ func _witness(rec: Dictionary) -> Dictionary:
 				await c.D.frames(3)
 				await c.D.click("talk")              # a keeper at their stall: "A word with ..."
 				if talk.is_open() or not c.tl().card_open() and (c.D.card_ids() as PackedStringArray).is_empty():
-					if talk.is_open():
+					if talk.is_open() and talk.talking_key == a.key:
 						break
+					if talk.is_open():               # the key was his neighbour's
+						talk.close()
+						await c.D.frames(20)
+						continue
 				_why("no talk with %s" % a.name, Vector3(a.pos2.x, 0.0, a.pos2.y))
 				await _leave()
 				SettlementServices.of(c.v).close_card()
+				if (c.D.card_ids() as PackedStringArray).has("leave"):      # somebody else's card, a village's elder: left up it swallowed every talk after it
+					await c.D.click("leave")
+					await c.D.frames(3)
 			if talk.is_open():
+				if bool(talk.last_response.get("grave", false)):
+					grave[a.key] = true
 				for l: Dictionary in talk.last_response.get("lines", []):
 					if String(l.get("kind", "")) == "witness" and not said.any(func(s: String) -> bool: return s.begins_with(talk.talking_key)):
 						said.append("%s: %s" % [talk.talking_key, l["text"]])
 				talk.close()
 				await c.D.frames(3)
+		if said.size() < want and saw.any(func(a: SettlementCrowd.Agent) -> bool: return grave.has(a.key)):
+			print("  WHY again: on the mind of %s is a matter of the place" % str(grave.keys()))
+			continue
 		if said.size() >= want:
 			return {"ok": true, "how": "%d of %d say so" % [said.size(), saw.size()], "saw": str(said)}
 		return {"ok": false, "how": "%d saw it, %d said so" % [saw.size(), said.size()], "saw": str(said) + str(store.extra.size())}
@@ -394,6 +415,7 @@ func _theft(rec: Dictionary, skip: Dictionary) -> bool:
 		if what.has("stall"):
 			await c.walk_and_press(what["pos"], 1.0)
 			await c.D.click("steal")
+			c.D.LJ.StallHand.shut(c.v)
 			await _leave()
 			SettlementServices.of(c.v).close_card()
 		else:
@@ -417,6 +439,9 @@ func _witness_free(rec: Dictionary) -> bool:
 			break
 		if not (c.law().charges_here(_slot()) as Array).is_empty():
 			return true
+		var eyes: Array = c.life().towns_of(c.v).observers(c.v.session.deeds.ensure())
+		print("  WHY no charge: theft %d at %02d:%02d, eyes within 14 m %d, last deed %s" % [_t + 1, int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), eyes.filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(c.v.player_actor.global_position) < 14.0).size(),
+			str((c.v.session.deeds.log as Array).back()).left(260)])
 		await c.seconds(3.0)
 	# Nobody in the street saw it (a small place at noon): within the hour whoever he robbed at their own stall counts the till.
 	ValleyLawLife.pass_minutes(c.v, 61)
@@ -478,6 +503,9 @@ func _why(what: String, at: Vector3) -> void:
 	var we := WeWeatherLife.on(c.v)
 	print("  WHY guard: %s; the law holds the watch: %s; in a fight %s; sight %.2f, air '%s'; body %s" % [ag.get("guard_name", "-"), c.law().holds_watch(_slot(), p, Vector3.INF), c.v._deeds_presenter()._in_a_fight(),
 		(we.eyes() if we != null else 1.0) * ValleyStealth.share(c.v), we.air() if we != null else "", "none" if body == null else "%s, %.1f m, phase %s, held %s" % [str(body.pos), Vector2(body.pos.x - p.x, body.pos.z - p.z).length(), str(body.phase), str(body.get(&"held"))]])
+	var orch: Object = c.v.hud_orchestrator
+	print("  WHY open: any %s, orchestrator %s, card '%s', talks %s/%s, road's page %s, held %s" % [c.v._is_any_modal_open(), orch.is_any_modal_open(), str((orch.interaction_card.get(&"_spec") as Dictionary).get("title", "")) if orch.is_interaction_card_open() else "", ValleyTalk.of(c.v).is_open(),
+		SettlementTalk.of(c.v).is_open(), ValleyOrientation.is_asking(c.v), c.v.world.is_held(c.v.player_actor)])
 	print("  WHY %s: he at %s, %.1f m from it, %02d:%02d; card %s, services' card %s; E: %s; near: %s; goal %s; pursuit %s" % [what, str(p.snapped(Vector3.ONE * 0.1)),
 		Vector2(p.x - at.x, p.z - at.z).length(), int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), str(c.D.card_ids()), str(SettlementServices.of(c.v)._card_ctx.keys()),
 		str(c.v.interact_target()).left(200), str(stalls), str(c.v.session.deeds.arrest_goal(_slot())).left(300),

@@ -1,6 +1,17 @@
 {
- "_": "Files that draw and are not on the list of scenes/valley/first_looks.gd. not_sudden: looked at, stands before the card goes or behind a card of its own. not_judged_yet: nobody has looked; this list only gets shorter, a NEW effect goes on the list of first_looks.gd. not_judged_first_hours: met in the first two hours of play (weather, animals, fights, the Flagon, houses, the first dungeon, the horse): judged first.",
- "not_sudden": [],
+ "_": "Files that draw and are not on the list of scenes/valley/first_looks.gd. not_sudden: looked at, stands before the card goes or behind a card of its own, or is put up, hidden, with its level long before it is seen and wears what the level wears. land_graves: a stone in the one material of the props of every place (AiProps.material), which has stood in view since the first street. not_judged_yet: nobody has looked; this list only gets shorter, a NEW effect goes on the list of first_looks.gd. not_judged_first_hours: met in the first two hours of play (weather, animals, fights, the Flagon, houses, the first dungeon, the horse): judged first.",
+ "not_sudden": [
+  "res://scenes/valley/sk/valley_ways.gd",
+  "res://world/dungeons/db/db_barrow_refuge.gd",
+  "res://world/dungeons/db/howe_keeper.gd",
+  "res://world/dungeons/db/lord_bowls.gd",
+  "res://world/dungeons/db/lord_pieces.gd",
+  "res://world/dungeons/db/lord_tide.gd",
+  "res://world/dungeons/db/site_hung_load.gd",
+  "res://world/dungeons/site/site_late_ways.gd",
+  "res://world/dungeons/site/site_movers.gd",
+  "res://world/killing/land_graves.gd"
+ ],
  "not_judged_first_hours": [
   "res://actors/critters/critter_rig.gd",
   "res://actors/critters/critter_world.gd",
@@ -68,7 +79,6 @@
   "res://world/dungeons/roost_beast.gd",
   "res://world/fauna/beast_tracks.gd",
   "res://world/fauna/region_fauna_view.gd",
-  "res://world/grammar/voxel_smoke.gdshader",
   "res://world/interior_cut.gdshader",
   "res://world/interior_view.gd",
   "res://world/roadside/region_roadside.gd",
@@ -178,7 +188,6 @@
   "res://world/pois/bodies/sk/live.gd",
   "res://world/pois/bodies/sk/mirage_lake.gd",
   "res://world/prop_baker.gd",
-  "res://world/region/far_site.gdshader",
   "res://world/region/moored_boat.gd",
   "res://world/region/region_pager.gd",
   "res://world/region/region_sites.gd",

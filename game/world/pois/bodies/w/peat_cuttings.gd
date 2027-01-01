@@ -5,6 +5,7 @@ extends RefCounted
 ## Three of a kind differ in how the face runs, its steps, how far the summer's drying has come. `used.robbed`: no stacks.
 
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -77,8 +78,8 @@ static func _face(c: PoiCanvas, steps: int, bend: float, bay: float) -> void:
 				c.fill(role, i, c.gy + y, k, i, c.gy + y, k)
 			if n == steps:
 				c.fill("ground", i, c.gy + top, k, i, c.gy + top, k)
-				if c.h(i, k, 71) < 0.12:
-					c.fill("straw", i, c.gy + top + 1, k, i, c.gy + top + 1 + int(c.h(i, k, 72) * 4.0), k)
+				if c.h(i, k, 71) < 0.03:
+					Green.small(c, "tuft", (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S, 0.8 + 0.5 * c.h(i, k, 72), float(top + 1) * PoiCanvas.S, i)
 	# The spade with its wing, left in the second step.
 	D.tool(c, 1.0, -4.9, D.METAL, 1.4, 0.75)
 

@@ -3,6 +3,7 @@
 // Every literal is an exact rational (FXR) so formulas are bit-identical on every build; formula
 // order is part of the golden (§3.2).
 #include <algorithm>
+#include "lairs.h"
 #include "pipeline.h"
 #include "situations.h"
 
@@ -844,7 +845,7 @@ void relief_came(World& w, Party& p, fxl load) {
 //   war      TRV_Encounter (key = tick): a host at war with the caravan's realm within 8 km of it (or 3 km of its
 //            goal): 40 % x economy.caravan_war_delay of a 1-3 day detour (the 2 km raid stays the daily pass's);
 //   road     TRV_Encounter (key = tick ^ "ROAD"): danger = half the province danger + (0.5 - safety of the nearest town)+ +
-//            half the threat of the worst lair within 4 km, clamped to 1. A loaded caravan is plundered with
+//            the threat of the worst den of that town within 4 km, clamped to 1. A loaded caravan is plundered with
 //            danger x 1 % x economy.caravan_raid_rate (EK_CARAVAN_LOST, subkind bandits | beasts, actor 1 = the town
 //            it was lost near; a caravan_missing Situation as the army raid opens), else held 1-2 days with
 //            danger x 15 % x the same knob.
@@ -882,7 +883,9 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
     }
 }
 // How dangerous the country is at (x, z), 0..1, and whose danger it is: half the province's danger and what the nearest
-// town's safety lacks of a half (robbers), or the strongest lair within 4 km (beasts).
+// town's safety lacks of a half (robbers), or the strongest den of that town within 4 km (beasts). Only that town's own dens
+// count: a world has a dozen within 4 km of any road, and when the strongest of all of them spoke, a town that had emptied its
+// den lost as many carts as before (docs/cloud/w/CARTS_AND_DENS.md).
 void road_danger(const World& w, const std::vector<u32>& lairs, size_t prov, i32 x, i32 z, EntityId near, fx& danger, u8& why, EntityId& who) {
     const Settlement& ns = w.settlement(near);
     const fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
@@ -891,9 +894,8 @@ void road_danger(const World& w, const std::vector<u32>& lairs, size_t prov, i32
     for (u32 li : lairs) {
         const Site& st = w.sites[li];
         const i64 dx = (i64)st.cell_x - x, dz = (i64)st.cell_z - z;
-        if (dx * dx + dz * dz < lim && st.threat > beasts) { beasts = st.threat; lair = st.id; }
+        if (dx * dx + dz * dz < lim && st.threat > beasts && lair_town(w, st) == near) { beasts = st.threat; lair = st.id; }
     }
-    beasts = fx_mul(beasts, F(1, 2));
     danger = fx_clamp(fx_add(bandits, beasts), 0, FX_ONE);
     why = beasts > bandits ? (u8)CH_BEASTS : (u8)CH_BANDITS;
     who = why == CH_BEASTS ? lair : 0;
