@@ -15,6 +15,7 @@ var v: LivingValley = null
 var vt: ValleyTalk = null
 var launcher: RealmLauncher = null
 var read := {}                # text -> where it stood
+var _of_elsewhere := RegEx.create_from_string(" of (?!Belorgard)[A-Z]")
 var fails := 0
 var n := 0
 
@@ -151,6 +152,8 @@ func _world(world: String, want: String) -> void:
 	var wrong: Array = []
 	for t: String in read:
 		var m := hand.search(t)
+		while m != null and _of_elsewhere.search(t, m.get_end()) != null and _of_elsewhere.search(t, m.get_end()).get_start() == m.get_end():
+			m = hand.search(t, m.get_end())           # ("Maud of Keliwick" is somebody of this world)
 		if m != null:
 			wrong.append([read[t], m.get_string(), t.left(160)])
 	_check(wrong.is_empty(), "HL2 %s: nothing of the preset's town in %d things he read" % [at, read.size()], wrong)

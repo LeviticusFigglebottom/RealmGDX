@@ -115,6 +115,11 @@ func _words() -> void:
 	for doc: Array in [["matters", TownMatters.data()], ["giver_work", ValleyErrands.giver_doc()], ["mounts", AiData.load_doc("mounts")], ["orientation", OrientationLine.data()], ["stories", StoryEngine.words()], ["lines", StoryEngine.lines()]]:
 		_scan(String(doc[0]), doc[1], re, left)
 	_check(left.is_empty(), "HC7 no table still names one of them", [left.size(), left.slice(0, 12)])
+	left = []
+	var strings := UiPanelModel.shared_strings()
+	for k: String in strings.all_keys():           # (no word to set in, or some: both ways through the table)
+		_scan(k, strings.tr_marked(k), re, left)
+	_check(left.is_empty(), "HC7 nor a word of the screens, %d looked at" % strings.key_count(), [left.size(), left.slice(0, 30)])
 
 
 func _scan(at: String, v: Variant, re: RegEx, out: Array) -> void:

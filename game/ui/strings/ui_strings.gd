@@ -990,6 +990,7 @@ func _resolve_plural_template(key: String, count: int) -> Dictionary:
 
 
 func _render_resolved_template(key: String, template: String, params: Dictionary) -> String:
+	template = HomeCast.told(template)
 	var effective := pseudo_localize(template) if pseudo_localize_enabled else template
 	if not effective.contains("{") and not effective.contains("}"):      # most words: nothing to set in
 		return InputPrompt.fill(effective) if effective.contains("[@") and not _keep_markers else effective
