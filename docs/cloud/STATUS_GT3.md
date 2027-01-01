@@ -1704,3 +1704,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 13:11 UTC: GT3 takes of 0101_130950_worldgen-d1-p4 (95823945): test_town_duties test_house_trades test_town_every_house test_settlement_people. Results in RES_0101_130950_worldgen-d1-p4_gt3.md.
 - 2027-01-01 13:13 UTC: GT3 takes of 0101_131224_dungeons-truth-alone2 (46bb3ddb): test_db_judge_live test_db_judge test_every_script_loads test_site_presets test_site_made test_site_composer test_site_way_out. Results in RES_0101_131224_dungeons-truth-alone2_gt3.md.
 - 2027-01-01 13:14 UTC: GT3 takes of 0101_131114_dungeons-moments (322cd42e): test_every_script_loads test_site_moments test_site_moments_played test_db_posts_e2e test_db_posts test_db_site_after. Results in RES_0101_131114_dungeons-moments_gt3.md.
+- 2027-01-01 13:17 UTC: GT3 takes of 0101_131625_dungeons-truth-alone3 (c7185ae5): test_db_judge. Results in RES_0101_131625_dungeons-truth-alone3_gt3.md.
