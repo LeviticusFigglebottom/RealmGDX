@@ -23,11 +23,19 @@ func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
 		_fail += 1
 
 
+static var ONLY := -1
+static var anew := false
+
+
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--seeds")
 	if i >= 0 and i + 1 < a.size():
 		SEEDS = int(a[i + 1])
+	i = a.find("--only")                   # one seed by its number, and what shuts it printed (with --anew: every level walked anew each round)
+	if i >= 0 and i + 1 < a.size():
+		ONLY = int(a[i + 1])
+	anew = a.has("--anew")
 	i = a.find("--kinds")
 	if i >= 0 and i + 1 < a.size():
 		KINDS = Array(a[i + 1].split(","))
@@ -122,6 +130,14 @@ static func play(p: Dictionary) -> Dictionary:
 		why.append("rooms not reached without secrets: %s" % str(missed.slice(0, 4)))
 	if not lock_leaks.is_empty():
 		why.append(str(lock_leaks.slice(0, 2)))
+	if ONLY >= 0 and not why.is_empty():
+		for lk: Dictionary in locks:
+			var pid := SiteLive.guard_of(p, "key", String(lk.id))
+			print("  SHUT %s | its key is held by %s: %s" % [str(lk), pid if pid != "" else "nobody", str(SiteLive.puzzle_of(p, pid)).left(1500) if pid != "" else ""])
+		for li in nl:
+			print("  SHUT level %d: %s reached of %s; points %s; links %s" % [li, str(((last[li] as Dictionary).reached_rooms as Dictionary).keys()) if last.has(li) else "-", str(((p.levels[li] as Dictionary).rooms as Dictionary).keys()),
+				str((last[li] as Dictionary).get("reached_points", [])) if last.has(li) else "-", str((last[li] as Dictionary).get("reached_links", [])) if last.has(li) else "-"])
+		print("  SHUT links %s" % str((p.links as Array).map(func(l: Dictionary) -> Array: return [l.id, l.kind, l.from_level, l.from_room, l.to_level, l.to_room])))
 	# then the secrets: every room
 	var secret_missed: Array = []
 	for li in nl:
@@ -167,7 +183,7 @@ static func _walk(walks: Dictionary, b: Dictionary, p: Dictionary, li: int, clos
 	var ids := closed.keys()
 	ids.sort()
 	var shut := str(ids)
-	if not walks.has(li) or String(walks[li][0]) != shut:
+	if anew or not walks.has(li) or String(walks[li][0]) != shut:
 		walks[li] = [shut, SiteDungeonWalk.lint(b, p, li, {closed = closed if not closed.is_empty() else {"-": true}})]
 	return walks[li][1]
 
@@ -213,6 +229,8 @@ func _run() -> void:
 		var tk := Time.get_ticks_msec()
 		var plans: Array = []
 		for s in SEEDS:
+			if ONLY >= 0 and 5000 + s * 6007 != ONLY:
+				continue
 			var tier := 1 + (s % 6)
 			var seed := 5000 + s * 6007
 			plans.append(SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "p%d" % seed, seed = seed, kind = kind, tier = tier, biome = "mixed_forest"}), knobs, RU, TH))
