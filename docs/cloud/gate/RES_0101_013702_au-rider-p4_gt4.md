@@ -2,6 +2,9 @@
 - branch: claude/cloud-au-p4-rider; run on fd4aa5db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
+**world_audio_bridge green; valley_mounts 111 of 112, and the one row was the clock:** ridden 112.7 us with another game beside it, 72.8 us alone (under 100), idle 1.9 us, live average 116.2 us.
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_world_audio_bridge | --fixed-fps 60 | PASS | 58 | 3.6 | 0 | - | fd4aa5db |
