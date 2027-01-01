@@ -8,6 +8,8 @@ extends SceneTree
 ##   LD6  the lords nobody can ever meet are named: LATENT and no other
 ##   LD7  who holds a place is known before it is planned (SiteDungeonPlanner.holder_of), and a place whose kind's own lord is not of its
 ##        people ends at the lord of those who hold it, where the data has one and he is not met already
+##   LD8  in WORLDS worlds every lord a kind has of its own is met at least once, but for SELDOM (their kinds are never drawn: they wait
+##        for bodies of their own, claude/prod-creatures-tells-p4, and then get their places)
 ##   LD5  planted: without the rule the lords come back
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_deal.gd [-- --worlds=N]
 
@@ -15,6 +17,7 @@ const Play := preload("res://world/dungeons/tests/test_site_dungeon_play.gd")
 const WORLDS := 12
 const GONE := 5
 const LATENT := ["vault_warden"]      # theme-lint: ok (the id of a row; his places are still to be given him)
+const SELDOM := ["day_keeper", "sapper_captain", "vault_warden"]      # theme-lint: ok (ids of rows in bosses.json)
 
 var fails := 0
 var passes := 0
@@ -54,6 +57,9 @@ func _run() -> void:
 	var twice := [0, 0]
 	var guess: Array = []
 	var held := 0
+	var met := {}
+	var kinds := {}
+	var pois := {}
 	for w in range(1, n + 1):
 		var now := roster(w, LordDeal.FROM)
 		LordDeal.planted_nobody = true
@@ -63,6 +69,11 @@ func _run() -> void:
 		for id: String in now.plans_by_site_id:
 			var l := lord(now.plans_by_site_id[id])
 			(here.get_or_add(l, []) as Array).append(id)
+			met[l] = int(met.get(l, 0)) + 1
+			var k0 := String((now.plans_by_site_id[id] as Dictionary).kind)
+			kinds[k0] = int(kinds.get(k0, 0)) + 1
+			var o := String((now.records_by_site_id[id] as Dictionary).get("poi", ""))
+			pois[o] = int(pois.get(o, 0)) + 1
 		var had := {}
 		for id2: String in was.plans_by_site_id:
 			var l2 := lord(was.plans_by_site_id[id2])
@@ -116,6 +127,13 @@ func _run() -> void:
 	_ok(moved.is_empty(), "LD3 no older journey and no other place of a new one changes", str(moved.slice(0, 6)))
 	_ok(shut.is_empty() and gone > 0, "LD4 %d of them can be gone through in their voxels to him" % gone, str(shut))
 	_ok(LordDeal.never_met() == LATENT, "LD6 nobody but %s waits in the data and can never be met" % str(LATENT), str(LordDeal.never_met()))
+	print("  met %s" % str(met))
+	print("  kinds %s" % str(kinds))
+	print("  pois %s" % str(pois))
+	var unmet: Array = (DbBossBook.data().get("bosses", []) as Array).map(func(b: Dictionary) -> String: return String(b.id)).filter(func(x: String) -> bool: return not met.has(x))
+	unmet.sort()
+	if n >= WORLDS:
+		_ok(unmet == SELDOM, "LD8 in %d worlds every lord is met but %s" % [n, str(SELDOM)], "never met: %s" % str(unmet))
 	_ok(guess.is_empty() and held > 0, "LD7 %d places end at the lord of the people who hold them, not at their kind's" % held, str(guess.slice(0, 5)))
 	_ok(twice[0] >= n, "LD5 planted: without the rule the lords come back (%d times)" % twice[0])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
