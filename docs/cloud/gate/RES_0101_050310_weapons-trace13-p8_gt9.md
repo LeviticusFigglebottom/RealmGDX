@@ -6,6 +6,8 @@ By the lead's word of 05:44 UTC taken over from GT6, who had not begun it.
 
 **Taken by GT9, 05:45 UTC: probe_home_lens.** What is not named here is free.
 
+**The trace, not a verdict:** every line is below. What stands out by number: between T0660 and T0685 of the cottage (-1.8/-3.6, yaw 478 to 523) the arm shrinks from 0.45 to 0.25 m while the free way to his left is 4.00 m, and at T0685 it goes OUT.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_home_lens [--fixed-fps 60] | c3212927 | **FAIL** rc=1 | 223 | 5.1 | 0 |
