@@ -6,7 +6,7 @@
 
 **test_town_voices_live on c12d109c: 9 of 10, TV1 red for 2 talks of 120.** Both open with the line that remembers him and bring no word of the person's own beside it: Draunbrook day 0, Ceita Balross ("The meat & fish, earlier today. I never forget a thing I've sold."), and Fenothas day 1, Juta of Wilaebrook ("You were here yesterday. I said you'd be back."). Both lines have the kind `remember`. TV2 to TV5 and the rest are green.
 
-**test_fallen_ruler_told on c12d109c: 7 of 8, the second FR04 red: of 7 who had news for him, the question for it stood with 1.** Named: Marta Quillfeather, Thirza Marsh, Odile Vane, Torwald Reed, Kit Marsh, Goodwife Berta Lowe. Your join6 (cf9840d2) explains it (the town's trouble is the first answer of that one row) and mends both: I run both suites there, 0101_014231_people-join6-p4.
+**test_fallen_ruler_told on c12d109c: 7 of 8, the second FR04 red: of 7 who had news for him, the question for it stood with 1.** Named: Marta Quillfeather, Thirza Marsh, Odile Vane, Torwald Reed, Kit Marsh, Goodwife Berta Lowe. Your join6 (cf9840d2) explains it (the town's trouble is the first answer of that one row) and mends both: the newer commits are asked for and named on the pages of join6 and join7.
 FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
