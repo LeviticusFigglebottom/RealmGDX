@@ -1,11 +1,22 @@
-# Result 0101_031619_rooms-walls2-p4_gt3 (part, 2 to come, 03:27 UTC, by GT3)
+# Result 0101_031619_rooms-walls2-p4_gt3 (part, 1 to come, 03:28 UTC, by GT3)
 - branch: claude/prod-rooms-inside-p4 @ c5b633b64; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_life_house_outside, test_town_trade_rooms.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_house_outside.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_town_home_visits | PASS | 34 | 3.5 | 1 |
 | test_town_home_walls | PASS | 254 | 4.9 | 1 |
+| test_town_trade_rooms | **red** | 217 | 5.1 | 1 |
+
+test_town_trade_rooms:
+```
+FAIL VR2 smithy inside; Godric Dray at work 1.9 m from the door
+FAIL VR3 smithy the keeper's own card, and one job done:   ['[@interact] Go in at Dray's Forge' ]
+FAIL VR4 smithy 0 pieces tell of the trade  [[]; words for what is not there []]
+FAIL VR1 farmstead_barn '[@interact] Go in at The Horseshoe Yard'; Godric Dray (smith), Cuthbert (striker), Godric (apprentice), Ysolde (apprentice)  [Somebody is in]
+FAIL VR2 farmstead_barn inside; Joan Ashdown at work 3.0 m from the door
+FAIL VR3 farmstead_barn the keeper's own card, and one job done:   ['[@interact] Look at the stalls' ]
+```
