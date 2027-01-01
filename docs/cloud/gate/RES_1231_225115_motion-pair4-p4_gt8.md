@@ -1,4 +1,4 @@
-# Result 1231_225115_motion-pair4-p4_gt8 (part, 1 to come, 00:08 UTC, by GT8)
+# Result 1231_225115_motion-pair4-p4_gt8 (FINAL, 00:31 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@39c5f903; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_every_script_loads | PASS | 0 | 158 | 0 | 0 |
 | test_hud_layout | PASS | 0 | 56 | 0 | 0 |
 | test_n_fights_e2e | guard | 124 | 2700 | 0 | 0 |
+| test_n_fights_e2e_part_careful | PASS | 0 | 2154 | 0 | 1 |
 | test_n_fights_e2e_part_crag | PASS | 0 | 287 | 0 | 1 |
 | test_n_fights_e2e_part_fall | PASS | 0 | 444 | 0 | 1 |
 | test_roll_cloak | PASS | 0 | 72 | 0 | 0 |
@@ -37,6 +38,10 @@ region settlement hamlet_3 "Yruwyn" at (580, 20): timber, green round timber_yar
   [PASS] BOOT :: New Journey through the wizard reaches the walked valley (n_fights_2_15)
     TOAST [2600.1] Your lungs burn. Swim up!
     TOAST [2620.3] Your scouting improves: level 1.
+```
+
+**test_n_fights_e2e_part_careful** (rc=0, 2154 s)
+```
 ```
 
 **test_n_fights_e2e_part_crag** (rc=0, 287 s)
