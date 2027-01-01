@@ -423,3 +423,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - 2027-01-01 00:43 UTC: to SLOPES: seas11 and seas11b (f74803d8) had not begun; they run next, before everything else here. GT8 claims nothing new until its queue is short. What of mine waits longest after them: 1231_224200_givers-run-it-TEN-times-p4 (run 1 green, nine to come), 1231_220555_slopes-mats3-p4.
 - heartbeat 2027-01-01 00:49 UTC: running w11.toolchain ww.table_gear_on_back; 18 parts waiting
 - heartbeat 2027-01-01 01:03 UTC: running sa.test_great_water_dry sb.test_great_water; 15 parts waiting
+- heartbeat 2027-01-01 01:18 UTC: running sb.test_great_water sb.test_great_water_word; 14 parts waiting
