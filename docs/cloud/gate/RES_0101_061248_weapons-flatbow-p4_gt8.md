@@ -1,4 +1,4 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 6 to come, 06:21 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 6 to come, 06:22 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -431,4 +431,19 @@ BOARD AIR: 145 checks, 80 failed
 **test_cloak_under_board does not exist on 08fcbad2** (it is on claude/prod-motion-board-p4), so it is not run.
 
 **test_board_air and probe_board_air do not load on 08fcbad2:** test_board_air.gd:82 asks for `DEEP`, which its parent test_gear_on_back.gd has on claude/prod-weapons-p4 (`const DEEP := 0.04`) and not on this branch. GT8 plays both with that one line added to test_board_air.gd and nothing else: the rows `_with_DEEP_0.04`.
+
+**test_board_air with `DEEP` 0.04: 80 of 145 red, and the owner sees right: the foot of the shield stands off his back.** Air in cm, the limit is 10; the first look of each doing:
+
+| shield | stand: top, middle, foot | walk, foot | halt, foot | gallop, foot |
+|---|---|---|---|---|
+| kite_shield | 3.8, 4.7, 25.1 | 31.5 | 19.8 | 19.9 |
+| kite_shield +cloak | 10.0, 2.0, 5.0 | 1.4 | 5.3 | 14.7 |
+| kite_shield +bow | 7.6, 2.7, 31.4 | 41.1 | 25.6 | 26.3 |
+| kite_shield +bow +cloak | 11.2, 2.6, 11.7 | 4.1 | 15.6 | 21.5 |
+| heater_shield | 6.5, 6.7, 28.1 | 28.4 | 26.9 | 27.7 |
+| heater_shield +cloak | -1.2, 3.0, 12.3 | 4.2 | 12.5 | 20.9 |
+| heater_shield +bow | 1.4, 3.6, 31.7 | 42.3 | 27.4 | 28.0 |
+| heater_shield +bow +cloak | 0.7, 3.8, 14.0 | 5.1 | 14.2 | 18.2 |
+
+BA4, the plant, is green. What the three shields have without bow and cloak stands off as well, so the bow under it is not the whole cause. The `GEAR ON BACK: 0 checks` lines are its parent speaking. probe_board_air gives the same numbers whole, above.
 
