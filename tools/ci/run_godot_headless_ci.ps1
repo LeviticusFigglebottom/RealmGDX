@@ -1313,6 +1313,8 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_ride_smooth"; Script = "res://mounts/tests/test_ride_smooth.gd" },
+    @{ Name = "test_ride_smooth_144"; Script = "res://mounts/tests/test_ride_smooth_144.gd" },
     @{ Name = "test_first_half"; Script = "res://tests/gauges/test_first_half.gd" },
     @{ Name = "test_evening_by_mouse"; Script = "res://tests/playtest3/test_evening_by_mouse.gd" },
     @{ Name = "test_to_the_crag"; Script = "res://tests/playtest3/test_to_the_crag.gd" },
