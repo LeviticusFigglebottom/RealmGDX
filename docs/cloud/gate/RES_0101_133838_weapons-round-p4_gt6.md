@@ -6,7 +6,7 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test
 
 **table_gear_on_back on 8f9e2e32: 27 red, 1 NEW: GB6, the round shield's man at a swim, his arming sword 6.0 cm under his skin** (4 allowed). It is the same thing that stands as open for the buckler, the hatchet and the short heater's man (6.0 each), so it came to light because the round shield is now the game's own. The other 26 are the known ones of 67e29cfa, to a millimetre.
 
-**test_board_air on 8f9e2e32: 8 red, every one the BUCKLER, a shield this suite did not have on 67e29cfa (green there, 91 checks; now 97). The kite and the heater have nothing new.**
+**test_board_air on 8f9e2e32: 8 red, every one the game's own round shield (told as "buckler"). On 67e29cfa the suite was green because its round row measured the heater a second time; this is the first time the round one is looked at, so nothing says that it was ever better. The kite and the heater have nothing new.**
 - BA3, the sword at his hip stands in the buckler on his back: 1.8 to 2.2 cm standing, halted and at a gallop, over a bow too; **5.8 cm when he walks**;
 - BA1, over a bow and under a cloak, standing: 7.5 cm of air at its top where it has 0.6 without the bow.
 **test_gear_on_back green.** test_at_ease follows.
