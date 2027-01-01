@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 21 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 20 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **36 pass, 10 red, 21 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 42
+- **36 pass, 11 red, 20 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 42
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -64,6 +64,7 @@
 | test_wave9_wilderness_sites_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 195 | 5.4 | 0 |
 | test_wave8_valley_encounters_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 185 | 5.6 | 0 |
 | test_wave7_valley_stations_gt9b (ten_frames_before_each_E) | 070e4a28 | pass | 146 | 5.0 | 0 |
+| test_war_preset_old_gt9 (waits_three_times_as_long) | 070e4a28 | **FAIL** rc=1 | 777 | 5.2 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -146,4 +147,50 @@ GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card
 GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
 GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
 GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
+```
+
+**test_war_preset_old_gt9 (waits_three_times_as_long)** @ 070e4a28 (rc=1, 777 s)
+```
+FAIL [OLD] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 72 m off, alone true, opened by itself false, card '', state 'coming', pending ["terms"])
+FAIL [OLD] the terms it has earned are on a card  ( ["chest_put_money", "chest_take_money", "chest_back"])
+FAIL [OLD] a click ends the war at the price the count gives  ( treasury 1666 -> 1666)
+```
+
+test_war_preset_old_gt9 (waits_three_times_as_long) @ 070e4a28, lines asked for:
+```
+-- OLD
+PASS [OLD] the crown's card said it is at war  (A Beset Crown / The Duchy of Toruford, under Frey of Galiaric / 18 towns, 6,620 people, 907 in the treasury. / 2 neighbours outweigh you. The strongest, the Kingdom of Caelunias, can call out 415 men to your 130. If war comes, be ready to pay or give up land. / It is at war with the Duchy of Rosarfell.)
+GT9 terms 0 s: terms at (-35.07218, 2.122728, 24.56261), 72.1 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 12 s: terms at (-30.43972, 2.377132, 25.29181), 67.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 26 s: terms at (-29.64945, 2.423348, 25.4162), 66.6 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 39 s: terms at (-28.49945, 2.475652, 25.59723), 65.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 54 s: terms at (-27.73084, 2.503117, 25.71822), 64.6 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 68 s: terms at (-26.75442, 2.510684, 25.87192), 63.6 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 83 s: terms at (-25.78062, 2.526912, 26.02521), 62.7 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 94 s: terms at (-24.84199, 2.585733, 26.17296), 61.7 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 107 s: terms at (-23.83709, 2.640364, 26.33114), 60.7 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 121 s: terms at (-22.80046, 2.691061, 26.49431), 59.6 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 136 s: terms at (-21.96564, 2.73388, 26.62572), 58.8 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 147 s: terms at (-21.24913, 2.738105, 26.73851), 58.1 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 159 s: terms at (-20.52844, 2.744265, 26.85195), 57.3 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 170 s: terms at (-19.83696, 2.75, 26.9608), 56.6 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 181 s: terms at (-19.11255, 2.75, 27.07483), 55.9 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 192 s: terms at (-18.19059, 2.75, 27.21995), 55.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 206 s: terms at (-17.17255, 2.75, 27.3802), 53.9 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 219 s: terms at (-16.27839, 2.75, 27.52096), 53.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 232 s: terms at (-15.0723, 2.75, 27.71081), 51.8 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 246 s: terms at (-14.23923, 3.0, 27.84194), 51.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 261 s: terms at (-13.22959, 3.0, 28.00087), 50.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 271 s: terms at (-12.4969, 3.0, 28.1162), 49.2 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 283 s: terms at (-11.37451, 3.0, 28.29288), 48.1 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 296 s: terms at (-10.28789, 3.0, 28.46393), 47.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 309 s: terms at (-9.267121, 3.0, 28.62461), 46.0 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 321 s: terms at (-8.471767, 2.974549, 28.74981), 45.2 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 333 s: terms at (-7.456089, 3.0, 28.90969), 44.1 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 346 s: terms at (-6.422602, 2.955256, 29.07237), 43.1 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 357 s: terms at (-5.763616, 2.946597, 29.1761), 42.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+FAIL [OLD] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 72 m off, alone true, opened by itself false, card '', state 'coming', pending ["terms"])
+PASS [OLD] the war is told once with its age and its battles, and no battle is told as news  ([{ "t": 52122600, "slot": 0, "kind": "war_old", "text": "The war of the Duchy of Toruford with the Duchy of Rosarfell is 256 days old: 8 battles won, 0 lost. Our host in the field is 44 men strong, theirs 0." }] | [])
+FAIL [OLD] the terms it has earned are on a card  ( ["chest_put_money", "chest_take_money", "chest_back"])
+FAIL [OLD] a click ends the war at the price the count gives  ( treasury 1666 -> 1666)
 ```
