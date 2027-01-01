@@ -1,12 +1,18 @@
-# Result 0101_090918_quests-after2_gt8 (part, 6 to come, 09:19 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (part, 5 to come, 09:19 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_bed_at_the_bar | PASS | 0 | 125 | 0 | 0 |
 | test_every_script_loads | **FAIL** | 1 | 138 | 2 | 0 |
 | test_one_truth_mended | **FAIL** | 1 | 165 | 0 | 1 |
 | test_orientation_line_mended | **FAIL** | 1 | 51 | 0 | 0 |
 | test_room_upstairs | PASS | 0 | 149 | 0 | 0 |
+
+**test_bed_at_the_bar** (rc=0, 125 s)
+```
+BED AT THE BAR: 5/5 passed
+```
 
 **test_every_script_loads** (rc=1, 138 s)
 ```
