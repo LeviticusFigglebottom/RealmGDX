@@ -113,7 +113,7 @@ static func compound(r: Dictionary, culture: String, work: Array, small := false
 ## The seat's wall drawn in to what stands within it, so that its houses lean on their wall and the ward between them is a yard and no meadow
 ## (a town of quarters): each corner comes towards the middle as far as the houses, the props and the inner wall let it, the gate's two together.
 static func drawn_in(r: Dictionary, rule: Dictionary) -> void:
-	if not rule.has("ring"):
+	if (rule.get("ring", []) as Array).is_empty():      # a khan's tents have no wall to draw in: their ground stays as wide as it is
 		return
 	var pts := PackedVector2Array()
 	for q: Array in rule["ring"]:
