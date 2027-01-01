@@ -1,0 +1,1896 @@
+{
+ "format": "realm-home-work/1",
+ "schema_version": 1,
+ "doc": "What the posts of a town ask of somebody who talks with them, in every journey but the preset's (HomeWork, game/quests/home_work.gd). A matter belongs to an `office` (data/ai/home_cast.json) and is given only where it is `true`: people (a culture), war, hunger, feud, siege, road (robbers), sits (drought, plague). At most `at_once` offices of a town have something at a time, drawn anew every `round_days`; neighbouring towns never have the same matter. `tell`: three ways of telling it, by who the giver is (TellerManner): blunt, warm, stiff; each {first: what it is about, offer: the rest, done: what is said when it is done}. Words in braces: an office (given name), office.full, office.he/him/his (He, His), feast, god, rite, market (this people's own) and town. Everything in `first`, `offer`, `done` and `heard` is spoken; no stage directions.",
+ "rules": {
+  "at_once": 4,
+  "round_days": 6,
+  "neighbours": 2
+ },
+ "matters": [
+  {
+   "id": "inn_benches",
+   "office": "innkeeper",
+   "title": "Benches before {feast}",
+   "days": 5,
+   "goal": {
+    "good": "timber",
+    "count": 2
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've eleven people to a bench made for six.",
+     "offer": "The benches are done for. One went on Saturday with four people on it. Two loads of timber, before {feast}, and I'll pay what the stall asks and your trouble on top.",
+     "done": "Good wood. Nobody's going through that one."
+    },
+    "warm": {
+     "first": "You've sat on my benches. You know what I'm going to ask.",
+     "offer": "They've been mended so often there's no bench left in them, bless them. {feast} is coming and I want everybody off the floor. Two loads of timber, love. I'll see you right for it.",
+     "done": "Oh, that's lovely. Sit down on the old one while you still can."
+    },
+    "stiff": {
+     "first": "This house will not seat its guests on barrels at {feast}.",
+     "offer": "I have kept this inn through worse years than this one, and nobody ate standing up. I require two loads of timber. You will have the stall's price, and a fee. I do not haggle over benches.",
+     "done": "That is what I asked for. You may tell people where it came from."
+    }
+   },
+   "reply": "What happened to the old ones?",
+   "objective": "Buy two loads of timber at a stall and bring them to {innkeeper.full}."
+  },
+  {
+   "id": "inn_slate",
+   "office": "innkeeper",
+   "title": "The smith's slate",
+   "days": 4,
+   "goal": {
+    "tell": "smith"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "{smith} owes me for a month of suppers and has started eating at home.",
+     "offer": "I don't want the money. My cellar door's off. Tell {smith} four hinges and we're square, and {smith.he} can stop looking at the other side of the street.",
+     "done": "{smith.He} said that? About time."
+    },
+    "warm": {
+     "first": "Would you have a word with {smith} for me? {smith.He}'s too ashamed to come in.",
+     "offer": "It's only a few suppers on the slate, and I miss the company. I've a cellar door that needs four hinges. Tell {smith.him} that would do nicely, and the stew's on.",
+     "done": "{smith.He}'ll hang them too? I'll put a dumpling in it."
+    },
+    "stiff": {
+     "first": "There is a debt in this house, and I will not ask for it across the bar.",
+     "offer": "I have never dunned a guest in front of others and I shall not start with {smith}. Say, in private, that four hinges for the cellar would settle it. Say it as if it had been {smith.his} own idea.",
+     "done": "Then it was settled decently. I am obliged to you."
+    }
+   },
+   "reply": "What should I say to {smith.him}?",
+   "objective": "Tell {smith.full} that the slate at the inn can be paid in hinges.",
+   "told_note": "{smith} knows that the slate can be paid in hinges.",
+   "heard": "Hinges? I've been walking past that door for a month with my head down. Tell {innkeeper.him} I'll hang them myself."
+  },
+  {
+   "id": "inn_meat",
+   "office": "innkeeper",
+   "true": {
+    "hunger": false
+   },
+   "title": "A roast for the carters",
+   "days": 4,
+   "goal": {
+    "good": "meat_fish",
+    "count": 3
+   },
+   "reward": {
+    "pay": 12,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's carters in tomorrow and I've a pot of turnips.",
+     "offer": "Nine of them, off the long road, and they'll eat the table if I let them. Three measures of meat, or fish, I'm not proud. Before they smell the turnips.",
+     "done": "That'll hold them. The turnips can go round the edge."
+    },
+    "warm": {
+     "first": "I do hate to send people up to bed hungry.",
+     "offer": "There's nine coming in off the road, cold right through, and all I have is turnips. Would you fetch me three measures of meat or fish? I'd go, only I can't leave the fire.",
+     "done": "Look at that. They'll sleep like babies."
+    },
+    "stiff": {
+     "first": "A house is judged by its table, and tomorrow mine is being judged.",
+     "offer": "Nine carters, who talk in every town from here to the sea. I will not have them talk about turnips. Three measures of meat or fish, and fresh. I shall know if it isn't.",
+     "done": "It is fresh. I looked. You may come by the kitchen door in future."
+    }
+   },
+   "reply": "How many carters?",
+   "objective": "Buy three measures of meat or fish at a stall and bring them to {innkeeper.full}."
+  },
+  {
+   "id": "inn_last_sack",
+   "office": "innkeeper",
+   "true": {
+    "hunger": true
+   },
+   "title": "The last sack",
+   "days": 3,
+   "goal": {
+    "tell": "farmer"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've one sack left and thirty people who think I've got ten.",
+     "offer": "I can't say it aloud or there'll be a crowd at the cellar. Go to {farmer}. Tell {farmer.him} I'll take barley, beans, anything that boils. Quietly.",
+     "done": "Beans. I could kiss a bean."
+    },
+    "warm": {
+     "first": "Don't say it to anybody. We're nearly out.",
+     "offer": "I've been putting more water in the soup and hoping they don't notice. They notice. They thank me all the same. Go and ask {farmer} for anything that boils, would you?",
+     "done": "By dark? Then there's soup tomorrow. Real soup."
+    },
+    "stiff": {
+     "first": "What I tell you now does not leave this room.",
+     "offer": "There is one sack in the cellar. I have told nobody, since a town that knows it is hungry behaves badly. {farmer} is discreet. Say that I will buy whatever can be boiled.",
+     "done": "Then we shall open tomorrow as on any other day. Thank you."
+    }
+   },
+   "reply": "What do you want me to ask {farmer.him}?",
+   "objective": "Tell {farmer.full} that the inn will take barley, beans or anything that boils.",
+   "told_note": "{farmer} has heard that the inn will take anything that boils.",
+   "heard": "Anything that boils? I've beans the pigs were to have. The pigs can have an opinion about it. Tell {innkeeper.him} by dark."
+  },
+  {
+   "id": "smith_iron",
+   "office": "smith",
+   "title": "Bar for the forge",
+   "days": 5,
+   "goal": {
+    "good": "iron",
+    "count": 1
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I'm beating old horseshoes into new horseshoes. It can't go on.",
+     "offer": "{factor} sees me coming and the price stands up. {factor.He} doesn't know you. One load of iron, whatever they ask, and I'll put something on top.",
+     "done": "That's clean. Hear it? That's what iron should say."
+    },
+    "warm": {
+     "first": "I've a good fire and nothing decent to put in it.",
+     "offer": "If I go to the stall I get talking, and then I've paid too much and carried home somebody's kettle as well. One load of iron. You look like somebody who can leave a stall.",
+     "done": "No kettle? You're a marvel."
+    },
+    "stiff": {
+     "first": "I do not put my mark on scrap.",
+     "offer": "My master taught me that a smith who uses bad iron signs his name to a lie. There is good bar on the square. One load. I shall pay its price, and for the carrying.",
+     "done": "It will do. I would say more, but I don't."
+    }
+   },
+   "reply": "Can't you buy it yourself?",
+   "objective": "Buy a load of iron at a stall and bring it to {smith.full}."
+  },
+  {
+   "id": "smith_hammer",
+   "office": "smith",
+   "title": "A hammer comes home",
+   "days": 4,
+   "goal": {
+    "tell": "carter"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "{carter} has my small hammer and thinks I've forgotten.",
+     "offer": "I lent it for an afternoon. That was before the swallows came. I see {carter.him} every day, and {carter.he} talks about the weather. Tell {carter.him} I want it back.",
+     "done": "Nuts? Who said anything about nuts?"
+    },
+    "warm": {
+     "first": "I've lent something, and I don't like to ask for it.",
+     "offer": "It's only a small hammer, but it was the first one I made that I didn't throw away. {carter} has it. {carter.He}'s a good soul, {carter.he}'s just forgotten. Would you say it kindly?",
+     "done": "Ah, there. I knew {carter.he}'d only forgotten."
+    },
+    "stiff": {
+     "first": "A borrowed tool is a loan, and a loan has a day.",
+     "offer": "{carter} has had my small hammer since the spring. I have hinted twice. I am told I don't hint well. Be so good as to say it in plain words.",
+     "done": "It is settled, then. I shall not lend the large one."
+    }
+   },
+   "reply": "Which hammer?",
+   "objective": "Ask {carter.full} to bring the smith's small hammer back.",
+   "told_note": "{carter} has promised to bring the hammer back.",
+   "heard": "That's whose it is! I've been cracking nuts with it since spring. Don't tell {smith.him} about the nuts."
+  },
+  {
+   "id": "smith_tongs",
+   "office": "smith",
+   "true": {
+    "war": true
+   },
+   "title": "Too many spear heads",
+   "days": 3,
+   "goal": {
+    "tell": "captain"
+   },
+   "reward": {
+    "pay": 18
+   },
+   "tell": {
+    "blunt": {
+     "first": "They want sixty spear heads. I've two hands.",
+     "offer": "Sixty, by the end of the week, and every farmer's sickle waiting behind them. Tell {captain} two days late or half of them bent. {captain.He} can choose.",
+     "done": "Good ones rather than soon? That's the first sense I've heard from a soldier."
+    },
+    "warm": {
+     "first": "I've not slept in my bed since Tuesday.",
+     "offer": "It's the spear heads. I keep thinking about who'll be standing behind each one, and then I do it over again. Tell {captain} I need two days more. I'd sooner they held.",
+     "done": "{captain.He} said that? Then I'll sleep a bit first. Just a bit."
+    },
+    "stiff": {
+     "first": "I have never been late with a piece of work, and I am going to be.",
+     "offer": "Sixty spear heads were ordered by somebody who cannot count. I will not send men out behind soft iron. Inform {captain} that it will be two days more, and that this is not a request.",
+     "done": "I am obliged to {captain.him}. It costs something to say that to a smith."
+    }
+   },
+   "reply": "How many is too many?",
+   "objective": "Tell {captain.full} that the spear heads will be late, and how late.",
+   "told_note": "{captain} knows that the spear heads will be two days late.",
+   "heard": "Two days. Well, the war has been late itself before now. Tell {smith.him} good ones, rather than soon."
+  },
+  {
+   "id": "farm_fence",
+   "office": "farmer",
+   "title": "The low field's fence",
+   "days": 6,
+   "goal": {
+    "good": "timber",
+    "count": 2
+   },
+   "reward": {
+    "pay": 12,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "Something's been walking through my low fence as if it weren't there.",
+     "offer": "It isn't there, now. I've propped it with a door. Two loads of timber and I can have the door back on the house.",
+     "done": "Right. The wife's been asking about that door."
+    },
+    "warm": {
+     "first": "You don't mind an old fence, do you? I've one that's past it.",
+     "offer": "The sheep lean on it of an evening to talk, and now it's lying down. They look so surprised. Two loads of timber would put it right.",
+     "done": "There we are. I'll tell them who it's from."
+    },
+    "stiff": {
+     "first": "My father's fence stood for forty years, and it has come down in my time.",
+     "offer": "I shall put it up again as he had it, two rails and a cap. For that I need two loads of timber. I don't take charity. You will be paid to the copper.",
+     "done": "He would have found fault with the wood. I find none."
+    }
+   },
+   "reply": "What got in?",
+   "objective": "Buy two loads of timber at a stall and bring them to {farmer.full}."
+  },
+  {
+   "id": "farm_stone",
+   "office": "farmer",
+   "title": "The boundary stone",
+   "days": 5,
+   "goal": {
+    "tell": "clerk"
+   },
+   "reward": {
+    "pay": 14
+   },
+   "tell": {
+    "blunt": {
+     "first": "A stone in my long field's gone for a walk. Six paces.",
+     "offer": "Nobody did it, if you ask about. I don't want a quarrel, I want the book. Tell {clerk} to come and look, with a cord, in front of people.",
+     "done": "With the cord? Good. It'll be back by itself before {clerk.he} gets here, you watch."
+    },
+    "warm": {
+     "first": "I think a neighbour of mine has done something silly.",
+     "offer": "The boundary stone's six paces over. I'd let it go, it's only thistles there, but next year it'll be six more and then we'd have to be angry. If {clerk} just came by with the cord, nobody need say a word.",
+     "done": "That's best. I'll have a jug out for everybody, mover and all."
+    },
+    "stiff": {
+     "first": "My land has been made smaller, and I will not shout about it.",
+     "offer": "The stone in the long field stands six paces from where my grandfather set it. There is a book for that. Request {clerk} to bring it, and the cord, and to come by daylight.",
+     "done": "The book will say what is so. It is the only one here that always does."
+    }
+   },
+   "reply": "Moved where?",
+   "objective": "Tell {clerk.full} that the boundary stone in the long field has moved.",
+   "told_note": "{clerk} has written down that the stone has moved.",
+   "heard": "Stones don't walk. Except that this one did it in my predecessor's time as well. I have it here. I'll come with the cord."
+  },
+  {
+   "id": "farm_cart",
+   "office": "farmer",
+   "true": {
+    "war": false
+   },
+   "title": "A good wheel",
+   "days": 6,
+   "goal": {
+    "good": "tools_weapons",
+    "count": 1
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "My cart's got one good wheel, and it's the wrong side.",
+     "offer": "I can mend it myself if I've anything to mend it with. My drawknife went into the pond with my brother's temper. One lot of tools, from the stall.",
+     "done": "That's got an edge on it. Keep it away from my brother."
+    },
+    "warm": {
+     "first": "I'm ever so fond of that cart, but it only goes in circles.",
+     "offer": "My grandad built it. All it wants is a bit of shaving at the hub, and my tools are rusted through. Could you find me a set that's been looked after?",
+     "done": "Oh, somebody loved these. You can tell by the handles."
+    },
+    "stiff": {
+     "first": "I won't be seen carrying my own corn to market on my back.",
+     "offer": "The cart is sound. The wheel is not. I have always done my own repairs, and I mean to do this one, but I need tools. Buy me a set. Not the cheapest.",
+     "done": "They will serve. I shall leave them to somebody."
+    }
+   },
+   "reply": "What do you need for it?",
+   "objective": "Buy a set of tools at a stall and bring it to {farmer.full}."
+  },
+  {
+   "id": "farm_rain",
+   "office": "farmer",
+   "true": {
+    "sits": "drought"
+   },
+   "title": "Asking for rain",
+   "days": 4,
+   "goal": {
+    "tell": "priest"
+   },
+   "reward": {
+    "pay": 10
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've dug down to my elbow and it's dust.",
+     "offer": "I don't hold with much. But my mother had them pray in the field in the dry year, and it rained, and I'm not too proud to try. Ask {priest}. Tell {priest.him} to bring a hat, one way or the other.",
+     "done": "{priest.He}'ll come? Then I'd best get the washing in."
+    },
+    "warm": {
+     "first": "The barley's stopped whispering. Have you noticed?",
+     "offer": "It's that dry. We used to all go out together, with {priest} in front, and ask {god}. Even the children. I'd feel better for it, rain or no. Would you ask {priest.him}?",
+     "done": "That's kind. I'll tell the neighbours. I'll tell the barley."
+    },
+    "stiff": {
+     "first": "There is a proper form for a year like this, and nobody has kept it.",
+     "offer": "In a dry year the town goes out to the field and asks {god} there, on its feet. It has not been done since I was a child. I do not say it helps. I say it is owed. Put it to {priest}.",
+     "done": "Good. Then we will have done our part, and the sky may do as it likes."
+    }
+   },
+   "reply": "What should {priest.he} say?",
+   "objective": "Ask {priest.full} to say the prayer for rain out in the field.",
+   "told_note": "{priest} will come out to the field and ask for rain.",
+   "heard": "In the field? Yes. Of course. It is a long way for a prayer to go from under a roof."
+  },
+  {
+   "id": "bread_bench",
+   "office": "priest",
+   "title": "Grain for the alms bench",
+   "days": 5,
+   "goal": {
+    "good": "grain",
+    "count": 3
+   },
+   "reward": {
+    "pay": 10,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "The alms box is full of buttons again.",
+     "offer": "You can't bake a button. Three measures of grain from the stall. I'll pay you out of what wasn't buttons. Don't ask who it's for, they don't like it.",
+     "done": "That's forty loaves. I've counted. I always count."
+    },
+    "warm": {
+     "first": "There are people who come and sit with me at noon, and say that they aren't hungry.",
+     "offer": "I've stopped arguing. I just put the bread between us, and it goes. But the flour's gone too. Three measures of grain, if your back's good? The box will pay you.",
+     "done": "They'll never know it was you. I'll know."
+    },
+    "stiff": {
+     "first": "In this town nobody begs at the temple door. They are guests, and a guest is fed.",
+     "offer": "That is the custom, and I have inherited it with an empty bin. Three measures of grain. The temple pays its debts. It also remembers who carried.",
+     "done": "It is received. I will have it ground before anybody can thank me."
+    }
+   },
+   "reply": "Who comes to it?",
+   "objective": "Buy three measures of grain at a stall and bring them to {priest.full}."
+  },
+  {
+   "id": "candle_grave",
+   "office": "priest",
+   "title": "The unpaid stone",
+   "days": 4,
+   "goal": {
+    "tell": "broker"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's a gravestone in my shed with nobody coming for it.",
+     "offer": "{broker} ordered it for {broker.his} mother, and hasn't been near it. It isn't the money. {broker.He} always has the money. Tell {broker.him} it's done. Just that.",
+     "done": "Tonight. Good. I'll leave the shed open, and I'll be somewhere else."
+    },
+    "warm": {
+     "first": "{broker} walks faster when {broker.he} goes past my door, poor thing.",
+     "offer": "It's {broker.his} mother's stone. It's cut, and it's beautiful, and {broker.he} can't look at it yet. Tell {broker.him} it can wait, but it's here. And that I've put a lamp by it.",
+     "done": "{broker.He}'s coming? Then I'll fill the lamp."
+    },
+    "stiff": {
+     "first": "The dead are patient. I find that the living presume on it.",
+     "offer": "A stone was ordered in the autumn for the mother of {broker}. It is finished. It says who she was, and it leans against my rakes. Tell {broker.him} that this is not fitting, and that I will hold the lantern if {broker.he} wishes.",
+     "done": "Then it will stand by tomorrow. I shall say nothing of the autumn."
+    }
+   },
+   "reply": "What does {broker.he} owe?",
+   "objective": "Tell {broker.full} that the stone for {broker.his} mother is cut and waiting.",
+   "told_note": "{broker} knows that the stone is cut and waiting.",
+   "heard": "It's finished? I thought... I said I'd come when I had time. I've had time. Tell {priest.him} tonight."
+  },
+  {
+   "id": "quarrel_bell",
+   "office": "priest",
+   "true": {
+    "feud": true
+   },
+   "title": "Who rings the bell",
+   "days": 4,
+   "goal": {
+    "tell": "sergeant"
+   },
+   "reward": {
+    "pay": 14
+   },
+   "tell": {
+    "blunt": {
+     "first": "Half this town won't come in while the other half's here.",
+     "offer": "They've started coming at different hours so as not to meet. I've a mind to ring once, for all of them, and lock the door behind. Ask {sergeant} to stand outside and look large.",
+     "done": "{sergeant.He}'ll do it. Then they can glare at each other on their knees."
+    },
+    "warm": {
+     "first": "They used to sit next to each other, those two families.",
+     "offer": "Now one comes early and the other comes late, and I say everything twice. I want to ring one bell for everybody. Would you ask {sergeant} to be near? Only near. In case.",
+     "done": "Bless {sergeant.him}. I'll ask them to sing something they all know."
+    },
+    "stiff": {
+     "first": "I will not hold two services because two houses cannot bear one roof.",
+     "offer": "It has gone on for a month. On the next {rite} there will be one bell. They may come or they may stay away, but not by turns. {sergeant} should know of it, and should be seen.",
+     "done": "Good. Peace is sometimes a matter of where one stands the sergeant."
+    }
+   },
+   "reply": "What's wrong with the bell?",
+   "objective": "Ask {sergeant.full} to keep the square clear when the bell rings for everybody.",
+   "told_note": "{sergeant} will keep the square clear at the bell.",
+   "heard": "Both lots in one place? With me in the middle? Well, it's what the middle's for. Tell {priest.him} I'll stand there."
+  },
+  {
+   "id": "knight_boots",
+   "office": "knight",
+   "title": "Straight rows",
+   "days": 4,
+   "goal": {
+    "tell": "captain"
+   },
+   "reward": {
+    "pay": 18
+   },
+   "tell": {
+    "blunt": {
+     "first": "I'm going to look the watch over, and I'd like them to pass.",
+     "offer": "Half of them have their belts on backwards. If I find it, I've got to say something, and then there's a mood for a week. Tell {captain} dawn. {captain.He}'ll know what to do with that.",
+     "done": "Astonished? Good. So will I be."
+    },
+    "warm": {
+     "first": "I've to inspect the watch. I hate it nearly as much as they do.",
+     "offer": "They're good lads and girls. They just look as if they'd been dropped from a cart. If {captain} knew it was dawn tomorrow, we could all be proud of ourselves for once.",
+     "done": "Then I'll bring something hot for afterwards. They'll have been up since three."
+    },
+    "stiff": {
+     "first": "An inspection that nobody expects is a cruelty. One that everybody expects is a parade.",
+     "offer": "I mean to hold the second kind. Let {captain} be told, by somebody who is not me, that I shall pass along the rows at dawn. I wish to find nothing.",
+     "done": "Then it is understood. This is how things ought to be done."
+    }
+   },
+   "reply": "What is the matter with them?",
+   "objective": "Tell {captain.full} that the watch will be looked over at dawn.",
+   "told_note": "{captain} knows that the watch will be looked over at dawn.",
+   "heard": "At dawn. So they'll have been up all night polishing. Tell {knight.him} we'll be astonished."
+  },
+  {
+   "id": "knight_cloak",
+   "office": "knight",
+   "title": "Cloth for the yard",
+   "days": 6,
+   "goal": {
+    "good": "cloth",
+    "count": 2
+   },
+   "reward": {
+    "pay": 18,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've recruits out there drilling in their fathers' coats.",
+     "offer": "One of them tripped over his own sleeve and took down a whole row. Two bolts of cloth. Any colour, so long as it's the same one.",
+     "done": "That'll do. Now they'll trip one at a time."
+    },
+    "warm": {
+     "first": "You should see them out there. They're blue to the knees.",
+     "offer": "They won't say they're cold, because I told them on the first day that soldiers don't. That was stupid of me. Two bolts of cloth, please. I'll say it's regulation.",
+     "done": "Regulation, yes. Thank you. They needn't know I asked."
+    },
+    "stiff": {
+     "first": "Whoever stands in my yard stands there in a decent coat.",
+     "offer": "It is not for show. A man who is ashamed of his elbows keeps them in, and then he is dead. Two bolts of cloth, of one colour. I will have them paid for from my own purse.",
+     "done": "That is proper cloth. You have an eye. I shall mention it."
+    }
+   },
+   "reply": "Who is it for?",
+   "objective": "Buy two bolts of cloth at a stall and bring them to {knight.full}."
+  },
+  {
+   "id": "knight_wall",
+   "office": "knight",
+   "true": {
+    "siege": true
+   },
+   "title": "The other side of the wall",
+   "days": 3,
+   "goal": {
+    "tell": "healer"
+   },
+   "reward": {
+    "pay": 20
+   },
+   "tell": {
+    "blunt": {
+     "first": "They're cutting ladders out there. I can hear it.",
+     "offer": "When it starts there won't be time to carry people across the town. Tell {healer} I want beds under the wall, and straw, and {healer.him} well back from it.",
+     "done": "Since yesterday? Then {healer.he}'s the only soldier in this town."
+    },
+    "warm": {
+     "first": "I don't want to frighten anybody. But they're cutting ladders.",
+     "offer": "There'll be people hurt, and they'll be my people. I want somebody near who's kind. Ask {healer} if {healer.he}'d come close to the wall. Not too close. Tell {healer.him} I said not too close.",
+     "done": "Already? I might have known. Did you see if {healer.he} had a helmet?"
+    },
+    "stiff": {
+     "first": "A commander who counts only his swords has counted half.",
+     "offer": "There will be wounded at the wall, and they must not be carried through the streets for the town to look at. Request {healer} to set up beneath it. I shall give {healer.him} a guard.",
+     "done": "Before the order. Then I withdraw the order, and thank {healer.him}."
+    }
+   },
+   "reply": "What does {healer.he} need to know?",
+   "objective": "Tell {healer.full} to have beds ready by the wall, and straw.",
+   "told_note": "{healer} is laying straw by the wall.",
+   "heard": "Ready? I've had straw down since yesterday. I can see the ladders from my window as well as {knight.he} can."
+  },
+  {
+   "id": "watch_lamp",
+   "office": "captain",
+   "title": "The dark corner",
+   "days": 4,
+   "goal": {
+    "good": "timber",
+    "count": 1
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's a corner behind the market where everybody trips, and some get pushed.",
+     "offer": "I want a lamp post on it. The town's been thinking about that post for two years. Bring me one load of timber and I'll put it up tonight and let them think.",
+     "done": "Good. By tomorrow they'll say it was always there."
+    },
+    "warm": {
+     "first": "My people come home past that corner with their hearts in their mouths.",
+     "offer": "It's only dark. But dark's enough, when you're nineteen and on your own with a lantern that sputters. One load of timber, and there'll be a lamp on a post there by tonight.",
+     "done": "I'll put it up myself. I like the thought of it."
+    },
+    "stiff": {
+     "first": "I have asked the town three times in writing for a lamp post.",
+     "offer": "I have three answers. One of them is very well put. None of them gives light. Buy a load of timber, and the thing will be done at my charge, and entered as found.",
+     "done": "Entered as found. You understand me. That is rare."
+    }
+   },
+   "reply": "Which corner?",
+   "objective": "Buy a load of timber at a stall and bring it to {captain.full}."
+  },
+  {
+   "id": "watch_boots",
+   "office": "captain",
+   "title": "Something for cold hands",
+   "days": 5,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "Somebody dropped a spear off the gate last night. Cold fingers.",
+     "offer": "It went into a cabbage cart. Could have been a head. One bolt of cloth, I'll have it cut up for mittens, and nobody tells them who paid.",
+     "done": "That's sixteen pair, if {weaver} cuts it. Good."
+    },
+    "warm": {
+     "first": "They stamp their feet up there so that I won't hear their teeth.",
+     "offer": "I know how many nights that is, I did them myself. A bolt of cloth, something thick, and {weaver} will make mittens out of it. They'll laugh at them. They'll wear them.",
+     "done": "Oh, that's warm. I'd half keep it."
+    },
+    "stiff": {
+     "first": "A watch that puts its hands in its sleeves is not a watch.",
+     "offer": "I could punish it. I did, once, and then I stood a winter night up there on purpose. One bolt of cloth. It will be issued, as mittens, without remark.",
+     "done": "It is suitable. I will thank you not to mention the word mittens in the street."
+    }
+   },
+   "reply": "Can't they buy their own?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {captain.full}."
+  },
+  {
+   "id": "watch_list",
+   "office": "captain",
+   "true": {
+    "feud": true
+   },
+   "title": "A name too many",
+   "days": 3,
+   "goal": {
+    "tell": "clerk"
+   },
+   "reward": {
+    "pay": 18
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've been given a list of people to keep an eye on. My baker's on it.",
+     "offer": "Somebody's settling scores and wants me to hold the door. It's in {clerk}'s hand. Ask {clerk.him} who told {clerk.him} what to write. Don't threaten. Just ask, and wait.",
+     "done": "Behind the chair. Yes, I can guess. The list's gone in the stove."
+    },
+    "warm": {
+     "first": "They want me to watch my own neighbours.",
+     "offer": "It's a list, and there are children's fathers on it. {clerk} wrote it out, but I can't believe {clerk.he} thought of it. Ask {clerk.him} gently. {clerk.He} frightens easily, and this is a thing to be frightened of.",
+     "done": "Poor {clerk}. Tell {clerk.him} I never got any list. I must have lost it."
+    },
+    "stiff": {
+     "first": "I take orders in writing. I have one here which I do not care to have taken.",
+     "offer": "It gives eleven names and no charge. It is in the hand of {clerk}, who has never been rude to anybody. I wish to know at whose dictation. You will ask, as you have no uniform on.",
+     "done": "I see. Then this paper has a fault in its form, and I return it unread."
+    }
+   },
+   "reply": "What's wrong with the list?",
+   "objective": "Tell {clerk.full} that the captain wants to know who wrote the list of names.",
+   "told_note": "{clerk} knows that the captain has asked who wrote the list.",
+   "heard": "I wrote it. Not one word of it was mine. Tell {captain.him} who stood behind my chair, if {captain.he} can guess it. I think {captain.he} can."
+  },
+  {
+   "id": "sergeant_dice",
+   "office": "sergeant",
+   "title": "Honest dice",
+   "days": 4,
+   "goal": {
+    "tell": "innkeeper"
+   },
+   "reward": {
+    "pay": 10
+   },
+   "tell": {
+    "blunt": {
+     "first": "My lot have diced away Thursday's pay, and it's only Monday.",
+     "offer": "I can't take the dice off them, I've played with the same ones. But if {innkeeper} put them behind the bar, and couldn't find them till payday? Ask {innkeeper.him}.",
+     "done": "The egg jar. That's cruel. That's perfect."
+    },
+    "warm": {
+     "first": "There's a girl on my watch who's lost her mother's rent at dice.",
+     "offer": "I've lent her some. I can't lend to all of them. If those dice were to go behind {innkeeper}'s bar for a while, nobody'd have to be told off. Would you ask?",
+     "done": "The egg jar! I'll miss them myself. It's for the best."
+    },
+    "stiff": {
+     "first": "What a soldier does with his pay is his business, until his boots are gone.",
+     "offer": "Two of mine came on watch barefoot. I do not ask how. I ask that {innkeeper} should take a certain pair of dice into keeping, and be vague about where.",
+     "done": "Vague about it, good. {innkeeper.He} would have made a sergeant."
+    }
+   },
+   "reply": "What about the dice?",
+   "objective": "Ask {innkeeper.full} to keep the watch's dice behind the bar.",
+   "told_note": "{innkeeper} has the dice behind the bar.",
+   "heard": "In the jar with the pickled eggs. Nobody's ever put a hand in that jar twice. Tell {sergeant.him} they're safe."
+  },
+  {
+   "id": "sergeant_gate",
+   "office": "sergeant",
+   "title": "The gate sings",
+   "days": 4,
+   "goal": {
+    "tell": "smith"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "That gate screams every time it's opened. I open it forty times a day.",
+     "offer": "I've had lard on it, and goose fat, and a thing I won't tell you. It's the pin. Ask {smith} for a new one, before I take the gate off and we all trust to luck.",
+     "done": "A goose. It did have something of a goose. Right, here's for your feet."
+    },
+    "warm": {
+     "first": "The children in the gate house can't sleep for that hinge.",
+     "offer": "It cries, you see. Like something lost. The little one asked me to let it out. I told her I'd see to it, so now I have to. Would you tell {smith} it needs a pin?",
+     "done": "Tomorrow. I'll tell the little one it's been let out."
+    },
+    "stiff": {
+     "first": "The enemy will know when we open the gate. So will the next valley.",
+     "offer": "I have reported the hinge. I have reported it in the proper place, which is where reports go to lie down. Tell {smith} directly, and say the sergeant has his reasons for not writing.",
+     "done": "I shall report that it has mended itself."
+    }
+   },
+   "reply": "It what?",
+   "objective": "Tell {smith.full} that the gate wants a new hinge pin.",
+   "told_note": "{smith} will make a new pin for the gate.",
+   "heard": "I thought that was a goose. Every night, a goose! Tell {sergeant.him} tomorrow. I'd like to sleep as well."
+  },
+  {
+   "id": "sergeant_wolf",
+   "office": "sergeant",
+   "true": {
+    "road": true
+   },
+   "title": "Who is out there",
+   "days": 3,
+   "goal": {
+    "tell": "carter"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "They've a new trick out on the road. They wave a lantern and wait for a kind heart.",
+     "offer": "{carter}'s got a kind heart and a full cart. Tell {carter.him}: if there's a light at the bend, whip up. If it's an honest man I'll apologise to him myself.",
+     "done": "Friday? That close. I'll put two of mine at that bend."
+    },
+    "warm": {
+     "first": "{carter} always stops for people. It's a good thing to do, and it'll get {carter.him} killed.",
+     "offer": "Somebody's out at the bend with a lantern, calling for help. It isn't help they want. Tell {carter.him} to drive on. Tell {carter.him} it's me asking, so it's on my conscience.",
+     "done": "{carter.He} nearly stopped. Well. {carter.He}'s here, and grumbling, so that's all right."
+    },
+    "stiff": {
+     "first": "A road robber has learned to ask politely. It makes him no less a robber.",
+     "offer": "He stands at the bend with a lantern and calls for aid. Two carts have stopped. {carter} should be told, and should be told that I order it, since {carter.he} will want to be kind.",
+     "done": "Obeyed, then, if only just. I am putting a guard on that bend."
+    }
+   },
+   "reply": "What should {carter.he} do?",
+   "objective": "Warn {carter.full} not to stop for a light on the road.",
+   "told_note": "{carter} will not stop for a light on the road.",
+   "heard": "A lantern at the bend? I nearly did, Friday. I thought it was somebody in trouble. Tell {sergeant.him} it was somebody being trouble, then."
+  },
+  {
+   "id": "warden_fire",
+   "office": "warden",
+   "title": "Smoke where none should be",
+   "days": 3,
+   "goal": {
+    "tell": "farmer"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "{farmer}'s burning leaves ten paces from my wood.",
+     "offer": "One gust and it's everybody's wood that's burning. I've told {farmer.him}. {farmer.He} nods. You tell {farmer.him}, {farmer.he} might listen to a stranger. Rake it back, both sides.",
+     "done": "Both sides, {farmer.he} said that? Then you're better at it than I am."
+    },
+    "warm": {
+     "first": "{farmer} does love a little fire of an evening. I don't blame {farmer.him}.",
+     "offer": "But there's a nest of hedgehogs in that heap, and my wood just behind. If {farmer.he} raked it all back a bit, {farmer.he} could have {farmer.his} fire and I could sleep. Could you put it to {farmer.him}?",
+     "done": "And the hedgehogs? You looked? Oh, good."
+    },
+    "stiff": {
+     "first": "The wood has stood there longer than the town, and I answer for it.",
+     "offer": "There is a fire being lit at its edge by somebody who means no harm. That is the most dangerous sort. Ask {farmer} to clear the ground on both sides. If I ask, it is an order, and then {farmer.he} sulks.",
+     "done": "It was taken well, then. I shall go and look all the same."
+    }
+   },
+   "reply": "Is that bad?",
+   "objective": "Ask {farmer.full} to rake the dry leaves back from the wood's edge.",
+   "told_note": "{farmer} will rake the leaves back from the wood.",
+   "heard": "I only lit a small one. For the smell of it. All right, all right. I'll rake. Tell {warden.him} both sides."
+  },
+  {
+   "id": "warden_hut",
+   "office": "warden",
+   "title": "The hut on the far side",
+   "days": 6,
+   "goal": {
+    "good": "timber",
+    "count": 2
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've a hut out there with no roof on it. I call it the bath.",
+     "offer": "Nobody lives in it. It's for whoever's out when the weather turns, and that was me, last week. Two loads of timber. I'll do the climbing.",
+     "done": "That's a roof. I'll hang a bucket in there for old times' sake."
+    },
+    "warm": {
+     "first": "There's a little hut out there that's saved a good few people.",
+     "offer": "It's only four walls and a bench, and somebody always leaves kindling for the next one. But the roof's gone. Two loads of timber, and it can go on looking after people.",
+     "done": "I'll leave kindling in it. You should too, if you go by."
+    },
+    "stiff": {
+     "first": "My predecessor kept a hut for travellers, and it is written that I shall.",
+     "offer": "It is not written with what. The roof came down in the last storm. I need two loads of timber, and I need them before the next one. You will be paid out of my wage.",
+     "done": "It will be up by the week's end. It is a duty. It is also rather a nice hut."
+    }
+   },
+   "reply": "Who lives there?",
+   "objective": "Buy two loads of timber at a stall and bring them to {warden.full}."
+  },
+  {
+   "id": "warden_snares",
+   "office": "warden",
+   "true": {
+    "hunger": true
+   },
+   "title": "Somebody's snares",
+   "days": 4,
+   "goal": {
+    "tell": "healer"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's snares in my wood. Bad ones. Somebody's hungry and can't tie a knot.",
+     "offer": "By the law I should sit there and catch them. I don't want to. {healer} knows who's going without. Ask {healer.him} which house, and say I've no book with me.",
+     "done": "The last house. Right. They'll find a hare on the step. Lots of hares about."
+    },
+    "warm": {
+     "first": "I found a snare this morning, made out of somebody's hair ribbon.",
+     "offer": "That's a child, or a mother. I took it down, it would only have hurt something. {healer} will know who it is. Tell {healer.him} I'm asking so I can bring something, not take somebody.",
+     "done": "Three little ones. I'll go tonight. I'll say I had too much."
+    },
+    "stiff": {
+     "first": "The law on snares is clear, and I am sworn to it.",
+     "offer": "I am not sworn to hurry. Before I find out who sets them, I should like to learn who is starving, and I should like it to be reported in that order. {healer} can tell you.",
+     "done": "I see. I was unable to find the culprit. Here is for your trouble, and there is a haunch I cannot account for."
+    }
+   },
+   "reply": "And you know whose they are?",
+   "objective": "Ask {healer.full} which house by the wood has sick children.",
+   "told_note": "{healer} has told which house it is, and will take something there.",
+   "heard": "The last house, and it's three of them. You may tell {warden.him}, because {warden.he} won't come with a book. I'll take them broth tonight."
+  },
+  {
+   "id": "clerk_measure",
+   "office": "clerk",
+   "title": "A thumb short",
+   "days": 4,
+   "goal": {
+    "tell": "smith"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "The town's yard measure is a thumb short, and everybody's known for a year but me.",
+     "offer": "I've been writing down wrong cloth since last harvest. I can't say so, I've signed it. Tell {smith} I need a new one, and I don't need a story with it.",
+     "done": "{smith.His} own arm! Well, that explains the curtains."
+    },
+    "warm": {
+     "first": "I've found a mistake, and it's nobody's fault, and I do so hate that kind.",
+     "offer": "It's the yard measure. It's short, by a thumb. {smith} made it when {smith.he} was hardly grown, and {smith.he}'s so proud of it. Could you ask for a new one without saying why?",
+     "done": "{smith.He} guessed? And laughed? Oh, I could sleep for a week."
+    },
+    "stiff": {
+     "first": "An office rests upon its measures, and mine is a thumb short.",
+     "offer": "I have checked it against my own. I have then checked my own. The matter must be corrected, and it must not have been wrong. Say to {smith} that a new yard is wanted. Do not use the word new too loudly.",
+     "done": "It is settled, then, and it was never spoken of."
+    }
+   },
+   "reply": "What does {smith.he} have to be told?",
+   "objective": "Tell {smith.full} that the town wants a new yard measure.",
+   "told_note": "{smith} has heard about the yard measure.",
+   "heard": "A thumb short? I made it by my own arm. I was younger. It'll be ready, and it'll be right, and we'll say no more."
+  },
+  {
+   "id": "clerk_dog",
+   "office": "clerk",
+   "title": "The fine for the dog",
+   "days": 4,
+   "goal": {
+    "tell": "weaver"
+   },
+   "reward": {
+    "pay": 10
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've fined a dog. I want it undone.",
+     "offer": "It took a sausage off the market, and somebody made a complaint, and I wrote it all down like a fool. {weaver} owns the dog. Tell {weaver.him} it's struck out. The sausage was no good anyway.",
+     "done": "A paw print? I'm putting that in the file."
+    },
+    "warm": {
+     "first": "I did something this week that I'm ashamed of. I fined {weaver} for {weaver.his} dog.",
+     "offer": "It looked at me the whole time I was writing. It took a sausage, that's all, and it's fourteen. Would you go and say it's been struck out? I can't face that dog.",
+     "done": "It wagged? You're sure it wagged? Thank you."
+    },
+    "stiff": {
+     "first": "I have discovered an error in the register of fines.",
+     "offer": "It concerns a sausage, and the dog of {weaver}. I find that there is no column for dogs. The entry cannot therefore exist, and nor can the fine. Be so good as to inform {weaver.him}.",
+     "done": "With a paw print. I shall have to open a column after all."
+    }
+   },
+   "reply": "What did the dog do?",
+   "objective": "Tell {weaver.full} that the fine for the dog is struck out.",
+   "told_note": "{weaver} knows that the fine is struck out.",
+   "heard": "Struck out? I'd already put it by, in an envelope, with a paw print on it. Tell {clerk.him} {clerk.he} may have the paw print."
+  },
+  {
+   "id": "clerk_roll",
+   "office": "clerk",
+   "true": {
+    "war": true
+   },
+   "title": "The roll for the war",
+   "days": 3,
+   "goal": {
+    "tell": "farmer"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "They want every pair of hands on this roll. I've got to write it by Friday.",
+     "offer": "I write down who's at home when I knock. Not who was there the day before. Tell {farmer} that. Just those words. {farmer.He}'s got a nephew.",
+     "done": "The sea? Lovely, this time of year. I've crossed nothing out, mind."
+    },
+    "warm": {
+     "first": "I have to write down who's to go to the war. I was at school with most of them.",
+     "offer": "I can't leave off a name that's in front of me. But if nobody's in, nobody's in. {farmer} has that nephew, the one who sings. Would you mention it, that it only counts who's home?",
+     "done": "Good. Oh, good. I'll knock very loudly, so he's sure to be gone."
+    },
+    "stiff": {
+     "first": "The roll for the levy is to be complete, and I have never handed in an incomplete roll.",
+     "offer": "The order says: all who are present in the house upon the day. I did not write the order. I merely read it with attention. It would interest {farmer}, I believe, to hear how it is worded.",
+     "done": "Then the roll will be correct in every particular. That is all that can be asked of me."
+    }
+   },
+   "reply": "What do you need from {farmer.him}?",
+   "objective": "Tell {farmer.full} that the roll counts only who is at home on the day.",
+   "told_note": "{farmer} knows that the roll counts only who is at home on the day.",
+   "heard": "Only who's home? Well now. I've a nephew who was just saying how he'd like to see the sea. Tell {clerk.him} I'm much obliged for nothing at all."
+  },
+  {
+   "id": "healer_linen",
+   "office": "healer",
+   "title": "Something to tear up",
+   "days": 4,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 12,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've used up my sheets, my curtains and my good apron.",
+     "offer": "Not on one person. On everybody, a bit at a time. Bandages. One bolt of cloth, and I don't care if it's ugly, they bleed just the same on ugly.",
+     "done": "It is ugly. Well done. Nobody'll steal it."
+    },
+    "warm": {
+     "first": "I'm down to tearing up my own shifts, and there's only so many.",
+     "offer": "They will go and hurt themselves, poor loves, and then they say sorry for the mess. I need a bolt of cloth for bandages. Soft, if there's any. They've had enough that isn't.",
+     "done": "Feel that. Somebody's going to cry into that and be glad of it."
+    },
+    "stiff": {
+     "first": "I won't bind a wound with rags.",
+     "offer": "I have seen what comes of it, and it comes on the fourth day. I need one bolt of clean cloth, and I will boil it myself. Don't put it down anywhere on the way here.",
+     "done": "You carried it over your shoulder. Well. I boil it twice in any case."
+    }
+   },
+   "reply": "Is somebody hurt?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {healer.full}."
+  },
+  {
+   "id": "healer_stubborn",
+   "office": "healer",
+   "title": "The patient who is never ill",
+   "days": 3,
+   "goal": {
+    "tell": "sergeant"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "{sergeant}'s got a hand like a boiled ham and says it's nothing.",
+     "offer": "I saw it across the square. It'll be off at the wrist by {feast} if {sergeant.he} goes on being brave. Tell {sergeant.him} I said so. Say wrist.",
+     "done": "Green, was it? {sergeant.He}'s got sense after all. Just slow."
+    },
+    "warm": {
+     "first": "I'm worried about {sergeant}. {sergeant.He}'s keeping one hand behind {sergeant.his} back.",
+     "offer": "They think I'll make a fuss. I will make a fuss. But it won't hurt half as much as they think, and afterwards there's honey cake. Tell {sergeant.him} about the cake first.",
+     "done": "After the watch. I'll leave the back door open, and I'll not say a word till it's bandaged."
+    },
+    "stiff": {
+     "first": "People will show me what they have been proud of. The rest I must guess.",
+     "offer": "{sergeant} greeted me yesterday with the left hand. In nine years {sergeant.he} has never done that. Tell {sergeant.him} that I have noticed, and that I don't ask twice.",
+     "done": "I thought as much. {sergeant.He} will come in by the back. They always do."
+    }
+   },
+   "reply": "Why won't {sergeant.he} come?",
+   "objective": "Tell {sergeant.full} to show the healer that hand.",
+   "told_note": "{sergeant} will let the healer look at the hand.",
+   "heard": "It's a scratch. It's a green scratch. All right. Tell {healer.him} after my watch, and nobody's to see me go in."
+  },
+  {
+   "id": "healer_well",
+   "office": "healer",
+   "true": {
+    "sits": "plague"
+   },
+   "title": "Boil the water",
+   "days": 2,
+   "goal": {
+    "tell": "innkeeper"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've nine down with it, and eight of them drank at the same place.",
+     "offer": "I can't shout it or they'll run, and take it with them. {innkeeper} waters half this town. Tell {innkeeper.him}: boil it, all of it, and call it cooking.",
+     "done": "A new way with soup. That's quick. That might save thirty people."
+    },
+    "warm": {
+     "first": "I've been sitting with them, and they all ask me for water.",
+     "offer": "And I think it's the water that did it. Tell {innkeeper} to boil every drop before anybody has it. Tell {innkeeper.him} softly. {innkeeper.He} has given it to them all with {innkeeper.his} own hands, and {innkeeper.he} mustn't think of that now.",
+     "done": "{innkeeper.He} understood, then. I'll go over when this is done, and sit with {innkeeper.him} too."
+    },
+    "stiff": {
+     "first": "I do not guess in front of people. To you I will say that I am nearly certain.",
+     "offer": "It is in the water. Until I am sure, {innkeeper} is to boil all that is poured or cooked with, and to give some other reason. Panic has killed more than fever. I have seen both.",
+     "done": "That will serve. When it is over I shall tell the town the reason, and whom it may thank."
+    }
+   },
+   "reply": "Is it the water?",
+   "objective": "Tell {innkeeper.full} to boil all the water, and say it is for the taste.",
+   "told_note": "{innkeeper} is boiling all the water.",
+   "heard": "All of it? Oh. I see. No, don't say it. I'll tell them it's a new way of doing the soup."
+  },
+  {
+   "id": "fjord_ring",
+   "office": "priest",
+   "true": {
+    "people": "fjordfolk"
+   },
+   "title": "The oath ring",
+   "days": 5,
+   "goal": {
+    "good": "iron",
+    "count": 1
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "Somebody's sat on the oath ring.",
+     "offer": "It's for the Thing. You lay your hand on it and you say what's so. Now it's more of an egg. Bring me iron, and {smith} can make it round again before anybody has to swear on an egg.",
+     "done": "Good iron. It'll hear some lies, but it'll be round."
+    },
+    "warm": {
+     "first": "The ring on the altar stone has cracked, and I don't dare tell the old ones.",
+     "offer": "Their grandfathers swore on it, and they pat it when they think I'm not looking. I want the crack closed with good iron, so they never know. Would you bring me a load?",
+     "done": "There. They'll pat it tomorrow and say that it has never looked better."
+    },
+    "stiff": {
+     "first": "No case can be heard at the Thing. The ring is broken, and an oath needs a ring.",
+     "offer": "Three quarrels wait on it, and one of them has an axe in it. I need iron to have it closed. Bring it here to me. It has to lie a night before {god} first.",
+     "done": "It will lie the night. Then they may quarrel properly again."
+    }
+   },
+   "reply": "What is it for?",
+   "objective": "Buy a load of iron at a stall and bring it to {priest.full}."
+  },
+  {
+   "id": "fjord_horn",
+   "office": "captain",
+   "true": {
+    "people": "fjordfolk"
+   },
+   "title": "One horn for everything",
+   "days": 4,
+   "goal": {
+    "tell": "innkeeper"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "The horn blew last night, and I had forty people on the wall with spears. It was supper.",
+     "offer": "It's for fire, for war and for dinner, it always was, but I'm getting old for it. Tell {innkeeper}: a pan for dinner. The horn is mine.",
+     "done": "A pan. And the herring was good, I'll say that."
+    },
+    "warm": {
+     "first": "My youngest slept in his mail last night, because the horn had blown.",
+     "offer": "It was only supper at the inn. They all laughed about it afterwards. He didn't, quite. Would you ask {innkeeper} if they could beat a pan instead?",
+     "done": "Thank you. I'll tell him that the horn is the horn again."
+    },
+    "stiff": {
+     "first": "A signal that means three things means nothing.",
+     "offer": "In my grandmother's day there were fewer fires. I ask {innkeeper} to call {innkeeper.his} guests in some other way, and to leave the horn to those who might have to die by it.",
+     "done": "It has been agreed to. I had expected more of an argument, about the herring at least."
+    }
+   },
+   "reply": "What is wrong with that?",
+   "objective": "Ask {innkeeper.full} to ring a pan for supper, and leave the horn alone.",
+   "told_note": "{innkeeper} will ring a pan for supper.",
+   "heard": "They came with spears, did they? To my herring. Well, they were quick. Tell {captain.him} a pan it is."
+  },
+  {
+   "id": "clan_cattle",
+   "office": "knight",
+   "true": {
+    "people": "clanfolk"
+   },
+   "title": "Somebody's cattle",
+   "days": 4,
+   "goal": {
+    "tell": "farmer"
+   },
+   "reward": {
+    "pay": 16
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've won eleven cattle off our neighbours, in a manner of speaking. At night.",
+     "offer": "They'll want them back at the Gathering, and there'll be a song about it, and it'll all be fair. Till then they've to eat. Ask {farmer}. {farmer.He}'ll know what not to ask.",
+     "done": "The calf! {farmer.He}'d rob a robber. Done."
+    },
+    "warm": {
+     "first": "I've done a foolish thing with some cattle, and I'm a bit proud of it.",
+     "offer": "It was eleven, over the hill, by moonlight, and my old father's laughed for the first time since winter. They go back at the Gathering. Would {farmer} have them till then? They're good-natured.",
+     "done": "{farmer.He} can have the calf. My father's named it already, mind."
+    },
+    "stiff": {
+     "first": "There is a right way to lift cattle, and the young do not know it.",
+     "offer": "So I have shown them. Eleven head, no gate broken, nobody hurt, and a feather left on the post so that our neighbours know whom to be angry with. They must be kept until the Gathering. {farmer} is to be asked with respect.",
+     "done": "A calf is the customary price. {farmer.He} knows the forms. I am glad somebody does."
+    }
+   },
+   "reply": "Whose are they really?",
+   "objective": "Ask {farmer.full} to let eleven cattle graze until the Gathering.",
+   "told_note": "{farmer} will graze the eleven cattle and ask nothing.",
+   "heard": "Eleven, with the ears freshly cut. I've seen nothing, and I'll feed what I've not seen. But I want the calf."
+  },
+  {
+   "id": "clan_piper",
+   "office": "innkeeper",
+   "true": {
+    "people": "clanfolk"
+   },
+   "title": "No piper",
+   "days": 4,
+   "goal": {
+    "tell": "priest"
+   },
+   "reward": {
+    "pay": 10
+   },
+   "tell": {
+    "blunt": {
+     "first": "My piper's run off with a dairymaid, and it's {feast}.",
+     "offer": "{priest} has a set of pipes. {priest.He} thinks nobody knows. The whole street knows, the dogs go mad. Ask if I can have them for the one night.",
+     "done": "In the cellar! {priest.He} can come up out of it for once."
+    },
+    "warm": {
+     "first": "You can't have {feast} with no piper. People don't know where to put their feet.",
+     "offer": "And {priest}'s got pipes, {priest.he} plays them when {priest.he}'s lonely. I've heard. Tell {priest.him} we'd love to borrow them. And if there were somebody to play them too, well.",
+     "done": "I'll put a chair out by the fire, and not say who it's for."
+    },
+    "stiff": {
+     "first": "There has been a piper in this house at every {feast} since it had a roof.",
+     "offer": "This year there is not. I am told that {priest} owns a set of pipes, and is good. I would not ask it of the cloth for myself. I ask it for the house.",
+     "done": "{priest.He} is a person of honour. I shall keep the front row sober."
+    }
+   },
+   "reply": "Can {priest.he} play?",
+   "objective": "Ask {priest.full} to lend the pipes for one night.",
+   "told_note": "{priest} will lend the pipes for one night.",
+   "heard": "They know I have them? I play very softly. In the cellar. Well. One night, and I'll hold the door."
+  },
+  {
+   "id": "steppe_milk",
+   "office": "farmer",
+   "true": {
+    "people": "steppe_riders"
+   },
+   "title": "The first milk",
+   "days": 3,
+   "goal": {
+    "tell": "healer"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "The white mare's foaled, and the first bowl's going sour while we stand here.",
+     "offer": "It goes to the one who helped the most people over the winter. That's {healer}, and {healer.he}'ll say it isn't. Don't argue. Say that it's poured.",
+     "done": "{healer.He}'s coming as {healer.he} is? That's right. That's how it's done."
+    },
+    "warm": {
+     "first": "The white mare has foaled! Come and look at him, he's all knees.",
+     "offer": "The first milk is for whoever carried us through the snow, and my children all said {healer}, all at once. Tell {healer.him} that the bowl's poured, and that they're watching it so nobody trips.",
+     "done": "The little one's holding the bowl in both hands. I'd better go and help him hold it."
+    },
+    "stiff": {
+     "first": "The sky gives the first bowl, and we give it on. It must not stand.",
+     "offer": "There is an order in this. It goes to the one to whom the camp owes most. That is {healer}, this year. Tell {healer.him} that it is poured. To refuse would be rude to the mare.",
+     "done": "It was accepted. Then the summer may come."
+    }
+   },
+   "reply": "What should {healer.he} do with it?",
+   "objective": "Tell {healer.full} that the first bowl of mare's milk is poured.",
+   "told_note": "{healer} is coming to drink the first bowl.",
+   "heard": "The white mare's? They kept it for me? I'll come as I am. One doesn't wash for that, one just comes."
+  },
+  {
+   "id": "steppe_saddle",
+   "office": "sergeant",
+   "true": {
+    "people": "steppe_riders"
+   },
+   "title": "A horse without a rider",
+   "days": 5,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's a horse in my line with nobody on it, and there won't be.",
+     "offer": "He fell at the ford. Now the horse goes a year without a saddle, and it ought to have a blue cloth on it. All I've got is a sack. One bolt.",
+     "done": "That'll do. He'd have said it was too good for the horse. Once."
+    },
+    "warm": {
+     "first": "My friend's horse keeps coming to my tent of a morning, and looking in.",
+     "offer": "He's dead, and nobody's told her, and I don't know how you would. She goes free for a year, with a good cloth on. I'd like it to be a really good one.",
+     "done": "She'll look like a queen. I'll tell her who brought it."
+    },
+    "stiff": {
+     "first": "When a rider dies his horse carries the sky for a year.",
+     "offer": "That is how we say it. What we do is to lay a cloth upon her, and nobody mounts. I have no cloth that is fit for it. Buy me one. I shan't bargain over it, and nor should you.",
+     "done": "It is fitting. She stood still for it. She never did that for him."
+    }
+   },
+   "reply": "Why does it need that?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {sergeant.full}."
+  },
+  {
+   "id": "goblin_shiny",
+   "office": "broker",
+   "true": {
+    "people": "goblin_warren"
+   },
+   "title": "My shiny",
+   "days": 3,
+   "goal": {
+    "tell": "clerk"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've a button. Best button in the warren. Everybody says it's theirs.",
+     "offer": "It's not theirs, it's mine, I stole it properly. I want it in the book, so it's law. Tell {clerk}: one button, shiny, mine. Say mine twice.",
+     "done": "Underlined! Ha! Now let them try."
+    },
+    "warm": {
+     "first": "Want to see something? It's a button. Don't breathe on it.",
+     "offer": "It's the nicest thing I ever had, and I only took it a little bit. If {clerk} wrote it in the book, I could sleep without it in my mouth. Would you? I'll let you hold it after.",
+     "done": "In ink? Here, you can hold it. That's enough. That's enough now."
+    },
+    "stiff": {
+     "first": "I'm a person of property now, and I want it treated like property.",
+     "offer": "I own one button. In this warren nobody respects that, they only respect biting. I want it entered by {clerk}, with the date. Then I'll bite them, and be in the right.",
+     "done": "It's entered. I shall bite somebody this very evening, with a clear conscience."
+    }
+   },
+   "reply": "What sort of button?",
+   "objective": "Tell {clerk.full} that the button has been counted, and there is one.",
+   "told_note": "{clerk} has written down one button.",
+   "heard": "One button. Shiny. Counted twice. It is the first true thing anybody has told me this week, so I have underlined it."
+  },
+  {
+   "id": "goblin_boss",
+   "office": "sergeant",
+   "true": {
+    "people": "goblin_warren"
+   },
+   "title": "The boss's birthday again",
+   "days": 3,
+   "goal": {
+    "good": "meat_fish",
+    "count": 3
+   },
+   "reward": {
+    "pay": 14,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "It's the boss's birthday. Again. That's four since spring.",
+     "offer": "Nobody's going to tell him. Last one who told him is the one we don't talk about. Three measures of meat or fish. Smelly is good. Smelly looks like more.",
+     "done": "Oh, that's ripe. He'll cry. He always cries."
+    },
+    "warm": {
+     "first": "The boss says that it's his birthday, and his ears were all droopy when he said it.",
+     "offer": "I think nobody gave him one when he was small, so now he has a lot of them. I don't mind. I want there to be a heap. Three measures of meat or fish.",
+     "done": "That's a heap! I'm putting a candle in it. In the fish."
+    },
+    "stiff": {
+     "first": "The boss has declared a birthday, and a birthday is an order.",
+     "offer": "I don't count them. I was asked once if I counted them. Three measures of meat or fish are to lie before him by dark, and everybody is to look surprised. I've been practising.",
+     "done": "Good. Is this surprised? Is this? Well, it will be dark."
+    }
+   },
+   "reply": "Didn't he just have one?",
+   "objective": "Buy three measures of meat or fish at a stall and bring them to {sergeant.full}."
+  },
+  {
+   "id": "canopy_rope",
+   "office": "warden",
+   "true": {
+    "people": "canopy_kin"
+   },
+   "title": "The high bridge",
+   "days": 5,
+   "goal": {
+    "good": "cloth",
+    "count": 2
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's a strand gone on the high bridge, and the children jump on it on purpose.",
+     "offer": "You twist cloth wet with the bark, and it holds better than rope. Two bolts. I'm not telling the children it's mended. I'd sooner they were a bit afraid.",
+     "done": "Good and tight. I'll jump on it first. I'm the heaviest."
+    },
+    "warm": {
+     "first": "My grandmother twisted half the strands in that bridge. You can tell hers, they're blue.",
+     "offer": "One's gone. I want to put one in beside hers. Cloth and bark, twisted wet, and you sing while you do it or it comes out short. Two bolts would do. What colour do you like?",
+     "done": "Then yours goes next to hers. Mind you walk on it some time."
+    },
+    "stiff": {
+     "first": "Nobody crosses the high bridge until I say so, and I have said no.",
+     "offer": "It held my mother's wedding, all at once. Now it has a strand gone, and the tree will not wait for us. Two bolts of cloth, to be twisted in tonight. It is no work to be done by daylight, one sees too far down.",
+     "done": "Strong. I shall tell the tree that it was asked for politely."
+    }
+   },
+   "reply": "Cloth, for a bridge?",
+   "objective": "Buy two bolts of cloth at a stall and bring them to {warden.full}."
+  },
+  {
+   "id": "canopy_frog",
+   "office": "healer",
+   "true": {
+    "people": "canopy_kin"
+   },
+   "title": "What Old Frog says",
+   "days": 3,
+   "goal": {
+    "tell": "caravaner"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "The frogs have moved up. That's the river coming, two days from now.",
+     "offer": "{caravaner}'s packed for the low path. {caravaner.He}'ll look at the sky and say that it's fine. It is fine. Then it's over your head. Tell {caravaner.him} the frogs have moved. Use those words.",
+     "done": "{caravaner.He} remembered the mule. Good. You only need to lose one."
+    },
+    "warm": {
+     "first": "Can you hear how high up the frogs are singing?",
+     "offer": "They carry their little ones up on their backs before the water comes. I don't know who tells them. Somebody ought to tell {caravaner}, {caravaner.he}'s got the low path in mind, and no one to carry {caravaner.him}.",
+     "done": "Upper path. Then everybody's safe up, frogs and mules and all."
+    },
+    "stiff": {
+     "first": "I have listened for three evenings, and I am now prepared to say it.",
+     "offer": "Old Frog has gone up to the fourth branch. In my teacher's time that meant two days. {caravaner} is to take the upper path. {caravaner.He} need not believe in Old Frog. {caravaner.He} need only not be in the river.",
+     "done": "That is sensible of {caravaner.him}. I shall leave a fly out, as is proper."
+    }
+   },
+   "reply": "And what does it say?",
+   "objective": "Tell {caravaner.full} to go by the upper path until the rain is over.",
+   "told_note": "{caravaner} will take the upper path until the rain is over.",
+   "heard": "From the frogs? I lost a mule last time I didn't listen to the frogs. Upper path. Tell {healer.him} thanks, and thank the frogs."
+  },
+  {
+   "id": "fen_dike",
+   "office": "farmer",
+   "true": {
+    "people": "fenfolk"
+   },
+   "title": "The soft place in the dike",
+   "days": 4,
+   "goal": {
+    "good": "stone",
+    "count": 2
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I put my foot on the dike this morning, and it went in to the knee.",
+     "offer": "That's not mud, that's the sea thinking it over. Two loads of stone, now, and I'll argue with the dike board about who pays when my beets are dry.",
+     "done": "In she goes. Now let it think that over."
+    },
+    "warm": {
+     "first": "I walk the dike of an evening with the dog. Last night the dog wouldn't go on.",
+     "offer": "There's a soft place. My house is behind it, and my sister's, and the school. Two loads of stone would hold it until the board's had its meeting. They do have long meetings.",
+     "done": "The dog's walked over it. Twice. We can all go to bed."
+    },
+    "stiff": {
+     "first": "He who will not mend the dike must leave the land. That is our oldest law.",
+     "offer": "It is my length, from post to post, and there is a soft place in it. I need two loads of stone. I don't want it talked about. Every farmer's dike is his face.",
+     "done": "It is closed. You have seen it. I ask you not to have seen it."
+    }
+   },
+   "reply": "How soft?",
+   "objective": "Buy two loads of stone at a stall and bring them to {farmer.full}."
+  },
+  {
+   "id": "fen_lantern",
+   "office": "priest",
+   "true": {
+    "people": "fenfolk"
+   },
+   "title": "Lanterns on the water",
+   "days": 5,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 10,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I've thirty lanterns to put on the water, and nothing to make them of.",
+     "offer": "One each for whoever the water took. It took more than last year. One bolt of cloth, thin, so the light gets out.",
+     "done": "Thin enough. Right. I've some names to write."
+    },
+    "warm": {
+     "first": "We let a little light go for everyone who drowned. They go off down the dark so bravely.",
+     "offer": "I make them myself. But there were so many this year, and I've come to the end of my cloth. One bolt, thin as you can find. Would you like to make one? You may have somebody too.",
+     "done": "You can see your hand through it. That's just how it should be."
+    },
+    "stiff": {
+     "first": "On Lantern Water each of the drowned is called by name, and each has a light.",
+     "offer": "I will not call thirty names and set out twenty lights. I need one bolt of thin cloth. I need it in time, as the water will not put off the evening.",
+     "done": "Then nobody will be left standing in the dark. I am grateful."
+    }
+   },
+   "reply": "What are they for?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {priest.full}."
+  },
+  {
+   "id": "forge_ember",
+   "office": "smith",
+   "true": {
+    "people": "forgefolk"
+   },
+   "title": "Where the fire came from",
+   "days": 3,
+   "goal": {
+    "tell": "innkeeper"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "My fire's gone out. Don't say that anywhere.",
+     "offer": "It was lit before my grandfather, and I fell asleep. You don't strike a new one, you fetch it back. {innkeeper}'s hearth was lit from ours. Ask {innkeeper.him} for a coal.",
+     "done": "From my father's. Yes. So it was never out. It was only away."
+    },
+    "warm": {
+     "first": "I've done something dreadful. I've let the old fire die.",
+     "offer": "I sat down for a moment. Four generations, and I sat down. But {innkeeper}'s hearth was lit from it, the year I was born. If {innkeeper.he}'d spare a coal, it'd be the same fire, wouldn't it?",
+     "done": "It's only coming home. {innkeeper.He} said that? I need a minute. It's the smoke."
+    },
+    "stiff": {
+     "first": "I shall tell you this once, and with my back to you. The forge is cold.",
+     "offer": "The fire was carried here from the deep halls in a helmet. It must not be made new. It can be brought back from any hearth that was lit from it. {innkeeper} has one. Ask, and do not explain.",
+     "done": "{innkeeper.He} knew. Of course {innkeeper.he} knew. I am in {innkeeper.his} debt, and I shall say so aloud, at {feast}."
+    }
+   },
+   "reply": "Went out? Is that serious?",
+   "objective": "Ask {innkeeper.full} for a coal from the inn's hearth.",
+   "told_note": "{innkeeper} keeps a coal ready for the forge.",
+   "heard": "The forge went out? And {smith.he} sent a stranger, so as not to have to say it. I lit mine from {smith.his} father's. It's only coming home."
+  },
+  {
+   "id": "forge_grudge",
+   "office": "clerk",
+   "true": {
+    "people": "forgefolk"
+   },
+   "title": "A grudge comes due",
+   "days": 4,
+   "goal": {
+    "tell": "broker"
+   },
+   "reward": {
+    "pay": 14
+   },
+   "tell": {
+    "blunt": {
+     "first": "The Book of Grudges says that one of them's run out. They've not noticed.",
+     "offer": "It's about a cask of ale, ninety years ago. {broker}'s house against the mason's. If nobody tells {broker}, {broker.he}'ll go on not greeting people for no reason at all.",
+     "done": "Gloves on? That's practically a wedding."
+    },
+    "warm": {
+     "first": "I was dusting the Book of Grudges, and I found one that's over.",
+     "offer": "Isn't that nice? It was about a cask. All that's wanting is for somebody to shake hands. {broker} doesn't know yet. Would you be the one to tell {broker.him}? I'd cry, and that's not regular.",
+     "done": "I'll write it in the margin. There's hardly ever anything for the margin."
+    },
+    "stiff": {
+     "first": "Every grudge is entered, and every grudge has its term. Without that it would be mere bad temper.",
+     "offer": "One expired at midnight. House of {broker}, ninety years, one cask. {broker.He} is to be told that {broker.he} has no further claim to be angry. A handshake closes it.",
+     "done": "Gloves are permitted. I have looked it up."
+    }
+   },
+   "reply": "What was it about?",
+   "objective": "Tell {broker.full} that the grudge has run out and only wants a handshake.",
+   "told_note": "{broker} knows that the grudge has run out.",
+   "heard": "Ninety years. A cask. I was brought up on that cask. What do I hate them for now, then? All right. Tell {clerk.him} I'll shake. Gloves on."
+  },
+  {
+   "id": "hedge_bargain",
+   "office": "innkeeper",
+   "true": {
+    "people": "hedgefolk"
+   },
+   "title": "The bowl on the sill",
+   "days": 3,
+   "goal": {
+    "tell": "healer"
+   },
+   "reward": {
+    "pay": 10
+   },
+   "tell": {
+    "blunt": {
+     "first": "I put a bowl of milk out every night, and every night it's gone. Last night it wasn't.",
+     "offer": "It's the cat, you'll say. I haven't got a cat. Somebody under the hill's in a huff, and I've an inn to run. Ask {healer} what one does.",
+     "done": "Sorry to the sill. Well, I've apologised to worse."
+    },
+    "warm": {
+     "first": "They've left their milk. They never leave their milk.",
+     "offer": "I've put it on the sill for the small folk since I was a girl, or my mother did before me, and it's always been drunk by morning. I must have hurt somebody's feelings. {healer} would know how to put it right.",
+     "done": "Honey, of course. Honey and a kind word. That works on most people."
+    },
+    "stiff": {
+     "first": "I have an arrangement with certain neighbours, and it has been broken.",
+     "offer": "I don't say which neighbours. One doesn't. A bowl of milk was not taken. In my family that has happened twice, and the second time we lost the roof. I should like the advice of {healer}, today.",
+     "done": "I shall do it tonight, in full, and with my hat off."
+    }
+   },
+   "reply": "Who drinks it?",
+   "objective": "Ask {healer.full} what to put out when the milk is left standing.",
+   "told_note": "{healer} says honey, and an apology.",
+   "heard": "Left it standing? Then somebody's whistled indoors. Honey, tell {innkeeper.him}. And say sorry to the sill. Out loud. It needn't be long."
+  },
+  {
+   "id": "hedge_herbs",
+   "office": "healer",
+   "true": {
+    "people": "hedgefolk"
+   },
+   "title": "Before the moon is full",
+   "days": 4,
+   "goal": {
+    "good": "grain",
+    "count": 2
+   },
+   "reward": {
+    "pay": 12,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "I need two measures of grain, and it isn't for eating. Not by people.",
+     "offer": "It's for the birds. If they're full they leave my seeds alone, and if they leave my seeds alone you've all got something for your coughs. Don't look for magic in it.",
+     "done": "That'll keep them sitting. Fat birds, good lungs."
+    },
+    "warm": {
+     "first": "I've a bargain with the blackbirds. It's nearly due.",
+     "offer": "They let me have my seed heads till Mushroom Moon, and I see them through the cold. I've never broken it, and they've never either. But my bin's empty. Two measures of grain?",
+     "done": "I'll tell them it's from you. They do remember faces."
+    },
+    "stiff": {
+     "first": "One takes nothing from the hedge without leaving something in it.",
+     "offer": "Children know that here, and grown people forget it. I have taken all summer. I owe two measures of grain, to be scattered before the moon is full. I'd rather not explain that at the stall.",
+     "done": "It is the right weight. The hedge will see that, if nobody else does."
+    }
+   },
+   "reply": "What do the birds have to do with it?",
+   "objective": "Buy two measures of grain at a stall and bring them to {healer.full}."
+  },
+  {
+   "id": "imperial_census",
+   "office": "clerk",
+   "true": {
+    "people": "imperial"
+   },
+   "title": "The census",
+   "days": 3,
+   "goal": {
+    "tell": "innkeeper"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "I'm one short. I've counted this town three times, and I'm one short.",
+     "offer": "It'll be somebody at the inn. It's always the inn. Ask {innkeeper} how many slept there on Census Day. I don't want names, I want a number, and then I want to lie down.",
+     "done": "A goat! Three days! Right. Right. I can close the book."
+    },
+    "warm": {
+     "first": "I do like the census. It's the one day when everybody's somebody.",
+     "offer": "But there's one person in my book I can't find. I keep thinking that they're out there, feeling left out. {innkeeper} might know. How many slept at the inn that night?",
+     "done": "It's a goat? Oh. Well, I've grown fond of him. I shall leave him in."
+    },
+    "stiff": {
+     "first": "The Empire knows the number of its subjects. It is what makes it one.",
+     "offer": "My total and the previous total differ by one. I am not at liberty to shrug. Establish with {innkeeper} how many persons slept under that roof on Census Day. Persons.",
+     "done": "The goat has been taxed for nine years. I think we shall let it retire."
+    }
+   },
+   "reply": "Why should {innkeeper.he} hide it?",
+   "objective": "Ask {innkeeper.full} how many people slept at the inn on Census Day.",
+   "told_note": "{innkeeper} says nine and a goat.",
+   "heard": "Nine. And the goat. I told the last one as well, and he wrote down ten. So now there's a man in the records who eats shoes."
+  },
+  {
+   "id": "imperial_bust",
+   "office": "captain",
+   "true": {
+    "people": "imperial"
+   },
+   "title": "The founder's nose",
+   "days": 5,
+   "goal": {
+    "good": "stone",
+    "count": 1
+   },
+   "reward": {
+    "pay": 16,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "Somebody's knocked the nose off the founder. On my watch.",
+     "offer": "It was a ball. I've got the ball. I was seven once, so I've got no suspect. One load of pale stone, and there'll be a nose on him before the Triumph goes by.",
+     "done": "Bit big. He had a big nose. I've seen the coins."
+    },
+    "warm": {
+     "first": "There's a boy who has come to me and confessed to killing the founder.",
+     "offer": "He's seven. It was the statue, and it was only the nose. He's brought me his ball, as evidence, and his savings. I want that nose back on before he grows up crooked. One load of stone?",
+     "done": "I've told him he may hold the ladder. You never saw anybody so solemn."
+    },
+    "stiff": {
+     "first": "The founder of the city has no nose, and the Triumph will pass him in a week.",
+     "offer": "The regulations provide for insult to the image. They do not provide for a ball. I therefore find that it was the frost. I need one load of pale stone, and discretion.",
+     "done": "The frost has been made good. The culprit salutes me now, every morning."
+    }
+   },
+   "reply": "How did it happen?",
+   "objective": "Buy a load of stone at a stall and bring it to {captain.full}."
+  },
+  {
+   "id": "well_rope",
+   "office": "sergeant",
+   "true": {
+    "people": "wellfolk"
+   },
+   "title": "The queue at the well",
+   "days": 3,
+   "goal": {
+    "tell": "carter"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "{carter} pushed in at the well. With four mules.",
+     "offer": "You can steal here and get a talking-to. Push in at the well, and nobody'll sell you a fig. {carter.He}'s not from here, {carter.he} doesn't know it. Tell {carter.him}: children, old people, everybody, mules.",
+     "done": "And {carter.he}'ll draw for the others? Then it's forgotten. They'll be giving {carter.him} figs."
+    },
+    "warm": {
+     "first": "Nobody will say it to {carter}, and everybody's hurt about it.",
+     "offer": "{carter.He} drew water for the mules while the old ones stood there in the sun. {carter.He} meant nothing by it. But that's the one place where we're all somebody's children. Would you tell {carter.him}?",
+     "done": "{carter.He} blushed? Oh, good. I'll tell the old ones that. They'll love it."
+    },
+    "stiff": {
+     "first": "At the well there is no rank but thirst, and there is an order even in that.",
+     "offer": "The child, then the old, then whoever has walked furthest. Beasts last. {carter} has broken it, out of ignorance. I could correct {carter.him} by law. I prefer that {carter.he} be told.",
+     "done": "{carter.He} has understood it better than some who were born here."
+    }
+   },
+   "reply": "What did {carter.he} do?",
+   "objective": "Ask {carter.full} to water the mules last, after the children.",
+   "told_note": "{carter} will water the mules last.",
+   "heard": "I was before the old people? I never looked round! Tell {sergeant.him} last, from now on, and I'll draw for whoever's behind."
+  },
+  {
+   "id": "well_star",
+   "office": "knight",
+   "true": {
+    "people": "wellfolk"
+   },
+   "title": "The guest at the wall",
+   "days": 4,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 18,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "There's a man asleep against my wall, and I've fought him twice.",
+     "offer": "He's asked for water, and been given it, so he's a guest for three days, and I can't touch him. But he's in rags, and it makes me look mean. One bolt of cloth.",
+     "done": "That'll be a coat. On the fourth day I'll hit him, and he'll be warm."
+    },
+    "warm": {
+     "first": "My old enemy's come to my door, and he's so thin.",
+     "offer": "He drank from our well, and so he's ours for three days. He hasn't got a coat. I keep thinking how we used to shout at each other, and how well he looked. One bolt of cloth, please.",
+     "done": "He'll pretend that he doesn't want it. So did I, when he once did it for me."
+    },
+    "stiff": {
+     "first": "He who has drunk at my well is under my roof, whoever he may be.",
+     "offer": "It is three days. In those days I owe him water, shade and a coat, and he owes me nothing, not even his name. I know his name. Buy me one bolt of cloth.",
+     "done": "It is a better one than mine. That is correct."
+    }
+   },
+   "reply": "Who is it?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {knight.full}."
+  },
+  {
+   "id": "hearth_plough",
+   "office": "farmer",
+   "true": {
+    "people": "hearthfolk"
+   },
+   "title": "The plough has to be dressed",
+   "days": 4,
+   "goal": {
+    "good": "cloth",
+    "count": 1
+   },
+   "reward": {
+    "pay": 10,
+    "worth": true
+   },
+   "tell": {
+    "blunt": {
+     "first": "It's Plough Monday soon, and our plough's naked.",
+     "offer": "They drag it round the houses, and you give a copper or they plough up your doorstep. It wants ribbons. Last year's went to the mice. One bolt of cloth, bright, and no jokes about it.",
+     "done": "Bright enough to scare a crow. That'll do us."
+    },
+    "warm": {
+     "first": "You've never seen Plough Monday? Oh, you must stay for it.",
+     "offer": "We dress the plough up like a bride, and the lads pull it round, and nobody's allowed to be cross. My gran made the old ribbons. They've fallen to bits. One bolt, in something cheerful?",
+     "done": "Look at that! I'm keeping an end back, for my hat."
+    },
+    "stiff": {
+     "first": "The plough goes round on Plough Monday, or it does not go in the ground.",
+     "offer": "That is not superstition. It is that people who have pulled a thing together will lend each other an ox in April. It has to be dressed for it. One bolt of cloth, and it may be a loud one.",
+     "done": "It is loud. It is exactly as loud as it ought to be."
+    }
+   },
+   "reply": "Dressed?",
+   "objective": "Buy a bolt of cloth at a stall and bring it to {farmer.full}."
+  },
+  {
+   "id": "hearth_fire",
+   "office": "sergeant",
+   "true": {
+    "people": "hearthfolk"
+   },
+   "title": "The bonfire's too near",
+   "days": 3,
+   "goal": {
+    "tell": "carter"
+   },
+   "reward": {
+    "pay": 12
+   },
+   "tell": {
+    "blunt": {
+     "first": "Some genius has stacked the bonfire up against a barn full of hay.",
+     "offer": "It's twelve feet high, and there's a straw man on it that looks like me. I don't mind that. I mind the barn. Tell {carter} to cart the lot out onto the green.",
+     "done": "It was {carter.him}? Well, {carter.he} can put the straw man's hat straight while {carter.he}'s about it."
+    },
+    "warm": {
+     "first": "The little ones have built the biggest bonfire we've ever had. It's against the barn.",
+     "offer": "They're that proud of it. I can't tell them that it's wrong. But if {carter} were to move it out to the green, and say that the wind likes it better there? They'd believe {carter.him}.",
+     "done": "The wind likes it better. {carter.He} did say that? Good soul."
+    },
+    "stiff": {
+     "first": "I have no objection to a fire. I object to two.",
+     "offer": "The heap for Bonfire Night leans against a barn with this town's winter in it. {carter} has the cart. It is to stand in the middle of the green before dark, and it is to be as high there as it was here. I'm not a spoilsport.",
+     "done": "Before dark. I shall light it myself, in that case. I've always wanted to."
+    }
+   },
+   "reply": "Too near to what?",
+   "objective": "Ask {carter.full} to cart the bonfire heap away from the barn.",
+   "told_note": "{carter} will move the bonfire heap.",
+   "heard": "The whole heap? I've only just brought it there! Who stacks it against the... oh, I did. Tell {sergeant.him} before dark."
+  }
+ ]
+}

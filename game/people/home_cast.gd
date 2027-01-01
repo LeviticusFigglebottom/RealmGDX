@@ -123,9 +123,7 @@ static func draw(world_seed: int, culture: String, town: String) -> Dictionary:
 		var key := String(row["key"])
 		if key == planted_keeps:
 			continue
-		var sex := String(row.get("sex", "any"))
-		if sex == "any":
-			sex = "f" if _draw(seed, "sex:" + key, 0, 0, 1) == 0 else "m"
+		var sex := "f" if _draw(seed, "sex:" + key, 0, 0, 1) == 0 else "m"
 		var h := _unused(seed, culture, "home:" + key, sex, used)
 		var first := String(h["first"])
 		used[first] = true
@@ -388,7 +386,7 @@ static func dressed(key: String, look: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ what is said
 
 ## The files that name the preset's people to cast them: never re-worded.
-const RAW := ["belorgard_residents", "flagon_house", "home_cast"]
+const RAW := ["belorgard_residents", "flagon_house", "home_cast", "home_cast_sexes"]
 ## Family names that are also words or other people's: said alone they are left as they are.
 const COMMON := ["Marsh", "Vane", "Reed", "Pike", "Ash", "Barrow", "Harrow", "Ashby", "Crag"]
 const HAND_INN := "Sunken Flagon"
@@ -410,6 +408,7 @@ static func told(text: String, more := false) -> String:
 	var re := _re_more if more else _re
 	if re == null or text.length() < 3:
 		return text
+	text = _of_either_sex(text)
 	var hits := re.search_all(text)
 	if hits.is_empty():
 		return text
@@ -419,6 +418,49 @@ static func told(text: String, more := false) -> String:
 		out += text.substr(at, m.get_start() - at) + String(_swap[m.get_string()])
 		at = m.get_end()
 	return out + text.substr(at)
+
+
+const SEXES := "home_cast_sexes"
+## Tests only, the planted fault: everybody is he or she as the preset's people are.
+static var planted_written_sex := false
+static var _sexed: Dictionary = {}             # the written sentence -> the same of these holders
+static var _mark: RegEx = null
+
+
+## `marked` (home_cast_sexes.json) said of holders whose sexes `of` answers by key ("m" or "f").
+static func said_of(marked: String, of: Callable) -> String:
+	if _mark == null:
+		_mark = RegEx.create_from_string("\\[([a-z_0-9]+):([^|\\]]*)\\|([^\\]]*)\\]")
+	var out := ""
+	var at := 0
+	for m: RegExMatch in _mark.search_all(marked):
+		out += marked.substr(at, m.get_start() - at) + m.get_string(3 if String(of.call(m.get_string(1))) == "f" else 2)
+		at = m.get_end()
+	return out + marked.substr(at)
+
+
+## The sex of the preset's holder of `key`.
+static func written_sex(key: String) -> String:
+	for o: Dictionary in (cfg()["offices"] as Dictionary).values():
+		if o["key"] == key:
+			return String(o.get("written", "m"))
+	return "m"
+
+
+static func _learn_sexes() -> void:
+	_sexed = {}
+	if not on() or planted_written_sex:
+		return
+	var here := func(key: String) -> String: return String(holder(key).get("sex", written_sex(key)))
+	for s: Variant in AiData.load_doc(SEXES).get("sentences", []):
+		var was := String((s as Dictionary)["was"]) if s is Dictionary else said_of(String(s), written_sex)
+		_sexed[was] = said_of(String((s as Dictionary)["say"]) if s is Dictionary else String(s), here)
+
+
+## A written sentence about a post's holder, with the he or she of who holds it in this journey. Some are cut out of their
+## quotation marks or trimmed before they come here.
+static func _of_either_sex(text: String) -> String:
+	return String(_sexed.get(text, text))
 
 
 ## A whole data document (or any table of words) told so; kept by `id` while the same document is asked for.
@@ -476,6 +518,7 @@ static func _learn() -> void:
 	_swap = {}
 	_re = null
 	_re_more = null
+	_learn_sexes()
 	if not on():
 		return
 	var hand := hand_names()
