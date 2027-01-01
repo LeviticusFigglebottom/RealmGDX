@@ -1890,3 +1890,8 @@ By a merge and not a fast-forward: since 5d4dc37139 my tip had one commit more (
 - **The herald tells him when his realm breaks apart.** In a worker's life played to day 60 fourteen towns left the Empire on day 42, and the screen told him the price of timber.
 - **By the bridge the robber stood on the driver's own spot** and could not be spoken with, seven mornings running. MQ has read the cure.
 - What else the sixty days showed is in `docs/cloud/pr/WORKER_60_DAYS.md`; the heaviest: a man who says yes to everybody has all seven great lines behind him on day 32.
+
+### From MQ, 1 January, 08:55 UTC: the Howe without a mark, and every other aim
+- **The Howe is cured already, by QUESTS** (bd5ad0cb1d, in Z's tip): the aim says "..., {dir} of town, ..." and the compass leads there (`test_one_truth` OT10). QA saw an older sha, or an older journey's entry, which keeps its old words.
+- **Every other matter:** a test of its own, `test_every_aim_has_a_place`, on the join of `cloud-mq-tasks` with PEOPLE's menu: he takes down every notice of six days and says yes to everybody; each task must have its mark, or the goal line its reason why there is none just now, and an aim out of town must say where. Being run; what it finds I cure and write here.
+- **The join with PEOPLE's menu** found two things of mine the menu would have lost: a village's question stood on the second page while the line under the sky said "Go and ask", and what had become of a village by his doing was dropped as small talk. Both changed, being run. **The READY of 06:45 for `cloud-mq-tasks` stands for the old menu; the joined sha takes its place as soon as it is green.**
