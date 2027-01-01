@@ -245,7 +245,7 @@ func _run() -> void:
 				if DelveNumbers.worst_pack(pl, "cut") > 1.01:          # (a pack worse than its tier is read as what it is)
 					continue
 				var r11 := DelveDanger.reading(pl, DelveSettings.profile(def), 1, 8, "Deep", "cut")        # (8: what the hero of a new journey has in his best weapon)
-				var want: Array = [[0, 1], [0, 1], [2], [3, 4], [4]][tier - 1]
+				var want: Array = [[0, 1], [0, 1], [2], [3], [4] if (pl.levels as Array).size() > 4 else [3, 4]][tier - 1]
 				var first := String(r11.danger_line)
 				first = first.left(1).to_upper() + first.substr(1) + "."
 				if not want.has(int(r11.band)) or String(r11.line).begins_with(first) != (int(r11.band) >= 3) \

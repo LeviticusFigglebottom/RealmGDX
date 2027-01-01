@@ -66,7 +66,7 @@
   "per_danger": 1.2,
   "per_level": 0.08,
   "skill_full": 40.0,
-  "bands": [0.45, 0.9, 1.1, 1.35],
+  "bands": [0.45, 0.9, 1.1, 1.47],
   "warns_doc": "From this band on the mouth warns: the danger first, as a sentence of its own, then one sign and the size (prompt_warning).",
   "warns_from": 3,
   "size_bands": [{"levels": 1, "rooms": 6}, {"levels": 1, "rooms": 99}, {"levels": 3, "rooms": 999}, {"levels": 99, "rooms": 9999}]
