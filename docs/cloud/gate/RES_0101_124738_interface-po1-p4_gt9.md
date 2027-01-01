@@ -1,10 +1,36 @@
-# Result 0101_124738_interface-po1-p4_gt9 (part, 10 to come, by GT9)
+# Result 0101_124738_interface-po1-p4_gt9 (part, 9 to come, by GT9)
 - branch: claude/prod-interface-p4 @ 1fe3c3e5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 12:50 UTC: test_book_head, test_every_script_loads, test_hero_page, test_life_regard, test_m_rank_verbs_live, test_p5_rank_manor_scene, test_sk_sheet_live, test_ten_screens_host, test_ui_strings, test_voice_lines.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hero_page | 1fe3c3e5 | pass | 48 | 3.5 | 0 |
+| test_sk_sheet_live_gt9 (probe_arrows_down_then_up) | 1fe3c3e5 | **FAIL** rc=1 | 345 | 5.2 | 0 |
 
+**test_sk_sheet_live_gt9 (probe_arrows_down_then_up)** @ 1fe3c3e5 (rc=1, 345 s)
+```
+FAIL SHL3 after a real blow the page says he is hurt  [64.0 of 100.0: You are hurt.]
+FAIL SHL4 the save gives back what he was  [kept 64.0, now 64.0]
+FAIL SHL5 a staff-bearer and a taken-over person read as themselves  [raw: [] []; Corwin of Rosaeholt, a merchant]
+sk_sheet_live: 5 checks, 3 failed
+```
+
+test_sk_sheet_live_gt9 (probe_arrows_down_then_up) @ 1fe3c3e5, lines asked for:
+```
+PASS SHL1 K says who he is and what is his, in words  [14 lines, raw: []; planted: 1 lines without]
+GT9 focus 0 HeroFigure at [P: (264.0, 215.0), S: (370.0, 577.0)]
+GT9 row Skill_blade at [P: (674.0, 205.0), S: (120.0, 38.0)] visible true focus 2
+GT9 row Skill_athletics at [P: (674.0, 205.0), S: (120.0, 38.0)] visible true focus 2
+GT9 row Skill_riding at [P: (674.0, 205.0), S: (120.0, 38.0)] visible true focus 2
+GT9 focus 1 Skill_riding at [P: (674.0, 499.0), S: (276.0, 38.0)]
+GT9 focus 2 Skill_riding at [P: (674.0, 499.0), S: (276.0, 38.0)]
+GT9 focus 3 Skill_riding at [P: (674.0, 499.0), S: (276.0, 38.0)]
+GT9 focus 4 Skill_riding at [P: (674.0, 499.0), S: (276.0, 38.0)]
+GT9 focus 5 Skill_athletics at [P: (674.0, 457.0), S: (276.0, 38.0)]
+PASS SHL2 the keys open his best skill, and how he fights with it is within reach  [list true, 5 presses of the scroll key; last line 'Time to answer after a parry: 1.25 seconds. Strike the foe you parried within it and the blow lands much harder.']
+FAIL SHL3 after a real blow the page says he is hurt  [64.0 of 100.0: You are hurt.]
+FAIL SHL4 the save gives back what he was  [kept 64.0, now 64.0]
+FAIL SHL5 a staff-bearer and a taken-over person read as themselves  [raw: [] []; Corwin of Rosaeholt, a merchant]
+```
