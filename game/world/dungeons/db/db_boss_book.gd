@@ -116,6 +116,11 @@ static func pick(plan: Dictionary, D: Dictionary = {}) -> Dictionary:
 	var fac := String(plan.get("faction", (plan.get("occupants", {}) as Dictionary).get("faction", "")))
 	var body := String(pk.get("species", ""))
 	var bosses: Array = (D if not D.is_empty() else data()).get("bosses", [])
+	var sent := String(plan.get("other_lord", ""))      # (LordDeal says who was sent here: a body that several lords share does not)
+	if sent != "":
+		for b_s: Variant in bosses:
+			if b_s is Dictionary and String((b_s as Dictionary).get("id", "")) == sent and ((b_s as Dictionary).get("bodies", []) as Array).has(body):
+				return b_s
 	for pass_i in 3:
 		for b_v: Variant in bosses:
 			if not (b_v is Dictionary):

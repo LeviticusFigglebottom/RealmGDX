@@ -24,6 +24,9 @@ var passes := 0
 
 
 func _initialize() -> void:
+	create_timer(1200.0).timeout.connect(func() -> void:      # (an error in the middle leaves it standing for ever)
+		print("  [FAIL] watchdog: past 1200 s")
+		quit(2))
 	_run.call_deferred()
 
 
@@ -114,6 +117,9 @@ func _run() -> void:
 				var walked := Play.play(p4.duplicate(true))
 				if not bool(walked.ok):
 					shut.append("world %d %s %s: %s" % [w, id4, p4.kind, walked.why])
+					var before: Dictionary = Play.play((was.plans_by_site_id[id4] as Dictionary).duplicate(true))      # (is it the other lord that shuts it?)
+					print("  shut %s: with its kind's own lord %s %s; locks %s; puzzles %s" % [id4, "open" if bool(before.ok) else "shut too", str(before.why), str((p4.mission as Dictionary).locks),
+						str(SiteLive.site(p4).get("puzzles", {})).left(3000)])
 		if w <= 3:
 			for country in LordDeal.FROM:
 				var a1 := roster(w, country)
