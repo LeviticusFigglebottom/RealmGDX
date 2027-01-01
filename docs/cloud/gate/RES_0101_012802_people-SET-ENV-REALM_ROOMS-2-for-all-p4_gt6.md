@@ -10,6 +10,8 @@ taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC.
 **test_n_rv_words_e2e on e2ba324c: 18 of 21; the three reds are one: nobody offers "Who should I know here?".** A probe (who_is_asked) says whom he asked: two children, and baker, priest (Odile), captain (Torwald Reed), commoner (Brannoc), clerk (Rowan Ash), guard (Garren Pike). **Five of the eight have a trade that talk_menu.json lists under `knows_people`, and not one of the five has the row**, on a newcomer's first morning. So it is not who happened to stand there: `_who_row` finds `_to_know` empty for all of them. Green on 85bc8f0f, before 4c2550d19a ("nobody is named whom he could not ask after"), which ties the row to `rel(npc, id)` being known; that is where I would look first (read, not tried).
 For a newcomer that question is the way into the town, so it is a loss in the game, not only in the test. The rest of the suite, theft, night and court, is green.
 
+test_valley_memory_journey: see the row; MJ3 is the old one.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_rv_words_e2e | e2ba324c | **FAIL** rc=3 | 323 | 5.3 | 0 |
