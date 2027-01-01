@@ -15,4 +15,4 @@ FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whol
 ```
 
 ## Notes
-- **The first row is no verdict: GT5 ended it by hand, by mistake, after 21 minutes** (exit -15). It ran on 9c5667d7, not on ba75789d as this page said for a while. What it had shown by then: RG7 and RG8 red (a guard asks the Warden for a shift: the question does not come, nothing is promised), the rows before them green except as listed above. It runs again from the start on a3292b54, with 4200 s; RG12 is not reached yet.
+- **The first row is no verdict: GT5 ended it by hand, by mistake, after 21 minutes** (exit -15). It ran on 9c5667d7, not on ba75789d as this page said for a while. What it had shown by then: four rows red: RG3 (he is not asked as one they know, once he has joined), RG3b (the realm's daily bread: nothing said, 12 12 12), RG7 and RG8 (no guard asks the Warden for a shift, nothing is promised); RG0, RG1, RG2, RG4, RG5 and RG6 green. It runs again from the start on a3292b54, with 4200 s; RG12 is not reached yet.
