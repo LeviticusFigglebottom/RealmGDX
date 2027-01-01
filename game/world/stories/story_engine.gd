@@ -47,6 +47,7 @@ const TOWN_DAYS := 12            # so long after an ending the town has a word a
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
 const MONTH_DAYS := 28           # from four weeks after an ending on, for as long again, somebody says how it has turned out ("month"), once
+const GOES_ON_GAP := 60          # of the matters he refused, one comes out without him in so many days ("lead": "goes_on")
 const GROWN_DAYS := 20           # so long after a small matter he ended a great line may begin because of it ("lead": "grows")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
@@ -1116,6 +1117,8 @@ func _goes_on(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	var on: Dictionary = (line(String(run["line"])).get("lead", {}) as Dictionary).get("goes_on", {})
 	if on.is_empty() or planted_stands_still or not (String(run.get("state", "")) in BUILTIN_ENDS) or d < int(run.get("ended", d)) + int(on["days"]):
 		return
+	if runs(s).values().any(func(o: Dictionary) -> bool: return int(o.get("without_him", 0)) == 1 and d - int(o.get("ended", d)) < GOES_ON_GAP):
+		return                                       # one thing at a time goes wrong without him
 	if int((run.get("world", {}) as Dictionary).get("ruler", 0)) != int(_watch_state(snap, run["cast"])["ruler"]) or (run["cast"] as Dictionary).values().any(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "person" and not StoryCast.alive(snap, int(p.get("ref", 0)))):
 		return
 	_finish(s, run, String(on["end"]), d)

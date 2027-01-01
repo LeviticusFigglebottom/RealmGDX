@@ -225,7 +225,23 @@ func _refused(snap: Dictionary, d0: int) -> void:
 		e.advance(_at(then, d0 + 31))
 		got.append([how, early, run["state"], run["ending"], e.decree().get("tag", ""), "proclaim" in did, e.untold(0).is_empty(), String(e.town_line(0, then).get("text", "")) != ""])
 	StoryEngine.planted_stands_still = false
-	_gate("SE15", got[0] == ["refused", "refused", "done", "iron", "curfew", true, true, true] and got[1] == ["left", "left", "done", "iron", "curfew", true, true, true]
+	# all four refused on one day: they come out one by one, never two within GOES_ON_GAP
+	var e4 := StoryEngine.new()
+	e4.join(0)
+	e4.advance(_at(snap, d0))
+	var four: Array = StoryEngine.line_ids().filter(func(l: String) -> bool: return not ((StoryEngine.line(l).get("lead", {}) as Dictionary).get("goes_on", {}) as Dictionary).is_empty())
+	for l: String in four:
+		e4._begin_run(snap, 0, l, d0)
+		e4.leave(0, l)
+	e4.slots[0]["next_lead_day"] = d0 + 900
+	e4.slots[0]["lead"] = ""
+	for d in range(1, 300):
+		e4.advance(_at(snap, d0 + d))
+	var when: Array = four.map(func(l: String) -> int: return int(e4.run_of(0, l)["ended"]) - d0 if String(e4.run_of(0, l)["state"]) == "done" else -1)
+	when.sort()
+	var apart := range(1, when.size()).all(func(i: int) -> bool: return int(when[i]) - int(when[i - 1]) >= StoryEngine.GOES_ON_GAP)
+	got.append([four, when, apart])
+	_gate("SE15", four.size() == 4 and int(when[0]) == 30 and apart and got[0] == ["refused", "refused", "done", "iron", "curfew", true, true, true] and got[1] == ["left", "left", "done", "iron", "curfew", true, true, true]
 		and got[2][2] == "refused" and got[3][2] == "refused", "what he refuses comes out without him a month later, and the town talks of it; planted: it never happens", got)
 
 

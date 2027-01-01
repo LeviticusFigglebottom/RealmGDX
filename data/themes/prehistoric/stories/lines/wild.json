@@ -222,7 +222,7 @@
       "later": "A year later the weir is a tangle the children dare each other into. Fish come in by sledge from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
       "after": {"title": "Only Rain",
         "body": "The weir stakes lie in the mud with a duck on them. {farmer} is digging for anything with a handle. \"Found the weir-keeper's good spear. Found somebody's goat.\" The stick goes in. \"I set those markers up on the slope myself. One by one. You can see from here where they were. I can't stop looking up.\" Another heave of mud. \"It's only rain, they say. It's only rain.\""},
-      "town": {"0": "That was my fish that went down the river. And my cousin's hut.", "1": "It costs so much because it's carried here. It's carried here because the weir's in the river. You were up there, weren't you?"},
+      "town": {"0": "That was my fish that went down the river. And my cousin's hut.", "1": "It costs so much because it's carried here. It's carried here because the weir's in the river. And that slope looked so tidy, when they'd done."},
       "mark": {"prop": "rubble", "prompt": "Look at the weir stakes", "title": "The Third Basket", "look": "The weir, in a tangle on the mud. A duck has laid in the third fish-basket. The weir-keeper comes down every day to look at the stakes, and goes home again so as not to disturb her."},
       "effects": {
         "4": {"text": "The weir went under in one night. They say the wood did it. They say it quietly."},

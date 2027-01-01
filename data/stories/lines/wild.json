@@ -4,7 +4,7 @@
   "scale": 1,
   "title": "The Wild",
   "summary": "The land's own side against the axe and the plough: a farmer needs fields, a buyer needs timber, the wood needs nobody, and the land answers.",
-  "lead": {"priority": 60, "grows": [
+  "lead": {"priority": 60, "goes_on": {"days": 50, "end": "revenge"}, "grows": [
     {"of": "village:hung_saw", "say": "You were in {there}, where there was iron in the trees. So you know how a thing like this ends, if nobody talks."},
     {"of": "plea:feud", "say": "You settled where {whom}'s land stops. Come and settle where mine does."}]},
   "hook": {"call": "Come and look at this dirt.", "town": ["Somebody pulls {farmer}'s stakes up every night, and stacks them. Neatly! That's what gets me.", "There's a man been measuring the deepwood with a string. The trees didn't like it. Don't ask me how I know.", "{farmer} says it's a field. The woodfolk say it's a wood. I say it's raining, and I went home."]},
@@ -281,7 +281,7 @@
       "later": "A year later the mill is a ruin the children dare each other into. Flour comes in by cart from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
       "after": {"at": "mill", "who": "farmer", "title": "Only Rain",
         "body": "The mill wheel lies in the mud with a duck on it. {farmer} is digging for anything with a handle. \"Found the miller's good chair. Found somebody's sheep.\" The spade goes in. \"I set those stakes up on the slope myself. One by one. You can see from here where they were. I can't stop looking up.\" Another spadeful. \"It's only rain, they say. It's only rain.\""},
-      "town": ["That was my flour that went down the river. And my cousin's kitchen.", "It's dear because it comes by cart. It comes by cart because the mill's in the river. You were up there, weren't you?"],
+      "town": ["That was my flour that went down the river. And my cousin's kitchen.", "It's dear because it comes by cart. It comes by cart because the mill's in the river. And that slope looked so tidy, when they'd done."],
       "mark": {"at": "mill", "off": [2.8, 0.0], "prop": "cart_wheel_broken", "prompt": "Look at the mill wheel", "title": "The Third Bucket", "look": "The mill wheel, on its side in the mud. A duck has laid in the third bucket. The miller comes down every day to look at the wheel, and goes home again so as not to disturb her."},
       "effects": [
         {"do": "mood", "by": -10},
