@@ -1,7 +1,7 @@
-# RES 0101_114650_weapons-racks-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 11:50 UTC. claude/prod-weapons-waster-p4 746d4f680. **Taken by GT7, 11:48 UTC: test_practice_arms, test_every_script_loads.** What is not named here is not mine.
+# RES 0101_114650_weapons-racks-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 11:52 UTC. claude/prod-weapons-waster-p4 746d4f680. **Taken by GT7, 11:48 UTC: test_practice_arms, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_practice_arms` rc 1, 60 s, 0 SCRIPT ERROR, peak 3666 MB, 1 beside at start
@@ -18,4 +18,4 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_every_script_loads | 746d4f680 | pass | 137 | 3.6 | 0 |
