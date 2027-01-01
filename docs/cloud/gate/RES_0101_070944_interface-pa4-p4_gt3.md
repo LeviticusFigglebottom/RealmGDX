@@ -1,1 +1,10 @@
-# Result 0101_070944_interface-pa4-p4_gt3 (taken by GT3, 07:20 UTC: test_item_loop test_sk_magic_tutor test_sk_finesse test_items_valley_live test_hungry_night test_w_far_haggle_live test_w_country_run_live)
+# Result 0101_070944_interface-pa4-p4_gt3 (part, 6 to come, 07:27 UTC, by GT3)
+- branch: claude/prod-interface-p4 @ 65c32f75e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_hungry_night, test_items_valley_live, test_sk_finesse, test_sk_magic_tutor, test_w_country_run_live, test_w_far_haggle_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_item_loop | PASS | 39 | 3.3 | 1 |
