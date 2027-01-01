@@ -112,7 +112,7 @@ func view(m: PlaceMoment, name: String, from: Vector3, to: Vector3, fov := 65.0)
 
 func _shots(m: PlaceMoment, name: String) -> void:
 	await _stands(m)
-	var tall := PoiBody.tall_m(m.kind)
+	var tall := PoiBody.tall_m(m.kind) if PoiBody.has_body(m.kind) else 5.0
 	var r := maxf(m.half.length(), tall * 0.8)
 	var mid3 := m.over(0.0, tall * 0.35, 0.0)
 	await _shot(45.0, mid3 + (Vector3(0.6, 0.4, 1.0).normalized() * r * 1.9).rotated(Vector3.UP, m.yaw), mid3, name + "_whole.jpg")
@@ -133,7 +133,7 @@ func _stands(m: PlaceMoment) -> void:
 		pl.moments.tick(lv, FRAME)
 		(lv.ai_director as Rigs).rigs.begin_frame()
 		await process_frame
-		if i >= 40 and pl.bodies.is_settled("p1") and pl.bodies._busy.is_empty():
+		if i >= 40 and (pl.moments.built.has("p1") or pl.bodies.is_settled("p1")) and pl.bodies._busy.is_empty():
 			break
 		OS.delay_msec(4)
 

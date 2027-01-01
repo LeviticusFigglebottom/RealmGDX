@@ -17,6 +17,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_stage.gd -- kinds=tor
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
+const SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const FRAME := 1.0 / 60.0
 const MOST_US := 400.0
 
@@ -251,6 +252,35 @@ func card_words(_p: Variant) -> String:
 
 # ------------------------------------------------------------------ the stage
 
+## The piece a dungeon's mouth of this kind has (kinds.json, poi_entrance; the three without a row of their own by what lies below them).
+const PIECES := {"abandoned_mine": "mine_adit", "barrow": "barrow_mound", "blight_heart": "blight_crater", "buried_city": "buried_street", "cave_mouth": "cave_mouth",
+	"crypt": "crypt_stair", "geode_grotto": "geode_mouth", "ice_cave": "ice_mouth", "lava_tube": "lava_tube_mouth", "necromancer_tower": "black_tower", "ossuary": "bone_chapel",
+	"overgrown_ziggurat": "ziggurat_door", "sacrificial_altar": "altar_ring", "sinkhole": "sink_pit", "sunken_temple": "temple_steps"}
+var _piece: Node3D = null
+
+
+## A dungeon's mouth on the stage: DB's own piece of that kind (drawn for pictures only), looking another way for every seed.
+func _mouth(kind: String, key: int) -> void:
+	var piece := SiteMouths.piece({"seed": key}, {"entrance": PIECES[kind], "tier": 2, "size": "hold"})
+	var rot := key % 4
+	var out := SitePlanT.turn(rot, Vector2(0, 1))
+	var h: Vector2 = piece["half"]
+	pl.moments.set_mouths([{"id": "p1", "poi": kind, "pos": Vector2.ZERO, "rot": rot, "y": 0.0, "mouth": out * float(piece["mouth_m"]), "out": out}],
+		[{"id": "p1", "kind": "entrance", "half": h if rot & 1 == 0 else Vector2(h.y, h.x)}], key, func(_x: float, _z: float) -> String: return "hearthfolk", func(_x: float, _z: float) -> String: return "temperate_meadow")      # land: ok, the stage's own meadow
+	if is_instance_valid(_piece):
+		_piece.free()
+	_piece = null
+	if shows:
+		_piece = MeshInstance3D.new()
+		(_piece as MeshInstance3D).mesh = SiteMouths.prefab(piece)["mesh"]
+		lv.add_child(_piece)
+		_piece.rotation.y = atan2(out.x, out.y)
+
+
+func _front() -> float:
+	return float(pl.moments.row_of("p1")["lie"]["yaw"])
+
+
 func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 	pl.moments.clear()
 	pl.kept.places = {}
@@ -262,7 +292,9 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 	pl.purse = 60
 	pl.body = 1.0
 	pl.moments.wind_said = {"to": Vector2(0.0, 1.0), "mps": 3.0, "wet": false, "from_deg": 0}
-	pl.plan_list = [{"id": "p1", "poi": kind, "pos": Vector3(0, 0, 0)}]
+	var mouth := PlaceMoments.at_mouth(kind)
+	pl.plan_list = [{"id": "p1", "poi": kind, "pos": Vector3(0, 0, 0)}] if not mouth else []
+	pl.moments.built = {}
 	if is_instance_valid(pl.bodies):
 		pl.bodies.free()
 	pl.bodies = PoiBodyStand.new()
@@ -274,10 +306,14 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 			did[k] = 0
 		return {"state": "occupied" if String((pl.wp.places[kind] as Dictionary).get("template", "")) in ["work", "dweller", "camp"] else "intact", "marks": {"did": did}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "summer"}}
 	pl.bodies.set_rows(pl.plan_list)
+	if mouth:
+		_mouth(kind, key)
+	elif is_instance_valid(_piece):
+		_piece.free()
 	pl.kept.place("p1")[PlaceMoments.TALE] = tale
-	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, float(pl.bodies.rows["p1"]["lie"]["yaw"]))
+	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, _front())
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 30000:              # it grows on a worker, by the clock and not by frames
+	while not mouth and Time.get_ticks_msec() - t0 < 30000:              # it grows on a worker, by the clock and not by frames
 		pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], 12.0, 0.0)
 		if pl.bodies.is_settled("p1"):
 			break
@@ -295,7 +331,7 @@ func _reload() -> PlaceMoment:
 	pl.kept.load_shared_dict(shared)
 	pl.kept.from_dict(0, slot)
 	pl.card = {}
-	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, float(pl.bodies.rows["p1"]["lie"]["yaw"]))
+	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, _front())
 	await p.frames(60)
 	return await moment(p, "p1")
 
@@ -413,6 +449,8 @@ func _own_sides(m: PlaceMoment, more: Array = []) -> Array:
 	var row: Dictionary = pl.wp.places[m.kind]
 	var rm: Dictionary = pl.wp.valley.get("reach_m", {})
 	var reach := float((rm.get("places", {}) as Dictionary).get(m.kind, (rm.get("templates", {}) as Dictionary).get(String(row.get("template", "")), rm.get("default", 6.0))))
+	if PlaceMoments.at_mouth(m.kind):                       # there the key goes in
+		reach = SettlementEntrances.REACH_M
 	var far := 1.5 if reach < 12.0 else reach * 0.45        # who is called from far off (the standing stones, 13 m) is not asked at one of the stones
 	var n := 0
 	var front := false
@@ -438,7 +476,7 @@ func _own_card(kind: String, m: PlaceMoment, tag: String) -> PlaceMoment:
 	var got := _own_sides(m)
 	var planted := _own_sides(m, [{"pos": m.spot(), "reach": 20.0}])
 	var bad: Array[String] = []
-	if FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % kind).contains("moment_room.gd"):
+	if FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % kind).contains("moment_room.gd") and not PlaceMoments.at_mouth(kind):
 		var row: Dictionary = pl.plan_list[0]
 		for q in PoiBody.SHIFTS:
 			var d := Vector2.from_angle(TAU * float(q) / float(PoiBody.SHIFTS)) * PoiBody.SHIFT_M

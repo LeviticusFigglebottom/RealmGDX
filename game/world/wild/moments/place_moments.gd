@@ -162,6 +162,7 @@ func tick(p_lv: Node, dt: float) -> void:
 	for id: String in live.keys():
 		var m: PlaceMoment = live[id]
 		m.time += dt
+		_greet(m, at)
 		m.near(dt, at)
 		if not m._herds.is_empty() and pl.bodies.visuals:
 			_draw_herds(m, dt, at)
@@ -218,6 +219,46 @@ func set_built(plan: Array, world_key: int, culture_at: Callable, biome_at: Call
 			"culture": String(culture_at.call(at.x, at.z)), "biome": String(biome_at.call(at.x, at.z))}
 
 
+## The dungeons' mouths (RegionDesign.entrances) whose kind has a moment and no body of the contract: DB's piece stands there instead. They live
+## as the hand-built places do: middle and room are the piece's, its front looks along its way out. They are no places of the plan and have no
+## card: what people say, and afterwards what became of it, he is told as he comes up (`_greet`). `sites`: the design's, which know the half.
+func set_mouths(entrances: Array, sites: Array, world_key: int, culture_at: Callable, biome_at: Callable) -> void:
+	var half_of := {}
+	for s: Dictionary in sites:
+		if String(s.get("kind", "")) == "entrance":
+			half_of[String(s["id"])] = s["half"]
+	for e: Dictionary in entrances:
+		var kind := String(e["poi"])
+		if e.has("body") or not at_mouth(kind):
+			continue
+		var id := String(e["id"])
+		var m: Vector2 = e["mouth"]
+		var o: Vector2 = e["out"]
+		var y := float(e["y"])
+		var h: Vector2 = half_of.get(id, Vector2(6.5, 6.8))      # in the land's axes
+		if int(e.get("rot", 0)) & 1 == 1:
+			h = Vector2(h.y, h.x)
+		var hooks := {"mouth": [0.0, 0.0, PoiBody.turn(m - (e["pos"] as Vector2), -atan2(o.x, o.y)).y]}
+		built[id] = {"id": id, "kind": kind, "pos": Vector3(m.x, y, m.y), "floor": y, "lie": {"mid": e["pos"], "yaw": atan2(o.x, o.y)}, "seed": PoiBodyStand.seed_of(world_key, id),
+			"row": {"id": id, "poi": kind, "pos": Vector3(m.x, y, m.y)}, "half": h, "hooks": hooks, "mouth": true,
+			"culture": String(culture_at.call(m.x, m.y)), "biome": String(biome_at.call(m.x, m.y))}
+
+
+## Does this kind's moment stand before a dungeon's mouth?
+static func at_mouth(kind: String) -> bool:
+	return kind in kinds() and not PoiBody.has_body(kind)
+
+
+const GREET_M := 24.0                     # so near the mouth he is told what people say of it, once a day
+var _greeted: Dictionary = {}             # place id -> the day
+
+func _greet(m: PlaceMoment, at: Vector3) -> void:
+	if not bool(row_of(m.id).get("mouth", false)) or int(_greeted.get(m.id, -1)) == m.day() or PlaceMoment.flat(at, m.spot()) > GREET_M or absf(at.y - m.floor_y) > 8.0:
+		return
+	_greeted[m.id] = m.day()
+	m.tell(card_line(m.kind, m.state()))
+
+
 func row_of(id: String) -> Dictionary:
 	return built[id] if built.has(id) else pl.bodies.rows.get(id, {})
 
@@ -271,7 +312,7 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	m.doc = doc_of(kind) if not r.has("rules") else doc_of(kind).merged(r["rules"], true)
 	var st: Dictionary = pl.store(p_lv).place(id)
 	if not st.has(TALE):
-		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list), kind)
+		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list) + built.values().filter(func(b: Dictionary) -> bool: return b.has("mouth")).map(func(b: Dictionary) -> Dictionary: return b["row"]), kind)
 	m.tale = int(st[TALE])
 	m.node = Node3D.new()
 	m.node.name = "Moment_" + kind
@@ -318,6 +359,7 @@ func drop(id: String) -> void:
 
 func clear() -> void:
 	carried = {}
+	_greeted = {}
 	for id: String in live.keys():
 		drop(id)
 	for id: String in beacons:
@@ -448,7 +490,7 @@ func give(m: PlaceMoment, w: Dictionary) -> String:
 		text += " " + String(((pl.wp.data["boons"] as Dictionary)[boon] as Dictionary)["text"])
 	var n := int(w.get("reveal", 0))
 	if n > 0:
-		var rs := pl.reveal_near(lv, pl.plan_row(m.id)["pos"], 10000.0, n)
+		var rs := pl.reveal_near(lv, m.spot(), 10000.0, n)
 		if not rs.is_empty():
 			text += " " + WildPlaces.fill(String((pl.wp.data["words"] as Dictionary).get("boon_reveal", "")), {"list": ValleyPlaces._titles(rs)})
 	return text.strip_edges()

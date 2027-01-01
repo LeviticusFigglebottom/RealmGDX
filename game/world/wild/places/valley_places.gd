@@ -782,6 +782,8 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var land_at := func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land)
 	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies, people, land_at)
 	moments.set_built(plan_list, _seed(lv), people, land_at)
+	if d != null and d.get(&"entrances") is Array:
+		moments.set_mouths(d.get(&"entrances"), d.get(&"sites"), _seed(lv), people, land_at)
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.

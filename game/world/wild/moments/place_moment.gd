@@ -269,7 +269,7 @@ func wind() -> Dictionary:
 
 ## What the weather over it is (PoiSky: {state, acts ...}).
 func sky() -> Dictionary:
-	return pm.pl.sky_of_place(lv, pm.pl.plan_row(id))
+	return pm.pl.sky_of_place(lv, pm.row_of(id)["row"] if pm.built.has(id) else pm.pl.plan_row(id))
 
 
 # ------------------------------------------------------------------ words
