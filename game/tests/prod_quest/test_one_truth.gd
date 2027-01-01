@@ -90,7 +90,16 @@ func _run() -> void:
 	await _frames(40)
 	var after := WilkinLine.words("keep.wilkin_after_all")
 	var then := _rows_of(LineT.MARTA).has(after)
-	l.set_fact(s, "yes")
+	var mt := ValleyTalk.of(v)
+	mt.talking_key = LineT.MARTA
+	mt.talk_to(v.session.deeds.person_by_key(LineT.MARTA))
+	await _frames(4)
+	for m: Dictionary in (mt.last_response.get("menu", []) as Array).filter(func(x: Dictionary) -> bool: return String(x.get("label", "")) == after):
+		mt.choose(String(m["id"]))
+	mt.choose(TalkScenes.ROW + "go")
+	var at_once := (mt.last_response.get("menu", []) as Array).map(func(x: Dictionary) -> String: return String(x.get("label", "")))
+	_ok("OT5", l.fact(s, "yes") > 0 and not at_once.is_empty() and not at_once.has(after), "nor among the rows that come with her answer", [l.facts(s), at_once])
+	mt.close()
 	await _frames(40)
 	_ok("OT5", then and not _rows_of(LineT.MARTA).has(after) and l.current_step_id(s) == "aldric", "after his yes the row about it is gone", [then, _rows_of(LineT.MARTA), l.current_step_id(s)])
 
@@ -104,6 +113,36 @@ func _run() -> void:
 		if d > 14.0 or g.is_empty() or _flat(g["pos"], him.pos) > 3.0:
 			wrong.append([h, him.activity, "from the yard %.1f" % d, "mark off %.1f" % (_flat(g["pos"], him.pos) if not g.is_empty() else -1.0)])
 	_ok("OT1", wrong.is_empty(), "Ser Aldric is where Marta sends him, and the mark with him", wrong)
+
+	# ---- the evening
+	await _to_hour(20.0)
+	var label := WilkinLine.words("keep.aldric_bout")
+	var box := FlagonDoor.of(v).hall_box()
+	him = v.ai_director.residents.agent(LineT.ALDRIC)
+	him.pos = box.get_center()
+	_stand(box.get_center() + Vector3(1.5, 0.0, 0.0), him.pos, (e["door"] as Vector3).y)
+	await _frames(40)
+	him.pos = box.get_center()
+	await _frames(2)
+	var g2 := Goal.goal(v, s)
+	if ValleyOrientation.in_the_flagon(v) and o.aldric_in():
+		_ok("OT4", l.current_step_id(s) == "aldric" and not g2.is_empty() and _flat(g2["pos"], him.pos) < 1.0, "the mark is at Ser Aldric, of whom the aim speaks", [l.current_step_id(s), g2, him.pos, o.goal_line()])
+	else:
+		_ok("OT4", false, "he and Ser Aldric are in the hall", [ValleyOrientation.in_the_flagon(v), o.aldric_in(), v.player_actor.global_position, him.pos])
+	_ok("OT4", not _rows_of(LineT.ALDRIC).has(WilkinLine.words("keep.wilkin_course")) and not _rows_of(LineT.ALDRIC).has(label), "at the table he offers neither lesson nor bout", _rows_of(LineT.ALDRIC))
+
+	# ---- money
+	var rest := ValleyRest.of(v)
+	rest._mode = "inn"
+	var spec := rest.card_spec()
+	var texts := str(spec["body"]) + str((spec["choices"] as Array).map(func(c: Dictionary) -> String: return String(c["text"])))
+	_ok("OT6", v.session.surfaces.room_rate(&"sunken_flagon", s) == 0 and texts.contains("Marta will take no money") and not texts.contains("0 copper"), "a bed for nothing is called that", texts)
+	var blank: Array = []
+	for kind: String in TownKin.doc()["kinds"]:
+		if TownKin.sum_words({"kind": kind, "own": true, "sum": 45}).strip_edges() == "":
+			blank.append(kind)
+	_ok("OT6", blank.is_empty(), "every sum of a past has its words", blank)
+	await _to_hour(10.0)
 
 	# ---- the key beside him
 	var near: Array = []
@@ -131,7 +170,6 @@ func _run() -> void:
 	t.talking_key = LineT.ALDRIC
 	t.talk_to(v.session.deeds.person_by_key(LineT.ALDRIC))
 	await _frames(4)
-	var label := WilkinLine.words("keep.aldric_bout")
 	var menu: Array = t.last_response.get("menu", [])
 	var row := menu.filter(func(m: Dictionary) -> bool: return String(m.get("label", "")) == label)
 	if not row.is_empty():
@@ -143,8 +181,10 @@ func _run() -> void:
 	_ok("OT2", not row.is_empty() and bool(v.combat_encounters.duelist_at()["spar"]), "the bout is a row of his talk, and begins when it is taken",
 		[menu.map(func(m: Dictionary) -> String: return String(m.get("label", ""))), v.combat_encounters.duelist_at()])
 	_stand(at + Vector3(60.0, 0.0, 0.0), at)
-	await _frames(120)
-	v.combat_encounters.stand_down()
+	for _k in 1500:                                # he has walked off: the bout is over, and the key is his again
+		if not v.combat_encounters.bout_on():
+			break
+		await process_frame
 
 	# ---- the crag
 	var wg := ValleyWagon.of(v)
@@ -191,36 +231,6 @@ func _run() -> void:
 			mute.append([k, w, (p - wat).snappedf(0.1)])
 	_ok("OT3", sides >= 10 and mute.is_empty(), "from every side the wagon has its words (%d sides)" % sides, mute)
 
-	# ---- the evening
-	await _to_hour(20.0)
-	(l._slots[s]["facts"] as Dictionary).erase("aldric")
-	(l._slots[s]["facts"] as Dictionary).erase("crag")
-	(l._slots[s]["facts"] as Dictionary).erase("gorm")
-	var box := FlagonDoor.of(v).hall_box()
-	him = v.ai_director.residents.agent(LineT.ALDRIC)
-	him.pos = box.get_center()
-	_stand(box.get_center() + Vector3(1.5, 0.0, 0.0), him.pos, (e["door"] as Vector3).y)
-	await _frames(40)
-	him.pos = box.get_center()
-	await _frames(2)
-	var g2 := Goal.goal(v, s)
-	if ValleyOrientation.in_the_flagon(v) and o.aldric_in():
-		_ok("OT4", l.current_step_id(s) == "aldric" and not g2.is_empty() and _flat(g2["pos"], him.pos) < 1.0, "the mark is at Ser Aldric, of whom the aim speaks", [l.current_step_id(s), g2, him.pos, o.goal_line()])
-	else:
-		_ok("OT4", false, "he and Ser Aldric are in the hall", [ValleyOrientation.in_the_flagon(v), o.aldric_in(), v.player_actor.global_position, him.pos])
-	_ok("OT4", not _rows_of(LineT.ALDRIC).has(WilkinLine.words("keep.wilkin_course")) and not _rows_of(LineT.ALDRIC).has(label), "at the table he offers neither lesson nor bout", _rows_of(LineT.ALDRIC))
-
-	# ---- money
-	var rest := ValleyRest.of(v)
-	rest._mode = "inn"
-	var spec := rest.card_spec()
-	var texts := str(spec["body"]) + str((spec["choices"] as Array).map(func(c: Dictionary) -> String: return String(c["text"])))
-	_ok("OT6", v.session.surfaces.room_rate(&"sunken_flagon", s) == 0 and texts.contains("Marta will take no money") and not texts.contains("0 copper"), "a bed for nothing is called that", texts)
-	var blank: Array = []
-	for kind: String in TownKin.doc()["kinds"]:
-		if TownKin.sum_words({"kind": kind, "own": true, "sum": 45}).strip_edges() == "":
-			blank.append(kind)
-	_ok("OT6", blank.is_empty(), "every sum of a past has its words", blank)
 	LivingValley.planted_bout_first = false
 	ValleyPlaces.planted_two_truths = false
 	v.prepare_for_teardown()

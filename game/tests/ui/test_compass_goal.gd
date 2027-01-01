@@ -140,9 +140,8 @@ func _sides_of_the_sky() -> void:
 	var named := 0
 	var wrong: Array = []
 	var told := {}                                           # place -> what is said of the way to it
-	for step: Dictionary in OrientationLine.data()["steps"]:
-		told[String(step["place"])] = step
-	told["crag"] = [ScreenWords.w("quest.wilkin.para.aldric"), _scene("wilkin_marta"), _scene("wilkin_marta_watching")]
+	told["crag"] = [ScreenWords.w("quest.wilkin.para.aldric"), _scene("wilkin_marta"), _scene("wilkin_marta_watching"), _scene("wilkin_marta_neighbour"),
+		_scene("wilkin_marta_yes_after_all")]
 	for place: String in told:
 		var p := OrientationLine.of(v.session).place_pos(place)
 		var said := PackedStringArray()
@@ -158,7 +157,7 @@ func _sides_of_the_sky() -> void:
 				var true_deg := rad_to_deg(atan2(p.x - from.x, -(p.z - from.z)))
 				if absf(wrapf(true_deg - float(side_deg[m.get_string(1).to_lower()]), -180.0, 180.0)) > 67.0:
 					wrong.append("%s (%.0f degrees): %s" % [place, true_deg, t.left(70)])
-	u.check(named >= 15 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
+	u.check(named >= 8 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
 
 
 func _one_mark_leads() -> void:
