@@ -88,6 +88,10 @@ static func as_before() -> void:
 	one_verb = false
 
 
+## The living village behind the title, as a player has it: 220 MB and some seconds a start, so only a test about it asks for it.
+static var living_title := false
+
+
 static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
 	RoomsSwitch.new_journeys = rooms
 	FlagonDoor.one_verb = one_verb
@@ -99,7 +103,7 @@ static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> Rea
 	var launcher: RealmLauncher = packed.instantiate() as RealmLauncher
 	launcher.parse_cli_on_ready = false
 	launcher.auto_quit_on_exit = false
-	launcher.enable_menu_backdrop = false
+	launcher.enable_menu_backdrop = living_title
 	launcher.saves_root = saves
 	launcher.prefs_dir = prefs
 	launcher.slot = 0

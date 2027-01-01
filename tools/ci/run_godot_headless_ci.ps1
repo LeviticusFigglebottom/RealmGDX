@@ -371,6 +371,8 @@ $godotSuites = @(
     @{ Name = "test_mouse_every_page_inn"; Script = "res://tests/ui/test_mouse_every_page_inn.gd" },
     @{ Name = "test_mouse_every_page_vault"; Script = "res://tests/ui/test_mouse_every_page_vault.gd" },
     @{ Name = "test_mouse_business"; Script = "res://tests/ui/test_mouse_business.gd" },
+    @{ Name = "test_body_and_chest_pages"; Script = "res://tests/ui/test_body_and_chest_pages.gd" },
+    @{ Name = "test_title_as_seen"; Script = "res://tests/ui/test_title_as_seen.gd" },
     @{ Name = "test_pointer_rule"; Script = "res://tests/ui/test_pointer_rule.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },

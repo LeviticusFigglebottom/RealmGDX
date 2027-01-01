@@ -389,6 +389,15 @@ func is_exchange_open() -> bool:
 	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
 
 
+## Tests only: the page over a body or a chest comes up without a window too, as a player has it (test_body_and_chest_pages.gd).
+static var pages_without_window := false
+
+
+## No page, everything at once: where nobody could work it.
+func _without_page() -> bool:
+	return DisplayServer.get_name() == "headless" and not pages_without_window or bool((host.get("session_config") as Dictionary).get("loot_without_page", false))
+
+
 ## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
 func search_body(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
@@ -396,7 +405,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
 		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		var r := b.take_all(slot)
 		_done_with(id)
 		r["kind"] = "loot_drop"
@@ -433,7 +442,7 @@ func kept_in(id: String) -> Array[ItemModel]:
 
 func open_found(id: String, fill: Callable) -> Dictionary:
 	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
 	_exchange.closed.connect(func() -> void: b.take_purse(slot))
