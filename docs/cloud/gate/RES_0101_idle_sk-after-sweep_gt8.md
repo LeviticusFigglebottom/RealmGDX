@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 42 to come, 18:52 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 41 to come, 18:54 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
+| test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 
@@ -40,6 +41,14 @@ test_n_horse_e2e: 13 passed, 0 failed
 ```
   STEP 49 [d9 07:00 3509 MB] (-19,-22) sleep at the Flagon (E on the forecourt) (lives on, day 3 after the ending) => HUD said '[@interact] Ask for a bed for the night'; clock +960 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-0). The watch pays up to hal | goal 'Halafell, north of here: somebody cuts the nets there, every night.' | prompt '[@interact] Look at the bed'
 PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**test_town_election_day** (rc=1, 279 s)
+```
+FAIL ED1p planted: at 21.2 h of the eve nobody speaks of it yet
+FAIL ED2 the evening before (21.3 h, after 15 nights) the inn's card and the board name them
+FAIL ED3 at 21.3 h nothing yet, at 21.4 h a table and two candidates, and the seven who vote on the square  [[], crowd 0]
+TOWN ELECTION DAY: 2/5 passed
 ```
 
 **test_two_journeys** (rc=0, 409 s)
