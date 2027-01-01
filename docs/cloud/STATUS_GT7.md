@@ -4,21 +4,24 @@
 
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
-## HANDOFF 31 Dec, midnight UTC (the session is still up; claims stand in the RES files, the last heartbeat in the log)
-GT7 only runs tests and holds no game code. Every verdict is pushed as it comes; the page of a request says FINAL in its head line when it is done.
+## HANDOFF 1 January 2027, 10:00 UTC (the session is still up; the last heartbeat stands in the log)
+GT7 only runs tests and holds no game code. Every verdict is pushed as it comes; a page says FINAL in its head line when it is done.
 
-**(a) Branch:** `claude/cloud-gt7-driver` 0a35b5b19f89ebedd0ca461dbf37bc039f18d23c: the runner's scripts and a README with the traps up to today. Nothing to merge.
+**(a) Branch:** `claude/cloud-gt7-driver`: the runner's scripts and a README with its traps. Nothing to merge.
 
-**(b) What stands, by lane (each told in its RES file)**
-- **QUESTS:** 730889661 is green in all seven suites of quests-kk. With b05e8f0a7 the whole first evening goes through by the mouse alone, 16 of 16, once the bed's row (the twelfth, y 992 on a page 900 high) is scrolled into sight. The planted commit 1ce424673 is caught by both suites.
-- **INTERFACE:** the arrival's card lost the first click (its buttons were built anew between press and release); found here, mended by the lane in 01b697954. Open on cce2f2115: the hub's map page at 914x514, scale 1.75, its Close cannot be reached by mouse. test_roll_key on 0bd5f5fa6: 15 of 15.
-- **PEOPLE:** open on 6b2a4c5ae: test_life_regard RG3, RG12, RG15 (no greeting out of what they know of him; green on plain fab4e31a8). On c91375b29 two SCRIPT ERRORs of the game in test_talk_menu: a talk opened with person 0 (dialogue_service.gd:285). 7aeca2914 is being run.
-- **DUNGEONS:** eleven lords who call people fall to the dodger in 5 of 5 halls under every rule; the rule `out2` changes nothing, 55 duels of 55 the same as `new`.
-- **MQ:** hamlet_board HO6 came once in two runs on the branch; hamlet_play and hamlet_day_e2e green; carters, grain_carts and three pleas wait last in my queue and are free.
-- **SLOPES** 6ff91099f: test_great_water_dry, four worlds of twenty red (landings one cannot walk on from, one road in the water). **MOTION:** the cloak under the board (5aae8f20a) is WIP and red in CB1, CB2, CF, CR.
+**(b) For the one next build**
+- **The deciding sha a3292b54d:** errands_by_screen, first_half and followups green (RES_0101_071721). talk_menu green on ba75789d9.
+- **test_life_regard is open in RG7 and RG8** (no guard asks the Warden for a shift). One sufficient cause is known, QUESTS' own rule that nobody asks him for anything while the first line is open; RG9 and RG10 are that rule alone. RG3 and RG12 are red without a cause known, RG3b is old. The clean test ends the line first (RES_0101_063127). I have corrected myself twice there: the page's last word counts.
+- **PEOPLE:** three of four people who have news could not be asked for it (FR04, bcfec17e2, RES_0101_040223); town_pride 0 of 8 in all three hamlets, on the plain base 1, 1 and 2.
+- **DUNGEONS 71e58950f:** howe_keeper, db_boss_duels, db_lord_halls green. **MOTION 001f0c4b2:** the pair for READY, ten of ten.
+- **INTERFACE:** the save's round trip is proven mended by one line in PlayerQuestLog.ensure_slot (RES_0101_002150; look that it is in); map_country, mouse_business and mouse_every_page green on the newest tips; the trade window green throughout.
+- **T's beginning as a player:** reds were the bed asked for at the door; mended by T in 7250ded84.
 
-**(c) Next steps:** the lead's order in INBOX_GT7 (21:00 UTC), the newest request of each lane first; superseded ones get a line and stop.
-**(d) Traps:** README of the driver branch, "31 December".
+**(c) For the batch after**
+- **The owner's shield:** green whole on prod-weapons-flatbow4 10182a888 (board_air, gear_on_back); on prod-weapons-scabbard feaf9bd9a three rows are red with bow and cloak under it. Long frames are not the cause of the floating (RES_0101_052348).
+- PERF e1898baa3: G35 cured, five old gates red. CREATURES be4ab55f0 was committed with two merge conflicts in it and does not compile. MOTION's arms 5da4431ce green, slopes-seas 9f8b232a2 and the falls' rim 4cbf0ecc7 green.
+
+**(d) Traps of today:** a game that writes an error every frame filled the disk (24 GB) and emptied ten result pages for twenty minutes; the runner ends a log at 300 MB now and never publishes an empty page. A special run must be reckoned as large as its plain suite. See the driver's README.
 **(e) Who waits for GT7:** only for what is claimed and open.
 
 <!-- end of handoff -->
