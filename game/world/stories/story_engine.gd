@@ -211,6 +211,7 @@ const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "p
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+static var planted_stands_still := false   # tests: as it was, whatever he refused never happened
 static var planted_mute_fight := false      # tests: as it was, a fight ended in the same words everywhere
 static var planted_by_list := false         # tests: as it was, the next great line came by its number, whatever he had done
 static var planted_untold_end := false      # tests: as it was, a story the world ended was over without a word
@@ -526,6 +527,9 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if int(stl.get("days", 0)) <= 0:
 				errs.append("%s: the lead settles in no days" % id)
 			check_target.call("lead settles", "end:" + String(stl.get("end", "")))
+	var gon: Dictionary = (lead_spec as Dictionary).get("goes_on", {}) if lead_spec is Dictionary else {}
+	if not gon.is_empty() and (int(gon.get("days", 0)) <= 0 or not ends.has(String(gon.get("end", "")))):
+		errs.append("%s: refused, it goes on in no days or to no end" % id)
 	for en: String in ends.keys():
 		var e: Dictionary = ends[en]
 		for k: String in ["title", "text"]:
@@ -1090,6 +1094,7 @@ func step_day(snap: Dictionary, d: int) -> void:
 				continue
 			if String(run.get("state", "")) == "done":
 				_step_after(snap, s, run, d)
+			_goes_on(snap, s, run, d)
 			if not (String(run.get("state", "")) in ["lead", "active"]):
 				continue
 			_watch(snap, s, run, d)
@@ -1099,6 +1104,19 @@ func step_day(snap: Dictionary, d: int) -> void:
 			if String(run.get("state", "")) == "active":
 				_tick_clock(s, run, d)
 		_offer_lead(snap, s, d)
+
+
+## He said no, or put it aside: where the writer says so ("lead": "goes_on": {days, end}) the matter comes out after so many days all the same, by
+## those who are left in it, with everything that end does to the town. Not when one of them has died or the realm has another ruler: then the
+## Chronicle has settled it already.
+func _goes_on(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
+	var on: Dictionary = (line(String(run["line"])).get("lead", {}) as Dictionary).get("goes_on", {})
+	if on.is_empty() or planted_stands_still or not (String(run.get("state", "")) in BUILTIN_ENDS) or d < int(run.get("ended", d)) + int(on["days"]):
+		return
+	if int((run.get("world", {}) as Dictionary).get("ruler", 0)) != int(_watch_state(snap, run["cast"])["ruler"]) or (run["cast"] as Dictionary).values().any(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "person" and not StoryCast.alive(snap, int(p.get("ref", 0)))):
+		return
+	_finish(s, run, String(on["end"]), d)
+	run["without_him"] = 1
 
 
 ## The ending's "after" block: {at, who, title, body}; {} when the ending has none.
@@ -2049,7 +2067,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold", "without_him"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:

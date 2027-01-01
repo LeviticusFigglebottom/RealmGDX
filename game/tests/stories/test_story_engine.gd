@@ -21,6 +21,7 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE15 what he refused or put aside comes out without him ("goes_on")
 ##   SE14 a law that an ending proclaims stands in the realm's law book
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
@@ -171,6 +172,36 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE15: he says no to the Crown, or puts it aside half way: a month later the hand rules all the same, and the town feels it; not when the king has died.
+func _refused(snap: Dictionary, d0: int) -> void:
+	var got: Array = []
+	for how: String in ["refused", "left", "dead", "planted"]:
+		StoryEngine.planted_stands_still = how == "planted"
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e._begin_run(snap, 0, "crown", d0)
+		var run := e.run_of(0, "crown")
+		if how == "left":
+			run["state"] = "active"
+			e._enter(0, run, "hills", d0)
+		e.leave(0, "crown")
+		e.slots[0]["next_lead_day"] = d0 + 900
+		var then := _without(snap, int(run["cast"]["king"]["ref"])) if how == "dead" else snap
+		e.advance(_at(then, d0 + 29))
+		var early := String(run["state"])
+		e.advance(_at(then, d0 + 30))
+		var did: Array = []
+		for o: Dictionary in e.drain(0):
+			for ef: Dictionary in o["effects"]:
+				did.append(String(ef["do"]))
+		e.advance(_at(then, d0 + 31))
+		got.append([how, early, run["state"], run["ending"], e.decree().get("tag", ""), "proclaim" in did, e.untold(0).is_empty(), String(e.town_line(0, then).get("text", "")) != ""])
+	StoryEngine.planted_stands_still = false
+	_gate("SE15", got[0] == ["refused", "refused", "done", "iron", "curfew", true, true, true] and got[1] == ["left", "left", "done", "iron", "curfew", true, true, true]
+		and got[2][2] == "refused" and got[3][2] == "refused", "what he refuses comes out without him a month later, and the town talks of it; planted: it never happens", got)
 
 
 ## SE14: what the end proclaims is so: the realm's own law book keeps the curfew of "The Iron Hand", the guard and the crier with it, as long as the
@@ -378,6 +409,7 @@ func _run() -> void:
 	_after_a_fight(snap)
 	_a_month(snap, d0)
 	_decree(s, snap, d0)
+	_refused(snap, d0)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()

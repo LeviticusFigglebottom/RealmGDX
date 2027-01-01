@@ -4,7 +4,7 @@
   "scale": 2,
   "title": "The Crown",
   "summary": "A good king too weak to keep the riders off, a claimant with a real claim and a ready knife, and the king's hard hand who would make the realm safe by making it afraid. No clean side.",
-  "lead": {"priority": 20, "grows": [
+  "lead": {"priority": 20, "goes_on": {"days": 30, "end": "iron"}, "grows": [
     {"of": "plea:threat", "say": "It was you who saw to the band on the road. That was thieves. These are riders, and somebody sends them."},
     {"of": "plea:threat_wolves", "say": "You're the one who saw to the wolves. These ones have horses."},
     {"of": "village:eleven_sheep", "say": "You got to the bottom of eleven sheep, over in {there}. Good. I've a great many more to ask about."}]},
