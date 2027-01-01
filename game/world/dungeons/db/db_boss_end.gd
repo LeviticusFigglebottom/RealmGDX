@@ -92,6 +92,44 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 	return res
 
 
+## How it stands with the lord of `plan`'s place, for whoever has to answer to it (MQ's errands, docs/cloud/mq/LEDGER_ERRANDS.md). It only reads:
+##   {site_id, lord: whether the place has one, how: "" (he is up) | "slain" | "gone" | "sealed" (he starves in there, no end yet),
+##    tag: the ending it came to ("" for the sword alone), by: the player slots that had a hand in it, cleared: the whole place is empty}
+static func ended_in(save: SiteDungeonSave, plan: Dictionary) -> Dictionary:
+	var sid := String(plan.get("site_id", ""))
+	var pk := DbBossBook.boss_pack(plan)
+	var out := {site_id = sid, lord = not pk.is_empty(), how = "", tag = "", by = [], cleared = false}
+	if save == null or sid == "":
+		return out
+	var st := save.site_state(sid)
+	out.cleared = int(st.get("cleared", 0)) != 0
+	var sealed := false
+	for t: Variant in save.boss_end_tags(sid):
+		if String(t).begins_with("sealed@"):
+			sealed = true
+		else:
+			out.tag = String(t)
+	if int(st.get("boss_slain", 0)) != 0:
+		out.how = "slain"
+	elif String(out.tag) != "":
+		out.how = "gone"
+	elif sealed:
+		out.how = "sealed"
+	if out.how in ["slain", "gone"] and not pk.is_empty():
+		var key := SiteDungeonSave.pack_key(pk)
+		for sl: Variant in save.slots.keys():
+			if (save.slot_state(int(sl), sid).get("packs_slain", []) as Array).has(key):
+				(out.by as Array).append(int(sl))
+		(out.by as Array).sort()
+	return out
+
+
+static func ended(session: Object, site_id: String) -> Dictionary:
+	var roster: Variant = session.get(&"site_dungeon_roster") if session != null else null
+	var plans: Dictionary = (roster as Dictionary).get("plans_by_site_id", {}) if roster is Dictionary else {}
+	return ended_in(SiteDungeonSave.of(session) if session != null else null, plans.get(site_id, {"site_id": site_id}))
+
+
 ## What a place laid out by hand has to say of how it ended there (its words' `journal_end_<ending>`, "slain" for his fall), "" for nothing.
 static func place_says(plan: Dictionary, near: Dictionary, ending: String) -> String:
 	var said := SitePreset.word(plan, "journal_end_" + ending)

@@ -638,6 +638,32 @@ func _initialize() -> void:
 	_ok(heavy_wrong(less).size() == 2, "BU18 planted: one missing and one too many are told")
 	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	_once()
+	_ended()
+
+
+## BU21: how it stands with a lord is known in one place (DbBossEnd.ended_in): up, slain, gone by another ending, sealed in and then starved.
+func _ended() -> void:
+	var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "ended", seed = 4131, kind = "cave", tier = 2}), DungeonRoster.resolve_knobs({}))
+	var key := SiteDungeonSave.pack_key(DbBossBook.boss_pack(p))
+	var got := {}
+	for how: String in ["up", "slain", "gone", "sealed", "starved", "trick"]:
+		var sv := SiteDungeonSave.new()
+		match how:
+			"slain": sv.slay(1, "ended", key, p)
+			"gone": sv.end_boss(0, "ended", "leave_it_the_lake", key, false, "", p)
+			"sealed": sv.end_boss(0, "ended", "sealed@7", key, false, "", p)
+			"starved":
+				sv.end_boss(0, "ended", "sealed@7", key, false, "", p)
+				sv.end_boss(0, "ended", "starved", key, false, "", p)
+			"trick": sv.end_boss(2, "ended", "bring_the_roof", key, true, "", p)
+		var hash0 := sv.state_hash()
+		var e := DbBossEnd.ended_in(sv, p)
+		got[how] = [e.how, e.tag, e.by, e.lord, sv.state_hash() == hash0]
+	var want := {"up": ["", "", [], true, true], "slain": ["slain", "", [1], true, true], "gone": ["gone", "leave_it_the_lake", [0], true, true],
+		"sealed": ["sealed", "", [], true, true], "starved": ["gone", "starved", [0], true, true], "trick": ["slain", "bring_the_roof", [2], true, true]}
+	_ok(str(got) == str(want), "BU21 up, slain, gone, sealed, starved and tricked are told apart, by whom, and asking changes nothing %s" % str(got))
+	var nobody := DbBossEnd.ended_in(SiteDungeonSave.new(), {"site_id": "nowhere"})
+	_ok(not bool(nobody.lord) and String(nobody.how) == "" and not bool(nobody.cleared), "BU21 a place without a lord, or none at all, has no end of one")
 
 
 ## BU20: a lord's fall is told by his own card and by nothing else: what he had on him is only what you take, and the page of it goes to the journal.
