@@ -1,9 +1,15 @@
-# Result 1231_233408_dungeons-t43-p4_gt3 (FINAL, 23:59 UTC, by GT3)
+# Result 1231_233408_dungeons-t43-p4_gt3 (FINAL, 00:00 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 9b3883521; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **GT3 has the barrow half: test_db_barrow_e2e (all three), test_barrow_halls, test_ws8b_barrow_save, test_ws8c_barrow_fire_save, test_ws8_valley_dungeon_combat, test_life_dungeon_defeat, test_barrow_by_world, test_db_barrow_refuge.** GT4 has seven more; free is what neither of us names.
 
 **23:42 UTC: also test_db_lord_roost, test_db_mouths, test_site_made. Still free: test_boss_encounters_integrated, test_db_boss_duels, test_howe_keeper, test_db_lord_halls.**
+
+**test_db_barrow_refuge: one red of 15, new on this commit (green on 53499d82a):**
+
+`[FAIL] RF2 and beside the chamber the new barrow is the old one -- 24 voxels differ elsewhere`
+
+Cause, read and counted in the sources, not tried: they are the two new wall torches of the king's hall (`BarrowHalls.wall_lights`, this commit), not the chamber. The row excuses that hall from 34 voxels over its floor upward ("his ceiling is clear now"); the torches are set at floor + 34, and a torch's bracket and shaft reach six voxels below its place: 12 voxels each below that line, two torches, 24. So the row's line wants to be six voxels lower (floor + 28) or the torches six higher. The other 14 rows are green, the walk to the chamber, the door and the save among them.
 
 12 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_db_barrow_e2e__style_dodge_journey_1
 
