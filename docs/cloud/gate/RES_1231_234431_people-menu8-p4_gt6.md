@@ -16,6 +16,8 @@ Where: `game/world/settlement/settlement_talk.gd:319` appends the line of the vo
 
 **test_fallen_ruler_told on 7aeca291: FR02, FR03 and FR05 red, as on 6b2a4c5a.** Nobody of those greeted brings up the ruler who died a month ago, and asked for news nobody tells it. `_tell_fate` in dialogue_service.gd still marks it told while the line is being made (the likely cause written in RES_1231_192004_people-menu2-p4_gt6; read, not tried).
 
+test_town_voices_live had not begun here and runs on ea6e93cc (0101_000127_people-menu9-p4).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
