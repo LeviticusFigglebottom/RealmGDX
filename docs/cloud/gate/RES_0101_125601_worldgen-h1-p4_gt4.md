@@ -1,10 +1,10 @@
-# Result 0101_125601_worldgen-h1-p4_gt4 (part, 13:06 UTC, 1 to come)
+# Result 0101_125601_worldgen-h1-p4_gt4 (part, 13:14 UTC, 1 to come)
 - branch: claude/prod-worldgen-five-try50-p4; run on da13fddb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**Every script loads on da13fddb; test_home_place has two red rows, HP2b and HP4.** By the code, and being tried in my copy now:
-- **HP4:** `mouth()` asks `deep.has(s["kind"])`, but a site of the plan is always of the kind "dungeon"; what `poi_origin` lists (crypt, abandoned_mine, ...) stands under `s["poi"]`.
-- **HP2b:** `basin()` reads `design.landmarks`; the country's own are empty, the basin's stand in `design.bel.landmarks`.
+**Every script loads on da13fddb. test_home_place had two red rows, and both are proven: with two words changed in home_place.gd all seven rows are green in my copy.**
+- **HP4:** in `mouth()`, `deep.has(String(s.get("poi", "")))` instead of `"kind"`: a site of the plan is always of the kind "dungeon", what `poi_origin` lists stands under "poi".
+- **HP2b:** in `basin()`, `design.bel.landmarks` instead of `design.landmarks`: the country's own are empty.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
