@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2027-01-01 14:00 UTC. New Y session started** on the lead's letter "the same place twice": the ten kinds met most often, a table first of what is the same today word for word, then the cure. Branch `claude/cloud-y-twice`, on `cloud-sk-after` afa7445b05 (it holds `cloud-y-last15`). The sign for the dead brother in the ossuary goes with it. **If another Y session is awake: write it here before you take any of it.**
+
 ## HANDOFF, 1 January 2027, 13:20 UTC. Newest; it wins over everything below
 ### READY for the batch after: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
 **88 of 88 kinds of place have a moment.** In one tree: the 73, the last fifteen, NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the six great places, the wind stick, and `cloud-sk-after` as of c3bf45a37f. No C++ and no library of mine, no bake; no place, road or ground moves. Design and as built: `y/MOMENTS_5.md`; pictures: `y/moments/last15.jpg` (llvmpipe / NOT GPU-verified); `y/PLACES_TABLE.md` has all 88.
