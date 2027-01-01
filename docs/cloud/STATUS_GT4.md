@@ -722,3 +722,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 04:16 UTC (running: 0101_041000_t-talk-box2-p4_gt4 test_save_over_a_card,0101_041000_t-talk-box2-p4_gt4 test_trade_and_talk_small; 72 waiting)
 - heartbeat 2027-01-01 04:34 UTC (running: 0101_041946_rooms-walls7-p4_gt4 test_life_house_inside,0101_041946_rooms-walls7-p4_gt4 test_town_home_journey,0101_013203_t-player-flagon-p4_gt4 test_martas_room (as before); 71 waiting)
 - heartbeat 2027-01-01 04:52 UTC (running: 0101_044500_t-player10-p4_gt4 test_flagon_night_counts,0101_041946_rooms-walls7-p4_gt4 test_life_house_inside; 71 waiting)
+- heartbeat 2027-01-01 05:10 UTC (running: 0101_045911_people-ready-p4_gt4 test_talk_menu,0101_045929_people-ready2-p4_gt4 test_town_voices_live; 71 waiting)
