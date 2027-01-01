@@ -17,6 +17,9 @@ Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of 
 
 **18:00 UTC: test_hamlet_board is red on c8fdc7b2 at its first step (HO1); there it is the TEST that is old.** It wants the village's notice as the guided road's last word, and since 31 December that road is Wilkin's line and has none; MQ has written the row anew (94fe94f0: as soon as he goes his own way the line of one with nothing in hand names a village). The rest of the suite is not reached on 2b. Green on 94fe94f0 and on 070e4a28; 2b with MQ's join is asked for it too.
 
+**test_z_one_on_the_way on c8fdc7b2: OW3 red, the TEST's, known** (as on f20781d5 and 44d5866a by another runner's word): it looks for a great story by the way in the first evening, and since 31 December none stands there. The walk is right: the next one (the hound) comes up, and only it, and the first still answers. T's `cloud-t-newhall` has the row written anew (706bb134).
+Besides green: orientation_never_sticks, wagon_and_boy.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_save_released_formats | c8fdc7b2 | pass | 54 | 3.7 | 0 |
