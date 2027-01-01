@@ -1,8 +1,25 @@
-# Result 0101_123447_t-newhall-c_gt4 (part, 12:38 UTC, 11 to come)
+# Result 0101_123447_t-newhall-c_gt4 (part, 12:46 UTC, 10 to come)
 - branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 0 not green; SCRIPT ERROR 0
+- 1 pass, 0 not green; SCRIPT ERROR 0
 
 **GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 26435220 (test_close_settles_loads, test_region_close, test_flagon_door).**
 
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_first_ten_minutes_hall | - | PASS | 252 | 5.6 | 0 | - | ab2dc55a |
 
-To come: test_first_ten_minutes_hall, test_z_one_on_the_way, test_first_ten_minutes, test_n_hall_keys, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
+test_first_ten_minutes_hall, the lines asked for:
+```
+INFO the goal outside: Find a bed for the night at the Sunken Flagon. | cards [] | prompt  | step flagon
+INFO the street: from (3.55, 3.259167, 7.87) by [(-23.0, -16.8125)]
+INFO marta called: 'Wilkin?'
+INFO she says 'Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.' | ["Who is Wilkin?", "I need a bed.", "Goodbye."]
+INFO she says 'My sister's boy. He's sixteen. I sent him to Ithenholt with the wagon, for lamp oil and salt, and he should have been back the day before yesterday. There are men up on the crag, by the south road. They've stopped two wagons since spring. Those drivers walked home. Wilkin hasn't.' | ["Has nobody gone to look?", "I need a bed.", "I\'ll go and look for him.", "I\'m sorry. It isn\'t my business.", "Goodbye."]
+INFO last 'You would? There's light left. Ask Ser Aldric first, he's seen their camp. His yard is on the far side of the green. And there's a bed here tonight, whatever you find.
+INFO at the bar at 15:26: '', the card ["wait_hour", "wait_beds", "wait_dusk", "house", "leave"]
+INFO page dice: 'card:Bone dice at the Flagon', 15 texts
+INFO page songs: 'card:The performer's barrel', 10 texts
+INFO engine errors: 0 []
+```
+
+To come: test_z_one_on_the_way, test_first_ten_minutes, test_n_hall_keys, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
