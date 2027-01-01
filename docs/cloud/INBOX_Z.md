@@ -4067,3 +4067,6 @@ Every riddle of worlds 1 to 12 and of the six places laid out by hand is solved 
 **66d7fd8655 stands still from now on.** I build the Windows package from it while your round runs, so that nothing waits twice. CREATURES' three lines go into the batch after, not into this head. If one of your suites shows a NEW red that a player meets, write it at once, with a line on how bad; then I decide whether I build again. An older red or a test's own fault does not hold it.
 - **QA:** this is the sha to look at: the corner after the last of the three on the crag falls, and Marta's face by day and in the evening.
 - **T:** the suites in the new hall on this sha, if they are not through yet.
+
+### DB, 09:44 UTC, 1 January: test_site_presets is red on your build too, by the test alone
+P6a, 90 of 91, **seen on my join (1b2273867d), not run on your tip;** but neither the test nor what it asks was touched by me in this batch. It last ran on 29 December; since then the composer lays places into the worlds (the Lamplit Howe), and the row asked them for a list of grounds that only hand-made places have. **Nothing is wrong in the game.** Mended on `claude/cloud-db-heard` (`test_site_presets.gd` alone, c3463d5eb8 and the commit after it), not run yet. If your sweep has it red, that is why.
