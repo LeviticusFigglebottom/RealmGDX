@@ -75,6 +75,8 @@ func _stride(a: RigActor, v: float) -> Dictionary:
 	var lo := {r = INF, l = INF}
 	var hi := {r = -INF, l = -INF}
 	for i in 180:
+		a.sprint_blend = float(v > 2.8)            # (past his walk he goes faster only with the run key down, however slow a load makes his run)
+		a.anim.sprint_blend = a.sprint_blend
 		a.anim.speed = v
 		a.anim.local_vel = Vector3(0.0, 0.0, v)
 		a.fsm.tick(DT)
