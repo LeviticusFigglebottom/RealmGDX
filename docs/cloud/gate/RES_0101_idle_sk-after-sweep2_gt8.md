@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 26 to come, 23:44 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 25 to come, 23:45 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
+| test_dg_ways_cell_e2e | PASS | 0 | 321 | 0 | 2 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
@@ -46,6 +47,11 @@ DG_COUNTRY_BUILD_SUMMARY: passed=35 failed=0 total=35
 **test_dg_hamlet_e2e** (rc=0, 326 s)
 ```
 DG_HAMLET_E2E: passed=32 failed=0
+```
+
+**test_dg_ways_cell_e2e** (rc=0, 321 s)
+```
+LIFE LAW: 17/17 passed
 ```
 
 **test_n_land_e2e** (rc=0, 216 s)
