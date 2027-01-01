@@ -1,4 +1,4 @@
-# Result 0101_121009_PEOPLE-cast4_gt5 (partial, 12:32 UTC, by GT5; 3 of 4)
+# Result 0101_121009_PEOPLE-cast4_gt5 (FINAL, 12:37 UTC, by GT5; 4 of 4)
 - taken by GT5, 2027-01-01 12:15 UTC
 - branch: claude/prod-people-cast @ 9add78b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_home_cast | **red** (exit 1) | 56 | 3.6 | 0 | 0 |
 | test_talk_menu | PASS | 668 | 6.5 | 0 | 1 |
 | test_every_script_loads | PASS | 205 | 3.6 | 0 | 0 |
+| test_life_regard | PASS | 1010 | 5.3 | 0 | 1 |
 
-Still to come: test_life_regard
+
 
 ### test_home_cast: failing lines
 ```
