@@ -42,8 +42,8 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | sk_acts_rules ACTR1 | SK | the climbing, red at the gate since 29 December; no cause written that I find | none named |
 | valley_memory_journey MJ3 | PR | **the game, a player sees it:** the stone's button counted the leaf in the plain record and turned the pages of the town writer's book, which has another order | PR's `cloud-pr-mj3` 09a7004d26, 11 of 11, with SK |
 | siege_own_town FALL, two rows | U | the test's: in that world every enemy already holds all the land it is allowed, so it sacks the town and goes; the test looks for a world with room now (18 of 18, U) | `cloud-u-measure` 13b7ae7320, READY, with SK |
-| w_trading_days_live TD1 | W, T | the test's: it asks for the bed at the old door; the new hall has it at the bar | T's new-hall work |
-| w_trading_days_live TD2 | W | his round of trade loses money, red on batch 11 too; why is not written. **A player would meet it.** | none named |
+| w_trading_days_live TD1 | W, T | the test's: it asks for the bed at the old door; the new hall has it at the bar | T's new-hall work, W |
+| w_trading_days_live TD2 | W | the test's: it read the key in front of the row as the price (W); from a loss to +33.1 a day, a player does not meet it | 08cf4d6521, in SK's join |
 | town_voices_live TV1, TV2 | AU | not known to me; INTERFACE saw it on a4116080da, before the talk's menu | none named |
 | troll_signs TS4 | DUNGEONS, INTERFACE | not known to me | none named |
 | life_regard RG3, RG3b | PEOPLE | red without the menu; cause not written | none named |
