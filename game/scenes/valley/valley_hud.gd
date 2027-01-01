@@ -1012,7 +1012,7 @@ func say_over(at: Callable, who: String, text: String) -> void:
 	l.add_theme_font_size_override(&"font_size", _Metrics.font(17.0, text_scale, _Metrics.FLOOR_BODY))
 	l.add_theme_stylebox_override(&"normal", _Art.slice("hud_iron/wash", {modulate = Color(1, 1, 1, 0.82), content = Vector4(14, 3, 14, 3)}))
 	_root.add_child(l)
-	_said_over.append({"where": at, "who": who, "text": VoiceWords.say(text.strip_edges()), "lbl": l, "left": maxf(SAID_S, 1.0 + text.length() / TOAST_LETTERS_PER_S), "last": Vector3.INF})
+	_said_over.append({"at": at, "who": who, "text": VoiceWords.say(text.strip_edges()), "lbl": l, "left": maxf(SAID_S, 1.0 + text.length() / TOAST_LETTERS_PER_S), "last": Vector3.INF})
 	_update_said(0.0)
 
 
@@ -1034,7 +1034,7 @@ func _update_said(dt: float) -> void:
 	var taken: Array[Rect2] = []
 	for d: Dictionary in _said_over.duplicate():
 		d["left"] = float(d["left"]) - dt
-		var here: Vector3 = (d["where"] as Callable).call() if (d["where"] as Callable).is_valid() else Vector3.INF
+		var here: Vector3 = (d["at"] as Callable).call() if (d["at"] as Callable).is_valid() else Vector3.INF      # signal_fit: ok say_over is given a function of no arguments (ValleyDeedsPresenter), never the inn's handlers
 		if here != Vector3.INF:
 			d["last"] = here
 		if float(d["left"]) <= 0.0 or d["last"] == Vector3.INF:
