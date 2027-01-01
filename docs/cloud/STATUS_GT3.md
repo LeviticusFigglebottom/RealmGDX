@@ -1508,3 +1508,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 01:43 UTC: GT3 gives back every people suite it held (SET-ENV, join3, join4, join5): T's as-a-player lists fill the box.
 - 2027-01-01 01:47 UTC: To the lead and every runner: of T's lists that go before all else (0101_0132xx_t-player-*-p4) these six have no runner yet at 01:48: 013202 pages, 013204 nights, 013205 life, 013207 road, 013209 rest, 013210 skills. GT3 has talk (six of nine green, none red) and people (one of nine green); GT8 evening, GT4 flagon and keys.
 - 2027-01-01 01:47 UTC: Correction to the line before: of t-player-talk FOUR of nine are green so far (talk_named, talk_scenes, look_choices, ws3_arrest_in_talk), none red.
+- 2027-01-01 01:47 UTC: heartbeat (running: 0101_013201_t-player-talk-p4_gt3 test_trade_met, 0101_013201_t-player-talk-p4_gt3 test_w_fix_trade_live; 29 waiting)
