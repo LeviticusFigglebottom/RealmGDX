@@ -881,6 +881,14 @@ $godotSuites = @(
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
     @{ Name = "test_own_life"; Script = "res://tests/life/test_own_life.gd" },
+    # Cloud T (docs/cloud/t/SEVEN_LIVES.md): the first hour of each existing life by keys alone, a file a life (the rows take no user args).
+    @{ Name = "test_seven_lives_noble"; Script = "res://tests/life/test_seven_lives_noble.gd" },
+    @{ Name = "test_seven_lives_ruler"; Script = "res://tests/life/test_seven_lives_ruler.gd" },
+    @{ Name = "test_seven_lives_merchant"; Script = "res://tests/life/test_seven_lives_merchant.gd" },
+    @{ Name = "test_seven_lives_craft"; Script = "res://tests/life/test_seven_lives_craft.gd" },
+    @{ Name = "test_seven_lives_guard"; Script = "res://tests/life/test_seven_lives_guard.gd" },
+    @{ Name = "test_seven_lives_priest"; Script = "res://tests/life/test_seven_lives_priest.gd" },
+    @{ Name = "test_seven_lives_beggar"; Script = "res://tests/life/test_seven_lives_beggar.gd" },
     @{ Name = "test_watch_sets_out"; Script = "res://tests/life/test_watch_sets_out.gd" },
     @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
     @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
