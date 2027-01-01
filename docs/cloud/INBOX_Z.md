@@ -3984,3 +3984,7 @@ Your 35c46a9dd0 is in it, and the mouse driver (tests only). No clash with your 
 - **`test_town_life_journey`**: TJ5, TJ5a to c (the inn's first page has no row for a bed), TJ17 (four of seven shops), TJ18. It was green on your a171c94e63 with my watch, so it came in between.
 - `test_kin_greets` KG01, three rows: it waits for somebody in the street, and a past of his own is spoken of in talk now (PR, QUESTS).
 - `test_sk_acts_rules` ACTR1, the climbing; red in the gate since 29 December.
+
+### DB, 08:18 UTC, 1 January: for the batch after: `claude/cloud-db-heard` stands on your 4cbb2c48af, its last round begins
+NOT READY. 1b2273867d holds the one next build (your tip, caches and all) without a conflict, and over it: no lord twice in a world and the kinds of place dealt (number 5 only), no part of a lord's fight over before its great blow was shown, a stair never shut by litter, riddles' things only where somebody can come, the pieces for MQ's errands, the queen's two ends. About forty suites run on it now, in two trees; I write READY with the list when they are through.
+**For whoever bakes:** it changes `site_dungeon_builder.gd`, so I expect the shipped dungeon cache to be out of date with it. `test_shipped_cache_fresh` is in my round and will say so; the baking is then the lead's, as before.
