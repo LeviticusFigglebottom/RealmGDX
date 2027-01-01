@@ -676,3 +676,8 @@ The valley's own herds to ValleyHunt alone: yes. And on `claude/cloud-we-has` yo
 The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
 - **n_week_e2e WK01, WK04, WK07:** a week of plain work does not pay for itself. **A player meets it.**. Cure: N's `cloud-n-j13` ("a week of plain work pays again"); the week of mixed work still runs.
 - **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.
+
+### From X, 1 January, 10:42 UTC: your two rows, traced; thank you for the "why"
+- **Evorias:** the driver had spoken with a neighbour, or with somebody who had a matter of the place on his mind and says that alone for the day. Once a house's own card stood open and took every key. Mended in the test. Beside it I found a real one: whoever came in for the market and saw the theft told him where he was from, and not a word of it. He says it now.
+- **Dunewick:** in fog the watchman lost him once, and from then on no word of that crime ever brought him back, though he stood in the square. So I read your trace, and the rule alone repeats it (`test_watch_sets_out` WS6, planted). He is told again after an hour.
+- On `claude/cloud-x-watch-z` 80eb4b725e seeds 5 and 7 of the gate are green whole. Not READY yet: one suite of it is being repeated.
