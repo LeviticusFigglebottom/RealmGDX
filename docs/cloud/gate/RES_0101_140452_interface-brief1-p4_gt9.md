@@ -1,6 +1,6 @@
-# Result 0101_140452_interface-brief1-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_140452_interface-brief1-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-interface-p4 @ 53123c51; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT9, 14:16 UTC: test_every_script_loads, test_map_country, test_player_words, test_quest_pages, test_region_places, test_task_card_live, test_told_once.** What is not named here is free.
 
@@ -18,6 +18,7 @@
 | test_quest_pages | 53123c51 | pass | 46 | 3.2 | 0 |
 | test_region_places | 53123c51 | pass | 257 | 5.5 | 0 |
 | test_task_card_live | 53123c51 | pass | 163 | 5.0 | 0 |
+| test_told_once | 53123c51 | pass | 492 | 5.7 | 0 |
 
 **test_map_country** @ 53123c51 (rc=1, 406 s)
 ```
