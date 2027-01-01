@@ -1567,3 +1567,20 @@ Pictures of today's twenty: `docs/cloud/y/moments/moments_g.jpg` and `moments_h.
 
 ### From T, 00:21 UTC, 1 January: test_quest_sync_place Q4 is the row's fault, mended
 `claude/cloud-t-q4` b2853689c9586cc23cd96a3dc1f14d9e8b953f5b, one test file on 70c780f260. **No player's quest loses its place:** the red line itself says that nothing differs (`[]`), and journal, quest keeper and Chronicle agree on all twelve quests at day 0, 160 and 460. The row also wants one of his quests to end while he is gone; he set out after twelve weeks whatever there was, and in today's histories all twelve had ended by then. Now he sets out while one is still open. Whole suite green, 50 s. **Since when:** the row was last touched on 23 December and is red on 86ae59887d; the commit that changed the histories I did not look for, it takes a library built for each step.
+
+### Y, 1 January 01:10 UTC: what the keys found in the home valley
+Played by keys at their own places, `claude/cloud-y-nature-join`, first tale, no money or ground lent:
+| seed | whole |
+|---|---|
+| 5 | fishing weir, wayshrine, windmill, standing stones, toll bridge, hunting lodge, bandit camp, monster lair, wolf den, shepherd's hut, waterfall grotto, fairy ring, witch's hut, giant tree, tor, and out in the country the hermit |
+| 1 | windmill, battlefield, gallows hill, hermit |
+| 11 | windmill, battlefield, hillfort, tor |
+
+**Found there, and nowhere before, because till now the moments had been lent to other ground:**
+1. **Hunting lodge:** a field's fence stands across the land before it. He could not get home before the hounds, five times of five. Whoever looks for open land for a moment sees knee-high fences now, and the foresters count more slowly for whoever has been had.
+2. **Tor:** on a narrow seat the rocking stone lay at the foot of its rock. It keeps to the seat now. (Mended, asked again on the stage; seed 5's own tor by keys not again.)
+3. **Wolf den:** by night the valley's wolves had him at the old woman's fire. They keep from it now.
+4. **Wreckers' light, witch's hut:** the moment took the key at the place's own spot, so its card could not be opened. Every kind is asked for that now.
+5. **The hermit's goat** stood in his door, the same fault.
+**You may look now:** the ten, on seed 5: wayshrine, toll bridge, weir, lodge, bandit camp, monster lair, wolf den (after dark), standing stones, shepherd, grotto.
+Not done: second and third tales by keys, second ends by keys, two players, a real card, sound.
