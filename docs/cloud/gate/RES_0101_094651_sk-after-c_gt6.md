@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **11 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -11,6 +11,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 **test_siege_town on 64174805: 17 green, 3 red. NEW since the last runs on the hub (green on 9 commits, the last of 29 December); whether it is this join's or Z's tip's is asked next on f6866677, the commit of cloud-z-p4 under this join (row "without_the_23_lanes").**
 - MESSENGER (two rows): no runner from the host finds the ruler. Battle, siege and "word_left" all fall on the same tick (@1200), "after 0 nights": their host rings the town in the moment the battle is lost, so nobody gets in and the word comes over the wall. The runner's state is "leaving", his place (inf, inf, inf).
 - RING: the besieger's own envoy is not let in and not heard: he sets out 0 m off, from (inf, inf, inf), no state, no prompt, no card, "terms" still pending.
+
+**test_war_recall on 64174805: 7 green, 3 red, new since 29 December as well.** The war is declared, the host musters, the journal has it; but within four hours after it no card of the envoys comes ("before the war is certain a card names each neighbour that will answer": named 0, no card text), and so there is nothing to call the heralds back with: the war stays. Asked on f6866677 too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
