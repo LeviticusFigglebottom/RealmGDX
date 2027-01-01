@@ -10,6 +10,7 @@ extends SceneTree
 ##   HF9  every room that is laid out for one thing has the piece that tells it, the first of its row; a floor to let has two tenants
 ##   HF10 a house of the older builders is furnished too, up its own stairs as well; who keeps a house of such a use has his place, and comes to it
 ##   HF11 a boat lies in the boat shed where a boat shed it is: kept as a stable or as a store it has its stalls or its goods, and no boat
+##   HF13 an inn of more floors than one has two rooms for guests under its roof, a door between them
 ##   HF12 the house tells where each piece stands and the way it faces (meta `set`, for ROOMS' fine pieces): it stands there, its back to a wall,
 ##        open before it; planted: a piece told a step before itself is found
 ##   HF6  the site carries the number for these kinds alone, and only in a journey that has it
@@ -146,7 +147,7 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 	_ok("HF2", things.size() >= least, "%s, wealth %d: %d things" % [called, wealth, things.size()], things.map(func(s: Array) -> String: return s[0]))
 	for zone: Dictionary in (row.get("rooms", {}) as Dictionary).get(use, []):
 		var here := things.filter(func(s: Array) -> bool: return String(s[4]) == String(zone["name"])).map(func(s: Array) -> String: return s[0])
-		var let_out := bool(row.get("let", false)) and use == "home" and int(zone.get("storey", 0)) == floors.size()
+		var let_out := (use == "inn" or bool(row.get("let", false)) and use == "home") and floors.size() > 0 and int(zone.get("storey", 0)) == floors.size()
 		_ok("HF9", let_out or here.has(String(zone["pieces"][0])), "%s, %s: it has its %s" % [called, zone["name"], zone["pieces"][0]], here)
 	if bool(row.get("let", false)) and use == "home":
 		var who := {}
@@ -154,6 +155,12 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 			if int(s3[3]) == int(floors[-1]):
 				who[s3[4]] = true
 		_ok("HF9", who.size() == 2 and set_out.any(func(s: Array) -> bool: return String(s[0]) == "boards"), "%s: its top floor is let to two, with a wall between them" % called, who.keys())
+	if use == "inn" and not floors.is_empty():
+		var rooms_up := {}
+		for s4: Array in things:
+			if int(s4[3]) == int(floors[-1]):
+				rooms_up[s4[4]] = (rooms_up.get(s4[4], []) as Array) + [s4[0]]
+		_ok("HF13", rooms_up.size() == 2 and rooms_up.values().all(func(l: Array) -> bool: return l.has("bed")) and set_out.any(func(s: Array) -> bool: return String(s[0]) == "boards"), "%s: its top floor is two rooms for guests, a bed in each, a wall with a door between" % called, rooms_up)
 	for st: Array in row.get("above", []):
 		var gy2 := ground(b["meta"])
 		var over2 := things.filter(func(s: Array) -> bool: return int(s[3]) == int(st[1])).size()
