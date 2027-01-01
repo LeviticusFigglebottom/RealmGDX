@@ -1058,7 +1058,13 @@
   "oak_ear": {"name": "Ear of oak", "desc": "The cooper had made three, to be on the safe side. It is a good listener."},
   "spoon_receipt": {"name": "Receipt for one spoon", "desc": "Received and returned, signed by an advocate two hundred years dead. It would stand up in any court that could find him."},
   "stone_pear": {"name": "Small stone pear", "desc": "From the better half of a house. So was the other."},
-  "sunday_button": {"name": "Button from a Sunday coat", "desc": "He had put the coat on for it, on a Thursday, in the hay harvest."}
+  "sunday_button": {"name": "Button from a Sunday coat", "desc": "He had put the coat on for it, on a Thursday, in the hay harvest."},
+  "buried_lamp": {"name": "Lamp that burns without oil", "desc": "An excellent lamp. By its light one can see everything, and one sees it again when one shuts one's eyes."},
+  "door_handle": {"name": "Door handle, worn bright", "desc": "It still turns. One should not do that in company."},
+  "doorstop": {"name": "Pebble that held a door open", "desc": "He does not need it any more, he says. He likes to shut it."},
+  "last_crumb": {"name": "Crumb", "desc": "All that is left of the best bread in the world. You have not been able to bring yourself to it."},
+  "last_crust": {"name": "Crust from the last batch", "desc": "Six hundred years old, and from this morning. It could do with more salt."},
+  "street_pebble": {"name": "Pebble that has been round the street", "desc": "It has been everything once: an onion, a bell, a shoe, a light."}
  },
  "instance_grammar": {
   "victim_belongings": [

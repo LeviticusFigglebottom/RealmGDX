@@ -452,7 +452,7 @@ static func _draw_stones(f: PoiFine, more: Dictionary) -> void:
 ## The name: seven letters cut by a mason; scratched out by somebody who was no mason; or to be read again.
 static func _letters(f: PoiFine, how: int) -> void:
 	var tone := 0.5 if how != 2 else 1.5
-	var role := "dark" if how != 2 else "gold"
+	var role := "dark" if how != 2 else "gold"      # theme-lint: ok (a palette role)
 	for q in 7:
 		var x := -0.54 + 0.18 * float(q)
 		if how == 1 and q not in [0, 6]:
@@ -486,7 +486,7 @@ static func _spoon(f: PoiFine, role: String, tone: float) -> void:
 
 static func _draw_silver(f: PoiFine, _more: Dictionary) -> void:
 	_spoon(f, "bone", 1.35)
-	f.box(Vector3(0.0, 0.032, -0.155), Vector3(0.012, 0.006, 0.026), "gold", 1.1)
+	f.box(Vector3(0.0, 0.032, -0.155), Vector3(0.012, 0.006, 0.026), "gold", 1.1)      # theme-lint: ok (a palette role)
 
 
 static func _draw_horn(f: PoiFine, _more: Dictionary) -> void:
@@ -494,9 +494,9 @@ static func _draw_horn(f: PoiFine, _more: Dictionary) -> void:
 
 
 static func _draw_bell(f: PoiFine, _more: Dictionary) -> void:
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.1), Vector2(0.05, 0.02), Vector2(0.074, 0.0), Vector2(0.078, 0.012), Vector2(0.056, 0.05), Vector2(0.046, 0.1), Vector2(0.03, 0.125), Vector2(0.0, 0.13)]), 16, "gold", 0.95)
-	f.lathe(PackedVector2Array([Vector2(0.079, 0.012), Vector2(0.066, 0.032)]), 16, "gold", 1.35)
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.125), Vector2(0.014, 0.13), Vector2(0.02, 0.15), Vector2(0.012, 0.168), Vector2(0.0, 0.17)]), 8, "gold", 0.8)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.1), Vector2(0.05, 0.02), Vector2(0.074, 0.0), Vector2(0.078, 0.012), Vector2(0.056, 0.05), Vector2(0.046, 0.1), Vector2(0.03, 0.125), Vector2(0.0, 0.13)]), 16, "gold", 0.95)      # theme-lint: ok (a palette role)
+	f.lathe(PackedVector2Array([Vector2(0.079, 0.012), Vector2(0.066, 0.032)]), 16, "gold", 1.35)      # theme-lint: ok (a palette role)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.125), Vector2(0.014, 0.13), Vector2(0.02, 0.15), Vector2(0.012, 0.168), Vector2(0.0, 0.17)]), 8, "gold", 0.8)      # theme-lint: ok (a palette role)
 
 
 static func _draw_bowl(f: PoiFine, more: Dictionary) -> void:
@@ -568,7 +568,7 @@ static func _piece(f: PoiFine, i: int, o: Vector3) -> void:
 				f.lathe(PackedVector2Array([Vector2(0.0, -0.06), Vector2(0.075, -0.03), Vector2(0.09, 0.02), Vector2(0.05, 0.08), Vector2(0.0, 0.1)]), 8, "moss", 1.5 + 0.2 * float(q), 1.0, Transform3D(Basis.IDENTITY, o + Vector3(sin(a) * 0.05, 0.27 + 0.05 * float(q), cos(a) * 0.05)))
 			for q in 6:
 				var a := float(q) * 2.4
-				f.lathe(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.014, -0.012), Vector2(0.006, 0.012), Vector2(0.0, 0.014)]), 6, "gold", 1.1, 1.0, Transform3D(Basis.IDENTITY, o + Vector3(sin(a) * 0.12, 0.25 + 0.02 * float(q), cos(a) * 0.12)))
+				f.lathe(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.014, -0.012), Vector2(0.006, 0.012), Vector2(0.0, 0.014)]), 6, "gold", 1.1, 1.0, Transform3D(Basis.IDENTITY, o + Vector3(sin(a) * 0.12, 0.25 + 0.02 * float(q), cos(a) * 0.12)))      # theme-lint: ok (a palette role)
 
 
 static func _draw_whole(f: PoiFine, _more: Dictionary) -> void:

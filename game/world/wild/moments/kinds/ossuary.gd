@@ -413,7 +413,7 @@ static func _draw_post(f: PoiFine, _more: Dictionary) -> void:
 	f.lathe(PackedVector2Array([Vector2(0.14, 0.24), Vector2(0.15, 0.3), Vector2(0.085, 0.38), Vector2(0.07, 1.2), Vector2(0.1, 1.24), Vector2(0.1, 1.3), Vector2(0.066, 1.34), Vector2(0.055, 2.0), Vector2(0.09, 2.05), Vector2(0.09, 2.1), Vector2(0.0, 2.12)]), 14, "timber", 1.0)
 	for e: float in [-1.0, 1.0]:                       # the fork the beam lies in, and a finger to read it by
 		f.box(Vector3(0.0, 2.2, e * 0.075), Vector3(0.11, 0.26, 0.025), "iron", 1.1)      # theme-lint: ok (a palette role)
-	f.pole(Vector3(0.0, 2.3, 0.075), Vector3(0.0, 2.62, 0.075), 0.02, 0.004, "gold", 1.1)
+	f.pole(Vector3(0.0, 2.3, 0.075), Vector3(0.0, 2.62, 0.075), 0.02, 0.004, "gold", 1.1)      # theme-lint: ok (a palette role)
 	f.box(Vector3(0.0, 1.66, -0.19), Vector3(0.1, 0.13, 0.1), "lamp", 1.1)      # a lantern on it, over the handle
 	f.box(Vector3(0.0, 1.75, -0.19), Vector3(0.14, 0.05, 0.14), "iron", 1.0, Basis.IDENTITY, 0.5)      # theme-lint: ok (a palette role)
 	f.box(Vector3(0.0, 1.58, -0.19), Vector3(0.13, 0.025, 0.13), "iron", 1.0)      # theme-lint: ok (a palette role)
@@ -427,11 +427,11 @@ static func _draw_beam(f: PoiFine, _more: Dictionary) -> void:
 		f.lathe(PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.045, -0.04), Vector2(0.05, 0.0), Vector2(0.045, 0.04), Vector2(0.0, 0.05)]), 10, "iron", 1.1, 1.0, Transform3D(Basis.IDENTITY, Vector3(e * ARM, 0.0, 0.0)))      # theme-lint: ok (a palette role)
 		f.box(Vector3(e * 0.55, 0.0, 0.0), Vector3(0.05, 0.13, 0.13), "iron", 1.1)      # theme-lint: ok (a palette role)
 	f.pole(Vector3(0.0, 0.0, -0.12), Vector3(0.0, 0.0, 0.12), 0.035, 0.035, "iron", 1.2, 10)      # theme-lint: ok (a palette role)
-	f.pole(Vector3(0.0, 0.05, -0.075), Vector3(0.0, 0.34, -0.075), 0.016, 0.004, "gold", 1.2)
+	f.pole(Vector3(0.0, 0.05, -0.075), Vector3(0.0, 0.34, -0.075), 0.016, 0.004, "gold", 1.2)      # theme-lint: ok (a palette role)
 
 
 static func _draw_pan(f: PoiFine, _more: Dictionary) -> void:
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.2, 0.0), Vector2(0.4, 0.05), Vector2(0.45, 0.1), Vector2(0.435, 0.105), Vector2(0.38, 0.07), Vector2(0.2, 0.03), Vector2(0.0, 0.03)]), 22, "gold", 0.62)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.2, 0.0), Vector2(0.4, 0.05), Vector2(0.45, 0.1), Vector2(0.435, 0.105), Vector2(0.38, 0.07), Vector2(0.2, 0.03), Vector2(0.0, 0.03)]), 22, "gold", 0.62)      # theme-lint: ok (a palette role)
 	for q in 3:
 		var a := TAU * (float(q) + 0.25) / 3.0
 		f.pole(Vector3(sin(a) * 0.43, 0.1, cos(a) * 0.43), Vector3(0.0, HANG_M - 0.02, 0.0), 0.009, 0.009, "rope", 1.0, 5)
