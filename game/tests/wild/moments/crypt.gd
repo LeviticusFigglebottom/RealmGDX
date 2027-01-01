@@ -143,3 +143,8 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await t.to_hour(p, 19.5)
 		m.end(e)
 		await t.view(m, "after_" + e, m.pt(1.4, 4.6) + Vector3(0.0, 2.0, 0.0), m.pt(-0.8, -0.8) + Vector3(0.0, 0.9, 0.0))
+
+
+## The second end: the heirs are gone; the sisters' house stands again in one piece; in the third tale the fourth lamp is out.
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.spots().is_empty() and m.has_thing("niche1") and not m.folks.has_person("heir0") and m.has_thing("whole") == (m.tale == 1) and (m.tale != 2 or not m.has_thing("lamp3"))

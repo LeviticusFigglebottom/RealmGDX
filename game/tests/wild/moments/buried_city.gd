@@ -93,3 +93,9 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		m.end(e)
 		await p.frames(700)
 		await t.view(m, "after_" + e, m.pt(1.2, 6.0) + Vector3(0.0, 2.2, 0.0), m.pt(0.0, -0.6) + Vector3(0.0, 0.5, 0.0))
+
+
+## The second end: every hatch is shut and dark, also by night.
+static func after_2(_t: Variant, p: Variant, m: PlaceMoment) -> bool:
+	await p.frames(240)
+	return m.spots().is_empty() and m._open.max() < 0.1 and not m.has_thing("shine7") and not m.has_thing("arm0")

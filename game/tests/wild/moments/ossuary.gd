@@ -132,3 +132,9 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await t.to_hour(p, 19.5)
 		m.end(e)
 		await t.view(m, "after_" + e, m.pt(0.4, 1.0) + Vector3(0.0, 1.9, 0.0), m.pt(-0.2, -2.4) + Vector3(0.0, 0.6, 0.0))
+
+
+## The second end: nobody counts any more, and the row is as the end says (its `stays`), which is not as the first one leaves it.
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	var first: Dictionary = PlaceMoments.end_of(m.doc, 1, m.tale)
+	return m.spots().is_empty() and m.has_thing("shelf") and m.lies("skulls").size() >= 8 and not m.folks.has_person("brother") and (String(m.end_row().get("stays", "")) != String(first.get("stays", "")) or m.has_thing("mug") != (int(first.get("mug", 0)) == 1))
