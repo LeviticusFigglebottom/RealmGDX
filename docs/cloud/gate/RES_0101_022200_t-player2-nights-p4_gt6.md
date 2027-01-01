@@ -10,6 +10,18 @@ test_n_evening_e2e: green on eb1142ca.
 
 **03:10 UTC: test_n_family_e2e is 66 of 66 on fab4e31a (base), and here it is not the card of the first line: nothing stands open when he waits in the camp.** A probe of the camp alone (day 1, he stands by `_bandit_home`, no weapon drawn): the three men see him and come on both trees; on fab4e31a he is down after some 1800 frames, on eb1142ca he still stands after 3600. So the crag's men kill a man who stands still much more slowly, or not at all. What their blows do to him is counted now, on both trees.
 
+**03:22 UTC, the cause, counted on both trees (probe_camp2; he stands still at camp + (1, 0, -1), where the test puts him).**
+
+| | fab4e31a | eb1142ca |
+|---|---|---|
+| blows that touched him in 3000 frames | 7 | 2, and no more up to frame 7200 |
+| his health then | 19 | 76, for good |
+| where the blows pushed him | to (-40.36, 170.93) | to (-41.40, 171.45) |
+
+**He stands on a thing in the middle of the camp: his feet are 0.44 m over the ground (20.94 against 20.50), on both trees.** The two men with blades cannot step up to him; they go round him at 2 to 3 m in "chase" and only reach him where he is near its edge. On the old tree the blows pushed him toward the edge, on the new one toward the middle, and from there nobody touches him any more. The bowman draws and looses at 12 m, but the count stays where it is.
+- **So this red is chance of a few decimetres, not the first line, the card or the hall.** For the test: put him on the open ground beside the camp (4 m off), then he falls.
+- **But it is a hole in the game as well, and older than this build:** who steps onto that thing in the camp is safe from two blades and, it seems, a bow. For the lane of the fights, after the build.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_evening_e2e | eb1142ca | pass | 492 | 5.7 | 0 |
