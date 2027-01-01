@@ -1,6 +1,8 @@
-# Result 0101_104610_motion-croup3-p4_gt10 (part, 3 to come, by GT10)
+# Result 0101_104610_motion-croup3-p4_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-motion-croup-p4 @ 053d3d8a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 1 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 suites green, 1 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+1 name(s) not on the commit asked, not run.
 
 **Taken by GT10, 10:47 UTC: test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_cloak_statures, test_gear_on_back, test_arms_worn, test_shoulder_closed, test_rider, test_every_script_loads.** What is not named here is free.
 
@@ -12,6 +14,7 @@
 | test_cloak_statures [--fixed-fps 60] | 053d3d8a | pass | 84 | 3.9 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 053d3d8a | pass | 56 | 3.6 | 0 |
 | test_arms_worn [--fixed-fps 60] | 053d3d8a | pass | 38 | 3.7 | 0 |
+| test_rider | 053d3d8a | **NOT RUN** | 0 |  | 0 |
 | test_every_script_loads | 053d3d8a | pass | 122 | 3.6 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 053d3d8a (rc=1, 347 s)
@@ -27,4 +30,9 @@
   [FAIL] CB1 round, short woman, roll_back: at most 257 cells of cloth before the shield, 28.2 cm (tick 15); a calf 4.9 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 217 cells, 22.1 cm, calf 8.9 cm; of the gown 21 cells at most, 0.6 on the mean (were 13, 0.3)
   [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm; of the gown 17 cells at most, 1.0 on the mean (were 8, 0.3)
   [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
+```
+
+**test_rider** @ 053d3d8a (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
