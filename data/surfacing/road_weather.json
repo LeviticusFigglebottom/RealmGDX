@@ -62,6 +62,7 @@
     "body": "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
     "travel": "Shared a tree with a stranger until the rain thinned.",
     "rumour_seen": "Somebody stood under a tree by {road} the whole of the rain, with room beside them.",
+    "short_seen": "Somebody waited out the rain under a tree.",
     "bodies": [
      "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
      "The tree is hardly a tree, and {name} is hardly under it, but it is the only one on this stretch of {road}. A pack has the best place. {name} takes it into their arms like a child and nods at the dry earth where it was.",
@@ -151,6 +152,7 @@
     "body": "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
     "travel": "Called somebody out from under a tree in a storm.",
     "rumour_seen": "There was somebody under the lone tree on {road} in all that thunder.",
+    "short_seen": "Somebody sat out thunder under a lone tree.",
     "bodies": [
      "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
      "{name} came under the tree with the first drops, and has just begun to count between the light and the noise. The last count was four. There is not another tree as tall as this one the whole length of {road}.",
@@ -243,6 +245,7 @@
     "body": "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
     "travel": "Helped a cart out of the mud.",
     "rumour_seen": "A cart sat in the mud on {road} so long that people have begun to use it as a mark.",
+    "short_seen": "A cart is stuck fast in the mud.",
     "bodies": [
      "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
      "Two wheels are on {road} and two are not. {name} has unloaded everything, carried it ten steps, found that the cart is no lighter to speak of, and sat down on the load to think. It is turnips.",
@@ -264,7 +267,8 @@
      "law": "Repair",
      "law_report": "tessa_road",
      "outcome": "At the third heave the mud lets go with a noise that makes the mule look round. {name} counts out {fee} {money} and says it is not the end of it.",
-     "rumour": "A traveller put a shoulder to a stuck cart on {road}, and was seen afterwards washing for an hour."
+     "rumour": "A traveller put a shoulder to a stuck cart on {road}, and was seen afterwards washing for an hour.",
+     "short": "A traveller helped a cart out of the mud."
     },
     {
      "id": "horse",
@@ -295,6 +299,7 @@
      "law_report": "torwald_reed",
      "outcome": "You take what is worth taking. {name} stands up to the knees in {road} and learns your face.",
      "rumour": "Somebody robbed a cart on {road} while it could not run away.",
+     "short": "Somebody robbed a cart stuck in the mud.",
      "echo": "A carter is asking along {road} after somebody with light fingers and clean boots."
     },
     {
@@ -342,6 +347,7 @@
     "body": "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
     "travel": "Talked a packman out of a river in spate.",
     "rumour_seen": "Somebody stood at the river by {road} with one boot off, for hours, waiting for it to be reasonable.",
+    "short_seen": "The river is up, and somebody waits for it.",
     "bodies": [
      "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
      "{name} throws in a stick and walks along with it, to see how fast the water goes. {name} has to run. This is done three times. The bridge stands just there, and {name} has not looked at it once.",
@@ -434,6 +440,7 @@
     "body": "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
     "travel": "Led somebody out of the fog by a bell.",
     "rumour_seen": "There was a bell in the fog by {road} all day, going round and round.",
+    "short_seen": "A bell went round in the fog all day.",
     "bodies": [
      "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
      "\"Stand still!\" says the fog, and rings a bell at you. Then it is {name}, with an arm round the neck of a sheep. The others are roped to that one, in a row that goes back into the white. {name} asks if you have seen the end of it.",
@@ -524,6 +531,7 @@
     "body": "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
     "travel": "Sat an hour at somebody's fire.",
     "rumour_seen": "There was a fire by {road}, and room at it.",
+    "short_seen": "There was a fire by the road, and room at it.",
     "bodies": [
      "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
      "The fire is in a ring of stones that others laid. {name} is only the one who has it tonight. There is a second stone to sit on, worn smooth. \"It is always somebody's turn,\" says {name}, and turns the pot so that the handle is on your side.",
@@ -573,6 +581,7 @@
      "law_report": "torwald_reed",
      "outcome": "You pick it up, and {name} thinks you are only moving it. That is the look you take with you.",
      "rumour": "Somebody took a tinker's pack from their own fire on {road}.",
+     "short": "Somebody stole a tinker's pack.",
      "echo": "A tinker by {road} sits with the pack under them now, and leaves nobody the good side."
     },
     {
@@ -619,7 +628,8 @@
     "title": "{name}, by daylight",
     "body": "You do not know the face at first, dry and in good weather. {name} knows yours. \"{deed} That was you.\" It is not a question. A bundle comes off a shoulder.",
     "travel": "Met {name} again.",
-    "rumour_seen": "{name} has been asking on {road} after somebody who once did them a good turn."
+    "rumour_seen": "{name} has been asking on {road} after somebody who once did them a good turn.",
+    "short_seen": "{name} looks for one who did them good."
    },
    "choices": [
     {
@@ -695,7 +705,8 @@
     "title": "{name} has found you",
     "body": "{name} has stopped in the middle of {road} and does not step aside. \"{deed} I said I would know you.\" There is no weapon to be seen, only somebody who has walked a long way with one thought.",
     "travel": "Met {name} again, who had not forgotten.",
-    "rumour_seen": "{name} is asking on {road} after a face. They describe it well."
+    "rumour_seen": "{name} is asking on {road} after a face. They describe it well.",
+    "short_seen": "{name} is asking after a face."
    },
    "choices": [
     {
@@ -744,7 +755,8 @@
      "law_mag": 0.6,
      "settles": true,
      "outcome": "{name} nods slowly, as one does at a price. Then goes past you toward the town, walking fast.",
-     "rumour": "{name} went to the watch about a face met on {road}."
+     "rumour": "{name} went to the watch about a face met on {road}.",
+     "short": "{name} went to the watch about a face."
     },
     {
      "id": "avoid",

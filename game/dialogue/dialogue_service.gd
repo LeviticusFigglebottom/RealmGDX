@@ -247,7 +247,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		(lines[-1] as Dictionary)["by_name"] = true          # ValleyTalk's greeting by rank leaves this one be
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
-	var child := String(c.speaker.age_band) == "child"            # (who rules and what the harvest does to prices is their elders' talk)
+	var child := String(c.speaker.get("age_band", "adult")) == "child"            # (who rules and what the harvest does to prices is their elders' talk)
 	var world_first := first_meeting and not hostile and not child and not (c.get("world", {}) as Dictionary).is_empty() \
 		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
 		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
@@ -1103,7 +1103,7 @@ func attitude_terms(verb: String, player_id: int, _npc: int, c: Dictionary, extr
 	if spec.is_empty():
 		return []
 	var pl: Dictionary = store.persons[player_id]
-	var vars := {"speech": speech_of(player_id), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
+	var vars := {"speech": speech_of(player_id), "arms": skilled(player_id, ARMS), "sleight": skilled(player_id, SLEIGHT), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
 		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
@@ -1125,6 +1125,19 @@ func speech_of(player_id: int) -> float:
 	if sl < 0 or not skill_book.has_slot(sl):
 		return SPEECH_BASE
 	return clampf(SPEECH_BASE + (100.0 - SPEECH_BASE) * float(skill_book.level(sl, "charm")) / SPEECH_FULL_AT, SPEECH_BASE, 100.0)
+
+
+## What the threat and the bribe read beside it (0..100, the best of `skills`; 0 with no book): a threat is believed of somebody
+## who can plainly carry it out, a bribe taken from one who knows how it is done.
+const ARMS: Array[String] = ["blade", "heavy", "polearm", "short", "ranged", "unarmed"]
+const SLEIGHT: Array[String] = ["roguery"]
+
+
+func skilled(player_id: int, skills: Array[String]) -> float:
+	var sl := int(store.slot_of(player_id)) if skill_book != null and store.has_method(&"slot_of") else -1
+	if sl < 0 or not skill_book.has_slot(sl):
+		return 0.0
+	return clampf(100.0 * float(skills.map(func(k: String) -> int: return int(skill_book.level(sl, k))).max()) / SPEECH_FULL_AT, 0.0, 100.0)
 
 
 func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:

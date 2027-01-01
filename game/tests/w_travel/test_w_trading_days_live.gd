@@ -11,6 +11,7 @@ extends "res://tests/w_travel/test_w_country_run_live.gd"
 ##   godot --headless --path game --script res://tests/w_travel/test_w_trading_days_live.gd -- [seed=1] [days=10] [shrewd=1] [preset=free_cities]
 ## `shrewd=1`: a trader who knows every town's prices and fills his purse's worth with whatever pays: the upper bound.
 const TD := preload("res://tests/townlife/town_drive.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 const ERRAND_CP := 75
 const KEEP_CP := 20             # what he does not put into wares: bed and supper
 
@@ -99,6 +100,8 @@ func _sell_all() -> int:
 				await _frames(2)
 				if _purse() <= c0:
 					break
+				if _trace:
+					print("      %s: %s sold for %d" % [_here_name(), g, _purse() - c0])
 				_load[g] = int(_load[g]) - 1
 		await _shut()
 		await _frames(2)
@@ -277,6 +280,10 @@ func _leg(log: PackedStringArray) -> bool:
 		return false
 	var got := PackedStringArray()
 	var from := _here_name()
+	if _trace:
+		print("    PICK %s to %s, day %d %.1f h: %s" % [from, pick["name"], LandWorth.day_of(v.session), _hour(), str(pick["load"])])
+		for x0: Array in (pick["load"] as Array):
+			print("      says %s here %s there %s steps %s glut there %d" % [x0[0], str(TownBoard.prices(tl, v, _sid_of(here), x0[0])), str(TownBoard.prices(tl, v, _sid_of(int(pick["idx"])), x0[0])), str(_steps(int(pick["idx"]), x0[0])), ValleyLand.of(v).glut_bp_of_town(int(v.session.valley_map.hamlets[int(pick["idx"])]["settlement_id"]), x0[0])])
 	for x: Array in (pick["load"] as Array):
 		var b := await _buy(x[0], int(x[1]), float(_steps(int(pick["idx"]), x[0])[0]))
 		if int(b[0]) > 0:
@@ -291,6 +298,9 @@ func _leg(log: PackedStringArray) -> bool:
 		_met.append(enc)
 	await _frames(20)
 	var arrived := _hour()
+	if _trace:
+		for x1: Array in (pick["load"] as Array):
+			print("      on arrival, day %d %.1f h: %s is %s, steps %s, glut %d" % [LandWorth.day_of(v.session), arrived, x1[0], str(TownBoard.prices(tl, v, _sid_of(int(pick["idx"])), x1[0])), str(_steps(int(pick["idx"]), x1[0])), ValleyLand.of(v).glut_bp_of_town(int(v.session.valley_map.hamlets[int(pick["idx"])]["settlement_id"]), x1[0])])
 	var sold: int = await _sell_all() if arrived < 17.9 else 0
 	log.append("%s to %s, %.1f to %.1f h: %s%s" % [from, pick["name"], h0, arrived, "%s, sold for %d" % [", ".join(got), sold] if not got.is_empty() else "empty", ("; met " + enc) if enc != "" else ""])
 	return bool(ok.get("ok", false))
@@ -328,9 +338,10 @@ func _night() -> int:
 		if _hour() < eve - 0.5 and _hour() > 5.0:
 			ValleyOrientation.pass_minutes(v, posmod(roundi(eve * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
 			await _frames(20)
-		if TownLife.asked_at_its_bar(v, b):                     # at home the Flagon lets its bed at the bar's end, and its supper is a row of that card
-			return await _night_at_the_bar(b, p0, day)
-		await D.go_to(b)
+		if TownLife.asked_at_its_bar(v, b):      # the Flagon's new hall lets its bed at the bar, as a player asks for it (GT6, 1 January)
+			await LJ._stand_at_the_bar(self, v, 2)
+		else:
+			await D.go_to(b)
 		await D.press(&"interact")
 		await D.frames(3)
 		if not tl.card_open() and "sleep" in _card_ids(v):      # the inn's other key, a step aside: its own card for the night
@@ -373,31 +384,6 @@ func _night() -> int:
 	if TownLife.today(v) == day and _hour() > 12.0:
 		return -1
 	return p0 - _purse()
-
-
-## Supper and the bed at the end of Marta's bar, in the hall a new journey has. Copper paid, -1 when he found no bed.
-func _night_at_the_bar(b: Dictionary, p0: int, day: int) -> int:
-	if await D.open_house(b):
-		await D.click("buy")
-		var food := _least(b, "eat")
-		if food[0] != "":
-			await D.click(food[0])
-		await D.click("back")
-		await D.click("leave")
-	if tl.card_open():
-		await D.press(&"ui_cancel")
-	var up: bool = await D.bar_card()
-	var ids := ValleyRest.of(v).choice_ids()
-	if not up or not await D.bar_row("sleep"):
-		print("    no bed at the bar: card %s %s, %.1f h, purse %d, '%s'" % [up, str(ids), _hour(), _purse(), v.interact_prompt()])
-		await D.press(&"ui_cancel")
-		return -1
-	for _i in 1200:
-		if TownLife.today(v) != day or _hour() < 12.0:
-			break
-		await _frames(1)
-	await D.frames(20)
-	return p0 - _purse() if TownLife.today(v) != day or _hour() < 12.0 else -1
 
 
 func _run() -> void:

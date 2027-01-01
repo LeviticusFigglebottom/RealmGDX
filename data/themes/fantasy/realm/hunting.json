@@ -18,6 +18,7 @@
     "looked_away": "Somebody saw, and looked at the ground. People are hungry this month.",
     "journal": "A deer in the hollow", "journal_body": "You took one of {holder}'s deer without a licence. {forester} walks the hollow morning and evening. When he finds what is left of it, anybody who sells game in the town will be asked for a licence.",
     "found": "A deer was butchered in the hollow, they say, and it was not {holder} who ate it. {forester} is asking at the stalls who sells game without a licence.",
+    "found_short": "Somebody took a deer in the hollow.",
     "covered": "",
     "dress": "Dress the deer", "dressed": "You take {n} of meat and the hide.",
     "talk": "Speak with {forester}", "card_title": "{forester}, forester",

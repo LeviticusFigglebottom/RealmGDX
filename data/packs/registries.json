@@ -4486,8 +4486,8 @@
    "collections": []
   },
   {
-   "id": "ai.valley_own_tasks",
-   "match": "ai/valley_own_tasks.json",
+   "id": "ai.valley_law_tasks",
+   "match": "ai/valley_law_tasks.json",
    "collections": []
   },
   {
@@ -5091,6 +5091,11 @@
    ]
   },
   {
+   "id": "themes.towns.locks",
+   "match": "themes/*/towns/locks.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duties",
    "match": "themes/*/towns/duties.json",
    "collections": []
@@ -5098,6 +5103,11 @@
   {
    "id": "themes.settlements.voices",
    "match": "themes/*/settlements/voices.json",
+   "collections": []
+  },
+  {
+   "id": "themes.law.testimony",
+   "match": "themes/*/law/testimony.json",
    "collections": []
   },
   {

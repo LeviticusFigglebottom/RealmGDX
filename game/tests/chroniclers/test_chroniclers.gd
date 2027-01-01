@@ -15,6 +15,7 @@ extends SceneTree
 ##   CR11 the same world, writer and day give the same page, letter for letter
 ##   CR12 what the writers add to opening the page is a small part of building it
 ##   CR13 planted faults: a telling with sides swapped, a wrong number, a lost place, a made-up date or name is caught
+##   CR14 an event looked up from the land (a carved stone) opens on the leaf where it stands, whoever writes; planted: the writer's order
 ##
 ## Run: godot --headless --path game --script res://tests/chroniclers/test_chroniclers.gd [-- worst]
 
@@ -293,6 +294,7 @@ func _world(preset: String, sd: int, years: int, long: bool) -> void:
 	s.active_settlement_id = home
 	_knob(s, home, tag)
 	_same_again(s, home, tag)
+	_turned_to(s, home, tag)
 	if long:
 		_death_and_save(s, ch, home, tag)
 
@@ -379,6 +381,38 @@ func _same_again(s: Sess, sid: int, tag: String) -> void:
 	twin.world_seed = s.world_seed + 1
 	var c := RealmRng.hash_variant(ChroniclerShelf.hands_for(d, 0, twin)[0]["rows"])
 	_gate("CR11", a == b and a != c, tag + ": the same world gives the same page; another seed, other turns of phrase")
+
+
+## What a stone in the land tells can be looked up in the town's book: the leaf that opens bears that very event, whoever writes.
+## Planted: the leaf counted in the record and opened in the writer's telling (as it was) is another leaf for some of them.
+func _turned_to(s: Sess, sid: int, tag: String) -> void:
+	var all: Array = s.chronicle.call(&"events_since", 0, 0.0, false)
+	var ids := {}
+	for i in all.size():
+		ids[int((all[i] as Dictionary).get("id", -1))] = i
+	var keep: Array = []
+	for e: Dictionary in s.build_chronicle_book(0, sid)["chapters"]["annals"]:
+		keep.append([int(ids[int(e["id"])]), "kept"])
+	s.chronicle.set_meta(&"kept_events", keep)
+	var book := ChronicleBook.new()
+	book.hands_source = ChroniclerShelf.hands_for.bind(s)
+	var found := 0
+	var old := 0
+	for k: Array in keep:
+		book.open_for_settlement(s.chronicle, sid, 0)
+		var turned := book.show_event(int(k[0]))
+		found += 1 if turned and _on_leaf(book, int(k[0])) else 0
+		book.asking_why = false
+		old += 1 if _on_leaf(book, int(k[0])) else 0
+	s.chronicle.remove_meta(&"kept_events")
+	_gate("CR14", keep.size() > 5 and found == keep.size() and old < keep.size() and not book.show_event(all.size() + 5),
+		tag + ": an event looked up opens on its own leaf; planted: in the writer's order it does not", "%d of %d, planted %d" % [found, keep.size(), old])
+	book.free()
+
+
+static func _on_leaf(book: ChronicleBook, index: int) -> bool:
+	var per := int(ChronicleBook.ITEMS_PER_PAGE["annals"])
+	return book.chapter_items("annals").slice(book.current_page * per, (book.current_page + 1) * per).any(func(e: Dictionary) -> bool: return int(e.get("index", -1)) == index)
 
 
 func _death_and_save(s: Sess, ch: Object, sid: int, tag: String) -> void:

@@ -332,7 +332,7 @@
    },
    "gift": {
     "heard": "You sat in the felt tent and drank what you were given. All of it? Then you are married, or you own a horse. Do ask.",
-    "again": "A child counts your buttons and calls something into the tent. The cushions have been put out before you are off your horse."
+    "again": "A child counts your buttons and calls something into the tent. The cushions have been put out before you have said good day."
    }
   },
   "mushroom_hollow": {
@@ -629,7 +629,7 @@
   },
   "kurgan": {
    "respects": {
-    "heard": "You got off your horse for the stone man. They noticed, out on the grass. Somebody rode in to ask me what you are called.",
+    "heard": "You stopped for the stone man. They noticed, out on the grass. Somebody rode in to ask me what you are called.",
     "again": "A blue rag is tied round the stone's neck. It wasn't you, and it is for you, a little."
    },
    "stone": {

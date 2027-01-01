@@ -60,7 +60,7 @@ func _run() -> void:
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).distance_to(Vector2(me.x, me.z)) < (b["pos"] as Vector2).distance_to(Vector2(me.x, me.z)))
 	var rec: Dictionary = recs[0]
 	var hid := String(rec["hamlet_id"])
-	var none: bool = p.runs().is_empty()
+	var none: bool = p.runs().values().all(func(r: Dictionary) -> bool: return String(r["state"]) == "posted")      # (a notice at home may hang already)
 	await p.to_daytime(7.0, 13.0)
 	var c := Vector3(rec["pos"].x, 0.0, rec["pos"].y)
 	var left: float = await p.travel(c, 14.0, 600.0)

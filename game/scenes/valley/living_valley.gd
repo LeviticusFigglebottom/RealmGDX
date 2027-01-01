@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const QuestGoalT := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
@@ -1676,12 +1677,16 @@ func _fill_orchestrator_pages() -> void:
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
+func _under_compass_taken() -> bool:
+	return hud != null and hud.under_compass_taken()
+
+
 ## What is written into this journey's journal comes up as a card, once he is free to read it.
 func _bind_task_card() -> void:
 	var tc := hud_orchestrator.task_card
 	tc.forget()
 	tc.held = _task_card_waits
-	tc.taken = func() -> bool: return hud != null and hud.under_compass_taken()
+	tc.taken = _under_compass_taken
 	if hud != null:
 		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
 	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
@@ -3973,7 +3978,7 @@ func _cands_near(pos: Vector3) -> Array:
 	if tsites != null:
 		out.append_array(tsites.interact_candidates(pos))
 	var poi := PoiHooks.find(PoiHooks.design_of(self), pos)      # cloud L pois: a place's chest, clue or person (region on only)
-	if not poi.is_empty():
+	if not poi.is_empty() and not (ai_director != null and is_instance_valid(ai_director) and ai_director.poi_people != null and ai_director.poi_people.fright.away(String(poi["id"]))):      # cloud WE: who ran from a beast is not there
 		var hp: Vector2 = (poi["poi"] as Dictionary)["hook_pos"]
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
@@ -4026,13 +4031,13 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
-			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": QuestGoalT.sent_deg(self, local_slot, String(talk.key))})
 	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
 	if crowd != null and not crowd.drawn_agents().is_empty():
 		var st := SettlementTalk.of(self).nearest(pos, fwd)
 		if not st.is_empty():
 			out.append({"id": "settlement_talk:" + String(st.key), "kind": "settlement_talk", "key": String(st.key),
-				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": QuestGoalT.sent_deg(self, local_slot, String(st.key))})
 	var deeds_v: Variant = session.get(&"deeds") if session != null else null
 	if deeds_v != null:
 		var dp := _deeds_presenter()

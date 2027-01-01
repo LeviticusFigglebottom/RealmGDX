@@ -717,6 +717,7 @@ void fragment() {
 	float damp = 0.0;
 	float frost = 0.0;
 	float falls_wet = 0.0;
+	float falls_lip = 1.0;
 	vec4 skin = vec4(1.0, 0.0, 0.0, 0.0);
 	if (region_look) {
 		skin = look_skin(world_pos, damp, frost);
@@ -867,6 +868,7 @@ void fragment() {
 			if (!region_look) {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.15 : 0.0, grown_rock ? 0.3 : real_rock);      // (its great faces have few edges of their own: beds and joints are drawn on them)
 				st.rgb = pow(st.rgb, vec3(2.2));      // it has been washed for a thousand years: beds and joints stand deep
+				falls_lip = smoothstep(0.55, 1.0, st.g) * smoothstep(0.45, 0.75, vnoise3(floor(world_pos * 16.0 + 0.002) * 0.41));      // what shines are the bright beds' edges, grain by grain
 				float k = max(smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05)), 0.7);      // (level stone too: its tops and slants lay there blank)
 				alb *= mix(vec3(1.0), st.rgb, k);
 				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
@@ -879,11 +881,19 @@ void fragment() {
 			float bed = world_pos.y * 0.95 + (vnoise(world_pos.xz * 0.19 + 3.0) - 0.5) * 1.8;
 			alb *= mix(1.0, 0.46 + 0.32 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
 			float wet = 1.0 - smoothstep(2.5, 10.0, off);
-			float grows = smoothstep(grown_rock ? 0.45 : 0.50, grown_rock ? 0.60 : 0.66, vnoise3(world_pos * vec3(0.9, 1.4, 0.9) + 11.0) * 0.7 + vnoise(world_pos.xz * 3.1) * 0.3 + 0.24 * smoothstep(0.45, 0.85, world_nrm.y));
+			vec3 grit = floor(world_pos * 16.0 + 0.002) / 16.0;
+			float tuft = vnoise3(grit * 5.3 - 7.0) * 0.6 + h2(grit.xz * 16.0 + grit.y * 97.0) * 0.4;      // moss stands in cushions: without them it was a smooth green skin
+			tuft = mix(0.5, tuft, 1.0 - smoothstep(0.06, 0.25, px));
+			float grows = smoothstep(grown_rock ? 0.49 : 0.54, grown_rock ? 0.56 : 0.62, vnoise3(grit * vec3(0.9, 1.4, 0.9) + 11.0) * 0.7 + vnoise(grit.xz * 3.1) * 0.3 + (tuft - 0.5) * 0.22 + 0.24 * smoothstep(0.45, 0.85, world_nrm.y));
 			float mossy = grows * smoothstep(0.5, 2.5, off) * (1.0 - smoothstep(12.0, 22.0, off)) * (1.0 - white);
-			alb = mix(alb, vec3(0.052, 0.088, 0.024) * (0.75 + 0.5 * vnoise(world_pos.xz * 5.0 + world_pos.y * 3.0)), mossy * 0.85);
+			alb = mix(alb, vec3(0.052, 0.088, 0.024) * (0.45 + 1.1 * tuft), mossy * 0.85);
 			alb *= 1.0 - 0.42 * wet;
 			falls_wet = wet * (1.0 - mossy * 0.7);
+		} else if (mat < 4 && world_nrm.y > 0.04 && world_pos.z > falls_at.y + 5.0) {
+			// Turf on the shelf before the pool: moss runs on through it, or its squares lay on the rock like mats.
+			vec3 grit = floor(world_pos * 16.0 + 0.002) / 16.0;
+			float tuft = mix(0.5, vnoise3(grit * 5.3 - 7.0) * 0.6 + h2(grit.xz * 16.0 + grit.y * 97.0) * 0.4, 1.0 - smoothstep(0.06, 0.25, px));
+			alb = mix(alb, vec3(0.056, 0.092, 0.024) * (0.45 + 1.1 * tuft), 0.8 * (1.0 - smoothstep(9.0, 15.0, length(to) + (vnoise(grit.xz * 0.9) - 0.5) * 4.0)) * (1.0 - white));
 		}
 		if ((mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS) && world_nrm.y > 0.04 && world_pos.z < falls_at.y - 4.0 && length(to) < 70.0) {
 			// The banks of the stream above: of one green from the wood to the water they were a cloth. Earth lies bare where the water works
@@ -1234,7 +1244,12 @@ void fragment() {
 		spec *= mix(0.2, 1.0, pale);
 	}
 	rough = mix(rough, 0.46, falls_wet);      // (at 0.24 and 0.62 the sun lay on every face turned to it as a white film: wet rock is dark first, then bright at an edge)
-	spec = mix(spec, 0.30, falls_wet);
+	if (mat == M_ROCK && !far_ground) {
+		// Dry stone has no polish either: its sheen was twice as strong as its own dark colour, and every great face that stood to the sun
+		// was one pale sheet without a bed in it beside dark layered rock. Wet, only the grains at the edges of its beds shine.
+		spec *= mix(0.2, 1.0, pale);
+	}
+	spec = mix(spec, mix(0.04, 0.30, falls_lip), falls_wet);
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

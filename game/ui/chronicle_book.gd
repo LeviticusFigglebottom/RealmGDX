@@ -464,10 +464,14 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 
 
 ## Turns to the leaf of the annals on which a kept event stands (its index in the Chronicle's log). False when it is not in the book.
+## It is the plain record that opens ("what the rolls hold"): there the event stands in the words he has just read. A writer puts
+## the matters in an order of their own and passes some over, so a leaf counted in the record is another leaf in their telling.
 func show_event(index: int) -> bool:
 	var annals: Array = (book_data.get("chapters", {}) as Dictionary).get("annals", [])
 	for i in annals.size():
 		if int((annals[i] as Dictionary).get("index", -1)) == index:
+			hand = 0
+			asking_why = not hands.is_empty()
 			set_chapter(0)
 			set_page(int(float(i) / float(ITEMS_PER_PAGE["annals"])))
 			return true

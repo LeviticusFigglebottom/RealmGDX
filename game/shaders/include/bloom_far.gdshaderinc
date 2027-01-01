@@ -10,8 +10,13 @@ uniform float bloom_strength = 0.4;                    // at 1 the far meadows l
 
 const vec2 BLOOM_REACH = vec2(34.0, 58.0);            // m: the plants die away between 34 and 56 m from the lens
 
+// Whole numbers, as the water's (voxel_water.gdshader): the sine made the noise jump along its lattice.
 float bloom_h(vec2 p) {
-	return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453);
+	uvec2 u = uvec2(ivec2(round(p * 10.0)));
+	uint n = u.x * 1597334673u ^ u.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) >> 8u) / 16777216.0;
 }
 
 float bloom_n(vec2 p) {

@@ -888,7 +888,7 @@ static func _stand_ins(e: Dictionary, what: StringName, of: Vector3, mps: float)
 func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
-	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
+	_trace(lv, slot, e, "passed", "passed", rum, 0, "", WildEncounterDirector.fill(String(tx.get("short_seen", "")), e["vars"]))
 	if tell and bool(e.get("met", false)):         # QA audits 1 and 2: their leaving is told only to one who spoke with them
 		ValleyFirstHour.tell(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]), "road")   # the road's talk: paced
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
@@ -1209,7 +1209,7 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	out["rumour"] = rum
 	if WildEvening.is_own(String(e["kind"])):
 		WildEvening.set_echo(WildEncounterLog.of(lv.get(&"session")).slot(slot), WildEncounterDirector.fill(String(eff.get("echo", "")), v))
-	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
+	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text, WildEncounterDirector.fill(String(eff.get("short", "")), v))
 	if not bool(eff.get("quiet", false)):
 		_toast(lv, text)
 	_notify_hook(lv, e, choice_id, out)
@@ -1218,7 +1218,7 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	last_outcome = out
 
 
-func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
+func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String, short := "") -> void:
 	var s: Object = lv.get(&"session")
 	if trace == "passed":
 		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
@@ -1232,7 +1232,7 @@ func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String
 	if rumour != "":
 		var ql: Object = s.get(&"quest_log")
 		if ql != null and ql.has_method(&"record_rumor"):
-			ql.call(&"record_rumor", slot, {"rumor_id": "wild_%d_%d" % [slot, int(e["id"])], "settlement_id": sid, "tick": tick, "text": rumour})
+			ql.call(&"record_rumor", slot, {"rumor_id": "wild_%d_%d" % [slot, int(e["id"])], "settlement_id": sid, "tick": tick, "text": rumour, "short": short})      # short: one breath of it, for the journal's page
 	if text != "":
 		var sf: Object = s.get(&"surfaces")
 		if sf != null and bool(sf.call(&"has_player", slot)):

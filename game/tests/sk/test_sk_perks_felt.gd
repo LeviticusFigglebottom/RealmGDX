@@ -167,14 +167,21 @@ func _run() -> void:
 
 
 func _the_climb() -> void:
-	var high := _walls(HIGH, 40)
-	var low := _walls(LOW, 40)
+	# What he can walk against is solid near him only, and where a journey begins has moved (the town's own hall): looked for from six places.
+	var high: Array = []
+	var low: Array = []
+	for at: Vector2 in [Vector2(3.5, 7.9), Vector2(22.0, 16.0), Vector2(-24.0, 6.0), Vector2(8.0, -24.0), Vector2(34.0, -10.0), Vector2(-20.0, 30.0)]:
+		var g := float(v.world.ground_y_at(at.x, at.y))
+		LJ.stand(v, Vector3(at.x, g + 0.1, at.y), Vector3(at.x, g, at.y + 4.0))
+		await _frames(60)
+		high.append_array(_walls(HIGH, 12))
+		low.append_array(_walls(LOW, 12))
 	print("INFO high %d low %d" % [high.size(), low.size()])
 	# The first the perk takes him up (a rail, a lip or somebody may stand in the way of one or another).
 	await _learn("athletics", 2, "b")
 	var w := {}
 	var got := {}
-	for row: Dictionary in high.slice(0, 12):
+	for row: Dictionary in high.slice(0, 24):
 		got = await _climb(row)
 		print("INFO wall %.2f m at %s: %s" % [row["rise"], str(row["foot"]), str(got)])
 		if float(got["up"]) > float(row["rise"]) - 0.1:
