@@ -353,8 +353,7 @@
             "hp": 70,
             "damage": 10,
             "win": "end:held",
-            "lose": "end:broken"
-          }
+            "lose": "end:broken", "won": "{across} lets go, and looks at both hands as if they belonged to somebody else.", "lost": "{across} gets you on the shoulder, hard, and says sorry."}
         },
         {
           "id": "run",

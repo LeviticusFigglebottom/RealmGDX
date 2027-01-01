@@ -178,6 +178,9 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 func _decree(s: ValleySession, snap: Dictionary, d0: int) -> void:
 	var b := RealmLawBook.of(s)
 	var e := StoryEngine.of(s)
+	var pins: Dictionary = b.pins.duplicate()
+	b.pins = {0: ["tolls"]}                                  # a realm that has no curfew of its own (this one's ruler is careful)
+	b._cache_key = ""
 	var was := b.stands("curfew")
 	var keep: Array = e.endings.duplicate(true)
 	var king := String(b.realm_row(b.home_realm()).get("ruler", ""))
@@ -190,8 +193,10 @@ func _decree(s: ValleySession, snap: Dictionary, d0: int) -> void:
 		got.append([b.stands("curfew"), String(b.law("curfew").get("reason", ""))])
 	RealmLawBook.planted_only_said = false
 	e.endings = keep
+	b.pins = pins
 	b._cache_key = ""
-	_gate("SE14", not was and String(cast["king"]["name"]) == king and got[0][0] and String(got[0][1]).contains("signs for") and not got[1][0] and not got[2][0] and not b.stands("curfew"),
+	var after := b.law("curfew")
+	_gate("SE14", not was and String(cast["king"]["name"]) == king and got[0][0] and String(got[0][1]).contains("signs for") and not got[1][0] and not got[2][0] and not String(after.get("reason", "")).contains("signs for"),
 		"the hand's curfew is law in the realm, with its reason; it goes with the ruler; planted: proclaimed and not kept", [was, king, cast["king"], got])
 
 

@@ -177,7 +177,7 @@
     "strike": {
      "text": "Go in now, before they do.",
      "hint": "You'd have the crossing, and the weir behind it. {across} is in your way, and you know by now who that is.",
-     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has."
+     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has.", "fight": {"won": "{across} lets go, and looks at both hands as if they belonged to somebody else.", "lost": "{across} gets you on the shoulder, hard, and says sorry."}
     },
     "run": {
      "text": "Go home, by the back of the row.",
