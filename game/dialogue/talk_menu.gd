@@ -516,6 +516,13 @@ static var planted_asks_again := false   # planted fault: the same wish in the s
 static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
 
 
+## What this one has kept back of a kind is not theirs to tell any more.
+func forget_kept(ctx: Dictionary, kind: String) -> void:
+	var kept: Dictionary = _of(int(ctx["slot"]))["kept"]
+	if kept.has(_who(ctx)):
+		kept[_who(ctx)] = (kept[_who(ctx)] as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) != kind)
+
+
 ## Yes and no to what somebody asks of him (ValleyRegard.ask_for) are the whole page: so the question is said now, whatever else had to come first.
 func _with_its_question(ctx: Dictionary, lines: Array, resp: Dictionary) -> Array:
 	var ids: Array = (resp.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
