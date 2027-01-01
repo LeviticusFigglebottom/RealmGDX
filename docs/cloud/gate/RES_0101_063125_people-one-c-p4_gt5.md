@@ -21,3 +21,4 @@ TEST kin_greets_1 FAIL (6 checks, 3 failed)
 
 ## Notes
 - 9c5667d7 is replaced by ba75789d (the lead, 06:55 UTC); not begun here.
+- **test_kin_greets, KG01 three times: the TEST is out of date, no fault of 9c5667d7.** The same row and the same words as GT7 found on 19d5eee4 (RES_0101_020116_people-final-p4_gt7) and explained from the code: QUESTS changed the rule on purpose, nobody calls him in the street over his past any more. The other three checks are green. followups, talk_face_valley and dead_teachers are green.
