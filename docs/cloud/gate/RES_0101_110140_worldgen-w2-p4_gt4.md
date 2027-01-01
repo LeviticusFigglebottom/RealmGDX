@@ -2,7 +2,8 @@
 - branch: claude/prod-worldgen-five-try43-p4; run on 754557bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has both runs (dark_age 1 to 4, frontier_colonies 1 to 4).**
+**frontier_colonies 1 to 4 green; dark_age 1 to 4: one row, TW1, two faults, both the wall of hamlet_4 in dark_age:3** (a gap of 14.9 m, twice, 13 m apart).
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
