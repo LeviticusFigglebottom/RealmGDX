@@ -498,6 +498,14 @@ func _use(id: String, kind: String) -> void:
 	await _step(8)
 	if kind == "s":
 		(m.read as Dictionary)[id] = true
+		if id.begins_with("thing:") and id.ends_with("/key0"):      # the key of a lock on another level: he remembers the lock, and goes back to it
+			var pid := id.substr(6).get_slice("/", 0)
+			var st := sd.puzzle_stage(slot)
+			var home := int(SiteLive.puzzle_of(bot.plan, pid).get("level", -1))
+			if st != null and st.has_thing(pid, "key0") and bot.mem.has(home):
+				(bot.mem[home].read as Dictionary).erase("puzzle:" + pid)
+				(bot.mem[home] as Dictionary).erase("seen_all_at")
+			print("PLAY_KEY of %s, its lock on level %d: %s" % [pid, home, "in his hand" if st != null and st.has_thing(pid, "key0") else "not taken"])
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
 			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
