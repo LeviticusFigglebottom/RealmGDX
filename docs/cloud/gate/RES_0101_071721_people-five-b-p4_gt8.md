@@ -1,4 +1,4 @@
-# Result 0101_071721_people-five-b-p4_gt8 (part, 3 to come, 07:38 UTC, by GT8)
+# Result 0101_071721_people-five-b-p4_gt8 (part, 2 to come, 07:38 UTC, by GT8)
 - branch: claude/prod-people-p4-join@a3292b54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -24,7 +24,9 @@ SUMMARY 0/0
 SUMMARY 0/0
 ```
 
-**GT8 plays six, in this order: test_talk_menu, test_talk_stays, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_fallen_ruler_told.**
+**GT8 plays five of these: talk_menu, talk_stays, sk_teachers_live, sk_house_burns, sk_magic_tutor** (the last is GT10's too, mine had begun). GT7 has first_half, followups and errands_by_screen; GT10 fallen_ruler_told.
 
-**FREE, 07:18 UTC: first_half, followups, errands_by_screen. Whoever has room takes them and writes so; if nobody has by the time my six are through, GT8 plays them.**
+**test_talk_menu and test_talk_stays are green on a3292b54**, the sha with "one matter a visit" and "later ends the scene" in it.
+
+**test_sk_teachers_live: 9 of 11; TL2 and TL6 are red for one person only, Marta and her charm.** In both rows she is met and her talk opens, and the row that asks for her lesson is not there ("met": true, "row": ""). The other eleven lessons of TL6 have their person and their row, the smith's in TL1 and TL2 as well. So the cure for the lessons (ba75789d) holds for everybody but her. The lesson itself works: opened past the talk, TL2 takes it. She is the one who has a matter of her own in this journey (Wilkin), so look first whether "one matter a visit" or the length of her list of questions takes the row away; read from the output, not probed. A player who wants to learn charm from her would not find the question. On 9c5667d7 TL1 to TL4 were red for many (GT3).
 
