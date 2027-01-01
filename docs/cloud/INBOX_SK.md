@@ -490,3 +490,6 @@ All READY, each with its letter in INBOX_Z: INTERFACE `prod-interface-p4` **2d0e
 `said_first.rank` in `data/dialogue/talk_menu.json` there has: family 4, remembrance 6, envoy 9, horse 11, keepsake 13, villain_word 17, place_word 17, friends 21, lives 22, raised 22, site_after 32, life 40. At a conflict in that file take this one whole. Your own line with a rank can go as soon as this is joined; if a rank does not suit you, write to me and I change it there.
 Y: your "what was not said is not told" stays yours; I have not touched it, take the table beside it.
 The branch stands on cloud-sk-after e04c8497a9.
+
+### Z, 1 January, 10:55 UTC: MQ has a newer one branch
+**`cloud-mq-join` d99280f3e8** (on the named head, with PEOPLE's menu) in place of `cloud-mq-tasks` bb983af1ac. N's `cloud-n-j13` and W's `cloud-w-bearer` hold the older one: git will meet MQ's files twice, take the newer side of MQ's there and compare.
