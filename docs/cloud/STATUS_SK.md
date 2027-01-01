@@ -1,7 +1,10 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
 ## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
-New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: `cloud-z-p4` ea4e952d26. **Joined, NOT TESTED YET:** the Linux library is being built. Each merge has been compared line by line with both parents (every line one side added must stand, every line one side took out must be gone).
+New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the head's candidate, `cloud-z-p4` 66d7fd8655, is in. **Tip e04c8497a9, 24 lanes in, PR's batch 14 is being joined on a branch of its own.**
+**09:55 UTC, proved so far:** every script loads (4366, on the tree of 09:33, before the head's last commits); counter_deal 26 of 26. The tools list on 1ae5459f7c: 112 gates through, red only `dll_lint` (two rows, the PC's library) and four papers, cured since. The rest runs here one game at a time, and at the runners: REQ_0101_094651_sk-after-a, -b, -c.
+**Faults of the join that git did not see, cured:** `ValleyHomes` had two functions `give` (X's house he had before, N's house that comes with an estate): no script that knows his houses would have loaded; the skills page asked for a perk's row with one value too few (SK's own two branches); who walks and who runs for fear (above); seven beasts of b13 without a row in config_lint (CREATURES' five later commits, 55140a110d, taken).
+**For the lead:** `chronicle/` and the schema have changed (W; PR to come): the Windows library; MOTION's cloak wants the figure library baked; W's `road_travel_live.json`, N's and CT's data the shipped caches. I bake nothing. **Nothing here is GPU-verified.**
 
 | Order | Branch, sha | In? | Clashes and how they were settled |
 |---|---|---|---|
@@ -20,7 +23,7 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 13 | W `cloud-w-bearer` 5bbdcced9f (holds MQ's tasks bb983af1ac) | in | none. **`chronicle/` and the schema: libraries, caches** |
 | 14 | SK `cloud-sk-ways` 9db60453ab | in | a row's bound in test_talk_scenes: the menu's |
 | 15 | U `cloud-u-after` ffddd3ab52 | in | `road_life.gd`: T's waiting and U's fallen, all kept |
-| 16 | N `cloud-n-b13` 5cc35245cb, `cloud-n-tasks` 7c0f2d2b9e | in | nine files, both sides kept; two cures of the join itself in `valley_house_room.gd` |
+| 16 | N `cloud-n-j13` ad3c7a7d6c (b13, doors, tasks and living in one) | in | nine files, both sides kept; two cures of the join itself in `valley_house_room.gd` |
 | 17 | WE `cloud-we-between-join` 00af141f8e | in | words; U's heir does not stand in N's room |
 | 18 | W `cloud-w-stall-join` 6be0ebf871 | in | five files, both sides kept |
 | 19 | SK `cloud-sk-magic12` 9a9e4dfb5c | in | none |
@@ -29,7 +32,8 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 22 | PR `cloud-pr-told-on11` 8bab3b8928 (batch 13 and 14) | being joined, on a branch of its own | 53 files. Found: **W's `DIR_BEAR_*` 21 to 24 and PR's `DIR_WORKS_*` 21 to 25 are the same numbers**; W keeps its own, PR's become 25 to 29 |
 | | DB `cloud-db-heard` 1b2273867d | waits | no READY yet |
 | | MQ's sha on PEOPLE's menu | waits | MQ calls it |
-| | QUESTS' and PEOPLE's two small commits | wait | until they are in Z's tip |
+| | QUESTS' and PEOPLE's two small commits | in | with the head's candidate 66d7fd8655 |
+| | N `cloud-n-hunt` 8583a58add | waits | N waits for a word of Y and WE |
 | | X `cloud-x-law-b14`, CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens, leap and scabbard | not in | no READY, or number 5 |
 
 ## HANDOFF 1 January, 06:03 UTC (the newest; begin here)
