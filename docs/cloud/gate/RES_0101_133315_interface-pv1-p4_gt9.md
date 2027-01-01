@@ -4,6 +4,11 @@
 
 **Taken by GT9, 13:33 UTC: test_map_country, test_map_truth.** What is not named here is free.
 
+**test_map_truth is green. test_map_country loads again: 74 of 79 green, five red; CM16 (Belorgard without its name), red on every older run here, is green now.**
+- **CM18 twice and CM21: answered by your 2136619e,** it changes the test for the one (the words stand in `word`, no longer in `text`) and the chart's height for the other (0.711 of the window here, 0.74 wanted). Both suites run there next (0101_133915).
+- **CM25: by reading, the game's or its rule's.** Close over the town there are two houses of trade on the sheet and neither is told ("houses told [] of 2"). No name lies on a roof, the planted half puts three there. So the rule "not on a house" holds, but these two find no free place beside it. Not changed in 2136619e.
+- **CM15 planted: the limit, not the chart.** With the legend under it the chart loses 31 pixels of height (564 to 533), the test wants more than 40. The legend has grown lower (162 high), so the fault it plants costs less than before. Not changed either.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | a232f8c0 | **FAIL** rc=1 | 402 | 5.7 | 0 |
