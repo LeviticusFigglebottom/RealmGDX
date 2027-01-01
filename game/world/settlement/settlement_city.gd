@@ -2388,6 +2388,26 @@ static func no_scraps(all: Array) -> Array:
 
 
 ## `within` (the number its pieces begin with): a wall inside the town, which is broken through for every street that has no gate in it.
+const PART_LEAST_M := 1.0              # no shorter piece of wall is built
+
+## The stretches [from, to] in metres of a piece `long` metres long on which nothing stands (`stopped`: what is in the way at so many metres).
+static func clear_parts(long: float, stopped: Callable) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var from := -1.0
+	var n := int(floorf(long / 0.25))
+	for k in n + 1:
+		var m := long if k == n else float(k) * 0.25
+		var bad: bool = stopped.call(m)
+		if not bad and from < 0.0:
+			from = m
+		if from >= 0.0 and (bad or k == n):
+			var to := m - 0.25 if bad else m
+			if to - from >= PART_LEAST_M:
+				out.append(Vector2(from, to))
+			from = -1.0
+	return out
+
+
 static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Array, gone: float, salt: int, within := 0) -> Array:
 	var g := b.g
 	var cx := g.cx
@@ -2520,6 +2540,12 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				if at < 1.0:
 					continue
 				plan_p.append({"gate": false, "pos": dry.lerp(far, at * 0.5 / sl), "dir": nv, "sx": at / seg})
+				continue
+			if within == 0 and cx.design.country_rev >= RegionSwitch.TOWNED and b.stops_wall(mid) != "":
+				# What would refuse the whole piece (a road that passes without a gate, a work's corner) takes only its own width of it.
+				cx.miss("cut_" + b.stops_wall(mid))
+				for part: Vector2 in clear_parts(sl, func(m9: float) -> bool: return b.stops_wall(e0 + t * m9) != ""):
+					plan_p.append({"gate": false, "pos": e0 + t * (part.x + part.y) * 0.5, "dir": nv, "sx": (part.y - part.x) / seg})
 				continue
 			plan_p.append({"gate": false, "pos": mid, "dir": nv, "sx": sl / seg})
 	var old_wall := within > 0 and cx.design.country_rev >= RegionSwitch.TOWNED
@@ -3154,6 +3180,18 @@ class Build:
 	func room_for_tower(p: Vector2) -> bool:
 		return not SettlementCity._open_water(g.cx.design, p, 2.5) and not g.region_road_near(p, 1.0) and not buildings.any(func(bb: Dictionary) -> bool:
 			return (bb["pos"] as Vector2).distance_to(p) < 14.0 and SettlementCity.foot_of(bb).any(func(fr: Rect2) -> bool: return fr.intersects(Rect2(p - Vector2(1.2, 1.2), Vector2(2.4, 2.4)))))
+
+	## What keeps a run of the wall from standing at `p`: "road" (one of the region's, without a gate here), "house" (a work or an inn: a
+	## home gives way to the wall), or "" for nothing. wall_part asks the same.
+	func stops_wall(p: Vector2) -> String:
+		if g.region_road_near(p, 1.0):
+			return "road"
+		for bb: Dictionary in buildings:
+			if String(bb["role"]) != "home" and (bb["pos"] as Vector2).distance_to(p) < 14.0:
+				for fr2: Rect2 in SettlementCity.foot_of(bb):
+					if fr2.intersects(Rect2(p - Vector2(1.2, 1.2), Vector2(2.4, 2.4))):
+						return "house"
+		return ""
 
 	func wall_part(type: String, variant: String, p: Vector2, face: Vector2, sx: float, relief: float, gate: bool, side: String, out: Array, id: int,
 			run_half: Array = [], at_y: Variant = null, ring_y: Variant = null) -> bool:

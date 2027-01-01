@@ -420,6 +420,12 @@ func _run() -> void:
 					n += 1
 					(bad[k] as Array).append("%s %s" % [j, line])
 			print("     %s %s %s: %s, %d houses, %d quarters, %d gates, %d faults" % [j, rec["tier"], rec["name"], rec.get("founded_on", "-"), (rec["buildings"] as Array).size(), (rec.get(TownQuarters.KEY, []) as Array).size(), _gates(rec).size(), n])
+			var refused := {}                          # what the wall met on its way (Build.wall_part, Build.stops_wall)
+			for why: String in rec["misses"]:
+				if why.begins_with("wall_") or why.begins_with("cut_"):
+					refused[why] = rec["misses"][why]
+			if not refused.is_empty():
+				print("       its wall met %s" % [refused])
 			if String(rec.get("culture", "")) == "clanfolk":
 				for b: Dictionary in rec["buildings"]:
 					if String(b["role"]) != "home":
@@ -455,6 +461,10 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 		if String(w["side"]) == "gate" and w["pos"] == g["pos"]:
 			w["dir"] = (w["dir"] as Vector2).rotated(0.7)
 	_ok("P2", SettlementAudit.wall_faults(d, r3).size() > SettlementAudit.wall_faults(d, rec).size(), "planted: a gate turned off its road is named")
+	var road := func(m: float) -> bool: return m > 6.0 and m < 9.5
+	var left := SettlementCity.clear_parts(15.5, road)
+	_ok("P20", left.size() == 2 and left[1].x - left[0].y < 4.3 and left[0].x == 0.0 and left[1].y == 15.5, "a road through a piece of the wall takes its own width of it, not the piece", str(left))
+	_ok("P21", SettlementCity.clear_parts(15.5, func(_m: float) -> bool: return true).is_empty(), "planted: a piece with something on all of it is not built")
 	_ok("P3", bare_ends(d, _towerless(rec)).size() > 0, "planted: a wall's end without its tower is named")
 	var lost: Array = []
 	for st6: Dictionary in d.sites:
