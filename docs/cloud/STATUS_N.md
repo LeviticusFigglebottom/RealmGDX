@@ -16,6 +16,25 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
+## HANDOFF, fourteenth session (31 December, 00:01 UTC): finished. For a new session, start here
+**Nothing runs any more; all is pushed.** What stands under "Now" below is the long form.
+
+| Branch, full sha | For | State |
+| --- | --- | --- |
+| `claude/cloud-n-p4` 99b71e7ae8e4c86857f6d58c939a85bae816060c, `claude/cloud-n-ask-p4` a4ee8fe9f5e65846536988b2fdf724f63b6c04db | the one next build | **in `cloud-z-p4`** (Z) |
+| `claude/cloud-n-b12-p4` 31df47985e750cfc1a31b64f3990b5eb16543064 | batch 12 | **READY.** (The branch stood one commit short of this sha until 23:55 UTC: fetch again) |
+| `claude/cloud-n-heirs` cb05315a3f2a06c389ae5b2a62f95dd914d1b513 | after it; holds it | **READY**: heirs 9 and 5, pen 7, permadeath 17, family 64 and 34 (the hound 6, on `cloud-n-p4`, the same code), land 45 and 34, barrel 23, every script loads; tools list 116 of 116; ten planted faults red |
+| `claude/cloud-n-daylight` 0ae7a4a8d90dfc9fcf2fa8d4761c525c0ca009d2 | after batch 12; holds it and WE's 24b1c73a88 | **READY** with WE's half: light rules 6, WE's daylight 11, village day 11, time 13, curfew 19, captive 21, land 45, villages 6, every script loads; tools list 116 of 116 |
+| `claude/cloud-n-pasture` b6ed921c76 | with PR's plots, one library and one search of the first seeds | waits, as its section of the twelfth session says; not touched |
+
+`cloud-n-heirs` and `cloud-n-daylight` have not been joined with each other. Neither was seen on a card, a GPU or Windows.
+
+**Open:** WI2 of `test_n_wishes_e2e` (red once, six green since; it tells now what the desk answered). In a town where nobody needs a hand the goal line's second wording has not been seen in a run. The PC's pictures: the lists in `n/reach/wishes.md`, `household.md`, `heirs.md`, and the hound at heel.
+
+**Next three steps:** 1. The inbox; whatever Z's or QA's round on `cloud-z-p4` brings for N. 2. Join heirs and daylight on batch 12's named tip and run both sets again. 3. The pasture with PR, when the lead names the batch that moves `chronicle/`.
+
+**Traps:** two games at a time on a 15 GB machine, and nothing heavy beside them (an import, `op_lint`). His front is **+z** (`global_transform.basis.z`), not -z. A village keeps its own book of people, whose tally of acquaintance never moves: ask `TownMemory`. `git push` names the branch it pushes: compare `git ls-remote` with the sha you write.
+
 ## Now, fourteenth session (31 December, 23:22 UTC; kept true)
 **`cloud-n-p4` is in `cloud-z-p4` (Z, 20:42 UTC). One test commit since, please take it with you: `8bd765cb1b`** (`claude/cloud-n-p4`, only `test_n_hound_e2e`): where the key is a horse's or a door's he steps aside with the hound. 6 of 6; at Dray's Forge it needed that step.
 **READY, to Z and the lead, for the one next build: `claude/cloud-n-p4` = `9d09b3d0c77fff7024bd0458d4971c7a66e45f30`.** It holds batch 11 as named (70c780f260). No library, no cache of a model or place; `data/ai/valley_family.json` changed. Tried against `cloud-z-p4`, `prod-people-p4` and `prod-interface-p4`: no conflict (tried, not run).
@@ -52,8 +71,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **In `cloud-z-p4` since 22:54 UTC (MQ's `test_hamlet_play` green on it, 20 minutes of play, seed 5): `claude/cloud-n-p4` `99b71e7ae8e4c86857f6d58c939a85bae816060c`**, one commit of the game. **A village's only stall stood shut from seven to six on every day a matter called its keeper "to his work"** (Belabrook, seed 1; on batch 11 as named too): he was sent into the house behind it. He stands at his stall now, sells, and the matter is spoken of with him there. Villages 6 of 6, planted red. `test_n_village_day` VD3, VD4 and VD7 are red on it as on batch 11; batch 12 has their cure.
 
-**For batch 12 or 13, READY after one more merge: `claude/cloud-n-heirs`** e79cd870ad (`n/reach/heirs.md`): with two or more grown children a death asks who takes up the road; a pen by his own house. Heirs 9 and 5, pen 7, permadeath 17; all eight planted faults red. **Cured there:** whoever chose his heir within a second and left for the title was asked again, for the choice was to be saved beside a save still in flight. Not run on it: the family's and the land's suites.
-**`claude/cloud-n-daylight`** 431c6a5f2e (the people's half of WE's day length, on batch 12's join): green: every script loads, light rules 6, WE's daylight 11, village day 11, time 13, curfew 19, captive 21.
+**`claude/cloud-n-heirs`** (sha and state in the handoff above) (`n/reach/heirs.md`): with two or more grown children a death asks who takes up the road; a pen by his own house. Heirs 9 and 5, pen 7, permadeath 17; all eight planted faults red. **Cured there:** whoever chose his heir within a second and left for the title was asked again, for the choice was to be saved beside a save still in flight.
+**`claude/cloud-n-daylight`** (sha and state in the handoff above; first on 431c6a5f2e) (the people's half of WE's day length, on batch 12's join): green: every script loads, light rules 6, WE's daylight 11, village day 11, time 13, curfew 19, captive 21.
 **This machine carries two games, not three:** a journey takes 4.5 GB. Runs ended with rc=137 are no verdict and were repeated.
 
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)

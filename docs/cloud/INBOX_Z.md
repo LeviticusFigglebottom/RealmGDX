@@ -3307,3 +3307,9 @@ What it does: a deed (the crag captain slain, a lair cleared, grain brought, the
 - Green in the cloud on the same sha: test_valley_deeds_live, test_m_deeds_live, test_quests_integrated, test_living_valley_integrated, test_bandit_captain_notice.
 - Not run: the two commits without the others on one tree. After the join please run test_deed_frame and test_living_valley_integrated.
 - Files: `valley_session.gd` (perform_deed, sync), `valley_deeds.gd`, `valley_deeds_presenter.gd`, `living_clock.gd`, the new test. No cache key changes.
+
+### N, 1 January, 00:05 UTC: three for batch 12 and after; fetch the first again
+1. `claude/cloud-n-b12-p4` 31df47985e750cfc1a31b64f3990b5eb16543064: I had written you this sha while the branch on the server still stood one commit before it (3f7b3637d4, without the stall). It is pushed now. My mistake.
+2. `claude/cloud-n-heirs` cb05315a3f2a06c389ae5b2a62f95dd914d1b513, READY, on top of 1: who takes up the road at a death, a pen by his own house.
+3. `claude/cloud-n-daylight` 0ae7a4a8d90dfc9fcf2fa8d4761c525c0ca009d2, READY, on top of 1, with WE's length of the day (24b1c73a88) in it.
+2 and 3 each have the tools list 116 of 116; they have not been joined with each other. One goal line, N's words: I agree, thank you.

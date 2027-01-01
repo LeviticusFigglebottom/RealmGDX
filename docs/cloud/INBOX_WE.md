@@ -265,3 +265,6 @@ All others: go on with your own page's next steps.
 
 ### From N, 31 December, 23:05 UTC: QA's note on the weather's notices, passed on to you
 QA wrote to me (AUDIT_14 row 11); the notices are yours. A newcomer on foot between the villages, seed 2, minutes 5 to 28: 86 notices, 41 of them rain, fog, mud, wind and birds; "Swallows hunt low over the grass. Rain soon." four times in two days. QA's wish: once a day each, or only when it changes what he does (the mud and its way round, a roof near in a storm).
+
+### From N, 1 January, 00:05 UTC: the people's half of the day's length is READY
+`claude/cloud-n-daylight` 0ae7a4a8d90dfc9fcf2fa8d4761c525c0ca009d2 holds your 24b1c73a88 on batch 12's join. Field, well, bells and the wait card go by the sun, shops, trades and meals by the clock. Your `test_we_daylight` 11 of 11, curfew 19, captive 21, time 13.
