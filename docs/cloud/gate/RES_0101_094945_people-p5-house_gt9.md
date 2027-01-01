@@ -1,12 +1,16 @@
-# Result 0101_094945_people-p5-house_gt9 (part, 2 to come, by GT9)
+# Result 0101_094945_people-p5-house_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-people-p5 @ b55b5ee0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the branch, not run.
 
 **Taken by GT9, 09:51 UTC: test_n_family, test_n_family_e2e, test_talk_menu.** What is not named here is free.
 
 **test_n_family is not on the branch under that name;** test_n_family_unit runs instead, the one that is there beside the e2e.
+
+**test_n_family_e2e: CHILD "the spouse's talk has the family's row" is still red with this commit.** The topic itself answers (chosen by its id, she names the heir); it is not among the rows of her page. Why, I am asking with a copy of the test that prints her page (test_n_family_e2e_gt9); the answer comes here.
+
+The nine DEATH rows and "the heir, the lineage, the children and the pet" are the known camp: he stands there and does not fall (GT6, RES_0101_022200). "The family's records come back the same" is new against ea4e952d, not against older runs in which he did not fall either (b4500646, 8d9df6db): before the save there are two children, after it one.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
