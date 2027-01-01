@@ -5,7 +5,7 @@ I have seen the older session's work up to its letter to SK of 09:46 UTC. **If i
 1. `test_valley_memory_journey` MJ3: why the Chronicle opens at another year.
 2. Politics, four acts (a lord killed, an heir married, a petition granted or refused, a claim pressed): what he sees and hears within three days, and a cure for the silent ones.
 
-## Now: 1 January 2027, 08:21 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 11:08 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
@@ -19,10 +19,14 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
 
-**In work now:**
+**In work now, by the lead's letter of 11:00 UTC (begun 11:10 UTC):**
+1. My red row of Z's list, `test_valley_memory_journey` MJ3, on `claude/cloud-sk-after` 1c8fc6d1ea.
+2. Politics, four acts (a lord killed, an heir married, a town's petition granted or refused, a claim pressed): what he sees and hears in the three days after, in town, at court and on the road. Branch `claude/cloud-pr-politics`; it waits for SK's join of batch 14, for the risings and the trial are acts of this kind.
+
+**Done since the morning:**
 - **Done: the bands over 300 years on batch 14's library** (slice plan, row 13): six worlds, ten seeds each, every probe, **6 of 6 within every band** (`docs/WORLD_VITALITY.md`, UF, on `cloud-pr-trial` 89078e4014, a page only). One old point is as open as it was: on sixty seeds of the Wide Country, 7 have too many prices at the ceiling in the first years of the history (8 before); a journey there begins a hundred years later.
 - **Done: a worker's life in the Old Empire to day 60** (`pr/WORKER_60_DAYS.md`). Six findings; two are cured on `claude/cloud-pr-told-on11` 8bab3b8928 (batch 14 as the lead has it, 57dae3e96e, and eight files; no new library): the herald cries it when towns break away from his realm, and by the bridge nobody stands on another's spot any more. Each has its test with a planted fault, green on `cloud-pr-trial`; green on `cloud-pr-trial` and on the joined sha. **READY**, behind batch 14: tools list 114 of 116 (`dll_lint` twice), every script loads, the herald 50 of 50, the board's people 82 of 83. The one red, PL11, is the planted half of MQ's row about a hound; it is the same with the file as it was before me and green without batch 11.
-- **The lives not yet played**, 21 days each, one after another: Dark Age as a fighter (runs), Free Cities as a worker, Old Empire as a trader and as a fighter.
+- **The lives not yet played**, 21 days each: Dark Age as a fighter, Free Cities as a worker, Old Empire as a trader are done; the fighter of the Old Empire runs. The page follows.
 
 **New shas on 1 January, files of no weight:** 2228 `.uid` files that Godot makes for itself had come into b13 with a commit of mine (MQ saw it). They are out of b13, b13-on11, works-on11, riot-seen and ruler-works; nothing else in those commits, and nothing named one of them. What is proved below was proved on the commit before: b13 fd533c1714, b13-on11 d815c3fafc, works-on11 ea6020d25b.
 
