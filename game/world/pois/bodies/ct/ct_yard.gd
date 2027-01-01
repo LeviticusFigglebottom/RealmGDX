@@ -7,6 +7,7 @@ extends RefCounted
 
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
+const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 ## name -> half extents [a, b] in voxels
 const FOOT := {"woodpile": [11, 5], "well": [9, 8], "hayrick": [9, 9], "rack": [11, 4], "hives": [13, 5], "line": [17, 3], "grindstone": [6, 5],
 	"coop": [9, 8], "boulder": [8, 8], "stump": [6, 6], "privy": [7, 7], "butt": [4, 4], "pole": [3, 3], "thorn": [6, 6], "bed": [12, 7],
@@ -118,14 +119,11 @@ static func _v(x: int, z: int, t: bool, a: float, y: float, b: float) -> Vector3
 
 static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dictionary) -> void:
 	var old := float(spec.get("wear", 0.0)) > 0.6
+	# the open side of a small building looks at him who comes: to the front, or from a side toward the spot
+	var to := -1 if t and PoiBody.spot_of(String(spec["kind"])).x * 8.0 < x else 1
 	match what:
 		"woodpile":
-			var hv := c.rint(4, 9)
-			for y in range(0, hv, 2):
-				for q in 10 - y / 2:
-					_b(c, "bark" if (q + y) % 3 else "plank", x, z, t, -10 + y / 2 + q * 2, y, -4, -9 + y / 2 + q * 2, y + 1, 4)
-			for e: int in [-11, 11]:
-				_b(c, "timber", x, z, t, e, 0, 0, e, hv + 2, 0)
+			Out.woodpile(c, x, z, t, c.rint(4, 9), old)
 		"well":
 			c.ring("stone", c.cx + x, c.cz + z, 6.4, 4.0, c.gy, c.gy + 6)
 			c.disc("dark", c.cx + x, c.cz + z, 4.0, c.gy, c.gy, 1)
@@ -136,8 +134,7 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 				for l in 5:
 					_b(c, "roof", x, z, t, -9, 18 + l, -5 + l, 9, 18 + l, 5 - l)
 		"hayrick":
-			c.cone("straw", c.cx + x, c.cz + z, c.gy, 7, 6.0, 8.0)
-			c.cone("straw", c.cx + x, c.cz + z, c.gy + 7, c.rint(9, 15), 8.0, 1.0)
+			Out.rick(c, x, z, t, to, c.rint(9, 15), old)
 		"rack":
 			for e3: int in [-9, 9]:
 				B.rod(c, "timber", _v(x, z, t, e3, 0, -3), _v(x, z, t, e3, 13, 0), 2)
@@ -166,22 +163,13 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 			B.wheel(c, "stone", x - (1 if t else 0), 7, z - (0 if t else 1), 4, "x" if t else "z")
 			_b(c, "timber", x, z, t, 0, 7, -3, 0, 7, 3)
 		"coop":
-			_b(c, "plank", x, z, t, -7, 3, -5, 7, 9, 5)
-			for q5: Array in [[-7, -5], [7, -5], [-7, 5], [7, 5]]:
-				_b(c, "timber", x, z, t, q5[0], 0, q5[1], q5[0], 9, q5[1])
-			for l2 in 6:
-				_b(c, "roof", x, z, t, -8, 10 + l2 / 2, -6 + l2, 8, 11 + l2 / 2, 6 - l2)
-			_b(c, "dark", x, z, t, -1, 4, 5, 2, 7, 5)
+			Out.coop(c, x, z, t, to, old)
 		"boulder":
 			Green.put(c, "rock", x / 8.0, z / 8.0, c.rrange(0.6, 1.1))
 		"stump":
 			Green.put(c, "stump", x / 8.0, z / 8.0, c.rrange(0.6, 0.9))
 		"privy":
-			_b(c, "plank", x, z, t, -5, 0, -5, 5, 16, 5)
-			_b(c, "door", x, z, t, -3, 1, 6, 3, 14, 6)
-			_b(c, "dark", x, z, t, 0, 11, 6, 1, 12, 6)
-			for l3 in 7:
-				_b(c, "roof", x, z, t, -7, 17 + l3 / 2, -7 + l3 * 2, 7, 18 + l3 / 2, -6 + l3 * 2)
+			Out.privy(c, x, z, t, to, old)
 		"butt":
 			B.barrel(c, x, z, 0, 9)
 			c.disc("water", c.cx + x, c.cz + z, 1.6, c.gy + 8, c.gy + 8, 1)
@@ -228,12 +216,7 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 			for e7: int in [-6, 6]:
 				_b(c, "timber", x, z, t, e7, 0, -1, e7, 3, 1)
 		"shed":
-			for q10: Array in [[-11, -8], [11, -8], [-11, 8], [11, 8]]:
-				_b(c, "timber", x, z, t, q10[0], 0, q10[1], q10[0], 12 if q10[1] > 0 else 16, q10[1])
-			_b(c, "plank", x, z, t, -11, 0, -8, 11, 15, -8)
-			for b2 in range(-10, 11):
-				_b(c, "roof", x, z, t, -13, 16 - (b2 + 10) / 5, b2, 13, 17 - (b2 + 10) / 5, b2)
-			_b(c, "straw", x, z, t, -9, 0, -6, 2, 4, 0)
+			Out.shed(c, x, z, t, to, String(Out.WORK.get(String(spec["kind"]), "")), old)
 		"pit":
 			for q11 in 10:
 				B.lump(c, "soil", Vector3(x + cos(q11 * TAU / 10.0) * 7.0, 0, z + sin(q11 * TAU / 10.0) * 7.0), Vector3(2.6, c.rrange(2, 4), 2.6), 0.3)
@@ -247,9 +230,7 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 			_b(c, "timber", x, z, t, -10, 0, -3, 10, 4, 3)
 			_b(c, "water", x, z, t, -9, 4, -2, 9, 4, 2)
 		"oven":
-			c.cone("stone", c.cx + x, c.cz + z, c.gy, 5, 7.0, 6.0)
-			c.cone("wall", c.cx + x, c.cz + z, c.gy + 5, 7, 6.0, 1.5)
-			_b(c, "dark", x, z, t, -2, 5, 5, 2, 8, 7)
+			Out.oven(c, x, z, t, to, old)
 		"graves":
 			for q13 in 3:
 				_b(c, "soil", x, z, t, -12 + q13 * 9, 0, -5, -8 + q13 * 9, 1, 6)

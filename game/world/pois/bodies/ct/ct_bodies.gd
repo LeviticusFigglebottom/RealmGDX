@@ -66,23 +66,6 @@ static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
 		ms[i]["at"] += by
 
 
-## A lean-to of planks or stone against a wall: nobody goes in. `out`: the side its roof falls to (-1 or 1 along x).
-static func annex(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, hv: int, out: int, walls := "plank") -> void:
-	if walls == "stone":
-		stones(c, "stone", x0, 0, z0, x1, hv - 1, z1)
-	else:
-		stones(c, "stone", x0, 0, z0, x1, 1, z1)
-		bands(c, walls, x0, 2, z0, x1, hv - 1, z1, 2)
-	var w := x1 - x0 + 1
-	for x in range(x0 - (1 if out < 0 else 0), x1 + (2 if out > 0 else 1)):
-		var up := int(float((x1 - x) if out > 0 else (x - x0)) / w * w * 0.5)
-		box(c, walls if walls != "stone" else "stone", x, hv, z0, x, hv + maxi(up, 0), z1)
-		box(c, "roof", x, hv + maxi(up, 0), z0 - 2, x, hv + maxi(up, 0) + 1, z1 + 2)
-	var mz := (z0 + z1) / 2
-	var fx := x1 + 1 if out > 0 else x0 - 1
-	box(c, "door", fx, 1, mz - 3, fx, mini(12, hv - 1), mz + 3)
-
-
 # ------------------------------------------------------------------ brushes (voxels, relative to the canvas' middle and ground)
 
 ## A box, corners relative to the place's middle and its ground.

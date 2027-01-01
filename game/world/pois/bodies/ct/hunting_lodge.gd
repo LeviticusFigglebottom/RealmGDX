@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -56,7 +57,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				B.house(c, x0 + w + 1, z0 + 6, x0 + w + 27, mini(z1 + 22, 6), 20, {"walls": "log", "gable": "logwall", "shut_up": true, "leaf": "shut"})
 			else:
 				B.house(c, x0 - 27, z0 + 6, x0 - 1, mini(z1 + 22, 6), 20, {"walls": "log", "gable": "logwall", "shut_up": true, "leaf": "shut"})
-		2: B.annex(c, x0 - 15 if x0 > -70 else x0 + w + 1, z0 + 6, x0 - 1 if x0 > -70 else x0 + w + 15, z1 - 8, 14, -1 if x0 > -70 else 1, "logwall")
+		2: Out.annex(c, x0 - 15 if x0 > -70 else x0 + w + 1, z0 + 6, x0 - 1 if x0 > -70 else x0 + w + 15, z1 - 8, 14, -1 if x0 > -70 else 1, "logwall")
 	var ks := s if c.r01() < 0.6 else -s
 	var k := Y.spot_for(c, spec, 20, 28)
 	if k.x > 900 or absi(k.x) < 24:

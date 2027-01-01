@@ -975,7 +975,7 @@ static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: floa
 			if not kept.is_empty():
 				arr[Mesh.ARRAY_INDEX] = kept
 		if cell == 1 and c.has_meta(PoiWorked.META):
-			PoiWorked.surface(arr)
+			PoiWorked.surface(arr, vol, off)
 		if not by.is_empty():
 			PoiRound.surface(c, arr, off * float(cell), cell, by, walls)
 			if (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():

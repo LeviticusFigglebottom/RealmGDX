@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -19,10 +20,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# the dog's box, against the hut's far side or by the fold's gate
 	var dx := -s * (at + 27)
 	var dz := c.rint(-40, 6)
-	B.bands(c, "plank", dx - 6, 0, dz, dx + 5, 7, dz + 10, 2)
-	B.cut(c, dx - 4, 1, dz + 2, dx + 3, 6, dz + 10)
-	B.box(c, "roof", dx - 8, 8, dz - 2, dx + 7, 9, dz + 12)
-	B.box(c, "straw", dx - 4, 0, dz + 2, dx + 3, 0, dz + 10)
+	Out.dog_box(c, dx, dz + 5)
 	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + dz + 16)
 	Y.about(c, spec, c.rint(2, 5), ["trough", "hayrick", "hurdles", "woodpile", "stump", "boulder", "thorn", "line", "shed", "butt", "fence", "cairn", "bench"])
 

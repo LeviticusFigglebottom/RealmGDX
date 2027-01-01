@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Out := preload("res://world/pois/bodies/ct/ct_outbuildings.gd")
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
@@ -29,9 +30,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for y: int in [11, 15]:
 		B.shelf(c, mini(dx, hx) + 2, maxi(dx, hx) - 8, y, z0 + 3, ["bone", "door", "cloth", "canvas", "plank"])
 	if c.r01() < 0.6 and x0 > -48 and s > 0:
-		B.annex(c, x0 - 15, z0 + 4, x0 - 1, z1 - c.rint(2, 12), c.rint(9, 13), -1, "plank" if walls != "stone" else "stone")
+		Out.annex(c, x0 - 15, z0 + 4, x0 - 1, z1 - c.rint(2, 12), c.rint(9, 13), -1, "plank" if walls != "stone" else "stone")
 	elif c.r01() < 0.75 and x0 + w < 48:
-		B.annex(c, x0 + w + 1, z0 + 4, x0 + w + 15, z1 - c.rint(2, 12), c.rint(9, 13), 1, "plank" if walls != "stone" else "stone")
+		Out.annex(c, x0 + w + 1, z0 + 4, x0 + w + 15, z1 - c.rint(2, 12), c.rint(9, 13), 1, "plank" if walls != "stone" else "stone")
 	B.at(c, "enter", c.cx + dx, c.gy + 1, c.cz + z1 - 1)
 	B.at(c, "stand:talk", c.cx + dx, c.gy, c.cz + z1 + 7)
 	var gx := dx + (6 if hx > dx else -6)
