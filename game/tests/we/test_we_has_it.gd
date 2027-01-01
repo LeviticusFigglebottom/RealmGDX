@@ -22,6 +22,8 @@ const ASKED := {
 	"surfacing/wild_places.json": "\"a horse of yours\": whoever has one",
 	"progression/skill_trees/riding.json": "the riding skill's own page",
 	"themes/fantasy/progression/skill_trees/riding.json": "the riding skill's own page",
+	"surfacing/road_weather.json": "the cart in the mud asks for him in the saddle (RoadWeather, need `mounted`)",
+	"surfacing/moments/hanging_tree.json": "of a man who holds horses, and will hold nobody's",
 	"themes/fantasy/realm/horses.json": "a theft of his horse; Maud's warning after a sign at his",
 	"themes/fantasy/realm/weather_words.json": "ValleyShelter._horse; the _ride lines in the saddle only",
 	"themes/fantasy/dialogue/world.json": "\"If your horse is tired\"",
