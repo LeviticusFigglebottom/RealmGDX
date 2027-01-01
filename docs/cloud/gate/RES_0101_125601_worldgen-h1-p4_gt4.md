@@ -1,12 +1,13 @@
-# Result 0101_125601_worldgen-h1-p4_gt4 (part, 13:06 UTC, 1 to come)
+# Result 0101_125601_worldgen-h1-p4_gt4 (FINAL)
 - branch: claude/prod-worldgen-five-try50-p4; run on da13fddb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has both.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_home_place | - | RED (exit 1) | 440 | 3.6 | 0 | - | da13fddb |
+| test_every_script_loads | - | PASS | 158 | 3.6 | 0 | - | da13fddb |
 
 test_home_place, the failing lines:
 ```
@@ -31,4 +32,9 @@ PASS HP3d planted: a save without it has its home in the basin, whatever its set
 test_home_place: FAIL (2)
 ```
 
-To come: test_every_script_loads
+test_every_script_loads, the lines asked for:
+```
+PASS ES0 4414 scripts load  []
+PASS ES0b no script on the known list loads by now (take it off)  []
+PASS ES1 planted: a script that calls what is not there is caught
+```
