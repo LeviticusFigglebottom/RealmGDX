@@ -247,6 +247,7 @@ $godotSuites = @(
     @{ Name = "test_living_den"; Script = "res://tests/pr/test_living_den.gd" },
     @{ Name = "test_fallen_ruler_told"; Script = "res://tests/pr/test_fallen_ruler_told.gd" },
     @{ Name = "test_realm_news"; Script = "res://tests/pr/test_realm_news.gd" },
+    @{ Name = "test_realm_news_e2e"; Script = "res://tests/pr/test_realm_news_e2e.gd" },
     @{ Name = "test_take_over_anyone"; Script = "res://tests/pr/test_take_over_anyone.gd" },
     @{ Name = "test_take_over_lord"; Script = "res://tests/pr/test_take_over_lord.gd" },
     @{ Name = "test_take_over_servant"; Script = "res://tests/pr/test_take_over_servant.gd" },

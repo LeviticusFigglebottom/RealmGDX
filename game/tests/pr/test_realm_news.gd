@@ -184,6 +184,13 @@ func _go() -> void:
 		var l := RealmNews.road_line(s, sid, "party%d" % i)
 		told += 1 if l.contains(String(now["leader_name"])) and l.contains("a stranger had a hand") else 0
 	u.check(told > 80 and told < 160, "RN4 some on the road bring it, not all", told)
+	var mem := {}
+	var words := {}
+	for i in 200:
+		var l := RealmNews.road_line(s, sid, "party%d" % i, mem)
+		if l.contains(String(now["leader_name"])):
+			words[l] = int(words.get(l, 0)) + 1
+	u.check(words.size() == 2 and words.values() == [1, 1], "RN4 no two in the same words, and then it is talked out", words)
 	# RN6: saved, loaded, looked at again.
 	rw.from_save_dict(rw.to_save_dict())
 	var n1 := rw.log.size()

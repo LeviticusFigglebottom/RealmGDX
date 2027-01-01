@@ -60,6 +60,7 @@ var _list_at := Vector3.INF          # where and when `_near` was last read
 var _list_min := 0.0
 var _real_t := 0.0
 var _facts: Dictionary = {}
+var _state_told: Dictionary = {}          # cloud PR: a matter of state (its event) -> how many on the road have told him of it (RealmNews)
 var _facts_t := -INF
 var _facts_ahead: Dictionary = {}    # the facts as they were AHEAD_S before the next reading ({}: not looked at yet)
 var _to_draw: Array = []             # [road id, direction, facts] still to be drawn ahead
@@ -1630,7 +1631,7 @@ func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
 	if not th.is_empty() and SettlementVoice.road_line(th) != "":
 		return SettlementVoice.road_line(th)
-	var nr := RealmNews.road_line(lv.get(&"session"), int((lv.get(&"session") as Object).get(&"active_settlement_id")) if lv.get(&"session") != null else 0, String(p["sid"]))      # cloud PR: who rules, who wed whom, who was heard
+	var nr := RealmNews.road_line(lv.get(&"session"), int((lv.get(&"session") as Object).get(&"active_settlement_id")) if lv.get(&"session") != null else 0, String(p["sid"]), _state_told)      # cloud PR: who rules, who wed whom, who was heard
 	if nr != "":
 		return nr
 	var rum: Object = vl.provider("rumours") if vl != null else null

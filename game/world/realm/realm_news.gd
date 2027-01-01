@@ -208,14 +208,18 @@ static func line(session: Object, where: String, row: Dictionary, n := 0) -> Str
 	return t
 
 
-## What whoever is met on the road says of it, or "": one matter at most, by some of them only, and of two travellers not the same words.
-static func road_line(session: Object, sid: int, who: String) -> String:
+## What whoever is met on the road says of it, or "": one matter at most and by some of them only. `told` ({event: how many have told him}, kept by
+## the caller) gives each teller words of their own, and when those are spent nobody brings it up any more.
+static func road_line(session: Object, sid: int, who: String, told := {}) -> String:
 	var rule: Dictionary = doc(session).get("rule", {})
-	var h := absi(who.hash())
-	if h % 100 >= int(rule.get("road_share", 60)):
+	if absi(who.hash()) % 100 >= int(rule.get("road_share", 60)):
 		return ""
-	var rows := of(session, sid, int(rule.get("road_days", 10)))
-	return line(session, "road", rows[0], h / 100) if not rows.is_empty() else ""
+	for row: Dictionary in of(session, sid, int(rule.get("road_days", 10))):
+		var n := int(told.get(int(row["event"]), 0))
+		if n < ((doc(session).get("road", {}) as Dictionary).get(String(row["what"]), []) as Array).size():
+			told[int(row["event"])] = n + 1
+			return line(session, "road", row, n)
+	return ""
 
 
 static func _kind(e: Dictionary) -> String:
