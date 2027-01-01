@@ -936,7 +936,13 @@
   "clever_hinge": "a hinge with a second opinion",
   "curled_hook": "a hook with a curl in it",
   "small_tongs": "the small tongs",
-  "speckled_shell": "a piece of speckled shell"
+  "speckled_shell": "a piece of speckled shell",
+  "day_after_tomorrow": "a stone chip with a day on it",
+  "gardeners_seed": "a seed out of her hair",
+  "kings_sleep_sand": "sand out of a king's eye",
+  "last_days_wine": "a bottle that was being saved",
+  "root_bracelet": "a bracelet of root",
+  "spare_sleep": "a leaf from the eleventh step"
  },
  "templates": {
   "shrine": {

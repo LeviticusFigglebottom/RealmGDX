@@ -2781,7 +2781,13 @@
   "clever_hinge": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Made by one and corrected by another. It has never yet creaked.", "stack": 20, "unique": true},
   "curled_hook": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "The first thing off the old fire. It is no use for anything, and hangs very well.", "stack": 20, "unique": true},
   "small_tongs": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "They were behind the quenching tub, where they always are.", "stack": 20, "unique": true},
-  "speckled_shell": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "As thick as a plate. Somebody knocked on it from the inside.", "stack": 20, "unique": true}
+  "speckled_shell": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "As thick as a plate. Somebody knocked on it from the inside.", "stack": 20, "unique": true},
+  "day_after_tomorrow": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "It is the day after tomorrow, in a very small hand.", "stack": 20, "unique": true},
+  "gardeners_seed": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "She did not say what of. She said where: \"Anywhere. It'll tell you.\"", "stack": 20, "unique": true},
+  "kings_sleep_sand": {"tags": ["luxury"], "value": 19.0, "uses": ["trophy"], "doc": "A hundred years awake and some hundreds asleep. It is as coarse as gravel.", "stack": 20, "unique": true},
+  "last_days_wine": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "They had it out for the last day, and there was so much else to drink.", "stack": 20, "unique": true},
+  "root_bracelet": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It has gone round your wrist by itself, over and under, and holds on a little.", "stack": 20, "unique": true},
+  "spare_sleep": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It turned over when he breathed out. Whoever lays it on his eyes is gone until morning.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
