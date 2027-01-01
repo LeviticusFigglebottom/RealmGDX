@@ -7247,6 +7247,37 @@
         ]
       }
     },
+    "boss_blight_source": {
+      "archetype": "arch_undead",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_blight_source.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "a chalk cross on every door of a street",
+        "one footprint, and beside it a furrow"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "dcloth",
+        "bone",
+        "leather"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_cult_hierophant": {
       "archetype": "arch_undead",
       "tone": {

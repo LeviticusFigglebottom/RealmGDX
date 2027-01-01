@@ -1201,6 +1201,15 @@
     "Stone men in the old hall, and nobody ever carved them. Leave it be."
    ]
   },
+  "boss_blight_source": {
+   "name": "Source of the Blight",
+   "plural": "Sources of the Blight",
+   "collective": "hall",
+   "blurb": "He told them to stay in their houses, and went from door to door himself.",
+   "rumours": [
+    "The doctor still goes his round down there. Do not let him in."
+   ]
+  },
   "boss_cult_hierophant": {
    "name": "Cult Hierophant",
    "plural": "Cult Hierophants",

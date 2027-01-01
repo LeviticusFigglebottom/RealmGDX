@@ -47,7 +47,7 @@ static func gone(bosses: Array, species: Dictionary) -> Array[String]:
 
 ## What halls ask for and nobody has drawn yet, and the lords without a body of their own: both lists are the whole truth, no more, no less.
 const NOT_DRAWN := ["smuggler_queen: sinks", "smuggler_queen: taken_out"]
-const COMMON_POSE := ["blight_source", "day_keeper", "gaoler", "sapper_captain", "singing_drake", "smuggler_queen", "vault_warden"]
+const COMMON_POSE := ["day_keeper", "gaoler", "sapper_captain", "singing_drake", "smuggler_queen", "vault_warden"]
 const HALLS := {"": "lord_event", "roost": "lord_roost", "sluice": "lord_sluice", "ship": "lord_ship"}      # `play` -> who plays it
 
 ## Every clip a hall's script shows its lord in (the second word of each `_show`).
