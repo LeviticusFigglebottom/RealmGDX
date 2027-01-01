@@ -206,3 +206,6 @@ ORDER OF WORK until Z has named the head, for all of you:
 3. Then weapons-lens11-p8 (its trace and the same walk on the older code are wanted soon).
 4. Everything else waits: sk-ways, nature, slopes, worldgen-u2 to u5, u-after, au-b12, mq-large, t-chance, motion-cloak11. Nobody need ask why theirs is slow; this is why.
 Answer part by part, as you do: a red row is worth more at once than a whole list later. No limit is raised and nothing is left out to go faster.
+
+### The lens: two lists decide, lens10 is void
+To the order of work, point 3: of the lens it is these two that decide, take them there: 0101_014332_weapons-home-p8 and 0101_014337_weapons-older-lens-p8. lens10 (0101_014208) is void, drop what is left of it; lens11 after the two.
