@@ -14,14 +14,13 @@ const RULE_W := 420.0
 
 var _light: ColorRect
 var _rule: ColorRect
+var _asked := false
 var _t := 0.0
-
-
-func _init() -> void:
-	ResourceLoader.load_threaded_request(LAUNCHER, "PackedScene", true)      # at once: the engine needs two seconds for its own first picture
+var _stands := 0               # the launcher is in: pictures of it this page has lain over
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	layer = 1
 	var ground := ColorRect.new()
 	ground.color = GROUND
@@ -64,9 +63,26 @@ static func _words() -> Dictionary:
 	return all if all is Dictionary else {}
 
 
+## The window closed while the game is read: the program ends there and then. The engine's own way out tears the scripts down under the
+## worker that reads them, and falls (0xC0000005); nothing is open yet that could be lost: no journey, no settings, no save.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _stands == 0:
+		OS.kill(OS.get_process_id())
+
+
 func _process(dt: float) -> void:
+	if _stands > 0:
+		_stands += 1
+		if _stands > 3:
+			queue_free()
+		return
 	_t += minf(dt, 0.05)
 	_light.position.x = (RULE_W + 90.0) * fposmod(_t * 0.45, 1.0) - 90.0
+	if not _asked:
+		_asked = Engine.get_process_frames() > 2         # the page is seen before the reading begins
+		if _asked and ResourceLoader.load_threaded_request(LAUNCHER, "PackedScene", true) != OK:
+			_go(load(LAUNCHER) as PackedScene)
+		return
 	match ResourceLoader.load_threaded_get_status(LAUNCHER):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_go(ResourceLoader.load_threaded_get(LAUNCHER) as PackedScene)
@@ -76,7 +92,8 @@ func _process(dt: float) -> void:
 
 ## The launcher takes this page's place as the tree's scene; the page lies over it until the menu has been drawn once.
 func _go(pack: PackedScene) -> void:
-	set_process(false)
+	_stands = 1
+	get_tree().auto_accept_quit = true
 	if pack == null:
 		push_error("the launcher could not be read: %s" % LAUNCHER)
 		get_tree().quit(1)
@@ -85,6 +102,3 @@ func _go(pack: PackedScene) -> void:
 	var launcher := pack.instantiate()
 	tree.root.add_child(launcher)
 	tree.current_scene = launcher
-	await tree.process_frame
-	await tree.process_frame
-	queue_free()
