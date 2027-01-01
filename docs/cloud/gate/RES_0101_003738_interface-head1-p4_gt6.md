@@ -7,6 +7,8 @@ taken by GT6: suites test_book_head, test_hurt_and_fight, test_text_fit_in_world
 **test_book_head on f1b8d51e: 14 of 21; no press of the mouse lands at all** (BH1 "covered by nothing the pointer finds" for every page, at both sizes), nor E and Q. That is the test's stage: the lane's next commit 192c48a7 adds `Host.for_mouse = true` to it. **So test_book_head runs again on 192c48a7, and what had not begun (test_text_fit_in_world, test_map_truth) runs there too**, not on f1b8d51e.
 Green already on f1b8d51e: one row of seven words without loss at 1.00 and 1.75 (BH3), every old key opens its page (BH2), the notes' count (BH5).
 
+**01:48 UTC: test_book_head on 192c48a7: 21 of 21.** Every page and book in two presses of the mouse, at both text sizes; E and Q go round; "All tasks" leads to the list.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_book_head | f1b8d51e | **FAIL** rc=7 | 141 | 4.7 | 0 |
