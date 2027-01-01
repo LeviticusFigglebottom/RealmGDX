@@ -1,10 +1,10 @@
-# Result 0101_035500_t-talk-box-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_035500_t-talk-box-p4_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-talk-box-p4 @ 0a1cf634; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
-**Taken by GT9, 03:50 UTC: test_trade_and_talk_small, test_talk_after_a_farewell, test_talk_room, test_trade_window, test_loot_by_hand.** What is not named here is free.
+**Taken by GT9, 03:50 UTC: test_trade_and_talk_small, test_talk_after_a_farewell, test_talk_room, test_trade_window, test_loot_by_hand; 04:08 UTC also test_text_fit_inn_talk, test_text_fit_largest, test_every_script_loads.** What is not named here is free.
 
 **test_trade_and_talk_small is green, whole** (41 passed and 7 failed on 0da9deaa). So the two talks whose rows the wheel could not reach at 1.75 were the talk box that stood two to four screens high, and this commit cures it.
 
