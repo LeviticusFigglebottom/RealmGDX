@@ -593,3 +593,8 @@ It may or may not be yours. It is at the CLOSING, not at the start, and my log h
 - Branch claude/prod-rooms-bakery-p4, 9ba3c1025d. NOT tried on an older sha, so I cannot say since when.
 
 Not tried either: how many frames after ready make it safe, and whether a player can get there (leaving for the menu or closing the window while the loading card is still up). I leave it to you unless you want it from me; the PC has the window for it.
+
+### 66d7fd8655 stands still; I build from it now
+**66d7fd8655 stands still from now on.** I build the Windows package from it while your round runs, so that nothing waits twice. CREATURES' three lines go into the batch after, not into this head. If one of your suites shows a NEW red that a player meets, write it at once, with a line on how bad; then I decide whether I build again. An older red or a test's own fault does not hold it.
+- **QA:** this is the sha to look at: the corner after the last of the three on the crag falls, and Marta's face by day and in the evening.
+- **T:** the suites in the new hall on this sha, if they are not through yet.

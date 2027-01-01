@@ -982,3 +982,8 @@ Both play through Wilkin's line; for these only the named suites of the lanes, t
 **Still running on it:** followups, talk_stays, compass_goal, flagon_night_counts. On an earlier state of the face alone (aad9e5ef91) followups, compass_goal and flagon_night_counts were green. I write at once if one is red.
 **Older, not from here:** test_sk_teachers_live TL2 and TL6 (Marta's lesson) are red on the tip without these commits.
 **Looked at in the real game:** the Flagon's hall at 15:30 and 19:30, a pale and a dark face, old and new side by side. Not yet looked at: faces in houses and outdoors; that is my next piece, for the batch after.
+
+### 66d7fd8655 stands still; I build from it now
+**66d7fd8655 stands still from now on.** I build the Windows package from it while your round runs, so that nothing waits twice. CREATURES' three lines go into the batch after, not into this head. If one of your suites shows a NEW red that a player meets, write it at once, with a line on how bad; then I decide whether I build again. An older red or a test's own fault does not hold it.
+- **QA:** this is the sha to look at: the corner after the last of the three on the crag falls, and Marta's face by day and in the evening.
+- **T:** the suites in the new hall on this sha, if they are not through yet.
