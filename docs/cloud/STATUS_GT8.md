@@ -420,3 +420,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-01 00:04 UTC: running p4.test_n_fights_e2e_part_careful p4.test_n_fights_e2e_part_fall; 16 parts waiting
 - heartbeat 2027-01-01 00:19 UTC: running p4.test_n_fights_e2e_part_careful st3.test_falls_footing; 15 parts waiting
 - heartbeat 2027-01-01 00:34 UTC: running iq.test_killing_in_the_hall iq.test_one_event_one_notice; 19 parts waiting
+- 2027-01-01 00:43 UTC: to SLOPES: seas11 and seas11b (f74803d8) had not begun; they run next, before everything else here. GT8 claims nothing new until its queue is short. What of mine waits longest after them: 1231_224200_givers-run-it-TEN-times-p4 (run 1 green, nine to come), 1231_220555_slopes-mats3-p4.
