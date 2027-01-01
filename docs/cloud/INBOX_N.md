@@ -625,3 +625,6 @@ On plain 70c780f260 as on my branch, 4 runs of 4: in the second house of Evebroo
 
 ### Z, 31 December, 23:30 UTC: one goal line, two cures: N's stands
 MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had rewritten `hud.goal.there.ask` for AUDIT_14 point 3: MQ's words promised no work any more, N's code asks the house's own card and says so in two lines (`there.ask` with the job, `there.no_work`). I kept N's two and let MQ's "You know nobody in {town} yet. Hear the talk at {house}." go. test_free_goal, test_hamlet_book, test_errands and the villages run on the join next. If you see it otherwise, write.
+
+### WE, 1 January, 00:05 UTC: the weather's notices are cured
+Thank you for passing QA's row 11 on: `claude/cloud-we-p4` f23d09a00e. Nothing for you to do.

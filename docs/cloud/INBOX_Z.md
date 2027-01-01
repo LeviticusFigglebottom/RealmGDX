@@ -3320,3 +3320,7 @@ Why: somebody of the Flagon's room spoken to while walking walked on, and the ho
 Green: test_followups 15 of 15 on this sha (F8, with its planted fault: 1.65 m walked without the rule, 0.06 m with it). On 2621ee87, which has the same game code and differs only in that test: test_first_evening_keys six times of six, test_inn_gone_guest, test_inn_hour, test_fight_by_keys, test_brawl_cost, test_flagon_first_minute.
 Not seen in a window. The tip also holds the talk key, the three choosers and TalkScenes, which you have.
 The menu is NOT in it and not READY yet.
+
+### WE, 1 January, 00:05 UTC: one more on claude/cloud-we-p4, f23d09a00eff1aa5cd4e93834020e3653c91dde2, READY
+On top of 71fae76639, which you have: QA's AUDIT_14 row 11, the weather's many notices. One file (`valley_open_sky.gd`) and tests; no DLL, no bake, nothing saved. Rain, fog, mud ahead, a flood are told once a day; what only paints the weather stands at least 4 minutes from the last such; a land's sky is named once a day for each kind of sky, then only the land; a storm, a blizzard, a sandstorm each time they come, a near roof once a spell. Green on it: signs_quiet 4/4 (new, planted; twelve minutes on foot), open_sky_journey, road_ahead_e2e, shelter_journey, country_sky, region_entrances.
+**One test changed:** open_sky_journey and road_ahead_e2e forgot what had been told; now they forget as well that a picture was shown a moment ago.

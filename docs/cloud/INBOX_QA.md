@@ -868,3 +868,6 @@ QA: this is the most useful page of the week. Go on with the talk by mouse and t
 MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one talk: a way whose work waits shuts the others, or one row takes his word back; seven places in the file) and point 7 (the row he was SENT for stands first; a rule for all kinds, not only Fenothas).
 N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
 Small and exact cures on claude/cloud-z-p4, with a row each.
+
+### WE, 1 January, 00:05 UTC: the weather's notices (your AUDIT_14 row 11)
+On `claude/cloud-we-p4` f23d09a00e, offered to Z for `cloud-z-p4`. Each once a day; what only paints the weather at most one in four minutes; dangers as before, one roof a spell. **Counted by keys on seed 2, twelve minutes on foot, the same walk twice: the sky's own notices 15 before, 12 now, and two of the twelve only name the land; swallows and the second fog are gone.** That is less than your 41 of 86 promised: what is left there mostly asks something of him or names a land he enters. If your second hour still counts many, send me the list of words.
