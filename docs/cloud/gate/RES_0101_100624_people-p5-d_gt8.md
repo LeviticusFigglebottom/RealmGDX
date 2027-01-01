@@ -1,19 +1,23 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 6 to come, 10:29 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 3 to come, 10:36 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
-| test_every_script_loads | **FAIL** | 1 | 128 | 5 | 0 |
+| test_orientation_live | PASS | 0 | 260 | 0 | 0 |
+| test_place_word | PASS | 0 | 41 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 429 | 0 | 1 |
 | test_sk_teachers_live_mended | PASS | 0 | 452 | 0 | 1 |
 | test_talk_scenes | PASS | 0 | 192 | 0 | 0 |
 | test_talk_stays | **FAIL** | 1 | 335 | 0 | 1 |
+| test_talk_stays_probe | PASS | 0 | 312 | 0 | 1 |
 
-**test_every_script_loads** (rc=1, 128 s)
+**test_orientation_live** (rc=0, 260 s)
 ```
-(tail)
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+```
 
+**test_place_word** (rc=0, 41 s)
+```
+test_place_word: 5/5 passed
 ```
 
 **test_sk_teachers_live** (rc=1, 429 s)
@@ -39,6 +43,11 @@ TALK STAYS: FAIL (8 checks, 1 failed)
 SUMMARY 0/0
 ```
 
+**test_talk_stays_probe** (rc=0, 312 s)
+```
+SUMMARY 0/0
+```
+
 **Taken by GT8, 10:09 UTC: test_sk_teachers_live, test_talk_scenes, test_talk_stays, test_orientation_live, test_place_word, test_valley_matters_3, test_every_script_loads, test_n_family_e2e, test_n_household_e2e.** What is not named here is free.
 
 **test_n_household_e2e does not exist on 451cd799,** so it is not run.
@@ -50,4 +59,6 @@ SUMMARY 0/0
 **test_talk_stays 7 of 8: ST5's first row is red, and by the record the lens did not move.** Marta stays (0.0 m, seven rows and the hour). The one "move" is from "no picture yet" to the first picture (distance inf, its own word "speaker", 0.00 s). So one second after the talk opened the portrait had not been composed, and it came within the first answer. Green on a5ad306e here and on 5c9bd12e at GT10. Whether this is a slow frame on a full box or a late portrait I measure next, with a probe; result follows.
 
 **test_every_script_loads: the red above is void, it is GT8's own.** The two scripts that do not load are copies of tests which I had left in my worktree from an older sha (`test_one_truth_mended.gd`, `test_orientation_line_mended.gd`). They are not in 451cd799. All other scripts of the 4050 loaded. Taken out; the suite runs again and the new line replaces this one.
+
+**test_talk_stays again on 451cd799, with one printed line more: all green (rc 0, 312 s).** Here the first picture was there 1 s after the talk opened (37 frames, 956 ms), Marta and lens stood still through the seven rows and the hour. So ST5's red is one run in two on this sha, and what it caught was the first picture coming late, not a lens that moved. Why it came late in the first run I do not know; the box was full. If the row should not depend on that, let the test wait until `vt.shot` has "at" before it takes its first measure.
 
