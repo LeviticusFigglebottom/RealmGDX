@@ -14,6 +14,8 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_old_ground, test_p
 **test_plants_in_place on 55fffe28: PI5 red, two stones.** In Belorgard two `rim_stones` lie in the water of the falls' pool, the worst 14 cm deep at (-79.1, -1.7, -159.5); 7.5 cm are allowed for what has no leave to wade (`carpet.wade`). Of 603987 small plants four are in water in all, 254 lie on it. Every other row green: nothing in a body, no tree in water, no plant off its ground, the planted rows told. A stone at a pool's rim may well lie in it; then `rim_stones` wants the leave, or they lie a hand higher.
 Read, not tried: ground_carpet.gd:950 sets these stones 12 cm into the turf (`y - 0.12 * size` beside rock) after it has looked at the water, so one that stands at the water's edge ends up just so deep in it.
 
+**test_noise_seams: green in what it reads (NS1); NS2, the picture, was not drawn here (no window), so it says nothing of how it looks.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | a1c80051 | **FAIL** rc=1 | 205 | 4.7 | 0 |
