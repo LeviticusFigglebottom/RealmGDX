@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:22 UTC, by GT5; 100 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:23 UTC, by GT5; 101 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -104,8 +104,9 @@
 | test_town_election | PASS | 58 | 3.6 | 0 | 0 |
 | test_town_election_session | PASS | 61 | 3.6 | 0 | 0 |
 | test_town_feast | **red** (exit 1) | 276 | 5.2 | 0 | 0 |
+| test_town_kinds2 | PASS | 61 | 3.6 | 0 | 0 |
 
-Still to come: test_small_crown_again, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
