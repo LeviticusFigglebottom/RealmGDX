@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 03:59 UTC (running: 0101_024000_mq-p4b3-p4_gt10 test_hamlet_play; 15 suites waiting)
+Heartbeat: 2027-01-01 04:13 UTC (running: 0101_023832_perf-audit-base_gt10 test_grand_full_game_e2e, 0101_034229_creatures-p4_gt10 test_crowd_leaves; 20 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
