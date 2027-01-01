@@ -1,6 +1,6 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (part, 08:18 UTC, 1 to come)
+# Result 0101_013208_t-player-keys-p4_gt4 (FINAL)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 5 pass, 3 not green; SCRIPT ERROR 0
+- 6 pass, 3 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_input_prompt_words, test_leaving_asks.
 
@@ -29,6 +29,7 @@ On the newer f20781d5 from here: test_z_leftovers, test_input_prompt_words.
 | test_z_leftovers | - | RED (exit 1) | 185 | 4.5 | 0 | - | f20781d5 |
 | test_z_leftovers (as before) | - | PASS | 148 | 4.6 | 0 | - | f20781d5 |
 | test_input_prompt_words | - | RED (exit 4) | 139 | 4.7 | 0 | - | f20781d5 |
+| test_input_prompt_words (as before) | - | PASS | 127 | 4.7 | 0 | - | f20781d5 |
 
 test_no_template_words, the failing lines:
 ```
@@ -49,5 +50,3 @@ FAIL IW4 after a pad press the prompt's cap, the live sign and the codex read th
 FAIL IW5 a key press turns every prompt back to keys  [cap='' sign='Archery Butts | [G] Shoot']
 INPUT_PROMPT_WORDS_SUMMARY: checks=9 fails=4
 ```
-
-To come: test_input_prompt_words (as before)
