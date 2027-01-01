@@ -111,6 +111,9 @@ static func word_given(lv: Node, slot: int) -> void:
 static func given(lv: Node, slot: int, resting := false) -> Dictionary:
 	if planted_wordless or ValleyStories.due_quest(lv, slot) != "":
 		return {}
+	var waits := ValleyOwnLife.waits(lv)           # a life taken over: whoever came to his bed or his door speaks first
+	if not waits.is_empty():
+		return {"line": UiPanelModel.shared_strings().tr_key("hud.goal.own_life", {"who": String(waits["who"])}), "key": "given:own_life", "pos": waits["at"]}
 	var life := ValleyLife.of(lv)
 	var tl: Object = life.provider("townlife") if life != null else null
 	if tl != null and (resting or not by_hand(lv, slot)):

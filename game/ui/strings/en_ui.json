@@ -10229,6 +10229,7 @@
     "error.spell.needs_table": "Spells are written at a writing table. Look for one beside a healer's bench.",
     "error.spell.unknown_form": "You have not learned that shape yet.",
     "error.spell.unknown_school": "You have not learned that school yet.",
+    "hud.goal.own_life": "{who} wants a word with you.",
     "hud.goal.shop": "Look in at {shop}, which is yours: the prices, the hands and the till.",
     "hud.goal.war_march": "The host marches on {foe} at {when}. Go with it? Say so at the muster rail.",
     "hud.goal.war_pledged": "You march on {foe} at {when}. Be up and about the town.",

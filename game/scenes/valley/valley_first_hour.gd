@@ -672,7 +672,7 @@ func goal() -> String:
 	if g == "":
 		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
 	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
-	if String(word.get("key", "")) == "given:duty":
+	if String(word.get("key", "")) in ["given:duty", "given:own_life"]:
 		g = String(word["line"])
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))

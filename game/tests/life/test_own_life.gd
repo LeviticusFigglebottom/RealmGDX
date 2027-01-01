@@ -116,6 +116,9 @@ func _run() -> void:
 	c.gate("OL2c", not o.ask_road_choice() and not ValleyOrientation.is_asking(c.v), "no page is laid before him (a window asks it by itself once he stands there)", str(o.way_offer()))
 	var waits := ValleyOwnLife.waits(c.v)
 	c.gate("OL2w", String(waits.get("who", "")) == String(r["caller"]) and to.distance_to(waits.get("at", Vector3.INF)) < 0.1, "whoever asks is told who waits for him, and where", str(waits))
+	await c.seconds(0.8)
+	var mark := QuestGoal.goal(c.v, c.v.local_slot)
+	c.gate("OL2g", c.v.hud.goal_text() == "%s wants a word with you." % r["caller"] and String(mark.get("key", "")) == "given:own_life" and to.distance_to(mark.get("pos", Vector3.INF)) < 1.5, "his aim says who waits for him, and the mark stands on them", "%s | %s" % [c.v.hud.goal_text(), str(mark)])
 	c.gate("OL2b", not ValleyTalk.of(c.v).is_open(), "he has a moment to look round before anybody speaks")
 	await _to_them(to)
 	for _i in 400:
@@ -140,7 +143,7 @@ func _run() -> void:
 		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
 	else:
 		c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
-	c.gate("OL3w", ValleyOwnLife.waits(c.v).is_empty(), "heard, they wait no more", str(ValleyOwnLife.waits(c.v)))
+	c.gate("OL3w", ValleyOwnLife.waits(c.v).is_empty() and not String(QuestGoal.goal(c.v, c.v.local_slot).get("key", "")).begins_with("given:own_life"), "heard, they wait no more, nor does the mark", str(ValleyOwnLife.waits(c.v)))
 	_three_ways()
 	var before := rec().duplicate(true)
 	if not ValleyTalk.of(c.v).is_open() or not is_instance_valid(ol().figure):
