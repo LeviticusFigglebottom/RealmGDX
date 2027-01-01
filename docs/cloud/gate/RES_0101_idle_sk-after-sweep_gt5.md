@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:02 UTC, by GT5; 49 of 62)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:04 UTC, by GT5; 49 of 61)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -54,7 +54,7 @@
 | test_town_crisis_matters | **red** (exit 1) | 488 | 5.6 | 0 | 1 |
 | test_stalls_open_seeds_1_2 | **no end** (cut at 2700 s) | 2700 | 5.3 | 0 | 0 |
 
-Still to come: test_town_crisis_matters_again, test_stalls_open_seeds_3_4, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
+Still to come: test_town_crisis_matters_again, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_tree_stock, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
@@ -175,3 +175,4 @@ region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_squ
 - test_stalls_open: cut at 1800 s, no verdict; it lives ten mornings of two and a half hours each, one after the other, and says nothing until the end. It runs again in parts (seeds=1,2 and 3,4).
 - test_save_memory, second run: **M2 is steady:** 12.7 MB after 12.9, where 8 are allowed; on fe6863b6 (30 December, GT9) the row was still green. What I wrote above about one leap at the rest does not hold: this time it is +1.8, rest +5.7, interval +9.3, travel +12.2, then level at 12.7. So between the third and the fifth autosave some 10 MB stay in memory, and after that no more: something is filled once (a store, a memo), it does not grow with every save. For whoever has the saves (Z): is the bar of 8 to be raised, or is there something to let go?
 - test_town_crisis_matters, 6 of 8, green on older trees (4d04747b and before): CM6 and, after it, CM7. The one who is to tell how the matter came out keeps Garkin's Alehouse, and there the suite gets no card with the matter's row: at 18.3 h the prompt says "Drink at Garkin's Alehouse", and what stands on the screen is an evening card with the rows sit, counter, sleep, chest, leave. The same happened four times at The Lamp and Pillow on the first day (18.2 h), where it came right later. **To look at, W or N: can a player who comes to a tavern in the evening still get at a town's matter that waits with its keeper?** If the card is only left open by the test from before, it is the test's; I cannot tell that from the log. A second run follows.
+- the suite never gets through its first morning
