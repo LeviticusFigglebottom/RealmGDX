@@ -24,7 +24,10 @@ Besides green: orientation_never_sticks, wagon_and_boy.
 - first page: what he can do about the stone without having heard anything (`hamlet:do:hamlet_1:shut`), "I have some questions", goodbye;
 - under the questions, FIRST in the list: `hamlet:ask:hamlet_1`, the one his goal sends him for.
 So the matter can be played to its end on the head and on 2b, by one press more; the suite is red because its library reads the first page alone. What is left of it for a player: his goal says "ask Winett what lies in the cut", and the page that opens offers him to settle the matter instead and hides the asking.
-**With MQ's join in 2b that is cured:** on my trial of both every row of the play so far is green (HP1 to HP6, with HP3 and the evening and day after), the question is on the first page, and every script loads (4b08fcdd, local). **For Z: `claude/cloud-mq-join` 94fe94f03c goes into 2b with one clash, `said_first.rank` in data/dialogue/talk_menu.json, and there 2b's side has everything already: take it whole.** Whether it goes in is yours and the lead's to say; it is 63 files.
+**With MQ's join in 2b that is cured:** on my trial of both test_hamlet_play is green whole, to the day after (1298 s), the question is on the first page, and every script loads (4b08fcdd, local). **For Z: `claude/cloud-mq-join` 94fe94f03c goes into 2b with one clash, `said_first.rank` in data/dialogue/talk_menu.json, and there 2b's side has everything already: take it whole.** Whether it goes in is yours and the lead's to say; it is 63 files.
+
+
+Besides green on c8fdc7b2: sk_river, free_goal, hurt_and_fight, room_upstairs, hungry_night.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
