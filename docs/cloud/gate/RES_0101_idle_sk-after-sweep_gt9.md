@@ -6,6 +6,9 @@
 
 **GT3: please leave these out; you go on from the front, I come from the back.** Idle work on the batch-after tip 070e4a28, behind every request. Whatever you have begun of them already, say so and I drop it.
 
+**Reds, one by one:**
+- **test_world_codex_integrated C1.2: old, the test's.** It counts exactly 37 biomes, "the lists with the country off" by its own comment; the game has 40 now that the country is on (its three lie in a file of their own). Red on 86ae5988 already. It can ask for 40, or for the 37 and the country's three.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_zero_raw_rng_determinism | 070e4a28 | pass | 52 | 3.8 | 0 |
