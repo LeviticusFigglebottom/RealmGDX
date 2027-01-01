@@ -729,9 +729,9 @@ static func _cart_of(s: ValleySession, q: Dictionary) -> int:
 	return other
 
 
-## The name of the one an end is about ("" none): the end's own `whom`, else whom it was done to, else the kind's `whom`.
+## The name of the one an end is about ("" none): the end's own `whom`, else whom it was done to (a wish: its deed's `to`), else the kind's `whom`.
 static func _whom(run: Dictionary, e: Dictionary) -> String:
-	var role := String(e.get("whom", e.get("target", PleaBook.run_def(run).get("whom", ""))))
+	var role := String(e.get("whom", e.get("target", (e.get("deed", {}) as Dictionary).get("to", PleaBook.run_def(run).get("whom", "")))))
 	return String((run["people"].get(role, {}) as Dictionary).get("name", ""))
 
 

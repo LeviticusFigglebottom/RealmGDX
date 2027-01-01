@@ -387,7 +387,7 @@ static func _mark(line: String, ending: String, at: Dictionary, m: Dictionary, a
 ## think of him for it. The people's own event, mood and opinions are settle's.
 static func finish(lv: Node, vp: ValleyPleas, s: ValleySession, run: Dictionary, e: Dictionary) -> void:
 	var deed: Dictionary = e["deed"]
-	var rec := vp._town_sees(lv, s, run, String(deed["kind"]), {"victim_key": String(run["people"][String(deed["to"])]["key"])})
+	var rec := vp._town_sees(lv, s, run, String(deed["kind"]), {"victim_key": String(run["people"][String(deed["to"])]["key"])}, ValleyPleas._whom(run, e))
 	var a := String(run["people"]["a"]["id"]).to_int()
 	run["settled"] = PeopleAmbitions.settle(s.deeds.store, a, String(run["wish"]), bool(e["won"]), int(rec.get("event", 0)))
 	for role: String in (e.get("regard", {}) as Dictionary):
