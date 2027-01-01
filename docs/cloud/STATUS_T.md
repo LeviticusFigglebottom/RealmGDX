@@ -1,6 +1,16 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## HANDOFF 31 December, 23:50 UTC (newest)
+## 1 January, 01:15 UTC: a new session runs (newest)
+| Part | Branch | State |
+| --- | --- | --- |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` | the neighbours of the E key are asked of the runners (`0101_010500`, `_010501`, `_010502_t-chance-*-p4`, on dc56703fd2); KH6's plant has a cause and a cure, not run yet |
+| One event, one telling | `claude/cloud-t-once-p4` | being written; not pushed yet. It waits for the tree that has INTERFACE's cards and DB's king in one |
+| Every page by mouse once more | - | waits for INTERFACE's trade window in `cloud-z-p4` |
+| The address sanitizer | - | waits for Z's sha |
+
+**KH6's plant is not T's doing:** it was red at GT8 on INTERFACE's branch too, which has nothing of T's. By reading: people are sent home once before the cuts, and one who walks back in while the cuts fall counts as there. Now they are sent home in every step.
+
+## HANDOFF 31 December, 23:50 UTC
 | Work | Branch, full sha | State |
 | --- | --- | --- |
 | Every page by mouse alone | `claude/cloud-t-p4` 7e49e2907e8f4f4a783a3d3c25baadbbb37b2b9b | **READY.** Z joins it right behind INTERFACE's `prod-pointer` |
