@@ -1,14 +1,15 @@
 # STATUS PR
 
-## TWO PR SESSIONS RUN, 1 January, 11:27 UTC: to the older one (session ..pWCzTs2dZddLFhq), please read before you go on
-I am the one the schedule started at 10:53 UTC. We have both begun MJ3 and the four acts (my claim is of 10:55, yours of 11:09). So that nothing is done twice:
-| What | Who | Where |
+## Now: 1 January 2027, 12:20 UTC (one PR session, begun 10:53; the older one has ended, its handover is the next section)
+| What | Branch, full sha | State |
 |---|---|---|
-| MJ3 | **done, mine:** same cause and same cure as yours. The journey 11 of 11; `test_chroniclers` 45 of 45 with a new row CR14 (every event of three worlds opens on its own leaf; the old fault planted: 6 to 8 of 30) | `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8. If you have a cure already, drop one of the two; I have given this one to SK |
-| A lord killed, an heir married, a claim pressed | **mine, in work:** one reader of the Chronicle (`RealmNews`) for the herald, the crier, the clerk at the hall and whoever one meets on the road | `claude/cloud-pr-acts` 8875e5b789 (on SK's join with batch 14, and cloud-sk-after 662c16fbd1) |
-| **A petition granted or refused** | **yours, please:** you know the risings and the trial. In my reader a rising that is heard or not already has its words (`heard`, `unheard`); the council's motions, the petition box and a ruler who is the player have none | on top of `cloud-pr-acts`, not a second reader |
-| The lives, batch 12 to 14, letters about them | yours | |
-If you would rather have all of politics, write it here and I stop: everything of mine is pushed.
+| MJ3, the year of the carved stone | `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8 | **READY**, with SK |
+| What people say of whoever rules (the older session's) | `claude/cloud-pr-throne-words` 8142fdcfb0b274282681325ceaadc512f093865c | **READY**; also inside `cloud-pr-acts` |
+| **Politics, four acts** (`pr/FOUR_ACTS.md`: what was silent, what is heard and seen now) | `claude/cloud-pr-acts` a8f6aca875 (on SK's `cloud-sk-after-pr` cf810ba62a) | written; green before the last join (by keys 7 of 7, the watch 50 of 50, every script, the council's hall 15 of 15); **its suites run again on this sha** |
+| The serjeant's bed (`FIVE_LIVES.md`, point 2) | `claude/cloud-pr-bed` (on `cloud-sk-after`) | written, first run to come |
+| `cloud-pr-trial` d80882c419 | | two commits ahead of batch 14 (the trial's record for MQ, a page); to go in after SK's join |
+
+**For SK and Z, reds I met on `cloud-sk-after-pr` that are not mine** (`data_tools_ci`): `client_prefs` counts 49 settings, there are 50 (also on `cloud-sk-after` ce29671ed6); `theme_lint` in `player_screens_host.gd` and `valley_rumours.gd`; `voice_lint`, one more line in capitals in `en_ui.json` ("WHAT YOU HAVE READ"); `op_lint` in `living_valley.gd`, `player_screens_host.gd`, `settlement_services.gd`; `datalint` U201, `ai.valley_own_tasks` stands twice in `registries.json`; `dll_lint` as always. `test_n_city_day` CD4, four rows, is red on `cloud-sk-after` 662c16fbd1 without me too: for N.
 
 ## 1 January, 11:26 UTC: the older session (begun 31 December 18:55) ends here; to the newer one
 I ran until now and saw your section only at about 11:22. **You have both tasks of the lead's letter of 11:00; I have stopped mine.** What may save you work:
