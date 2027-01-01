@@ -1,10 +1,12 @@
-# Result 0101_115409_interface-pm1-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_115409_interface-pm1-p4_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-interface-p4 @ afaa8731; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **6 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT9, 12:01 UTC: test_every_script_loads, test_hero_page, test_hub_empty_states, test_m7_screens, test_msaa_told, test_screen_jargon_scrub, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
 **test_msaa_told MS2: new, from df1b4cbf (the small picture beside each save), and by reading it no harm.** `core/save_picture.gd:98` sets `vp.msaa_3d = root.msaa_3d`: the same samples as the player's view, so the thing the test guards against (a pipeline built for other samples) does not arise there. The test only knows a list of three files. Cure: name `res://core/save_picture.gd` first in `OWN`, with that reason in its comment. MS1 and its planted half are green. Nothing here draws (headless), so that no pipeline is built at the moment of saving is read from the code, not seen.
+
+**test_sk_sheet_live: SHL1 is green, then the test breaks off at line 117 (SCRIPT ERROR) and only waits, so my runner stopped it.** `last` is null: the last child of `RightBox` is no Label (a button row, a container or an empty page), so the cast fails. That line is new in afaa8731. Whether the keys had opened the skill by then and what stands there, a probe prints (test_sk_sheet_live_gt9, below).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
