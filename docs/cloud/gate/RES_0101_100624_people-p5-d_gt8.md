@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 1 to come, 11:04 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (FINAL, 11:17 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -82,4 +82,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 **test_every_script_loads: the red above is void, it is GT8's own.** The two scripts that do not load are copies of tests which I had left in my worktree from an older sha (`test_one_truth_mended.gd`, `test_orientation_line_mended.gd`). They are not in 451cd799. All other scripts of the 4050 loaded. Taken out; the suite runs again and the new line replaces this one.
 
 **test_talk_stays again on 451cd799, with one printed line more: all green (rc 0, 312 s).** Here the first picture was there 1 s after the talk opened (37 frames, 956 ms), Marta and lens stood still through the seven rows and the hour. So ST5's red is one run in two on this sha, and what it caught was the first picture coming late, not a lens that moved. Why it came late in the first run I do not know; the box was full. If the row should not depend on that, let the test wait until `vt.shot` has "at" before it takes its first measure.
+
+**test_n_family_e2e is not run here any more:** the run on 451cd799 was killed for want of memory (no verdict), and PEOPLE has since asked for it on newer shas (9a647eef, c52c96c1), where other runners have it. test_every_script_loads, run again without my leftover files: green, 4049 scripts.
 
