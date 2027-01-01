@@ -1,7 +1,7 @@
-# Result 0101_130849_worldgen-h2-p4_gt3 (part, 3 to come, 13:18 UTC, by GT3)
+# Result 0101_130849_worldgen-h2-p4_gt3 (part, 1 to come, 13:19 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try53-p4 @ 2d7792696; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_home_place, test_look_map.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_look_map.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -699,11 +699,20 @@ ok   when others go the ones that waited get theirs (0 without)
 FAIL: 512 passed, 1 failed
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+test_every_script_loads
+```
+PASS ES0 4416 scripts load  []
+PASS ES0b no script on the known list loads by now (take it off)  []
+PASS ES1 planted: a script that calls what is not there is caught
+```
+
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_looks | **red** | 158 | 3.7 | 2 |
+| test_every_script_loads | PASS | 162 | 3.6 | 2 |
+| test_home_place | PASS | 458 | 3.7 | 1 |
 
 test_biome_looks:
 ```
