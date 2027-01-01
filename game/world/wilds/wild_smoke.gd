@@ -63,7 +63,9 @@ static func _leaves() -> MultiMeshInstance3D:
 	mm.use_colors = true
 	mm.mesh = box
 	mm.instance_count = 90
-	var tints := [Color("#3f4a26"), Color("#55512a"), Color("#4a3a22"), Color("#2c3320")]
+	var look: Dictionary = ThemeData.table("structures/wild_dress.json").get("smoke", {})
+	var tints: Array = (look.get("leaves", ["gray"]) as Array).map(func(h: Variant) -> Color: return Color(String(h)))
+	var glows := Color(String(look.get("ember", "gray")))
 	for i in 90:
 		var a := i * 2.399963
 		var d := 0.52 * sqrt((i + 0.5) / 90.0)
@@ -72,7 +74,7 @@ static func _leaves() -> MultiMeshInstance3D:
 		var at := Vector3(cos(a) * d, 0.26 * (1.0 - pow(d / 0.56, 2.0)) * (0.55 + 0.45 * k) + 0.02, sin(a) * d)
 		var turned := Basis.from_euler(Vector3((k - 0.5) * 1.3, a * 1.7, (fposmod(i * 0.7549, 1.0) - 0.5) * 1.3))
 		mm.set_instance_transform(i, Transform3D(turned * Basis.from_scale(Vector3(0.1 + 0.07 * k, 0.025, 0.06 + 0.04 * k)), at))
-		mm.set_instance_color(i, Color("#e8702a") if ember else tints[i % 4])
+		mm.set_instance_color(i, glows if ember else tints[i % tints.size()])
 	var h := MultiMeshInstance3D.new()
 	h.name = "Leaves"
 	h.multimesh = mm

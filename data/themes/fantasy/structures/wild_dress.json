@@ -1,0 +1,35 @@
+{
+ "format": "realm-wild-dress/1",
+ "doc": "Colours of what the country's dead and outlaws leave on the ground: the grave of a dead man who walks (game/world/wilds/grave_dress.gd), the heap of wet leaves that smokes (wild_smoke.gd).",
+ "grave": {
+  "earth": [
+   "#5b4632",
+   "#6b5239",
+   "#4a3a2b",
+   "#7a6146",
+   "#58503f"
+  ],
+  "burnt": [
+   "#17130f",
+   "#211a14",
+   "#2b241c"
+  ],
+  "wood": "#5c4730",
+  "cord": "#6d5a3c",
+  "stone": [
+   "#a59f90",
+   "#97917f",
+   "#b1ab9b"
+  ],
+  "soot": "#0b0907"
+ },
+ "smoke": {
+  "leaves": [
+   "#3f4a26",
+   "#55512a",
+   "#4a3a22",
+   "#2c3320"
+  ],
+  "ember": "#e8702a"
+ }
+}
