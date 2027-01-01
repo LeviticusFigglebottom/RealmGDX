@@ -1,9 +1,18 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 8 to come, 09:41 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (part, 7 to come, 09:43 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_db_lord_why, test_howe_rumour, test_rumours_journey, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_boss_signs, test_db_lord_sees, test_db_lord_sheets, test_db_lord_told, test_howe_rumour, test_rumours_journey, test_site_ways_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
+
+**test_db_lord_why: red (exit 1).** Every failing line, whole:
+```
+[FAIL] LW1 grey_lady, from_the_sheet: the grit runs 0.0 m out, he was found at 2.1 m -- { &"came": true, &"rim": false, &"far": 0.0, &"stood": 2.11457705497742, &"fell": true, &"why": "Dame Cecily the Grey Lady is under one of the sheets, and they are coming closer. No guard will hold that. Get clear. Her wreath lies on hers. Strike that one before it stands up; or be two steps away when it does.", &"tell": "Dame Cecily the Grey Lady is under one of the sheets, and they are coming closer.", &"stroke": "from_the_sheet", &"broke": "Dame Cecily the Grey Lady is under one of the sheets, and they are coming closer. No guard will hold that. Get clear. Her wreath lies on hers. Strike that one before it stands up; or be two steps away when it does.", &"late": "" }
+[FAIL] LW1 smuggler_queen, : the grit runs 0.0 m out, he was found at 0.0 m -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "" }
+[FAIL] LW2 smuggler_queen:  -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "" }
+[FAIL] LP1 smuggler_queen, planted: no grit is seen
+SUMMARY: 16 PASS, 4 FAIL
+```
 
 **test_first_looks: red (exit 1).** Every failing line, whole:
 ```
@@ -17,12 +26,13 @@ FIRST LOOKS 1 FAILED
 SUMMARY: 1 PASS, 1 FAIL
 ```
 
-7 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_second_mouth_walked
+7 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_second_mouth_walked
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_barrow_end | PASS | 171 | 5.1 | 2 |
 | test_barrow_mouth | PASS | 259 | 4.8 | 2 |
+| test_db_lord_why | **red** | 123 | 4.1 | 1 |
 | test_every_script_loads | PASS | 125 | 3.5 | 2 |
 | test_first_looks | **red** | 39 | 3.5 | 2 |
 | test_mouth_walks | **red** | 618 | 3.7 | 1 |
@@ -30,6 +40,15 @@ SUMMARY: 1 PASS, 1 FAIL
 | test_second_mouth_walked | PASS | 321 | 5.9 | 1 |
 | test_site_found_way | PASS | 234 | 4.0 | 2 |
 | test_site_second_mouth | PASS | 259 | 3.9 | 1 |
+
+test_db_lord_why:
+```
+  [FAIL] LW1 grey_lady, from_the_sheet: the grit runs 0.0 m out, he was found at 2.1 m -- { &"came": true, &"rim": false, &"far": 0.0, &"stood": 2.11457705497742, &"fell": true, &"why": "Dame Cecily the Grey Lady is under one of the sheets, and they are coming closer. No guard will hold that. Get clear. Her wreath lies on hers. Strike that one before it stands up; or be two steps away when it does
+  [FAIL] LW1 smuggler_queen, : the grit runs 0.0 m out, he was found at 0.0 m -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "" }
+  [FAIL] LW2 smuggler_queen:  -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "" }
+  [FAIL] LP1 smuggler_queen, planted: no grit is seen
+SUMMARY: 16 PASS, 4 FAIL
+```
 
 test_first_looks:
 ```
