@@ -1,10 +1,11 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 1 to come, 15:36 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (FINAL, 15:39 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_at_ease | **FAIL** | 1 | 227 | 0 | 0 |
 | test_falls_footing | PASS | 0 | 869 | 0 | 1 |
+| test_falls_rim | PASS | 0 | 198 | 0 | 0 |
 | test_guild_stall_live | PASS | 0 | 213 | 0 | 0 |
 | test_law_tasks | PASS | 0 | 133 | 0 | 0 |
 | test_n_own_tasks | PASS | 0 | 122 | 0 | 0 |
@@ -22,6 +23,10 @@
 ```
 
 **test_falls_footing** (rc=0, 869 s)
+```
+```
+
+**test_falls_rim** (rc=0, 198 s)
 ```
 ```
 
