@@ -33,11 +33,8 @@ const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
-<<<<<<< HEAD
 static var planted_no_crown := false      # the same for crown_goal (test_war_small_matter --planted)
-=======
 static var planted_in_a_fight := false      # tests only: it is told in the middle of one
->>>>>>> origin/claude/cloud-z-p4
 static var _rules: Dictionary = {}
 static var _common: Dictionary = {}
 
