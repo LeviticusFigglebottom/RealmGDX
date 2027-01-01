@@ -38,10 +38,16 @@ func furnish_trade(trade: StringName, two: bool) -> void:
 			_wall(8, 8, 8, ci._baskets, &"basket", ci._near_door())
 			_wall(10, 10, 10, ci._crate, &"crate", ci._any())
 		&"bakery":          # theme-lint: ok (a trade id of town_life.json)
-			_station(24, 28, _loaves_counter, &"counter", _oven, &"oven")
-			_wall(16, 5, 27, _bread_rack, &"bread", ci._any())     # theme-lint: ok (a kind of look)
-			_wall(18, 7, 10, ci._trough, &"trough", ci._any())
-			_wall(12, 8, 9, ci._sacks, &"flour", ci._any())
+			if fine:                                     # who comes in sees bread: the rack behind the counter, across from the door; the oven is the house's one fire
+				_across(24, 6, 27, _bread_wall, &"bread")      # theme-lint: ok (a kind of look)
+				_station(24, 28, _loaves_counter, &"counter", _proving, &"")
+				_wall(18, 7, 10, ci._trough, &"trough", ci._near_hearth(false))
+				_wall(12, 8, 9, ci._sacks, &"flour", ci._near_hearth(false))
+			else:
+				_station(24, 28, _loaves_counter, &"counter", _oven, &"oven")
+				_wall(16, 5, 27, _bread_rack, &"bread", ci._any())     # theme-lint: ok (a kind of look)
+				_wall(18, 7, 10, ci._trough, &"trough", ci._any())
+				_wall(12, 8, 9, ci._sacks, &"flour", ci._any())
 			_wall(11, 11, 12, ci._barrel, &"barrel", ci._near_hearth(false))
 		&"temple":
 			_station(20, 28, _altar, &"altar", _shrine_back, &"shrine")
@@ -86,7 +92,7 @@ func furnish_trade(trade: StringName, two: bool) -> void:
 				ci._wall(&"u", &"up", 14, 12, 13, _hay, &"hay", ci._any())
 				ci._wall(&"u", &"up", 14, 12, 13, _hay, &"hay", ci._any())
 	_wall(14, 3, 25, ci._pegs, &"pegs", ci._near_door())
-	if trade != &"stable":
+	if trade != &"stable" and not (fine and trade == &"bakery"):          # theme-lint: ok (a trade id; flour and a rug do not go together)
 		ci._rug(&"g", &"main")
 	if not (fine and trade == &"bakery"):          # theme-lint: ok (its lamp stands on the counter)
 		ci._lights(two)
@@ -193,6 +199,65 @@ func _station_in(room: StringName, w: int, back_h: int, front: Callable, front_k
 		ci.notes.append("station %s in %s at %s (%d wide)" % [front_kind, room, str(o), w])
 		return true
 	return false
+
+
+## What tells the trade, set before the eyes of whoever comes in: against the wall, or the stair's boarded side, across from the front door.
+func _across(w0: int, dep: int, h: int, draw: Callable, kind: StringName) -> bool:
+	var doors: Array = ci.c.anchors.get(&"doors", [])
+	if doors.is_empty() or String(doors[0].kind) != "front":
+		return _wall(w0, dep, h, draw.bind(w0), kind, ci._any())
+	var door := Vector2i((doors[0].at as Vector3i).x, (doors[0].at as Vector3i).z)
+	var d := -Vector2i((doors[0].n as Vector3i).x, (doors[0].n as Vector3i).z)
+	var a := Vector2i(-d.y, d.x)
+	var F: Dictionary = ci.fl.g
+	var r: Rect2i = F.rooms.main
+	var y: int = F.y
+	for w: int in [w0, w0 - 4, w0 - 8]:
+		var cands: Array = []
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var p0 := Vector2i(x, z)
+				if not _by_the_stair(p0, a, d, w) and (r.has_point(p0 + d) or not _wall_behind(p0, a, d, w, y, h)):
+					continue
+				var cells: Array = []
+				var fits := true
+				for i in w:
+					for j in dep:
+						var q := p0 + a * i - d * j
+						fits = fits and r.has_point(q) and int(F.occ[ci._i(q)]) == 0 and int(F.clear[ci._i(q)]) >= h + 1
+						cells.append(q)
+				if fits:
+					var mid := p0 + a * (w / 2)
+					cands.append([absi((mid - door).x * a.x + (mid - door).y * a.y), p0 - d * (dep - 1), cells])
+		cands.sort_custom(func(p: Array, q: Array) -> bool: return int(p[0]) < int(q[0]))
+		for cd: Array in cands.slice(0, 30):
+			var o: Vector2i = cd[1]
+			var use := o + a * (w / 2) - d * 6
+			if not ci._ok(&"g", cd[2], [[use]]):
+				continue
+			var bb := Rect2i(o, Vector2i.ONE).expand(o + a * (w - 1)).expand(o + d * (dep - 1)).expand(o + a * (w - 1) + d * (dep - 1)).grow(3)
+			var before := ci._walk_copy(&"g", bb)
+			var o3 := Vector3i(o.x, y, o.y)
+			draw.call(o3, Vector3i(a.x, 0, a.y), Vector3i(d.x, 0, d.y), w)
+			ci.note_fine(String(draw.get_method()), o3, Vector3i(a.x, 0, a.y), Vector3i(d.x, 0, d.y), w, dep, h)
+			for q2: Vector2i in cd[2]:
+				ci._mark(&"g", q2, 1, false)
+			ci._target(&"g", [use], kind)
+			ci._rescan(&"g", bb)
+			ci._overhang(&"g", bb, before, cd[2], kind)
+			return true
+	ci.notes.append("across: no place")
+	return _wall(w0, dep, h, draw.bind(w0), kind, ci._any())
+
+
+## The boarded side of the stair, `w` along: as good as a wall to stand a rack against.
+func _by_the_stair(p0: Vector2i, a: Vector2i, d: Vector2i, w: int) -> bool:
+	var side: Array = ci._fine_stair.get("side", [])
+	for i: int in [0, w / 2, w - 1]:
+		var q := p0 + a * i + d
+		if not side.any(func(c: Array) -> bool: return int(c[0]) == q.x and int(c[1]) == q.y):
+			return false
+	return true
 
 
 ## A whole wall behind the station's tall piece, no window in it.
@@ -387,6 +452,30 @@ func _bread_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 			for n in 3:
 				if row > 0 or n == 0:
 					_loaf(o, a, d, 1 + n * 5, 1, k + 1)
+
+
+## The shelves behind the counter (w x 6 x 27): the dough of the next batch, rising in its baskets.
+func _proving(o: Vector3i, a: Vector3i, d: Vector3i, w: int) -> void:
+	for i: int in [0, w - 1]:
+		_vb(o, a, d, Vector3i(i, 1, 0), Vector3i(i, 5, 26), &"dtimber", 1)
+	for k: int in [2, 9, 16, 23]:
+		_vb(o, a, d, Vector3i(1, 1, k), Vector3i(w - 2, 5, k), &"dplank", 1)
+		if k < 23:
+			for n in range(2, w - 5, 5):
+				_vb(o, a, d, Vector3i(n, 2, k + 1), Vector3i(n + 3, 5, k + 2), &"straw", 1)
+
+
+## The long rack (w x 6 x 27): the morning's bread.
+func _bread_wall(o: Vector3i, a: Vector3i, d: Vector3i, w: int) -> void:
+	for i: int in [0, w - 1]:
+		for j: int in [1, 5]:
+			_vb(o, a, d, Vector3i(i, j, 0), Vector3i(i, j, 26), &"dtimber", 1)
+	for k: int in [3, 10, 17, 24]:
+		for j2 in range(1, 6):
+			_vb(o, a, d, Vector3i(0, j2, k), Vector3i(w - 1, j2, k), &"dplank", 1 + j2 % 2)
+		if k < 24:
+			for n in range(1, w - 4, 5):
+				_loaf(o, a, d, n, 2, k + 1)
 
 
 ## A small table: the book of receipts, a candle (14 x 9 x 12).

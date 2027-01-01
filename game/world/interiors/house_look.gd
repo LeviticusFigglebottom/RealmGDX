@@ -23,8 +23,8 @@ const ROLES := {
 	"flour": ["#ddd5c2", "#d2c9b4"],  # theme-lint: ok (house stuff)
 	"sacking": ["#a08a63", "#937d57", "#ab966f"],  # theme-lint: ok (house stuff)
 	"brick": ["#8a4a34", "#7c4230", "#96553c", "#6f3b2b", "#a0614a"],  # theme-lint: ok (house stuff)
-	"tile": ["#84503a", "#784734", "#8f5b43", "#6e4030", "#7f5644"],  # theme-lint: ok (house stuff)
-	"honey": ["#d0b888"],  # theme-lint: ok (house stuff)
+	"tile": ["#6a4030", "#5f392b", "#744a37", "#573326", "#664537"],  # theme-lint: ok (house stuff)
+	"honey": ["#c3b091"],  # theme-lint: ok (house stuff)
 	"pale": ["#7d5c3a", "#6f5133", "#8a6842"],  # theme-lint: ok (house stuff)
 	"red": ["#74302a", "#7f3a30", "#692a26"],  # theme-lint: ok (house stuff)
 	"tin": ["#8d8a82", "#7a776f"],  # theme-lint: ok (house stuff)
@@ -34,7 +34,7 @@ const ROLES := {
 const KINDS := {"crust": 8.0, "crumb": 8.0, "flour": 7.0, "sacking": 7.0, "brick": 2.0, "tile": 2.0, "honey": 2.0, "tin": 4.0, "soot": 2.0, "milk": 8.0}
 ## What a trade's house is built and floored with; `ground` the ground floor's kind.
 const TRADES := {
-	"bakery": {"lime": "honey", "beam": "pale", "board": "pale", "floor": "floor", "tile": "tile", "ground": "tiles", "leaf": "red"},  # theme-lint: ok (a trade id)
+	"bakery": {"lime": "honey", "beam": "beam", "board": "ceil", "floor": "floor", "tile": "tile", "ground": "tiles", "leaf": "red"},  # theme-lint: ok (a trade id)
 }
 const PLAIN := {"lime": "lime", "beam": "beam", "board": "ceil", "floor": "floor", "tile": "tile", "ground": "boards", "leaf": "board"}
 
@@ -48,7 +48,10 @@ var flames: Array = []
 var _day: Array = []                   # [where, on which floor (0, 1)] the day comes in
 var _bright := {}                      # what of the day comes to a spot
 var _fires: Array[Vector3] = []        # what soots the wall over it
+var _trodden: Array = []               # [from, to, the floor's level]: the way from the door to the counter
+var _dusty: Array[Vector3] = []        # where flour is worked: the floor round it is white
 var _upper_at := 9999.0                # where the upper floor begins, prefab voxels
+var _floor_at := 0.0                   # and the lower
 var _o := Vector3.ZERO                 # the piece being drawn: its corner, along, in
 var _a := Vector3.RIGHT
 var _d := Vector3.BACK
@@ -78,6 +81,7 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 	for p: Array in meta["pieces"]:
 		if has_method(StringName("_draw" + String(p[0]))):
 			_take_out(p)
+	_open_stair()
 	var skin := Fine.new(shown, pal, k, off)
 	skin.stuff.merge(stuff, true)
 	var rooms: Array = []
@@ -88,6 +92,7 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 	if String(stuff["ground"]) == "tiles":
 		skin.tiled = int((meta["rooms"] as Array)[0][4])
 	skin.read(rooms)
+	_floor_at = float((meta["rooms"] as Array)[0][4]) + off.y
 	for w: Array in skin.panes():
 		var into: Array = k.panes_up if (w[0] as Vector3).y > _upper_at else k.panes
 		if into.size() < PANES_MOST:
@@ -100,9 +105,18 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 	for w3: Array in k.panes_up:
 		_day.append([w3[0], 1])
 	for p2: Array in meta["pieces"]:
-		if String(p2[0]) == "_hearth" or String(p2[0]) == "_oven":
-			_place(p2)
-			_fires.append(_at(float(p2[7]) * 0.5, 0.0, 18.0))
+		_place(p2)
+		match String(p2[0]):
+			"_hearth", "_oven":
+				_fires.append(_at(float(p2[7]) * 0.5, 0.0, 18.0))
+			"_oven_breast":
+				_fires.append(_at(float(p2[7]) * 0.5, 0.0, 16.0))
+			"_trough":
+				_dusty.append(_at(float(p2[7]) * 0.5, -3.0, 0.0))
+			"_loaves_counter":
+				if meta.has("door"):
+					var dr2: Array = meta["door"]
+					_trodden.append([Vector3(float(dr2[0]) + 0.5, 0.0, float(dr2[2])) + off, _at(float(p2[7]) * 0.5, -4.0, 0.0)])
 	k.tint = _worn
 	skin.draw()
 	k.casts(true)
@@ -111,7 +125,7 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 		if has_method(how):
 			_place(p3)
 			call(how, float(p3[7]), float(p3[8]), float(p3[9]))
-			print("TALLY after ", p3[0], " ", k.fm.v.size())
+	_rails()
 	k.casts(false)
 	if _upper_at < 9000.0:                                  # the lamps below do not shine through the boards
 		for q: Array in meta["rooms"]:
@@ -149,8 +163,8 @@ func _r(i: float, y: float, j: float) -> Vector3:
 	return Vector3(absf(_a.x) * i + absf(_d.x) * j, y, absf(_a.z) * i + absf(_d.z) * j)
 
 
-func _light(p: Vector3, energy: float, reach: float, col: Color, shade := 0.6) -> void:
-	lights.append({"pos": p * S, "color": col, "energy": energy, "range": reach, "casts": true, "shade": shade})
+func _light(p: Vector3, energy: float, reach: float, col: Color, shade := 0.6, by_day := false) -> void:
+	lights.append({"pos": p * S, "color": col, "energy": energy, "range": reach, "casts": true, "shade": shade, "night": not by_day})
 
 
 ## The day by the windows of the floor it stands on, dust in the corners, soot over the fire.
@@ -170,6 +184,14 @@ func _worn(p: Vector3, c: Color) -> Color:
 		var by := Vector2(p.x - f.x, p.z - f.z).length()
 		if p.y > f.y and p.y < _upper_at:
 			g *= lerpf(0.52, 1.0, smoothstep(4.0, 17.0, by + (p.y - f.y) * 0.15))
+	if on == 0 and p.y < _floor_at + 1.5:
+		for w4: Array in _trodden:                             # swept pale and dull where everybody goes
+			var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0.0, p.z), w4[0] * Vector3(1, 0, 1), w4[1] * Vector3(1, 0, 1))
+			var near := 1.0 - smoothstep(3.0, 11.0, Vector2(p.x - q.x, p.z - q.z).length())
+			c = c.lerp(Color(0.46, 0.38, 0.31, c.a), 0.42 * near)
+		for d: Vector3 in _dusty:
+			var by2 := Vector2(p.x - d.x, p.z - d.z).length() + 5.0 * VoxelVolume.hash3(roundi(p.x), 3, roundi(p.z))
+			c = c.lerp(Color(0.80, 0.76, 0.68, c.a), 0.62 * (1.0 - smoothstep(3.0, 16.0, by2)))
 	return Color(c.r * g, c.g * g, c.b * g, 0.03 + 0.24 * minf(sum, 1.0))
 
 
@@ -193,7 +215,7 @@ func _draw_hearth(w: float, deep: float, _high: float) -> void:
 	k.turned("wrought", _at(m, 3.0, 5.9), U, [Vector2(0.0, 0.0), Vector2(1.6, 0.3), Vector2(2.3, 1.6), Vector2(2.2, 3.0), Vector2(1.9, 3.5), Vector2(2.2, 3.8), Vector2(1.7, 3.8), Vector2(1.6, 3.2), Vector2(0.0, 3.2)], 12)  # theme-lint: ok (a stuff to draw in)
 	k.hoop("wrought", _at(m, 3.0, 9.3), _d, 2.0, 0.16, 10)  # theme-lint: ok (a stuff to draw in)
 	flames.append({"pos": _at(m, 2.8, 2.6) * S, "size": 0.42, "fine": true})
-	_light(_at(m, -3.0, 9.0), 3.4, 5.4, Color(1.0, 0.60, 0.32))  # theme-lint: ok (a flame's own light)
+	_light(_at(m, -3.0, 9.0), 3.4, 5.4, Color(1.0, 0.60, 0.32), 0.6, true)  # theme-lint: ok (a flame's own light)
 
 
 func _log(a: Vector3, b: Vector3, r: float, gain: float) -> void:
@@ -404,6 +426,67 @@ func _draw_oven(w: float, deep: float, high: float) -> void:
 		if open < hw - 0.05:
 			for side2: float in [-1.0, 1.0]:
 				k.plain("mortar", _at(m + side2 * open, 0.32, y0), _at(m + side2 * hw, 0.32, y0), _at(m + side2 * hw, 0.32, y0 + tall), _at(m + side2 * open, 0.32, y0 + tall), -_d)
+	_oven_mouth(m, deep)
+
+
+## The oven in the chimney's breast: the Flagon's stone to the height of the mantel, a brick arch in it, and over the mantel the hood,
+## plastered, drawn in to the wall. The peel leans beside it.
+func _draw_oven_breast(w: float, deep: float, high: float) -> void:
+	var m := w * 0.5
+	var mouth := func(y: float) -> float:
+		if y < 7.6 or y > 15.4:
+			return 0.0
+		return 5.2 if y < 11.4 else 5.2 * sqrt(maxf(1.0 - pow((y - 11.4) / 4.0, 2.0), 0.0))
+	var rows := 5
+	var tall := 17.0 / float(rows)
+	for r in rows:                                            # the front, course by course round mouth and wood hole
+		var y0 := tall * float(r)
+		var open := 0.0
+		for s in 5:
+			var y := y0 + tall * float(s) / 4.0
+			open = maxf(open, maxf(float(mouth.call(y)) + (0.9 if y > 7.6 and y < 15.4 else 0.0), 4.2 if y < 4.9 else 0.0))
+		for side: float in [-1.0, 1.0]:
+			var a0 := m + side * open
+			var a1 := m + side * m
+			k.masonry("stone", _at(0, 0.3, 0), _a, U, -_d, minf(a0, a1), y0, maxf(a0, a1), y0 + tall, tall, 0.86)
+	for e: float in [0.0, w]:                                 # the cheeks
+		k.masonry("stone", _at(e, 0, 0), _d, U, -_a if e < 1.0 else _a, 0.3, 0.0, deep, 17.0, tall, 0.8)
+	k.bar("beam", _at(-0.9, 0.5, 18.0), _at(w + 0.9, 0.5, 18.0), -_d, 1.25, 1.3, {"segs": 4, "wob": 0.12})
+	for s2: Array in [[3.0, 1.7], [w - 4.6, 1.3]]:            # two crocks on it
+		k.turned("jar", _at(float(s2[0]), 0.9, 19.3), U, [Vector2(0.8, 0.0), Vector2(1.3, 1.0), Vector2(1.1, float(s2[1]) + 0.6), Vector2(0.9, float(s2[1]) + 1.0), Vector2(0.0, float(s2[1]) + 0.6)], 10)
+	# the hood: four rings of plaster, each a little further in
+	var n := 4
+	var ring := func(f: float) -> Array:
+		var into := 1.9 + (deep - 2.4) * pow(f, 0.85)
+		return [lerpf(0.3, w * 0.10, f), into, lerpf(19.2, high, f)]
+	for i in n:
+		var p: Array = ring.call(float(i) / float(n))
+		var q: Array = ring.call(float(i + 1) / float(n))
+		for h2 in 4:
+			var f0 := float(h2) / 4.0
+			var f1 := float(h2 + 1) / 4.0
+			var at := func(t: Array, f: float) -> Vector3: return _at(lerpf(float(t[0]), w - float(t[0]), f), float(t[1]), float(t[2]))
+			var a2: Vector3 = at.call(p, f0)
+			var b2: Vector3 = at.call(p, f1)
+			var c2: Vector3 = at.call(q, f1)
+			var d2: Vector3 = at.call(q, f0)
+			var nn := (-_d * (float(q[2]) - float(p[2])) + U * (float(q[1]) - float(p[1]))).normalized()
+			k.plain(String(_stuff("lime")), a2, b2, c2, d2, nn, 0.3, k.between(0.9, 1.0))
+		for e2: float in [0.0, 1.0]:
+			var x0 := lerpf(float(p[0]), w - float(p[0]), e2)
+			var x1 := lerpf(float(q[0]), w - float(q[0]), e2)
+			k.plain(String(_stuff("lime")), _at(x0, float(p[1]), float(p[2])), _at(x1, float(q[1]), float(q[2])), _at(x1, deep, float(q[2])), _at(x0, deep, float(p[2])), _a * (e2 * 2.0 - 1.0), 0.3, 0.9)
+	_oven_mouth(m, deep - 0.6)
+	k.rod("table", [_at(w - 1.4, -0.9, 0.2), _at(w - 1.9, 0.1, 17.0)], 0.28, 6)          # the peel
+	k.bar("table", _at(w - 1.9, 0.05, 16.6), _at(w - 2.1, 0.5, 22.4), -_d, 1.7, 0.16, {"strips": 2})
+
+
+func _stuff(what: String) -> String:
+	return String((TRADES.get(String(meta.get("trade", "")), PLAIN) as Dictionary)[what])
+
+
+## Arch, sole, embers, two loaves, the wood under it and the iron door leant by: in any front with a mouth and a hole at `m`.
+func _oven_mouth(m: float, deep: float) -> void:
 	# the arch's own bricks, on edge
 	for v in 11:
 		var an := PI * (float(v) + 0.5) / 11.0
@@ -439,7 +522,7 @@ func _draw_oven(w: float, deep: float, high: float) -> void:
 	var dr := _at(m + 7.4, -0.4, 0.4)
 	k.bar("wrought", dr + U * 0.1 - _d * 0.5, dr + U * 7.4 + _d * 0.5, -_d, 2.0, 0.22, {"strips": 2})  # theme-lint: ok (a stuff to draw in)
 	k.hoop("wrought", dr + U * 4.0 - _d * 0.4, _d, 0.7, 0.13, 8)  # theme-lint: ok (a stuff to draw in)
-	_light(_at(m + 1.5, 0.6, 10.5), 1.5, 3.0, Color(1.0, 0.52, 0.24), 0.5)  # theme-lint: ok (a flame's own light)
+	_light(_at(m + 1.0, -1.6, 10.5), 1.9, 3.6, Color(1.0, 0.52, 0.24), 0.5, true)  # theme-lint: ok (a flame's own light)
 
 
 ## The rack: slatted boards, the morning's bread thinned out, one shelf bare but for a cloth, two tins; and over it the
@@ -461,6 +544,149 @@ func _draw_bread_rack(w: float, deep: float, _high: float) -> void:
 		var p := _at(11.0 + 2.9 * float(t), 1.8 + 1.3 * float(t), 17.7)
 		k.turned("tin" if t != 0 else "copper", p, U, [Vector2(1.3, 0.0), Vector2(1.85, 1.9), Vector2(1.95, 2.0), Vector2(1.6, 1.9), Vector2(1.1, 0.5), Vector2(0.0, 0.45)], 12)  # theme-lint: ok (a stuff to draw in)
 	_sheaf(_at(w * 0.5, deep - 0.4, 22.6))
+
+
+## The shelves behind the counter: next morning's dough rising in straw baskets, some under a cloth, and bare boards where they are out.
+func _draw_proving(w: float, deep: float, high: float) -> void:
+	for x: float in [0.5, w - 0.5]:
+		k.bar("table", _at(x, deep * 0.5 + 0.4, 0.0), _at(x, deep * 0.5 + 0.4, minf(high, 26.6)), _a, deep * 0.5 - 0.4, 0.45, {"segs": 2, "strips": 3})
+	var n := int((w - 2.0) / 4.7)
+	var cloths: Array[String] = ["linen", "woad", "linen"]
+	for row in 4:
+		var z: float = [2.4, 9.4, 16.4, 23.4][row]
+		k.bar("board", _at(0.4, deep * 0.5 + 0.4, z), _at(w - 0.4, deep * 0.5 + 0.4, z), U, deep * 0.5 - 0.4, 0.42, {"segs": 2, "strips": 4})
+		for i in n if row < 3 else 0:
+			if posmod(i * 3 + row * 5, 7) == 0:
+				continue
+			var c := _at(3.2 + 4.7 * float(i), deep * 0.5 + 0.5, z + 0.4)
+			k.turned("straw", c, U, [Vector2(1.5, 0.0), Vector2(2.0, 0.9), Vector2(2.1, 2.0), Vector2(1.8, 2.0), Vector2(1.5, 1.1), Vector2(0.0, 1.0)], 12, 0.2)
+			if posmod(i + row, 3) == 0:
+				k.turned(cloths[row], c + U * 1.9, U, [Vector2(2.3, -0.5), Vector2(2.15, 0.2), Vector2(1.2, 0.9), Vector2(0.0, 1.1)], 12, 0.1)
+			else:
+				h._lump("crumb", c + U * 1.9, Vector3(1.7, 0.95, 1.7), 0.9, 0.0, k.between(0.95, 1.1), 4, 10)
+	k.turned("jar", _at(w * 0.3, deep * 0.5 + 0.4, 23.8), U, [Vector2(1.2, 0.0), Vector2(1.7, 1.2), Vector2(1.5, 2.8), Vector2(1.1, 3.1), Vector2(0.0, 2.6)], 10)
+	k.turned("straw", _at(w * 0.62, deep * 0.5 + 0.4, 23.8), U, [Vector2(1.9, 0.0), Vector2(2.3, 1.0), Vector2(0.0, 1.3)], 12, 0.2)
+
+
+## The long rack: slats and posts, three boards of bread by kinds, gaps where it is sold, tins on top and the harvest sheaf over them.
+func _draw_bread_wall(w: float, deep: float, _high: float) -> void:
+	var posts := 3 if w > 19.0 else 2
+	for i in posts:
+		for y: float in [1.5, deep - 0.5]:
+			k.bar("table", _at(lerpf(0.5, w - 0.5, float(i) / float(posts - 1)), y, 0.0), _at(lerpf(0.5, w - 0.5, float(i) / float(posts - 1)), y, 25.4), _a, 0.5, 0.5, {"segs": 3})
+	for row in 4:
+		var z: float = [3.4, 10.4, 17.4, 24.4][row]
+		for j in 4:
+			k.bar("board", _at(0.1, 1.5 + float(j) * (deep - 2.1) / 3.0, z), _at(w - 0.1, 1.5 + float(j) * (deep - 2.1) / 3.0, z), U, 0.5, 0.26, {"segs": 2, "strips": 2})
+	var n := int((w - 2.0) / 4.1)
+	for row2 in 3:
+		for i2 in n:
+			if (row2 == 0 and i2 == n - 1) or (row2 == 2 and i2 == 1):       # sold
+				continue
+			var c := _at(2.9 + 4.1 * float(i2) + (0.3 if row2 == 1 else 0.0), deep * 0.5 + 0.6, [3.7, 10.7, 17.7][row2])
+			if row2 == 1:
+				_round(c, 1.85, k.between(0.86, 1.1))
+			else:
+				_loaf(c, 1.9, _a, k.between(0.84, 1.1))
+	h._spread("linen", _at(w - 6.0, 1.2, 4.3), _a, _d, 5.0, deep - 1.6, 2.4, _seed)
+	for t in 3:                                               # tins and a basket on the top board
+		k.turned("tin" if t != 1 else "copper", _at(2.6 + 3.9 * float(t), deep * 0.5 + 0.4, 24.7), U, [Vector2(1.3, 0.0), Vector2(1.85, 1.9), Vector2(1.95, 2.0), Vector2(1.6, 1.9), Vector2(1.1, 0.5), Vector2(0.0, 0.45)], 12)  # theme-lint: ok (a stuff to draw in)
+	_sheaf(_at(w - 6.4, 1.1, 25.0))
+
+
+# ------------------------------------------------------------------ the stair, drawn open
+
+## The boards that close the stair's side stay what one walks against; seen, they end a hand over each tread, and the landing's blocks go.
+func _open_stair() -> void:
+	var lv: Array = meta.get("levels", [])
+	if lv.is_empty():
+		return
+	for c: Array in meta["side"]:
+		for y in range(int(c[2]) + 1, int(lv[1]) - 1):
+			shown.set_voxel(int(c[0]), y, int(c[1]), 0)
+	for q: Array in meta["rail"]:
+		for y2 in range(int(lv[1]), int(lv[1]) + 15):
+			shown.set_voxel(int(q[0]), y2, int(q[1]), 0)
+
+
+## Handrail, balusters and posts where those boards were, and round the well above.
+func _rails() -> void:
+	var lv: Array = meta.get("levels", [])
+	if lv.is_empty():
+		return
+	for of: Array in [[meta["side"], float(int(lv[1]) - 1)], [meta["rail"], 9999.0]]:
+		var high := {}
+		for c: Array in of[0]:
+			high[Vector2i(int(c[0]), int(c[1]))] = float(c[2])
+		for step: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+			for s: Vector2i in high.keys():
+				if high.has(s - step):
+					continue
+				var run: Array[Vector2i] = [s]
+				while high.has(run[-1] + step):
+					run.append(run[-1] + step)
+				if run.size() > 4:
+					_railing(run, high, float(of[1]))
+
+
+func _railing(run: Array[Vector2i], high: Dictionary, roof: float) -> void:
+	# where the rail bends: the middle of each tread's stretch, both ends of a landing
+	var pts: Array[Vector2] = []
+	var i := 0
+	while i < run.size():
+		var t: float = high[run[i]]
+		var j := i
+		while j + 1 < run.size() and is_equal_approx(high[run[j + 1]], t):
+			j += 1
+		if j - i > 7:
+			pts.append(Vector2(float(i), t))
+			pts.append(Vector2(float(j), t))
+		else:
+			pts.append(Vector2(float(i + j) * 0.5, t))
+		i = j + 1
+	var rise := func(x: float) -> float:
+		var q := 1
+		while q < pts.size() - 1 and pts[q].x < x:
+			q += 1
+		if pts.size() == 1:
+			return pts[0].y
+		return lerpf(pts[q - 1].y, pts[q].y, clampf((x - pts[q - 1].x) / maxf(pts[q].x - pts[q - 1].x, 0.01), 0.0, 1.0))
+	var spot := func(x: float) -> Vector3:
+		var c := Vector2(run[0]) + Vector2(run[1] - run[0]) * x
+		return Vector3(c.x + 0.5, 0.0, c.y + 0.5) + off
+	const RAIL := 14.0
+	var top := roof + off.y
+	var last := float(run.size() - 1)
+	var x2 := 0.0
+	while x2 <= last + 0.01:
+		var foot: float = high[run[clampi(roundi(x2), 0, run.size() - 1)]] + off.y + 0.9
+		var head: float = minf(float(rise.call(x2)) + RAIL + off.y - 0.6, top)
+		var c3: Vector3 = spot.call(x2) + U * foot
+		if x2 < 0.01 or x2 > last - 0.01:                          # a post where the run begins and ends
+			k.bar("beam", c3 - U * 0.9, Vector3(c3.x, minf(head + 2.2, top), c3.z), Vector3.RIGHT, 0.95, 0.95, {"segs": 2, "strips": 2})
+			if head + 2.2 < top:
+				k.turned("beam", Vector3(c3.x, head + 2.2, c3.z), U, [Vector2(0.9, 0.0), Vector2(1.15, 0.5), Vector2(0.9, 1.3), Vector2(0.0, 1.6)], 8)
+		elif head - foot > 3.0:
+			var long := head - foot
+			k.turned("table", c3, U, [Vector2(0.5, 0.0), Vector2(0.5, long * 0.14), Vector2(0.28, long * 0.2), Vector2(0.56, long * 0.42), Vector2(0.3, long * 0.78), Vector2(0.48, long * 0.84), Vector2(0.48, long)], 6)
+		x2 += last / maxf(1.0, roundf(last / 3.6))
+	var bends: Array[Vector3] = []
+	for x3: float in [0.0] + Array(pts.map(func(p: Vector2) -> float: return p.x)) + [last]:
+		var at: Vector3 = spot.call(x3) + U * (float(rise.call(x3)) + RAIL + off.y)
+		if bends.is_empty() or bends[-1].distance_to(at) > 0.4:
+			bends.append(at)
+	for b in range(1, bends.size()):
+		var lo := bends[b - 1]
+		var hi := bends[b]
+		if minf(lo.y, hi.y) > top - 1.0:
+			continue
+		if maxf(lo.y, hi.y) > top - 1.0:                            # it runs into the floor above
+			var f := (top - 1.0 - lo.y) / (hi.y - lo.y)
+			if lo.y < hi.y:
+				hi = lo.lerp(hi, f)
+			else:
+				lo = lo.lerp(hi, f)
+		k.bar("beam", lo, hi, U, 1.0, 0.62, {"strips": 2})
 
 
 func _sheaf(c: Vector3) -> void:

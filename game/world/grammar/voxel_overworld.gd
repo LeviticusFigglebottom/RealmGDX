@@ -1985,7 +1985,7 @@ func _room_shadows() -> void:
 			continue
 		if n is OmniLight3D and n.has_meta(&"full"):                 # by day the windows light the room, the lamps are only warm
 			var full := float(n.get_meta(&"full"))
-			(n as OmniLight3D).light_energy = full * RoomDaylight.lamp_keeps(night_t, full > 3.0)
+			(n as OmniLight3D).light_energy = full * (night_t if bool(n.get_meta(&"night_only", false)) else RoomDaylight.lamp_keeps(night_t, full > 3.0))
 		if n is MeshInstance3D:
 			(n as MeshInstance3D).visible = near
 		elif (n as OmniLight3D).shadow_enabled != near:
@@ -2512,6 +2512,7 @@ func _build_dressing(between := Callable()) -> void:
 					ol.shadow_blur = 2.6
 					ol.shadow_opacity = float(l.get("shade", 0.85))
 					ol.set_meta(&"full", ol.light_energy)
+					ol.set_meta(&"night_only", bool(l.get("night", false)))
 				root.add_child(ol)
 				light_n += 1
 		if visuals and pf.has("cast"):

@@ -47,6 +47,7 @@ var gd := 0
 ## base {room: reachable centres before furniture}}
 var fl := {}
 var stair := {}
+var _fine_stair := {}
 ## What HouseLook draws (a house whose rooms are finely worked, `interior.fine`): [name, x, y, z, along x, along z, side, w, deep, high].
 var fine: Array = []
 var _why := {}
@@ -89,7 +90,14 @@ func fine_plan() -> Dictionary:
 			var q: Rect2i = fl[f].rooms[r]
 			var tall := (c._y_up - 1 - int(fl[f].y)) if f == &"g" and String(r) == "main" and fl.has(&"u") else 96
 			rooms.append([q.position.x, q.position.y, q.size.x, q.size.y, int(fl[f].y), tall, String(r)])
-	return {"trade": String(plan.interior.get("trade", "")), "rooms": rooms, "pieces": fine}
+	var out := {"trade": String(plan.interior.get("trade", "")), "rooms": rooms, "pieces": fine}
+	out.merge(_fine_stair)
+	return out
+
+
+## Whether the house's one fire is a bread oven in the chimney's breast, and no hearth.
+func _bakes() -> bool:
+	return int(plan.interior.get("fine", 0)) > 0 and String(plan.interior.get("trade", "")) == "bakery"  # theme-lint: ok (a trade id)
 
 
 func build() -> void:
@@ -622,6 +630,9 @@ func _hearth() -> void:
 					vol.set_voxel(x, y, z, c._timber(x, y, z, false) if is_mantel else c._chim(x, y, z))
 				elif k >= 0 and k < 19:
 					vol.set_voxel(x, y, z, 0)
+	if _bakes():
+		_oven_breast(gx, out, G, za, wdt, dep, top)
+		return
 	_fire(Vector3i(gx + out * 1, G, za + 2), Vector3i(0, 0, 1), Vector3i(out, 0, 0), wdt - 4, 4)
 	# Fire-irons: a crane arm and a pot.
 	var px := gx + out * 3
@@ -643,6 +654,33 @@ func _hearth() -> void:
 	_target(&"g", [Vector2i(gx + out * (dep + 6), zc)], &"hearth")
 	note_fine("_hearth", Vector3i(gx + out * (dep - 1), G, za), Vector3i(0, 0, 1), Vector3i(-out, 0, 0), wdt, dep, 17)
 	host.anchors.hearth.append(Vector3(gx + out * 2 + 0.5, G + 3, zc + 0.5))
+
+
+## The breast closed up to an oven: its mouth at the height of the hands, the wood under it. Kept clear before it as before a hearth.
+func _oven_breast(gx: int, out: int, G: int, za: int, wdt: int, dep: int, top: int) -> void:
+	for i in wdt:
+		var off := absi(2 * i - (wdt - 1))
+		for j in range(1, dep):
+			for k in range(0, 18):
+				var mouth := off <= 11 and k >= 8 and k <= 15
+				var wood := off <= 9 and k < 5
+				var at := Vector3i(gx + out * j, G + k, za + i)
+				if not mouth and not wood:
+					if k < 17 or j < dep - 2:
+						vol.set_voxel(at.x, at.y, at.z, c._chim(at.x, at.y, at.z))
+				elif k == 8 and j < dep - 2:
+					host.put(at.x, at.y, at.z, &"ember", posmod(i + j, 2))
+				elif wood and k < 3 and j < dep - 1 and posmod(i, 2) == 0:
+					host.put(at.x, at.y, at.z, &"dtimber", 2)
+	for j2 in range(-1, dep + 1):
+		for i2 in range(-1, wdt + 1):
+			_mark(&"g", Vector2i(gx + out * j2, za + i2), 1, false)
+	for j3 in range(dep + 1, dep + 1 + HEARTH_CLEAR):
+		for i3 in wdt:
+			_mark(&"g", Vector2i(gx + out * j3, za + i3), 2, true)
+	_target(&"g", [Vector2i(gx + out * (dep + 6), za + wdt / 2)], &"oven")
+	note_fine("_oven_breast", Vector3i(gx + out * (dep - 1), G, za), Vector3i(0, 0, 1), Vector3i(-out, 0, 0), wdt, dep, top - G)
+	host.anchors.hearth.append(Vector3(gx + out * 2 + 0.5, G + 9, za + wdt * 0.5))
 
 
 ## Logs and embers in a fire bed of w x dep from o (a along, d into the room's back).
@@ -719,16 +757,22 @@ func _stairs() -> void:
 			var score := _stair_score(s)
 			if score < 0.0:
 				_why["unreachable"] = int(_why.get("unreachable", 0)) + 1
+			if int(plan.interior.get("fine", 0)) > 0 and score > 0.0:      # who comes in sees the room, not the stair's side
+				score /= 1.0 + 6.0 * _door_meets(s, G)
+			if OS.has_environment("STAIR_SIGHT") and score > 0.0:
+				print("CAND %.0f sight %.2f foot %s %s" % [score, _door_meets(s, G), s.foot, cd])
 			if score > best_score:
 				best_score = score
 				best = s
-			if tried >= 14 and best_score > 0.0:
+			if tried >= (90 if int(plan.interior.get("fine", 0)) > 0 else 14) and best_score > 0.0:
 				break
 		if best_score > 0.0:
 			break
 	if best.is_empty():
 		notes.append("stairs: no layout fits (R %d, main %s, %d candidates: %s)" % [R, str(main), ncands, str(_why)])
 		return
+	if OS.has_environment("STAIR_SIGHT"):
+		print("SIGHT %.2f kind %s tried W %d" % [_door_meets(best, G), best.kind, best.W])
 	_build_stair(best, G, U)
 	stair = {kind = best.kind, risers = n, rise = R / float(n), run = best.t, width = best.W,
 			foot = best.foot, top = best.top, treads = best.treads.size(),
@@ -864,6 +908,32 @@ func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
 	return Rect2i(a0, l, run, W) if ax == 0 else Rect2i(l, a0, W, run)
 
 
+## How much of what one sees from the front door (eye 11 in, a fan of 84 degrees) is the stair's side: 0 none, 1 all of it. Near counts
+## more than far, and a side of which more than knee height is closed counts as closed.
+func _door_meets(s: Dictionary, G: int) -> float:
+	var doors: Array = c.anchors.get(&"doors", [])
+	if doors.is_empty() or str(doors[0].kind) != "front":
+		return 0.0
+	var shut := {}
+	for tr: Array in s.treads:
+		if int(tr[1]) - G < 14 and int(plan.interior.get("fine", 0)) > 0:
+			continue
+		var r: Rect2i = (tr[0] as Rect2i).grow(1)
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				shut[Vector2i(x, z)] = true
+	var n := Vector2((doors[0].n as Vector3i).x, (doors[0].n as Vector3i).z)
+	var eye := Vector2((doors[0].at as Vector3i).x, (doors[0].at as Vector3i).z) - n * 11.0
+	var sum := 0.0
+	for i in 29:
+		var way := (-n).rotated(deg_to_rad(float(i - 14) * 3.0))
+		for far in range(0, 90):
+			if shut.has(Vector2i((eye + way * float(far)).round())):
+				sum += 1.0 - smoothstep(30.0, 88.0, float(far))
+				break
+	return sum / 29.0
+
+
 ## Higher is better: ground-floor standing area kept (with the foot reachable), upper floor reachable
 ## from the arrival. -1 = unusable.
 func _stair_score(s: Dictionary) -> float:
@@ -950,6 +1020,15 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 		for y in range(G, U - 1):
 			var post := posmod(p.x + p.y, 8) == 0 or y == U - 2
 			vol.set_voxel(p.x, y, p.y, c._timber(p.x, y, p.y, y != U - 2) if post else c.pal.pick(c._m.floor, p.x + p.y, y, 2))
+	if int(plan.interior.get("fine", 0)) > 0:          # drawn open, as rail and balusters over the treads' side (HouseLook)
+		var side: Array = []
+		for p2: Vector2i in s.screen:
+			var high := 0
+			for tr2: Array in s.treads:
+				if (tr2[0] as Rect2i).grow(1).has_point(p2):
+					high = maxi(high, int(tr2[1]))
+			side.append([p2.x, p2.y, high])
+		_fine_stair = {"side": side, "rail": [], "levels": [G, U]}
 	# Balustrade on the upper floor round the opening, open where you arrive.
 	var arrive: Rect2i = s.arrive
 	var rail := {}
@@ -960,6 +1039,8 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 				continue
 			if int(fl.u.floor[_i(q)]) == 1 and not _s(q.x, U + 8, q.y):
 				rail[q] = true
+	if not _fine_stair.is_empty():
+		_fine_stair["rail"] = rail.keys().map(func(q2: Vector2i) -> Array: return [q2.x, q2.y, U])
 	for q: Vector2i in rail:
 		var post := posmod(q.x + q.y, 3) == 0
 		for k in range(0, 15):

@@ -11,7 +11,7 @@ extends SceneTree
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 const HouseLook := preload("res://world/interiors/house_look.gd")
-const HOUSES := {"cottage_sw": ["cottage", 21, ["counter", "oven", "trough", "flour", "bread", "keeper", "hearth", "bed", "receipts", "larder", "chest", "cat"]]}  # theme-lint: ok (kinds of look)
+const HOUSES := {"cottage_sw": ["cottage", 21, ["counter", "oven", "trough", "flour", "bread", "keeper", "bed", "receipts", "larder", "chest", "cat"]]}  # theme-lint: ok (kinds of look)
 const BODY := 4                          # voxels: half of one who walks
 var _bad := 0
 
@@ -101,9 +101,9 @@ func _house(id: String, row: Array, home: Dictionary) -> void:
 		if int(l3[3]) == gy and not from_door.has(Vector3i(int(l3[2]), gy, int(l3[4]))):
 			lost.append(String(l3[0]))
 	_ok(from_door.size() > 200 and lost.is_empty(), "HL2 on the ground floor one walks to each from the front door %s" % str(lost))
-	_ok(_in_the_way(v, free, off) == "", "HL4 nothing drawn stands in a way %s" % _in_the_way(v, free, off))
+	_ok(_in_the_way(v, free, off, new["vol"]) == "", "HL4 nothing drawn stands in a way %s" % _in_the_way(v, free, off, new["vol"]))
 	var some: Vector3i = free.keys()[free.size() / 2]
-	_ok(_in_the_way(PackedVector3Array([(Vector3(some) + Vector3(0.5, 14.0, 0.5) + off) / 16.0]), free, off) != "", "HL4 PLANTED: a bar across the room is told")
+	_ok(_in_the_way(PackedVector3Array([(Vector3(some) + Vector3(0.5, 14.0, 0.5) + off) / 16.0]), free, off, new["vol"]) != "", "HL4 PLANTED: a bar across the room is told")
 	var high := 0
 	for p2: Vector3 in v:
 		high += 1 if p2.y * 16.0 - off.y > float(up[4]) + 0.2 else 0
@@ -175,13 +175,23 @@ func _reach(vol: VoxelVolume, looks: Array) -> Dictionary:
 	return seen
 
 
-func _in_the_way(v: PackedVector3Array, free: Dictionary, off: Vector3) -> String:
+## The first of `v` that hangs where a body goes, farther than a finger (a voxel) from anything it would stop at.
+func _in_the_way(v: PackedVector3Array, free: Dictionary, off: Vector3, vol: VoxelVolume) -> String:
 	var levels := {}
 	for f: Vector3i in free:
 		levels[f.y] = true
 	for p: Vector3 in v:
 		var q := p * 16.0 - off
 		for y: int in levels:
-			if q.y > float(y) + 2.0 and q.y < float(y) + 26.0 and free.has(Vector3i(floori(q.x), y, floori(q.z))):
+			if q.y > float(y) + 2.0 and q.y < float(y) + 26.0 and free.has(Vector3i(floori(q.x), y, floori(q.z))) and not _by_a_body(vol, q):
 				return "at %s" % q
 	return ""
+
+
+func _by_a_body(vol: VoxelVolume, q: Vector3) -> bool:
+	for y in range(floori(q.y - 1.0), floori(q.y + 1.0) + 1):
+		for z in range(floori(q.z - 1.0), floori(q.z + 1.0) + 1):
+			for x in range(floori(q.x - 1.0), floori(q.x + 1.0) + 1):
+				if vol.get_voxel(x, y, z) != 0:
+					return true
+	return false

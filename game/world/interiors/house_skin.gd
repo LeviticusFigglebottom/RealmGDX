@@ -19,7 +19,7 @@ const THATCH := 6
 const GLASS := 7
 ## Palette groups by what is worked for them; any other stays a voxel.
 const OF_GROUP := {"plast": LIME, "daub": LIME, "wood": TIMBER, "oak": TIMBER, "timber": TIMBER, "plank": BOARD, "floor": BOARD, "stone": STONE, "ashlar": STONE,
-	"cobble": STONE, "mortar": STONE, "brick": BRICK, "straw": THATCH, "thatch": THATCH, "hay": THATCH, "pane": GLASS, "lead": GLASS}  # theme-lint: ok (palette groups' keys)
+	"cobble": STONE, "mortar": STONE, "flint": STONE, "drystone": STONE, "slate": STONE, "dstone": STONE, "cstone": STONE, "found": STONE, "brick": BRICK, "straw": THATCH, "thatch": THATCH, "hay": THATCH, "pane": GLASS, "lead": GLASS}  # theme-lint: ok (palette groups' keys)
 const DIRS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]
 const POST := 10                       # a run of timber so long is one timber
 const RAIL := 6
@@ -157,9 +157,7 @@ func draw() -> void:
 			_wall(Vector3(0, 0, on) + at, Vector3.RIGHT, n, cells)
 		else:
 			_flat(Vector3(0, on, 0) + at, n, cells)
-		print("TALLY ", key, " ", cells.size(), " cells ", k.fm.v.size())
 	_thatch()
-	print("TALLY thatch ", roof.size(), " ", k.fm.v.size())
 
 
 func _wall(o: Vector3, u: Vector3, n: Vector3, cells: Dictionary) -> void:
@@ -171,9 +169,11 @@ func _wall(o: Vector3, u: Vector3, n: Vector3, cells: Dictionary) -> void:
 	for r2: Rect2i in _runs(left, TIMBER, false, RAIL):
 		_timber(role, o, u, n, r2, false)
 	for c: Array in _clumps(left, TIMBER):
-		_aslant(role, o, u, n, c)
+		if _aslant(role, o, u, n, c):                   # the lime goes on under it: no step of it shows beside the one timber
+			for p: Vector2i in c:
+				left[p] = LIME
 	for w: int in [LIME, BOARD, STONE, BRICK]:
-		for f: Rect2i in _rects(cells if w == LIME else left, w):
+		for f: Rect2i in _rects(left, w):
 			_field(o, u, n, f, w)
 
 
@@ -188,7 +188,7 @@ func _timber(role: String, o: Vector3, u: Vector3, n: Vector3, r: Rect2i, up: bo
 
 
 ## The one timber a flight of steps stands for: from the middle of its lowest row to the middle of its highest.
-func _aslant(role: String, o: Vector3, u: Vector3, n: Vector3, c: Array) -> void:
+func _aslant(role: String, o: Vector3, u: Vector3, n: Vector3, c: Array) -> bool:
 	var lo := 9999
 	var hi := -9999
 	for p: Vector2i in c:
@@ -197,7 +197,7 @@ func _aslant(role: String, o: Vector3, u: Vector3, n: Vector3, c: Array) -> void
 	if c.size() < 6 or hi - lo < 4:
 		for p2: Vector2i in c:
 			k.block(role, o, u, Vector3.UP, n, p2.x, p2.y, p2.x + 1, p2.y + 1, 0.4, 0.08, 0.3)
-		return
+		return false
 	var ends := [Vector2.ZERO, Vector2.ZERO]
 	for e in 2:
 		var row := lo if e == 0 else hi
@@ -210,6 +210,7 @@ func _aslant(role: String, o: Vector3, u: Vector3, n: Vector3, c: Array) -> void
 	var a: Vector2 = ends[0]
 	var b: Vector2 = ends[1]
 	k.bar(role, o + u * a.x + Vector3.UP * a.y, o + u * b.x + Vector3.UP * b.y, n, 1.0, 0.42, {"segs": 3, "wob": 0.14, "no_ends": true, "face": true})
+	return true
 
 
 func _field(o: Vector3, u: Vector3, n: Vector3, f: Rect2i, w: int) -> void:
