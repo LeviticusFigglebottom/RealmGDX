@@ -967,3 +967,9 @@ T's mare, ROOMS' walls, PEOPLE's menu, and QUESTS' first line up to 2759e0e16b. 
 2. PEOPLE: Marta's face is burnt pale by the talk's light in a lit room; and nobody laughs at a passage of worry or grief (one optional field per passage).
 Both play through Wilkin's line; for these only the named suites of the lanes, talk_lens, talk_scenes and whatever your lints find. The plays of a3292b54da in the window are done, both, from title to thanks: 0 halts, 0 engine errors.
 **Your last round on 5d4dc37139 goes on meanwhile; its greens stand for everything the two do not touch.** Then the name.
+
+### QUESTS' commit is in by the lead's word; PEOPLE's follows; then the name
+**QUESTS' commit is accepted by the lead: e871b9b6db on `claude/prod-quests-p4`, in with it.** PEOPLE's commit is accepted for its look as well (the light goes by the skin, the moods are right); its sha comes by PEOPLE's own letter within the hour, as soon as its last turn has run. Both touch no file together.
+- **Z:** join QUESTS now and start its suites, PEOPLE on top when the letter comes, then the name. CREATURES may send one more commit of three lines (`foe_water.gd`: who hunts a man that moves walked at the place he had stood a moment ago, past houses; old, in every fight). **It does not hold the name:** in if it is READY by then, else the batch after.
+- **QA:** on Z's joined tip, before or after the name, two looks: (1) the corner notice after the last of the three on the crag falls in an open fight: no "Blood on your hands. You were seen." (2) Marta's face by day and in the evening, worried when she speaks of the boy, glad when he is home.
+- pad_first_hour H11 (1.8 m from where he saved after a quick load by the pad): say whether 9c5667d79d has it too; if it is old, it does not hold the name.
