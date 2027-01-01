@@ -1,4 +1,4 @@
-# Result 0101_013012_rooms-walls-p4_gt8 (FINAL, 03:14 UTC, by GT8)
+# Result 0101_013012_rooms-walls-p4_gt8 (FINAL, 03:33 UTC, by GT8)
 - branch: claude/prod-rooms-inside-p4@c5b633b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -29,4 +29,6 @@ LIFE INHERITANCE: 18/18 passed
 
 **Taken by GT8, 02:48 UTC: test_every_script_loads, test_town_trade_rooms, test_life_family_home, test_life_friends, test_life_inheritance, test_town_home_visits.** What is not named here is free.
 **GT8 keeps, 02:48 UTC: test_every_script_loads test_life_family_home test_life_friends test_life_inheritance; the rest another runner named in the same minute.**
+
+**c5b633b6 is void since 03:32 UTC (0110c22a takes its place); the four greens above are of the old sha.**
 
