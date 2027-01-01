@@ -165,14 +165,13 @@ func _go() -> void:
 	await h.settle(4)
 	z = _all(&"grain")
 	h.ok(z[0] == a[0] - cost and not n.shop.stock.any(func(i: ItemModel) -> bool: return i.base_id == "paper.rumours:map"), "SW9 bought once for %d, and it is gone from the counter: %s -> %s" % [cost, a, z])
-	for few: bool in [false, true]:       # his other wares lie here too: a long list has its search, a short one does not
-		if few:
-			n._lines = 5
-			n.call(&"_draw_tabs", n.call(&"_their_piles"), n.call(&"_my_piles"))
-			h.ok((n._tabs.get_meta(&"here") as Array) == ["all"], "SW10 and no leaves to turn over five wares")
-			n.call(&"_furnish")
-		var long: bool = n._lines >= n.LONG_LIST
-		h.ok(n._find.is_visible_in_tree() == long and n._sort_btn.is_visible_in_tree() == long and long != few, "SW10 %s over %d lines" % ["a search and an order" if long else "no search and no order", n._lines])
+	for few: bool in [false, true]:       # over a long list the leaves, the search and the order, over a short one none of them, whatever the other carries
+		n._lines = 5 if few else 20
+		n.call(&"_draw_tabs", n.call(&"_their_piles"), n.call(&"_my_piles"))
+		n.call(&"_furnish")
+		h.ok(((n._tabs.get_meta(&"here") as Array) == ["all"]) == few, "SW10 %s over %d wares" % ["no leaves to turn" if few else "leaves to turn", n._lines])
+		var long := not few
+		h.ok(n._find.is_visible_in_tree() == long and n._sort_btn.is_visible_in_tree() == long, "SW10 %s over %d lines" % ["a search and an order" if long else "no search and no order", n._lines])
 	n.refresh()
 	h.ok(n.win.subtitle_label.text.length() > 4 and n.win.subtitle_label.is_visible_in_tree(), "SW10 his word on top: %s" % n.win.subtitle_label.text)
 	var named: Array = ["haggle", "steal"].map(func(i: String) -> String: return (n.find_child("Also_" + i, true, false) as Button).text if n.find_child("Also_" + i, true, false) != null else "")
