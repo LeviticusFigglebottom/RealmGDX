@@ -118,11 +118,7 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 		var sex := String(row.get("sex", "any"))
 		if sex == "any":
 			sex = "f" if _draw(seed, "sex:" + key, 0, 0, 1) == 0 else "m"
-		var h := {}
-		for attempt in 24:
-			h = AwayTown.holder(seed, 0, culture, "home:" + key, sex, attempt)
-			if not used.has(String(h["first"])) and not _hand_family(String(h["name"])):
-				break
+		var h := _unused(seed, culture, "home:" + key, sex, used)
 		var first := String(h["first"])
 		used[first] = true
 		var head := String(family.get(key, ""))
@@ -139,14 +135,10 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 		people[key] = who
 	for o: Dictionary in (doc["others"] as Dictionary)["people"]:
 		var k2 := "other:" + String(o["id"])
-		for attempt in 24:
-			var h2 := AwayTown.holder(seed, 0, culture, "home:" + k2, String(o["sex"]), attempt)
-			if used.has(String(h2["first"])) or _hand_family(String(h2["name"])):
-				continue
-			used[String(h2["first"])] = true
-			people[k2] = {"first": h2["first"], "family": String(h2["name"]).substr(String(h2["first"]).length() + 1), "sex": o["sex"],
-				"speaker": h2["name"], "name": _as_written(String(o["name"]), h2)}
-			break
+		var h2 := _unused(seed, culture, "home:" + k2, String(o["sex"]), used)
+		used[String(h2["first"])] = true
+		people[k2] = {"first": h2["first"], "family": String(h2["name"]).substr(String(h2["first"]).length() + 1), "sex": o["sex"],
+			"speaker": h2["name"], "name": _as_written(String(o["name"]), h2)}
 	# The head of a house may come after the kin in the list: the kin takes that name now.
 	for key: String in family:
 		var k: Dictionary = people.get(key, {})
@@ -157,6 +149,24 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 			k[f] = String(k[f]).trim_suffix(String(k["family"])) + String(of["family"])
 		k["family"] = of["family"]
 	return {"v": 1, "seed": str(seed), "culture": culture, "town": town, "people": people, "ties": ties, "inn": _inn(seed)}
+
+
+## {name, first} whose first name nobody of `used` has. A people with few given names calls the rest by a family's (the
+## empire has some twenty for its men), and a woman whose family gives her her own name takes another family's beside it.
+static func _unused(seed: int, culture: String, post: String, sex: String, used: Dictionary) -> Dictionary:
+	for attempt in 48:
+		var h := AwayTown.holder(seed, 0, culture, post, sex, attempt)
+		var first := String(h["first"])
+		var last := String(h["name"]).substr(first.length() + 1)
+		if used.has(first):
+			if attempt < 24:
+				continue
+			first = last
+		if first == last or attempt >= 24:
+			last = SettlementPeople._name(culture, "family", seed, AiData.key_id("%s:%d" % [post, 1000 + attempt])).replace("~", "")
+		if first != last and not used.has(first) and not _hand_family(" " + last) and not _hand_family(" " + first):
+			return {"name": "%s %s" % [first, last], "first": first}
+	return AwayTown.holder(seed, 0, culture, post, sex, 0)
 
 
 ## A name of the same make as the written one: "Ser Alden of Oakhaven" -> "Ser Torvi of Oakhaven", "Wilkin" -> "Eskil",
