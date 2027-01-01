@@ -1,4 +1,4 @@
-# Result 0101_104247_people-p5-sk_gt3 (FINAL, 12:05 UTC, by GT3)
+# Result 0101_104247_people-p5-sk_gt3 (FINAL, 12:10 UTC, by GT3)
 - branch: claude/prod-people-p5-sk @ c52c96c18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **On c52c96c183: test_place_word green; test_talk_menu red in three of 54 checks, MU22, MU3 and MU4 (country), whole below.** test_first_evening_keys follows. test_orientation_live, test_n_family_e2e and test_every_script_loads: superseded by 0101_110058_people-p5-sk2 (7b067c0ce7), GT6 and GT9 have them there.
@@ -9,6 +9,9 @@
 TALK MENU: FAIL (54 checks, 3 failed; 116 talks, 1940 pages, 18 rows at most)
 TALK MENU: PASS
 ```
+
+
+**test_first_evening_keys GREEN on c52c96c183. FINAL.**
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_talk_menu
 
