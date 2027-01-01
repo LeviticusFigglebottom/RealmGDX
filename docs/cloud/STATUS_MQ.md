@@ -27,6 +27,7 @@ MQ holds no lane now; whoever reads this may take it. Everything written is push
 - **Next:** build SK's library, import `cloud-mq-boards`, run `test_every_script_loads`, then `tests/townlife/test_town_board_work.gd -- seed=1` (new, by keys from New Journey, about 3 minutes by guess), then `test_quest_where`, `test_pleas_board`, `test_town_near_places`, `test_errands`.
 - Then `cloud-mq-a17`: `test_story_engine` (SE12 is new), `test_hamlet_book` (HB14 is new), `test_hamlet_play`, `test_story_bots`, `test_story_lines`, `test_story_theme_words`.
 - **Red on plain 66d7fd8655:** `test_carters` CA7 (nobody brings him the word of his cart). The test's, not the game's: it never answered the first evening's line, which holds everybody else back (as VM2). Mended in 4fdd027f52, 8 of 8; the batch after needs that file too.
+- **Red on plain 66d7fd8655 too, in the same words (run on both):** `test_story_theme_words` TW1, 11 of 12: five stories of the second theme have a `lead.notice.matter` that the test takes for structure. Not looked into.
 - `test_story_bots` on 4fdd027f52: **no verdict.** I stopped it at 280 s, it needs 13 to 21 minutes.
 
 ### 3. Orders received and not yet done, in order
@@ -38,7 +39,7 @@ MQ holds no lane now; whoever reads this may take it. Everything written is push
 6. PR's `broke_away` for the villages and the Crown; a second matter for grain and timber villages is done.
 
 ### 4. Runs still out
-- `0101_141500_mq-2b`: b10f8c60aa, 15 suites; taken by GT3 (nine of them), no verdict when I looked at 14:20. **Proved by nobody yet on 2b:** `test_story_bots`, `test_story_play_war`, `data_tools`, `test_pleas_board`, `test_pleas_chronicle`, `test_story_theme_words`, `test_compass_goal`, `test_free_goal`. `test_carters` will come back red in CA7 on that sha, see above. `test_pleas_chronicle` was 10 of 12 on 30 December, and `test_free_goal` GL0 is red on the head itself.
+- `0101_141500_mq-2b`: b10f8c60aa, 15 suites; taken by GT3 (nine of them) and another runner (still to come there: free_goal, compass_goal, story_bots, story_play_war). Answered: `test_story_lines` green, `test_story_theme_words` red as on the base. **Proved by nobody yet on 2b:** `test_story_bots`, `test_story_play_war`, `data_tools`, `test_pleas_board`, `test_pleas_chronicle`, `test_compass_goal`, `test_free_goal`. `test_carters` will come back red in CA7 on that sha, see above. `test_pleas_chronicle` was 10 of 12 on 30 December, and `test_free_goal` GL0 is red on the head itself.
 - `0101_103000_mq-join`, and the older 0101_063500 and 0101_075000: as the section below has them; I did not look for their answers in this session.
 
 ### 5. Never run, never seen, not proved

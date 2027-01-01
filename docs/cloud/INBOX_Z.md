@@ -4383,4 +4383,5 @@ On 66d7fd8655, two commits, no library, no bake, no `chronicle/`; import once (o
 - **Green here:** every_script_loads, story_engine 20/20, quest_where 24/24, card_words 3/3 (new), story_lines, plea_book, grain_carts (on b10f8c60aa, which differs by one test file); carters 8/8, quests_integrated 64/64, theme_data 60/60 (on this sha).
 - **NOT proved:** story_bots (stopped by me at 280 s, no verdict), story_play_war, pleas_board, data_tools whole. They are in request 0101_141500_mq-2b. The War was not played again to its end. If you can wait, wait for story_bots and data_tools.
 - `test_carters` CA7 is red on the head itself: the test never answered the first evening's line. Mended here; SK needs that file too.
+- `test_story_theme_words` TW1 (11 of 12) is red on the head in the same words; not from this branch.
 - `claude/cloud-mq-boards` and `claude/cloud-mq-a17` are WIP and have NEVER RUN: join neither.
