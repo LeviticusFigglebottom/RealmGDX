@@ -48,7 +48,7 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("wagon_and_boy")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var v := (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
-	v.apply_session_config({"orientation": "offer", "seed": 11})
+	v.apply_session_config({"orientation": "offer", "seed": 11, "loot_without_page": true})
 	v.autosave_root = tmp
 	v.prefs_dir = tmp
 	v.enable_autosave = false
@@ -145,6 +145,13 @@ func _run() -> void:
 				ValleyTalk.planted_door_only = plant
 				v.world.teleport_player(v.player_actor, ear + Vector3(0.0, 0.1, 0.0))
 				await _frames(40)
+				if boy.root.rig == null and DisplayServer.get_name() == "headless":      # (without a screen he has no body of his own accord)
+					var rig := VoxelRig.new()
+					boy.root.add_child(rig)
+					rig.build(InnGuest.desc(&"pip"), StandardMaterial3D.new(), null)
+					boy.root.set(&"_anim", RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle).fit(rig))
+					boy.root.rig = rig
+				boy.call(&"_place", v)
 				vt.talk_to_placed(ValleyWilkin.KEY)
 				await _frames(40)
 				var at9: Vector3 = vt.shot.get("at", Vector3.INF)

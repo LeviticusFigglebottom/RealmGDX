@@ -564,6 +564,25 @@ func _of_the_town(talk: ResidentTalk, folk: Array) -> void:
 			talk.close()
 			await process_frame
 		results.append([asked, wrong.size(), wrong.slice(0, 5)])
+	# The rows of a first journey (who could teach me?): first for a newcomer, among the questions of one who has lived here all along.
+	var ways: Array = []
+	for how: Array in [[true, ""], [true, "beginner"], [false, ""]]:
+		if how[0]:
+			KnownHere.apply(st, pid, {"background": {"archetype": "adopt_notable", "adopt_person": 7, "station": "rule", "sex": "f"}})
+		else:
+			(st.get(&"extra") as Dictionary)[pid].erase("known_here")
+		TalkMenu.planted = how[1]
+		talk.close()
+		talk.menus().from_dict(0, {})
+		talk.talk_to(orin)
+		var page: Dictionary = talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [], "menu": [{"id": "scene:keep:ways_marta", "label": "Who here could teach me something?"},
+			{"id": "scene:keep:wilkin_marta", "label": "About your boy."}, {"id": "topic:self", "label": "What do you do here?"}, {"id": "farewell", "label": "Goodbye."}]}, true)
+		ways.append(ids(page["menu"]))
+		talk.close()
+	TalkMenu.planted = ""
+	_ok("MU18", not (ways[0] as Array).has("scene:keep:ways_marta") and (ways[0] as Array).has("menu:questions") and (ways[0] as Array).has("scene:keep:wilkin_marta") and (ways[2] as Array).has("scene:keep:ways_marta"),
+		"who took over a life has a beginner's row among his questions, a newcomer has it first", ways)
+	_ok("MU18", (ways[1] as Array).has("scene:keep:ways_marta"), "planted: the beginner's row stands on his first page", ways[1])
 	st.set(&"rels", was)
 	_ok("MU18", results[0][0] >= 3 and results[0][1] == 0, "one of the town: known to all, and asks by name about his brother from the first moment", results[0])
 	_ok("MU18", results[1][1] > 0, "planted: without the mark he is a stranger to them", results[1])
