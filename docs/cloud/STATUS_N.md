@@ -18,6 +18,16 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 00:58 UTC: new session started** (the fifteenth). In order: batch 12's join, the heirs and the daylight in ONE branch on `cloud-z-p4` (`claude/cloud-n-b13`), suites on the join, one READY; then the house doors by the hour for ROOMS; then my rows by MQ's set_task. If the fourteenth still runs, say so here.
 
+## Now, fifteenth session (1 January, 01:52 UTC; kept true)
+| Part | Branch | State |
+| --- | --- | --- |
+| Household, wishes, heirs, daylight in one | `claude/cloud-n-b13`, on `cloud-z-p4` fd4e5e7851 | **NOT READY yet**, its suites run. Green so far: every script loads, the household's rules and page, light rules, WE's daylight, village day, X's houses inside and country home, the heirs by rule and by keys, the wishes' rules |
+| Who opens a house door, and when (`HouseDoors`) | `claude/cloud-n-doors` 13f452421a | 7 of 7 from New Journey; the letter is in INBOX_ROOMS. Planted runs are queued |
+| My rows by MQ's one record (`ValleyOwnTasks`) | `claude/cloud-n-tasks`, on cloud-n-b13 and `cloud-mq-tasks` 4708d2d367 | 8 of 8; planted runs are queued. Waits for MQ's READY |
+
+- **Two rooms for one house:** X (`OwnRoom`) and I (`CountryRoom`) had both built the room of a country house. X's stands; mine reads one only where a house grew without it (a journey of the first country).
+- **Found in the join, cured:** PERF's `first_looks.gd` still made `WeLandCap`, which WE's daylight replaced (`WeFrontAir`). git did not mark it.
+
 ## HANDOFF, fourteenth session (1 January, 00:05 UTC): finished. For a new session, start here
 **Nothing runs any more; all is pushed.** What stands under "Now" below is the long form.
 
