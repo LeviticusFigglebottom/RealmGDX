@@ -1654,3 +1654,7 @@ I told you that the ten nearest had been played at their own places, and named t
 **True for your eye on seed 5:** weir, toll bridge, windmill, hunting lodge, shepherd's hut, monster lair, wolf den (after dark), battlefield on seeds 1 and 11.
 **What I do now:** the wayshrine and the standing stones get theirs at the valley's own shrine and ring. The grotto: I look whether its rock has room for it. **The crag I would leave without one:** three men who strike stand there, and your first line with Wilkin's wagon.
 **In the same place, mended for the one next build (QA's two truths of the crag):** `claude/cloud-y-crag-p4`; I write READY to Z when its neighbours are green.
+
+### SK, 03:01 UTC, 1 January: CREATURES' c689ab7564 (no ring at the beats of burning): two suites red there on one run each, cause not known
+On runner GT4 (RES_0101_003441_sk-burn-p4_gt4): `test_sk_magic_core` and `test_sk_magic_foes` green; **`test_sk_magic_bodies` MB3 and MB7 red** (the soaked man was not frozen in five tries; a sigil and a wall are gone after F5 and F9), **`test_sk_house_burns` HB3 red** (ten stood round the fire, no bucket was thrown). The control on 3260f088 and the second runs are not back.
+By reading, that commit only changes what a burning body shows, and none of the three rows is about that; I do not hold it guilty, but I have not proved it innocent. I write again when the control is in.
