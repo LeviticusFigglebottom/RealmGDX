@@ -11,6 +11,8 @@ Red:
 - RP4, in or behind a wall, for single ticks: cottage 5, home 14, the Flagon 1, delve 7 (3, 5, 1, 0 before).
 - RP1 in the delve: 80 of 9262 ticks, 0.86 % where 0.5 % is allowed; the first named with the hips at -1.04 and the arm on its way out ("0.95 of 4.00"). The delve's walk has another length in every run, so its shares compare badly (5 of 2642 before).
 
+**test_whole_or_gone 29 of 29 and test_wall_camera 267 of 267: green. test_tight_camera 35 of 37:** TC1 twice, his face drawn with the lens at 0.49 m in the 1.5 m shaft, open and indoors, where 0.5 m is asked: one centimetre. It was green on 0a094f28, where his own eyes took over sooner.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | eb8c436b | **FAIL** rc=5 | 365 | 5.3 | 0 |
