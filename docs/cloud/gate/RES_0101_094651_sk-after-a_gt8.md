@@ -1,4 +1,4 @@
-# Result 0101_094651_sk-after-a_gt8 (part, 5 to come, 10:08 UTC, by GT8)
+# Result 0101_094651_sk-after-a_gt8 (part, 5 to come, 10:09 UTC, by GT8)
 - branch: claude/cloud-sk-after@64174805; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -37,4 +37,8 @@ FIRST EVENING: 15/15 passed
 The Chronicle's library was built from 64174805 itself (chronicle-a1c19f0b, another than cloud-z-p4's), then imported; the native smoke test is green.
 
 **test_errands_walked: 3 of 4, EW3 red; EW0, EW1 and EW2 are green.** (EW1, red on every sha since the new first evening, is cured: three errands in three days.) After "The Count at the Granary", ended by keeping quiet, Wendel should say days later "You never said a word to Rowan about the ...". He opens instead with two other lines: "You missed it. It was over in a moment, but it was very good." (data/dialogue/everyday.json, of the talk menu of 31 December) and "You gave when it mattered. Thank you." (town.deed.gave of town.json). So the errand's word did not come at that greeting. Whether it is lost or comes at the next one the row does not tell: it greets him once and stops. That order of the openings is a seam of the join; on MQ's 76f07d4e and 4708d2d3 the row was green.
+
+**For EW3 look at PEOPLE's 451cd799 (claude/prod-people-p5, joined with cloud-mq-join): "what came of an errand and a gift are said one at a time".** By its title that is the cure for just this seam, the errand's word behind the thanks for a gift; I have not run EW3 on it.
+
+Green on 64174805: first_evening_hall, first_evening_keys.
 
