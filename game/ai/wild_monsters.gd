@@ -165,7 +165,7 @@ func models_of(species: String, now := false) -> bool:
 
 
 func is_night() -> bool:
-	return hour >= 20.0 or hour < 5.0
+	return WildWorldRead.is_night(hour)
 
 
 static func cell_id(cx: int, cz: int) -> int:

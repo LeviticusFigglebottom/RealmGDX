@@ -122,7 +122,7 @@ static func _bed(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, here: D
 		choices.append({"id": TownDuties.PART + ":bed:favour", "text": word("bed", "favour", here).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
 			"enabled": why == "", "hint": why if why != "" else word("bed", "favour_hint", here)})
 	for o2: Dictionary in ValleyRest.wait_options(now):
-		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2["id"]), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
+		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2.get("words", o2["id"])), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.show_page(lv, TownDuties.PART, {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": word("bed", "body", here),
 		"facts": [{"k": ValleyRest.word("fact_time"), "v": ValleyRest.clock_text(now)}], "choices": choices, "show_hints": true})

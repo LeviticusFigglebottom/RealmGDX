@@ -325,7 +325,7 @@ func _road() -> void:
 		return
 	rl.open_card(v, ps[0])
 	await _frames(4)
-	var c := WeatherActs.coming(v, 12)
+	var c := WeWeatherLife.coming_said(v, 12)      # (sleet is said by its name, and before the state turns)
 	var ids := LJ.card_ids(v)
 	var pressed := LJ.press_card(v, "sky")
 	await _frames(4)
@@ -374,7 +374,9 @@ func _lands(a: RigActor, o: ValleyOpenSky) -> void:
 	_gate("OJ7", entered and o.said.filter(func(t: String) -> bool: return t.begins_with(nm + ". ")).size() == 1, "the land he comes into is named with its sky, once", str(o.said))
 	_gate("OJ7", (told or WeatherActs.state(ws) == String(spot["over"])) and String(o.ahead.get("state", spot["over"])) == ws.land_state_now(String(spot["land"])),
 		"what stands over the land ahead is told, and it is what blows there", "%s -> %s" % [str(spot), want])
-	_gate("OJ7", o.cap != null and o.cap.state == String(spot["over"]), "and is there to be seen", o.cap.state if o.cap != null else "no cap")
+	var fr := ValleyFront.of(v)                # (the ring of the lands about is looked round in some three seconds)
+	var seen := await _until(func() -> bool: return fr.lands.any(func(l: Dictionary) -> bool: return String(l["state"]) == String(spot["over"])) and not fr.drawn().is_empty(), 12.0)
+	_gate("OJ7", seen, "and is there to be seen", str([fr.lands, fr.drawn()]))
 	# the same moment, two greetings: the place he has just left speaks first, the land's word when that one is gone; neither is lost
 	for fault: bool in [false, true]:
 		o.planted_over = fault

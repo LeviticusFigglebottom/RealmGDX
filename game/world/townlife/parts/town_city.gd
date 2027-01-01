@@ -230,7 +230,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		var key0 := "%d|%d|%s" % [day, absent.size(), str(lost0.keys())]
 		if _given.get(tw.idx, "") != key0:
 			_given[tw.idx] = key0
-			crowd.day_of_town(tw.idx, {"absent": absent, "lost": lost0})
+			crowd.day_of_town(tw.idx, {"absent": absent, "light": [] if is_nan(DayLight.today) else [DayLight.rise_h(), DayLight.set_h()], "lost": lost0})
 		return
 	var sid := sid_of(tw)
 	var crises := dared(lv, tw, tl.crises_at(lv, sid))

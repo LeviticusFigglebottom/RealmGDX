@@ -58,8 +58,7 @@ static func _pos(lv: Node) -> Vector3:
 
 
 static func night(lv: Node) -> bool:
-	var h := WildEncounters.hour_of(lv)
-	return h < 5.0 or h >= 20.0
+	return WildWorldRead.is_night(WildEncounters.hour_of(lv))
 
 
 static func _v3(lv: Node, cm: Variant) -> Vector3:

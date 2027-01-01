@@ -1041,6 +1041,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
+	snap["turn_fade_s"] = 0.0 if _in_dungeon else ValleyFront.turn_fade_s(self)      # cloud WE: a front that comes on is no switch
 	weather_sim = session.weather_sim
 
 	var center := Vector3.ZERO
@@ -1118,6 +1119,7 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 	var dec := _weather_carry.decide(dominant, share, ws.weather_state if ws != null else "", allowed, dt)
 	var wb := String(dec["biome"])
 	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
+		ws.advance_to_tick(maxi(ws.current_tick, session._current_chronicle_tick()))      # cloud WE: the hours of the way are over first: the land's own weather was here at once, for it was counted from the last look at the sky
 		ws.set_biome(wb, false)            # the front carries on into the new biome; its odds take the next turn
 	return wb
 

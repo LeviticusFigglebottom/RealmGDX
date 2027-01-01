@@ -9,6 +9,9 @@ extends RefCounted
 ## bells on the HUD in the town the player walks (Belorgard); `extra_choices` / `choose` offer one small thing to do on
 ## a market day or a feast. RNG: RealmRng STREAM_TWN_LIFE, keys 0x7200.. (this part's namespace).
 
+## Planted fault (tests): the bells by the season's table, whatever the sun does.
+static var planted_clock := false      # op_lint: static ok, a test's
+
 const _ThemeData = preload("res://themes/theme_data.gd")
 const DATA_SUB := "towns/rhythm.json"
 const PART := "rhythm"
@@ -134,6 +137,9 @@ static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: A
 	var bw: Dictionary = bl.get("words", {}) as Dictionary
 	var dawn := _by_season(bl.get("dawn", 6), si)
 	var dusk := _by_season(bl.get("dusk", 18), si)
+	if not is_nan(DayLight.today) and not planted_clock:      # lane N: they ring at the sun's own hours, the dusk bell before the curfew's
+		dawn = roundi(DayLight.rise_h())
+		dusk = mini(roundi(DayLight.set_h()), int(bl.get("dusk_latest", 20)))
 	var bells: Array = [
 		{"id": "dawn", "hour": dawn}, {"id": "noon", "hour": _by_season(bl.get("noon", 12), si)}, {"id": "dusk", "hour": dusk}]
 	if curfew:

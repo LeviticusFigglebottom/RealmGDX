@@ -279,9 +279,9 @@ func _light(slot: int, from: Vector3, to: Vector3) -> bool:
 
 ## A fire laid after dark burns till morning, one laid by day for some hours.
 static func burns_until(tick: int) -> int:
-	var dawn := int(num("beacon", "dawn_h", 6.0) * 60.0)
+	var dawn := int(DayLight.clock_hour(num("beacon", "dawn_h", 6.0)) * 60.0)
 	var minute := posmod(tick, MINUTES_PER_DAY)
-	if minute >= int(num("beacon", "dusk_h", 18.0) * 60.0):
+	if minute >= int(DayLight.clock_hour(num("beacon", "dusk_h", 18.0)) * 60.0):
 		return tick - minute + MINUTES_PER_DAY + dawn
 	if minute < dawn - 60:
 		return tick - minute + dawn
