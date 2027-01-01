@@ -11,7 +11,7 @@ const DIR := "surfacing/moments/"
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 const LIVE_M := 95.0
 const DROP_MORE_M := 25.0
-const LIVE_MOST := 3
+const LIVE_MOST := 6                     # (three were too few at home: lodge, ring and shrine had them, and the den he stood at had none)
 const LOOK_S := 0.4
 const REACH_M := 1.7
 const TALE := "mo_tale"
@@ -183,13 +183,17 @@ func _look(p_lv: Node, at: Vector3) -> void:
 			m.again()
 	if live.size() >= LIVE_MOST:
 		return
+	var near_ones: Array = []
 	for id: String in pl.bodies.rows.keys() + built.keys():
 		var r := row_of(id)
-		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not (_ground_is_in(p_lv, r) if built.has(id) else pl.bodies.is_settled(id) and _is_solid(id)):
+		if live.has(id) or doc_of(String(r["kind"])).is_empty():
 			continue
-		_begin(p_lv, id, r)
-		if live.size() >= LIVE_MOST:
-			return
+		var d := PlaceMoment.flat(at, r["pos"])
+		if d <= live_m(doc_of(String(r["kind"]))) and (_ground_is_in(p_lv, r) if built.has(id) else pl.bodies.is_settled(id) and _is_solid(id)):
+			near_ones.append([d, id])
+	near_ones.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))      # where many lie together, the one he stands at comes first
+	if not near_ones.is_empty():                             # one a look: what it sets down is drawn in this frame
+		_begin(p_lv, String(near_ones[0][1]), row_of(String(near_ones[0][1])))
 
 
 ## The valley's own hand-built places (its shrine, its ring of stones) have no body of the contract, and are the first he meets. `built` of

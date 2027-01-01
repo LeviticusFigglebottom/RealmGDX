@@ -102,7 +102,7 @@ func _by_den(p: Variant, kind: String) -> void:
 		await p.frames(5)
 	var yaw := float(pl.bodies.rows[id]["lie"]["yaw"])
 	for more in 6:
-		if await _stand_near(p, r["pos"], yaw, 38.0):
+		if await _stand_near(p, r["pos"], yaw, 38.0 if String(pl.wn.rec(id).get("fight", "")) != "" else 22.0):
 			break
 	var m := await moment(p, id)
 	if m == null:

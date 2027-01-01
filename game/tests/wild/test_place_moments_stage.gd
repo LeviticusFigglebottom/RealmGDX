@@ -219,6 +219,11 @@ func do(_p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 	return true
 
 
+## (the second end is walked by keys, test_place_moments.gd; here `_ends` sets it)
+static func second() -> bool:
+	return false
+
+
 func to_hour(_p: Variant, h: float) -> void:
 	var c := lv.session.chronicle as StageClock
 	c.t += posmod(int(h * 60.0) - posmod(c.t, 1440), 1440)

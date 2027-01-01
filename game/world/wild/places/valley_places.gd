@@ -32,6 +32,7 @@ extends RefCounted
 const PROVIDER := "places"
 const CAND := "places:"
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
+const OTHERS_M := 4.0          # standing at the thing of a moment, the card of a place farther off than this does not take the key
 const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)
 const ACTS_REL := "surfacing/nature_acts.json"
@@ -1142,6 +1143,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var pz := pos.z
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
+	var at_moment := false                              # ... and the cards of others round about wait as well: turned to the ring of stones he could not howl
 	var doing := moments.candidates(pos)                # a moment of the place, at the thing itself
 	for h: Dictionary in doing:
 		var mp: Vector3 = h["pos"]
@@ -1149,6 +1151,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": MOMENT_DEG if here else -25.0})
 		if here:
 			at_thing[String(h["id"])] = true
+			at_moment = true
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
 			var hid := String(h["id"])
@@ -1172,7 +1175,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			reach = run_m
 		if dx * dx + dz * dz <= reach * reach:
 			var pid := String(p["id"])
-			if has_thing and at_thing.has(pid):
+			if has_thing and at_thing.has(pid) or at_moment and dx * dx + dz * dz > OTHERS_M * OTHERS_M:
 				continue
 			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
@@ -1181,7 +1184,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = n["pos"]
 		var dx := at.x - px
 		var dz := at.z - pz
-		var reach := _nest_reach[i]
+		var reach := _nest_reach[i] if not at_moment else minf(_nest_reach[i], OTHERS_M)
 		if dx * dx + dz * dz <= reach * reach:
 			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true})
 	for r: Dictionary in nature_near(lv, pos):
