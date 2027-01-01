@@ -38,8 +38,8 @@ goes back to what he followed before. Everything may be refused and taken up lat
 
 From New Journey by its buttons, the guided beginning, by keys; he reads all there is on the screen and follows, before everything else, whatever has a word of his
 way in it. Minutes are of play (a real second of walking and talking is a second; reading is not counted), so quarter of an hour of play is a day and a half of the
-clock. **Not two hours each, as ordered:** 8 to 17 minutes, by when each had either found his way or spoken with nearly everybody in the town. What he does after two
-hours was not seen. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hub, over QA's drivers.
+clock. **Not two hours each, as ordered:** before, 14 to 17 minutes; after, 8 to 31. **Whether he plays differently later is not
+shown:** the walker fights every duel with blade and guard, whatever he has learned; that wants a person's hand. All of it by keys; the rows of the lessons by mouse are in the test. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hub, over QA's drivers.
 
 | Who, start, seed | Learns that the way exists | From whom | First thing that changes how he fights | Done by his own hand | What nobody told him |
 | --- | --- | --- | --- | --- | --- |
@@ -48,8 +48,10 @@ hours was not seen. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hu
 | **before:** thief, sword and shield, 1 | 2:03, a stall's button | nobody | **none in 17 minutes** | seven lifts at the stalls, **seven times seen**; twice at law within four minutes | to go low, to keep out of the light, to come from behind. New Journey has no start for him at all |
 | **after:** mage, sword and shield, 1 (two walks) | 1:01; 1:00 | Marta | 2:22; 4:22, Edyth's staff | 2:58; 4:36, the straw burns; then the Fan is his; the first also had his licence at 5:45 | - |
 | **after:** mage, the staff, 5 | 1:01 | Marta | 4:17, the licence; 6:10, Frost | - (the walker refused "I'll burn it": its fault, mended) | - |
+| **after:** mage, sword and shield, 5, 30 min | 0:08, the line on the Growth page; 0:59 | Marta | 11:20, Edyth's staff; 15:54, the licence | 11:57, the straw burns; 12:28, the Fan | at 2:10 he stood before Edyth's card with the errand in its first row and the shut lessons under it, and pressed the lessons: the walker goes by words like "school"; whether a player does too is not known |
+| **after:** archer, sword and shield, 1, 14 min | 0:59 | Marta | 2:09, Lyra's bow | 3:46, the stag | - |
 | **after:** archer, sword and shield, 5 | 1:02 | Marta | 1:57, Lyra's bow | 3:28, the stag; 3:53, the quicker draw | - |
-| **after:** thief, sword and shield, 5 | 0:56 | Marta, for Dain, who is at the war | 2:06, half a turn of the back is enough for his blade | 1:23, the box opens | that the button "while she looks away" does not mean it (letter to X) |
+| **after:** thief, sword and shield, 5, 31 min | 0:56 | Marta, for Dain, who is at the war | 2:06, half a turn of the back is enough for his blade | 1:23, the box opens | that the button "while she looks away" does not mean it (letter to X) |
 
 **Found by the walks and cured here:** in seed 5 Dain is with the levy before the first evening, and the thief's way was shut in that world: his box lies under Marta's bar
 then, and the scene is hers. Whoever walked away in the middle of one of these talks had taken the person's whole page with him, and Marta's bed with it: a talk that is shut is over now, and its row stands again, on Edyth's healer's card too. With a full belt the lent bow lay unseen in the pack: it is put into his
