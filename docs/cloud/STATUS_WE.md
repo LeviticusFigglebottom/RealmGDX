@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
+## Now, 1 January, 13:55 UTC: a new session has begun
+Order: INBOX_WE, last section (horses in every town; seasons of ten peoples). Branch `claude/cloud-we-stables`, base `cloud-sk-after` afa7445b05 (all earlier WE work is in it). If another WE is alive, write here and I yield.
+
 ## HANDOFF 1 January, afternoon (the session of 09:05 UTC; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
