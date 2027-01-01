@@ -1,4 +1,4 @@
-# Result 0101_093517_people-p5-c_gt4 (part, 10:08 UTC, 1 to come)
+# Result 0101_093517_people-p5-c_gt4 (FINAL)
 - branch: claude/prod-people-p5; run on 5c9bd12e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 3 not green; SCRIPT ERROR 0
 
@@ -6,6 +6,9 @@
 What I wrote here at 09:55 (the order of the play, the way back from the page) was not the cause; I ran both, neither cured HP4.
 
 test_followups: superseded by 0101_100624_people-p5-d, see there (451cd799).
+
+test_story_scene: GT8 plays it on the newer f03ba09a (0101_103911); not run here.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -33,5 +36,3 @@ FAIL HP4 the goal led him to its people, outside, and into Uliamund  [{ "hewer":
 FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["cart_body", "rubble", "rubble", "rubble"]]
 SUMMARY 7/9
 ```
-
-To come: test_story_scene
