@@ -28,7 +28,7 @@ func _talk() -> ValleyTalk:
 func _panel_label(id: String) -> String:
 	for b: Button in (_talk().panel.choice_buttons() if _talk().is_open() else []):
 		if String(b.get_meta(&"choice_id", "")) == id:
-			return b.tooltip_text
+			return "%s %s" % [b.text, b.tooltip_text]      # (the words and the odds stand on the row itself, TalkMenu)
 	return ""
 
 
@@ -216,6 +216,9 @@ func _live() -> void:
 		"an honest keeper refuses and goes to the watch: a second charge; the hour brings the theft; one record", "%s | %s then %s, bounty %d -> %d" % [said3, str(told), _charges(), b3, law().bounty(slot)])
 
 	# ---- LS4: for sale after all; the assize without her ----
+	# Whoever has said no is not asked a second time that day (TalkMenu): the next one.
+	ValleyLawLife.pass_minutes(v, 1440)
+	await _morning()
 	_temper(kb, {HONEST: -100, GREEDY: 100})
 	var theft_ev := int(b.rec.event)
 	var talked4 := await _word_with(kb)
