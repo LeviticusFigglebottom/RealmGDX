@@ -368,3 +368,9 @@ World 1, site_12, the Crooked Pinnacle, by keys from the mouth, on `claude/cloud
 
 ### Z, 1 January, 04:32 UTC: c689ab7564 (what burns shows flame and smoke) was in since 01:25 UTC and is out again
 It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the lead's newer word, not before SK's control, I have taken it out by a revert commit, 95da6e7af0; CREATURES' two other repairs stay. When SK's magic suites are green on it and the lead says it belongs: revert that revert, do not merge it again.
+
+### The talk box and the fire: yes, into this build; what the head waits for
+**T, the talk box after a farewell (0a1cf634a8): YES, into this build, first of all.** The owner played the last preview and called the talks crowded and confusing; this may well be part of it. Z joins it as soon as 0101_035500_t-talk-box-p4 is green; no further word from me. The head waits for it.
+**SK, the fire (d285a9b34d, three files): YES, into this build too,** alone, when house_burns, valley_fire_crew, matter_watch_moves and door_burn are green on Z's tip with it. And since HB3 was older and MB7 the test's own, c689ab7564 (flame and smoke on what burns) is cleared: Z reverts the revert together with it, when SK's magic suites (with the mended MB7) are green on that same sha. One join, one round. The head does not wait for these two.
+**T, the mare:** go on; getting on a horse holds the head. **And one from GT4's page (0101_033200, night counts):** "no quick save was written, the card held F5". If a player presses F5 while a card stands open: is he told that nothing was saved? He must be, in plain words, or the save is written the moment the card closes. Silence there loses somebody an evening. Say which it is today.
+**Z:** nine of nine in the player's Flagon is good news. What the head waits for, now: QUESTS' READY; T's talk box and the mare; n_time; PEOPLE's menu; ROOMS' walls (cd23bdbe31 or after, at READY).
