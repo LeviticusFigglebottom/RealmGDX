@@ -24,18 +24,22 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, w: Dictionary
 		return {}
 	var eid := int(String(w["id"]))
 	var out := place(rec, String(w["work"]), eid, bridges)
-	var who := hands(rec, cast, ctx, eid, seed, out["at"]).slice(0, (out["stands"] as Array).size())
+	var n: Array = ru["people"]
+	var free := hands(rec, cast, ctx, eid, seed, out["at"])
+	var who := free.slice(0, mini(int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1), (out["stands"] as Array).size()))
 	if who.is_empty():
 		return {"id": String(w["id"]), "who": {}}
-	out.merge({"id": String(w["id"]), "work": String(w["work"]), "tools": ((ru["tools"] as Dictionary)[String(w["work"])] as Array).duplicate(), "who": {}})
+	out.merge({"id": String(w["id"]), "work": String(w["work"]), "tools": ((ru["tools"] as Dictionary)[String(w["work"])] as Array).duplicate(), "who": {}, "next": free.slice(who.size(), who.size() * 2)})
+	# Of a morning they stay at home until they go: whoever was out in the fields at seven (spring and autumn) had no time left to be there by nine.
+	var first := int(((ru["hours"] as Array)[0] as Array)[0])
 	for k in who.size():
-		out["who"][who[k]] = (ru["hours"] as Array).map(func(h: Array) -> Array: return [int(h[0]), int(h[1]), KIND, str(k)])
+		out["who"][who[k]] = [[first - 2, first, "home", ""]] + (ru["hours"] as Array).map(func(h: Array) -> Array: return [int(h[0]), int(h[1]), KIND, str(k)])
 	return out
 
 
 # ------------------------------------------------------------------ who
 
-## The ids of those who are taken on: grown, without a trade, a stall, a watch or an office. Whoever fetches the water or has the village's
+## The ids of those who may be taken on, the first asked first: grown, without a trade, a stall, a watch or an office. Whoever fetches the water or has the village's
 ## lantern comes last, so that a door has somebody behind it. The nearest houses are asked first, `crew.near_m` by `crew.near_m` (whoever was
 ## drawn from the far end of a walled town was two hours on the way, stood there at a quarter past ten, and spent his noon in the street).
 static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int, at: Vector2) -> Array:
@@ -57,22 +61,24 @@ static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, 
 		var far := floorf(at.distance_to(door.get(String(r.get("home", "")), rec["pos"])) / float(ru["near_m"]))
 		can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, LOT, eid & 0x7FFFFFFF) + far + (1000.0 if last else 0.0), id])
 	can.sort()
-	var n: Array = ru["people"]
-	return can.slice(0, int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1)).map(func(c: Array) -> String: return String(c[1]))
+	return can.map(func(c: Array) -> String: return String(c[1]))
 
 
 ## Whom of `crew` the day `st` (CityDay's) leaves at it, as `st.called` has it: nobody on a feast, a day of rest or in one of `crew.spared`'s
-## troubles, nor in the hours of a curfew; and not who has gone to a market or to the next place that day.
+## troubles, nor in the hours of a curfew; and not who has gone to a market or to the next place that day: the next one asked (`crew.next`) has
+## his place and his tool while he is away (of three to five as good as two were gone some days, and the heap was one man's).
 static func today(crew: Dictionary, st: Dictionary) -> Dictionary:
 	var out := {}
 	if crew.is_empty() or bool(st.get("feast", false)) or bool(st.get("rest", false)) \
 			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in (rules()["spared"] as Array)):
 		return out
 	var away: Dictionary = (st.get("absent", {}) as Dictionary).merged(NeighbourWalk.gone(st))
+	var next: Array = (crew.get("next", []) as Array).filter(func(id: String) -> bool: return not away.has(id))
 	for id: String in crew["who"]:
 		var rows := (crew["who"][id] as Array).filter(func(r: Array) -> bool: return not _curfew(st, int(r[0]), int(r[1])))
-		if not away.has(id) and not rows.is_empty():
-			out[id] = rows
+		var by: Variant = id if not away.has(id) else next.pop_front()
+		if by != null and rows.any(func(r: Array) -> bool: return String(r[2]) == KIND):
+			out[by] = rows
 	return out
 
 
