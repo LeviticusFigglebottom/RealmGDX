@@ -1,6 +1,6 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (part, 08:13 UTC, 2 to come)
+# Result 0101_013208_t-player-keys-p4_gt4 (part, 08:15 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+- 5 pass, 2 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_input_prompt_words, test_leaving_asks.
 
@@ -25,6 +25,7 @@ On the newer f20781d5 from here: test_z_leftovers, test_input_prompt_words.
 | test_map_stall (on eb1142ca) | - | PASS | 403 | 4.8 | 0 | - | eb1142ca |
 | test_z_one_teacher | - | PASS | 268 | 5.8 | 0 | - | 7250ded8 |
 | test_z_leftovers | - | RED (exit 1) | 185 | 4.5 | 0 | - | f20781d5 |
+| test_z_leftovers (as before) | - | PASS | 148 | 4.6 | 0 | - | f20781d5 |
 
 test_no_template_words, the failing lines:
 ```
@@ -37,4 +38,4 @@ FAIL ZL2 at the door he has found the house, and the goal is the bed  [["ask", {
 Z LEFTOVERS: 3/4 passed
 ```
 
-To come: test_input_prompt_words, test_z_leftovers (as before)
+To come: test_input_prompt_words
