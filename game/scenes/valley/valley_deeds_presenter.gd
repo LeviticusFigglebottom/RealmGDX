@@ -688,6 +688,20 @@ static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
 	return out
 
 
+## The market's other wares lie each at the stall that deals in such things, of the stalls that are kept now: (shelf, index) -> bool.
+func _lies_at(i: int) -> Callable:
+	var kept := _kept_stalls()
+	var lines: Array = stall_cfg().get("lines", [])
+	return lies_at.bind(i, kept, lines) if i in kept and not lines.is_empty() else Callable()
+
+
+static func lies_at(shelf: String, n: int, i: int, kept: Array, lines: Array) -> bool:
+	var of := kept.filter(func(k: int) -> bool: return shelf in (lines[k % lines.size()] as Array))
+	if of.is_empty():                   # nobody here deals in it: a whole shelf goes to one of them
+		return kept[posmod(shelf.hash(), kept.size())] == i
+	return of[n % of.size()] == i
+
+
 func _levied_keepers() -> Array:
 	var rw: Variant = _session().get(&"realm_watch")
 	return (rw as RealmWatch).levied_keepers() if rw is RealmWatch else []
@@ -802,9 +816,11 @@ func _on_choice(id: String) -> void:
 				close_card()
 				ValleyTalk.of(valley).talk_to(who)
 			elif id == "wares":
+				var seller := int(_card_ctx.get("keeper", 0))
 				close_card()
 				if valley.get("valley_gear") is ValleyGear:
-					(valley.get("valley_gear") as ValleyGear).open_shop("market")
+					(valley.get("valley_gear") as ValleyGear).open_shop("market", 0, "" if seller == 0 else String((dl.store.extra.get(seller, {}) as Dictionary).get("key", str(seller))),
+						_lies_at(shut_stall_near(pos)), "" if seller == 0 else dl.store.first_name(seller))
 			elif (id == "buy_grain" or id.begins_with("buy:") or id.begins_with("sell:")) and by_the_window():
 				open_counter(int(_card_ctx.get("keeper", 0)), &"grain" if id == "buy_grain" else StringName(id.get_slice(":", 1)), id.begins_with("sell:"))
 			elif id == "buy_grain":
@@ -888,7 +904,7 @@ func open_steal(keeper: int) -> Dictionary:
 	var name: String = _deeds().store.first_name(keeper)
 	var seen := String(ValleyAwareness.of(valley)._people(valley.player_actor, self, keeper).get("line", ""))
 	var book := RealmLawBook.of(_session())
-	var least := book.fine("Theft", ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
+	var least := book.fine(String(&"Theft"), ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
 	return _card.present({"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
 		"body": "%s.\n%s %s" % [seen, ScreenWords.w("items.stall.steal_costs", {"money": VoiceWords.money(least)}), WeWeatherLife.cover_hint(valley).strip_edges()],
 		"choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},

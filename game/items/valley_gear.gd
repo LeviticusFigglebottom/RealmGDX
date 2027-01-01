@@ -442,9 +442,9 @@ func open_found(id: String, fill: Callable) -> Dictionary:
 	return {"ok": true, "opened": true}
 
 
-func open_shop(keeper: String, place := 0) -> ExchangeWindow:
+func open_shop(keeper: String, place := 0, who := "", lies_here := Callable(), called := "") -> ExchangeWindow:
 	var w: ExchangeWindow = TradeWindow.new()
-	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place)
+	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place, who, lies_here, called)
 	return _open(w._start(self, host.get("session"), slot, _text_scale()))
 
 

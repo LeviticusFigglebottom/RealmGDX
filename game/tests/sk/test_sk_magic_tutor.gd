@@ -370,7 +370,7 @@ func _practised(kind: String, id: String) -> void:
 
 
 ## A stall's boards by E and "wares", at whichever stall front is kept now. Null when none is.
-func _boards() -> ExchangeWindow:
+func _boards(want := "") -> ExchangeWindow:
 	var dp := v._deeds_presenter()
 	var places: Object = v.ai_director.residents.get(&"places")
 	for i in int(places.call(&"anchor_count", "market", "stall_front")):
@@ -389,6 +389,9 @@ func _boards() -> ExchangeWindow:
 		if LJ.card_ids(v).has("wares"):
 			LJ.press_card(v, "wares")
 			await J.frames(self, 5)
+			if want != "" and v.valley_gear.is_exchange_open() and not v.valley_gear._exchange.their_things().any(func(t: ItemModel) -> bool: return t.base_id.begins_with(want)):
+				await _shut(v.valley_gear._exchange)          # each stall has its own wares: on to the next
+				continue
 			return v.valley_gear._exchange if v.valley_gear.is_exchange_open() else null
 		if ValleyTalk.of(v).is_open():            # somebody stands before the stall and has the key
 			ValleyTalk.of(v).close()
@@ -433,9 +436,9 @@ func _until_a_tome() -> int:
 
 
 ## The boards of the first stall that somebody keeps, now or some hours on.
-func _any_boards() -> ExchangeWindow:
+func _any_boards(want := "") -> ExchangeWindow:
 	for _i in 10:
-		var w := await _boards()
+		var w := await _boards(want)
 		if w != null:
 			return w
 		ValleyLawLife.pass_minutes(v, 150)
@@ -456,7 +459,7 @@ func _stall() -> void:
 	await J.frames(self, 80)
 	v.session.surfaces.credit_coin(slot, maxi(0, 300 - c.coin(slot)))
 	v.session.purse.reconcile(slot)
-	var w := await _any_boards()
+	var w := await _any_boards("kit.tome_")
 	var had := _tomes().map(func(i: ItemModel) -> int: return i.item_id)
 	var paid := c.coin(slot)
 	var key := ""

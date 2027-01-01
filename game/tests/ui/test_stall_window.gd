@@ -12,6 +12,7 @@ extends SceneTree
 ##   SW11 whole in the smallest window, with the largest letters too
 ##   SW12 a press on Steal takes nothing: it says who sees him and what it may cost, leaving is the first choice; the second press does it
 ##   SW13 what is sold out keeps its line and says so; it cannot be laid on the counter
+##   SW14 three stalls, three counters: every ware of the market at exactly one of them, each with its own memory and purse; an old journey's things are not lost
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
@@ -222,4 +223,38 @@ func _go() -> void:
 	h.ok(none.size() == 1 and String(none[0]["no"]) != "" and n.lay(String(none[0]["key"])) == 0 and n.take.is_empty(), "SW13 sold out keeps its line and says so: %s" % [none.map(func(p: Dictionary) -> String: return String(p["no"]))])
 	n.close()
 	await h.settle(3)
+	_three_stalls()
 	quit(await h.finish("test_stall_window"))
+
+
+func _loaf(t: ItemTrade) -> ItemModel:
+	return ItemSources.make_all([{"base": "bread", "opts": {}, "salt": 0}], t.ledger().data, GearMaker.context(v.session, 7))[0]
+
+
+func _three_stalls() -> void:
+	var s := v.session
+	var slot := v.local_slot
+	var lines: Array = ValleyDeedsPresenter.stall_cfg()["lines"]
+	var names := func(t: ItemTrade) -> Array: return t.stock.map(func(i: ItemModel) -> String: return i.base_id)
+	var one := ItemTrade.open(s, slot, "market")
+	var loaf := PlayerGear.of(s, slot).take_new(_loaf(one), false)
+	var iid := int(loaf.get("item_id", 0))
+	one.sell(iid)                          # a journey from when the market was one shop
+	var all: Array = names.call(one)
+	all.erase("kit.bread")
+	var stalls: Array = []
+	for i in 3:
+		stalls.append(ItemTrade.open(s, slot, "market", 0, "keeper%d" % i, ValleyDeedsPresenter.lies_at.bind(i, [0, 1, 2], lines), "K%d" % i))
+	var shared: Array = []
+	for t: ItemTrade in stalls:
+		shared.append_array(names.call(t))
+	shared.erase("kit.bread")
+	all.sort()
+	shared.sort()
+	h.ok(iid != 0 and shared == all and stalls.all(func(t: ItemTrade) -> bool: return t.stock.size() > 0 and t.stock.size() < all.size()), "SW14 every ware lies at exactly one stall, and none is bare: %s of %d" % [stalls.map(func(t: ItemTrade) -> int: return t.stock.size()), all.size()])
+	h.ok((stalls[0] as ItemTrade).paid_today() > 0 and (stalls[1] as ItemTrade).paid_today() == 0 and (stalls[0]._his()["bought"] as Array).size() == 1, "SW14 what an old journey sold here lies at the first stall he comes to")
+	var b: ItemTrade = stalls[1]
+	var again := int(PlayerGear.of(s, slot).take_new(_loaf(b), false).get("item_id", 0))
+	var it := b.thing(again)
+	var got := b.sell(again)
+	h.ok(bool(got["ok"]) and b.bought_alike(it) == 1 and (stalls[2] as ItemTrade).bought_alike(it) == 0 and (stalls[2] as ItemTrade).paid_today() == 0, "SW14 what he sells to one, the next keeper knows nothing of")
