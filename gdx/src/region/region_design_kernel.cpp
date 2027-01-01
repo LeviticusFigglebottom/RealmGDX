@@ -745,7 +745,141 @@ PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	return out;
 }
 
+// RegionDesign.biome_weights. `basin`: the slot of Belorgard's own land. Single precision where the script keeps a PackedFloat32Array.
+void RegionDesignKernel::weights(double x, double z, int basin, float *out) const {
+	const int n = bn, k = bk;
+	for (int b = 0; b < k; b++) out[b] = 0.0f;
+	if (maxd(std::fabs(x), std::fabs(z)) <= HALF_B) {
+		out[basin] = 1.0f;
+		return;
+	}
+	double amp = 36.0 + maxd(maxd(std::fabs(x), std::fabs(z)) - half, 0.0) * 0.9;
+	double wx = x + (vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed + 641) - 0.5) * amp;
+	double wz = z + (vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed + 643) - 0.5) * amp;
+	double gx = clampd((wx - borg) / bcell, 0.0, (double)(n - 1));
+	double gz = clampd((wz - borg) / bcell, 0.0, (double)(n - 1));
+	int i0 = (int)std::floor(gx), j0 = (int)std::floor(gz);
+	if (i0 > n - 2) i0 = n - 2;
+	if (j0 > n - 2) j0 = n - 2;
+	double fx = gx - (double)i0, fz = gz - (double)j0;
+	const uint8_t *B = bio.ptr();
+	int o00 = (j0 * n + i0) * k, o10 = o00 + k, o01 = ((j0 + 1) * n + i0) * k, o11 = o01 + k;
+	for (int b = 0; b < k; b++)
+		out[b] = (float)(((double)B[o00 + b] * (1.0 - fx) * (1.0 - fz) + (double)B[o10 + b] * fx * (1.0 - fz)
+				+ (double)B[o01 + b] * (1.0 - fx) * fz + (double)B[o11 + b] * fx * fz) / 255.0);
+}
+
+// RegionBiomeLook.LK_*, in its order.
+enum { LK_SEED, LK_X, LK_Z, LK_CELL, LK_WARP, LK_WARP_L, LK_BLUR, LK_CLUMP_L, LK_SHARPEN, LK_CLUMP, LK_HOLD, LK_FADE, LK_RAG, LK_WORN, LK_BASIN, LK_SLOTS, LK_TILL_FADE, LK_TILL_RAG, LK_TILL_BEND, LK_TILL_CLUMP, LK_N };
+
+// RegionBiomeLook.belorgard_weight.
+static double look_basin(const double *P, double x, double z, int64_t s) {
+	if (P[LK_WORN] != 0.0) return 0.0;
+	double d = maxd(std::fabs(x), std::fabs(z)) - HALF_B;
+	if (d <= P[LK_HOLD]) return 1.0;
+	double r = vnoise(x / 30.0 + 3.0, z / 30.0 - 9.0, s + 7101) * 0.7 + vnoise(x / 9.0, z / 9.0, s + 7103) * 0.3;
+	double u = (d - P[LK_HOLD] - P[LK_RAG] * 0.5 + (r - 0.5) * P[LK_RAG]) / P[LK_FADE];
+	return 1.0 - ss(0.0, 1.0, clampd(u, 0.0, 1.0));
+}
+
+PackedByteArray RegionDesignKernel::look_rows(const PackedFloat64Array &p, const PackedFloat64Array &homes, const PackedInt32Array &ones, int block, int n, int j0, int j1) const {
+	PackedByteArray res;
+	if (p.size() < LK_N || bk <= 0 || bk > 256 || block <= 0 || n <= 0 || j1 <= j0 || (int64_t)ones.size() * block < n) return res;
+	const int32_t *one = ones.ptr();
+	const double *P = p.ptr();
+	const double *H = homes.ptr();
+	const int nh = (int)homes.size() / 4, k = bk;
+	const int slots = (int)P[LK_SLOTS] < k ? (int)P[LK_SLOTS] : k, basin = (int)P[LK_BASIN];
+	const int64_t s = (int64_t)P[LK_SEED];
+	const double wm = P[LK_WARP], wl = P[LK_WARP_L], br = P[LK_BLUR], cl = P[LK_CLUMP_L], tf = P[LK_TILL_FADE], tr = P[LK_TILL_RAG], tb = P[LK_TILL_BEND], tc = P[LK_TILL_CLUMP];
+	const float f = (float)br, f6 = (float)br * (float)0.6;
+	const float off[6][2] = { { f, 0.0f }, { -f, 0.0f }, { 0.0f, f }, { 0.0f, -f }, { f6, f6 }, { -f6, -f6 } };
+	float w[256], w2[256];
+	res.resize((int64_t)n * (j1 - j0) * 4);
+	uint8_t *o = res.ptrw();
+	for (int j = j0; j < j1; j++) {
+		const double z = P[LK_Z] + ((double)j + 0.5) * P[LK_CELL];
+		for (int i = 0; i < n; i++, o += 4) {
+			const double x = P[LK_X] + ((double)i + 0.5) * P[LK_CELL];
+			const double bel = look_basin(P, x, z, s);
+			o[3] = (uint8_t)(int)std::round(bel * 255.0);
+			if (one[i / block] >= 0) {
+				o[0] = o[1] = (uint8_t)one[i / block];
+				o[2] = 0;
+				continue;
+			}
+			double wx = x + (vnoise(x / wl + 11.0, z / wl - 5.0, s + 7001) - 0.5) * 2.0 * wm
+					+ (vnoise(x / (wl * 0.33), z / (wl * 0.33), s + 7003) - 0.5) * wm * 0.6;
+			double wz = z + (vnoise(x / wl - 23.0, z / wl + 7.0, s + 7005) - 0.5) * 2.0 * wm
+					+ (vnoise(x / (wl * 0.33) + 4.0, z / (wl * 0.33) - 2.0, s + 7007) - 0.5) * wm * 0.6;
+			weights(wx, wz, basin, w);
+			double top = 0.0;
+			for (int q = 0; q < k; q++) top = maxd(top, (double)w[q]);
+			if (top < 0.999 && br > 0.0) {
+				for (int q = 0; q < k; q++) w[q] = (float)((double)w[q] * 2.0);
+				for (int c = 0; c < 6; c++) {
+					weights(wx + (double)off[c][0], wz + (double)off[c][1], basin, w2);
+					for (int q = 0; q < k; q++) w[q] = (float)((double)w[q] + (double)w2[q]);
+				}
+			}
+			int a = 0, b = 0;
+			double wa = -1.0, wb = -1.0;
+			for (int q = 0; q < slots; q++) {
+				double v = (double)w[q];
+				if (v > wa) {
+					wb = wa; b = a; wa = v; a = q;
+				} else if (v > wb) {
+					wb = v; b = q;
+				}
+			}
+			if (wb <= 0.0) {
+				b = a;
+				wb = 0.0;
+			}
+			double t = wb / maxd(wa + wb, 0.000001);
+			double cn = vnoise(x / cl + 1.7, z / cl - 3.1, s + 7011) * 0.75 + vnoise(x / (cl * 0.3), z / (cl * 0.3), s + 7013) * 0.25;
+			double bump = (t * 4.0 < 1.0 ? t * 4.0 : 1.0) * (a < b ? 1.0 : -1.0);
+			double tt = clampd(0.5 + (t - 0.5) * P[LK_SHARPEN] + (cn - 0.5) * P[LK_CLUMP] * bump, 0.0, 1.0);
+			if (b == a) tt = 0.0;
+			double hold = 0.0, wander = 0.0;
+			bool wandered = false;
+			int own = -1;
+			for (int h = 0; h < nh; h++) {
+				const double *T = H + h * 4;
+				float dx = (float)x - (float)T[0], dz = (float)z - (float)T[1];      // Vector2.distance_to
+				double far = (double)std::sqrt(dx * dx + dz * dz) - T[2];
+				if (far >= tf + tr) continue;
+				if (!wandered) {
+					wandered = true;
+					wander = ((cn - 0.5) * tc + vnoise(x / tb + 5.0, z / tb - 8.0, s + 7015) - 0.5) * tr;
+				}
+				double g = 1.0 - ss(0.0, tf, far + wander);
+				if (g > hold) {
+					hold = g;
+					own = (int)T[3];
+				}
+			}
+			if (own >= 0) {
+				if (a == own) {
+					if (1.0 - hold < tt) tt = 1.0 - hold;
+				} else if (b == own) {
+					tt = maxd(tt, hold);
+				} else {
+					a = tt < 0.5 ? a : b;
+					b = own;
+					tt = hold;
+				}
+			}
+			o[0] = (uint8_t)a;
+			o[1] = (uint8_t)b;
+			o[2] = (uint8_t)(int)std::round(tt * 255.0);
+		}
+	}
+	return res;
+}
+
 void RegionDesignKernel::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("look_rows", "numbers", "homes", "ones", "block", "n", "j0", "j1"), &RegionDesignKernel::look_rows);
 	ClassDB::bind_method(D_METHOD("setup", "data"), &RegionDesignKernel::setup);
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
