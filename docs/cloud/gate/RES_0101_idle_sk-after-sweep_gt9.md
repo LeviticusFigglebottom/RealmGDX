@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 3 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **52 pass, 14 red, 3 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 46
+- **52 pass, 15 red, 2 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 46
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -85,6 +85,7 @@
 | test_war_preset_old_gt9 (waits_three_times_as_long) | 070e4a28 | **FAIL** rc=1 | 777 | 5.2 | 0 |
 | test_war_preset_old_gt9u (what_eats_the_frame_20_s_later) | 070e4a28 | **FAIL** rc=3 | 464 | 4.9 | 0 |
 | test_war_preset_old_gt9v (the_same_with_a_step_of_1.7_s) | 070e4a28 | **FAIL** rc=3 | 455 | 5.0 | 0 |
+| test_war_preset_old_gt9w (which_question_is_slow) | 070e4a28 | **FAIL** rc=3 | 405 | 5.0 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -336,4 +337,31 @@ GT9 0.5 ms _process /root/RealmLauncher/WorldHost/LivingValley/ValleyLand (res:/
 GT9 0.4 ms _process her/WorldHost/LivingValley/WorldHudOrchestrator/HudRoot/NoticeToastBar (res://ui/notice_toast_bar.gd)
 GT9 timed 145 functions
 GT9 tweens 0
+```
+
+**test_war_preset_old_gt9w (which_question_is_slow)** @ 070e4a28 (rc=3, 405 s)
+```
+... last lines:
+   villains:patrol:v1                           life         at (46,-5)  [@interact] Face the ruler's patrol
+   ways_down:lamp                               life         at (-19,4)  [@interact] Speak with Ede Vorrel
+   ways_down:map                                life         at (19,-12)  [@interact] Speak with Halka Brume
+   wayside:o:east_caravan_highroad:90:trace     life         at (90,1)  [@interact] Look at the burned camp
+   wayside:v:deepwood_glade_trail#0:camp        life         at (37,92)  [@interact] Rest at the camp
+PASS [OLD] the crown's card said it is at war  (A Beset Crown / The Duchy of Toruford, under Frey of Galiaric / 18 towns, 6,620 people, 907 in the treasury. / 2 neighbours outweigh you. The strongest, the Kingdom of Caelunias, can call out 415 men to your 130. If war comes, be ready to pay or give up land. / It is at war with the Duchy of Rosarfell.)
+GT9 terms 0 s: terms at (-35.27283, 2.106225, 24.47908), 72.3 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 12 s: terms at (-30.51939, 2.372482, 25.23159), 67.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1559.5 ms
+GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1536.3 ms
+GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1647.1 ms
+GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1541.7 ms
+```
+
+test_war_preset_old_gt9w (which_question_is_slow) @ 070e4a28, lines asked for:
+```
+GT9 terms 0 s: terms at (-35.27283, 2.106225, 24.47908), 72.3 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 terms 12 s: terms at (-30.51939, 2.372482, 25.23159), 67.4 m off, state coming, prompt '', he at (36.45162, 2.442071, 33.25267)
+GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1559.5 ms
+GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1536.3 ms
+GT9 res://scenes/valley/valley_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1647.1 ms
+GT9 res://world/settlement/settlement_talk.gd: scenes <RefCounted#-9223370172201425517>, first_keys ["own_life_caller", "wilkin"] in 1541.7 ms
 ```
