@@ -1,4 +1,4 @@
-# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:44 UTC, by GT3)
+# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:45 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try49-p4 @ fdab99e19; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_town_duties.without_the_switch_19b49d40fc.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,7 +7,7 @@
 
 ```
 
-**GT3 has test_hamlets_whole, test_settlement_people, test_seats, test_quarters, test_house_trades, test_town_duties**, the six GT4 left free, on fdab99e197. The whole output of each stands below as it ends.
+**GT3's six on fdab99e197: test_hamlets_whole, test_settlement_people, test_seats, test_quarters, test_house_trades GREEN; test_town_duties RED**: five villages of seed 1 (fjordfolk, clanfolk, wellfolk, canopy_kin, forgefolk) have no stable. The same suite on 19b49d40fc, the branch without the switch, follows, to say whether number 5 brings it. The whole output of each stands below.
 
 **Every line, whole, of the runs that have ended:**
 
