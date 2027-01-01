@@ -577,6 +577,18 @@
   "gone": [
    "That's settled already. Somebody was quicker."
   ],
+  "call_after": [
+   "There's an end to that other matter, by the way.",
+   "{name}. You'll want to hear how it went."
+  ],
+  "after": [
+   "You left \"{title}\" to others.",
+   "\"{title}\": that's over."
+  ],
+  "after_none": [
+   "The paper's down from the board. Nobody could tell me who saw to it, or if anybody did.",
+   "Nobody asks for it any more. I never heard that it ended well."
+  ],
   "bye": "That's all.",
   "duty": "{boss} has the day's work for you. Look {find}."
  },

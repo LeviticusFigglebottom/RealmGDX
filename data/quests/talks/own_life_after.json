@@ -1,0 +1,32 @@
+{
+ "_doc": "Cloud X: the same person, on the day it is known how the matter he left to others ended. Once.",
+ "id": "own_life_after",
+ "who": "own_life_caller",
+ "owner": "own_life",
+ "starts_when": [
+  "came_of_it"
+ ],
+ "speaks_first": {
+  "call": "{call_after}",
+  "how": "calls_then_opens",
+  "within_m": 6.0,
+  "opens_m": 2.6
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "{came_of_it}"
+   ],
+   "again": [
+    "{came_of_it}"
+   ],
+   "rows": [
+    {
+     "id": "bye",
+     "say": "{bye}",
+     "ends": true
+    }
+   ]
+  }
+ }
+}

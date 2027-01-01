@@ -151,6 +151,10 @@ func _run() -> void:
 		await c.D.press(&"interact")
 		await c.seconds(0.5)
 	print("    AGAIN ", words(), " ", ids())
+	if OS.get_environment("LIFE_ANSWER") == "no":
+		await _left_to_others()
+		quit(await c.end("OWN LIFE"))
+		return
 	var took := await press_row("yes")
 	for _i in 180:                           # a story writes itself into the journal at its next look round, within a second or two
 		if not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty():
@@ -196,6 +200,42 @@ func _three_ways() -> void:
 		sent[g] = "duty" if fits.has("duty") else String(Matter.pick(c.v, c.v.local_slot, fits).get("title", ""))
 		same[String(Matter.pick(c.v, c.v.local_slot, (lives["noble"] as Dictionary)["fits"]).get("title", ""))] = true
 	c.gate("OL10", sent["noble"] != "" and sent["beggar"] != "" and sent["noble"] != sent["beggar"] and same.size() == 1, "one town, one morning, three ways", str(sent))
+
+
+## He says no. Days later the same person tells him how it ended, once, and nothing else has happened to him for it. The evening after the first
+## morning the one he is wed to comes, if he is; nobody else does.
+func _left_to_others() -> void:
+	await press_row("no")
+	c.gate("OL11", String(rec()["answer"]) == "no" and c.v.session.quest_log.get_entries(c.v.local_slot, "active").filter(func(e: Dictionary) -> bool: return String(e["quest_id"]) == String(rec()["matter"])).is_empty(), "no: it stands in no journal", words())
+	ValleyTalk.of(c.v).close()
+	await c.seconds(1.0)
+	c.gate("OL12a", TownKin.record(c.v).is_empty(), "on the first day nobody else comes", str(TownKin.record(c.v)))
+	var wed := 0
+	for n: Dictionary in c.v.session.chronicle.get_notables(0):
+		if int(n["id"]) == int(c.v.session.journey.get("person_id", 0)):
+			wed = int(n.get("spouse", 0))
+	var days := 0
+	while ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "" and days < 20:
+		c.v.session.deeds.advance_minutes(1440)
+		days += 1
+		await c.seconds(2.5)
+	var kin := TownKin.record(c.v)
+	c.gate("OL12", kin.is_empty() or wed != 0 and String(kin["pid"]) == str(wed) and String(kin["pid"]) != String(rec()["pid"]), "afterwards only the one he is wed to", "wed %d, %s" % [wed, str(kin).left(200)])
+	if not is_instance_valid(ol().figure):
+		c.v.session.deeds.advance_to_hour(10)
+		await c.seconds(2.0)
+	await _to_them(ol().figure.global_position)
+	for _i in 600:
+		if ValleyTalk.of(c.v).is_open():
+			break
+		await c.D.frames(1)
+	var heard := words()
+	print("    AFTER (", days, " days) ", heard)
+	c.gate("OL13", ValleyTalk.of(c.v).is_open() and heard.contains(String(rec()["title"])), "they tell him how it ended, unasked", heard)
+	await press_row("bye")
+	ValleyTalk.of(c.v).close()
+	await c.seconds(1.0)
+	c.gate("OL14", ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "" and String(rec().get("after", "")) == "told", "once", str(rec()))
 
 
 ## Every life's sentences find their form of address: a life without one says none (it read "Nobody's spoken against you, .").

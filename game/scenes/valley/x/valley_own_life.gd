@@ -20,6 +20,7 @@ const NAME := "own_life"
 const KEY := "own_life_caller"
 const SCENE := "own_life"
 const SCENE_AGAIN := "own_life_again"
+const SCENE_AFTER := "own_life_after"
 const VERSION := 1
 const EVERY_S := 0.25
 const SAID := 2                       # things said unasked before the matter; the rest waits for his questions
@@ -173,10 +174,11 @@ static func _caller(s: ValleySession, rec: Dictionary, slot: int) -> Dictionary:
 	for n: Dictionary in ch.call(&"get_notables", 0):
 		if int(n["id"]) == me:
 			mine = String(n["name"])
-	for want: Variant in life(rec).get("callers", []):
+	for want: Variant in (life(rec).get("callers", []) as Array) + ["anybody"]:      # of his own life, else a neighbour: a town has people
 		for c: Dictionary in all:
 			var fits := String(want) == "servant" and String(c.get("station", "")) == "servant" and String(c.get("master", "")) == mine \
-				or String(want) != "servant" and String(c.get("station", "")) != "servant" and String(c["role"]) == String(want)
+				or String(want) != "servant" and String(c.get("station", "")) != "servant" and String(c["role"]) == String(want) \
+				or String(want) == "anybody" and not String(c["role"]) in ["ruler", "child"]
 			if fits and int(c["age"]) >= 16 and TownFolk.raise(ch, sid, int(c["id"]), String(c["role"])) == "":
 				return c
 	return {}
@@ -303,6 +305,8 @@ func _talk(lv: Node, rec: Dictionary) -> void:
 
 func _on_heard(scene: String, _answered: bool) -> void:
 	var rec := record(_lv)
+	if scene == SCENE_AFTER and not rec.is_empty():
+		rec["after"] = "told"
 	if scene == SCENE and not rec.is_empty() and String(rec["state"]) == "due":
 		rec["state"] = "told"
 
@@ -314,6 +318,8 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		return false
 	match String(name):
 		"due": return String(rec["state"]) == "due" and _awake >= AWAKE_S
+		"came_of_it": return _came_of_it(rec)
+		"call_after": return _words(rec, "call_after", 0)
 		"matter_open": return String(rec["answer"]) == "" and not _matter(rec).is_empty()
 		"no_matter": return _matter(rec).is_empty()
 		"call": return _words(rec, "call", 0)
@@ -343,6 +349,16 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 			rec["answer"] = "no"
 			return {"ok": true, "says": [_words(rec, "no_said", 1)]}
 	return {"ok": false}
+
+
+## How the matter he left to others ended, told once on a later day; "" for nothing to tell.
+func _came_of_it(rec: Dictionary) -> String:
+	if String(rec["state"]) != "told" or String(rec["answer"]) == "yes" or String(rec.get("after", "")) == "told" or TownLife.today(_lv) <= int(rec["day"]):
+		return ""
+	var how := Matter.without_him(_lv.get(&"session"), _slot(_lv), String(rec["matter"]))
+	if how.is_empty():
+		return ""
+	return ("%s %s" % [_words(rec, "after", 1).format({"title": String(rec["title"])}), String(how["text"]) if String(how["text"]) != "" else _words(rec, "after_none", 2)]).strip_edges()
 
 
 ## The matter is chosen once, when it is first asked for, and stands while it runs.

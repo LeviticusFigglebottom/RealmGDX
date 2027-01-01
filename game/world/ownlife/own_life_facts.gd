@@ -101,12 +101,17 @@ static func _me(s: ValleySession) -> int:
 	return int((s.journey as Dictionary).get("person_id", 0))
 
 
+const NO_ARMS := ["feet", "hands", "legs", "cloak", "arms"]      # a mail shirt is told of, boots are not
+
+
 ## The weapons he has by name, then what is made to stop one; clothes are no arms. At most three, "" for bare hands.
 static func arms(s: ValleySession, slot: int) -> String:
 	var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
 	var by := {&"weapon": [], &"shield": [], &"armour": []}      # theme-lint: ok (kinds of GearCatalog, never shown)
 	for it: ItemModel in (led.list_items(slot) if led != null else []):
 		var named := it.display_name.left(1).to_lower() + it.display_name.substr(1)
+		if by.has(GearCatalog.kind(it)) and GearCatalog.slots_for(it).any(func(w: String) -> bool: return w.get_slice(":", 0) in NO_ARMS):
+			continue
 		if by.has(GearCatalog.kind(it)) and not (by[GearCatalog.kind(it)] as Array).has(named):
 			(by[GearCatalog.kind(it)] as Array).append(named)
 	var names: Array = []

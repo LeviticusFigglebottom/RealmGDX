@@ -1037,6 +1037,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var own_life := opening_start and bool(bg_in.get("takeover", false)) and ValleyOwnLife.group_of(String(bg_in.get("role", ""))) != ""
 	if own_life:
 		journey["own_life"] = String(bg_in["role"])      # cloud X: he wakes in that life and somebody of it comes (ValleyOwnLife), from a fresh journey on
+		journey["kin"] = TownKin.WED_ONLY                # and on the evening after the one he is wed to, if he is
 	elif opening_start and not bg_in.is_empty():
 		journey["kin"] = "due"      # somebody of the past they chose comes on the first evening (TownKin), once, on a fresh journey only
 	WaysDown.begin(journey)                # cloud PR: who asks him down under the hills, from a fresh journey on

@@ -39,3 +39,18 @@ static func duty(lv: Node, points: int, words: String) -> Dictionary:
 		return {}
 	return {"quest_id": "duty", "kind": "duty", "title": TownDuty.word(lv, rec, "goal_ask_short"), "offer": TownDuty.say(lv, rec, words), "objective": TownDuty.word(lv, rec, "goal_ask"),
 		"days": 0, "town": "", "points": points}
+
+
+## What became of a matter he did not take, once nobody asks for it any more: {} while it still runs or he has it in hand after all, else
+## {"text"}: how its story ended without him, "" where the game keeps no word of it.
+static func without_him(s: ValleySession, slot: int, id: String) -> Dictionary:
+	if id == "" or id == "duty" or not s.quest_log.get_entry(slot, id).is_empty():
+		return {}
+	for n: Dictionary in s.quest_board.notices(slot):
+		if String(n["quest_id"]) == id:
+			return {}
+	if id.begins_with(ValleyQuestBoard.STORY_PREFIX):
+		for j: Dictionary in StoryEngine.of(s).journal(slot):
+			if String(j["line"]) == id.trim_prefix(ValleyQuestBoard.STORY_PREFIX):
+				return {"text": String(j.get("ending_text", ""))} if String(j["state"]) == "done" else {}
+	return {"text": ""}
