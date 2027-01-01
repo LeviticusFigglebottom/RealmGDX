@@ -1,7 +1,10 @@
 # RES 0101_131352_people-tl9-on-sk_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 13:25 UTC. claude/cloud-pr-bed c3bf45a37. **Taken by GT7, 13:15 UTC: test_sk_teachers_live.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 13:29 UTC. claude/cloud-pr-bed c3bf45a37. **Taken by GT7, 13:15 UTC: test_sk_teachers_live.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**TL9 is red here too, in the same words as on people-p5-ready 1a87d2ffe:** the card with the row "read" is empty when his Lore is 2, and all after it is right. So it did not come in with people-p5-last; it stands on c3bf45a37 already.
+**TL2 and TL6 are red here and green on 1a87d2ffe** (one run each).
 
 ## Red
 - `test_sk_teachers_live` rc 1, 403 s, 0 SCRIPT ERROR, peak 5732 MB, 1 beside at start
