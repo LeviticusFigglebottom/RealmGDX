@@ -1,6 +1,6 @@
-# Result 0101_035500_t-talk-box-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_035500_t-talk-box-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-t-talk-box-p4 @ 0a1cf634; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -9,6 +9,7 @@
 **test_trade_and_talk_small is green, whole** (41 passed and 7 failed on 0da9deaa). So the two talks whose rows the wheel could not reach at 1.75 were the talk box that stood two to four screens high, and this commit cures it.
 
 **test_trade_window: 84 of 85, one row, TW11:** at 1.75 the list changes its width with what the pointer is on, 349 and 362 wide.
+It was green on 5ee154bc (GT3). The row "z tip cbfbd58e" says whether the joined tree has it without the talk box.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
