@@ -533,7 +533,10 @@ const HURT_KEY := "hint:hurt"
 
 
 func _hurt_hint(h: ValleyHUD) -> void:
-	if met.has(HURT_KEY) or h.in_the_thick() or not h.visible:
+	var sess := host.get(&"session") as GameSession
+	var log: PlayerQuestLog = sess.quest_log if sess != null else null
+	var slot := int(host.get(&"local_slot"))
+	if log == null or log.was_hinted(slot, HURT_KEY) or h.in_the_thick() or not h.visible:
 		return
 	var a: Variant = host.get(&"player_actor")
 	if not (a is RigActor) or not is_instance_valid(a) or (a as RigActor).vitals == null:
@@ -541,11 +544,8 @@ func _hurt_hint(h: ValleyHUD) -> void:
 	var v := (a as RigActor).vitals
 	if v.hp <= 0.0 or v.hp > v.max_hp * HURT_SHARE:
 		return
-	met[HURT_KEY] = played_min()
-	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
-	if o != null and o.line() != null:
-		o.line().set_first_met(int(host.get(&"local_slot")), met)
-	var line := hurt_words(PlayerGear.of(host.get(&"session"), int(host.get(&"local_slot"))))
+	log.note_hinted(slot, HURT_KEY)
+	var line := hurt_words(PlayerGear.of(sess, slot))
 	h.show_toast(line, 8.0)
 	h.note_hint(line)
 
