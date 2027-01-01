@@ -215,6 +215,17 @@ func _run() -> void:
 		var more := String(others[i % others.size()])
 		if more != own and not laid.has(more):
 			jobs.append([kinds[i], more, i])
+	if int(opt["part"]) == 0:
+		for form: String in ["boat_longhouse", "blackhouse", "yurt_great"]:      # these are a town's inn, tavern, guildhall and court at once
+			var first := {}
+			var same: Array = []
+			for use3: String in ["home", "inn", "tavern", "guild", "court"]:
+				var told := (_grow(form, 101, 2, RoomsSwitch.LIVED_IN, use3)["meta"].get("filled", []) as Array).filter(func(q: Array) -> bool: return String(q[0]) != "hanging").map(func(q: Array) -> String: return q[0])
+				told.sort()
+				if first.has(str(told)):
+					same.append([first[str(told)], use3, told])
+				first[str(told)] = use3
+			_ok("HF9", same.is_empty(), "%s: as home, inn, tavern, guildhall and court five different rooms" % form, same if not same.is_empty() else first.keys())
 	var solid := _solid()
 	var planted := false
 	for j in jobs.size():

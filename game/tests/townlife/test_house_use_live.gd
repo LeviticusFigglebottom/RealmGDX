@@ -46,7 +46,7 @@ static func unlike(a: Dictionary, b: Dictionary) -> Array:
 	return out
 
 
-## The way through the grown house from inside its door to `to` (voxels), a body half a metre wide, a step of 4 voxels.
+## The way through the grown house from inside its door to `to` (voxels), a body three quarters of a metre wide, a step of 4 voxels.
 static func way(vol: VoxelVolume, fd: Array, to: Vector3i) -> Array[Vector3i]:
 	var sz := vol.get_size()
 	var data := vol.get_data()
@@ -67,15 +67,15 @@ static func way(vol: VoxelVolume, fd: Array, to: Vector3i) -> Array[Vector3i]:
 		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
 			var x := c.x + d.x
 			var z := c.z + d.y
-			if x < 6 or z < 6 or x >= sz.x - 6 or z > int(fd[2]) - 6:
+			if x < 7 or z < 7 or x >= sz.x - 7 or z > int(fd[2]) - 6:
 				continue
 			for py in range(c.y + 4, c.y - 6, -1):
 				if py > 0 and py + 30 < sz.y and data[x + sz.x * z + lay * (py - 1)] != 0 and data[x + sz.x * z + lay * py] == 0:
 					var n := Vector3i(x, py, z)
 					if not from.has(n):
 						var free := true
-						for dx: int in [-5, 0, 5]:
-							for dz: int in [-5, 0, 5]:
+						for dx: int in [-6, 0, 6]:
+							for dz: int in [-6, 0, 6]:
 								for up: int in [5, 9, 14, 20, 28]:
 									free = free and data[x + dx + sz.x * (z + dz) + lay * (py + up)] == 0
 						if free:
@@ -127,9 +127,9 @@ func _inn(drive: RefCounted, part: Dictionary, rec: Dictionary) -> void:
 	var ctx: Dictionary = (part.get("style", {}) as Dictionary).merged({"rooms": part["rooms"], "use": part["use"]})
 	var g := Craft.new().grow_structure(String(part["type"]), int(part["seed"]), ctx)
 	var things: Array = g["meta"].get("filled", [])
-	_ok("HU2", things.any(func(s: Array) -> bool: return s[0] == "bar"), "%s, %s used as an inn: there is a bar in it" % [part["id"], part["type"]], things.map(func(s: Array) -> String: return s[0]))
+	_ok("HU2", things.any(func(s: Array) -> bool: return s[0] in ["bar", "casks"]), "%s, %s used as an inn: there is a bar in it" % [part["id"], part["type"]], things.map(func(s: Array) -> String: return s[0]))
 	var plain := Craft.new().grow_structure(String(part["type"]), int(part["seed"]), ctx.merged({"use": "home"}, true))
-	_ok("HU2", not (plain["meta"].get("filled", []) as Array).any(func(s: Array) -> bool: return s[0] == "bar"), "the same house as a home has none")
+	_ok("HU2", not (plain["meta"].get("filled", []) as Array).any(func(s: Array) -> bool: return s[0] in ["bar", "casks"]), "the same house as a home has none")
 	var up: Array = things.filter(func(s: Array) -> bool: return s[0] == "stairs")
 	var vol: VoxelVolume = g["vol"]
 	var y0 := int(g["meta"]["y0"])

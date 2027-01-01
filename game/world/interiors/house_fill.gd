@@ -31,11 +31,13 @@ const SIZES := {
 	"jars": Vector3i(26, 8, 13), "barrels": Vector3i(20, 10, 13), "sacks": Vector3i(24, 9, 10), "loom": Vector3i(24, 12, 30), "crates": Vector3i(20, 11, 18),
 	"washstand": Vector3i(12, 8, 18), "cradle": Vector3i(12, 9, 9), "candles": Vector3i(14, 8, 24), "desk": Vector3i(20, 18, 14), "arms": Vector3i(20, 6, 28),
 	"cushions": Vector3i(26, 12, 5), "table": Vector3i(28, 30, 13), "low_table": Vector3i(24, 24, 8),
-	"couches": Vector3i(48, 38, 9), "accounts": Vector3i(40, 27, 32), "counter": Vector3i(48, 28, 32), "bar": Vector3i(48, 28, 32), "berth": Vector3i(18, 26, 26), "wall_table": Vector3i(28, 18, 16),
+	"couches": Vector3i(48, 38, 9), "accounts": Vector3i(40, 27, 32), "counter": Vector3i(48, 28, 32), "bar": Vector3i(48, 28, 32), "berth": Vector3i(18, 26, 26), "wall_table": Vector3i(28, 18, 16), "casks": Vector3i(30, 9, 23),
+	"high_seat": Vector3i(18, 16, 28), "stalls": Vector3i(30, 14, 12), "tally": Vector3i(26, 17, 26),
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 }
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
+const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table"]      # what may stand before a window: it takes little of its light
 const FREE: Array[String] = ["table", "low_table"]
 
 var f: CultureForms
@@ -777,7 +779,7 @@ func _spot(what: String, k: int) -> Dictionary:
 						continue
 				else:
 					# a wall behind it, near and along most of it (a round one too), no window behind what is tall; the floor before it free
-					if not _backed(x, z, w, d, b, s.z > 14):
+					if not _backed(x, z, w, d, b, s.z > 14 and what not in LOW_BACKED):
 						continue
 					var fx := x + w if b.x < 0 else (x - FRONT if b.x > 0 else x)
 					var fz := z + d if b.y < 0 else (z - FRONT if b.y > 0 else z)
@@ -785,7 +787,7 @@ func _spot(what: String, k: int) -> Dictionary:
 						continue
 				tried.append([VoxelVolume.hash3(x + 31 * bi, z, f.sd + k * 7), x, z, w, d, b])
 	tried.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
-	for t: Array in tried.slice(0, 24):
+	for t: Array in tried.slice(0, 48):
 		if not _clear_over(t, s.z):
 			continue
 		var was := stand.duplicate()
@@ -881,7 +883,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1061,6 +1063,40 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			else:
 				_scales(8, 16, 24)
 				_b(20, 16, 22, 26, 18, 25, cloth)
+		"casks":                                        # three on their rack, tapped, the mugs over them: where a bar has no room
+			for g8 in 3:
+				var c12 := g8 * 10
+				_b(c12, 3, 0, c12 + 8, 11, v - 1, &"plank")
+				_b(c12 + 1, 2, 0, c12 + 7, 12, v - 1, &"plank")
+				_b(c12, 5, v - 1, c12 + 8, 5, v - 1, IRON)
+				_b(c12 + 4, 4, v, c12 + 4, 4, v, &"oak")
+			_b(0, 0, 1, u, 1, v - 1, &"oak")
+			_b(0, 17, 0, u, 18, 4, &"plank")
+			for g9 in 4:
+				_b(3 + g9 * 7, 19, 1, 5 + g9 * 7, 22, 3, &"ochre")
+		"high_seat":                                    # who judges sits a step over the others
+			_b(0, 0, 0, u, 3, v, &"oak")
+			_b(4, 4, 1, u - 4, 10, 9, &"plank")
+			_b(4, 11, 1, u - 4, 26, 2, &"oak")
+			_b(6, 13, 3, u - 6, 23, 3, cloth)
+			_b(5, 27, 1, 6, 27, 2, &"ochre")
+			_b(u - 6, 27, 1, u - 5, 27, 2, &"ochre")
+			_b(4, 11, 3, 5, 14, 9, &"oak")
+			_b(u - 5, 11, 3, u - 4, 14, 9, &"oak")
+		"stalls":                                       # two rows one behind the other: who has come to hear
+			for v9: int in [0, 9]:
+				_b(0, 5 + (3 if v9 == 0 else 0), v9, u, 6 + (3 if v9 == 0 else 0), v9 + 4, &"plank")
+				for x13: int in [1, u - 2]:
+					_b(x13, 0, v9 + 1, x13 + 1, 4 + (3 if v9 == 0 else 0), v9 + 3, &"oak")
+		"tally":                                        # a standing desk with the book, a board of notches on the wall
+			_b(0, 12, 0, u, 25, 0, &"plank")
+			for g10 in range(2, u - 1, 3):
+				_b(g10, 14 + g10 % 4, 1, g10, 22, 1, &"linen")
+			_b(2, 0, 10, 3, 12, v, &"oak")
+			_b(u - 3, 0, 10, u - 2, 12, v, &"oak")
+			_b(1, 13, 9, u - 1, 14, v, &"plank")
+			_b(5, 15, 10, 12, 15, 15, &"linen")
+			_scales(19, 15, 12)
 		"wall_table":                                   # a board along the wall, a bench before it
 			_b(0, 10, 0, u, 11, 9, &"plank")
 			for x12: int in [1, u - 2]:
