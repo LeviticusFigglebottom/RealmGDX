@@ -1,7 +1,7 @@
-# RES 0101_002150_interface-build6-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 01:52 UTC. claude/prod-interface-build c46dc4d61. **Taken by GT7, 00:35 UTC: test_quests_integrated, test_map_country, test_every_place_page, test_map_truth, test_mouse_every_page.** What is not named here is not mine.
+# RES 0101_002150_interface-build6-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 01:54 UTC. claude/prod-interface-build c46dc4d61. **Taken by GT7, 00:35 UTC: test_quests_integrated, test_map_country, test_every_place_page, test_map_truth, test_mouse_every_page.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_quests_integrated INT-SAV, two rows: a loaded journal does not hash as the one that was saved. Nothing of the player's is lost.** `PlayerQuestLog` reads a slot back with `"hinted": {}` always (line 742), while `ensure_slot` (line 60) makes a slot without that key, and `slot_hash` is taken over the whole slot. It came with fc997945c ("What is said once in a journey ..."); the newest build commit 44b075da4 has the same code. Mend, one line in `ensure_slot`: `"hinted": {},`. **A copy of 44b075da4 with that line: 64 of 64 green;** plain fab4e31a8 is 64 of 64 too (01:30 UTC).
 **test_map_country: CM16 (both rows) is red on plain fab4e31a8 with the same numbers, so old. CM13 is new on this branch:** at the first opening the column of words does not stand at the beginning of the chosen place ([false, 350]; on the base [true, 506]); the three openings after it do.
@@ -25,3 +25,4 @@
 | test_every_place_page | c46dc4d61 | pass | 243 | 4.9 | 0 |
 | test_quests_integrated -- mended copy of 44b075da4, hinted in ensure_slot | 44b075da4 | pass | 70 | 3.2 | 0 |
 | test_map_truth | c46dc4d61 | pass | 229 | 5.0 | 0 |
+| test_mouse_every_page | c46dc4d61 | pass | 577 | 5.0 | 0 |
