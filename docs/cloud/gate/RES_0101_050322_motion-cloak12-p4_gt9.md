@@ -1,6 +1,8 @@
-# Result 0101_050322_motion-cloak12-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_050322_motion-cloak12-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-motion-board-p4 @ 91a5118e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+1 name(s) not on the branch, not run.
 
 **Taken by GT9, 05:07 UTC: test_cloak_rider, test_cloak_under_board, test_every_script_loads, test_gear_on_back, test_roll_cloak, test_shoulder_closed.** What is not named here is free.
 
@@ -13,6 +15,7 @@
 | test_cloak_rider [--fixed-fps 60] | 91a5118e | pass | 42 | 3.4 | 0 |
 | test_cloak_under_board [--fixed-fps 60] | 91a5118e | **FAIL** rc=1 | 207 | 3.6 | 0 |
 | test_every_script_loads | 91a5118e | pass | 128 | 3.5 | 0 |
+| test_gear_on_back [--fixed-fps 60] | 91a5118e | **NOT RUN** | 0 |  | 0 |
 | test_roll_cloak [--fixed-fps 60] | 91a5118e | pass | 42 | 3.6 | 0 |
 
 test_cloak_rider [--fixed-fps 60] @ 91a5118e, lines asked for:
@@ -127,4 +130,9 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm
   [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
 CLOAK_UNDER_BOARD_SUMMARY: passed=50 failed=14
+```
+
+**test_gear_on_back [--fixed-fps 60]** @ 91a5118e (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
