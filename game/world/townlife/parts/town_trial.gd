@@ -579,18 +579,21 @@ func look(lv: Node) -> void:
 ## On the day some of those who stood before the granary stand before the bench, and whoever saw it, if he brought them (SettlementCrowd.set_to_work).
 static func _crew(lv: Node, tw: SettlementCrowd.Town, c: Dictionary, id: String, wit: String, seed_v: int) -> Dictionary:
 	var pl := _court(tw, String(ValleyLawLife.of(lv).towns_of(lv).duty(int(c["sid"]), "court").get("building_id", "")))
-	var folk: Array = RiotCrew.people(tw.rec, tw.cast, tw.ctx, int(c["id"]), seed_v)["crowd"]
-	folk = ([wit] if wit != "" else []) + folk.filter(func(k: String) -> bool: return k != wit).slice(0, int(doc()["crowd"]))
+	var all: Dictionary = RiotCrew.people(tw.rec, tw.cast, tw.ctx, int(c["id"]), seed_v)
+	var folk: Array = (all["crowd"] as Array) + (all["next"] as Array)
+	folk = ([wit] if wit != "" else []) + folk.filter(func(k: String) -> bool: return k != wit)
 	var o: Vector2 = pl["face"]
 	var h: Dictionary = doc()["hours"]
 	var b := before_bench(lv, int(c["sid"]))
 	var room: Array = (pl["crowd"] as Array).filter(func(p: Vector2) -> bool: return b.is_empty() or p.distance_to(b["pos"]) > 0.9)
-	var out := {"id": id, "work": BENCH, "at": pl["at"], "face": o, "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": ""}
-	for k in mini(folk.size(), room.size()):
+	var out := {"id": id, "work": BENCH, "at": pl["at"], "face": o, "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": "", "next": [], "sure": [wit]}
+	for k in mini(mini(folk.size(), room.size()), int(doc()["crowd"]) + (1 if wit != "" else 0)):
 		out["who"][folk[k]] = [[int(h["from"]) - 1, int(h["until"]) - 3, WorksCrew.KIND, str(k)]]
 		(out["stands"] as Array).append(room[k])
 		(out["yaws"] as Array).append(atan2(-o.x, -o.y))
 	var him := String(resident(tw, int(c["who"])).get("id", ""))      # one of the town's people by now: he comes as they do, and stands before them
+	out["next"] = folk.slice((out["who"] as Dictionary).size()).filter(func(k: String) -> bool: return k != him)
+	(out["sure"] as Array).append(him)
 	if him != "" and not b.is_empty():
 		out["who"][him] = [[int(h["from"]) - 1, int(h["until"]) - 3, WorksCrew.KIND, str((out["stands"] as Array).size())]]
 		(out["stands"] as Array).append(b["pos"])

@@ -66,8 +66,9 @@ static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, 
 
 ## Whom of `crew` the day `st` (CityDay's) leaves at it, as `st.called` has it: nobody on a feast, a day of rest or in one of `crew.spared`'s
 ## troubles, nor in the hours of a curfew; and not who has gone to a market or to the next place that day: the next one asked (`crew.next`) has
-## his place and his tool while he is away (of three to five as good as two were gone some days, and the heap was one man's).
-static func today(crew: Dictionary, st: Dictionary) -> Dictionary:
+## his place and his tool while he is away (of three to five as good as two were gone some days, and the heap was one man's). `called`: whom a
+## matter has called elsewhere in those hours (SettlementCrowd.call_out); they are away like the others, but for `crew.sure`, who have given their word.
+static func today(crew: Dictionary, st: Dictionary, called := {}) -> Dictionary:
 	var out := {}
 	var risen := RiotCrew.is_crowd(crew)      # hunger keeps no feast (RiotCrew), nor does the bench (TownTrial)
 	var spared: Array = (RiotCrew.rules() if risen else rules()).get("spared", [])
@@ -75,13 +76,27 @@ static func today(crew: Dictionary, st: Dictionary) -> Dictionary:
 			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in spared):
 		return out
 	var away: Dictionary = (st.get("absent", {}) as Dictionary).merged(NeighbourWalk.gone(st))
-	var next: Array = (crew.get("next", []) as Array).filter(func(id: String) -> bool: return not away.has(id))
+	var sure: Array = crew.get("sure", [])
+	var next: Array = (crew.get("next", []) as Array).filter(func(id: String) -> bool: return not away.has(id) and not called.has(id))
 	for id: String in crew["who"]:
 		var rows := (crew["who"][id] as Array).filter(func(r: Array) -> bool: return not _curfew(st, int(r[0]), int(r[1])))
-		var by: Variant = id if not away.has(id) else next.pop_front()
-		if by != null and rows.any(func(r: Array) -> bool: return String(r[2]) == KIND):
-			out[by] = rows
+		var busy: Array = called.get(id, []) if not sure.has(id) else []
+		var his := rows.filter(func(r: Array) -> bool: return not away.has(id) and not _meets(r, busy))
+		if his.any(_at_work):
+			out[id] = his
+		var theirs := rows.filter(func(r: Array) -> bool: return not _at_work(r) or not his.has(r))      # (at home until they go, like him)
+		if theirs.any(_at_work) and not (crew.get("watch", []) as Array).has(id) and not next.is_empty():
+			out[next.pop_front()] = theirs
 	return out
+
+
+static func _at_work(row: Array) -> bool:
+	return String(row[2]) == KIND
+
+
+## Whether one of `calls` falls into the hours of `row`, one at the work.
+static func _meets(row: Array, calls: Array) -> bool:
+	return _at_work(row) and calls.any(func(c: Array) -> bool: return int(c[0]) < int(row[1]) and int(row[0]) < int(c[1]))
 
 
 static func _curfew(st: Dictionary, from: int, until: int) -> bool:
