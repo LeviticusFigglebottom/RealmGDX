@@ -1,15 +1,19 @@
 # RES 0101_014231_people-join6-p4_gt7
-- **in work, 7 to go**, GT7, 2027-01-01 01:56 UTC. claude/prod-people-p4-join cf9840d26. **Taken by GT7, 01:44 UTC: test_talk_menu, test_talk_stays, test_talk_look, test_talk_stakes, test_look_choices, test_talk_named, test_w_watch_comes, test_fallen_ruler_told.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 01:58 UTC. claude/prod-people-p4-join cf9840d26. **Taken by GT7, 01:44 UTC: test_talk_menu, test_talk_stays, test_talk_look, test_talk_stakes, test_look_choices, test_talk_named, test_w_watch_comes, test_fallen_ruler_told.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 ## Red
 - `test_talk_menu` rc 1, 438 s, 0 SCRIPT ERROR, peak 6351 MB, 1 beside at start
     - [FAIL] MU10 :: planted: no rule, and MU1 and MU3 are red -- []
     - [FAIL] MU10 :: planted: a question answered stands there again -- ["scene:row:accept", "scene:row:refuse", "scene:row:why", "farewell"]
     - TALK MENU: FAIL (39 checks, 2 failed; 116 talks, 1215 pages, 6 rows at most)
+- `test_talk_stays` rc 1, 245 s, 0 SCRIPT ERROR, peak 5692 MB, 1 beside at start
+    - [FAIL] ST5 :: in the hall Marta stays through 10 rows and an hour, and the lens keeps its place -- [true, true, true, 0.0, nan, ["scene:row:pay", "scene:row:later", "scene:row:refuse", "scene:keep:wilkin_asked", "scene:row:who", "scene:row:look", "scene:row:bed", "flagon:room_no", "scene:row:go_late", "flagon:room"]]
+    - TALK STAYS: FAIL (6 checks, 1 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_talk_look | cf9840d26 | pass | 171 | 5.2 | yes |
+| test_talk_stakes | cf9840d26 | pass | 101 | 4.8 | 0 |
