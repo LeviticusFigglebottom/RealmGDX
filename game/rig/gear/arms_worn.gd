@@ -111,7 +111,7 @@ static func _hang(rig: VoxelRig, away: Array, drawn: Node3D) -> Array[Node3D]:
 	return out
 
 
-const STRING_OFF := 0.30             # radians
+static var string_off := 0.0          # radians the string stands off his back. Flat: at 0.30 a shield over the bow leant a foot off him (planted: test_board_air)
 const CROSSED_M := 0.045           # what crosses another on the back lies over it
 
 
@@ -287,8 +287,8 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 	if name == &"arms_back_l":
 		way.x = -way.x
 	var bk := _along(way, Vector3.FORWARD)
-	if String(it.get_meta(&"archetype", "")) == "recurve_bow":      # the stave on his back, the string off it
-		bk = bk * Basis(Vector3.UP, STRING_OFF * signf(_box(it).get_center().z))
+	if String(it.get_meta(&"archetype", "")) == "recurve_bow":      # flat on his back, the stave and its string
+		bk = bk * Basis(Vector3.UP, string_off * signf(_box(it).get_center().z))
 	var mid := _middle(it)
 	return Transform3D(bk, -(bk.y * mid) + Vector3(0.0, 0.1 if up else 0.0, 0.0))
 
