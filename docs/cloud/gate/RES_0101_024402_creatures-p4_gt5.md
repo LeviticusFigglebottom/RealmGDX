@@ -1,4 +1,4 @@
-# Result 0101_024402_creatures-p4_gt5 (partial, 16:49 UTC, by GT5; 2 of 7)
+# Result 0101_024402_creatures-p4_gt5 (partial, 16:49 UTC, by GT5; 3 of 7)
 - taken by GT5, 2027-01-01 16:44 UTC
 - branch: claude/prod-creatures-procession-p4 @ ec2284f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_db_bosses_unit | PASS | 76 | 3.4 | 0 | 0 |
 | test_db_boss_bodies | **red** (exit 1) | 87 | 3.6 | 0 | 0 |
+| test_monster_forms | PASS | 60 | 3.4 | 0 | 0 |
 
-Still to come: test_lord_bodies, test_lord_strokes, test_monster_forms, test_boss_signs, test_every_script_loads
+Still to come: test_lord_bodies, test_lord_strokes, test_boss_signs, test_every_script_loads
 
 ### test_db_boss_bodies: failing lines
 ```
