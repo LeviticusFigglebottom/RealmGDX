@@ -9,7 +9,7 @@ const QuestGoal := preload("res://quests/quest_goal.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const Where := preload("res://quests/quest_where.gd")
-const INSIDE_STEPS := ["welcome", "rest"]           # orientation.json: Marta greets him, and lets the room
+const INSIDE_STEPS := ["flagon", "ask", "home"]      # WilkinLine: the steps that are Marta's
 
 static var planted_marta_only := false      # tests: as it was, every errand leads out of the door
 var ribbon: HudT._CompassRibbon
@@ -75,13 +75,13 @@ static func where(inn: Node, way_out: Vector3) -> Dictionary:
 		var e := QuestGoal.tracked(valley, slot)
 		if e.is_empty():
 			return {}
-		step = String(e["quest_id"]).trim_prefix(LineT.QUEST_PREFIX)
+		var o := (valley as Node).get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+		step = o.current_step_id(slot) if o != null and String(e["quest_id"]).begins_with(LineT.QUEST_PREFIX) else ""
 		for key: String in ([] if planted_marta_only else Where.people(valley, slot, e)):      # an errand's next word is with somebody who sits in here
 			if ValleyErrandTalk.INN_VALLEY_KEYS.values().has(key):
 				asked.append(String(ValleyErrandTalk.INN_VALLEY_KEYS.find_key(key)))
-	else:                                   # the valley was written away at the door: the card has read the step
-		var card := inn.get_node_or_null(OrientationInteriorCard.NODE_NAME) as OrientationInteriorCard
-		step = String(card.beat.get("step_id", "")) if card != null else ""
+	else:                                   # the valley was written away at the door: the step is read from what was written
+		step = OrientationInteriorCard.step(inn)
 		if step == "":
 			return {}
 	for key: String in (["marta"] if step in INSIDE_STEPS else asked):

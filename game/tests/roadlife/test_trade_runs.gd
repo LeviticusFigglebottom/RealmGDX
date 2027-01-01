@@ -1,7 +1,8 @@
 extends SceneTree
 ## Cloud U: who brings what one place makes to the one that lacks it (TradeRuns; docs/cloud/u/TRADE_ROADS.md). Six seeds under the real
 ## Chronicle, the countries New Journey plans, no scene: each place's niche (cloud W) and a home in the middle of plain roads.
-##   TR1  each carter's load is made where he loads it and lacked where he takes it; no pair twice; planted "anywhere": it is seen
+##   TR1  each carter's load is made where he loads it and lacked where he takes it; no pair twice; a village and its hamlets
+##        are one market; planted "anywhere" and "the last hamlet for the whole parish": both are seen
 ##   TR2  every carter goes out and home again within twelve days; at noon, on nine days of ten, one at least is on the roads; planted "none"
 ##   TR3  who is where at a minute is the same for whoever asks for the first time (a load) as for whoever has watched all along
 ##   TR4  while something stops them nobody sets out, and who is on the way already arrives
@@ -31,6 +32,7 @@ func _run() -> void:
 	var d := RoadLifeMix.doc()
 	var wrong: Array = []
 	var seen_wrong := 0
+	var as_hamlet := 0
 	var days := [0, 0, 0]
 	var never: Array = []
 	var differ: Array = []
@@ -41,11 +43,15 @@ func _run() -> void:
 		for r: Array in Table.country(sd, ["old_empire", "free_cities"][sd % 2], 4):
 			var pf: Dictionary = r[2]              # as SettlementPlanner writes it on the record
 			recs.append({"settlement_id": int((pf["hamlet"] as Dictionary)["settlement_id"]), "name": String(r[0]["name"]), "pos": r[0]["pos"], "makes": pf["makes"], "wares": pf["wares"], "lacks": pf["lacks"]})
+			if (pf["hamlet"] as Dictionary).has("of"):
+				recs[-1]["of"] = pf["hamlet"]["of"]
 		var home := {"settlement_id": HOME, "name": "Home", "pos": Vector2.ZERO}
 		var prs := TradeRuns.pairs(recs, home)
 		wrong.append_array(_wrong(prs, recs))
 		TradeRuns.planted = "anywhere"
 		seen_wrong += _wrong(TradeRuns.pairs(recs, home), recs).size()
+		TradeRuns.planted = "last_hamlet"
+		as_hamlet += _wrong(TradeRuns.pairs(recs, home), recs).size()
 		TradeRuns.planted = ""
 		print("  seed %d: %s" % [sd, "; ".join(PackedStringArray(prs.map(func(p: Dictionary) -> String: return "%s %s to %s%s" % [p["from_name"], p["ware"], p["to_name"], ", home with " + String(p["back"]) if p["back"] != "" else ""])))])
 		var names := {HOME: "Home", 0: ""}
@@ -79,7 +85,8 @@ func _run() -> void:
 			if not out_n.has(id2) or not back_n.has(id2):
 				never.append([sd, p["from_name"], p["to_name"]])
 		stops.append_array(_stopping(prs, d, net, sd, names))
-	_gate("TR1", wrong.is_empty() and seen_wrong > 3, "a load is made where it comes from and lacked where it goes", "%s; planted: %d seen" % [str(wrong.slice(0, 4)), seen_wrong])
+	_gate("TR1", wrong.is_empty() and seen_wrong > 3 and as_hamlet > 3, "a load is made where it comes from and lacked where it goes",
+		"%s; planted: %d and %d seen" % [str(wrong.slice(0, 4)), seen_wrong, as_hamlet])
 	_gate("TR2", never.is_empty() and days[1] * 10 >= days[0] * 9 and days[2] == 0, "carters come and go", "never seen %s; at noon %d of %d days; planted %d" % [str(never), days[1], days[0], days[2]])
 	_gate("TR3", differ.is_empty(), "the same after a load", str(differ.slice(0, 5)))
 	_gate("TR4", stops.is_empty(), "stopped, nobody sets out; who is on the way arrives", str(stops.slice(0, 4)))
@@ -94,7 +101,12 @@ func _wrong(prs: Array, recs: Array) -> Array:
 	var out: Array = []
 	var by := {}
 	for r: Dictionary in recs:
-		by[int(r["settlement_id"])] = r
+		var sid := int(r["settlement_id"])
+		if not by.has(sid):
+			by[sid] = {"makes": [], "lacks": []}
+		(by[sid]["makes"] as Array).append_array(r["makes"])
+		if not r.has("of"):
+			(by[sid]["lacks"] as Array).append_array(r["lacks"])
 	var had := {}
 	for p: Dictionary in prs:
 		for w: Array in [[p["from"], p["to"], p["good"]], [p["to"], p["from"], p["back_good"]]]:

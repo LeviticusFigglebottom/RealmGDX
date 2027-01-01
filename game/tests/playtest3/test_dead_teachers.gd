@@ -1,7 +1,7 @@
 extends SceneTree
 ## Ser Aldric and Maud Harrow dead, in a journey (lane people, 29 December): what they gave is still to be had.
 ##   DT1  while he lives, a blow turned from somebody else teaches nothing; with him dead guard and parry are learnt in any fight,
-##        and the goal, the card and the journal's words say so
+##        and the first line leads past him
 ##   DT2  Maud dead: nobody trades or talks, the card says why, no name of hers in a living line; his own horse he leads out
 ##   DT3  within five days somebody of the house keeps the stable: trades, talks, and has a name of their own everywhere
 ##   DT4  PLANTED: nobody inherits (TownLives.planted_no_heirs), and the stable stays shut
@@ -41,6 +41,12 @@ func _blow_turned(by: String) -> void:
 	v.combat_encounters.parry_triggered.emit({"attacker_id": by, "target_slot": 0})
 
 
+func _no_aldric(l: OrientationLine) -> bool:
+	for f: String in ["spoke", "heard", "yes"]:
+		l.set_fact(0, f)
+	return l.current_step_id(0) == "crag"
+
+
 func _run() -> void:
 	var j: Dictionary = await LJ.begin(self, "dead_teachers")
 	v = j.get("v")
@@ -60,7 +66,7 @@ func _run() -> void:
 	_blow_turned("outlaw_1")
 	var after := [l.count(0, "yard", "guard"), l.count(0, "yard", "parry")]
 	ok("DT1", before == [0, 0] and after == [1, 1], "guard and parry: only his to teach while he lives, learnt in any fight after", [before, after])
-	ok("DT1", l.step_body(0, "yard").contains("is dead") and OrientationLine.objective_at("yard", l.flavour(0), 600, "gone").contains("is dead"), "the words say so", l.step_body(0, "yard"))
+	ok("DT1", _no_aldric(l), "and who goes to look for Wilkin is not sent to him", l.current_step_id(0))
 
 	var m := vo.mounts() as ValleyMounts
 	ValleyTalk.of(v).maud_person()
