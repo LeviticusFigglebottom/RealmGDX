@@ -253,6 +253,22 @@ static func _ground(lv: Node, p: Vector3) -> Vector3:
 	return Vector3(p.x, float((lv.get(&"world") as ValleyWorld).ground_y_at(p.x, p.z)), p.z)
 
 
+## Whether this journey began, or is about to begin, in a life taken over.
+static func begins(lv: Node) -> bool:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	return j is Dictionary and String((j as Dictionary).get(PART, "")) != "" or not record(lv).is_empty()
+
+
+## Who still has his morning's word for him, and where they stand: {who, at}; {} once they have been heard, and in every other journey.
+static func waits(lv: Node) -> Dictionary:
+	var me := of(lv)
+	var rec := record(lv)
+	if me == null or rec.is_empty() or String(rec["state"]) != "due" or not is_instance_valid(me.figure):
+		return {}
+	return {"who": String(rec["caller"]), "at": me.figure.global_position}
+
+
 # ------------------------------------------------------------------ whoever comes
 
 ## They are there on the first morning until he has heard them, and by day afterwards. Whoever died or is lost does not come.

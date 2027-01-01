@@ -78,6 +78,10 @@ static func kind(it: ItemModel) -> StringName:
 			return &"potion"
 		"loot_unique":
 			return &"curio"
+		"good":                     # a measure of raw goods on a stall's counter (stall_trade.gd); never in the pack's ledger
+			return &"good"
+		"paper":                    # a map or a book on a stall, read at once and never carried
+			return &"paper"
 	return &"tool"
 
 
@@ -314,7 +318,8 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 				out.append(_row("food", "Fills you", food, "%.0f", 1))
 			if t.has("heal"):
 				out.append(_row("heal", "Mends", float(t["heal"]), "%.0f health", 1))
-	out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
+	if not kind(it) in [&"good", &"paper"]:               # goods by the measure are no part of what the pack weighs
+		out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
 	return out
 
 

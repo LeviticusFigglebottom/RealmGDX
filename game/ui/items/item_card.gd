@@ -25,7 +25,7 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 		top.add_child(Page.line(String(opts["price"])))
 	if String(opts.get("why", "")) != "":
 		top.add_child(Page.line(String(opts["why"]), "SubtitleLabel"))
-	if top == box:
+	if top == box and not GearCatalog.stat_rows(it).is_empty():
 		box.add_child(HSeparator.new())
 	var rival: ItemModel = opts.get("rival", null)
 	var other := {}
@@ -107,10 +107,12 @@ static func _against(r: Dictionary, o: Dictionary) -> String:
 	if absf(d) < 0.05 * maxf(0.2, absf(float(o["value"]))):
 		return "same"
 	var better := d * float(r["better"]) > 0.0
-	return "%s %s" % ["▲" if d > 0.0 else "▼", "better" if better else "worse"]
+	return "▲ better" if better else "▼ worse"      # the arrow says what the word says, not which number is the larger
 
 
 static func kind_line(it: ItemModel) -> String:
+	if it.has_meta(&"about"):            # goods and papers say what they are good for
+		return String(it.get_meta(&"about"))
 	var k := GearCatalog.kind(it)
 	var out := String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), ""))
 	if k == &"weapon":

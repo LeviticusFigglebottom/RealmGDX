@@ -113,6 +113,9 @@ func _run() -> void:
 	var to: Vector3 = ol().figure.global_position if is_instance_valid(ol().figure) else Vector3.INF
 	c.gate("OL2", who.size() == 1 and String(r["caller"]).begins_with(String((who[0] as Dictionary)["name"]).get_slice(" of ", 0)) and to.is_finite() and to.distance_to(me) < 9.0,
 		"%s is there, a living person of the town" % r["caller"], "%s, %.1f m off" % [str(who), to.distance_to(me)])
+	c.gate("OL2c", not o.ask_road_choice() and not ValleyOrientation.is_asking(c.v), "no page is laid before him (a window asks it by itself once he stands there)", str(o.way_offer()))
+	var waits := ValleyOwnLife.waits(c.v)
+	c.gate("OL2w", String(waits.get("who", "")) == String(r["caller"]) and to.distance_to(waits.get("at", Vector3.INF)) < 0.1, "whoever asks is told who waits for him, and where", str(waits))
 	c.gate("OL2b", not ValleyTalk.of(c.v).is_open(), "he has a moment to look round before anybody speaks")
 	await _to_them(to)
 	for _i in 400:
@@ -137,6 +140,7 @@ func _run() -> void:
 		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
 	else:
 		c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
+	c.gate("OL3w", ValleyOwnLife.waits(c.v).is_empty(), "heard, they wait no more", str(ValleyOwnLife.waits(c.v)))
 	_three_ways()
 	var before := rec().duplicate(true)
 	if not ValleyTalk.of(c.v).is_open() or not is_instance_valid(ol().figure):

@@ -1398,6 +1398,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 				screens_host.is_rot_site,
 				text_scale
 			)
+			var detail := String(prefs_store.get_pref(player_slot, "gameplay.journal_detail"))
+			screens_host.with_screen(&"journal", func(s: Control) -> void: s.call(&"set_hint_level", detail), "detail")
 			if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 				calendar_season_hud.apply_client_prefs(prefs_store, player_slot)
 			if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
@@ -1456,9 +1458,9 @@ func update_calendar_from_chronicle(chronicle: Object, place_name: String = "", 
 
 ## The journal's pop-up: a task's name, the paragraph just written, the new aim; kind is &"begun", &"moved", &"done" or
 ## &"lost". It comes up when he is free to read it (no fight, no talk, no page), one at a time.
-func tell_task(title: String, paragraph: String, aim := "", kind: StringName = &"moved") -> bool:
+func tell_task(title: String, paragraph: String, aim := "", kind: StringName = &"moved", task := {}) -> bool:
 	_ensure_built()
-	return task_card.tell(title, paragraph, aim, kind)
+	return task_card.tell(title, paragraph, aim, kind, task)
 
 
 ## Registers a scene-specific HUD prompt/widget (interact prompt, crosshair, etc.)
