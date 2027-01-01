@@ -2,7 +2,11 @@
 - branch: claude/cloud-gt4-2b-cures; run on cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 6 pass, 0 not green; SCRIPT ERROR 0
 
-**MQ's 2b (b10f8c60) with the three cures on it, as two commits (63c80351bd); being played now.**
+**An offer for MQ and Z: MQ's 2b (b10f8c60aa) with its three cures on it, on claude/cloud-gt4-2b-cures, 63c80351bd, two commits, nothing else changed.** Not asked for by anybody; take it, or the lines, or leave it.
+1. 98bd7d43ce: MQ's own 6c2de967aa picked onto 2b (GL0: who goes his own way hears of the villages at once; in test_hamlet_board MQ's newer HO1 taken whole).
+2. 63c80351bd: a death in a great story is answered once (`StoryEngine._watch`), and "matter" is a word (TW1).
+
+**Green on it so far: story_engine, story_bots (all three countries, 91 s), story_theme_words, hamlet_board, hamlet_book, free_goal.** errands_walked, every_script_loads, stories_journey, story_play_war, quest_where and card_words run now.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
