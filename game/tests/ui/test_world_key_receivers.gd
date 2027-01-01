@@ -29,7 +29,8 @@ const SITUATION := {
 	"lock_on_switch_left": "needs a locked foe", "lock_on_switch_right": "needs a locked foe",
 	"dig_tool": "needs a spade in the pack",
 }
-const HOLD := {"yield": 75, "move_forward": 12, "move_back": 12, "move_left": 12, "move_right": 12,
+const HOLD := {"yield": 75, "sprint": 24,      # (Shift let go again within a fifth of a second is a roll: PlayerController.ROLL_TAP_S)
+	"move_forward": 12, "move_back": 12, "move_left": 12, "move_right": 12,
 	"look_up": 12, "look_down": 12, "look_left": 12, "look_right": 12}
 
 ## Below ground: what has no effect of its own there, and why.

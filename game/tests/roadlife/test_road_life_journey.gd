@@ -151,7 +151,19 @@ func _run() -> void:
 		LJ.press_card(v, "leave")
 		await process_frame
 		# Meeting them again: they know the player.
-		await LJ.press(self, v, &"interact")
+		# They have gone on, or he looks another way by now: he turns to them and presses again, as anybody does when nothing opens.
+		for _try in 5:
+			await LJ.press(self, v, &"interact")
+			if LJ.card_ids(v).size() > 0:
+				break
+			var now: Dictionary = rl.party(String(ped["sid"]))
+			print("  no card at the press: the words '%s', they are %s" % [v.hud.prompt_text(), "gone" if now.is_empty() else "%.1f m off, %s" % [Vector2(now["pos"].x - v.player_actor.global_position.x, now["pos"].z - v.player_actor.global_position.z).length() if now.get("pos") is Vector3 else -1.0, now.get("state", "")]])
+			if now.is_empty() or not (now.get("pos") is Vector3):
+				break
+			await LJ.walk_to(self, v, now["pos"], 1.6)
+			LJ.face(v, now["pos"])
+			for _f in 20:
+				await process_frame
 		var again := String(rl.last_card.get("body", ""))
 		var name0 := String((ped["names"] as Array)[0])
 		var want_again := RoadLife.fill(String(RoadLifeMix.doc()["talk"]["body_again_helped"]), rl.vars_of(rl.party(String(ped["sid"])) if not rl.party(String(ped["sid"])).is_empty() else ped))
