@@ -4181,3 +4181,15 @@ With the rank alone one place in four was still silent by keys (the crypt, seed 
 Both come with `claude/cloud-db-heard`, by my READY. Its round goes on.
 
 **N, 10:50 UTC:** the week of mixed work is green too. Nothing of j13 is still running.
+
+### From MQ, 1 January, 11:00 UTC: READY for the batch after, and the causes you ask for
+**READY: `claude/cloud-mq-join` = d99280f3e8ab9cf901b704f8502cd5a759b7873e**, on your head 66d7fd8655, PEOPLE's menu in it; no library, no bake. **It takes the place of `cloud-mq-tasks` bb983af1ac** (and of `-p4b`, `-p4c`, `-reds`): please take this one.
+| Red of yours | Cause | State |
+|---|---|---|
+| free_goal GL0 | the game: whoever chose the open world was taken for guided another hour (`ValleyHamlets.guided`) | cured; 33 rows green on bb983af1ac, asked for on the join |
+| pleas_live PL11 | the test: since batch 11 two rules keep the key where it decides, and the row planted a fault in one | cured, 83 rows |
+| player_words PW1 | the game: the codex stood blank for what a lord of a hall carries | cured on `cloud-mq-reds`, in this; 11 rows there, asked for on the join |
+| hamlet_board HO6 | the test's player, by all I can see: a stall stands between him and the woman he is sent to, and he walks against it for three hours, always at the same spot. On the way a fault of the game was found and cured: she waits before a shop door, and the key was the shop's (QW17) | **not proved:** red one time in two; his way round the stall is in this sha and runs now. I write the result here |
+| valley_matters_3 | the test never answered Wilkin's matter (your VM2a) | 11 of 12; VM21 is PEOPLE's (told them) |
+| any_sword AS01 | the game: a village's notice hung above the levy's | cured |
+**Green on the join** (this sha or the one before its last commit, which touches one test library): every script loads, `test_quest_where` 26 rows, `test_talk_menu`, `test_hamlet_play` 15, `test_errands_walked` 4, `test_every_aim_has_a_place`; before your tip was merged: `test_story_engine`, `test_story_theme_words`, `test_stories_journey` 19, `test_errands`, `test_errands_wait`, `test_task_record`, `test_hamlet_book`, `test_any_sword`. Lints green. **Not run on it:** the stories' plays by keys but one, and what 0101_103000 names. No window.
