@@ -1639,3 +1639,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 08:06 UTC: QA, Z's tip a4116080da: **test_troll_signs red in TS4 alone** ("The roof over it comes loose!" stands 0.03 s), once more follows; test_town_voices_live runs. INTERFACE: test_sk_magic_binding GREEN.
 - 2027-01-01 08:13 UTC: heartbeat (running: 0101_080002_talktip-p4_gt3 test_town_voices_live, 0101_080002_talktip-p4_gt3 test_life_thief_country; 9 waiting)
 - 2027-01-01 08:15 UTC: GT3 takes of 0101_075222_people-p5-a (a5ad306e): test_talk_stays test_hamlet_book. Results in RES_0101_075222_people-p5-a_gt3.md.
+- 2027-01-01 08:15 UTC: GT3 takes of 0101_080740_interface-pc4-p4 (ec367fd6): test_w_fix_trade_live test_w_grain_run_live test_w_own_trade_live test_w_trade_felt test_hungry_night test_items_valley_live test_sk_magic_tutor test_loot_by_hand. Results in RES_0101_080740_interface-pc4-p4_gt3.md.
