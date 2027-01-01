@@ -81,6 +81,12 @@ func _run() -> void:
 	c.gate("GF2", int(down["cards"]) == 1 or c.law().serving(_slot()), "beaten down he is asked again", "%s down %s yields %s" % [str(down), me.is_down(), me.yielded])
 	# ---- drawn and put up
 	me.hp = 400.0
+	for _i in 120:                              # he gets up first; the card stays before him
+		if not me.is_down():
+			break
+		await c.seconds(0.25)
+	if not asked():
+		await watch_comes(90.0)
 	if asked():
 		await refuses()
 		var fought := fighting()
@@ -88,16 +94,18 @@ func _run() -> void:
 		await c.seconds(1.0)
 		var drew := TownFighters._weapon_out(me)
 		var up := await stands(60.0)
+		say("refusing: guard %s, row %s, down %s, charges %d" % [g_key, str(lv().land_fighters().rows.size()), me.is_down(), c.law().charges_here(_slot()).size()])
 		c.gate("GF3", fought and drew and int(up["cards"]) == 1, "he puts up what he drew, and is spoken to", "fought %s drew %s %s" % [fought, drew, str(up)])
 	# ---- away
 	if asked():
 		await refuses()
+		var chased := fighting()
 		var at := me.global_position
 		var far := Vector2(at.x, at.z) + (Vector2(at.x, at.z) - Vector2(town["pos"])).normalized() * 60.0
 		await c.go(far)
 		var t0 := Time.get_ticks_msec()
 		var away := await stands(ESCAPED - 2.0)
-		c.gate("GF4", int(away["cards"]) == 0, "away from him he has a while", "%s, %d ms" % [str(away), Time.get_ticks_msec() - t0])
+		c.gate("GF4", chased and int(away["cards"]) == 0, "away from him he has a while", "fought %s, %s, %d ms" % [chased, str(away), Time.get_ticks_msec() - t0])
 	quit(await c.end("GUARD FIGHTS"))
 
 

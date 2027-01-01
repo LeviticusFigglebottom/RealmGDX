@@ -134,6 +134,7 @@ func _run() -> void:
 		var asked: Array = [ids()]
 		if OS.get_environment("LIFE_ANSWER") == "later":
 			await _later()
+			return
 		for go: String in ["on", "wait"]:
 			if ids().has(go):
 				await press_row(go)
@@ -317,14 +318,20 @@ func _sentences(t: String) -> int:
 ## "Later." after the first turn: the talk is over, nobody has a word for him any more, and at the same person he finds the rest when he likes.
 func _later() -> void:
 	await press_row("later")
-	await c.seconds(1.0)
+	for _i in 24:
+		if not ValleyTalk.of(c.v).is_open():
+			break
+		await c.seconds(0.25)
 	var shut: bool = not ValleyTalk.of(c.v).is_open()
-	await c.seconds(3.0)
+	await c.seconds(4.0)
 	c.gate("OL16", shut and not ValleyTalk.of(c.v).is_open() and String(rec()["state"]) == "told" and ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "", "later: they leave him be, and call him no more", str(rec()).left(300))
 	await _to_them(ol().figure.global_position)
 	await c.D.press(&"interact")
 	await c.seconds(0.6)
+	await press_row("own_life_ask")
+	print("    ASKED ", words(), " ", ids())
 	await press_row("home")
+	c.gate("OL18", words().contains(String(ValleyHomes.of(c.v.session).house(String(rec()["home"]))["label"])), "and the rest of it", words())
 	await press_row("wait")
 	c.gate("OL17", words().contains(ol().matter_words(rec())) and ids().has("yes") and ids().has("no"), "what will not wait is there to be asked for", "%s %s" % [words(), str(ids())])
 	quit(await c.end("OWN LIFE"))
