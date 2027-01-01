@@ -37,6 +37,345 @@
     ]
    },
    "gone": "The log lies open. Every night of thirty-one years has a line. The last few hundred all say the same, in a hand that presses harder and harder: \"Bell sounded. No doubt.\""
+  },
+  "fishing_weir/weir_fisher": {
+   "names": {"m": ["Wim Sedge", "Colm Otter", "Hal Brack", "Joss Withy"], "f": ["Marl Sedge", "Hanne Brack", "Ida Withy", "Peg Otter"]},
+   "manner": "Holds up fingers for hours, and speaks one word in each of them. The fingers say when and how many, the word says the rest, and it is well chosen. Once it was not. Sings without trouble: that is not talking.",
+   "greet": {
+    "first": ["The fisher holds up three fingers, looks at the sun, and works on. It appears to be an answer.", "\"Mind,\" says the fisher. A good while later, when you have found it with your foot: \"Plank.\""],
+    "again": ["Two fingers, and a nod at the sun. You are back two hours sooner than expected.", "\"Fish,\" says the fisher, and moves along. There is room for two on the bank."],
+    "after": ["A thumb goes up, and that is no hour. \"You,\" says the fisher. It is the whole of this hour's talking."]
+   },
+   "want": "Not to be thanked any longer for a rescue that was none. Cole's wife asked, in tears, whether it had been the fisher who held him, and the one word of that hour was the wrong one.",
+   "asks": [
+    {"id": "self", "label": "\"How long have you fished here?\"", "says": ["Ten fingers, and ten, and four. Then a hand is held out flat at the height of a knee. That is how tall one was when one began."]},
+    {"id": "place", "label": "\"What do the fingers mean?\"", "says": ["Three, and a nod at the traps: full in three. Two, and a thumb at the fish over the smoke: done in two. You go on looking puzzled. \"Hours,\" says the fisher, and has now spent this one."]},
+    {"id": "song", "label": "\"Do you never say more than that?\"", "says": ["The fisher thinks, and sings: \"Three days white, when the wind's asleep, four days raked into a heap.\" The salters have it, over at the pans. A finger wags. Singing is not talking."]},
+    {"id": "moment", "label": "\"Is there anything large in the deep bay?\"", "says": {
+     "before": ["A finger points out along the planks, to the last one. Then the fisher stands like a heron, with no breath at all, so that you see how it is done. \"Still.\""],
+     "seen": ["One finger is the float. It nods, and nods, and the fisher shakes a head at you. Then it goes down inside the other fist. \"Under,\" says the fisher. Not before."],
+     "done": {
+      "freed": ["Both arms go out, as wide as they will go. So much it was. Then the hands open. \"Gone,\" says the fisher, as others say \"home\"."],
+      "sold": ["The fisher looks at the post by the water, and at the hat on it, and holds up no fingers at all."]
+     }}}
+   ],
+   "thing": {
+    "title": "The wrong word",
+    "hook": "From the eaves of the shed hang nine honey loaves on strings. They are good loaves, and not one has been bitten. Round each is a ribbon: TO THE HAND THAT HELD MY COLE.",
+    "ask": "The fisher points at the loaves, and then at the fisher, and shakes a head. Then out along the planks, where something blue hangs in the wattle. \"Look,\" says the fisher.",
+    "objective": "Go out on the planks of the weir, and look at the blue thing in the wattle.",
+    "step": {"at": "spot:act:help", "label": "Look at the blue thing in the wattle", "says": "It is the sleeve of a coat, and the hazel has it as in a fist. So that is what held Cole the carter all night with his head out of the water. On the bank the fisher lays a cheek on two hands: was asleep. Then the lips make what was said when Cole's wife asked, was it you? It was \"Yes\".", "objective": "Nobody held Cole but the weir. Say so in {town}; or let the thanks stand, and see to it that they are earned."},
+    "ways": [
+     {"id": "told", "at": "town", "label": "Take Cole's wife the sleeve, and tell her that it was the weir", "says": "She holds the sleeve against the coat, and it fits. \"And whom have I been baking for?\" she says. The next morning she goes past the fisher with a nod, out to the end of the planks, and hangs a wreath on the weir. She says something to it. Behind her, on the bank, somebody holds up all ten fingers, and breathes out.", "did": "I told Cole's wife that it was the weir at {place} that held him, and nobody's hand. The fisher had slept through it.", "pay": 4, "cost": 0, "after": {"days": 5, "text": "Cole's wife buys her fish at the weir now, and pays for it. The fisher has told everybody. It took two days: \"Asleep.\" \"I.\" \"Was.\""}, "stays": "A wreath on the last stake of the weir, and no loaves at the shed."},
+     {"id": "rope", "at": "spot:act:help", "label": "Say nothing, and hang a good rope on the last stake, for the next one", "says": "You make it fast, and the fisher comes out and looks at the knot, and at the water, and at the loaves. Then the fisher throws the rope: short. Hauls it in, and throws again. When you leave, it is the ninth time, and a log that was going by on its own business has been pulled ashore.", "did": "I hung a good rope at {place}, and left the thanks where they were. They are paid in advance now.", "pay": 0, "cost": 6, "after": {"days": 6, "text": "A pedlar went in above the weir, and the fisher had him out on a rope before his hat had gone by. \"Was that you?\" they asked. \"Yes,\" said the fisher, and ate a whole honey loaf."}, "stays": "A coil of good rope on the last stake, and one honey loaf less at the shed."}
+    ]
+   },
+   "gone": "In the post of the shed is a row of ten pegs. Three of them have been pulled out, and laid on the sill, side by side. That will have been three hours ago."
+  },
+  "hunting_lodge/forester": {
+   "names": {"m": ["Gerd Hallam", "Ruprecht Oake", "Barnaby Stave", "Osric Thorn", "Lorenz Birk"]},
+   "manner": "Boasts. Every beast grows by a foot each time it is told, and he shows with his hands how high. He believes it himself until somebody fetches a cord. At heart he is truthful, and it comes out of him at the wrong moments, and quietly.",
+   "greet": {
+    "first": ["\"You should have been here yesterday. A boar as high as this!\" He shows it. He has to get on a stump.", "\"Mind the hounds, they've eaten a horse.\" One of the hounds yawns and lies down on your foot."],
+    "again": ["\"There you are! I've told them about you. You're seven foot tall.\"", "\"That stag has been back,\" he says. \"He has put on a foot since you were here.\""],
+    "night": ["He sits on the floor in the middle of his bear, where he always sits. \"It was dark as this,\" he says, \"when he came.\""],
+    "after": ["He holds his hands apart to show you something, looks at you, and brings them a good deal closer together."]
+   },
+   "want": "Nobody is to measure the great bear on the floor between the tables. It is two bears.",
+   "asks": [
+    {"id": "self", "label": "\"Have you always been a forester?\"", "says": ["\"Thirty years! And my first stag had eighteen points.\" He waves at the wall, where it hangs. It has eight. He looks at it for a while. \"It's the dry air,\" he says."]},
+    {"id": "place", "label": "\"Are the hounds as wild as you say?\"", "says": ["\"Wolves, as near as makes no matter! That one there pulled down a bull.\" That one there has turned over on its back, and would like somebody to see to its stomach."]},
+    {"id": "moment", "label": "\"What is the cap with the antlers for?\"", "says": {
+     "before": ["This he makes no larger than it is. \"Three ribbons, out there, and the young hounds after you. Be home before they have you, and you eat with us. By day. And it's turnips.\""],
+     "seen": ["\"You run like a stag of sixteen! Only, go across your own track. Then they fall out over it, left or right, and you've time to spit.\" He thinks. \"Well. To breathe.\""],
+     "done": {
+      "one": ["\"I tell it at every table, what you said at ours. And I tell it as it *was*. I've tried to put a foot on it.\" He shakes his head. \"There's nowhere one could.\""],
+      "other": ["\"When I tell them in the town what you did at our table, they say, there he goes again.\" He sounds quite helpless. \"And it's the first one that's *true*.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "Eleven foot",
+    "hook": "Between the long tables lies the skin of a bear, and it is enormous. Every time that somebody walks along it from end to end, the forester begins to talk, loudly, about something else.",
+    "ask": "\"Eleven foot!\" says the forester. \"The lord's clerk is coming to put him in the book, and he brings a cord. He won't kneel down if somebody swears to it. So have a look at him, and swear. You needn't *kneel*.\"",
+    "objective": "Look at the great bear on the floor of the lodge, between the tables.",
+    "step": {"at": "spot:person:night", "label": "Kneel down, and run a hand along the bear", "says": "First there is a good deal of bear. Then, half way along, under your hand, it has a tail. After that comes a row of small, careful stitches, and then it begins again. The forester has stopped talking. \"They were very close,\" he says behind you, quite low.", "objective": "It is two bears. Cover up the seam and swear to one, or cut the thread before the clerk comes."},
+    "ways": [
+     {"id": "keep", "at": "spot:person:night", "label": "Comb the fur over the seam, and swear to eleven foot", "says": "The clerk writes: Bear, one, eleven foot. The forester breathes again. Later on, in the course of the evening, each of the other ten takes you aside, one after the other, and asks you not to let him know that they know. The seam comes open every winter, says the oldest. They take turns with the needle.", "did": "I swore to an eleven foot bear at {place}. It has two tails, and eleven foresters who keep quiet about it, each by himself.", "pay": 6, "cost": 0, "after": {"days": 5, "text": "The bear at the lodge is in the lord's book. The forester has begun to say that it was nearer twelve, and ten men look into their soup."}, "stays": "One great bear between the tables, freshly combed, with the comb beside it."},
+     {"id": "cut", "at": "spot:person:night", "label": "Cut the thread, and lay the two bears side by side", "says": "It goes quickly, stitch by stitch. Then there are two of them, middling ones, and the clerk has his cord out. \"Six foot,\" he reads, \"and five and a half.\" The forester looks from one to the other. One can see something rise in him like the sun. \"*Two*,\" he says slowly. \"One on each side. At the same *time*.\"", "did": "I cut the great bear at {place} in two. It had been two all along, and they make a better story.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The forester fought two bears at once, people say, one with each hand, and the clerk has it in writing. The cord hangs by the door. Anybody may measure."}, "stays": "Two middling bears side by side between the tables, and a cord on a nail by the door."}
+    ]
+   },
+   "gone": "On a nail hangs his own measuring cord, with a knot for every foot. You hold your boot to it. It is a very small foot, and toward the end of the cord it becomes smaller."
+  },
+  "bandit_camp/cook": {
+   "names": {"f": ["Mother Agg", "Hedda Kettle", "Ruth Marrow", "Old Berta", "Gunnel Pike"]},
+   "manner": "Mothers everybody, and it is not a request. Threatens with soup: with more of it, or with none. Is afraid of nobody in the camp, and robbers wash their hands when she looks at them. Never raises her voice, only the ladle.",
+   "greet": {
+    "first": ["\"Boots,\" says the cook. \"This is a robbers' camp, not a stable. And now show me your hands. Both sides.\"", "\"Who let you get so thin? I want the name.\" She has a ladle in her hand, and she means it."],
+    "again": ["\"You're late. Sit. You'll eat what there is, or there'll be more of it.\"", "\"Swords under the bench,\" says the cook. \"One can't hold a spoon with that.\""],
+    "night": ["\"Touch that lid, and you'll eat what's under it.\" She has not opened her eyes."],
+    "after": ["\"Sit by me. There were thirty went in, and thirty came out.\" She means bowls. \"I've slept. Look at me, I've *slept*.\""]
+   },
+   "want": "To be robbed no longer by her own band. Every night somebody eats a bowl out of her pot, and it is not the soup that she minds, it is that he does not ask.",
+   "asks": [
+    {"id": "self", "label": "\"How did you come to cook for robbers?\"", "says": ["\"They robbed me. Two hens, and the kettle. I came up after the kettle, and then I saw what they were *doing* in it.\" She has to stir for a moment. \"That was fourteen years ago.\""]},
+    {"id": "place", "label": "\"Does nobody up here ever go hungry?\"", "says": ["\"One did. He'd taken salt from a poor man, so he had his soup without, for a month. He cried into it.\" She tries the ladle. \"That helped a bit, he said.\""]},
+    {"id": "moment", "label": "\"What is that coat with the bells?\"", "says": {
+     "before": ["\"That's old Fenn's school. By day. You stand still, he says, and it comes to you.\" She looks you up and down. \"On an empty stomach nobody stands still. Eat first.\""],
+     "seen": ["\"I heard bells. That's hunger, it goes to the feet. Leave them where they are and let the pocket come. I do it with flies.\""],
+     "done": {
+      "one": ["\"Your mark's in the coat, so you're one of mine. And I've heard what you did after.\" She fills the bowl until it stands above the rim. \"Somebody had to.\""],
+      "other": ["\"Your mark's in the coat, so you're one of mine. And you know when to hold your tongue.\" She gives you the piece with the marrow in it. \"So hold it, and eat.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "One bowl short",
+    "hook": "On the pot lies a lid. On the lid lies a stone, on the stone an anvil, and on the anvil, until you came, sat the cook.",
+    "ask": "\"Thirty thieves,\" says the cook, \"and one of them steals from *me*! A bowl every night, and in the morning it's washed up. Sit by my pot tonight and tell me who. I can't, I snore. Or it's turnip for you as well.\"",
+    "objective": "Sit by the cook's fire for a night, and see who comes to the pot.",
+    "step": {"at": "spot:person:outlaw", "label": "Sit down by the fire, and watch the pot until morning", "says": "After midnight comes the captain, before whom the whole road trembles, in his shirt. His eyes are open, and there is nobody in them. He lifts the anvil off like a hat. He eats standing up, washes his bowl, dries it, and says \"Thank you, and good night\" to the pot. He is fast asleep. By day he says that he does not care for soup.", "objective": "It is the captain, and he does not know it. Tell the cook, or see to it that nobody has to steal."},
+    "ways": [
+     {"id": "caught", "at": "self", "label": "Tell the cook whom she has on her hands", "says": "\"*Him*,\" says the cook. She looks at the ladle as if it ought to have told her. That night she is awake. She takes the captain by the sleeve, and he goes with her like a cow. \"Sitting down,\" she says, \"like a decent soul,\" and he sits, and has two helpings. He never wakes. In the morning he says that he has slept badly, and is as red as an apple.", "did": "I told the cook at {place} that it is the captain who robs her, in his sleep. He may, if he sits down to it.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The captain up at the camp has put on flesh, people say, and goes about robbing them in a much better temper. He puts it down to the air."}, "stays": "A low stool beside the pot. By day nobody sits on it, and nobody asks."},
+     {"id": "bowl", "at": "spot:person:leader", "label": "Put a second bowl on the captain's table at dusk, and name no names", "says": "In the morning it stands there empty, washed, and upside down. The cook counts what is in the pot. She looks at the bowl, and at whose table it is on, and then for some time at you. \"I asked you who,\" she says. You say nothing. \"Hm,\" says the cook. In the evening she fills it herself, and puts the good spoon to it.", "did": "I laid a second bowl on the captain's table at {place}. Nothing has been stolen from the cook since, and nobody has been named.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The captain has asked his men who washes his bowl. Nobody knew anything. Thirty robbers, he said, and not one that notices a thing."}, "stays": "A bowl on the captain's table: full at dusk, and by morning empty and upside down."}
+    ]
+   },
+   "gone": "The pot hangs clean, bottom up. On the lid is chalked: \"Cold meat under the stone. WASH YOUR HANDS.\" There is a wet towel beside it, and it has been used by about thirty people."
+  },
+  "shepherd_hut/shepherdess": {
+   "names": {"f": ["Merrin Fell", "Alis Combe", "Jennet Hoar", "Tilda Rigg", "Maud Hurdle"]},
+   "manner": "Says everything to the dog, and means whoever is standing there. The dog looks from one to the other, and is used to it. What is hard to say she says to the hill. She does speak to people, when they have earned it; one hardly notices when it begins.",
+   "greet": {
+    "first": ["\"Ask them whether they shut the gate, dog,\" she says. The dog looks at you.", "\"Well, dog,\" she says. \"Somebody has come a long way in the wrong boots.\""],
+    "again": ["\"Move over, dog,\" she says. \"We have a visitor.\" The dog moves over.", "\"Tell them that it will rain, dog,\" she says. \"They never look behind them.\""],
+    "night": ["\"There's somebody at the door, dog,\" she says in the dark. \"If they mean no harm, they may come in to the stove.\""],
+    "after": ["\"Sit down, you're tired,\" she says. The dog sits down. It was you that she meant, and she was looking at you."]
+   },
+   "want": "A name for the new dog that is not a man's. He comes to one name only, and it is that of her late husband, and she will not stand on a hill of an evening and call it.",
+   "asks": [
+    {"id": "self", "label": "\"Have you been up here long?\"", "says": ["\"Since the hut had three wheels, dog, isn't it so? Somebody put the fourth one on.\" She does not say who. She puts her hand on it, going by, as one does with a horse."]},
+    {"id": "place", "label": "\"What does one see from up here?\"", "says": ["\"All of them, dog. And most of them twice,\" she says. \"To market, and then home again, and lighter. They walk quite differently. They don't know that, do they?\""]},
+    {"id": "moment", "label": "\"Are they ever all there, of an evening?\"", "says": {
+     "before": ["\"We count them twice, don't we, dog?\" she says. \"Six go out. If somebody with fresh eyes were to bring them in for us, we'd not say no.\""],
+     "seen": ["\"Tell them to lift the hurdle by a sheep's width, dog,\" she says. \"One by one. There's one that isn't right, and it isn't the one that sneezes.\""],
+     "done": {
+      "stay": ["\"Seven,\" she says to the dog, rather loudly, and looks at you over his head. \"We counted them ourselves. All three of us.\""],
+      "go": ["\"Six, dog. That's the right number.\" She looks up the hill. \"Tell them that it was well done,\" she says. \"Tell them that it's quieter.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "What the dog is called",
+    "hook": "Over the door of the dog's box is a board, planed quite smooth. In the grass under it lie a great many shavings. There have been names on it, and none of them lasted.",
+    "ask": "\"Forty names, dog, and you don't lift your head,\" she says. \"There's one that you come to. But that was my husband's, and I'm not calling it over the hill of an evening. Somebody else might try, if they've a voice.\"",
+    "objective": "Find out at the dog's box what the new dog will answer to.",
+    "step": {"at": "spot:beast:dog", "label": "Call the dog by every name that comes to you", "says": "Bran: nothing. Tyke: nothing. Moss: one ear. You have got as far as Turnip when she says, behind you, not at all loudly, \"Hob.\" He is past you before you have turned round, and sits on her boot. \"That is how *he* used to come, too,\" she says, to the hill. \"And then I look up, you see. Every time.\"", "objective": "He comes to Hob. Call it for her, out loud; or call him Moss until he believes it."},
+    "ways": [
+     {"id": "hob", "at": "spot:beast:dog", "label": "Call \"Hob!\" down the whole hill, as loudly as you can", "says": "It goes along the hill and comes back, and the dog comes with it. She has turned away, and is counting something where there is nothing. You call again. At the third time there are two voices. Hers cracks in the middle, and the next one does not. \"It's a good name for shouting, dog,\" says the shepherd. \"I had forgotten that.\"", "did": "I called the shepherd's dog at {place} by her husband's name, until she called it with me. It is a good name for shouting.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "Of an evening one hears her up there as far as the road: \"Hob!\" People who knew him stop for a moment, and then something comes running after all."}, "stays": "HOB stands over the door of the dog's box, newly cut, and deep."},
+     {"id": "moss", "at": "spot:beast:dog", "label": "Call him Moss until he comes, if it takes all evening", "says": "It takes all evening, and the rind of your cheese. At the sixtieth Moss he gets up, sighs, and comes, as one does for somebody who will not give in. Then she tries it. He looks at her, and up the hill, and at her again, and walks over to her, slowly. \"That's settled, then, dog,\" she says. \"The other one I'll keep for indoors.\"", "did": "The shepherd's new dog at {place} is called Moss now. The other name she has kept for herself.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The shepherd's dog comes to Moss, people say, every time, but he takes one look up the hill first. She waits until he has done."}, "stays": "MOSS stands over the door of the dog's box, and the plane has been put away."}
+    ]
+   },
+   "gone": "The stove is swept, and the dog's bowl is full. On a slate by the door she has left word where the key is, and when to bring in the sheep. It begins: \"Dog,\"."
+  },
+  "windmill/miller": {
+   "names": {"m": ["Gammel Hopper", "Dunstan Rye", "Peter Sackett", "Ulf Garner", "Clement Bran"]},
+   "manner": "Talks in weights and measures. Everything is a good half: a good half of the morning, a good half of a mind. What he cannot weigh he estimates, aloud, and he is always wrong and never by much. He thinks well of everybody, by the pound.",
+   "greet": {
+    "first": ["\"You'll be eleven stone and a good half,\" says the miller. \"With the boots on. Good day to you.\"", "\"A good half of the morning is gone,\" says the miller, \"and I've not had a quarter of it.\""],
+    "again": ["\"You've lost a pound since the last time. Sit down by the sacks, they're good company.\"", "\"An hour or a good half?\" says the miller. He would like to know how long you can stay."],
+    "after": ["\"The one who weighed my stone!\" says the miller. \"Good day! And a good half of one on top.\""]
+   },
+   "want": "His scale is to be found honest, before everybody. It is not. It has cheated for thirty years, and the one whom it cheats is the miller.",
+   "asks": [
+    {"id": "self", "label": "\"Have you always been the miller?\"", "says": ["\"Thirty harvests, and a good half. My father had her before me. He was twenty stone. When he went up the stair she turned into the wind by herself.\""]},
+    {"id": "place", "label": "\"Is it heavy work?\"", "says": ["\"A sack is a hundredweight going up, and a good half of that coming down. It goes into the air.\" He claps his hands, and for a time he cannot be seen. \"There, you see? That's two ounces.\""]},
+    {"id": "moment", "label": "\"Do the sails say something?\"", "says": {
+     "before": ["\"Short of the top is joy, and past the top is mourning. I only grind.\" Then he says nothing for a good half of a minute, and looks at the sails, and at the rope."],
+     "seen": ["\"She bites late. Pull a good half of a sail before you think that it's time. I've done it for thirty years, and I still say sorry to her.\""],
+     "done": {
+      "joy": ["\"Three ounces,\" he says of the green wreath by the brake. \"With the ribbons. I've never had anything on the scale that did me so much good.\""],
+      "mourning": ["\"I've weighed it, the black one there by the brake. It's less than one would think,\" says the miller. \"I've left it up. One gets used to it, by a good half.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "An honest scale",
+    "hook": "By the sacks hangs the miller's scale, rubbed bright. They are very fond of him, the farmers, he says: they pay, and they load up, and then they go off at a run.",
+    "ask": "\"They whisper about my scale,\" says the miller. \"Here's a stone. Weigh it on that, and then on the beam that I lift the millstones with. The beam can't lie. And then say aloud that I'm honest. I could do with a good half hour of that.\"",
+    "objective": "Weigh the same stone twice by the miller's sacks: on his scale, and on the beam for the millstones.",
+    "step": {"at": "spot:act:buy", "label": "Weigh the stone on his scale, and then on the beam", "says": "The scale says twenty pounds. The beam says twenty-five. You do it again, and change over, and it stays like that. The scale has always shown too little. For every four sacks that they paid him for, this man has given away five, for thirty years. \"Well?\" calls the miller. \"Is it honest?\"", "objective": "The scale cheats, and it cheats the miller. Tell him; or spare him, and have a word with the farmers in {town}."},
+    "ways": [
+     {"id": "tell", "at": "self", "label": "Tell him that it is he whom the scale has cheated", "says": "He reckons. One sees thirty harvests go across his face, sack by sack. \"That's a good half of a *barn*,\" says the miller. Then something occurs to him. \"So I've been more than honest? By a quarter?\" He has to sit down, so much it pleases him. He will not have the scale put right. He gives it a second pointer.", "did": "I told the miller at {place} that his scale has been robbing him for thirty years. He is proud of it.", "pay": 8, "cost": 0, "after": {"days": 4, "text": "The miller's scale has two pointers now, one for what it says and one for what it is. The farmers pay by the second. They say that it is a weight off their minds."}, "stays": "A second pointer on the scale, a hand's breadth from the first."},
+     {"id": "farmers", "at": "town", "label": "Say in {town}, where the farmers sit, that the miller's scale gives too much", "says": "It becomes very quiet. \"We'd been meaning to mention it,\" says one at last. \"But after ten years it's awkward, and then it was twenty.\" You go back and tell the miller that nobody has a word to say against his scale. \"I *knew* it,\" he says. From that week on his empty sacks come home with something in them.", "did": "I spoke with the farmers about the scale at {place}. They have known for years, and now they pay, each in his own way.", "pay": 0, "cost": 0, "after": {"days": 4, "text": "The miller finds hams in his empty sacks, and candles, and once a goose, sitting. He has weighed it all. Careless people, he says, by a good half."}, "stays": "Empty sacks by the stair, tied with two strings each, and not quite empty."}
+    ]
+   },
+   "gone": "On the door stands in chalk: \"Back in a good half hour.\" Under it somebody has reckoned out, with the day and the time, how long those are. They come to two hours and ten minutes."
+  },
+  "toll_bridge/toll_man": {
+   "names": {"m": ["Ambrose Penny", "Silas Tally", "Crispin Farrow", "Noll Groat", "Walter Crook"]},
+   "manner": "Reckons aloud, whatever is before him, in legs and wheels, and begs pardon for the result. It always comes out right, and he is always sorry. To people who tell him something he says nothing at all.",
+   "greet": {
+    "first": ["\"Two legs, no wheels, no goat. Two copper. I'm so sorry. With a goat it would be worse.\"", "\"One of you, and one shadow, that's free: two copper,\" he says. \"I do beg your pardon.\""],
+    "again": ["\"Once over and once back, and now again, that is six by the board. I'm sorry. You've been very good about it.\"", "\"You again, makes one,\" says the bridge-keeper. \"Oh dear. That came out rather small.\""],
+    "night": ["\"Nineteen, twenty,\" he says, asleep, with a hand on the box. He wakes. \"Oh. Twenty-one. I'm so sorry.\""],
+    "after": ["\"Two legs, no wheels,\" he begins, and sees who it is, and does not reckon any further. \"Good day,\" he says."]
+   },
+   "want": "That the box should be too full, just once, and nobody to blame for it. When it is short he puts in his own. When it is over he lies awake and wonders whom he has wronged.",
+   "asks": [
+    {"id": "self", "label": "\"How long have you kept the bridge?\"", "says": ["\"Thirty-one years, by three hundred and sixty-five, and the leap days: eleven thousand three hundred and some. I'm sorry. It sounds so many, when one says it.\""]},
+    {"id": "place", "label": "\"Who makes the prices?\"", "says": ["\"Whoever rules this week. I only paint them.\" He looks at the board as one looks at a child that is not pretty. \"The middle one was meant to be a horse. I've apologised to the man with the horse.\""]},
+    {"id": "fine", "label": "\"Have you ever had to pay, yourself?\"", "says": ["\"A fine, once. For a goat. Forty copper, forty years ago. I've reckoned it over since then, and four would have been right. I told the judge that I was sorry. He looked as though he wanted his dinner.\""]},
+    {"id": "moment", "label": "\"Shall I mind the bar for you?\"", "says": {
+     "before": ["\"Would you? By day, until nine. You don't ask them anything. You look at them, and they work it out for themselves.\" He is already looking for his hat. \"I'm sorry. It's the looking that costs them.\""],
+     "seen": ["\"Don't do the sum for them. Be quiet, and look, and it comes out by itself. It mostly comes out at more than I'd have dared to ask. I'm so sorry for them.\""],
+     "done": {
+      "over": ["\"You'll have seen the slate under the board. That's one who went over. I have been through it three times, and it comes out right.\" He has forgotten to be sorry."],
+      "back": ["\"I've struck it out, on the slate. Once here, and once home again: that makes nothing. I'm sorry.\" He looks at it. \"It doesn't *look* like nothing, does it?\""]
+     }}}
+   ],
+   "thing": {
+    "title": "One copper over",
+    "hook": "He has tipped out the box, and counts it against his tally for the fourth time. There is one copper too many. He has put it by itself on a cloth, and it is wet.",
+    "ask": "\"One over,\" says the bridge-keeper, \"every morning since the thaw. Whom have I overcharged? Would you sit by the hatch tonight, once I've nodded off, and see who puts it in? That's one night, for nothing. I'm so sorry to ask.\"",
+    "objective": "Sit by the hatch of the toll booth for a night, and see who pays.",
+    "step": {"at": "spot:act:toll", "label": "Sit down by the hatch, and wait for whoever pays by night", "says": "Toward two in the morning a hand comes up out of the dark from the river side. It is grey, and as large as a shovel. It feels its way along the counter, finds the box, puts in one copper, and pats the lid. \"Under,\" says a deep voice, pleased with itself, \"is half.\" Then something very heavy lies down in the water beneath the bridge.", "objective": "It is the troll from under the bridge, and he is paying his toll. Tell the keeper, or make it two."},
+    "ways": [
+     {"id": "troll", "at": "self", "label": "Tell him that a troll lives under the bridge, and pays", "says": "\"Two legs,\" says the bridge-keeper, \"no wheels, and goes underneath. That's half. That is one copper.\" He goes through it again, and is quite white. \"He's *right*,\" he says. Nobody has ever reckoned it out for himself before. In the afternoon he saws a slot in the other side of the box, toward the river, for a large thumb.", "did": "I told the keeper of {place} that there is a troll under it, who pays by the board. He has been given a slot of his own.", "pay": 5, "cost": 0, "after": {"days": 5, "text": "The bridge-keeper says \"Good night\" into the box now, and the box says it back. He has looked that up on the board, and there is nothing to pay on it."}, "stays": "A slot in the box on the river side, and its edge is wet every morning."},
+     {"id": "two", "at": "spot:act:toll", "label": "Put in a copper of your own, and say nothing to anybody", "says": "In the morning there are two over. He counts until noon. One, he says, would have been a mistake, and his. But two, in one night, while he slept? He puts down the chalk. \"Then it isn't anybody,\" says the bridge-keeper. \"Sometimes there is simply *more*.\" He looks out at the river, and he is not in the least sorry.", "did": "I put a copper too many into the box at {place}. The keeper has found out that sometimes there is simply more.", "pay": 0, "cost": 1, "after": {"days": 5, "text": "The bridge-keeper has let a woman with a goat go over for nothing. There was more in the box than there need be, he told her, and it was nobody's fault."}, "stays": "Two copper on the sill of the hatch, nailed down. They belong to nobody."}
+    ]
+   },
+   "gone": "On the counter lies the tally, made up to this morning. Under it he has written: \"Short: one bridge-keeper. I am so sorry.\""
+  },
+  "witch_hut/wise_woman": {
+   "names": {"f": ["Sabeth Rook", "Goody Nettle", "Mother Hemlow", "Ursel Crabb", "Widow Tansy"]},
+   "manner": "Asks back. She never says a thing outright, and after the second question one has understood her very well. Only at her kettle has she no time for that. Short, sharp, and amused. Calls the hens as witnesses.",
+   "greet": {
+    "first": ["\"Are you lost,\" says the wise woman, \"or did somebody send you? Is there a difference?\"", "\"Did you wipe your feet?\" She looks at the hens. \"Did *they*?\""],
+    "again": ["\"Back again? And was I wrong?\"", "\"Would you say that this is a nettle? Would you say so with your fingers?\""],
+    "night": ["\"Who knocks at this hour?\" says a voice inside. \"And whom would you like me to be?\""],
+    "after": ["\"Isn't it you?\" says the wise woman, and it is hardly a question at all. \"Do you take honey?\""]
+   },
+   "want": "To be right, just once, where her sister was wrong. Her sister is the oracle, and is never wrong.",
+   "asks": [
+    {"id": "self", "label": "\"Are you a witch?\"", "says": ["\"Would a witch tell you? Would anybody else?\" She looks you over. \"And whom did you hope to find?\""]},
+    {"id": "place", "label": "\"What do you grow in that ring?\"", "says": ["\"What would *you* call it, if a hen had eaten of it, and walked backwards until Thursday? Would you put it into a soup?\" She thinks about this. \"Whose?\""]},
+    {"id": "sister", "label": "\"Have you any family?\"", "says": ["\"Who sits in a cave, a long way off, and tells people what they haven't asked? And who was sent a box last month, with a knot in it? She's not opened it, has she?\" She looks very pleased. \"*Has* she?\""]},
+    {"id": "moment", "label": "\"What is the kettle in the yard for?\"", "says": {
+     "before": ["\"Can you tell which way the sun goes? Can you walk round a kettle without being giddy? Then what are you doing over here?\""],
+     "seen": ["\"With the sun it's older, and against the sun it's younger: is that so hard? Didn't I put down four stones to count by?\""],
+     "done": {
+      "one": ["\"Would you have thought that one could walk so far back, in one afternoon, round a kettle?\" She looks to see what is at her door. \"And would I have asked you, if I hadn't?\""],
+      "other": ["\"Was that what I asked you for?\" She looks at what is by her door. She looks for quite some time. \"And do you hear me complaining?\""]
+     }}}
+   ],
+   "thing": {
+    "title": "The colour of the door",
+    "hook": "Under a stone by the door lie two letters, of one word each. The one says \"Blue\", in a hand that has never been contradicted. The other says \"Green?\", and has not been sent.",
+    "ask": "\"Who could forget the door that she was born behind? It was green, wasn't it? And hasn't my sister said for forty years that it was blue? Would it hurt you to look at our mother's house, the next time that you're in {town}?\"",
+    "objective": "Look for the sisters' old house in {town}, and see what colour the door is.",
+    "step": {"at": "town", "label": "Look at the door of the sisters' old house", "says": "A cooper lives there now, and the door is green. But where the latch has rubbed it, it is blue underneath. \"It was blue when they bought it,\" says the cooper's mother. \"She painted it over the week that the elder girl went away. She said that she couldn't look at it.\" So the one never saw it green. And the other was too small to remember it blue.", "objective": "Both were right. Tell the wise woman why; or let each of them have been right by herself."},
+    "ways": [
+     {"id": "both", "at": "self", "label": "Tell her why the door was painted", "says": "\"The week that she went?\" says the wise woman. \"And nobody ever wrote that to her?\" For a time she asks nothing. Then she fetches a cup out of the hut, and after that another, and blows the dust out of it. \"If one is never wrong,\" she says, \"wouldn't one know when somebody has put the kettle on?\"", "did": "I told the wise woman at {place} why her mother painted the door. There are two cups out now.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The oracle has been seen on the road, with her good shawl on, going to her sister's. Nobody had sent for her. \"Blue,\" she said at the door, and was let in."}, "stays": "Two cups on a stone before her door."},
+     {"id": "each", "at": "self", "label": "Tell her that she was right, and send her sister the same by the carter", "says": "\"Was I?\" says the wise woman. \"Haven't I always said so?\" She says it to every one of the hens. She has had a second cup standing ready for some years, as it turns out, in case somebody should come and admit it. Now she turns it over, face down. One doesn't want dust in it, does one?", "did": "I told both sisters that they were right about the door. It is even true.", "pay": 0, "cost": 2, "after": {"days": 5, "text": "The carter has had a letter to take from each of the sisters to the other. He has read them, he could not help it. Each of them forgives the other."}, "stays": "Two cups on a stone before her door, and one of them is face down."}
+    ]
+   },
+   "gone": "The door is open, and the fire is banked. On the table stands in chalk: \"Where would you look for me?\" A hen is sitting on the answer, and will not get up."
+  },
+  "oracle_cave/oracle": {
+   "names": {"f": ["Ismay", "Old Theodra", "Sibbe Stone", "Halcyon Dree", "Mother Anselma"]},
+   "manner": "Answers the question after next, in the tone in which one mentions the weather, and then, since she is kind, the one that was asked. Never explains it. Everything is known to her, and none of it is important. It bores her a little, and she would not say so.",
+   "greet": {
+    "first": ["\"Nineteen years,\" she says. You had been going to begin with good day.", "\"On the left, behind the thorn bush,\" she says. \"You will need that later.\""],
+    "again": ["\"No, the other boot,\" she says. You look down. You decide not to ask yet.", "\"Yes, thank you, quite well,\" she says, and waits until you have caught up."],
+    "night": ["\"A badger,\" she says into the dark. Then, outside, something falls over, and you ask what that was."],
+    "after": ["\"Good day,\" she says, after you have said it. She has had to hold herself back, and is rather proud."]
+   },
+   "want": "Not to know one thing. Her sister has sent her a box, and for the first time in her life she has no idea what is in it, and it is glorious.",
+   "asks": [
+    {"id": "self", "label": "\"How long have you sat here?\"", "says": ["\"So that it can't wobble,\" she says. You look at the stool under her, which has three legs, and you see that you would have come to that. \"And nineteen years,\" she adds."]},
+    {"id": "place", "label": "\"What is it that breathes down there?\"", "says": ["\"One. The younger. She keeps hens,\" she says. That will have been about a sister. You had not got to her yet. \"And that is the hill,\" she says. \"It sleeps on its back.\""]},
+    {"id": "sister", "label": "\"Have you a sister?\"", "says": ["\"I don't know what is in it,\" she says, and puts her hand to her mouth. She has looked at the box on the ledge. \"Yes,\" she says then. \"A long way off. She sent it.\""]},
+    {"id": "moment", "label": "\"May one ask you something?\"", "says": {
+     "before": ["\"One,\" she says. \"They always take the wrong one, so you needn't hurry. And then I shall mention some small thing that is going to happen. Don't let it trouble you. It only happens.\""],
+     "seen": ["\"Not yet,\" she says. You had been wondering whether it had happened. \"You will notice,\" she says kindly. \"They mostly say 'oh'.\""],
+     "done": {
+      "true": ["\"It did, yes,\" she says, before you have sat down. \"It always does. You've no idea how long the evenings are.\""],
+      "false": ["\"Don't tell me how it went,\" she says. \"I was wrong.\" She says it as others say that they have been to the sea. \"I should like to have it for a little longer.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "The one thing",
+    "hook": "On the ledge beside her stands a box, tied up with red thread. She answers everything, and too soon. Only when you look at the box she is silent, and holds on to her stool.",
+    "ask": "\"Outside, please, where I can't hear it,\" she says. You had not asked yet. \"I don't know what is in the box. I know everything else. I'd like to keep it so. But it might be something that wants *feeding*. Would you look?\"",
+    "objective": "Take the box out to the mouth of the cave, and look inside it.",
+    "step": {"at": "spot:act:gift", "label": "Open the box, out here where she cannot hear it", "says": "You untie the red thread and lift the lid, and there is nothing in it. It smells of hens. You turn it over, and shake it. On the inside of the lid, very small, something has been written in chalk: \"Did you look, or did you know?\" From far back in the cave a voice calls, \"I am *not* listening!\"", "objective": "The box is empty. Give it back to her and say nothing, or tell her."},
+    "ways": [
+     {"id": "nothing", "at": "self", "label": "Tie it up again, give it back, and keep your face still", "says": "All the way in she looks at your face, and you think as hard as you can of turnips. \"I can't tell,\" she says. \"I can't *tell!*\" She has you put it on the ledge, a little nearer than it was. \"Does it want feeding?\" You shake your head. \"Then it isn't a hen,\" says the oracle, and shuts her eyes with pleasure.", "did": "I know what is in the box at {place}, and the oracle does not. She would like it to stay that way.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The oracle has a list of what may be in her box. She reads it out to people before she answers them. She has got as far as sixty-two, and it is not a hen."}, "stays": "The box on the ledge, tied up again with red thread, in another knot."},
+     {"id": "empty", "at": "self", "label": "Tell her that it is empty", "says": "\"Empty,\" says the oracle. She sits there for a while. \"I had thought of a bell,\" she says. \"And then for a whole week of a pear. Nobody ever gave me so much.\" You say that there was nothing in it. \"Yes,\" she says. \"*That*.\" By evening a grey cat is lying in the box. She looks at it in astonishment. She had not known about the cat.", "did": "I told the oracle at {place} that her box was empty. It has a cat in it now, and that she had not foreseen.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The oracle has a cat, and cannot tell what it will do next. She breaks off in the middle of other people's fates to watch."}, "stays": "The box on the ledge, without its lid, and a grey cat in it."}
+    ]
+   },
+   "gone": "On the three-legged stool lies a slate. \"Tomorrow,\" it says. You turn it over, and on the back stands: \"When will she be back?\""
+  },
+  "salt_pans/salter": {
+   "names": {"f": ["Dorrit Brine", "Wenna Strand", "Elke Whiting", "Sanna Rake", "Jory Marsh"]},
+   "manner": "Sings at the work, and stops as soon as one looks. Then she says that it was not singing. Shy, with red ears, and talks to the rake rather than to people. Her work goes by the song, and she cannot do the one without the other.",
+   "greet": {
+    "first": ["Somebody is singing. You look round the salt heap, and nobody is, and a woman is raking, with red ears.", "\"That wasn't singing,\" says the salter to her rake. \"That was breathing. In order.\""],
+    "again": ["The song breaks off in the middle of a word. \"Barr,\" says the salter. \"Ow. Good day.\"", "\"You might look at the sea for a bit,\" says the salter. \"There's more of it.\""],
+    "after": ["She sings on for a whole line, although you are looking. Then her ears catch fire."]
+   },
+   "want": "Two lines of her aunt's song that she has forgotten, in the middle. It says what is to be done on which day, and where the song has a hole, the work has one too.",
+   "asks": [
+    {"id": "self", "label": "\"Where did you learn that song?\"", "says": ["\"What song?\" says the salter. And then, to the rake: \"From my aunt. She had twelve pans, and no clock. One sings it through once, and then one can go home.\""]},
+    {"id": "place", "label": "\"How does water turn into salt?\"", "says": ["\"One day water, two days brine,\" says the salter, and holds on hard to the rake, for it wants so badly to be *sung*. \"And so on,\" she says."]},
+    {"id": "moment", "label": "\"Do the stars show in the pans at night?\"", "says": {
+     "before": ["\"When it's clear, and no wind. Don't count them. My aunt counted. She had one over, and she had to sit down.\" The salter looks along the pans. \"She never said which one it was.\""],
+     "seen": ["\"You've counted,\" says the salter. \"Your lips are still going. Wait for a still night. And gently. One doesn't grab, with salt.\""],
+     "done": {
+      "white": ["\"There's a pan now that won't dry, and it has a light in it. I rake round it.\" She lowers her voice. \"It doesn't mind about the singing. It goes a bit brighter.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "The third day and the fourth",
+    "hook": "At the third pan the rake stops. She wets a finger, tastes the crust, pulls a face, and guesses. At the last pan she knows again what she is about.",
+    "ask": "\"It's all in the song, what to do on which day,\" the salter tells her rake. \"I've lost the third, and the fourth, and now I have to *lick* it. If somebody turned round and listened, they'd hear where it stops. They might find me the rest.\"",
+    "objective": "Turn your back on the salter, by the board with the salt sacks, and listen.",
+    "step": {"at": "spot:act:buy", "label": "Turn your back to her, look out over the land, and listen", "says": "\"One day water, two days brine, pull it gently, the crust is fine.\" It is a good voice, when nobody has it. Then nothing, for as long as two lines would take; then, in a great hurry: \"Five days barrow and six days town, seven days sleep till the tide comes down.\" Behind you somebody says to a rake, \"There. That's the hole.\"", "objective": "The third and the fourth day are missing. The old fisher folk in {town} may have them; or make up two lines that fit."},
+    "ways": [
+     {"id": "fetched", "at": "town", "label": "Ask among the fisher folk in {town} how the salters' song goes on", "says": "They send you to one who holds up three fingers and sings it straight off: \"Three days white, when the wind's asleep, four days raked into a heap.\" You carry it back with your lips moving, so as not to spill any. You turn your back and sing it. It is quiet. Then the rake begins, and goes through the third pan and the fourth, and does not stop.", "did": "I brought the salter at {place} the third day and the fourth. The song has no hole in it now.", "pay": 6, "cost": 0, "after": {"days": 4, "text": "The salt from the pans is dry and white again, and one need not lick it first. If one stands on the road with one's back to them, one hears why."}, "stays": "By the third pan and the fourth stands a raked heap each, and the song goes through to the end."},
+     {"id": "made", "at": "self", "label": "Turn your back, and sing her two lines of your own", "says": "\"Three days white as a miller's hat,\" you sing, at the sea, \"four days raked, and that is that.\" Behind you there is a silence. \"That's *dreadful*,\" says the salter. It is the first thing that she has said to you and not to the rake. Then she tries it, with the rake, and it fits. \"It won't come *out* again,\" she says.", "did": "I made two lines for the salter's song at {place}. They are dreadful, and they fit.", "pay": 4, "cost": 0, "after": {"days": 4, "text": "The children in the town skip to it now: a miller's hat, and that is that. The salter has it on her wall. Under it stands, a good deal smaller, that it is not by her."}, "stays": "On the wall of the boiling house, in letters of dried salt: THREE DAYS WHITE AS A MILLER'S HAT."}
+    ]
+   },
+   "gone": "Her rake leans by the fourth pan. The handle is worn bright in two places, a hand here and a hand there. Between them, with a nail, somebody has scratched the days from one to seven."
+  },
+  "leper_colony/leper_elder": {
+   "names": {"m": ["Justus Vane", "Emeric Lawe", "Old Conrad Writ", "Basil Assize", "Aldous Bench"]},
+   "manner": "Was a judge, and speaks in clauses: subject to, save that, in the matter of. It keeps him upright. The kind thing stands always in the last clause, where one might overlook it. He hands down judgments on leeks.",
+   "greet": {
+    "first": ["\"You may come nearer, subject to your wishing to. Most people stop at the first half of that.\"", "\"Enter, provided that the gate is shut behind you, and that you have not eaten. There is soup.\""],
+    "again": ["\"In the matter of your coming back,\" he says. \"Granted.\"", "\"The visitor is known to the court. The bench is free, save for the cat.\""],
+    "after": ["\"The court rises,\" he says, and does so, which takes him some time. Then he gives you his seat."]
+   },
+   "want": "To pay back a fine. Forty years ago he set it at forty copper, where the book says four, because he wanted his dinner. The man begged his pardon.",
+   "asks": [
+    {"id": "self", "label": "\"Were you really a judge?\"", "says": ["\"For two and twenty years, until they saw my hands, whereupon the court went out by the back stair. They gave me a clapper to shake. I have sentenced people to less.\""]},
+    {"id": "place", "label": "\"Are there rules in here?\"", "says": ["\"Three. The first concerns the well rope. The second, that there is no pity before noon. The third has been struck out, but we observe it from habit: whoever comes in gets something to eat.\""]},
+    {"id": "moment", "label": "\"What is that ball in the grass outside?\"", "says": {
+     "before": ["\"The court has knowledge of a ball,\" he says, \"and, behind the wall, of a hat. By day. It knows of no law against picking the one up and throwing it to the other.\""],
+     "seen": ["\"Five in a row, none of them dropped: that is held to be sufficient. One throws to the hat, and not past it. I speak as the owner of a former marrow.\""],
+     "done": {
+      "in": ["\"It has been put to me that the wall is lower since you were here. I have had it measured,\" he says, \"and it is not, and I have dismissed the measurement.\""],
+      "over": ["\"There is shouting across the wall, in both directions. One complaint has been received,\" he says. \"It was that it leaves off when it gets dark. Upheld.\""]
+     }}}
+   ],
+   "thing": {
+    "title": "In the matter of one goat",
+    "hook": "On his knee lies a receipt for a fine, so old that it has been sewn together along the folds. Forty copper, it says. Beside that somebody has written a 4, over and over, smaller each time.",
+    "ask": "\"In the matter of a goat, I fined a man forty copper, where four was the law. I was hungry. *He* said that he was sorry. He keeps a toll bridge now. I have laid out thirty-six, on the stone before the gate. Would you take them up?\"",
+    "objective": "Go to the bread stone outside the gate, and take up what the old judge has laid out there.",
+    "step": {"at": "spot:act:gift", "label": "Take the coins out of the bowl on the stone", "says": "It is a bowl of vinegar, and they lie in it and are as bright as new. That is so that people will touch them. Thirty-six; in here that is eleven years of selling pears through a cousin. \"In full settlement,\" calls the judge from the gate, \"save that I should like to know whether he is well.\"", "objective": "Thirty-six copper for the keeper of a toll bridge. Take them to him by way of {town}, or tell the judge that they were never missed."},
+    "ways": [
+     {"id": "paid", "at": "town", "label": "Send the thirty-six to the bridge-keeper, by the carter from {town}", "says": "The carter brings back the receipt, signed. \"He knew,\" says the carter. \"Four from forty. He's known it for years, and he ought to have mentioned it, and he's *so* sorry. I was there for an hour.\" The judge reads the signature at arm's length. It begs pardon as well. \"He is well, then,\" he says. \"The court has nothing further.\" He looks at the leeks.", "did": "I paid thirty-six copper back for the judge at {place}, forty years late. Both of them were sorry.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "A goat's cheese has come to the houses from a bridge, with a reckoning: \"One cheese, nothing. I am sorry that it is not larger.\" The judge has ruled that it be eaten."}, "stays": "The old receipt, nailed up inside the gate, and across it: RECEIVED, WITH APOLOGIES."},
+     {"id": "missed", "at": "self", "label": "Tell him that the money was never missed, and that he should buy a goat", "says": "\"Never missed,\" says the judge. \"On what evidence?\" You say that the man sits in the sun and takes toll, and that nobody does that for a living who bears a grudge. He considers it. \"Then only one of us has been paying,\" he says, \"and he has now served his time. Case dismissed.\" He looks at the thirty-six copper. \"A *goat*,\" he says.", "did": "I told the judge at {place} that his forty years are served. He has bought a goat with the difference.", "pay": 0, "cost": 0, "after": {"days": 5, "text": "The judge's goat has eaten the word \"forty\" out of his receipt. He says that the document is now correct."}, "stays": "The old receipt, nailed up inside the gate, with a bite out of it, and a goat below."}
+    ]
+   },
+   "gone": "On his bench lies a notice: \"The court is adjourned. Anybody who finds it cold may have the blanket, subject to folding it.\" It has been folded many times, by different people."
   }
  }
 }
