@@ -179,6 +179,8 @@ func _worlds() -> void:
 		gen += n[2]
 	_ok(bad.is_empty(), "P6a", "eight real regions: at most one of each a world, only where it fits, the same twice, the region's own digest untouched",
 		str(bad.slice(0, 4)) if not bad.is_empty() else "%d laid by hand, %d generated, seen %s" % [laid, gen, str(seen)])
+	_ok(_fits("made_bearers_fire_1", {poi = "barrow", tier = 3}) and not _fits("made_bearers_fire_1", {poi = "sunken_temple", tier = 3}) and not _fits("made_no_such_idea_1", {poi = "barrow", tier = 3}),
+		"P6c", "planted: a composed place on a ground that leads nowhere like it is named")
 	_ok(gen > laid and laid > 0, "P6b", "generated dungeons fill the rest", "%d of %d" % [gen, gen + laid])
 	# many made-up rosters: every POI the presets name, every depth
 	var pois := {}
@@ -223,9 +225,20 @@ func _count(r: Dictionary, seen: Dictionary, bad: Array, ws: int) -> Array:
 		if int(here[id]) > 1:
 			bad.append("world %d: two of %s" % [ws, id])
 		var rec: Dictionary = (r.records_by_site_id[sid] as Dictionary).duplicate()
-		if SitePreset.fit(SitePreset.doc(id), rec) <= 0.0:
+		if not _fits(id, rec):
 			bad.append("world %d: %s stands where it does not fit (%s, tier %d)" % [ws, id, String(rec.poi), int(rec.tier)])
 	return [here.values().max() if not here.is_empty() else 0, laid, gen]
+
+
+## Does this ground suit it? One laid by hand says so itself (SitePreset.fit); one SiteComposer laid out has its idea's kind, and that must be a kind
+## its mouth's ground may lead to, or stand on the list of grounds SiteMade takes instead.
+static func _fits(id: String, rec: Dictionary) -> bool:
+	if not id.begins_with(SiteComposer.HEAD):
+		return SitePreset.fit(SitePreset.doc(id), rec) > 0.0
+	var idea := String(SiteComposer.parts(id).get("idea", ""))
+	var kind := String(((SiteComposer.data().get("ideas", {}) as Dictionary).get(idea, {}) as Dictionary).get("kind", ""))
+	var draws: Dictionary = (SiteDungeonPlanner.theme_kinds().get("poi_kind", {}) as Dictionary).get(String(rec.poi), {})
+	return kind != "" and (draws.has(kind) or (SiteDungeonRoster.SiteMade.INSTEAD.get(idea, []) as Array).has(String(rec.poi)))
 
 
 class _Sess extends RefCounted:
