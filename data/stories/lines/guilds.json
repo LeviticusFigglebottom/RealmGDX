@@ -271,7 +271,7 @@
         {"do": "mood", "by": 3},
         {"do": "mark", "key": "guilds.boss", "value": "master"},
         {"do": "nudge", "on": "master", "trait": "greedy", "by": 1},
-        {"do": "rumour", "text": "{master} cleaned the back lane. Everybody's paying for the soap."},
+        {"do": "rumour", "text": "{master} cleaned the back lane. Everybody's paying for the soap.", "short": "{master} cleaned the back lane, and everybody pays."},
         {"do": "song", "text": "Lamps in the lane and a lock on the door, and the price of a loaf is a penny more."}
       ]
     },
@@ -325,7 +325,7 @@
         {"do": "price", "by": 400},
         {"do": "renown", "by": 2},
         {"do": "mark", "key": "guilds.hanged", "value": true},
-        {"do": "proclaim", "title": "By the lord's justice", "text": "{boss} is hanged for theft and murder. {reeve} is put away for selling the law. Let {home} take note."}
+        {"do": "proclaim", "title": "By the lord's justice", "text": "{boss} is hanged for theft and murder. {reeve} is put away for selling the law. Let {home} take note.", "short": "{boss} is hanged and {reeve} is put away."}
       ]
     },
     "commune": {

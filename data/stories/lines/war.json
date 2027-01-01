@@ -86,7 +86,7 @@
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
          "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
          "next": "eve", "set": {"hard": 1},
-         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm by {village} was stripped to the walls by {realm}'s levy. They took the door."},
+         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm by {village} was stripped to the walls by {realm}'s levy. They took the door.", "short": "{realm}'s levy stripped a farm by {village}."},
            {"do": "village", "by": -25, "text": "You were with the levy. She has hung a blanket where the door was. When it's windy she stands and holds it."}]},
         {"id": "half", "text": "Take half. Leave the seed corn.", "harm": true,
          "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
@@ -144,7 +144,7 @@
          "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
          "result": "It takes until dark. Nobody in your file speaks to you that night, and nobody needs to.",
          "next": "wall", "set": {"hard": 1, "promoted": 1},
-         "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "They say the levy dug a long trench by the south road, and filled it."}]},
+         "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "They say the levy dug a long trench by the south road, and filled it.", "short": "The levy dug a long trench and filled it, they say."}]},
         {"id": "spare", "text": "Refuse. Let them walk home unarmed.",
          "hint": "{captain} will remember this against you. {foe} may remember it for you.",
          "result": "{captain} hears you out, then says, very evenly, \"Noted.\" The prisoners walk. One of them looks back.",
@@ -353,7 +353,7 @@
         {"do": "renown", "by": 2},
         {"do": "deed", "kind": "MEDIATE", "on": "foe"},
         {"do": "nudge", "on": "ruler", "trait": "kind", "by": 1},
-        {"do": "proclaim", "title": "Peace with {enemy}", "text": "By the seal of {ruler}: peace with {enemy}. The levy is stood down. Let the south road be ploughed."},
+        {"do": "proclaim", "title": "Peace with {enemy}", "text": "By the seal of {ruler}: peace with {enemy}. The levy is stood down. Let the south road be ploughed.", "short": "There is peace with {enemy} and the levy goes home."},
         {"do": "song", "text": "Put down the spear, the meadow's sold, / {you} said it plain and the hall went cold."}
       ]
     },
@@ -371,7 +371,7 @@
         {"do": "price", "by": -300},
         {"do": "renown", "by": 3},
         {"do": "nudge", "on": "foe", "trait": "loyal", "by": -1},
-        {"do": "proclaim", "title": "A town yielded", "text": "{enemy}'s town has yielded to the army of {realm} without a sack. The levy comes home."},
+        {"do": "proclaim", "title": "A town yielded", "text": "{enemy}'s town has yielded to the army of {realm} without a sack. The levy comes home.", "short": "{enemy}'s town has yielded without a sack."},
         {"do": "song", "text": "Forty walked and one gate swung, / no fire that night, no sorrow sung."}
       ]
     },
@@ -390,7 +390,7 @@
         {"do": "price", "by": -800},
         {"do": "renown", "by": 2},
         {"do": "deed", "kind": "DEFEAT", "on": "foe"},
-        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and {realm}'s levy came home with carts."},
+        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and {realm}'s levy came home with carts.", "short": "{enemy}'s town burned for three days, they say."},
         {"do": "song", "text": "We filled their ditch, we took their wall, / and what came after, don't ask at all."}
       ]
     },
@@ -406,7 +406,7 @@
         {"do": "mark", "key": "war.home", "value": "fallen"},
         {"do": "mood", "by": -12},
         {"do": "price", "by": 1500},
-        {"do": "rumour", "text": "{home} is in {enemy}'s hands. One night, they say, and one gate."},
+        {"do": "rumour", "text": "{home} is in {enemy}'s hands. One night, they say, and one gate.", "short": "{home} fell to {enemy} in one night, they say."},
         {"do": "song", "text": "Fifteen days if we eat the dogs, / and then the gate, and then the fogs."}
       ]
     },
@@ -423,7 +423,7 @@
         {"do": "deed", "kind": "BETRAY", "on": "captain"},
         {"do": "bounty", "by": 120, "crime": "Treason"},
         {"do": "mood", "by": -6},
-        {"do": "rumour", "text": "Somebody in {realm}'s levy sold the hour of the attack. They say it was one of the file leaders."},
+        {"do": "rumour", "text": "Somebody in {realm}'s levy sold the hour of the attack. They say it was one of the file leaders.", "short": "Somebody in {realm}'s levy sold the attack."},
         {"do": "song", "text": "Who sold the hour, who sold the gate? / Ask the one who came home late."}
       ]
     },
@@ -439,7 +439,7 @@
         {"do": "mark", "key": "war.deserter", "value": true},
         {"do": "bounty", "by": 40, "crime": "Desertion"},
         {"do": "renown", "by": -1},
-        {"do": "rumour", "text": "A soldier of the {home} levy ran, and {sergeant} let it be known."}
+        {"do": "rumour", "text": "A soldier of the {home} levy ran, and {sergeant} let it be known.", "short": "A soldier of the {home} levy ran away."}
       ]
     },
     "endless": {
@@ -454,7 +454,7 @@
         {"do": "mark", "key": "war.peace", "value": "wrecked"},
         {"do": "mood", "by": -6},
         {"do": "price", "by": 800},
-        {"do": "notice", "text": "The levy is called again against {enemy}. Every household sends one."},
+        {"do": "notice", "text": "The levy is called again against {enemy}. Every household sends one.", "short": "Every household sends one against {enemy}."},
         {"do": "song", "text": "They called the drum, they called it twice, / the third time nobody counted the price."}
       ]
     },

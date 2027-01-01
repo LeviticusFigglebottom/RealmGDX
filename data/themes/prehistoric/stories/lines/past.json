@@ -60,7 +60,7 @@
           "hint": "People will ask. It is harder to threaten somebody with a thing everybody has seen.",
           "effects": {
             "0": {
-              "text": "There's a sign drawn on the long hearth's door flap, and nobody will say whose."
+              "text": "There's a sign drawn on the long hearth's door flap, and nobody will say whose.", "short": "There's a sign drawn on the long hearth's door flap."
             }
           },
           "result": "{tie} stands back and looks at it, and then at you. \"You've gone mad,\" but the grass is dropped. \"{reeve} said it out loud, you know. Twice. As if it was a tally.\""
@@ -126,7 +126,7 @@
       },
       "clock": {
         "text": "{hunter} stopped waiting. A door-hide was slashed on the back path, and a neighbour of {tie}'s will not walk right again.",
-        "effects": {"1": {"text": "A stranger hurt a man on the back path, asking after somebody's old name."}}
+        "effects": {"1": {"text": "A stranger hurt a man on the back path, asking after somebody's old name.", "short": "A stranger hurt a man over somebody's old name."}}
       }
     },
     "s7": {
@@ -179,7 +179,7 @@
           "hint": "The whole truth. {tie} is standing right there, and sleeps in this camp too.",
           "effects": {
             "1": {
-              "text": "{tie} put a debt on a friend's name, years back, and the friend said so at the spring with {tie} standing there."
+              "text": "{tie} put a debt on a friend's name, years back, and the friend said so at the spring with {tie} standing there.", "short": "{tie} put a debt on a friend's name years ago."
             }
           },
           "result": "You are halfway to the name when {tie} climbs up next to you. \"It was me,\" much too loud. \"I took it. I put it on somebody who was leaving.\" Somebody drops a fish. \"I was going to let you say it,\" {tie} tells you, \"but you were going so slowly.\""
@@ -212,7 +212,7 @@
         "body": "{tie} puts one shell on the log between you, squarely, like a game piece. \"That's one.\" A grin, a bit shaky. \"I went by the crossing this morning and nobody was on it. I stood there like a fool, looking at nobody.\" The shell is pushed a thumb closer. \"I'll be at this until next winter. You could tell me to stop.\" And then, quickly: \"Don't.\""},
       "town": {"0": "Somebody's paid off a great big debt, I heard. Can't think who. You look lighter.", "1": "{tie}'s been hauling extra wood. Won't say what for. Whistles, though."},
       "mark": {"prop": "bench", "prompt": "Look at the notches in the log", "title": "Counting Up", "look": "A row of small notches in the end of the log seat, one for every shell {tie} has paid you back. There is a longer row marked out in charcoal, for the ones to come. It goes right round."},
-      "effects": {"2": {"text": "Someone at {home} paid off an old debt nobody knew they had."}}
+      "effects": {"2": {"text": "Someone at {home} paid off an old debt nobody knew they had.", "short": "Someone at {home} paid off an old debt."}}
     },
     "named": {
       "title": "Both names",
@@ -224,7 +224,7 @@
       "mark": {"prop": "stool", "prompt": "Look at the ash drawing", "title": "Both Names", "look": "The children have been at the flat stone with ash. There is you, with a very large head, and both your signs, one of them the right way round. Beside you stands a dog that never existed, twice your size."},
       "effects": {
         "3": {"text": "The one with two names, who said them both on the dancing ground at {home}."},
-        "5": {"title": "Trading day", "text": "Heard on the dancing ground at {home}: {you} gave their old name freely, and the judging fire finds nothing to answer."}
+        "5": {"title": "Trading day", "text": "Heard on the dancing ground at {home}: {you} gave their old name freely, and the judging fire finds nothing to answer.", "short": "Nothing stands against {you} over the old name."}
       }
     },
     "buried": {
@@ -235,7 +235,7 @@
         "body": "{reeve} is glad to see you. That is the trouble. \"A small thing. There's a family behind on their share, and they'd open the flap to you.\" A hand rests on the belt pouch; it was already shut. \"I wouldn't ask, only we understand each other. I do like that, don't you? Having somebody one needn't explain things to.\""},
       "town": {"0": "You and {reeve} are very friendly these days. That's nice. Is it nice?", "1": "Did that stranger ever find who they were after? Funny. Nobody told me."},
       "mark": {"prop": "waycairn", "prompt": "Look at the little heap of stones", "title": "Nobody", "look": "A small heap of stones by the trail, where you put a name in the ground. There is a fresh flower on it. Three people know what's under here. You can't decide which of them would be worst."},
-      "effects": {"1": {"text": "{reeve} has someone at {home} on a short thong, they say."}}
+      "effects": {"1": {"text": "{reeve} has someone at {home} on a short thong, they say.", "short": "They say {reeve} has a hold on someone at {home}."}}
     },
     "betrayed": {
       "title": "A name for a name",

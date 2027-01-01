@@ -21,6 +21,7 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on
 ##   SE18 the Crown is offered only where somebody wears one
 ##   SE17 the War is offered only while there is one
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
@@ -190,6 +191,46 @@ func _crowned(snap: Dictionary) -> void:
 		got[gov] = [StoryEngine.requires_met(sn, StoryEngine.line("crown")), old]
 	_gate("SE18", got.values().all(func(g: Array) -> bool: return g[1]) and ["monarchy", "chiefdom"].all(func(g: String) -> bool: return got[g][0]) and ["free_city", "council", "theocracy", "colony"].all(func(g: String) -> bool: return not got[g][0]),
 		"the Crown is offered where somebody wears one; planted: everywhere", got)
+
+
+## What ValleyStories asks of the valley for a rumour, a notice and a proclamation.
+class Stand extends Node:
+	var session: Object
+	var local_slot := 0
+
+
+## SE19: a `short` too long or with a name nobody knows is refused, and the journal, the notices and the board get it with its names filled in.
+func _shorts(s: ValleySession, snap: Dictionary) -> void:
+	var errs: Array = []
+	var edge := "{home}" + "x".repeat(StoryEngine.SHORT_MAX - StoryEngine.SHORT_NAME)
+	for sh: String in [edge, edge + "x", "{nobody} paid off an old debt."]:       # the last two are planted
+		var def: Dictionary = StoryEngine.line("past").duplicate(true)
+		(def["endings"]["reckoned"]["effects"] as Array).append({"do": "rumour", "text": "Someone in {home} paid.", "short": sh})
+		errs.append(StoryEngine.validate_line(def))
+	_gate("SE19a", (errs[0] as Array).is_empty() and (errs[1] as Array).size() == 1 and String(errs[1][0]).contains("short over") and (errs[2] as Array).size() == 1 and String(errs[2][0]).contains("{nobody}"),
+		"a short of just the length is sound; planted: one letter more, and an unknown name, are refused", errs)
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	var run := e.run_of(0, "past")
+	var lv := Stand.new()
+	lv.session = s
+	s.quest_log.ensure_slot(0)
+	s.notice_feed.register_slot(0)
+	var effs: Array = []
+	for kind: String in ["rumour", "notice", "proclaim"]:
+		effs.append({"do": kind, "text": "SE19 %s: someone in {home} paid off an old debt." % kind, "short": "{home} is rid of a debt."})
+	effs.append({"do": "rumour", "text": "SE19 plain: someone in {home} paid."})      # planted: nobody wrote one
+	var want := e.fmt(0, run, "{home} is rid of a debt.")
+	var vs := ValleyStories.new()
+	var done := e._apply_pure(0, run, effs).map(func(ef: Dictionary) -> bool: return vs._apply_one(lv, ef))
+	var got: Array = []
+	for r: Dictionary in s.quest_log.get_rumors(0) + s.quest_board.proclamations:
+		if String(r["text"]).begins_with("SE19"):
+			got.append([String(r["text"]).get_slice(":", 0), r.get("short")])
+	lv.free()
+	_gate("SE19b", done == [true, true, true, true] and not want.contains("{") and got == [["SE19 rumour", want], ["SE19 plain", null], ["SE19 proclaim", want]],
+		"the journal and the board get the short with its names filled in; planted: where nobody wrote one there is none", got)
 
 
 ## SE17: the War is offered while his realm is at war and at no other time (the lead, 1 January); a peace before he has signed takes the call back.
@@ -504,6 +545,7 @@ func _run() -> void:
 	_at_odds(snap)
 	_war_waits(snap, d0)
 	_crowned(snap)
+	_shorts(s, snap)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()

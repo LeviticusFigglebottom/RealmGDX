@@ -111,7 +111,7 @@
         {"id": "write", "text": "Have {doubter} write it all down.", "hint": "A written account travels. So does the word that you made it.",
          "result": "Three pages, signed, sealed with candle wax. By noon half the lane knows anyway.",
          "next": "f6", "set": {"proof": 1, "written": 1},
-         "effects": [{"do": "rumour", "text": "In {home} they say grain goes up the shrine path at night in {merchant}'s cart."}]}
+         "effects": [{"do": "rumour", "text": "In {home} they say grain goes up the shrine path at night in {merchant}'s cart.", "short": "{merchant} carts grain to the shrine, they say."}]}
       ]
     },
     "f5n": {
@@ -124,7 +124,7 @@
         {"id": "believe", "text": "Maybe it's real.", "hint": "A doubter shaken is a story that travels.",
          "result": "{doubter} laughs, badly. 'Don't. If you say it, I'll start to.'",
          "next": "f6", "set": {"believe": 1},
-         "effects": [{"do": "rumour", "text": "Even the doubters in {home} watched the saint's basket fill itself."}]},
+         "effects": [{"do": "rumour", "text": "Even the doubters in {home} watched the saint's basket fill itself.", "short": "Doubters in {home} saw the basket fill itself."}]},
         {"id": "trick", "text": "Then it's a better trick than most.", "hint": "You keep your head. You have nothing to show for it.",
          "result": "'Yes,' says {doubter}. 'That's what I'm afraid of. Either way.'",
          "next": "f6", "set": {"doubt": 1}}
@@ -184,7 +184,7 @@
         "effects": [
           {"do": "mood", "by": -3},
           {"do": "price", "by": 300},
-          {"do": "rumour", "text": "A bread riot at the granary in {home}. The door held. A man didn't."}
+          {"do": "rumour", "text": "A bread riot at the granary in {home}. The door held. A man didn't.", "short": "There was a bread riot at the granary in {home}."}
         ]}
     },
     "f7b": {
@@ -248,7 +248,7 @@
         {"do": "mood", "by": 3},
         {"do": "deed", "kind": "CONSECRATE", "on": "zealot"},
         {"do": "nudge", "on": "zealot", "trait": "ambitious", "by": 1},
-        {"do": "proclaim", "title": "The saint's rule", "text": "Fast on the seventh day. Confess on the green. Bread for all who keep the rule."},
+        {"do": "proclaim", "title": "The saint's rule", "text": "Fast on the seventh day. Confess on the green. Bread for all who keep the rule.", "short": "There is bread for all who fast the seventh day."},
         {"do": "song", "text": "Barefoot came the bread to {home}, and barefoot came the law."}
       ]
     },
@@ -267,7 +267,7 @@
         {"do": "mood", "by": -4},
         {"do": "price", "by": 300},
         {"do": "nudge", "on": "merchant", "trait": "greedy", "by": 1},
-        {"do": "rumour", "text": "Riots in {home}. They took the saint in chains, and the saint went singing."}
+        {"do": "rumour", "text": "Riots in {home}. They took the saint in chains, and the saint went singing.", "short": "They took the saint of {home} away in chains."}
       ]
     },
     "absorbed": {
@@ -318,7 +318,7 @@
         {"do": "price", "by": 600},
         {"do": "mood", "by": -3},
         {"do": "nudge", "on": "doubter", "trait": "honest", "by": 1},
-        {"do": "rumour", "text": "The saint of {home} was a fraud, they say. Or was made one. The bread stopped either way."}
+        {"do": "rumour", "text": "The saint of {home} was a fraud, they say. Or was made one. The bread stopped either way.", "short": "The saint of {home} was a fraud, they say."}
       ]
     },
     "martyred": {

@@ -148,7 +148,7 @@
         "chase": {"text": "Run down the raiders with {hand}'s spears.",
                   "hint": "{hand}'s spears want an example. They may kill the first herder of {raiders} they find.",
                   "result": "You catch three. {hand}'s spears kill two before you can ask which ones were raiders.",
-                  "effects": {"0": {"text": "{hand}'s spears killed {raiders} folk on the ridge. Not all of them were raiders."}}},
+                  "effects": {"0": {"text": "{hand}'s spears killed {raiders} folk on the ridge. Not all of them were raiders.", "short": "{hand}'s spears killed folk on the ridge."}}},
         "argue": {"text": "\"{claimant} would have come.\"",
                   "hint": "{farmer} might believe it. You'll owe it to the patch to find out.",
                   "result": "\"Then fetch the claimant here,\" {farmer} says. \"I'll wait. I'm good at it.\""}
@@ -265,7 +265,7 @@
       "town": {"0": "Heard you told {king} to keep the staff. Kind of you. Kind of {king}. The raiders send their thanks.", "1": "A cake costs more shells again. It's the terraces. You can't grind what's been burned."},
       "mark": {"prop": "waster", "prompt": "Look at the bowl by the crossing", "title": "For Our Guests", "look": "Somebody has set out a bowl of water for the raiders' dogs, and painted a pair of antlers on it in ochre. It is meant as a joke. The bowl is empty. They have been and gone."},
       "effects": {
-        "4": {"text": "Raiders from {raiders} were seen on the {home} terraces again. Nobody went out."},
+        "4": {"text": "Raiders from {raiders} were seen on the {home} terraces again. Nobody went out.", "short": "Raiders from {raiders} are back on the terraces."},
         "5": {"text": "A gentle hand upon the staff, / a hungry patch, a raider's laugh."}
       }
     },
@@ -279,7 +279,7 @@
       "town": {"0": "They say the back flap of the lodge was held open that night. Held, mind. Not cut. You didn't hear who?", "1": "A cake costs less than it did, I'll give {claimant} that. My mother still won't walk past the lodge."},
       "mark": {"prop": "waycairn", "prompt": "Look at the stones by the back flap", "title": "Nobody's Stones", "look": "A few stones piled at the back of the lodge, and a pinch of ochre on top. No sign of whose. The guard says he doesn't know who leaves it. There is red on his thumb."},
       "effects": {
-        "7": {"title": "A new chief", "text": "{king} is dead. {claimant} holds the chief's staff of {realm}, by right of blood and by the night of the feast."},
+        "7": {"title": "A new chief", "text": "{king} is dead. {claimant} holds the chief's staff of {realm}, by right of blood and by the night of the feast.", "short": "{king} is dead and {claimant} leads {realm}."},
         "8": {"text": "Who held the flap, who held the flint, / who wears the antlers now? Not me. Take the hint."}
       }
     },
@@ -294,8 +294,8 @@
       "town": {"0": "{hand} has it all in hand now. No, no, I'm glad of it. Very glad. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
       "mark": {"prop": "palisade", "prompt": "Look at the cage", "title": "Room at the Bottom", "look": "The cage stands open, with clean rushes in it. A knotted cord hangs from the bars, a knot for each name. {hand} ties a very even knot, and has left a good arm's length of cord."},
       "effects": {
-        "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward."},
-        "7": {"text": "{hand} keeps a tally stick. They say it gets more notches after every feast."}
+        "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward.", "short": "Meat has one measure, and fires are banked at dark."},
+        "7": {"text": "{hand} keeps a tally stick. They say it gets more notches after every feast.", "short": "They say {hand}'s tally stick gets more notches."}
       }
     },
     "council": {
@@ -308,7 +308,7 @@
       "town": {"0": "Five of them round one fire now, and they talk till morning. I can't follow it. I like knowing they're at it.", "1": "You got {king} to share the staff? Well. Nobody's been put out in the cold and nobody's been quick. I could get used to it."},
       "mark": {"prop": "bench", "prompt": "Look at the five seats", "title": "Five Stones", "look": "Five seats round a dead fire, and a pile of pebbles by each, one for every time its owner spoke. {steward}'s pile has fallen over. {claimant}'s is one pebble, thrown."},
       "effects": {
-        "7": {"title": "A circle of elders", "text": "{king} keeps the antlers of {realm}. A circle of five, {steward} at its head, will lead in the chief's name."},
+        "7": {"title": "A circle of elders", "text": "{king} keeps the antlers of {realm}. A circle of five, {steward} at its head, will lead in the chief's name.", "short": "A circle of five leads {realm} for the chief."},
         "8": {"text": "Five mats, one staff, and ochre in three hues, / slow as the river and nobody's news."}
       }
     },
@@ -322,7 +322,7 @@
       "town": {"0": "Which chief are you for? Don't say. I don't want to have to know.", "1": "You give a share at both poles now to reach the east huts. The food pays twice, and then we pay for the food."},
       "mark": {"prop": "palisade", "prompt": "Look at the painted pole", "title": "For the True Chief", "look": "A pole across the trail, painted with fresh antlers for the true chief. You can see the other one from here. It has the same antlers, in ochre out of the same pot."},
       "effects": {
-        "4": {"text": "Two painted poles stand among {realm}. The trails between them are not safe."},
+        "4": {"text": "Two painted poles stand among {realm}. The trails between them are not safe.", "short": "Two painted poles stand among {realm} now."},
         "5": {"text": "One staff, two hands, and a spear for each, / and a patch in between that nobody reaps."}
       }
     },

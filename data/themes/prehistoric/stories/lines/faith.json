@@ -88,7 +88,7 @@
         "write": {"text": "Have {doubter} tell it at every fire.",
                   "hint": "A told story travels. So does the word that you were there.",
                   "result": "{doubter} tells it three times before noon, the same each time. By then half the camp knows anyway.",
-                  "effects": {"0": {"text": "At {home} they say meat goes up the spirit stone path at night on {merchant}'s sledge."}}}
+                  "effects": {"0": {"text": "At {home} they say meat goes up the spirit stone path at night on {merchant}'s sledge.", "short": "{merchant} takes meat to the spirit stone, they say."}}}
       }
     },
     "f5n": {
@@ -99,7 +99,7 @@
       "choices": {
         "believe": {"text": "Maybe it's real.", "hint": "A doubter shaken is a story that travels.",
                     "result": "{doubter} laughs, badly. 'Don't. If you say it, I'll start to.'",
-                    "effects": {"0": {"text": "Even the doubters at {home} watched the dreamer's bag fill itself."}}},
+                    "effects": {"0": {"text": "Even the doubters at {home} watched the dreamer's bag fill itself.", "short": "Doubters at {home} saw the bag fill itself."}}},
         "trick": {"text": "Then it's a better trick than most.", "hint": "You keep your head. You have nothing to show for it.",
                   "result": "'Yes,' says {doubter}. 'That's what I'm afraid of. Either way.'"}
       }
@@ -141,7 +141,7 @@
       },
       "clock": {
         "text": "The followers went to the winter store without you.",
-        "effects": {"2": {"text": "A hunger riot at the winter store at {home}. The door held. A man didn't."}}
+        "effects": {"2": {"text": "A hunger riot at the winter store at {home}. The door held. A man didn't.", "short": "There was a hunger riot at the store at {home}."}}
       }
     },
     "f7b": {
@@ -191,7 +191,7 @@
       "town": {"0": "Seed cake, every day! And you knelt first, they say. My knees are killing me. Don't repeat that.", "1": "Hungry day tomorrow. You'll keep it, won't you? They lift the flap and look."},
       "mark": {"prop": "waycairn", "prompt": "Look at the stones by the spirit stone", "title": "Not Seen at the Chanting", "look": "A row of stones, one for each who slept through the chanting, set out where all can see. The last is a very small stone. Somebody has tried to push it into the grass."},
       "effects": {
-        "5": {"title": "The dreamer's rule", "text": "Go hungry on the seventh day. Speak your wrongs at the fire. Meat for all who keep the rule."},
+        "5": {"title": "The dreamer's rule", "text": "Go hungry on the seventh day. Speak your wrongs at the fire. Meat for all who keep the rule.", "short": "There is meat for all who go hungry the seventh day."},
         "6": {"text": "Barefoot came the meat to {home}, and barefoot came the law."}
       }
     },
@@ -203,7 +203,7 @@
         "body": "{cleric} is picking torn door-hide out of the ditch by the spirit stone. \"I asked for the crowd to go home. One should be careful.\" A scrap is looked at, and tucked away. \"They sing in the pit now. Not only {zealot}. All of them. At first the watcher asked me for moss to put in his ears. Yesterday he asked me for the words.\""},
       "town": {"0": "You called the hunters on {zealot}. My hut went over that night. I'm not sure which I mind more.", "1": "You can hear them singing in the pit when the wind's right. It's rather good. That's what's wrong with it."},
       "mark": {"prop": "rubble", "prompt": "Look at the broken poles", "title": "Somebody's Hut", "look": "Broken hut poles, raked into a heap, and among the splinters a ring of tallow lights. The hunters clear them every morning. They are lit again. The fat in some is still soft."},
-      "effects": {"6": {"text": "Riots at {home}. They bound the dreamer with thongs, and the dreamer went singing."}}
+      "effects": {"6": {"text": "Riots at {home}. They bound the dreamer with thongs, and the dreamer went singing.", "short": "They bound the dreamer of {home} with thongs."}}
     },
     "absorbed": {
       "title": "The Old Way's Sign",
@@ -233,7 +233,7 @@
         "body": "{doubter} is alone at the spring, where there used to be company. \"I was right.\" It doesn't sound like winning. \"I went down the back path this morning to say so. They had a pot on, with a belt in it. A belt.\" The water runs. \"Every word we told them was true. I keep going back over it, looking for the mistake.\""},
       "town": {"0": "You told us the truth. I know you did, I was there. I'd just as soon you didn't come to our fire.", "1": "How many shells is a cake today? No, don't. You've told us enough things."},
       "mark": {"prop": "basket", "prompt": "Look in the basket", "title": "Just in Case", "look": "An empty willow basket. The moss in it is fresh since you were last here. Somebody comes every day to see, then."},
-      "effects": {"5": {"text": "The dreamer of {home} was a cheat, they say. Or was made one. The meat stopped either way."}}
+      "effects": {"5": {"text": "The dreamer of {home} was a cheat, they say. Or was made one. The meat stopped either way.", "short": "The dreamer of {home} was a cheat, they say."}}
     },
     "martyred": {
       "title": "The One Who Died for It",
