@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_first_evening_hall
+
+## Notes
+- test_orientation_live: not run: green on bbfeca0c, nothing that reaches it changed. 
