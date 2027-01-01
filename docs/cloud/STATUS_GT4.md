@@ -791,3 +791,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 **Green as a whole:** number 5 on fdab99e1 (dark_age, shattered_provinces, frontier_colonies 1 to 4; the rest by GT8); the recipe 04d6c84a with no red of its own; the first evening and the talk on sk-after 070e4a28; T's new hall ab2dc55a.
 
 **For the next GT4:** tools and how to begin: branch claude/cloud-gt4-tools, docs/cloud/gt4_tools/README.md. The container's files are gone when it goes; nothing of value lies only there.
+- heartbeat 2027-01-01 17:21 UTC (running: 0101_103000_mq-join_gt4 test_errands_wait,0101_103000_mq-join_gt4 test_every_aim_has_a_place; 21 waiting)
