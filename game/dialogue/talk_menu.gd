@@ -465,7 +465,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	var recalled := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "remember")
 	if not recalled.is_empty():
 		greets = recalled
-		if not pieces.is_empty() and String(pieces[0]["kind"]) != "personal_tie" and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
+		if not pieces.is_empty() and not String(pieces[0]["kind"]) in ["personal_tie", VOICE] and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
 			pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# News that one person of the place tells, and a word of their own: both, and the greeting gives way. So nobody is only a crier.
 	var told := pieces.find_custom(func(p: Dictionary) -> bool: return String(p["kind"]) == "news") if not pieces.is_empty() and String(pieces[0]["kind"]) == VOICE else -1
@@ -486,7 +486,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		greets = _greeting(ctx, greets, again)
 	if again and idle:
 		pass
-	elif again or (not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
+	elif recalled.is_empty() and (again or not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
 		greets = greets.filter(func(l: Dictionary) -> bool: return bool(l.get("by_name", false)) and not again)
 		if greets.is_empty():            # a greeting nobody heard is not used up: else the next one comes round too soon
 			me["turn"] = words_left[0]

@@ -103,6 +103,13 @@ func _there_is_a_question(who: String) -> bool:
 		if _on_page("topic:rumours") or not _on_page("menu:more"):
 			break
 		await _ask("menu:more")
+	for _n in 4:                       # "What's the news?" is one row: what troubles the town is its first answer, and it stands there again for the next
+		var other := (talk.last_response.get("page", []) as Array).filter(func(m: Dictionary) -> bool: return bool(TalkMenu.rule(String(m.id)).get("news", false)))
+		if _on_page("topic:rumours") or other.is_empty():
+			break
+		await _ask(String(other[0].id))
+		if _on_page("menu:questions"):
+			await _ask("menu:questions")
 	var there := _on_page("topic:rumours")
 	asks[0] += int(news)
 	asks[1] += int(news and there)

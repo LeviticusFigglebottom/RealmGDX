@@ -370,6 +370,9 @@ func deed_what_symbol(kind_name: String, subkind: String = "") -> String:
 	return sym if grammar.has_symbol(sym) else "deeds.what._generic"
 
 
+static var _twice_there: RegEx = null
+
+
 ## One spoken deed line (deed_surfacing.json line_template):
 ## [when] [source] what [hedge]. reaction
 func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> String:
@@ -417,7 +420,9 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 	var first_person := int(c.fact.get("victim_id", 0)) == npc or (not Judge.is_harmful(kind_sn) and int(c.fact.get("target_id", 0)) == npc)
 	if first_person:
 		out = _first_person_rewrite(out)
-	return out
+	if _twice_there == null:
+		_twice_there = RegEx.create_from_string("\\b(the [\\w' ]+?) (?:at|in|by) \\1\\b")
+	return _twice_there.sub(out, "$1")           # ("the tithe granary at the tithe granary")
 
 
 static func _join_deed_part(parts: Array, piece: String, names: Array) -> String:
