@@ -13,7 +13,7 @@ extends RefCounted
 ## `yields`: whether it gives way to the player of this screen: not barred, his own house, or he is inside: nobody is shut in, and nobody out of his own bed.
 ## `passing`: its people who are going in or coming out at this moment (way "in" | "out", at: where they are): the leaf is opened before them and shut
 ## after them, whatever `leaf` says. Every one of them has a key.
-## It asks those who know already: the hours of a business TownLife, a home's people SettlementDoors.open_for and HomeVisits, his own houses
+## It asks those who know already: the hours of a business TownLife, a home's people HomeVisits.answers, his own houses
 ## ValleyHomes. So the door never says another thing than the card at it. Rules: data/world/house_doors.json. Nothing is saved, no dice.
 
 const DATA_REL := "world/house_doors.json"
@@ -243,7 +243,7 @@ func _facts(lv: Node, id: String, hour: int) -> Dictionary:
 		return f
 	if _country.has(id):
 		var h := _visits(lv)._house(lv, (lv.get(&"world") as ValleyWorld).region.design, _country[id]["rec"], _country[id]["b"])
-		var op := SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h["rec"], id, _visits(lv)._cast(lv, h)), int(at))
+		var op := _visits(lv).answers(lv, h) if hour < 0 else SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h["rec"], id, _visits(lv)._cast(lv, h)), hour)
 		f["home_open"] = bool(op["open"])
 		f["home_why"] = String(op["why"])
 		return f
