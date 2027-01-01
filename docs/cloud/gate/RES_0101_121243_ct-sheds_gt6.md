@@ -4,6 +4,11 @@
 
 taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodies, test_place_bodies_walk, test_place_bodies_stand, test_place_finds, test_place_signs, test_places_apart, test_we_places, test_we_hamlet_sky_journey, test_w_bridges, test_valley_grounding, test_finished_houses, 15:05 UTC. **What is not named here is free.**
 
+**So far five green: every_script_loads, outbuildings, place_signs, places_apart, finished_houses. Two red, both OLDER: red word for word on 662c16fb, your base, asked just now.**
+- **test_place_bodies_walk, 640 of 643, only the frozen ship:** he does not get in by her way (stops at (0.0, 0.7, 0.9), wanted (0.0, 0.9, -1.3)), nor again when all is done there, nor up to the search where the land falls away. Asked for that place alone it is four rows (one more, seed 11, he does not come out), the same four on both commits. For Y, whose ship it is (1e0e80cdf0 and after).
+- **test_place_finds, 3 of 4:** FI2, in the ruined tower one find is told "0.2 m off, at 6.50 over 0.12": so it lies some 6.4 m above its deed, as I read it. Since when was not looked for.
+**None of your sheds is in either.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | c608a1ef | pass | 146 | 3.8 | 0 |
