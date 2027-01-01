@@ -530,9 +530,9 @@ func _subjects() -> void:
 				left += int(names.search(got) == null and not (d[row["matter"]]["say"] as Array).any(func(s: String) -> bool: return got.begins_with(s)) and not (d[row["matter"]]["kid"] as Array).any(func(s: String) -> bool: return got.begins_with(s)))
 		for p: Dictionary in pr:
 			for row: Dictionary in p["say"]:
-				var got := TalkWords.with_subject({"text": String(row["t"]).replace("{town}", "Ham"), "known": p["known"]}, (row["who"] as Array).has("child"), n)
+				var got := TalkWords.with_subject({"text": String(row["t"]).replace("{town}", "Ham"), "known": p.get("ours", p["known"])}, (row["who"] as Array).has("child"), n)
 				n += 1
-				left += int(not got.contains(String(p["known"]).trim_prefix("its ")) or got.contains("{"))
+				left += int(not got.contains(String(p.get("ours", p["known"])).trim_prefix("its ")) or got.contains("{"))
 		mute.append(left)
 	TalkWords.planted_glue = false
 	_ok("MU22", n > 200 and mute[0] == 0 and mute[1] > 80, "a stranger is told what a word of their own is about; planted: without the rule he is not", [n, mute])
@@ -548,6 +548,19 @@ func _subjects() -> void:
 	var btns := p2.choice_buttons()
 	var list: Control = p2.get(&"_choices")
 	_ok("MU22", btns.size() == 5 and not more.visible, "five rows, two of them long, stand whole on the first page that is shown", [btns.size(), more.visible, list.size, (p2.get(&"_choice_scroll") as Control).size])
+	p2.text_scale = 1.75                         # the largest letters: longer than its column, and the keys reach every row
+	p2.call(&"_fit")
+	for _i in 4:
+		await process_frame
+	var sc: ScrollContainer = p2.get(&"_choice_scroll")
+	var hid: Array = []
+	for b2: Button in p2.choice_buttons():
+		b2.grab_focus()
+		for _i in 3:
+			await process_frame
+		if not sc.get_global_rect().grow(1.5).encloses(b2.get_global_rect()):
+			hid.append([b2.text.left(20), b2.get_global_rect(), sc.get_global_rect()])
+	_ok("MU22", more.visible and hid.is_empty(), "with the largest letters the list is longer than its column, and the keys bring every row whole into it", [more.visible, more.text, hid])
 	p2.queue_free()
 
 

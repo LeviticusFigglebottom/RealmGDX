@@ -8,6 +8,7 @@ extends SceneTree
 ##   ST5  in the Flagon, the hall a new journey has: Marta stays through an hour and every row, the lens keeps its place (5 cm)
 ##        unless somebody steps before it, and blows or
 ##        a fire end it with a word. (F8 and F9 of test_followups are the old room behind the door.)
+##   ST6  a card to read stands aside while a villager speaks with him, and comes back after
 ##   (a house on fire, by the crew itself: test_sk_house_burns HB3)
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_stays.gd
 
@@ -70,16 +71,16 @@ func _hall(words: Dictionary) -> void:
 			await process_frame
 			var now: Vector3 = vt.shot.get("at", Vector3.INF)
 			if at.distance_to(now) > 0.001:
-				moves.append([next, vt.shot_why, snappedf(at.distance_to(now), 0.001)])
+				moves.append([next, "%s %.0f" % [vt.shot_why, vt._away_from], snappedf(at.distance_to(now), 0.001)])
 				at = now
 	for _i in 6:
 		ValleyOrientation.pass_minutes(v, 10)
 		await c.seconds(0.6)
 		var now: Vector3 = vt.shot.get("at", Vector3.INF)
 		if at.distance_to(now) > 0.001:
-			moves.append(["the hour", vt.shot_why, snappedf(at.distance_to(now), 0.001)])
+			moves.append(["the hour", "%s %.0f" % [vt.shot_why, vt._away_from], snappedf(at.distance_to(now), 0.001)])
 			at = now
-	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return m2[1] == "stood" or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
+	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return String(m2[1]).begins_with("stood") or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
 	var ends: Array = []
@@ -146,6 +147,7 @@ func _run() -> void:
 	var sc := talk.crowd()
 	var tw: SettlementCrowd.Town = sc.live_towns()[0]
 	var stood: Array = []
+	var card: Array = []
 	for want: String in ["walking", "stall"]:
 		var a: SettlementCrowd.Agent = null
 		for _i in 40:
@@ -166,8 +168,21 @@ func _run() -> void:
 			ValleyOrientation.pass_minutes(v, 10)
 			await c.seconds(0.6)
 		stood.append([want, not resp.is_empty(), talk.is_open(), talk.talking_key == a.key, snappedf(a.pos.distance_to(from), 0.01)])
+		if card.is_empty():
+			var o := ValleyOrientation.of(v)
+			o._choice = RoadChoicePanel.new()
+			var layer := CanvasLayer.new()
+			o.add_child(layer)
+			layer.add_child(o._choice)
+			await c.seconds(0.3)
+			card.append(layer.visible)
+			talk.close()
+			await c.seconds(0.3)
+			card.append(layer.visible)
+			o._close_road_choice()
 		talk.close()
 		await c.seconds(0.3)
+	_ok("ST6", card == [false, true], "a card to read stands aside for a villager's talk as for a townsman's, and comes back after", card)
 	_ok("ST1", stood.size() == 2 and stood.all(func(s: Array) -> bool: return s.size() == 5 and s[1] and s[2] and s[3] and float(s[4]) < 0.2), "in the country an hour passes, and who is spoken to stands where he stood", stood)
 
 	var led: Array = []
