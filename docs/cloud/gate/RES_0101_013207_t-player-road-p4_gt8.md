@@ -1,9 +1,10 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 5 to come, 02:14 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 4 to come, 02:17 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_errands_walked | **FAIL** | 1 | 257 | 0 | 0 |
+| test_w_court_live | PASS | 0 | 156 | 0 | 0 |
 
 **test_errands_walked** (rc=1, 257 s)
 ```
@@ -18,6 +19,11 @@ ERRANDS WALKED: 0/1 passed
 You wait 12 h 41 m | goal 'Ask Marta what is wrong.' | prompt '[@interact] Ask for a bed for the night'
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 6, "click": 4, "N": 2 }]
 ERRANDS WALKED: 0/1 passed
+```
+
+**test_w_court_live** (rc=0, 156 s)
+```
+W_COURT_SUMMARY: passed=22 failed=0 total=22
 ```
 
 **Taken by GT8, 01:58 UTC: test_road_life_journey, test_w_travel_live, test_w_lord_live, test_w_court_live, test_errands_walked, test_story_anchor_reach, test_news_asked_for, test_own_past, test_first_look, test_take_over_anyone.** What is not named here is free.
