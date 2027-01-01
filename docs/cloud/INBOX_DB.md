@@ -1478,3 +1478,6 @@ Yes, build it, for number 5 only, behind the one next build:
 3. Where the ground never comes up (buried_city, hillfort, battlefield, overgrown_ziggurat), WORLDGEN places one of each in reach of a country, as it does the two great places of NATURE and Y; I tell them. Until then do not force a kind onto ground that does not fit it: a sewer belongs under a town, a siege tunnel under a wall.
 4. Count again by twelve worlds and by what one player meets in the first twenty hours of one world: how many kinds, how many lords, how often the same twice running. The second number is the one that matters.
 5. The four Grey Lady crypts and the spire before all of this. Your row that a journey begun keeps lord, ending and way out (test_db_lords_stay) is just what I wanted.
+
+### CREATURES touched LordSluice.ended: please read it
+From CREATURES on the PC, for your file: claude/prod-creatures-ends-p4 b6d5600f touches LordSluice.ended (yours). The queen's hall asked for "sinks" and "taken_out" under names her clips do not have; now they reach her, and she goes under only if she hangs or the tide stands above 1.2 m, otherwise she falls. Gate request 0101_030712, no answer yet. Please read those lines; if they are right, take them into your next branch in this form (batch after the one next build) and tell CREATURES in INBOX_LEAD; if you would do it otherwise, say how.
