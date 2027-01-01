@@ -1,6 +1,6 @@
 # Result 0101_030100_t-player4-sorted-p4_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ b4500646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 03:02 UTC: test_n_family_e2e, test_news_asked_for, test_life_regard, test_w_travel_live.** What is not named here is free.
 test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8: 0101_032502 and 0101_032501). What is left here runs on 7250ded8 too; the game is the same.
@@ -13,6 +13,7 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 |---|---|---|---|---|---|
 | test_n_family_e2e | b4500646 | **FAIL** rc=10 | 449 | 6.6 | 0 |
 | test_news_asked_for [--fixed-fps 60] | b4500646 | **FAIL** rc=1 | 118 | 4.9 | 0 |
+| test_life_regard | 7250ded8 | **CUT at 3000 s** | 3000 | 5.4 | 0 |
 | test_w_travel_live | 7250ded8 | pass | 279 | 5.6 | 0 |
 
 **test_n_family_e2e** @ b4500646 (rc=10, 449 s)
@@ -32,4 +33,29 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 **test_news_asked_for [--fixed-fps 60]** @ b4500646 (rc=1, 118 s)
 ```
 FAIL NA1 five people asked three times each: no answer is longer | 5
+```
+
+**test_life_regard** @ 7250ded8 (rc=-9, 3000 s)
+```
+FAIL RG3 joined: the news said once, then the same resident greets one he knows; nothing asked in the first hour  [news: Someone spoke well of you at this very counter. I didn't argue. | brannoc: There you are. I've heard your name twice this week, and neither time in a curse.]
+FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
+FAIL RG5 the Flagon keeps a Warden's room at half, and says so at the door  [7, was 7; A room for the night is 7 copper. You will sleep until first light (07:00).]
+FAIL RG4 a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases  [news: I know that face now. It took Belorgard a while, but it gets there. | { "guard": "NOT OF THE POOL: Evening, morning, whatever it is. You\'re one who turns up.", "trader": "NOT OF THE POOL: A face I know. I\'ll skip the speech I give to strangers." } | brannoc: You're the one who lends a hand. Sit, stand, as you like. | sour harl_tenpenny: Is this going to take long?]
+FAIL RG6 passing people, a word for the Warden through the bark gate
+FAIL RG7 a guard asks the Warden for a shift; a no costs his good opinion  [: You're no trouble. I keep a list, and you're not on it. | 0 -> 0]
+FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift  [, then  (0 -> 0), after F9 false, then  (0)]
+FAIL RG9 a townsman asks the Elder for a motion; his yes puts it before the council; two asks a day at most  [: You'll have walked past it on the board, "The Boundary Stone". There's 2 days left to do it in. Ask for Ivo, behind the granary, by day. | motions 0 -> 0 | asks 0]
+... last lines:
+FAIL RG3 joined: the news said once, then the same resident greets one he knows; nothing asked in the first hour  [news: Someone spoke well of you at this very counter. I didn't argue. | brannoc: There you are. I've heard your name twice this week, and neither time in a curse.]
+FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
+FAIL RG5 the Flagon keeps a Warden's room at half, and says so at the door  [7, was 7; A room for the night is 7 copper. You will sleep until first light (07:00).]
+  (he reads the card, and goes on)
+FAIL RG4 a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases  [news: I know that face now. It took Belorgard a while, but it gets there. | { "guard": "NOT OF THE POOL: Evening, morning, whatever it is. You\'re one who turns up.", "trader": "NOT OF THE POOL: A face I know. I\'ll skip the speech I give to strangers." } | brannoc: You're the one who lends a hand. Sit, stand, as you like. | sour harl_tenpenny: Is this going to take long?]
+FAIL RG6 passing people, a word for the Warden through the bark gate
+FAIL RG7 a guard asks the Warden for a shift; a no costs his good opinion  [: You're no trouble. I keep a list, and you're not on it. | 0 -> 0]
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift  [, then  (0 -> 0), after F9 false, then  (0)]
+FAIL RG9 a townsman asks the Elder for a motion; his yes puts it before the council; two asks a day at most  [: You'll have walked past it on the board, "The Boundary Stone". There's 2 days left to do it in. Ask for Ivo, behind the granary, by day. | motions 0 -> 0 | asks 0]
 ```
