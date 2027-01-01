@@ -150,10 +150,14 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	map_cell = float(blend.get("map_cell_m", 4.0))
 	map_n = int(ceil(ext.size.x / map_cell))
 	map_origin = ext.position
+	_ready_kernel()
 	_map_bytes = PackedByteArray()
-	_map_bytes.resize(map_n * map_n * 4)
+	_map_bytes.resize(map_n * map_n * 4)      # whole from the first moment: the ice on the water asks for a texel before the map is made
+	_strips = []
+	if _kern != null:
+		_strips.resize((map_n + BLOCK - 1) / BLOCK)
 	_t0 = Time.get_ticks_usec()
-	_grp = WorkerThreadPool.add_group_task(_map_rows, (map_n + BLOCK - 1) / BLOCK, -1, false, "region biome look map")
+	_grp = WorkerThreadPool.add_group_task(_map_rows, (map_n + BLOCK - 1) / BLOCK, workers, false, "region biome look map")
 	if wait_now:
 		wait()
 
@@ -184,6 +188,12 @@ func wait() -> void:
 		return
 	WorkerThreadPool.wait_for_group_task_completion(_grp)
 	_grp = -1
+	if not _strips.is_empty():
+		var whole := PackedByteArray()
+		for st: PackedByteArray in _strips:
+			whole.append_array(st)
+		_map_bytes = whole
+		_strips = []
 	map_ms = (Time.get_ticks_usec() - _t0) / 1000.0
 	map = Image.create_from_data(map_n, map_n, false, Image.FORMAT_RGBA8, _map_bytes)
 
@@ -420,11 +430,11 @@ func texel_at(x: float, z: float) -> Array:
 	var wander := INF
 	for home: Array in tilled:
 		var far := Vector2(x, z).distance_to(home[0]) - float(home[1])
-		if far >= TILLED_FADE_M + TILLED_RAGGED_M:
+		if far >= till_fade + TILLED_RAGGED_M:
 			continue
 		if wander == INF:                      # (the line wanders: it is no ring)
-			wander = ((cn - 0.5) * 0.5 + VLB._vnoise(x / 90.0 + 5.0, z / 90.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_RAGGED_M
-		var k := 1.0 - smoothstep(0.0, TILLED_FADE_M, far + wander)
+			wander = ((cn - 0.5) * till_clump + VLB._vnoise(x / till_bend + 5.0, z / till_bend - 8.0, seed_val + 7015) - 0.5) * TILLED_RAGGED_M
+		var k := 1.0 - smoothstep(0.0, till_fade, far + wander)
 		if k > hold:
 			hold = k
 			own = int(home[2])
@@ -446,10 +456,21 @@ func texel_at(x: float, z: float) -> Array:
 ## grows out of the cracked floor of the land beside it. Each: middle, radius, slot. A country without quarters has none.
 const TILLED_FADE_M := 96.0             # over so much the next land begins: where a border runs close by, the two lines together stay a soft one
 const TILLED_RAGGED_M := 40.0
+## From number 5 on the line wanders in longer bends and is softer: with clumps in it its slope added up with theirs, and the ground beside a
+## village's fields turned to the next land's within 12 m. [fade, bend, share of the clumps]
+const TILLED_SOFT: Array[float] = [170.0, 180.0, 0.1]
+var till_fade := TILLED_FADE_M
+var till_bend := 90.0
+var till_clump := 0.5
+static var planted_hard := false       # tests: the edge as it was
 var tilled: Array = []
 
 func _find_tilled() -> void:
 	tilled = []
+	var soft := design.country_rev >= RegionSwitch.TOWNED and not planted_hard
+	till_fade = TILLED_SOFT[0] if soft else TILLED_FADE_M
+	till_bend = TILLED_SOFT[1] if soft else 90.0
+	till_clump = TILLED_SOFT[2] if soft else 0.5
 	for rec: Dictionary in design.settlement_recs:
 		var slot := slot_ids.find(String(rec.get("biome", "")))
 		if slot < 0:
@@ -463,6 +484,25 @@ func _find_tilled() -> void:
 
 
 const BLOCK := 8                       # texels a side: the map is made by squares of so many
+static var script_only := false         # tests: the map by texel_at itself, which the kernel's look_rows answers for to the byte
+static var workers := -1                # tests: how many make it at most
+var _kern: Object = null
+var _strips: Array = []                 # the rows each worker made, until all are there
+var _look_k := PackedFloat64Array()     # RegionDesignKernel's LK_*, in its order
+var _homes_k := PackedFloat64Array()
+
+func _ready_kernel() -> void:
+	_kern = null
+	if script_only or design.native == null or not design.native.has_method(&"look_rows"):
+		return
+	_look_k = PackedFloat64Array([seed_val, map_origin.x, map_origin.y, map_cell, float(blend.get("warp_m", 22.0)), float(blend.get("warp_wavelength_m", 70.0)),
+		float(blend.get("blur_m", 18.0)), float(blend.get("clump_wavelength_m", 26.0)), float(blend.get("sharpen", 1.35)), float(blend.get("clump_gain", 0.85)),
+		float(blend.get("belorgard_hold_m", 6.0)), float(blend.get("belorgard_fade_m", 120.0)), float(blend.get("belorgard_ragged_m", 40.0)), 0.0 if worn == "" else 1.0,
+		maxi(design.biome_ids.find(String(design.plan["basin"]["biome"])), 0), slot_ids.size(), till_fade, TILLED_RAGGED_M, till_bend, till_clump])
+	_homes_k = PackedFloat64Array()
+	for home: Array in tilled:
+		_homes_k.append_array([(home[0] as Vector2).x, (home[0] as Vector2).y, float(home[1]), float(home[2])])
+	_kern = design.native
 
 
 ## A strip of BLOCK rows. A square well inside one land is that land and no other, whatever way the warps and the blur lead its
@@ -470,6 +510,14 @@ const BLOCK := 8                       # texels a side: the map is made by squar
 func _map_rows(strip: int) -> void:
 	var j0 := strip * BLOCK
 	var j1 := mini(j0 + BLOCK, map_n)
+	if _kern != null:
+		var ones := PackedInt32Array()
+		for bk in range(0, map_n, BLOCK):
+			var rk := Rect2(map_origin + Vector2(bk, j0) * map_cell, Vector2(mini(BLOCK, map_n - bk), j1 - j0) * map_cell)
+			var ok := _one_land(rk)
+			ones.append(ok if ok >= 0 and _tilled_as(rk, ok) else -1)
+		_strips[strip] = _kern.call(&"look_rows", _look_k, _homes_k, ones, BLOCK, map_n, j0, j1)
+		return
 	for bi in range(0, map_n, BLOCK):
 		var i1 := mini(bi + BLOCK, map_n)
 		var r := Rect2(map_origin + Vector2(bi, j0) * map_cell, Vector2(i1 - bi, j1 - j0) * map_cell)
@@ -506,7 +554,7 @@ func _map_rows(strip: int) -> void:
 ## Whether every village about `r` has the ground of land `one` too: there is nothing to blend there.
 func _tilled_as(r: Rect2, one: int) -> bool:
 	for home: Array in tilled:
-		if int(home[2]) != one and r.grow(float(home[1]) + TILLED_FADE_M + TILLED_RAGGED_M).has_point(home[0]):
+		if int(home[2]) != one and r.grow(float(home[1]) + till_fade + TILLED_RAGGED_M).has_point(home[0]):
 			return false
 	return true
 
@@ -559,7 +607,9 @@ func _textures() -> void:
 	if _pal_tex == null:
 		_pal_tex = ImageTexture.create_from_image(pal)
 	if _map_tex == null:
+		var lt := Time.get_ticks_usec()
 		wait()
+		LoadTrace.add("region.look_map", lt)      # what the loading screen still waited for
 		_map_tex = ImageTexture.create_from_image(map)
 
 
