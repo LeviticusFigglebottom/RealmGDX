@@ -1,4 +1,4 @@
-# Result 0101_111444_interface-pg1-p4_gt8 (part, 3 to come, 11:40 UTC, by GT8)
+# Result 0101_111444_interface-pg1-p4_gt8 (part, 2 to come, 11:41 UTC, by GT8)
 - branch: claude/prod-interface-p4@66f4a3ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_awareness_eye_probe | **FAIL** | 2 | 150 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 142 | 0 | 0 |
 | test_life_stealth | PASS | 0 | 296 | 0 | 2 |
+| test_stall_window | PASS | 0 | 140 | 0 | 0 |
 
 **test_awareness_eye** (rc=2, 146 s)
 ```
@@ -29,6 +30,11 @@ AWARENESS EYE: 15 passed, 2 failed
 **test_life_stealth** (rc=0, 296 s)
 ```
 FIX CRIME: 12/12 passed
+```
+
+**test_stall_window** (rc=0, 140 s)
+```
+test_stall_window: passed=67 failed=0 cut=0
 ```
 
 **Taken by GT8, 11:16 UTC: test_every_script_loads, test_stall_window, test_awareness_eye, test_ui_strings, test_life_stealth.** What is not named here is free.
