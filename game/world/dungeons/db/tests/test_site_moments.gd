@@ -164,6 +164,29 @@ func _run() -> void:
 			var l: Dictionary = prep.moments
 			var o: Vector3i = prep.built.get("origin", Vector3i.ZERO)
 			var boss := String((p.mission.boss as Dictionary).get("room", ""))
+			if String(m.kind) == "water":
+				if not ["gift", "works", "sign"].all(func(k: String) -> bool: return (l.points as Dictionary).has(k)) or String(m.play) != "low" and not l.has("ledge") or String(m.play) == "low" and (l.heaps as Array).is_empty():
+					off.append([w, id, p.kind, m, (l.points as Dictionary).keys(), l.get("ledge", [])])
+					continue
+				for pid: String in l.points:
+					var q := (l.points[pid].cell as Vector3i) - o
+					if not (prep.reach as Dictionary).has(q) and not (pid == "gift" and l.has("ledge")):
+						off.append([w, id, pid, q, "no floor"])
+				if l.has("ledge"):
+					wider += 1
+					var a: Vector3i = l.ledge[0]
+					var z: Vector3i = l.ledge[1]
+					var vol: VoxelVolume = prep.built.volume
+					for x: int in range(a.x + 2, z.x - 2, 6):
+						for zz: int in range(a.z + 2, z.z - 2, 6):
+							for y: int in range(z.y, z.y + 24, 4):
+								if vol.get_voxel(x, y, zz) != 0:
+									off.append([w, id, "no air over the ledge", x, y, zz])
+									break
+					var c3 := cut_off(prep, Vector3.ZERO, 0.0, {lo = a, hi = z})
+					if not c3.is_empty():
+						shut.append([w, id, m, c3])
+				continue
 			if String(m.kind) == "gallery":
 				if not l.has("box"):
 					off.append([w, id, m, "no box"])
@@ -227,7 +250,7 @@ func _said() -> void:
 	for k: String in Moments.kinds():
 		for P: Dictionary in Moments.rules(k).plays:
 			for w: String in ["look", "sign", "took"]:
-				if Moments.words("%s/%s/%s" % [k, P.id, w]) == "" and not (k == "gallery" and w == "took"):
+				if Moments.words("%s/%s/%s" % [k, P.id, w]) == "" and not (k != "graves" and w == "took"):
 					bad.append([k, P.id, w])
 			if P.has("gift") and (cat.find_row("unique", String(P.gift)).is_empty() or String(cat.find_row("unique", String(P.gift)).base) != String(P.base)):
 				bad.append([k, P.id, P.gift])
@@ -235,6 +258,9 @@ func _said() -> void:
 		var s := Moments.words("graves/" + w, {gift = "X"})
 		if s == "" or s.contains("{"):
 			bad.append(w)
+	for w: String in ["take", "gone", "took", "rises", "falls", "wheel/works", "wheel/works_back", "plate/works", "plate/works_back", "low/works", "low/works_back", "low/up"]:
+		if Moments.words("water/" + w) == "":
+			bad.append("water/" + w)
 	for w: String in ["groan", "fell", "fell_on", "wedge"]:
 		if Moments.words("gallery/" + w) == "":
 			bad.append(w)

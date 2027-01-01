@@ -25,5 +25,18 @@
    {"id": "walk", "gaits": ["run", "sprint"], "foe_mps": 2.2},
    {"id": "strike"}
   ]
+ },
+ "water": {
+  "kinds": ["smugglers_cove", "sunken_temple", "flooded_depth", "sewer"],
+  "high_m": 2.0,
+  "rise_mps": 0.16,
+  "falls_mps": 0.3,
+  "stands_s": 25.0,
+  "bones": 3,
+  "plays": [
+   {"id": "wheel", "gift": "u_tide_wardens_blade", "base": "wpn.blade.chopper", "arch": "falchion"},
+   {"id": "plate", "gift": "u_eel_spear", "base": "wpn.polearm.boar_spear", "arch": "ash_spear"},
+   {"id": "low", "gift": "u_divers_knife", "base": "wpn.short.stiletto", "arch": "rondel_dagger"}
+  ]
  }
 }

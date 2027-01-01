@@ -658,6 +658,21 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 				k.box(Vector3i(-10, 3, -24), Vector3i(10, 3, 24), &"dark")
 				for i in 5:
 					k.box(Vector3i(-7 + i * 3, 4, -18 + i * 7), Vector3i(-5 + i * 3, 4, -12 + i * 7), &"dcloth")
+		"turnwheel":                                  # a sluice's wheel lying on its post, as high as a man's hands
+			k = Chisel.new(pal, Vector3i(15, 38, 15), 0)
+			k.box(Vector3i(-5, 0, -5), Vector3i(5, 3, 5), &"dflag")
+			k.box(Vector3i(-2, 3, -2), Vector3i(2, 32, 2), DARK_METAL)
+			for i in 40:
+				var t := TAU * i / 40.0
+				var at := Vector3i(roundi(cos(t) * 12.0), 31, roundi(sin(t) * 12.0))
+				k.box(at - Vector3i(1, 1, 1), at + Vector3i(1, 1, 1), DARK_METAL)
+			for i in range(-11, 12):
+				k.box(Vector3i(i, 31, 0), Vector3i(i, 32, 1), DARK_METAL)
+				k.box(Vector3i(0, 31, i), Vector3i(1, 32, i), DARK_METAL)
+			for i in 4:                                 # its handles stand up
+				var h := Vector3i([12, -12, 0, 0][i], 32, [0, 0, 12, -12][i])
+				k.box(h - Vector3i(1, 0, 1), h + Vector3i(1, 4, 1), &"dtimber")
+			k.turned(33, 35, func(_y: int) -> float: return 3.0, WARM_METAL)
 		"prop":                                       # a pit frame over a passage n wide and m high (the level's own voxels), split from top to foot
 			var hw := n - 6
 			var top := m * 2 - 2

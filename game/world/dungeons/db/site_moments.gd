@@ -10,6 +10,9 @@ extends RefCounted
 ## GRAVES, the dead get up. He walks past heaps of bones to a grave with a gift worth having. Taken, they get up; laid back, they lie
 ## down again. `stand`: they stand in the rooms between him and the way out. `pass`: each waits until he goes by. `come`: they come.
 ## Nothing of it ever closes a way.
+## WATER rises in one room, and carries him to a ledge nobody can climb to. `wheel`: he turns it, and may turn it back. `plate`: it rises when
+## the stone is lifted off a plate, and runs out again by itself. `low`: the room stands full when he comes; he dives for what lies on its
+## floor, or lets the water out first, and then what lay under it gets up. Its doors are open all the while.
 ## GALLERY, the roof comes down. A passage on cracked props that one can also go round (the loop is found without a key or a hidden door, so
 ## neither side of the rubble is ever shut in). `behind`: it falls on the passage when he is through its middle. `walk`: it falls when anybody
 ## runs there, he or who hunts him. `strike`: it falls when he knocks the wedge out. The rubble stays, and holds whoever is behind it.
@@ -73,6 +76,8 @@ static func deal(plan: Dictionary, rec: Dictionary) -> void:
 			out = _graves(plan, int(m.play))
 		"gallery":
 			out = _gallery(plan, int(m.play))
+		"water":
+			out = _water(plan, int(m.play))
 	if not out.is_empty():
 		plan["moment"] = out
 
@@ -185,6 +190,129 @@ static func _gallery(plan: Dictionary, play: int) -> Dictionary:
 	return {kind = "gallery", play = String(P.id), level = best.level, edge = best.edge, a = best.a, b = best.b, i = best.i}
 
 
+const LEDGE := 42                       # voxels: higher than anybody jumps and pulls himself up to (2.6 m)
+const AIR := 27                         # over it: a man stands there
+
+
+static func _water(plan: Dictionary, play: int) -> Dictionary:
+	var R := rules("water")
+	var plays: Array = R.plays
+	var P: Dictionary = plays[play % plays.size()]
+	var busy := {String(((plan.mission as Dictionary).get("boss", {}) as Dictionary).get("room", "")): true}
+	var posts := SitePosts.of(plan)
+	for x: Dictionary in (posts.price as Array) + (posts.rests as Array) + (posts.held as Array):
+		busy[String(x.room)] = true
+	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
+	var spots: Array = []
+	for lv: int in (plan.levels as Array).size():
+		var L: Dictionary = plan.levels[lv]
+		for id: String in L.rooms:
+			var r: Dictionary = L.rooms[id]
+			if busy.has(id) or id in [String(L.entry), String(L.exit_down)] or String(r.role) in ["secret", "lever", "key"] or SitePosts._is_stairwell(r) or way_to(plan, tree, lv, id).is_empty():
+				continue
+			var high := (r.hi as Vector3i).y - (r.lo as Vector3i).y
+			if high < (LEDGE + AIR if String(P.id) != "low" else 50):
+				continue
+			spots.append([(3.0 if String(r.role) in ["set_piece", "reward"] else 0.0) + minf(float(SiteMission._area(r)) / 20000.0, 2.0) + float(lv) * 0.5, id])
+	if spots.is_empty():
+		return {}
+	spots.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]) or float(x[0]) == float(y[0]) and String(x[1]) < String(y[1]))
+	var room := String(spots[0][1])
+	return {kind = "water", play = String(P.id), level = SiteMission._lvl(room), room = room, gift = String(P.gift)}
+
+
+## A wall of the room where a ledge 48 long and 22 deep has its place, clear of doors and things: [lo, hi) cells; [] when it has none.
+static func ledge_box(m: Dictionary, C: Dictionary) -> Array:
+	var r: Dictionary = (C.rooms as Dictionary)[String(m.room)]
+	var o: Vector3i = C.origin
+	var lo: Vector3i = (r.lo as Vector3i) - o
+	var hi: Vector3i = (r.hi as Vector3i) - o
+	var fy: int = int(r.floor_y) - o.y
+	var has := {}
+	for c: Vector3i in (C.cells as Dictionary).get(String(m.room), []) as Array:
+		if absi(c.y - fy) <= 2:
+			has[Vector2i(c.x, c.z)] = true
+	var doors: Array[Vector3] = []
+	for e: Dictionary in (C.plan.levels[int(m.level)] as Dictionary).edges:
+		if String(m.room) in [String(e.a), String(e.b)] and not (e.get("path", []) as Array).is_empty():
+			doors.append(Vector3(((e.path[0] if String(e.a) == String(m.room) else e.path[-1]) as Vector3i) - o))
+	var best: Array = []
+	var bs := -INF
+	for side: int in 4:
+		var on_x := side < 2                # along the x walls or the z walls
+		var long := (hi.x - lo.x) if on_x else (hi.z - lo.z)
+		for at: int in range(6, long - 54, 8):
+			var a: Vector3i
+			if on_x:
+				a = Vector3i(lo.x + at, fy, lo.z if side == 0 else hi.z - 22)
+			else:
+				a = Vector3i(lo.x if side == 2 else hi.x - 22, fy, lo.z + at)
+			var b := a + (Vector3i(48, LEDGE, 22) if on_x else Vector3i(22, LEDGE, 48))
+			var box := AABB(Vector3(a), Vector3(b - a))
+			if doors.any(func(d: Vector3) -> bool: return box.grow(30.0).has_point(Vector3(d.x, fy + 2, d.z))) or (C.avoid as Array[Vector3]).any(func(d: Vector3) -> bool: return box.grow(14.0).has_point(Vector3(d.x, fy + 2, d.z))):
+				continue
+			# floor along its whole foot, and deep water beside it to swim in
+			var foot := 0
+			for k: int in range(4, 48, 8):
+				for off: int in [8, 20]:
+					var q := Vector2i(a.x + k, (b.z + off) if side == 0 else (a.z - off)) if on_x else Vector2i((b.x + off) if side == 2 else (a.x - off), a.z + k)
+					foot += int(has.has(q))
+			var far := 60.0
+			for d: Vector3 in doors:
+				far = minf(far, box.get_center().distance_to(d) * 0.25)
+			if foot >= 10 and foot + far > bs:
+				bs = foot + far
+				best = [a, b]
+	return best
+
+
+static func _lay_water(m: Dictionary, C: Dictionary, out: Dictionary) -> void:
+	var o: Vector3i = C.origin
+	var room := String(m.room)
+	var r: Dictionary = (C.rooms as Dictionary)[room]
+	var fy: int = int(r.floor_y) - o.y
+	var rows: Array = (out.rows as Array).duplicate()
+	var fed := Vector3.INF                   # what he comes for
+	if String(m.play) != "low":
+		var b := ledge_box(m, C)
+		if b.is_empty():
+			return
+		out["ledge"] = b
+		fed = (Vector3(b[0] as Vector3i) + Vector3(b[1] as Vector3i)) * 0.5
+		fed.y = fy + LEDGE
+		for k: int in 3:                     # nothing else stands in it, or at its foot
+			(C.avoid as Array[Vector3]).append(Vector3(b[0]).lerp(Vector3(b[1]), 0.15 + 0.35 * k) * Vector3(1, 0, 1) + Vector3(0, fy, 0))
+		out.points["gift"] = {kind = "gift", cell = Vector3i(fed) + o, room = room}
+	else:
+		var g := _open_floor(C, room, 20.0)
+		if g == SitePostsLive.NOWHERE:
+			g = SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
+		if g == SitePostsLive.NOWHERE:
+			return
+		(C.avoid as Array[Vector3]).append(Vector3(g))
+		fed = Vector3(g)
+		out.points["gift"] = {kind = "gift", cell = g + o, room = room}
+		for i: int in int(rules("water").bones):
+			var c := _aside(C, room)
+			if c != SitePostsLive.NOWHERE:
+				var key := HEAPS % int(m.level)
+				rows.append({id = "%s#%d" % [key, i], pack_key = key, species = "skeleton", role = "moment", boss = false, room_id = room, cell = c, yaw = SitePostsLive._yaw(Vector3(c), fed)})
+				(out.heaps as Array).append("site_%s#%d" % [key, i])
+	var w := SitePostsLive._spot(C, room, SitePostsLive._far_end(C, room, fed), fed, 30.0)
+	if w == SitePostsLive.NOWHERE:
+		w = SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
+	var s := SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
+	if w == SitePostsLive.NOWHERE or s == SitePostsLive.NOWHERE:
+		(out.points as Dictionary).clear()
+		out.heaps = []
+		out.erase("ledge")
+		return
+	out.points["works"] = {kind = "works", cell = w + o, room = room}
+	out.points["sign"] = {kind = "sign", cell = s + o, room = room}
+	out["pool"] = [Vector3((r.lo as Vector3i) - o) * Vector3(1, 0, 1) + Vector3(0, fy, 0), Vector3((r.hi as Vector3i) - o)]
+	out.rows = rows
+
+
 ## The box of passage that comes down: {lo, hi} (cells, hi exclusive, floor to roof), `along` (from `a` to `b`), mid. {} when something else lies there.
 static func gallery_box(plan: Dictionary, m: Dictionary, C: Dictionary) -> Dictionary:
 	var e: Dictionary = {}
@@ -253,6 +381,8 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, cells: Dictiona
 			_lay_graves(m, C, out)
 		"gallery":
 			_lay_gallery(m, C, out)
+		"water":
+			_lay_water(m, C, out)
 	return out
 
 
@@ -383,11 +513,11 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 	if parts.size() != 3 or m.is_empty() or String(m.kind) != parts[1]:
 		return _no("no_such_moment")
 	var out := {ok = true, first = true, events = ["moment"], post = {}}
-	var taken := tag("graves", "taken")
+	var taken := tag(parts[1], "taken")
 	if SitePostsSave.has(save, site_id, tag(parts[1], parts[2])):
 		return {ok = true, first = false, events = []}
 	match "%s:%s" % [parts[1], parts[2]]:
-		"graves:taken":
+		"water:taken", "graves:taken":
 			var led := SiteLoot.ledger_of(session, slot)
 			if led == null:
 				return _no("no_pack")
@@ -403,8 +533,11 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 			SiteLoot.ledger_of(session, slot).remove_item(slot, it.item_id)
 			out.post = {thing = it.display_name}
 			_drop(save, site_id, taken)
-		"gallery:down":
+		"gallery:down", "water:turned":
 			pass
+		"water:back":                        # (the wheel turned home again)
+			_drop(save, site_id, tag("water", "turned"))
+			return out
 		_:
 			return _no("no_such_moment")
 	SitePostsSave._add(save, site_id, tag(parts[1], parts[2]))

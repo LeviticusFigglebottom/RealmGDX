@@ -13,8 +13,14 @@ extends SceneTree
 ##   GG3  the rubble lies between the two ends: his own body does not pass, a foe's way leads round; he can still walk to the way out
 ##   GG4  saved and loaded: it lies there
 ##   GP1  planted: walked through at a walk, and GG2 of `walk` is red
+## and for each way the water rises:
+##   WG1  the sign is read; the gift is out of reach (or lies under water), and the wheel says what it does
+##   WG2  the water comes, and he swims up onto the ledge by W and Space (`low`: it goes, and the bones get up)
+##   WG3  the gift is in the pack; saved and loaded the room stands as he left it, and it is given once
+##   WG4  he goes out by a door of the room with the water standing
+##   WP1  planted: without the water he does not get onto the ledge
 ##   MP1  planted: nobody is woken, and MG2 is red
-## godot --headless --path game --script res://scenes/valley/tests/test_site_moments_played.gd [-- plays=0,1,2 kinds=graves,gallery]
+## godot --headless --path game --script res://scenes/valley/tests/test_site_moments_played.gd [-- plays=0,1,2 kinds=graves,gallery,water]
 
 const Moments := preload("res://world/dungeons/db/site_moments.gd")
 const Live := preload("res://world/dungeons/db/site_moments_live.gd")
@@ -174,7 +180,7 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("plays="):
 			plays = PackedInt32Array(Array(a.trim_prefix("plays=").split(",")).map(func(s: String) -> int: return s.to_int()))
-	var kinds: Array = ["graves", "gallery"]
+	var kinds: Array = ["graves", "gallery", "water"]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("kinds="):
 			kinds = Array(a.trim_prefix("kinds=").split(","))
@@ -366,3 +372,85 @@ func _gallery(e: Dictionary, p: Dictionary) -> void:
 		return
 	stuck = await _walk(n, -end, end)
 	_ok(bool(n.get(&"down")) and stuck < -Moments.RUN * 0.5 and not n.best.paths.way(a_c, b_c).is_empty() and (n.use_points() as Dictionary).is_empty(), "GG4 %s: loaded, it lies there" % way, "%.0f" % stuck)
+
+
+## Toward `at` on his own feet or strokes, with jump, for `secs`.
+func _go_at(at: Vector3, secs: float, up := true) -> void:
+	for i: int in int(secs * 60.0):
+		var d := (at - lv.player_actor.global_position) * Vector3(1, 0, 1)
+		lv.player_actor.command(&"move", {"dir": d.normalized() if d.length() > 0.25 else Vector3.ZERO, "sprint": false})
+		if up:
+			lv.player_actor.command(&"swim", {"vertical": 1.0})
+			if i % 40 == 0:
+				lv.player_actor.command(&"jump", {})
+		await _frames(1)
+	lv.player_actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+
+
+func _water(e: Dictionary, p: Dictionary) -> void:
+	var m := Moments.of(p)
+	var way := String(m.play)
+	print("     water %s: a %s, in %s" % [way, p.kind, m.room])
+	var n := await _enter(e)
+	if n == null:
+		_ok(false, "WG1 %s: in by the mouth, and the water is mounted" % way)
+		return
+	_others_still(n)
+	await _to(n, "sign")
+	await _press()
+	var read: bool = n.lines.has(Moments.words("water/%s/sign" % way))
+	var tide: LordTide = n.get(&"tide")
+	var top := n.at("gift").y
+	await _to(n, "works", 0.9)
+	var says := lv.interact_prompt()
+	_ok(read and says == Moments.words("water/%s/works" % way) and (tide.y > 1.5) == (way == "low"), "WG1 %s: the sign is read, and the thing says what it does" % way, "%s | %s | %.1f" % [read, says, tide.y])
+	if way != "low":
+		var foot := (Vector3(n.laid.ledge[0] as Vector3i) + Vector3(n.laid.ledge[1] as Vector3i)) * 0.5
+		var mid := SitePostsLive._mid({rooms = vw.site_dungeons.state(n.slot).built.rooms, origin = vw.site_dungeons.state(n.slot).built.get("origin", Vector3i.ZERO)}, String(m.room))
+		var before := foot + (Vector3(mid.x, foot.y, mid.z) - foot).normalized() * 40.0
+		before.y = float(n.laid.pool[0].y)
+		var start := n.best.cell_to_world(before)
+		vw.teleport_player(lv.player_actor, start + Vector3.UP * 0.1)
+		await _go_at(n.at("gift"), 5.0)
+		_ok(lv.player_actor.global_position.y < top - 1.0 and String(lv.interact_prompt()) != Moments.words("water/take", n._gift()), "WP1 %s: without the water he does not get up there" % way, "%.1f under it" % (top - lv.player_actor.global_position.y))
+		await _to(n, "works", 0.9)
+		await _press()
+		await _frames(60 * 14)
+		vw.teleport_player(lv.player_actor, start + Vector3.UP * 1.2)
+		await _go_at(n.at("gift"), 9.0)
+		_ok(lv.player_actor.global_position.y > top - 0.3 and lv.interact_prompt() == Moments.words("water/take", n._gift()), "WG2 %s: the water carries him up, and he is on the ledge" % way, "%.2f under it, water %.1f, %s" % [top - lv.player_actor.global_position.y, tide.y, lv.interact_prompt()])
+	else:
+		await _press()
+		await _frames(60 * 12)
+		_ok(tide.y < 0.05 and _count(n, up) == (n.laid.heaps as Array).size(), "WG2 low: the water is gone, and the bones get up", "%.2f, %d" % [tide.y, _count(n, up)])
+		await _to(n, "gift")
+	await _press()
+	var had := _gifts(p)
+	lv.action_quick_save(true)
+	n = await _reload()
+	if n == null:
+		_ok(false, "WG3 %s: loaded, he stands in the place again" % way)
+		return
+	_others_still(n)
+	tide = n.get(&"tide")
+	_ok(had == 1 and _gifts(p) == 1 and not (n.use_points() as Dictionary).has("gift") and (tide.y > 1.5) == (way == "wheel"), "WG3 %s: it is his, once; loaded, the water stands at %.1f m" % [way, tide.y], "%d, %d" % [had, _gifts(p)])
+	if way != "low":
+		tide.y = 2.0
+		tide.to = 2.0
+		var b: Dictionary = vw.site_dungeons.state(n.slot).built
+		var door := Vector3.INF
+		var from := ""
+		for x: Dictionary in (p.levels[int(m.level)] as Dictionary).edges:
+			if String(m.room) in [String(x.a), String(x.b)] and String(x.get("lock", "")) == "" and not String(x.kind) in ["secret", "oneway"]:
+				from = String(x.b) if String(x.a) == String(m.room) else String(x.a)
+				door = n.best.cell_to_world(Vector3((x.path[x.path.size() / 2] as Vector3i) - (b.get("origin", Vector3i.ZERO) as Vector3i)))
+				break
+		await _to(n, "works", 0.9)
+		var way_out := n.best.paths.way(n.best.world_to_cell(lv.player_actor.global_position), n.best.world_to_cell(door))
+		for c: Vector3 in way_out:
+			var at := n.best.cell_to_world(c)
+			for _i in 60 * 4:
+				if ((at - lv.player_actor.global_position) * Vector3(1, 0, 1)).length() < 0.6:
+					break
+				await _go_at(at, 1.0 / 60.0, false)
+		_ok(lv.player_actor.global_position.distance_to(door) < 3.0, "WG4 %s: with the water standing he goes out by the door to %s" % [way, from], "%.1f m from it" % lv.player_actor.global_position.distance_to(door))

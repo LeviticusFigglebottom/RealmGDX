@@ -3,7 +3,7 @@ extends Node3D
 ## (site_dungeon_progress "post") and is kept with the place, so a level built again stands as he left it.
 
 const Moments := preload("res://world/dungeons/db/site_moments.gd")
-const KINDS := {"gallery": "res://world/dungeons/db/moment_gallery.gd"}      # (each a child of this one; the graves are this one itself)
+const KINDS := {"gallery": "res://world/dungeons/db/moment_gallery.gd", "water": "res://world/dungeons/db/moment_water.gd"}      # (each a child of this one; the graves are this one itself)
 const NODE_NAME := "SiteMomentsLive"
 const S := 1.0 / 16.0
 const FALL_S := 1.6                      # a body that lies down again plays its fall, then it is a heap
@@ -281,6 +281,11 @@ func _draw() -> void:
 	_show_gift()
 
 
+## How high over its point the gift lies.
+func _rim() -> float:
+	return SitePuzzleShapes.GRAVE_RIM * SitePuzzleShapes.F
+
+
 ## The gift lies across the grave while nobody has it.
 func _show_gift() -> void:
 	var n := _things.get("gift", null) as Node3D
@@ -301,7 +306,7 @@ func _show_gift() -> void:
 			turn = Basis(Vector3.BACK, PI * 0.5) * turn
 			flat = Transform3D(turn) * box
 		w.transform = Transform3D(turn, -flat.get_center() + Vector3(0.0, flat.size.y * 0.5, 0.0))
-		g.position.y = SitePuzzleShapes.GRAVE_RIM * SitePuzzleShapes.F
+		g.position.y = _rim()
 	g.visible = not stands("taken")
 
 

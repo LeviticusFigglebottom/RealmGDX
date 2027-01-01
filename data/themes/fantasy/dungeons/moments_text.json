@@ -54,5 +54,37 @@
   "town": {
    "down": ["We heard the ground shake. They say a gallery came down at {site}, and that you were the one who walked out.", "Nobody goes the straight way through {site} any more. It has come down. That was you, people say."]
   }
+ },
+ "water": {
+  "take": "[@interact] Take {gift}",
+  "gone": "Nothing is left here but the place where it lay.",
+  "took": "{gift} is yours.",
+  "rises": "Water pours in along the foot of the walls, and it rises.",
+  "falls": "Something opens far below. The water sinks.",
+  "wheel": {
+   "look": "[@interact] Look at the mark on the wall",
+   "sign": "A dark line runs round all four walls, higher than your head: so high has the water stood here. It ends just under the ledge.",
+   "works": "[@interact] Turn the wheel. (The dark line on the walls says how high the water will stand.)",
+   "works_back": "[@interact] Turn the wheel back, and let the water out",
+   "took": ""
+  },
+  "plate": {
+   "look": "[@interact] Look at the dead man",
+   "sign": "He sat down against the wall with wet boots, they dried on him, and he never got up again. He has scratched on the stone beside him: IT RUNS OUT AGAIN. BE UP THERE BY THEN.",
+   "works": "[@interact] Lift the stone from the plate. (Water has stood in here, and not for long.)",
+   "works_back": "The plate is up. It will settle when the water has gone.",
+   "took": ""
+  },
+  "low": {
+   "look": "[@interact] Look down through the water",
+   "sign": "Something glints on the bottom. Round it lie bones, a good many, all with their hands stretched toward it.",
+   "works": "[@interact] Turn the wheel and let the water out. (What lies on the bottom will lie dry.)",
+   "works_back": "[@interact] Turn the wheel back, and let the water in",
+   "took": "",
+   "up": "The water is gone. On the wet floor the bones draw together."
+  },
+  "town": {
+   "kept": ["{gift} out of {site}? My father dived for that and came home blue, and never spoke of it. And you walk in here with it.", "So somebody has had {gift} up out of {site} at last. The water kept it long enough."]
+  }
  }
 }
