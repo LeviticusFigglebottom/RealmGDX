@@ -6,7 +6,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL3  the lens moves evenly: at most LEAP_M in a tick
 ##   RL4  with his back to a wall he is still in the picture, and between him and the lens is no stone but what is no thicker than a post
 ##   RL8  the lens is never in a wall or past one; planted (RoomLens.into_walls): seen
-##   RL9  a door's leaf gives way before the lens, a thin wall does not
+##   RL9  a door's leaf gives way before the lens where a room is behind it, not with the open there; a thin wall does not
 ##   RL5  a post behind him does not move the lens
 ##   RL6  a niche that leaves no room: his own eyes, once, and ROOM again only a stride away and a second later
 ##   RL7  planted (RoomLens.on false): RL1 or RL2 is red
@@ -161,7 +161,13 @@ func _run() -> void:
 	var was: Vector3 = pc.room_lens.lens
 	pc.room_lens.lens = far_off + Vector3(0.5, 1.3, 0)
 	pc.room_lens._last = far_off
-	_ok("RL9", pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door on its wall gives way")
+	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door stays where the open is behind it")
+	_wall(far_off + Vector3(0, 3.4, 1.5), Vector3(6.0, 0.2, 6.0), things)
+	await physics_frame
+	await physics_frame
+	pc.room_lens.lens = far_off + Vector3(0.5, 1.3, 0)
+	pc.room_lens._last = far_off
+	_ok("RL9", pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door on its wall gives way, with a room behind it")
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "a wall as thin does not")
 	pc.room_lens.lens = far_off + Vector3(2.0, 1.3, 0)
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "nor does it beside its end, as at a doorway")

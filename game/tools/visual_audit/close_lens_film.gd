@@ -134,6 +134,7 @@ func _valley() -> void:
 	if lv.atmosphere_rig != null:
 		lv.atmosphere_rig.call("set_hour", 12.0, true)
 	_pc = lv.player_ctrl
+	_new_hall = lv.session.rooms_rev >= RoomsSwitch.FIRST_PASS and RoomsSwitch.at()
 	var e: Dictionary = lv.world.landscape.tavern_entry
 	lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
 	for i in 7200:
@@ -376,6 +377,7 @@ func _what_wall() -> String:
 	return out + "up %.2f" % (_pc.cam.global_position.y - _pc.actor.global_position.y)
 
 
+var _new_hall := false             # (not the room behind the door of older journeys)
 var _sum := {}
 var _from := Vector3.ZERO
 

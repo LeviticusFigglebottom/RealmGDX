@@ -22,7 +22,8 @@ func _run() -> void:
 	_shot = 0
 	await _valley()
 	_tell()
-	var bad := 0
+	var bad := int(not _new_hall)
+	print("  [%s] RP0 :: the Flagon is the hall a new player gets" % ("PASS" if _new_hall else "FAIL"))
 	for name: String in ["cottage", "home", "flagon", "delve"]:
 		var s: Dictionary = _sum.get(name, {})
 		if s.is_empty() or s.n < 200:
