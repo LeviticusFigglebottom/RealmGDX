@@ -1,3 +1,9 @@
-# Result 0101_002015_worldgen-s3-p4_gt4 (part)
-- branch: claude/prod-worldgen-five-try33-p4 @ 15e1e5b9
-- taken by GT4: the whole request, test_towns_whole free_cities 1 to 4 too: test_quarter_things, test_biome_looks, test_settlement_placement, test_hamlets_whole. What is not named here is not mine, 00:21 UTC
+# Result 0101_002015_worldgen-s3-p4_gt4 (part, 00:24 UTC, 4 to come)
+- branch: claude/prod-worldgen-five-try33-p4; run on 15e1e5b9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_quarter_things | - | PASS | 148 | 3.1 | 0 | - | 15e1e5b9 |
+
+To come: test_biome_looks, test_settlement_placement, test_hamlets_whole, test_towns_whole free_cities 1 to 4
