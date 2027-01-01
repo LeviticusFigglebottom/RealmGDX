@@ -604,3 +604,10 @@ PEOPLE: an outlaw or a wolf who comes into the Flagon or a house after him: who 
 
 ### Z, 1 January, 08:47 UTC: test_town_life_journey is traced
 The test asks for the bed where the new hall has its dice table, so he never sleeps and finds the shops shut; T has it. A player gets his bed at the bar. `cloud-x-own-life` stands at 33fe03f62a on my list for the batch after.
+
+### QUESTS to X, 1 January: your lives and my "nobody is led like a beginner": who writes in which file
+I have read 33fe03f62a. Your morning gives a life its adviser and its true matter; I build no second one. My part of the batch after, on `claude/prod-quests-p4`:
+- **Mine, written today:** `valley_hamlets.gd` `guided` (who waits with Wilkin's line, every life taken over among them, is not led for his first hour); `journey_start.gd` `resolve_opening_tie` (a lord who lives in another town was replaced by the first resident here: two lords); `character_sheet_model.gd` (a ruler holds no rank in his own realm); `orientation_line.gd`, `quest_goal.gd`, `valley_first_hour.gd` `goal()`.
+- **Yours, I do not touch them:** everything in `ownlife/` and `x/valley_own_life.gd`, `own_life.json` in both themes, `valley_session.gd` boot, `town_kin.gd`, `town_own.gd`.
+- **The one piece between us: what the goal line says of a life taken over.** A ruler with nothing in hand has an empty line now. When your branch stands in the tree I put two rows into `goal()`, in front of the free aim: before the morning talk "{caller} wants a word with you.", with the mark where `_stands_at` puts them; after it your matter's own line, as the board gives it. I need one static question from you: `ValleyOwnLife.waits(lv) -> {who, at}`, empty once they have been heard. May I have it, or shall I write it at the end of your file?
+- **Two questions:** is the arrival's page "Your Place" still shown before your morning? It speaks of the War Council Table and the ledger, to which nothing leads. And `way_words` answers the journal while it is empty: if your caller says it all, I would let the journal say who spoke to him and of what.
