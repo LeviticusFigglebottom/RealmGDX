@@ -145,11 +145,12 @@ func _run() -> void:
 				ValleyTalk.planted_door_only = plant
 				v.world.teleport_player(v.player_actor, ear + Vector3(0.0, 0.1, 0.0))
 				await _frames(40)
-				for _i in 300:                       # (without a screen he has no body of his own accord)
-					if boy.root.rig != null:
-						break
-					boy.root.call(&"_draw")
-					await process_frame
+				if boy.root.rig == null and DisplayServer.get_name() == "headless":      # (without a screen he has no body of his own accord)
+					var rig := VoxelRig.new()
+					boy.root.add_child(rig)
+					rig.build(InnGuest.desc(&"pip"), StandardMaterial3D.new(), null)
+					boy.root.set(&"_anim", RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle).fit(rig))
+					boy.root.rig = rig
 				boy.call(&"_place", v)
 				vt.talk_to_placed(ValleyWilkin.KEY)
 				await _frames(40)

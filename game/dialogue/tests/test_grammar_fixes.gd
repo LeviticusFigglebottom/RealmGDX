@@ -12,6 +12,8 @@ extends SceneTree
 ##  11. a gift is told as what was given: no coin where an errand was run or grain was brought (coin itself is the control)
 ##   9. first-person retelling for non-harmful deeds when target_id == npc ("you healed me", never "you healed Mags"), with 3rd-party negative control.
 ##  12. whatever moved a price, nobody names it by its raw token ("ever since caravanlost at Belorgard"); the bare token is the planted fault
+##  13. who rules here is spoken to and not spoken of: no greeting says his own name to his face as if he were elsewhere, a child
+##      has a child's words for him; the planted fault is the line as it was
 ## Run: godot --headless --path game --script res://dialogue/tests/test_grammar_fixes.gd
 
 const Seed := preload("res://people/inn_seed.gd")
@@ -44,6 +46,7 @@ func _init() -> void:
 	_check_gifts(u)
 	_check_grief(u)
 	_check_price_causes(u)
+	_check_lord(u)
 	quit(u.finish())
 
 
@@ -350,3 +353,26 @@ func _check_price_causes(u: Object) -> void:
 	u.check(cheap_for.is_empty() and not Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", false).is_empty() and Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", true).is_empty(),
 		"12. a loss is no reason for a low price, a find none for a high one", cheap_for)
 	u.check(raw_planted.has("CaravanLost"), "12. planted: the bare token is caught", raw_planted)
+
+
+func _check_lord(u: Object) -> void:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Delia of Corilwyn", {"location": s.venue})
+	var mags: int = s.person_by_key(&"mags")
+	KnownHere.apply(s, player, {"background": {"archetype": "adopt_notable", "station": "rule", "sex": "f", "character_name": "Delia of Corilwyn"}})
+	var svc = Svc.new(s)
+	var heard := {}
+	for band: String in ["child", "adult", "elder"]:
+		(s.extra[mags] as Dictionary)["age_band"] = band
+		var said := {}
+		for i in 120:
+			said[String(svc.call(&"_say", Ctx.build(s, mags, player, svc.memory(player)), KnownHere.greeting(s, player), i, player))] = true
+		heard[band] = said.keys()
+	var all: Array = heard["child"] + heard["adult"] + heard["elder"]
+	var named := func(x: String) -> bool: return x.contains("Delia")
+	var mine := ["hold your horse", "bow", "shout", "in the way"]
+	var childish := func(x: String) -> bool: return mine.any(func(w: String) -> bool: return x.contains(w))
+	u.check(all.size() >= 12 and not all.any(named) and all.all(func(x: String) -> bool: return x.to_lower().contains("my lady")), "13. whoever rules is spoken to by the title, not spoken of by name", all)
+	u.check((heard["child"] as Array).all(childish) and not (heard["adult"] as Array).any(childish) and not (heard["adult"] as Array).any(func(x: String) -> bool: return x.contains("knees")),
+		"13. a child greets him as a child does, and only the old speak of old knees", heard)
+	u.check(named.call("My lady. If I'd known Delia was coming I'd have swept the step."), "13. planted: the line as it was is caught")

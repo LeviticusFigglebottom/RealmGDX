@@ -27,7 +27,7 @@
     "address.from_child": ["mister", "missus", "stranger"],
     "address.stranger": ["stranger", "traveller", "friend", "outlander", "wanderer"],
     "address.known": ["{listener.first}", "neighbour", "{listener.first}"],
-    "address.known.rule": ["{listener.style}", "{listener.style}", "{listener.first}"],
+    "address.known.rule": ["{listener.style}"],
     "address.known.beggar": ["{listener.first}", "{listener.first}", {"t": "you", "tags": ["cold", "curt"]}, {"t": "love", "tags": ["warm"]}],
     "address.cold": ["you", "traveller", "stranger"],
     "address.neutral": ["friend", "traveller", "neighbour", "{listener.name}"],
@@ -98,14 +98,19 @@
       "Hello, {listener.first}.", "Good to see you, {listener.first}."
     ],
     "greet.known.rule": [
-      {"t": "{listener.style|cap}. If I'd known {listener.first} was coming I'd have swept the step.", "tags": ["warm", "folksy"]},
-      {"t": "Make way there, it's {listener.first}. What can I do for you, {listener.style}?", "tags": ["flatter", "chatty"]},
-      {"t": "{listener.style|cap}. {listener.first} on foot, and nobody sent ahead. Is something wrong?", "tags": ["nervous", "gossip"]},
-      {"t": "I was only just saying that {listener.first} would want to hear of it. And here you are, {listener.style}.", "tags": ["gossip"]},
-      {"t": "{listener.first}. {listener.style|cap}. My knees bend by themselves these days, and then they stay there.", "tags": ["weary", "merry"]},
-      {"t": "The gods keep you, {listener.style}. We pray for {listener.first} by name, on the days we remember.", "tags": ["pious"]},
-      {"t": "{listener.style|cap}. {listener.first} never comes down here for nothing.", "tags": ["cold", "curt"]},
-      "Good day to you, {listener.style}. It does folk good to see {listener.first} about.", "{listener.style|cap}. {listener.first}. I'm at your service."
+      {"t": "{listener.style|cap}. If I'd known you were coming I'd have swept the step.", "when": ["speaker.age_band != child"], "tags": ["warm", "folksy"]},
+      {"t": "Make way there. What can I do for you, {listener.style}?", "when": ["speaker.age_band != child"], "tags": ["flatter", "chatty"]},
+      {"t": "{listener.style|cap}. On foot, and nobody sent ahead. Is something wrong?", "when": ["speaker.age_band != child"], "tags": ["nervous", "gossip"]},
+      {"t": "I was only just saying that somebody from your house should hear of it. And here you are, {listener.style}.", "when": ["speaker.age_band != child"], "tags": ["gossip"]},
+      {"t": "{listener.style|cap}. My knees bend by themselves these days, and then they stay there.", "when": ["speaker.age_band == elder"], "tags": ["weary", "merry"]},
+      {"t": "The gods keep you, {listener.style}. We pray for your house by name, on the days we remember.", "when": ["speaker.age_band != child"], "tags": ["pious"]},
+      {"t": "{listener.style|cap}. Your house never comes down here for nothing.", "when": ["speaker.age_band != child"], "tags": ["cold", "curt"]},
+      {"t": "Good day to you, {listener.style}. It does folk good to see you about.", "when": ["speaker.age_band != child"]},
+      {"t": "{listener.style|cap}. I'm at your service.", "when": ["speaker.age_band != child"]},
+      {"t": "Mam says I'm to bow. Was that it, {listener.style}?", "w": 4, "when": ["speaker.age_band == child"], "tags": ["warm"]},
+      {"t": "{listener.style|cap}. I can hold your horse. I'm good at it. Where is it?", "w": 4, "when": ["speaker.age_band == child"], "tags": ["merry"]},
+      {"t": "Are you going to the council, {listener.style}? Do they shout? Da says they shout.", "w": 4, "when": ["speaker.age_band == child"], "tags": ["chatty"]},
+      {"t": "I'm not in the way, {listener.style}. I was here before.", "w": 4, "when": ["speaker.age_band == child"], "tags": ["brave"]}
     ],
     "greet.known.servant": [
       {"t": "{listener.first}! Do they know you're out, or shall I not have seen you?", "tags": ["merry", "gossip"]},
