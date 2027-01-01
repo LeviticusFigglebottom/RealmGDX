@@ -14,6 +14,8 @@ extends SceneTree
 ##   ACTK7  ranged.act_pin: full draw and a crouch: he cannot come on, though he still may strike; standing, or a short
 ##          draw, or his shield up: no pin
 ##   ACTK8  riding.act_ride_down: at a trot the man before her goes down; too slow, blown or a levelled spear: not
+##   ACTK10 unarmed.act_fling: a reeling man is thrown back 2.4 m, or as far as the wall behind him; not one who stands
+##   ACTK11 unarmed.parry_hold_s: a man parried by empty hands reels a second longer, once a parry; not with a blade in hand
 ##   ACTK9  a beast is no man: neither dirt nor the hand does anything to a wolf
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_acts_keys.gd
@@ -384,6 +386,53 @@ func _run() -> void:
 	_gate("ACTK8", r8[0]["state"] == "staggered" and float(r8[0]["hurt"]) > 5.0 and is_equal_approx(float(r8[0]["her_wind"]), 82.0) and float(r8[0]["her_speed"]) < 3.5
 		and not bool(r8[1]["took"]) and float(r8[1]["hurt"]) == 0.0 and r8[2]["why"] == "slow" and r8[3]["why"] == "blown" and r8[4]["why"] == "spear" and float(r8[4]["hurt"]) == 0.0
 		and float(r8[4]["her_speed"]) < 1.5, "riding.act_ride_down: at a trot the man before her is down, for her wind and way; slow, blown or before a spear she does not", str(r8))
+
+	# ---- ACTK10 thrown down
+	_hold("wpn.unarmed.fists")
+	_sides("unarmed", 4, "a")
+	var r10 := []
+	for mode: String in ["perk", "other side", "standing", "a wall"]:
+		yard.local_slot = 1 if mode == "other side" else 0
+		var f := _man(1.2)
+		var wall: StaticBody3D = null
+		if mode == "a wall":
+			wall = StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(4.0, 3.0, 0.4)
+			cs.shape = box
+			wall.add_child(cs)
+			yard.add_child(wall)
+			wall.global_position = AT + Vector3(0.0, 1.5, 2.6)
+		if mode != "standing":
+			_reel(f, 0.4)
+		await physics_frame
+		await physics_frame
+		var z0 := float((f["pos"] as Vector3).z)
+		var got := acts.hand_act("unarmed")
+		r10.append({"mode": mode, "got": got, "m": snappedf(float((f["pos"] as Vector3).z) - z0, 0.01), "reel": float(f["stagger_t"])})
+		if wall != null:
+			wall.free()
+	_gate("ACTK10", bool(r10[0]["got"]) and absf(float(r10[0]["m"]) - SkFoeActs.FLING_BACK_M) < 0.02 and float(r10[0]["reel"]) >= SkFoeActs.FLING_REEL_S - 0.01
+		and not bool(r10[1]["got"]) and float(r10[1]["m"]) == 0.0 and not bool(r10[2]["got"]) and float(r10[2]["m"]) == 0.0
+		and bool(r10[3]["got"]) and float(r10[3]["m"]) > 0.3 and float(r10[3]["m"]) < 1.0,
+		"unarmed.act_fling: a reeling man is thrown back and lies long; not one who stands, not by the other side, and through no wall", str(r10))
+
+	# ---- ACTK11 the arm caught
+	_sides("unarmed", 3, "a")
+	var r11 := []
+	for mode: String in ["perk", "other side", "a blade"]:
+		_hold("wpn.blade.arming" if mode == "a blade" else "wpn.unarmed.fists")
+		yard.local_slot = 1 if mode == "other side" else 0
+		var f := _man(1.2)
+		_reel(f, 1.2)
+		yard.feel.slot = yard.local_slot
+		for _twice in 2:                    # the valley tells of a parry twice (parry_triggered, enemy_attack_resolved)
+			yard.feel.on_enemy_blow({"result": "parry", "attacker_id": String(f["id"])}, Vector3.ZERO, "metal")
+		r11.append([mode, snappedf(float(f["stagger_t"]), 0.01)])
+		yard.feel.spend_riposte()
+	yard.feel.slot = 0
+	_gate("ACTK11", r11 == [["perk", 2.2], ["other side", 1.2], ["a blade", 1.2]], "unarmed.parry_hold_s: whom his bare hands parry reels a second longer, once; not the other side's, nor with a blade", str(r11))
 
 	# ---- ACTK9 beasts
 	_hold("wpn.unarmed.fists")

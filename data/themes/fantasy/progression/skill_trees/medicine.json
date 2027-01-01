@@ -12,8 +12,8 @@
       "doc": "Your draughts at the wise-woman's bench come out 15% stronger: better medicine, and a buyer pays more for it."
     },
     "medicine_1b": {
-      "name": "Keep Your Distance",
-      "doc": "You know how a fever passes: standing near a coughing neighbour gives it to you less often (seven tenths of the chance)."
+      "name": "Clean Bindings",
+      "doc": "What you bind your wounds with mends you half as much again. And where a fever goes round, a coughing neighbour gives it to you less often (seven tenths of the chance)."
     },
     "medicine_2a": {
       "name": "Field Dressing",
@@ -21,11 +21,11 @@
     },
     "medicine_2b": {
       "name": "Healer's Courtesy",
-      "doc": "Matron Edyth sells to a fellow healer: her remedies cost you a quarter less."
+      "doc": "Matron Edyth is easy on a fellow healer: dressing your wounds and her remedies cost you a quarter less."
     },
     "medicine_3a": {
       "name": "Push Through",
-      "doc": "Hunger, thirst and sickness slow your breath back less: you feel only three quarters of the slowdown."
+      "doc": "Cold, hunger, thirst and sickness slow your breath back less: you feel only three quarters of the slowdown."
     },
     "medicine_3b": {
       "name": "Bind and Brace",
@@ -33,7 +33,7 @@
     },
     "medicine_4a": {
       "name": "Know the Fever",
-      "doc": "A night's sleep doses your own felt sickness with its plain remedy, free. No trip to the healer for a common ague."
+      "doc": "What you bind your wounds with mends you two fifths more again. And a night's sleep doses a sickness you feel with its plain remedy, free."
     },
     "medicine_4b": {
       "name": "Strong Steeping",
@@ -45,11 +45,11 @@
     },
     "medicine_5b": {
       "name": "Hardened Body",
-      "doc": "You catch the fever less (seven tenths) and feel less of what hunger and sickness take (85%)."
+      "doc": "You feel less of what cold, hunger and sickness take (85%), and catch a fever less often (seven tenths)."
     },
     "medicine_6a": {
       "name": "Apothecary's Bargain",
-      "doc": "Your bench brews come out 15% stronger, and Edyth's remedies cost you 15% less."
+      "doc": "Your bench brews come out 15% stronger, and Edyth's dressings and remedies cost you 15% less."
     },
     "medicine_6b": {
       "name": "Splint and Sling",
@@ -57,7 +57,7 @@
     },
     "medicine_7a": {
       "name": "Clean Hands",
-      "doc": "You almost never take the fever from a neighbour: six tenths of the chance."
+      "doc": "What you bind your wounds with mends you a quarter more again. And you almost never take a fever from a neighbour: six tenths of the chance."
     },
     "medicine_7b": {
       "name": "Up, Soldier",
@@ -65,11 +65,11 @@
     },
     "medicine_8a": {
       "name": "Herbwife's Habits",
-      "doc": "You feel only four fifths of the needs' slowdown, and your bench brews come out a tenth stronger."
+      "doc": "You feel only four fifths of what cold, hunger and sickness take, and your bench brews come out a tenth stronger."
     },
     "medicine_8b": {
       "name": "Trusted at the Door",
-      "doc": "Edyth's remedies cost you 30% less."
+      "doc": "Edyth's dressings and remedies cost you 30% less."
     },
     "medicine_9a": {
       "name": "Field Hospital",

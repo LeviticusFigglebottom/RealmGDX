@@ -241,6 +241,11 @@ func use(iid: int) -> Dictionary:
 	return r
 
 
+## What a dressing he puts on himself mends (medicine's Clean Bindings; no book: as it is).
+static func bind_heal_for(book: SkillBook, player_slot: int, heal: float) -> float:
+	return heal * book.fx(player_slot, "medicine.bind_mult") if book != null else heal
+
+
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
@@ -254,6 +259,8 @@ func _body_uses(r: Dictionary) -> void:
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
 		var v := actor.vitals
 		var heal := float(r.get("heal", 0.0)) + float(r.get("food", 0.0)) * 0.25
+		if String(r.get("use", "")) == "bind":
+			heal = bind_heal_for(SkillBook.of(host.get("session")), slot, heal)      # cloud SK
 		v.hp = minf(v.max_hp, v.hp + heal)
 		if float(r.get("food", 0.0)) > 0.0:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))

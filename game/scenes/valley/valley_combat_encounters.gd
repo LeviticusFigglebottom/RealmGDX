@@ -2620,6 +2620,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["dir"] = "left"                    # the backhand
 		"strike":
 			spec["dir"] = "right" if (int(f.get("swings", 0)) & 1) == 0 else "left"
+			if f.has("caster"):
+				spec["dir"] = "thrust"                  # cloud SK magic: held short in both hands a swung staff met nobody; its end does
 		"overhead_chop":
 			spec["dir"] = "overhead"
 			spec["heavy"] = true

@@ -217,7 +217,10 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 		last_riposte_window_s = float(rule.get("riposte_window_s", 1.25)) + sk_add
 		_riposte_until = clock + last_riposte_window_s
 		_riposte_on = attacker
-		_open(attacker, float(rule.get("opening_s", 1.25)) + sk_add)
+		var sk_hold := SkWeaponFx.fx(host, slot, ".parry_hold_s")      # cloud SK: the arm caught (unarmed)
+		if not SkFoeActs.hold(_prop("combat_encounters") as ValleyCombatEncounters, attacker, sk_hold):
+			sk_hold = 0.0
+		_open(attacker, float(rule.get("opening_s", 1.25)) + sk_add + sk_hold)
 		if vfx_ok:
 			var vd: Dictionary = CombatImpactFeel.doc().get("vfx", {})
 			var rr: Dictionary = vd.get("riposte_ring", {})

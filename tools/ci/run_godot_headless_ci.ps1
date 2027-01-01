@@ -761,6 +761,9 @@ $godotSuites = @(
     @{ Name = "test_sk_acts_keys"; Script = "res://tests/sk/test_sk_acts_keys.gd" },
     @{ Name = "test_sk_acts_rules"; Script = "res://tests/sk/test_sk_acts_rules.gd" },
     @{ Name = "test_sk_acts"; Script = "res://tests/sk/test_sk_acts.gd" },
+    # Cloud SK trees: perks that gave nothing, cured (New Journey, minutes); climbing credited alike at any frame rate (seconds).
+    @{ Name = "test_sk_perks_felt"; Script = "res://tests/sk/test_sk_perks_felt.gd" },
+    @{ Name = "test_sk_climb"; Script = "res://tests/sk/test_sk_climb.gd" },
     # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
@@ -795,6 +798,12 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_knobs"; Script = "res://tests/sk/test_sk_magic_knobs.gd" },
     @{ Name = "test_sk_magic_knobs_live"; Script = "res://tests/sk/test_sk_magic_knobs_live.gd" },
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
+    # Cloud SK magic, specs G121, G110, G118, P44: a hedge-caster by his temper and the law (the rules, then met three times on the
+    # road, live); Tide then Storm at the wolf pack and Flame past the end of his Will; the barrow's dead before a ward (minutes).
+    @{ Name = "test_sk_magic_temper"; Script = "res://tests/sk/test_sk_magic_temper.gd" },
+    @{ Name = "test_sk_magic_temper_live"; Script = "res://tests/sk/test_sk_magic_temper_live.gd" },
+    @{ Name = "test_sk_magic_soaked"; Script = "res://tests/sk/test_sk_magic_soaked.gd" },
+    @{ Name = "test_sk_magic_hallowed"; Script = "res://tests/sk/test_sk_magic_hallowed.gd" },
     # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
     # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.

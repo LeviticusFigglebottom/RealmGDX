@@ -509,7 +509,7 @@ func _present(_lv_arg: Node, notice: Dictionary) -> void:
 	var choices: Array = []
 	for side: String in ["a", "b"]:
 		var pid := String(p[side])
-		choices.append({"id": "perk:" + pid, "text": _book.word("perks", pid), "hint": _book.word("perks", pid, "doc"), "enabled": true})
+		choices.append({"id": "perk:" + pid, "text": _book.word("perks", pid), "hint": _book.perk_doc(_slot, pid), "enabled": true})
 	choices.append({"id": "later", "text": ScreenWords.w("valley.skill_book_life.decide_later"), "hint": "", "enabled": true})
 	last_card = {"open": true, "skill": sk, "tier": int(p["tier"]), "a": String(p["a"]), "b": String(p["b"]), "waiting": pend.size()}
 	_card.present({
