@@ -63,3 +63,9 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("post") and m.spots().is_empty() and m.has_thing({"grave": "grave", "old": "bed", "plates": "plates"}[String(m.tale_row().get("leaves", m.doc["leaves"]))])
+
+
+## The stag goes free in his own way: in the first tale two hinds graze before the lodge.
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	var what := String(m.tale_row().get("leaves", m.doc["leaves"]))
+	return m.has_thing("post") and m.spots().is_empty() and (m.host_rows("doe").size() == 2 if what == "grave" else m.has_thing({"old": "bed", "plates": "plates"}[what]))
