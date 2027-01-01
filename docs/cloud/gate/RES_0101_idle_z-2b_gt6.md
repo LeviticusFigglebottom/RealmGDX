@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 12 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 11 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **25 pass, 5 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **25 pass, 6 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -52,6 +52,7 @@ Besides green: orientation_never_sticks, wagon_and_boy.
 | test_sk_river | c8fdc7b2 | pass | 279 | 5.4 | 0 |
 | test_hamlet_play (the_named_head) | 66d7fd86 | **FAIL** rc=1 | 795 | 6.1 | 0 |
 | test_every_script_loads (2b_with_MQs_join) | 4b08fcdd | pass | 136 | 3.7 | 0 |
+| test_hamlet_play_gt6copy (where_is_the_question) | 66d7fd86 | **FAIL** rc=1 | 794 | 5.9 | 0 |
 
 **test_hamlet_play** @ c8fdc7b2 (rc=1, 849 s)
 ```
@@ -90,4 +91,25 @@ FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["car
 ok   HP9 no SCRIPT ERROR  [[]]
 HAMLET PLAY seed 5: 3 FAILED
 SUMMARY 6/9
+```
+
+**test_hamlet_play_gt6copy (where_is_the_question)** @ 66d7fd86 (rc=1, 794 s)
+```
+FAIL HP3 one who has no part in it says whom to ask; the journal has it, and its place  [ | ]
+FAIL HP4 the goal led him to its people, outside, and into Uliamund  [{ "quarrier": 9, "hewer": 1, "trace": 1 } marks ["rich", "returned", "met_quarrier", "knew", "met_hewer", "found"]]
+FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["cart_body", "rubble", "rubble", "rubble"]]
+ok   HP9 no SCRIPT ERROR  [[]]
+HAMLET PLAY seed 5: 3 FAILED
+SUMMARY 6/9
+```
+
+test_hamlet_play_gt6copy (where_is_the_question) @ 66d7fd86, lines asked for:
+```
+GT6 d36197 14:00 day 36197: what his page offers
+GT6   first page: { "hamlet:do:hamlet_1:shut": Choice1:<Button#46538839607762>, "menu:questions": Choice2:<Button#46538957048743>, "farewell": Choice3:<Button#46539074488774> }
+GT6   under the questions: { "hamlet:ask:hamlet_1": Choice1:<Button#46547496651217>, "topic:rumours": Choice2:<Button#46547614091719>, "people:72057594037927940": Choice3:<Button#46547731532243>, "topic:self": Choice4:<Button#46547848972739>, "menu:more": Choice5:<Button#46547966413248>, "menu:back": Choice6:<Button#46548083853757> }
+GT6 the next morning: d36198 12:00 day 36198
+GT6 d36198 12:00 day 36198: what his page offers
+GT6   first page: { "hamlet:do:hamlet_1:shut": Choice1:<Button#47242543155645>, "menu:questions": Choice2:<Button#47242660560897>, "farewell": Choice3:<Button#47242778036668> }
+GT6   under the questions: { "hamlet:ask:hamlet_1": Choice1:<Button#47251284089538>, "topic:rumours": Choice2:<Button#47251401525696>, "people:72057594037927940": Choice3:<Button#47251518966202>, "topic:self": Choice4:<Button#47251636406807>, "menu:more": Choice5:<Button#47251753847235>, "menu:back": Choice6:<Button#47251871287763> }
 ```
