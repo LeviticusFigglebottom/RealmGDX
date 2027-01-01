@@ -1,4 +1,4 @@
-# Result 0101_130825_interface-journal1-p4_gt8 (part, 3 to come, 13:51 UTC, by GT8)
+# Result 0101_130825_interface-journal1-p4_gt8 (part, 2 to come, 13:52 UTC, by GT8)
 - branch: claude/prod-interface-journal-p4@678d0fa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_heard_and_read | PASS | 0 | 153 | 0 | 0 |
 | test_m_realm_watch | PASS | 0 | 73 | 0 | 1 |
 | test_realm_law_book | PASS | 0 | 54 | 0 | 0 |
+| test_ui_strings | **FAIL** | 1 | 49 | 0 | 0 |
 
 All 1 rows whole: `RES_0101_130825_interface-journal1-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -27,6 +28,15 @@ REALM WATCH: 48 passed, 0 failed
 
 **test_realm_law_book** (rc=0, 54 s)
 ```
+```
+
+**test_ui_strings** (rc=1, 49 s)
+```
+FAIL [en.audit.ok]: ["invalid key naming \'sheet.page.deed.Build\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Escort\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Extinguish\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Free\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Gift\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Heal\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Mediate\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Repair\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Rescue\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Spared\' (expected lowercase dotted key)", "empty string entry \'sheet.page.note.horse_none\'"]
+FAIL [en.audit.zero_errors]: ["invalid key naming \'sheet.page.deed.Build\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Escort\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Extinguish\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Free\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Gift\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Heal\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Mediate\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Repair\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Rescue\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Spared\' (expected lowercase dotted key)", "empty string entry \'sheet.page.note.horse_none\'"]
+FAIL [en.audit.zero_schema_errors]
+FAIL [en.audit.zero_empty_entries]
+UI_STRINGS_TESTS: passed=168 failed=4 master_digest=4eb847d5086171fa2c7aee952d78d0bb913a15686f58c30528ec74a83f732ccd
 ```
 
 **Taken by GT8, 13:36 UTC: test_every_script_loads, test_heard_and_read, test_war_presets, test_m_realm_watch, test_ui_strings, test_realm_law_book, test_collector_absent.** What is not named here is free.
