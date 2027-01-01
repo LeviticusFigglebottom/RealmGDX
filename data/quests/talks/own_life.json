@@ -1,5 +1,5 @@
 {
- "_doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): whoever stands nearest to a life the journey takes over, on its first morning. Every sentence is a fact asked of ValleyOwnLife when it is said: the theme's words are lives/own_life.json.",
+ "_doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): whoever stands nearest to a life the journey takes over, on its first morning. By the lead's word of 1 January: who he is to him, how the house stands, then the one matter; after yes or no he may go on asking until he says goodbye. Every sentence is asked of ValleyOwnLife when it is said: the theme's words are lives/own_life.json.",
  "id": "own_life",
  "who": "own_life_caller",
  "owner": "own_life",
@@ -17,15 +17,27 @@
    "says": [
     {
      "when": [
-      "said_1"
+      "who_he_is"
      ],
-     "say": "{said_1}"
+     "say": "{who_he_is}"
     },
     {
      "when": [
-      "said_2"
+      "stands"
      ],
-     "say": "{said_2}"
+     "say": "{stands}"
+    },
+    {
+     "when": [
+      "standing"
+     ],
+     "say": "{standing}"
+    },
+    {
+     "when": [
+      "pressing"
+     ],
+     "say": "{pressing}"
     },
     {
      "when": [
@@ -61,8 +73,7 @@
      "when": [
       "matter_open"
      ],
-     "do": "take",
-     "ends": true
+     "do": "take"
     },
     {
      "id": "money",
@@ -94,8 +105,7 @@
      "when": [
       "matter_open"
      ],
-     "do": "refuse",
-     "ends": true
+     "do": "refuse"
     },
     {
      "id": "bye",

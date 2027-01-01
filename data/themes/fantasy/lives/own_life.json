@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him.",
+ "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -34,6 +34,26 @@
    "call": [
     "Good morning, {sir}. You slept through the bell.",
     "You're awake, {sir}. Good. There's a thing or two."
+   ],
+   "who": {
+    "servant": [
+     "{caller}, {sir}. I keep your house, and the keys to it."
+    ],
+    "laborer": [
+     "{caller}, {sir}. I do the heavy work about your house."
+    ],
+    "artisan": [
+     "{caller}, {sir}. I see to whatever breaks in this house."
+    ],
+    "anybody": [
+     "{caller}, {sir}, from across the lane. There was nobody else up to send."
+    ]
+   },
+   "stands": [
+    "There's {sum} in the purse. {house} is dry, and eats {upkeep} a week. {mount} is at Harrow's Stable, and there's {arms} by your bed.",
+    "There's {sum} in the purse. {house} is dry, and eats {upkeep} a week. {mount} is at Harrow's Stable.",
+    "There's {sum} in the purse. {house} is dry, and eats {upkeep} a week.",
+    "There's {sum} in the purse, and no house of your own to put it in."
    ],
    "yes": "I'll see to it myself.",
    "no": "Not today. Let them ask somebody else.",
@@ -113,6 +133,26 @@
    "call": [
     "{name}. Up. They open the granary door soon and you're lying on the step.",
     "You're not dead, then, {name}. I had a copper on it."
+   ],
+   "who": {
+    "beggar": [
+     "It's only me, {caller}. I have the next step down."
+    ],
+    "priest": [
+     "It's {caller}, from the shrine."
+    ],
+    "gravedigger": [
+     "It's {caller}. I dig for the shrine, and I don't sleep well."
+    ],
+    "laborer": [
+     "It's {caller}. I carry sacks in here."
+    ],
+    "anybody": [
+     "It's {caller}, from across the lane."
+    ]
+   },
+   "stands": [
+    "You've {sum}, the coat you're in, and this step till they open."
    ],
    "yes": "Where do I go?",
    "no": "I'll sit here a while yet.",
@@ -222,6 +262,24 @@
     "On your feet, {name}. It's getting light.",
     "{name}. You're on before me this morning."
    ],
+   "who": {
+    "soldier": [
+     "It's {caller}. Same watch, same cold feet."
+    ],
+    "guard": [
+     "It's {caller}. Same watch, same cold feet."
+    ],
+    "laborer": [
+     "It's {caller}. I sweep the yard, and I hear things."
+    ],
+    "anybody": [
+     "It's {caller}, from across the lane. They sent me to wake you."
+    ]
+   },
+   "stands": [
+    "You've {sum} put by, and {arms}. The rest belongs to the watch.",
+    "You've {sum} put by. The rest belongs to the watch."
+   ],
    "yes": "I'm going.",
    "no": "They can do without me this once.",
    "yes_said": [
@@ -327,6 +385,28 @@
     "My liege. Forgive the hour.",
     "You're awake, my liege. They're not all up yet, which is why I came now."
    ],
+   "who": {
+    "heir": [
+     "{caller}, my liege. I come after you, so I get up early."
+    ],
+    "noble": [
+     "{caller}, my liege, of your own court."
+    ],
+    "servant": [
+     "{caller}, my liege. I keep your house, and the keys to it."
+    ],
+    "priest": [
+     "{caller}, my liege, from the shrine."
+    ],
+    "anybody": [
+     "{caller}, my liege, from across the lane. They thought you'd sooner hear it from nobody in particular."
+    ]
+   },
+   "stands": [
+    "The treasury of {realm} stands at {chest}, and your own purse at {sum}. {house} is dry. {mount} is at Harrow's Stable, and there's {arms} by your bed.",
+    "The treasury of {realm} stands at {chest}, and your own purse at {sum}. {house} is dry.",
+    "The treasury of {realm} stands at {chest}, and your own purse at {sum}."
+   ],
    "yes": "I'll go myself.",
    "no": "Not by my hand. Let it take its course.",
    "yes_said": [
@@ -399,6 +479,22 @@
     "{name}, before you open up.",
     "Good, {name}, you're early. So am I."
    ],
+   "who": {
+    "laborer": [
+     "It's {caller}. I carry for you."
+    ],
+    "artisan": [
+     "It's {caller}, from the bench next door."
+    ],
+    "anybody": [
+     "It's {caller}, from across the lane."
+    ]
+   },
+   "stands": [
+    "{shop} is yours, and {keeper} has the key. There's {sum} in the purse, and {mount} is at Harrow's Stable.",
+    "{shop} is yours, and {keeper} has the key. There's {sum} in the purse.",
+    "There's {sum} in the purse, and no shop to open with it."
+   ],
    "yes": "I'll look into it.",
    "no": "There's no money in it.",
    "yes_said": [
@@ -464,6 +560,24 @@
     "Morning, {name}. I've swept.",
     "{name}. You're standing there as if it were somebody else's shop."
    ],
+   "who": {
+    "laborer": [
+     "It's {caller}. I fetch and carry for you."
+    ],
+    "artisan": [
+     "It's {caller}, from the bench next door."
+    ],
+    "farmer": [
+     "It's {caller}. I bring you what we grow."
+    ],
+    "anybody": [
+     "It's {caller}, from across the lane."
+    ]
+   },
+   "stands": [
+    "{shop} is yours, and {keeper} has the key. There's {sum} in the box.",
+    "There's {sum} in the box, and no workshop of your own to keep it in."
+   ],
    "yes": "Give me the morning for it.",
    "no": "I've work of my own.",
    "yes_said": [
@@ -523,6 +637,23 @@
    "call": [
     "Good morning, {sir}. You fell asleep by the lamp again.",
     "{sir}? It's light."
+   ],
+   "who": {
+    "gravedigger": [
+     "{caller}, {sir}. I dig for the shrine."
+    ],
+    "laborer": [
+     "{caller}, {sir}. I carry wood for the shrine."
+    ],
+    "farmer": [
+     "{caller}, {sir}. I bring the shrine its eggs."
+    ],
+    "anybody": [
+     "{caller}, {sir}, from across the lane."
+    ]
+   },
+   "stands": [
+    "There's {sum} in the bowl. The roof held, and the lamp's still lit."
    ],
    "yes": "I'll go to them.",
    "no": "I'll pray for them. That is all I can do today.",

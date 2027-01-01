@@ -140,14 +140,14 @@ func _begin(lv: Node) -> void:
 	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null or (ValleyHomes.of(s).ensure_houses(lv.get(&"world")) == 0 and _awake < NO_HOUSES_S):
 		return                                             # the town is not up yet: next tick
 	(j as Dictionary)[PART] = ""
-	var rec := {"v": VERSION, "group": group, "role": role, "pid": "0", "caller": "", "sex": "m", "age": 40, "home": "", "state": "due", "matter": "", "title": "",
+	var rec := {"v": VERSION, "group": group, "role": role, "pid": "0", "caller": "", "sex": "m", "age": 40, "as": "anybody", "home": "", "state": "due", "matter": "", "title": "",
 		"answer": "", "day": TownLife.today(lv)}
 	TownLifeLog.of(s).slot(_slot(lv))["parts"][PART] = rec
 	_awake = 0.0
 	_hand_over(lv, rec)
 	var who := _caller(s, rec, _slot(lv))
 	if not who.is_empty():
-		rec.merge({"pid": str(int(who["id"])), "caller": String(who["name"]), "sex": String(who["sex"]), "age": int(who["age"])}, true)
+		rec.merge({"pid": str(int(who["id"])), "caller": String(who["name"]), "sex": String(who["sex"]), "age": int(who["age"]), "as": String(who["as"])}, true)
 	_wake(lv, rec)
 
 
@@ -179,13 +179,17 @@ static func _caller(s: ValleySession, rec: Dictionary, slot: int) -> Dictionary:
 	for n: Dictionary in ch.call(&"get_notables", 0):
 		if int(n["id"]) == me:
 			mine = String(n["name"])
+	var next := 0                                                    # the heir of his own realm, whatever heirs live here besides
+	for r: Dictionary in ch.call(&"get_realms"):
+		if int(r.get("leader", 0)) == me:
+			next = int(r.get("heir", 0))
 	for want: Variant in (life(rec).get("callers", []) as Array) + ["anybody"]:      # of his own life, else a neighbour: a town has people
 		for c: Dictionary in all:
 			var fits := String(want) == "servant" and String(c.get("station", "")) == "servant" and String(c.get("master", "")) == mine \
-				or String(want) != "servant" and String(c.get("station", "")) != "servant" and String(c["role"]) == String(want) \
+				or String(want) != "servant" and String(c.get("station", "")) != "servant" and String(c["role"]) == String(want) and (String(want) != "heir" or int(c["id"]) == next) \
 				or String(want) == "anybody" and not String(c["role"]) in ["ruler", "child"]
 			if fits and int(c["age"]) >= 16 and TownFolk.raise(ch, sid, int(c["id"]), String(c["role"])) == "":
-				return c
+				return c.merged({"as": String(want)})
 	return {}
 
 
@@ -364,6 +368,10 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"matter_open": return String(rec["answer"]) == "" and not _matter(rec).is_empty()
 		"no_matter": return _matter(rec).is_empty()
 		"call": return _words(rec, "call", 0)
+		"who_he_is": return _pick(rec, (life(rec).get("who", {}) as Dictionary).get(String(rec.get("as", "anybody")), [""]), 4).format(_who(rec))
+		"stands": return stands(rec, slot)
+		"standing": return _of(rec, slot, ["disliked", "court_grumbles", "liked", "court_likes"], "nobody")
+		"pressing": return _of_first(rec, slot, ["siege", "famine", "plague", "war_new", "war", "debt"])
 		"said_1", "said_2": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
 		"matter": return matter_words(rec)
 		"yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
@@ -457,6 +465,30 @@ func said(lv: Node, rec: Dictionary, slot: int, i: int) -> String:
 	return String(out[i]) if i < out.size() else ""
 
 
+## How his house stands, in a breath: the first sentence of his life (`stands`) every word of which is so today.
+func stands(rec: Dictionary, slot: int) -> String:
+	var has := _who(rec)
+	has["arms"] = Facts.arms(_lv.get(&"session"), slot)
+	for f: Dictionary in Facts.rows(_lv, slot, String(life(rec).get("station", ""))):
+		var with: Dictionary = f["with"]
+		match String(f["id"]):
+			"means", "means_low": has["sum"] = with["sum"]
+			"treasury": has.merge({"chest": with["sum"], "realm": with["realm"]}, true)
+			"house", "shop", "mount": has.merge(with, true)
+	for t: String in life(rec).get("stands", []):
+		if RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(t).all(func(m: RegExMatch) -> bool: return String(has.get(m.get_string(1), "")) != ""):
+			return t.format(has)
+	return ""
+
+
+## What presses hardest of `ids` alone, "" when none of them is so.
+func _of_first(rec: Dictionary, slot: int, ids: Array) -> String:
+	for f: Dictionary in Facts.rows(_lv, slot, String(life(rec).get("station", ""))):
+		if String(f["id"]) in ids:
+			return sentence(rec, String(f["id"]), f["with"])
+	return ""
+
+
 func _of(rec: Dictionary, slot: int, ids: Array, other: String) -> String:
 	var out: Array = []
 	for f: Dictionary in Facts.rows(_lv, slot, String(life(rec).get("station", ""))):
@@ -490,7 +522,7 @@ func _who(rec: Dictionary) -> Dictionary:
 	var s: ValleySession = _lv.get(&"session")
 	var bg: Dictionary = s.journey.get("background", {}) if s.journey.get("background") is Dictionary else {}
 	var l := life(rec)
-	return {"name": String(bg.get("character_name", "")).get_slice(" of ", 0), "sir": String(l.get("sir_f" if String(bg.get("sex", "m")) == "f" else "sir", ""))}
+	return {"name": String(bg.get("character_name", "")).get_slice(" of ", 0), "caller": String(rec["caller"]).get_slice(" of ", 0), "sir": String(l.get("sir_f" if String(bg.get("sex", "m")) == "f" else "sir", ""))}
 
 
 func _pick(rec: Dictionary, pool: Variant, salt: int) -> String:
