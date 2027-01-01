@@ -371,7 +371,7 @@ func _sing(dt: float, f: SoundFacts) -> void:
 		s.wait -= dt
 		if s.wait > 0.0:
 			continue
-		if s.left <= 0 or not _calls.has(s.call) or s.at.distance_to(f.pos) > 90.0:      # done, or it is no time to sing
+		if s.left <= 0 or not _calls.has(s.call) or s.at.distance_to(f.pos) > 90.0 or _shies(s, f):      # done, or it is no time to sing
 			singers.remove_at(i)
 			continue
 		s.left -= 1
@@ -392,6 +392,14 @@ func _sing(dt: float, f: SoundFacts) -> void:
 		_n += 1
 		_rest[choir] = _between(rule.rule.get(choir + "_rest_s", [6, 14]), _u(4))
 		_choose(choir, a, f)
+
+
+## He has walked up to it. A stag that roars eight metres from him and is not there is a ghost; so it holds its tongue, as a stag would.
+func _shies(s: Singer, f: SoundFacts) -> bool:
+	if _choir(s.call) != "life":
+		return false
+	var least := float(((rule.calls[s.call] as PlacesRule.Row).spec.get("dist", [10, 30]) as Array)[0])
+	return Vector2(s.at.x - f.pos.x, s.at.z - f.pos.z).length() < least * float(rule.rule.get("shy", 0.0))
 
 
 func _busy(choir: String) -> int:

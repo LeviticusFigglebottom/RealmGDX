@@ -470,6 +470,35 @@ func _play() -> void:
 	var night: Array = (layer.row()["loops"] as Dictionary).keys()
 	_check(day.has("grasshoppers") and not night.has("grasshoppers") and night.has("crickets") and not day.has("crickets"), "night is not day: %s / %s" % [day, night])
 
+	# Who calls holds its tongue when he has come up to it.
+	var key := ""
+	for k: String in layer._calls:
+		if layer._choir(k) == "life" and not (layer._variants.get((layer.rule.calls[k] as PlacesRule.Row).cue, []) as Array).is_empty():
+			key = k
+			break
+	var least := float((((layer.rule.calls[key] as PlacesRule.Row).spec as Dictionary)["dist"] as Array)[0]) if key != "" else 0.0
+	var called := {}
+	for how: String in ["near", "where it began", "near, without the rule"]:
+		if how.ends_with("rule"):
+			layer.rule.rule["shy"] = 0.0
+		layer.singers.clear()
+		layer._rest["life"] = 1.0e6
+		layer._rest["land"] = 1.0e6
+		var one: Variant = LAYER.Singer.new()
+		one.call = key
+		one.at = f.pos + Vector3(least * (1.0 if how == "where it began" else 0.4), 1.5, 0.0)
+		one.left = 2
+		one.pitch = 1.0
+		layer.singers.append(one)
+		heard.clear()
+		await _go(1.0)
+		called[how] = heard.size()
+	layer.rule.rule["shy"] = 0.6
+	layer.singers.clear()
+	layer._rest["life"] = 5.0
+	layer._rest["land"] = 5.0
+	_check(key != "" and called["near"] == 0 and called["where it began"] == 1 and called["near, without the rule"] == 1, "who calls (%s) is silent when he stands beside where it should be: %s" % [key, called])
+
 	# A border: no loop jumps. Down into a cave: the wind is gone within seconds.
 	f.hour = 12.0
 	await _go(12.0)
@@ -497,7 +526,17 @@ func _play() -> void:
 	await _ready_streams()
 	await _go(16.0)
 	var bed: Dictionary = layer.row()["loops"]
-	_check(bed.size() <= 4 and bed.has("town_air"), "in a town at ten in the morning the bed is %s" % bed)
+	var going := bed.keys().filter(func(k: String) -> bool: return not layer._wants.has(k))      # (one that has had to make room is on its way out for some seconds: with a gust the wind comes in and the stillness goes, since the houses take 5 dB of the wind)
+	_check(layer._wants.size() <= 4 and bed.size() - going.size() <= 4 and going.size() <= 1 and bed.has("town_air"), "in a town at ten in the morning the bed is %s, on its way out %s" % [bed, going])
+	var turns := {}
+	var there: Array = layer._wants.keys()
+	for i in 60:
+		await _go(1.0)
+		for k: String in layer._wants:
+			if not there.has(k):
+				turns[k] = int(turns.get(k, 0)) + 1
+		there = layer._wants.keys()
+	_check(turns.values().all(func(n: int) -> bool: return n <= 1), "and in a minute none of it comes and goes: %s" % turns)
 	_check(not PlacesRule.new().doc["layers"].values().any(func(r: Dictionary) -> bool: return String(r["cue"]) in ["pl_town_day", "pl_town_market", "pl_town_evening", "pl_town_night"]), "no layer is a town's talk without a talker")
 	for ghost: Array in [["witchwood", "whispers", "murmur"], ["blighted_land", "", "moan"]]:       # the land's ghosts keep out of its towns
 		var xs: Array = []
