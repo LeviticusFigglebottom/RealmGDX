@@ -17,8 +17,14 @@ const LONG_M := 0.55                  # a wolf behind its shoulders
 const KNEE_M := 0.6
 const HEAD_M := 1.6
 const AGAIN_S := 1.0                  # doors are opened and shut: an opening is looked for again so often
+const PACE_MPS := 1.0                 # who waits at the mouth goes up and down beside it
+const BACK_S := 8.0                   # so long they keep out of his sight then; twice and three times as long when he does it again
+const FORGET_S := 60.0
 const TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]
 
+static var draws_back := true          # tests: false = they stand there and are shot
+
+static var _shot: Dictionary = {}     # op_lint: static ok, a house's middle -> [until when they keep out of sight, how often, last]; cleared with _pass
 static var _pass: Dictionary = {}     # op_lint: static ok, a house's middle -> [who is in its doorway, when]; cleared when it grows
 static var _inside: Dictionary = {}   # op_lint: static ok, a house's middle -> {who is in the room: [when, where]}; who is gone goes out by himself
 static var _waits: Dictionary = {}    # op_lint: static ok, a house's middle -> {who waits beside it: [when, his place]}; cleared with it
@@ -92,6 +98,7 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 	r.through = Vector2.INF
 	f.erase("walled_off")
 	f.erase("door_wait")
+	f.erase("at_mouth")
 	if not on:
 		f.erase("through")
 		return Vector3.INF
@@ -145,9 +152,20 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 		if inside:                                        # somebody goes through just now: a door lets one through at a time
 			return was
 		var wait := _beside(t["c"], id, now)              # he waits beside it with his eyes on the opening, not on the wall
-		var spot := before + inward.orthogonal() * wait - inward * 0.25
-		f["door_wait"] = atan2(behind.x - a.x, behind.y - a.y) if a.distance_to(spot) < 0.25 else atan2(spot.x - a.x, spot.y - a.y)
+		var aim := Vector2(him.x, him.z)
+		f["at_mouth"] = "waits"
+		var spot := before + inward.orthogonal() * (wait + signf(wait) * (0.2 + 0.45 * sin(now * 1.3))) - inward * 0.25
+		if draws_back and keeps_off(t["c"], now):         # out of the line of his arrows, along the wall, and round its corner if need be
+			f["at_mouth"] = "off"
+			var out_m := 1.25
+			while out_m < 6.0 and _sees(space, before + inward.orthogonal() * signf(wait) * out_m, aim, y):
+				out_m += 0.5
+			spot = before + inward.orthogonal() * signf(wait) * (out_m + absf(wait) - 1.0)
+		elif a.distance_to(spot) < 1.0:
+			pace = minf(pace, PACE_MPS * dt)
 		var go_by := spot - a
+		var eyes := go_by if go_by.length() > (0.25 if room > 0.0 else 1.0) else behind - a      # a beast turns as it paces; a man keeps his eyes on the opening
+		f["door_wait"] = atan2(eyes.x, eyes.y)
 		if go_by.length() < 0.1:
 			return was
 		var aside := a + go_by.normalized() * minf(pace, go_by.length())
@@ -180,28 +198,40 @@ static func step(space: PhysicsDirectSpaceState3D, f: Dictionary, r: WalkRound, 
 			to2 += inward * minf(back, maxf(pace, deep - (to2 - before).dot(inward)))
 	var on_to := walled(space, a, to2, y, HALF_M + room * 0.6)
 	if deep > through - 0.3:                             # in the room: off the wall behind it, and out of each other
-		var off := _tail_off(space, f, on_to, y) if room > 0.0 else Vector2.ZERO
+		var off := Vector2.ZERO
 		if String(f.get("state", "")) != "active":
 			for o: Vector2 in _others(t["c"], id, now):
 				var d := on_to - o
 				var gap := 0.65 + room * 0.3 - d.length()
 				if gap > 0.0:
 					off += (d.normalized() if d.length() > 0.01 else inward.orthogonal()) * gap
+		off = off.limit_length(maxf(pace, 1.5 * dt))
+		if room > 0.0:                                     # the wall first: no step of its ring leads its hind end into it, and who turns about gives way as fast as it turns
+			off += _tail_off(space, f, on_to + off, y).limit_length(on_to.distance_to(a) + 5.0 * dt)
 		if off.length() > 0.001:
-			on_to = walled(space, on_to, on_to + off.limit_length(maxf(pace, 1.5 * dt)), y)
+			on_to = walled(space, on_to, on_to + off, y)
 		(_inside.get_or_add(t["c"], {}) as Dictionary)[id] = [now, on_to]
 	return Vector3(on_to.x, pos.y, on_to.y)
 
 
 ## How far a beast at `p` has to step off, so that its hind end is in no wall, chest or stair behind it.
 static func _tail_off(space: PhysicsDirectSpaceState3D, f: Dictionary, p: Vector2, y: float) -> Vector2:
-	var back := -Vector2(sin(float(f["yaw"])), cos(float(f["yaw"]))) * (LONG_M + 0.1)
+	var back := -Vector2(sin(float(f["yaw"])), cos(float(f["yaw"]))) * (LONG_M + 0.2)
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 0.7, p.y), Vector3(p.x + back.x, y + 0.7, p.y + back.y), HitSweeper.WORLD_LAYER))
 	if hit.is_empty():
 		return Vector2.ZERO
 	var n := Vector2(hit["normal"].x, hit["normal"].z).normalized()
 	var deep := p + back - Vector2(hit["position"].x, hit["position"].z)
 	return n * maxf(0.0, -deep.dot(n))
+
+
+## The way a beast at `p` faces after this step: it turns as far as its hind end has room, and steps off the wall first (_tail_off).
+static func turned(space: PhysicsDirectSpaceState3D, p: Vector3, from: float, to: float) -> float:
+	var at := Vector2(p.x, p.z)
+	for yaw: float in [to, lerp_angle(from, to, 0.5)]:
+		if _ray(space, at, at - Vector2(sin(yaw), cos(yaw)) * LONG_M, p.y + 0.75):
+			return yaw
+	return from
 
 
 ## Where the others stand who are in the house at `c`.
@@ -229,11 +259,33 @@ static func _free(c: Vector2, id: String, now: float) -> bool:
 	return h == null or String(h[0]) == id or now < float(h[1]) or now - float(h[1]) > 0.15
 
 
+## He has shot at those who wait before the house at `c`, or close by them: they keep out of his sight, longer every time.
+static func shot(c: Vector2, now: float) -> void:
+	var s: Array = _shot.get(c, [-INF, 0, -INF])
+	if now < float(s[0]) and now >= float(s[2]):          # (they are on their way already)
+		return
+	var often := int(s[1]) + 1 if now >= float(s[2]) and now - float(s[2]) < FORGET_S else 1
+	_shot[c] = [now + BACK_S * minf(float(often), 3.0), often, now]
+
+
+static func keeps_off(c: Vector2, now: float) -> bool:
+	var s: Variant = _shot.get(c)
+	return s != null and now < float(s[0]) and now >= float(s[2])
+
+
+## An arrow or a spell came down at `p`: whoever waits at a door near by has had his warning, hit or not.
+static func fell_near(p: Vector3, hunters: Array, now: float) -> void:
+	for f: Dictionary in hunters:
+		if f.has("at_mouth") and bool(f["alive"]) and (f["pos"] as Vector3).distance_to(p) < 2.5 and not (f.get("through", {}) as Dictionary).is_empty():
+			shot(f["through"]["c"], now)
+
+
 ## How far to the side of the door `id` waits: the first to the one side, the second to the other, each with a place of his own.
 static func _beside(c: Vector2, id: String, now: float) -> float:
 	if _pass.size() > 32:
 		_pass.clear()
 		_waits.clear()
+		_shot.clear()
 	var w: Dictionary = _waits.get_or_add(c, {})
 	for o: String in w.keys():
 		if now - float(w[o][0]) > 0.5 or now < float(w[o][0]):

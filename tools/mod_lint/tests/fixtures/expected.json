@@ -2120,6 +2120,18 @@
        0.6,
        1.2
       ],
+      "before_the_door": [
+       "He's in there! One at a time, or we're in each other's way.",
+       "Your turn comes, friend. I can wait.",
+       "Drive him out to me!",
+       "No way out but this one!"
+      ],
+      "off_the_door": [
+       "He's shooting! Off the door!",
+       "Back! Keep to the wall!",
+       "Out of the doorway, he has you in his sights!"
+      ],
+      "before_the_door_doc": "Those who wait their turn before a house he stands in (ValleyCombatEncounters._at_an_open_door); off_the_door: he has shot at them from inside, and they keep out of his sight.",
       "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
       "group_wake_delay_s": [
        0.2,
@@ -12723,6 +12735,18 @@
        0.6,
        1.2
       ],
+      "before_the_door": [
+       "He's in there! One at a time, or we're in each other's way.",
+       "Your turn comes, friend. I can wait.",
+       "Drive him out to me!",
+       "No way out but this one!"
+      ],
+      "off_the_door": [
+       "He's shooting! Off the door!",
+       "Back! Keep to the wall!",
+       "Out of the doorway, he has you in his sights!"
+      ],
+      "before_the_door_doc": "Those who wait their turn before a house he stands in (ValleyCombatEncounters._at_an_open_door); off_the_door: he has shot at them from inside, and they keep out of his sight.",
       "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
       "group_wake_delay_s": [
        0.2,

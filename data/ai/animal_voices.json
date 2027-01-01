@@ -304,6 +304,7 @@
     },
     "wolf": {
       "warn": {"cue": "wolf_growl", "n": 2, "loud": "call", "reach": 40, "db": -9.5, "always": true, "caption": "Wolves growl: go back the way you came", "caption_m": 30},
+      "mouth": {"cue": "wolf_growl", "n": 2, "loud": "call", "reach": 40, "db": -10.5, "caption": "A wolf growls before the door", "caption_m": 20},
       "charge": {"cue": "wolf_snarl", "n": 2, "loud": "call", "reach": 45, "db": -9.9, "always": true, "caption": "A wolf springs, and turns away again", "caption_m": 30},
       "reach": 150,
       "mouth_m": 0.0,
