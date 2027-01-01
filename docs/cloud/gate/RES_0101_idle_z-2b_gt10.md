@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 3 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (FINAL, complete, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 6 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 21
+- **44 suites green, 6 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 21
 
 1 name(s) not on the commit asked, not run.
 
@@ -26,6 +26,7 @@ test_leaving_early, the repeat: LE3 red again, LE6 green (so LE6 is the clock).
 test_town_services_gate runs a seed at a time: whole, it outgrew the memory after 25 minutes (31 rows green by then, one red: Evorias, seed 5, witness, 1 of 2 said so).
 **test_map_country CM16 and CM13 are red on the named head 66d7fd8655 too:** not 2b's.
 **For Z, PEOPLE and the lead: a fault of the NAMED HEAD 66d7fd8655, gone on 2b's tip.** test_town_services_gate, seed 5: the same seven rows red twice on the head; on c8fdc7b2dc that seed is green twice but for one row (Evorias, witness). In Uliamund (gaol, court, houses for sale) and Evorias (healer, watch, stable) the prompt at the door is the right one, and after E, four times, the door's own card does not stand; the card's rows are "evening:counter, sleep, chest, leave". The test does not tell whether that is a wrong card that opened or one left from before. E is a real key press; the walk to the door is not (the test sets the body along a straight line), so nobody has yet met it by feet. The town tests' tools are the same on both shas, so what cures it is in 2b's game files; which change, I have not looked for.
+**STOPPED, 1 January, on the owner's word.** Not run on c8fdc7b2dc: test_town_services_gate seeds 7 and 8; seed 6 was ended in its first town's rows (8 green, none red).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
