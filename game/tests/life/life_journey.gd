@@ -28,7 +28,33 @@ static func begin(tree: SceneTree, tag: String, preset := "old_empire", seed_val
 	var v := launcher.active_world as LivingValley
 	if not bool(j.get("ok", false)) or v == null or v.session == null:
 		return {"ok": false, "launcher": launcher, "v": v, "error": String(j.get("error", "no valley"))}
+	_read_on(tree, launcher)
 	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp, "journey": j}
+
+
+## The first line has cards that only tell him something and ask for nothing but "Go on" (ValleyOrientation: "Marta has been watching the door
+## since I came"). One comes up by itself, a day later if need be, and holds every key until it is sent away: a player reads it and goes on, and so
+## do these journeys. A test about such a card sets this to false before it begins. A card with a choice on it is never answered here.
+static var reads_on := true
+const READ_FRAMES := 60
+
+
+static func _read_on(tree: SceneTree, launcher: RealmLauncher) -> void:
+	var stood := [0]
+	var at := weakref(launcher)                 # (a freed launcher in a lambda is an error every frame)
+	var look := func() -> void:
+		var la := at.get_ref() as RealmLauncher
+		var w: Variant = la.active_world if la != null else null
+		if not reads_on or not (w is LivingValley) or not is_instance_valid(w) or not ValleyOrientation.is_asking(w):
+			stood[0] = 0
+			return
+		stood[0] += 1
+		var card := ValleyOrientation.of(w).get(&"_choice") as RoadChoicePanel
+		if stood[0] >= READ_FRAMES and card != null and card.is_told() and not card.buttons.is_empty():
+			stood[0] = 0
+			print("  (he reads the card, and goes on)")
+			card.buttons[0].pressed.emit()
+	tree.process_frame.connect(look)
 
 
 static func ground(v: LivingValley, p: Vector3) -> Vector3:
