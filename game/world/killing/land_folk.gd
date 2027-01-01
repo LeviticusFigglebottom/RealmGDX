@@ -41,7 +41,8 @@ class Doors extends BelorgardPlaces:
 		return {"door": b.get("door", tw.rec["pos"]), "out": Vector2(0, 1), "seat": b.get("door", tw.rec["pos"]), "side": Vector2(1, 0)}
 
 	func ground(p: Vector2) -> Vector3:
-		return Vector3(p.x, folk.crowd.ground_y(p.x, p.y, 0.0), p.y)
+		var boards := folk.boards_at(p.x, p.y)
+		return Vector3(p.x, folk.crowd.ground_y(p.x, p.y, 0.0) if is_nan(boards) else boards, p.y)
 
 
 class Streets extends TownNav:
@@ -103,6 +104,20 @@ func teardown() -> void:
 	evening = null
 	crowd = null
 	super.teardown()
+
+
+const BY_WALL_M := 0.5                # the room's plan ends at its cells; who falls against the wall lies this much past it
+
+## The height of the inn's boards at (x, z), NAN outside its room.
+func boards_at(x: float, z: float) -> float:
+	if evening == null or evening.room.is_empty():
+		return NAN
+	var plan := evening.room.get("ground", PackedVector2Array()) as PackedVector2Array
+	var at := Vector2(x, z)
+	var on := Geometry2D.is_point_in_polygon(at, plan)
+	for i in plan.size():
+		on = on or Geometry2D.get_closest_point_to_segment(at, plan[i], plan[(i + 1) % plan.size()]).distance_to(at) <= BY_WALL_M
+	return float(evening.room["floor"]) if on else NAN
 
 
 func alive() -> bool:

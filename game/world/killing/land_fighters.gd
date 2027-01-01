@@ -109,10 +109,7 @@ func tick(dt: float) -> void:
 
 ## The height of the inn's boards at (x, z), NAN outside its room: whoever fights, falls or lies there does so on them.
 func boards_at(x: float, z: float) -> float:
-	var ev := folk.evening if folk != null and is_instance_valid(folk) else null
-	if ev == null or ev.room.is_empty() or not Geometry2D.is_point_in_polygon(Vector2(x, z), ev.room.get("ground", PackedVector2Array()) as PackedVector2Array):
-		return NAN
-	return float(ev.room["floor"])
+	return folk.boards_at(x, z) if folk != null and is_instance_valid(folk) else NAN
 
 
 static func evening_of(lv: LivingValley) -> TownEvening:
