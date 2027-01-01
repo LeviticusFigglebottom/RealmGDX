@@ -1,13 +1,19 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 38 to come, 22:56 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 37 to come, 23:02 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
+| test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
 
 **test_plot_live** (rc=0, 151 s)
 ```
+```
+
+**test_we_road_ahead_e2e** (rc=0, 326 s)
+```
+WE ROAD AHEAD JOURNEY: 17/17 passed
 ```
 
 **test_wild_hunt_journey** (rc=0, 526 s)
