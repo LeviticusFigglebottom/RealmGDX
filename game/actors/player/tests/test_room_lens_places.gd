@@ -7,6 +7,7 @@ extends "res://tools/visual_audit/close_lens_film.gd"
 ##   RP5  in the Flagon of an evening nobody stands half gone but while he goes or comes (at most GHOSTS of the ticks), and hardly ever two are gone at once
 ##   RP6  he is in the picture: his own eyes at most OWN of the ticks, and hardly ever (BLIND) is a wall all there is to see
 ##   RP7  the key "forward" takes him to the middle of the picture (ASKEW degrees; with a foe on him test_fight_axis asks it)
+##   RP8  where he stands still in a tight corner of the Flagon he is seen, a second after he has turned, whichever way he looks
 ##   RP3  no more than BARE of the ticks show a wall nearer than 0.8 m before the lens
 ## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/test_room_lens_places.gd   (exit = failed checks)
 
@@ -21,7 +22,7 @@ const ASKEW := 4.0
 
 
 func _run() -> void:
-	_args.merge({"pics": "0", "home": "cottage_nw", "delve": "1", "both": "1", "view": "tp", "hour": "20.5"}, true)
+	_args.merge({"pics": "0", "home": "cottage_nw", "delve": "1", "both": "1", "view": "tp", "hour": "20.5", "stands": "1"}, true)
 	root.size = Vector2i(960, 540)
 	await _prefab("cottage")
 	_shot = 0
@@ -49,5 +50,9 @@ func _run() -> void:
 						at.append(note)
 			print("  [%s] %s :: %s: %s %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2], " | ".join(at)])
 			bad += int(not row[1])
+	for name: String in STANDS:
+		var row: Array = _stood.get(name, [0, 0, PackedStringArray()])
+		print("  [%s] RP8 :: the Flagon, %s: he is not to be seen on %d of %d looks: %s" % ["PASS" if row[0] > 0 and row[1] == 0 else "FAIL", name, row[1], row[0], " | ".join(row[2])])
+		bad += int(row[0] == 0 or row[1] > 0)
 	print("ROOM LENS PLACES: %d failed" % bad)
 	quit(bad)

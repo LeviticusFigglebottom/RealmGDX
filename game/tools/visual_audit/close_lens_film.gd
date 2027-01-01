@@ -196,6 +196,8 @@ func _valley() -> void:
 		for i in 240:
 			await physics_frame
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
+	if _args.has("stands"):
+		await _stands(e)
 	if _args.has("delve"):
 		_shot = 0
 		lv.action_toggle_dungeon()
@@ -208,6 +210,46 @@ func _valley() -> void:
 		await _walk("delve", lv.player_actor.global_position, Vector3(sin(lv.player_actor.face_yaw), 0, cos(lv.player_actor.face_yaw)))
 	lv.queue_free()
 	await process_frame
+
+
+## Tight places of the Flagon where somebody stops (the hall's own metres, +z to its door): between the settle and the back window by the
+## hearth, and behind the settle.
+const STANDS := {"between the settle and the window": Vector3(2.55, 0, -3.95), "behind the settle": Vector3(4.2, 0, -3.5)}
+var _stood := {}                    # place -> [looks, of them without him, where]
+
+
+## He stands still there and looks twelve ways: is he to be seen, a second after he has turned?
+func _stands(e: Dictionary) -> void:
+	var out := (e["out_dir"] as Vector3).normalized()
+	var got := _flood(e["inside"], -out)
+	for name: String in STANDS:
+		var to: Vector3 = (e["room_center"] as Vector3) + out * (STANDS[name] as Vector3).z + Vector3.UP.cross(out) * (STANDS[name] as Vector3).x
+		var best := Vector3.INF
+		for c: Vector3i in got:
+			var p := Vector3((e["inside"] as Vector3).x + c.x * CELL, got[c][0], (e["inside"] as Vector3).z + c.z * CELL)
+			if absf(p.y - to.y) < 0.3 and p.distance_to(to) < best.distance_to(to):
+				best = p
+		_pc.actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+		_pc.world.teleport_player(_pc.actor, best + Vector3.UP * 0.05) if _pc.get(&"world") != null else _pc.actor.set_global_position(best + Vector3.UP * 0.05)
+		_pc.actor.velocity = Vector3.ZERO
+		_from = e["inside"]
+		await _film("flagon", 30)
+		var row := [0, 0, PackedStringArray()]
+		for look in 12:
+			for i in 20:
+				_pc.cam_yaw += TAU / 12.0 / 20.0
+				await _film("flagon", 1)
+			await _film("flagon", 60)
+			var without := 0
+			for i in 20:
+				await _film("flagon", 1)
+				without += int(_pc.own_view_t > 0.0 or _pc.actor.rig.fade >= 0.5)
+			row[0] += 1
+			row[1] += int(without > 0)
+			if without > 0:
+				row[2].append("yaw %.0f %d ticks %s arm %.2f of %.2f raise %.2f" % [rad_to_deg(_pc.cam_yaw - atan2(out.x, out.z)), without, "own eyes" if _pc.room_lens.out else "at his head", _pc.room_lens.arm, _pc.room_lens.room_m, _pc.room_lens._raise])
+		row[2].append("he stood %.2f m from there, room %.1f" % [Vector2(_pc.actor.global_position.x - to.x, _pc.actor.global_position.z - to.z).length(), _room(_pc.actor.global_position)])
+		_stood[name] = row
 
 
 func _floor(from: Vector3) -> float:
