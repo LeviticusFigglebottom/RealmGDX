@@ -1,11 +1,11 @@
-# Result 0101_114037_worldgen-a2-p4_gt3 (FINAL, 11:54 UTC, by GT3)
+# Result 0101_114037_worldgen-a2-p4_gt3 (FINAL, 11:55 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try45-p4 @ 5660902cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
 
 ```
 
-**GT3 has the whole of this list.** The whole output of each run stands below as it ends.
+**census: zz_census.gd does not load on 5660902cb9**: `Parse Error: There is already a variable named "places" declared in this scope`, zz_census.gd:23, so neither count ran and test_every_script_loads is red in ES0 by the same file (4412 scripts load besides).
 
 **Every line, whole, of the runs that have ended:**
 
