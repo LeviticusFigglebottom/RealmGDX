@@ -1,10 +1,11 @@
-# Result 0101_032500_t-player5-skills-p4_gt4 (part, 03:44 UTC, 2 to come)
+# Result 0101_032500_t-player5-skills-p4_gt4 (part, 03:45 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
 **test_sk_finesse on 7250ded8: 10 of 12. The night and all that follows it are green now (FIN6, FIN5, FIN7 to FIN11; FIN7 and FIN8 were red on f5452c6c): the "Go on" card was the cause.** Left: FIN3, interact beside the saddled Bramble does not mount him (before the night; FIN9 rides her later the same day), and FIN4, an old red that wants FIN3's ride. The run with REALM_TEST_AS_BEFORE=1 is next.
 
-**test_sk_acts on 7250ded8: still 2 of 10.** ACT1 and ACT7 are the old reds; ACT2 and all after it follow from a night that does not come. Not the "Go on" card this time (test_sk_finesse sleeps on the same sha): at 21:00 at the bar the words are "Ask for a bed for the night", interact brings no card, and from then on a TALK is open and holds the keys. Who speaks there I find out with a copy of the suite that prints it; it runs next.
+**test_sk_acts on 7250ded8: still 2 of 10.** ACT1 and ACT7 are the old reds; ACT2 and all after it follow from a night that does not come. **Found (a copy of the suite that prints it):** this suite comes into the hall for the first time at 21:00. `LJ._stand_at_the_bar` greets Marta only when `FlagonDoor.first_visit()` is true (life_journey.gd:252), and that is false from SLEEP_FROM_HOUR on (flagon_door, `first_visit`), so he goes straight to the bar; she calls him over by herself ("Wilkin? ... No. I'm sorry, I took you for somebody else.", key marta_quillfeather, a scene), the words "Ask for a bed for the night" stand on the screen, but her talk holds the key. Nobody ever ends it, so no night and no later act. test_sk_finesse comes by day and sleeps.
+To mend, in the shared journey: after the walk to the bar, and before the key, finish any talk that is open (as meet_marta does: farewell, wait, close), or greet her whenever `not line.is_welcomed(slot)`, whatever the hour. Any suite whose first visit is after the sleeping hour has the same. The run as before is not needed.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -42,4 +43,4 @@ PROBE after the key: talk open true key 'marta_quillfeather' lines [{ "who": 720
 PROBE after the inn: talk open true key 'marta_quillfeather' lines [{ "who": 72057594037927937, "text": "Wilkin? ... No. I\'m sorry, I took you for somebody else. Come in and sit down. I\'m Marta, this is my house.", "kind": "scene" }] page [] | card [] | asking false | prompt '[@interact] Ask for a bed for the night' | hour 21.8889007288888 | at (-20.6, 3.062623, -21.65)
 ```
 
-To come: test_sk_finesse (as before), test_sk_acts (as before)
+To come: test_sk_finesse (as before)
