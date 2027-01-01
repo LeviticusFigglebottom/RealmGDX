@@ -11,11 +11,15 @@ extends "res://tests/pr/test_town_riot.gd"
 ##   TB7 on the day, at ten, by the door of the house where the bench sits: the case on the court's card, the charge, the witness, his word, the verdict; the
 ##       Chronicle has it as his doing, and the journal is closed
 ##   TB8 told as his doing, once; and the one accused stands about, knows him, and thinks well or ill of him
+##   -- only=home seed=94: the same in his own town, at the assize stone, spoken with its own people; nobody of theirs is called to stand before it
 ##   -- way=against: he promises the clerk to speak against them, and is paid when he has
 ##   -- way=fine: he pays the clerk before the day       -- way=nothing: he says yes and does not come: the Chronicle judges by its own weight, and he is told
 ##   godot --headless --path game --script res://tests/pr/test_town_trial.gd [-- only=pure|journey way=for|against|fine|nothing preset=dark_age seed=N years=50]   (exit = failures)
 
-const SEED := "23"
+const SEED := "15"
+
+var at_home := false
+var heard_out := {}                 # whom he has spoken with already
 
 
 func _go() -> void:
@@ -26,7 +30,8 @@ func _go() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		if kv.size() == 2:
 			opt[kv[0]] = kv[1]
-	if opt["only"] != "journey":
+	at_home = opt["only"] == "home"
+	if not opt["only"] in ["journey", "home"]:
 		_cases()
 		_judged()
 		_worded()
@@ -107,6 +112,9 @@ func trial() -> TownTrial:
 
 
 func _near_case() -> Dictionary:
+	if at_home:
+		var h := trial().of_town(v, AwayTown.home_of(v))
+		return {"rec": {"settlement_id": AwayTown.home_of(v), "name": "home", "pos": Vector2(0, 0)}, "c": h} if TownTrial.phase(v, h) == "before" and int(h["bench"]) - TownLife.today(v) >= 3 else {}
 	for rec: Dictionary in v.world.region.design.settlement_recs:
 		var c := trial().of_town(v, int(rec["settlement_id"]))
 		if TownTrial.phase(v, c) == "before" and int(c["bench"]) - TownLife.today(v) >= 3 and (CityDay.has_day(rec) or VillageDay.has_day(rec)):
@@ -114,36 +122,67 @@ func _near_case() -> Dictionary:
 	return {}
 
 
-func talk() -> SettlementTalk:
-	return SettlementTalk.of(v)
+func talk() -> ResidentTalk:
+	return ValleyTalk.of(v) if at_home else SettlementTalk.of(v)
+
+
+func wait_live(sid: int) -> bool:
+	if not at_home:
+		return await super.wait_live(sid)
+	await D.frames(60)
+	return true
+
+
+## Who can be spoken with now: [[key, where he stands]].
+func about(sid: int, key: String) -> Array:
+	if at_home:
+		return v.ai_director.residents.agents.filter(func(a: ValleyResidents.Agent) -> bool: return (a.key == key if key != "" else a.age == "adult") and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.activity != "stall_front").map(func(a: ValleyResidents.Agent) -> Array: return [a.key, a.pos])
+	return town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return (a.key == key if key != "" else a.age == "adult" and not a.r.has("watch")) and a.phase != SettlementCrowd.PH_INDOORS and a.place_kind != "stall").map(func(a: SettlementCrowd.Agent) -> Array: return [a.key, a.pos])
 
 
 func lines() -> Array:
 	return (talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"]))
 
 
-## Up to `key` ("" for the nearest grown one who can be spoken with), and the interact key, till the talk that opens is theirs.
+## Up to `key` ("" for the next grown one he has not spoken with), and the interact key, till the talk that opens is theirs.
 func talk_with(sid: int, key := "") -> String:
 	for _try in 40:
 		await D.frames(20)
-		var tw := town(sid)
-		var can := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return (a.key == key if key != "" else a.age == "adult" and not a.r.has("watch")) and a.phase != SettlementCrowd.PH_INDOORS and a.place_kind != "stall")
+		var can := about(sid, key).filter(func(x: Array) -> bool: return key != "" or not heard_out.has(x[0]))
 		if can.is_empty():
+			if key != "" and _try % 8 == 0:
+				print("NOTE %s is not to be met at %.1f: %s" % [key, TownLife.hour_of(v), "" if at_home else str(SettlementTalk.crowd_of(v).whereabouts(sid, key)).left(300)])
 			ValleyOrientation.pass_minutes(v, 15)
 			continue
-		var a: SettlementCrowd.Agent = can[_try % can.size()]
-		LJ.stand(v, Vector3(a.pos2.x + 0.9, 0, a.pos2.y + 0.9), Vector3(a.pos2.x, 0, a.pos2.y))
+		var x: Array = can[_try % can.size()]
+		var p: Vector3 = x[1]
+		LJ.stand(v, Vector3(p.x + 0.9, 0, p.z + 0.9), Vector3(p.x, 0, p.z))
 		await D.frames(12)
-		LJ.face(v, Vector3(a.pos2.x, 0, a.pos2.y))
+		for y: Array in about(sid, x[0]):
+			p = y[1]
+		LJ.face(v, Vector3(p.x, 0, p.z))
 		await D.frames(4)
 		await D.press(&"interact")
 		await D.frames(8)
 		if talk().is_open():
 			if key == "" or talk().talking_key == key:
+				heard_out[talk().talking_key] = true
 				return talk().talking_key
 			talk().close()
 		elif bool(v.call(&"_is_any_modal_open")):
 			await D.click("leave")
+	return ""
+
+
+## Speaks with one after another till somebody has the news. Who has a grave matter of their own speaks of that alone (cloud MQ), and is no fault.
+func talk_till(sid: int, told: Callable) -> String:
+	for _i in 8:
+		var k := await talk_with(sid)
+		if k == "" or told.call():
+			return k
+		print("NOTE %s has other things to say: %s" % [k, " ".join(lines()).left(90)])
+		talk().close()
+		await D.frames(10)
 	return ""
 
 
@@ -171,6 +210,17 @@ func card() -> Dictionary:
 
 ## To the house where the bench sits, by its door, the court's row, and the case on the court's card.
 func to_bench(sid: int) -> Array:
+	if at_home:
+		var c: Vector3 = ValleyLawLife.of(v).home_places(v)["court"]
+		LJ.stand(v, c + Vector3(0.8, 0.0, 0.0), c)
+		await D.frames(40)
+		var q := v.interact_prompt()
+		await D.press(&"interact")
+		await D.frames(8)
+		var ids := Array(D.card_ids())
+		var ok: bool = await D.click(TownTrial.ROW)
+		await D.frames(8)
+		return [ok, q, ids]
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
 	var hs := TownDuties.house_of(tl, v, "s%d" % sid, "court")
 	LJ.stand(v, (hs["pos"] as Vector3) + Vector3(0.0, 0.0, 0.6), hs["pos"])
@@ -201,7 +251,7 @@ func _reload(sid: int) -> void:
 			continue
 		v = w
 		D.v = v
-		if town(sid) != null and town(sid).live and not town(sid).ctx.is_empty() and not v.world.is_held(v.player_actor):
+		if (at_home or town(sid) != null and town(sid).live and not town(sid).ctx.is_empty()) and not v.world.is_held(v.player_actor):
 			break
 	await D.frames(200)
 
@@ -244,7 +294,7 @@ func _tried() -> void:
 	trial().look(v)
 	# ---- told, and asked
 	var name_ := String(TownTrial.accused(v, c)["call"])
-	var asker := await talk_with(sid)
+	var asker := await talk_till(sid, func() -> bool: return rows_of_talk().has("trial:yes"))
 	var heard := " ".join(lines())
 	var r1 := rows_of_talk()
 	print("NOTE told by %s: %s | %s" % [asker, heard, str(r1.filter(func(i: String) -> bool: return i.begins_with(TownTrial.PREFIX)))])
@@ -258,7 +308,7 @@ func _tried() -> void:
 	print("NOTE journal: %s | %s | %s | %s days" % [e.get("title"), e.get("objective"), str(e.get("notes")), str(e.get("days_remaining"))])
 	print("NOTE goal line: %s" % v.hud.goal_text())
 	var b := TownTrial.book(v)
-	u.check(heard.contains(name_) and heard.contains(trial().words(v, c, String((TownTrial.doc()["why"] as Dictionary)["stranger"]))) and r1.has("trial:yes") and r1.has("trial:no") and else_ != "" and yes != "" and not (heard + else_ + yes).contains("{"),
+	u.check(heard.contains(name_) and heard.contains(trial().words(v, c, String((TownTrial.doc()["why"] as Dictionary)["own" if at_home else "stranger"]))) and r1.has("trial:yes") and r1.has("trial:no") and else_ != "" and yes != "" and not (heard + else_ + yes).contains("{"),
 		"TB4 the first he speaks with tells him, asks him, and says why him", [asker, heard, r1, yes])
 	u.check(e.get("status") == "active" and int(e["days_remaining"]) == int(c["bench"]) - TownLife.today(v) and String(e["objective"]).contains(name_) and v.hud.goal_text().contains(name_) and (e["notes"] as Array).size() == 1, "TB4b in the journal and on the goal line, with its days", [e, v.hud.goal_text()])
 	if String(b.get("wit", "")) == "" and way != "nothing":
@@ -308,22 +358,24 @@ func _by_word(sid: int, c: Dictionary, base: int) -> void:
 	await D.click("leave")
 	u.check(bool(early[0]) and ids.has("trial:fine") and ids.has("trial:promise") and not ids.has("trial:for"), "TB6b before the day the clerk takes the fine, and nobody is judged", [early, ids])
 	await _to_day(int(c["bench"]), 10.2)
-	LJ.stand(v, Vector3(town(sid).rec["pos"].x, 0, town(sid).rec["pos"].y))
-	await wait_live(sid)
-	for _i in 3000:                                      # he is there by ten, and so are they, walking
+	if not at_home:
+		LJ.stand(v, Vector3(town(sid).rec["pos"].x, 0, town(sid).rec["pos"].y))
+		await wait_live(sid)
+	for _i in 0 if at_home else 3000:                                      # he is there by ten, and so are they, walking
 		await physics_frame
 		if town(sid).agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit and a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT):
 			break
-	print("NOTE crew: %s, %d called" % [town(sid).working.get("id", ""), (town(sid).working.get("who", {}) as Dictionary).size()])
+	if not at_home:
+		print("NOTE crew: %s, %d called" % [town(sid).working.get("id", ""), (town(sid).working.get("who", {}) as Dictionary).size()])
 	var on := await to_bench(sid)
-	var stood := town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND)
+	var stood: Array = [] if at_home else town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND)
 	print("NOTE the bench: %s | %s | %s | %d stand before it, the witness among them: %s" % [str(on), card().get("body"), str(D.card_ids()), stood.size(), stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit)])
 	var charge := String(card().get("body", ""))
 	var want: Dictionary = TownTrial.weigh(base, String(c["how"]), true, TownTrial.FOR, false, TownTrial._cred(v, sid))
 	await D.click("trial:for")
 	await D.frames(10)
 	print("NOTE the verdict: %s | %s" % [card().get("body"), str(card().get("facts"))])
-	_ended(sid, on[0] and charge.contains(String(b["wit_name"]).get_slice(" ", 0)) and stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit), TownTrial.FOR, int(want["verdict"]), [on, charge, want, stood.size()])
+	_ended(sid, on[0] and charge.contains(String(b["wit_name"]).get_slice(" ", 0)) and (at_home or stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit)), TownTrial.FOR, int(want["verdict"]), [on, charge, want, stood.size()])
 
 
 ## TB7: the Chronicle has it so, by him; the journal is closed; the card says what it hung on.
@@ -383,17 +435,18 @@ func _afterwards(sid: int, rec: Dictionary) -> void:
 	var at: Vector2 = rec["pos"]
 	LJ.stand(v, Vector3(at.x, 0, at.y))
 	await wait_live(sid)
-	await talk_with(sid)
+	var key := "broken" if String(opt["way"]) == "nothing" else String(c["end"]) + TownTrial.mine(v, c)
+	var pool: Array = ((TownTrial.doc()["end"] as Dictionary)[key] as Array).map(func(t: String) -> String: return trial().words(v, c, t))
+	heard_out.clear()
+	await talk_till(sid, func() -> bool: return pool.any(func(t: String) -> bool: return " ".join(lines()).contains(t)))
 	var after := " ".join(lines())
 	talk().close()
 	print("NOTE told afterwards: %s" % after)
-	var key := "broken" if String(opt["way"]) == "nothing" else String(c["end"]) + TownTrial.mine(v, c)
-	var pool: Array = ((TownTrial.doc()["end"] as Dictionary)[key] as Array).map(func(t: String) -> String: return trial().words(v, c, t))
 	trial().look(v)
 	var folk := trial()._folk.filter(func(f: Dictionary) -> bool: return int(f["case"]["id"]) == int(c["id"]))
 	var said := ""
 	var prompt := ""
-	var self_ := TownTrial.resident(town(sid), int(c["who"])) if String(c["end"]) != "sent" else {}
+	var self_ := TownTrial.resident(town(sid), int(c["who"])) if String(c["end"]) != "sent" and not at_home else {}
 	if not self_.is_empty():                             # after a load he has a house there, and is one body, not two
 		if await talk_with(sid, String(self_["id"])) != "":
 			said = " ".join(lines())

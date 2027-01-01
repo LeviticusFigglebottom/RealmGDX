@@ -92,8 +92,12 @@
   "cause": "{who} spoke for {town} when it stood before its granary for bread, and {ruler} has {him} called before the bench for it. {asker} asked you to say a word for {him}. The whole town will be there.",
   "cause_against": "{who} spoke for {town} when it stood before its granary for bread. {ruler} wants somebody who isn't from there to speak against {him}, and pays {wage} coppers for the day.",
   "late": "If nobody comes, it's judged without anybody: a fine, or {he} is sent away.",
-  "stakes": "{who} won't forget it, and nor will {town}. {ruler}'s people won't, either.",
-  "wit_ok": "{wit} is coming too."
+  "wit_ok": "{wit} is coming too.",
+  "gain": "{who} won't forget it, and nor will {town}.",
+  "loss": "{ruler}'s people won't, either.",
+  "gain_against": "{ruler}'s people will think the better of you, and there's the coin.",
+  "loss_against": "{who} will know who it was, and so will {town}.",
+  "due_what": "the bench"
  },
  "over": {
   "free": "{who} was let go.",

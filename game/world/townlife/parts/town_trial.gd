@@ -406,10 +406,20 @@ func _find_witness(lv: Node, c: Dictionary, b: Dictionary) -> void:
 	if can.is_empty():
 		return
 	can.sort()
-	var x: Array = can[posmod(int(c["id"]), can.size())]
+	var from := posmod(int(c["id"]), can.size())
+	var x: Array = can[from]
+	for k in can.size() if sid != _home(lv) else 0:      # from there on the first who is out of doors for half of the day: whom one never meets one cannot ask
+		if _hours_out(lv, sid, String(can[(from + k) % can.size()][0])) >= 4:
+			x = can[(from + k) % can.size()]
+			break
 	b["wit"] = x[0]
 	b["wit_name"] = x[1]
 	b["fear"] = FEARS[posmod(int(c["id"]) / 7, FEARS.size())]
+
+
+static func _hours_out(lv: Node, sid: int, key: String) -> int:
+	var sc := SettlementTalk.crowd_of(lv)
+	return range(9, 17).filter(func(h: int) -> bool: return not bool(sc.whereabouts(sid, key, h + 0.5).get("indoors", true))).size() if sc != null else 0
 
 
 # ------------------------------------------------------------------ the journal, the goal line, the compass
@@ -428,19 +438,29 @@ func _goal(lv: Node, c: Dictionary, b: Dictionary) -> String:
 	return words(lv, c, String(g["today" if now else "go"]))
 
 
+## Everything the card and the journal say of it, by the names MQ gave the card's record (PlayerQuestLog.set_task, claude/cloud-mq-tasks): once that is
+## here, `_follow` hands this over in one line.
+func task_of(lv: Node, c: Dictionary, b: Dictionary) -> Dictionary:
+	var j: Dictionary = doc()["journal"]
+	var a := "_against" if String(b["state"]) == "against" else ""
+	return {"aim": _goal(lv, c, b), "who": _ruler(lv, c) if a != "" else String(b.get("asker", "")), "why": words(lv, c, String(j["cause" + a])), "scale": 1, "due": int(c["bench"]),
+		"due_hour": int((doc()["hours"] as Dictionary)["from"]), "due_what": String(j["due_what"]), "if_late": words(lv, c, String(j["late"])), "gain": words(lv, c, String(j["gain" + a])),
+		"loss": words(lv, c, String(j["loss" + a])), "fresh": false}
+
+
 ## It stands in the journal: for whom and why, by when and what if nobody comes, what he may win and lose by it.
 func _into_journal(lv: Node, c: Dictionary, b: Dictionary) -> void:
 	var ql := _log(lv)
 	if ql == null:
 		return
 	var against := String(b["state"]) == "against"
-	var j: Dictionary = doc()["journal"]
 	var qid := QUEST + str(int(c["id"]))
-	var full := " ".join([j["cause_against" if against else "cause"], j["late"], j["stakes"]].map(func(t: String) -> String: return words(lv, c, t)))
+	var k := task_of(lv, c, b)
+	var full := " ".join(["why", "if_late", "gain", "loss"].map(func(n: String) -> String: return String(k[n])))
 	var title := words(lv, c, String(doc()["title_against" if against else "title"]))
 	if ql.accept_quest(TownLife._slot(lv), {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": PART, "settlement_id": int(c["sid"]), "settlement_name": TownRiot._town_name(lv, int(c["sid"])),
-			"giver_name": String(b.get("asker", "")) if not against else _ruler(lv, c), "player_linked": true, "surfaces": {"title": title, "objective": _goal(lv, c, b), "journal_full": full},
-			"clock": {"clock_kind": "standard", "days_remaining": maxi(0, int(c["bench"]) - TownLife.today(lv))}}, ValleyRumours._tick(lv)):
+			"giver_name": k["who"], "player_linked": true, "surfaces": {"title": title, "objective": k["aim"], "journal_full": full},
+			"clock": {"clock_kind": "standard", "days_remaining": maxi(0, int(k["due"]) - TownLife.today(lv))}}, ValleyRumours._tick(lv)):
 		ql.pin_quest(TownLife._slot(lv), qid)            # what he has just said yes to
 		return
 	var e := ql.accepted_entry(TownLife._slot(lv), qid)      # he spoke with the clerk as well
@@ -484,7 +504,7 @@ func _follow(lv: Node) -> void:
 		ql.complete_quest(slot, qid, ValleyRumours._tick(lv), words(lv, c, String(over["paid" if int(c["side"]) == PAID else String(c["end"])])))
 
 
-## The place his entry `qid` leads to now (QuestWhere): whoever saw it, by day; else the bench. {} for none.
+## The place his entry `qid` leads to now (QuestWhere): whoever saw it, or the house they are in; else the bench. {} for none.
 static func where(lv: Node, qid: String) -> Dictionary:
 	var me := part_of(lv)
 	var b := book(lv)
@@ -502,6 +522,9 @@ static func where(lv: Node, qid: String) -> Dictionary:
 		var a := sc.agent(String(b["wit"])) if sc != null and sid != _home(lv) else null
 		if a != null and a.town.live and a.phase != SettlementCrowd.PH_INDOORS:
 			return {"pos": a.pos, "person": true, "tall": 1.7}
+		var w := sc.whereabouts(sid, String(b["wit"])) if sc != null and sid != _home(lv) else {}
+		if w.has("pos"):                                 # within: the house they are in
+			return {"pos": Vector3((w["pos"] as Vector2).x, float((lv.get(&"world") as Object).call(&"ground_y_at", (w["pos"] as Vector2).x, (w["pos"] as Vector2).y)), (w["pos"] as Vector2).y)}
 	var ll := ValleyLawLife.of(lv)
 	var at: Variant = (ll.home_places(lv) if sid == _home(lv) else ll.towns_of(lv).places(sid)).get("court")
 	return {"pos": at} if at is Vector3 else {}
