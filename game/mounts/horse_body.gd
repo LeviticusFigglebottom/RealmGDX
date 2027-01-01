@@ -93,6 +93,7 @@ var terrain: HorseTerrain = null
 var visuals := true
 var mode := &"idle"                  # idle | ridden | called | stabled
 var heading := 0.0                   # yaw: forward = (sin, 0, cos)
+var led := Vector3.ZERO              # he wants to get off and there is no room beside her: the few steps she takes that way by herself
 var rein_in := false                 # cloud Y (QA AUDIT_8): the rider's key said "whoa": she slows to a halt; his next step undoes it
 var _rein_dir := Vector3.ZERO        # what he held when he said so (holding on is not a new wish)
 var speed := 0.0                     # m/s along the heading (negative backs her)
@@ -357,7 +358,12 @@ func tick(dt: float) -> void:
 					rein_in = false
 				_rein_dir = rider.move_dir
 				var stands := rider.anim != null and rider.anim.getting_on != null      # she stands while he gets on
-				_step(Vector3.ZERO if rein_in or stands else rider.move_dir, rider.sprint and not stands, rider.want_crouch, dt, true, rider.ahead)
+				if led != Vector3.ZERO and not stands:
+					var that_way := led
+					led = Vector3.ZERO        # said anew at every step: nothing of it is left when he is down, thrown or rides on
+					_step(that_way, false, true, dt, true)
+				else:
+					_step(Vector3.ZERO if rein_in or stands else rider.move_dir, rider.sprint and not stands, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
