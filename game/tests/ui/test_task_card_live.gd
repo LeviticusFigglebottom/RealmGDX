@@ -114,6 +114,8 @@ func _go() -> void:
 	h.ok(log.accept_quest(0, q, 10), "TK1 the journal takes the task")
 	h.ok(await _up() and _text("Title") == "Wilkin's Wagon" and _text("Paragraph") == LONG and _text("Aim") == AIM and _text("Kind") != "", "TK1 and it comes up, word for word (%s / %s)" % [_text("Kind"), _text("Title")])
 	h.ok(chimes == 1, "TK1 once, with one chime (%d)" % chimes)
+	var heard := String((v.hud_orchestrator.get_ui_audio_stats()["last_receipt"] as Dictionary).get("cue", ""))
+	h.ok(heard == "task_" + String(tc.call(&"current").get("kind", "")), "TK1 and the chime is that of its kind (%s)" % heard)
 	var now := v.session.notice_feed.get_toasts(0).size() + v.session.notice_feed.get_pending_toasts(0).size()
 	h.ok(now <= toasts, "TK1 no toast says it as well (%d, %d)" % [toasts, now])
 
