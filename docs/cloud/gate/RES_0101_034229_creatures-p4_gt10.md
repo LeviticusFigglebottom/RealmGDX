@@ -3,7 +3,7 @@
 - **6 suites green, 0 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 04:13 UTC: test_crowd_leaves, test_every_foe_hurts, test_wolves_wary, test_sk_people_harm, test_struck_people.** What is not named here is free.
-**Taken by GT10, 04:26 UTC: test_every_script_loads, test_hand_bars, test_walk_round_live, test_n_fights_e2e, test_n_fights_e2e, test_n_fights_e2e.** What is not named here is free.
+**Taken by GT10, 04:26 UTC: test_every_script_loads, test_hand_bars, test_n_fights_e2e part fall.** test_walk_round_live and the parts crag and careful are GT5's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
