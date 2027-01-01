@@ -344,6 +344,7 @@ func _ensure_ui() -> void:
 		for leaf: Array in LEAVES.get(String(sec["id"]), []):
 			var lb := Button.new()
 			lb.name = "Leaf_%s" % leaf[0]
+			lb.text = ScreenWords.w(String(leaf[3]))
 			lb.pressed.connect(open_leaf.bind(leaf[1], leaf[2]))
 			_words.add_child(lb)
 			_leaf_buttons[leaf[0]] = lb
@@ -1034,7 +1035,9 @@ func focus_active_page() -> Control:
 		return null
 	var scr: Control = _screens.get(_active_screen_id, null) as Control
 	PadNav.follow_focus_in(scr)          # B9: rows below the fold stay in the d-pad's reach
-	var target: Control = PadNav.first_focusable(scr) if scr != null else null
+	var target := scr.call(&"first_keys") as Control if scr != null and scr.has_method(&"first_keys") else null
+	if target == null and scr != null:
+		target = PadNav.first_focusable(scr)
 	if target == null:
 		target = get_tab_button(_active_screen_id)
 		if target != null and not target.is_visible_in_tree():

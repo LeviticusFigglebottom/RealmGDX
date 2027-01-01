@@ -906,9 +906,11 @@ func _build_you(into: VBoxContainer) -> void:
 	_doll.room_m = -0.62                     # his head near the frame's top, his feet near its foot
 	_doll.custom_minimum_size = Vector2(370, 420)
 	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_doll.focus_mode = Control.FOCUS_NONE
 	_doll.tooltip_text = ScreenWords.w("sheet.page.turn")
 	stage.add_child(_doll)
+	_doll.gui_input.connect(_turn_by_keys)
+	_doll.focus_entered.connect(func() -> void: stage.self_modulate = Color(1.5, 1.35, 1.1))
+	_doll.focus_exited.connect(func() -> void: stage.self_modulate = Color.WHITE)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 8)
@@ -929,6 +931,43 @@ func _build_you(into: VBoxContainer) -> void:
 	_waits_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_waits_btn.visible = false
 	side.add_child(_waits_btn)
+
+
+## With the keys on the figure, left and right turn him; up and down lead back to the page.
+func _turn_by_keys(event: InputEvent) -> void:
+	for way: Array in [[&"ui_left", -0.35], [&"ui_right", 0.35]]:
+		if event.is_action_pressed(way[0], true):
+			_doll.yaw = wrapf(_doll.yaw + float(way[1]), -PI, PI)
+			_doll.accept_event()
+
+
+## The lines that can be chosen are one column to the keys: down from one is the next, and left of any is the figure.
+func _string_keys() -> void:
+	var rows: Array[Control] = _you_keys()
+	for i in rows.size():
+		rows[i].focus_neighbor_left = rows[i].get_path_to(_doll)
+		if i > 0:
+			rows[i].focus_neighbor_top = rows[i].get_path_to(rows[i - 1])
+			rows[i - 1].focus_neighbor_bottom = rows[i - 1].get_path_to(rows[i])
+	_doll.focus_neighbor_bottom = _doll.get_path_to(rows[0]) if not rows.is_empty() else NodePath("")
+	if not rows.is_empty():
+		rows[-1].focus_neighbor_bottom = rows[-1].get_path_to(rows[-1])
+
+
+func _you_keys() -> Array[Control]:
+	var rows: Array[Control] = []
+	rows.assign(_you_box.find_children("*", "Button", true, false))
+	if _waits_btn.visible:
+		rows.append(_waits_btn)
+	return rows
+
+
+## Where the keys stand when the page opens: on the first line that can be chosen, not on the figure.
+func first_keys() -> Control:
+	if _active_tab != &"overview":
+		return null
+	var rows := _you_keys()
+	return rows[0] if not rows.is_empty() else null
 
 
 func _notification(what: int) -> void:
@@ -1037,6 +1076,7 @@ func _render_you() -> void:
 		for c: Dictionary in _waits_btn.pressed.get_connections():
 			_waits_btn.pressed.disconnect(c["callable"])
 		_waits_btn.pressed.connect(select_skill.bind(String(w["skill"])) if String(w["skill"]) != "" else select_tab.bind(&"skills"))
+	_string_keys()
 
 
 ## The five that matter most; the rest folded, and unfolded each kind under its own word.
