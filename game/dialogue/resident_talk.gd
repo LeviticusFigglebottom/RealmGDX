@@ -50,8 +50,12 @@ var lens: TalkLens = null
 const LENS_STEP_S := 0.1                         # one slow frame (a page being laid out) is no time in which somebody stood there
 const STOOD_IN_S := 0.7                          # one who only walks through is let pass
 var _stood_in := 0.0
+var _last_away := 0.0
 var shot: Dictionary = {}
 var shot_why := ""                               # why the lens took its place last: speaker, face, he, stood (somebody before it), turned
+var shot_told := ""                              # ...and what it had counted until then (tests)
+static var planted_slow := false                 # planted fault: a slow frame counts whole
+var _slowest := 0.0
 var _in_way := false
 var _away_from := 360.0                         # the least it has been since they began to come round
 var _shot_key := ""
@@ -449,6 +453,8 @@ func _tick_lens() -> void:
 	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M or _stood_in > STOOD_IN_S
 	if moved_far:
 		shot_why = "speaker" if speaker_changed else "turned" if _stood_in > STOOD_IN_S and not _in_way else "stood" if _stood_in > STOOD_IN_S else "face" if face.distance_to(_shot_face) > SHOT_RECOMPOSE_M else "he"
+		shot_told = "%s: %.2f s, slowest frame %.0f ms, turned %.0f at least %.0f degrees, somebody before it %s" % [shot_why, _stood_in, _slowest * 1000.0, _last_away, _away_from, _in_way]
+		_slowest = 0.0
 		if speaker_changed:
 			lens.cut()
 		_shot_speaker_key = talking_key
@@ -467,10 +473,12 @@ func _tick_lens() -> void:
 	var who := _speaker_rig(talking)
 	_in_way = TalkLens.in_the_way(shot.at, face, sp.others)
 	var away := _away_deg(who, face)
+	_last_away = away
+	_slowest = maxf(_slowest, get_process_delta_time())
 	if away < _away_from - 3.0 or away <= AWAY_DEG:          # they are still coming round to the lens: it waits for them
 		_away_from = away
 		_stood_in = _stood_in if _in_way else 0.0
-	_stood_in = _stood_in + minf(get_process_delta_time(), LENS_STEP_S) if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	_stood_in = _stood_in + (get_process_delta_time() if planted_slow else minf(get_process_delta_time(), LENS_STEP_S)) if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
 	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side

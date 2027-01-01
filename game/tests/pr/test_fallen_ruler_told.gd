@@ -91,12 +91,18 @@ func _ask(id: String) -> bool:
 	return true
 
 
+var in_scene := false
+var after_scene := []              # [who, the row he took, the question stands in the next talk]
 var asks := [0, 0]                 # how many had news for him, and with how many of them the question stood there
 
 
 func _there_is_a_question(who: String) -> bool:
 	var talk := ValleyTalk.of(v)
+	in_scene = false
 	var news: bool = (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking)
+	if String(talk.last_response.get("scene", "")) != "":        # a matter of their own stands first and has the page to itself: the news waits for the next talk
+		in_scene = true
+		return false
 	if not _on_page("topic:rumours") and _on_page("menu:questions"):
 		await _ask("menu:questions")
 	for _n in 4:
@@ -116,6 +122,20 @@ func _there_is_a_question(who: String) -> bool:
 	if news and not there:
 		print("has news and is not asked: %s | he may ask: %s | they may offer: %s" % [who, (talk.last_response.get("page", []) as Array).map(func(m: Dictionary) -> String: return String(m.id)), (_last.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.id))])
 	return there
+
+
+## He puts the matter off, or says no, and speaks to them again: the usual talk is theirs again, and the question stands in it.
+func _put_off(key: String, who: String) -> void:
+	for id: String in ["scene:row:later", "scene:row:refuse", "scene:row:no", "scene:row:later_then"]:
+		if _on_page(id) and await _ask(id):
+			await _close_talk()
+			if (await _greet(key)).is_empty():
+				return
+			var news: bool = (ValleyTalk.of(v)._service() as DialogueService).has_news(ValleyTalk.of(v)._player_person(), ValleyTalk.of(v).talking)
+			if news:
+				after_scene = [who, id, await _there_is_a_question(who)]
+			print("after the scene of %s (%s): news %s, the question %s" % [who, id, news, after_scene])
+			return
 
 
 func _on_page(id: String) -> bool:
@@ -171,7 +191,7 @@ func _go() -> void:
 	var teller := ""
 	var asked := ""
 	for a: ValleyResidents.Agent in talk._residents().agents.duplicate():
-		if met >= 24 or (told > 0 and asked != ""):
+		if met >= 24 or (told > 0 and asked != "" and asks[0] >= 2 and not after_scene.is_empty()):
 			break
 		if (a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK) or a.activity == "stall_front":
 			continue
@@ -185,7 +205,12 @@ func _go() -> void:
 			told += 1
 			teller = key
 			print("unasked, %s: %s" % [a.speaker, " / ".join(hello)])
-		elif asked == "" and await _there_is_a_question(a.speaker) and await _ask("topic:rumours"):
+		elif asked != "" and asks[0] >= 2 and not after_scene.is_empty():
+			pass
+		elif not await _there_is_a_question(a.speaker):
+			if in_scene and after_scene.is_empty():
+				await _put_off(key, a.speaker)
+		elif asked == "" and await _ask("topic:rumours"):
 			var news := _said()
 			if _names(news, who):
 				asked = key
@@ -196,7 +221,8 @@ func _go() -> void:
 				u.check((not again.is_empty() and not _names(again, who)) if more else not (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking), "FR04 not told twice", [more, again])
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])
-	u.check(asks[0] > 0 and asks[1] == asks[0], "FR04 while there is news the question stands there", asks)
+	u.check(asks[0] >= 2 and asks[1] == asks[0], "FR04 while there is news the question stands there, with two at least", asks)
+	u.check(after_scene.size() == 3 and after_scene[2], "FR04 whoever has a matter of their own can be asked as soon as he has put it off", after_scene)
 	u.check(asked != "", "FR03 asked for news, a person tells it by name", met)
 	# ---- the save
 	var before := TownFates.of(v.session)
