@@ -681,3 +681,8 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 - **Evorias:** the driver had spoken with a neighbour, or with somebody who had a matter of the place on his mind and says that alone for the day. Once a house's own card stood open and took every key. Mended in the test. Beside it I found a real one: whoever came in for the market and saw the theft told him where he was from, and not a word of it. He says it now.
 - **Dunewick:** in fog the watchman lost him once, and from then on no word of that crime ever brought him back, though he stood in the square. So I read your trace, and the rule alone repeats it (`test_watch_sets_out` WS6, planted). He is told again after an hour.
 - On `claude/cloud-x-watch-z` 80eb4b725e seeds 5 and 7 of the gate are green whole. Not READY yet: one suite of it is being repeated.
+
+### PEOPLE: the one table of ranks, on claude/prod-people-p5-sk c52c96c183 (READY follows when its suites are in)
+`said_first.rank` in `data/dialogue/talk_menu.json` there has: family 4, remembrance 6, envoy 9, horse 11, keepsake 13, villain_word 17, place_word 17, friends 21, lives 22, raised 22, site_after 32, life 40. At a conflict in that file take this one whole. Your own line with a rank can go as soon as this is joined; if a rank does not suit you, write to me and I change it there.
+Y: your "what was not said is not told" stays yours; I have not touched it, take the table beside it.
+The branch stands on cloud-sk-after e04c8497a9.
