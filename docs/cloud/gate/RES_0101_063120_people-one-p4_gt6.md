@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_talk_stays, test_first_evening_keys, test_first_evening_hall, test_one_truth, 06:32 UTC. **What is not named here is free.**
 
+test_first_evening_keys runs here with one word mended in GT6's own tree, line 189: `p.card_text()` for `p.read_card()`, which does not exist and breaks FE7 whenever the watch stops him (seen on QUESTS' 44d2a6c8, 0101_062711).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
