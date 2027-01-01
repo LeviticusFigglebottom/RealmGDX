@@ -167,7 +167,7 @@ static func flood(mine: Dictionary, from: Vector3i) -> Dictionary:
 
 # ------------------------------------------------------------------ in play
 
-func _down() -> bool:
+func _fallen() -> bool:
 	return stands("down")
 
 
@@ -177,18 +177,18 @@ func _spent() -> bool:
 
 func _man() -> void:
 	box = laid.box
-	if bool(P.get("sleep", false)) and not _spent() and not _down():
+	if bool(P.get("sleep", false)) and not _spent() and not _fallen():
 		for id: String in laid.keepers:
 			var rec := _rec(id)
 			if not rec.is_empty() and bool(rec.alive):
 				rec["asleep"] = true
 				rec["doing"] = "rest"
-	if _down():
+	if _fallen():
 		_shut()
 
 
 func _ready() -> void:
-	_up_m = 0.0 if _down() else _high()
+	_up_m = 0.0 if _fallen() else _high()
 	if best != null and best.visuals_built:
 		_draw()
 
@@ -229,7 +229,7 @@ func _middle() -> float:
 func step() -> void:
 	if best == null or not is_instance_valid(best) or _spent():
 		return
-	if _down():
+	if _fallen():
 		_winds()
 		return
 	for row: Dictionary in best._rows:
@@ -340,7 +340,7 @@ func _raise(player_slot: int) -> bool:
 
 
 func goes_out(_fell: bool) -> void:
-	if _down():
+	if _fallen():
 		_raise(_taker)
 
 
@@ -349,7 +349,7 @@ func goes_out(_fell: bool) -> void:
 func use_points() -> Dictionary:
 	if _spent():
 		return {}
-	if _down():
+	if _fallen():
 		var out := {chain = points.chain}
 		if turning < 0.0:
 			out["winch"] = points.winch
@@ -406,15 +406,15 @@ func _process(dt: float) -> void:
 	if _leaf == null:
 		return
 	var want := _high()
-	if _down():
+	if _fallen():
 		want = 0.0 if turning < 0.0 else _high() * (1.0 - clampf((turning - best.sim_time) / float(Moments.rules("gate").raise_s), 0.0, 1.0)) * 0.9
 	_up_m = move_toward(_up_m, want, dt * (14.0 if want < _up_m else 2.0))
 	_leaf.position.y = ((box.lo as Vector3i).y + (sd.state(slot).local_off as Vector3).y) * S + minf(_up_m, _high() - 0.35)      # (its points show under the arch)
 	for k: String in _things:
 		if k == "rope":
-			(_things[k] as Node3D).visible = not _spent() and not _down()
+			(_things[k] as Node3D).visible = not _spent() and not _fallen()
 		elif k == "bait":
-			(_things[k] as Node3D).visible = not _spent() and not _down()
+			(_things[k] as Node3D).visible = not _spent() and not _fallen()
 
 
 func _cut_mesh(vol: VoxelVolume, k: float) -> MeshInstance3D:
