@@ -1,7 +1,7 @@
-# Result 0101_130145_dungeons-truth_gt3 (part, 6 to come, 15:44 UTC, by GT3)
+# Result 0101_130145_dungeons-truth_gt3 (part, 5 to come, 15:50 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 4de843922; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_lord_sheets__fights_8, test_every_script_loads, test_lord_roofs, test_lord_rooms, test_site_composer, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_every_script_loads, test_lord_roofs, test_lord_rooms, test_site_composer, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 4de8439222**; test_mouth_walks stands on RES_0101_095459 (a3896c308b) and is not run again, as the request allows.
 
@@ -9,13 +9,14 @@
 **test_db_judge_live W5 RED:** all three of its lines are empty: in that den nothing is said at all. 322cd42e94 and 46bb3ddb15 already ask the row in another place; on those GT3 runs both suites next.
 test_site_deal and test_db_bosses_unit of this list run on the newer 3f15a77efc, and so does the table of places (RES_0101_132555_dungeons-moments4_gt3.md).
 
-4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_db_judge | **red** | 162 | 3.5 | 1 |
 | test_db_judge_live | **red** | 51 | 3.8 | 1 |
 | test_db_lord_sees__fights_8 | PASS | 401 | 4.2 | 1 |
+| test_db_lord_sheets__fights_8 | PASS | 343 | 4.3 | 1 |
 | test_howe_rumour | PASS | 50 | 3.5 | 2 |
 | test_site_made | PASS | 70 | 3.5 | 2 |
 | test_site_way_out | PASS | 223 | 3.8 | 2 |
