@@ -1,11 +1,16 @@
-# Result 0101_123603_weapons-full6-p8_gt8 (part, 3 to come, 12:46 UTC, by GT8)
+# Result 0101_123603_weapons-full6-p8_gt8 (part, 2 to come, 12:46 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0735@b456e151; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 157 | 0 | 0 |
 | test_hero_framing | PASS | 0 | 1 | 0 | 0 |
 | test_lock_choice | PASS | 0 | 48 | 0 | 0 |
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 49 | 0 | 0 |
+
+**test_every_script_loads** (rc=0, 157 s)
+```
+```
 
 **test_hero_framing** (rc=0, 1 s)
 ```
