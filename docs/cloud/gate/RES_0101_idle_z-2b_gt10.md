@@ -1,6 +1,6 @@
 # Result 0101_idle_z-2b_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **44 suites green, 3 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 1 name(s) not on the commit asked, not run.
 
@@ -68,6 +68,7 @@ test_stall_window: no such suite on this commit.
 | test_foe_ford | c8fdc7b2 | pass | 48 | 3.6 | 0 |
 | test_trade_window | c8fdc7b2 | pass | 68 | 3.7 | 0 |
 | test_stall_window | c8fdc7b2 | **NOT RUN** | 0 |  | 0 |
+| test_map_country | c8fdc7b2 | **FAIL** rc=1 | 468 | 5.7 | 0 |
 | test_mouse_business | c8fdc7b2 | **FAIL** rc=1 | 213 | 5.0 | 0 |
 | test_n_evening_e2e | c8fdc7b2 | pass | 532 | 6.0 | 0 |
 | test_killing_in_the_hall | c8fdc7b2 | pass | 1259 | 5.6 | 0 |
@@ -1163,6 +1164,14 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 **test_stall_window** @ c8fdc7b2 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_map_country** @ c8fdc7b2 (rc=1, 468 s)
+```
+CHECK FAIL CM16: no town is without its name [["Belorgard", (450.0, 370.0), 1.5]]
+CHECK FAIL CM16: on the smallest frame 16 moved; planted: names placed by what he knows alone go about 20 times 
+CHECK FAIL CM13: the town is told in words, with the quest that leads there Where you stand Belorgard. 20 paces north-west of The Smithy. Your quest A Bed for the Night 40 paces north-west of you. Find a bed for the night at the Sunken Flagon. You can see for 60 paces from here. You have seen little of the country yet. Mark this spot Belorgard A quiet town. Your quest leads here: A Bed for the Night. Temperate Meadow · Hearthfolk · 3,020 souls · you are here Word from the road The roads are quiet; no word from this place. Charted places
+TEST map_country FAIL (73 checks, 3 failed)
 ```
 
 **test_mouse_business** @ c8fdc7b2 (rc=1, 213 s)
