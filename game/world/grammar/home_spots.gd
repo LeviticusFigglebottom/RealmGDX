@@ -1,0 +1,132 @@
+extends "res://world/grammar/own_room.gd"
+## Cloud CT (docs/cloud/ct/RECIPE.md): where in a grown home there is room for what its people live by. The houses of a town are a few dozen
+## shared prefabs, so what makes one home unlike the next cannot be grown into it: the prefab only says where things may stand, and
+## HomeThings (townlife) sets them there, house by house (HouseRecipe).
+##   meta["spots"]: [[slot "work" | "odd" | "kin", x, y, z, way x, way z]], the middle of each spot's floor and the way its front looks.
+## A spot lies under the roof on level floor, its back to a wall, off the way in, off every place something else is used from; and whoever could
+## walk anywhere in the room before still can. Runs on the craft worker on this house's own volume, writes nothing into it. No dice.
+
+## Along the wall, out from it: voxels (1/16 m). The models of a slot are no larger (test_house_recipe HR4).
+const SLOTS := {"work": Vector2i(20, 10), "odd": Vector2i(12, 8), "kin": Vector2i(12, 8)}
+const ORDER: Array[String] = ["work", "odd", "kin"]
+const BODY := 6                    # a body's half width and a hair
+const FRONT := 10                  # so far out from a spot somebody can stand
+const LOST := 24                   # places a spot may cost beside those it stands on itself: a corner behind it
+const MOST := 14                   # spots tried for a slot
+
+
+static func mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
+	var o: RefCounted = new()
+	o.call(&"_mark", v, meta, pal)
+
+
+func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
+	vol = v
+	sz = v.get_size()
+	if not _read(meta, RoomAudit.solid_of(pal)):
+		return
+	stand = _reach()
+	if stand.count(1) < SMALL:
+		return                                 # a gate with a yard behind it
+	var taken: Array[Rect2i] = []
+	for u: Array in meta.get("uses", []):       # where somebody stands to the fire, the bed, the stairs
+		for t: Array in u[1]:
+			taken.append(Rect2i(int(t[0]) - BODY, int(t[1]) - BODY, 2 * BODY + 1, 2 * BODY + 1))
+	for l: Array in meta.get("looks", []):
+		if String(l[1]) == "g":
+			taken.append(Rect2i(int(l[2]) - BODY, int(l[4]) - BODY, 2 * BODY + 1, 2 * BODY + 1))
+	var out: Array = []
+	for slot: String in ORDER:
+		var row := _spot(SLOTS[slot], taken)
+		if row.is_empty():
+			continue
+		var r: Rect2i = row[0]
+		var way: Vector2i = row[1]
+		taken.append(r.grow(2))
+		var mid := r.get_center()
+		taken.append(Rect2i(mid + way * (r.size.x + r.size.y) / 4 - Vector2i(BODY, BODY), Vector2i(2 * BODY + 1, 2 * BODY + 1)))      # and nothing before its front
+		out.append([slot, mid.x, level[mid.x + sz.x * mid.y], mid.y, way.x, way.y])
+	if not out.is_empty():
+		meta["spots"] = out
+
+
+## [its floor, the way it looks], [] where the house has no room for it. What is left of the reached floor is in `stand` afterwards.
+func _spot(size: Vector2i, taken: Array[Rect2i]) -> Array:
+	var no_floor := _sums(roofed, sz.x, sz.z, 0)
+	var no_air := _sums(air, sz.x, sz.z, 0)
+	var used := _sums(stand, sz.x, sz.z, 1)
+	var found: Array = []
+	for back: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var w := size.x if back.x == 0 else size.y
+		var d := size.y if back.x == 0 else size.x
+		for z in range(2, sz.z - d - 2, 2):
+			for x in range(2, sz.x - w - 2, 2):
+				var r := Rect2i(x, z, w, d)
+				if _count(no_floor, r) > 0:
+					continue
+				var behind := Rect2i(r.position + (Vector2i(back.x * 2 if back.x < 0 else w, 0) if back.x != 0 else Vector2i(0, back.y * 2 if back.y < 0 else d)), Vector2i(2, d) if back.x != 0 else Vector2i(w, 2))
+				if _count(no_air, behind) * 10 < behind.get_area() * 7:
+					continue
+				var before := Rect2i(r.position + (Vector2i(w if back.x < 0 else -FRONT, 0) if back.x != 0 else Vector2i(0, d if back.y < 0 else -FRONT)), Vector2i(FRONT, d) if back.x != 0 else Vector2i(w, FRONT))
+				if _count(used, before) < 12 or taken.any(func(t: Rect2i) -> bool: return t.intersects(r)):
+					continue
+				var way_in := false
+				for c: Vector2i in [r.position, Vector2i(r.end.x - 1, z), Vector2i(x, r.end.y - 1), r.end - Vector2i.ONE, r.get_center()]:
+					var dp := _deep(c)
+					way_in = way_in or dp.x < WAY_IN.x and dp.y < WAY_IN.y or dp.y < 6
+				if way_in:
+					continue
+				found.append([_count(used, r.grow(BODY - 1)), x + z * sz.x, r, -back])
+	found.sort()
+	for k in mini(found.size(), MOST):
+		var at := k if k < MOST / 2 else maxi(k, k * found.size() / MOST)
+		var r2: Rect2i = found[at][2]
+		if _level_at(r2) < 0:
+			continue
+		var left := _without(r2.grow(BODY - 1))
+		if left.is_empty():
+			continue
+		stand = left
+		return [r2, found[at][3]]
+	return []
+
+
+## The height its whole floor lies at, -1 where it does not lie level.
+func _level_at(r: Rect2i) -> int:
+	var y := level[r.position.x + sz.x * r.position.y]
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if level[x + sz.x * z] != y:
+				return -1
+	return y
+
+
+## What of `stand` is still walked to when nobody can stand on `r`; empty when more is lost than that and a corner.
+func _without(r: Rect2i) -> PackedByteArray:
+	var can := stand.duplicate()
+	var gone := 0
+	for z in range(maxi(r.position.y, 0), mini(r.end.y, sz.z)):
+		for x in range(maxi(r.position.x, 0), mini(r.end.x, sz.x)):
+			gone += can[x + sz.x * z]
+			can[x + sz.x * z] = 0
+	var start := -1
+	for k in range(4, 30):
+		var p := door - out_d * k
+		if _in(p) and can[p.x + sz.x * p.y] == 1:
+			start = p.x + sz.x * p.y
+			break
+	if start < 0:
+		return PackedByteArray()
+	var left := PackedByteArray()
+	left.resize(can.size())
+	left[start] = 1
+	var q := PackedInt32Array([start])
+	var h := 0
+	while h < q.size():
+		var i := q[h]
+		h += 1
+		for n: int in [i + 1, i - 1, i + sz.x, i - sz.x]:      # (no reached place lies on the volume's rim: a body is wider)
+			if n >= 0 and n < can.size() and can[n] == 1 and left[n] == 0 and absi(level[n] - level[i]) <= STEP:
+				left[n] = 1
+				q.append(n)
+	return left if stand.count(1) - gone - q.size() <= LOST else PackedByteArray()

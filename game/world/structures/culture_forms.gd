@@ -17,6 +17,7 @@ extends RefCounted
 ## palette, cached): front to +Z, a doorway at least 16 x 30 voxels, a floor to walk on, a fire, a bed. Pure: type, seed
 ## and wealth; shades by position.
 
+const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const Y0 := 10                        # voxels of footing under the ground line
 ## Width, height over the ground, depth in voxels (1/16 m).
 const LOT_SIZES := {
@@ -113,11 +114,11 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		f = (load(COMMONS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(STREETS) as GDScript).new() as CultureForms
-	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx)
+	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx, told)
 
 
 ## The form `f` draws under the name `t` (its method `_<t>`), in a volume of `lot`.
-static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary) -> Dictionary:
+static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary, told: RoomPieces = null) -> Dictionary:
 	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.rooms = int(ctx.get("rooms", 0))
@@ -179,6 +180,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
+	if int(ctx.get("spots", 0)) > 0 and not f.sold:
+		HomeSpots.mark(f.vol, meta, f.pal)
 	if int(ctx.get("grain", 0)) > 0:
 		WallGrain.work(f.vol, f.pal)
 	return {"vol": f.vol, "meta": meta}

@@ -328,6 +328,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(skeep["stall_from"]) - 1, "centre", String(stall_seller[String(r["id"])])])
 			plan.append([int(skeep["stall_to"]), "work", String(r["work"])] if has_shop else [int(skeep["stall_to"]), "home", String(r["home"])])
 			_evening(plan, r, inn_id, pc_pick if pc_pick != market_piece else "", sch, seed, ent, rkey)
+		elif r.has("trade") and HouseRecipe.day_out(plan, r, works, pc_pick if pc_pick != market_piece else "", seed, ent, ri):
+			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif not tday.is_empty() and String(r["work"]) == "":
 			for turn in 2:
 				var span: Array = tday["morning" if turn == 0 else "afternoon"]
