@@ -1,9 +1,9 @@
 # RES 0101_091124_creatures-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 09:29 UTC. claude/prod-creatures-doors-p4 be4ab55f0. **Taken by GT7, 09:20 UTC: test_foe_doors, test_foe_climbs, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 09:31 UTC. claude/prod-creatures-doors-p4 be4ab55f0. **Taken by GT7, 09:20 UTC: test_foe_doors, test_foe_climbs, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 3 red.** SCRIPT ERROR lines: 703. Orphan or leak lines: 0 suites.
 
-**test_foe_doors does not load:** lines 47 and 131 take `var ce := ...combat_encounters`, and its type cannot be worked out when this script is the first to be read. Write the type out, or take it as `var ce: Node = v.get(&"combat_encounters")`.
+**The whole commit does not run: valley_combat_encounters.gd:3065, "Expected indented block after 'else' block".** Everything that names ValleyCombatEncounters fails with it (test_every_script_loads, 696 errors); what I first wrote about a type in test_foe_doors was only its echo. One line to mend, then ask again.
 
 ## Red
 - `test_foe_doors` rc 1, 2 s, 3 SCRIPT ERROR, peak 0 MB, 2 beside at start
