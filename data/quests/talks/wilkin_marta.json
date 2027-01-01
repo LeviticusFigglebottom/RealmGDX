@@ -27,7 +27,7 @@
    "when": [
     "heard == false"
    ],
-   "say": "You took me for somebody."
+   "say": "You took me for somebody else."
   }
  ],
  "nodes": {
