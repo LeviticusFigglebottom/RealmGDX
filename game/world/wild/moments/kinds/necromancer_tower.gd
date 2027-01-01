@@ -161,14 +161,14 @@ func _lay() -> void:
 	var names: Array = tale_row().get("looks", doc["looks"])
 	for i in stones.size():
 		var what := String(names[i])
-		var high: float = {"table": 0.8, "desk": 1.05, "box": 1.3, "barrel": 0.9, "crates": 1.1, "books": 0.7, "flower": 0.3, "trough": 0.55}.get(what, 0.8)
+		var high: float = {"table": 0.8, "desk": 1.05, "box": 1.3, "barrel": 0.9, "crates": 1.1, "books": 0.7, "flower": 0.3, "trough": 0.55}.get(what, 0.8)      # theme-lint: ok (the name of a thing in this moment)
 		var stops := [[Vector3(0.0, high * 0.5, 0.0), Vector3(0.7, high, 0.7) if what != "box" else Vector3(0.3, high, 0.3), Basis.IDENTITY]]
 		carved("stand%d" % i, board.at(stones[i]) + Vector3(0.0, 0.05, 0.0), board.yaw + (PI if what in ["desk"] else 0.0), Vector2(0.6, 0.6), 1.7, func(c: PoiCanvas) -> void:
 			Kit.role(c, "red", "redpaint")
 			PoiFine.put(c, what, Vector3.ZERO, Basis.IDENTITY, {"what": what, "stops": stops, "draw": _draw_stand}), what != "flower", hash(what))
 	var thing := String(rule_word("holds"))
 	carved("thing", Vector3.ZERO, 0.0, Vector2(0.4, 0.4), 0.6, func(c: PoiCanvas) -> void:
-		PoiFine.put(c, thing, Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": {"lamp": _draw_lamp, "letter": _draw_letter, "tray": _draw_tray}[thing]}), false, hash(thing))
+		PoiFine.put(c, thing, Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": {"lamp": _draw_lamp, "letter": _draw_letter, "tray": _draw_tray}[thing]}), false, hash(thing))      # theme-lint: ok (the name of a thing in this moment)
 	var free: bool = ended() != 0 and String(end_row()["id"]) == "free"
 	var wall := _spot_at(-float(HALF) - 1.15, 0.6)
 	carved("wall", wall, board.yaw + PI * 0.5, Vector2(1.5, 0.5), 0.9, func(c: PoiCanvas) -> void:
@@ -239,7 +239,7 @@ func _top(f: Vector2i) -> float:
 	var i := stones.find(f)
 	if i < 0:
 		return 0.0
-	return {"table": 0.76, "desk": 0.92, "box": 0.98, "barrel": 0.86, "crates": 0.92, "books": 0.52, "trough": 0.42}.get(String((tale_row().get("looks", doc["looks"]) as Array)[i]), 0.1)
+	return {"table": 0.76, "desk": 0.92, "box": 0.98, "barrel": 0.86, "crates": 0.92, "books": 0.52, "trough": 0.42}.get(String((tale_row().get("looks", doc["looks"]) as Array)[i]), 0.1)      # theme-lint: ok (the name of a thing in this moment)
 
 
 ## Old paving, six bricks to a field, laid as somebody was told to.
@@ -251,9 +251,9 @@ static func _draw_pave(f: PoiFine, more: Dictionary) -> void:
 
 
 static func _draw_lamp(f: PoiFine, _more: Dictionary) -> void:
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.11, 0.0), Vector2(0.115, 0.03), Vector2(0.05, 0.05), Vector2(0.06, 0.1), Vector2(0.075, 0.12), Vector2(0.03, 0.14)]), 14, "gold", 1.0)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.11, 0.0), Vector2(0.115, 0.03), Vector2(0.05, 0.05), Vector2(0.06, 0.1), Vector2(0.075, 0.12), Vector2(0.03, 0.14)]), 14, "gold", 1.0)      # theme-lint: ok (a palette role of PoiStyle)
 	f.lathe(PackedVector2Array([Vector2(0.05, 0.14), Vector2(0.075, 0.2), Vector2(0.06, 0.28), Vector2(0.04, 0.34), Vector2(0.0, 0.35)]), 12, "lamp", 1.2)
-	f.pole(Vector3(0.1, 0.09, 0.0), Vector3(0.13, 0.03, 0.0), 0.012, 0.012, "gold", 0.9, 5)
+	f.pole(Vector3(0.1, 0.09, 0.0), Vector3(0.13, 0.03, 0.0), 0.012, 0.012, "gold", 0.9, 5)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 static func _draw_letter(f: PoiFine, _more: Dictionary) -> void:
@@ -291,7 +291,7 @@ static func _draw_stand(f: PoiFine, more: Dictionary) -> void:
 			f.lathe(PackedVector2Array([Vector2(0.0, 0.775), Vector2(0.08, 0.775), Vector2(0.13, 0.795), Vector2(0.125, 0.8), Vector2(0.07, 0.782), Vector2(0.0, 0.782)]), 18, "bone", 1.25, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.22)))
 			for s: float in [-1.0, 1.0]:
 				f.box(Vector3(0.18 * s, 0.776, 0.22), Vector3(0.016, 0.006, 0.17), "iron", 1.4)      # theme-lint: ok (a palette role)
-			f.lathe(PackedVector2Array([Vector2(0.0, 0.772), Vector2(0.035, 0.772), Vector2(0.008, 0.785), Vector2(0.008, 0.85), Vector2(0.045, 0.89), Vector2(0.04, 0.95)]), 12, "gold", 1.0, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.3, 0.0, 0.0)))
+			f.lathe(PackedVector2Array([Vector2(0.0, 0.772), Vector2(0.035, 0.772), Vector2(0.008, 0.785), Vector2(0.008, 0.85), Vector2(0.045, 0.89), Vector2(0.04, 0.95)]), 12, "gold", 1.0, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.3, 0.0, 0.0)))      # theme-lint: ok (a palette role of PoiStyle)
 		"desk":                                            # one writes at it standing
 			for x: float in [-1.0, 1.0]:
 				f.box(Vector3(0.34 * x, 0.42, 0.0), Vector3(0.06, 0.84, 0.5), "timber", 0.9, Basis.IDENTITY, 0.9)
@@ -317,7 +317,7 @@ static func _draw_stand(f: PoiFine, more: Dictionary) -> void:
 				for y: float in [0.06, 0.44]:
 					f.box(Basis(Vector3.UP, 0.12) * Vector3(0.0, y, 0.34 * s), Vector3(0.77, 0.07, 0.03), "timber", 0.8, Basis(Vector3.UP, 0.12))
 				f.box(Vector3(0.05, 0.71, 0.02) + Basis(Vector3.UP, -0.3) * Vector3(0.0, 0.0, 0.26 * s), Vector3(0.6, 0.06, 0.02), "timber", 0.8, Basis(Vector3.UP, -0.3) * Basis(Vector3.BACK, 0.65))
-		"books":                                           # he was going to come back for them
+		"books":                                           # he was going to come back for them      # theme-lint: ok (the name of a thing in this moment)
 			var y := 0.0
 			for q in 7:
 				var thick := f.rr(0.05, 0.1)

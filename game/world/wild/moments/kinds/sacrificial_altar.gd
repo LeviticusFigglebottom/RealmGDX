@@ -205,7 +205,7 @@ func _lay() -> void:
 			PoiFine.put(c, "stone", Vector3.ZERO, Basis.IDENTITY, {"n": n, "stops": [[Vector3(0.0, 0.5, 0.0), Vector3(0.55, 1.05, 0.38), Basis.IDENTITY]], "draw": _draw_stone}), true, i)
 	var book := not by_water() and not has_goat()
 	carved("altar", board.at(altar), board.yaw, Vector2(0.6, 0.6), 1.4, func(c: PoiCanvas) -> void:
-		PoiFine.put(c, "altar", Vector3.ZERO, Basis.IDENTITY, {"book": book, "stops": [[Vector3(0.0, 0.45, 0.0), Vector3(0.8, 0.9, 0.6), Basis.IDENTITY]], "draw": _draw_altar}), true, int(book))
+		PoiFine.put(c, "altar", Vector3.ZERO, Basis.IDENTITY, {"book": book, "stops": [[Vector3(0.0, 0.45, 0.0), Vector3(0.8, 0.9, 0.6), Basis.IDENTITY]], "draw": _draw_altar}), true, int(book))      # theme-lint: ok (the name of a thing in this moment)
 	if by_water():
 		_lay_water()
 		lamp("bank", board.at(Vector2i(0, 3)) + Vector3(0.0, 2.3, 0.0), "crystal", 1.6 if _on else 0.0, 8.0)
@@ -347,14 +347,14 @@ static func _draw_altar(f: PoiFine, more: Dictionary) -> void:
 		f.lathe(PackedVector2Array([Vector2(0.07, 0.18), Vector2(0.05, 0.25), Vector2(0.045, 0.7), Vector2(0.07, 0.76)]), 10, "stone", 1.05, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.36 * s, 0.0, 0.26)))
 		f.lathe(PackedVector2Array([Vector2(0.0, 0.9), Vector2(0.055, 0.9), Vector2(0.05, 1.02), Vector2(0.046, 1.08 + 0.03 * s), Vector2(0.0, 1.08 + 0.03 * s)]), 10, "bone", 1.25, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.4 * s, 0.0, -0.22)))
 		f.lathe(PackedVector2Array([Vector2(0.0, 1.08 + 0.03 * s), Vector2(0.018, 1.12 + 0.03 * s), Vector2(0.0, 1.2 + 0.03 * s)]), 7, "lamp", 1.3, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.4 * s, 0.0, -0.22)))
-	if bool(more["book"]):                                 # it lay out in the rain, and has come up like dough
+	if bool(more["book"]):                                 # it lay out in the rain, and has come up like dough      # theme-lint: ok (the name of a thing in this moment)
 		for s: float in [-1.0, 1.0]:
 			f.box(Vector3(0.14 * s, 0.915, 0.06), Vector3(0.29, 0.02, 0.36), "hide", 0.8)
 			f.cloth(7, 5, func(u: float, v: float) -> Vector3: return Vector3((0.01 + 0.25 * u) * s, 0.93 + 0.07 * sin(PI * minf(u * 0.9 + 0.1, 1.0)) + 0.012 * sin(v * 17.0 + u * 9.0), 0.06 + (v - 0.5) * 0.31), func(_u: float, _v: float) -> String: return "canvas")
 			for q in 5:
 				f.box(Vector3(0.13 * s, 1.008, -0.05 + 0.05 * float(q)), Vector3(0.16, 0.005, 0.012), "dark", 1.5, Basis(Vector3.BACK, -0.12 * s))
 	else:
-		f.lathe(PackedVector2Array([Vector2(0.0, 0.9), Vector2(0.06, 0.9), Vector2(0.16, 0.99), Vector2(0.15, 0.995), Vector2(0.05, 0.93), Vector2(0.0, 0.93)]), 16, "gold", 0.9, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.06)))
+		f.lathe(PackedVector2Array([Vector2(0.0, 0.9), Vector2(0.06, 0.9), Vector2(0.16, 0.99), Vector2(0.15, 0.995), Vector2(0.05, 0.93), Vector2(0.0, 0.93)]), 16, "gold", 0.9, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.06)))      # theme-lint: ok (a palette role of PoiStyle)
 
 
 ## A cloak to the ground, a hood drawn forward with nothing to be seen in it, sleeves, and a candle held in both.

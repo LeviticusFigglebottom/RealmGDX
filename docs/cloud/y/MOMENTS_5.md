@@ -95,3 +95,25 @@ Simpler for the first tale: three hoods, three hollows; second five; third seven
 
 ## How each is proved
 As the 73: `test_place_moments_stage.gd -- kinds=<kind>` (all tales, all ends, a load), by keys from New Journey with `test_place_moments.gd` (`Y_MOMENTS=<kind>`, `Y_TALE`, `Y_END=2`), data by `test_place_moments_data.gd`, pictures by `tools/moment_shots.gd`. Every riddle that can be worked out is worked out by search in its walkthrough, for all three tales, and the walkthrough plants a set-up that cannot be solved and sees that the search says so.
+
+# As built (1 January, `claude/cloud-y-last15`)
+
+**Engine.** `PlaceMoments.set_mouths` lets a moment live at `design.entrances`; `_greet` tells what people say, and afterwards what became of it, for a mouth has no card. `MomentRoom.beside` finds the room: on his level, where he can walk, off the road and the way in (`test_mouth_room`: 36 mouths, three countries). `MomentBoard`: fields one walks on, and `search`. `PlaceMoment.carved` draws with `PoiFine`, `ghost` a person one sees through. What a kind draws with a form of its own stands in `first_looks.gd` ("moments").
+
+| kind | what differs from the design above |
+|---|---|
+| abandoned mine | nine seconds for an order; in the third tale the order of four strokes stands under dirt on the board; the rope is never cut |
+| barrow | the game is set up anew at the blue stone; after three losses the next stone shines; both ends are chosen after he has won |
+| blight heart | 44 m of salt; the ring also closes where the line crosses itself; after two lost sacks hazel sticks show a way |
+| buried city | open from 18:30 to 5:30; who runs over the roofs shuts them for five seconds; after the second wrong try the right hatch turns its light up |
+| cave mouth | 13 % and 0.4 m, held for 1.5 s, and the shadow slips in when it is near; in the third tale the fourth outline is the painter's |
+| crypt | one, two, five or all at a time; the sisters' house has eleven parts with a worth each; the second end is another in each tale |
+| geode grotto | the stones stand on a lattice, so that a beam hits or misses; one way to each goal, five to nine turns |
+| ice cave | no gap in the rim: the bridegroom goes through a snowdrift and leaves a hole with a tall hat; whoever lands on the line stops her |
+| lava tube | five ends, not six; a fresh rill after ten seconds; each fork says where its other arm leads |
+| necromancer's tower | seven or eight orders; from the third failure on "What would you do?"; "Do as you like" is asked at the end |
+| ossuary | the brother says whether the odd one is heavier or lighter; the thumb is found out because an empty scale dips too |
+| overgrown ziggurat | seven clear colours instead of seven browns; the second tale is a wheel of days |
+| sacrificial altar | three hoods, then four and a goat, then seven; `home` is walked in the first two tales |
+| sinkhole | the things stand two by two from back to front; he may put one back |
+| sunken temple | the basin stands on the ground with a rim, for nothing may be dug; the lights in the niches are its own, no beacon |
