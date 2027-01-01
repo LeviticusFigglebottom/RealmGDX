@@ -1,7 +1,5 @@
-# Result 0101_084528_dungeons-mound2_gt3 (part, 2 to come, 09:48 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (FINAL, 09:51 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_db_lord_sees, test_rumours_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
 
@@ -46,13 +44,14 @@ SUMMARY: 1 PASS, 1 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-9 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: test_second_mouth_walked
+10 pass, 7 not; SCRIPT ERROR lines 1; leaks at exit: test_rumours_journey, test_second_mouth_walked
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_barrow_end | PASS | 171 | 5.1 | 2 |
 | test_barrow_mouth | PASS | 259 | 4.8 | 2 |
 | test_boss_signs | **red** | 38 | 3.5 | 1 |
+| test_db_lord_sees | PASS | 238 | 4.2 | 1 |
 | test_db_lord_sheets | **red** | 242 | 4.3 | 1 |
 | test_db_lord_told | PASS | 209 | 4.3 | 1 |
 | test_db_lord_why | **red** | 123 | 4.1 | 1 |
@@ -61,6 +60,7 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
 | test_howe_rumour | PASS | 34 | 3.5 | 1 |
 | test_mouth_walks | **red** | 618 | 3.7 | 1 |
 | test_old_barrow | PASS | 124 | 4.1 | 1 |
+| test_rumours_journey | **red** | 169 | 5.0 | 1 |
 | test_second_mouth_walked | PASS | 321 | 5.9 | 1 |
 | test_site_found_way | PASS | 234 | 4.0 | 2 |
 | test_site_second_mouth | PASS | 259 | 3.9 | 1 |
@@ -97,6 +97,15 @@ test_mouth_walks:
 ```
   [FAIL] MW1 233 mouths of 6 countries, a step over 0.5 m on the way in: 23 ["seed 1 mine_adit/hold/1/highland/clanfolk/v6 (268, -1564): 0.69 m, 9.2 m before it", "seed 1 mine_adit/delve/3/arcane/hearthfolk/v6 (-2662, 2326): 0.56 m, 9.7 m before it", "seed 1 manor_steps/hold/2/temperate/imperial/v6 (-1608, 1656): 0.57 m, 6.3 m before it", "seed 2 warren_hole/delve/3/highland//v6 (294, -3652): 0.85
 SUMMARY: 1 PASS, 1 FAIL
+```
+
+test_rumours_journey:
+```
+FAIL RJ4 Marta tells a rumour: her line, a journal line, a toast, a mark in her words  [ | mark:  | subject  | [false, 0, false, 0, 0, 0, ""]]
+FAIL RJ5 Marta tells at most 3 a day, then retells  [told 0 last ]
+FAIL RJ6 walking there resolves the rumour and rewords its mark  [ -> : ]
+FAIL RJ8 a trader sells the valley's map: paid once, every road and its band revealed  [marta_quillfeather ["scene:row:who", "scene:row:bed", "farewell"] coin 130 -> 130 -> 130 cells 161 -> 161]
+FAIL RJ10 quick load brings back the map and the rumour book as saved  [map 5aa85f6d/5aa85f6d book 0b82df4c/0b82df4c]
 ```
 
 test_site_ways_out:
