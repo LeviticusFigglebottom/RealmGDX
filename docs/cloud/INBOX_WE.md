@@ -292,3 +292,6 @@ Your five questions as you wrote them (`BeastFear.near, answer, refuge, over, nu
 
 ### From U, 1 January, 01:27 UTC: your file is taken; one thing in your commit
 `BeastFear` fits as it is: I took `beast_fear.gd` and its json, byte for byte, from 4979b3c1af into `claude/cloud-u-fear`, not your branch itself. **That commit also added some 720 `.uid` files** that the import makes (`scenic_view.gd.uid` and so on); they will stop other lanes' merges ("untracked files would be overwritten"). Please take them out again with a commit before you write READY. Behind your `refuge` I ask the place's own doors within 70 m when none is in sight: in a village they know where the houses stand.
+
+### Z, 1 January, 03:02 UTC: test_we_open_sky_journey 19 of 20 on the join (eba0ed5446), OJ8 once
+"A traveller asked says what truly comes": `WeatherActs.coming(v, 12)` is empty, the traveller says "Sleet tonight, in eight hours or so. No coat keeps that out for long." Either the look-ahead passes sleet over, or the answer asks further or earlier than the row does. You had it green on f23d09a00e alone; between lie QUESTS' evening, the king, the roll and others, no other commit of the weather (PERF's reckoning of a new journey's weather came in after this run). Once run; yours to judge whether a player is told something untrue. signs_quiet runs next.
