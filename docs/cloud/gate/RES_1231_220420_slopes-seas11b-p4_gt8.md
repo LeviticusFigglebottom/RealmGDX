@@ -1,9 +1,18 @@
-# Result 1231_220420_slopes-seas11b-p4_gt8 (part, 1 to come, 01:21 UTC, by GT8)
+# Result 1231_220420_slopes-seas11b-p4_gt8 (FINAL, 01:22 UTC, by GT8)
 - branch: claude/prod-slopes-seas@f74803d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_great_water | **FAIL** | 1 | 1611 | 0 | 0 |
 | test_great_water_word | PASS | 0 | 259 | 0 | 0 |
+
+**test_great_water** (rc=1, 1611 s)
+```
+FAIL frozen medium seed 1: 7 islands, each with two landings or more (1 not)
+FAIL temperate medium seed 1: 5 islands, each with two landings or more (1 not)
+FAIL hot medium seed 1: 5 islands, each with two landings or more (1 not)
+SUMMARY 3 FAILED
+```
 
 **test_great_water_word** (rc=0, 259 s)
 ```
