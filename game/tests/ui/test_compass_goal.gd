@@ -403,7 +403,11 @@ func _go() -> void:
 	u.check(v.hud.is_goal_visible() and not ov.has_quest_beat(0), "CG12: the goal line, and no card", [v.hud.goal_text(), ov.get_current_beat(0), "on card", v.hud.get(&"_goal_on_card"), "alone", v.hud.get(&"_alone_s"), "hushed", v.hud.get(&"_external_suppressed"), v.hud.is_any_overlay_open(), "talk", v.hud.get(&"_dialogue_open"), "below", v.get(&"_in_dungeon"), v.hud_orchestrator.task_card.current() if v.hud_orchestrator.task_card != null else null])
 	ql.pin_quest(0, "t_grain")
 	await _a_while()
-	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: another quest followed: the line tells that one")
+	var pop: Control = v.hud_orchestrator.task_card
+	u.check(v.hud.goal_text() == "Words of t_grain" and (v.hud.is_goal_visible() != (String((pop.call(&"current") as Dictionary).get("aim", "")) == "Words of t_grain")), "CG12: another quest followed: its aim stands once, on the pop-up that tells it or as the line", [v.hud.goal_text(), v.hud.is_goal_visible(), pop.call(&"current")])
+	pop.call(&"forget")
+	await _a_while()
+	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: and the line has it when the pop-up is gone", v.hud.goal_text())
 
 	# CG13 and CG15 need a real window: a headless one takes no size, and what they judge is a size
 	if DisplayServer.get_name() == "headless":

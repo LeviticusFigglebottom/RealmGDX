@@ -13,6 +13,57 @@ class Hands extends "res://tests/gauges/fun_eyes.gd":
 		super()
 		if in_valley() and not v._in_dungeon and (trail.is_empty() or trail[-1].distance_to(v.player_actor.global_position) > 3.0):
 			trail.append(v.player_actor.global_position)
+		if in_valley():
+			_tell()
+
+	# ---- the story as he is told it: every new word on the screen with the hour and who says it, and its picture
+	var pics := ""                          # a folder, with a window only
+	var told: Dictionary = {}               # kind of word -> what stood there last
+	var _every := 0.0
+	var _due := -1.0
+	var _why := ""
+	var _n_pic := 0
+
+	func _tell() -> void:
+		var t := ValleyTalk.of(v)
+		_word("TALK", String(t.last_response.get("speaker", t.talking_key)) if t.is_open() else "", _plain(String(t.panel.get(&"_text").text)) if t.is_open() else "")
+		var said := v.hud._status_toast_lbl.text if v.hud._status_toast_panel.visible else ""
+		_word("NOTICE", "", said)
+		_word("AIM", "", goal())
+		var c: Dictionary = v.hud_orchestrator.task_card.current() if v.hud_orchestrator.task_card != null else {}
+		_word("POP-UP", "", "%s: %s %s" % [c.get("title"), c.get("paragraph"), c.get("aim")] if not c.is_empty() else "")
+		_word("CARD", "", card_text())
+		var dt := tree.root.get_process_delta_time()
+		_every -= dt
+		if _due >= 0.0:
+			_due -= dt
+		if pics != "" and (_every <= 0.0 or (_due < 0.0 and _why != "")):
+			_every = 10.0
+			_n_pic += 1
+			var im := tree.root.get_texture().get_image()
+			im.resize(960, 540, Image.INTERPOLATE_LANCZOS)
+			im.save_jpg(pics.path_join("s%04d_%s_%s.jpg" % [_n_pic, clock_str().replace(" ", "_").replace(":", ""), _why if _why != "" else "way"]), 0.85)
+			_why = ""
+
+	func _word(kind: String, who: String, text: String) -> void:
+		var now := text.strip_edges()
+		var was := String(told.get(kind, ""))
+		if now == was:
+			return
+		told[kind] = now
+		if _why == "":
+			_why = kind.to_lower()
+			_due = 0.7                       # it has faded in
+		if now == "":
+			if kind == "AIM":
+				print("STORY %s | AIM | (none)" % clock_str())
+			return
+		print("STORY %s | %s%s | %s" % [clock_str(), kind, " " + who if who != "" else "", (now.trim_prefix(was) if was != "" and kind == "TALK" else now).strip_edges().replace("\n", " ")])
+
+	static func _plain(bb: String) -> String:
+		var r := RegEx.new()
+		r.compile("\\[[^\\]]*\\]")
+		return r.sub(bb, "", true)
 
 	func _step_to(to: Vector3, _stop_short := 1.2) -> void:          # the gauge carries a stuck body the rest of the way; nobody does here
 		halts.append([clock_str(), v.player_actor.global_position.snappedf(0.1), to.snappedf(0.1), _what_blocks(to).left(120)])
@@ -71,6 +122,8 @@ func _start() -> bool:
 	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	ValleyArrival.ask_without_window = true
 	p = Hands.new(self, "the_line")
+	if DisplayServer.get_name() != "headless":
+		p.pics = shots
 	process_frame.connect(p._frame)
 	if not await p.boot_clicks("guided", 1):
 		print("THE LINE: no journey ", p.boot_info)

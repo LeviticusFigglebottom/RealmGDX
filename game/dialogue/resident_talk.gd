@@ -47,6 +47,7 @@ var history: Array = []
 var held_key := ""
 ## The conversation's camera (TalkLens), and the place it chose for this speaker.
 var lens: TalkLens = null
+const LENS_STEP_S := 0.1                         # one slow frame (a page being laid out) is no time in which somebody stood there
 const STOOD_IN_S := 0.7                          # one who only walks through is let pass
 var _stood_in := 0.0
 var shot: Dictionary = {}
@@ -475,7 +476,7 @@ func _tick_lens() -> void:
 	if away < _away_from - 3.0 or away <= AWAY_DEG:          # they are still coming round to the lens: it waits for them
 		_away_from = away
 		_stood_in = _stood_in if _in_way else 0.0
-	_stood_in = _stood_in + get_process_delta_time() if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	_stood_in = _stood_in + minf(get_process_delta_time(), LENS_STEP_S) if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
 	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side

@@ -546,6 +546,17 @@ static func event_to_token(ev: InputEvent) -> String:
 	return ""
 
 
+## Which button of the mouse goes down with this event: &"left", &"right", &"middle", &"wheel_up", &"wheel_down", or &"" for anything else.
+## For pages that answer the pointer itself (a right click on a row, the wheel over a number): what the pointer does there is fixed and no
+## key of his own, so it is no action of actions.json; the raw buttons stay in this file.
+static func pointer_press(ev: InputEvent) -> StringName:
+	var mb := ev as InputEventMouseButton
+	if mb == null or not mb.pressed:
+		return &""
+	var token: Variant = _MOUSE_TOKEN_MAP.find_key(int(mb.button_index))
+	return StringName(String(token).trim_prefix("MOUSE_BUTTON_").to_lower()) if token != null else &""
+
+
 static func human_label(token: Variant) -> String:
 	if token == null:
 		return "Unbound"
