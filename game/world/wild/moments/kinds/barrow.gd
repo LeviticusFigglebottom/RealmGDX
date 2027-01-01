@@ -111,7 +111,7 @@ func _lay() -> void:
 		lamp("shine", lord_at() + Vector3(0.0, 2.3, 0.0) + (board.mid - lord_at()).normalized() * 0.8, "crystal", 1.3, 8.0)
 	else:
 		carved("him", board.at(Vector2i(0, 0)), board.yaw, Vector2(0.4, 0.4), 1.2, func(c: PoiCanvas) -> void:
-			PoiFine.put(c, "king", Vector3(0.0, 0.1, 0.0), Basis.IDENTITY, {"draw": _draw_him}))
+			PoiFine.put(c, "king", Vector3(0.0, 0.1, 0.0), Basis.IDENTITY, {"draw": _draw_him}))      # theme-lint: ok (a form of PoiFine)
 
 
 static func _draw_flag(c: PoiCanvas, tone: float, lost: float) -> void:

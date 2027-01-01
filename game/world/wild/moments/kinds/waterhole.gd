@@ -35,7 +35,7 @@ func ready() -> void:
 				c.fill("straw", x, c.gy - 1, k, x, c.gy + q % 3, k))
 	var s := stick()
 	carved("stick", s, yaw, Vector2(0.4, 0.4), 1.9, func(c: PoiCanvas) -> void:
-		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_stick}))
+		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_stick}))      # theme-lint: ok (a form of PoiFine)
 	carved("thread", s + TIP, 0.0, Vector2(0.9, 0.3), 0.5, func(c: PoiCanvas) -> void:
 		PoiFine.put(c, "ribbon", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_ribbon}))
 	if ended() == 1:
