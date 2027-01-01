@@ -6,7 +6,7 @@ Lane Y: what one does and meets at the 88 kinds of wild places, villains, encoun
 ### 1. Branches
 | branch | sha | base | state | needs |
 |---|---|---|---|---|
-| `claude/cloud-y-last15` | **f6f037275474662e3940f95c2fe07c28cd6960d5** | p4 66d7fd8655, `cloud-sk-after` c3bf45a37f, `prod-nature-join` 2ecc4d3a18 | **READY at 85d1be2f8a** (SK takes that one). One commit more: the ladder cure and three rows of walkthroughs, **not proved by keys** | an import (new scripts); no library, no bake |
+| `claude/cloud-y-last15` | **f6f037275474662e3940f95c2fe07c28cd6960d5** | p4 66d7fd8655, `cloud-sk-after` c3bf45a37f, `prod-nature-join` 2ecc4d3a18 | **READY at 85d1be2f8a** (SK takes that one). One commit more, f6f0372754: three rows of walkthroughs, not run again, and a cure for a ladder that **does not cure it** (part 2). Take 85d1be2f8a | an import (new scripts); no library, no bake |
 | `claude/cloud-y-heard-p4` | 084eae42b0157ebc55c568b62137c86d12f96cf2 | p4 66d7fd8655 | READY; **in `cloud-sk-after`** already | nothing |
 | `claude/cloud-y-looks-sk` | 62a85da3e897d37c9ccf7b0f76205f29f748e3fa | `cloud-sk-after` 1c8fc6d1ea | READY; **in `cloud-sk-after`** already | nothing |
 | `claude/cloud-y-villain-task` | ab53326193 | `cloud-mq-tasks` | the bounty as a goal, 21/21, goes with MQ's join | MQ |
@@ -18,12 +18,12 @@ Lane Y: what one does and meets at the 88 kinds of wild places, villains, encoun
 - **Whole, first end:** all fifteen new kinds; shipwreck, frozen ship, waterhole, battlefield, tor. Seed 11: blight heart, sunken temple, lava tube 45/45, barrow.
 - **Whole, second end:** mine, sinkhole, lava tube, blight heart, cave mouth, geode, temple, ziggurat, ice cave, barrow, tower, sulphur vent, crypt (tales 1 and 2), shipwreck, frozen ship, leper colony, dragon's bones.
 - **Reached, and only my own check of what stays was wrong; mended in f6f0372754, NOT run again:** buried city, ossuary, sacrificial altar (second ends).
-- **A real fault, `cliff_dwellings` CD3:** he hung at the first rung of the ladder, something over his head; the moment had never asked for room above him. Cure in f6f0372754 (`_find_ladder`). **Not proved by keys yet:** the run is going while I write this.
+- **A real fault, NOT cured: `cliff_dwellings` CD3.** In the build that stands on seed 5's borrowed place (`Y_TALE=0`) he takes hold of the ladder and gets no further than the first rung (0.01 m over its foot, the edge at 2.62; later tries: not on it at all). On 30 December, on another borrowed place, he climbed it. **My commit f6f0372754 says that it cures this, and that is wrong:** I thought of a beam over his head, asked for room all the way up with rays, and the rays find nothing; the run after it is red in the same way. What the commit adds does no harm. Known: `LineClimb.step` and `RigActor._line_step` let him stay where he is when `move_and_collide` meets something; the moment's rays ask collision layer 1 only, his body may meet another. Next: print the collider `move_and_collide` returns there, and his push (`-move_dir.dot(out) * 1.3`) and wind (`vitals.is_winded()`: he was wet and chilled that day). The moment can be finished all the same (see PM4 of that run).
 - **Cut off, no result:** second ends of mirage pool and stilt village; seed 1 (altar, ice cave, mine); third tales of mine, cave mouth, geode, ziggurat.
 - Reds of the tools list, all in files of others: in the section below (13:20).
 
 **The very next step:** run these, one at a time (each 3 to 6 minutes, 5 to 6 GB):
-`Y_MOMENTS=cliff_dwellings Y_TALE=0 Y_END=2 Y_NO_TOWN=1 godot --headless --path game --script res://tests/wild/test_place_moments.gd`; the same with `buried_city` `Y_TALE=1`, with `ossuary,sacrificial_altar` `Y_TALE=2`, with `mirage_pool,stilt_village_ruin` `Y_TALE=0`. If green, tell SK to take f6f0372754 instead of 85d1be2f8a.
+`Y_MOMENTS=cliff_dwellings Y_TALE=0 Y_END=2 Y_NO_TOWN=1 godot --headless --path game --script res://tests/wild/test_place_moments.gd`; the same with `buried_city` `Y_TALE=1`, with `ossuary,sacrificial_altar` `Y_TALE=2`, with `mirage_pool,stilt_village_ruin` `Y_TALE=0`. The first of them is red today (the ladder): mend it, then the others; when all are green, tell SK to take the new tip instead of 85d1be2f8a.
 
 ### 3. Orders received and not done, in this order
 1. **One small sign beforehand that the counting brother of the ossuary's third tale is dead himself,** which a careful eye can catch (the lead said yes to the tale on that condition). `kinds/ossuary.gd`, `data/surfacing/moments/ossuary.json` tale 2. An idea: every guest's breath or shadow but his; he throws none.
