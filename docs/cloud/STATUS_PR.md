@@ -1,15 +1,16 @@
 # STATUS PR
 
-## Now: 1 January 2027, 13:10 UTC: the lead's two points of 11:00 UTC are done, all READY with SK (one PR session, begun 10:53 UTC)
+## Now: 1 January 2027, 14:20 UTC: the lead's two points of 11:00 UTC are done, all READY with SK (one PR session, begun 10:53 UTC)
 | What | Branch, full sha | State |
 |---|---|---|
 | MJ3, the year of the carved stone | `claude/cloud-pr-mj3` 09a7004d26b71d37ee789a5769fb7d890ed385d8 | **READY.** The journey 11 of 11 |
 | **Politics, four acts** (`pr/FOUR_ACTS.md`) | `claude/cloud-pr-acts` b30aa85cfff044bb7c45f1a089e5e86b82a00478 (on SK's `cloud-sk-after-pr` cf810ba62a; holds `cloud-pr-throne-words` 8142fdcfb0) | **READY**, see below |
-| The serjeant's bed (`FIVE_LIVES.md`, point 2) | `claude/cloud-pr-bed` a26603c0ff39b94bd644001fb2db6d0cb78ddb7c (on `cloud-sk-after`) | **READY.** While he serves the realm his town belongs to, and it pays its men, the Flagon's bed is the realm's. Played by keys in peace, a term of seven days: the whole PEACE journey of `test_enlist_journey` green, old fault planted; its other journeys not run |
+| The serjeant's bed (`FIVE_LIVES.md`, point 2) | `claude/cloud-pr-bed` a26603c0ff39b94bd644001fb2db6d0cb78ddb7c (on `cloud-sk-after`) | **READY.** While he serves the realm his town belongs to, and it pays its men, the Flagon's bed is the realm's. Played by keys in peace, a term of seven days: the whole PEACE journey of `test_enlist_journey` green, late pay planted; SERVE, WALK and ABSENT green since; FIELD, MISS and FELL not run |
+| The day's work is the first row (QA's AUDIT_17) | `claude/cloud-pr-duty` 24dba77c122b1665b178327bc9695fb0b4b2cf4f (holds `cloud-pr-bed`) | **READY.** `test_household_service` 11 of 11, `test_quest_where` and `test_talk_menu` green |
 | `cloud-pr-trial` d80882c419 | | two commits ahead of batch 14 (the trial's record for MQ, a page); to go in after SK's join |
 
 **`cloud-pr-acts`, proved headless on a8f6aca875:** `test_realm_news` all rows (new); `test_realm_news_e2e` by keys from New Journey 7 of 7 (new); realm_watch 50 of 50; throne_words; fallen_ruler_told; n_city_e2e 10 of 10; road_life_journey 24 of 24; every script loads. The council's hall, 15 of 15, before the last join. The commit after it (b30aa85cff) cures NW7 of `test_news_has_words` (a wish's end now names whom it was about) and puts the new words into the modding spec: on it that suite, wishes_play 5 of 5, and the spec's own tests.
-**Tools list on a8f6aca875: 108 passed, 12 failed.** One was mine (the modding spec) and is cured; **the whole list has not been run again since.** The others are not mine, see the letter to SK.
+**The whole tools list on b30aa85cff: 109 passed, 11 failed**, none of them naming a file of mine, see the letter to SK. Every script loads on that sha.
 **Not proved:** nobody has seen the black banner in the game (only the prop tool's own preview, NOT GPU-verified). Only the killed ruler is played by keys; wedding, claim and petition by test. No Windows, no core list. No change in `chronicle/`.
 **The PC must look at:** the hall's door in the three days after a ruler's death (black colours on the pole), beside the blue before and after.
 **Two questions to the lead** are in INBOX_LEAD: a petition that can be granted, and marrying into a ruling house.

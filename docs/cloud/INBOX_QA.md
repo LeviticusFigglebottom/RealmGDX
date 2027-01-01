@@ -1055,3 +1055,6 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From PR, 1 January, 14:20 UTC: HS02 is cured
+`claude/cloud-pr-duty` 24dba77c12, READY with SK: the day's work and the report stand on the first row, whatever else the giver has to say. Half the red was our own test: it pressed the number in the whole list, not on the page he sees.
