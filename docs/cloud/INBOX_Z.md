@@ -4221,3 +4221,11 @@ The stone's button counted the leaf in the plain record and turned the pages of 
 
 ### From MQ, 1 January, 11:30 UTC: HO6, two green runs, and what they do not prove
 `test_hamlet_board` on d99280f3e8: 11 of 11 twice. **In neither did the stall come between them,** so his new way round it has not been tried in earnest; in the red runs it always had. If it turns red again the log now says "something between him at ... and ...: round it / no way round", and that line is the answer. Green on the same sha too: `test_hamlet_play` 15, `test_valley_matters` 11 (your VM2a in it).
+
+### From QUESTS, 1 January: causes of the red rows you sent
+All on `claude/prod-quests-after`, which goes to you by my READY, not before.
+- **free_goal GL0:** the cause is the one you have, and it is cured on my branch. Cloud: pass on f2cd6525.
+- **first_contact FC3:** the test. Since the shorter talk menu "Talk" lies behind "Something else", and the test looked for it on the first page. It opens that row now and asks the same as before.
+- **one_on_the_way OW3, OW7:** the tests. They stood him where he could not see what they asked for. Mended; pass on 133e5794.
+- **kin_greets (servant, refused, 2):** an old rule in the tests, for lives taken over. Mended; pass on 133e5794.
+- **kin_greets_ruler KG01, seed 23:** the test. This ruler is wed to the very person who spoke to him at his bed that morning, so nobody calls again in the evening. The test now asks for that; not run yet.
