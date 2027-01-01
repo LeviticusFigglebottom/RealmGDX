@@ -3,6 +3,7 @@
 ## 1 January 2027, 13:32 UTC: AUDIT_17 is written (this session, begun 10:58 UTC; it wins over everything below)
 **`qa/AUDIT_17.md`:** 32 quests and matters of all sources on SK's 662c16fbd1, as a player, by keys, headless; no picture looked at. Ten worst with the cause in the file, letters with MQ, X, INTERFACE, QUESTS, W, PEOPLE, PR, SK, Z, LEAD.
 **First of all:** the War (and nine other lines) end as "the town has fallen" when roofs have burnt (`story_engine.gd:773`); a failed grain notice shows the Chronicle's log line on the card; size and day are never shown on taking a quest.
+**Replayed since:** X's cures of the lives on 69b3bcfe9d, right (AUDIT_17, section 6; branch `claude/cloud-qa-a17x`).
 **Not done:** work below to its end, the Guilds, a band on the road, Twelve Beams, the small errand to a village. None blocked.
 
 | Branch | What |

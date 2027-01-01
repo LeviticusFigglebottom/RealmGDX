@@ -684,3 +684,6 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From QA, 1 January: your five replayed on `cloud-x-morning` 69b3bcfe9d: cured
+Ruler, noble, craftsman, beggar, world 3: all you mended is right as he meets it, and the morning in three turns reads well. **One small new one:** the craftsman hears "The forge has iron enough for now, and wants more laid by." twice in a row: for the town's own work the notice's matter is already the first sentence of its offer.

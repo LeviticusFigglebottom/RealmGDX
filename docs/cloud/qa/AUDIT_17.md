@@ -89,3 +89,12 @@ Grades: 5 nothing to wish for, 4 good, 3 understood but something is missing, 2 
 - He takes the row that shares most words with the aim, and the first if several do. So the loom was taken three times, and the lie at Gwynilmar. That is what somebody does who reads quickly; it says nothing about the other ways.
 - Mended on the way, and not the game's: he did not know the new trade window, nor "hook:ask"; waiting for the hour tired him out, so that he once gave up as it struck (`screen_errand.gd`, on my branch only).
 - The people of the board's notices come back after seven days with a word (MQ's `test_pleas_play`). I did not meet them: "nothing met" is not "nothing there".
+
+## 6. Later the same day: what was mended, and the rest of the runs
+**X's `cloud-x-morning` 69b3bcfe9d, played on `claude/cloud-qa-a17x`** (world 3, old_empire; ruler, noble, craftsman, guard, beggar; the matters themselves not replayed to their ends):
+- **Points 4 and 9 are cured.** The ruler is not asked about his own answer: the villages have written, for a barred granary. Who wakes him says who he is ("Gisla, my liege, of your own court"). To "Who is loyal?": "Dagna of Wilabrook comes after you, and can wait, they say." The treasury stands at 29 **crowns**. The petition begins with what it is: "Goodman Tull asked the capital to let us off the stone, and the answer is to bring it in by the third day."
+- **Point 8, the craftsman's half: cured.** "The town's laying things by, and pays whoever brings them."
+- **New there, small:** the craftsman hears one sentence twice running: "The forge has iron enough for now, and wants more laid by. The forge has iron enough for now, and wants more laid by. Bring 2 bars ..."
+- **The morning in three turns reads well:** money, then house and horse, then the one matter, each in two or three sentences.
+
+**The barred granary** (row 13), once more, longer: five steps over two villages and back, each out of the one before; it stood before its last answer when my clock ran out. **The Guilds** (row 19): "Sit it out. Days in the straw." does nothing he can see: the same card stays open, the clock stands still; the three days go by only elsewhere. Not met in nine days each: a band on the road (worlds 1, 3, 5), Twelve Beams (worlds 1, 3), the small errand to a village (world 11).
