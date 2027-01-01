@@ -1749,3 +1749,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 16:36 UTC: GT3: test_towns_whole of n-drill2 GREEN (26 minutes); weapons-all FINAL (m5 S6, m7 M6 RED, old). Every open request is shared out, so behind whatever is asked GT3 sweeps the batch-after tip 070e4a28fa: the CI list's suites that have gone longest without a run (RES_0101_idle_sk-after-sweep_gt3). New requests go first; GT3 has room now.
 - 2027-01-01 16:43 UTC: GT3, WEAPONS: waster2 FINAL: yard_lessons_near GREEN; ai_round_three RED only in its clock row R3-PERF-02 (5.41 ms alone, 4 asked), which these machines never hold, on the base either.
 - 2027-01-01 16:49 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_camp_wild_e2e, 0101_idle_sk-after-sweep_gt3 test_camp_no_trap; 345 waiting)
+- 2027-01-01 17:07 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_land_live, 0101_idle_sk-after-sweep_gt3 test_pack_whole_e2e; 331 waiting)
