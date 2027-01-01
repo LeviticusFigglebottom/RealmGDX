@@ -7,7 +7,8 @@
 **For the next build: `claude/cloud-db-p4-king` 4c80a028adda5344403a2e6c3efa1dd3e04b4171** (READY in INBOX_Z). It holds batch 11, the halls, DUNGEONS' barrow king to 71e58950f3. Z had joined ab9c8f03b5 before; this one takes its place.
 - Green on 102c0a4f1b (after it only one test file changed): every script loads, barrow_king 40/40, barrow_refuge 16/16, howe_keeper 20/20, lord_ship 29/29, barrow_halls 11/11, barrow_e2e 14/14, bosses_e2e 18/18.
 - Green on ab9c8f03b5, not run again since: lord_event 49/49, lords_owe 28/28, bosses_unit 47/47, lord_rooms 1185/1185, foes_come 17/17, save_worst 10/10, site_dungeon_story 121/121; worlds 1 and 2 of the Howe won by keys.
-- Still running on the join: puzzles by hand, bosses_unit, barrow_refuge with DUNGEONS' changed rows.
+- bosses_unit 47/47 on 102c0a4f1b. **Red: puzzles by hand 26/27** (without PH6, the whole play-through): PH7 found no stair to ask about, for the three deep doors it took lay on levels without one; the choice of doors is mended, not run yet.
+- Still running on the join: barrow_refuge with DUNGEONS' changed rows.
 - **Red: after_reach 15/16** on ab9c8f03b5 and again on 102c0a4f1b (AR8). The test counted rests instead of days, 13 days at most; mended in 0202e032e0, not run yet.
 - All of it ran headless: nothing here is a picture, and no frame time is a GPU's.
 
