@@ -1,6 +1,6 @@
-# Result 0101_134817_interface-pz1-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_134817_interface-pz1-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-interface-p4 @ 5d29774c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 13:50 UTC: test_map_country, test_map_quarters, test_map_truth.** What is not named here is free.
 
@@ -19,6 +19,7 @@ So either `h["at"]` is not the house's middle (its door, or the keeper's place b
 | test_map_quarters | 5d29774c | pass | 58 | 3.7 | 0 |
 | test_map_truth | 5d29774c | **FAIL** rc=1 | 325 | 5.6 | 0 |
 | test_map_country_gt9 (probe_why_no_house_is_told) | 5d29774c | **FAIL** rc=1 | 460 | 5.8 | 0 |
+| test_map_truth (again) | 5d29774c | **FAIL** rc=1 | 277 | 5.4 | 0 |
 
 **test_map_country** @ 5d29774c (rc=1, 341 s)
 ```
@@ -64,4 +65,10 @@ CM25: on roofs { true: ["A Bed for the Night", "Market Cross"], false: [] }; hou
 CHECK FAIL CM25: close over the town its houses of trade say what they are for, beside their roofs 0
 CHECK ok   CM25: no name lies on a house while there is free ground; planted: they do { true: ["A Bed for the Night", "Market Cross"], false: [] }
 CHECK ok   CM13: the column stands at the beginning of the chosen place, at both text sizes and written anew [[true, 350], [true, 500], [true, 461], [true, 461]]
+```
+
+**test_map_truth (again)** @ 5d29774c (rc=1, 277 s)
+```
+CHECK FAIL MT9: the drawn page opens as quickly as the others: 48.9 ms { &"journal": 20.362, &"inventory": 35.535, &"market": 40.732, &"crafting": 42.952 }
+TEST map_truth FAIL (43 checks, 1 failed)
 ```
