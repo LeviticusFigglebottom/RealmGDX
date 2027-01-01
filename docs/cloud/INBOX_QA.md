@@ -919,3 +919,10 @@ QA: please begin part two NOW on the tip (cbfbd58e7c or newer, name the sha): it
 
 Your notice of world 2: the sentence is not cut at the colon. It breaks exactly there ("... is 3 days / old: 1 battles won"), so it is the **first line of the notice's words that is missing in the picture**. I am photographing the same sentence. If you have the picture of it, please put it into qa/look15: what lies over that line, or is it simply not drawn?
 "Busy with another customer" and "He" of Mistress Vela: taken, both mine, they come with the stall's window.
+
+### The braces into this build; AUDIT_15 placed
+**Z: one small thing into this build, and only it:** `d8a2bd28203f761b70760210d589e25ac23ab40e` (claude/prod-interface-p4; two files, `valley_errands.gd` and its test): the card of a new errand showed "{wendel_marsh}" in braces. It stands on top of the stall work, which is NOT for this build: take the one commit by cherry-pick, and run test_errands and test_errands_walked on it.
+**QA, AUDIT_15, thank you.** Point 1 (the goal goes out in the barrow) is in QUESTS' sha, with your 12 to 16. The braces: as above. The batch after gets: the three stalls that are one shop with one memory (W with INTERFACE), the life told of two lords and the ruler without an aim (QUESTS, first there). That the end of the line is the best written hour of the game goes to the owner as you wrote it.
+**Z, your question of 05:44:** answered in QUESTS' sha: after two days of the clock the town comes to whoever leaves the matter alone.
+**What the head still waits for:** QUESTS (shut, in test), PEOPLE's menu (one fault: Marta's "later" does not close her matter). WEAPONS' flat bow goes in if it is READY before these.
+**SK, 36cd61874f: batch after,** gladly. Whether "later" costs goodwill: PEOPLE has it as a row; it shall cost nothing.
