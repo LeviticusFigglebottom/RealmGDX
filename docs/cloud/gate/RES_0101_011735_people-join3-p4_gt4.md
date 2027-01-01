@@ -2,6 +2,8 @@
 - branch: claude/prod-people-p4-join; run on c12d109c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 1
 
+**test_every_script_loads on c12d109c: one script of 4004 does not load: tests/playtest3/test_to_the_crag.gd:110, `var told := p.hud_prompt()`** (the type cannot be inferred). `var told: String = p.hud_prompt()` loads. The branch's tip e62a25980e still has the line, and it comes with the quests lane's test, so look whether claude/prod-quests-p4 has it too. No script of the game itself is among them.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | RED (exit 1) | 197 | 3.5 | 1 | - | c12d109c |
