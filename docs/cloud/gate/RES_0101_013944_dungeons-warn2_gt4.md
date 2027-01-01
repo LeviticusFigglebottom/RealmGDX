@@ -1,3 +1,6 @@
-# Result 0101_013944_dungeons-warn2_gt4 (part)
-- branch: claude/prod-dungeons-warning @ 952abafa
-- taken by GT4: test_db_first_room, test_delve_settings, test_every_script_loads. What is not named here is not mine, 01:40 UTC
+# Result 0101_013944_dungeons-warn2_gt4 (FINAL)
+- branch: claude/prod-dungeons-warning; run on 952abafa; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 0 not green; SCRIPT ERROR 0
+
+GT3 took all three first; given back, nothing of it is mine. FINAL
+
