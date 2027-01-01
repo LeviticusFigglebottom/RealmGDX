@@ -347,6 +347,8 @@ func _fight_site(e: Dictionary) -> void:
 	var told: Array[String] = []
 	var hook: Callable = lv.hud.shown_hook
 	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
+	var taken_back: Array[String] = []
+	live.best.notice_back.connect(func(t: String, _waiting: bool) -> void: taken_back.append(t))
 	# BE4: the fight
 	var rec := live.boss_rec()
 	var ai: MonsterAI = rec.ai
@@ -464,6 +466,9 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(town == "" or String(SiteAfterLive.news(lv.session, lv.local_slot, town).get("text", "")) == word, "BE5 and in %s the first greeting speaks of him: \"%s\"" % [town if town != "" else "no town near", word])
 	var page := DbBossBook.line(live.card, "fallen/page")
 	var again := told.slice(k + 1).filter(func(l: String) -> bool: return l.contains(String(c.name) + " falls") or l.contains(fell_line) or page != "" and l.contains(page))
+	var late := told.slice(k + 1).filter(func(l: String) -> bool: return live._alive.has(l))
+	_ok(not live._alive.is_empty() and late.is_empty() and taken_back.size() >= live._alive.size() and live._alive.all(func(l: String) -> bool: return taken_back.has(l.strip_edges())),
+		"BE5 what he said alive (%d lines) is taken back with his fall and not said after it%s" % [live._alive.size(), "" if late.is_empty() else ": " + str(late)])
 	_ok(k >= 0 and again.is_empty(), "BE5 and his fall is told once on the screen, %d lines after it speak of other things%s" % [told.size() - k - 1, "" if again.is_empty() else ": " + str(again)])
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger

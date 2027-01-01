@@ -1668,22 +1668,18 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 
 
 static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
-	var bits: Array[String] = []
+	# cloud DB: the same thing several times over is said once with its number ("2 × 2 × resonant shard" stood on the screen)
+	var many := {}
 	for c: Dictionary in loot.get("commodities", []):
-		var nm := String(c.get("id", "")).replace("_", " ")
-		bits.append(("%d × %s" % [int(c.get("count", 1)), nm]) if int(c.get("count", 1)) > 1 else nm)
+		var what := String(c.get("id", "")).replace("_", " ")
+		many[what] = int(many.get(what, 0)) + maxi(int(c.get("count", 1)), 1)
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
-			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+			var thing := (it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " ")
+			many[thing] = int(many.get(thing, 0)) + 1
 	var said: Array[String] = []
-	for b: String in bits:
-		if not said.has(b):
-			said.append(b)
-	for i in said.size():
-		var n := bits.count(said[i])
-		if n > 1:
-			said[i] = "%d × %s" % [n, said[i]]
+	for w: String in many:
+		said.append("%d × %s" % [many[w], w] if int(many[w]) > 1 else w)
 	if rec.has("db_boss"):                     # (how a lord fell is told once, by his own words: DbBossLive._finish)
 		return "You take: %s." % ", ".join(said) if not said.is_empty() else ""
 	var nm := String(rec.display_name)

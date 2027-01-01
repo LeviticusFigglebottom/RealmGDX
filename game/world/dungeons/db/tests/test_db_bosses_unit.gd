@@ -647,6 +647,8 @@ func _once() -> void:
 	var poor := DungeonBestiary._loot_text({"display_name": "Ibb Tansley", "db_boss": "blight_source"}, {"ok": true})
 	var foe := DungeonBestiary._loot_text({"display_name": "Ghoul"}, loot)
 	_ok(lord == "You take: 2 × blight ichor." and poor == "" and foe.begins_with("The ghoul falls. You take"), "BU19 what a lord had on him is told without his fall: \"%s\", \"%s\"; a dweller's with it: \"%s\"" % [lord, poor, foe])
+	var heap := DungeonBestiary._loot_text({"display_name": "Golem"}, {"ok": true, "commodities": [{"id": "resonant_shard", "count": 2}, {"id": "resonant_shard", "count": 2}, {"id": "quartz"}]})
+	_ok(heap == "The golem falls. You take: 4 × resonant shard, quartz.", "BU19 the same thing twice over is one number: \"%s\"" % heap)
 	var twice: Array = []
 	var lords := 0
 	var silent := 0
