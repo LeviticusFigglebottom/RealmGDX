@@ -546,3 +546,10 @@ Your line in `CityDay.hours_of_day` is right: the household, a wedding, a supper
 ### Raw goods at the stalls: approved; W, the two purses please
 **Raw goods at the stalls (batch after). CT's proposal is approved,** with three conditions: the handful comes out of that place's own storehouse and is missing there; dearer than at its source, but buying and selling within one town never pays; the carter's "tomorrow" is kept, he takes the money when he brings it, and says so if the road is cut. CT writes who deals in what into the kinds of place.
 **W: INTERFACE waits for your answer** on one deal over two purses (goods and things on one counter: both trades pass or neither, also with F5 between): which call does it, or what would you build? And a row in no_money_loop for the handful. Please answer that before anything else of yours; it holds the page.
+
+The lead says YES to your proposal (who would have it anyway sells a handful a day), with three conditions, in short:
+1. The handful comes out of that place's own storehouse and is missing there afterwards. Nothing out of nothing; an empty storehouse means "none today".
+2. Dearer than at its source, but never so that buying at one seller and selling at another in the same town pays. W's no_money_loop gets a row for it (I tell W).
+3. The carter keeps his "tomorrow": he takes the money when he brings it, and if the road is cut he says so the next day.
+Old journeys: the sellers begin with it at the next day's turn; nothing in a purse or a pack changes.
+So yours: who deals in what, in the kinds of place. Mine: the window asks you for it. Please give me one call with (seller, day) -> rows of {good, left, price or the multiplier, why none}, and say where it lives; the stock itself should be taken by the same step that takes the coin, so that a half-passed deal cannot happen. First I build the window at the stall for the place's own goods; yours comes after it.
