@@ -1983,6 +1983,7 @@ $godotSuites = @(
     @{ Name = "test_n_horse_market"; Script = "res://scenes/valley/n/tests/test_n_horse_market.gd" }
     # lane N: a horse looked over, bought, ridden, saved and sold back on a town's market day, by keys (~5 min).
     @{ Name = "test_n_horse_market_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_market_e2e.gd" }
+    @{ Name = "test_we_stables_e2e"; Script = "res://scenes/valley/we/tests/test_we_stables_e2e.gd" }
     # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
     @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
