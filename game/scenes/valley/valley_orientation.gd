@@ -1104,7 +1104,7 @@ func _axe_row(l: OrientationLine) -> bool:
 ## He stands in his yard and may be asked for a bout: a row of his talk, and not what the key does beside him.
 func _bout_row() -> bool:
 	var ce := _encounters() as ValleyCombatEncounters
-	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0
+	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0 and not aldric_in()
 
 
 ## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.

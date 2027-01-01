@@ -31,7 +31,7 @@ extends RefCounted
 
 const PROVIDER := "places"
 const CAND := "places:"
-const CRAG_CAMP := "bandit_camp"            # the valley's own camp on the crag (wild_places.json `fixed`)
+const CRAG_CAMP := "wp:bandit_camp"          # the valley's own camp on the crag (wild_places.json `fixed`)
 const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
 const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # a valley place is found within this when seen (wild_places.json valley.sight.sight_m)

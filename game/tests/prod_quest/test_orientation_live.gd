@@ -239,6 +239,8 @@ func _run() -> void:
 	var cell: Variant = in_way.cell
 	if ValleyWilkin.refuge(v) == null:
 		in_way.cell = best.world_to_cell(boy.root.global_position.lerp(v.world.dungeon_entrance_world(), 0.5))
+	else:
+		in_way["room_id"] = String((ValleyWilkin.refuge(v).get(&"at") as Dictionary).back[0])      # one in the halls behind his door
 	await _escape("wilkin", "clear", true)
 	var w1 := await _talk("wilkin", ["marta", "oil", "not_yet"], true)
 	var waits := _line().current_step_id(s) == "clear"
