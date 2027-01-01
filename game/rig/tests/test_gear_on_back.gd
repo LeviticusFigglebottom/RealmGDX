@@ -6,6 +6,7 @@ extends SceneTree
 ##        (both from him or from what lies between, the bow under a board, the board under a crossbow)
 ##   GB3  a board lies on him as it did after what hung under it is taken and hung again, and wherever he put it away:
 ##        sitting, in the saddle or at a run
+##   GB6  no part of it is deeper than DEEP in him, or in what hangs under it (the halberd's shaft was 47 cm in his calves at a run)
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
 ##   GB5  planted: what hung under it stays in his sculpture, and the board floats off him: seen
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- all=1 only=a,b state=run table=1 plant=1]
@@ -18,6 +19,7 @@ const GAP := 0.06                  # m between a thing and the body, at the near
 const STANDS := 0.12               # m, the middle of what is before the trunk
 const BOARD := 0.20
 const CELL := 0.02
+const DEEP := 0.04
 const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_back": 0, &"arms_hip": 1, &"stow_hip": 1, &"arms_hip_r": -1, &"buckler_belt": 1}
 
 const MAN := {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = ""}
@@ -121,6 +123,7 @@ func _run() -> void:
 				var w: Dictionary = worst[k]
 				if String(k).begins_with("arms_") and worst.has("stow_" + String(k).substr(5)):
 					continue                           # (the scabbard of the sword that is in it: one thing, nearest where the sword is)
+				_ok("GB6", w.deep >= -DEEP, "%s, %s, %s: %.1f cm in him or in what hangs under it (tick %d)" % [who, st, k, -w.deep * 100.0, w.deep_at])
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
@@ -131,7 +134,7 @@ func _run() -> void:
 	if _only.is_empty() or "again" in _only:
 		await _again()
 	print("GEAR ON BACK: %d checks, %d failed" % [_n, _bad])
-	quit(1 if _bad > 0 else 0)
+	_end()
 
 
 ## The board as it lies when it was put away standing, and after all else that may come before.
@@ -432,10 +435,13 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 			gaps.sort()
 			var mid := gaps[gaps.size() / 2] if not gaps.is_empty() else 0.0
 			var key := "%s %s" % [place, it.get_meta(&"shield_kind", it.get_meta(&"archetype", it.name))]
-			var w: Dictionary = worst.get_or_add(key, {gap = -INF, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
+			var w: Dictionary = worst.get_or_add(key, {gap = -INF, deep = INF, deep_at = 0, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
 			if gap > w.gap:
 				w.gap = gap
 				w.at = f
+			if gap < w.deep:
+				w.deep = gap
+				w.deep_at = f
 			w.off = maxf(w.off, far[far.size() / 2] if not far.is_empty() else 0.0)
 			if mid > w.mid:
 				w.mid = mid
@@ -449,3 +455,8 @@ func _lies(rig: VoxelRig, place: StringName) -> int:
 	if at != null and at.get_children().any(func(n: Node) -> bool: return GearHolds.model(n) == "crossbow"):
 		return 10 if ArmsWorn.flat_crossbow else 0
 	return [&"arms_hip", &"stow_hip", &"arms_hip_r", &"buckler_belt", &"arms_back", &"stow_back", &"arms_back_l", &"shield_back"].find(place)
+
+
+func _end() -> void:
+	quit(1 if _bad > 0 else 0)
+

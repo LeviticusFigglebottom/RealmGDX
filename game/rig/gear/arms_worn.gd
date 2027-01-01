@@ -256,6 +256,7 @@ static func _place(rig: VoxelRig, name: StringName) -> Node3D:
 	return n
 
 
+static var slant_long := 0.7          # the longest arms: so much to the side for each metre down
 const BELT := 1.5                  # units over the hips' joint: the lower edge of the belt, where a scabbard's mouth hangs
 const HANGS_BACK := 0.7854            # radians
 const HANGS := Vector3(0.0, -0.7071, -0.7071)     # the way a scabbard hangs from it: down, the point back (45 degrees: the pommel is under his ribs)
@@ -281,7 +282,7 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 	# across the back, the middle of it on the middle of him; what is longer than he can carry slantwise stands steeper
 	var steep := clampf((tip - 0.8) / 1.2, 0.0, 1.0)
 	var up := String(it.get_meta(&"archetype", "")) in ["ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer", "spell_staff", "recurve_bow"] or GearHolds.model(it) == "javelin"
-	var way := Vector3(lerpf(0.62, 0.22, steep), -1.0, 0.0).normalized()        # the point down to his left ...
+	var way := Vector3(lerpf(0.62, slant_long, steep), -1.0, 0.0).normalized()        # the point down to his left ...
 	if up:
 		way = Vector3(-way.x, -way.y, 0.0)                                       # ... or a head up behind his right shoulder
 	if name == &"arms_back_l":
