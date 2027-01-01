@@ -121,7 +121,10 @@ func _run() -> void:
 	var room := String(t.card.room)
 	var there := false
 	if live != null:
-		there = await w.into_room(room, 40, func() -> bool: return live.engaged)
+		there = await w.into_room(room, 40, func() -> bool: return _woken(w))
+		if not there and not live.engaged:
+			there = await w.round_by_the_lock(want, room, func() -> bool: return _woken(w))
+			live = w.sd().state(w.slot_here()).get("boss", live) as DbBossLive
 		var t0 := Time.get_ticks_msec()
 		while not live.engaged and Time.get_ticks_msec() - t0 < 4000:
 			await process_frame
@@ -257,6 +260,12 @@ func _through(each := Callable()) -> Dictionary:
 	return out
 
 
+## The lord of the level he is on now is awake (each level has its own record: one kept over a stair is freed).
+func _woken(w: RefCounted) -> bool:
+	var now := w.sd().state(w.slot_here()).get("boss", null) as DbBossLive if w.slot_here() >= 0 else null
+	return now != null and now.engaged
+
+
 func _meet() -> void:
 	if b == null:
 		_gate("ML1", false, "the lich casts", "no caster on him")
@@ -264,8 +273,8 @@ func _meet() -> void:
 	var began := await _next_cast(7.0)
 	var line := String(live.lines[-1]) if not live.lines.is_empty() else ""
 	var stood := await _through()
-	_gate("ML1", w.how.stairs == w.level() and began and float(stood.shown) >= 1.0 and FoeCaster.word("tell", "cold").split("}")[1] in line,
-		"every level on foot, into his room; he gathers his spell in the open", "level %d by %d stairs, %d legs by the key, %d nudges, used %s; shown %.2f s, '%s'" % [w.level() + 1, w.how.stairs, w.how.keys, w.how.nudged, w.how.used, stood.shown, line])
+	_gate("ML1", w.how.stairs == w.level() + 2 * int(w.how.get("ups", 0)) and began and float(stood.shown) >= 1.0 and FoeCaster.word("tell", "cold").split("}")[1] in line,
+		"every level on foot, into his room; he gathers his spell in the open", "level %d by %d stairs (%d of them up again), %d legs by the key, %d nudges, used %s; shown %.2f s, '%s'" % [w.level() + 1, w.how.stairs, int(w.how.get("ups", 0)), w.how.keys, w.how.nudged, w.how.used, stood.shown, line])
 	for _i in 3:                                   # a blow of his staff before it can end it otherwise: the next one
 		if stood.last == "hit" and int(stood.events) == 1:
 			break

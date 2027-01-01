@@ -1,0 +1,163 @@
+{
+ "id": "way_marta",
+ "doc": "Cloud SK: how a newcomer hears that there are other ways to fight than the one he came with (ValleyWays).",
+ "who": "marta_quillfeather",
+ "owner": "ways",
+ "nodes": {
+  "start": {
+   "says": [
+    "Depends what your hands are good for."
+   ],
+   "again": [
+    "What did you have in mind?"
+   ],
+   "rows": [
+    {
+     "id": "magic",
+     "say": "People who do things with a staff.",
+     "when": [
+      "magic_offered"
+     ],
+     "do": "tell_magic",
+     "answer": [
+      "That's Matron Edyth. The year I was married she put the smithy out with one word.",
+      "Her hands shake now. There's sickbed straw lying out past the last fence that she can't burn, and nobody else will go near it. Look for her {magic_where}."
+     ]
+    },
+    {
+     "id": "bow",
+     "say": "People who can shoot.",
+     "when": [
+      "bow_offered"
+     ],
+     "do": "tell_bow",
+     "answer": [
+      "Lyra Fenwick, the warden. She's hurt her shoulder and she's telling everybody she hasn't.",
+      "There's a stag out there some fool shot badly, and she can't finish it. Look for her {bow_where}."
+     ]
+    },
+    {
+     "id": "hand",
+     "say": "People with quick fingers.",
+     "when": [
+      "hand_offered"
+     ],
+     "do": "tell_hand",
+     "answer": [
+      "Are you asking, or warning me?",
+      "Dain Holloway has bought a box he can't open. Look for him {hand_where}. And keep away from my till."
+     ]
+    },
+    {
+     "id": "hand_here",
+     "say": "People with quick fingers.",
+     "when": [
+      "hand_here"
+     ],
+     "do": "tell_hand",
+     "answer": [
+      "Are you asking, or warning me?"
+     ],
+     "to": "box"
+    },
+    {
+     "id": "later",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "box": {
+   "says": [
+    {
+     "when": [
+      "!dain_dead"
+     ],
+     "say": "This is Dain Holloway's. They marched him off with the levy, and he left it under my bar. The man he had it from is dead, and the key is in the river."
+    },
+    {
+     "when": [
+      "dain_dead"
+     ],
+     "say": "This was Dain Holloway's. The man he had it from is dead, and so is Dain, and the key is in the river."
+    },
+    "I'd like to know what I'm keeping. I'll not have it broken open."
+   ],
+   "again": [
+    "Still shut."
+   ],
+   "rows": [
+    {
+     "id": "never",
+     "say": "I've never opened a lock.",
+     "answer": [
+      "It has {pins}, he said. You push one until it gives, and it tells you when you're too far to one side. His picks are in the bag there. They snap, if you hurry."
+     ]
+    },
+    {
+     "id": "yes",
+     "say": "Give it here.",
+     "do": "take_hand",
+     "answer": [
+      "Quietly. I've guests."
+     ],
+     "ends": true
+    },
+    {
+     "id": "no",
+     "say": "I'd sooner not.",
+     "answer": [
+      "Then it stays where it is."
+     ],
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "Here. Mind the wood."
+   ],
+   "rows": [
+    {
+     "id": "yes",
+     "say": "Hold it still.",
+     "do": "again_hand",
+     "answer": [
+      "I am holding it still."
+     ],
+     "ends": true,
+     "once": false
+    },
+    {
+     "id": "no",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  },
+  "open": {
+   "says": [
+    "Letters. Eleven letters, tied with a ribbon. Well, that's nobody's business but hers who wrote them.",
+    "Take the picks with you. I don't want them found under my bar."
+   ],
+   "again": [
+    "Take the picks with you."
+   ],
+   "rows": [
+    {
+     "id": "learn",
+     "say": "Did Dain ever say how it's done?",
+     "do": "learn_hand",
+     "answer": [
+      "To half the room, one night. Go low, keep out of the light, and come from behind. That holds for a purse, and it holds for a man with a sword.",
+      "And he needn't have his back square to you, he said. Half a turn is enough. Then he had Harl's hat off to show us, and Harl never felt it."
+     ],
+     "ends": true
+    }
+   ]
+  }
+ }
+}

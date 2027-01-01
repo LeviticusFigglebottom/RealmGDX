@@ -110,7 +110,7 @@ static func given(lv: Node, slot: int, resting := false) -> Dictionary:
 		var g := TownDuty.goal(tl, lv, resting)
 		if g != "":
 			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
-	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) == LineT.QUEST_KIND:
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) in [LineT.QUEST_KIND, WaysBook.KIND]:      # (what he has just said yes to)
 		return {}
 	var k := TownKin.goal(lv)
 	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}

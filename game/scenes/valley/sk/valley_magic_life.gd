@@ -135,6 +135,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 		if String(judged["what"]) == "harm":
 			StreetEyes.of(lv).taken_for_harm(lv as LivingValley, slot, recipe, from, to, res, met)
 		StreetEyes.of(lv).on_cast(lv as LivingValley, slot, recipe, from, judged)
+	ValleyWays.on_cast(lv, slot, recipe, from, to)        # Matron Edyth's straw
 	OldRites.on_cast(lv, slot, recipe, from, to)          # a place of magic it was laid on
 	if not bool(res.get("matter", false)):
 		SpellTraces.of(lv).on_cast(slot, recipe, from, to)     # burnt grass, a watch-fire

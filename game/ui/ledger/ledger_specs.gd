@@ -112,7 +112,10 @@ static func make_model(page_id: StringName, ctx: Dictionary) -> Object:
 			return ThemeChoiceModelT.new(ctx.get("theme_registry"), slot, st)
 		&"spells":
 			var bridge: Variant = s.get(&"m9_spell_bridge") if s != null else null
-			return SpellComposerModelT.new(bridge as ValleyM9SpellBridge, slot, st)
+			var sm := SpellComposerModelT.new(bridge as ValleyM9SpellBridge, slot, st)
+			var gs: Variant = s.get(&"game_session") if s != null else null
+			sm.craft = (gs as GameSession).get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs is GameSession and bridge != null else null      # (asked, never made: a session outside the walked valley has none)
+			return sm
 		&"mods":
 			# The data-pack mod manager: the host stages packs for the next start; it works on the title too (no session).
 			return SettingsModsSaveModelT.new(s, slot, st, slot == 0, String(ctx.get("mods_dir", "")))

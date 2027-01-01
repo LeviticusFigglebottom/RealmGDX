@@ -763,6 +763,7 @@ func _register_session_subsystems() -> void:
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
 	SpellCraft.register(self)  # what he was taught of magic, his licence and his pouch (PLYR, spell_craft): asked for only later, a load would drop it
+	WaysBook.register(self)  # cloud SK: what of the three first lessons is done (PLYR, ways)
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)

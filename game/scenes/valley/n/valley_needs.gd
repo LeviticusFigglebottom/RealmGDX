@@ -1268,6 +1268,7 @@ func card_choices(slot: int) -> Array:
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
 			out.append({"id": "dress", "text": ScreenWords.put(ScreenWords.w(L["dress"]), [dp]), "hint": ScreenWords.w(L["dress_hint"]), "enabled": have >= dp})
+		out.append_array(ValleyWays.healer_rows(host, HEALER_KEY))          # cloud SK: what a story has to say to her, which stands in her talk
 		out.append_array(ValleyMagicLife.healer_rows(host, HEALER_KEY))     # cloud SK: she teaches too, and this card may have the key before her talk
 		out.append_array(ValleyTeachers.healer_rows(host, HEALER_KEY))
 	out.append({"id": "leave", "text": ScreenWords.w(L["leave"]), "hint": "", "enabled": true})
@@ -1318,6 +1319,10 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "room":
 		_card.dismiss()
 		choose(_card_slot, choice_id)
+		return
+	if choice_id.begins_with(TalkScenes.KEPT):
+		_card.dismiss()
+		ValleyWays.open_kept.call_deferred(host, HEALER_KEY, choice_id)
 		return
 	if choice_id == ValleyMagicLife.ASK:
 		_card.dismiss()
