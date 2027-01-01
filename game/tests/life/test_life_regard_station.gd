@@ -88,6 +88,9 @@ func _first_words(n: int) -> Dictionary:
 			LJ.face(v, a.pos)
 			await LJ.press(self, v, &"interact")
 			await _frames(1)
+			if v.hud_orchestrator.is_interaction_card_open():      # the key was somebody's counter beside them: put away
+				LJ.press_card(v, "leave")
+				await _frames(2)
 			if talk.is_open():
 				met[talk.talking_key] = true
 				for l: Dictionary in talk.last_response.get("lines", []):
