@@ -281,6 +281,7 @@ func _boot(tag: String) -> void:
 ## Stands in rings about each place ([name, point]) and presses E wherever the HUD is empty: {silent, bad, seen}.
 func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 	var silent := 0
+	var shut := 0                          # spots lost to a page that would not go away
 	var bad: Array[String] = []
 	var seen := {}
 	for place: Array in places:
@@ -290,6 +291,9 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 				var c: Vector3 = place[1]
 				await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
 				if lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					await _clear()             # somebody's card came up by itself: put away, and the spot is played all the same
+				if lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					shut += 1
 					continue
 				if _words() == "":
 					await _settle(18)          # a prompt that is only on its way (0.3 s) is not a silent key
@@ -316,7 +320,7 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 				if _state() != s0:
 					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
 					await _clear()
-	return {"silent": silent, "bad": bad, "seen": seen}
+	return {"silent": silent, "bad": bad, "seen": seen, "shut": shut}
 
 
 ## Round every place the words of the pieces against the words of the whole: {n, worded, differ, frames}.
@@ -520,7 +524,7 @@ func _run() -> void:
 	lv.planted_old_reach = true
 	var sw10 := await _sweep(old, [4.5, 5.5])
 	lv.planted_old_reach = false
-	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw10.bad as Array).size(), int(sw10.silent)])
+	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d, behind a page %d, words met %s" % [(sw10.bad as Array).size(), int(sw10.silent), int(sw10.shut), sw10.seen])
 	await _end()
 
 
