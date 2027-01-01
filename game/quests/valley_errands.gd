@@ -406,7 +406,13 @@ func accept(slot: int, errand_id: String) -> Dictionary:
 		return {"ok": false, "error": "no session"}
 	if not _entry(slot, errand_id).is_empty():
 		return {"ok": false, "error": "already taken", "quest_id": quest_id_of(errand_id)}
-	var ok: bool = s.quest_log.accept_quest(slot, quest_of(r), _tick())
+	var q := quest_of(r)
+	var ok: bool = s.quest_log.accept_quest(slot, q, _tick())
+	if ok:
+		var of_town := bool(r.get("town", false))
+		s.quest_log.set_task(slot, quest_id_of(errand_id), {"who": String(q["giver_name"]) if String(q["giver_name"]) != "" else String(s.settlement_name(int(q["settlement_id"]))), "why": String(q["surfaces"]["journal_full"]),
+			"scale": PlayerQuestLog.SCALE_TOWN if of_town else PlayerQuestLog.SCALE_ERRAND, "due": _tick() / TICKS_PER_DAY + int(q["clock"]["days_remaining"]),
+			"if_late": String((ThemeData.table(TOWN_REL).get("words", {}) as Dictionary).get("if_late", "")) if of_town else (words("if_late") if r.has("ways") else giver_word("if_late"))})
 	return {"ok": ok, "quest_id": quest_id_of(errand_id), "error": "" if ok else "the journal refused it"}
 
 

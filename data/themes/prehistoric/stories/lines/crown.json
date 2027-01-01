@@ -279,7 +279,7 @@
       "later": "A year on, no goat goes missing among {realm}. Meat is shared at the same measure every week. The cage still stands on the dancing ground, empty mostly, and children walk around it. The long hearth is very quiet; songs got some people notched.",
       "after": {"title": "Fine Weather",
         "body": "{elder} takes the long way round the cage. \"Seven sleeps, and nobody's lost so much as a fish-hook. I ought to be pleased.\" The stick taps a bar. \"The story-singer was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the lodge flap. \"Fine weather. If anyone asks, that's all I said.\""},
-      "town": {"0": "You stood with {hand}, didn't you? No, no. Very wise. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
+      "town": {"0": "{hand} has it all in hand now. No, no, I'm glad of it. Very glad. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
       "mark": {"prop": "palisade", "prompt": "Look at the cage", "title": "Room at the Bottom", "look": "The cage stands open, with clean rushes in it. A knotted cord hangs from the bars, a knot for each name. {hand} ties a very even knot, and has left a good arm's length of cord."},
       "effects": {
         "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward."},
