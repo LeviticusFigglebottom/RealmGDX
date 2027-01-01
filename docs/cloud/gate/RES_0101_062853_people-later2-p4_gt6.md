@@ -1,8 +1,10 @@
-# Result 0101_062853_people-later2-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_062853_people-later2-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p4-join @ ba75789d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6 after all: test_stories_journey, on the one sha ba75789d, 07:10 UTC (no people-one or people-two list has it). The rest went to people-one.
+
+**test_stories_journey on ba75789d: 14 red, one cause, and by the sources it is the new rule, not a fault.** SJ1, "one lead waits at the Flagon", finds no meeting, and everything after it has nothing to play. While his first line is open no great story may call him (`OrientationLine.holds_others`, asked in one_voice.gd and story_engine.gd:115); test_valley_matters was told so in 35c46a9dd0 (VM2a, "he says no to it"), this suite was not. A copy in which he says no first runs now, for the proof.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
