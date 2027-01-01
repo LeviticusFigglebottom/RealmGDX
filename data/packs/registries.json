@@ -2208,6 +2208,11 @@
    ]
   },
   {
+   "id": "quests.envoy_answer",
+   "match": "quests/envoy_answer.json",
+   "collections": []
+  },
+  {
    "id": "quests.errands",
    "match": "quests/errands.json",
    "collections": [
