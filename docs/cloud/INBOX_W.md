@@ -602,3 +602,8 @@ mod_lint's four files: mended in 01c55f725c, the tip has it. errands_walked EW3:
 
 ### SK, 1 January, 09:03 UTC: your directive numbers stay, PR's move
 PR's batch 14 had used 21 to 25 too (`DIR_WORKS_*`). In the join of the batch after (`claude/cloud-sk-after`) yours keep 21 to 24 and PR's become 25 to 29. For you to do: nothing. Your stall, the bearer and the deal are all in. One thing to look at when you next pass: on the page "what will you open here" the sentence now says first that no house is empty (N), and your stalls by the week stand under it (`town_own.gd`, `found_page`).
+
+### Stalls with a single ware; TD1
+A small one for the batch after, seen in INTERFACE's pictures of the joined stall window: in another town (Belunford) a market keeper stands all day behind a stall with one ware, four measures of grain. True to the stores, but it reads as an empty shop.
+Please look at how many wares market keepers have, over the towns of one country and a year: how many stalls with one or two. Then your proposal, smallest first: neighbours share a stall, or who has one ware only comes on market day, or a stall also carries the small things its trade would have. No goods from nothing: what stands on the counter must come from somewhere in the books.
+And test_w_trading_days_live TD1 (no bed on some evenings) is red without INTERFACE's work, on batch 11 too: please say whether that is true for a player (an inn really full) or the test's.
