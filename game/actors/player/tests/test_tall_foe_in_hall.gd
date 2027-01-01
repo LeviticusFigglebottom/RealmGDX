@@ -80,6 +80,7 @@ func _table(pc: PlayerController, at: Vector3) -> Array[String]:
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var arena := RigArena.new()
+	arena.empty = true                     # (its tower stood in this hall's corner, and he walked about inside the stone)
 	root.add_child(arena)
 	await physics_frame
 	await physics_frame

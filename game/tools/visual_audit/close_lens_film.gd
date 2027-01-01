@@ -195,7 +195,11 @@ func _valley() -> void:
 		lv.ai_director.set_hour(hour)
 		for i in 240:
 			await physics_frame
-	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
+	if _args.has("posts"):
+		await _past_posts(e)
+		return
+	if not _args.has("delve") or not _args.has("alone"):
+		await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("stands"):
 		await _stands(e)
 	if _args.has("delve"):
@@ -210,6 +214,77 @@ func _valley() -> void:
 		await _walk("delve", lv.player_actor.global_position, Vector3(sin(lv.player_actor.face_yaw), 0, cos(lv.player_actor.face_yaw)))
 	lv.queue_free()
 	await process_frame
+
+
+## Past what stands thin and free in the hall at the height of his head (a post, a rail's end): along it, the lens behind him and straight
+## ahead, there and back, and once looking across. `turned` in the lines "POST": the most the lens goes round him in a tick, beside what he turns himself.
+func _past_posts(e: Dictionary) -> void:
+	var out := (e["out_dir"] as Vector3).normalized()
+	var at: Vector3 = e["inside"]
+	_pc.actor.global_position = at + Vector3.UP * 0.05
+	_pc.set_view(&"tp")
+	_pc.cam.make_current()
+	_pc.cam_pitch = -0.15
+	_from = at
+	await _film("posts", 30)
+	var got := _flood(at, -out)
+	var space := root.get_world_3d().direct_space_state
+	var thin: Array[Vector3] = []
+	for c: Vector3i in got:
+		var p := Vector3(at.x + c.x * CELL, float(got[c][0]) + 1.55, at.z + c.z * CELL)
+		for i in 12:
+			var d := Vector3(sin(i * TAU / 12.0), 0, cos(i * TAU / 12.0))
+			var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * 1.2, 1, [_pc.actor.get_rid()]))
+			if h.is_empty():
+				continue
+			var hit: Vector3 = h["position"]
+			var side := d.cross(Vector3.UP)
+			var free := true
+			for s: float in [0.4, -0.4]:
+				free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(hit + side * s - d * 0.2, hit + side * s + d * 0.8, 1)).is_empty()
+			if free and thin.all(func(q: Vector3) -> bool: return q.distance_to(hit) > 0.6):
+				thin.append(hit)
+	print("POSTS: %d thin things: %s" % [thin.size(), thin.map(func(q: Vector3) -> String: return str((q - at).snappedf(0.1)))])
+	for post in thin.slice(0, 4):
+		for cross_: float in [0.0, PI * 0.5]:
+			var best: Array = []
+			for i in 8:                       # the longest free line by it
+				var d := Vector3(sin(i * TAU / 8.0), 0, cos(i * TAU / 8.0))
+				var line := PackedVector3Array()
+				for k in range(-7, 8):
+					var want := post + d.cross(Vector3.UP) * 0.65 + d * (k * CELL)
+					var c := Vector3i(roundi((want.x - at.x) / CELL), roundi((post.y - 1.55 - at.y) / 1.5), roundi((want.z - at.z) / CELL))
+					if got.has(c):
+						line.append(Vector3(at.x + c.x * CELL, got[c][0], at.z + c.z * CELL))
+				if best.is_empty() or line.size() > (best[0] as PackedVector3Array).size():
+					best = [line, d]
+			var way: PackedVector3Array = best[0]
+			if way.size() < 6:
+				print("POST at %s: no way by it" % (post - at).snappedf(0.1))
+				continue
+			_pc.actor.global_position = way[0] + Vector3.UP * 0.05
+			_pc.cam_yaw = atan2((best[1] as Vector3).x, (best[1] as Vector3).z) + PI + cross_
+			await _film("posts", 40)
+			var most := 0.0
+			var swings := 0
+			var side_was: float = _pc.room_lens._want_side
+			for back in 2:
+				for p in way:
+					for i in 30:
+						var d := Vector3(p.x - _pc.actor.global_position.x, 0, p.z - _pc.actor.global_position.z)
+						if d.length() < 0.2:
+							break
+						_pc.actor.command(&"move", {"dir": d.normalized(), "sprint": false})
+						var was := _pc.cam.global_position - _pc.actor.global_position
+						await _film("posts", 1)
+						var now := _pc.cam.global_position - _pc.actor.global_position
+						most = maxf(most, absf(Vector2(was.x, was.z).angle_to(Vector2(now.x, now.z))))
+						if _pc.room_lens._want_side != side_was:
+							side_was = _pc.room_lens._want_side
+							swings += 1
+				way.reverse()
+			_pc.actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+			print("  [FAIL] POST at %s looking %s :: %d steps there and back, the lens goes round him at most %.1f degrees in a tick, %d changes of shoulder" % [(post - at).snappedf(0.1), "ahead" if cross_ == 0.0 else "across", way.size(), rad_to_deg(most), swings])
 
 
 ## Tight places of the Flagon where somebody stops (the hall's own metres, +z to its door): between the settle and the back window by the

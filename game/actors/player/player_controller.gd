@@ -1741,6 +1741,7 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 static var both_whole := true
 const BOTH_EDGE := 0.06                    # rad kept free at the upper and the lower edge
 const BOTH_WIDER_DEG := 10.0
+const BOTH_OPENS_DPS := 150.0
 var _both_more := 0.0
 var _tilt_haste := 0.0                     # 1: the view does not hold both now and follows quicker
 
@@ -2725,12 +2726,16 @@ func update_camera(dt: float = -1.0) -> void:
 		var low := atan2(body.origin.y - c.y, maxf((body.origin - c).dot(flat_way), 0.3))
 		var high := atan2(_foe_at.y + _foe_h - c.y, maxf((_foe_at - c).dot(flat_way), 0.5))
 		var more := clampf(rad_to_deg(high - low + BOTH_EDGE) - cam.fov, 0.0, BOTH_WIDER_DEG)
-		_both_more = more if snap else lerpf(_both_more, more, 1.0 - exp(-12.0 * eff_dt))
+		var eased := lerpf(_both_more, more, 1.0 - exp(-12.0 * eff_dt))
+		# (the arm runs in at the room's pace, and the ease came after it: what the two need just now is opened at once)
+		var bare := clampf(rad_to_deg(high - low + BOTH_EDGE * 0.4) - cam.fov, 0.0, BOTH_WIDER_DEG)
+		_both_more = more if snap else maxf(eased, minf(bare, _both_more + BOTH_OPENS_DPS * eff_dt))
 		cam.fov += _both_more * smoothstep(0.0, 0.25, _big)
 		var half_now := deg_to_rad(cam.fov) * 0.5
 		var his := low + half_now - BOTH_EDGE * 0.4
 		var crest_low := high - half_now + BOTH_EDGE * 0.4
-		var held := maxf(minf(e.x, his), minf(crest_low, e.x))
+		# (no height for both free edges: the two share what is missing, not his soles alone)
+		var held := minf(e.x, his if crest_low <= his else (his + crest_low) * 0.5)
 		if held < e.x:
 			cam.global_basis = Basis.from_euler(Vector3(lerpf(e.x, held, smoothstep(0.0, 0.25, _big)), e.y, e.z))
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
