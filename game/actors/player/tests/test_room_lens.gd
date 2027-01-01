@@ -250,6 +250,14 @@ func _run() -> void:
 	await _round_the_house(arena, at, false)
 	RoomLens.before = 0
 	_ok("RL7", _s.middle * 10 > _s.ticks, "planted: slow from shoulder to shoulder he is seen in the middle, %d of %d ticks" % [_s.middle, _s.ticks])
+	for way: int in [0, 8]:
+		RoomLens.before = way
+		_reset()
+		var in_corner := await _player(arena, at + Vector3(-1.6, 0, 1.8), false)
+		await _go(in_corner, Vector3.ZERO, TAU / 5.0, 15.0, "looks round in the corner")
+		print("       CORNER way %d: his eyes %d of %d, %d changes %s" % [way, _s.out, _s.ticks, _s.changes, _s.where])
+		await _done(in_corner)
+	RoomLens.before = 0
 
 	RoomLens.on = false
 	await _round_the_house(arena, at, false)

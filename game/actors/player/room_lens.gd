@@ -34,7 +34,8 @@ const OUT_S := 0.35
 const BACK_S := 0.5
 const MUCH_M := 0.85
 const STAYS_S := 0.3
-const STEADY := 0.8               # rad a second: who looks round faster has other walls behind him in a moment: that room does not count
+const AHEAD_S := 0.35              # who looks round has other walls behind him in a moment: what is free there so long from now counts too
+const AHEAD_MOST := 1.0            # rad
 const SIDE_RATE := 7.0
 const RAISED_OUT := 0.45
 const BACK_M := 0.6
@@ -66,7 +67,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
-static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder)
+static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there)
 static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
@@ -234,7 +235,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		out = false
 	_last = feet
 	_init_ = true
-	var steady := snap or absf(angle_difference(_yaw_was, yaw)) <= STEADY * dt
+	_turning = 0.0 if snap else lerpf(_turning, angle_difference(_yaw_was, yaw) / dt, 1.0 - exp(-12.0 * dt))
 	_yaw_was = yaw
 	_q.exclude = excl
 	var soft := func(rate: float) -> float: return 1.0 if snap else 1.0 - exp(-rate * dt)
@@ -275,6 +276,10 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	if into_walls:
 		got = maxf(got, NEAR_M)
 	var tight := got < LEAST_M
+	# where he will be looking in a moment: a shoulder that has a wall there is left while there is still time, and no room counts that ends there
+	var soon := clampf(_turning * AHEAD_S, -AHEAD_MOST, AHEAD_MOST)
+	var then := got if absf(soon) < 0.1 else _free(space, from, _way(yaw + soon, level, _want_side, slant), [])
+	var ends_soon := then < LEAST_M and not before & 8
 	# a door's jamb or a pillar close beside the lens fills a third of the picture: nearer to him it stands before that
 	var right := Basis(Vector3.UP, yaw).x * _want_side
 	var full := _way(yaw, up, _want_side, slant)
@@ -288,8 +293,10 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 				break
 	_beside = move_toward(_beside, 1.0 if beside else 0.0, 3.0 * dt) if not snap else float(beside)
 	# the other shoulder, when there is more room behind it
-	var there := _free(space, from, _way(yaw, level, -_want_side, slant), []) if (got < 0.95 or _want_raise > 0.0) and signf(side) == _want_side and absf(side) > 0.5 else 0.0
+	var there := _free(space, from, _way(yaw, level, -_want_side, slant), []) if (got < 0.95 or ends_soon or _want_raise > 0.0) and signf(side) == _want_side and absf(side) > 0.5 else 0.0
 	var over_there := there > maxf(here, got) + 0.5 or there >= LEAST_M + 0.1 and (tight or _want_raise > 0.0) and here < LEAST_M
+	if ends_soon and not over_there and there >= LEAST_M + 0.1 and signf(side) == _want_side and absf(side) > 0.5:
+		over_there = _free(space, from, _way(yaw + soon, level, -_want_side, slant), []) >= LEAST_M + 0.3
 	# neither has any: further out over the shoulder it has
 	var plain := THIRD * tan(half) * aspect * (1.0 - _hall)
 	var far_out := WIDE_THIRD * tan(half) * aspect * (1.0 - _hall)
@@ -315,7 +322,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
 		over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
 	_side_t = _side_t + dt if over_there else 0.0
-	if _side_t > (0.25 if tight else 0.4) or snap and over_there:
+	if _side_t > (0.25 if tight and before & 8 else 0.08 if tight or ends_soon else 0.4) or snap and over_there:
 		_want_side = -_want_side
 		_side_t = 0.0
 	# between two walls (a passage, a stair between its walls) near the middle, or the one beside the lens fills the picture
@@ -326,7 +333,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	# the state
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
-	_much_t = _much_t + dt if got >= MUCH_M and (steady or before & 2) else 0.0
+	_much_t = _much_t + dt if got >= MUCH_M and (then >= MUCH_M or before & 2) else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
@@ -468,6 +475,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 var _last := Vector3.ZERO
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
+var _turning := 0.0                # rad a second
 
 
 static var _given := 0.0
