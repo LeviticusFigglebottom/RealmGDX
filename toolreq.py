@@ -10,6 +10,7 @@ while True:
             for l in L:
                 if (l.startswith('ROOST') or 'before the riddles' in l): blk=True
                 if rx.match(l) or 'SCRIPT ERROR' in l or (n in('roost','MY_COPY_roost') and blk): M.append(l[:60000])
+            if len(M)>3000 or sum(map(len,M))>2000000: C={}; [C.__setitem__(x,C.get(x,0)+1) for x in M]; M=[(f'({c} times) ' if c>1 else '')+x for x,c in list(C.items())[:400]]
             T+=[l+('' if n.startswith('lords') else f'   [{n}]') for l in M if l.startswith('TABLE')]
             A.append((n+(' (still running)' if run else ''),M,run))
         if not T and not any(m for _,m,r in A if not r): continue

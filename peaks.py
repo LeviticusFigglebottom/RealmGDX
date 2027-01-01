@@ -17,7 +17,7 @@ for f in glob.glob('/home/user/w/q/*.json'):
     try: d=json.load(open(f))
     except Exception: continue
     if d['wt'].endswith(('tpl','tp2','tp3','tp4','tp5','tp6','tp7','tp8','tp9','qst','tqn','rms')):                  # journeys that begin as a player's does, with the new hall, need more
-        d['mem']=max(5.5,CP.get(d['name'].split('.')[0],0)); json.dump(d,open(f+'.t','w')); import os; os.replace(f+'.t',f); continue
+        n=d['name'].split('.')[0]; m=max(pk.get(n,0),CP.get(n,0)); d['mem']=1.0 if n=='data_tools' else round(m+.4,1) if 2.5<m<4.2 else round(max(5.5,m+.2),1); json.dump(d,open(f+'.t','w')); import os; os.replace(f+'.t',f); continue
     n=d['name'].split('.')[0]
     if n=='data_tools': d['mem']=1.0; json.dump(d,open(f,'w')); continue
     if n in pk and pk[n]<12 and not d.get('alone'):
