@@ -1,23 +1,48 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (part, 6 to come, 03:25 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (part, 5 to come, 03:28 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_fix_companions | **FAIL** | 1 | 277 | 0 | 2 |
+| test_fix_forge | PASS | 0 | 201 | 0 | 1 |
 
 **test_fix_companions** (rc=1, 277 s)
 ```
-FAIL FC9 after a deed, talk gives each companion's own words (two differ)  [{  }]
-FIX COMPANIONS: 10/11 passed
-(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS FC0 New Journey: six companions wait in town, the party is empty  [purse=130 minute=901]
+  first-timer at comp_alden: prompt '[@interact] Ask Ser Alden of Oakhaven to join you' first 'leave' join shut (Alden waits to hear of a good deed of yours: a crag bandit brought down, a gift, a rescue, mercy shown.) -> no
+  first-timer at comp_bram: prompt '[@interact] Ask Bram Ironheel to join you' first 'leave' join shut (Bram wants to see you take a lesson at the drill ring first.) -> no
+  first-timer at comp_hilda: prompt '[@interact] Ask Hilda Brennick to join you' first 'leave' join shut (Hilda Brennick wants 300 copper up front. Your purse holds 130.) -> no
+  first-timer at comp_maren: prompt '[@interact] Ask Sister Maren to join you' first 'join' join open () -> JOINED
+  first-timer at comp_torin: prompt '[@interact] Ask Torin Fairley to join you' first 'leave' join shut (Torin Fairley says the realm does not speak well enough of you yet (standing 0, they want 25).) -> no
+  first-timer at comp_vespera: prompt '[@interact] Ask Vespera the Cutpurse to join you' first 'hear' join shut (Vespera has not taken your measure yet: hear her out.) -> no
+PASS FC1 the first-timer's E and first button take on only Maren; every other card shuts join, not first, with its reason  [joined=["comp_maren"] bad=[] purse 130->130]
+PASS FC2 planted faults: Torin's terms wiped makes a second free join (caught); the Ledger's door is refused  [torin_free_join=true ledger=ask_in_person]
+PASS FC3 before any deed, Talk on a companion's card is shut with a reason and nothing is said  [hint: Sister Maren has seen nothing of how you go about things yet. Do something, and they will have words for it.]
+PASS FC4 a lesson at the drill ring earns Bram: his join is open and first, and he joins  [first=join party=["comp_bram", "comp_maren"]]
+PASS FC5 Vespera's talk: the wrong answer keeps her shut, the right one opens join; she joins  [hear_first=true shut_after_wrong=true open_after_right=true]
+PASS FC6 Hilda's 300: shut while the purse is short; paid by her join button, she joins  [hint='Hilda Brennick wants 300 copper up front. Your purse holds 70.' paid=300]
+PASS FC7 a good deed earns Alden and he is named; the party cap of 4 keeps him waiting  [told=Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him. hint=Ser Alden of Oakhaven shakes their head. 'You already lead 4. There's no room for me.']
+PASS FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: true, words after the press '[@interact] Ask for a bed for the night', the inn's card open: true, slept 840 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"]]
+  (comp_bram said nothing: button {  }, spoken [])
+  (comp_hilda said nothing: button {  }, spoken [])
   (comp_maren said nothing: button {  }, spoken [])
   (E would use comp:card:comp_maren near comp_vespera)
-  (met {  }; he (21.1, 3.2, -10.5), comp_vespera nobody; E could take: rehost:smithy 26.5/2.6, rehost:campfire 127.1/2.6, rehost:quarry 137.8/2.6, rehost:prop:sparring_ring 44.8/2.6, rehost:prop:guild_strongbox 15.2/2.6, rehost:prop:war_council_table 54.2/2.6, rehost:prop:hunters_trailhead 98.2/2.6,
+  (met {  }; he (21.1, 3.2, -10.5), comp_vespera nobody; E could take: rehost:smithy 26.5/2.6, rehost:campfire 127.1/2.6, rehost:quarry 137.8/2.6, rehost:prop:sparring_ring 44.8/2.6, rehost:prop:guild_strongbox 15.2/2.6, rehost:prop:war_council_table 54.2/2.6, rehost:prop:hunters_trailhead 98.2/2.6, rehost:prop:herbalist_glade 135.5/2.6, rehost:prop:hunters_blind 195.5/2.6, rehost:prop:road_patrol 37.0/2.6, rehost:prop:wandering_minstrel 60.6/2.6, rehost:waystone:grand_guild_post 19.1/2.6, rehost:waystone:civic_cathedral_board 134.6/2.6, rehost:waystone:admiralty_wayfarer_post 75.6/2.6, rehost:waystone:assize_exchequer_pillar 16.4/2.6, rehost:waystone:apothecary_physick_post 82.3/2.6, rehost:craft:forge 24.2/2.6, rehost:prop:flagon_kitchen 37.4/2.6, rehost:prop:wise_bench 50.1/2.6, rehost:prop:weavers_loom 37.2/2.6, rehost:prop:potters_yard 49.0/2.6, comp:card:comp_maren 1.0/2.4, comp:card:comp_bram 2.9/2.4, comp:card:comp_vespera 4.5/2.4, faction_hall 20.7/2.6, rumours:sign:0 3.6/3.0, deeds:board 18.9/3.0, deeds:granary 9.7/6.5)
 FAIL FC9 after a deed, talk gives each companion's own words (two differ)  [{  }]
 PASS FC10 0 orphan nodes after the valley is torn down  [delta=0]
 FIX COMPANIONS: 10/11 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_fix_forge** (rc=0, 201 s)
+```
+PASS FF8 0 SCRIPT ERRORs
 ```
 
 **Taken by GT8, 03:19 UTC: test_life_skills, test_life_factions, test_fix_forge, test_fix_lessons, test_fix_crime, test_life_bond, test_life_lines, test_fix_companions.** What is not named here is free.
