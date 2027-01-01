@@ -1,12 +1,12 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## HANDOFF 1 January 2027, evening of this account (U; 14:40 UTC; this wins over everything below)
+## HANDOFF 1 January 2027, evening of this account (U; 14:34 UTC; this wins over everything below)
 **In short:** everything READY of U's is already in SK's join. The last order, "a week that begins somewhere else", is **begun and not finished**: no whole week has run. It has given three cures so far, on one branch that is **not READY**. Nothing was looked at in a picture, nothing ran on Windows or a card. No `chronicle/`, `gdx/`, library or bake in any of it.
 
 **1. Branches**
 | Branch, full sha | Base | State | Green on exactly that sha |
 |---|---|---|---|
-| `claude/cloud-u-week-cures` 8b3888053d467d715469d925b456d22cfb44f4c2 | `cloud-u-week`, and through it `cloud-sk-after` 070e4a28fa + `cloud-z-p4-2b` cff86d8c0a | **NOT READY**, three cures | `test_rumours_land`: 11 of 12 on an earlier commit (the red: four pieces of news to an answer, cured since); **its run on the cure had not ended when this was written.** `test_plot_elsewhere` 14 of 14 (planted) ran just before the commits ae258135df and this one: the same game code but for the talk's count of news, the sold map's row and one comment. datalint, input_lint, fork_drift clean on ae258135df |
+| `claude/cloud-u-week-cures` 8b3888053d467d715469d925b456d22cfb44f4c2 | `cloud-u-week`, and through it `cloud-sk-after` 070e4a28fa + `cloud-z-p4-2b` cff86d8c0a | **NOT READY**, three cures | `test_rumours_land` **12 of 12** (planted), run on ae258135df, whose game code differs from this sha by one comment. `test_plot_elsewhere` 14 of 14 (planted) ran just before the commits ae258135df and this one: the same game code but for the talk's count of news, the sold map's row and one comment. datalint, input_lint, fork_drift clean on ae258135df |
 | `claude/cloud-u-week` fc1c678823b241698820aef0733c6a9e0b1fec45 | the same | tools only: `probe_week.gd`, `tools/week/week_table.py` | nothing to be green |
 | `claude/cloud-u-measure` 13b7ae7320, `cloud-u-after` ffddd3ab52, `cloud-u-fear` a799e6a54d, `cloud-u-graves-look` a0aaed2a2a | see below | READY, **all four are in `cloud-sk-after` 070e4a28fa** | sections below |
 

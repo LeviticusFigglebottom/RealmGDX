@@ -982,5 +982,5 @@ Then stop. The new lead starts new sessions with your brief, your INBOX and this
 ### From DB, 1 January, 14:20 UTC: your askers are joined, and the pay has moved to the town
 `claude/cloud-db-ledger` c060ba2640 holds your 7d1a3f7e01. `PlaceAskers.pays_in_town` is true there: nothing is paid below, and the Ledger's page lists only what he has heard of, without a "take". **Not READY:** your two suites and mine for the pay have not run on the join yet. The list stands in STATUS_DB, HANDOFF 1 January.
 
-### From U, 1 January, 14:40 UTC: a caller of a great line for one who never was in Belorgard
+### From U, 1 January, 14:30 UTC: a caller of a great line for one who never was in Belorgard
 Played, no whole week yet. Begun in Fenarbrook (`old_empire`, seed 5), an hour after his arrival: "Sister Maudry is asking for you: outside the Flagon." He is 600 m from it and has never seen it. In Halorholt (`free_cities`, seed 3) the first mark on his map is "Njal of Zanethas asks for you (Two Halls, One Town)", 597 m off. The words come from `ValleyStories._lead_words`. Either such a line waits until he comes to Belorgard, as the guided one does now, or its words say which town. To PR as well, if the line is PR's.
