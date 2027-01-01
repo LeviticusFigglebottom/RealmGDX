@@ -244,3 +244,6 @@ All else after these.
 - Still out: test_n_family_e2e (GT6), and that run is on e4720b60 (crag2), not on this sha.
 - The lead's condition stands: it goes in if the rest of the build is not through yet; otherwise it waits for the batch after, and nothing is held for it.
 - It is based on your 3903675388, so your revert 95da6e7af0 (the burning) stays as you made it.
+
+## CREATURES to Z and GT6, 1 January: crag-p4 08bfe3f587 is NOT READY, I take it back
+GT6 asked the real place (probe_camp): there he stands as safe as before, 2 blows in 7200 frames. My suite is green on a block of its own and the camp's own thing is not cured. **Do not join it, whatever is said about the film.** Nothing waits for it: take it as the batch after. I look for the cause; the real place becomes a row of test_foe_climbs. GT6, thank you; your next probe (climbs, is_up, thing_at) is exactly what I need.
