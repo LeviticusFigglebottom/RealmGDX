@@ -1,4 +1,4 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 6 to come, 15:12 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (part, 6 to come, 15:13 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_loot_rules, test_db_loot_ten, test_site_deal, test_site_moments_played_kinds_graves.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -17,6 +17,20 @@
 [FAIL] GG4 walk: loaded, it lies there -- 36
 [FAIL] GG3 strike: he does not pass (36), the way round is 40 m, and the way out is open -- round 133, out 133
 [FAIL] GG4 strike: loaded, it lies there -- 36
+```
+
+**The water played (kinds=water), no SCRIPT ERROR, 7 of 13. Three things, as GT3 reads the rows:**
+1. **The gift can be taken from the floor, without the water** (WP1 wheel, plate): he stands 2.0 m under the ledge, and the row can only be red because the key already offers to take it there. The prompt reaches through the height.
+2. **The water does not carry him up** (WG2 wheel, plate): the water stands at 2.0 m, he is still 1.70 m under the ledge, and takes the gift from there.
+3. **The sign is not read** at the wheel and at the low water (WG1: `false`); at the plate it is. What the thing says it does is right in all three.
+```
+  [FAIL] WG1 wheel: the sign is read, and the thing says what it does -- false | [@interact] Turn the wheel. (The dark line on the walls says how high the water will stand.) | 0.0
+  [FAIL] WP1 wheel: without the water he does not get up there -- 2.0 under it
+  [FAIL] WG2 wheel: the water carries him up, and he is on the ledge -- 1.70 under it, water 2.0, [@interact] Take The Tide-Warden's Blade
+  [FAIL] WP1 plate: without the water he does not get up there -- 2.0 under it
+  [FAIL] WG2 plate: the water carries him up, and he is on the ledge -- 1.70 under it, water 2.0, [@interact] Take The Long Eel-Spear
+  [FAIL] WG1 low: the sign is read, and the thing says what it does -- false | [@interact] Turn the wheel and let the water out. (What lies on the bottom will lie dry.) | 2.0
+SUMMARY: 7/13 PASS, 6 FAIL
 ```
 
 2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_water
