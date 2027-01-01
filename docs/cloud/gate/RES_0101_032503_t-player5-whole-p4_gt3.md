@@ -1,9 +1,7 @@
-# Result 0101_032503_t-player5-whole-p4_gt3 (part, 1 to come, 04:16 UTC, by GT3)
+# Result 0101_032503_t-player5-whole-p4_gt3 (FINAL, 04:20 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ a308bf270; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_town_dead.before.** Whoever takes one of these: name it in your RES file, and it leaves this list.
-
-**FINAL for GT3's four, on a308bf270b: test_magic_on_the_fallen, test_first_morning and test_z_first_hour GREEN, test_town_dead red in TD10 only** (its run with REALM_TEST_AS_BEFORE=1 still follows). GT4 has the other four.
+**FINAL for GT3's four, on a308bf270b: test_magic_on_the_fallen, test_first_morning and test_z_first_hour GREEN, test_town_dead red in TD10 only** (it goes on in 0101_042001_t-player8-p4, where T has mended it; GT3). GT4 has the other four.
 
 **test_town_dead, for T: the wait of forty hours ends with the baker never found free and out of doors, and she is then struck at indoors**, where no blow meets her (`baker would not fall: phase indoors`). Every TD row before TD10 is green. The suite's own lines, whole:
 ```
