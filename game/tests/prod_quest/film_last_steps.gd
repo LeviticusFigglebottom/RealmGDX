@@ -26,7 +26,8 @@ func _rein_room(mo: ValleyMounts) -> void:
 		hb.place(c, HEADS[t])
 		v.player_ctrl.cam_yaw = HEADS[t] + PI * 0.75
 		await create_timer(0.6).timeout
-		print("FILM %d: room beside her %s, prompt '%s'" % [t, mo.dismount_spot(s) != Vector3.INF, mo.prompt_for(s)])
+		var own := root.gui_get_focus_owner()
+		print("FILM %d: room beside her %s, prompt '%s'; a page open %s, focus %s, place near %s" % [t, mo.dismount_spot(s) != Vector3.INF, mo.prompt_for(s), v._is_any_modal_open(), own.get_path() if own != null else "", mo.place_near(hb)])
 		for down: bool in [true, false]:
 			var e := InputEventKey.new()
 			e.keycode = KEY_E
@@ -35,7 +36,7 @@ func _rein_room(mo: ValleyMounts) -> void:
 			Input.parse_input_event(e)
 			await create_timer(0.12).timeout           # a finger's time: two drawn frames can pass between two steps of the clock
 			if down:
-				print("FILM %d: pressed, and she is to go %s" % [t, mo._last.get(s, "nowhere")])
+				print("FILM %d: pressed, and she is to go %s" % [t, mo._last.get(s, "nowhere")], " toast '%s'" % mo.last_toast)
 		var n := 0
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 6000:

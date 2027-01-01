@@ -2166,6 +2166,7 @@ func _mwh_bind(p: Dictionary) -> void:
 	# Keep OnboardingOverlay non-blocking and automatically suppressed during headless / automated gate runs.
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+		world_hud.onboarding_overlay.put_away(local_slot)
 
 	# Wire mutual suppression with DialoguePanel, PauseMenu, and InnHUD/CaptionStrip.
 	world_hud.connect_dialogue_panel(panel)
