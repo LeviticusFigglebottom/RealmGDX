@@ -21,6 +21,7 @@ const STANDS := 0.12               # m, the middle of what is before the trunk
 const BOARD := 0.20
 const CELL := 0.02
 const DEEP := 0.04
+const LIMB := 12                    # cells: no limb of his is thicker than twice this
 const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_back": 0, &"arms_hip": 1, &"stow_hip": 1, &"arms_hip_r": -1, &"buckler_belt": 1}
 
 const MAN := {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = ""}
@@ -395,16 +396,12 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 		var inv := trunk.affine_inverse()
 		if not maps.has(side):
 			var map := {}
-			var flesh := {}
 			for i in body.size():
 				var q := inv * body[i]
 				var out := -q.z if side == 0 else q.x * side
 				var c := Vector2i(roundi((q.x if side == 0 else q.z) / CELL), roundi(q.y / CELL))
 				map[c] = maxf(map.get(c, -INF), out)
-				if _loose[i] == 0:
-					flesh[c] = maxf(flesh.get(c, -INF), out)
 			maps[side] = map
-			maps[[side]] = flesh
 			if side == 0:
 				maps["his back"] = map.duplicate()
 		for it: Node3D in at.get_children():
@@ -427,10 +424,9 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 				var ys: Array = by.keys()
 				ys.sort()
 				print("ROWS %s %s: %s" % [place, GearHolds.model(it), " ".join(ys.map(func(y: int) -> String: return "%d:%.0f(%.0f@%d)" % [y * 2, by[y][0] * 100.0, by[y][1] * 100.0, by[y][2] * 2]))])
-			var deep := INF
-			for c: Vector2i in outer:
-				if (maps[[side]] as Dictionary).get(c, 0.0) > 0.0:
-					deep = minf(deep, outer[c] - maps[[side]][c])
+			if not maps.has("skin"):
+				maps["skin"] = _skin(body)
+			var deep := -_buried(maps["skin"], trunk * x, _thing(it))
 			var gaps := PackedFloat32Array()
 			var gap := INF
 			for c: Vector2i in here:
@@ -463,6 +459,35 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 				w.mid = mid
 				w.mid_at = f
 				w.sock = (at.position - (at.get_meta(&"seat", at.position) as Vector3)).snappedf(0.01)
+
+
+## Where his skin is, in cells (not what sways loose on him).
+func _skin(body: PackedVector3Array) -> Dictionary:
+	var out := {}
+	for i in body.size():
+		if _loose[i] == 0:
+			out[Vector3i((body[i] / CELL).round())] = true
+	return out
+
+
+## How deep (m) the deepest point of a thing is in him: there is skin on all six sides of it, and so far off is the nearest. (Seen from one
+## side only, a thigh spread in the saddle stands before a scabbard that hangs free behind it.)
+static func _buried(skin: Dictionary, x: Transform3D, points: PackedVector3Array) -> float:
+	var most := 0
+	for p in points:
+		var c := Vector3i(((x * p) / CELL).round())
+		var near := 99
+		for d: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.UP, Vector3i.DOWN, Vector3i.FORWARD, Vector3i.BACK]:
+			var hit := -1
+			for k in LIMB:
+				if skin.has(c + d * k):
+					hit = k
+					break
+			near = mini(near, hit)
+			if near <= most:
+				break
+		most = maxi(most, near)
+	return most * CELL
 
 
 ## Which lies nearer to him.
