@@ -392,7 +392,10 @@ func phase_began(rec: Dictionary) -> void:
 	live._cue(live.fight.phase, "water")
 
 
+const SINKS_IN_M := 1.2                  # she goes under only where there is water over her; on a dry floor, or to her knees in it, she falls
+
 func ended(rec: Dictionary) -> void:
+	var under := clip_of(rec) == "hangs" or tide.y > SINKS_IN_M
 	rec["db_seated"] = false
 	live.points.erase("wheel")
 	_lay_water()
@@ -402,6 +405,8 @@ func ended(rec: Dictionary) -> void:
 		var c := pieces.beside(Vector3((rec.cell as Vector3).x, pieces._floor, (rec.cell as Vector3).z), LordPieces._box(pieces.specs[_perch])) if _perch != "" else Vector3.INF
 		if c.is_finite():
 			rec.cell = c
-	_show(rec, "sinks", 3.0, -1.0, true)
+	_show(rec, "")
+	if under:
+		_show(rec, "sinks", 3.0, -1.0, true)
 	_say_hall("ebbs")
 	write()
