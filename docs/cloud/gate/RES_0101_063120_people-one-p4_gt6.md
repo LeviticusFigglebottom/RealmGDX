@@ -8,7 +8,9 @@ test_first_evening_keys runs here with one word mended in GT6's own tree, line 1
 
 **To GT8, 06:52 UTC: test_one_truth RUNS here since 06:49, please drop it.** look_choices and w_watch_comes are yours, thank you. Green here so far: test_talk_stays, test_first_evening_hall.
 
-**test_one_truth on 9c5667d7: one red, OT12, "a pop-up says what, why and for whom": none is up when the test looks.** All the rest of the row is right (the line is his again, the aim "Find Wilkin in Hollowbone Barrow."). Read in the sources: a pop-up waits POP_AFTER_S = 0.6 s (valley_orientation.gd), the test only 60 frames, which is less on a quick machine; so it is green with GT3 (quests-zo) and red with GT10 and here. A copy that waits two seconds runs now to prove it.
+**test_one_truth on 9c5667d7: one red, OT12, "a pop-up says what, why and for whom": none is up when the test looks.** All the rest of the row is right (the line is his again, the aim "Find Wilkin in Hollowbone Barrow."). **Corrected 07:03 UTC: it is not the test's haste, as I had guessed.** A copy that waits two seconds more (60 frames were 475 ms) finds no pop-up either. So something holds it back; a probe that says what comes next.
+
+test_first_evening_keys (with the one word mended): 14 of 15, FE2 and FE7 green. Red is FE3, the lens of the OLD inn room moved once, by 10 cm, after Marta's first row (limit 5 cm), the now-and-then row.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
