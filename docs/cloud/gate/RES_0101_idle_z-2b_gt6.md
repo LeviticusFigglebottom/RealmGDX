@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 3 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **33 pass, 7 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **33 pass, 8 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -69,6 +69,7 @@ Green besides: z_belorgard_fit, shoulder_closed, first_ten_minutes.
 | test_free_goal | c8fdc7b2 | **FAIL** rc=6 | 347 | 6.8 | 0 |
 | test_hurt_and_fight | c8fdc7b2 | pass | 112 | 4.9 | 0 |
 | test_room_upstairs | c8fdc7b2 | pass | 157 | 5.2 | 0 |
+| test_stories_journey | c8fdc7b2 | **FAIL** rc=14 | 239 | 5.3 | 0 |
 | test_hamlet_play (the_named_head) | 66d7fd86 | **FAIL** rc=1 | 795 | 6.1 | 0 |
 | test_hamlet_play (2b_with_MQs_join) | 4b08fcdd | pass | 1298 | 6.6 | 0 |
 | test_every_script_loads (2b_with_MQs_join) | 4b08fcdd | pass | 136 | 3.7 | 0 |
@@ -113,6 +114,25 @@ FAIL GL0 and the compass is theirs  [[(-80.0, 21.76198, -580.0), (inf, inf, inf)
 FAIL GL0 at (-80.0, -580.0) the villages' own words stand  [["", "Quenuven has work for willing hands, at The Lantern and Rope: Ask for an odd job (an hour\'s carrying)."]]
 FAIL GL0 and the compass is theirs  [[(-79.63432, 23.75, -592.4124), (inf, inf, inf)]]
 free_goal: 33 checks, 6 failed
+```
+
+**test_stories_journey** @ c8fdc7b2 (rc=14, 239 s)
+```
+FAIL SJ1 one lead waits at the Flagon (Captain Joss Varrow); nothing in the journal yet; the tie is the creator's tie  [meetings=[] partner=0 tie={ "kind": "figure", "ref": 0, "name": "Captain Joss Varrow", "rule": "past", "past": "market_craft" } past={ "past": "sellsword", "tie": "debt_owed", "family": "market_craft" }]
+FAIL SJ2a the interact key names Captain Joss Varrow  [ | ]
+FAIL SJ2b the card offers a way in, not now, a refusal, and the sellsword's own question  [[]]
+FAIL SJ3 the line is in the journal: who, where, why
+FAIL SJ3b the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands  [["Find a bed for the night at the Sunken Flagon.", "Find a bed for the night at the Sunken Flagon."]]
+FAIL SJ4 paying the collector takes 60 from the purse  [[] 130 -> 130 ]
+FAIL SJ5 each meeting is where the journal says and moves the line on  [["flagon:false->s1", "hall:false->s1", "cottage:false->s1", "flagon:false->s1"]]
+FAIL SJ6 save and load in the middle of the line keep it exactly  [ ]
+FAIL SJ7m nights slept through count: the town's market day comes, the same for its people, its stalls and the story  [[false, 1996, 1996]]
+FAIL SJ7a the oath and both names: the journal is settled, the board proclaims, the world is marked  [[] status= marks={  }]
+FAIL SJ7b the singer on the Flagon's porch sings it  [comp:ask:comp_hilda true]
+FAIL SJ8 planted: a forged choice is refused and changes nothing  [{ "ok": false, "why": "bad_choice" }]
+FAIL SJ11 he falls in with the column: three days on he stands before the sergeant, and nobody went by the Flagon  [[["leave", "join"], 1996, 1996, "[@interact] Speak with Big Harl", "The War: spend the day in camp with Big Harl, at the training yard, by day.", "{ \"player_slot\": 0, \"hunger\": 0.0, \"thirst\": 0.0, \"fatigue\": 0.0, \"warmth\": 100.0, \"cleanliness\": 100.0, \"wetness\": 0.0, \"cold\": 0.0, \"stamina_regen_mult\": 1.0, \"will_regen_mult\": 1.0, \"vision_blur\": 0.0, \"exhausted_downed\": false, \"cooked_buffs\": [], \"diseases\": {  }, \"immunities\": {  }, \"warnings\""]]
+FAIL SJ11p planted: the same words without the card pass no time  [{ "ok": false, "why": "no_card" }]
+SUMMARY 4/18
 ```
 
 **test_hamlet_play (the_named_head)** @ 66d7fd86 (rc=1, 795 s)
