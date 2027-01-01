@@ -4,6 +4,19 @@
 
 taken by GT6: suites table_gear_on_back, 08:57 UTC. **What is not named here is free.**
 
+**table_gear_on_back on feaf9bd9: 1297 checks, 29 red: 20 known, 9 new. At 08:27 it was 82 red, 60 new (18945d44).** The shields' grips, 42 rows of GB6, are out of it, and so are the rows that said "inf". The nine:
+
+| rule | what | cm |
+|---|---|---|
+| GB2 | kite over cloak, seated (with and without the crossbow) | middle 14.6 off his back, 12 allowed |
+| GB2 | the same, at a gallop | 12.8 |
+| GB2 | heater over cloak, seated | 12.5 |
+| GB1 | heater over cloak, lying on his back: arming sword | 6.4 at the nearest |
+| GB6 | bastard longsword, plate and cloak, swimming | 8.0 under his skin |
+| GB6 | recurve bow under the cloak, swimming / at a gallop | 8.0 / 6.0 |
+
+**All nine are men with a cloak**; without one nothing new. Seated, the socket itself has moved 0.35 to 0.39 m sideways at that tick. The longsword had 6.0 on 18945d44 (now 8.0); the bow 6.0 at a swim and 8.0 running (now 8.0 swimming, 6.0 galloping, running no longer red).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | feaf9bd9 | **FAIL** rc=1 | 203 | 3.7 | 0 |
