@@ -1,18 +1,24 @@
 # STATUS PR
 
-## Now: 1 January 2027, 01:08 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 01:30 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
 |---|---|---|
 | Batch 12 | `claude/cloud-pr-third-day` ae5e6d872f, `claude/cloud-pr-log-owed` 2590eee742, `claude/cloud-pr-weddings` b539dc8dd1 (new library) | **READY**, as in the handoff |
-| Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
-| Batch 13 | `claude/cloud-pr-works-on11` ea6020d25bb1e5a702608e203fd4e5c1c1431dbb (b13-on11 with the crown's works seen; replaces works-seen) | the crown's works are seen, and he may lend a hand. The red of the first join (one called had gone to the next village that day) is cured: laid part and the journey by keys green on this sha, every script loads (3891). The tools list runs; so far its one red is `dll_lint`, the Windows library |
+| Batch 13, new library | `claude/cloud-pr-b13` 57ab1efc32b01295b9307c816feeb1b6d4c7bebc (holds the three above) | **READY**, see below |
+| Batch 13 | `claude/cloud-pr-works-on11` bdbbe44960466eeb5a50feb8fd665706a856f00b (b13-on11 with the crown's works seen; replaces works-seen) | the crown's works are seen, and he may lend a hand. The red of the first join (one called had gone to the next village that day) is cured: laid part and the journey by keys green on this sha, every script loads (3891). The tools list runs; so far its one red is `dll_lint`, the Windows library |
 | Batch 13, for MQ to read first | `claude/cloud-pr-owed` | *Owed*: who asks for him now says at what hours; endings being played |
 | Batch 14, new library | `claude/cloud-pr-trial` 442a51ad0d | WIP: the one who spoke for a risen town before the bench. The Chronicle's half stands with its own gate; the game's half is being played. **A fault of my own found on the way:** weddings in his town brought 3 to 4 births in 100 too many (`town_year` Y5 1.050, limit 1.05). Cured at the cause, limit untouched, now 1.013. `cloud-pr-weddings` and b13 still have it, within their gate there. The whole `chronicle_ci` runs again |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
+
+**New shas on 1 January, files of no weight:** 2228 `.uid` files that Godot makes for itself had come into b13 with a commit of mine (MQ saw it). They are out of b13, b13-on11, works-on11, riot-seen and ruler-works; nothing else in those commits, and nothing named one of them. What is proved below was proved on the commit before: b13 fd533c1714, b13-on11 d815c3fafc, works-on11 ea6020d25b.
+
+**Asked by the lead, done:** my suite of the hungry night on CREATURES' `claude/prod-creatures-acts-p4` 21275c04c8, by keys, headless: 13 of 13.
+
+**`claude/cloud-pr-owed`** 6f0a80b43d: MQ has read both cures and agrees with the words. Endings of the four short stories played whole and green: *Owed* quits and said, *guests* honest, *eleven names* sold. Six are left, three of them to be played again after a cure.
 
 **`cloud-pr-b13`, proved here on Linux, headless:**
 - `data_tools_ci`: 109 of 112 on 3f4ef5905f. The three red gates had two causes, a missing row in the register (`towns/year.json`) and a test in no list. Both are cured, and the gates that read those files were run again and are green; the whole list was not run a second time.
@@ -22,7 +28,7 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 - `chronicle_ci`: green on `cloud-pr-works`, whose `chronicle/src` is the same to the letter.
 
 **Not proved on b13:** the core list, Windows, a window, a picture; three of the four stories' other endings.
-**For Z: the same joined onto batch 11 as named** (70c780f260): `claude/cloud-pr-b13-on11` d815c3fafc2265a112b9f375ed43d919e88a3312. Two clashes, both sides had cured the same thing; settled. On it: tools list 114 of 116, the two reds are `dll_lint` D1 (the Windows Chronicle must be built from these sources, on the PC); every script loads (3889); first seeds 9 of 9; the evening with F5 and F9 9 of 10, red is EV2, the seat in the ale hall, old in batch 11 and cured by N on `cloud-n-p4`. Also green on it: errands 6 of 6, a mod's story 18 of 18, the season 12 of 12, the first hour 5 of 5. **READY for batch 13 as it stands.**
+**For Z: the same joined onto batch 11 as named** (70c780f260): `claude/cloud-pr-b13-on11` 1f4508ceab15d9a958ac05763553c801da25758f. Two clashes, both sides had cured the same thing; settled. On it: tools list 114 of 116, the two reds are `dll_lint` D1 (the Windows Chronicle must be built from these sources, on the PC); every script loads (3889); first seeds 9 of 9; the evening with F5 and F9 9 of 10, red is EV2, the seat in the ale hall, old in batch 11 and cured by N on `cloud-n-p4`. Also green on it: errands 6 of 6, a mod's story 18 of 18, the season 12 of 12, the first hour 5 of 5. **READY for batch 13 as it stands.**
 
 **The riot in the game**, `claude/cloud-pr-riot-seen`: played by keys from New Journey, headless, in risings the Chronicle made by itself.
 - Whole `chronicle_ci` green with the player's command in it (`OP_P_RIOT`, SIM_CONTRACT 20.28).
