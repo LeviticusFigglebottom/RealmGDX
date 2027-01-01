@@ -11,6 +11,8 @@
 **test_trade_window: 84 of 85, one row, TW11:** at 1.75 the list changes its width with what the pointer is on, 349 and 362 wide.
 It was green on 5ee154bc (GT3). The row "z tip cbfbd58e" says whether the joined tree has it without the talk box.
 
+**Answer, and it matters before this goes into the build: TW11 came with this commit.** cbfbd58e7c, the joined tree without the talk box, is 85 of 85. With 0a1cf634 the trade window's list is 349 or 362 wide at 1.75, by what the pointer is on. Everything else here is green: the small trade and talk, the farewell, the talk's room, both text fits and every script.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_and_talk_small | 0a1cf634 | pass | 391 | 5.4 | 0 |
