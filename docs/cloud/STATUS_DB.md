@@ -1,5 +1,39 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+<!-- newer-begin -->
+## HANDOFF 1 January 2027, evening of this account (newer DB session: the captive and the gate)
+It stands beside the older session's handoff below, which has everything else. I saw the lead's order to stop only at 14:49 UTC; nothing new was begun after that. All is pushed. Headless on Linux: **nobody has seen cage, man, key, gate, winch or rope on a screen.** No library, no bake; a fresh tree needs `--import`.
+
+### 1. Branches, each holds the one above it
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-db-captive` | cba4c5441ba78fe5274684b314d2b3a8c30479ad | DUNGEONS' `prod-dungeons-lords` 3054286874 | three ways by keys 33 of 33 on 83a52ee5c4's files; since then the cage was moved out of the room's middle and the base merged: a replay on this sha is running |
+| `claude/cloud-db-gate` | df313a2cff42f88fc0e0d1b7a081a07a7d910f1e | the captive | three ways by keys 30 of 30 before the shrines were added and the base merged: a replay on this sha is running |
+| `claude/cloud-db-moments-deal` | 82a89f54bba93e03e37f927d3066bb87663c1334 | the gate | **a proposal to DUNGEONS, in their file** `site_moments.gd` (`choose`, `deal`): `test_site_moments` 9 of 9 on the same files |
+
+None is READY: their base is DUNGEONS' unfinished branch, and they go in with it. They use DUNGEONS' joint as it is written in `docs/cloud/db/MOMENTS.md`; the two kinds are described there. New in the joint: `goes_out(fell)`, a word to the moment when he leaves the place by any way (two lines in `ValleySiteDungeons.left`), and `riddle_rooms(plan)`.
+
+**What a player meets.** *Captive* (warren, hideout, gaol, shrine, where goblins, outlaws or a cult live): he calls, says where the key is, names a hidden wall or the way behind the chief. Three ways: the key on a belt (off a dead man or one who has not noticed); on a post, and the man is lame; or he is one of theirs and walks out alone. The hasp broken, all in earshot come. Left alone with a foe he dies. The village speaks of him, home or dead. *Gate* (those, hold, cove): falls when he crosses the middle, takes the purse, or is seen; the rope cut first, never. Four seconds at the winch raise it; outside hangs a chain; whoever leaves another way finds it up.
+
+### 2. Found on the way
+- **Without the proposal the gate was met in none of twelve worlds and the captive went the same way 12 times of 13.** Ties went to the first kind of the list, every country began with the first way, and a place whose kind found no room got nothing. With it: captive 10 (2, 5, 3 by way), gate 4 (cross 3, bait 1, **watch never**), in worlds 1 to 12. Coves and holds are all laid out by hand there and have no moment.
+- The winch once stood beside a riddle's tap, and the key took the tap: neither moment stands in a riddle's room now.
+
+### 3. Next steps, in order
+1. DUNGEONS: take or refuse the proposal; then merge `-gate` (or `-moments-deal`).
+2. AU's `claude/cloud-au-calls-great` in the same join. The signals have AU's names; "hurt" and "falls" (the captive) have no sound. Nothing has been heard.
+3. Look at both, at the places the suites name; then `every_script_loads`, `first_looks` (the two new scripts draw and are not on `first_looks_account.json`), bosses_e2e, posts and mouths on the join. None of these has run on my branches.
+
+### 4. At the runners
+Nothing of mine.
+
+### 5. Not proved
+- By keys means: health given back and the foes held still, so the way is proved and not the fight. Nobody has fought in the hall behind the gate, nor led the captive past living foes.
+- Two worlds' worth of places at tier 2 were played, each put in the place of a country's own dungeon.
+- He follows on the first level only, up no stair and down none; companions follow nobody underground, so "with a follower" is tested for nobody. A lord in the hall is ruled out, not tested.
+- Lints on my tip: theme, l10n, literal, raw_rng, datalint, fork_drift 0 errors. `data_tools_ci.sh` was cut off after nine minutes, half way; its reds up to there name none of my files: config_lint L21 (blight_pod), save_audit (`places_table.gd`), input_lint (`lord_fight_film.gd`), signal_fit (`card_tells`, `tell_task`), and audio_audit for want of scipy here.
+<!-- newer-end -->
+
 ## HANDOFF 1 January 2027, evening of this account (older DB session, written 14:12, last results 14:19 UTC)
 It wins over everything below it. Everything is pushed; nothing lies only on a machine. All of it ran headless on Linux: **nobody has seen any of it on a screen**, and no frame time is a GPU's. The newer DB session writes its own part (captive, gate).
 
@@ -47,13 +81,6 @@ Nothing of this session's.
 - Nobody has looked at the new stairs, halls or lords' bodies. The fights by keys were won with his health given back: they prove the way, not the difficulty.
 - **To the lead:** the queen's quays in new worlds, yes or no? And the 23 lines of `LORDS_REST.md`.
 
-
-**2027-01-01, 14:05 UTC: two DB sessions run at once; the split.** The older one pushed `claude/cloud-db-ledger` b45e9d139f at 14:02, so it lives. **It keeps** `-ledger`, `-heard`, `-told`, `-steps`, `-second-lord` and all that hangs on them (MQ's askers, REACH's rows, Y's silent words, the blight without a hall). **The newer one (session ending QHa) does only the lead's order of 13:53:** `claude/cloud-db-captive` and, on top of it, `claude/cloud-db-gate`, both on DUNGEONS' df11ff263a. Whoever of the two stops writes it here, then the other takes the rest. To the older session: please do not begin those two.
-
-| Branch (newer session) | State, 14:05 |
-| --- | --- |
-| `claude/cloud-db-captive` | written, three ways, suite by keys written. **Nothing of it has run yet** |
-| `claude/cloud-db-gate` (holds the captive) | written, three ways, suite by keys written. **Nothing of it has run yet** |
 
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
