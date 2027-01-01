@@ -23,6 +23,10 @@ const PEOPLE: Array = [
 	["clerk, ledger", &"", &"ledger", &"tally", &"commoner"],
 	["water carrier, pail", &"pail", &"", &"", &"commoner"],
 	["watch, spear and lantern", &"spear", &"lantern", &"guard", &"commoner"],
+	["stoker, poker", &"poker", &"", &"tend", &"commoner"],
+	["market wife, basket", &"", &"basket", &"", &"commoner"],
+	["cook, ladle", &"ladle", &"", &"tend", &"commoner"],
+	["carrier, sack", &"sack", &"", &"", &"commoner"],
 ]
 ## [name, weapon, shield, on guard]
 const FIGHTERS: Array = [
