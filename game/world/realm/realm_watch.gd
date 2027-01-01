@@ -44,6 +44,9 @@ const LEVY_KEEPERS_LEFT := 3
 const SALT_LEVY := 0x4C455659       # "LEVY"
 const SALT_RETURN := 0x5254524E     # "RTRN"
 const MAX_LOG := 64
+const NEWS_DAYS := 3                 # cloud PR: for so long a thing of state is news to cry (RealmNews)
+const NEWS_ENTRY := {"lord_slain": "event.Death", "lord_hanged": "event.Execution", "lord_fell": "event.FellInBattle", "wed": "event.Married", "pact": "event.MarriagePact",
+	"heard": "event.Relief", "unheard": "event.Riot", "blood": "event.Inheritance"}
 ## A theme's own herald words, else the default (data/surfacing: outside data/themes, whose bytes key the shipped
 ## caches, game/core/shipped_cache.gd).
 const HERALDS_REL := "themes/%s/realm/heralds.json"
@@ -209,6 +212,7 @@ func update(journey_start: bool = false) -> Dictionary:
 	var ongoing := journey_start or first
 	for rid: int in watched:
 		out.heralds += _watch_realm(w, rid, now, ongoing)
+		out.heralds += _watch_news(w, rid, now, ongoing)
 	out.heralds += _watch_breaks(w, watched, now, ongoing)
 	out.heralds += _watch_reach(w, valley_sid, vrealm, now, ongoing, out)
 	if journey_start and int(out.refugees) == 0:
@@ -338,8 +342,15 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 	var known := int(was[0])
 	leaders[rid] = [leader, lname]
 	if known != 0 and known != leader and leader != 0:
-		n += _herald("ruler|%d|%d" % [rid, leader], "new_ruler", {"realm": rname, "ruler": lname, "capital": cap,
-			"old": String(was[1]) if String(was[1]) != "" else "The old ruler"}, rid, now, 0.75, "event.Succession")
+		var how := ""                                  # he is not "no more" who was voted out (cloud PR, 1 January)
+		for row: Dictionary in RealmNews.of_realm(session.chronicle, rid, w.setl, NEWS_DAYS):
+			if RealmNews.THRONE.has(String(row["what"])) and String((row["vars"] as Dictionary)["ruler"]) == lname:
+				how = String(row["what"])
+		var tv := {"realm": rname, "ruler": lname, "capital": cap, "old": String(was[1]) if String(was[1]) != "" else "The old ruler"}
+		if how != "":
+			n += _herald_news("ruler|%d|%d" % [rid, leader], {"what": how, "vars": tv}, rid, now, 0.75, "event.Succession")
+		else:
+			n += _herald("ruler|%d|%d" % [rid, leader], "new_ruler", tv, rid, now, 0.75, "event.Succession")
 	elif known == 0 and ongoing and leader != 0:
 		var ls := int(r.get("last_succession_tick", -1))
 		var recent := RealmKnobs.i(session, RealmKnobs.RECENT_SUCCESSION_DAYS)
@@ -353,6 +364,29 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 			"claimant": String(r.get("crisis_claimant_name", "a rival")), "date": _date(int(r.get("crisis_since", now)))},
 			rid, now, 0.8, "event.SuccessionCrisis")
 	return n
+
+
+## Cloud PR: a lord killed, an heir married, a town's petition answered, a claim by blood, cried the day after (RealmNews), the gravest first and not more
+## than `most_a_day`. A throne and a rival at a succession have heralds of their own above.
+func _watch_news(w: _World, rid: int, now: int, ongoing: bool) -> int:
+	var n := 0
+	var most := int((RealmNews.doc(session).get("rule", {}) as Dictionary).get("most_a_day", 2))
+	for row: Dictionary in RealmNews.of_realm(session.chronicle, rid, w.setl, NEWS_DAYS):
+		var what := String(row["what"])
+		var hid := "news|%d" % int(row["event"])
+		if RealmNews.THRONE.has(what) or what == "crisis" or proclaimed.has(hid):
+			continue
+		if ongoing:
+			proclaimed[hid] = now                      # what was over before he came is no news to cry
+		elif n < most:
+			n += _herald_news(hid, row, rid, now, 0.7, String(NEWS_ENTRY[what]))
+	return n
+
+
+func _herald_news(hid: String, row: Dictionary, rid: int, now: int, importance: float, entry_key: String) -> int:
+	var what := String(row["what"])
+	return _tell(hid, what, _fill(String((RealmNews.doc(session).get("titles", {}) as Dictionary).get(what, "")), row["vars"]),
+		RealmNews.line(session, "cried", {"what": what, "vars": row["vars"], "by_player": 0}), rid, now, importance, entry_key)
 
 
 ## A realm that was not there yesterday and came out of another: cried where the old one rules, and where the new one does. A worker of the Old Empire
@@ -893,11 +927,14 @@ static func fill(tpl: String, vars: Dictionary) -> String:
 ## `realm` (realm != 0), or to one of `concerned` realms, or lies within `reach`.
 func _herald(hid: String, tpl: String, vars: Dictionary, realm: int, now: int, importance: float, entry_key: String,
 		concerned: Array[int] = [], reach: Dictionary = {}, seen_by: Array[int] = []) -> int:
+	return _tell(hid, tpl, _fill(_title(tpl), vars), _fill(_line(tpl), vars), realm, now, importance, entry_key, concerned, reach, seen_by)
+
+
+func _tell(hid: String, tpl: String, title: String, text: String, realm: int, now: int, importance: float, entry_key: String,
+		concerned: Array[int] = [], reach: Dictionary = {}, seen_by: Array[int] = []) -> int:
 	if proclaimed.has(hid):
 		return 0
 	proclaimed[hid] = now
-	var title := _fill(_title(tpl), vars)
-	var text := _fill(_line(tpl), vars)
 	_post_board(hid, "herald", title, text, now)
 	var w_owner := {}
 	for st: Dictionary in session.chronicle.call(&"get_settlements"):

@@ -46,7 +46,7 @@
     "war_new": "Hear ye! {realm} is at war with {enemy}, declared {date}.{why} Towns: {enemy_settlements} of theirs, {realm_settlements} of ours.",
     "war_ongoing": "Hear ye! {realm} has been at war with {enemy} for {days}, since {date}.{why} Towns: {enemy_settlements} of theirs, {realm_settlements} of ours.",
     "peace": "Hear ye! The war between {realm} and {enemy} is over after {days}. The recruiter's table comes down.",
-    "new_ruler": "Hear ye! {old} is no more. {ruler} rules {realm} from {capital}; the herald reads the name and the banners change.",
+    "new_ruler": "Hear ye! {ruler} rules {realm} from {capital} now, where {old} ruled before; the herald reads the name and the banners change.",
     "ruler_recent": "Hear ye! {ruler} has ruled {realm} since {date}, {days}, from {capital}.",
     "broke_away": "Hear ye! {leader} has risen against {realm}, and {n} of its {all} towns have gone along. They call themselves {new}, from {capital}. The herald was asked not to read the list.",
     "broke_away_one": "Hear ye! {capital} is no longer of {realm}. {leader} rules there and calls it {new}. It is one town of {all}, the herald is told to say.",

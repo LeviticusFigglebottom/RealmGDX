@@ -12,6 +12,7 @@ from aip_things import _barrel_at, boards, disc_cells
 
 PAL = dict(STATIONS_PAL)
 PAL.update({
+    "mourn": ("#232126", "CLOTH"), "mourn_d": ("#18161a", "CLOTH"),
     "blue": ("#2f4358", "CLOTH"), "blue_d": ("#243447", "CLOTH"), "grey": ("#6a6c6c", "CLOTH"), "grey_d": ("#55585a", "CLOTH"),
     "bark": ("#4d3b2a", "WOOD"), "bark_d": ("#3a2c1f", "WOOD"), "dark": ("#15120f", "MATTE"), "turf": ("#55683a", "LEAF"),
     "turf_d": ("#465830", "LEAF"), "cap": ("#8a3b30", "MATTE"), "reed": ("#7d8449", "LEAF"), "reed_d": ("#646c3a", "LEAF"),
@@ -859,7 +860,7 @@ def build():
         "hitching_rail": hitching_rail(), "hunting_post": hunting_post(),
         "camp_tent": camp_tent(), "palisade": palisade(), "trebuchet": trebuchet(), "ram_shed": ram_shed(),
         "banner_red": _banner("red", "wine_d", CHEVRON), "banner_blue": _banner("blue", "blue_d", TOWER),
-        "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "siege_ladder": siege_ladder(), "lockup": lockup(),
+        "banner_grey": _banner("grey", "grey_d", HELM), "banner_black": _banner("mourn", "mourn_d", []), "rubble": rubble(), "siege_ladder": siege_ladder(), "lockup": lockup(),
         "wanted_post": wanted_post(), "planter": planter(), "dice_table": dice_table(), "boat_hire": boat_hire(),
         "waycairn": waycairn(), "grave": grave(), "cradle": cradle(), "gibbet": gibbet(), "altar": altar(), "barrow_mouth": barrow_mouth(),
         "tower_stump": tower_stump(), "hut": hut(), "mine_mouth": mine_mouth(), "fairy_ring": fairy_ring(), "windmill": windmill(),
@@ -870,7 +871,7 @@ def build():
 
 SHEETS = [
     ("pl_camp", "Camps: tent, palisade, trebuchet, ram, rubble, ladder", ["camp_tent", "palisade", "trebuchet", "ram_shed", "rubble", "siege_ladder"]),
-    ("pl_banners", "Banners: the besiegers, the realm's muster, the free company", ["banner_red", "banner_blue", "banner_grey"]),
+    ("pl_banners", "Banners: the besiegers, the realm's muster, the free company, a ruler's death", ["banner_red", "banner_blue", "banner_grey", "banner_black"]),
     ("pl_town", "Town: lock-up, wanted post, planter, dice, Wade's board", ["lockup", "wanted_post", "planter", "dice_table", "boat_hire"]),
     ("pl_lives", "The town's lives: a grave, a cradle", ["grave", "cradle"]),
     ("pl_wild_a", "Wild places: cairn, gibbet, altar, barrow, tower", ["waycairn", "gibbet", "altar", "barrow_mouth", "tower_stump"]),

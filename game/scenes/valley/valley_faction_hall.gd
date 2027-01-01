@@ -16,6 +16,7 @@ extends RefCounted
 const NAME := "factions"
 const CARD_NODE := "FactionHallCard"
 const PROPS_NODE := "FactionHallBanner"
+const MOURNS := 3                    # days the colours are black after a ruler's death was cried
 
 var lv: Node = null
 var _card: InteractionCardPresenter = null
@@ -25,6 +26,8 @@ var _seen_seq := -1
 var last_crier := ""                 # the last outcome cried in town (tests and the PC's photo list read it)
 var last_result: Dictionary = {}     # the last choice's result
 var _props_built := false
+var _mourns := false
+var _out := Vector3.ZERO             # which way the hall's door looks
 
 
 func _slot() -> int:
@@ -100,6 +103,11 @@ func on_valley_tick(v: Node, _dt: float) -> void:
 		w.ground_is_another.connect(_on_ground)
 	if not _props_built:
 		_build_banner(v)
+	elif _mourns != mourns(_session()):
+		_mourns = not _mourns
+		var props := v.get_node_or_null(PROPS_NODE) as Node3D
+		if props != null and _out != Vector3.ZERO:
+			_hang(v, props, _out)
 	if _seen_seq < 0 or c.outcome_seq < _seen_seq:
 		_seen_seq = c.outcome_seq
 	for o: Variant in c.outcomes:
@@ -212,9 +220,33 @@ func open_hall() -> Dictionary:
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
 	var rg := ValleyRegard.of(_session(), slot)
 	var body := String({"ruler": "body_ruler", "fallen": "body_fallen", "wanted": "body_wanted"}.get(rg, "body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider")))
+	var said := court_news(_session())
 	return _present({"title": W("title", {"realm": realm}), "subtitle": W("subtitle", {"place": c.place_name()}),
-		"body": W(body, {"standing": int(r.get("standing", 0)), "need": RankPrivileges.rank_min_standing(ridx), "rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
+		"body": W(body, {"standing": int(r.get("standing", 0)), "need": RankPrivileges.rank_min_standing(ridx), "rank": ValleyCouncil.rank_label(ridx), "realm": realm}) + ("\n\n" + said if said != "" else ""),
 		"facts": facts, "choices": choices})
+
+
+## Has the herald cried the death of this realm's ruler within MOURNS days? Out of the watch's own log, which the save keeps.
+static func mourns(session: Object) -> bool:
+	var rw: RealmWatch = session.get(&"realm_watch") as RealmWatch if session != null else null
+	if rw == null or session.get(&"chronicle") == null:
+		return false
+	var now := int((session.get(&"chronicle") as Object).call(&"get_tick"))
+	for i in range(rw.log.size() - 1, -1, -1):
+		var x: Dictionary = rw.log[i]
+		if now - int(x["tick"]) > MOURNS * RealmWatch.TICKS_PER_DAY:
+			break
+		if String(x["kind"]) in ["died", "slain", "battle"]:
+			return true
+	return false
+
+
+## What the clerk says of the realm's gravest matter of the last two weeks (RealmNews); "" in a quiet time.
+static func court_news(session: Object) -> String:
+	if session == null or session.get(&"active_settlement_id") == null:
+		return ""
+	var rows := RealmNews.of(session, int(session.get(&"active_settlement_id")), int((RealmNews.doc(session).get("rule", {}) as Dictionary).get("court_days", 14)))
+	return RealmNews.line(session, "court", rows[0]) if not rows.is_empty() else ""      # "" for what the council did: the card's own rows have it
 
 
 ## A choice of the hall: shut, with the hall's own refusal under it, when `check` (what the deed itself asks: {} or
@@ -441,12 +473,25 @@ func _build_banner(v: Node) -> void:
 				var d := Vector3(at.x - cen.x, 0.0, at.z - cen.z)
 				if d.length() > 0.01:
 					out_dir = d.normalized()
-	var side := out_dir.cross(Vector3.UP).normalized()
 	var root := Node3D.new()
 	root.name = PROPS_NODE
 	v.add_child(root)
-	var pole := AiVoxelModels.make("banner_blue", true)      # the realm's colours by the door, facing whoever comes
+	_mourns = mourns(_session())
+	_hang(v, root, out_dir)
+
+
+## The realm's colours by the door, facing whoever comes; black for so long as the herald's word of a dead ruler is fresh.
+func _hang(v: Node, root: Node3D, out_dir: Vector3) -> void:
+	for old: Node in root.get_children():
+		root.remove_child(old)
+		old.queue_free()
+	var world: Object = v.get(&"world") as Object
+	var at := hall_pos(v)
+	var side := out_dir.cross(Vector3.UP).normalized()
+	_out = out_dir
+	var pole := AiVoxelModels.make("banner_black" if _mourns else "banner_blue", true)
 	if pole != null:
+		pole.name = "Colours"
 		root.add_child(pole)
 		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.55 + side * 2.5)
 		pole.scale = Vector3.ONE * 0.72                          # by the door, not over the front of the house
