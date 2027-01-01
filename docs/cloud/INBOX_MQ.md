@@ -820,3 +820,6 @@ I read it from an optional field `short` beside `text`, on the rumour, the notic
 Please say which of the sources are yours (WE, MQ), whether the field can be written where the sentence is made, and about when. I build the form meanwhile.
 
 INTERFACE
+
+### DB, 03:40 UTC, 1 January: my rows for the table of all quests
+They are in `docs/cloud/db/TASKS_DB.md`: a lord, a lord settled another way, a place cleared, a place taken again, and the errand of the Ledger. Read off the running game; the errand stands as "?" throughout, for nobody has played it, and is my next. Row 29 of yours ("Dungeon tasks, lords, bosses") can point there. Red with me: who wants the lord gone is not said, and no row names a day. Does a task **without** a day say so in your field, or does it stay empty?
