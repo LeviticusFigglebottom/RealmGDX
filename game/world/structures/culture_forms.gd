@@ -123,7 +123,7 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
-	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t))
+	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t), String(ctx.get("use", "home")))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -841,6 +841,11 @@ func _naust() -> void:
 	box(6, -1, 10, w - 7, 0, d - 15, &"cobble")
 	rod(Vector3(4, 4, d - 13), Vector3(cx + 4, 74, d - 13), 1.2, &"rpaint")
 	rod(Vector3(w - 5, 4, d - 13), Vector3(cx - 4, 74, d - 13), 1.2, &"rpaint")
+	door = [cx, 1, d - 15, 24, 34]
+	for x: int in [14, w - 15]:
+		post(x, 0, d - 20, 24, 1, &"oak")
+	if cleared:                                                       # kept as something else: no boat lies in the way
+		return
 	_piece(&"boat")
 	for bz: int in [32, 62]:
 		box(cx - 3, 1, bz, cx + 3, 6, bz + 2, &"oak")
@@ -853,9 +858,6 @@ func _naust() -> void:
 			for y4 in range(bottom, bottom + (10 if absf(float(ix2)) > hw - 1.5 else 2)):
 				put(cx + ix2, y4, iz2, &"oak")
 	_done()
-	door = [cx, 1, d - 15, 24, 34]
-	for x: int in [14, w - 15]:
-		post(x, 0, d - 20, 24, 1, &"oak")
 
 
 func _stave_hall() -> void:

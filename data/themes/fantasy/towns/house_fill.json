@@ -1,5 +1,5 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free; floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free; floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
  "share_by_wealth": [0.11, 0.15, 0.17, 0.19],
  "use_of": {
   "inn": "inn",
@@ -21,21 +21,42 @@
   "pilgrim_hospice": "beds",
   "granary": "store",
   "warehouse": "store",
-  "barn": "store",
-  "fishery": "store",
+  "barn": "stable",
+  "posting_house": "stable",
+  "fishery": "fishing",
+  "bathhouse": "bath",
   "smithy": "smithy",
   "armourer": "smithy",
   "bellows_house": "smithy",
   "merchant_house": "shop",
   "trading_post": "shop",
   "bakery": "shop",
-  "market_hall": "shop",
+  "market_hall": "market",
   "watchtower": "watch",
   "stone_keep": "watch",
   "exchange": "guild",
   "shambles": "shop"
  },
  "uses": {
+  "stable": {
+   "keeper": "beast_stalls",
+   "pieces": ["beast_stalls", "hay", "saddle", "sacks", "beast_stalls", "barrels", "stool"],
+   "upstairs": ["hay", "sacks", "hay", "berth"]
+  },
+  "fishing": {
+   "pieces": ["fish_rack", "barrels", "basket", "crates", "fish_rack", "bench", "basket"],
+   "upstairs": ["sacks", "bed", "chest", "stool"]
+  },
+  "market": {
+   "keeper": "counter",
+   "pieces": ["counter", "weigh_beam", "crates", "sacks", "barrels", "basket", "jars", "stool"],
+   "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"]
+  },
+  "bath": {
+   "keeper": "towels",
+   "pieces": ["tub", "towels", "bench", "jars", "stool", "washstand", "basket"],
+   "upstairs": ["bed", "towels", "chest", "washstand"]
+  },
   "inn": {
    "pieces": ["bar", "casks", "wall_table", "berth", "berth", "wall_table", "stool", "basket", "lampstand"],
    "upstairs": ["berth", "berth", "berth", "washstand", "berth", "chest", "lampstand"]
@@ -57,6 +78,7 @@
    "upstairs": ["berth", "berth", "washstand", "berth"]
   },
   "store": {
+   "keeper": "tally",
    "pieces": ["crates", "tally", "sacks", "barrels", "crates", "sacks", "jars", "basket"],
    "upstairs": ["sacks", "crates", "sacks"]
   },
@@ -112,6 +134,39 @@
   }
  ],
  "kinds": {
+  "market_hall": {
+   "pieces": ["counter", "weigh_beam", "crates", "sacks", "basket", "barrels", "stool"],
+   "above": [[118, 41, 32]],
+   "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"],
+   "own": "market",
+   "hang": "weave"
+  },
+  "bathhouse": {
+   "pieces": ["towels", "jars", "bench", "stool", "washstand", "basket", "stool", "lampstand"],
+   "own": "bath"
+  },
+  "naust": {
+   "eaves": true,
+   "open": [42, 80],
+   "clear": ["stable", "store"],
+   "pieces": ["barrels", "basket", "crates", "chest", "stool", "sacks"],
+   "rooms": {
+    "stable": [
+     {
+      "name": "the stalls",
+      "pieces": ["beast_stalls", "hay", "saddle", "hay", "sacks", "barrels", "stool"],
+      "share": 3.0
+     }
+    ],
+    "store": [
+     {
+      "name": "the goods",
+      "pieces": ["tally", "chest", "sacks", "barrels", "jars", "barrels", "sacks"],
+      "share": 3.0
+     }
+    ]
+   }
+  },
   "boat_longhouse": {
    "pieces": ["table", "bed", "arms", "barrels", "loom", "shelf", "bench", "chest", "sacks", "basket"],
    "hang": "weave"
