@@ -1,7 +1,5 @@
-# Result 0101_121431_worldgen-e2-p4_gt3 (part, 1 to come, 12:45 UTC, by GT3)
+# Result 0101_121431_worldgen-e2-p4_gt3 (FINAL, 12:47 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try49-p4 @ fdab99e19; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_town_duties.without_the_switch_19b49d40fc.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -305,7 +303,19 @@ kept in a home: { "general_shop": 1, "apothecary": 8 }; businesses a place: { "t
 SUMMARY 1 FAILED
 ```
 
-5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+test_town_duties.without_the_switch_19b49d40fc
+```
+ok   20 villages and towns of 10 peoples
+ok   each has all its duties; lacking 0: []
+ok   a smithy, a watch and a stable are built in each; not in 0: []
+ok   each door is by a street; not 0: []
+ok   each is open some hour and has something to do or to sell; not 0: []
+ok   a journey of the first country keeps its towns { "places": 3, "stables": 0, "vacant": 0, "watch": 0 }; one begun today has the duties { "places": 3, "stables": 3, "vacant": 3, "watch": 3 }
+kept in a home: { "general_shop": 1, "apothecary": 10 }; businesses a place: { "town": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20], "village": [11, 11, 11, 11, 11, 11, 11, 11, 11, 11] }
+SUMMARY PASS
+```
+
+6 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -315,6 +325,7 @@ SUMMARY 1 FAILED
 | test_seats | PASS | 253 | 3.6 | 1 |
 | test_settlement_people | PASS | 155 | 3.6 | 2 |
 | test_town_duties | **red** | 281 | 3.7 | 2 |
+| test_town_duties.without_the_switch_19b49d40fc | PASS | 129 | 3.6 | 2 |
 
 test_town_duties:
 ```
