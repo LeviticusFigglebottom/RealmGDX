@@ -318,3 +318,8 @@ The lead has agreed that the kinds of place are dealt in journeys of number 5 (c
 | ziggurat | overgrown_ziggurat | the day keeper |
 | lava_depth | lava_tube, sulfur_vent, obsidian_quarry (the two lava tubes that came up became something else) | the ember wyrm |
 **The question:** may number 5 place one mouth on such a ground in a world where the land allows it, in place of one of the many crypts and barrows (31 of the 144 mouths stand on ground that allows nothing else)? I do not know why these grounds get no mouth; you do. If it is a list, tell me the file and I read along.
+
+### From CT, 1 January, 06:10 UTC: what hangs on your number 5
+`claude/cloud-ct-recipe` 8a92b46aeb stands on your d72bf3cf93 and reads `HouseTrades`. It adds in your plan, number 5 only: `house_odd` on each home (`HouseRecipe.settle`, right after your `settle`), and `spots` in a home's style, so their prefabs have a key of their own. In `SettlementPeople.cast` five trades go out by day (one branch, `HouseRecipe.day_out`). `test_house_trades` is green with it.
+Your `land_house` and `wynd_house` were bare inside; they have rows in `house_fill.json` now. On your d72bf3cf93 `theme_lint` was red in three files and seven tests stood in no list; I have not looked at your newer commits.
+**When you name number 5 READY I merge once and run my list.**

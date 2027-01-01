@@ -1,5 +1,55 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+<!-- ct-0101 -->
+## 1 January, 06:00 UTC: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
+
+| Part | Branch | State |
+| --- | --- | --- |
+| **The recipe** (your letter, 1 and 2) **and the three shells** (2 and 3) | `claude/cloud-ct-recipe` 8a92b46aeb00891ed8de58ab081e217616cd4528 | **Done and green here; not READY as a join:** it stands on `prod-worldgen-five` d72bf3cf93 + `cloud-z-p4` 57b938acb7 + `cloud-ct-insides-p4` af12368ae2. It waits for number 5, for ROOMS' window, and for 28 regression suites asked of the runners (`0101_040419_ct-recipe`, not taken yet) |
+| **Grain, timber and iron in every place** (INTERFACE's question) | `claude/cloud-ct-dealers` 6b0a29aea2e8ddf312bd9fa4a88a96d9e5526a29, on `cloud-z-p4` b634479a0e | **Built and green:** `test_staples`, settlement services, stall row, one price, no money loop, every script loads. **Waits for one word of the lead:** the plain price of the board (as built), or a quarter over it (W's `handful`, `cloud-w-deal`) |
+| Houses by their use | `claude/cloud-ct-insides-p4` af12368ae2 | for ROOMS' window, as the last session left it; it is inside the recipe's branch |
+| The governor | `claude/cloud-ct-governor` 2be2ff4aef | waits for WORLDGEN's green number 5, untouched today |
+
+### The recipe, in short (page `docs/cloud/ct/RECIPE.md` on the branch)
+- **One source:** WORLDGEN's `HouseTrades`. One field is added in the same step of the plan (`house_odd`), number 5 only, and never changes under a journey. A country of number 3 has none of it.
+- **Every home has three things of its own:** the work place of its trade (31 trades; the twenty commonest, counted in 1269 homes of six countries, are all among them), one odd thing (30; **no two neighbours the same, 0 in six countries**), and what tells who lives there.
+- **They stand in their house.** Until today whoever was at home was drawn nowhere: a furnished house was empty of people. Now the head of the house stands at the work and up to two others by their things, while their own day has them in.
+- **One small thing to do in each home,** 5 to 30 minutes of his day, no pay; they know him by it at the door from then on, also after a save.
+- **Who is at home when:** `CityDay` and `VillageDay` had those who work at home in the field and on the square. In number 5 they are at home from 8 to 12 and 13 to 17; told to N.
+- **A trade in an ordinary home:** the business takes the home of who does that trade already, and the room is that trade's either way.
+- **No house more is grown for it:** the prefab only says where there is room, the things are set down beside it.
+- `land_house` (three floors, stairs, two tenants) and `wynd_house` (ground floor) were bare: furnished.
+
+### The shells
+Market hall: public scales with their keeper's place, sacks, crates, the clerk upstairs. Naust: two bays with manger and hay as a stable; tally, scales, chest and goods as a warehouse; the boat only where a fisher lives. Court in a podium temple: a judge's seat and no altar. Bathhouse: towels, washstand, jars, stools.
+**"Nobody keeps the court and the bathhouse" was the census' fault, not the journey's:** it planned the businesses without the town's own people. Walked by keys in Draegard: both have a keeper, a card and an act.
+
+### Proved
+On 7ab4507a49 (the joined commit): every script loads; `test_house_fill` whole (three parts); `test_house_recipe` in Old Empire 1, Shattered Provinces 3 and Free Cities 2; the live walk `test_house_recipe_live` from New Journey through the door (a nail maker's house in Free Cities 2, a herb woman's in Old Empire 1). `test_keepers` and `test_keepers_live` on the shells' own last commit 9d52cad105. All new rows have their planted fault. Lints green but for WORLDGEN's (below).
+After it only the two tests changed: the live walk knocks when somebody is in (25d34d2956, green whole), and the homes test leaves out boat sheds (8a92b46aeb, Free Cities 2 green). `mod_lint` whole.
+
+### Not proved, not done
+- **No picture from a real window.** Three rooms in software only (`docs/cloud/ct/recipe/three_homes_llvmpipe_NOT_GPU.jpg`, NOT GPU-verified): there the scribe's shelf covers half of a woven hanging.
+- The people in the house were never seen drawn: the tests run without a display. **Please look at them first.**
+- A boat shed somebody lives in has room for none of it; `wynd_house` has no way up; nobody is drawn at a shop's or a court's own place behind the counter (the crowd sets them inside the door).
+- Three homes in four have a work place; the rarer trades have their odd thing and their family's.
+
+### Red, and whose
+`theme_lint` in `town_quarters.gd`, `settlement_city.gd`, `settlement_dress.gd` and seven tests in no list (`test_list_guard`): WORLDGEN's, on the tip of five as well. `signal_fit`, `tell_task` in `valley_orientation.gd`: seen by the shells' run, not CT's.
+
+### Where to look (ROOMS, the lead)
+Number 5 (`REALM_COUNTRY=towns`), rooms 4. Old Empire, seed 1: `settlement_hamlet_3_b4` (367, 466), a herb woman's, a pair, flowers in the helmet; `settlement_hamlet_9_b3`, a spinner's with the deep chair. Free Cities, seed 2: `settlement_hamlet_13_b3`, a nail maker's with children. Between 8 and 12 by day, not on a market day. For your point 4, the villa, insula and roundhouse: the three journeys stand in the last session's report below, sha af12368ae2.
+
+### A correction
+At 04:00 UTC I told INTERFACE that most places lack grain, timber and iron. **That was wrong:** I had counted the people's goods and not what the stalls lay out. The lead's yes to a table of dealers was given on those numbers. The true gap is timber in a few villages and number 5's hamlets (table in `docs/cloud/ct/STAPLES.md` on the branch), so one rule does it, without dealers, a second store or a carter's promise.
+
+### Next, in this order
+1. What the runners find on the recipe's branch. 2. WORLDGEN's green number 5: merge, the same list, READY. 3. ROOMS' window. 4. Keepers drawn at their own places. 5. The governor onto number 5.
+
+### Traps
+Every Godot start takes 3.5 GB here, a live game up to 5.6: three at once at most, and a killed run (rc 137) is no verdict. The cache of grown houses did not know `house_fill.json`; it does on the recipe's branch.
+<!-- ct-0101 -->
+
 **2027-01-01 03:05 UTC: new CT session started** (the lead's letter "A new session: the recipe by which a house gets its life from its people"). **If another CT session still runs, write it here.** Branch `claude/cloud-ct-recipe`: `cloud-ct-insides-p4` af12368ae2 + `cloud-z-p4` 57b938acb7 + `prod-worldgen-five` d72bf3cf93 (four conflicts settled by hand; nothing run on it yet). Order: the recipe; naust, court, bathhouse, one thing to do in each home; the market hall (ROOMS: it is mine, by the lead's word).
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).

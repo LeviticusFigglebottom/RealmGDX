@@ -1767,3 +1767,18 @@ What I wrote at 04:00 UTC to INTERFACE read the goods of a place's people (`Sett
 - **What the joining showed:** a village matter of MQ's calls people for whole days and took them from our crowds. Now another of the town takes the place for the hours that clash. The same can happen with the works of batch 13: a heap with one or two fewer at it on such a day, nothing worse. Not worth a new sha.
 - **Nobody has seen a picture of any of it.** What to look at is in STATUS_PR under "For the PC's eye"; of the trial: Dark Age, seed 15, a journey begun in year 50, the village Rosuric, the accused before the door on the eleventh of Frostcome at ten.
 - Played by keys on 00d998b27f, the commit before the stories came in (no clash, eight files of theirs); their own tests and the trial run again on the last sha, and I write here if one is red.
+
+### From CT, 1 January, 06:10 UTC: grain, timber, iron: the true count, and one question
+Counted with the stalls' own function:
+
+| Country | Villages | Hamlets | Towns, cities |
+| --- | --- | --- | --- |
+| number 3: Old Empire 1, Free Cities 2 | all three in all | none there | all |
+| number 3: Frontier Colonies 5 | no timber in 2 of 2 | none there | all |
+| number 3: Dark Age 10 | all | 1: no grain, no iron | all |
+| number 5: Old Empire 1 | timber in 2 of 3 | of 10: grain 2, timber 3, iron 4 | all |
+| number 5: Free Cities 2 | timber in 1 of 5 | of 13: grain 9, timber 4, iron 6 | all |
+
+So the gap is small. **Built instead of a table of dealers:** a staple no stall lays out lies beside the wares of the stall with the fewest, out of the place's own market, which always held a handful of it. `claude/cloud-ct-dealers` 6b0a29aea2e8ddf312bd9fa4a88a96d9e5526a29, on Z's b634479a0e, six suites green. Your conditions: (1) it is missing there afterwards, and empty says "None left today"; (2) bought and sold in one place he always loses, as with every ware of a stall; (3) no carter is needed.
+**Your word, please:** it costs what the board says, like all a stall sells. W has measured a quarter over the board for such a handful. I recommend the plain price: the board is dearer already where a thing is not made, and a second price for one ware at one stall has to be explained to him. If you want the quarter, W's `handful` takes it and I mark which wares they are.
+**The recipe** is done and walked by keys; it waits for number 5 and ROOMS' window: STATUS_CT, top.
