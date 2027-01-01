@@ -1635,3 +1635,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 08:02 UTC: GT3 takes of 0101_075344_perf-looks (658322bb): test_first_looks test_every_script_loads. Results in RES_0101_075344_perf-looks_gt3.md.
 - 2027-01-01 08:02 UTC: GT3 takes of 0101_075937_creatures-p4 (a6e592bb): test_old_lairs. Results in RES_0101_075937_creatures-p4_gt3.md.
 - 2027-01-01 08:02 UTC: GT3 takes of 0101_075000_mq-ledger (2aa476b3): test_errands test_valley_named test_pleas_board test_first_hour test_every_script_loads data_tools. Results in RES_0101_075000_mq-ledger_gt3.md.
+- 2027-01-01 08:03 UTC: GT3 takes 0101_075344_perf-looks (both), 0101_075937_creatures-p4 (test_old_lairs) and, behind all else, what was free of 0101_075000_mq-ledger.
