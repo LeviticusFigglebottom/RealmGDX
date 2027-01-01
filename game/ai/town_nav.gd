@@ -119,7 +119,8 @@ static func _local(b: Dictionary, p: Vector2) -> Vector2:
 	return Vector2(d.dot(b["ax"] as Vector2), d.dot(b["az"] as Vector2))
 
 
-func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
+## `but`: the middle of a box that does not count.
+func box_index_at(p: Vector2, inflate: float = INFLATE_M, but := Vector2.INF) -> int:
 	if inflate <= GRID_SPARE_M:
 		if not _grid_ok:
 			_make_grid()
@@ -129,13 +130,13 @@ func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
 		for i: int in at as PackedInt32Array:
 			var b: Dictionary = boxes[i]
 			var l := _local(b, p)
-			if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate:
+			if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate and not (but != Vector2.INF and but.is_equal_approx(b["c"])):
 				return i
 		return -1
 	for i in boxes.size():
 		var b: Dictionary = boxes[i]
 		var l := _local(b, p)
-		if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate:
+		if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate and not (but != Vector2.INF and but.is_equal_approx(b["c"])):
 			return i
 	return -1
 
