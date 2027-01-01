@@ -4,6 +4,8 @@
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test_at_ease, 13:41 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 8f9e2e32: 27 red, 1 NEW: GB6, the round shield's man at a swim, his arming sword 6.0 cm under his skin** (4 allowed). It is the same thing that stands as open for the buckler, the hatchet and the short heater's man (6.0 each), so it came to light because the round shield is now the game's own. The other 26 are the known ones of 67e29cfa, to a millimetre.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=1 | 207 | 3.7 | 0 |
