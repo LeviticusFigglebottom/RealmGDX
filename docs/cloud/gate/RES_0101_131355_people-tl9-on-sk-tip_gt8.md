@@ -1,10 +1,9 @@
-# Result 0101_131355_people-tl9-on-sk-tip_gt8 (FINAL, 13:38 UTC, by GT8)
+# Result 0101_131355_people-tl9-on-sk-tip_gt8 (part, 1 to come, 13:38 UTC, by GT8)
 - branch: claude/cloud-sk-after@b2011ff8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_sk_teachers_live | **FAIL** | 1 | 431 | 0 | 1 |
-| test_sk_teachers_live_shelfprobe | **FAIL** | 1 | 152 | 1 | 0 |
 
 **test_sk_teachers_live** (rc=1, 431 s)
 ```
@@ -12,21 +11,6 @@ FAIL TL2 once a day of one person, in his words; another still teaches; after da
 FAIL TL6 every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away  [wrong [["charm", { "met": true, "row": "", "card": false, "at": 974 }, "\"First, stop looking at what you want. They can see you looking. Now, what is this worth? No. What is it worth to me?\""]]; ["smithing: orin_forge 11:12 (-20, 11)", "trade: maelis_coin 16:07 (12, -17)", "charm: marta_quillfeather 16:14 (-20, -23)", "medicine: edyth_barrow 16:24 (-23, 15)", "stewardship: rowan_ash 17:36 (-9, -29)", "scouting: lyra_fenwick 17:49 (38, 14)", "tactics: torwald_reed 18:05 (-22, -24)", "unarmed: garren_pike 18:13 (5, 4)", "leadership: ser_aldric 18:17 (-8, -7)", "roguery: dain_copper 18:22 (-27, -24)", "athletics: tessa_road 18:24 (-23, -26)", "riding: maud_harrow 18:40 (13, 43)"]; heir 0 -> 1]
 FAIL TL9 the rolls on the shelf of the Hartley house are read where they stand, once  [[true, "[@interact] Look at the books", "Rowan Ash\'s ledgers, brought home from the granary. In the margin of one he has worked out how long until he may retire. He is nineteen.", "[@interact] Read \"Rolls of a Well-Run Estate\"", {  }, true, 15, "[@interact] Look at the books"]]
 SK teachers live: 8/11 checks passed
-```
-
-**test_sk_teachers_live_shelfprobe** (rc=1, 152 s)
-```
-SCRIPT ERROR: Invalid call. Nonexistent function '_is_any_modal_open (via call)' in base 'CanvasLayer (WorldHudOrchestrator)'.
-SK teachers live: 0/0 checks passed
-(tail)
-region settlement hamlet_3 "Beliawyn" at (-340, 540): grain, green round green, 30 buildings, fenfolk, temperate_meadow
-INFO away with the levy: { "tessa_road": "levy", "dain_copper": "levy", "orin_forge": "levy" }
-SCRIPT ERROR: Invalid call. Nonexistent function '_is_any_modal_open (via call)' in base 'CanvasLayer (WorldHudOrchestrator)'.
-          at: _shelf (res://tests/sk/test_sk_teachers_live_shelfprobe.gd:400)
-          GDScript backtrace (most recent call first):
-              [0] _shelf (res://tests/sk/test_sk_teachers_live_shelfprobe.gd:400)
-              [1] frames (res://tests/sk/sk_magic_journey.gd:11)
-SK teachers live: 0/0 checks passed
 ```
 
 **Taken by GT8, 13:16 UTC: test_sk_teachers_live.** What is not named here is free.
