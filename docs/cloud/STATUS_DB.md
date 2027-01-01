@@ -7,12 +7,13 @@
 **For the next build: `claude/cloud-db-p4-king` 4c80a028adda5344403a2e6c3efa1dd3e04b4171** (READY in INBOX_Z). It holds batch 11, the halls, DUNGEONS' barrow king to 71e58950f3. Z had joined ab9c8f03b5 before; this one takes its place.
 - Green on 102c0a4f1b (after it only one test file changed): every script loads, barrow_king 40/40, barrow_refuge 16/16, howe_keeper 20/20, lord_ship 29/29, barrow_halls 11/11, barrow_e2e 14/14, bosses_e2e 18/18.
 - Green on ab9c8f03b5, not run again since: lord_event 49/49, lords_owe 28/28, bosses_unit 47/47, lord_rooms 1185/1185, foes_come 17/17, save_worst 10/10, site_dungeon_story 121/121; worlds 1 and 2 of the Howe won by keys.
-- bosses_unit 47/47 on 102c0a4f1b. **Red: puzzles by hand 26/27** (without PH6, the whole play-through): PH7 found no stair to ask about, for the three deep doors it took lay on levels without one; the choice of doors is mended, not run yet.
-- Still running on the join: barrow_refuge with DUNGEONS' changed rows.
+- bosses_unit 47/47 on 102c0a4f1b; puzzles by hand 27/27 on 5ed7ad8530 (without PH6, the long play-through); barrow_refuge 17/17 on 0202e032e0.
 - after_reach 22/22 on 0202e032e0 (red twice before, 15/16: the test counted rests, 13 days at most; the first place is taken after 31).
 - All of it ran headless: nothing here is a picture, and no frame time is a GPU's.
 
-**Open: the last door of the Crooked Pinnacle (world 1, site_12, level 6), SK's ML1.** My play tool did not get through (405 s, lord not slain). In that run it never worked a riddle by its rule: with `--site` it only pressed the key at them. So it says nothing yet about the door. Played again with riddles worked: two solved, and a third, a lock on level 5, left shut, because the tool took its key on level 6 and did not go back up. The tool is mended (5ed7ad8530) and plays it a third time in this queue; the answer goes to SK and the lead then.
+**Closed: the last door of the Crooked Pinnacle (world 1, site_12), SK's ML1.** Won by keys on 5ed7ad8530. The lock stands on level 5, its key hangs on level 6, and one has to go back up with it. My tool did not; the door is sound.
+
+**On its way for the next build, not READY: `claude/cloud-db-one-fall`** (on top of the king's branch): a lord's fall is told once, what he said alive is not said after it, and "2 × 2 × resonant shard" is 4. Its suites run now.
 
 **Batch after, not READY:**
 - `claude/cloud-db-second-lord`: no lord twice in a world while another may live there; whoever holds the place is its lord. Begins with country number 5 (the lead, 1 January); journeys of 3 and 4 keep lord, ending and way out, held by the new `test_db_lords_stay`. Not run yet since either change. The first run was 5/7; its two reds (the judge did not know the second lord) are mended and not rerun.
