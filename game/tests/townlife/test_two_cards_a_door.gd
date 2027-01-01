@@ -12,6 +12,7 @@ const LC := preload("res://tests/life/life_country.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 
+const StallHand := preload("res://tests/life/stall_hand.gd")
 var c: RefCounted = null
 
 
@@ -30,6 +31,7 @@ func _goods() -> bool:
 
 
 func _away() -> void:
+	StallHand.shut(c.v)                  # (the goods lie in the stall's window now, and it stays up till it is shut)
 	SettlementServices.of(c.v).close_card()
 	c.tl().put_down()
 	await c.D.frames(3)
