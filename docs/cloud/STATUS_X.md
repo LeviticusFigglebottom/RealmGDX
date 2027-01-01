@@ -23,7 +23,7 @@ No X branch here changes `chronicle/`, needs a bake or a new library. `cloud-x-m
 - QA's AUDIT_17: no story against the ruler himself, whoever comes is not in the story told, the heir is his own, crowns, the notice says what it is about. **Open of it: the merchant's first matter still earns 2 coppers.**
 - A notice no longer says the same sentence twice (35bda7a9d4).
 
-**Before it is READY:** (a) the runs of part 4; (b) joining it into `cloud-sk-after` 070e4a28fa clashes in one file, `tools/ci/run_godot_headless_ci.ps1`: two lists of tests, keep both; (c) tell SK the sha, T and the lead that the guard is done, and QA that its points are in. I have not written to them.
+**Before it is READY:** (a) the runs of part 4; (b) joining it into `cloud-sk-after` 070e4a28fa clashes in one file, `tools/ci/run_godot_headless_ci.ps1`: two lists of tests, keep both; (c) tell SK the sha, T and the lead that the guard is done, and QA's own replay on 69b3bcfe9d is in INBOX_X (last letter). I have not written to SK, T and the lead.
 
 ### 2. Half done: lives in any town (`cloud-x-lives`)
 Done: the page offers a craftsman's life in the chosen town, he begins there with its shop, the one who comes to him is of that town, neighbours know him by name, Belorgard does not, the matter is the town's own.
