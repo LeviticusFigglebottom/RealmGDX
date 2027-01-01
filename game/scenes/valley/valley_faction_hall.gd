@@ -212,9 +212,18 @@ func open_hall() -> Dictionary:
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
 	var rg := ValleyRegard.of(_session(), slot)
 	var body := String({"ruler": "body_ruler", "fallen": "body_fallen", "wanted": "body_wanted"}.get(rg, "body_member" if ridx > 0 else ("body_served" if int(r.get("standing", 0)) > 0 else "body_outsider")))
+	var said := court_news(_session())
 	return _present({"title": W("title", {"realm": realm}), "subtitle": W("subtitle", {"place": c.place_name()}),
-		"body": W(body, {"standing": int(r.get("standing", 0)), "need": RankPrivileges.rank_min_standing(ridx), "rank": ValleyCouncil.rank_label(ridx), "realm": realm}),
+		"body": W(body, {"standing": int(r.get("standing", 0)), "need": RankPrivileges.rank_min_standing(ridx), "rank": ValleyCouncil.rank_label(ridx), "realm": realm}) + ("\n\n" + said if said != "" else ""),
 		"facts": facts, "choices": choices})
+
+
+## What the clerk says of the realm's gravest matter of the last two weeks (RealmNews); "" in a quiet time.
+static func court_news(session: Object) -> String:
+	if session == null or session.get(&"active_settlement_id") == null:
+		return ""
+	var rows := RealmNews.of(session, int(session.get(&"active_settlement_id")), int((RealmNews.doc(session).get("rule", {}) as Dictionary).get("court_days", 14)))
+	return RealmNews.line(session, "court", rows[0]) if not rows.is_empty() else ""
 
 
 ## A choice of the hall: shut, with the hall's own refusal under it, when `check` (what the deed itself asks: {} or

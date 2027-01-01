@@ -402,13 +402,20 @@ static func news(lv: Node, sid: int) -> Array:
 	for t: Dictionary in (ch as Object).call(&"get_settlements"):
 		if int(t.get("id", 0)) == sid:
 			realm = int(t.get("owner", 0))
+	# Cloud PR: a throne, a claim, a wedding of the house, a lord killed, a petition answered: in the herald's words, the gravest first (RealmNews).
+	var told := {}
+	for row: Dictionary in RealmNews.of(s, sid, int(c.get("days", 3))):
+		told[int(row["event"])] = true
+		var t := RealmNews.line(s, "cried", row)
+		if t != "" and out.size() < int(c.get("most", 2)):
+			out.append({"event": int(row["event"]), "kind": String(row["what"]), "text": t.trim_prefix("Hear ye! ")})
 	var evs: Array = (ch as Object).call(&"events_since", maxi(0, int((ch as Object).call(&"event_count")) - int(c.get("back", 600))), 0.0, false)
 	for i in range(evs.size() - 1, -1, -1):
 		var ev: Dictionary = evs[i]
 		if now - int(ev.get("tick", 0)) > int(c.get("days", 3)) * 1440 or out.size() >= int(c.get("most", 2)):
 			break
 		var kind := String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0))))
-		if not (kind in (c.get("kinds", []) as Array)):
+		if not (kind in (c.get("kinds", []) as Array)) or told.has(int(ev.get("id", 0))):
 			continue
 		var actors: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return ValleyWarCampaign._actor_id(a))
 		if int(ev.get("place", 0)) == sid or (kind in (c.get("realm_wide", []) as Array) and realm != 0 and actors.slice(0, 3).has(realm)):
