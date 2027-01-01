@@ -1,9 +1,10 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (part, 5 to come, 03:28 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (part, 4 to come, 03:30 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_fix_companions | **FAIL** | 1 | 277 | 0 | 2 |
+| test_fix_crime | PASS | 0 | 327 | 0 | 1 |
 | test_fix_forge | PASS | 0 | 201 | 0 | 1 |
 
 **test_fix_companions** (rc=1, 277 s)
@@ -38,6 +39,11 @@ PASS FC10 0 orphan nodes after the valley is torn down  [delta=0]
 FIX COMPANIONS: 10/11 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_fix_crime** (rc=0, 327 s)
+```
+FIX CRIME: 14/14 passed
 ```
 
 **test_fix_forge** (rc=0, 201 s)
