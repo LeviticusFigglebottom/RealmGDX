@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_task_card_live, test_toast_whole
+
+## Notes
+- test_prompt_fits: not run: green on f4826e53, nothing that reaches it changed. test_press_every_button: not run: green on f4826e53, nothing that reaches it changed. 
