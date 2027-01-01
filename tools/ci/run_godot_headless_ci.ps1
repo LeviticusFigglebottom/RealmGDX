@@ -222,6 +222,7 @@ $godotSuites = @(
     @{ Name = "test_kin_greets_ruler"; Script = "res://tests/pr/test_kin_greets_ruler.gd" },
     @{ Name = "test_kin_greets_refused"; Script = "res://tests/pr/test_kin_greets_refused.gd" },
     @{ Name = "test_world_opening"; Script = "res://tests/pr/test_world_opening.gd" },
+    @{ Name = "test_throne_words"; Script = "res://tests/pr/test_throne_words.gd" },
     @{ Name = "test_watch_and_century"; Script = "res://tests/pr/test_watch_and_century.gd" },
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },

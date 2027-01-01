@@ -177,6 +177,18 @@ func _row(id: String) -> bool:
 		await _click(_card_button(id), id)
 		await J.frames(self, 8)
 		return ValleyTalk.of(v).is_open()
+	if await _press_row(id):
+		return true
+	if not _ids().has(id):
+		return false
+	# It is hers to say, but behind a page (the talk's menu of 31 December): what is only asked, then something else, as a player leafs.
+	for turn: String in [TalkMenu.QUESTIONS, TalkMenu.MORE, TalkMenu.MORE, TalkMenu.MORE]:
+		if await _press_row(turn) and await _press_row(id):
+			return true
+	return false
+
+
+func _press_row(id: String) -> bool:
 	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id:
 			return await _click(b, id)
