@@ -13,6 +13,8 @@ extends SceneTree
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
 ##   FR7 the cliff's foot is rock down into the pool: no gravel and no silt lies on it out of the water. Planted: the ground as it was
+##   FR8 the rock does not stand out of the falls' sheet in teeth at the foot of its drops. Planted: the sheet as it ran at its right side
+##   FR9 on the shelf before the pool grass and plants stand. Planted: all of it rock, as it was
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -225,6 +227,38 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
 
 
+## Places of the sheet (m), out of its thinning edges, where the ground stands over it and is no wall of the channel.
+func _teeth(o: VoxelOverworld, f: VoxelTerrainField) -> PackedVector3Array:
+	var made: Array = [null]
+	o._falls_task(made)
+	var v: PackedVector3Array = made[0][Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = made[0][Mesh.ARRAY_COLOR]
+	var out := PackedVector3Array()
+	for k in v.size():
+		var p := v[k]
+		if c[k].a > 0.5 or c[k].b < 0.3 or p.x > VoxelOverworld.FALLS_X1 or p.z < VoxelOverworld.FALLS_TOP_Z:
+			continue
+		var over := f.surface_at(p.x, p.z) - p.y
+		if over > 0.1 and over < 3.0:
+			out.append(Vector3(p.x, snappedf(over, 0.01), p.z))
+	return out
+
+
+## [cells that bear turf, all cells] of the shelf before the pool, out of the water.
+func _on_shelf(f: VoxelTerrainField) -> Array:
+	var green := 0
+	var all := 0
+	for j in 44:
+		for i in 192:
+			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 23.9 + float(i) * 0.25
+			var z := ValleyLandscapeBuilder.FALLS_POOL_Z + 2.1 + float(j) * 0.25
+			if z > -148.1 or f.surface_at(x, z) < f.water_level + 0.3:
+				continue
+			all += 1
+			green += int(G.habitat(f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2, 99.0) in ["open", "lush", "dry", "verge", "forest"])
+	return [green, all]
+
+
 func _loose(f: VoxelTerrainField) -> int:
 	var n := 0
 	for j in 24:
@@ -266,6 +300,18 @@ func _run() -> void:
 	was.prepare(1)
 	var loose_was := _loose(was.voxel_field)
 	F.rock_foot = true
+	var shelf := _on_shelf(f)
+	F.green_shelf = false
+	var bald := ValleyLandscapeBuilder.new()
+	bald.prepare(1)
+	var shelf_was := _on_shelf(bald.voxel_field)
+	F.green_shelf = true
+	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 2 < shelf[0], "FR9 turf on %d of the %d cells of the shelf before the pool; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
+	var teeth := _teeth(lv.world.overworld, f)
+	VoxelOverworld.sheet_rides = false
+	var teeth_was := _teeth(lv.world.overworld, f)
+	VoxelOverworld.sheet_rides = true
+	_ok(teeth.is_empty() and teeth_was.size() > 4, "FR8 at %d places the rock stands out of the sheet %s; planted, as it ran: %d %s" % [teeth.size(), teeth.slice(0, 12), teeth_was.size(), teeth_was.slice(0, 12)])
 	_ok(loose == 0 and loose_was > 20, "FR7 %d places of gravel or silt on the cliff's foot over the water; planted, as it was: %d" % [loose, loose_was])
 	var rev := f.land_rev
 	f.land_rev = 3

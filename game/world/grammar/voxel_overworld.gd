@@ -3131,6 +3131,8 @@ const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
 const SHEET_IN_M := 1.0              # so far the falls of ground 4 run on into the rock at their right side
 const FALLS_ROW_M := 0.25
+static var sheet_rides := true       # false: at its right side the sheet ran into the slope at the foot of each drop, and the rock stood out of it in teeth (tests)
+const SHEET_RIDES_M := 3.0           # ... so high a slope it still runs over there; what is higher is the channel's wall
 const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
 ## ledge to the next lip. The ledges themselves are ValleyLandscapeBuilder.falls_bed's.
@@ -3208,7 +3210,7 @@ func _falls_task(out: Array) -> void:
 			for di: int in [-2, -1, 0, 1, 2]:
 				for dk: int in [-1, 0, 1]:
 					ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j + dk) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
-			if ground + 0.3 > h and ground - h < 5.0 and not (bends and ground > UPPER_WATER_Y) and x > FALLS_X0 + 2.0 and x < FALLS_X1 - 3.0:
+			if ground + 0.3 > h and ground - h < 5.0 and not (bends and ground > UPPER_WATER_Y) and x > FALLS_X0 + 2.0 and (x < FALLS_X1 - 3.0 or bends and sheet_rides and ground - h < SHEET_RIDES_M):
 				h = minf(ground + 0.3, float(FALLS_DROPS[0][1]))
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
