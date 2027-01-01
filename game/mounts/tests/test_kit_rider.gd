@@ -72,7 +72,7 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 	var a := Sheet.dressed(root, MAN.merged(WHO[who], true))
 	a.standalone = true
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
+	while Time.get_ticks_msec() - t0 < 150000 and not a.rig._full:
 		await process_frame
 		if a.rig.figure != null:
 			a.rig._use_full(true)
@@ -80,6 +80,10 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space
 	_body_of(a.rig)
+	if not a.rig._full or _pts.is_empty():
+		_say("KR0", false, "%s: no near body (%d points)" % [who, _pts.size()])
+		a.free()
+		return
 	a.rig.stowed = true
 	a.anim.stowed = true
 	a.rig.sling(&"")
@@ -154,13 +158,13 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 			var what := "board" if place == &"shield_back" else "bow"
 			if it.is_queued_for_deletion() or what == "bow" and GearHolds.model(it) != "recurve_bow":
 				continue
-			var x := at.transform * it.transform
-			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, x, _thing(it)))
+			var x := at.transform * it.transform                 # (in his trunk's space)
+			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, trunk * x, _thing(it)))
 			var near := {}
 			for p in _thing(it):
 				if not hers.is_empty():
-					w[what + "_in_her"] = maxf(w.get(what + "_in_her", 0.0), _in_her(hers, out_there * (x * p)))
-				var q := inv * (x * p)
+					w[what + "_in_her"] = maxf(w.get(what + "_in_her", 0.0), _in_her(hers, out_there * (trunk * (x * p))))
+				var q := x * p
 				if what == "board" and absf(q.x) < LANE and q.y > 0.0:
 					var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
 					near[c] = minf(near.get(c, INF), -q.z)

@@ -1469,7 +1469,7 @@ func _to_croup(a: PackedFloat32Array, lens: Array, hinge: Vector3, down: Vector3
 	var left := (global_transform * hinge).y - croup_y - CROUP_LINED
 	for i in 2:
 		left -= float(lens[i]) * Vector2(cos(a[i]), sin(a[i])).dot(falls)
-	return falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), 0.0, 1.0))
+	return falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), -0.35, 1.0))      # (below zero: from behind the saddle up onto her)
 
 
 static var gown_gives := 0.04            # m: so far his gown gives itself before it pushes the cloth and the board out
