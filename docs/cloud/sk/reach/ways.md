@@ -49,11 +49,12 @@ hours was not seen. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hu
 | **after:** mage, sword and shield, 1 (two walks) | 1:01; 1:00 | Marta | 2:22; 4:22, Edyth's staff | 2:58; 4:36, the straw burns; then the Fan is his; the first also had his licence at 5:45 | - |
 | **after:** mage, the staff, 5 | 1:01 | Marta | 4:17, the licence; 6:10, Frost | - (the walker refused "I'll burn it": its fault, mended) | - |
 | **after:** archer, sword and shield, 5 | 1:02 | Marta | 1:57, Lyra's bow | 3:28, the stag; 3:53, the quicker draw | - |
-| **after:** thief, sword and shield, 5 | 1:02 | Marta, for Dain, who is at the war | see below | see below | that the button "while she looks away" does not mean it (letter to X) |
+| **after:** thief, sword and shield, 5 | 0:56 | Marta, for Dain, who is at the war | 2:06, half a turn of the back is enough for his blade | 1:23, the box opens | that the button "while she looks away" does not mean it (letter to X) |
 
 **Found by the walks and cured here:** in seed 5 Dain is with the levy before the first evening, and the thief's way was shut in that world: his box lies under Marta's bar
 then, and the scene is hers. Whoever walked away in the middle of one of these talks had taken the person's whole page with him, and Marta's bed with it: a talk that is shut is over now, and its row stands again, on Edyth's healer's card too. With a full belt the lent bow lay unseen in the pack: it is put into his
 hand. Her opening words stood on the page still when he had said yes.
+The talk stayed open after his yes to the box, and the Esc that left the talk shut the box as well: the talk gives way to it by itself now.
 
 ## What stands on the pages before he has chosen anything
 

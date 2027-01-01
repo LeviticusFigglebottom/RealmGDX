@@ -17,7 +17,7 @@ extends SceneTree
 ##   WY11 the spell book's page (Realm Ledger) offers the schools and shapes he was taught, not all there are
 ##   WY10 every row and every button of it all was pressed with a real mouse
 ## Planted (SK_WAYS_FAULT): cold (any school lights the straw) -> WY3; deaf (the save forgets) -> WY4; dead (the dead are named) -> WY9;
-##   holds (a talk he walks away from keeps their page) -> WY1, WY2; step (no step is given) -> WY6, WY7
+##   holds (a talk he walks away from keeps their page) -> WY1; step (no step is given) -> WY6, WY7
 ##   godot --headless --path game --script res://tests/sk/test_sk_ways.gd [-- only=magic,bow,hand,paper,dead]
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
