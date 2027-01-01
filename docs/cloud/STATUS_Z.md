@@ -25,7 +25,7 @@ Z joins the lanes' finished work, proves it, and names the sha the lead builds f
 | db_after_reach, all rows (red on the head) | fbcb01376c (before sword and PERF) |
 | a save of 66d7fd8655, plain, and one of a player who had pressed Fenarbrook: opened whole, saved again | 5c687ddab0. Tool: `tests/z/save_across.gd` |
 | the source lints, op_lint, test_release_pkg | the tip |
-| *running as I write:* db_after_reach, practice_arms on the tip | see the line added below, if there is one |
+| **db_after_reach, practice_arms, first_evening_keys** | **the tip, c8fdc7b2dc** |
 **Red, none of it new with 2b:** foes_come FC2 slot 1 (DB: one ghoul waits; the same on the head); player_words PW1 and PW11 (cured in MQ's `cloud-mq-join`), PW3 (only the test machine's folder path); n_family_e2e, eleven rows, the same eleven on 66d7fd8655 (green on PEOPLE's p5 over SK's join); `dll.realm_voxel_bin_mirror_identical` (the lead's: the copy in `game_bin` is old); test_inn_town IT1 (PERF: the same on the head).
 
 **The very next steps:**
