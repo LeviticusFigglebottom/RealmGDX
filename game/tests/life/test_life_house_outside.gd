@@ -17,6 +17,7 @@ var fails := 0
 var v: LivingValley
 var life: ValleyHomesLife
 var room: ValleyHouseRoom
+var _came := {}
 
 
 func _initialize() -> void:
@@ -48,7 +49,7 @@ func _walk(f: Dictionary, from: Vector3, outside: bool) -> Array[Vector3]:
 	var seen := {}
 	var out: Array[Vector3] = []
 	var todo: Array[Vector2i] = [Vector2i(roundi(from.x / STEP), roundi(from.z / STEP))]
-	seen[todo[0]] = true
+	seen[todo[0]] = todo[0]
 	while not todo.is_empty():
 		var s: Vector2i = todo.pop_back()
 		var q := Vector3(float(s.x) * STEP, 0.0, float(s.y) * STEP)
@@ -64,8 +65,21 @@ func _walk(f: Dictionary, from: Vector3, outside: bool) -> Array[Vector3]:
 		out.append(p)
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not seen.has(s + d):
-				seen[s + d] = true
+				seen[s + d] = s
 				todo.append(s + d)
+	_came = seen
+	return out
+
+
+## The way the last walk took to `q` (house space), for the words of a red row.
+func _way_to(q: Vector3) -> String:
+	var s := Vector2i(roundi(q.x / STEP), roundi(q.z / STEP))
+	var out := ""
+	for _i in 40:
+		out = "%s %s" % [Vector2(s) * STEP, out]
+		if not _came.has(s) or _came[s] == s:
+			break
+		s = _came[s]
 	return out
 
 
@@ -139,7 +153,7 @@ func _run() -> void:
 				out_of_it.append(ValleyHouseRoom.to_house(f, p4))
 			elif not _offers(site, p4).has("room"):
 				none += 1
-		_gate("HO3", inner.size() > 40 and out_of_it.is_empty() and none == 0, "%s: at all %d places within he is in it and may furnish %s, %d without" % [site, inner.size(), out_of_it.slice(0, 5), none])
+		_gate("HO3", inner.size() > 40 and out_of_it.is_empty() and none == 0, "%s: at all %d places within he is in it and may furnish %s, %d without%s" % [site, inner.size(), out_of_it.slice(0, 5), none, "" if out_of_it.is_empty() else "; he came there by " + _way_to(out_of_it[0])])
 		var words: Array[String] = []
 		for i in mini(6, was.size()):
 			var at := was[i * was.size() / mini(6, was.size())]

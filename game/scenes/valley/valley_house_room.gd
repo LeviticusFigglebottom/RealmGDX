@@ -89,44 +89,43 @@ func _read_floor(lv: Node, f: Dictionary) -> void:
 			if (q.y > HomeVisits.FLOOR_H_M) == (up == 1):
 				from.append(q)
 		for s: Vector3 in from:
-			if not _flood(f, space, pc, s, out[up]):
-				return
+			for high: float in READ_AT:
+				if not _flood(f, space, pc, s, high, out[up]):
+					return
 	if out[0].is_empty():
 		return
 	f["floor"] = out[0]
 	f["up"] = out[1]
 
 
-## Adds the squares one comes to from `s` (house space); false when that leads past the house: a wall is wanting.
-static func _flood(f: Dictionary, space: PhysicsDirectSpaceState3D, pc: CollisionObject3D, s: Vector3, into: Dictionary) -> bool:
+## Adds the squares one comes to from `s` (house space), looking `high` over its floor; false when that leads past the house: a wall is
+## wanting. Each height by itself: a square in the light of a window is wall at the height of the table, and out of a wall a ray goes free.
+static func _flood(f: Dictionary, space: PhysicsDirectSpaceState3D, pc: CollisionObject3D, s: Vector3, high: float, into: Dictionary) -> bool:
 	var c0 := _square(s)
-	if into.has(c0):
-		return true
 	var open := func(a: Vector3, b: Vector3) -> bool:
-		for h: float in READ_AT:
-			var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * h, b + Vector3.UP * h, 1)
-			if pc != null:
-				q.exclude = [pc.get_rid()]
-			var hit := space.intersect_ray(q)
-			if hit.is_empty() or hit["collider"] is CharacterBody3D:
-				return true
-		return false
+		var q := PhysicsRayQueryParameters3D.create(a, b, 1)
+		if pc != null:
+			q.exclude = [pc.get_rid()]
+		var hit := space.intersect_ray(q)
+		return hit.is_empty() or hit["collider"] is CharacterBody3D
+	var seen := {}
 	var centre: Vector2 = f["centre"]
 	var most: Vector2 = (f["half"] as Vector2) + Vector2.ONE * HomeVisits.ANNEX_M
-	into[c0] = true
+	seen[c0] = true
 	var todo: Array[Vector2i] = [c0]
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back()
-		var a := to_world(f, Vector3((float(c.x) + 0.5) * CELL_M, s.y, (float(c.y) + 0.5) * CELL_M))
+		var a := to_world(f, Vector3((float(c.x) + 0.5) * CELL_M, s.y + high, (float(c.y) + 0.5) * CELL_M))
 		if absf(a.x - centre.x) > most.x or absf(a.z - centre.y) > most.y:
 			return false
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var n := c + d
-			if into.has(n) or (float(n.y) + 0.5) * CELL_M < 0.2:
-				continue
-			if open.call(a, to_world(f, Vector3((float(n.x) + 0.5) * CELL_M, s.y, (float(n.y) + 0.5) * CELL_M))):
-				into[n] = true
+			if seen.has(n) or ((float(n.y) + 0.5) * CELL_M < 0.2 and absf(float(n.x) + 0.5) * CELL_M < float(f["w"]) * 0.5 + CELL_M):
+				continue                     # not out by the doorway; a wing may stand forward of it (Alden's Cottage)
+			if open.call(a, to_world(f, Vector3((float(n.x) + 0.5) * CELL_M, s.y + high, (float(n.y) + 0.5) * CELL_M))):
+				seen[n] = true
 				todo.append(n)
+	into.merge(seen)
 	return true
 
 
@@ -171,7 +170,7 @@ static func in_house(f: Dictionary, p: Vector3) -> bool:
 	if f.has("floor"):
 		var q2 := to_house(f, p)
 		var at := _square(q2)
-		return q2.z > 0.2 and q2.y > -1.2 and q2.y < 6.0 and ((f["floor"] as Dictionary).has(at) or (q2.y > 1.2 and (f["up"] as Dictionary).has(at)))
+		return q2.y > -1.2 and q2.y < 6.0 and ((f["floor"] as Dictionary).has(at) or (q2.y > 1.2 and (f["up"] as Dictionary).has(at)))
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]
 	if to_house(f, p).z > 0.2 and absf(p.x - c.x) < half.x and absf(p.z - c.y) < half.y:
