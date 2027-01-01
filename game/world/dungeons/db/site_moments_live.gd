@@ -67,6 +67,14 @@ func goes_out(_fell: bool) -> void:
 	pass
 
 
+## The rooms of `plan` with a riddle in them: its taps and wheels answer the same key, so nothing that must be found at once stands there.
+static func riddle_rooms(plan: Dictionary) -> Dictionary:
+	var out := {}
+	for pz: Dictionary in SitePuzzles.generate(plan).get("puzzles", []):
+		out[String(pz.room)] = true
+	return out
+
+
 func stands(how: String) -> bool:
 	return Moments.stands(_save(), site_id, plan, how)
 
