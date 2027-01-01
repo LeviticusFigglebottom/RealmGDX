@@ -12,7 +12,7 @@ extends SceneTree
 ##   PH8 what one cannot see of how a thing stands has a word; the things nobody has tried yet are named, and a tried one no more
 ##   PH7 a locked door without its key says which way the key lies, as the stairs go (planted: the words that always said
 ##       "below"), and once it stands open no lock is offered any more
-## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_FROM=<n> leaves out the first n of them; REALM_PZ_PURE=1 leaves PH6 out.
+## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_FROM=<n> leaves out the first n of them, REALM_PZ_COUNT=<n> plays so many, REALM_PZ_PLAY=1 does nothing but PH6; REALM_PZ_PURE=1 leaves PH6 out.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd
 
 var _passed := 0
@@ -44,17 +44,20 @@ func _run() -> void:
 			families[String(pz.family)] = int(families.get(String(pz.family), 0)) + 1
 			n += 1
 	_ok((families.size() == 14 and n > 40 or quick), "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
-	_hands(plans)
-	_saves(plans)
+	var played_alone := OS.get_environment("REALM_PZ_PLAY") == "1"      # (a part of PH6 and nothing else, several side by side)
+	if not played_alone:
+		_hands(plans)
+		_saves(plans)
 	var vs := DelveBotRun.boot("")
 	var world := DelveBotWorld.new()
 	root.add_child(world)
 	world.setup(vs)
-	_words(world, plans)
-	_in_reach(plans)
-	_locks(world, plans)
-	_bells(world, vs, plans)
-	_other_ways(world, plans)
+	if not played_alone:
+		_words(world, plans)
+		_in_reach(plans)
+		_locks(world, plans)
+		_bells(world, vs, plans)
+		_other_ways(world, plans)
 	if OS.get_environment("REALM_PZ_PURE") != "1":
 		_played(world, vs, plans)
 	world.release()
@@ -540,6 +543,8 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 		left_out -= 1
 		if left_out >= 0:
 			continue
+		if OS.get_environment("REALM_PZ_COUNT") != "" and -left_out > OS.get_environment("REALM_PZ_COUNT").to_int():
+			break
 		var p: Dictionary = (plans[name] as Dictionary).duplicate(true)
 		p.site_id = "php_" + name
 		# nobody is at home, and the place is the journey's own: where a word is cut hangs on who lives where (SitePuzzles._clue_room), so a plan
