@@ -44,7 +44,7 @@
     "title": "War with {realm}",
     "aim_theirs": "At war with {realm}. The war council's map table says how it stands.",
     "aim_ours": "At war with {realm}. The war council's map table says how it stands.",
-    "why_theirs": "{realm} made this war. {why}",
+    "why_theirs": "It is their war. {why}",
     "why_ours": "You made this war on {realm}.",
     "if_late_theirs": "The hosts march without you.",
     "if_late_ours": "The hosts march without you.",
