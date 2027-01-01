@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 19:34 UTC, 21 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 19:34 UTC, 20 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 22 pass, 3 not green; SCRIPT ERROR 1
+- 22 pass, 4 not green; SCRIPT ERROR 1
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -35,6 +35,7 @@
 | test_m_council_save | - | PASS | 52 | 3.5 | 0 | - | 070e4a28 |
 | test_m_economy_live | - | RED (exit 1) | 134 | 4.8 | 0 | - | 070e4a28 |
 | test_m_battle_live | - | PASS | 196 | 4.9 | 0 | - | 070e4a28 |
+| test_m9_magic_combat_integrated (trial: queue_free) | --fixed-fps 60 | RED (exit -6) | 68 | 3.7 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -54,4 +55,20 @@ test_m_economy_live, the failing lines:
   [FAIL][E1] cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (6 by a shock, 7/8 right)
 ```
 
-To come: test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated, test_m9_magic_combat_integrated (trial: queue_free)
+test_m9_magic_combat_integrated (trial: queue_free), the failing lines:
+```
+  [PASS] alchemist facing (1, 0, 0) has 0 out-of-lot voxels
+  [PASS] alchemist facing (1, 0, 0): 100% capsule BFS reachability (outside door -> ground & upper slots) — reached=4/4
+  [PASS] alchemist facing (0, 0, -1) has 0 floating voxels — solid=158044 floating=0
+  [PASS] alchemist facing (0, 0, -1) has 0 out-of-lot voxels
+  [PASS] alchemist facing (-1, 0, 0) has 0 floating voxels — solid=158044 floating=0
+  [PASS] alchemist facing (-1, 0, 0) has 0 out-of-lot voxels
+  [PASS] alchemist produces 4 distinct deterministic hashes across 4 cardinal facings
+  [PASS] alchemist same-seed bit-identical & magic_law ('licensed' vs 'outlawed') distinct
+  [PASS] Neg controls: floater & lot-overflow detectors catch synthetic violations
+DETERMINISTIC_DIGEST=e39592f329029623dd91fa74fdf30e10c087e18e7e40052f75bd66c37a4969b3
+=== M9 INTEGRATED SUMMARY: 89 passed, 0 failed (20811 ms) -> PASS ===
+corrupted size vs. prev_size in fastbins
+```
+
+To come: test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated
