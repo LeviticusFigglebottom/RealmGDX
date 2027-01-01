@@ -21,3 +21,6 @@ SUMMARY: 13/14 PASS, 1 FAIL
 ```
 FAIL ST2 hillfort down_back 112 to its things  [act:read at (1.4, 3.0, 19.8), he at (2.2, 2.1, 10.9)]
 ```
+
+## Notes
+- Nobody asked for these: suites that stood on no page as green, run on SK's after build 070e4a28 while the queue was empty. **test_dg_bodies_steep, 77 of 78:** hillfort down_back 112, he does not come to one of its things (act:read at (1.4, 3.0, 19.8); he stops at (2.2, 2.1, 10.9), 9 m before it). Every other steep place can be walked. **test_db_barrow_e2e, 13 of 14:** BE2: the tally is read and learnt, only the notice "Learnt:" was not seen within 300 frames; runs again. test_camp_wrong_e2e and test_common_things are green.
