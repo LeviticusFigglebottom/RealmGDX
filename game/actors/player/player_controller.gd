@@ -1767,8 +1767,12 @@ func _pan_for(lens: Vector3, feet: Vector3, yaw: float) -> float:
 	var a := wrapf(atan2(-him.x, -him.z) - yaw, -PI, PI)
 	var b := wrapf(atan2(-foe.x, -foe.z) - yaw, -PI, PI)
 	var lim := _lock_half_h() * WALL_PAN_AT
-	var low := maxf(a, b) - lim
-	var high := minf(a, b) + lim
+	# A lens that looks down pushes what stands high further out than its bearing says: the foe's crest from that point of the picture.
+	var lean := cam_pitch + _tp_look_above_cur + _giant_tilt + _near_tilt
+	var stretch := 1.0 / maxf(cos(lean) + (foe.y + _foe_h) / Vector2(foe.x, foe.z).length() * sin(lean), 0.3)
+	var lim_b := atan(tan(lim) / maxf(stretch, 1.0)) if both_whole else lim
+	var low := maxf(a - lim, b - lim_b)
+	var high := minf(a + lim, b + lim_b)
 	# (one of 2.1 m is only half a big foe and got half the turn: in a corner his head stood outside the picture)
 	return (clampf(0.0, low, high) if low <= high else (a + b) * 0.5) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
 
