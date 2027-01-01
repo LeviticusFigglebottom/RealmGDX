@@ -27,3 +27,9 @@ Traps: a suite that starts a second game (test_region_close) needs 10 GB and lea
 - A run stopped with SIGTERM is dropped and never published; one stopped with SIGKILL goes again with 2.5 GB more.
 - Prio under 0.01 is not overtaken by smaller jobs. Never put `timeout` before `hub`: cut off, it leaves a lock and a half rebase.
 - Never start a second game by hand beside the runner: a hung smoke game cost two long suites.
+
+### 1 January
+- `borrow.py`: `.tres` counts as a script (read from source, never imported); `ALSO=TREE` takes differing pictures, imported, from a second tree when the source is the same; untracked `.import` files come along; a folder without a checkout is refused.
+- `before.py` (in a loop of 45 s): every red suite of a `t-player` request runs once more with `REALM_TEST_AS_BEFORE=1`.
+- `autoclean.sh`: runs `clean.sh` when less than 12 GB are free.
+- A probe is a copy of the suite beside it (`<suite>_probe.gd`, `git add -N`, a job with `keep`), removed afterwards; it is no verdict and its row goes out of the page.

@@ -12,5 +12,5 @@ if not S: sys.exit()
 print(subprocess.run(f'NOIMP=1 bin/take.py {n} {pr} --suites "{" ".join(S)}" | grep -E "^- taken|LEFT|NOTE|already|nothing"; bin/borrow.py {base} {sha[:8]}',shell=True,cwd=W,capture_output=True,text=True).stdout)
 if mv:
     open(W+'drop.jsonl','a').write(''.join(json.dumps(dict(req=oq,label=l))+'\n' for l in mv))
-    open(W+f'req/{oq}.note','a').write(f"\n{', '.join(mv)}: superseded by {n}, run there on {sha[:8]}.\n")
+    open(W+f'req/{oq}.note','a').write(f"\n{', '.join(mv)}: superseded by {n}, see there ({sha[:8]}).\n")
     print(subprocess.run(['bin/pub',oq,f'GT4: {o}, what had not begun moves to {n}'],cwd=W,capture_output=True,text=True).stdout)

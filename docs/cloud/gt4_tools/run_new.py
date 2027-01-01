@@ -49,7 +49,7 @@ def finish(j,rc,secs,peak,log):
     lines=[l[:600] for l in txt.splitlines() if re.search(r'^\s*(\[FAIL\]|FAIL\b|CHECK FAIL|SCRIPT ERROR|FAILED:)|^\s*\S*SUMMARY\b.*|\d+/\d+ (?:PASS|passed)',l)]
     if v=='PASS': lines=[]
     if v!='PASS' and not lines: lines=[l[:300] for l in txt.splitlines()[-12:]]
-    keep=[l[:900] for l in txt.splitlines() if j.get('keep') and re.search(j['keep'],l)]
+    keep=[l[:6000] for l in txt.splitlines() if j.get('keep') and re.search(j['keep'],l)]
     r=dict(j,verdict=v,rc=rc,secs=round(secs),peak=round(peak,1),se=se,leak=leak,lines=lines[:40],keeplines=keep[:400],at=time.time(),log=log)
     open(W+'/results.jsonl','a').write(json.dumps(r)+'\n'); print(time.strftime('%H:%M'),key(j),v,round(secs),flush=True)
 def render(req):
