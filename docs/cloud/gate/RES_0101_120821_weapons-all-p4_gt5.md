@@ -1,4 +1,4 @@
-# Result 0101_120821_weapons-all-p4_gt5 (partial, 12:49 UTC, by GT5; 2 of 6)
+# Result 0101_120821_weapons-all-p4_gt5 (partial, 12:50 UTC, by GT5; 3 of 6)
 - taken by GT5, 2027-01-01 12:16 UTC
 - branch: claude/prod-weapons-waster-p4 @ 25158f45; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_practice_arms | PASS | 91 | 3.6 | 0 | 0 |
 | test_item_loop | PASS | 62 | 3.5 | 0 | 0 |
+| test_spear_stands | PASS | 58 | 3.5 | 0 | 0 |
 
-Still to come: test_spear_stands, test_every_script_loads, test_weapon_fit, test_worn_tools
+Still to come: test_every_script_loads, test_weapon_fit, test_worn_tools
 
 ## Notes
 - test_hand_grip: not run: green on 736a9d5aa, nothing that reaches it changed. 
