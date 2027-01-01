@@ -8,6 +8,8 @@ const UiArtT := preload("res://ui/kit/ui_art.gd")
 const Row := preload("res://ui/items/trade_row.gd")
 const Stage := preload("res://ui/items/thing_stage.gd")
 
+signal asked_else(id: String)
+
 const KINDS := {
 	"all": [], "weapons": [&"weapon"], "armour": [&"shield", &"armour"], "clothes": [&"clothing"],  # theme-lint: ok (item kind token)
 	"goods": [&"good"], "food": [&"food", &"potion"], "other": [&"tool", &"curio"],  # theme-lint: ok (item kind token)
@@ -116,6 +118,19 @@ func _build() -> void:
 	row.add_child(_middle())
 	_mine = _side(row, &"Mine", 1)
 	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
+	var more := Page.WordRow.new()            # what else can be done here than trade, in one quiet row
+	more.name = "Also"
+	more.separation = 8
+	body_box.add_child(more)
+	for c: Dictionary in shop.also():
+		var b := Button.new()
+		b.name = "Also_" + String(c["id"]).validate_node_name()
+		b.text = String(c["text"])
+		b.tooltip_text = String(c.get("hint", ""))
+		b.disabled = not bool(c.get("enabled", true))
+		b.pressed.connect(func() -> void: asked_else.emit(String(c["id"])))
+		more.add_child(b)
+	more.visible = more.get_child_count() > 0
 	_foot = HBoxContainer.new()               # small screens: the balance and the deal stand here, whatever scrolls above
 	_foot.name = "Foot"
 	_foot.add_theme_constant_override(&"separation", 10)

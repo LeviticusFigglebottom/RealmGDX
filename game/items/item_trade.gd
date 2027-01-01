@@ -249,6 +249,11 @@ func heading() -> Dictionary:
 	return ItemSources.doc()["keepers"][keeper]
 
 
+## What else can be done at this counter than trade: [{id, text, enabled, hint}], one button each at the window's foot.
+func also() -> Array:
+	return []
+
+
 func _day() -> int:
 	return int(session.chronicle.call(&"get_tick")) / 1440
 

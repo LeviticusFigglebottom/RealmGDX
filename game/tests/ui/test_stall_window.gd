@@ -6,6 +6,7 @@ extends SceneTree
 ##   SW4  his own goods sell the same way, and the button always says what it does
 ##   SW5  a button that stands still says why (no coin), and nothing moves
 ##   SW6  the window shut, the card stands there again
+##   SW8  the other way in (stall_straight, off in play): no card between, and what else it offered stands in one row
 ##   SW7  planted: an offer one coin off the market's own sum is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
@@ -117,4 +118,18 @@ func _go() -> void:
 	await _key(KEY_ESCAPE)
 	await h.settle(4)
 	h.ok(not v.valley_gear.is_exchange_open() and dp._card_kind == "stall", "SW6 the window shut, the card stands there again")
+	dp.close_card()
+
+	ValleyDeedsPresenter.stall_straight = true
+	dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	await h.settle(5)
+	var n: ExchangeWindow = v.valley_gear._exchange
+	h.ok(v.valley_gear.is_exchange_open() and dp._card_kind == "", "SW8 E opens the window at once")
+	var more: Array = n.find_child("Also", true, false).get_children().map(func(c: Node) -> String: return (c as Button).text)
+	h.ok(more.size() >= 3, "SW8 what else the card offered stands in one row: %s" % [more])
+	var other := n.find_child("Also_haggle", true, false) as Button
+	var why2: String = await Mouse.click(h.vp, other, false) if other != null else "no such button"
+	await h.settle(4)
+	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "haggle", "SW8 a press there goes on as from the card (%s %s)" % [why2, dp._card_kind])
+	ValleyDeedsPresenter.stall_straight = false
 	quit(h.finish("test_stall_window"))
