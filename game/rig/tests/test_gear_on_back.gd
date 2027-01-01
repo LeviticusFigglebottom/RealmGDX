@@ -6,7 +6,8 @@ extends SceneTree
 ##        (both from him or from what lies between, the bow under a board, the board under a crossbow)
 ##   GB3  a board lies on him as it did after what hung under it is taken and hung again, and wherever he put it away:
 ##        sitting, in the saddle or at a run
-##   GB6  no part of it is deeper than DEEP in him, or in what hangs under it (the halberd's shaft was 47 cm in his calves at a run)
+##   GB6  no part of it is buried deeper than DEEP under his body, its outer side and all (the halberd's shaft was in his calves at a
+##        run). Loose cloth over it is no fault: a cloak and a coat's skirt fall over what hangs there.
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
 ##   GB5  planted: what hung under it stays in his sculpture, and the board floats off him: seen
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- all=1 only=a,b state=run table=1 plant=1]
@@ -123,7 +124,7 @@ func _run() -> void:
 				var w: Dictionary = worst[k]
 				if String(k).begins_with("arms_") and worst.has("stow_" + String(k).substr(5)):
 					continue                           # (the scabbard of the sword that is in it: one thing, nearest where the sword is)
-				_ok("GB6", w.deep >= -DEEP, "%s, %s, %s: %.1f cm in him or in what hangs under it (tick %d)" % [who, st, k, -w.deep * 100.0, w.deep_at])
+				_ok("GB6", w.deep >= -DEEP, "%s, %s, %s: %.1f cm under his skin (tick %d)" % [who, st, k, -w.deep * 100.0, w.deep_at])
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
@@ -285,6 +286,7 @@ func _get_off(a: RigActor) -> void:
 var _pts := PackedVector3Array()
 var _on := PackedInt32Array()
 var _w := PackedFloat32Array()
+var _loose := PackedByteArray()          # 1: a cloak's or a skirt's
 
 
 ## Points on the whole drawn body, no two in one cell of CELL, each with the bones and weights of its triangle's nearest corner.
@@ -292,6 +294,11 @@ func _body_of(rig: VoxelRig) -> void:
 	_pts.clear()
 	_on.clear()
 	_w.clear()
+	_loose.clear()
+	var cloth := {}
+	for b: StringName in FigureOps.BONES:
+		if String(b).begins_with("cloak") or String(b).begins_with("skirt"):
+			cloth[FigureOps.bone_index(b)] = true
 	var have := {}
 	var arms := [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l", &"hand_r", &"hand_l", &"head", &"foot_r", &"foot_l"].map(func(b: StringName) -> int: return FigureOps.bone_index(b))
 	for sk in rig.skins:
@@ -321,6 +328,7 @@ func _body_of(rig: VoxelRig) -> void:
 						continue
 					have[key] = true
 					_pts.append(p)
+					_loose.append(1 if cloth.has(on[near * per]) else 0)
 					for k in 4:
 						_on.append(on[near * per + k] if k < per else 0)
 						_w.append(w[near * per + k] if k < per else 0.0)
@@ -387,12 +395,16 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 		var inv := trunk.affine_inverse()
 		if not maps.has(side):
 			var map := {}
-			for p in body:
-				var q := inv * p
+			var flesh := {}
+			for i in body.size():
+				var q := inv * body[i]
 				var out := -q.z if side == 0 else q.x * side
 				var c := Vector2i(roundi((q.x if side == 0 else q.z) / CELL), roundi(q.y / CELL))
 				map[c] = maxf(map.get(c, -INF), out)
+				if _loose[i] == 0:
+					flesh[c] = maxf(flesh.get(c, -INF), out)
 			maps[side] = map
+			maps[[side]] = flesh
 			if side == 0:
 				maps["his back"] = map.duplicate()
 		for it: Node3D in at.get_children():
@@ -415,6 +427,10 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 				var ys: Array = by.keys()
 				ys.sort()
 				print("ROWS %s %s: %s" % [place, GearHolds.model(it), " ".join(ys.map(func(y: int) -> String: return "%d:%.0f(%.0f@%d)" % [y * 2, by[y][0] * 100.0, by[y][1] * 100.0, by[y][2] * 2]))])
+			var deep := INF
+			for c: Vector2i in outer:
+				if (maps[[side]] as Dictionary).get(c, 0.0) > 0.0:
+					deep = minf(deep, outer[c] - maps[[side]][c])
 			var gaps := PackedFloat32Array()
 			var gap := INF
 			for c: Vector2i in here:
@@ -439,8 +455,8 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 			if gap > w.gap:
 				w.gap = gap
 				w.at = f
-			if gap < w.deep:
-				w.deep = gap
+			if deep < w.deep:
+				w.deep = deep
 				w.deep_at = f
 			w.off = maxf(w.off, far[far.size() / 2] if not far.is_empty() else 0.0)
 			if mid > w.mid:
