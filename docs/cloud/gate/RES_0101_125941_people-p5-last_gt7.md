@@ -1,7 +1,9 @@
-# RES 0101_125941_people-p5-last_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 13:12 UTC. claude/prod-people-p5-ready 1a87d2ffe. **Taken by GT7, 13:01 UTC: test_sk_teachers_live, test_grammar_fixes, test_every_script_loads.** What is not named here is not mine.
+# RES 0101_125941_people-p5-last_gt7
+- **in work, 1 to go**, GT7, 2027-01-01 13:14 UTC. claude/prod-people-p5-ready 1a87d2ffe. **Taken by GT7, 13:01 UTC: test_sk_teachers_live, test_grammar_fixes, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**test_sk_teachers_live, TL9:** one part of it fails: with Lore 2 he presses E at the shelf and the row "read" (too hard, with its hint) is not found, the card is empty 4 frames later. Everything after it, with Lore 3, is right: he reads the rolls where they stand, once. A second run is waiting, to see whether it repeats.
 
 ## Red
 - `test_sk_teachers_live` rc 1, 409 s, 0 SCRIPT ERROR, peak 5691 MB, 1 beside at start
