@@ -1,3 +1,3 @@
-# Result 0101_063638_interface-three1-p4_gt3 (taken by GT3: test_stall_window test_trade_window test_item_loop test_sk_magic_tutor test_sk_finesse test_items_valley_live test_hungry_night)
+# Result 0101_063638_interface-three1-p4_gt3 (FINAL, nothing here)
 
-On f44059d254, the next commit of the lane after d2b3af2353.
+superseded by INTERFACE, 65c32f75ef: test_item_loop, test_sk_magic_tutor, test_sk_finesse, test_items_valley_live, test_hungry_night play in 0101_070944_interface-pa4-p4 (GT3), test_stall_window and test_trade_window in 0101_070930_interface-pa1-p4 (GT10).
