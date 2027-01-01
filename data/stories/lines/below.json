@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "below",
+  "scale": 1,
   "title": "The Thing Below",
   "summary": "Something under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the stair you decide which of them was right, and what it costs.",
   "lead": {"priority": 40},

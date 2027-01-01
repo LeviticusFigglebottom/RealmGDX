@@ -1922,6 +1922,10 @@ A league called with a friend in it replaces the pact.
 **Embassies at a player's court** (`court_initiative`, monthly, only for a realm a player rules, at peace, `politics.model` living, `politics.court_initiative` > 0; a counter draw on `POL_Diplomacy` at keys of its own):
 `AllianceCall` `subkind` 4 (a pact offered) or 5 (a tribute asked; payload the coin), actors the realm that sends, the player's, its ruler. Open for five days (`embassies`) until `envoy_pact`, `pay_demand 19`,
 `send_home 20` or the daily lapse (`send_home` with the player's silence). A tribute sent home costs 100 of that ruler's opinion and, by a draw keyed on the embassy (a half, by Bold and Kind), brings his war.
+**The court of a ruler a player serves** (cloud W; `politics.court_subjects`, a share of `politics.court_initiative`; the realm of a player's `liege` whose leader is no player; once in 360 days at most): a tribute is asked of him in the same way, never a pact.
+His answer (`court_pays`) is fixed for the embassy: he pays when the treasury holds twice the sum and a draw on `POL_Diplomacy` (a half, by Kind and Bold) says so. Any person of the realm may carry it, no office wanted: `bear_as_is 21`, `bear_kinder 22`, `bear_ruder 23`,
+or `bear_paid 24` (the sum out of the bearer's own purse, which the game debits). The event is `pay_demand` or `send_home` with the bearer as agent; the way stands in payload[0] of the first and payload[1] of the second. Sent home it costs 100, 50 or 150 of that ruler's opinion, and
+the chance of war is the above, an eighth of it, or half as much again. Nobody carries it: on the fifth day the ruler's own answer goes, at 100 and a quarter of that chance. `court_embassies(actor)` lists those that wait; `war_terms` has `why_bearer`, `why_way`, `why_mine`. Without a player in the world nothing differs.
 
 **Fame travels** (cloud U; SPEC_LEDGER G052). A player's deed is judged at once in the town where it was done. The province's notables (standing 2) and the realm's court (standing 3) hear of it on the day word reaches
 their town: a day for every 15 km begun (`news_days`, at most 40), and think of him then. The words under way are `World::news` (chunk `NEWS`, optional: absent while empty, so worlds without a player and older saves are
@@ -2003,7 +2007,7 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 |---|---|---|---|
 | weather | `TRV_Weather`, tick | season (spring 3 %, summer 1.5 %, autumn 4 %, winter 8 %) x2 upland/mountain, x1.5 wetland, x `economy.caravan_weather_delay` | 1-2 days (winter 1-3) |
 | war | `TRV_Encounter`, tick | a host at war with the caravan's realm within 8 km of it or 3 km of its goal: 40 % x `economy.caravan_war_delay` | 1-3 days |
-| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + half the threat of the worst lair (`SR_LAIR` site) within 4 km, clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
+| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + the threat of the worst den (`SR_LAIR` site) of that nearest town within 4 km (the dens of other towns do not count, so an emptied den is felt), clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
 
 - A delay adds the days (at most 5 a day) to both `depart` and `arrive`, so the leg (and the return leg, which is
   `arrive - depart`) keeps its length; the leg's start point is moved so the caravan stays where it stands. It emits

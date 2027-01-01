@@ -4,6 +4,8 @@
 //   [3] a raid hits a real town: food gone, less safe, the event names the den, somebody there knows of it, and the
 //       notice board gets a threat about beasts whose subject is that den; the den's site remembers the raid
 //   [4] a player clears the den: empty in the history, the threat answered, no raid from it for a year; the save keeps it
+//   [7] a year on the roads by a town, with its den and with it emptied by the player: carts are held up there by beasts far
+//       less (planted: the den he empties is another town's)
 //   [5] a map that has not moved for fifty years gets more shocks, and one that moves gets none more
 #include <cstdio>
 #include <cstring>
@@ -128,6 +130,29 @@ int main(int argc, char** argv) {
             for (auto& e : c2.world().events) n[off] += e.kind == EK_INJECTOR_STARTED;
         }
         check(n[0] > 0 && n[1] == 0, "6 both come by themselves in sixty years, none when the rule leaves them out", S(n[0]) + " / " + S(n[1]));
+    }
+    {   // [7]
+        size_t held[2] = {}, towns = 0;
+        for (u64 seed = 1; seed <= 2; ++seed) {
+            Chronicle ch(nullptr, 64); std::string err;
+            if (!make_world(ch, "dark_age", seed, {})) return 1;
+            ch.run_until(TICKS_PER_YEAR, nullptr);
+            const std::vector<u8> bytes = ch.save_bytes();
+            std::vector<EntityId> pick;
+            for (auto& s : ch.world().settlements) if (pick.size() < 5 && s.population >= 120 && lair_of_town(ch.world(), s.id)) pick.push_back(s.id);
+            for (size_t k = 0; k < pick.size(); ++k, ++towns) for (int cleared = 0; cleared < 2; ++cleared) {
+                Chronicle c(nullptr, 64);
+                if (!c.load_bytes(bytes, "../data/config/schema.json", err)) return 1;
+                World& w = c.world_mut();
+                c.player_join(0, pick[k], 0, TICKS_PER_YEAR + 60);
+                c.run_until(TICKS_PER_YEAR + 120, nullptr);
+                if (cleared) lair_cull(w, lair_of_town(w, plant ? pick[(k + 1) % pick.size()] : pick[k]), 99);
+                const size_t e0 = w.events.size();
+                c.run_until(TICKS_PER_YEAR + 180 * TICKS_PER_DAY, nullptr);
+                for (size_t i = e0; i < w.events.size(); ++i) held[cleared] += w.events[i].kind == EK_CARAVAN_DELAYED && w.events[i].subkind == CH_BEASTS && w.events[i].place == pick[k];
+            }
+        }
+        check(held[0] > 20 && held[1] * 2 < held[0], "7 a town whose den is emptied has a road beasts leave alone", S(held[0]) + " carts held up by " + S(towns) + " towns, " + S(held[1]) + " with the den empty");
     }
     std::printf("lairs: %s\n", g_fails ? "FAIL" : "ok");
     return g_fails ? 1 : 0;

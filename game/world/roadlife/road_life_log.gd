@@ -10,6 +10,7 @@ extends RefCounted
 ##   dangers  [{road, s, x, z, t, level, what}]: where this slot saw travellers flee (the road thins there until it
 ##            fades); capped at talk.danger_cap
 ##   fled     sid -> {road, t, s, heading}: a party running back the way it came (the model's saved delta)
+##   den      optional, cloud W (RoadDen): the last cart beasts stopped by the home town, where it lies, and how far he is with it
 ## Nothing else of a party is saved: where it is follows from the valley time and the world (RoadParties).
 ## Per player slot; the object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
 
@@ -125,6 +126,14 @@ func prune(s: int, now: float, max_age: float) -> void:
 			fl.erase(k)
 
 
+## A save's JSON numbers come back as floats; everything in "den" is whole.
+static func whole(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in d:
+		out[k] = whole(d[k]) if d[k] is Dictionary else (int(d[k]) if d[k] is float else d[k])
+	return out
+
+
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
 
 func save_chunk_tag() -> String:
@@ -147,8 +156,11 @@ func to_dict(s: int = -1) -> Dictionary:
 	if s < 0 or not _slots.has(s):
 		return {}
 	var st: Dictionary = _slots[s]
-	return {"schema_version": SCHEMA_VERSION, "met": (st["met"] as Dictionary).duplicate(true), "dangers": (st["dangers"] as Array).duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "met": (st["met"] as Dictionary).duplicate(true), "dangers": (st["dangers"] as Array).duplicate(true),
 		"fled": (st["fled"] as Dictionary).duplicate(true)}
+	if not (st.get("den", {}) as Dictionary).is_empty():
+		out["den"] = (st["den"] as Dictionary).duplicate(true)
+	return out
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -189,4 +201,6 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		if (dd["fled"] as Dictionary)[k2] is Dictionary:
 			fled[String(k2)] = ((dd["fled"] as Dictionary)[k2] as Dictionary).duplicate()
 	_slots[si] = {"met": met, "dangers": dangers, "fled": fled}
+	if dd.get("den") is Dictionary:
+		_slots[si]["den"] = whole(dd["den"])
 	return {"ok": true, "error": ""}

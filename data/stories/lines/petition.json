@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "petition",
+  "scale": 1,
   "title": "In Answer to Yours",
   "summary": "Seven years ago somebody in {home} asked {realm} to let the town off forty loads of stone. The answer has come, and it is the wrong one. Offered only where one realm holds half the land or more.",
   "lead": {

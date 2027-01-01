@@ -74,6 +74,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("plots", PlotLife.new())  # cloud U plot: the realm's plot as people who come to the player (game/world/realm/plot_life.gd)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
+	add_provider("road_den", RoadDen.new())  # cloud W: the den whose beasts stop the town's carts (game/world/roadlife/road_den.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
 	add_provider("shelter", ValleyShelter.new())  # cloud WE: a roof as a reason to stop, and who else is under it (scenes/valley/we)
@@ -90,6 +91,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("villages", ValleyVillages.new())  # cloud Y: the towns down the road, each with its own people and trouble (game/world/wild/villages)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
+	add_provider("word_given", WordGiven.new())  # cloud W: loans, orders and a cart he walks beside, in the journal and on the goal line (game/quests/word_given.gd)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
 	add_provider(ValleyOwnLife.NAME, ValleyOwnLife.new())  # cloud X: a journey that takes over a life begins in it (x/valley_own_life.gd)

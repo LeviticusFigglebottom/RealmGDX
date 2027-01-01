@@ -1472,6 +1472,9 @@ func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
 	if hm != "":
 		return hm
+	var dl := RoadDen.road_line(lv, String(v.get("name", "")))      # cloud W: beasts have stopped a cart by the town, or he ended it
+	if dl != "":
+		return dl
 	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
 	if not th.is_empty() and SettlementVoice.road_line(th) != "":
 		return SettlementVoice.road_line(th)

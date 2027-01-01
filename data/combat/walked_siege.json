@@ -108,6 +108,7 @@
     "once_a_day": "Not again today.",
     "truce_on": "A truce holds until day %d.",
     "began": "The host of %s lays siege to %s.",
+    "where": "Who wants to lend a hand finds the siege lines just %s of the town.",
     "lifted": "The siege of %s is lifted.",
     "market_shut": "The market is shut: the town is under siege.",
     "held": "The assault is thrown back from the walls of %s.",

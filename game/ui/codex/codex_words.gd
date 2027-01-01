@@ -248,8 +248,9 @@ static func _beast(out: Dictionary, entry: Dictionary, meta: Dictionary, known: 
 	out["under"] = "%s, %s" % [words(String(meta.get("archetype", ""))), ScreenWords.w("codex.page.by_night_only") if bool(meta.get("night_only", false)) else ScreenWords.w("codex.page.by_day_or_night")]
 	out["facts"] = [
 		[ScreenWords.w("codex.page.lives_in"), listed(meta.get("habitats", []), 5) if not (meta.get("habitats", []) as Array).is_empty() else ScreenWords.w("codex.page.wherever_people_are")], [ScreenWords.w("codex.page.lairs_in"), listed(meta.get("lairs", []), 3) if not (meta.get("lairs", []) as Array).is_empty() else ScreenWords.w("codex.page.nowhere_known")],
-		[ScreenWords.w("codex.page.carries"), listed(meta.get("loot", []), 4) if known else ScreenWords.w(FACT_UNKNOWN)],
 	]
+	if not (meta.get("loot", []) as Array).is_empty():      # the lord of a hall, whose hoard is the hall's, and what is only hunted have none: no row
+		out["facts"].append([ScreenWords.w("codex.page.carries"), listed(meta["loot"], 4) if known else ScreenWords.w(FACT_UNKNOWN)])
 	for l: String in String(entry.get("field_notes", entry.get("visible_field_notes", ""))).split("\n"):
 		if l.begins_with("Field Tells: "):
 			out["notes"] = ScreenWords.w("codex.page.signs_of_it", {"create_from_string": RegEx.create_from_string("\\s*\\([^)]*(?:_|Builder)[^)]*\\)").sub(l.trim_prefix("Field Tells: "), "", true)})
