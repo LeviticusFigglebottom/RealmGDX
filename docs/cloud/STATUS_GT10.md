@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 07:59 UTC (running: 0101_074320_perf-heap_gt10 test_launcher; 9 suites waiting)
+Heartbeat: 2027-01-01 08:14 UTC (running: 0101_080233_perf-g35-e2e_gt10 test_grand_full_game_e2e, 0101_063500_mq-envoy_gt10 test_envoy_bearer; 4 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
