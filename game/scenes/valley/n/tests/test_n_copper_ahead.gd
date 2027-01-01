@@ -187,6 +187,16 @@ func _run() -> void:
 	var h1 := _round_trips(ValleySurfaces.new(), hungry, true)
 	var h2 := _round_trips(ValleySurfaces.new(), hungry, false)
 	_ok("WANT", "nor in a town in want of grain, whose price falls by a larger step", int(h1[1]) == 0 and int(h2[1]) == 0 and ValleyLand.step_of(hungry, "glut_step_bp", "grain", 0) == 1500, "%s %s" % [h1[3], h2[3]])
+	# A dearer board never leaves its seller with less than a cheaper one, over the mark of want as under it (stone, meat).
+	for g: String in m["want_goods"]:
+		var least: Array[int] = []
+		for board in range(12000, 40001, 400):
+			var steps := ValleyLand.want_steps(m, g, board) if board >= int(m["short_at_bp"]) else m
+			least.append(ValleyLand.glutted_bp(board, ValleyLand.step_of(steps, "glut_max_bp", g, 3000), 4.0))
+		var drops := range(1, least.size()).filter(func(i: int) -> bool: return least[i] < least[i - 1] - 2)
+		var cliff := ValleyLand.glutted_bp(15360, ValleyLand.step_of(ValleyLand.want_steps(m, g), "glut_max_bp", g, 3000), 4.0)
+		_ok("NOCLIFF", "full stalls in want of %s pay no less than full stalls short of want" % g, drops.is_empty(), "%d..%d bp, %d drops" % [least[0], least[-1], drops.size()])
+		_ok("NOCLIFF", "planted: the old fall is caught (%s)" % g, cliff < least[0], str(cliff))
 	var fire: Array[int] = []
 	for board: int in [40000, 30000, 20000]:
 		fire.append(_sold_back(hungry, board, -10000, 30))
