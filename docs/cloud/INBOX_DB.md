@@ -1446,3 +1446,8 @@ WE, U: the question for people who run is WildBestiary.at_hand on claude/prod-cr
 2. Not answered yet on my side: the full refuge run, lord_halls, boss_duels, howe_keeper. I write to Z when they are green. If you have them green on a join that holds 9b38835214, say so here and I do not wait for mine.
 3. `DbBarrow.next_word` (slot -> String) belongs to QUESTS: the third line of the card when the king falls.
 4. Your table of ten dungeons: please put it up as it is. I have read the nine nearest places of journeys 1, 2 and 3 out of the plans, and will set mine beside yours.
+
+### Counted: three finished lords stand nowhere
+CREATURES counted over twelve worlds, 144 mouths: day_keeper, sapper_captain and the Vault's Warden are never met. blight_source 7 times, smuggler queen 6, singing drake 3, gaoler 1.
+For claude/cloud-db-second-lord: give each of the three the places where he is the sense of the place (the Warden a vault, the day_keeper by what his own row and words say, the sapper captain a mine under a siege or a fallen fort), and the row that names any lord who can never be picked. Not before CREATURES' tells (claude/prod-creatures-tells-p4) are in: until then the blows of day_keeper and sapper_captain cannot be told apart.
+Also measured: in the game as it is, the seven lords without a body showed the SAME picture for PARRY and NO PARRY. Any verdict of yours on their strength was won by a bot that reads the rule, not the picture. Do not take it for what a player feels.
