@@ -1,5 +1,5 @@
 # RES 0101_040223_people-final3-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 05:52 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 05:54 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
@@ -7,6 +7,7 @@
 **test_first_evening_hall stops on the stair: a talk opens by itself while he climbs to bed.** He has the key (EH5), goes up at 18:07, and at the stair (-28.2, 4.6, -22.1) "dialogue,talk" is open; the goal goes empty and the line stands at "crag", so it is Ser Aldric who has spoken to him, unasked, in passing. On the quests branch alone (6c6337701 and before) the suite is green, so it comes with the join. For a player: on his way to bed he is stopped in the middle of the stair.
 **test_life_regard on bcfec17e2: nine rows red** (RG1, 3, 3b, 7, 8, 9, 10, 11, 15). On plain fab4e31a8 only RG3b and RG4 are. What they share: nothing that rests on who he is gets said or asked when he is greeted (RG7's guard asks for no shift, RG9's townsman for no motion, RG1 and RG11 hear nothing from Brannoc). The run on Z's tip without the menu (c035ed059, 0101_044907) comes next here and says whose it is.
 **test_town_pride_journey PJa3, PJb3, PJc3 (bcfec17e2):** in all three hamlets of eight people spoken to nobody speaks of what their place is proud of (0 of 8, 0 of 8, 0 of 8). It looks like test_life_regard's: a greeting no longer carries what it used to. A run on plain fab4e31a8 and one on PEOPLE's READY c624268b0 follow.
+**05:50 UTC, town_pride on plain fab4e31a8: green, but by a hair** (1, 1 and 2 of eight people speak of it; the row wants one). With the menu 0, 0 and 0, twice the same. Three hamlets at nought in two runs is more than chance would easily give, and still each row hangs on one person; twenty people asked instead of eight would settle it.
 
 ## Red
 - `test_fallen_ruler_told` rc 1, 135 s, 0 SCRIPT ERROR, peak 5112 MB, 1 beside at start

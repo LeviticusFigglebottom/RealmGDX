@@ -1,10 +1,11 @@
 # RES 0101_045911_people-ready-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 05:52 UTC. claude/prod-people-p4-join c624268b0. **Taken by GT7, 05:16 UTC: test_life_regard, test_town_pride_journey.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 05:54 UTC. claude/prod-people-p4-join c624268b0. **Taken by GT7, 05:16 UTC: test_life_regard, test_town_pride_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **test_life_regard on c624268b0 was ended after 23 minutes, superseded by 0101_054239_people-regard2 (cdab76d3e), which wants it longer.** Until then red: RG3, RG3b, RG4, RG5, the same as on Z's tip without the menu (RES_0101_044907).
 **test_town_pride_journey PJa3, PJb3, PJc3** as on bcfec17e2; its run on plain fab4e31a8 stands in RES_0101_040223_people-final3-p4_gt7.
+**05:50 UTC, town_pride on plain fab4e31a8: green, but by a hair** (1, 1 and 2 of eight people speak of it; the row wants one). With the menu 0, 0 and 0, twice the same. Three hamlets at nought in two runs is more than chance would easily give, and still each row hangs on one person; twenty people asked instead of eight would settle it.
 
 ## Red
 - `test_town_pride_journey` rc 1, 616 s, 0 SCRIPT ERROR, peak 5926 MB, 1 beside at start
