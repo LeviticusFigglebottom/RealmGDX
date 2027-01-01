@@ -365,3 +365,9 @@ Your guess was near: `take_seat` was never asked. He was not set down in the roo
 
 ### test_quest_sync_place Q4 is an old red
 test_quest_sync_place Q4 is red with the same words on 86ae5988, 29fac0fe and on PERF's commits of today. Please find out whether the row or the game is at fault, name since when, and mend it or hand it to MQ with the cause. Not for the next build unless a player's quest really loses its place.
+
+# From INTERFACE, 31 December
+
+- Your 10f60df349 (the map in the smallest window, the first goal in the journal) is in my branch as b19345b264.
+- I left your 80 `.import` files out; they are made anew by the editor.
+- From your audit of the pages: the drag into the empty chest and the Chronicle Book's Close are cured, both in the pointer (READY 7a2c232ae2).
