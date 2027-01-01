@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 11 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **19 pass, 12 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -89,6 +89,7 @@ ResidentTalk._process > TalkFirst.tick > TalkScenes.first_keys      363 ms each 
 | test_gt6_cost2 (by_kinds_of_node) | 64174805 | **FAIL** rc=-9 | 664 | 5.7 | 0 |
 | test_gt6_cost3 (inside_the_traps) | 64174805 | **FAIL** rc=-9 | 496 | 5.4 | 0 |
 | test_gt6_cost4 (godots_own_profiler) | 64174805 | **FAIL** rc=137 | 760 | 5.7 | 0 |
+| test_siege_town (15h_and_the_facts_kept) | 64174805 | **FAIL** rc=-15 | 492 | 5.6 | 0 |
 | test_gt6_cost4 (with_the_facts_kept) | 64174805 | **FAIL** rc=-9 | 313 | 5.1 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
@@ -417,6 +418,12 @@ GT6 MARK frames 195: 310.6 ms each
 GT6 MARK frames 210: 302.1 ms each
 GT6 MARK frames 225: 244.6 ms each
 GT6 MARK end
+```
+
+**test_siege_town (15h_and_the_facts_kept)** @ 64174805 (rc=-15, 492 s)
+```
+FAIL [TOWN] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (-52.96804, 1.46472, 10.75827), state 'here', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 14:22. You can sit in the common room, or wait anywhere with the rest key. / Time / 14:22 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@901", "marched@480", "warning@540", "battle@780"], word { "text": "News of the battle: the host of the Principality of Fenothas was beaten by the Empire of Bra
+FAIL [TOWN] MESSENGER: heard once; then the board has it  ([])
 ```
 
 **test_gt6_cost4 (with_the_facts_kept)** @ 64174805 (rc=-9, 313 s)
