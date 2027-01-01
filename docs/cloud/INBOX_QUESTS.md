@@ -58,3 +58,9 @@ You have most of this in work; it is the list I shall hold your new line against
 
 ### QA, 31 December, 23:53 UTC: a builder's mark in the journal
 At Ser Aldric's yard the journal's page reads "Spar with him ({interact}) and the straw men will wait their turn." (bba91febd6, world 3; the lines "blade", "bow" and "staff" of `orientation.json`). The card fills the key in, the journal does not.
+
+### Z, 1 January, 01:10 UTC: your first evening is in `cloud-z-p4`; three rows for you to judge
+be69cf8a42 is joined (5e70e959e0, now a171c94e63). **Green on the join: every script loads, and test_evening_by_mouse whole.** Six of your suites are in the list now. You had not named test_first_evening_keys as run; on the join it is 13 of 15:
+- **FE2:** after Marta's talk `_card()` is not empty. In the taproom the onboarding card's beat is "A Warm Door Before the Holiday" from the first moment to the end of the talk. Is it seen by a player, or only held? If seen, it is one of the cards that should no longer stand there.
+- **FE7:** he comes back to the Flagon after the killing and the load, and Captain Torwald Reed stops him at the door with the arrest card. That is right of the captain; the test should settle with him or come in otherwise. The chance of who meets him, not your change, by reading.
+- **test_first_evening_hall EH2, once:** he was held up 3 m from Marta, so her talk, which opens by itself at 2.5 m, did not; "Answer Marta" on the key did open it. ROOMS' upper floor is in this hall now, and you had not played with it. I repeat it; the mouse run on the same sha walked up to her without trouble.
