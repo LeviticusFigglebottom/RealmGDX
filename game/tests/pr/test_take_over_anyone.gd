@@ -85,7 +85,9 @@ func _shown() -> Array:
 func _menu(tag: String) -> void:
 	var tmp := OS.get_user_data_dir().path_join("pr_anyone_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	la = FD.make_launcher(self, tmp, tag)
+	FlagonDoor.one_verb = true
 	await _frames(3)
 	menu = la.menu_node
 	view = root

@@ -27,6 +27,8 @@ extends RefCounted
 ##
 ## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO raw RNG, ZERO `var_to_bytes`.
 
+const _ScreenWords := preload("res://ui/kit/screen_words.gd")
+const _PlayerWords := preload("res://ui/kit/player_words.gd")
 const SCHEMA_FORMAT := "realm-boss-encounter-sim/1"
 const SCHEMA_VERSION := 1
 const BPS_BASE := 10000
@@ -230,6 +232,7 @@ var chronicle_anchors: Dictionary = {
 }
 var bosses: Dictionary = {}                 # int boss_id -> Dictionary
 var slots: Dictionary = {}                  # int player_slot -> Dictionary
+var told_by_the_place := false              # the place he fell in tells it by itself: the news goes out, no card is shown
 var minted_relics: Dictionary = {}          # int relic_item_id -> Dictionary
 var combat_log: Array[Dictionary] = []
 var deed_log: Array[Dictionary] = []
@@ -1595,9 +1598,7 @@ func claim_relic(
 	_surface_boss_triumph_notice(
 		b,
 		player_slot,
-		"%s claimed historical relic '%s' [%s] after slaying %s!" % [
-			String(sl["name"]), relic_name, affix_name, boss_name
-		]
+		_ScreenWords.w("notice.lord_relic", {"hero": _told_name(player_slot, String(sl["name"])), "relic": relic_name})
 	)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		current_tick = maxi(current_tick, int(chronicle.call(&"get_tick")))
@@ -2035,9 +2036,7 @@ func _finalize_boss_defeat(b: Dictionary, slayer_slot: int, chronicle: Object) -
 	_surface_boss_triumph_notice(
 		b,
 		slayer_slot,
-		"Triumph at %s! %s has been slain by %s!" % [
-			String(b["anchor_settlement_name"]), String(b["name"]), String(sl.get("name", "Hero"))
-		]
+		_ScreenWords.w("notice.lord_down", {"hero": _told_name(slayer_slot, String(sl.get("name", ""))), "lord": String(b["name"]), "place": String(b["anchor_settlement_name"])})
 	)
 	_log_event(bid, "boss_defeated", {
 		"slayer_slot": slayer_slot,
@@ -2077,13 +2076,22 @@ func _surface_phase3_warning(b: Dictionary) -> void:
 		notice_feed.push_event(sl, "ThreatEscalated", _make_notice_ctx(sid, 0.90, msg, false))
 
 
+## The slots are joined under a handle ("Traveller 0"), which is data; what is told of a player has his hero's name.
+static func _told_name(slot: int, raw: String) -> String:
+	return _PlayerWords.name_for(slot, "" if raw == "Traveller %d" % slot else raw)
+
+
 func _surface_boss_triumph_notice(b: Dictionary, _actor_slot: int, text: String) -> void:
 	if notice_feed == null:
 		return
 	var sid := int(b["anchor_settlement_id"])
 	for sl: int in notice_feed.slot_ids():
 		# Immediate on-screen triumph toast + journal entry via canonical `deed.Defeat` (`urgency: "now"`)
-		notice_feed.push_deed(sl, "Defeat", _make_notice_ctx(sid, 0.98, text, true))
+		# A boss killed live has had his end told by the fight itself (DbBossLive): the journal has it, and no second box comes up.
+		if not told_by_the_place:
+			var now := _make_notice_ctx(sid, 0.98, text, true)
+			now["told"] = String(b.get("live_key", "")) != ""
+			notice_feed.push_deed(sl, "Defeat", now)
 		# Settlement arrival news + Chronicle record via `event.FellInBattle` (`next_visit`) & `event.SiteCleared`
 		notice_feed.push_event(sl, "FellInBattle", _make_notice_ctx(sid, 0.95, text, true))
 		notice_feed.push_event(sl, "SiteCleared", _make_notice_ctx(sid, 0.95, text, true))

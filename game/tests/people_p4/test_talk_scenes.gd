@@ -276,6 +276,7 @@ func _escape(vp: Viewport) -> void:
 func _played() -> void:
 	var tmp := OS.get_user_data_dir().path_join("talk_scenes")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	FD.rooms = RoomsSwitch.OLD                    # TS9 and TS11 are about the Flagon's room behind its door, as journeys begun before have it
 	var la := FD.make_launcher(self, tmp, "ts")
 	await _frames(3)
 	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
