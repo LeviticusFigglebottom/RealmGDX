@@ -124,10 +124,53 @@ bool RealmThreads::process_no_throttle() {
 #endif
 }
 
+#ifdef _WIN32
+namespace {
+struct HeapOptimize { DWORD Version, Flags; };
+constexpr int kHeapOptimizeResources = 3;   // HEAP_INFORMATION_CLASS::HeapOptimizeResources (Windows 8.1 and later)
+// PROCESS_MEMORY_COUNTERS_EX, declared locally as the rest above.
+struct MemCounters {
+	DWORD cb, faults;
+	SIZE_T peak_ws, ws, peak_paged, paged, peak_nonpaged, nonpaged, pagefile, peak_pagefile, private_usage;
+};
+typedef BOOL(WINAPI *GetMemFn)(HANDLE, void *, DWORD);
+typedef BOOL(WINAPI *SetHeapInfoFn)(HANDLE, int, void *, SIZE_T);
+double private_mb() {
+	auto f = (GetMemFn)k32("K32GetProcessMemoryInfo");
+	MemCounters c{};
+	c.cb = sizeof c;
+	return f && f(GetCurrentProcess(), &c, sizeof c) ? c.private_usage / 1048576.0 : 0.0;
+}
+}  // namespace
+#endif
+
+Dictionary RealmThreads::give_back_memory() {
+	Dictionary d;
+#ifdef _WIN32
+	LARGE_INTEGER hz, t0, t1;
+	QueryPerformanceFrequency(&hz);
+	QueryPerformanceCounter(&t0);
+	d["before_mb"] = private_mb();
+	auto set = (SetHeapInfoFn)k32("HeapSetInformation");
+	HeapOptimize how{ 1, 0 };
+	d["optimized"] = (bool)(set && set(nullptr, kHeapOptimizeResources, &how, sizeof how));   // every heap's store of small blocks
+	std::vector<HANDLE> heaps(256);
+	DWORD n = GetProcessHeaps((DWORD)heaps.size(), heaps.data());
+	n = n > heaps.size() ? 0 : n;
+	for (DWORD i = 0; i < n; i++) HeapCompact(heaps[i], 0);
+	QueryPerformanceCounter(&t1);
+	d["after_mb"] = private_mb();
+	d["ms"] = (t1.QuadPart - t0.QuadPart) * 1000.0 / hz.QuadPart;
+	d["heaps"] = (int)n;
+#endif
+	return d;
+}
+
 void RealmThreads::_bind_methods() {
 	ClassDB::bind_static_method("RealmThreads", D_METHOD("cpu_info"), &RealmThreads::cpu_info);
 	ClassDB::bind_static_method("RealmThreads", D_METHOD("prefer_performance", "no_throttle", "p_core_set"), &RealmThreads::prefer_performance);
 	ClassDB::bind_static_method("RealmThreads", D_METHOD("pin_efficiency_cores"), &RealmThreads::pin_efficiency_cores);
 	ClassDB::bind_static_method("RealmThreads", D_METHOD("reset_thread"), &RealmThreads::reset_thread);
 	ClassDB::bind_static_method("RealmThreads", D_METHOD("process_no_throttle"), &RealmThreads::process_no_throttle);
+	ClassDB::bind_static_method("RealmThreads", D_METHOD("give_back_memory"), &RealmThreads::give_back_memory);
 }

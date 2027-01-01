@@ -159,6 +159,7 @@ var _vault_road: Dictionary = {}               # dungeons lane: what the travell
 
 func _ready() -> void:
 	_ensure_hosts()
+	get_tree().create_timer(3.0).timeout.connect(_give_back.bind("at the title"))
 	if parse_cli_on_ready:
 		cli_options = parse_cli_args(OS.get_cmdline_user_args())
 		_apply_cli_storage_overrides(cli_options)
@@ -1078,11 +1079,19 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	await _ground_grown()
 	var grown_ms := (Time.get_ticks_usec() - tg) / 1000
 	var t2 := Time.get_ticks_usec()
+	_give_back("behind the card")
 	_veiled_busy = false
 	await v.call(&"lower")
 	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
 		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms}
 	print("LOADING_CARD ", last_veiled_timings)
+
+
+## A trial, off: with REALM_GIVE_BACK=1 Windows is asked behind the card, and once at the title, to take back what is free in the
+## program's memory, and the log says how much that was and how long it took.
+func _give_back(where: String) -> void:
+	if OS.get_environment("REALM_GIVE_BACK") == "1" and ClassDB.class_exists(&"RealmThreads") and ClassDB.class_has_method(&"RealmThreads", &"give_back_memory"):
+		print("GIVE_BACK ", where, " ", ClassDB.class_call_static(&"RealmThreads", &"give_back_memory"))
 
 
 func is_veiled() -> bool:
