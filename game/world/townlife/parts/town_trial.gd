@@ -481,6 +481,17 @@ func _note(lv: Node, text: String) -> void:
 		(e["notes"] as Array).append(text)
 
 
+## MQ's record of a task (PlayerQuestLog.set_task: who, why, how big, by when and what if not): handed over when the entry has none yet, or when what
+## he has to do now has changed. A log without that function keeps the same words in its notes.
+static func hand_over(ql: Object, slot: int, qid: String, task: Dictionary) -> void:
+	# signal_fit: ok PlayerQuestLog.set_task comes with MQ's branch cloud-mq-tasks; till then the words stand in the entry's notes
+	if ql == null or not ql.has_method(&"set_task"):
+		return
+	var e: Dictionary = ql.call(&"accepted_entry", slot, qid)
+	if not e.is_empty() and String((e.get("task", {}) as Dictionary).get("aim", "")) != String(task["aim"]):
+		ql.call(&"set_task", slot, qid, task)
+
+
 ## The entry follows its case: the days count down; when it is over it is closed, and where nobody else has told him, he is told.
 func _follow(lv: Node) -> void:
 	var b := book(lv)
@@ -495,6 +506,7 @@ func _follow(lv: Node) -> void:
 		var e := ql.accepted_entry(slot, qid)
 		if not e.is_empty():
 			e["days_remaining"] = maxi(0, int(c["bench"]) - TownLife.today(lv))
+		hand_over(ql, slot, qid, task_of(lv, c, b))
 		return
 	b["state"] = "done"
 	var over: Dictionary = doc()["over"]

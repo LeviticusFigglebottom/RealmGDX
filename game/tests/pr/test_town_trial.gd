@@ -36,6 +36,7 @@ func _go() -> void:
 		_cases()
 		_judged()
 		_worded()
+		_handed()
 	if opt["only"] != "pure":
 		await _tried()
 	if launcher != null and is_instance_valid(launcher):
@@ -70,6 +71,32 @@ func _judged() -> void:
 	var turned := t.filter(func(r: Array) -> bool: return r[6] != (4 if r[0] >= 70 else (3 if r[0] >= 53 else 2)))      # those where a word turned it
 	u.check(turned.size() == 6 and pass_.call() == turned, "TB2 PLANTED: a bench that hears nobody is caught", pass_.call())
 	TownTrial.planted_deaf = false
+
+
+## A log as MQ's branch has it: what is written into the entry, and how often.
+class TaskLog extends RefCounted:
+	var e := {"status": "active"}
+	var n := 0
+
+	func accepted_entry(_slot: int, _qid: String) -> Dictionary:
+		return e
+
+	func set_task(_slot: int, _qid: String, f: Dictionary) -> bool:
+		n += 1
+		e["task"] = f.duplicate()
+		return true
+
+
+## TB3b: his task is handed over once, and again when what he has to do has changed; a log without the record is left alone.
+func _handed() -> void:
+	var l := TaskLog.new()
+	var k := {"aim": "Ask Wenna", "scale": 1, "due": 30}
+	for _i in 3:
+		TownTrial.hand_over(l, 0, "q", k)
+	var once := l.n
+	TownTrial.hand_over(l, 0, "q", k.merged({"aim": "Speak"}, true))
+	TownTrial.hand_over(PlayerQuestLog.new(), 0, "q", k)
+	u.check(once == 1 and l.n == 2 and l.e["task"]["aim"] == "Speak" and int(l.e["task"]["scale"]) == 1, "TB3b his task's record is handed over once, and again when it changes", [once, l.n, l.e])
 
 
 func _worded() -> void:
