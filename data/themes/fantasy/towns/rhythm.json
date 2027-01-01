@@ -124,6 +124,17 @@
    "noon": "The noon bell rings over {town}.",
    "dusk": "The dusk bell rings over {town}. Lamps are lit and the watch changes.",
    "curfew": "The curfew bell tolls over {town}. Off the streets, and taverns shut."
+  },
+  "words_by_culture_doc": "Who has no bell tells it with something else (data/audio/people.json, bells.tongues: the same peoples, what is heard). A people without a row has the words above.",
+  "words_by_culture": {
+   "fjordfolk": {"dawn": "A long horn sounds over {town}. Shutters come down; the day's work begins.", "noon": "The noon horn sounds over {town}.", "dusk": "The evening horn sounds over {town}. Lamps are lit and the watch changes.", "curfew": "The horn sounds low over {town}: curfew. Off the streets, and taverns shut."},
+   "clanfolk": {"dawn": "The hand bell goes round {town}. Shutters come down; the day's work begins.", "noon": "The hand bell goes round at noon in {town}.", "dusk": "The hand bell goes round {town} for the last time. Lamps are lit and the watch changes.", "curfew": "The hand bell goes round {town}: curfew. Off the streets, and taverns shut."},
+   "steppe_riders": {"dawn": "The great drum wakes {town}. The herds go out; the day's work begins.", "noon": "The great drum beats noon over {town}.", "dusk": "The great drum calls the riders home to {town}. Lamps are lit and the watch changes.", "curfew": "The great drum beats slow over {town}: curfew. Nobody rides, and nobody pours."},
+   "wellfolk": {"dawn": "The bronze bowl is struck in {town}. Shutters open; the day's work begins.", "noon": "The bronze bowl is struck in {town}: noon, and shade.", "dusk": "The bronze bowl is struck in {town}. Lamps are lit and the watch changes.", "curfew": "The bronze bowl is struck in {town}: curfew. Off the streets, and taverns shut."},
+   "canopy_kin": {"dawn": "The slit drum talks over {town}. Hearths are lit; the day's work begins.", "noon": "The slit drum says noon over {town}.", "dusk": "The slit drum says home over {town}. Lamps are lit and the watch changes.", "curfew": "The slit drum beats low over {town}: curfew. Off the walkways, and taverns shut."},
+   "hedgefolk": {"dawn": "Somebody beats a copper pan in {town}. Shutters come down; the day's work begins.", "noon": "Somebody beats the noon pan in {town}.", "dusk": "Somebody beats the evening pan in {town}. Lamps are lit and the watch changes.", "curfew": "Somebody beats the pan slowly in {town}: curfew. Off the streets, and taverns shut."},
+   "forgefolk": {"dawn": "The hung iron rings in {town}. The fires are woken; the day's work begins.", "noon": "The hung iron rings noon in {town}.", "dusk": "The hung iron rings the shift out in {town}. Lamps are lit and the watch changes.", "curfew": "The hung iron rings slowly in {town}: curfew. Off the streets, and taverns shut."},
+   "goblin_warren": {"dawn": "Somebody hits a pot lid in {town}. Everybody shouts at once; the day begins.", "noon": "Somebody hits a pot lid in {town}: noon, or near it.", "dusk": "Somebody hits a pot lid in {town}. Lamps are lit, most of them.", "curfew": "Somebody hits a pot lid in {town} and will not stop: curfew."}
   }
  },
  "watch": {

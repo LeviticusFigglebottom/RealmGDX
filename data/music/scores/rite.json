@@ -1,0 +1,37 @@
+{
+ "format": "realm-score/1",
+ "id": "rite",
+ "use": "culture",
+ "seed": 91,
+ "meter": "4/4",
+ "bpm": 88,
+ "tonic": "D",
+ "mode": "dorian",
+ "mono": true,
+ "sign": true,
+ "players": {},
+ "figures": {},
+ "sections": {},
+ "title": "From the temple",
+ "about": "a few bars of what a people's temple sounds like, heard from its door",
+ "take": "rite",
+ "room": "church",
+ "lufs": -24,
+ "seconds": [
+  5,
+  24
+ ],
+ "most_a_second": 18,
+ "form": "four bars",
+ "order": [
+  {
+   "sec": "A",
+   "one": "tune",
+   "low": "bass",
+   "drum": "%drum",
+   "bell": "%bell",
+   "dyn": "mp",
+   "rit": 0.85
+  }
+ ]
+}

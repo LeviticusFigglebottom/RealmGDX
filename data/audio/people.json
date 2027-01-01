@@ -168,6 +168,22 @@
    "max": 4,
    "delay": true,
    "far": true
+  },
+  "song": {
+   "db": -7,
+   "unit": 2.4,
+   "reach": 13,
+   "prio": 1,
+   "gap_s": 20,
+   "max": 1
+  },
+  "rite": {
+   "db": -9,
+   "unit": 4.0,
+   "reach": 24,
+   "prio": 1,
+   "gap_s": 20,
+   "max": 1
   }
  },
  "takes_doc": "The cue the game asks for (WorldAudioBridge) -> what answers while this layer is mounted. Where it is not mounted the old cue plays, as before.",
@@ -1058,7 +1074,9 @@
    "tool",
    "work",
    "voice",
-   "door"
+   "door",
+   "song",
+   "rite"
   ],
   "voices": {
    "off": {
@@ -1276,16 +1294,403 @@
    "pe_drum_war": 0.38,
    "pe_horn_ox": 3.6,
    "pe_alarm_pipes": 4.2,
-   "pe_alarm_iron": 0.55
+   "pe_alarm_iron": 0.55,
+   "pe_horn_lur": 3.8,
+   "pe_horn_brass": 3.2,
+   "pe_call_steppe_riders": 0.3,
+   "pe_call_canopy_kin": 0.26,
+   "pe_call_hedgefolk": 0.36,
+   "pe_call_goblin_warren": 0.23
   },
   "alarm_rounds": {
    "pe_alarm_shout": 5,
    "pe_drum_war": 26,
    "pe_horn_ox": 4,
    "pe_alarm_pipes": 3,
-   "pe_alarm_iron": 22
+   "pe_alarm_iron": 22,
+   "pe_horn_lur": 4,
+   "pe_horn_brass": 4,
+   "pe_call_steppe_riders": 30,
+   "pe_call_canopy_kin": 34,
+   "pe_call_hedgefolk": 26,
+   "pe_call_goblin_warren": 36
   },
-  "again_s": 240.0
+  "again_s": 240.0,
+  "tongues": {
+   "doc": "Who has no church bell tells the hour, the feast, the dead and the siege with something else. call, short: cues (short: for what follows quickly). stands: false when it needs no house of its own, it hangs or stands in the middle of the place. hours: struck then by the pattern `own`, whatever the number. patterns: in place of the common ones; one that is not here is the common one, struck on `short` (bell) or `call` (toll). alarm: in place of alarm_by. what: for the words to him who does not hear it. Who has a row without `call` has bells and another way with them: the fenfolk's two answer each other, the imperial town strikes two quarters before the stroke. The hearthfolk have no row: the common bell is theirs.",
+   "fenfolk": {
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.335,
+       1.0
+      ],
+      [
+       0.95,
+       2.3
+      ],
+      3,
+      0.3
+     ],
+     "alarm": [
+      "bell",
+      [
+       1.335,
+       1.0
+      ],
+      [
+       0.31,
+       0.31
+      ],
+      20,
+      0
+     ]
+    }
+   },
+   "imperial": {
+    "hours": [
+     "6",
+     "9",
+     "12",
+     "15",
+     "18",
+     "21"
+    ],
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.498,
+       1.498,
+       1.0
+      ],
+      [
+       0.5,
+       0.75,
+       2.6
+      ],
+      2,
+      0
+     ]
+    }
+   },
+   "fjordfolk": {
+    "call": "pe_call_fjordfolk",
+    "short": "pe_call_short",
+    "what": "A horn",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "stands": false,
+    "alarm": "pe_horn_lur",
+    "patterns": {
+     "own": [
+      "toll",
+      [
+       1.0
+      ],
+      [
+       4.4
+      ],
+      2,
+      0
+     ],
+     "siege": [
+      "bell",
+      [
+       1.0,
+       1.0,
+       0.89
+      ],
+      [
+       0.95,
+       0.95,
+       1.3
+      ],
+      6,
+      2.4
+     ],
+     "wedding": [
+      "bell",
+      [
+       1.335,
+       1.122,
+       1.0
+      ],
+      [
+       0.8,
+       0.8,
+       1.1
+      ],
+      5,
+      0.6
+     ],
+     "death": [
+      "toll",
+      [
+       0.84
+      ],
+      [
+       7.0
+      ],
+      5,
+      0
+     ],
+     "curfew": [
+      "toll",
+      [
+       0.94
+      ],
+      [
+       5.0
+      ],
+      3,
+      0
+     ]
+    }
+   },
+   "clanfolk": {
+    "call": "pe_call_clanfolk",
+    "short": "pe_call_clanfolk",
+    "what": "A hand bell",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       0.34,
+       0.34,
+       0.34,
+       0.34
+      ],
+      3,
+      1.5
+     ]
+    }
+   },
+   "steppe_riders": {
+    "call": "pe_call_steppe_riders",
+    "short": "pe_call_steppe_riders",
+    "what": "The great drum",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "stands": false,
+    "alarm": "pe_call_steppe_riders",
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.12,
+       1.12
+      ],
+      [
+       0.62,
+       0.31,
+       0.31
+      ],
+      4,
+      0.5
+     ]
+    }
+   },
+   "wellfolk": {
+    "call": "pe_call_wellfolk",
+    "short": "pe_call_wellfolk",
+    "what": "A bronze bowl",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0
+      ],
+      [
+       3.6
+      ],
+      3,
+      0
+     ],
+     "wedding": [
+      "bell",
+      [
+       1.335,
+       1.0,
+       1.122
+      ],
+      [
+       0.55,
+       0.55,
+       0.9
+      ],
+      7,
+      0.3
+     ]
+    }
+   },
+   "canopy_kin": {
+    "call": "pe_call_canopy_kin",
+    "short": "pe_call_canopy_kin",
+    "what": "The slit drum",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "stands": false,
+    "alarm": "pe_call_canopy_kin",
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.26,
+       1.0,
+       1.0,
+       1.26
+      ],
+      [
+       0.24,
+       0.48,
+       0.24,
+       0.24,
+       0.72
+      ],
+      3,
+      0.9
+     ],
+     "wedding": [
+      "bell",
+      [
+       1.0,
+       1.26,
+       1.5,
+       1.26
+      ],
+      [
+       0.22,
+       0.22,
+       0.22,
+       0.44
+      ],
+      12,
+      0.2
+     ]
+    }
+   },
+   "hedgefolk": {
+    "call": "pe_call_hedgefolk",
+    "short": "pe_call_hedgefolk",
+    "what": "A copper pan",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "alarm": "pe_call_hedgefolk",
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.0,
+       1.06
+      ],
+      [
+       0.5,
+       0.5,
+       0.8
+      ],
+      2,
+      1.7
+     ]
+    }
+   },
+   "forgefolk": {
+    "call": "pe_call_forgefolk",
+    "short": "pe_call_forgefolk",
+    "what": "The hung iron",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "stands": false,
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.0
+      ],
+      [
+       1.1,
+       2.6
+      ],
+      3,
+      0.4
+     ]
+    }
+   },
+   "goblin_warren": {
+    "call": "pe_call_goblin_warren",
+    "short": "pe_call_goblin_warren",
+    "what": "A pot lid",
+    "hours": [
+     "6",
+     "12",
+     "18"
+    ],
+    "stands": false,
+    "alarm": "pe_call_goblin_warren",
+    "patterns": {
+     "own": [
+      "bell",
+      [
+       1.0,
+       1.0,
+       0.9,
+       1.1,
+       1.0
+      ],
+      [
+       0.21,
+       0.34,
+       0.17,
+       0.29,
+       0.6
+      ],
+      2,
+      0.7
+     ]
+    }
+   }
+  }
  },
  "host": {
   "doc": "A host on the move is heard before it is seen: a horn from its side, then drums, then its feet. horn, drum, beat by the culture of its realm; beat: seconds from stroke to stroke.",
@@ -1314,16 +1719,16 @@
   "horn": {
    "": "ox",
    "hearthfolk": "ox",
-   "clanfolk": "ox",
+   "clanfolk": "pipes",
    "fjordfolk": "lur",
    "forgefolk": "brass",
    "imperial": "brass",
    "goblin_warren": "bone",
    "steppe_riders": "bone",
-   "canopy_kin": "lur",
-   "fenfolk": "ox",
-   "hedgefolk": "ox",
-   "wellfolk": "brass"
+   "canopy_kin": "conch",
+   "fenfolk": "reed",
+   "hedgefolk": "willow",
+   "wellfolk": "nafir"
   },
   "drum": {
    "": "war",
@@ -1389,7 +1794,14 @@
    "march": "The tread of many feet, {dir}",
    "battle": "The din of battle, {dir}",
    "door_behind": "The way shuts behind you",
-   "locked": "A lock holds"
+   "locked": "A lock holds",
+   "call_alarm": "{what} calls for help, {dir}",
+   "call_siege": "{what} tells of a siege, {dir}",
+   "call_death": "{what} sounds for the dead, {dir}",
+   "call_wedding": "{what} sounds for a wedding, {dir}",
+   "call_feast": "{what} calls to a feast, {dir}",
+   "call_curfew": "{what} sounds the curfew, {dir}",
+   "call_peace": "{what} tells of peace, {dir}"
   },
   "ways": [
    "to the north",
@@ -1402,5 +1814,53 @@
    "to the northwest"
   ],
   "here": "close by"
+ },
+ "own": {
+  "doc": "What a people sings and prays (data/music/cultures.json, work and rite). song: who works with his hands in the open and is the trade he hears (town.trade_keep_m) sings to himself now and then, without words; poses: the work that leaves breath for it. rite: from the temple's door (houses, best first; home: the landmark in the start valley) a few bars of theirs. One of the two at a time, never under a talk, other music, a fight or a siege. every_s, first_s: seconds between two, and until the first.",
+  "song": {
+   "every_s": [
+    75,
+    170
+   ],
+   "first_s": [
+    12,
+    40
+   ],
+   "from": 6,
+   "until": 20,
+   "poses": [
+    "hoe",
+    "mow",
+    "sweep",
+    "pack",
+    "stoke"
+   ],
+   "cue": "sc_work_{sex}_{people}"
+  },
+  "rite": {
+   "every_s": [
+    70,
+    150
+   ],
+   "first_s": [
+    4,
+    14
+   ],
+   "from": 6,
+   "until": 21,
+   "houses": [
+    "cathedral",
+    "temple",
+    "dome_temple",
+    "monastery",
+    "chapel"
+   ],
+   "home": [
+    "chapel",
+    "church"
+   ],
+   "cue": "sc_rite_{people}",
+   "height_m": 2.2
+  }
  }
 }

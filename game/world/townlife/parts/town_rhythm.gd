@@ -134,7 +134,7 @@ static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: A
 
 	# bells
 	var bl: Dictionary = d.get("bells", {}) as Dictionary
-	var bw: Dictionary = bl.get("words", {}) as Dictionary
+	var bw: Dictionary = (bl.get("words_by_culture", {}) as Dictionary).get(cid, bl.get("words", {})) as Dictionary      # (whose hours are told by a horn or a drum)
 	var dawn := _by_season(bl.get("dawn", 6), si)
 	var dusk := _by_season(bl.get("dusk", 18), si)
 	if not is_nan(DayLight.today) and not planted_clock:      # lane N: they ring at the sun's own hours, the dusk bell before the curfew's

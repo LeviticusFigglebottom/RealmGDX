@@ -1,0 +1,48 @@
+{
+ "format": "realm-score/1",
+ "id": "work_man",
+ "use": "culture",
+ "seed": 91,
+ "meter": "4/4",
+ "bpm": 88,
+ "tonic": "D",
+ "mode": "dorian",
+ "mono": true,
+ "sign": true,
+ "players": {
+  "voice": {
+   "instrument": "singer_man",
+   "role": "voice",
+   "octave": 3,
+   "pan": 0,
+   "gain": 0,
+   "loose_ms": 18
+  }
+ },
+ "figures": {},
+ "sections": {},
+ "title": "At work",
+ "about": "one who works sings to himself, without words",
+ "take": "work",
+ "room": "open",
+ "lufs": -23,
+ "seconds": [
+  5,
+  20
+ ],
+ "most_a_second": 12,
+ "form": "a line that asks, a line that ends",
+ "order": [
+  {
+   "sec": "A",
+   "voice": "tune",
+   "dyn": "mp"
+  },
+  {
+   "sec": "B",
+   "voice": "tune",
+   "dyn": "mp",
+   "rit": 0.85
+  }
+ ]
+}

@@ -285,6 +285,23 @@ def for_people(doc: dict, people: str) -> dict:
     """The same score played by another people: its mode, its tonic, its instruments by the role of each player."""
     c = common("cultures")["cultures"][people]
     out = json.loads(json.dumps(doc))
+    if "take" in out:                                     # one small thing of theirs (work, rite): its own players, pace and lines
+        part = json.loads(json.dumps(c[out.pop("take")]))
+        out.pop("use", None)
+        for key in ("meter", "mode", "tonic"):
+            out[key] = c[key]
+        woman = any(p["instrument"] == "singer_woman" for p in out["players"].values())
+        out.update({key: part[key] for key in ("title", "about", "bpm", "tonic", "players", "figures", "sections") if key in part})
+        if woman and "tonic_woman" in part:
+            out["tonic"] = part["tonic_woman"]
+        for p in out["players"].values():
+            if p["instrument"].startswith("singer"):
+                p["as"] = {"people": people}
+        for entry in out["order"]:
+            for player in [q for q in entry if q in ("one", "low", "drum", "bell") and q not in out["players"]]:
+                del entry[player]
+        out["people"] = people
+        return out
     if out.pop("use", None) == "culture":                 # the arrangement is the score's, the tune is the people's
         for key in ("meter", "bpm", "mode", "tonic", "title", "about", "seed", "players", "sections", "drone", "room", "lufs", "order", "style"):
             if key in c:
@@ -315,8 +332,9 @@ def for_people(doc: dict, people: str) -> dict:
         out["people"] = people
         return out
     out["mode"], out["tonic"] = c["mode"], c["tonic"]
+    hands = {**c["ensemble"], **(c.get("tavern", {}) if str(doc["id"]).startswith("tavern_") else {})}
     for p in out["players"].values():
-        new = c["ensemble"].get(p.get("role", ""))
+        new = hands.get(p.get("role", ""))
         if new:
             p["instrument"] = new
     out["people"] = people

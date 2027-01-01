@@ -74,6 +74,8 @@ func _run() -> void:
 	_crowds()
 	_bells()
 	_alarms()
+	_ten_peoples()
+	_own_songs()
 	_hosts()
 	_caps()
 	_captions()
@@ -798,6 +800,139 @@ func _alarms() -> void:
 	_check(pv.said.size() == 3 and pv.said[0]["base"] == "pe_toll_small", "a death: a slow toll (%d in 12 s)" % pv.said.size())
 	pv._queue.clear()
 	pv.ears.towns = []
+
+
+# ------------------------------------------------------------------ ten peoples
+
+const PEOPLES := ["hearthfolk", "fjordfolk", "imperial", "clanfolk", "fenfolk", "steppe_riders", "wellfolk", "canopy_kin", "hedgefolk", "forgefolk"]
+
+
+## What a people's town strikes: its cues and the times between, as they came, in one word.
+func _struck() -> String:
+	var hits := pv.said.filter(func(r: Dictionary) -> bool: return String(r["cls"]) in ["bell", "horn", "drum"])
+	var out := ""
+	for i in mini(hits.size(), 12):
+		out += "%s*%.2f+%.1f " % [String(hits[i]["base"]).trim_suffix("_town"), hits[i]["pitch"] if hits[i]["cls"] == &"bell" else 1.0, hits[i]["t"] - hits[i - 1]["t"] if i > 0 else 0.0]
+	return out
+
+
+static func _same(by: Dictionary) -> Array:
+	var out: Array = []
+	var keys := by.keys()
+	for i in keys.size():
+		for j in range(i + 1, keys.size()):
+			if by[keys[i]] == by[keys[j]]:
+				out.append("%s = %s" % [keys[i], keys[j]])
+	return out
+
+
+func _ten_peoples() -> void:
+	var hours := {}
+	var calls := {}
+	var horns := {}
+	for c: String in PEOPLES:
+		for what: String in ["hour", "alarm"]:
+			_quiet()
+			pv.now += 400.0
+			pv.ears.towns = [{"id": c, "pos": Vector3(30, 0, 0), "tier": "town", "size": "town", "bell": Vector3(30, 8, 0), "culture": c}]
+			f.hour = 11.9
+			_go(0.5)
+			if what == "hour":
+				f.hour = 12.1
+			else:
+				pv.raise_alarm(pv.ears.towns[0])
+			_go(16.0, 1.0 / 20.0)
+			(hours if what == "hour" else calls)[c] = _struck()
+		horns[c] = pv.cfg["host"]["horn"].get(c, "")
+	_check(_same(hours).is_empty() and not hours.values().has(""), "noon in ten towns: no two peoples tell it alike: %s" % [_same(hours)])
+	_check(_same(calls).is_empty() and not calls.values().has(""), "ten peoples call for help in ten ways: %s" % [_same(calls)])
+	hours["steppe_riders"] = hours["hearthfolk"]
+	_check(_same(hours) == (["hearthfolk = steppe_riders"] as Array), "planted: a church bell on the steppe is caught")
+	var churches := PEOPLES.filter(func(c: String) -> bool: return String(pv.tongue_of({"culture": c}).get("call", "")) == "")
+	_check(churches == ["hearthfolk", "imperial", "fenfolk"], "church bells only where there are churches with bells: %s" % [churches])
+	_quiet()
+	pv.now += 400.0
+	pv.ring("siege", {"id": "w", "pos": Vector3(30, 0, 0), "size": "town", "bell": Vector3(30, 8, 0), "culture": "steppe_riders"})
+	_go(1.0)
+	_check(String(pv.captions[-1]["text"]).begins_with("The great drum tells of a siege") and pv.said[0]["base"] == "pe_call_steppe_riders", "and the words say what it is: %s" % pv.captions[-1]["text"])
+	pv._queue.clear()
+	var b: Dictionary = pv.cfg["bells"]
+	var bare := {"tier": "town", "pos": Vector2(7, 9), "buildings": [{"type": "cottage", "pos": Vector2.ZERO}]}
+	_check(PeopleEars._belfry(bare.merged({"culture": "steppe_riders"}), b, 0.0) == ["town", Vector3(7, 2, 9)] and PeopleEars._belfry(bare.merged({"culture": "clanfolk"}), b, 0.0)[0] == ""
+		and PeopleEars._belfry(bare.merged({"culture": "steppe_riders", "tier": "hamlet"}), b, 0.0)[0] == "", "a drum stands in the camp's middle, a hand bell wants its chapel, a hamlet has neither")
+	pv.ears.towns = []
+	pv._queue.clear()
+	f.hour = 14.0
+
+
+class Worker extends RefCounted:
+	var eid := 5
+	var pos := Vector3(4, 0, 0)
+	var speed_now := 0.0
+	var yaw := 0.0
+	var t := 0.0
+	var anim := &"mow"
+	var phase := 0
+	var drawn := true
+	var age := "adult"
+
+
+func _sung() -> Array:
+	return pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] in [&"song", &"rite"]).map(func(r: Dictionary) -> String: return String(r["cue"]))
+
+
+func _own_songs() -> void:
+	var was := [f.people, f.town_near, f.place]
+	_quiet()
+	var none: Array[String] = []
+	for c: String in PEOPLES:
+		for cue: String in ["sc_work_man_" + c, "sc_work_woman_" + c, "sc_rite_" + c]:
+			if not ResourceLoader.exists(pv.file_of(cue)):
+				none.append(cue)
+	_check(none.is_empty(), "each of the ten has a song for a man and for a woman at work, and its temple's own: %s" % [none])
+	f.town_near = 1.0
+	f.place = SoundFacts.TOWN
+	f.people = "fenfolk"
+	var who := Worker.new()
+	pv.ears.folk = [who]
+	_go(0.3)
+	pv.load_all()
+	_go(60.0, 1.0 / 20.0)
+	var got := _sung()
+	_check(got.size() == 1 and String(got[0]).begins_with("sc_work_") and String(got[0]).ends_with("_fenfolk") and pv.singer == 5, "who mows before him sings once in a minute, his people's song: %s" % [got])
+	_go(400.0, 1.0 / 20.0)
+	_check(_sung().size() in range(2, 6), "and seldom: %d in eight minutes" % _sung().size())
+	pv.said.clear()
+	f.talking = true
+	pv._own_at["song"] = 0.0
+	_go(5.0)
+	_check(_sung().is_empty(), "not under a talk")
+	f.talking = false
+	who.drawn = false
+	_go(5.0)
+	_check(_sung().is_empty(), "nobody he cannot see sings")
+	who.drawn = true
+	who.age = "child"
+	_go(5.0)
+	_check(_sung().is_empty(), "a child has not the voice for it")
+	who.age = "adult"
+	pv.ears.crises = ["famine"]
+	_go(5.0)
+	_check(_sung().is_empty(), "nobody sings in a famine")
+	pv.ears.crises = []
+	_go(5.0)
+	_check(_sung().size() == 1, "planted back: with none of these he does")
+	pv.ears.folk = []
+	pv.ears.temple = {"pos": Vector3(12, 2, 0), "culture": "fenfolk"}
+	pv.said.clear()
+	_go(60.0, 1.0 / 20.0)
+	_check(_sung() == ["sc_rite_fenfolk"], "by the temple's door, its own: %s" % [_sung()])
+	_check(pv.own_sounds() == (pv.now < pv._own_until - 4.0), "and the score is told of it")
+	pv.ears.temple = {}
+	f.people = was[0]
+	f.town_near = was[1]
+	f.place = was[2]
+	_quiet()
 
 
 # ------------------------------------------------------------------ hosts

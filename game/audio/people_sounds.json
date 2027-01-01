@@ -8982,6 +8982,526 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "pe_horn_conch_1",
+   "kind": "sfx",
+   "seconds": 2.95,
+   "prompt": "A war horn (conch), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:conch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_conch_2",
+   "kind": "sfx",
+   "seconds": 3.4,
+   "prompt": "A war horn (conch), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:conch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_conch_3",
+   "kind": "sfx",
+   "seconds": 3.25,
+   "prompt": "A war horn (conch), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:conch"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_willow_1",
+   "kind": "sfx",
+   "seconds": 2.95,
+   "prompt": "A war horn (willow), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:willow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_willow_2",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "A war horn (willow), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:willow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_willow_3",
+   "kind": "sfx",
+   "seconds": 2.65,
+   "prompt": "A war horn (willow), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:willow"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_reed_1",
+   "kind": "sfx",
+   "seconds": 3.15,
+   "prompt": "A war horn (reed), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:reed"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_reed_2",
+   "kind": "sfx",
+   "seconds": 3.35,
+   "prompt": "A war horn (reed), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:reed"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_reed_3",
+   "kind": "sfx",
+   "seconds": 3.95,
+   "prompt": "A war horn (reed), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:reed"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_nafir_1",
+   "kind": "sfx",
+   "seconds": 2.67,
+   "prompt": "A war horn (nafir), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:nafir"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_nafir_2",
+   "kind": "sfx",
+   "seconds": 3.15,
+   "prompt": "A war horn (nafir), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:nafir"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_nafir_3",
+   "kind": "sfx",
+   "seconds": 2.67,
+   "prompt": "A war horn (nafir), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:nafir"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_pipes_1",
+   "kind": "sfx",
+   "seconds": 3.25,
+   "prompt": "A war horn (pipes), call 1, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:pipes"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_pipes_2",
+   "kind": "sfx",
+   "seconds": 2.8,
+   "prompt": "A war horn (pipes), call 2, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:pipes"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_horn_pipes_3",
+   "kind": "sfx",
+   "seconds": 2.7,
+   "prompt": "A war horn (pipes), call 3, close, no music",
+   "category": "war",
+   "priority": 2,
+   "covers": [
+    "horn:pipes"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_fjordfolk_1",
+   "kind": "sfx",
+   "seconds": 3.45,
+   "prompt": "What tells the hour where there are no church bells: a long horn, one held breath, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:fjordfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_fjordfolk_2",
+   "kind": "sfx",
+   "seconds": 3.45,
+   "prompt": "What tells the hour where there are no church bells: a long horn, one held breath, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:fjordfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_short_1",
+   "kind": "sfx",
+   "seconds": 0.97,
+   "prompt": "What tells the hour where there are no church bells: a long horn, one short breath, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:short"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_short_2",
+   "kind": "sfx",
+   "seconds": 0.97,
+   "prompt": "What tells the hour where there are no church bells: a long horn, one short breath, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:short"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_clanfolk_1",
+   "kind": "sfx",
+   "seconds": 1.35,
+   "prompt": "What tells the hour where there are no church bells: a hand bell of folded iron, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:clanfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_clanfolk_2",
+   "kind": "sfx",
+   "seconds": 1.37,
+   "prompt": "What tells the hour where there are no church bells: a hand bell of folded iron, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:clanfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_clanfolk_3",
+   "kind": "sfx",
+   "seconds": 1.37,
+   "prompt": "What tells the hour where there are no church bells: a hand bell of folded iron, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:clanfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_steppe_riders_1",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "What tells the hour where there are no church bells: a great skin drum, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:steppe_riders"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_steppe_riders_2",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "What tells the hour where there are no church bells: a great skin drum, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:steppe_riders"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_steppe_riders_3",
+   "kind": "sfx",
+   "seconds": 1.51,
+   "prompt": "What tells the hour where there are no church bells: a great skin drum, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:steppe_riders"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_wellfolk_1",
+   "kind": "sfx",
+   "seconds": 5.99,
+   "prompt": "What tells the hour where there are no church bells: a bronze bowl that floats, struck once, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:wellfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_wellfolk_2",
+   "kind": "sfx",
+   "seconds": 5.99,
+   "prompt": "What tells the hour where there are no church bells: a bronze bowl that floats, struck once, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:wellfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_wellfolk_3",
+   "kind": "sfx",
+   "seconds": 5.99,
+   "prompt": "What tells the hour where there are no church bells: a bronze bowl that floats, struck once, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:wellfolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_canopy_kin_1",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "prompt": "What tells the hour where there are no church bells: a hollow log with a slit, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:canopy_kin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_canopy_kin_2",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "What tells the hour where there are no church bells: a hollow log with a slit, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:canopy_kin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_canopy_kin_3",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "prompt": "What tells the hour where there are no church bells: a hollow log with a slit, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:canopy_kin"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_hedgefolk_1",
+   "kind": "sfx",
+   "seconds": 0.74,
+   "prompt": "What tells the hour where there are no church bells: a hung copper pan and a wooden spoon, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:hedgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_hedgefolk_2",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "prompt": "What tells the hour where there are no church bells: a hung copper pan and a wooden spoon, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:hedgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_hedgefolk_3",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "prompt": "What tells the hour where there are no church bells: a hung copper pan and a wooden spoon, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:hedgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_forgefolk_1",
+   "kind": "sfx",
+   "seconds": 4.99,
+   "prompt": "What tells the hour where there are no church bells: a hung iron bar, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:forgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_forgefolk_2",
+   "kind": "sfx",
+   "seconds": 4.99,
+   "prompt": "What tells the hour where there are no church bells: a hung iron bar, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:forgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_forgefolk_3",
+   "kind": "sfx",
+   "seconds": 4.99,
+   "prompt": "What tells the hour where there are no church bells: a hung iron bar, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:forgefolk"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_goblin_warren_1",
+   "kind": "sfx",
+   "seconds": 0.59,
+   "prompt": "What tells the hour where there are no church bells: a pot lid, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:goblin_warren"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_goblin_warren_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "What tells the hour where there are no church bells: a pot lid, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:goblin_warren"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_call_goblin_warren_3",
+   "kind": "sfx",
+   "seconds": 0.56,
+   "prompt": "What tells the hour where there are no church bells: a pot lid, close, no music",
+   "category": "bell",
+   "priority": 2,
+   "covers": [
+    "call:goblin_warren"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_drum_war_1",
    "kind": "sfx",
    "seconds": 1.01,

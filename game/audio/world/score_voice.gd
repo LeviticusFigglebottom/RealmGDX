@@ -281,7 +281,7 @@ func _draw(span: Variant, what: String) -> float:
 # ---- the piece ------------------------------------------------------------------------------------------------------
 
 func _begin_if_due() -> void:
-	if wait_s > 0.0:
+	if wait_s > 0.0 or _somebody_sings() and not state in ["fight", "battle"]:
 		return
 	var ids := ids_for(state)
 	if ids.is_empty() or (_rule(state).get("once", false) and _played_once == state):
@@ -291,6 +291,12 @@ func _begin_if_due() -> void:
 		_ask(id)
 		return                                            # it begins when it is there; nobody waits for it
 	_begin(id, 0.0)
+
+
+## Somebody sings at his work, or is heard from the temple (PeopleVoice): two musics at once never.
+func _somebody_sings() -> bool:
+	var who := _ws.layer(&"people") if _ws != null else null
+	return who != null and who.has_method(&"own_sounds") and bool(who.call(&"own_sounds"))
 
 
 func _begin(id: String, at: float) -> void:

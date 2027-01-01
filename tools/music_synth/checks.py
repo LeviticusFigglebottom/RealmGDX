@@ -205,7 +205,7 @@ def bounds(p: sc.Piece) -> list[str]:
     lo, hi = p.doc.get("seconds", (60, 150))
     if not lo <= p.seconds <= hi:
         out.append(f"bounds: {p.seconds:.0f} s, planned {lo} to {hi}")
-    if len(p.sections) < p.doc.get("sections_least", 4) or len({s for s, _, _ in p.sections}) < 2:
+    if not p.doc.get("sign") and (len(p.sections) < p.doc.get("sections_least", 4) or len({s for s, _, _ in p.sections}) < 2):
         out.append("bounds: a piece needs a form: four sections, two of them different")
     return out
 

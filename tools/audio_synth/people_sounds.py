@@ -873,7 +873,8 @@ def bell(hz: float, dur: float, soft: float, rng: Rng) -> np.ndarray:
 def brass(notes: list[tuple[float, float, float]], kind: str, rng: Rng) -> np.ndarray:
     """Lips on a horn. notes: (Hz, seconds, loudness). The louder, the more of the upper tones (what tells a horn from a
     flute); the note is reached from below and never stands quite still."""
-    tone = {"ox": (5.0, 7, 0.10, 0.0), "lur": (4.0, 9, 0.06, 0.0), "brass": (2.2, 16, 0.04, 0.0), "bone": (2.8, 12, 0.18, 0.5)}[kind]
+    tone = {"ox": (5.0, 7, 0.10, 0.0), "lur": (4.0, 9, 0.06, 0.0), "brass": (2.2, 16, 0.04, 0.0), "bone": (2.8, 12, 0.18, 0.5),
+            "conch": (6.5, 6, 0.16, 0.0), "willow": (5.2, 7, 0.22, 0.0), "reed": (3.2, 12, 0.07, 0.22), "nafir": (1.8, 18, 0.05, 0.08)}[kind]
     slope, count, air, rough = tone
     dur = sum(d for _, d, _ in notes) + 0.35
     n = nsec(dur)
@@ -908,11 +909,40 @@ def brass(notes: list[tuple[float, float, float]], kind: str, rng: Rng) -> np.nd
     return norm(out + wet)
 
 
-HORNS = {"ox": 156.0, "lur": 117.0, "brass": 233.0, "bone": 98.0}
+HORNS = {"ox": 156.0, "lur": 117.0, "brass": 233.0, "bone": 98.0, "conch": 220.0, "willow": 185.0, "reed": 104.0, "nafir": 262.0, "pipes": 233.0}
+
+
+def war_pipes(hz: float, notes: list[tuple[float, float]], rng: Rng) -> np.ndarray:
+    """Two drones and a chanter that never stops for breath: the notes run into each other, with a quick higher one between."""
+    dur = sum(d for _, d in notes)
+    n = nsec(dur)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for r, a in ((0.5, 0.5), (1.0, 0.34)):
+        out += a * signal.sawtooth(g.TWO_PI * hz * r * t * (1 + 0.0012 * np.sin(4.3 * t + r)), 0.4)
+    f = np.zeros(n)
+    at = 0
+    for r, d in notes:
+        c = nsec(d)
+        f[at:at + c] = hz * r
+        f[at:at + nsec(0.035)] = hz * r * 1.5
+        at += c
+    f[at:] = f[at - 1]
+    out += 0.6 * signal.sawtooth(g.TWO_PI * np.cumsum(f) / SR, 0.2)
+    out = g.sos_filter(out, 180, 4200, order=2) * np.minimum(1, t / 0.12) * np.minimum(1, (dur - t) / 0.12)
+    return norm(out + 0.02 * g.sos_filter(rng.standard_normal(n), 600, 4000, order=2))
 
 
 def horn(kind: str, call: int, rng: Rng) -> np.ndarray:
     b = HORNS[kind] * rng.uniform(0.985, 1.015)
+    if kind == "pipes":
+        return war_pipes(b, [[(2.0, 0.9), (2.25, 0.25), (2.5, 0.9), (3.0, 1.2)], [(3.0, 0.5), (2.5, 0.25), (2.0, 0.5), (2.25, 0.25), (2.0, 1.3)], [(2.0, 0.3), (2.5, 0.3), (3.0, 0.3), (3.33, 0.3), (3.0, 1.5)]][call], rng)
+    if kind in ("conch", "willow", "reed", "nafir"):
+        seq = {"conch": [[(b, 2.6, 0.9)], [(b, 0.9, 0.8), (0, 0.25, 0), (b, 1.9, 1.0)], [(b, 0.5, 0.8), (b * 1.06, 1.9, 1.0), (b, 0.5, 0.7)]],
+               "willow": [[(b, 0.6, 0.7), (b * 1.5, 0.5, 0.9), (b * 1.25, 1.5, 0.85)], [(b * 1.5, 1.0, 0.9), (b * 1.25, 0.35, 0.8), (b, 1.3, 0.75)], [(b * 1.25, 0.35, 0.8), (b * 1.5, 0.35, 0.9), (b * 1.75, 1.6, 0.95)]],
+               "reed": [[(b, 2.8, 0.9)], [(b * 1.12, 1.1, 0.9), (b, 1.9, 0.95)], [(b, 1.0, 0.85), (0, 0.3, 0), (b, 1.0, 0.9), (0, 0.3, 0), (b, 1.0, 0.95)]],
+               "nafir": [[(b, 0.16, 0.8), (b, 0.16, 0.85), (b * 1.5, 2.0, 1.0)], [(b * 1.5, 1.6, 1.0), (b * 1.33, 0.2, 0.85), (b, 1.0, 0.85)], [(b * 1.5, 0.14, 0.85), (b * 1.5, 0.14, 0.85), (b * 1.5, 0.14, 0.9), (b * 2, 1.9, 1.0)]]}[kind][call]
+        return brass(seq, kind, rng)
     if kind == "brass":
         seq = [[(b, 0.24, 0.8), (b * 1.5, 0.24, 0.85), (b * 2, 1.3, 1.0)], [(b * 1.5, 0.18, 0.8), (b * 1.5, 0.18, 0.8), (b * 1.5, 0.18, 0.85), (b * 2, 1.1, 1.0), (0, 0.15, 0), (b * 1.5, 0.9, 0.8)],
                [(b * 2, 0.7, 1.0), (b * 1.5, 0.5, 0.8), (b, 1.3, 0.75)]][call]
@@ -930,6 +960,40 @@ def drum(kind: str, rng: Rng) -> np.ndarray:
     put(out, modes(1.0, [f, f * 1.59, f * 2.14, f * 2.65, f * 3.2], [long_, long_ * 0.6, long_ * 0.4, long_ * 0.3, long_ * 0.2], rng, drift=0.006), 0, 0.9)
     put(out, thud(f * 2.1, f, 0.2, rng, 1.5, 0.2), 0, 0.8)
     put(out, burst(0.05, 300, 3200, 0.009, rng), 0, 0.35)
+    return out
+
+
+def call(people: str, rng: Rng) -> np.ndarray:
+    """One stroke (or one breath) of what a people without church bells tells its hours with. What each is made of is in cues()."""
+    if people == "fjordfolk":                            # a long horn from the headland, one held breath, not a war cry
+        b = HORNS["lur"] * rng.uniform(0.99, 1.01)
+        return brass([(b, 0.5, 0.55), (b * 1.5, 2.6, 0.62)], "lur", rng)
+    if people == "short":                                # the same horn, one short breath
+        return brass([(HORNS["lur"] * 1.5, 0.62, 0.8)], "lur", rng)
+    rows = {"clanfolk": (1.6, [(612, 0.16, 1.0), (1040, 0.24, 0.9), (1655, 0.19, 0.6), (2480, 0.12, 0.4), (3900, 0.05, 0.2)]),          # folded iron, no cast bell: quick and cracked
+            "wellfolk": (6.0, [(311, 1.9, 1.0), (312.4, 1.8, 0.7), (851, 1.1, 0.5), (1610, 0.55, 0.22), (2580, 0.2, 0.08)]),                # a bronze bowl on water
+            "hedgefolk": (1.0, [(498, 0.10, 1.0), (733, 0.13, 0.8), (1322, 0.08, 0.5), (2210, 0.04, 0.25)]),                                 # a copper pan, hung, and a wooden spoon
+            "forgefolk": (5.0, [(205, 1.5, 0.9), (565, 1.25, 1.0), (1108, 0.8, 0.6), (1831, 0.42, 0.35), (2735, 0.2, 0.2)]),                # a hung iron bar
+            "goblin_warren": (0.8, [(377, 0.05, 0.8), (911, 0.10, 1.0), (1467, 0.08, 0.8), (2633, 0.05, 0.5), (4100, 0.03, 0.3)]),           # a pot lid
+            "canopy_kin": (0.9, [(147, 0.10, 1.0), (402, 0.05, 0.5), (760, 0.02, 0.25)])}                                                    # a slit log
+    if people == "steppe_riders":                        # one great skin on a frame: the whole camp has it under its feet
+        out = blank(1.6)
+        f = 76.0 * rng.uniform(0.98, 1.02)
+        put(out, modes(1.5, [f, f * 1.59, f * 2.14, f * 2.65], [0.34, 0.2, 0.13, 0.09], rng, drift=0.006), 0, 0.9)
+        put(out, thud(f * 2.0, f, 0.24, rng, 1.5, 0.2), 0, 0.8)
+        put(out, burst(0.05, 200, 1900, 0.010, rng), 0, 0.3)
+        return out
+    dur, row = rows[people]
+    out = blank(dur)
+    put(out, modes(dur - 0.02, [f for f, _, _ in row], [d for _, d, _ in row], rng, [a for _, _, a in row], drift=0.004), 0, 0.9)
+    stick = {"clanfolk": (1200, 7000, 0.003), "wellfolk": (250, 1500, 0.012), "hedgefolk": (500, 3600, 0.005), "forgefolk": (900, 7500, 0.004), "goblin_warren": (1200, 8000, 0.004), "canopy_kin": (250, 1700, 0.007)}[people]
+    put(out, burst(0.05, *stick, rng), 0, 0.5)
+    if people == "hedgefolk":                            # the spoon itself, and the pan swings back on it
+        for at, a in ((0.0, 0.7), (0.19, 0.25)):
+            put(out, modes(0.1, [870, 1930], [0.012, 0.006], rng), at, a)
+    if people == "wellfolk":                             # drops, as it is struck
+        for at in (0.35, 0.62, 1.1):
+            put(out, g.minnaert_bubble(rng.uniform(700, 1300), 0.05), at + rng.uniform(0, 0.1), 0.08)
     return out
 
 
@@ -1024,6 +1088,10 @@ def cues() -> list[dict]:
     for h in HORNS:
         for c in range(3):
             out.append({"name": f"pe_horn_{h}_{c + 1}", "make": ["horn", h, c], "lufs": -17.0, "prompt": f"A war horn ({h}), call {c + 1}", "category": "war", "covers": [f"horn:{h}"], "kind": "sfx", "peak": -2.0, "q": 3.0, "i": c})
+    for who, what, n, l in (("fjordfolk", "a long horn, one held breath", 2, -20.0), ("short", "a long horn, one short breath", 2, -19.0), ("clanfolk", "a hand bell of folded iron", 3, -20.0), ("steppe_riders", "a great skin drum", 3, -19.0),
+                            ("wellfolk", "a bronze bowl that floats, struck once", 3, -21.0), ("canopy_kin", "a hollow log with a slit", 3, -19.0), ("hedgefolk", "a hung copper pan and a wooden spoon", 3, -21.0),
+                            ("forgefolk", "a hung iron bar", 3, -19.0), ("goblin_warren", "a pot lid", 3, -19.0)):
+        add(f"pe_call_{who}", n, ["call", who], l, f"What tells the hour where there are no church bells: {what}", "bell", [f"call:{who}"], peak=-2.0, q=2.5)
     for d in ("war", "skin"):
         add(f"pe_drum_{d}", 4, ["drum", d], -18.0, f"One stroke on a {d} drum", "war", [f"drum:{d}"], peak=-2.0)
     add("pe_alarm_iron", 3, ["alarm", "iron"], -18.0, "Iron struck on iron to call help", "bell", ["alarm:iron"], peak=-2.0)
@@ -1060,7 +1128,7 @@ def make(c: dict) -> np.ndarray:
             put(x, lowpass(shout(rng, hz * 0.85, tr, rng.uniform(0.7, 1.6)), rng.uniform(1500, 4200)), rng.uniform(0, 0.7), rng.uniform(0.2, 0.7))
         x *= np.minimum(1, (2.4 - np.arange(x.size) / SR) / 0.5)
     else:
-        x = {"step": step, "pull": pull, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface, "swimmer": swimmer, "bones": bones}[fn](*a, rng)
+        x = {"step": step, "pull": pull, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "call": call, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface, "swimmer": swimmer, "bones": bones}[fn](*a, rng)
     return finish(x, c, True)
 
 

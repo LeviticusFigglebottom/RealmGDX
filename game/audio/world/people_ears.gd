@@ -32,6 +32,8 @@ var wide_m := 55.0
 var inn_zones: Array = []
 var _in: Dictionary = {}              # agent id -> was indoors
 var _bell: Dictionary = {}            # town id -> [size, Vector3]
+var temple := {}                      # {pos, culture} the nearest house of prayer
+var _temple: Dictionary = {}          # town id -> Vector3 (INF: it has none)
 var _slow := 0
 
 
@@ -46,6 +48,7 @@ func read(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 		folk.clear()
 		works.clear()
 		towns.clear()
+		temple = {}
 		hosts.clear()
 		inn = {}
 		council = {}
@@ -158,6 +161,8 @@ func _read_load(lv: Node, slot: int, st: Dictionary) -> void:
 func _read_towns(lv: Node, crowd: SettlementCrowd, f: SoundFacts, cfg: Dictionary) -> void:
 	towns.clear()
 	works.clear()
+	temple = {}
+	var rite: Dictionary = (cfg.get("own", {}) as Dictionary).get("rite", {})
 	var b: Dictionary = cfg.get("bells", {})
 	var reach := float(((cfg.get("classes", {}) as Dictionary).get("bell", {}) as Dictionary).get("reach", 1200.0))
 	var world := _obj(lv, &"world")
@@ -168,10 +173,16 @@ func _read_towns(lv: Node, crowd: SettlementCrowd, f: SoundFacts, cfg: Dictionar
 				if lm.get(k) is Vector3:
 					_bell["home"] = [String(b.get("home_size", "small")), lm[k]]
 					break
+			_temple["home"] = Vector3.INF
+			for k: String in rite.get("home", []):
+				if lm.get(k) is Vector3:
+					_temple["home"] = (lm[k] as Vector3) + Vector3.UP * float(rite.get("height_m", 2.2))
+					break
 		if _bell.has("home"):
 			var s: Object = _obj(lv, &"session")
 			towns.append({"id": "home", "pos": _bell["home"][1], "tier": "village", "size": _bell["home"][0], "bell": _bell["home"][1],
 				"culture": String(s.call(&"settlement_culture")) if s != null and s.has_method(&"settlement_culture") else ""})
+			_nearest_temple(_temple.get("home", Vector3.INF), String(towns[-1]["culture"]), f)
 	var w: Dictionary = cfg.get("works", {})
 	var near := float(w.get("near_m", 40.0))
 	var res := _obj(_obj(lv, &"ai_director"), &"residents")
@@ -189,24 +200,41 @@ func _read_towns(lv: Node, crowd: SettlementCrowd, f: SoundFacts, cfg: Dictionar
 		var id := String(tw.rec.get("id", tw.idx))
 		if not _bell.has(id):
 			_bell[id] = _belfry(tw.rec, b, f.pos.y)
+			_temple[id] = _house_of(tw.rec, rite.get("houses", []), f.pos.y, float(rite.get("height_m", 2.2)))
 		towns.append({"id": id, "pos": Vector3(at.x, f.pos.y, at.y), "tier": String(tw.rec.get("tier", "hamlet")), "size": _bell[id][0], "bell": _bell[id][1], "culture": String(tw.rec.get("culture", ""))})
 		if tw.live:
 			_read_works(tw, f, w, near)
+			_nearest_temple(_temple[id], String(tw.rec.get("culture", "")), f)
 
 
-## The building of a settlement's record that carries its bell, and how great the bell is ("" for none).
-static func _belfry(rec: Dictionary, b: Dictionary, y: float) -> Array:
-	var size := String((b.get("size_by_tier", {}) as Dictionary).get(String(rec.get("tier", "hamlet")), "small"))
-	var houses: Array = b.get("houses", [])
-	var best := houses.size()
-	var at := Vector3.ZERO
+func _nearest_temple(at: Vector3, culture: String, f: SoundFacts) -> void:
+	if at.is_finite() and (temple.is_empty() or f.pos.distance_squared_to(at) < f.pos.distance_squared_to(temple["pos"])):
+		temple = {"pos": at, "culture": culture}
+
+
+## Where the best of `kinds` (first is best) stands in a settlement's record, `height` over its floor; INF without one.
+static func _house_of(rec: Dictionary, kinds: Array, y: float, height: float) -> Vector3:
+	var best := kinds.size()
+	var at := Vector3.INF
 	for h: Dictionary in rec.get("buildings", []):
-		var i := houses.find(String(h.get("type", "")))
+		var i := kinds.find(String(h.get("type", "")))
 		if i >= 0 and i < best:
 			best = i
 			var p: Vector2 = h["pos"]
-			at = Vector3(p.x, float(h.get("y", y)) + float(b.get("height_m", 11.0)), p.y)
-	return [size if best < houses.size() else "", at]
+			at = Vector3(p.x, float(h.get("y", y)) + height, p.y)
+	return at
+
+
+## What a settlement tells its hours with: [how great it is ("" for none), where]. A bell needs a house that carries it; what
+## another people has for a bell may stand in the middle of the place (people.json, bells.tongues, stands).
+static func _belfry(rec: Dictionary, b: Dictionary, y: float) -> Array:
+	var size := String((b.get("size_by_tier", {}) as Dictionary).get(String(rec.get("tier", "hamlet")), "small"))
+	var at := _house_of(rec, b.get("houses", []), y, float(b.get("height_m", 11.0)))
+	var tongue: Variant = (b.get("tongues", {}) as Dictionary).get(String(rec.get("culture", "")), {})
+	if tongue is Dictionary and (tongue as Dictionary).get("stands", true) == false:
+		var mid: Vector2 = rec.get("pos", Vector2.ZERO)
+		at = Vector3(mid.x, y + 2.0, mid.y)
+	return [size if at.is_finite() else "", at if at.is_finite() else Vector3.ZERO]
 
 
 func _read_works(tw: SettlementCrowd.Town, f: SoundFacts, w: Dictionary, near: float) -> void:

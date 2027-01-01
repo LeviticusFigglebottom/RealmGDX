@@ -1,7 +1,10 @@
 {
- "_doc": "The peoples of data/cultures, each with its mode, its instruments (ensemble: by role, for any score that is given to them), its rhythm, its motif and its own tune for data/music/scores/town.json. Every motif holds a piece of 'home' (motifs.json): the rising fifth 1 5, the neighbour 5 6 5, or the way down 6 5 3 and 3 2 1. A culture added by a mod adds its row here.",
+ "_doc": "The peoples of data/cultures, each with its mode, its instruments (ensemble: by role, for any score that is given to them), its rhythm, its motif and its own tune for data/music/scores/town.json. Every motif holds a piece of 'home' (motifs.json): the rising fifth 1 5, the neighbour 5 6 5, or the way down 6 5 3 and 3 2 1. A culture added by a mod adds its row here. tavern: who takes the roles of `ensemble` in a tune of the inns (tavern_*), where a people has other hands for that. work: what one sings at work, alone and without words (scores work_man, work_woman). rite: what is heard from their temple (score rite); why: the rite of data/cultures it stands for.",
  "cultures": {
   "fjordfolk": {
+   "tavern": {"lead": "harp", "bass": "harp"},
+   "work": {"title": "Heave, Long Brother", "about": "two pulls to the bar, and a breath", "bpm": 80, "sections": {"A": {"bars": 2, "tune": "1q 1 5h | 6q 5 3h /?"}, "B": {"bars": 2, "tune": "4q 3 1 2 | 1h. / -q"}}},
+   "rite": {"title": "Fire for the Drowned", "about": "low voices that stay where they are, one stroke under them", "why": "burning", "bpm": 60, "players": {"one": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": 0, "far": 1.2}, "drum": {"instrument": "war_drum", "octave": 3, "pan": 0, "gain": -12, "far": 1.3}}, "figures": {"drum": "Dh -h"}, "sections": {"A": {"bars": 4, "tune": "1h. 2q | 3h 1 | 2h 7, | 1w /"}}},
    "ballad": {"title": "Nine Oars Home", "about": "a harp struck low and one deep voice", "singers": ["man"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r - f - R - f -"}, "players": {"hand": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Long Hall",
    "about": "a horn, low voices and a skin drum: slow oars, few words",
@@ -39,6 +42,8 @@
    }
   },
   "clanfolk": {
+   "work": {"title": "The Wet Wool", "about": "the short note first, as they walk the cloth", "bpm": 88, "tonic_woman": "D", "sections": {"A": {"bars": 2, "tune": "5s 6e. 5e 3 1q 1 | 2s 3e. 2e 1 2h /?"}, "B": {"bars": 2, "tune": "1s 1e. 3e. 5s 6q 5 | 3s 2e. 1h. /"}}},
+   "rite": {"title": "A Rag on the Thorn", "about": "one woman over a drone, by water", "why": "rag tying", "bpm": 66, "players": {"one": {"instrument": "singer_woman", "octave": 4, "pan": 0, "gain": 0, "far": 1.2}, "low": {"instrument": "drone", "octave": 2, "pan": 0, "gain": -9}}, "figures": {}, "sections": {"A": {"bars": 4, "tune": "5h 6s 5e. 3q | 5h. -q / | 3s 5e. 6q 5h | 1h. / -q", "bass": "1w | 1w | 1w | 1w /"}}},
    "ballad": {"title": "The Glen That Was Ours", "about": "a harp and one voice; the short note first", "singers": ["woman"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r f R f T f R f"}, "players": {"hand": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Three Glens and a Grudge",
    "about": "shawm over its drone, a frame drum and a harp: the short note first",
@@ -77,6 +82,8 @@
    "drone": true
   },
   "fenfolk": {
+   "work": {"title": "Spade In, Water Out", "about": "rocking, long and short", "bpm": 54, "sections": {"A": {"bars": 2, "tune": "5q 5e 6q 5e | 3q. 2q. /?"}, "B": {"bars": 2, "tune": "4q 3e 2q 7,e | 1h. /"}}},
+   "rite": {"title": "For Those Under the Dike", "about": "a small organ rocks, two hum with it", "why": "flood vigil", "bpm": 44, "players": {"one": {"instrument": "hum", "octave": 4, "pan": 0, "gain": 0}, "low": {"instrument": "organ", "octave": 3, "pan": 0, "gain": -6, "far": 1.2}}, "figures": {}, "sections": {"A": {"bars": 4, "tune": "3h. | 2q. 1 | 7,q. 2 | 1h. /", "bass": "1h. | 5,q. 6, | 5,h. | 1h. /"}}},
    "ballad": {"title": "Water Over the Wheat", "about": "a small organ rocks, one voice above it", "singers": ["woman"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r f R f R f"}, "players": {"hand": {"instrument": "organ", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Dike and Reed",
    "about": "a small organ and a flute, rocking like a moored boat",
@@ -113,6 +120,9 @@
    }
   },
   "forgefolk": {
+   "tavern": {"lead": "fiddle", "bass": "low_fiddle"},
+   "work": {"title": "Again, and Again", "about": "one word to a stroke, and the stroke between", "bpm": 84, "sections": {"A": {"bars": 2, "tune": "1q -q 1q 5, | 1q 2 3h /?"}, "B": {"bars": 2, "tune": "2q -q 2q 7, | 1h. / -q"}}},
+   "rite": {"title": "The Name Goes Into the Stone", "about": "one iron stroke, and low voices under it", "why": "quenching and names", "bpm": 54, "players": {"one": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": -2, "far": 1.2}, "bell": {"instrument": "great_bell", "octave": 3, "pan": 0, "gain": -7, "far": 1.3}}, "figures": {"bell": "1h -h"}, "sections": {"A": {"bars": 4, "tune": "1w | 1h 3 | 2h 7, | 1w /"}}},
    "ballad": {"title": "What the Hammer Said", "about": "a drum, a low string and one voice from the chest", "singers": ["man"], "pace": 1.05, "tonic": "D", "figures": {"hand": "r+f", "beat": "Dq -q Dq -q"}, "players": {"hand": {"instrument": "drone", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "war_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "Names in the Doorpost",
    "about": "low voices to the stroke of a hammer",
@@ -150,6 +160,9 @@
    }
   },
   "imperial": {
+   "tavern": {"lead": "lute", "bass": "low_fiddle", "figure": "lute"},
+   "work": {"title": "Mile Seven", "about": "a dotted step that does not tire", "bpm": 100, "tonic": "D", "tonic_woman": "F", "sections": {"A": {"bars": 2, "tune": "1q. 1e 3q 1 | 5q. 4e 5h /?"}, "B": {"bars": 2, "tune": "6q. 5e 4q 2 | 1h. / -q"}}},
+   "rite": {"title": "The Flame Is Counted", "about": "an organ in even steps, a bell at the end of each", "why": "auspice", "bpm": 84, "players": {"one": {"instrument": "organ", "octave": 4, "pan": 0, "gain": 0, "far": 1.3}, "low": {"instrument": "organ", "octave": 3, "pan": 0, "gain": -3, "far": 1.3}, "bell": {"instrument": "bells", "octave": 4, "pan": 0, "gain": -17, "far": 1.5}}, "figures": {"bell": "-h. 5q_"}, "sections": {"A": {"bars": 4, "tune": "1q 2 3 5 | 6h 5 | 4q 3 2h | 1w /", "bass": "1h 3, | 4,h 1 | 2h 5, | 1w /"}}},
    "ballad": {"title": "To the Seventh Stone", "about": "a lute in even steps, one schooled voice", "singers": ["man"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r f R f T f R f"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Counted Road",
    "about": "horns and organ in a straight line, bells on the hour",
@@ -187,6 +200,8 @@
    }
   },
   "hedgefolk": {
+   "work": {"title": "Not That One", "about": "seven: two, two and three", "bpm": 200, "sections": {"A": {"bars": 2, "tune": "5q 5 4e 3 4 | 5q 3 2q. /?"}, "B": {"bars": 2, "tune": "1q 3 4e 3 2 | 1h / 1q. /"}}},
+   "rite": {"title": "Nothing Is Promised", "about": "a harp and a breath of a flute, and both stop too soon", "why": "bargain", "bpm": 200, "players": {"one": {"instrument": "low_flute", "octave": 4, "pan": 0, "gain": -3, "far": 1.2}, "low": {"instrument": "harp", "octave": 3, "pan": 0, "gain": 0}}, "figures": {}, "sections": {"A": {"bars": 4, "tune": "5h 3q. | 4q 5 2q. | 3h 2q. | 1h / -q.", "bass": "1q 3 1q. | 4,q 1 6,q. | 1q 5 7,q. | 1h / -q."}}},
    "ballad": {"title": "Do Not Count Them", "about": "a lute and one voice half under the breath", "singers": ["woman"], "pace": 0.8, "tonic": "C", "figures": {"hand": "r - f - R f R"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Never Say Thank You",
    "about": "a flute that limps on purpose, a hurdy-gurdy behind the hedge",
@@ -223,6 +238,8 @@
    }
   },
   "wellfolk": {
+   "work": {"title": "Draw, It Is Cold", "about": "a held level, then one step down", "bpm": 84, "sections": {"A": {"bars": 2, "tune": "5h 5e 6 5 4 | 3q 4 5h /?"}, "B": {"bars": 2, "tune": "4e 3 4 3 2q 3 | 1h. / -q"}}},
+   "rite": {"title": "The First Spring Is Told", "about": "one man recites on a level and comes down by steps", "why": "recitation", "bpm": 80, "players": {"one": {"instrument": "singer_man", "octave": 3, "pan": 0, "gain": 0, "far": 1.3}}, "figures": {}, "sections": {"A": {"bars": 4, "tune": "5q 5 5e 5 6 5 | 5h. / -q | 5e 5 5 4 3q 2 | 1h. / -q"}}},
    "ballad": {"title": "The Third Well", "about": "an oud and one voice that turns round its note", "singers": ["man"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r - f R - f R -"}, "players": {"hand": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "A Guest for Three Days",
    "about": "an oud, a reed flute and a frame drum in a courtyard",
@@ -260,6 +277,8 @@
    "drone": true
   },
   "steppe_riders": {
+   "work": {"title": "Forty Mares", "about": "level as the land, the last note thrown out", "bpm": 104, "tonic_woman": "E", "sections": {"A": {"bars": 2, "tune": "1q 5h 5q | 5q 4 3 5 /?"}, "B": {"bars": 2, "tune": "5q 4 3 1 | 2q 1h. /"}}},
+   "rite": {"title": "Milk to the Sky", "about": "a throat that holds one note and a hand on a frame drum, quicker and quicker", "why": "drumming trance", "bpm": 92, "players": {"one": {"instrument": "low_choir", "octave": 3, "pan": 0, "gain": 0}, "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -3}}, "figures": {"drum": "Dq Te Te Dq Te Te"}, "sections": {"A": {"bars": 4, "tune": "1w | 1w | 1h 7, | 1w /"}}},
    "ballad": {"title": "Grass to the End", "about": "a drone under the bow and one voice", "singers": ["man"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r+f", "beat": "Dq -e Ks Ks Dq -q"}, "players": {"hand": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "Nobody Steps on the Threshold",
    "about": "a fiddle that rides and a throat that holds one note",
@@ -297,6 +316,9 @@
    "drone": true
   },
   "canopy_kin": {
+   "tavern": {"lead": "low_flute", "bass": "harp", "figure": "harp"},
+   "work": {"title": "Who Pounds the Rice", "about": "small quick steps, like pebbles dropped", "bpm": 100, "sections": {"A": {"bars": 2, "tune": "5e 6 5 3 5q 5 | 3e 5 3 2 3h /?"}, "B": {"bars": 2, "tune": "2e 3 5 3 2q 3 | 1h. / -q"}}},
+   "rite": {"title": "The Tree Is Thanked", "about": "wooden slits and small bells answer each other", "why": "dance and offering", "bpm": 96, "players": {"one": {"instrument": "bells", "octave": 4, "pan": 0, "gain": -4}, "low": {"instrument": "slit_drum", "octave": 3, "pan": 0, "gain": 0}}, "figures": {}, "sections": {"A": {"bars": 4, "tune": "5q -q 3e 5 -q | -h 6q 5 | 3q -q 2e 3 -q | 1w /", "bass": "-q 1e 1 -q 3e 1 | 1e 3 1q -h | -q 1e 1 -q 3e 5 | 1q 1h. /"}}},
    "ballad": {"title": "The Rope Between", "about": "a hollow log and one voice", "singers": ["woman"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r - f r - T - f"}, "players": {"hand": {"instrument": "slit_drum", "octave": 4, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "News of the River",
    "about": "slit drums that answer each other, many voices, a flute above",
@@ -334,6 +356,8 @@
    }
   },
   "goblin_warren": {
+   "work": {"title": "Mine Now", "about": "five: a step and a limp", "bpm": 150, "sections": {"A": {"bars": 2, "tune": "1q 5e 4 3 | 5e 5 5 2q /?"}, "B": {"bars": 2, "tune": "2e 3 2 1q | 1h / 1e /"}}},
+   "rite": {"title": "Loud Sermon", "about": "a shawm that preaches, and a drum that agrees", "why": "loud sermon", "bpm": 150, "players": {"one": {"instrument": "shawm", "octave": 4, "pan": 0, "gain": 0}, "drum": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -3}}, "figures": {"drum": "Dq -e Te Ke"}, "sections": {"A": {"bars": 6, "tune": "1e 1 1 5q | 4e 3 2 1q | 2e 3 2 3q | 5q. -q | 5e 4 3 2q | 1q. / -q"}}},
    "ballad": {"title": "Biggest Tooth", "about": "a hurdy-gurdy, a drum and one rough voice", "singers": ["man"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r - f R f", "beat": "Dq Te Ke Te"}, "players": {"hand": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "All Stolen",
    "about": "a hurdy-gurdy and a shawm with one leg shorter than the other",
@@ -372,6 +396,8 @@
    "drone": true
   },
   "hearthfolk": {
+   "work": {"title": "Rake and Bind", "about": "three, unhurried: a line up, a line down", "bpm": 100, "sections": {"A": {"bars": 3, "tune": "1q 2 3 | 5h 4q | 3h. /?"}, "B": {"bars": 3, "tune": "4q 3 2 | 1h 7,q | 1h. /"}}},
+   "rite": {"title": "The Hearth Is Named", "about": "two hum low over a hand on a small bell", "why": "chapel offering", "bpm": 72, "players": {"one": {"instrument": "hum", "octave": 4, "pan": 0, "gain": 0}, "low": {"instrument": "hum", "octave": 3, "pan": 0, "gain": -3}, "bell": {"instrument": "bells", "octave": 4, "pan": 0, "gain": -16, "far": 1.3}}, "figures": {"bell": "1h."}, "sections": {"A": {"bars": 4, "tune": "5h 6q | 5h 3q | 2h 3q | 1h. /", "bass": "1h 4,q | 1h 1q | 5,h 5,q | 1h. /"}}},
    "ballad": {"title": "The Pump Song", "about": "a lute and one voice, in three", "singers": ["man", "woman"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r f R T R f"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Pump on the Green",
    "about": "the home piece is theirs",

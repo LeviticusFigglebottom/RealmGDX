@@ -66,6 +66,11 @@ var _hero_blow := -10.0
 var _murmurs: Array[Dictionary] = []       # near and afar: the entries of _loops that are a murmur's: {.., who, near}
 var _trade := ""                           # whose work is heard now: "hand:<eid>" or "house:<id>", "" nobody's
 var _was_talking := false
+var singer := -1                           # eid of who sang last at his work
+var _own_people := ""                      # whose song and rite are read
+var _own_cues: Array[String] = []
+var _own_at: Dictionary = {}               # song, rite -> not before
+var _own_until := 0.0
 
 
 func setup(p_ws: WorldSound) -> void:
@@ -138,7 +143,7 @@ func _load_some() -> void:
 			_take(cue, path, ResourceLoader.load_threaded_get(path) as AudioStream)
 	while _asked.size() < int(cfg.get("loading_at_once", 6)) and not _ask.is_empty():
 		var cue: String = _ask.pop_front()
-		var path := "res://audio/sfx/%s.ogg" % cue
+		var path := file_of(cue)
 		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path, "AudioStream") == OK:
 			_asked[path] = cue
 
@@ -153,6 +158,11 @@ func _take(cue: String, path: String, st: AudioStream) -> void:
 		bank.lend(StringName(cue), st, path, "loop" if _loops_of.has(cue) else "sfx")
 
 
+## What was written as a score lies with the music.
+static func file_of(cue: String) -> String:
+	return ("res://audio/music/%s.ogg" if cue.begins_with("sc_") else "res://audio/sfx/%s.ogg") % cue
+
+
 func is_loaded() -> bool:
 	return _ask.is_empty() and _asked.is_empty()
 
@@ -163,7 +173,7 @@ func load_all() -> void:
 		_ask.append(cue)
 	_asked.clear()
 	for cue: String in _ask:
-		var path := "res://audio/sfx/%s.ogg" % cue
+		var path := file_of(cue)
 		_take(cue, path, load(path) as AudioStream if ResourceLoader.exists(path) else AudioStreamOggVorbis.load_from_file(path))
 	_ask.clear()
 
@@ -395,6 +405,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 		_crowd(f)
 		_work_behind_walls()
 		_bells(f)
+		_own_songs(f)
 		_host(f)
 		_ways(f)
 		_matter()
@@ -1213,6 +1224,9 @@ func _bells(f: SoundFacts) -> void:
 				ring("feast", t)
 			else:
 				var how := String(((b.get("hours", {}) as Dictionary).get(String(t["size"]), {}) as Dictionary).get(str(h), ""))
+				var tongue := tongue_of(t)
+				if not tongue.is_empty():
+					how = "own" if str(h) in (tongue.get("hours", []) as Array) else ""
 				if how != "":
 					ring(how, t, posmod(h - 1, 12) + 1)
 	_hour = h
@@ -1233,13 +1247,21 @@ func _nearest_bell(f: SoundFacts) -> Dictionary:
 	return best
 
 
+## What the people of town `t` have in place of church bells (people.json, bells.tongues); {} for who has bells.
+func tongue_of(t: Dictionary) -> Dictionary:
+	var v: Variant = ((cfg.get("bells", {}) as Dictionary).get("tongues", {}) as Dictionary).get(String(t.get("culture", "")), {})
+	return v if v is Dictionary else {}
+
+
 ## Rings `pattern` from town `t`'s bell: every stroke set down now, at its time, each to come through the air. `count`: how
 ## many rounds (the hour), 0 the pattern's own.
 func ring(pattern: String, t: Dictionary, count := 0) -> bool:
 	var b: Dictionary = cfg.get("bells", {})
-	if t.is_empty() or String(t.get("size", "")) == "" or not (b.get("patterns", {}) as Dictionary).has(pattern):
+	var tongue := tongue_of(t)
+	var own: Dictionary = tongue.get("patterns", {})
+	if t.is_empty() or String(t.get("size", "")) == "" or not (own.has(pattern) or (b.get("patterns", {}) as Dictionary).has(pattern)):
 		return false
-	var hour := pattern in ["count", "three"]
+	var hour := pattern in ["count", "three", "own"]
 	if not hour and now - float(_rung.get(pattern + String(t["id"]), -10000.0)) < float(b.get("again_s", 240.0)):
 		return false
 	if hour and _ringing():
@@ -1249,14 +1271,17 @@ func ring(pattern: String, t: Dictionary, count := 0) -> bool:
 		for i in range(_queue.size() - 1, -1, -1):
 			if _queue[i]["cls"] == &"bell":
 				_queue.remove_at(i)
-	var row: Array = b["patterns"][pattern]
+	var row: Array = own[pattern] if own.has(pattern) else b["patterns"][pattern]
+	var base := "pe_%s_%s" % [row[0], t["size"]]
+	if tongue.has("call"):
+		base = String(tongue["short" if String(row[0]) == "bell" else "call"])
 	var strokes := strokes_of(row, count if pattern == "count" else 0)
 	var at: Vector3 = t["bell"]
 	var way := facts.pos.distance_to(at) / float(cfg.get("speed_of_sound", 343.0))
 	for s: Array in strokes:
-		later(way + float(s[0]), &"bell", "pe_%s_%s" % [row[0], t["size"]], at, {"pitch": s[1], "top_db": float(b.get("hour_top_db", -9.0)) if hour else 3.0})
+		later(way + float(s[0]), &"bell", base, at, {"pitch": s[1], "top_db": float(b.get("hour_top_db", -9.0)) if hour else 3.0})
 	if not hour:
-		caption("bell_" + pattern, at, way)
+		caption(("call_" if tongue.has("what") else "bell_") + pattern, at, way, t)
 		if pattern in ["alarm", "siege"]:
 			_ask_room(way + float((strokes[-1] as Array)[0]) + 2.0)
 	return true
@@ -1287,7 +1312,9 @@ func raise_alarm(t: Dictionary) -> void:
 		return
 	var b: Dictionary = cfg["bells"]
 	var how := alarm_of(String(t.get("culture", "")))
-	var cue := String((b.get("alarm_by", {}) as Dictionary).get(how, ""))
+	var cue := String(tongue_of(t).get("alarm", (b.get("alarm_by", {}) as Dictionary).get(how, "")))
+	if how == "horn" and cue == "pe_horn_ox":          # as their hosts have it
+		cue = "pe_horn_" + String(((cfg.get("host", {}) as Dictionary).get("horn", {}) as Dictionary).get(String(t.get("culture", "")), "ox"))
 	if cue == "" and String(t.get("size", "")) != "":
 		ring("alarm", t)
 		return
@@ -1300,7 +1327,8 @@ func raise_alarm(t: Dictionary) -> void:
 	var c := &"horn" if cue.begins_with("pe_horn") or cue.begins_with("pe_alarm") else &"drum"
 	for i in n:
 		later(facts.pos.distance_to(at) / 343.0 + gap * float(i) * (1.0 + 0.06 * (_u("alarm") - 0.5)), c, cue, at, {"db": -5.0})
-	caption({"pe_alarm_shout": "alarm_shout", "pe_drum_war": "alarm_drum", "pe_horn_ox": "alarm_horn", "pe_alarm_pipes": "alarm_pipes"}.get(cue, "alarm_iron"), at)
+	var said_as: String = {"pe_alarm_shout": "alarm_shout", "pe_drum_war": "alarm_drum", "pe_alarm_pipes": "alarm_pipes"}.get(cue, "alarm_horn" if cue.begins_with("pe_horn") else "alarm_iron")
+	caption("call_alarm" if cue.begins_with("pe_call") else said_as, at, 0.0, t)
 	_ask_room(gap * n)
 
 
@@ -1313,6 +1341,83 @@ func _ask_room(seconds: float) -> void:
 	var mix := ws.layer(&"mix") if ws != null else null
 	if mix != null and mix.has_method(&"hold"):
 		mix.call(&"hold", &"alarm", seconds)
+
+
+# ------------------------------------------------------------------ what a people sings and prays (people.json, own)
+
+## The song and the rite of whose town it is: read when he comes near, a few files, and let go when he is among others.
+func _own_songs(f: SoundFacts) -> void:
+	var o: Dictionary = cfg.get("own", {})
+	if o.is_empty() or f.people == "" or f.town_near <= 0.0:
+		return
+	if f.people != _own_people:
+		for cue: String in _own_cues:
+			_streams.erase(cue)
+			_ask.erase(cue)
+		_own_people = f.people
+		_own_cues.clear()
+		for cue: String in [_own_cue("song", "man"), _own_cue("song", "woman"), _own_cue("rite")]:
+			if ResourceLoader.exists(file_of(cue)):
+				_own_cues.append(cue)
+				_variants[cue] = [cue] as Array[String]
+				_ask.append(cue)
+		_own_at = {"song": now + _between("song", o["song"]["first_s"]), "rite": now + _between("rite", o["rite"]["first_s"])}
+	if f.in_fight or f.siege or f.talking or not ears.crises.is_empty() or now < _own_until or _music_near():
+		return
+	var s: Dictionary = o["song"]
+	if f.place != SoundFacts.INSIDE and now >= float(_own_at["song"]) and f.hour >= float(s["from"]) and f.hour < float(s["until"]):
+		var a := _who_sings(s)
+		if a != null:
+			var sex := "woman" if _is_woman(a) else "man"
+			if _begin_own("song", _own_cue("song", sex), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5, s):
+				singer = int(a.get(&"eid"))
+				return
+	var r: Dictionary = o["rite"]
+	if not ears.temple.is_empty() and String(ears.temple["culture"]) in [f.people, ""] and now >= float(_own_at["rite"]) and f.hour >= float(r["from"]) and f.hour < float(r["until"]) \
+			and f.pos.distance_to(ears.temple["pos"]) < float(_cls(&"rite").get("reach", 24.0)) - 2.0:
+		_begin_own("rite", _own_cue("rite"), ears.temple["pos"], r)
+
+
+func _own_cue(what: String, sex := "") -> String:
+	return String(((cfg["own"] as Dictionary)[what] as Dictionary)["cue"]).replace("{people}", _own_people).replace("{sex}", sex)
+
+
+func _begin_own(what: String, cue: String, at: Vector3, row: Dictionary) -> bool:
+	if not _streams.has(cue) or not bool(play(StringName(what), cue, at, {"cue": cue, "pitch": 1.0}).get("playing", false)):
+		return false
+	_own_until = now + (_streams[cue] as AudioStream).get_length() + 4.0
+	_own_at[what] = _own_until + _between(what, row["every_s"])
+	return true
+
+
+## The one whose work he hears, if it leaves breath to sing, if he is drawn and seen and grown, and nobody murmurs beside him.
+func _who_sings(s: Dictionary) -> Object:
+	if not _trade.begins_with("hand:"):
+		return null
+	for l: Dictionary in _murmurs:
+		if String(l["cue"]) != "" and l["near"] != 0.0 and float(l["lin"]) > 0.0:
+			return null
+	for a: Object in ears.folk:
+		if is_instance_valid(a) and _trade == "hand:%d" % int(a.get(&"eid")):
+			var fit: bool = pose_of(a) in (s["poses"] as Array) and a.get(&"drawn") != false and String(a.get(&"age") if a.get(&"age") != null else "adult") != "child"
+			return a if fit and (a.get(&"pos") as Vector3).distance_to(facts.pos) < float(_cls(&"song").get("reach", 13.0)) - 2.0 and _in_sight(a.get(&"pos")) else null
+	return null
+
+
+func _is_woman(a: Object) -> bool:
+	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
+	return folk != null and String(folk.who_of(a).get("sex", "")) == "f"
+
+
+## Somebody sings at his work or is heard from the temple: the score waits till it is done (ScoreVoice).
+func own_sounds() -> bool:
+	return now < _own_until - 4.0
+
+
+## Does other music sound, or somebody's tune within his hearing?
+func _music_near() -> bool:
+	var score := ws.layer(&"score") as ScoreVoice if ws != null else null
+	return score != null and (score.sounding() or score.players != null and score.players.heard(facts))
 
 
 # ------------------------------------------------------------------ hosts, sieges, battle
@@ -1437,7 +1542,7 @@ func hear(what: String, pos: Vector3) -> void:
 
 # ------------------------------------------------------------------ words for him who does not hear it
 
-func caption(key: String, at: Vector3, wait := 0.0) -> bool:
+func caption(key: String, at: Vector3, wait := 0.0, town := {}) -> bool:
 	var c: Dictionary = cfg.get("captions", {})
 	if now - float(_said_caption.get(key, -10000.0)) < float(c.get("again_s", 150.0)) or now - _caption_at < float(c.get("gap_s", 6.0)):
 		return false
@@ -1447,6 +1552,8 @@ func caption(key: String, at: Vector3, wait := 0.0) -> bool:
 	_said_caption[key] = now
 	_caption_at = now
 	var text := ThemeData.word("sound.%s" % key, line).replace("{dir}", way_to(at))
+	if text.contains("{what}"):
+		text = text.replace("{what}", ThemeData.word("sound.tongue_%s" % town.get("culture", ""), String(tongue_of(town).get("what", ""))))
 	captions.append({"t": now + wait, "key": key, "text": text})
 	if bank != null:
 		bank.emit_caption(facts.slot, StringName("pe_" + key), text, SoundBank.BUS_SFX)

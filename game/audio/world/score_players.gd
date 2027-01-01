@@ -188,7 +188,11 @@ func tick(dt: float, f: SoundFacts) -> void:
 ## it is there.
 func _choose() -> void:
 	var tunes: Array[String] = []
-	for v: Variant in (_cfg.get("tunes", []) as Array):
+	var folk := _score._ws.facts.people if _score._ws != null else ""
+	for v: Variant in (_cfg.get("tunes", []) as Array):      # as his own people play them, where they have any so
+		if folk != "" and _score.pieces.has("%s@%s" % [v, folk]):
+			tunes.append("%s@%s" % [v, folk])
+	for v: Variant in (_cfg.get("tunes", []) as Array) if tunes.is_empty() else []:
 		if _score.pieces.has(String(v)):
 			tunes.append(String(v))
 	if tunes.is_empty():
