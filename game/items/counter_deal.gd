@@ -22,6 +22,7 @@ extends RefCounted
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 
+static var planted_apart := false     # tests: each good is told to the world before the next one passes
 static var planted_half := false      # tests: the goods are not asked before the things pass, as two trades behind one button would
 
 var session: ValleySession
@@ -83,6 +84,16 @@ func strike(give: Array[int], take: Array[ItemModel], sell := {}, buy := {}) -> 
 		var e := _pass((r["rows"] as Array)[0])
 		session.purse.reconcile(slot)
 		return r if e == "" else r.merged({"ok": false, "error": e}, true)
+	if planted_apart:
+		_hand_over(r, give, take)
+	else:
+		sf.as_one(_hand_over.bind(r, give, take))      # the valley lays its market out anew after every trade it hears of: it hears after the last
+	return r
+
+
+## Everything refused is refused by now (strike).
+func _hand_over(r: Dictionary, give: Array[int], take: Array[ItemModel]) -> void:
+	var sf := session.surfaces
 	var c0 := session.purse.reconcile(slot)
 	# He buys first, so that the market can pay out what he has just paid in; what he lacks meanwhile is lent and taken back below.
 	sf.credit_coin(slot, maxi(0, int(r["cost_cp"]) - c0))
@@ -97,7 +108,6 @@ func strike(give: Array[int], take: Array[ItemModel], sell := {}, buy := {}) -> 
 			push_error("CounterDeal: the things were granted and then refused: %s" % d.get("error", ""))
 	sf.credit_coin(slot, c0 + int(r["net_cp"]) - sf.coin_of(slot))
 	session.purse.adopt(slot)
-	return r
 
 
 func _pass(row: Dictionary) -> String:

@@ -8,6 +8,8 @@ extends SceneTree
 ##   CD5  no swap of things for goods and back leaves more than it began with
 ##   CD6  the price said is the price paid, though a sale makes him a better trader in the middle of the deal
 ##   CD7  the handful is dearer than the stall, bounded below, and is missing from the one stock
+##   CD8  the market is laid out anew whenever a trade is told, as the walked valley does (found by the older W session): every good of
+##        one deal passes at the price named, and the world hears of each once, after the last. Planted: told one by one, it does not
 ##   PLANT (CD_PLANT=1) two trades behind one button, the goods not asked first: CD3 must go red
 ##   godot --headless --path game --script res://items/tests/test_counter_deal.gd
 
@@ -78,6 +80,7 @@ func _go() -> void:
 	_swaps()
 	_taught()
 	_handful()
+	_laid_out_anew()
 	quit(u.finish())
 
 
@@ -293,3 +296,36 @@ func _handful() -> void:
 	var r := c.strike(_ids([]), _things([]), {}, {&"iron": 3})
 	u.check(bool(r["ok"]) and int(sf.market.stock[&"iron"]) == 2 and sf.goods_of(0, &"iron") == n0 + 3, "CD7 and it is missing from the place's one stock", [r, sf.market.stock[&"iron"]])
 	u.check(not bool(c.strike(_ids([]), _things([]), {}, {&"iron": 3})["ok"]), "CD7 when that is gone there is none to be had")
+
+
+func _laid_out_anew() -> void:
+	var sf := s.surfaces
+	var heard: Array = []
+	var anew := func(rec: Dictionary) -> void:
+		heard.append([String(rec["op"]), sf.goods_of(0, &"timber"), sf.coin_of(0)])
+		for k: StringName in sf.market["stock"]:
+			sf.market["stock"][k] = 1
+	sf.command_applied.connect(anew)
+	for apart: bool in [false, true]:
+		CounterDeal.planted_apart = apart
+		heard.clear()
+		sf.market.merchant_coin = 800
+		_purse(3000)
+		_give(&"iron", 10)
+		_give(&"timber", 0)
+		_give(&"grain", 0)
+		for k: StringName in [&"grain", &"timber"]:
+			sf.market["stock"][k] = 9
+		var dag := _make("wpn.short.dagger", 90 + int(apart))
+		s.journey.erase("shops")
+		var c := CounterDeal.at(s, 0, ItemTrade.open(s, 0, "smith"))
+		if apart:
+			print("(two errors below are the plant's)")
+		var r := c.strike(_ids([dag.item_id]), _things([]), {&"iron": 2}, {&"grain": 2, &"timber": 4})
+		var whole := bool(r["ok"]) and sf.goods_of(0, &"timber") == 4 and sf.goods_of(0, &"grain") == 2 and sf.goods_of(0, &"iron") == 8 and sf.coin_of(0) == 3000 + int(r["net_cp"]) and g.item(dag.item_id) == null
+		if apart:
+			u.check(not whole, "CD8 planted: told one by one, a good of the same deal finds the stall empty", heard)
+		else:
+			u.check(whole and heard.size() == 3 and heard.all(func(h: Array) -> bool: return int(h[1]) == 4 and int(h[2]) == 3000 + int(r["net_cp"])), "CD8 all of it passes as named, and each is told once, when all is done", heard)
+	CounterDeal.planted_apart = false
+	sf.command_applied.disconnect(anew)

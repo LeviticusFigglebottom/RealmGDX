@@ -845,7 +845,7 @@ func _crimes(seed_v: int, year: int) -> Dictionary:
 ## The best deal a keeper ever strikes, on both sides, each with a keeper of his own (a deal is for one counter and one side).
 func _talk_with(side: String, market_id: StringName) -> void:
 	var c := ValleyHaggle.cfg()
-	var bp := int(c.get("floor_min_bp", 8000)) if side == "buy" else int(c.get("sell_most_bp", 11500))
+	var bp := int(c.get("floor_min_bp", 9000)) if side == "buy" else int(c.get("sell_most_bp", 11500))
 	var keeper := 901 if side == "buy" else 902
 	sf.strike_deal(SLOT, keeper, 1, side, bp)
 	sf.stand_at_counter(SLOT, keeper, 1, market_id)
