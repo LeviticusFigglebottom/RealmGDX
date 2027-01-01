@@ -1,6 +1,6 @@
-# Result 0101_121243_ct-sheds_gt6 (FINAL, complete, by GT6)
+# Result 0101_121243_ct-sheds_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-ct-sheds @ c608a1ef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 8 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **9 pass, 8 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodies, test_place_bodies_walk, test_place_bodies_stand, test_place_finds, test_place_signs, test_places_apart, test_we_places, test_we_hamlet_sky_journey, test_w_bridges, test_valley_grounding, test_finished_houses, 15:05 UTC. **What is not named here is free.**
 
@@ -11,6 +11,8 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 - **test_place_bodies, 842 of 843:** PB2, the cliff dwellings take 2.9 and 3.9 s to be made where 2.5 are allowed; the sizes are as ever. OLDER: the same row stands in four runs on the hub with 2.5 to 3.2 s, always with other games beside. A measure of this machine, no shed in it.
 
 **test_place_bodies_stand on c608a1ef: 24 red rows; whose they are is being asked: the whole suite runs on 662c16fb now (20 minutes), and the two are set side by side here.** Most are BS11 and BS9, the key from the saddle, at nearly every place asked. Besides, green: we_places, we_hamlet_sky_journey, w_bridges.
+
+**test_place_bodies_stand: OLDER, nothing of yours. c608a1ef has 24 red rows, your base 662c16fb 25, and 21 or more of them are the same.** Only on c608a1ef stood two: the wayside shrine after a load (BS5, its deeds forgotten) and the grotto on foot by day (BS2, 2.9 m short). Asked once more on c608a1ef both are green, so they come by chance; the base has its own such (shepherd_hut BS5, hillfort BS9 and BS11). What is red every time is the key from the saddle (BS9, BS11) at nearly every place asked, and BS0, that only 11 of the 77 kinds have a place in the country of that test.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
