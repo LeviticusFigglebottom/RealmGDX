@@ -177,6 +177,8 @@ func _build() -> void:
 		subtitle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		under.add_child(subtitle_label)
 		under.add_child(header_extra)
+		if _under != null and stands != null and not planted_close_scrolls:
+			under.sort_children.connect(_close_to_links)
 	else:
 		header_row.add_child(header_extra)
 	close_button = Button.new()
@@ -370,6 +372,18 @@ func resize_to(p_max: Vector2) -> void:
 	if p_max != max_size:
 		max_size = p_max
 		_layout()
+
+
+## Close stands outside what scrolls, so the engine's search by distance passes over the first link under it: from one to the other by name.
+func _close_to_links() -> void:
+	var first: Control = null
+	for c: Node in header_extra.get_children():
+		if c is BaseButton and (c as Control).is_visible_in_tree() and (c as Control).focus_mode != Control.FOCUS_NONE:
+			first = c
+			break
+	close_button.focus_neighbor_bottom = close_button.get_path_to(first) if first != null else NodePath()
+	if first != null:
+		first.focus_neighbor_top = first.get_path_to(close_button)
 
 
 ## All of the window for its page: the title and the tabs step aside. The page then shows its own way out (map_screen.gd).
