@@ -4,6 +4,8 @@
 
 **Taken by GT9, 14:00 UTC: test_every_script_loads, test_first_look, test_heard_and_read, test_map_old_save, test_ui_strings.** What is not named here is free.
 
+**test_first_look FL11: older than this commit, and by a few pixels.** One word and 9 choices make a talk panel 273 high (at most 270 of 900 wanted), 12 choices one of 302 (297); every other size fits but these. SK names the same row red on its join and on cloud-z-p4, and the suite was green on the last builds of December. So it came with the work on the talk box ("as high as its rows", dd858046, or 0a1cf634), not with the names. By the picture's word it is 3 and 5 pixels: a closer row, or the limit at 0.31 and 0.34, whichever you want to answer for.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 018f0e28 | pass | 177 | 3.7 | 0 |
