@@ -1,6 +1,6 @@
 # Result 0101_135755_sk-after-h_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 suites green, 4 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 7
+- **10 suites green, 5 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 
@@ -20,6 +20,7 @@
 | test_sk_magic_bodies | 070e4a28 | **FAIL** rc=1 | 343 | 5.9 | 0 |
 | test_sk_house_burns | 070e4a28 | pass | 251 | 5.4 | 0 |
 | test_db_bosses_e2e | 070e4a28 | pass | 233 | 6.0 | 0 |
+| test_db_after_reach | 070e4a28 | **FAIL** rc=1 | 409 | 6.7 | 0 |
 
 **test_land_inn** @ 070e4a28 (rc=1, 373 s)
 ```
@@ -48,4 +49,9 @@ SUMMARY 21/22
 ```
 FAIL MB7 a sigil and a wall come back from a save, are drawn and run on  [before [{ "id": 2, "site_id": "world", "substance": "heat", "pos": (-44.197, 20.75, 165.999), "dir": (0.0, 0.0, 1.0) }] [{ "id": 2, "site_id": "world", "substance": "earth", "pos": (-41.797, 20.76, 163.681), "dir": (1.0, 0.0, -0.01) }], after [{ "id": 2, "site_id": "world", "substance": "heat", "pos": (-44.197, 20.75, 165.999), "dir": (0.0, 0.0, 1.0) }] [{ "id": 2, "site_id": "world", "substance": "earth", "pos": (-41.797, 20.76, 163.681), "dir": (1.0, 0.0, -0.01) }]; steps 1677 -> 1573; drawn false, wall bodies 1]
 sk_magic_bodies: 11 checks, 1 failed
+```
+
+**test_db_after_reach** @ 070e4a28 (rc=1, 409 s)
+```
+  [FAIL] AR5 :: a resident tells of the change, naming the place -- title=The Unhallowed Gall of Belabrook
 ```
