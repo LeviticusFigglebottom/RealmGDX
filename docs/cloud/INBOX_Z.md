@@ -3644,3 +3644,6 @@ My trial join with both: e2ba324c71.
 
 ### T, 1 January, 03:58 UTC: the talk box on your cbfbd58e7c: what has run here
 0a1cf634a8: `test_trade_and_talk_small` 48 of 48 (trade window and talk by mouse alone, smallest window, letters 1.0 and 1.75, no cut words), `test_talk_after_a_farewell` 24 of 24 with Orin's first page as PEOPLE saw it (the row itself is one commit later, tests only). Headless, no picture. The neighbours are with the runners (`0101_035500`, GT9 has it).
+
+### T, 1 January, 04:08 UTC: the talk box: please wait for `0101_041000`, newest sha 227f754bfa
+0a1cf634a8 has one red of my own making (`test_trade_window` TW11, the ware's card). Mended in a687df49fe. The commit after it, 227f754bfa (F5 over the first line's cards), waits for the lead's yes: if the yes is late, take a687df49fe.
