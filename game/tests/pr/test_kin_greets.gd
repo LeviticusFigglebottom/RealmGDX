@@ -2,7 +2,10 @@ extends SceneTree
 ## Cloud PR gate (G023): the past he chose meets him. Every background New Journey offers, over three seeds; from the
 ## menu, then by the player's own actions: he stands in the street on the first evening, the interact key, a card's buttons,
 ## the walk to the place, F5 and F9.
-##   KG01 somebody comes to him on the first evening before he has done anything, and the screen says so
+##   KG01 somebody comes to him on the first evening when his first worry is over, and the screen says so
+##   KG10 while it is his, whoever of his past lives here greets him by his name on the first evening, once, and wants nothing (no record of a
+##        want, no card, his aim stands); planted, nobody does. One of the walked town's own says it when he comes by; what is between them
+##        is their own talk (test_own_past), so those journeys end with this row
 ##   KG02 the card says his name, the caller's name and what is between them, and the first card of the journey named the
 ##        same person (a life with a lord over it: the one he is wed to, or whom his household owes)
 ##   KG03 the want can be met by what he has or can walk to, and is: coppers change hands, the caller and the town think better
@@ -229,6 +232,45 @@ func _reloaded(label: String) -> bool:
 	return kept == JSON.stringify(_rec(), "", true)
 
 
+## What is said over somebody's head now with his name in it.
+func _hailed() -> String:
+	var mine := TownKin.full_name(v).get_slice(" ", 0)
+	for n: Node in v.player_actor.get_parent().get_children():
+		if n is BarkLabel and not n.is_queued_for_deletion() and String((n as BarkLabel).text).contains(mine):
+			return String((n as BarkLabel).text)
+	return ""
+
+
+func _hello(label: String) -> void:
+	var j: Dictionary = v.session.journey
+	var key := String((j["opening"] as Dictionary).get("partner_key", ""))
+	if key == OrientationLine.MARTA:
+		print("CHECK .... %s: his past is with Marta, who greets him in her own hall" % label)
+		return
+	await _hour(17.6)
+	var aim := v.hud.goal_text()
+	var heard := ["", ""]
+	for round: int in 2:
+		TownKin.planted_no_hello = round == 0
+		LJ.stand(v, Vector3(4.9, 0, 9.0), Vector3.ZERO)
+		for i in (600 if round == 0 else 6000):
+			await physics_frame
+			await process_frame
+			if key != "" and i % 30 == 0:
+				var a := TownDuty._residents(v).agent(key)
+				if a != null and Vector2(a.pos.x - v.player_actor.global_position.x, a.pos.z - v.player_actor.global_position.z).length() > 4.0:
+					LJ.stand(v, a.pos + Vector3(2.5, 0, 0), a.pos)
+			heard[round] = _hailed()
+			if heard[round] != "":
+				break
+	TownKin.planted_no_hello = false
+	var cards := LJ.card_ids(v)
+	for _i in 900:
+		await process_frame
+	u.check(heard[0] == "" and heard[1] != "" and not String(heard[1]).contains("{") and cards.is_empty() and _hailed() == "" and (_rec().is_empty() or TownKin.is_own(_rec()) and String(_rec()["state"]) == "due")
+		and v.hud.goal_text() == aim and bool(j.get("kin_hello", false)), "KG10 %s: one of his past greets him on the first evening, and wants nothing" % label, [heard, cards, _rec(), aim, v.hud.goal_text(), key])
+
+
 const WORLDS := {11: "old_empire", 23: "dark_age", 5: "shattered_provinces"}
 
 
@@ -240,6 +282,9 @@ func _families(from: int) -> void:
 		if await _begin(seed_val, f, "", String(WORLDS[seed_val])):
 			var bg: Dictionary = v.session.journey["background"]
 			u.check(String(bg.get("archetype", "")) == f, "KG00 seed %d %s: that background" % [seed_val, f], bg.get("archetype", ""))
+			if (v.session.journey["opening"] as Dictionary).has("partner_key"):
+				await _hello("seed %d %s" % [seed_val, f])
+				continue
 			await _whole("seed %d %s" % [seed_val, f], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
 		else:
 			u.check(false, "KG00 seed %d %s: the journey begins" % [seed_val, f], "")
@@ -275,6 +320,8 @@ func _go() -> void:
 ## A way to begin that takes a life over, or leaves the guided road to the player.
 func _life(way: String, sd: int) -> void:
 	if await _begin(sd, "", way):
+		if way == "guided":
+			await _hello("%s seed %d" % [way, sd])
 		await _whole("%s seed %d" % [way, sd], String((v.session.journey["opening"] as Dictionary).get("kind", "")) == "liege")
 	else:
 		u.check(false, "KG00 %s seed %d: the journey begins" % [way, sd], "")

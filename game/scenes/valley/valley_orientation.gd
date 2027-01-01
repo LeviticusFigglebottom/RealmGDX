@@ -505,8 +505,9 @@ func place_duty(place: Dictionary) -> String:
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
+## (Not for a life taken over that begins in its own morning: somebody of it says all this, ValleyOwnLife. The journal keeps the words.)
 func way_offer() -> Dictionary:
-	return {} if _way_told else way_words()
+	return {} if _way_told or ValleyOwnLife.begins(host) else way_words()
 
 
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
@@ -592,6 +593,7 @@ func _wire_line(l: OrientationLine) -> void:
 	l.names["town"] = market_town()
 	if not l.told_him.is_connected(_on_told):
 		l.told_him.connect(_on_told)
+		l.fact_set.connect(func(_s: int, _n: String) -> void: _look_now.call_deferred())
 		l.line_finished.connect(_on_line_finished)
 
 
@@ -1380,6 +1382,17 @@ func _on_told(p_slot: int, para: String) -> void:
 	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
 		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+
+
+func _look_now() -> void:
+	var fh := ValleyFirstHour.of(host) if is_instance_valid(host) and host.is_inside_tree() else null
+	if fh != null and fh.host != null:
+		fh.look_now()
+
+
+## Is a card with this aim on its way to the screen?
+func will_tell(aim: String) -> bool:
+	return _pops.any(func(c: Dictionary) -> bool: return String(c.get("aim", "")) == aim)
 
 
 ## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.

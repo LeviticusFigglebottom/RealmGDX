@@ -14,6 +14,9 @@ extends SceneTree
 ##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
 ##   OT13 the boy has run: the way home stands on the screen below ground too
+##   OT16 a changed step has its new aim in the same moment
+##   OT17 who would ride with him now is told when his first line is over
+##   OT15 a first step untouched for a week is off the screen and in the journal
 ##   OT14 after Marta's thanks: nothing new in the Flagon, then one thing, and after three hours one caller, whom the aim names
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -95,6 +98,18 @@ func _run() -> void:
 	_stand((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 3.0, e["door"])
 	await _frames(30)
 	_ok("OT7", not FlagonDoor.of(v).own_hall() or o.goal_line() == WilkinLine.words("aim.flagon_door"), "before the open door the aim says: go in", [FlagonDoor.of(v).own_hall(), o.goal_line()])
+
+	# ---- a week in which he never went to her: the line steps back from the screen and stays in the journal
+	var fh0 := ValleyFirstHour.of(v)
+	var first_aim := fh0.goal()
+	var was_offered := int((l._slots[s] as Dictionary)["offered_tick"])
+	(l._slots[s] as Dictionary)["offered_tick"] = l._tick() - LineT.UNTOUCHED_MIN
+	var later := fh0.goal()
+	var kept_open := String(v.session.quest_log.get_entry(s, l.entry_id(s)).get("status", ""))
+	_ok("OT15", first_aim != "" and later != first_aim and Goal.tracked(v, s).is_empty() and kept_open == "active" and not ValleyHamlets.guided(v),
+		"after a week the screen speaks of something else, and the journal keeps it", [first_aim, later, kept_open])
+	(l._slots[s] as Dictionary)["offered_tick"] = was_offered
+	_ok("OT15", fh0.goal() == first_aim, "before that it stands", fh0.goal())
 
 	# ---- the town leaves him alone, and not for ever
 	var kept_st: Dictionary = l._slots[s]
@@ -300,7 +315,15 @@ func _run() -> void:
 	_ok("OT3", sides >= 10 and mute.is_empty(), "from every side the wagon has its words (%d sides)" % sides, mute)
 
 	# ---- below
+	var old_aim := v.hud.goal_text()
 	l.set_fact(s, "tally")
+	await _frames(1)
+	var at_step := v.hud.goal_text()
+	var twice := false
+	for _k in 40:
+		await _frames(1)
+		twice = twice or v.hud.is_goal_visible() and v.hud.goal_text() == old_aim
+	_ok("OT16", at_step != old_aim and at_step == WilkinLine.words("aim.barrow") and not twice, "his step has changed: the line has the new aim in the same moment, and the old one is not seen again", [old_aim, at_step, twice])
 	await _to_hour(10.0)
 	v.action_toggle_dungeon()
 	await _frames(90)
@@ -316,6 +339,16 @@ func _run() -> void:
 	for _k in 5:
 		fh._release()
 	_ok("OT9", fh.queue.size() == 1, "while the line is his, no great story's word is let out", fh.queue)
+	var life := ValleyLife.of(v).provider("companions") as ValleyCompanionLife
+	life._say(v, s, "comp_alden", "Ser Alden", "earned", "Word of it reaches Ser Alden.", null)
+	for _k in 5:
+		fh._release()
+	_ok("OT17", fh.queue.size() == 2 and String(fh.queue[1]["kind"]) == "afar", "nor is he told who would ride with him now", fh.queue)
+	ValleyCompanionLife.planted_in_the_fight = true
+	life._say(v, s, "comp_alden", "Ser Alden", "earned", "Word of it reaches Ser Alden.", null)
+	ValleyCompanionLife.planted_in_the_fight = false
+	_ok("OT17", fh.queue.size() == 2, "planted, it is said over his line at once", fh.queue)
+	fh.queue.remove_at(1)
 
 	# ---- the boy has run, and he is still below
 	for f: String in ["met", "sent"]:
@@ -325,7 +358,8 @@ func _run() -> void:
 	await _frames(60)
 	var stood := [l.current_step_id(s), v._in_dungeon, v.hud.is_goal_visible(), v.hud.goal_text()]
 	ValleyFirstHour.planted_no_way_home = true
-	await _frames(60)
+	fh.look_now()
+	await _frames(2)
 	var empty := not v.hud.is_goal_visible()
 	ValleyFirstHour.planted_no_way_home = false
 	_ok("OT13", stood == ["home", true, true, WilkinLine.words("aim.home")] and empty, "the boy has run: the way home stands on his screen below ground too; planted, it is empty", [stood, empty])
@@ -371,6 +405,36 @@ func _run() -> void:
 	st13["finished_tick"] = done - LineT.HOME_DAY_MIN
 	_ok("OT14", not OneVoice.held(v), "the next day the town speaks as ever")
 	st13["finished_tick"] = done
+
+	# ---- he lets the first line lie for a week: one of the great ones calls; he takes it up after all: that one stays, no other comes
+	st13["status"] = LineT.ST_ACTIVE
+	st13["rewarded"] = []
+	for f: String in l._facts(s).keys():
+		l._facts(s).erase(f)
+	var now := l._tick()
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN + 1
+	var silent := [eng.held(s), ValleyStories.calling(v)]
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN
+	LineT.planted_waits_for_ever = true
+	var for_ever := ValleyStories.calling(v)
+	LineT.planted_waits_for_ever = false
+	var one := [ValleyStories.calling(v) != "", OneVoice.held(v)]
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN - LineT.HOME_DAY_MIN
+	var next_day := OneVoice.held(v)
+	_ok("OT18", silent == [true, ""] and for_ever == "" and one == [true, true] and not next_day, "a week untouched: one asks for him and the town waits a day for it; planted, nobody ever comes", [silent, for_ever, one, next_day])
+	var stories := ValleyLife.of(v).provider("stories") as ValleyStories
+	stories._wayfind(v, eng, s)
+	var asker := ValleyStories.calling(v)
+	l.set_fact(s, "spoke")
+	var stays := [eng.held(s), ValleyStories.calling(v) == asker, eng.meetings(s).any(func(m: Dictionary) -> bool: return bool(m["lead"]))]
+	StoryEngine.planted_called_away = true
+	var away := ValleyStories.calling(v)
+	StoryEngine.planted_called_away = false
+	var lid := String(eng._slot(s).get("lead", ""))
+	eng.run_of(s, lid)["state"] = "refused"
+	eng._slot(s)["next_lead_day"] = -1
+	eng._offer_lead(ValleyStories.snapshot(v.session), s, eng.day)
+	_ok("OT19", stays == [true, true, true] and away == "" and lid != "" and ValleyStories.calling(v) == "" and String(eng._slot(s).get("lead", "")) == "", "he speaks with Marta after all: who asked stays, nobody new comes; planted, they are gone", [stays, away, lid, ValleyStories.calling(v)])
 
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()

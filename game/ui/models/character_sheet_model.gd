@@ -141,7 +141,7 @@ func who_card() -> Dictionary:
 	for k: String in ["origin", "way", "goal", "service"]:
 		if String(f[k]) != "":
 			lines.append(f[k])
-	f["standing"] = _standing(bool(f["taken_over"]))
+	f["standing"] = _standing(bool(f["taken_over"]), String((c.get("taken_over", {}) as Dictionary).get("role", "")) == "ruler" if c.get("taken_over") is Dictionary else false)
 	lines.append_array(f["marks"])
 	lines.append_array(f["standing"])
 	return _done("who", "sheet.title.who", lines, status("info"), f)
@@ -177,7 +177,7 @@ func _service_line() -> String:
 
 ## The town he stands in, then the realm that holds it. One who has a place here (`settled`) is no unknown and no outsider:
 ## until his own standing says more, nothing is said.
-func _standing(settled: bool) -> Array:
+func _standing(settled: bool, rules := false) -> Array:
 	var out: Array = []
 	var p := _progression()
 	var rv := ValleyRankVerbs.of(session) if p != null else null
@@ -188,7 +188,7 @@ func _standing(settled: bool) -> Array:
 	if not town.is_empty() and not (settled and seen == "unknown"):
 		out.append(t("sheet.who.town." + seen, {"place": _here()}))
 	var r := rv.rep(player_slot)
-	if not r.is_empty():
+	if not r.is_empty() and not rules:      # it is his own realm: he holds no rank in it
 		var realm := rv.realm_name(rv.home_faction(player_slot))
 		if int(r.get("rank_index", 0)) > 0:
 			out.append(t("sheet.who.realm.rank", {"realm": realm, "rank": RankPrivileges.rank_label(int(r["rank_index"])).to_lower()}))

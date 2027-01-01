@@ -115,6 +115,8 @@ static func eldest(people: Array) -> Dictionary:
 	return best
 
 
+static var planted_lord_here := false      # tests: as it was
+
 ## The personal tie for the player `person_id` who starts in `settlement_id` with wizard background `bg`.
 ## {preset, kind, partner_id, partner_name, partner_role, source, hook, background_id, background_title, character_name}
 static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id: int, bg: Dictionary) -> Dictionary:
@@ -151,6 +153,14 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 			if String(r.get("name", "")) == want_name and (old.is_empty() or int(r.get("age", 0)) >= mini(ELDER_AGE, int(old["age"]))):
 				partner = r
 				source = "wizard_tie"
+				break
+	# His lord lives in another town as often as not. The first who lives here is not his lord: two were told of (QA audit 15, 3).
+	if partner.is_empty() and taken_over and want_name != "" and not planted_lord_here:
+		partner = {"id": 0, "name": want_name, "role": "ruler" if kind == "liege" else "local"}
+		source = "elsewhere"
+		for n: Variant in LostPeople.without(chronicle, chronicle.call(&"get_notables", 0)) if chronicle != null else []:
+			if n is Dictionary and String((n as Dictionary).get("name", "")) == want_name and int((n as Dictionary).get("id", 0)) != person_id:
+				partner = n
 				break
 	if partner.is_empty() and not old.is_empty():
 		partner = old

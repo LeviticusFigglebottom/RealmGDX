@@ -10,7 +10,8 @@ extends RefCounted
 ##
 ## A past made in the creator is with one of the walked town's own (`own` in kin.json; JourneyStart.own_town_tie): nobody calls
 ## him in the street, for his past is no first errand. He may speak of it to them from the first day (a kept row in their talk),
-## and once his first line is over they speak of it themselves. Their words are the talks past_*.json, whose owner this is; the
+## and once his first line is over they speak of it themselves. On the first evening whoever it is only greets him, in one breath (`hello`):
+## while he has his first worry nobody wants anything of him (_greet). Their words are the talks past_*.json, whose owner this is; the
 ## sum is the tie's own (`sum`), the same in the creator, on the card, in the journal and in the talk.
 ##
 ## Per player slot: TownLifeLog.part(slot, "kin"): {v, sid, kind, pid (String: ids are 64 bits), key (a resident standing
@@ -33,6 +34,7 @@ const HEAR_M := 3.0
 
 ## Tests only (test_kin_greets, the planted fault): true and nobody ever comes, as before this part.
 static var planted_nobody := false
+static var planted_no_hello := false
 static var _doc: Dictionary = {}
 
 var _t := 0.0
@@ -41,6 +43,8 @@ var _called := false
 var _card: InteractionCardPresenter = null
 var _lv: Node = null
 var _tl: Object = null
+var _greets: Dictionary = {}         # who comes up to greet him on the first evening
+var _hello_want := ""
 
 
 static func doc() -> Dictionary:
@@ -183,7 +187,7 @@ static func say(lv: Node, rec: Dictionary, text: String) -> String:
 	var k := kind_doc(rec)
 	var full := full_name(lv)
 	var role := String(rec["role"]).replace("_", " ")
-	var v := {"full": full, "name": full.get_slice(" ", 0), "caller": String(rec["caller"]), "who": String(rec["caller"]) + (" the " + role if role != "" else ""),
+	var v := {"full": full, "name": full.get_slice(" ", 0), "caller": String(rec["caller"]), "me": String(rec["caller"]).get_slice(" ", 0), "who": String(rec["caller"]) + (" the " + role if role != "" else ""),
 		"where": String((doc().get("own", {}) as Dictionary).get(String(rec.get("kind", "")), {}).get("where", "")) if is_own(rec) else String((doc().get("words", {}) as Dictionary).get("where", "")),
 		"sum": VoiceWords.money(sum_of(rec)), "gift": VoiceWords.money(int(k.get("gift", 0)))}
 	for t: String in v:
@@ -255,7 +259,9 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		if rec.is_empty():
 			_begin(lv)
 			rec = record(lv)
+		_hello_want = _greet(lv, rec)
 		if rec.is_empty():
+			_want = ""
 			return
 		_settle(lv, rec, TownLife.today(lv))
 		if is_own(rec):
@@ -264,10 +270,14 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		if _on_foot(lv, rec) and _step_near(lv, rec, "pass", float(doc().get("pass_reach_m", 6.0))):
 			_step_done(lv, rec)
 	if rec.is_empty():
+		if not _greets.is_empty() and String(_greets["key"]) == "":
+			var k := KinCaller.of(lv)
+			k.party = _looks(_greets)
+			k.step(dt, _hello_want, Vector3.INF)
 		return
 	if String(rec["key"]) == "":
 		var b := KinCaller.of(lv)
-		b.party = {"id": posmod(int(String(rec["pid"])), 4096), "role": String((doc().get("looks", {}) as Dictionary).get(String(rec["role"]), "commoner")), "name": String(rec["caller"])}
+		b.party = _looks(rec)
 		if _want == "come" and b.called_s > float(doc().get("call_s", 75.0)) and String(rec["state"]) == "due":
 			rec["state"] = "asked"                 # not heard: the rest of the day by the well
 			rec["day"] = TownLife.today(lv)
@@ -278,6 +288,56 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	if String(rec["state"]) == "due" and not _called and _want != "" and _distance(lv, rec) <= CALL_NEAR_M:
 		_called = true
 		_toast(word(lv, rec, "arrive"))
+
+
+static func _looks(rec: Dictionary) -> Dictionary:
+	return {"id": posmod(int(String(rec["pid"])), 4096), "role": String((doc().get("looks", {}) as Dictionary).get(String(rec["role"]), "commoner")), "name": String(rec["caller"])}
+
+
+## The first evening, while his first worry is his: whoever of his past lives here says good evening and who they are, once, and wants
+## nothing. One of the townsfolk says it when he comes by; anybody else walks up to him, says it and goes. What is between them comes
+## when the line is over. Marta says it in her own hall. Returns what the caller's body does ("come" or "").
+func _greet(lv: Node, rec: Dictionary) -> String:
+	var j: Variant = lv.get(&"session").get(&"journey")
+	if planted_nobody or planted_no_hello or not (j is Dictionary) or bool((j as Dictionary).get("kin_hello", false)) or not rec.is_empty() and not is_own(rec) or not ValleyOwnLife.record(lv).is_empty():
+		return ""
+	var l := OrientationLine.of(lv.get(&"session"))
+	var h := TownLife.hour_of(lv)
+	if l == null or l.home_for(TownLife._slot(lv)) >= 0 or not OneVoice.held(lv) or h < float(doc().get("from_hour", 17)) or h >= float(doc().get("until_hour", 22)) \
+			or ValleyFirstHour.of(lv).played_min() < int(doc().get("start_quiet_min", 30)) or bool(lv.get(&"_in_dungeon")) or bool(lv.get(&"on_the_road")) or not (lv.get(&"player_actor") is Node3D) \
+			or ValleyKeyGate.fight_on(lv) != &"":
+		return ""
+	if is_own(rec):
+		var r := TownDuty._residents(lv)
+		var a := r.agent(String(rec["key"])) if r != null else null
+		if a != null and String(rec["key"]) != OrientationLine.MARTA and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and _flat(lv, a.pos) <= float(doc().get("hail_m", 6.0)) \
+				and absf(a.pos.y - (lv.get(&"player_actor") as Node3D).global_position.y) < 2.0 and not (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
+			_hail(lv, rec, String(((doc()["own"] as Dictionary)[String(rec["kind"])] as Dictionary).get("hello", "")), a.pos)
+		return ""
+	if _greets.is_empty():
+		var who := caller_of(lv.get(&"session"), lv) if String((j as Dictionary).get("kin", "")) != "" else {}
+		if who.is_empty() or who.has("own"):
+			return ""
+		_greets = {"kind": who["kind"], "pid": str(int(who.get("pid", 0))), "key": String(who.get("key", "")), "caller": String(who["name"]), "role": String(who["role"]), "world": ""}
+	if String(_greets["key"]) != "":
+		return ""
+	var b := KinCaller.of(lv)
+	if b.state == "here":
+		_hail(lv, _greets, line(lv, _greets, "hello"), b.pos)
+		return ""
+	if b.called_s > float(doc().get("call_s", 75.0)):
+		return ""                               # he has other things to do: another hour
+	return "come" if b.state in ["walking", "spot"] or _in_town(lv) and not _busy(lv) else ""
+
+
+func _hail(lv: Node, rec: Dictionary, text: String, at: Vector3) -> void:
+	(lv.get(&"session").get(&"journey") as Dictionary)["kin_hello"] = true
+	var said := say(lv, rec, text)
+	if said == "":
+		return
+	var over := (lv.get(&"player_actor") as Node3D).get_parent()
+	BarkLabel.spawn(over, at + Vector3.UP * 2.0, said, 6.5, 30, hash(String(rec["caller"])))
+	WorldSound.utter(over, {"key": String(rec["caller"])}, said, at + Vector3.UP * 1.55)
 
 
 ## What the caller does now: "come" to the player, wait at the "spot", or "" (at home). It keeps clear of a card, of the

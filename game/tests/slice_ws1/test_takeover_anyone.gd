@@ -111,6 +111,30 @@ func _go() -> void:
 	var tk := menu.spawn_picker.choose_takeover(menu.watch_mode.ch, capital, 1, ruler_id)
 	u.check(bool(tk.get("ok", false)) and String((tk.get("background", {}) as Dictionary).get("summary", "")).contains("You rule"),
 		"T5: taking over the ruler: %s" % String((tk.get("background", {}) as Dictionary).get("summary", "")))
+
+	# T6: one lord. Whom the first page names is the one the journey ties him to, in every town, also where the ruler lives elsewhere.
+	var J := preload("res://scenes/valley/journey_start.gd")
+	var ch: Object = menu.watch_mode.ch
+	var seen := {"here": 0, "elsewhere": 0}
+	var two: Array = []
+	var planted: Array = []
+	for st: Dictionary in ch.call(&"get_settlements"):
+		var town := int(st.get("id", 0))
+		for c: Dictionary in menu.spawn_picker.takeover_candidates(ch, town, 1).filter(func(x: Dictionary) -> bool: return String(x["role"]) != "ruler").slice(0, 1):
+			var b: Dictionary = menu.spawn_picker.choose_takeover(ch, town, 1, int(c["id"])).get("background", {})
+			var ties: Array = b.get("social_ties", [])
+			if ties.is_empty() or String((ties[0] as Dictionary).get("relation", "")) != "liege":
+				continue
+			var want := String((ties[0] as Dictionary)["person_name"])
+			for p: bool in [false, true]:
+				J.planted_lord_here = p
+				var tie := J.resolve_opening_tie(ch, town, int(c["id"]), b)
+				if String(tie.get("partner_name", "")) != want or not String(b["summary"]).contains(want):
+					(planted if p else two).append([String(c["name"]), want, String(tie.get("partner_name", "")), String(tie.get("source", ""))])
+				elif not p:
+					seen["elsewhere" if String(tie["source"]) == "elsewhere" else "here"] += 1
+			J.planted_lord_here = false
+	u.check(two.is_empty() and int(seen["elsewhere"]) > 0 and not planted.is_empty(), "T6: one lord in every town, also one who lives elsewhere; planted, two", [seen, two.slice(0, 4), planted.slice(0, 2)])
 	root.remove_child(menu)
 	menu.free()
 	quit(u.finish())

@@ -34,7 +34,7 @@ const DEED_ACTION_TO_NOTICE := {
 
 const SITUATION_DEFAULT_DEED := {
 	"shortage": "Gift",
-	"threat": "Kill",
+	"threat": "Defeat",                # a fight won: the thanks for it stood under "Blood on your hands"
 	"caravan_missing": "Escort",
 	"feud": "Mediate",
 	"debt": "Trade",

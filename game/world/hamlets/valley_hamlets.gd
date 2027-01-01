@@ -348,7 +348,7 @@ static var planted_still_guided := false      # tests: as it was from 31 Decembe
 static func guided(lv: Node) -> bool:
 	var o := lv.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l := o.line() if o != null else null                    # (in a journey's first moment neither is there)
-	if l != null and (l.is_finished(_slot(lv)) or (l.status(_slot(lv)) == OrientationLine.ST_WAITING and not planted_still_guided)):
+	if l != null and (l.is_finished(_slot(lv)) or (l.status(_slot(lv)) == OrientationLine.ST_WAITING and not planted_still_guided) or l.rests(_slot(lv))):
 		return false                                            # he has gone his own way: the villages may call at once
 	return (l != null and (l.is_active(_slot(lv)) or l.offer_pending(_slot(lv)))) or ValleyFirstHour.of(lv).played_min() < 60
 
