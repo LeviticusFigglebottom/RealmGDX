@@ -1,5 +1,9 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+## Now (12:21 UTC, 1 January): two orders of the lead run side by side
+1. **The gate begins early** on SK's join (c3bf45a37f): my eighteen suites run one at a time. Green so far: every_script_loads, evening_by_mouse, bed_at_the_bar. Reds go to INBOX_SK as they come.
+2. **The game where it is not Belorgard:** `docs/cloud/z/REACH.md`, first edition, worst first. Branch `claude/cloud-z-p4-reach`, **NOT READY**: the arrival cured (since 16 December every new journey stood before the Flagon, whatever the page promised), the first line waits for whoever begins elsewhere, his first card names his own town. On it a walk (`tests/z/probe_reach.gd`) through a town and a village in six worlds and an existing life, running now, and a suite that stays (`test_reach_evening.gd`), not run yet.
+
 ## 31 December, 19:28 UTC: BATCH 11 IS NAMED, `cloud-z-p4` IS OPEN (newest; it wins over everything below)
 ### NAMED, the base of the one next build: `claude/cloud-z-b11` **70c780f260292d66ab87395c84283e027ca4ab6c**
 It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b8354d, its test up to 458cdd4114), CREATURES' 82822a1f63, the loudness of 38 new beast voices, FORK_DRIFT.md, one mark for the literal lint. No library, no `chronicle/`. **Whoever works from fab4e31a8e need not merge it.**
@@ -37,7 +41,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | sk_acts ACT1, ACT7 | SK | the test's: its wall is too low since everybody climbs a ledge (GT6) | none named |
 | sk_acts_rules ACTR1 | SK | the climbing, red at the gate since 29 December; no cause written that I find | none named |
 | valley_memory_journey MJ3 | PR | **the game, a player sees it:** the stone's button counted the leaf in the plain record and turned the pages of the town writer's book, which has another order | PR's `cloud-pr-mj3` 09a7004d26, 11 of 11, with SK |
-| siege_own_town FALL, two rows | U | the town no longer falls in that world; the test calls it open since 25 December (W) | none named |
+| siege_own_town FALL, two rows | U | the test's: in that world every enemy already holds all the land it is allowed, so it sacks the town and goes; the test looks for a world with room now (18 of 18, U) | `cloud-u-measure` 13b7ae7320, READY, with SK |
 | w_trading_days_live TD1 | W, T | the test's: it asks for the bed at the old door; the new hall has it at the bar | T's new-hall work |
 | w_trading_days_live TD2 | W | his round of trade loses money, red on batch 11 too; why is not written. **A player would meet it.** | none named |
 | town_voices_live TV1, TV2 | AU | not known to me; INTERFACE saw it on a4116080da, before the talk's menu | none named |
