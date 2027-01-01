@@ -55,14 +55,10 @@ func _try(deg: float, wait: int, who: ValleyResidents.Agent = null, steps_up := 
 	# Somebody stands a step to his side, and does not walk off in between. Before him, between him and her, they would have the key, rightly.
 	var me := v.player_actor.global_position
 	var beside := LJ.ground(v, me + (at - me).normalized().rotated(Vector3.UP, PI * 0.5) * 1.1)
-	var strayed := 0.0
 	for _i in wait:
 		if who != null:
-			strayed = maxf(strayed, who.pos.distance_to(beside))
 			who.pos = beside
 		await process_frame
-	if who != null and strayed > 1.0:
-		print("INFO %s is carried off %.1f m between two frames (phase %s, %s): she does not stand where the row wants her" % [who.key, strayed, who.phase, who.activity])
 	if steps_up and who != null:                     # the words stand there; in the moment of the key somebody steps up before him
 		who.pos = me + (at - me).normalized() * 0.6
 	var words := _said()
@@ -136,6 +132,7 @@ func _go() -> void:
 	_ok("MK2", b.is_empty(), "and in the very moment he stops", b)
 	var c := await _round(45, v.ai_director.residents.agent("odile_vane"))
 	_ok("MK3", c.is_empty(), "with somebody of the town beside her", c)
+	await LJ.meet_marta(self, v)                # he has heard her greeting: till then she calls to him herself, and a talk opens without any key
 	var d := await _round(45, v.ai_director.residents.agent("marta_quillfeather"))
 	_ok("MK4", d.is_empty(), "with the one beside her whom his goal speaks of (%s)" % ValleyFirstHour.of(v).goal(), d)
 	var odile := v.ai_director.residents.agent("odile_vane")

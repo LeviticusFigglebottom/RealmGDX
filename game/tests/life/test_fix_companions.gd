@@ -346,6 +346,7 @@ func _run() -> void:
 	await _key(KEY_E)
 	await _frames(4)
 	var burnt := await _press("burn")
+	v.session.surfaces.credit_coin(v.local_slot, 5000)      # stand-in, as in FC6: the fine for it, or he sits in the cell and they wait outside
 	await _frames(10)
 	for _k in 3:
 		if _card_open():
