@@ -479,22 +479,43 @@ cow = species({
                       "osc": [{"bone": "chest", "ch": "rx", "amp": .6}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4}, {"bone": "jaw", "ch": "rz", "amp": 5, "k": 4, "at": .06}, {"bone": "head", "ch": "ry", "amp": 4}]}}, "drop_clips": ["trot"], "flex": 7,
 })
 
+def ewe_grazes():
+    """She stretches her neck out to the grass before her, tears at it from side to side, and once in a while has her head up and chews."""
+    def down(turn):
+        return {"chest": [3, 0, 0, 0, -.45, 0], "neck1": [84, turn * .5, 0], "neck2": [16, turn * .5, 0], "head": [-54, 0, 0]}
+    up = {"neck1": [6, 8, 0], "neck2": [2, 6, 0], "head": [0, 4, 0], "ear_l": [0, 12, 0], "ear_r": [0, -12, 0]}
+    feet = {"fore_l": [0, 0, 1.0], "fore_r": [0, 0, -.7]}
+    return {"cycle_s": 11.2, "keys": [{"t": 0, "pose": down(-9), "feet": feet}, {"t": .2, "pose": down(8), "feet": feet}, {"t": .42, "pose": down(-4), "feet": feet}, {"t": .64, "pose": down(10), "feet": feet},
+                                      {"t": .72, "pose": up, "feet": feet}, {"t": .9, "pose": {**up, "neck1": [5, -4, 0], "head": [0, -6, 0]}, "feet": feet}, {"t": 1, "pose": down(-9), "feet": feet}],
+            "osc": [{"bone": "head", "ch": "rx", "amp": 4, "k": 8}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 16}, {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 12, "k": 6}]}
+
+
+def fleece():
+    """The edge of a ewe's wool: locks that hang, uneven, below her belly line, and round the back of her thighs. Mirrored."""
+    out = []
+    for i, (z, bone, drop, w, x) in enumerate([(5.1, "chest", .9, 1.5, 2.1), (3.0, "chest", 1.3, 1.55, 2.5), (.9, "chest", .95, 1.5, 2.7), (-1.3, "hind", 1.35, 1.6, 2.7), (-3.5, "hind", 1.0, 1.55, 2.55), (-5.5, "hind", 1.4, 1.5, 2.15)]):
+        out.append({"name": "lock%d_l" % i, "mat": "wool", "bone": bone, "mirror": True, "c": .45, "at": [x, 7.9, z], "dir": -90, "rot": [0, 0, 0],
+                    "rings": [ring(-1.5, -.35, .35, w), ring(.5, .15, .8, w), ring(r2(.9 + drop * .6), .25, .5, r2(w * .72)), ring(r2(.9 + drop), .35, .2, r2(w * .35))]})
+    return out
+
+
 sheep = species({
     "id": "sheep", "doc": "A valley ewe in full fleece: a dark face and legs under a deep cream coat.",
-    "fore": (1.5, 3.8, 7.6), "hind": (1.5, -4.2, 8.0), "k": .5, "c": 1.4, "torso_mat": "wool",
-    "torso": [(-7.6, 9.4, 1.8, 2.2), (-6.4, 9.5, 3.0, 3.5), (-2.6, 9.6, 3.4, 4.0), (1.8, 9.5, 3.4, 4.0), (5.0, 9.6, 2.9, 3.6), (6.4, 9.7, 1.9, 2.5)],
-    "neck": ((10.4, 4.8), (13.6, 8.2), [(-.2, 0, 2.2, 2.8), (.5, 0, 1.8, 2.2), (.95, 0, 1.3, 1.5)]),
+    "fore": (1.5, 3.8, 7.6), "hind": (1.5, -4.2, 8.0), "k": .5, "c": 2.1, "torso_mat": "wool",
+    # round over the loin and the ribs, high at the withers' wool, full behind: a fleece and no box
+    "torso": [(-8.2, 9.7, 1.0, 1.5), (-7.5, 9.7, 2.3, 2.7), (-5.9, 9.8, 3.25, 3.7), (-3.2, 10.0, 3.65, 4.15), (-.2, 10.0, 3.75, 4.3), (2.6, 9.8, 3.6, 4.15), (5.0, 9.7, 3.1, 3.7), (6.5, 9.8, 2.2, 2.8), (7.3, 9.9, 1.2, 1.7)],
+    "neck": ((10.4, 4.8), (13.6, 8.2), [(-.35, -.1, 2.5, 3.0), (.1, 0, 2.3, 2.8), (.5, 0, 1.9, 2.3), (.85, 0, 1.55, 1.8), (1.05, 0, 1.2, 1.35)]),
     "head_at": (14.3, 8.6, -34), "head": [(-1.4, .1, 1.15, 1.3), (.4, .1, 1.5, 1.65), (2.4, 0, 1.25, 1.35), (4.6, -.1, .92, 1.0), (5.5, -.15, .68, .7)],
     "jaw": [(1.4, -1.35, .95, .42), (4.9, -1.1, .64, .34)], "nose": .5,
     "ear": {"at": [1.35, .6, -.1], "dir": 160, "rot": [0, 0, -82], "rings": [(-.1, 0, .35, .18), (.9, 0, .6, .18), (2.1, 0, .2, .12)]},
     "glint": .3, "eye": ([1.42, .4, 1.6], .42, .38), "shoulder": (.95, 1.5), "thigh": (1.1, 2.0), "lie_h": 3.2,
     "tail": [(10.8, -7.4, .6, .6), (9.0, -8.2, .75, .7), (7.0, -8.3, .4, .4)], "tail_mat": "wool", "tail_wag": 9, "leg_dark": .0, "belly": 0, "nod": 2,
-    "parts": [{"name": "topknot", "mat": "wool", "bone": "head", "on": "head", "c": .5, "rings": [ring(-1.9, 1.2, 1.15, .7), ring(-.9, 1.75, 1.15, .5), ring(-.1, 1.75, .7, .3)]}],
+    "parts": fleece() + [{"name": "topknot", "mat": "wool", "bone": "head", "on": "head", "c": .5, "rings": [ring(-1.9, 1.2, 1.15, .7), ring(-.9, 1.75, 1.15, .5), ring(-.1, 1.75, .7, .3)]}],
     "mats": {"wool": {"kind": "hair", "color": "wool"}}, "finish": {"wool": {"grain": .13, "streak": 1, "top": .06, "under": .22, "edge": .03}},
     "colors": {"coat": "#2c2523", "deep": "#b5a88e", "light": "#e4dbc6", "points": "#2f2826", "skin": "#211c1a", "inner": "#6a544b", "wool": "#cfc4ab", "hoof": "#1d1917", "shade": "#a5977d"},
     "paint": [{"color": "shade", "a": .6, "mats": ["wool"], "spots": {"kind": "cells", "scale": 1.5, "min": .52, "seed": 6}}, {"color": "light", "a": .5, "mats": ["wool"], "n": [0, 1, 0], "nmin": .5, "spots": {"kind": "cells", "scale": 1.5, "max": .4, "seed": 6}}],
     "coats": {"cream": {}, "grey": {"colors": {"wool": "#8f877b", "shade": "#6d665c", "light": "#ada597"}}, "black": {"colors": {"wool": "#3a3431", "shade": "#2a2523", "light": "#504844", "coat": "#262120"}}}, "drop_clips": ["trot"], "flex": 8, "bounds": True, "bound_h": 2.2,
-    "clips": {"lie": {"cycle_s": 4.0, "pose": {"body": [0, 0, 0, 0, -5.4, 0], "head": [6, 0, 0]}, "feet": {"fore_l": [.2, .7, 2.4, 80], "fore_r": [-.2, .7, 2.0, 80], "hind_l": [1.4, .6, 3.4, 20], "hind_r": [-1.4, .6, 3.4, 20]},
+    "clips": {"graze": ewe_grazes(), "lie": {"cycle_s": 4.0, "pose": {"body": [0, 0, 0, 0, -5.4, 0], "head": [6, 0, 0]}, "feet": {"fore_l": [.2, .7, 2.4, 80], "fore_r": [-.2, .7, 2.0, 80], "hind_l": [1.4, .6, 3.4, 20], "hind_r": [-1.4, .6, 3.4, 20]},
                       "osc": [{"bone": "chest", "ch": "rx", "amp": .7}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4}]}},
 })
 
