@@ -51,5 +51,5 @@ UI_STRINGS_TESTS: passed=168 failed=4 master_digest=85ab7479acf6f1212785f3074b60
 
 **Taken by GT8, 13:06 UTC: test_every_script_loads, test_item_loop, test_player_screens, test_trade_window, test_keys_after_the_pack, test_items_valley_live, test_ui_strings.** What is not named here is free.
 
-**All seven green on 70737cf8.**
+**Six of seven green on 70737cf8; test_ui_strings red (below).**
 
