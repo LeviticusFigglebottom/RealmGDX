@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-g_gt8 (FINAL, 14:56 UTC, by GT8)
+# Result 0101_135755_sk-after-g_gt8 (FINAL, 15:06 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -33,4 +33,6 @@ SUMMARY 12/12
 ```
 
 **Taken by GT8, 14:35 UTC: test_own_works, test_town_works, test_n_city_day, test_story_season, test_stories_journey.** What is not named here is free.
+
+**GT8's five on 070e4a28 are all green:** own_works, town_works, n_city_day, story_season, stories_journey.
 
