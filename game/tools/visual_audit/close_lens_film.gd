@@ -201,6 +201,10 @@ func _valley() -> void:
 	if not _args.has("delve") or not _args.has("alone"):
 		await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("stands"):
+		RoomLens.before = 64               # (the fault of before, to see that the row sees it)
+		await _stands(e)
+		_stood_before = _stood.duplicate(true)
+		RoomLens.before = 0
 		await _stands(e)
 	if _args.has("delve"):
 		_shot = 0
@@ -290,6 +294,7 @@ func _past_posts(e: Dictionary) -> void:
 ## Tight places of the Flagon where somebody stops (the hall's own metres, +z to its door): between the settle and the back window by the
 ## hearth, and behind the settle.
 const STANDS := {"between the settle and the window": Vector3(2.55, 0, -3.95), "behind the settle": Vector3(4.2, 0, -3.5)}
+var _stood_before := {}
 var _stood := {}                    # place -> [looks, of them without him, where]
 
 
@@ -322,7 +327,7 @@ func _stands(e: Dictionary) -> void:
 			row[0] += 1
 			row[1] += int(without > 0)
 			if without > 0:
-				row[2].append("yaw %.0f %d ticks %s arm %.2f of %.2f raise %.2f" % [rad_to_deg(_pc.cam_yaw - atan2(out.x, out.z)), without, "own eyes" if _pc.room_lens.out else "at his head", _pc.room_lens.arm, _pc.room_lens.room_m, _pc.room_lens._raise])
+				row[2].append("yaw %.0f %d ticks %s arm %.2f of %.2f raise %.2f stopped by %d, %s" % [rad_to_deg(_pc.cam_yaw - atan2(out.x, out.z)), without, "own eyes" if _pc.room_lens.out else "at his head", _pc.room_lens.arm, _pc.room_lens.room_m, _pc.room_lens._raise, _pc.room_lens.stopped_by, _pc.room_lens._stop])
 		row[2].append("he stood %.2f m from there, room %.1f" % [Vector2(_pc.actor.global_position.x - to.x, _pc.actor.global_position.z - to.z).length(), _room(_pc.actor.global_position)])
 		_stood[name] = row
 

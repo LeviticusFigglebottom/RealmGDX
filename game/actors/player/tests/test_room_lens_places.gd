@@ -54,5 +54,12 @@ func _run() -> void:
 		var row: Array = _stood.get(name, [0, 0, PackedStringArray()])
 		print("  [%s] RP8 :: the Flagon, %s: he is not to be seen on %d of %d looks: %s" % ["PASS" if row[0] > 0 and row[1] == 0 else "FAIL", name, row[1], row[0], " | ".join(row[2])])
 		bad += int(row[0] == 0 or row[1] > 0)
+	var was := 0
+	var told := PackedStringArray()
+	for name: String in _stood_before:
+		was += _stood_before[name][1]
+		told.append_array(_stood_before[name][2])
+	print("  [%s] RP9 :: with room it cannot come to counted as room he is lost there: %s" % ["PASS" if was > 0 else "FAIL", " | ".join(told)])
+	bad += int(was == 0)
 	print("ROOM LENS PLACES: %d failed" % bad)
 	quit(bad)

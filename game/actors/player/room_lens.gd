@@ -73,7 +73,7 @@ const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
-static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there, 16 a post met at its corner is a wall to his eyes' line, and no wall is heard coming there, 32 it goes higher over him only when it stands closer yet)
+static var before := 0            # (planted faults, added up: 1 it hears late what it may not pass, 2 room counts while he turns, 4 slow from shoulder to shoulder, 8 it changes the shoulder only when the wall is there, 16 a post met at its corner is a wall to his eyes' line, and no wall is heard coming there, 32 it goes higher over him only when it stands closer yet, 64 room that it cannot come to counts as room)
 static var turns := 0.0           # (rad, a planted fault: so far the picture is turned from where he looks)
 static var _cut_mats: Array = []
 static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
@@ -274,7 +274,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	if lid < INF:
 		from.y = _head.y + maxf(lid - 0.12, 0.0)
 	var level := up
-	var here := _free(space, from, _way(yaw, level, _want_side, slant), []) if _want_raise > 0.0 else 0.0
+	if snap or before & 64 or absf(angle_difference(yaw, _stop_yaw)) > 0.15 or feet.distance_to(_stop_feet) > 0.2:
+		_stop = [INF, INF, INF]
+		_stop_yaw = yaw
+		_stop_feet = feet
+	var here := minf(_free(space, from, _way(yaw, level, _want_side, slant), []), _stop[int(_want_side > 0.0)]) if _want_raise > 0.0 else 0.0
 	up = minf(level + _raise, maxf(UP_MOST, level))
 	slant /= (maxf(cos(_raise), 0.55) if before & 4 else lerpf(1.0, RAISED_OUT, minf(_raise, 1.0)))      # (seen from above he goes to the middle)
 	var past := []
@@ -282,6 +286,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	for look in LOOKS:
 		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
 		got = minf(got, a + absf(look) * TURN_ROOM)
+	got = minf(got, _stop[2 if _raise > 0.0 else int(side > 0.0)])
 	if into_walls:
 		got = maxf(got, NEAR_M)
 	var tight := got < LEAST_M
@@ -303,6 +308,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_beside = move_toward(_beside, 1.0 if beside else 0.0, 3.0 * dt) if not snap else float(beside)
 	# the other shoulder, when there is more room behind it
 	var there := _free(space, from, _way(yaw, level, -_want_side, slant), []) if (got < 0.95 or ends_soon or _want_raise > 0.0) and signf(side) == _want_side and absf(side) > 0.5 else 0.0
+	there = minf(there, _stop[int(_want_side < 0.0)])
 	var over_there := there > maxf(here, got) + 0.5 or there >= LEAST_M + 0.1 and (tight or _want_raise > 0.0) and here < LEAST_M
 	if ends_soon and not over_there and there >= LEAST_M + 0.1 and signf(side) == _want_side and absf(side) > 0.5:
 		over_there = _free(space, from, _way(yaw + soon, level, -_want_side, slant), []) >= LEAST_M + 0.3
@@ -376,12 +382,16 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	if not into_walls:                    # (it has gone on to the side since it was asked)
 		var on_way := []
 		_free(space, from, way, on_way)
+		var wished := arm
+		stopped_by = 0
 		arm = clampf(_to_wall(space, from, way, arm * size) / size, TOUCH_M, arm)
+		stopped_by = 1 if arm < wished - 0.01 else 0
 		for d: Vector2 in on_way:         # not in a post either: before it, or on its way out past it
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				var past_it := d.x + d.y + 0.07
 				var goes := got * size > past_it + 0.03 and got > arm and _to_wall(space, from, way, past_it) >= past_it      # (the edge of a leaf or a partition is a wall to who stands so)
 				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
+				stopped_by = stopped_by if goes else 2
 		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
 		var goes_on := (head - _head_was).limit_length(0.12) if not snap else Vector3.ZERO      # (nor where it will be when this is drawn)
 		for i in 4:
@@ -391,7 +401,13 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			var to := from + (way if i < 3 else _way(yaw + _turning * EYE_AHEAD_S, up, side, slant)) * arm * size - eye
 			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
+				stopped_by = 3
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M if i < 3 else minf(arm, arm_was - IN_STEP_M))      # (one step in a tick, whoever asks for it)
+		# a third of a second in one place short of the room it was promised
+		_stop_t = _stop_t + dt if stopped_by > 0 and arm < LEAST_M and got > arm + 0.15 and absf(_turning) < 0.2 and absf(side - to_side) < 0.05 and absf(_raise - _want_raise) < 0.02 else 0.0
+		if _stop_t > 0.3:
+			_stop[2 if _raise > 0.0 else int(side > 0.0)] = arm
+			_stop_t = 0.0
 	_head_was = head
 	lens = from + way * arm * size
 	begins = from
@@ -486,6 +502,13 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+## What looks free and is not: a thing thin enough to pass, whose other side has no place for the lens. Where it was stopped so, over each
+## shoulder and raised, is all the room there is, until he turns or goes on.
+var _stop := [INF, INF, INF]
+var _stop_t := 0.0
+var _stop_yaw := 0.0
+var _stop_feet := Vector3.ZERO
+var stopped_by := 0                # (1 a wall on its line, 2 a thin thing it does not get past, 3 a wall before his eyes)
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
 var _turning := 0.0                # rad a second
