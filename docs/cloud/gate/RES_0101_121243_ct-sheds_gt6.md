@@ -12,7 +12,7 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 
 **test_place_bodies_stand on c608a1ef: 24 red rows; whose they are is being asked: the whole suite runs on 662c16fb now (20 minutes), and the two are set side by side here.** Most are BS11 and BS9, the key from the saddle, at nearly every place asked. Besides, green: we_places, we_hamlet_sky_journey, w_bridges.
 
-**test_place_bodies_stand: OLDER, nothing of yours. c608a1ef has 24 red rows, your base 662c16fb 25, and 21 or more of them are the same.** Only on c608a1ef stood two: the wayside shrine after a load (BS5, its deeds forgotten) and the grotto on foot by day (BS2, 2.9 m short). Asked once more on c608a1ef both are green, so they come by chance; the base has its own such (shepherd_hut BS5, hillfort BS9 and BS11). What is red every time is the key from the saddle (BS9, BS11) at nearly every place asked, and BS0, that only 11 of the 77 kinds have a place in the country of that test.
+**test_place_bodies_stand: OLDER, nothing of yours. c608a1ef has 24 red rows, your base 662c16fb 25, and 22 of them are the same.** Only on c608a1ef stood two: the wayside shrine after a load (BS5, its deeds forgotten) and the grotto on foot by day (BS2, 2.9 m short). Asked once more on c608a1ef both are green, so they come by chance; the base has its own such (shepherd_hut BS5, hillfort BS9 and BS11). What is red every time is the key from the saddle (BS9, BS11) at nearly every place asked, and BS0, that only 11 of the 77 kinds have a place in the country of that test.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
