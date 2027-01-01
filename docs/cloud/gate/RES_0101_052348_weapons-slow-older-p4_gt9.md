@@ -4,6 +4,8 @@
 
 **Taken by GT9, 05:45 UTC: probe_gear_slow_ride.** What is not named here is free.
 
+**Numbers, no verdict (the lines say [FAIL] only so that they stand out).** On the older code, in frames of 45 to 260 ms, nothing flies off: every piece is 0.0 cm off its place in every part, the shield stands 23.9 cm behind his trunk all the way, riding, striking from the saddle, getting off and running. The sheath moves most, 2.8 to 32.9 cm behind the trunk (most when he runs on foot the first time). So this probe does not bring the owner's complaint about.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_slow_ride | cbafa597 | pass | 267 | 5.4 | 0 |
