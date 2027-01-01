@@ -62,7 +62,7 @@ func offer(give: Array[int], take: Array[ItemModel], sell := {}, buy := {}) -> D
 	return {"ok": no == "" and bool(t["ok"]) and not (bare and (g["rows"] as Array).is_empty()), "error": no,
 		"get_cp": int(t.get("get_cp", 0)) + int(g["get_cp"]), "cost_cp": int(t.get("cost_cp", 0)) + int(g["cost_cp"]),
 		"net_cp": int(t.get("net_cp", 0)) + int(g["net_cp"]), "things_cp": int(t.get("net_cp", 0)), "goods_cp": int(g["net_cp"]),
-		"out_cp": int(t.get("out_cp", 0)), "rows": g["rows"]}
+		"out_cp": int(t.get("out_cp", 0)), "rows": g["rows"], "short": String((g if String(g["error"]) != "" else t).get("short", ""))}
 
 
 func strike(give: Array[int], take: Array[ItemModel], sell := {}, buy := {}) -> Dictionary:
@@ -165,5 +165,6 @@ func _goods(sell: Dictionary, buy: Dictionary) -> Dictionary:
 			no = ThemeSitesLedger.word("stall_cannot_pay", ScreenWords.w("valley.deeds_presenter.you_carry_nothing_the_stall"))
 	elif no == "" and int(mk.merchant_coin) + int(out["cost_cp"]) < int(out["get_cp"]):
 		no = ScreenWords.w("items.counter.market_purse", {"money": VoiceWords.money(int(mk.merchant_coin) + int(out["cost_cp"]))})
+		out["short"] = "goods"            # which purse does not reach: a window says it in its own words
 	out["error"] = no
 	return out

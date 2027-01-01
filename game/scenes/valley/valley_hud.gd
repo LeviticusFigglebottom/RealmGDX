@@ -299,6 +299,21 @@ func set_suppressed(on: bool) -> void:
 	_sync_ambient_visibility()
 
 
+## A window stands over the picture (a trade, a chest): what is said meanwhile waits until it is shut, and what stood there half read has the
+## rest of its time then. (Its clock ran on behind the window: the line was gone when he came back.)
+var _behind_window := false
+static var planted_lost_behind := false    # tests only: as it was
+
+
+func set_behind_window(on: bool) -> void:
+	if _behind_window == on:
+		return
+	_behind_window = on
+	if not on and _status_toast_panel != null and _status_toast_timer <= 0.0:
+		_tell_next()
+	_sync_ambient_visibility()
+
+
 func is_ambient_suppressed() -> bool:
 	return _external_suppressed or is_any_overlay_open()
 
@@ -1469,7 +1484,7 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	if text == String(_sign_told[0]) and _waits_t - float(_sign_told[1]) < SIGN_ECHO_S:
 		return                                   # the sign's own line, by the common way
-	if _alone_s > 0.0 or _sign != "":
+	if _alone_s > 0.0 or _sign != "" or _behind_window and not planted_lost_behind:
 		_toast_waits(text)
 		return
 	toasts_shown += 1
@@ -1857,7 +1872,7 @@ func tick_hud_effects(dt: float) -> void:
 		_alone_s = maxf(0.0, _alone_s - step)
 		if _alone_s <= 0.0:
 			_sync_ambient_visibility()
-	if _status_toast_timer > 0.0 and not waits:
+	if _status_toast_timer > 0.0 and not waits and (not _behind_window or planted_lost_behind):
 		for line: String in _status_toast_lbl.text.split("\n"):
 			_stood[line] = float(_stood.get(line, 0.0)) + step
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
@@ -1932,8 +1947,8 @@ func _eye_over_feedback() -> void:
 		return
 	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
 		- (awareness_eye.get_parent() as Control).size.y * 0.5
-	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y if _status_toast_panel.visible else 0.0
-	var up := -maxf(0.0, over - free)
+	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y
+	var up := -maxf(0.0, over - free) if _status_toast_panel.visible else 0.0      # no line there: its own place
 	awareness_eye.offset_top += up - _eye_up
 	awareness_eye.offset_bottom += up - _eye_up
 	_eye_up = up

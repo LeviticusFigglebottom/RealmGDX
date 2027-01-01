@@ -18,6 +18,9 @@ const KINDS := {
 const SORTS: Array[String] = ["kind", "name", "price", "weight"]
 const LOW := 640.0                    # a canvas lower or narrower than this (at the letters' size) shows one list at a time
 const NARROW := 1000.0
+const STALL_H := 704.0                # a stall's window, the same height for the whole visit: the button he is about to press stays where it is
+const STALL_LEAVES_H := 58.0          # and the second row over it, where there are leaves to turn
+const STALL_CARD_H := 236.0           # the card takes this much whatever it has to say; what is longer is turned in it
 
 var tab := "all"
 var sort := "kind"
@@ -38,6 +41,8 @@ var _balance: Label
 var _purse_hdr: Label
 var _pack_hdr: Label
 var _leaf: PanelContainer
+var _card_turn: ScrollContainer       # at a stall
+var _tall := 0.0                      # the height of this visit
 var _lines := 0                        # how many lines there are to look through, before any search
 var _kind_btn: Button                 # small screens: the kinds on one button, and the two lists behind another
 var _side_btn: Button
@@ -190,7 +195,17 @@ func _middle() -> Control:
 	v.add_child(leaf)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override(&"separation", 4)
-	leaf.add_child(inner)
+	if shop.one_at_a_time():              # the whole card turns as one, and never pushes what stands under it
+		var turn := ScrollContainer.new()
+		turn.name = "CardTurn"
+		turn.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		turn.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		leaf.add_child(turn)
+		turn.add_child(inner)
+		inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_card_turn = turn
+	else:
+		leaf.add_child(inner)
 	var top := HBoxContainer.new()
 	top.name = "Head"
 	top.add_theme_constant_override(&"separation", 12)
@@ -218,6 +233,8 @@ func _middle() -> Control:
 	sc.name = "TagScroll"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if shop.one_at_a_time():
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	inner.add_child(sc)
 	_card = VBoxContainer.new()
 	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -329,13 +346,14 @@ func _fit_cols() -> void:
 		_acts.reparent(home, false)
 		_tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_acts.size_flags_horizontal = Control.SIZE_FILL
+		_acts.size_flags_vertical = Control.SIZE_SHRINK_END if small else Control.SIZE_FILL      # the foot grows upwards, away from the button
 	_foot.visible = small
 	_acts.visible = not small or not _ask.visible
 	_acts_wide()
 	for c: Control in [_purse_hdr, _pack_hdr]:
 		c.visible = not tight
 	_leaf.size_flags_vertical = Control.SIZE_EXPAND_FILL if small or not shop.one_at_a_time() else Control.SIZE_FILL      # a good has little to say: the counter takes the room
-	_leaf.custom_minimum_size.y = 0.0 if small or not shop.one_at_a_time() else 168.0
+	_leaf.custom_minimum_size.y = 0.0 if small or not shop.one_at_a_time() else STALL_CARD_H * maxf(1.0, Metrics.text_scale(text_scale))
 	_tray.size_flags_vertical = Control.SIZE_FILL if small or not shop.one_at_a_time() else Control.SIZE_EXPAND_FILL
 	win.title_label.visible = not tight
 	if tight != _tools_up:                # the tools stand in the title's place
@@ -344,6 +362,10 @@ func _fit_cols() -> void:
 		win.title_label.get_parent().visible = not tight
 		win.header_extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tight else Control.SIZE_FILL
 	_bar.visible = not tight
+	if shop.one_at_a_time() and _tall <= 0.0 and _lines > 0:      # (read once, when he comes to the stall)
+		_tall = (STALL_H + (STALL_LEAVES_H if (_tabs.get_meta(&"here", ["all"]) as Array).size() > 1 else 0.0)) * maxf(1.0, Metrics.text_scale(text_scale))
+		win.max_size.y = _tall
+		win._queue_layout()
 	_furnish()
 	for c: Control in [_tabs, _stage_box, _piles, _their_hdr, _mine.get_meta(&"hdr")]:
 		c.visible = not small
@@ -978,6 +1000,8 @@ func _say(line: String) -> void:
 
 
 func _draw_card() -> void:
+	if _card_turn != null:
+		_card_turn.scroll_vertical = 0
 	for box: Control in [_card, _head]:
 		for c in box.get_children():
 			box.remove_child(c)
@@ -996,7 +1020,7 @@ func _draw_card() -> void:
 		var no := shop.refuses(_pick, true)
 		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
 		note = no if no != "" else shop.why(_pick, true)
-		if no == "" and shop.past_purse(_pick):
+		if no == "" and shop.past_purse(_pick) and not shop.one_at_a_time():      # (at a stall it stands by the button)
 			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_for(_pick))})
 	else:
 		var laid := take.filter(func(i: ItemModel) -> bool: return shop.pile_key(i) != "" and shop.pile_key(i) == shop.pile_key(_pick)).size() if shop.one_at_a_time() else 0

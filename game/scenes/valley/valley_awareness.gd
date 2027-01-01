@@ -48,6 +48,8 @@ func read() -> Dictionary:
 	var a := host.player_actor
 	if a == null or not is_instance_valid(a) or a.is_down() or host.on_the_road:
 		return {}
+	if _told_by_the_card():
+		return {}
 	var dp := host.deeds_presenter
 	var card := dp.wrong_card() if dp != null and is_instance_valid(dp) and not host._in_dungeon else {}
 	if card.is_empty() and not host._in_dungeon:
@@ -67,6 +69,12 @@ func read() -> Dictionary:
 		out = {"level": 0, "pm": 0, "line": Awareness.Words.w("hud.aware.none")}
 	out["over_card"] = not card.is_empty()
 	return out
+
+
+## The open card says itself who sees him (ValleyDeedsPresenter.steal_question): the eye under it does not say it again.
+func _told_by_the_card() -> bool:
+	var c: Variant = host.hud_orchestrator.interaction_card if host.hud_orchestrator != null else null
+	return c is Object and is_instance_valid(c) and bool((c as Object).call(&"is_open")) and ((c as Object).get(&"_spec") as Dictionary).get("tells_who_sees", false)
 
 
 func _people(a: RigActor, dp: ValleyDeedsPresenter, victim: int) -> Dictionary:

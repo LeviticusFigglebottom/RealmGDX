@@ -222,13 +222,38 @@ func refuses(it: ItemModel, barter := false) -> String:
 			return "I have paid out all I can for your work today. Bring it another morning."
 	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
-	if not barter and st == "" and k != &"curio" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
+	if not barter and st == "" and k != &"curio" and _had_today() and paid_today() + pays(it) > day_purse():
 		return "I have laid out all I can today. Bring it another morning."
 	return ""
 
 
+## Cloud W: of several stalls each has a third of it, and together they lay out no more than the one shop did. Else the day's purse of a
+## town would have grown with its stalls, and what the dead had carried would sell without end again (COIN_FINDINGS 3).
+const STALL_SHARE := 3
+static var planted_full_purse := false      # tests: every stall with the whole market's purse
+
+
 func day_purse() -> int:
-	return int(DAY_PURSE[ItemSources.size_of(population())])
+	var whole := int(DAY_PURSE[ItemSources.size_of(population())])
+	if who == "" or planted_full_purse:
+		return whole
+	return mini(ceili(float(whole) / STALL_SHARE), maxi(0, whole - _paid_by_others()))
+
+
+## What the other stalls of this market have paid the player for finds today.
+func _paid_by_others() -> int:
+	var sum := 0
+	var stalls: Dictionary = _record().get("stalls", {})
+	for w: String in stalls:
+		var p: Array = (stalls[w] as Dictionary).get("paid", [])
+		if w != who and p.size() == 2 and int(p[0]) == _day():
+			sum += int(p[1])
+	return sum
+
+
+## The first thing of a day sells whatever it costs (DAY_PURSE), once for the whole market and not at each of its stalls.
+func _had_today() -> bool:
+	return paid_today() > 0 or (who != "" and not planted_full_purse and _paid_by_others() > 0)
 
 
 ## What this keeper has paid the player for finds today.
@@ -245,7 +270,7 @@ func left_today() -> int:
 ## He would take `it`, but what he has left today does not reach for it: only against wares of his. (The first thing of a day he takes
 ## whatever it costs; work of his own hand and curios are paid out of another purse.)
 func past_purse(it: ItemModel) -> bool:
-	return paid_today() > 0 and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
+	return _had_today() and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
 
 
 # what a window needs to know of a counter, so that a stall with raw goods can answer for itself (StallTrade)
@@ -405,12 +430,14 @@ func offer(give: Array[int], take: Array[ItemModel], beside := 0) -> Dictionary:
 	var net := got - cost
 	var out := maxi(0, net - own - curio)
 	var purse := session.purse.reconcile(slot)
+	var short := ""
 	if no == "" and purse + net + beside < 0:
 		no = "You are %s short." % VoiceWords.money(-(purse + net + beside))
 	# (as over the counter one by one: the first thing of a day he takes whatever it costs)
-	if no == "" and out > 0 and paid_today() + out > day_purse() and (paid_today() > 0 or loose > 1):
+	if no == "" and out > 0 and paid_today() + out > day_purse() and (_had_today() or loose > 1):
 		no = "I can lay out %s more today. Take something of mine for the rest." % VoiceWords.money(left_today()) if left_today() > 0 else "I have laid out all I can today. Take something of mine for it."
-	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": net, "out_cp": out, "error": no}
+		short = "things"
+	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": net, "out_cp": out, "error": no, "short": short}
 
 
 ## Hands over both piles and what coin is left between them, all of it or nothing.

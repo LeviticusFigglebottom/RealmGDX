@@ -163,7 +163,7 @@ func _run() -> void:
 		var r := _eye().get_global_rect()
 		var reg := Layout.region(Layout.AWARENESS, Metrics.canvas_size(root))
 		if not reg.grow(1.5).encloses(r):
-			bad.append("%.2f: %s in %s" % [ts, str(r), str(reg)])
+			bad.append("%.2f: %s in %s, a notice stands: %s '%s'" % [ts, str(r), str(reg), v.hud._status_toast_panel.visible, v.hud._status_toast_lbl.text])
 		for s: String in Layout.audit_canvas(v.hud).pairs:
 			if s.contains("awareness"):
 				bad.append(s)
@@ -212,14 +212,21 @@ func _theft() -> void:
 					q.look_at(o.pos)
 			await q.frames(20)
 			await q.key("E")
+			var w: Variant = v.valley_gear._exchange          # the stall opens its window (1 January); Steal stands in it and asks first
+			if v.valley_gear.is_exchange_open() and is_instance_valid(w):
+				((w as Node).find_child("Also_steal", true, false) as Button).pressed.emit()
+				await q.frames(6)
 			if "steal" in q.card_ids():
 				break
 			await q.close_all()
 		await q.frames(30)
 	var open: bool = "steal" in q.card_ids()
-	var up := open and await _until(func() -> bool: return _eye().visible and _eye().over_card)
 	var kn := String(st.call(&"first_name", int(dp.wrong_card().get("victim", 0)))) if open else "?"
-	_ok("AE6", up and not _eye().words().contains(kn), "at a kept stall's card it stands, the keeper left out", "'%s' at %s's" % [_eye().words(), kn])
+	# One telling (1 January): the card says who sees him, in the eye's own words, and the eye is silent while it stands.
+	var asks := String((v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("body", "")).get_slice("\n", 0) if open else ""
+	await q.frames(10)
+	_ok("AE6", open and asks.contains("see") and asks.contains("you") and not asks.contains(kn) and not _eye().visible, "at a kept stall the card says who sees him, the keeper left out, and the eye is silent",
+		"'%s' at %s's, eye '%s'" % [asks, kn, _eye().words()])
 	if not open:
 		return
 	await q.press_card("steal")

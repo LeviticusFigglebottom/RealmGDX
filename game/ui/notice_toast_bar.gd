@@ -36,6 +36,9 @@ var suppressed: bool = false
 ## P3 combat-feel: the host holds notices while this player is fighting. Only what he must know at once still shows
 ## (URGENT_IN_FIGHT, or importance at or above URGENT_IMPORTANCE); the rest wait and come one at a time afterwards.
 var held: bool = false
+## A window stands over the picture (a trade, a chest): nothing is shown half behind it. What comes meanwhile waits, all of it, and what
+## stood there has its time when the window is shut.
+var behind_window := false
 const URGENT_IN_FIGHT: Array[String] = ["event.FireStarted", "event.Sacked", "event.PlayerJoined", "event.PlayerLeft"]
 const URGENT_IMPORTANCE := 0.95
 const AFTER_HOLD_GAP_S := 2.4
@@ -420,7 +423,7 @@ func poll(now_ms: int = -1) -> int:
 			if not _update_active_toast(seq, cnt, String(item.get("text", ""))):
 				_push_toast_card(item)
 			touched += 1
-	if not held and _backlog and _backlog_gap <= 0.0:
+	if not held and not behind_window and _backlog and _backlog_gap <= 0.0:
 		_backlog = false                  # nothing left waiting
 	_sync_visibility()
 	return touched
@@ -444,6 +447,9 @@ func _told_by_card(item: Dictionary) -> bool:
 
 ## True while `item` has to wait: a fight is on, or others held by it are still being shown one by one.
 func _must_wait(item: Dictionary) -> bool:
+	if behind_window:
+		_backlog = true
+		return true
 	if held:
 		if String(item.get("entry_key", "")) in URGENT_IN_FIGHT or float(item.get("importance", 0.0)) >= URGENT_IMPORTANCE:
 			return false
@@ -455,6 +461,12 @@ func _must_wait(item: Dictionary) -> bool:
 		return true
 	_backlog_gap = AFTER_HOLD_GAP_S
 	return false
+
+
+func set_behind_window(on: bool) -> void:
+	if behind_window and not on:
+		_backlog_gap = 1.0                # a breath after the page is gone
+	behind_window = on
 
 
 func set_held(on: bool) -> void:
@@ -730,7 +742,7 @@ func step(delta: float, now_ms: int = -1) -> void:
 	if auto_poll and feed != null:
 		poll(now_ms if now_ms >= 0 else _elapsed_ms)
 
-	if delta <= 0.0:
+	if delta <= 0.0 or behind_window:
 		return
 
 	var total_toast_life: float = maxf(0.1, toast_duration_s)

@@ -976,7 +976,7 @@ static func steal_question(valley: LivingValley, eyes: ValleyDeedsPresenter, nam
 	var least := book.fine(String(&"Theft"), ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
 	return {"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
 		"body": "%s.\n%s %s" % [seen, ScreenWords.w("items.stall.steal_costs", {"money": VoiceWords.money(least)}), WeWeatherLife.cover_hint(valley).strip_edges()],
-		"choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},
+		"tells_who_sees": true, "choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},
 			{"id": "steal", "text": says if says != "" else ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": name}), "enabled": true, "harm": true}], "realm_material": "forge_iron"}
 
 

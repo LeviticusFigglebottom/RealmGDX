@@ -1718,6 +1718,21 @@ func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragr
 		n["paragraph"] = paragraph
 
 
+static var planted_said_again := false        # tests only: the card repeats what the talk on the page has just said
+
+
+## Whether these very words stand in the talk that is open: whoever gave the task has said them to his face, and the card then only says
+## that it is done (the journal keeps them).
+func _was_just_said(paragraph: String) -> bool:
+	if planted_said_again or paragraph.strip_edges() == "":
+		return false
+	var bare := func(t: String) -> String: return t.strip_edges().trim_prefix("\"").trim_suffix("\"")
+	for t: ResidentTalk in [ValleyTalk.of(self), SettlementTalk.of(self)]:
+		if t != null and t.is_open() and (t.last_response.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return bare.call(String(l.get("text", ""))) == bare.call(paragraph)):
+			return true
+	return false
+
+
 ## What a talk or a page has just said to him is not said again: then only the aim at the left changes. A task that has grown always
 ## says so, and so does one that is over.
 func _tell_task_news() -> void:
@@ -1735,7 +1750,7 @@ func _tell_task_news() -> void:
 		if told_him and kind in [&"begun", &"moved"]:
 			continue
 		var aim := String(task.get("aim", ""))
-		hud_orchestrator.tell_task(String(entry.get("title", "")), String(n["paragraph"]), (aim if aim != "" else String(entry.get("objective", ""))) if open else "", kind,
+		hud_orchestrator.tell_task(String(entry.get("title", "")), "" if _was_just_said(String(n["paragraph"])) else String(n["paragraph"]), (aim if aim != "" else String(entry.get("objective", ""))) if open else "", kind,
 			{"scale": int(task.get("scale", 0)), "due": TaskWords.due_line(task, today)} if open else {})
 
 
@@ -2652,13 +2667,15 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if hud != null:
 		hud.set_suppressed(anvil_on or exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
+		hud.set_behind_window(exchange_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
 			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open or encounter_open or wild_open or choice_open)
 		if hud_orchestrator.notice_toast_bar != null:
-			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
+			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or exchange_open or hud_orchestrator.is_hud_suppressed())
+			hud_orchestrator.notice_toast_bar.set_behind_window(exchange_open)
 		if hud_orchestrator.screens_host != null:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not anvil_on) and (not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)

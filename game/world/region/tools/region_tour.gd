@@ -4,7 +4,7 @@ extends "res://tools/region/region_ride.gd"
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_tour.gd -- out=<dir> --saves-root=<dir>
 ##     --prefs-dir=<dir> [seed=1] [set=<knob>=<json>]... [biomes=1] [pois=1] [borders=<n>] [shots=<json file>]
 ##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1] [water=<n>] [preset=High]
-##     [live=<dir>] [live_s=230]
+##     [live=<dir>] [live_s=230] [world=<preset id of New Journey>]
 ## biomes=1: per biome of the plan, the place where it is purest: <biome>_eye (2.2 m up, down the most open view) and
 ##   <biome>_high (26 m up). pois=1: per point of interest, from out along its way in, 2.4 m up. borders=n: n places
 ##   where two looked biomes meet; water=n: n places along the country's river, its falls, its lakes and pools a biome, from 14 m up along the border. shots: [{name, at: [x, z], look: [x, z], h, hour,
@@ -16,6 +16,7 @@ extends "res://tools/region/region_ride.gd"
 
 var _seed := 0
 var _preset := "High"                 # preset=Low|Medium|High|Ultra
+var _world := ""                      # world=old_empire ...: the card of New Journey that is chosen
 var _sets: Array = []
 var _want := {}
 var _only: PackedStringArray = []
@@ -38,6 +39,7 @@ func _run() -> void:
 		match k:
 			"seed": _seed = int(v)
 			"preset": _preset = v
+			"world": _world = v
 			"set": _sets.append([v.get_slice("=", 0), JSON.parse_string(v.substr(v.get_slice("=", 0).length() + 1))])
 			"biomes", "pois", "borders", "helm", "water": _want[k] = int(v)
 			"only": _only = v.split(",", false)
@@ -62,6 +64,8 @@ func _run() -> void:
 	var menu := _menu()
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
+	if _world != "":
+		print("region_tour: world %s %s" % [_world, str(menu.call("select_preset", _world)).left(160)])
 	if _seed > 0:
 		menu.call("set_world_seed", _seed)
 	for kv: Array in _sets:

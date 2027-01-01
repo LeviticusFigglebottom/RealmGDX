@@ -14,6 +14,10 @@ extends SceneTree
 ##   SW13 what is sold out keeps its line and says so; it cannot be laid on the counter
 ##   SW15 his other wares lie on the same counter; a thing of his pays for grain in one deal, each out of its own purse; refused, nothing has moved
 ##   SW16 a struck price and a wanted man's hold in the window, also when it opens over itself, and end with it
+##   SW17 one height for the whole visit: the deal's button stands in one place for every ware in both lists, and with things on the counter
+##   SW18 of his coin the keeper speaks only when it does not reach for what lies there, in one sentence; over the list nothing
+##   SW19 the steal card says who sees him, and the eye is silent while it stands
+##   SW20 what is said while the window stands waits for its end, in both places where notices stand; planted: it is lost behind it
 ##   SW14 three stalls, three counters: every ware of the market at exactly one of them, each with its own memory and purse; an old journey's things are not lost
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
@@ -212,7 +216,9 @@ func _go() -> void:
 		await h.settle(3)
 	dp.close_card()
 	var keeper := int(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	await _stands_still(dp, keeper)
 	await _holds_in_the_window(dp, keeper)
+	await _waits_behind(dp, keeper)
 	await _goods_for_things(dp, keeper)
 	var deeds0: int = v.session.deeds.log.size()
 	var grain0 := int(_sf().market.stock[&"grain"])
@@ -235,6 +241,13 @@ func _go() -> void:
 	h.ok(why2 == "" and bool(asks.call(&"is_open")) and v.session.deeds.log.size() == deeds0, "SW12 one press on Steal takes nothing: \"%s\"" % said.replace("\n", " "))
 	h.ok(not said.begins_with(".") and said.contains(VoiceWords.money(ValleyLaw.FINE_MIN_CP)), "SW12 who sees him, and what the law asks")
 	h.ok(h.vp.gui_get_focus_owner() != asks.call(&"choice_button", "steal"), "SW12 the key does not stand on the theft")
+	var eye := ValleyAwareness.of(v)
+	var silent := eye.read().is_empty()
+	(asks.get(&"_spec") as Dictionary).erase("tells_who_sees")
+	h.ok(silent and not eye.read().is_empty(), "SW19 the eye leaves it to the card (planted: a card that does not say so, and the eye says it again)")
+	var crowd := v.deeds_presenter.observers().map(func(o: Dictionary) -> int: return int(o["id"])).filter(func(i: int) -> bool: return i > 0)
+	h.ok(crowd.size() >= 3 and Awareness.names(v.session.deeds.store, crowd.slice(0, 2)).ends_with(" and one other") and Awareness.names(v.session.deeds.store, crowd.slice(0, 3)).ends_with(" and two others"),
+		"SW19 others are counted in words: \"%s\"" % (Awareness.names(v.session.deeds.store, crowd.slice(0, 2)) if crowd.size() >= 2 else "too few stand there"))
 	(asks.call(&"choice_button", "let_be") as Button).pressed.emit()
 	await h.settle(5)
 	n = v.valley_gear._exchange
@@ -247,6 +260,74 @@ func _go() -> void:
 	dp.close_card()
 	_three_stalls()
 	quit(await h.finish("test_stall_window"))
+
+
+func _stands_still(dp: ValleyDeedsPresenter, keeper: int) -> void:
+	var little := Vector2i(AccessibilityLive.smallest_canvas(1.75))
+	for row: Array in [[1.0, Vector2i(1600, 900)], [1.0, Vector2i(1280, 720)], [1.0, little], [1.75, little]]:
+		await h.set_row(row[0], row[1])
+		dp.open_stall(keeper)
+		await h.settle(8)
+		var n: ExchangeWindow = v.valley_gear._exchange
+		var at := _act(n).get_global_rect()
+		var tall := n.win.get_global_rect()
+		var moved: Array = []
+		var look := func(what: String) -> void:
+			var now := _act(n).get_global_rect()
+			if absf(now.position.y - at.position.y) > 0.6 or not now.has_point(at.get_center()) or not n.win.get_global_rect().is_equal_approx(tall):
+				moved.append([what, now, n.win.get_global_rect()])
+		for mine: bool in [false, true]:
+			for p: Dictionary in n._my_rows if mine else n._their_rows:
+				n.call(&"_choose", p["items"][0], mine)
+				await h.settle(3)
+				look.call(String(p["key"]))
+		n.lay(String(n._their_rows[0]["key"]), 1)
+		n.lay(String(n._my_rows[0]["key"]), 1)
+		await h.settle(4)
+		look.call("with both on the counter")
+		h.ok(moved.is_empty(), "SW17 at %s, letters %.2f, %d wares: the button stays at %s in %s %s" % [row[1], row[0], n._their_rows.size() + n._my_rows.size(), at, tall, moved.slice(0, 4)])
+		n.close()
+		await h.settle(3)
+	# SW18
+	await h.set_row(1.0, Vector2i(1600, 900))
+	var coin := int(_sf().market.merchant_coin)
+	_sf().credit_goods(v.local_slot, &"grain", 6)
+	dp.open_stall(keeper)
+	await h.settle(6)
+	var w: ExchangeWindow = v.valley_gear._exchange
+	h.ok(w._purse_hdr.text == "" and not w._balance.text.contains("left for your"), "SW18 with enough in his purse he says nothing of it: '%s' '%s'" % [w._purse_hdr.text, w._balance.text])
+	var grain: Array = w._my_rows.filter(func(p: Dictionary) -> bool: return String((p["items"][0] as ItemModel).base_id) == "good.grain")
+	for left: int in [1, 0]:
+		_sf().market["merchant_coin"] = left
+		w.call(&"clear_counter")
+		w.lay(String(grain[0]["key"]), 4)
+		await h.settle(3)
+		var want := "has only %s left for your goods." % VoiceWords.money(1) if left == 1 else "has no coin left for your goods today."
+		h.ok(w._line.text.ends_with(want) and _act(w).disabled, "SW18 short, he says so in one sentence: '%s'" % w._line.text)
+	_sf().market["merchant_coin"] = coin
+	w.close()
+	_sf().credit_goods(v.local_slot, &"grain", -6)
+	await h.settle(3)
+
+
+func _waits_behind(dp: ValleyDeedsPresenter, keeper: int) -> void:
+	var bar: NoticeToastBar = v.hud_orchestrator.notice_toast_bar
+	for planted: bool in [false, true]:
+		ValleyHUD.planted_lost_behind = planted
+		v.hud.toasts_anew()
+		v.hud.set("_status_toast_timer", 0.0)
+		dp.open_stall(keeper)
+		await h.settle(4)
+		v.hud.show_toast("A cart has come in from the hills.")
+		for _i in 300:
+			v.hud.tick_hud_effects(0.05)
+		var hid := not (v.hud.get("_status_toast_panel") as Control).is_visible_in_tree() and bar.behind_window and not bar.visible
+		v.valley_gear._exchange.close()
+		await h.settle(4)
+		v.hud.tick_hud_effects(0.05)
+		var said: bool = float(v.hud.get("_status_toast_timer")) > 0.0 and (v.hud.get("_status_toast_lbl") as Label).text.contains("A cart has come in")
+		h.ok(hid and said != planted and not bar.behind_window, "SW20 %s" % ("planted: its time runs out behind the window" if planted else "said while the window stood, it is read after it"))
+	ValleyHUD.planted_lost_behind = false
 
 
 ## What stands at the counter when its window opens: what they struck, and what a wanted man pays more. Opened a second time over itself too.

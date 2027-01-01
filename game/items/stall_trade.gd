@@ -198,8 +198,15 @@ func left_for(it: ItemModel) -> int:
 	return boards.left_today() if _is_thing(it) else left_today()
 
 
+## Nothing over the list: he speaks of his coin only when it does not reach for what lies on the counter (_says_short).
 func purses() -> String:
-	return ScreenWords.w("items.stall.purses", {"goods": VoiceWords.money(left_today()), "things": VoiceWords.money(boards.left_today())}) if boards != null else super()
+	return ""
+
+
+func _says_short(r: Dictionary) -> String:
+	var of := String(r.get("short", ""))
+	var has: int = boards.left_today() if of == "things" else left_today() + (r["rows"] as Array).reduce(func(n: int, row: Dictionary) -> int: return n + (int(row["cp"]) if bool(row["buying"]) else 0), 0)
+	return ScreenWords.w("items.stall.short_%s%s" % [of, "" if has > 0 else "_none"], {"name": seller if seller != "" else ScreenWords.w("items.stall.keeper"), "money": VoiceWords.money(has)})
 
 
 func left_today() -> int:
@@ -257,6 +264,8 @@ func offer(give: Array[int], take: Array[ItemModel], _beside := 0) -> Dictionary
 			return {"ok": false, "error": ScreenWords.w("items.stall.gone")}
 	var on := _sorted(give, take)
 	var r := CounterDeal.at(session, slot, boards, market_id).offer(on["give"], on["take"], on["sell"], on["buy"])
+	if String(r.get("short", "")) != "":
+		r["error"] = _says_short(r)
 	var papers_cp := int(on["papers_cp"])
 	if papers_cp > 0:
 		var only: bool = (on["papers"] as Array).size() == give.size() + take.size()
