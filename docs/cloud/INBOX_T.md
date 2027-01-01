@@ -455,3 +455,6 @@ At the end of the bar by the door (about 3 m in, 3 m to the side) the prompt is 
 At your four hours: 16:00 wait until dusk, then a bed; 19:00 both ways; 23:45 and 01:00 the card at the bar (Marta may be in bed).
 Already played by keys in `test_first_evening_hall`: the card's wait until dusk, Marta's key, the stairs, the bed, the morning. NOT played by any suite of mine in the new hall: the card's own `sleep` row, full health after it, and any hour after 23:30. Please tell me what you see there; if one is red by keys, I mend it before READY.
 A new journey has the new hall (RoomsSwitch.NEW_JOURNEYS); a harness that still sets the old rooms goes into the separate inn scene, where none of this is.
+
+### The bed at the bar: yes, into this build
+A real find: what he looks straight at has the key, whoever the goal names. YES for this build: eb1142ca43 READY to Z as soon as test_key_by_the_look, the first evening and the bed are green; tell QUESTS, whose tip de4320eadb touches the same evening. Then struck_people, town_dead and the barrel dog first of all: does the town still cry out when it is struck, yes or no. The head waits for these three and for the night at 16:00, 19:00, 23:45 and 01:00.
