@@ -1,10 +1,11 @@
-# RES 0101_013204_t-player-nights-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 02:31 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
+# RES 0101_013204_t-player-nights-p4_gt7
+- **in work, 4 to go**, GT7, 2027-01-01 02:33 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **test_n_time_e2e (TM03 to TM12) and test_n_rv_words_e2e (NIGHT): the bed is asked for where it no longer is.** Both go to the forecourt, two steps out from the Flagon's door (`to_flagon`, test_n_time_e2e.gd:177), and press E for the card with the room; there the HUD offers nothing now (prompt ''). In the hall of a player's journey the night is had of Marta inside. That one can sleep there is shown by test_first_evening_hall (EH1 to EH4, green on 730889661 and 1e4043fb0). So the two drivers need the way in: through the door, Marta, `flagon:room`, `flagon:room_take`. Every row behind the first follows from it. The same suites with REALM_TEST_AS_BEFORE=1 stand below.
 **02:23 UTC, with the old beginning (REALM_TEST_AS_BEFORE=1): test_n_rv_words_e2e is green; test_n_time_e2e has one red row left,** TM07 (after the night no room is let, one sleep a night: card [], clock +1). So the hall is the cause of all the others, and TM07 is a thing of its own. test_n_waking_e2e was killed for memory and runs again; WK11 was red already in the killed run.
+**test_n_waking_e2e WK11 is the same thing** (a paid room, and no night passes). All three red suites run once more on T's newer commit eb1142ca4, where the bed at the bar's end can be asked for ("on the newer eb1142ca4" below).
 
 ## Red
 - `test_n_rv_words_e2e` rc 1, 273 s, 0 SCRIPT ERROR, peak 5139 MB, 1 beside at start
