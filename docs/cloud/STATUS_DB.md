@@ -2,6 +2,24 @@
 
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
+## 1 January 2027, 01:10 UTC: READY anew, and what comes after
+
+**For the next build: `claude/cloud-db-p4-king` 4c80a028adda5344403a2e6c3efa1dd3e04b4171** (READY in INBOX_Z). It holds batch 11, the halls, DUNGEONS' barrow king to 71e58950f3. Z had joined ab9c8f03b5 before; this one takes its place.
+- Green on 102c0a4f1b (after it only one test file changed): every script loads, barrow_king 40/40, barrow_refuge 16/16, howe_keeper 20/20, lord_ship 29/29, barrow_halls 11/11, barrow_e2e 14/14, bosses_e2e 18/18.
+- Green on ab9c8f03b5, not run again since: lord_event 49/49, lords_owe 28/28, bosses_unit 47/47, lord_rooms 1185/1185, foes_come 17/17, save_worst 10/10, site_dungeon_story 121/121; worlds 1 and 2 of the Howe won by keys.
+- Still running on the join: after_reach (AR8 was red on ab9c8f03b5, 15/16: it now waits longer for a lot), puzzles by hand, bosses_unit, barrow_refuge with DUNGEONS' changed rows.
+- All of it ran headless: nothing here is a picture, and no frame time is a GPU's.
+
+**Open: the last door of the Crooked Pinnacle (world 1, site_12, level 6), SK's ML1.** My play tool did not get through (405 s, lord not slain). In that run it never worked a riddle by its rule: with `--site` it only pressed the key at them. So it says nothing yet about the door. Mended (f44fae0365, the tool only), the same place is played again in this queue; the answer goes to SK and the lead.
+
+**Batch after, not READY:**
+- `claude/cloud-db-second-lord`: no lord twice in a world while another may live there; whoever holds the place is its lord. Begins with country number 5 (the lead, 1 January); journeys of 3 and 4 keep lord, ending and way out, held by the new `test_db_lords_stay`. Not run yet since either change. The first run was 5/7; its two reds (the judge did not know the second lord) are mended and not rerun.
+- `claude/cloud-db-heard`: no part of a fight ends before its great blow was shown. Row DD7 with its plant written, never run.
+- The day keeper, the sapper captain and the Warden of the vault are met in no world. They wait for CREATURES' `claude/prod-creatures-tells-p4`, as ordered.
+- After that: the blight without a hall, one card after every lord's fall, my rows of the quest-standard table.
+
+**Waiting for a word from the lead:** the queen's quays in new worlds; the 23 lines of LORDS_REST.md.
+
 ## NOW, 31 December, 21:14 UTC (it wins over everything below; kept true)
 | Branch | Sha | State |
 |---|---|---|
