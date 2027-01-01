@@ -8,6 +8,10 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 **The copy that waits is green, all rows: he does come down, 1364 frames after the 30 the test gives him.** Then the bell, the molten floor and the held bow are heard as they should. So the join is right and TP5 is the test's: it goes on by a count of frames, and how long the card holds the door hangs on how fast the level is built beside other work (here two games on four cores). Cure: wait until `site_dungeon_slot_here()` is the slot, with a cap, instead of `_frames(30)`.
 
+**test_siege_town on 64174805: 17 green, 3 red. NEW since the last runs on the hub (green on 9 commits, the last of 29 December); whether it is this join's or Z's tip's is asked next on f6866677, the commit of cloud-z-p4 under this join (row "without_the_23_lanes").**
+- MESSENGER (two rows): no runner from the host finds the ruler. Battle, siege and "word_left" all fall on the same tick (@1200), "after 0 nights": their host rings the town in the moment the battle is lost, so nobody gets in and the word comes over the wall. The runner's state is "leaving", his place (inf, inf, inf).
+- RING: the besieger's own envoy is not let in and not heard: he sets out 0 m off, from (inf, inf, inf), no state, no prompt, no card, "terms" still pending.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
