@@ -1,9 +1,14 @@
-# Result 0101_030201_interface-prompt6-p4_gt8 (part, 6 to come, 03:19 UTC, by GT8)
+# Result 0101_030201_interface-prompt6-p4_gt8 (part, 5 to come, 03:19 UTC, by GT8)
 - branch: claude/prod-interface-prompt@f4826e53; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 0 | 142 | 0 | 0 |
 | test_hud_layout | PASS | 0 | 45 | 0 | 0 |
+
+**test_every_script_loads** (rc=0, 142 s)
+```
+```
 
 **test_hud_layout** (rc=0, 45 s)
 ```
