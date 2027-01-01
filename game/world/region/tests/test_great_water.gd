@@ -232,13 +232,23 @@ func _run() -> void:
 			_ok(lone == 0, "%s: from every place on a rock shore a landing within 40 m or so (%d of %d not, worst %.0f m)" % [label, lone, asked, worst])
 			var isles: PackedFloat32Array = d.great_water["isles"]
 			var poor := 0
+			var beyond := 0
 			for k in range(0, isles.size(), 5):
 				var n6 := 0
 				var here := Vector2(isles[k], isles[k + 1])
+				if maxf(absf(here.x), absf(here.y)) - isles[k + 2] > d.half and d.design_height(here.x, here.y) < lv:
+					beyond += 1                              # laid past the country's bounds, where its water has no ground: nobody comes there, and nothing stands out of it
+					continue
 				for j6 in range(0, ls.size(), 5):
 					n6 += 1 if Vector2(ls[j6], ls[j6 + 1]).distance_to(here) <= isles[k + 2] + 1.0 else 0
 				poor += 1 if n6 < 2 else 0
-			_ok(poor == 0, "%s: %d islands, each with two landings or more (%d not)" % [label, isles.size() / 5, poor])
+				if n6 < 2:
+					var bare_at: Array = []
+					for q6 in 12:                            # its shore every 30 degrees: a third out from the middle, and two metres in from its edge
+						var w6 := Vector2.from_angle(TAU * q6 / 12.0)
+						bare_at.append([snappedf(d.design_height(here.x + w6.x * isles[k + 2] * 0.33, here.y + w6.y * isles[k + 2] * 0.33) - lv, 0.1), snappedf(d.great_edge(here.x + w6.x * (isles[k + 2] - 2.0), here.y + w6.y * (isles[k + 2] - 2.0)), 0.1)])
+					print("FAIL-LIST isle %s, %.0f m wide, flat %.2f: %d landings, half %.0f, middle %.1f m over the water, round it [height, edge] %s" % [here.round(), isles[k + 2], isles[k + 3], n6, d.half, d.design_height(here.x, here.y) - lv, bare_at])
+			_ok(poor == 0, "%s: %d islands in the country, each with two landings or more (%d not); %d past its bounds and no land" % [label, isles.size() / 5 - beyond, poor, beyond])
 			# past the pages: open water to the haze
 			for k in 40:
 				var q := GreatWater.STEP_M * float(k - 20) * 12.0
