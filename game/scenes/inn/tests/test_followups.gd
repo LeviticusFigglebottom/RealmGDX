@@ -246,5 +246,40 @@ func _go() -> void:
 	harl.get_script().planted_walks_on = false
 	ok(float(walked[1]) < 0.3 and goes_on > 0.4, "F8 spoken to on his way he stops, and goes on when the talk is over", "%s then %.2f m of %.1f free, mode %s" % [walked, goes_on, free_m, harl.get(&"mode")])
 	ok(float(walked[0]) > 0.75, "F8 planted: without it he walks out of the picture", str(walked))
+
+	# F9: blows or a fire end a talk in the room, and she says so; planted: the window stands open over nobody
+	var ends := []
+	for row: Array in [[&"fire", false], [&"flee", false], [&"flee", true]]:
+		ResidentTalk.planted_mute = row[1]
+		marta.call(&"place_at_seat", marta.get(&"seat_pos"), marta.get(&"seat_yaw"), marta.get(&"seat_action"), true)
+		a.global_position = marta.global_position + Vector3(-2.0, 0.1, -0.2)
+		a.velocity = Vector3.ZERO
+		b.teleported(a)
+		BarkLabel._by_speaker.erase(marta.actor_id)
+		await frames(6)
+		sc.call(&"talk_to", marta.actor_id)
+		await frames(6)
+		await process_frame
+		var opened: bool = sc.panel.visible and sc.get(&"talk_npc") == marta.actor_id
+		if row[0] == &"fire":
+			marta.set(&"fire_intent", {"kind": &"fetch", "target": marta.global_position + Vector3(0.0, 0.0, 6.0)})
+			marta.set(&"mode", &"fire")
+		else:
+			marta.call(&"provoked", a)
+		await process_frame
+		await process_frame
+		var label: Variant = BarkLabel._by_speaker.get(marta.actor_id, null)
+		ends.append([opened, sc.panel.visible, (label as Label3D).text if is_instance_valid(label) else "", marta.get(&"talk_to") == null])
+		marta.set(&"fire_intent", {})
+		sc.send(&"dialogue_choice", {"npc": marta.actor_id, "choice": "farewell"})
+		await frames(4)
+		sc.panel.close()
+		marta.set(&"foe", null)
+		marta.set(&"mode", &"stand")
+		await frames(4)
+	ResidentTalk.planted_mute = false
+	var words: Dictionary = TalkMenu.doc()["called_away"]
+	ok(ends[0][0] and not ends[0][1] and ends[0][2] in words["fire"] and ends[0][3] and ends[1][0] and not ends[1][1] and ends[1][2] in words["fight"], "F9 a fire or blows end the talk in the Flagon, and she says so", str(ends))
+	ok(ends[2][0] and ends[2][1] and not ends[2][2] in words["fight"], "F9 planted: without the rule the window stays open", str(ends[2]))
 	print("FOLLOW-UPS %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)

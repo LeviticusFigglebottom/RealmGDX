@@ -282,7 +282,7 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		out.append(n3)
 	var st := StoryEngine.of(session)                    # cloud PR: a matter of the town itself (StoryEngine.board), above the realm's work
 	for m: Dictionary in st.board(slot) if st != null and not AwayTown.is_away(session) else []:
-		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "objective": String(m.objective),
+		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "matter": String(m.matter), "objective": String(m.objective),
 			"clock": StoryEngine.word("board_clock.%s%s" % ["taken_" if bool(m.taken) and int(m.days) > 0 else "", "one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")], {"days": int(m.days)}), "days_remaining": int(m.days),
 			"stage": "simmer", "settlement_id": sid, "settlement_name": session.settlement_name(sid), "local": true, "accepted": bool(m.taken)})
 	if not AwayTown.is_away(session):                    # cloud PR: work below, and the levy's notice, as this world's rules bring them
@@ -342,10 +342,31 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 	var c: Dictionary = q.get("clock", {})
 	var offer := String(s.get("notice", s.get("giver_offer", "")))
 	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", ScreenWords.w("valley.quest_board.work_posted"))),
-		"offer": offer, "objective": String(s.get("objective", "")),
+		"offer": offer, "matter": matter_of(q, offer), "objective": String(s.get("objective", "")),
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
 		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
+
+
+const MATTER := "quests/matter_words.json"
+
+## What is wrong, in one sentence, for somebody to tell who is not the giver (quests/matter_words.json): by the Chronicle's own
+## kind of trouble, with the names it knows. The town's own work says what the town lacks before it says what to bring.
+static func matter_of(q: Dictionary, offer: String) -> String:
+	var kind := String(q.get("situation_kind", ""))
+	var lines: Array = (ThemeData.table(MATTER).get("kinds", {}) as Dictionary).get(kind, [])
+	if lines.is_empty():
+		return offer.get_slice(" Bring ", 0).get_slice(". ", offer.get_slice(" Bring ", 0).count(". ")) if kind == ValleyErrands.QUEST_KIND and offer != "" and not offer.begins_with("\"") else ""
+	var about: Array = q.get("subject_names", [])
+	var subject := String(about[0]) if not about.is_empty() else ""
+	var known := {"giver": String(q.get("giver_name", "")), "subject": "" if subject.contains("#") else subject, "good": String(q.get("good_name", "")),
+		"origin": String(q.get("origin_name", "")), "place": String(q.get("settlement_name", ""))}
+	if known["subject"] == known["giver"] or known["subject"] == known["place"]:
+		known["subject"] = ""
+	var fit := lines.filter(func(l: String) -> bool: return known.keys().all(func(k: String) -> bool: return known[k] != "" or not l.contains("{%s}" % k)))
+	var named := fit.filter(func(l: String) -> bool: return l.contains("{"))
+	var from: Array = named if not named.is_empty() else fit
+	return String(from[posmod(hash(String(q.get("quest_id", ""))), from.size())]).format(known)
 
 
 ## The notice says how it is done: the granary, the carters, or whom to see and where (ValleyPleas has them stand there).
@@ -434,7 +455,7 @@ func own_work(slot: int, giver: String) -> Dictionary:
 	if q.is_empty():
 		return {}
 	var n := _notice(q, "errand", false, int(session.active_settlement_id))
-	n["ask"] = n["offer"]
+	n.merge(errand_book().asked_aloud(giver, String(n["quest_id"])))
 	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
 	return n
 
@@ -481,6 +502,7 @@ func hook_quest(slot: int, giver_id: int, giver_name: String = "", settlement_id
 			mine[String(q.quest_id)] = true
 	for n: Dictionary in rows:
 		if mine.has(String(n.quest_id)) and not bool(n.accepted):
+			n["spoken"] = String((session.quest_director.get_quest(String(n.quest_id)).get("surfaces", {}) as Dictionary).get("giver_offer", ""))
 			return n
 	for n: Dictionary in rows:
 		if not bool(n.accepted):

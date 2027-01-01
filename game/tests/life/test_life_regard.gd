@@ -325,9 +325,9 @@ func _run() -> void:
 		if not talk().GIVER_KEYS.has(k) and k != "marta_quillfeather" and await _talk_to(k):
 			same = k
 			break
-	var g1 := _greet()
-	_gate("RG1", same != "" and ValleyRegard.of(v.session, slot) == "nobody" and String(g1.get("text", "")) != "" and not g1.has("regard")
-		and _row("regard:no") == null, "a stranger is greeted as strangers are, and asked nothing", "%s: %s" % [same, g1.get("text", "")])
+	var g1: Dictionary = (talk().last_response.get("lines", [{}]) as Array)[0]      # (a word of their own may stand where the greeting was)
+	_gate("RG1", same != "" and ValleyRegard.of(v.session, slot) == "nobody" and String(g1.get("text", "")) != "" and String(g1.get("kind", "")) in ["greet", "voice", "place", "town", "news"] and not g1.has("regard")
+		and _row("regard:no") == null, "a stranger is greeted as strangers are, and asked nothing", "%s, %s: %s" % [same, g1.get("kind", ""), g1.get("text", "")])
 	await _end_talk()
 
 	# ---- RG2 page K
@@ -551,6 +551,9 @@ func _run() -> void:
 	cc.trials.bounty_by_slot[slot] = 0
 
 	# ---- RG12, RG15 no line twice a day
+	var heard12 := await _hear_as_played()
+	_gate("RG12", int(heard12["talks"]) >= 12 and int(heard12["mute"]) == 0 and int(heard12["repeats"]) == 0 and int(heard12["known"]) >= 1,
+		"as the player hears it, the menu's own rules on: twelve talks, each opens with a word, none of them said twice", str(heard12))
 	var r12 := await _hear_twelve()
 	_gate("RG12", int(r12["known"]) >= 3 and int(r12["repeats"]) == 0 and int(r12["grammar"]) >= 1, "no greeting twice in a day; when they are spent the old words serve", str(r12))
 	LineMemory.planted_off = true
@@ -577,10 +580,35 @@ func _run() -> void:
 	_end(j, base)
 
 
+## Twelve talks as they are played, with one after the other of those about, and again with the first ones when there are no more.
+func _hear_as_played() -> Dictionary:
+	var said := {}
+	var out := {"talks": 0, "known": 0, "repeats": 0, "mute": 0, "twice": []}
+	for _round in 12:
+		for k: String in _about("trader") + _about("common") + _about("guard") + _about("old"):
+			if int(out["talks"]) >= 12:
+				return out
+			if not await _talk_to(k):
+				continue
+			out["talks"] += 1
+			var lines: Array = talk().last_response.get("lines", [])
+			out["mute"] += int(lines.is_empty())
+			for l: Dictionary in lines:
+				out["known"] += int(l.has("regard"))
+				if said.has(l["text"]) and String(l.get("kind", "")) != "scene":      # (a scene he left half done opens where it stood, with its own word for that)
+					out["repeats"] += 1
+					(out["twice"] as Array).append(l["text"])
+				said[l["text"]] = true
+			await _end_talk()
+		await _frames(20)
+	return out
+
+
 ## Twelve talks with whoever is nearest: how many greetings by regard, how many of them were said twice.
 func _hear_twelve() -> Dictionary:
 	var said := {}
 	var out := {"known": 0, "repeats": 0, "grammar": 0}
+	TalkMenu.planted = "all"                  # (what his standing gives them to say, told by the regard alone: whoever is met again today has other words, TalkMenu)
 	var who := await _talk_kind(["trader", "common", "guard", "old"])
 	for _i in 12:
 		if who == "" or not await _talk_to(who):
@@ -594,6 +622,7 @@ func _hear_twelve() -> Dictionary:
 		elif not g.is_empty():
 			out["grammar"] += 1
 		await _end_talk()
+	TalkMenu.planted = ""
 	return out
 
 
