@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 1 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **5 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -39,6 +39,8 @@ TV7 passes with nine empty strings ("9 told", ["", "", ...]); look whether it st
 test_sk_schools_live and test_w_saved_for_live had not begun and run on 7aeca291 (claude/prod-people-p4-menu2, 1231_234431_people-menu8-p4).
 sk_schools_live and w_saved_for_live had not begun and go to ea6e93cc too.
 Moved on to 85bc8f0f (0101_002002_people-menu12-p4), not begun before.
+
+test_w_saved_for_live: superseded by 0101_003809_people-menu14-p4 (5686cd1d), run there by GT6.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
