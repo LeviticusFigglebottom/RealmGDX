@@ -6,6 +6,8 @@
 
 **test_orientation_live: 27 of 27 rows green, red only for one SCRIPT ERROR that GT3 has explained** (RES_1231_233507_quests-ss_gt3): howe_keeper.gd comes with the dungeons branch and is not in this join, so `OrientationLine._keeper()` is null in valley_fireside.gd:80. No fault in play; the OL11 row "not the buyer's" compares nothing until DUNGEONS is joined.
 
+**test_talk_stakes TS2 is new with the join** (green on 7aeca291 and c91375b2, the menu alone). Asked for a bed while her worry about Wilkin stands open, Marta names the price, but the page keeps QUESTS' three rows (who is Wilkin, I need a bed, goodbye): neither "take it" nor the row to talk the price down (`stake:bed`) is there. test_first_evening_hall gets its bed on the same commit, so the bed can be had by "I need a bed". Whether the haggling can still be reached from there in the game I have not looked at: if not, the stake is lost for the first evening; if so, the test's setup should go by that row or finish her scene first.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_scenes | 81029ceb | pass | 126 | 6.2 | 0 |
