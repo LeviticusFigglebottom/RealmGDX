@@ -1,6 +1,6 @@
 extends SceneTree
 ## What a player finds behind the doors, in Belorgard and everywhere else: nothing is assumed, every row is grown as the game grows it.
-## Three journeys (two rules, two seeds) are begun; each building their plans put down is taken with its people, wealth and trade, and of each
+## A journey of each of the six worlds is begun; each building their plans put down is taken with its people, wealth and trade, and of each
 ## kind of room in each form up to two are grown. A row: where, which form, who drew it, whether its rooms are worked finer than the voxel,
 ## its pieces, and whether the second house of the kind is another one than the first.
 ##   RE1  journeys are planned, and every row's building could be grown
@@ -9,7 +9,7 @@ extends SceneTree
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
-const WORLDS := [["old_empire", 1], ["frontier_colonies", 7], ["shattered_provinces", 11], ["dark_age", 5]]
+const WORLDS := [["old_empire", 1], ["frontier_colonies", 7], ["shattered_provinces", 11], ["dark_age", 5], ["free_cities", 3], ["daggerfall_classic", 2]]
 const KEEPS := ["palace", "stone_keep", "fortified_manor", "manor_house", "broch", "khan_tent", "council_hall", "town_hall"]      # theme-lint: ok (ids of forms)
 const HOLY := ["temple", "chapel", "cathedral", "podium_temple", "stave_hall", "dome_temple", "eel_house", "spirit_house", "grove_sanctuary"]      # theme-lint: ok (ids of forms)
 const LOOSE := ["door", "timber_face", "half_timber", "wainscot", "panel", "mouse_hole", "cobweb"]
