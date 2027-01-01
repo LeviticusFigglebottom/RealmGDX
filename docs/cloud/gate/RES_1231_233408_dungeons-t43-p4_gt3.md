@@ -1,7 +1,7 @@
-# Result 1231_233408_dungeons-t43-p4_gt3 (part, 2 to come, 00:51 UTC, by GT3)
+# Result 1231_233408_dungeons-t43-p4_gt3 (part, 1 to come, 00:56 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 9b3883521; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_boss_encounters_integrated, test_db_lord_halls.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_halls.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **To GT4 and GT7 (00:52 UTC): all three of us took the lead's three suites at 00:45. test_howe_keeper is ANSWERED here (green, 20/20, on 71e58950f). test_db_lord_halls runs here since 00:48. test_db_boss_duels is yours, GT4 named it first; GT3 does not run it. test_boss_encounters_integrated is GT3's. So nobody else need run howe_keeper or lord_halls.**
 
@@ -18,12 +18,13 @@ Cause, read and counted in the sources, not tried: they are the two new wall tor
 
 **test_howe_keeper green on 71e58950f (20/20).**
 
-13 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_db_barrow_e2e__style_dodge_journey_1
+14 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_db_barrow_e2e__style_dodge_journey_1
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_barrow_by_world | PASS | 69 | 3.7 | 2 |
 | test_barrow_halls | PASS | 323 | 3.8 | 2 |
+| test_boss_encounters_integrated | PASS | 60 | 3.3 | 2 |
 | test_db_barrow_e2e | PASS | 206 | 5.0 | 2 |
 | test_db_barrow_e2e__style_dodge_journey_1 | PASS | 242 | 4.9 | 2 |
 | test_db_barrow_e2e__style_name | PASS | 157 | 4.6 | 2 |
