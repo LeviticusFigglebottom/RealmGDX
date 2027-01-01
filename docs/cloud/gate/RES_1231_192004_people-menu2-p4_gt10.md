@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 4 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 9 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **7 suites green, 9 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 13
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -32,6 +32,7 @@ test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a
 | test_life_silence (once more) | 6b2a4c5a | **FAIL** rc=1 | 235 | 5.0 | 0 |
 | test_text_fit_inn_talk (once more) | 6b2a4c5a | **FAIL** rc=1 | 80 | 5.4 | 0 |
 | test_pleas_left (once more) | 6b2a4c5a | **FAIL** rc=1 | 478 | 5.2 | 0 |
+| test_life_regard_station (once more) | c91375b2 | **FAIL** rc=1 | 1043 | 5.2 | 0 |
 | test_life_silence (base) | 4904c836 | **FAIL** rc=1 | 245 | 5.0 | 0 |
 | test_pleas_left (base) | 4904c836 | **FAIL** rc=1 | 453 | 5.2 | 0 |
 
@@ -124,6 +125,12 @@ FAIL LS4 paid at last: the charge stands, the assize card and the trial count wi
 ```
 FAIL LF2 the end of what he left, from a townsman -- [[], [], 0]
 PASS LF3 0 SCRIPT ERROR -- []
+```
+
+**test_life_regard_station (once more)** @ c91375b2 (rc=1, 1043 s)
+```
+FAIL RS4 planted fault: the ruler is a stranger, and RS1's rule is red  [Maud of Nororias (ruler): The gods keep you, my lady. We pray for Maud by name, on the days we remember.]
+test_life_regard_station: 7 checks, 1 failed
 ```
 
 **test_life_silence (base)** @ 4904c836 (rc=1, 245 s)
