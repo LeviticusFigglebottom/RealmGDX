@@ -25,6 +25,8 @@ var _pc: PlayerController
 var _out := ""
 var _only := ""
 var _gear := "sword"
+const ARMED := {sword = ["arming_sword", ""], shield = ["arming_sword", "heater_shield"], great = ["bastard_longsword", ""], axe = ["great_dane_axe", ""], spear = ["ash_spear", ""], staff = ["spell_staff", ""], bow = ["recurve_bow", ""]}
+var _was := true
 var _arms := false                                 # each clip empty-handed and with the sword, the arms of the run as they were and as they are
 var _tag := ""
 var _eyes: PackedStringArray = ["side", "tp", "fp"]
@@ -40,6 +42,8 @@ func _initialize() -> void:
 			_only = a.substr(5)
 		elif a.begins_with("eyes="):
 			_eyes = a.substr(5).split(",")
+		elif a == "as_is":
+			_was = false
 		elif a == "arms":
 			_arms = true
 		elif a.begins_with("gear="):
@@ -79,11 +83,11 @@ func _run() -> void:
 	if _arms:
 		for g in _gear.split("+"):
 			_a.rests_arms = g == "none"                  # (the sword stays in his hand)
-			if g == "sword":
-				_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "")      # (a shield would hide his arms)
+			if ARMED.has(g):                             # ("sword" without a shield: it would hide his arms)
+				_lv.call("action_equip_weapon_in_slot", 1, ARMED[g][0], "steel", ARMED[g][1])
 				for i in 60:
 					await process_frame
-			for was: bool in [true, false]:
+			for was: bool in ([true, false] if _was else [false]):
 				RigAnimator.run_reaches = was
 				_tag = "%s_%s_" % [g, "was" if was else "now"]
 				for clip in _only.split("+"):
