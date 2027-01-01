@@ -57,3 +57,16 @@ def test_the_games_own_ground_shader_and_a_double_planted_in_it():
     assert L.doubles(text, name, read) == []
     assert len(L.unit(text, name, read, [])) > 60
     assert len(L.doubles(text + "\nfloat by_a_way(vec2 xz, float px) {\n\treturn 0.0;\n}\n", name, read)) == 1
+
+
+def test_the_fault_of_31_december():
+    hid = "void fragment() {\n\tbool by_a_way = false;\n\tif (by_a_way) {\n\t\tALPHA = by_a_way(UV, 1.0);\n\t}\n}\n"
+    out = told(HEAD + hid)
+    assert len(out) == 1 and "by_a_way is a value and a function" in out[0]
+    assert told(HEAD + hid.replace("by_a_way(UV, 1.0)", "1.0")) == []
+    assert told(HEAD + hid.replace("bool by_a_way = false", "float b = by_a_way(UV, 2.0)").replace("(by_a_way)", "(b > 0.0)")) == []
+    assert told(HEAD + "void fragment() {\n\tALPHA = by_a_way(UV, 1.0);\n\tif (ALPHA > 0.5) {\n\t\tfloat by_a_way = 1.0;\n\t}\n\tALPHA += by_a_way(UV, 2.0);\n}\n") == []      # only known in its own block
+    game = Path(__file__).resolve().parents[3] / "game"
+    name = "world/grammar/voxel_terrain.gdshader"
+    read = lambda p: (game / p).read_text(encoding="utf-8") if (game / p).is_file() else None
+    assert len(L.doubles(read(name).replace("bool bared = false;", "bool bare_skin = false;"), name, read)) == 1

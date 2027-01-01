@@ -1183,10 +1183,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	var rects: Array = []
 	var circles: Array = []
 	var src: Array = []
+	var held: Array = []                               # ... the sites' own of them, and no scarecrow's
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
 	elif is_instance_valid(region):
 		var ko: Array = RegionSites.keep_outs(region.design.grounds(), rect)
+		held = ko[1]
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
@@ -1212,7 +1214,13 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 		if let.has(kc) and near.grow(kg.z + RISE_M).has_point(Vector2(kg.x, kg.y)):
 			let_near.append(kg)
 	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
-	var own := OwnGround.near(rect)                    # the smooth ground of a place: the grass comes up on it as beside it
+	var own := OwnGround.near(rect.grow(6.0))          # the smooth ground of a place: the grass comes up on it as beside it
+	var others := rects if own.is_empty() else rects.filter(func(q: Rect2) -> bool:      # the ground held for what is no place with a map of its own
+		return not own.any(func(g: OwnGround) -> bool: return not g.gap.is_empty() and q.has_point(g.mid)))
+	# Before a place one stops and looks: trees keep off that round too, but it is meadow like the rest, only shorter where he stands.
+	var yards: Array = [] if home or own.is_empty() else circles.filter(func(q: Vector3) -> bool:
+		return held.has(q) and own.any(func(g: OwnGround) -> bool: return not g.gap.is_empty() and g.rect().grow(OwnGround.KEPT_M + 3.0).has_point(Vector2(q.x, q.y))))
+	var stops: Array = circles if yards.is_empty() else circles.filter(func(q: Vector3) -> bool: return not yards.has(q))
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
 	var n := int(ceil(CELL / step))
@@ -1293,7 +1301,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
 			var mat := mb >> 2
 			var skin := OwnGround.GONE
+			var gap := -1.0                                     # how far from what stands in a place, and from its ways
 			for og: OwnGround in own:
+				gap = maxf(gap, og.world_gap(x, z))
 				if og.world_held(x, z):
 					mb = -1
 					break
@@ -1461,17 +1471,34 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 			for kc2: Vector3 in circles:
 				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
-			if skin > OwnGround.GONE:                          # (no trunk stands there, but grass does, kept short: _shorter)
-				ok = true
-			if not ok or (skin <= OwnGround.GONE and not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
+			var yard := false
+			for yc: Vector3 in yards:
+				var yd := Vector2(x - yc.x, z - yc.y).length()
+				if yd < yc.z + 0.15:
+					yard = true
+					gap = minf(gap if gap >= 0.0 else 32.0, maxf(yd, 0.8))
+			if skin > OwnGround.GONE or gap > 0.3:             # (no trunk stands there, but grass does, lower by the things and the ways)
+				ok = not others.any(func(q: Rect2) -> bool: return q.grow(0.2).has_point(Vector2(x, z)))
+				if ok and (gap >= 32.0 or yard):               # past the place's own map: whatever else stands there keeps its room
+					ok = not stops.any(func(q: Vector3) -> bool: return Vector2(x - q.x, z - q.y).length() < q.z + 0.15)
+			# Where the corn is kept off (round a rick, along a gate or a garden) it has been cut: its stubble stands there, and no bare yellow floor.
+			if not ok and hab == "wheat" and mat == F.Mat.STUBBLE and not _winter:
+				if not rects.any(func(q: Rect2) -> bool: return q.grow(-1.0).has_point(Vector2(x, z))):
+					for more2 in 4:
+						var bx := x + (NatureDesign.h2(gi, gj, sal + 40 + more2) - 0.5) * step
+						var bz := z + (NatureDesign.h2(gi, gj, sal + 44 + more2) - 0.5) * step
+						if fld.cell_m(int(floor((bx - fld.x0) * F.INV_CELL)), int(floor((bz - fld.z0) * F.INV_CELL))) >> 2 == F.Mat.STUBBLE:
+							_put(out, "stubble", bx, fld.surface_at(bx, bz) - 0.012, bz, NatureDesign.h2(gi, gj, sal + 48 + more2) * TAU, 1.0, lerpf(0.6, 0.95, rnd), STUBBLE_TINT, rnd)
+				continue
+			if not ok or (skin <= OwnGround.GONE and gap <= 0.3 and not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.
 			var hr := fld.surface_range(x, z, 0.14, 0.14)
+			if (gap >= 0.0 or skin > OwnGround.GONE) and gap < 2.0 and ring == "mid" and roll > 0.4 and kind not in ["grass", "tall", "grass_far", "tall_far"]:
+				continue                                        # trodden ground bears fewer flowers
 			if skin > OwnGround.GONE:
 				if skin > hr.x:
 					hr = Vector2(skin, skin)
-				if kind not in ["grass", "tall", "grass_far", "tall_far"] and ring == "mid" and roll > 0.4:
-					continue                                    # trodden ground bears fewer flowers
 			if hr.y - hr.x > 0.3:
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
 				if ring == "mid" and hr.y - hr.x > (0.5 if bank > 0.0 and river < WATERLINE_M else 0.2):      # (what grows at a stream's edge grows on its bank)
@@ -1521,6 +1548,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
 			if not wades and (not bare.is_empty() or not let_near.is_empty()):
 				var low := _shorter(bare, let_near, x, z)
+				if gap >= 0.0:
+					low = lerpf(0.3, 1.0, smoothstep(0.3, 5.0, gap))
 				sy *= low
 				sc *= lerpf(1.0, low, 0.4)
 			var yaw := NatureDesign.h2(gi, gj, sal + 8) * TAU if kind != "wind_ridge" else 0.6 + 0.35 * (NatureDesign.h2(gi, gj, sal + 8) - 0.5) + 0.5 * (float(sub[5]) - 0.5)
@@ -1536,6 +1565,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	return out
 
 
+const STUBBLE_TINT := Color(1.7, 1.45, 0.95)      # theme-lint: ok (a multiplier on the plant's own colour, as STRAW); in summer's sun it is as yellow as the floor it stands on, not winter's grey
 const LEAF_M := 5.5                   # so far from its trunk a tree's leaves are laid
 
 var _sheds: Array = []                # kinds of tree whose leaves lie on the ground (data `sheds`); none in an old journey

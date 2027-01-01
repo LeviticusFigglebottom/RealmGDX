@@ -2,6 +2,8 @@ extends SceneTree
 ## Cloud Y: the town at the middle of the country stays that one when he is in another. The session's active settlement is the town he was
 ## last in; the valley's own places, their news and the hearsay were reckoned by it, so that a visit laid them anew (25 December).
 ##   HT1  the valley's own town and its places are the same before and after he has been in each other town
+##   HT5  whatever goes by on that road, a cart, a flock with its dog, a man on horseback, goes through the gate and past the booth, whichever
+##        of the gates the seed builds; planted: a road half as wide is seen to be blocked
 ##   HT2  planted: reckoned by the town he is in, as it was, the sites the plan asks for are other ones in some town
 ## Run: godot --headless --path game --script res://tests/wild/test_home_town.gd
 
@@ -38,16 +40,59 @@ func _gate_on(bel: ValleyLandscapeBuilder, s: ValleySession) -> Array:
 	return []
 
 
+## What of the toll's body, as `seed_v` builds it, stands in the way of those who go along its road: "" for nothing. `wide`: so many times as wide as
+## they are.
+func _barred(bel: ValleyLandscapeBuilder, s: ValleySession, seed_v: int, wide: float) -> String:
+	for p: Dictionary in ValleyPlaces.new().layout(bel, s)["places"]:
+		if String(p["poi"]) != "toll_bridge" or PoiBody.planned(p).is_empty():
+			continue
+		var g := PoiBody.planned(p)
+		var mid: Vector2 = g["pos"]
+		var yaw := float(g["yaw"])
+		var spec := PoiBody.spec_of("toll_bridge", seed_v, "temperate_meadow", "hearthfolk", PoiBody.told(g).merged({"keep_canvas": true,
+			"relief": PoiBody.relief("toll_bridge", mid, yaw, float(g["y"]), func(x: float, z: float) -> float: return float(bel.call(&"ground_y_at", x, z)))}))
+		var c: PoiCanvas = PoiBody.make(spec, false)["canvas"]
+		var road: PackedVector2Array = bel.road_splines["west_bridge_mill"]
+		for i in range(1, road.size()):
+			var n := maxi(int(road[i].distance_to(road[i - 1]) / 0.25), 1)
+			for q in n:
+				var at := PoiBody.turn(road[i - 1].lerp(road[i], float(q) / float(n)) - mid, -yaw)
+				if absf(at.x) > 6.0 or absf(at.y) > PoiBody.half_of("toll_bridge").y:
+					continue
+				var land := PoiBody.land_at(spec, at.x, at.y)
+				for who: Array in [[1.45, 2.1, "cart or dog"], [0.55, 2.9, "rider"]]:      # half as wide, as high (RoadLifeView: the dog runs 1.2 m to the side)
+					var x := -float(who[0]) * wide
+					while x <= float(who[0]) * wide:
+						for h in range(3, int(float(who[1]) * PoiCanvas.INV)):
+							if c.vol.get_voxel(c.vi(at.x + x), c.vy(land) + h, c.vk(at.y)) != 0:
+								return "%s at %.1f, %.1f, %.1f m up" % [who[2], at.x + x, at.y, float(h) * PoiCanvas.S]
+						x += PoiCanvas.S
+		return ""
+	return "no toll"
+
+
 func _toll() -> void:
 	var s := ValleySession.new()
 	s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 0, "player_slots": [0]})
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(int(s.home_land_seed))
-	var new := _gate_on(bel, s)
-	RegionLay.register(s).records["1:%d" % ValleyPlaces.home_sid(s)]["places"] = "[]"      # his country is laid by now: it stays where it is
+	var new := []
+	while new.is_empty() and s.world_seed < 60:                  # not every valley has one
+		s.world_seed += 1
+		new = _gate_on(bel, s)
+	var key := RegionLay.key_of(s.world_seed, ValleyPlaces.home_sid(s))
+	(RegionLay.register(s).records.get_or_add(key, {}) as Dictionary)["places"] = "[]"      # his country is laid by now: it stays where it is
 	var again := _gate_on(bel, s)
-	_gate("HT3", new.size() == 2 and float(new[0]) < -3.0 and float(new[1]) <= 0.0 and again == new, "the toll stands across its road, and nothing of the road goes round it", "%s, %s" % [new, again])
-	RegionLay.register(s).records = {"1:%d" % ValleyPlaces.home_sid(s): {"places": "[]"}}
+	_gate("HT3", new.size() == 2 and float(new[0]) < -3.0 and float(new[1]) <= 0.0 and again == new, "the toll stands across its road, and nothing of the road goes round it", "seed %d: %s, %s" % [s.world_seed, new, again])
+	var barred: Array[String] = []
+	var narrow := 0
+	for sd in 12:
+		var hit := _barred(bel, s, 700 + sd * 37, 1.0)
+		if hit != "":
+			barred.append("%d: %s" % [sd, hit])
+		narrow += int(_barred(bel, s, 700 + sd * 37, 2.2) != "")
+	_gate("HT5", barred.is_empty() and narrow == 12, "a cart and a rider go through the gate and past the booth", "%s; planted %d of 12" % [", ".join(barred), narrow])
+	RegionLay.register(s).records = {key: {"places": "[]"}}
 	var old := _gate_on(bel, s)
 	_gate("HT4", old.size() == 2 and float(old[0]) > 1.0 and _gate_on(bel, s) == old, "a journey begun before keeps it in its meadow", str(old))
 

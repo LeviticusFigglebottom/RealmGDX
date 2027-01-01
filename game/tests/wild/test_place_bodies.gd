@@ -8,6 +8,10 @@ extends SceneTree
 ##   PB5  its card: every choice is done at a thing (`act:<choice>`) or named in the row's `by_card`; no act that no card has
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
+##   PB17 where a place leaves its ground alone the meadow's grass may grow (OwnGround.free_of), and nowhere through what stands there
+##   PB18 ground trodden into the land as it lies is seen on rolling land (planted: the land read too coarsely, and the turf covers it)
+##   PB20 what stands on a bank stands on it however it rises: the weir's hut, door and all, and the herds' trough
+##   PB19 a place's smooth ground tells the shader where it is bare and of what (planted: a mesh that tells nothing; the page's turf was painted over it)
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
@@ -27,7 +31,7 @@ const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
 const Green := preload("res://world/pois/bodies/poi_green.gd")
-const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
+const KEYS: Array[String] = ["in_hill", "no_bank", "grass", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
@@ -154,6 +158,75 @@ static func grow(kind: String, seed_v: int, land: Array, slope := 0.0, more := {
 	return m
 
 
+## Of a body on rolling land, known to it at n x n points: how many cells of trodden ground lie over the land as it truly is, and how many there are.
+static func _trodden_seen(kind: String, n: int) -> Vector2i:
+	var edge := 3.5 if kind == "fishing_weir" else 0.5      # where the kind's own water ends (EDGE of its script)
+	var land := func(x: float, z: float) -> float: return clampf((z - edge) * 0.2, -1.5, 0.9) + 0.25 * sin(x * 0.55) * sin(z * 0.6)
+	var spec := PoiBody.spec_of(kind, 11, LANDS[0][0], LANDS[0][1], {"water": 0.0})
+	var reach := PoiBody.half_of(kind) + Vector2.ONE * PoiBody.RELIEF_PAST_M
+	var known := PackedFloat32Array()
+	for j in n:
+		for i in n:
+			known.append(land.call((float(i) / float(n - 1) * 2.0 - 1.0) * reach.x, (float(j) / float(n - 1) * 2.0 - 1.0) * reach.y))
+	spec["relief"] = known
+	var g: OwnGround = PoiBody.make(spec)["own"]
+	var out := Vector2i.ZERO
+	for b in g.nz:
+		for a in g.nx:
+			if g.m[b * g.nx + a] in [OwnGround.NONE, 254]:
+				continue
+			var x := g.x0 + (float(a) + 0.5) * OwnGround.CELL
+			var z := g.z0 + (float(b) + 0.5) * OwnGround.CELL
+			out.y += 1
+			var over := g.local_y(x, z) - float(land.call(x, z))
+			out.x += int(over > 0.0 and over < 0.1)
+	return out
+
+
+## Of shores that rise by `rise` m: how far the land lies over their `hook` at worst (m), and how many of these were asked.
+static func _buried(kind: String, hook: String, rise: float) -> Vector2:
+	var out := Vector2(-INF, 0.0)
+	for sd in [11, 112, 213, 314, 415, 516]:
+		var spec := PoiBody.spec_of(kind, sd, LANDS[0][0], LANDS[0][1], {"water": 0.0, "state": "occupied"})      # a door says where it is only where somebody lives
+		var reach := PoiBody.half_of(kind) + Vector2.ONE * PoiBody.RELIEF_PAST_M
+		var n := int(PoiBody.row(kind).get("relief", PoiBody.RELIEF))
+		var known := PackedFloat32Array()
+		for j in n:
+			for i in n:
+				known.append(clampf(((float(j) / float(n - 1) * 2.0 - 1.0) * reach.y - 3.5) * rise / 6.0, -1.5, rise))
+		spec["relief"] = known
+		for h: Dictionary in PoiBody.make(spec)["hooks"]:
+			if String(h["kind"]) == hook:
+				out = Vector2(maxf(out.x, PoiBody.land_at(spec, h["pos"].x, h["pos"].z) - h["pos"].y), out.y + 1.0)
+	return out
+
+
+## Cells of a place's ground whose mesh tells the shader what lies there, and all that were asked: bare ones among bare ones, turf among turf.
+static func _told(g: OwnGround, arr: Array) -> Vector2i:
+	var out := Vector2i.ZERO
+	var uv2: Variant = arr[Mesh.ARRAY_TEX_UV2]
+	var q := 0
+	for b in g.nz:
+		for a in g.nx:
+			if g.m[b * g.nx + a] == OwnGround.NONE:
+				continue
+			q += 4
+			var round_it := 0
+			for k in 9:
+				round_it += int(g._is_worn(a + k % 3 - 1, b + k / 3 - 1))
+			if round_it != 0 and round_it != 9:
+				continue
+			out.y += 1
+			if not uv2 is PackedVector2Array or (uv2 as PackedVector2Array).size() < q:
+				continue
+			var ok := true
+			for k in 4:
+				var t: Vector2 = uv2[q - 4 + k]
+				ok = ok and t.x >= OwnGround.SKIN_UV and is_equal_approx(t.y, 1.0 if round_it == 9 else 0.0) and (round_it == 0 or int(t.x) == OwnGround.SKIN_UV + g.m[b * g.nx + a])
+			out.x += int(ok)
+	return out
+
+
 func _run() -> void:
 	var a := {}
 	for s: String in OS.get_cmdline_user_args():
@@ -246,6 +319,41 @@ func _one(kind: String, wp: WildPlaces) -> void:
 			if absf(q.x) > half.x + 0.5 or absf(q.z) > half.y + 0.5:
 				big.append("hook %s out of it" % h["kind"])
 	_gate("PB2", big.is_empty(), kind + ": grows within its bounds", ", ".join(big) if not big.is_empty() else "%d near, %d far, %.0f ms" % [tris(made[0]["mesh"]), tris(made[0]["far"]), made[0]["ms"]])
+	var grown := 0
+	var room := 0
+	for m: Dictionary in made:
+		var g: OwnGround = m["free"] if m.get("free") != null else m.get("own")
+		if g == null:
+			continue
+		var c: PoiCanvas = m["canvas"]
+		for k in range(0, c.sz, 3):
+			for i in range(0, c.sx, 3):
+				var gap := g.world_gap(g.mid.x + (float(i - c.cx) + 0.5) * PoiCanvas.S, g.mid.y + (float(k - c.cz) + 0.5) * PoiCanvas.S)
+				room += int(gap > 0.3)
+				grown += int(gap > 0.3 and c.vol.get_voxel(i, c.gy + 6, k) != 0)
+	_gate("PB17", grown == 0, kind + ": the meadow comes up to what stands there and not through it", "%d through, %d spots free" % [grown, room])
+	if made[0].get("own") != null:
+		var g: OwnGround = made[0]["own"]
+		var sm := g.mesh()
+		if sm != null:
+			var arr := sm.surface_get_arrays(0)
+			var told := _told(g, arr)
+			arr[Mesh.ARRAY_TEX_UV2] = null
+			var mute := _told(g, arr)
+			_gate("PB19", told.y > 0 and told.x == told.y and mute.x == 0, kind + ": its ground tells the shader where it is bare", "%d of %d cells; planted, a mesh that tells nothing: %d" % [told.x, told.y, mute.x])
+	if kind == "fishing_weir":
+		var fine := _trodden_seen(kind, int(PoiBody.row(kind).get("relief", PoiBody.RELIEF)))
+		var coarse := _trodden_seen(kind, PoiBody.RELIEF)
+		_gate("PB18", fine.y > 300 and fine.x >= 0.9 * fine.y and coarse.x < 0.9 * coarse.y, kind + ": its trodden ground lies on the turf, and no step over it",
+			"%d of %d cells seen; planted, the land read at %d points a side: %d of %d" % [fine.x, fine.y, PoiBody.RELIEF, coarse.x, coarse.y])
+	if kind in ["fishing_weir", "waterhole"]:
+		for rise: float in [0.9, 2.6, 3.4]:
+			var hook := "door" if kind == "fishing_weir" else "act:help"
+			var sill := _buried(kind, hook, rise)
+			_gate("PB20", sill.y > 0.0 and sill.x < 0.3, kind + ": what stands on its bank is not buried where that rises %.1f m" % rise, "%d times %s, the land %.2f m over it at worst" % [int(sill.y), hook, sill.x])
+	if kind == "waterhole":
+		var seen := _trodden_seen(kind, int(PoiBody.row(kind).get("relief", PoiBody.RELIEF)))
+		_gate("PB18", seen.y > 300 and seen.x >= 0.9 * seen.y, kind + ": its trodden ground lies on the turf, and no step over it", "%d of %d cells seen" % [seen.x, seen.y])
 	var out: Array = [{}]
 	var spec: Dictionary = (made[0]["spec"] as Dictionary).duplicate(true)
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: out[0] = PoiBody.make(spec)))

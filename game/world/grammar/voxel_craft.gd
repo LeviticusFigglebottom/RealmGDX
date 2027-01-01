@@ -1053,7 +1053,10 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			if kind.ends_with("_cap"):
 				p.box(&"strata" if kind == "dry_wall_cap" else &"stone", 2, 14, 2, 5, 16, 5)
 			elif variant % 3 == 0 and kind == "wall":
-				p.box(&"moss", 0, 14, 0, 7, 14, 7)
+				for mz in 8:                              # a cushion of moss that thins out over the stone, not a lid of turf
+					for mx in 8:
+						if Vector2(mx - 2 - variant % 2, mz - 4).length() + p.r(mx * 8 + mz + 40) * 2.4 < 4.0:
+							p.box(&"moss", mx, 14, mz, mx, 14, mz)
 		"hedge", "thorn_hedge":
 			var top := 13 + (variant % 3) * 2
 			var ids2: Array = pal.groups[&"bush"]
@@ -1179,9 +1182,6 @@ func _shrine(sd: int) -> Dictionary:
 	p.light(3, 30 + p.gy, 2, Color(1.0, 0.74, 0.40), 1.2, 4.5)
 	p.box(&"moss", -12, 3, -10, -10, 3, -6)
 	p.box(&"moss", 8, 6, 3, 9, 6, 7)
-	for i in 6:
-		var a := float(i) * TAU / 6.0 + 0.4
-		p.tuft(int(cos(a) * 17.0), int(sin(a) * 15.0) + 2, 4 + (i % 2), &"tuft", &"flower" if i % 2 == 0 else &"")
 	p.hook("pray", 0, 16)
 	p.hook("offering_spot", 0, 9)
 	return _finish(p)

@@ -407,6 +407,11 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
 	node.global_transform = Transform3D(Basis(Vector3.UP, float(lie["yaw"])), Vector3(mid.x, float(r["floor"]) + LIFT_M, mid.y))
+	var free: OwnGround = made.get("free")
+	if free != null:                                             # no ground of its own: only where the grass may come up beside it
+		free.mid = mid
+		free.yaw = float(lie["yaw"])
+		OwnGround.lay(id, free)
 	var own: OwnGround = made.get("own")
 	if own != null:
 		own.mid = mid

@@ -1,11 +1,10 @@
-class_name PoiFinds
 extends RefCounted
 ## What a place gives its first finder (an act's `first`, data/surfacing/wild_places.json) lies there to be seen until he has it: beside the
 ## thing its deed is done at, on whatever is there to lay it on, else on the ground. Its forms are data (surfacing/bodies/_finds.json), carved
 ## by PoiFine; nobody stumbles over them. PoiBody.make calls `lay`; `marks.found` (ValleyPlaces.body_state) says what is gone. Any thread.
 
 const FORMS := "surfacing/bodies/_finds.json"
-const AHEAD: Array[float] = [0.55, 0.7, 0.4, 0.85, 1.0]        # how far before him who stands there, best first
+const AHEAD: Array[float] = [0.55, 0.7, 0.4, 0.85, 1.0, 0.25, 0.1]        # how far before him who stands there, best first
 const ASIDE: Array[float] = [0.0, -0.3, 0.3, -0.55, 0.55]
 const TABLE_M := 1.25                                          # nobody lays a thing higher than he sees
 const CM := 0.01
@@ -67,22 +66,94 @@ static func spot(c: PoiCanvas, spec: Dictionary, choice: String, form: Dictionar
 		var s := PoiBody.spot_of(String(spec["kind"]))
 		from = Vector3(s.x, PoiBody.land_at(spec, s.x, s.y) if String(PoiBody.row(String(spec["kind"])).get("lay", "level")) == "open" else 0.0, s.y)
 	var foot := c.vy(from.y)
+	var never := {}                                            # voxels one does not lay a thing on: water, and what PoiFine puts a carved cask in place of
+	for q: Dictionary in c.get_meta(PoiGem.META, []):
+		if String(q["form"]) == "fine" and String(q["what"]) != "chest":
+			for cell: int in q["cells"]:
+				never[cell] = true
+	var wet := c.ids("water")
 	var best := Vector3.INF
 	var score := -INF
 	for a in AHEAD.size():
 		for s2 in ASIDE.size():
 			var p := from + Vector3(ASIDE[s2], 0.0, AHEAD[a]).rotated(Vector3.UP, yaw)
 			var top := _top(c, c.vi(p.x), c.vk(p.z), foot)
-			if top < 0:
+			if top < 1 or never.has(PoiGem.cell(c, c.vi(p.x), top - 1, c.vk(p.z))) or c.vol.get_voxel(c.vi(p.x), top - 1, c.vk(p.z)) in wet:
 				continue
 			var up := float(top - foot) * PoiCanvas.S
 			var good := (2.0 if up > 0.3 else 0.0) - 0.2 * float(a) - 0.1 * float(s2) - (absf(up) if up <= 0.3 else 0.0)
+			for g: Dictionary in c.plants:                          # not in a tuft of reeds
+				var o := (g["at"] as Transform3D).origin
+				if Vector2(o.x - p.x, o.z - p.z).length() < 0.35:
+					good -= 1.5
+					break
 			if good > score:
 				score = good
 				best = Vector3(p.x, float(top - c.gy) * PoiCanvas.S, p.z)
 	if best.is_finite():
 		return best
-	return from + Vector3(0.0, 0.0, 0.5).rotated(Vector3.UP, yaw)
+	var last := from + Vector3(0.0, 0.0, 0.25).rotated(Vector3.UP, yaw)      # nowhere level: on whatever is under his hand
+	var y := foot + int(TABLE_M * PoiCanvas.INV)
+	while y > maxi(foot - 4, 1) and c.vol.get_voxel(c.vi(last.x), y - 1, c.vk(last.z)) == 0:
+		y -= 1
+	last.y = float(y - c.gy) * PoiCanvas.S if y > maxi(foot - 4, 1) else from.y
+	return last
+
+
+## The finds of a canvas, taken from what is carved with the body: they are laid last, on what is drawn in the end.
+static func apart(c: PoiCanvas) -> Array:
+	var out: Array = []
+	var rest: Array = []
+	for q: Dictionary in c.get_meta(PoiGem.META, []):
+		(out if String(q.get("what", "")) == "find" else rest).append(q)
+	if not out.is_empty():
+		c.set_meta(PoiGem.META, rest)
+	return out
+
+
+## Each on the surface that is there when all is made: smooth earth, living rock, a board. `faces`: the triangles one walks on; `seen`: surfaces that
+## are drawn finer than one walks on them (rock), as arrays of a mesh. Its land where there is none.
+static func settle(finds: Array, faces: PackedVector3Array, seen: Array, spec: Dictionary) -> void:
+	for q: Dictionary in finds:
+		var at: Vector3 = (q["xf"] as Transform3D).origin
+		var land := PoiBody.land_at(spec, at.x, at.z)
+		var y := under(faces, at.x, at.z, at.y + 0.6)
+		for arr: Array in seen:
+			y = maxf(y, under_drawn(arr, at.x, at.z, at.y + 0.6))
+		if y < land and y > land - 0.3 or not is_finite(y):      # a skin that dives into the turf there, or nothing of the body at all
+			y = land
+		q["xf"] = Transform3D((q["xf"] as Transform3D).basis, Vector3(at.x, y, at.z))
+
+
+## The same of a drawn surface (arrays of a mesh).
+static func under_drawn(arr: Array, x: float, z: float, top: float) -> float:
+	if arr.size() < Mesh.ARRAY_MAX or not arr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return -INF
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	return under(arr[Mesh.ARRAY_VERTEX], x, z, top, ix)
+
+
+## The highest of these triangles at (x, z) that is no higher than `top`; -INF for none. `ix`: their corners, where they share them.
+static func under(v: PackedVector3Array, x: float, z: float, top: float, ix := PackedInt32Array()) -> float:
+	var out := -INF
+	var shared := not ix.is_empty()
+	for t in range(0, (ix.size() if shared else v.size()) - 2, 3):
+		var a := v[ix[t]] if shared else v[t]
+		var b := v[ix[t + 1]] if shared else v[t + 1]
+		var c := v[ix[t + 2]] if shared else v[t + 2]
+		if a.x < x and b.x < x and c.x < x or a.x > x and b.x > x and c.x > x or a.z < z and b.z < z and c.z < z or a.z > z and b.z > z and c.z > z:
+			continue
+		var d := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+		if absf(d) < 1e-7:
+			continue
+		var p := ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d
+		var q := ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d
+		if p < -1e-4 or q < -1e-4 or p + q > 1.0001:
+			continue
+		var y := p * a.y + q * b.y + (1.0 - p - q) * c.y
+		if y <= top and y > out:
+			out = y
+	return out
 
 
 ## The first free layer over what lies at (i, k), if it is level for a hand's breadth round and open above; -1.

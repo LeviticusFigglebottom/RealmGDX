@@ -792,7 +792,21 @@ void fragment() {
 	float meet = 0.0;
 	// Belorgard in its own climate has no page of the country, but its cells are told too (home_cover): near by its ways end as softly.
 	bool home_soft = !region_look && home_cover_on && px < SOFT_PX && textureSize(look_pal, 0).x > 80;
-	if ((region_look || home_soft) && !far_ground && world_nrm.y > 0.04 && (grown(mat) || (px < SOFT_PX && soft(mat)))) {
+	// The ground a place brings with it (OwnGround) lies over the page, and the page tells only the turf under it: it says itself where it is bare.
+	bool bared = false;
+	if (UV2.x > 63.5 && !far_ground && world_nrm.y > 0.04) {
+		vec2 q = floor(world_pos.xz * 16.0 + 0.002) / 16.0;
+		float torn = 1.0 - smoothstep(0.1, 0.6, px);
+		bared = UV2.y + ((vnoise(q * 4.3 + 11.0) - 0.5) * 0.5 + (h2(floor(q * 8.0 + 0.01) + 5.0) - 0.5) * 0.24) * torn > 0.5;
+		int here = (bared ? int(UV2.x - 63.5) : (mat < 4 ? mat : 0)) * 4 + clamp(int(vnoise(q * 0.7 + 5.0) * 4.0), 0, 3);
+		if (bared || mat >= 4) {
+			alb *= lk_pal(look_def_row, here).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = here;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+	}
+	if (!bared && (region_look || home_soft) && !far_ground && world_nrm.y > 0.04 && (grown(mat) || (px < SOFT_PX && soft(mat)))) {
 		root = hung(world_pos.xz, world_nrm, px);
 		int fr = px < SOFT_PX ? soft_cover(world_pos.xz + root, ms, tone, meet) : frayed(world_pos.xz + root, mat, state, px);
 		if (fr != ms) {
