@@ -100,8 +100,13 @@ func _exit_tree() -> void:
 	clear_captions()
 
 
+var _stood_over := 0.0           # Layout.prompt_over when it was last laid
+
+
 func _process(delta: float) -> void:
 	step(delta)
+	if not is_equal_approx(_stood_over, Layout.prompt_over):
+		_layout()
 	# P1 perf (round six): no caption on show and none waiting, nothing to do until one is pushed.
 	if _active_captions.is_empty() and _pending.is_empty():
 		set_process(false)
@@ -230,7 +235,8 @@ func _layout() -> void:
 		Layout.tag(_panel, Layout.SOUND)
 		return
 	# The pill's bottom edge is the subtitle region's (HudLayout), above the interact prompt.
-	var bottom := -(canvas.y - Layout.region(Layout.SUBTITLE, canvas).end.y)
+	_stood_over = Layout.prompt_over
+	var bottom := -(canvas.y - Layout.region(Layout.SUBTITLE, canvas).end.y) - _stood_over
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
