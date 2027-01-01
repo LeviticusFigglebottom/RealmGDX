@@ -70,7 +70,7 @@ func _talk_button(talk: ValleyTalk, id: String) -> bool:
 		if b != null:
 			b.pressed.emit()
 			return true
-		if not (id.begins_with("topic:") or id.begins_with("rumours:") or id == "errand:ask"):
+		if not (id.begins_with("topic:") or id.begins_with("rumours:")):
 			return false
 		for turn: String in [TalkMenu.QUESTIONS, "menu:group:goods" if id.begins_with("rumours:") else "", TalkMenu.MORE]:
 			b = _on_page(talk, turn) if turn != "" else null
@@ -260,11 +260,6 @@ func _run() -> void:
 		ends = (talk.last_response.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour_end")
 		if not ends.is_empty():
 			break
-		var own: bool = (talk.last_response.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "errand")
-		if own and await _talk_button(talk, "errand:ask"):          # she has a favour to ask, and that stands first till he has answered it
-			await _frames(3)
-			print("    her favour, turned down: %s" % await _talk_button(talk, "errand:no"))
-			await _frames(3)
 		talk.talk_to(talk.talking)
 		await _frames(2)
 	var once := book.to_answer(slot, "resident:" + trader, ValleyRumours.today(v), ValleyRumours.ANSWER_DAYS)

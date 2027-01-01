@@ -44,7 +44,8 @@ func _inside() -> bool:
 	return false
 
 
-## The guest with the most room round them: a cut is an arm's length wide, and on a full bench it met the neighbour.
+## The guest with the most room round them, one of those who stand their ground if there is one: a cut is an arm's length wide, and on a full
+## bench it met the neighbour; whoever is timid is out of the door and down the street before the second.
 func _guest() -> ValleyResidents.Agent:
 	var best: ValleyResidents.Agent = null
 	var most := -1.0
@@ -56,11 +57,12 @@ func _guest() -> ValleyResidents.Agent:
 		for o: ValleyResidents.Agent in lf.folk.agents:
 			if o != a and ev.seated.has(o.key):
 				near = minf(near, o.pos.distance_to(a.pos))
+		near += 20.0 if lf.folk.stands(a) else 0.0
 		if near > most:
 			most = near
 			best = a
 	if best != null:
-		print("INFO %s is chosen, the next one sits %.1f m off" % [best.key, most])
+		print("INFO %s is chosen, stands %s, the next one sits %.1f m off" % [best.key, most >= 20.0, fmod(most, 20.0)])
 	return best
 
 
@@ -106,6 +108,12 @@ func _run() -> void:
 			break
 	c.gate("LI1", not lf.row_of(key).is_empty() and lf.warnings > 0, "a cut at the one on the bench frightens them up", "%s, %s, he at %s, they at %s" % [_state(key), str(lf.said), _hero().global_position, a.pos])
 	var down := await _fell(a)
+	if not down:                                 # got away: another of those who still sit there
+		var b := _guest()
+		if b != null and b.key != key:
+			a = b
+			key = a.key
+			down = await _fell(a)
 	await _finish(a)
 	var book := lf.book()
 	var lies: Array = book.fallen.get(key, {}).get("pos", [0.0, -999.0, 0.0])
