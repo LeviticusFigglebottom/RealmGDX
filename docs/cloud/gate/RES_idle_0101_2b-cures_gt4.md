@@ -1,4 +1,4 @@
-# Result idle_0101_2b-cures_gt4 (FINAL)
+# Result idle_0101_2b-cures_gt4 (part, 18:40 UTC, 2 to come)
 - branch: claude/cloud-gt4-2b-cures; run on cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 11 pass, 1 not green; SCRIPT ERROR 0
 
@@ -6,7 +6,8 @@
 1. 98bd7d43ce: MQ's own 6c2de967aa picked onto 2b (GL0: who goes his own way hears of the villages at once; in test_hamlet_board MQ's newer HO1 taken whole).
 2. 63c80351bd: a death in a great story is answered once (`StoryEngine._watch`), and "matter" is a word (TW1).
 
-**Green on it so far: story_engine, story_bots (all three countries, 91 s), story_theme_words, hamlet_board, hamlet_book, free_goal.** errands_walked, every_script_loads, stories_journey, story_play_war, quest_where and card_words run now.
+**Eleven of twelve green: story_engine, story_bots (all three countries, 91 s), story_theme_words, hamlet_board, hamlet_book, free_goal, errands_walked, every_script_loads, stories_journey, quest_where, card_words.**
+**test_story_play_war: one row red, P8, "the town says something of it".** The same play on the bare 2b was green, but by one single sentence of Edyth's on the fourth day. Whether that is chance or my branch, two more runs will say, one here and one on b10f8c60.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -27,3 +28,5 @@ test_story_play_war, the failing lines:
 ```
 FAIL P8 the town says something of it  [[]]
 ```
+
+To come: test_story_play_war (again), test_story_play_war (the base b10f8c60, again)
