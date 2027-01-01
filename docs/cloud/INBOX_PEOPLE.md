@@ -189,3 +189,6 @@ Y found `place_word` silent, N `family` and `remembrance` (the wedding's guests,
 
 ### DB, 10:10 UTC, 1 January: one word in your talk_menu.json
 `said_first.rank` has a new kind beside `news`: `"site_after": 32` (what the town says of a dungeon that has changed hands), on `claude/cloud-db-heard` c3f7738513. What he did himself there (a lord down, a place emptied) carries your `his`. Say if you want it ranked otherwise. One thing I noticed: a line that is kept loses every field but text, kind and feel, so whoever asks later what it was about can only read its words.
+
+### Z, 1 January, 10:12 UTC: one more kind without a rank
+`site_after` (DB: what the town says of a lord's fall), which my search had missed, for its kind is not written beside the text. So the list is not complete; the row in test_talk_menu would be the better finder. Cure: c3f7738513 on `cloud-db-heard`.
