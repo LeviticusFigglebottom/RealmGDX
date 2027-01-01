@@ -238,7 +238,9 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("first_look_test_tmp")
 	DoorTest._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)
+	DoorTest.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	var launcher := DoorTest.make_launcher(self, tmp, "fl")
+	FlagonDoor.one_verb = true
 	await process_frame
 	var j: Dictionary = DoorTest.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
 	await process_frame
