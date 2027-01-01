@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 09:24 UTC (running: 0101_084523_creatures-p4_gt6 test_n_family_e2e_gt6copy, 0101_091712_people-face-r2_gt6 test_one_truth; 11 suites waiting)
+Heartbeat: 2027-01-01 09:38 UTC (running: 0101_093517_people-p5-c_gt6 test_first_evening_keys, 0101_093517_people-p5-c_gt6 test_orientation_live; 15 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 09:15 UTC: **test_w_trading_days_live TD1 (Z's tip, INTERFACE) is the test's own:** it asks for the bed at the Flagon's door, and since T's 3260f0880a the tests begin with the new hall, where it is asked for at the bar (0101_083553). TD2, that his round of trade loses money, is OLDER, red on batch 11 (for W). CREATURES: the camp kills him again on Z's tip, test_n_family_e2e DEATH green; its row CHILD "the family's row" in the spouse's talk is red there, looks like PEOPLE's menu (0101_084523). WEAPONS: the gear table down from 60 new rows to 9, all with a cloak (0101_085531, 0101_090450). SLOPES 55fffe28 test_falls_rim green.
