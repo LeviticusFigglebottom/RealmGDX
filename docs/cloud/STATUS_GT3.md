@@ -1477,3 +1477,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:39 UTC: GT3 takes of 0101_003827_quests-yy (8b686a23): test_hurt_on_the_way. Results in RES_0101_003827_quests-yy_gt3.md.
 - 2027-01-01 00:39 UTC: GT3 takes of 0101_003909_quests-zz (a171c94e): test_db_barrow_e2e. Results in RES_0101_003909_quests-zz_gt3.md.
 - 2027-01-01 00:42 UTC: GT3 takes of 0101_004150_worldgen-dun2-p4 (b772f39d): test_every_script_loads test_site_presets test_site_kept test_db_mouths zz_dun. Results in RES_0101_004150_worldgen-dun2-p4_gt3.md.
+- 2027-01-01 00:47 UTC: GT3 takes of 0101_004628_quests-yc (b54da139): test_db_barrow_e2e. Results in RES_0101_004628_quests-yc_gt3.md.
