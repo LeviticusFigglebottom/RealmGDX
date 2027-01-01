@@ -45,6 +45,7 @@ static func deal(plan: Dictionary, play: int) -> Dictionary:
 	var posts := SitePosts.of(plan)
 	for x: Dictionary in (posts.price as Array) + (posts.rests as Array) + (posts.held as Array):
 		busy[String(x.room)] = true
+	busy.merge(riddle_rooms(plan))
 	var ids: Array = (L.rooms as Dictionary).keys()
 	ids.sort()
 	var best := {}
