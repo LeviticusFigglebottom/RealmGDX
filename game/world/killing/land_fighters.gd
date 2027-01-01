@@ -96,7 +96,7 @@ func tick(dt: float) -> void:
 	var enc := _enc()
 	if enc != null and enc.floor_fn != Callable(self, &"boards_at"):
 		enc.floor_fn = Callable(self, &"boards_at")
-	folk.read(lv.player_actor.global_position, dt, not rows.is_empty() or not runs.is_empty())
+	folk.read(lv.player_actor.global_position, dt, not rows.is_empty() or not runs.is_empty() or beasts.up())
 	for e: int in rows.keys():             # the place fell asleep about them
 		if not folk.stands((rows[e]["a"] as ValleyResidents.Agent)):
 			_enc().remove_battle_fighter(String(rows[e]["f"]["id"]))
@@ -125,6 +125,7 @@ func _leave() -> void:
 	horn.close()
 	rows.clear()
 	runs.clear()
+	beasts.clear()
 	_wait = {}
 	_eyed = null
 	for key: String in dead.bodies.keys():

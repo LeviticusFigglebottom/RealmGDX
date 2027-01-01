@@ -69,7 +69,7 @@ var _card_slot := -1
 
 func interact_candidates(lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	var e: Dictionary = _live.get(_slot(lv), {})
-	if e.is_empty() or String(e.get("state", "")) != "waiting":
+	if e.is_empty() or String(e.get("state", "")) != "waiting" or e.has("fright"):
 		return []
 	return [{"id": ID_PREFIX + str(int(e["id"])), "pos": e["pos"], "reach": float(_pacing().get("reach_m", 4.5)), "fixed": true}]
 
@@ -831,6 +831,8 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var ep: Vector3 = e["pos"]
 	var dist := Vector2(pos.x - ep.x, pos.z - ep.z).length()
 	match String(e["state"]):
+		"waiting" when _frightened(lv, slot, e, dist):
+			pass
 		"waiting":
 			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)):
 				_wander_off(lv, slot, e, true)      # they left on their own: told, if they were seen
@@ -841,6 +843,46 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 		_:
 			if dist > float(p.get("done_clear_m", 40.0)) or now - float(e.get("done_min", now)) > float(p.get("corpse_min", 30.0)):
 				_clear(lv, slot)
+
+
+const FRIGHT_LOOK_S := 0.25
+const GONE_S := 9.0                     # so long they run before they are out of the meeting
+
+## Cloud WE (docs/cloud/we/fear.md): a beast of the wild comes near those who stand here for him. Who bears arms, or is the beast, does not ask; the
+## others are startled and run, and the meeting is over. Not while he has their card open. True while they are at it. Nothing of it is saved: after a
+## load they stand there, and see it again.
+func _frightened(lv: Node, slot: int, e: Dictionary, dist: float) -> bool:
+	var spec := _spec(String(e["kind"]))
+	var c: Dictionary = e["cast"]
+	if spec.has("fighters") or String(c.get("monster", "")) != "" or String(c.get("quarry", "")) != "" or BeastFear.answer(String(c.get("role", ""))) != BeastFear.RUN:
+		return false
+	var play := float(WildEncounterLog.of(lv.get(&"session")).slot(slot).get("play_s", 0.0))
+	var f: Dictionary = e.get("fright", {})
+	if f.is_empty():
+		if play < float(e.get("looks_at", 0.0)) or _card != null and is_instance_valid(_card) and _card.is_open():
+			return false
+		e["looks_at"] = play + FRIGHT_LOOK_S
+		var b := BeastFear.near(lv, e["pos"])
+		if b.is_empty():
+			return false
+		f = {"since": play, "beast": b, "runs": false}
+		e["fright"] = f
+		_stand_ins(e, &"startled", b["pos"], 0.0)
+	var t := play - float(f["since"])
+	if t >= BeastFear.num("startled_s") and not bool(f["runs"]):
+		f["runs"] = true
+		_stand_ins(e, &"flees", (f["beast"] as Dictionary)["pos"], BeastFear.num("run_mps"))
+		if dist < 60.0:
+			ValleyFirstHour.tell(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_ran", "")), (e["vars"] as Dictionary).merged({"beast": BeastFear.word(String((f["beast"] as Dictionary)["species"]))}, true)), "road")
+	if t >= GONE_S:
+		_wander_off(lv, slot, e, false)
+	return true
+
+
+static func _stand_ins(e: Dictionary, what: StringName, of: Vector3, mps: float) -> void:
+	for n: Variant in e["nodes"]:
+		if is_instance_valid(n) and n is StandIns:
+			(n as StandIns).frighten(what, of, mps)
 
 
 func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:

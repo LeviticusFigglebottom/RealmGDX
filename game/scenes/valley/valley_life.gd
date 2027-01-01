@@ -53,6 +53,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
+	add_provider("graves", GraveFire.new())  # lane creatures: a dead man asleep in his grave, and a light in the hand (game/world/wilds/grave_fire.gd)
 	add_provider("fireside", ValleyFireside.new())  # who sits by the Flagon's fire because of what the hero did (valley_fireside.gd)
 	add_provider("habits", ValleyHabits.new())  # cloud MQ: quirks seen and heard of an evening (game/world/matters)
 	add_provider("hamlets", ValleyHamlets.new())  # cloud MQ: what is going on in each hamlet of the near country (game/world/hamlets)

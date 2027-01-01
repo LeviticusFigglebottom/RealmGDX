@@ -156,6 +156,7 @@ func _monster(kind: String) -> Dictionary:
 		for k: Variant in row:
 			(row[k] as Dictionary)["pitch"] = float((row[k] as Dictionary).get("pitch", 1.0)) * float(v.get("pitch", 1.0))
 		if not row.is_empty():
+			row.merge((_doc.get("arts", {}) as Dictionary).get(kind, {}) as Dictionary, true)
 			out = row
 			out["mouth_m"] = float(MonsterLook.stature(DungeonBestiary.creature_of(kind)).get("height", 1.0)) * 0.85
 		_monsters[kind] = out

@@ -239,17 +239,20 @@ func subjects(lv: Node) -> Array:
 	var hn := String(topics.get("heard_name", "{road}"))
 	if b != null:
 		for e: Dictionary in b.heard(_slot(lv), d, hfade):
+			if not told_now(String(e.get("kind", "")), TownLife.hour_of(lv)):
+				continue
 			var at := Vector3(float(e["pos"][0]), 0.0, float(e["pos"][1]))
 			var road := nearest_road(rds, at, near)
 			var name := String(e.get("name", ""))
 			if name == "":
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
-				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard", "says": (topics.get("heard_says", {}) as Dictionary).get(String(e.get("kind", "")), [])})
 	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
 	out.append_array(_trade_subjects(lv))
+	out.append_array(_beast_subjects(lv, rds, near))
 	out.append_array(_made_subjects(lv, rds, near))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
@@ -379,6 +382,45 @@ static func town_by(lv: Node, p: Vector3) -> String:
 			bd = d
 			best = String(h["name"])
 	return best
+
+
+const BEASTS_M := 900.0
+
+## The lairs of the lands' own beasts within a walk of him (WildMonsters.plan: they are where they will be met), each with what people
+## say of that kind (the theme's monsters/species.json `rumours`). Only of kinds a journey's country number brought.
+func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var wm := (w as Object).get(&"wild_monsters") as WildMonsters if w is Object and is_instance_valid(w) else null
+	var who := lv.get(&"player_actor") as Node3D if lv != null else null
+	if wm == null or who == null or not wm.enabled():
+		return out
+	var words: Dictionary = ThemeData.table("monsters/species.json").get("species", {})
+	for pl: Dictionary in wm.lairs_about(Vector2(who.global_position.x, who.global_position.z), BEASTS_M):
+		var said: Dictionary = words.get(String(pl.species), {})
+		var talk := talk_of(said)
+		var says: Array = talk.says
+		if not wm.is_new_kind(String(pl.species)) or says.is_empty():
+			continue
+		var at := Vector3((pl.at as Vector2).x, 0.0, (pl.at as Vector2).y)
+		out.append({"id": "beast:%d" % int(pl.id), "topic": "beasts", "level": 0 if wm.cleared.has(int(pl.id)) else (1 if int(pl.n) < 2 else 2),
+			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
+			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says, "plain": talk.plain, "press": talk.press})
+	return out
+
+
+## What people say of a kind of the open country (the theme's monsters/species.json): {says, plain, press}. Each lair is told of once: where
+## there is a thing one must know to live through it (`first`), that is what is told, by whoever it is, truly, and before other news.
+static func talk_of(said: Dictionary) -> Dictionary:
+	var first := String(said.get("first", ""))
+	if first != "":
+		return {"says": [first], "plain": true, "press": 4.0}
+	return {"says": (said.get("rumours", []) as Array).filter(func(l: String) -> bool: return not l.contains("{")), "plain": false, "press": 1.0}      # (one with a slot wants an event to fill it)
+
+
+## What came in the night is not spoken of before it is light.
+static func told_now(kind: String, hour: float) -> bool:
+	return kind != "knock" or (hour >= 6.0 and hour < 20.0)
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
@@ -525,8 +567,9 @@ func hear_event(lv: Node, ev: Dictionary) -> bool:
 	var id := String(ev.get("id", "%s:%d:%d:%d" % [kind, roundi(p.x), roundi(p.z), today(lv)]))
 	var row := {"id": id, "kind": kind, "pos": [roundi(p.x), roundi(p.z)], "day": today(lv), "name": String(ev.get("name", "")), "level": int(ev.get("level", 2))}
 	var fresh := b.hear(_slot(lv), row, int(_reg("heard_cap", 16)))
-	if fresh and mill.danger_weight("seen") > 0.0:
-		knowledge(lv).danger(_slot(lv), p, mill.danger_weight("seen"), _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
+	var weight := mill.danger_weight(String(((_words("topics")).get("heard", {}) as Dictionary).get(kind, "seen")))
+	if fresh and weight > 0.0:
+		knowledge(lv).danger(_slot(lv), p, weight, _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
 	return fresh
 
 

@@ -69,6 +69,7 @@ const E := preload("res://people/people_enums.gd")
 
 var _lv: WeakRef = null
 var dead: TownDead = null
+var beasts: BeastAlarm = null           # who runs when a beast of the wild comes (cloud U), null for the road's people
 var rows: Dictionary = {}             # eid -> {a: Agent, f: fighter record, warned_at, last_at, told, guard}
 var _warned: Dictionary = {}          # eid -> when he last lifted a hand to them (outlives the body)
 var _hurt: Dictionary = {}            # key -> {day, frac}
@@ -108,6 +109,7 @@ static var planted_all_meant := false # tests only (test_struck_people): every b
 func _init(lv: Node) -> void:
 	_lv = weakref(lv)
 	dead = TownDead.new(self)
+	beasts = BeastAlarm.new(self)
 
 
 func valley() -> LivingValley:
@@ -126,7 +128,7 @@ func _res() -> ValleyResidents:
 
 ## Is this one struck, fighting, down or running from him now? Then nobody asks them for a talk or a remedy.
 func in_a_fight(a: ValleyResidents.Agent) -> bool:
-	return rows.has(a.eid) or (runs.has(a.eid) and not _looks_on(a))
+	return rows.has(a.eid) or (runs.has(a.eid) and not _looks_on(a)) or beasts != null and beasts.stirred.has(a.eid)
 
 
 func row_of(key: String) -> Dictionary:
@@ -163,6 +165,8 @@ func tick(dt: float) -> void:
 	_empty_the_hall(dt)
 	for e: int in rows.keys():
 		_go_on(rows[e], res, hero)
+	if beasts != null:
+		beasts.tick(dt)
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
 	_round_the_kneeler()

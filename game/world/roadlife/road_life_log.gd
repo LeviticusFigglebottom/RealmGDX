@@ -9,7 +9,8 @@ extends RefCounted
 ##            (the oldest by `last` goes first)
 ##   dangers  [{road, s, x, z, t, level, what}]: where this slot saw travellers flee (the road thins there until it
 ##            fades); capped at talk.danger_cap
-##   fled     sid -> {road, t, s, heading}: a party running back the way it came (the model's saved delta)
+##   fled     sid -> {road, t, s, heading}: a party running back the way it came (the model's saved delta); from a beast also {mps, beast, id, way,
+##            v, lost, door}, and once it has come back {turn}
 ##   den      optional, cloud W (RoadDen): the last cart beasts stopped by the home town, where it lies, and how far he is with it
 ## Nothing else of a party is saved: where it is follows from the valley time and the world (RoadParties).
 ## Per player slot; the object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
@@ -122,7 +123,7 @@ func prune(s: int, now: float, max_age: float) -> void:
 	var fl: Dictionary = slot(s)["fled"]
 	for k: String in fl.keys():
 		var t := float((fl[k] as Dictionary).get("t", 0.0))
-		if now - t > max_age or t > now + 5.0:
+		if now - t > max_age * (3.0 if (fl[k] as Dictionary).has("turn") else 1.0) or t > now + 5.0:      # one that came back goes on by it till its way is done
 			fl.erase(k)
 
 

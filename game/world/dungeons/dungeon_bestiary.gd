@@ -1090,7 +1090,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 		t = EncounterTuning.kind(String(ai.species_data.get("archetype_id", "")))
 		if t.is_empty():
 			return
-		rec.pace = maxf(0.1, float(t.get("pace_mps", AI_WALK_MPS)) / AI_WALK_MPS)
+	if t.has("pace_mps"):
+		rec.pace = maxf(0.1, float(t.pace_mps) / AI_WALK_MPS)
 	if t.has("windup_s"):
 		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
 	rec.recover_s = float(t.get("recover_s", rec.recover_s))
@@ -3791,6 +3792,8 @@ func _sync_crowds(dt: float) -> void:
 			phase = 1.0 - float(rec.reel_t) / float(rec.reel_all)
 		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0 and not _gathers(rec):
 			clip = "stand"                                # his blow is spent: he gathers himself, he is not struck
+		elif crowd.has_clip("burns") and LightTemper.burns(rec):      # it beats at the flames on it, and goes back
+			clip = "burns_back" if metres > 0.004 else "burns"
 		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false)) and not _gathers(rec)):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4

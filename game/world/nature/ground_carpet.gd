@@ -459,10 +459,50 @@ static func cells_of(cols: Dictionary, size: float) -> Array:
 	return out.keys()
 
 
-func _without_bare(plants: Dictionary) -> Dictionary:
+## Ground where fire has stood and nobody will see it green again (GraveDress): Vector2i column -> 0 its middle .. 1 its edge. There the
+## grass stands thin, short and black, and fades outward into the meadow; flowers only come back at the edge.
+static var singed := {}
+const CHAR := Color(0.010, 0.008, 0.006)       # linear, as the turf's own colour  # theme-lint: ok (charred grass)
+
+func singe(cols: Dictionary, on := true) -> void:
+	for c: Vector2i in cols:
+		if on:
+			singed[c] = cols[c]
+		else:
+			singed.erase(c)
+	for ring: String in _cells:
+		for c: Vector2i in cells_of(cols, CELL):
+			if (_cells[ring] as Dictionary).erase(c):      # (it grows anew, as the ground now is)
+				_dirty = true
+
+
+static func charred(buf: PackedFloat32Array, stride: int, by: Dictionary, grass: bool) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for o in range(0, buf.size(), stride):
+		var d := float(by.get(Vector2i(floori(buf[o + 3] * 4.0), floori(buf[o + 11] * 4.0)), 2.0))
+		if d > 1.0:
+			out.append_array(buf.slice(o, o + stride))
+			continue
+		if buf[o + 15] > (0.25 + 0.75 * d if grass else d * d * 0.8):      # (the plant's own number, 0..1)
+			continue
+		var one := buf.slice(o, o + stride)
+		if grass:
+			var high := lerpf(0.28, 0.9, d * d)
+			for i: int in [1, 5, 9]:                  # the plant's own up
+				one[i] *= high
+			var k := smoothstep(0.35, 1.0, d)
+			for i in 3:
+				one[12 + i] = lerpf(CHAR[i], one[12 + i], k)
+		out.append_array(one)
+	return out
+
+
+func _without_bare(plants: Dictionary, grown := false) -> Dictionary:
 	var out := {}
 	for kind: String in plants:
 		var buf: PackedFloat32Array = plants[kind]
+		if grown and not singed.is_empty():
+			buf = charred(buf, STRIDE, singed, kind.begins_with("grass") or kind.begins_with("tuft"))
 		if not _bare.is_empty():
 			buf = thin(buf, STRIDE, _bare)
 		out[kind] = thin(buf, STRIDE, _burnt) if not _burnt.is_empty() else buf
@@ -645,8 +685,8 @@ func _gather() -> void:
 			var e: Array = j[1][i]
 			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
-			if not _bare.is_empty() or not _burnt.is_empty():
-				_cells[e[0]][e[1]] = _without_bare(out[i])
+			if not _bare.is_empty() or not _burnt.is_empty() or not singed.is_empty():
+				_cells[e[0]][e[1]] = _without_bare(out[i], true)
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
 		WorkerThreadPool.wait_for_task_completion(_pack_task)

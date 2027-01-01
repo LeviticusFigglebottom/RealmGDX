@@ -95,6 +95,8 @@ class Group extends RefCounted:
 	var spoke := false         # ... and its carter has said so
 	var led: Dictionary = {}   # cloud U: i -> {pos, yaw, speed, hide}: one of them whom somebody else leads (RoadFolk.write)
 	var turn := 0              # cloud U: how often others have come in place of those who were struck down here (RoadDead.turns)
+	var fright: Dictionary = {}       # cloud WE: what RoadFright says of them while a beast of the wild is near ({}: nothing)
+	var ran := 0.0             # ... and how fast they run from it, m/s (0: they do not)
 	var lat := NAN             # ... where across the road it drives while its road is cut (NAN: its lane)
 
 
@@ -139,6 +141,7 @@ var _glow: Material = null
 var _style: RigStyle = null
 var _rigs: CrowdRigFactory = null
 var _own_rigs := false
+var fright := RoadFright.new()     # cloud WE: who sees a beast of the wild (its `lv` is set by the AiDirector)
 var breaks := RoadBreaks.new()     # lane DG: where hands have cut a road
 var _time_s := 0.0
 var _last_min := -1.0
@@ -560,6 +563,7 @@ func tick(dt: float, players: Array) -> void:
 	var shadows := 0
 	var order: Array = []
 	breaks.tick(self, roads, dt)
+	fright.tick(dt)
 	for g: Group in groups:
 		g.t += dt
 		g.moving = g.moving_rank < share and not gone.has(g.id) or struck.has(g.id)
@@ -646,10 +650,11 @@ func tick(dt: float, players: Array) -> void:
 			var stands := g.slow <= 0.08
 			if not g.is_cart:
 				# A train follows its road: each mule goes where the one before it went, not swung round behind the leader.
-				var rp := road_point(g.road, clampf(g.s - back * g.s_dir, 0.0, float((roads[g.road] as Dictionary)["len"])))
-				var rd := (rp["d"] as Vector2) * g.s_dir
+				var along := g.s_dir * (float(g.fright["way"]) if g.ran > 0.0 else 1.0)
+				var rp := road_point(g.road, clampf(g.s - back * along, 0.0, float((roads[g.road] as Dictionary)["len"])))
+				var rd := (rp["d"] as Vector2) * along
 				var spot := (rp["p"] as Vector2) + Vector2(-rd.y, rd.x) * (g.lane + g.aside)
-				g.beasts.step(m, dt, spot, rd * g.speed * g.slow, atan2(rd.x, rd.y), WALK_MOST, g.beasts_fresh)
+				g.beasts.step(m, dt, spot, rd * maxf(g.speed * g.slow, g.ran), atan2(rd.x, rd.y), maxf(WALK_MOST, g.ran * 1.3), g.beasts_fresh)
 				mp = Vector3(g.beasts.at[m].x, 0.0, g.beasts.at[m].y)
 				beast_yaw = g.beasts.face[m]
 				rolled = g.beasts.travelled[m]
@@ -660,7 +665,7 @@ func tick(dt: float, players: Array) -> void:
 				g.plays.append(CreatureCrowd.Play.new())
 				g.plays[-1].phase = fmod(float(g.plays.size()) * 0.37, 1.0)
 			var crowd := _mule_mm["cart_harness" if g.is_cart else "pack_load"] as CreatureCrowd
-			crowd.advance(g.plays[m], "stand" if stands else "walk", dt, rolled, 0.35)
+			crowd.advance(g.plays[m], "stand" if stands else ("run" if g.ran > 0.0 and crowd.has_clip("run") else "walk"), dt, rolled, 0.35)
 			var bf := Vector3(sin(beast_yaw), 0.0, cos(beast_yaw))
 			var ahead := mp + bf * 0.7
 			var behind := mp - bf * 0.7
@@ -789,6 +794,22 @@ func _place(g: Group, dt: float, players: Array) -> void:
 					want_slow = minf(want_slow, (ahead - _cart_stop) / (_cart_slow - _cart_stop))
 		elif dist < _aside_m * 2.5 and ahead > -0.5:
 			want_aside = _aside_m * (1.0 if to.dot(right) <= 0.0 else -1.0)
+	var wheels := g.is_cart or g.mules > 0
+	g.fright = {} if struck.has(g.id) else fright.of(g.id, Vector3(p2.x, g.pos.y, p2.y), Vector3(d.x, 0.0, d.y), "hunter" if g.type == "hunter" else "", g.is_cart)
+	g.ran = 0.0
+	if not g.fright.is_empty():
+		if g.stop_i >= 0:
+			_end_stop(g)
+		if float(g.fright["way"]) == 0.0:
+			want_slow = 0.0
+		else:                                                   # the slot goes their way, at their pace, and the clock's own pace is taken out of it
+			g.ran = BeastFear.num("run_mps")
+			g.s_offset += (g.speed * g.slow - g.ran * float(g.fright["way"])) * dt
+			g.travel += (g.ran - g.speed * g.slow) * dt
+			d *= float(g.fright["way"])
+			want_slow = 1.0
+			want_aside = 0.0
+			give = 0.0
 	if hold or held.has(g.id):
 		want_slow = 0.0
 	if g.is_cart or g.mules > 0:
@@ -802,7 +823,6 @@ func _place(g: Group, dt: float, players: Array) -> void:
 		want_slow = 0.0
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
 	var was := g.aside
-	var wheels := g.is_cart or g.mules > 0
 	g.aside = move_toward(g.aside, want_aside, dt * (1.6 if not wheels else 0.9 * g.slow + 0.05 * float(g.yields)))      # a cart turns out as it rolls
 	p2 += right * g.aside
 	if wheels and dt > 0.0 and absf(g.aside - was) > 0.0001:
@@ -811,7 +831,10 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	if g.turning and dt > 0.0 and g.drawn:            # lane DG: a cart turned back goes about slowly
 		g.yaw = rotate_toward(g.yaw, atan2(d.x, d.y), dt * 0.7)
 	else:
-		g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
+		var to_yaw := atan2(d.x, d.y)
+		if not g.fright.is_empty() and g.ran == 0.0 and not wheels:          # they turn to it
+			to_yaw = RoadFright.faces(g.fright, g.pos)
+		g.yaw = lerp_angle(g.yaw, to_yaw, clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else to_yaw
 	if absf(angle_difference(g.yaw, atan2(d.x, d.y))) < 0.4:
 		g.turning = false
 	g.pos = Vector3(p2.x, _ground(p2.x, p2.y), p2.y)
@@ -914,7 +937,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			off = fwd * (-1.1 * float(i)) + right * (0.5 * float(i % 2))
 		var p := g.pos + off
 		var yaw := g.yaw
-		var pace := Vector2(fwd.x, fwd.z) * (g.speed * g.slow if g.stop_i < 0 else 0.0)
+		var pace := Vector2(fwd.x, fwd.z) * (maxf(g.speed * g.slow, g.ran) if g.stop_i < 0 else 0.0)
 		var stop_pose: StringName = &""
 		if blend > 0.0:
 			var spots: Array = stop["spots"]
@@ -929,7 +952,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			p = p.lerp(sp, blend)
 		var led: Dictionary = g.led.get(i, {})
 		if led.is_empty():
-			g.walkers.step(i, dt, Vector2(p.x, p.z), pace, yaw, WALK_MOST, g.fresh)
+			g.walkers.step(i, dt, Vector2(p.x, p.z), pace, yaw, maxf(WALK_MOST, g.ran * 1.3), g.fresh)
 		else:
 			stop_pose = &""
 			var lead := Vector2(sin(float(led["yaw"])), cos(float(led["yaw"]))) * float(led["speed"])
@@ -943,6 +966,8 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 		rig.set_casts_shadow(shadow and i == 0)
 		if do_pose:              # (the whole group at one rate)
 			var anim := g.anims[i]
+			var afraid := String(g.fright.get("phase", ""))
+			anim.fear = &"startled" if afraid == "startled" else (&"flees" if g.ran > 0.0 else &"")
 			anim.speed = walk
 			anim.local_vel = g.walkers.local_vel(i)
 			anim.on_floor = true
@@ -951,6 +976,8 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
 			if stop_pose != &"":
 				ResidentPoses.apply(pose, stop_pose, g.t + float(i) * 1.7, rig.leg_drop_m)
+			elif afraid == "startled" or g.ran > 0.0:
+				pass                                            # no load, no staff carried for show now
 			elif g.type == "traveller" and i == 0:
 				ResidentPoses.apply(pose, &"sack", g.t)
 			elif g.type == "hunter":
@@ -959,8 +986,8 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 				if i == 0:
 					ResidentPoses.apply(pose, &"staff", anim.phase)
 			if i == 0 and g.light != null and is_instance_valid(g.light):      # who is abroad after dark carries a light
-				g.light.visible = night
-				if night and stop_pose == &"":
+				g.light.visible = night and not (g.ran > 0.0 and float((g.fright["beast"] as Dictionary)["pos"].distance_to(g.pos)) > BeastFear.num("lamp_m"))
+				if g.light.visible and stop_pose == &"" and afraid == "":
 					ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:

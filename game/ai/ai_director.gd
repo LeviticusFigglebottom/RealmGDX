@@ -142,6 +142,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if rs_v is RegionRoadside and bool(opts.get("ai_roadside", true)):
 		roadside_travellers = RoadsideTravellerView.new()
 		add_child(roadside_travellers)
+		roadside_travellers.fright.lv = valley as Node
 		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
 	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
 		poi_people = PoiPeopleView.new()
@@ -175,6 +176,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		add_child(traffic)
 		var t_opts := common.duplicate()
 		t_opts["bandits_cleared"] = bool(opts.get("bandits_cleared", false))
+		traffic.fright.lv = valley as Node
 		traffic.setup(world, clock, gate, t_opts)
 	if bool(opts.get("ai_wildlife", true)):
 		wildlife = WildlifeHerds.new()
@@ -199,6 +201,8 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var ov: Variant = (gs as Object).get(&"config_overrides") if gs is Object and is_instance_valid(gs) else null
 		m_opts["knobs"] = ov if ov is Dictionary else {}
 		m_opts["towns"] = wildlife.towns
+		if m_ses is Object and is_instance_valid(m_ses) and (m_ses as Object).get(&"country_rev") is int:
+			m_opts["country_rev"] = int((m_ses as Object).get(&"country_rev"))      # the journey's own number, never the newest
 		wild = WildMonsters.new()
 		wild.name = "WildMonsters"
 		add_child(wild)
@@ -223,6 +227,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wild.warned.connect(func(species: String, at: Vector3, how: String) -> void:
 			if voices != null:
 				voices.warning(species, at, how))
+		if valley != null:
+			wild.at_home = _somebody_home
+			wild.within = _house_round
+			wild.knocked.connect(_knocked)
 	_sync_duelist()
 	_bind_sound_clock(true)
 
@@ -237,6 +245,22 @@ func _hunts_monsters() -> Object:
 
 func _hunts_packs() -> Object:
 	return combat if combat != null and is_instance_valid(combat) else null
+
+
+func _somebody_home(bid: String) -> bool:
+	return WildArts.somebody_home(valley as Node, bid)
+
+
+func _house_round(p: Vector3) -> String:
+	return WildArts.house_round(valley as Node, p)
+
+
+## One knock at a door: by daylight the people speak of it (ValleyRumours), once for each night and lair.
+func _knocked(lair_id: int, at: Vector3) -> void:
+	var vr := ValleyLife.of(valley as Node).provider("rumours") as ValleyRumours if valley is Node else null
+	if vr != null:
+		var town := ValleyRumours.town_by(valley as Node, at)
+		vr.hear_event(valley as Node, {"kind": "knock", "pos": at, "level": 3, "id": "knock:%d:%d" % [lair_id, _today() if wild.hour >= 12.0 else _today() - 1], "name": town if town != "" else "the houses"})
 
 
 func _today() -> int:
@@ -572,6 +596,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		if _season_wait <= 0.0:
 			_season_wait = 5.0
 			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
+			wild.sky = String(_fauna_weather().get("state", "clear"))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)

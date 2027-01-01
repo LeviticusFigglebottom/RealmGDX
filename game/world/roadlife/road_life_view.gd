@@ -315,7 +315,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var rides := bool(p.get("rides", false))
 	var speed := float(p.get("speed_mps", 1.2))
 	if state == "flee":
-		speed = maxf(speed, float((RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6)))
+		speed = maxf(speed, float(p.get("flee_mps", (RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6))))
 	var most := maxf(speed * (HASTE_HORSE if rides else HASTE_FOOT), 1.5)
 	b.t += dt
 	var here := Vector2(b.pos.x, b.pos.z)
@@ -365,6 +365,10 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		elif state == "shelter":
 			off = fwd * (-0.8 * float(i)) + right * 0.6 * float(i % 2)
 			pose_name = &"idle_look"
+		elif state in ["startled", "stand"]:             # cloud WE: a beast of the wild: all turn to it, and who bears arms goes before the others
+			yaw = float(p.get("yaw", b.yaw))
+			if state == "stand" and not rides:
+				off = fwd * (0.0 if i == 0 else 0.35 * float(i % 2)) + right * (1.1 * float((i + 1) / 2) * (1.0 if i % 2 else -1.0))
 		elif state == "halt":
 			if not rides:                          # a horse stands as she came; people turn to whoever stopped them
 				yaw = atan2(eye.x - b.pos.x, eye.z - b.pos.z)
@@ -402,7 +406,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		rig.come_or_go(true, dt)
 		rig.set_casts_shadow(shadow and i == 0)
 		if i == 0 and b.lantern != null and is_instance_valid(b.lantern):
-			b.lantern.visible = night
+			b.lantern.visible = night and not bool(p.get("lamp_out", false))
 		var anim := b.anims[i]
 		if not whole and (unseen or not anim.setting_off(walk)):
 			if walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
@@ -418,6 +422,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 				overlay = &"staff"
 			elif String(p.get("walk_pose", "")) != "" and (i == 0 or bool(p.get("walk_pose_all", false))):
 				overlay = StringName(String(p["walk_pose"]))
+		anim.fear = &"startled" if state == "startled" else (&"flees" if state == "flee" and String(p.get("beast", "")) != "" else &"")
 		anim.ride = rides
 		if rides:
 			# astride, moving with her (RigAnimator's ride pose), not sitting on her as on a chair
@@ -434,7 +439,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 			ResidentPoses.apply(pose, pose_name, b.t + float(i) * 1.7, rig.leg_drop_m)
 		elif overlay != &"":
 			ResidentPoses.apply(pose, overlay, anim.phase if overlay == &"staff" else b.t + float(i) * 1.7)
-		if night and i == 0 and b.lantern != null and pose_name in [&"", &"idle_look"]:
+		if night and i == 0 and b.lantern != null and b.lantern.visible and state != "startled" and pose_name in [&"", &"idle_look"]:
 			ResidentPoses.apply(pose, &"lantern", b.t)
 		rig.set_pose(pose)
 

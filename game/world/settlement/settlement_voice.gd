@@ -173,13 +173,13 @@ static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, 
 		return String(x["kind"]) == String(mem["kind"]) and (x["who"] as Array).has(String(r["age_band"])) and n >= int(x.get("least", 1)) and n <= int(x.get("most", 1000000)) \
 			and days >= int(span[0]) and days <= int(span[1]) and (not x.has("answered") or bool(x["answered"]) == (String(mem["what"]) == TownMemory.ANSWERED)) \
 			and (not x.has("night") or bool(x["night"]) == bool(mem.get("night", false))) and not said.has("m:" + String(x["t"])))
-	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}.merged({"you": you} if you != "" else {}), day, said, seed)
+	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "beast": String(mem.get("beast", mem["what"])), "ago": _since(days)}.merged({"you": you} if you != "" else {}), day, said, seed)
 
 
 ## What somebody on the road says of a theft in a town (`mem`: TownMemory.on_the_road), "" without words for it.
 static func road_line(mem: Dictionary) -> String:
-	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == ("road_blood" if String(mem.get("kind", "afar")) == "afar_blood" else "road"))
-	return "" if rows.is_empty() else String(rows[posmod(int(mem["days"]) + int(mem["n"]), rows.size())]["t"]).format({"what": mem["what"], "ago": _since(int(mem["days"]))})
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == ({"afar_blood": "road_blood", "afar_beast": "road_beast"}.get(String(mem.get("kind", "afar")), "road")))
+	return "" if rows.is_empty() else String(rows[posmod(int(mem["days"]) + int(mem["n"]), rows.size())]["t"]).format({"what": mem["what"], "ago": _since(int(mem["days"])), "beast_c": RumourMill.cap(String(mem.get("beast", "")))})
 
 
 ## How one he robbed, and never made it good to, serves him.

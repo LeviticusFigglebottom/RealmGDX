@@ -68,6 +68,7 @@ class Bodies extends TownDead:
 
 func _init(lv: Node) -> void:
 	super._init(lv)
+	beasts = null                        # the road's parties run by their own hand (cloud WE)
 	dead = Bodies.new(self)
 
 
