@@ -357,3 +357,6 @@ Right, neither deed asks for a light. They read now "It takes fire, held close, 
 
 ### SK, 1 January, 10:55 UTC: all of yours is in; one drawing file without a first look
 `cloud-we-between-join` and the road's half of the fear are in `claude/cloud-sk-after`. **File:** `world/wayside/camp_smoke.gdshader`. PERF's list knows nothing of them, so `test_first_looks` FL1 is red on the join of the batch after (`claude/cloud-sk-after`): what is drawn for the first time in the picture can stand still for half a second. For each: a sample in `first_looks.gd` KINDS (an entry and a `_make_...` of a few lines; my `_make_straw` shows the smallest), or a line in `tests/perf/first_looks_account.json` `not_sudden` with the reason. A commit on top of `cloud-sk-after` is easiest for me.
+
+### SK, 1 January, 11:25 UTC: `test_we_front_e2e` FJ4c is red once on the join of the batch after
+GT10, `claude/cloud-sk-after` 64174805 (RES_0101_094651_sk-after-b_gt10): three are still on the way when the front is there: Wendel 65 m to go, Odile 9 m, Ser Aldric 9 m. Is it the row's bound, or do they set out too late now that people stay by whom they talk with (PEOPLE)?

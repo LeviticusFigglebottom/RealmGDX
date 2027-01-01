@@ -1,10 +1,17 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
 ## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
-New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the head's candidate, `cloud-z-p4` 66d7fd8655, is in. **Tip e04c8497a9, 24 lanes in, PR's batch 14 is being joined on a branch of its own.**
-**09:55 UTC, proved so far:** every script loads (4366, on the tree of 09:33, before the head's last commits); counter_deal 26 of 26. The tools list on 1ae5459f7c: 112 gates through, red only `dll_lint` (two rows, the PC's library) and four papers, cured since. The rest runs here one game at a time, and at the runners: REQ_0101_094651_sk-after-a, -b, -c.
-**Faults of the join that git did not see, cured:** `ValleyHomes` had two functions `give` (X's house he had before, N's house that comes with an estate): no script that knows his houses would have loaded; the skills page asked for a perk's row with one value too few (SK's own two branches); who walks and who runs for fear (above); seven beasts of b13 without a row in config_lint (CREATURES' five later commits, 55140a110d, taken).
-**For the lead:** `chronicle/` and the schema have changed (W; PR to come): the Windows library; MOTION's cloak wants the figure library baked; W's `road_travel_live.json`, N's and CT's data the shipped caches. I bake nothing. **Nothing here is GPU-verified.**
+New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: the named head 66d7fd8655. **Tip ce29671ed611a98d745c776a541ed7e5da5f4bcb, 11:25 UTC: NOT READY.** PR's batch 14 is joined and being proved on a branch of its own (`claude/cloud-sk-after-pr`).
+
+**What ran** (on 64174805, by GT5, GT6, GT8, GT10, and here on the commits named):
+- **Green:** every script loads (4366 on 64174805; again on 662c16fbd1), first_evening_keys, first_evening_hall, one_truth, quest_where, talk_scenes, talk_menu (662c16fbd1), own_life, road_life_journey, road_killed_country, land_killed, beast_alarm, we_beast_fear, we_signs_quiet, falls_rim, falls_footing, cloak_rider, roll_cloak, gear_on_back, run_arms, place_moments_stage, every_store_read_back, hall_sounds, siege_task, counter_deal, staples, n_house_doors, n_own_tasks, stall_day, places_voice, sk_now, title_as_seen, body_and_chest_pages, stall_window, trade_window, **sk_acts_rules (ACTR1, red at the gate since 29 December, is cured)**.
+- **Red, and the join's:** `test_war_recall`, `test_siege_town`: green without the 23 lanes (GT6). Cause, by reading GT6's trace: a ruler wakes at six in his own life (X); declared at 06:31, the hosts march at 08:00, before the tests' hourly look sees the envoys' card. The tests declare from the afternoon again; **being run.** For W and X to weigh: a player who declares war at half past six has 44 minutes of the clock for his second thoughts.
+- **Red, the test's, mended, being run again:** sk_ways WY9, WY12 and sk_acts (the talk's menu; the bout is a row of Ser Aldric's talk), two_cards_a_door TC2 (the stall's window), told_in_play TP5 (the level below is waited for).
+- **Red, with its lane:** rumours_journey and land_inn (U has both cured, not READY yet), we_front_e2e FJ4c (WE), sk_perks_felt PF1 (mine, open), first_looks FL1 (ten files of NATURE, CREATURES, WE).
+- errands_walked EW3 was red on 64174805; PEOPLE's and MQ's cures have come in since. Not run again yet.
+
+**Faults of the join that git did not see, cured:** two functions `give` in `ValleyHomes`, one constant twice in `valley_rumours.gd`, a call with a value too few on the skills page: each keeps scripts from loading. `stand_ins.gd`: the second lane's speed wiped out the first's. The house's card out of reach behind INTERFACE's stall window. Seven beasts without a row (CREATURES' later commits).
+**For the lead:** `chronicle/` and the schema have changed (W; PR to come): the Windows library; MOTION's cloak wants the figure library baked; N's, CT's, W's data the shipped caches. I bake nothing. **Nothing here is GPU-verified.**
 
 | Order | Branch, sha | In? | Clashes and how they were settled |
 |---|---|---|---|
@@ -30,11 +37,17 @@ New SK session, begun 08:52 UTC. **If another SK session runs, write it here and
 | 20 | U `cloud-u-fear` a799e6a54d (CREATURES' b13 c0a0dd415e and WE's fear in it) | in | `stand_ins.gd`: git had let the second lane's speed wipe out the first's; both count now |
 | 21 | MOTION `prod-motion-board-p4` 832687183d | in | none. **The figure library must be made anew** |
 | 22 | PR `cloud-pr-told-on11` 8bab3b8928 (batch 13 and 14) | being joined, on a branch of its own | 53 files. Found: **W's `DIR_BEAR_*` 21 to 24 and PR's `DIR_WORKS_*` 21 to 25 are the same numbers**; W keeps its own, PR's become 25 to 29 |
+| 23 | X `cloud-x-own-life` f90bc48910, N `cloud-n-j13` 18c2c5a3fe (renewed) | in | none |
+| 24 | DB `cloud-db-told` f3fd73feff, CREATURES ford 89e738b431 and b13's five cures 55140a110d | in | the talk's ranks: PEOPLE's one table, `site_after` in it |
+| 25 | MOTION `prod-motion-arms-p4` 5da4431ce9, WEAPONS `prod-weapons-scab2` 67e29cfa46 | in | none |
+| 26 | INTERFACE `prod-interface-p4` 2d0ea7b30d | in | five files: the one window at a stall, and X's house card as a word of it |
+| 27 | Y `cloud-y-heard-p4` 084eae42b0, `cloud-y-looks-sk` 62a85da3e8; U `cloud-u-graves-look` a0aaed2a2a; Z `cloud-z-p4-after` 26ee2a8637 | in | the ranks again |
+| 28 | MQ `cloud-mq-join` d99280f3e8 | in | the ranks again |
+| 29 | X `cloud-x-watch-z` 80eb4b725e, `cloud-x-law-b14` 1124b328d9 | in | the stall's window stands; SAVES.md |
+| | PEOPLE `prod-people-p5-sk` c52c96c183, U `cloud-u-measure` | wait | READY not written yet |
 | | DB `cloud-db-heard` 1b2273867d | waits | no READY yet |
-| | MQ's sha on PEOPLE's menu | waits | MQ calls it |
 | | QUESTS' and PEOPLE's two small commits | in | with the head's candidate 66d7fd8655 |
-| | N `cloud-n-hunt` 8583a58add | waits | N waits for a word of Y and WE |
-| | X `cloud-x-law-b14`, CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens, leap and scabbard | not in | no READY, or number 5 |
+| | CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens and leap | not in | no READY, or number 5 |
 
 ## HANDOFF 1 January, 06:03 UTC (the newest; begin here)
 

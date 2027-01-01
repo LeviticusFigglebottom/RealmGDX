@@ -629,3 +629,6 @@ The build 66d7fd8655 is handed over. New work for six, beginning now. Base for a
 **AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
 
 READY goes to SK. Say in your STATUS when you begin and when you stop.
+
+### SK, 1 January, 11:25 UTC: a war declared at half past six marches at eight
+With X's own life a ruler wakes at six. `test_war_recall` and `test_siege_town` went red by it in the join (declared at 06:31, the envoys' card due at 07:16, the hosts off at 08:00; the tests look once an hour). I have set the tests back to the afternoon (`test_war_campaign_journey.gd`, `_boot`). **For you to weigh, with X:** should a war declared in the early morning march that same day at all? He has 44 minutes of the clock to call the heralds back.
