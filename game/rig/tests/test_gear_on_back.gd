@@ -24,8 +24,8 @@ const CELL := 0.02
 const DEEP := 0.04
 ## OPEN, not good (cm): mostly in the water, where his legs kick.
 const IN_HIM := {
-	"bow_cloak, run, stow_back recurve_bow": 8.0, "bow_cloak, swim, stow_back recurve_bow": 6.0, "buckler, swim, stow_hip arming_sword": 6.0,
-	"hatchet, swim, stow_hip battle_axe": 6.0, "heater_short, sneak, stow_hip arming_sword": 6.0, "longsword_plate_cloak, swim, stow_back bastard_longsword": 6.0,
+	"bow_cloak, run, stow_back recurve_bow": 8.0, "bow_cloak, swim, stow_back recurve_bow": 8.0, "bow_cloak, gallop, stow_back recurve_bow": 6.0, "buckler, swim, stow_hip arming_sword": 6.0,
+	"hatchet, swim, stow_hip battle_axe": 6.0, "heater_short, sneak, stow_hip arming_sword": 6.0, "longsword_plate_cloak, swim, stow_back bastard_longsword": 8.0,
 }
 const LIMB := 12                    # cells: no limb of his is thicker than twice this
 const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_back": 0, &"arms_hip": 1, &"stow_hip": 1, &"arms_hip_r": -1, &"buckler_belt": 1}

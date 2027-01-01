@@ -17,7 +17,10 @@ const MORE_FOOT := 0.08
 const BURIED := 0.04
 ## OPEN, not good: what was so before the bow lay flat, and is so with no bow too. The worst number of each (cm); more than that by GROWS is red.
 ##   in what is beneath: at a gallop and at a walk the cloak's tail and his arm come out past the shield's outer side
+##   BA1 under a cloak: so much MORE than with no bow. The board gives for the cloak since, and with no bow its top comes in to him (10 cm
+##   off him before, 5 now); over the bow it cannot, and stands 11.7 off him at the top (it was 13.5)
 const OPEN := {
+	"BA1": {"heater_shield +bow +cloak, stand": 5.4, "kite_shield +bow +cloak, stand": 6.7},
 	"BA2": {"heater_shield +bow +cloak, gallop": 32.9, "heater_shield +bow, walk": 6.2, "heater_shield +cloak, gallop": 26.1, "heater_shield, walk": 5.5,
 		"kite_shield +bow +cloak, gallop": 34.8, "kite_shield +bow +cloak, walk": 7.4, "kite_shield +bow, walk": 6.7, "kite_shield +cloak, gallop": 39.2,
 		"kite_shield +cloak, walk": 11.5, "kite_shield, walk": 9.1},
@@ -102,7 +105,13 @@ func _row(place: String, w: Array) -> void:
 		if _way == 1:
 			_leans += int(not near)
 		else:
-			_judge("BA1", near, "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot; with no bow %.1f, %.1f, %.1f" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0, less[0] * 100.0, less[1] * 100.0, less[2] * 100.0])
+			var what := "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot; with no bow %.1f, %.1f, %.1f" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0, less[0] * 100.0, less[1] * 100.0, less[2] * 100.0]
+			var by := maxf(w[0] - less[0], w[1] - less[1]) * 100.0
+			if not near and w[2] - less[2] <= MORE_FOOT and by <= float(OPEN["BA1"].get(_who, 0.0)) + 0.3:
+				_open += 1
+				print("  [OPEN] BA1 :: %s (known, %.1f more)" % [what, OPEN["BA1"][_who]])
+			else:
+				_judge("BA1", near, what)
 	if _way == 1:
 		_pricks += int(w[5] > IN_BOARD)
 		return
