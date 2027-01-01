@@ -2,7 +2,10 @@
 - branch: claude/prod-quests-p4; run on e871b9b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**FC3 is older than quests-after: the same row is red on e871b9b6.** It came with PEOPLE's menu, 7aeca29141: a companion's card shows at most six rows now (`TalkMenu.card`), and what cannot be done yet goes behind "Something else". By the code "Talk", shut before any deed, is there, with its reason, one press further; the test looks at the first page only. A trial that presses it runs here now; until then this is a reading, not a proof.
+**FC3 is older than quests-after (red on e871b9b6 as well), and it is the test, not the game. Proven: with one press more in my copy all rows are green, FC0 to FC10.**
+Since PEOPLE's menu (7aeca29141) a companion's card shows at most six rows (`TalkMenu.card`), and what cannot be done yet goes behind "Something else". The card before any deed: gear, follow, hold, dismiss, "Something else", leave; behind it: "talk (shut)", "camp (shut)". "Talk" has its reason there: "Sister Maren has seen nothing of how you go about things yet. Do something, and they will have words for it."
+**Cure in test_fix_companions.gd, FC3:** before `_button("talk")`, if that row is not on the card, `await _press("card:more")`.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
