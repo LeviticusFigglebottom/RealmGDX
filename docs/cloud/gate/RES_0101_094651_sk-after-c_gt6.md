@@ -1,6 +1,6 @@
 # Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 7 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **19 pass, 8 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -72,6 +72,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_gt6_siege (waits_longer_15h) | f6866677 | pass | 540 | 5.5 | 0 |
 | test_gt6_cost (where_the_time_goes) | 64174805 | **FAIL** rc=-6 | 710 | 5.6 | 1 |
 | test_gt6_cost (where_the_time_goes) | f6866677 | pass | 257 | 4.9 | 0 |
+| test_gt6_cost2 (by_kinds_of_node) | 64174805 | **FAIL** rc=-9 | 664 | 5.7 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -230,4 +231,76 @@ GT6 without ValleyWeRoads (valley_we_roads.gd) 11.3 ms in place of 12.4
 GT6 without ValleyHomestead (valley_homestead.gd) 10.9 ms in place of 12.4
 GT6 without ValleyHouseInside (valley_house_inside.gd) 10.0 ms in place of 12.4
 GT6 without ValleyRest (valley_rest.gd) 10.8 ms in place of 12.4
+```
+
+**test_gt6_cost2 (by_kinds_of_node)** @ 64174805 (rc=-9, 664 s)
+```
+... last lines:
+GT6 without valley_opening.gd (1 of them): 171.4 ms in place of 266.5
+GT6 without howe_light.gd (1 of them): 154.2 ms in place of 265.5
+GT6 without  (5 of them): 339.9 ms in place of 346.3
+GT6 without poi_body_stand.gd (1 of them): 262.6 ms in place of 339.0
+GT6 without valley_siege_look.gd (1 of them): 326.5 ms in place of 349.0
+GT6 without sk_acts.gd (1 of them): 248.0 ms in place of 337.4
+GT6 without settlement_talk.gd (1 of them): 191.7 ms in place of 333.9
+GT6 without journey_forecast.gd (1 of them): 224.0 ms in place of 264.4
+GT6 without hero_preview.gd (1 of them): 330.5 ms in place of 337.6
+GT6 without mouse_capture_owner.gd (1 of them): 227.4 ms in place of 248.5
+GT6 without pad_layer_router.gd (1 of them): 259.8 ms in place of 334.8
+GT6 at the end: engine says process 404.6 ms, physics 3.0 ms; 6085 physics steps in 2635 frames
+```
+
+test_gt6_cost2 (by_kinds_of_node) @ 64174805, lines asked for:
+```
+GT6 frames 0 to 14: 21.1 ms each
+GT6 frames 15 to 29: 20.4 ms each
+GT6 frames 30 to 44: 111.2 ms each
+GT6 frames 45 to 59: 157.1 ms each
+GT6 frames 60 to 74: 126.4 ms each
+GT6 frames 75 to 89: 86.9 ms each
+GT6 frames 90 to 104: 155.2 ms each
+GT6 frames 105 to 119: 84.1 ms each
+GT6 slow now: engine says process 523.8 ms, physics 1.9 ms; 3144 physics steps in 1573 frames
+GT6 tweens 0; who waits for process_frame: 0, physics_frame: 0
+GT6 with one physics step a frame (4 before): 78.6 ms
+GT6 kinds that work each frame: 95
+GT6 without living_valley.gd (1 of them): 132.8 ms in place of 163.1
+GT6 without db_barrow_traps.gd (1 of them): 13.3 ms in place of 125.9
+GT6 without rig_actor.gd (1 of them): 147.4 ms in place of 166.3
+GT6 without voxel_rig.gd (14 of them): 147.0 ms in place of 153.9
+GT6 without hero_voice.gd (1 of them): 150.1 ms in place of 161.7
+GT6 without weapon_trail_vfx.gd (1 of them): 13.0 ms in place of 144.0
+GT6 without encounter_actor.gd (12 of them): 14.6 ms in place of 120.3
+GT6 without hung_lantern.gd (1 of them): 153.2 ms in place of 432.2
+GT6 without realm_arrivals_view.gd (1 of them): 16.3 ms in place of 159.0
+GT6 without world_audio_bridge.gd (1 of them): 124.9 ms in place of 143.1
+GT6 without valley_play_log.gd (1 of them): 137.5 ms in place of 145.1
+GT6 without valley_spell_hud.gd (1 of them): 162.7 ms in place of 215.7
+GT6 without adaptive_music.gd (1 of them): 292.1 ms in place of 307.0
+GT6 without spatial_acoustics_director.gd (1 of them): 302.3 ms in place of 326.6
+GT6 without photo_mode.gd (1 of them): 164.8 ms in place of 192.4
+GT6 without perf_telemetry_hud.gd (1 of them): 167.0 ms in place of 271.5
+GT6 without valley_we_roads.gd (1 of them): 172.3 ms in place of 187.5
+GT6 without valley_mounts.gd (1 of them): 150.0 ms in place of 278.6
+GT6 without hoof_dust.gd (1 of them): 146.3 ms in place of 275.8
+GT6 without horse_body.gd (4 of them): 139.6 ms in place of 260.2
+GT6 without valley_homestead.gd (1 of them): 176.6 ms in place of 198.4
+GT6 without valley_house_inside.gd (1 of them): 335.5 ms in place of 356.0
+GT6 without valley_hamlet_people.gd (1 of them): 187.1 ms in place of 332.0
+GT6 without valley_waking.gd (1 of them): 345.6 ms in place of 353.9
+GT6 without valley_band_view.gd (1 of them): 300.0 ms in place of 398.9
+GT6 without loading_veil.gd (1 of them): 149.3 ms in place of 325.0
+GT6 without valley_lord_works.gd (1 of them): 149.8 ms in place of 190.8
+GT6 without valley_opening.gd (1 of them): 171.4 ms in place of 266.5
+GT6 without howe_light.gd (1 of them): 154.2 ms in place of 265.5
+GT6 without  (5 of them): 339.9 ms in place of 346.3
+GT6 without poi_body_stand.gd (1 of them): 262.6 ms in place of 339.0
+GT6 without valley_siege_look.gd (1 of them): 326.5 ms in place of 349.0
+GT6 without sk_acts.gd (1 of them): 248.0 ms in place of 337.4
+GT6 without settlement_talk.gd (1 of them): 191.7 ms in place of 333.9
+GT6 without journey_forecast.gd (1 of them): 224.0 ms in place of 264.4
+GT6 without hero_preview.gd (1 of them): 330.5 ms in place of 337.6
+GT6 without mouse_capture_owner.gd (1 of them): 227.4 ms in place of 248.5
+GT6 without pad_layer_router.gd (1 of them): 259.8 ms in place of 334.8
+GT6 at the end: engine says process 404.6 ms, physics 3.0 ms; 6085 physics steps in 2635 frames
 ```
