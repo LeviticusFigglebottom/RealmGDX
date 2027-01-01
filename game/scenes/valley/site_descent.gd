@@ -110,7 +110,7 @@ func _process(_dt: float) -> void:
 
 ## Keys pressed while the hold waits for its card go nowhere: the player is on the stair already.
 func _input(event: InputEvent) -> void:
-	if _veil == null and event is InputEventKey:
+	if _veil == null and not event is InputEventMouseMotion:      # (a pad's buttons too: the load key went through by one)
 		get_viewport().set_input_as_handled()
 
 
