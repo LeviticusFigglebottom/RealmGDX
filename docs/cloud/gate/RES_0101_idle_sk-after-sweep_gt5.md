@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:20 UTC, by GT5; 19 of 61)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 18:20 UTC, by GT5; 19 of 59)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -24,7 +24,7 @@
 | test_siege_newcomer | **red** (exit 1) | 347 | 5.3 | 0 | 1 |
 | test_signal_relay_integrated | PASS | 78 | 3.7 | 0 | 0 |
 
-Still to come: test_save_memory_again, test_siege_journey, test_sk_balance, test_sk_magic_rain, test_sk_old_rites, test_sk_wits_keys, test_soundscape_integrated, test_stables_falconry_integrated, test_stall_day, test_stall_manned, test_stalls_open, test_start_gear, test_stealth_gather_integrated, test_stone_bridges_integrated, test_stop_and_ask_once, test_story_den, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_fronts, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
+Still to come: test_save_memory_again, test_siege_journey, test_sk_balance, test_sk_magic_rain, test_sk_old_rites, test_sk_wits_keys, test_soundscape_integrated, test_stables_falconry_integrated, test_stall_day, test_stall_manned, test_stalls_open, test_start_gear, test_stealth_gather_integrated, test_stone_bridges_integrated, test_story_den, test_story_hands, test_strike_window, test_structure_registry_132, test_tannery_saddlery_integrated, test_terrain_streamer_integrated, test_textiles_sumptuary_integrated, test_thermal_bathhouses_integrated, test_town_city_walk, test_town_crises, test_town_crisis_matters, test_town_crisis_over, test_town_crisis_unrest, test_town_fair_day, test_town_joins_a, test_town_joins_b, test_town_niches, test_town_own_card, test_town_three_days, test_town_work_time, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_underworld_heists_integrated, test_unified_m9_m14_playable, test_universities_integrated
 
 ### test_save_long_war: failing lines
 ```
@@ -87,3 +87,4 @@ FAIL [SN4] a day on the walls: done for today, and come again  (Help Belorgard h
 - test_save_long_war, 4 of 5: **old, and good news rather than bad.** LW1 wants a save over 20 MB, so that the test has a large one to read; today's is 3.6 MB. The save itself is sound (LW2 to LW5 green). The 159 SCRIPT ERRORs are the test's own `_diff` (line 32 compares a Dictionary with a float with ==); the same 159 on 86ae5988.
 - test_save_memory, 4 of 6, two bars of memory: M2, seven autosaves add 12.9 MB where 8 are allowed, and 7.8 of it come in one step at the first save after a rest (interval +1.8, travel +1.9, **rest +9.7**, then slowly to 12.9); all ten together stay under their bar (31.9 of 40). M5, the planted fault, now weighs 38.6 MB and no longer breaks the bar of 40, since the saves have become smaller (see save_long_war). So M5 is the test's; M2 is one run with another suite beside it, and a leap at a rest rather than a leak at each save.
 - test_siege_newcomer, SN4: the same as GT3's two runs of it on this build (RES_0101_idle_sk-after-sweep_gt3, for W): after a day on the walls the row does not say that the town holds for today. Three runs, three times red: no chance.
+- GT3 has run them
