@@ -29,6 +29,7 @@ var _tmp_root := ""
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	as_before()                          # this suite is about the room behind the door
 	call_deferred(&"_run")
 
 
@@ -73,14 +74,23 @@ static func _rm_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## The rooms these shared journeys begin with. They were written for the room behind the Flagon's door, which every journey of a
-## released build still has, and hold it; a test of the hall in the town asks for the newer ones here before it begins.
-static var rooms := RoomsSwitch.OLD
+## A shared journey begins as a player's does: the Flagon as the town's own hall with its upper floor, and one word at its door until Marta
+## has welcomed him. A test of the room behind the door, which journeys begun before the hall still have, says so before it begins:
+## as_before(). (They all had the old room, and no suite but five saw the hall a player gets: the lead, 1 January.) For a comparison by
+## hand on the same tree: REALM_TEST_AS_BEFORE=1 begins every shared journey the old way.
+static var rooms := RoomsSwitch.OLD if OS.get_environment("REALM_TEST_AS_BEFORE") == "1" else RoomsSwitch.NEW_JOURNEYS
+static var one_verb := OS.get_environment("REALM_TEST_AS_BEFORE") != "1"
+
+
+## The shared journeys of this test begin with the room behind the Flagon's door, and ask for a bed on their first afternoon.
+static func as_before() -> void:
+	rooms = RoomsSwitch.OLD
+	one_verb = false
 
 
 static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
 	RoomsSwitch.new_journeys = rooms
-	FlagonDoor.one_verb = false      # these journeys ask for a room on their first afternoon (FlagonDoor.one_verb says why)
+	FlagonDoor.one_verb = one_verb
 	var saves := tmp_root.path_join(tag + "_saves")
 	var prefs := tmp_root.path_join(tag + "_prefs")
 	DirAccess.make_dir_recursive_absolute(saves)
@@ -153,20 +163,17 @@ func _run() -> void:
 	var tie: Dictionary = op.get("tie", {}) as Dictionary
 	var preset := s.opening_preset_id()
 	var pkey := vo.partner_key(slot)
-	var line0 := ""
-	var line_kind := ""
-	if vo.partner_of(slot) != 0:
-		var raw: Dictionary = s.deeds.dialogue.choose(int(op["person"]), vo.partner_of(slot), "open")
-		var enr := vo.enrich(slot, raw)
-		if not (enr.get("lines", []) as Array).is_empty():
-			line0 = String((enr["lines"][0] as Dictionary).get("text", ""))
-			line_kind = String((enr["lines"][0] as Dictionary).get("kind", ""))
-		s.deeds.dialogue.choose(int(op["person"]), vo.partner_of(slot), "farewell")
+	# Whom the journey's own past is with comes up to him and says so (TownKin, since 31 December); his talk does not say it a second time.
+	var kin := {}
+	for _i in 600:
+		kin = (TownLifeLog.of(s).slot(slot)["parts"] as Dictionary).get("kin", {})
+		if not kin.is_empty():
+			break
+		await process_frame
 	_gate("FD01", preset != "" and String(op.get("background", "")) == preset and vo.partner_of(slot) != 0
-		and String(op.get("hook", "")) != "" and line_kind == "personal_tie",
+		and String(op.get("hook", "")) != "" and String(kin.get("key", "")) == pkey,
 		"Opening.apply runs for the player in the valley session with the wizard's background",
-		"preset=%s tie=%s partner=%s hook=\"%s\" first line(%s)=\"%s\"" % [preset, String(tie.get("kind", "")), pkey,
-			String(op.get("hook", "")), line_kind, line0.substr(0, 70)])
+		"preset=%s tie=%s partner=%s hook=\"%s\" comes up to him: %s" % [preset, String(tie.get("kind", "")), pkey, String(op.get("hook", "")), str(kin)])
 
 	# ---- WS7 purse and ledger: buy a measure of grain so the purse is not the starting one.
 	s.surfaces.submit(slot, &"buy", {source = &"market", good = &"grain", qty = 1})

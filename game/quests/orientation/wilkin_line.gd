@@ -35,6 +35,7 @@ const FACTS: Array[String] = [
 	"pours",          # 1: Wilkin will pour for the man who bought the oil, 2: he will not
 	"watch",          # he has seen Marta watch the door: he slept in her house before he had answered her, or his journey is from before Wilkin
 	"marta_gone",     # Marta is dead. 1: he killed her, and it is known, 2: otherwise
+	"hurt_told",      # somebody has told him to have his wounds seen to before he goes on
 	"last_seen_day",  # the day Marta last asked after the boy
 ]
 
