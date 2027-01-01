@@ -907,7 +907,7 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 ## True when the town has a trouble to talk of (TownStory.live_matters: coming, here, easing or lately over).
 func _town_troubled() -> bool:
 	var st: Variant = store.get(&"town_story")
-	return st is Dictionary and not TownStory.live_matters(st, int(store.tick)).is_empty()
+	return st is Dictionary and TownStory.live_matters(st, int(store.tick)).any(func(m: Dictionary) -> bool: return Town.has_words(grammar, m))
 
 
 ## True when that trouble is more than a good or a lean season.
