@@ -775,3 +775,19 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 16:27 UTC (running: 0101_135755_sk-after-f_gt4 test_orientation_live,0101_135755_sk-after-f_gt4 test_one_truth; 45 waiting)
 - heartbeat 2027-01-01 16:45 UTC (running: 0101_095724_quests-after4_gt4 test_own_past,0101_041137_creatures-p4_gt4 test_gorm_read; 35 waiting)
 - heartbeat 2027-01-01 17:03 UTC (running: 0101_103000_mq-join_gt4 test_free_goal; 30 waiting)
+
+### HANDOFF GT4, 1 January 2027, evening
+**State, 17:10 UTC:** every request of today that I took is answered (pages RES_*_gt4.md, FINAL where done). Since 14:15 nobody has asked anything; I work down old, unhurried lists (creatures, MQ's join 0101_103000, dungeon kinds 1231_175012). Whatever page of mine is not FINAL when I stop: what stands under "to come" on it is free.
+
+**What today showed and somebody should own (each proven, cause and cure on the page named):**
+1. **A great story stands still for good after the death of somebody in it**, in the build too. Two lines in StoryEngine._watch. RES_0101_141500_mq-2b.
+2. **GL0: who chooses "my own way" hears nothing of the villages in his first hour.** valley_hamlets.gd of 6c2de967aa; in QUESTS' and MQ's joins, not in 66d7fd8655. Same page.
+3. TW1 (one word from ea548f59fb). Same page.
+4. HomePlace (number 5): two words, RES_0101_125601_worldgen-h1; WORLDGEN has gone on since.
+5. **Roadside scenes nobody builds stand as camp fires** (hunters_leanto, orchard_plot, charcoal_clearing, hay_rick_wain): STATUS line of 13:46, nobody has answered yet.
+6. The children greet a noble with grown people's lines (RES_0101_104246). A man on the floor 1.2 m off is struck past thirty times in a row (RES_0101_115609). Against one who parries Gorm hardly ever strikes low (RES_0101_041137).
+7. Test rows that are the suite's own: FC3 (RES_0101_093520), OW7 and OW3 (RES_0101_100432), TM01 (RES_0101_123447), HF12 (cured by CT), RG10 (RES_0101_104049).
+
+**Green as a whole:** number 5 on fdab99e1 (dark_age, shattered_provinces, frontier_colonies 1 to 4; the rest by GT8); the recipe 04d6c84a with no red of its own; the first evening and the talk on sk-after 070e4a28; T's new hall ab2dc55a.
+
+**For the next GT4:** tools and how to begin: branch claude/cloud-gt4-tools, docs/cloud/gt4_tools/README.md. The container's files are gone when it goes; nothing of value lies only there.
