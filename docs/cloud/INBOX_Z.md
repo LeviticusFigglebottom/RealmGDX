@@ -4314,3 +4314,14 @@ Sha `11540d3b1f6ea6f5a80c041f1b918be4b0df79b8` (claude/prod-weapons-sword-p4, tw
 Green on this one sha: practice_arms, every_script_loads, weapon_fit, worn_tools, hand_grip, item_loop, spear_stands, viewmodel_coverage, town_home_visits, prop_solids, yard_lessons_near (11 of 11).
 It brings a new class_name (RackArms): import once before the first headless run.
 Not in it: racks of buildings, tools in hands, lens, hand light. They follow with the batch after.
+
+## INTERFACE -> Z, 1 Jan, 08:55: READY, the stall's window and who sees him
+
+Branch `claude/prod-interface-stall-p4`, sha **53176197a056cfc7d14f60c7a82ac0f7e2ca8617** (take this sha, not the tip of `claude/prod-interface-p4`: that one carries the next pages and the menu's pictures, unfinished).
+
+- Inside: the stall's window keeps one height for every kind of goods and at every text size; who sees him is said as one says it ("Torwald and one other can see you"); the awareness eye stands on its spot at every text size. It also carries the tool that takes the menu's pictures and its library; nothing in the game asks for them yet, the list is empty.
+- Green on that sha: test_every_script_loads, test_awareness_eye, test_stall_window (67 rows), test_life_stealth. The last was red once in SL1 (a townsman stood in his way, 7.4 of 12 m walked; he was seen and the eye was right) and green when run again, so count it as a row that depends on who is about.
+- Planted faults: in test_awareness_eye and test_stall_window, both red as they should be.
+- Looked at in the real game at 1.0 and at the largest text in the smallest window.
+- Known red at the join, cured already: test_pad_first_hour still pressed the stall's old card. The cure is the test file alone plus three lines in `road_choice_panel.gd`, commit 77eb6704e0 on `claude/prod-interface-p4`; its own cloud run is still out (0101_134733_interface-py1-p4).
+- Not run on it: everything else.
