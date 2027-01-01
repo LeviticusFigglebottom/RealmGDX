@@ -1,7 +1,7 @@
-# Result 0101_012450_quests-yf_gt3 (part, 1 to come, 01:35 UTC, by GT3)
+# Result 0101_012450_quests-yf_gt3 (FINAL, 03:43 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ fab4e2cf3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_orientation_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+test_orientation_live: superseded by 0101_033300_quests-zf, which has it on a newer commit. Not GT3's any more.
 
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
