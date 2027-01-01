@@ -7,12 +7,18 @@ extends SceneTree
 ##   SW5  a button that stands still says why (no coin), and nothing moves
 ##   SW6  the window shut, the card stands there again
 ##   SW8  the other way in (stall_straight, off in play): no card between, and what else it offered stands in one row
-##   SW7  planted: an offer one coin off the market's own sum is seen
+##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
+
+
+class FlatStall extends "res://items/stall_trade.gd":
+	func offer(_give: Array[int], take: Array[ItemModel]) -> Dictionary:
+		return {"cost_cp": take.size() * ask(take[0])}
+
 
 var h: Host
 var v: LivingValley
@@ -91,7 +97,15 @@ func _go() -> void:
 	var o: Dictionary = w.shop.offer(w.give, w.take)
 	h.ok(w.take.size() == 3 and int(o["cost_cp"]) == sum, "SW3 three on the counter cost what the market asks for three: %d, the window %s" % [sum, o.get("cost_cp")])
 	h.ok(String((w._socks[key] as Control).get("price")) == str(_sf().buy_price_for(slot, &"grain", &"", 3)), "SW3 the line says what the next one costs: %s, before %s" % [(w._socks[key] as Control).get("price"), first])
-	h.ok(sum != int(o["cost_cp"]) + 1 and int(o["net_cp"]) == -sum, "SW7 planted: one coin more would not pass")
+	var flat := FlatStall.new()                    # planted: a counter that asks three times the first price
+	flat.session = v.session
+	flat.slot = slot
+	flat.lays = ["grain"]
+	flat._lay_out()
+	var three: Array[ItemModel] = []
+	three.assign(flat.stock.slice(0, 3))
+	var bare: Array[int] = []
+	h.ok(int(flat.offer(bare, three)["cost_cp"]) != sum, "SW7 planted: a counter that lets the price stand still asks another sum (%s, the market %d)" % [flat.offer(bare, three)["cost_cp"], sum])
 	await Mouse.click(h.vp, _act(w), false)
 	await h.settle(4)
 	z = _all(&"grain")
