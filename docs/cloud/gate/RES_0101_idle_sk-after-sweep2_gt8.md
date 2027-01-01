@@ -1,8 +1,9 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 31 to come, 23:28 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 30 to come, 23:30 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
@@ -12,6 +13,10 @@
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
+
+**test_b5_second_theme_journey** (rc=0, 128 s)
+```
+```
 
 **test_dg_bot_e2e** (rc=1, 335 s)
 ```
