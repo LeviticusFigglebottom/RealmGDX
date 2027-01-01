@@ -1,4 +1,4 @@
-# Result 1231_225115_motion-pair4-p4_gt8 (FINAL, 00:31 UTC, by GT8)
+# Result 1231_225115_motion-pair4-p4_gt8 (FINAL, 00:33 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@39c5f903; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -456,5 +456,7 @@ ROLL_KEY_SUMMARY: passed=14 failed=0 cut=0
 
 **test_roll_cloak is green whole now** (6 of 8 red on e0eba0f1, 1231_205723): the hem stays under the highest of him and over the floor in all three ways, and goes round him 0.02 s after he goes over. test_roll_held (fixed 60), roll_key, dodge_feet, hud_layout and every_script_loads are green too.
 
-**test_n_fights_e2e: the whole suite does not end in time here either** (GT5 cut it at 4200 s on the roll before). Seeds 12, 13 and 14 have no toll-takers on the road for CAREFUL, it finds them in seed 15 after some 35 minutes. So it runs once more in its own three parts (N_FIGHTS_ONLY = careful, crag, fall), a row each.
+
+
+**The pair 39c5f903: nothing red.** Six suites green whole; test_n_fights_e2e green in all three of its parts (careful 2154 s, most of it the search for two toll-takers, which stand in seed 15 only; crag 287 s; fall 444 s). "No verdict" is only the whole suite in one run, cut at 2700 s. In that run one row was red, PARLEY "the camp's men see him (they come), 0 roused"; in the part crag, begun anew, 3 came and the row is green: GT5 saw the same row red at the end of its long run, so it goes with the long run before it, not with the roll.
 
