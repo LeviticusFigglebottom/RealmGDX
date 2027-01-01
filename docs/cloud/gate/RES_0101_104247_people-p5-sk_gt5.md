@@ -14,3 +14,6 @@ Still to come: test_n_family_e2e, test_every_script_loads
   [FAIL] OL9 refused: no aim, she calls no more, and her row stays -- [{ "first": ["scene:row:who", "scene:row:bed", "farewell"], "missing": "", "scene": "wilkin_marta", "last": ["scene:keep:ways_marta", "scene:keep:wilkin_after_all", "flagon:room", "farewell"] }, "waiting", [{ "id": "scene:keep:ways_marta", "label": "Who here could teach me something?" }, { "id": "scene:keep:wilkin_after_all", "label": "I\'ll look for Wilkin after all." }]]
 TEST orientation_live FAIL (2)
 ```
+
+## Notes
+- test_orientation_live, OL1 and OL9: the same two rows, with the same cause, as on f2cd6525 (0101_095724) and 7b067c0c (GT6, 0101_110058): SK's row `ways_marta` stands on Marta's page, and the test asks for that page word by word. The line itself holds. To decide (QUESTS or SK): whether the row should wait while his first line is open, or the test should allow it.
