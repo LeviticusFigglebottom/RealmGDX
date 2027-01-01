@@ -60,3 +60,6 @@ ValleyWorld arrival: a plant stands at (-408.18, 27.53, -356.03); set down besid
     TOAST [1410.8] There is a roof to the south, some 100 metres off, with walls round it. It would keep this off you. That is the mausoleum row.
 Terminated
 ```
+
+## Notes
+- The run _careful_then_crag_seed_15 was ended by hand after 25 minutes, **no verdict (exit -15 is that hand):** begun at seed 15 it met no two toll-takers there this time and went on to the other seeds. So seed 15 does not always have them. Again with up to four tries at seed 15 (row _four_tries). The part careful by itself is green, 2,349 s.
