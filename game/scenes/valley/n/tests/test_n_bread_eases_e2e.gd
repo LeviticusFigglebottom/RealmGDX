@@ -82,6 +82,7 @@ func _run() -> void:
 	var keeper := int(v.session.deeds.store.person_by_key(&"wendel_marsh"))
 	var before := await _ask(keeper)
 	_ok("BE01", "before the fire nobody speaks of bread coming down", not before.is_empty() and not bool(before["easing"]), "ratio %.2f, trend %.2f" % [float(before.get("ratio", 0.0)), float(before.get("trend", 0.0))])
+	ValleyRegard.planted_blind = true          # the fire is to be somebody else's: whom the watch looks for, an honest stall tells nothing but that
 	var burnt := v.session.deeds.burn_granary(v.local_slot, ValleyDeeds.GRANARY_POS + Vector3(-4.0, 0.0, 1.0), [], Callable(), true)
 	var rows: Array = []
 	for d in WATCH_DAYS / 2:
@@ -99,7 +100,7 @@ func _run() -> void:
 	var falls := rows.filter(func(r: Dictionary) -> bool: return float(r["ratio"]) >= 1.5 and float(r["trend"]) <= -0.04)
 	var said := falls.filter(func(r: Dictionary) -> bool: return r["said"] != "").size()
 	_ok("BE02", "the fire makes grain dear", bool(burnt.get("ok", false)) and top >= float(before["ratio"]) * DEAR, "%.2f before, %.2f at the top" % [before["ratio"], top])
-	_ok("BE03", "while it is dear and falls the keeper has a word for it", falls.size() >= 2 and said == falls.size(), "on %d of %d such days" % [said, falls.size()])
+	_ok("BE03", "while it is dear and falls the keeper has a word for it", falls.size() >= 2 and said == falls.size(), "on %d of %d such days; a silent one: %s" % [said, falls.size(), falls.filter(func(r: Dictionary) -> bool: return r["said"] == "").map(func(r: Dictionary) -> String: return String(r["text"]).left(420)).slice(0, 1)])
 	var board := func(ratio: float, trend: float) -> bool: return ValleyEconomyNews.easing([{"theme_id": "grain", "index_ratio": ratio, "trend": trend}], "grain", 400)
 	_ok("BE03", "the rule: dear and falling yes; dear and rising, dear and still, cheap and falling no", board.call(3.0, -0.1) and not board.call(3.0, 0.1) and not board.call(3.0, -0.01) and not board.call(1.2, -0.3))
 	var false_words := lies(rows, func(r: Dictionary) -> bool: return bool(r["easing"]))
