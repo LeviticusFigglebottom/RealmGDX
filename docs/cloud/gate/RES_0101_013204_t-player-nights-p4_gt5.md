@@ -1,4 +1,4 @@
-# Result 0101_013204_t-player-nights-p4_gt5 (partial, 02:20 UTC, by GT5; 2 of 5)
+# Result 0101_013204_t-player-nights-p4_gt5 (partial, 02:27 UTC, by GT5; 3 of 5)
 - taken by GT5, 2027-01-01 02:05 UTC
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_n_weave_e2e | PASS | 435 | 6.0 | 0 | 2 |
 | test_n_time_e2e | **red** (exit 1) | 274 | 5.1 | 0 | 0 |
+| test_n_rv_words_e2e | **red** (exit 1) | 392 | 5.1 | 0 | 0 |
 
-Still to come: test_n_time_e2e_as_before, test_n_rv_words_e2e, test_n_waking_e2e
+Still to come: test_n_time_e2e_as_before, test_n_waking_e2e
 
 ### test_n_time_e2e: failing lines
 ```
@@ -18,6 +19,12 @@ Still to come: test_n_time_e2e_as_before, test_n_rv_words_e2e, test_n_waking_e2e
   [FAIL] TM07 :: at d1996 16:15 after the night no room is let (one sleep a night) -- card [], clock +0
   [FAIL] TM12 :: a night at the Flagon mends the body -- hp 25 -> 25 of 100, d1997 18:02
   [FAIL] TM11 :: F9 after 1 min waited: the sky reads the saved hour and agrees with the Chronicle -- saved d1997 18:02, after F9 sky d1997 18:04, Chronicle d1997 18:00
+```
+
+### test_n_rv_words_e2e: failing lines
+```
+  [FAIL] NIGHT :: a night at the Flagon brings the morning, when the stalls are kept -- 0 min, 15:00
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
 
 ## Notes
