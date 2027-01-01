@@ -1,8 +1,9 @@
-# Result 0101_012747_quests-yg_gt10 (part, 1 to come, by GT10)
+# Result 0101_012747_quests-yg_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-quests-p4 @ 533e9022; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 1 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 01:45 UTC: test_own_life_unasked, test_own_life_beggar, test_take_over_lord, test_take_over_servant, test_take_over_anyone.** What is not named here is free.
+Red once, not repeated, because the branch has moved on since: test_take_over_anyone.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
