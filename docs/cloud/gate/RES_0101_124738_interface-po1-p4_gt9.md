@@ -1,6 +1,6 @@
-# Result 0101_124738_interface-po1-p4_gt9 (part, 3 to come, by GT9)
+# Result 0101_124738_interface-po1-p4_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-interface-p4 @ 1fe3c3e5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 12:50 UTC: test_book_head, test_every_script_loads, test_hero_page, test_life_regard, test_m_rank_verbs_live, test_p5_rank_manor_scene, test_ui_strings, test_voice_lines.** What is not named here is free.
 
@@ -22,6 +22,7 @@ runs on 857cab10 (0101_132411)
 | test_hero_page | 1fe3c3e5 | pass | 48 | 3.5 | 0 |
 | test_life_regard | 1fe3c3e5 | **FAIL** rc=-15 | 1758 | 5.3 | 0 |
 | test_m_rank_verbs_live | 1fe3c3e5 | pass | 48 | 3.7 | 0 |
+| test_ui_strings | 1fe3c3e5 | **FAIL** rc=1 | 46 | 3.7 | 0 |
 | test_sk_sheet_live_gt9 (probe_arrows_down_then_up) | 1fe3c3e5 | **FAIL** rc=1 | 345 | 5.2 | 0 |
 
 **test_book_head** @ 1fe3c3e5 (rc=2, 205 s)
@@ -37,6 +38,14 @@ FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
 FAIL RG5 the Flagon keeps a Warden's room at half, and says so at the door  [7, was 7; A room for the night is 7 copper. You will sleep until first light (07:00).]
 FAIL RG4 a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases  [news: Back again? Good. We were running short of useful people. | { "guard": "NOT OF THE POOL: Evening, morning, whatever it is. You\'re one who turns up.", "trader": "NOT OF THE POOL: Look all you like. I\'ve stopped watching your hands." } | brannoc: You'll find folk nod first, these days. That's how it starts here. | sour harl_tenpenny: Oh. You. They speak well of you, some of them. I wasn't asked.]
 FAIL RG6 passing people, a word for the Warden through the bark gate
+```
+
+**test_ui_strings** @ 1fe3c3e5 (rc=1, 46 s)
+```
+FAIL [en.audit.ok]: ["invalid key naming \'sheet.page.deed.Build\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Escort\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Extinguish\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Free\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Gift\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Heal\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Mediate\' (expected lowercase dotted key)", "invalid key n
+FAIL [en.audit.zero_errors]: ["invalid key naming \'sheet.page.deed.Build\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Escort\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Extinguish\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Free\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Gift\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Heal\' (expected lowercase dotted key)", "invalid key naming \'sheet.page.deed.Mediate\' (expected lowercase dotted key)", "inva
+FAIL [en.audit.zero_schema_errors]
+FAIL [en.audit.zero_empty_entries]
 ```
 
 **test_sk_sheet_live_gt9 (probe_arrows_down_then_up)** @ 1fe3c3e5 (rc=1, 345 s)
