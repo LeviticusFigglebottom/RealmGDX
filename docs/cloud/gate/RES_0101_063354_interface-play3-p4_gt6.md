@@ -6,6 +6,8 @@ taken by GT6: suites test_sk_wits, test_w_ledger_law, test_w_one_ledger_journey,
 
 What is not in the table: superseded by 0101_070938_interface-pa3-p4, where GT6 has the same.
 
+**3d537448 cannot be played: the game itself does not compile there** ("Could not find type StallTrade", and all that stands on it: thousands of lines "Nonexistent function is_open"). test_sk_wits' red row WITS2 is no verdict. The lane has mended it in 65c32f75 ("The counter of other places compiles"); the same suites run there in 0101_070938.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sk_wits | 3d537448 | **FAIL** rc=1 | 167 | 5.0 | 362 |
