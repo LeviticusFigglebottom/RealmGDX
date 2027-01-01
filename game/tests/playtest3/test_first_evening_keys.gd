@@ -5,7 +5,8 @@ extends "res://tests/playtest3/test_first_evening_hall.gd"
 ##   FE2  E and the number keys talk through Marta's own scene; the line has moved on, and nobody sends him to her again
 ##   FE8  saved by F5 after her talk and read back by F9, the journey goes on from there
 ##   FE3  in the evening E opens the talk of whom the prompt names, two more guests, every row once by its number key; the lens is set
-##        once for a conversation and not again while nobody has moved. PLANTED: a lens set anew is counted
+##        once for a conversation and not again while nobody has moved. PLANTED: a lens set anew is counted (the lens only with a window:
+##        without one nobody is drawn and there is no picture to set)
 ##   FE4  no goal, prompt, line or card names nobody
 ##   FE5  a guest struck dead by the mouse: the watch is not there in the same instant but is sent for or comes, nobody sits on
 ##   FE6  F5; out by the door on his own feet: the town has the charge and the price on his head
@@ -189,7 +190,8 @@ func _no_arrest() -> void:
 
 
 func _strike_dead(a: ValleyResidents.Agent) -> Dictionary:
-	var out := {"clicks": 0, "dead": ""}
+	var out := {"clicks": 0, "dead": "", "sides": 0}
+	var missed := 0
 	var there := _guests().map(func(g: ValleyResidents.Agent) -> String: return g.key)
 	var t0: float = p.sim_s
 	while p.sim_s - t0 < 90.0 and out.dead == "":
@@ -198,8 +200,14 @@ func _strike_dead(a: ValleyResidents.Agent) -> Dictionary:
 		await _no_arrest()
 		var at := _aim(a)
 		var me: Vector3 = p.v.player_actor.global_position
-		if Vector2(at.x - me.x, at.z - me.z).length() > 1.35:
-			await p.walk_keys(at, 1.15, 4.0, false)
+		if missed >= 2:                       # a post, a bench or the table's edge takes the blade: round to another side of them, as anyone would
+			missed = 0
+			out.sides = int(out.sides) + 1
+			var off := Vector3(me.x - at.x, 0.0, me.z - at.z).normalized().rotated(Vector3.UP, TAU * 0.23 * int(out.sides))
+			await p.walk_keys(at + off * 1.0, 0.25, 2.5, false)
+			at = _aim(a)
+		elif Vector2(at.x - me.x, at.z - me.z).length() > 1.35:
+			await p.walk_keys(at, 1.05, 2.5, false)
 			at = _aim(a)
 		var far := Vector2(at.x - p.v.player_actor.global_position.x, at.z - p.v.player_actor.global_position.z).length()
 		await p.click_left()
@@ -209,6 +217,7 @@ func _strike_dead(a: ValleyResidents.Agent) -> Dictionary:
 			p.observe()
 			if p.v.player_actor.fsm.state == ActionFSM.State.IDLE:
 				break
+		missed = 0 if bool(p.v.last_melee_swing.get("hit", false)) else missed + 1
 		var row: Dictionary = (p.v.town_fighters() as TownFighters).row_of(a.key)
 		print("INFO click %d at %.1f s: %s %.2f m off, %s, hp %s; it met %s; %d are in it" % [out.clicks, p.sim_s - t0, a.key, far, row.get("f", {}).get("state", "no fight"), row.get("f", {}).get("hp", "-"),
 			str({"hit": p.v.last_melee_swing.get("hit"), "whom": p.v.last_melee_swing.get("target_id", p.v.last_melee_swing.get("targets"))}).left(120), (p.v.town_fighters() as TownFighters).rows.size()])
@@ -264,10 +273,13 @@ func _go() -> void:
 	var spoke: Array = talked.filter(func(r: Dictionary) -> bool: return bool(r.open))
 	_ok("FE3", spoke.size() == 2 and spoke.all(func(r: Dictionary) -> bool: return (bool(r.named_them) or bool(r.by_himself)) and bool(r.closed) and not (r.asked as Array).is_empty()), "E opens the talk of whom the prompt names, two more guests, and Esc ends it",
 		talked.map(func(r: Dictionary) -> Array: return [r.key, r.open, r.get("named", ""), (r.asked as Array).size(), r.get("got", "")]))
-	_ok("FE3", spoke.size() > 0 and spoke.all(func(r: Dictionary) -> bool: return int(r.shots) == 0 and int(r.lens_seen) >= 2), "one place for the lens in each conversation", spoke.map(func(r: Dictionary) -> Array: return [r.key, r.shots, r.lens_seen, (r.said as Array).size()]))
-	if not spoke.is_empty() and _res().agent(String(spoke[0].key)) != null:
-		var again := await _talk_through(_res().agent(String(spoke[0].key)), true)
-		_ok("FE3", int(again.shots) > 0, "PLANTED: a lens set elsewhere in the middle of a talk is counted", [again.shots, (again.said as Array).size()])
+	if DisplayServer.get_name() == "headless":          # nobody is drawn then, so the talk has no picture (StandIns.shown): nothing could be measured
+		print("NOTE FE3, the lens: not asked without a window")
+	else:
+		_ok("FE3", spoke.size() > 0 and spoke.all(func(r: Dictionary) -> bool: return int(r.shots) == 0 and int(r.lens_seen) >= 2), "one place for the lens in each conversation", spoke.map(func(r: Dictionary) -> Array: return [r.key, r.shots, r.lens_seen, (r.said as Array).size()]))
+		if not spoke.is_empty() and _res().agent(String(spoke[0].key)) != null:
+			var again := await _talk_through(_res().agent(String(spoke[0].key)), true)
+			_ok("FE3", int(again.shots) > 0, "PLANTED: a lens set elsewhere in the middle of a talk is counted", [again.shots, (again.said as Array).size()])
 	_ok("FE4", _nobody_named().is_empty(), "no goal, prompt or line names nobody", _nobody_named())
 	_ok("FE4", ["Someone Here is waiting", " wants a word", "Talk to {name}"].all(_names_nobody), "PLANTED: such words are found", "")
 
