@@ -11,7 +11,7 @@ extends SceneTree
 ##   HF10 a house of the older builders is furnished too, up its own stairs as well; who keeps a house of such a use has his place, and comes to it
 ##   HF11 a boat lies in the boat shed where a boat shed it is: kept as a stable or as a store it has its stalls or its goods, and no boat
 ##   HF12 the house tells where each piece stands and the way it faces (meta `set`, for ROOMS' fine pieces): it stands there, its back to a wall,
-##        open before it; planted: a piece told the other way round is found
+##        open before it; planted: a piece told a step before itself is found
 ##   HF6  the site carries the number for these kinds alone, and only in a journey that has it
 ##   planted: a cupboard in the doorway is seen
 ##   godot --headless --path game --script res://world/settlement/tests/test_house_fill.gd -- [part=0 of=1] [kinds=villa]
@@ -122,7 +122,9 @@ func _plant(kind: String, solid: PackedByteArray) -> bool:
 	var fd := front(a["meta"])
 	var vol: VoxelVolume = a["vol"]
 	vol.fill_box(Vector3i(int(fd[0]) - 10, int(fd[1]), int(fd[2]) - 14), Vector3i(int(fd[0]) + 10, int(fd[1]) + 30, int(fd[2]) - 8), 5)
-	_ok("HF3", not worse(was_m, HouseRoom.measure(vol, a["meta"], solid)).is_empty(), "PLANTED: a cupboard in the doorway of a %s is seen" % kind)
+	if worse(was_m, HouseRoom.measure(vol, a["meta"], solid)).is_empty():
+		return false                                  # (a house with another way in: the next one is asked)
+	_ok("HF3", true, "PLANTED: a cupboard in the doorway of a %s is seen" % kind)
 	return true
 
 
@@ -140,7 +142,7 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 	var floors: Array = row.get("floors", [])
 	var old := _grow(kind, sd, wealth, RoomsSwitch.OLD)
 	var was_m := HouseRoom.measure(old["vol"], old["meta"], solid)
-	var least := 1 if int(was_m.get("room", 0)) < SMALL or wealth == 0 else LEAST      # (the poorest have what their builder gave them, and one thing more)
+	var least := 1 if int(was_m.get("room", 0)) < SMALL or wealth == 0 or bool(row.get("only", false)) else LEAST      # (an older builder's room is furnished already, and the poorest have what their builder gave them, and one thing more)
 	_ok("HF2", things.size() >= least, "%s, wealth %d: %d things" % [called, wealth, things.size()], things.map(func(s: Array) -> String: return s[0]))
 	for zone: Dictionary in (row.get("rooms", {}) as Dictionary).get(use, []):
 		var here := things.filter(func(s: Array) -> bool: return String(s[4]) == String(zone["name"])).map(func(s: Array) -> String: return s[0])
@@ -169,7 +171,7 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 	_ok("HF3", bad.is_empty(), "%s: as good to walk in as before" % called, bad)
 	var da: PackedByteArray = (a["vol"] as VoxelVolume).get_data()
 	var db: PackedByteArray = (b["vol"] as VoxelVolume).get_data()
-	if not HouseFill.clears(kind, use):
+	if not HouseFill.clears(kind, use) and use == "home" and not bool(row.get("turn", false)):      # (a house used as something else has no bed and no chest of its builder's: first the use, then the form)
 		var gone := 0
 		for v in da.size():
 			if da[v] != 0 and db[v] == 0:
@@ -193,15 +195,19 @@ func _told(b: Dictionary, called: String, things: Array, set_out: Array) -> void
 		var why := misplaced(vol, r)
 		if why != "":
 			wrong.append([r, why])
-	var ways := rows.filter(func(r: Array) -> bool: return String(r[0]) in ["stairs", "hanging", "boards"]).size()
+	var ways := rows.filter(func(r: Array) -> bool: return String(r[0]) in ["stairs", "hanging", "pegs", "boards"]).size()
 	_ok("HF12", wrong.is_empty() and pieces.size() == things.size() and ways == set_out.size() - things.size() and rows.size() > 0, "%s: %d pieces and %d other things are where the house tells them" % [called, pieces.size(), ways], wrong)
-	var deep := pieces.filter(func(r: Array) -> bool: return (HouseFill.SIZES[String(r[0])] as Vector3i).y >= 12 and String(r[0]) not in HouseFill.FREE)      # (a shelf is no deeper than its wall)
-	if not _turned and not deep.is_empty():
-		_turned = true
-		var r2: Array = (deep[0] as Array).duplicate()
-		r2[4] = -int(r2[4])
-		r2[5] = -int(r2[5])
-		_ok("HF12", misplaced(vol, r2) != "", "PLANTED: a %s told the other way round is found" % r2[0], misplaced(vol, r2))
+	if not _turned and pieces.size() >= 4:
+		var found := 0
+		for r1: Array in pieces:
+			var r2: Array = r1.duplicate()
+			var deep: int = (HouseFill.SIZES[String(r2[0])] as Vector3i).y
+			r2[1] = int(r2[1]) + int(r2[4]) * deep
+			r2[3] = int(r2[3]) + int(r2[5]) * deep
+			found += int(misplaced(vol, r2) != "")
+		_turned = found * 3 >= pieces.size() * 2         # (one that comes to stand in its neighbour is taken for it)
+		if _turned:
+			_ok("HF12", true, "PLANTED: of %d pieces told their own depth before themselves %d are found" % [pieces.size(), found])
 
 
 var _turned := false
@@ -312,7 +318,7 @@ func _run() -> void:
 	var table: Dictionary = preload("res://themes/theme_data.gd").table(HouseFill.TABLE)
 	var odd: Array = []
 	for k: String in rows:
-		if not CultureForms.LOT_SIZES.has(StringName(k)) and Craft.civic_builder(StringName(k)) == 0:
+		if not CultureForms.LOT_SIZES.has(StringName(k)) and Craft.civic_builder(StringName(k)) == 0 and not StringName(k) in M4StructureBuilder.ALL_TYPES and not StringName(k) in M5StructureBuilder.ALL_TYPES:
 			odd.append(k)
 		var named: Array = (rows[k]["pieces"] as Array) + (rows[k].get("upstairs", []) as Array) + ((rows[k].get("instead", {}) as Dictionary).values())
 		for use: String in (rows[k].get("rooms", {}) as Dictionary):
@@ -338,7 +344,7 @@ func _run() -> void:
 	RoomsSwitch.play(RoomsSwitch.LIVED_IN - 1)
 	var before := RoomsSwitch.for_site("villa")
 	RoomsSwitch.play(RoomsSwitch.LIVED_IN)
-	_ok("HF6", before == 0 and RoomsSwitch.for_site("villa") == RoomsSwitch.LIVED_IN and RoomsSwitch.for_site("general_store") == 0, "the number is on these kinds' sites, in a journey that has it")
+	_ok("HF6", before == 0 and RoomsSwitch.for_site("villa") == RoomsSwitch.LIVED_IN and RoomsSwitch.for_site("cottage") == 0, "the number is on these kinds' sites, in a journey that has it")
 	var old_ones: Array = ["market_hall", "bathhouse", "naust"]
 	var now_on := old_ones.map(func(k3: String) -> int: return RoomsSwitch.for_site(k3))
 	RoomsSwitch.play(RoomsSwitch.LIVED_IN - 1)
@@ -366,7 +372,7 @@ func _run() -> void:
 			if use2 != own:
 				jobs.append([kinds[i], use2, i])
 		var more := String(others[i % others.size()])
-		if more != own and not laid.has(more):
+		if more != own and not laid.has(more) and not bool(rows[kinds[i]].get("only", false)):
 			jobs.append([kinds[i], more, i])
 	if int(opt["part"]) == 0:
 		_boats()
@@ -389,5 +395,7 @@ func _run() -> void:
 		if not planted and (rows[jobs[j][0]].get("floors", []) as Array).is_empty():
 			planted = _plant(String(jobs[j][0]), solid)
 		await process_frame
+	_ok("HF3", planted or kinds.size() < 8, "PLANTED: a cupboard in a doorway was seen")
+	_ok("HF12", _turned or kinds.size() < 4, "PLANTED: pieces told a step before themselves were seen")
 	print("test_house_fill: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)

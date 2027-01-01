@@ -87,6 +87,8 @@ var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as t
 var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
 var own_things: Array = []            # where its people's own things stand (HomeSpots), found before the rest is set out
 var set_rows: Array = []            # where HouseFill set its pieces (HouseFill._tell)
+var homely := true                   # somebody lives here: false in a house used as something else, which needs its floor (HouseFill)
+var turned := false                  # its bed stands right of the fire and its chest left (HouseFill's `turn`)
 var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
@@ -132,6 +134,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
 	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t), String(ctx.get("use", "home")))
+	f.homely = f.rooms < RoomsSwitch.LIVED_IN or f.sold or not HouseFill.takes(String(t)) or String(ctx.get("use", "home")) == "home"
+	f.turned = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and seed_v % 2 == 1 and bool((HouseFill.rows().get(String(t), {}) as Dictionary).get("turn", false))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -507,14 +511,16 @@ func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 	put(x, y + 1, z, &"ember")
 	rod(Vector3(x - 3, y + 1, z - 2), Vector3(x + 3, y + 2, z + 2), 0.6, &"char")
 	_done()
+	if not homely:
+		return
 	# bed against the back, left; a chest, right; a stool: each as far out as the walls let it, so the floor stays open
-	var b0 := shove(Vector3i(x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(-1, -1))
+	var b0 := shove(Vector3i(x + 7 if turned else x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(1 if turned else -1, -1))
 	_piece(&"bed")
 	box(b0.x, y, b0.z, b0.x + 11, y + 4, b0.z + 22, &"plank")
 	box(b0.x + 1, y + 5, b0.z + 1, b0.x + 10, y + 6, b0.z + 21, cloth)
 	box(b0.x + 1, y + 7, b0.z + 1, b0.x + 10, y + 8, b0.z + 5, &"linen")
 	_done()
-	var c0 := shove(Vector3i(x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(1, -1))
+	var c0 := shove(Vector3i(x - 19 if turned else x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(-1 if turned else 1, -1))
 	_piece(&"chest")
 	box(c0.x, y, c0.z, c0.x + 12, y + 7, c0.z + 7, &"oak")
 	box(c0.x, y + 4, c0.z + 8, c0.x + 12, y + 4, c0.z + 8, &"iron")

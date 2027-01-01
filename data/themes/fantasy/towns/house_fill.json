@@ -1,7 +1,16 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free (or by use); floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are).",
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). First the use, then the form. use_of: what a building of a civic type is used as; what is not named is a home. uses: the pieces of a house so used, whoever built it, first the one that tells the room; upstairs: on its other floors. kinds: a form of CultureForms.LOT_SIZES: own: the use its pieces are for (home); pieces: for that use, the first that finds a place first, of stores a second time, until the share of the floor is taken; instead: this people's form of a piece in any other use; rooms: by use the rooms of the form, each for one thing: name, at [x0, z0, x1, z1] in voxels, storey, pieces, share (of what its wealth gives); open [x, z]: where three metres by three stay free (or by use); floors: where one stands on the floors over the first to which the form has no way up (stairs are set in); upstairs: what stands there; let: its top floor is let to two of the tenants; ring: logs round its fire; hang: what is on its straight walls (fresco, weave), by room `hang` of them (2); floor: how its open middle is laid (mosaic, rug); clear: the builder's own few pieces are left out (true, or the uses for which they are); eaves: its roof comes down to the floor, low things stand under it; above [[x, y, z]]: floors its builder gave stairs to, where one steps off them. keeper (of a use): the piece at which its keeper stands. A piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew (tree_house, hat_house: full as they are). means: by wealth 0 to 3 what else a room of the uses in means_for has: instead: the poor's or the rich's own piece in place of another (never of the first, which tells the room), also: n of these, chosen by the house's seed, so that no two houses of a town are the same. pegs_for: the uses in whose rooms a rail of pegs hangs with three things on it. A row may be a house of an older builder too (smithy, apothecary, temple): its builder's few pieces stay, these come round them; only: it is never used as anything else. turn: in every second house its builder's bed and chest have changed sides.",
  "share_by_wealth": [0.11, 0.15, 0.17, 0.19],
+ "means_for": ["home", "inn", "tavern", "shop", "hall", "guild", "court", "beds", "library", "temple", "store", "smithy"],
+ "pegs_for": ["home", "inn", "tavern", "shop", "smithy", "hall", "guild", "beds", "stable", "watch"],
+ "means": [
+  {"instead": {"cupboard": "basket", "shelf": "basket", "desk": "stool", "cushions": "sacks", "lampstand": "stool", "chest": "sacks"}, "also": ["basket", "sacks", "stool", "jars", "fish_rack", "barrels", "bench"], "n": 1},
+  {"instead": {}, "also": ["loom", "washstand", "jars", "barrels", "bench", "cradle", "stool", "basket", "shelf"], "n": 2},
+  {"instead": {"sacks": "chest"}, "also": ["cupboard", "shelf", "desk", "lampstand", "chest", "cushions", "washstand", "loom"], "n": 2},
+  {"instead": {"sacks": "chest", "basket": "lampstand", "stool": "cushions", "bench": "cupboard"}, "also": ["cushions", "lampstand", "candles", "arms", "cupboard", "desk", "shelf", "washstand"], "n": 3}
+ ],
  "use_of": {
+  "apothecary": "shop", "alchemist": "shop", "bowyer": "shop", "weaver": "shop", "dyeworks": "shop", "general_store": "shop", "clan_store": "shop", "stilt_store": "shop", "fjord_store": "shop", "hunting_lodge": "shop", "tailor": "shop",
   "inn": "inn",
   "tavern": "tavern",
   "caravanserai": "inn",
@@ -134,7 +143,36 @@
   }
  ],
  "kinds": {
+  "apothecary": {"pieces": ["jars", "shelf", "washstand", "desk", "jar", "basket", "lampstand", "stool"], "own": "shop", "only": true},
+  "bakery": {"pieces": ["sacks", "shelf", "jars", "barrels", "basket", "crates", "stool"], "own": "shop", "only": true},
+  "bowyer": {"pieces": ["arms", "bench", "crates", "chest", "basket", "stool"], "own": "shop", "only": true},
+  "weaver": {"pieces": ["loom", "shelf", "basket", "chest", "lampstand", "stool"], "own": "shop", "only": true},
+  "dyeworks": {"pieces": ["jars", "barrels", "basket", "shelf", "jar", "stool"], "own": "shop", "only": true},
+  "shambles": {"pieces": ["barrels", "washstand", "crates", "basket", "jars"], "own": "shop", "only": true},
+  "hunting_lodge": {"pieces": ["arms", "bench", "barrels", "chest", "basket", "stool"], "own": "shop", "only": true},
+  "armourer": {"pieces": ["arms", "crates", "chest", "stool", "barrels"], "own": "smithy", "only": true},
+  "bellows_house": {"pieces": ["crates", "barrels", "sacks", "stool", "chest"], "own": "smithy", "only": true},
+  "warehouse": {"pieces": ["tally", "crates", "sacks", "barrels", "jars", "basket"], "own": "store", "only": true},
+  "temple": {"pieces": ["lampstand", "bench", "candles", "cushions", "jars"], "own": "temple", "only": true},
+  "chapel": {"pieces": ["lampstand", "bench", "candles", "jars", "basket"], "own": "temple", "only": true},
+  "manor_house": {"pieces": ["cupboard", "desk", "chest", "arms", "shelf", "lampstand", "cushions", "washstand"], "hang": "weave", "only": true},
+  "tower_house": {"pieces": ["arms", "cupboard", "chest", "bench", "desk", "lampstand", "barrels"], "hang": "weave", "only": true},
+  "merchant_house": {"pieces": ["accounts", "shelf", "chest", "crates", "lampstand", "jars", "desk"], "own": "shop", "only": true},
+  "tenement": {"pieces": ["berth", "washstand", "basket", "barrels", "stool", "jars", "cradle"], "only": true},
+  "courthouse": {"pieces": ["tally", "shelf", "bench", "chest", "lampstand"], "own": "court", "only": true},
+  "guildhall": {"pieces": ["accounts", "shelf", "chest", "wall_table", "lampstand", "crates"], "own": "guild", "hang": "weave", "only": true},
+  "council_hall": {"pieces": ["bench", "shelf", "desk", "lampstand", "chest"], "own": "hall", "hang": "weave", "only": true},
+  "general_store": {"pieces": ["shelf", "crates", "jars", "sacks", "barrels", "basket", "stool"], "own": "shop"},
+  "clan_store": {"pieces": ["shelf", "sacks", "crates", "barrels", "basket", "fish_rack", "stool"], "own": "shop"},
+  "stilt_store": {"pieces": ["fish_rack", "crates", "jars", "shelf", "barrels", "basket"], "own": "shop"},
+  "fjord_store": {"pieces": ["barrels", "fish_rack", "crates", "shelf", "sacks", "basket"], "own": "shop"},
+  "chief_blackhouse": {"pieces": ["arms", "bench", "loom", "barrels", "chest", "shelf", "cushions"], "own": "hall", "hang": "weave"},
+  "chief_mead_hall": {"pieces": ["arms", "bench", "casks", "barrels", "chest", "shelf", "lampstand"], "own": "hall", "hang": "weave"},
+  "manor_farm": {"pieces": ["cupboard", "loom", "barrels", "sacks", "chest", "shelf", "bench", "basket"]},
+  "fjord_farm": {"pieces": ["loom", "arms", "barrels", "chest", "shelf", "bench", "sacks"], "hang": "weave"},
+  "basilica": {"pieces": ["stalls", "bench", "candles", "lampstand", "tally"], "own": "court"},
   "market_hall": {
+   "only": true,
    "pieces": ["weigh_beam", "crates", "sacks", "barrels", "basket", "stool"],
    "above": [[100, 49, 30]],
    "upstairs": ["tally", "shelf", "desk", "chest", "bench", "lampstand"],
@@ -260,9 +298,12 @@
    "own": "temple"
   },
   "hold_house": {
+   "turn": true,
+   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "arms"},
    "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms", "basket", "lampstand", "stool"]
   },
   "vent_house": {
+   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "arms"},
    "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms", "basket", "stool"]
   },
   "hold_hall": {
@@ -571,6 +612,7 @@
    "hang": "weave"
   },
   "taberna": {
+   "only": true,
    "pieces": [],
    "floors": [45],
    "upstairs": ["bed", "table", "cupboard", "chest", "washstand", "cradle", "basket"],
