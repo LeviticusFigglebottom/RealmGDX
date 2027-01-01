@@ -1,7 +1,7 @@
-# RES 1231_232129_interface-notices2-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 01:10 UTC. claude/prod-interface-p4 cce2f2115. **Taken by GT7, 23:24 UTC: test_n_rv_words_e2e, test_killing_in_the_hall, test_we_sight_journey, test_life_law_country, test_sk_teachers_live.** What is not named here is not mine.
+# RES 1231_232129_interface-notices2-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 01:13 UTC. claude/prod-interface-p4 cce2f2115. **Taken by GT7, 23:24 UTC: test_n_rv_words_e2e, test_killing_in_the_hall, test_we_sight_journey, test_life_law_country, test_sk_teachers_live.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 **test_n_rv_words_e2e: 22 of 23; the red row is ERRORS alone,** 338 times the engine's "Rect2 size is negative" out of `valley_hud.gd:1043` (_update_said, has_point).
 The line is new since batch 11 (56c21c6b9). It asks a page of `_root.size` drawn in by 20 px; headless that page is 2 by 2, so the rectangle turns negative. **Only without a window, not in the player's game;** but every headless suite in which somebody calls out will count it. Mend: `seen = room.x > 40.0 and room.y > 40.0 and Rect2(...)`.
@@ -22,3 +22,4 @@ The line is new since batch 11 (56c21c6b9). It asks a page of `_root.size` drawn
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_life_law_country | cce2f2115 | pass | 707 | 6.5 | yes |
+| test_sk_teachers_live | cce2f2115 | pass | 387 | 5.4 | 0 |
