@@ -346,6 +346,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	elif out and got < HOLD_M:
 		_out_at = feet                  # (room is counted from the last place that had none)
 	room_m = got
+	why = "got %.2f was %.2f" % [got, arm]
 	got = maxf(got, TOUCH_M)
 	if snap:
 		arm = got
@@ -366,12 +367,14 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var on_way := []
 		_free(space, from, way, on_way)
 		arm = clampf(_to_wall(space, from, way, arm * size) / size, TOUCH_M, arm)
+		why += ", line %.2f past %s" % [arm, str(on_way)]
 		for d: Vector2 in on_way:         # not in a post either: before it, or on its way out past it
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				var past_it := d.x + d.y + 0.07
 				var goes := got * size > past_it + 0.03 and got > arm and _to_wall(space, from, way, past_it) >= past_it      # (the edge of a leaf or a partition is a wall to who stands so)
 				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
 		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
+		why += ", post %.2f" % arm
 		var goes_on := (head - _head_was).limit_length(0.12) if not snap else Vector3.ZERO      # (nor where it will be when this is drawn)
 		for i in 3:
 			var eye := head + Vector3(0.0, 0.1, 0.0) + (goes_on if i == 1 else Vector3.ZERO)
@@ -379,6 +382,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M)
+	why += ", eye %.2f, raise %.2f side %.2f wide %.2f hall %.2f" % [arm, _raise, side, _wide, _hall]
 	_head_was = head
 	lens = from + way * arm * size
 	begins = from
@@ -473,6 +477,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+var why := ""
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
 var _turning := 0.0                # rad a second
