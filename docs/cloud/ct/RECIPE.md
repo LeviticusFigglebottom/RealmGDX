@@ -40,7 +40,8 @@ The homes of a town are instances of at most a few dozen prefabs (`SettlementPla
 house itself is the same to the voxel), and the things are shared meshes set down from 22 m before the door and taken away at 30 m, one house in half a second.
 
 A spot lies on the floor the door leads to, under the roof, its back to a wall. It keeps off the way in and off every place something is used from, it leaves the open floor of three metres (or as much as there was), and whoever could walk anywhere
-before still can.
+before still can. Where three metres and the work place do not both fit, the open floor is two and a half, as upstairs. The home's own things take their places first and its stock furniture goes round them (in a house with stairs of this table, after them). A boat
+shed somebody lives in has room for none of it: the boat.
 
 ## 4. Two houses that were bare
 The tall houses of a clanfolk town (`land_house`, `wynd_house`, number 5) had no row in `house_fill.json`. `land_house` has three furnished floors now, two flights of stairs and two tenants on top. `wynd_house` is too narrow for stairs beside three metres of
@@ -53,4 +54,5 @@ maker 27, painter 26, spice seller 25, cloth seller 23, healer 23, boat builder 
 ## 6. For ROOMS and others
 - A new trade: a row in `crafts` and a model of at most 40 x 20 voxels of floor at 1/32 m, its back at -z. `test_house_recipe` says if anything is missing.
 - Names, looks and deeds are words of the table, in the theme's data; no code knows a trade.
+- **Three homes from within** (spinner, baker, scribe): `docs/cloud/ct/recipe/three_homes_llvmpipe_NOT_GPU.jpg` (llvmpipe, **NOT GPU-verified**, the tool's own lamps). Seen on it: the scribe's shelf stands before half of a woven hanging.
 - Pictures of the models: `docs/cloud/ct/recipe/` (the model tool's own drawing, not the game, **NOT GPU-verified**).

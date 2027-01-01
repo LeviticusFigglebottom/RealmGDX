@@ -3390,6 +3390,11 @@
    ]
   },
   {
+   "id": "world.house_trades",
+   "match": "world/house_trades.json",
+   "collections": []
+  },
+  {
    "id": "world.settlement_talk",
    "match": "world/settlement_talk.json",
    "collections": []
@@ -5036,6 +5041,11 @@
   {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.house_recipe",
+   "match": "themes/*/towns/house_recipe.json",
    "collections": []
   },
   {

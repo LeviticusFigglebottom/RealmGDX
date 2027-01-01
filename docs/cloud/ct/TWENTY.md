@@ -32,8 +32,10 @@ The lead's question of 31 December: who lives or works here, what thing in the r
 - **The ones to do next, in this order:**
   1. **A business in an ordinary home** (17, 18, and the apothecary next to them): three villas side by side with three trades and one set of rooms. The use must come from who keeps the house on the first day, written down with the
      country so that it never changes under a journey.
-  2. **Naust as stable and as warehouse** (10, 11): stalls and a manger in the one, goods and a tally in the other; the boat only where a fisher lives.
-  3. **The market hall** (12): stalls, scales, a place for who keeps it.
-  4. **Court and bathhouse of a village without a keeper** (19, 20): a room with nobody in it and nothing to do is a shell however it is furnished.
+  2. **Naust as stable and as warehouse** (10, 11): done, 1 January. Two stalls with their manger, hay, a saddle in the one; tally with scales, chest, sacks and barrels in the other; the boat stays in a fisher's home and in a fishery.
+  3. **The market hall** (12): done, 1 January. The public scales on the floor, with a place for who keeps them, sacks and crates between the two stalls its builder had already drawn (they were no furniture to the census); upstairs the clerk's tally, desk and rolls.
+  4. **Court and bathhouse of a village without a keeper** (19, 20): **the census was wrong, not the journey.** `house_census.gd` planned the businesses over the bare record; only over a town with its own people (`own_people`, as `TownLife` plans it) is every house
+     past the tier's cap opened. In Draegard the court, the Hall of Pleas, and the baths, the Copper Tub, each have a keeper of the village, a card and acts (`test_keepers_live`). Tools and journey ask one function now (`TownSizes.as_met`), and `test_keepers` holds it.
+     So column 2 and "he can" of other rows may name another keeper than the journey has: the table is the census's. The court had no judge's seat in truth, only benches round an altar: kept as a court the podium temple has the high seat now and no altar. What was empty was the bathhouse: it has towels, washstand, jars, stools and a lamp now besides its builder's two benches.
   5. **Homes** (7, 15, 16): one small thing to do in each that is theirs: read the scribe a letter, sit down to the family's table, light the shrine's lamp.
 - Ours (CT): 1, 2, 4, 5. ROOMS: Belorgard's bakery and Marsh house, by the lead's word; the market hall (3) is an old builder's house: **who takes it?**

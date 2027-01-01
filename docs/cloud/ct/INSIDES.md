@@ -27,6 +27,9 @@ These forms are the inns, guildhalls, courthouses and almshouses of nine peoples
 - **Insula:** below **the shop**: counter, scales, goods, a stool, a chimney by the wall, no fire on the floor; over it the shopkeeper's family; the top floor is **let to two**, with a wall of boards between them: a seamstress, a
   scribe, a soldier on half pay, a fisherman's widow, two porters, a herb woman, by the house's seed.
 - **Roundhouse:** one family round one fire: logs in a ring to sit on, a pot on the hearth, everything else along the wall. One walks round the fire; in the insula one goes up.
+- **Houses of the older builders** can have a row too (`HouseFill.fill_built`; market hall, bathhouse): the same pieces, set in what M7 and M8 built, up its own stairs as well (`above`). Water is no floor there.
+- **Who keeps the house has a place** where the use names its piece (`keeper`): the public scales, the stalls, the tally, the towels. It stands in the prefab's `uses` as "keeper" and a body comes to it. **Nobody is drawn there yet:** whoever is at work indoors stands just inside the door, as before (`SettlementDoors`).
+- **The boat shed** (naust): its roof comes down to the floor, so low things stand under it where nobody can (`eaves`). Barns and posting houses are stables in every people's form, fisheries a use of their own.
 - **What never gets worse:** three metres by three of open floor, a way of one metre to everything one could walk to and to the front of every new piece, under the roof where the house has a court; the door, the fire, the places
   of those who work there, the windows.
 - **Stairs** where a floor had no way up: insula (two flights), bank house, taberna. Climbed by the move key in a real journey (Keluthas' tavern). That walk found what the voxels had not: the hero lifts himself 25 cm to take a tread, so the floor

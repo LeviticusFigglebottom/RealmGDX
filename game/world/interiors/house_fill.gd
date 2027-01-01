@@ -28,6 +28,11 @@ const RING := 26                 # the logs round the fire, and a voxel
 
 const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const _Theme := preload("res://themes/theme_data.gd")
+## What takes a stuff's place where a builder's palette (fill_built) does not have it.
+const LIKE := {&"oak": [&"doak", &"dtimber", &"wood"], &"plank": [&"dplank", &"wood"], &"ochre": [&"straw", &"sand"], &"rpaint": [&"paint", &"brick"], &"straw": [&"hay", &"thatch", &"ochre"],
+	&"linen": [&"canvas", &"whitewash"], &"rug": [&"rpaint", &"paint"], &"tunic": [&"bluewash", &"paint"], &"belt": [&"leather", &"wood"], &"bluewash": [&"tunic", &"slate"],
+	&"whitewash": [&"plast", &"linen", &"canvas"], &"rope": [&"straw", &"canvas"], &"lamp": [&"glass", &"ember"], &"ember": [&"lamp"], &"ashlar": [&"stone"], &"cobble": [&"stone"], IRON: [&"dstone", &"stone"],
+	&"soot": [&"dark", &"dstone"], &"char": [&"dark", &"dstone"]}
 ## Along the wall, off the wall, up: voxels. `free`: it stands in the room and not against a wall, with room on all sides.
 const SIZES := {
 	"bed": Vector3i(14, 26, 9), "chest": Vector3i(14, 9, 9), "cupboard": Vector3i(18, 8, 31), "shelf": Vector3i(26, 6, 32), "bench": Vector3i(24, 6, 7),
@@ -38,9 +43,14 @@ const SIZES := {
 	"high_seat": Vector3i(18, 16, 28), "stalls": Vector3i(30, 14, 12), "tally": Vector3i(26, 17, 26),
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
+	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "tack": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
+	"towels": Vector3i(12, 8, 28), "jar": Vector3i(9, 8, 13), "tub": Vector3i(24, 18, 12),
 }
+## Who serves stands behind or at a piece: along it and out from its wall, in voxels (the table's `keeper` names the piece).
+const STANDS := {"counter": Vector2i(40, 13), "bar": Vector2i(40, 13), "tally": Vector2i(13, 21), "beast_stalls": Vector2i(20, 34), "towels": Vector2i(6, 13), "weigh_beam": Vector2i(14, 17), "tub": Vector2i(12, 22)}
+const UNDER_EAVES: Array[String] = ["beast_stalls"]      # its manger stands where the roof comes down: cut to the roof
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
-const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table"]      # what may stand before a window: it takes little of its light
+const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table", "towels"]      # what may stand before a window: it takes little of its light
 const FREE: Array[String] = ["table", "low_table"]
 
 var f: CultureForms
@@ -59,6 +69,9 @@ var _must: Array[Vector2i] = []
 var open_at := Vector2i(-1, -1)      # where the open floor of the house lies (cells), when its row says it
 var within := Rect2i()               # the room being furnished
 var open_rect := Rect2i()            # ... as it was kept, cells
+var eaves := false                   # its roof comes down to the floor: low things stand under it, where nobody can
+var under := PackedByteArray()       # ... there
+var wet := PackedByteArray()         # by voxel id: water is no floor (fill_built)
 var feet: Array = []             # [the height of a floor, the floor before the stairs that begin there]
 
 
@@ -84,9 +97,10 @@ static func tell(site: Dictionary, type: String, role: String) -> void:
 			site["use"] = use
 
 
-## Whether the builder leaves `kind`'s own few pieces out, because its rooms bring theirs.
-static func clears(kind: String) -> bool:
-	return bool((rows().get(kind, {}) as Dictionary).get("clear", false))
+## Whether the builder leaves `kind`'s own few pieces out, because its rooms bring theirs (`clear`: true, or the uses for which it does).
+static func clears(kind: String, use := "home") -> bool:
+	var c: Variant = (rows().get(kind, {}) as Dictionary).get("clear", false)
+	return use in (c as Array) if c is Array else bool(c)
 
 
 ## A house whose rooms need no way up of this table's: its people's things (HomeSpots) take their places before the rest.
@@ -102,15 +116,53 @@ static func ring_of(kind: String, form: CultureForms) -> Array:
 
 ## Sets the pieces out in the grown form, and the ways up where it has floors nobody came to. Returns what it set: [[piece, x, z, y, room]], voxels.
 ## `bare`: the ways up alone (a house the player may buy: furnishing it is his, OwnRoom).
-static func fill(form: CultureForms, kind: String, use := "home", bare := false) -> Array:
+static func fill(form: CultureForms, kind: String, use := "home", bare := false, water := PackedByteArray()) -> Array:
 	var row: Dictionary = rows().get(kind, {})
 	if row.is_empty() or form.door.is_empty():
 		return []
 	var me := HouseFill.new()
 	me.f = form
+	me.eaves = bool(row.get("eaves", false))
+	me.wet = water
 	if not bare:
 		me._ring(row, use)
 	return me._fill(row, use, bare)
+
+
+## The same for a house of the older builders (M7, M8), which is no CultureForms: `v` as it was built, `res` what its builder told, the front door
+## to +z. Returns {filled, uses: [[what, [[x, z]]]] of its ground floor, who keeps it last}, in the volume's voxels but for the height (`filled`).
+static func fill_built(v: VoxelVolume, res: Dictionary, led: RoomPieces, kind: String, use: String, sd: int, wealth: int) -> Dictionary:
+	var out := {"filled": [], "uses": []}
+	if not res.has("door_world_pos"):
+		return out
+	var form := CultureForms.new()
+	var sz := v.get_size()
+	var door := Vector3i(res["door_world_pos"])
+	form.vol = v
+	form.pal = M4BiomeData.aliased_palette(res["palette"])
+	for g: StringName in LIKE:                        # a builder's palette may lack one of the cottages' stuffs
+		for o: StringName in LIKE[g]:
+			if not form.pal.groups.has(g) and form.pal.groups.has(o):
+				form.pal.groups[g] = form.pal.groups[o]
+	form.w = sz.x
+	form.h = sz.y - CultureForms.Y0
+	form.d = sz.z
+	form.sd = sd
+	form.wealth = clampi(wealth, 0, 3)
+	form.pieces = led
+	form.door = [door.x, door.y - CultureForms.Y0, door.z, 20, 34]
+	for u: Dictionary in RoomAudit.uses_of(res.get("room_slots", {})):
+		if absi(int(u["y"]) - door.y) <= STEP:
+			form.uses.append([String(u["kind"]), (u["at"] as Array).map(func(p: Vector2i) -> Array: return [p.x, p.y])])
+	var water := PackedByteArray()
+	water.resize(256)
+	for g2: StringName in (res["palette"] as VoxelPalette).groups:
+		if VoxelPalette.is_water(g2):
+			for id: int in (res["palette"] as VoxelPalette).groups[g2]:
+				water[id] = 1
+	out["filled"] = fill(form, kind, use, false, water)
+	out["uses"] = form.uses
+	return out
 
 
 ## The rooms of storey `i`: [{name, at: [x0, z0, x1, z1] or none for the whole floor, pieces}].
@@ -138,8 +190,9 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 	var from := Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
 	var heights: Array = row.get("floors", [])
 	var landings: Array[Vector3i] = []
-	if row.has("open"):
-		open_at = Vector2i(int(row["open"][0]), int(row["open"][1])) / E
+	var middle: Variant = (row["open"] as Dictionary).get(use) if row.get("open") is Dictionary else row.get("open")
+	if middle is Array:
+		open_at = Vector2i(int(middle[0]), int(middle[1])) / E
 	for up: int in heights:                           # the ways up first, one over the other: each begins where the last one ended
 		_must.clear()
 		if not _read(from, landings.size() > 0):
@@ -152,6 +205,8 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 		from = top
 	if bare:
 		return out
+	for st: Array in row.get("above", []):            # floors its builder gave stairs to: where one steps off them
+		landings.append(Vector3i(int(st[0]), int(st[1]), int(st[2])))
 	from = Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
 	for i in landings.size() + 1:
 		_must.clear()
@@ -165,7 +220,14 @@ func _fill(row: Dictionary, use: String, bare: bool) -> Array:
 			_hang(String(row.get("hang", "")), int(zone.get("hang", 2)), out)
 		if i == 0 and String(row.get("floor", "")) != "":
 			_lay_floor(String(row["floor"]))
+	_keeper(String(((_Theme.table(TABLE).get("uses", {}) as Dictionary).get(use, {}) as Dictionary).get("keeper", "")))
 	return out
+
+
+## Where who keeps the house stands to his work: a place of use more, by the first piece `what` (none: the house has his place already, or none).
+func _keeper(what: String) -> void:
+	if what != "" and stood.has(what):
+		f.uses.append(["keeper", [stood[what]]])
 
 
 func _furnish(zone: Dictionary, storey: int, out: Array) -> void:
@@ -189,6 +251,8 @@ func _furnish(zone: Dictionary, storey: int, out: Array) -> void:
 		if at.is_empty():
 			continue
 		_draw(what, at, k)
+		if STANDS.has(what) and not stood.has(what) and storey == 0:
+			stood[what] = _spot_at(STANDS[what])
 		var s: Vector3i = SIZES[what]
 		room -= float(s.x * s.y) / float(E * E)
 		out.append([what, int(at["x"]), int(at["z"]), level, String(zone.get("name", ""))])
@@ -544,7 +608,7 @@ func _read(from: Vector3i, only: bool) -> bool:
 				continue
 			for y3: int in ways[m.x + nx * m.y]:
 				if absi(y3 - here) <= STEP and (absi(y3 - sy) <= STEP if only else true):
-					low[m.x + nx * m.y] = 1 if _on_a_thing(m, y3) else 0
+					low[m.x + nx * m.y] = 1 if _on_a_thing(m, y3) or (not wet.is_empty() and wet[f.vol.get_voxel(m.x * E, y3 - 1 + CultureForms.Y0, m.y * E)] == 1) else 0
 					at[m.x + nx * m.y] = y3
 					q.append(m)
 					break
@@ -565,6 +629,8 @@ func _read(from: Vector3i, only: bool) -> bool:
 			place[i] = 1 if at[i] == level and sky[i] != level and low[i] == 0 else 0
 			if stand[i] == 0 and f.filled(x2 * E, level + 6, z2 * E) and f.filled(x2 * E, level + 9, z2 * E):
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
+	if eaves:
+		_read_eaves()
 	if not only:
 		_give_way()
 	_walk = _sums(stand)
@@ -626,7 +692,20 @@ func _give_way() -> void:
 					stand[x + nx * z] = 0
 					place[x + nx * z] = 0
 					roofed[x + nx * z] = 0
+					if not under.is_empty():
+						under[x + nx * z] = 0
 		_keep((mid + way * (size.y / 2 + 10)) / E, USE)
+
+
+## Under a roof that comes down to the floor: where there is floor and half a metre of air over it, a low thing finds its place; the roof is its wall.
+func _read_eaves() -> void:
+	under.resize(nx * nz)
+	for z in nz:
+		for x in nx:
+			var i := x + nx * z
+			under[i] = 1 if stand[i] == 0 and _air(x * E, level, z * E) and _air(x * E, level + 7, z * E) and not _air(x * E, level - 1, z * E) else 0
+			if stand[i] == 0 and under[i] == 0 and wall[i] == 0 and not _air(x * E, level + 7, z * E):
+				wall[i] = 2
 
 
 ## Round an open court one walks under the roof, where one can: a thing may not close that way because the court is open too.
@@ -790,7 +869,7 @@ func _spot(what: String, k: int) -> Dictionary:
 	for z0 in range(maxi(within.position.y, 0), mini(within.end.y, nz)):
 		for x0 in range(maxi(within.position.x, 0), mini(within.end.x, nx)):
 			var i := x0 + nx * z0
-			can[i] = 1 if place[i] == 1 and stand[i] == 1 and kept[i] == 0 else 0
+			can[i] = 1 if place[i] == 1 and stand[i] == 1 and kept[i] == 0 or eaves and under[i] == 1 and kept_hard[i] == 0 else 0
 	var free := _sums(can)
 	var along := ceili(float(s.x) / E)
 	var deep := ceili(float(s.y) / E)
@@ -811,7 +890,7 @@ func _spot(what: String, k: int) -> Dictionary:
 						continue
 				else:
 					# a wall behind it, near and along most of it (a round one too), no window behind what is tall; the floor before it free
-					if not _backed(x, z, w, d, b, s.z > 14 and what not in LOW_BACKED):
+					if not _backed(x, z, w, d, b, s.z > 14 and what not in LOW_BACKED and not (eaves and what in UNDER_EAVES)):
 						continue
 					var fx := x + w if b.x < 0 else (x - FRONT if b.x > 0 else x)
 					var fz := z + d if b.y < 0 else (z - FRONT if b.y > 0 else z)
@@ -820,7 +899,7 @@ func _spot(what: String, k: int) -> Dictionary:
 				tried.append([VoxelVolume.hash3(x + 31 * bi, z, f.sd + k * 7), x, z, w, d, b])
 	tried.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	for t: Array in tried.slice(0, 48):
-		if not _clear_over(t, s.z):
+		if not _clear_over(t, s.z, eaves and what in UNDER_EAVES):
 			continue
 		var was := stand.duplicate()
 		_take(t)
@@ -855,12 +934,12 @@ func _backed(x: int, z: int, w: int, d: int, b: Vector2i, tall: bool) -> bool:
 	return held * 10 >= n * 7
 
 
-func _clear_over(t: Array, high: int) -> bool:
+func _clear_over(t: Array, high: int, cut := false) -> bool:
 	for z in range(int(t[2]) * E, (int(t[2]) + int(t[4])) * E):
 		for x in range(int(t[1]) * E, (int(t[1]) + int(t[3])) * E):
 			if _air(x, level - 1, z):
 				return false
-			for y in range(level, level + high + 1):
+			for y in range(level, level + (7 if cut and under[x / E + nx * (z / E)] == 1 else high) + 1):
 				if not _air(x, y, z):
 					return false
 	return true
@@ -876,6 +955,21 @@ func _take(t: Array) -> void:
 # ------------------------------------------------------------------ the pieces
 
 var _at := {}
+var stood := {}                      # piece -> [x, z]: who serves at it stands there (STANDS)
+
+
+## Where (u, v) of the piece last drawn lies on the floor, as _b has it.
+func _spot_at(p: Vector2i) -> Array:
+	var x := int(_at["x"])
+	var z := int(_at["z"])
+	var back: Vector2i = _at["back"]
+	if back.y > 0:
+		return [x + p.x, z + int(_at["d"]) - 1 - p.y]
+	if back.x < 0:
+		return [x + p.y, z + p.x]
+	if back.x > 0:
+		return [x + int(_at["w"]) - 1 - p.y, z + p.x]
+	return [x + p.x, z + p.y]
 
 
 ## A box of a piece in its own measure: `u` along its wall, `v` out from the wall, `y` over the floor.
@@ -887,14 +981,19 @@ func _b(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) -> 
 	var a := level + y0
 	var b := level + y1
 	var back: Vector2i = _at["back"]
+	var r := Rect2i(x + u0, z + v0, u1 - u0, v1 - v0)
 	if back.y > 0:
-		f.box(x + u0, a, z + d - 1 - v1, x + u1, b, z + d - 1 - v0, g)
-	elif back.x < 0:
-		f.box(x + v0, a, z + u0, x + v1, b, z + u1, g)
-	elif back.x > 0:
-		f.box(x + w - 1 - v1, a, z + u0, x + w - 1 - v0, b, z + u1, g)
-	else:
-		f.box(x + u0, a, z + v0, x + u1, b, z + v1, g)
+		r.position.y = z + d - 1 - v1
+	elif back.x != 0:
+		r = Rect2i(x + v0 if back.x < 0 else x + w - 1 - v1, z + u0, v1 - v0, u1 - u0)
+	if not eaves:
+		f.box(r.position.x, a, r.position.y, r.end.x, b, r.end.y, g)
+		return
+	for yy in range(a, b + 1):                        # cut to the roof
+		for zz in range(r.position.y, r.end.y + 1):
+			for xx in range(r.position.x, r.end.x + 1):
+				if _air(xx, yy, zz) or is_instance_valid(f.pieces) and f.pieces.owner.has(Vector3i(xx, yy + CultureForms.Y0, zz)):
+					f.put(xx, yy, zz, g)
 
 
 func _scales(u: int, y: int, v: int) -> void:
@@ -915,7 +1014,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1171,6 +1270,77 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(0, 26, 3, u, 27, 4, &"oak")
 			for g7 in 5:
 				_b(3 + g7 * 4, 16, 3, 4 + g7 * 4, 25, 3, &"linen" if g7 % 2 == 0 else &"ochre")
+		"beast_stalls":                                 # two bays with their manger, hay in it, straw underfoot; open to the room
+			for x14: int in [0, 19, 38]:
+				_b(x14, 0, 0, x14 + 1, 12, v, &"plank")
+				_b(x14, 13, 0, x14 + 1, 13, v, &"oak")
+				_b(x14, 0, v - 1, x14 + 1, 19, v, &"oak")
+			for x15: int in [2, 21]:
+				_b(x15, 0, 1, x15 + 16, 1, v - 4, &"straw")
+				_b(x15, 2, 0, x15 + 16, 6, 7, &"oak")
+				_b(x15, 7, 7, x15 + 16, 8, 7, &"oak")
+				_b(x15, 7, 1, x15 + 16, 8, 6, &"straw")
+				_b(x15 + 3, 9, 1, x15 + 12, 10, 5, &"straw")
+				_b(x15 + 14, 5, 8, x15 + 14, 7, 8, IRON)            # the ring he is tied to
+		"hay":                                          # a heap and the fork lying on it
+			_b(0, 0, 0, u, 3, v, &"straw")
+			_b(2, 4, 0, u - 3, 7, v - 2, &"straw")
+			_b(5, 8, 1, u - 8, 10, v - 5, &"straw")
+			_b(4, 8, v - 3, u - 3, 8, v - 3, &"oak")
+			_b(2, 8, v - 5, 3, 8, v - 1, IRON)
+		"tack":                                       # on its trestle, a bridle over the end
+			for x16: int in [2, u - 3]:
+				_b(x16, 0, 1, x16 + 1, 7, 2, &"oak")
+				_b(x16, 0, v - 2, x16 + 1, 7, v - 1, &"oak")
+			_b(0, 7, 4, u, 8, 5, &"oak")
+			_b(4, 9, 2, u - 5, 10, v - 2, &"belt")
+			_b(5, 5, 1, u - 6, 8, 1, &"belt")
+			_b(5, 5, v - 1, u - 6, 8, v - 1, &"belt")
+			_b(4, 11, 3, 5, 12, v - 3, &"belt")
+			_b(u - 6, 11, 3, u - 5, 13, v - 3, &"belt")
+			_b(0, 3, v - 3, 0, 9, v - 3, &"rope")
+		"weigh_beam":                                   # the public scales: a beam on its post, a laden board at one end, the weights at the other
+			_b(u / 2, 0, 5, u / 2 + 1, 28, 6, &"oak")
+			_b(u / 2 - 5, 0, 4, u / 2 + 6, 1, 7, &"oak")
+			_b(2, 26, 5, u - 2, 27, 6, IRON)
+			for x17: int in [5, u - 5]:
+				_b(x17, 7, 5, x17, 25, 5, &"rope")
+				_b(x17 - 4, 5, 1, x17 + 4, 6, v - 1, &"plank")
+			_b(2, 7, 2, 8, 12, v - 2, &"linen")
+			for w17 in 3:
+				_b(u - 8 + w17 * 3, 7, 3, u - 7 + w17 * 3, 8 + w17 * 2, 5, IRON)
+			_b(0, 0, 0, 7, 2, 3, IRON)
+		"towels":                                       # clean linen over two rails, oil and soap on the board over them
+			for x18: int in [0, u]:
+				_b(x18, 0, 1, x18, 24, 2, &"oak")
+				_b(x18, 0, 0, x18, 1, v, &"oak")
+			for y18: int in [11, 21]:
+				_b(0, y18, 2, u, y18, 2, &"oak")
+				for g18 in 2:
+					_b(1 + g18 * 5, y18 - 8 + posmod(g18 + k, 3), 3, 4 + g18 * 5, y18 + 1, 3, &"linen" if (g18 + y18) % 2 == 0 else &"whitewash")
+					_b(1 + g18 * 5, y18 + 1, 1, 4 + g18 * 5, y18 + 1, 3, &"linen")
+			_b(0, 24, 0, u, 24, 5, &"plank")
+			for j18 in 2:
+				_b(2 + j18 * 5, 25, 1, 4 + j18 * 5, 27, 3, &"ochre" if j18 != 1 else &"rpaint")
+		"jar":
+			_b(2, 0, 2, 6, 0, v - 1, &"ochre")
+			_b(1, 1, 1, 7, 8, v, &"ochre")
+			_b(1, 5, 1, 7, 5, v, &"rpaint")
+			_b(2, 9, 2, 6, 10, v - 1, &"ochre")
+			_b(3, 11, 3, 5, 12, v - 2, &"linen")
+		"tub":                                          # staves and hoops, the water warm
+			_b(2, 0, 2, u - 2, 1, v - 2, &"plank")
+			for y19 in range(0, 11):
+				var hoop: StringName = IRON if y19 in [2, 8] else &"plank"
+				_b(3, y19, 0, u - 3, y19, 1, hoop)
+				_b(3, y19, v - 1, u - 3, y19, v, hoop)
+				_b(0, y19, 3, 1, y19, v - 3, hoop)
+				_b(u - 1, y19, 3, u, y19, v - 3, hoop)
+				for c19: Vector2i in [Vector2i(1, 1), Vector2i(u - 2, 1), Vector2i(1, v - 2), Vector2i(u - 2, v - 2)]:
+					_b(c19.x, y19, c19.y, c19.x + 1, y19, c19.y + 1, hoop)
+			_b(3, 7, 2, u - 3, 8, v - 2, &"bluewash")
+			_b(2, 7, 3, 2, 8, v - 3, &"bluewash")
+			_b(u - 2, 7, 3, u - 2, 8, v - 3, &"bluewash")
 		"lampstand":
 			_b(1, 0, 1, u - 1, 1, v - 1, IRON)
 			_b(3, 2, 3, 4, 16, 4, IRON)
