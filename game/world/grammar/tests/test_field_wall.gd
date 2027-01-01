@@ -2,7 +2,8 @@ extends SceneTree
 ## The stones of a field wall (FieldWall, by VoxelCraft.boundary_piece).
 ##   FW1 every kind and variant: its faces look outwards (the renderer's winding and the normal agree with it), within 260 triangles
 ##   FW2 it stands as high as the body that stops a man there (0.9 m, VoxelOverworld.boundary_pick) and no more than 0.35 m over it, its
-##       foot is in the ground, and it reaches both ends of its cell in x and in z: the run may go either way
+##       foot is in the ground, and it stands round its cell's middle, as its
+##       body does, and reaches both ends of the cell in x and in z: the run may go either way
 ##   FW3 no two variants are the same wall, and the same variant is the same wall again
 ##   planted: a wall turned inside out is caught by FW1
 ## godot --headless --path game --script res://world/grammar/tests/test_field_wall.gd
@@ -52,14 +53,16 @@ func _run() -> void:
 			for p in v:
 				box = box.expand(p)
 			tall = Vector2(minf(tall.x, box.end.y), maxf(tall.y, box.end.y))
-			if box.position.y > -0.05 or box.position.x > 0.0 or box.position.z > 0.0 or box.end.x < 0.5 or box.end.z < 0.5 or (v.size() != (a[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size()):
+			if box.position.y > -0.05 or box.position.x > -0.25 or box.position.z > -0.25 or box.end.x < 0.25 or box.end.z < 0.25 or Vector2(box.get_center().x, box.get_center().z).length() > 0.03 or (v.size() != (a[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size()):
 				bad.append("%s %d %s" % [kind, i, box])
-			seen[hash(v)] = true
+			seen[hash([v, a[Mesh.ARRAY_COLOR]])] = true
 	_ok(turned == 0 and most <= 260, "FW1 every stone looks outwards", "%d turned, %d triangles at most" % [turned, most])
 	_ok(bad.is_empty() and tall.x >= 0.9 and tall.y <= 1.25, "FW2 as high as what stops a man, its foot in the ground, from end to end of its cell", "%.2f to %.2f m %s" % [tall.x, tall.y, bad])
 	_ok(seen.size() == 24 and hash(Craft.new().boundary_piece("wall", 2)[Mesh.ARRAY_VERTEX]) == hash(craft.boundary_piece("wall", 2)[Mesh.ARRAY_VERTEX]), "FW3 each its own wall, and the same again", "%d walls" % seen.size())
 	var out: Array = craft.boundary_piece("wall", 1).duplicate(true)
-	(out[Mesh.ARRAY_INDEX] as PackedInt32Array).reverse()
+	var back: PackedInt32Array = out[Mesh.ARRAY_INDEX]
+	back.reverse()
+	out[Mesh.ARRAY_INDEX] = back
 	_ok(_inside_out(out) > 0, "FW1 planted: a wall turned inside out is caught")
 	print("SUMMARY: %d/%d PASS" % [_pass, _pass + _fail])
 	quit(0 if _fail == 0 else 1)

@@ -1191,12 +1191,13 @@ func _shrine(sd: int) -> Dictionary:
 	p.plant("cornflower", Vector3(-3.4, 28.0, 2.6), 0.24, 2.1)
 	p.pole(&"oak", Vector3(4.0, 6.0, 6.2), Vector3(4.0, 6.7, 6.2), 1.0, 1.5)
 	# The meadow comes up to its foot, but not where one kneels.
-	for k in 15:
-		var a := TAU * (float(k) + p.r(k + 60) * 0.7) / 15.0
-		var at := Vector3(sin(a) * 16.0, 0.0, cos(a) * 14.0) * (1.0 + p.r(k + 80) * 0.35)
-		if at.z > 7.0 and absf(at.x) < 9.0:
+	for k in 26:
+		var a := 2.39996 * float(k)
+		var at := Vector3(sin(a), 0.0, cos(a)) * (14.5 + 16.0 * sqrt((float(k) + 0.5) / 26.0))
+		at.x = signf(at.x) * maxf(absf(at.x), 13.5) if absf(at.z) < 11.5 else at.x
+		if at.z > 0.0 and absf(at.x) < 9.0 + at.z * 0.12:
 			continue
-		p.plant(["grass", "daisy", "grass", "clover"][k % 4], at, 0.8 + p.r(k + 100) * 0.35, a * 3.0)
+		p.plant(["tall", "grass", "tall", "daisy", "tall", "clover", "grass"][k % 7], at, 0.75 + p.r(k + 100) * 0.4, a * 3.0)
 	p.hook("pray", 0, 16)
 	p.hook("offering_spot", 0, 9)
 	return _finish(p)

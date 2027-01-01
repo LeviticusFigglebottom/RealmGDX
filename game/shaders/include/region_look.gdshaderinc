@@ -24,12 +24,20 @@ float lk_h(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// The same for a corner of the lattice, in whole numbers up to the one product under the sine. Four dot products of the same corner, asked from
+// the four cells round it, may each be rounded in their own order, and at a sine of hundreds of thousands the last bit is the whole
+// answer: the pattern jumped along the lattice, and patches of turf lay there cut out with a ruler.
+float lk_hc(ivec2 c) {
+	c &= ivec2(1023);
+	return fract(sin(float(c.x * 1271 + c.y * 3117) * 0.1) * 43758.5453);
+}
+
 float lk_n(vec2 p) {
 	vec2 i = floor(p);
-	vec2 f = fract(p);
+	vec2 f = p - i;
 	f = f * f * (3.0 - 2.0 * f);
-	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
-	return mix(mix(lk_h(vec2(c)), lk_h(vec2(c + ivec2(1, 0))), f.x), mix(lk_h(vec2(c + ivec2(0, 1))), lk_h(vec2(c + ivec2(1, 1))), f.x), f.y);
+	ivec2 c = ivec2(i);
+	return mix(mix(lk_hc(c), lk_hc(c + ivec2(1, 0)), f.x), mix(lk_hc(c + ivec2(0, 1)), lk_hc(c + ivec2(1, 1)), f.x), f.y);
 }
 
 vec4 lk_pal(int row, int col) {

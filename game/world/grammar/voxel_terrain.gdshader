@@ -63,12 +63,18 @@ float h2(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// A corner of the lattice, in whole numbers up to the one product under the sine: as lk_hc (region_look.gdshaderinc).
+float h2c(ivec2 c) {
+	c &= ivec2(1023);
+	return fract(sin(float(c.x * 1271 + c.y * 3117) * 0.1) * 43758.5453);
+}
+
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
-	vec2 f = fract(p);
+	vec2 f = p - i;
 	f = f * f * (3.0 - 2.0 * f);
-	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
-	return mix(mix(h2(vec2(c)), h2(vec2(c + ivec2(1, 0))), f.x), mix(h2(vec2(c + ivec2(0, 1))), h2(vec2(c + ivec2(1, 1))), f.x), f.y);
+	ivec2 c = ivec2(i);
+	return mix(mix(h2c(c), h2c(c + ivec2(1, 0)), f.x), mix(h2c(c + ivec2(0, 1)), h2c(c + ivec2(1, 1)), f.x), f.y);
 }
 
 // Setts: stones 4 x 2 voxels with a one-voxel joint, rows offset; one stone in five is a double.
@@ -1118,9 +1124,9 @@ void fragment() {
 			vec3 d = alb * (1.0 + (0.07 * t - 0.07) * mix(0.45, 1.0, turf));
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0) * turf);
 			if (region_look) {
-				// Where turf is thin, and on the ground a place brings with it (nothing is planted there), earth shows its own grain: crumbs,
-				// dust swept together between them, short dry blades lying.
-				float thin = max(1.0 - turf, UV2.x > 63.5 ? 0.75 : 0.0) * (1.0 - white) * (1.0 - smoothstep(0.02, 0.08, px));
+				// What lies between the plants has a grain of its own: crumbs, dust swept together between them, short dry blades lying. Where
+				// nothing grows (before a dungeon's mouth) it is all there is to see.
+				float thin = max(1.0 - turf, 0.7) * (1.0 - white) * (1.0 - smoothstep(0.02, 0.08, px));
 				if (thin > 0.01) {
 					float crumbs = vnoise(v * 0.47 + 13.0) * 0.5 + h2(v + 29.0) * 0.5;
 					d *= 1.0 + (crumbs - 0.5) * 0.34 * thin;
