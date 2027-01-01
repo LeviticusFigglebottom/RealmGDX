@@ -3,6 +3,7 @@
 - **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC. **What is not named here is free.**
+**Each run here with REALM_ROOMS=2 set, as asked.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
