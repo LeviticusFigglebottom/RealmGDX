@@ -1,10 +1,11 @@
-# Result 0101_084523_creatures-p4_gt8 (part, 1 to come, 09:35 UTC, by GT8)
+# Result 0101_084523_creatures-p4_gt8 (FINAL, 09:39 UTC, by GT8)
 - branch: claude/prod-creatures-cragz-p4@6fee4b1f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_crowd_leaves | PASS | 0 | 67 | 0 | 0 |
 | test_hand_bars | PASS | 0 | 0 | 0 | 0 |
+| test_n_fights_e2e_part_careful | PASS | 0 | 384 | 0 | 1 |
 | test_n_fights_e2e_part_crag | PASS | 0 | 239 | 0 | 1 |
 | test_n_fights_e2e_part_fall | PASS | 0 | 439 | 0 | 1 |
 | test_rock_bars | PASS | 0 | 218 | 0 | 1 |
@@ -18,6 +19,10 @@
 **test_hand_bars** (rc=0, 0 s)
 ```
 == test_hand_bars: 13 passed, 0 failed ==
+```
+
+**test_n_fights_e2e_part_careful** (rc=0, 384 s)
+```
 ```
 
 **test_n_fights_e2e_part_crag** (rc=0, 239 s)
