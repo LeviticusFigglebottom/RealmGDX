@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 23:34 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 23:36 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
+| test_old_deeds_live | **FAIL** | 1 | 140 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
@@ -59,6 +60,13 @@ region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber
   [FAIL] WD04 :: planted: with the old rule the boat has no words -- [@interact] Board your boat
   [PASS] WD05 :: 0 script errors
 test_n_wading_e2e: 5 passed, 1 failed
+```
+
+**test_old_deeds_live** (rc=1, 140 s)
+```
+CHECK FAIL A WORD: residents tell of it, nine years on []
+CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
+TEST old_deeds_live FAIL (17 checks, 2 failed)
 ```
 
 **test_pack_dungeon_e2e** (rc=1, 120 s)
