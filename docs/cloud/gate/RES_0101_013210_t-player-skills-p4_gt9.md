@@ -20,6 +20,8 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
 
 What was left of this list is GT4's and GT6's on f5452c6c (0101_023000_t-player2-skills-p4); not run here.
 
+**Answer for test_n_week_e2e: batch 11 has it.** fab4e31a is red in the same five rows with nearly the same figures (fishing 150 -> 135). So it is not T's, and it lies between 6cde8006 (green, GT13) and fab4e31a. For N or W: a hero who fishes, hunts or farms for a week ends poorer than he began, and the farmer with 5 coppers, no bed for three nights and fatigue at 100.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_permadeath | 3260f088 | pass | 801 | 6.7 | 0 |
