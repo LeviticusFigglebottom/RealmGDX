@@ -1,6 +1,6 @@
-# Result 0101_072044_weapons-scab2-p4_gt10 (part, 1 to come, by GT10)
+# Result 0101_072044_weapons-scab2-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 suites green, 5 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the commit asked, not run.
 
@@ -21,6 +21,7 @@ Against d3ada1515a (0101_061743_weapons-table4-p4_gt10), crossbow_and_heater, th
 | table_gear_on_back [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 190 | 3.6 | 0 |
 | test_board_air (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=6 | 74 | 3.6 | 0 |
 | test_gear_on_back (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 58 | 3.6 | 0 |
+| test_at_ease (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 217 | 3.6 | 0 |
 
 **test_board_air [--fixed-fps 60]** @ 277c4c8e (rc=6, 76 s)
 ```
@@ -511,4 +512,13 @@ BOARD AIR: 96 checks, 6 failed, 8 open and known
   [FAIL] GB6 :: longsword_plate_cloak, gallop, stow_back bastard_longsword: 34.1 cm under his skin (tick 115)
   [FAIL] GB6 :: bow_short, run, stow_back recurve_bow: 10.9 cm under his skin (tick 40)
 GEAR ON BACK: 148 checks, 19 failed
+```
+
+**test_at_ease (once more) [--fixed-fps 60]** @ 277c4c8e (rc=1, 217 s)
+```
+  [FAIL] small: sit stow_hip is off the ground -- -2.1 cm
+  [FAIL] tall: ride arms_hip touches him -- off him 5.8 cm (arming_sword heater_shield), into him 0.0 cm (war_hammer ; torso, -25 cm under the seat's middle)
+  [FAIL] robe: run stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 6.0 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sprint stow_hip touches him -- off him 3.2 cm (war_hammer ), into him 5.9 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sit stow_hip is off the ground -- -2.1 cm
 ```
