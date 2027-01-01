@@ -1,7 +1,14 @@
-# Result 0101_070944_interface-pa4-p4_gt3 (part, 3 to come, 07:42 UTC, by GT3)
+# Result 0101_070944_interface-pa4-p4_gt3 (part, 3 to come, 07:43 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ 65c32f75e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hungry_night, test_w_country_run_live, test_w_far_haggle_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**GT3 has the whole of this list, on 65c32f75ef.**
+
+**test_sk_finesse is red in FIN4 alone, and it is not this branch's:** the same row stood red on 7250ded84a (GT4, 0101_032500) and is green since T's cure of getting on the horse (e040ac8925, GT3 0101_042000), which is not in this branch yet. It should go green with Z's next tip.
+```
+FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; ridden, she ran at x1.00  [mode idle ...]
+```
 
 3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
