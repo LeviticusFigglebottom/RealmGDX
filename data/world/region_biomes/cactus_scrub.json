@@ -250,6 +250,7 @@
     {
       "species": "bone_coyote",
       "weight": 1.5,
+      "n": [1, 2],
       "family": "spirit",
       "lair": "bone_pit",
       "matter_hook": "trickster: mimics voices; sanctity and fire hold it off",

@@ -440,6 +440,7 @@ func _run() -> void:
 				bad.append("%s in Belorgard" % pl.species)
 	print("  lairs in 361 cells: %d of %d kinds: %s" % [n, kinds.size(), str(kinds)])
 	_ok("WILD-07 lairs from the land's own rows, off the towns, the same on every visit", n > 20 and kinds.size() >= 4 and bad.is_empty(), "%d lairs, %d kinds %s" % [n, kinds.size(), str(bad.slice(0, 4))])
+	_since(world, towns)
 	var off := _wilds(world, {"systems.monsters": false}, towns)
 	var none := _wilds(world, {"monsters.pressure": "off"}, towns)
 	_ok("WILD-07b none with systems.monsters or monsters.pressure off", not off.enabled() and not none.enabled() and a.enabled())
@@ -453,6 +454,27 @@ func _run() -> void:
 		a.tick(0.6, [Vector3(spot.x, 2.0, spot.y)])
 	var lair := a.foes_at(Vector3(spot.x, 2.0, spot.y), 20.0)
 	_ok("WILD-09 a lair stands up round its own ground", lair != null and lair.alive_count() > 0, "%d lairs near" % a.lairs.size())
+	# WILD-10: a weather that keeps a species at home (wilds.json `airs`) takes its lair away while nobody stands by it, and brings it back
+	if lair != null:
+		var airs: Dictionary = a._doc.airs
+		var aside := Vector3(spot.x + 80.0, 2.0, spot.y)
+		var at := Vector3(spot.x, 2.0, spot.y)
+		airs[lair.species] = ["rain"]
+		for k in 4:
+			a.tick(0.6, [aside])
+		var dry := a.foes_at(at, 20.0) != null
+		a.sky = "rain"
+		a.tick(0.6, [at])
+		var beside := a.foes_at(at, 20.0) != null
+		for k in 4:
+			a.tick(0.6, [aside])
+		var wet := a.foes_at(at, 20.0) != null
+		a.sky = "clear"
+		for k in 40:
+			a.tick(0.6, [at])
+		lair = a.foes_at(at, 20.0)
+		airs.erase(lair.species if lair != null else "")
+		_ok("WILD-10 rain keeps them away, but not from under his eyes, and they come again", dry and beside and not wet and lair != null, "dry %s, beside him %s, in the rain %s" % [dry, beside, wet])
 	if lair != null:
 		var killed := String(lair.occupants[0].id)
 		lair.occupants[0].alive = false
@@ -516,6 +538,76 @@ func _hill(md: MonsterData) -> void:
 			b.free()
 	_ok("WILD-24 on a hill beasts stand along it, two legs stand upright, and the dead lie along it", bad.is_empty() and WildBestiary._on_fours("wolf") and not WildBestiary._on_fours("skeleton_risen"), str(bad))
 	w.free()
+
+
+## WILD-25: from the country number that brings them (wilds.json `since`) a land's own beasts are met there, stood up by the spawner as
+## a player walks up to a lair it planned itself; under every lower number the land has the lairs it had without them, cell by cell.
+## Planted: with the numbers gone from the data an older journey's lairs do change.
+func _since(world: Object, towns: Array) -> void:
+	var numbers: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).since
+	var lands := {}                                   # land -> its own new ones
+	for f: String in DirAccess.get_files_at(DataRoot.path("world/region_biomes")):
+		var land := f.get_basename()
+		var doc: Variant = DataRoot.load_json("world/region_biomes/" + f)
+		for m: Dictionary in (doc as Dictionary).get("monsters", []) if doc is Dictionary else []:
+			if numbers.has(String(m.species)):
+				lands[land] = (lands.get(land, []) as Array) + [String(m.species)]
+	var unmet: Array = []
+	var changed: Array = []
+	var planted := 0
+	var newest := 0
+	for sp: String in numbers:
+		newest = maxi(newest, int(numbers[sp]))
+	var was := {}
+	for land: String in lands:
+		var before := _in_land(world, towns, land, newest - 1)
+		var bare := _in_land(world, towns, land, newest - 1)
+		var now := _in_land(world, towns, land, newest)
+		var ungated := _in_land(world, towns, land, newest - 1)
+		(ungated._doc as Dictionary)["since"] = {}
+		bare._biomes[land] = (bare._rows(land) as Array).filter(func(m: Dictionary) -> bool: return not numbers.has(String(m.species)))
+		var where := {}
+		for cz in range(-9, 10):
+			for cx in range(-9, 10):
+				if str(before.plan(cx, cz)) != str(bare.plan(cx, cz)):
+					changed.append("%s %d,%d" % [land, cx, cz])
+				planted += int(str(before.plan(cx, cz)) != str(ungated.plan(cx, cz)))
+				var pl := now.plan(cx, cz)
+				if not pl.is_empty() and not where.has(pl.species):
+					where[pl.species] = pl
+		for sp: String in lands[land]:
+			if not where.has(sp):
+				unmet.append("%s: no lair in %s" % [sp, land])
+				continue
+			var at: Vector2 = where[sp].at
+			now.hour = 23.0 if bool(where[sp].night_only) else 12.0
+			for k in 60:
+				now.tick(0.6, [Vector3(at.x + 24.0, 2.0, at.y)])
+			var met := now.foes_at(Vector3(at.x, 2.0, at.y), 20.0)
+			was[sp] = met != null and met.species == sp and met.alive_count() > 0
+			if not was[sp]:
+				unmet.append("%s: planned in %s, not met" % [sp, land])
+		for w: WildMonsters in [before, bare, now, ungated]:
+			w.free()
+	_ok("WILD-25 each of the lands' own beasts is met in its land, set there by the spawner", unmet.is_empty() and was.size() == numbers.size(), "%s %s" % [str(was.keys()), str(unmet)])
+	_ok("WILD-25 a journey with a lower number keeps the lairs it had", changed.is_empty() and not lands.is_empty(), str(changed.slice(0, 4)))
+	_ok("WILD-25 planted: without the numbers its lairs would change", planted > 10, "%d of %d cells" % [planted, 361 * lands.size()])
+
+
+## The open country as if all of it were `land`, in a journey of country number `rev`.
+func _in_land(world: Object, towns: Array, land: String, rev: int) -> WildMonsters:
+	var w := AllOf.new()
+	w.land = land
+	root.add_child(w)
+	w.setup(world, {"world_seed": 1, "visuals": false, "knobs": {"monsters.pressure": "very_high"}, "towns": towns, "country_rev": rev})
+	return w
+
+
+class AllOf:
+	extends WildMonsters
+	var land := ""
+	func land_at(_x: float, _z: float) -> String:
+		return land
 
 
 func _wilds(world: Object, knobs: Dictionary, towns: Array) -> WildMonsters:

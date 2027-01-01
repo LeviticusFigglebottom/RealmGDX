@@ -6,6 +6,8 @@ extends SceneTree
 ##   LT3  who hurts it makes it forget the flame
 ##   LT8  by day a torch frightens nobody
 ##   LT4  a torch on the wall between them bars no way
+##   LT9  a blow with a flame in the other hand sets alight who is dry as tinder: it gives way though it was hurt, and strikes no
+##        blow while it burns; put out, it is a while before it catches again (planted: without the row; without the torch)
 ##   LT5  at peace a seeker goes to the flame it can see, and stays home where there is none
 ##   LT6  a seeker forgets a hero who has put his light out while another burns, and not one who still carries his
 ##   LT7  every species of the table lives (data/monsters/species.json), and no lord is in it
@@ -14,6 +16,7 @@ extends SceneTree
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
 const DT := 1.0 / 60.0
 const SHUNS := {"shuns": {"keep_m": 3.0, "nerve_s": 5.0, "dash_s": 3.0, "rage_s": 5.0}}
+const TINDER := {"shuns": {"keep_m": 3.0, "nerve_s": 5.0, "dash_s": 3.0, "rage_s": 5.0}, "catches": {"keep_m": 4.0, "back_mps": 2.2, "again_s": 12.0, "thrown_m": 0.9}}
 const SEEKS := {"seeks": {"from_m": 14.0, "near_m": 1.1, "lose_s": 1.0}}
 
 var _pass := 0
@@ -103,6 +106,7 @@ func _run() -> void:
 	var past := _watch(d, 4.5, false)
 	_ok("LT4", past.blow >= 0.0, "A torch on the wall between them bars no way", str(past))
 	(d.holder as Node).free()
+	_tinder()
 	_seekers()
 	var species: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary)["species"]
 	var strange: Array = []
@@ -113,6 +117,51 @@ func _run() -> void:
 	_ok("LT7", rows.size() >= 4 and strange.is_empty(), "Every species of the table is one there is, and none is a lord", "%d rows %s" % [rows.size(), strange])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(1 if _fail > 0 else 0)
+
+
+class HostWorld extends RefCounted:
+	var light_here: LightHere = null
+
+
+class Host extends Node3D:                       # what a blow in the open valley is told of (LightTemper.struck, SpellField)
+	var player_actor: RigActor = null
+	var world: HostWorld = HostWorld.new()
+	var _in_dungeon := true
+	var below: DungeonBestiary = null
+
+	func _dungeon_foes() -> DungeonBestiary:
+		return below
+
+
+func _tinder() -> void:
+	var table: Dictionary = ThemeData.table(LightTemper.TABLE)["species"]
+	var got := {}
+	for how: String in ["burns", "no row", "no torch"]:
+		var s := _stage(TINDER, 1.6)
+		var best: DungeonBestiary = s.best
+		var rec: Dictionary = s.rec
+		var host := Host.new()
+		(s.holder as Node).add_child(host)
+		host.player_actor = s.hero
+		host.world.light_here = best.light_here
+		host.below = best
+		if how != "no row":
+			table[String(rec.species)] = TINDER
+		if how != "no torch":
+			best.light_here.carry(0, (s.hero as RigActor).global_position + Vector3(0.3, 1.4, 0.2), 9.0)
+		(rec.ai as MonsterAI).hp = 500.0
+		var blow := {"hit": true, "blocked": false, "target_kind": String(rec.species), "target_id": String(rec.id)}
+		var lit := LightTemper.struck(host, 0, blow, Vector3.FORWARD)
+		(rec["hurt_t"]) = 0.0
+		var saw := _watch(s, 3.0, how != "no torch")
+		var off := best.cell_to_world(rec.cell).distance_to((s.hero as RigActor).global_position)
+		SpellField.of(host)._drop(String(rec.id), "burning")                # put out
+		got[how] = {lit = lit, blow = saw.blow, off = snappedf(off, 0.1), again = LightTemper.struck(host, 0, blow, Vector3.FORWARD)}
+		table.erase(String(rec.species))
+		(s.holder as Node).free()
+	var b: Dictionary = got["burns"]
+	_ok("LT9", b.lit and b.blow < 0.0 and b.off > 3.0 and not b.again, "Set alight by a blow with a torch in the other hand it gives way and strikes no blow, and does not catch again at once", str(b))
+	_ok("LT9", ["no row", "no torch"].all(func(h: String) -> bool: return not got[h].lit and got[h].blow >= 0.0), "planted: who is not of tinder, or struck without a flame, fights on", str(got))
 
 
 func _seekers() -> void:

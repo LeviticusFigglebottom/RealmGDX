@@ -1517,6 +1517,63 @@
         "webs: low-hardness cloth"
       ]
     },
+    "giant_scorpion": {
+      "archetype": "lone_stalker",
+      "body": {
+        "plan": "insectoid_8"
+      },
+      "tier": 3,
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.7
+      },
+      "hooks": [{"kind": "weak_to", "force": "blunt", "doc": "armoured: a hammer cracks what a blade slides off"}, {"kind": "weak_to", "substance": "cold", "doc": "cold bites it deep"}],
+      "weak": {
+        "crush": 1.6,
+        "cold": 1.4,
+        "heat": 1.0
+      },
+      "resist": {
+        "cut": 0.55,
+        "pierce": 0.7
+      },
+      "loot": [
+        {
+          "item": "chitin_plate",
+          "chance": 0.9,
+          "count": 4
+        },
+        {
+          "item": "venom_sac",
+          "chance": 0.7,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "a patch of prickly pear that was on the other side of the track last week",
+        "a goat's bell under a cactus, and no goat"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "chitin"
+      ],
+      "sim_responses": [
+        "livestock_magnet"
+      ],
+      "family": "beast",
+      "habitat": {
+        "cactus_scrub": 3
+      },
+      "lairs": [
+        "kopje"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "armoured: blunt cracks it, cold makes it sluggish"
+      ]
+    },
     "griffin": {
       "archetype": "sky_raptor",
       "tone": {
@@ -1637,6 +1694,57 @@
       "night_only": false,
       "biome_hook_text": [
         "nests on ledges; shove-off-cliff attacks"
+      ]
+    },
+    "harpy_flock": {
+      "archetype": "sky_raptor",
+      "size": "medium",
+      "tone": {
+        "whimsy": 0.3,
+        "dread": 0.7
+      },
+      "tier": 2,
+      "hooks": [],
+      "weak": {
+        "heat": 1.3
+      },
+      "loot": [
+        {
+          "item": "harpy_plume",
+          "chance": 0.8,
+          "count": 2
+        },
+        {
+          "item": "shiny_hoard",
+          "chance": 0.35,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "a table laid for noon with nothing on it but droppings",
+        "a woman's face looking down from a wall where nobody can stand"
+      ],
+      "marks": [
+        "scar",
+        "missing_eye"
+      ],
+      "palette": [
+        "harpyskin",
+        "featherbrown"
+      ],
+      "sim_responses": [
+        "livestock_magnet"
+      ],
+      "family": "beast",
+      "habitat": {
+        "olive_terraces": 2
+      },
+      "lairs": [
+        "eyrie"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "wind riders: a gale grounds them, smoke blinds them"
       ]
     },
     "roc": {
@@ -3557,6 +3665,61 @@
         "frost touch"
       ]
     },
+    "vrykolakas": {
+      "archetype": "barrow_lord",
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.75
+      },
+      "tier": 3,
+      "hooks": [{"kind": "knocks_once", "doc": "by night he goes from door to door and knocks once at each (wilds.json arts)"}],
+      "weak": {
+        "sanctity": 2.0,
+        "cut": 1.3,
+        "heat": 1.5
+      },
+      "resist": {
+        "crush": 0.6
+      },
+      "loot": [
+        {
+          "item": "victim_belongings",
+          "chance": 0.6,
+          "count": 1
+        },
+        {
+          "item": "barrow_gold",
+          "chance": 0.4,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "one knock at the door, and no second",
+        "a grave with the earth pushed up from below"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "grave"
+      ],
+      "sim_responses": [
+        "plague_scapegoat",
+        "murder_haunts"
+      ],
+      "family": "undead",
+      "habitat": {
+        "olive_terraces": 1
+      },
+      "lairs": [
+        "crypt",
+        "mausoleum_row"
+      ],
+      "night_only": true,
+      "biome_hook_text": [
+        "sanctity: holy ground and salt bind it"
+      ]
+    },
     "ice_wight": {
       "archetype": "barrow_lord",
       "tone": {
@@ -4037,6 +4200,58 @@
       "biome_hook_text": [
         "appears at gibbets; fear aura",
         "fear aura"
+      ]
+    },
+    "bone_coyote": {
+      "archetype": "dread_hound",
+      "tone": {
+        "whimsy": 0.5,
+        "dread": 0.8
+      },
+      "tier": 2,
+      "hooks": [{"kind": "mimics_voices", "doc": "calls from the dark in the voice of one you know, and waits (wilds.json arts); a flame holds it off"}],
+      "weak": {
+        "sanctity": 2.0,
+        "crush": 1.5
+      },
+      "resist": {
+        "pierce": 0.4
+      },
+      "loot": [
+        {
+          "item": "victim_belongings",
+          "chance": 0.9,
+          "count": 2
+        },
+        {
+          "item": "beast_bone",
+          "chance": 0.6,
+          "count": 2
+        }
+      ],
+      "tells": [
+        "your own name, called from where nobody is",
+        "a handprint among the pawprints"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "bone"
+      ],
+      "sim_responses": [
+        "missing_person_wraps"
+      ],
+      "family": "spirit",
+      "habitat": {
+        "cactus_scrub": 1
+      },
+      "lairs": [
+        "bone_pit"
+      ],
+      "night_only": true,
+      "biome_hook_text": [
+        "mimics voices; sanctity and fire hold it off"
       ]
     },
     "moor_hound": {
@@ -4822,6 +5037,55 @@
       "biome_hook_text": [
         "cruel",
         "dips cap in blood; cruel; gore-scaled"
+      ]
+    },
+    "satyr_band": {
+      "archetype": "trickster_fey",
+      "tone": {
+        "whimsy": 0.85,
+        "dread": 0.3
+      },
+      "tier": 2,
+      "hooks": [],
+      "weak": {
+        "heat": 1.6
+      },
+      "loot": [
+        {
+          "item": "smuggled_goods",
+          "chance": 0.8,
+          "count": 1
+        },
+        {
+          "item": "fey_dust",
+          "chance": 0.3,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "pipes in the olives at noon",
+        "hoofprints going round and round in a ring"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear"
+      ],
+      "palette": [
+        "leaf"
+      ],
+      "sim_responses": [
+        "harvest_raids"
+      ],
+      "family": "fey",
+      "habitat": {
+        "olive_terraces": 1
+      },
+      "lairs": [
+        "glade"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "wine-soaked: they stagger in the soak and burn like the oil they steal"
       ]
     },
     "huldra": {
@@ -6021,6 +6285,47 @@
         "gusts shove off isles"
       ]
     },
+    "dust_devil": {
+      "archetype": "elemental",
+      "tone": {
+        "whimsy": 0.5,
+        "dread": 0.5
+      },
+      "tier": 2,
+      "hooks": [{"kind": "extinguished_by", "substance": "water", "doc": "rain ends it, and so does any water thrown on it"}],
+      "weak": {
+        "water": 3.0
+      },
+      "loot": [
+        {
+          "item": "elemental_mote",
+          "chance": 0.5,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "a pillar of red dust that walks against the wind",
+        "tracks that end in the middle of a flat, and a hat"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "windwisp"
+      ],
+      "sim_responses": [],
+      "family": "elemental",
+      "habitat": {
+        "cactus_scrub": 1.5
+      },
+      "lairs": [
+        "kopje"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "a whirl of grit: water or a wet cloak ends it"
+      ]
+    },
     "crystal_golem": {
       "archetype": "construct",
       "tone": {
@@ -6636,6 +6941,52 @@
       "night_only": false,
       "biome_hook_text": [
         "faction party at night"
+      ]
+    },
+    "charcoal_outlaws": {
+      "archetype": "outlaw_band",
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.4
+      },
+      "hooks": [{"kind": "smoke_screen", "doc": "hard pressed they throw wet leaves on their fire and come round through the smoke (wilds.json arts)"}],
+      "loot": [
+        {
+          "item": "stolen_tools",
+          "chance": 0.9,
+          "count": 3
+        }
+      ],
+      "tells": [
+        "blue smoke lying in the trees where no village is",
+        "a round black floor in the forest, swept"
+      ],
+      "marks": [
+        "scar",
+        "brand",
+        "missing_finger"
+      ],
+      "body": {
+        "plan": "biped_barony"
+      },
+      "palette": [
+        "tunic",
+        "leather",
+        "rag"
+      ],
+      "sim_responses": [
+        "policy_smuggling"
+      ],
+      "family": "humanoid",
+      "habitat": {
+        "laurel_forest": 1
+      },
+      "lairs": [
+        "bandit_camp"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "smoke screens in wet wood"
       ]
     },
     "wreckers": {

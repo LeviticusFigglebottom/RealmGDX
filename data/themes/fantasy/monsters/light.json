@@ -1,10 +1,12 @@
 {
-  "doc": "What a flame does to those who live in the dark (game/world/dungeons/light_temper.gd). shuns: it keeps keep_m off a hero with a flame, until its nerve is up. seeks: it goes to the brightest flame it can see.",
+  "doc": "What a flame does to those who live in the dark (game/world/dungeons/light_temper.gd). shuns: it keeps keep_m off a hero with a flame, until its nerve is up. catches: a blow from a hero with a flame in his hand sets it alight, and it gives way while it burns. seeks: it goes to the brightest flame it can see.",
   "species": {
     "ghoul": {"shuns": {"keep_m": 3.0, "nerve_s": 6.0, "dash_s": 2.6, "rage_s": 5.0}},
     "giant_rat": {"shuns": {"keep_m": 2.6, "nerve_s": 4.0, "dash_s": 2.2, "rage_s": 4.0}},
     "mummy": {"shuns": {"keep_m": 3.4, "nerve_s": 9.0, "dash_s": 2.4, "rage_s": 6.0}},
     "wolf": {"shuns": {"keep_m": 3.6, "nerve_s": 8.0, "dash_s": 2.4, "rage_s": 6.0}},
+    "bone_coyote": {"shuns": {"keep_m": 4.0, "nerve_s": 11.0, "dash_s": 2.4, "rage_s": 5.0}},
+    "vrykolakas": {"shuns": {"keep_m": 3.2, "nerve_s": 12.0, "dash_s": 2.2, "rage_s": 1.2}, "catches": {"keep_m": 4.0, "back_mps": 2.2, "again_s": 12.0, "thrown_m": 0.9}},
     "gloom_moth": {"seeks": {"from_m": 14.0, "near_m": 1.1, "lose_s": 1.5}}
   }
 }

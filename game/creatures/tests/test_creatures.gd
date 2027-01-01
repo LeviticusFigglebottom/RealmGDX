@@ -327,6 +327,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var allow := FLOOR_M * (maxf(1.0, float((spec["stature"] as Dictionary)["height"]) / 1.4) * 1.6 if monster else 1.0)
 	var arm := {}
 	var sinks := bool(spec.get("sinks", false))
+	var burrows := bool(spec.get("burrows", false))
 	for st: Dictionary in (spec.get("parts", []) as Array):
 		# Held: on a hand and on that one only. What is mirrored is the hand itself: fists, thumbs, claws.
 		if String(st.get("bone", "")).begins_with("hand_") and not bool(st.get("mirror", false)):
@@ -339,6 +340,8 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var from := 12 if bool(spec.get("hovers", false)) else 6      # one that flew has till its end to come down
 	var hangs := ""
 	for c in m.clip_list:
+		if burrows and c.name in [&"rest", &"notice"]:         # it lies in the ground and gets up out of it
+			continue
 		if c.name in ([&"fly", &"glide"] + OFF_GROUND) or (sinks and c.name == "dead") or bool(spec.get("afloat", false)):      # in the air, in the water, on a trunk; `afloat`: y 0 is the water's face
 			continue
 		var lo := INF
