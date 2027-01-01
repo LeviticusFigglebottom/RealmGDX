@@ -709,3 +709,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 00:58 UTC (running: 1231_233408_dungeons-t43-p4_b_gt4 test_db_lord_halls,1231_233408_dungeons-t43-p4_b_gt4 test_db_boss_duels; 61 waiting)
 - heartbeat 2027-01-01 01:16 UTC (running: 0101_005142_perf-weather_gt4 test_we_settlement_sky,0101_005142_perf-weather_gt4 test_we_hamlet_sky,0101_005142_perf-weather_gt4 test_we_land_snow; 54 waiting)
 - 2027-01-01 01:25 UTC, **for QUESTS and PEOPLE:** tests/playtest3/test_to_the_crag.gd:110 does not load (`var told := p.hud_prompt()`, wants `: String =`), on the tips of prod-quests-p4 and prod-people-p4-join.
+- heartbeat 2027-01-01 01:34 UTC (running: 0101_011735_people-join3-p4_gt4 test_town_voices_live,0101_003441_sk-burn-p4_gt4 test_sk_magic_bodies; 57 waiting)
