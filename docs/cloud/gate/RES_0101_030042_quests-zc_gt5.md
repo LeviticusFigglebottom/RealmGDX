@@ -1,4 +1,4 @@
-# Result 0101_030042_quests-zc_gt5 (partial, 04:10 UTC, by GT5; 3 of 5)
+# Result 0101_030042_quests-zc_gt5 (partial, 04:14 UTC, by GT5; 3 of 4)
 - taken by GT5, 2027-01-01 03:13 UTC
 - branch: claude/prod-quests-p4 @ 6c633770; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,7 +8,7 @@
 | test_key_as_told | PASS | 578 | 4.9 | 0 | 1 |
 | test_bout_and_guard | **red** (exit 1) | 355 | 4.8 | 0 | 1 |
 
-Still to come: test_valley_life, test_overhaul_p6b_live_combat
+Still to come: test_valley_life
 
 ### test_bout_and_guard: failing lines
 ```
@@ -35,3 +35,4 @@ SUMMARY: 24/42 PASS, 18 FAIL
 
 ## Notes
 - **test_bout_and_guard, 15 rows red from one cause, and it is this commit's purpose:** 6c633770 makes E beside Ser Aldric his talk, with the bout as a row of it. The test still asks for the bout by that key (line 95), so none begins, and the rows after it fall with it. The suite has to take the row aldric_bout first. To see whether the bout itself is sound, a copy runs with LivingValley.planted_bout_first = true (the key as before). test_key_as_told and test_guided_road_laws are green.
+- superseded by 0101_033302_quests-zg (5c5c8a38, GT3).
