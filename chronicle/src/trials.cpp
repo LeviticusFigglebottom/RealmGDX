@@ -135,6 +135,7 @@ void trial_day(World& w, Tick t) {
         const auto [hid, mi] = riot_voice(w, e.place, rose, w.event(rose).tick);
         const EntityId who = hid ? w.promote_member(hid, mi, w.household(hid).role, fid, id) : 0;
         if (!who) continue;
+        w.person(who).flags &= ~(u32)PF_NOTABLE; w.remove_notable_slot(who);        // a name and a face, no hand in the realm's affairs: he neither plots nor is given an office
         const EventId ev = w.emit(EK_TRIAL, e.place, {{who, AR_VICTIM}, {ruler, AR_AGENT}, {fid, AR_TARGET}}, id, 0, FX_ONE, F(35, 100), today + kTrialAfter, e.subkind);
         w.events.back().subkind = TRIAL_CALLED;
         w.witness(ev);
