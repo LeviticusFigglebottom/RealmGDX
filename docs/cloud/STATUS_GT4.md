@@ -753,3 +753,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 11:21 UTC (running: 0101_110140_worldgen-w2-p4_gt4 test_towns_whole frontier_colonies 1 to 4,0101_110214_worldgen-w4-p4_gt4 zz_census, worlds 1 to 6,0101_110214_worldgen-w4-p4_gt4 zz_census, worlds 7 to 12; 70 waiting)
 - heartbeat 2027-01-01 11:39 UTC (running: 0101_112628_t-newhall-a_gt4 test_first_ten_minutes_hall,0101_112628_t-newhall-a_gt4 test_first_evening_keys; 65 waiting)
 - heartbeat 2027-01-01 11:57 UTC (running: 0101_115145_worldgen-c1-p4_gt4 test_every_script_loads,0101_115145_worldgen-c1-p4_gt4 test_towns_whole, four worlds,0101_115146_worldgen-c2-p4_gt4 zz_census, three worlds; 66 waiting)
+- heartbeat 2027-01-01 12:15 UTC (running: 0101_115609_t-newhall-b_gt4 test_first_evening_keys,0101_121042_people-p5-ready_gt4 test_talk_menu; 70 waiting)
