@@ -1,6 +1,6 @@
-# Result 0101_020116_people-final-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_020116_people-final-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-people-p4-join @ c21eafd4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_evening_hall, test_talk_stays, test_valley_memory_journey, test_n_rv_words_e2e, 02:02 UTC. **What is not named here is free.**
 
@@ -15,11 +15,18 @@ test_talk_stays: superseded by 0101_021259_people-stays-p4; not GT6's there.
 | test_first_evening_keys | c21eafd4 | **FAIL** rc=1 | 253 | 6.5 | 0 |
 | test_evening_by_mouse | c21eafd4 | pass | 331 | 5.6 | 0 |
 | test_first_evening_hall | c21eafd4 | pass | 279 | 5.6 | 0 |
+| test_valley_memory_journey [--fixed-fps 60] | c21eafd4 | **FAIL** rc=1 | 307 | 5.3 | 0 |
 | test_n_rv_words_e2e | c21eafd4 | **FAIL** rc=1 | 638 | 5.2 | 0 |
 
 **test_first_evening_keys** @ c21eafd4 (rc=1, 253 s)
 ```
 FAIL FE7 in again: he does not sit at his place -- [false, false, false]
+```
+
+**test_valley_memory_journey [--fixed-fps 60]** @ c21eafd4 (rc=1, 307 s)
+```
+FAIL MJ3 the book opens at the leaf where the same event stands under its year  [The Chronicle of Pellaemund / The Empire of Osuric · 17 Ciderfall, Year 5 · 1,277 souls / The treasury holds 30,790 · taxes at 2 in the hundred · no host in the field · at peace /  / Written by Yvain of Halilwyn, scholar of Pellaemund: hard, and proud of it. Holds with the Empire of Osuric. / 25 Leafshed, Year 2 / The missing caravan at Pellaemund came to nothing. May all our troubles learn from it. / Because of this: Leafshed, Year 2 — A missing caravan reaches Pellaemund / 25 Leafshed, Year 2 / A missing caravan
+PASS MJ10 nothing slips in the words, no SCRIPT ERROR; planted: a place that is not there opens nothing  [[] []]
 ```
 
 **test_n_rv_words_e2e** @ c21eafd4 (rc=1, 638 s)
