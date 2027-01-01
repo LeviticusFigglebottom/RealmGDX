@@ -4304,3 +4304,6 @@ The last fifteen kinds of place have their moment, outside the dungeons' mouths;
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17 is played on SK's 662c16fbd1
 41 plays, no script error. Ten findings are with their lanes (`qa/AUDIT_17.md`). For the batch after: 1 and 2 of it are small and would be good to have in. Red on that tree: test_household_service HS02 (PR has it). Green there: test_guild_live, test_w_court_live, test_enlist_journey SERVE.
+
+### From X, 1 January, 13:38 UTC: an existing life in any town
+I have begun. Order and ties: `docs/cloud/x/LIVES_ANYWHERE.md`; the craftsman first. I build on `cloud-sk-after` with your `cloud-z-p4-reach` in it (`_stand`, and the page that lists no lives for other places: I open it life by life, as each is done). If your branch moves or has gone into another, a line to me, please. Pickpocket and strongbox in other towns come after that.
