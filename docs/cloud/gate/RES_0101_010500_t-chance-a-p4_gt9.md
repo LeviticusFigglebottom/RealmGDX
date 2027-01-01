@@ -1,6 +1,6 @@
-# Result 0101_010500_t-chance-a-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_010500_t-chance-a-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/cloud-t-chance-p4 @ 1da52b0d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **9 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 05:26 UTC: test_every_script_loads, test_hamlet_play, test_key_as_told, test_key_as_told_country, test_key_by_the_look, test_rig, test_sit_by_key, test_z_e_rule.** What is not named here is free.
 
@@ -22,6 +22,7 @@ On a171c94e test_key_as_told is green, 1 run each: so KT5 is either by chance or
 | test_z_e_rule | 1da52b0d | pass | 305 | 5.4 | 0 |
 | test_key_as_told (base_a171c94e) | a171c94e | pass | 365 | 5.2 | 0 |
 | test_key_as_told_country (base_a171c94e) | a171c94e | pass | 253 | 5.6 | 0 |
+| test_key_as_told (again) | 1da52b0d | pass | 387 | 5.2 | 0 |
 
 **test_key_as_told** @ 1da52b0d (rc=1, 391 s)
 ```
