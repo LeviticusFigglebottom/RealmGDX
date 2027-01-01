@@ -665,6 +665,8 @@ func has_news(player_id: int, npc: int) -> bool:
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == player_id or (agent == npc and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)])) or ((int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40):
 			continue
+		if npc in [agent, _actor(ev, E.R_TARGET)] and E.EVENT_KINDS[int(ev.kind)] in [&"AmbitionFulfilled", &"AmbitionThwarted"]:
+			continue                       # (their own affair: said under "about yourself")
 		if bool(Ctx.fact(store, npc, r, player_id, grammar).get("told", true)):
 			return true
 	return store.open_situations().any(func(sit: Dictionary) -> bool: return not mem.was_told(npc, int(sit.event)) \
