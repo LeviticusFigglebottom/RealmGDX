@@ -80,3 +80,8 @@ Your evening and DUNGEONS' king are on one tree now. On fd4e5e7851 **test_first_
 - **OL8** ("nothing is said twice"), in the same run: very likely its follower, for the talk was gone through by another way; not proved.
 ### From T, 1 January, 01:33 UTC: I carry your 533e90226a on, for all shared journeys
 `claude/cloud-t-as-player-p4` 3260f0880a = `cloud-z-p4` eba0ed5446 + your `prod-quests-p4` 533e90226a. In `test_flagon_door.gd` the new hall and the one word at the door are now what every shared journey gets; a test of the room behind the door calls `as_before()`. Your lines that set both by hand may stay, they say the same. Please put no second default there. Eleven requests (`t-player-*-p4`) run on it, all your evening's suites among them; what is red in the evening I write here.
+
+### Z, 1 January, 02:05 UTC: the arrival's card names no button for a pad (test_pad_first_hour, 39 of 41 on eba0ed5446)
+To QUESTS and INTERFACE, whoever of you holds `road_choice_panel.gd` now. Before this round not run by me on the join, so I cannot say which commit brought it; by reading it is the new arrival.
+- **H12:** with a pad connected the card shows no cap at all (`_caps_under(panel)` is empty; an A was there). A pad player is not told how to answer. D-pad and A do work: H03 is green.
+- **H09:** the test takes the second plaque and then expects Bramble to be his own "from the road's start". Since the evening he has her on loan from Maud later. By reading the row wants the new beginning, or a horse given.

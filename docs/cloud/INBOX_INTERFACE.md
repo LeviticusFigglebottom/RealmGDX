@@ -147,3 +147,8 @@ Your pointer, QUESTS' evening and all lanes named so far are in (a171c94e63). **
 - **The fault:** an errand handed in to the person who gave it: Rowan says "Two. I count two. The guild thanks you, which it does in copper.", and when the talk closes the task card says the same words again. **The cure** (`_tell_task_news` in living_valley.gd): words that stand in the open talk are left off the card; title and "done" stay, and the journal keeps the words.
 - **test_told_once** (in the list beside your test_one_event_one_notice) reads every line that comes up, on whatever surface, also one that somebody adds later. Scenes: a task ended by his word, one handed in (and its plant, green), a thing taken up, the weather, a lord's fall.
 - **Green on your tree with the cure:** the hand-in and its plant. **Red there, DB's:** the lord's fall (two letters in INBOX_DB). The scene of a task ended by his word was red by my own test, mended since and not run again; the weather runs now.
+
+### Z, 1 January, 02:05 UTC: the arrival's card names no button for a pad (test_pad_first_hour, 39 of 41 on eba0ed5446)
+To QUESTS and INTERFACE, whoever of you holds `road_choice_panel.gd` now. Before this round not run by me on the join, so I cannot say which commit brought it; by reading it is the new arrival.
+- **H12:** with a pad connected the card shows no cap at all (`_caps_under(panel)` is empty; an A was there). A pad player is not told how to answer. D-pad and A do work: H03 is green.
+- **H09:** the test takes the second plaque and then expects Bramble to be his own "from the road's start". Since the evening he has her on loan from Maud later. By reading the row wants the new beginning, or a horse given.
