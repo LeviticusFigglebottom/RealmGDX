@@ -1,7 +1,7 @@
 # RES 0101_001336_motion-pair5-p4_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 01:05 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 01:07 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **7 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **8 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 ## Lines asked for
 
@@ -361,14 +361,7 @@ ROLL_CLOAK_SUMMARY: passed=8 failed=0
 ```
 
 ## Red
-- `test_n_fights_e2e:N_FIGHTS_ONLY=careful` rc -9 (killed, memory?), 203 s, 0 SCRIPT ERROR, peak 4770 MB, 2 beside at start
-    - no FAIL line; last lines:
-    -          [11] begin (res://tests/life/life_journey.gd:25)
-    - region settlement hamlet_1 "Yraholt" at (120, 580): fish, street round well_square, 9 buildings, fenfolk, karst
-    - region settlement hamlet_2 "Yrabrook" at (-400, 580): stone, green round shrine_close, 29 buildings, fenfolk, mixed_forest
-    - region settlement hamlet_3 "Coruwyn" at (-600, 0): timber, cross round timber_yard, 8 buildings, fenfolk, mixed_forest
-    -   [PASS] BOOT :: New Journey through the wizard reaches the walked valley (n_fights_1_12)
-    -     TOAST [113.0] Found: The windmill
+none
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -379,4 +372,5 @@ ROLL_CLOAK_SUMMARY: passed=8 failed=0
 | test_hud_layout | 001f0c4b2 | pass | 38 | 3.4 | 0 |
 | test_dodge_feet | 001f0c4b2 | pass | 88 | 3.4 | 0 |
 | test_every_script_loads | 001f0c4b2 | pass | 129 | 3.4 | 0 |
+| test_n_fights_e2e -- N_FIGHTS_ONLY=careful | 001f0c4b2 | pass | 2077 | 5.6 | yes |
 | test_n_fights_e2e -- N_FIGHTS_ONLY=crag | 001f0c4b2 | pass | 272 | 4.7 | 0 |
