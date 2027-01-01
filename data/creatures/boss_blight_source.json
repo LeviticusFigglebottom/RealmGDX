@@ -235,9 +235,9 @@
     {"color": "iron_deep", "a": 0.6, "parts": ["staff*", "prong*"], "spots": {"scale": 0.8, "min": 0.5, "seed": 2}}
   ],
   "coats": {
+    "asis": {},
     "taken": {"paint": [{"mode": "cut", "parts": ["bag*", "knife*", "strap"]}]},
-    "alone": {"paint": [{"mode": "cut", "parts": ["apron", "arm_*", "cape", "coat", "feeler0", "feeler1", "feeler2", "feeler3", "feeler4", "feeler5", "foot_*", "girdle0", "girdle1", "girdle2", "heart", "hollow", "leg_*", "legroot0", "legroot1", "legroot2", "legroot3", "neck", "open0_*", "open1_*", "open2_*", "open3_*", "palm_*", "rgt_finger0", "rgt_finger1", "rgt_finger2", "rgt_finger3", "rgt_foot", "rgt_leg", "rgt_palm", "rgt_thumb", "rib0_*", "rib1_*", "rib2_*", "rib3_*", "root", "rootboil0", "rootboil1", "rootboil2", "rootboil3", "rootboil4", "rootsore0", "rootsore1", "rootsore2", "rootsore3", "rootsore4", "seed", "seedglow", "skirts", "sleeve_*", "strand0", "strand1", "strand2", "thumb_*", "tip0_*", "tip1_*", "tip2_*", "tip3_*", "toeroot0", "toeroot1", "toeroot2", "toeroot3", "toeroot4", "torso", "vein0", "vein1", "vein2", "vein3"]}]},
-    "asis": {}
+    "alone": {"paint": [{"mode": "cut", "parts": ["apron", "arm_*", "cape", "coat", "feeler0", "feeler1", "feeler2", "feeler3", "feeler4", "feeler5", "foot_*", "girdle0", "girdle1", "girdle2", "heart", "hollow", "leg_*", "legroot0", "legroot1", "legroot2", "legroot3", "neck", "open0_*", "open1_*", "open2_*", "open3_*", "palm_*", "rgt_finger0", "rgt_finger1", "rgt_finger2", "rgt_finger3", "rgt_foot", "rgt_leg", "rgt_palm", "rgt_thumb", "rib0_*", "rib1_*", "rib2_*", "rib3_*", "root", "rootboil0", "rootboil1", "rootboil2", "rootboil3", "rootboil4", "rootsore0", "rootsore1", "rootsore2", "rootsore3", "rootsore4", "seed", "seedglow", "skirts", "sleeve_*", "strand0", "strand1", "strand2", "thumb_*", "tip0_*", "tip1_*", "tip2_*", "tip3_*", "toeroot0", "toeroot1", "toeroot2", "toeroot3", "toeroot4", "torso", "vein0", "vein1", "vein2", "vein3"]}]}
   },
   "life": {"body": "body", "head": "head", "look": [["neck", 0.4, 0.35, 0], ["head", 0.45, 0.4, 0]], "points": {"weapon_l": {"bone": "hand_l", "at": [4.817, 12.784, 1.58]}, "weapon_r": {"bone": "hand_r", "at": [-4.817, 12.784, 1.58]}, "head": {"bone": "head", "at": [0, 32.2, 2.3]}}},
   "look": {"rim": 0.34, "glow_energy": 1.3, "hot_peak": 0.8},
