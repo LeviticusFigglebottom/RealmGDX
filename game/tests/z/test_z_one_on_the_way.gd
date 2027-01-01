@@ -10,6 +10,8 @@ extends SceneTree
 ##   OW6  by day, until the welcome, the Flagon's door has one verb, "Enter", as far out as it speaks; from dusk or once he is
 ##        welcomed the bed is offered too
 ##   OW5  before the welcome he stops before a second companion: after a moment they answer, and passing by they still do not
+##   OW7  a door not met yet: passing it he reads nothing; he stops and looks straight at it, and it answers; looking past it, not. Planted,
+##        it is dumb
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
@@ -128,6 +130,19 @@ func _go() -> void:
 	await _walk(up)                                   # away from them, else they are met again at once
 	_fh().met = kept
 	(v.get_node("ValleyOrientation") as ValleyOrientation).line().set_first_met(0, kept)
+
+	var me := v.player_actor.global_position
+	var door := {"id": "ow7:door", "kind": ValleyLife.KIND, "provider": "factions", "pos": me + Vector3(0.0, 0.0, 1.5), "reach": 3.0, "fixed": true}
+	var says := func(still: float, turn: float) -> bool:
+		_fh()._still_s = still
+		var t := _fh().pick(InteractPick.new(), [door], me, Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, deg_to_rad(turn)))
+		_fh().met = kept
+		return not t.is_empty()
+	var reads := [says.call(0.0, 0.0), says.call(2.0, 0.0), says.call(2.0, 30.0)]
+	ValleyFirstHour.planted_dumb_doors = true
+	reads.append(says.call(2.0, 0.0))
+	ValleyFirstHour.planted_dumb_doors = false
+	_ok("OW7", _fh().pacing_systems() and reads == [false, true, false, false], "a door answers who stops and looks at it", reads)
 
 	var saved: Variant = v.action_quick_save(true)
 	var loaded: Variant = v.action_quick_load(true)

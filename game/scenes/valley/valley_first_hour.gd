@@ -481,6 +481,13 @@ func _watch_standing(dt: float) -> void:
 	_still_at = at
 
 
+static var planted_dumb_doors := false        # tests only: as it was, a door he had not met yet had no word however long he stood before it
+
+## A fixed thing he has stopped before and looks straight at has its word too: nobody could go into the town hall in his first hour.
+func _looks_at_it(c: Dictionary, pos: Vector3, fwd: Vector3) -> bool:
+	return bool(c.get("fixed", false)) and not planted_dumb_doors and float(InteractPick.choose([c], pos, fwd).get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG
+
+
 ## LivingValley.interact_target: the pick among what may come up now.
 func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	var asked := _who_the_goal_asks_for(rule, cands, pos, fwd)
@@ -491,7 +498,7 @@ func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dicti
 		return rule.pick(cands, pos, fwd)
 	var stands := stands_before_one()
 	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool:
-		return stands and who_of(c) != "" or may_meet(system_of(c), who_of(c))), pos, fwd)
+		return stands and (who_of(c) != "" or _looks_at_it(c, pos, fwd)) or may_meet(system_of(c), who_of(c))), pos, fwd)
 	meet(system_of(t), who_of(t))
 	return t
 
