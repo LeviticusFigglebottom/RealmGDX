@@ -24,6 +24,10 @@ const STATES := ["guard", "ease", "walk", "run", "back", "crouch", "sag", "roll_
 var _p := 0
 var _f := 0
 var _table := false
+var _gown := PackedVector3Array()
+var _gown_on := PackedInt32Array()
+var _gown_w := PackedFloat32Array()
+var _under: Array = []
 var _pts := PackedVector3Array()
 var _on := PackedInt32Array()
 var _w := PackedFloat32Array()
@@ -51,6 +55,8 @@ func _run() -> void:
 	var men := MEN.keys()
 	var states := STATES.duplicate()
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("gown="):
+			VoxelRig.gown_gives = float(a.substr(5))
 		if a.begins_with("who="):
 			men = men.filter(func(m: String) -> bool: return m.begins_with(a.substr(4)))
 		elif a.begins_with("states="):
@@ -98,7 +104,7 @@ func _run() -> void:
 			for st: String in states:
 				var r: Dictionary = await _state(a, st)
 				var o: Dictionary = was[st]
-				var says := "%s, %s: at most %d cells of cloth before the shield, %.1f cm (tick %d); a calf %.1f cm through the cloth below it; the board gave %.2f to %.2f rad; as it was %d cells, %.1f cm, calf %.1f cm" % [who, st, r.cells, r.deep * 100.0, r.at, r.leg * 100.0, r.gave.x, r.gave.y, o.cells, o.deep * 100.0, o.leg * 100.0]
+				var says := "%s, %s: at most %d cells of cloth before the shield, %.1f cm (tick %d); a calf %.1f cm through the cloth below it; the board gave %.2f to %.2f rad; as it was %d cells, %.1f cm, calf %.1f cm; of the gown %d cells at most, %.1f on the mean (were %d, %.1f)" % [who, st, r.cells, r.deep * 100.0, r.at, r.leg * 100.0, r.gave.x, r.gave.y, o.cells, o.deep * 100.0, o.leg * 100.0, r.shows, r.shown / 100.0, o.shows, o.shown / 100.0]
 				if sets.size() > 1:
 					print("  set %.2f %s" % [v, says])
 					continue
@@ -140,7 +146,7 @@ func _state(a: RigActor, st: String) -> Dictionary:
 	elif st == "sag":
 		a.vitals.stamina = 1.0
 		a.ask_dodge(Vector3(0, 0, 1))
-	var r := {cells = 0, deep = 0.0, at = -1, leg = -INF, gave = Vector2(9.0, 0.0)}
+	var r := {cells = 0, deep = 0.0, at = -1, leg = -INF, shows = 0, shown = 0, gave = Vector2(9.0, 0.0)}
 	for f in 100:
 		await _tick(a, v, rolls or st == "sag")
 		_look(a.rig, r, f)
@@ -153,6 +159,12 @@ func _cloth_of(rig: VoxelRig) -> void:
 	_pts.clear()
 	_on.clear()
 	_w.clear()
+	_gown.clear()
+	_gown_on.clear()
+	_gown_w.clear()
+	_under = [0]
+	for leg: Array in VoxelRig.CLOAK_LEGS:
+		_under.append_array(leg)
 	for sk in rig.skins:
 		if not sk.visible or sk.mesh == null:
 			continue
@@ -167,6 +179,15 @@ func _cloth_of(rig: VoxelRig) -> void:
 				if on[i * per + k] in [VoxelRig.CLOAK_LOW] + VoxelRig.LINK_BONES:
 					held += w[i * per + k]
 			if held < 0.02:
+				var best := 0
+				for k in per:
+					if w[i * per + k] > w[i * per + best]:
+						best = k
+				if on[i * per + best] in _under:          # his gown and his legs
+					_gown.append(v[i])
+					for k in 4:
+						_gown_on.append(on[i * per + k] if k < per else 0)
+						_gown_w.append(w[i * per + k] if k < per else 0.0)
 				continue
 			_pts.append(v[i])
 			for k in 4:
@@ -209,6 +230,7 @@ func _look(rig: VoxelRig, r: Dictionary, f: int) -> void:
 		foot = minf(foot, q.y)
 	var bone := {}
 	var through := {}
+	var bare := {}                     # wherever no shield is before it: how far out the cloth is
 	var low := {}                      # below the shield: how far out the cloth is, a cell
 	for i in _pts.size():
 		var p := Vector3.ZERO
@@ -225,9 +247,33 @@ func _look(rig: VoxelRig, r: Dictionary, f: int) -> void:
 			var d: float = -q.z - outer[c]
 			if d > DEEP:
 				through[c] = maxf(through.get(c, 0.0), d)
-		elif q.y < foot:
+		else:
+			var b4 := Vector2i(roundi(q.x / 0.04), roundi(q.y / 0.04))
+			bare[b4] = maxf(bare.get(b4, -INF), -q.z)
+		if not outer.has(c) and q.y < foot:
 			var wide := Vector2i(roundi(q.x / 0.04), roundi(q.y / 0.04))
 			low[wide] = maxf(low.get(wide, -INF), -q.z)
+	var shows := {}                    # the gown and the legs behind the cloth, where one sees it
+	for i in _gown.size():
+		var p := Vector3.ZERO
+		for k in 4:
+			var w := _gown_w[i * 4 + k]
+			if w > 0.0:
+				var b := _gown_on[i * 4 + k]
+				if not bone.has(b):
+					bone[b] = rig._put.get(b, rig._fb.call(&"last_set", b) if rig._fb != null else Transform3D.IDENTITY)
+				p += (bone[b] as Transform3D) * _gown[i] * w
+		var q := inv * p
+		if outer.has(Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))):
+			continue
+		var b4 := Vector2i(roundi(q.x / 0.04), roundi(q.y / 0.04))
+		var all := true                # (well inside the cloth, not beside its edge)
+		for by: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT]:
+			all = all and bare.has(b4 + by)
+		if all and -q.z > bare[b4] + 0.01:
+			shows[b4] = true
+	r.shows = maxi(r.shows, shows.size())
+	r.shown += shows.size()
 	if through.size() > r.cells:
 		r.cells = through.size()
 		r.at = f

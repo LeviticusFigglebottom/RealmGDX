@@ -1447,6 +1447,9 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	return links
 
 
+static var gown_gives := 0.04            # m: so far his gown gives itself before it pushes the cloth and the board out
+
+
 ## How far the board on his back gives, and it turned out by that about the cloak's hinge. `most`: how far out the cloth lies under it.
 func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: PackedFloat32Array, lens: Array, most: float, dt: float) -> void:
 	if board.transform != _board_as[1]:
@@ -1469,6 +1472,16 @@ func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: Pac
 		for t in _cloak_touch:                         # (and whatever else is as low as that: a knee, set back)
 			if t.x > maxf(x + 0.03, BOARD_BELOW * float(lens[0] + lens[1] + lens[2])):
 				short = maxf(short, (t.y - y - tan(minf(bends, 1.4)) * (t.x - x)) / t.x)
+		for t in _cloak_touch:                         # (his gown gives itself so far, no more: it stood out through the cloth beside the board)
+			if t.x > 0.3 and t.x <= maxf(x + 0.03, BOARD_BELOW * float(lens[0] + lens[1] + lens[2])):
+				var lies := 0.0
+				var left := t.x
+				for i in 2:
+					var goes := minf(a[i], most + need)
+					var some := minf(left, cos(goes) * float(lens[i]))
+					lies += tan(goes) * some
+					left -= some
+				short = maxf(short, (t.y - gown_gives - lies - tan(minf(bends, 1.4)) * left) / t.x)
 		if short < 0.002:
 			break
 		need += short
