@@ -373,9 +373,12 @@ func _go() -> void:
 	var s := v.session
 	var book := s.quest_board.errand_book()
 	var keep := s.quest_log.to_dict().duplicate(true)
+	var villages := HamletBook.of(s).runs(0).duplicate(true)
 	var clean := func() -> void:
 		s.quest_log.from_dict(keep.duplicate(true))
 		s.quest_board.asked_state = {}
+		HamletBook.of(s).runs(0).clear()                # (the notice QW16 took down hangs there again for QW15)
+		HamletBook.of(s).runs(0).merge(villages.duplicate(true))
 
 	var w1 := _errands(book)
 	u.check(book.asked_rows().size() == 10 and w1.is_empty(), "QW1 the ten residents' errands lead to who is next", w1)
