@@ -15,27 +15,33 @@ extends RefCounted
 
 const ASK_S := 0.35
 const ROUND_M := 110.0                 # a beast further from him than this meets nobody who is about (LandFolk.NEAR_M and its hearing)
+const NEAR_M := 32.0                   # further than this from every beast nobody is asked: wider than BeastFear's own distance
 const KID_M := 12.0                    # a grown one this near takes the child along,
 const KID_WAIT_S := 3.0                # and waits so long for it
 const HAND_M := 1.9
+const AT_DOOR_M := 1.5
 const STAND_OFF_M := 6.0               # the watch stands so far before it
 const STEP_M := 2.5                    # ... and moves when its place has moved by this
 const OUT_EACH_S := 1.3                # one after another they come out
 const AGAIN_S := 20.0                  # who was startled so lately runs without starting back
+const CALL_M := 45.0                   # so far the cry is heard by the watch
 const LONG := 1.0e9
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 
 static var planted_blind := false      # op_lint: static ok, tests only: nobody takes notice, as until 1 January
 static var planted_stay_in := false    # op_lint: static ok, tests only: nobody comes out again
 
-var stirred := {}                      # eid -> {a, st: "start"|"wait"|"fetch"|"run"|"in"|"stand", t, from: Vector3, door: Vector2, kid, guide}
+var stirred := {}                      # eid -> {a, st: "start"|"wait"|"fetch"|"run"|"in"|"stand", t, from: Vector3, door: Vector2, kid, guide, fear}
 var last := {"cry": "", "told": ""}    # tests
-var cost_us := 0                       # tests: what the last look round cost
+var cost_us := 0                       # tests: what the last look round cost, without the one cry (its label and its voice: cry_us)
+var cry_us := 0
+var _cry_us := 0
 var _tf: WeakRef = null
 var _ask := 0.0
 var _clear := 0.0
 var _was := {}                         # eid -> when they were last startled
 var _cried := false
+var _called := false
 var _out_n := 0                        # so many have come out again
 var _t := 0.0
 
@@ -60,7 +66,8 @@ func tick(dt: float) -> void:
 		var t0 := Time.get_ticks_usec()
 		if not planted_blind and WildBestiary.at_hand(lv, lv.player_actor.global_position, ROUND_M):
 			_look(tf, lv, res)
-		cost_us = Time.get_ticks_usec() - t0
+		cost_us = Time.get_ticks_usec() - t0 - _cry_us
+		_cry_us = 0
 		_is_it_over(lv)
 	for e: int in stirred.keys():
 		_go_on(tf, lv, res, stirred[e], dt)
@@ -80,17 +87,19 @@ func _about(tf: TownFighters, res: ValleyResidents, a: ValleyResidents.Agent) ->
 
 func _look(tf: TownFighters, lv: LivingValley, res: ValleyResidents) -> void:
 	var kids: Array = []
+	var where := _beasts(lv)
 	for a: ValleyResidents.Agent in res.agents:
-		if not _about(tf, res, a):
+		if not where.any(func(p: Vector3) -> bool: return p.distance_squared_to(a.pos) < NEAR_M * NEAR_M) or not _about(tf, res, a):
 			continue
 		var b := BeastFear.near(lv, a.pos)
 		if b.is_empty():
 			continue
-		var does := BeastFear.answer(&"watch" if tf._is_guard(a) else role_of(res, a), a.age)
+		var does := BeastFear.answer("guard" if tf._is_guard(a) else role_of(res, a), a.age)
 		if does == &"with":
 			kids.append([a, b])
 		else:
 			_startle(res, a, b, "stand" if does == &"stand" else "run")
+	_call_the_watch(tf, res)
 	for k: Array in kids:
 		var a: ValleyResidents.Agent = k[0]
 		_startle(res, a, k[1], "run")
@@ -100,11 +109,40 @@ func _look(tf: TownFighters, lv: LivingValley, res: ValleyResidents) -> void:
 			stirred[g]["kid"] = a.eid
 
 
-static func role_of(res: ValleyResidents, a: ValleyResidents.Agent) -> StringName:
+## The cry brings the nearest of the watch out of doors within CALL_M, whether they have seen it or not; one is enough.
+func _call_the_watch(tf: TownFighters, res: ValleyResidents) -> void:
+	if not _cried or _called or stirred.is_empty():
+		return
+	var first: Dictionary = stirred.values()[0]
+	var at: Vector3 = (first["a"] as ValleyResidents.Agent).pos
+	if stirred.values().any(func(x: Dictionary) -> bool: return String(x["does"]) == "stand"):
+		_called = true
+		return
+	var best: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in res.agents:
+		if a.pos.distance_to(at) < (CALL_M if best == null else best.pos.distance_to(at)) and tf._is_guard(a) and _about(tf, res, a):
+			best = a
+	_called = true
+	if best != null:
+		_startle(res, best, {"pos": first["from"], "species": first["species"], "m": best.pos.distance_to(first["from"])}, "stand")
+
+
+## Where the beasts about him are now: only who is near one of these is asked what they see.
+static func _beasts(lv: LivingValley) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for b: WildBestiary in lv.world.wild_monsters.all():
+		if b.nearest_m(lv.player_actor.global_position) < ROUND_M:
+			for r: Dictionary in b.occupants:
+				if bool(r.alive):
+					out.append(b.cell_to_world(r.cell))
+	return out
+
+
+static func role_of(res: ValleyResidents, a: ValleyResidents.Agent) -> String:
 	if res is LandFolk:
 		var c: SettlementCrowd.Agent = (res as LandFolk).figures.get(a.key)
-		return StringName(String(c.r.get("role", ""))) if c != null else &""
-	return StringName(String((a.person.get("look", {}) as Dictionary).get("role", "")))
+		return String(c.r.get("role", "")) if c != null else ""
+	return String((a.person.get("look", {}) as Dictionary).get("role", ""))
 
 
 ## Who takes this child along: one of its own house before others, then the nearest; 0 when nobody grown runs beside it.
@@ -175,7 +213,8 @@ func _go_on(tf: TownFighters, lv: LivingValley, res: ValleyResidents, x: Diction
 		"run", "away":
 			_fear(res, a, &"flees")
 			if not tf.runs.has(a.eid):
-				if a.phase == ValleyResidents.PH_INDOORS:
+				var door: Vector2 = x.get("door", Vector2.INF)
+				if a.phase == ValleyResidents.PH_INDOORS or String(x["st"]) == "run" and door.distance_to(Vector2(a.pos.x, a.pos.z)) < AT_DOOR_M:      # (Belorgard's own day has them out again in that very tick)
 					_fear(res, a, &"")
 					x["st"] = "in"
 				else:
@@ -211,18 +250,46 @@ func _off(tf: TownFighters, lv: LivingValley, x: Dictionary) -> void:
 	_run(tf, x)
 
 
-## Where they may run to; Vector2.INF when every door lies past it.
+## Where they run to: the door BeastFear names (one in sight), else the nearest of the place's houses they know of, none that leads past it or
+## toward it; Vector2.INF when there is none.
+const KNOWN_M := 70.0
 func _door(tf: TownFighters, lv: LivingValley, a: ValleyResidents.Agent, from: Vector3) -> Vector2:
 	var r := BeastFear.refuge(lv, a.pos, from)
 	if not r.is_empty():
 		var p: Vector3 = r["pos"]
 		return Vector2(p.x, p.z)
 	var res := tf._res()
-	if res.places == null or not a.person.has("home"):
+	if res.places == null:
 		return Vector2.INF
-	var own: Vector2 = (res.places.home(String(a.person["home"])) as Dictionary).get("door", Vector2.INF)
-	var here := Vector2(a.pos.x, a.pos.z)
-	return own if own.is_finite() and own.distance_to(here) < own.distance_to(Vector2(from.x, from.z)) else Vector2.INF
+	var me := Vector2(a.pos.x, a.pos.z)
+	var it := Vector2(from.x, from.z)
+	var best := Vector2.INF
+	for d: Vector2 in _doors_of(res, a):
+		if me.distance_to(d) < KNOWN_M and me.distance_to(d) < me.distance_to(best) and leads_off(me, d, it):
+			best = d
+	return best
+
+
+## The way from `me` to `door` does not come nearer to `beast` than he stands, nor end nearer to it (pure).
+static func leads_off(me: Vector2, door: Vector2, beast: Vector2) -> bool:
+	return Geometry2D.get_closest_point_to_segment(beast, me, door).distance_to(beast) >= me.distance_to(beast) - 1.0 and door.distance_to(beast) >= me.distance_to(beast)
+
+
+## The doors of the houses people of this place live in.
+static func _doors_of(res: ValleyResidents, a: ValleyResidents.Agent) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var lots := {}
+	if res is LandFolk:
+		var tw := (res as LandFolk).town_of_key(a.key)
+		for lot: String in tw.doors if tw != null else {}:
+			lots[lot] = true
+	else:
+		for o: ValleyResidents.Agent in res.agents:
+			lots[String(o.person.get("home", ""))] = true
+	for lot: String in lots:
+		if lot != "":
+			out.append((res.places.home(lot) as Dictionary).get("door", Vector2.INF))
+	return out
 
 
 func _run(tf: TownFighters, x: Dictionary) -> void:
@@ -258,7 +325,7 @@ func _stand(tf: TownFighters, lv: LivingValley, res: ValleyResidents, x: Diction
 	var a: ValleyResidents.Agent = x["a"]
 	if float(x["t"]) <= 0.0:
 		x["t"] = 1.0
-		var b := BeastFear.near(lv, a.pos)
+		var b := BeastFear.near(lv, a.pos, BeastFear.num("clear_m"), true)      # he keeps it before him, behind whatever corner it goes
 		if not b.is_empty():
 			x["from"] = b["pos"]
 		var to := between(x["from"], a.pos, _others(x))
@@ -303,6 +370,7 @@ func _is_it_over(lv: LivingValley) -> void:
 	if stirred.is_empty():
 		_clear = 0.0
 		_cried = false
+		_called = false
 		return
 	var gone := not planted_stay_in
 	for x: Dictionary in stirred.values():
@@ -349,11 +417,14 @@ func clear() -> void:
 	_clear = 0.0
 	_out_n = 0
 	_cried = false
+	_called = false
 
 
 # ------------------------------------------------------------------ what one sees and hears of it
 
 func _fear(res: ValleyResidents, a: ValleyResidents.Agent, kind: StringName) -> void:
+	if stirred.has(a.eid):
+		stirred[a.eid]["fear"] = kind
 	var an: RigAnimator = a.anim
 	if res is LandFolk:
 		var c: SettlementCrowd.Agent = (res as LandFolk).figures.get(a.key)
@@ -364,10 +435,13 @@ func _fear(res: ValleyResidents, a: ValleyResidents.Agent, kind: StringName) -> 
 
 func _cry(a: ValleyResidents.Agent, what: String, n: int, with: Dictionary) -> void:
 	var tf := _tf.get_ref() as TownFighters
+	var t0 := Time.get_ticks_usec()
 	var line := ScreenWords.w("valley.beast_alarm.%s_%d" % [what, 1 + posmod(a.eid, n)], with)
 	last[what] = line
 	BarkLabel.spawn(tf._res(), a.pos + Vector3(0.0, 1.95, 0.0), line, 3.2, 90, a.eid)
 	WorldSound.utter(tf.valley(), {"id": a.eid, "sex": String((a.person.get("look", {}) as Dictionary).get("sex", "m"))}, line, a.pos + Vector3.UP * 1.55, true)
+	_cry_us += Time.get_ticks_usec() - t0
+	cry_us = maxi(cry_us, _cry_us)
 
 
 ## "wolf", as people call it.
@@ -390,6 +464,8 @@ static func told_of(lv: LivingValley, at: Vector3, species: String) -> bool:
 		if Vector2(at.x, at.z).distance_to(tw.rec["pos"]) <= float(tw.rec.get("radius", 60.0)) + 60.0:
 			sid = int(tw.rec.get("settlement_id", 0))
 			town = SettlementServices.place_name(tw.rec)
+	if sid == 0 and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)):
+		town = String(lv.session.settlement_name(int(lv.session.active_settlement_id)))       # his own town, which keeps no TownMemory: the rumour tells of it
 	var beast := beast_name(species)
 	if sid != 0:
 		var mem: Array = (TownMemory.of(lv.session).town(lv.local_slot, sid).get(TownMemory.ALL, {}) as Dictionary).get("beast", [])

@@ -1,0 +1,20 @@
+{
+ "format": "realm-beast-fear",
+ "schema_version": 1,
+ "doc": "Who runs from a beast of the wild, and how (game/world/wild/beast_fear.gd, docs/cloud/we/fear.md): one rule for the road's people and for those of villages and towns. near: whoever sees or hears one that is up and about within seen_m (less by what fog and dark leave of sight, never less than heard_m, where a wall does not help) is startled for startled_s, then does what fits them: `stand` names the roles that bear arms, a child goes with its elder, everybody else runs at run_mps (on horseback ride_mps). refuge_m: a door this near that does not lead past the beast is run to. It is over when none is within clear_m for clear_s. lamp_m: so far from it a runner puts the light out.",
+ "numbers": {
+  "seen_m": 25.0,
+  "heard_m": 9.0,
+  "startled_s": 0.8,
+  "run_mps": 3.8,
+  "ride_mps": 7.0,
+  "refuge_m": 45.0,
+  "clear_m": 45.0,
+  "clear_s": 12.0,
+  "lamp_m": 32.0,
+  "stand_m": 2.2
+ },
+ "stand": ["guard", "hunter", "soldier", "captain", "knight"],
+ "with": ["child"],
+ "words": {"some": "a beast"}
+}

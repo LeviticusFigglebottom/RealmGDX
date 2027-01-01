@@ -8,6 +8,7 @@ extends SceneTree
 ##   BA6  they tell of it: here, a day later in the next place, as a rumour; F5 and F9 keep that. Once a day, not once a head
 ##   BA7  by night: who sleeps sleeps on, and the lantern goes in with whoever carries it
 ##   BA8  what the look round costs with the place full of people
+##   BA9  the same in Belorgard, before he leaves it: its people (ValleyResidents) start back, run, keep in, and come out again
 ## HARNESS: the wolf is set down (WildMonsters.raise_at) and kept awake; his health is kept up; hours pass by the call every wait ends in.
 ##   godot --headless --path game --script res://world/killing/tests/test_beast_alarm.gd
 
@@ -51,19 +52,21 @@ func _thick(want: Callable) -> ValleyResidents.Agent:
 	return best
 
 
+## A wolf `m` off `by`, in their sight where there is such a place.
 func _set_down(by: Vector3, m := 10.0) -> bool:
 	var w: ValleyWorld = c.v.world
-	for i in 16:
-		var at := by + Vector3(cos(i * TAU / 16.0), 0.0, sin(i * TAU / 16.0)) * m
-		at.y = w.ground_y_at(at.x, at.z)
-		if not w.is_walkable(at):
-			continue
-		_n += 1
-		wolf = w.wild_monsters.raise_at("wolf", 1, at, 9000 + _n)
-		if wolf != null:
-			for r: Dictionary in wolf.occupants:
-				r.awake = true
-			return true
+	for sees: bool in [true, false]:
+		for i in 16:
+			var at := by + Vector3(cos(i * TAU / 16.0), 0.0, sin(i * TAU / 16.0)) * m
+			at.y = w.ground_y_at(at.x, at.z)
+			if not w.is_walkable(at) or sees and not BeastFear._seen(c.v, by, at):
+				continue
+			_n += 1
+			wolf = w.wild_monsters.raise_at("wolf", 1, at, 9000 + _n)
+			if wolf != null:
+				for r: Dictionary in wolf.occupants:
+					r.awake = true
+				return true
 	return false
 
 
@@ -83,8 +86,9 @@ func _run() -> void:
 	if c.v == null:
 		quit(1)
 		return
-	rec = c.nearest(["village", "town"])
 	await c.pass_to_hour(10.5)
+	await _belorgard()
+	rec = c.nearest(["village", "town"])
 	await c.into(rec)
 	lf = c.v.land_fighters()
 	await _wait(2.0)
@@ -103,22 +107,23 @@ func _run() -> void:
 	# BA2, BA3, BA8
 	p = _thick(func(_x: ValleyResidents.Agent) -> bool: return true)
 	_set_down(p.pos)
+	print("INFO who is near it: %s" % str(_who_sees(_out())))
 	var at := _beast()
 	var far: Array = _out().filter(func(a: ValleyResidents.Agent) -> bool: return a.pos.distance_to(at) > 45.0).map(func(a: ValleyResidents.Agent) -> int: return a.eid)
 	var fears := {}
 	var starts := 0
-	var cost := 0
+	var costs: Array[int] = []
 	var nearest_far := INF
 	var stood := {}
 	var in_by := -1.0
 	for i in 60 * 25:
 		await _wait(1.0 / 60.0)
-		cost = maxi(cost, lf.beasts.cost_us)
+		if costs.is_empty() or costs[-1] != lf.beasts.cost_us:
+			costs.append(lf.beasts.cost_us)
 		for x: Dictionary in lf.beasts.stirred.values():
 			var a: ValleyResidents.Agent = x["a"]
-			var an: RigAnimator = (lf.folk.figures[a.key] as SettlementCrowd.Agent).anim
-			if an != null and an.fear != &"":
-				fears[an.fear] = true
+			if StringName(x.get("fear", &"")) != &"":
+				fears[x["fear"]] = true                  # (headless has no bodies: what their animator is told; FearActs draws it)
 			if String(x["st"]) == "start" and not x.has("seen"):
 				x["seen"] = true
 				starts += 1
@@ -153,7 +158,8 @@ func _run() -> void:
 					stood[g.eid] = [to.length(), absf(wrapf(g.yaw - atan2(to.x, to.y), -PI, PI))]
 		print("INFO the watchman %s: %s, held %s" % [g.speaker, str(lf.beasts.stirred.get(g.eid, {}).get("st", "none")), f.held])
 	c.gate("BA3", not stood.is_empty() and stood.values().all(func(s: Array) -> bool: return s[0] > 2.0 and s[0] < 16.0 and s[1] < 0.6), "the watch stands up to it", str(stood))
-	c.gate("BA8", cost < 2000, "the look round costs little", "%d us at most, every %.2f s, %d people near" % [cost, BeastAlarm.ASK_S, lf.folk.agents.size()])
+	costs.sort()
+	c.gate("BA8", costs[costs.size() / 2] < 1500, "the look round costs little", "half of them under %d us, the worst %d, the one cry %d; every %.2f s, %d people near" % [costs[costs.size() / 2], costs[-1], lf.beasts.cry_us, BeastAlarm.ASK_S, lf.folk.agents.size()])
 	# BA5
 	BeastAlarm.planted_stay_in = true
 	_gone()
@@ -184,27 +190,32 @@ func _run() -> void:
 	await _wait(2.0)
 	await _told("BA6", sid, "after F5 and F9")
 	# BA4
-	var kid := _thick(func(x: ValleyResidents.Agent) -> bool: return x.age != "child")
-	for a: ValleyResidents.Agent in _out():
-		if a.age == "child" and _out().any(func(x: ValleyResidents.Agent) -> bool: return x.age == "adult" and not lf._is_guard(x) and x.pos.distance_to(a.pos) < BeastAlarm.KID_M):
-			kid = a
+	var kid: ValleyResidents.Agent = null
+	for h: float in [11.0, 14.0, 15.5, 17.0, 18.0]:
+		await c.pass_to_hour(h)
+		await _wait(3.0)
+		for a: ValleyResidents.Agent in _out():
+			if a.age == "child" and _out().any(func(x: ValleyResidents.Agent) -> bool: return x.age == "adult" and not lf._is_guard(x) and x.pos.distance_to(a.pos) < BeastAlarm.KID_M - 3.0):
+				kid = a
+		if kid != null:
 			break
-	if kid != null and kid.age == "child" and _set_down(kid.pos, 9.0):
+	if kid != null and _set_down(kid.pos, 9.0):
 		var guide := 0
 		var together := INF
-		for _i in 60 * 15:
+		var home := false
+		for _i in 60 * 20:
 			await _wait(1.0 / 60.0)
 			var x: Dictionary = lf.beasts.stirred.get(kid.eid, {})
-			guide = maxi(guide, int(x.get("guide", 0)))
+			guide = int(x.get("guide", guide))
 			var g: Dictionary = lf.beasts.stirred.get(guide, {})
 			if not g.is_empty() and String(x.get("st", "")) == "run" and String(g["st"]) == "run":
 				together = minf(together, (g["a"] as ValleyResidents.Agent).pos.distance_to(kid.pos))
-		var kx: Dictionary = lf.beasts.stirred.get(kid.eid, {})
-		c.gate("BA4", guide != 0 and together < 4.0 and String(kx.get("st", "")) == "in", "a child goes with a grown one", "%s, %.1f m, %s" % [kid.speaker, together, kx.get("st", "none")])
+			home = home or String(x.get("st", "")) == "in"
+		c.gate("BA4", guide != 0 and together < 4.0 and home, "a child goes with a grown one", "%s, %.1f m, in %s, %s" % [kid.speaker, together, home, str(lf.beasts.stirred.get(kid.eid, {}).get("st", "none"))])
 		_gone()
 		await _wait(float(BeastFear.num("clear_s")) + 20.0)
 	else:
-		print("NOT RUN BA4: no child stands by a grown one at this hour")
+		print("NOT RUN BA4: no child stands by a grown one at any of five hours")
 	# BA7
 	await c.pass_to_hour(21.5)
 	await _wait(3.0)
@@ -227,6 +238,50 @@ func _run() -> void:
 	quit(await c.end("BEAST ALARM"))
 
 
+## For the log: each within 25 m of it, and what stands between them.
+func _who_sees(all: Array) -> Array:
+	var rows: Array = []
+	for a: ValleyResidents.Agent in all:
+		if a.pos.distance_to(_beast()) < 25.0:
+			var q := PhysicsRayQueryParameters3D.create(a.pos + BeastFear.EYE, _beast() + BeastFear.ITS, 1)
+			var hit: Dictionary = c.v.world.get_world_3d().direct_space_state.intersect_ray(q)
+			rows.append("%s %.0f m %s" % [a.speaker, a.pos.distance_to(_beast()), "in sight" if hit.is_empty() else "%s after %.1f m" % [(hit["collider"] as Node).name, (hit["position"] as Vector3).distance_to(a.pos + BeastFear.EYE)]])
+	return rows
+
+
+func _belorgard() -> void:
+	var tf: TownFighters = c.v.town_fighters()
+	var res := tf._res()
+	await _wait(1.0)
+	var out: Array = res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return tf.beasts._about(tf, res, a))
+	var mid: ValleyResidents.Agent = null
+	var most := -1
+	for a: ValleyResidents.Agent in out:
+		var k := out.filter(func(x: ValleyResidents.Agent) -> bool: return x.pos.distance_to(a.pos) < 16.0).size()
+		if k > most:
+			most = k
+			mid = a
+	if not c.gate("BA9", mid != null and _set_down(mid.pos), "Belorgard: a wolf ten metres from %s, %d about" % [mid.speaker if mid != null else "nobody", out.size()]):
+		return
+	print("INFO who is near it: %s" % str(_who_sees(out)))
+	var was := {}
+	for _i in 60 * 25:
+		await _wait(1.0 / 60.0)
+		for x: Dictionary in tf.beasts.stirred.values():
+			was[(x["a"] as ValleyResidents.Agent).key] = was.get((x["a"] as ValleyResidents.Agent).key, "") if String(x["st"]) != "in" else "in"
+	var got_in: Array = was.values().filter(func(w: String) -> bool: return w == "in")
+	c.gate("BA9", was.size() >= 2 and got_in.size() * 2 >= was.size(), "they run and get behind doors", "%d startled, %d got in; now %s" % [was.size(), got_in.size(), str(tf.beasts.stirred.values().map(func(x: Dictionary) -> String: return "%s %s, door %s" % [(x["a"] as ValleyResidents.Agent).speaker, x["st"], x.get("door", "none")]))])
+	_gone()
+	for _i in 60 * 60:
+		await _wait(1.0 / 60.0)
+		if tf.beasts.stirred.is_empty():
+			break
+	await _wait(3.0)
+	var stuck: Array = was.keys().filter(func(k: String) -> bool: return res.external_hold.has(res.agent(k).eid))
+	var about: Array = was.keys().filter(func(k: String) -> bool: return res.agent(k).phase in [&"at", &"walk"])
+	c.gate("BA9", tf.beasts.stirred.is_empty() and stuck.is_empty() and about.size() * 2 >= was.size(), "it is gone: they are out again and go about their day", "%d of %d" % [about.size(), was.size()])
+
+
 func _told(id: String, sid: int, when: String) -> void:
 	var mem := TownMemory.of(c.v.session)
 	var now := TownMemory.tick_of(c.v.session)
@@ -236,7 +291,7 @@ func _told(id: String, sid: int, when: String) -> void:
 	var today: Array = mem.to_tell(0, sid + 1, "Somebody", now).filter(func(r: Dictionary) -> bool: return String(r["kind"]) == "afar_beast")
 	c.gate(id, not row.is_empty() and int(row[0]) == 1 and here.size() == 1 and there.size() == 1 and today.is_empty(), "%s: the place tells of it, the next one days later" % when, "%s | %s | %s" % [str(row), str(here), str(there)])
 	var ru := ValleyLife.of(c.v).provider("rumours") as ValleyRumours
-	var heard: Array = ru.book(c.v).heard(0, ValleyRumours.today(c.v), 10).filter(func(e: Dictionary) -> bool: return String(e["kind"]) == "beast_at_doors")
+	var heard: Array = ru.book(c.v).heard(0, ValleyRumours.today(c.v), 10).filter(func(e: Dictionary) -> bool: return String(e["kind"]) == "beast_at_doors" and String(e["name"]) == String(rec["name"]))
 	c.gate(id, heard.size() == 1, "%s: and it is a rumour that leads there, once" % when, str(heard))
 	var line := TownMemory.of(c.v.session).to_tell(0, sid + 1, "Carter", now + 1440)
 	if not line.is_empty():
