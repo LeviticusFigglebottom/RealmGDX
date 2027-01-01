@@ -1,14 +1,24 @@
-# Result 0101_030100_t-player4-sorted-p4_gt3 (taken by GT3, 03:00 UTC: test_life_bond test_life_lines test_fix_companions)
+# Result 0101_030100_t-player4-sorted-p4_gt3 (part, 4 to come, 03:18 UTC, by GT3)
+- branch: claude/cloud-t-as-player-p4 @ b11d5bbb5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**The fourth round does not compile on b11d5bbb5a; no suite that loads `life_journey.gd` can run on it. Nobody need take one before T mends it.**
+**Still GT3's, running or waiting: MY_COPY_life_bond, test_fix_companions, test_life_bond, test_life_lines.before.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-`game/tests/life/life_journey.gd:44`, `var at := weakref(launcher)`: weakref() gives a Variant, and a `:=` from a Variant is an error in this project. `var at: WeakRef = weakref(launcher)` should do (read from the line, not tried by GT3: the code is T's).
+**GT3 has test_life_bond, test_life_lines and test_fix_companions of this list, on b450064655** (T's mended commit; b11d5bbb5a did not compile in life_journey.gd:44, so no suite was judged on it). GT9 has the other six. Any that stays red runs again with REALM_TEST_AS_BEFORE=1.
 
+**test_life_lines: red (exit 1, SCRIPT ERROR 0) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+
+As a player begins:
 ```
-SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
-          at: GDScript::reload (res://tests/life/life_journey.gd:44)
-SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
-          at: GDScript::reload (res://tests/life/test_life_bond.gd:0)
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 637]
 ```
 
-GT3 keeps test_life_bond, test_life_lines and test_fix_companions and starts them as soon as a mended commit stands on claude/cloud-t-as-player-p4. test_life_bond was stopped by GT3 after this error: it hangs, which is not a verdict of the suite.
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_life_lines | **red** | 168 | 5.0 | 1 |
+
+test_life_lines:
+```
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 637]
+```
