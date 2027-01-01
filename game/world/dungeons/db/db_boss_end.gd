@@ -105,7 +105,7 @@ static func ended_in(save: SiteDungeonSave, plan: Dictionary) -> Dictionary:
 	var st := save.site_state(sid)
 	out.cleared = int(st.get("cleared", 0)) != 0
 	var sealed := false
-	var held := String((SiteAfterLive.rows(save).get(sid, {}) as Dictionary).get("state", "")) in SiteAfterLive.NEWCOMERS
+	var held := String((((save.after.get("sites", {}) as Dictionary).get(sid, {})) as Dictionary).get("state", "")) in SiteAfterLive.NEWCOMERS
 	for t: Variant in save.boss_end_tags(sid) if not held else []:      # (a save from before 1 January 2027 may still have the old lord's ending beside the newcomers)
 		if String(t).begins_with("sealed@"):
 			sealed = true
