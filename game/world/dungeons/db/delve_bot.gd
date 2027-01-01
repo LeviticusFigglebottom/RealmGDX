@@ -547,7 +547,7 @@ func _boss_moves(dt: float) -> bool:
 					return true
 		if _step_straight(here + away * 3.0, by):
 			return true
-	if bl.fight.warded and _reads("ward"):
+	if bl.fight.warded and bool(skill.get("kindles", true)) and _reads("ward"):
 		var near_id := ""
 		var nd := INF
 		var pts := bl.use_points()

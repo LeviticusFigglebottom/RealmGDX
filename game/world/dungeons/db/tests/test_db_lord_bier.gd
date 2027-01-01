@@ -200,14 +200,14 @@ func _run() -> void:
 	var far := _goes_by(bot2, 5.0, func() -> Vector3: return away)
 	_ok(away.is_finite() and far.still < 0.05 and bl2.event.guard_k() < 0.5, "LB5 he lies where it came down (%.2f m), and from afar a blow is worth %.1f" % [far.still, bl2.event.guard_k()])
 	bot2._teardown()
-	var won := {"answers": 0, "misses": 0}
+	var won := {"answers": 0, "stranger_to_light": 0}
 	for i in fights:
 		for how: String in won:
 			var r := Duels.duel(_world, _plan, how, _cfg, 7 + i * 101, [_prep])
 			won[how] += int(bool(r.won))
 			var seen: Dictionary = r.get("seen", {})
 			print("    fight %d %s: %s in %.0f s, hero %.2f, lord %.2f, taken %d, %s, parts %s" % [i, how, r.ended, r.seconds, float(r.get("hero", 0.0)), r.hp, int(r.get("taken", 0)), str(seen.get("results", {})), str(seen.get("phases", {}))])
-	_ok(int(won.answers) > int(won.misses),
-		"LB6 who stands in the light and goes behind the bowl wins %d of %d, who does not %d" % [won.answers, fights, won.misses])
+	_ok(int(won.answers) > int(won.stranger_to_light),
+		"LB6 who stands in the light and goes behind the bowl wins %d of %d, who does not %d" % [won.answers, fights, won.stranger_to_light])
 	print("SUMMARY: %d PASS, %d FAIL" % [_good, _bad])
 	quit(1 if _bad > 0 else 0)

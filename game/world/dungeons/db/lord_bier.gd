@@ -4,7 +4,8 @@ extends LordEvent
 ##   his bearers shy at its edge, and for that while he is open; then he leans out and sweeps the bowl out, low, past the bier's side: no
 ##   guard holds it, and whoever is behind the bowl or out of its reach is not touched. That bowl stays out
 ##   the blade goes out over the bowl and comes back: one roll is not enough for it, the far side of the bowl is
-##   while his bearers stand firm they take the most of every blow (carried_k); leaning out, shying or struck off his feet he is open
+##   while his bearers stand they take the most of every blow (carried_k); only when they shy, when he leans out, after his sweep or with
+##   his blade turned aside is he open: a pause between two strokes is none
 ##   when nobody draws him to a fire he goes to the nearest and sweeps it out by himself: the lights grow fewer
 ##   then he puts out the rest (LordBowls' dark), and they are kindled from the smallest to the tallest, as everywhere in that place
 ##   the last of them, or blows enough, and the bearers are bones: the bier comes down, and he fights on from where it lies, low
@@ -20,6 +21,7 @@ var _at := -1                            # the bowl he is at
 var _floor := 0.0
 var _bowls: Array[Vector3] = []
 var _next := 0.0
+var _open_until := -1.0                  # after his sweep he hangs over the side
 var _rest := Vector3.INF                 # where the bier lies
 var _far_s := 0.0                        # nobody has been within his reach for so long
 var _moved := Vector3.INF
@@ -282,6 +284,7 @@ func _does(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 			_lets_be(rec)
 			_wear(rec, "strike2", 0.55)
 			rec.reel_t = maxf(float(rec.reel_t), float(_snuff().get("open_s", 1.2)))
+			_open_until = now + float(rec.reel_t)
 			rec.reel_kind = "recover"
 
 
@@ -349,7 +352,8 @@ func guard_k() -> float:
 	if doing == "shy":                                     # (he sways and has to hold on: every blow finds him whole)
 		return float(_snuff().get("shy_k", 1.0))
 	var rec := live.boss_rec()
-	return 1.0 if arriving != "" or float(rec.reel_t) > 0.0 or float(rec.hold_t) > 0.0 else float(H.get("carried_k", 1.0))
+	var open := arriving != "" or float(rec.hold_t) > 0.0 or live.best.sim_time < _open_until or float(rec.reel_t) > 0.0 and String(rec.reel_kind) == "staggered"
+	return 1.0 if open else float(H.get("carried_k", 1.0))
 
 
 func ended(rec: Dictionary) -> void:

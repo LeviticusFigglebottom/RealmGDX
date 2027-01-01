@@ -19,8 +19,15 @@ const Sluices := preload("res://world/dungeons/db/tests/test_db_lord_sluice.gd")
 const MOMENTS := {
 	"troll": {"pillar": 0.5, "rise": 1.3, "tell_fists": 0.7, "cracked": 0.2, "scrape": 0.8, "charge": 0.3, "gives_ground": 0.5, "roof_down": 0.1, "tear": 1.0, "tell_sweep": 0.9, "to_stone": 2.0, "stone": 2.0},
 	"dragon": {"glide": 1.0, "land": 1.0, "offer": 1.5, "tell_bite": 0.6, "tell_tail": 0.7, "breath_in": 1.5, "breath_out": 1.0, "open": 0.8, "pass": 0.5, "fire_lies": 1.0, "lie_down": 5.0},
+	"bier": {"lain": 0.3, "sits_up": 1.2, "tell_heavy": 0.7, "shy": 1.0, "rear2": 0.9, "bowl_out": 0.15, "askew": 0.5, "down": 0.9, "low_rear": 0.5, "low_rear2": 0.5},
+	"pods": {"tell_heavy": 0.7, "plant": 1.4, "swell": 3.0, "ripe": 0.6, "pod_bursts": 0.12, "pod_hits_him": 0.5, "tell_sweep": 0.7, "two": 0.5},
+	"lich": {"tell_heavy": 0.7, "write": 0.8, "stands": 0.6, "line_runs": 0.3, "line_blotted": 0.4, "tell_sweep": 0.7, "page": 0.5, "page_runs": 0.7},
+	"lady": {"tell_heavy": 0.7, "sinks": 1.0, "slides": 1.2, "lies": 0.8, "rises": 0.7, "sheet_torn": 0.4, "tell_sweep": 0.5, "many": 0.6},
 	"queen": {"sits": 0.5, "gets_up": 0.9, "tell_cutlass": 0.5, "tell_chain": 0.6, "water_1": 4.0, "water_2": 9.0, "swings_over": 0.55, "hangs": 1.5, "sinks": 1.5},
 }
+
+## Lords whose play needs no hall of its own (country number 5) -> the boss of bosses.json; the carried king lies in the Last Procession.
+const PLAYS := {"bier": "last_procession", "pods": "blight_source", "lich": "bone_lich", "lady": "grey_lady"}
 
 const STROKES := {"tell_heavy": 0.35, "late_heavy": 0.9, "tell_sweep": 0.35, "late_sweep": 0.9, "tell_plain": 0.35, "turned": 0.3}
 
@@ -45,7 +52,14 @@ func _kind(kind: String) -> void:
 	var sid := _sid()
 	var tier := int(_args.get("tier", "3" if kind == "dragon" else "2"))
 	var plan: Dictionary = {}
-	if MOMENTS.has(kind):
+	if PLAYS.has(kind):
+		RegionSwitch.play(5)
+		if kind == "bier":
+			plan = Duels._alone(SitePresetProof.plan_for("last_procession"))
+		else:
+			plan = Duels.plan_for(DbBossBook.def_of(String(PLAYS[kind])), tier, DungeonRoster.resolve_knobs({}))
+		plan.site_id = sid
+	elif MOMENTS.has(kind):
 		plan = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
 	else:
 		for def: Dictionary in DbBossBook.data().get("bosses", []):
@@ -106,6 +120,14 @@ func _kind(kind: String) -> void:
 	while t < float(_args.get("secs", "150")) and not want.is_empty():
 		await process_frame
 		t += 1.0 / 30.0
+		if fmod(t, 1.0) < 1.0 / 30.0 and ValleyOrientation.is_asking(_lv):      # (the opening's own question: it would stand before the fight)
+			for down: bool in [true, false]:
+				var ev := InputEventKey.new()
+				ev.keycode = KEY_1
+				ev.physical_keycode = KEY_1
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await process_frame
 		if fmod(t, 10.0) < 1.0 / 30.0 and not rec.is_empty():
 			print("LORD FILM   %3.0f s: phase %d, %s, he at %.0f %%, hero %.1f m off, clip %s; he stands at %s, his way %s, held by %s" % [t, phase, "met" if bl.engaged else "not met", 100.0 * (rec.ai as MonsterAI).hp / (rec.ai as MonsterAI).max_hp, bl.best.cell_to_world(rec.cell).distance_to(a.global_position), LordEvent.clip_of(rec), Vector3i(bl.best.world_to_cell(a.global_position)), str(_way.slice(0, 2)), str(range(a.get_slide_collision_count()).map(func(i: int) -> String: return "%s %s" % [(a.get_slide_collision(i).get_collider() as Node).name, a.get_slide_collision(i).get_normal().snapped(Vector3.ONE * 0.1)]))])
 		a.vitals.hp = maxf(a.vitals.hp, a.vitals.max_hp * 0.6)
@@ -179,6 +201,20 @@ func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool
 	if m.begins_with("tell_") or m.begins_with("late_"):
 		return float(rec.hold_t) > 0.0 and String(rec.get("tell", "")) == ("" if m == "tell_plain" else m.get_slice("_", 1)) and (bl.event == null or bl.event.arriving == "")
 	match m:
+		"bowl_out", "pod_bursts", "pod_hits_him", "line_runs", "line_blotted", "sheet_torn":
+			return heard.has(m)
+		"swell", "ripe":                                       # (what his pods show)
+			return (bl.event.get(&"pods") as Array).any(func(p: Dictionary) -> bool: return LordEvent.clip_of(bl.best.find(String(p.id))) == m)
+		"two":
+			return int(bl.event.call(&"standing")) >= 2
+		"stands", "slides", "lies":
+			return str(bl.event.get(&"doing")) == m
+		"page":
+			return (bl.event.get(&"lines") as Array).size() == 3
+		"page_runs":
+			return bl.fight.phase == 2 and (bl.event.get(&"lines") as Array).any(func(l: Dictionary) -> bool: return l.state == "runs")
+		"many":
+			return (bl.event.get(&"sheets") as Array).size() >= 3
 		"cracked":
 			return heard.has("piece_cracked")
 		"roof_down", "gives_ground":
@@ -190,6 +226,19 @@ func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool
 		"water_1", "water_2":
 			return bl.fight.phase >= int(m.trim_prefix("water_"))
 	return LordEvent.clip_of(rec) == m
+
+
+## In the light of the nearest burning bowl, and behind it when it is swept out.
+func _by_the_bowl(bl: DbBossLive, rec: Dictionary, me: Vector3) -> Vector3:
+	var doing := str(bl.event.get(&"doing"))
+	if doing == "shy":
+		return Vector3.INF
+	var i := int(bl.event.get(&"_at")) if doing in ["snuff", "back"] else int(bl.event.call(&"light_at", me, 1.0e6))
+	if i < 0:
+		return Vector3.INF
+	var bowl: Vector3 = (bl.event.get(&"_bowls") as Array)[i]
+	var to := ((rec.cell as Vector3) - bowl) * Vector3(1, 0, 1)
+	return bowl + to.normalized() * (-28.0 if doing in ["snuff", "back"] else 18.0)
 
 
 var _way := PackedVector3Array()
@@ -213,6 +262,8 @@ func _plays(bl: DbBossLive, rec: Dictionary, a: RigActor, pc: PlayerController, 
 	if to.length() < near:
 		go = Vector3.ZERO
 	var hide := bl.event.cover(bl.best.world_to_cell(a.global_position)) if bl.event != null else Vector3.INF
+	if bl.event != null and bl.event.has_method(&"light_at") and bool(bl.fight.phase_row().get("light", false)):
+		hide = _by_the_bowl(bl, rec, bl.best.world_to_cell(a.global_position))
 	var asks := bl.event is LordRoost and (bl.event as LordRoost).mode == "offer"
 	if hide.is_finite():
 		go = (bl.best.cell_to_world(hide) - a.global_position) * Vector3(1, 0, 1)
