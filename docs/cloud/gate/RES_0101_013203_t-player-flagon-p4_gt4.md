@@ -6,6 +6,8 @@
 
 **test_flagon_door on 3260f088: 12 of 13, FD01 red.** The opening is there (hedge_witch, kin, wendel_marsh, and its hook), but the first line of Wendel, his mother's kin, is a stranger's greeting ("Who's this, then? Not from round here, by the look") of kind `greet`, where the row wants `personal_tie`. The same suite with REALM_TEST_AS_BEFORE=1 is next in line.
 
+By the code FD01 is not the hall's doing: since 6bb5f6e359 (X, 31 December, "his past has one person and one sum") `ValleyOpening` marks the tie's line as said already when the journey itself names the partner, "TownKin has their words" (valley_opening.gd:90). The row asks the dialogue service and `enrich` directly, where TownKin does not speak, so it gets the plain greeting. If the run as before is red too, that is it, and the row should open the talk as a player does (ValleyTalk) and look for TownKin's line there.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_flagon_door | - | RED (exit 1) | 212 | 5.9 | 0 | - | 3260f088 |
