@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 30 to come, 23:30 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 29 to come, 23:33 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
+| test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
 | test_w_craft_live | PASS | 0 | 232 | 0 | 1 |
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
@@ -39,6 +40,21 @@ N_LAND_E2E_SUMMARY: passed=45 failed=0
 **test_n_needs_e2e** (rc=0, 219 s)
 ```
 N_NEEDS_E2E_SUMMARY: passed=16 failed=0 total=16
+```
+
+**test_old_deeds_live** (rc=1, 177 s)
+```
+CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
+TEST old_deeds_live FAIL (17 checks, 1 failed)
+(tail)
+CHECK ok   loaded 
+CHECK ok   still the same day, so the two looks can be compared 
+  differs after the load: tales
+    ["You'll not pay for bread at my table. Not after the grain, ten years ago."]
+    []
+CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
+CHECK ok   no script errors 
+TEST old_deeds_live FAIL (17 checks, 1 failed)
 ```
 
 **test_plot_live** (rc=0, 151 s)
