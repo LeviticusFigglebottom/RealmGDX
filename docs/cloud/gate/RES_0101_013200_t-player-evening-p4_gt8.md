@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 4 to come, 01:52 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 6 to come, 01:52 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -41,4 +41,6 @@ FIRST EVENING: 0/1 passed
 ```
 
 **Taken by GT8, 01:35 UTC: test_first_evening, test_first_evening_keys, test_first_evening_hall, test_evening_by_mouse, test_to_the_crag, test_first_half, test_orientation_card_moves_on, test_first_ten_minutes.** What is not named here is free.
+
+**test_first_evening_keys: red at its first step, FE1** "from New Journey to the taproom by W and E". The keys brought him to the Flagon's door in ten of the game's minutes, and there the HUD had no prompt at all ("to the door: keys; the prompt: [empty]"); four times E did nothing, and the suite ended with 0 of 1. The same suite was green on people's 2621ee87 and c91375b2 yesterday evening, where E took him in. It runs twice more: `again`, and `as_before` (REALM_TEST_AS_BEFORE=1).
 
