@@ -1,4 +1,4 @@
-# Result 0101_093517_people-p5-c_gt5 (partial, 10:08 UTC, by GT5; 2 of 3)
+# Result 0101_093517_people-p5-c_gt5 (FINAL, 10:10 UTC, by GT5; 3 of 3)
 - taken by GT5, 2027-01-01 09:42 UTC
 - branch: claude/prod-people-p5 @ 5c9bd12e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_talk_scenes | **red** (exit 1) | 280 | 6.2 | 0 | 0 |
 | test_talk_menu | PASS | 662 | 6.2 | 0 | 1 |
+| test_talk_stakes | PASS | 173 | 4.8 | 0 | 0 |
 
-Still to come: test_talk_stakes
+
 
 ### test_talk_scenes: failing lines
 ```
