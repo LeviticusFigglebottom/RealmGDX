@@ -37,6 +37,7 @@ var _t := 0.0
 var _placed_rig: Variant = null
 var _facts: Array = []
 var _awake := 0.0
+var _ended := {}                      # {tick, how}: what became of the matter he left, as of that step
 
 
 static func doc() -> Dictionary:
@@ -121,6 +122,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 func on_loaded(lv: Node) -> void:
 	_drop(lv)
 	_awake = 0.0
+	_ended = {}
 	if _story != null:
 		_story.fresh()
 
@@ -355,7 +357,11 @@ func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
 func _came_of_it(rec: Dictionary) -> String:
 	if String(rec["state"]) != "told" or String(rec["answer"]) == "yes" or String(rec.get("after", "")) == "told" or TownLife.today(_lv) <= int(rec["day"]):
 		return ""
-	var how := Matter.without_him(_lv.get(&"session"), _slot(_lv), String(rec["matter"]))
+	var s: ValleySession = _lv.get(&"session")
+	var now := int(s.chronicle.call(&"get_tick"))
+	if int(_ended.get("tick", -1)) != now:               # asked several times a second, and the whole board is read for it: once in the Chronicle's step
+		_ended = {"tick": now, "how": Matter.without_him(s, _slot(_lv), String(rec["matter"]))}
+	var how: Dictionary = _ended["how"]
 	if how.is_empty():
 		return ""
 	return ("%s %s" % [_words(rec, "after", 1).format({"title": String(rec["title"])}), String(how["text"]) if String(how["text"]) != "" else _words(rec, "after_none", 2)]).strip_edges()
