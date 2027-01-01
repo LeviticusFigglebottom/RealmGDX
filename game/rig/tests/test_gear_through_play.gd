@@ -10,7 +10,7 @@ extends SceneTree
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
 const OFF := 0.03
-const MAN := {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = "heater_shield"}
+const MAN := {body = "masc", build = "heavy", height = "tall", skin = "umber", hair = "wild", beard = "short", dress = "man_at_arms", arch = "arming_sword", shield = "heater_shield"}
 
 var _n := 0
 var _bad := 0
