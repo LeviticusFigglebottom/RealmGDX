@@ -207,6 +207,21 @@ func _shout(text: String) -> void:
 		_toast(text)
 
 
+## What one of the town cries out stands over his own head for as long as it takes to read, never among the notices.
+var _heads := {}                             # who is about now: person -> where he stands
+static var planted_cry_in_notice := false    # tests only: as it was
+
+
+func _cry_over(speaker: int, who: String, text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	var cry := "%s: %s" % [who, text]
+	_cries.append([speaker, cry])
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"say_over") and not planted_cry_in_notice:
+		hud.call(&"say_over", func() -> Vector3: return _heads.get(speaker, Vector3.INF), who, text)
+		return
+	_shout(cry)
+
+
 ## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
 func _still_so(rec: Dictionary) -> bool:
 	var st: Object = _deeds().store
@@ -1083,9 +1098,47 @@ func _done(rec: Dictionary, quiet := false) -> void:
 ## comes for you; with none near, the witness's word reaches the watch only through the town's talk. "" for a deed
 ## that is no crime.
 var last_stand := ""
+var last_notice := ""                        # the same as the notice says it
+var _watch_told := -1                        # the hour in which a notice said that the watch is coming
 
 
+## The same for the notice: one event, one notice, so in one short sentence who saw him and what comes of it. The long words
+## (`last_stand`) name the guard and the law; the watch says both itself when it comes.
 func where_you_stand(rec: Dictionary) -> String:
+	last_notice = _in_short(rec)
+	return last_notice
+
+
+func _in_short(rec: Dictionary) -> String:
+	if stand_in_full(rec) == "" or planted_cry_in_notice:
+		return last_stand
+	var st: Object = _deeds().store
+	var w: Array = rec.get("witnesses", [])
+	var vic := int(rec.get("victim", 0))
+	var vname: String = st.first_name(vic) if vic != 0 and st.persons.has(vic) else ""
+	var ev := int(rec.get("event", 0))
+	var known := bool(rec.get("identified", true))
+	var victim_knows: bool = StringName(String(rec.get("kind", ""))) != &"Kill" and vname != "" and ev != 0 and known and not (st.info_row(vic, ev) as Dictionary).is_empty()
+	var cries := victim_knows and bool(rec.get("cries", false))
+	var guard := int(st.person_by_key(StringName(String(rec.get("hue_and_cry", ""))))) if String(rec.get("hue_and_cry", "")) != "" else 0
+	var comes := "hears"
+	if guard != 0:
+		comes = "comes"
+		_watch_told = _deeds().chronicle_tick() / 60
+	if cries:
+		return ScreenWords.w("valley.deeds_presenter.short_knows_" + comes, {"who": vname})
+	if w.is_empty():
+		var hid := last_stand.trim_prefix(ScreenWords.w("valley.deeds_presenter.nobody_saw_you_nobody_can_name")) if not victim_knows else ""
+		return ScreenWords.w("valley.deeds_presenter.short_only_he" if victim_knows else "valley.deeds_presenter.short_nobody", {"who": vname}) + (hid if hid != last_stand else "")
+	if not known:
+		return ScreenWords.w("valley.deeds_presenter.short_hood", {"who": st.first_name(int(w[0]))})
+	if guard != 0 and guard in w:
+		return ScreenWords.w("valley.deeds_presenter.short_guard", {"who": st.display_name(guard)})
+	var who: String = st.first_name(int(w[0])) + (ScreenWords.w("valley.deeds_presenter.short_and", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else "")
+	return ScreenWords.w("valley.deeds_presenter.short_saw_" + comes, {"who": who})
+
+
+func stand_in_full(rec: Dictionary) -> String:
 	if not ValleyLaw.Judge.is_crime(StringName(String(rec.get("kind", "")))):
 		return ""
 	var st: Object = _deeds().store
@@ -1308,6 +1361,8 @@ static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Arr
 			left.append(c)
 		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
 			hud.call(&"drop_toast", String(c[1]), true)
+			if hud.has_method(&"hush_over"):
+				hud.call(&"hush_over", String(c[1]))
 	return left
 
 
@@ -1345,13 +1400,12 @@ func tick(dt: float) -> void:
 		for o: Dictionary in observers():
 			if int(o.id) > 0:
 				speakers[int(o.id)] = o.pos
+		_heads = speakers
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
-				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
-				_shout(cry)
-				_cries.append([int(l.speaker), cry])
+				_cry_over(int(l.speaker), dl.store.first_name(int(l.speaker)), String(l.text))
 		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos, dt)
@@ -1401,6 +1455,8 @@ func tick(dt: float) -> void:
 	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
+	if _announced_arrest != int(g.cause) and bool(g.get("here", true)) and _watch_told == dl.chronicle_tick() / 60 and not planted_cry_in_notice:
+		_announced_arrest = int(g.cause)         # the deed's own notice has just said that the watch comes
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
 		_toast_while(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}),

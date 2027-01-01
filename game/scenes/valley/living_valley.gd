@@ -1533,6 +1533,7 @@ func _bind_hud_orchestrator() -> void:
 	_register_hero_name()
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
+	_bind_task_card()
 	_fill_map_page()
 	_bind_pad_pages()
 	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
@@ -1661,6 +1662,28 @@ func _fill_orchestrator_pages() -> void:
 		var dk := _in_dungeon
 		host.fill_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
+
+
+## What is written into this journey's journal comes up as a card, once he is free to read it.
+func _bind_task_card() -> void:
+	var tc := hud_orchestrator.task_card
+	tc.forget()
+	tc.held = _task_card_waits
+	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
+		tc.spent.connect(player_ctrl.spend_press)
+	if session.quest_log != null and not session.quest_log.told.is_connected(_on_task_told):
+		session.quest_log.told.connect(_on_task_told)
+
+
+func _task_card_waits() -> bool:
+	return is_in_fight() or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
+		or ValleyArrival.is_arriving(self) or (player_ctrl != null and not player_ctrl.input_enabled)
+
+
+func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
+	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
+		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
+	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, String(entry.get("objective", "")) if kind in [&"begun", &"moved"] else "", kind)
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
@@ -3994,16 +4017,26 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
-	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
-		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
-	return out
+	return out if planted_bout_first else _aldric_is_spoken_to(out)
+
+
+## Ser Aldric in his yard: the key beside him is for his talk, whoever else stands near, and a bout is a row in it. Where the town's
+## people are not about (a theme's yard), the bout stays what the key does.
+func _aldric_is_spoken_to(out: Array) -> Array:
+	var ald: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) == "combat:duelist_ser_aldric")
+	if ald.is_empty():
+		return out
+	var him := ValleyTalk.of(self).candidate(OrientationLine.ALDRIC)
+	if him.is_empty():
+		return out
+	var left: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
+	if not left.any(func(c: Dictionary) -> bool: return String(c["id"]) == "talk:" + OrientationLine.ALDRIC):
+		left.append({"id": "talk:" + OrientationLine.ALDRIC, "kind": "talk", "key": OrientationLine.ALDRIC, "name": String(him.get("name", "")),
+			"pos": him.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	return left
 
 
 static var planted_bout_first := false     # tests: the bout goes before his words
-
-
-func _has_to_say(c: Dictionary) -> bool:
-	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):

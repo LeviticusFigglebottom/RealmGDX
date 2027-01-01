@@ -21,9 +21,10 @@ extends SceneTree
 ##   MU18 one who took over a person of the town: nobody speaks to him as to a stranger, and he can ask by name about his own at once
 ##   MU19 whoever speaks of another's trouble says first what is wrong, then where to go; planted: only the place
 ##   MU20 one past, one teacher: the resident of the tie names the one the first card names
+##   MU22 a word of their own names what it is about (the fire, the town's cheese); five rows with long words stand whole on the page
 ##   MU17 work is asked for as people ask: what it is about, one row that asks, then the work itself with its days in plain words, taken
 ##        or not; no title read aloud, no brackets, never two rows for one errand
-##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
+##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=words|inn|town|country]
 
 const LC := preload("res://tests/life/life_country.gd")
 const KEYS := ["marta_quillfeather", "orin_forge", "maelis_coin", "vela_loom", "tessa_road", "wendel_marsh", "harl_tenpenny", "odile_vane", "ser_aldric", "torwald_reed", "rowan_ash", "edyth_barrow"]
@@ -234,9 +235,11 @@ func _run() -> void:
 	if _arg("out") != "":
 		out = FileAccess.open(_arg("out"), FileAccess.WRITE)
 	var part := _arg("part")
+	if part == "" or part == "words":
+		await _subjects()
 	if part == "" or part == "inn":
 		await _inn()
-	if part == "inn":
+	if part == "inn" or part == "words":
 		print("TALK MENU: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 		quit(1 if _failed > 0 else 0)
 		return
@@ -506,6 +509,46 @@ func _what_is_wrong(talk: ValleyTalk) -> void:
 	for t: String in told:
 		print("    ", t)
 	_ok("MU19", bare.is_empty() and not told.is_empty() and planted == told.size(), "what is wrong comes first, for every kind of trouble; planted: without it only the way there is left", [told.size(), planted, bare.slice(0, 6)])
+
+
+## MU22. A word of their own names what it is about, and a page with long rows uses the height it has.
+func _subjects() -> void:
+	var mute: Array = []
+	var pr: Array = (DataRoot.load_json("themes/fantasy/towns/prides.json") as Dictionary)["prides"]
+	var d: Dictionary = TalkMenu.doc()["subject"]
+	var n := 0
+	for glue: bool in [false, true]:
+		TalkWords.planted_glue = glue
+		var left := 0
+		for row: Dictionary in SettlementVoice.doc()["rows"]:
+			if not row.has("matter") or not d.has(String(row["matter"])):
+				continue
+			for kid: bool in [false, true]:
+				var got := TalkWords.with_subject({"text": row["t"], "matter": row["matter"]}, kid, n)
+				n += 1
+				var names := RegEx.create_from_string("(?i)" + String(d[row["matter"]]["names"]))
+				left += int(names.search(got) == null and not (d[row["matter"]]["say"] as Array).any(func(s: String) -> bool: return got.begins_with(s)) and not (d[row["matter"]]["kid"] as Array).any(func(s: String) -> bool: return got.begins_with(s)))
+		for p: Dictionary in pr:
+			for row: Dictionary in p["say"]:
+				var got := TalkWords.with_subject({"text": String(row["t"]).replace("{town}", "Ham"), "known": p["known"]}, (row["who"] as Array).has("child"), n)
+				n += 1
+				left += int(not got.contains(String(p["known"]).trim_prefix("its ")) or got.contains("{"))
+		mute.append(left)
+	TalkWords.planted_glue = false
+	_ok("MU22", n > 200 and mute[0] == 0 and mute[1] > 80, "a stranger is told what a word of their own is about; planted: without the rule he is not", [n, mute])
+	var p2 := DialoguePanel.new()
+	root.add_child(p2)
+	p2.sits_low = true
+	p2.show_response({"npc": 5, "player": p2.player_id, "speaker": "Orin", "lines": [{"who": 5, "text": "Not a day ago you walked off with my purse.", "kind": "deed"}], "menu": [
+		{"id": "a", "label": "You wanted something of me."}, {"id": "b", "label": "Pay him to forget what you took from him (59 coppers) [even: it's a good deal of money]"},
+		{"id": "c", "label": "Make him afraid to speak of what you took from him [even: he isn't easily frightened]"}, {"id": "d", "label": "I have some questions."}, {"id": "farewell", "label": "Goodbye."}]})
+	for _i in 4:
+		await process_frame
+	var more: Label = p2.get(&"_more")
+	var btns := p2.choice_buttons()
+	var list: Control = p2.get(&"_choices")
+	_ok("MU22", btns.size() == 5 and not more.visible, "five rows, two of them long, stand whole on the first page that is shown", [btns.size(), more.visible, list.size, (p2.get(&"_choice_scroll") as Control).size])
+	p2.queue_free()
 
 
 ## MU20.

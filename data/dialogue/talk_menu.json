@@ -131,6 +131,17 @@
   "fight": ["Not now. Look out!", "Get back! They mean it."],
   "other": ["I have to go. Walk with me, if you like.", "I'm wanted over there. Another time."]
  },
+ "subject": {
+  "doc": "What a word of their own is about, said before it when it does not name the thing itself (`names`, a pattern): the hero is a stranger and has not seen it. `known`: what the town is proud of, {known} from prides.json with its \"its\" as \"our\".",
+  "known": ["We're known for {known}.", "People come here for {known}.", "If you've heard of us at all, it's for {known}.", "We have {known} here."],
+  "known_kid": ["We've got {known}."],
+  "fire": {"names": "fire|smok|burn", "say": ["There's been a fire.", "We've had a fire here."], "kid": ["There was a fire!"]},
+  "famine": {"names": "bread|eaten|hung", "say": ["There isn't enough to eat here.", "We're going hungry."], "kid": ["We're all hungry."]},
+  "plague": {"names": "sick|plague", "say": ["There's sickness here.", "People are falling ill."], "kid": ["Everybody's ill."]},
+  "war": {"names": "\\bwar\\b", "say": ["It's the war.", "There's a war on."], "kid": ["There's a war."]},
+  "siege": {"names": "siege|besieg", "say": ["They've got us shut in.", "We're under siege."], "kid": ["There are soldiers all round us."]},
+  "unrest": {"names": "shouting|quarrel", "say": ["Tempers are short here.", "People are angry here."], "kid": ["Everybody's cross."]}
+ },
  "go_on_kid": ["Ask me something hard.", "I know lots of things. Ask.", "Is it a secret?", "You can ask. I might not tell."],
  "never_mind": ["Then I'll get on.", "As you like.", "Suit yourself.", "Well, you know where I am.", "That was easy.", "Another time, then."],
  "where_to": ["Where do you want to go?", "Lost? It happens. Where to?", "Tell me what you're after.", "What are you looking for?"],

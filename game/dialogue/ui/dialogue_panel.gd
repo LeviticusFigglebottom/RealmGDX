@@ -90,6 +90,7 @@ var selected := -1
 
 var _root: PanelContainer
 var _row: HBoxContainer
+static var planted_old_head := false   # tests only: the head is measured as it stood before
 var _column: VBoxContainer
 var _head: Container
 var _body: HBoxContainer
@@ -471,6 +472,10 @@ func _fit() -> void:
 	_choice_scroll.custom_minimum_size = Vector2(choice_w, one_line)
 	_more.visible = false
 	_root.custom_minimum_size = Vector2(w, 0.0)
+	# The head is as high as its last layout; laid out at this width first, or the list pays for lines the head no longer has.
+	if not planted_old_head:
+		_head.size.x = inner_w - side
+		_head.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	var head_h: float = _column.get_combined_minimum_size().y - one_line
 	var words_h: float = float(_text.get_content_height())
 	if words_h <= 1.0:
@@ -518,7 +523,8 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 	for b4: Button in btns:             # never narrower than a choice's longest word
 		for word: String in b4.text.split(" ", false):
 			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
-	for b3: Button in btns:
+	for b3: Button in btns:             # (at its width first: a wrapped label on a button that has none yet says it is a word wide and very tall)
+		b3.size.x = w
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
 
@@ -636,6 +642,7 @@ func show_response(resp: Dictionary) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"
+		b.add_theme_font_override("font", SkinLib.load_font("res://fonts/EBGaramond-Regular.ttf"))      # whole sentences: ordinary letters, not the title's small capitals
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_meta(&"choice_id", String(m.id))

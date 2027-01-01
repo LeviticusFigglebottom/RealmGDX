@@ -94,7 +94,7 @@ func _true_places(sid: String) -> Array:
 		"aldric":                                                # by night he is told to sleep first
 			out = [d["door"] if WilkinLine.is_late(ValleyOrientation.visible_minute(v)) else v.combat_encounters.get_target_status("duelist_ser_aldric")["pos"]]
 		"crag", "wagon":
-			out = [v.world.watchtower_pos]
+			out = [(v.world.get_node("WilkinsWagon") as Node3D).global_position]      # at the wagon itself, some metres from the middle of the camp
 		"barrow", "clear":
 			out = [v.world.barrow_pos]
 	return out

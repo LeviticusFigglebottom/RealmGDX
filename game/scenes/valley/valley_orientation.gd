@@ -968,6 +968,7 @@ static func in_the_flagon(valley: Node) -> bool:
 # his hand ("quest.wilkin.lesson.do_<n>"), Ser Aldric says the rest.
 var _teach := 0                         # 0 none, 1 block, 2 out from under, 3 strike back
 var _card_due := false
+var _bout_due := false                  # asked for: it begins when the talk is shut
 var _teach_due := false                 # asked for: it begins when the talk is shut
 var _rolled := false
 var _swung := false
@@ -1006,6 +1007,9 @@ func _tick_teach() -> void:
 			_teach_stage(1)
 		else:
 			_yard_arms(false)
+	if _bout_due and not bool(host.call(&"_is_any_modal_open")):
+		_bout_due = false
+		_toast(String(ce.start_sparring_duel().get("notice", "")))
 	if _teach <= 0:
 		return
 	var at := ce.duelist_at()
@@ -1061,7 +1065,8 @@ func _tick_talks(l: OrientationLine) -> void:
 	var ts := scenes()
 	if ts == null or _poll_n % POLL_FRAMES != 0:
 		return
-	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
 	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
@@ -1095,6 +1100,12 @@ func guided(l: OrientationLine) -> bool:
 func _axe_row(l: OrientationLine) -> bool:
 	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC) \
 		and not aldric_in()
+
+
+## He stands in his yard and may be asked for a bout: a row of his talk, and not what the key does beside him.
+func _bout_row() -> bool:
+	var ce := _encounters() as ValleyCombatEncounters
+	return ce != null and bool(ce.duelist_at().get("here", false)) and _teach <= 0
 
 
 ## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.
@@ -1200,6 +1211,8 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_fact("no")
 		"lesson":
 			_teach_due = true
+		"bout":
+			_bout_due = true
 		"course":
 			take_course(true)
 		"lend":
@@ -1291,8 +1304,20 @@ func goal_line() -> String:
 	if _hurt:
 		var h := healer()
 		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
+	if l.current_step_id(slot) in WilkinLine.EVENING and _before_the_door():
+		return WilkinLine.words("aim.flagon_door")
 	var aim := _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
 	return WilkinLine.words("aim.well", {"aim": aim}) if _well_s > 0.0 and aim != "" else aim
+
+
+const DOOR_M := 7.0
+
+## He stands before the Flagon's open door: the mark is at it, and nothing else would tell him to walk in.
+func _before_the_door() -> bool:
+	var fd := FlagonDoor.of(host)
+	var pa := host.get(&"player_actor") as Node3D
+	var d: Variant = fd.entry().get("door")
+	return pa != null and d is Vector3 and fd.own_hall() and not _in_the_hall() and pa.global_position.distance_to(d) <= DOOR_M
 
 
 func _in_the_hall() -> bool:

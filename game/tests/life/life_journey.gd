@@ -183,11 +183,50 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 	return false
 
 
+## His first visit, by day: Marta has the first word in her hall, and the bed at the bar is there for him after it. He goes in, hears
+## her greeting and says goodbye; what she has to tell him of Wilkin he leaves for later. True when she knows him then.
+static func meet_marta(tree: SceneTree, v: LivingValley) -> bool:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var talk := ValleyTalk.of(v)
+	for _t in 4:
+		if (v.player_actor.global_position - door).dot(od) > -0.5:
+			await walk_to(tree, v, door + od * 2.0, 0.0)
+			await walk_to(tree, v, door - od * 1.4, 0.0)
+		var she := v.ai_director.residents.agent("marta_quillfeather")
+		if she != null and not talk.is_open():                      # (she may have called him over by herself)
+			await walk_to(tree, v, she.pos, 1.6)
+			face(v, she.pos)
+			for _f in 20:
+				await tree.process_frame
+			if not talk.is_open():
+				await press(tree, v, &"interact")
+		for _f in 20:
+			await tree.process_frame
+		if talk.is_open() and talk.talking_key == "marta_quillfeather":
+			talk.choose("farewell")
+		for _f in 240:
+			if not talk.is_open():
+				break
+			await tree.process_frame
+		if talk.is_open():
+			talk.close()
+		if not FlagonDoor.of(v).first_visit():
+			return true
+	print("  Marta has not welcomed him: %s" % str(talk.last_response).left(300))
+	return false
+
+
 static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> bool:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var words := ScreenWordsT.w("valley.hall.prompt_bed").to_lower()
+	if FlagonDoor.of(v).first_visit():
+		await meet_marta(tree, v)
+	if absf(v.player_actor.global_position.y - float(e["floor_y"])) > 1.5 and (v.player_actor.global_position - door).dot(od) < 0.0:
+		stand(v, door - od * 1.4)          # he woke in his room upstairs: set down in the taproom (test_night_in_the_hall walks the stair by W)
 	for _t in tries:
 		if (v.player_actor.global_position - door).dot(od) > -0.5:         # from the street: in by the door
 			await walk_to(tree, v, door + od * 2.0, 0.0)
@@ -200,6 +239,8 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 			return true
 		var who := v.interact_target()
 		print("  no word of the bed at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
+		if _t == 0:
+			print("    what there is to have: %s" % str(v.interact_candidates().map(func(c: Dictionary) -> Array: return [c.get("id", ""), snappedf(Vector2((c["pos"] as Vector3).x - v.player_actor.global_position.x, (c["pos"] as Vector3).z - v.player_actor.global_position.z).length(), 0.1), c.get("bias_deg", 0.0), c.get("waits", false)])))
 		for _f in 60:
 			await tree.process_frame
 	return false

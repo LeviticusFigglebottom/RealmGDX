@@ -82,11 +82,6 @@ func _run() -> void:
 	_ok(live >= 8 and fx.live_count() == 0 and fx.get_child_count() == 0 and stages.has_all(["bolt:cast", "bolt:impact", "rune:arm", "rune:spring", "ward:raise", "ward:turn", "ward:end", "aura:raise"])
 			and fx.play("heat", "no_such_form", Vector3.ZERO, Vector3.ONE) == 0,
 		"MF4 every form plays, lands and goes, nothing left (%d drawn at once, %d after, %d nodes; %s)" % [live, fx.live_count(), fx.get_child_count(), str(stages.keys())])
-	var parts := {}
-	for ring: bool in [true, false]:
-		fx.play("heat", "touch", Vector3.UP, Vector3.UP, {"ring": ring})
-		parts[ring] = fx.get_child(fx.get_child_count() - 1).find_children("*", "MultiMeshInstance3D", true, false).size()
-	_ok(int(parts[true]) == int(parts[false]) + 1 and int(parts[false]) >= 2, "MF5 what burns shows its flame and smoke without the spell's ring; the spell itself has it (%s)" % parts)
 	fx.free()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)

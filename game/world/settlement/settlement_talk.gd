@@ -373,7 +373,8 @@ func _note_met() -> void:
 ## What was said is kept for the day, in the town's book. "" where the theme has no voices.
 func _voice(a: SettlementCrowd.Agent, b: Dictionary) -> String:
 	var v := _today(a, b)
-	return String(SettlementVoice.pick(v["facts"], a.r, _now(), int(v["day"]), v["said"], crowd().seed_val, heard).get("text", ""))
+	var p := SettlementVoice.pick(v["facts"], a.r, _now(), int(v["day"]), v["said"], crowd().seed_val, heard)
+	return TalkWords.with_subject(p, a.age == "child", int(v["day"]) + AiData.key_id(a.name)) if not p.is_empty() else ""
 
 
 func _now() -> Dictionary:

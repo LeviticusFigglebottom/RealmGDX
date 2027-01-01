@@ -45,6 +45,22 @@ static func greeting(ctx: Dictionary, first: bool, again: bool) -> Array:
 	return ["%s|%s" % [k, t], out]
 
 
+## A word of their own (`p`: SettlementVoice.pick) with what it is about said first, where its sentence does not name it.
+static func with_subject(p: Dictionary, kid: bool, turn: int) -> String:
+	var text := String(p["text"])
+	var d: Dictionary = TalkMenu.doc()["subject"]
+	var all: Array = []
+	var known := String(p.get("known", ""))
+	if known != "":
+		known = "our " + known.trim_prefix("its ") if known.begins_with("its ") else known
+		all = d["known_kid" if kid else "known"]
+	elif d.has(String(p.get("matter", ""))):
+		var m: Dictionary = d[String(p["matter"])]
+		if RegEx.create_from_string("(?i)" + String(m["names"])).search(text) == null:
+			all = m["kid" if kid else "say"]
+	return text if all.is_empty() or planted_glue else String(all[posmod(turn, all.size())]).format({"known": known}) + " " + text
+
+
 ## {dead: Person, his: the hero did it and they know} of one who has lost husband, wife, kin or lover in the last GRIEF_DAYS; {} for all others.
 static func grief(ctx: Dictionary) -> Dictionary:
 	var st: Object = ctx["store"]

@@ -376,7 +376,9 @@ func _wares() -> void:
 	for it: ItemModel in w.their_things():
 		var nm := it.display_name.to_lower()
 		if nm.contains("bread") or nm.contains("loaf"):
-			w._choose(it, false)
+			for k: Variant in (w._socks as Dictionary).values():      # he presses the ware, then the button
+				if is_instance_valid(k) and (k as ItemSocket).item == it:
+					(k as ItemSocket).pressed.emit()
 			await p.frames(2)
 			var b := w.find_child("ActButton", true, false) as Button
 			if b != null:

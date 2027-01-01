@@ -159,7 +159,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 		said["asked"] = int(asked) + 1
 		said["see"] = int(said.get("see", 0)) + int(_sees(row2))
 		said["matter"] = int(said.get("matter", 0)) + int(row2.has("matter"))
-		return {"text": text, "see": _sees(row2), "id": int(q[1])}
+		return {"text": text, "see": _sees(row2), "id": int(q[1]), "matter": String(row2.get("matter", "")), "known": String(row2.get("known", ""))}
 	return {}
 
 
