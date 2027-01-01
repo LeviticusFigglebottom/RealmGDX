@@ -1,10 +1,10 @@
-# Result 0101_010500_t-chance-a-p4_gt9 (part, 8 to come, by GT9)
+# Result 0101_010500_t-chance-a-p4_gt9 (part, 7 to come, by GT9)
 - branch: claude/cloud-t-chance-p4 @ 1da52b0d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 05:26 UTC: test_every_script_loads, test_hamlet_play, test_key_as_told, test_key_as_told_country, test_key_by_the_look, test_rig, test_sit_by_key, test_z_e_rule.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_rig [--fixed-fps 60] | 1da52b0d | pass | 54 | 3.6 | 0 |
 
