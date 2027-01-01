@@ -77,6 +77,9 @@ func _run() -> void:
 			e_pick = e
 	print("dungeon_frames: region slots ", (vw.region.design.entrances as Array).map(func(e: Dictionary) -> String: return "%d:%s" % [int(e.slot), String(e.get("poi", ""))]))
 	SettlementEntrances.of(_lv).enter(e_pick)
+	var t1 := Time.get_ticks_msec()
+	while not bool(_lv.get(&"_in_dungeon")) and Time.get_ticks_msec() - t1 < 120000:      # (the way down is behind a card: whoever goes on before it is through is set at the mouth afterwards)
+		await process_frame
 	await _frames(10)
 	var kinds: Array = Array(String(_args.kinds).split(",")) if _args.has("kinds") else KINDS
 	for k: String in kinds:
