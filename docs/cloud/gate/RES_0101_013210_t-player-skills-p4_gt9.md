@@ -16,6 +16,8 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
 
 **test_sk_acts on 3260f088: the same bed.** ACT2 says "rested false": without the night at the Flagon he may choose none of the ten acts, and ACT3 to ACT8 ask for acts he does not have. So it, and what was left of this list, runs on eb1142ca, where the bed is cured (column "commit").
 
+**test_sk_acts with the old beginning: ACT2 to ACT6 and ACT8 are green, so they were the bed.** ACT1 and ACT7 stay red and are old: the same two on e7710a3f (GT12) and 86ae5988 (GT7). They are not T's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_permadeath | 3260f088 | pass | 801 | 6.7 | 0 |
