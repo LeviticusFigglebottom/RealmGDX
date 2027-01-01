@@ -40,21 +40,22 @@ static func choose(rows: Array, region_plan: Dictionary, country: int) -> void:
 		else:
 			free.append([float(at.get(String(rec.site_id), INF)), String(rec.site_id), rec, kind])
 	free.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or float(a[0]) == float(b[0]) and String(a[1]) < String(b[1]))
-	# whoever is at home somewhere in this world is not sent to another place: first all who keep their own
-	var again: Array = []
-	for f: Array in free:
-		var own := own_of(String(f[3]))
-		if own == "" or used.has(own):
-			again.append(f)
-		else:
-			used[own] = true
-	for f: Array in again:
-		var may := others(String(f[3])).filter(func(id: String) -> bool: return not used.has(id))
+	var firsts: Array = free.map(func(f: Array) -> Array: return at_home(String(f[3]), SiteDungeonPlanner.holder_of(f[2])))
+	for i in free.size():
+		var rec2: Dictionary = free[i][2]
+		var may: Array = (firsts[i] as Array).filter(func(id: String) -> bool: return not used.has(id)).slice(0, 1)
 		if may.is_empty():
-			continue
-		var id := String(may[SiteRng.new(int((f[2] as Dictionary).seed), KEY).i(0, may.size() - 1)])
-		(f[2] as Dictionary)["other_lord"] = id
-		used[id] = true
+			# nobody who belongs there is left: another who may live there, and who is not at home in a place farther on
+			var later := {}
+			for k in range(i + 1, free.size()):
+				if not (firsts[k] as Array).is_empty():
+					later[String(firsts[k][0])] = true
+			may = others(String(free[i][3])).filter(func(id: String) -> bool: return not used.has(id) and not later.has(id))
+		var own := own_of(String(free[i][3]))
+		var id2 := String(may[SiteRng.new(int(rec2.seed), KEY).i(0, may.size() - 1)]) if not may.is_empty() else (String(firsts[i][0]) if not (firsts[i] as Array).is_empty() else own)
+		if id2 != own:
+			rec2["other_lord"] = id2
+		used[id2] = true
 
 
 ## The lord a kind of place has of its own.
@@ -62,11 +63,37 @@ static func own_of(kind: String) -> String:
 	return String(SiteJudge.row(kind).get("boss", ""))
 
 
+## Lords whose blows cannot be told apart yet (CREATURES, 31 December: no body of their own, PARRY and NO PARRY look alike) are at home
+## where they always were and are sent nowhere else. Take one out when his body is there.
+const NOT_YET := ["blight_source", "day_keeper", "singing_drake", "vault_warden", "gaoler", "sapper_captain", "smuggler_queen"]      # theme-lint: ok (ids of rows in bosses.json)
+
+## Whose place it is, the likeliest first: the lord of the people who hold it (a mine held by robbers ends at their captain, not at a troll)
+## where the kind's own is none of theirs; who belongs to the place itself (no people named in his row) is its lord whoever moved in.
+static func at_home(kind: String, people: String) -> Array:
+	var own := own_of(kind)
+	var theirs: Array = DbBossBook.def_of(own).get("factions", [])
+	var out: Array = others(kind).filter(func(id: String) -> bool: return (DbBossBook.def_of(id).get("factions", []) as Array).has(people))
+	if own != "" and (theirs.is_empty() or theirs.has(people) or out.is_empty()):
+		out.push_front(own)
+	return out
+
+
+## Nobody can ever be met who is no kind's own lord and whom no row lets live in one: their ids (test_db_lord_deal names them, so that it is
+## never silent again: the Warden of the vault stood finished and uncalled for weeks).
+static func never_met() -> Array:
+	var met := {}
+	for kind: String in SiteDungeonPlanner.theme_kinds().kinds:
+		met[own_of(kind)] = true
+		for id: String in others(kind):
+			met[id] = true
+	return (DbBossBook.data().get("bosses", []) as Array).map(func(b: Dictionary) -> String: return String(b.id)).filter(func(id: String) -> bool: return not met.has(id) and id != LordHalls.LORD)
+
+
 ## Who else may live in a place of this kind: named in his row, and with a way to end it but the sword.
 static func others(kind: String) -> Array:
 	var out: Array = []
 	for b: Dictionary in DbBossBook.data().get("bosses", []):
-		if (b.get("kinds", []) as Array).has(kind) and String(b.id) != own_of(kind) and not (b.get("endings", []) as Array).is_empty() and String(b.id) != LordHalls.LORD:
+		if (b.get("kinds", []) as Array).has(kind) and String(b.id) != own_of(kind) and not (b.get("endings", []) as Array).is_empty() and String(b.id) != LordHalls.LORD and not NOT_YET.has(String(b.id)):
 			out.append(String(b.id))
 	out.sort()
 	return out
