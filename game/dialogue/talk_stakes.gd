@@ -30,7 +30,7 @@ static func doc() -> Dictionary:
 static func open(tm: TalkMenu, ctx: Dictionary, offers: Array) -> Array:
 	var ids := offers.map(func(r: Dictionary) -> String: return String(r["id"]))
 	var out: Array = []
-	if ids.has(FlagonRoom.TAKE) and ctx.get("session") != null:
+	if ids.has(FlagonRoom.TAKE) and ctx.get("session") != null and _bed_costs(ctx):
 		out.append("bed")
 	if ids.has("arrest:pay") and ctx.get("session") != null and ctx.get("world") != null and not bool((_talk(ctx).get("arrest", {}) as Dictionary).get("life", false)):
 		out.append("fine")
@@ -39,6 +39,12 @@ static func open(tm: TalkMenu, ctx: Dictionary, offers: Array) -> Array:
 	if planted == "always":
 		return ["hear"]
 	return out.filter(func(k: String) -> bool: return tried(tm, ctx, k).is_empty())
+
+
+## A bed he has for nothing is not haggled over.
+static func _bed_costs(ctx: Dictionary) -> bool:
+	var sf: Object = (ctx["session"] as Object).get(&"surfaces")
+	return sf == null or int(sf.call(&"room_rate", FlagonRoom.INN_ID, int(ctx["slot"]))) > 0
 
 
 ## The service's record of the talk going on.
