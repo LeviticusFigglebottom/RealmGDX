@@ -6,11 +6,11 @@ taken by GT6: suites probe_board_air, table_gear_on_back, test_arms_worn, test_b
 
 **test_gear_on_back.gd does not compile since aebac25601, so nothing that stands on it can run (probe_board_air, table_gear_on_back, test_gear_on_back):** line 299 asks `FigureOps.BONES`; the list is in `RigParts` (rig/rig_parts.gd:23). Still so on the tip 65d6c248e0. **The rows "one_word_mended" are run with that one word changed in GT6's own tree, nothing else.**
 
-**05:30 to 06:25 UTC, the air under the shield, old (e6c5e914) against new (b610d2a2), both measured here (way 0, cm):**
+**06:24 UTC, the air under the shield, old (e6c5e914) against new (b610d2a2), both measured here (way 0, cm):**
 
 - **With a bow under it the shield comes nearer in all 16 rows, in none it goes farther:** standing, its middle from his back 17.4 to 14.0 (kite), 18.9 to 14.0 (heater); the air at its foot 48.6 to 31.4 and 44.1 to 31.7; with a cloak 35.7 to 11.6.
 - **Without a bow nothing has changed, not one number: a plain shield on a man who stands still has 25.1 cm (kite) and 28.1 cm (heater) of air at its foot**, 6 to 8 cm at its middle. If the owner's picture is of a man without a bow, this commit does not touch it.
-- The price: in those 16 rows the shield is deeper in what is beneath it (the bow), by 3 cm in the middle of them all.
+- The price: in all 16 the shield is deeper in what is beneath it, 2 to 4 cm standing or riding, 3 to 11 walking, and 15 to 24 cm more at a gallop under a cloak.
 
 | stand | middle from his back, old | new | air at the foot, old | new | top, old | new |
 |---|---|---|---|---|---|---|
@@ -52,6 +52,8 @@ taken by GT6: suites probe_board_air, table_gear_on_back, test_arms_worn, test_b
 | heater_shield +cloak | 5.6 | 5.6 | 20.9 | 21.0 | -1.2 | -1.2 |
 | heater_shield +bow | 18.5 | 13.1 | 39.9 | 28.0 | 5.2 | 1.0 |
 | heater_shield +bow +cloak | 18.7 | 11.7 | 32.6 | 18.2 | 4.6 | 0.7 |
+
+test_arms_worn: green. **test_bow_on_his_back: 2 red, BB1 (the shortbow up to 4.7 degrees off the shot with a crossbow hung on him) and BB2 (6.2 degrees elsewhere, upper_arm_r, with the crossbow).** Both speak of a crossbow on his back, not of the bow this commit lays flat; not compared with the commit before.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
