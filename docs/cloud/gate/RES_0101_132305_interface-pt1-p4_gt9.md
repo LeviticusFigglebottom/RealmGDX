@@ -6,6 +6,10 @@
 
 **test_map_country does not load: `var named` stands twice in one function** (lines 359 and 477, Parse Error), so this red says nothing about the map. With that one renamed in a copy the next comes up: `bare` is declared twice too (test_map_country_gt9). No verdict on the map from this commit; the suite runs on a232f8c0 (0101_133315_interface-pv1-p4).
 
+**test_player_words, two rows, both found before and not from the map or the Character page:**
+- **PW1 is the game's:** 24 pages of the codex, all of them lords of dungeons (`bestiary:boss_*`), say "Carries" and then nothing. It is one line in `codex_words.gd`; MQ has the cure on cloud-mq-reds 5ed72f7a01, which is not in 857cab10.
+- **PW11 is the test's:** it asks the yard's card of the first line as it was; the hint is empty now. MQ has that too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | 857cab10 | **FAIL** rc=1 | 2 | 0.0 | 1 |
