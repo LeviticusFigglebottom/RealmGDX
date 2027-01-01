@@ -1,6 +1,6 @@
-# Result 0101_104502_quests-after6_gt9 (part, 2 to come, by GT9)
+# Result 0101_104502_quests-after6_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-quests-after @ 133e5794; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 10:46 UTC: test_every_script_loads, test_kin_greets_2, test_kin_greets_refused, test_kin_greets_ruler, test_kin_greets_servant, test_orientation_live, test_z_one_on_the_way.** What is not named here is free.
 
@@ -13,6 +13,7 @@
 | test_kin_greets_refused | 133e5794 | pass | 528 | 5.7 | 0 |
 | test_kin_greets_ruler | 133e5794 | **FAIL** rc=1 | 841 | 5.9 | 0 |
 | test_kin_greets_servant | 133e5794 | pass | 584 | 5.7 | 0 |
+| test_z_one_on_the_way | 133e5794 | pass | 243 | 5.6 | 0 |
 | test_kin_greets_gt9 (probe_seed_23) | 133e5794 | **FAIL** rc=1 | 397 | 5.8 | 0 |
 
 **test_kin_greets_ruler** @ 133e5794 (rc=1, 841 s)
