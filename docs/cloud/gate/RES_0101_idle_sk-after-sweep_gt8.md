@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (FINAL, 23:30 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (FINAL, 23:34 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -631,5 +631,5 @@ One of seven. The reason is two rules that do not know of each other: the engine
 
 **test_n_wading_e2e RED in one planted row (WD04, the boat), the same on the named head: the counter-test has lost its tooth, the game is right.** WD03 is green (in the water by his skiff the words are hers, and E boards her). With the old rule planted (`ValleyNeeds.planted_wading_wins`) the boat should have no words, and has them all the same: something else than that rule gives them now. Cure: plant what decides it today, or ask the HUD and not `prompt_for`.
 
-**test_n_mixed_week_e2e: no verdict, stopped by the clock at 2700 s** (1815 s on 29 December). It runs once more alone with 5400 s.
+**test_n_mixed_week_e2e: no verdict, stopped by the clock at 2700 s** (1815 s on 29 December). With a clock of 5400 s it is **green, in 2744 s**; the runners' 2700 are too short for it now.
 
