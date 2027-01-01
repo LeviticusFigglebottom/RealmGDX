@@ -18,6 +18,8 @@ Where: `game/world/settlement/settlement_talk.gd:319` appends the line of the vo
 
 test_town_voices_live had not begun here and runs on ea6e93cc (0101_000127_people-menu9-p4).
 
+**CORRECTION, 1 January 00:06 UTC: `mark_told` in `_tell_fate` is NOT the cause.** Tried in a copy of this tree with line 758 taken out (row "TRIAL_not_marked_told"): FR02, FR03 and FR05 are red just the same, nobody of ten tells it. Please do not change that line on my word. What is left and not tried: whether the row `topic:rumours` stands on the page the test looks at, and whether the line is made at all or dropped by rank.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
