@@ -2,7 +2,12 @@
 - branch: claude/cloud-ct-recipe; run on 9173a412; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 4 pass, 3 not green; SCRIPT ERROR 0
 
-**test_house_fill, all three parts: every house is right; only the planted case of HF12 is not found** (a weigh_beam, a hay, a beast_stalls told the other way round). By the code it is the plant: it turns the direction and keeps the corner, so the told box reaches out through the wall, and the piece itself is taken for the wall at its back. If the corner goes along (`r2[1] += r2[4] * (SIZES.y - 1)`, `r2[3] += r2[5] * (SIZES.y - 1)`, before the turn), the back is the open room. That runs here as a trial now.
+**test_house_fill is right in all three parts; only its planted HF12 was wrong, and that is proven: with the corner moved along all three are green.** As it stands the plant turns the direction and keeps the corner, so the told box reaches out through the wall and the piece itself is taken for the wall at its back. **Cure, before `r2[4] = -int(r2[4])`:**
+```
+var deep_by: int = (HouseFill.SIZES[String(r2[0])] as Vector3i).y - 1
+r2[1] = int(r2[1]) + int(r2[4]) * deep_by
+r2[3] = int(r2[3]) + int(r2[5]) * deep_by
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
