@@ -1,4 +1,4 @@
-# Result 0101_020749_interface-head2-p4_gt8 (FINAL, 02:59 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (FINAL, 03:03 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -85,4 +85,6 @@ TEN SCREENS & HUD SUITE: PASS (20/20 passed, failed=0, 17044 ms)
 **test_pages_after_load: 5 of 6, PG2 on one page of ten.** The character page read "Health: 100 of 100" on its first opening and "You are soaked." when bound anew. By the words the hero got wet between the two readings (the weather of that run), so the same page would rightly differ; not probed. It runs once more, row `again`.
 
 **test_press_every_button: 6 of 7, PB3 by one press of 593, and by its text it is the headless run's, not the player's.** The photo mode has a button now, "Take the picture" (9c9b6232, 31 December), so the suite presses it for the first time; `capture_viewport_photo` (photo_mode.gd:992) asks the viewport's texture for its image, and without a window the engine has none ("Parameter t is null"). The button can be proved only in a window. For the suite: leave it out when the display server is headless, or let the function give back "no_viewport" there before it asks. The other 592 presses in 52 windows are clean.
+
+**test_pages_after_load, second run: 6 of 6.** So PG2 was the weather of the first. GT8 is through with its eight.
 
