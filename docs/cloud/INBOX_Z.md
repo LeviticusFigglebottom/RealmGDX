@@ -3416,3 +3416,4 @@ Three small repairs, by the lead's yes. Joins your `cloud-z-p4` e46aa67d65 witho
 
 **Green on that very sha** (0101_001431): every_script_loads, person_foe, lord_bodies, monster_forms, we_wood_night, db_lord_sluice.
 **Not in it and not READY:** `claude/prod-creatures-tells-p4` (GT4's warning about `rec["leans"]` was right; the leaning is out since 4119b4191c, whose suites still run). I write again if it goes into this build.
+
