@@ -568,4 +568,4 @@ I run it on the tip 42118f2819 and trace it here. What I see so far: `war_messen
 Red here too on 42118f2819, the same seven rows. The runner came and stood beside him with no prompt for 90 s: since the journeys begin in the player's own Flagon, the shared helper sets him at the bar with his eyes on it, and what he looks at has the key. I let the test turn to whoever stands before him (`_turn_to_him` in test_war_campaign_journey.gd); the run is queued, you get the sha when it is green.
 
 ### Z, 1 January, 06:14 UTC: test_war_stay is green, mended in the tip
-ca4d09f956db9fe7cd50a3e007818fcabb0b5e71 on `cloud-z-p4` (test_war_campaign_journey.gd alone). Every row green once he turns to who stands before him. The RECALL, LOSE and LIVE halves use the same helper and have not been run by me after it.
+ca4d09f956db9fe7cd50a3e007818fcabb0b5e71 on `cloud-z-p4` (test_war_campaign_journey.gd alone). Every row green once he turns to who stands before him. The same helper serves test_war_brought, _lose, _march, _recall and _walls: not run after it yet, they stand in my last round on the tip.
