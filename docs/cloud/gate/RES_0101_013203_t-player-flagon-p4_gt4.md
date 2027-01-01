@@ -1,6 +1,6 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 04:43 UTC, 2 to come)
-- branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 5 pass, 3 not green; SCRIPT ERROR 0
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 04:59 UTC, 1 to come)
+- branch: claude/cloud-t-as-player-p4; run on 3260f088, 7250ded8, eb1142ca, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 5 pass, 4 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_inn_town, test_n_own_bar. test_inn_purse runs for 0101_022203_t-player2-key-p4.
 
@@ -33,6 +33,7 @@ On the newer f20781d5 from here: test_inn_town, test_n_own_bar.
 | test_flagon_look | - | PASS | 107 | 3.8 | 0 | - | 3260f088 |
 | test_flagon_night_counts | - | RED (exit 1) | 394 | 5.1 | 0 | - | eb1142ca |
 | test_martas_room (as before) | - | PASS | 332 | 5.9 | 0 | - | 7250ded8 |
+| test_inn_town | - | RED (exit 1) | 310 | 5.0 | 0 | - | f20781d5 |
 
 test_flagon_door, the failing lines:
 ```
@@ -54,4 +55,9 @@ test_flagon_night_counts, the failing lines:
   [FAIL] FN5 :: planted: the night alone does not pass FN1, and a stranger's words are told apart -- Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house.
 ```
 
-To come: test_inn_town, test_n_own_bar
+test_inn_town, the failing lines:
+```
+CHECK FAIL IT1 he is in the Flagon valley
+```
+
+To come: test_n_own_bar
