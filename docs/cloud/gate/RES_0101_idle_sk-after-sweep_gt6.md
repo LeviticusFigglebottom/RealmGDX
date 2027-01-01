@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 37 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 36 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 4 red, 37 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **13 pass, 5 red, 36 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
 
 taken by GT6, 19:48 UTC: test_war_preset_dark, test_war_preset_frontier, test_war_preset_wide, test_war_prices, test_war_reasons, test_war_start_own, test_war_walls, test_watch_and_century, test_water_query_wired, test_wave9_realm_travel, test_we_fire_weather, test_we_house_unit, test_we_ice_e2e, test_we_ice_lands, test_we_poaching_e2e, test_we_road_meet_e2e, test_we_sickness_unit, test_we_water_e2e, test_we_wind_shot, test_web_view_stub, test_wide_country_down, test_wild_country_places, test_wild_evenings_journey_2, test_wild_places_change, test_wild_places_data, test_wild_places_reach, test_wild_scenic, test_wild_scenic_forms, test_wild_scenic_forms_d, test_wild_scenic_reach, test_works_unit, test_world_days_follow, test_world_errands, test_world_grammar, test_world_living_economy, test_world_living_politics, test_world_sound, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_people_save, test_ws5c_granary_lights, test_ws8b_ranged_spells, test_ws8b_valley_barrow, test_ws9_census_dungeon, test_ws9_census_hamlet, test_ws9_census_inn, test_ws9_census_valley, test_z_stations_kept, test_z_stations_purse, test_z_view_kept. **What is not named here is free or GT3's.**
 
@@ -23,6 +23,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_war_walls | 070e4a28 | **FAIL** rc=1 | 853 | 5.5 | 0 |
 | test_watch_and_century | 070e4a28 | pass | 112 | 3.9 | 0 |
 | test_water_query_wired | 070e4a28 | pass | 50 | 3.9 | 0 |
+| test_wave9_realm_travel | 070e4a28 | **FAIL** rc=1 | 554 | 7.1 | 0 |
 | test_we_fire_weather | 070e4a28 | pass | 118 | 4.0 | 0 |
 | test_we_house_unit | 070e4a28 | pass | 54 | 3.6 | 0 |
 | test_we_wind_shot | 070e4a28 | pass | 46 | 3.8 | 0 |
@@ -53,4 +54,12 @@ FAIL [LEAGUE] the battle comes to the ruler's own door: the whole league stands 
 **test_war_walls** @ 070e4a28 (rc=1, 853 s)
 ```
 FAIL [WALLS] with no setup, by the crown chosen on New Journey: the battle before his own door is lost, and the end is told there  ({  })
+```
+
+**test_wave9_realm_travel** @ 070e4a28 (rc=1, 554 s)
+```
+  [FAIL] [WT19] travel_to_realm(..., {force: true}) permits controlled same-realm reload with 0 orphans -- orphans=2
+  [FAIL] [WT36] Canonical SHA-256 WAVE9_REALM_TRAVEL_DIGEST computed cleanly -- sha256=8a73be96edf03625
+  FAILURE: [WT19] travel_to_realm(..., {force: true}) permits controlled same-realm reload with 0 orphans -- orphans=2
+  FAILURE: [WT36] Canonical SHA-256 WAVE9_REALM_TRAVEL_DIGEST computed cleanly -- sha256=8a73be96edf03625
 ```
