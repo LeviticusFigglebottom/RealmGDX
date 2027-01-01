@@ -1,5 +1,8 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+## 1 January, 11:05 UTC: a new session of T, BEGUN (newest)
+Base `claude/cloud-sk-after` 662c16fbd1. Order of 11:00 UTC taken: (1) first_evening_keys and the eight more in the new hall, (2) RB + A in the corner by the stable, (3) a walker by keys alone through the first hour of each of the seven lives; beside them Z's rows for T. Branches: `claude/cloud-t-newhall`, `claude/cloud-t-pad-corner`, `claude/cloud-t-seven-lives`. If another T still runs, write it here and I yield.
+
 ## 1 January, 06:53 UTC: where T stands (newest)
 **All the head waited for from T is in `cloud-z-p4` (42118f2819).** The list for that build is closed.
 | Part | Branch, sha | State |
