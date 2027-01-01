@@ -29,6 +29,7 @@ static var _dear_at := -1                        # op_lint: static ok, the frame
 var path := PackedVector2Array()
 var bent := false                  # the last step was turned from its straight way
 var hands := true                  # false: a beast, which opens no door and climbs no fence (lane DG, HandBars)
+var up_at := Vector2.INF            # where his quarry stands on a thing low enough to climb: near it, it is no wall to him (whoever walks him sets it)
 var _over := false                 # the way they are on leads over a fence, or up out of a pit
 var _wait := 0.0
 var _late := 0                     # how often they have let another go first with a search
@@ -141,7 +142,19 @@ static func outside3(p: Vector3) -> Vector3:
 	return Vector3(q.x, p.y, q.y)
 
 
+## The middle of the thing that stands under `p` (no house, and none with a way in), or INF.
+static func thing_at(p: Vector2) -> Vector2:
+	for id: int in _standing:
+		var s: Array = _standing[id]
+		var d := p - (s[0] as Vector2)
+		if absf(d.dot((s[3] as Vector2).normalized())) < float(s[1]) and absf(d.dot((s[4] as Vector2).normalized())) < float(s[2]) and not _doors.has(id):
+			return s[0]
+	return Vector2.INF
+
+
 # ------------------------------------------------------------------ a walker
+
+const UP_NEAR_M := 4.0              # so near him the thing he stands on is no wall
 
 ## The walker's own register entry in a record that has one (a fighter's or a member's dictionary).
 static func of(rec: Dictionary, with_hands := true) -> WalkRound:
@@ -221,7 +234,8 @@ func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3
 	bent = false
 	if not on:
 		return to
-	if rock_fn.is_valid():
+	var climbs := up_at != Vector2.INF and up_at.distance_to(Vector2(from.x, from.z)) < UP_NEAR_M
+	if rock_fn.is_valid() and not climbs:
 		var past := by_rock(Vector2(from.x, from.z), Vector2(to.x, to.z))
 		if past != Vector2(to.x, to.z):
 			bent = true
@@ -235,7 +249,7 @@ func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3
 	if len > 1.5:                             # set down elsewhere, not walked
 		b = outside(b)
 		return Vector3(b.x, to.y, b.y)
-	if len > 1e-5:
+	if len > 1e-5 and not climbs:
 		var g := a + d / len * AHEAD_M
 		if goal != Vector3.INF:
 			var gl := Vector2(goal.x, goal.z)
@@ -283,8 +297,9 @@ func _clear_of(a: Vector2, b: Vector2, dt: float) -> Vector2:
 
 func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
 	var n := nav(a)
+	var but := thing_at(up_at) if up_at != Vector2.INF and up_at.distance_to(a) < UP_NEAR_M else Vector2.INF
 	for _i in 3:
-		var i := n.box_index_at(b, BODY_M)
+		var i := n.box_index_at(b, BODY_M, but)
 		if i < 0:
 			return b
 		var box: Dictionary = n.boxes[i]
@@ -303,7 +318,7 @@ func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
 			l = Vector2(was.x, move_toward(was.y, hz * (signf(was.y) if was.y != 0.0 else 1.0), OUT_MPS * dt))
 			return (box["c"] as Vector2) + (box["ax"] as Vector2) * l.x + (box["az"] as Vector2) * l.y
 		b = (box["c"] as Vector2) + (box["ax"] as Vector2) * l.x + (box["az"] as Vector2) * l.y
-	return a if n.box_index_at(b, BODY_M) >= 0 else b
+	return a if n.box_index_at(b, BODY_M, but) >= 0 else b
 
 
 static func _nothing() -> bool:

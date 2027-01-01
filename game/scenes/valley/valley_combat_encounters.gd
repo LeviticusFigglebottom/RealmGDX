@@ -3031,6 +3031,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	# Round tents, engines and houses, not through them.
 	var was: Vector3 = f["pos"]
 	var round_it := WalkRound.of(f)
+	_after_him_up(f, round_it, was, player_pos if engaged and has_target and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF)      # (who runs, begs or is sent somewhere climbs on nothing)
 	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
 	if door != Vector2.INF and state == "chase":
 		pos = _at_the_mouth(f, was, door, speed, dt)
@@ -3055,7 +3056,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
 		if fw.gives_up(f) and String(f["state"]) == "chase":
 			_give_up(f)
-	pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
+	pos = _feet_on(f, was, pos, dt)
 	pos = actor.afloat(pos, dt)
 	if fw != null and not actor.is_swimming:
 		pos.y = fw.feet_y(pos, pos.y)
@@ -3089,7 +3090,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(pos, pos + step, 0.0)
 		if fw != null:
 			pos = fw._hold(f["pos"], pos)
-		pos.y = _ground_y(pos.x, pos.z, pos.y) if not actor.is_swimming else actor.global_position.y
+		pos = _feet_on(f, f["pos"], pos, dt) if not actor.is_swimming else Vector3(pos.x, actor.global_position.y, pos.z)
 		if fw != null and not actor.is_swimming:
 			pos.y = fw.feet_y(pos, pos.y)
 		f["pos"] = pos
@@ -3099,6 +3100,62 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## ------------------------------------------------------------------ he stands on a thing
+## A stone, a crate, a cart's bed: what stands in the way is one block to whoever walks without physics, and the hero on it was out of
+## every blade's reach (the crag's camp, 1 January). Who hunts him climbs after him, up to CLIMB_M; higher up he is for the bowmen.
+const CLIMB_M := 1.35
+const STEP_ON_M := 0.2              # lower than this is no step
+const CLIMB_MPS := 4.0
+const UP_TURNS: Array[float] = [0.0, 0.7, -0.7, 1.3, -1.3]
+static var climbs_after := true     # tests: false = as it was, they go round him
+
+
+## Tells `f`'s walker whether the thing under his quarry (at `him`; INF: he hunts nobody) is one to climb.
+func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3) -> void:
+	round_it.up_at = Vector2.INF
+	f["climbs"] = false
+	if not climbs_after or not him.is_finite() or _flat_dist(at, him) > WalkRound.UP_NEAR_M:
+		return
+	var h := him.y - _ground_y(him.x, him.z, him.y)
+	var rock := WalkRound.rock_fn.is_valid() and bool(WalkRound.rock_fn.call(him.x, him.z))
+	if h > CLIMB_M or (h < STEP_ON_M and not rock):
+		return
+	f["climbs"] = true
+	f["up_y"] = him.y
+	if rock or WalkRound.thing_at(Vector2(him.x, him.z)) != Vector2.INF:      # (a house's floor is no such thing: its walls stand)
+		round_it.up_at = Vector2(him.x, him.z)
+
+
+## `pos` with the feet on what is under them: the ground, and for one who climbs (or is still up there) the top of the thing. Where that
+## is too high for him he goes along it.
+func _feet_on(f: Dictionary, was: Vector3, pos: Vector3, dt: float) -> Vector3:
+	var climbs := bool(f.get("climbs", false))
+	if not climbs and not bool(f.get("is_up", false)):
+		pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
+		return pos
+	var way := Vector3(pos.x - was.x, 0.0, pos.z - was.z)
+	for turn: float in UP_TURNS:
+		var to := was + way.rotated(Vector3.UP, turn)
+		var ground := _ground_y(to.x, to.z, was.y)
+		var top := _top_at(to, maxf(was.y, float(f["up_y"])) + 1.6, ground)
+		if top - was.y > CLIMB_M or (climbs and top > float(f["up_y"]) + 0.5):
+			continue
+		f["is_up"] = top - ground > 0.05
+		if top - was.y > 0.3:                        # up its side first, then on to it: never through it
+			return Vector3(was.x, minf(top, was.y + CLIMB_MPS * dt), was.z)
+		to.y = move_toward(was.y, top, CLIMB_MPS * dt) if absf(top - was.y) > 0.05 else top
+		return to
+	return was
+
+
+func _top_at(p: Vector3, from_y: float, ground: float) -> float:
+	if _world == null or not is_instance_valid(_world) or not _world.is_inside_tree():
+		return ground
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, from_y, p.z), Vector3(p.x, ground - 0.1, p.z), HitSweeper.WORLD_LAYER)
+	var hit := _world.get_world_3d().direct_space_state.intersect_ray(q)
+	return maxf(ground, (hit["position"] as Vector3).y) if not hit.is_empty() else ground
 
 
 ## cloud SK magic: the river is between them and no way over it: he says so and goes home. A blow wakes him again.
@@ -3521,6 +3578,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
+	_after_him_up(w, WalkRound.of(w, false), w["pos"], player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF)
 	pos = WalkRound.of(w, false).next(w["pos"], pos, dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
@@ -3530,7 +3588,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		if fw.gives_up(w):
 			w.erase("fw_cut")
 			_wolf_pack_break_off(String(w.get("pack", "")))
-	pos.y = HandBars.height((w["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
+	pos = _feet_on(w, w["pos"], pos, dt)
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
 	w["pos"] = pos
