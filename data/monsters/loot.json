@@ -2727,7 +2727,13 @@
   "half_a_copper": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "There was one left over, in the end. They had it sawn through, so that it should come out even.", "stack": 20, "unique": true},
   "key_under_mat": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It fits nothing. Turn it anyway, and for a moment there is a smell of strong tea.", "stack": 20, "unique": true},
   "odd_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was lying in the grass where she sat. It is off a coat that was late for dinner.", "stack": 20, "unique": true},
-  "threshold_nail": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Worn bright by feet that were lifted over it and sometimes were not.", "stack": 20, "unique": true}
+  "threshold_nail": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Worn bright by feet that were lifted over it and sometimes were not.", "stack": 20, "unique": true},
+  "bathers_scale": {"tags": ["luxury"], "value": 34.0, "uses": ["trophy"], "doc": "As large as a saucer, and very clean.", "stack": 20, "unique": true},
+  "black_potato": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Inside it is just right. It keeps warm until one gets home.", "stack": 20, "unique": true},
+  "clever_hinge": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Made by one and corrected by another. It has never yet creaked.", "stack": 20, "unique": true},
+  "curled_hook": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "The first thing off the old fire. It is no use for anything, and hangs very well.", "stack": 20, "unique": true},
+  "small_tongs": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "They were behind the quenching tub, where they always are.", "stack": 20, "unique": true},
+  "speckled_shell": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "As thick as a plate. Somebody knocked on it from the inside.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

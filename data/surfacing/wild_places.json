@@ -882,7 +882,13 @@
   "half_a_copper": "half a copper",
   "key_under_mat": "a key to a house that has gone",
   "odd_button": "an odd button",
-  "threshold_nail": "a nail from a doorsill"
+  "threshold_nail": "a nail from a doorsill",
+  "bathers_scale": "a scale from the rim of the pool",
+  "black_potato": "a potato, black outside",
+  "clever_hinge": "a hinge with a second opinion",
+  "curled_hook": "a hook with a curl in it",
+  "small_tongs": "the small tongs",
+  "speckled_shell": "a piece of speckled shell"
  },
  "templates": {
   "shrine": {

@@ -1046,7 +1046,13 @@
   "half_a_copper": {"name": "Half a copper", "desc": "There was one left over, in the end. They had it sawn through, so that it should come out even."},
   "key_under_mat": {"name": "Key to a house that has gone", "desc": "It fits nothing. Turn it anyway, and for a moment there is a smell of strong tea."},
   "odd_button": {"name": "Odd button", "desc": "It was lying in the grass where she sat. It is off a coat that was late for dinner."},
-  "threshold_nail": {"name": "Nail from a doorsill", "desc": "Worn bright by feet that were lifted over it and sometimes were not."}
+  "threshold_nail": {"name": "Nail from a doorsill", "desc": "Worn bright by feet that were lifted over it and sometimes were not."},
+  "bathers_scale": {"name": "Scale from the rim of the pool", "desc": "As large as a saucer, and very clean."},
+  "black_potato": {"name": "Potato, black outside", "desc": "Inside it is just right. It keeps warm until one gets home."},
+  "clever_hinge": {"name": "Hinge with a second opinion", "desc": "Made by one and corrected by another. It has never yet creaked."},
+  "curled_hook": {"name": "Hook with a curl in it", "desc": "The first thing off the old fire. It is no use for anything, and hangs very well."},
+  "small_tongs": {"name": "Small tongs", "desc": "They were behind the quenching tub, where they always are."},
+  "speckled_shell": {"name": "Piece of speckled shell", "desc": "As thick as a plate. Somebody knocked on it from the inside."}
  },
  "instance_grammar": {
   "victim_belongings": [

@@ -1,0 +1,243 @@
+{
+ "doc": "The lava tube: lead it home (kinds/lava_tube.gd). Five forks in beds of ash; at each a stone lies in one arm, and the fire takes the other. stones: in which arm each lies to begin with (0 or 1, fork 1 to 5). ends_at: what is at the five ends: home (where it is wanted), pond (the other good end), and what is a pity: cabbage, fence, nest, mud, near. mps: how fast it creeps; comes_s: so long after he has heard of it the first comes, again_s: after one that went wrong. Farther than lost_m off it waits for him. Two ends: home, pond; each wants two stones rolled at the least (three for the pool of the second tale).",
+ "stones": [
+  0,
+  0,
+  0,
+  1,
+  0
+ ],
+ "ends_at": [
+  "pond",
+  "cabbage",
+  "home",
+  "nest",
+  "fence"
+ ],
+ "mps": 0.35,
+ "comes_s": 10.0,
+ "again_s": 5.0,
+ "lost_m": 22.0,
+ "who": {
+  "role": "worker",
+  "sex": "f",
+  "age_band": "adult",
+  "wealth": "common"
+ },
+ "said": "The smith's hearth by the lava tube went cold on the day her master died, and she will have no other fire in it than the one that his was lit from. It comes out of the ground up there, and goes wherever it likes.",
+ "words": {
+  "talk": "Speak to the smith by the crack",
+  "roll": "Roll the stone across, and it will go {to}",
+  "rolled": "You put your shoulder to it, and it rolls across. Now the fire will go {to}.",
+  "too_late": "It has gone by here already, and one does not roll stones about behind it.",
+  "at_home": "into the forge",
+  "at_pond": "into the pond",
+  "at_cabbage": "into the cabbages",
+  "at_nest": "to the nest in the straw hat",
+  "at_fence": "into the fence",
+  "at_mud": "into the mud",
+  "at_near": "against the one that lies too far out",
+  "middle": "to the fork in the middle",
+  "outer": "to the outer fork, and from there {a} or to the middle",
+  "other_side": "to the fork on the far side",
+  "between": "to the last fork, and from there {a} or {b}",
+  "met_title": "Not any fire",
+  "met_text": "\"Flint I've got,\" says the smith. \"I've got a neighbour with a stove. That isn't it.\" She is called Hanne. Fifty years ago her master fetched his fire from this crack, in a bucket, and it never once went out, until he did. She wants that one. It comes up every little while, a hand wide and no faster than a hen, and creeps down these beds. There are five forks in them, and at each a stone, and the thing is quite simple: where the stone lies it does not go. It goes the *other* way. So you roll the stones across before it is there, and look along the beds to see where they end. They end at her hearth, over there under the hood; in the pond; and in three other places where people have asked her not to. \"He always wanted to try the pond,\" says Hanne. \"But he was always working. There! It's coming.\"",
+  "comes": "In the crack something swallows. Then it comes, a hand wide, red under a black skin, and it is in no hurry.",
+  "comes_again": "In the crack something swallows. Here comes a fresh one.",
+  "tail": "Nobody sits on it, and it goes where it is let.",
+  "tail_none": "It goes where it is let.",
+  "hint": "\"Look at it from the end,\" calls Hanne. \"From where it's to go, back up the bed. {n} of the stones lie wrong. That one for a start: there it has to go {to}.\"",
+  "fail_cabbage": "It goes into the cabbages, and stops, and goes black. Somebody comes out of a house, lifts up a leaf, and tastes it. They are done. He laughs until he has to hold on to the fence, and takes two coppers.",
+  "fail_fence": "It lays itself against the fence, and the fence is rather less of a fence. Then it goes black. \"That was Ruprecht's,\" says Hanne, \"and he had it coming, but not this week.\"",
+  "fail_nest": "A hen gets up, looks at what is coming, and moves four eggs out of the way one after another, with her beak, and with a very straight back. It stops where she was sitting, and goes black.",
+  "fail_mud": "It runs into the mud, and there it goes out, hissing like a goose that has been sat on.",
+  "fail_near": "It comes too near to one of them. You kick ash in front of it with both feet until it stops, and goes black."
+ },
+ "ends": [
+  {
+   "id": "home",
+   "title": "His",
+   "text": "It comes up to the block, and into the gap below the grate, as if it knew the way, and the coals take hold of it, one after another. Hanne does not say anything. She lays a hand on the bellows, and there is a hollow in the handle from his hand, and hers is too small for it. She pumps three times. It is just the red she has been looking for since the autumn: a little too yellow on the left. \"*There* you are,\" she says. Then she wants a piece of iron, any piece, and beats it, and it rings all over the country. It is no use for anything, what she makes. It is a hook with a curl in it, such as he always gave to children. She has tears down to her chin, and will tell you that it is the smoke.",
+   "win": {
+    "item": "curled_hook",
+    "count": 1,
+    "boon": "warm_bones",
+    "boon_days": 10
+   },
+   "after": "A black band of stone runs from the crack to a hearth under a hood, and in the hearth there is a fire. Hanne says good morning to it.",
+   "heard": "There's iron to be had again up at the tube! She's shod my mare, and I'll swear it's old Gundolf's shoeing, he always set the last nail a bit crooked. I told her so. She said that it was the *fire* that did that. And was pleased for a week."
+  },
+  {
+   "id": "pond",
+   "title": "Once, just to see",
+   "text": "It goes over the edge, and the pond stands up. There is a roar, and then everything is white, and in the white one can see nothing, and then one can: a broad back, a leather apron, two hands on two hips. He is standing in it up to the knees. He looks as somebody does who has wanted to try a thing for fifty years, and it is exactly as good as he thought. \"*Well,*\" says Gundolf. Hanne has shut her mouth again. She asks where the small tongs are. \"Behind the quenching tub,\" he says, \"where they always are.\" Then there is only steam. The water stays warm. In the evening Hanne sits with her feet in it, and strikes a fire with flint and steel for her own hearth, quite an ordinary one. It is hers.",
+   "win": {
+    "item": "small_tongs",
+    "count": 1,
+    "boon": "clear_head",
+    "boon_days": 8
+   },
+   "after": "A black band of stone runs from the crack into a pond, and the pond steams. Somebody has laid a towel over the stones. The hearth under the hood has a fire in it, and it is red on both sides.",
+   "heard": "We bathe up there now of a Saturday, the whole lane. It's as warm as soup! Only, one doesn't splash. It isn't forbidden. One just has the feeling that somebody would like to have his *rest* in there."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "stones": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ends_at": [
+    "cabbage",
+    "near",
+    "home",
+    "mud",
+    "pond"
+   ],
+   "who": {
+    "role": "farmer",
+    "sex": "f",
+    "age_band": "young",
+    "wealth": "poor"
+   },
+   "said": "Somebody has laid three eggs as large as buckets in the ash beside the lava tube and has not come back. The goose girl who found them says that they are getting cold, and that she cannot sit on all three.",
+   "words": {
+    "talk": "Speak to the goose girl by the crack",
+    "at_home": "down the long bed, which stops a step short of the eggs",
+    "at_pond": "into the pool",
+    "met_title": "Three, and cold",
+    "met_text": "\"I've only ever had geese,\" says the girl. She is called Runa, and has a shawl, and the shawl is over there, on the eggs. They are as large as buckets, speckled, and lie in the ash at the end of the middle beds. She has laid her ear to them. In two of them somebody is turning over. \"They want it warm,\" she says, \"but not *hot*. It's the same with all of them. One step off, that's right.\" Out of this crack comes fire every little while, a hand wide and no faster than a hen, and creeps down the beds. At each of the five forks lies a stone, and where the stone lies it does not go; it goes the *other* way. So you roll the stones across before it is there, and look along the beds to see where they end. One ends just a step short of the eggs. The one next to it goes too near. And one goes into the pool on the far side, which would do no harm. \"She may be one that bathes,\" says Runa. \"There! It's coming.\"",
+    "hint": "\"Go and stand by the eggs, and look back up the bed,\" calls Runa. \"I do it with the gander, too. {n} of the stones lie wrong. That one for a start: there it has to go {to}.\"",
+    "fail_near": "It goes down the wrong one of the two, and straight at the egg that has rolled too far out. You and Runa kick ash in front of it with all four feet until it stops, and goes black. In the egg somebody has woken up, and knocks.",
+    "fail_cabbage": "It goes into the cabbages, and stops, and goes black. Somebody comes out of a house, lifts up a leaf, and tastes it. They are done. He takes two coppers, and the gander bites him.",
+    "fail_mud": "It runs into the mud, and there it goes out, hissing. Runa's geese, a good way off, all hiss back."
+   },
+   "ends": {
+    "home": {
+     "title": "One step off",
+     "text": "It comes down the long bed and stops, as if it had been told: one step. Then it lies there and glows, and goes black from the outside, slowly, and the warmth comes off it as from a stove in which there has been bread. Runa takes the shawl away. For a time nothing happens, and it is a very full sort of nothing. Then there is a knock, and a crack runs round the middle one, and a lid goes up. What looks out is wet, and has far too much neck. It looks at Runa. It looks at you. One can see it decide. After that it walks behind you, falling over, as far as the road, and there Runa says something to it in goose, and it thinks it over and sits down. \"The other two by Thursday,\" she says. \"I'll have to learn to *fly* with them. Well. I've done it with a broom, for the geese.\"",
+     "win": {
+      "item": "speckled_shell",
+      "count": 1,
+      "boon": "dragon_awe",
+      "boon_days": 9
+     },
+     "after": "A black band of stone runs down the long bed and stops a step short of a nest of ash. There are two eggs in it and the halves of a third, and round about there are tracks with far too many toes.",
+     "heard": "The goose girl from up there goes by every evening. Eleven geese, one behind the other, and right at the back there's one that's *green*. I said to her, Runa, that isn't a goose. And she says, \"He knows. We don't talk about it.\""
+    },
+    "pond": {
+     "title": "She is one that bathes",
+     "text": "It goes over the edge, and the pool roars, and everything is white. When one can see again the water is steaming, and there is somebody in it. She must have been standing over there for some time; one had taken her for the hill. She lets herself down into it a little at a time, as one does, first the one foot, with her wings held up out of the wet, and as it comes up to her chin she shuts her eyes. Nobody breathes. It is clear at once why she had left the eggs: she had gone to look for a bath, for after three eggs one wants one. She stays for an hour. Then she takes up all three in her mouth, like a cat, and is gone, over the ridge, without a wing beat. Runa's shawl she has taken too. But on the rim lies something that is worth a good many shawls.",
+     "win": {
+      "item": "bathers_scale",
+      "count": 1,
+      "boon": "dragon_awe",
+      "boon_days": 9
+     },
+     "after": "A black band of stone runs from the crack into a pool, and the pool steams. In the ash there is a hollow where three eggs were. The towel on the stones is somebody's best tablecloth, and nobody has dared to ask for it back.",
+     "heard": "Don't go up there on a *Saturday*. By all means go on the other days, it does one's back good. But on Saturdays there's somebody in it. The reeve went up to ask whether she had a permit, and he came down again, and there's no such thing any more as a permit."
+    }
+   }
+  },
+  {
+   "stones": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "ends_at": [
+    "pond",
+    "home",
+    "mud",
+    "fence",
+    "cabbage"
+   ],
+   "who": {
+    "role": "worker",
+    "sex": "m",
+    "age_band": "elder",
+    "wealth": "common"
+   },
+   "said": "The smith by the lava tube wants new fire for his hearth, and the fire that comes out of the ground up there has somebody sitting on it, with a tail, who has ideas of its own about where it is going.",
+   "words": {
+    "talk": "Speak to the smith by the crack",
+    "at_pond": "to the ring of stones where the children had their fire",
+    "met_title": "It has a driver",
+    "met_text": "\"My fire's tired,\" says the smith. He is called Kunz. \"One can tell. It takes a whole morning over a horseshoe.\" So he wants some of this: out of the crack it comes, every little while, a hand wide and no faster than a hen, and creeps down the beds. At each of the five forks lies a stone, and where the stone lies it does not go; it goes the *other* way. So you roll the stones across before it is there, and look along the beds to see where they end. One ends at his forge. \"Only, somebody sits on it,\" says Kunz. \"In front, like a carter on his box. No longer than my forearm. And it wants to go somewhere else.\" He shows you: over there, where the outer bed ends, is a ring of stones and a log. Children used to have a fire there, and potatoes. They are all grown up. \"It says so with its *tail*,\" says Kunz. \"I don't look. I've a horse waiting. There! It's coming.\"",
+    "comes": "In the crack something swallows. Then it comes, a hand wide, and in front, upright, with its forefeet on a cinder, sits something small and white-hot and looks about it.",
+    "comes_again": "In the crack something swallows. Here comes a fresh one, and the same small driver is sitting on it, and sighs.",
+    "tail": "The small one has lifted its tail, and points with it. At the next fork it wants to go {to}.",
+    "tail_none": "The small one has let its tail hang. Whichever way it goes from here, it is not where it wanted to go.",
+    "hint": "\"To the forge!\" calls Kunz. \"Look from the anvil back up the bed. {n} of the stones lie wrong for that. That one for a start: there it has to go {to}.\" The small one listens to this, and puts out its tongue at him.",
+    "fail_fence": "It lays itself against the fence, and the fence is rather less of a fence. The small one climbs up on what is left of it, looks round, says something short, and runs home up the black stone.",
+    "fail_cabbage": "It goes into the cabbages, and stops, and goes black. The small one eats one. Somebody comes out of a house and wants two coppers, and is given them, and it eats another.",
+    "fail_mud": "It runs into the mud, and there it goes out, hissing. The small one has jumped off in good time. It goes home on foot, and lifts its feet up high."
+   },
+   "ends": {
+    "home": {
+     "title": "Taken on",
+     "text": "It comes in under the grate, and the coals jump. The small one sits down in the back of the hearth with its face to the wall. For the whole of the first shoe it does not turn round, and that one is done in the time it takes to say so. At the second it looks over its shoulder. At the third it creeps out to the edge and watches how he draws the clip, and shakes its head. Kunz looks at it. He does it again, a little thinner. It nods. \"Thirty-eight years,\" says Kunz, \"and *now* somebody tells me.\" When you go they are having words about a hinge. It has the end seat in the tongs, where it is warm, and he has pushed the bread over to where it can reach it. He will not have it said that it is a pet.",
+     "win": {
+      "item": "clever_hinge",
+      "count": 1,
+      "boon": "warm_bones",
+      "boon_days": 9
+     },
+     "after": "A black band of stone runs from the crack to a hearth under a hood. The fire in it is burning by itself, and now and then it looks up.",
+     "heard": "Kunz does gates now, with *leaves* on! Kunz! Who in all his life has made nothing but horseshoes and a bad temper. He talks to himself over it, too. \"No,\" he says, \"no, you're right.\" And there's nobody there. Only the fire's so red, as if it was proud of something."
+    },
+    "pond": {
+     "title": "Potatoes",
+     "text": "It jumps off while it is still moving, and runs on ahead. It runs round the ring of stones once, and looks at the log, and behind the log. Then it sits down in the middle on the old ashes, and folds its feet, and burns up, quite small, as a fire does that has been laid properly. It is waiting. You have nothing better on you than an onion, and you lay that in. By dusk two women come up the path, and a man with a bald head, a little out of breath. They had seen it from below, they say, and could not think why they should have run. One of them has brought potatoes, without knowing why. Nobody says much. They burn their fingers, as one does. \"You've *grown*,\" says somebody, very small, out of the middle of it, and there is some reproach in that.",
+     "win": {
+      "item": "black_potato",
+      "count": 1,
+      "boon": "fair_meeting",
+      "boon_days": 9
+     },
+     "after": "A black band of stone runs from the crack to a ring of stones with a fire in it that nobody lays. Somebody has put a second log beside the first, and it is a good deal longer.",
+     "heard": "My husband's fifty-one, and he comes home with *soot* round his mouth and says he's been nowhere. Well, I followed him. They're all up there, the whole of his old school bench, round a fire, and telling each other whose turn it is. I've brought salt. They hadn't any."
+    }
+   }
+  }
+ ],
+ "items": {
+  "curled_hook": {
+   "name": "a hook with a curl in it",
+   "desc": "The first thing off the old fire. It is no use for anything, and hangs very well.",
+   "value": 14
+  },
+  "small_tongs": {
+   "name": "the small tongs",
+   "desc": "They were behind the quenching tub, where they always are.",
+   "value": 15
+  },
+  "speckled_shell": {
+   "name": "a piece of speckled shell",
+   "desc": "As thick as a plate. Somebody knocked on it from the inside.",
+   "value": 22
+  },
+  "bathers_scale": {
+   "name": "a scale from the rim of the pool",
+   "desc": "As large as a saucer, and very clean.",
+   "value": 34
+  },
+  "clever_hinge": {
+   "name": "a hinge with a second opinion",
+   "desc": "Made by one and corrected by another. It has never yet creaked.",
+   "value": 18
+  },
+  "black_potato": {
+   "name": "a potato, black outside",
+   "desc": "Inside it is just right. It keeps warm until one gets home.",
+   "value": 4
+  }
+ }
+}

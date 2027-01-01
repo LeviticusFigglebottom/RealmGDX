@@ -105,7 +105,7 @@ func _lay() -> void:
 			PoiFine.put(c, "hat", Vector3.ZERO, PoiFine.stood(0.0, 1.1), {"solid": false, "draw": _draw_hat}))
 	if tale == 1 and (num("up") != 0 and ended() == 0 or stays == "pony"):
 		var at_p := pt(-0.95, 1.5) if ended() == 0 else pt(1.9, 1.7)
-		beast("horse", at_p, yaw + (1.2 if ended() == 0 else -0.5), "stand" if ended() == 0 else "graze", 0.66)
+		beast("horse", at_p, yaw + (1.2 if ended() == 0 else -0.5), "stand" if ended() == 0 else "graze", 0.66)      # theme-lint: ok (a form of this kind)
 	_pose()
 
 
@@ -131,7 +131,7 @@ static func _draw_frame(f: PoiFine, _more: Dictionary) -> void:
 		f.box(Vector3(e * 0.95, 0.8, 0.0), Vector3(0.15, 2.1, 0.19), "timber", 1.0, Basis.IDENTITY, 0.94)      # the two that bear the drum, and their struts
 		f.pole(Vector3(e * 0.95, 0.0, 0.78), Vector3(e * 0.95, 1.1, 0.06), 0.06, 0.05, "timber", 0.85)
 		f.pole(Vector3(e * 0.95, 0.0, -0.78), Vector3(e * 0.95, 1.1, -0.06), 0.06, 0.05, "timber", 0.85)
-		f.box(Vector3(e * 0.95, DRUM_Y, 0.0), Vector3(0.18, 0.2, 0.23), "iron", 0.9)                          # the iron it turns in
+		f.box(Vector3(e * 0.95, DRUM_Y, 0.0), Vector3(0.18, 0.2, 0.23), "iron", 0.9)                          # the iron it turns in      # theme-lint: ok (a palette role of PoiStyle)
 	f.pole(Vector3(0.95, 1.6, 0.0), Vector3(0.95, 3.5, 0.0), 0.075, 0.055, "timber", 1.0, 8)              # the mast with its rungs of white paint
 	f.box(Vector3(0.95, 2.15, 0.075), Vector3(0.24, 2.45, 0.03), "bone", 0.9)
 	for q in 9:
@@ -145,20 +145,20 @@ static func _draw_drum(f: PoiFine, more: Dictionary) -> void:
 		for q in 15:                                         # the rope on it, turn by turn
 			var x := 0.5 + 0.052 * float(q)
 			f.lathe(PackedVector2Array([Vector2(0.15, x - 0.026), Vector2(0.182, x - 0.018), Vector2(0.19, x), Vector2(0.182, x + 0.018), Vector2(0.15, x + 0.026)]), 14, "rope", 0.9 + 0.16 * float(q % 2), 1.0, lie)
-	f.pole(Vector3(-1.34, 0.0, 0.0), Vector3(1.32, 0.0, 0.0), 0.032, 0.032, "iron", 0.9, 8)
-	f.pole(Vector3(1.3, 0.05, 0.0), Vector3(1.3, -0.4, 0.0), 0.036, 0.03, "iron", 1.05, 7)                # the crank
+	f.pole(Vector3(-1.34, 0.0, 0.0), Vector3(1.32, 0.0, 0.0), 0.032, 0.032, "iron", 0.9, 8)      # theme-lint: ok (a palette role of PoiStyle)
+	f.pole(Vector3(1.3, 0.05, 0.0), Vector3(1.3, -0.4, 0.0), 0.036, 0.03, "iron", 1.05, 7)                # the crank      # theme-lint: ok (a palette role of PoiStyle)
 	f.pole(Vector3(1.28, -0.38, 0.0), Vector3(1.66, -0.38, 0.0), 0.03, 0.036, "bone", 0.85, 9)
-	f.lathe(PackedVector2Array([Vector2(0.0, -0.03), Vector2(0.3, -0.03), Vector2(0.3, 0.03), Vector2(0.0, 0.03)]), 18, "iron", 0.85, 1.0, Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(-1.2, 0.0, 0.0)))
+	f.lathe(PackedVector2Array([Vector2(0.0, -0.03), Vector2(0.3, -0.03), Vector2(0.3, 0.03), Vector2(0.0, 0.03)]), 18, "iron", 0.85, 1.0, Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(-1.2, 0.0, 0.0)))      # theme-lint: ok (a palette role of PoiStyle)
 	for q in 12:                                             # the wheel the pawl drops into
 		var a := TAU * float(q) / 12.0
-		f.box(Vector3(-1.2, sin(a) * 0.32, cos(a) * 0.32), Vector3(0.055, 0.09, 0.05), "iron", 1.15, Basis(Vector3.RIGHT, -a + 0.5), 0.5)
+		f.box(Vector3(-1.2, sin(a) * 0.32, cos(a) * 0.32), Vector3(0.055, 0.09, 0.05), "iron", 1.15, Basis(Vector3.RIGHT, -a + 0.5), 0.5)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 ## The pawl: a long wooden arm with an iron tooth, hung in its middle; its near end in reach.
 static func _draw_pawl(f: PoiFine, _more: Dictionary) -> void:
 	f.pole(Vector3(0.0, 0.12, -0.12), Vector3(0.0, -0.12, 0.62), 0.032, 0.042, "timber", 1.15, 8)
-	f.blade(PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.045, 0.1), Vector2(0.0, 0.2)]), 0.02, "iron", Transform3D(Basis(Vector3.RIGHT, -0.9), Vector3(0.0, 0.1, -0.08)), 1.1)
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.06, 0.05), Vector2(0.0, 0.05)]), 10, "iron", 1.1, 1.0, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.03, 0.05, 0.1)))
+	f.blade(PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.045, 0.1), Vector2(0.0, 0.2)]), 0.02, "iron", Transform3D(Basis(Vector3.RIGHT, -0.9), Vector3(0.0, 0.1, -0.08)), 1.1)      # theme-lint: ok (a palette role of PoiStyle)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.06, 0.05), Vector2(0.0, 0.05)]), 10, "iron", 1.1, 1.0, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.03, 0.05, 0.1)))      # theme-lint: ok (a palette role of PoiStyle)
 	f.pole(Vector3(0.0, 0.05, 0.1), Vector3(0.0, -1.02, 0.1), 0.05, 0.06, "timber", 0.9, 7)
 	for q in 3:
 		f.lathe(PackedVector2Array([Vector2(0.045, 0.0), Vector2(0.05, 0.02), Vector2(0.045, 0.04)]), 9, "cloth", 1.0, 1.0, Transform3D(Basis(Vector3.RIGHT, 1.9), Vector3(0.0, -0.06 - 0.016 * float(q), 0.44 + 0.055 * float(q))))
@@ -178,11 +178,11 @@ static func _draw_bellpost(f: PoiFine, _more: Dictionary) -> void:
 
 
 static func _draw_bell(f: PoiFine, _more: Dictionary) -> void:
-	f.pole(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.3, 0.0), 0.025, 0.025, "iron", 1.0, 6)
-	f.lathe(PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.07, 0.05), Vector2(0.12, -0.01), Vector2(0.145, -0.16), Vector2(0.17, -0.27), Vector2(0.235, -0.36), Vector2(0.24, -0.4), Vector2(0.2, -0.4), Vector2(0.15, -0.28), Vector2(0.0, -0.1)]), 20, "gold", 0.62)
-	f.lathe(PackedVector2Array([Vector2(0.158, -0.2), Vector2(0.172, -0.21), Vector2(0.164, -0.23)]), 20, "gold", 0.9)
-	f.pole(Vector3(0.0, -0.1, 0.0), Vector3(0.0, -0.42, 0.0), 0.014, 0.018, "iron", 0.8, 5)
-	f.lathe(PackedVector2Array([Vector2(0.0, -0.5), Vector2(0.045, -0.47), Vector2(0.045, -0.43), Vector2(0.0, -0.4)]), 9, "iron", 0.9)
+	f.pole(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.3, 0.0), 0.025, 0.025, "iron", 1.0, 6)      # theme-lint: ok (a palette role of PoiStyle)
+	f.lathe(PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.07, 0.05), Vector2(0.12, -0.01), Vector2(0.145, -0.16), Vector2(0.17, -0.27), Vector2(0.235, -0.36), Vector2(0.24, -0.4), Vector2(0.2, -0.4), Vector2(0.15, -0.28), Vector2(0.0, -0.1)]), 20, "gold", 0.62)      # theme-lint: ok (a palette role of PoiStyle)
+	f.lathe(PackedVector2Array([Vector2(0.158, -0.2), Vector2(0.172, -0.21), Vector2(0.164, -0.23)]), 20, "gold", 0.9)      # theme-lint: ok (a palette role of PoiStyle)
+	f.pole(Vector3(0.0, -0.1, 0.0), Vector3(0.0, -0.42, 0.0), 0.014, 0.018, "iron", 0.8, 5)      # theme-lint: ok (a palette role of PoiStyle)
+	f.lathe(PackedVector2Array([Vector2(0.0, -0.5), Vector2(0.045, -0.47), Vector2(0.045, -0.43), Vector2(0.0, -0.4)]), 9, "iron", 0.9)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 ## What its strokes mean: strokes in white, and beside them a bar (stop), a hand up, a hand down. The fourth row is under dirt until somebody rubs it.
@@ -236,7 +236,7 @@ static func _draw_boards(f: PoiFine, more: Dictionary) -> void:
 		else:
 			f.box(Vector3(x, 0.0, 0.02 * sin(float(q) * 3.0)), Vector3(0.185, 0.04, 1.42), "plank", 0.78 + 0.07 * float(q % 3))
 			for e: float in [-1.0, 1.0]:
-				f.box(Vector3(x, 0.022, e * 0.6), Vector3(0.028, 0.012, 0.028), "iron", 1.1)
+				f.box(Vector3(x, 0.022, e * 0.6), Vector3(0.028, 0.012, 0.028), "iron", 1.1)      # theme-lint: ok (a palette role of PoiStyle)
 	f.box(Vector3(0.0, -0.12, 0.0), Vector3(1.3, 0.02, 1.14), "dark", 0.35)                                # and under them it goes down
 
 
@@ -245,16 +245,16 @@ static func _draw_load(f: PoiFine, more: Dictionary) -> void:
 	f.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.27, 0.0), Vector2(0.36, 0.16), Vector2(0.37, 0.34), Vector2(0.33, 0.46), Vector2(0.3, 0.46), Vector2(0.33, 0.32), Vector2(0.24, 0.08), Vector2(0.0, 0.06)]), 18, "plank", 0.8)
 	for y: float in [0.1, 0.4]:
 		var r := 0.335 if y < 0.2 else 0.362
-		f.lathe(PackedVector2Array([Vector2(r, y - 0.025), Vector2(r + 0.018, y), Vector2(r, y + 0.025)]), 18, "iron", 1.0)
+		f.lathe(PackedVector2Array([Vector2(r, y - 0.025), Vector2(r + 0.018, y), Vector2(r, y + 0.025)]), 18, "iron", 1.0)      # theme-lint: ok (a palette role of PoiStyle)
 	for e: float in [-1.0, 1.0]:
-		f.pole(Vector3(e * 0.35, 0.36, 0.0), Vector3(e * 0.16, 0.74, 0.0), 0.018, 0.018, "iron", 1.1)
-		f.pole(Vector3(e * 0.16, 0.74, 0.0), Vector3(0.0, 0.8, 0.1), 0.018, 0.018, "iron", 1.1)
+		f.pole(Vector3(e * 0.35, 0.36, 0.0), Vector3(e * 0.16, 0.74, 0.0), 0.018, 0.018, "iron", 1.1)      # theme-lint: ok (a palette role of PoiStyle)
+		f.pole(Vector3(e * 0.16, 0.74, 0.0), Vector3(0.0, 0.8, 0.1), 0.018, 0.018, "iron", 1.1)      # theme-lint: ok (a palette role of PoiStyle)
 	match int(more["has"]):
 		0:                                                   # seven tin boxes, and a tally
 			for q in 7:
 				var at := Vector3(-0.15 + 0.15 * float(q % 3), 0.42 + 0.11 * floorf(float(q) / 3.0), -0.08 + 0.05 * float(q % 2))
-				f.box(at, Vector3(0.13, 0.1, 0.19), "iron", 1.35 + 0.1 * float(q % 2), Basis(Vector3.UP, 0.2 * sin(float(q) * 2.0)), 0.92)
-				f.box(at + Vector3(0.0, 0.055, 0.0), Vector3(0.06, 0.02, 0.03), "iron", 0.9)
+				f.box(at, Vector3(0.13, 0.1, 0.19), "iron", 1.35 + 0.1 * float(q % 2), Basis(Vector3.UP, 0.2 * sin(float(q) * 2.0)), 0.92)      # theme-lint: ok (a palette role of PoiStyle)
+				f.box(at + Vector3(0.0, 0.055, 0.0), Vector3(0.06, 0.02, 0.03), "iron", 0.9)      # theme-lint: ok (a palette role of PoiStyle)
 			f.box(Vector3(0.05, 0.52, 0.24), Vector3(0.34, 0.24, 0.03), "char", 1.6, Basis(Vector3.RIGHT, -0.35))
 			for q in 6:
 				f.box(Vector3(-0.07 + 0.045 * float(q), 0.525, 0.262), Vector3(0.012, 0.08 + 0.03 * float(q % 2), 0.012), "bone", 1.3, Basis(Vector3.RIGHT, -0.35) * Basis(Vector3.BACK, 0.4 * sin(float(q) * 1.7)))
@@ -283,11 +283,11 @@ static func _draw_coil(f: PoiFine, _more: Dictionary) -> void:
 
 
 static func _draw_lamp(f: PoiFine, _more: Dictionary) -> void:
-	f.lathe(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.1, -0.02), Vector2(0.1, 0.02), Vector2(0.0, 0.03)]), 12, "iron", 1.0)
-	f.lathe(PackedVector2Array([Vector2(0.11, 0.25), Vector2(0.05, 0.31), Vector2(0.0, 0.33)]), 12, "iron", 1.0)
+	f.lathe(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.1, -0.02), Vector2(0.1, 0.02), Vector2(0.0, 0.03)]), 12, "iron", 1.0)      # theme-lint: ok (a palette role of PoiStyle)
+	f.lathe(PackedVector2Array([Vector2(0.11, 0.25), Vector2(0.05, 0.31), Vector2(0.0, 0.33)]), 12, "iron", 1.0)      # theme-lint: ok (a palette role of PoiStyle)
 	for q in 4:
 		var a := TAU * (float(q) + 0.5) / 4.0
-		f.pole(Vector3(cos(a) * 0.095, 0.0, sin(a) * 0.095), Vector3(cos(a) * 0.095, 0.26, sin(a) * 0.095), 0.01, 0.01, "iron", 1.1, 4)
+		f.pole(Vector3(cos(a) * 0.095, 0.0, sin(a) * 0.095), Vector3(cos(a) * 0.095, 0.26, sin(a) * 0.095), 0.01, 0.01, "iron", 1.1, 4)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 # ------------------------------------------------------------------ he works it
