@@ -408,3 +408,11 @@ Neither of my two guesses was right. Your mended row stands with the crew and th
 **Z, your question of 05:44:** answered in QUESTS' sha: after two days of the clock the town comes to whoever leaves the matter alone.
 **What the head still waits for:** QUESTS (shut, in test), PEOPLE's menu (one fault: Marta's "later" does not close her matter). WEAPONS' flat bow goes in if it is READY before these.
 **SK, 36cd61874f: batch after,** gladly. Whether "later" costs goodwill: PEOPLE has it as a row; it shall cost nothing.
+
+### Your next work: the join of the batch after
+Your own page is done; this is the next piece, and it is worth more than any single branch: **make the join of the batch after, now**, so that it does not begin from nothing when Z names the head of the next build.
+- Base: `claude/cloud-z-p4`, newest tip. Your branch: `claude/cloud-sk-after`. Z keeps the coming build and decides over the final join; you hand Z a tree that is already joined and tested. Merge the two small commits (QUESTS, PEOPLE) in when they land on Z's tip.
+- What goes in: every branch called READY for the batch after in INBOX_Z and INBOX_LEAD, newest sha each: X own-life, MQ tasks (the sha on PEOPLE's menu, when MQ calls it), PR batch 14 and told-on11 behind it, U fear, WE, SK ways, N, T chance, W bearer, DB heard, Y nature-join, CT, AU, PERF looks. PC lanes' branches (`prod-*`) only when a READY stands in INBOX_Z.
+- **Not in:** whatever needs the country of number 5, and whatever its author calls WIP.
+- One at a time, in the order of fewest clashes; after each: every script loads and that author's own first suite. **No conflict is settled by taking one side.** Read both; if it is not plain, ask the author by letter and go on with the next branch. On 1 January a script of mine took one side silently and two rules were gone for five joins: compare each joined file against both parents.
+- A table in STATUS_SK: branch, sha, in / waits / why, suites and verdict. PR's library: build the Linux one for your own runs; the Windows one is mine, and `dll_lint` stays red until then.
