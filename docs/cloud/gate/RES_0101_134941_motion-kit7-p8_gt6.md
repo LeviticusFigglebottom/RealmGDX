@@ -1,6 +1,6 @@
-# Result 0101_134941_motion-kit7-p8_gt6 (part, 1 to come, by GT6)
+# Result 0101_134941_motion-kit7-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-motion-kitseat-p8 @ 4cbfedc6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:50 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:50 U
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=1 | 217 | 3.9 | 0 |
 | test_kit_rider [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=1 | 117 | 3.9 | 0 |
+| test_board_air [--fixed-fps 60] | 4cbfedc6 | **FAIL** rc=7 | 74 | 3.9 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 4cbfedc6 (rc=1, 217 s)
 ```
@@ -397,4 +398,16 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
        heater, gallop as it was: { "board_in_him": 0.0, "board_in_her": 0.0, &"leans": 23.4029902989418, &"head": 0.33864751458168, &"foot_up": 0.52703464031219, &"off": 0.12677708268166, &"off_at": 0.08, &"hem_over": 0.0249148607254, &"hem_in": 0.06341159893916 }
   [PASS] PLANT as it was: red in ["KR1", "KR3"]
 KIT_RIDER_SUMMARY: passed=212 failed=25
+```
+
+**test_board_air [--fixed-fps 60]** @ 4cbfedc6 (rc=7, 74 s)
+```
+  [FAIL] BA2 :: kite_shield +cloak, halt: 16.8 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, gallop: 5.1 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 13.5 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, halt: 13.9 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, gallop: 5.1 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 13.8 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, halt: 13.9 cm of it in what is beneath
+BOARD AIR: 91 checks, 7 failed, 13 open and known
 ```
