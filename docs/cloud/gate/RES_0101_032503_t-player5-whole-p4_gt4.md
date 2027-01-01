@@ -1,6 +1,6 @@
-# Result 0101_032503_t-player5-whole-p4_gt4 (part, 08:19 UTC, 3 to come)
+# Result 0101_032503_t-player5-whole-p4_gt4 (part, 08:23 UTC, 1 to come)
 - branch: claude/cloud-t-as-player-p4; run on 7250ded8, f20781d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 2 not green; SCRIPT ERROR 0
 
 On the newer f20781d5 from here: test_z_one_on_the_way, test_z_audit2, test_leaving_asks.
 
@@ -12,6 +12,7 @@ On the newer f20781d5 from here: test_z_one_on_the_way, test_z_audit2, test_leav
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 265 | 3.5 | 0 | - | 7250ded8 |
 | test_z_one_on_the_way | - | RED (exit 1) | 188 | 5.0 | 0 | - | f20781d5 |
+| test_z_audit2 | - | RED (exit 1) | 309 | 5.6 | 0 | - | f20781d5 |
 
 test_z_one_on_the_way, the failing lines:
 ```
@@ -20,4 +21,12 @@ FAIL OW3 then the next, and only the next; the first still answers -- [["stray h
 ONE ON THE WAY: 7/9 passed
 ```
 
-To come: test_z_audit2, test_leaving_asks, test_z_one_on_the_way (as before)
+test_z_audit2, the failing lines:
+```
+FAIL ZA2 the first goal is asked for by day  [Find a bed for the night at the Sunken Flagon. | d36196 15:02 (+0h02)]
+FAIL ZA3 at the Flagon's door the goal is met  [flagon @6m '' -> at the door flagon, goal 'Find a bed for the night at the Sunken Flagon.', d36196 15:07 (+0h07)]
+FAIL ZA4 a word with Marta in the street does not meet 'Go into the Flagon ...'  [d36197 10:12 (+19h12), talked true ('[@interact] Talk to Marta Quillfeather'), counted 1, step ask, goal 'Ask Marta what is wrong.']
+Z AUDIT2: 27/30 passed
+```
+
+To come: test_leaving_asks
