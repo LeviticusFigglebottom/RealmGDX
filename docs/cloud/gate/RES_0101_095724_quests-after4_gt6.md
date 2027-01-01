@@ -4,6 +4,11 @@
 
 taken by GT6: suites test_first_evening_hall, test_orientation_live, test_one_truth, test_orientation_never_sticks, test_orientation_line, test_talk_scenes, 09:58 UTC. **What is not named here is free.**
 
+**test_orientation_live on f2cd6525: two rows red, by SK's new row and not by the line.** Since the join with cloud-sk-after Marta keeps one row more: `scene:keep:ways_marta`, "Who here could teach me something?". The line runs whole from her first word to the fire (every other row green), but OL1 and OL9 ask for her page word by word:
+- OL1, after his promise: she has now [the teachers' row, a bed, goodbye], the test wants [a bed, goodbye], "and no small talk";
+- OL9, after he has refused: her kept rows are now two (the teachers, "I'll look for Wilkin after all."), the test wants the second alone.
+To be decided by QUESTS and SK: shall the question after teachers stand there already in the first evening, beside the bed, while Wilkin is out on the crag? If yes, the two rows of the test take it in; if no, `ways_marta` waits for the end of the line.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_hall | f2cd6525 | pass | 299 | 5.9 | 0 |
