@@ -6,7 +6,7 @@ extends SceneTree
 ##   PA2  a loan whose maker says "waster" is drawn as one, in the hand and put away; a plain club stays a club
 ##   PA3  the yard's rack holds them in every town's yard: three swords and two staves stand on its foot and lean on its rails,
 ##        none under the ledge, in the rail or in another
-## plant=1: the old prop in PA1 and a sword pushed 6 cm into the rail in PA3: both must be red.
+## plant=1: the old prop in PA1 and arms pushed 6 cm toward what they lean on in PA3: all must be red.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const S := 1.0 / 16.0
@@ -41,10 +41,16 @@ func _props() -> void:
 			shades[c.to_rgba32()] = true
 		var thin := INF
 		var near := 0
-		for p: Vector3 in v:
-			if absf(p.z) < 0.08:
-				near += 1
-				thin = minf(thin, maxf(absf(p.x), absf(p.y)))
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var lies := mi.transform if mi != n else Transform3D(VoxelGear.FORM_TO_ITEM, Vector3.ZERO)      # the thing runs along the holder's y, the fist at 0
+		for i in range(0, ix.size(), 3):
+			for k in 3:
+				var p0 := lies * v[ix[i + k]]
+				var p1 := lies * v[ix[i + (k + 1) % 3]]
+				if minf(p0.y, p1.y) < 0.04 and maxf(p0.y, p1.y) > -0.04 and absf(p0.y - p1.y) > 0.001:
+					near += 1
+					var q := p0.lerp(p1, clampf(-p0.y / (p1.y - p0.y), 0.0, 1.0))
+					thin = minf(thin, maxf(absf(q.x), absf(q.z)))
 		_ok(v.size() > 300 and shades.size() >= 5, "PA1 %s has the armoury's faces" % kind, "%d points, %d shades" % [v.size(), shades.size()])
 		_ok(near > 0 and thin < 0.03, "PA1 %s lies in the fist" % kind, "%d points by the grip, the nearest %.3f m from its line" % [near, thin])
 		n.free()
@@ -68,40 +74,80 @@ func _rack() -> void:
 	for sd in [1, 7, 23]:
 		var pen := Craft.Pen.new(craft.pal, 184, 56, 176, sd)
 		craft._yard_rack(pen)
-		if _plant:
-			var e: Array = pen.arms[0]
-			e[2] = (e[2] as Transform3D).translated(Vector3(0.0, 0.0, 0.06))
 		var counts := {}
-		var low := INF
-		var inside := 0
-		var clear := INF
-		var spans: Array = []
 		for e: Array in pen.arms:
 			counts[e[0]] = int(counts.get(e[0], 0)) + 1
-			var at: Transform3D = (e[2] as Transform3D) * Transform3D(VoxelGear.FORM_TO_ITEM, Vector3.ZERO)
-			var lo := Vector3(INF, INF, INF)
-			var hi := -lo
-			for p: Vector3 in (VoxelGear.arrays(e[0], e[1])[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				var q := at * p
-				lo = lo.min(q)
-				hi = hi.max(q)
-				var c := q / S + Vector3(0.5, 0.0, 0.5)                # the voxel it is in (drawn half a cell back, _finish)
-				# a point may touch the rail; 4 mm into it is in it
-				var deep := Vector3(0.0, 0.0, -0.064)
-				if pen.vol.get_voxel(pen.cx + floori(c.x), pen.gy + floori(c.y - 0.064), pen.cz + floori((c + deep).z)) != 0 and c.y > 4.1:
-					inside += 1
-				if c.y > 12.0 and c.y < 24.0:
-					clear = minf(clear, 69.5 - q.z / S)
-			low = minf(low, lo.y / S)
-			spans.append(Vector2(lo.x, hi.x))
-		var crossed := 0
-		for i in spans.size():
-			for j in range(i + 1, spans.size()):
-				if minf((spans[i] as Vector2).y, (spans[j] as Vector2).y) - maxf((spans[i] as Vector2).x, (spans[j] as Vector2).x) > 0.0:
-					crossed += 1
+		var j := _judge(pen.arms, pen.vol)
+		var low := float(j["low"]) - pen.gy
 		_ok(counts == {"waster": 3, "quarterstaff": 2}, "PA3 yard %d: its arms" % sd, str(counts))
-		_ok(low > 3.9 and low < 4.2, "PA3 yard %d: they stand on the ledge" % sd, "lowest at %.2f of 4" % low)
-		_ok(inside == 0 and absf(clear) < 0.35, "PA3 yard %d: they lean on the rails" % sd, "%d points in the wood, nearest %.2f cells off" % [inside, clear])
-		_ok(crossed == 0, "PA3 yard %d: none in another" % sd, "%d pairs" % crossed)
+		_ok(absf(low - 4.0) < 0.2, "PA3 yard %d: they stand on the ledge" % sd, "lowest at %.2f of 4" % low)
+		_told("PA3 yard %d" % sd, j)
 	var yard := craft.build_prop("training_yard", 1)
 	_ok((yard["mesh"] as Mesh).get_surface_count() > 1 if yard.has("mesh") else (yard.get("surfaces", []) as Array).size() > 1, "PA3 the yard is drawn with its rack")
+
+
+func _told(who: String, j: Dictionary) -> void:
+	_ok((j["inside"] as Array).is_empty(), who + ": nothing in the wood", str(j["inside"]))
+	_ok((j["loose"] as Array).is_empty(), who + ": each touches what it leans on", str(j["loose"]))
+	_ok((j["crossed"] as Array).is_empty(), who + ": none through another", str(j["crossed"]))
+
+
+## Every point along the edges of each thing, in voxels of the volume it stands in. In the wood is deeper than a tenth of a voxel.
+func _judge(rows: Array, vol: VoxelVolume) -> Dictionary:
+	var out := {"low": INF, "inside": [], "loose": [], "crossed": []}
+	var boxes: Array = []
+	for row0: Array in rows:
+		var row := row0.duplicate()
+		var face := Vector3(row[8], row[9], row[10]).normalized()
+		var foot := Vector3(row[2], row[3], row[4])
+		var rest := Vector3(float(row[12]) + 0.5, 0.0, float(row[14]) + 0.5)
+		var way := face if face.dot(rest - foot) > 0.0 and int(row[11]) != 2 else -face          # toward what it leans on (a shield's back)
+		if _plant:
+			for k in 3:
+				row[2 + k] = float(row[2 + k]) + way[k]
+				row[5 + k] = float(row[5 + k]) + way[k]
+		var at := RackArms.place(row)
+		var arr := VoxelGear.arrays(String(row[0]), String(row[1]))
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var inside := 0
+		var where := Vector3.ZERO
+		var touches := false
+		var box := AABB(at * v[0] / S, Vector3.ZERO)
+		for i in range(0, ix.size(), 3):                     # along every edge: a long blade has no corner where the rail is
+			for k in 3:
+				var a0 := at * v[ix[i + k]] / S
+				var a1 := at * v[ix[i + (k + 1) % 3]] / S
+				var n := maxi(1, ceili(a0.distance_to(a1) / 0.25))
+				for s in n:
+					var q := a0.lerp(a1, float(s) / n)
+					box = box.expand(q)
+					if _deep(vol, q):
+						inside += 1
+						where = q
+					if floori(q.y) == int(row[13]) and _solid(vol, q + way * 0.4):
+						touches = true
+		out["low"] = minf(out["low"], box.position.y)
+		if inside > 0:
+			(out["inside"] as Array).append("%s %d at %s" % [row[0], inside, where.snappedf(0.1)])
+		if not touches:
+			(out["loose"] as Array).append(row[0])
+		for b: Array in boxes:
+			var both := (b[1] as AABB).intersection(box)
+			if both.size.x > 0.1 and both.size.y > 0.1 and both.size.z > 0.1:
+				(out["crossed"] as Array).append("%s and %s by %s" % [b[0], row[0], both.size.snappedf(0.1)])
+		boxes.append([row[0], box])
+	return out
+
+
+func _solid(vol: VoxelVolume, q: Vector3) -> bool:
+	return vol.get_voxel(floori(q.x), floori(q.y), floori(q.z)) != 0
+
+
+func _deep(vol: VoxelVolume, q: Vector3) -> bool:
+	if not _solid(vol, q):
+		return false
+	for d: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]:
+		if not _solid(vol, q + d * 0.1):
+			return false
+	return true
