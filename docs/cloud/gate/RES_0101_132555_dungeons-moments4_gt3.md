@@ -1,7 +1,7 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 8 to come, 14:56 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (part, 7 to come, 15:03 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_loot_rules, test_db_loot_ten, test_site_deal, test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_loot_rules, test_db_loot_ten, test_site_deal, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken by GT3, the whole list, on 3f15a77efc: test_every_script_loads test_site_moments test_site_moments_played__kinds_graves test_site_moments_played__kinds_gallery test_site_moments_played__kinds_water test_db_posts test_db_loot_rules test_db_loot_ten test_site_deal test_db_bosses_unit places_table.**
 
@@ -9,16 +9,28 @@
 
 **test_site_moments RED in MO4 alone (6 of 7):** "an older country has none; what is dealt goes through a save". The row joins two things and does not print which failed. GT3 reads it so, not proved by a run: `kept` compares `JSON.stringify(JSON.parse_string(JSON.stringify(m)))` with `JSON.stringify(m)`. JSON knows no whole numbers, so each int of `m` comes back a float and is written `1.0` instead of `1`; with one int in the moment the two can never be alike. Then it is the row, unless the game itself compares these numbers by type after a load. Two rows instead of one would tell it from the older country.
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_db_posts | PASS | 819 | 4.5 | 2 |
 | test_every_script_loads | PASS | 155 | 3.5 | 2 |
 | test_site_moments | **red** | 161 | 4.2 | 2 |
+| test_site_moments_played_kinds_gallery | **red** | 471 | 5.5 | 2 |
 
 test_site_moments:
 ```
   [FAIL] MO4 an older country has none; what is dealt goes through a save
 SUMMARY: 6/7 PASS, 1 FAIL
+```
+
+test_site_moments_played_kinds_gallery:
+```
+  [FAIL] GG3 behind: he does not pass (36), the way round is 42 m, and the way out is open -- round 137, out 101
+  [FAIL] GG4 behind: loaded, it lies there -- 36
+  [FAIL] GG3 walk: he does not pass (36), the way round is 41 m, and the way out is open -- round 140, out 236
+  [FAIL] GG4 walk: loaded, it lies there -- 36
+  [FAIL] GG3 strike: he does not pass (36), the way round is 40 m, and the way out is open -- round 133, out 133
+  [FAIL] GG4 strike: loaded, it lies there -- 36
+SUMMARY: 11/17 PASS, 6 FAIL
 ```
