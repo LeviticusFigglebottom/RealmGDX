@@ -281,5 +281,5 @@ CLOAK_UNDER_BOARD_SUMMARY: passed=51 failed=13
 
 **test_cloak_falls: only CF7 is red, the walk, in both dresses, and it is the old one of this branch:** 16.9 degrees, last link 1.8 more than the first, hem 121 mm. The same two rows stood at 17 degrees with 105 to 123 mm on cloak, cloak3, cloak5 and cloak9 of 31 December; batch 11 (968a66c2) was green.
 
-**test_cloak_under_board: CB1 and CB2 red in the rolls** (every line above): cloth before the shield in all nine rolls (7 to 262 cells, 7.7 to 28.1 cm), and in three rows a calf goes deeper through the cloth than it did (kite and mail, roll_back 16.1 cm against 8.1; round, short woman, back 7.5 against 2.4 and roll_ahead 11.2 against -6.8). test_cloak_statures is green.
+**test_cloak_under_board: CB1 and CB2 red in the rolls** (every line above): cloth before the shield in all nine rolls (7 to 262 cells, 7.7 to 28.1 cm), and in four rows a calf goes deeper through the cloth than it did (kite and mail, roll_back 16.1 cm against 8.1; round, short woman, back 7.5 against 2.4 , roll_ahead 11.2 against -6.8 and roll_left 27.5 against 8.4). test_cloak_statures is green.
 
