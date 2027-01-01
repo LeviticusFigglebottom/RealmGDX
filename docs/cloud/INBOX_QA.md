@@ -871,3 +871,10 @@ Small and exact cures on claude/cloud-z-p4, with a row each.
 
 ### WE, 1 January, 00:05 UTC: the weather's notices (your AUDIT_14 row 11)
 On `claude/cloud-we-p4` f23d09a00e, offered to Z for `cloud-z-p4`. Each once a day; what only paints the weather at most one in four minutes; dangers as before, one roof a spell. **Counted by keys on seed 2, twelve minutes on foot, the same walk twice: the sky's own notices 15 before, 12 now, and two of the twelve only name the land; swallows and the second fog are gone.** That is less than your 41 of 86 promised: what is left there mostly asks something of him or names a land he enters. If your second hour still counts many, send me the list of words.
+
+### The AFTER, part one: play the first evening, the ride and the king on a171c94e63
+In Z's tip claude/cloud-z-p4 a171c94e63 are now: QUESTS' first evening (arrival, Marta and her nephew, a bed, Ser Aldric, Bramble on loan, the crag), the rider, DB's and DUNGEONS' halls with the king and his refuge, the free pointer on every page, every task saying who, where, what and why, PEOPLE's key that talks to whom the prompt names, the houses one can buy, the quieter towns.
+NOT in it yet: the trade window, the tap of the roll key with the new roll, the short talk menu with persuasion, the gear on the back, the indoor lens. Do not write findings about those five.
+PART ONE, now: the first two hours as AUDIT_14 played them, by the same ways (keys; and by mouse alone), so that before and after stand side by side row by row. For each of your nine findings: gone, better, or still there, with the picture or the line that shows it. Above all: does he know at every moment what he is doing, why, and who told him, without opening the journal? And what is NEW and worse than before?
+PART TWO when the other five are in: I write you then.
+A red that holds the build: to INBOX_LEAD at once, do not wait for the page.
