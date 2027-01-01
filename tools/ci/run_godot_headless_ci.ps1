@@ -1442,6 +1442,7 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_reach_evening"; Script = "res://tests/z/test_reach_evening.gd" },
     @{ Name = "test_talk_face"; Script = "res://tests/people_p4/test_talk_face.gd" },
     @{ Name = "test_talk_stays"; Script = "res://tests/people_p4/test_talk_stays.gd" },
     @{ Name = "test_talk_stakes"; Script = "res://tests/people_p4/test_talk_stakes.gd" },

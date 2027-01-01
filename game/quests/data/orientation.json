@@ -24,6 +24,12 @@
       "act": "Go on",
       "hint": "A recruiting serjeant stands by the training yard with a drum and a roll; the war is close, and he is short of hands. {horse}"
     },
+    "elsewhere": {
+      "title": "{town}",
+      "body": "You are {name}, and you come up the road to {town} with the afternoon half gone. Nobody here has heard of you, and nobody is waiting.",
+      "act": "Go in",
+      "hint": "The inn lets its beds from dusk. Ask at any door that stands open: somebody will have work, or know who does."
+    },
     "takeover": {
       "title": "Your Place",
       "body": "{summary} {hook}",

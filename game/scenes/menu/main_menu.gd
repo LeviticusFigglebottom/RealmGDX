@@ -2802,6 +2802,8 @@ func start_place() -> String:
 
 func choose_start_place(place: String) -> void:
 	_start_place[player_slot] = place
+	if place != JourneyPlaces.HUB and _taking_over():
+		choose_takeover(0)                 # the life chosen is one of Belorgard's
 	if _on_origin_page():
 		_rebuild_wizard_step_body()
 
@@ -3146,6 +3148,13 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
+	# The roster's town is Belorgard, whatever place is chosen: its people under another town's name would be a false page, and their trade,
+	# house and master lie there (docs/cloud/z/REACH.md). Until a life can be taken over where it is lived, the page says so.
+	if start_place() != JourneyPlaces.HUB:
+		var only := _label(ScreenWords.w("menu.lives_only_in", {"place_name": ValleyMap.HOME_NAME}), &"SubtitleLabel", true)
+		only.name = "LivesOnlyAtHome"
+		detail.add_child(only)
+		return
 	var town := spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot)
 	if town.is_empty():
 		return

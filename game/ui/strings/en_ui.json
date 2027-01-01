@@ -4260,6 +4260,7 @@
     "menu.next_you_make_your_character_a": "Next you make your character: a face, the road that brought you here, and how you fight.",
     "menu.you_have": "You have {starting_coin}{join}.",
     "menu.live_as": "Live as {name}",
+    "menu.lives_only_in": "Only in {place_name} can you step into the life of someone who already lives there.",
     "menu.for_players_who_want_to_set_the": "For players who want to set the realm's rules by hand",
     "menu.done": "Done",
     "menu.every_rule_the_realm_is_grown": "Every rule the realm is grown from.",
