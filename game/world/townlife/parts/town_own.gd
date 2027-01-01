@@ -707,7 +707,9 @@ static func start_shop(tl: Object, lv: Node) -> Dictionary:
 	if ts.is_empty():
 		return {}
 	var bs: Array = (ts[0] as Dictionary)["businesses"]
-	for kind: Variant in JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []):
+	# cloud X: a life taken over brings its own trade (`journey.own_shop`, ValleyOwnLife); else the way to begin names the kinds.
+	var kinds: Array = (j as Dictionary).get("own_shop", JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []))
+	for kind: Variant in kinds:
 		for b: Dictionary in bs:
 			if (had == "" and String(b["kind"]) == String(kind)) or (had != "" and String(b["bid"]) == had):
 				return b

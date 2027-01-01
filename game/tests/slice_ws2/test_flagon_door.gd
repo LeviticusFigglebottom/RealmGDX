@@ -92,7 +92,8 @@ static func as_before() -> void:
 static var living_title := false
 
 
-static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
+## `into`: where it stands, the root window unless told otherwise.
+static func make_launcher(tree: SceneTree, tmp_root: String, tag: String, into: Node = null) -> RealmLauncher:
 	RoomsSwitch.new_journeys = rooms
 	FlagonDoor.one_verb = one_verb
 	var saves := tmp_root.path_join(tag + "_saves")
@@ -107,7 +108,7 @@ static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> Rea
 	launcher.saves_root = saves
 	launcher.prefs_dir = prefs
 	launcher.slot = 0
-	tree.root.add_child(launcher)
+	(into if into != null else tree.root as Node).add_child(launcher)
 	return launcher
 
 

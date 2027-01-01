@@ -4954,6 +4954,11 @@
    "collections": []
   },
   {
+   "id": "themes.lives.own_life",
+   "match": "themes/*/lives/own_life.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []

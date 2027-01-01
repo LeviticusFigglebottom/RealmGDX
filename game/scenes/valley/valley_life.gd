@@ -92,6 +92,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
+	add_provider(ValleyOwnLife.NAME, ValleyOwnLife.new())  # cloud X: a journey that takes over a life begins in it (x/valley_own_life.gd)
 	add_provider("wilkin_wagon", ValleyWagon.new())  # the first line: the Flagon's wagon on the crag and what is written in it (valley_wagon.gd)
 
 

@@ -1,0 +1,111 @@
+{
+ "_doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): whoever stands nearest to a life the journey takes over, on its first morning. Every sentence is a fact asked of ValleyOwnLife when it is said: the theme's words are lives/own_life.json.",
+ "id": "own_life",
+ "who": "own_life_caller",
+ "owner": "own_life",
+ "starts_when": [
+  "due"
+ ],
+ "speaks_first": {
+  "call": "{call}",
+  "how": "calls_then_opens",
+  "within_m": 6.0,
+  "opens_m": 2.6
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "when": [
+      "said_1"
+     ],
+     "say": "{said_1}"
+    },
+    {
+     "when": [
+      "said_2"
+     ],
+     "say": "{said_2}"
+    },
+    {
+     "when": [
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
+   ],
+   "again": [
+    {
+     "when": [
+      "matter_open"
+     ],
+     "say": "{matter}"
+    },
+    {
+     "when": [
+      "no_matter"
+     ],
+     "say": "{none}"
+    }
+   ],
+   "rows": [
+    {
+     "id": "yes",
+     "say": "{yes}",
+     "when": [
+      "matter_open"
+     ],
+     "do": "take",
+     "ends": true
+    },
+    {
+     "id": "money",
+     "say": "{ask_money}",
+     "answer": [
+      "{money}"
+     ]
+    },
+    {
+     "id": "home",
+     "say": "{ask_home}",
+     "when": [
+      "has_home"
+     ],
+     "answer": [
+      "{home}"
+     ]
+    },
+    {
+     "id": "people",
+     "say": "{ask_people}",
+     "answer": [
+      "{people}"
+     ]
+    },
+    {
+     "id": "no",
+     "say": "{no}",
+     "when": [
+      "matter_open"
+     ],
+     "do": "refuse",
+     "ends": true
+    },
+    {
+     "id": "bye",
+     "say": "{bye}",
+     "when": [
+      "!matter_open"
+     ],
+     "ends": true
+    }
+   ]
+  }
+ }
+}

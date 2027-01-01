@@ -1060,7 +1060,11 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
 	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
 		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
-	if opening_start and not bg_in.is_empty():
+	var own_life := opening_start and bool(bg_in.get("takeover", false)) and ValleyOwnLife.group_of(String(bg_in.get("role", ""))) != ""
+	if own_life:
+		journey["own_life"] = String(bg_in["role"])      # cloud X: he wakes in that life and somebody of it comes (ValleyOwnLife), from a fresh journey on
+		journey["kin"] = TownKin.WED_ONLY                # and on the evening after the one he is wed to, if he is
+	elif opening_start and not bg_in.is_empty():
 		journey["kin"] = "due"      # somebody of the past they chose comes on the first evening (TownKin), once, on a fresh journey only
 	WaysDown.begin(journey)                # cloud PR: who asks him down under the hills, from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
@@ -1069,6 +1073,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
 			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
+	var trade: Array = ValleyOwnLife.shop_of(String(bg_in.get("role", ""))) if own_life else []
+	if not trade.is_empty():
+		journey["own_shop"] = trade                  # cloud X: a merchant has his shop whatever way he began, a craftsman a workshop
+		journey["experience_business"] = ""
 
 	LoadTrace.add("boot.journey", lt)
 	lt = Time.get_ticks_usec()
