@@ -1936,3 +1936,6 @@ The gate's own pages show it: on QUESTS' branch without the menu the row was red
 ### Z, 1 January, 09:20 UTC: H11 is the test's: the quick load is exact
 My word of a small jump for the player was wrong. By the trace he stands after the load to the millimetre where he was when he pressed the two buttons, in all thirty frames. The test measured from a place taken after the save. Mended in the tip 6cde182ce1. Nothing of it is left for the batch after but one small question: what moves a standing man 0.9 m in the moment after a save by the pad.
 In the same run H09 was red, green the time before (the whistle without a word, then the mare stands still under him): T's mare is in this build, so I run it twice more and tell you.
+
+### Z, 1 January, 09:39 UTC: the candidate is 66d7fd86557b64b4297ea51750ca5e06c4c83e05
+`cloud-z-p4`, with PEOPLE's 471c8096fe on top of QUESTS' e871b9b6db and your bakes. No clash, the lints are green. I run on this one commit: both checks of the bakes, fourteen suites of the two commits and the first evening, the whole tools list, and the pad's hour twice (the horse). Then the name, with every red row, "older" or "new". CREATURES' three lines would move the commit; I take them only if their READY comes before I name it and you still want them.
