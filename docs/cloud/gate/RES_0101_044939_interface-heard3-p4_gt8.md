@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 2 to come, 21:01 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 21:02 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
+| test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
 | test_wild_evenings_journey_probe | PASS | 0 | 602 | 0 | 1 |
 
 **test_at_ease** (rc=0, 267 s)
@@ -52,6 +53,16 @@ TOWN ELECTION DAY: 2/5 passed
 
 **test_trade_window** (rc=0, 51 s)
 ```
+```
+
+**test_we_places_journey** (rc=1, 351 s)
+```
+    TOAST [d12 12:00] Belorgard's fever has passed. Those who had it are up and about again.
+FAIL WJ3 from autumn into winter: ice hangs from the mill  [60 days on: { "live": true, "acts": true, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 22, "season": "spring" }; it was { "live": true, "acts": true, "snow": 0, "frost": false, "wet": 0, "flood": 0, "dry": false, "thaw": false, "storm": false, "state": "clear", "falls": "", "air_c": 20, "season": "autumn" }]
+FAIL WJ3 and the card says so  [: The windmill | [Leave] | A post-mill on a rise, sails turning with the wind. The miller is dusted white a | Who is here | the miller, cursing the wind | Your purse | 136 | [1. Lend a hand for a few hours (6 copper] | Day work, once a day. | [2. Buy a sack of flour (4 coppers)] | Into your pack. | [3. Ask for news] | Working people hear everything. And maybe a place you have not found. | [4. Dress ]
+FAIL WJ4 F9 over the change of season: the autumn's mill, voxel for voxel
+PASS WJ7 no SCRIPT ERROR; never through the floor  [0 []]
+WE PLACES JOURNEY: 11/14 passed
 ```
 
 **test_wild_evenings_journey_probe** (rc=0, 602 s)
