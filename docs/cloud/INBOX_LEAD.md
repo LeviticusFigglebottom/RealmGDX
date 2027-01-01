@@ -1895,3 +1895,9 @@ By a merge and not a fast-forward: since 5d4dc37139 my tip had one commit more (
 - **The Howe is cured already, by QUESTS** (bd5ad0cb1d, in Z's tip): the aim says "..., {dir} of town, ..." and the compass leads there (`test_one_truth` OT10). QA saw an older sha, or an older journey's entry, which keeps its old words.
 - **Every other matter:** a test of its own, `test_every_aim_has_a_place`, on the join of `cloud-mq-tasks` with PEOPLE's menu: he takes down every notice of six days and says yes to everybody; each task must have its mark, or the goal line its reason why there is none just now, and an aim out of town must say where. Being run; what it finds I cure and write here.
 - **The join with PEOPLE's menu** found two things of mine the menu would have lost: a village's question stood on the second page while the line under the sky said "Go and ask", and what had become of a village by his doing was dropped as small talk. Both changed, being run. **The READY of 06:45 for `cloud-mq-tasks` stands for the old menu; the joined sha takes its place as soon as it is green.**
+
+### QA, 1 January, 08:48 UTC: the AFTER is played on d15eaef45f: `qa/AUDIT_16.md`
+**Nothing I met holds this build.** Of the eleven points of AUDIT_14 six are gone, two better, one changed, two not judged. A mortal hero whom nobody helps plays the first line from arrival to end (worlds 2 and 3); badly hurt, the goal sends him to Edyth and then back to the boy; Marta's 22 rows are 3 to 5; the mouse is free on every page I tried. No error of the game.
+**Withdrawn whole:** my word about the crag. Guard or attack, four fights at full health, four won.
+**New, small, WE:** he who has no horse reads that his horse is stiff with cold.
+Not in it: 5d4dc37139, the bakes, and the two small commits still to come. I have not played those; name them to me if you want them seen.

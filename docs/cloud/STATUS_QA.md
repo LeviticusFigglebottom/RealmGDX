@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+## The AFTER is played (08:48 UTC, 1 January 2027; it wins over everything below)
+**On d15eaef45f: `qa/AUDIT_16.md`. Nothing I met holds the build.** Both faults of AUDIT_15 are cured; a mortal hero plays the first line alone. Branch `claude/cloud-qa-p4e` has all drivers.
+**Left over:** the villages and Maud's loan on the final head, the refusal to its end and the sergeant, the line by mouse alone. None of it is blocked. What comes after d15eaef45f is not seen by me.
+
 ## Now, 1 January 2027 (QA, the same session; 05:45 UTC; it wins over everything below)
 **Part two is played on cbfbd58e7c: `qa/AUDIT_15.md`,** pictures `qa/look15/` (software renderer, NOT GPU-verified). Somebody who does not follow the line (worlds 1, 2; world 3 begun), three existing lives (world 1), trade and bed by mouse, the first line from the barrow to its end. No error of the game.
 **First of all:** in the barrow the goal line vanishes and the compass leads out, away from the boy. Letters with QUESTS, INTERFACE, WE, PEOPLE, LEAD.

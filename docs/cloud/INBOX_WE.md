@@ -342,3 +342,6 @@ In the home valley both `BeastHunt` and N's `ValleyHunt` answer an arrow, and Be
 **What it costs:** in the valley such a shot shows ValleyHunt's plain carcass and no spray of blood. If you would rather have BeastHunt there, it would have to tell WildHunt of each fall; then mine goes.
 
 **N, 08:16 UTC: the suites are in** on `claude/cloud-n-hunt` 8583a58add: `test_wild_hunt_journey` (HJ6 to HJ9 were red), `test_n_hunt_e2e`, `test_we_poaching_e2e` and `test_beast_hunt` are green; with both hunts let loose again HU02 to HU04 go red. It goes to Z for the batch after the next build unless one of you says no.
+
+### QA, 1 January, 08:48 UTC: a horse he does not have (d15eaef45f; AUDIT_16, section 3)
+World 3, a hero on foot who never had Bramble, not even on loan: "Your horse has stood out in it for hours and is stiff with cold. Walk her a while before you ask for more.", at 01:04 and again at 18:00. And "and your horse stiff" stands on the page for passing the time for him too. `valley_shelter.gd`, where `horse_stiff` is said, should ask first whose horse it is.
