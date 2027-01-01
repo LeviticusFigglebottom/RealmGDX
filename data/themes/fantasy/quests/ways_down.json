@@ -12,7 +12,7 @@
   "ask_again": "What else is under there?",
   "ask_none": "That's all the holes I know. If I find another I'll sell it to you.",
   "found_out": "{place} is marked on your map.",
-  "if_late": "Somebody else goes down, or nobody will.",
+  "if_late": "If you don't go down, somebody else will, or nobody.",
   "clock": "It hangs until somebody goes",
   "clock_taken": "You have said you will",
   "objective_hear": "{title}: hear what {who} has to say, {where}.",

@@ -1,7 +1,9 @@
 extends SceneTree
 ## Cloud MQ (QA AUDIT_9: "the country is worth going to, and nobody tells him that it is there"): what sends a newcomer out. New Journey
 ## by its buttons, by keys. Set by code, and said so: the guided road is put aside by its own choice in the journal (OrientationLine).
-##   HO1  while the road guides him nothing of this hangs or is said; the road's last word names a village, the way there, and why
+##   HO1  while the first evening guides him nothing of this hangs or is said; as soon as he goes his own way a notice hangs there and the line of
+##        one with nothing in hand names a village, the way there, and why; planted: an hour without a word. (Until 31 December the guided road
+##        said it as its last word; the road has been Wilkin's line since, and has none.)
 ##   HO2  the free goal line at home names that village and the compass has its place; no goal breaks off in the middle of a sentence
 ##   HO3  the board's card has a notice from a village among its five; clicked, the journal, the goal and the compass lead there
 ##   HO4  on the road and in the village the free goal line knows where he is
@@ -51,6 +53,7 @@ func _point() -> Vector3:
 
 func _run() -> void:
 	p = HL.new(self, "hamletboard%d" % seed_val)
+	p.own_way = false                                 # HO1 looks at the first evening, and lets it go
 	if not await p.boot(seed_val):
 		_gate("HO1", false, "New Journey boots")
 	else:
@@ -70,16 +73,15 @@ func _all() -> void:
 	var o := ValleyOrientation.of(p.v)
 	var before: bool = ValleyHamlets.guided(p.v) and b.board_rows(0).is_empty() and ValleyHamlets.free_goal(p.v) == ""
 	print("  guided %s, status '%s', %d notices, free goal '%s'" % [ValleyHamlets.guided(p.v), o.line().status(0), b.board_rows(0).size(), ValleyHamlets.free_goal(p.v)])
-	var toasts: Array = []
 	o.choose("skip")
-	await p.idle(0.3)
-	for l: Label in p.v.hud.find_children("*", "Label", true, false):
-		if l.is_visible_in_tree() and l.text.length() > 30:
-			toasts.append(l.text)
-	await p.idle(3.0)
+	ValleyHamlets.planted_still_guided = true
+	var mute: bool = ValleyHamlets.guided(p.v) and ValleyHamlets.free_goal(p.v) == ""
+	ValleyHamlets.planted_still_guided = false
+	await p.idle(3.3)
 	var rows := b.board_rows(0)
-	var said := ValleyHamlets.way_out(p.v)
-	_gate("HO1", before and not ValleyHamlets.guided(p.v) and rows.size() == 1 and said != "" and toasts.any(func(t: String) -> bool: return t.contains(said)), "the road's last word: %s" % said, "%s %s %s" % [before, str(rows.size()), str(toasts)])
+	var said := ValleyHamlets.free_goal(p.v)
+	var named: Array = p.recs().filter(func(r: Dictionary) -> bool: return said.contains(String(r["name"])))
+	_gate("HO1", before and mute and not ValleyHamlets.guided(p.v) and rows.size() == 1 and named.size() == 1, "he goes his own way: a notice hangs, and the line says: %s" % said, "%s %s %s %s" % [before, mute, str(rows.size()), str(named.size())])
 	if rows.is_empty():
 		return
 	var village := String(rows[0]["settlement_name"])
