@@ -440,6 +440,8 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			k = FRESH
 		elif bool(l.get("voice", false)) and not planted_stale:
 			k = VOICE
+		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
+			k = "deed"
 		var h := str(String(l["text"]).hash())
 		if int(said.get(h, -1)) == day and int(rank.get(k, 50)) > 20:                       # he has heard it from them today
 			continue

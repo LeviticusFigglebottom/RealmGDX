@@ -370,11 +370,13 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 		got.append([of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "The mill is on fire.", "kind": "place", "fresh": true}])])
 		talk.menus()._of(int(ctx["slot"]))["kept"].clear()          # (what they wanted would be said now, in its turn)
 		got[-1].append(of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": long, "kind": "news"}]))
+		talk.menus()._of(int(ctx["slot"]))["kept"].clear()
+		got[-1].append(of.call([{"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "We know who put the torch to it.", "kind": "town", "his": true}]))
 	TalkMenu.planted_stale = false
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
-	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
-	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"], "planted: fresh news sinks", got[1])
+	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
+	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"] and got[1][2] != ["town"], "planted: fresh news sinks", got[1])
 
 
 ## MU16. The names are gathered here from what stood on the panel, not from the menu's own book.

@@ -107,7 +107,7 @@ func _go() -> void:
 	await _shot("rein_in")
 	await p.idle(1.0)
 	await _until("the words to rein in stand there", func() -> bool: return p.hud_prompt().contains("Rein in at the bandit camp"), 4.0)
-	var told := p.hud_prompt()
+	var told: String = p.hud_prompt()
 	await p.key("E")
 	Input.action_release(&"sprint")
 	Input.action_release(&"move_forward")
