@@ -29,6 +29,7 @@ const THROW_S := 0.8              # time between throws while carrying
 const WALK_MPS := 3.0
 const FETCH_REACH_M := 0.6        # filling a bucket: this close to the source's stand point
 const THROW_RISE_M := 2.2         # the fire may be this far above / below the thrower's feet
+const UNDER_S := 1.0              # so long he stands under a fire he cannot reach before he throws at what he can
 const BASIC_RADIUS_M := 10.0      # sim.fire_response basic: only residents this near respond
 
 var region: MatterRegion
@@ -212,10 +213,12 @@ func step(dt: float) -> void:
 		r.t = float(r.t) + dt
 		match StringName(str(r.state)):
 			&"idle":
+				r.erase("looks")
 				if not f.is_empty():
 					if float(r.seen_t) < 0.0:
 						r.seen_t = _t
 					if _t - float(r.seen_t) < response_delay_s:
+						r["looks"] = f.pos                 # he stands and looks: his day's walk took him out of sight of it before he could act
 						continue
 					if mode == &"basic" and p.distance_to(f.pos) > BASIC_RADIUS_M:
 						continue
@@ -264,7 +267,15 @@ func step(dt: float) -> void:
 				_intent(id, &"throw", tgt)
 				var stand := tgt + (p - tgt).normalized() * (THROW_RANGE_M * 0.8)
 				stand.y = p.y
-				if p.distance_to(Vector3(tgt.x, p.y, tgt.z)) > THROW_RANGE_M or absf(tgt.y - p.y) > THROW_RISE_M:
+				var near := p.distance_to(Vector3(tgt.x, p.y, tgt.z)) <= THROW_RANGE_M
+				r["under"] = float(r.get("under", 0.0)) + dt if near and tgt.y - p.y > THROW_RISE_M else 0.0
+				if r.carrying and float(r.under) >= UNDER_S:      # a roof over his reach: the wall under it gets the water, and he goes for more
+					throw_water(id, Vector3(tgt.x, p.y + THROW_RISE_M, tgt.z))
+					r.carrying = false
+					r["under"] = 0.0
+					r.state = &"fetch" if water_sources.size() > 0 else &"idle"
+					r.t = 0.0
+				elif not near or absf(tgt.y - p.y) > THROW_RISE_M:
 					_move(id, p, stand, dt)
 				elif r.carrying and float(r.t) >= effective_throw_s():
 					throw_water(id, tgt)
