@@ -1775,3 +1775,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 21:43 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_riding_growers, 0101_idle_sk-after-sweep_gt3 test_camp_ground; 196 waiting)
 - 2027-01-01 22:02 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_merchant_shop, 0101_idle_sk-after-sweep_gt3 test_kin_greets_5; 178 waiting)
 - 2027-01-01 22:20 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_own_story_frontier, 0101_idle_sk-after-sweep_gt3 test_own_story_dark; 171 waiting)
+- 2027-01-01 22:39 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_config_region_reach, 0101_idle_sk-after-sweep_gt3 test_own_story_frontier.once_more; 168 waiting)
