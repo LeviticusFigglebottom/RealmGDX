@@ -1,8 +1,8 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 8 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **7 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, 09:49 UTC. **What is not named here is free.**
+taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
 **test_told_in_play on 64174805: 15 of 16, one row red: TP5, "he stands under ground: -1".** Everything above ground is heard (TP1 to TP4, the arrows 8 of 8 near and far, TP9 planted). He goes in at the mouth, and 30 frames later he is not below yet, so the bell, the molten floor and the held bow are not asked at all. `SettlementEntrances.enter` goes through `SiteDescent.go`, whose card holds the door until the level is built; whether he comes down a little later, or never, a copy that waits says here next (row "waits_for_the_level").
 
