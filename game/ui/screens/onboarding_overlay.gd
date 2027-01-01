@@ -343,6 +343,12 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 		_render_slot()
 
 
+## A played world (the valley, the Flagon, a settlement, a dungeon) shows none of the old arrival beats: people, the aim and the
+## journal tell him what he is doing.
+func put_away(slot: int) -> void:
+	set_quest_beat(slot, {})
+
+
 func clear_quest_beat(slot: int) -> void:
 	_quest_beats.erase(slot)
 	if slot == player_slot:

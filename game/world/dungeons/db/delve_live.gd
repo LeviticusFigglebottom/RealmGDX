@@ -91,7 +91,9 @@ static func mouth_line(lv: Node, e: Dictionary) -> String:
 	var host: Variant = lv.get(&"valley_gear")
 	var gear: Variant = (host as Object).get(&"gear") if is_instance_valid(host) else null
 	var larder := larder_word(gear as PlayerGear) if gear is PlayerGear else ""
-	return "\n" + line + ("; " + String((DelveSettings.text().get("larder", {}) as Dictionary).get(larder, "")) if larder != "" else "")
+	if larder != "" and bool(r.get("calm", false)):      # (nothing there to warn him of: then his stores are worth the sign's row)
+		line = DelveDanger.told(String(r.danger_line), String((DelveSettings.text().get("larder", {}) as Dictionary).get(larder, "")), String(r.size_row))
+	return "\n" + line
 
 
 ## What the mouth says of his stores while he can still turn back: "none" (nothing that feeds or mends him), "in_pack" (he

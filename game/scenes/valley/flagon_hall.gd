@@ -102,6 +102,8 @@ func bedside() -> Vector3:
 
 ## Has he paid for a night he has not slept yet?
 func has_key() -> bool:
+	if _lv() == null or _lv().session == null:       # a talk with no valley round it
+		return false
 	var sf := _lv().session.surfaces
 	var r: Dictionary = sf.player_state(_slot()).get("rented_room", {}) if sf.has_player(_slot()) else {}
 	return bool(r.get("active", false)) and String(r.get("inn_id", "")) == String(FlagonRoom.INN_ID)
@@ -147,7 +149,10 @@ func interact_candidates(pos: Vector3) -> Array:
 	if _store() == null or _lv()._in_dungeon or AwayTown.is_away(host) or not FlagonDoor.of(host).own_hall():
 		return out
 	out.append_array(FlagonRooms.candidates(self, pos))
+	var first := FlagonDoor.of(host).first_visit()         # by day the first word in her hall is Marta's, and the bed is hers to let
 	for id: String in AiData.load_doc("flagon_hall")["things"]:
+		if first and id == "bed":
+			continue
 		var p := at(id)
 		if absf(p.y - pos.y) < 2.0 and Vector2(p.x - pos.x, p.z - pos.z).length() <= num("reach_m") + 0.5:
 			out.append({"id": "hall:" + id, "kind": KIND, "ref": id, "pos": Vector3(p.x, pos.y, p.z), "reach": num("reach_m"), "fixed": true})

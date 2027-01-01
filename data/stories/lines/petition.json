@@ -8,6 +8,7 @@
     "first_hour": true,
     "beside": true,
     "notice": {
+      "matter": "{writer} asked the capital to let us off the stone, and the answer is to bring it in by the third day.",
       "title": "An answer has come from the capital",
       "text": "It is nailed over the plate of the column, for all to read. Those who can read have gone quiet. Ask {writer}, on the green.",
       "objective": "Hear what {writer} has to say, on the green."

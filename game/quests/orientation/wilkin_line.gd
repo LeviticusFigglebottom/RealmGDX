@@ -35,6 +35,7 @@ const FACTS: Array[String] = [
 	"pours",          # 1: Wilkin will pour for the man who bought the oil, 2: he will not
 	"watch",          # he has seen Marta watch the door: he slept in her house before he had answered her, or his journey is from before Wilkin
 	"marta_gone",     # Marta is dead. 1: he killed her, and it is known, 2: otherwise
+	"hurt_told",      # somebody has told him to have his wounds seen to before he goes on
 	"last_seen_day",  # the day Marta last asked after the boy
 ]
 
@@ -142,7 +143,11 @@ static func paragraph(f: Dictionary, fact: String) -> String:
 		"aldric":
 			return "aldric" if has(f, "yes") and not has(f, "tally") else ""
 		"gorm", "crag":
-			return "" if has(f, "tally") or has(f, "no") else "gorm"
+			if has(f, "tally"):
+				return ""
+			if has(f, "no"):
+				return "gorm_no"                         # he wanted none of it, and has come there all the same
+			return "gorm" if has(f, "heard") else "gorm_first"      # (who Gorm was, and whose wagon: nobody has told him)
 		"tally":
 			return "tally" if has(f, "heard") else "tally_first"
 		"met":

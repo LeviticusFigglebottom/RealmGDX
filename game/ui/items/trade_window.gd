@@ -284,7 +284,10 @@ func _fit_cols() -> void:
 	if _stage_box == null or not is_inside_tree():
 		return
 	var room := Metrics.canvas_size(get_viewport()) / maxf(1.0, Metrics.text_scale(text_scale))
+	var was_small := small
 	small = room.y <= LOW or room.x < NARROW
+	if small != was_small:
+		_draw_balance()                   # it says more where the purses over the lists are not in sight
 	var tight := room.x < 700.0           # and the largest letters on it: no search, no purses over the lists
 	var home: Control = _foot if small else _mid
 	if _tray.get_parent() != home:
@@ -316,6 +319,7 @@ func _fit_cols() -> void:
 	for l: Label in [_purse_hdr, _pack_hdr]:
 		l.clip_text = not small
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if small else TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if small else TextServer.OVERRUN_TRIM_ELLIPSIS   # a wrapped line with the dots asks for no height of its own, and stood there as nothing
 	if win.subtitle_label != null:
 		win.subtitle_label.visible = not small
 	_side_btn.text = ScreenWords.w("items.exchange_window.for_sale" if showing_mine else "items.exchange_window.your_pack")
@@ -483,6 +487,7 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		r.worn = mine and gear.slot_of(it.item_id) != ""
 		r.quiet = String(p["no"]) != ""
 		r.chosen = it == _pick
+		r.hint = ScreenWords.w("items.trade_window.past_purse") if mine and shop.past_purse(it) else ""
 		r.instead = [ScreenWords.w("items.trade_window.on_counter"), shop.refuses_short(it, true) if r.quiet else ""]
 		p["row"] = r
 		_socks[key] = r
@@ -642,9 +647,9 @@ func ask_how_many(key: String) -> void:
 			_ask_n.add_theme_constant_override(&"minimum_character_width", 3)
 			_ask_n.text_submitted.connect(func(_t: String) -> void: _asked_done.call_deferred())
 			_ask_n.gui_input.connect(func(e: InputEvent) -> void:
-				var mb := e as InputEventMouseButton
-				if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-					_ask_count(_asked() + (1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
+				var turned := InputBinder.pointer_press(e)
+				if turned in [&"wheel_up", &"wheel_down"]:
+					_ask_count(_asked() + (1 if turned == &"wheel_up" else -1))
 					_ask_n.accept_event())
 			_ask.add_child(_ask_n)
 	var every := Button.new()
@@ -754,11 +759,13 @@ func _draw_balance() -> void:
 		after += it.effective_weight_kg()
 	for i in give:
 		after -= gear.item(i).effective_weight_kg()
-	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(maxi(0, shop.day_purse() - shop.paid_today()))})
+	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(shop.left_today())})
 	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
 	var b := _acts.get_node_or_null("ActButton") as Button
 	if give.is_empty() and take.is_empty():
-		_balance.text = ScreenWords.w("items.trade_window.bare_counter") if _pack_hdr.visible else _pack_hdr.text
+		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
+		if small:                         # why the button stands still, and whose purse the list in sight is bought from
+			_balance.text += " " + ScreenWords.w("items.trade_window.he_has" if showing_mine else "items.trade_window.you_have", {"money": VoiceWords.money(shop.left_today() if showing_mine else purse)})
 		if b != null:
 			b.disabled = true
 		return
@@ -860,10 +867,12 @@ func _draw_card() -> void:
 		var no := shop.refuses(_pick, true)
 		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
 		note = no if no != "" else shop.why(_pick, true)
+		if no == "" and shop.past_purse(_pick):
+			note = ScreenWords.w("items.trade_window.past_purse_why", {"money": VoiceWords.money(shop.left_today())})
 	else:
 		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
 		note = shop.why(_pick, false)
-	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head, "tight": small})
 
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:

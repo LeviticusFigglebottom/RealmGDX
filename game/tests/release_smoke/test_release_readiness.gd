@@ -220,7 +220,8 @@ func _run_section_1_packaging_and_natives() -> void:
 		and presets_txt.find("*/tests/*") != -1
 		and presets_txt.find("*/tools/*") != -1
 	)
-	_gate("RS01", main_scene == SCENE_LAUNCHER and presets_ok,
+	var page := load("res://scenes/first_page.gd") as GDScript      # the program's first scene is a page that puts the launcher in
+	_gate("RS01", main_scene == "res://scenes/first_page.tscn" and String(page.get_script_constant_map().get("LAUNCHER", "")) == SCENE_LAUNCHER and presets_ok,
 		"project.godot main_scene & Windows Desktop x86_64 export_presets.cfg configured",
 		"main=%s presets_ok=%s" % [main_scene, str(presets_ok)])
 	_digest_payload["rs01"] = {"main_scene": main_scene, "presets_ok": presets_ok}

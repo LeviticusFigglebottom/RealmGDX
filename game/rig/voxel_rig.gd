@@ -496,6 +496,11 @@ func said_now() -> Array:
 	return [_said, (now - _said_from) / 1000.0]
 
 
+## Whether a line of his has a gesture going or to come; asking begins nothing.
+func in_gesture() -> bool:
+	return _said != &"" and Time.get_ticks_msec() <= _said_until
+
+
 ## Nothing in this hand but what he took out himself for the line.
 func hand_free(slot: StringName) -> bool:
 	var it := held(slot)

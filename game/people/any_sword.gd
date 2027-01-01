@@ -80,7 +80,7 @@ static func notices(session: Object, slot: int) -> Array:
 	if not had.is_empty() and String(had.get("status", "")) != "active":
 		return []                              # he has answered this war's call once
 	var a := _args(session, c)
-	return [{"quest_id": quest_id(c), "source": "muster", "title": word("title_" + String(c["war"]), a), "offer": word("offer_" + String(c["war"]), a),
+	return [{"quest_id": quest_id(c), "source": "muster", "title": word("title_" + String(c["war"]), a), "offer": word("offer_" + String(c["war"]), a), "matter": String(ThemeData.table(ValleyQuestBoard.MATTER).get("war", "")),
 		"objective": word("objective", a), "clock": word("clock"), "days_remaining": 0, "stage": "simmer", "settlement_id": int(session.get(&"active_settlement_id")),
 		"settlement_name": String(session.call(&"settlement_name")), "local": true, "accepted": not had.is_empty()}]
 
