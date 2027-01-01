@@ -1418,3 +1418,6 @@ Each has five things to show and shows them on top of one another; a slower play
 
 ### Lords who never played their own acts
 CREATURES found that the queen of the sluice never showed one of her own acts (chain, hook, swing on the rope, being pulled up): the bestiary passes acts on only for bodies with a trophy entry, and she has none. Cure: claude/prod-creatures-queen 902ba37385. CREATURES now names every other body in the same case; where one of your lords is among them, his numbers were won against a foe without telegraph: play him again with your tool after the cure, before you change any strength.
+
+### Lords without a body of their own
+CREATURES compared every clip the halls ask for with what the bodies have. Without a lord's body: blight_source, day_keeper, singing_drake, vault_warden, gaoler, sapper_captain, and the queen (a person). By reading, not measured: their bodies do not tell PARRY from NO PARRY but alternate two blows. CREATURES measures it first, then mends the telegraph, then gives them bodies, for the batch after this build. Please tell CREATURES how often each of the seven is met in your twelve worlds, and do not put one of them in as a second lord on claude/cloud-db-second-lord until its blows can be read.
