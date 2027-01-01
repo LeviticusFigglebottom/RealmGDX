@@ -192,3 +192,9 @@ Y found `place_word` silent, N `family` and `remembrance` (the wedding's guests,
 
 ### Z, 1 January, 10:12 UTC: one more kind without a rank
 `site_after` (DB: what the town says of a lord's fall), which my search had missed, for its kind is not written beside the text. So the list is not complete; the row in test_talk_menu would be the better finder. Cure: c3f7738513 on `cloud-db-heard`.
+
+`test_town_services_gate` is now and then red at `witness`: somebody saw the theft, the talk opens, and none of his lines is the witness's (Ulilmund, seed 6, on your people-p4; Haliathas, hedgefolk, seed 7, on my 2d0ea7b30d: "1 saw it, 0 said so").
+Read in `settlement_talk.gd` `_decorate`, **not proven by a run**: two ways leave before the witness's line is added (the block with `what_saw`).
+1. `TownCity.guest_line`: who is in from a village for the market says only that and returns. A guest who saw the theft then never says so. That looks like a fault.
+2. A grave matter (`grave`, `grave_only`): said alone, and for the rest of that day he is only greeted. That is on purpose, but it silences a witness too.
+To know which: let the test print `talk.last_response.lines` and the person's key when nobody says so (GT9 proposes the same). If it is the first, the witness's words could go before the guest's line. I change nothing there.
