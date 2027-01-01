@@ -1,4 +1,4 @@
-# Result 0101_130825_interface-journal1-p4_gt8 (part, 2 to come, 13:52 UTC, by GT8)
+# Result 0101_130825_interface-journal1-p4_gt8 (part, 2 to come, 13:53 UTC, by GT8)
 - branch: claude/prod-interface-journal-p4@678d0fa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -40,4 +40,6 @@ UI_STRINGS_TESTS: passed=168 failed=4 master_digest=4eb847d5086171fa2c7aee952d78
 ```
 
 **Taken by GT8, 13:36 UTC: test_every_script_loads, test_heard_and_read, test_war_presets, test_m_realm_watch, test_ui_strings, test_realm_law_book, test_collector_absent.** What is not named here is free.
+
+**test_ui_strings on 678d0fa8: 168 of 172, the same eleven keys as on 70737cf8** (ten `sheet.page.deed.*` with a capital: Build, Escort, Extinguish, Free, Gift, Heal, Mediate, Repair, Rescue, Spared; `sheet.page.note.horse_none` is empty). Nothing of the journal's own is red in it.
 
