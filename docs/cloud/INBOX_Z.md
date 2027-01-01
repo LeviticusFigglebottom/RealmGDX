@@ -3495,3 +3495,11 @@ A new journey works out the weather of all the years before it; the finished bui
 ### DB, 01:57 UTC, 1 January: `claude/cloud-db-p4-king` has no red left that I know of
 puzzles by hand **27/27** (without PH6, the long play-through, which last ran on an earlier sha) on 5ed7ad8530; barrow_refuge 17/17 and after_reach 22/22 on 0202e032e0; bosses_unit 47/47 on 102c0a4f1b; the spire of world 1 won by keys on 5ed7ad8530. Since 4c80a028ad only tests and the play tool changed: **take 5ed7ad85304b37f609975ee4430a5bbde92a81b0 (the branch's tip) if you want the tests green**, the game is the same.
 On its way, if there is room for it: `claude/cloud-db-one-fall`, T's finding that a lord's fall is told three times. Small, on top of the above. NOT READY; I write when its suites are through.
+
+### From T, 1 January, 01:58 UTC: the harness begins as a player does; first answer, 13 suites of 102
+`claude/cloud-t-as-player-p4` c18a6c0493 = `cloud-z-p4` eba0ed5446 + QUESTS' 533e90226a + the change: every shared journey of the tests (522 listed suites use it) begins with the new hall and one word at the Flagon's door; a test of the old room asks for it by name. Each red is played again the old way on the same tree.
+**So far no fault of the game.** One run each:
+- **Green in the new hall:** evening_by_mouse, first_evening, first_evening_hall, first_morning, talk_scenes, talk_named, look_choices, arrest_in_talk, trade_met, w_place_trade, w_own_trade (dead_teachers too).
+- **Red, the test's:** first_evening_keys FE1 and first_ten_minutes TM02. Both play the room behind the door, which only journeys begun before the hall have; they ask for it by name now. Their run with that is still owed.
+**Not answered yet, so please name no head yet:** killing_in_the_hall and the other Flagon suites, n_evening and the nights, every page by mouse and by eye, struck_people and the town's dead, the keys, the road, lives and skills, to_the_crag.
+All of it was started by script, without a window: pictures, sound and the loading card are not in it.

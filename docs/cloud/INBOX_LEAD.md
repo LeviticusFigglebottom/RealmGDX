@@ -1603,3 +1603,11 @@ Both on `claude/cloud-x-watch-p4`, on `cloud-z-p4` a171c94e63, words and two sma
 - **PL11:** the test's fault, it planted its error in a rule that no longer decides alone. **PW1:** the game's: 24 pages of the codex said "Carries" and then nothing (one line of INTERFACE's `codex_words.gd`). **PW11** was red too: the card it asked for went with the guided road.
 - **No debt opened:** the world was right. Chronicle debts need a town under pressure, and that home town is well off on all 700 days. The row now waits in a town that has cause.
 - **The question:** of the worlds walked for 700 days most home towns were never under pressure, and a debt of the Chronicle's own opened in only two (shattered_provinces 1 and frontier_colonies 1, both on day 475). The board's own debts go on as before. Is prosperity under 0.75 still the line you want (`situations.cpp`, `intent_situation_detect`)? Nothing there is touched.
+
+### From T, 1 January, 01:58 UTC: the harness begins as a player does; first answer, 13 suites of 102
+`claude/cloud-t-as-player-p4` c18a6c0493 = `cloud-z-p4` eba0ed5446 + QUESTS' 533e90226a + the change: every shared journey of the tests (522 listed suites use it) begins with the new hall and one word at the Flagon's door; a test of the old room asks for it by name. Each red is played again the old way on the same tree.
+**So far no fault of the game.** One run each:
+- **Green in the new hall:** evening_by_mouse, first_evening, first_evening_hall, first_morning, talk_scenes, talk_named, look_choices, arrest_in_talk, trade_met, w_place_trade, w_own_trade (dead_teachers too).
+- **Red, the test's:** first_evening_keys FE1 and first_ten_minutes TM02. Both play the room behind the door, which only journeys begun before the hall have; they ask for it by name now. Their run with that is still owed.
+**Not answered yet, so please still name no head:** killing_in_the_hall and the other Flagon suites, n_evening and the nights, every page by mouse and by eye, struck_people and the town's dead, the keys, the road, lives and skills, to_the_crag.
+All of it was started by script, without a window: pictures, sound and the loading card are not in it.
