@@ -1,5 +1,70 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
+## HANDOFF 1 January 2027, evening of this account (written 14:20 UTC; it wins over everything below)
+Everything written is pushed. Nothing of X runs any more; ten runs that were queued were not started (part 4). **No picture, no real card, no Windows, no two players in any of this.**
+
+### 1. Branches
+| Branch, full sha | State | What ran on it |
+|---|---|---|
+| `claude/cloud-x-morning` **35bda7a9d4cfb420deada9763b9b6f0ea75d4b69** | **Scripts and data done, NOT READY yet: see below.** SK's `cloud-sk-after` 070e4a28fa holds its older head 3d7944f58a; twelve files are newer here | on 35bda7a9d4 itself: only the craftsman's morning (green, with the new row OL3d). On 69b3bcfe9d, one small commit before: craftsman, merchant, priest, noble and beggar by the page's preset, noble by the mouse, noble with "Later", ruler who says no: green. The guard's on 42ceb8f980, the beggar's on c4ece3b723, `test_guard_fights` 8 of 8 on c4ece3b723 |
+| `claude/cloud-x-lives` **149866241ad725b61f6f952d5d642168cdd5b265** | **WIP, do not take.** A craftsman's life in any town from a village up | `test_life_elsewhere`: red, part 2 |
+| `claude/cloud-x-tasks` 4eabbaf4b9e5785e8a783b3c9e0c2cf0abdb5f92 | in `cloud-sk-after` | law_tasks 10 of 10 and its neighbours, green |
+| `claude/cloud-x-own-life` f90bc489101be349056a9476bac3d6902c8e0d90 | in `cloud-sk-after` | all seven lives, the neighbours, the tools list of its base |
+| `claude/cloud-x-law-b14` 1124b328d96f449cf67f661ff2636ba47da6a718 | in `cloud-sk-after` | 14 suites, the tools list |
+| `claude/cloud-x-watch-z` 80eb4b725ed5a77d1b69c504ed396a03ff32dab4 | in `cloud-sk-after` | gate seeds 5 and 7, the watch and the law. life_stealth 3 of 4 runs: once SL1 red, a walker stuck at 7.4 m, cause not found |
+| `claude/cloud-x-mouse-z` ee824b8dfbe1cfd2c4caf519d4b61d7071c6b067 | in `cloud-sk-after` | tests only |
+| `cloud-x-homes-p4`, `cloud-x-prime-p4`, `cloud-x-watch-p4` d600b42cd250bb5c2b6c3bb74b575e08223512a1 | in `cloud-z-p4` 66d7fd8655 | see their own sections |
+
+No X branch here changes `chronicle/`, needs a bake or a new library. `cloud-x-morning` has as base `cloud-sk-after` of about noon; `cloud-x-lives` has `cloud-x-morning` 69b3bcfe9d, `cloud-sk-after` b2011ff804 and Z's reach e9823f0b38. After a checkout: `tools/ci/cloud_linux_toolchain.sh` (import) before any test.
+
+**What is new in `cloud-x-morning` since 3d7944f58a:**
+- The morning in three turns, he answers between them, "Later" and asking again (the lead's order).
+- The guard fights after "I will not go quietly", and asks again only when the fight has stopped (T's finding, the lead's order).
+- QA's AUDIT_17: no story against the ruler himself, whoever comes is not in the story told, the heir is his own, crowns, the notice says what it is about. **Open of it: the merchant's first matter still earns 2 coppers.**
+- A notice no longer says the same sentence twice (35bda7a9d4).
+
+**Before it is READY:** (a) the runs of part 4; (b) joining it into `cloud-sk-after` 070e4a28fa clashes in one file, `tools/ci/run_godot_headless_ci.ps1`: two lists of tests, keep both; (c) tell SK the sha, T and the lead that the guard is done, and QA that its points are in. I have not written to them.
+
+### 2. Half done: lives in any town (`cloud-x-lives`)
+Done: the page offers a craftsman's life in the chosen town, he begins there with its shop, the one who comes to him is of that town, neighbours know him by name, Belorgard does not, the matter is the town's own.
+
+**Red, `test_life_elsewhere`** (`LIFE_TIER=1` a village, `2` a town; seed 5; the runs were on the uncommitted edits that are now 149866241a, apart from the last printed line):
+- **Town (Evorias), LE3 and LE4:** the woman stands before him and nobody speaks. At that moment `player_actor.is_riding()` is true, and nobody speaks to a rider. Why a craftsman sits on a horse is **not known**. I added a line "BEFORE E" that prints horse and target; it has never run.
+- **Village (Fenarbrook), LE2:** he "stands in" settlement ...827, his home is ...829. Either the test asked too early (a wait is in the code now) or the place beside his shop counts to the neighbour. Not decided. LE3 to LE6 green.
+- The village run was stopped at 600 s before LE7 (F5, F9); LE7 is green in the town. Give it 900 s.
+- No city (tier 3) was run.
+
+**The very next step:** run the town again and read "BEFORE E". Then:
+1. `ValleyOwnLife.home_sid` and the session's own word `journey.home` give way to WORLDGEN's `HomePlace` (`sid(x)`, `at_home(x)`, `id_of(session)`; `docs/cloud/HOME_ANYWHERE.md`, in `claude/prod-worldgen-five` with its next push). Do not keep both.
+2. Take Z's `cloud-z-p4-2b` in place of reach (commit 5c687ddab0), and let RE8 of `test_reach_evening` ask for that town's own people.
+3. A row for `test_life_elsewhere` in `tools/ci/run_godot_headless_ci.ps1`.
+4. Then the other lives in this order: merchant, noble and ruler, beggar and priest, guard (`docs/cloud/x/LIVES_ANYWHERE.md`: what ties each to Belorgard).
+
+### 3. Orders not yet done, in order
+1. **Lead: every one of the seven lives in any town of any world**, with house, work, people and matter. First what is wrong, then what is silent. One of seven is in work.
+2. **Z's "silent" row, mine:** pickpocket and strongbox know only Belorgard's residents (`valley_thief_life.gd` 78).
+3. **Lead and QUESTS: a matter of its own for each life.** QUESTS writes `data/stories/lines/life_*.json` and the gate in `story_engine.gd`; X chooses in `pick()` and gives true facts. I promised `OwnLifeCauses.of(lv, slot) -> {life, kind, id, with}` in `game/world/ownlife/own_life_causes.gd`, kinds `case`, `collector`, `feast`, `death`, `cart`, `raid`, `parcel`, and `{}` where there is none. **Not one line is written.** Which causes the record really holds: `docs/cloud/x/LIFE_CAUSES.md`.
+4. **QUESTS asks:** in seed 2 New Journey took over no noble and no priest. Does the page say so when none lives there? Not looked at.
+5. **CREATURES: the watch through an open door.** `DoorWay.step` (`game/ai/door_way.gd`, `claude/prod-creatures-crag-p4`) goes into `ValleyWatchPursuit` once that branch is green. My conditions: guest right holds, they speak first, a shut door holds, it outlives F9.
+6. **Upper floors of an insula of his own:** when CT's insides are in the joined tree.
+7. **`QUARTERS_TRADE.md` parts 4 to 6:** wait for the lead's word.
+
+### 4. Runs
+None are out at the runners. Not started here, all for `cloud-x-morning`, because they meet the guard's new fight: `test_fix_crime`, `test_life_thief_country`, `test_life_law_country`, `test_life_law`, `test_ws5b_watch_pursuit`, `test_talk_stakes`, `test_first_evening_keys`, `test_ws5c_one_purse`, `test_every_script_loads`, `test_watch_sets_out`, and the services gate with seed 5.
+
+**The tools list** on 3d7944f58a fails in eight steps, none in a file of X: client_prefs (SK writes it is cured since), theme_lint twice (`player_screens_host.gd`, `valley_rumours.gd`, `heard_mark`, `scale_mark`, `journal_screen`), voice_lint (the English screen texts), op_lint twice (lambdas in `living_valley.gd`, `player_screens_host.gd`, `settlement_services.gd`), dll_lint twice (the PC's library). **op_lint is not in SK's list of reds.** The whole list has not run on the newer head; theme_lint there shows the same files of others.
+
+### 5. Never run, never seen, not proved
+- Any of this in a real window, on a card, on Windows, or with two players.
+- The guard's fight in the country towns and in the law's own journeys (the runs of part 4).
+- The ruler's morning on the newest head by "yes"; by "no" it is green, and he was given the town's own matter and not the petition.
+- The seven lives in the second theme since the three turns.
+
+**Questions open to the lead:** parts 4 to 6 of QUARTERS_TRADE. Nothing else waits for a word.
+
+---
+(older, as it stood at 12:43 UTC)
+
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
 **1 January, 12:43 UTC, now:**
