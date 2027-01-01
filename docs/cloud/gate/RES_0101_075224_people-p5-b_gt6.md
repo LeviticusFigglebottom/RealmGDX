@@ -1,6 +1,6 @@
-# Result 0101_075224_people-p5-b_gt6 (part, 2 to come, by GT6)
+# Result 0101_075224_people-p5-b_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p5 @ a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_evening_hall, test_orientation_live, 07:54 UTC. **What is not named here is free.**
 
@@ -8,4 +8,20 @@ taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_
 |---|---|---|---|---|---|
 | test_evening_by_mouse | a5ad306e | pass | 337 | 5.8 | 0 |
 | test_first_evening_hall | a5ad306e | pass | 341 | 5.8 | 0 |
+| test_orientation_live | a5ad306e | **FAIL** rc=1 | 253 | 5.3 | 0 |
 
+**test_orientation_live** @ a5ad306e (rc=1, 253 s)
+```
+  [FAIL] OL1 Marta's own scene, and he will go -- [{ "first": ["scene:keep:wilkin_marta", "topic:rumours", "matters:claim", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:prices", "topic:reasons", "flagon:room", "raised:ask", "attitude:charm", "attitude:bribe", "attitude:threaten", "stories:ask", "rumours:map", "rumours:tales", "rumours:other_side", "teach:charm", "farewell"], "missing": "who of [\"scene:keep:wilkin_marta\", \"topic:rumours\", \"matters:claim\", \"topic:people\", \"topic:self\", \"topic:smalltalk\", \"weather:ask\", \"topic:ruler\", \"top
+  [FAIL] OL1 after his promise she has a bed for him and a goodbye, and no small talk -- ["scene:keep:wilkin_marta", "topic:rumours", "matters:claim", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:prices", "topic:reasons", "flagon:room", "raised:ask", "attitude:charm", "attitude:bribe", "attitude:threaten", "stories:ask", "rumours:map", "rumours:tales", "rumours:other_side", "teach:charm", "farewell"]
+  [FAIL] OL2 both questions stand there and are answered -- [false, false]
+  [FAIL] OL2 in the Flagon he speaks of the crag, and the axe waits for the yard -- [false, true, ["scene:keep:wilkin_course", "scene:keep:aldric_bout", "topic:rumours", "matters:claim", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:reasons", "hook:ask", "hook:accept", "hook:later", "raised:ask", "attitude:charm", "attitude:bribe", "attitude:threaten", "teach:leadership", "farewell"]]
+  [FAIL] OL2 Ser Aldric has told him of the crag -- { "spoke": 1 }
+  [FAIL] OL2 the row about the axe stays with him -- [{ "id": "scene:keep:wilkin_course", "label": "Will you teach me properly?" }, { "id": "scene:keep:aldric_bout", "label": "Will you cross swords with me?" }]
+  [FAIL] OL10 Escape at maud_harrow settles nothing -- [true, "", "ask", {  }, {  }]
+  [FAIL] OL3 Bramble is lent -- [{ "first": ["maud:horse", "maud:road", "maud:family", "maud:tack", "maud:earn", "maud:heard", "maud:trade", "maud:breeds", "maud:rails", "teach:riding", "farewell"], "missing": "both of [\"maud:horse\", \"maud:road\", \"maud:family\", \"maud:tack\", \"maud:earn\", \"maud:heard\", \"maud:trade\", \"maud:breeds\", \"maud:rails\", \"teach:riding\", \"farewell\"]", "scene": "", "last": ["maud:horse", "maud:road", "maud:family", "maud:tack", "maud:earn", "maud:heard", "maud:trade", "maud:breeds", "maud:rails", "teach:riding", "farewell"] }, { "owned": false, "horse_
+  [FAIL] OL5 he waits while the way is not clear, and then he runs (his door) -- [{ "first": ["scene:row:wagon", "scene:row:oil", "scene:row:down", "scene:row:not_yet", "farewell"], "missing": "marta of [\"scene:row:wagon\", \"scene:row:oil\", \"scene:row:down\", \"scene:row:not_yet\", \"farewell\"]", "scene": "wilkin_shut_in", "last": ["scene:row:wagon", "scene:row:oil", "scene:row:down", "scene:row:not_yet", "farewell"] }, true, { "first": ["scene:row:wagon", "scene:row:oil", "scene:row:down", "scene:row:run", "farewell"], "missing": "", "scene": "wilkin_shut_in", "last": ["farewell"] }, { "
+  [FAIL] OL6 home: 100 coppers, the bed for nothing, Bramble is his, the entry is closed -- [{ "first": ["scene:row:buyer_plain", "scene:row:boy", "scene:row:glad", "farewell"], "missing": "", "scene": "wilkin_home_marta", "last": ["farewell"] }, 100, { "owned": false, "horse_id": "bramble", "name": "Bramble", "state": "none", "pos": (14.06547, 3.0, 41.5314), "stamina": 100.0 }, "completed"]
+  [FAIL] OL8 nothing is said twice, and no name is left open (14 sentences) -- { "Twice in one day.": 1, "I\'ll save you asking. Big as it is, the Empire of Caeliabrook has never sent us a mason. The bridge we mended ourselves.": 1, "Harrow\'s Stable. You\'ll want something, or you\'d not have come this far down the road.": 1, "Is that you? Say it\'s you.": 2, "You got him? The one outside? I\'ve been listening to him breathe.": 1, "Then I\'m running.": 1, "Sit down, will you.": 1, "Thin. He won\'t have the lamp put out. I\'ve let him.": 1, "So am I. I\'ll say it once, so listen. Thank you.": 
+TEST orientation_live FAIL (11)
+```
