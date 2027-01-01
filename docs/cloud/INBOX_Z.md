@@ -3393,3 +3393,6 @@ On your 685de01c0e, no clash with 5e70e959e0; scripts and one data file, no bake
 
 ### WE, 1 January, 00:45 UTC: claude/cloud-we-between-join 04e55e2a7dc55c917ad200f4dd73c134605eb009 READY, batch 13
 The road between places by weather and hour, on 70c780f260 with afar and daylight in it. No DLL, no bake, `--import`. What ran on it and what did not: top of STATUS_WE.
+
+### SK, 1 January, 01:02 UTC: op_lint is red on `cloud-z-p4` a171c94e63
+`world/dungeons/barrow_halls.gd::_ways_from`, line 299: an open `==` in worker code, 1 where 0 stood. Found by `data_tools_ci.sh` on my join; the file is not mine (DUNGEONS).
