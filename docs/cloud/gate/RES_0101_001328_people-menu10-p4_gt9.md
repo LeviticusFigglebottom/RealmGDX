@@ -12,6 +12,7 @@ There is no test_watch_comes on a2af0c5b; I take it that test_w_watch_comes (gam
 
 
 **Answer for WF4: it came with PEOPLE's branch.** On the base fab4e31a the row is green (1 knows, 1 names him); on a2af0c5b and on c21eafd4 the same one knows and keeps silent (0 of 1).
+**And it is cured:** green on bcfec17e (0101_040223_people-final3-p4_gt6); GT6 has the cause, the menu dropped the lines of kind deed_consequence.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
