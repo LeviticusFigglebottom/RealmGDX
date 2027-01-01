@@ -1,4 +1,4 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 6 to come, 06:22 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 5 to come, 06:24 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_at_ease | PASS | 0 | 206 | 0 | 0 |
 | test_board_air | **FAIL** | 1 | 1 | 1 | 0 |
 | test_board_air_with_DEEP_0.04 | **FAIL** | 80 | 81 | 0 | 0 |
+| test_bow_on_his_back | **FAIL** | 2 | 205 | 0 | 1 |
 
 **probe_board_air** (rc=1, 0 s)
 ```
@@ -424,6 +425,53 @@ GEAR ON BACK: 0 checks, 0 failed
 GEAR ON BACK: 0 checks, 0 failed
   [PASS] BA4 :: planted, the string off his back: it leans out in 4 doings
 BOARD AIR: 145 checks, 80 failed
+```
+
+**test_bow_on_his_back** (rc=2, 205 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Gwynostead" at (-300, -580): timber, street round timber_yard, 9 buildings, fjordfolk, birch_hills
+region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+  [PASS] BB0 the longbow is held ready (state 1, button true, aim 1.00)
+       planted, the longbow held, the shortbow hung on him: 1 degrees astray
+  [PASS] BB1 the longbow lies at most 0.0 degrees off the shot (with the throwing_knife hung on him)
+  [PASS] BB2 the longbow: he stands as with nothing hung on him, at most 0.9 degrees elsewhere (upper_arm_r, with the staff)
+  [PASS] BB0 the shortbow is held ready (state 1, button true, aim 1.00)
+       planted, the shortbow held, the longbow hung on him: 0 degrees astray
+  [FAIL] BB1 the shortbow lies at most 4.7 degrees off the shot (with the crossbow hung on him)
+  [FAIL] BB2 the shortbow: he stands as with nothing hung on him, at most 6.2 degrees elsewhere (upper_arm_r, with the crossbow)
+  [PASS] BB0 the crossbow is held ready (state 1, button true, aim 1.00)
+       planted, the crossbow held, the longbow hung on him: 116 degrees astray
+       planted, the crossbow held, the shortbow hung on him: 118 degrees astray
+  [PASS] BB1 the crossbow lies at most 0.0 degrees off the shot (with the sling hung on him)
+  [PASS] BB2 the crossbow: he stands as with nothing hung on him, at most 0.9 degrees elsewhere (upper_arm_r, with the sling)
+  [PASS] BB4 2.1 s of winding left on the crossbow, he takes the sling: it does not wait for that
+  [PASS] BB0 the sling is held ready (state 1, button true, aim 1.00)
+       planted, the sling held, the longbow hung on him: 59 degrees astray
+       planted, the sling held, the shortbow hung on him: 60 degrees astray
+  [PASS] BB2 the sling: he stands as with nothing hung on him, at most 1.5 degrees elsewhere (upper_arm_l, with the shortbow)
+  [PASS] BB0 the staff is held ready
+  [PASS] BB2 the staff: he stands as with nothing hung on him, at most 2.6 degrees elsewhere (lower_arm_l, with the crossbow)
+       planted, the staff held, the longbow hung on him: 8 degrees astray
+  [PASS] BB0 the javelin is held ready (state 1, button true, aim 1.00)
+       planted, the javelin held, the longbow hung on him: 59 degrees astray
+       planted, the javelin held, the shortbow hung on him: 58 degrees astray
+  [PASS] BB2 the javelin: he stands as with nothing hung on him, at most 0.5 degrees elsewhere (torso, with the shortbow)
+  [PASS] BB0 the axe is held ready (state 1, button true, aim 1.00)
+       planted, the axe held, the longbow hung on him: 41 degrees astray
+       planted, the axe held, the shortbow hung on him: 42 degrees astray
+  [PASS] BB2 the axe: he stands as with nothing hung on him, at most 0.7 degrees elsewhere (lower_arm_r, with the staff)
+  [PASS] BB0 the knife is held ready (state 1, button true, aim 1.00)
+       planted, the knife held, the longbow hung on him: 42 degrees astray
+       planted, the knife held, the shortbow hung on him: 41 degrees astray
+  [PASS] BB2 the knife: he stands as with nothing hung on him, at most 0.8 degrees elsewhere (torso, with the longbow)
+  [PASS] BB3 planted, the first bow found on him: astray in 11 holds
+  [PASS] BB5 the left arm was let off for a hilt at his hip in 2 of 56 looks, a quarter at most
+BOW ON HIS BACK: 20 of 22
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 06:13 UTC: test_board_air, probe_board_air, test_gear_on_back, test_arms_worn, test_bow_on_his_back, test_ride_pose, test_gear_through_play, test_cloak_under_board, test_at_ease, test_every_script_loads, test_list_guard.** What is not named here is free.
