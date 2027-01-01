@@ -840,7 +840,7 @@ func empty_house(sid: int) -> Dictionary:
 
 
 ## Lane N: the house `bid` comes to `slot` with an estate, without a price or weeks of its own.
-func give_with_estate(slot: int, bid: int) -> bool:
+func give(slot: int, bid: int) -> bool:
 	if not bool(deeds_book().grant(slot, bid, 0).get("ok", false)):
 		return false
 	_move_in(slot, bid)
