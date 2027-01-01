@@ -5,6 +5,7 @@ extends SceneTree
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
 ## `kinds=home home=cottage_nw`: that house alone. Beside every picture its line in views.txt: third person or his own eyes, how far the lens is.
+## `hand=1`: that house as somebody plays it, by key and mouse: to everything worth a look, looks about him, opens it, goes on (both=1: that too).
 ## `hour=20.5`: the Flagon at that hour, with its guests.
 ## `most=500`: no more ticks than that in a place (the Flagon has three times as many).
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
@@ -161,7 +162,14 @@ func _valley() -> void:
 			lv.world.teleport_player(lv.player_actor, (h["door"] as Vector3) - out * 0.9 + Vector3.UP * 0.1)
 			for i in 90:
 				await physics_frame
-			await _walk("home", lv.player_actor.global_position, -out)
+			if not _args.has("hand"):
+				await _walk("home", lv.player_actor.global_position, -out)
+			if _args.has("hand") or _args.has("both"):
+				_shot = 0
+				lv.world.teleport_player(lv.player_actor, (h["door"] as Vector3) - out * 0.9 + Vector3.UP * 0.1)
+				for i in 30:
+					await physics_frame
+				await _by_hand("home by hand", h, out)
 			_tell()
 			_shot = 0
 			if String(_args.kinds) == "home":
@@ -315,6 +323,85 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 		_tell()
 
 
+## As somebody plays: he turns with the mouse in strokes, holds "forward" while he looks where he goes, uses what stands there and looks
+## about him with his back to it.
+func _by_hand(name: String, h: Dictionary, out: Vector3) -> void:
+	_pc.actor.anim.ready = false
+	_from = _pc.actor.global_position
+	_pc.set_view(StringName(String(_args.view)))
+	_pc.cam.make_current()
+	_pc.cam_yaw = atan2(-out.x, -out.z) + PI
+	_pc.cam_pitch = -0.15
+	await _film(name, 20)
+	var at := _pc.actor.global_position
+	var got := _flood(at, -out)
+	for l: Dictionary in h["looks"]:
+		if String(l["floor"]) != "g":
+			continue
+		var to: Variant = null
+		var near := 0.6
+		for cell: Vector3i in got:
+			var d := Vector3(at.x + cell.x * CELL, got[cell][0], at.z + cell.z * CELL).distance_to(l["pos"])
+			if d < near:
+				near = d
+				to = cell
+		if to == null:
+			continue
+		var here := _pc.actor.global_position
+		var back := Vector3i(roundi((here.x - at.x) / CELL), roundi((here.y - at.y) / 1.5), roundi((here.z - at.z) / CELL))
+		if got.has(back) and back != Vector3i.ZERO:
+			var w := _way(got, back, at)
+			w.reverse()
+			await _hand_along(name, w)
+		await _hand_along(name, _way(got, to, at))
+		print("%s: at the %s" % [name, l["kind"]])
+		await _press(&"interact")
+		await _film(name, 50)
+		await _press(&"ui_cancel")
+		for stroke: float in [0.9, 0.9, 0.0, 1.2, 0.0, -2.0, -1.0]:      # looks about him, in strokes
+			var goal := _pc.cam_yaw + stroke
+			for i in 22:
+				_mouse(goal)
+				await _film(name, 1)
+	_tell()
+
+
+func _mouse(goal: float) -> void:
+	var m := InputEventMouseMotion.new()
+	m.relative = Vector2(-clampf(angle_difference(_pc.cam_yaw, goal) * 0.25, -0.09, 0.09) / (PlayerController.SENS * clampf(_pc.mouse_sensitivity, 0.2, 4.0)), 0.0)
+	_pc._apply_mouse_motion(m)
+
+
+func _press(what: StringName) -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = what
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+		await process_frame
+		await process_frame
+
+
+func _hand_along(name: String, way: PackedVector3Array) -> void:
+	for i in range(0, way.size()):
+		if i % 3 != 0 and i != way.size() - 1:
+			continue
+		for k in 90:
+			var d := way[i] - _pc.actor.global_position
+			d.y = 0.0
+			if d.length() < 0.25:
+				break
+			var goal := atan2(d.x, d.z) + PI
+			_mouse(goal)
+			if absf(angle_difference(_pc.cam_yaw, goal)) < 0.5:
+				Input.action_press(&"move_forward")
+			else:
+				Input.action_release(&"move_forward")
+			await _film(name, 1)
+	Input.action_release(&"move_forward")
+
+
 func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 	var a := _pc.actor
 	for p in way:
@@ -388,7 +475,7 @@ var _from := Vector3.ZERO
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
 func _count(name: String) -> void:
 	if not _sum.has(name):
-		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "blind": 0, "ghosts": 0, "gone": 0, "people": 0}
+		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "blind": 0, "askew": 0.0, "ghosts": 0, "gone": 0, "people": 0}
 	var s: Dictionary = _sum[name]
 	var cam := _pc.cam
 	var is_out := _pc.own_view_t >= 1.0
@@ -437,6 +524,9 @@ func _count(name: String) -> void:
 	s.was = state
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 6.0, 1, [_pc.actor.get_rid()])
 	q.hit_back_faces = false              # (from within a wall its own face is not drawn)
+	# where the key "forward" goes, beside the middle of the picture (his own head moves a little with his step)
+	if _pc._mix <= 0.0:
+		s.askew = maxf(s.askew, absf(angle_difference(_pc.cam_yaw, atan2(cam.global_basis.z.x, cam.global_basis.z.z))))
 	# a wall all over the picture, whoever's eyes it is: at its middle and near its corners
 	var half_y := tan(deg_to_rad(cam.fov) * 0.5) * 0.75
 	var all := not there
@@ -458,8 +548,8 @@ func _tell() -> void:
 	for name: String in _sum:
 		var s: Dictionary = _sum[name]
 		var n := maxf(s.n, 1) / 100.0
-		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%; in or behind a wall %d ticks %s; people half gone %d ticks, more than one gone %d; he is not there and a wall is all the picture %d ticks" % [
-			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n, s.wall, s.wall_at, s.ghosts, s.gone, s.blind])
+		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%; in or behind a wall %d ticks %s; people half gone %d ticks, more than one gone %d; he is not there and a wall is all the picture %d ticks; \"forward\" at most %.1f degrees beside the middle" % [
+			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n, s.wall, s.wall_at, s.ghosts, s.gone, s.blind, rad_to_deg(s.askew)])
 		if _args.has("notes"):
 			print("NOTES %s: %s" % [name, "\n   ".join(s.get("notes", PackedStringArray()))])
 

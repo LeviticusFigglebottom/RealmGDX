@@ -7,6 +7,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL4  with his back to a wall he is still in the picture, and between him and the lens is no stone but what is no thicker than a post
 ##   RL8  the lens is never in a wall or past one; planted (RoomLens.into_walls): seen
 ##   RL9  a door's leaf gives way before the lens where a room is behind it, not with the open there; a thin wall does not
+##   RL10 the lens never turns his view: his yaw is as he left it, and the picture looks along it ("forward" goes into it); planted (turns): seen
 ##   RL5  a post behind him does not move the lens
 ##   RL6  a niche that leaves no room: his own eyes, once, and ROOM again only a stride away and a second later
 ##   RL7  planted (RoomLens.on false): RL1 or RL2 is red
@@ -20,7 +21,7 @@ var _s := {}
 
 
 func _reset() -> void:
-	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "wall": 0, "wall_at": "", "middle": 0, "mid_at": "", "leap": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
+	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "wall": 0, "wall_at": "", "middle": 0, "mid_at": "", "leap": 0.0, "askew": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
 
 
 func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> void:
@@ -35,6 +36,9 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 		if "looks round" in where:
 			_s.turning += 1
 	_s.was = state
+	if pc._mix <= 0.0:
+		var z := pc.cam.global_basis.z
+		_s.askew = maxf(_s.askew, absf(rad_to_deg(angle_difference(pc.cam_yaw, atan2(z.x, z.z)))))
 	if Film.past_a_wall(pc):
 		_s.wall += 1
 		if String(_s.wall_at).length() < 300:
@@ -103,6 +107,7 @@ func _judge(name: String, planted := false) -> int:
 	_ok("RL2", _s.cut == 0, "%s: cut in %d ticks %s" % [name, _s.cut, _s.cut_at])
 	_ok("RL2", _s.middle * 10 <= _s.ticks, "%s: in the middle of the picture in %d of %d ticks %s" % [name, _s.middle, _s.ticks, _s.mid_at])
 	_ok("RL8", _s.wall == 0, "%s: in or behind a wall in %d of %d ticks %s" % [name, _s.wall, _s.ticks, _s.wall_at])
+	_ok("RL10", _s.askew <= 4.0, "%s: the picture looks at most %.1f degrees beside where he looks" % [name, _s.askew])
 	_ok("RL3", _s.leap <= STEP_M, "%s: at most %.2f m in a tick (%s)" % [name, _s.leap, _s.leap_at])
 	return bad
 
@@ -236,7 +241,20 @@ func _run() -> void:
 	RoomLens.into_walls = true
 	await _round_the_house(arena, at, false)
 	RoomLens.into_walls = false
-	_ok("RL8", _s.wall > 0, "planted: a lens that goes into the wall behind him is seen in %d ticks" % _s.wall)
+	var walls: int = _s.wall
+	RoomLens.turns = 0.6
+	_reset()
+	pc = await _player(arena, at + Vector3(0.0, 0, 2.0), false)
+	for i in 30:
+		await physics_frame
+		var his := pc.cam_yaw
+		pc.update_camera(DT)
+		_ok("RL10", is_equal_approx(his, pc.cam_yaw), "the lens turns his own yaw")
+		_look(pc, Vector3.INF, pc.own_view_t, "turned")
+	RoomLens.turns = 0.0
+	_ok("RL10", _s.askew > 20.0, "planted: a picture turned 34 degrees is seen (%.1f)" % _s.askew)
+	await _done(pc)
+	_ok("RL8", walls > 0, "planted: a lens that goes into the wall behind him is seen in %d ticks" % walls)
 	_ok("RL7", bad > 0, "planted: the lens of before is seen to change or to cut him")
 	print("ROOM LENS: %d checks, %d failed" % [_n, _fails])
 	quit(_fails)
