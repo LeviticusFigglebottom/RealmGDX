@@ -284,6 +284,33 @@ func _test_rig_actor_combat_and_movement() -> void:
 		String(hurt_cues[0]["resolved_name"]) if not hurt_cues.is_empty() else "-",
 	])
 
+	# 1B2. The same blow on one who has a throat of his own: he cries out once, and not with the common cry as well
+	# (1B is the other half: who has none is heard with it).
+	b.vitals.reset()
+	_stand_before(a, b)
+	var hv := HeroVoice.new()
+	hv.name = "HeroVoice"
+	hv.actor = b
+	hv.appearance = {"seed": 3}
+	b.add_child(hv)
+	bridge.clear_event_log()
+	src_a.send(&"attack_press", {"dir": &"auto"})
+	host.step(1.0 / 60.0)
+	bridge.tick(1.0 / 60.0)
+	await _frames(1)
+	src_a.send(&"attack_release")
+	for _f in 40:
+		host.step(1.0 / 60.0)
+		bridge.tick(1.0 / 60.0)
+		await _frames(1)
+	var own_cries := hv.spoken.filter(func(r: Dictionary) -> bool: return r["kind"] == &"hurt").size()
+	_check(_find_receipts(bridge.event_log(), &"hit", "hit_flesh").size() == 1 and _find_receipts(bridge.event_log(), &"hurt").is_empty() and own_cries == 1,
+		"combat.his_own_throat_cries_alone", "own %d, common %d" % [own_cries, _find_receipts(bridge.event_log(), &"hurt").size()])
+	b.remove_child(hv)
+	hv.free()
+	b.vitals.reset()
+	_stand_before(a, b)
+
 	# 1C. Live RigActor PARRY (B swings blade, A raises block right inside parry window)
 	bridge.clear_event_log()
 	src_b.send(&"attack_press", {"dir": &"right"})
