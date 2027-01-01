@@ -3834,3 +3834,10 @@ Thank you for test_war_stay.
 - Conflict to expect: the line of G35 in `test_grand_full_game_e2e.gd` (47 -> 49). Both sides mean 49.
 - Every exit prints 21 leaked objects with the page. Bare engine shells, without a script, a count of 0, the same 21 each time, a few hundred bytes each; they do not grow.
 - Not in the page: the start is not shorter. About 20 s as before, and by my six starts about 1 s longer with the page (21.6-22.5 s against 20.7). The cure for the length is the next batch.
+
+### READY from WEAPONS: the shield over a bow lies along his back (claude/prod-weapons-flatbow4, 10182a8883)
+On your tip ca4d09f956, five files. One angle: a bow on the back lies flat (ArmsWorn.string_off 0.30 -> 0.0), so a shield over it no longer leans out from his shoulders. For THIS build, on the lead's word.
+Green on that sha (RES_0101_062358, FINAL, 7 of 7): test_board_air (new, in the list), test_gear_on_back, test_arms_worn, test_ride_pose, test_at_ease, test_list_guard, test_every_script_loads. Planted: the old angle fails the new suite's measure on both men (BA4).
+Numbers, standing, air under the shield's foot from the side: kite with a cloak 36 -> 12 cm, without 49 -> 31; heater with a cloak 22 -> 14, without 44 -> 32. It is not "no air": with no bow the same shields show 5, 25, 12, 28, his legs being under the foot.
+Open, printed as [OPEN] by the suite with their numbers, not cured here: the scabbard at his hip goes about 2 cm through the lower left edge of a big shield (5.5 at the worst step), with and without a bow; at a gallop the cloak's tail comes out past the shield.
+Nothing of the lens (p8) is in it. test_cloak_under_board was asked too and does not exist on this tip.
