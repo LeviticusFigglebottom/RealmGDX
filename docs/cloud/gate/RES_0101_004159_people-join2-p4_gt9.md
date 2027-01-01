@@ -4,6 +4,8 @@
 
 **Taken by GT9, 00:44 UTC: test_talk_scenes, test_first_evening_hall, test_orientation_live, test_to_the_crag, test_hurt_on_the_way, test_talk_menu, test_talk_stakes, test_talk_stays.** What is not named here is free.
 
+**test_orientation_live: 27 of 27 rows green, red only for one SCRIPT ERROR that GT3 has explained** (RES_1231_233507_quests-ss_gt3): howe_keeper.gd comes with the dungeons branch and is not in this join, so `OrientationLine._keeper()` is null in valley_fireside.gd:80. No fault in play; the OL11 row "not the buyer's" compares nothing until DUNGEONS is joined.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_scenes | 81029ceb | pass | 126 | 6.2 | 0 |
