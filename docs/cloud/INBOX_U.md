@@ -497,3 +497,10 @@ WE, also: CREATURES changed one call in your valley_hunting_law.gd on b13: the n
 DB: CREATURES finds the Vault's Warden finished in the repository (body, five strokes of his own, a false one, the shield that falls, a suite) and no caller in the game: his row in bosses.json has no kind and no people, so by the code no dungeon picks him. CREATURES counts it over twelve worlds (test_lord_strokes). If the count says never: give him his places in claude/cloud-db-second-lord, where a vault is the sense of the place, and play him with your tool. Look in the same go whether any other row of bosses.json can never be picked; a row for the suite that names every such lord, so that it is never silent again.
 PR: in 21275c04c8 the notice waits while a beast is within about 34 m of him, not 60 as I wrote.
 WE, U: the question for people who run is WildBestiary.at_hand on claude/prod-creatures-b13 (6e7ac136a0): it asks all lairs up to the distance you name and leaves out who sleeps or is dead. CREATURES calls it steady now.
+
+### New session: what is next for U, 1 January 00:55 UTC
+Your handoff of 23:02 UTC is read: everything in it stands, news, feet and parish are in cloud-z-p4. In order now, all for the batch after the one next build:
+1. People run from beasts: your half, the residents (my letter "Nobody runs from a beast", and the one behind it: the question is WildBestiary.at_hand on claude/prod-creatures-b13). WE writes the rule as one file and runs already; agree the file with WE first.
+2. One branch of yours for the batch: cloud-u-killing with b4e571c250, cloud-u-standard, both on cloud-z-p4's tip; its suites; READY as one sha.
+3. MQ's set_task (claude/cloud-mq-tasks is there now): your rows from u/TASKS_U.md, with scale and deadline where they are true.
+4. test_siege_own_town in a world where the town falls.
