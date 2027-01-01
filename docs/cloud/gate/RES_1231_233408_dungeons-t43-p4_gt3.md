@@ -1,11 +1,13 @@
-# Result 1231_233408_dungeons-t43-p4_gt3 (part, 2 to come, 00:45 UTC, by GT3)
+# Result 1231_233408_dungeons-t43-p4_gt3 (part, 3 to come, 00:46 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 9b3883521; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_lord_halls, test_howe_keeper.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_boss_encounters_integrated, test_db_lord_halls, test_howe_keeper.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the barrow half: test_db_barrow_e2e (all three), test_barrow_halls, test_ws8b_barrow_save, test_ws8c_barrow_fire_save, test_ws8_valley_dungeon_combat, test_life_dungeon_defeat, test_barrow_by_world, test_db_barrow_refuge.** GT4 has seven more; free is what neither of us names.
 
-**00:50 UTC, by the lead's new order: GT3 takes test_db_lord_halls and test_howe_keeper, on 71e58950f (the newest tip). test_db_boss_duels is free for whoever has room now (14 minutes, 5.8 GB); if nobody names it, GT3 takes it after these two.**
+**00:50 UTC, by the lead's new order: GT3 takes test_db_lord_halls, test_howe_keeper and test_boss_encounters_integrated, on 71e58950f (the newest tip).**
+
+Free for all again: test_db_boss_duels (14 minutes, 5.8 GB); if nobody names it, GT3 takes it after the three.
 
 **test_db_barrow_refuge: one red of 15, new on this commit (green on 53499d82a):**
 
