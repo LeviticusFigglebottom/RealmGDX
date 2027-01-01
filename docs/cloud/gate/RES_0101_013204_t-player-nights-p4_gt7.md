@@ -1,7 +1,7 @@
 # RES 0101_013204_t-player-nights-p4_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 02:35 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2027-01-01 02:37 UTC. claude/cloud-t-as-player-p4 3260f0880. **Taken by GT7, 02:06 UTC: test_n_rv_words_e2e, test_n_time_e2e, test_n_weave_e2e, test_n_waking_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **2 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **test_n_time_e2e (TM03 to TM12) and test_n_rv_words_e2e (NIGHT): the bed is asked for where it no longer is.** Both go to the forecourt, two steps out from the Flagon's door (`to_flagon`, test_n_time_e2e.gd:177), and press E for the card with the room; there the HUD offers nothing now (prompt ''). In the hall of a player's journey the night is had of Marta inside. That one can sleep there is shown by test_first_evening_hall (EH1 to EH4, green on 730889661 and 1e4043fb0). So the two drivers need the way in: through the door, Marta, `flagon:room`, `flagon:room_take`. Every row behind the first follows from it. The same suites with REALM_TEST_AS_BEFORE=1 stand below.
 **02:23 UTC, with the old beginning (REALM_TEST_AS_BEFORE=1): test_n_rv_words_e2e is green; test_n_time_e2e has one red row left,** TM07 (after the night no room is let, one sleep a night: card [], clock +1). So the hall is the cause of all the others, and TM07 is a thing of its own. test_n_waking_e2e was killed for memory and runs again; WK11 was red already in the killed run.
@@ -24,6 +24,14 @@
     - [FAIL] WK11 :: a paid room is a whole night, though the band is about -- 18:21 sky 18:21 tick 2876760
 - `test_n_time_e2e:REALM_TEST_AS_BEFORE=1` rc 1, 247 s, 0 SCRIPT ERROR, peak 4944 MB, 2 beside at start
     - [FAIL] TM07 :: at d1997 07:00 after the night no room is let (one sleep a night) -- card [], clock +1
+- `test_n_rv_words_e2e:on the newer eb1142ca4` rc -9 (killed, memory?), 135 s, 0 SCRIPT ERROR, peak 4736 MB, 2 beside at start
+    - no FAIL line; last lines:
+    - Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+    - == lane N review, words: gossip, where a thief stands, the verdict on the court's card ==
+    - region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
+    - region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+    - region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+    -   [PASS] BOOT :: New Journey through the wizard reaches the walked valley
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
