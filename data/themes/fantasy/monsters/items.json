@@ -1094,7 +1094,13 @@
   "sheepskin_button": {"name": "Horn button from a small coat", "desc": "It came off when she would not hold still. He says that there is no hurry with it."},
   "warm_mitten": {"name": "Child's mitten, warm inside", "desc": "It lay in the gap in the snow. It is still warm, and nobody has found out why."},
   "wedding_stocking": {"name": "White stocking with a wet sole", "desc": "She went out to him in it, and did not slip."},
-  "wreath_sprig": {"name": "Sprig of myrtle out of a wreath", "desc": "From one who did not hurry."}
+  "wreath_sprig": {"name": "Sprig of myrtle out of a wreath", "desc": "From one who did not hurry."},
+  "bathers_scale": {"name": "Scale from the rim of the pool", "desc": "As large as a saucer, and very clean."},
+  "black_potato": {"name": "Potato, black outside", "desc": "Inside it is just right. It keeps warm until one gets home."},
+  "clever_hinge": {"name": "Hinge with a second opinion", "desc": "Made by one and corrected by another. It has never yet creaked."},
+  "curled_hook": {"name": "Hook with a curl in it", "desc": "The first thing off the old fire. It is no use for anything, and hangs very well."},
+  "small_tongs": {"name": "Small tongs", "desc": "They were behind the quenching tub, where they always are."},
+  "speckled_shell": {"name": "Piece of speckled shell", "desc": "As thick as a plate. Somebody knocked on it from the inside."}
  },
  "instance_grammar": {
   "victim_belongings": [

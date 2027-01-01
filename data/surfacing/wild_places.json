@@ -930,7 +930,13 @@
   "sheepskin_button": "a horn button from a small coat",
   "warm_mitten": "a child's mitten, warm inside",
   "wedding_stocking": "a white stocking with a wet sole",
-  "wreath_sprig": "a sprig of myrtle out of a wreath"
+  "wreath_sprig": "a sprig of myrtle out of a wreath",
+  "bathers_scale": "a scale from the rim of the pool",
+  "black_potato": "a potato, black outside",
+  "clever_hinge": "a hinge with a second opinion",
+  "curled_hook": "a hook with a curl in it",
+  "small_tongs": "the small tongs",
+  "speckled_shell": "a piece of speckled shell"
  },
  "templates": {
   "shrine": {
