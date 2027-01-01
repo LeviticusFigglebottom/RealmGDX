@@ -917,6 +917,7 @@ $godotSuites = @(
     @{ Name = "test_grammar_fixes"; Script = "res://dialogue/tests/test_grammar_fixes.gd" },
     @{ Name = "test_home_cast"; Script = "res://people/tests/test_home_cast.gd" },
     @{ Name = "test_home_cast_live"; Script = "res://people/tests/test_home_cast_live.gd" },
+    @{ Name = "test_home_cast_old_saves"; Script = "res://tests/saves/test_home_cast_old_saves.gd" },
     @{ Name = "test_crime_notice"; Script = "res://tests/life/test_crime_notice.gd" },
     @{ Name = "test_w_watch_comes"; Script = "res://tests/life/test_w_watch_comes.gd" },
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },

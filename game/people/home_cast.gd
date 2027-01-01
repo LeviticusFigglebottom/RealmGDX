@@ -30,6 +30,8 @@ static var _firsts: Dictionary = {}
 
 ## Tests only, the planted fault: one post keeps its hand-written holder.
 static var planted_keeps := ""
+## Tests only: a journey without a record leaves the one before it in play.
+static var planted_stays := false
 
 
 static func cfg() -> Dictionary:
@@ -37,6 +39,8 @@ static func cfg() -> Dictionary:
 
 
 static func play(journey: Dictionary) -> void:
+	if planted_stays and not journey.has(KEY):
+		return
 	var r: Variant = journey.get(KEY)
 	_now = r as Dictionary if r is Dictionary else {}
 	_pools = {}
