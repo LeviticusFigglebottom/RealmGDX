@@ -2,8 +2,8 @@ extends SceneTree
 ## prod-first-look: the first minute of a new journey, headless, through the real launcher.
 ##   FL01  the hero opens on the south lane, dry and on the ground, with the Flagon ahead, and the evening is clear
 ##   FL02  the settling lens is home again: yaw, pitch and boom are exactly the player's own
-##   FL03  nothing is on the corner card while the lens settles; then the start choice opens on its own panel and holds play
-##   FL04  its second key answers it: the line is set aside, the panel goes, play goes on
+##   FL03  nothing is on the corner card while the lens settles; then the arrival card opens on its own panel and holds play
+##   FL04  it asks nothing: one key puts it away, the line has begun, play goes on
 ##   FL05  the sun rises in the east and sets in the west; golden before blue, and neither at noon or midnight
 ##   FL06  the Flagon's lamp hangs over its door, dark at noon, lit at dusk, one light and no shadow
 ##   FL07  stage directions read as prose, and nothing but speech floats
@@ -238,7 +238,9 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("first_look_test_tmp")
 	DoorTest._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)
+	DoorTest.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	var launcher := DoorTest.make_launcher(self, tmp, "fl")
+	FlagonDoor.one_verb = true
 	await process_frame
 	var j: Dictionary = DoorTest.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
 	await process_frame
@@ -269,15 +271,16 @@ func _run() -> void:
 		"the lens is home", "yaw %.4f/%.4f pitch %.4f/%.4f boom %.3f/%.3f" % [v.player_ctrl.cam_yaw, yaw0, v.player_ctrl.cam_pitch, pitch0, v.player_ctrl.tp_distance, dist0])
 	var o := ValleyOrientation.of(v)
 	_gate("FL03", not card_seen and ValleyOrientation.is_asking(v) and not v.player_ctrl.input_enabled,
-		"the start choice has the screen to itself", "card during the settle=%s asking=%s" % [card_seen, ValleyOrientation.is_asking(v)])
+		"the arrival card has the screen to itself", "card during the settle=%s asking=%s" % [card_seen, ValleyOrientation.is_asking(v)])
 	t0 = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 600:
 		await process_frame
-	await _key(&"dialogue_choice_2")
+	var plaques := (o.get(&"_choice") as RoadChoicePanel).buttons.size() if ValleyOrientation.is_asking(v) else 0
+	await _key(&"dialogue_choice_1")
 	for _i in 6:
 		await process_frame
-	_gate("FL04", not ValleyOrientation.is_asking(v) and v.player_ctrl.input_enabled and not o.line().offer_pending(v.local_slot) and not o.line().is_active(v.local_slot),
-		"the second key answers", "asking=%s input=%s pending=%s" % [ValleyOrientation.is_asking(v), v.player_ctrl.input_enabled, o.line().offer_pending(v.local_slot)])
+	_gate("FL04", plaques == 1 and not ValleyOrientation.is_asking(v) and v.player_ctrl.input_enabled and not o.line().offer_pending(v.local_slot) and o.line().is_active(v.local_slot),
+		"one key puts it away", "asking=%s input=%s pending=%s" % [ValleyOrientation.is_asking(v), v.player_ctrl.input_enabled, o.line().offer_pending(v.local_slot)])
 	await _resumed(v, e["door"] as Vector3)
 	var rig: AtmosphereRig = v.atmosphere_rig
 	var dirs := {}

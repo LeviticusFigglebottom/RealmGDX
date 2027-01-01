@@ -68,6 +68,7 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 		play.phase = phase
 		play.fade = 0.0
 		play.over = over
+		play.blood = float(_args.get("blood", "0"))
 		crowd.begin()
 		crowd.add(Transform3D(Basis(Vector3.UP, yaw), crowd.to_local(here)), play, coat)
 		crowd.finish()

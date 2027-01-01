@@ -9,12 +9,13 @@ extends RefCounted
 ## Builders ask at(). A craft worker is told by its site instead (`site["rooms"]`, for_site()): the number is then in the prefab's key
 ## and in its file's name, and a house still growing when another journey is opened grows as it was asked for.
 ##
-## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass.
+## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "2" with the upper floor.
 
 const OLD := 0                     # as every published game had them; the first evening is in a room behind the Flagon's door
 const FIRST_PASS := 1              # the taproom of 29 December, and the first evening in the town's own hall
+const UPPER_FLOOR := 2             # and over it a landing, a passage and four rooms in place of the bare loft (FlagonUpper)
 ## Raised by one whenever new journeys get other rooms; what a lower number means is never changed again.
-const NEW_JOURNEYS := FIRST_PASS
+const NEW_JOURNEYS := UPPER_FLOOR
 const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
 const KINDS: Array[String] = ["tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
@@ -48,6 +49,12 @@ static func for_site(kind: String) -> int:
 static func tag(site: Dictionary) -> String:
 	var n := int(site.get("rooms", OLD))
 	return "|rooms%d" % n if n != OLD else ""
+
+
+## The number a loaded save goes on with. The first pass was a preview: such a journey gets the upper floor once, as it is opened, and
+## who or what was left in its loft is set on the landing (ValleyWorld.settled). The first rooms stay for good.
+static func of_save(rev: int) -> int:
+	return UPPER_FLOOR if rev == FIRST_PASS else rev
 
 
 ## This journey is the one being played now.

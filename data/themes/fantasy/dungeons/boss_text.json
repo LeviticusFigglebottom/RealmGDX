@@ -2,9 +2,11 @@
  "format": "realm-dungeon-boss-text",
  "schema_version": 1,
  "theme": "fantasy",
- "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
-      "turned": "It was a feint!"}, 
+ "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after; `fallen`: what the screen says of his people, what the nearest town says and what stands on the slayer's page once he is slain. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.", "hide": "Get behind something that will stand it.",
+      "turned": "It was a feint!"},
+  "short": {"parry": "Meet it!", "dodge": "Get clear!", "turn": "Look away!", "hide": "Take cover!"},
+  "feint_lesson": "{name} feints: one blow begins, and another falls. Watch until it is on its way.",
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
   "record_prompt": "[@interact] Read {what}",
@@ -24,6 +26,7 @@
   "sealed_line": "{name} is still in there, starving in the dark.",
   "sealed_gaunt": "{name} is gaunt and slow with hunger.",
   "slain_deed": "{name} of {place} was slain.",
+  "slain_deed_unnamed": "{name} was slain.",
   "region_slain": "{name} is dead. The news runs ahead of you to every hearth: the sky over {near} is empty again.",
   "region_talk": ["Nobody takes the flocks up past the ridge now. Not since {name} came to {place}.", "Bread costs more, and the herds are thinner. Ask why and they point at the smoke over {place}.", "My cousin saw {name} go over at dusk with a cow in its claws."],
   "region_raid": "{name} came down on the folds at {near} in the night and took what it wanted.",
@@ -48,13 +51,14 @@
     "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
     "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
+  "holds": "You hold {relic}.",
   "what": "a torn record"
  },
  "bosses": {
   "blight_source": {
    "names": [
-    "Osric Vane",
-    "Physician Maud Harrow",
+    "Emeric Strood",
+    "Ibb Tansley",
     "Aldous Crake",
     "Sister Ivetta"
    ],
@@ -107,6 +111,9 @@
      "deed": "washed the blight from {place} and laid {name} to rest"
     }
    },
+   "fallen": {"people": "All through the hall the grown-over sick lie down, one after another.",
+    "town": "My cow drank from the low spring this morning and got up again after. It is that thing in {place} gone, isn't it? My father knew the man. Before.",
+    "page": "{name} is dead, and the root in {place} has stopped beating. The water there may run clean in a year or two."},
    "slain": "{name} comes away from the root and falls. The beating in the walls slows, and stops."
   },
   "day_keeper": {
@@ -165,6 +172,9 @@
      "deed": "told the last day at {place} and let {name} go"
     }
    },
+   "fallen": {"people": "Those who served the count look up into the light, and go.",
+    "town": "The sun stood in the door of {place} at noon and nobody rang for it. First time since my grandfather. The day came all the same.",
+    "page": "{name} has counted the last day in {place}. The next morning came without being asked."},
    "slain": "{name} falls across the gold disc. Somewhere above a rope runs out, and the light comes down on both of you."
   },
   "singing_drake": {
@@ -217,13 +227,16 @@
      "deed": "sang the {body} out of {place}"
     }
    },
+   "fallen": {"people": "What lived on its song scatters into the cracks.",
+    "town": "You don't hear it any more, of an evening. That hum, from {place}. I never liked it. Now I can't get to sleep.",
+    "page": "The {body} of {place} is broken. The glasses in the villages round about have stopped ringing at night."},
    "slain": "The {body} breaks along every line at once, and the hum stops."
   },
   "house_founder": {
    "names": [
     "Aldous",
     "Reynard",
-    "Isolde",
+    "Adelisa",
     "Marguerite",
     "Godfrey",
     "Ermengarde"
@@ -277,12 +290,15 @@
      "deed": "gave {name} back the silver of the house at {place}"
     }
    },
+   "fallen": {"people": "The dead of the house lay down their arms and lie down beside them.",
+    "town": "So the founder's line is ended at last, down in {place}. There's three families here will tell you they were cousins. They were not.",
+    "page": "{name} lies in the open tomb in {place}. The house has no head now, living or dead."},
    "slain": "{name} falls across the open tomb, and one by one the effigies turn their faces away."
   },
   "forge_thrall": {
    "names": [
     "Grumm",
-    "Old Bellows",
+    "Old Tongs",
     "Hobb Ironback",
     "Durgha",
     "Mother Slag"
@@ -336,17 +352,21 @@
      "deed": "freed {name} from the forge of {place}"
     }
    },
+   "fallen": {"people": "The rest drop their hammers and run.",
+    "town": "There's no smoke over {place}. The smith went up to look, and came back and hung up his hammer for the day. Out of respect, he said.",
+    "page": "{name} is down and the forge in {place} is out. It had not been cold since it was built."},
    "slain": "{name} goes down across the bellows. The forge gives one long breath and dies with it."
   },
   "barrow_king": {
-   "names": ["Hrodgar", "Eadwulf", "Osric", "Wigmund", "Aelfhere", "Beornoth"],
+   "names": ["Hrodgar", "Eadwulf", "Oswin", "Wigmund", "Aelfhere", "Beornoth"],
    "epithets": ["the Barrow-King", "the Ring-Giver", "the Oath-Keeper", "Under-Lord"],
    "intro": "{name} rises from the high seat, the grave-gold still on his brow. \"Who comes to my hall unbidden?\"",
    "phases": ["", "\"Rise, my hearth-men. Rise and hold the hall!\" The niches in the walls are full of moving bones.", "{name} pinches out the grave-candles with his fingers. \"In the dark I am king still.\""],
    "tells": {"heavy": "{name} lifts the old blade high over his head with both hands.", "sweep": "{name} drags the blade back low along the flagstones: it will sweep."},
    "answer": {"heavy": "His ring hand is open now: strike before it falls.", "sweep": "Step in under it; the old oath-ring leaves his left side bare."},
-   "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
-   "weakness": {
+   "shield": "\"Boards and a strap. I have broken better ones.\"", "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
+   "hall": {"calls": "Along the walls the dead men lift their heads. The oars come down on the stone, all together.", "groans": "Over the ship the old mast groans, and leans."},
+      "weakness": {
     "record": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
     "survivor": "\"He let me live to tell it. Fire, he hates fire. And watch his hand, the one with the ring: when it opens, go in.\"",
     "rumour": "",
@@ -355,6 +375,9 @@
    "what": "a grave-warden's tally, wrapped in oilcloth",
    "who": "a delver with a bandaged hand",
    "endings": {"rest": {"prompt": "[@interact] Speak his name and lay him to rest", "done": "You speak his name, {given}, and the names of his fathers. He sits back down in the high seat and is still. You leave his grave-gold where it lies.", "talk": "They say the old king under {place} sleeps again. Someone said his name to him.", "deed": "laid {name} to rest in {place}"}},
+   "fallen": {"people": "His hearth-men go down with him.",
+    "town": "The old king's lying down, is he? Then my sheep can have that hill again. I'll still not whistle on it.",
+    "page": "{name} lies among the hearth-men in {place}, and this time stays there."},
    "slain": "{name} falls among his hearth-men, and the hall is quiet at last."
   },
   "bone_lich": {
@@ -374,10 +397,13 @@
    "what": "a scholar's commonplace book",
    "who": "",
    "endings": {"bargain": {"prompt": "[@interact] Offer it the book you found", "done": "{name} takes the book in its long fingers and reads. When it looks up again it has forgotten you. It goes down into the dark to finish the reading.", "talk": "The thing under {place} was paid in words, they say. It has gone deeper.", "deed": "bargained with {name} for passage"}},
+   "fallen": {"people": "Everything it had raised falls where it stands.",
+    "town": "The schoolmaster's lamp went out at midnight and every book in his house fell open. That was you, down in {place}. He'd like a word.",
+    "page": "{name} is dust in {place}. The writing stops in the middle of a line."},
    "slain": "{name} comes apart in a slither of bone and dust, and the pages it held blow out across the floor."
   },
   "bandit_captain": {
-   "names": ["Garret", "Black Wat", "Corvin", "Haskel", "Roderick", "Osric"],
+   "names": ["Garret", "Black Wat", "Colman", "Haskel", "Roderick", "Radulf"],
    "epithets": ["One-Ear", "the Knife", "Halfhand", "of the Crooked Road", "Redcap"],
    "intro": "{name} kicks a stool out of the way. \"Well. You've come a long way to die in my house.\"",
    "phases": ["", "{name} puts two fingers to the mouth and whistles: the side doors bang open.", "{name} kicks the lamp over into the straw. \"If I burn, you burn.\""],
@@ -396,10 +422,13 @@
     "pay_off": {"prompt": "[@interact] Offer {cost} for the band to go", "done": "{name} counts the coin twice and spits. \"Fair. We were done with this hole anyway.\" By morning the band has gone up the road.", "talk": "{name} took a purse and rode off with the whole band. Paid off, they say. Better than burying folk.", "deed": "paid {name} and the band to leave {place}"},
     "spare": {"prompt": "[@interact] Lower your blade and let {given} yield", "done": "{name} drops the blade. \"You'll not see me in this country again.\" And you do not.", "talk": "{name} yielded and was let go. Some say that was mercy. Some say it was foolish.", "deed": "spared {name} at {place}"}
    },
+   "fallen": {"people": "The rest look at one another, and run.",
+    "town": "Two of that lot from {place} came through at first light with no boots on, and asked the way to anywhere else. I sent them the long way.",
+    "page": "{name} is dead in {place}. Those who drew pay there are looking for other work."},
    "slain": "{name} goes down on the bad knee, and does not get up."
   },
   "smuggler_queen": {
-   "names": ["Sabine", "Ysolde", "Marta", "Ondine", "Kestrel"],
+   "names": ["Sabine", "Ysolde", "Nerys", "Ondine", "Petrel"],
    "epithets": ["of the Low Tide", "Salt-Hand", "the Lantern", "No-Name"],
    "intro": "{name} sets down the ledger. \"You're not the watch. That's worse for you, or better. Shall we see which?\"",
    "phases": ["", "{name} hauls on the sluice chain and the sea comes in across the floor.", "\"Lads! Earn your share!\" Her crew come out of the dark with hooks."],
@@ -414,8 +443,30 @@
    },
    "what": "",
    "who": "",
-   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"}},
-   "slain": "{name} goes down in the black water, and the ledger floats away with her."
+   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"},
+    "take_her_hand": {"prompt": "[@interact] Take her hand out of the water", "done": "You take the hand. {name} comes up coughing, and looks at you with the eye she has. \"That will cost me,\" she says, and by the next tide the hall under {place} is empty.", "talk": "They say {name} left {place} in an open boat, at dawn, with nothing. And that somebody could have let her drown.", "deed": "pulled {name} out of the water under {place}"}},
+   "fallen": {"people": "Her people do not stay to see her float. They run.",
+    "town": "No lamp out on the water last night. First time in years. And salt's gone up already, so some of us are wearing black.",
+    "page": "{name} went down in the black water under {place}. The cargo is nobody's now."},
+   "slain": "{name} goes down in the black water, and the ledger floats away with her.",
+   "hall": {
+    "intro": "{name} shuts the ledger, puts it on the highest shelf, and turns the glass over. Then she hauls on the chain.",
+    "greets": "{name} does not get up. \"You're not the watch. That's worse for you, or better. Sit, or don't. The tide turns either way.\"",
+    "phases": ["", "The sand has run through. Black water comes in across the floor, and {name} knows to the finger how high.", "The floor is gone. {name} is on the quay already, her chain in both hands. \"Up here, or under. Choose.\""],
+    "tells": {"chain": "{name} flicks the hook-chain round once, low: it will take your feet.", "cutlass": "{name} reverses the cutlass and steps in close.", "hook": "{name} swings the hook over her head, and looks at the boards you stand on."},
+    "signs": {"hook": "Off the boards!"},
+    "answer": {"chain": "From a step up it goes under your feet.", "cutlass": "She steps in blind on her bad eye side: meet her there.", "hook": "Off the boards! It will stick in the wood, and she will not let go of it."},
+    "cues": [{"sound": "chain_rattle_whirl", "visual": "glass_turned"}, {"sound": "sluice_gate_groan", "visual": "water_sheet_across_floor"}, {"sound": "sluice_gate_groan", "visual": "floor_under_water"}],
+    "sticks": "The hook bites into the wood, and she hangs on to it.",
+    "pulled": "The hook has you, and you go in.",
+    "wheel_prompt": "[@interact] Heave the wheel shut: the water will stand for one turn of the glass",
+    "wheel_done": "The gate groans down. The water stands.",
+    "phase_1_by_blows": "{name} knocks the glass over and does not look where it rolls. Black water comes in across the floor.",
+    "fences": "Her blade is there before yours. When she has struck, it is not.",
+    "turns_blows": "Nothing of yours gets past her blade now. She has a move to make first: watch for it.",
+    "hangs": "{name} misses the quay. She has it by the edge, with one hand, and the water has the rest of her.",
+    "ebbs": "Somewhere the gate goes up. The water runs out of the hall as if nobody had ever wanted it there."
+   }
   },
   "goblin_warchief": {
    "names": ["Gnashgut", "Skrizz", "Ukka", "Bonegrin", "Snarlrot"],
@@ -434,6 +485,9 @@
    "what": "",
    "who": "",
    "endings": {"tribute": {"prompt": "[@interact] Throw down {cost} as tribute", "done": "{name} snatches the coin and bites it. \"Good! Big one pays! Big one walks!\" The warren leaves the road alone after that.", "talk": "The goblins under {place} are paid off now. The road's quieter. For how long?", "deed": "paid tribute to {name}"}},
+   "fallen": {"people": "The goblins look at the drum, and at you, and are gone.",
+    "town": "My hens are all there. All of them! I counted twice. They say the little ones of {place} are fighting over who gets to be chief, and nobody wants it.",
+    "page": "{name} is dead on the drum in {place}. By the sound of it there are eleven new chiefs."},
    "slain": "{name} squeals once and lies still on the drum, and the warren goes quiet."
   },
   "pillar_troll": {
@@ -457,7 +511,27 @@
     "bring_the_roof": {"prompt": "[@interact] Knock the last pillar out from under the roof", "done": "You strike the cracked pillar and run. The roof comes down with a roar and buries the {body}, and whatever lay in its den with it.", "talk": "Someone brought the roof down on the brute in {place}. It's dead, and so is whatever it hoarded.", "deed": "brought the roof down on the {body} of {place}"},
     "seal_it_in": {"prompt": "[@interact] Wedge the way shut and leave it to starve", "done": "You wedge timbers across the way in. The {body} will not get out, and it will not eat. Come back in a few days.", "talk": "They've shut the brute in {place} and are waiting for it to starve.", "deed": "sealed the {body} into {place}"}
    },
-   "slain": "The {body} topples like a felled oak and the floor shakes under it."
+   "fallen": {"people": "What kept it company is already running.",
+    "town": "The ground jumped, and the milk with it. My girl says: that's the big one in {place}, sitting down. She was right, wasn't she?",
+    "page": "The {body} of {place} is down. The roof it held up all those years will have to manage alone."},
+   "slain": "The {body} topples like a felled oak and the floor shakes under it.",
+   "hall": {
+    "intro": "One of the pillars breathes out.",
+    "phases": ["", "The {body} looks at the hole in the roof, and at its hands. It will not strike at the stone again. But it still cannot stop once it runs.", "The {body} puts both arms round a pillar and tears it out of the floor. The roof there groans, and holds, for now."],
+    "tells": {"fists": "The {body} raises both fists over its head.", "swing": "The {body} turns at the hips, one arm out behind it.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} swings the pillar back, low, the length of a cart along the floor."},
+    "signs": {"charge": "Step aside!"},
+    "answer": {"fists": "Off the line, and let the pillar behind you have it.", "swing": "Meet it with your shield, or put a pillar between you.", "charge": "Stand before a pillar, and at the last do not be there.", "club": "Out of its reach, and then away from what the blow throws up."},
+    "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
+    "arrives": "",
+    "cracks": "The pillar splits from top to foot.",
+    "phase_1_by_blows": "The {body} shakes its head like a bull. It has done with striking at the stone. It lowers its head, and once it runs it cannot stop.",
+    "careful": "The {body} gives ground, one arm before its face.",
+    "turns_blows": "Your blows ring off the {body} as off a pillar. It has something to do first: watch for it.",
+    "makes_room": "The {body} wants room to run. It sweeps one arm round to have you out of its way!",
+    "breaks": "The roof over it comes loose!",
+    "to_stone": "The {body} goes down on one knee under the open roof and looks up. It has not seen the sky for a lifetime.",
+    "under_stone": "The stones lie still. One great hand sticks out of them, palm up."
+   }
   },
   "rat_king": {
    "names": [],
@@ -477,6 +551,9 @@
    "what": "",
    "who": "a rat-catcher's boy, hiding in a drain",
    "endings": {"burn_the_stores": {"prompt": "[@interact] Fire the grain it hoards, and seal the drains", "done": "The hoarded grain goes up in a choking smoke. You seal the drains behind you. In a few days there will be nothing left to eat down there.", "talk": "Someone burned the rats' hoard under {place}. The streets stink of smoke, but they say the thing will starve.", "deed": "starved the {body} of {place}"}},
+   "fallen": {"people": "All round the walls the rats stop, and drop.",
+    "town": "The cat came in, lay down on the flour sacks and slept till noon. She's not done that since they came up from {place}.",
+    "page": "The {body} of {place} has come apart. Down there it is so quiet that one hears the water."},
    "slain": "The knot comes apart into a hundred dead rats."
   },
   "den_mother": {
@@ -497,6 +574,9 @@
    "what": "",
    "who": "a trapper with his arm in a sling",
    "endings": {"leave_her_be": {"prompt": "[@interact] Back away slowly and leave her be", "done": "You lower your eyes and step back, and back again. She watches you all the way to the mouth of the den, and does not follow.", "talk": "Someone met the {body} in {place} and walked away, and left her to her young. There'll be more of them by spring.", "deed": "left the {body} of {place} in peace"}},
+   "fallen": {"people": "The others smell it, and are gone.",
+    "town": "The flock's safe, and I'm glad of it. I heard the young ones calling up at {place}, though. All night. Somebody should go and see.",
+    "page": "The {body} of {place} is dead, before her own door. The herds may go up again. It did not feel like winning."},
    "slain": "The {body} sinks down in front of her den."
   },
   "deep_serpent": {
@@ -517,6 +597,9 @@
    "what": "",
    "who": "",
    "endings": {"leave_it_the_lake": {"prompt": "[@interact] Back away along the shore and leave it the lake", "done": "You step back from the water, slowly. The wake turns away into the dark, and the lake goes still. Whatever it guards, it keeps.", "talk": "Someone saw the {body} in the lake under {place} and let it be. It keeps what it has down there.", "deed": "left the {body} of {place} its lake"}},
+   "fallen": {"people": "Smaller backs break the water, all going the same way: away.",
+    "town": "They've put the long nets out again below {place}. Old Per wouldn't, he says there's always another. But he's mending his.",
+    "page": "The {body} has gone under in {place} and has not come up. The water lies flat."},
    "slain": "The {body} slides back into the black water and does not rise."
   },
   "naga_oracle": {
@@ -536,6 +619,9 @@
    "what": "a temple record on a lead tablet",
    "who": "",
    "endings": {"offering": {"prompt": "[@interact] Lay {cost} on her altar", "done": "{name} curls round the coin and closes her eyes. \"Take what you came for. Ask me nothing.\"", "talk": "The oracle under {place} took a gift and let them pass. She'll want more, next time.", "deed": "made an offering to {name}"}},
+   "fallen": {"people": "Those who listened to her stand a moment as if woken, and go.",
+    "town": "My aunt dreamed the same dream for six years, with singing in it, and a stair down. Last night she dreamed of cheese. She sends you one.",
+    "page": "{name} is silent in {place}. What she had seen and not yet said, nobody will hear now."},
    "slain": "{name} slides from the altar into the water, and the song stops."
   },
   "flood_spirit": {
@@ -556,6 +642,9 @@
    "what": "the sluice-keeper's book",
    "who": "",
    "endings": {"open_the_sluice": {"prompt": "[@interact] Open the old sluice", "done": "The sluice groans open. The {body} pours past you, out and away to the river, almost gently. The room drains.", "talk": "The river ran high and clear for a day, and then the water under {place} was gone. Freed, they say.", "deed": "freed the {body} of {place}"}},
+   "fallen": {"people": "The drowned lie down in the shallows and are only drowned.",
+    "town": "Our well dropped a yard overnight, and it tastes of nothing. It should taste of nothing! We'd forgotten. That's {place}, that is.",
+    "page": "The {body} of {place} has run out, down the drains and away. The floors are drying."},
    "slain": "The {body} falls apart into a spreading puddle."
   },
   "obsidian_warden": {
@@ -576,6 +665,9 @@
    "what": "the makers' rule, carved on a slate",
    "who": "",
    "endings": {"command_word": {"prompt": "[@interact] Speak the command word", "done": "You speak the word. The {body} goes down on one knee and stays there, a statue again. It will guard {place} for whoever comes next.", "talk": "Someone spoke to the stone warden of {place}, and now it kneels. Folk go and look at it.", "deed": "stilled the warden of {place} with a word"}},
+   "fallen": {"people": "The other made things stop where they are, and tip over.",
+    "town": "There was a line of light round the door of {place}, my gran showed me it. It's out. So who's keeping the door now? You?",
+    "page": "The {body} lies in pieces in {place}. It had one order, and kept it to the end."},
    "slain": "The {body} cracks through and falls in pieces."
   },
   "ember_wyrm": {
@@ -596,6 +688,9 @@
    "what": "a smelter's log",
    "who": "",
    "endings": {"quench_the_vent": {"prompt": "[@interact] Break the old cistern into the vent and choke the fire", "done": "Water roars down into the vent and comes back as steam. Below, the {body}'s fire gutters. Without the vent's heat it will weaken, day by day.", "talk": "Someone flooded the vent under {place}. The {body}'s fire is going out, they say.", "deed": "choked the fire of the {body} of {place}"}},
+   "fallen": {"people": "What lived in its warmth creeps off to look for more.",
+    "town": "The snow's lying on the hill over {place}. It never lay there. The children are up with a sledge, and I've no idea what to tell them.",
+    "page": "The {body} of {place} has gone out. The rock over it ticks as it cools."},
    "slain": "The {body} cools, and darkens, and is still."
   },
   "basilisk": {
@@ -616,6 +711,9 @@
    "what": "",
    "who": "a half-turned man, stone to the knee",
    "endings": {"mirror_its_gaze": {"prompt": "[@interact] Raise the polished shield to its eyes", "done": "The {body} looks into the shield and sees itself. It stiffens, greys and cracks, and is stone like the men in its field.", "talk": "Someone turned the {body}'s own eyes on it under {place}. There's one more statue down there now.", "deed": "turned the {body} of {place} to stone with its own gaze"}},
+   "fallen": {"people": "The others keep their eyes down, and go.",
+    "town": "The mason went up to {place} to see the statues. He knew one. He's asked for a cart, and for some of us to come and help carry.",
+    "page": "The {body} of {place} is dead. The stone ones about its lair do not wake. They can be taken home."},
    "slain": "The {body}'s eyes go dull, and the statues are only statues."
   },
   "bog_hag": {
@@ -635,6 +733,9 @@
    "what": "",
    "who": "",
    "endings": {"her_price": {"prompt": "[@interact] Pay her {cost}", "done": "{name} bites the coin. \"Done, dearie. Take what you like, and go before I change my mind.\"", "talk": "Someone paid the old woman in {place}. She's still there. She'll be paid again, by someone.", "deed": "paid {name}'s price"}},
+   "fallen": {"people": "What sat round her kettle slips off into the wet.",
+    "town": "There's three folk come in off the marsh, thin as rakes, and don't know what year it is. We told them. One laughed.",
+    "page": "{name} went into her own kettle in {place}. Those who owed her something owe it no more."},
    "slain": "{name} shrieks and falls into her own kettle, and the fire under it goes out."
   },
   "roost_dragon": {
@@ -654,7 +755,32 @@
    "what": "an old dragon-hunter's account",
    "who": "a shepherd who was carried off and dropped",
    "endings": {"tribute": {"prompt": "[@interact] Offer {cost} a season as tribute", "done": "{name} considers you, and the coin. \"Bring it each season, little thief, and I will hunt elsewhere.\"", "talk": "{name} is paid off. Paid by us, in every loaf. Still: the flocks come home.", "deed": "bought peace from {name} with tribute"}},
-   "slain": "{name} falls across its hoard and the roost shakes. It is over."
+   "fallen": {"people": "All that crept about under its wings makes for the way out.",
+    "town": "I took the washing in when the shadow came. Then I thought: {name} is dead. That's a cloud. It's a cloud! I stood there and cried like a fool, with the sheets.",
+    "page": "{name} is dead in {place}. All over the country people are looking up."},
+   "slain": "{name} falls across its hoard and the roost shakes. It is over.",
+   "hall": {
+    "intro": "It goes dark, and then it does not. Something has passed between you and the sky.",
+    "phases": ["", "{name} drops its head, spreads both wings, and is gone from the ground. The wind of it takes your breath.", "{name} comes down on its hoard and draws its tail round it. It will not leave it again."],
+    "tells": {"bite": "{name} draws its neck back in an S.", "tail": "{name} gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
+    "answer": {"bite": "Aside, or turn it with the shield: the neck lies long after.", "tail": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "breath": "Behind a stone. And when it has done breathing its head is low and its wound is bare."},
+    "cues": [{"sound": "great_wings_over", "visual": "shadow_crosses"}, {"sound": "great_wings_over", "visual": "takes_wing"}, {"sound": "coin_slide_and_breath", "visual": "lies_on_hoard"}],
+    "weakness": {
+     "record": "A hunter's account: \"I put a spear in it under the left wing, forty years gone, and that wound never closed. My brother had only a cup in his hand. It told him to put it back, and he did, and it let him walk out. It asks once. I was already throwing.\"",
+     "survivor": "\"It stood between me and the way out, and it looked at my hand. I put the thing back. That's all I did. Not one of the others thought of it. They went for its left wing, where the scales are gone, and they got close.\"",
+     "rumour": "Old Tam swears his father speared {name} under the wing, years back, and it never healed. His uncle put back what he'd taken and walked home. Tam tells that half quieter."
+    },
+    "offer": "{name} looks at your hand, not at your face. \"Put it back.\"",
+    "offer_prompt": "[@interact] Lay down what is not yours, and go",
+    "offer_done": "You lay it down. {name} breathes out, and it is only warm. \"Once,\" it says, and goes up. The way behind you is free. It will be here when you come again, and it will not ask then.",
+    "thief": "\"Thief.\"",
+    "turns_blows": "Your blows skid off the scales. The fire in its throat comes first: watch for it.",
+    "stone_glows": "The stone glows and ticks. It has one more breath in it.",
+    "stone_down": "The stone goes to pieces in the heat.",
+    "falls": "{name} comes down hard, one wing under it!",
+    "lands": "",
+    "goes_out": "The glow goes out of {name}, from the tail to the eye, one scale after another."
+   }
   },
   "hive_queen": {
    "names": [],
@@ -674,10 +800,13 @@
    "what": "",
    "who": "",
    "endings": {"smoke_it_out": {"prompt": "[@interact] Stuff the vents with smouldering brush and seal them", "done": "The hive fills with smoke. The hum falters. In a few days it will be silent.", "talk": "Someone smoked the hive at {place}. It's going quiet.", "deed": "smoked out the hive of {place}"}},
+   "fallen": {"people": "The swarm comes down out of the air like rain.",
+    "town": "Not a wing in the air from {place} since yesterday. The orchard man is worried now. Who does the blossom? he says. There's no pleasing him.",
+    "page": "The {body} of {place} is dead and the comb is cooling. The honey, if it is honey, is nobody's."},
    "slain": "The {body} falls, and the hum dies with it."
   },
   "gaoler": {
-   "names": ["Harl", "Mother Crane", "Dunstan", "Grieve"],
+   "names": ["Crask", "Mother Crane", "Dunstan", "Grieve"],
    "epithets": ["the Turnkey", "Keeper of the Pit", "the Long Key"],
    "intro": "{name} jangles the great ring of keys. \"Another one for the pit. Go easy, and I'll give you a cell with a window.\"",
    "phases": ["", "{name} rings the alarm-chain: the turnkeys come running.", "{name} kicks the brazier into the pit; the cells go dark."],
@@ -693,10 +822,13 @@
    "what": "",
    "who": "a prisoner, thin as a rake, at the grating",
    "endings": {"open_the_cells": {"prompt": "[@interact] Throw open the cells", "done": "You drag the cell bolts back one after another. The prisoners come out of the dark and go for {name} with their bare hands.", "talk": "The pit at {place} was opened. The ones who came out are thin and strange, and they talk of {name}, who is dead.", "deed": "freed the prisoners of {place}"}},
+   "fallen": {"people": "Those who took pay for it drop their clubs and run.",
+    "town": "My uncle's name was on a door in {place}. It's open now, they say. They're all open. He'd have wanted to hear them bang.",
+    "page": "{name} is dead in {place} and the doors stand open. Some of the cells were still in use."},
    "slain": "{name} goes down, and the key ring rolls away across the stones."
   },
   "grey_lady": {
-   "names": ["Lady Elswyth", "Mistress Rowena", "Lady Ismay", "Dame Cecily"],
+   "names": ["Elswyth", "Mistress Rowena", "Ismay", "Dame Cecily"],
    "epithets": ["the Grey Lady", "Who Waits", "of the Long Gallery"],
    "intro": "A woman in grey stands at the window that looks out on nothing. \"Is it you? At last? No. No, it is not you.\"",
    "phases": ["", "{name} weeps, and the candles go out one by one.", "\"Stay with me!\" The portraits on the walls step down out of their frames."],
@@ -712,6 +844,9 @@
    "what": "a bundle of letters tied in faded ribbon",
    "who": "",
    "endings": {"return_the_ring": {"prompt": "[@interact] Take the ring from the letters and give it to her", "done": "You hold out the ring. {name} looks at it a long time, and smiles, and is gone. The house is only a house.", "talk": "The grey lady of {place} is gone. Someone gave her back her ring, they say.", "deed": "laid {name} to rest"}},
+   "fallen": {"people": "The other pale shapes turn to the window, and are not there.",
+    "town": "The light's gone from that top window at {place}. I used to say goodnight to it, as a boy. Funny. I did it again last night.",
+    "page": "{name} is gone from {place}. Nobody waits at the window any more."},
    "slain": "{name} comes apart like mist in the morning."
   },
   "rime_wight": {
@@ -732,10 +867,13 @@
    "what": "",
    "who": "",
    "endings": {"return_the_crown": {"prompt": "[@interact] Lay the frozen crown back on the dead king's brow", "done": "You set the crown back where it was taken from. The {body} stops, bows its white head, and the cold goes out of the air. Its hoard stays with its king.", "talk": "Someone gave the dead king under {place} his crown back. The cold's gone out of the cavern.", "deed": "gave the dead king of {place} his crown and his rest"}},
+   "fallen": {"people": "The cold lets go of the rest, and they stumble off.",
+    "town": "It thawed. In one night, all down the valley from {place}. The miller's wheel is turning, and he's out there in his shirt, shouting.",
+    "page": "The {body} of {place} has gone to pieces. Under the ice the water is moving."},
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {
-   "names": ["Briar", "Queen Hollin", "Lady Sloe", "the Thorn-Mother"],
+   "names": ["Briar", "Queen Hollin", "Hazel", "the Thorn-Mother"],
    "epithets": ["of the Hollow Hill", "Who Asks Riddles", "the Green Lady"],
    "intro": "Roots part like a curtain. {name} sits in a chair of living thorn. \"A guest. Will you play, or will you bleed?\"",
    "phases": ["", "{name} laughs, and her children come out of the roots.", "The light of the hollow goes out like a blown candle; only her eyes remain."],
@@ -751,10 +889,13 @@
    "what": "a tinker's song-sheet",
    "who": "",
    "endings": {"answer_the_riddle": {"prompt": "[@interact] Answer her riddle", "done": "\"A hole,\" you say. {name} claps her hands with delight. \"Clever guest! Take your prize, and come again.\"", "talk": "Someone answered the riddle of the hollow hill. The fair folk are pleased, and the milk doesn't sour.", "deed": "answered the riddle of {name}"}},
+   "fallen": {"people": "Her court bows, to you or to her, and is gone between the roots.",
+    "town": "The hedge by {place} has flowered, all of it, in a night. My mother says to leave a cup of milk out, for manners. I've left two.",
+    "page": "{name} is a heap of dry thorn in {place}. The hollow has nobody to keep its rules, or to break them."},
    "slain": "{name} withers into a heap of dry thorns."
   },
   "sapper_captain": {
-   "names": ["Captain Brann", "Captain Edda", "Captain Joss", "Captain Vell"],
+   "names": ["Captain Brann", "Captain Edda", "Captain Joss", "Captain Stroud"],
    "epithets": ["of the Old Siege", "the Mole", "Who Never Surrendered"],
    "intro": "{name} looks up from a map nailed to the timbers. \"The war's over? No one told me. No one tells sappers anything.\"",
    "phases": ["", "{name} puts a match to a fuse: the tunnel roof is coming down.", "\"Up, lads! Up and at them!\" His sappers come at you from the side galleries."],
@@ -770,10 +911,13 @@
    "what": "",
    "who": "an old sapper who deserted him",
    "endings": {"spare": {"prompt": "[@interact] Offer {given} honourable terms", "done": "{name} looks at you for a long while, then lays the mattock down. \"Honourable terms. At last.\" He walks out into daylight for the first time in years.", "talk": "The old siege is finally over. {name} came out of the tunnels and asked the way home.", "deed": "took the surrender of {name}"}},
+   "fallen": {"people": "The diggers leave their picks standing in the wall, and run.",
+    "town": "No more knocking under the floor. Every night, since the siege, and my wife always said it was the pipes. We haven't got pipes.",
+    "page": "{name} is dead in {place}. The siege is over; somebody ought to tell both sides."},
    "slain": "{name} falls among the tunnel props, and the old siege ends with him."
   },
   "cult_hierophant": {
-   "names": ["Brother Aulus", "Sister Merrow", "the Hierophant Tavin", "Mother Ysra"],
+   "names": ["Brother Aulus", "Sister Avice", "the Hierophant Tavin", "Mother Ysra"],
    "epithets": ["the Voice Below", "Keeper of the Rite", "the Unblinking"],
    "intro": "{name} spreads both arms before the altar. \"You come at the hour of the rite. That is no accident.\"",
    "phases": ["", "{name} chants and the standing stones round the room kindle: a ward closes about the altar.", "{name} calls the faithful from the cells and snuffs the sanctuary lamps."],
@@ -789,8 +933,11 @@
    "what": "a confession scratched on a cell wall",
    "who": "",
    "endings": {"spare": {"prompt": "[@interact] Offer {given} mercy", "done": "{name} lets the knife fall. \"There is no rite without the faithful.\" They go out of {place} in a silent line.", "talk": "The cult left {place}. {name} walked at the front, saying nothing.", "deed": "showed mercy to {name}"}},
+   "fallen": {"people": "The rest pull off their masks, and nobody looks at anybody, and they run.",
+    "town": "Four people here have been very quiet in the market since that business in {place}. I know their shoes. I'll say nothing if they say nothing.",
+    "page": "{name} is dead across the altar in {place}. The rite was not finished, and nothing came."},
    "slain": "{name} falls across the altar, and the rite is broken."
   },
-    "vault_warden": {"title": "the Vault Warden", "intro": "The stone cracks along his shoulders. {name} steps down off his plinth and brings the halberd round.", "phases": ["", "{name} lets the great shield fall. Both hands go to the haft."], "tells": {"overhead": "{name} raises the halberd straight up over his crest.", "left_cut": "{name} draws the halberd back past his left shoulder.", "right_cut": "{name} draws the halberd back past his right shoulder.", "thrust": "{name} levels the point at your chest and sinks behind it.", "great_sweep": "{name} turns his whole back into it, the blade low and far behind him."}, "answer": {"overhead": "Step aside from it: it cannot turn once it falls.", "left_cut": "Catch it on your guard.", "right_cut": "Catch it on your guard.", "thrust": "One step off its line and it finds nothing.", "great_sweep": "No guard holds that. Get back out of its reach."}, "cues": [{"sound": "stone_grind_step", "visual": "dust_from_joints"}, {"sound": "shield_falls_on_flagstones", "visual": "visor_burns_amber"}], "weakness": {"rumour": "\"He is slow in the light, that one. Set the vault's braziers burning before you wake him, and strike while his arm is still going up.\"", "known": "he is slower where the braziers burn, and open while his arm goes up."}, "endings": {}, "slain": "{name} goes down on one knee and holds out his iron seal. The vault is yours."}
+    "vault_warden": {"title": "the Vault Warden", "intro": "The stone cracks along his shoulders. {name} steps down off his plinth and brings the halberd round.", "phases": ["", "{name} lets the great shield fall. Both hands go to the haft."], "tells": {"overhead": "{name} raises the halberd straight up over his crest.", "left_cut": "{name} draws the halberd back past his left shoulder.", "right_cut": "{name} draws the halberd back past his right shoulder.", "thrust": "{name} levels the point at your chest and sinks behind it.", "great_sweep": "{name} turns his whole back into it, the blade low and far behind him."}, "signs": {"thrust": "Step aside!", "great_sweep": "Get back!"}, "answer": {"overhead": "Step aside from it: it cannot turn once it falls.", "left_cut": "Catch it on your guard.", "right_cut": "Catch it on your guard.", "thrust": "One step off its line and it finds nothing.", "great_sweep": "No guard holds that. Get back out of its reach."}, "cues": [{"sound": "stone_grind_step", "visual": "dust_from_joints"}, {"sound": "shield_falls_on_flagstones", "visual": "visor_burns_amber"}], "weakness": {"rumour": "\"He is slow in the light, that one. Set the vault's braziers burning before you wake him, and strike while his arm is still going up.\"", "known": "he is slower where the braziers burn, and open while his arm goes up."}, "endings": {}, "fallen": {"people": "", "town": "They say the old warden of {place} went down on one knee to you. He never did that for the king. The king was very short about it.", "page": "The warden of {place} gave up the seal, on one knee. The vault has a new keeper."}, "slain": "{name} goes down on one knee and holds out his iron seal. The vault is yours."}
   }
 }

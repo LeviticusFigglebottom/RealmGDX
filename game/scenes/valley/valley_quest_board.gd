@@ -309,6 +309,25 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	return out
 
 
+const ON_CARD := 5
+static var planted_first_five := false       # tests: as it was, the first five for ever
+
+
+## The notices the card has room for, of `rows` (notices()): what can be handed in, then what he can still take, then what he has in
+## hand. When more hang there than it holds, those that find no room take the last place in turn, a day each: a notice that stood
+## sixth stood there for its whole life and nobody ever read it (S32: "A Hall for the Sick", five days).
+func on_card(slot: int, rows := []) -> Array:
+	var all: Array = rows if not rows.is_empty() else notices(slot)
+	if planted_first_five or all.size() <= ON_CARD:
+		return all.slice(0, ON_CARD)
+	var held := func(n: Dictionary) -> bool: return bool(n["accepted"]) and not bool(n.get("ready", false))
+	var out: Array = all.filter(func(n: Dictionary) -> bool: return not held.call(n))
+	if out.size() > ON_CARD:
+		var rest: Array = out.slice(ON_CARD - 1)
+		out = out.slice(0, ON_CARD - 1) + [rest[posmod(int(session.chronicle.call(&"get_tick")) / TICKS_PER_DAY, rest.size())]]
+	return out + all.filter(held).slice(0, ON_CARD - out.size())
+
+
 ## Does a notice that hangs here now tell of a shortage or a famine?
 func shows_hunger() -> bool:
 	var sid := int(session.active_settlement_id) if session != null else 0
@@ -333,9 +352,12 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 func _with_way(n: Dictionary, slot: int, q: Dictionary) -> Dictionary:
 	var w := ""
 	if String(q.get("situation_kind", "")) == "shortage":
-		w = PleaBook.word("grain_here") if bool(n["local"]) else ValleyCarters.way_words(roads_shut)
+		n["way_words"] = PleaBook.word("grain_here") if bool(n["local"]) else ValleyCarters.way_words(roads_shut)
+		n["offer"] = PleaBook.word("grain_notice", {"town": n["settlement_name"], "way": n["way_words"]})
 	elif not PleaBook.planted_nobody:
 		w = PleaBook.of(session).whom_to_see(slot, String(n["quest_id"]))
+		var told := PleaBook.of(session).notice_of(slot, String(n["quest_id"]))      # the notice is about what the one who asks will say
+		n["offer"] = told if told != "" else String(n["offer"])
 	if w != "":
 		n["offer"] = (String(n["offer"]) + " " + w).strip_edges()
 		n["way_words"] = w
@@ -373,7 +395,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		if bool(res.get("ok", false)):
 			var q: Dictionary = session.quest_director.get_quest(quest_id)
 			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)), int(q.get("giver_id", 0)))
-			_grain_way(slot, q)
+			_journal_words(slot, q)
 		res["source"] = "chronicle"
 		return res
 	_ensure_density_slot(slot)
@@ -383,17 +405,24 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			var q2: Dictionary = density.beat_engine.get_quest(quest_id)
 			# The journal is the player's quest log: an M5 quest is written there as well, with its clock.
 			session.quest_log.accept_quest(slot, q2, int(session.chronicle.call(&"get_tick")))
+			_journal_words(slot, q2)
 			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)), int(q2.get("giver_id", 0)))
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
 
 
-## A want of grain is nobody's plea: the journal says itself where the grain goes.
-func _grain_way(slot: int, q: Dictionary) -> void:
+## What the journal keeps of a notice he takes: the notice, which says who asks and why. A want of grain is nobody's plea: there the
+## line says itself what to buy, for whom, and where it goes.
+func _journal_words(slot: int, q: Dictionary) -> void:
+	var qid := String(q["quest_id"])
+	var n := _with_way(_notice(q, "", true, int(session.active_settlement_id)), slot, q)
+	var e: Dictionary = session.quest_log.accepted_entry(slot, qid)
+	if String(n["offer"]) != "" and not e.is_empty():
+		e["notes"] = [String(n["offer"])]
 	if String(q.get("situation_kind", "")) == "shortage":
-		var here := int(q.get("settlement_id", 0)) == int(session.active_settlement_id)
-		session.quest_log.set_objective(slot, String(q["quest_id"]), PleaBook.word("grain_here") if here else ValleyCarters.way_words(roads_shut))
+		var way := String(n["way_words"])
+		session.quest_log.set_objective(slot, qid, PleaBook.word("grain_line", {"town": n["settlement_name"], "way": way.left(1).to_lower() + way.substr(1)}))
 
 
 ## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when

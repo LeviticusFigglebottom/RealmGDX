@@ -59,6 +59,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if page == null:
 		page = get_parent() as Control
+	if page != null:
+		page.add_to_group(MouseCaptureOwner.PAGES)      # what a pad can walk a mouse can press
 	if focus_root == null:
 		focus_root = page
 	if page != null and not page.visibility_changed.is_connected(_on_visibility_changed):

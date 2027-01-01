@@ -1750,7 +1750,7 @@ func tick(delta: float) -> void:
 			continue
 		if actor.is_swimming:
 			rec["stroke_n"] = _swim_stroke(actor, int(rec["stroke_n"]))
-		elif actor.is_on_floor() and actor.anim != null:
+		elif actor.is_on_floor() and actor.anim != null and not actor.is_riding():      # (in the saddle his legs go with the horse: her hoofs are the steps)
 			var hc := int(floor(actor.anim.phase / PI))
 			if actor.anim.speed > 0.35:
 				if hc != int(rec["last_half_cycle"]):

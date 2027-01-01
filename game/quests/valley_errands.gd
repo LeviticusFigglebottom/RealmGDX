@@ -95,7 +95,7 @@ static func giver_word(key: String) -> String:
 ## The work of giver_work.json alone (a row nobody gives is the board's, a mod's among them: it is no townsman's to offer or to let lapse): a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
 func _giver_rows(giver: String) -> Array:
 	var for_him := acting_for(giver)
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" else [giver, for_him]) and not r.has("ways"))
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" and not planted_nobodys else [giver, for_him]) and not r.has("ways"))
 
 
 ## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
@@ -239,6 +239,8 @@ func quest_of(r: Dictionary) -> Dictionary:
 	var giver := String(r.get("giver", ""))
 	var who := _name_of(stands_for(giver))
 	var offer := _said(giver, away(giver), String(r.get("offer", "")))
+	if r.has("ways"):                                   # a resident's errand: the journal keeps why they asked, in their words
+		offer = named(String(r.get("ask", "")))
 	var objective := String(r.get("objective", "")).replace(_name_of(giver), who) if who != "" else String(r.get("objective", ""))
 	return {
 		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
@@ -312,6 +314,48 @@ func goal_met(slot: int, errand_id: String) -> bool:
 		return _told(slot, r)
 	var good := String(g.get("good", ""))
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
+
+
+## The good that the errand behind the journal entry `quest_id` still wants bought, "" when none.
+func still_wanted(slot: int, quest_id: String) -> String:
+	if not is_errand_quest(quest_id):
+		return ""
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	if r.is_empty() or kind_of(r) != BRING or goal_met(slot, String(r["id"])):
+		return ""
+	return String((r["goal"] as Dictionary).get("good", ""))
+
+
+## How many of `good` the errands in `slot`'s hands want together: at the counter he is told what he has of it.
+func asked_of(slot: int, good: String) -> int:
+	var n := 0
+	for e: Dictionary in session.quest_log.get_entries(slot, "active"):
+		var qid := String(e.get("quest_id", ""))
+		var r := row(qid.trim_prefix(ERRAND_PREFIX)) if is_errand_quest(qid) else {}
+		if not r.is_empty() and kind_of(r) == BRING and String((r["goal"] as Dictionary).get("good", "")) == good:
+			n += maxi(0, int((r["goal"] as Dictionary).get("count", 0)))
+	return n
+
+
+## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
+## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
+func line_now(slot: int, errand_id: String) -> String:
+	var r := row(errand_id)
+	if r.is_empty() or planted_notice_line:
+		return ""
+	if r.has("giver") and not r.has("ways"):               # done but for telling whoever gave it: the mark is theirs, and so is the line
+		return giver_word("goal_told" if (r["goal"] as Dictionary).has("tell") else "goal_give").format({"name": _name_of(stands_for(String(r["giver"])))}) if goal_met(slot, errand_id) else ""
+	if not bool(r.get("town", false)):
+		return ""
+	var good := String((r["goal"] as Dictionary).get("good", ""))
+	var n := int((r["goal"] as Dictionary).get("count", 0))
+	var met := goal_met(slot, errand_id)
+	var doc := ThemeData.table(TOWN_REL)
+	for w: Dictionary in doc.get("work", []):
+		if String(w["good"]) == good:
+			var left := n if met else n - int(session.surfaces.goods_of(slot, StringName(good)))
+			return String((doc["words"] as Dictionary).get("goal_hand" if met else "goal_buy", "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
+	return ""
 
 
 static func kind_of(r: Dictionary) -> String:
@@ -490,6 +534,8 @@ func _draw(day: int, keep: Array) -> Array:
 			if g.is_empty() or keep.any(func(r: Dictionary) -> bool: return String((r["goal"] as Dictionary)["good"]) == String(w["good"])):
 				continue
 			var days := _days_of(g)
+			if not planted_no_stock and int(s.surfaces.market.stock.get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
+				continue                                  # the stalls have not so many: nobody could bring them (S32)
 			if (cap and int(g["shop_buy_cp"]) > int(rules["price_max"])) or (bool(w.get("only_short", false)) and days >= int(rules["short_days"])):
 				continue
 			defs.append(w)
@@ -513,16 +559,19 @@ static func _days_of(g: Dictionary) -> int:
 	return int(float(g["stock"]) * 30.0 / need) if need > 0.0 else 9999
 
 
+func _count_at(price: int) -> int:
+	for step: Array in _rules()["count_by_price"]:
+		if price <= int(step[0]):
+			return int(step[1])
+	return 1
+
+
 func _town_row(doc: Dictionary, w: Dictionary, g: Dictionary, day: int) -> Dictionary:
 	var s := session
 	var rules: Dictionary = doc["rules"]
 	var words: Dictionary = doc["words"]
 	var price := int(g["shop_buy_cp"])
-	var n := 1
-	for step: Array in rules["count_by_price"]:
-		if price <= int(step[0]):
-			n = int(step[1])
-			break
+	var n := _count_at(price)
 	var cost := price * n
 	var fee := maxi(int(rules["fee_min"]), cost * int(rules["fee_pct"]) / 100)
 	var pay: int = cost + int(s.quest_director.scale_reward_coin(fee))  # theme-lint: ok (QuestDirector API name)
@@ -601,6 +650,10 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_undying := false
+static var planted_all_at_once := false       # tests: as it was, whoever he came to see for another asked him something of their own first
+static var planted_nobodys := false           # tests: as it was, a notice nobody gives was everybody's own work
+static var planted_no_stock := false          # tests: as it was, it asked for what no stall has
+static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
 
 
 ## Is this one dead since he took the errand?
@@ -636,6 +689,8 @@ func dead_end(st: Dictionary, r: Dictionary) -> String:
 
 ## The errand resident `key` would ask of `slot` now, {} when none.
 func asks(slot: int, key: String) -> Dictionary:
+	if OrientationLine.holds(session, slot):
+		return {}                                        # one worry at a time (OrientationLine.holds_others)
 	var open := 0
 	var out := {}
 	for r: Dictionary in asked_rows():
@@ -644,6 +699,8 @@ func asks(slot: int, key: String) -> Dictionary:
 			open += 1
 		elif st.is_empty() and String(r["giver"]) == key and people_of(r).all(_as_ever):
 			out = r
+	if not planted_all_at_once and not sayings(slot, key).is_empty():
+		return {}                                        # he has come with somebody else's business: one thing at a time
 	return out if open < MAX_ASKED else {}
 
 
