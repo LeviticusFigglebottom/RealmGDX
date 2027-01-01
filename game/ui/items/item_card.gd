@@ -94,7 +94,7 @@ static func _against(r: Dictionary, o: Dictionary) -> String:
 	if absf(d) < 0.05 * maxf(0.2, absf(float(o["value"]))):
 		return "same"
 	var better := d * float(r["better"]) > 0.0
-	return "%s %s" % ["▲" if d > 0.0 else "▼", "better" if better else "worse"]
+	return "▲ better" if better else "▼ worse"      # the arrow says what the word says, not which number is the larger
 
 
 static func kind_line(it: ItemModel) -> String:

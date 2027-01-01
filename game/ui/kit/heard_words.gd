@@ -2,17 +2,13 @@ extends RefCounted
 ## The journal's "Heard and read" in the words of somebody who tells it: a short line for the list, the day it belongs to, and where he has it
 ## from. Pure; no class_name: preload it.
 
-const MOST := 46                     # letters of a line in the list
+const MOST := 46                     # letters of a line in the list; a piece of news may take two
 const WEEK := 7
 const GROUPS: Array[StringName] = [&"today", &"yesterday", &"week", &"before", &"older"]
-## A line never ends on one of these: what follows belongs to it.
-const LEADS := ["of", "the", "a", "an", "in", "on", "at", "to", "by", "and", "or", "from", "for", "with", "near", "his", "her", "their", "is", "are", "has", "that", "who", "de"]
-
-
-## Its own short line where the teller wrote one (`short`); until then the first sentence, ended at a whole word and never inside a name.
+## Its own short line where the teller wrote one (`short`); until then what comes first and is whole. Nothing ever ends in dots.
 static func short_of(row: Dictionary, most := MOST) -> String:
 	var own := String(row.get("short", "")).strip_edges()
-	return own if own != "" else cut(first_sentence(String(row.get("text", ""))), most)
+	return own if own != "" else clause(first_sentence(String(row.get("text", ""))), most * 2)
 
 
 static func first_sentence(text: String) -> String:
@@ -23,22 +19,14 @@ static func first_sentence(text: String) -> String:
 	return t.left(at + 1) if at > 0 else t
 
 
-static func cut(line: String, most := MOST) -> String:
+## The sentence, or where it is longer than `most` letters as much of it as ends at a mark of its own; with no mark in a fair place, all of it.
+static func clause(line: String, most := MOST * 2) -> String:
 	if line.length() <= most:
 		return line
-	var words := line.split(" ", false)
-	var n := 0
-	var long := -1
-	while n < words.size() and long + 1 + words[n].length() <= most - 2:
-		long += 1 + words[n].length()
-		n += 1
-	while n > 1 and (LEADS.has(words[n - 1].to_lower()) or words[n - 1].is_valid_int() or (n < words.size() and _big(words[n - 1]) and not words[n - 1].ends_with(",") and _big(words[n]))):
-		n -= 1
-	return " ".join(words.slice(0, maxi(1, n))).trim_suffix(",").trim_suffix(";") + " ..."
-
-
-static func _big(word: String) -> bool:
-	return word != "" and word[0] != word[0].to_lower()
+	var at := -1
+	for mark: String in [", ", "; ", ": "]:
+		at = maxi(at, line.rfind(mark, most - 1))
+	return line.left(at) + "." if at >= most / 2 else line
 
 
 ## Which part of the list it stands in. `came`: the day he came here (-1: not known); `near`: it touches a place he knows.

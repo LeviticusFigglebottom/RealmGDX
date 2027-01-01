@@ -1,10 +1,11 @@
 extends SceneTree
-## The journal's "Heard and read" is read, not searched: days as headings, a sign for the source, one short line each, and what is old or far folded away.
+## The journal's "Heard and read" is read, not searched: days as headings, a sign for the source, a short line each, and what is old or far folded away.
 ##   HR1  the words: a teller's own short line goes before the text; else the first sentence, ended at a whole word, never in a name or on "of"
 ##   HR2  the days: today, yesterday, earlier this week, before he came (only in his first week), older and farther
 ##   HR3  the page: headings, a sign on every row, the older ones folded with their number; a press opens and closes them, by mouse
 ##   HR4  the sheet tells the whole text and where he has it from, and never says the line twice
 ##   HR6  a short line that came with a rumour is saved and read again
+##   HR7  counted, not judged: the kinds of news without a short line of their own
 ##   HR5  planted: a line cut by letters alone is found by HR1's rule
 ##   godot --headless --path game --script res://tests/ui/test_heard_and_read.gd
 
@@ -13,6 +14,7 @@ const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const W := preload("res://ui/kit/heard_words.gd")
 const TOLL := "The toll at the Belorgard bridge is 3 coppers, by the Ford Due of the Empire of Norunric. Bridge-warden Godley can tell you why."
 const KATLA := "Katla of Caeludor, Usurper, gathers the claimant's party near Belorgard."
+const LONG := "The reeve of Evunric wants hands for the harvest before the rains come down from the crag, and he pays in grain, bread and beer, for the coin is spent."
 const LONG_NAME := "They say that on the night of the storm Ysolde Marrowind Ashcombe of Halorford was seen."
 
 
@@ -21,24 +23,19 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 
+## The line is the beginning of the text, whole up to a mark of its own, and never ends in dots.
 static func whole(line: String, text: String) -> bool:
-	if not line.ends_with(" ..."):
-		return text.begins_with(line)
-	var kept := line.trim_suffix(" ...")
-	var last := kept.get_slice(" ", kept.get_slice_count(" ") - 1)
-	var next := text.substr(kept.length()).strip_edges().get_slice(" ", 0)
-	var cut_in_word := not (text.substr(kept.length(), 1) in [" ", ",", ";"])
-	return text.begins_with(kept) and not cut_in_word and not W.LEADS.has(last.to_lower()) and not last.is_valid_int() and not (W._big(last) and W._big(next) and text.substr(kept.length(), 1) == " ")
+	return not line.contains("...") and (text.begins_with(line) or (line.ends_with(".") and text.begins_with(line.left(-1)) and text.substr(line.length() - 1, 1) in [",", ";", ":"]))
 
 
 func _go() -> void:
 	Host.for_mouse = true
 	var h := Host.new(self)
 	h.ok(W.short_of({"short": "The bridge costs three coppers.", "text": TOLL}) == "The bridge costs three coppers.", "HR1 his own short line goes first")
-	for t: String in [TOLL, KATLA, LONG_NAME, "Short."]:
+	for t: String in [TOLL, KATLA, LONG_NAME, LONG, "Short."]:
 		var s := W.short_of({"text": t})
-		h.ok(s.length() <= W.MOST + 2 and whole(s, t), "HR1 \"%s\"" % s)
-	h.ok(not whole(LONG_NAME.left(46) + " ...", LONG_NAME) and not whole("The toll at the ...", TOLL), "HR5 planted: a cut in a name or on a small word is found")
+		h.ok(s.length() <= W.MOST * 2 and whole(s, t), "HR1 \"%s\"" % s)
+	h.ok(not whole(LONG_NAME.left(46) + " ...", LONG_NAME) and not whole("The toll at the.", TOLL), "HR5 planted: a line cut off, with dots or without, is found")
 	h.ok(W.group_of(100, 100) == &"today" and W.group_of(99, 100) == &"yesterday" and W.group_of(95, 100) == &"week" and W.group_of(93, 100) == &"older", "HR2 by the day")
 	h.ok(W.group_of(80, 100, 98) == &"before" and W.group_of(80, 106, 98) == &"older" and W.group_of(99, 100, 98, false) == &"older" and W.group_of(5, -1) == &"today", "HR2 before he came, and far away")
 	var v: LivingValley = await h.open_valley("heard")
@@ -71,9 +68,15 @@ func _go() -> void:
 		var heads := js._left_list.find_children("Day_*", "Label", false, false)
 		var fold := js.find_child("OlderButton", true, false) as Button
 		h.ok(heads.size() >= 2 and fold != null and rows.all(func(b: Button) -> bool: return b.get_node_or_null(^"HeardMark") != null), "HR3 %s: %d days, %d rows, each with its sign" % [tag, heads.size(), rows.size()])
-		h.ok(rows.all(func(b: Button) -> bool: return b.text.length() <= js._letters() + 2 or not b.text.ends_with("...")) and not rows.any(func(b: Button) -> bool: return b.text.contains("RUMOUR") or b.text.contains("Year")), "HR3 %s: no date and no rank in a line" % tag)
+		h.ok(rows.all(func(b: Button) -> bool: return not b.text.contains("...")) and not rows.any(func(b: Button) -> bool: return b.text.contains("RUMOUR") or b.text.contains("Year")), "HR3 %s: no line ends in dots, none has a date or a rank" % tag)
 		if row[0] == 1.0:
-			h.ok(rows.all(func(b: Button) -> bool: return b.size.y < 48.0), "HR3 %s: one line each" % tag)
+			var bare := {}
+			for e: Dictionary in js._cached_rumours:
+				if String(e.get("short", "")) == "" and not String(e["_row_id"]).contains("hr_"):
+					var kind := String(e.get("entry_key", ""))
+					bare[kind if kind != "" else "rumour " + String(e["_row_id"]).get_slice(":", 1).rstrip("0123456789_")] = true
+			print("  HR7 kinds of news in this journal that bring no short line of their own: %d %s (the page waits for 0 before it goes into a build)" % [bare.size(), bare.keys()])
+			h.ok(rows.all(func(b: Button) -> bool: return b.size.y < 76.0), "HR3 %s: two lines at the most" % tag)
 			h.ok(await Mouse.click(h.vp, fold) == "", "HR3 %s: the pointer gets hold of the fold" % tag)
 			await h.settle(6)
 			var more := js._left_list.find_children("Row_*", "Button", false, false).size()
