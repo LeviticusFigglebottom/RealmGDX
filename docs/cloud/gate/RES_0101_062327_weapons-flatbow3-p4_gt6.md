@@ -8,6 +8,8 @@ taken by GT6: suites test_board_air, test_gear_on_back, test_arms_worn, test_rid
 
 The rest is not begun here: superseded by 0101_062358_weapons-flatbow4-p4, which GT7 has whole.
 
+test_board_air and test_gear_on_back are green on 4147df39. (test_board_air measures a shield over a bow against the same shield alone; the air under the shield alone, 25 and 28 cm at the foot, is no row of it.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_board_air [--fixed-fps 60] | 4147df39 | pass | 68 | 3.6 | 0 |
