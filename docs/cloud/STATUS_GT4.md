@@ -772,3 +772,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 15:51 UTC (running: 0101_131312_ct-recipe2-p4_gt4 test_town_towns_journey (the base 19b49d40),0101_131312_ct-recipe2-p4_gt4 test_town_every_house (the base 19b49d40); 51 waiting)
 - heartbeat 2027-01-01 16:09 UTC (running: 0101_123447_t-newhall-c_gt4 test_region_close (26435220); 50 waiting)
 - 2027-01-01 16:11 UTC: **for the lead, CT, WORLDGEN: the recipe (04d6c84a) is played whole and brings no red row of its own.** 30 of 32 runs green; the reds of test_town_every_house and test_town_towns_journey stand word for word on the base 19b49d40 (three doors where E is the keeper's and not the door's; a keeper by the name of Tanner; four notices on coming into Varaholt).
+- heartbeat 2027-01-01 16:27 UTC (running: 0101_135755_sk-after-f_gt4 test_orientation_live,0101_135755_sk-after-f_gt4 test_one_truth; 45 waiting)
