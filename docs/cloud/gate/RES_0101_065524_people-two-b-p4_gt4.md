@@ -1,3 +1,15 @@
-# Result 0101_065524_people-two-b-p4_gt4 (part)
-- branch: claude/prod-people-p4-join @ ba75789d
-- taken by GT4: test_sk_teachers, test_sk_magic_tutor, test_talk_scenes. What is not named here is not mine, 06:56 UTC
+# Result 0101_065524_people-two-b-p4_gt4 (part, 07:12 UTC, 2 to come)
+- branch: claude/prod-people-p4-join; run on ba75789d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_talk_scenes | - | RED (exit 1) | 326 | 6.0 | 0 | - | ba75789d |
+
+test_talk_scenes, the failing lines:
+```
+  [FAIL] TS13 :: the opening line never waits for another story, and the other waits for it -- ["b_call", true]
+  [FAIL] TS13 :: one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other -- [["b_call", false, false, "c_kept", "z_line"], ["b_call", false, false, "c_kept", "b_call"]]
+```
+
+To come: test_sk_teachers, test_sk_magic_tutor
