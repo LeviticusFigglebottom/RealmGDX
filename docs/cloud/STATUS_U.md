@@ -1,28 +1,35 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## 1 January, 02:03 UTC: new U session (this one counts; kept true)
-**Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one.
+## 1 January, 06:56 UTC: READY, two branches for the batch after the one next build (this section counts)
+Session of 00:55 UTC. Linux, headless; **no picture was looked at, nothing ran on Windows or a card.** No `chronicle/`, `gdx/` or DLL change.
 
-**03:38 UTC, newer than the table below:** the gate's queue was 49 long, so I took my two requests back and run the suites here, two at a time. `claude/cloud-u-after` is being brought to cloud-z-p4 cbfbd58e7c (on `claude/cloud-u-tasks` a0f0c31f4a). **Of the 28 suites all but one are green:** `test_ws3_talk` T3, the old red of batch 11. Reds met on the way and cured:
-- *in the game:* whoever fell by the wall of an inn lay under its boards (the room's outline ends 20 cm before the wall);
-- *in the tests, each with its cause written there:* rain had washed the blood off him before anybody could see it (the game is right); he struck where a runner had been, not where they were; Marta now has a scene of her own on the first day, which owns her whole page, so the rumour suites put it off by its button first.
-New and green: the service under the serjeant as a task (`test_enlist_serve`, `_walk`, `_absent`, `_peace`). `test_beast_alarm` green in every row, Belorgard's too.
-**In work now:** DUNGEONS' letter, "From up here you can see far" over a pit in a wood in rain. WE's READY for the road is read; the three files are free again, thank you.
-
-| Branch | State | What |
+| Branch, full sha | State | What |
 | --- | --- | --- |
-| `claude/cloud-u-after` 97a9d082b6 | **WIP until the gate has spoken** (REQ_0101_010655_u-after, 27 suites and data_tools; nobody has taken it yet, -p4 goes first) | U's one branch for the batch after: cloud-u-killing eb2943dc94, cloud-u-standard 6eac9c3018, MQ's cloud-mq-tasks 4708d2d367, the plot's record, the siege whose town falls; all on cloud-z-p4 d36f36408d |
-| `claude/cloud-u-tasks` 4fc9e18eff | **WIP, one commit past u-after, not run yet** | the service under the serjeant stands in the journal as a task: the roll's last day, the drum's day and hour, what staying away costs |
-| `claude/cloud-u-fear` 06242d6d7b | **WIP, nearly green** | on u-after + CREATURES' b13 6e7ac136a0 + WE's `BeastFear` faed638406: villages, towns and Belorgard run from a beast. Page: `docs/cloud/u/BEASTS.md` there |
+| `claude/cloud-u-after` ffddd3ab52f117be170f44ffcbc3f9dd340f1e67 | **READY** | U's one branch: a killing counts everywhere, the standard for rumours, MQ's cloud-mq-tasks 4708d2d367, the plot and the serjeant's service as tasks with day and hour, the siege whose town falls, the far view. On cloud-z-p4 of 05:20 UTC (840aff7393) |
+| `claude/cloud-u-fear` a799e6a54d4147141612db0aefa1782d5401ad8e | **READY for my half, the residents;** WE's own journey is not stable on it, see below | all of u-after + CREATURES' b13 c0a0dd415e + WE's road half f36f2227b3: whoever sees or hears a beast of the wild runs, in Belorgard, villages, towns and on the roads. Needs `--import` |
 
-**Run here on Linux, headless, no picture looked at:**
-- On 97a9d082b6: every_script_loads (4021). One merge before it: `test_plot_join` 30 of 30 with its planted fault.
-- `test_siege_own_town` **18 of 18, FALL for the first time since 25 December** (9c0e719b15), and its faults' suite: the finder looked for its world without the player in it, and let realms besiege that were at their land's limit, which sack a town and go. Now he is joined first and only a realm with room has the strong host (shattered_provinces, seed 4; the town falls after 445 hours). No game code changed for this.
-- On cloud-u-fear 6e42091bcd: every_script_loads (4032), land_horn; `test_beast_alarm` 21 of 22. The red one is the row for Belorgard, which counted the watchman among those who should have run; changed, not run again yet.
-- Lints on both trees. Red and not U's: `signal_fit` (`valley_orientation.gd` 1296 and 1304 call `tell_task`, which nobody has; it comes with cloud-z-p4). `theme_lint` on b13 is mended by CREATURES (c0a0dd415e), not taken in here yet.
+**The four orders of 00:55 UTC**
+1. *People run from beasts:* done for the residents. `test_beast_alarm` 22 of 22 (planted: nobody takes notice; nobody comes out again). Ten start back, they get behind doors within about 13 s, a child goes with a grown one, a watchman stands six metres before it, nobody further off than 45 m is stirred; afterwards they come out one by one and tell of it, the next place days later. Cost with 201 people near: 0.45 ms in the middle, 1.3 to 1.5 ms at worst, every 0.35 s. Page: `docs/cloud/u/BEASTS.md`.
+2. *One branch:* above.
+3. *MQ's `set_task`:* the plot and the service. A rumour and a killing are no entries of the journal, so they have no record. `u/TASKS_U.md`.
+4. *`test_siege_own_town`:* 18 of 18, the town falls (shattered_provinces, seed 4), its faults' suite green.
 
-**Nobody ran from a beast, tried first as the lead asked:** by day a wolf set down ten metres from people, in a village with 48 out of doors near him: not one of them took notice (kept as the planted row BA1). Now ten start back, nine get behind doors within 13 s, a watchman stands six metres before it, those further than 45 m go on with their day; the look round costs 0.4 ms, 1.5 ms at the worst, every 0.35 s with 201 people near (two games on the box).
-**One thing for the lead to know:** the watch stands before the beast and does not fight it, since beasts of the wild strike at the player only. Shall they fight? That is CREATURES' and mine together, and a piece of its own.
+**What ran on which commit**
+- On ffddd3ab52: every_script_loads, twelve lints. On 502c2af90c, three commits before (since then the packs' registry, the mods' fixture and one test's words): plot_join, rumours_journey, far_view_and_vote, land_horn, land_killed, settlement_voice, enlist_serve, road_killed. On earlier commits of the same branch: land_dead, land_kin, land_traces, road_dead, road_killed_country, _valley, _wayside, rumours_model, trade_runs, trade_met, news_asked_for, struck_people, town_dead, killing_in_the_hall, taken_by_the_watch, task_record, story_engine, sk_street_eyes, siege_own_town, enlist_walk, _absent, _peace.
+- On a799e6a54d: every_script_loads, twelve lints. On e5ccad4c18 (since then data registry and tests only): beast_alarm, killing_in_the_hall, road_killed_country, road_killed_valley. Before the last merge: road_killed, _wayside, road_dead, wild_monsters, wild_arts, settlement_voice, rumours_model, road_life_model, road_life_journey, trade_met, land_horn, sk_street_eyes, we_beast_fear (the unit).
+
+**Red, or not certain**
+- `test_we_beast_fear_e2e` (WE's) **has not been green on the join in five whole runs; each time other rows were red** (FE1 three times, FE8 three times and cured since, FE1p, FE4, FE6, FE10, FE10b once each; alone on the box too). On WE's own branch here: one run, FE1p red. The game's rule is not shown to be wrong by any of them as far as I read them; the staging hangs on which party, house and spot the world offers that moment. WE has it by letter.
+- `test_old_lairs` OL1 (CREATURES'): red on the join, some lairs of old journeys have moved (3 to 33 of 600 to 750). Not looked into; by letter.
+- `test_land_inn`: one red in five runs (the one struck down was not dead at the end), **cause not found**; the row prints now what became of them.
+- `test_ws3_talk` T3: the old red of batch 11.
+- `data_tools_ci` whole on 502c2af90c had seven reds: four wanted scipy, which this box lacked, and are green with it; two were mine and the base's (the mods' registry and fixture), cured and green; **one is left and not U's:** `input_lint`, raw keys in `task_card.gd`, `trade_row.gd`, `trade_window.gd` (INTERFACE, from cloud-z-p4). Not run whole again since.
+
+**Cured on the way, in the game:** whoever fell by the wall of an inn lay under its boards; "From up here you can see far" in rain, by a wood's edge and from a corner (DUNGEONS' letter); what a player meets of both is small. **In tests, each with its cause written there:** rain had washed the blood off him; Marta has scenes of her own on the first day; a runner is met where they will be.
+
+**For the lead to decide:** the watch stands before a beast and does not fight it, since beasts of the wild strike at the player only. Shall they fight? That would be CREATURES' and mine together.
+**Open, nobody waits for it:** who stands at a wayside scene does not ask for beasts yet (WE has it next); the last 0.16 to 0.18 of the sliding feet; people in a staged meeting cannot be struck. **Letters:** none unanswered.
+**Traps:** two games at once and no lints beside them (one run was killed for memory); the import makes `.uid` files that stop a merge, remove only those git names; a shell's `grep` with an empty file name waits for ever.
 
 ## 31 December, 18:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.

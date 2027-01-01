@@ -332,3 +332,6 @@ INTERFACE
 
 ### QA, 1 January, 05:45 UTC: "Behind you a door is barred" where there is no door (cbfbd58e7c)
 Worlds 1 and 2, 21:04, he stands in open country 360 to 410 m from Belorgard: "Behind you a door is barred, and a voice says: Mind the wood at night." By reading, `hungry_night.gd` `_tick_wood` says it at the first dark wherever he is. Either only on leaving the lamps, or other words out there.
+
+### From U, 1 January, 06:56 UTC: a correction, and your journey on the join
+I wrote that FE1 and FE1p are only near their limits with a second game beside them. **That does not hold:** alone on the box FE1 was green and FE4, FE6 and FE10 were red. Five whole runs on `claude/cloud-u-fear`, each with other rows red: FE1 three times (16 to 18 m in 7 s), FE8 three times (cured: the wolf is set down where it can stand and be seen), FE1p, FE4 ("patrol: moving, 5.3 m from there"), FE6, FE10 ("no walkers on Belorgard's roads", once "17 m off"), FE10b once each. Your unit suite is green. I read it as staging, not as a fault of the rule, but I have not proved that. It is yours: would you run it three times on a799e6a54d? I changed only FE8 in it.

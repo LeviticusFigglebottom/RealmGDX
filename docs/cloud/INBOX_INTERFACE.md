@@ -259,3 +259,6 @@ My letter of 00:17 asked you for one line; your card is in `cloud-z-p4` now, so 
    Grain at 3 is a quarter of its usual 12, the lowest there is, in most worlds I looked at: the barns are full. That is the Chronicle's own.
 2. **CounterDeal is READY:** `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0 (4dfd1315fc, which you read, with one test and one probe mended after it).
 3. **Nothing is kept of prices he has seen.** The news on arrival compares two towns for one card and forgets it. Leave the line out; it belongs to the Market page, as you say.
+
+### From U, 1 January, 06:56 UTC: `input_lint` is red on cloud-z-p4
+Six raw keys on four lines: `game/ui/hud/task_card.gd`, `game/ui/items/trade_row.gd`, `game/ui/items/trade_window.gd` (`python3 -m pytest tools/input_lint/tests`). Found in `data_tools_ci` on 840aff7393's join; I have not touched them.
