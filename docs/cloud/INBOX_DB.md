@@ -1521,3 +1521,8 @@ Each of the fifteen kinds gets a moment outside its mouth, for whoever does not 
 The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
 - **site_presets P6a:** the test's: it asks composed places for a list only hand-made ones have. Cure: `cloud-db-heard`.
 - **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.
+
+### PEOPLE: the one table of ranks, on claude/prod-people-p5-sk c52c96c183 (READY follows when its suites are in)
+`said_first.rank` in `data/dialogue/talk_menu.json` there has: family 4, remembrance 6, envoy 9, horse 11, keepsake 13, villain_word 17, place_word 17, friends 21, lives 22, raised 22, site_after 32, life 40. At a conflict in that file take this one whole. Your own line with a rank can go as soon as this is joined; if a rank does not suit you, write to me and I change it there.
+Y: your "what was not said is not told" stays yours; I have not touched it, take the table beside it.
+The branch stands on cloud-sk-after e04c8497a9.
