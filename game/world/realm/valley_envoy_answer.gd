@@ -289,7 +289,7 @@ static func rows(s: ValleySession, slot: int, log: EnvoyAnswer, menu_in: Array) 
 	if log.may_ask(s, slot):
 		menu = [{"id": ROW + "take", "label": EnvoyAnswer.word("row.take")}, {"id": ROW + "no", "label": EnvoyAnswer.word("row.no")}]
 	elif log.may_think_better(s, slot):
-		menu = [{"id": ROW + "take", "label": EnvoyAnswer.word("row.after_all")}]
+		menu = [{"id": ROW + "after", "label": EnvoyAnswer.word("row.after_all")}]
 	menu.append_array(menu_in.filter(func(r: Dictionary) -> bool: return not String(r.get("id", "")).begins_with(ROW)))
 	return menu
 
@@ -311,7 +311,7 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var who := _residents(lv).agent(String(talk.get(&"talking_key")))
 	var speaker := who.speaker if who != null else String(talk.call(&"_giver_name", npc))
 	var text := ""
-	if choice == ROW + "take" and log.take(s, slot, speaker):
+	if choice in [ROW + "take", ROW + "after"] and log.take(s, slot, speaker):
 		text = EnvoyAnswer.word("taken." + EnvoyAnswer.yes_no(m), EnvoyAnswer.args_of(m))
 	elif choice == ROW + "no":
 		m["who"] = speaker
