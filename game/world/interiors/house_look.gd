@@ -12,8 +12,13 @@ const FineCraft := preload("res://world/grammar/fine_craft.gd")
 const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const Upper := preload("res://world/grammar/flagon_upper.gd")
 const Fine := preload("res://world/interiors/house_skin.gd")
+const Street := preload("res://world/interiors/house_street.gd")
 const U := Vector3.UP
 const S := 1.0 / 16.0
+const OPENS := 6.0                     # the hours of a shop that sells over its sill, and when the morning's goods have thinned
+const NOON := 12.5
+const SHUTS := 18.0
+const OVER_THE_SILL := ["bakery"]      # theme-lint: ok (a trade id)
 const PANES_MOST := 4                  # windows of a floor that give light of their own, the largest
 
 ## Stuffs every house may use beside the Flagon's.
@@ -45,6 +50,9 @@ var shown: VoxelVolume
 var off := Vector3.ZERO                # the volume's place in the prefab, in voxels
 var lights: Array = []
 var flames: Array = []
+var wares: Array = []                  # what is there by the hours: {arrays, from, to, body (AABB, metres) when one stops at it}
+var street: Array[AABB] = []           # where it reaches out of its walls, prefab metres
+var _early: FineCraft                  # what the morning has over the evening, on the same boards
 var _day: Array = []                   # [where, on which floor (0, 1)] the day comes in
 var _bright := {}                      # what of the day comes to a spot
 var _fires: Array[Vector3] = []        # what soots the wall over it
@@ -62,7 +70,7 @@ var _seed := 0.0
 static func dress(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3) -> Dictionary:
 	var me := new()
 	me._go(vol, pal, fine, offset)
-	return {"shown": me.shown, "fine": me.k, "lights": me.lights, "flames": me.flames}
+	return {"shown": me.shown, "fine": me.k, "lights": me.lights, "flames": me.flames, "wares": me.wares, "street": me.street}
 
 
 func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3) -> void:
@@ -118,6 +126,8 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 					var dr2: Array = meta["door"]
 					_trodden.append([Vector3(float(dr2[0]) + 0.5, 0.0, float(dr2[2])) + off, _at(float(p2[7]) * 0.5, -4.0, 0.0)])
 	k.tint = _worn
+	_early = _craft_beside()
+	_early.tint = _worn
 	skin.draw()
 	k.casts(true)
 	for p3: Array in meta["pieces"]:
@@ -132,6 +142,62 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 			if String(q[6]) == "up":
 				var a := Vector3(float(q[0]), float(q[4]) - 1.5, float(q[1])) + off
 				k.shade(a, a + Vector3(float(q[2]), 0, 0), a + Vector3(float(q[2]), 0, float(q[3])), a + Vector3(0, 0, float(q[3])))
+	_out_of_doors(skin)
+
+
+## Another bench with the same stuffs, for what is not always there.
+func _craft_beside() -> FineCraft:
+	var c := FineCraft.new()
+	c.shades = k.shades
+	c.kinds = k.kinds
+	c.uneven = k.uneven
+	return c
+
+
+func _at_bench(c: FineCraft) -> void:
+	k = c
+	h.k = c
+
+
+## The street's side: in the open sky, without the room's soot and dust.
+func _out_of_doors(skin: Fine) -> void:
+	if not _early.fm.v.is_empty():
+		wares.append({"arrays": _early.fm.result()["arrays"], "from": OPENS, "to": NOON})
+	if not meta.has("door"):
+		return
+	var dr: Array = meta["door"]
+	var sill := Vector3(float(dr[0]) + 0.5, float(dr[1]), float(dr[2]) + 1.0) + off
+	var own := k
+	var inside := k.open_sky
+	k.tint = Callable()
+	k.open_sky = 1.0
+	var me := Street.new(self)
+	var roof := 0
+	for r: Array in meta["rooms"]:
+		roof = maxi(roof, int(r[4]) + 20)
+	me.braces(shown, skin, off, roof)
+	var from := k.fm.v.size()
+	me.sign_of(String(meta.get("trade", "")), sill, float(dr[3]) * 0.5)
+	if k.fm.v.size() > from:
+		var box := AABB(k.fm.v[from], Vector3.ZERO)
+		for i in range(from, k.fm.v.size()):
+			box = box.expand(k.fm.v[i])
+		street.append(box)
+	k.open_sky = inside
+	k.tint = _worn
+	if String(meta.get("trade", "")) in OVER_THE_SILL:
+		var at: Array = []
+		for w: Array in k.panes:                                # the window in the front nearest to the door, and not over its step
+			var gap := absf((w[0] as Vector3).x - sill.x) - float(w[2]) - float(dr[3]) * 0.5
+			if (w[1] as Vector3).z < -0.5 and (w[0] as Vector3).distance_to(sill) > 1.0 and gap > 0.5 and (at.is_empty() or absf((at[0] as Vector3).x - sill.x) > absf((w[0] as Vector3).x - sill.x)):
+				at = w
+		if not at.is_empty():
+			_at_bench(_craft_beside())
+			k.open_sky = 1.0
+			me.k = k
+			var b := me.counter(at, sill.z)
+			wares.append({"arrays": k.fm.result()["arrays"], "from": OPENS, "to": SHUTS, "body": AABB(b.position * S, b.size * S)})
+			_at_bench(own)
 
 
 ## The piece's own voxels out of what is drawn; the volume that is walked in keeps them.
@@ -183,7 +249,7 @@ func _worn(p: Vector3, c: Color) -> Color:
 	for f: Vector3 in _fires:
 		var by := Vector2(p.x - f.x, p.z - f.z).length()
 		if p.y > f.y and p.y < _upper_at:
-			g *= lerpf(0.52, 1.0, smoothstep(4.0, 17.0, by + (p.y - f.y) * 0.15))
+			g *= lerpf(0.62, 1.0, smoothstep(4.0, 17.0, by + (p.y - f.y) * 0.15))
 	if on == 0 and p.y < _floor_at + 1.5:
 		for w4: Array in _trodden:                             # swept pale and dull where everybody goes
 			var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0.0, p.z), w4[0] * Vector3(1, 0, 1), w4[1] * Vector3(1, 0, 1))
@@ -324,18 +390,29 @@ func _loaf(c: Vector3, half: float, along: Vector3, gain := 1.0) -> void:
 	var r := Vector3(absf(along.x) * half + absf(over.x) * 1.45, 1.35, absf(along.z) * half + absf(over.z) * 1.45)
 	h._lump("crust", c + U * 1.1, r, 0.8, 0.0, gain, 6, 14)
 	for s in 3:
-		var x := (float(s) - 1.0) * half * 0.55
-		var p := c + along * x + U * (2.42 - absf(x) * 0.04)
-		k.plain("crumb", p - along * 0.75 - over * 0.7, p - along * 0.2 - over * 0.85, p + along * 0.75 + over * 0.7, p + along * 0.2 + over * 0.85, U, k.rnd(), 0.95)
+		var x := (float(s) - 1.0) * half * 0.5
+		_cut(c + U * 1.1, along * x - along * 0.35 - over * 0.8, along * x + along * 0.35 + over * 0.8, along, r, gain)
+
+
+## A cut in a crust: a dark line that lies on the loaf's own round, from `a` to `b` (flat, from its middle).
+func _cut(mid: Vector3, a: Vector3, b: Vector3, along: Vector3, r: Vector3, gain: float) -> void:
+	var v := (b - a).normalized()
+	var w := Vector3(-v.z, 0.0, v.x) * 0.13
+	var on := func(q: Vector3) -> Vector3:
+		var e := clampf(1.0 - pow(absf(q.x) / r.x, 2.4) - pow(absf(q.z) / r.z, 2.4), 0.0, 1.0)
+		return mid + q + U * (r.y * pow(e, 0.42) + 0.03)
+	for s in 4:
+		var p := a.lerp(b, float(s) / 4.0)
+		var q2 := a.lerp(b, float(s + 1) / 4.0)
+		var f := 1.0 if s == 1 or s == 2 else 0.6
+		k.plain("crust", on.call(p - w * f), on.call(q2 - w * f), on.call(q2 + w * f), on.call(p + w * f), U, 0.0, gain * 0.42)
 
 
 func _round(c: Vector3, r: float, gain := 1.0) -> void:
 	h._lump("crust", c + U * r * 0.5, Vector3(r, r * 0.62, r), 1.0, 0.0, gain, 6, 14)
 	for t in 2:
 		var d := Vector3(1, 0, 0).rotated(U, _seed + float(t) * PI * 0.5)
-		var v := Vector3(-d.z, 0, d.x)
-		var p := c + U * (r * 1.11)
-		k.plain("crumb", p - d * r * 0.55 - v * 0.16, p + d * r * 0.55 - v * 0.16, p + d * r * 0.55 + v * 0.16, p - d * r * 0.55 + v * 0.16, U, 0.4)
+		_cut(c + U * r * 0.5, -d * r * 0.6, d * r * 0.6, d, Vector3(r, r * 0.62, r), gain)
 
 
 ## The counter: boarded front under a thick top, a cloth, the morning's bread by kinds, a basket of rolls, the scales, and the slate with
@@ -451,7 +528,7 @@ func _draw_oven_breast(w: float, deep: float, high: float) -> void:
 			k.masonry("stone", _at(0, 0.3, 0), _a, U, -_d, minf(a0, a1), y0, maxf(a0, a1), y0 + tall, tall, 0.86)
 	for e: float in [0.0, w]:                                 # the cheeks
 		k.masonry("stone", _at(e, 0, 0), _d, U, -_a if e < 1.0 else _a, 0.3, 0.0, deep, 17.0, tall, 0.8)
-	k.bar("beam", _at(-0.9, 0.5, 18.0), _at(w + 0.9, 0.5, 18.0), -_d, 1.25, 1.3, {"segs": 4, "wob": 0.12})
+	k.bar("beam", _at(-0.9, 0.5, 18.0), _at(w + 0.9, 0.5, 18.0), -_d, 1.25, 1.3, {"segs": 4, "wob": 0.12, "gain": 1.5})
 	for s2: Array in [[3.0, 1.7], [w - 4.6, 1.3]]:            # two crocks on it
 		k.turned("jar", _at(float(s2[0]), 0.9, 19.3), U, [Vector2(0.8, 0.0), Vector2(1.3, 1.0), Vector2(1.1, float(s2[1]) + 0.6), Vector2(0.9, float(s2[1]) + 1.0), Vector2(0.0, float(s2[1]) + 0.6)], 10)
 	# the hood: four rings of plaster, each a little further in
@@ -478,7 +555,8 @@ func _draw_oven_breast(w: float, deep: float, high: float) -> void:
 			k.plain(String(_stuff("lime")), _at(x0, float(p[1]), float(p[2])), _at(x1, float(q[1]), float(q[2])), _at(x1, deep, float(q[2])), _at(x0, deep, float(p[2])), _a * (e2 * 2.0 - 1.0), 0.3, 0.9)
 	_oven_mouth(m, deep - 0.6)
 	k.rod("table", [_at(w - 1.4, -0.9, 0.2), _at(w - 1.9, 0.1, 17.0)], 0.28, 6)          # the peel
-	k.bar("table", _at(w - 1.9, 0.05, 16.6), _at(w - 2.1, 0.5, 22.4), -_d, 1.7, 0.16, {"strips": 2})
+	k.bar("pale", _at(w - 1.9, 0.05, 16.4), _at(w - 1.95, 0.2, 18.0), -_d, 0.9, 0.16, {"strips": 1})
+	k.bar("pale", _at(w - 1.95, 0.2, 17.8), _at(w - 2.1, 0.5, 22.4), -_d, 1.5, 0.14, {"strips": 1})
 
 
 func _stuff(what: String) -> String:
@@ -493,7 +571,7 @@ func _oven_mouth(m: float, deep: float) -> void:
 		var c := _at(m + cos(an) * 6.0, -0.15, 11.4 + sin(an) * 4.8)
 		var out := (_a * cos(an) + U * sin(an)).normalized()
 		k.bar("brick", c - out * 1.1, c + out * 1.1, -_d, 0.72, 0.4, {"strips": 1, "t": k.rnd()})
-	k.bar("stone", _at(m - 7.2, -0.5, 7.2), _at(m + 7.2, -0.5, 7.2), U, 1.2, 0.55, {"segs": 2, "strips": 2})
+	k.bar("stone", _at(m - 7.0, 0.0, 7.2), _at(m + 7.0, 0.0, 7.2), U, 0.9, 0.5, {"segs": 2, "strips": 2})
 	# within: the sole, the vault, the fire's glow at the back
 	k.plain("tile", _at(m - 5.2, 0.3, 7.7), _at(m + 5.2, 0.3, 7.7), _at(m + 5.2, deep, 7.7), _at(m - 5.2, deep, 7.7), U, 0.2, 0.7)
 	k.plain("soot", _at(m - 5.6, deep - 0.2, 7.0), _at(m + 5.6, deep - 0.2, 7.0), _at(m + 5.6, deep - 0.2, 16.0), _at(m - 5.6, deep - 0.2, 16.0), -_d)
@@ -579,15 +657,18 @@ func _draw_bread_wall(w: float, deep: float, _high: float) -> void:
 		for j in 4:
 			k.bar("board", _at(0.1, 1.5 + float(j) * (deep - 2.1) / 3.0, z), _at(w - 0.1, 1.5 + float(j) * (deep - 2.1) / 3.0, z), U, 0.5, 0.26, {"segs": 2, "strips": 2})
 	var n := int((w - 2.0) / 4.1)
+	var mine := k
 	for row2 in 3:
 		for i2 in n:
 			if (row2 == 0 and i2 == n - 1) or (row2 == 2 and i2 == 1):       # sold
 				continue
+			_at_bench(_early if posmod(i2 * 2 + row2, 5) < 3 and _early != null else mine)          # by noon three of five are
 			var c := _at(2.9 + 4.1 * float(i2) + (0.3 if row2 == 1 else 0.0), deep * 0.5 + 0.6, [3.7, 10.7, 17.7][row2])
 			if row2 == 1:
 				_round(c, 1.85, k.between(0.86, 1.1))
 			else:
 				_loaf(c, 1.9, _a, k.between(0.84, 1.1))
+	_at_bench(mine)
 	h._spread("linen", _at(w - 6.0, 1.2, 4.3), _a, _d, 5.0, deep - 1.6, 2.4, _seed)
 	for t in 3:                                               # tins and a basket on the top board
 		k.turned("tin" if t != 1 else "copper", _at(2.6 + 3.9 * float(t), deep * 0.5 + 0.4, 24.7), U, [Vector2(1.3, 0.0), Vector2(1.85, 1.9), Vector2(1.95, 2.0), Vector2(1.6, 1.9), Vector2(1.1, 0.5), Vector2(0.0, 0.45)], 12)  # theme-lint: ok (a stuff to draw in)
@@ -653,7 +734,7 @@ func _railing(run: Array[Vector2i], high: Dictionary, roof: float) -> void:
 		return lerpf(pts[q - 1].y, pts[q].y, clampf((x - pts[q - 1].x) / maxf(pts[q].x - pts[q - 1].x, 0.01), 0.0, 1.0))
 	var spot := func(x: float) -> Vector3:
 		var c := Vector2(run[0]) + Vector2(run[1] - run[0]) * x
-		return Vector3(c.x + 0.5, 0.0, c.y + 0.5) + off
+		return Vector3(c.x + 0.5 + off.x, 0.0, c.y + 0.5 + off.z)          # (its height is told with `off` already)
 	const RAIL := 14.0
 	var top := roof + off.y
 	var last := float(run.size() - 1)
@@ -663,9 +744,9 @@ func _railing(run: Array[Vector2i], high: Dictionary, roof: float) -> void:
 		var head: float = minf(float(rise.call(x2)) + RAIL + off.y - 0.6, top)
 		var c3: Vector3 = spot.call(x2) + U * foot
 		if x2 < 0.01 or x2 > last - 0.01:                          # a post where the run begins and ends
-			k.bar("beam", c3 - U * 0.9, Vector3(c3.x, minf(head + 2.2, top), c3.z), Vector3.RIGHT, 0.95, 0.95, {"segs": 2, "strips": 2})
-			if head + 2.2 < top:
-				k.turned("beam", Vector3(c3.x, head + 2.2, c3.z), U, [Vector2(0.9, 0.0), Vector2(1.15, 0.5), Vector2(0.9, 1.3), Vector2(0.0, 1.6)], 8)
+			k.bar("beam", c3 - U * 0.9, Vector3(c3.x, minf(head + 0.9, top), c3.z), Vector3.RIGHT, 0.95, 0.95, {"segs": 2, "strips": 2})
+			if head + 0.9 < top:
+				k.turned("beam", Vector3(c3.x, head + 0.9, c3.z), U, [Vector2(0.9, 0.0), Vector2(1.15, 0.5), Vector2(0.9, 1.3), Vector2(0.0, 1.6)], 8)
 		elif head - foot > 3.0:
 			var long := head - foot
 			k.turned("table", c3, U, [Vector2(0.5, 0.0), Vector2(0.5, long * 0.14), Vector2(0.28, long * 0.2), Vector2(0.56, long * 0.42), Vector2(0.3, long * 0.78), Vector2(0.48, long * 0.84), Vector2(0.48, long)], 6)
@@ -707,6 +788,14 @@ func _sheaf(c: Vector3) -> void:
 	k.rod("crust", [o + _a * 2.8 + U * 2.3 - _d * 0.7, o + _a * 3.9 + U * 1.8 - _d * 0.6, o + _a * 4.3 + U * 2.4 - _d * 0.6], 0.12, 4, 0.8)
 
 
+## Split wood for the oven, stacked.
+func _draw_logs(w: float, deep: float, _high: float) -> void:
+	for row in 4:
+		for l in int(w / 2.1) - posmod(row, 2):
+			var x := 1.2 + 2.1 * float(l) + 1.05 * float(posmod(row, 2))
+			_log(_at(x, 0.4 + k.between(0.0, 0.6), 1.0 + 1.8 * float(row)), _at(x + k.between(-0.2, 0.2), deep - 0.4, 1.0 + 1.8 * float(row)), 1.0, k.between(0.8, 1.05))
+
+
 ## The trough on its trestles: splayed boards, dough risen under a cloth that is half turned back, the scraper.
 func _draw_trough(w: float, deep: float, high: float) -> void:
 	for x: float in [2.6, w - 2.6]:
@@ -730,6 +819,8 @@ func _draw_trough(w: float, deep: float, high: float) -> void:
 ## The apprentice's table: the book of receipts open, a candle, his bread and cheese, a tally cut in the edge.
 func _draw_receipts(w: float, deep: float, high: float) -> void:
 	h._desk(_at(w * 0.5, deep * 0.5, 0.0), _a, _d, w * 0.5 - 0.2, deep * 0.5 - 0.2, high, "table")
+	k.block("table", _at(1.2, 0.5, 0.0), _a, U, -_d, 0.0, high - 5.0, w - 2.4, high - 1.2, 0.3, 0.16, 0.5)      # its drawer and the knob
+	k.turned("wrought", _at(w * 0.5, 0.3, high - 3.0), -_d, [Vector2(0.35, 0.0), Vector2(0.5, 0.5), Vector2(0.0, 0.8)], 7)  # theme-lint: ok (a stuff to draw in)
 	k.book(_at(w * 0.42, deep * 0.44, high), _a, 2.7, 1.9)
 	k.candle(_at(w - 2.2, deep - 2.2, high), 2.6)
 	_round(_at(w - 2.3, 2.2, high), 1.3)

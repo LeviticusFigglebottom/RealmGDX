@@ -759,8 +759,6 @@ func _stairs() -> void:
 				_why["unreachable"] = int(_why.get("unreachable", 0)) + 1
 			if int(plan.interior.get("fine", 0)) > 0 and score > 0.0:      # who comes in sees the room, not the stair's side
 				score /= 1.0 + 6.0 * _door_meets(s, G)
-			if OS.has_environment("STAIR_SIGHT") and score > 0.0:
-				print("CAND %.0f sight %.2f foot %s %s" % [score, _door_meets(s, G), s.foot, cd])
 			if score > best_score:
 				best_score = score
 				best = s
@@ -771,8 +769,6 @@ func _stairs() -> void:
 	if best.is_empty():
 		notes.append("stairs: no layout fits (R %d, main %s, %d candidates: %s)" % [R, str(main), ncands, str(_why)])
 		return
-	if OS.has_environment("STAIR_SIGHT"):
-		print("SIGHT %.2f kind %s tried W %d" % [_door_meets(best, G), best.kind, best.W])
 	_build_stair(best, G, U)
 	stair = {kind = best.kind, risers = n, rise = R / float(n), run = best.t, width = best.W,
 			foot = best.foot, top = best.top, treads = best.treads.size(),
@@ -908,6 +904,8 @@ func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
 	return Rect2i(a0, l, run, W) if ax == 0 else Rect2i(l, a0, W, run)
 
 
+const UNDER := 30                   # a tread so high over the floor has room for a man under it
+
 ## How much of what one sees from the front door (eye 11 in, a fan of 84 degrees) is the stair's side: 0 none, 1 all of it. Near counts
 ## more than far, and a side of which more than knee height is closed counts as closed.
 func _door_meets(s: Dictionary, G: int) -> float:
@@ -916,7 +914,7 @@ func _door_meets(s: Dictionary, G: int) -> float:
 		return 0.0
 	var shut := {}
 	for tr: Array in s.treads:
-		if int(tr[1]) - G < 14 and int(plan.interior.get("fine", 0)) > 0:
+		if int(plan.interior.get("fine", 0)) > 0 and (int(tr[1]) - G < 14 or int(tr[1]) - G >= UNDER):       # one looks over it, or under
 			continue
 		var r: Rect2i = (tr[0] as Rect2i).grow(1)
 		for z in range(r.position.y, r.end.y):
@@ -1004,10 +1002,11 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 	for tr: Array in s.treads:
 		var r: Rect2i = tr[0]
 		var top: int = tr[1]
+		var fine_open := int(plan.interior.get("fine", 0)) > 0 and top - G >= UNDER      # under its high end a worked stair is open
 		for z in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
 				holes[Vector2i(x, z)] = true
-				for y in range(G - 1, top):
+				for y in range(top - 3 if fine_open else G - 1, top):
 					var edge := x == r.position.x or x == r.end.x - 1 or z == r.position.y or z == r.end.y - 1
 					if y == top - 1:
 						vol.set_voxel(x, y, z, c.pal.pick(c._m.floor, x, 2, z / 3))     # tread
@@ -1027,6 +1026,9 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 			for tr2: Array in s.treads:
 				if (tr2[0] as Rect2i).grow(1).has_point(p2):
 					high = maxi(high, int(tr2[1]))
+			if high - G >= UNDER:
+				for y3 in range(G, high - 4):
+					vol.set_voxel(p2.x, y3, p2.y, 0)
 			side.append([p2.x, p2.y, high])
 		_fine_stair = {"side": side, "rail": [], "levels": [G, U]}
 	# Balustrade on the upper floor round the opening, open where you arrive.

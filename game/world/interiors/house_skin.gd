@@ -172,6 +172,7 @@ func _wall(o: Vector3, u: Vector3, n: Vector3, cells: Dictionary) -> void:
 		if _aslant(role, o, u, n, c):                   # the lime goes on under it: no step of it shows beside the one timber
 			for p: Vector2i in c:
 				left[p] = LIME
+	_slopes(o, u, n, cells)
 	for w: int in [LIME, BOARD, STONE, BRICK]:
 		for f: Rect2i in _rects(left, w):
 			_field(o, u, n, f, w)
@@ -185,6 +186,40 @@ func _timber(role: String, o: Vector3, u: Vector3, n: Vector3, r: Rect2i, up: bo
 	else:
 		k.bar(role, o + u * r.position.x + Vector3.UP * c.y, o + u * r.end.x + Vector3.UP * c.y, n, float(r.size.y) * 0.5 + 0.08, 0.48,
 			{"segs": maxi(1, r.size.x / 12), "wob": 0.1, "strips": mini(3, r.size.y + 1), "no_ends": true, "face": true})
+
+
+## Where a wall ends in steps under a slope, one board lies over the teeth.
+func _slopes(o: Vector3, u: Vector3, n: Vector3, cells: Dictionary) -> void:
+	for side: int in [-1, 1]:
+		var edge := {}                                            # along -> the last row, down or up
+		for p: Vector2i in cells:
+			edge[p.x] = maxi(int(edge.get(p.x, -9999)), p.y * side)
+		var xs := edge.keys()
+		xs.sort()
+		var i := 0
+		while i < xs.size() - 1:
+			var j := i
+			var way := 0
+			var flat := 0
+			while j < xs.size() - 1 and int(xs[j + 1]) == int(xs[j]) + 1:
+				var step := int(edge[xs[j + 1]]) - int(edge[xs[j]])
+				if step == 0:
+					flat += 1
+					if flat > 2:
+						break
+				elif absi(step) > 3 or (way != 0 and signi(step) != way):
+					break
+				else:
+					way = signi(step)
+					flat = 0
+				j += 1
+			j -= mini(flat, j - i)
+			var rise := absi(int(edge[xs[j]]) - int(edge[xs[i]]))
+			if j - i >= 5 and rise >= 4:
+				var at0 := Vector2(float(xs[i]) + 0.5, float(int(edge[xs[i]]) * side) + (1.0 if side > 0 else 0.0) - 0.4 * side)
+				var at1 := Vector2(float(xs[j]) + 0.5, float(int(edge[xs[j]]) * side) + (1.0 if side > 0 else 0.0) - 0.4 * side)
+				k.bar(String(stuff["beam"]), o + u * at0.x + Vector3.UP * at0.y, o + u * at1.x + Vector3.UP * at1.y, n, 1.25, 0.5, {"segs": 2, "wob": 0.08, "strips": 2, "no_ends": true})
+			i = maxi(j, i + 1)
 
 
 ## The one timber a flight of steps stands for: from the middle of its lowest row to the middle of its highest.

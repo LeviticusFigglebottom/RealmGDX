@@ -88,7 +88,23 @@ func _house(id: String, row: Array, home: Dictionary) -> void:
 	var box := AABB(Vector3(float(up[0]) - 0.7, 0.0, float(up[1]) - 0.7), Vector3(float(up[2]) + 1.4, 200.0, float(up[3]) + 1.4))
 	for r2: Array in fine["rooms"]:
 		box = box.merge(AABB(Vector3(float(r2[0]) - 0.7, 0.0, float(r2[1]) - 0.7), Vector3(float(r2[2]) + 1.4, 200.0, float(r2[3]) + 1.4)))
-	var street := func(at: Vector3) -> bool: return not box.has_point(at / (1.0 / 16.0) - off)
+	# A brace lies within a finger of its wall; the sign hangs over the heads of who goes in, the counter stands clear of the door.
+	var hung: Array = pf.get("street", [])
+	var street := func(at: Vector3) -> bool:
+		return not box.has_point(at * 16.0 - off) and not _by_a_body(new["vol"], at * 16.0 - off) and not hung.any(func(b2: AABB) -> bool: return b2.grow(0.01).has_point(at))
+	var sill: Array = fine["door"]
+	for b3: AABB in hung:
+		_ok(b3.position.y * 16.0 - off.y > float(sill[1]) + 30.0, "HL7 what hangs in the street is over a head (%.1f over the sill)" % (b3.position.y * 16.0 - off.y - float(sill[1])))
+	var stops := 0
+	for w3: Dictionary in pf.get("wares", []):
+		if w3.has("body"):
+			stops += 1
+			var b4: AABB = w3["body"]
+			var from := b4.position.x * 16.0 - off.x
+			var gap := maxf(from - (float(sill[0]) + 0.5), float(sill[0]) + 0.5 - from - b4.size.x * 16.0) - float(sill[3]) * 0.5
+			_ok(gap > 1.0, "HL7 the counter in the street leaves the door free (%.1f)" % gap)
+	if String(fine.get("trade", "")) == "bakery":
+		_ok(hung.size() == 1 and stops == 1 and (pf["wares"] as Array).size() == 2, "HL7 a sign, a counter, and a fuller rack in the morning (%d, %d, %d)" % [hung.size(), stops, (pf.get("wares", []) as Array).size()])
 	var out_there := Array(v).filter(street)
 	_ok(out_there.is_empty(), "HL3 nothing drawn outside (%d%s)" % [out_there.size(), "" if out_there.is_empty() else ", first %s" % (out_there[0] * 16.0 - off)])
 	_ok(street.call((Vector3(float(up[0]) - 6.0, 20.0, float(up[1])) + off) / 16.0), "HL3 PLANTED: a corner in the street is told")

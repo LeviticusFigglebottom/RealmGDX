@@ -43,6 +43,7 @@ func furnish_trade(trade: StringName, two: bool) -> void:
 				_station(24, 28, _loaves_counter, &"counter", _proving, &"")
 				_wall(18, 7, 10, ci._trough, &"trough", ci._near_hearth(false))
 				_wall(12, 8, 9, ci._sacks, &"flour", ci._near_hearth(false))
+				_under_the_stair()
 			else:
 				_station(24, 28, _loaves_counter, &"counter", _oven, &"oven")
 				_wall(16, 5, 27, _bread_rack, &"bread", ci._any())     # theme-lint: ok (a kind of look)
@@ -228,7 +229,7 @@ func _across(w0: int, dep: int, h: int, draw: Callable, kind: StringName) -> boo
 						cells.append(q)
 				if fits:
 					var mid := p0 + a * (w / 2)
-					cands.append([absi((mid - door).x * a.x + (mid - door).y * a.y), p0 - d * (dep - 1), cells])
+					cands.append([absi((mid - door).x * a.x + (mid - door).y * a.y) - (16 if _by_the_stair(p0, a, d, w) else 0), p0 - d * (dep - 1), cells])
 		cands.sort_custom(func(p: Array, q: Array) -> bool: return int(p[0]) < int(q[0]))
 		for cd: Array in cands.slice(0, 30):
 			var o: Vector2i = cd[1]
@@ -250,12 +251,41 @@ func _across(w0: int, dep: int, h: int, draw: Callable, kind: StringName) -> boo
 	return _wall(w0, dep, h, draw.bind(w0), kind, ci._any())
 
 
+## What a house keeps under the high end of its stair, where one sees it: sacks with their backs to the wall, and the wood for the oven.
+func _under_the_stair() -> void:
+	var high: Array[Vector2i] = []
+	for tr: Vector3i in ci.stair.get("path", []):
+		if tr.y - int(ci.fl.g.y) >= ci.UNDER - 4:
+			high.append(Vector2i(tr.x, tr.z))
+	if high.size() < 4:
+		return
+	var along := (high[-1] - high[-2]).sign()                        # the last flight's way
+	while high.size() > 1 and (high[1] - high[0]).sign() != along:
+		high.remove_at(0)
+	var mid := (ci.fl.g.rooms.main as Rect2i).get_center()
+	var d := Vector2i(signi(high[0].x - mid.x), 0) if along.x == 0 else Vector2i(0, signi(high[0].y - mid.y))
+	var a := Vector2i(-d.y, d.x)
+	var a_from := high[0] if a == along else high[-1]
+	var run := absi((high[-1] - high[0]).x + (high[-1] - high[0]).y)
+	var back := int(ci.stair.width) / 2 - 2
+	for k in mini(2, (run + 8) / 12):
+		var o := a_from + a * (k * 13) + d * (back - 7)
+		var o3 := Vector3i(o.x, int(ci.fl.g.y), o.y)
+		var a3 := Vector3i(a.x, 0, a.y)
+		var d3 := Vector3i(d.x, 0, d.y)
+		if k == 0:
+			ci._sacks(o3, a3, d3)
+		else:
+			_vb(o3, a3, d3, Vector3i.ZERO, Vector3i(7, 7, 7), &"oak", 1)
+		ci.note_fine("_sacks" if k == 0 else "_logs", o3, a3, d3, 12 if k == 0 else 8, 8, 9)
+
+
 ## The boarded side of the stair, `w` along: as good as a wall to stand a rack against.
 func _by_the_stair(p0: Vector2i, a: Vector2i, d: Vector2i, w: int) -> bool:
 	var side: Array = ci._fine_stair.get("side", [])
 	for i: int in [0, w / 2, w - 1]:
 		var q := p0 + a * i + d
-		if not side.any(func(c: Array) -> bool: return int(c[0]) == q.x and int(c[1]) == q.y):
+		if not side.any(func(c: Array) -> bool: return int(c[0]) == q.x and int(c[1]) == q.y and int(c[2]) - int(ci.fl.g.y) < ci.UNDER + 8):
 			return false
 	return true
 
@@ -484,6 +514,7 @@ func _receipts(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 		for j: int in [1, 7]:
 			_vb(o, a, d, Vector3i(i, j, 0), Vector3i(i, j, 10), &"dtimber", 1)
 	_vb(o, a, d, Vector3i(0, 0, 11), Vector3i(13, 8, 11), &"dplank", 1)
+	_vb(o, a, d, Vector3i(1, 1, 7), Vector3i(12, 7, 10), &"dplank", 1)            # its drawer
 	_vb(o, a, d, Vector3i(4, 3, 12), Vector3i(8, 5, 12), &"canvas", 0)
 
 
@@ -499,9 +530,10 @@ func _larder(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 
 ## An empty sack on the floor, the cat's, and its bowl.
 func _cat_bowl(o: Vector3i, w: int, dep: int) -> void:
-	for i in range(1, w - 1):
-		for j in range(2, dep - 1):
-			ci.host.put(o.x + i, o.y, o.z + j, &"rope", 1)
+	for i in range(1, w):
+		for j in range(2, dep):
+			for h in 2:
+				ci.host.put(o.x + i, o.y + h, o.z + j, &"rope", 1)
 
 
 ## The chapel's altar: a stone table under a white cloth with a gold hem, two candles, a book, a bowl.

@@ -974,6 +974,7 @@ static func _ring_colour(h: int, fi: float, fj: float, cols: PackedColorArray, h
 # ------------------------------------------------------------------ flora and ground cover
 
 const REGION_M := 128.0
+const DOORWAY_M := 3.0               # so far before a house's door, and 2 m to each side, no bush stands
 const TREE_SHADOW_M := 44.0          # trees this near a local camera cast a shadow
 const SHADOW_CELL_M := 32.0
 const SHADOW_CAP := 640              # trees per species in the shadow set
@@ -1892,6 +1893,7 @@ const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+const BY_THE_HOURS := &"valley_by_the_hours"         # what a trade has out while it is open: meta "hours" (_keep_hours)
 const LightCasters := preload("res://world/light_caster_sets.gd")
 const RoomDaylight := preload("res://world/grammar/room_daylight.gd")
 const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
@@ -1919,6 +1921,19 @@ func _follow_the_night() -> void:
 		return
 	var count := get_tree().get_node_count_in_group(WINDOW_LIGHTS)
 	set_night((rig as AtmosphereRig).get_night_factor(), count != _lights_seen)
+	_keep_hours((rig as AtmosphereRig).get_hour())
+
+
+## Shutters let down and the morning's goods are there from one hour to another, and one walks through the place where they were.
+func _keep_hours(hour: float) -> void:
+	for n: Node in get_tree().get_nodes_in_group(BY_THE_HOURS):
+		var hours: Vector2 = n.get_meta(&"hours")
+		var there := hour >= hours.x and hour < hours.y
+		if (n as Node3D).visible == there:
+			continue
+		(n as Node3D).visible = there
+		for s: Node in n.find_children("*", "CollisionShape3D", true, false):
+			(s as CollisionShape3D).set_deferred(&"disabled", not there)
 
 
 ## A window is one pane with two sides. Seen from the street by day it holds the dim of the room; seen from the room it is where the
@@ -1999,6 +2014,32 @@ func _room_shadows() -> void:
 		in_there = minf(in_there, w2.w if home else 0.0)
 	in_there = in_there if not _within.is_empty() else 0.0
 	_rig().call(&"shut_in", 0.88 * in_there, 0.45 * in_there * RoomDaylight.day_of(night_t))
+
+
+func _by_the_hours(root: Node3D, ware: Dictionary, xf: Transform3D, id: String) -> void:
+	var out := MeshInstance3D.new()
+	out.name = "Wares_%s_%d" % [id, int(ware["to"])]
+	out.transform = xf
+	out.set_meta(&"hours", Vector2(float(ware["from"]), float(ware["to"])))
+	out.add_to_group(BY_THE_HOURS)
+	if visuals:
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ware["arrays"])
+		mesh.surface_set_material(0, material())
+		out.mesh = mesh
+		out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ware.has("body") else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		out.visibility_range_end = 60.0
+	if ware.has("body"):
+		var b: AABB = ware["body"]
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = b.size
+		shape.shape = box
+		shape.position = b.get_center()
+		body.add_child(shape)
+		out.add_child(body)
+	root.add_child(out)
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
@@ -2452,6 +2493,10 @@ func _build_dressing(between := Callable()) -> void:
 			continue
 		var xf: Transform3D = xf_of[i]
 		_count(pos.x, pos.y, "site")
+		if (pf.get("front_door", {}) as Dictionary).has("at"):         # the grass grows up to a door, no bush does
+			var sill: Vector3 = xf * (pf["front_door"]["at"] as Vector3)
+			var way := (xf.basis * Vector3.BACK).normalized() * DOORWAY_M
+			keep_lanes.append([Vector2(sill.x, sill.z), Vector2(sill.x + way.x, sill.z + way.z), 2.0])
 		var half: Vector2 = st.get("half", Vector2.ZERO)
 		if half != Vector2.ZERO:
 			keep_rects.append(Rect2(pos - half, half * 2.0))
@@ -2515,6 +2560,8 @@ func _build_dressing(between := Callable()) -> void:
 					ol.set_meta(&"night_only", bool(l.get("night", false)))
 				root.add_child(ol)
 				light_n += 1
+		for ware: Dictionary in pf.get("wares", []):
+			_by_the_hours(root, ware, xf, String(st["id"]))
 		if visuals and pf.has("cast"):
 			var soup: Array = []
 			soup.resize(Mesh.ARRAY_MAX)
