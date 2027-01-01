@@ -1,4 +1,4 @@
-# Result 0101_003447_weapons-frames2-older-p4_gt8 (FINAL, 01:27 UTC, by GT8)
+# Result 0101_003447_weapons-frames2-older-p4_gt8 (FINAL, 01:34 UTC, by GT8)
 - branch: claude/prod-weapons-older-frames@f48bb415; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -97,4 +97,6 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 ```
 
 **Taken by GT8, 00:40 UTC: probe_gear_long_frames.** What is not named here is free.
+
+**The older code (f48bb415): hidden for his own eyes at the canter, the whole set hangs up to 11 cm behind him** at frames of 16, 60 and 100 ms; every line stands above. On 5b74f67c (1231_235321_weapons-frames-p4) the same probe found nothing over 2 cm in 212 doings and places.
 
