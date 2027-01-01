@@ -444,11 +444,11 @@ func _go() -> void:
 	var legend := page.find_child("LegendBox", true, false) as Control
 	var signs := page.find_child("SignsButton", true, false) as Button
 	u.check(signs.is_visible_in_tree() and not legend.is_visible_in_tree(), "CM15: the signs' list is folded behind its button")
-	var bare := canvas.size
+	var unlisted := canvas.size
 	signs.pressed.emit()
 	await _frames(6)
 	land = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
-	u.check(legend.is_visible_in_tree() and bare.x >= canvas.size.x, "CM15: the button unfolds it, and folded the chart has its room", [bare, canvas.size])
+	u.check(legend.is_visible_in_tree() and unlisted.x >= canvas.size.x, "CM15: the button unfolds it, and folded the chart has its room", [unlisted, canvas.size])
 	print("CM15: frame %s, land %s" % [canvas.size, land])
 	u.check(land.x > canvas.size.x * 0.72 and land.y > canvas.size.y * 0.8 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x and not page.find_child("SiteInspectorPanel", true, false).get_global_rect().intersects(canvas.get_global_rect()),
 		"CM15: the whole country fills its frame, its legend beside it", [canvas.size, land, legend.get_global_rect(), canvas.get_global_rect()])
@@ -466,34 +466,7 @@ func _go() -> void:
 	await _frames(6)
 	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
 
-	# CM25, CM26: close over his town
-	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
-	canvas.set(&"_free_at", here)
-	canvas.set(&"_free_span", 120.0)
-	canvas.call(&"redraw")
-	canvas.call(&"ask_finer")
-	await _until(func() -> bool: return (canvas.get(&"_over") as Array).any(func(g: RefCounted) -> bool: return bool(g.get(&"ready")) and (g.get(&"rect") as Rect2).size.x < 600.0 and (g.get(&"rect") as Rect2).has_point(here)), 60000)
-	var on_land := {}
-	var named: Array = []
-	for planted: bool in [true, false]:
-		canvas.get_script().set(&"planted_on_the_land", planted)
-		canvas.call(&"redraw")
-		await _frames(3)
-		var close: Array = canvas.call(&"layout")
-		var solid: Dictionary = canvas.call(&"_solid_land", Rect2(Vector2.ZERO, canvas.size))
-		on_land[planted] = close.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area() and (solid["roofs"] as Array).any(func(q: Rect2) -> bool: return q.intersects((r["label"] as Rect2).grow(-2.0)))).map(func(r: Dictionary) -> String: return r["text"])
-		named = close.filter(func(r: Dictionary) -> bool: return r["what"] == "house")
-	var told := named.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area())
-	print("CM25: on roofs %s; houses told %s of %d" % [on_land, told.map(func(r: Dictionary) -> String: return r["text"]), named.size()])
-	u.check(not told.is_empty() and told.all(func(r: Dictionary) -> bool: return not String(r["text"]) in on_land[false]), "CM25: close over the town its houses of trade say what they are for, beside their roofs", told.size())
-	u.check((on_land[false] as Array).size() <= 1 and (on_land[true] as Array).size() > (on_land[false] as Array).size(), "CM25: no name lies on a house while there is free ground; planted: they do", on_land)
-	var mute := (canvas.call(&"layout") as Array).filter(func(r: Dictionary) -> bool: return not (r["label"] as Rect2).has_area() and r["what"] in ["house", "call", "landmark", "mark"])
-	if not mute.is_empty():
-		canvas.call(&"_ask_at", (mute[0]["mark"] as Rect2).get_center())
-		var asked: Dictionary = canvas.get(&"_asked")
-		u.check(not asked.is_empty() and String(canvas.call(&"_word_of", asked)) != "", "CM26: a sign without a name says its word when it is pointed at", [mute[0]["what"], asked.get("what", "")])
-		canvas.call(&"_ask_at", Vector2.INF)
-		u.check((canvas.get(&"_asked") as Dictionary).is_empty(), "CM26: and no longer once the pointer is gone")
+	await _close_over_town(v, canvas)
 
 	# CM3
 	var drawn := {}
@@ -747,6 +720,37 @@ static func towns_at(canvas: Control) -> Array:
 static func _on_town(rows: Array) -> bool:
 	var flags := rows.filter(func(r: Dictionary) -> bool: return r["what"] == "goal")
 	return rows.any(func(r: Dictionary) -> bool: return r["what"] == "town" and (r["mark"] as Rect2).intersects(flags[0]["mark"]))
+
+
+## CM25, CM26: close over his town.
+func _close_over_town(v: LivingValley, canvas: Control) -> void:
+	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	canvas.set(&"_free_at", here)
+	canvas.set(&"_free_span", 120.0)
+	canvas.call(&"redraw")
+	canvas.call(&"ask_finer")
+	await _until(func() -> bool: return (canvas.get(&"_over") as Array).any(func(g: RefCounted) -> bool: return bool(g.get(&"ready")) and (g.get(&"rect") as Rect2).size.x < 600.0 and (g.get(&"rect") as Rect2).has_point(here)), 60000)
+	var on_land := {}
+	var named: Array = []
+	for planted: bool in [true, false]:
+		canvas.get_script().set(&"planted_on_the_land", planted)
+		canvas.call(&"redraw")
+		await _frames(3)
+		var close: Array = canvas.call(&"layout")
+		var solid: Dictionary = canvas.call(&"_solid_land", Rect2(Vector2.ZERO, canvas.size))
+		on_land[planted] = close.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area() and (solid["roofs"] as Array).any(func(q: Rect2) -> bool: return q.intersects((r["label"] as Rect2).grow(-2.0)))).map(func(r: Dictionary) -> String: return r["text"])
+		named = close.filter(func(r: Dictionary) -> bool: return r["what"] == "house")
+	var told := named.filter(func(r: Dictionary) -> bool: return (r["label"] as Rect2).has_area())
+	print("CM25: on roofs %s; houses told %s of %d" % [on_land, told.map(func(r: Dictionary) -> String: return r["text"]), named.size()])
+	u.check(not told.is_empty() and told.all(func(r: Dictionary) -> bool: return not String(r["text"]) in on_land[false]), "CM25: close over the town its houses of trade say what they are for, beside their roofs", told.size())
+	u.check((on_land[false] as Array).size() <= 1 and (on_land[true] as Array).size() > (on_land[false] as Array).size(), "CM25: no name lies on a house while there is free ground; planted: they do", on_land)
+	var mute := (canvas.call(&"layout") as Array).filter(func(r: Dictionary) -> bool: return not (r["label"] as Rect2).has_area() and r["what"] in ["house", "call", "landmark", "mark"])
+	if not mute.is_empty():
+		canvas.call(&"_ask_at", (mute[0]["mark"] as Rect2).get_center())
+		var asked: Dictionary = canvas.get(&"_asked")
+		u.check(not asked.is_empty() and String(canvas.call(&"_word_of", asked)) != "", "CM26: a sign without a name says its word when it is pointed at", [mute[0]["what"], asked.get("what", "")])
+		canvas.call(&"_ask_at", Vector2.INF)
+		u.check((canvas.get(&"_asked") as Dictionary).is_empty(), "CM26: and no longer once the pointer is gone")
 
 
 func _sheets_kept(w: ValleyWorld) -> int:
