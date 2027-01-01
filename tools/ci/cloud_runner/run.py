@@ -14,18 +14,22 @@ def rss(pg):
         except Exception: pass
     return t
 run={}; last=0
-LIM=12700
+LIM=12600
 known={}
 def load_known():
     if os.path.exists(R+'/results.jsonl'):
         for l in open(R+'/results.jsonl'):
-            o=json.loads(l); known[o['suite']]=max(known.get(o['suite'],0),o['peak'])
-def need(s): return max(1200,int(known[s]*1.04)) if known.get(s) else 3200
+            try: o=json.loads(l)
+            except Exception: continue      # a line a full disk has cut
+            known[o['suite']]=max(known.get(o['suite'],0),o['peak'])
+def need(s):
+    if not known.get(s) and known.get(s.split(':')[0]): s=s.split(':')[0]      # a special run is as large as its plain suite
+    return max(1200,int(known[s]*1.04)) if known.get(s) else 4900
 def fits(j):
     if not run: return True      # an empty box takes anything, or a wrong reckoning stops the whole queue
     # shells may use about 13.4 GB together; reserve what each running suite is known or likely to reach
     # young ones: what they are known to reach; after five minutes: the most of the last three minutes and a tenth
-    r=sum(max(int(x['peak']*1.03),need(x['j']['suite'])) if time.time()-x['t']<300 else int(max(m for _,m in x['h'])*1.06) for x in run.values())
+    r=sum(max(int(x['peak']*1.03),need(x['j']['suite'])) if time.time()-x['t']<300 else int(max(m for _,m in x['h'])*1.12) for x in run.values())
     return r+min(need(j['suite']),9000)<=LIM and avail()-need(j['suite'])>1500
 def maxjobs():
     try: return int(open(R+'/max').read()) or 1      # (0: only the old driver holds still)
@@ -59,6 +63,12 @@ def finish(r):
 while True:
     for pid,r in list(run.items()):
         m=rss(pid); r['peak']=max(r['peak'],m); r['h']=[(t,x) for t,x in r['h'] if time.time()-t<180]+[(time.time(),m)]
+        try:      # a game that writes an error each frame fills the disk in half an hour: 300 MB are enough to see why
+            if r['p'].poll() is None and os.path.getsize(r['log'])>300e6:
+                r['p'].terminate(); time.sleep(3)
+                with open(r['log'],'rb') as f: h=f.read(2000000)
+                open(r['log'],'wb').write(h+b'\nGT7: ended by the runner, the log had passed 300 MB\n')
+        except Exception: pass
         if r['p'].poll() is None and time.time()-r['t']>300 and time.time()-r.get('c',0)>60:
             r['c']=time.time()
             try:

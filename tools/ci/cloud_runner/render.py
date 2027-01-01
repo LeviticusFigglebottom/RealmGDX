@@ -45,7 +45,7 @@ for q,d in D.items():
             try: L=open(f"{R}/logs/{o['id']}.log",errors='replace').read().splitlines()
             except Exception: continue
             L=[l.rstrip()[:4000] for l in L if l.strip() and not l.startswith(('Godot Engine','WARNING','   at:'))]
-            tl+=['',f"`{su}`{' (base)' if o['id'].endswith('_base') else ''}, every line:",'```',*L[:260],'```']
+            tl+=['',f"`{su}`{' (base)' if o['id'].endswith('_base') else ''}, every line:",'```',*L[:2500],'```']
     if tl: out+=['','## Lines asked for']+tl
     out+=['','## Red']
     for s in red:
@@ -58,6 +58,8 @@ for q,d in D.items():
     TS=json.load(open(R+'/shas.json')); out+=['','## Green','| suite | commit | verdict | s | peak GB | orphan or leak lines |','|---|---|---|---|---|---|']
     out+=[f"| {s.replace(":"," -- ")} | {TS.get(by[s][-1]['tree'],'?')} | pass | {by[s][-1]['secs']} | {by[s][-1]['peak']/1000:.1f} | {'yes' if any(o['orph'] for o in by[s]) else '0'} |" for s in green] or ['none yet']
     if d.get('tail'): out+=['',d['tail']]
-    open(f'{H}/gate/RES_{q}.md','w').write('\n'.join(out)+'\n')
+    t='\n'.join(out)+'\n'; pt=f'{H}/gate/RES_{q}.md'      # never a half page on a full disk: written beside, read back, then put in place
+    open(R+'/page.tmp','w').write(t)
+    if os.path.getsize(R+'/page.tmp')==len(t.encode()): os.replace(R+'/page.tmp',pt)
     if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')
 open(R+'/status.txt','w').write('; '.join(status) or 'queue empty')

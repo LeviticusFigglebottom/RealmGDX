@@ -5,12 +5,12 @@ bad(){ python3 -c "
 import json
 print(sum(1 for l in open('$R/results.jsonl') if (lambda o:o['rc']!=0 or o['se'])(json.loads(l))))"; }
 t0=$(date +%s); while [ $(date +%s) -lt $end ]; do sleep 10
- if [ "$(bad)" -gt $b0 ]; then rt=${rt:-$(date +%s)}; [ $(( $(date +%s)-rt )) -gt 300 ] && { why=RED; break; }; fi
- if [ $(( ($(date +%s)-t0) % 30 )) -lt 10 ] && [ $(ls $R/jobs/*.json 2>/dev/null | wc -l) -le 6 ]; then
+ if [ "$(bad)" -gt $b0 ]; then rt=${rt:-$(date +%s)}; [ $(( $(date +%s)-rt )) -gt 240 ] && { why=RED; break; }; fi
+ if [ $(( ($(date +%s)-t0) % 30 )) -lt 10 ] && [ $(ls $R/jobs/*.json 2>/dev/null | wc -l) -le 3 ]; then
   git -C /home/user/hub fetch -q origin claude/cloud-hub 2>/dev/null
   [ -n "$(git -C /home/user/hub ls-tree --name-only origin/claude/cloud-hub docs/cloud/gate/ | sed 's|.*/||' | grep '^REQ_[01]' | grep -vxFf $R/req_seen)" ] && { git -C /home/user/hub status --porcelain | grep -q . || git -C /home/user/hub merge -q --ff-only origin/claude/cloud-hub 2>/dev/null; why=REQ; break; }
  fi
- [ $(( $(date +%s)-t0 )) -gt $([ $(ls $R/jobs/*.json 2>/dev/null | wc -l) -gt 6 ] && echo 3600 || echo 20) ] && [ -n "$(ls $H/gate | grep '^REQ_[01]' | grep -vxFf $R/req_seen)" ] && { why=REQ; break; }
+ [ $(( $(date +%s)-t0 )) -gt $([ $(ls $R/jobs/*.json 2>/dev/null | wc -l) -gt 3 ] && echo 3600 || echo 20) ] && [ -n "$(ls $H/gate | grep '^REQ_[01]' | grep -vxFf $R/req_seen)" ] && { why=REQ; break; }
  cmp -s $R/inbox_seen $H/INBOX_GT7.md || { why=INBOX; break; }
  cmp -s $R/queue_seen $H/gate/QUEUE.md || { why=QUEUE; break; }
  [ -s /home/user/logs/build_fail ] && { why=BUILDFAIL; cat /home/user/logs/build_fail; break; }

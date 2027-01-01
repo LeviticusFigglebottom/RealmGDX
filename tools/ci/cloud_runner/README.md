@@ -77,3 +77,10 @@ Traps
 - In a joined tree "Cannot infer the type of X" often means that the function called there is gone, not that a type is missing.
 - A branch with "plant" in its name wants red.
 - Do not write what a base run says before it has got to that row.
+
+## 1 January
+`nx.sh REQ TREE PRIO` takes whatever of a request nobody names; `grab.sh` leaves out every suite another page names, `FORCE=1` included. `envjob.py REQ "A=1"` runs a request's jobs with variables set, `before.py` with REALM_TEST_AS_BEFORE=1. `wf.sh` stands for good. `run.py` ends a game whose log passes 300 MB; `render.py` writes a page beside and then puts it in place; `push.sh` refuses when a page is empty.
+- **A disk can fill in twenty minutes:** a suite that fails to load may leave the game writing an error every frame.
+- `sed -n ... "$(find ...)"` with nothing found waits for standard input for ever.
+- "Parse Error: cannot infer / could not resolve" in a test is often the echo of a game script that does not compile: run `--check-only` on the class it names, and look for merge markers.
+- Say what a proof does not show before you draw from it: a switch may change more than the one rule (test_life_regard).
