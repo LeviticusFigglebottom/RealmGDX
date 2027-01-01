@@ -230,19 +230,19 @@ func _stands(e: Dictionary) -> void:
 			if absf(p.y - to.y) < 0.3 and p.distance_to(to) < best.distance_to(to):
 				best = p
 		_pc.actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
-		_pc.world.teleport_player(_pc.actor, best + Vector3.UP * 0.05) if _pc.get(&"world") != null else _pc.actor.set_global_position(best + Vector3.UP * 0.05)
+		_pc.actor.global_position = best + Vector3.UP * 0.05
 		_pc.actor.velocity = Vector3.ZERO
 		_from = e["inside"]
-		await _film("flagon", 30)
+		await _film("stands", 30)
 		var row := [0, 0, PackedStringArray()]
 		for look in 12:
 			for i in 20:
 				_pc.cam_yaw += TAU / 12.0 / 20.0
-				await _film("flagon", 1)
-			await _film("flagon", 60)
+				await _film("stands", 1)
+			await _film("stands", 60)
 			var without := 0
 			for i in 20:
-				await _film("flagon", 1)
+				await _film("stands", 1)
 				without += int(_pc.own_view_t > 0.0 or _pc.actor.rig.fade >= 0.5)
 			row[0] += 1
 			row[1] += int(without > 0)
