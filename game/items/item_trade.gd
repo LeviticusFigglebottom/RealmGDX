@@ -310,8 +310,8 @@ func offer(give: Array[int], take: Array[ItemModel], beside := 0) -> Dictionary:
 
 
 ## Hands over both piles and what coin is left between them, all of it or nothing.
-func deal(give: Array[int], take: Array[ItemModel], beside := 0) -> Dictionary:
-	var r := offer(give, take, beside)
+func deal(give: Array[int], take: Array[ItemModel]) -> Dictionary:
+	var r := offer(give, take)
 	if not bool(r["ok"]):
 		return r
 	var led := ledger()

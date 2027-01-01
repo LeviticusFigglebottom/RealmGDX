@@ -92,7 +92,7 @@ func strike(give: Array[int], take: Array[ItemModel], sell := {}, buy := {}) -> 
 			push_error("CounterDeal: %s was granted and then refused: %s" % [row, no])
 	session.purse.reconcile(slot)
 	if not (give.is_empty() and take.is_empty()):
-		var d := shop.deal(give, take, int(r["goods_cp"]))
+		var d := shop.deal(give, take)        # (the goods' coin is in his purse by now)
 		if not bool(d["ok"]):
 			push_error("CounterDeal: the things were granted and then refused: %s" % d.get("error", ""))
 	sf.credit_coin(slot, c0 + int(r["net_cp"]) - sf.coin_of(slot))

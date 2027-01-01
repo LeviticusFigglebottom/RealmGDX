@@ -492,9 +492,30 @@ func _own_price(player_slot: int, good: StringName, market_id: StringName, k: in
 	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:
 		return unit
-	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
-	var least := (sell_price_for(player_slot, good, market_id, k) * 11 + 9) / 10
+	return _struck_buy(player_slot, good, market_id, k, unit, bp)
+
+
+## What he pays for the first of `good` once he and this keeper have settled on `bp` of the price: what the talk may promise.
+func settled_buy(player_slot: int, good: StringName, market_id: StringName, bp: int) -> int:
+	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, 0), _mult(&"buy", good, market_id, 1), _relief(market_id))
+	return (_struck_buy(player_slot, good, market_id, 0, unit, bp) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+## Talk makes no coin by itself: never under what another keeper of this town would pay him for it, himself talked up as far as any
+## goes (cloud W: one talked down and the next talked up paid 82 coppers a round, as often as he liked; test_w_no_money_loop NL13).
+func _struck_buy(player_slot: int, good: StringName, market_id: StringName, k: int, unit: int, bp: int) -> int:
+	var after := _mult(&"buy", good, market_id, k + 1)
+	var least := _bid(player_slot, good, after, after, _relief(market_id), _sell_most_bp()) + 1
+	if planted_two_keepers:
+		least = (_bid(player_slot, good, _mult(&"sell", good, market_id, k), _mult(&"sell", good, market_id, k + 1), _relief(market_id)) * 11 + 9) / 10
 	return maxi(1, maxi(mini(unit, least), struck_cp(unit, bp)))
+
+
+static var planted_two_keepers := false      # tests: the bound as it was, against a keeper nobody has talked with
+
+
+static func _sell_most_bp() -> int:
+	return int(ValleyHaggle.cfg().get("sell_most_bp", 11500))
 
 
 ## Cloud SK: what the stall pays `player_slot` for the `k`-th unit of a trade, his trade perk and his deal in it.

@@ -136,11 +136,11 @@ func _passes() -> void:
 	_give(&"cloth", 5)
 	var owes := sf.trade_total(0, &"sell", &"cloth", 5)
 	var k := 1
-	while sf.trade_total(0, &"buy", &"timber", k + 1) <= owes and k < 20:
+	while sf.trade_total(0, &"buy", &"grain", k + 1) <= owes and k < 20:
 		k += 1
-	sf.market.merchant_coin = maxi(0, owes - sf.trade_total(0, &"buy", &"timber", k))
-	r = c.strike(_ids([]), _things([]), {&"cloth": 5}, {&"timber": k})
-	u.check(bool(r["ok"]) and int(sf.market.merchant_coin) == 0 and sf.coin_of(0) == int(r["net_cp"]), "CD2 cloth for timber out of two empty purses", [r, sf.market.merchant_coin, sf.coin_of(0)])
+	sf.market.merchant_coin = maxi(0, owes - sf.trade_total(0, &"buy", &"grain", k))
+	r = c.strike(_ids([]), _things([]), {&"cloth": 5}, {&"grain": k})
+	u.check(bool(r["ok"]) and int(sf.market.merchant_coin) == 0 and sf.coin_of(0) == int(r["net_cp"]), "CD2 cloth for grain out of two empty purses", [r, sf.market.merchant_coin, sf.coin_of(0)])
 
 
 func _refusals() -> void:
@@ -183,8 +183,9 @@ func _refusals() -> void:
 	_purse(-net - 1)
 	_refused(c, ["one copper short of both", none, thing, {}, {&"grain": 2}])
 	_purse(-net)
+	var had := sf.goods_of(0, &"grain")
 	var r := c.strike(none, thing, {}, {&"grain": 2})
-	u.check(bool(r["ok"]) and sf.coin_of(0) == 0, "CD3 with that copper the whole of it passes", [r, sf.coin_of(0)])
+	u.check(bool(r["ok"]) and sf.coin_of(0) == 0 and thing[0] in g.ledger.list_items(0) and sf.goods_of(0, &"grain") == had + 2, "CD3 with that copper the whole of it passes", [r, sf.coin_of(0)])
 	for i: int in heap:
 		g.ledger.remove_item(0, i)
 

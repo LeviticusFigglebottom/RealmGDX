@@ -1021,6 +1021,10 @@ func _hands() -> void:
 	_ok("NL13", float(hand["best"]) <= 0.0 and float(hand["next"]) <= 0.0 and int(hand["rows"]) > 50, "HANDFUL: bought of who has it by him and sold in the same town, today or tomorrow, never pays", hand)
 	var two := _handful(0)
 	_ok("NL13", float(two["best"]) <= 0.0 and float(two["next"]) <= 0.0, "TWO KEEPERS: one talked down and the other talked up on one square never pays", two)
+	ValleySurfaces.planted_two_keepers = true
+	var was := _handful(0)
+	ValleySurfaces.planted_two_keepers = false
+	_ok("NLP", float(was["best"]) > 0.0, "a deal bounded by what a keeper pays untalked is caught by it", was)
 	handful_least = false
 	var bare := _handful(8000)
 	handful_least = true
