@@ -9,6 +9,7 @@ extends "res://scenes/valley/n/tests/test_n_family_unit.gd"
 ##   OT6 KEPT     the journal through its save: the same entries, none twice
 ##   OT7 WHERE    the goal line's mark is the thing's own place
 ##   OT8 WORDS    every task says what and why, no bare name of a word, and nothing is announced a second time
+##   OT9 MORE     an estate in the red, a wood without a hand, a wage overdue: every word they need
 ## Planted: N_TASKS_PLANT=mute (nothing is closed): OT1 to OT5 red. =twice (announced here too): OT8 red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_own_tasks.gd
 
@@ -138,6 +139,14 @@ func _run() -> void:
 	var missed := closed("burial")
 	_ok("OT2", "the sickbed ends with the death, and the burial has its day and hour; missed, it says so", bed.get("status") == "failed" and int(burial.get("due", -1)) == vf.day() + 1 and int(burial["due_hour"]) == 12 and String(burial["due_what"]) != ""
 		and missed.get("status") == "failed" and String(missed["outcome_note"]).contains("without you"), str([bed.get("outcome_note"), burial, missed.get("outcome_note")]))
+	var v := {"name": "the wood by Belorgard", "sum": 40, "why": "Nobody works the wood by Belorgard.", "who": "Tom"}
+	var bad := PackedStringArray()
+	for k: String in ["estate", "wood", "wage"]:          # (their debts are test_n_wishes' and test_n_wishes_e2e's; here the words)
+		var t := ValleyOwnTasks._task({"kind": k, "v": v, "due": 9, "due_hour": -1})
+		for line: String in [t["aim"], t["why"], t["loss"], t["due_what"], ValleyOwnTasks.word(k, "title", v), ValleyOwnTasks.word(k, "done", v), ValleyOwnTasks.word(k, "lost", v)]:
+			if line == "" or line.contains("{"):
+				bad.append("%s: '%s'" % [k, line])
+	_ok("OT9", "an estate, a wood and a wage have all their words", bad.is_empty(), "; ".join(bad))
 	_ok("OT7", "the mark is the thing's own place", marks.is_empty(), "; ".join(marks))
 	_ok("OT8", "each says what and why, and nothing is announced twice", said.is_empty(), "; ".join(said))
 	ValleyOwnTasks.planted = ""
