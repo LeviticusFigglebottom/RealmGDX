@@ -1,11 +1,15 @@
-# RES idle_0101_deer_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 19:38 UTC. claude/cloud-z-p4-2b c8fdc7b2d. GT7's own question while the queue is empty: 13 arrows at the deer from 12 to 17 m and none hits (test_wild_hunt_journey HJ6, two runs); on batch 11 the first one kills. Why?
+# RES idle_0101_deer_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 19:40 UTC. claude/cloud-z-p4-2b c8fdc7b2d. GT7's own question while the queue is empty: 13 arrows at the deer from 12 to 17 m and none hits (test_wild_hunt_journey HJ6, two runs); on batch 11 the first one kills. Why?
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**The arrows hit; two hunting systems lay claim to the same deer, and here the other one gets it.** Followed frame by frame: the arrow is stopped by `BeastHunt` (game/world/fauna/beast_hunt.gd), target "beast:v1099511628516", material flesh. BeastHunt sweeps the valley's own herds (WildlifeHerds) too, and so does `ValleyHunt` (scenes/valley/n/valley_hunt.gd), which calls the same beast "beast:1099511628516". Whichever outline the arrow meets first has it; the other does not know the id. When it is BeastHunt, ValleyHunt's side stays empty: no last_hit, no carcass of its own, no blood trail, and the ground's number does not fall (10.03 stays). That is HJ6 to HJ9.
-- On c8fdc7b2d every shot of three runs went that way by what the suite saw; on batch 11 (one run) the first arrow was ValleyHunt's. Neither file differs between the two, so something about the shot does (where it is aimed, or from where). Not found yet.
-- **Taken back:** I wrote here that there is no meat and no hide. BeastHunt fells the beast and has a carcass of its own to dress. What the player finds there is looked at in two more runs.
+**Found: two hunting systems lay claim to the same deer, and the one that fells it is not the one the warden's hunt counts by. It is old, on batch 11 too.**
+- The arrows hit. What each struck, printed (c8fdc7b2d, seven shots): five times `BeastHunt` (game/world/fauna/beast_hunt.gd), target "beast:v1099511628516"; twice a wall or a cow's body in between. `ValleyHunt` (scenes/valley/n/valley_hunt.gd) sweeps the same animals of WildlifeHerds and calls the same one "beast:1099511628516". Whoever is met first has it, and the other does not know the id.
+- **What the player gets when it is BeastHunt's,** walked up to on c8fdc7b2d and on batch 11, the same on both: "[@interact] Dress the deer" stands there and E takes it. By its data that is game meat, lard, rawhide and bone (ForageHunt). ValleyHunt's side stays empty: the ground is not one short (10.03 stays), no carcass or trail of its own, and the two goods the suite then sells at the hunt's buyer, meat_fish and beast_hide, stay at 0.
+- **Chance, not the build:** on batch 11 the suite's own run gave the first deer to ValleyHunt (green but for the deer having heard him), my run on batch 11 to BeastHunt. On c8fdc7b2d all three runs of the suite and my own went to BeastHunt.
+- **Why BeastHunt mostly has it, by reading:** its sweep gives the point where the arrow enters the body, ValleyHunt's `sweep` the point where the arrow is nearest to the middle, which is later on the same way. RangedArrowProjectile takes the smaller. ValleyHunt is left with what passes over or under BeastHunt's body, or ends a tick's way just short of it.
+- **Mend, to choose by the lane:** one of the two leaves the valley's hunted herds to the other (BeastHunt.beasts_near skipping the species ValleyHunt.kind knows while the hunt is on, for one), or ValleyHunt takes "beast:v<id>" for its own. HJ6 to HJ9 hang on it. Not tried.
+**Taken back, both mine of today:** that there is no meat and no hide for him, and that this came in since batch 11.
 
 ## Red
 - `test_wild_hunt_journey:each arrow followed` rc 1, 604 s, 0 SCRIPT ERROR, peak 5169 MB, 1 beside at start
@@ -23,3 +27,4 @@
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_wild_hunt_journey -- he walks up to what lies there, c8fdc7b2d | c8fdc7b2d | pass | 264 | 5.0 | 0 |
+| test_wild_hunt_journey -- he walks up to what lies there, batch 11 | fab4e31a8 | pass | 272 | 4.8 | 0 |
