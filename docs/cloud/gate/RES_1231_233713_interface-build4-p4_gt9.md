@@ -10,6 +10,8 @@
 
 **Answer for the map: not b19345b2.** The two CM16 rows are red in the same way, with the same town and the same 16 names, on 56c21c6b before it. What is left between that and the last green run is 9c9b6232 ("the marks on the map take a click"), or something outside the map's file.
 
+(1 January, 03:03 UTC:) CM16 is red on batch 11's fab4e31a too, so neither 9c9b6232 nor b19345b2 did it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | cf3875d6 | **FAIL** rc=1 | 297 | 5.4 | 0 |
