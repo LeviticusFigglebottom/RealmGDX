@@ -2057,7 +2057,7 @@ func _swing_hung() -> void:
 		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
 		if up > SHORT and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
-			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
+			var most := ((board_slant_over if _pinned_bow() else SLANT) if name == &"shield_back" else bow_slant) * smoothstep(SHORT, 0.3, up)
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2076,11 +2076,16 @@ func _swing_hung() -> void:
 
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
-const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
+static var board_slant_over := 1.15
+static var bow_slant := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
+
+
+func _pinned_bow() -> bool:
+	return _is_bow(sockets.get(&"arms_back")) or _is_bow(sockets.get(&"stow_back"))
 
 
 func _is_bow(at: Node3D) -> bool:
-	return at.get_child_count() > 0 and String(at.get_child(0).get_meta(&"archetype", "")) == "recurve_bow"
+	return at != null and at.get_child_count() > 0 and String(at.get_child(0).get_meta(&"archetype", "")) == "recurve_bow"
 
 
 ## `base` with what hangs at `at` turned about its own middle, flat to his back.
