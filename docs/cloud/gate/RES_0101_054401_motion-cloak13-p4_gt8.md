@@ -1,4 +1,4 @@
-# Result 0101_054401_motion-cloak13-p4_gt8 (part, 1 to come, 06:11 UTC, by GT8)
+# Result 0101_054401_motion-cloak13-p4_gt8 (part, 1 to come, 06:13 UTC, by GT8)
 - branch: claude/prod-motion-board-p4@7d94d2f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -280,4 +280,6 @@ CLOAK_UNDER_BOARD_SUMMARY: passed=51 failed=13
 **Taken by GT8, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
 **test_cloak_falls: only CF7 is red, the walk, in both dresses, and it is the old one of this branch:** 16.9 degrees, last link 1.8 more than the first, hem 121 mm. The same two rows stood at 17 degrees with 105 to 123 mm on cloak, cloak3, cloak5 and cloak9 of 31 December; batch 11 (968a66c2) was green.
+
+**test_cloak_under_board: CB1 and CB2 red in the rolls** (every line above): cloth before the shield in all nine rolls (7 to 262 cells, 7.7 to 28.1 cm), and in three rows a calf goes deeper through the cloth than it did (kite and mail, roll_back 16.1 cm against 8.1; round, short woman, back 7.5 against 2.4 and roll_ahead 11.2 against -6.8). test_cloak_statures is green.
 
