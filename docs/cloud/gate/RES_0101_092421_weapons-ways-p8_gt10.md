@@ -4,6 +4,7 @@
 
 probe_ and table_ rows are measurements: their lines are the answer, rc is no verdict.
 **Taken by GT10, 09:27 UTC: probe_lens_way0, probe_lens_way2, probe_lens_way8, probe_lens_way63.** What is not named here is free.
+None of the four loads on this commit: probe_lens_way.gd, which they extend, cannot be resolved. Replaced by 0101_093537_weapons-ways2-p8.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
