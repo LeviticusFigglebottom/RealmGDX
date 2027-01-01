@@ -1700,13 +1700,17 @@ func meetings(s: int) -> Array:
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
 			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
-	for lid: String in ids:          # last: a word about something that is over never takes the place of a meeting
+	# a word about something that is over never takes the place of a meeting he has agreed to, but goes before one who only asks for
+	# him: that one stands there until he has an answer, and behind him nobody ever came to say the word
+	var agreed := out.filter(func(m: Dictionary) -> bool: return not bool(m["lead"]))
+	var asks := out.filter(func(m: Dictionary) -> bool: return bool(m["lead"]))
+	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		if word_waiting(run) != "":
 			var af := after_of(run, word_waiting(run))
-			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
+			agreed.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
 				"role": String(af.get("who", "")), "lead": false, "after": true})
-	return out
+	return agreed + asks
 
 
 func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:

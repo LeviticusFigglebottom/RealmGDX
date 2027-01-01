@@ -84,12 +84,12 @@ func _prices(p: Object) -> Array:
 	return [now, plain]
 
 
-## Does the term (`bp`) stand in the price of every good that has room for it? A good at its bound has none (grain after a good
-## harvest stands at the least a price can be); a board with no room at all proves nothing: false.
+## Does the term (`bp`) stand in the price of every good? At either bound a good may hide it (grain after a good harvest costs less
+## than the least the stall can show, with the term and without it), but never moves against it; a board of nothing else proves nothing: false.
 static func _term_shows(now: Dictionary, plain: Dictionary, bp: int) -> bool:
-	var bound := ValleySurfaces.MIN_PRICE_MULT_BP if bp < 0 else ValleySurfaces.MAX_PRICE_MULT_BP
-	var room := plain.keys().filter(func(g: Variant) -> bool: return int(plain[g]) != bound)
-	return bp == 0 or not room.is_empty() and room.all(func(g: Variant) -> bool: return signi(int(now[g]) - int(plain[g])) == signi(bp))
+	var moved := func(g: Variant) -> int: return signi(int(now[g]) - int(plain[g])) * signi(bp)
+	var inside := plain.keys().filter(func(g: Variant) -> bool: return int(plain[g]) > ValleySurfaces.MIN_PRICE_MULT_BP and int(plain[g]) < ValleySurfaces.MAX_PRICE_MULT_BP)
+	return bp == 0 or not inside.is_empty() and inside.all(func(g: Variant) -> bool: return moved.call(g) == 1) and plain.keys().all(func(g: Variant) -> bool: return moved.call(g) >= 0)
 
 
 func _play() -> void:

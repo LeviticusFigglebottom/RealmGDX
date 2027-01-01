@@ -18,6 +18,8 @@ extends SceneTree
 ##        names who and where; the flag survives a save and reload; at MAX_ACTIVE nothing is offered (planted)
 ##   SH8  who asks for him and keeps hours has them on the map's pin before he goes there (Owed, at dusk: 27 nights slept past
 ##        them), and none while they are kept; in every theme's words (planted: the pin's words without {when} say nothing)
+##   SH9  two at one place, and one of them only has a word about what is over (Eleven Names, sold: behind one who asked for him at
+##        the Flagon she never came): her word goes before who asks, after whoever he has agreed to meet, and then the asker stands there
 ##   godot --headless --path game --script res://tests/stories/test_story_hours.gd   (exit = failures)
 
 const HOST := preload("res://tests/stories/story_bot_host.gd")
@@ -351,6 +353,27 @@ func _run() -> void:
 			themes.append("%s: %s" % [file.trim_prefix(dir), lead_words])
 	_gate("SH8", pins.size() >= 3 and silent.is_empty() and themes.size() >= 2 and themes.all(func(w: String) -> bool: return w.contains("{when}")),
 		"the pin of one who asks for him says at what hours, until they have come", "%s | silent %s | %s" % [pins, silent, themes])
+
+	# ---- SH9 who stands at the Flagon
+	a.runs(0).clear()
+	_put(a, snap, "eleven_names", "offer").merge({"state": "done", "ending": "sold", "ended": a.day - 7, "after": "waiting"}, true)
+	_put(a, snap, "crown", String(StoryEngine.line("crown")["start"]))["state"] = "lead"
+	a.slots[0]["lead"] = "crown"
+	a.now_min = a.day * StoryEngine.TICKS_PER_DAY + NIGHT
+	var stands := func() -> String:
+		for m: Dictionary in vs.spots(host):
+			if String(m["at"]) == "flagon":
+				return String(m["line"]) + (":after" if bool(m.get("after", false)) else "")
+		return ""
+	var at_first: String = stands.call()
+	var agreed := _put(a, snap, "owed", "paid")
+	a.now_min = a.day * StoryEngine.TICKS_PER_DAY + 18 * 60
+	var due: String = stands.call()
+	a.runs(0).erase(String(agreed["line"]))
+	var heard := a.meet_after(0, "eleven_names")
+	var then: String = stands.call()
+	_gate("SH9", at_first == "eleven_names:after" and due == "owed" and heard == "after" and then == "crown",
+		"who has a word for him is not hidden for good behind one who asks", [at_first, due, heard, then])
 	host.queue_free()
 	_end(s)
 
