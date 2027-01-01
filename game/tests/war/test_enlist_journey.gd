@@ -274,6 +274,20 @@ func _regard(rid: int) -> int:
 	return int((prog.get(&"faction_ledger") as FactionLedger).get_faction_rep(v.local_slot, _sv().faction_key(rid)).get("standing", 0))
 
 
+func _task() -> Dictionary:
+	for t: Dictionary in (v.session.quest_log as PlayerQuestLog).tasks(v.local_slot, _day()):
+		if String(t["quest_id"]).begins_with(ValleyService.TASK):
+			return t
+	return {}
+
+
+## One open record of the service, with a day, no field empty and none unfilled.
+func _asks(what: String) -> bool:
+	var t := _task()
+	return not t.is_empty() and String(t["aim"]).contains(what) and int(t["due"]) >= _day() and int(t["scale"]) == PlayerQuestLog.SCALE_REALM \
+		and ["who", "why", "due_what", "if_late", "gain", "loss"].all(func(k: String) -> bool: return String(t[k]) != "" and not String(t[k]).contains("%") and not String(t[k]).contains("task."))
+
+
 func _wanted() -> bool:
 	return bool(v.session.surfaces.player_state(v.local_slot).get("wanted", false))
 
@@ -419,6 +433,12 @@ func _journey_serve() -> void:
 	var rid := await _war_boot("serve", "SERVE", _war_seed())
 	if rid == 0:
 		return
+	_ok("TASK", "the journal says what is asked of him, for whom, why, by when and what if he does not come", _asks("roll" if (_st().call as Dictionary).is_empty() else "fall"), str(_task()))
+	ValleyService.planted_no_day = true
+	_sv()._to_tasks(v.local_slot)
+	_ok("TASK", "PLANTED, no day: the row above is red", not _asks(""))
+	ValleyService.planted_no_day = false
+	_sv()._to_tasks(v.local_slot)
 	var before := _st().duplicate(true)
 	await _save_load()
 	_ok("SAVE", "F5/F9 in service: the same term, realm, wages and roll", _st() == before, "%s\n    %s" % [str(before), str(_st())])
@@ -426,6 +446,7 @@ func _journey_serve() -> void:
 		return
 	var warn: Dictionary = _told("call_warn").back()
 	_ok("DRUM", "he was warned at least an hour before, with the hour and the place", int((_st().call as Dictionary).due) - int(warn.t) >= 60 and p.tick() >= int((_st().call as Dictionary).due) and String(warn.text).contains(" km off") and String(warn.text).contains(" Be at hand at "), String(warn.text))
+	_ok("TASK", "the drum has beaten: its day and hour are in the record", _asks("fall") and int(_task()["due"]) * 1440 + int(_task()["due_hour"]) * 60 <= int((_st().call as Dictionary).due) and int(_task()["due_hour"]) >= 0, str(_task()))
 	var t := _card_text()
 	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and (t.contains("Theirs") or t.contains("Before")) and t.contains("Leaving it while it fights is desertion") and t.contains("copper from your pay"), t.left(700))
 	var regard0 := _regard(int(_st().realm))
@@ -686,6 +707,7 @@ func _journey_walk() -> void:
 	if not _ok("WALK", "New Journey, \"The Open World\", boots the valley", await _boot("walk", "sandbox", WW.town_where("", "sandbox", WW.long_quiet))):
 		return
 	var rid := await _enlist("WALK", 7)
+	_ok("TASK", "no drum beats: the roll is asked for, with the last day to answer it", _asks("roll") and int(_task()["due"]) == int(_st().roll) + 6, str(_task()))
 	await _wait(func() -> bool: return _day() - int(_st().start) >= 2, 60)
 	var regard0 := _regard(rid)
 	await _to_post()
@@ -695,6 +717,9 @@ func _journey_walk() -> void:
 	_ok("WALK", "the price is named before the last click: the pay lost, the fine, the watch, the realm's memory", t.contains("the %d copper owed you is forfeit, the fine is %d copper, the watch of the town is told" % [owed, _fine(rid, 7)]) and String(_st().status) == "serving", t.left(500))
 	var coin0 := p.purse()
 	await _click("desert_yes")
+	await _frames(4)
+	_sv()._to_tasks(v.local_slot)
+	_ok("TASK", "the service is no open task any more, and the journal says how it ended", _task().is_empty() and v.session.quest_log.get_entries(v.local_slot, "failed").any(func(e: Dictionary) -> bool: return String(e["quest_id"]).begins_with(ValleyService.TASK)))
 	_ok("WALK", "a deserter: wanted, on the watch's sheet, the realm's regard down, no coin taken yet", String(_st().status) == "deserter" and _wanted() and not _sv().charge(v.local_slot).is_empty() and _regard(rid) < regard0 and p.purse() == coin0,
 		"regard %d -> %d, charge %s" % [regard0, _regard(rid), str(_sv().charge(v.local_slot))])
 	await _close_cards()

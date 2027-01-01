@@ -294,6 +294,7 @@ func tick(dt: float) -> void:
 	if now != _last_tick:
 		_last_tick = now
 		poll()
+		_to_tasks(local_slot())
 	_show_next()
 
 
@@ -998,6 +999,60 @@ func _journal(slot: int, title: String, body: String) -> void:
 		return
 	(sf as Object).call(&"submit", slot, &"add_journal", {"kind": &"warband", "title": title, "body": body})
 	(sf as Object).call(&"flush")
+
+
+# ------------------------------------------------------------------ his service as a task (PlayerQuestLog.TASK)
+
+const TASK := "service:"
+static var planted_no_day := false      # op_lint: static ok, tests only (test_enlist_serve TASK): the record has no day, as until 1 January
+
+
+## The service stands in the journal while it lasts: what is asked of him next, by when, and what it costs to stay away.
+func _to_tasks(slot: int) -> void:
+	var ql := _session().get(&"quest_log") as PlayerQuestLog
+	if ql == null:
+		return
+	var st := state(slot)
+	var serving := String(st.status) == ServiceTerms.SERVING
+	var mine := "%s%d:%d:%d" % [TASK, int(st.realm), int(st.start), int(st.end)] if serving else ""
+	for e: Dictionary in ql.get_entries(slot, "active"):
+		var qid := String(e["quest_id"])
+		if qid.begins_with(TASK) and qid != mine:
+			if String(st.status) == ServiceTerms.DESERTER:
+				ql.fail_quest(slot, qid, _now(), W("task.struck"))
+			else:
+				ql.complete_quest(slot, qid, _now(), W("task.over"))
+	if not serving:
+		return
+	var t := task_of(st)
+	if ql.accepted_entry(slot, mine).is_empty():
+		ql.accept_quest(slot, {"quest_id": mine, "state": "active", "state_token": "open", "quest_kind": "muster", "settlement_id": int(_session().get(&"active_settlement_id")), "giver_name": serjeant_name(),
+			"player_linked": true, "surfaces": {"title": W("journal") % String(st.realm_name), "objective": String(t["aim"]), "journal_full": String(t["why"])}}, _now())
+	ql.set_objective(slot, mine, String(t["aim"]))
+	ql.set_task(slot, mine, t)
+
+
+## What is asked of him now: in the line, at the drum's hour, his discharge, or the roll.
+func task_of(st: Dictionary) -> Dictionary:
+	var mult := _mult()
+	var t := {"who": W("task.who") % [serjeant_name(), String(st.realm_name)], "why": W("task.why") % PlayerWords.day_words(int(st.end)), "scale": PlayerQuestLog.SCALE_REALM,
+		"gain": W("task.gain") % ServiceTerms.wage(int(st.rank), mult), "loss": W("task.loss") % _desert_fine(int(st.realm), int(st.bounty), mult), "due": -1, "due_hour": -1, "due_what": "", "if_late": ""}
+	var call: Dictionary = st.call
+	if not (st.march as Dictionary).is_empty():
+		t["aim"] = W("task.line")
+		t["if_late"] = W("task.line_late")
+	elif not call.is_empty():
+		t["aim"] = W("task.drum") % _hour_text(int(call.due))
+		t.merge({"due": int(call.due) / TICKS_PER_DAY, "due_hour": posmod(int(call.due), TICKS_PER_DAY) / 60, "due_what": W("task.drum_what"),
+			"if_late": W("task.drum_late_again" if int(st.missed) + 1 >= int(ServiceTerms.doc().get("miss_limit", 2)) else "task.drum_late")}, true)
+	elif today() >= int(st.end):
+		t["aim"] = W("task.discharge")
+	else:
+		t["aim"] = W("task.roll")
+		t.merge({"due": int(st.roll) + int(ServiceTerms.doc().get("absent_after_days", 6)), "due_what": W("task.roll_what"), "if_late": W("task.roll_late")}, true)
+	if planted_no_day:
+		t["due"] = -1
+	return t
 
 
 # ------------------------------------------------------------------ the post
