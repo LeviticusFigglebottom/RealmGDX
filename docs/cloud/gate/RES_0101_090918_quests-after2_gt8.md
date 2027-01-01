@@ -1,10 +1,11 @@
-# Result 0101_090918_quests-after2_gt8 (part, 7 to come, 09:18 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (part, 6 to come, 09:19 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | **FAIL** | 1 | 138 | 2 | 0 |
 | test_one_truth_mended | **FAIL** | 1 | 165 | 0 | 1 |
+| test_orientation_line_mended | **FAIL** | 1 | 51 | 0 | 0 |
 | test_room_upstairs | PASS | 0 | 149 | 0 | 0 |
 
 **test_every_script_loads** (rc=1, 138 s)
@@ -29,6 +30,21 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+**test_orientation_line_mended** (rc=1, 51 s)
+```
+CHECK FAIL WL11 untouched for a week it steps back; one word with Marta and it is there again [[false, true], true]
+TEST orientation_line FAIL (23 checks, 1 failed)
+(tail)
+CHECK ok   WL06 no great line and no errand comes to him until this one is ended, refused or let go; planted, they all would [[true, true, true], [false, false]]
+CHECK ok   WL07 the yard teaches each discipline its own, moves the line nowhere and gives its keepsake once [4, 4, 8]
+CHECK ok   WL08 the same deeds give the same state { "03d532a85de321d6e1633b0ad3b00a5af7198d9dfa36606e60ebbb18780945dc": true }
+CHECK ok   WL09 the open world asks nothing of him 
+CHECK ok   WL09 and the wagon begins it all the same ["active", ["tally_first"]]
+CHECK FAIL WL11 untouched for a week it steps back; one word with Marta and it is there again [[false, true], true]
+CHECK ok   WL10 the evening he brought Wilkin home is his still, for three hours [[0, true], [179, true], [180, false]]
+TEST orientation_line FAIL (23 checks, 1 failed)
+```
+
 **test_room_upstairs** (rc=0, 149 s)
 ```
   [PASS] RU2 paid, the key is his, and no night has passed
@@ -42,4 +58,8 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 - tests/prod_quest/test_one_truth.gd:321 `var at_once` (first in line 139);
 - quests/tests/test_orientation_line.gd:215 `var began` (first in line 147).
 GT8 plays both as copies with the second name changed (`at_once_now`, `began_slot`) and nothing else: the rows `_mended`. It is the third time in a day that this stops a list: `godot --headless --path game --check-only --script res://<the test>` tells it in seconds before the push.
+
+**test_room_upstairs: 15 of 15.** A man who slept upstairs wakes beside his bed on the boards at first light, in the new rooms and in the older ones; the room is sold once and has no price the second time.
+
+**test_one_truth (the mended copy): 35 green, OT13 red by its plant alone.** What the game does is right in that row: step "home", below ground, the aim visible, "Go back to Marta at the Sunken Flagon." With `ValleyFirstHour.planted_no_way_home` set, a second later the aim still stands, and the row wants it gone. So the plant does not reach what shows the aim any more; "the aim follows his step at once" in this commit may set it on a second way past the planted one (read, not probed).
 
