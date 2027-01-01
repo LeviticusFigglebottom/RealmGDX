@@ -1,4 +1,4 @@
-# Result 0101_002634_interface-quests1-p4_gt8 (part, 5 to come, 00:36 UTC, by GT8)
+# Result 0101_002634_interface-quests1-p4_gt8 (part, 3 to come, 00:40 UTC, by GT8)
 - branch: claude/prod-interface-p4@3e4cec4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,8 @@
 | test_hurt_and_fight | **FAIL** | 2 | 122 | 0 | 0 |
 | test_one_event_one_notice | PASS | 0 | 148 | 0 | 0 |
 | test_quest_pages | PASS | 0 | 56 | 0 | 0 |
+| test_riddle_memory | PASS | 0 | 205 | 0 | 0 |
+| test_room_words | **FAIL** | 1 | 45 | 0 | 0 |
 
 **test_hurt_and_fight** (rc=2, 122 s)
 ```
@@ -22,6 +24,26 @@ ONE_EVENT_SUMMARY: passed=12 failed=0 cut=0
 **test_quest_pages** (rc=0, 56 s)
 ```
 SUMMARY quest_pages: 17/17 PASS, 0 FAIL
+```
+
+**test_riddle_memory** (rc=0, 205 s)
+```
+SUMMARY: 11/11 PASS, 0 FAIL
+```
+
+**test_room_words** (rc=1, 45 s)
+```
+  [FAIL] RW5 in a fight the name alone, the rest after it -- [], then The House That Counts Its Dead: the chapel A crypt and mausoleum, a hold. Built by the old empire 310 years ago for a great house's own dead, kept together under one roof generation after generation, the founder last and greatest. It belongs to the house's own dead now. The bells are rung for each of the dead, and they still count.
+SUMMARY: 8/9 PASS, 1 FAIL
+(tail)
+  [PASS] RW2 every word of it, in order -- The House That Counts Its Dead: the chapel A crypt and mausoleum, a hold. Built by the old empire 310 years ago for a great house's own dead, kept together under one roof generation after generation, the founder last and greatest. It belongs to the house's 
+  [PASS] RW3 what happens goes first, alone -- Taken: a silver ring.
+  [PASS] RW3 and nothing of the place is lost -- Taken: a silver ring. The House That Counts Its Dead: the chapel A crypt and mausoleum, a hold. Built by the old empire 310 years ago for a great house's own dead, kept together under one roof generation after generation, the founder last and greatest
+  [PASS] RW4 the room he is in, not the one before -- The bone cellar
+  [PASS] RW4 the story goes on, the old name does not -- The bone cellar A crypt and mausoleum, a hold. Built by the old empire 310 years ago for a great house's own dead, kept together under one roof generation after generation, the founder last and greatest. It belongs to the house's own dead now.
+  [FAIL] RW5 in a fight the name alone, the rest after it -- [], then The House That Counts Its Dead: the chapel A crypt and mausoleum, a hold. Built by the old empire 310 years ago for a great house's own dead, kept together under one roof generation after generation, the founder last and greatest.
+  [PASS] RW6 planted: all at once is a stack -- 5 rows
+SUMMARY: 8/9 PASS, 1 FAIL
 ```
 
 **Taken by GT8, 00:27 UTC: test_toast_whole, test_room_words, test_riddle_memory, test_killing_in_the_hall, test_one_event_one_notice, test_hurt_and_fight, test_quest_pages, test_task_card_live.** What is not named here is free.
