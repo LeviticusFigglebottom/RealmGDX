@@ -1,16 +1,21 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 1 January, 01:02 UTC: a new session runs (newest)
-| Part | Branch | State |
+## 1 January, 03:19 UTC: where T stands (newest)
+| Part | Branch, sha | State |
 | --- | --- | --- |
-| **The tests begin as a player does** (the lead's order, before all else) | `claude/cloud-t-as-player-p4` 3260f0880a, on `cloud-z-p4` eba0ed5446 with QUESTS' 533e90226a | asked of the runners at 01:33 UTC in eleven parts (`0101_013200` to `_013210_t-player-*-p4`, 102 suites). **No answer yet, so Z names no head.** 522 listed suites use the shared beginning; these are the ones that go into the Flagon or that the lead named |
-| The tests that go red by chance | `claude/cloud-t-chance-p4` | the neighbours of the E key are asked of the runners (`0101_010500`, `_010501`, `_010502_t-chance-*-p4`, on dc56703fd2); KH6's plant has a cause and a cure, not run yet |
-| One event, one telling | `claude/cloud-t-said-once` 212378e501, on `prod-interface-p4` 192c48a7a1 | `test_told_once` found two faults: the card that repeats the giver (cured there) and a lord's fall told three times (DB's `cloud-db-one-fall`, green by this suite on a trial join). Weather, a thing taken up, a task handed in: green. To INTERFACE for its branch |
-| A page no suite had seen: the fallen and the chests | `claude/cloud-t-as-seen` 005fac6a8e | green, one run; for the batch after |
-| Every page by mouse once more | - | waits for INTERFACE's trade window in `cloud-z-p4` |
-| The address sanitizer | - | waits for Z's sha |
+| **The bed at the bar**, and the tests begin as a player does | `claude/cloud-t-as-player-p4` **8e61c48b3c** | **READY**, the lead's yes for the tip (with QUESTS' commits to 533e90226a in it) |
+| The tests' last mends on top: the "Go on" card read, every suite asks for its bed at the bar, TD10 | the same branch, a308bf270b | tests only; the last round runs (`0101_0325xx_t-player5-*-p4`) |
+| One event, one telling | `claude/cloud-t-said-once` 212378e501, on `prod-interface-p4` 192c48a7a1 | with INTERFACE for its branch. `test_told_once`: weather, a thing taken up, a task handed in green; a lord's fall green on a trial join with DB's `cloud-db-one-fall` |
+| The page over the fallen and over chests | `claude/cloud-t-as-seen` 005fac6a8e | green, one run; for the batch after. INTERFACE has worked the same page since (10e9f3431b): compare first |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` 003e07d613 | WIP. It changes the E key; its neighbours are asked (`0101_0105xx`), not answered |
+| The address sanitizer | `claude/cloud-t-asan-p4`, not pushed: `cloud-z-p4` fd4e5e7851 and `cloud-t-heap` | the core green, 17 programs; the title's village green; the journey runs. No native source has changed since the preview f777cb9e0c, so it holds for the one next build |
 
-**KH6's plant is not T's doing:** it was red at GT8 on INTERFACE's branch too, which has nothing of T's. By reading: people are sent home once before the cuts, and one who walks back in while the cuts fall counts as there. Now they are sent home in every step.
+**How a shared journey of the tests begins now** (`test_flagon_door.gd`, `life_journey.gd`): the new hall, one word at the Flagon's door. A suite about the room behind the door calls `as_before()` first. `LJ.stand_for_rest` greets Marta, walks to the bar's end and stands before the bed. A card with the one plaque "Go on" is read and sent away (`LJ.reads_on = false` leaves it). `REALM_TEST_AS_BEFORE=1` begins every shared journey the old way, for a comparison on the same tree.
+**What these runs do not see:** they begin by script and without a window: no pictures, no sound, no loading card; the page over the fallen only in its own suite.
+
+**Found on the way, for others:** the crag's three outlaws do not bring down a man who stands still (GT6; CREATURES, WEAPONS). Who runs from him runs by seconds of play, however many hours pass (PEOPLE). An outlaw carries four "Bandit Loot" (INTERFACE). RG3, RG3b of test_life_regard, NA1 of news_asked_for and WK01 of n_week are red the old way too.
+
+**Next:** 1. the last round's answers; what is the game's to its lane. 2. The trade window and the short talk menu by mouse at the smallest window: `test_trade_and_talk_small` is written in the worktree of `cloud-t-said-once`, not run, not pushed. 3. The lead's rule for errands (after the first evening or two days): a test, when MQ has changed it. 4. The neighbours of the E key. 5. `test_title_as_seen` is written on `cloud-t-as-seen`, not run, not pushed.
 
 ## HANDOFF 31 December, 23:50 UTC
 | Work | Branch, full sha | State |
