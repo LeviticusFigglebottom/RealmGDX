@@ -10,6 +10,10 @@ extends SceneTree
 ##   KL7  somebody who stands by the wayside shrine and is looked at is spoken with; planted: "Kneel"
 ##   KL5  beside his horse, his eyes on her and somebody nearer at his back: the key is hers; his eyes on them, theirs. Planted, by nearness:
 ##        theirs both times
+##   KL6  the same before the recruiting serjeant, the boatman's post, the sellswords' captain and the dice: the one rule for every
+##        system that reads the key itself. Planted, by nearness: the neighbour at his back has the key
+##   KL8  an unread book on a counter, looked at before the keeper, has the key; read, or not there, the keeper has it. Planted: the
+##        book counts for nothing. And whatever gives way to a keeper somewhere has the key from another side
 ## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_by_the_look.gd
 
@@ -112,6 +116,61 @@ func _given_to_keeper(id: String, m: float) -> bool:
 	return id.begins_with("home_look:") and m <= HomeVisits.LOOK_REACH_M and String(_key().get("id", "")) == "home_keeper:" + id.get_slice(":", 1)
 
 
+func _has_a_side(id: String, spot: Vector3) -> bool:
+	for n in 36:
+		for m: float in [0.5, 0.8, 1.1, 1.4]:
+			var from := spot + Vector3.FORWARD.rotated(Vector3.UP, n * TAU / 36.0) * m
+			from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+			_stand(from, _off(spot, from).normalized())
+			if String(_key().get("id", "")) == id:
+				return true
+	return false
+
+
+## No counter of the village has a book today (skill_teachers.json `shelves`): one is laid there for this row and taken away.
+func _book_on_the_counter(at: Dictionary) -> void:
+	const BOOK := "estate_rolls"
+	var shelves: Dictionary = SkillTeachers.rules()["shelves"]
+	var book := ValleyTeachers._book_of(lv)
+	var got := {"none": [], "laid": [], "planted": [], "read": [], "behind": []}
+	var want := {"none": [], "laid": []}
+	var lost: Array[String] = []
+	for id: String in at:
+		var site := id.get_slice(":", 1)
+		var kid := "home_keeper:" + site
+		if not id.begins_with("home_look:") or String(_kind.get(id, "")) != "counter" or not at.has(kid) or shelves.has(site + ":counter"):
+			continue
+		var line := _off(at[id], at[kid]).normalized()
+		var from: Vector3 = (at[id] as Vector3) + line * 0.8 + line.cross(Vector3.UP) * 0.15
+		from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+		_stand(from, _off(at[id], from).normalized())
+		if not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == kid):
+			continue
+		want["none"].append(kid)
+		want["laid"].append(id)
+		got["none"].append(String(_key().get("id", "")))
+		HomeVisits.planted_behind = true
+		got["behind"].append(String(_key().get("id", "")))
+		HomeVisits.planted_behind = false
+		if got["none"].back() != kid:
+			lost.append("%s from %s: %s" % [id, from, lv.interact_candidates().map(func(c: Dictionary) -> Array: return [c["id"], c.get("piece", ""), c["pos"], c.get("bias_deg", 0.0)])])
+		shelves[site + ":counter"] = [BOOK]
+		got["laid"].append(String(_key().get("id", "")))
+		HomeVisits.planted_no_book = true
+		got["planted"].append(String(_key().get("id", "")))
+		HomeVisits.planted_no_book = false
+		var mine: Dictionary = book._slots[lv.local_slot]
+		var before: Array = (mine.get("read", []) as Array).duplicate()
+		mine["read"] = before + [BOOK]
+		got["read"].append(String(_key().get("id", "")))
+		mine["read"] = before
+		shelves.erase(site + ":counter")
+	u.check(not (want["laid"] as Array).is_empty() and got["laid"] == want["laid"], "KL8 an unread book on the counter he looks at has the key, at %d counters" % (want["laid"] as Array).size(), got)
+	u.check(got["none"] == want["none"] and got["read"] == want["none"], "KL8 without a book, or with one he has read, the keeper has it", [lost, got])
+	u.check(got["behind"] != want["none"], "KL8 planted: what stands behind the counter counts, and the smith loses the key to his own counter", got["behind"])
+	u.check(got["planted"] != want["laid"], "KL8 planted: the book counts for nothing, the keeper has the key", got["planted"])
+
+
 ## The other way about: his eyes on the keeper, a piece in front of them in one line with his look, or 4 to 12 degrees off it.
 func _over_a_piece(at: Dictionary) -> Array:
 	var tried: Array[String] = []
@@ -190,6 +249,9 @@ func _run() -> void:
 	print("    ", at.keys())
 	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
 	print("    in front without one place: not asked for %d things (what, how often): %s" % [(w[3] as Dictionary).size(), w[3]])
+	var shut_in: Array = (w[2] as Dictionary).keys().filter(func(id: String) -> bool: return not _has_a_side(id, at[id]))
+	u.check(not (w[2] as Dictionary).is_empty() and shut_in.is_empty(), "KL8 each of the %d pieces that give way to a keeper has the key from another side" % (w[2] as Dictionary).size(), shut_in)
+	_book_on_the_counter(at)
 	var faces := _over_a_piece(at)
 	u.check((faces[0] as Array).size() > 2 and (faces[1] as Array).is_empty(), "KL1 he looks a keeper in the face over a piece, in line or a little beside: the keeper", faces)
 	HomeVisits.planted_hidden = true
@@ -213,7 +275,7 @@ func _run() -> void:
 	u.check(not (behind[1] as Array).is_empty(), "KL1 planted: the keeper first everywhere, and a piece before them is lost", behind)
 	u.check(not (kept[1] as Array).is_empty() and (kept[1] as Array).all(func(t: String) -> bool: return not (w[1] as Array).has(t)), "KL1 planted: the keeper before the thing beside them that he looks at, at places that are right without it", kept[1])
 	print("    planted, the keeper takes %d places: %s" % [(kept[1] as Array).size(), kept[1]])
-	_two()
+	await _two()
 	KeyChoice.planted_elbow = true
 	var near := _pair()
 	KeyChoice.planted_elbow = false
@@ -222,6 +284,7 @@ func _run() -> void:
 	_fallen()
 	await _away()
 	_beside_her()
+	_beside_the_others()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -252,10 +315,18 @@ func _pair() -> int:
 	return bad
 
 
+## Two of the village who stand and can be spoken with. By the hour somebody is always on the way: it is asked again until two stand
+## (the row took the first two of that instant, and once there was one).
 func _two() -> void:
-	var out := (ValleyTalk.of(lv).call(&"_residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.activity != "stall_front")
-	var there: Array = ValleyTalk.of(lv).call(&"_candidates").map(func(c: Dictionary) -> String: return String(c["key"]))
-	out = out.filter(func(a: ValleyResidents.Agent) -> bool: return there.has(a.key))
+	var out: Array = []
+	for _i in 900:
+		out = (ValleyTalk.of(lv).call(&"_residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.activity != "stall_front")
+		var there: Array = ValleyTalk.of(lv).call(&"_candidates").map(func(c: Dictionary) -> String: return String(c["key"]))
+		out = out.filter(func(a: ValleyResidents.Agent) -> bool: return there.has(a.key))
+		if out.size() >= 2:
+			break
+		await physics_frame
+	u.check(out.size() >= 2, "KL2 two of the village stand where they can be spoken with", out.size())
 	_a = out[0]
 	_b = out[1]
 	var g := Vector3(0.0, 0.0, 30.0)
@@ -367,3 +438,48 @@ func _beside_her() -> void:
 		[hers, near.get("id", ""), near.get("distance_m", 0.0), old])
 	_stand(from, Vector3.RIGHT, 0.0)
 	u.check(m.interact_target(slot).is_empty() and String(lv.interact_target().get("key", "")) == _a.key, "KL5 his eyes on them: theirs", [m.interact_target(slot), lv.interact_target().get("id", "")])
+
+
+func _beside_the_others() -> void:
+	var slot := lv.local_slot
+	var sv := ValleyService.of(lv)
+	var sw := ValleySellswords.of(lv)
+	var fam := ValleyFamily.of(lv)
+	var water := ValleyWater.of(lv)
+	var rows: Array = [["the serjeant", sv.post_pos(), func() -> bool: return sv.near_post()],
+		["the captain", sw.captain_pos(), func() -> bool: return sw.near_captain()],
+		["the boatman's post", water.post_pos, func() -> bool: return String(water.interact_target(slot).get("kind", "")) == "post"],
+		["the dice", fam.table_pos, func() -> bool: return String(fam.interact_target(slot).get("kind", "")) == "table"]]
+	var tried: Array[String] = []
+	var wrong: Array = []
+	var by_nearness := 0
+	for row: Array in rows:
+		var at: Vector3 = row[1]
+		var takes: Callable = row[2]
+		if not at.is_finite():
+			continue
+		for k in 8:                                       # the first side from which it answers with nobody about
+			var way := Vector3(sin(k * PI / 4.0), 0.0, cos(k * PI / 4.0))
+			var from := at + way * 1.2
+			_a.pos = at + Vector3(0.0, 0.0, 40.0)
+			_b.pos = _a.pos + Vector3(2.0, 0.0, 0.0)
+			(ValleyFirstHour.of(lv) as ValleyFirstHour).set(&"_still_s", 5.0)
+			_stand(from, -way, 0.0)
+			if not bool(takes.call()):
+				continue
+			_a.pos = from + way * 0.6
+			_stand(from, way, 0.0)
+			if String(lv.interact_target().get("key", "")) != _a.key:
+				continue                                  # nobody can be spoken with on this side
+			var theirs: bool = not bool(takes.call())
+			_stand(from, -way, 0.0)
+			var its := bool(takes.call())
+			ValleyKeyGate.planted_nearer = true
+			by_nearness += int(not bool(takes.call()))
+			ValleyKeyGate.planted_nearer = false
+			tried.append(String(row[0]))
+			if not theirs or not its:
+				wrong.append([row[0], k * 45, "eyes on the neighbour: theirs %s" % theirs, "eyes on it: its %s" % its])
+			break
+	u.check(tried.size() >= 3 and wrong.is_empty(), "KL6 the key goes with his eyes before %s too" % ", ".join(tried), wrong)
+	u.check(by_nearness > 0, "KL6 planted: by nearness the neighbour at his back has it", by_nearness)

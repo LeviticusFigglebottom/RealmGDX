@@ -243,25 +243,27 @@
  },
  "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). `key` is the rows' id field when it is not 'id'; `file` asks instead for a file of that name ('{}'). `choices`: a field that says what kind a row is (`of`: kind -> the keys it needs beside it; `default` when it says none). A row that names something that is not there is refused: it goes back to what it was without the pack.",
  "wide_country": {
-  "doc": "Kinds of rows met only in the wide country round the start town. No setting in the game turns that country on today (DataRoot.country_on), so mod_lint and the Mods page say it of a pack that has them.",
-  "words": "{kinds}: met only in the wide country round the town, which no setting in the game turns on today. The rest of the pack is there without it.",
+  "doc": "Kinds of rows met only in the country round the start town. Every journey begun now has it (RegionSwitch.NEW_JOURNEYS); one begun before there was a country stays in the valley. mod_lint says it of a pack that has such rows; the Mods page says it only where the next journey would not have the country.",
+  "words": "{kinds}: met in the country round the town, which every new journey has. A journey begun in the old valley, before there was a country, does not have them.",
   "kinds": [
-   {
-    "match": "biomes/*.json",
-    "what": "land"
-   },
-   {
-    "match": "cultures/*.json",
-    "what": "people"
-   },
-   {
-    "match": "structures/types/*.json",
-    "what": "buildings"
-   },
-   {
-    "match": "themes/*/dungeons/kinds.json",
-    "what": "deep places"
-   }
+   {"match": "biomes/*.json", "what": "land"},
+   {"match": "cultures/*.json", "what": "people"},
+   {"match": "structures/types/*.json", "what": "buildings"},
+   {"match": "monsters/species.json", "what": "beasts"},
+   {"match": "themes/*/dungeons/kinds.json", "what": "deep places"}
+  ]
+ },
+ "brings": {
+  "doc": "What a player is told of a journey that was played with a mod which is off now (game/core/pack_roll.gd; the save keeps each mod's name and the ids of the kinds below that it brought). A kind is there when the mod has a file that matches.",
+  "off": "The mod \"{mod}\" is off. Gone with it: its {kinds}. This journey goes on without them.",
+  "off_bare": "The mod \"{mod}\" is off. This journey goes on without it.",
+  "kinds": [
+   {"id": "beasts", "match": "monsters/species.json", "what": "beasts"},
+   {"id": "deep_places", "match": "themes/*/dungeons/kinds.json", "what": "deep places"},
+   {"id": "errands", "match": "quests/errands.json", "what": "errands"},
+   {"id": "stories", "match": "stories/lines/*.json", "what": "stories"},
+   {"id": "spells", "match": "magic/spells.json", "what": "spells"},
+   {"id": "goods", "match": "monsters/loot.json", "what": "finds"}
   ]
  },
  "registries": [
@@ -339,6 +341,15 @@
       "weight"
      ],
      "shape": "biome_poi"
+    },
+    {
+     "path": "monsters",
+     "kind": "list",
+     "key": "species",
+     "required": [
+      "species"
+     ],
+     "refs": [{"field": "species", "what": "kind of beast", "doc": "monsters/species.json", "at": "species"}]
     }
    ]
   },
@@ -1607,9 +1618,36 @@
    ]
   },
   {
+   "id": "dialogue.everyday",
+   "match": "dialogue/everyday.json",
+   "collections": []
+  },
+  {
    "id": "dialogue.quirk_hooks",
    "match": "dialogue/quirk_hooks.json",
    "collections": []
+  },
+  {
+   "id": "dialogue.talk_menu",
+   "match": "dialogue/talk_menu.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.talk_stakes",
+   "match": "dialogue/talk_stakes.json",
+   "collections": [
+    {
+     "path": "stakes",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "dialogue.topics",
@@ -1985,7 +2023,8 @@
     {
      "path": "lairs",
      "kind": "map",
-     "required": []
+     "required": [],
+     "refs": [{"field": "hoard", "what": "hoard", "doc": "monsters/loot.json", "at": "hoards"}]
     }
    ]
   },
@@ -2058,6 +2097,17 @@
    "collections": []
   },
   {
+   "id": "monsters.remains",
+   "match": "monsters/remains.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [
@@ -2067,7 +2117,12 @@
      "required": [
       "archetype"
      ],
-     "shape": "species"
+     "shape": "species",
+     "refs": [
+      {"field": "archetype", "what": "way of living", "doc": "monsters/archetypes.json", "at": "archetypes"},
+      {"field": "lairs[]", "what": "lair", "doc": "monsters/lairs.json", "at": "lairs"},
+      {"field": "loot[].item", "what": "item", "doc": "monsters/loot.json", "at": "items"}
+     ]
     }
    ]
   },
@@ -2261,6 +2316,20 @@
    ]
   },
   {
+   "id": "quests.talks",
+   "match": "quests/talks/*.json",
+   "document": {
+    "required": [
+     "id",
+     "who",
+     "owner",
+     "nodes"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
+  {
    "id": "themes.quests.town_work",
    "match": "themes/*/quests/town_work.json",
    "collections": [
@@ -2278,6 +2347,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.quests.spots",
+   "match": "themes/*/quests/spots.json",
+   "collections": []
   },
   {
    "id": "quests.director",
@@ -2906,6 +2980,17 @@
    ]
   },
   {
+   "id": "themes.monsters.light",
+   "match": "themes/*/monsters/light.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.monsters.names",
    "match": "themes/*/monsters/names.json",
    "collections": []
@@ -2931,6 +3016,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.quests.matter_words",
+   "match": "themes/*/quests/matter_words.json",
+   "collections": []
   },
   {
    "id": "themes.quests.nouns",
@@ -3081,6 +3171,21 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "surfacing.beast_fear",
+   "match": "surfacing/beast_fear.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.wild_dress",
+   "match": "themes/*/structures/wild_dress.json",
+   "collections": []
+  },
+  {
+   "id": "world.killing",
+   "match": "world/killing.json",
+   "collections": []
   },
   {
    "id": "world.roadside_vignettes",
@@ -3306,6 +3411,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "world.house_doors",
+   "match": "world/house_doors.json",
+   "collections": []
   },
   {
    "id": "world.settlement_people",
@@ -3545,6 +3655,31 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_sounds",
+   "match": "themes/*/dungeons/boss_sounds.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.lord_tops",
+   "match": "dungeons/db/lord_tops.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []
@@ -3641,6 +3776,33 @@
     },
     {
      "path": "origin_kind",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": [
+    {
+     "path": "rhythms",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.composer",
+   "match": "themes/*/dungeons/composer.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.ideas",
+   "match": "themes/*/dungeons/ideas.json",
+   "collections": [
+    {
+     "path": "ideas",
      "kind": "map",
      "required": []
     }
@@ -3937,6 +4099,16 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_den",
+   "match": "surfacing/road_den.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.word_given",
+   "match": "surfacing/word_given.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
    "collections": []
@@ -3949,6 +4121,17 @@
   {
    "id": "surfacing.wild_evenings",
    "match": "surfacing/wild_evenings.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.road_weather",
+   "match": "surfacing/road_weather.json",
    "collections": [
     {
      "path": "kinds",
@@ -4060,6 +4243,26 @@
      ]
     }
    ]
+  },
+  {
+   "id": "surfacing.place_voices",
+   "match": "surfacing/place_voices.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.place_kin",
+   "match": "surfacing/place_kin.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments_list",
+   "match": "surfacing/moments/_moments.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments",
+   "match": "surfacing/moments/*.json",
+   "collections": []
   },
   {
    "id": "surfacing.bodies",
@@ -4249,6 +4452,11 @@
    ]
   },
   {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_family",
    "match": "ai/valley_family.json",
    "collections": [
@@ -4271,6 +4479,21 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_holdings",
+   "match": "ai/valley_holdings.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_household",
+   "match": "ai/valley_household.json",
+   "collections": []
   },
   {
    "id": "ai.valley_weave",
@@ -4807,6 +5030,11 @@
    "collections": []
   },
   {
+   "id": "themes.lives.own_life",
+   "match": "themes/*/lives/own_life.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -5016,6 +5244,35 @@
   {
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.saved_for",
+   "match": "themes/*/towns/saved_for.json",
+   "collections": [
+    {
+     "path": "things",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "price"
+     ]
+    },
+    {
+     "path": "gifts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "worth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.stand",
+   "match": "themes/*/towns/stand.json",
    "collections": []
   },
   {
@@ -5282,6 +5539,11 @@
   {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_day",
+   "match": "world/quarter_day.json",
    "collections": []
   },
   {

@@ -204,6 +204,11 @@ static func whoosh(weight: String, heavy: bool) -> Array:
 	return out
 
 
+## What leaves an archer's hand is a string let go, not a blade.
+static func loosing() -> Array:
+	return _layers((doc().get("audio", {}) as Dictionary).get("loosing", []))
+
+
 ## The impact layers: the material's cue, the weight layer, then a riposte / kill / parry layer.
 static func audio(ev: Dictionary) -> Array:
 	var a: Dictionary = doc().get("audio", {})
@@ -228,6 +233,9 @@ static func audio(ev: Dictionary) -> Array:
 		out.append_array(_layers(a.get("riposte_layer", [])))
 	if bool(ev.get("kill", false)):
 		out.append_array(_layers(a.get("bone_kill_layer" if cls == "shards" else "kill_layer", [])))
+	# A man who reels under a blow is heard (audio.stagger_voice); beasts have their own calls (CreatureVoices).
+	if bool(ev.get("staggered", false)) and not bool(ev.get("kill", false)) and kind in ["hit_dealt", "guard_break_dealt"] and is_man(String(ev.get("foe", ""))):
+		out.append({"cue": String((a.get("stagger_voice", {}) as Dictionary).get("humanoid", "actor_humanoid_hurt")), "pitch": 1.0, "vol_db": -4.0})
 	# An animal's own cry under the blow (audio.creature_voice: kind -> {hurt, kill}); a kill takes the groan's place.
 	var voices: Dictionary = a.get("creature_voice", {})
 	for k: String in voices:
@@ -238,6 +246,13 @@ static func audio(ev: Dictionary) -> Array:
 			out = out.filter(func(l: Dictionary) -> bool: return String(l.get("cue", "")) != "groan")
 		out.append({"cue": String((voices[k] as Dictionary).get("kill" if dead else "hurt", "")), "pitch": 1.0, "vol_db": -2.0})
 	return out
+
+
+static func is_man(foe: String) -> bool:
+	for k: Variant in ((doc().get("audio", {}) as Dictionary).get("stagger_voice", {}) as Dictionary).get("men", []):
+		if foe.contains(String(k)):
+			return true
+	return false
 
 
 ## The target bar's word for a blow on an enemy (no number).

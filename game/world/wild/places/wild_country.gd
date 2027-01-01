@@ -96,6 +96,23 @@ class RegionTerrain extends CountryTerrain:
 		return clampf(h, o[RegionDesign.O_BED] - off, o[RegionDesign.O_BED] + off)
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
+	var _lines: Array = []
+	var fronts := true                           # false: a journey of the first country, whose places lie as that game laid them
+	func road_way(at: Vector2) -> Vector2:
+		if not fronts:
+			return Vector2.ZERO
+		if _lines.is_empty():
+			_lines = roads()
+		var best := INF
+		var to := Vector2.ZERO
+		for rd: Dictionary in _lines:
+			var pts: PackedVector2Array = rd["points"]
+			for i in range(1, pts.size()):
+				var q := Geometry2D.get_closest_point_to_segment(at, pts[i - 1], pts[i])
+				if q.distance_squared_to(at) < best:
+					best = q.distance_squared_to(at)
+					to = q - at
+		return to.normalized()
 	func river_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
@@ -449,18 +466,52 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 	var deck := _deck_at(b)
 	if deck.is_empty():
 		deck = deck_of(_no_land())
-	for n in tries:
+	var kin := _kin_near(at, out)
+	var like := ""
+	for n in tries if kin == "" else tries * 2:
 		if deck.is_empty():
-			return ""
+			return like
 		var ws: Array = []
 		for dd: Dictionary in deck:
 			ws.append(float(dd["w"]))
 		var i := RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, key, n)
 		var poi := String(deck[i]["poi"])
-		if _spaced(at, poi, out):
+		if _spaced(at, poi, out) and (kin == "" or String(_families().get(poi, poi)) not in kin.split(",")):
 			return poi
+		if _spaced(at, poi, out) and like == "":
+			like = poi                                   # another of the family he has just passed: better than nothing
 		deck.remove_at(i)
-	return ""
+	return like
+
+
+## The families (place_kin.json) of the places next to `at`, "a,b": what a rider has just passed or comes to next. Asked for only where the
+## country's rules say `unlike` (metres to look): a country laid without it stays as it is.
+func _kin_near(at: Vector2, out: Array) -> String:
+	var m := float(_r("unlike", 0.0))
+	var near: Array = []
+	for o: Dictionary in out if m > 0.0 else []:
+		var d := at.distance_to(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z))
+		if d < m:
+			near.append([d, String(_families().get(String(o["poi"]), String(o["poi"])))])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	return ",".join(near.slice(0, 2).map(func(a: Array) -> String: return String(a[1])))
+
+
+static var _fam: Dictionary = {}
+static var _fam_lock := Mutex.new()        # the country is laid on workers
+
+static func _families() -> Dictionary:
+	_fam_lock.lock()
+	if _fam.is_empty():
+		var out := {}
+		var f: Dictionary = (WildPlaces.load_json("surfacing/place_kin.json") as Dictionary).get("families", {})
+		for k: String in f:
+			for poi: String in f[k]:
+				out[poi] = k
+		_fam = out
+	var got := _fam
+	_fam_lock.unlock()
+	return got
 
 
 ## A kind of the land's deck that finds its own ground near `at`, laid and added to `out`. The reach is the kind's own.

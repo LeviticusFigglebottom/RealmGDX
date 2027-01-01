@@ -206,7 +206,7 @@ static func new_entry(seed: int, slot: int, biz: Dictionary, paid: int, day: int
 		"wealth": clampi(int(biz.get("wealth", 1)), 0, 3), "founded": founded, "building_id": String(biz.get("building_id", "")),
 		"pos": [pv.x, pv.y, pv.z], "paid": paid, "since": day, "week": week_of(day), "markup": "fair", "till": 0, "staff": staff,
 		"rival": rival, "ledger": [], "bad_run": 0, "offer": 0, "sab_week": -1, "serial": 0,
-		"town_id": 0, "pop0": 0, "dear0": 0, "rent": 0, "rent_from": 0, "late": 0, "seen": week_of(day), "stall": []}
+		"town_id": 0, "pop0": 0, "dear0": 0, "rent": 0, "rent_from": 0, "late": 0, "owed": 0, "seen": week_of(day), "stall": []}
 
 
 ## Buying `biz` at `price` with `money` in the purse: refused when short or already owned; else the entry is recorded
@@ -328,6 +328,8 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 		if int(cb.get(String(c), BP)) < BP and not hard.has(String(c)):
 			hard.append(String(c))
 	f *= float(TownOwnTrade.custom_bp(ctx)) / BP * float(TownOwnTrade.slack_bp(e, week, ctx)) / BP
+	if TownOwnTrade.is_pitch(e):
+		f *= float(int(cfg("pitch").get("custom_bp", BP))) / BP
 	var part := TownOwnTrade.part_of_week(e, week)
 	f *= part
 	var rbp := rival_share_bp(e)
@@ -403,7 +405,7 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 			ctx["goods"][g] = int(ctx["goods"][g]) - int(r["sold"][g])
 			ctx["sold"] = ctx.get("sold", {})
 			ctx["sold"][g] = int((ctx["sold"] as Dictionary).get(g, 0)) + int(r["sold"][g])
-		e["late"] = int(e.get("late", 0)) + 1 if till < 0 and int(r["rent"]) > 0 else 0
+		TownOwnTrade.count_late(e, till, int(r["rent"]))
 		r["quit"] = ""
 		if till < 0:
 			var staff: Array = e.get("staff", []) as Array
@@ -606,6 +608,7 @@ func sync(tl: Object, lv: Node, rec: Dictionary) -> void:
 	for bid: String in (rec.get("owned", {}) as Dictionary).keys():
 		var e := entry(rec, bid)
 		TownOwnTrade.bind(lv, e)
+		TownGuild.rerate_pitch(tl, lv, e)
 		if int(e.get("week", now_week)) >= now_week:
 			continue
 		var ctx := _ctx(tl, lv, e)
@@ -613,6 +616,9 @@ func sync(tl: Object, lv: Node, rec: Dictionary) -> void:
 		var sid := String(e.get("sid", ""))
 		spent[sid] = spent.get(sid, {})
 		ctx["spent"] = spent[sid]
+		for wn in range(int(e.get("week", now_week)), now_week):      # what he took there with his own hands counts too
+			if not (spent[sid] as Dictionary).has(wn):
+				spent[sid][wn] = TownStand.week_gain(lv.get(&"session"), slot, sid, wn)
 		var weeks := settle(e, now_week, ctx)
 		TownOwnTrade.take_sold(lv, slot, bid, ctx.get("sold", {}) as Dictionary)
 		_tell(tl, lv, e, weeks, now_week)
@@ -625,12 +631,14 @@ func _tell(tl: Object, lv: Node, e: Dictionary, weeks: Array, now_week: int) -> 
 	var robbed := 0
 	for w: Dictionary in weeks:
 		robbed += int(w.get("robbed", 0))
-	var v := {"name": String(e.get("name", "")), "till": int(e.get("till", 0)), "money": _money_word(), "robbed": robbed}
+	var v := {"name": String(e.get("name", "")), "till": int(e.get("till", 0)), "money": _money_word(), "robbed": robbed, "owed": int(e.get("owed", 0))}
 	var key := "tell_week"
 	if String(e.get("lost", "")) != "":
 		key = "tell_lost_" + String(e["lost"])
 	elif robbed > 0:
 		key = "tell_robbed"
+	elif int(e.get("owed", 0)) > 0:
+		key = "tell_owed"
 	elif TownOwnTrade.away_weeks(e, now_week) > int(cfg("neglect").get("slack_after", 3)):
 		key = "tell_slack"
 	var line := TownModel.fill(word(key), v)
@@ -684,7 +692,10 @@ func inject(tl: Object, lv: Node, rec: Dictionary) -> void:
 					break
 			if not have:
 				var p: Array = e.get("pos", [0.0, 0.0, 0.0]) as Array
-				bs.append(founded_biz(town, String(e["kind"]), String(e["building_id"]), Vector3(float(p[0]), float(p[1]), float(p[2])), 90 + bs.size()))
+				var fb := founded_biz(town, String(e["kind"]), String(e["building_id"]), Vector3(float(p[0]), float(p[1]), float(p[2])), 90 + bs.size())
+				if TownOwnTrade.is_pitch(e):
+					fb["name"] = String(e["name"])
+				bs.append(fb)
 
 
 func _uninject(tl: Object, lv: Node, bid: String) -> void:
@@ -707,7 +718,9 @@ static func start_shop(tl: Object, lv: Node) -> Dictionary:
 	if ts.is_empty():
 		return {}
 	var bs: Array = (ts[0] as Dictionary)["businesses"]
-	for kind: Variant in JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []):
+	# cloud X: a life taken over brings its own trade (`journey.own_shop`, ValleyOwnLife); else the way to begin names the kinds.
+	var kinds: Array = (j as Dictionary).get("own_shop", JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []))
+	for kind: Variant in kinds:
 		for b: Dictionary in bs:
 			if (had == "" and String(b["kind"]) == String(kind)) or (had != "" and String(b["bid"]) == had):
 				return b
@@ -752,9 +765,15 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 func _stand(lv: Node, rec: Dictionary) -> void:
 	var here: Array = []
 	var hour := TownLife.hour_of(lv)
+	var hero := lv.get(&"player_actor") as Node3D
 	for e: Dictionary in (rec.get("owned", {}) as Dictionary).values():
-		if bool(e.get("founded", false)) and String(e.get("building_id", "")) == valley_front_id():
-			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour)
+		var st: Array = e.get("stall", []) as Array
+		var far := TownOwnTrade.is_pitch(e) and String(e.get("sid", "")) != TownLife.VALLEY_SID and st.size() == 3      # on the square of a country's place
+		if far and (hero == null or Vector2(hero.global_position.x - float(st[0]), hero.global_position.z - float(st[1])).length() > float(cfg("pitch").get("draw_m", 220.0))):
+			continue
+		if bool(e.get("founded", false)) and (far or String(e.get("building_id", "")) == valley_front_id()):
+			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour) \
+				and not TownStand.busy(lv.get(&"session"), _slot(lv), String(e.get("sid", "")))      # today he stands there himself
 			here.append([e, minded])
 	var key := "%d;" % lv.get_instance_id() + ",".join(PackedStringArray(here.map(func(r: Array) -> String: return "%s:%s:%s" % [(r[0] as Dictionary)["bid"], (r[0] as Dictionary)["pos"], r[1]])))
 	if key == _drawn:
@@ -771,11 +790,13 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 	var stand := f.get("stand", {}) as Dictionary
 	var si := StandIns.make(lv, NODE)
 	var w: Object = lv.get(&"world")
-	var yaw := deg_to_rad(float((f.get("valley_frontage", {}) as Dictionary).get("yaw_deg", 0.0)))
-	var out := Vector3(sin(yaw), 0.0, cos(yaw))      # the side the customers stand on
-	var side := Vector3(out.z, 0.0, -out.x)
 	for r: Array in here:
 		var e: Dictionary = r[0]
+		var yaw := deg_to_rad(float((f.get("valley_frontage", {}) as Dictionary).get("yaw_deg", 0.0)))
+		if String(e.get("sid", "")) != TownLife.VALLEY_SID:
+			yaw = float((e["stall"] as Array)[2])
+		var out := Vector3(sin(yaw), 0.0, cos(yaw))      # the side the customers stand on
+		var side := Vector3(out.z, 0.0, -out.x)
 		var p: Array = e["pos"] as Array
 		var at := StandIns.low_ground(w, Vector3(float(p[0]), float(p[1]), float(p[2])), 0.6)
 		look[String(e["bid"])] = {"pos": at, "yaw": yaw, "minded": bool(r[1])}
@@ -836,7 +857,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		return out
 	if owns(rec, bid):
 		out.append(_manage_choice(rec, bid, word("manage")))
-	else:
+	elif not biz.has("house"):                 # a house the town knows by its keeper is not for sale
 		var crises: Array = tl.call(&"crises_at", lv, String(biz.get("sid", ""))) as Array
 		var why := willing(_seed(lv), biz, st, crises)
 		if why != "":
@@ -870,8 +891,8 @@ func _manage_choice(rec: Dictionary, bid: String, text: String) -> Dictionary:
 	return {"id": "%s:manage:%s" % [PART, bid], "text": text, "enabled": true, "hint": hint}
 
 
-## Card choices "own:<verb>:<arg>": buy, manage, collect, markup, staff, hire, fire, rival, buyout, sabotage, sell,
-## found, open; lease, store, put, take, leave (sell up or give back), leave_yes.
+## Card choices "own:<verb>:<arg>": buy, manage, collect, rent (pay what is owed), markup, staff, hire, fire, rival, buyout, sabotage, sell,
+## found, open, pitch (a stall by the week); lease, store, put, take, leave (sell up or give back), leave_yes.
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var rest := id.substr(PART.length() + 1)
 	var c := rest.find(":")
@@ -938,12 +959,13 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			var e := entry(rec, arg)
 			var got := resale_of(tl, lv, e)
 			var leased := int(e.get("rent", 0)) > 0
+			var pitch := TownOwnTrade.is_pitch(e)
 			if got <= 0 and not leased:
 				return leave_page(tl, lv, arg, {"ok": false})
 			var till := int(collect(rec, arg)["amount"])
 			_part_with(tl, lv, rec, arg, true)
 			tl.call(&"pay", lv, got + till)
-			return _main(tl, lv, {"ok": true, "amount": got + till, "text": TownModel.fill(word("gave_back" if leased else "sold_up"),
+			return _main(tl, lv, {"ok": true, "amount": got + till, "text": TownModel.fill(word("gave_back_pitch" if pitch else ("gave_back" if leased else "sold_up")),
 				{"offer": got, "till": till, "money": mw, "name": String(e.get("name", ""))})})
 		"manage":
 			if not owns(rec, arg):
@@ -955,6 +977,12 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			if bool(r["ok"]):
 				tl.call(&"pay", lv, int(r["amount"]))
 			return _after(tl, lv, arg, r, TownModel.fill(word("collected"), {"till": int(r.get("amount", 0)), "money": mw}) if bool(r["ok"]) else word("till_empty"))
+		"rent":
+			var r := TownOwnTrade.pay_rent(rec, arg, money)
+			if bool(r["ok"]):
+				tl.call(&"pay", lv, -int(r["paid"]))
+			return _after(tl, lv, arg, r, TownModel.fill(word("rent_paid" if bool(r["ok"]) else "short"), {"owed": int(r["paid"]), "price": int(r.get("owed", 0)), "money": mw})
+				if bool(r["ok"]) or String(r["why"]) == "short" else "")
 		"markup":
 			var i := arg.find(":")
 			var m := arg.substr(0, i)
@@ -1017,6 +1045,9 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			return _main(tl, lv, {"ok": true, "text": TownModel.fill(word("sold"), {"offer": int(r["amount"]), "money": mw}), "amount": int(r["amount"])})
 		"found":
 			return found_page(tl, lv, arg, "")
+		"pitch":
+			var i := arg.find(":")
+			return open_pitch(tl, lv, arg.substr(0, i), arg.substr(i + 1))
 		"open":
 			var i := arg.find(":")
 			return open_business(tl, lv, arg.substr(0, i), arg.substr(i + 1))
@@ -1187,6 +1218,9 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	var choices: Array = []
 	var till := int(e.get("till", 0))
 	choices.append({"id": "%s:collect:%s" % [PART, bid], "text": TownModel.fill(word("collect"), {"till": till, "money": mw}), "enabled": till > 0, "hint": word("collect_hint")})
+	if int(e.get("owed", 0)) > 0:
+		choices.push_front({"id": "%s:rent:%s" % [PART, bid], "text": TownModel.fill(word("pay_rent"), {"owed": int(e["owed"]), "money": mw}),
+			"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= int(e["owed"]), "hint": word("pay_rent_hint")})
 	for m_v: Variant in (cfg("markup").get("order", []) as Array):
 		var m := String(m_v)
 		choices.append({"id": "%s:markup:%s:%s" % [PART, m, bid], "text": TownModel.fill(word("set_markup"), {"markup": _markup_word(m)}),
@@ -1203,7 +1237,7 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 		choices.append({"id": "%s:sell:%s" % [PART, bid], "text": TownModel.fill(word("sell_offer"), {"offer": int(e["offer"]), "money": mw}),
 			"enabled": true, "hint": word("sell_offer_hint")})
 	else:
-		choices.append({"id": "%s:leave:%s" % [PART, bid], "text": word("leave_lease" if int(e.get("rent", 0)) > 0 else "leave"), "enabled": true, "hint": ""})
+		choices.append({"id": "%s:leave:%s" % [PART, bid], "text": word("leave_pitch" if TownOwnTrade.is_pitch(e) else ("leave_lease" if int(e.get("rent", 0)) > 0 else "leave")), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	var facts: Array = [
@@ -1303,10 +1337,11 @@ func leave_page(tl: Object, lv: Node, bid: String, out: Dictionary) -> Dictionar
 	var e := entry(rec, bid)
 	var leased := int(e.get("rent", 0)) > 0
 	var v := {"offer": resale_of(tl, lv, e), "till": int(e.get("till", 0)), "money": _money_word(), "name": String(e.get("name", ""))}
-	var body := word("leave_body_lease" if leased else ("leave_body" if int(v["offer"]) > 0 else "leave_early"))
+	var pitch := TownOwnTrade.is_pitch(e)
+	var body := word("leave_body_pitch" if pitch else "leave_body_lease" if leased else ("leave_body" if int(v["offer"]) > 0 else "leave_early"))
 	var choices: Array = []
 	if leased or int(v["offer"]) > 0:
-		choices.append({"id": "%s:leave_yes:%s" % [PART, bid], "text": TownModel.fill(word("leave_yes_lease" if leased else "leave_yes"), v), "enabled": true, "hint": word("leave_yes_hint")})
+		choices.append({"id": "%s:leave_yes:%s" % [PART, bid], "text": TownModel.fill(word("leave_yes_pitch" if pitch else ("leave_yes_lease" if leased else "leave_yes")), v), "enabled": true, "hint": word("leave_yes_hint")})
 	choices.append({"id": "%s:manage:%s" % [PART, bid], "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.call(&"show_page", lv, PART, {"title": String(v["name"]), "subtitle": manager_of(e), "body": TownModel.fill(body, v), "facts": [], "choices": choices, "show_hints": true})
 	out["text"] = ""
@@ -1344,7 +1379,15 @@ func found_page(tl: Object, lv: Node, sid: String, extra: String) -> Dictionary:
 	var mw := _money_word()
 	var money := TownLife.money_of(lv.get(&"session"), _slot(lv))
 	var choices: Array = []
-	for k: String in found_kinds(town):
+	if TownOwnTrade.pitch_in(rec, sid) == "":
+		for pk: String in TownOwnTrade.pitch_kinds(town):
+			if not owns(rec, "%s:%s:%s" % [sid, PART, pk]):
+				var terms := TownOwnTrade.pitch_terms(int(town.get("wealth", 1)), TownGuild.pitch_bp(tl, lv, sid, pk))
+				var guild := TownGuild.pitch_note(tl, lv, sid, pk, int(town.get("wealth", 1)))
+				choices.append({"id": "%s:pitch:%s:%s" % [PART, sid, pk], "text": TownModel.fill(word("pitch_row"), {"noun": _noun(pk), "down": terms["down"], "money": mw}),
+					"enabled": money >= int(terms["down"]), "hint": (TownModel.fill(word("pitch_row_hint"), terms) + " " + guild).strip_edges()})
+	var room := not frontage(tl, lv, town).is_empty()       # (lane N: no house empty for a trade: said at once, not after he has chosen one)
+	for k: String in (found_kinds(town) if room else ([] as Array[String])):
 		var fbid := "%s:%s:%s" % [sid, PART, k]
 		if owns(rec, fbid):
 			continue
@@ -1353,7 +1396,8 @@ func found_page(tl: Object, lv: Node, sid: String, extra: String) -> Dictionary:
 			continue
 		choices.append({"id": "%s:open:%s:%s" % [PART, sid, k], "text": TownModel.fill(word("found_row"), {"noun": _noun(k), "price": cost, "money": mw}),
 			"enabled": true, "hint": word("found_row_hint")})
-	var body := word("found_body") if not choices.is_empty() else word("found_none")
+	# (without an empty house a stall by the week may still be had: the page says first that there is none)
+	var body := TownModel.fill(word("no_frontage"), {"town": String(town.get("name", ""))}) if not room else word("found_none") if choices.is_empty() else word("found_body")
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("found_title"), {"town": String(town.get("name", ""))}), "subtitle": "",
 		"body": (extra + "\n\n" if extra != "" else "") + body, "facts": [{"k": word("fact_hold"), "v": "%d %s" % [money, mw]}],
@@ -1381,13 +1425,57 @@ func frontage(tl: Object, lv: Node, town: Dictionary) -> Dictionary:
 	return {}
 
 
+## A stall by the week: in Belorgard at the market cross, in the country's places on a free spot of the square.
+func open_pitch(tl: Object, lv: Node, sid: String, kind_id: String) -> Dictionary:
+	var town: Dictionary = tl.call(&"town_of", lv, sid) as Dictionary
+	if town.is_empty():
+		return {"ok": false, "text": ""}
+	var at := pitch_place(lv, sid)
+	if at.is_empty():
+		return found_page(tl, lv, sid, TownModel.fill(word("pitch_none"), {"town": String(town.get("name", ""))}))
+	var rec := record(lv)
+	var fbiz := founded_biz(town, kind_id, String(at["building_id"]), at["pos"] as Vector3, 90)
+	fbiz["name"] = TownModel.fill(word("pitch_name"), {"noun": String((TownCatalog.kind(kind_id).get("words", {}) as Dictionary).get("noun", "")), "town": String(town.get("name", ""))})
+	var r := TownOwnTrade.take_pitch(rec, _seed(lv), _slot(lv), town, fbiz, TownLife.money_of(lv.get(&"session"), _slot(lv)), TownLife.today(lv),
+		_rival_biz(tl, lv, sid, kind_id, String(fbiz["bid"])), TownGuild.pitch_bp(tl, lv, sid, kind_id))
+	if not bool(r["ok"]):
+		var down := int(TownOwnTrade.pitch_terms(int(town.get("wealth", 1)), TownGuild.pitch_bp(tl, lv, sid, kind_id))["down"])
+		return found_page(tl, lv, sid, TownModel.fill(word("short"), {"price": down, "money": _money_word()}) if String(r.get("why", "")) == "short" else "")
+	tl.call(&"pay", lv, -int(r["paid"]))
+	entry(rec, String(fbiz["bid"]))["stall"] = at["stall"]
+	inject(tl, lv, rec)
+	_drawn = ""
+	return page(tl, lv, String(fbiz["bid"]), TownModel.fill(word("pitched"), {"name": String(fbiz["name"]), "down": int(r["paid"]), "money": _money_word()}), r)
+
+
+## {building_id, pos (where one stands before it), stall [x, z, yaw]} of a free place on the square of `sid`, {} without one.
+func pitch_place(lv: Node, sid: String) -> Dictionary:
+	if sid == TownLife.VALLEY_SID:
+		for e_v: Variant in (record(lv).get("owned", {}) as Dictionary).values():
+			if String((e_v as Dictionary).get("building_id", "")) == valley_front_id():
+				return {}
+		var front := valley_front(lv)
+		if front.is_empty():
+			return {}
+		var site := TownOwnTrade.stall_site(lv, front[0] as Vector3)
+		return {"building_id": valley_front_id(), "pos": site.get("use", front[0]), "stall": site.get("stall", [])}
+	var d := SettlementServices.design_of(lv)
+	for srec: Dictionary in (d.settlement_recs if d != null else []):
+		if "s%d" % int(srec.get("settlement_id", 0)) == sid:
+			var st := TownOwnTrade.pitch_spot(srec)
+			if st.is_empty():
+				return {}
+			return {"building_id": "%s:%s:pitch" % [sid, PART], "pos": Vector3(float(st[0]), float(srec.get("ground_y", 0.0)), float(st[1])), "stall": st}
+	return {}
+
+
 func open_business(tl: Object, lv: Node, sid: String, kind_id: String) -> Dictionary:
 	var town: Dictionary = tl.call(&"town_of", lv, sid) as Dictionary
 	if town.is_empty():
 		return {"ok": false, "text": ""}
 	var fr := frontage(tl, lv, town)
 	if fr.is_empty():
-		return found_page(tl, lv, sid, TownModel.fill(word("no_frontage"), {"town": String(town.get("name", ""))}))
+		return found_page(tl, lv, sid, "")                 # (the page says it itself)
 	var rec := record(lv)
 	var site := TownOwnTrade.stall_site(lv, fr["pos"] as Vector3) if sid == TownLife.VALLEY_SID else {}
 	var fbiz := founded_biz(town, kind_id, String(fr["building_id"]), site.get("use", fr["pos"]) as Vector3, 90)

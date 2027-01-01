@@ -65,6 +65,7 @@ var _lit_hour: float = -1.0
 var _has_weather: bool = false
 var _w_state: String = "clear"
 var _season: String = "Spring"
+var _set_day := false                    # this rig told DayLight the day of the year
 var _vis_m: int = 800
 var _is_sub: bool = false
 var _sky_tint: Color = Color("#9cc8ee")
@@ -79,6 +80,14 @@ var _tint_to: Array = []
 var _tint_t := 0.0
 var _tint_s := 0.0
 var _tint_acc := 0.0
+## A turn of the weather he lives through (`turn_fade_s` on the snapshot; ValleyFront): the light, the sky and the fog go over from what
+## showed to the new weather's, and what falls comes thicker by degrees. 0: at once, as before.
+var _turn_from: Array = []
+var _turn_t := 0.0
+var _turn_s := 0.0
+var _turn_acc := 0.0
+var _turn_cov := Vector2.ZERO          # the cloud cover's shadow on the land, from and to
+var _air_shown: Array = []             # what the last light was made of, in the order of _apply_lighting's blend
 var _yaw_override_deg: float = NAN
 var _apply_globals: bool = true
 
@@ -95,6 +104,8 @@ var _fog_on_now: bool = false
 var _fog_dens_now: float = 0.0
 var _vfog_on_now: bool = false
 var _vfog_dens_now: float = 0.0
+var _shut_dim := 0.0                    # and how much less of the open sky falls on people in there
+var _shut_in := 0.0                     # how far the weather's haze is kept out of what is seen (shut_in)
 var _sky_top_now: Color = Color.BLACK
 var _sky_hor_now: Color = Color.BLACK
 var _sun_col_now: Color = Color.WHITE
@@ -118,10 +129,44 @@ func _ready() -> void:
 	ensure_built()
 
 
+func _exit_tree() -> void:
+	if _set_day:
+		DayLight.today = NAN                          # the world whose day it was is gone
+
+
 func _process(delta: float) -> void:
 	advance_clock(delta)
 	if _tint_s > 0.0:
 		_step_tint_fade(delta)
+	if _turn_s > 0.0:
+		_step_turn_fade(delta)
+
+
+## One step of a turn of the weather, as often as the tints' own.
+func _step_turn_fade(delta: float) -> void:
+	_turn_t += delta
+	_turn_acc += delta
+	var k := turn_share()
+	if _turn_acc < TINT_STEP_S and k < 1.0:
+		return
+	_turn_acc = 0.0
+	_relight()
+	_thicken(k)
+	if _apply_globals:
+		RenderingServer.global_shader_parameter_set(&"cloud_coverage", lerpf(_turn_cov.x, _turn_cov.y, k))
+	if k >= 1.0:
+		_turn_s = 0.0
+
+
+## How far a turn of the weather has gone over, 0..1 (1: it is over).
+func turn_share() -> float:
+	return smoothstep(0.0, 1.0, clampf(_turn_t / _turn_s, 0.0, 1.0)) if _turn_s > 0.0 else 1.0
+
+
+func _thicken(k: float) -> void:
+	for mmi: MultiMeshInstance3D in [_rain_mmi, _snow_mmi, _sand_mmi, _mist_mmi]:
+		if mmi != null and is_instance_valid(mmi) and mmi.multimesh != null:
+			mmi.multimesh.visible_instance_count = -1 if k >= 1.0 else ceili(float(mmi.multimesh.instance_count) * k)
 
 
 ## One step of a biome air crossfade (see `tint_fade_s`): the tints and fog move along a smoothstep.
@@ -175,7 +220,7 @@ func get_time_of_day_label() -> String:
 
 
 static func time_of_day_label_for_hour(hour_f: float) -> String:
-	var h := fposmod(hour_f + 0.0001, 24.0)
+	var h := fposmod(DayLight.sun_hour(hour_f) + 0.0001, 24.0)      # the words are the light's
 	if h >= 5.0 and h < 8.0:
 		return "Early Dawn"
 	if h >= 8.0 and h < 12.0:
@@ -193,6 +238,20 @@ static func time_of_day_label_for_hour(hour_f: float) -> String:
 
 ## Sets the time of day and relights at once. `hold = true` (the default) freezes the clock there until
 ## `resume_clock()`: what a capture tool wants. `hold = false` lets it run on from `hour`.
+## The mist and the rain's haze stay outside: 0 in the open, near 1 while every local eye is in a room that has its own daylight (RoomDaylight).
+## `dim`: people have no baked shade as the walls have; under a roof by day they would stand in the light of the open street.
+## What the weather is told to be does not change, only what is drawn.
+func shut_in(k: float, dim := 0.0) -> void:
+	k = clampf(k, 0.0, 1.0)
+	if (is_equal_approx(k, _shut_in) and is_equal_approx(dim, _shut_dim)) or world_env == null or world_env.environment == null:
+		return
+	_shut_in = k
+	_shut_dim = clampf(dim, 0.0, 1.0)
+	world_env.environment.ambient_light_energy = _amb_energy_now * (1.0 - _shut_dim)
+	world_env.environment.fog_density = _fog_dens_now * (1.0 - k)
+	world_env.environment.volumetric_fog_density = _vfog_dens_now * (1.0 - k)
+
+
 func set_hour(hour: float, hold: bool = true) -> void:
 	hour_of_day = fposmod(hour, 24.0)
 	clock_paused = hold
@@ -232,7 +291,7 @@ func get_sun_altitude_deg() -> float:
 
 static func sun_altitude_deg_for(hour_f: float, season: String = "Spring") -> float:
 	var bias := _season_elev_bias(season)
-	var h := fposmod(hour_f, 24.0)
+	var h := DayLight.sun_hour(hour_f)
 	if h >= 5.5 and h <= 19.0:
 		return sin((h - 5.5) / 13.5 * PI) * (56.0 + bias)
 	return -sin(fposmod(h - 19.0, 24.0) / 10.5 * PI) * (34.0 - bias)
@@ -332,26 +391,30 @@ static func _luma(c: Color) -> float:
 	return c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
 
 
-static func night_factor_for_hour(hour_f: float) -> float:
+static func night_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(4.3, 5.9, hour_f)
 	return smoothstep(18.9, 20.6, hour_f)      # about a hundred minutes from the last gold to full night, and back at dawn
 
 
 ## Golden-hour weight: full 06:12-06:42 and 17:30-18:30, gone by 19:42, zero at its feet so nothing pops as the clock passes.
-static func golden_factor_for_hour(hour_f: float) -> float:
+static func golden_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(4.9, 6.2, hour_f) * (1.0 - smoothstep(6.7, 8.8, hour_f))
 	return smoothstep(15.3, 17.5, hour_f) * (1.0 - smoothstep(18.4, 19.9, hour_f))
 
 
 ## How far the low sun colours thick fog: within an hour or so of sunrise and sunset. At any other hour fog is grey-white.
-static func fog_gold_for_hour(hour_f: float) -> float:
+static func fog_gold_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	return smoothstep(5.0, 6.0, hour_f) * (1.0 - smoothstep(6.8, 7.9, hour_f)) + smoothstep(17.2, 18.2, hour_f) * (1.0 - smoothstep(18.8, 19.6, hour_f))
 
 
 ## Blue-hour weight: the half light after sunset (18:42-21:12, full 19:30-20:00) and before dawn, when the lit windows carry the village.
-static func blue_factor_for_hour(hour_f: float) -> float:
+static func blue_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(3.7, 4.7, hour_f) * (1.0 - smoothstep(5.1, 6.1, hour_f))
 	return smoothstep(18.6, 19.7, hour_f) * (1.0 - smoothstep(20.0, 21.2, hour_f))
@@ -359,7 +422,8 @@ static func blue_factor_for_hour(hour_f: float) -> float:
 
 ## Rose-hour weight: the afterglow between the gold and the blue (round six): the sun just under the hills, the haze
 ## and the far snow pink. Evening full 19:12-19:30, gone by 20:06; at dawn full 05:12-05:24.
-static func rose_factor_for_hour(hour_f: float) -> float:
+static func rose_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(4.6, 5.2, hour_f) * (1.0 - smoothstep(5.4, 6.1, hour_f))
 	return smoothstep(18.6, 19.2, hour_f) * (1.0 - smoothstep(19.5, 20.1, hour_f))
@@ -367,7 +431,8 @@ static func rose_factor_for_hour(hour_f: float) -> float:
 
 ## How far the sun's own light has sunk (0 by day, 1 once it is under the hills): the key light fades through the
 ## gold, 18:12-19:24 in the evening and 05:12-06:36 at dawn, so 19:00 is no longer full day (round six).
-static func sun_sink_for_hour(hour_f: float) -> float:
+static func sun_sink_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(5.2, 6.6, hour_f)
 	return smoothstep(18.2, 19.4, hour_f)
@@ -419,6 +484,7 @@ func ensure_built() -> void:
 	sun_light = DirectionalLight3D.new()
 	sun_light.name = "AtmosphereSunLight"
 	sun_light.shadow_enabled = true
+	sun_light.add_to_group(FigureModel.SUNS)
 	# (0.04 / 1.2 drew fine slanting lines on every flat stone the low sun strikes: the ground's own shadow.)
 	sun_light.shadow_bias = 0.06
 	sun_light.shadow_normal_bias = 2.0
@@ -467,8 +533,23 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var sky_tint_hex := String(snapshot.get("sky_tint", "#9cc8ee"))
 	var light_tint_hex := String(snapshot.get("light_tint", "#fff2d8"))
 
+	var cov_to := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	var turn_s := float(snapshot.get("turn_fade_s", 0.0))
+	if turn_s > 0.0 and _has_weather and w_state != _w_state and not is_sub and not _is_sub and not _air_shown.is_empty():
+		_turn_cov = Vector2(lerpf(_turn_cov.x, _turn_cov.y, turn_share()), cov_to)
+		_turn_from = _air_shown.duplicate()       # from what shows now (mid-turn included)
+		_turn_t = 0.0
+		_turn_s = turn_s
+		_turn_acc = 0.0
+	elif turn_s <= 0.0 or is_sub:
+		_turn_s = 0.0
+	if _turn_s <= 0.0:
+		_turn_cov = Vector2(cov_to, cov_to)
 	_w_state = w_state
 	_season = season
+	if snapshot.has("year01"):                        # (a snapshot made by hand names a season and no day: the sun as it was tuned)
+		DayLight.today = float(snapshot["year01"])
+		_set_day = true
 	_vis_m = clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
 	_is_sub = is_sub
 	var bfc := String(snapshot.get("biome_fog_color", ""))
@@ -501,7 +582,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var az_rad := deg_to_rad(float(wind_az))
 	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
 	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
-	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	var cloud_cov := lerpf(_turn_cov.x, _turn_cov.y, turn_share())
 	Engine.set_meta(&"wind_strength", wind_str)      # what turns with the wind reads it there (PoiBodyStand)
 	if _apply_globals:
 		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
@@ -519,6 +600,8 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var phase_seed: int = int(opts.get("phase_seed", day_i * 24 + hour))
 	var dens_scale: float = clampf(float(opts.get("precip_density_scale", 1.0)), 0.0, 2.5)
 	var counts := _rebuild_precip_cues(w_state, season, precip_bps, wind_dir, wind_str, is_sub, center, radius, height, shelter_aabb, exclude_pos, exclude_rad, w_seed, phase_seed, dens_scale)
+	if _turn_s > 0.0:
+		_thicken(turn_share())
 
 	# The first fifteen keys keep their original order; `_write_clock_telemetry` fills the lighting ones and
 	# appends the clock ones.
@@ -535,7 +618,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"volumetric_fog_density": 0.0,
 		"sky_top_hex": "",
 		"sky_horizon_hex": "",
-		"cloud_coverage": snappedf(cloud_cov, 0.01),
+		"cloud_coverage": snappedf(cov_to, 0.01),
 		"precip_counts": counts,
 		"subterranean": is_sub,
 	}
@@ -555,9 +638,10 @@ func _apply_lighting(hour_f: float) -> void:
 	var env := world_env.environment
 	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
 
-	# 1. Solar elevation & time-of-day grading (05:30 sunrise, 12:15 zenith, 19:00 sunset)
+	# 1. Solar elevation & time-of-day grading (sunrise and sunset by the day of the year: DayLight)
+	var sun_h := DayLight.sun_hour(hour_f)
 	var season_elev_bias := _season_elev_bias(season)
-	var day_arc := clampf(sin(clampf((hour_f - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
+	var day_arc := clampf(sin(clampf((sun_h - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
 	var night_t := night_factor_for_hour(hour_f)
 	var golden_t := golden_factor_for_hour(hour_f)
 	var blue_t := blue_factor_for_hour(hour_f)
@@ -568,9 +652,9 @@ func _apply_lighting(hour_f: float) -> void:
 
 	# The compass: yaw 0 puts the sun in the south (+Z), 90 in the east (+X). By day it goes from the east by the south
 	# to the west, so evening light comes down the west road; by night it eases back, so its yaw never jumps at midnight.
-	var sun_yaw_deg := lerpf(SUN_YAW_DAWN_DEG, SUN_YAW_DUSK_DEG, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))
-	if hour_f > 19.0 or hour_f < 6.0:
-		var night_h := (hour_f - 19.0) if hour_f > 19.0 else (hour_f + 5.0)
+	var sun_yaw_deg := lerpf(SUN_YAW_DAWN_DEG, SUN_YAW_DUSK_DEG, clampf((sun_h - 6.0) / 13.0, 0.0, 1.0))
+	if sun_h > 19.0 or sun_h < 6.0:
+		var night_h := (sun_h - 19.0) if sun_h > 19.0 else (sun_h + 5.0)
 		sun_yaw_deg = lerpf(SUN_YAW_DUSK_DEG, SUN_YAW_DAWN_DEG, smoothstep(0.0, 11.0, night_h))
 	if not is_nan(_yaw_override_deg):
 		sun_yaw_deg = _yaw_override_deg
@@ -969,9 +1053,48 @@ func _apply_lighting(hour_f: float) -> void:
 				sky_top = sky_top.lerp(Color(minf(up.r, 1.0), minf(up.g, 1.0), minf(up.b, 1.0)).linear_to_srgb(), hides)
 				thick = hides
 
-		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var sky_curve := 0.24 if (w_state == "clear" or w_state == "heatwave") else lerpf(0.32, 0.9, thick)
 		var sun_angle_max := 16.0 if w_state == "fog" else lerpf(8.0, 50.0, smoothstep(0.0, 1.0, golden_t))
+		# A turn of the weather he lives through goes over by degrees.
+		if not fog_on:
+			fog_dens = 0.0
+		if not vfog_on:
+			vfog_dens = 0.0
+		var air: Array = [sky_top, sky_hor, gnd_bot, sun_col, sun_energy, fill_col, fill_energy, amb_energy, exposure, glow_int, glow_bloom, fog_col, fog_dens, fog_sky_aff,
+			fog_scatter, fog_aerial, vfog_dens, vfog_albedo, vfog_emiss, vfog_aniso, sky_night_val, star_t, sky_curve, sun_angle_max, sun_elev_deg]
+		if _turn_s > 0.0 and _turn_from.size() == air.size():
+			var k := turn_share()
+			for i in air.size():
+				air[i] = (_turn_from[i] as Color).lerp(air[i] as Color, k) if air[i] is Color else lerpf(float(_turn_from[i]), float(air[i]), k)
+			sky_top = air[0]
+			sky_hor = air[1]
+			gnd_bot = air[2]
+			sun_col = air[3]
+			sun_energy = air[4]
+			fill_col = air[5]
+			fill_energy = air[6]
+			amb_energy = air[7]
+			exposure = air[8]
+			glow_int = air[9]
+			glow_bloom = air[10]
+			fog_col = air[11]
+			fog_dens = air[12]
+			fog_sky_aff = air[13]
+			fog_scatter = air[14]
+			fog_aerial = air[15]
+			vfog_dens = air[16]
+			vfog_albedo = air[17]
+			vfog_emiss = air[18]
+			vfog_aniso = air[19]
+			sky_night_val = air[20]
+			star_t = air[21]
+			sky_curve = air[22]
+			sun_angle_max = air[23]
+			sun_elev_deg = air[24]
+			fog_on = fog_on or fog_dens > 0.0
+			vfog_on = vfog_on or vfog_dens > 0.0001
+		_air_shown = air
+		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var cover := Color(1.0, 1.0, 1.0, snappedf(star_t, 0.02))
 		if sky_mat.sky_cover_modulate != cover:
 			sky_mat.sky_cover_modulate = cover
@@ -995,7 +1118,7 @@ func _apply_lighting(hour_f: float) -> void:
 		if sky_mat.sun_curve != 0.12:
 			sky_mat.sun_curve = 0.12
 
-	env.ambient_light_energy = amb_energy
+	env.ambient_light_energy = amb_energy * (1.0 - (0.0 if is_sub else _shut_dim))
 	env.tonemap_exposure = exposure
 	env.glow_intensity = glow_int
 	env.glow_bloom = glow_bloom
@@ -1003,12 +1126,12 @@ func _apply_lighting(hour_f: float) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = fog_col
 	env.fog_light_energy = 1.0
-	env.fog_density = fog_dens
+	env.fog_density = fog_dens * (1.0 - (0.0 if is_sub else _shut_in))
 	env.fog_sky_affect = fog_sky_aff
 	env.fog_sun_scatter = fog_scatter
 	env.fog_aerial_perspective = fog_aerial if fog_on else 0.0
 	env.volumetric_fog_enabled = vfog_on
-	env.volumetric_fog_density = vfog_dens
+	env.volumetric_fog_density = vfog_dens * (1.0 - (0.0 if is_sub else _shut_in))
 	env.volumetric_fog_albedo = vfog_albedo
 	env.volumetric_fog_emission = vfog_emiss
 	env.volumetric_fog_anisotropy = vfog_aniso

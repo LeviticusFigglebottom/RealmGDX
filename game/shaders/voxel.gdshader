@@ -13,6 +13,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/built_water.gdshaderinc"
+#include "res://shaders/include/hand_worked.gdshaderinc"
 
 global uniform vec3 sky_zenith;
 global uniform vec3 sky_horizon;
@@ -25,16 +26,22 @@ uniform float translucency = 1.0;    // light passing through leaves toward the 
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
 uniform vec4 leaf_hue = vec4(1.0, 1.0, 1.0, 0.0);      // another land's leaves: a hue, and how far they go to it (RegionBiomeLook.dress_plants)
+uniform vec3 room_day = vec3(0.0);   // what a worked room's own walls and boards give back of the day (RoomDaylight.fill); 0 at night
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
 uniform vec3 grid_extent = vec3(1.0);// world size of the grid
 
 varying vec3 world_pos;
+varying vec2 on_face;                  // a worked face (FineCraft, UV.x < 0): the place on it, in voxels, along its length and across
+varying flat float worked;
 varying float foliage;                // 1 on swaying voxels (leaves, grass, reeds, flowers)
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
 varying float grime;                 // a building variant's wear (RegionSites._instance_layer), strongest at its foot; 0 elsewhere
+varying vec2 piece_at;               // PoiWorked: the place on the stone or board
+varying flat vec2 piece_half;        // ... half its size
+varying flat int piece;              // ... 0 none, 1 a flat piece, 2 a round wall
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float v_spec;                 // fragment -> light: highlight strength (wet stone sheen)
 varying float v_rough;
@@ -63,6 +70,25 @@ const float WATER = 14.0;    // VoxelPalette.Surface.WATER: still water in a tro
 
 #include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
 
+float patch_h(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Small patches of tone on a worked face, as on the people's clothes: long narrow ones along the grain of wood, squarish ones on stone and
+// lime. Two sizes, so that some run together. Where a patch is less than a pixel it is its own mean, and nothing shimmers.
+vec3 patches(vec2 p, float k) {
+	bool wood = abs(k - 3.0) < 0.5;
+	bool hard = k > 3.5 && k < 5.5;
+	vec2 cell = wood ? vec2(1.5, 0.5) : (hard ? vec2(1.1, 0.8) : vec2(0.62, 0.55));
+	vec2 q = p / cell;
+	float row = floor(q.y);
+	q.x += patch_h(vec2(row, 3.7)) * 7.0;
+	vec2 big = floor(q * vec2(0.45, 0.34) + vec2(patch_h(vec2(floor(row * 0.34), 9.1)) * 3.0, 0.0));
+	float seen = 1.0 - smoothstep(0.35, 1.0, max(fwidth(p.x) / cell.x, fwidth(p.y) / cell.y));
+	float tone = ((patch_h(vec2(floor(q.x), row)) - 0.5) * 0.30 + (patch_h(big + 31.0) - 0.5) * 0.20) * seen * (hard ? 0.6 : 1.0);
+	return vec3(1.0 + tone) + vec3(0.4, 0.0, -0.5) * tone * tone * 2.0;
+}
+
 void vertex() {
 	canopy_foot_y = canopy_foot(MODEL_MATRIX);
 	// Rain-splash and grime up the first metre and a half of a worn house's walls: the instance's custom data, 0 for
@@ -70,9 +96,15 @@ void vertex() {
 	grime = INSTANCE_CUSTOM.x * (1.0 - smoothstep(0.15, 1.6, VERTEX.y));
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
+	worked = sway < 0.0 ? 1.0 : 0.0;
+	on_face = UV2;
 	openness = COLOR.a;
 	corner = COLOR.rgb;
 	kind = UV.y;
+	piece = sway < -0.9 ? 1 : (sway < -0.1 ? 2 : 0);
+	piece_at = UV2;
+	float said = floor(-sway - 0.5);
+	piece_half = vec2(mod(said, 512.0), floor(said / 512.0)) * 0.0625;      // voxels of an eighth of a metre, halved
 	if (sway > 0.0 && abs(kind - HANG) < 0.5) {
 		// Hanging strands: VoxelVolume weights a swaying voxel by how many swaying voxels stand under it
 		// (capped at four), so here the root at the ceiling carries the most weight and the tip the least.
@@ -127,6 +159,9 @@ void fragment() {
 		discard;
 	}
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2) * albedo_gain;
+	if (worked > 0.5) {
+		alb *= patches(on_face, kind);
+	}
 	if (grime > 0.001) {
 		// Broken up by the voxel, in uneven streaks, so it reads as dirt and not as a gradient.
 		vec3 vx = floor(world_pos * 16.0 + 0.01);
@@ -136,9 +171,25 @@ void fragment() {
 	if (foliage > 0.5) {
 		alb = mix(alb, dot(alb, vec3(0.3, 0.59, 0.11)) * leaf_hue.rgb, leaf_hue.a);
 	}
+	float high = 0.0;
+	float px = length(fwidth(world_pos)) * 0.7;
+	if (piece > 0) {
+		vec3 n_p = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		alb = hand_worked(alb, piece_at, piece_half, piece == 2, abs(kind - 3.0) < 0.5, n_p.y, px, world_pos, high);
+	}
+	// The height of it as light sees it: its slope on the screen, laid back on the face.
+	vec2 rises = vec2(dFdx(high), dFdy(high));
+	vec3 dx = dFdx(VERTEX);
+	vec3 dy = dFdy(VERTEX);
+	if (piece > 0) {
+		vec3 r1 = cross(dy, NORMAL);
+		vec3 r2 = cross(NORMAL, dx);
+		float det = dot(dx, r1);
+		NORMAL = normalize(max(abs(det), 1e-9) * NORMAL - sign(det) * (rises.x * r1 + rises.y * r2) * 0.8);
+	}
 	float rough = 0.92;
 	float spec = 0.25;
-	if (conditions > 0.5) {
+	if (conditions > 0.5 && (worked < 0.5 || openness > 0.5)) {      // no rain comes into a worked room
 		vec3 n_w = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		vec3 g = (world_pos + n_w * 0.3 - grid_origin) / grid_extent;
 		float w = texture(wetness_grid, g).r;
@@ -226,6 +277,10 @@ void fragment() {
 	SPECULAR = spec;
 	v_spec = spec;
 	v_rough = rough;
+	if (worked > 0.5 && openness <= 0.5) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;      // less from the floor, where the sun's own patches lie
+		EMISSION = alb * room_day * mix(0.55, 1.0, openness * 2.0) * (up > 0.7 ? 0.55 : 1.0);
+	}
 	// Enclosed places (forest floor, under eaves and docks) get less sky fill; sunlight is untouched.
 	AO = mix(1.0, mix(sky_floor, 1.0, smoothstep(0.0, 0.8, COLOR.a)), sky_occlusion);
 	AO_LIGHT_AFFECT = 0.0;
@@ -235,6 +290,9 @@ void light() {
 	float shade = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+		if (worked > 0.5 && openness <= 0.5) {
+			shade *= 1.0 + 1.6 * clamp(room_day.r, 0.0, 1.0);     // an eye used to the room sees the sun on its floor so
+		}
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	if (foliage > 0.5 && translucency > 0.0) {

@@ -26,6 +26,10 @@ var storage_cfg: Dictionary = {
 const FLIPPED_DEFAULTS := {"camera.perspective": "first_person", "camera.fov_deg": 68.0}
 const FLIP_MARKER_KEY := "camera.tp_distance_m"
 
+## The picture's quality has a value of its own; before, a choice was kept as the draw distance, and read by these limits.
+const QUALITY_KEY := "graphics.quality"
+const DISTANCE_KEY := "display.render_distance"
+
 var storage_dir: String = "user://"
 
 var groups_ordered: Array[Dictionary] = []
@@ -439,6 +443,12 @@ func load_slot(slot: int) -> Dictionary:
 			else:
 				sv[key] = pd["default"]
 				defaulted_keys.append(key)
+	if prefs_by_key.has(QUALITY_KEY) and prefs_by_key.has(DISTANCE_KEY) and not cf.has_section_key("prefs", QUALITY_KEY):
+		# A file from before: any distance but the default was a choice of quality. The default itself (192, once read as
+		# Medium) stands in every file and says nothing. The next save holds the value, and the distance has no say again.
+		var d := int(sv[DISTANCE_KEY])
+		if d != int((prefs_by_key[DISTANCE_KEY] as Dictionary)["default"]):
+			sv[QUALITY_KEY] = "low" if d <= 140 else ("medium" if d <= 200 else ("ultra" if d >= 340 else "high"))
 
 	return {
 		"ok": true,

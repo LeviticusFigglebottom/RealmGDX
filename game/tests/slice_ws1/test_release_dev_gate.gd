@@ -175,7 +175,7 @@ func _run() -> void:
 	var hub: PlayerScreensHost = orch.screens_host if orch != null else null
 	var hub_codex_ok := false
 	if hub != null:
-		hub.open_screen(&"journal")
+		hub.open_screen(&"books")
 		await _frames(2)
 		var hb: Button = hub.find_child("HubCodexButton", true, false)
 		if hb != null and hb.is_visible_in_tree():

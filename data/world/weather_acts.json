@@ -28,6 +28,10 @@
     "floor": 0.4
   },
   "mud_from": 0.25,
+  "mire_doc": "What a foot and a hoof have of it (WeatherActs.mire01, lies). damp_from: from this much wet (0..1, after mud_from) bare earth is damp: a softer step, no cost, no word; so is it under a rain of damp_rain and more. mire_from: from here on it is mud to them, with its whole cost, its word and its sound; a soil that clings is there by so much sooner. Nobody walks or rides in mud on what is laid. Wheels, hosts, caravans, fields, fires and prices go by the wet itself.",
+  "damp_from": 0.15,
+  "damp_rain": 0.5,
+  "mire_from": 0.7,
   "sleet_doc": "Rain falling into air colder than this (C) is sleet: it has its name and its word (WeatherActs.sleet). thaw_from: from this much lying snow on, in air over freezing, the ground is said and heard to thaw (WeatherActs.thaws). Neither changes a pace or a chill: those go by the ground and the air as ever.",
   "sleet_c": 3.0,
   "thaw_from": 0.05,
@@ -59,6 +63,13 @@
     "gale": {"loss": 0.3},
     "mist": {"specials": ["dawn_mist", "mist_bank", "bog_fog", "sea_fret", "grave_mist", "witch_fog", "pinnacle_mist", "steam_mist"], "often": 1.0, "hours": [4.0, 5.5, 8.0, 10.0]},
     "signs": {"step_m": 40.0, "far_m": 640.0, "into_m": 180.0, "coming_h": 6, "seen": ["fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"]}
+  },
+  "front": {
+    "doc": "Weather that can be read from afar (WeFront, ValleyFront, docs/cloud/we/afar.md). rank: how hard a weather is to be out in; only harder weather than there is comes as a front. pace_share, pace_ms: a front goes over the land with this share of its wind's speed, within these bounds (m a second of play). seen_m: from here on it can be seen; deep_m: how deep it is. late_ms: no faster than this, however little time is left. heed_min: so many game minutes before it is here whoever has a roof goes in, by what it will ask; beasts_min: the beasts lie down, the birds go low and the herds go under the trees. told_m: from here on he is told of it. look_ways, look_step_m, look_far_m: how the lands about are looked over; into_m: so far behind the edge of a land its weather stands; wide_m: half the breadth of a bank, least and most.",
+    "rank": {"fog": 1, "rain": 2, "snow": 2, "storm": 3, "blizzard": 3, "sandstorm": 3},
+    "pace_share": 1.2, "pace_ms": [9.0, 22.0], "seen_m": 2200.0, "deep_m": 900.0, "late_ms": 40.0,
+    "heed_min": {"wet": 30.0, "hard": 45.0}, "beasts_min": 60.0, "told_m": 1700.0,
+    "look_ways": 24, "look_step_m": 80.0, "look_far_m": 1600.0, "into_m": 180.0, "wide_m": [550.0, 1500.0]
   },
   "shelter_body": {
     "doc": "A roof as a reason to stop (WeShelter, ValleyShelter, docs/cloud/we/shelter.md). room_c, room_most_c: a room is so much milder than the air outside, up to this. wind_chill: the chill of a full gale on one who stands in it (NeedsSim). dries_h: hours under a roof in which half the wet leaves his clothes. horse_stiff: the share of her wind a horse has left that stood an hour and more out in it. fire_damp, fire_gale: from this much falling wet (damp: rain, storm, blizzard, not soft snow) or wind no small fire burns without a roof, or a wall; a camp's by the road and a place's go down in the same wet. seen_m: how far off a roof is told on a clear day. unseen_m: nobody comes or goes nearer to him than this. company: how often in six hours of foul weather somebody else is under a roof already. not_asked_in: kinds of place no sign asks him to.",

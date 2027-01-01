@@ -102,7 +102,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var best := {}
 	var least := 1 << 20
 	var far := INF
-	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES):
+	for t in (TRIES_SMALL if int(record.get("tier", 1)) <= 2 else TRIES) * (4 if LordHalls.called(record) else 1):
 		var p := _draw(record, knobs, p_rules, theme, t)
 		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
 			return p
@@ -110,7 +110,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		if float(knobs.get("loop_ratio", 0.3)) <= 0.0:      # who asked for no ways round gets none
 			have.erase("ways")
 			have.erase("bare")
-		var lacks := SiteContent.lacks(p, have).size()
+		var lacks := SiteContent.lacks(p, have).size() + (0 if LordHalls.stands(p, record) else 100)      # (his hall before all, where a lord was called)
 		if lacks > least:
 			continue
 		var round := SiteContent.longest_round(p)      # of two that lack as little, the one whose ways round are nearer
@@ -171,7 +171,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	if family == "":
 		family = biome_family(String(record.biome))
 	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
-	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	var K: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[kind], kind, RU.geometry)
 	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
 	var tier := clampi(int(record.tier), 1, 6)
 	var TR: Dictionary = (RU.tiers as Dictionary)[str(tier)]
@@ -204,6 +204,9 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	var depth: Array = knobs.get("depth", [1, 3])
 	var levels := clampi(int(TR.levels), int(depth[0]), int(depth[1]))
 	var storeys := maxi(1, int(K.get("storeys_per_level", 1)))
+	var ends := K.has("last_style") and not den and int(depth[1]) > 1      # a kind that ends in a place of its own has a way to it
+	if ends:
+		levels = maxi(levels, 2)
 	if den:                  # a den: the mouth and one or two chambers, one level, no stair (site_rules size_bands)
 		total = RS.ir(TR.rooms)
 		levels = 1
@@ -231,12 +234,13 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		if i == breach_level:
 			lk = breach_kind
 			layer = "breach"
-		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
-		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
+		var LK: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[lk], lk, RU.geometry)
+		var st := String(LK.get("last_style", LK.style)) if ends and i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
+		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = LordHalls.geo(record, RU.geometry), first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio, second_way = not den and loop_ratio > 0.0,
-			variants = variant_weights(RU, LK)}
+			variants = variant_weights(RU, LK) if st == String(LK.style) else {}}
 		var over := SiteSize.layout(RU, band)
-		if not over.is_empty():
+		if not over.is_empty() and st == String(LK.style):
 			ctx.style = String(over.style)
 			ctx.variants = over.variants
 		var lay := SiteLayouts.build(ctx)
@@ -264,11 +268,13 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
+	LordHalls.call_in(p, record)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	LordHalls.furnish(p, record)
 	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
@@ -326,7 +332,7 @@ static func choose_kind(record: Dictionary, family: String, TH: Dictionary, R: S
 	var bias: Dictionary = (TH.get("family_kind_bias", {}) as Dictionary).get(family, {})
 	for k: String in w.keys():
 		w[k] = float(w[k]) * float(bias.get(k, 1.0))
-		if not kinds.has(k):
+		if not kinds.has(k) or int(record.tier) < int((kinds[k] as Dictionary).get("min_tier", 1)):
 			w.erase(k)
 	var pick := R.pick_w(w)
 	# a kind may ask for a least tier (kinds.json `tier_min`: no dragon where the mouth says "well within your strength").
@@ -427,7 +433,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 			var role := String(r.role)
 			var line := {}
 			if role == "boss":
-				line = {role = "boss", count = [1, 1 + (1 if tier >= 4 else 0)], escort = [tier / 2, tier / 2 + 1]}
+				line = {role = "boss", count = [1, 1 + (1 if tier >= 4 and not (r.tags as Array).has("roost") else 0)], escort = [tier / 2, tier / 2 + 1]}
 			elif role in ["set_piece", "side"] or "set_piece" in (r.tags as Array):
 				line = {role = "lair", count = [1, 1 + tier / 2]}
 			elif (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) == "spiral_stair"):
@@ -436,8 +442,8 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 				line = {role = "guard", count = [1 + tier / 4, 2 + tier / 3 if tier >= 3 else 2 + tier / 2]}   # cloud DB bots: a hall of three at tier 3 wore most players out
 			elif role in ["room", "junction"] and R.chance(0.35):
 				line = {role = "wander", count = [1, 2]}
-			if line.is_empty():
-				continue
+			if line.is_empty() or (r.tags as Array).has("quiet"):
+				continue                          # (a landing between two dens: SiteLayouts._roost)
 			var src: Array = lists.get("guard" if String(line.role) == "wander" else line.role, [])
 			if src.is_empty():
 				continue

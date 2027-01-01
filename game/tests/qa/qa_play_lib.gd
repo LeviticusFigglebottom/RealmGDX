@@ -439,6 +439,9 @@ var stop_on_prompt := false
 var _stopped_for := ""
 
 
+var hops := false                          # he jumps where he is held up (cloud Y: a field's fence on the way to a place)
+
+
 func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> float:
 	var start := Time.get_ticks_msec()
 	Input.action_press(&"move_forward")
@@ -467,15 +470,23 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 			best_frame = nframe
 		elif nframe - best_frame > 240:
 			break                      # four seconds without getting closer: up against a wall, a fence, a crowd
-		if p.distance_to(last_p) < 0.002:
+		if p.distance_to(last_p) < (0.02 if hops else 0.002):
 			still += 1
+			if hops and still % 45 == 10:
+				Input.action_press(&"jump")      # a fence as high as a knee: anybody would
+			elif hops and still % 45 == 18:
+				Input.action_release(&"jump")
 			if still > 120:
 				break
 		else:
+			if hops and still > 0:
+				Input.action_release(&"jump")
 			still = 0
 		last_p = p
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
+	if hops:
+		Input.action_release(&"jump")
 	await frames(2)
 	look_at(to)
 	how["keys"] += 1

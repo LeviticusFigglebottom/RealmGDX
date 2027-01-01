@@ -1266,6 +1266,7 @@ const TAVERN_DOOR_H := 2.375
 const TAVERN_ROOM_HALF := Vector3(5.75, 3.25, 4.25)
 const TAVERN_LOFT_Y := 3.75
 const TAVERN_FLOOR_T := 1.0 / 16.0           # the plank floor stands one voxel over the pad
+const TAVERN_FIRE := Vector3(0.0, 0.4, -3.85)   # the logs on its hearth (_tavern_hall's flames)
 
 
 ## Fills `tavern_entry` from the hall's site (see the var's doc). `gy` is the ground height at its centre.
@@ -1277,6 +1278,7 @@ func _register_tavern_entry(st: Dictionary, gy: float) -> void:
 	var dw := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z))
 	var ow := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z + 1.15))
 	var iw := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z - 1.05))
+	var fw := pos + _SitePlanT.turn(rot, Vector2(TAVERN_FIRE.x, TAVERN_FIRE.z))
 	var half := TAVERN_ROOM_HALF
 	if (rot & 1) == 1:
 		half = Vector3(half.z, half.y, half.x)
@@ -1288,9 +1290,16 @@ func _register_tavern_entry(st: Dictionary, gy: float) -> void:
 		"inside": Vector3(iw.x, floor_y, iw.y),
 		"out_dir": Vector3(od.x, 0.0, od.y), "yaw_out": atan2(-od.x, -od.y),
 		"door_width": TAVERN_DOOR_W, "door_height": TAVERN_DOOR_H,
+		"fire": Vector3(fw.x, gy + TAVERN_FIRE.y, fw.y),        # for the ear (SoundFacts); what warms is another matter: fire_sources
 		"floor_y": floor_y, "loft_y": gy + TAVERN_LOFT_Y,
-		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "rot": rot,
+		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "top_y": gy + TAVERN_LOFT_Y + 3.0, "rot": rot,
 	}
+
+
+## The rooms of this landscape one can walk into, for RoomSight (their walls, and what can be looked through: the door
+## stands open, the panes are solid).
+func walled_rooms() -> Array:
+	return [] if tavern_entry.is_empty() else [tavern_entry]
 
 
 ## True when `p` (a hero's feet) is inside the Flagon's taproom walls, either floor.

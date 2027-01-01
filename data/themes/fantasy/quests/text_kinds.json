@@ -735,7 +735,7 @@
     }
   },
   "journal": {
-    "hint_full": "#objective# (#place#; #stage#: #days_left# days left)",
+    "hint_full": "#objective# (#place#)",
     "hint_light": "#objective# (#place#; #days#)",
     "hint_none": "\"#giver_quote#\"",
     "closed_player": "Resolved: #outcome_line#",

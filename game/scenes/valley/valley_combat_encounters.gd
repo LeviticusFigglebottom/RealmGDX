@@ -32,6 +32,8 @@ var pupil_fn := Callable()           # () -> bool: a lesson on the straw men is 
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## (stag or wolf row, burnt: bool) -> bool: the hunt takes over the dead beast (BeastHunt.fell); it lies there to be dressed.
+var beast_fallen := Callable()
 ## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
 ## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
 signal ally_hit(hit_info: Dictionary)
@@ -280,7 +282,14 @@ func _init_shared_resources() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 
 
+var floor_fn := Callable()         # (x, z) -> the height of a room's boards there, NAN where there is none (LandFighters: the country's inns)
+
+
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
+	if floor_fn.is_valid():
+		var boards: float = floor_fn.call(x, z)
+		if not is_nan(boards):
+			return boards
 	if _world != null and is_instance_valid(_world):
 		return _world.stand_y_at(x, z)
 	return fallback_y
@@ -497,7 +506,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		"spar_active": false,
 		"pos": dpos,
 		"patrol_points": [dpos],
-		"person_seed": world_seed * 131 + 701,
+		"person": ValleyResidents.look_person("ser_aldric", world_seed, _world.culture_id if _world != null else &"hearthfolk"),
 		"with_trail": true,
 	})
 	_fighters.append(duelist)
@@ -630,7 +639,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 
 	# The body: a RigActor in its kit (bandits in the outlaw kit: hide jack, rag sleeves, one rusted spaulder,
 	# kerchief), built headless too, because its weapon segment and hurtboxes are what a blow is resolved with.
-	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for({
+	var own: Dictionary = spec.get("person", {})            # one of the town: his own face and build, in this fight's dress
+	var person := {
 		person_seed = int(spec.get("person_seed", 701)),
 		lineage_seed = int(spec.get("person_seed", 701)) / 3,
 		culture = spec.get("culture", &"hearthfolk"),       # lane M battle: the enemy line in its own realm's dress
@@ -639,7 +649,10 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		wealth = &"wealthy" if kind == "duelist" else &"common",
 		sex = spec.get("sex", &"m"),
 		age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	}
+	for k: StringName in [&"named", &"person_seed", &"lineage_seed", &"culture", &"wealth", &"sex", &"age_band"]:
+		person[k] = own.get(k, person.get(k, ""))
+	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for(person, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
@@ -657,6 +670,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	elif kind in ["soldier", "chief"]:
 		actor.victor_kind = &"soldier"
 	actor.mortal = bool(spec.get("mortal", false))
+	actor.anim_event.connect(_on_body_beat.bind(actor))
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -737,6 +751,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"foe_no": foe_no,
 		"loot_dropped": false,
 		"node": actor,
+		"look": look,
 		"actor": actor,
 		"rig": actor.rig,
 		"anim": actor.anim,
@@ -1033,6 +1048,54 @@ func remove_battle_beast(id: String) -> void:
 	(w["node"] as Node).queue_free()
 
 
+## B5 (ThemeQuarry): a beast of the wood or the herd that is dead already when the journey is taken up, or is gone for today. `lies_s`:
+## how long its body still lies at `at` (0: it is not there at all). False: there is no such beast.
+func lay_beast(id: String, at: Vector3, yaw: float, lies_s: float) -> bool:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return false
+	b["alive"] = false
+	b["state"] = "defeated"
+	b["hp"] = 0.0
+	b["corpse_t"] = lies_s
+	b["pos"] = at
+	b["yaw"] = yaw
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = 0
+	if _wolf_tokens != null:
+		_wolf_tokens.release(id, sim_time)
+	_sync_wildlife_multimeshes()
+	return true
+
+
+func name_beast(id: String, nm: String) -> void:
+	if String((_targets_by_id.get(id, {}) as Dictionary).get("kind", "")) in ["wolf", "stag"]:
+		_targets_by_id[id]["display_name"] = nm
+
+
+## The same beast's place in the pack or the herd is taken by another: alive, whole and at home.
+func raise_beast(id: String) -> void:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if b.is_empty() or bool(b.get("alive", true)) or not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return
+	b["alive"] = true
+	b["state"] = "patrol" if String(b["kind"]) == "wolf" else "grazing"
+	b["hp"] = float(b["max_hp"])
+	b["poise"] = float(b["max_poise"])
+	b["corpse_t"] = -1.0
+	b["aggro"] = false
+	b["fleeing"] = false
+	b["pos"] = b["home_pos"]
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = HIT_COLLIDER_LAYER
+	var n := b.get("node") as Node3D
+	if n != null and is_instance_valid(n):
+		n.position = b["pos"]
+	_sync_wildlife_multimeshes()
+
+
 ## The wolves that hunt with `w`.
 func _pack_of(w: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -1045,6 +1108,18 @@ func _pack_of(w: Dictionary) -> Array[Dictionary]:
 # ==============================================================================
 # D. Woodland Red Stags (3 Graceful Sculpted Antlered Stags)
 # ==============================================================================
+
+## Beasts of the valley's own packs that were hunted and have not grown again (`gone`: id -> bool) are not there.
+func leave_out(gone: Callable) -> void:
+	for t: Dictionary in _stags + _wolves:
+		if bool(t["alive"]) and bool(gone.call(String(t["id"]))):
+			t["alive"] = false
+			t["state"] = "defeated"
+			t["corpse_t"] = -1.0
+			var col := t.get("collider") as StaticBody3D
+			if col != null and is_instance_valid(col):
+				col.collision_layer = 0
+
 
 func _build_woodland_stags(anchor: Dictionary) -> void:
 	var herd_root := Node3D.new()
@@ -1297,6 +1372,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		var cid := String(col_node.get_meta(&"combat_target_id", ""))
 		if not cid.is_empty() and _targets_by_id.has(cid):
 			target = _targets_by_id[cid] as Dictionary
+	if target.is_empty() and _targets_by_id.has(String(hit_info.get("target_id", ""))):      # one without a collider (TownFighters.swept)
+		target = _targets_by_id[String(hit_info["target_id"])]
 
 	# Spatial fallback if projectile hit near a target (useful in deterministic tests & area sweeps).
 	if target.is_empty():
@@ -1320,7 +1397,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_dir := -(hit_info.get("normal", Vector3.FORWARD) as Vector3)
 	if hit_dir.length_squared() < 1e-6:
 		hit_dir = Vector3.FORWARD
-	var iron: Dictionary = SpellField.on_iron(SpellField.school_of(String(hit_info.get("element", ""))), String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
+	var school := SpellField.school_of(String(hit_info.get("element", ""))) if variant == "spell_bolt" else ""
+	var iron: Dictionary = SpellField.on_iron(school, String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
 		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
@@ -1331,6 +1409,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"hit_dir": hit_dir.normalized(),
 		"is_headshot": is_hs,
 		"source": variant,
+		"school": school,
 		"intent": {"locked": String(hit_info.get("locked_id", "")) == String(target["id"]), "heavy": false, "swing": -1, "way": "" if variant == "spell_bolt" else "pierce", "fists": false},
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
@@ -1386,19 +1465,44 @@ func blood_of(target_id: String) -> Dictionary:
 ## the law keeps) is asked here, by target["kind"] and params["intent"] (DungeonFight.intent_of).
 func _may_finish(target: Dictionary, params: Dictionary) -> bool:
 	var body := target.get("actor", null) as EncounterActor
-	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and String(params.get("source", "")) == "melee" \
-		and Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and _ends_life(params)
+
+
+## An edge, a point that flies, and every school that hurts (cloud SK, 30 December); not what goes on burning by itself, nor a club, a
+## fist, a stone, water or an ally's blow.
+const POINTS_FLY := ["arrow", "bodkin", "fire_arrow", "bolt", "javelin", "throwing_axe", "throwing_knife"]
+
+static var planted_far_sleeps := false      # test_magic_on_the_fallen MF7: beyond 95 m the town's own stood still in time, as it was
+static var planted_burn_kills := false      # tests only: what goes on burning ends a life
+
+static func _ends_life(params: Dictionary) -> bool:
+	var source := String(params.get("source", ""))
+	if planted_burn_kills and source == SpellField.SRC_TICK:
+		return true
+	if source in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
+		return not (String(params.get("school", "")) in ["", "water", "sanctity"])
+	if source == "melee":
+		return Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+	return source in POINTS_FLY
+
+
+## Who was struck down is on his feet again: shots meet his standing body once more.
+func stands_again(t: Dictionary) -> void:
+	var col := t.get("collider", null) as StaticBody3D
+	if col != null and is_instance_valid(col) and col.collision_layer == 0:
+		col.collision_layer = HIT_COLLIDER_LAYER
 
 
 ## The hero's edge on one who lies struck down but alive (state "floored", spec `mortal`): the second cut is his death, a heavy one
-## may be at once (RigActor.finishing). An arrow, a spell, a club, a fist or an ally's blow does nothing to him.
+## may be at once (RigActor.finishing); so do an arrow and a spell. A club, a fist or an ally's blow does nothing to him.
 func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_pos: Vector3, hit_dir: Vector3) -> Dictionary:
 	var tid := String(target["id"])
 	var body := target.get("actor", null) as EncounterActor
 	var way := Blood.way_of(String(params.get("archetype", "")))
 	if not _may_finish(target, params):
 		return {"hit": false, "target_id": tid, "damage": 0.0, "hit_stop_ms": 0, "reason": "floored"}
-	var dead := body.finishing(damage, "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
+	var spell := String(params.get("source", "")) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]
+	var dead := body.finishing(damage, "heat" if spell else "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
 	if dead:
 		body.die(Vector3(hit_dir.x, 0.0, hit_dir.z))
 		target["alive"] = false
@@ -1413,7 +1517,7 @@ func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_
 		"armor_type": String(target.get("armor_type", "none")), "armor_dr": 0.0, "effective_dr": 0.0, "damage": snappedf(damage, 0.1), "raw_damage": snappedf(damage, 0.1),
 		"damage_ratio": 1.0, "hp": 0.0, "max_hp": float(target["max_hp"]), "blocked": false, "guard_broken": false, "staggered": false, "is_headshot": false,
 		"defeated": dead, "finished": dead, "spar_yielded": false, "hit_stop_ms": int(params.get("hit_stop_ms", 60)), "spark_pos": hit_pos, "sparks_spawned": 0,
-		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": "melee", "intent": params.get("intent", {}),
+		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": String(params.get("source", "melee")), "school": String(params.get("school", "")), "intent": params.get("intent", {}),
 	}
 	_last_hit_target_id = tid
 	_last_hit_event = result.duplicate(true)
@@ -1575,12 +1679,17 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				"victories": _spar_victories,
 			})
 		elif kind == TOWNSMAN and float(target["hp"]) <= 0.0:
-			# They go down and come to (TownFighters gets them up). Killing in the town is not switched on yet.
+			# They go down and come to (TownFighters gets them up), unless he strikes them again where they lie (_may_finish).
 			target["state"] = "floored"
 			target["state_t"] = 0.0
+			var stood := target.get("collider", null) as StaticBody3D
+			if stood != null and is_instance_valid(stood):
+				stood.collision_layer = 0          # a shot over one who lies there meets nobody (TownFighters.swept has the lying body)
 			target["blocking"] = false
 			target["aggro"] = false
 			_release_tokens(tid)
+			if not staggered:                    # (who reels is heard already, CombatImpactFeel.stagger_voice)
+				WorldAudioBridge.told(get_parent(), "body.struck_down", (target["pos"] as Vector3) + Vector3.UP * 1.5)
 			if body != null:
 				body.knock_down(Vector3(hit_dir.x, 0.0, hit_dir.z))
 		elif kind != "duelist" and float(target["hp"]) <= 0.0:
@@ -1597,6 +1706,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			if kind in ["stag", "wolf"] and beast_fallen.is_valid() and bool(beast_fallen.call(target, String(params.get("element", "")) == "fire")):
+				target["corpse_t"] = -1.0             # the hunt draws it from here on
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
@@ -1635,12 +1746,14 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"impact_material": imp_mat,
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
+		"school": String(params.get("school", "")),
 		"intent": params.get("intent", {}),       # DungeonFight.intent_of: whether the hero meant it
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
+		_others_blow("guard_break" if guard_broken else ("blocked" if blocked else "hit"), imp_mat, spark_pos)
 		ally_hit.emit(result)
 		return result
 	_last_hit_target_id = tid
@@ -1892,6 +2005,40 @@ func _on_fighter_blow(info: Dictionary, f: Dictionary) -> void:
 	_report_blow(info, f, "")
 
 
+const OTHERS_M := 26.0         # the blows of a fight beside him carry so far ...
+const OTHERS_GAP_S := 0.14     # ... and of a whole battle not more than one in this time is played: the crowd's bed says the rest
+var _others_at := -1.0
+
+
+## A blow between others (his band, the soldiers of a battle): heard where it falls, by what it struck. He feels nothing of it.
+func _others_blow(result: String, material: String, at: Vector3) -> void:
+	var host := get_parent()
+	var br: Variant = host.get(&"audio_bridge") if host != null else null
+	var hero: Variant = host.get(&"player_actor") if host != null else null
+	if not (br is WorldAudioBridge and is_instance_valid(br) and hero is Node3D and is_instance_valid(hero)):
+		return
+	if sim_time - _others_at < OTHERS_GAP_S and sim_time >= _others_at or (hero as Node3D).global_position.distance_to(at) > OTHERS_M:
+		return
+	_others_at = sim_time
+	match result:
+		"parried": (br as WorldAudioBridge).on_combat_parry(&"blade", at)
+		"blocked", "guard_break": (br as WorldAudioBridge).on_combat_block(material, at, result == "guard_break")
+		"hit", "downed", "killed": (br as WorldAudioBridge).on_combat_hit(material, at)
+
+
+## A body strikes the ground, at the moment its fall ends (RigAnimator, body_fall). Whoever lies there out of a save fell before:
+## he is laid down first and counted among the fallen after (TownDead._lay).
+func _on_body_beat(kind: StringName, _info: Dictionary, actor: EncounterActor) -> void:
+	if kind != &"body_fall" or not is_instance_valid(actor):
+		return
+	if not _fighters.any(func(f: Dictionary) -> bool: return is_same(f.get("actor"), actor) and String(f["state"]) in ["floored", "defeated"]):
+		return
+	var host := get_parent()
+	var hero: Variant = host.get(&"player_actor") if host != null else null
+	if hero is Node3D and is_instance_valid(hero) and (hero as Node3D).global_position.distance_to(actor.global_position) <= OTHERS_M:
+		WorldAudioBridge.told(host, "body.falls", actor.global_position + Vector3.UP * 0.2)
+
+
 func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
@@ -1902,6 +2049,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		# (hit_taken). It is not the local player's blow to feel, so nothing is sent on.
 		src["attack_connected"] = true
 		swept_blows += 1
+		_others_blow(result, "metal" if result in ["blocked", "guard_break", "parried"] else "leather", target.global_position + Vector3.UP * 1.2)
 		return
 	var lost := float(info.get("hp_lost", 0.0))
 	var is_proxy := _proxy != null and target == _proxy
@@ -2033,6 +2181,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
 			"windup_sec": windup,
 			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
+			"shoots": String(t.get("attack_token", "melee")) == "ranged" and not t.has("caster"),
 			"hostile": (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))) and not friendly,
 			"friendly": friendly,
 			"side": String(t.get("side", "")),
@@ -2359,6 +2508,9 @@ const _CORPSE_LEAVE_S := 2.5        # the last of it: it sinks away
 func _brain_still_busy(f: Dictionary) -> bool:
 	if _brain == null:
 		return false
+	# One of the town who stepped out of their day (six at most): the time of whoever lies there runs, and they get home.
+	if String(f.get("kind", "")) == TOWNSMAN and not planted_far_sleeps:
+		return true
 	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
 
 
@@ -2394,6 +2546,11 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
 	if forced_id == "":
 		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		if String(f.get("teach", "")) == "roll":
+			forced_id = "sweep"
+			every = {}
+		elif f.get("teach", "") != "":
+			every = {}
 		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
 		for e: String in every:
 			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
@@ -2413,7 +2570,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
-	if forced_id == "":
+	if forced_id == "" and String(f.get("teach", "")) == "":
 		_brain_react(f)
 	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
 
@@ -2463,6 +2620,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["dir"] = "left"                    # the backhand
 		"strike":
 			spec["dir"] = "right" if (int(f.get("swings", 0)) & 1) == 0 else "left"
+			if f.has("caster"):
+				spec["dir"] = "thrust"                  # cloud SK magic: held short in both hands a swung staff met nobody; its end does
 		"overhead_chop":
 			spec["dir"] = "overhead"
 			spec["heavy"] = true
@@ -3017,7 +3176,7 @@ func _step_aside(f: Dictionary, dir: Vector3) -> void:
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
-	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ""
+	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ("lesson" if String(f.get("teach", "")) == "over" else "")
 	var near := INF
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)):
@@ -3333,7 +3492,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		frame = String(w["wary_frame"])
 		pos += step * dt
 		move_spd = step.length()
-		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 3.0 else yaw_to_p, 5.0 * dt)
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(step.x, step.z) if move_spd > 0.1 else yaw_to_p, 5.0 * dt)
 	else:
 		_wolf_tokens.release(id, sim_time)
 		var ppts: Array = w["patrol_points"] as Array
@@ -3417,50 +3576,92 @@ const WARY_LOOK_S := 9.0         # so long they look at one who stands his groun
 const WARY_GONE_M := 42.0        # gone off, they lie down again this far from him
 
 
+const WARY_RUN_S := 4.0          # one stretch of its going off
+const WARY_FIRST_S := 7.0        # the first may be longer: he has walked up to it, and it wants its room before it looks back
+const WARY_GAIN_M := 9.0         # ... or shorter, once it has so much more room than it wants
+const WARY_BACK_S := 2.4         # so long it stands then and looks back
+
+
 ## The pack by day in a calm world. It stands up at the wood's edge and looks, its alpha gives voice once; it goes off when he comes on,
-## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. True while it has eyes for him;
-## leaves its step (m/s) and look in the record.
+## or when he has stood his ground a while; it keeps nearer to one who limps. It never springs. It goes off as a scout does: a stretch,
+## then it stops, looks back and growls; followed again and again it bends round toward its den, and let be it goes home past him, sideways.
+## True while it has eyes for him; leaves its step (m/s), its look and what it says in the record.
 func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: float) -> bool:
-	var mood := String(w.get("wary", ""))
 	var away: Vector3 = (w["pos"] as Vector3) - from
 	away.y = 0.0
 	away = away.normalized() if away.length_squared() > 0.0001 else Vector3(0.0, 0.0, 1.0)
 	w["wary_step"] = Vector3.ZERO
 	w["wary_frame"] = "stand"
-	if mood == "":
+	w["wary_says"] = ""
+	if String(w.get("wary", "")) == "":
 		if dist > WARY_SEE_M:
 			return false
-		w["wary"] = "look"
-		w["wary_t"] = 0.0
+		_wary_to(w, "look")
+		w["wary_came"] = 0
 		wary_seen += 1 if role == "alpha" else 0
-		mood = "look"
 	w["wary_t"] = float(w["wary_t"]) + dt
+	var t := float(w["wary_t"])
 	var keep := WARY_KEEP_M * (1.0 - 0.5 * clampf(wolf_lure, 0.0, 1.0)) + (0.0 if role == "alpha" else 2.5)
-	if mood == "look":
-		if role == "alpha" and float(w["wary_t"]) < float(_brain.pack("deepwood").get("howl_s", 1.2)):
-			w["wary_frame"] = "howl"
-		elif dist < keep - 3.0 or (float(w["wary_t"]) > WARY_LOOK_S and wolf_lure < 0.5):
-			for o: Dictionary in _wolves:                   # one goes, all go
-				if not o.has("pack") and String(o.get("wary", "")) != "":
-					o["wary"] = "off"
-		elif dist > keep + 1.0 and wolf_lure >= 0.5:
-			w["wary_step"] = -away * 1.9
-		elif dist > WARY_SEE_M + 8.0:
-			w["wary"] = ""
-	if String(w["wary"]) == "off":
-		w["wary_frame"] = "stand"
-		if dist >= WARY_GONE_M:                              # they lie down there and let him be until he has been out of their sight a while
-			w["wary_t"] = 0.0
-			w["wary"] = "rest"
-		else:
-			w["wary_step"] = away * (4.2 if dist < WARY_KEEP_M else 2.2)
-	elif String(w["wary"]) == "rest":
-		if dist < WARY_KEEP_M:
-			w["wary"] = "off"
-		elif dist > WARY_GONE_M + 25.0 or float(w["wary_t"]) > 90.0:
-			w["wary"] = ""
-			return false
+	var home := ((w["home_pos"] as Vector3) - (w["pos"] as Vector3)) * Vector3(1, 0, 1)
+	match String(w["wary"]):
+		"look":
+			if role == "alpha" and t < float(_brain.pack("deepwood").get("howl_s", 1.2)):
+				w["wary_frame"] = "howl"
+				w["wary_says"] = "howl"
+			elif dist < keep - 3.0 or (t > WARY_LOOK_S and wolf_lure < 0.5):
+				for o: Dictionary in _wolves:                   # one goes, all go
+					if not o.has("pack") and String(o.get("wary", "")) == "look":
+						_wary_to(o, "off")
+			elif dist > keep + 1.0 and wolf_lure >= 0.5:
+				w["wary_step"] = -away * 1.9
+			elif dist > WARY_SEE_M + 8.0:
+				w["wary"] = ""
+		"off":
+			if dist >= WARY_GONE_M:                              # it lies down there and lets him be until he has been out of its sight a while
+				_wary_to(w, "rest")
+			elif (dist >= keep + WARY_GAIN_M and t > 0.8) or (t > (WARY_RUN_S if int(w.get("wary_came", 0)) > 0 else WARY_FIRST_S) and dist > 9.0):
+				_wary_to(w, "back")
+				w["wary_from"] = dist
+			else:
+				var go := away
+				if int(w.get("wary_came", 0)) >= 2 or home.length() > 35.0:      # he does not let it be: round him, to where it lives
+					var side := Vector3(-away.z, 0.0, away.x)
+					side = -side if side.dot(home) < 0.0 else side
+					go = (away * (0.7 if dist > 11.0 else (1.3 if dist > 7.5 else 4.0)) + side).normalized()
+				w["wary_step"] = go * (4.2 if dist > 11.0 else (6.5 if dist > 7.5 else 8.0))
+		"back":
+			if role == "alpha" and t > 0.5 and dist < WARY_SEE_M:
+				w["wary_says"] = "growl"
+			if dist < minf(keep - 2.0, float(w["wary_from"]) - 4.0) or dist < 7.0 or (t > WARY_BACK_S and dist < float(w["wary_from"]) - 1.5):
+				w["wary_came"] = int(w.get("wary_came", 0)) + 1
+				_wary_to(w, "off")
+			elif t > WARY_BACK_S:
+				_wary_to(w, "home")
+		"home":
+			var there := (w["home_pos"] as Vector3) - from
+			if home.length() < 3.0 or Vector2(there.x, there.z).length() < keep + 2.0:      # at home, or he stands in its door
+				_wary_to(w, "rest")
+			elif dist < keep - 2.0:
+				_wary_to(w, "off")
+			else:
+				var way := home.normalized()
+				var at_him := -way.dot(away)
+				if dist < keep + 6.0 and at_him > 0.0:          # not through him: past him
+					way += away * at_him
+					way = way.normalized() if way.length() > 0.2 else Vector3(-away.z, 0.0, away.x)
+				w["wary_step"] = way * 2.2
+		"rest":
+			if dist < minf(keep, WARY_KEEP_M):
+				_wary_to(w, "off")
+			elif dist > WARY_GONE_M + 25.0 or t > 90.0:
+				w["wary"] = ""
+				return false
 	return true
+
+
+func _wary_to(w: Dictionary, mood: String) -> void:
+	w["wary"] = mood
+	w["wary_t"] = 0.0
 
 
 var wary_seen := 0               # how often a pack stood up so (tests, the overlay)
@@ -3766,6 +3967,33 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 	return {"ok": false, "error": "unknown_interactable:%s" % interactable_id}
 
 
+## Ser Aldric teaches one thing at a time (ValleyOrientation, the first line's lesson), in a bout like any other of his: "block" he
+## strikes plain blows a guard holds, "roll" only the wide cut that none does, "open" he stands off balance and is there to be
+## hit, "over" he has done. "" when no bout is on.
+func teach(what: String) -> bool:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty() or not bool(f.get("spar_active", false)):
+		return false
+	f["teach"] = what
+	f["spar_t"] = 0.0
+	f["said_sweep"] = true                  # the lesson has its own words for it
+	if what == "open":
+		_stagger_target(f, OPEN_S)
+	elif what != "over" and _brain != null and f.has("brain_ready") and not (String(f["state"]) in ["windup", "active"]):
+		_brain_select_attack(f, "")
+	return true
+
+
+const OPEN_S := 6.0
+
+
+## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
+func duelist_at() -> Dictionary:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)),
+		"here": not f.is_empty() and bool(f.get("alive", false)) and bool(f.get("present", true)) and String(f["state"]) != "parted"}
+
+
 func start_sparring_duel() -> Dictionary:
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if duelist.is_empty():
@@ -3777,6 +4005,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["teach"] = ""
 	duelist["said_press"] = false
 	duelist["said_sweep"] = false
 	duelist["swings"] = 0
@@ -3923,6 +4152,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"alive": bool(t["alive"]),
 		"state": String(t.get("state", "idle")),
 		"pos": t["pos"] as Vector3,
+		"yaw": float(t.get("yaw", 0.0)),
 		"hits_taken": int(t.get("hits_taken", 0)),
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),

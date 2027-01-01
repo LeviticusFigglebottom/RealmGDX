@@ -955,7 +955,235 @@ def swarm_comes(n, rng):
     return x + 0.3 * grit(n, rng, 700, 3000, 900) * ramp(n, (0, 0.3), (1, 1)), 0.1
 
 
-LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters"}
+LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters", "pod_ripe"}
+
+# ------------------------------------------------------------------ places with a moment of their own (docs/cloud/y/GREAT_SIX.md)
+
+def lean(x: np.ndarray, db: float) -> np.ndarray:
+    """A low shelf under 150 Hz: a small loudspeaker gives nothing of what lies there, and a blow that is all below it is not heard at all."""
+    return x - (1 - 10 ** (-db / 20)) * ps.lowpass(x, 150)
+
+
+def mist_breathes(n, rng):
+    """Two hosts of a hundred standing in mist breathe: one side in, then the other, none quite with his neighbour. No voice in it."""
+    x = np.zeros(n)
+    for side, at in ((0, 0.0), (1, 1.55)):
+        for _ in range(26):
+            m = int(rng.uniform(1.1, 1.5) * SR)
+            lo = rng.uniform(260, 420)
+            b = breath(m, rng, lo, lo * rng.uniform(2.6, 3.6)) * ramp(m, (0, 0), (0.42, 1), (0.55, 0.7), (1, 0))
+            put(x, b, at + rng.uniform(0.0, 0.32), rng.uniform(0.1, 0.34) * (1.0 if side == 0 else 0.75))
+    return x, 0.3
+
+
+def hoofs_under(n, rng):
+    """A horse goes at a gallop inside the hill: three beats and a gap, only what comes through two metres of earth; grit runs at the slab."""
+    x = np.zeros(n)
+    t, i = 0.05, 0
+    while t < n / SR - 0.4:
+        near = min(1.0, 0.25 + 0.75 * t / (n / SR * 0.8))
+        put(x, g.sos_filter(ps.thud(74, 41, 0.22, rng, 1.9, 0.08), None, 260, order=2), t, near * (1.0 if i % 3 == 2 else 0.7))
+        put(x, ps.burst(0.05, 170, 520, 0.012, rng), t, 0.3 * near)
+        t += (0.13, 0.14, 0.24)[i % 3] * rng.uniform(0.95, 1.05)
+        i += 1
+    x += 0.10 * grit(n, rng, 1600, 6000, 260, 0.1) * ramp(n, (0, 0), (0.5, 0.3), (1, 1))
+    return lean(x, 13), 0.25
+
+
+def hoof_great(n, rng):
+    """One hoof of a horse as long as a hillside, on turf: the ground gives first, then it rings dull, then crumbs of chalk fall."""
+    x = np.zeros(n)
+    put(x, ps.thud(88, 36, 0.5, rng, 2.2, 0.25), 0.0, 1.0)
+    put(x, ps.burst(0.12, 190, 1100, 0.03, rng), 0.004, 0.7)
+    put(x, modes(int(0.5 * SR), [(132, 0.1, 1.0), (203, 0.07, 0.6), (318, 0.04, 0.4)], rng), 0.01, 0.5)
+    for _ in range(9):
+        put(x, stone(rng.uniform(0.02, 0.06), rng), rng.uniform(0.16, n / SR - 0.2), rng.uniform(0.05, 0.16))
+    return lean(x, 12), 0.15
+
+
+def horn_steppe(n, rng):
+    """A long horn of hide and wood blown from the saddle: one note leant on from below, a fall of a fifth, its breath heard."""
+    x = np.zeros(n)
+    y = ps.brass([(98, 0.28, 0.7), (147, 1.25, 1.0), (98, 0.75, 0.8)], "bone", rng)
+    put(x, y[: n], 0.0, 0.9)
+    m = min(n, y.size)
+    x[:m] += 0.05 * breath(m, rng, 700, 3200) * ramp(m, (0, 1), (0.1, 0.5), (0.9, 0.6), (1, 0))
+    return g.sos_filter(x, 70, 2600, order=2), 0.35
+
+
+def bell_under(n, rng):
+    """A church bell rung in a belfry that stands under water: its front is taken off, it swells instead, its height wavers, bubbles rise."""
+    y = ps.bell(247, n / SR, 0.7, rng)[: n]
+    y = np.concatenate((y, np.zeros(n - y.size)))
+    t = np.arange(n) / SR
+    drift = (t + 0.0011 * np.sin(2 * math.pi * 0.9 * t) + 0.0007 * np.sin(2 * math.pi * 2.3 * t)) * SR
+    y = np.interp(drift, np.arange(n), y)
+    y = g.sos_filter(y, 60, 760, order=2) * (1 - np.exp(-t / 0.045))
+    y /= max(1e-9, float(np.max(np.abs(y))))
+    for _ in range(11):
+        put(y, g.minnaert_bubble(rng.uniform(260, 700), rng.uniform(0.03, 0.08)), rng.uniform(0.5, n / SR - 0.4), rng.uniform(0.03, 0.09))
+    return y, 0.6
+
+
+def oars_beat(n, rng):
+    """Thirty oars on one beat: the blades bite (ice crumbs and slush), thirty shafts come against their pins within a tenth of a second,
+    the old hull answers, water runs off as they lift."""
+    x = np.zeros(n)
+    m = int(0.5 * SR)
+    put(x, breath(m, rng, 240, 1900) * ramp(m, (0, 0), (0.12, 1), (0.5, 0.5), (1, 0)), 0.0, 0.9)
+    for _ in range(14):
+        put(x, ice(rng.uniform(0.02, 0.07), rng), rng.uniform(0.0, 0.3), rng.uniform(0.03, 0.12))
+    for _ in range(30):
+        put(x, modes(int(0.12 * SR), [(f * rng.uniform(0.9, 1.1), d, a) for f, d, a in ((236, 0.03, 1.0), (430, 0.02, 0.8), (790, 0.011, 0.5), (1400, 0.006, 0.25))], rng), 0.3 + abs(rng.normal(0, 0.032)), rng.uniform(0.07, 0.2))
+    put(x, groan(0.7, [(0, 19), (0.5, 27), (1, 16)], BEAM, rng), 0.36, 0.5)
+    w = int(0.6 * SR)
+    put(x, grit(w, rng, 900, 5200, 300, 0.1) * ramp(w, (0, 0), (0.15, 1), (1, 0)), 1.0, 0.6)
+    return x, 0.15
+
+
+def crank_click(n, rng):
+    """One tooth of the lamp's crank goes by its pawl: iron, small, close; the spring under it gives back."""
+    x = np.zeros(n)
+    put(x, modes(n, [(1310, 0.020, 0.9), (2240, 0.014, 1.0), (3690, 0.008, 0.6), (5400, 0.004, 0.3)], rng), 0.0, 1.0)
+    put(x, ps.burst(0.006, 2500, 9000, 0.001, rng), 0.0, 0.5)
+    put(x, modes(int(0.1 * SR), [(412, 0.022, 1.0), (760, 0.012, 0.6)], rng), 0.018, 0.55)
+    return x, 0.03
+
+
+def hull_rock(n, rng):
+    """A ship strikes a reef, far out: the keel's blow comes as a boom, she is lifted and set down again, her planks go one after the other."""
+    x = np.zeros(n)
+    for at, a in ((0.0, 1.0), (1.05, 0.7)):
+        put(x, ps.thud(61, 33, 0.8, rng, 2.0, 0.2), at, a)
+        put(x, groan(1.1, [(0, 24), (0.4, 38), (1, 20)], BEAM, rng, 0.5), at + 0.08, 0.7 * a)
+    for _ in range(7):
+        put(x, crack(rng.uniform(0.3, 0.8), rng), rng.uniform(0.1, 2.0), rng.uniform(0.15, 0.4))
+    m = int(1.4 * SR)
+    put(x, breath(m, rng, 160, 1100) * ramp(m, (0, 0), (0.3, 1), (1, 0)), 0.5, 0.5)
+    return g.sos_filter(lean(x, 9), 30, 1900, order=2), 0.5                        # (a few hundred metres of wet air lie between)
+
+
+def saw_two(n, rng):
+    """One draw of a saw between two men through a standing trunk, there and back: each tooth is a small tear, the blade sings a little at
+    each end, where it is let go by one and not yet taken by the other."""
+    x = np.zeros(n)
+    half = n / SR * 0.47
+    for i, (rate, hz) in enumerate(((118, 1.0), (104, 0.92))):
+        m = int(half * SR)
+        t = np.arange(m) / SR
+        v = np.sin(math.pi * t / half) ** 0.7                                  # how fast the blade goes
+        teeth = np.maximum(0.0, np.sin(2 * math.pi * np.cumsum(rate * v) / SR)) ** 3
+        raw = g.colored_noise(m, "pink", rng)
+        body = sum(g.sos_filter(raw, f * hz * 0.85, f * hz * 1.18, order=2) * a for f, a in ((520, 1.0), (1150, 0.8), (2500, 0.5), (4300, 0.2)))
+        put(x, body / np.std(body) * 0.2 * (0.25 + teeth) * v, 0.015 + i * n / SR * 0.5, 1.0)
+        put(x, modes(int(0.2 * SR), [(873 * hz, 0.06, 1.0), (1420 * hz, 0.04, 0.5)], rng), (i + 1) * n / SR * 0.48, 0.07)
+    return x, 0.05
+
+
+def clapper_wood(n, rng):
+    """Three boards of a leper's clapper strike once: dry, hard, without a tone one could sing."""
+    x = np.zeros(n)
+    for at, a, sc in ((0.0, 1.0, 1.0), (0.019, 0.7, 1.21)):
+        put(x, modes(int(0.16 * SR), [(f * sc, d, b) for f, d, b in ((705, 0.018, 1.0), (1290, 0.012, 0.9), (2150, 0.008, 0.6), (3480, 0.005, 0.35))], rng), at, a)
+        put(x, ps.burst(0.01, 1200, 6500, 0.002, rng), at, 0.5 * a)
+    return x, 0.03
+
+
+# ------------------------------------------------------------------ a pod of the blight (claude/prod-creatures-lords-p4, blight_pod)
+# Swelling goes up in height and in pace for two seconds; ripe it stays up there and trembles; the burst is low and has no height at
+# all. So each is told from the others by its way, not by its colour.
+
+SKIN = [(1.0, 0.030, 1.0), (1.62, 0.022, 0.7), (2.41, 0.014, 0.4), (3.9, 0.008, 0.2)]
+
+
+def wet_skin(n: int, rng, hz, slips) -> np.ndarray:
+    """A wet hide that is stretched: it slips and holds, `slips` (a second) times, and each slip rings at `hz`; both may run (arrays)."""
+    hz, slips = np.broadcast_to(hz, n), np.broadcast_to(slips, n)
+    x = np.zeros(n)
+    i = 0.0
+    while i < n - 600:
+        j = int(i)
+        put(x, modes(int(0.1 * SR), [(hz[j] * f * rng.uniform(0.97, 1.03), d, a) for f, d, a in SKIN], rng), j / SR, rng.uniform(0.5, 1.0))
+        if rng.uniform() < 0.10:
+            put(x, g.minnaert_bubble(rng.uniform(1.1, 1.9) * hz[j], rng.uniform(0.015, 0.03)), j / SR, 0.7)
+        i += SR / slips[j] * rng.uniform(0.8, 1.2)
+    return g.sos_filter(x, 110, 5200, order=2)
+
+
+def pod_swells(n, rng):
+    """It takes two seconds to fill: the slips come faster and ring higher, and it is loudest where it stops."""
+    x = wet_skin(n, rng, 230 * 3.1 ** ramp(n, (0, 0), (1, 1)), ramp(n, (0, 13), (1, 46)))
+    return x * ramp(n, (0, 0.35), (1, 1.0)) + 0.05 * breath(n, rng, 260, 1300) * ramp(n, (0, 0.2), (1, 1)), 0.04
+
+
+def pod_ripe(n, rng):
+    """Full, it shakes: high and tight, twelve tremors a second, going nowhere."""
+    t = np.arange(n) / SR
+    x = wet_skin(n, rng, 830 + 40 * np.sin(2 * math.pi * 3.0 * t), 58.0)
+    return x * (0.45 + 0.55 * np.maximum(0.0, np.sin(2 * math.pi * 12.0 * t))), None
+
+
+def pod_bursts(n, rng):
+    """It gives all at once: a dull clap of a wet sack, what was in it falls about in gouts."""
+    x = np.zeros(n)
+    put(x, ps.thud(150, 62, 0.28, rng, 2.0, 0.35), 0.0, 1.0)
+    put(x, ps.burst(0.14, 160, 1700, 0.03, rng), 0.0, 1.0)
+    for _ in range(13):
+        put(x, ps.burst(0.05, 220, 1500, 0.011, rng, 0.003), 0.16 + rng.exponential(0.2), rng.uniform(0.1, 0.35))
+    for _ in range(7):
+        put(x, g.minnaert_bubble(rng.uniform(180, 420), rng.uniform(0.03, 0.06)), 0.1 + rng.exponential(0.22), rng.uniform(0.08, 0.2))
+    return lean(x, 8), 0.2
+
+
+# ------------------------------------------------------------------ the king of the barrow, whose name is spoken (claude/prod-dungeons-p4)
+
+def king_hears(n, rng):
+    """His name is spoken: the point of his blade goes down on the flags, the mail on him comes to rest, and a breath leaves ribs that have
+    held it. No voice: he has none."""
+    x = np.zeros(n)
+    put(x, modes(int(0.5 * SR), [(f, d, a) for f, d, a in ((1180, 0.11, 0.8), (1960, 0.08, 1.0), (3120, 0.05, 0.5), (4870, 0.025, 0.25))], rng), 0.0, 0.5)
+    put(x, stone(0.12, rng), 0.0, 0.6)
+    for _ in range(70):
+        t = 0.1 + 0.75 * rng.power(0.6)
+        put(x, modes(int(0.04 * SR), [(rng.uniform(2300, 5200), 0.006, 1.0), (rng.uniform(5200, 8200), 0.003, 0.5)], rng), t, 0.11 * (1 - 0.8 * (t - 0.1) / 0.75))
+    m = int(1.5 * SR)
+    put(x, breath(m, rng, 130, 820) * ramp(m, (0, 0), (0.25, 1), (0.6, 0.5), (1, 0)), 0.5, 1.1)
+    put(x, groan(0.9, [(0, 11), (1, 6)], [(174, 0.05, 1.0), (305, 0.04, 0.7), (520, 0.025, 0.4)], rng), 0.7, 0.18)
+    return x, 0.35
+
+
+def king_rests(n, rng):
+    """One whole: he hears his name (king_hears), and a breath later he is let down where he was laid once: a hand on the stone, the weight of his mail let down link by link, his bones after it, the
+    sword set along him, and then dust that had been waiting."""
+    x = np.zeros(n - int(1.55 * SR))
+    put(x, stone(0.1, rng), 0.0, 0.35)
+    for _ in range(190):
+        t = 0.25 + 1.35 * rng.beta(2.2, 2.0)
+        put(x, modes(int(0.04 * SR), [(rng.uniform(1900, 4600), 0.007, 1.0), (rng.uniform(4600, 7600), 0.003, 0.4)], rng), t, rng.uniform(0.04, 0.15))
+    for t in (0.62, 0.95, 1.2, 1.38, 1.62):
+        put(x, bone(rng, 0.2), t, rng.uniform(0.2, 0.4))
+    put(x, ps.thud(96, 58, 0.3, rng, 1.4, 0.2), 1.45, 0.55)
+    put(x, modes(int(0.9 * SR), [(742, 0.22, 0.7), (1236, 0.16, 1.0), (2210, 0.09, 0.5), (3390, 0.05, 0.25)], rng), 2.15, 0.3)
+    put(x, stone(0.16, rng), 2.15, 0.4)
+    m = int(1.1 * SR)
+    put(x, grit(m, rng, 1500, 7000, 500, 0.3) * ramp(m, (0, 0), (0.2, 1), (1, 0)), 2.3, 0.3)
+    whole = np.zeros(n)
+    put(whole, king_hears(int(2.3 * SR), rng)[0], 0.0, 1.0)
+    put(whole, x, 1.55, 1.0)
+    return whole, 0.3
+
+
+def dead_kindles(n, rng):
+    """A torch is struck against one who is dry as tinder: linen goes at once, with a soft push of air, then old skin and straw crackle fast."""
+    x = np.zeros(n)
+    put(x, ps.burst(0.05, 300, 3800, 0.012, rng), 0.0, 0.5)
+    m = int(0.5 * SR)
+    put(x, breath(m, rng, 65, 620) * ramp(m, (0, 0), (0.18, 1), (0.5, 0.45), (1, 0)), 0.03, 2.2)
+    x += flame(n, rng, 1.0) * ramp(n, (0, 0), (0.08, 0.4), (0.25, 1.5), (1, 0.6))
+    for _ in range(46):
+        put(x, ps.burst(0.006, 1700, 9000, 0.0012, rng), 0.1 + rng.exponential(0.3), rng.uniform(0.1, 0.5))
+    return x, 0.3
+
 
 CUES = {
     "gallery_groan": (gallery_groan, 1.8, -20.0, "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open"),
@@ -1021,6 +1249,21 @@ CUES = {
     "comb_hums": (comb_hums, 2.5, -21.0, "Thousands of wings start under the floor and the hum climbs"),
     "swarm_comes": (swarm_comes, 1.5, -18.0, "Many hard feet on wax and stone, toward him"),
     "torch_dies": (torch_dies, 0.7, -29.0, "A torch goes out"),
+    "mist_breathes": (mist_breathes, 3.3, -31.0, "Two hosts in the mist breathe, one and then the other, no voice"),
+    "hoofs_under": (hoofs_under, 3.4, -21.0, "A horse gallops inside a hill, heard through the earth, and comes nearer"),
+    **{f"hoof_great_{i}": (hoof_great, 0.9, -18.0, "One hoof of a very great horse on turf, crumbs of chalk fall") for i in (1, 2, 3)},
+    "horn_steppe": (horn_steppe, 2.5, -19.0, "A long horn of hide and wood, one leant note and a fall"),
+    "bell_under": (bell_under, 5.5, -22.0, "A church bell rung under water, without its front, bubbles rising"),
+    **{f"oars_beat_{i}": (oars_beat, 1.7, -19.0, "Thirty oars on one beat in slush and ice, the pins knock, the hull answers") for i in (1, 2, 3)},
+    **{f"crank_click_{i}": (crank_click, 0.16, -27.0, "One iron tooth of a crank goes by its pawl") for i in (1, 2, 3)},
+    "hull_rock": (hull_rock, 3.2, -19.0, "A ship strikes a reef far out, is lifted and set down, planks go"),
+    **{f"saw_two_{i}": (saw_two, 1.5, -23.0, "One draw of a two-handed saw through a trunk, there and back") for i in (1, 2, 3)},
+    **{f"clapper_wood_{i}": (clapper_wood, 0.22, -21.0, "A leper's wooden clapper strikes once") for i in (1, 2, 3)},
+    "king_rests": (king_rests, 5.2, -23.0, "He in mail hears his name: a blade's point on stone, a long breath out of dry ribs, then he is let down, bones after him, his sword along him, dust"),
+    "pod_swells": (pod_swells, 2.0, -21.0, "A wet hide is stretched from within, faster and higher for two seconds"),
+    "pod_ripe": (pod_ripe, 2.5, -22.0, "Stretched to its end it trembles, high and tight, a loop"),
+    **{f"pod_bursts_{i}": (pod_bursts, 1.1, -16.0, "It bursts dully, and what was in it falls about") for i in (1, 2)},
+    **{f"dead_kindles_{i}": (dead_kindles, 1.5, -19.0, "Dry linen and old skin catch fire at once") for i in (1, 2)},
 }
 
 

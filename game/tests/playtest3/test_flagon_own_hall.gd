@@ -8,6 +8,9 @@ extends SceneTree
 ##   FH8  the watch does not go out after one of the four for the old matter of the loaded dice (it was out for good, and answered nobody)
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
+##   FH9  two places at the tables stay free for the player at every hour, nobody sits, stands or is bound there; PLANTED: without the mark they fill
+##   FH10 upstairs each room has one thing to read or use, in reach of where one stands at it; the dice fall; PLANTED: a loft of before has none
+##   FH11 the lantern before the front door hangs outside: nothing of it is in the room behind; PLANTED: its arm of before is told
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
 
 const E := preload("res://people/people_enums.gd")
@@ -42,6 +45,29 @@ func _room_at(v: LivingValley, at: Vector3) -> int:
 		if bool(v.world.landscape.call(&"in_tavern", at + way)) and v.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
 			n += 1
 	return n
+
+
+## The hall at `hour`: the kept places, who is on, by or bound for one, and who stands in another.
+func _kept(v: LivingValley, hour: float) -> Dictionary:
+	ValleyOrientation.pass_minutes(v, int(fposmod(hour - float(v.atmosphere_rig.get_hour()), 24.0) * 60.0))
+	for _i in 360:
+		await process_frame
+	var res := v.ai_director.residents
+	var keep: Array = res.places.seats.values().filter(func(s: Dictionary) -> bool: return bool(s.get("keep", false)))
+	var there := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and bool(v.world.landscape.call(&"in_tavern", a.pos)))
+	var on: Array = []
+	for s: Dictionary in keep:
+		if String(s["holder"]) != "":
+			on.append(s["holder"])
+		for a: ValleyResidents.Agent in there:
+			if Vector2(a.pos.x, a.pos.z).distance_to(s["pos"]) < 0.7:
+				on.append(a.key)
+	var into: Array = []
+	for i in there.size():
+		for k in i:
+			if (there[i].pos as Vector3).distance_to(there[k].pos) < 0.35:
+				into.append([there[i].key, there[k].key])
+	return {"places": keep.size(), "on": on, "there": there.size(), "sit": there.filter(func(a: ValleyResidents.Agent) -> bool: return a.seated).size(), "in each other": into}
 
 
 func _run() -> void:
@@ -132,6 +158,22 @@ func _run() -> void:
 	guest.phase = ValleyResidents.PH_AT
 	var pid := int(store.person_by_key(StringName(guest.key)))
 	var liked := int((store.rels.get(pid, {}).get(me, {}) as Dictionary).get("opinion", 0))
+	var mem: DialogueMemory = v.session.deeds.dialogue.memory(me)
+	mem.last_talk.erase(pid)
+	mem.first_talk.erase(pid)
+	var met := {}
+	for plant: String in ["stranger", ""]:
+		FlagonHall.planted = plant
+		hall._own_state().erase("round_day")
+		hall.choose("round")
+		v.session.deeds.dialogue.sessions.clear()
+		var words := str((v.session.deeds.dialogue._open(me, pid) as Dictionary).get("lines", []))
+		met[plant] = [v.session.deeds.dialogue.is_first_meeting(me, pid), words.left(200)]
+		mem.last_talk.erase(pid)
+		mem.first_talk.erase(pid)
+	hall._own_state().erase("round_day")
+	ok("FH7", met["stranger"][0] and not met[""][0], "whoever drank on him tonight does not take him for a new face; planted: does", met)
+	liked = int((store.rels[pid][me] as Dictionary)["opinion"])
 	var stood := hall.choose("round")
 	var again := hall.choose("round")
 	ok("FH7", bool(stood["ok"]) and int((store.rels[pid][me] as Dictionary)["opinion"]) > liked and not bool(again["ok"]), "a round for the house: they like him the better, once a day", [stood, again])
@@ -142,9 +184,41 @@ func _run() -> void:
 	v.session.load_valley(path)
 	var signed: Array = hall.state().get("signed", [])
 	ok("FH7", bool(wrote["ok"]) and not bool(twice_signed["ok"]) and signed.size() == 1 and String(signed[0][1]) != "" and String(hall.card_spec("book")["body"]).contains(String(signed[0][1])), "his name stands in the book, once, after a save and a load", signed)
+	const UP := preload("res://world/grammar/flagon_upper.gd")
+	var stand := {"seat_book": "window_seat", "dice": "drovers_stool", "chart": "marta_desk", "accounts": "merchant_table", "letter": "guest_table"}
+	var hall_at := Transform3D.IDENTITY
+	for st: Dictionary in v.world.landscape.site_plan.sites:
+		if String(st["type"]) == "tavern_hall":
+			hall_at = Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3((st["pos"] as Vector2).x, (e["room_center"] as Vector3).y, (st["pos"] as Vector2).y))
+	for id: String in stand:
+		var u: Vector2i = UP.USES[stand[id]]
+		var from := hall_at * (Vector3(u.x, 0.0, u.y) / 16.0)
+		from.y = FlagonRooms.at(hall, id).y - 0.7
+		var c := hall.interact_candidates(from).filter(func(x: Dictionary) -> bool: return String(x["ref"]) == id)
+		var spec := hall.card_spec(id)
+		ok("FH10", c.size() == 1 and (c[0]["pos"] as Vector3).distance_to(from) <= float(c[0]["reach"]) and not hall.prompt_for({"ref": id}).contains("valley.hall") and String(spec["body"]).length() > 40 and not String(spec["body"]).contains("valley.hall"),
+			"to read or use upstairs, in reach: " + id, [c.size(), hall.prompt_for({"ref": id})])
+	ok("FH10", bool(hall.choose(FlagonRooms.THROW)["ok"]), "the drovers' dice fall", FlagonRooms.throw_dice(hall))
+	var lantern := door.get_node("FlagonLamp/LanternBody") as MeshInstance3D
+	var seen := lantern.global_transform * lantern.get_aabb()
+	var room := hall_at * AABB(Vector3(-92.5, 0.0, -68.5) / 16.0, Vector3(184.0, 200.0, 142.0) / 16.0)
+	ok("FH11", not seen.intersects(room), "the lantern before the door stays out of the room behind it", [seen, room])
+	var longer := seen.expand(seen.position - (e["out_dir"] as Vector3).normalized() * (FlagonDoor.LAMP_OUT_M - FlagonDoor.LAMP_ARM_M))
+	ok("FH11", longer.intersects(room), "PLANTED: with the arm it had it came through the wall", longer)
+	var rev := v.session.rooms_rev
+	v.session.rooms_rev = RoomsSwitch.FIRST_PASS
+	ok("FH10", not FlagonRooms.at(hall, "chart").is_finite(), "PLANTED: a loft of before has none", "")
+	v.session.rooms_rev = rev
 	hall.open_card("cask")
 	ok("FH7", hall.card_open() and v._is_any_modal_open(), "the card opens and has the screen", "")
 	hall._on_choice("leave")
+	for h: float in [12.5, 18.5, 19.5, 22.0]:
+		var k := await _kept(v, h)
+		ok("FH9", int(k["places"]) == 2 and (k["on"] as Array).is_empty(), "two places at the tables free at %.1f" % h, k)
+	BelorgardPlaces.planted_no_keep = true
+	var full := await _kept(v, 20.0)
+	BelorgardPlaces.planted_no_keep = false
+	ok("FH9", not (full["on"] as Array).is_empty(), "PLANTED: without the mark somebody has them at eight", full)
 	var cheat := int(store.person_by_key(&"brannoc"))
 	var after_him := func() -> int:
 		return store.goals.values().filter(func(g: Dictionary) -> bool: return String(g.get("goal", "")) == "arrest" and int(g.get("target", 0)) == cheat).size()

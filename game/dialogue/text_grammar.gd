@@ -149,6 +149,11 @@ func names_kind(symbol: String, kind: String) -> bool:
 	return (_kinds_named[symbol] as Dictionary).has(kind)
 
 
+## Whether the lexicon has a word for this token.
+func has_word(token: String) -> bool:
+	return _lex_index.has(token)
+
+
 func has_symbol(name: String) -> bool:
 	return symbols.has(name)
 
@@ -797,6 +802,7 @@ func get_path(ctx: Dictionary, path: String, fallback: Variant = null) -> Varian
 func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -> String:
 	var list: Array = voice.get("transforms", {}).get("list", [])
 	var tics := float(_path(ctx, "knob.dialogue.quirk_tics", 1.0))
+	var child := String(_path(ctx, "speaker.age_band", "")) == "child"
 	var names: Array = []
 	var names_loaded := false
 	var opened := false
@@ -810,6 +816,10 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			continue
 		if id == "address_tag" and not bool(opts.get("address", true)):
 			continue
+		if bool(opts.get("bare", false)) and String(tr.op) in ["prefix", "suffix", "interject", "address", "quirk_interject"]:
+			continue                    # a cry is the cry alone: nothing before it and nothing after it
+		if child and String(tr.op) in ["prefix", "suffix", "interject"] and id != "child_wonder":
+			continue                    # nor does a child swear by heaven or say that he supposes
 		if not eval_pred(String(tr.when), ctx):
 			continue
 		if tr.has("unless") and eval_pred(String(tr.unless), ctx):
@@ -934,7 +944,7 @@ func _join_prefix(p: String, line: String, names: Array = []) -> String:
 		return p + " " + _sentence_case(line)
 	if p.ends_with("-") or p.ends_with(":") or p.ends_with("*"):
 		return p + " " + line
-	if p.ends_with(","):
+	if p.ends_with(",") or p.ends_with(" but") or p.ends_with("I suppose"):       # ("Forgive me, but Harl ...": no second comma)
 		return p + " " + _lower_first(line, names)
 	return p + ", " + _lower_first(line, names)
 

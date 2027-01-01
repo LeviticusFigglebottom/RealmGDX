@@ -46,13 +46,60 @@ static func _low(a: Array) -> float:
 	return y
 
 
+## N8: on a place's own smooth ground (OwnGround) the grass stands as thick as beside it and on its height, hardly any where it is trodden,
+## none where the body stands; when it is gone all is as before.
+func _own_ground(cp: GroundCarpet, f: VoxelTerrainField, c0: Vector2i) -> void:
+	var before: Array = []
+	var here := PackedInt32Array([0, 0, 0, 0])      # tufts: before, on turf, on soil, where the body stands
+	var off := 0
+	var g := OwnGround.new()
+	g.nx = int(GroundCarpet.CELL * 4.0) * 4
+	g.nz = g.nx
+	g.x0 = -float(g.nx) * 0.125
+	g.z0 = g.x0
+	g.mid = (Vector2(c0) + Vector2.ONE * 2.0) * GroundCarpet.CELL
+	g.h.resize((g.nx + 1) * (g.nz + 1))
+	g.under = g.h.duplicate()
+	for j in g.nz + 1:
+		for i in g.nx + 1:
+			g.h[j * (g.nx + 1) + i] = f.surface_at(g.mid.x + g.x0 + i * 0.25, g.mid.y + g.z0 + j * 0.25) + 0.7
+	g.m.resize(g.nx * g.nz)
+	g.held.resize(g.nx * g.nz)
+	g.land_mat = f.mat_at(g.mid.x, g.mid.y)
+	for turn_ in 4:
+		if turn_ > 0:
+			g.m.fill(254 if turn_ != 2 else VoxelTerrainField.Mat.SOIL)
+			g.held.fill(1 if turn_ == 3 else 0)
+			OwnGround.lay("test", g)
+		for cz in 4:
+			for cx in 4:
+				var got := cp.cell_plants("near", c0 + Vector2i(cx, cz), f, false, 1.0)
+				if turn_ == 0:
+					before.append(got)
+				for kind: String in got:
+					var b: PackedFloat32Array = got[kind]
+					here[turn_] += b.size() / GroundCarpet.STRIDE
+					for o in range(0, b.size() if turn_ == 1 else 0, GroundCarpet.STRIDE):
+						off += int(absf(b[o + 7] + 0.012 - maxf(OwnGround.y_at(b[o + 3], b[o + 11]), f.surface_range(b[o + 3], b[o + 11], 0.14, 0.14).x)) > 0.1)
+	OwnGround.lift("test")
+	var same := true
+	for q in 16:
+		same = same and cp.cell_plants("near", c0 + Vector2i(q % 4, q / 4), f, false, 1.0) == before[q]
+	_ok(here[0] > 500 and here[1] > here[0] * 0.7 and off == 0 and here[2] < here[1] * 0.3 and here[3] < here[0] * 0.02 + float(here[1]) * 0.02 + 5 and same,
+		"N8 on a place's own ground: %d plants before, %d on its turf (%d not on its height), %d on trodden soil, %d where the body stands; gone again, all as before: %s" % [here[0], here[1], off, here[2], here[3], same])
+	OwnGround.take_moved()
+
+
 func _run() -> void:
 	_shapes()
 	_riders_way()
 	_limbs()
+	_ice()
+	_stalks()
 	_clear_view()
 	_own_lands()
 	_graves()
+	_off_stones()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -61,6 +108,7 @@ func _run() -> void:
 	if rg != null and rg.places != null:
 		_places(rg)
 		_country(vw, rg)
+		_banks(vw, rg)
 		await _arrivals_and_year(vw)
 	vw.free()
 	_belorgards_trees(true)
@@ -85,6 +133,58 @@ func _shapes() -> void:
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
 
 
+## A cattail's head stays on its stalk however hard it blows: every vertex of a head that touches its stalk at rest touches it at three
+## strengths of wind. Reckoned with the sway of nature_tree.gdshader, whose lines are looked for. Planted: heads that do not bend.
+func _stalks() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/nature_tree.gdshader")
+	_ok(code.contains("float k = UV.x * local * 0.050;") and code.contains("float swing = up * up * 0.0012 * local"), "N10 the shader bends a plant as this row reckons")
+	var fs := FloraSet.new()
+	for kind: String in ["reeds", "reed_clump"]:
+		var a: Array = (fs.fine_levels(kind)[0] as Dictionary)["arrays"]
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var root_at: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		var heads := PackedInt32Array()
+		var green := PackedInt32Array()
+		for i in v.size():
+			if c[i].r > c[i].g:
+				heads.append(i)
+			elif v[i].y > 0.5:
+				green.append(i)
+		var pairs: Array[Vector2i] = []                  # a head's vertex and the nearest of its own stalk, where they touch
+		for h in heads:
+			var best := -1
+			var near := 0.016
+			for g in green:
+				if root_at[g] == root_at[h] and v[g].distance_to(v[h]) < near:
+					near = v[g].distance_to(v[h])
+					best = g
+			if best >= 0:
+				pairs.append(Vector2i(h, best))
+		for planted: bool in [false, true]:
+			var worst := 0.0
+			for wind: float in [0.8, 1.6, 2.8]:
+				for t in 12:
+					for pr: Vector2i in pairs:
+						var gap := (_blown(v[pr.x], 0.0 if planted else uv[pr.x].x, root_at[pr.x], wind, float(t) * 0.37) - _blown(v[pr.y], uv[pr.y].x, root_at[pr.y], wind, float(t) * 0.37)).length()
+						worst = maxf(worst, gap)
+			var what := "%s: %d places where a head sits on its stalk, at most %.1f cm apart at three strengths of wind" % [kind, pairs.size(), worst * 100.0]
+			_ok(pairs.size() >= 12 and (worst > 0.04 if planted else worst < 0.02), ("N10 planted, heads that do not bend, " if planted else "N10 ") + what)
+
+
+## Where the wind (along x) puts a vertex of a plant that stands at the origin: nature_tree.gdshader's vertex(), at its fullest gust.
+static func _blown(p: Vector3, amount: float, foot: Vector2, wind: float, t: float) -> Vector3:
+	var local := wind * 1.4
+	p.x += p.y * p.y * 0.0012 * local * (0.55 + 0.45 * sin(t * 0.9))
+	if amount > 0.001:
+		var lp := foot.x * 2.3 + foot.y * 1.9
+		var flut := sin(t * 2.4 + lp) * 0.6 + sin(t * 5.3 + lp * 2.1) * 0.4
+		var k := amount * local * 0.050
+		p += Vector3((0.35 + 0.65 * flut) * k, k * 0.55 * sin(t * 3.1 + lp), 0.6 * sin(t * 1.9 + lp * 1.3) * k)
+	return p
+
+
 ## Every side of a limb is there and faces out from its middle, however little it tapers.
 func _limbs() -> void:
 	var worst := 1.0
@@ -98,6 +198,40 @@ func _limbs() -> void:
 			var out := Vector3(m.v[i].x, m.v[i].y, 0.0).normalized()
 			worst = minf(worst, m.n[i].normalized().dot(out))
 	_ok(least == 6 and worst > 0.7, "N11 a limb has all its sides (%d of 6) and each faces outward (worst %.2f), tapered or not" % [least, worst])
+
+
+## N15: a block of ice is closed: its skin's outward normals, each by its area, sum to nothing sideways.
+## `turn` some of them round and it is red. A pressure ridge goes deep enough to stand on a hillside.
+func _ice() -> void:
+	var fs := FloraSet.new()
+	for v: String in ["serac", "serac_low", "serac_tall", "ice_ridge"]:
+		var arr: Array = (fs.fine_levels(v)[0] as Dictionary)["arrays"]
+		var off := _open_by(arr, 0)
+		_ok(off < 0.005, "N15 %s: its normals all look out (%.4f of its skin left over)" % [v, off])
+		_ok(_open_by(arr, 9) > 0.04, "N15 ... one in nine turned round, the check is red (%.4f)" % _open_by(arr, 9))
+		if v == "ice_ridge":
+			var low := 0.0
+			for p: Vector3 in arr[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				low = minf(low, p.y)
+			_ok(low < -0.75, "N15 the ridge's slabs go %.2f m into the ground" % -low)
+
+
+func _open_by(arr: Array, turn: int) -> float:
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var left := Vector3.ZERO
+	var skin := 0.0
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y < 1.5:
+			continue                                          # the drift, an open sheet
+		var area := (vv[ii[t + 1]] - vv[ii[t]]).cross(vv[ii[t + 2]] - vv[ii[t]]).length() * 0.5
+		var n := nn[ii[t]]
+		var k := t / 3
+		left += n * area * (-1.0 if turn > 0 and k % turn == 0 and n.x > 0.0 else 1.0)
+		skin += area
+	return Vector2(left.x, left.z).length() / maxf(skin, 0.001)
 
 
 func _clear_view() -> void:
@@ -252,6 +386,45 @@ func _places(rg: RegionPager) -> void:
 	_ok(dull == 0, "N4 every square kilometre holds 12 kinds or more (%d squares, %d with fewer)" % [spans, dull])
 
 
+## N16: a stream's bank in a wood is a green bank: at least three times the tufts it had as shut forest floor, long grass where it is steep,
+## stones at the waterline, and none of its own plants under deep water. Planted: with the rule off (GroundCarpet.by_banks) none of it.
+func _banks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var cp := GroundCarpet.new()
+	cp.setup(vw.overworld, rg, rg.seed_val, "", 1.0)
+	var f: VoxelTerrainField = vw.landscape.voxel_field
+	var cells: Array[Vector2i] = []
+	for cj in range(-120, 120):
+		for ci in range(-120, 120):
+			var x := float(ci) * 2.0 + 1.0
+			var z := float(cj) * 2.0 + 1.0
+			var river := f.river_edge_at(x, z)
+			if river > 1.0 and river < 4.0 and f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2 == VoxelTerrainField.Mat.FOREST and not cells.has(Vector2i(floori(ci / 4.0), floori(cj / 4.0))):
+				cells.append(Vector2i(floori(ci / 4.0), floori(cj / 4.0)))
+	var tufts := [0, 0]
+	var own := [{}, {}]
+	var drowned := 0
+	for by: int in 2:
+		GroundCarpet.by_banks = by == 1
+		for c: Vector2i in cells.slice(0, 40):
+			for ring: String in ["near", "mid"]:
+				var got := cp.cell_plants(ring, c, f, true, 1.0)
+				for k: String in got:
+					var buf: PackedFloat32Array = got[k]
+					for q in range(0, buf.size(), 16):
+						if f.river_edge_at(buf[q + 3], buf[q + 11]) > 4.0:
+							continue
+						if k == "grass" or k == "tall":
+							tufts[by] += 1
+						elif k.begins_with("bank_"):
+							(own[by] as Dictionary)[k] = int((own[by] as Dictionary).get(k, 0)) + 1
+							drowned += 1 if cp._water_over(f, true, buf[q + 3], buf[q + 11], buf[q + 7]) > 0.35 else 0
+	GroundCarpet.by_banks = true
+	cp.free()
+	_ok(cells.size() >= 8 and tufts[1] > tufts[0] * 3, "N16 a stream's bank in the wood is green: %d tufts on %d cells, %d as shut forest floor" % [tufts[1], mini(cells.size(), 40), tufts[0]])
+	_ok(int((own[1] as Dictionary).get("bank_grass", 0)) > 20 and int((own[1] as Dictionary).get("bank_stones", 0)) > 3 and drowned == 0, "N16 what a bank bears of its own: %s, %d under deep water" % [own[1], drowned])
+	_ok((own[0] as Dictionary).is_empty(), "N16 ... and with the rule off nothing of it: %s" % [own[0]])
+
+
 func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	var d := rg.design
 	var nd := NatureDesign.new(d.seed_val)
@@ -361,12 +534,13 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	_own_ground(cp, f, c0)
 	# N5b: home's own cells grow on a worker, as the game grows them: a node may not be asked there (24 Dec: a meta read on the worker
 	# failed for every cell and no grass came up at home; nothing without a display ever grows them).
 	var home_list: Array = []
 	for hx in 6:
 		for hz in 6:
-			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true])
+			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true, []])
 	vw.overworld.set_meta(&"grass_to", {Vector3(130.0, -150.0, 12.0): 2.2})
 	cp._grass_to = vw.overworld.get_meta(&"grass_to")
 	var by_worker: Array = []
@@ -377,6 +551,25 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	_ok(grown > 4 and by_worker == by_main, "N5b home's grass comes up on a worker as on the main thread (%d of %d cells grown)" % [grown, home_list.size()])
 	_far_flowers(cp, f)
 	cp.free()
+
+
+## N17: nothing grows through the mountain's loose stones, and close about them it does.
+func _off_stones() -> void:
+	var cell := {}
+	for q in 400:
+		GroundCarpet._put(cell, "grass", float(q % 20) * 0.4, 1.0, float(q / 20) * 0.4, 0.0, 1.0, 1.0, Color.WHITE, 0.5)
+	var stones := [Vector3(3.0, 4.0, 1.2), Vector3(6.5, 1.0, 0.5)]
+	var inside := func(plants: Dictionary, k: float) -> int:
+		var n := 0
+		var buf: PackedFloat32Array = plants["grass"]
+		for o in range(0, buf.size(), GroundCarpet.STRIDE):
+			for s: Vector3 in stones:
+				n += int(Vector2(buf[o + 3] - s.x, buf[o + 11] - s.y).length() < s.z * k)
+		return n
+	var got := GroundCarpet.off_stones(cell, stones)
+	_ok(inside.call(got, 0.84) == 0 and inside.call(got, 1.35) > 5, "N17 no blade in a loose stone, %d close about its foot" % inside.call(got, 1.35))
+	_ok(inside.call(GroundCarpet.off_stones(cell, []), 0.84) > 20, "N17 ... and where the stones are not told of the check is red (%d in them)" % inside.call(cell, 0.84))
+	_ok(GroundCarpet.off_stones(cell, []) == cell, "N17 a cell without stones is as it was")
 
 
 ## N11: the flowers in the far ground's tint (BloomMap) lie where the plants themselves would stand: over the open cells of the page the

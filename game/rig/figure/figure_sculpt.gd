@@ -8,8 +8,8 @@ const RELAX := 1                   # the painted cells lie on drawn-out curves, 
 const FAR := 2                     # the coarser mesh: every cell this many fine ones wide
 ## Groups of EXTRA bones of which one shows at a time; the first is the resting one (folded into the far mesh).
 const SETS := {
-	&"hand_r": [&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast", &"hand_r_grip_thrust", &"hand_r_haft_thrust"],
-	&"hand_l": [&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast"],
+	&"hand_r": [&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast", &"hand_r_grip_thrust", &"hand_r_haft_thrust", &"hand_r_flat"],
+	&"hand_l": [&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast", &"hand_l_flat"],
 }
 
 var ops := FigureOps.new()
@@ -31,7 +31,7 @@ static func parent_of(extra: StringName) -> StringName:
 		return &"hand_r"
 	if t.begins_with("hand_l"):
 		return &"hand_l"
-	if t == "cloak_low" or t == "cloak_hem" or t == "worn_tool":
+	if t == "cloak_low" or t == "cloak_mid" or t == "cloak_hem" or t == "worn_tool":
 		return &"torso"
 	if t == "skirt" or t == "worn_hammer" or t.begins_with("panel_"):
 		return &"hips"

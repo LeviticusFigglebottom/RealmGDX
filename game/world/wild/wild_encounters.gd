@@ -40,6 +40,7 @@ const CROSSROADS_NEAR_M := 25.0
 const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
+const RIDER_NOTICE_S := 5.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
@@ -68,7 +69,7 @@ var _card_slot := -1
 
 func interact_candidates(lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	var e: Dictionary = _live.get(_slot(lv), {})
-	if e.is_empty() or String(e.get("state", "")) != "waiting":
+	if e.is_empty() or String(e.get("state", "")) != "waiting" or e.has("fright"):
 		return []
 	return [{"id": ID_PREFIX + str(int(e["id"])), "pos": e["pos"], "reach": float(_pacing().get("reach_m", 4.5)), "fixed": true}]
 
@@ -155,9 +156,11 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	_next_check[slot] = walked + cm
 	var busy := road_busy(lv, rate_of(s))
 	if busy != "":
-		last_draw = {"kind": "", "reason": busy, "from": pos}
-		return
-	check(lv, pos, now)
+		last_draw = {"kind": "", "reason": busy}
+	else:
+		check(lv, pos, now)
+	if (busy != "" or String(last_draw["reason"]) == "quiet") and ValleyWayMeets.may_break_in(lv):
+		check(lv, pos, now, true)                    # cloud WE: what the weather makes of this road does not wait so long
 	last_draw["from"] = pos                         # where the player stood for this check
 
 
@@ -246,8 +249,8 @@ static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
 
 # ------------------------------------------------------------------ drawing and placing
 
-## One check at `pos`: asks the director, places what it draws. Returns the director's answer.
-func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
+## One check at `pos`: asks the director, places what it draws. Returns the director's answer. `weather_only`: nobody but those the weather makes.
+func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var log := WildEncounterLog.of(s)
@@ -258,10 +261,12 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
 		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
+	if weather_only:
+		RoadWeather.shorten(view, WildEncounterDirector.quiet_bounds(d, rate))
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
-	var own := WildEvening.turn(st, asked, float(asked["p"]),
+	var own := {"due": asked["due"], "reason": asked["reason"], "kind": ""} if weather_only else WildEvening.turn(st, asked, float(asked["p"]),
 		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
 	var du := own
 	st["checks"] = int(st["checks"]) + 1
@@ -271,27 +276,35 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	# Where they would stand, and the ground there: the facts are read at that spot (its biome, its nearest town),
 	# on the road the player walks. In the country nothing is set down inside a town's pad.
 	var at := place_ahead(lv, place)
-	var here := place
-	if is_country(lv):
-		here = place_info(lv, at)
-		if bool(here["in_town"]):
-			last_draw = {"kind": "", "reason": "town_ahead"}
-			return last_draw
-		if bool(place.get("on_road", false)):          # set down along the road he walks: that road, not a nearer one
-			for k: String in ["road", "klass", "road_kind", "on_road", "s", "s_dir", "dir"]:
-				if place.has(k):
-					here[k] = place[k]
+	var here := _ground_ahead(lv, place, at)
+	if is_country(lv) and bool(here["in_town"]):
+		last_draw = {"kind": "", "reason": "town_ahead"}
+		return last_draw
 	var read := read_world(lv, here)
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
+	if weather_only:
+		for k: String in wts:
+			if not RoadWeather.is_own(k):
+				wts[k] = 0.0
 	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
 	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
 		return last_draw
-	var e := _make(lv, kind, read, place, WildEncounterDirector.hook_for(kind, hooks), int(view["checks"]), now, at)
+	var hook := WildEncounterDirector.hook_for(kind, hooks)
+	if hook.get("at") is Vector3:                       # cloud WE: a hook may say where they stand (a tree, a bridge): the facts are read there
+		at = hook["at"]
+		here = _ground_ahead(lv, place, at)
+		if is_country(lv) and bool(here["in_town"]):
+			last_draw = {"kind": "", "reason": "town_ahead"}
+			return last_draw
+		read = read_world(lv, here)
+		last_draw["facts"] = read["facts"]
+		last_draw["ground"] = ground_of(here, at, pos)
+	var e := _make(lv, kind, read, place, hook, int(view["checks"]), now, at)
 	if e.is_empty():
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
@@ -304,8 +317,21 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	st["last_min"] = now
 	st["last_play_s"] = float(st.get("play_s", 0.0))
 	_live[slot] = e
+	_tell_source(lv, hook, &"on_encounter_placed", [lv, hook])
 	_build_bodies(lv, e)
 	return last_draw
+
+
+## The ground at `at`, where they would stand, on the road he walks (`place`): that road, not a nearer one. Outside the country: `place` itself.
+func _ground_ahead(lv: Node, place: Dictionary, at: Vector3) -> Dictionary:
+	if not is_country(lv):
+		return place
+	var here := place_info(lv, at)
+	if bool(place.get("on_road", false)):
+		for k: String in ["road", "klass", "road_kind", "on_road", "s", "s_dir", "dir"]:
+			if place.has(k):
+				here[k] = place[k]
+	return here
 
 
 ## Lane N waking (docs/cloud/n/reach/waking.md): a party another system knows to be at `at` (the outlaw chief's men, the
@@ -379,7 +405,7 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 
 
 static func _dark(hour: float) -> bool:
-	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
+	return WildWorldRead.is_night(hour)
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
@@ -412,6 +438,7 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 		"pos": at if at.is_finite() else place_ahead(lv, place), "cast": c, "hook": hook, "facts": read["facts"], "fighters": [], "nodes": [],
 		"met": false}
 	e["vars"] = _vars(lv, kind, spec, c, read, hook)
+	(e["vars"] as Dictionary).merge(hook.get("vars", {}) as Dictionary, true)      # cloud U: whoever sends somebody says who it is (LandKin)
 	return e
 
 
@@ -531,11 +558,18 @@ func place_info(lv: Node, pos: Vector3) -> Dictionary:
 	return best
 
 
+## How much farther before a rider than before a walker they are set down: RIDER_NOTICE_S of his pace, to see them and draw rein.
+static func rider_lead_m(lv: Node) -> float:
+	var a := lv.get(&"player_actor") as RigActor
+	var hb := a.carrier as HorseBody if a != null and is_instance_valid(a) else null
+	return maxf(0.0, hb.speed) * RIDER_NOTICE_S if hb != null and is_instance_valid(hb) else 0.0
+
+
 ## Where the encounter stands: place_ahead_m further along the road in the direction the player walks (away from
 ## town when he has not moved along it yet), or ahead of him in the wild.
 func place_ahead(lv: Node, place: Dictionary) -> Vector3:
 	var p := _pacing()
-	var ahead := float(p.get("place_ahead_m", 26.0))
+	var ahead := float(p.get("place_ahead_m", 26.0)) + rider_lead_m(lv)
 	var pos: Vector3 = place["pos"]
 	var out := Vector2(pos.x, pos.z)
 	var road := String(place.get("road", ""))
@@ -797,6 +831,8 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var ep: Vector3 = e["pos"]
 	var dist := Vector2(pos.x - ep.x, pos.z - ep.z).length()
 	match String(e["state"]):
+		"waiting" when _frightened(lv, slot, e, dist):
+			pass
 		"waiting":
 			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)):
 				_wander_off(lv, slot, e, true)      # they left on their own: told, if they were seen
@@ -807,6 +843,46 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 		_:
 			if dist > float(p.get("done_clear_m", 40.0)) or now - float(e.get("done_min", now)) > float(p.get("corpse_min", 30.0)):
 				_clear(lv, slot)
+
+
+const FRIGHT_LOOK_S := 0.25
+const GONE_S := 9.0                     # so long they run before they are out of the meeting
+
+## Cloud WE (docs/cloud/we/fear.md): a beast of the wild comes near those who stand here for him. Who bears arms, or is the beast, does not ask; the
+## others are startled and run, and the meeting is over. Not while he has their card open. True while they are at it. Nothing of it is saved: after a
+## load they stand there, and see it again.
+func _frightened(lv: Node, slot: int, e: Dictionary, dist: float) -> bool:
+	var spec := _spec(String(e["kind"]))
+	var c: Dictionary = e["cast"]
+	if spec.has("fighters") or String(c.get("monster", "")) != "" or String(c.get("quarry", "")) != "" or BeastFear.answer(String(c.get("role", ""))) != BeastFear.RUN:
+		return false
+	var play := float(WildEncounterLog.of(lv.get(&"session")).slot(slot).get("play_s", 0.0))
+	var f: Dictionary = e.get("fright", {})
+	if f.is_empty():
+		if play < float(e.get("looks_at", 0.0)) or _card != null and is_instance_valid(_card) and _card.is_open():
+			return false
+		e["looks_at"] = play + FRIGHT_LOOK_S
+		var b := BeastFear.near(lv, e["pos"])
+		if b.is_empty():
+			return false
+		f = {"since": play, "beast": b, "runs": false}
+		e["fright"] = f
+		_stand_ins(e, &"startled", b["pos"], 0.0)
+	var t := play - float(f["since"])
+	if t >= BeastFear.num("startled_s") and not bool(f["runs"]):
+		f["runs"] = true
+		_stand_ins(e, &"flees", (f["beast"] as Dictionary)["pos"], BeastFear.num("run_mps"))
+		if dist < 60.0:
+			ValleyFirstHour.tell(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_ran", "")), (e["vars"] as Dictionary).merged({"beast": BeastFear.word(String((f["beast"] as Dictionary)["species"]))}, true)), "road")
+	if t >= GONE_S:
+		_wander_off(lv, slot, e, false)
+	return true
+
+
+static func _stand_ins(e: Dictionary, what: StringName, of: Vector3, mps: float) -> void:
+	for n: Variant in e["nodes"]:
+		if is_instance_valid(n) and n is StandIns:
+			(n as StandIns).frighten(what, of, mps)
 
 
 func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
@@ -870,6 +946,7 @@ func open_card(lv: Node) -> Dictionary:
 		var need: Dictionary = c.get("needs", {})
 		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
+		ok = ok and RoadWeather.has_needs(lv, slot, need)
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
 			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v), "harm": _harms(c)})
 	var facts: Array = [
@@ -880,8 +957,14 @@ func open_card(lv: Node) -> Dictionary:
 	]
 	_ensure_card(lv, slot)
 	return _card.present({"title": WildEncounterDirector.fill(String(tx.get("title", kind)), v), "subtitle": String(v.get("road", "")),
-		"body": WildEncounterDirector.fill(String(tx.get("body", "")), v), "facts": facts, "choices": choices,
+		"body": WildEncounterDirector.fill(scene_of(tx, e), v), "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## The scene's words: a kind may have several (`bodies`), told one after the other by the encounter's number.
+static func scene_of(tx: Dictionary, e: Dictionary) -> String:
+	var many: Array = tx.get("bodies", [])
+	return String(tx.get("body", "")) if many.is_empty() else String(many[posmod(int((e["vars"] as Dictionary).get("scene", e["id"])), many.size())])
 
 
 ## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.
@@ -920,6 +1003,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var need: Dictionary = c.get("needs", {})
 	if need.has("money") and money_of(s, slot) < int(v.get(String(need["money"]), 0)):
 		return {"ok": false, "error": "not enough money"}
+	if not RoadWeather.has_needs(lv, slot, need):
+		return {"ok": false, "error": "he has not what it takes"}
 	if _card != null and is_instance_valid(_card) and _card.is_open():
 		_card.dismiss()
 	var eff := _base_effects(c)
@@ -932,6 +1017,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		e["odds"] = p
 	var out := apply_effects(lv, slot, e, choice_id, eff)
 	out["won"] = won
+	out["eff"] = eff
 	if String(eff.get("place", "")) != "":
 		v["place"] = _tell_place(lv, e, String(eff["place"]))
 	if bool(eff.get("news", false)) and String(v.get("echo", "")) != "":
@@ -1165,13 +1251,18 @@ static func _ground_row(e: Dictionary) -> Dictionary:
 
 func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -> void:
 	var hook: Dictionary = e.get("hook", {})
+	_tell_source(lv, hook, &"on_encounter_outcome", [lv, hook, choice_id, out])
+
+
+## Whoever offered `hook` hears `what` of it, if it listens for that.
+static func _tell_source(lv: Node, hook: Dictionary, what: StringName, args: Array) -> void:
 	var src := String(hook.get("source", ""))
 	if src == "" or src == PROVIDER:
 		return
 	var vl := ValleyLife.of(lv)
 	var p: Object = vl.provider(src) if vl != null else null
-	if p != null and p.has_method(&"on_encounter_outcome"):
-		p.call(&"on_encounter_outcome", lv, hook, choice_id, out)
+	if p != null and p.has_method(what):
+		p.callv(what, args)
 
 
 # ------------------------------------------------------------------ fights with bodies
@@ -1208,7 +1299,16 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 	var ids: Array = []
 	var knobs := _JourneyKnobs.of_node(lv)
 	var cst := FoeCaster.on_road(fs, n, _fights_before(lv, slot), _seed(lv.get(&"session")), int(e["id"]), knobs)   # cloud SK magic
-	var caster := FoeCaster.make(String(cst["brain"]), _fighter_seed(lv, e, int(cst["at"])), _seed(lv.get(&"session")), knobs) if not cst.is_empty() else null
+	var caster: FoeCaster = null
+	if not cst.is_empty():                          # which of them, and whether he would (spec G121)
+		var whos := range(n).map(func(i: int) -> int: return _fighter_seed(lv, e, i))
+		var had := -1                                # a save says which: the one with a Will of his own
+		for i in mini(n, rows.size()):
+			if (rows[i] as Dictionary).has("will_m"):
+				had = i
+		var one := FoeCaster.of_band(cst, whos, int(e["id"]), _seed(lv.get(&"session")), knobs, MagicLaw.regimes(lv), had)
+		caster = one.get("caster")
+		cst = cst.merged({"at": int(one.get("at", -1))}, true)
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
@@ -1224,7 +1324,7 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(brain, {})
 		var spec := kit.duplicate()
 		spec.merge({
-			"id": fid, "display_name": String(cst["name"]) if casts else (String(names[i]) if i < names.size() else ""), "kind": "bandit",
+			"id": fid, "display_name": String(cst["name"]) if casts else (WildEncounterDirector.fill(String(names[i]), e["vars"]) if i < names.size() else ""), "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),
@@ -1243,6 +1343,8 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 			if row.has("will_m"):
 				caster.will = clampf(float(row["will_m"]) / 1000.0, 0.0, caster.will_max)
 				caster.dry = bool(row.get("dry", false))
+				caster.warned = true                     # he said it before the save
+				caster.roused = float(f["hp"]) < float(f["max_hp"]) - 0.5
 		if row.get("spells") is Dictionary:
 			SpellField.of(lv).adopt(ce, f, row["spells"])
 		ids.append(fid)
@@ -1374,9 +1476,12 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			var o: Array = r["at"]
 			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
 		var cp := at - fwd * 2.4 + side * 1.9
-		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+		var cart := si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+		if cart != null and row.has("sunk"):              # cloud WE: in the mud to the axle, one side deeper
+			cart.global_position.y -= float((row["sunk"] as Array)[0])
+			cart.rotate_object_local(Vector3.BACK, deg_to_rad(float((row["sunk"] as Array)[1])))
 	for th: Array in row.get("things", []):
-		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true)
+		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true, float(th[4]) if th.size() > 4 else 1.0)
 	if row.has("watcher"):
 		var wt: Array = row["watcher"]
 		si.beast(String(wt[0]), StandIns.low_ground(world, at - fwd * float(wt[4]) + side * 2.0), face, String(wt[3]), int(wt[1]), float(wt[2]))
@@ -1471,8 +1576,7 @@ static func rate_of(s: Object) -> float:
 	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
 	var night := false
 	if wild >= 3 and s != null and s.get(&"chronicle") is Object and s.get(&"chronicle") != null:
-		var h := (int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60
-		night = h >= 20 or h < 5
+		night = WildWorldRead.is_night(float(int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60.0)
 	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))) * (1.0 + 0.25 * float(wild - 1) if night else 1.0))
 
 

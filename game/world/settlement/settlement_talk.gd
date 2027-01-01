@@ -143,6 +143,34 @@ func _store() -> Object:
 	return _book().get("store", null) as Object
 
 
+func _place_id() -> String:
+	return _cur
+
+
+## The place's own talk has something he has not heard yet (the pool of _decorate).
+func menu_ctx() -> Dictionary:
+	var b := _book()
+	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size()})
+
+
+func _asleep(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and a.place_kind == "home" and a.phase == &"indoors" and TalkWords.is_late({"now": _journey_now()})
+
+
+func _at_work(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and (a.place_kind == "work" or (a.stall >= 0 and a.place_kind == "centre"))
+
+
+func _place_rec() -> Dictionary:
+	var sc := crowd()
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if String(t.rec["id"]) == _cur:
+			return t.rec
+	return {}
+
+
 func _service() -> Object:
 	var svc := _book().get("dialogue", null) as Object
 	var we := WeWeatherLife.on(host)
@@ -173,7 +201,19 @@ func _person_for(cand: Dictionary) -> int:
 		return 0
 	_cur = String(tw.rec["id"])
 	var st := _store()
-	return int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	var id := int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	return id if id != 0 or st == null else _born_since(st, tw, String(cand.key))
+
+
+## Lane N: a child of the player's (ValleyHousehold) came to the place after its people had been laid out: it is one of them from now on.
+func _born_since(st: Object, tw: SettlementCrowd.Town, key: String) -> int:
+	for r: Dictionary in tw.cast["residents"]:
+		if String(r["id"]) == key and r.has("of_him"):
+			var id := int(st.call(&"add_person", {"key": key, "name": String(r["name"]), "first": String(r["name"]).get_slice(" ", 0), "role": "role.laborer", "age_band": String(r["age_band"]),
+				"sex": String(r["sex"]), "wealth": 0, "home": st.get(&"venue"), "location": st.get(&"venue")}))
+			st.call(&"advance_ticks", 0)
+			return id
+	return 0
 
 
 ## Opens a talk with a drawn resident by key (tests, captures): the same path as the interact key.
@@ -199,6 +239,8 @@ func _acquaint(npc: int) -> void:
 	var a := crowd().agent(talking_key if talking_key != "" else _resident_key(npc)) if crowd() != null and st != null else null
 	if svc == null or a == null or not (sess is Object) or planted == "stranger":
 		return
+	if host is LivingValley and ValleyFamily.of(host).spouse_key(player_slot) == a.key:      # lane N: his wife, her husband
+		st.call(&"set_rel", npc, _player_person(), 700, 200, E.B_SPOUSE)
 	# By name only those who asked it over a drink, a lesson or a bed; to everybody else he is the wayfarer.
 	var hero := PlayerWords.hero_name(player_slot).get_slice(" ", 0)
 	var named := hero != "" and not PlayerWords.is_internal(hero) and TownMemory.of(sess as Object).has_name(player_slot, _here_sid(), a.name)
@@ -235,19 +277,22 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
+	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
+		resp = ValleyFamily.of(host).decorate_country(self, resp, not bool(_service().call(&"is_first_meeting", _player_person(), npc)), opening)
 	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
-		b["said"]["grave:" + talking_key] = true
+		b["said"]["grave:" + talking_key] = TownLife.today(host)
 		_keep_back(held, npc, opened, resp["lines"])
 		_note_met()
 		return resp
 	if opening:
-		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
+		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key, TownLife.today(host))
 		if not alone.is_empty():
 			_keep_back(held, npc, opened, alone["lines"])
 			resp["lines"] = alone["lines"]
 			resp["grave"] = true                       # (nothing after this adds a word either: ResidentTalk._show)
 			_note_met()
 			return resp
+	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -279,9 +324,13 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		if saw != "":
 			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
 	if opening and ag != null:
-		var own := _voice(ag, b)
+		var own := TownSavedFor.speaks(host, talking_key)      # cloud W: once, in the place of their small word
+		var book: Dictionary = _today(ag, b)["said"]
+		var of_matter := int(book.get("matter", 0))
+		if own == "":
+			own = _voice(ag, b)
 		if own != "":
-			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur})
+			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur, "fresh": int(book.get("matter", 0)) > of_matter, "voice": true, "kid": child})
 			resp["lines"] = lines
 			return resp
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
@@ -301,12 +350,13 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 ## What a matter has laid on somebody is said alone (QA AUDIT_11 row 1: a confession, and in the same breath the grain price and a new bell):
 ## no greeting before it, no news, trouble or gossip after it, and none for the rest of that day, when he is only greeted. `lines` with those the
 ## matter added from `before` on; `said` the day's book of the place. {} where no matter has spoken with him today: {lines}.
-static func grave_only(lines: Array, before: int, said: Dictionary, key: String) -> Dictionary:
+## The day after they have a word of their own again: what weighs on them is known, and they are not dumb for it.
+static func grave_only(lines: Array, before: int, said: Dictionary, key: String, day := 0) -> Dictionary:
 	var own := lines.slice(before).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
 	if not own.is_empty():
-		said["grave:" + key] = true
+		said["grave:" + key] = day
 		return {"lines": own}
-	if said.has("grave:" + key):
+	if int(said.get("grave:" + key, -1)) == day:
 		return {"lines": lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet").slice(0, 1)}
 	return {}
 
@@ -335,7 +385,8 @@ func _note_met() -> void:
 ## What was said is kept for the day, in the town's book. "" where the theme has no voices.
 func _voice(a: SettlementCrowd.Agent, b: Dictionary) -> String:
 	var v := _today(a, b)
-	return String(SettlementVoice.pick(v["facts"], a.r, _now(), int(v["day"]), v["said"], crowd().seed_val, heard).get("text", ""))
+	var p := SettlementVoice.pick(v["facts"], a.r, _now(), int(v["day"]), v["said"], crowd().seed_val, heard)
+	return TalkWords.with_subject(p, a.age == "child", int(v["day"]) + AiData.key_id(a.name)) if not p.is_empty() else ""
 
 
 func _now() -> Dictionary:
@@ -410,7 +461,7 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 			mem.tell(player_slot, sid, a.name, row, _tick())
 			if greeted:
 				out.pop_front()
-			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious"}.get(String(row["kind"]), "pleased")})
+			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious", "afar_blood": "stern", "blood": "stern", "slain": "weary", "beast": "weary", "afar_beast": "curious"}.get(String(row["kind"]), "pleased")})
 			greeted = false
 			break
 	if greeted:
@@ -444,7 +495,7 @@ func _trouble(npc: int) -> Array:
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
 		if String(t.rec["id"]) == _cur:
 			for line: String in PlaceTroubles.talk_lines(host, player_slot, int(t.rec.get("settlement_id", 0))):
-				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad"})
+				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad", "fresh": true, "trouble": true})
 	return out
 
 
@@ -454,6 +505,10 @@ func _scene_choice(choice: String) -> Dictionary:
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 	if choice == ValleySchools.ASK:                    # cloud SK
 		return ValleySchools.talk_choice(self)
+	if choice.begins_with("family:"):                  # lane N
+		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
+	if choice.begins_with(TownSavedFor.PREFIX):      # cloud W
+		return last_response.duplicate(true).merged({"lines": TownSavedFor.told(host, talking_key).map(func(t: String) -> Dictionary: return {"who": talking, "text": t, "kind": "topic"})}, true)
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm
@@ -542,9 +597,9 @@ func _player_body() -> Node3D:
 
 # ------------------------------------------------------------------ the portrait and talk-face
 
-func _sun() -> DirectionalLight3D:
+func _suns() -> Array:
 	var air: Variant = host.get("atmosphere_rig") if host != null else null
-	return air.get("sun_light") as DirectionalLight3D if air is Node else null
+	return [air.get("sun_light"), air.get("fill_light")] if air is Node else []
 
 
 func _speaker() -> Dictionary:
@@ -558,7 +613,7 @@ func _speaker() -> Dictionary:
 		if o.key != talking_key and o.rig != null and o.pos.distance_to(a.pos) < 5.0:
 			others.append(TalkLens.face_of(o.rig))
 	return {"face": TalkLens.face_of(a.rig), "yaw": ResidentTalk.yaw_toward(a.pos, me.global_position),
-		"turn": SettlementCrowd.HEAD_YAW_MAX, "others": others, "skip": [] as Array[RID]}
+		"turn": SettlementCrowd.HEAD_YAW_MAX if sc.sits(a) else PI, "others": others, "skip": [] as Array[RID]}
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
@@ -574,6 +629,11 @@ func _speaker_looks(yaw: float) -> void:
 		a.talk_look = yaw
 
 
+func _head_of(key: String) -> Vector3:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a.pos + Vector3.UP * 1.95 if a != null else Vector3.INF
+
+
 func _hold_begin() -> bool:
 	var sc := crowd()
 	return sc != null and sc.hold(held_key, true)
@@ -585,7 +645,15 @@ func _hold_tick(dt: float) -> void:
 	var p := _player_body()
 	if a == null or p == null:
 		return
-	var want := ResidentTalk.yaw_toward(a.pos, p.global_position)
+	if _stood == Vector3.INF:
+		_stood = a.pos
+	elif Vector2(a.pos.x - _stood.x, a.pos.z - _stood.z).length() > AWAY_M:      # led off by others, who hold them now: not ours to let go
+		held_key = ""
+		called_away(talking_key, "other")
+		return
+	if sc.sits(a):
+		return                       # the head comes round, the bench does not
+	var want := _stand_yaw(a.pos, p.global_position)
 	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
 
 

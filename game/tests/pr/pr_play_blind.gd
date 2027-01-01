@@ -27,12 +27,13 @@ extends SceneTree
 ## stuck at a wall or a crowd), "tp" (set down). He is SET DOWN: before the notice board, a stall or the Flagon's door when he
 ## stands more than 45 m off (the walk was done once already), and back in the market at a road walk's end by night when the
 ## hour is past. Every other metre is walked. Cards are answered by their buttons (`pressed`), as a click does.
-## He never goes into the Flagon: he asks for his bed on the step, speaks to nobody who stands within 5 m of its door, and the
-## threshold is held shut for him (FlagonDoor's walking in; twice a man he followed led him through it, and the run was over).
+## The Flagon is the hall in the town (RoomsSwitch): he goes in by its open door, asks for his bed at the bar's end, and speaks with
+## whoever sits there. In a journey with the old rooms he asks on the step and the threshold is held shut for him.
 ## Real time: about 20 minutes a run; 1.25 s a game minute.
 
 const QP := preload("res://tests/pr/pr_play_hands.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
 const DOWN_S := 420.0
 const QUESTIONS := ["ruler", "rumours", "town", "work", "prices", "self"]
 
@@ -102,7 +103,9 @@ func _texts(n: Node, into: Array, cap: int, twice := false) -> void:
 func card_words() -> Array:
 	var w: Array = []
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
-	if card != null and bool(card.call(&"is_open")):
+	if QP.LJ.StallHand.is_open(v):
+		_texts(QP.LJ.StallHand.window(v), w, 80, true)
+	elif card != null and bool(card.call(&"is_open")):
 		_texts(card, w, 80, true)
 	return w
 
@@ -173,6 +176,8 @@ func _ears() -> void:
 		var f := p.nearest_foe(14.0)
 		var by := String(f.get("name", f.get("label", "")))
 		note("hurt", by, "%d" % roundi(_hp - h))
+	if h < 0.5 and _hp >= 0.5 and v.player_actor.downed_t < 0.0 and not v.player_actor.dead:
+		p.log_row("he stands at no health", "hp %s, last hit %s, defeats %d" % [str(h), str(v.player_actor.last_hit).left(400), int(v.get(&"_defeat_seq"))])
 	_hp = h
 	var tp: Variant = v.hud.get(&"_target_panel")
 	if tp is Control and (tp as Control).visible:
@@ -203,6 +208,26 @@ func press(action: StringName) -> void:
 
 
 func close() -> void:
+	if p.card_ids().has("refuse") and p.card_ids().has("pay"):      # somebody of the realm's at the bridge or with the roll: he pays, as a man on his way does
+		show("Somebody of the realm's", card_words())
+		if await p.press_card("pay"):
+			await p.frames(12)
+			note("act", "", "I paid what the realm asked.")
+	for id: String in p.card_ids():                 # the watch wants an answer, and no Esc is one
+		if id.begins_with("arrest:"):
+			show("The watch", card_words())
+			var pick := QP.choose(p.card_ids(), ["pay", "word", "quiet", "go"], ["resist", "fight", "bribe"])
+			if pick == "" or not await p.press_card(pick):
+				for other: String in p.card_ids():
+					if not other.contains("resist") and await p.press_card(other):
+						pick = other
+						break
+			await p.frames(20)
+			note("act", "", "I answered the watch: " + pick)
+			break
+	if p.card_ids().has("wait_out") and await p.press_card("wait_out"):      # in the cell: he sits it out
+		await p.frames(60)
+		note("act", "", "I sat in the lock-up till they let me go.")
 	if await p.close_all() == 99:
 		p.log_row("Esc x6", "STUCK: " + p.panel(), "key")
 		note("fault", "", "the window would not close with Esc: " + p.panel())
@@ -213,9 +238,20 @@ func _far(to: Vector3) -> float:
 	return Vector2(to.x - q.x, to.z - q.z).length()
 
 
+## Out of the Flagon's hall he goes by its door, not at the wall that stands before what he wants.
+func _out_of_the_hall(to: Vector3) -> void:
+	var ls := v.world.landscape
+	if not FlagonDoor.of(v).own_hall() or v._in_dungeon or not bool(ls.call(&"in_tavern", v.player_actor.global_position)) or bool(ls.call(&"in_tavern", to)):
+		return
+	var e := FlagonDoor.of(v).entry()
+	await p.walk_keys((e["door"] as Vector3) - (e["out_dir"] as Vector3) * 1.4, 0.5, 8.0)
+	await p.walk_keys((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.0, 0.5, 5.0)
+
+
 ## Walks there by keys; set down 6 m short when it is more than 45 m off and `walk` is not asked.
 func come(to: Vector3, stop: float, walk := false) -> void:
 	p.stop_on_prompt = false
+	await _out_of_the_hall(to)
 	if not walk and _far(to) > 45.0:
 		var q := v.player_actor.global_position
 		var d := Vector3(q.x - to.x, 0, q.z - to.z).normalized()
@@ -342,7 +378,9 @@ func _wares() -> void:
 	for it: ItemModel in w.their_things():
 		var nm := it.display_name.to_lower()
 		if nm.contains("bread") or nm.contains("loaf"):
-			w._choose(it, false)
+			for k: Variant in (w._socks as Dictionary).values():      # he presses the ware, then the button
+				if is_instance_valid(k) and (k as ItemSocket).item == it:
+					(k as ItemSocket).pressed.emit()
 			await p.frames(2)
 			var b := w.find_child("ActButton", true, false) as Button
 			if b != null:
@@ -362,6 +400,8 @@ func _panel() -> Node:
 
 ## Would the straight way to `to` bring him to the Flagon's threshold?
 func _by_the_door(to: Vector3) -> bool:
+	if FlagonDoor.of(v).own_hall():
+		return false                       # an open door into a hall of the town: there is no other place behind it
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	var at := v.player_actor.global_position
 	var near := Geometry2D.get_closest_point_to_segment(Vector2(door.x, door.z), Vector2(at.x, at.z), Vector2(to.x, to.z))
@@ -580,6 +620,8 @@ func _is_door(pr: String) -> bool:
 func _stand_before(at: Vector3, want := "") -> String:
 	await come(at, 1.8)
 	for k in 9:
+		if v._is_any_modal_open():                 # the bridge's warden, or whoever else steps up
+			await close()
 		p.look_at(at)
 		await p.frames(4)
 		var pr := p.hud_prompt()
@@ -588,6 +630,14 @@ func _stand_before(at: Vector3, want := "") -> String:
 		var a := TAU * k / 8.0
 		await p.walk_keys(at + Vector3(sin(a), 0, cos(a)) * 1.8, 0.5, 2.0)
 	return ""
+
+
+var goes_along := true             # "You go with them and are there in 2 days": the days between pass behind the card
+
+
+## The answers he passes over while another is left.
+func _puts_off() -> Array:
+	return ["leave", "close", "later", "give_up"] + ([] if goes_along else ["story:along"])
 
 
 ## E, and the card heard out: the first answer that is no "later", until none is left.
@@ -605,7 +655,7 @@ func _hear_out(src: String) -> void:
 		var said := ""
 		for id: String in p.card_ids():
 			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-			if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+			if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not _puts_off().any(func(x: String) -> bool: return id.contains(x)):
 				pick = id
 				said = b.text
 		if pick == "" or not await p.press_card(pick):
@@ -640,6 +690,8 @@ func follow_marks(asker_only := false) -> void:
 		if far > 130.0:
 			await p.teleport(at + (v.player_actor.global_position - at).normalized() * 60.0)
 		await folk_round(at, 25.0)
+		if stands_his_ground and not p.nearest_foe(30.0).is_empty():
+			await _clear(next)
 		var pr := await _stand_before(at)
 		if pr == "":
 			note("act", "", "I went to the mark on my map (%s), and there was nothing there for me to do." % next)
@@ -654,6 +706,20 @@ func follow_marks(asker_only := false) -> void:
 		for k: String in now:
 			if not marks.has(k) and not _followed.has(k):
 				_followed[k] = false
+
+
+var stands_his_ground := false      # a fighter: what bars the place his mark names is fought
+
+
+## Fights whatever is near till nothing is, he is down, or he has had enough (under a quarter of his health he goes).
+func _clear(what: String) -> void:
+	for _k in 6:
+		if p.nearest_foe(30.0).is_empty() or v.player_actor.hp < 25.0:
+			break
+		var r := await p.fight(40.0, what)
+		note("act", "", "I fought (%s). Health %d before, %d after%s." % [what, r.hp0, r.hp1, "; I was beaten down" if r.downed else ""])
+		if r.downed:
+			break
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
@@ -764,8 +830,11 @@ func _ended_below() -> bool:
 
 ## The notice said whom to ask and where, and the screen says who asks for him next: he goes there, hears it out and gives the
 ## first answer that takes him on (never "later" or "leave it"). At most four people at a time; whom he misses he misses.
+var every_story := false          # keeps the appointments of every line that has begun, not only of what he took on himself
+
+
 func follow_errand() -> void:
-	if took_line == "":
+	if took_line == "" and not every_story:
 		return
 	p.doing = "following the errand"
 	var stories: Object = ValleyLife.of(v).provider("stories")
@@ -773,18 +842,19 @@ func follow_errand() -> void:
 	for _k in 6:
 		var spot := {}
 		for s: Dictionary in stories.call(&"spots", v):
-			if String(s.get("line", "")) == took_line and not heard.has(String(s["at"]) + str(s.get("who", {}))):
+			if spot.is_empty() and String(s.get("line", "")) != "" and (every_story or String(s["line"]) == took_line) and not heard.has(String(s["at"]) + str(s.get("who", {}))):
 				spot = s
 		if spot.is_empty():
 			break
 		var at: Vector3 = spot["pos"]
+		var line := String(spot["line"])
 		heard[String(spot["at"]) + str(spot.get("who", {}))] = true
 		await come(at, 1.6)
 		var ok := false
 		for k in 9:
 			p.look_at(at)
 			await p.frames(4)
-			if String(v.interact_target().get("id", "")).ends_with(took_line) and p.hud_prompt() != "":
+			if String(v.interact_target().get("id", "")).ends_with(line) and p.hud_prompt() != "":
 				ok = true
 				break
 			var a := TAU * k / 8.0
@@ -806,7 +876,7 @@ func follow_errand() -> void:
 			var said := ""
 			for id: String in p.card_ids():
 				var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not _puts_off().any(func(x: String) -> bool: return id.contains(x)):
 					pick = id
 					said = b.text
 			if pick == "":
@@ -913,6 +983,20 @@ func _at_flagon() -> bool:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
+	if FlagonDoor.of(v).own_hall():      # in by the open door; the bed is asked for at the bar's end
+		if (v.player_actor.global_position - door).dot(od) > -0.5:
+			await come(door + od * 2.0, 0.6)
+			await p.walk_keys(door - od * 1.4, 0.4, 5.0)
+		var bar := FlagonDoor.of(v).rest_point(Vector3.ZERO)
+		var words: String = String(ScreenWordsT.w("valley.hall.prompt_bed")).to_lower()
+		for _t in 3:
+			await p.walk_keys(bar, 0.4, 6.0)
+			p.look_at(FlagonHall.of(v).at("bed"))
+			await p.frames(45)
+			if p.hud_prompt().to_lower().contains(words):
+				return true
+		p.how["step"] += 1
+		return await QP.LJ.stand_for_rest(self, v, 4)      # a crowd in the way: the driver's own steps
 	await come(door + od * 2.0, 0.6)
 	for k in 10:
 		p.look_at(door + od * 10.0)
@@ -1005,7 +1089,9 @@ func _boot() -> bool:
 	var tmp := OS.get_user_data_dir().path_join("blind_" + String(opt.tag))
 	DirAccess.make_dir_recursive_absolute(tmp)
 	ValleyArrival.ask_without_window = true
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS      # what a journey of today gets: the evening in the town's own hall
 	var launcher: RealmLauncher = FD.make_launcher(self, tmp, String(opt.tag))
+	FlagonDoor.one_verb = true
 	await _raw(4)
 	var menu := launcher.menu_node
 	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
@@ -1037,7 +1123,8 @@ func _boot() -> bool:
 	p.j = {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
 	p.t0_tick = p.tick()
 	process_frame.connect(_ears)
-	FlagonDoor.of(v).set_physics_process(false)
+	if not FlagonDoor.of(v).own_hall():
+		FlagonDoor.of(v).set_physics_process(false)
 	var t1 := Time.get_ticks_msec()
 	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t1 < 60000:
 		await p.frames(1)

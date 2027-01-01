@@ -22,6 +22,8 @@ const FIRE_SPREAD_INTERVAL_S := 2.4
 const SUBMERGE_CUTOFF_HZ := 550.0
 const SUBMERGE_RESONANCE := 0.45
 const MAX_BRIDGE_LOG := 256
+## What a body does to itself: RigActor.noise -> the row of deeds.json.
+const BODY_DEEDS := {&"yield": "body.kneels", &"sits": "body.sits", &"rises": "body.rises", &"bench_takes": "seat.takes", &"bench_lets_go": "seat.lets_go"}
 
 ## Canonical weapon family -> Batch-1 swing cue (mirrors data/audio/sound_requests.json).
 const WEAPON_SWING_CUES := {
@@ -206,6 +208,12 @@ const UI_FOLEY_CUES := {
 	&"ui_notice_chime": &"ui_notice_chime",
 	&"level_unlock": &"ui_level_unlock",
 	&"ui_level_unlock": &"ui_level_unlock",
+	&"task_begun": &"task_begun",         # the journal's card (ui/hud/task_card.gd): begun, moved on, done, lost
+	&"task_moved": &"task_moved",
+	&"task_done": &"task_done",
+	&"task_lost": &"task_lost",
+	&"button_click": &"ui_click",
+	&"ui_refuse": &"ui_click",
 	&"parchment": &"page_turn",
 	&"parchment_turn": &"page_turn",
 	&"page_turn": &"page_turn",
@@ -700,6 +708,10 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		_record_bridge_event(&"dodge", r, {"actor_id": actor.actor_id, "kind": kind})
 		return
 
+	if BODY_DEEDS.has(kind):                    # he kneels, sits down, gets up
+		deed(BODY_DEEDS[kind], pos, slot)
+		return
+
 	if kind == &"jump":
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"step")
@@ -865,6 +877,31 @@ func play_deed(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.0
 func deed(when: String, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0) -> Dictionary:
 	var row: Array = _deeds.get(when, [])
 	return play_deed(StringName(String(row[0])), pos, slot, pitch, float(row[1]) + vol_db, float(row[2])) if row.size() >= 3 else {}
+
+
+## The deed `when` in the scene `host` (whoever has an `audio_bridge`), at `pos` or, without one, at breast height of the hero
+## it shows. {} where the scene has no bridge: nothing is owed there.
+static func told(host: Node, when: String, pos := Vector3.INF) -> Dictionary:
+	var b := _of(host)
+	if b == null:
+		return {}
+	if not pos.is_finite():
+		var who: Variant = host.get(&"player_actor")
+		if not (who is Node3D and is_instance_valid(who)):
+			return {}
+		pos = (who as Node3D).global_position + Vector3.UP
+	return b.deed(when, pos)
+
+
+## The same for a deed that goes on, under `at`; null where nothing is owed.
+static func told_loop(host: Node, when: String, at: Node) -> LoopVoice:
+	var b := _of(host)
+	return b.deed_loop(when, at) if b != null else null
+
+
+static func _of(host: Node) -> WorldAudioBridge:
+	var b: Variant = host.get(&"audio_bridge") if host != null and is_instance_valid(host) else null
+	return b as WorldAudioBridge if b is WorldAudioBridge and is_instance_valid(b) else null
 
 
 ## A deed that goes on (LoopVoice under `at`): the caller ends it with leave(). null when there is no row.
@@ -1719,7 +1756,7 @@ func tick(delta: float) -> void:
 			continue
 		if actor.is_swimming:
 			rec["stroke_n"] = _swim_stroke(actor, int(rec["stroke_n"]))
-		elif actor.is_on_floor() and actor.anim != null:
+		elif actor.is_on_floor() and actor.anim != null and not actor.is_riding():      # (in the saddle his legs go with the horse: her hoofs are the steps)
 			var hc := int(floor(actor.anim.phase / PI))
 			if actor.anim.speed > 0.35:
 				if hc != int(rec["last_half_cycle"]):

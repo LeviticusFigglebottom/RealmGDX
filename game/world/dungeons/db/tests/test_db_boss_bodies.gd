@@ -11,6 +11,7 @@ extends SceneTree
 ##   BB5  a hall too low, for the rule or for him, reads "low" and only drops what needs the height: he fights on in it
 ##   BB6  an arm he lost to his own false stroke (rec.maimed_s) leaves him the plain blow alone (planted beside it: whole)
 ##   BX   one stroke is one stroke: in mid-swing, from behind, in his last phase, at most `deal_k_max` plain blows (planted: more)
+##   BB7  every body a boss is given by name is there, so that no join loses one unseen (planted: a name nobody has)
 ##   planted: BF1 one reach for every blow is caught by BB2's measure; BF2 a boss who turns his face and strikes meanwhile;
 ##        BF3 a load that gives him less health than he was left with
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_bodies.gd
@@ -42,6 +43,25 @@ func _ok(id: String, cond: bool, what: String) -> void:
 	_passed += int(cond)
 	_failed += int(not cond)
 	print("  [%s] [%s] %s" % ["PASS" if cond else "FAIL", id, what])
+
+
+## Which lords' own bodies (`body` in data/dungeons/db/bosses.json) are not all there: the figure's file, its bake, or its row among
+## the species, without which the game gives him a borrowed one. NOT_MADE: named there already, not made yet.
+const NOT_MADE := ["boss_smuggler_queen", "boss_gaoler", "boss_sapper_captain"]
+
+static func gone(bosses: Array, species: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for b: Dictionary in bosses:
+		var id := String(b.get("body", ""))
+		if id == "" or id in NOT_MADE:
+			continue
+		if not FileAccess.file_exists(DataRoot.path("creatures/%s.json" % id)):
+			out.append(id + ": no figure")
+		elif not ResourceLoader.exists("res://creatures/baked/%s.res" % id):
+			out.append(id + ": no bake")
+		elif not species.has(id):
+			out.append(id + ": no row among the species")
+	return out
 
 
 func _initialize() -> void:
@@ -146,6 +166,12 @@ func _new_phase(s: float, fault := false) -> Dictionary:
 
 func _run() -> void:
 	print("== test_db_boss_bodies ==")
+	var bosses: Array = DbBossBook.data().get("bosses", [])
+	var named := bosses.filter(func(b: Dictionary) -> bool: return String(b.get("body", "")) != "" and not String(b.body) in NOT_MADE).size()
+	var gone_now := gone(bosses, DbBossBook.species_ids())
+	var fault := gone(bosses + [{"body": "boss_nobody"}], DbBossBook.species_ids())
+	_ok("BB7", named >= 22 and gone_now.is_empty(), "%d bodies named, gone: %s" % [named, gone_now])
+	_ok("BB7", fault.has("boss_nobody: no figure"), "planted: a body that is not there is named: %s" % [fault])
 	vs = DelveBotRun.boot("")
 	world = DelveBotWorld.new()
 	root.add_child(world)
@@ -238,8 +264,15 @@ func _run() -> void:
 	_ok("BB5", int(low.low.phase) == 1 and int(low.low.wound_up) > 0 and int(low.his.phase) == 1 and int(low.his.wound_up) > 0, "and in a low hall the fight goes on into its phases")
 	# BB3
 	_stand()
+	var own_figure: Variant = bl.boss_rec().get("figure", "")
+	var has_face := MonsterLook.clips(String(own_figure)).has("signature")      # the lords' bodies have faces now: he is asked in a body that has none
+	bl.boss_rec()["figure"] = "brown_bear"
 	var plain := _new_phase(1.0)
 	var was_kind := String(plain.kind)
+	bl.boss_rec()["figure"] = own_figure
+	if has_face:
+		_stand()
+		_ok("BB3", String(_new_phase(1.0).kind) == "" and bl.turns_until > 0.0, "his own body has one, and turns it instead (%s)" % own_figure)
 	var f := Faces.new()
 	DbBossLive.faces = f
 	_stand()

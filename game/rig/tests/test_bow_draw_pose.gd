@@ -44,6 +44,29 @@ func _measure(actor: RigActor, bow: Node3D) -> Dictionary:
 		line = (hl - nock).normalized().dot(fwd)}
 
 
+## How far his bow hand trembles in a second and a half of holding, metres: off the mean of its own way over a fifth of a second, so that
+## his breath and the last of the draw, slow both of them, are not counted.
+func _shakes(actor: RigActor, how_tired: float) -> float:
+	var hand := actor.rig.bones[&"hand_l"] as Node3D
+	var way := PackedVector3Array()
+	for i in 120:
+		actor.anim.aim_off = Vector2.ZERO
+		actor.anim.tired = how_tired
+		actor.anim._bow_wind_t = 1.0
+		actor.anim._bow_hold_t = 1.0
+		actor.fsm.state = ActionFSM.State.WINDUP
+		actor.anim.bow_draw_weight = 1.0
+		actor._pose(actor.anim.evaluate(DT))
+		way.append(actor.to_local(hand.global_position))
+	var most := 0.0
+	for i in range(36, way.size() - 6):
+		var mean := Vector3.ZERO
+		for k in range(-6, 7):
+			mean += way[i + k] / 13.0
+		most = maxf(most, way[i].distance_to(mean))
+	return most
+
+
 ## Degrees between the drawn arrow and the way he aims, straight before him and `up` degrees over the level.
 func _aimed(actor: RigActor, bow: Node3D, up: float) -> float:
 	for i in 20:
@@ -98,6 +121,16 @@ func _run() -> void:
 	check(float(bow.get("draw_amount")) >= 0.99, "the bow shows its full-draw frame (draw_amount %.2f)" % float(bow.get("draw_amount")))
 	var arrow: Node3D = bow.get("arrow_node")
 	check(arrow != null and arrow.visible, "an arrow is nocked at full draw")
+	# The arms shake at full draw; more in one who is out of wind, and the arrow still goes where he aims to within a hand
+	actor.fsm.begin_attack(&"right", true)
+	var fresh := _shakes(actor, 0.0)
+	var spent := _shakes(actor, 1.0)
+	RigAnimator.bow_tires = false
+	var lies := _shakes(actor, 1.0)
+	RigAnimator.bow_tires = true
+	check(fresh > 0.0005 and fresh < 0.008, "held at full draw his bow hand moves %.1f mm to and fro" % (fresh * 1e3))
+	check(spent > fresh * 1.5 and spent < 0.03, "out of wind it shakes %.1f mm" % (spent * 1e3))
+	check(lies < fresh * 1.5, "planted fault: one who never tires shakes %.1f mm" % (lies * 1e3))
 	stage.queue_free()
 	await process_frame
 	print("BOW DRAW POSE: %d checks, %d failed" % [checks, fails])

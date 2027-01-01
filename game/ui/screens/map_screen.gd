@@ -23,6 +23,7 @@ signal land_pinned(player_slot: int, at: Vector2, label: String)
 signal land_unpinned(player_slot: int)
 signal land_surveyed(player_slot: int)   # he looks about him: what he sees goes on the chart
 signal land_marked(player_slot: int, kind: String)
+signal close_asked()                       # its own Close, while the window's is away with the title
 signal land_unmarked(player_slot: int, id: int)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -35,6 +36,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # chart_source.gd's
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
+const COUNTRY_SHAPE := 1.22              # the whole country is as broad as it is high: so is its frame, with a margin for the names
 const COLUMN_DU := 264.0                 # the column beside the chart: its words and buttons go on to a second line, they never widen it
 const MATTERS := ["shortage", "famine", "feud", "threat", "debt", "missing_person", "succession", "plot_forming", "caravan_missing", "ambition_blocked", "heresy", "siege",
 	"lost_item", "fire", "opportunity", "crisis", "granary_burnt", "grain_relief", "raid_threat", "raiders_cleared"]
@@ -83,6 +85,9 @@ var _slot_lbl: Label
 var _title_lbl: Label
 var _btn_local: Button
 var _btn_world: Button
+var _btn_fold: Button
+var _btn_close: Button
+var _folded := false                           # the column beside the chart is put away
 var _sky_lbl: Label
 var _error_panel: PanelContainer
 var _error_lbl: Label
@@ -90,7 +95,11 @@ var _canvas_panel: PanelContainer
 var _map_canvas: Canvas
 var _legend_box: HFlowContainer
 var _keys_lbl: Label
+var _split: HBoxContainer
+var _left: VBoxContainer
+var _side: VBoxContainer                       # beside the whole country: the legend and the keys, so that the sheet is as high as the page
 var _chart_source := Callable()               # (sites) -> what chart_source.gd reads; asked while the page is up
+var way_source := Callable()                  # (a town's id) -> {no_road, way} at this hour, over what set_sites was told; asked at each refresh
 var _chart := {}
 var _chart_t := 0.0
 var _inspector_panel: PanelContainer
@@ -195,6 +204,7 @@ func _keep_where_true() -> void:
 		_render_inspector()
 		return
 	l.text = here
+	_say_task_words()
 	_say_survey()
 
 
@@ -349,6 +359,7 @@ func select_site(site_id: int) -> bool:
 	for s: Dictionary in _sites:
 		if int(s.get("id", 0)) == site_id:
 			_selected_site_id = site_id
+			_folded = false                       # what is known of it stands in the column
 			clear_error()
 			_render_all()
 			_bring(site_id)
@@ -358,6 +369,7 @@ func select_site(site_id: int) -> bool:
 	for p: Dictionary in _chart.get("places", []):
 		if int(p["id"]) == site_id and bool(p["known"]):
 			_selected_site_id = site_id
+			_folded = false
 			clear_error()
 			_render_all()
 			_bring(site_id)
@@ -376,11 +388,15 @@ func _turn_to_chosen() -> void:
 	var foot := _inspector_box.get_node_or_null("Foot") as Control
 	if rule == null or foot == null:
 		return
-	var high := _inspector_scroll.size.y
-	var full := foot.position.y - _inspector_box.get_theme_constant("separation")
-	foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
-	await get_tree().process_frame
-	if is_instance_valid(rule):
+	for _i in 4:                                  # a wrapping line may find its height a frame later and push the section on
+		var high := _inspector_scroll.size.y
+		var full := foot.position.y - _inspector_box.get_theme_constant("separation")
+		foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
+		await get_tree().process_frame
+		if not is_instance_valid(rule) or not rule.is_inside_tree():
+			return
+		if absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0:
+			return
 		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
@@ -558,6 +574,8 @@ func refresh() -> void:
 			rs["id"] = sid
 			if not rs.has("pos") or not (rs["pos"] is Vector2):
 				rs["pos"] = _deterministic_pos_for_id(sid, idx, _raw_sites.size())
+			if way_source.is_valid() and String(rs.get("kind", "")) == "settlement":
+				rs.merge(way_source.call(sid) as Dictionary, true)
 			if chron_by_id.has(sid):
 				var cs: Dictionary = chron_by_id[sid]
 				if not rs.has("population"):
@@ -872,6 +890,11 @@ func _ensure_ui() -> void:
 	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
+	_btn_fold = Button.new()
+	_btn_fold.name = "FoldButton"
+	_btn_fold.custom_minimum_size = Vector2(184, 0)      # wide enough for either of its words
+	_btn_fold.pressed.connect(func() -> void: fold_column(not _folded))
+	zoom_row.add_child(_btn_fold)
 	_sky_lbl = Label.new()
 	_sky_lbl.name = "SkyLine"
 	_sky_lbl.theme_type_variation = "SubtitleLabel"
@@ -880,6 +903,12 @@ func _ensure_ui() -> void:
 	_sky_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_sky_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zoom_row.add_child(_sky_lbl)
+	_btn_close = Button.new()                         # the window's own is away with its title while the country has all of it
+	_btn_close.name = "MapCloseButton"
+	_btn_close.text = ScreenWords.w("screen.hub.close")
+	_btn_close.visible = false
+	_btn_close.pressed.connect(func() -> void: close_asked.emit())
+	zoom_row.add_child(_btn_close)
 
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorBanner"
@@ -930,13 +959,22 @@ func _ensure_ui() -> void:
 	_map_canvas.name = "CartographicCanvas"
 	_map_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map_canvas.custom_minimum_size = Vector2(220, 160)
+	_map_canvas.custom_minimum_size = Vector2(CHART_LEAST, 160)
 	_map_canvas.site_clicked.connect(select_site)
 	_map_canvas.land_clicked.connect(_on_land_clicked)
 	_map_canvas.held_changed.connect(_say_keys)
 	_map_canvas.focus_entered.connect(_say_keys)
 	_map_canvas.focus_exited.connect(_say_keys)
 	_canvas_panel.add_child(_map_canvas)
+
+	_split = split
+	_left = left
+	_side = VBoxContainer.new()
+	_side.name = "LegendColumn"
+	_side.add_theme_constant_override("separation", 6)
+	_side.visible = false
+	split.add_child(_side)
+	split.resized.connect(_shape_page)
 
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "SiteInspectorPanel"
@@ -984,10 +1022,71 @@ func _render_all() -> void:
 	for b: Button in [_btn_local, _btn_world]:
 		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
+	Page.toolbar_button(_btn_fold, page_theme(), text_scale, false)
+	Page.toolbar_button(_btn_close, page_theme(), text_scale, false)
+	_btn_fold.text = _words("unfold" if _folded else "fold")
+	_btn_close.visible = wants_window()
 	_btn_world.text = tr_key("screen.map.whole_country" if _chart.has("finer") else "screen.map.whole_valley")
 
 	_sync_canvas()
 	_render_inspector()
+
+
+## The whole country asks for all of the window: the title and the tabs leave it their height.
+func wants_window() -> bool:
+	return _zoom_mode == ZOOM_WORLD and _chart.has("finer")
+
+
+## The column beside the chart folded away, or out again.
+func fold_column(on: bool) -> void:
+	_folded = on
+	_render_all()
+
+
+## The legend stands beside the chart in a narrow strip, so that the paper has the page's height. The whole country is square: its
+## frame is, and what the frame leaves goes to the column. Near, the chart has all the breadth beside the two. With the column folded away the
+## chart has all of it.
+static var planted_legend_below := false      # tests: the legend under the chart, as it was near
+static var planted_legend_beside := false     # tests: beside it in every window, as it was until 30 December
+const CHART_LEAST := 220.0
+
+
+## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
+func _room_px() -> float:
+	var ends := _split.get_global_rect().end.x
+	var past := 0.0
+	var up := _split.get_parent()
+	while up is Control:
+		if (up as Control).clip_contents or up is ScrollContainer:
+			past = maxf(past, ends - (up as Control).get_global_rect().end.x)
+		up = up.get_parent()
+	return _split.size.x - past
+
+
+func _shape_page() -> void:
+	var square := wants_window()
+	var side := 120.0
+	for c: Control in _legend_box.get_children():
+		side = maxf(side, c.get_combined_minimum_size().x)
+	# Beside the chart the legend leaves it its height, where all three have room; in a small window at a large text the page grew past
+	# the window's edge with them, and there it stands under the chart.
+	var gap := float(_split.get_theme_constant("separation"))
+	var column := 0.0 if _folded else _inspector_panel.get_combined_minimum_size().x + gap
+	var room := _room_px() >= CHART_LEAST + _canvas_panel.get_combined_minimum_size().x - _map_canvas.get_combined_minimum_size().x + gap + side + column
+	var beside := _chart.has("finer") and not planted_legend_below and (room or planted_legend_beside)
+	if beside != _side.visible:
+		_side.visible = beside
+		for c: Control in [_legend_box, _keys_lbl]:
+			c.reparent(_side if beside else _left)
+	_inspector_panel.visible = not _folded
+	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
+	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
+	var wide := 0.0
+	_side.custom_minimum_size.x = side if beside else 0.0
+	if square and not _folded:
+		wide = maxf(CHART_LEAST, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
+	if _left.custom_minimum_size.x != wide:
+		_left.custom_minimum_size.x = wide
 
 
 func _sync_canvas() -> void:
@@ -1003,6 +1102,7 @@ func _sync_canvas() -> void:
 	_map_canvas.finer = _chart.get("finer", Callable())
 	_map_canvas.places = _chart_places()
 	_map_canvas.lands.assign(_chart.get("lands", []))
+	_map_canvas.to_come = _chart.get("to_come", PackedVector2Array())
 	_map_canvas.hero = _chart.get("hero", {})
 	_map_canvas.goal = _chart.get("goal", {})
 	_map_canvas.pins = pins
@@ -1012,6 +1112,7 @@ func _sync_canvas() -> void:
 	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
+	_shape_page()
 	_map_canvas.redraw()
 	_map_canvas.ask_finer()
 	_sync_legend.call_deferred()
@@ -1038,7 +1139,7 @@ func _sync_legend() -> void:
 	_legend_box.set_meta(&"kinds", kinds)
 	_clear_box(_legend_box)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for k: String in ["hero", "goal", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
+	for k: String in ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
 		if not kinds.has(k):
 			continue
 		var row := HBoxContainer.new()
@@ -1052,11 +1153,13 @@ func _sync_legend() -> void:
 		l.text = _words("legend." + k)
 		row.add_child(l)
 		_legend_box.add_child(row)
+	_shape_page()
 
 
 func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
 	var c := ci.size * 0.5
-	_map_canvas.draw_sign(ci, k, c + Vector2(0, (11.0 if k in ["goal", "pin"] else 0.0) * u), (21.0 if k in ["goal", "pin"] else 15.0) * u)
+	var tall := k in ["goal", "pin", "call"]
+	_map_canvas.draw_sign(ci, k, c + Vector2(0, (11.0 if tall else 0.0) * u), (21.0 if tall else 15.0) * u)
 
 
 func _render_inspector() -> void:
@@ -1067,7 +1170,9 @@ func _render_inspector() -> void:
 	var turned := rule != null and _inspector_scroll.scroll_vertical > 0 and absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0
 	var room := foot.custom_minimum_size.y if foot != null else 0.0
 	_clear_box(_inspector_box)
-	_write_inspector()
+	if not _write_reading():
+		_write_inspector()
+		_list_readings()
 	foot = Control.new()
 	foot.name = "Foot"
 	foot.custom_minimum_size.y = room if turned else 0.0
@@ -1080,9 +1185,61 @@ func _render_inspector() -> void:
 			again.grab_focus.call_deferred()
 
 
+## (player_slot) -> what he has read below ground, by place (SiteReadings.places). It stands beside the chart: a list, and each place's texts.
+var places_read := Callable()
+var _reading_of := ""
+
+
+func _list_readings() -> void:
+	var of: Array = places_read.call(player_slot) if places_read.is_valid() else []
+	if of.is_empty():
+		return
+	_inspector_box.add_child(HSeparator.new())
+	_inspector_box.add_child(Page.line(tr_key("screen.map.read_there"), "SectionLabel"))
+	for p: Dictionary in of:
+		var b := Button.new()
+		b.name = "Read_%s" % String(p["site_id"]).validate_node_name()
+		b.text = String(p["title"])
+		b.pressed.connect(open_reading.bind(String(p["site_id"])))
+		_inspector_box.add_child(b)
+		Page.list_row(b, page_theme(), text_scale, false)
+
+
+func open_reading(site_id: String) -> void:
+	_reading_of = site_id
+	for p: Dictionary in _chart.get("places", []):
+		if String(p.get("key", "")) == site_id and site_id != "":
+			select_site(int(p["id"]))
+			break
+	_render_inspector()
+	_inspector_scroll.scroll_vertical = 0
+	var back := _inspector_box.get_node_or_null("BackToMap") as Button
+	if back != null:
+		back.grab_focus()
+
+
+func _write_reading() -> bool:
+	if _reading_of == "" or not places_read.is_valid():
+		return false
+	for p: Dictionary in places_read.call(player_slot):
+		if String(p["site_id"]) == _reading_of:
+			var back := Button.new()
+			back.name = "BackToMap"
+			back.text = tr_key("screen.map.back_from_reading")
+			Page.word_tab(back, page_theme(), text_scale, false)
+			back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			back.pressed.connect(open_reading.bind(""))
+			_inspector_box.add_child(back)
+			JournalScreen.write_place(_inspector_box, p)
+			return true
+	_reading_of = ""
+	return false
+
+
 func _write_inspector() -> void:
 	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.22)
 	_say_where()
+	_say_task()
 	_offer_survey()
 
 	if _inspector_box.get_child_count() > 0:
@@ -1261,6 +1418,40 @@ func _say_where() -> void:
 	_inspector_box.add_child(l)
 
 
+## Then the quest he follows: its name, how far and which way, and what is to be done.
+func _say_task() -> void:
+	if task_name() == "":
+		return
+	var head := _said("TaskHead")
+	head.theme_type_variation = "SectionLabel"
+	head.text = _words("task")
+	_said("TaskName", false)
+	_said("TaskWay")
+	_said("TaskLine", false)
+	_say_task_words()
+
+
+func task_name() -> String:
+	return String((_chart.get("goal", {}) as Dictionary).get("name", ""))
+
+
+func _say_task_words() -> void:
+	var name_lbl := _inspector_box.find_child("TaskName", true, false) as Label
+	if name_lbl == null:
+		return
+	var g: Dictionary = _chart["goal"]
+	name_lbl.text = task_name()
+	var way := _inspector_box.find_child("TaskWay", true, false) as Label
+	var hero: Dictionary = _chart.get("hero", {})
+	way.visible = hero.has("at") and not bool(hero.get("below", false))       # underground the compass leads him, not the country's map
+	if way.visible:
+		var m := (g["at"] as Vector2).distance_to(hero["at"])
+		way.text = _words("here") if m < 12.0 else _words("task_way").format({"far": _paces(m), "way": _way(hero["at"], g["at"])})
+	var line := _inspector_box.find_child("TaskLine", true, false) as Label
+	line.text = String(g.get("line", ""))
+	line.visible = line.text != "" and line.text != name_lbl.text
+
+
 func _said(node_name: String, small := true) -> Label:
 	var l := Label.new()
 	l.name = node_name
@@ -1272,9 +1463,28 @@ func _said(node_name: String, small := true) -> Label:
 	return l
 
 
+## Tests only (test_mouse_business.gd): the words over the signs take what room they need, as they did.
+static var planted_no_room := false
+
+
+## A label whose words change under the pointer keeps the height of the longest of them. The name of a sign took a second
+## line, the signs stepped down from under the pointer, the name went, and they stepped up again: none could be clicked.
+static func _keep_room(l: Label, texts: Array) -> void:
+	if planted_no_room or l.size.x <= l.custom_minimum_size.x + 1.0:      # not laid out yet: a word a line, and the column would jump
+		return
+	var font := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	var most := 0
+	for t: String in texts:
+		most = maxi(most, roundi(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, px).y / maxf(1.0, font.get_height(px))))
+	var need := ceilf(most * font.get_height(px) + maxi(0, most - 1) * l.get_theme_constant(&"line_spacing"))
+	if not is_equal_approx(l.custom_minimum_size.y, need):
+		l.custom_minimum_size.y = need
+
+
 ## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
 func _survey_shape() -> Array:
-	var ids: Array = [_chart.has("sight")]
+	var ids: Array = [_chart.has("sight"), task_name() != ""]
 	for m: Dictionary in _chart.get("marks", []):
 		ids.append(m["id"])
 	return ids
@@ -1304,6 +1514,8 @@ func _offer_survey() -> void:
 		var full := (_chart["marks"] as Array).size() >= MapKnowledge.NOTES_MAX
 		if full:                                           # none of his own gives way to a new one: he is told, and lifts one himself
 			_said("MarksFull").text = _words("marks_full")
+		var said: Array = MARK_KINDS.map(func(k: String) -> String: return "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
+		head.resized.connect(func() -> void: _keep_room(head, said))
 		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
 		row.add_theme_constant_override("separation", 4)
@@ -1372,6 +1584,16 @@ func where_words() -> String:
 	return where_of(_chart)
 
 
+static func _paces(m: float) -> String:
+	return VoiceWords.count(maxi(10, roundi(m / 10.0) * 10), "pace")
+
+
+## Which way `to` lies, seen from `from`: "north-east".
+static func _way(from: Vector2, to: Vector2) -> String:
+	var d := to - from
+	return _words("way.%d" % posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8))
+
+
 ## Where he stands, said by a chart (ui/map/chart_source.gd read()).
 static func where_of(chart: Dictionary) -> String:
 	var hero: Dictionary = chart.get("hero", {})
@@ -1384,7 +1606,7 @@ static func where_of(chart: Dictionary) -> String:
 		var m := (p["at"] as Vector2).distance_to(hero["at"])
 		if String(p["kind"]) == "town" and m < TOWN_M:
 			town = String(p["name"])
-		elif bool(p["known"]) and float(p.get("area", 0.0)) == 0.0 and m < best_m:            # of a place he only heard of he does not know how far it is
+		elif bool(p["known"]) and not bool(p.get("call", false)) and float(p.get("area", 0.0)) == 0.0 and m < best_m:      # somebody who asks for him is no place; of a place he only heard of he does not know how far it is
 			best_m = m
 			best = p
 	if town == "":
@@ -1392,9 +1614,7 @@ static func where_of(chart: Dictionary) -> String:
 	if best.is_empty():
 		return town
 	var key := "stand_below" if bool(hero.get("below", false)) else ("stand_by" if best_m < 14.0 else "stand_from")
-	var d: Vector2 = (hero["at"] as Vector2) - (best["at"] as Vector2)
-	var way := posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)
-	var said := _words(key).format({"place": best["name"], "far": VoiceWords.count(maxi(10, roundi(best_m / 10.0) * 10), "pace"), "way": _words("way.%d" % way)})
+	var said := _words(key).format({"place": best["name"], "far": _paces(best_m), "way": _way(best["at"], hero["at"])})
 	return _words("stand_in").format({"town": town, "where": said}) if town != "" and not bool(hero.get("below", false)) else said
 
 

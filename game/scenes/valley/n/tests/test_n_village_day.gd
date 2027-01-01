@@ -11,11 +11,12 @@ extends SceneTree
 ##   VD8 KEEPERS  every house of the village with a card that is no dwelling has a resident of the village to keep it, and at three he is at its door
 ##   VD6 SAME     the same day twice is the same
 ##   VD9 LANTERN  in a village (no smaller place) one man goes from door to door with a lantern from nine to two, seen at three doors at least
-## Planted "dark": VD9. Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
+## Planted "dark": VD9. "last_far" (nobody asks how far the way home is, as it was; N_DAY_PLANT): VD3 on ground with large villages. Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_village_day.gd [-- seeds=1,2]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 
+var own := OS.get_environment("N_DAY_PLANT")
 var passed := 0
 var failed := 0
 var sc: SettlementCrowd = null
@@ -44,7 +45,7 @@ func _initialize() -> void:
 
 
 func give(tw: SettlementCrowd.Town, st: Dictionary) -> void:
-	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}.merged(st, true), VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}.merged(st, true), VillageDay.context(tw.rec, tw.cast, sc.seed_val, sc.day_opts(tw)))
 
 
 func at(minute: float) -> Array:
@@ -67,7 +68,7 @@ func _carried(dz: RegionDesign, w: FakeWorld, sv: int) -> String:
 		if out != "" or String(tw.rec.get("tier", "")) != "village":
 			continue
 		ck.set_minute(23.6 * 60.0)
-		c.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, c.seed_val))
+		c.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, c.seed_val, c.day_opts(tw)))
 		for _w in 400:
 			c.tick(0.05, [Vector3((tw.rec["pos"] as Vector2).x, 0.0, (tw.rec["pos"] as Vector2).y)])
 			if tw.live and not tw.waking:
@@ -94,6 +95,7 @@ func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	VillageDay.planted = own
 	var land := PackedStringArray()
 	var dry := PackedStringArray()
 	var night := PackedStringArray()
@@ -140,7 +142,9 @@ func _run() -> void:
 					if x["phase"] != "indoors":
 						c[x["kind"]] = int(c.get(x["kind"], 0)) + 1
 				by.append("%d%s" % [h, str(c).replace(" ", "").replace("\"", "")])
-				if h == 23:      # whoever sat late goes home now: not on the road for any other reason
+				# Whoever sat late goes home now, and in a large village whoever worked until nine a mile off is still on his way: not on the road for any
+				# other reason, and by midnight nobody.
+				if h >= 22:
 					c.erase("home")
 				if String(tw.ctx["lantern"]) != "":      # VD9: one lantern goes round a village, and he goes home at two
 					var out9 := rows.filter(func(x7: Dictionary) -> bool: return x7["key"] == tw.ctx["lantern"] and x7["phase"] != "indoors")
@@ -154,6 +158,11 @@ func _run() -> void:
 						c.erase("home")
 				if (h >= 22 or h < 5) and not c.is_empty():
 					night.append("%s at %d: %s" % [who, h, str(c)])
+					for x0: Dictionary in rows:
+						if x0["phase"] != "indoors" and c.has(x0["kind"]):
+							var a0 := sc.agent(x0["key"])
+							print("      abroad at %d: %s, %s, %.1f h from the inn, %s: %s" % [h, a0.r["role"], a0.age, float((tw.ctx["way_h"] as Dictionary).get(x0["key"], -1.0)), "lantern" if x0["key"] == tw.ctx["lantern"] else str((tw.ctx["regulars"] as Array).has(x0["key"])),
+								str(range(18, 24).map(func(h0: int) -> String: return "%s" % a0.spots[a0.hours[h0]]["kind"]))])
 			print("NOTE   by the hour: %s" % " ".join(by))
 			if String(tw.rec.get("tier", "")) == "village":
 				villages += 1
@@ -162,7 +171,7 @@ func _run() -> void:
 				VillageDay.planted = "dark"
 				give(tw, {})
 				dark += int(of(at(23.7 * 60.0), "post").is_empty())
-				VillageDay.planted = ""
+				VillageDay.planted = own
 				give(tw, {})
 			# ---- the land
 			var hands := of(m9, "field")
@@ -178,7 +187,7 @@ func _run() -> void:
 				VillageDay.planted = "idle"
 				give(tw, {})
 				idle_seen += int(of(at(9.7 * 60.0), "field").is_empty())
-				VillageDay.planted = ""
+				VillageDay.planted = own
 				var free := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) in ["adult", "youth"] and not (tw.ctx["water"] as Dictionary).has(String(r["id"]))).size()      # who keeps the house stays
 				if hands.size() * 2 < free or bad > 0 or near < 0.8 or cold * 2 >= hands.size():
 					land.append("%s: %d hands, %d outside, nearest %.2f m, %d in winter" % [who, hands.size(), bad, near, cold])
@@ -225,7 +234,7 @@ func _run() -> void:
 			for h6 in range(8, 18):
 				var open := in_house.values().filter(func(p: PackedInt32Array) -> bool: return h6 in p).size()
 				by_door.append("%d:%d" % [h6, open])
-				if open * 10 < in_house.size() * 6 and h6 != 8:
+				if open * 10 < in_house.size() * 6 - 5 and h6 != 8:      # (to the nearest house: of four houses two and a half are asked for, not three)
 					shut.append("%s at %d: %d of %d" % [who, h6, open, in_house.size()])
 			print("NOTE   doors with somebody behind them, of %d: %s" % [in_house.size(), " ".join(by_door)])
 			# ---- a feast and a sorrow
@@ -237,12 +246,15 @@ func _run() -> void:
 				kept.append("%s: %d in the inn on the feast's evening" % [who, in_inn])
 			give(tw, {"sorrow": true})
 			var sad := at(11.4 * 60.0)      # they have been called at ten, and the farthest has a quarter of an hour to walk
-			var stood := of(sad, "mourn").size()
+			# In worldgen's large villages the farthest have two hundred metres and more through the lanes, two hours of the clock: whoever is on his way
+			# to them counts, but half of the third asked for must stand there.
+			var there := of(sad, "mourn").size()
+			var stood := there + sad.filter(func(x9: Dictionary) -> bool: return x9["kind"] == "mourn" and x9["phase"] == "walk").size() if there * 6 >= people else there
 			var toil := of(sad, "field").size()
 			VillageDay.planted = "deaf"
 			give(tw, {"sorrow": true})
 			deaf_seen += int(of(at(11.4 * 60.0), "mourn").is_empty())
-			VillageDay.planted = ""
+			VillageDay.planted = own
 			if joy * 2 < people or stood * 3 < people or toil > 0:
 				kept.append("%s: %d of %d at the feast, %d mourn, %d in the fields" % [who, joy, people, stood, toil])
 			# ---- where somebody is

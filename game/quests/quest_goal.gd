@@ -7,15 +7,18 @@ extends RefCounted
 ##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
 ##                      `person`: pos is a living body and moves with it. `way`: "" the place itself, "out" the way up
 ##                      out of the dungeon the hero is in, when the goal is above ground.
-##   pin(lv, slot)      the player's own mark from the map, or {}.
+##   given(lv, slot)    a word given that stands in no journal (the caller of his past, his master's work of the day), when the goal
+##                      line speaks of it: the mark is that one's, never another errand's
+##   pin(lv, slot)      the player's own mark from the map, or {}; in a dungeon the stone that a riddle he has looked at speaks of.
 ## Read from the world when asked; only the stall he was sent to is remembered, while it is kept: a load, a new tracked quest or a finished step show at once.
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const RiddleMemory := preload("res://ui/hud/riddle_memory.gd")
 const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
-const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
+const BY_HAND := "followed_by_hand"       # on a journal entry: he said himself "follow this", so no word given stands before it
 
 
 static func _log(lv: Node) -> PlayerQuestLog:
@@ -39,7 +42,7 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	if String(e.get("status", "")) == "active" and not waits:
 		return e
 	if l != null and l.is_active(slot):
-		e = ql.get_entry(slot, LineT.QUEST_PREFIX + l.current_step_id(slot))
+		e = ql.get_entry(slot, l.entry_id(slot))
 		if not e.is_empty():
 			return e
 	for q: Dictionary in ql.get_entries(slot, "active"):
@@ -47,10 +50,86 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+static var planted_any_row := false        # tests: as it was, whatever lane added its row last stood first
+
+
+## The rows of a talk with what he came for on top (QA AUDIT_14, point 7): those of the quest the goal line speaks of, marked "sent". The
+## others keep their order. Every talk ends its rows with this, so that no kind of quest needs a rule of its own.
+static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
+	if menu.is_empty() or lv == null or planted_any_row:
+		return menu
+	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	var his: Array = []
+	var rest: Array = []
+	for r: Dictionary in menu:
+		var id := String(r.get("id", "")) + ":"
+		if keys.any(func(k: String) -> bool: return id.begins_with(k)):
+			r["sent"] = true
+			his.append(r)
+		else:
+			r.erase("sent")
+			rest.append(r)
+	return his + rest
+
+
+## With what the ids of the rows begin that belong to the quest `qid`.
+static func row_keys(qid: String) -> Array[String]:
+	if qid.begins_with(HamletBook.QUEST):
+		var h := qid.trim_prefix(HamletBook.QUEST)
+		return [ValleyHamlets.DO + h + ":", ValleyHamlets.ASK + h + ":", ValleyHamlets.ERRAND + h + ":"]
+	if ValleyErrands.is_errand_quest(qid):
+		return [ValleyErrandTalk.PREFIX + "say:" + qid.trim_prefix(ValleyErrands.ERRAND_PREFIX) + ":", "hook:turn_in:"]
+	return []
+
+
+static func _flat2(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## Did he choose himself, in the journal, what to follow?
+static func by_hand(lv: Node, slot: int) -> bool:
+	var ql := _log(lv)
+	return ql != null and ql.has_slot(slot) and ql.get_entry(slot, ql.get_pinned_quest_id(slot)).has(BY_HAND)
+
+
+## A word has just been given: it goes before what he chose earlier, until he chooses again.
+static func word_given(lv: Node, slot: int) -> void:
+	var ql := _log(lv)
+	if ql != null and ql.has_slot(slot):
+		ql.accepted_entry(slot, ql.get_pinned_quest_id(slot)).erase(BY_HAND)
+
+
+## {line, key, pos (INF: no one place now)} of the word given that the goal line speaks of, {} when it speaks of a journal's errand.
+## `resting`: also who has work for him today, when nothing else is in hand.
+static func given(lv: Node, slot: int, resting := false) -> Dictionary:
+	if planted_wordless or ValleyStories.due_quest(lv, slot) != "":
+		return {}
+	var life := ValleyLife.of(lv)
+	var tl: Object = life.provider("townlife") if life != null else null
+	if tl != null and (resting or not by_hand(lv, slot)):
+		var g := TownDuty.goal(tl, lv, resting)
+		if g != "":
+			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) in [LineT.QUEST_KIND, WaysBook.KIND]:      # (what he has just said yes to)
+		return {}
+	var k := TownKin.goal(lv)
+	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}
+
+
 static func goal(lv: Node, slot: int) -> Dictionary:
 	var e := tracked(lv, slot)
 	var w: Variant = lv.get(&"world")
 	var hero: Variant = lv.get(&"player_actor")
+	var beside := WordGiven.cart(lv) if ValleyStories.due_quest(lv, slot) == "" else {}      # cloud W: the line speaks of the cart he walks beside
+	if not beside.is_empty() and is_instance_valid(w) and is_instance_valid(hero):
+		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:beside", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
+	if is_instance_valid(w) and is_instance_valid(hero):
+		var word := given(lv, slot)
+		if word.is_empty() and e.is_empty():
+			word = given(lv, slot, true)
+		if not word.is_empty():
+			var spot := _at(w as ValleyWorld, word["pos"])
+			return _from_here(w as ValleyWorld, hero as Node3D, {"key": String(word["key"]), "title": "", "pos": spot["pos"], "person": false, "tall": 0.0, "way": ""}) if not spot.is_empty() else {}
 	if e.is_empty() or not is_instance_valid(w) or not is_instance_valid(hero):
 		return {}
 	var at := place(lv, slot, e)
@@ -68,7 +147,14 @@ static func sleeps(lv: Node, slot: int) -> String:
 	var w: Variant = lv.get(&"world")
 	if e.is_empty() or not is_instance_valid(w):
 		return ""
-	var who: Dictionary = place(lv, slot, e).get("who", {})
+	var at := place(lv, slot, e)
+	if String(at.get("at_home", "")) != "":
+		var r := _residents(lv)
+		var from := r.out_from(String(at["at_home"])) if r != null else -1
+		if from >= 0:
+			return UiPanelModel.shared_strings().tr_key("hud.goal.at_home_till", {"who": String(at["at_home"]).get_slice(" ", 0), "from": from})
+		return UiPanelModel.shared_strings().tr_key("hud.goal.at_home", {"who": String(at["at_home"]).get_slice(" ", 0)})
+	var who: Dictionary = at.get("who", {})
 	if not bool(who.get("asleep", false)):
 		return ""
 	return UiPanelModel.shared_strings().tr_key("hud.goal.asleep", {"who": String(who["name"]).get_slice(" ", 0), "until": int(who["until"])})
@@ -99,8 +185,10 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var qid := String(e.get("quest_id", ""))
 	var s: Object = lv.get(&"session")
 	var w := lv.get(&"world") as ValleyWorld
+	if qid == LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE:
+		return _at(w, _line(lv).howe_pos()) if _line(lv) != null else {}
 	if qid.begins_with(LineT.QUEST_PREFIX):
-		return _step_place(lv, slot, qid.trim_prefix(LineT.QUEST_PREFIX))
+		return _step_place(lv, slot)
 	if qid.begins_with(STORY_PREFIX):
 		var se := StoryEngine.of(s)
 		for m: Dictionary in (se.meetings(slot) if se != null else []):
@@ -129,9 +217,12 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		var board: Variant = s.get(&"quest_board")
 		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)
 		if errands != null and not errands.goal_met(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)):
-			var st := _stall(lv, slot)
+			var good := String((errands.row(qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)).get("goal", {}) as Dictionary).get("good", ""))
+			var st := _stall(lv, slot, good)
 			if not st.is_empty():
 				return st                              # else the board: no stall is kept
+			if good != "" and not planted_any_goods:
+				return {}                              # nobody sells it at this hour: the line says when, and no mark is better than a false one
 		return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 	match String(e.get("situation_kind", "")):
 		"shortage":
@@ -151,40 +242,43 @@ static func _quest(s: Object, qid: String) -> Dictionary:
 	return q
 
 
-## The guided day: each step's own place, and where a step has several, the one that is still to do.
-static func _step_place(lv: Node, slot: int, sid: String) -> Dictionary:
+## Where the first line leads now (WilkinLine.PLACE), and to whom.
+static func _step_place(lv: Node, slot: int) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld
 	var l := _line(lv)
-	match String(LineT.step_def(sid).get("place", "")):
+	var sid := l.current_step_id(slot) if l != null else ""
+	var o := lv.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+	if o != null and o.badly_hurt():                     # the aim says: have it seen to first
+		var edyth := _by_key(lv, ValleyNeeds.HEALER_KEY) if o.healer() != "" else {}
+		if not edyth.is_empty():
+			return edyth
+		sid = "flagon"
+	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
+		if o != null and o.aldric_in() and ValleyOrientation.in_the_flagon(lv):
+			var him := _by_key(lv, LineT.ALDRIC)          # the aim says: he is here tonight
+			if not him.is_empty():
+				return him
+		sid = "flagon"                                   # the aim says: sleep first
+	match String(WilkinLine.PLACE.get(sid, "")):
 		"flagon":
+			var marta := _by_key(lv, LineT.MARTA) if FlagonDoor.of(lv).own_hall() and ValleyOrientation.in_the_flagon(lv) else {}
+			if not marta.is_empty():
+				return marta
 			var d := FlagonDoor.of(lv).entry()
 			if d.get("door") is Vector3:
 				return _at(w, d["door"])
-		"market":
-			if l != null and l.count(slot, sid, "bought") < 1:
-				var st := _stall(lv, slot)
-				if not st.is_empty():
-					return st
-			return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 		"yard":
-			if l != null and l.next_lesson(slot) in LineT.ON_STRAW and not planted_nearest:
-				var straw := _foe(lv, [STRAW_MAN])
-				if not straw.is_empty():
-					straw["person"] = false
-					return straw
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
-			if not al.is_empty():
-				return al
+			if al.is_empty() and sid == "aldric":
+				al = _by_key(lv, LineT.ALDRIC)            # on his way there: the mark is where he is
+			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
-			var f := _foe(lv, ValleyOrientation.CRAG_OUTLAWS)
-			return f if not f.is_empty() else _at(w, w.watchtower_pos)
-		"stable":
-			var m: Object = ValleyMounts.of(lv)
-			if m != null:
-				return _at(w, m.call(&"stable_anchor"))
+			return _at(w, ValleyWagon.place(lv))         # the wagon, not the nearest of the men who stand about it
+		"barrow" when ValleyWilkin.heard_at(lv) != Vector3.INF:      # theme-lint: ok (a place id of orientation.json); he is down there himself, and so is the one he looks for
+			return {"pos": ValleyWilkin.heard_at(lv)}
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
-	return _at(w, l.place_pos(String(LineT.step_def(sid).get("place", "")))) if l != null else {}
+	return {}
 
 
 ## A fixed place, on its ground.
@@ -215,6 +309,15 @@ static func _residents(lv: Node) -> ValleyResidents:
 	return (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
 
 
+## Somebody of the town by key, where he stands; {} when he is out of the valley.
+static func _by_key(lv: Node, key: String) -> Dictionary:
+	var r := _residents(lv)
+	var a := r.agent(key) if r != null else null
+	if a == null or a.phase == ValleyResidents.PH_AWAY:
+		return {}
+	return {"pos": a.pos, "person": true, "tall": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0)}
+
+
 ## Someone of the town by the name the quest gives; {} when he is out of the valley or nobody the town knows.
 static func _resident(lv: Node, nm: String) -> Dictionary:
 	var r := _residents(lv)
@@ -226,6 +329,8 @@ static func _resident(lv: Node, nm: String) -> Dictionary:
 	return {}
 
 
+static var planted_any_goods := false    # tests: as it was, any kept stall for any good
+static var planted_wordless := false     # tests: as it was, the compass knew nothing of a word given
 ## Planted fault for the tests: the rule as it was, the nearest stall, kept or not.
 static var planted_nearest := false
 const LOOK_FRAMES := 30          # the stalls are looked over again after so many frames, not in every one
@@ -264,9 +369,13 @@ static func _fronts(lv: Node) -> PackedVector3Array:
 
 ## The front of a market stall that is kept now: the nearest to him when he sets out, and the same one for as long as it is
 ## kept, so the mark does not hop from stall to stall as he walks. {} when nobody stands behind any counter.
-static func _stall(lv: Node, slot: int) -> Dictionary:
+## `good`: only a stall that sells it (S32: the mark led him who was to buy iron to a counter with grain, timber and stone).
+static func _stall(lv: Node, slot: int, good := "") -> Dictionary:
 	var fronts := _fronts(lv)
 	var kept: Array = range(fronts.size()) if planted_nearest else kept_stalls(lv)
+	if good != "" and not planted_nearest and not planted_any_goods:
+		var dp := lv.call(&"_deeds_presenter") as ValleyDeedsPresenter
+		kept = kept.filter(func(i: int) -> bool: return dp.goods_at(i).has(good))
 	if kept.is_empty():
 		return {}
 	var held: Dictionary = lv.get_meta(&"goal_stall", {})
@@ -283,6 +392,9 @@ static func _stall(lv: Node, slot: int) -> Dictionary:
 
 
 static func pin(lv: Node, slot: int) -> Dictionary:
+	var who: Variant = lv.get(&"player_actor")
+	if is_instance_valid(who) and ValleyWorld.dungeon_slot_at((who as Node3D).global_position) > 0:      # below, the stone a riddle he has looked at speaks of
+		return RiddleMemory.pin(lv, slot)
 	var s: Variant = lv.get(&"session")
 	var mk := MapKnowledge.of(s as Object) if s is Object else null
 	if mk == null or not mk.has_slot(slot) or (mk.slot(slot)["pins"] as Array).is_empty():

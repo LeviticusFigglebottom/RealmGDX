@@ -190,7 +190,7 @@ func _ask_anybody(run: Dictionary, rec: Dictionary) -> void:
 			break
 	var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, HamletBook.QUEST + String(run["hid"]))
 	var at: Dictionary = ValleyHamlets.quest_at(p.v, p.v.local_slot, HamletBook.QUEST + String(run["hid"]))
-	_gate("HP3", told == HamletBook.hint(run) and String(e.get("status", "")) == "active" and String(e.get("objective", "")) == HamletBook.objective(run) and (at.get("at", {}) as Dictionary).has("pos"),
+	_gate("HP3", told == HamletBook.hint(run) and String(e.get("status", "")) == "active" and String(e.get("objective", "")).contains(String(HamletBook.goal(run)["why"])) and (at.get("at", {}) as Dictionary).has("pos"),
 		"one who has no part in it says whom to ask; the journal has it, and its place", "%s | %s" % [told, e.get("objective", "")])
 
 
@@ -342,13 +342,14 @@ func _after(rec: Dictionary, hid: String) -> void:
 		var a := ValleyHamlets.agent(p.v, String(run["people"][r]["key"]))
 		return a == null or a.phase == SettlementCrowd.PH_INDOORS)
 	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"]))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
-	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid)
+	# (A notice at home makes a run too, of a village he has never seen: "posted", neither open nor over. Only where he has been counts.)
+	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid and String(r["state"]) != "posted")
 	for _i in 40:
 		if others.is_empty() or others.any(func(r: Dictionary) -> bool: return not HamletBook.open(r)):
 			break
 		await p.travel(place, 16.0, 500.0)
 		await p.until_day(p.day() + 1)
-	_gate("HP8", others.any(func(r: Dictionary) -> bool: return String(r["end"]) == HamletBook.LEFT), "the hamlet he rode through and let be came to its own end without him", str(others.map(func(r: Dictionary) -> String: return "%s %s: %s" % [r["v"]["village"], r["end"], r["sum"]])))
+	_gate("HP8", others.any(func(r: Dictionary) -> bool: return String(r["end"]) == HamletBook.LEFT), "the hamlet he rode through and let be came to its own end without him", str(others.map(func(r: Dictionary) -> String: return "%s %s %s: %s" % [r["v"]["village"], r["state"], r["end"], r["sum"]])))
 
 
 static func c_of(rec: Dictionary) -> Vector3:

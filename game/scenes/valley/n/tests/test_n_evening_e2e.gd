@@ -96,12 +96,22 @@ func at_door(rec: Dictionary, bz: Dictionary) -> void:
 	var o: Vector3 = dr["outside"]
 	LJ.stand(v, Vector3(o.x, 0, o.z))
 	await D.frames(30)
-	for _i in 180:                                  # off the seat of the hour before, by the body's own ticks: thirty drawn frames may hold none of them
-		await physics_frame
-		if v.player_actor.bench == null:
-			break
+	await _off_the_seat()
 	await D.run_to(o, dr["door"])
 	await D.frames(10)
+
+
+## Off the seat, as a player goes: a step, and the bench lets him go, whether he sat, was sitting down or was still on his way to it (a card
+## shut early leaves him walking there, and set down beside somebody he walked back to his seat; waiting alone never gets him up).
+func _off_the_seat() -> void:
+	var a := LJ.action_event(&"move_forward", true)
+	for _i in 180:
+		if v.player_actor.bench == null:
+			break
+		Input.parse_input_event(a)
+		await physics_frame
+	Input.parse_input_event(LJ.action_event(&"move_forward", false))
+	await physics_frame
 
 
 ## E at the door until the house's card is up, then its row to the table. Which rows are there to press.
@@ -268,9 +278,13 @@ func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
 		print("NOTE %s: no bench, he stands" % rec["name"])
 		return
 	var pc: RigActor = v.player_actor
-	for _i in 420:
+	var saw := PackedStringArray()                      # what became of the way to it, told when he does not sit
+	for i in 420:
 		if pc.bench != null and pc.bench.phase == BenchSeat.SITS:
 			break
+		var now := "%s, waits for %s, at %s" % ["no seat" if pc.bench == null else "phase %d to %s" % [pc.bench.phase, pc.bench.spot.snappedf(0.01)], ev._sit_in, pc.global_position.snappedf(0.5)]
+		if saw.is_empty() or not saw[-1].ends_with(now):
+			saw.append("%d: %s" % [i, now])
 		await physics_frame
 	var s: Dictionary = seats[seats.size() - 1]
 	var off := Vector2(pc.global_position.x - (s["at"] as Vector3).x, pc.global_position.z - (s["at"] as Vector3).z).length()
@@ -278,6 +292,7 @@ func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
 	print("NOTE %s: he sits %s, %.2f m from his seat (%.2f high), %.2f over the floor" % [rec["name"], pc.on_seat(), off, float(s["h"]), up])
 	if not pc.on_seat() or off > 0.15 or absf(angle_difference(pc.rotation.y, float(s["yaw"]))) > 0.2:
 		bad.append("%s: he does not sit on his seat (%s, %.2f m off)" % [rec["name"], pc.on_seat(), off])
+		print("NOTE %s: %s; card %s, state %d, room of %s" % [rec["name"], "; ".join(saw), str(D.card_ids()), pc.fsm.state, ev._room_of])
 	for key: String in ev.seated:
 		if (ev.seated[key]["pos"] as Vector3).distance_to(pc.global_position) < 0.5:
 			bad.append("%s: he sits in %s's lap" % [rec["name"], ev.seated[key]["name"]])
@@ -311,6 +326,7 @@ func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
 		# in at the door by the table's own way, then up to him
 		await to_table()
 		await leave()
+		await _off_the_seat()
 		var q: Vector3 = ev.seated[key]["pos"]
 		await D.run_to(Vector3(q.x, 0.0, q.z), q, 1.0)
 		await D.frames(20)

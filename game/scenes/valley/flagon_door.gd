@@ -24,6 +24,7 @@ const HungLanternT := preload("res://rendering/hung_lantern.gd")
 ## The lamp over the door: this far out from the door's plane and above its sill (m).
 const LAMP_OUT_M := 1.7
 const LAMP_UP_M := 4.3
+const LAMP_ARM_M := 1.29              # its bracket ends within the front wall; as long as LAMP_OUT_M it came out in the room behind
 const INTERIOR_ID := "sunken_flagon"
 ## `session_config["arrive_at"]` for a valley entered back through the Flagon's door.
 const ARRIVE_FLAGON := "flagon_door"
@@ -113,6 +114,22 @@ static func valley_day_tick(valley: Node) -> int:
 ## Whether this journey's Flagon is the hall in the town. The valley's landscape must have it (World's walkable hall).
 func own_hall() -> bool:
 	return marked(host.get("session") if host != null else null) and String(entry().get("source", "")) == "world"
+
+
+## The room of the hall in the world, eaves to floor: what falls from the sky is not drawn in it. Empty where the hall is another scene.
+func hall_box() -> AABB:
+	return box_of(entry()) if own_hall() else AABB()
+
+
+static func box_of(e: Dictionary) -> AABB:
+	if not (e.has("room_center") and e.has("out_dir") and e.has("door")):
+		return AABB()
+	var od: Vector3 = (e["out_dir"] as Vector3).normalized()
+	var side := Vector3(od.z, 0.0, -od.x)
+	var half := (od.abs() * 4.5 + side.abs() * 5.95) + Vector3(0.0, 4.0, 0.0)
+	var mid: Vector3 = e["room_center"]
+	mid.y = (e["door"] as Vector3).y + 3.6
+	return AABB(mid - half, half * 2.0)
 
 
 static func marked(session: Variant) -> bool:
@@ -400,7 +417,7 @@ func _hang_lamp() -> void:
 	var od: Vector3 = e["out_dir"]
 	_lamp = HungLanternT.new()
 	_lamp.hang(self, "FlagonLamp", (e["door"] as Vector3) + od * LAMP_OUT_M + Vector3.UP * LAMP_UP_M, Basis(Vector3.UP, atan2(od.x, od.z)),
-		{"scale": 2.6, "kind": LightPool.Kind.FIRE, "energy": 1.5, "reach": 70.0, "bracket": LAMP_OUT_M, "seen": 160.0})
+		{"scale": 2.6, "kind": LightPool.Kind.FIRE, "energy": 1.5, "reach": 70.0, "bracket": LAMP_ARM_M, "seen": 160.0})
 
 
 func _process(_dt: float) -> void:

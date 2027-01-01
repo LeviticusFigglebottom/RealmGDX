@@ -58,6 +58,36 @@ static func of(p_session: Object) -> SpellCraft:
 	return register(p_session)
 
 
+## Before a load into a session that has been played: nothing of the journey being left stays where the file says nothing.
+static func begin_load(p_session: Object) -> void:
+	var c := register(p_session)
+	if c != null:
+		c._slots.clear()
+		c.mended.clear()
+
+
+## What the last load gave back, per slot, until he has been told (ValleyMagicLife).
+var mended: Dictionary = {}
+
+
+## Whoever has written a spell knew its school and its shape. Builds up to 31 December lost what was learnt when a journey was
+## continued, and wrote that down; the written spells they kept, so that much is given back. What it gave.
+func mend_from_book(slot: int) -> Array[String]:
+	var out: Array[String] = []
+	var br := bridge()
+	if br == null:
+		return out
+	for r: Dictionary in br.spellbook_of(slot):
+		for w: Array in [["schools", "substance"], ["forms", "form"]]:
+			var id := String(r.get(w[1], ""))
+			if not row(w[0], id).is_empty() and not knows(slot, w[0], id):
+				(_st(slot)[w[0]] as Array).append(id)
+				out.append("%s:%s" % [w[0], id])
+	if not out.is_empty():
+		mended[slot] = out
+	return out
+
+
 ## The theme's words for the walked magic (data/themes/<theme>/magic/walked.json).
 func words() -> Dictionary:
 	if _words.is_empty():
@@ -75,9 +105,14 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
-			"owed": 0, "favour_day": -1, "pouch": {}}
+		_slots[slot] = _blank()
 	return _slots[slot]
+
+
+## What a slot holds that never had to do with magic. Asking after it writes such a row (_st), and is no reason to save one (to_dict).
+static func _blank() -> Dictionary:
+	return {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
+		"owed": 0, "favour_day": -1, "pouch": {}}
 
 
 func now_tick() -> int:
@@ -482,10 +517,10 @@ func flourishes(slot: int, school: String, form: String) -> Array[String]:
 	return out
 
 
-## Writes a spell at a table: {ok, reason, price_cp, minutes, recipe}.
-func write(slot: int, school: String, form: String, mods: Array = []) -> Dictionary:
+## Writes a spell at a table: {ok, reason, price_cp, minutes, recipe}. `given`: another hand writes it into his book, and it costs him nothing.
+func write(slot: int, school: String, form: String, mods: Array = [], given := false) -> Dictionary:
 	var w: Dictionary = rules().get("write", {})
-	var out := {"ok": false, "reason": "", "price_cp": int(w.get("price_cp", 0)), "minutes": int(w.get("minutes", 0))}
+	var out := {"ok": false, "reason": "", "price_cp": 0 if given else int(w.get("price_cp", 0)), "minutes": int(w.get("minutes", 0))}
 	var br := bridge()
 	if br == null:
 		out["reason"] = "not_here"
@@ -771,7 +806,7 @@ func to_dict(slot: int = -1) -> Dictionary:
 		now = (_slots[slot]["now"] as Dictionary).duplicate(true)      # loaded and not taken up yet
 	elif f != null:
 		now = f.call(&"pack_slot", slot)
-	if now.is_empty() and not _slots.has(slot):
+	if now.is_empty() and (not _slots.has(slot) or _slots[slot] == _blank()):
 		return {}
 	var st := _st(slot)
 	var out := {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),

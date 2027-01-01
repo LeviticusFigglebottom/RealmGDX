@@ -159,3 +159,10 @@ build/linux/road_weather_test: tests/road_weather_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/road_weather_test.cpp $(LIB_LOBJ) -o $@ -pthread
 road_weather_test: build/linux/road_weather_test
 .PHONY: road_weather_test
+
+# The common man who carries his ruler's answer to an envoy (cloud W; tests/bear.sh)
+build/linux/bear_test: tests/bear_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/bear_test.cpp $(LIB_LOBJ) -o $@ -pthread
+bear_test: build/linux/bear_test
+.PHONY: bear_test

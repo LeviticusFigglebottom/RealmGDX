@@ -194,16 +194,28 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 ## The home whose walls `p` stands within, "" for none: past its door and in the house's box, or by one of its pieces (an annex).
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
+	var near := ""
 	for site: String in hs.keys():
 		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
 			continue               # under the house, not in it (the council's chamber)
+		if near == "" and not hs[site].has("floor") and not hs[site].has("open") and HouseFloor.nears(hs[site], p):
+			HouseFloor.read(lv, hs[site])        # as he comes near, one house at a time
+			near = site if hs[site].has("reading") or hs[site].has("floor") else ""
 		if within(hs[site], p):
 			return site
 	return ""
 
 
-## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}).
+## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}): on its floor. Until that is read he is in none; a
+## house that did not close when it was read (an open smithy) is asked by its plot, and nobody is a trespasser there.
 static func within(h: Dictionary, p: Vector3) -> bool:
+	if h.has("floor"):
+		return HouseFloor.holds(h, p)
+	return int(h.get("reads", 0)) > 0 and by_plot(h, p)
+
+
+## `p` stands on the plot of `h` or a metre beside it, or by one of its pieces, wall or no wall.
+static func by_plot(h: Dictionary, p: Vector3) -> bool:
 	var d := p - (h["door"] as Vector3)
 	var c: Vector2 = h["centre"]
 	var half: Vector2 = h["half"]
@@ -224,6 +236,8 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 static var planted_keeper_first := false
 ## Tests only: the keeper is hidden by the piece they stand behind, as a fire is by the door before it (InteractPick 7).
 static var planted_hidden := false
+static var planted_no_book := false      # tests: a book on a counter counts for nothing
+static var planted_behind := false       # tests: a piece behind the counter takes the key from the keeper there
 
 
 ## How far off the middle of his view `at` is, in degrees, seen from `pos`.
@@ -240,12 +254,18 @@ func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Ve
 	var keeper := _off_view(kp, pos, fwd)
 	if planted_keeper_first or piece > InteractPick.LOOK_DEG:
 		return false
-	var kind := plain_kind(String(lk["kind"]))
-	var near := Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length()
-	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and near
-	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
+	if _is_over(lv, site, lk, kp, pos, fwd):
 		return false
 	return piece < keeper - InteractPick.SAME_LINE_DEG
+
+
+## Whether he looks at the keeper at `kp` over the piece `lk`: a counter in his view, nearer than they are, with no book to be read on it.
+func _is_over(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+	var lp: Vector3 = lk["pos"]
+	var kind := plain_kind(String(lk["kind"]))
+	return kind == "counter" and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG \
+		and Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length() \
+		and (planted_no_book or ValleyTeachers.shelf_book(lv, site + ":" + kind) == "")
 
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
@@ -263,13 +283,20 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var looks: Array = h["looks"]
 	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
 	var at_piece := false
+	var counter_m := INF                 # how far the counter is over which he looks at the keeper, and how far off the middle of his view: what stands
+	var counter_off := INF               # behind it (the smith's tub) gives way as it does, unless he looks at that rather than at the counter
+	for lk: Dictionary in looks:
+		if kp.is_finite() and not planted_behind and _is_over(lv, here, lk, kp, pos, fwd):
+			counter_m = Vector2(lk["pos"].x - pos.x, lk["pos"].z - pos.z).length()
+			counter_off = _off_view(lk["pos"], pos, fwd)
 	var gives_way: Array[int] = []       # pieces in his view, the keeper more so: a person is seen over what they stand behind
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
-			if kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd):
+			var hidden := Vector2(lp.x - pos.x, lp.z - pos.z).length() > counter_m and _off_view(lp, pos, fwd) > counter_off
+			if kp.is_finite() and not hidden and _before_keeper(lv, here, looks[i], kp, pos, fwd):
 				at_piece = true
 			elif kp.is_finite() and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG:
 				gives_way.append(out.size() - 1)
@@ -556,6 +583,12 @@ func _cast(lv: Node, h: Dictionary) -> Dictionary:
 	return SettlementServices.cast_of(h["rec"], _design(lv).seed_val) if h.has("rec") else {}
 
 
+## Whether somebody of the country house `h` would open to a stranger now, and why: {open, why}. The one place that knows it: the card at the
+## door and the door's leaf (HouseDoors) both ask here, so that they never say two things.
+func answers(lv: Node, h: Dictionary) -> Dictionary:
+	return SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), String((h["b"] as Dictionary)["id"]), _cast(lv, h)), int(TownLife.hour_of(lv)))
+
+
 func knock_town(lv: Node, bid: String) -> Dictionary:
 	_lv = lv
 	_site = ID_TOWN + bid
@@ -563,7 +596,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var v := _town_vars(lv, h)
-	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
+	var op := answers(lv, h)
 	var open := bool(op["open"])
 	var body := word("town_nobody_home", v)
 	if open:
@@ -582,6 +615,16 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 func _step_town(lv: Node, h: Dictionary, inward: bool) -> void:
 	if not h.is_empty():
 		set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
+		if not inward:
+			before_steps(lv, (h["door"] as Dictionary)["outside"])
+
+
+## Out of a house that may stand on piles: down its own steps, not under its deck (SettlementDoors' `outside`).
+static func before_steps(lv: Node, outside: Vector3) -> void:
+	var w := lv.get(&"world") as ValleyWorld
+	var pc := lv.get(&"player_actor") as RigActor
+	if w != null and pc != null:
+		w.teleport_player(pc, Vector3(outside.x, float(w.ground_y_at(outside.x, outside.z)) + 0.1, outside.z))
 
 
 ## Two things its record knows of the house: how well off it is, and how many it holds.
@@ -641,7 +684,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	_keep(lv, pc.global_position)
 	var site := inside_of(lv, pc.global_position)
-	if site == "" or home_state(lv, site) != "asleep":
+	if site == "" or not (homes(lv)[site] as Dictionary).has("floor") or home_state(lv, site) != "asleep":
 		return
 	for who: Dictionary in household(lv, site):
 		if bool(who["asleep"]):

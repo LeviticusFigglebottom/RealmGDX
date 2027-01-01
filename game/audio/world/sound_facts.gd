@@ -30,6 +30,7 @@ var rain := 0.0                       # 0..1 falling now, snow as well
 var wind := 0.2                       # 0..1 (1 at 35 knots)
 var lightning := 0.0                  # 0..1
 var temp_c := 12.0
+var lies := &"?"                      # what the weather has left on bare ground (WeatherActs.lies); "?": nobody knows, the season's guess stands
 var roof := 0.0                       # 0 open sky .. 1 closed over
 var walls := 0.0                      # 0..1 of the horizon stands within RAY_M
 var mouth := 0.0                      # 1 in the way down to the barrow .. 0 out of its breath: stone round him, no timber
@@ -41,6 +42,8 @@ var town_near := 0.0                  # 0 out of hearing .. 1 inside
 var dungeon_kind := ""                # the site level's kind (themes' moods), "barrow" for Hollowbone
 var dungeon_level := 0
 var dungeon_site := -1                # the site's slot; -1 is Hollowbone, the hand-made barrow
+var room: Array[String] = []          # what the site's room he is in is known by: its name, then the great things in it. [] in a passage
+var asleep := 0.0                     # 0 nobody .. 1 three or more of its dwellers sleep round him
 var in_water := false
 var head_under := false
 var in_fight := false
@@ -50,6 +53,7 @@ var siege := false
 var hearth := false                   # a fire near him
 var talking := false                  # a talk is open: its words come first
 var fires: Array[Vector3] = []        # the start valley's hearths, forges and campfires (all: the layer picks)
+var falls: Array[Dictionary] = []      # the waterfalls round him (FallsNear: foot, across, height, flow, hill), read once a second
 var paused := false
 # What the music asks for (cloud AU, lane music; read once a second by _read_occasion):
 var people := ""                      # whose settlement it is: the culture's id
@@ -66,6 +70,7 @@ var _free: PackedFloat32Array = []
 var _ray := 0
 var _was := Vector3.INF
 var _occasion_in := 0.0
+var _room_id := ""                    # the room `room` was read for
 
 
 func _init(p_slot := 0) -> void:
@@ -83,7 +88,7 @@ static func _yes(v: Variant) -> bool:            # bool(null) is an error in GDS
 
 
 static func night_of(h: float) -> float:
-	var x := fposmod(h, 24.0)
+	var x := DayLight.sun_hour(h)
 	if x < 12.0:
 		return 1.0 - smoothstep(4.5, 6.5, x)
 	return smoothstep(19.0, 21.5, x)
@@ -117,6 +122,7 @@ func read(lv: Node, dt: float) -> void:
 	_occasion_in -= dt
 	if _occasion_in <= 0.0:
 		_occasion_in = 1.0
+		falls = [] as Array[Dictionary] if below else FallsNear.read(lv, pos)
 		_read_occasion(lv, below)
 
 
@@ -148,6 +154,7 @@ func _read_time_and_sky(lv: Node, below: bool) -> void:
 	wind = 0.0 if below else clampf(ws.wind_speed_dkts / 350.0, 0.0, 1.0)
 	lightning = 0.0 if below else clampf(ws.lightning_risk_bps / 10000.0, 0.0, 1.0)
 	temp_c = ws.ambient_temp_dc / 10.0
+	lies = &"" if below else WeatherActs.lies(ws)
 
 
 ## One ray against the world's bodies (layer 1): the way that is free in that direction.
@@ -187,6 +194,8 @@ func _measure() -> void:
 func _read_place(lv: Node, below: bool) -> void:
 	dungeon_kind = ""
 	dungeon_level = 0
+	var was_in := room
+	room = []
 	town = ""
 	town_near = 0.0
 	town_people = 0
@@ -203,6 +212,9 @@ func _read_place(lv: Node, below: bool) -> void:
 				for at: Variant in (list as Array):
 					if at is Vector3 and (at as Vector3).distance_to(pos) < NEAR_FIRE_M and not fires.has(at):
 						fires.append(at)
+		var land: Variant = w.get(&"landscape")
+		if land is ValleyLandscapeBuilder and is_instance_valid(land) and (land as ValleyLandscapeBuilder).in_tavern(pos):
+			fires.assign([(land as ValleyLandscapeBuilder).tavern_entry["fire"]])      # in the Flagon's hall: its own hearth, and none that burns behind its walls
 	if below:
 		place = DUNGEON
 		dungeon_kind = "barrow"
@@ -212,9 +224,66 @@ func _read_place(lv: Node, below: bool) -> void:
 			var st: Dictionary = ((lv.get(&"world") as Object).get(&"site_dungeons") as Object).call(&"state", slot_here)
 			dungeon_kind = String((st.get("built", {}) as Dictionary).get("kind", "barrow"))
 			dungeon_level = int(st.get("level", 0))
+			_read_room((lv.get(&"world") as Object).get(&"site_dungeons") as Object, slot_here, st, was_in)
 		return
 	_read_town(lv)
 	place = INSIDE if roof > 0.6 and walls > 0.7 else (TOWN if town_near > 0.75 else OPEN)
+
+
+## Which room of the site it is: the site's own answer (room_at, of its own rooms). A site that has none says nothing here.
+func _read_room(sites: Object, slot_here: int, st: Dictionary, was_in: Array[String]) -> void:
+	if sites == null or not sites.has_method(&"room_at"):
+		return
+	var id := String(sites.call(&"room_at", slot_here, pos))
+	if id == "":
+		return
+	var key := "%s|%d|%s" % [String(st.get("site_id", "")), dungeon_level, id]
+	if key == _room_id and not was_in.is_empty():
+		room = was_in
+		return
+	_room_id = key
+	room = room_names(st.get("plan", {}), dungeon_level, id)
+
+
+## What a room is known by: the name its author gave it ("the king's hall": the_kings_hall), the things laid in it (SiteShapes:
+## "ashring", "ship") and what the planner put there (`features`: "pool").
+static func room_names(plan: Dictionary, level: int, id: String) -> Array[String]:
+	var out: Array[String] = []
+	var levels: Array = plan.get("levels", [])
+	if level < 0 or level >= levels.size():
+		return out
+	var rm: Dictionary = ((levels[level] as Dictionary).get("rooms", {}) as Dictionary).get(id, {})
+	var label := SitePreset.room_word(plan, String(rm.get("name", "")))
+	if label != "":
+		out.append(name_id(label))
+	for q: Variant in rm.get("shapes", []):
+		var row: Array = q if q is Array else []
+		if row.is_empty():
+			continue
+		var what := String(row[4]) if String(row[0]) == "stair" and row.size() > 4 else String(row[0])      # what stands over a stair is named behind it
+		if not out.has(what):
+			out.append(what)
+	for q: Variant in rm.get("features", []):
+		var thing := String((q as Dictionary).get("id", "")) if q is Dictionary else String(q)
+		if thing != "" and not out.has(thing):
+			out.append(thing)
+	return out
+
+
+static func name_id(label: String) -> String:
+	return label.to_lower().replace("'", "").replace(" ", "_")
+
+
+## Those who sleep within 14 metres on his floor: they lie asleep, or as bones that will stand up (SiteScenes).
+static func sleepers_near(foes: DungeonBestiary, at: Vector3) -> float:
+	var n := 0
+	for rec: Dictionary in foes.occupants:
+		var bones := bool(rec.get("dormant", false)) and not bool(rec.get("waking", false)) and not bool(rec.get("bones_broken", false))
+		if not bones and not (bool(rec.get("asleep", false)) and bool(rec["alive"]) and not bool(rec["awake"])):
+			continue
+		var d := foes.to_global((Vector3(rec["cell"]) + foes.local_off) * DungeonBestiary.S) - at
+		n += 1 if absf(d.y) < 2.5 and Vector2(d.x, d.z).length() < 14.0 else 0
+	return clampf(n / 3.0, 0.0, 1.0)
 
 
 func _read_town(lv: Node) -> void:
@@ -245,10 +314,13 @@ func _read_danger(lv: Node, below: bool) -> void:
 	var enc := lv.get(&"combat_encounters") as Object
 	in_fight = enc != null and is_instance_valid(enc) and bool(enc.call(&"is_player_in_combat", slot))
 	var hunts := 0.0
+	asleep = 0.0
 	var on_him := _on_him(enc, slot) if in_fight else 0.0
 	var foes: Variant = null                       # under ground its dwellers, outside the lair he has to do with
 	if below:
 		foes = lv.call(&"_dungeon_foes") if lv.has_method(&"_dungeon_foes") else null
+		if foes is DungeonBestiary and is_instance_valid(foes):
+			asleep = sleepers_near(foes as DungeonBestiary, pos)
 	else:
 		foes = lv.call(&"_wild_foes")
 	if foes is Object and is_instance_valid(foes):
@@ -336,4 +408,4 @@ func _read_occasion(lv: Node, below: bool) -> void:
 func row() -> Dictionary:
 	return {"slot": slot, "pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)], "place": String(place), "biome": biome, "hour": snappedf(hour, 0.01),
 		"season": season, "weather": weather, "rain": snappedf(rain, 0.01), "wind": snappedf(wind, 0.01), "roof": snappedf(roof, 0.01), "walls": snappedf(walls, 0.01),
-		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "fight": in_fight, "danger": snappedf(danger, 0.01), "peril": snappedf(peril, 0.01), "siege": siege}
+		"room_m": snappedf(room_m, 0.1), "mouth": snappedf(mouth, 0.01), "town": town, "town_near": snappedf(town_near, 0.01), "dungeon": dungeon_kind, "room": room, "asleep": snappedf(asleep, 0.01), "fight": in_fight, "danger": snappedf(danger, 0.01), "peril": snappedf(peril, 0.01), "siege": siege}

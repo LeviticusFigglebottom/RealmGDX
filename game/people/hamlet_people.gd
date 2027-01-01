@@ -99,7 +99,32 @@ static func _key_id(k: String) -> int:
 	return AiData.key_id(k)
 
 
+static var _kept := {}                  # op_lint: static ok, under _kept_lock; culture -> its rules
+static var _kept_of: Array = []         # of which data folder, theme and state of the packs
+static var _kept_lock := Mutex.new()
+
+
+## A culture's name rules: asked for every name there is, looked for once.
 static func _rules(culture: String) -> Dictionary:
+	var of := [D.root(), ThemeData.active_id(), DataRoot.shared_version]
+	_kept_lock.lock()
+	if _kept_of != of:
+		_kept.clear()
+		_kept_of = of
+	var hit: Variant = _kept.get(culture)
+	_kept_lock.unlock()
+	if hit is Dictionary:
+		return hit
+	var out := _find_rules(culture)
+	if not out.is_empty() and DataPacks.file_exists(D.root().path_join(DataPacks.theme_rel("cultures/%s.json" % culture))):      # (one without a file is named each time)
+		_kept_lock.lock()
+		if _kept_of == of:
+			_kept[culture] = out
+		_kept_lock.unlock()
+	return out
+
+
+static func _find_rules(culture: String) -> Dictionary:
 	# B5: a theme that ships its own people's name rules (`people/names.json` `names`) names every culture's kin with them.
 	if FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel("people/names.json"))):
 		var tn: Variant = ThemeData.table("people/names.json").get("names")

@@ -237,7 +237,7 @@ func prompt(id: String) -> String:
 			key = "niche.held" if int(s.hold) >= 0 else "niche"
 		"lock": key = "lock.key" if int((s.v as Array)[0]) == 1 else "lock"
 		"lever":
-			key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
+			key = "lever.up" if int((s.v as Array)[n + SitePuzzleHands.lever_from(pz)]) == 1 else "lever.down"
 			args = {n = _count("nth", n)}
 		"gate": args = {n = (n & 7) + 1}
 		"tablet": key = "sign" if n < 0 else "clue"
@@ -251,6 +251,57 @@ func prompt(id: String) -> String:
 		args["what"] = String(places[n])
 	var line := _own(pz, "prompts", key, args)
 	return "[@interact] " + line if line != "" else ""
+
+
+## How thing `id` stands, where the eye does not tell: which way the beam hangs and by how much, how deep a basin is, where
+## the needle came to rest. "" for whatever one can see (a fire, a lever, a plate) and for what has been solved.
+func state_word(id: String) -> String:
+	var wp := _split(id)
+	if wp.is_empty():
+		return ""
+	var w: Dictionary = wp[0]
+	var pz: Dictionary = w.pz
+	var s := state_of(String(w.id))
+	if bool(s.solved):
+		return ""
+	var n := int((wp[1] as Dictionary).n)
+	match String((wp[1] as Dictionary).kind):
+		"pan", "scale", "weight":
+			var d := SitePuzzleModels.balance_diff(pz.params, s.v)
+			return say("told", "tilt.%d" % (0 if d == 0 else (1 if d > 0 else 2)), {n = absi(d)})
+		"tap", "plug", "basin", "gate":
+			var b := n >> 3 if String((wp[1] as Dictionary).kind) == "gate" else n
+			return say("told", "water", {n = b + 1, of = int((s.v as Array)[b])})
+		"handle":
+			return say("told", "needle_at", {n = int(s.hold), of = int((pz.params as Dictionary).n)}) if int(s.hold) >= 0 else ""
+	return ""
+
+
+## The things of puzzle `pid` nobody has tried since this level was entered, in words, in their order. It never says which of them
+## matters, or how. Nothing of it is saved.
+func untouched(pid: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not has_puzzle(pid) or bool(state_of(pid).solved):
+		return out
+	var w: Dictionary = _by_id[pid]
+	var pz: Dictionary = w.pz
+	var hands: Dictionary = pz.get("hands", {})
+	for p: Dictionary in w.pieces:
+		var kind := String(p.kind)
+		if kind in ["tablet", "key", "heart", "scale", "basin"] or (_tried.get(pid, {}) as Dictionary).has("plate" if kind == "plate" else String(p.id)):
+			continue
+		var n := int(p.n)
+		var args := {n = _count("nth", n)}
+		match kind:
+			"weight": args.n = int(((pz.params as Dictionary).masses as Array)[n])
+			"pan": args.n = String((words().sides as Array)[n])
+			"bell": args.n = _count("notches", int(((pz.params as Dictionary).pitch as Array)[n]))
+			"gate": args.n = _count("nth", n >> 3)
+		var own: Array = hands.get("things", [])
+		var word := String(own[n]) if n < own.size() and kind in ["bell", "fire"] and not (words().nth as Array).has(own[n]) else _own(pz, "names", kind, args)
+		if word != "" and not out.has(word):
+			out.append(word)
+	return out
 
 
 ## The words of a puzzle laid out by hand, else everybody's.
@@ -336,6 +387,8 @@ func use(id: String, who: int) -> Dictionary:
 		_sound("lift", _at(w, p))
 		if int(p.n) < 0:
 			out.text = _read(w, who)
+			if String(p.get("shape", "")) == "frieze" and not _has_read(who, "%s/sign" % pid):      # the picture he looked at is his to look at again
+				_send(who, "read_clue", "%s/sign" % pid)
 		else:
 			out.text = SitePuzzles.clue_line(plan, pz.clues[int(p.n)])
 			_send(who, "read_clue", "%s/%s" % [pid, String(p.id)])
@@ -352,9 +405,14 @@ func use(id: String, who: int) -> Dictionary:
 	return out
 
 
+var _tried: Dictionary = {}                   # puzzle id -> {thing: true}: what somebody has put a hand to on this visit
+var _caught := ""                             # the bowl whose flame went out again as it was lit
+
+
 func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionary) -> void:
 	var pz: Dictionary = w.pz
 	var pid := String(w.id)
+	(_tried.get_or_add(pid, {}) as Dictionary)["plate" if String(p.kind) == "plate" else String(p.id)] = true
 	out.ok = bool(r.ok)
 	var at := _at(w, p)
 	if String(r.say) != "":
@@ -380,6 +438,9 @@ func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionar
 		_sound("solved", at)
 		happened.emit("solved", pid)
 	out["hurt"] = _hurts
+	if _caught != "":                        # it takes fire, and does not hold it: seen, so that he need not be told
+		SitePuzzleShapes.gutter(self, w, _caught)
+		_caught = ""
 	(out.events as Array).append_array((r.events as Array).map(func(e: Dictionary) -> String: return String(e.kind)))
 	_show(w, false)
 	_ring_out(w, p, r)
@@ -391,46 +452,57 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 	match String(ev.kind):
 		"tone":
 			var pitch := int(ev.pitch)
-			_sound("bell", at, pow(2.0, float(pitch) * 0.25 - 0.75))
+			_sound(_as_shaped("hand", p), at)
+			_sound(_as_shaped("bell", p), at, pow(2.0, float(pitch) * 0.25 - 0.75))
 			var P: Dictionary = (w.pz as Dictionary).params
 			var whose: Array = ((w.pz as Dictionary).get("hands", {}) as Dictionary).get("things", [])
 			told = _own(w.pz, "told", "tone", {what = String(whose[int(p.n)]) if int(p.n) < whose.size() else "", n = _count("notches", pitch), of = "%d / %d" % [int(ev.progress), (P.melody as Array).size()]})
 		"discord":
 			_noise(25, at, who)
+			if String((w.pz as Dictionary).model) == "train":
+				_caught = String(p.id)
+				_sound("wrong", at)
 		"light": _sound("fire" if int((ev.lit as Array)[int(p.n)]) == 1 else "out", at)
+		"gust":
+			_sound("out", at)
+			told = _own(w.pz, "told", "gust")
+			_sound("wrong", at)
+			_caught = String(p.id)
 		"tilt":
-			_sound("wood", at)
+			_sound("tilt", at)
 			var d := int(ev.diff)
 			told = say("told", "tilt.%d" % (0 if d == 0 else (1 if d > 0 else 2)), {n = absi(d)})
 		"beam", "grind": _sound("grind", at)
-		"moved", "changed": _sound("bones", at)
-		"lifted", "set_down": _sound("lift" if String(p.kind) != "niche" else "bones", at)
+		"moved", "changed": _sound(_as_shaped("bones", p), at)
+		"lifted", "set_down": _sound("lift" if String(p.kind) != "niche" else _as_shaped("bones", p), at)
 		"wrong":
 			_sound("no", at)
 			_hurt(int(ev.damage), who)
 			told = say("told", "wrong")
 		"item":
-			_sound("metal", at)
+			_sound("key", at)
 			told = say("told", "key")
 		"plate": _sound("plate", at)
 		"trap":
 			_sound("darts", at)
 			_hurt(int(ev.damage), who)
 			_noise(int(ev.get("noise", 15)), at, who)
-		"lever": _sound("metal", at)
+		"lever": _sound("lever", at)
 		"needle":
-			_sound("wood", at)
+			_sound("needle", at)
 			told = _own(w.pz, "told", "needle", {n = int(ev.right), of = int(ev.of)})
 		"scrape": _sound("scrape", at)
-		"water":
+		"water":                                      # his hand turns a wheel, and the water answers
+			_sound("wheel", at)
 			_sound("water", at)
 			told = say("told", "water", {n = int(ev.pool) + 1, of = int(ev.level)})
 		"strain":
-			_sound("wood", at)
+			_sound("strain", at)
 			told = say("told", "strain", {n = int(ev.hits), of = int(ev.of)})
 		"damage": _hurt(int(ev.damage), who)
 		"noise": _noise(int(ev.noise), at, who)
 		"wound_back":
+			_sound("wheel", at)
 			_sound("scrape", at)
 			told = say("told", "wound_back")
 	if told != "" and String(out.text) == "":
@@ -463,6 +535,12 @@ func _noise(n: int, at: Vector3, who: int) -> void:
 			rec.awake = true
 			if int(rec.hurt_by_slot) < 0:
 				(best as DungeonBestiary).stirring.emit(String(rec.id), (best as DungeonBestiary).cell_to_world(rec.cell as Vector3))
+
+
+## The row of a thing laid out by hand, if it has one of its own (a bell that is a chair): "bell.chair", else "bell".
+func _as_shaped(when: String, p: Dictionary) -> String:
+	var own := "%s.%s" % [when, String(p.get("shape", ""))]
+	return own if (words().get("sounds", {}) as Dictionary).has(own) else when
 
 
 func _sound(when: String, at: Vector3, pitch := 1.0) -> void:

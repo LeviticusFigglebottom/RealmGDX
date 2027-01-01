@@ -218,8 +218,12 @@ class Kit:
         d.update(self.extra)
         if getattr(self, "sinks", False):
             d["sinks"] = True
+        if getattr(self, "burrows", False):
+            d["burrows"] = True                      # it rests in the ground, not on it
         if getattr(self, "hovers", False):
             d["hovers"] = True
+        if getattr(self, "afloat", False):
+            d["afloat"] = True                       # y 0 is the water's face: nothing of it is measured against a floor
         d["clips"] = self.clips
         return d
 
@@ -511,6 +515,34 @@ def biped_clips(k, style="man", hold=None, attacks=("chop", "sweep"), rest="sit"
     return k
 
 
+def guard_clips(k, hold=None, whole=None, feet=None):
+    """On his guard: between two blows, awake and in a fight. The blade stands up between him and his man, the knees are bent, the weight is
+    forward; `guard_walk` is the same on the move, `guard_side` sideways (metres > 0 to his left, < 0 to his right). Nothing here
+    goes above the shoulder or behind the back: that is how a blow is announced, and only that. `whole`: the pose from head to foot, for a
+    body whose hands are posed one by one, and its `feet`."""
+    u, L = k.u, k.geo["hip"] / 16.0
+    way = [n["name"] for n in k.bones if n["name"].startswith("sway")]
+    g = whole or mix(both(hold), {"body": [3, -14, 0, 0, -1.5 * u, .5 * u], "chest": [7, -8, 0], "head": [-9, 20, 0]})
+    if not whole:
+        g.update(both({"upper_arm_r": [-26, 0, 8], "lower_arm_r": [-58, 40, 0], "hand_r": [12, 0, -26], "upper_arm_l": [-30, 0, 14], "lower_arm_l": [-74, 0, -16]}))
+    feet = feet or {"leg_l": [r(.5 * u), 0, r(1.7 * u)], "leg_r": [r(-.7 * u), 0, r(-1.5 * u)]}
+    hang = [{"bones": way, "ch": "rx", "amp": 2.6, "at": .35}, {"bones": way, "ch": "rz", "amp": 2.0, "at": .1}] if way else []
+    k.loop("guard", g, [{"bone": "body", "ch": "y", "amp": r(.16 * u), "k": 2, "at": .2}, {"bone": "body", "ch": "x", "amp": r(.4 * u)}, {"bone": "chest", "ch": "rx", "amp": 1.4, "k": 2, "at": .3}, {"bone": "chest", "ch": "ry", "amp": 2.2, "at": .1},
+                        {"bone": "lower_arm_r", "ch": "rx", "amp": 2.6, "k": 2, "at": .4}, {"bone": "hand_r", "ch": "rz", "amp": 3.0, "at": .3}, {"bone": "head", "ch": "rx", "amp": 1.2, "k": 2, "at": .55}] + hang, 3.4, feet)
+    walk = [{"bone": "body", "ch": "y", "amp": r(.14 * u), "k": 2, "at": .2}, {"bone": "chest", "ch": "ry", "amp": 2.5}, {"bone": "lower_arm_r", "ch": "rx", "amp": 2.0, "k": 2, "at": .4}] + hang
+    k.clips["guard_walk"] = {"stride": r(.62 * L, 2), "legs": {"duty": .68, "lift": r(.7 * u, 2), "tuck": 14, "contact": {"leg_l": 0, "leg_r": .5}}, "pose": g, "feet": {q: [f[0], 0, r(f[2] * .5)] for q, f in feet.items()}, "osc": walk}
+    way_m, duty, keys = .40 * L, .70, []                  # one foot out, the other after it: never crossed
+    for i in range(21):
+        t, f = i / 20, {}
+        for q, at in (("leg_l", 0), ("leg_r", .5)):
+            s = (t - at) % 1
+            c = (s - duty) / (1 - duty)
+            x, y = (.5 - s / duty, 0) if s <= duty + 1e-9 else (-.5 + c * c * (3 - 2 * c), math.sin(math.pi * c) * .9 * u)
+            f[q] = [r(feet[q][0] * 1.6 + x * way_m * 16 * duty), r(y), feet[q][2]]
+        keys.append({"t": r(t), "feet": f})
+    k.clips["guard_side"] = {"stride": r(way_m, 2), "even": True, "pose": g, "keys": keys, "osc": walk}
+
+
 def _chop(k, b, u):
     """One hand, over the shoulder, down."""
     w = mix(b, {"chest": [-8, -28, 0], "spine": [0, -8, 0], "head": [4, 24, 0], "jaw": [10, 0, 0], "body": [0, -10, 0, 0, -.5 * u, -.8 * u]})
@@ -682,7 +714,7 @@ def some_wear(spec):
     """The pieces not every look has: each coat cuts the other looks' out of itself."""
     import fnmatch
     globs = set()
-    for c in (spec.get("coats") or {}).values():
+    for c in [v for n, v in (spec.get("coats") or {}).items() if n not in ("taken", "alone")]:      # what is left of a lord is no look
         for q in c.get("paint", []):
             if q.get("mode") == "cut" and set(q) == {"mode", "parts"}:
                 globs |= set(q["parts"])
@@ -824,9 +856,57 @@ def _sprawl(k):
             q["pose"] = {x: list(v) for x, v in pose.items()}
 
 
+def _lay_down(k):
+    """A long thing is thin at both ends: once its middle lies on the ground, each joint away from it bends until that
+    piece lies there too. What a dead fist holds is turned flat first, or the whole body would rest on its point."""
+    g = _Ground(k.spec())
+    size = k.size or 1.0
+    ix = g.names.index
+    end = k.clips["dead"]["keys"][-1]
+    pose = {b: list(v) + [0] * (6 - len(v)) for b, v in end["pose"].items()}
+    g.spec["clips"]["dead"] = dict(k.clips["dead"], keys=k.clips["dead"]["keys"][:-1] + [dict(end, pose=pose)])
+
+    def low(bones):
+        return g.low(g.pose("dead", 1), bones)
+
+    def drop(bones):
+        b = pose.setdefault("body", [0] * 6)
+        b[4] = r(b[4] - (low(bones) - .01) * 16 / size, 2)
+    if "hand_r" in g.names:
+        best = None
+        for rx in range(-80, 81, 20):
+            for rz in range(-80, 81, 20):
+                pose["hand_r"] = [rx, 0, rz, 0, 0, 0]
+                M = g.pose("dead", 1)
+                w = g.b == ix("hand_r")
+                y = (M[g.b[w]][:, 1, :3] * g.v[w]).sum(1) + M[g.b[w]][:, 1, 3]
+                q = float(y.max() - y.min())
+                if best is None or q < best[0]:
+                    best = (q, rx, rz)
+        pose["hand_r"] = [best[1], 0, best[2], 0, 0, 0]
+    tail = [n for n in g.names if n.startswith("tail")]
+    drop([ix("body")] if "hand_r" not in g.names else [i for i, n in enumerate(g.names) if n not in tail])
+    for chain in (getattr(k, "fore", None) or [], tail, ["head"] if "hand_r" not in g.names else []):
+        for n, after in zip(chain, chain[1:] + [chain[-1]] if chain else []):       # with an eye on where the next one will be
+            p = pose.setdefault(n, [0] * 6)
+            at, best = p[0], None
+            for a in range(-40, 41):
+                p[0] = r(at + a * .75)
+                M = g.pose("dead", 1)
+                q = max(g.low(M, [ix(n)]) - .01, .03 - 3 * g.low(M, [ix(n)])) + .6 * abs(g.low(M, [ix(after)]) - .01) + abs(a) * 1e-3 * size
+                if best is None or q < best[0]:
+                    best = (q, p[0])
+            p[0] = best[1]
+    for q in k.clips["dead"]["keys"]:
+        if q["t"] >= .85:
+            q["pose"] = {x: list(v) for x, v in pose.items()}
+
+
 def soften_fall(k):
     if getattr(k, "arms_", None):
         _sprawl(k)
+    if getattr(k, "long", False):
+        _lay_down(k)
     for name in ("dead", "dead", "dead", "hurt", "strike", "strike2"):
         _soften(k, name)
 
@@ -923,7 +1003,7 @@ def lift_out(k):
     size = k.size or 1.0
     everything = list(range(len(g.names)))
     for name, c in k.clips.items():
-        if name == "dead" and getattr(k, "sinks", False):
+        if (name == "dead" and getattr(k, "sinks", False)) or (name == "rest" and getattr(k, "burrows", False)):
             continue
         keyed = "keys" in c and c.get("once")
         for q in (c["keys"] if keyed else [c]):
@@ -1114,6 +1194,8 @@ def describe(k, spec, impact="flesh", voice=None):
 
 def dump(d):
     """One line to a bone, leg, part, paint row and clip: readable, and a small diff when one thing changes."""
+    from tidy import tidy
+    d = tidy(d)
     out = ["{"]
     keys = list(d.keys())
     for ki, key in enumerate(keys):

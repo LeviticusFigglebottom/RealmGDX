@@ -28,6 +28,7 @@ const POSE_FULL_M := 20.0
 const POSE_THIRD_M := 30.0
 ## Measuring tools switch the distance stagger off to compare (route_perf exp=2). Always true in play.
 static var pose_stagger := true
+static var planted_looks_aside := false      # planted fault: who is spoken to looks aside for his habit
 const HEAD_YAW_MAX := deg_to_rad(70.0)
 const HEAD_SLEW := 4.0
 const WALK_SPEED := {"child": 1.25, "youth": 1.52, "adult": 1.44, "elder": 1.18}
@@ -163,6 +164,7 @@ var reseats := 0                      # residents sent to another seat because a
 ## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
 ## (scenes/valley/valley_fire_crew.gd). Their schedule waits; the holder writes pos / yaw / speed_now.
 var external_hold: Dictionary = {}
+var hush_s := 0.0                # so long nobody about him talks of the day: there is fighting, or one lies dead (TownFighters)
 ## What this tick did (AiDirector's frame notes): rig builds, schedule re-plans, path queries, settles, and their usec.
 var _fs := {}
 
@@ -210,6 +212,52 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 			order.sort_custom(func(x: Agent, y: Agent) -> bool: return x.pos.distance_squared_to(p0) < y.pos.distance_squared_to(p0))
 		for a: Agent in order:
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+
+
+## Lane N (ValleyHousehold): a child of his house is of the town from now on, with the day of `row` (a data row of the table).
+func take_in(row: Dictionary) -> Agent:
+	var key := String(row["key"])
+	if by_key.has(key):
+		return by_key[key]
+	table.add_rows([row])
+	for p: Dictionary in table.people:
+		if String(p["key"]) == key:
+			p["speaker"] = String(row["name"])
+			var a := Agent.new()
+			a.person = p
+			a.key = key
+			a.speaker = String(p["speaker"])
+			a.eid = AiData.key_id(key)
+			a.age = String((p.get("look", {}) as Dictionary).get("age_band", "adult"))
+			a.phase = PH_INDOORS
+			agents.append(a)
+			by_key[key] = a
+			var home := places.home(String(p.get("home", "")))
+			a.pos = places.ground(home["door"] as Vector2)
+			return a
+	return null
+
+
+func let_go(key: String) -> void:
+	var a: Agent = by_key.get(key)
+	if a == null:
+		return
+	_slot_release(a)
+	places.release_seat(key)
+	external_hold.erase(a.eid)
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	recast(a)
+	agents.erase(a)
+	by_key.erase(key)
+	table.drop_row(key)
+
+
+## `a` has grown: the same face, older (their figure is described anew).
+func grown(a: Agent) -> void:
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	recast(a)
 
 
 ## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
@@ -674,6 +722,9 @@ func tick(dt: float, players: Array = []) -> void:
 		_assign_tiers(pts)
 	var night := clock.is_night() or gloomy
 	var eyes := _eye_points(pts)
+	var ls: Variant = world.get(&"landscape") if world != null else null
+	var rooms: Array = ls.call(&"walled_rooms") if ls is Object and (ls as Object).has_method(&"walled_rooms") else []
+	var eye_in := rooms.any(func(r: Dictionary) -> bool: return eyes.any(func(e: Vector3) -> bool: return RoomSight.inside(r, e)))
 	_see_players(dt, pts)
 	for a: Agent in agents:
 		_tick_agent(a, dt)
@@ -687,9 +738,18 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["build"] = int(_fs["build"]) + 1
 				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
-			if want_draw or a.rig.visible:
-				a.rig.come_or_go(want_draw, dt)
+			# Behind the walls of a room nobody looks into: they go on with their day, only the body is not drawn nor moved.
+			var seen := want_draw
+			if seen and (eye_in or rooms.any(func(r: Dictionary) -> bool: return RoomSight.inside(r, a.pos))):      # (else no wall stands between)
+				seen = RoomSight.any_sees(rooms, eyes, a.pos)
+			if seen or a.rig.visible:
+				a.rig.come_or_go(seen, dt)
 			a.drawn = want_draw
+			if want_draw and not a.rig.visible:
+				a.pose_accum += dt
+				a.rig.position = a.pos
+				a.rig.rotation.y = a.yaw
+				continue
 			if want_draw:
 				_pose_rate(a, eyes)
 				if a.anim != null:
@@ -1090,13 +1150,25 @@ func back_to_day(a: Agent) -> void:
 
 
 func _look_person(a: Agent) -> Dictionary:
-	var lk: Dictionary = a.person.get("look", {}) as Dictionary
-	var gen := int(a.person.get("gen", 0))
+	return look_of(a.person, world_seed, culture)
+
+
+## Who `key` of the town is to look at, for whoever draws them in another place (Ser Aldric at his drill): the same person everywhere.
+static func look_person(key: String, p_seed: int, p_culture: StringName) -> Dictionary:
+	for p: Dictionary in AiData.load_doc("belorgard_residents").get("residents", []):
+		if String(p["key"]) == key:
+			return look_of(p, p_seed, p_culture)
+	return {}
+
+
+static func look_of(person: Dictionary, p_seed: int, p_culture: StringName) -> Dictionary:
+	var lk: Dictionary = person.get("look", {}) as Dictionary
+	var gen := int(person.get("gen", 0))
 	return {
-		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
-		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
-		culture = culture,
+		named = String(person["key"]) if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		person_seed = p_seed * 7919 + (AiData.key_id(String(person["key"])) & 0xFFFFFF) + (gen >> 1) * 104729,
+		lineage_seed = (AiData.key_id(String(lk.get("lineage", person.get("home", "")))) & 0xFFFF) + 1,
+		culture = p_culture,
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
@@ -1201,6 +1273,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
+	a.anim.heading = a.yaw
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind
@@ -1266,9 +1339,10 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 		a.look_hold = 0.0
 	a.head_yaw = _turn(a.head_yaw, want, HEAD_SLEW * dt)
 	a.head_yaw = clampf(a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX)
-	if absf(a.head_yaw) > 0.001:
+	var talks := not is_nan(a.talk_look) and not planted_looks_aside and not a.rig.in_gesture()      # (a habit that looks down the street waits: he is being spoken to; what his line says he does he does)
+	if absf(a.head_yaw) > 0.001 or talks:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
-		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+		pose[&"head"] = Vector3(h.x, clampf((0.0 if talks else h.y) + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 
 
 ## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.
@@ -1295,7 +1369,8 @@ func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_f
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
 ## call, a watch line. `listener` is one player slot's position and facing.
 func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
-	if gate == null:
+	hush_s = maxf(0.0, hush_s - dt)
+	if gate == null or hush_s > 0.0:
 		return
 	var rules := gate.rules()
 	var pass_r: Dictionary = rules.get("player_pass", {}) as Dictionary
@@ -1303,7 +1378,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.hidden_as_duelist or a.phase != PH_AT and a.phase != PH_WALK:      # (who fights or lies there orders no ale)
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
@@ -1361,6 +1436,20 @@ func keeps_slot(zone: String, anchor: String, i: int) -> bool:
 
 func agent(key: String) -> Agent:
 	return by_key.get(key, null) as Agent
+
+
+## The hour (0 to 23) from which the resident called `speaker` is next out of doors in the town, by their own day; -1: not within a day.
+func out_from(speaker: String) -> int:
+	for a: Agent in agents:
+		if a.speaker != speaker:
+			continue
+		var now := clock.minute_of_day()
+		for k in range(1, 49):
+			var m := posmod(now - now % 30 + k * 30, 1440)
+			var act: Dictionary = places.activities.get(String(table.at_person(a.person, m, clock.is_market_day()).get("activity", "asleep")), {}) as Dictionary
+			if not bool(act.get("indoors", false)) and not bool(act.get("away", false)):
+				return ceili(m / 60.0) % 24
+	return -1
 
 
 func is_duelist_on_post() -> bool:

@@ -1,235 +1,223 @@
 extends SceneTree
-## prod-quest: the orientation questline "The Road In" on a booted ValleySession (no scene), headless:
-##   OL01  data: 8 steps, every flavour's text present, no step without a blade/bow/staff difference
-##   OL02  the full line, step by step, from counters: each step is written in the journal (quest_kind orientation,
-##         no clock), pinned on the map, closed with its outcome, and the next one opens; rewards through the one purse
-##         and the ItemLedger
-##   OL03  a counter of a later step never advances this one; a fact below the need does not complete
-##   OL04  discipline flavour: yard requirements, lesson order, card text and the yard's gift differ across
-##         blade / bow / staff (and hybrid)
-##   OL05  skip at the start and skip mid-line (the journal's action) reach the same end state as the full run
-##   OL06  save mid-line (the yard half done) -> load in a fresh session: the line's state is byte-exact
-##   OL07  determinism: the same script on two fresh sessions gives the same state hash, journal and ledger
+## "Wilkin's Wagon", the first line, on a booted ValleySession (no scene), headless:
+##   WL01  the words: every paragraph, aim, pin and title stands in the string table, and no name is left unfilled
+##   WL02  the line as Marta gives it: each thing learnt is a paragraph of ONE journal entry and one pop-up, the aim follows,
+##         the places are marked, and home pays once (60 coppers, 40 for the crag, and her latch-token)
+##   WL03  without Marta: the wagon found first, the boy found first, and the crag cleared first all lead home
+##   WL04  no, and let go: nothing is paid, nothing is taken, others may ask again, and he may still say yes
+##   WL05  the boy's week: the sergeant goes at noon of the seventh day, never while the hero is on the way or has sent him home
+##   WL06  nobody else asks while the line is open; planted: everybody at once is seen
+##   WL07  Ser Aldric's yard is a course beside it: it counts unasked, differs by discipline and gives its keepsake once
+##   WL08  the same deeds on two fresh sessions give the same state
+##   WL09  the open world: nothing in the journal is open and nothing is marked as asked, but the wagon still begins the line
 ##   godot --headless --path game --script res://quests/tests/test_orientation_line.gd
 
 const U := preload("res://people/tests/t_util.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const ENTRY := "orient_wilkin"
+const BED := "orient_bed"
+const WHOLE := [["at_flagon", 1], ["spoke", 1], ["heard", 1], ["yes", 1], ["aldric", 1], ["lesson", 1], ["lesson", 2], ["lesson", 3],
+	["maud", 1], ["lent", 1], ["gorm", 1], ["crag", 1], ["tally", 1], ["met", 1], ["sent", 1], ["home", 1]]
 
-const SCRIPT := [
-	["at_flagon", 1], ["welcomed", 1], ["rested", 1], ["morning", 1], ["bought", 1], ["board_read", 1],
-	["guard", 2], ["parry", 2], ["light", 1], ["heavy", 1], ["bow", 3], ["spell", 3],
-	["crag_clear", 1], ["horse", 1], ["barrow_reached", 1],
-]
-
-var _horse_grants: Array = []
+var _pops: Array[String] = []
 
 
 func _boot() -> ValleySession:
 	var s := ValleySession.new()
-	var b := s.boot({"seed": 7, "player_slots": [0], "jump_in_year": 1})
-	return s if bool(b.get("ok", false)) else null
+	return s if bool(s.boot({"seed": 7, "player_slots": [0], "jump_in_year": 1}).get("ok", false)) else null
 
 
-func _grant(slot: int) -> bool:
-	_horse_grants.append(slot)
-	return true
+func _line(s: ValleySession, flavour := "blade") -> OrientationLine:
+	var l := LineT.of(s)
+	_pops.clear()
+	l.told_him.connect(func(_slot: int, p: String) -> void: _pops.append(p))
+	l.offer(0, flavour)
+	l.begin(0)
+	s.purse.reconcile(0)
+	return l
 
 
-## Feeds the whole script (enough of every counter for any flavour).
-func _play(l: OrientationLine, slot: int, upto_step: String = "") -> void:
-	for row: Array in SCRIPT:
-		if upto_step != "" and l.current_step_id(slot) == upto_step:
-			return
-		for i in int(row[1]):
-			if row[0] in ["morning", "crag_clear", "horse"]:
-				l.set_fact(slot, String(row[0]), 1)
-			else:
-				l.record(slot, String(row[0]))
+func _facts(l: OrientationLine, names: Array) -> void:
+	for n: String in names:
+		l.set_fact(0, n)
 
 
-func _pins(s: ValleySession, slot: int) -> Array:
-	var out: Array = []
-	for p: Dictionary in s.surfaces.player_state(slot).map_pins:
-		out.append(String(p.label))
-	return out
+func _pins(s: ValleySession) -> Array:
+	return s.surfaces.player_state(0).map_pins.map(func(p: Dictionary) -> String: return String(p.label))
 
 
 func _initialize() -> void:
 	var u = U.new("orientation_line")
-	var t0 := Time.get_ticks_msec()
-	# ---- OL01 data
-	var ids := LineT.step_ids()
-	var data_ok := ids.size() == 8 and ids[0] == "arrival" and ids[7] == "barrow"
-	var flav_ok := true
-	for sid: String in ids:
-		for f: String in LineT.FLAVOURS:
-			for field: String in ["eyebrow", "title", "objective", "body", "hint", "done"]:
-				data_ok = data_ok and LineT.step_text(sid, field, f).strip_edges() != ""
-		var bodies := {}
-		for f: String in ["blade", "bow", "staff"]:
-			bodies[LineT.step_text(sid, "body", f)] = true
-		flav_ok = flav_ok and bodies.size() == 3
-	for les: String in ["guard", "parry", "light", "heavy", "bow", "spell"]:
-		for f: String in LineT.FLAVOURS:
-			for field: String in ["short", "label", "teach", "done"]:
-				data_ok = data_ok and LineT.lesson_text(les, field, f) != ""
-	u.check(data_ok, "OL01 the line's data: 8 steps from arrival to the barrow, every text present for every flavour", ids)
-	u.check(flav_ok, "OL01 every step reads differently for blade, bow and staff")
+	# ---- WL01
+	var table: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://ui/strings/en_ui.json")) as Dictionary)["strings"]
+	var missing: Array = []
+	var bare := LineT.new()
+	bare.offer(0, "blade")
+	for para: String in ["yes", "no", "let_go", "old", "asked", "old_crag", "aldric", "gorm", "tally", "tally_first", "met_first", "sent", "home", "sergeant"]:
+		if not table.has("quest.wilkin.para." + para):
+			missing.append(para)
+	for st: String in WilkinLine.STEPS:
+		if not table.has("quest.wilkin.aim." + st) or not table.has("quest.wilkin.pin." + String(WilkinLine.PLACE[st])):
+			missing.append(st)
+	for k: String in table:
+		if k.begins_with("quest.wilkin.") and (String(table[k]).strip_edges() == "" or String(table[k]).contains("Step ")):
+			missing.append(k)
+	for k: String in ["bed.title", "wilkin.title", "para.yes", "aim.aldric"]:
+		if bare.say(k).contains("{") or bare.say(k).contains("quest."):
+			missing.append("unfilled " + k)
+	u.check(missing.is_empty(), "WL01 every paragraph, aim, pin and title of the line is in the string table", missing)
 
-	# ---- OL02 the full line
+	# ---- WL02
 	var s := _boot()
 	u.check(s != null, "a valley session boots")
 	if s == null:
 		quit(u.finish())
 		return
-	var l := LineT.of(s)
-	u.check(l != null and s.game_session.get_subsystem("orientation") == l, "the line is the session's 'orientation' subsystem (PLYR)")
-	l.grant_horse = Callable(self, &"_grant")
-	s.purse.reconcile(0)
+	var l := _line(s)
 	var coin0 := s.purse.coin(0)
 	var items0 := s.m9_world.item_ledger.list_items(0).size()
-	u.check(l.offer(0, "blade") and l.is_active(0) and l.offer_pending(0) and l.current_step_id(0) == "arrival",
-		"a New Journey offers the line: the first step is live and the start choice is on the card")
-	var b0 := l.beat(0)
-	u.check(String(b0.get("next_action", "")) == "begin" and String(b0.get("dismiss_action", "")) == "skip"
-		and String(b0.get("next_label", "")) == "Show me the valley" and String(b0.get("dismiss_label", "")) == "I know these roads",
-		"the card's start choice: Show me the valley / I know these roads", [b0.get("next_label"), b0.get("dismiss_label")])
-	u.check(l.begin(0) and not l.offer_pending(0), "Show me the valley takes the choice off the card")
-	var per_step_ok := true
-	var walk: Array = []
-	for row: Array in SCRIPT:
-		var before := l.current_step_id(0)
-		var ent := s.quest_log.get_entry(0, LineT.QUEST_PREFIX + before)
-		per_step_ok = per_step_ok and String(ent.get("status", "")) == "active" and String(ent.get("quest_kind", "")) == "orientation" \
-			and String(ent.get("clock_kind", "")) == "none" and String(ent.get("title", "")) != "" \
-			and _pins(s, 0).has(LineT.pin_label(before, "blade"))
-		for i in int(row[1]):
-			if row[0] in ["morning", "crag_clear", "horse"]:
-				l.set_fact(0, String(row[0]), 1)
-			else:
-				l.record(0, String(row[0]))
-		if l.current_step_id(0) != before:
-			var closed := s.quest_log.get_entry(0, LineT.QUEST_PREFIX + before)
-			per_step_ok = per_step_ok and String(closed.get("status", "")) == "completed" and String(closed.get("outcome_note", "")) != ""
-			walk.append(before)
-	u.check(walk == ids and l.status(0) == LineT.ST_COMPLETE, "every step completes in order from its counters, and the line ends", walk)
-	u.check(per_step_ok, "each step is in the journal (orientation, no clock) and pinned on the map while active; closed with its outcome")
+	u.check(l.is_active(0) and l.current_step_id(0) == "flagon" and l.entry_id(0) == BED and s.quest_log.get_entries(0, "active").size() == 1
+		and l.aim(0, 15 * 60) == WilkinLine.words("aim.flagon"), "WL02 a journey opens with a bed for the night, one entry, one aim", [l.current_step_id(0), l.aim(0, 900)])
+	var steps: Array = []
+	var one_entry := true
+	var paid_early := false
+	for row: Array in WHOLE:
+		l.set_fact(0, String(row[0]), int(row[1]))
+		if steps.is_empty() or steps[-1] != l.current_step_id(0):
+			steps.append(l.current_step_id(0))
+		one_entry = one_entry and s.quest_log.get_entries(0, "active").size() <= 1
+		if String(row[0]) != "home":
+			paid_early = paid_early or s.purse.coin(0) != coin0
+			if l.current_step_id(0) in ["aldric", "crag", "barrow"]:
+				one_entry = one_entry and String(s.quest_log.get_entry(0, ENTRY)["objective"]) == l.aim(0, posmod(int(s.chronicle.get_tick()), 1440))
+	u.check(steps == ["flagon", "ask", "aldric", "crag", "wagon", "barrow", "clear", "home", ""], "WL02 it goes from the Flagon to Aldric, the crag, the barrow and home", steps)
+	u.check(one_entry and String(s.quest_log.get_entry(0, BED)["status"]) == "completed", "WL02 never two of its entries open at once, and the journal says the aim on the screen")
+	var e := s.quest_log.get_entry(0, ENTRY)
+	u.check(_pops == ["yes", "aldric", "gorm", "tally", "sent", "home"] and (e["notes"] as Array) == _pops.map(func(p: String) -> String: return l.say("para." + p)) and String(e["status"]) == "completed",
+		"WL02 one entry grew by a paragraph with each thing learnt, and each was said once", [_pops, e.get("notes")])
 	s.purse.reconcile(0)
-	var coin1 := s.purse.coin(0)
-	var led_items := s.m9_world.item_ledger.list_items(0)
-	var names: Array = []
-	for it: ItemModel in led_items.slice(items0):
-		names.append(it.display_name)
-	u.check(coin1 - coin0 == 75 and int(l.state(0).coin_cp) == 75, "rewards through the one purse: 10 + 40 + 25 coppers", [coin0, coin1])
-	u.check(names == ["Flagon latch-token", "Ser Aldric's whetstone", "Rubbing of the barrow's door-stone"],
-		"items through the ItemLedger, given by name (the blade's gift from the yard)", names)
-	u.check(String(led_items[items0].history[0].kind) == "traded" and String(led_items[items0].history[0].actor_name) == "Marta Quillfeather",
-		"the token's history says Marta gave it", led_items[items0].history[0] if led_items.size() > items0 else {})
-	var full_end := l.end_state(0)
+	var got: Array = s.m9_world.item_ledger.list_items(0).slice(items0).map(func(it: ItemModel) -> String: return it.display_name)
+	u.check(not paid_early and s.purse.coin(0) - coin0 == 100 and got == ["Flagon latch-token"], "WL02 home pays sixty coppers, the captain's forty for the crag and her latch-token, and nothing before", [s.purse.coin(0) - coin0, got])
+	var pins := _pins(s)
+	u.check(["flagon", "yard", "crag", "barrow"].all(func(p: String) -> bool: return pins.count(WilkinLine.words("pin." + p)) == 1), "WL02 each place is marked once", pins)
+	u.check(l.status(0) == LineT.ST_COMPLETE and not l.set_fact(0, "yes") and l.set_fact(0, "howe") and l.room_is_free(0), "WL02 it ends, the Howe may still be spoken of, and her bed is free for good")
 
-	# ---- OL03 counters of another step do nothing; facts below need
-	var s3 := _boot()
-	var l3 := LineT.of(s3)
-	l3.offer(0, "staff")
-	var none1 := l3.record(0, "bought")
-	var none2 := l3.record(0, "horse")          # remembered for its own step (test_orientation_never_sticks), not counted here
-	u.check(none1.is_empty() and none2.is_empty() and l3.current_step_id(0) == "arrival" and (l3.state(0).progress as Dictionary).is_empty(),
-		"a counter that belongs to another step does not move this one")
-	_play(l3, 0, "yard")
-	for i in 2:
-		l3.record(0, "spell")
-	for c: String in ["guard", "parry", "light", "heavy", "bow"]:
-		l3.record(0, c)
-	var still_yard := l3.current_step_id(0) == "yard"
-	l3.record(0, "spell")
-	u.check(still_yard and l3.current_step_id(0) == "road", "the staff's yard needs three spells: two are not enough, the third completes it")
+	# ---- WL03
+	var ways := {"the wagon first": ["tally"], "the crag, then the wagon": ["crag", "tally"], "the boy first": ["met"], "only the fight": ["gorm"]}
+	var bad: Array = []
+	for w: String in ways:
+		var sw := _boot()
+		var lw := _line(sw)
+		_facts(lw, ways[w])
+		var on := lw.current_step_id(0)
+		_facts(lw, ["tally", "met", "sent", "home"] if w == "only the fight" else ["met", "sent", "home"])
+		if on == "flagon" or lw.status(0) != LineT.ST_COMPLETE or String(sw.quest_log.get_entry(0, ENTRY).get("status", "")) != "completed" or _pops.is_empty():
+			bad.append([w, on, lw.status(0), _pops.duplicate()])
+		sw.release()
+	u.check(bad.is_empty(), "WL03 who never spoke with Marta comes by the line at the wagon, the fight or the door, and it ends at home", bad)
 
-	# ---- OL04 flavour
-	var reqs := {}
-	var orders := {}
-	var gifts := {}
-	var cards := {}
-	for f: String in ["blade", "bow", "staff", "hybrid"]:
-		reqs[f] = JSON.stringify(LineT.requirements("yard", f))
-		orders[f] = JSON.stringify(LineT.lesson_order(f))
-		gifts[f] = String(LineT.step_reward("yard", f).get("item", ""))
-		var sf := LineT.new()
-		sf.offer(0, f)
-		sf.begin(0)
-		cards[f] = JSON.stringify(sf.beat(0))
-	u.check(_set_of(reqs.values()).size() == 4, "the yard asks different things of blade, bow, staff and hybrid", reqs)
-	u.check(_set_of(orders.values()).size() == 4 and _set_of(gifts.values()).size() == 4, "lesson order and the yard's gift differ by discipline", gifts)
-	u.check(_set_of(cards.values()).size() == 4, "the card reads differently for each discipline")
-	var talk_m := {}
-	for f: String in ["blade", "bow", "staff"]:
-		talk_m[JSON.stringify(LineT.talk_lines("marta_quillfeather", "welcome", f))] = true
-	u.check(talk_m.size() == 3, "Marta's welcome (talk data for the dialogue system) differs by discipline")
+	# ---- WL04
+	var s4 := _boot()
+	var l4 := _line(s4)
+	var c4 := s4.purse.coin(0)
+	_facts(l4, ["spoke", "heard", "no"])
+	var refused := [l4.status(0), l4.current_step_id(0), l4.holds_others(0), l4.room_is_free(0)]
+	_facts(l4, ["yes"])
+	var back := [l4.status(0), l4.current_step_id(0), l4.room_is_free(0)]
+	var gone := l4.let_go(0)
+	var let := [l4.status(0), l4.fact(0, "no"), l4.aim(0, 600), l4.let_go(0)]
+	s4.purse.reconcile(0)
+	u.check(refused == [LineT.ST_WAITING, "", false, false] and back == [LineT.ST_ACTIVE, "aldric", true] and gone and let == [LineT.ST_WAITING, 2, "", false]
+		and s4.purse.coin(0) == c4, "WL04 refused, taken up after all, and let go: nothing is paid for it", [refused, back, let])
 
-	# ---- OL05 skip
-	_horse_grants.clear()
+	# a night in her house with her question open: the bed is found, and what is left is hers
+	for how: Array in [[["at_flagon"], "old"], [["at_flagon", "spoke"], "old"], [["at_flagon", "spoke", "heard"], "asked"]]:
+		var sn := _boot()
+		var ln := _line(sn)
+		_facts(ln, how[0])
+		var was := sn.quest_log.get_entries(0, "active").size()
+		_pops.clear()
+		_facts(ln, ["watch"])
+		u.check(was == 1 and _pops == [how[1]] and sn.quest_log.get_entries(0, "active").size() == 1 and ln.entry_id(0) == ENTRY and ln.current_step_id(0) == "ask",
+			"WL04 after a night in her house, %s: one entry open, and it is hers" % str(how[0]), [was, _pops])
+		sn.release()
+
+	# ---- WL05
+	var f := {"heard": 1, "yes": 1}
+	var began := 3 * 1440 + 900
+	var noon := 10 * 1440 + 720
+	u.check(not WilkinLine.sergeant_goes(f, began, noon - 1, false) and WilkinLine.sergeant_goes(f, began, noon, false)
+		and not WilkinLine.sergeant_goes(f, began, noon + 5000, true) and not WilkinLine.sergeant_goes({"heard": 1, "sent": 1}, began, noon + 5000, false)
+		and not WilkinLine.sergeant_goes({"spoke": 1}, -1, noon, false),
+		"WL05 the sergeant goes at noon of the seventh day, waits for one who is on the way, and not at all once the boy is sent home")
 	var s5 := _boot()
-	var l5 := LineT.of(s5)
-	l5.grant_horse = Callable(self, &"_grant")
-	l5.offer(0, "blade")
-	s5.purse.reconcile(0)
-	var c50 := s5.purse.coin(0)
-	u.check(l5.skip(0) and l5.status(0) == LineT.ST_SKIPPED, "I know these roads: the line is set aside")
-	s5.purse.reconcile(0)
-	var skip_end := l5.end_state(0)
-	u.check(JSON.stringify(skip_end) == JSON.stringify(full_end) and s5.purse.coin(0) - c50 == 75 and _horse_grants == [0],
-		"the skip grants the end state of a full run (journal closed, rewards, pins) and the horse", [skip_end, full_end])
-	u.check(String(s5.quest_log.get_entry(0, "orient_yard").get("outcome_note", "")) == String(LineT.data().skip_outcome),
-		"the journal says the skipped steps were set aside")
+	var l5 := _line(s5)
+	_facts(l5, ["spoke", "heard", "yes"])
+	var t5 := l5.term_day(0) * 1440 + 720
+	var early := l5.see_the_week(0, t5 - 1, false) or l5.see_the_week(0, t5, true)
+	u.check(not early and l5.see_the_week(0, t5 + 60, false) and l5.status(0) == LineT.ST_COMPLETE and _pops[-1] == "sergeant" and int(l5.state(0)["coin_cp"]) == 0,
+		"WL05 and then it is over, told, and unpaid", [early, l5.status(0), _pops])
+
+	# ---- WL06
 	var s6 := _boot()
-	var l6 := LineT.of(s6)
-	l6.grant_horse = Callable(self, &"_grant")
-	l6.offer(0, "blade")
-	_play(l6, 0, "yard")
-	l6.record(0, "guard")
-	u.check(l6.skip(0) and JSON.stringify(l6.end_state(0)) == JSON.stringify(full_end) and not l6.skip(0),
-		"setting the line aside mid-way (the journal) reaches the same end state, once")
+	var l6 := _line(s6)
+	var se: StoryEngine = StoryEngine.of(s6)
+	var held := [LineT.holds(s6, 0), se.held(0), se.hushed(0, "what_you_left_behind")]
+	LineT.planted_all_at_once = true
+	var planted := [LineT.holds(s6, 0), se.held(0)]
+	LineT.planted_all_at_once = false
+	_facts(l6, ["spoke", "heard", "no"])
+	u.check(held == [true, true, true] and planted == [false, false] and not LineT.holds(s6, 0) and not se.held(0),
+		"WL06 no great line and no errand comes to him until this one is ended, refused or let go; planted, they all would", [held, planted])
 
-	# ---- OL06 save mid-line -> load byte-exact
+	# ---- WL07
+	var reqs := {}
+	var gifts := {}
+	for fl: String in LineT.FLAVOURS:
+		reqs[JSON.stringify(LineT.requirements("yard", fl)) + JSON.stringify(LineT.lesson_order(fl))] = true
+		gifts[String(LineT.step_reward("yard", fl).get("item", ""))] = true
 	var s7 := _boot()
-	var l7 := LineT.of(s7)
-	l7.offer(0, "bow")
-	_play(l7, 0, "yard")
-	l7.record(0, "bow")
-	l7.record(0, "guard")
-	var before_save := JSON.stringify(l7.to_dict(0))
-	var tmp := OS.get_user_data_dir().path_join("orientation_line_test")
-	DirAccess.make_dir_recursive_absolute(tmp)
-	var path := tmp.path_join("mid_line.rlmsav")
-	var sv := s7.save_valley(path)
-	var s8 := ValleySession.new()
-	s8.boot({"seed": 7, "player_slots": [0], "jump_in_year": 1})
-	var ld := s8.load_valley(path)
-	var l8 := LineT.of(s8)
-	var after_load := JSON.stringify(l8.to_dict(0))
-	u.check(bool(sv.get("ok", false)) and bool(ld.get("ok", false)) and before_save == after_load and l8.current_step_id(0) == "yard"
-		and int((l8.state(0).progress as Dictionary).get("bow", 0)) == 1,
-		"save mid-line and load it: the line's state is byte-exact (yard, one arrow, one guard)", [sv.get("error", ""), ld.get("error", ""), before_save.length()])
-	u.check(String(s8.quest_log.get_entry(0, "orient_yard").get("status", "")) == "active", "the journal's open step comes back with it")
-	DirAccess.remove_absolute(path)
+	var l7 := _line(s7)
+	var n7 := s7.m9_world.item_ledger.list_items(0).size()
+	var first := l7.next_lesson(0)
+	l7.take_course(0)
+	var guard := 0
+	while l7.next_lesson(0) != "" and guard < 60:
+		guard += 1
+		l7.record(0, l7.next_lesson(0))
+	l7.keepsake(0)
+	u.check(reqs.size() == 4 and gifts.size() == 4 and first != "" and not l7.yard_open(0) and not l7.in_course(0) and l7.current_step_id(0) == "flagon"
+		and s7.m9_world.item_ledger.list_items(0).size() == n7 + 1, "WL07 the yard teaches each discipline its own, moves the line nowhere and gives its keepsake once", [reqs.size(), gifts.size(), guard])
 
-	# ---- OL07 determinism
-	var hashes := []
-	var ledgers := []
-	for run in 2:
-		var sd := _boot()
-		var ldl := LineT.of(sd)
-		ldl.grant_horse = Callable(self, &"_grant")
-		ldl.offer(0, "hybrid")
-		_play(ldl, 0)
-		hashes.append(ldl.state_hash(0) + "|" + JSON.stringify(sd.quest_log.get_entries(0)).sha256_text())
-		ledgers.append(RealmRng.hash_variant(sd.m9_world.item_ledger.to_dict(0)))
-	u.check(hashes[0] == hashes[1] and ledgers[0] == ledgers[1], "the same script twice gives the same line, journal and ledger", hashes)
-	print("orientation_line: %d ms" % (Time.get_ticks_msec() - t0))
+	# ---- WL08
+	var hashes := {}
+	for i in 2:
+		var sh := _boot()
+		var lh := _line(sh, "staff")
+		for row: Array in WHOLE:
+			lh.set_fact(0, String(row[0]), int(row[1]))
+		hashes[lh.state_hash(0)] = true
+		sh.release()
+	u.check(hashes.size() == 1, "WL08 the same deeds give the same state", hashes)
+
+	# ---- WL09
+	var s9 := _boot()
+	var l9 := _line(s9)
+	u.check(l9.wait_for_him(0) and l9.current_step_id(0) == "" and s9.quest_log.get_entries(0, "active").is_empty() and not l9.holds_others(0),
+		"WL09 the open world asks nothing of him")
+	_facts(l9, ["tally"])
+	u.check(l9.is_active(0) and l9.current_step_id(0) == "barrow" and s9.quest_log.get_entries(0, "active").size() == 1 and _pops == ["tally_first"],
+		"WL09 and the wagon begins it all the same", [l9.status(0), _pops])
+
+	# ---- WL10
+	var sx := _boot()
+	var lx := _line(sx, "staff")
+	for row: Array in WHOLE:
+		lx.set_fact(0, String(row[0]), int(row[1]))
+	var end: Dictionary = lx._slots[0]
+	var seen := []
+	for ago: int in [0, LineT.JUST_HOME_MIN - 1, LineT.JUST_HOME_MIN]:
+		end["finished_tick"] = lx._tick() - ago
+		seen.append([lx.home_for(0) if lx._tick() >= ago else ago, lx.holds_others(0) if lx._tick() >= ago else ago < LineT.JUST_HOME_MIN])
+	u.check(seen == [[0, true], [LineT.JUST_HOME_MIN - 1, true], [LineT.JUST_HOME_MIN, false]], "WL10 the evening he brought Wilkin home is his still, for three hours", seen)
 	quit(u.finish())
-
-
-static func _set_of(a: Array) -> Dictionary:
-	var d := {}
-	for v: Variant in a:
-		d[v] = true
-	return d

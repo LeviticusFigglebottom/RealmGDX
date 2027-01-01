@@ -1,0 +1,59 @@
+{
+ "doc": "One star too many: on a clear night (hours) with no more wind than still_mps each of the pans holds the sky, and one of them a star more. pans: how many are looked into, apart_m from one another; hops: so often it goes on into the next pan when he reaches for it; holds 1: it comes out in his hand, and he may keep it or give it back; glow_days: so long his hand shines by night; counts: the numbers from seven to sixteen.",
+ "hours": [20.5, 4.5], "still_mps": 3.6, "pans": 5, "apart_m": 3.4, "hops": 0, "holds": 0, "glow_days": 4,
+ "counts": ["seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"],
+ "said": "People say that one should not count the stars in the pans. It doesn't come out right, they say, and then one can't stop.",
+ "words": {
+  "look": "Look into the pan", "look_held": "Hold your hand over the pan", "reach": "Reach in for a star",
+  "day": "Water, a white rind, and your own face with the sky behind it. When there are stars one ought to look again.",
+  "cloud": "Black. There is cloud over the pans, and nothing in them. It wants a clear night.",
+  "wind": "The wind goes over it, and every star is a dozen. One would have to wait until the air is still.",
+  "even": "You count. There are {n} above the bank, and {n} in the pan.",
+  "odd": "You count. There are {n} above the bank. In the pan there are {more}. You count again. One of them opens and shuts.",
+  "picture": "Brine to the elbow. It was only its picture. All of them shake, and take their time about lying down again.",
+  "hop": "", "out": "", "not_here": "", "held_title": "", "held_text": "", "keep": "", "back": ""
+ },
+ "ends": [
+  {"id": "white", "title": "Somebody looks up",
+   "text": "It is cold, and it is not a star. It is a lamp, a small one, a long way down, and somebody is holding it up. There is a face under it, as white as the salt, that has been looking at your face for some time and wondering what kind of star that is. You are both very startled. Then the fingers touch yours, quite quickly, as one touches a stove, and the lamp goes away downwards, swinging. Your hand comes out white to the wrist.",
+   "win": {"item": "brine_lamp_glass", "count": 1, "boon": "fey_luck", "boon_days": 4},
+   "after": "One of the pans never quite dries. By night there is a point of light in it. The salters call it yours, and rake round it.",
+   "heard": "The salters have a light in one of the pans, and it's nobody's. They let down a loaf on a string, for politeness. It came up again with a bite out of it, and the string tied in a bow."},
+  {"id": "back", "title": "", "text": "", "win": {}, "after": "All the stars are in the pans, and all of them are above."}
+ ],
+ "tales": [
+  {},
+  {"hops": 2,
+   "said": "People say that there's a grain of salt in the pans that is older than the sea, and that it doesn't care to be raked.",
+   "words": {
+    "hop": "You have it. You have not. Something cold ran out between your fingers, over the bank, and there was a small splash. It is in another pan now, and it opens and shuts, rather fast."},
+   "ends": {"white": {"title": "A grain of salt",
+    "text": "This time you do not grab. You lay your hand in the water, open, and look the other way. After a while something walks into it, on the feet a grain of salt has, eight corners, and sits down, and is tired. You carry it back to the pan where you met it. It weighs nothing at all, and your hand is white to the wrist, and stays so.",
+    "win": {"item": "first_salt", "count": 1, "boon": "clear_head", "boon_days": 4},
+    "after": "One of the pans never quite dries, and in it lies a grain of salt that shines by night. It has let itself be raked round.",
+    "heard": "The salt from over there is so good this year that people eat it on nothing. The salters say that something has settled down. They say it was you that let it."}}},
+  {"holds": 1,
+   "said": "People say that one of the stars over the pans is not to be relied on.",
+   "words": {
+    "out": "It goes out. The pan is dark, and there is something in your fist like a splinter of ice. Now look up. Over the store, where there were three in a row, there are two.",
+    "not_here": "The star in your hand does nothing. It was another pan.",
+    "held_title": "Two in a row", "held_text": "You open your hand over the pan. It lies there and shines, no bigger than a lentil, and shows you all your bones. Overhead is the place where it was. Somebody at sea is looking at that place now, and is not sure of something.",
+    "keep": "Close your hand on it", "back": "Let it fall into the pan"},
+   "ends": {
+    "white": {"title": "Kept",
+     "text": "You close your hand. It is cold for as long as one can hold one's breath, and then it is not there any more; it has gone in. Your hand is white to the wrist, and by its light you could read a letter. You do not look up again before you are home.",
+     "win": {"item": "star_splinter", "count": 1, "boon": "far_sight", "boon_days": 3},
+     "after": "One of the pans never quite dries, and there is a point of light in it, where the star was. Overhead there are two in a row.",
+     "heard": "Our pilot came in a day late, swearing. He says that they have moved the sky. I said, Osk, nobody moves the sky. What have you done to your hand?"},
+    "back": {"title": "Three in a row",
+     "text": "It falls, and it falls for much longer than the pan is deep. Then it is above, in its place, and if one did not know one would say that it had always been there. It winks, once. You were not going to tell anybody anyhow.",
+     "win": {"boon": "wayfarers_grace", "boon_days": 6},
+     "after": "All the stars are in the pans, and all of them are above. One winks, now and then, at nobody in particular.",
+     "heard": "Our pilot says that the third one in the row went out, and came back on. He sat down on the deck. He has not touched a drop since. I suppose that one can't thank anybody for it."}}}
+ ],
+ "items": {
+  "brine_lamp_glass": {"name": "a small green lamp glass", "desc": "It was held up to you out of a salt pan. It fits no lamp that is made up here.", "value": 13},
+  "first_salt": {"name": "a pinch of the first salt", "desc": "What it left in your hand. It tastes of the time before there were cooks.", "value": 10},
+  "star_splinter": {"name": "a cold white splinter", "desc": "Too small to be anything. It is a little colder than whatever it lies beside.", "value": 16}
+ }
+}

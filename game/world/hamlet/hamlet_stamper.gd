@@ -189,6 +189,7 @@ func stamp(site: Dictionary, adapter: HamletPlanAdapter = null, opts := {}) -> D
 			build_infos[i] = {}
 	if bool(opts.get("parallel_buildings", true)) and ad.is_thread_safe() and b_specs.size() > 1:
 		var workers := mini(int(opts.get("building_workers", 4)), b_specs.size())
+		pal.settle_roles()              # the buildings' tasks share it
 		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(build_one, b_specs.size(), workers, true, "hamlet buildings"))
 	else:
 		for i in b_specs.size():

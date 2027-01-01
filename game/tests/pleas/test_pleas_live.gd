@@ -13,7 +13,8 @@ extends SceneTree
 ##   PL7  he walked away from it: it lapses, and nobody is left standing
 ##   PL8  PLANTED (PleaBook.planted_nobody): the board as it was: a siege on it, nobody to do anything with
 ##   PL10 a foe of a great story can be hurt (he was spawned as the drill-master's duelist, whom no blow touches out of a bout)
-##   PL11 a stray at the feet of whoever waits for him leaves him the key (planted: it takes it)
+##   PL11 a stray at the feet of whoever waits for him leaves him the key, whether he looks at them or a little past them
+##        (planted: it takes it)
 ##   PL9  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_live.gd [-- kinds=feud,debt]   (exit = failures)
 
@@ -76,6 +77,8 @@ func _go() -> void:
 	for w: Array in _worlds():
 		if w.size() > 2 and not only.is_empty() and not (String(w[2]) in only):
 			continue
+		if _have(w):
+			continue
 		var j := await LJ.begin(self, "pleas_%s_%d" % [w[0], w[1]], String(w[0]), int(w[1]))
 		if not bool(j.ok):
 			_ok("PL0", false, "New Journey", j.error)
@@ -89,6 +92,11 @@ func _go() -> void:
 	_ok("PL9", trap.count == 0, "0 SCRIPT ERROR", trap.lines)
 	print("PLEAS LIVE: %d/%d passed" % [_checks - _failed, _checks])
 	quit(_failed)
+
+
+## Nothing is left to ask of this world (test_pleas_chronicle: one of several worlds is enough).
+func _have(_w: Array) -> bool:
+	return false
 
 
 ## preset, seed, [the kinds asked there]
@@ -193,33 +201,44 @@ func _speak(qid: String, role: String, after := false, tries := 2) -> String:
 		talk != null and talk.is_open(), talk.talking_key if talk != null else "", LJ.prompt(v), v.hud.prompt_text(), v.hud.prompt_is_manual(), v.player_actor.is_down(), v._is_any_modal_open(), ValleyKeyGate.fight_on(v)]
 
 
-## PL11: a stray sits at the feet of whoever waits for him.
+## PL11: a stray sits at the feet of whoever waits for him. Two rules keep the key for the one who waits: of two things the one
+## he looks straight at has it (ValleyKeyGate, since 29 December), and where he looks a little past both, whoever waits for him
+## goes before a stray (ValleyFamily._waited_for). The fault was planted in the second alone while he looked straight at them,
+## so the first hid it and the row was red with the game in order: now each rule is played where it decides, with its own fault.
+const PAST_DEG := 25.0             # past the middle of his view (InteractPick.LOOK_DEG), within the half turn of _waited_for
+
 func _hound_beside(qid: String) -> void:
 	vp.sync(v)
 	var sp: Array = vp.spots(v).filter(func(x: Dictionary) -> bool: return String(x["qid"]) == qid)
 	if sp.is_empty():
 		_ok("PL11", false, "somebody stands there")
 		return
+	var who := String(sp[0]["who"])
 	var fam := ValleyFamily.of(v)
 	var sid: String = String(fam.stray_pos.keys()[0])
 	var home: Vector3 = fam.stray_pos[sid]
 	var at: Vector3 = sp[0]["pos"]
 	LJ.stand(v, at + Vector3(1.6, 0.0, 0.0), at)
-	fam.stray_pos[sid] = v.player_actor.global_position + Vector3(-0.5, 0.0, 0.5)
-	var seen: Array = []
-	for hound_first: bool in [false, true]:
+	var me := v.player_actor.global_position
+	fam.stray_pos[sid] = me + Vector3(-0.5, 0.0, 0.5)
+	var past := me + (Vector3(at.x, me.y, at.z) - me).rotated(Vector3.UP, -deg_to_rad(PAST_DEG))      # away from the hound
+	var told := func(to: Vector3, hound_first: bool, nearer_first: bool) -> String:
+		LJ.face(v, to)
 		ValleyFamily.planted_hound_first = hound_first
+		ValleyKeyGate.planted_nearer = nearer_first
 		for _i in 20:
 			await process_frame
-		seen.append(v.hud.prompt_text())
-	ValleyFamily.planted_hound_first = false
-	LJ.face(v, fam.stray_pos[sid] + (fam.stray_pos[sid] - at))
-	for _i in 20:
-		await process_frame
-	seen.append(v.hud.prompt_text())
+		ValleyFamily.planted_hound_first = false
+		ValleyKeyGate.planted_nearer = false
+		return v.hud.prompt_text()
+	var hound: Vector3 = fam.stray_pos[sid]
+	var at_hound: String = await told.call(hound + (hound - at), false, false)
+	var straight: Array = [await told.call(at, false, false), await told.call(at, true, true)]
+	var aside: Array = [await told.call(past, false, false), await told.call(past, true, false)]
 	fam.stray_pos[sid] = home
-	_ok("PL11", String(seen[0]).contains(String(sp[0]["who"])) and not String(seen[1]).contains(String(sp[0]["who"])) and String(seen[2]) == String(seen[1]),
-		"a hound beside him does not take the key from whoever waits (planted: it does); turned to the hound, he has the hound", seen)
+	_ok("PL11", not at_hound.contains(who) and at_hound != "" and String(straight[0]).contains(who) and straight[1] == at_hound,
+		"he looks at whoever waits: a hound beside him does not take the key (planted: it does); turned to the hound, he has the hound", [straight, at_hound])
+	_ok("PL11", String(aside[0]).contains(who) and aside[1] == at_hound, "he looks a little past them: the same (planted: the hound has it)", aside)
 
 
 func _deeds_since(ev0: int) -> int:
@@ -413,6 +432,13 @@ func _run(only: Array) -> void:
 	var hp0 := float(foe.get("hp", 0.0))
 	v.combat_encounters.call(&"_apply_damage_to_target", foe, {"raw_damage": 30.0, "attacker_slot": v.local_slot, "guard_break": true})
 	_ok("PL10", hp0 > 0.0 and float(foe["hp"]) < hp0, "a blow hurts a story's foe", [hp0, foe.get("hp")])
+	# PL12: loaded in the same minute the count of fights begins anew; the next foe is another than the one who still stands there
+	var vs2 := ValleyStories.new()
+	vs2._fights = vs._fights - 1
+	var sf2: Dictionary = vs2.start_fight(v, "war", {"cast": {"name": "Rook", "ref": 7}})
+	var by_id: Dictionary = v.combat_encounters.get(&"_targets_by_id")
+	_ok("PL12", sf2.get("fid", "") != sf.get("fid", "") and by_id.has(sf2.get("fid", "")) and is_same(by_id.get(sf.get("fid", "")), foe), "a foe of a journey loaded in the same minute has a name of his own", [sf.get("fid", ""), sf2.get("fid", "")])
+	v.combat_encounters.call(&"remove_battle_fighter", String(sf2.get("fid", "")))
 	vs._fight = {}
 	v.combat_encounters.call(&"remove_battle_fighter", String(sf.get("fid", "")))
 

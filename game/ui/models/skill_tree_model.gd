@@ -6,6 +6,7 @@ extends SessionCardsModel
 ##   skill_cards()         every skill: level, learning limit, focus, how fast it is learning now, next tier, chosen perks
 ##   tree(skill)           ten tiers: level, both perks (name, what it does), which is chosen, locked / open / chosen
 ##   page(skill)           one skill whole: words, its lines, the focus button and what it gives, the tree
+##   now(most)             what stands open to him at this moment, at most `most`, each with what he will feel; the rest is one press further
 ##   next_choice()         the lowest waiting tier's two perks ({} when none)
 ##   recent()              what changed and why (newest first): levels and their practice, tiers, choices, points
 ##   choose / raise_attribute / add_focus   the player's actions (the same calls the choice card makes)
@@ -121,8 +122,9 @@ func skill_cards() -> Array:
 	return out
 
 
-func _perk_row(b: SkillBook, pid: String) -> Dictionary:
-	return {"id": pid, "name": b.word("perks", pid), "doc": b.word("perks", pid, "doc")}
+## `open`: he may choose it now, so it says when it would add nothing.
+func _perk_row(b: SkillBook, pid: String, open: bool) -> Dictionary:
+	return {"id": pid, "name": b.word("perks", pid), "doc": b.perk_doc(player_slot, pid) if open else b.word("perks", pid, "doc")}
 
 
 func tree(skill_id: String) -> Array:
@@ -137,7 +139,7 @@ func tree(skill_id: String) -> Array:
 		var at := t_i * b.tier_step()
 		var state := "chosen" if ch != "" else ("open" if lv >= at else "locked")
 		out.append({"tier": t_i, "level": at, "state": state, "chosen": ch,
-			"a": _perk_row(b, String(pr[0])), "b": _perk_row(b, String(pr[1])),
+			"a": _perk_row(b, String(pr[0]), state == "open"), "b": _perk_row(b, String(pr[1]), state == "open"),
 			"status": status("active" if state == "chosen" else "ready" if state == "open" else "idle", "skilltree.tier." + state)})
 	return out
 
@@ -166,6 +168,54 @@ func page(skill_id: String) -> Dictionary:
 		"tiers": tiers}
 
 
+## What he can do about himself now, for the top of the page (lead, 31 December: two or three things, each with what he will feel of it):
+## {open: [..], more: how many stand open beside these, next: {..}}. An open row is {kind, skill, title, feel, act}:
+##   "perk"   a choice that waits: `a` and `b` ({id, name, doc})   act ["choose", skill, tier]
+##   "focus"  a free focus point, on what he has practised most     act ["add_focus", skill]
+##   "attr"   a free attribute point, under that same skill         act ["raise_attribute", attribute]
+## `next` is the nearest choice still to come in what he does most, {} while something is open: {skill, title, level, at, a, b}.
+func now(most := 3) -> Dictionary:
+	var b := _book()
+	var out := {"open": [], "more": 0, "next": {}}
+	if b == null or not b.has_slot(player_slot):
+		return out
+	var all: Array = []
+	for p: Dictionary in b.pending(player_slot):
+		var s := String(p["skill"])
+		all.append({"kind": "perk", "skill": s, "title": t("skilltree.now.perk", {"name": b.word("skills", s)}), "feel": "",
+			"a": _perk_row(b, String(p["a"]), true), "b": _perk_row(b, String(p["b"]), true), "act": ["choose", s, int(p["tier"])]})
+	var does := b.skill_order.duplicate()            # what he has practised most first; the book's own order between equals
+	does.sort_custom(func(x: String, y: String) -> bool:
+		var dx := b.xp(player_slot, x) - b.xp(player_slot, y)
+		return dx > 0.0 if not is_zero_approx(dx) else b.skill_order.find(x) < b.skill_order.find(y))
+	var pts := b.free_points(player_slot)
+	for s: String in does:
+		if int(pts["focus"]) > 0 and bool((page(s)["focus"] as Dictionary)["enabled"]):
+			all.append({"kind": "focus", "skill": s, "title": t("skilltree.now.focus", {"name": b.word("skills", s)}), "feel": String((page(s)["focus"] as Dictionary)["gives"]), "act": ["add_focus", s]})
+			break
+	if int(pts["attr"]) > 0:
+		for s: String in does:
+			var a := b.attribute_of(s)
+			if b.attr(player_slot, a) < int(b.rules.get("attr_max", 10)):
+				var c: Dictionary = attribute_cards().filter(func(x: Dictionary) -> bool: return String(x["attribute"]) == a)[0]
+				all.append({"kind": "attr", "skill": s, "title": t("skilltree.now.attr", {"name": b.word("attributes", a)}), "feel": String((c["lines"] as Array).back()), "act": ["raise_attribute", a]})
+				break
+	out["open"] = all.slice(0, most)
+	out["more"] = maxi(0, all.size() - most)
+	if all.is_empty() and not planted_empty:
+		for s: String in does:
+			var tier := b.level(player_slot, s) / b.tier_step() + 1
+			if tier <= b.tier_count():
+				var pr := b.pair(s, tier)
+				out["next"] = {"skill": s, "title": t("skilltree.now.next", {"name": b.word("skills", s), "level": tier * b.tier_step(), "have": b.level(player_slot, s)}),
+					"level": b.level(player_slot, s), "at": tier * b.tier_step(), "a": _perk_row(b, String(pr[0]), false), "b": _perk_row(b, String(pr[1]), false)}
+				break
+	return out
+
+
+static var planted_empty := false        # tests: nothing open and nothing said of what comes next
+
+
 func next_choice() -> Dictionary:
 	var b := _book()
 	if b == null or not b.has_slot(player_slot):
@@ -175,7 +225,7 @@ func next_choice() -> Dictionary:
 		return {}
 	var p: Dictionary = pend[0]
 	return {"skill": String(p["skill"]), "skill_name": b.word("skills", String(p["skill"])), "tier": int(p["tier"]),
-		"level": int(p["tier"]) * b.tier_step(), "a": _perk_row(b, String(p["a"])), "b": _perk_row(b, String(p["b"])),
+		"level": int(p["tier"]) * b.tier_step(), "a": _perk_row(b, String(p["a"]), true), "b": _perk_row(b, String(p["b"]), true),
 		"waiting": pend.size()}
 
 

@@ -2,10 +2,10 @@
   "format": "realm-grammar/1",
   "theme": "prehistoric",
   "area": "barks",
-  "doc": "The prehistoric theme's street barks, over the default theme's grammar (see greeting.json).",
+  "doc": "What this theme's people call to one another and to the player, symbol by symbol over the default theme's barks.json (see greeting.json), whose calls speak of gates, taverns, knights, gods and coppers.",
   "symbols": {
     "bark.hawker": ["Fresh {offer.item}! Smoked this morning!", {"t": "Best flint this side of the ridge!", "tags": ["boastful"]}, {"t": "Trade! Hides for meat, meat for flint!", "tags": ["merry"]}, "Come, look, trade!", {"t": "Amber from the far shore! Fair trade!", "tags": ["sly"]}],
-    "bark.crier": ["Hear the drum! #news.item#", {"t": "The elders say: #procl.decree_short#", "tags": ["formal"]}, {"t": "News from the trail! #rumour.body.cap#", "tags": ["chatty"]}, {"t": "Listen, all! #news.item#", "tags": ["folksy"]}, {"t": "The runner is back. #rumour.body.cap#", "tags": ["calm"]}],
+    "bark.crier": ["Hear the drum! Nira speaks tonight!", {"t": "The mothers say: everybody eats before anybody sings.", "tags": ["formal"]}, {"t": "News from the trail! There's a trail, and it's muddy!", "tags": ["whimsy"]}, {"t": "Listen, all! Somebody has left a child by the weir. Come and get it.", "tags": ["folksy"]}, {"t": "The runner is back. No trouble at the ford.", "tags": ["calm"]}],
     "bark.guard.patrol": ["Move along.", {"t": "Keep the fire's peace.", "tags": ["formal"]}, {"t": "Quiet night. Too quiet. Wolves, maybe.", "tags": ["nervous"]}, {"t": "My feet are cold as river stones.", "tags": ["weary", "whimsy"]}, {"t": "Watch your bundles at the trading ground.", "tags": ["warm"]}],
     "bark.crime.call_guard": ["Torak! TORAK!", "Spears! Over here!", {"t": "Somebody run for the chief!", "tags": ["folksy"]}, {"t": "Wake the hunters! Quick!", "tags": ["nervous"]}, {"t": "Bring a spear. Bring two!", "tags": ["brave"]}],
     "bark.witness.gift": ["Did you see that? Gave it, just like that!", {"t": "Something for nothing? Give me some!", "tags": ["whimsy"]}, {"t": "That was kindly done.", "tags": ["warm"]}, {"t": "Now what will they want for it, I wonder.", "tags": ["sly"]}],
@@ -13,6 +13,569 @@
     "bark.idle.priest": ["The drum is quiet today.", {"t": "The posts are listening. They always are.", "tags": ["pious"]}, {"t": "Put a bowl out tonight. The wind is from the ridge.", "tags": ["pious", "folksy"]}, {"t": "Wipe your feet. The dead walk here.", "tags": ["whimsy"]}],
     "bark.idle.entertainer": ["A song for a bowl of broth?", {"t": "The one about the herd? Again?", "tags": ["weary"]}, {"t": "Clap, or I start over.", "tags": ["merry"]}],
     "bark.idle.criminal": [{"t": "What are you looking at?", "tags": ["menacing"]}, {"t": "Good boots. Good, warm boots.", "tags": ["sly"]}, {"t": "I didn't see nothing. I never see nothing.", "tags": ["nervous"]}, "Keep walking, friend."],
-    "bark.idle.beggar": ["Is there anything left in the pot?", {"t": "I've a story for a fish. Mostly true.", "tags": ["whimsy"]}, {"t": "I used to run with the hunters, you know.", "tags": ["gloomy"]}]
+    "bark.idle.beggar": ["Is there anything left in the pot?", {"t": "I've a story for a fish. Mostly true.", "tags": ["whimsy"]}, {"t": "I used to run with the hunters, you know.", "tags": ["gloomy"]}],
+    "smalltalk.weather": [
+      {"t": "Rain again. It found the one seam I did not grease.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["folksy"]},
+      {"t": "Wet as a fish's armpit out here.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["crude"]},
+      {"t": "Good rain. The river will be fat with it.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["merry"]},
+      {"t": "Storm's coming. Tie down anything you love.", "when": ["place.weather == storm"], "tags": ["folksy"]},
+      {"t": "That was close. My mother said they throw stones at each other up there.", "when": ["place.weather == storm"], "tags": ["whimsy"]},
+      {"t": "Lovely day. Too lovely. Something is about to happen to it.", "when": ["place.weather == clear"], "tags": ["nervous"]},
+      {"t": "Clear sky. You could see a herd from the crag.", "when": ["place.weather == clear"], "tags": ["calm"]},
+      {"t": "Grey. Grey like a mammoth's ear.", "when": ["place.weather == cloudy"], "tags": ["gloomy"]},
+      {"t": "Fog. Count your children, and then count them again.", "when": ["place.weather == fog"], "tags": ["nervous"]},
+      {"t": "I put my hand out this morning and lost it.", "when": ["place.weather == fog"], "tags": ["whimsy"]},
+      {"t": "Snow! Now we shall see who has been walking about at night.", "when": ["place.weather == snow"], "tags": ["sly"]},
+      {"t": "Snow is kind to tracks and hard on feet.", "when": ["place.weather == snow"], "tags": ["folksy"]},
+      {"t": "Hot. The flies have moved in with us.", "when": ["place.weather == heat"], "tags": ["weary"]},
+      {"t": "Hold on to your hides, there's a wind.", "when": ["place.weather == wind"], "tags": ["folksy"]},
+      "The sky has not made up its mind."
+    ],
+    "bark.weather": [
+      "#smalltalk.weather#",
+      {"t": "Here comes the rain again.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["folksy"]},
+      {"t": "Look at that sky.", "tags": ["gloomy"]},
+      {"t": "Wind's changing.", "tags": ["folksy"]},
+      {"t": "Hang the hides out now, they'll dry.", "when": ["place.weather == clear", "place.time in [dawn, morning, noon, afternoon]"], "tags": ["folksy"]},
+      {"t": "You can see right up to the crag.", "when": ["place.weather == clear", "place.time in [dawn, morning, noon, afternoon]"], "tags": ["calm"]},
+      {"t": "Stars are out. Cold one coming.", "when": ["place.weather == clear", "place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
+      {"t": "Cover the meat! Cover the meat!", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["curt"]},
+      {"t": "Straight down my neck, that one.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["hot"]},
+      {"t": "Bring the dogs in!", "when": ["place.weather == storm"], "tags": ["brave"]},
+      {"t": "Hold that pole! Hold it!", "when": ["place.weather == storm"], "tags": ["hot"]},
+      {"t": "Can't feel my ears.", "when": ["place.weather == snow"], "tags": ["whimsy"]},
+      {"t": "The peat's going down fast.", "when": ["place.weather == snow"], "tags": ["gloomy"]},
+      {"t": "Who's that? Say something, I can't see you.", "when": ["place.weather == fog"], "tags": ["nervous"]},
+      {"t": "It'll rain before we eat. My thumb says so.", "when": ["place.weather == cloudy"], "tags": ["folksy"]}
+    ],
+    "bark.idle.any": [
+      "Hm, hm.",
+      "Busy, busy.",
+      {"t": "Where did I put that...", "tags": ["whimsy"]},
+      {"t": "Same as yesterday.", "tags": ["weary"]},
+      {"t": "Lovely.", "tags": ["merry"]},
+      {"t": "Mothers, what a day.", "tags": ["weary"]},
+      {"t": "Now, what was I doing?", "tags": ["whimsy"]},
+      {"t": "Something's watching. Something's always watching.", "tags": ["nervous", "dark"]},
+      "Right. Right, then."
+    ],
+    "bark.idle.ruler": [
+      {"t": "Everybody asks. Nobody carries.", "tags": ["weary"]},
+      {"t": "Who let the dogs into the lodge?", "tags": ["whimsy"]},
+      {"t": "If I say left, half of them go right.", "tags": ["weary"]},
+      {"t": "Sit. Eat. Then tell me.", "tags": ["warm"]},
+      {"t": "How many are we tonight? Count again.", "tags": ["calm"]}
+    ],
+    "bark.idle.noble": [
+      {"t": "Has nobody here ever tied a knot?", "tags": ["sneer"]},
+      {"t": "My mother led hunts from this fire.", "tags": ["boastful"]},
+      {"t": "I am resting. It looks like this.", "tags": ["whimsy"]},
+      {"t": "Somebody move that dog.", "tags": ["curt"]}
+    ],
+    "bark.idle.official": [
+      {"t": "Four notches, and four baskets. Good.", "tags": ["calm"]},
+      {"t": "One short. Who had it last?", "tags": ["curt"]},
+      {"t": "If it isn't cut in the stick, it never happened.", "tags": ["formal"]},
+      {"t": "I count in my sleep now.", "tags": ["weary"]}
+    ],
+    "bark.idle.guard": [
+      "#bark.guard.patrol#",
+      {"t": "Keep it moving.", "tags": ["curt"]},
+      {"t": "All's well. For now.", "tags": ["weary"]},
+      {"t": "Quiet. I like quiet.", "tags": ["weary"]},
+      {"t": "I know that track. That's mine.", "tags": ["whimsy"]},
+      {"t": "Two more rounds, and then broth.", "tags": ["weary"]},
+      {"t": "The one after me is late. Again.", "tags": ["hot"]},
+      {"t": "Something shone up there. Oh. The moon.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["nervous"]},
+      {"t": "The dog is barking at the other dog. Carry on.", "tags": ["whimsy"]},
+      {"t": "This spear gets heavier towards evening.", "tags": ["weary"]},
+      {"t": "I was talking to myself. Go on.", "tags": ["whimsy"]},
+      {"t": "Mind that stone. I've fallen over it twice.", "tags": ["warm"]}
+    ],
+    "bark.idle.soldier": [
+      {"t": "Bind the point, grease the shaft, wait.", "tags": ["weary"]},
+      {"t": "Torak's in a mood.", "tags": ["sly"]},
+      {"t": "Tomorrow we run. My knees have been told.", "tags": ["folksy"]},
+      {"t": "I had him. I had him, and he turned.", "tags": ["gloomy"]}
+    ],
+    "bark.idle.merchant": [
+      {"t": "The runners are late. Everything's dear when the runners are late.", "tags": ["weary"]},
+      {"t": "Feel that hide. No, feel it.", "tags": ["merry"]},
+      {"t": "It's worth what you'll miss when it's gone.", "tags": ["sly"]},
+      {"t": "I walked eight days with this on my back.", "tags": ["boastful"]}
+    ],
+    "bark.idle.artisan": [
+      {"t": "One more flake. No. One less.", "tags": ["whimsy"]},
+      {"t": "Mind the chips.", "tags": ["curt"]},
+      {"t": "It broke where I told it not to.", "tags": ["weary"]},
+      {"t": "There. Look at that edge.", "tags": ["content"]}
+    ],
+    "bark.idle.laborer": [
+      {"t": "My back. My poor back.", "tags": ["weary"]},
+      {"t": "Up, and over. Up, and over.", "tags": ["folksy"]},
+      {"t": "It was lighter on the way out.", "tags": ["whimsy"]},
+      {"t": "Who tied this?", "tags": ["curt"]}
+    ],
+    "bark.idle.farmer": [
+      {"t": "The berries are nearly there. Nearly.", "tags": ["folksy"]},
+      {"t": "Something's been at the roots.", "tags": ["curt"]},
+      {"t": "Leave some for the birds, my mother said. They leave none for me.", "tags": ["whimsy"]},
+      {"t": "Rain or no rain, we'll eat.", "tags": ["calm"]}
+    ],
+    "bark.idle.herder": [
+      {"t": "Good dog. Good dog. Bad dog.", "tags": ["warm"]},
+      {"t": "Rain's coming. The dogs know.", "tags": ["folksy"]},
+      {"t": "The herd's gone over the ridge again.", "tags": ["gloomy"]},
+      {"t": "Something took a pup last night.", "tags": ["dark"]}
+    ],
+    "bark.idle.miner": [
+      {"t": "Good stone's always under the bad.", "tags": ["folksy"]},
+      {"t": "Fat for the light. Never enough fat for the light.", "tags": ["weary"]},
+      {"t": "Listen. It rings, that one.", "tags": ["content"]},
+      {"t": "My hands smell of ochre. They always will.", "tags": ["calm"]}
+    ],
+    "bark.idle.scholar": [
+      {"t": "Red for the living. No. Red for... wait.", "tags": ["whimsy"]},
+      {"t": "My mother knew all the names of it. I know nine.", "tags": ["gloomy"]},
+      {"t": "Stones don't lie. People draw on them.", "tags": ["sly"]},
+      {"t": "If the moon had a brother, who was their mother?", "tags": ["whimsy"]}
+    ],
+    "bark.idle.healer": [
+      {"t": "Moss, sinew, patience.", "tags": ["calm"]},
+      {"t": "Don't pick at it.", "tags": ["curt"]},
+      {"t": "Boil it. Then boil it again.", "tags": ["folksy"]},
+      {"t": "Who has been in my willow bark?", "tags": ["hot"]}
+    ],
+    "bark.idle.executioner": [
+      {"t": "People go quiet when I sit down.", "tags": ["gloomy"]},
+      {"t": "I never asked for it. Somebody had to.", "tags": ["weary"]},
+      {"t": "Hm.", "tags": ["cold"]}
+    ],
+    "bark.idle.gravedigger": [
+      {"t": "Deep, and facing the morning.", "tags": ["calm"]},
+      {"t": "The ground's hard. It never is when you want it to be.", "tags": ["weary"]},
+      {"t": "Ochre first. Then the stones.", "tags": ["formal"]}
+    ],
+    "bark.child": [
+      "Tag! You're the bear!",
+      "Bet you can't catch me!",
+      {"t": "I'm a mammoth! Brrraaa!", "tags": ["whimsy"]},
+      "Mam! Mam! Look!",
+      {"t": "I found a dead bird!", "tags": ["dark", "whimsy"]},
+      "Can I hold your spear?",
+      {"t": "I can count to all my toes.", "tags": ["boastful"]}
+    ],
+    "bark.pass": [
+      {"t": "Morning.", "when": ["place.time in [dawn, morning]"]},
+      {"t": "Evening.", "when": ["place.time in [dusk, evening]"]},
+      "Hello.",
+      {"t": "Hm.", "tags": ["cold"]},
+      {"t": "Watch your feet.", "tags": ["curt"]},
+      {"t": "Good day for it!", "tags": ["merry"]},
+      {"t": "Oh - sorry, sorry.", "tags": ["nervous"]},
+      {"t": "Mind the dogs!", "tags": ["folksy"]}
+    ],
+    "bark.night": [
+      "Who's there?",
+      {"t": "I should be under my furs.", "tags": ["weary"]},
+      {"t": "Owls. Just owls.", "tags": ["nervous"]},
+      {"t": "Good moon.", "tags": ["romantic"]},
+      {"t": "The old ones walk on nights like this. Leave the bowl out.", "tags": ["dark", "whimsy"]}
+    ],
+    "bark.worried": [
+      "Don't like it. Don't like it one bit.",
+      {"t": "Something's not right round here.", "tags": ["nervous"]},
+      {"t": "Mothers keep us.", "tags": ["pious"]},
+      {"t": "Stay by the fire tonight, love.", "tags": ["warm"]},
+      {"t": "It'll be fine. Won't it?", "tags": ["nervous", "whimsy"]},
+      {"t": "Somebody ought to tell Torak. Somebody else.", "tags": ["whimsy", "weary"]},
+      {"t": "My knee's been aching. It only aches before trouble.", "tags": ["folksy", "whimsy"]},
+      {"t": "Keep the little ones close.", "tags": ["warm", "nervous"]},
+      {"t": "Half a bowl again. Half of half, soon.", "when": ["situation.kind == shortage"], "tags": ["gloomy"]},
+      {"t": "Did you hear it last night? Don't say you didn't.", "when": ["situation.kind == threat"], "tags": ["nervous", "dark"]},
+      {"t": "Not beside my tent, you two!", "when": ["situation.kind == feud"], "tags": ["hot", "curt"]}
+    ],
+    "bark.crowd_gathers": [
+      "What is it? What's happening?",
+      {"t": "Let me through! Let me see!", "tags": ["hot"]},
+      {"t": "Don't push, there's children here!", "tags": ["warm", "curt"]},
+      {"t": "Somebody do something!", "tags": ["nervous"]},
+      {"t": "I'm not looking. Tell me what's happening.", "tags": ["nervous", "whimsy"]},
+      {"t": "Stand back, all of you!", "tags": ["curt", "brave"]},
+      {"t": "Stop staring and help!", "tags": ["brave", "hot"]},
+      {"t": "Water, not staring!", "when": ["situation.kind == fire"], "tags": ["curt", "hot"]},
+      {"t": "Whose tent is it? ...Oh. Oh no.", "when": ["situation.kind == fire"], "tags": ["gloomy"]}
+    ],
+    "bark.situation.threat": [
+      "Sleep near the fire tonight.",
+      {"t": "I heard it again last night.", "tags": ["nervous", "dark"]},
+      {"t": "Somebody should do something.", "tags": ["weary"]},
+      {"t": "Nobody walks alone after dark now.", "tags": ["nervous"]},
+      {"t": "Keep the children in.", "tags": ["warm"]}
+    ],
+    "bark.situation.shortage": [
+      "There's nothing on the racks.",
+      {"t": "My belly thinks I've died.", "tags": ["crude", "whimsy"]},
+      {"t": "The little ones asked for more, and I looked at the floor.", "tags": ["gloomy"]},
+      "#common.food_moan.cap#."
+    ],
+    "bark.situation.plague": [
+      "Don't breathe near me.",
+      {"t": "Turn your head when you cough!", "tags": ["curt"]},
+      {"t": "It took two at the ford camp.", "tags": ["gloomy", "dark"]},
+      {"t": "Boil the water. Boil everything.", "tags": ["curt"]},
+      {"t": "Another tent shut today.", "tags": ["gloomy"]}
+    ],
+    "bark.fire.alarm": [
+      "FIRE! FIRE!",
+      {"t": "Fire! Beat the drum!", "tags": ["brave"]},
+      {"t": "Oh mothers, it's burning, it's burning!", "tags": ["nervous"]},
+      {"t": "Fire! Everybody up! Water!", "tags": ["curt"]},
+      {"t": "Smoke! Smoke over the tents!", "tags": ["folksy"]}
+    ],
+    "bark.fire.bucket_chain": [
+      "Skin!",
+      "Next!",
+      {"t": "Pass it! Pass it!", "tags": ["curt"]},
+      {"t": "Don't spill it, it's all we have!", "tags": ["hot"]},
+      {"t": "From the hole! From the river! From anywhere!", "tags": ["nervous"]},
+      {"t": "Keep your arms moving.", "tags": ["calm"]}
+    ],
+    "bark.fire.lead": [
+      "From the water hole! Two lines! Move!",
+      {"t": "Wet the next tent, not this one - this one's gone!", "tags": ["calm"]},
+      {"t": "Follow me! It's only smoke!", "tags": ["brave"]},
+      {"t": "Everyone with hands, to the water!", "tags": ["curt"]},
+      {"t": "Pull the hides down! Pull them down!", "tags": ["folksy"]},
+      {"t": "Beat the sparks out on the grass!", "tags": ["brave"]},
+      {"t": "Children to the river! Count them! Count them again!", "tags": ["calm", "warm"]}
+    ],
+    "bark.fire.firebreak": [
+      "Pull it down! Pull it down before it catches!",
+      {"t": "It's your tent or all of them!", "tags": ["curt"]},
+      {"t": "I'll build you another. I swear it. Pull!", "tags": ["warm"]},
+      {"t": "Hides off, poles away!", "tags": ["hot"]}
+    ],
+    "bark.fire.belongings": [
+      "Get the children out! Then the furs!",
+      {"t": "My mother's needle! It's in there!", "tags": ["nervous"]},
+      {"t": "Leave it! LEAVE it!", "tags": ["curt"]},
+      {"t": "I've got the drum! I've got the drum!", "tags": ["whimsy"]},
+      {"t": "Out! Out! Everything else grows again!", "tags": ["brave"]}
+    ],
+    "bark.fire.ask_player": [
+      "You! Don't stand there - grab a skin!",
+      {"t": "Help us! Please!", "tags": ["nervous"]},
+      {"t": "Two hands? Good. Water!", "tags": ["curt"]},
+      {"t": "Over here, on the poles!", "tags": ["brave"]}
+    ],
+    "bark.fire.thank_player": [
+      "You came. You came running.",
+      {"t": "I won't forget that.", "tags": ["warm"]},
+      {"t": "Eat at my fire. Tonight, and any night.", "tags": ["warm"]},
+      {"t": "Your eyebrows are gone. They suited you.", "tags": ["whimsy"]},
+      {"t": "Good hands.", "tags": ["curt"]}
+    ],
+    "bark.fire.contained": [
+      "It's out. Mothers, it's out.",
+      {"t": "Sit down. All of you, sit down.", "tags": ["weary"]},
+      {"t": "We saved the camp. Most of it.", "tags": ["calm"]},
+      {"t": "Broth! Somebody make broth!", "tags": ["merry"]}
+    ],
+    "bark.fire.aftermath": [
+      "Everything I own smells of it.",
+      {"t": "I keep finding my own things, black.", "tags": ["gloomy"]},
+      {"t": "We'll cut poles in the morning.", "tags": ["brave"]},
+      {"t": "I find ash in my broth. Every bowl.", "tags": ["folksy"]},
+      {"t": "It was only a tent. I keep saying so.", "tags": ["weary"]}
+    ],
+    "bark.work.rebuild": [
+      "Hand me that pole.",
+      {"t": "New hides. They smell of the animal still.", "tags": ["merry"]},
+      {"t": "Stronger than before, this'll be.", "tags": ["boastful"]},
+      {"t": "My back. My poor back.", "tags": ["weary"]},
+      {"t": "Pull, tie. Pull, tie.", "tags": ["whimsy", "folksy"]}
+    ],
+    "bark.crime.theft": [
+      "Thief! THIEF!",
+      {"t": "That was mine! That was mine!", "tags": ["hot"]},
+      {"t": "I saw your hand!", "tags": ["curt"]},
+      {"t": "Count your baskets, everybody!", "tags": ["folksy"]}
+    ],
+    "bark.crime.assault": [
+      "Stop it! Stop it, both of you!",
+      {"t": "Mothers, they'll kill each other!", "tags": ["nervous"]},
+      {"t": "Fight! Fight!", "tags": ["merry"]},
+      {"t": "Leave them alone!", "tags": ["brave"]}
+    ],
+    "bark.crime.kill": [
+      "They're dead. They're dead!",
+      {"t": "Mothers have mercy - the blood -", "tags": ["nervous"]},
+      {"t": "What have you done?", "tags": ["dark"]},
+      {"t": "Take the children away. Now.", "tags": ["curt"]}
+    ],
+    "bark.crime.desecrate": [
+      "Not there! Not on the old ones!",
+      {"t": "They'll hear that. Under there. They'll hear it.", "tags": ["nervous"]},
+      {"t": "Put it back. Put it all back.", "tags": ["curt"]},
+      {"t": "Your own mother's bones could be under that.", "tags": ["dark"]},
+      {"t": "Nobody does that. Nobody.", "tags": ["hot"]}
+    ],
+    "bark.witness.good_deed": [
+      "Did you see? That was well done!",
+      {"t": "The mothers saw that.", "tags": ["pious"]},
+      {"t": "There's one who was raised by somebody.", "tags": ["folksy"]},
+      {"t": "I'll tell them at the fire.", "tags": ["warm"]}
+    ],
+    "bark.combat.taunt": [
+      "Come on, then!",
+      {"t": "Is that all you've got?", "tags": ["boastful"]},
+      {"t": "I'll gut you like a fish!", "tags": ["crude", "menacing", "gore_low"]},
+      {"t": "My mother throws harder!", "tags": ["crude", "whimsy"]},
+      {"t": "For the clan!", "tags": ["loyal"]},
+      {"t": "Hold still, I'm aiming!", "tags": ["whimsy"]},
+      {"t": "The crows are watching. Give them something.", "tags": ["dark", "menacing"]}
+    ],
+    "bark.combat.hurt": [
+      "Argh!",
+      {"t": "Just a scratch!", "tags": ["brave"]},
+      {"t": "You'll pay for that!", "tags": ["hot"]},
+      {"t": "Mother!", "tags": ["nervous"]},
+      {"t": "My arm!", "tags": ["curt"]}
+    ],
+    "bark.combat.victory": [
+      "And stay down!",
+      {"t": "Mothers. I'm still here.", "tags": ["weary"]},
+      {"t": "Did everybody see that?", "tags": ["boastful"]},
+      {"t": "Is it over? Is it?", "tags": ["nervous"]}
+    ],
+    "bark.combat.ally_down": [
+      "No, no, no...",
+      {"t": "Get up. Get UP.", "tags": ["hot"]},
+      {"t": "I'll carry them. I'll carry them.", "tags": ["warm"]},
+      {"t": "You'll answer for that one!", "tags": ["hot"]},
+      {"t": "Somebody fetch Keri!", "tags": ["nervous"]}
+    ],
+    "bark.guard.weapon_drawn": [
+      "Point down. In here we point them down.",
+      {"t": "Whose blood are you after?", "tags": ["menacing"]},
+      {"t": "Put it up, friend. You're among tents.", "tags": ["calm"]},
+      {"t": "There's children about.", "tags": ["warm"]},
+      {"t": "I'm looking at your hands.", "tags": ["curt"]}
+    ],
+    "bark.guard.outlaw": [
+      "You were told to go.",
+      {"t": "Not one step nearer the fire.", "tags": ["menacing"]},
+      {"t": "Torak said it once. I'm saying it now.", "tags": ["formal"]},
+      {"t": "I don't like doing this.", "tags": ["weary"]},
+      {"t": "Walk. That way.", "tags": ["curt"]}
+    ],
+    "bark.guard.curfew": [
+      "Back to your furs.",
+      {"t": "Nobody walks tonight. Torak's word.", "tags": ["formal"]},
+      {"t": "Inside. There's something out there.", "tags": ["nervous"]},
+      {"t": "Go on. It'll keep till morning.", "tags": ["warm"]},
+      {"t": "I see you.", "tags": ["curt"]}
+    ],
+    "threat.warn": [
+      "Put that away, or I'll put it away for you.",
+      {"t": "Easy now. We don't point those at each other here.", "tags": ["calm"]},
+      {"t": "Put it down. Last time. Nearly the last time. Just put it down.", "tags": ["weary", "whimsy"]},
+      {"t": "You want trouble? I've a whole clan of it behind me.", "tags": ["menacing"]},
+      {"t": "Spears stay outside the ring of tents.", "tags": ["formal"]}
+    ],
+    "bark.player.armed_inside": [
+      "A spear? In here?",
+      {"t": "Put that by the door.", "tags": ["curt"]},
+      {"t": "Oh no. Oh no, no.", "tags": ["nervous"]},
+      {"t": "Mind that point.", "tags": ["folksy"]}
+    ],
+    "bark.player.bloodied": [
+      "Is that yours?",
+      {"t": "Mothers, is that blood?", "tags": ["nervous"]},
+      {"t": "There's water in the hole. Use it.", "tags": ["curt"]},
+      {"t": "Go and see Keri with that.", "tags": ["warm"]}
+    ],
+    "bark.player.soot": [
+      "Black as a cooked root!",
+      {"t": "Been sleeping in the fire?", "tags": ["whimsy"]},
+      {"t": "Look at those hands.", "tags": ["curt"]},
+      {"t": "River's that way.", "tags": ["folksy"]},
+      {"t": "You smell of smoke. Well. So do I.", "tags": ["warm"]}
+    ],
+    "bark.player.wet": [
+      "Wet as a herring!",
+      {"t": "Fell in the weir?", "tags": ["whimsy"]},
+      {"t": "Dripping everywhere.", "tags": ["curt"]},
+      {"t": "Come by the fire before you catch it.", "tags": ["warm"]},
+      {"t": "Swim here, did you?", "tags": ["whimsy"]}
+    ],
+    "bark.player.glow": [
+      "What is that light?",
+      {"t": "Mothers keep us.", "tags": ["pious"]},
+      {"t": "Kael! KAEL! Come and look!", "tags": ["nervous"]},
+      {"t": "Does it hurt?", "tags": ["whimsy"]},
+      {"t": "Don't bring that near the hides.", "tags": ["curt"]}
+    ],
+    "bark.player.famous": [
+      {"t": "Look, it's the one who came out of the cold!", "tags": ["merry"]},
+      {"t": "I touched their sleeve! I touched it!", "tags": ["whimsy"]},
+      {"t": "Doesn't look like much.", "tags": ["sneer"]},
+      {"t": "My children play at being you.", "tags": ["warm"]}
+    ],
+    "bark.player.infamous": [
+      "That's the one.",
+      {"t": "Hold on to your baskets.", "tags": ["curt"]},
+      {"t": "Don't look round. Don't look round.", "tags": ["nervous"]},
+      {"t": "I know what you did.", "tags": ["menacing"]}
+    ],
+    "bark.festival": [
+      "Dance with me!",
+      {"t": "Fill it up again!", "tags": ["merry", "crude"]},
+      {"t": "Best one in years!", "tags": ["merry"]},
+      {"t": "Mind the fire!", "tags": ["whimsy"]},
+      {"t": "My feet! That was my foot!", "tags": ["whimsy"]}
+    ],
+    "bark.tavern": [
+      "Move up. There's room if you breathe in.",
+      {"t": "Is there any left?", "tags": ["folksy"]},
+      {"t": "One more story, and then I sleep.", "tags": ["weary"]},
+      {"t": "Who's singing? Stop them.", "tags": ["sneer"]},
+      {"t": "Broth's hot!", "tags": ["warm"]},
+      {"t": "That's my log.", "tags": ["curt"]}
+    ],
+    "bark.temple": [
+      "Hush. Kael's listening.",
+      {"t": "Mind the ochre.", "tags": ["curt"]},
+      {"t": "Mother of my mother, it's me again.", "tags": ["pious"]},
+      {"t": "Leave something. Anything. A leaf.", "tags": ["warm"]}
+    ],
+    "bark.price_shock": [
+      "How many hides?",
+      {"t": "For that? For THAT?", "tags": ["hot"]},
+      {"t": "I'll walk to the ford and get it myself.", "tags": ["curt"]},
+      {"t": "My children are cheaper than that.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.count": [
+      "#quirk.count#",
+      {"t": "Eleven tents. Yesterday it was eleven, too.", "tags": ["content"]},
+      {"t": "...eight, nine. Who moved?", "tags": ["hot"]},
+      {"t": "Two dogs. Three. No, two.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.rhyme": [
+      "#quirk.rhyme#",
+      {"t": "Snow by night, wolves in sight.", "tags": ["dark"]},
+      {"t": "Broth and bone, sleep like a stone.", "tags": ["warm"]},
+      {"t": "Flint and hide, and a dog inside.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.drink": [
+      "#quirk.drink#",
+      {"t": "Is it evening yet?", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["whimsy"]},
+      {"t": "Just the one. Then my furs.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
+      {"t": "My mouth's as dry as ash.", "tags": ["weary"]},
+      {"t": "Those berries have been in that skin a while. I'm only saying.", "tags": ["sly"]}
+    ],
+    "bark.quirk.gamble": [
+      "#quirk.gamble#",
+      {"t": "A flint says that crow goes first.", "tags": ["merry"]},
+      {"t": "Which hand? Go on. Which hand?", "tags": ["sly"]},
+      {"t": "My luck's due. It's been due a winter.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.fear_water": [
+      "#quirk.fear_water#",
+      {"t": "I'll take the log bridge. The middle of it.", "tags": ["nervous"]},
+      {"t": "River's up. I can hear it from here.", "tags": ["nervous"]},
+      {"t": "Keep that skin level!", "tags": ["hot"]}
+    ],
+    "bark.quirk.fear_fire": [
+      "#quirk.fear_fire#",
+      {"t": "Who left that ember by the hides?", "tags": ["hot"]},
+      {"t": "Water's close by. Good. Good.", "tags": ["nervous"]},
+      {"t": "Not so high! It doesn't need to be so high!", "tags": ["nervous"]}
+    ],
+    "bark.quirk.fear_dark": [
+      "#quirk.fear_dark#",
+      {"t": "Who's let that fire down?", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["nervous"]},
+      {"t": "There's a good while of light left. A good while.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["nervous"]},
+      {"t": "I'll walk with you, if you're going by the fire.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["humble"]},
+      {"t": "What was that? Say it was the dog.", "tags": ["nervous"]},
+      {"t": "I'll go when you go.", "tags": ["humble"]}
+    ],
+    "bark.quirk.hate_any": [
+      "#quirk.hate_any#",
+      {"t": "I'm not angry. This is my face.", "tags": ["whimsy"]},
+      {"t": "Don't start me on it.", "tags": ["curt"]},
+      {"t": "Some people. Some people!", "tags": ["hot"]}
+    ],
+    "bark.quirk.curious": [
+      "#quirk.curious#",
+      {"t": "What's in the basket? Is it for here?", "tags": ["chatty"]},
+      {"t": "That hide's never shut by day.", "tags": ["sly"]},
+      {"t": "Who was that? Who were they with?", "tags": ["chatty"]},
+      {"t": "I only looked. I only lifted the corner.", "tags": ["whimsy"]}
+    ],
+    "bark.crime.trespass": [
+      "Out of my tent!",
+      {"t": "Whose tent do you think this is?", "tags": ["hot"]},
+      {"t": "You're standing on my furs.", "tags": ["curt"]},
+      {"t": "Oh! I thought you were a bear.", "tags": ["whimsy"]}
+    ],
+    "bark.quirk.vanity": [
+      "#quirk.vanity#",
+      {"t": "Mud. On the good leggings.", "tags": ["hot"]},
+      {"t": "Is the paint straight? Tell me the truth.", "tags": ["nervous"]},
+      {"t": "I'm told I look well by this fire.", "tags": ["boastful"]}
+    ],
+    "bark.companion.approve": [
+      "Good. That was good.",
+      {"t": "The mothers liked that.", "tags": ["pious"]},
+      {"t": "I'd have done the same. Slower.", "tags": ["whimsy"]},
+      {"t": "That's why I walk with you.", "tags": ["warm"]}
+    ],
+    "bark.companion.idle": [
+      "Are we going somewhere?",
+      {"t": "I could eat a whole deer.", "tags": ["whimsy"]},
+      {"t": "My feet know this ground.", "tags": ["folksy"]},
+      {"t": "Listen to that. Nothing at all.", "tags": ["calm"]},
+      {"t": "You think too loudly.", "tags": ["sly"]}
+    ],
+    "bark.companion.danger": [
+      "Something's there.",
+      {"t": "Behind you!", "tags": ["hot"]},
+      {"t": "Get low.", "tags": ["curt"]},
+      {"t": "I don't like how quiet it is.", "tags": ["nervous"]}
+    ],
+    "bark.dark.funeral": [
+      "Red earth, and then the stones.",
+      {"t": "They had good hands.", "tags": ["warm"]},
+      {"t": "Who'll have the tent?", "tags": ["sly"]},
+      {"t": "I never said it to them. I meant to.", "tags": ["gloomy"]},
+      {"t": "Deep. The wolves dig.", "tags": ["dark"]}
+    ],
+    "bark.dark.crypt": [
+      "Whisper.",
+      {"t": "They can hear us. They're only not answering.", "tags": ["nervous"]},
+      {"t": "My grandmother's in here somewhere.", "tags": ["folksy"]},
+      {"t": "Touch nothing red.", "tags": ["curt"]},
+      {"t": "Cold, isn't it. It's always cold.", "tags": ["gloomy"]}
+    ],
+    "bark.dark.cleanup": [
+      "Sand first. Then water.",
+      {"t": "Don't let the children by.", "tags": ["warm"]},
+      {"t": "It'll be gone when it rains.", "tags": ["weary"]},
+      {"t": "Somebody had to.", "tags": ["curt"]}
+    ],
+    "bark.dark.execution_crowd": [
+      "I don't want to see it. Is it over?",
+      {"t": "They were told. Twice.", "tags": ["curt"]},
+      {"t": "Nobody here is glad.", "tags": ["gloomy"]},
+      {"t": "Don't lift the child up for this.", "tags": ["hot"]}
+    ],
+    "bark.dark.plague_cart": [
+      "Keep away from the sick tent.",
+      {"t": "They took another one out by the river.", "tags": ["gloomy"]},
+      {"t": "Burn the furs. All of them.", "tags": ["curt"]},
+      {"t": "Leave the bowl, and step back.", "tags": ["warm"]}
+    ]
   }
 }

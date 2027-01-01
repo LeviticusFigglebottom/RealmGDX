@@ -71,8 +71,9 @@ def test_wrapping_window():
 def test_override_wins_inside_window_only():
     m = _model()
     assert m.at("ser_aldric", S.parse_hm("06:15"))["source"] == "override"
-    assert m.at("ser_aldric", S.parse_hm("08:45"))["source"] == "override"   # on his yard post 06:00-13:00 (12-17)
-    assert m.at("ser_aldric", S.parse_hm("14:30"))["source"] == "brain"
+    assert m.at("ser_aldric", S.parse_hm("08:45"))["source"] == "override"   # on his yard post (12-17)
+    assert m.at("ser_aldric", S.parse_hm("14:30"))["source"] == "override"   # and until 17:30: Marta sends people to his yard (QA, 1 January)
+    assert m.at("ser_aldric", S.parse_hm("19:00"))["source"] == "brain"
 
 
 def test_role_rule_keeps_children_out_of_the_inn():
@@ -100,14 +101,14 @@ def test_landmark_position_mismatch_is_an_error():
 
 
 def test_inn_overflow_is_reported():
-    # Settled in the data (AI track): the Flagon's hall has 14 seats for the 12 evening drinkers (12 until the taproom
-    # was set out anew on 29 December), so the real model does not overflow...
+    # Settled in the data (AI track): the Flagon's hall has 14 seats, two of them kept for a player, for the 12 evening
+    # drinkers, so the real model does not overflow...
     rep = S.check(_model())
     assert not any(c == "A07" and l == "warning" for l, c, t in rep.items)
-    assert any(c == "A07" and l == "info" and "inn_tables: 12 of 14 seats" in t for l, c, t in rep.items)
+    assert any(c == "A07" and l == "info" and "inn_tables: 12 of 12 seats" in t for l, c, t in rep.items)
     # ...and the check still reports it when a seat goes missing.
     m = _model()
-    m.places["zones"]["inn_tables"]["seats"] = m.places["zones"]["inn_tables"]["seats"][:8]
+    m.places["zones"]["inn_tables"]["seats"] = m.places["zones"]["inn_tables"]["seats"][:9]      # one of them kept
     rep = S.check(m)
     assert any(c == "A07" and l == "warning" and "inn_tables" in t and "4 stand" in t for l, c, t in rep.items)
 

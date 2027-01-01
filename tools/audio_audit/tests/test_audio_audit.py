@@ -19,11 +19,11 @@ TOOL = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
-    "creature_sounds.json": 87,     # creatures
-    "moment_sounds.json": 86,       # AU, for the dungeon kinds' moments, two lords and the torch
-    "deed_sounds.json": 56,        # AU, trees felled, a horse bitten, shoves, falls, puzzle pieces, ladders, the lantern
+    "creature_sounds.json": 125,    # creatures
+    "moment_sounds.json": 113,      # AU, for the dungeon kinds' moments, two lords, the torch, places with a moment of their own, the barrow king
+    "deed_sounds.json": 77,        # AU, the journal's card, trees felled, a horse bitten, shoves, falls, puzzle pieces, ladders, the lantern, a lord's hall, a bench sat on
     "place_sounds.json": 314,       # AU places
-    "people_sounds.json": 702,      # cloud AU people
+    "people_sounds.json": 708,      # cloud AU people
     "score_sounds.json": 65,        # cloud AU, music: 39 pieces (seven of them the wild of other lands), the war's drums, the fight's two layers, 11 ballads with 12 voices
     "voice_sounds.json": 99,        # cloud AU, voices: eleven peoples, nine throats each
 }

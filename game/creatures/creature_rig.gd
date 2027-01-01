@@ -36,6 +36,7 @@ var _slip: PackedFloat32Array = []
 var _was_down: PackedFloat32Array = []
 var _was_stride := 0.0
 var _skeleton := RID()
+var _rest: PackedVector3Array = []      # where each bone is at rest (m), when the skin bends across joints (CreatureModel.skin_arrays); else empty
 var _life: Dictionary = {}
 var _rng_seed := 1
 var _rng_n := 0
@@ -71,6 +72,7 @@ func setup(species: String, outfits: Array = [], coat := "", p_seed := 1, visual
 		skin = MeshInstance3D.new()
 		skin.name = "Skin"
 		skin.mesh = model.skin_mesh()
+		_rest = motion.rest_m() if model.bends() else PackedVector3Array()
 		skin.skeleton = NodePath("")
 		skin.set_instance_shader_parameter(&"coat_layer", float(model.coat_index(coat)))
 		# A MeshInstance3D lets go of any skeleton when it enters the tree, so attach after that, every time.
@@ -86,6 +88,7 @@ func dress(species: String, outfits: Array) -> void:
 		return
 	model = CreatureLibrary.get_model(species, outfits)
 	skin.mesh = model.skin_mesh()
+	_rest = motion.rest_m() if model.bends() else PackedVector3Array()
 	if skin.is_inside_tree():
 		_attach()
 
@@ -189,6 +192,7 @@ func advance(dt: float, own_phase := false) -> void:
 	if treads:
 		_tread(1.0 if both else w, dt)
 	_live(dt)
+	motion.step_dt = dt if treads or motion._low > 0.0 else 0.0
 	motion.solve()
 	_upload()
 
@@ -276,9 +280,10 @@ func _add(c: CreatureMotion.Clip, p: float, w: float, legs := true) -> void:
 		duty = _duty(c)
 		var stride := c.stride * stretch
 		var going := absf(speed) + absf(turn_rate) * 0.6
-		var share := speed / going if going > 0.01 else 0.0
+		# Going back, the phase itself runs back (_step): the way under a foot stays as it is, and what it turns is the other way.
+		var share := absf(speed) / going if going > 0.01 else 0.0
 		sweep = stride / (S * motion.size) * duty * share
-		turn = turn_rate * stride * duty / maxf(going, 0.3)
+		turn = turn_rate * stride * duty / maxf(going, 0.3) * (-1.0 if speed < 0.0 else 1.0)
 	motion.add(c, p, w, sweep, turn, duty, legs)
 
 
@@ -395,14 +400,19 @@ func _process(_dt: float) -> void:
 		return
 	_drawn_whole = f >= 1.0
 	for i in motion.xf.size():
-		RenderingServer.skeleton_bone_set_transform(_skeleton, i, _was_xf[i].interpolate_with(motion.xf[i], f) if f < 1.0 else motion.xf[i])
+		RenderingServer.skeleton_bone_set_transform(_skeleton, i, _for_skin(i, _was_xf[i].interpolate_with(motion.xf[i], f) if f < 1.0 else motion.xf[i]))
 
 
 func _upload() -> void:
 	if not _skeleton.is_valid():
 		return
 	for i in motion.xf.size():
-		RenderingServer.skeleton_bone_set_transform(_skeleton, i, motion.xf[i])
+		RenderingServer.skeleton_bone_set_transform(_skeleton, i, _for_skin(i, motion.xf[i]))
+
+
+## A bone as the skin wants it: a skin that bends is drawn where it is at rest, any other in its bones' own spaces.
+func _for_skin(i: int, x: Transform3D) -> Transform3D:
+	return x if _rest.is_empty() else x.translated_local(-_rest[i])
 
 
 ## A bone's transform in the world.
@@ -456,7 +466,7 @@ func meet(w := 1.0) -> void:
 			continue
 		motion.xf[i].origin = motion.xf[motion.parent[i]] * ((motion.local[i] + (pulled[b] as Vector3)) * S)
 		if _skeleton.is_valid():
-			RenderingServer.skeleton_bone_set_transform(_skeleton, i, motion.xf[i])
+			RenderingServer.skeleton_bone_set_transform(_skeleton, i, _for_skin(i, motion.xf[i]))
 
 
 func let_go() -> void:

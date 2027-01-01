@@ -162,6 +162,7 @@ static func _act(save: SiteDungeonSave, plan: Dictionary, c: Dictionary) -> void
 				SiteDungeonSave._add(st.rewards_looted, String((rw as Dictionary).get("room", "")))
 	elif SiteAfter.is_hostile(String(c.to)):
 		st.packs_slain = []
+		st.erase(SiteDungeonSave.BODIES)
 		st.boss_slain = 0
 		st.cleared = 0
 		SitePostsSave.forget(st)
@@ -296,6 +297,15 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	var ts := _talk_state(session, d)
 	if int((ts.said as Dictionary).get(player_slot, 0)) >= int(TK.get("per_day", 3)):
 		return {}
+	for s: Dictionary in DbBossTalk.sites(session) if town != "" else []:      # the nearest village first speaks of the lord who fell, once
+		var fk := "fell|%d|%s" % [player_slot, String(s.site_id)]
+		if String((s.near as Dictionary).get("name", "")) != town or (ts.told as Dictionary).has(fk):
+			continue
+		var words := DbBossTalk.fallen(session, s)
+		if words != "":
+			ts.told[fk] = 1
+			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+			return {site_id = String(s.site_id), state = "fallen", who = "", text = words, his = true}
 	var roster := _roster(session)
 	var best: Array = []      # [times told, not near this town, -since, -gen, site_id, told key]: the least told first
 	for id: Variant in (save.after.sites as Dictionary).keys():
@@ -322,13 +332,19 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	if not (pool is Array) or (pool as Array).is_empty():
 		return {}
 	var n := int((ts.told as Dictionary).get(pick[5], 0))
+	if int(pick[1]) == 0 and not (ts.told as Dictionary).has("thing|" + String(pick[5])):       # the nearest village first speaks of what he took from its lord
+		var thing := SiteTrophy.town_line(session, player_slot, sid)
+		if thing != "":
+			ts.told["thing|" + String(pick[5])] = 1
+			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+			return {site_id = sid, state = String(r2.state), who = String(r2.who), text = thing, his = true}
 	var i := RealmRng.draw_int_range(_wseed(session), RealmRng.hash_string("site_after_talk|" + sid), RealmRng.STREAM_CNT_TEXT, int(r2.since), int(r2.gen), 0, (pool as Array).size() - 1)
 	var line := _fill(String((pool as Array)[(i + n) % (pool as Array).size()]), session, sid, r2)
 	if line == "":
 		return {}
 	ts.told[pick[5]] = n + 1
 	ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
-	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line}
+	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line, his = String(r2.state) == "cleared"}
 
 
 ## ResidentTalk._show's hook: on opening, one line of site news in the speaker's mouth (kind "site_after").
@@ -344,6 +360,7 @@ static func talk_decorate(talk: Object, out: Dictionary, opening: bool) -> Dicti
 	if nw.is_empty():
 		return out
 	var lines: Array = out.get("lines", [])
-	lines.append({who = int(out.npc), text = String(nw.text), kind = "site_after", site_id = String(nw.site_id)})
+	# what he did himself (a lord down, a place emptied) is told to his face and never dropped (TalkMenu HIS); what others made of it is news
+	lines.append({who = int(out.npc), text = String(nw.text), kind = "site_after", site_id = String(nw.site_id)}.merged({his = true} if bool(nw.get("his", false)) else {}))
 	out["lines"] = lines
 	return out

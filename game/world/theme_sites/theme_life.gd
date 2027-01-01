@@ -30,6 +30,9 @@ extends RefCounted
 ##       some days is not met as a stranger
 ##   "quiet": [text, ...]   what one does who has nothing new to say
 ##
+##   "wrongs": {<kind of deed>: {"flags", "unflags", "store", "line"}}   what follows a blow, a killing or a theft among these people
+##       where the town has no watch (`wrong`; {name}: whom it was done to)
+##
 ##   "arrival": {"title", "body", "act", "hint"}   the card a new journey opens with ({name}: the hero)
 ##
 ## COND: {"has": [flags], "not": [flags], "any": [flags], "days": {flag: n}, "until": {flag: n}, "hours": {flag: n},
@@ -226,13 +229,43 @@ static func store_words(session: Object, slot: int) -> String:
 	return String(w[mini(n, w.size() - 1)]) if not w.is_empty() else str(n)
 
 
-## What a row (an end, an act, a morning) changes besides goods: the store and the flags.
+## What a row (an end, an act, a morning, a quarry) changes besides goods: the store, the flags, the things given into his hands.
 static func apply(session: Object, slot: int, row: Dictionary) -> void:
 	store_add(session, slot, int(row.get("store", 0)))
+	if row.has("gear"):
+		give_gear(session, slot, row["gear"] as Array)
 	for f: Variant in row.get("unflags", []):
 		unmark(session, slot, String(f))
 	for f: Variant in row.get("flags", []):
 		mark(session, slot, String(f))
+
+
+## `rows` ([[base id, options], ...], as items/data/start_gear.json writes them) put into the slot's pack; the first weapon goes to
+## an empty hand. How many there were.
+static func give_gear(session: Object, slot: int, rows: Array) -> int:
+	var l := _ledger(session)
+	var led := l.item_ledger(slot) if l != null else null
+	if led == null or not led.is_slot_active(slot):
+		return 0
+	var held := PlayerGear.new(led, slot).in_hand()
+	var plan: Array = rows.map(func(r: Array) -> Dictionary: return {"base": String(r[0]), "opts": (r[1] as Dictionary) if r.size() > 1 else {}})
+	var got := StartGear.grant_into(led, slot, plan, GearMaker.context(session, 0, "middling", now(session) % 100000))
+	if held != null:
+		PlayerGear.new(led, slot).equip(held.item_id)
+	return (got.get("items", []) as Array).size()
+
+
+## A wrong done to one of these people (`rec`, ValleyDeeds.record's answer), where the theme's town has no watch to answer it:
+## "wrongs" of the days has a row by the deed's kind. Its flags are set, whoever saw it, and its line is what the player is
+## told ({name}: whom it was done to). "" when the theme says nothing of it.
+static func wrong(session: Object, slot: int, rec: Dictionary, store: Object = null) -> String:
+	var row: Dictionary = (doc().get("wrongs", {}) as Dictionary).get(String(rec.get("kind", "")), {})
+	if row.is_empty():
+		return ""
+	apply(session, slot, row)
+	var vic := int(rec.get("victim", 0))
+	var name := String(store.call(&"first_name", vic)) if store != null and vic != 0 else ""
+	return fill(session, slot, String(row.get("line", ""))).replace("{name}", name)
 
 
 ## The days go on: called as the world runs and after a night. Reckons every new morning (`mornings` rows, in order) and
@@ -270,8 +303,8 @@ static func turn(session: Object, slot: int) -> Array:
 				if String(m.get("line", "")) != "":
 					out.append(fill(session, slot, String(m["line"])))
 	li["morning"] = today
-	var hour := posmod(t, 1440) / 60
-	if w != null and (hour >= 18 or hour < 5):
+	var hour := DayLight.sun_hour(float(posmod(t, 1440)) / 60.0)
+	if w != null and (hour >= 18.0 or hour < 5.0):
 		li["eve"] = {"state": sky(session), "n": int(w.get(&"transition_count"))}
 	return out
 

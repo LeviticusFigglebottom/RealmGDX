@@ -63,13 +63,16 @@ func _borrow() -> bool:
 	var at: Variant = ValleyTravelPlaces.ensure(p.v).use_point("counting_house")
 	if not (at is Vector3):
 		return false
+	for k in 4:                                # somebody who passes by may have the key first: he steps round and asks again
+		await p.close_all()
+		await p.run_to((at as Vector3) + Vector3(0.5, 0.0, 0.0).rotated(Vector3.UP, k * PI / 2.0))
+		await p.press(&"interact")
+		await p.frames(4)
+		if await _click("bank_loan"):
+			await p.close_all()
+			return true
 	await p.close_all()
-	await p.run_to(at as Vector3)
-	await p.press(&"interact")
-	await p.frames(4)
-	var got := await _click("bank_loan")
-	await p.close_all()
-	return got
+	return false
 
 
 ## The debt's own record of the newest loan.
@@ -148,6 +151,6 @@ func _run() -> void:
 	var who2 := await _met(120.0)
 	var no := await _click("refuse")
 	await p.idle(0.6)
-	_ok("DC4", second and who2 != "" and no and _fines() == 1 and String((_debt().get("call", {}) as Dictionary).get("stage", "")) == "posted", "refused to his face: it goes on his name", [who2, _fines(), _debt()])
+	_ok("DC4", second and who2 != "" and no and _fines() == 1 and String((_debt().get("call", {}) as Dictionary).get("stage", "")) == "posted", "refused to his face: it goes on his name", ["lent", second, who2, _fines(), _debt()])
 	print("W_COLLECTOR: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)

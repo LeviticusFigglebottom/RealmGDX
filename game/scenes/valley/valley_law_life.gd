@@ -15,6 +15,7 @@ extends RefCounted
 ## Per player slot (lv.local_slot); the bodies are drawn only with a display (headless keeps the rules alone).
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const TAKEN_H := 4               # the hours he lies there, struck down by the watch
 const CELL_R := 1.6            # the pen: the body is kept within this of its middle while serving
 const CELL_REACH_M := 3.0
 const COURT_REACH_M := 2.2
@@ -548,6 +549,44 @@ static func pass_minutes(lv: Node, minutes: int) -> int:
 
 
 # ------------------------------------------------------------------ the cell, every frame
+
+## What a fall means when the watch, or the people before whom he killed, struck him down: he is taken (`plan` as ValleyDefeat has it).
+static var planted_goes_free := false      # op_lint: static ok, tests only: he wakes to a brawl's outcome, as until 29 December
+
+static func taken_plan(lv: LivingValley, by: Object, plan: Dictionary) -> Dictionary:
+	var lw := ValleyLaw.of(lv.session)
+	var r := lv.town_fighters().row_by(by) if by != null and lv.town_fighters() != null else {}
+	if r.is_empty() and by != null:
+		r = lv.land_fighters().row_by(by)              # cloud U: the watch of a town of the country, or the neighbours of a hamlet
+	if r.is_empty() and by != null:
+		r = lv.road_fighters().row_by(by)              # cloud U: a patrol on the road
+	if lw == null or r.is_empty() or planted_goes_free or lw.serving(lv.local_slot):
+		return plan
+	lw.sync_warrant(lv.local_slot)
+	lw.charge_known(lv.local_slot)
+	var charges := lw.charges_here(lv.local_slot)
+	if charges.is_empty() or not (bool(r["guard"]) or charges.any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill")):
+		return plan
+	return {"outcome": &"taken", "victor": &"law", "hours": TAKEN_H, "hp": 0.4, "coin_taken": 0, "wound": plan.get("wound", &""), "wound_chance": plan.get("wound_chance", 0.0),
+		"wound_text": plan.get("wound_text", ""), "text": ScreenWords.w("valley.defeat.you_come_to_in_the_cell"),
+		"guard": String((r["a"] as ValleyResidents.Agent).speaker) if bool(r["guard"]) else ""}
+
+
+## He comes to: before the bench in his absence, behind the gate, with its word before him. False when nothing is charged.
+func taken(lv: Node, guard: String) -> bool:
+	var lw := law(lv)
+	if lw == null:
+		return false
+	var r := lw.taken(int(lv.get(&"local_slot")), guard)
+	if r.is_empty():
+		return false
+	if bool(r["cell"]):
+		_place_in_cell(lv)
+	else:
+		_leave_by_bars(lv)
+	open_verdict(lv, ScreenWords.w("valley.law_life.the_verdict"), String(r["line"]), bool(r["cell"]))
+	return true
+
 
 func _place_in_cell(lv: Node) -> void:
 	var pl := places(lv)

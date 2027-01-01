@@ -11,7 +11,7 @@ extends "res://world/nature/fine_mesh.gd"
 const Small := preload("res://world/nature/plant_meshes.gd")
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
-	"column", "paddles", "rosette", "whips", "ferns"]
+	"column", "paddles", "rosette", "whips", "ferns", "ice", "bedded", "hoodoo"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
 ## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
@@ -131,7 +131,43 @@ static func solids(arr: Array, form: String) -> Array:
 			box = box.expand(q)
 		if box.end.y < LOW_M or maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.2 or box.size.x < 0.02 or box.size.y < 0.02 or box.size.z < 0.02:
 			continue
+		if form == "ice" and box.end.y > 0.95:
+			out.append_array(_in_layers(tris, box))
+			continue
 		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(tris, box)])
+	return out
+
+
+const ICE_CUTS: Array[float] = [0.65, 1.3, 2.0, 3.0]      # a block of ice has ledges and a waist: one hull round it all is a wall of air before them
+
+
+## A tall piece as a body to each layer of it between ICE_CUTS, each the hull of what is drawn there.
+static func _in_layers(tris: PackedVector3Array, box: AABB) -> Array:
+	var out: Array = []
+	var low := box.position.y
+	for k in ICE_CUTS.size() + 1:
+		var top: float = box.end.y if k == ICE_CUTS.size() else minf(ICE_CUTS[k], box.end.y)
+		if k < ICE_CUTS.size() and box.end.y - top < 0.3:       # no thin lid left over
+			top = box.end.y
+		if top - low < 0.02:
+			continue
+		var part := PackedVector3Array()
+		for t in range(0, tris.size(), 3):
+			for e in 3:
+				var a := tris[t + e]
+				var b := tris[t + (e + 1) % 3]
+				if a.y >= low and a.y <= top:
+					part.append(a)
+				for y: float in [low, top]:
+					if (a.y - y) * (b.y - y) < 0.0:
+						part.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
+		if part.size() >= 4:
+			var bx := AABB(part[0], Vector3.ZERO)
+			for q: Vector3 in part:
+				bx = bx.expand(q)
+			if bx.size.x > 0.02 and bx.size.y > 0.02 and bx.size.z > 0.02:
+				out.append([bx.get_center(), bx.size, null, Basis.IDENTITY, true, _hull(part, bx)])
+		low = top
 	return out
 
 
@@ -163,7 +199,7 @@ static func _heart(vv: PackedVector3Array) -> Array:
 	return [[Vector3(0, high * 0.5, 0), Vector3(half * 2.0, high, half * 2.0), null, Basis.IDENTITY, true, PackedVector3Array()]]
 
 
-## The same for what is built of voxels (graves, columns, hoodoos), whose pieces share no corners and are full of clefts: one body made
+## The same for what is built of voxels (graves, columns), whose pieces share no corners and are full of clefts: one body made
 ## of the drawn sides themselves (Bank.shape_of).
 static func sides(arr: Array) -> Array:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -472,6 +508,9 @@ func grow(form: String) -> void:
 		"bigleaf": _bigleaf()
 		"rounded", "tor", "rocks": _stones()
 		"shards": _shards()
+		"ice": _ice()
+		"bedded": _bedded()
+		"hoodoo": _hoodoo()
 		"deadfall": _deadfall()
 		"column": _column()
 		"paddles": _paddles()
@@ -733,7 +772,7 @@ func _spire() -> void:
 	var tiers := int(num("tiers", 9.0)) + 2
 	var droop := num("droop", 1.2)
 	var bole := maxf(2.05, h * num("bole", 0.22))
-	var girth := 0.12 + h * 0.013
+	var girth := (0.12 + h * 0.013) * num("stout", 1.0)
 	var taper := num("taper", 1.0)
 	var snow := num("snow", 0.0) if has("snow") else 0.0
 	var gaps := num("gaps", 0.0)                         # how thin the lowest whorls have grown
@@ -742,7 +781,8 @@ func _spire() -> void:
 	stream(50)
 	bark_skin = "plate"
 	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
-	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
+	if num("roots", 1.0) > 0.0:                          # none: it stands on its cut, and may come down
+		roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
 	if lod == FAR:
 		const RINGS := 6
@@ -1746,6 +1786,240 @@ func _stones() -> void:
 				leaf(o, Vector3(cos(b), rr(0.5, 0.9), sin(b)), 0.34, 0.09, Vector3.UP, col("fern", r(), 0.8), col("fern", r(), 1.2), 0.5)
 
 
+## Bedded rock, fallen from a canyon's wall: blocks broken along their joints, with four sides, blunt corners and an even top, layer upon layer
+## in the wall's own bands, hard ones standing out as ledges over soft ones. They are sunk into the ground, so none shows its
+## underside on a slope, and lie in a skirt of their own rubble.
+func _bedded() -> void:
+	stream(200)
+	var q0 := num("r", 16.0) / 16.0
+	var high := num("tallness", 1.0)
+	var beds := r()                                        # the same bands run through all that fell together
+	for i in int(num("stones", 3.0)):
+		var k := 1.0 if i == 0 else rr(0.36, 0.68)
+		var q := q0 * k
+		var a := TAU * 0.382 * float(i) + r()
+		var out := Vector3(cos(a), 0, sin(a))
+		var lean := Vector3.UP + out * (rr(-0.05, 0.10) if i == 0 else rr(-0.22, 0.16)) + Vector3(-out.z, 0, out.x) * rr(-0.08, 0.08)
+		_bed_block(out * (0.0 if i == 0 else (q0 + q) * rr(0.74, 0.96)), r() * TAU, q * rr(0.98, 1.25), q * rr(0.72, 0.98), q * rr(0.80, 1.12) * high, lean.normalized(), beds, minf(q * 1.1, 1.7))
+	if lod == FAR:
+		return
+	stream(300)
+	for i in int(num("skirt", 7.0)):
+		var a := TAU * (float(i) + r()) / num("skirt", 7.0)
+		var q := q0 * rr(0.08, 0.19) + 0.05
+		_bed_block(Vector3(cos(a), 0, sin(a)) * q0 * rr(1.25, 1.95), r() * TAU, q * rr(0.9, 1.4), q * rr(0.7, 1.0), q * rr(0.5, 1.0), Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), beds, q * 1.6 + 0.08)
+
+
+## One block, `deep` of it under the ground.
+func _bed_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, beds: float, deep: float) -> void:
+	var small := maxf(half_x, half_z) < 0.35 or lod == FAR
+	var plan := PackedVector2Array()                       # its outline: a box with a corner or two knocked off
+	for q in 4:
+		var c := Vector2(1.0 if q == 0 or q == 3 else -1.0, 1.0 if q < 2 else -1.0)
+		var p := Vector2(c.x * half_x * rr(0.86, 1.10), c.y * half_z * rr(0.86, 1.10))
+		if small or r() < 0.3:
+			plan.append(p)
+			continue
+		var cut := rr(0.16, 0.42)
+		var on_x := Vector2(p.x - c.x * half_x * cut, p.y)
+		var on_z := Vector2(p.x, p.y - c.y * half_z * cut)
+		plan.append(on_z if posmod(q, 2) == 0 else on_x)
+		plan.append(on_x if posmod(q, 2) == 0 else on_z)
+	var ax := Vector3(cos(yaw), 0, sin(yaw))
+	ax = (ax - lean * ax.dot(lean)).normalized()
+	var az := ax.cross(lean)
+	var n := plan.size()
+	var levels: Array[Vector2] = [Vector2(-deep, 1.06)]    # x height, y girth; two at one height make a ledge
+	var tones := PackedVector2Array()                      # x hue, y light, of the band above each level
+	var layers := 1 if small else clampi(int(h / 0.42) + 1, 2, 6)
+	var y := 0.0
+	var girth := 1.04
+	for k in layers:
+		y = h if k == layers - 1 else minf(y + h / float(layers) * rr(0.65, 1.35), h * 0.92)
+		var hard := Vector2(fposmod(beds + 0.37 * float(k), 1.0), rr(0.90, 1.08))
+		tones.append(hard)
+		var lip := girth * rr(0.95, 0.99)
+		levels.append(Vector2(y, lip))
+		if k < layers - 1:
+			var back := minf(rr(0.07, 0.16), 0.17 / maxf(half_x, half_z))      # a ledge no deeper than a hand is long: its body is one hull
+			girth = clampf(girth * (1.0 - back if r() < 0.6 else rr(1.0, 1.02)), 0.62, 1.08)
+			levels.append(Vector2(y, girth))
+			tones.append(Vector2(hard.x, 1.12 if girth < lip else 0.62))
+	var rings: Array[PackedVector3Array] = []
+	for l in levels:
+		var ring := PackedVector3Array()
+		for p in plan:
+			var wear := 1.0 if small else rr(0.975, 1.025)
+			ring.append(foot + (ax * p.x + az * p.y) * l.y * wear + lean * l.x)
+		rings.append(ring)
+	for q in n:                                            # the top is worn, not cut
+		rings[-1][q] += lean * rr(-0.10, 0.03) * h
+	for k in rings.size() - 1:
+		var flat := is_equal_approx(levels[k].x, levels[k + 1].x)
+		var up := levels[k + 1].y < levels[k].y
+		for q in n:
+			var q2 := posmod(q + 1, n)
+			var a := rings[k][q]
+			var b := rings[k][q2]
+			var e := rings[k + 1][q]
+			var f := rings[k + 1][q2]
+			var side := (a + b) * 0.5 - foot
+			side = (side - lean * side.dot(lean)).normalized()
+			var face := (lean if up else -lean) if flat else side
+			var grain := rr(0.96, 1.04)
+			for half: Array in [[a, e, b], [b, e, f]]:
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3))
+				if nm.length_squared() < 0.0000001:
+					continue
+				nm = nm.normalized()
+				nm = nm if nm.dot(face) > 0.0 else -nm
+				var c := col("stone", tones[k].x, tones[k].y * grain)
+				tri(half[0], half[1], half[2], nm, c, c, c, Vector3.ZERO, STONE, Vector2.ZERO)
+	var top := rings[-1]
+	var mid := Vector3.ZERO
+	for p in top:
+		mid += p / float(n)
+	mid += lean * h * rr(0.0, 0.04)
+	for q in n:
+		var u := (top[posmod(q + 1, n)] - top[q]).cross(mid - top[q]).normalized()
+		u = u if u.dot(lean) > 0.0 else -u
+		var w := col("cap", r(), 1.0) if has("cap") else col("stone", tones[-1].x, 1.10 * rr(0.98, 1.02))
+		tri(top[q], top[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## A hoodoo: a column of soft beds, each worn round between its joints, waisted under the hard flat stone that has kept the rain off
+## it; a lower one beside it that has lost its cap, and what fell from both about the foot. Column, cap and stump are pieces of their
+## own, so that each has its own body: nothing stops a man in the air under the cap.
+func _hoodoo() -> void:
+	stream(200)
+	var rad := num("r", 9.5) / 16.0
+	var high := num("height", 88.0) / 16.0 * rr(0.92, 1.05)
+	var beds := r()
+	var top := _drums(Vector3.ZERO, rad, high, beds, true)
+	var yaw := r() * TAU
+	_cap_stone(top + Vector3(0, -0.05, 0), rad * 1.55, 0.30, yaw)
+	if lod != FAR:
+		_cap_stone(top + Vector3(cos(yaw), 0, sin(yaw)) * rad * 0.22 + Vector3(0, 0.20, 0), rad * 1.02, 0.24, yaw + 0.9)
+	stream(300)
+	_drums(Vector3(rad * 1.9, 0, -rad * 1.1), rad * 0.74, high * rr(0.36, 0.46), beds, false)
+	if lod == FAR:
+		return
+	stream(400)
+	for i in 7:
+		var a := TAU * (float(i) + r()) / 7.0
+		var q := rad * rr(0.16, 0.42)
+		# It leans against the foot, or lies so far out that a man passes between: he was held fast in the gap a hand wide.
+		var out := rr(1.35, 2.3)
+		out = rad * 1.02 + q * 0.3 if out < 1.85 else rad * 1.2 + q * 1.4 + 0.75
+		_bed_block(Vector3(cos(a), 0, sin(a)) * out, r() * TAU, q * rr(0.9, 1.4), q * rr(0.7, 1.0), q * rr(0.5, 0.9), Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), beds, q * 1.6 + 0.08)
+
+
+## A column of worn beds from a metre under the ground to `high`; returns the middle of its top.
+func _drums(foot: Vector3, rad: float, high: float, beds: float, waist: bool) -> Vector3:
+	var n := 6 if lod == FAR else 9
+	var plan := PackedFloat32Array()                       # how far out each corner stands: no lathe made it
+	var turn := r() * TAU
+	for q in n:
+		plan.append(rr(0.86, 1.12))
+	var rings: Array[PackedVector3Array] = []
+	var tones := PackedVector2Array()                      # x hue, y light, of each ring
+	var at := foot + Vector3(0, -1.0, 0)
+	var y := -1.0
+	var k := 0
+	while y < high - 0.01:
+		var next := rr(0.0, 0.25) if k == 0 else minf(y + rr(0.34, 0.80), high)
+		if high - next < 0.22:
+			next = high
+		var up := clampf((y + next) * 0.5 / high, 0.0, 1.0)
+		var hard := rr(0.90, 1.06) * (1.16 - 0.30 * up)
+		if waist and up > 0.74:
+			hard *= 0.86                                   # the softest bed, under the cap
+		var hue := fposmod(beds + 0.37 * float(k), 1.0)
+		var light := rr(0.92, 1.06)
+		var drift := Vector3(rr(-0.05, 0.05), 0, rr(-0.05, 0.05)) * rad * 1.6
+		var parts: Array[Vector2] = [Vector2(0.0, 0.90), Vector2(0.24, 1.0), Vector2(0.76, 0.99), Vector2(1.0, 0.89)]      # x of its height, y girth
+		if lod == FAR:
+			parts = [Vector2(0.0, 0.97), Vector2(1.0, 0.95)]
+		for part in parts:
+			var ring := PackedVector3Array()
+			for q in n:
+				var a := turn + TAU * float(q) / float(n)
+				var out := rad * hard * part.y * plan[q] * (1.0 if lod == FAR else rr(0.97, 1.03))
+				ring.append(Vector3(at.x + cos(a) * out, foot.y + lerpf(y, next, part.x), at.z + sin(a) * out))
+			rings.append(ring)
+			tones.append(Vector2(hue, light * (1.0 if part.x > 0.1 and part.x < 0.9 or lod == FAR else 0.74)))
+		at += drift
+		y = next
+		k += 1
+	for i in rings.size() - 1:
+		for q in n:
+			var q2 := posmod(q + 1, n)
+			var a := rings[i][q]
+			var b := rings[i][q2]
+			var e := rings[i + 1][q]
+			var f := rings[i + 1][q2]
+			var side := (a + b) * 0.5 - Vector3(at.x, a.y, at.z)
+			for half: Array in [[a, e, b, 0, 1, 0], [b, e, f, 0, 1, 1]]:
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3))
+				if nm.length_squared() < 0.0000001:
+					continue
+				nm = nm.normalized()
+				nm = nm if nm.dot(side) > 0.0 else -nm
+				var c0 := col("stone", tones[i].x, tones[i].y)
+				var c1 := col("stone", tones[i + 1].x, tones[i + 1].y)
+				tri(half[0], half[1], half[2], nm, c0, c1, c0 if int(half[5]) == 0 else c1, Vector3.ZERO, STONE, Vector2.ZERO, absf(nm.y) > 0.7)      # a joint's level rim is seen from below and above: one-sided, the sky stood in it
+	var last := rings[-1]
+	var mid := Vector3.ZERO
+	for p in last:
+		mid += p / float(n)
+	mid.y += 0.0 if waist else rad * 0.22                  # the bare stump is worn to a dome
+	for q in n:
+		var u := (last[posmod(q + 1, n)] - last[q]).cross(mid - last[q]).normalized()
+		u = u if u.y > 0.0 else -u
+		var w := col("stone", tones[-1].x, 1.06)
+		tri(last[q], last[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+	return mid
+
+
+## A flat hard stone, closed on every side: he who stands under it sees its underside.
+func _cap_stone(at: Vector3, rad: float, thick: float, yaw: float) -> void:
+	var n := 6 if lod == FAR else 9
+	var tilt := Vector3(rr(-0.07, 0.07), 1.0, rr(-0.07, 0.07)).normalized()
+	var rings: Array[PackedVector3Array] = []
+	var outs := PackedFloat32Array()
+	for q in n:
+		outs.append(rr(0.78, 1.14))
+	for part: Vector2 in [Vector2(0.0, 0.80), Vector2(0.35, 1.0), Vector2(0.80, 0.97), Vector2(1.0, 0.84)]:
+		var ring := PackedVector3Array()
+		for q in n:
+			var a := yaw + TAU * float(q) / float(n)
+			var p := Vector3(cos(a), 0, sin(a) * 0.86) * rad * part.y * outs[q]
+			ring.append(at + p + Vector3(0, thick * part.x - (p.x * tilt.x + p.z * tilt.z) / tilt.y, 0))
+		rings.append(ring)
+	var hue := r()
+	for i in rings.size() - 1:
+		for q in n:
+			var q2 := posmod(q + 1, n)
+			var side := (rings[i][q] + rings[i][q2]) * 0.5 - at
+			side.y = 0.0
+			for half: Array in [[rings[i][q], rings[i + 1][q], rings[i][q2]], [rings[i][q2], rings[i + 1][q], rings[i + 1][q2]]]:
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3)).normalized()
+				nm = nm if nm.dot(side) > 0.0 else -nm
+				var c := col("cap", hue, 0.86 if i == 0 else 1.0)
+				tri(half[0], half[1], half[2], nm, c, c, c, Vector3.ZERO, STONE, Vector2.ZERO)
+	for over: bool in [false, true]:
+		var ring := rings[-1] if over else rings[0]
+		var mid := Vector3.ZERO
+		for p in ring:
+			mid += p / float(n)
+		mid.y += 0.05 if over else 0.0
+		for q in n:
+			var u := (ring[posmod(q + 1, n)] - ring[q]).cross(mid - ring[q]).normalized()
+			u = u if (u.y > 0.0) == over else -u
+			var w := col("cap", hue, 1.10 if over else 0.70)
+			tri(ring[q], ring[posmod(q + 1, n)], mid, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
 ## Crystals and glass: leaning six-sided prisms with cut points.
 func _shards() -> void:
 	stream(200)
@@ -1776,6 +2050,163 @@ func _shards() -> void:
 			tri(lo + e1 * rad * 0.8, hi + e1 * rad, lo + e2 * rad * 0.8, nm, c0, c1, c0, Vector3.ZERO, STONE, Vector2.ZERO)
 			tri(lo + e2 * rad * 0.8, hi + e1 * rad, hi + e2 * rad, nm, c0, c1, c1, Vector3.ZERO, STONE, Vector2.ZERO)
 			tri(hi + e1 * rad, foot + d * hh, hi + e2 * rad, (nm + d * 0.9).normalized(), c1, col(role, r(), 1.4), c1, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## Old ice: a glacier's tower, columns broken off at different heights and leaning from each other, or (`row`) a pressure ridge, thin
+## slabs pushed up on edge along a line with rubble at their feet. The years lie in it as bands, deep blue at the foot and in the cuts,
+## pale and full of air above; snow on what looks up. Every column is a body of its own.
+func _ice() -> void:
+	var count := int(num("blades", 4.0))
+	var tall := num("height", 40.0) / 16.0
+	var thick := num("thick", 12.0) / 16.0
+	var row := num("row", 0.0) / 16.0
+	for i in count:
+		stream(200 + i)                                    # each block its own numbers, the same at every distance
+		if row > 0.0:
+			var t := (float(i) + 0.5) / float(count) - 0.5
+			var over := -1.0 if r() < 0.3 else 1.0           # most were pushed the same way
+			var high := tall * rr(0.45, 1.0) * (1.0 - absf(t) * 0.8)
+			_ice_block(Vector3(t * row + rr(-0.15, 0.15), 0, over * rr(-0.1, 0.25)), rr(-0.55, 0.55), row / float(count) * rr(0.75, 1.25), thick * rr(0.35, 0.6),
+					high, Vector3(rr(-0.25, 0.25), 1.0, -over * rr(0.35, 0.75)).normalized(), 0.5, 1.1)
+			var c := Vector3(t * row + rr(-0.3, 0.3), 0, -over * rr(0.45, 1.0))
+			_ice_block(c, r() * TAU, rr(0.14, 0.30), rr(0.12, 0.22), rr(0.16, 0.42), Vector3(rr(-0.5, 0.5), 1.0, rr(-0.5, 0.5)).normalized(), 0.4)
+		else:
+			# One great wall of the broken glacier, and what has fallen from it lies against it and round it, the farther the smaller.
+			var a := TAU * 0.382 * float(i) + rr(-0.5, 0.5)
+			var out := Vector3(cos(a), 0, sin(a))
+			if i == 0:
+				_ice_block(Vector3.ZERO, r() * TAU, thick * rr(0.66, 0.80), thick * rr(0.40, 0.52), tall, (Vector3.UP + out * rr(0.04, 0.13)).normalized(), 0.45, 0.45, num("crack", 0.0))
+			else:
+				var far := float(i) / float(count)
+				var big := lerpf(0.50, 0.16, far) * rr(0.8, 1.25)
+				_ice_block(out * thick * lerpf(0.75, 1.55, far), r() * TAU, thick * big, thick * big * rr(0.6, 0.9), tall * lerpf(0.62, 0.12, far) * rr(0.7, 1.2),
+						(Vector3.UP + out * rr(-0.10, 0.55)).normalized(), 0.8)
+
+
+## One block of the glacier: worn round at its edges, layer on layer, some of them broken back to a ledge, with a slanting top under
+## snow and a drift blown against its foot that goes down into the ground whichever way that falls. `crest`: how much higher than its
+## lowest side the top's highest stands, in half widths; `root`: how far it goes on into the ground; `crack`: how far (in half widths) its
+## upper part has slid out over the lower, with clefts from top to foot that are deep blue inside. Every distance draws the same shape, with fewer corners.
+func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float, root := 0.45, crack := 0.0) -> void:
+	var great := h > 1.2
+	var split := crack > 0.0
+	var sides: int = [(22 if split else (11 if great else 7)), (14 if split else (7 if great else 5)), 5][lod]
+	var steps: int = [clampi(int(h / (0.24 if split else 0.34)) + 1, 2, 22 if split else 11), clampi(int(h / (0.4 if split else 0.7)) + 1, 2, 11 if split else 5), 2][lod]
+	var high := r() * TAU                                  # the side its top stands highest on
+	var own := r()                                         # the block's own ice
+	var ph := [r() * TAU, r() * TAU, r() * TAU]
+	var girths := PackedFloat32Array([1.08])                 # up its height in eight layers
+	var dark := PackedFloat32Array()
+	for k in 8:
+		girths.append(girths[k] * (rr(0.84, 0.93) if r() < 0.28 else rr(0.96, 1.035)))
+		dark.append(rr(0.74, 0.84) if r() < 0.2 else rr(0.96, 1.05))      # now and then a year of rain or dust, clear and dark
+	var drift := [r() * TAU, rr(0.10, 0.28), rr(0.35, 0.75)]     # the lee side, how high it lies there, how far out
+	var turned := Basis(Vector3.UP, yaw)
+	# Where it has broken: [the height, the way its upper part slid, the height again on the other side]; its clefts: [the side, how deep, how wide].
+	var clefts: Array = []
+	var broke := Vector2(2.0, 0.0)
+	if split:
+		broke = Vector2(rr(0.50, 0.60), r() * TAU)
+		for k in 3:
+			clefts.append(Vector3(broke.y + TAU * float(k) / 3.0 + rr(-0.4, 0.4), rr(0.26, 0.42), rr(0.13, 0.20)))
+	var cleft := func(turn: float, up: float) -> float:       # how deep in a cleft: 0 none
+		var most := 0.0
+		for f: Vector3 in clefts:
+			var off := wrapf(turn - f.x - 0.16 * sin(up * 7.0 + f.x * 3.0), -PI, PI) / f.z
+			most = maxf(most, f.y * exp(-off * off) * smoothstep(0.02, 0.35, up))
+		return most
+	var past := func(turn: float, up: float) -> float:        # how far over the break, whose line slants round the block
+		return up - broke.x - 0.07 * cos(turn - broke.y)
+	var at := func(turn: float, up: float) -> Vector3:
+		# (a square with its corners worn off, and no two sides of one length)
+		var wide := 1.0 / pow(pow(absf(cos(turn)), 3.2) + pow(absf(sin(turn)), 3.2), 1.0 / 3.2)
+		wide *= 0.92 + 0.07 * sin(turn * 2.0 + float(ph[0]) + up * 1.4) + 0.06 * sin(turn * 3.0 + float(ph[1]) - up * 2.3) + 0.035 * sin(turn * 7.0 + float(ph[2]) + up * 5.0)
+		var lay := clampf(up, 0.0, 1.0) * 8.0
+		var g0 := mini(int(lay), 7)
+		wide *= lerpf(girths[g0], girths[g0 + 1], smoothstep(0.55, 0.9, lay - float(g0)))
+		if split and up >= 0.0:
+			var over: float = past.call(turn, up)
+			wide *= (1.0 - float(cleft.call(turn, up))) * (1.0 - 0.14 * exp(-over * over / 0.0012))
+			wide *= 1.0 + 0.16 * smoothstep(0.03, 0.30, over)
+		var y := (up * h) if up >= 0.0 else -root
+		var p := foot + turned * Vector3(cos(turn) * half_x * wide, 0, sin(turn) * half_z * wide) + lean * y
+		if split:
+			p += Vector3(cos(broke.y), 0, sin(broke.y)) * crack * half_x * smoothstep(0.0, 0.05, float(past.call(turn, up))) * lerpf(0.7, 1.35, clampf(up, 0.0, 1.0))
+		# (the slant of its top is in the whole block, more and more towards the top: were it in the top alone, the low side of a broad
+		# low block would hang under the ring beneath and stick out as a plate)
+		p.y += (cos(turn - high) - 1.0) * 0.5 * minf(crest * maxf(half_x, half_z), h * 0.48) * lay * lay / 64.0
+		if up >= 1.0:
+			p.y += 0.018 * h * sin(turn * 3.0 + float(ph[2]))
+		return p
+	var shade := func(turn: float, up: float) -> Color:
+		var u := clampf(up, 0.0, 1.0)
+		var deep := 1.0 - u                                  # deep and blue below, full of air above
+		var hue := clampf(own * 0.25 + u * 0.66, 0.0, 0.999) * 3.0
+		var role: Array = g.get("blade", [])
+		var c := col("blade", 0.0) if role.size() < 4 else (role[int(hue)] as Color).lerp(role[int(hue) + 1], fposmod(hue, 1.0))
+		var k := lerpf(1.14, 0.70, deep) * dark[mini(int(u * 8.0), 7)] * (1.0 + 0.05 * sin(turn * 5.0 + float(ph[1])))
+		if split and up >= 0.0:                                 # old clear ice in the break and the clefts
+			var over: float = past.call(turn, up)
+			var cut := clampf(float(cleft.call(turn, up)) * 3.0 + 0.8 * exp(-over * over / 0.0016), 0.0, 1.0)
+			var blue := col("blade", 0.0) if role.is_empty() else role[0] as Color
+			c = c.lerp(Color(blue.r * 0.45, blue.g * 0.72, blue.b * 0.95), cut * 0.85)
+		return Color(minf(c.r * k, 1.0), minf(c.g * k, 1.0), minf(c.b * k, 1.0), 1.0)
+	for k in steps + 1:
+		var u1 := -1.0 if k == 0 else float(k - 1) / float(steps)
+		var u2 := float(k) / float(steps)
+		for q in sides:
+			var t1 := TAU * float(q) / float(sides) + float(ph[0])
+			var t2 := TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0])
+			var a: Vector3 = at.call(t1, u1)
+			var b: Vector3 = at.call(t2, u1)
+			var e: Vector3 = at.call(t1, u2)
+			var f: Vector3 = at.call(t2, u2)
+			var ca: Color = shade.call(t1, u1)
+			var cb: Color = shade.call(t2, u1)
+			var ce: Color = shade.call(t1, u2)
+			var cf: Color = shade.call(t2, u2)
+			for half: Array in ([[a, e, b, ca, ce, cb], [b, e, f, cb, ce, cf]] if posmod(q + k, 2) == 0 else [[a, f, b, ca, cf, cb], [a, e, f, ca, ce, cf]]):
+				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3)).normalized()
+				# (out from the block's own axis at that height: a slab that leans has its foot and its head to either side of its middle)
+				var mid := ((half[0] as Vector3) + (half[1] as Vector3) + (half[2] as Vector3)) / 3.0
+				var axis := foot + lean * ((mid.y - foot.y) / lean.y)
+				if not split and nm.dot(mid - axis) < 0.0:       # (in a cleft "away from the axis" says nothing; the sides are all wound outwards)
+					nm = -nm
+				if nm.y > 0.74 and has("cap"):               # snow lies on its ledges
+					var w := col("cap", own, 1.0)
+					tri(half[0], half[1], half[2], nm, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+				else:
+					tri(half[0], half[1], half[2], nm, half[3], half[4], half[5], Vector3.ZERO, STONE, Vector2.ZERO)
+	var mid_top := Vector3.ZERO
+	for q in sides:
+		mid_top += (at.call(TAU * float(q) / float(sides) + float(ph[0]), 1.0) as Vector3) / float(sides)
+	mid_top.y += 0.03 * h
+	for q in sides:
+		var p1: Vector3 = at.call(TAU * float(q) / float(sides) + float(ph[0]), 1.0)
+		var p2: Vector3 = at.call(TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0]), 1.0)
+		var u := (p2 - p1).cross(mid_top - p1).normalized()
+		u = u if u.y > 0.0 else -u
+		var w := col("cap", own, 1.0) if has("cap") and u.y > 0.5 else (shade.call(0.0, 1.0) as Color)
+		tri(p1, p2, mid_top, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+	if not has("cap") or lod == FAR or not great:
+		return
+	# The drift: it stops nobody (LEAF without sway), so a man wades through it to the ice.
+	for q in sides:
+		var ring: Array[Vector3] = []
+		for t: float in [TAU * float(q) / float(sides) + float(ph[0]), TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0])]:
+			var lee := 0.5 + 0.5 * cos(t - float(drift[0]))
+			var wall: Vector3 = at.call(t, 0.0)
+			var way := Vector3(wall.x - foot.x, 0, wall.z - foot.z).normalized()
+			var lies := float(drift[1]) * (0.35 + 0.65 * lee)
+			ring.append(wall - way * 0.06 + Vector3(0, lies, 0))
+			ring.append(wall + way * float(drift[2]) * (0.3 + 0.35 * lee) + Vector3(0, lies * 0.35, 0))
+			ring.append(wall + way * float(drift[2]) * (0.8 + 1.1 * lee) + Vector3(0, -0.5, 0))
+		var w2 := col("cap", 0.99, 1.0)
+		for band in 2:
+			for tr: Array in [[ring[band], ring[band + 1], ring[band + 3]], [ring[band + 1], ring[band + 4], ring[band + 3]]]:
+				var nn := ((tr[1] as Vector3) - (tr[0] as Vector3)).cross((tr[2] as Vector3) - (tr[0] as Vector3)).normalized()
+				nn = nn if nn.y > 0.0 else -nn
+				tri(tr[0], tr[1], tr[2], nn.lerp(Vector3.UP, 0.5).normalized(), w2, w2, w2, Vector3.ZERO, LEAF, Vector2.ZERO)
 
 
 ## A fallen trunk, mossed over, its root plate torn up at one end, with ferns and shelf mushrooms.

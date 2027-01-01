@@ -16,7 +16,7 @@ static func rows(c: SpellCraft, slot: int) -> Array:
 			var a := SpellBinding.check(c, slot, "", true)
 			if String(a["reason"]) != "nothing":
 				out.append({"id": "renew", "enabled": bool(a["ok"]), "hint": _why(c, a, true), "text": SpellBinding.word("renew",
-					{"weapon": it.display_name.to_lower(), "school": ValleyMagicLife.school_name(String(SpellBinding.of_item(it)["school"]))})})
+					{"weapon": GearCatalog.plain(it).to_lower(), "school": ValleyMagicLife.school_name(String(SpellBinding.of_item(it)["school"]))})})
 	for row: Dictionary in c.bound(slot):
 		var on := SpellBinding.item_of(c, slot, String(row["seal"]))
 		out.append({"id": "loose|" + String(row["seal"]), "text": SpellBinding.word("loose" if on != null else "loose_gone",
@@ -26,7 +26,7 @@ static func rows(c: SpellCraft, slot: int) -> Array:
 
 
 static func _weapon(it: ItemModel, reason: String) -> String:
-	return SpellBinding.word("a_weapon") if it == null or reason == "no_weapon" else SpellBinding.word("your", {"weapon": it.display_name.to_lower()})
+	return SpellBinding.word("a_weapon") if it == null or reason == "no_weapon" else SpellBinding.word("your", {"weapon": GearCatalog.plain(it).to_lower()})
 
 
 static func _will() -> int:

@@ -195,14 +195,14 @@ func _room() -> void:
 				o["awake"] = false
 				o.erase("called_slot")
 				o.erase("cried_wake")
-				if o != rec and bool(o.alive) and not bool(o.get("lurk", false)) and (Vector3(o.cell) - Vector3(rec.cell)).length() * DungeonBestiary.S <= DungeonBestiary.STRUCK_SEEN_M:
+				if o != rec and bool(o.alive) and not bool(o.get("lurk", false)) and (Vector3(o.cell) - Vector3(rec.cell)).length() * DungeonBestiary.S <= SiteSense.STRUCK_SEEN_M:
 					near.append(o)
 			if near.is_empty() or float(rec.ai.hp) < 3.0:
 				continue
-			DungeonBestiary.planted_deaf = true
+			SiteSense.planted_deaf = true
 			best._damage_occupant(rec, 1.0, "pierce", 0, Vector3.FORWARD, 50, "arrow")
 			deaf += near.filter(func(o: Dictionary) -> bool: return int(o.get("called_slot", -1)) == 0).size()
-			DungeonBestiary.planted_deaf = false
+			SiteSense.planted_deaf = false
 			rec["awake"] = false
 			best._damage_occupant(rec, 1.0, "pierce", 0, Vector3.FORWARD, 50, "arrow")
 			var cry := float(rec.get("call_m", 0.0))

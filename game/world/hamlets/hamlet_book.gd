@@ -16,7 +16,7 @@ const SUB_NAME := "hamlets"
 const SCHEMA_VERSION := 1
 const DATA_REL := "hamlets/matters.json"
 const QUEST := "hamlet:"
-const GOAL_MAX := 80                # of a step's reason: with who and where before it the goal line holds 96 (ValleyFirstHour.whole)
+const GOAL_MAX := 70                # of a step's "why", the deed the goal line names: with the place and the hour the plate holds it
 const LEFT := "left"
 const TRACE := "trace"
 const HANDS := "hands"             # the step of work he does himself (a way's `hands`)
@@ -351,7 +351,10 @@ static func ways(run: Dictionary, role: String) -> Array:
 	var out: Array = []
 	if not open(run) or (role != TRACE and not has(run, "met_" + role)):
 		return out
+	var busy := not planted_both_ends and not (run.get(HANDS, {}) as Dictionary).is_empty()      # he has given his word and the work waits: no other end beside it (QA AUDIT_14: he burnt the grain and sold it in one talk)
 	for w: Dictionary in def(run)["ways"]:
+		if busy and w.has("end"):
+			continue
 		if String(w["at"]) == role and fits(run, w) and String(w["id"]) != String((run.get(HANDS, {}) as Dictionary).get("way", "")):
 			out.append({"id": String(w["id"]), "label": fill(run, String(w["label"])), "cost": int((run["money"] as Dictionary).get(String(w.get("cost", "")), 0)),
 				"pay": int((run["money"] as Dictionary).get(String(w.get("pay", "")), 0)), "hours": int(w.get("hours", 0)), "end": String(w.get("end", "")), "hands": w.has(HANDS)})
@@ -447,12 +450,15 @@ static func first_of(run: Dictionary) -> String:
 	return String((def(run)["goal"] as Array).back()["who"])
 
 
-static func objective(run: Dictionary) -> String:
+## What he is to do, where, and by when: "Halafell, north-west of here: ask Klaaven who cuts the nets, before six in the evening."
+## `dir`: the way there from where he stands, "" when he is there. `hour`: the clock's, below 0 when nobody has asked it.
+static func objective(run: Dictionary, dir := "", hour := -1.0) -> String:
 	var g := goal(run)
 	if g.is_empty():
 		return ""
 	var a := args(run)
 	a["why"] = g["why"]
+	a["way"] = word("goal_way", {"dir": dir}) if dir != "" else ""
 	if String(g["who"]) == TRACE:
 		return word("objective_trace", a)
 	if String(g["who"]) == HANDS:
@@ -461,9 +467,19 @@ static func objective(run: Dictionary) -> String:
 		a.merge({"place": by[h["at"]], "done": h["done"], "all": int(h["n"])}, true)
 		return word("objective_hands", a)
 	var p: Dictionary = run["people"][String(g["who"])]
-	a["who"] = a[String(g["who"])]
 	a["where"] = a["other"] if int(p["far"]) == 1 else a["village"]
+	a["when"] = when_out(p["hours"], hour)
 	return word("objective", a)
+
+
+## The hours in which somebody is out of doors, told from now: ", before six in the evening", and once they have gone in
+## ", after seven in the morning".
+static func when_out(hours: Array, hour := -1.0) -> String:
+	var from := int(hours[0][0])
+	var to := int(hours.back()[1])
+	if hour < 0.0 or word("clock_%d" % from) == "" or word("clock_%d" % to) == "":
+		return word("goal_by_day")
+	return word("goal_till", {"to": word("clock_%d" % to)}) if hour >= from and hour < to else word("goal_from", {"from": word("clock_%d" % from)})
 
 
 # ------------------------------------------------------------------ what hangs on the board at home
@@ -548,8 +564,9 @@ static func errand_text(e: Dictionary, key: String) -> String:
 	return t.left(1).to_upper() + t.substr(1) if key == "offer" else t
 
 
-static func errand_objective(e: Dictionary) -> String:
-	return word("errand_objective", {"who": e["name"], "village": e["v"]["village"], "why": errand_text(e, "why")})
+static func errand_objective(e: Dictionary, dir := "", hour := -1.0) -> String:
+	return word("errand_objective", {"village": e["v"]["village"], "way": word("goal_way", {"dir": dir}) if dir != "" else "", "why": errand_text(e, "why"),
+		"when": when_out(e["hours"], hour)})
 
 
 func errand_by_quest(slot: int, qid: String) -> Dictionary:
@@ -664,6 +681,53 @@ static func away(hours: Array) -> bool:
 	return hours.size() == 1 and int(hours[0][0]) == 0 and int(hours[0][1]) == 24
 
 
+static var planted_both_ends := false     # tests: as it was, the other ends stood open while his own work waited
+static var planted_says_nothing := false  # tests: as it was, the journal learnt nothing
+static var planted_all_know := false      # tests: as it was, a stranger's first talk in the village had a question about it
+
+
+## Does he know that there is a matter at all? He took its notice, or one of those it concerns has spoken to him, or he found the thing. Before
+## that nobody else is asked about it (U, 31 December: twelve people, three of them children, were to be asked about a saw he had never heard of).
+static func heard_of(run: Dictionary) -> bool:
+	return planted_all_know or String(run.get("state", "")) == "asked" or not (run.get("marks", []) as Array).is_empty()
+
+
+## What the journal keeps of it: what was said of the village, then each thing he has learnt there, in the order he learnt it (QA AUDIT_14: the
+## page said "Something is wrong" from the first step to the last).
+static func learnt(run: Dictionary) -> Array[String]:
+	var m := def(run)
+	var out: Array[String] = [String(m["breath"]).left(1).to_upper() + String(m["breath"]).substr(1) + "."]
+	if planted_says_nothing:
+		return out
+	for k: String in run["marks"]:
+		if (m["learnt"] as Dictionary).has(k):
+			out.append(fill(run, String(m["learnt"][k])))
+	return out
+
+
+## Who spoke to him of it first, by their whole name; before anybody has, the one with whom it begins.
+static func asker(run: Dictionary) -> String:
+	for k: String in run["marks"]:
+		if k.begins_with("met_") and (run["people"] as Dictionary).has(k.trim_prefix("met_")):
+			return String(run["people"][k.trim_prefix("met_")]["name"])
+	return String((run["people"].get(first_of(run), {}) as Dictionary).get("name", ""))
+
+
+## Every text of a matter that gives the mark `k`: [[who says it ("trace": the thing outside), the words]].
+static func _telling(m: Dictionary, k: String) -> Array:
+	var out: Array = []
+	for role: String in m["says"]:
+		for r: Dictionary in m["says"][role]:
+			if k in r.get("marks", []):
+				out.append([role, r["say"]])
+	if k in (m["trace"] as Dictionary)["marks"]:
+		out.append([TRACE, m["trace"]["say"]])
+	for w: Dictionary in m["ways"]:
+		if k in w.get("marks", []):
+			out.append([w["at"], w.get("say", "")])
+	return out
+
+
 # ------------------------------------------------------------------ the data's faults
 
 static func validate(d: Dictionary, props: Array = []) -> Array[String]:
@@ -729,6 +793,12 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var rows: Array = (m["ways"] as Array) + (m["goal"] as Array) + [{"if": (m["trace"] as Dictionary)["needs"]}]
 		for role: String in m["says"]:
 			rows.append_array(m["says"][role])
+		for k: String in given:
+			if not (k in ["poor", "rich"]) and String((m.get("learnt", {}) as Dictionary).get(k, "")) == "":
+				errs.append("%s: the journal does not say what he has learnt with %s" % [id, k])
+		for k: String in m.get("learnt", {}):
+			if not given.has(k):
+				errs.append("%s: the journal knows a mark nobody gives: %s" % [id, k])
 		for r: Dictionary in rows:
 			for k: String in (r.get("if", []) as Array) + (r.get("not", []) as Array):
 				if not given.has(k):
@@ -739,6 +809,13 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		for step: Dictionary in m["goal"]:
 			if String(step["why"]).length() > GOAL_MAX:
 				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
+			if String(step["who"]) != TRACE and not String(step["why"]).contains("{%s}" % String(step["who"])):
+				errs.append("%s: the goal line does not say whom to speak with: %s" % [id, step["why"]])
+			var last := String((step.get("if", [""]) as Array).back())
+			for t: Array in _telling(m, last) if last != "" else []:      # whoever or whatever leads there names whom he goes to next, or the place
+				var next := "{place}" if String(step["who"]) == TRACE else "{%s}" % String(step["who"])
+				if String(t[0]) != String(step["who"]) and not String(t[1]).contains(next):
+					errs.append("%s: nobody sends him to %s after '%s': %s" % [id, step["who"], last, String(t[1]).left(60)])
 		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}

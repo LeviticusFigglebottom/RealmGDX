@@ -141,19 +141,25 @@ func _hub(lv: LivingValley) -> void:
 	await _pad(JOY_BUTTON_LEFT_SHOULDER)
 	await _pad(JOY_BUTTON_LEFT_SHOULDER)
 	await _pad(JOY_BUTTON_LEFT_SHOULDER)
-	u.check(host.active_screen_id() == &"crime", "hub: LB wraps back to the Realm group's last tab", host.active_screen_id())
+	u.check(host.active_screen_id() == &"books", "hub: LB wraps back to the last word of the head, the shelf of books", host.active_screen_id())
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	await _pad(JOY_BUTTON_DPAD_UP)
 	u.check(host.has_focus_inside(), "hub: the d-pad keeps focus inside the hub", _fname())
+	var realm: Button = host.find_child("HostTab_realm", true, false) as Button
+	realm.grab_focus()
+	await _pad(JOY_BUTTON_A)
+	u.check(host.active_screen_id() == &"market", "hub: A on Realm opens its first page", host.active_screen_id())
 	var tab := host.get_tab_button(&"council")
 	if tab != null and tab.is_visible_in_tree():
 		tab.grab_focus()
 	await _pad(JOY_BUTTON_A)
 	u.check(host.active_screen_id() == &"council", "hub: A on a focused tab opens that page", host.active_screen_id())
+	(host.find_child("HostTab_books", true, false) as Button).grab_focus()
+	await _pad(JOY_BUTTON_A)
 	var bb: Button = host.find_child("HubBookButton", true, false) as Button
 	var wb: Button = host.find_child("HubWorldlineButton", true, false) as Button
 	u.check(bb != null and bb.is_visible_in_tree() and wb != null and wb.is_visible_in_tree() and bb.focus_mode == Control.FOCUS_ALL,
-		"hub: the Chronicle Book and Worldline buttons show in the header and take focus")
+		"hub: the Chronicle Book and the Worldline lie on the shelf and take focus")
 	await _pad(JOY_BUTTON_B)
 	u.check(not host.is_open(), "hub: B closes it")
 
@@ -261,6 +267,10 @@ func _shut_shops(lv: LivingValley) -> void:
 	var orch := lv.hud_orchestrator
 	var bad: Array[String] = []
 	var tempted := 0
+	var by_day := lv.atmosphere_rig.get_hour()
+	var held := lv.atmosphere_rig.clock_paused
+	lv.atmosphere_rig.set_hour(22.0, true)          # a shutter is forced by night only (town_life.json break_in: 21 to 4)
+	await _settle(2)
 	for b: Dictionary in tl.businesses(lv):
 		if String(b["sid"]) != TownLife.VALLEY_SID:
 			continue
@@ -276,6 +286,8 @@ func _shut_shops(lv: LivingValley) -> void:
 		if _on_harm() or not _inside(orch.interaction_card):
 			bad.append("%s: %s" % [String(b["name"]), _fname()])
 		await _pad(JOY_BUTTON_B)
+	lv.atmosphere_rig.set_hour(by_day, held)
+	await _settle(2)
 	u.check(tempted > 0 and bad.is_empty(), "shut shops: the first open choice is a theft on %d cards, and none starts the pad on it" % tempted, bad)
 
 

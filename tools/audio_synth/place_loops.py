@@ -283,6 +283,22 @@ def river(n: int, r: Rng) -> np.ndarray:                      # broad and slow: 
     return y + 0.7 * b / np.std(b) * 0.5 + 0.12 * noise(n, r, "white", 2500, 8000)
 
 
+def falls_near(n: int, r: Rng) -> np.ndarray:                 # a river that comes down on stone, a few strides off: no single drop, a wall of them
+    y = 0.9 * noise(n, r, "brown", 55, 420, 0.7) * slow(n, r, 0.4, 0.8, 1.0)[:, None]            # the weight of it in the pool
+    for _ in range(7):                                         # it does not fall in one sheet: strands that thicken and thin, each where it lands
+        pan, lo = r.uniform(-0.9, 0.9), r.uniform(280, 900)
+        s = noise(n, r, "pink", lo, lo * r.uniform(5, 9), 0.0)[:, 0] * slow(n, r, r.uniform(0.7, 2.2), 0.35, 1.0)
+        y += 0.42 * s[:, None] * np.array([math.sqrt(0.5 * (1 - pan)), math.sqrt(0.5 * (1 + pan))])[None, :] * math.sqrt(2.0)
+    b = spray(n, r, [ping(r.uniform(140, 620), r.uniform(0.02, 0.06), r, 0.5) for _ in range(26)], 110, slow(n, r, 0.6, 0.5, 1))      # air beaten under and coming up
+    h = noise(n, r, "white", 3200, 11000, 0.95) * slow(n, r, 0.35, 0.6, 1.0)[:, None]                                                    # the spray
+    return y + 0.4 * b / np.std(b) + 0.2 * h
+
+
+def falls_far(n: int, r: Rng) -> np.ndarray:                  # the same from a mile of meadow away: air and ground have kept all but the roar
+    y = noise(n, r, "brown", 60, 520, 0.45) * slow(n, r, 0.22, 0.82, 1.0)[:, None] + 0.25 * noise(n, r, "pink", 200, 800, 0.5) * slow(n, r, 0.5, 0.6, 1.0)[:, None]
+    return hall(y, 1.8, 0.35, r, 900.0, 0.03)
+
+
 def fountain(n: int, r: Rng) -> np.ndarray:                   # the spring of the oasis: thin, bright, close
     b = spray(n, r, [ping(r.uniform(700, 2600), r.uniform(0.008, 0.028), r, 0.7) for _ in range(30)], 85, slow(n, r, 0.8, 0.5, 1))
     return b / np.std(b) + 0.35 * noise(n, r, "white", 1800, 9000) + 0.2 * noise(n, r, "pink", 300, 900)
@@ -583,29 +599,10 @@ def _babble(n: int, r: Rng, count: int, lift: float, busy: float) -> np.ndarray:
     return out / (np.std(out) + 1e-9)
 
 
-def town_day(n: int, r: Rng) -> np.ndarray:                     # work and talk over the roofs, no single word or tool
-    b = _babble(n, r, 16, 1.0, 0.9)
-    k = spray(n, r, [ping(r.uniform(180, 520), r.uniform(0.012, 0.04), r, over=((2.1, 0.5),)) for _ in range(12)], 2.2, slow(n, r, 0.4, 0.1, 1, 2))
-    w = noise(n, r, "brown", 60, 500) * slow(n, r, 0.3, 0.4, 1)[:, None]
-    return g.sos_filter(hall(b + 0.8 * k + 0.5 * w, 1.1, 0.7, r, 1700.0), None, 1500, 2)
-
-
-def town_market(n: int, r: Rng) -> np.ndarray:                  # more throats, higher, never all quiet
-    b = _babble(n, r, 34, 1.12, 1.25)
-    cl = spray(n, r, [ping(r.uniform(700, 1900), r.uniform(0.01, 0.03), r, over=((2.76, 0.5),)) for _ in range(12)], 4.5)
-    return g.sos_filter(hall(b + 0.35 * cl, 1.0, 0.6, r, 2300.0), None, 2300, 2)
-
-
-def town_evening(n: int, r: Rng) -> np.ndarray:                 # doors stand open, somebody laughs far off
-    b = _babble(n, r, 9, 1.05, 0.55)
-    return g.sos_filter(hall(b + 0.35 * noise(n, r, "brown", 60, 350), 1.3, 0.75, r, 1300.0), None, 1050, 2)
-
-
-def town_night(n: int, r: Rng) -> np.ndarray:                   # embers, a beam, one low voice that stops
-    y = noise(n, r, "brown", 50, 380, 0.7) * slow(n, r, 0.1, 0.5, 1)[:, None]
-    for _ in range(3):
-        put(y, creak(r, 0.6, r.uniform(150, 260)), r.uniform(0, n / SR), r.uniform(-0.7, 0.7), 0.5)
-    return y + 0.12 * _babble(n, r, 2, 0.9, 0.1)
+def town_air(n: int, r: Rng) -> np.ndarray:                     # the quiet between houses: air that turns round corners, no throat, no tool
+    y = noise(n, r, "brown", 55, 420, 0.7) * slow(n, r, 0.09, 0.55, 1)[:, None]
+    e = shape(noise(n, r, "pink", 180, 1100, 0.6), lambda f, t: peak(f, at_frames(slow(n, r, 0.07, 280, 520), t), 5)) * slow(n, r, 0.13, 0.0, 1, 2)[:, None]
+    return g.sos_filter(y / (np.std(y) + 1e-9) + 0.35 * e / (np.std(e) + 1e-9), None, 1400, 2)
 
 
 def town_siege(n: int, r: Rng) -> np.ndarray:                   # shouting, running, a far heavy beat of nothing one can name
@@ -765,6 +762,20 @@ def lair_breath(n: int, r: Rng) -> np.ndarray:                  # something larg
     return hall(0.35 * a * inn[:, None] + b * (ex * rat)[:, None] + 0.10 * noise(n, r, "brown", 40, 300), 2.2, 0.5, r, 1500.0)
 
 
+def sleepers(n: int, r: Rng) -> np.ndarray:                     # four who sleep in one room, none in step: in through the nose, out through the mouth, one of them rough
+    t = np.arange(n) / SR
+    out = 0.05 * noise(n, r, "brown", 50, 260)
+    for period, pan, loud, nose, mouth, rough in ((4.1, -0.7, 1.0, 1150, 430, 0.0), (4.9, 0.55, 0.8, 980, 360, 0.0), (3.6, 0.1, 0.55, 1400, 520, 0.0), (5.6, -0.25, 0.9, 820, 250, 0.75)):
+        u = (t / period + r.uniform(0, 1) + 0.06 * np.sin(TAU * t / r.uniform(13, 21))) % 1.0
+        inn = np.where(u < 0.36, np.sin(math.pi * u / 0.36), 0.0) ** 1.5
+        ex = np.where((u > 0.42) & (u < 0.86), np.sin(math.pi * (u - 0.42) / 0.44), 0.0) ** 1.2
+        a = np.mean(shape(noise(n, r, "pink", 300, 3200, 0.2), lambda f, q, c=nose: peak(f, c, 3)), axis=1)
+        b = np.mean(shape(noise(n, r, "pink", 90, 1500, 0.2), lambda f, q, c=mouth: peak(f, c, 2.5)), axis=1)
+        flap = 1.0 - rough * (0.5 + 0.5 * np.sin(TAU * 27.0 * t + 3.0 * slow(n, r, 2.0)))      # the soft palate, twenty odd times a second
+        g.add_mono(out, loud * slow(n, r, 0.15, 0.6, 1.0) * (0.4 * a * inn * flap + b * ex), 0, pan)
+    return hall(out, 0.9, 0.25, r, 2600.0)
+
+
 def burrow(n: int, r: Rng) -> np.ndarray:                       # small busy hands in the next tunnel, earth that trickles
     dig = np.clip(slow(n, r, 2.4, -0.3, 1), 0, 1) * np.clip(slow(n, r, 0.25, -0.7, 1), 0, 1)
     y = noise(n, r, "pink", 300, 2300, 0.5) * dig[:, None]
@@ -794,6 +805,8 @@ LOOPS: dict[str, tuple] = {
     "marsh": (28.0, -30, marsh, "marsh gas bubbling up through standing water"),
     "mangrove": (24.0, -29, mangrove, "tide between mangrove roots, snapping shrimps, mud that pops"),
     "river": (16.0, -28, river, "a broad slow river from its bank"),
+    "falls_near": (23.6, -23, falls_near, "a waterfall from its foot: a broad crash with spray"),
+    "falls_far": (37.4, -26, falls_far, "a waterfall over the land: a low dull roar"),
     "fountain": (13.6, -29, fountain, "a spring that runs into a basin"),
     "drips": (30.0, -33, drips, "drops falling from wet leaves"),
     "crickets": (22.5, -31, crickets, "crickets of a cool night"),
@@ -822,10 +835,7 @@ LOOPS: dict[str, tuple] = {
     "snow_hush": (26.8, -36, snow_hush, "snow falling: a hush"),
     "blizzard": (29.5, -23, blizzard, "a blizzard, howling, ice in the air"),
     "sandstorm": (24.2, -23, sandstorm, "a sandstorm"),
-    "town_day": (33.5, -29, town_day, "a town at work, heard whole from afar"),
-    "town_market": (27.2, -27, town_market, "a market day heard whole from afar"),
-    "town_evening": (31.4, -32, town_evening, "a town in the evening, few voices"),
-    "town_night": (25.4, -36, town_night, "a town asleep"),
+    "town_air": (38.3, -36, town_air, "the quiet air between a town's houses"),
     "town_siege": (28.8, -26, town_siege, "a town under siege, heard whole from afar"),
     "hearth": (19.2, -29, hearth, "a hearth fire, near"),
     "room_timber": (39.0, -35, room_timber, "a timber house working in its joints"),
@@ -846,5 +856,6 @@ LOOPS: dict[str, tuple] = {
     "drowned": (33.4, -30, drowned, "deep water pressing on all sides"),
     "arcane": (25.8, -31, arcane, "the hum of a wizard's tower"),
     "lair_breath": (42.0, -30, lair_breath, "something large asleep in the next hall"),
+    "sleepers": (43.0, -34, sleepers, "a few who sleep in one room, each at his own breath"),
     "burrow": (22.8, -31, burrow, "small hands digging in the next tunnel"),
 }

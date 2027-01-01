@@ -10,16 +10,16 @@
   "put_aside_hint": "The story closes for you. The world goes on without you in it.",
   "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
   "asleep": "The mod this tale came from is switched off. Switch it on again and the tale goes on.",
+  "if_late": "If you don't come, it will be settled without you.",
   "refused_done": "You say no, and mean it. They go to look for somebody else.",
   "costs": "Costs {cost} shells.",
   "odds": "About {odds} it goes your way.",
   "days": "{days} days",
   "act": "{title}",
   "since": "Since you last spoke: {text}",
-  "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your memory-cord and scratched on your map-hide.",
-  "next_meeting_told": "Next is {who}. {where}{when}. It is in your memory-cord and scratched on your map-hide.",
-  "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your memory-cord and scratched on your map-hide.",
+  "next_meeting": "Next: {who}, {where}. It is in your memory-cord and scratched on your map-hide.",
   "when": {
+    "always": ", day or night",
     "one": ", after the next sleep",
     "many": ", in {days} sleeps"
   },
@@ -37,6 +37,8 @@
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} sleeps until it is settled, with you or without",
+    "taken_one": "By the next sleep at the latest, with you or without",
+    "taken_many": "{days} sleeps at the most, with you or without",
     "none": "It is being settled now"
   },
   "lead_told": "{who} is asking for you: {where}.",
@@ -58,9 +60,11 @@
     "when": "When"
   },
   "journal": {
-    "line": "{title}: {who}, {where}{when}. {why}"
+    "aim": "{task}, {spot}",
+    "line": "{title}: {task}, {spot}. {why}"
   },
   "notes": {
+    "fallen": "While you were elsewhere {home} fell, and this fell with it.",
     "recast": "{old} is dead. {new} stands where they stood.",
     "dead": "{old} is dead, and what they carried went under the cairn with them."
   },
@@ -77,76 +81,76 @@
   },
   "anchors": {
     "flagon": {
-      "name": "outside the long hearth"
+      "name": "outside the long hearth", "spot": "outside the long hearth"
     },
     "singer": {
-      "name": "the long hearth's doorway"
+      "name": "the long hearth's doorway", "spot": "in the long hearth's doorway"
     },
     "green": {
-      "name": "the dancing ground"
+      "name": "the dancing ground", "spot": "on the dancing ground"
     },
     "fountain": {
-      "name": "the spring"
+      "name": "the spring", "spot": "at the spring"
     },
     "granary": {
-      "name": "behind the drying racks"
+      "name": "behind the drying racks", "spot": "behind the drying racks"
     },
     "hall": {
-      "name": "the chief's lodge"
+      "name": "the chief's lodge", "spot": "before the chief's lodge"
     },
     "yard": {
-      "name": "the spear ground"
+      "name": "the spear ground", "spot": "at the spear ground"
     },
     "out_village": {
-      "name": "by {village}"
+      "name": "by {village}", "spot": "by {village}"
     },
     "highroad": {
-      "name": "the east trail"
+      "name": "the east trail", "spot": "on the east trail"
     },
     "shrine": {
-      "name": "by the spirit stone"
+      "name": "by the spirit stone", "spot": "by the spirit stone"
     },
     "bridge": {
-      "name": "the stone crossing"
+      "name": "the stone crossing", "spot": "at the stone crossing"
     },
     "jetty": {
-      "name": "the canoe landing"
+      "name": "the canoe landing", "spot": "at the canoe landing"
     },
     "mill": {
-      "name": "the fish weir"
+      "name": "the fish weir", "spot": "at the fish weir"
     },
     "cottage": {
-      "name": "the back hut"
+      "name": "the back hut", "spot": "at the back hut"
     },
     "deepwood": {
-      "name": "the deepwood trail"
+      "name": "the deepwood trail", "spot": "on the deepwood trail"
     },
     "terraces": {
-      "name": "the seed terraces"
+      "name": "the seed terraces", "spot": "at the seed terraces"
     },
     "stones": {
-      "name": "the standing stones"
+      "name": "the standing stones", "spot": "at the standing stones"
     },
     "barrow": {
-      "name": "the sunken barrow"
+      "name": "the sunken barrow", "spot": "at the sunken barrow"
     },
     "quarry": {
-      "name": "the flint quarry trail"
+      "name": "the flint quarry trail", "spot": "on the flint quarry trail"
     },
     "falls": {
-      "name": "the falls"
+      "name": "the falls", "spot": "at the falls"
     },
     "south_road": {
-      "name": "the south trail"
+      "name": "the south trail", "spot": "on the south trail"
     },
     "timber": {
-      "name": "the wood by the south trail"
+      "name": "the wood by the south trail", "spot": "at the wood by the south trail"
     },
     "firelight": {
-      "name": "by the watch fire"
+      "name": "by the watch fire", "spot": "by the watch fire"
     },
     "stakes": {
-      "name": "by the stakes on the south trail"
+      "name": "by the stakes on the south trail", "spot": "by the stakes on the south trail"
     }
   },
   "site_names": {
@@ -275,6 +279,7 @@
     ]
   },
   "out_village": "the east trail",
+  "task_any": "speak with {who}",
   "where_when": "{where}, {when}",
   "hours": {
     "dawn": {

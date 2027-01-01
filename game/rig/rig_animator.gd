@@ -110,6 +110,7 @@ var ride := false             # astride a mount: the ride pose takes the seat (n
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
 var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
+var ride_lift := 0.0          # m the mount has set him above where her back would carry him (what of her bounce he does not go along with)
 
 # ---- in the water (lane prod-motion; RigActor sets them while he swims) ----
 var swim := false
@@ -164,6 +165,10 @@ var block_w := 0.0
 var ready_w := 1.0            # 0 weapon carried (rest) .. 1 on guard (ready), smoothed
 var attack_w := 0.0           # 1 while a swing clip plays: the stance's body turn makes way for the clip's
 var yield_w := 0.0
+var fear := &""               # &"" | &"startled" | &"begs" | &"flees" (FearActs): set by whoever knows what befalls him
+var hurt := false             # his hand is on his wound, if it has nothing to hold
+var _fear_w := {}
+var _hurt_w := 0.0
 var stance_w := {}            # stance -> weight (smoothed over the switch time)
 var hit := Vector3.ZERO       # additive hit reaction: x = side, z = front/back (figure frame), decays
 var topple := 0.0             # death: angle fallen (rad)
@@ -197,11 +202,14 @@ var _fell := false
 var _beat_windup_id := -1     # swing_id whose windup_full beat went out
 var _beat_heavy_id := -1
 var _dodge_kind := &"hop"
+var dodge_as := &""                 # what this one is (RigActor.dodge_how): roll, quick, step, hop; &"" the table's
 var dodge_gone := 0.0                # m this dodge has carried him, and what is still to come (RigActor._move)
 var dodge_left := 0.0
 var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
 var _bow_wind_t := 0.0        # seconds into a bow wind-up (the nock, then the draw)
 var _bow_hold_t := 0.0        # seconds held at full draw (the tremble grows)
+var tired := 0.0              # 0 fresh .. 1 out of wind (RigActor): the arms that hold a bow drawn shake sooner and more
+static var bow_tires := true  # a planted fault (test_bow_draw_pose)
 var _bow_rel_t := -1.0        # seconds since the arrow left (-1: none): the release and follow-through
 var _bow_prev_draw := 0.0
 var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind-up)
@@ -308,6 +316,21 @@ func hit_react(from_dir: Vector3, strength: float) -> void:
 	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
 
 
+## He would, and has no breath for it: for a tenth of a second his knees give and his head sinks, and he has himself again.
+const SAGS := Vector3(0.08, 0.13, 0.36)    # s: down by then, till then, up again by then
+const SAG_DEEP := 2.3                      # voxels
+var _sag_t := INF
+
+
+func sag() -> void:
+	_sag_t = 0.0
+
+
+## 0 .. 1: how far he sags now.
+func sagging() -> float:
+	return smoothstep(0.0, SAGS.x, _sag_t) * (1.0 - smoothstep(SAGS.y, SAGS.z, _sag_t)) if _sag_t < SAGS.z else 0.0
+
+
 ## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
 func block_impact(strength: float) -> void:
 	_block_kick_v += clampf(strength, 0.2, 2.0) * 9.0
@@ -323,6 +346,10 @@ func begin_dodge(local_dir: Vector3) -> void:
 
 ## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
 func dodge_kind() -> StringName:
+	return dodge_as if dodge_as != &"" else table_dodge()
+
+
+func table_dodge() -> StringName:
 	if fsm != null and fsm.tuning.has("dodge"):
 		return StringName(String((fsm.tuning["dodge"] as Dictionary).get("kind", "hop")))
 	return &"hop"
@@ -386,6 +413,95 @@ func fit(rig: VoxelRig) -> RigAnimator:
 ## ground, degrees the toe points down), "step_w" = (how far the legs step, the way of travel in the body's frame x, z).
 ## A foot that stands goes back under the body exactly as fast as the body goes on, so it stays where it was set down.
 var _last_steps: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+
+
+## Somebody who turns where they stand. Whoever moves the body gives `heading`, the way it faces in the world, before each
+## evaluate(). The feet stay where they stand until the body has gone TURN_FROM past them; then the one furthest behind is
+## lifted and set down ahead of the turn, and then the other. (Without it the whole figure turned like one on a potter's wheel.)
+const TURN_FROM := 0.30           # rad
+const TURN_ON := 0.16             # ... once under way, and to be done with it
+const TURN_STEP_S := 0.32         # one foot's step in a slow turn; quicker in a quick one
+const TURN_MOST := 1.30           # no hip goes further round than this: past it the foot is dragged
+const TURN_LIFT_M := 0.045
+const TURN_SINK_M := 0.012        # the knees give so much, or the straight legs draw both soles off the ground
+static var turns_feet := true     # a planted fault (test_turns_round)
+static var feet_lag_walking := false      # a planted fault (test_turns_round TR6): as it was
+var heading := NAN
+var _heading_was := NAN
+var _turn_rate := 0.0
+var _foot_yaw: Array[float] = [0.0, 0.0]      # right, left, in the world
+var _turn_foot := -1
+var _turn_u := 0.0
+var _turn_from := 0.0
+var _turn_to := 0.0
+var _turn_w := 0.0
+var _turning := false
+
+
+## Whether his feet step round as he turns: who stands at his ease, seen near by. A fighter's stance shuffles (_base).
+func _steps_round() -> bool:
+	return turns_feet and not is_nan(heading) and plant_on and ready_w < 0.3 and block_w < 0.1 and not (fsm != null and (fsm.is_attack() or fsm.is_down()))
+
+
+func _turn_round(p: Dictionary, dt: float, dead: bool) -> void:
+	p.erase(&"foot_turn")
+	p.erase(&"foot_lift")
+	if is_nan(heading):
+		return
+	if is_nan(_heading_was) or dt <= 0.0 or absf(angle_difference(_heading_was, heading)) > 1.2:      # set down here
+		_foot_yaw = [heading, heading]
+		_heading_was = heading
+	if dt > 0.0:
+		_turn_rate = lerpf(_turn_rate, angle_difference(_heading_was, heading) / dt, 1.0 - exp(-20.0 * dt))
+	_heading_was = heading
+	var free := (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 - yield_w)
+	if dead or free < 0.9 or crouch_w > 0.5 or _mclip != &"" or not _steps_round():
+		_turn_foot = -1
+		_turning = false
+		_turn_w = maxf(0.0, _turn_w - dt * 8.0)
+		for i in 2:
+			_foot_yaw[i] = heading + angle_difference(heading, _foot_yaw[i]) * exp(-12.0 * dt)
+	else:
+		if _turn_foot < 0:
+			var worst := 0 if absf(angle_difference(heading, _foot_yaw[0])) >= absf(angle_difference(heading, _foot_yaw[1])) else 1
+			if absf(angle_difference(heading, _foot_yaw[worst])) > (TURN_ON if _turning else TURN_FROM):
+				_turn_foot = worst
+				_turn_u = 0.0
+				_turn_from = _foot_yaw[worst]
+				_turning = true
+			else:
+				_turning = false
+		if _turn_foot >= 0:
+			var step_s := TURN_STEP_S / (1.0 + 0.32 * absf(_turn_rate))
+			_turn_u = minf(1.0, _turn_u + dt / step_s)
+			if _turn_u < 0.7:                          # (where it comes down is settled before it is down)
+				_turn_to = heading + clampf(_turn_rate * step_s * (1.2 - _turn_u), -0.6, 0.6)
+			_foot_yaw[_turn_foot] = _turn_from + angle_difference(_turn_from, _turn_to) * smoothstep(0.05, 0.92, _turn_u)
+			if _turn_u >= 1.0:
+				_turn_foot = -1
+		for i in 2:
+			var lag := clampf(angle_difference(heading, _foot_yaw[i]), -TURN_MOST, TURN_MOST)
+			if not _turning:                           # what is left of it he shifts out of unseen
+				lag = move_toward(lag, 0.0, 0.05 * dt)
+			_foot_yaw[i] = heading + lag
+		_turn_w = move_toward(_turn_w, 1.0 if _turning else 0.0, dt * 5.0)
+	# Who walks sets each foot down by his step, along the way he goes (_step_legs). A lag laid on that at every pose was gone again in the
+	# frames between two poses (legs_on), and the standing foot of everybody far off jumped to and fro in every bend.
+	var stands := 1.0 if feet_lag_walking else 1.0 - leg_w
+	var r := angle_difference(heading, _foot_yaw[0]) * stands
+	var l := angle_difference(heading, _foot_yaw[1]) * stands
+	# Each foot where the stance has it, gone back round him by its own lag, and the one that steps lifted (VoxelRig._feet_stay).
+	if absf(r) + absf(l) > 0.001 or _turn_foot >= 0:
+		p[&"foot_turn"] = Vector3(r, l, 0.0)
+		var up := TURN_LIFT_M * sin(PI * _turn_u)
+		p[&"foot_lift"] = Vector3(up if _turn_foot == 0 else 0.0, up if _turn_foot == 1 else 0.0, 0.0)
+	if _turn_w > 0.002:
+		# The head goes first, the chest with the body, and the hips are drawn after them by the legs.
+		_add(p, &"hips_offset", Vector3(0.0, -TURN_SINK_M * _turn_w, 0.0))
+		var behind := rad_to_deg((r + l) * 0.5) * 0.4 * _turn_w
+		_add(p, &"hips", Vector3(0.0, behind, 0.0))
+		_add(p, &"torso", Vector3(0.0, -behind + clampf(rad_to_deg(_turn_rate) * 0.04, -9.0, 9.0) * _turn_w, 0.0))
+		_add(p, &"head", Vector3(0.0, clampf(rad_to_deg(_turn_rate) * 0.09, -22.0, 22.0) * _turn_w, 0.0))
 
 
 func _step_legs(p: Dictionary, dead: bool) -> void:
@@ -467,7 +583,7 @@ func evaluate(dt: float) -> Dictionary:
 	var yielding := fsm != null and fsm.state == ActionFSM.State.YIELDED
 	yield_w = lerpf(yield_w, 1.0 if yielding else 0.0, 1.0 - exp(-8.0 * dt))
 	if yield_w > 0.001:
-		_blend_into(p, style.pose(&"yield"), yield_w, false)
+		_blend_into(p, _kneeling(), yield_w, false)
 	_stance(p, dt)
 	_clip_layer(p, dt)
 	if _mclip != &"":
@@ -507,6 +623,18 @@ func evaluate(dt: float) -> Dictionary:
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
+	_sag_t += dt
+	var sags := sagging()
+	if sags > 0.0:
+		var bend := rad_to_deg(acos(1.0 - SAG_DEEP * sags / 6.0))      # (over his soles, as he squats)
+		_add(p, &"hips_offset", Vector3(0.0, -SAG_DEEP * sags * S, 0.0))
+		_add(p, &"torso", Vector3(20.0 * sags, 0.0, 0.0))
+		_add(p, &"head", Vector3(24.0 * sags, 0.0, 0.0))
+		for sfx: String in ["_r", "_l"]:
+			_add(p, StringName("upper_leg" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("lower_leg" + sfx), Vector3(2.0 * bend, 0.0, 0.0))
+			_add(p, StringName("foot" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("upper_arm" + sfx), Vector3(16.0 * sags, 0.0, 0.0))
 	var amp := style.t(&"hit_amp", 24.0) * 1.25
 	var hm := hit.length()
 	if hm > 0.0001:
@@ -528,6 +656,7 @@ func evaluate(dt: float) -> Dictionary:
 	if fsm != null and fsm.state == ActionFSM.State.STAGGER and fsm.clip == &"laid_out":
 		standing = 0.0                     # flat on his back
 	_step_legs(p, dead)
+	_turn_round(p, dt, dead)
 	if fsm != null and fsm.state == ActionFSM.State.DODGE and dodge_steps and not dead:
 		_dodge_legs(p)
 	if (climb >= 0.0 or line_w > 0.0) and _climb_soles[0].x > 0.0 and not dead:
@@ -549,6 +678,7 @@ func evaluate(dt: float) -> Dictionary:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
 		p[&"plant"] = Vector3(plant_w * (1.0 - (_climb_soles[0].x if climb >= 0.0 or line_w > 0.0 else 0.0)), 0.16 if deep else 0.07, 0.0)
+	_fear_layer(p, dt)
 	_last = p
 	var out := _to_radians(p)
 	_aim_on(dt, dead or yield_w > 0.5)
@@ -557,8 +687,47 @@ func evaluate(dt: float) -> Dictionary:
 		out[&"blow"] = Vector3(smoothstep(0.0, 1.0, _blow_w), 0.0, 0.0)
 	if aim_w > 0.001:
 		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
+		if weapon_stance == &"bow_draw" and shooter == &"":
+			# The bow itself wavers about the mark: the aim takes every tremble of the arms out again (RigAim.turn).
+			var sway := bow_shake() * maxf(bow_strain() - 0.6, 0.0) * 2.5 * BOW_SWAY      # (a fresh man's bow lies still on the mark)
+			out[&"aim"] += Vector3(sway.x, sway.y, 0.0)
 		_aim_from_the_hips(out)
 	return out
+
+
+## The style's pose of one who yields, his hips so high that the knee he is on lies on the floor: written for the board's short legs, it put
+## a grown man's knee a hand's breadth into the ground.
+const KNEE_LIES := 0.095            # m, the knee's joint over the floor
+static var kneels_deep := false     # a planted fault (test_fear_acts): as it was written
+var _kneels := {}
+func _kneeling() -> Dictionary:
+	if kneels_deep or hips_rest <= 0.0:
+		return style.pose(&"yield")
+	if _kneels.is_empty():
+		_kneels = style.pose(&"yield").duplicate()
+		var hip := hips_rest - 0.9 * S
+		var thigh := hip * 0.46                      # (RigPhysique: hip at 0.5 of his height, knee at 0.27)
+		var drop := hip - KNEE_LIES - thigh * cos(deg_to_rad((_kneels[&"upper_leg_l"] as Vector3).x))
+		_kneels[&"hips_offset"] = Vector3(0.0, -drop / S / maxf(leg_k, 0.01), (_kneels[&"hips_offset"] as Vector3).z)
+	return _kneels
+
+
+## Fear and a wound (FearActs), but not over a blow, a fall, a seat or a horse.
+func _fear_layer(p: Dictionary, dt: float) -> void:
+	var can := fsm == null or not (fsm.is_down() or fsm.is_attack())
+	for k: StringName in FearActs.KINDS:
+		var want := 1.0 if fear == k and can else 0.0
+		if want > 0.0 or _fear_w.has(k):
+			var w := move_toward(float(_fear_w.get(k, 0.0)), want, dt * (float(FearActs.COMES[k]) if want > 0.0 else FearActs.GOES) * 0.5)
+			_fear_w[k] = w
+			if w <= 0.0:
+				_fear_w.erase(k)
+	_hurt_w = move_toward(_hurt_w, 1.0 if hurt and can and block_w < 0.1 else 0.0, dt * FearActs.HURT_K * 0.5)
+	if _fear_w.is_empty() and _hurt_w <= 0.0:
+		return
+	FearActs.lay(p, _fear_w, _hurt_w, _kneeling(), gait_w, t)
+	if fear == &"begs":
+		p.erase(&"gear_ik")
 
 
 ## A shot up or down is bent for from the ground up: the hips take the first share and move under it, so the front knee gives;
@@ -669,7 +838,7 @@ func _at_ease(p: Dictionary, br: float, dt: float) -> void:
 func _base(dt: float) -> Dictionary:
 	var g := style
 	var k := 1.0 - exp(-10.0 * dt)
-	var turning := absf(yaw_rate) * g.g(&"turn_step", 0.22)
+	var turning := absf(yaw_rate) * g.g(&"turn_step", 0.22) if not _steps_round() else 0.0
 	var eff := speed + (turning if speed < 0.3 else 0.0)
 	gait_w = lerpf(gait_w, clampf(eff / g.g(&"walk_speed", 1.7), 0.0, 1.0), k)
 	var speed_run := clampf((speed - g.g(&"walk_speed", 1.7)) / maxf(g.g(&"run_speed", 4.6) - g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0)
@@ -778,6 +947,16 @@ func _base(dt: float) -> Dictionary:
 	var s_arm := sin(phase - 0.18)
 	var s_elbow_r := sin(phase - 0.65)
 	var s_elbow_l := sin(phase + PI - 0.65)
+	# A runner's arm goes further back than forward, and its elbow closes as it comes forward and opens behind him, the other way round
+	# than a walker's: bent least in front, the forearm lay level before him and he ran as if he reached for something.
+	var runs := run_w * w if not run_reaches else 0.0
+	var arm_r := arm * s_arm * fwd
+	var arm_l := -arm_r
+	arm_r *= 1.0 - runs * RUN_ARM.x * float(arm_r < 0.0)
+	arm_l *= 1.0 - runs * RUN_ARM.x * float(arm_l < 0.0)
+	elbow += RUN_ARM.y * runs
+	var turns := 1.0 - 2.0 * runs
+	_runs = Vector3(runs, arm_r, arm_l)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
 	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
 	var sway := minf(float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k), 1.8)      # (more rolls the hip into what hangs on it)
@@ -791,10 +970,10 @@ func _base(dt: float) -> Dictionary:
 		&"lower_leg_l": Vector3(kl, 0.0, 0.0),
 		&"foot_r": Vector3(foot_r_x, 0.0, 0.0),
 		&"foot_l": Vector3(foot_l_x, 0.0, 0.0),
-		&"upper_arm_r": Vector3(arm * s_arm * fwd, 0.0, -3.5 * w - 2.0 * run_w),
-		&"upper_arm_l": Vector3(-arm * s_arm * fwd, 0.0, 3.5 * w + 2.0 * run_w),
-		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_r)), 0.0, 0.0),
-		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_l)), 0.0, 0.0),
+		&"upper_arm_r": Vector3(arm_r, 0.0, -3.5 * w - 2.0 * run_w),
+		&"upper_arm_l": Vector3(arm_l, 0.0, 3.5 * w + 2.0 * run_w),
+		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_r)), 0.0, 0.0),
+		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_l)), 0.0, 0.0),
 		&"hand_r": Vector3(arm * 0.14 * s_elbow_r * fwd, 0.0, 0.0),
 		&"hand_l": Vector3(arm * 0.14 * s_elbow_l * fwd, 0.0, 0.0),
 		&"hips": Vector3(3.0 * run_w * fwd * w, hip_yaw, hip_roll + rad_to_deg(move_bank_rad) * 0.25 * (1.0 - sit_w)),
@@ -804,6 +983,8 @@ func _base(dt: float) -> Dictionary:
 			g.g(&"torso_twist", 6.0) * float(walk.get("arm", 1.0)) * s * w * 0.8, hip_roll * 0.2),
 		&"hips_offset": Vector3(pelvis_x, pelvis_y, 0.0),
 	}
+	if runs > 0.5:
+		p[&"soft_hands"] = Vector3.ONE * 2.0      # his hands are closed, as a runner's are
 	var stand := _scaled_pose(&"crouch", crouch_w)
 	for b in stand:
 		_add(p, b, stand[b])
@@ -812,6 +993,10 @@ func _base(dt: float) -> Dictionary:
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
+		if sit != &"sit_ground" and not ride and ride_w <= 0.001:
+			sp = SeatedArms.with_hands(sp)
+			if sit_w > 0.5 and not SeatedArms.planted:
+				p[&"flat_hands"] = Vector3(1.0, 1.0, 0.0)
 		if sit != &"" and leg_k != 1.0:
 			# The hips stay where the bench is; on longer legs it is the feet that stand further out (real_hips scales both).
 			sp = sp.duplicate()
@@ -964,6 +1149,22 @@ func _stance(p: Dictionary, dt: float) -> void:
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
 	var led := free_w > 0.0 and free_w < 1.0 and sit_w <= 0.0 and not reach_plain and ws != &"fists"
+	# He runs with his weapon out and no foe near: an empty hand is a runner's, and what he carries goes along with him a little.
+	# (Held by the stance his arms hung dead beside him while his legs ran.)
+	var hands: Vector2 = RUN_HANDS.get(ws, Vector2.ZERO) if weapon_stance == ws else Vector2.ZERO
+	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w)))
+	_pumps = minf(pumps, _pumps + dt / PUMPS_IN_S) if dt > 0.0 else pumps      # (the guard takes them at once, the run only by and by)
+	pumps = _pumps
+	if pumps > 0.001 and hands != Vector2.ZERO:
+		wsp = wsp.duplicate()
+		for i in 2:
+			if hands[i] >= 1.0:
+				for b: StringName in ARMS:
+					if wsp.has(b) and String(b).ends_with("_r" if i == 0 else "_l"):
+						wsp[b] = (wsp[b] as Vector3).lerp(p.get(b, Vector3.ZERO), pumps)
+			else:
+				var b := &"upper_arm_r" if i == 0 else &"upper_arm_l"
+				wsp[b] = (wsp[b] as Vector3) + Vector3(_runs[1 + i] * hands[i] * pumps, 0.0, 0.0)
 	if led:                                  # the hands fill or empty: each goes its way, not joint by joint
 		for side in [-1, 1]:
 			if wsp.has(&"upper_arm_r" if side < 0 else &"upper_arm_l"):
@@ -1302,7 +1503,7 @@ func _tele_hold(c: Dictionary) -> float:
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
 func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
-	var u := clampf(fsm.clip_t / maxf(float(c.get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var db := RigCombatMotion.dodge_body(_dodge_kind, dodge_dir, u)
 	var pose: Dictionary = db.get("pose", {})
 	for b in pose:
@@ -1317,6 +1518,7 @@ func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
 	if db.has("root_rot"):
 		p[&"root_rot"] = db.root_rot
 		p[&"root_pivot"] = db.root_pivot
+		p[&"cloak_rolls"] = Vector3(float(db.get("cloak_rolls", 0.0)), 0.0, 0.0)
 
 
 ## A step to the side (or a hop back) is two steps: the foot on that side goes out first, the other pushes, comes off the
@@ -1325,7 +1527,7 @@ const DODGE_LIFT := 0.10               # m a foot comes off the ground on its wa
 func _dodge_legs(p: Dictionary) -> void:
 	if p.has(&"root_rot"):
 		return                                 # (the roll has its legs under it by its own keys)
-	var u := clampf(fsm.clip_t / maxf(float(style.clip(&"dodge").get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var lead := _dodge_foot(0, smoothstep(0.02, 0.50, u), clampf((u - 0.02) / 0.54, 0.0, 1.0), 0.0)
 	var after := _dodge_foot(1, smoothstep(0.12, 0.74, u), clampf((u - 0.10) / 0.70, 0.0, 1.0), 30.0 * smoothstep(0.0, 0.2, u))
 	var left := dodge_dir.x >= 0.0
@@ -1728,12 +1930,30 @@ func sling_out() -> float:
 	return smoothstep(0.1, 0.6, bow_draw_weight) if _bow_rel_t < 0.0 else 1.0 - smoothstep(0.1, 0.5, _bow_rel_t)
 
 
+const BOW_SWAY := deg_to_rad(1.1)       # how far off the mark the arrow wavers in arms that are spent (the shot itself goes where he aims)
+
+
+## How his arms strain at the string, 0 .. 1: more the longer it is held at full draw; a tired one shakes from half drawn on.
+func bow_strain() -> float:
+	if _bow_wind_t <= 0.0:
+		return 0.0
+	var spent := tired if bow_tires else 0.0
+	var held := (0.25 + 0.35 * clampf(_bow_hold_t / 2.5, 0.0, 1.0)) if _bow_hold_t > 0.0 else 0.0
+	return minf(1.0, held + spent * 0.65 * smoothstep(0.4, 0.95, _bow_string()))
+
+
+## The shake itself, -1 .. 1 each way: two quick ones that never fall together, on a slow one, as a muscle gives and catches again.
+func bow_shake() -> Vector3:
+	var slow := 0.7 + 0.3 * sin(t * 4.3)
+	return Vector3(sin(t * 41.0) * 0.6 + sin(t * 9.1) * 0.5, sin(t * 53.0 + 0.7) * 0.6 + sin(t * 7.3 + 2.0) * 0.5, sin(t * 33.0 + 1.9)) * slow
+
+
 ## Held at full draw the arms strain: a small tremble that grows the longer the shot is held; the loose kicks
 ## the trunk back a touch.
 func _bow_tremble(p: Dictionary) -> void:
-	if _bow_hold_t > 0.0:
-		var a := 0.35 + 0.55 * clampf(_bow_hold_t / 2.5, 0.0, 1.0)
-		var n := Vector3(sin(t * 29.0), sin(t * 21.0 + 0.7), sin(t * 33.0 + 1.9)) * a
+	var strain := bow_strain()
+	if strain > 0.0:
+		var n := bow_shake() * strain * 1.5
 		_add(p, &"torso", Vector3(n.x * 0.6, 0.0, n.z * 0.5))
 		_add(p, &"upper_arm_l", n * 1.4)
 		_add(p, &"upper_arm_r", n * 0.8)
@@ -1758,6 +1978,31 @@ static func _spring_steps(dt: float) -> int:
 # ---------- 3c. riding: the seat by gait, mounting and dismounting, the whistle ----------
 
 const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
+
+
+## How much of her back's own up and down he does not go along with, by gait: his knees and hips take it. Sitting he cannot help
+## most of it; standing in the irons at the gallop he is all but still over her.
+const RIDE_QUIET := {&"walk": 0.0, &"trot": 0.35, &"canter": 0.4, &"gallop": 0.85}
+const POST_AT := 0.42              # of her stride: the top of his rise at the trot
+const POST_UP := 0.8
+const POST_NOD := 0.45
+const GALLOP_LOW := 1.0             # voxels under the style's own forward seat
+
+
+static var ride_snaps := false     # tests: true = as it was: up out of the saddle in a fourteenth of a second, down in another, all her bounce his
+
+func ride_quiet() -> float:
+	if ride_snaps:
+		return 0.0
+	var q := 0.0
+	for g: StringName in RIDE_GAITS:
+		q += float(_ride_g[g]) * float(RIDE_QUIET[g])
+	return q * smoothstep(0.0, 1.0, ride_w)
+
+
+## 0 in the saddle .. 1 risen, at the trot, by her stride.
+static func ride_post(phase_: float) -> float:
+	return 0.5 + 0.5 * cos(TAU * (phase_ - POST_AT)) if not ride_snaps else smoothstep(0.0, 0.7, maxf(0.0, sin(TAU * phase_)))
 
 
 ## The ride pose for this tick (style degrees, hips_offset voxels), from her gait and stride:
@@ -1785,27 +2030,28 @@ func _ride_pose(dt: float) -> Dictionary:
 	if sp.is_empty():
 		sp = style.pose(&"sit").duplicate()
 	# Posting: rise through the first half of each stride, sit through the second (one rise per two beats).
-	var post := smoothstep(0.0, 0.7, maxf(0.0, sin(ph))) * wt
-	if post > 0.001:
-		sp = _lerp_pose(sp, style.pose(&"ride_post"), post)
+	# One soft wave: up as her back comes up under him on one beat, down as it comes to meet him before the other.
+	var post := ride_post(ride_phase) * wt
+	if post > 0.0001:
+		var trunk := [sp.get(&"hips", Vector3.ZERO), sp.get(&"torso", Vector3.ZERO), sp.get(&"head", Vector3.ZERO)]
+		sp = _lerp_pose(sp, style.pose(&"ride_post"), post if ride_snaps else POST_UP * post)
+		for i in 3:                                      # his trunk goes along with that a little: it does not nod at every step
+			var b: StringName = [&"hips", &"torso", &"head"][i]
+			sp[b] = (trunk[i] as Vector3).lerp(sp[b], 1.0 if ride_snaps else POST_NOD)
 	if wt > 0.001:
 		_add(sp, &"torso", Vector3(8.0 * wt, 0, 0))     # the trot's seat sits a little forward all through
 	if wg > 0.001:
 		sp = _lerp_pose(sp, style.pose(&"ride_gallop"), wg)
-		# The knees and ankles soak up her bound (two beats a stride), so the trunk rides level over it.
-		var soak := sin(ph * 2.0) * wg
-		_add(sp, &"lower_leg_r", Vector3(9.0 * soak, 0, 0))
-		_add(sp, &"lower_leg_l", Vector3(9.0 * soak, 0, 0))
-		_add(sp, &"upper_leg_r", Vector3(-5.0 * soak, 0, 0))
-		_add(sp, &"upper_leg_l", Vector3(-5.0 * soak, 0, 0))
-		_add(sp, &"hips_offset", Vector3(0, -0.5 * soak, 0))
+		if not ride_snaps:                               # with his knees bent, or his legs had nothing left to take her bound with
+			_add(sp, &"hips_offset", Vector3(0.0, -GALLOP_LOW * wg, 0.0))
+		# (His knees soak up her bound: ride_quiet, and _ride_legs keeps his feet in the irons under it.)
 	if wc > 0.001:
 		# The canter's rocking horse: the trunk tips back as she lifts her forehand and forward as she lands on it.
 		var rock := sin(ph) * wc
 		_add(sp, &"torso", Vector3(5.0 * wc + 6.0 * rock, 0, 0))
 		_add(sp, &"hips", Vector3(-4.0 * rock, 0, 0))
 		_add(sp, &"head", Vector3(-5.0 * rock - 3.0 * wc, 0, 0))
-		_add(sp, &"hips_offset", Vector3(0, 0, 0.5 * rock))
+		_add(sp, &"hips_offset", Vector3(0, 0.35 * wc, 0.5 * rock))
 	if ww > 0.001:
 		# Her walking back swings the seat side to side; the trunk stays over it.
 		var sway := sin(ph) * ww
@@ -1853,7 +2099,7 @@ const RIDE_REACH := 0.985         # of his leg's length: he rises no higher in t
 
 
 func iron_ankle(sfx: String) -> Vector3:
-	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG, IRON.z)
+	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG - ride_lift, IRON.z)
 
 
 func _ride_legs(sp: Dictionary) -> void:
@@ -2127,6 +2373,19 @@ func begin_down() -> GettingOn:
 	down_walks = false
 	_down_w = 1.0
 	return getting_down
+
+
+## How much less far forward a runner's arm goes, and how much more its elbow is bent (degrees). (No further back: there are the hilt at
+## his hip and the shield behind him, test_at_ease.)
+const RUN_ARM := Vector2(0.25, -22.0)
+## ... and how much of it his right and his left have with a weapon out: 1 an empty hand, less what carries something, none what has to keep still.
+const RUN_HANDS := {
+	&"blade_1h": Vector2(0.4, 1.0), &"dagger": Vector2(0.4, 1.0), &"shield_guard": Vector2(0.4, 0.25), &"sling": Vector2(0.4, 1.0),
+	&"polearm": Vector2(0.0, 1.0), &"staff_channel": Vector2(0.0, 1.0), &"bow_draw": Vector2(1.0, 0.1)}     # (more, and the bow's lower end meets the ground)
+const PUMPS_IN_S := 0.4
+var _pumps := 0.0
+var _runs := Vector3.ZERO                    # how much he runs, and how far his right and his left arm swing now (degrees)
+static var run_reaches := false              # a planted fault: as it was
 
 
 func _down_layer(p: Dictionary, dt: float) -> void:
@@ -2826,7 +3085,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"cloak_heavy":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy" or b == &"cloak_rolls":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

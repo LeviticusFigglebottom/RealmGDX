@@ -10,9 +10,12 @@ extends RefCounted
 const S := 1.0 / 16.0
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
+const OwnRoom := preload("res://world/grammar/own_room.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -30,6 +33,7 @@ func _init() -> void:
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.settle_roles()              # here, before the workers share it
 
 
 # ------------------------------------------------------------------ pen
@@ -50,6 +54,8 @@ class Pen:
 	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
 	var sd := 0
+	var shown: VoxelVolume = null       # what is drawn, when it is less than `vol`: the body stays, `fine` is seen in its place
+	var fine: RefCounted = null         # FineCraft: joiner's work finer than a voxel
 
 	func _init(p: VoxelPalette, sx: int, sy: int, sz: int, seed_v: int) -> void:
 		pal = p
@@ -225,14 +231,22 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
-## Marks in the meshes what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there.
+## Told of every volume marked, on the thread that marks it (tests/test_one_mark.gd); nobody else sets it.
+static var mark_watch := Callable()      # op_lint: static ok, set by a test alone before anything is marked
+
+
+## Marks what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there in the meshes made after it.
+## It WRITES the volume: whoever owns the volume calls it once, when it is grown and before anything meshes it. Never from the tasks of a
+## group that share it: eleven workers marking the title's village at once broke the heap (30 Dec).
 static func mark_cover(vol: VoxelVolume) -> void:
+	if mark_watch.is_valid():
+		mark_watch.call(vol)
 	if vol.has_method(&"mark_cover"):
 		vol.call(&"mark_cover")
 
 
+## Reads the volume only, so any number of threads may mesh one volume. The owner has marked it (mark_cover).
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
-	mark_cover(vol)
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
@@ -243,8 +257,8 @@ var surfaces_only := false
 
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	mark_cover(vol)
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		mark_cover(vol)
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 
@@ -294,7 +308,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
+	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
@@ -304,8 +318,14 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
 		_add_fine(p, made)
+	if is_instance_valid(p.fine):
+		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
+		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
+		made["cast"] = p.fine.call(&"caster")
+		made["panes"] = p.fine.get(&"panes")
+		made["panes_up"] = p.fine.get(&"panes_up")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	if not p.waters.is_empty():
 		made["waters"] = p.waters.map(func(w: Dictionary) -> Dictionary:
 			var moved := w.duplicate(true)
@@ -354,15 +374,17 @@ func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	_add_surface(made, arr)
 
 
-## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
-static func _add_surface(made: Dictionary, arr: Array) -> void:
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if `lit` says so, or, not told, if the first one does.
+static func _add_surface(made: Dictionary, arr: Array, lit: int = -1) -> void:
 	if made.has("surfaces"):
 		var surfs: Array = made["surfaces"]
-		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		surfs.append([arr, lit == 1 if lit >= 0 else (not surfs.is_empty() and bool(surfs[0][1]))])
 		return
 	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	if mesh.get_surface_count() > 1:
+	if lit >= 0:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if lit == 1 else "")
+	elif mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
@@ -534,7 +556,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if PeopleHalls.has(kn):
 		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
-		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
+		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -567,7 +589,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if fit and not is_instance_valid(pieces):
+		if (fit or _owned(ctx)) and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
 		if fit:
 			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
@@ -638,7 +660,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
-		if ctx.has("home"):
+		if _owned(ctx):
+			OwnRoom.fit(vol, meta, res["palette"], pieces)
+		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
 		if int(ctx.get("grain", 0)) > 0:
 			WallGrain.work(vol, res["palette"])
@@ -695,9 +719,23 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if _owned(ctx):
+		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
 	if int(ctx.get("grain", 0)) > 0:
 		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## A house of the country for the player to own (HomeDwellers `own`; Belorgard's three pass no wealth and are the cottage grammar's alone).
+static func _owned(ctx: Dictionary) -> bool:
+	return ctx.has("wealth") and String(ctx.get("state", "")) != "burnt" and bool((ctx.get("home", {}) as Dictionary).get("own", false))
+
+
+static func _own_form(kn: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+	var told := RoomPieces.new()
+	var g := CultureForms.grow(kn, seed_v, ctx, told)
+	OwnRoom.fit(g["vol"], g["meta"], VoxelPalette.new(&"cottage"), told)
+	return g
 
 
 ## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
@@ -848,6 +886,16 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
+	if meta.has("uses") and meta.has("front_door"):
+		# Prefab space: what a town house is lived in by (hearth, beds, stairs), each at the middle of the cells it is used from, at the
+		# door's height (lane N: a house he buys there, CountryRoom).
+		var uses: Array = []
+		for u: Array in meta["uses"]:
+			var mid := Vector2.ZERO
+			for q: Array in u[1]:
+				mid += Vector2(float(q[0]), float(q[1])) / float((u[1] as Array).size())
+			uses.append({"kind": String(u[0]), "pos": Vector3(mid.x + 0.5, float((meta["front_door"] as Array)[1]), mid.y + 0.5) * S + off2})
+		out2["uses"] = uses
 	if meta.has("looks"):
 		# Prefab space: where a body stands to look at each piece of a named house (ValleyWorld.home_inside).
 		var looks: Array = []
@@ -858,6 +906,10 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
+	if meta.has("room"):
+		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
+		var rm: Array = meta["room"]
+		out2["room"] = [Vector3(float(rm[0]), float(rm[1]), float(rm[2])) * S + off2, Vector3(float(rm[3]), float(rm[1]), float(rm[4])) * S + off2]
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
@@ -1961,20 +2013,25 @@ func _forge_yard(sd: int) -> Dictionary:
 ## straw butt and a bench.
 func _training_yard(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 184, 56, 176, sd)
+	# Two ways in and out: to the market (4.4 m), and to the lane and Harrow's stable (2.6 m). Whoever walks straight at the drill, or
+	# from it, comes through.
 	for x in range(-86, 87, 14):
 		for z: int in [-82, 82]:
+			if z > 0 and (x == -44 or x == -30):
+				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for z in range(-82, 83, 14):
 		for x: int in [-86, 86]:
-			if x < 0 and absi(z) < 16:
+			if x < 0 and z > -40 and z < 30:
 				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for y: int in [7, 13]:
 		p.fill(p.one(&"plank", y), -86, y, -81, 88, y + 1, -81)
-		p.fill(p.one(&"plank", y), -86, y, 83, 88, y + 1, 83)
+		p.fill(p.one(&"plank", y), -86, y, 83, -57, y + 1, 83)
+		p.fill(p.one(&"plank", y), -16, y, 83, 88, y + 1, 83)
 		p.fill(p.one(&"plank", y + 1), 87, y, -82, 87, y + 1, 84)
-		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -16)
-		p.fill(p.one(&"plank", y + 1), -85, y, 16, -85, y + 1, 84)
+		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -39)
+		p.fill(p.one(&"plank", y + 1), -85, y, 30, -85, y + 1, 84)
 	for k in 3:
 		var x := -55 + k * 42
 		p.box(&"oak", x, 0, -52, x + 2, 30, -50)
@@ -1989,9 +2046,9 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
-	p.box(&"oak", -62, 0, 68, -60, 7, 74)
-	p.box(&"oak", -36, 0, 68, -34, 7, 74)
-	p.slab(&"plank", -64, 8, 67, -32, 9, 75, 1)
+	p.box(&"oak", 2, 0, 68, 4, 7, 74)
+	p.box(&"oak", 28, 0, 68, 30, 7, 74)
+	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
 
@@ -2975,6 +3032,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 			if d <= 3.2:
 				p.vol.fill_box(at, at + Vector3i(wid + 5, 0, 0), oak)
 	var off := Vector3(-float(wid + 6) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+	mark_cover(p.vol)
 	return mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 
@@ -3073,6 +3131,7 @@ const TAVERN_HALF := Vector2(6.0, 4.5)
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
 func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	var fitted := rooms >= 1
+	var upper := rooms >= RoomsSwitch.UPPER_FLOOR
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -3116,6 +3175,8 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	_tavern_frame(p, 60, 103, true)
 	for w2: Array in [[0, -70], [0, -26], [0, 18], [0, 62], [1, -20], [2, -20], [3, -60], [3, 72]]:
 		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
+	if upper:                                   # the drovers' room has one of its own
+		_tavern_window(p, 3, 33, 70, 92, true)
 	p.box(&"oak", -96, 104, -72, 95, 107, -69)
 	p.box(&"oak", -96, 104, 74, 95, 107, 77)
 	for gx0: int in [-96, 92]:                   # and under the gables: the sky stood in a strip over the loft's side walls
@@ -3216,21 +3277,27 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.box(&"oak", -92, 60, 30, -75, 75, 31)
 	for rx in range(-90, -76, 4):
 		p.box(&"oak", rx, 60, 30, rx, 74, 30)
-	# ---- the loft: two beds, a chest, a rug, a candle
-	for bx: int in [24, 58]:
-		p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
-		p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
-		p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
-		p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
-		p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
-	p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
-	p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
-	p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
-	p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
-	p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
-	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
-	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
+	# ---- the floor over it: four rooms on a passage (FlagonUpper); in older journeys a loft with two beds, a chest, a rug, a candle
+	if upper:
+		FlagonUpper.body(p)
+		FlagonUpper.lights(p)
+	else:
+		for bx: int in [24, 58]:
+			p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
+			p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
+			p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
+			p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
+			p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
+		p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
+		p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
+		p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
+		p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
+		p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
+		p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
+		p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
+	if fitted:
+		FlagonLook.dress(p, TAVERN_TABLES, upper)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two

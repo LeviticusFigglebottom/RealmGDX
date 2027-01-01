@@ -3,6 +3,7 @@
  "doc": "Lane U's kinds: the places war makes (docs/cloud/y/BODIES.md has every key; docs/cloud/u/WAR_PLACES.md, where they stand and why).",
  "kinds": {
   "war_camp": {
+   "tents": ["canvas", "cloth"],
    "half": [13.0, 12.0], "height": 7.0, "lay": "open", "ground": "roadside", "spot": [0.0, 10.6], "seen": 500.0,
    "by_card": ["ask", "news"],
    "people": [
@@ -16,7 +17,7 @@
    ]
   },
   "siege_lines": {
-   "half": [14.0, 8.5], "height": 6.0, "lay": "open", "ground": "roadside", "spot": [0.0, 5.0], "seen": 500.0,
+   "half": [14.0, 8.5], "height": 7.5, "lay": "open", "ground": "roadside", "spot": [0.0, 5.0], "seen": 500.0,
    "by_card": ["ask", "news"],
    "people": [
     {"hook": "person:watcher", "look": {"role": "guard"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]},

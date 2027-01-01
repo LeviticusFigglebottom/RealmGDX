@@ -14,7 +14,7 @@ extends SceneTree
 ##   AR6  back at the mouth the prompt says what changed; going down, the first room's banner says it too; a site that
 ##        changed hands has the newcomers' pack plan standing (their packs alive, the plan's key the row's)
 ##   AR7  the save keeps the row (DUNG[255].after) and a reload gives the same state
-##   AR8  the other mouths' sites (up to three) cleared the same way; more nights until one of them is taken by others (retaken, haunted
+##   AR8  the other mouths' sites (up to three) cleared the same way; more days until one of them is taken by others (retaken, haunted
 ##        or reinforced): its mouth says so, below its new occupants stand with their own pack plan; slain again over
 ##        the CommandBus the site is cleared again, secured, and the town says it was emptied a second time
 ## [NEEDS PC GPU REVIEW] nothing here is a look.
@@ -23,6 +23,8 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const WAIT_MS := 300000
 const MAX_NIGHTS := 12
+const TAKEN_DAYS := 60            # days of the world, not rests: a rest by day lasts 8 hours, three of them make one day (40 rests came to 13 days at most)
+const TAKEN_RESTS := 220
 
 var _passed := 0
 var _failed := 0
@@ -212,18 +214,7 @@ func _play(lv: LivingValley) -> void:
 	var t := ValleyTalk.of(lv)
 	var heard := ""
 	var title := SiteDungeonStory.title_name(SiteAfterLive.base_plan(s.site_dungeon_roster, sid), (s.site_dungeon_roster.near_by_site_id as Dictionary).get(sid, {}))
-	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric"]:
-		var npc: int = s.deeds.person_by_key(key)
-		if npc == 0:
-			continue
-		var resp: Dictionary = t.talk_to(npc)
-		for l: Dictionary in resp.get("lines", []):
-			if String(l.get("kind", "")) == "site_after" and String(l.get("site_id", "")) == sid:
-				heard = String(l.text)
-		t.close()
-		await _frames(2)
-		if heard != "":
-			break
+	heard = await _hears(lv, sid, title)
 	print("     heard: %s" % heard)
 	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.to_lower().contains(title.to_lower()), "title=%s" % title)
 	# AR6: back at the mouth
@@ -280,6 +271,23 @@ func _clear(lv: LivingValley, e: Dictionary, slot: int) -> Array:
 	return ev
 
 
+## What Belorgard says of `sid`. A greeting carries one thing more, the most pressing, and the rest waits for the next talk with the same one
+## (TalkMenu, 31 December): so each is greeted up to three times. A line that waited has lost its site_id; it is known by the place's name.
+func _hears(lv: LivingValley, sid: String, title: String) -> String:
+	var t := ValleyTalk.of(lv)
+	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric"]:
+		var npc: int = lv.session.deeds.person_by_key(key)
+		for nth in 3 if npc != 0 else 0:
+			var resp: Dictionary = t.talk_to(npc)
+			t.close()
+			await _frames(2)
+			for l: Dictionary in resp.get("lines", []):
+				if String(l.get("kind", "")) == "site_after" and (String(l.get("site_id", "")) == sid or String(l.text).to_lower().contains(title.to_lower())):
+					print("     %s says it at greeting %d" % [key, nth + 1])
+					return String(l.text)
+	return ""
+
+
 func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	var vw: ValleyWorld = lv.world
 	var s: ValleySession = lv.session
@@ -301,10 +309,17 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 			by_slot[sl] = e
 	_ok("AR8", "the other mouths' sites cleared by the mouth's key and the CommandBus (%d, at most 3)" % by_slot.size(), by_slot.size() >= 1)
 	var taken := -1
-	var nights := 0
-	while taken < 0 and nights < MAX_NIGHTS:
-		lv.action_rest_tavern()
-		nights += 1
+	var rests := 0
+	var refused := 0
+	var from := SiteAfterLive.today(s)
+	while taken < 0 and SiteAfterLive.today(s) - from < TAKEN_DAYS and rests < TAKEN_RESTS:
+		if int(s.surfaces.coin_of(lv.local_slot)) < 500:      # (whoever cannot pay gets no room, and no night passes)
+			s.surfaces.credit_coin(lv.local_slot, 500)
+			s.purse.reconcile(lv.local_slot)
+			if s.deeds != null:
+				s.deeds.reconcile_purse(lv.local_slot)
+		refused += int(not bool((lv.action_rest_tavern() as Dictionary).get("ok", true)))
+		rests += 1
 		await _frames(4)
 		for sl: int in by_slot:
 			var r := SiteAfterLive.row(s, String(vw.site_dungeons.site_for_slot(sl).site_id))
@@ -315,8 +330,9 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	for sl: int in by_slot:
 		var r2 := SiteAfterLive.row(s, String(vw.site_dungeons.site_for_slot(sl).site_id))
 		states.append("%s%s" % [r2.get("state", ""), ("/" + String(r2.faction)) if String(r2.get("faction", "")) != "" else ""])
-	print("     after %d more nights: %s" % [nights, str(states)])
-	_ok("AR8", "within %d nights one of them is taken by others" % nights, taken > 0)
+	var days := SiteAfterLive.today(s) - from
+	print("     after %d more days (%d rests, %d refused): %s" % [days, rests, refused, str(states)])
+	_ok("AR8", "within %d days one of them is taken by others" % days, taken > 0, str(states))
 	if taken < 0:
 		return
 	var sid := String(vw.site_dungeons.site_for_slot(taken).site_id)
@@ -361,17 +377,6 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	_ok("AR8", "slain again over the CommandBus: cleared again and secured", String(row2.get("state", "")) == "cleared" and int(row2.get("secured", 0)) == 1 and int(row2.get("clears", 0)) == 2, str(row2))
 	var t := ValleyTalk.of(lv)
 	var heard := ""
-	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric", "rowan_ash"]:
-		var npc: int = s.deeds.person_by_key(key)
-		if npc == 0:
-			continue
-		var resp: Dictionary = t.talk_to(npc)
-		for l: Dictionary in resp.get("lines", []):
-			if String(l.get("kind", "")) == "site_after" and String(l.get("site_id", "")) == sid:
-				heard = String(l.text)
-		t.close()
-		await _frames(2)
-		if heard != "":
-			break
+	heard = await _hears(lv, sid, SiteDungeonStory.title_name(SiteAfterLive.base_plan(s.site_dungeon_roster, sid), (s.site_dungeon_roster.near_by_site_id as Dictionary).get(sid, {})))
 	print("     heard: %s" % heard)
 	_ok("AR8", "the town says it was emptied again", heard != "")

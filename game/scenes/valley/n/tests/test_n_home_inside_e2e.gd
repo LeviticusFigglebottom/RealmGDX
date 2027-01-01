@@ -21,7 +21,8 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ## Planted (N_INSIDE_PLANT=..., several with commas): box (the finished house one solid block again: HI01, HI03 red), nohold (the spouse is
 ## left to the schedule: HI06 red), nochest (what goes in the chest is not kept in the ledger: HI04 or HI07 red),
 ## twochest (the chest lies outside the save: what was moved after F5 stays moved: HI07 red), unset (the save forgets where
-## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red).
+## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red),
+## firewithin (the fire outside answers him at his own door, as it did: HI09 red).
 ## With a plant N_INSIDE_FAST=1 may stand for the nights of building (the sim's own deliveries): the plants are about the house.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_home_inside_e2e.gd
 
@@ -41,6 +42,7 @@ func _bind() -> void:
 	land = ValleyLand.of(v)
 	n = ValleyNeeds.of(v)
 	sl = v.local_slot
+	ValleyHamlet.planted = "fire_within" if _plant("firewithin") else ""
 
 
 func _key(kc: Key) -> void:
@@ -484,7 +486,7 @@ func _people() -> void:
 				break
 	var live := vf._live_state(sl)
 	live["spouse"] = {"npc_id": npc, "name": ag.speaker, "key": ag.key, "wed_day": vf.day(), "approval": 90}
-	(live["children"] as Array).append({"heir_id": "heir_t1", "given_name": "Wren", "surname": String(live.get("surname", "Vale")), "born_day": vf.day(), "traits": [], "skill_bonuses": {}})
+	(live["children"] as Array).append({"heir_id": "heir_t1", "given_name": "Wren", "surname": String(live.get("surname", "Vale")), "born_day": vf.day() - 5, "traits": {}, "skill_bonuses": {}})
 	((live["children"] as Array)[-1] as Dictionary)["person"] = vf._add_child_person(sl, (live["children"] as Array)[-1])
 	await _frames(60)
 	_ok("HI06", "%s lives in the house" % ag.speaker, vf.spouse_home(sl) == w.lot_id(sl), vf.spouse_home(sl))
@@ -666,6 +668,11 @@ func _out() -> void:
 	face(door_at())
 	await _frames(4)
 	var said_words := words()
+	var within := ValleyHamlet.of(v).interact_candidates(v.player_actor.global_position)
+	ValleyHamlet.planted = "fire_within"
+	var through := ValleyHamlet.of(v).interact_candidates(v.player_actor.global_position)
+	ValleyHamlet.planted = "fire_within" if _plant("firewithin") else ""
+	_ok("HI09", "the hamlet's fire before his door does not answer him through the wall; planted: it does", within.is_empty() and through.size() == 1, "%d, planted %d" % [within.size(), through.size()])
 	if not _plant("stay"):
 		await _press()
 	await _until(func() -> bool: return not hi.is_in and not hi.going(), 200)

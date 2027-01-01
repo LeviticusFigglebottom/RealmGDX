@@ -145,7 +145,7 @@ func _register_features() -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if on else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 1.0
 		vp.fsr_sharpness = 0.35
-		vp.msaa_3d = Viewport.MSAA_DISABLED if on else Viewport.MSAA_2X)
+		GraphicsQuality.set_msaa(vp, Viewport.MSAA_DISABLED if on else Viewport.MSAA_2X))
 	features.register(&"volumetric_fog", func(on: bool) -> void: environment.volumetric_fog_enabled = on)
 	features.register(&"air_mist", func(on: bool) -> void:
 		air_material.set_shader_parameter(&"mist", 0.03 if on else 0.0))

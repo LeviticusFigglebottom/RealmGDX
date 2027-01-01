@@ -1,12 +1,14 @@
 {
   "schema": "realm-story-line/1",
   "id": "halls",
+  "scale": 1,
   "title": "Two Halls, One Town",
   "summary": "Two guilds of {home} are at odds over {matter}, and somebody is paid by the quarrel. Offered only where a council or a free city rules and the guilds are many.",
   "lead": {
     "priority": 5,
     "first_hour": true,
     "notice": {
+      "matter": "{guild_a} and {guild_b} have fallen out over {matter}, and half the town won't eat with the other half.",
       "title": "{guild_a} and {guild_b}: a stranger's word wanted",
       "text": "The council is to hear the quarrel over {matter}. Anyone with no cousin in either hall may speak. Ask {teller}, by the fountain.",
       "objective": "Hear what {teller} has to say, by the fountain."
@@ -139,6 +141,7 @@
       "who": "teller",
       "title": "Told Unasked",
       "body": "{teller} has been waiting by the fountain for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The council hears it any day now, and until then half the town won't eat with the other half. Somebody ought to go and talk to both. Nobody who lives here can.\"",
+      "task": "ask {teller} why the two halls are at odds",
       "journal": "{guild_a} and {guild_b} are at odds over {matter}. The council hears it any day now. The heads of both halls will talk to a stranger.",
       "choices": [
         {
@@ -174,7 +177,8 @@
       "who": "master_a",
       "title": "The First Hall",
       "body": "{master_a} speaks for {guild_a}, standing, one hand flat on a paper. \"{case_a}\" The hand stays where it is. \"Tell the council so. A stranger's word is worth four of ours. You have no cousin in it.\"",
-      "journal": "{master_a} wants you to speak for {guild_a}. If they win, {good_word} will cost less, and {guild_b} will pay for it.",
+      "task": "hear {master_a}'s side of the quarrel",
+      "journal": "One half of the quarrel is {guild_a}. {master_a} speaks for it at the hall door, and will talk to you, since you're nobody's cousin.",
       "choices": [
         {
           "id": "side",
@@ -250,7 +254,8 @@
       "who": "master_b",
       "title": "The Second Hall",
       "body": "{master_b} speaks for {guild_b} and has not slept. \"{case_b}\" A long breath. \"You could say that before the council. If one of us says it, it's only noise.\"",
-      "journal": "{master_b} wants you to speak for {guild_b}. If they win, {good_word} will cost more, and their people will keep their bread.",
+      "task": "hear {master_b}'s side of the quarrel",
+      "journal": "One half of the quarrel is {guild_b}. {master_b} speaks for it outside the Flagon, and will talk to you, since you're nobody's cousin.",
       "choices": [
         {
           "id": "side",
@@ -327,7 +332,8 @@
       "wait_days": 1,
       "title": "The Council's Copy",
       "body": "{clerk} knows why you have come. Everybody does. \"{proof_a}\" It is on the shelf, in reach. So is {clerk}'s hand, which has come to rest there palm upwards, as if by accident.",
-      "journal": "{clerk} keeps the council's papers behind the granary. One of them speaks for {guild_a}.",
+      "task": "ask {clerk} for the paper that helps {guild_a}",
+      "journal": "You have taken {guild_a}'s side, and a side wants a paper. {clerk} keeps the council's papers behind the granary.",
       "choices": [
         {
           "id": "pay",
@@ -376,7 +382,8 @@
       "wait_days": 1,
       "title": "The Date on the Paper",
       "body": "{clerk} has the shelf open before you say whose side you are on. \"{proof_b}\" The paper is held up just long enough for you to see that it is the right one. \"I am badly paid,\" says {clerk}, to the wall.",
-      "journal": "{clerk} keeps the council's papers behind the granary. One of them speaks for {guild_b}.",
+      "task": "ask {clerk} for the paper that helps {guild_b}",
+      "journal": "You have taken {guild_b}'s side, and a side wants a paper. {clerk} keeps the council's papers behind the granary.",
       "choices": [
         {
           "id": "pay",
@@ -425,7 +432,8 @@
       "wait_days": 1,
       "title": "One Table",
       "body": "They have both come, which is something. {master_a} is at one end of the bench and {master_b} at the other, and the whole town finds that it has business on the green. \"Well,\" says {master_b}. \"You wanted us to sit. We're sitting.\"",
-      "journal": "The heads of both halls have come to the green to hear what you propose about {matter}.",
+      "task": "put your proposal to {master_b} and the other hall",
+      "journal": "You asked the heads of both halls to one table. They have come, on the green, and want to hear what you propose about {matter}.",
       "choices": [
         {
           "id": "share",
@@ -481,7 +489,8 @@
       "who": "hand",
       "title": "A Third Chair",
       "body": "{hand} is waiting where the lane is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I buy from whichever hall loses. I don't mind which. Here are forty coppers. You have a cough on the day, and you stay in bed.\"",
-      "journal": "{hand} set {guild_a} and {guild_b} at each other, and means to buy the loser. You have been offered forty coppers to say nothing.",
+      "task": "hear what {hand} wants with you",
+      "journal": "It's known by now that you have been asking. Somebody called {hand}, who has money, wants a word in the back lane before the hearing.",
       "choices": [
         {
           "id": "keep",
@@ -537,7 +546,8 @@
       "hours": "day",
       "title": "The Hearing",
       "body": "The council sits in the open, before the hall, because the hall would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a street's width between them. {chair} has both petitions and looks tired of them. \"Is there anybody here with something to say who is not related to the other half?\"",
-      "journal": "The council hears {guild_a} and {guild_b} before the hall, by day. {chair} will ask whether anybody has a word to say.",
+      "task": "speak before {chair} when the council sits",
+      "journal": "The council sits in the open, by day, to hear {guild_a} and {guild_b}. {chair} will ask whether anybody else will speak, and you may.",
       "choices": [
         {
           "id": "name",
@@ -637,7 +647,7 @@
   "endings": {
     "guild_a": {
       "title": "The First Hall Is Heard",
-      "text": "The council finds for {guild_a}. They cheer, and then see the faces across the street and stop. By evening there is a lower price on the stalls. {guild_b} go home without speaking, by the long way.",
+      "text": "The council finds for {guild_a}. They cheer, and then see the faces across the street and stop. Before they are round the corner there is a lower price on the stalls. {guild_b} go home without speaking, by the long way.",
       "after": {
         "at": "flagon",
         "who": "master_b",
@@ -678,7 +688,7 @@
     },
     "guild_b": {
       "title": "The Second Hall Is Heard",
-      "text": "The council finds for {guild_b}. Nobody cheers; they only breathe out, all of them together. By evening the stalls have marked {good_word} up, and nobody on the right of the street complains of it.",
+      "text": "The council finds for {guild_b}. Nobody cheers; they only breathe out, all of them together. Before the doors are shut the stalls have marked {good_word} up, and nobody on the right of the street complains of it.",
       "after": {
         "at": "hall",
         "who": "master_a",
@@ -719,7 +729,7 @@
     },
     "peace": {
       "title": "Neither Hall Lost",
-      "text": "{master_a} nods. After a time {master_b} nods too. {chair} strikes the matter out with something like joy. By evening there is one long table before the Flagon, and at the middle of it, where the two halls meet, nobody has quite sat down yet.",
+      "text": "{master_a} nods. After a time {master_b} nods too. {chair} strikes the matter out with something like joy. Somebody carries a table out before the Flagon, and somebody else sets another against it, and at the middle, where the two halls meet, nobody has quite sat down yet.",
       "after": {
         "at": "green",
         "who": "master_a",
@@ -868,7 +878,7 @@
     },
     "unheard": {
       "title": "Heard, and Thanked",
-      "text": "The council hears you to the end, politely, which is how you know. Then somebody asks for the next matter. Both halls are found at fault and fined alike. {hand} holds the door for you on the way out. By morning {good_word} costs more.",
+      "text": "The council hears you to the end, politely, which is how you know. Then somebody asks for the next matter. Both halls are found at fault and fined alike. {hand} holds the door for you on the way out. Outside, {good_word} costs more already.",
       "after": {
         "at": "flagon",
         "who": "master_b",

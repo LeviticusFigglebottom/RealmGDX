@@ -10,6 +10,16 @@ extends SceneTree
 ##   CM6  what he saw far out is seen on the sheet there, and nowhere else
 ##   CM9  every house of every other village and town is drawn where it stands, turned as it stands; planted: one moved is missed
 ##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
+##   CM15 the whole country fills its frame, the legend beside it; near, the chart has the breadth
+##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
+##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
+##   CM19 his own arrow lies over everything, also over the banner of his quest
+##   CM22 a house's name stands by its own sign or is led to it; planted: led from the edge of the whole pile
+##   CM23 the quest's name touches its own banner or is led to it, whatever lies there; planted: it stands by the pile's edge without a line
+##   CM24 a house's line runs past another's sign only where no free place near spares it that; planted: the first free place, whatever its line passes
+##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
+##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
+##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
 
@@ -18,6 +28,7 @@ const Source := preload("res://ui/map/chart_source.gd")
 const Ground := preload("res://ui/map/chart_ground.gd")
 const Book := preload("res://ui/map/place_book.gd")
 const Goal := preload("res://quests/quest_goal.gd")
+const UiWindow := preload("res://ui/kit/ui_window.gd")
 const SHAPES: Array[Vector2] = [Vector2(842, 540), Vector2(1200, 560), Vector2(420, 640)]
 const SPANS: Array[float] = [0.0, 1500.0, 700.0, 330.0, 210.0]      # 0: the whole
 
@@ -66,6 +77,201 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
+
+
+## His quest is the inn, he stands before it, somebody asks for him there and his mark is set: the quest's name touches its own banner, or a
+## line leads to that very banner.
+func _quest_at_its_banner(canvas: Control, inn: Dictionary) -> void:
+	var script := canvas.get_script() as GDScript
+	var adrift := {false: [], true: []}
+	var sheets := 0
+	for old: bool in [false, true]:
+		script.set(&"planted_pile", old)
+		for shape: Vector2 in SHAPES:
+			for span: float in [1400.0, 330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				var at: Vector2 = inn["at"]
+				c.set(&"hero", {"at": at + Vector2(8, 10), "yaw": 0.0})
+				c.set(&"goal", {"at": at, "title": "Down the Meadow Road"})
+				var mine: Array[Dictionary] = [{"at": at + Vector2(9, 8), "kind": "mark", "sign": "shelter", "label": "Shelter"}]
+				c.set(&"pins", mine)
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", at)
+				for r: Dictionary in c.call(&"layout"):
+					if r["what"] == "goal":
+						sheets += int(not old)
+						var l: Rect2 = r["label"]
+						var m: Rect2 = r["mark"]
+						var line: PackedVector2Array = script.call(&"lead_of", r)
+						var led := not line.is_empty() and m.grow(3.0).has_point(line[0]) and l.grow(1.0).has_point(line[1])
+						if not l.has_area() or not led and not l.grow(12.0).intersects(m):
+							adrift[old].append([shape, span, l, m, line])
+				c.free()
+	script.set(&"planted_pile", false)
+	u.check(sheets >= 8 and adrift[false].is_empty(), "CM23: in a crowd of signs the quest's name touches its banner or is led to it, on %d sheets" % sheets, adrift[false])
+	u.check(not adrift[true].is_empty(), "CM23 planted: by the pile's edge it has neither", adrift[true])
+
+
+## The houses' names near by, with his quest and his mark at the inn: how many signs of others their lines pass, and which.
+func _lines_past_nobody(canvas: Control, inn: Dictionary) -> void:
+	var script := canvas.get_script() as GDScript
+	var past := {false: [], true: []}
+	var led := {false: 0, true: 0}
+	for old: bool in [false, true]:
+		script.set(&"planted_past", old)
+		for shape: Vector2 in SHAPES + ([Vector2(1500, 900)] as Array[Vector2]):
+			for span: float in [330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				var at: Vector2 = inn["at"]
+				c.set(&"hero", {"at": at + Vector2(8, 10), "yaw": 0.0})
+				c.set(&"goal", {"at": at, "title": "Down the Meadow Road"})
+				var mine: Array[Dictionary] = [{"at": at + Vector2(9, 8), "kind": "mark", "sign": "shelter", "label": "Shelter"}]
+				c.set(&"pins", mine)
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", at)
+				var rows: Array[Dictionary] = c.call(&"layout")
+				for r: Dictionary in rows:
+					if not (r["label"] as Rect2).has_area():
+						continue
+					var line: PackedVector2Array = script.call(&"lead_of", r)
+					led[old] += int(not line.is_empty())
+					var n: int = script.call(&"passed", r, rows, line)
+					if n > 0:
+						past[old].append([r["text"], n, shape, span])
+				c.free()
+	script.set(&"planted_past", false)
+	var sum := func(a: Array) -> int: return a.reduce(func(t: int, x: Array) -> int: return t + int(x[1]), 0)
+	print("INFO CM24: lines %s, signs passed %d (planted %d): %s" % [led, sum.call(past[false]), sum.call(past[true]), past[false]])
+	var inns: Array = past[false].filter(func(x: Array) -> bool: return x[0] == String(inn.get("short", inn["name"])))
+	u.check(led[false] >= 5 and inns.is_empty(), "CM24: no line to the inn's name runs past another's sign", inns)
+	u.check(sum.call(past[true]) > sum.call(past[false]), "CM24 planted: the first free place, and more signs are passed", past[true])
+
+
+## He stands at the inn's door, in the middle of the town: its name stands by its own sign, or a line leads to that very sign.
+func _names_at_their_signs(page: MapScreen, canvas: Control) -> void:
+	var inn: Array = ((page.get(&"_chart") as Dictionary)["places"] as Array).filter(func(p: Dictionary) -> bool: return String(p.get("sign", "")) == "mug")
+	u.check(inn.size() == 1, "CM22: the inn is on his map", inn.size())
+	if inn.size() != 1:
+		return
+	_quest_at_its_banner(canvas, inn[0])
+	_lines_past_nobody(canvas, inn[0])
+	var script := canvas.get_script() as GDScript
+	var adrift := {false: [], true: []}
+	var named := {false: 0, true: 0}
+	for old: bool in [false, true]:
+		script.set(&"planted_pile", old)
+		for shape: Vector2 in SHAPES:
+			for span: float in [330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"goal", &"pins", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				c.set(&"hero", {"at": (inn[0]["at"] as Vector2) + Vector2(4, 4), "yaw": 0.0})
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", inn[0]["at"])
+				for r: Dictionary in c.call(&"layout"):
+					if int(r["id"]) == int(inn[0]["id"]) and (r["label"] as Rect2).has_area():
+						named[old] += 1
+						var l: Rect2 = r["label"]
+						var line: PackedVector2Array = script.call(&"lead_of", r)
+						var from: Vector2 = line[0] if not line.is_empty() else (r["at"] as Vector2).clamp(l.position, l.end)
+						if from.distance_to(r["at"]) > float(r["h"]) * 0.8 + 12.0:
+							adrift[old].append([shape, span, snappedf(from.distance_to(r["at"]), 0.1)])
+				c.free()
+	script.set(&"planted_pile", false)
+	u.check(adrift[false].is_empty() and named[false] >= 5, "CM22: the inn's name belongs to its own sign: named on %d of 9 sheets" % named[false], adrift[false])
+	u.check(not adrift[true].is_empty(), "CM22 planted: led from the edge of all that lies there it is adrift", adrift[true])
+
+
+## The whole country is the largest picture of the map: the title and the tabs leave it the window, the column folds away.
+func _unfolded(host: PlayerScreensHost, page: MapScreen, canvas: Control) -> void:
+	var win := host.get(&"_win") as UiWindow
+	var tabs := win.tab_row.get_parent() as Control
+	var land := func() -> float:
+		var r: Rect2 = canvas.call(&"sheet_rect")
+		return ((canvas.call(&"to_canvas", r.end) as Vector2).y - (canvas.call(&"to_canvas", r.position) as Vector2).y) / win.window_rect().size.y
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(8)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+	var high: float = land.call()
+	var close := page.find_child("MapCloseButton", true, false) as Button
+	var column := page.find_child("SiteInspectorPanel", true, false) as Control
+	u.check(high > 0.74 and not win.header_row.is_visible_in_tree() and not tabs.is_visible_in_tree() and close.is_visible_in_tree(), "CM21: the whole country is as high as the window lets it, and has its own Close", [high, win.window_rect()])
+	host.set_process(false)
+	win.give_page_all(false)
+	await _frames(8)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+	u.check(float(land.call()) < 0.74, "CM21 planted: under the title and the tabs it is a small picture", land.call())
+	host.set_process(true)
+	await _frames(4)
+	var wide := canvas.size.x
+	page.fold_column(true)
+	await _frames(6)
+	u.check(not column.is_visible_in_tree() and canvas.size.x > wide * 1.2, "CM21: the column folds away and the chart has its breadth", [wide, canvas.size.x])
+	var fold := page.find_child("FoldButton", true, false) as Button
+	var room := fold.size.x - fold.get_theme_stylebox(&"normal").get_minimum_size().x
+	u.check(fold.get_theme_font(&"font").get_string_size(fold.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fold.get_theme_font_size(&"font_size")).x <= room, "CM21: its button shows the whole of its words", [fold.text, room])
+	page.select_site(int((page.get(&"_chart") as Dictionary)["places"][0]["id"]))
+	await _frames(4)
+	u.check(column.is_visible_in_tree(), "CM21: a place he chooses brings the column back")
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(4)
+	u.check(win.header_row.is_visible_in_tree() and tabs.is_visible_in_tree() and not close.visible, "CM21: near, title and tabs are there again")
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(4)
+	close.pressed.emit()
+	await _frames(3)
+	u.check(not host.is_open(), "CM21: its Close closes the window")
+	host.open_screen(&"journal")
+	await _frames(4)
+	u.check(win.header_row.is_visible_in_tree() and tabs.is_visible_in_tree(), "CM21: and another page has title and tabs")
+	host.open_screen(&"map")
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(4)
+
+
+## What he asks of the map first: where he is, what he is to do and where, and who waits for him.
+func _the_task(page: MapScreen, canvas: Control, mk: MapKnowledge) -> void:
+	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	mk.mark(0, {"id": "story:cm18", "kind": "story", "pos": Vector3(here.x + 3.0, 0.0, here.y), "words": "Marta of Aldwick asks for you (What You Left Behind)", "source": "stories", "state": "known", "tick": 3})
+	page.call(&"_read_chart")
+	page.call(&"_render_all")
+	await _frames(4)
+	var chart: Dictionary = page.get(&"_chart")
+	var called: Array = (chart["places"] as Array).filter(func(p: Dictionary) -> bool: return bool(p.get("call", false)) and String(p["name"]).begins_with("Marta of Aldwick"))
+	u.check(called.size() == 1 and not page.where_words().contains("asks for you"), "CM18: somebody who asks for him is not the place he stands by", [called, page.where_words()])
+	var as_place := chart.duplicate(true)
+	for p: Dictionary in as_place["places"]:
+		p.erase("call")
+	u.check(MapScreen.where_of(as_place).contains("asks for you"), "CM18 planted: taken for a place, he stands by a sentence", MapScreen.where_of(as_place))
+	for mode: StringName in [MapScreen.ZOOM_LOCAL, MapScreen.ZOOM_WORLD]:
+		page.set_zoom_mode(mode)
+		await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+		var rows: Array[Dictionary] = canvas.call(&"layout")
+		var order: Array[Dictionary] = (canvas.get_script() as GDScript).call(&"drawn_order", rows)
+		var mine: Array = rows.filter(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("Marta of Aldwick"))
+		u.check(order[-1]["what"] == "hero" and order[-2]["what"] == "goal", "CM19: his arrow lies over all, the banner of his quest under it alone (%s)" % mode, order.slice(-3).map(func(r: Dictionary) -> String: return r["what"]))
+		u.check(mine.size() == 1 and mine[0]["what"] == "call" and mine[0]["text"] == "Marta of Aldwick asks for you", "CM18: who waits has a sign of their own and a short name (%s)" % mode, mine)
+	var box := page.find_child("InspectorBody", true, false) as Control
+	var stands: Array = ["WhereYouStand", "TaskHead", "TaskName", "TaskWay", "TaskLine", "MarksHead", "ChosenRule"].map(func(n: String) -> int:
+		var c := box.find_child(n, true, false) as Control
+		return c.get_index() if c != null and c.visible else -1)
+	var rising := range(1, stands.size()).all(func(i: int) -> bool: return stands[i] > stands[i - 1])
+	var g: Dictionary = chart["goal"]
+	var way := (box.find_child("TaskWay", true, false) as Label).text
+	u.check(stands[0] >= 0 and rising, "CM20: the column has where he stands, his quest (name, way, what to do), his marks, then the chosen place", stands)
+	u.check((box.find_child("TaskName", true, false) as Label).text == String(g["name"]) and (way.contains("pace") and way.ends_with(" of you.") or here.distance_to(g["at"]) < 12.0)
+		and (box.find_child("TaskLine", true, false) as Label).text == ValleyFirstHour.of(v).goal(), "CM20: in the words of the screen", [g, way])
+	u.check(MapScreen._way(Vector2.ZERO, Vector2(0, -10)) == "north" and MapScreen._way(Vector2.ZERO, Vector2(10, 10)) == "south-east", "CM20: north is up the sheet", [MapScreen._way(Vector2.ZERO, Vector2(0, -10))])
+	mk.confirm(0, "story:cm18", "faded", "", 4)
+	page.call(&"_read_chart")
+	page.call(&"_render_all")
 
 
 func _go() -> void:
@@ -170,6 +376,85 @@ func _go() -> void:
 	u.check(bad.is_empty() and named > 100, "CM2: %d names on 60 sheets, none on another, none cut" % named, bad.slice(0, 6))
 	var two: Array = [{"what": "town", "text": "A", "mark": Rect2(0, 0, 10, 10), "label": Rect2(20, 20, 50, 12)}, {"what": "town", "text": "B", "mark": Rect2(90, 0, 10, 10), "label": Rect2(40, 24, 50, 12)}]
 	u.check(_overlaps(two, Vector2(200, 100)).size() == 1, "CM2 planted: two names on one spot are caught", _overlaps(two, Vector2(200, 100)))
+
+	# CM16: he learns more and more of the country and goes about in it; the towns' names stay where they were
+	var tame := crowd.filter(func(p: Dictionary) -> bool: return String(p["kind"]) != "wild")
+	var wild := crowd.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "wild")
+	var towns := tame.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town")
+	var moved := {true: [], false: []}
+	var sheets := 0
+	var far_names: Array = []
+	var nameless: Array = []
+	for scale: float in [1.0, 1.5]:
+		for shape: Vector2 in [Vector2(450, 370), Vector2(740, 606), Vector2(990, 812)]:
+			for keeps: bool in [true, false]:
+				var stood := {}
+				for step in 7:
+					var c: Control = (canvas.get_script() as GDScript).new()
+					for k: String in ["ground", "name_font", "small_font", "words"]:
+						c.set(k, canvas.get(k))
+					var known: Array[Dictionary] = []
+					known.assign(tame + wild.filter(func(p: Dictionary) -> bool: return posmod(int(p["id"]) * 7, 6) < step))
+					var stands: Vector2 = (towns[step % towns.size()] as Dictionary)["at"]
+					c.set(&"places", known)
+					c.set(&"to_come", Book.spots(v) if keeps else PackedVector2Array())
+					c.set(&"hero", {"at": stands, "yaw": 0.0})
+					c.set(&"goal", {"at": (towns[(step / 2) % towns.size()] as Dictionary)["at"], "title": "Down the Meadow Road"})
+					c.set(&"text_scale", scale)
+					c.size = shape
+					sheets += int(keeps)
+					for r: Dictionary in c.call(&"layout"):
+						if r["what"] == "town":
+							var off := (r["label"] as Rect2).get_center() - (r["at"] as Vector2)
+							if not (r["label"] as Rect2).has_area():
+								nameless.append([r["text"], shape, scale])
+							elif not stood.has(r["id"]):
+								stood[r["id"]] = off
+							elif off.distance_to(stood[r["id"]]) > 2.0:
+								moved[keeps].append([r["text"], shape, scale, step])
+								stood[r["id"]] = off
+						elif r["what"] == "goal" and keeps:
+							var gap: Rect2 = (r["label"] as Rect2)
+							var line: PackedVector2Array = c.call(&"lead_of", r)
+							if not gap.has_area() or (not line.is_empty() and line[0].distance_to(line[1]) > 40.0 * scale):
+								far_names.append([shape, scale, step, line])
+					c.free()
+	print("CM16: on %d sheets %d names of towns moved; without the places to come %d" % [sheets, moved[true].size(), moved[false].size()])
+	var by_size := {}
+	for m: Array in moved[true] + far_names.map(func(f: Array) -> Array: return ["quest", f[0], f[1], f[2]]):
+		var key := "%s %d %.1f" % ["quest" if m[0] == "quest" else "town", int((m[1] as Vector2).x), m[2]]
+		by_size[key] = int(by_size.get(key, 0)) + 1
+	print("CM16, CM17 by size: %s" % by_size)
+	# On the frames of the default interface scale they stay. On the smallest (the interface at its largest, five towns and all
+	# places in 340 units of land) not every name finds room twice: there it is only fewer than without the places to come.
+	var small := func(m: Array) -> bool: return (m[1] as Vector2).x < 700.0
+	var strays: Array = moved[true].filter(func(m: Array) -> bool: return not small.call(m))
+	u.check(nameless.is_empty(), "CM16: no town is without its name", nameless)
+	u.check(strays.size() * 10 <= sheets * 2 / 3, "CM16: the towns' names stay where they were as he learns his map: %d of %d moved" % [strays.size(), sheets * 2 / 3 * towns.size()], strays)
+	u.check(moved[true].filter(small).size() * 2 <= sheets * 2 / 3 and moved[false].size() > moved[true].size() * 2, "CM16: on the smallest frame %d moved; planted: names placed by what he knows alone go about %d times" % [moved[true].filter(small).size(), moved[false].size()], moved[true].filter(small))
+	var adrift := far_names.filter(func(f: Array) -> bool: return (f[0] as Vector2).x >= 700.0)
+	u.check(adrift.size() * 10 <= sheets * 2 / 3, "CM17: the quest's name stands by its banner: %d of %d far off (and %d of %d on the smallest frame)" % [adrift.size(), sheets * 2 / 3, far_names.size() - adrift.size(), sheets / 3], adrift)
+
+	# CM15: the whole country fills its frame, the legend stands beside it; near too
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(6)
+	var land: Vector2 = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
+	var legend := page.find_child("LegendBox", true, false) as Control
+	print("CM15: frame %s, land %s" % [canvas.size, land])
+	u.check(land.x > canvas.size.x * 0.72 and land.y > canvas.size.y * 0.8 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x and not page.find_child("SiteInspectorPanel", true, false).get_global_rect().intersects(canvas.get_global_rect()),
+		"CM15: the whole country fills its frame, its legend beside it", [canvas.size, land, legend.get_global_rect(), canvas.get_global_rect()])
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(6)
+	var near := canvas.size
+	u.check(near.x > near.y * 1.2 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x, "CM15: near, the legend stands beside the chart as well", [near, legend.get_global_rect()])
+	MapScreen.planted_legend_below = true
+	page.call(&"_shape_page")
+	await _frames(6)
+	u.check(canvas.size.y < near.y - 40.0 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15 planted: under the chart it takes the paper's height", [near, canvas.size])
+	MapScreen.planted_legend_below = false
+	page.call(&"_shape_page")
+	await _frames(6)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
 
 	# CM3
 	var drawn := {}
@@ -287,10 +572,17 @@ func _go() -> void:
 	page.call(&"_render_all")
 	await _frames(4)
 	var said := " ".join(PackedStringArray(page.find_child("InspectorBody", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
-	u.check(said.contains("Your quest leads here: Down the Meadow Road.") and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
+	var leads := String(((page.get(&"_chart") as Dictionary).get("goal", {}) as Dictionary).get("title", ""))      # (the chart may have been read anew meanwhile, with the quest he really has)
+	u.check(leads != "" and said.contains("Your quest leads here: %s." % leads) and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
 	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
 		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
+	# CM18, CM19, CM20
+	await _the_task(page, canvas, mk)
+	# CM22
+	await _names_at_their_signs(page, canvas)
+	# CM21
+	await _unfolded(host, page, canvas)
 	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)
 	host.close()
 	await _frames(3)

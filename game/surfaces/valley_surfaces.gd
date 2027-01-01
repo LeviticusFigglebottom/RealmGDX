@@ -120,6 +120,23 @@ var market: Dictionary = {
 	price_mult_bp = {},
 }
 
+## Cloud W, one price and one writer (docs/cloud/w/ONE_PRICE.md): `market.price_mult_bp` of the home market is written by settle_prices
+## alone. What moves a price is asked, never read back out of the price:
+##   board_bp     good -> what the town's board asks: the Chronicle's price under the law, a siege, quarrels, stories, villains and a
+##                dragon, as ValleySession's price sync leaves it (set_board). Saved.
+##   price_terms  who -> (good) -> basis points on top of the board while a cause lasts: refugees' mouths (RealmCollectors), a decree's
+##                tax (ValleyLordWorks). Asked at every settling, so nothing is laid on twice or left behind.
+##   own_trade    (good, bp) -> bp: the season, then the glut of the players' own trade (ValleyLand).
+## Whoever sets a price by hand (the set_price_mult command, a test) sets the board: settle_prices takes any number it did not write for one.
+var board_bp: Dictionary = {}
+var price_terms: Dictionary = {}
+var own_trade: Callable = Callable()
+## () -> void: writes the town's board anew without touching its stock (ValleySession): for a save of before board_bp was kept.
+var ask_board: Callable = Callable()
+var _settled_bp: Dictionary = {}
+var _asking := false
+var _board_lost := false
+
 ## cloud F (docs/slice/b1/SETTLEMENTS.md 13): the outlying settlements' own markets and inns, region on only (empty
 ## otherwise, and then neither is saved, so Belorgard's digests are unchanged). Opened by SettlementServices from the
 ## settlement's data and prices; a buy or sell with args.market = id trades there, a rent_room at a registered inn
@@ -200,6 +217,66 @@ func _init_market() -> void:
 	for g: StringName in BASE_PRICES:
 		market.stock[g] = 40
 		market.price_mult_bp[g] = BP
+
+
+## The price sync has written the whole board into market.price_mult_bp: that is the board now, and the prices are settled on it.
+func set_board() -> void:
+	board_bp = {}
+	_board_lost = false
+	_settled_bp = {}
+	settle_prices()
+
+
+## Takes the market of a save as it stands: its prices are ours, its board is what was kept beside them ({}: a save of before).
+func load_board(d: Dictionary) -> void:
+	board_bp = {}
+	for g: Variant in d:
+		board_bp[StringName(str(g))] = int(d[g])
+	_board_lost = d.is_empty()
+	_settled_bp = (market.price_mult_bp as Dictionary).duplicate()
+
+
+## The board's price of `good` with every cause on it but the season and the players' own trade; `without`: one cause left out.
+func mean_bp(good: StringName, without: StringName = &"") -> int:
+	var bp := int(board_bp.get(good, int((market.price_mult_bp as Dictionary).get(good, BP))))
+	var who := price_terms.keys()
+	who.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for w: StringName in who:
+		var f: Callable = price_terms[w]
+		if w != without and f.is_valid():
+			bp = clampi(bp * (BP + int(f.call(good))) / BP, MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+	return bp
+
+
+## What `good` costs at the home market, from its board: mean_bp, then the season and the players' own trade.
+func price_bp(good: StringName, without: StringName = &"") -> int:
+	var bp := mean_bp(good, without)
+	return int(own_trade.call(good, bp)) if own_trade.is_valid() else bp
+
+
+## The one place that writes the home market's prices. As often as one likes: the same causes give the same price.
+func settle_prices() -> void:
+	if _asking:
+		return
+	var mult: Dictionary = market.price_mult_bp
+	if _board_lost and ask_board.is_valid():
+		_asking = true          # an old save: its prices are ours, but nobody knows any more on what board
+		ask_board.call()
+		_asking = false
+		board_bp = {}
+		_settled_bp = {}
+	_board_lost = false
+	for g: Variant in mult.keys():
+		var good := StringName(str(g))
+		if not board_bp.has(good) or int(mult[g]) != int(_settled_bp.get(good, -1)):
+			board_bp[good] = int(mult[g])
+		mult[g] = price_bp(good)
+		_settled_bp[good] = int(mult[g])
+
+
+## Is `bp` the price of `good` as settle_prices left it?
+func is_settled(good: StringName, bp: int) -> bool:
+	return int(_settled_bp.get(good, -1)) == bp
 
 
 ## Registers a player slot (isolated per-slot wallet, vitals, leases, fines, inventory, map, journal).
@@ -390,6 +467,9 @@ func _ask(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief
 
 func _bid(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int, deal_bp := BP) -> int:
 	var unit := _no_loop(_stall_pays(good, after_bp, sell_ratio_bp), _perk_price(player_slot, good, after_bp, relief_bp))
+	if deal_bp > BP and not planted_two_keepers:      # talked up: never over where the talks meet, nor under what his skill alone fetches
+		var plain := _bid(player_slot, good, now_bp, after_bp, relief_bp)
+		return maxi(plain, mini(_perk_price(player_slot, good, now_bp, relief_bp) * DEAL_MID_BP / BP, struck_cp(plain, deal_bp)))
 	var m := skill_book.fx(player_slot, "trade.sell_mult") if skill_book != null and skill_book.has_slot(player_slot) else 1.0
 	m *= float(deal_bp) / BP      # what he struck with this keeper (ValleyHaggle)
 	if m == 1.0:
@@ -415,9 +495,36 @@ func _own_price(player_slot: int, good: StringName, market_id: StringName, k: in
 	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:
 		return unit
-	# Never within a tenth of what the stalls pay him for it: talk makes no coin by itself.
-	var least := (sell_price_for(player_slot, good, market_id, k) * 11 + 9) / 10
+	return _struck_buy(player_slot, good, market_id, k, unit, bp)
+
+
+## What he pays for the first of `good` once he and this keeper have settled on `bp` of the price: what the talk may promise.
+func settled_buy(player_slot: int, good: StringName, market_id: StringName, bp: int) -> int:
+	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, 0), _mult(&"buy", good, market_id, 1), _relief(market_id))
+	return (_struck_buy(player_slot, good, market_id, 0, unit, bp) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+## The same for what the keeper pays him.
+func settled_sell(player_slot: int, good: StringName, market_id: StringName, bp: int) -> int:
+	return _bid(player_slot, good, _mult(&"sell", good, market_id, 0), _mult(&"sell", good, market_id, 1), _relief(market_id), bp)
+
+
+## Talk makes no coin by itself (cloud W: one keeper talked down and the next talked up paid 82 coppers a round, as often as he liked;
+## test_w_no_money_loop NL13). The two talks meet at DEAL_MID_BP of what he pays undealt: no keeper is talked up over it (_bid), and none
+## down to it, nor to what his own skill alone would fetch for the unit once he has it.
+const DEAL_MID_BP := 8700
+
+
+func _struck_buy(player_slot: int, good: StringName, market_id: StringName, k: int, unit: int, bp: int) -> int:
+	var after := _mult(&"buy", good, market_id, k + 1)
+	var relief := _relief(market_id)
+	var least := maxi(_bid(player_slot, good, after, after, relief), _perk_price(player_slot, good, after, relief) * DEAL_MID_BP / BP) + 1
+	if planted_two_keepers:
+		least = (_bid(player_slot, good, _mult(&"sell", good, market_id, k), _mult(&"sell", good, market_id, k + 1), relief) * 11 + 9) / 10
 	return maxi(1, maxi(mini(unit, least), struck_cp(unit, bp)))
+
+
+static var planted_two_keepers := false      # tests: the bound as it was, against a keeper nobody has talked with
 
 
 ## Cloud SK: what the stall pays `player_slot` for the `k`-th unit of a trade, his trade perk and his deal in it.
@@ -600,7 +707,7 @@ var room_terms: Callable = Callable()
 ## A night's price at `inn_id`; with a slot, what that slot pays.
 func room_rate(inn_id: StringName, player_slot := -1) -> int:
 	var rate := int((inns[inn_id] as Dictionary).get("rate", INN_ROOM_RATE)) if inns.has(inn_id) else maxi(1, INN_ROOM_RATE * inn_rate_bp / BP)      # guest right (cloud U)
-	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
+	return maxi(0, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
 func _place_name(id: StringName) -> String:
@@ -723,6 +830,24 @@ func flush() -> int:
 	return bus.flush()
 
 
+var _as_one := false
+var _told_after: Array[Dictionary] = []
+
+
+## Several trades as one (cloud W, CounterDeal): what `trades` submits passes against the market as it stood when it was called; who
+## listens (the glut, the Chronicle, the skills) hears of each of them afterwards, in their order. One by one, the market was laid out
+## anew after every sale, and the next good of the same deal met another stock and another price than he had been told.
+func as_one(trades: Callable) -> void:
+	_as_one = true
+	trades.call()
+	flush()
+	_as_one = false
+	var told := _told_after
+	_told_after = []
+	for rec: Dictionary in told:
+		command_applied.emit(rec)
+
+
 ## Direct SIM-command entrypoint for external routers (e.g., GameSession) sharing a CommandBus.
 func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	tick += 1
@@ -741,7 +866,10 @@ func handle_sim_command(cmd: GameCommand) -> Dictionary:
 	if command_log.size() > COMMAND_LOG_KEEP:       # cloud Z: in memory for replay tests; the newest only in a long game
 		command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	if bool(res.ok):
-		command_applied.emit(rec)
+		if _as_one:
+			_told_after.append(rec)
+		else:
+			command_applied.emit(rec)
 	else:
 		command_rejected.emit(cmd.slot, cmd.op, rec.reason)
 	return res
@@ -766,7 +894,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
 			var cost := room_rate(inn_id, s) * nights
-			if cost <= 0 or int(p.coin) < cost:
+			if cost < 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost
 			var leases: Dictionary = p.leases
@@ -776,9 +904,11 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
-			audio.play_sfx(s, &"coin_clink")
-			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), WilkinLine.words("room_free") if cost == 0 else "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
+			if cost > 0:
+				audio.play_sfx(s, &"coin_clink")
+			if not bool(a.get("quiet", false)):      # (he lies down the same moment: the words would come in the morning)
+				audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
 
 		&"rest":
@@ -930,7 +1060,10 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if raw_mbp <= 0:
 				return {ok = false, reason = "invalid mult_bp %d (must be > 0)" % raw_mbp}
 			var mbp := clampi(raw_mbp, MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+			board_bp[good] = mbp
 			market.price_mult_bp[good] = mbp
+			_settled_bp[good] = mbp
+			settle_prices()
 			var reason := String(a.get("reason", "market shift"))
 			_add_journal_entry(p, &"prices", "Price board: %s" % display_name(good), "%s now trades at %d/%d copper (%s)." % [display_name(good), buy_price(good), sell_price(good), reason])
 			return {ok = true}
@@ -1322,6 +1455,13 @@ func to_dict() -> Dictionary:
 		"players": players_out,
 		"deeds_log": deeds_out,
 	}
+	# Cloud W: the board under the prices, so that whoever loads it need not guess it back out of them.
+	var board_out := {}
+	for bg: StringName in gkeys:
+		if board_bp.has(bg):
+			board_out[String(bg)] = int(board_bp[bg])
+	if not board_out.is_empty():
+		(out["market"] as Dictionary)["board_bp"] = board_out
 	# cloud F: the settlements' markets and inns ride along only when there are any (region on).
 	if not markets.is_empty():
 		var mk_out := {}
@@ -1379,6 +1519,7 @@ static func from_dict(d: Dictionary, p_needs: RefCounted = null, p_audio: Materi
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			sim.market.price_mult_bp[StringName(str(mk))] = int(raw_mult[mk])
+		sim.load_board(md.get("board_bp", {}))
 
 	sim.load_places(d)
 

@@ -56,6 +56,7 @@ static func state(session: Object, site_id: String, plan: Dictionary = {}, near:
 	var species := figure_of(plan)
 	return {state = "taken" if bool(row.taken) else "open", item = String(row.item), level = int(row.level), cell = row.cell,
 		name = String(cr.get("name", row.item)).replace("{boss}", boss_name(plan, near)), past = String(cr.get("past", "")),
+		use = String(cr.get("use", "")), worn = String(cr.get("worn", "")), town = String(cr.get("town", "")),
 		species = species, piece = String(body_row(species).get("piece", ""))}
 
 
@@ -66,7 +67,26 @@ static func boss_name(plan: Dictionary, near: Dictionary) -> String:
 ## Catalogue line `key` about trophy `t` (a `state`).
 static func words(key: String, t: Dictionary) -> String:
 	var n := String(t.get("name", ""))
-	return SiteLootCatalog.get_default().text(key).replace("{item}", n.substr(0, 1).to_lower() + n.substr(1)).replace("{past}", String(t.get("past", "")))
+	return SiteLootCatalog.get_default().text(key).replace("{item}", n.substr(0, 1).to_lower() + n.substr(1)).replace("{past}", String(t.get("past", ""))).replace("{use}", String(t.get("use", ""))).strip_edges()
+
+
+## How his thing is seen on the lord of `plan` ("" for one that leaves only a token).
+static func worn(plan: Dictionary, boss_id: String) -> String:
+	return String(SiteLootCatalog.get_default().row("trophies", item_for(plan, boss_id)).get("worn", ""))
+
+
+## What the nearest village says of the thing while `slot` has it with him: "" when it is not his, or sold.
+static func town_line(session: Object, slot: int, site_id: String) -> String:
+	var row := parse(_tags(SiteDungeonSave.of(session), site_id))
+	var led := SiteLoot.ledger_of(session, slot)
+	if row.is_empty() or not bool(row.taken) or led == null or not led.is_slot_active(slot):
+		return ""
+	var items: Dictionary = led.slot_state(slot).get("items", {})
+	for iid: Variant in items.keys():
+		var m := SiteLootGrant.meta(items[iid] as ItemModel)
+		if String(m.get("cls", "")) == "trophy" and String(m.get("site", "")) == site_id:
+			return String(SiteLootCatalog.get_default().row("trophies", String(row.item)).get("town", ""))
+	return ""
 
 
 # ------------------------------------------------------------------ which thing, and where
@@ -82,7 +102,11 @@ static func body_row(figure: String) -> Dictionary:
 	if figure == "" or not CreatureLibrary.has(figure):
 		return {}
 	var v: Variant = CreatureLibrary.spec_of(figure).get("trophy", {})
-	return v if v is Dictionary else {}
+	var t: Dictionary = v if v is Dictionary else {}
+	if not t.has("piece") and not (t.get("parts", []) as Array).is_empty():       # the lords' files name the parts of it: drawn on the body, and lying by it after
+		t = t.duplicate()
+		t["piece"] = String(t.parts[0])
+	return t
 
 
 ## The body file's point `trophy` (life.points), metres from its feet as it stands facing +Z; zero when it has none.
@@ -124,7 +148,7 @@ static func with_alone(slain: Array, save: SiteDungeonSave, site_id: String, pla
 ## Is occupant row `r` left out of a level whose packs `slain` are down (every body of them but one that `with_alone` marks)?
 static func left_out(r: Dictionary, slain: Array) -> bool:
 	var key := String(r.get("pack_key", ""))
-	return slain.has(key) and not is_alone(r, slain)
+	return (slain.has(key) or slain.has(String(r.get("id", "-")))) and not is_alone(r, slain)
 
 
 static func is_alone(r: Dictionary, slain: Array) -> bool:
@@ -223,8 +247,12 @@ static func _no(why: String) -> Dictionary:
 
 # ------------------------------------------------------------------ until it is drawn
 
-## A plain small thing that catches the light, for a body whose file names no piece.
-static func stand_in() -> Node3D:
+## The thing itself (DbLordThing), or for one without a form a plain small thing that catches the light: for a body whose file names no piece.
+static func stand_in(item := "") -> Node3D:
+	var own := DbLordThing.node(item, true)
+	if own != null:
+		own.name = "SiteTrophy"
+		return own
 	var mi := MeshInstance3D.new()
 	mi.name = "TrophyStandIn"
 	var m := BoxMesh.new()

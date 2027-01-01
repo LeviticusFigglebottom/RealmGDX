@@ -440,7 +440,7 @@ static func notices(session: Object, slot: int) -> Array:
 	for id: String in out(session, slot, TownWorld.deep_of(session)):
 		var n: Dictionary = job(id)["notice"]
 		var s := job_state(session, slot, id)
-		rows.append({"quest_id": quest_id(id), "source": "below", "title": say(session, id, String(n["title"]), slot), "offer": say(session, id, String(n["text"]), slot),
+		rows.append({"quest_id": quest_id(id), "source": "below", "title": say(session, id, String(n["title"]), slot), "offer": say(session, id, String(n["text"]), slot), "matter": say(session, id, String(n.get("matter", "")), slot),
 			"objective": say(session, id, String(n["objective"])), "clock": word("clock_taken") if s != "" else word("clock_self" if job(id).has("self") else "clock", args_of(session, id, slot)), "days_remaining": 1, "stage": "simmer",
 			"days_said": int(args_of(session, id, slot)["days"]) if job(id).has("self") else -1,         # the board's order goes by days_remaining; nobody may say of these "there's a day left"
 			"settlement_id": sid, "settlement_name": String(session.call(&"settlement_name", sid)), "local": true, "accepted": s != ""})
@@ -481,6 +481,7 @@ static func write_journal(session: Object, slot: int) -> bool:
 					"giver_name": String(args_of(session, id)["who"]), "player_linked": true, "surfaces": {"title": String(job(id)["title"]), "objective": o,
 					"journal_full": say(session, id, String((job(id)["notice"] as Dictionary)["text"]), slot)}, "clock": {"days_remaining": 30, "stage": "simmer"}}, tick)
 				(ql as Object).call(&"pin_quest", slot, qid)
+				(ql as Object).call(&"set_task", slot, qid, {"scale": PlayerQuestLog.SCALE_ERRAND, "due": -1, "if_late": word("if_late")})
 			elif has and String((accepted[qid] as Dictionary).get("objective", "")) != o:
 				moved = true
 				(accepted[qid] as Dictionary)["objective"] = o

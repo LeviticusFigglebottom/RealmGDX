@@ -22,6 +22,7 @@ extends SceneTree
 ##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
 
 const LC := preload("res://tests/life/life_country.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const PARTS := {
 	"1": "5:hearthfolk/village,fjordfolk/town,imperial/village;6:clanfolk/town,fenfolk/village,wellfolk/town;7:steppe_riders/village,canopy_kin/town,hedgefolk/village;8:forgefolk/town,hearthfolk/town,fjordfolk/village",
@@ -147,6 +148,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 		await c.D.go_to(biz)
 		await c.D.press(&"interact")
 		await c.D.frames(3)
+		if "evening:counter" in c.D.card_ids():        # from this side the key opens the wares sold at the same door: its row leads in
+			await c.D.click("evening:counter")
+			await c.D.frames(3)
 		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
 			if not c.tl().is_open_now(c.v, biz):
 				await c.D.click("leave")
@@ -157,8 +161,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 			return {"ok": true, "how": String(biz["name"]), "ids": c.D.card_ids(), "biz": biz}
 		if "arrest:resist" in c.D.card_ids():
 			await c.D.click("arrest:resist")
-		elif c.tl().card_open():
+		elif "leave" in c.D.card_ids():            # another house's card: an inn beside it let him a bed, and no key did anything until he put it away
 			await c.D.click("leave")
+			await c.D.frames(20)
 	return {"ok": false, "how": "no card at the door of %s" % biz.get("name", "-"), "saw": "prompt '%s', cards %s" % [c.v.interact_prompt(), str(c.D.card_ids())]}
 
 
@@ -392,6 +397,7 @@ func _theft(rec: Dictionary, skip: Dictionary) -> bool:
 		if what.has("stall"):
 			await c.walk_and_press(what["pos"], 1.0)
 			await c.D.click("steal")
+			c.D.LJ.StallHand.shut(c.v)
 			await _leave()
 			SettlementServices.of(c.v).close_card()
 		else:
@@ -445,14 +451,19 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 		c.tl().pay(c.v, 1000)
 	var bought: bool = await c.D.click("home_buy")
 	await c.pass_to_hour(21.0)
-	await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
+	for _i in 900:                                   # his house has grown, and its room is known
+		if not LJ._homes_life(c.v).room.frame(c.v, String(h["site"])).is_empty():
+			break
+		await c.D.frames(1)
 	var t0: int = c.tick()
-	var slept: bool = await c.D.click("home_rest")
+	var hs := ValleyHomes.of(c.v.session).house(String(h["site"]))
+	var slept: bool = await LJ.at_home(self, c.v, hs, "bed")      # in by his door, and the bed in the room
 	for _i in 900:
 		if c.hour() >= 5.0 and c.hour() < 12.0:
 			break
 		await c.D.frames(1)
 	out["ok"] = bought and slept and c.tick() - t0 > 180 and ValleyHomes.of(c.v.session).owner_of(int(h["bid"])) == _slot()
+	await LJ.out_of_house(self, c.v, hs)
 	out["how"] = "bought, slept in" if out["ok"] else "bought %s, slept %s" % [bought, slept]
 	return out
 

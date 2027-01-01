@@ -18,7 +18,7 @@ const JourneyKnobsT := preload("res://core/journey_knobs.gd")
 const VOX_PER_M := 16.0
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
-## Night on the valley clock: before 05:00 or from 20:00 (the sky's dark hours, AtmosphereRig's day).
+## Night by the sun's hours (DayLight): before its 05:00 or from its 20:00. Ask `is_night`.
 const NIGHT_FROM_H := 20.0
 const NIGHT_TO_H := 5.0
 ## How far back a RealmWatch refugee herald still sends people down the road (days).
@@ -29,6 +29,12 @@ const NAME_SATURATES := 200.0
 const GARRISON_FULL := 120.0
 ## Caravans in transit at which the roads are as busy as they get.
 const CARAVANS_FULL := 24.0
+
+
+## Whether hour `h` of the clock is night today.
+static func is_night(h: float) -> bool:
+	var sun := DayLight.sun_hour(h)
+	return sun >= NIGHT_FROM_H or sun < NIGHT_TO_H
 
 
 ## `place`: {road, klass, road_kind, on_road, crossroads, in_town} from WildEncounters (fast travel passes on_road only);
@@ -64,7 +70,7 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 		f["far_from_town"] = clampf((tm - near_m) / (far_m - near_m), 0.0, 1.0)
 	# The hour, the season, the weather.
 	var hour := float(clock.get("hour", 12.0))
-	var night := hour >= NIGHT_FROM_H or hour < NIGHT_TO_H
+	var night := is_night(hour)
 	f["night"] = 1.0 if night else 0.0
 	ctx["night"] = night
 	ctx["hour"] = hour

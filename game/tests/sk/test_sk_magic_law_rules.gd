@@ -12,6 +12,7 @@ extends SceneTree
 ##        licence by the canonical table. Fault: no subkind row in deed_surfacing.json
 ##   LR6  SpellCraft keeps the warning and the licence through a save, per slot; an old save is not warned; buying a
 ##        licence wipes the warning
+##   LR6b a slot that was only asked what it knows saves nothing (it was written, or not, by whether a screen had asked);
 ##   LR7  eyes(): whoever stands past the spell's radius cannot witness it but stays on the list for the hue and cry
 ##   LR9  the same for a few seconds after he breaks off, while he is near; not for one far off or long after
 ##   LR8  a foe within reach that is fighting this slot makes a cast a defence; a far one, a friend or a quiet street
@@ -161,6 +162,12 @@ func _run() -> void:
 	var kept := c2.warned(0) and not c2.licensed(0) and c2.licensed(1) and not c2.warned(1) and not c2.warned(2)
 	c2.grant_licence(0, 5)
 	_gate("LR6", kept and not c2.warned(0) and c2.licensed(0), "the warning and the licence are saved, per slot")
+	var asked := SpellCraft.new()
+	var before := asked.to_dict(0)
+	asked.known(0, "schools")
+	asked.owed(0)
+	_gate("LR6b", before.is_empty() and asked.to_dict(0).is_empty() and not c.to_dict(0).is_empty(),
+		"being asked what a slot knows writes nothing into its save", str(asked.to_dict(0)))
 
 	var obs := [{"id": 1, "pos": Vector3(3, 0, 0), "awake": true}, {"id": 2, "pos": Vector3(15, 0, 0), "awake": true}]
 	var near := MagicLaw.eyes(obs, Vector3.ZERO, 10.0)

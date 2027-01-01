@@ -559,8 +559,7 @@ func open() -> void:
 		scene.player_ctrl.input_enabled = false
 	if scene.hud != null:
 		scene.hud.set_suppressed(true)
-	if DisplayServer.get_name() != "headless":
-		MouseCaptureOwner.hold(self, &"pause", true)
+	MouseCaptureOwner.hold(self, &"pause", true)      # (without a window the owner writes no cursor itself)
 	if scene != null and scene.get(&"_in_dungeon") != null:
 		set_dark_place(bool(scene.get(&"_in_dungeon")))
 	visible = true

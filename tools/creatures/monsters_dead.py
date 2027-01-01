@@ -85,11 +85,12 @@ def mailcoat(k, name="mail", hem=3.6):
 
 
 def longhair(k, name="hair", y1=None, mat="hair", w=1.0):
+    # it grows out of the brow: a cap that reaches past the forehead stands off it, and from below one sees the sky between
     g = k.geo
     hy, hz, hw, hh, hd = g["hy"], g["hz"], g["hw"], g["hh"], g["hd"]
     y1 = y1 or hy - hh * 2.2
-    k.slices(name, mat, "head", [(hy + hh * 1.02, 0, hz - hd * .15, hw * .66, hd * .64), (hy + hh * .62, 0, hz - hd * .10, hw * 1.06, hd * 1.0), (hy - hh * .2, 0, hz - hd * .28, hw * 1.14, hd * .92), (y1, 0, hz - hd * .85, hw * 1.15 * w, hd * .5)], c=hw * .35, two_sided=True, caps=[True, False])
-    k.cut(name, z=[hz + hd * .18, 99], y=[0, hy + hh * .55])
+    k.slices(name, mat, "head", [(hy + hh * .94, 0, hz - hd * .40, hw * .60, hd * .44), (hy + hh * .76, 0, hz - hd * .34, hw * .84, hd * .68), (hy + hh * .42, 0, hz - hd * .30, hw * 1.05, hd * .80), (hy - hh * .2, 0, hz - hd * .28, hw * 1.14, hd * .92), (y1, 0, hz - hd * .85, hw * 1.15 * w, hd * .5)], c=hw * .35, two_sided=True, caps=[True, False])
+    k.cut(name, z=[hz + hd * .12, 99], y=[0, 999])
     k.fringe(name, hy - hh * .5, y1 - .1)
     k.tint(mat + "_deep", .7, [name], spots={"scale": .5, "min": .48, "seed": 2, "stretch": [1, .2, 1]})
 
@@ -314,10 +315,12 @@ def lordly(sid, doc, colors, looks, H=30.0, style="stiff", attacks=("chop", "swe
 
 @monster
 def barrow_wight():
-    return lordly("barrow_wight", "A barrow-wight: a dead king's man, tall and dry, cold lamps in his sockets, gold on his brow and at his belt, mail gone to rust and a cloak the worms have had. Looks: king in his crown, champion helmed with a shield, thane bareheaded with an axe.",
+    k = lordly("barrow_wight", "A barrow-wight: a dead king's man, tall and dry, cold lamps in his sockets, gold on his brow and at his belt, mail gone to rust and a cloak the worms have had. Looks: king in his crown, champion helmed with a shield, thane bareheaded with an axe.",
                   dict(skin="#7b7a6d", deep="#45443c", light="#a5a391", glow="#69c8f2", rag="#33394a", rag_deep="#1c202b", hair="#8d897b", hair_deep="#58554b", fur="#4b443b", gold="#b08c3c"),
                   {"king": {"parts": ["crown*", "cloak*", "sword_*", "hair", "beard", "belt*"]}, "champion": {"parts": ["helm*", "shield*", "sword_*", "beard", "belt*"], "colors": {"rag": "#4a2c2a", "rag_deep": "#291716"}},
                    "thane": {"parts": ["hair", "beard", "axe_*", "cloak*", "belt*"], "colors": {"hair": "#6b5236", "hair_deep": "#3e2f1f", "rag": "#3a4032", "rag_deep": "#20241b"}}}, H=30.5)
+    guard_clips(k, {"upper_arm_*": [4, 0, 8], "chest": [2, 0, 0]})
+    return k
 
 
 @monster

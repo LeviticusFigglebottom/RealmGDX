@@ -83,7 +83,7 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 		var kid := String(pl.get("kind", ""))
 		if TownCatalog.kind(kid).is_empty() or have.has(kid):
 			continue
-		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
+		out.append(_known_house(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)), pl.get("house", {})))
 		have[kid] = true
 	var bs: Array = town.get("buildings", []) as Array
 	if allowed.size() > cap - out.size():
@@ -393,6 +393,20 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 		"pos": pos if pos is Vector3 else Vector3.ZERO, "why": why, "town": String(town.get("name", ""))}
 
 
+## A place that is a house the town knows already (town_life.json valley.places `house`): its own name and keeper stand in place of the
+## drawn ones (QA H6: the Flagon's bar opened "The Crossed Keys", another keeper's). What was drawn beside them, and the id, stay.
+static func _known_house(b: Dictionary, house: Dictionary) -> Dictionary:
+	if house.is_empty():
+		return b
+	b["house"] = String(house["of"])
+	b["name"] = String(house["name"])
+	b["keeper"] = String(house["keeper"])
+	b["keeper_key"] = String(house["keeper_key"])
+	if not (b["staff"] as Array).is_empty():
+		(b["staff"] as Array)[0]["name"] = b["keeper"]
+	return b
+
+
 static func _names_pool() -> Array:
 	var rn: Dictionary = AiData.load_doc("ambient_barks").get("road_names", {}) as Dictionary
 	return [rn.get("given", ["Aldous"]) as Array, rn.get("family", ["Ashby"]) as Array]
@@ -628,6 +642,11 @@ static func sleeps(v: Variant) -> bool:
 	return false
 
 
+## Whether a lord's act takes something out of the house for him (cloud W): coin from the till, or goods.
+static func takes_dues(act: Dictionary) -> bool:
+	return (act.get("effects", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and ((e as Dictionary).has("till_take") or (e as Dictionary).has("good")))
+
+
 ## Whether an act gives the day's blessing (effect `bless`, TownBlessing): one a day, at whichever shrine.
 static func blesses(act: Dictionary) -> bool:
 	return (act.get("effects", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and (e as Dictionary).has("bless"))
@@ -675,6 +694,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "blessed"
 		elif bool(a.get("once_per_day", false)) and ([a.get("id", "")] + (a.get("or", []) as Array)).any(func(x: Variant) -> bool: return int(done.get(String(x), -1)) == day):
 			why = "done_today"
+		elif role == "lord" and bool(ctx.get("dues_spent", false)) and takes_dues(a):
+			why = "dues"
 		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
 			why = "short"
 		elif String(ctx.get("no_bed", "")) != "" and sleeps(a):

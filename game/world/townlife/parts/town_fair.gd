@@ -59,6 +59,7 @@ static var _come_s_id := 0
 static var _come_seed := 0
 static var _come_day := -1
 static var _come_town_sid := ""
+static var _come_market := -1
 static var _come_cid := ""
 static var _come_year := ""
 static var _come_crises: Array = []
@@ -208,9 +209,10 @@ static func coming(tl: Object, lv: Node, day: int) -> Dictionary:
 	var cid := String(s.call(&"settlement_culture")) if s != null and s.has_method(&"settlement_culture") else ""
 	var yr := year_of(s)
 	var t_sid := String(town.get("sid", ""))
+	var market := TownRhythm.market_offset(seed, town)      # (all that a fair takes of the town)
 	var d := doc()
 	var rh := TownRhythm.doc()
-	if _come_has and _come_day == day and _come_s_id == s_id and _come_seed == seed and _come_town_sid == t_sid and _come_cid == cid and _come_year == yr and is_same(_come_doc, d) and is_same(_come_rhythm, rh) and (crises.is_empty() and _come_crises.is_empty() or crises == _come_crises):
+	if _come_has and _come_day == day and _come_s_id == s_id and _come_seed == seed and _come_town_sid == t_sid and _come_market == market and _come_cid == cid and _come_year == yr and is_same(_come_doc, d) and is_same(_come_rhythm, rh) and (crises.is_empty() and _come_crises.is_empty() or crises == _come_crises):
 		return _come_res
 	var f := next_fair(seed, town, cid, day)
 	var res := as_kept(f, yr)
@@ -221,6 +223,7 @@ static func coming(tl: Object, lv: Node, day: int) -> Dictionary:
 	_come_seed = seed
 	_come_day = day
 	_come_town_sid = t_sid
+	_come_market = market
 	_come_cid = cid
 	_come_year = yr
 	_come_crises = crises.duplicate()

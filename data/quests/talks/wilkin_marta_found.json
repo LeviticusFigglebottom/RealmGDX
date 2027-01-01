@@ -1,0 +1,66 @@
+{
+ "id": "wilkin_marta_found",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "starts_when": [
+  "yes == false",
+  "no == false",
+  "found == true",
+  "over == false",
+  "sent == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "say": "You've been up there. Is he alive?",
+     "feel": "afraid"
+    }
+   ],
+   "again": [
+    {
+     "say": "Is he alive?",
+     "feel": "afraid"
+    }
+   ],
+   "rows": [
+    {
+     "id": "below",
+     "say": "They sent him down Hollowbone. I'm going after him.",
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      {
+       "say": "On a rope. In there. He's sixteen. ... Go, then. Don't stand here with me.",
+       "feel": "afraid"
+      }
+     ]
+    },
+    {
+     "id": "unknown",
+     "say": "I don't know. Who is he?",
+     "do": "heard",
+     "answer": [
+      {
+       "say": "Wilkin. My sister's boy. I sent him for oil and salt.",
+       "feel": "worried"
+      }
+     ],
+     "when": [
+      "heard == false"
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
+    }
+   ]
+  }
+ }
+}

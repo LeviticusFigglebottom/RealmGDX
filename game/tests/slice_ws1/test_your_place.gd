@@ -7,10 +7,11 @@ extends SceneTree
 ##   Y2  the same for the highest-born resident (a ruler, heir or noble): the second plaque names the War Council
 ##       Table's decrees and the Realm Ledger's key; the opening tie is the one who keeps their counsel
 ##   Y3  the panel itself shows those words when asked; taking up the life sets The Road In aside
-##   Y4  a made character still gets the stranger's question, "The Road In"
+##   Y4  a made character gets the stranger's card
 ##   godot --headless --path game --script res://tests/slice_ws1/test_your_place.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _tmp_root := ""
@@ -89,43 +90,36 @@ func _go() -> void:
 	var v: LivingValley = b.valley
 	var o := ValleyOrientation.of(v) if v != null else null
 	var place := o.takeover_info() if o != null else {}
-	var off := o.road_offer() if o != null else {}
+	var off := o.way_words() if o != null else {}
 	var op: Dictionary = v.session.journey.get("opening", {}) if v != null and v.session.journey.get("opening") is Dictionary else {}
 	u.check(int(b.pid) > 0 and int(place.get("person", 0)) == int(b.pid) and String(place.get("group", "")) == "serve",
 		"Y1: the valley knows it took over %s (%s, group %s)" % [String(place.get("name", "")), String(b.role), String(place.get("group", ""))])
 	u.check(String(off.get("title", "")) == "Your Place" and String(off.get("body", "")).contains(String(place.get("name", "?")))
-			and String(off.get("body", "")).contains("You answer to") and String(off.get("skip", "")) == "Take up my life"
-			and (String(off.get("skip_hint", "")).contains("notice board") or (TownDuty.place_words(v) != "" and String(off.get("skip_hint", "")).contains(TownDuty.place_words(v).left(24)))) and not String(off.get("body", "")).contains("a stranger")
+			and String(off.get("body", "")).contains("You answer to") and String(off.get("told", "")) == "Take up my life"
+			and (String(off.get("told_hint", "")).contains("notice board") or (TownDuty.place_words(v) != "" and String(off.get("told_hint", "")).contains(TownDuty.place_words(v).left(24)))) and not String(off.get("body", "")).contains("a stranger")
 			and String(off.get("body", "")).contains(v.session.settlement_name()) and (v.session.recorded_name() == v.session.settlement_name() or not String(off.get("body", "")).contains(v.session.recorded_name())),
 		"Y1: the start choice is Your Place, in their own life", off)
 	u.check(String(op.get("kind", "")) == "liege" and String(op.get("hook", "")).contains("expects to hear from you"),
 		"Y1: the opening tie is their own lord: %s" % String(op.get("hook", "")))
 
-	# Y3: the panel shows it; taking up the life sets The Road In aside
-	var asked := o.ask_road_choice() if o != null else false
+	# Y3: no card comes up over his own morning: somebody of that life says it (ValleyOwnLife, test_own_life)
+	var asked := o.ask_road_choice() if o != null else true
 	await _frames(2)
-	var panel := v.find_child("RoadChoicePanel", true, false) if v != null else null
-	var title := panel.find_child("Title", true, false) as Label if panel != null else null
-	var plaque := panel.find_child("Plaque_skip", true, false) if panel != null else null
-	u.check(asked and title != null and title.text == "Your Place" and plaque != null,
-		"Y3: the panel asks it as Your Place (asked=%s)" % str(asked))
-	if panel != null:
-		(panel as RoadChoicePanel).chosen.emit("skip")
-	await _frames(2)
+	u.check(not asked and not o.has_question() and v.find_child("RoadChoicePanel", true, false) == null, "Y3: no page is laid before a life he has taken up (asked=%s)" % str(asked))
 	var line := OrientationLine.of(v.session) if v != null else null
-	u.check(line != null and not line.offer_pending(0) and not line.is_active(0) and not ValleyOrientation.is_asking(v),
-		"Y3: taking up the life sets The Road In aside and closes the question")
+	u.check(line != null and not line.offer_pending(0) and line.is_resident(0) and not ValleyOrientation.is_asking(v),
+		"Y3: he is a resident, and nothing more is asked")
 	await _free_launcher(b.launcher)
 
 	# Y2: a ruler, heir or noble
 	var b2 := await _boot("r", groups.get("rule", []))
 	var v2: LivingValley = b2.valley
 	var o2 := ValleyOrientation.of(v2) if v2 != null else null
-	var off2 := o2.road_offer() if o2 != null else {}
+	var off2 := o2.way_words() if o2 != null else {}
 	var op2: Dictionary = v2.session.journey.get("opening", {}) if v2 != null and v2.session.journey.get("opening") is Dictionary else {}
 	u.check(int(b2.pid) > 0 and String(off2.get("title", "")) == "Your Place"
-			and String(off2.get("skip_hint", "")).contains("War Council Table") and not String(off2.get("skip_hint", "")).contains("{open_ledger}"),
-		"Y2: a %s's place names the decrees and the Realm Ledger: %s" % [String(b2.role), String(off2.get("skip_hint", ""))])
+			and String(off2.get("told_hint", "")).contains("War Council Table") and not String(off2.get("told_hint", "")).contains("{open_ledger}"),
+		"Y2: a %s's place names the decrees and the Realm Ledger: %s" % [String(b2.role), String(off2.get("told_hint", ""))])
 	var want_kind := "counsel" if String(b2.role) == "ruler" else "liege"
 	u.check(String(op2.get("kind", "")) == want_kind and String(op2.get("hook", "")) != "" and not String(op2.get("hook", "")).contains("compass"),
 		"Y2: the opening tie fits a %s (%s): %s" % [String(b2.role), String(op2.get("kind", "")), String(op2.get("hook", ""))])
@@ -135,9 +129,9 @@ func _go() -> void:
 	var b3 := await _boot("m", [])
 	var v3: LivingValley = b3.valley
 	var o3 := ValleyOrientation.of(v3) if v3 != null else null
-	var off3 := o3.road_offer() if o3 != null else {}
-	u.check(o3 != null and o3.takeover_info().is_empty() and String(off3.get("title", "")) == "The Road In" and String(off3.get("skip", "")) == "I know these roads",
-		"Y4: a made character still gets the stranger's question (%s)" % String(off3.get("title", "")))
+	var off3 := o3.way_offer() if o3 != null else {}
+	u.check(o3 != null and o3.takeover_info().is_empty() and String(off3.get("title", "")) == ScreenWords.w("quest.wilkin.card.title") and String(off3.get("told", "")) == ScreenWords.w("quest.wilkin.card.act"),
+		"Y4: a made character gets the stranger's card (%s)" % String(off3.get("title", "")))
 	await _free_launcher(b3.launcher)
 
 	# Y5: a chosen way to begin opens with a card that says who you are, why, and where to go first; read once
@@ -154,10 +148,24 @@ func _go() -> void:
 		await physics_frame
 	var v4 := l4.active_world as LivingValley
 	var o4 := ValleyOrientation.of(v4)
-	var w4 := o4.way_offer()
+	var w4 := o4.way_words()
 	u.check(String(w4.get("title", "")) == "Your Place" and String(w4.get("told", "")) == "Take up my life"
 			and String(w4.get("told_hint", "")).contains("War Council Table") and not (String(w4.get("body", "")) + String(w4.get("told_hint", ""))).contains("{"),
 		"Y5: Rule a Realm opens with your place in it", w4)
+	await _free_launcher(l4)
+	l4 = _make_launcher("x")
+	await _frames(3)
+	m4 = l4.menu_node
+	m4.ensure_initialized()
+	m4.set_world_seed(9)
+	m4.select_experience("war")                # a way to begin that takes over nobody
+	m4.prepare_spawn_picker()
+	m4.launch_new_world()
+	await _frames(6)
+	for _i in 20:
+		await physics_frame
+	v4 = l4.active_world as LivingValley
+	o4 = ValleyOrientation.of(v4)
 	# A card open at that second does not lose the arrival's own (cloud PR): it waits, and is asked once the card is gone.
 	v4.hud_orchestrator._card_open = true
 	var lost := o4.ask_road_choice()

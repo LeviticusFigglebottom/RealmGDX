@@ -23,6 +23,7 @@ extends SceneTree
 ##       only Belorgard's market has a table a player can stand at, whichever way the switch is.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_travel_live.gd
 
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -158,6 +159,9 @@ func _card_button(v: LivingValley, id: String) -> Button:
 
 func _card_ids(v: LivingValley) -> Array[String]:
 	var out: Array[String] = []
+	if StallHand.is_open(v):
+		out.assign(Array(StallHand.ids(v)))
+		return out
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not card.is_visible_in_tree():
 		return out
@@ -169,8 +173,10 @@ func _card_ids(v: LivingValley) -> Array[String]:
 
 
 func _card_text(v: LivingValley) -> String:
-	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	var card: Node = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	var out: PackedStringArray = []
+	if StallHand.is_open(v):
+		card = StallHand.window(v)
 	if card == null:
 		return ""
 	var stack: Array[Node] = [card]
@@ -188,6 +194,8 @@ func _card_text(v: LivingValley) -> String:
 
 
 func _click(v: LivingValley, id: String) -> bool:
+	if StallHand.is_open(v):
+		return StallHand.press(v, id)
 	var b := _card_button(v, id)
 	if b == null or b.disabled or not b.is_visible_in_tree():
 		return false
@@ -688,6 +696,15 @@ func _the_bank() -> void:
 			rt.close_card()
 			await _frames(2)
 		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
+		if s.active_settlement_id != home_sid:      # the loan runs out at home: he sleeps at the Flagon
+			await _trip_via_waystone(v, _hamlet_idx_of(v, "hub_meadow"))
+			await _settle_road(v, rt, slot)
+			rt.close_card()
+			await _frames(2)
+			var stone := _wayfarer_use(v)      # the bridge's warden has asked him on the way: he is answered, else his card keeps every key
+			await _answer_the_official(v, stone)
+			await _esc_out(v)
+			await _frames(2)
 		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
 		var nights := 0
 		for _n in 30:

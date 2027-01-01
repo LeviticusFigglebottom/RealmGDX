@@ -7,7 +7,7 @@ extends RefCounted
 ## Belorgard's own places keep their prompts in the open and their words. Words of the towns: data/ai/valley_weave.json `towns`.
 ## Nothing is saved here: a town's fame of the player and a keeper's friendship are TownLifeLog's.
 
-const OPENS := ["healer", "bed", "table", "barrel", "orders"]
+const OPENS := ["healer", "bed", "table", "barrel", "orders", "deeds", "cart"]
 const EDGE_M := 45.0
 const FAVOUR_MIN := 60
 
@@ -59,6 +59,10 @@ static func open(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, sub: St
 		"table", "barrel":
 			tl.put_down()
 			ValleyFamily.of(lv).open_card(slot, "table" if String(r["opens"]) == "table" else "stage", "", here)
+			return {"ok": true, "text": ""}
+		"deeds", "cart":
+			tl.put_down()
+			TownDesk.of(lv).open(slot, String(r["opens"]), here)
 			return {"ok": true, "text": ""}
 		"bed":
 			return _bed(tl, lv, r, biz, here, sub)
@@ -118,7 +122,7 @@ static func _bed(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, here: D
 		choices.append({"id": TownDuties.PART + ":bed:favour", "text": word("bed", "favour", here).replace("{wake}", ValleyRest.clock_text(ValleyOrientation.WAKE_HOUR * 60)),
 			"enabled": why == "", "hint": why if why != "" else word("bed", "favour_hint", here)})
 	for o2: Dictionary in ValleyRest.wait_options(now):
-		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2["id"]), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
+		choices.append({"id": TownDuties.PART + ":bed:" + String(o2["id"]), "text": word("bed", String(o2.get("words", o2["id"])), here).replace("{until}", String(o2["until"])), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.show_page(lv, TownDuties.PART, {"title": String(here["house"]), "subtitle": String(here["keeper"]), "body": word("bed", "body", here),
 		"facts": [{"k": ValleyRest.word("fact_time"), "v": ValleyRest.clock_text(now)}], "choices": choices, "show_hints": true})
@@ -137,6 +141,10 @@ static func _orders(tl: TownLife, lv: Node, biz: Dictionary, here: Dictionary, s
 	var land := ValleyLand.of(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var out := {"ok": true, "text": ""}
+	if String(biz["kind"]) == TownGuild.HALL:      # cloud X: for who is on its roll, and it pays its own better
+		if (tl.handlers[TownGuild.PART] as TownGuild).stands(tl, lv, biz) < 1:
+			return {"ok": false, "text": ""}
+		here["over_bp"] = TownGuild.num("order_bp", 1000)
 	if sub != "":
 		out = land.town_order(slot, here, sub)
 		out["text"] = String(out.get("line", ""))
@@ -158,7 +166,9 @@ static func _orders(tl: TownLife, lv: Node, biz: Dictionary, here: Dictionary, s
 
 ## Who in the town wants what the order kinds name: {kind id: the keeper of the first house of its `of`}, not the buyer's own.
 static func askers(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	return askers_in(tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == String(biz["sid"])), biz)
+	var houses: Array = tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == String(biz["sid"]))
+	var guild: TownGuild = tl.handlers.get(TownGuild.PART, null)
+	return askers_in(guild.wishes(tl, lv, biz, houses) if guild != null else houses, biz)      # cloud X: a guildhall's board has its own trade's
 
 
 static func askers_in(town_houses: Array, biz: Dictionary) -> Dictionary:

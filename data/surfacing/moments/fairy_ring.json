@@ -1,0 +1,81 @@
+{
+ "doc": "The fairy ring: hunt the slipper by night. out_m: so far before the body its trodden place lies; ring_m: how wide the twelve sit; steps: how often it is passed on in a round, and up to five more; beat_s: how long each has it, for each round; look_s: so long after the bells stop one still sees who has it; duck_m: how much lower that one sits. need of rounds found and it is his. Liars (from the third round) are warm too, but do not duck. middle_m: so near the middle he must stay while it goes round; lost_m: so far off he has left them. prize: what it is (slipper, hour, laugh). An end's stays: what stands where he stood (slipper, bench, cap_slipper, or a cap), and on it sits the one light that stayed.",
+ "hours": [20.0, 5.0], "out_m": [6.5, 8.5, 11.0], "ring_m": 3.8, "steps": 9, "beat_s": [0.7, 0.58, 0.5, 0.44, 0.4], "look_s": 0.9, "duck_m": 0.22, "need": 3, "rounds": 5, "middle_m": 1.9, "lost_m": 11.0, "prize": "slipper",
+ "cues": {"bells": "pl_fey_bells_1", "step": "pl_glass_ping_1", "found": "pl_fey_bells_2", "laughs": "pl_laugh_far_1"},
+ "said": "People say that they play at something out there by the ring, of a night, and that they are always one short.",
+ "words": {
+  "day": "Look at the trodden place", "by_day": "Twelve small caps stand round a trodden place, about as wide as a room. By day that is all it is. Under one of them somebody is snoring.",
+  "middle": "Step into the middle", "again": "Into the middle, once more", "play": "Stay in the middle", "this": "Hold out your hand to this one", "prize": "Look at what they have laid down for you",
+  "met_title": "One short",
+  "met_text": "On twelve caps sit twelve lights, each about as big as a hazelnut. They stop talking when you come. \"That one's big enough for the middle,\" says the one with the deep voice. \"Do you know hunt the slipper? One of us has it, and we pass it on behind our backs, and the bells play. Whoever has it goes warm in the face, one can't help that, and ducks. When the bells stop you go to the one that has it, and hold out your hand. Three times out of five, and it's yours.\" \"It's a *real* slipper,\" says another. \"It's somebody's.\" Nobody says anything for a moment. \"And we don't cheat,\" says the one with the deep voice, and eleven of them look at the grass.",
+  "begins": "Small bells, from nowhere in particular. One of the lights goes warm, and ducks, and then it is the one beside it.",
+  "liars": "The bells begin again, and quicker. Somebody giggles. They are planning something.",
+  "stops": "The bells stop. All twelve look straight in front of them.",
+  "found1": "It makes a noise like a very small kettle, and shows you what it has. That is one. Back into the middle.",
+  "found2": "\"He *looks*,\" says somebody, quite shocked. That is two. Back into the middle.",
+  "wrong": "It holds up both its hands, and there is nothing in them. They laugh, all twelve, like a box of pins that somebody shakes, and you have one red ear. On the other side somebody sits up straight again. Back into the middle.",
+  "wrong_more": "\"Oh, anybody can go *red*,\" says the light kindly. \"I can do that whenever I like. But whoever has it has to sit on it, and then one is lower down.\" It wouldn't have told you, but you have such a nice ear. Back into the middle.",
+  "lost": "\"That makes five, or as good as,\" says the one with the deep voice. \"You're not at all bad, for somebody with only two eyes. Again?\"",
+  "left": "Behind you the bells break off. One can't play it without a middle.",
+  "ask_title": "The left one",
+  "ask_text": "They lay it down before your boots, with some to-do; it takes seven of them. It is a dancing slipper, blue, for a left foot, and it is through at the toe. \"She was the best we ever had,\" says the one with the deep voice. \"It was in May. She went home at four in the morning, on one foot, and one could hear her laughing as far as the ford.\" That was fifty years ago. They have kept it dry in turns.",
+  "one": "Take it with you, and ask about for her", "other": "\"What will you play with, then?\""
+ },
+ "ends": [
+  {"id": "one", "title": "The left one", "stays": "cap",
+   "text": "You put it in your coat. They come along as far as the edge of the grass, all twelve, and there they stop, as one stops at a garden gate. \"If you find her,\" says the one with the deep voice, \"don't say that we sent you. Say that it was lying about.\" You nod. \"And ask her if she still does.\" You ask what. \"*Laugh*,\" it says. One of them has not gone back to its cap. It has sat down on the one in the middle, where you stood, and says that it will just wait here, then.",
+   "win": {"item": "blue_slipper", "count": 1, "boon": "light_feet", "boon_days": 7},
+   "after": "In the trodden place before the ring sits a light on a cap, in the middle of the day. If one goes up to it, it moves over.",
+   "heard": "My grandmother has got her slipper back. She's had the *other* one in the chest for fifty years, and never said why. She put them both on and did three steps across the kitchen. And then she laughed! I had no idea she could do that."},
+  {"id": "other", "title": "Thirteen", "stays": "cap_slipper",
+   "text": "They had not thought of that. One can see how it goes round: twelve lights stop, one after another, and look at the slipper, and then at one another. \"We'd have to *talk*,\" says somebody faintly. You push it back across the grass with one finger. All twelve go warm, and this time nobody is lying. Then they make you sit down on the thirteenth cap and hold your hands behind your back. The bells play. A light stands in the middle and looks at your face, for about as long as one breathes in, and comes straight to you. They laugh until the owls complain. You have, it seems, no gift for it at all.",
+   "win": {"item": "pin_bell", "count": 1, "boon": "fey_luck", "boon_days": 7},
+   "after": "In the trodden place before the ring there is a thirteenth cap, larger than the others, with a blue slipper beside it. A light keeps the place, by day too. If one goes up to it, it moves over.",
+   "heard": "There's bells again at the ring, of a night. My mother says that one mustn't listen, on any account. She said it with her foot going."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that whoever cannot think where the time has gone should ask at the ring.", "prize": "hour",
+   "words": {
+    "met_text": "On twelve caps sit twelve lights, each about as big as a hazelnut. They stop talking when you come. \"It's *him*,\" whispers one of them, and gets an elbow. \"Do you know hunt the slipper?\" asks the one with the deep voice, rather loudly. \"One of us has it, and we pass it on behind our backs, and the bells play. Whoever has it goes warm in the face, one can't help that, and ducks. When the bells stop you go to the one that has it, and hold out your hand. Three times out of five, and it's yours. Only it isn't a slipper.\" You ask what it is. \"An hour,\" it says. \"Last Wednesday, from three to four. It was lying about.\" And it is true that you had wondered.",
+    "ask_title": "From three to four",
+    "ask_text": "They roll it up to your boots. It is about as big as an egg, and warm, and inside there is something, as there is a fly in amber: a bench, and a wall with the sun on it, and on the bench you, with your boots off and your mouth open. You had only meant to sit down for a moment. \"There's nothing wrong with it,\" says the one with the deep voice. \"We've looked after it very well. We've only ever sat in it on Wednesdays.\"",
+    "one": "Put it in your pocket, it's yours", "other": "Look into it more closely"},
+   "ends": {
+    "one": {"title": "An hour early", "stays": "cap",
+     "text": "It fits into the pocket as if it had never been anywhere else. They wave, all but one, which has sat down on the cap where you stood and says that somebody has to tell people where the time has gone. Then you go home, and something is odd about the way. You have left, and you have walked, and your feet know it; but when you come to the bench by the wall it is not yet the time at which you set out. There is an hour over. You take your boots off. You know already how it goes on, and it is just as good the second time.",
+     "win": {"item": "hour_shell", "count": 1, "boon": "wayfarers_grace", "boon_days": 7, "heal": 0.3},
+     "after": "In the trodden place before the ring sits a light on a cap, in the middle of the day. If one asks it the time it says, \"Whose?\" And it moves over.",
+     "heard": "I saw you on the bench by our wall, with your boots off, and I went in to tell my husband. And he says, but he's only now coming up the road! We both went out. There you were, twice, nearly. We've agreed not to mention it."},
+    "other": {"title": "On Wednesdays", "stays": "bench",
+     "text": "You hold it up to your eye. There is the bench, and the wall, and you. And along the back of the bench, and on your knee, and one of them on your hat, sit twelve lights in the sun with their feet up, and nobody says a word. You remember now that something tickled. \"It's the only one we have with a *wall* in it,\" says the one with the deep voice. You give it back. They are so relieved that they forget to be rude. You may come too, they say, on Wednesdays. You would be in it anyhow.",
+     "win": {"item": "wednesday_leaf", "count": 1, "boon": "patience", "boon_days": 7},
+     "after": "In the trodden place before the ring stands a bench, as long as a hand, and in the middle of the day a light sits on it. If one goes up to it, it moves over.",
+     "heard": "You've such a colour. Have you been sitting in the sun? It's rained since Sunday! My sister says that you go up to the ring of a Wednesday. I said, what for? She said, for an *hour*."}}},
+  {"said": "People say that things which are lost in the hay turn up at the ring, and that not all of them are knives.", "prize": "laugh",
+   "words": {
+    "met_text": "On twelve caps sit twelve lights, each about as big as a hazelnut. They stop talking when you come, and one of them puts something behind its back, and there it goes on giggling. \"Do you know hunt the slipper?\" says the one with the deep voice. \"One of us has it, and we pass it on behind our backs, and the bells play. Whoever has it goes warm in the face, one can't help that, and ducks. When the bells stop you go to the one that has it, and hold out your hand. Three times out of five, and it's yours. Only it isn't a slipper. It's a laugh.\" It belongs to a boy in the next town, who lost it here in the haymaking. He has others, they say. He's quite well. But this is the one that goes up at the end.",
+    "ask_title": "The one that goes up at the end",
+    "ask_text": "They let it go before your boots, and it does not lie still. One can't see much: a bit of sun, a bit of hay, and all of it hopping. It is out of the middle of a boy of six or so, one can hear that, and it is about a cow. Two of the lights have begun to laugh with it and are ashamed of themselves. \"We'd have brought it back,\" says the one with the deep voice. \"But then we *kept* it a bit.\"",
+    "one": "Carry it home to him in both hands", "other": "Open the way for it, and let it run"},
+   "ends": {
+    "one": {"title": "In both hands", "stays": "cap",
+     "text": "You shut your hands over it, and it tickles, right up to the elbows. All the way you have to think of something sad, or it would be off; you think of wet socks, and a horse that you once knew. In the town a boy is sitting on a step and whittling. You hold out your hands to him, and open them. He looks in. He looks at you. Then he sneezes, and after that it is some time before anybody in that street gets any work done. When you come by the ring again one of the lights is sitting in the middle. It wants to hear all of it, and about the socks twice.",
+     "win": {"item": "bent_whistle", "count": 1, "boon": "small_wish", "boon_days": 7},
+     "after": "In the trodden place before the ring sits a light on a cap, in the middle of the day, and shakes a little, as one does when one is thinking of something. If one goes up to it, it moves over.",
+     "heard": "The wheelwright's boy is laughing again as he did last summer. You know, the one that goes *up*. He'd been making do all winter with the other one. His mother dropped a plate, and then she laughed as well, and it was a good plate."},
+    "other": {"title": "By way of everybody", "stays": "cap",
+     "text": "You take your boot away. It is off at once, down the path, about as high from the ground as a boy of six, and it knows the way. At the first farm there is a dog, and it stops for the dog. At the second one there is an old man who cannot find his spectacles, and has them on. You hear it for a long time. It does not go straight home; it goes in at every door first. The lights sit there and count the farms on their fingers. \"One should have done that long ago,\" says the one with the deep voice, and blows its nose.",
+     "win": {"item": "hay_knot", "count": 1, "boon": "fair_meeting", "boon_days": 7},
+     "after": "In the trodden place before the ring sits a light on a cap, in the middle of the day, and listens down the path. If one goes up to it, it moves over, and puts a finger to its lips.",
+     "heard": "Something went by my window on Tuesday, and *laughed*. And I had to laugh as well, all by myself, with a hot iron in my hand. Then it was next door. One could hear it go all the way down the street, and in at the wheelwright's."}}}
+ ],
+ "items": {
+  "blue_slipper": {"name": "the ribbon of a blue slipper", "desc": "She kept the slipper, and cut you off the ribbon. It ties itself, if one hums.", "value": 12},
+  "pin_bell": {"name": "a bell as large as a pinhead", "desc": "It rings when somebody near you has something behind his back.", "value": 13},
+  "hour_shell": {"name": "the shell of an hour", "desc": "Thin as an egg's, and still warm. It is quite empty. You have had it all.", "value": 10},
+  "wednesday_leaf": {"name": "a leaf from last Wednesday", "desc": "It fell on your knee between three and four. It is always a little sunny on one side.", "value": 11},
+  "bent_whistle": {"name": "a whistle with a bend in it", "desc": "Whittled by a boy who was thinking of something else. It has one note, and that one goes up at the end.", "value": 7},
+  "hay_knot": {"name": "a knot of hay", "desc": "It got caught on your boot when it ran. If one holds it to the ear there is a cow in it.", "value": 6}
+ }
+}

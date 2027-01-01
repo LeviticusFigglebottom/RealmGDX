@@ -59,6 +59,12 @@ static func said(table: Variant) -> Variant:
 	return table
 
 
+## The words of a row of a data file, looked up by the row's id (`controls.action.jump`), as `controls.tip.*` always were. The
+## table speaks only for the very sentence it holds in English: another theme's or a pack's own words for the same id stay theirs.
+static func row(key: String, own: String) -> String:
+	return w(key) if own != "" and UiPanelModel.shared_strings().english_of(key) == own else own
+
+
 ## The words of a list of ids: the key `<prefix>.<id in lower case, spaces as _>` of each.
 static func choices(prefix: String, ids: Array) -> Array[String]:
 	var out: Array[String] = []

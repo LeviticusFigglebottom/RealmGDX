@@ -25,6 +25,8 @@ var counts := {"idle": 0, "clip": 0, "greet": 0, "alarm": 0, "foot": 0, "caption
 ## () -> Array of fighting rows ({id, kind, pos, state, hp, fallen}: a bestiary's get_lock_on_candidates) for the
 ## beasts of a dungeon; their wind-up, hurt and death are spoken like the wolves' (`windup`, `hurt`, `kill` rows).
 var fighters: Callable
+## (ear) -> Array of [id, body, pos, clip, running]: the beasts of the open country near the ear (RegionFaunaView.heard).
+var country: Callable
 
 var _doc: Dictionary = {}
 var _rules: Dictionary = {}
@@ -63,12 +65,11 @@ func _f(id: int, lo: float, hi: float) -> float:
 	return RealmRng.draw_float_range(world_seed, id, RealmRng.STREAM_CNT_TEXT, _n, 0, lo, hi)
 
 
-const COUNTRY_ID := 1 << 52
-
-
 ## One frame. `ear` is where the listener stands; `gait` how he moves (WildlifeHerds.gait_of).
-func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object, country: Array = []) -> void:
+func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object) -> void:
 	now += dt
+	if not _due.is_empty():
+		_come_down()                      # on the beat, not at the next look round
 	_wait += dt
 	if _wait < POLL_S:
 		return
@@ -84,12 +85,13 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 		for a in wild.animals:
 			var bolting := a.state == WildlifeHerds.FLEE and a.delay <= 0.0
 			_watch(a.id, String(WildlifeHerds.CREATURE[a.species]), Vector3(a.pos.x, a.y + a.lift, a.pos.y), a.state, "", bolting, "")
-	for row: Array in country:                    # the country's herds (RegionFaunaView.heard)
-		_watch(COUNTRY_ID | int(row[0]), String(row[1]), row[2], 0, "", bool(row[3]), "")
 	if traffic != null:
 		for g in traffic.groups:
 			if g.mules > 0:
 				_watch(g.id, "mule", g.pos, 0, "", false, gait)
+	if country.is_valid():
+		for w: Array in (country.call(ear) as Array):
+			_watch(int(w[0]), String(w[1]), w[2] as Vector3, 0, String(w[3]), bool(w[4]), "")
 	if combat != null and is_instance_valid(combat):
 		_watch_pack(combat.get(&"_wolves"))
 		_watch_stags(combat.get(&"_stags"))
@@ -99,6 +101,7 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 
 ## A dungeon's fighting beasts (rows as `fighters` gives them). Only kinds with a row in animal_voices.json speak.
 func watch_fighters(rows: Array) -> void:
+	_come_down()
 	for row: Dictionary in rows:
 		var kind := String(row.get("kind", ""))
 		var sp: Dictionary = _species.get(kind, {}) as Dictionary
@@ -116,7 +119,24 @@ func watch_fighters(rows: Array) -> void:
 		if aggro and not bool(r.get("aggro", false)) and sp.has("notice") and now - float(_last_kind.get(kind + "/notice", -1000.0)) > NOTICE_GAP_S:
 			_say(id, kind, sp, "notice", p, p.distance_to(_ear), "fight")
 		r["aggro"] = aggro
+		var leaping := bool(row.get("leaping", false))
+		if leaping:
+			_leaps(id, kind, r, row)
+		if bool(r.get("leaping", false)) and not leaping:       # it has come down from its ledge
+			_due.append({"t": now, "id": id, "species": kind, "p": row.get("pos", Vector3.ZERO), "h": float(row.get("height", 3.0)), "much": 1.0})
+		r["leaping"] = leaping
+		r["unhurt"] = bool(row.get("unhurt", false))
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
+
+
+## A beast that lets one know before it fights (WildBestiary.warned): `how` is "warn" or "charge". Its own call, that of its
+## kin, or its wind-up's growl.
+func warning(species: String, at: Vector3, how: String) -> bool:
+	var sp: Dictionary = _species.get(species, {}) as Dictionary
+	if sp.is_empty():
+		sp = _monster(species)
+	var kind := how if sp.has(how) else "windup"
+	return _say(AiData.key_id("%s@%d,%d" % [species, int(at.x), int(at.z)]), species, sp, kind, at, at.distance_to(_ear), "fight")
 
 
 ## One call by name (a spider moving on its web, before it lets go). False when that kind has no such call or it is too far.
@@ -136,10 +156,76 @@ func _monster(kind: String) -> Dictionary:
 		for k: Variant in row:
 			(row[k] as Dictionary)["pitch"] = float((row[k] as Dictionary).get("pitch", 1.0)) * float(v.get("pitch", 1.0))
 		if not row.is_empty():
+			row.merge((_doc.get("arts", {}) as Dictionary).get(kind, {}) as Dictionary, true)
 			out = row
 			out["mouth_m"] = float(MonsterLook.stature(DungeonBestiary.creature_of(kind)).get("height", 1.0)) * 0.85
 		_monsters[kind] = out
 	return _monsters[kind] as Dictionary
+
+
+## A body that comes down is heard, on the very beats at which it strikes the ground (its figure's `falls`): the heavier the
+## deeper, the louder and the further.
+var _due: Array[Dictionary] = []
+func _will_fall(id: int, species: String, p: Vector3) -> void:
+	var c := DungeonBestiary.creature_of(species)
+	var h := float(MonsterLook.stature(c).get("height", 0.0))
+	if h < MonsterPresence.FALLS_M:
+		return
+	var takes := float((MonsterLook.clips(c).get("dead", {}) as Dictionary).get("cycle_s", 1.2))
+	for f: Array in MonsterPresence.falls_of(c):
+		_due.append({"t": now + float(f[0]) * takes, "id": id, "species": species, "p": p, "h": h, "bulk": bulk_of(c), "much": float(f[1])})
+
+
+## Its radius squared times its longer side (m3): what a man, a boar and a troll differ in, when all stand as high as a man.
+static func bulk_of(creature: String) -> float:
+	var st := MonsterLook.stature(creature)
+	return pow(float(st.get("radius", 0.2)), 2.0) * maxf(float(st.get("height", 1.0)), float(st.get("length", 1.0)))
+
+
+## The row for a body of this height and bulk: "great", "heavy" or "man".
+func _falls_as(h: float, bulk: float) -> String:
+	var F: Dictionary = _doc.get("fall", {})
+	if h >= MonsterPresence.HEAVY_M or bulk >= float(F.get("great_bulk", 2.5)):
+		return "great"
+	return "heavy" if bulk >= float(F.get("heavy_bulk", 0.15)) else "man"
+
+
+func _come_down() -> void:
+	for i in range(_due.size() - 1, -1, -1):
+		var q := _due[i]
+		if now < float(q.t):
+			continue
+		_due.remove_at(i)
+		var big := clampf(float(q.h) / 8.0, 0.0, 1.0)
+		var how := _falls_as(float(q.h), float(q.get("bulk", 1.0)))
+		var take: Array = (_doc.get("fall", {}) as Dictionary).get(how, ["thud_cloth", 0])
+		var row := {"cue": String(take[0]), "n": int(take[1]), "reach": 22.0 + 60.0 * big, "db": (-9.0 if how == "man" else -5.0) + 5.0 * big - 7.0 * (1.0 - float(q.much)),
+			"pitch": lerpf(1.18, 0.78, clampf(float(q.h) / 12.0, 0.0, 1.0)) if how == "great" else lerpf(1.0, 0.55, big) if how == "man" else 1.0}
+		_say(int(q.id), String(q.species), {"fall": row, "mouth_m": 0.1}, "fall", q.p, (q.p as Vector3).distance_to(_ear), "fight")
+
+
+## A great body throws itself off, and beats its wings if its figure can fly (`leap`): the bigger the louder and the lower.
+func _leaps(id: int, kind: String, r: Dictionary, row: Dictionary) -> void:
+	var L: Dictionary = _doc.get("leap", {})
+	var p: Vector3 = row.get("pos", Vector3.ZERO)
+	var h := float(row.get("height", 3.0))
+	if not bool(r.get("leaping", false)):
+		var beats: Array = (L.get("wings_at_s", []) as Array).duplicate() if MonsterLook.clips(DungeonBestiary.creature_of(kind)).has("fly") else []
+		r["beats"] = beats.map(func(s: float) -> float: return now + s)
+		_great(id, kind, "off", L, p, h)
+	var due: Array = r.get("beats", [])
+	if not due.is_empty() and now >= float(due[0]):
+		due.pop_front()
+		_great(id, kind, "wings", L, p + Vector3(0.0, h * 0.5, 0.0), h)
+
+
+func _great(id: int, kind: String, what: String, L: Dictionary, p: Vector3, h: float) -> void:
+	var take: Array = L.get(what, [])
+	if take.size() < 2:
+		return
+	var big := clampf(h / 8.0, 0.0, 1.0)
+	var row := {"cue": String(take[0]), "n": int(take[1]), "reach": 22.0 + 60.0 * big, "db": -5.0 + 7.0 * big, "pitch": lerpf(1.25, 0.9, clampf(h / 12.0, 0.0, 1.0))}
+	_say(id, kind, {what: row, "mouth_m": 0.1}, what, p, p.distance_to(_ear), "fight")
 
 
 ## The fight's own calls: a wind-up as it begins, a hurt when the hp drops (not twice within HURT_GAP_S), a death cry.
@@ -154,15 +240,40 @@ func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: S
 	r["fstate"] = st
 	if was_alive and not alive:
 		_say(id, species, sp, "kill", p, d, "fight")
+		_will_fall(id, species, p - Vector3(0.0, float(sp.get("mouth_m", 0.5)), 0.0))
 	elif alive and hp < was_hp - 0.01 and now - float(r.get("hurt_t", -1000.0)) >= HURT_GAP_S:
 		r["hurt_t"] = now
-		_say(id, species, sp, "hurt", p, d, "fight")
+		if not bool(r.get("unhurt", false)):                  # (what hardly went through does not make him cry)
+			_say(id, species, sp, "hurt", p, d, "fight")
 	elif alive and st == "windup" and was_st != "windup" and not told.has(species):
 		_say(id, species, sp, "windup", p, d, "fight")
 
 
+## The calls of a species; the young of one have its own, higher, and nobody writes them down.
+var _young: Dictionary = {}
+func _row_of(species: String) -> Dictionary:
+	if _species.has(species) or not species.ends_with("_young"):
+		return _species.get(species, {}) as Dictionary
+	if not _young.has(species):
+		var out := (_species.get(species.trim_suffix("_young"), {}) as Dictionary).duplicate(true)
+		for k: Variant in out:
+			if out[k] is Dictionary and (out[k] as Dictionary).has("cue"):
+				var v := out[k] as Dictionary
+				v["pitch"] = float(v.get("pitch", 1.0)) * float(_rules.get("young_pitch", 1.45))
+				v.erase("caption")
+		_young[species] = out
+	return _young[species] as Dictionary
+
+
+## A call that belongs to a clip is said again while the clip goes on: a rattle does not stop because it was heard once.
+func _again(species: String, sp: Dictionary, clip: String) -> bool:
+	var kind := String((sp["clips"] as Dictionary)[clip])
+	var s := float((sp.get(kind, {}) as Dictionary).get("again_s", 0.0))
+	return s > 0.0 and now - float(_last_kind.get(species + "/" + kind, -1000.0)) >= s
+
+
 func _watch(id: int, species: String, p: Vector3, state: int, clip: String, running: bool, gait: String) -> void:
-	var sp: Dictionary = _species.get(species, {}) as Dictionary
+	var sp := _row_of(species)
 	if sp.is_empty():
 		return
 	var d := p.distance_to(_ear)
@@ -182,13 +293,18 @@ func _watch(id: int, species: String, p: Vector3, state: int, clip: String, runn
 	r["clip"] = clip
 	if fresh_run:
 		_alarm(id, species, sp, p, d)
-	elif fresh_clip and (sp.get("clips", {}) as Dictionary).has(clip):
+	elif (sp.get("clips", {}) as Dictionary).has(clip) and _speaks(species, sp, clip, fresh_clip):
 		_say(id, species, sp, String((sp["clips"] as Dictionary)[clip]), p, d, "clip")
 	elif not running:
 		_greet(id, species, sp, r, p, d, gait, state)
 		_idle(id, species, sp, r, p, d)
 	if metres > 0.0 and metres < 3.0:
 		_foot(species, sp, r, p, d, metres, running)
+
+
+func _speaks(species: String, sp: Dictionary, clip: String, fresh: bool) -> bool:      # a herd that takes one pose together says it with one voice
+	var v := sp.get(String((sp["clips"] as Dictionary)[clip]), {}) as Dictionary
+	return _again(species, sp, clip) if v.has("again_s") else fresh
 
 
 func _wait_for(id: int, sp: Dictionary) -> float:
@@ -267,7 +383,12 @@ func _watch_pack(wolves: Variant) -> void:
 		var was := String(r["state"])
 		r["state"] = st
 		var alpha: bool = String(w.get("role", "")) == "alpha" or is_same(w, (wolves as Array)[0])
-		if st != was and st == "howl" and alpha:
+		var says := String(w.get("wary_says", "")) if st == "patrol" else ""
+		var said := String(r.get("says", ""))
+		r["says"] = says
+		if says != said and says != "":                  # by day it warns him off, and starts on nobody
+			_say(id, "wolf", sp, "alarm" if says == "howl" else "warn", p, d, "alarm")
+		elif st != was and st == "howl" and alpha:
 			_say(id, "wolf", sp, "alarm", p, d, "alarm")
 		elif st != was and st == "active":
 			_say(id, "wolf", sp, "strike", p, d, "alarm")

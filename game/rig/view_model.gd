@@ -943,7 +943,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var amp := {&"walk": 0.025, &"canter": 0.05, &"gallop": 0.065}.get(g, 0.0) as float
 		var post := 0.0
 		if g == &"trot":
-			post = smoothstep(0.0, 0.7, maxf(0.0, sin(ph)))
+			post = RigAnimator.ride_post(an.ride_phase)
 		rein_nod = Vector3(0.0, -0.05 * post + sin(ph * 2.0) * 0.01 * (1.0 if g == &"trot" else 0.0), -cos(ph) * amp)
 		var held: Dictionary = ViewStances.RIDE_HAFT if weapon != null and float(weapon.get_meta(&"butt_m", 0.0)) > ViewStances.RIDE_TAIL_M else ViewStances.RIDE_R
 		grip = grip.lerp((held.grip as Vector3) + rein_nod, _ride_cur)
@@ -1258,10 +1258,9 @@ func _bow_fp(_grip: Vector3) -> Vector3:
 	var nw := anim._bow_nock_w()
 	if nw > 0.0:
 		out += Vector3(0.22, -0.30, 0.30) * nw
-	if anim._bow_hold_t > 0.0:
-		var a := 0.004 + 0.008 * clampf(anim._bow_hold_t / 2.5, 0.0, 1.0)
-		var t := anim.t
-		var tr := Vector3(sin(t * 41.0), sin(t * 53.0 + 0.7), 0.0) * a
+	var strain := anim.bow_strain()
+	if strain > 0.0:
+		var tr := anim.bow_shake() * Vector3(1.0, 1.0, 0.0) * 0.02 * strain
 		out += tr
 		bow_off += tr * 0.7
 	if anim._bow_rel_t >= 0.0:

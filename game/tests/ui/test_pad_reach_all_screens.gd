@@ -71,8 +71,8 @@ func _audit(tag: String, screen: Control) -> Dictionary:
 	_leak_hits.append_array(_leaks.scan_tree(screen, tag))
 	var r: Dictionary = await Reach.reach(screen, _vp, EXEMPT)
 	var un: Array = r["unreachable"]
-	var start: Control = r["start"]
-	_ok(start != null, "P1 %s: focus is on the screen when it opens or after one d-pad press (%s)" % [tag, String(start.name) if start != null else "<none>"])
+	var start: String = r["start"]
+	_ok(start != "", "P1 %s: focus is on the screen when it opens or after one d-pad press (%s)" % [tag, start if start != "" else "<none>"])
 	var stuck: Array = r["stuck"]
 	_ok(stuck.is_empty(), "P1 %s: every slider and option list steps on the d-pad and keeps focus%s" % [tag, (" STUCK: " + Reach.names(stuck, screen)) if not stuck.is_empty() else ""])
 	_ok(un.is_empty() and (r["interactive"] as Array).size() > 0,
@@ -277,7 +277,7 @@ func _ledger() -> void:
 		await _frames(3)
 		var r: Dictionary = await Reach.reach(host.window(), _vp, EXEMPT)
 		n += 1
-		if r["start"] == null or not (r["unreachable"] as Array).is_empty():
+		if r["start"] == "" or not (r["unreachable"] as Array).is_empty():
 			bad.append("%s (%d of %d): %s" % [pid, (r["unreachable"] as Array).size(), (r["interactive"] as Array).size(), Reach.names(r["unreachable"], host.window(), 2)])
 	_ok(bad.is_empty(), "P3 Realm Ledger: all %d pages fully d-pad reachable%s" % [n, (" BAD " + "; ".join(bad)) if not bad.is_empty() else ""])
 	host.open(&"war_band")
@@ -331,6 +331,18 @@ func _planted() -> void:
 	un_names.sort()
 	_ok(un_names == ["Island", "MouseOnly"], "P4 planted: a mouse-only button and a boxed-off button fail the reach check (%s)" % str(un_names))
 	_ok((r["stuck"] as Array).is_empty(), "P4 no slider on the planted window yet")
+	# A page that writes its first button again while it is walked: the walk still knows where it began.
+	b.focus_entered.connect(func() -> void: a.queue_free(), CONNECT_ONE_SHOT)
+	a.grab_focus()
+	var gone: Dictionary = await Reach.reach(win, _vp, EXEMPT)
+	_ok(not is_instance_valid(a) and gone["start"] == "A", "P4 planted: the button the walk began on is written away under it, and the walk still names it (%s)" % gone["start"])
+	a = Button.new()
+	a.name = "A"
+	a.text = "First"
+	vb.add_child(a)
+	vb.move_child(a, 0)
+	await _frames(2)
+	b.focus_next = b.get_path_to(a)
 	var sl := HSlider.new()
 	sl.name = "BareSlider"
 	sl.max_value = 2.0

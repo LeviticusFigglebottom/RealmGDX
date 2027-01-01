@@ -1,0 +1,16 @@
+{
+  "format": "realm-dungeon-watch",
+  "schema_version": 1,
+  "doc": "The day of those who live in a dungeon (game/world/dungeons/dungeon_watch.gd). peoples: species -> rhythm. rhythms: the bells at which the watch changes (hours) and, from each bell on, the share of them that stands guard and that sleeps, and the share that is out for food; the rest sit about their fires. A species that is not here has no day.",
+  "rhythms": {
+    "day_folk":   {"bells": [6, 14, 22], "watch": [{"guard": 0.35, "sleep": 0.0, "out": 0.3}, {"guard": 0.3, "sleep": 0.1, "out": 0.2}, {"guard": 0.25, "sleep": 0.65, "out": 0.0}]},
+    "night_folk": {"bells": [7, 19, 1], "watch": [{"guard": 0.25, "sleep": 0.6, "out": 0.0}, {"guard": 0.35, "sleep": 0.0, "out": 0.3}, {"guard": 0.35, "sleep": 0.1, "out": 0.2}]}
+  },
+  "peoples": {
+    "goblin_tribe": "night_folk",
+    "bandit": "day_folk", "deserters": "day_folk", "raiders": "day_folk", "grave_robbers": "night_folk",
+    "pirates": "day_folk", "smugglers": "night_folk", "wreckers": "night_folk",
+    "serpent_cult": "night_folk", "bone_cult": "night_folk", "tyrant_guard": "day_folk"
+  },
+  "wake": {"guard": 1.25, "sleep": 0.35, "idle": 1.0}
+}

@@ -9,6 +9,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const FallsRock := preload("res://world/nature/falls_rock.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
@@ -177,6 +178,11 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# b-load: the flora bank's variants grow on workers while the dressing (and, with visuals, the far ring and
 	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
 	bank = Bank.new()
+	var cliff: Array = [{}]
+	var cliff_job := -1
+	if FallsRock.stands_in(field):
+		var nodes := field.collision_heights()
+		cliff_job = WorkerThreadPool.add_task(func() -> void: cliff[0] = FallsRock.build(nodes), true, "falls rock")
 	if not visuals:
 		if _Shipped.baking():
 			_bake_terrain()           # P1 perf: a headless bake still makes the terrain mesh cache it ships
@@ -184,6 +190,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		_build_dressing()
 		_build_flora()
 		_build_ice()                  # one stands on it whether it is drawn or not
+		_mount_cliff(cliff_job, cliff)
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		_finish_pf_writes()
 		return stats
@@ -216,6 +223,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	_mill_plants()
+	_mount_cliff(cliff_job, cliff)
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
 	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
 	_finish_pf_writes()
@@ -1344,7 +1352,7 @@ func _build_flora() -> void:
 			var tp: Vector2 = tt["pos"]
 			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
 			txf.origin.y += 0.2          # the bed's earth
-			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
+			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE * float(tt.get("k", 1.0)))
 			var kind := String(tt["variant"])
 			if is_instance_valid(home_flora):
 				kind = home_flora.call(&"town_tree", kind)
@@ -1892,6 +1900,9 @@ const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+const LightCasters := preload("res://world/light_caster_sets.gd")
+const RoomDaylight := preload("res://world/grammar/room_daylight.gd")
+const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
 var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
 var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
 var night_override := -1.0          # tools (first_look `nightab`): >= 0 holds the windows at that night factor
@@ -1959,6 +1970,43 @@ func _within_step(dt: float, look: bool) -> void:
 		for i in _within.size():
 			row[i] = _within[i]
 		glow_material().set_shader_parameter(&"within", row)
+	if look and visuals:
+		_room_shadows()
+
+
+## The lamps and the hearth of a finely worked room throw shadows while somebody is in it, or stands at its door: elsewhere they are light alone.
+const ROOM_SHADOW_M := 9.0
+func _rig() -> Object:
+	return _rig_host.get(&"atmosphere_rig") as Object if is_instance_valid(_rig_host) else null
+
+
+func _room_shadows() -> void:
+	var rooms: Array[Node3D] = []
+	for n: Node in get_tree().get_nodes_in_group(ROOM_LIGHTS) if is_inside_tree() else []:
+		var at := (n as Node3D).global_position
+		var near := false
+		for w: Vector4 in _within:
+			near = near or Vector3(w.x, w.y, w.z).distance_to(at) < ROOM_SHADOW_M
+		if n is RoomDaylight:
+			(n as RoomDaylight).follow(night_t, _rig(), near)
+			rooms.append(n as Node3D)
+			continue
+		if n is OmniLight3D and n.has_meta(&"full"):                 # by day the windows light the room, the lamps are only warm
+			var full := float(n.get_meta(&"full"))
+			(n as OmniLight3D).light_energy = full * RoomDaylight.lamp_keeps(night_t, full > 3.0)
+		if n is MeshInstance3D:
+			(n as MeshInstance3D).visible = near
+		elif (n as OmniLight3D).shadow_enabled != near:
+			(n as OmniLight3D).shadow_enabled = near
+	if rooms.is_empty() or _rig() == null:
+		return
+	material().set_shader_parameter(&"room_day", (rooms[0] as RoomDaylight).fill_rgb())
+	var in_there := 1.0                                 # as far as the one of them who is least in such a room
+	for w2: Vector4 in _within:
+		var home := rooms.any(func(r: Node3D) -> bool: return (r as RoomDaylight).holds(Vector3(w2.x, w2.y, w2.z)))
+		in_there = minf(in_there, w2.w if home else 0.0)
+	in_there = in_there if not _within.is_empty() else 0.0
+	_rig().call(&"shut_in", 0.88 * in_there, 0.45 * in_there * RoomDaylight.day_of(night_t))
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
@@ -2450,7 +2498,7 @@ func _build_dressing(between := Callable()) -> void:
 			mill_wheel = wmi
 			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
-			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
+			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"]), bool(fl.get("fine", false))])
 		for wa: Dictionary in pf.get("waters", []):
 			built_waters.add(BuiltWaters.at_world(wa, xf), visuals)
 		if visuals:
@@ -2466,8 +2514,39 @@ func _build_dressing(between := Callable()) -> void:
 				ol.position = xf * (l["pos"] as Vector3)
 				ol.set_meta(&"craft_site", i)          # CraftCellPatch: a changed building's lights change with it
 				ol.add_to_group(WINDOW_LIGHTS)
+				if bool(l.get("casts", false)):
+					ol.add_to_group(ROOM_LIGHTS)
+					ol.shadow_caster_mask = LightCasters.AREA_LAYER      # the room's own things only: the town's chunks are a hundred million corners to six faces
+					ol.shadow_blur = 2.6
+					ol.shadow_opacity = float(l.get("shade", 0.85))
+					ol.set_meta(&"full", ol.light_energy)
 				root.add_child(ol)
 				light_n += 1
+		if visuals and pf.has("cast"):
+			var soup: Array = []
+			soup.resize(Mesh.ARRAY_MAX)
+			soup[Mesh.ARRAY_VERTEX] = pf["cast"][0]
+			soup[Mesh.ARRAY_INDEX] = pf["cast"][1]
+			var shade := ArrayMesh.new()
+			shade.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, soup)
+			var caster := MeshInstance3D.new()
+			caster.name = "RoomShade_" + String(st["id"])
+			caster.mesh = shade
+			caster.transform = xf
+			caster.layers = LightCasters.AREA_LAYER
+			caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			caster.visible = false
+			caster.add_to_group(ROOM_LIGHTS)
+			root.add_child(caster)
+		for storey: Array in [["panes", "RoomDay_", 0.0], ["panes_up", "RoomDayUp_", 3.75]]:
+			if not visuals or (pf.get(storey[0], []) as Array).is_empty():
+				continue
+			var daylight := RoomDaylight.new()
+			daylight.name = String(storey[1]) + String(st["id"])
+			daylight.transform = xf
+			daylight.set_up(pf[storey[0]], LightCasters.AREA_LAYER, float(storey[2]))
+			daylight.add_to_group(ROOM_LIGHTS)
+			root.add_child(daylight)
 		var node := Node3D.new()
 		node.name = String(st["id"])
 		node.position = xf.origin
@@ -2839,14 +2918,45 @@ func _build_smoke(root: Node3D) -> void:
 ## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
 ## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
 func _build_fires(root: Node3D) -> void:
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return not bool(f[2])), "ValleyFires", null)
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return bool(f[2])), "HearthFires", _tongue())
+	stats["fires"] = fires.size()
+
+
+## One tongue of a hearth's fire, a voxel high and round zero: what a finely worked room burns in place of cubes.
+func _tongue() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prof: Array[Vector2] = [Vector2(0.0, -0.5), Vector2(0.36, -0.28), Vector2(0.42, -0.08), Vector2(0.24, 0.2), Vector2(0.0, 0.5)]
+	for s in 6:
+		var a := Vector2.from_angle(TAU * float(s) / 6.0)
+		var b := Vector2.from_angle(TAU * float(s + 1) / 6.0)
+		for i in range(1, prof.size()):
+			var p := prof[i - 1]
+			var q := prof[i]
+			for v: Vector3 in [Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x), Vector3(a.x * q.x, q.y, a.y * q.x),
+					Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * p.x, p.y, b.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x)]:
+				st.add_vertex(v / 16.0)
+	return st.commit()
+
+
+func _fires_of(root: Node3D, fires: Array, called: String, piece: ArrayMesh) -> void:
 	if fires.is_empty():
 		return
-	var counts: Array = fires.map(func(f: Array) -> int: return 8 if float(f[1]) < 0.5 else 42)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE / 16.0
+	var many := 1 if piece == null else 2
+	var counts: Array = fires.map(func(f: Array) -> int: return (8 if float(f[1]) < 0.5 else 42) * many)
+	var cube: Mesh = piece
+	if cube == null:
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE / 16.0
+		cube = box
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://rendering/voxel_fire.gdshader")
-	cube.material = sm
+	if piece == null:
+		(cube as BoxMesh).material = sm
+	else:
+		sm.set_shader_parameter(&"grain", Vector2(0.72, 1.9))
+		cube.surface_set_material(0, sm)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -2861,13 +2971,12 @@ func _build_fires(root: Node3D) -> void:
 					0.0 if n < 10 or k % 2 == 0 else (0.5 if k % 4 == 1 else 1.0), _h2(fi, 3, 29), float(fires[fi][1]) / 4.0))
 			i += 1
 	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "ValleyFires"
+	mmi.name = called
 	mmi.visibility_range_end = 800.0        # one set, one draw, for every fire of the valley: in range all over it, not from outside
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
 	root.add_child(mmi)
-	stats["fires"] = fires.size()
 
 
 # ------------------------------------------------------------------ water
@@ -3022,6 +3131,7 @@ func _ice_task(t: int) -> void:
 const FALLS_X0 := -92.0
 const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
+const SHEET_IN_M := 1.0              # so far the falls of ground 4 run on into the rock at their right side
 const FALLS_ROW_M := 0.25
 const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
@@ -3048,6 +3158,8 @@ func _falls_task(out: Array) -> void:
 	y.resize(cols * rows)
 	steep.resize(cols * rows)
 	land.resize(cols * rows)
+	var fell := PackedFloat32Array()      # how far down a drop the water is, 0 at its lip and 1 where it lands
+	fell.resize(cols * rows)
 	for i in cols:
 		var x := FALLS_X0 + float(i) * FALLS_COL_M
 		var wob := sin(x * 1.1) * 0.16 + sin(x * 2.7 + 1.0) * 0.09
@@ -3071,12 +3183,14 @@ func _falls_task(out: Array) -> void:
 				h -= dip * near_lip * near_lip
 				st = 0.3 * near_lip * near_lip
 			var la := 0.0
+			var dn := 0.0
 			for k in 3:
 				var d: Array = drops[k]
 				if z <= float(d[0]):
 					break
 				var t := (z - float(d[0])) / float(d[3])
 				if t < 1.0:
+					dn = t
 					if bends and k == 0:
 						h = lerpf(float(d[1]) - dip, float(d[2]), t * (0.22 + 0.78 * t))      # it goes on falling as it came over the lip
 						st = clampf(0.3 + t * 1.8, 0.0, 1.0)
@@ -3089,6 +3203,7 @@ func _falls_task(out: Array) -> void:
 					var u := clampf((z - float(d[0]) - float(d[3])) / maxf(0.1, run), 0.0, 1.0)
 					h = lerpf(float(d[2]), float(drops[k + 1][1]) if k < 2 else float(d[2]), u)
 					st = 0.0
+					dn = 0.0
 					la = 1.0 - 0.55 * u
 			# Over a rock standing in the stream: the water hides the rib and the ledges' broken edges.
 			var ground := -1000.0
@@ -3100,6 +3215,7 @@ func _falls_task(out: Array) -> void:
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
 			land[j * cols + i] = la
+			fell[j * cols + i] = dn
 	# Water never runs uphill, and a hump spreads into the sheet beside it.
 	for j in range(rows - 2, -1, -1):
 		for i in cols:
@@ -3112,6 +3228,7 @@ func _falls_task(out: Array) -> void:
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	for layer in 2:
 		var base := v.size()
@@ -3126,12 +3243,17 @@ func _falls_task(out: Array) -> void:
 				if j > 0:
 					along += Vector2(FALLS_ROW_M, h - y[k - cols]).length()
 				var p := Vector3(FALLS_X0 + float(i) * FALLS_COL_M, h, z0 + float(j) * FALLS_ROW_M)
+				if bends and i == cols - 1:
+					p.x += SHEET_IN_M            # into the grown rock: the shaded side of the old channel stood beside it as a black line
 				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
+				if bends and i < cols - 1 and i * 2 > cols:
+					side += SHEET_IN_M           # (it thins out only in there, not before the line)
 				v.append(p + nr * (0.16 * float(layer)))
 				n.append(nr)
 				var comes := smoothstep(0.0, 1.9, float(j) * FALLS_ROW_M) if bends else 1.0      # it comes out of the river's own surface
 				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
+				uv2.append(Vector2(fell[k], 0.0))
 		for i in cols - 1:
 			for j in rows - 1:
 				var a := base + i * rows + j
@@ -3142,6 +3264,7 @@ func _falls_task(out: Array) -> void:
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_COLOR] = c
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = ix
 	out[0] = arr
 
@@ -3151,6 +3274,7 @@ func _mount_falls(arr: Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/grammar/falls_sheet.gdshader")
+	m.set_shader_parameter(&"threads", 1.0 if FallsRock.stands_in(field) else 0.0)
 	m.render_priority = 1
 	mesh.surface_set_material(0, m)
 	var mi := MeshInstance3D.new()
@@ -3159,6 +3283,45 @@ func _mount_falls(arr: Array) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_build_falls_spray()
+
+
+var falls_growth: Array = []          # what grows on that rock: GroundCarpet lays it
+
+
+## The rock of the falls' cliff (FallsRock): drawn in the ground's own material, walked on as it is drawn.
+func _mount_cliff(job: int, made: Array) -> void:
+	falls_growth = []
+	if job < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(job)
+	var got: Dictionary = made[0]
+	if got.is_empty():
+		return
+	add_child(FallsRock.body_of(got))
+	if not visuals:
+		return
+	falls_growth = got["growth"]
+	for k in (got["trees"] as Array).size():
+		var kind := "birch_a" if k != 1 else "pine_b"
+		if bank != null and bank.meshes.has(kind):      # a seedling that found a crack: small, crooked, out over the water
+			var mt := MeshInstance3D.new()
+			mt.name = "FallsSeedling%d" % k
+			mt.mesh = bank.meshes[kind]
+			var small := [0.36, 0.24, 0.30][k] as float
+			mt.transform = Transform3D(Basis.from_euler(Vector3(0.20, 1.3 + 2.1 * float(k), 0.10)).scaled(Vector3(small, small * 0.9, small)), got["trees"][k])
+			mt.visibility_range_end = 120.0
+			add_child(mt)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got["arrays"])
+	mesh.surface_set_material(0, home_ground_material())
+	home_ground_material().set_shader_parameter(&"falls_at", Vector4((FALLS_X0 + FALLS_X1) * 0.5, -170.5, (FALLS_X1 - FALLS_X0) * 0.5, 1.0))
+	home_ground_material().set_shader_parameter(&"falls_rock", M.top_color(int(F.Mat.ROCK) * 4 + 2))
+	var mi := MeshInstance3D.new()
+	mi.name = "FallsRock"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_relief_tiles.append({"mi": mi, "centre": Vector3(-84.0, 0.0, -172.0), "half": 32.0})      # its shadow comes on where the player is near, as the crags' own
 
 
 ## The water material for a body of water at `level`.
@@ -3467,6 +3630,29 @@ static func lip_rock(x: float, z: float) -> bool:
 	return z > FALLS_TOP_Z - 2.2 and z < FALLS_FOOT_Z and (x < FALLS_X0 - 0.5 or x > FALLS_X1 + 0.5) and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0
 
 
+## So far (m) from the river's edge the water above the falls may reach: to where its ground rises out of it. Before ground 4 it was cut at three.
+static func upper_reach(f: VoxelTerrainField) -> float:
+	return 5.0 if f.land_rev >= F.SPRAY_REV else 3.0
+
+
+## Whether the ground of this lattice cell, as it is drawn, dips under water at level `w` though none of its steps lies a hand under it. Where
+## the shore's skin covers the water's edge nobody sees that; beside bare rock the sheet ended there in the air, in steps of half a metre.
+static func runs_out(f: VoxelTerrainField, li: int, lj: int, w: float) -> bool:
+	if f.land_rev < F.SPRAY_REV or not cliff_bare(f, f.x0 + (float(li) + 0.5) * 0.5, f.z0 + (float(lj) + 0.5) * 0.5):
+		return false
+	return drawn_low(f, li, lj) < w - 0.01
+
+
+## The lowest ground (m) of a lattice cell as it is drawn.
+static func drawn_low(f: VoxelTerrainField, li: int, lj: int) -> float:
+	var low := 1.0e6
+	for k in 9:
+		var h := f.bend_at(float(li * 2 + k % 3), float(lj * 2 + int(float(k) / 3.0))) * 0.25
+		if not is_nan(h):                  # (a node with no ground to speak of)
+			low = minf(low, h)
+	return low
+
+
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
 ## With the open country its river has the channel down to UPPER_FOOT_Z (RegionWater.reach): dry here, unless `beyond` asks for the level there.
 func _water_top(li: int, lj: int, beyond := false) -> float:
@@ -3485,7 +3671,7 @@ func _water_top(li: int, lj: int, beyond := false) -> float:
 		if z < FALLS_TOP_Z:
 			if lip_rock(x, z) or (z < UPPER_FOOT_Z and _hands_over and not beyond and field.land_rev >= F.SPRAY_REV):
 				return -1000.0
-			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
+			return UPPER_WATER_Y if (re < upper_reach(field) and (ground_lo < UPPER_WATER_Y - 0.1 or runs_out(field, li, lj, UPPER_WATER_Y))) else -1000.0
 		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
 			return tier
@@ -3528,7 +3714,7 @@ func _trodden(x: float, z: float) -> float:
 static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
 	if f.land_rev < F.SPRAY_REV or z < F.CLIFF_C.y - F.CLIFF_HALF.y - 2.0 or z > FALLS_FOOT_Z or absf(x - F.CLIFF_C.x) > F.CLIFF_HALF.x + 2.0:
 		return false
-	if z > FALLS_TOP_Z - 3.0:
+	if z > FALLS_TOP_Z - (0.75 if F.grown_cliff else 3.0):      # (to the lip itself where the bank has no steps: the soft shore ended there three metres short)
 		return true
 	for dj: float in [-0.25, 0.25]:
 		for di: float in [-0.25, 0.25]:

@@ -3,12 +3,12 @@ extends Control
 ## The hub window: one framed window per `player_slot` that holds the ten player screens as pages
 ## (docs/UI_GODOT_AUDIT_SPEC.md S10-S19, 3.4, 3.7; docs/UI_STYLE.md).
 ##
-##   Journey pages: journal, inventory, map, market, crafting, chronicle
-##   Realm pages:   character, companions, council, crime
+##   journal, inventory, map, crafting | character, companions | market, council, crime | books: chronicle and what lies outside the hub
 ##
 ## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du (the map 1480 x 850), centred in the safe frame over a 45% scrim,
-## so the world stays visible around it. It has one tab row: the pages of the open group plus one tab that
-## switches to the other group. Title and subtitle follow the open page; the window wears the page's realm
+## so the world stays visible around it. Its head is one row: seven sections and Close. A section of several pages names them over
+## the page (Character: Character, Companions); "Books" is a shelf with one line for each. In a window too small for the seven names
+## the head is Q, the page's name, E, Close, and the name opens the list of all pages. The window wears the page's realm
 ## material (forge_iron or manuscript), or the page's culture skin where the page belongs to a place.
 ##
 ## Guarantees:
@@ -53,9 +53,20 @@ const M7_SCREEN_ORDER: Array[StringName] = [
 	&"character", &"companions", &"council", &"crime",
 ]
 const SCREEN_ORDER: Array[StringName] = [
-	&"journal", &"inventory", &"map", &"market", &"crafting", &"chronicle",
-	&"character", &"companions", &"council", &"crime",
+	&"journal", &"inventory", &"map", &"crafting", &"character", &"companions", &"market", &"council", &"crime", &"chronicle",
 ]
+## The head's words, and the pages under each. The first page is the one its word opens.
+const SECTIONS: Array[Dictionary] = [
+	{"id": "journal", "label": "screen.hub.journal", "pages": [&"journal"]},
+	{"id": "inventory", "label": "screen.hub.pack", "pages": [&"inventory"]},
+	{"id": "map", "label": "screen.hub.map", "pages": [&"map"]},
+	{"id": "crafting", "label": "screen.hub.crafting", "pages": [&"crafting"]},
+	{"id": "character", "label": "screen.hub.character", "pages": [&"character", &"companions"]},
+	{"id": "realm", "label": "screen.hub.realm", "pages": [&"market", &"council", &"crime"]},
+	{"id": "books", "label": "screen.hub.books", "pages": [&"books", &"chronicle"]},
+]
+## Two leaves that are lists of doors and no pages of their own: the shelf of books, and every page there is.
+const SHELVES: Array[StringName] = [&"books", &"contents"]
 
 ## Largest window (spec 3.7); it shrinks to the safe canvas on smaller canvases and the pages scroll.
 const SCREEN_TYPES := {
@@ -63,6 +74,7 @@ const SCREEN_TYPES := {
 	&"crafting": CraftingScreenT, &"chronicle": ChronicleViewerScreenT, &"character": CharacterScreenT,
 	&"companions": CompanionsPropertyScreenT, &"council": BankingCouncilScreenT, &"crime": CrimeStatusScreenT,
 }
+const ShelfT := preload("res://ui/screens/books_shelf.gd")
 const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
 ## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
 const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
@@ -71,8 +83,6 @@ const WINDOW_MAX_SIZE := Vector2(1180, 780)
 ## its chart shall have three quarters of the page beside its column of words.
 const MAP_MAX_SIZE := Vector2(1480, 850)
 const SCRIM_ALPHA := 0.45
-## Tab id of the tab that switches between the Journey and the Realm group.
-const GROUP_SWITCH_TAB := "__group"
 ## The one frame every page is shown in. The window, its header and its tab row are this material on all ten
 ## tabs and never move or change size between them; only the page area inside follows the page.
 const WINDOW_MATERIAL := "forge_iron"
@@ -81,6 +91,7 @@ const SCREEN_MATERIALS := {
 	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",
 	&"crafting": "forge_iron", &"chronicle": "manuscript", &"character": "forge_iron",
 	&"companions": "manuscript", &"council": "manuscript", &"crime": "manuscript",
+	&"books": "manuscript", &"contents": "manuscript",
 }
 
 const TAB_SPECS: Array[Dictionary] = [
@@ -188,18 +199,19 @@ var _actor_id: int = 0
 var _seq_provider: Callable = Callable()
 
 var _win: UiWindow
-var _hint_lbl: Label
+var _prev_btn: Button
+var _next_btn: Button
+var _name_btn: Button
+var _words: HBoxContainer                # the pages of the open section
+var _words_row: HBoxContainer
+var _word_buttons: Dictionary = {}       # StringName -> Button
+var _sub_lbl: Label                      # what the page says of itself in one line, at the end of that row
 var _tab_glyphs: int = -1
 const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
 var _page_scroll: ScrollContainer
 var _page_ground: PanelContainer
-var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
-var _group_btn: Button
-var _book_btn: Button
-var _worldline_btn: Button
-var _ledger_btn: Button
-var _codex_btn: Button
+var _tab_buttons: Dictionary = {}        # section id -> Button (the head's words)
 var _screens: Dictionary = {}            # StringName -> Control (built pages only)
 var _pending: Dictionary = {}            # StringName -> {key: Callable(page)} in order, for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
@@ -258,7 +270,7 @@ func _ensure_ui() -> void:
 	_win.name = "HubWindow"
 	_win.configure({
 		extra_below = true, scroll_when_low = true,
-		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
+		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, tabs_as = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("screen.hub.close"),
 		reserve_subtitle = true, title_lines = 2,
 	})
@@ -267,58 +279,24 @@ func _ensure_ui() -> void:
 	_win.close_requested.connect(close)
 	_win.tab_selected.connect(_on_window_tab_selected)
 
-	# One tab row: the pages of the open group and a tab that switches group. Order and hotkeys never change.
 	var tabs: Array = []
-	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
-		tabs.append({"id": String(spec["id"]), "text": String(spec["label"])})
-	tabs.append({"id": GROUP_SWITCH_TAB, "text": ScreenWords.w("screen.hub.realm")})
-	_win.set_tabs(tabs, String(SCREEN_ORDER[0]))
+	for sec: Dictionary in SECTIONS:
+		tabs.append({"id": String(sec["id"]), "text": ScreenWords.w(String(sec["label"]))})
+	_win.set_tabs(tabs, "journal")
 	for ch in _win.tab_row.get_children():
 		var tb := ch as Button
-		if tb == null:
-			continue
-		var tid := String(tb.get_meta(&"tab_id", ""))
-		if tid == GROUP_SWITCH_TAB:
-			_group_btn = tb
-			tb.name = "HostTab_group"
-		else:
+		if tb != null and not tb.is_queued_for_deletion():
+			var tid := String(tb.get_meta(&"tab_id", ""))
 			tb.name = "HostTab_%s" % tid
-			_tab_buttons[StringName(tid)] = tb
-
-	_hint_lbl = Label.new()
-	_hint_lbl.name = "TabKeysHint"
-	_hint_lbl.theme_type_variation = &"SectionLabel"
-	_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_win.header_extra.add_child(_hint_lbl)
-	# The Chronicle Book and the Worldline live outside the hub; these reach them without a mouse or an F key.
-	_book_btn = Button.new()
-	_book_btn.name = "HubBookButton"
-	_book_btn.text = ScreenWords.w("screen.hub.chronicle_book")
-	_book_btn.focus_mode = Control.FOCUS_ALL
-	_book_btn.visible = false
-	_book_btn.pressed.connect(request_chronicle_book)
-	_win.header_extra.add_child(_book_btn)
-	_worldline_btn = Button.new()
-	_worldline_btn.name = "HubWorldlineButton"
-	_worldline_btn.text = ScreenWords.w("screen.hub.worldline")
-	_worldline_btn.focus_mode = Control.FOCUS_ALL
-	_worldline_btn.visible = false
-	_worldline_btn.pressed.connect(request_worldline)
-	_win.header_extra.add_child(_worldline_btn)
-	_ledger_btn = Button.new()
-	_ledger_btn.name = "HubLedgerButton"
-	_ledger_btn.text = UiPanelModel.shared_strings().tr_key("ledger.hub_button")
-	_ledger_btn.focus_mode = Control.FOCUS_ALL
-	_ledger_btn.visible = false
-	_ledger_btn.pressed.connect(request_ledger)
-	_win.header_extra.add_child(_ledger_btn)
-	_codex_btn = Button.new()
-	_codex_btn.name = "HubCodexButton"
-	_codex_btn.text = UiPanelModel.shared_strings().tr_key("hub.codex_button")
-	_codex_btn.focus_mode = Control.FOCUS_ALL
-	_codex_btn.visible = false
-	_codex_btn.pressed.connect(request_codex)
-	_win.header_extra.add_child(_codex_btn)
+			tb.autowrap_mode = TextServer.AUTOWRAP_OFF
+			_tab_buttons[tid] = tb
+	_prev_btn = _head_key("TabPrevKey", -1)
+	_next_btn = _head_key("TabNextKey", 1)
+	_name_btn = Button.new()
+	_name_btn.name = "PageName"
+	_name_btn.focus_mode = Control.FOCUS_ALL
+	_name_btn.pressed.connect(func() -> void: open_screen(&"contents"))
+	_win.head_in_one_row(_prev_btn, _next_btn, _name_btn)
 
 	# Page stack: a plain Control, so a page's minimum size can never push the window past its maximum.
 	_content_stack = Control.new()
@@ -341,7 +319,39 @@ func _ensure_ui() -> void:
 	_page_scroll.name = "PageScroll"
 	_page_scroll.custom_minimum_size.y = PAGE_KEEP_H
 	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_page_ground.add_child(_page_scroll)
+	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var page_col := VBoxContainer.new()
+	page_col.name = "PageColumn"
+	page_col.add_theme_constant_override(&"separation", 4)
+	_page_ground.add_child(page_col)
+	_words_row = HBoxContainer.new()
+	_words_row.name = "SectionRow"
+	_words_row.add_theme_constant_override(&"separation", 14)
+	_words_row.visible = false
+	page_col.add_child(_words_row)
+	_words = HBoxContainer.new()
+	_words.name = "SectionWords"
+	_words.add_theme_constant_override(&"separation", 14)
+	_words_row.add_child(_words)
+	for sec: Dictionary in SECTIONS:
+		if (sec["pages"] as Array).size() < 2:
+			continue
+		for sid: StringName in sec["pages"]:
+			var wb := Button.new()
+			wb.name = "Word_%s" % sid
+			wb.text = _tab_label(sid)
+			wb.pressed.connect(open_screen.bind(sid))
+			_words.add_child(wb)
+			_word_buttons[sid] = wb
+	_sub_lbl = Label.new()
+	_sub_lbl.name = "PageSubtitle"
+	_sub_lbl.theme_type_variation = &"SubtitleLabel"
+	_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_sub_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_words_row.add_child(_sub_lbl)
+	page_col.add_child(_page_scroll)
 	_page_scroll.add_child(_content_stack)
 
 	_screens = {}
@@ -350,19 +360,87 @@ func _ensure_ui() -> void:
 	_apply_all_skins()
 
 
+## Q and E in the head: the keys that turn the page, and the mouse's way to do it.
+func _head_key(node_name: String, step: int) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.focus_mode = Control.FOCUS_ALL
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void: cycle_tab(step))
+	return b
+
+
+## A page the theme's town has; the shelves are lists of what there is and always there.
+static func _offers(sid: StringName) -> bool:
+	return sid in SHELVES or ThemeTown.offers("page:" + String(sid))
+
+
+static func section_of(sid: StringName) -> String:
+	for sec: Dictionary in SECTIONS:
+		if sid in (sec["pages"] as Array):
+			return String(sec["id"])
+	return ""
+
+
+## The pages behind one word of the head that are there now. A shelf with one book on it is that book.
+func _pages_of(section: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for sec: Dictionary in SECTIONS:
+		if String(sec["id"]) == section:
+			var order := get_tab_order()
+			for sid: StringName in sec["pages"]:
+				if sid == &"books" and shelf_lines().size() > 1 or sid in order:
+					out.append(sid)
+	return out
+
+
+## What stands on the shelf: one line for each book that answers.
+func shelf_lines() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if &"chronicle" in get_tab_order():
+		out.append({"id": "chronicle", "node": "HubChronicleButton", "title": _tab_label(&"chronicle"), "says": ScreenWords.w("screen.hub.shelf_chronicle"), "press": open_screen.bind(&"chronicle")})
+	for l: Array in [["book", "HubBookButton", "screen.hub.chronicle_book", "screen.hub.shelf_book", chronicle_book_requested, request_chronicle_book, &"menu_secondary"],
+			["worldline", "HubWorldlineButton", "screen.hub.worldline", "screen.hub.shelf_worldline", worldline_requested, request_worldline, &"menu_tertiary"],
+			["ledger", "HubLedgerButton", "ledger.hub_button", "ledger.hub_button_hint", ledger_requested, request_ledger, &""],
+			["codex", "HubCodexButton", "hub.codex_button", "screen.hub.shelf_codex", codex_requested, request_codex, &""]]:
+		if (l[4] as Signal).get_connections().is_empty():
+			continue
+		out.append({"id": l[0], "node": l[1], "title": UiPanelModel.shared_strings().tr_key(l[2]), "says": UiPanelModel.shared_strings().tr_key(l[3]), "press": l[5],
+			"key": _device_action_label(l[6], "") if l[6] != &"" else ""})
+	return out
+
+
+## Every page of the whole book, one line each.
+func contents_lines() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for sec: Dictionary in SECTIONS:
+		for sid: StringName in _pages_of(String(sec["id"])):
+			if sid != &"books" and sid != &"chronicle":
+				out.append({"id": String(sid), "node": "Contents_%s" % sid, "title": _tab_label(sid), "press": open_screen.bind(sid)})
+	out.append_array(shelf_lines())
+	return out
+
+
 ## The page `sid`, built now if it is not yet (null for an unknown id).
 func _scr(sid: StringName, opening := false) -> Control:
 	if _screens.has(sid):
+		if _undressed.erase(sid):
+			_apply_skin_one(sid)
+			_floor_dirty = true
 		_fill_held(sid, opening)
 		return _screens[sid] as Control
-	if not SCREEN_TYPES.has(sid):
+	if not SCREEN_TYPES.has(sid) and not sid in SHELVES:
 		return null
 	var t0 := Time.get_ticks_usec()
 	_ensure_ui()
 	var scr: Control = _pre_made.get(sid, null) as Control
 	_pre_made.erase(sid)
 	if scr == null:
-		scr = (SCREEN_TYPES[sid] as Script).new()
+		scr = ShelfT.new() if sid in SHELVES else (SCREEN_TYPES[sid] as Script).new()
+	if sid in SHELVES:
+		scr.name = "Shelf_%s" % sid
+		scr.set("title", _tab_label(sid))
+		scr.set("lines", shelf_lines if sid == &"books" else contents_lines)
 	_screens[sid] = scr
 	if "page_material" in scr:
 		scr.set("page_material", String(SCREEN_MATERIALS[sid]))
@@ -421,7 +499,7 @@ func build_first() -> void:
 ## opening builds one. True when every page is built.
 func prebuild_step() -> bool:
 	for sid: StringName in PREBUILD_ORDER:
-		if _screens.has(sid):
+		if _screens.has(sid) or not ThemeTown.offers("page:" + String(sid)):      # B5: a page the theme's town has not is never opened
 			continue
 		if not _pre_made.has(sid):
 			var t := Time.get_ticks_usec()
@@ -433,7 +511,7 @@ func prebuild_step() -> bool:
 		else:
 			_scr(sid)
 		return false
-	if not _book_ahead and _screens.has(&"journal"):
+	if not _book_ahead and _screens.has(&"journal") and ThemeTown.offers("page:journal.chronicle"):
 		_book_ahead = true
 		journal_screen.get_chronicle_summary()          # the last piece: the book behind the journal's chronicle tab
 		return false
@@ -517,6 +595,9 @@ func _fill_held(sid: StringName, opening := false) -> void:
 		page.call(&"refresh")
 
 
+var _undressed := {}               # pages built and closed whose dress is of the place he was in before
+## Tests only: closed pages are dressed on the spot, as before.
+static var planted_dress_at_once := false
 var _held := {}                    # page -> key -> what fills it when it is next asked for
 ## Tests only: closed pages are filled on the spot, as before.
 static var planted_fill_at_once := false
@@ -542,6 +623,11 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 					chronicle_screen.set_settlement(site)
 				open_screen(&"chronicle")
 			)
+		&"map":
+			(scr as MapScreen).close_asked.connect(close)
+			(scr as MapScreen).places_read = func(slot: int) -> Array:
+				var by: Callable = journal_screen.places_read
+				return by.call(slot) if by.is_valid() else []
 		&"crafting":
 			(scr as CraftingScreen).item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
 				if _screens.has(&"inventory"):
@@ -849,12 +935,12 @@ func set_culture_context(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
-	_apply_all_skins()
+	_apply_all_skins(true)
 
 
 func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
-	if _scr(screen_id, true) == null or not ThemeTown.offers("page:" + String(screen_id)):   # B5: a page the theme's town has not
+	if _scr(screen_id, true) == null or not _offers(screen_id):   # B5: a page the theme's town has not
 		return false
 	var was_open: bool = _open
 	_open = true
@@ -867,6 +953,7 @@ func open_screen(screen_id: StringName) -> bool:
 	_restore_page_theme(screen_id)
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
+	_give_room()
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
@@ -893,7 +980,7 @@ func focus_active_page() -> Control:
 	PadNav.follow_focus_in(scr)          # B9: rows below the fold stay in the d-pad's reach
 	var target: Control = PadNav.first_focusable(scr) if scr != null else null
 	if target == null:
-		target = _tab_buttons.get(_active_screen_id, null) as Control
+		target = get_tab_button(_active_screen_id)
 		if target != null and not target.is_visible_in_tree():
 			target = null
 	if target != null:
@@ -979,15 +1066,20 @@ func active_screen() -> Control:
 
 
 func cycle_tab(delta: int) -> StringName:
-	var order: Array[StringName] = get_tab_order()
+	var order: Array[StringName] = []
+	for sec: Dictionary in SECTIONS:
+		for sid: StringName in _pages_of(String(sec["id"])):
+			if sid != &"chronicle" or not &"books" in order:      # (the shelf stands for its books)
+				order.append(sid)
 	if order.is_empty():
 		return &""
 	if not _open:
 		open_screen(order[0])
 		return _active_screen_id
-	var idx: int = order.find(_active_screen_id)
+	var idx: int = order.find(_active_screen_id if _active_screen_id != &"chronicle" or not &"books" in order else &"books")
 	if idx < 0:
-		idx = 0
+		idx = 0 if delta > 0 else 1
+		idx -= delta if _active_screen_id == &"contents" else 0
 	var next_idx: int = posmod(idx + delta, order.size())
 	open_screen(order[next_idx])
 	return _active_screen_id
@@ -1021,13 +1113,13 @@ func get_tab_button_texts() -> Array[String]:
 	_ensure_ui()
 	var out: Array[String] = []
 	for sid: StringName in get_tab_order():
-		out.append((_tab_buttons[sid] as Button).text)
+		out.append(get_tab_button(sid).text)
 	return out
 
 
 func get_tab_button(screen_id: StringName) -> Button:
 	_ensure_ui()
-	return _tab_buttons.get(screen_id, null) as Button
+	return (_word_buttons.get(screen_id, null) if _word_buttons.has(screen_id) else _tab_buttons.get(String(screen_id), null)) as Button
 
 
 ## Handles canonical InputMap / InputBinder action IDs OR hotkey tokens for all 10 screens.
@@ -1202,6 +1294,12 @@ func _device_action_label(action_id: StringName, fallback: String) -> String:
 	return _resolved_action_label(action_id, fallback)
 
 
+## The key itself on the head's two buttons; without one an arrow, for "(unbound: previous page)" would push the words off the row.
+func _head_cap(action_id: StringName, arrow: String) -> String:
+	var t := _device_action_label(action_id, "")
+	return arrow if t == "" or t.begins_with("(") or t.length() > 9 else t
+
+
 func _resolved_hotkey_label(spec: Dictionary) -> String:
 	return _resolved_action_label(spec["action"] as StringName, "")
 
@@ -1210,12 +1308,17 @@ func _format_tab_text(spec: Dictionary) -> String:
 	return "%s [%s]" % [String(spec["label"]), _resolved_hotkey_label(spec)]
 
 
-func _apply_all_skins() -> void:
+## `closed_wait`: a page nobody looks at is dressed when it is next asked for (_scr). At each door and each wake all ten were
+## dressed again in one frame. The journal is not left out: the closed window wears its skin (_sync_host_skin_to_active).
+func _apply_all_skins(closed_wait := false) -> void:
 	if not _ui_built:
 		return
-	for sid: StringName in SCREEN_ORDER:
-		if _screens.has(sid):
-			_apply_skin_one(sid)
+	for sid: StringName in _screens.keys():
+		if closed_wait and not planted_dress_at_once and sid != &"journal" and not (_open and _active_screen_id == sid):
+			_undressed[sid] = true
+			continue
+		_undressed.erase(sid)
+		_apply_skin_one(sid)
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
@@ -1231,7 +1334,7 @@ func _apply_skin_one(sid: StringName) -> void:
 	var cultures := {
 		&"journal": origin_culture, &"inventory": origin_culture, &"map": origin_culture, &"market": m_cult,
 		&"crafting": c_cult, &"chronicle": w_cult, &"character": origin_culture, &"companions": origin_culture,
-		&"council": m_cult, &"crime": j_cult,
+		&"council": m_cult, &"crime": j_cult, &"books": w_cult, &"contents": origin_culture,
 	}
 	var scr: Control = _screens[sid]
 	if "page_culture_skin" in scr:
@@ -1338,14 +1441,12 @@ static func _plain_badge(raw: String) -> String:
 
 
 func _tab_label(sid: StringName) -> String:
+	if sid in SHELVES:
+		return ScreenWords.w("screen.hub.books" if sid == &"books" else "screen.hub.contents")
 	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		if spec["id"] == sid:
 			return String(spec["label"])
 	return String(sid).capitalize()
-
-
-func _is_realm_page(sid: StringName) -> bool:
-	return sid in M7_SCREEN_ORDER
 
 
 func _sync_host_skin_to_active() -> void:
@@ -1372,6 +1473,12 @@ func _sync_host_skin_to_active() -> void:
 	skin_updated.emit(player_slot, sid, active_skin_id)
 
 
+## The whole country on the map has the window to itself (map_screen.gd wants_window); every other page keeps title and tabs.
+func _give_room() -> void:
+	var scr := _screens.get(_active_screen_id, null) as Control
+	_win.give_page_all(scr != null and scr.has_method(&"wants_window") and bool(scr.call(&"wants_window")))
+
+
 func _sync_window_titles() -> void:
 	if _win == null:
 		return
@@ -1382,57 +1489,68 @@ func _sync_window_titles() -> void:
 		_shown_title = t
 		_shown_subtitle = st
 		_win.set_title(t, st)
+		_name_btn.text = t if _active_screen_id == &"contents" else _tab_label(sid)
+		_say_subtitle()
+
+
+## The page's own line beside the section's words. The journal's list and the map's column say theirs themselves.
+func _say_subtitle() -> void:
+	var sid := _active_screen_id
+	_sub_lbl.text = "" if sid in [&"", &"journal", &"map"] or sid in SHELVES else _shown_subtitle
+	_sub_lbl.visible = _sub_lbl.text != ""
+	_words_row.visible = _words.visible or _sub_lbl.visible
 
 
 func _sync_tab_bar() -> void:
 	if not _ui_built:
 		return
 	var shown: StringName = _active_screen_id if _active_screen_id != &"" else SCREEN_ORDER[0]
-	var realm_group: bool = _m7_tabs_active and _is_realm_page(shown)
-	var tab_px: int = Metrics.font(14, minf(text_scale, 1.1), 13)
+	var section := section_of(shown)
+	var tab_px: int = Metrics.font(14, minf(text_scale, 1.25), 13)
+	for sec: Dictionary in SECTIONS:
+		var id := String(sec["id"])
+		var tb: Button = _tab_buttons[id]
+		tb.text = ScreenWords.w(String(sec["label"]))
+		tb.visible = not _pages_of(id).is_empty()
+		tb.add_theme_font_size_override(&"font_size", tab_px)
+	_win.select_tab(section, false)
+	for id: String in _tab_buttons:
+		var tb: Button = _tab_buttons[id]
+		if id == section:
+			tb.remove_theme_stylebox_override(&"normal")
+		else:
+			var bare := StyleBoxEmpty.new()
+			var as_drawn := tb.get_theme_stylebox(&"hover")
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				bare.set_content_margin(side, as_drawn.get_margin(side))
+			tb.add_theme_stylebox_override(&"normal", bare)
+	var here := _pages_of(section)
+	_words.visible = here.size() > 1
 	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		var sid: StringName = spec["id"]
-		var tb: Button = _tab_buttons[sid]
-		tb.text = String(spec["label"])
-		tb.tooltip_text = _format_tab_text(spec)
-		tb.visible = _is_realm_page(sid) == realm_group and ThemeTown.offers("page:" + String(sid))
-		tb.add_theme_font_size_override(&"font_size", tab_px)
-	if _group_btn != null:
-		_group_btn.visible = _m7_tabs_active and M7_SCREEN_ORDER.any(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s)))
-		_group_btn.text = ScreenWords.w("screen.hub.journey") if realm_group else ScreenWords.w("screen.hub.realm")
-		_group_btn.tooltip_text = ScreenWords.w("screen.hub.journal_inventory_map_market") if realm_group \
-			else ScreenWords.w("screen.hub.character_companions_council")
-		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
-	_win.select_tab(String(shown), false)
+		var b := get_tab_button(sid)
+		b.tooltip_text = _format_tab_text(spec)
+	for sid: StringName in _word_buttons:
+		var wb: Button = _word_buttons[sid]
+		wb.text = _tab_label(sid)
+		wb.visible = sid in here
+		Page.word_tab(wb, window_theme, text_scale, sid == shown)
+	_say_subtitle()
+	for kb: Button in [_prev_btn, _next_btn]:
+		kb.custom_minimum_size.x = 52.0 * clampf(text_scale, 1.0, 1.25)      # whichever key it is, the words beside it stay where they are
+	_prev_btn.text = _head_cap(&"menu_tab_prev", "‹")
+	_next_btn.text = _head_cap(&"menu_tab_next", "›")
+	_prev_btn.tooltip_text = ScreenWords.w("screen.hub.previous_page")
+	_next_btn.tooltip_text = ScreenWords.w("screen.hub.next_page")
+	_name_btn.tooltip_text = ScreenWords.w("screen.hub.contents")
 	_win.close_button.tooltip_text = ScreenWords.w("screen.hub.close_2", {"resolved_action_labe": _resolved_action_label(&"menu_back", "")})
 	_tab_glyphs = UiKeyCapGlyphs.glyph_stamp()
-	if _hint_lbl != null:
-		_hint_lbl.text = ScreenWords.w("screen.hub.pages", {"device_action_label": _device_action_label(&"menu_tab_prev", ""), "device_action_label2": _device_action_label(&"menu_tab_next", "")})
-		_hint_lbl.tooltip_text = ScreenWords.w("screen.hub.previous_page_next_page")
-	if _book_btn != null:
-		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
-		_book_btn.tooltip_text = ScreenWords.w("screen.hub.open_the_chronicle_book", {"resolved_action_labe": _resolved_action_label(&"menu_secondary", "R")})
-		_book_btn.add_theme_font_size_override(&"font_size", tab_px)
-	if _worldline_btn != null:
-		_worldline_btn.visible = not worldline_requested.get_connections().is_empty()
-		_worldline_btn.tooltip_text = ScreenWords.w("screen.hub.what_has_followed_from_your", {"resolved_action_labe": _resolved_action_label(&"menu_tertiary", "F")})
-		_worldline_btn.add_theme_font_size_override(&"font_size", tab_px)
-	if _codex_btn != null:
-		_codex_btn.visible = not codex_requested.get_connections().is_empty()
-		_codex_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("hub.codex_button_hint")
-		_codex_btn.add_theme_font_size_override(&"font_size", tab_px)
-	if _ledger_btn != null:
-		_ledger_btn.visible = not ledger_requested.get_connections().is_empty()
-		_ledger_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("ledger.hub_button_hint")
-		_ledger_btn.add_theme_font_size_override(&"font_size", tab_px)
 
 
 func _on_window_tab_selected(id: String) -> void:
-	if id == GROUP_SWITCH_TAB:
-		var shown: StringName = _active_screen_id if _active_screen_id != &"" else SCREEN_ORDER[0]
-		open_screen(CORE_SCREEN_ORDER[0] if _is_realm_page(shown) else M7_SCREEN_ORDER[0])
-		return
-	open_screen(StringName(id))
+	var pages := _pages_of(id)
+	if not pages.is_empty():
+		open_screen(pages[0])
 
 
 func _sync_visibility() -> void:
@@ -1455,6 +1573,11 @@ func _process(dt: float) -> void:
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
+	if _win.fit_head(_name_btn):
+		_floor_dirty = true
+	if _active_screen_id == &"journal":
+		journal_screen.one_leaf = _win.head_is_short()
+	_give_room()
 	_fit_page_height(_floor_dirty)
 	if _floor_dirty:
 		_floor_dirty = false

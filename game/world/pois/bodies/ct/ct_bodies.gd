@@ -44,6 +44,7 @@ static func way_in(c: PoiCanvas, points: Array) -> void:
 ## Draws a part of the place with its middle moved by (ox, oz) voxels: hooks, lights and what moves go with it.
 static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
 	var n := [c.hooks.size(), c.lights.size(), c.flames.size(), (c.get_meta(&"movers", []) as Array).size()]
+	var green := [c.plants.size(), c.ribbons.size()]
 	c.cx += ox
 	c.cz += oz
 	part.call()
@@ -52,6 +53,10 @@ static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
 	var by := Vector3(ox, 0, oz) * PoiCanvas.S
 	for i in range(int(n[0]), c.hooks.size()):
 		c.hooks[i]["pos"] += by
+	for i in range(int(green[0]), c.plants.size()):
+		c.plants[i]["at"] = Transform3D(Basis.IDENTITY, by) * (c.plants[i]["at"] as Transform3D)
+	for i in range(int(green[1]), c.ribbons.size()):
+		c.ribbons[i]["pos"] += by
 	for i in range(int(n[1]), c.lights.size()):
 		c.lights[i]["pos"] += by
 	for i in range(int(n[2]), c.flames.size()):
@@ -329,6 +334,9 @@ static func shelf(c: PoiCanvas, x0: int, x1: int, y: int, z: int, things: Array,
 
 
 static func barrel(c: PoiCanvas, x: int, z: int, y := 0, hv := 7) -> void:
+	if PoiFine.on(c):
+		PoiFine.put(c, "barrel", c.at_m(c.cx + x, c.gy + y, c.cz + z), Basis(Vector3.UP, c.h(x, z, 61) * TAU), {"h": float(hv) * PoiCanvas.S, "r": 0.30})
+		return
 	c.disc("plank", c.cx + x, c.cz + z, 2.6, c.gy + y, c.gy + y + hv - 1, hv)
 	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + 1, c.gy + y + 1)
 	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + hv - 2, c.gy + y + hv - 2)
@@ -336,6 +344,10 @@ static func barrel(c: PoiCanvas, x: int, z: int, y := 0, hv := 7) -> void:
 
 ## A spoked wheel standing on the ground plane of its rim: centre (x, y, z), radius r, `thick` voxels wide along its axle ("x" or "z").
 static func wheel(c: PoiCanvas, role: String, x: int, y: int, z: int, r: int, axle: String, thick := 2) -> void:
+	if PoiFine.on(c) and role != "stone":                         # (a mill's stone is cut from the block)
+		var mid := Vector3(float(x), float(y), float(z)) * PoiCanvas.S + (Vector3(float(thick) * 0.5, 0.5, 0.5) if axle == "x" else Vector3(0.5, 0.5, float(thick) * 0.5)) * PoiCanvas.S
+		PoiFine.put(c, "wheel", mid, (Basis(Vector3.UP, PI * 0.5) if axle == "x" else Basis.IDENTITY) * Basis(Vector3.BACK, c.h(x, z, 62)), {"r": (float(r) + 0.5) * PoiCanvas.S, "wood": role})
+		return
 	for a in range(-r, r + 1):
 		for b in range(-r, r + 1):
 			var d := sqrt(float(a * a + b * b))
@@ -408,6 +420,7 @@ static func weather(c: PoiCanvas) -> void:
 static func mover(c: PoiCanvas, name_s: String, pivot: Vector3, half: Vector2, height_m: float, motion: Dictionary) -> PoiCanvas:
 	var all: Array = c.get_meta(&"movers", [])
 	var mc := PoiCanvas.new(c.style, half, height_m, 0.5, c.seed_v + all.size() * 101 + 7, c.state, c.gore)
+	PoiGem.open(mc)
 	all.append({"id": name_s, "at": pivot, "canvas": mc, "half": Vector3(half.x, height_m + 0.75, half.y)}.merged(motion))
 	c.set_meta(&"movers", all)
 	return mc
@@ -450,6 +463,7 @@ static func part_of(draw: Callable, id: String, c: PoiCanvas, spec: Dictionary) 
 					var v := mc.vol.get_voxel(i, y, k)
 					if v != 0:
 						c.vol.set_voxel(i - mc.cx + c.cx, y - hang_top(mc) + c.gy, k - mc.cz + c.cz, v)
+		PoiGem.brought(mc, c, Vector3i(c.cx, c.gy - hang_top(mc), c.cz), 0, false)
 
 
 static func hang_top(mc: PoiCanvas) -> int:

@@ -17,6 +17,7 @@ enum {UNSEEN, HALF_SEEN, SEEN}
 ## Tests only: the dark, or the crouch, counts for nothing, as before (planted faults).
 static var planted_no_dark := false
 static var planted_no_crouch := false
+static var planted_soft_run := false         # tests only (SL7): a run is no louder than a walk
 
 static var _doc: Dictionary = {}
 static var _words: Dictionary = {}
@@ -100,7 +101,7 @@ static func noise(valley: Object) -> float:
 	if crouched(valley):
 		return num("noise", "creep" if _moving(body_of(valley)) else "still", 0.2)
 	var a := body_of(valley)
-	return num("noise", "run", 2.0) if a != null and a.sprint_blend > 0.5 and _moving(a) else 1.0
+	return num("noise", "run", 2.0) if a != null and a.sprint_blend > 0.5 and _moving(a) and not planted_soft_run else 1.0
 
 
 ## The witness rows (ValleyPeople.observers_*) with what is to be seen and heard of him now. `by_fire`: the deed lights
@@ -112,8 +113,11 @@ static func mark_rows(valley: Object, rows: Array, by_fire := false, upright := 
 	var heard := 1.0 if upright else noise(valley)
 	if air >= 1.0 and body >= 1.0 and heard == 1.0:
 		return rows
+	var me := body_of(valley)
+	var room := WeWeatherLife.room_of(valley, me.global_position) if air < 1.0 and me != null else ""
 	for o: Dictionary in rows:
-		o["sight"] = air * body
+		# There is no fog in a lit room: who stands in it with him sees him as on a clear day. (QA, 30 December: "The fog hid you from Wendel", in the hall.)
+		o["sight"] = body if room != "" and WeWeatherLife.room_of(valley, o.pos as Vector3) == room else air * body
 		o["clear"] = body
 		o["hear"] = heard
 	return rows
@@ -208,6 +212,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	var law := ValleyLaw.of(lv.get(&"session"))
 	var th: Dictionary = law.thief(int(lv.get(&"local_slot"))) if law != null else {"eye_told": true}
-	if not bool(th.get("eye_told", false)):
+	if not bool(th.get("eye_told", false)) and (hud as ValleyHUD).free_to_say() and (hud as ValleyHUD)._status_toast_timer <= 0.0:      # a lesson waits until what happened has been read
 		th["eye_told"] = true
 		(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)
+		(hud as ValleyHUD).note_hint(word("eye_first"))

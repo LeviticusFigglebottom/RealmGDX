@@ -86,6 +86,9 @@ func _go() -> void:
 	if not bool(r.ok):
 		quit(u.finish())
 		return
+	var page := "\n".join(d.page_seen.keys())
+	var worlds: Array = ["The Old Empire", "Free Cities", "lords", "guild", "town", "notices", "settlements", "toll-taker", "carter"].filter(func(w: String) -> bool: return page.containsn(w))
+	u.check(d.page_seen.size() > 12 and worlds.is_empty() and page.contains("How hard a fight is"), "C1: New Journey's page under the theme offers no world and no rule of the default's (%d texts)" % d.page_seen.size(), [worlds, d.page_seen.keys()])
 	d.seen.clear()
 	d.read_card()
 	ThemeWording.overlaid.clear()

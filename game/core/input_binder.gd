@@ -8,6 +8,7 @@ extends RefCounted
 ##   - ZERO player singletons, ZERO raw RNG calls, ZERO var_to_bytes persistence.
 ##   - Persists per-slot custom bindings to `user://bindings_<slot>.cfg` outside world saves.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ACTIONS_REL_PATH := "input/actions.json"
 const DEFAULT_DEADZONE := 0.15
 const MAX_SLOT := 254
@@ -545,6 +546,17 @@ static func event_to_token(ev: InputEvent) -> String:
 	return ""
 
 
+## Which button of the mouse goes down with this event: &"left", &"right", &"middle", &"wheel_up", &"wheel_down", or &"" for anything else.
+## For pages that answer the pointer itself (a right click on a row, the wheel over a number): what the pointer does there is fixed and no
+## key of his own, so it is no action of actions.json; the raw buttons stay in this file.
+static func pointer_press(ev: InputEvent) -> StringName:
+	var mb := ev as InputEventMouseButton
+	if mb == null or not mb.pressed:
+		return &""
+	var token: Variant = _MOUSE_TOKEN_MAP.find_key(int(mb.button_index))
+	return StringName(String(token).trim_prefix("MOUSE_BUTTON_").to_lower()) if token != null else &""
+
+
 static func human_label(token: Variant) -> String:
 	if token == null:
 		return "Unbound"
@@ -552,7 +564,7 @@ static func human_label(token: Variant) -> String:
 	if t == "":
 		return "Unbound"
 	if _HUMAN_LABELS.has(t):
-		return String(_HUMAN_LABELS[t])
+		return ScreenWords.row("controls.key." + t.to_lower(), String(_HUMAN_LABELS[t]))
 	var chord := pad_chord_parts(t)
 	if not chord.is_empty():
 		return "%s + %s" % [human_label(chord[0]), human_label(chord[1])]

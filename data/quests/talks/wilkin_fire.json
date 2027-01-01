@@ -1,0 +1,123 @@
+{
+ "id": "wilkin_fire",
+ "who": "wilkin",
+ "owner": "wilkin",
+ "starts_when": [
+  "by_fire == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "when": [
+      "by_his_hand == true"
+     ],
+     "say": "They told me who did it.", "feel": "stern"
+    },
+    {
+     "when": [
+      "marta_dead == true",
+      "by_his_hand == false"
+     ],
+     "say": "She'd have had the lamp in the window.", "feel": "grief"
+    },
+    {
+     "when": [
+      "by_his_hand == false"
+     ],
+     "say": "I keep thinking about the old man. Who buys six barrels of oil and leaves the salt?", "feel": "weary"
+    }
+   ],
+   "again": [
+    {"say": "It's you.", "feel": "weary"}
+   ],
+   "rows": [
+    {
+     "id": "where",
+     "say": "Where did he go with it?",
+     "answer": [
+      {"say": "Down the hill, with his handcart, in the dark. Six barrels of oil, and he never lit a lamp.", "feel": "worried"}
+     ],
+     "when": [
+      "by_his_hand == false"
+     ]
+    },
+    {
+     "id": "well",
+     "say": "How are you?",
+     "answer": [
+      "Warm. She keeps feeding me."
+     ],
+     "when": [
+      "by_his_hand == false",
+      "marta_dead == false"
+     ]
+    },
+    {
+     "id": "find",
+     "say": "I'll find out who he was.",
+     "when": [
+      "howe_here == true",
+      "howe == false",
+      "sergeant == false",
+      "by_his_hand == false"
+     ],
+     "to": "howe",
+     "answer": [
+      {"say": "There's only one place anybody talks about.", "feel": "worried"}
+     ]
+    },
+    {
+     "id": "rest",
+     "say": "Get some rest.",
+     "ends": true,
+     "answer": [
+      {"say": "I've slept for two days. I'll sit a bit.", "feel": "weary"}
+     ],
+     "when": [
+      "by_his_hand == false"
+     ]
+    },
+    {
+     "id": "go",
+     "say": "I'll go.",
+     "when": [
+      "by_his_hand == true"
+     ],
+     "ends": true,
+     "answer": [
+      {"say": "Go.", "feel": "stern"}
+     ]
+    }
+   ]
+  },
+  "howe": {
+   "says": [
+    {"say": "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better.", "feel": "worried"}
+   ],
+   "again": [
+    "That howe is still dark, if you were wondering. I was."
+   ],
+   "rows": [
+    {
+     "id": "look",
+     "say": "I'll have a look at it.",
+     "do": "howe",
+     "ends": true,
+     "answer": [
+      "Not tonight, you won't. Eat first."
+     ]
+    },
+    {
+     "id": "leave",
+     "say": "Let it be dark.",
+     "do": "howe_no",
+     "ends": true,
+     "answer": [
+      "That's what I'd do."
+     ]
+    }
+   ]
+  }
+ }
+}

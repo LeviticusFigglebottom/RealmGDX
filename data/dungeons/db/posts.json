@@ -43,7 +43,8 @@
   "times": 2,
   "watch": [1, 1, 2, 2, 3, 3],
   "clear_m": 14.0,
-  "card_s": 8.0
+  "card_s": 8.0,
+  "hearth": {"doc": "A fire laid by hand before a lord's door (a rest with hearth: true): it burns always, mends the whole of him, nobody comes to it, and what is kept warm by it fills his draughts up to these, once and once more for every fall in the place.", "fills": [["healing_draught", 2]]}
  },
  "den": {
   "doc": "What every den asks before its boss. round: a crawl that comes out behind him, who does not know it (the first blow counts double; his hoard can be lifted low while he does not look). trap: a thing hung over the middle of his hall, let go from the door: hurt of his full health and reel_s on his knees when he stands under it (within under_m), nothing when he does not. riddle: a question cut by the way in, three answers, one try: right, and he goes; wrong, and he comes. minds: the archetypes that would keep their word to a riddle.",

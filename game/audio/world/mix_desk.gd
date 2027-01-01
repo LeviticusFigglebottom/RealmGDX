@@ -112,6 +112,8 @@ func tick(dt: float, f: SoundFacts) -> void:
 	var states: Dictionary = cfg.get("states", {})
 	if f.talking or _speech_heard():
 		hold(&"speech", float((states.get("speech", {}) as Dictionary).get("hold_s", 0.5)))
+	if f.talking:
+		hold(&"talk", float((states.get("talk", {}) as Dictionary).get("hold_s", 0.5)))
 	if f.in_fight:
 		hold(&"danger", float((states.get("danger", {}) as Dictionary).get("hold_s", 2.0)))
 	if f.paused:
@@ -182,7 +184,7 @@ func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue
 	var mine: float
 	if has_ear:
 		var d0 := ear.distance_to(at)
-		mine = -80.0 if (reach > 0.0 and d0 >= reach) else volume_db - 20.0 * log(maxf(d0 * 0.4, 0.35)) * INV_LN10
+		mine = -80.0 if (reach > 0.0 and d0 >= reach) else volume_db - 20.0 * log(maxf(d0 / 2.5, 0.35)) * INV_LN10
 	else:
 		mine = volume_db
 	if mine < _silent_below_db:

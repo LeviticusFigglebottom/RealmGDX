@@ -101,6 +101,12 @@ func _journey() -> void:
 	await _frames(6)
 	_ok("FRIEND", "he comes: at war beside his friend, the pact stands", v.session.directive_desk().wars(v.local_slot).any(func(w: Dictionary) -> bool: return int(w.realm) == foe) and bool(_court(int(k.realm)).get("pact", false)),
 		str(_told("call_answered")) + str(_told("call_refused")))
+	var rb := ValleyBattle.of(v).realm_battle()
+	var met := rb.find_meeting(v.local_slot)
+	RealmBattle.planted_at_once = true
+	var at_once := rb.find_meeting(v.local_slot)
+	RealmBattle.planted_at_once = false
+	_ok("MUSTER", "before the hour of the march nobody fights, though the hosts muster side by side; planted, they fall on each other at once", met.is_empty() and not ValleyBattle.of(v).is_active() and not at_once.is_empty(), str(at_once))
 	await _to_court(k)
 	await _click("break_pact:")
 	text = await _wait_card("envoys")
@@ -129,8 +135,11 @@ func _journey_embassy() -> void:
 	var came := await _hear_person("embassy", "Hear the envoy")
 	_ok("EMBASSY", "the envoy walks in and is heard by the interact key; no card opens before that", bool(came.ok), String(came.detail))
 	var text := String(came.text)
+	var now: Array = desk.embassies(v.local_slot)          # as it stands when he is heard: hours go by while he walks up, and their levy with them
+	if not now.is_empty():
+		k = now[0]
 	_ok("EMBASSY", "the card says who asks what, both hosts, and until when", text.contains(String(k.ruler_name)) and text.contains("%d men" % int(k.men)) and text.contains("days from now")
-		and (text.contains("%d copper" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
+		and (text.contains("%d coin" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
 	await _click("embassy_later")
 	await _press(&"quick_save")
 	await _frames(4)

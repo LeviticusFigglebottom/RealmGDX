@@ -7,7 +7,7 @@ extends RefCounted
 ##   SIGHT    eyes() / scent(): the share of their sight those who look at the player keep now (people; beasts by the
 ##            better of eyes and nose). A torch or lantern in his hand undoes the dark. Read by the witnesses
 ##            (ValleyDeedsPresenter.observers), the watch's pursuit, the crag's men, wolves, stags, lairs, herds, places.
-##   PEOPLE   when the weather turns, ResidentScheduleTable.sky_turned moves people (town_acts "weather_wet" and
+##   PEOPLE   when the weather turns, or a front is so near that it is time to go (WeFront.asks), ResidentScheduleTable.sky_turned moves people (town_acts "weather_wet" and
 ##            "weather_hard"), each a few minutes apart; children are called in, two keepers cover their stalls and go,
 ##            the others trade on under the awning; hens, dogs and cats go under a wall; lamps burn in a gloom.
 ##   SIGNS    before a change people remark on it in passing, the old more than others; asked in a talk, anyone answers.
@@ -32,6 +32,8 @@ static var _doc: Dictionary = {}
 var director: AiDirector = null
 var weather := "clear"
 var shelter: StringName = &""
+var early := false                   # they go in before it is here: they have seen it come
+var planted_blind := false           # tests: nobody sees it come
 var foul_ahead := false              # rain or worse within SIGN_H hours: the birds fly low
 var said: Array[String] = []         # what was shown to the player here (tests)
 
@@ -68,6 +70,23 @@ static func on(valley: Object) -> WeWeatherLife:
 	return (d as AiDirector).weather_life if d is AiDirector and is_instance_valid(d) else null
 
 
+## The town's lit room `p` is in ("" out of doors): the Flagon's hall and the council's.
+static func room_of(valley: Object, p: Vector3) -> String:
+	if planted_fog_within or not valley is Node or not is_instance_valid(valley):
+		return ""
+	var w: Variant = valley.get(&"world")
+	if not w is Node or not is_instance_valid(w):
+		return ""
+	var land: Variant = (w as Node).get(&"landscape")
+	if land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", p)):
+		return "hall"
+	var council := CouncilRoom.of(w as Node)
+	return "council" if council != null and council.holds(p) else ""
+
+
+static var planted_fog_within := false      # tests only (test_killing_in_the_hall KH10): the fog goes through the walls
+
+
 func bind(p_director: AiDirector) -> void:
 	director = p_director
 	hamlet = HamletSky.new()
@@ -84,6 +103,11 @@ func _valley() -> Node:
 static func _slot(v: Object) -> int:
 	var n: Variant = v.get(&"local_slot") if is_instance_valid(v) else null
 	return int(n) if n is int else 0
+
+
+## The valley's minute, absolute (a bare host without a journey: the hour of the day).
+func _absolute(v: Node) -> int:
+	return ValleyOrientation.visible_minute(v) if v != null and v.get(&"session") is ValleySession else int(_minute())
 
 
 func _minute() -> float:
@@ -141,10 +165,12 @@ func read(first := false) -> void:
 		r.gloomy = WeatherActs.gloom(v)
 	for y: YardAnimals in (director._yards() if director != null else []):
 		y.sheltering = shelter != &""
-	var now := WeatherActs.shelter(v)
+	var at := _absolute(v)
+	var now := WeFront.asks(v, at) if not planted_blind else WeatherActs.shelter(v)      # what is here, or stands over the land and is here before one is home
+	early = now != WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
 		director.settlements.sky(crowd_asks(now), m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
-	_send_beasts(now, first or _leapt > 0.0)
+	_send_beasts(WeFront.asks(v, at, true) if not planted_blind else now, first or _leapt > 0.0)
 	if now == shelter and not first:
 		return
 	var was := shelter
@@ -167,8 +193,8 @@ func read(first := false) -> void:
 	if now == &"":
 		_calls.append({"lines": doc().get("passed", []), "who": "any", "left": CALL_FOR_S * 2.0})
 	elif was != &"hard":
-		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(String(now), []), "who": "mother", "left": CALL_FOR_S})
-		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing", []), "who": "any", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("calls", {}) as Dictionary).get(("before_" if early else "") + String(now), []), "who": "mother", "left": CALL_FOR_S})
+		_calls.append({"lines": (doc().get("hamlet_sky", {}) as Dictionary).get("washing_before" if early else "washing", []), "who": "any", "left": CALL_FOR_S})
 		if now == &"hard":
 			_calls.append({"lines": doc().get("goods", []), "who": "keeper", "left": CALL_FOR_S})
 
@@ -296,7 +322,7 @@ func sign_line(key: String, room: int) -> String:
 	var a := r.agent(key) if r != null else null
 	if a == null or director.gate == null or a.age == CHILD:
 		return ""
-	var c := WeatherActs.coming(_valley(), SIGN_H)
+	var c := coming_said(_valley(), SIGN_H)
 	var rows: Dictionary = (doc().get("signs", {}) as Dictionary).get(String(c.get("state", "")), {})
 	if rows.is_empty():
 		return ""
@@ -314,12 +340,18 @@ func sign_line(key: String, room: int) -> String:
 	return String(director.gate.line_memory().pick(director.gate.memory_slot, "ambient", pool, {"speaker": a.eid, "quiet_when_spent": true}).get("text", ""))
 
 
+## WeatherActs.coming as people name it: rain that will fall half ice is "sleet" to them, and they say it before anything else.
+static func coming_said(from: Variant, hours: int) -> Dictionary:
+	var sl := WeatherActs.sleet_in_h(from, hours)
+	return {"state": "sleet", "in_hours": sl} if sl > 0.0 else WeatherActs.coming(from, hours)
+
+
 ## The answer to "What will the weather do?": what truly comes, with the rough hour. `old`: with a knee of their own.
 func answer(npc: int, old := false) -> String:
 	var v := _valley()
-	var c := WeatherActs.coming(v, 12)
+	var c := coming_said(v, 12)
 	var pick := npc + (director.clock.day() if director != null and director.clock != null else 0)
-	var pool: Array = ((doc().get("holds", {}) as Dictionary).get(WeatherActs.state(v), []) if c.is_empty() \
+	var pool: Array = ((doc().get("holds", {}) as Dictionary).get("sleet" if WeatherActs.sleet(v) and WeatherActs.state(v) == "rain" else WeatherActs.state(v), []) if c.is_empty() \
 		else (doc().get("answers", {}) as Dictionary).get(String(c["state"]), [])) as Array
 	if pool.is_empty():
 		return ""
@@ -335,7 +367,7 @@ func answer(npc: int, old := false) -> String:
 	var knee: Array = doc().get("knee", [])
 	var ws := WeatherActs.sim_of(v)
 	var dry: Array = doc().get("drought", [])
-	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm"]):
+	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm", "sleet"]):
 		return String(dry[posmod(pick, dry.size())]) + t
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
 
@@ -376,6 +408,7 @@ func talk_weather() -> String:
 		"heatwave": return "heat"
 		"blizzard": return "snow"
 		"sandstorm": return "wind"
+		"rain": return "sleet" if WeatherActs.sleet(_valley()) else "rain"
 	return WeatherActs.state(_valley())
 
 
@@ -441,7 +474,7 @@ func shut_stall_line() -> String:
 			still.append(a.speaker.get_slice(" ", 0))
 	if gone.is_empty():
 		return ""
-	var h := WeatherActs.fair_in_h(_valley())
+	var h := WeFront.fair_in_h(_valley())
 	var at := float(m) / 60.0 + h
 	var w: Dictionary = doc().get("when", {})
 	var back := String(w.get("morning", "")) if h < 0.0 or at >= STALLS_TO_H else when_word(float(m), h)

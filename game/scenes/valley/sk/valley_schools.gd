@@ -58,7 +58,8 @@ func teachers(lv: Node, sid: String) -> Array:
 	var rows := tl.towns(lv)
 	var b := book_of(lv)
 	var mine: Dictionary = b.state(_slot(lv)).get("schools", {}) if b != null else {}
-	var key := "%d:%s:%d" % [tl.region_plans, tl._towns_key, mine.size()]
+	var day := _day(lv)
+	var key := "%d:%s:%d:%d" % [tl.region_plans, tl._towns_key, mine.size(), TownSchools.road_week(day)]
 	if key != _plans_of:
 		_plans.clear()
 		_plans_of = key
@@ -74,20 +75,35 @@ func teachers(lv: Node, sid: String) -> Array:
 			var k := String((e["town"] as Dictionary)["sid"])
 			if folk.has(k):
 				places.append({"town": e["town"], "businesses": e["businesses"], "residents": folk[k]})
-		_plans = TownSchools.plan_all(int(_session(lv).get(&"world_seed")), places, mine)
+		_plans = TownSchools.plan_all(int(_session(lv).get(&"world_seed")), places, mine, day)
 	return _plans.get(sid, [])
 
 
 func teacher(lv: Node, id: String) -> Dictionary:
+	if id == TownSchools.ROAD_ID:
+		return on_the_road(lv)
 	for t: Dictionary in teachers(lv, id.get_slice(":", 0)):
 		if String(t["id"]) == id:
 			return t
 	return {}
 
 
-## The teacher who keeps the house `bid`, {} when nobody there teaches.
+## The master who travels this country ({} where a city has its mages' house), wherever he is this week.
+func on_the_road(lv: Node) -> Dictionary:
+	teachers(lv, "s0")                      # (the plans are laid)
+	for sid: String in _plans:
+		for t: Dictionary in _plans[sid]:
+			if String(t["id"]) == TownSchools.ROAD_ID:
+				return t
+	return {}
+
+
+## The teacher who keeps the house `bid`, or is a guest there; {} when nobody there teaches.
 func at_house(lv: Node, bid: String) -> Dictionary:
-	return teacher(lv, bid)
+	for t: Dictionary in teachers(lv, bid.get_slice(":", 0)):
+		if String(t["bid"]) == bid:
+			return t
+	return {}
 
 
 ## The teacher who is the resident `a` of a country place.
@@ -141,7 +157,13 @@ static func _magic_left(lv: Node, t: Dictionary) -> Array:
 func about(lv: Node, sid: String) -> Array:
 	var open: Array = []
 	var out: Array = []
+	var far := on_the_road(lv)
+	if not far.is_empty():
+		var here := String(far["sid"]) == sid
+		out.append(TownSchools.word("about_road" if here else "about_road_far", {"who": far["who"], "house": far["house"], "town": far["town"], "what": TownSchools.list_words(far["magic"])}))
 	for t: Dictionary in teachers(lv, sid):
+		if String(t["id"]) == TownSchools.ROAD_ID:
+			continue
 		if bool(t["dark"]):
 			out.append(TownSchools.word("about_dark", {"house": t["house"]}))
 		elif String(t["key"]) != "":

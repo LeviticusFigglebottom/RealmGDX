@@ -304,7 +304,7 @@ func go_to(id: String) -> bool:
 			return true
 		var a := TAU * float(t) / 6.0
 		await walk(sp + Vector3(cos(a), 0.0, sin(a)) * 1.5, 0.5, 8.0)
-	note("at %s: %.1f m short, the key offers '%s' (%s)" % [id, left, prompt(), str(v.interact_target().get("id", ""))])
+	note("at %s: %.1f m short, from %s, the key offers '%s' (%s)%s" % [id, left, at(), prompt(), str(v.interact_target().get("id", "")), ", a page is open" if v._is_any_modal_open() else ""])
 	return false
 
 

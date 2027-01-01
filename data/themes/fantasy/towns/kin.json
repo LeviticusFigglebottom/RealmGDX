@@ -1,7 +1,7 @@
 {
  "format": "realm-town-kin",
  "schema_version": 1,
- "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `by_world` (the same errand in the words of the land: the first entry whose `need` the world's facts meet, as in sights.json, lays its words over the kind's), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
+ "doc": "Cloud PR part `kin` (game/world/townlife/parts/town_kin.gd, TownKin; the body is parts/kin_caller.gd): somebody of the past the player chose comes to them on the first evening, says their name, says what is between them and wants one thing. `kinds` goes by the kind of the opening tie (JourneyStart.resolve_opening_tie: debt_owed, kin, mentor, rival, heirloom, counsel); one who took over a life and answers to a lord (liege) is met by whoever they are wed to (wed; wed_high for those of high_roles), else by the one their household owes (tally). A kind: `tie` (the card's second line), `op` (what the caller thinks of the player at first, -100..100), `by_world` (the same errand in the words of the land: the first entry whose `need` the world's facts meet, as in sights.json, lays its words over the kind's), `greets` (one is chosen by the world and the person; each says {name} and the tie), `ask` (the want), then either `pay` (coppers; `pay_word`, `later_word`, `later_said`) or `step` (a place of data/ai/belorgard_places.json: zone, anchor, index; `how` key by the interact key, pass by going there) with `accept`, `report` and `gift` (coppers given back); `item` is a thing handed over. `refuse`, `refused`, `thanks`, `after_done`, `after_refused` are the rest of the talk; `fame_done`, `fame_refused` move the name the player has in the town. `own`: who of the walked town a past made in the creator is with, by the tie's kind; `sum` is the one sum told of it anywhere (none: nothing is owed) and `sum_words` the same in words, `row` opens their talk `scene` (data/quests/talks), `where` is where they are found. `townsmen`: keys of data/ai/belorgard_residents.json, who stands in where the history knows nobody living there. Tokens: {name} the player's first name, {full} the whole of it, {caller} the caller's name, {who} the name and trade, {sum}, {gift}. A goal is at most 96 letters.",
  "from_hour": 17,
  "until_hour": 22,
  "day_from_hour": 8,
@@ -23,6 +23,14 @@
  "tally_roles": ["merchant", "artisan", "farmer", "fisher", "herder", "laborer"],
  "high_roles": ["ruler", "heir", "noble"],
  "townsmen": {"debt_owed": ["marta_quillfeather", "harl_tenpenny"], "kin": ["wendel_marsh", "edyth_barrow"], "mentor": ["odile_vane", "edyth_barrow"], "rival": ["harl_tenpenny", "dain_copper"], "heirloom": ["dain_copper", "harl_tenpenny"], "counsel": ["rowan_ash", "ser_aldric"], "tally": ["marta_quillfeather", "maelis_coin"]},
+ "beside": {
+  "mentor": "You're the one {who} taught. {who} always said you asked too many questions. Do you still?",
+  "kin": "You're {who}'s kin. You have the chin. I held you when you were a baby, and you were sick on me.",
+  "debt_owed": "Hold on, I know your face. You owe {who} money, and you owe me too. A hundred and twenty coppers.",
+  "debt_due": "There you are. {who} owes you money, I hear, and so do I. A hundred and twenty coppers. I haven't forgotten.",
+  "rival": "You again. {who} said you'd turn up. I haven't forgotten the last time either, so watch your step.",
+  "heirloom": "You've come about your grandfather's compass. {who} has it. I only ever saw it on the table."
+ },
  "kinds": {
   "debt_owed": {
    "tie": "You owe money to {caller}",
@@ -72,12 +80,16 @@
      "need": {
       "hungry": true
      },
-     "ask": "My eyes are not what they were. They mark on the board at the granary who has come in at dusk. See whether there's a stroke against my name for last night, or whether I only dreamt that I went.",
+     "greets": [
+      "{name}. Come to the light, so that I can see it's you. I taught you once, and I like to know where everybody is by dusk.",
+      "{name}! In out of the wind. I taught you your numbers, and it's a number I want."
+     ],
+     "ask": "I can't tell chalk from dirt any more. There's a board at the granary with all our names on it, and everyone who is home by dusk gets a stroke of chalk. Go and read it. Was I home last night, or did I only dream it?",
      "step": {
-      "goal": "Look for {caller}'s stroke on the board at the granary.",
+      "goal": "Read the board at the granary: was {caller} home last night? A chalk stroke is a yes.",
       "said": "There are eleven strokes against the name of {caller}. The last is for tonight, and it isn't noon."
      },
-     "remind": "The board at the granary. My name, and the strokes after it. You could count to twenty when I had done with you.",
+     "remind": "The board at the granary. Find my name. A stroke of chalk after it for every night I was home. You could count to twenty when I had done with you.",
      "report": "You came in. There's a stroke for tonight already",
      "thanks": "For tonight? Then somebody means to see to it that I'm not missed. Take {gift}. I shall come in twice.",
      "after_done": "It was the woman at the fire who put it in. She says that she likes to have one she can be sure of.",
@@ -90,7 +102,11 @@
        "vast"
       ]
      },
-     "ask": "My eyes are not what they were. The capital has counted us, and the list hangs on the board at the granary. Read me what it says that I am. All of it, if you please, and don't be kind.",
+     "greets": [
+      "{name}. Stand up straight. I taught you once, and in this realm somebody is always writing it down.",
+      "{name}! I taught you your letters. The capital has most of them now."
+     ],
+     "ask": "I hold it as far off as my arm goes, and it gets no clearer. The capital has counted us, and the list hangs on the board at the granary. Read me what it says that I am. All of it, if you please, and don't be kind.",
      "step": {
       "goal": "Read what the capital's list on the granary board says of {caller}.",
       "said": "{caller}: deceased, nine years ago. Two sacks owing."
@@ -109,7 +125,11 @@
        "colony"
       ]
      },
-     "ask": "My eyes are not what they were. When we came, somebody wrote on the board at the granary what each of us had brought. I should like to hear what it was. I tell it larger every year.",
+     "greets": [
+      "{name}! All this way, and the first face I know is one that I used to rap over the knuckles.",
+      "{name}. I taught you once, in a room with a roof on. Do you remember roofs?"
+     ],
+     "ask": "There isn't a pair of spectacles within a month of here. When we came, somebody wrote on the board at the granary what each of us had brought. I should like to hear what it was. I tell it larger every year.",
      "step": {
       "goal": "Read on the granary board what {caller} brought here.",
       "said": "{caller}: one goose, one spade, and a chair with three legs."
@@ -125,7 +145,11 @@
      "need": {
       "borders": true
      },
-     "ask": "My eyes are not what they were. My sacks at the granary have a lord's mark on them, and I've paid two lords this year. Read the board and tell me whose I am.",
+     "greets": [
+      "{name}. Whose are you this week? No, don't tell me. I taught you once, and that will have to do.",
+      "{name}! I taught you your letters, and three lords have changed the spelling since."
+     ],
+     "ask": "My sacks at the granary have a lord's mark on them. I can see that it's a mark, and no more, and I've paid two lords this year. Read the board and tell me whose I am.",
      "step": {
       "goal": "Read on the granary board whose mark stands against {caller}.",
       "said": "Two marks stand against the name of {caller}. One has been crossed out. The other is still wet."
@@ -143,7 +167,11 @@
        "min": 3
       }
      },
-     "ask": "My eyes are not what they were. I scratched a map on the board at the granary, when I was your age, of a door I'd found under the hills. Go and see whether it's still there. The map, I mean. I know that the door is.",
+     "greets": [
+      "{name}. I taught you once. You never could pass a hole without putting your head in it.",
+      "{name}! I taught you your letters. I ought to have taught you knots."
+     ],
+     "ask": "I can't read my own hand now. I scratched a map on the board at the granary, when I was your age, of a door I'd found under the hills. Go and see whether it's still there. The map, I mean. I know that the door is.",
      "step": {
       "goal": "Look for {caller}'s map on the board at the granary.",
       "said": "The map is still there: a hill, a tree, a door. In another hand somebody has scratched a second door beside it."
@@ -227,7 +255,7 @@
    ],
    "ask": "Nobody has seen you at the granary for a month, and people who count sacks also count absences. Go and stand before the door, only long enough to be seen.",
    "accept": "Then they shall see me",
-   "step": {"at": ["granary", "door", 0], "how": "pass", "goal": "Be seen before the door of the granary.", "said": "Two carters take their hats off, and a third pretends that he has none. You have been seen."},
+   "step": {"at": ["granary", "door", 0], "how": "pass", "goal": "Go and stand by the granary's door for a moment, so that people see you.", "said": "Two carters take their hats off, and a third pretends that he has none. You have been seen."},
    "remind": "The door of the granary. You need not say anything. It is better if you don't.",
    "report": "I have been seen",
    "refuse": "Let them talk",
@@ -301,7 +329,15 @@
    "fame_refused": -3
   }
  },
+ "own": {
+  "debt_owed": {"key": "marta_quillfeather", "name": "Marta Quillfeather", "role": "innkeeper", "sum": 120, "sum_words": "a hundred and twenty coppers", "scene": "past_slate", "row": "About my slate.", "where": "at the Flagon"},
+  "kin": {"key": "wendel_marsh", "name": "Wendel Marsh", "role": "farmer", "scene": "past_kin", "row": "You wrote to me.", "where": "at his farm"},
+  "mentor": {"key": "odile_vane", "name": "Sister Odile Vane", "role": "priest", "scene": "past_teacher", "row": "You taught me my letters.", "where": "at the chapel"},
+  "rival": {"key": "dain_copper", "name": "Dain Holloway", "role": "broker", "scene": "past_rival", "row": "You and I have business.", "where": "at the Flagon, once the market is shut"},
+  "heirloom": {"key": "maelis_coin", "name": "Maelis Pryor", "role": "factor", "sum": 18, "sum_words": "eighteen coppers", "scene": "past_compass", "row": "You have my grandfather's compass.", "where": "at the Flagon, once the market is shut"}
+ },
  "words": {
+  "where": "by the well",
   "arrive": "Somebody calls your name across the street: {who}.",
   "prompt": "Speak with {caller}, who called your name",
   "prompt_after": "Speak with {caller}",
@@ -314,10 +350,10 @@
   "bought": "You pay {caller} {sum}, and the compass is yours again.",
   "gift": "{caller} gives you {gift}.",
   "short": "You have not got {sum}.",
-  "tell": "Now tell {caller}, by the well.",
+  "tell": "Now tell {caller}, {where}.",
   "not_yet": "I wait here by the well. It will keep, but not for ever.",
-  "goal_report": "It is done. Tell {caller}, by the well.",
-  "goal_pay": "Pay {caller} {sum}, by the well.",
+  "goal_report": "It is done. Tell {caller}, {where}.",
+  "goal_pay": "Pay {caller} {sum}, {where}.",
   "gone_unheard": "{caller} asked after you for three days and has gone home. The well knows that you did not come.",
   "gone_late": "You did not keep your word to {caller}. The well has heard of it."
  }

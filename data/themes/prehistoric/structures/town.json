@@ -97,12 +97,24 @@
   [-11.0, 26.0, 2.0]
  ],
  "offers": [
-  "rule:*",
-  "!rule:politics.directive_wall_cost",
-  "!rule:politics.tax_cp_per_coin",
-  "!rule:politics.war_upkeep",
-  "!rule:player.watch_shift_pay",
+  "rule:combat.*",
+  "!rule:combat.arms_level",
+  "!rule:combat.autoresolve_variance",
+  "rule:player.needs",
+  "rule:player.skill_rate",
+  "rule:time.day_length_min",
+  "rule:time.days_per_season",
+  "rule:time.start_season",
+  "rule:weather.*",
+  "rule:world.climate",
+  "rule:content.gore*",
+  "rule:camera.default",
+  "rule:tone.audio_variety",
+  "rule:dialogue.bark_rate",
   "theme_site:*",
+  "theme_quarry:*",
+  "heap:*",
+  "town_dead:help:*",
   "talk:*",
   "line:greet",
   "line:life",
@@ -148,7 +160,7 @@
   "dev_console"
  ],
  "systems": [
-  "weave",
+  "life:own_life", "weave",
   "needs"
  ]
 }

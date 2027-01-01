@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -102,14 +103,11 @@ static func _goat(c: PoiCanvas, x: int, z: int) -> void:
 
 ## A dead tree hung with bottles: they catch any light there is.
 static func _bottles(c: PoiCanvas, x: int, z: int) -> void:
-	B.limb(c, "deadwood", Vector3(x, -2, z), Vector3(x, 26, z), 3.0, 1.6)
-	for a in 7:
-		var ang := a * TAU / 7.0 + c.rrange(-0.2, 0.2)
-		var from := Vector3(x, 14 + a * 2, z)
-		var to := from + Vector3(cos(ang) * 14.0, 8.0, sin(ang) * 14.0)
-		B.limb(c, "deadwood", from, to, 1.4, 0.7)
+	var ends := Green.put(c, "snag", x / 8.0, z / 8.0, 4.4)
+	for a in mini(ends.size(), 9):
+		var tip := ends[a] - Vector3(c.cx, c.gy, c.cz)
 		for q in 2:
-			var p := from.lerp(to, 0.6 + 0.35 * q)
+			var p := tip.lerp(Vector3(x, tip.y, z), 0.3 * q)
 			var ln := c.rint(2, 5)
 			B.box(c, "rope", int(p.x), int(p.y) - ln, int(p.z), int(p.x), int(p.y), int(p.z))
 			B.box(c, "water" if (a + q) % 3 else "crystal", int(p.x), int(p.y) - ln - 3, int(p.z), int(p.x) + 1, int(p.y) - ln - 1, int(p.z) + 1)

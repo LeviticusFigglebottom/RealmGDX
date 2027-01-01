@@ -28,8 +28,6 @@ static var _cfg: Dictionary = {}
 var host: Node = null
 var state: Dictionary = {}           # {sid, town, realm, realm_name, kind, days, target, tax, troops, walls}
 var applied_bp := 0                  # the stall surcharge in force (bp)
-var _base_mult: Dictionary = {}      # good -> the multiplier before the surcharge
-var _applied_mult: Dictionary = {}   # good -> the multiplier written
 var levy_ids: Array[String] = []
 var grumbles := 0
 var last_grumble := ""
@@ -191,17 +189,16 @@ func _apply_prices(want_bp: int) -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
-	var m: Dictionary = s.surfaces.market.price_mult_bp
-	for g: Variant in m.keys():
-		var cur := int(m[g])
-		if not _applied_mult.has(g) or int(_applied_mult[g]) != cur:
-			_base_mult[g] = cur              # the daily price sync (or a first look) set it: that is the base now
-		var base := int(_base_mult.get(g, cur))
-		var to := clampi(base + base * want_bp / 10000, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
-		if to != cur:
-			m[g] = to
-		_applied_mult[g] = to
+	# What a decree puts on the stalls is asked of this number whenever the market settles its prices (ValleySurfaces.price_terms).
+	if want_bp == applied_bp and (s.surfaces.price_terms.get(&"decree", Callable()) as Callable).is_valid():
+		return
 	applied_bp = want_bp
+	s.surfaces.price_terms[&"decree"] = decree_term
+	s.surfaces.settle_prices()
+
+
+func decree_term(_good: StringName) -> int:
+	return applied_bp
 
 
 ## The stall prices now and without the decree: [{good, now, was}] (the card and the test read it).
@@ -215,7 +212,7 @@ func stall_prices(limit: int = 4) -> Array[Dictionary]:
 	for g: Variant in keys:
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(StringName(String(g)), 12))
 		var cur := int(s.surfaces.market.price_mult_bp[g])
-		var was := int(_base_mult.get(g, cur))
+		var was := s.surfaces.price_bp(StringName(String(g)), &"decree") if applied_bp != 0 else cur
 		out.append({"good": ValleySurfaces.display_name(StringName(String(g))), "id": String(g),
 			"now": maxi(1, base_cp * cur / ValleySurfaces.BP), "was": maxi(1, base_cp * was / ValleySurfaces.BP)})
 		if out.size() >= limit:

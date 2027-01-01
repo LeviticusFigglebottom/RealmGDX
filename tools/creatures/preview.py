@@ -27,13 +27,23 @@ def look(eye, at):
     return np.stack([r, np.cross(r, f), -f])
 
 
+def end(r):
+    """Godot and what it started: on Windows the console program is only the parent of the real one."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(r.pid)], capture_output=True)
+    else:
+        r.kill()
+    r.wait()
+
+
 def render(d, tex, pose, eye, at, fov, w, h):
+    """`pose` None: d["v"] already stands as it is to be drawn."""
     ss = 2
     W, H = w * ss, h * ss
     img = np.empty((H, W, 3), np.float32)
     img[:] = (0.62, 0.70, 0.77)
     z = np.full((H, W), 1e9, np.float32)
-    M = np.array(pose, np.float32).reshape(-1, 3, 4)
+    M = np.tile(np.eye(3, 4), (int(d["bk"][:, 0].max()) + 1, 1, 1)) if pose is None else np.array(pose, np.float32).reshape(-1, 3, 4)
     bone = d["bk"][:, 0].astype(int)
     kind = d["bk"][:, 1].astype(int)
     v = np.einsum("nij,nj->ni", M[bone][:, :, :3], d["v"]) + M[bone][:, :, 3]
@@ -70,7 +80,8 @@ def render(d, tex, pose, eye, at, fov, w, h):
     iz = 1.0 / -cam[:, 2]
     ts = tex.shape[0]
     for a, b, c in d["i"]:
-        fn = n[a]
+        # a face across an elbow hangs on two bones: its front is where its corners are, not the turned normal of the first
+        fn = np.cross(v[b] - v[a], v[c] - v[a]) if "wound" in d else n[a]
         if np.dot(fn, eye - v[a]) <= 0:
             continue
         p = px[[a, b, c]]
@@ -122,6 +133,7 @@ def main():
     ap.add_argument("--cell", type=int, default=440)
     ap.add_argument("--yaw", type=float, default=90)
     ap.add_argument("--rest", default="stand")
+    ap.add_argument("--limit", type=int, default=300, help="seconds Godot may take")
     a = ap.parse_args()
     jobs = []
     for i, w in enumerate(a.what):
@@ -136,11 +148,21 @@ def main():
     with open(os.path.join(tmp, "jobs.json"), "w") as f:
         json.dump(jobs, f)
     t = tmp.replace("\\", "/")
-    r = subprocess.run([os.environ["GODOT"], "--headless", "--path", "game", "--script", "res://tools/creatures/creature_dump.gd",
-                        "--", "out=" + t, "jobs=" + t + "/jobs.json"], capture_output=True, text=True, encoding="utf8", errors="replace")
-    for line in (r.stdout + r.stderr).splitlines():
+    r = subprocess.Popen([os.environ["GODOT"], "--headless", "--path", "game", "--script", "res://tools/creatures/creature_dump.gd",
+                          "--", "out=" + t, "jobs=" + t + "/jobs.json"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8", errors="replace")
+    try:
+        said = r.communicate(timeout=a.limit)[0]
+    except subprocess.TimeoutExpired:
+        end(r)
+        sys.exit("preview: no end after %d s, stopped" % a.limit)
+    except BaseException:
+        end(r)
+        raise
+    for line in said.splitlines():
         if line.strip() and not line.startswith("Godot Engine"):
             print(line)
+    if r.returncode:
+        sys.exit("preview: creature_dump.gd failed, %d" % r.returncode)
     cw, ch = a.cell, a.cell * 3 // 4
     rows = []
     for j in jobs:

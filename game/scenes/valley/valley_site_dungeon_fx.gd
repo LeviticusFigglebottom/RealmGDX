@@ -49,6 +49,10 @@ func setup(built: Dictionary, off: Vector3, mood: Dictionary) -> void:
 			n += 1
 	for p: Vector3 in an.get("shaft", []):
 		_shaft((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
+	for q: Dictionary in an.get("rays", []):
+		_ray(((q.foot as Vector3) + off) * S, float(q.r) * S, float(q.high) * S, float(q.lean))
+	for p: Vector3 in an.get("crater", []):
+		_open_roof((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
 	for p: Vector3 in an.get("spout", []):
 		_spout((p + off) * S)
 	for p: Vector3 in an.get("steam", []) + an.get("vents", []):
@@ -199,13 +203,17 @@ func _process(dt: float) -> void:
 
 
 ## Daylight through a hole in the roof: a soft standing beam and a lamp from above, brightest on the floor.
+static func _shaft_shader() -> void:
+	_beam_shader = Shader.new()
+	_beam_shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;\n" \
+		+ "uniform vec3 tint : source_color = vec3(0.8, 0.88, 0.9);\nvarying float h;\nvoid vertex() { h = UV.y; }\n" \
+		+ "void fragment() {\n\tfloat rim = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);\n" \
+		+ "\tALBEDO = tint * rim * (0.055 + 0.075 * (1.0 - h));\n}\n"
+
+
 func _shaft(foot: Vector3, top_y: float) -> void:
 	if _beam_shader == null:
-		_beam_shader = Shader.new()
-		_beam_shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;\n" \
-			+ "uniform vec3 tint : source_color = vec3(0.8, 0.88, 0.9);\nvarying float h;\nvoid vertex() { h = UV.y; }\n" \
-			+ "void fragment() {\n\tfloat rim = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);\n" \
-			+ "\tALBEDO = tint * rim * (0.055 + 0.075 * (1.0 - h));\n}\n"
+		_shaft_shader()
 	var h := top_y - foot.y
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.42
@@ -233,6 +241,107 @@ func _shaft(foot: Vector3, top_y: float) -> void:
 	sp.spot_angle_attenuation = 0.8
 	sp.shadow_enabled = false
 	add_child(sp)
+
+
+## Day through a broken roof: one leaning body of light as wide as the hole, dust turning in it, and the sun's patch on the floor.
+func _ray(foot: Vector3, r: float, high: float, lean: float) -> void:
+	if _beam_shader == null:
+		_shaft_shader()
+	for k: float in [1.0, 0.62]:                                 # (two, one in the other: it is denser in the middle)
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = r * 0.8 * k
+		cyl.bottom_radius = r * 1.05 * k
+		cyl.height = high / cos(lean) + r
+		cyl.radial_segments = 24
+		cyl.cap_top = false
+		cyl.cap_bottom = false
+		var m := ShaderMaterial.new()
+		m.shader = _beam_shader
+		m.set_shader_parameter(&"tint", Color(1.0, 0.93, 0.8))
+		cyl.material = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = cyl
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.rotation.z = lean
+		mi.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, high * 0.5 / cos(lean), 0.0)
+		add_child(mi)
+	var sp := SpotLight3D.new()
+	sp.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, (high - 0.4) / cos(lean), 0.0)
+	sp.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	sp.basis = Basis(Vector3.BACK, lean) * sp.basis
+	sp.light_color = Color(1.0, 0.94, 0.82)
+	sp.light_energy = 16.0
+	sp.spot_range = high * 1.5
+	sp.spot_angle = rad_to_deg(atan2(r * 1.05, high)) + 3.0
+	sp.spot_angle_attenuation = 0.35
+	sp.shadow_enabled = true
+	add_child(sp)
+	var p := _cubes(90, 11.0, 0.011, Color(1.5, 1.38, 1.15), true)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(r * 0.8, high * 0.45, r * 0.8)
+	pm.direction = Vector3.DOWN
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.01
+	pm.initial_velocity_max = 0.07
+	pm.gravity = Vector3(0.0, -0.006, 0.0)
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	pm.scale_curve = _swell()
+	p.process_material = pm
+	p.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, high * 0.5, 0.0)
+	p.rotation.z = lean
+	add_child(p)
+
+
+const ROOF_AIR_M := 18.0               # from its floor to the sky over it
+const ROOF_M := 12.5                   # half the piece of sky that stands over a fallen roof
+static var _sky_shader: Shader
+
+
+## The roof of a roost is gone: day over the hole (blocks of cloud drifting), and its light falling in on the floor.
+func _open_roof(at: Vector3, top_y: float) -> void:
+	if _sky_shader == null:
+		_sky_shader = Shader.new()
+		_sky_shader.code = (   # l10n: ok (a shader's code)
+			"shader_type spatial;\nrender_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;\n"
+			+ "float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n"
+			+ "float n(vec2 p) { vec2 i = floor(p); vec2 f = smoothstep(0.0, 1.0, fract(p)); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n"
+			+ "void fragment() {\n\tvec2 q = floor(UV * 96.0 + vec2(TIME * 0.6, 0.0)) / 96.0 * 7.0;\n\tfloat c = n(q) * 0.62 + n(q * 2.7) * 0.38;\n"
+			+ "\tALBEDO = mix(vec3(0.30, 0.50, 0.78), vec3(0.88, 0.92, 0.96), smoothstep(0.42, 0.62, c));\n}\n")
+	var pl := PlaneMesh.new()
+	pl.orientation = PlaneMesh.FACE_Y
+	pl.size = Vector2.ONE * ROOF_M * 2.0
+	var m := ShaderMaterial.new()
+	m.shader = _sky_shader
+	pl.material = m
+	var mi := MeshInstance3D.new()
+	mi.name = "OpenRoof"
+	mi.mesh = pl
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(at.x, top_y + 0.4, at.z)
+	add_child(mi)
+	var sp := SpotLight3D.new()
+	sp.position = Vector3(at.x + 2.0, top_y + 6.0, at.z + 1.5)
+	sp.rotation = Vector3(-PI * 0.5 + 0.06, 0.0, 0.08)
+	sp.light_color = Color(1.0, 0.96, 0.88)
+	# day is as bright under the hole as on the floor: falling off from the lamp, it burned a raised wing white
+	sp.light_energy = 3.3
+	sp.spot_range = 60.0
+	sp.spot_attenuation = 0.0
+	sp.spot_angle = 38.0
+	sp.spot_angle_attenuation = 1.4
+	sp.shadow_enabled = true
+	add_child(sp)
+	for up: float in [3.0, 9.0]:               # what the lit floor and the sky throw back on the walls
+		var day := OmniLight3D.new()
+		day.position = Vector3(at.x, top_y - ROOF_AIR_M + up, at.z)
+		day.light_color = Color(0.80, 0.87, 0.95) if up > 5.0 else Color(0.93, 0.86, 0.72)
+		day.light_energy = 0.8
+		day.light_specular = 0.1
+		day.omni_range = 34.0
+		day.omni_attenuation = 0.0       # they hang in the open air of the hall: what flies past one is lit like the walls
+		add_child(day)
 
 
 func _cubes(amount: int, life: float, size: float, col: Color, glow: bool) -> GPUParticles3D:

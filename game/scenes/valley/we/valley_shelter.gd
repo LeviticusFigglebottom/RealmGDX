@@ -76,8 +76,7 @@ static func env(host: Node, slot: int, e: Dictionary) -> Dictionary:
 		return e
 	var h := o.read(host)
 	var gale := float(WeatherActs.loads(host)[&"gale"])
-	if bool(h["roof"]):
-		e["rain"] = 0.0
+	e["rain"] = 0.0 if bool(h["roof"]) else float(e.get("rain", 0.0)) * ValleyPlaces.felt(host, slot, "dry")      # cloud W: a cloak that sheds it
 	if h["kind"] == &"room":
 		var air := float(e.get("ambient_temp_c", 12.0))
 		e["ambient_temp_c"] = maxf(air, minf(air + WeShelter.num("room_c", 6.0), WeShelter.num("room_most_c", 13.0)))
@@ -92,8 +91,16 @@ static func env(host: Node, slot: int, e: Dictionary) -> Dictionary:
 ## The box the drawn rain stays out of: his own house's, else the roofed place he stands in.
 static func rain_box(host: Node) -> AABB:
 	var b := ValleyHouseInside.roof_box(host)
+	if b.size != Vector3.ZERO:
+		return b
 	var o := of(host)
-	return b if b.size != Vector3.ZERO or o == null else o.box
+	var by_foot := o.box if o != null else AABB()
+	# The taproom is known whole: felt for from where one stands, the benches and guests hid half of it, and a streak of rain hung by the bar.
+	var hall := FlagonDoor.of(host).hall_box()
+	var me := host.get(&"player_actor") as Node3D
+	if hall.size != Vector3.ZERO and (by_foot.size == Vector3.ZERO or (is_instance_valid(me) and hall.grow(0.5).has_point(me.global_position))):
+		return hall
+	return by_foot
 
 
 func _box(a: RigActor) -> AABB:
@@ -237,21 +244,27 @@ func make_fire(host: Node) -> Dictionary:
 
 func _light(host: Node, at: Vector3) -> void:
 	_put_out()
-	_fire = Node3D.new()
-	_fire.name = "ShelterFire"
-	host.add_child(_fire)
-	_fire.global_position = at
+	_fire = small_fire(host, at)
+	_fire_left = FIRE_S
+
+
+## A few sticks that burn at `at`: his own, or somebody's by the road (ValleyWayMeets).
+static func small_fire(host: Node, at: Vector3, size := 0.8, lift := 0.05) -> Node3D:
+	var fire := Node3D.new()
+	fire.name = "SmallFire"
+	host.add_child(fire)
+	fire.global_position = at
 	var f := VoxelFlame.new()
-	f.size = 0.8
-	f.position = Vector3(0.0, 0.05, 0.0)
-	_fire.add_child(f)
+	f.size = size
+	f.position = Vector3(0.0, lift, 0.0)
+	fire.add_child(f)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.62, 0.3)      # firelight, the same amber as the valley's other fires
 	l.light_energy = 1.8
 	l.omni_range = 6.0
-	l.position = Vector3(0.0, 0.7, 0.0)
-	_fire.add_child(l)
-	_fire_left = FIRE_S
+	l.position = Vector3(0.0, 0.65 + lift, 0.0)
+	fire.add_child(l)
+	return fire
 
 
 func _put_out() -> void:
@@ -271,7 +284,7 @@ func before_hours(host: Node, minutes: int) -> Dictionary:
 	var clears := fair_in(host, minutes)
 	var hb := _horse(host)
 	var s := host.get(&"session") as ValleySession
-	return {"here": h, "asks": by, "foul": 0 if by == &"" else (clears if clears > 0 else minutes), "minutes": minutes, "damp": WeatherActs.damp01(host),
+	return {"here": h, "asks": by, "foul": 0 if by == &"" else (clears if clears > 0 else minutes), "minutes": minutes, "damp": WeatherActs.damp01(host) * ValleyPlaces.felt(host, int(host.get(&"local_slot")), "dry"),
 		"air": WeatherActs.air_c(host), "gale": float(WeatherActs.loads(host)[&"gale"]) * WeatherActs.bears(host, &"gale"), "horse": hb, "horse_dry": hb == null or horse_dry(hb),
 		"insulation": ValleyWeRoads.insulation_of(host, int(host.get(&"local_slot"))), "wet": float(s.needs.state_of(int(host.get(&"local_slot")))["wetness"])}
 

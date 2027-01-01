@@ -4,7 +4,8 @@ extends "res://tests/modkit/test_pack_preset_e2e.gd"
 ## saved by its session alone; from the Title on everything is done by real key events.
 ##   S7  with the mod off nobody new begins in its world; Continue opens the journey by the rules its save kept and says that
 ##       the mod is off; what builds the world anew finds the preset; saved without the mod and opened once more (F5, F9)
-##       the rules are still there (planted: without what the save kept there are no rules to go on by)
+##       the rules are still there (planted: without what the save kept there are no rules to go on by). The two that name the
+##       mod's own land and people ask for nothing then: those are in the save by themselves (its country, its table of peoples)
 ##   godot --headless --path game --script res://tests/modkit/test_pack_preset_off_e2e.gd   (exit = failures)
 
 const TAG := "preset_off"
@@ -23,6 +24,11 @@ func _go() -> void:
 	begun.release()
 	begun = null
 
+	var its_own: Array = (doc.overrides as Dictionary).keys().filter(func(k: String) -> bool: return k in ["biomes.weights", "culture.enabled"])
+	doc = doc.duplicate(true)
+	for k: String in its_own:
+		(doc.overrides as Dictionary).erase(k)
+
 	_next_start([])
 	u.check(_rules_of(PRESET) == str({}) and not FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7 planted: with the pack off and nothing kept there are no rules to go on by")
 	var off := await _page(TAG)
@@ -35,6 +41,8 @@ func _go() -> void:
 	u.check(back, "S7: the pack is off: Continue opens the journey")
 	if back:
 		_has_rules("S7: the pack is off: the journey", doc)
+		var asked: Dictionary = d.v.session.game_session.config_overrides
+		u.check(its_own.size() == 2 and its_own.all(func(k: String) -> bool: return not str(asked.get(k, "")).contains("heath")), "S7: and asks no more for the land and people it has not", its_own.map(func(k: String) -> String: return str(asked.get(k))))
 		await d.until(func() -> bool: return _said_off() != "", 10.0)
 		u.check(_said_off().contains(String(doc.label)) and _said_off().contains("goes on"), "S7: %s" % _said_off())
 		u.check(FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7: a trip that builds the world anew finds its preset")

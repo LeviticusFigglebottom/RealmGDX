@@ -248,8 +248,10 @@ func _variants(d: RegionDesign, rec: Dictionary) -> Array:
 				faults += 1 if p.has("tint") else 0          # only a house is tinted; inns, work and landmarks are one of a kind
 				continue
 			n += 1
-			var k := RegionSites.part_key(p)
-			keys[k] = true
+			keys[RegionSites.part_key(p)] = true
+			var plain := p.duplicate()
+			plain.erase("home")                 # (an empty house for sale grows with a room of its own, RegionSites._own_houses: the same house outside)
+			var k := RegionSites.part_key(plain)
 			var t: Color = p.get("tint", Color.BLACK)
 			var w := float(p.get("wear", -1.0))
 			faults += 0 if p.has("variant") and absf(t.g - 1.0) <= float(vr["tint"][0]) + 0.001 and absf(t.r / t.g - 1.0) <= float(vr["tint"][1]) + 0.001 and w >= 0.0 and w <= 1.0 else 1
@@ -264,7 +266,7 @@ func _variants(d: RegionDesign, rec: Dictionary) -> Array:
 	var types := {}
 	for g3: String in groups:
 		types[g3.get_slice("|", 0)] = true
-	faults += 1 if keys.size() > cap + types.size() else 0
+	faults += 1 if keys.size() > cap + types.size() + SettlementPeople.vacant_homes(rec).size() else 0
 	return [faults, n, keys.size(), str(seen).md5_text()]
 
 

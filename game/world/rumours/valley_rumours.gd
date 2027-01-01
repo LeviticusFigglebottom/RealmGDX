@@ -18,6 +18,7 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
@@ -238,19 +239,54 @@ func subjects(lv: Node) -> Array:
 	var hn := String(topics.get("heard_name", "{road}"))
 	if b != null:
 		for e: Dictionary in b.heard(_slot(lv), d, hfade):
+			if not told_now(String(e.get("kind", "")), TownLife.hour_of(lv)):
+				continue
 			var at := Vector3(float(e["pos"][0]), 0.0, float(e["pos"][1]))
 			var road := nearest_road(rds, at, near)
 			var name := String(e.get("name", ""))
 			if name == "":
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
-				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard", "says": (topics.get("heard_says", {}) as Dictionary).get(String(e.get("kind", "")), [])})
 	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
 	out.append_array(_trade_subjects(lv))
+	out.append_array(_beast_subjects(lv, rds, near))
+	out.append_array(_made_subjects(lv, rds, near))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
+	return out
+
+
+## The places under the ground that SiteComposer laid out (SiteMade), at their mouths. The one of topics.made.first is what an innkeeper
+## speaks of before anything else. Quiet ones (cleared) are no news.
+func _made_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w := lv.get(&"world") as Object
+	var region: Object = w.get(&"region") if w != null else null
+	var design: Object = region.get(&"design") if region != null else null
+	if design == null:
+		return out
+	var mt: Dictionary = _words("topics").get("made", {})
+	var words: Dictionary = {}
+	for e: Dictionary in design.get(&"entrances"):
+		if not e.has("made"):
+			continue
+		if words.is_empty():
+			words = SiteComposer.data().get("words", {})
+		var idea := String(e["made"]).trim_prefix(SiteComposer.HEAD)
+		idea = idea.left(idea.rfind("_"))
+		var topic := String((mt.get("ideas", {}) as Dictionary).get(idea, ""))
+		var name := String((words.get(idea, {}) as Dictionary).get("name", ""))
+		if topic == "" or name == "":
+			continue
+		var m: Vector2 = e["mouth"]
+		var at := Vector3(m.x, 0.0, m.y)
+		var save := ValleySiteDungeons.save_of(_session(lv))
+		var done := save != null and int(save.site_state(String(e["plan_site"])).get("cleared", 0)) == 1
+		out.append({"id": "made:" + String(e["plan_site"]), "topic": topic, "level": 0 if done else 2, "name": name, "pos": at,
+			"road": nearest_road(rds, at, near), "source": "made", "first": idea == String(mt.get("first", ""))})
 	return out
 
 
@@ -277,8 +313,20 @@ func _trade_subjects(lv: Node) -> Array:
 		var at: Vector2 = town["pos"]
 		out.append({"id": "trade:%s:%d:%s" % [kind, int(pr["to"]), String(pr["good"])], "topic": "trade_" + kind, "level": 2 if shut else int(r["level"]),
 			"name": RumourMill.fill(String(names.get(kind, "")), {"ware": String(pr["ware"]), "from": String(pr["from_name"]), "to": String(pr["to_name"])}),
-			"pos": Vector3(at.x, 0.0, at.y), "road": "", "source": "trade"})
+			"pos": Vector3(at.x, 0.0, at.y), "road": "", "source": "trade", "because": trade_because(names, r)})
 	return out
+
+
+## Why a load no longer comes, and who goes without it: the tail of the claim, "" for one that is only dear. Who goes without is said only
+## where the board shows it (level).
+static func trade_because(names: Dictionary, r: Dictionary) -> String:
+	var why := String((names.get("because", {}) as Dictionary).get(String(r["why"]), ""))
+	if why == "":
+		return ""
+	var pr: Dictionary = r["pair"]
+	var place := String(r["place"])
+	var v := {"there": String(names["there"]) if place == String(pr["from_name"]) else RumourMill.fill(String(names["at"]), {"place": place}), "to": String(pr["to_name"])}
+	return RumourMill.fill(why + (String(names["without"]) if int(r["level"]) > 0 else ""), v)
 
 
 var _where := {}                     # subject id and place -> {road, words, town}
@@ -334,6 +382,45 @@ static func town_by(lv: Node, p: Vector3) -> String:
 			bd = d
 			best = String(h["name"])
 	return best
+
+
+const BEASTS_M := 900.0
+
+## The lairs of the lands' own beasts within a walk of him (WildMonsters.plan: they are where they will be met), each with what people
+## say of that kind (the theme's monsters/species.json `rumours`). Only of kinds a journey's country number brought.
+func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var wm := (w as Object).get(&"wild_monsters") as WildMonsters if w is Object and is_instance_valid(w) else null
+	var who := lv.get(&"player_actor") as Node3D if lv != null else null
+	if wm == null or who == null or not wm.enabled():
+		return out
+	var words: Dictionary = ThemeData.table("monsters/species.json").get("species", {})
+	for pl: Dictionary in wm.lairs_about(Vector2(who.global_position.x, who.global_position.z), BEASTS_M):
+		var said: Dictionary = words.get(String(pl.species), {})
+		var talk := talk_of(said)
+		var says: Array = talk.says
+		if not wm.is_new_kind(String(pl.species)) or says.is_empty():
+			continue
+		var at := Vector3((pl.at as Vector2).x, 0.0, (pl.at as Vector2).y)
+		out.append({"id": "beast:%d" % int(pl.id), "topic": "beasts", "level": 0 if wm.cleared.has(int(pl.id)) else (1 if int(pl.n) < 2 else 2),
+			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
+			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says, "plain": talk.plain, "press": talk.press})
+	return out
+
+
+## What people say of a kind of the open country (the theme's monsters/species.json): {says, plain, press}. Each lair is told of once: where
+## there is a thing one must know to live through it (`first`), that is what is told, by whoever it is, truly, and before other news.
+static func talk_of(said: Dictionary) -> Dictionary:
+	var first := String(said.get("first", ""))
+	if first != "":
+		return {"says": [first], "plain": true, "press": 4.0}
+	return {"says": (said.get("rumours", []) as Array).filter(func(l: String) -> bool: return not l.contains("{")), "plain": false, "press": 1.0}      # (one with a slot wants an event to fill it)
+
+
+## What came in the night is not spoken of before it is light.
+static func told_now(kind: String, hour: float) -> bool:
+	return kind != "knock" or (hour >= 6.0 and hour < 20.0)
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
@@ -443,7 +530,8 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	var told: Dictionary = _words("told")
 	_journal(lv, RumourMill.cap(RumourMill.fill(String(told.get("journal_title", "{name}")), {"name": String(sb["name"])})), String(comp["line"]))
 	_quest_rumour(lv, "rumour:%s" % rid, String(comp["line"]))
-	_toast(lv, RumourMill.fill(String(told.get("toast", "{mark}")), {"mark": String(comp["mark"])}))
+	if b.first_ever(slot) or planted_twice:      # he has just been told it: no notice says it again. Only the first time of all, that his map has it now
+		_toast(lv, RumourMill.fill(String(told.get("toast_first", "")), {"mark": String(comp["mark"])}))
 	last_told = {"rumour_id": rid, "text": String(comp["text"]), "line": String(comp["line"]), "mark": String(comp["mark"]),
 		"honesty": String(comp["intended"]), "subject": String(sb["id"])}
 	return last_told
@@ -479,8 +567,9 @@ func hear_event(lv: Node, ev: Dictionary) -> bool:
 	var id := String(ev.get("id", "%s:%d:%d:%d" % [kind, roundi(p.x), roundi(p.z), today(lv)]))
 	var row := {"id": id, "kind": kind, "pos": [roundi(p.x), roundi(p.z)], "day": today(lv), "name": String(ev.get("name", "")), "level": int(ev.get("level", 2))}
 	var fresh := b.hear(_slot(lv), row, int(_reg("heard_cap", 16)))
-	if fresh and mill.danger_weight("seen") > 0.0:
-		knowledge(lv).danger(_slot(lv), p, mill.danger_weight("seen"), _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
+	var weight := mill.danger_weight(String(((_words("topics")).get("heard", {}) as Dictionary).get(kind, "seen")))
+	if fresh and weight > 0.0:
+		knowledge(lv).danger(_slot(lv), p, weight, _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
 	return fresh
 
 
@@ -817,6 +906,33 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	return self_r._talk_choice(talk, choice)
 
 
+static var planted_twice := false      # op_lint: static ok, tests only (test_rumour_ends RE1): a notice says it again, as it did
+const ANSWER_DAYS := 14                # so long whoever told him of a place asks after it
+
+## ValleyTalk, as a talk opens: he has been where this one sent him, and they hear from him how it was, once. (The rumour's end is told by
+## somebody, not by a notice alone.) Nothing beside a graver word that somebody has for him today.
+static func was_there(talk: Object, out: Dictionary, npc: int) -> Dictionary:
+	var self_r := of_talk(talk)
+	if self_r == null or bool(out.get("closed", false)) or OneVoice.spoken(out):
+		return out
+	var host := talk.get(&"host") as Node
+	var b := self_r.book(host)
+	var teller := self_r.teller_of_talk(talk)
+	if b == null or teller.is_empty():
+		return out
+	var r := b.to_answer(_slot(host), String(teller["id"]), today(host), ANSWER_DAYS)
+	if r.is_empty():
+		return out
+	r["answered"] = 1
+	var pool: Array = (self_r._words("answer") as Dictionary).get(String(r["state"]), [])
+	if pool.is_empty():
+		return out
+	var lines: Array = (out.get("lines", []) as Array).duplicate()
+	lines.append({"who": npc, "text": RumourMill.fill(String(pool[posmod(String(r["rid"]).hash(), pool.size())]), {"name": String(r.get("name", "")), "claim": String(r.get("text", ""))}), "kind": "rumour_end"})
+	out["lines"] = lines
+	return out
+
+
 func _talk_choice(talk: Object, choice: String) -> Dictionary:
 	var host: Node = talk.get(&"host") as Node
 	var svc: Object = talk.call(&"_service")
@@ -831,14 +947,22 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		var resp: Dictionary = svc.call(&"choose", pid, npc, choice)
 		lines = (resp.get("lines", []) as Array).duplicate(true)
 		menu = resp.get("menu", [])
-		if not teller.is_empty():
+		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer. What finds no
+		# room is not told yet; he hears it when he asks again.
+		var room := news_room(lines)
+		if not teller.is_empty() and room > 0:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
+				room -= 1
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 else ""      # who wants the realm's chair, by name: after this he can ask what others think of them
+		if claim != "":
+			lines.append({"who": npc, "text": claim, "kind": "rumour"})
+			room -= 1
 		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
 		var sess := _session(host)
 		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,
-			String(teller.get("id", "talk:%d" % npc))) if sess != null else {}
+			String(teller.get("id", "talk:%d" % npc))) if sess != null and room > 0 else {}
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
@@ -875,12 +999,19 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
 	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
 	if not other.is_empty():
-		menu.insert(at + 2, {"id": other["id"], "label": other["text"]})
+		menu.insert(at + 2, {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
 	out["menu"] = menu
 	return out
 
 
 const OTHER_BOOK := "other_side"
+const NEWS_MOST := 3
+static var planted_all_at_once := false      # op_lint: static ok, tests only (test_news_asked_for NA1): everything there is, in one breath
+
+
+## How much more news goes into an answer that has these lines already.
+static func news_room(lines: Array) -> int:
+	return 9 if planted_all_at_once else maxi(0, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
 
 
 ## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.
@@ -933,6 +1064,19 @@ static func stall_choices(lv: Node) -> Array:
 	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
 	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
 		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}] + rows
+
+
+## The same wares for a window with prices: [{id, name, price, about}].
+static func stall_papers(lv: Node) -> Array:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	var out: Array = []
+	for c: Dictionary in stall_choices(lv):
+		if String(c["id"]) == "rumours:map":
+			out.append({"id": "rumours:map", "name": ScreenWords.w("items.stall.map"), "price": int(self_r._words("talk").get("map_price", 12)), "about": ScreenWords.w("items.stall.map_about"), "icon": "letter"})
+		else:
+			var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
+			out.append({"id": String(c["id"]), "name": String(o["title"]), "price": int(o["price"]), "about": ScreenWords.w("items.stall.book_about", {"name": String(o["name"])}), "icon": "book"})
+	return out
 
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.

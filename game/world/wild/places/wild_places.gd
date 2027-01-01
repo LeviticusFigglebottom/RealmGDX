@@ -197,6 +197,8 @@ class Terrain extends RefCounted:
 		return out
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
 		return 999.0
+	func road_way(_at: Vector2) -> Vector2:             # which way the nearest road lies, one metre long (zero: none known)
+		return Vector2.ZERO
 	func river_edge(_x: float, _z: float) -> float:     # metres from the river's edge (negative in it)
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
@@ -581,6 +583,7 @@ func in_hours(kind: String, hour: float) -> bool:
 	if kind == "night" or kind == "day":
 		return OrientationLine.is_dark(floori(hour * 60.0 + 0.0001)) == (kind == "night")
 	var r: Array = rules.get(kind + "_hours", [0, 24])
+	hour = DayLight.sun_hour(hour)                  # dusk and dawn are the sun's
 	var a := float(r[0])
 	var b := float(r[1])
 	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)

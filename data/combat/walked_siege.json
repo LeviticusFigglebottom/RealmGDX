@@ -29,6 +29,8 @@
   "words": {
     "fighting": "There is fighting before the town already",
     "taken": "%s has fallen: %s holds it now.",
+    "sacked": "They are over the walls of %s. The host of %s takes what it can carry.",
+    "sacked_gone": "%s has been sacked. The host of %s goes, and its carts are full.",
     "men": "%d men",
     "done": "%d in a hundred",
     "fact.host": "Our host",
@@ -106,6 +108,7 @@
     "once_a_day": "Not again today.",
     "truce_on": "A truce holds until day %d.",
     "began": "The host of %s lays siege to %s.",
+    "where": "Who wants to lend a hand finds the siege lines just %s of the town.",
     "lifted": "The siege of %s is lifted.",
     "market_shut": "The market is shut: the town is under siege.",
     "held": "The assault is thrown back from the walls of %s.",

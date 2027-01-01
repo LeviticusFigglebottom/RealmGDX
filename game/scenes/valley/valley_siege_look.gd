@@ -332,7 +332,7 @@ func _place_shutters() -> void:
 		var left: Array = [["table", Vector3(0.0, 0.0, 0.0), 0.0], ["crate", Vector3(1.9, 0.0, -0.6), 0.3], ["crate", Vector3(1.9, 0.0, 0.5), -0.2],
 				["sack", Vector3(-1.9, 0.0, -0.4), 0.0]]
 		for r: Array in left if shut else left.slice(0, 1):      # packed for a siege; given up, only the board is left
-			var mi := h.prop(String(r[0]), xf * (r[1] as Vector3), yaw + float(r[2]), true)
+			var mi := h.prop(String(r[0]), xf * (r[1] as Vector3) + Vector3.UP * ValleySiegeProps.lift(String(r[0])), yaw + float(r[2]), true)
 			if mi != null:
 				mi.set_meta(&"siege_shutter", true)
 

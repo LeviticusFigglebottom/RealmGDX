@@ -29,6 +29,7 @@ const DOC := "surfacing/hungry_night.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 const SALT := 0x4E495445        # "NITE"
 const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
+const WON := "fought"                                   # how a night he won goes into the road's log, and what the watch pays for (WildEncounterLog.BOUNTY_TRACES)
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
 const PACK_R := 2.2                  # how far round their middle they are set down
@@ -51,12 +52,40 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## Where the night is hungry and food is dear at home, how many more measures of `good` one customer may have today (-1: as many as he
+## likes). Asked by the stall's card and by the counter (CounterDeal).
+static func food_left(s: Object, good: StringName) -> int:
+	var f: Dictionary = doc().get("food", {})
+	if s == null or not String(good) in (f.get("goods", []) as Array) or kinds_for(JK.overrides_of(s)).is_empty():
+		return -1
+	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
+		return -1
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	return maxi(0, int(f.get("a_day", 2)) - (int(had.get(String(good), 0)) if int(had.get("day", -1)) == _day_of(s) else 0))
+
+
+static func food_taken(s: Object, good: StringName, n := 1) -> void:
+	if s == null or kinds_for(JK.overrides_of(s)).is_empty() or not String(good) in ((doc().get("food", {}) as Dictionary).get("goods", []) as Array):
+		return
+	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
+	if int(had.get("day", -1)) != _day_of(s):
+		had = {"day": _day_of(s)}
+	had[String(good)] = int(had.get(String(good), 0)) + n
+	s.journey["food_had"] = had
+
+
+static func _day_of(s: Object) -> int:
+	@warning_ignore("integer_division")
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
 static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
 
-## One idea of dark: 20:30 to 05:00.
-static func is_dark(hour: float) -> bool:
+## One idea of dark: 20:30 to 05:00 of the sun's hours (DayLight).
+static func is_dark(at_hour: float) -> bool:
+	var hour := DayLight.sun_hour(at_hour)
 	var d: Dictionary = doc().get("dark", {})
 	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
 
@@ -199,6 +228,8 @@ func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary
 	if not wood_on or not dark or safe:
 		return
 	if int(n["told"]) < 0:
+		if _busy(lv, slot, pa) or _foe_near(lv, pa.global_position):
+			return                               # a word to be heard before, not read while he is struck at
 		n["told"] = now
 		WildEncounters._toast_to(lv, _w("told_wood_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "told_wood"), 9.0)
 		return
@@ -264,7 +295,17 @@ func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
 	var by: Array = doc()["kinds"][kind]["held_by"]
 	if _is_lit(lv, slot) and String(n["lit"]["base"]) in by:
 		return true
-	return "fire" in by and bool(lv.get(&"_last_near_hearth"))
+	if not "fire" in by:
+		return false
+	var a := lv.get(&"player_actor") as Node3D
+	var ms := _moments(lv)
+	return bool(lv.get(&"_last_near_hearth")) or ms != null and a != null and ms.at_a_fire(a.global_position)
+
+
+## The places' moments: one may keep a fire, or the peace.
+static func _moments(lv: Node) -> PlaceMoments:
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return pl.moments if pl != null else null
 
 
 # ------------------------------------------------------------------ the road and the lamps
@@ -275,6 +316,13 @@ static func in_the_lamps(lv: Node, pos: Vector3) -> bool:
 
 
 ## Something else has him: a card or a page, a fight, the road's own encounter near him, or he is down.
+## Something of the wild that lives stands so near that he is about to have his hands full.
+const WORD_KEEPS_M := 60.0
+static func _foe_near(lv: Node, pos: Vector3) -> bool:
+	var foes: Variant = lv.call(&"_wild_foes") if lv.has_method(&"_wild_foes") else null
+	return foes is WildBestiary and (foes as WildBestiary).nearest_m(pos) < WORD_KEEPS_M
+
+
 static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	if pa.is_down() or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true
@@ -282,6 +330,9 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	if ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot)):
 		return true
 	if not WildEncounters.road_party_of(lv, slot).is_empty():
+		return true
+	var ms := _moments(lv)
+	if ms != null and ms.keeps_peace(pa.global_position):
 		return true
 	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
 	var e: Dictionary = wild.live_of(slot) if wild != null else {}
@@ -291,7 +342,7 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if int(n["told"]) >= 0:
 		return
-	var h := WildEncounters.hour_of(lv)
+	var h := DayLight.sun_hour(WildEncounters.hour_of(lv))
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now
@@ -495,7 +546,7 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
 			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
 		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
-		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+		wild._trace(lv, slot, e, how, {"fought": WON, "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
 	if _packs.has(slot):
 		live["end"] = now
 	else:

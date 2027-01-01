@@ -65,8 +65,8 @@ func _ware(only := "") -> Array:
 	var best: Array = ["", -1, ""]
 	for id: String in _card_ids(v):
 		if id.begins_with("buy:") and (only == "" or id == only):
-			var b := _card_button(v, id)
-			var rx := RegEx.create_from_string("(\\d+)").search(b.text if b != null else "")
+			var words := String(StallHand.row(v, id).get("text", "")) if StallHand.is_open(v) else (_card_button(v, id).text if _card_button(v, id) != null else "")
+			var rx := RegEx.create_from_string("(\\d+)(?!.*\\d)").search(words)
 			var w: Array = [id.trim_prefix("buy:"), int(rx.get_string(1)) if rx != null else -1, id]
 			if int(w[1]) > int(best[1]):
 				best = w
@@ -115,8 +115,8 @@ func _far() -> void:
 	var good := StringName(String(w1[0]))
 	var struck := func() -> bool: return int(w1[1]) < int(w0[1]) and paid == int(w1[1])
 	_gate("FH2", w0[0] == w1[0] and struck.call(), "the price struck stands on his card and is what he pays", "%s: %d, then %d, paid %d" % [w1[0], w0[1], w1[1], paid])
-	var again := _card_button(v, "haggle")
-	_gate("FH4", again != null and again.disabled, "he does not bargain twice a day")
+	var again := StallHand.row(v, "haggle")
+	_gate("FH4", not again.is_empty() and not bool(again["enabled"]), "he does not bargain twice a day")
 	var mid := SettlementServices.market_id(stalls[0]["rec"])
 	var loops: Array = []
 	for g: StringName in ValleySurfaces.BASE_PRICES:
@@ -138,8 +138,8 @@ func _far() -> void:
 	v.living_clock.call(&"flush_jobs")
 	await _frames(6)
 	await _open(stalls[0])
-	var b := _card_button(v, "haggle")
-	_gate("FH4", b != null and not b.disabled and sf.deal_at_counter(slot, "buy", mid) == ValleySurfaces.BP, "the next day he hears him again, at the common price")
+	var b := StallHand.row(v, "haggle")
+	_gate("FH4", not b.is_empty() and bool(b["enabled"]) and sf.deal_at_counter(slot, "buy", mid) == ValleySurfaces.BP, "the next day he hears him again, at the common price")
 	await _shut()
 	if said == "":
 		print("  (no words on the card)")

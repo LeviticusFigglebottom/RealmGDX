@@ -45,8 +45,8 @@
    "label": "Hire on for a day's hauling",
    "hint": "Sacks up the hoist, crates down the ramp. Back-breaking work, honest pay.",
    "once_per_day": true,
-   "effects": [{"coin": 12}, {"tire": 300.0}, {"friend": 3}],
-   "text": "Up the ladder, down the ladder, two hundred times. Twelve copper and every muscle complaining."
+   "effects": [{"coin": 26}, {"tire": 300.0}, {"friend": 3}],
+   "text": "Up the ladder, down the ladder, two hundred times. Twenty-six copper and every muscle complaining."
   },
   {
    "id": "rent_corner",

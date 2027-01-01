@@ -15,7 +15,9 @@ extends RefCounted
 ##
 ## Who is struck: foes, game and training posts. A friend, a companion and a neutral (the drill-master outside a spar) are
 ## never struck by an area, unless a neutral is the one aimed at; a soldier of the player's side can be struck by a bolt
-## or a touch on him, at the journey's combat.friendly_fire share. Townspeople are in none of the hosts: no blow reaches them in this game.
+## or a touch on him, at the journey's combat.friendly_fire share. The people of the town (side "town") are struck as
+## foes are by whatever he sends at them or sweeps over them; whether it was meant, whom it may kill and what follows is TownFighters' to
+## say (`_on_town`). They get a body for it, one a frame, described on the worker first. A rune waits for foes, but its fire spares nobody.
 
 const META := &"spell_field"
 const SRC_HIT := "spell_bolt"              # the word the hosts and the feel already know a staff's blow by
@@ -42,6 +44,8 @@ var _barrow := 0                           # the barrow's occupants last looked 
 var _due: Dictionary = {}                  # slot -> what the save says of him, until his body stands here
 var ice: RiverIce = null                   # cold on open water, and what heat makes of it
 var _cast_due: Array[Dictionary] = []      # a bolt on its way to the water: {t, ctx, at, dir}
+var _town_due: Array[Dictionary] = []      # people of the town a spell has reached, whose bodies are still being described
+const TOWN_WAIT := 10                      # frames a body is waited for before it is described at once
 var _embers := FoeCaster.new()             # burns a save left on a player: whoever lit them is not here to tend them
 
 
@@ -138,6 +142,10 @@ static func _row(host: Object, rec: Dictionary) -> Dictionary:
 	if not bool(rec.get("alive", false)) or not bool(rec.get("present", true)) or String(rec.get("state", "")) == "yielded":
 		return {}
 	var kind := String(rec.get("kind", ""))
+	if kind == ValleyCombatEncounters.TOWNSMAN:
+		var lies := String(rec.get("state", "")) == "floored"
+		return {"host": host, "id": String(rec.id), "rec": rec, "pos": TownDead.middle(rec) if lies else rec["pos"], "h": 0.5 if lies else float(rec.get("height", 1.6)),
+			"r": 0.6 if lies else float(rec.get("radius", 0.45)), "side": "town", "dead_k": 1.0, "name": String(rec.get("display_name", ""))}
 	var side := "neutral"
 	if bool(rec.get("friendly", false)):
 		side = "friend"
@@ -151,14 +159,24 @@ static func _row(host: Object, rec: Dictionary) -> Dictionary:
 		"r": float(rec.get("radius", 0.45)), "side": side, "dead_k": 1.0, "name": String(rec.get("display_name", ""))}
 
 
-func _rows(at: Vector3, reach: float) -> Array[Dictionary]:
+## `town`: with those who go about their day in the town and have no body for a blow yet (TownFighters.rows_near).
+func _rows(at: Vector3, reach: float, town := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if town and _town() != null:
+		for r: Dictionary in _town().rows_near(at, reach):
+			if _flat(r.pos, at) <= reach + float(r.r) and absf((r.pos as Vector3).y - at.y) <= reach + 2.5:
+				out.append(r)
 	for host: Object in _hosts(at):
 		for rec: Dictionary in ((host as DungeonBestiary).occupants if host is DungeonBestiary else (host as ValleyCombatEncounters)._all_targets()):
 			var row := _row(host, rec)
 			if not row.is_empty() and _flat(row.pos, at) <= reach + float(row.r) and absf((row.pos as Vector3).y - at.y) <= reach + 2.5:
 				out.append(row)
 	return out
+
+
+func _town() -> TownFighters:
+	var host := lv() as LivingValley
+	return host.fighters_about() if host != null and not _below() else null
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
@@ -335,25 +353,29 @@ func _cone(ctx: Dictionary, from: Vector3, to: Vector3, dir: Vector3) -> void:
 	var half := cos(deg_to_rad(clampf(float(s.get("half_deg", 0.0)) * float(ctx.width), 5.0, 85.0)))
 	var aim := Vector2(to.x - start.x, to.z - start.z)
 	var aimed := _first_on(start, to, 0.2, {})
-	var rows := _rows(start, reach)
+	var rows := _rows(start, reach, true)
 	rows.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return _flat(x.pos, start) < _flat(y.pos, start))
 	for row: Dictionary in rows:
 		if not _in_area(row, aimed):
 			continue
 		var d := Vector2((row.pos as Vector3).x - start.x, (row.pos as Vector3).z - start.z)
-		if d.length() > float(row.r) + 0.3:
-			# the angle to his near edge, so a broad body half inside the fan is in it
-			var slack := asin(clampf(float(row.r) / d.length(), 0.0, 1.0))
-			if aim.length() < 0.05 or acos(clampf(d.normalized().dot(aim.normalized()), -1.0, 1.0)) - slack > acos(half):
-				continue
+		if not _in_fan(d, float(row.r), aim, half):
+			continue
 		if not _clear(start, row):
 			continue
 		_hit(ctx, row, Vector3(d.x, 0.0, d.y).normalized() if d.length() > 0.05 else dir, _mid(row), 1.0)
 	_bones(ctx, start + Vector3(dir.x, 0.0, dir.z) * reach * 0.5, reach * 0.5)
 
 
+## Whether a body `d` off is in a fan toward `aim`: by the angle to its near edge, so a broad body half inside it is in it.
+static func _in_fan(d: Vector2, r: float, aim: Vector2, half_cos: float) -> bool:
+	if d.length() <= r + 0.3:
+		return true
+	return aim.length() >= 0.05 and acos(clampf(d.normalized().dot(aim.normalized()), -1.0, 1.0)) - asin(clampf(r / d.length(), 0.0, 1.0)) <= acos(half_cos)
+
+
 static func _in_area(row: Dictionary, aimed: Dictionary) -> bool:
-	if row.side in ["foe", "game", "post"]:
+	if row.side in ["foe", "game", "post", "town"]:
 		return true
 	return String(row.side) == "neutral" and not aimed.is_empty() and aimed.host == row.host and String(aimed.id) == String(row.id)
 
@@ -362,7 +384,7 @@ static func _in_area(row: Dictionary, aimed: Dictionary) -> bool:
 func _first_on(a: Vector3, b: Vector3, width: float, skip: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	var bt := INF
-	for row: Dictionary in _rows((a + b) * 0.5, a.distance_to(b) * 0.5 + width):
+	for row: Dictionary in _rows((a + b) * 0.5, a.distance_to(b) * 0.5 + width, true):
 		if skip.has(row.id):
 			continue
 		var t := _along(a, b, row, width)
@@ -531,7 +553,7 @@ func _fly_one(f: Dictionary, dt: float) -> bool:
 	if String(ctx.form) == "wave":
 		var mid := (a + b) * 0.5
 		var low := Vector3(0.0, float(shape("wave").get("up_m", 0.0)), 0.0)
-		for row: Dictionary in _rows(mid - low, a.distance_to(b) * 0.5 + float(f.w)):
+		for row: Dictionary in _rows(mid - low, a.distance_to(b) * 0.5 + float(f.w), true):
 			if (ctx.hit as Dictionary).has(row.id) or not _in_area(row, {}) or absf((row.pos as Vector3).y - (mid - low).y) > 1.6:
 				continue
 			if row.host is DungeonBestiary and not _clear(a, row):
@@ -613,10 +635,100 @@ func bolt_landed(slot: int, info: Dictionary) -> void:
 			SpellTraces.of(lv()).burn(slot, "bolt", info["position"], info.get("dir", Vector3.FORWARD))
 		return
 	(ctx.hit as Dictionary)[String(best.id)] = true
+	if String(best.side) == "town" and not bool((best.rec as Dictionary).get("meant", false)):
+		return                                       # it did him nothing (a warning, or he is down by it)
 	(ctx.log.hits as Array).append(String(best.id))
 	var dir: Vector3 = info.get("dir", Vector3.FORWARD)
 	_lay(ctx, best, dir)
 	_leap(ctx, best)
+
+
+# ------------------------------------------------------------------ the people of the town
+
+## A spell reaches one of the town. True when it does them harm now, `row` being their fighter's body then; false when it does none, or
+## when they are still being described: they are struck a moment later (_town_step), the nearest first, so a fan of flame runs over them.
+func _on_town(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: float) -> bool:
+	var tf := _town()
+	if tf == null:
+		return false
+	var a: ValleyResidents.Agent = row.agent if row.has("agent") else tf.by_eid(int(String(row.id).get_slice(":", 1)))
+	if a == null:
+		return false
+	var school := String(ctx.school)
+	if row.host is TownFighters and not row.has("asked") and not (school in TownFighters.HARMLESS) and tf._described_soon(a):
+		row["asked"] = 0
+		_town_due.append({"ctx": ctx, "row": row, "dir": dir, "at": at, "share": share})
+		return false
+	(ctx.log.get_or_add("met", []) as Array).append(String(row.id))      # whom it came to, harmed or spared
+	var r := tf.struck_from_afar(a, "spell", school, String(ctx.form) == "aura", a.pos)
+	if r.is_empty():
+		return false
+	row.merge(_row(tf._enc(), r["f"]), true)
+	return true
+
+
+func _town_step() -> void:
+	var tf := _town()
+	if tf == null:
+		_town_due.clear()
+		return
+	var d: Dictionary = _town_due[0]
+	var a: ValleyResidents.Agent = d.row.agent
+	d.row["asked"] = int(d.row.asked) + 1
+	var rigs := tf._res()._rigs
+	if int(d.row.asked) < TOWN_WAIT and rigs != null and not rigs.has_desc("fight:%d" % a.eid) and not tf.rows.has(a.eid):
+		return
+	_town_due.pop_front()
+	_hit(d.ctx, d.row, d.dir, d.at, float(d.share))
+
+
+## Will this spell strike somebody of the town as it leaves his hand? Then the wound is the deed, not the cast (MagicLaw.on_cast).
+func meets_town(slot: int, recipe: Dictionary, from: Vector3, to: Vector3) -> bool:
+	if String(recipe.get("substance", "")) in TownFighters.HARMLESS + TownFighters.LIGHT_SCHOOLS or _town() == null or not to.is_finite():
+		return false
+	var ctx := _ctx(slot, recipe)
+	var a := _actor(slot)
+	var form := String(ctx.form)
+	# (a known bolt leaves from the hand as a shot of its own; a written one and a touch begin at his breast)
+	var start := Vector3(a.global_position.x, from.y, a.global_position.z) if a != null and not (form == "bolt" and bool(ctx.plain)) else from
+	var dir := (to - from).normalized()
+	match form:
+		"bolt":
+			return String(_first_on(start, to + dir * float(shape(form).get("past_m", 0.0)), float(shape(form).get("width_m", 0.0)) * float(ctx.width), {}).get("side", "")) == "town"
+		"touch":
+			return String(_first_on(start, from + dir * (float(shape(form).get("reach_m", 0.0)) + 0.5), float(shape(form).get("width_m", 0.0)) * float(ctx.width), {}).get("side", "")) == "town"
+		"wave", "cone":
+			var fan := form == "cone"
+			var half := cos(deg_to_rad(clampf(float(shape("cone").get("half_deg", 0.0)) * float(ctx.width), 5.0, 85.0)))
+			var mid := start if fan else (from + to) * 0.5
+			for row: Dictionary in _rows(mid, float(shape("cone").get("reach_m", 0.0)) if fan else from.distance_to(to) * 0.5 + 1.0, true):
+				if String(row.side) != "town":
+					continue
+				if _in_fan(Vector2((row.pos as Vector3).x - start.x, (row.pos as Vector3).z - start.z), float(row.r), Vector2(to.x - start.x, to.z - start.z), half) if fan \
+						else _along(from + Vector3.UP * 0.9, to + Vector3.UP * 0.9, row, float(shape("wave").get("width_m", 0.0)) * float(ctx.width)) >= 0.0:
+					return true
+	return false
+
+
+## One of the town is alight, by no spell on him: a burning house (TownFighters.burnt_by_fire).
+func set_alight(rec: Dictionary) -> void:
+	var tf := _town()
+	var row := _row(tf._enc(), rec) if tf != null and not _gone(rec) else {}
+	if not row.is_empty():
+		_put(row, _local(), "burning", 1.0)
+
+
+## The burn on this one is put out.
+func put_out(id: String) -> void:
+	_drop(id, "burning")
+
+
+## Whatever lies on this one ends here: his body is taken away.
+func let_go(id: String) -> void:
+	for i in range(_st.size() - 1, -1, -1):
+		if String(_st[i].id) == id:
+			_clear_fields(_st[i].rec)
+			_st.remove_at(i)
 
 
 # ------------------------------------------------------------------ a body is struck
@@ -626,6 +738,8 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 	var school := String(ctx.school)
 	var rule := school_rule(school)
 	(ctx.hit as Dictionary)[String(row.id)] = true
+	if String(row.side) == "town" and not _on_town(ctx, row, dir, at, share):
+		return {}
 	var raw := float((rules().get("base", {}) as Dictionary).get(String(ctx.form), 0.0)) * float(ctx.k) * share
 	raw *= float(rule.get("hurt_dead", rule.get("hurt", 0.0))) if _is_dead(row) else float(rule.get("hurt", 0.0))
 	if is_wet(row):
@@ -676,7 +790,7 @@ func blow(slot: int, recipe: Dictionary, id: String, dir: Vector3) -> bool:
 		_price(slot, rule)
 		_still(host, rec, slot)
 		return true
-	if not (row.side in ["foe", "game"]) or not _takes(row, school):
+	if not (row.side in ["foe", "game", "town"]) or not _takes(row, school):
 		return false
 	var b: Dictionary = rules().get("blow", {})
 	_price(slot, rule, float(b.get("bite", 1.0)))
@@ -717,7 +831,7 @@ func _hurt(row: Dictionary, slot: int, school: String, raw: float, dir: Vector3,
 	raw *= float(iron.get("mult", 1.0))
 	pierce = maxf(pierce, float(iron.get("pierce", 0.0)))
 	return (row.host as ValleyCombatEncounters)._apply_damage_to_target(row.rec, {
-		"raw_damage": raw, "armor_pierce": pierce, "poise_damage": poise, "guard_break": breaks_guard, "hit_stop_ms": stop,
+		"school": school, "raw_damage": raw, "armor_pierce": pierce, "poise_damage": poise, "guard_break": breaks_guard, "hit_stop_ms": stop,
 		"hit_pos": at, "hit_dir": push, "is_headshot": false, "source": source, "archetype": "spell_staff", "attacker_slot": slot,
 		"attacker_pos": a.global_position if a != null else at - push})
 
@@ -781,6 +895,7 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 			_drop(id, "burning")
 			_put(row, slot, "wet", lasts * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(row.rec) else 1.0))
 			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)) * float(ctx.get("shove", 1.0)))
+			_splash(ctx, row)
 		"earth":
 			_put(row, slot, "off_balance", lasts)
 		"rot":
@@ -797,6 +912,23 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 				_shove(row, dir, float(aw.get("shove_m", 0.0)))
 
 
+## A jet breaks on the body it strikes: whoever stands close by is soaked too, unhurt (spec G110: a group, for Storm).
+func _splash(ctx: Dictionary, row: Dictionary) -> void:
+	var far := float(school_rule("water").get("splash_m", 0.0))
+	if String(ctx.form) != "bolt" or far <= 0.0:
+		return
+	for r: Dictionary in _rows(row.pos, far):
+		if String(r.id) != String(row.id) and (r.side in ["foe", "game", "post"]) and _clear(_skin(row, r), r):
+			_drop(String(r.id), "burning")
+			_put(r, int(ctx.slot), "wet", float(ctx.lasts) * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(r.rec) else 1.0))
+
+
+## A point at the edge of one body toward another: what goes from the one to the other does not start inside it.
+static func _skin(row: Dictionary, to: Dictionary) -> Vector3:
+	var mid := _mid(row)
+	return mid + (Vector3(to.pos.x, mid.y, to.pos.z) - mid).normalized() * (float(row.r) + 0.15)
+
+
 ## A body too broad to be pushed about gives less ground.
 static func _shove(row: Dictionary, dir: Vector3, far: float) -> void:
 	var d := Vector3(dir.x, 0.0, dir.z)
@@ -806,18 +938,23 @@ static func _shove(row: Dictionary, dir: Vector3, far: float) -> void:
 			row.host.call(&"nudge_target", String(row.id), step)
 
 
-## Charge goes on to the nearest other body, once, further from a wet one; never to a friend or a neutral.
+## Charge goes on to the nearest other body, once, further from a wet one; never to a friend or a neutral, and to one of the town
+## only from another of the town. Through a group a spell has soaked it runs from each to the next (spec G110): `chain_most` of
+## them, nearest first. (In rain it is one leap.)
 func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	var rule := school_rule(String(ctx.school))
 	if not rule.has("leap_m") or bool(ctx.get("leapt", false)):
 		return
 	ctx["leapt"] = true
 	var reach := float(rule.get("leap_wet_m" if is_wet(row) else "leap_m", 0.0))
+	if has_status(String(row.id), "wet") and _chain(ctx, row, rule) > 0:
+		return
 	var mid := _mid(row)
 	var best: Dictionary = {}
 	var bd := INF
-	for r: Dictionary in _rows(row.pos, reach):
-		if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"]):
+	var among := String(row.side) == "town"
+	for r: Dictionary in _rows(row.pos, reach, among):
+		if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"] or (among and String(r.side) == "town")):
 			continue
 		var d := _flat(r.pos, row.pos)
 		var from := mid + (Vector3(r.pos.x, mid.y, r.pos.z) - mid).normalized() * (float(row.r) + 0.15)   # (from his skin, not from inside him)
@@ -829,6 +966,32 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	ctx.log["leapt"] = String(best.id)
 	_show("charge", "bolt", mid, _mid(best))
 	_hit(ctx, best, _mid(best) - mid, _mid(best), float(rule.get("leap_hurt", 0.0)))
+
+
+## The charge through whoever a spell has soaked. How many it took.
+func _chain(ctx: Dictionary, first: Dictionary, rule: Dictionary) -> int:
+	var from := first
+	var n := 0
+	var among := String(first.side) == "town"
+	while n < int(rule.get("chain_most", 0)):
+		var best := {}
+		var bd := INF
+		for r: Dictionary in _rows(from.pos, float(rule.get("chain_m", 0.0)), among):
+			if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"] or (among and String(r.side) == "town")) or not has_status(String(r.id), "wet"):
+				continue
+			var d := _flat(r.pos, from.pos)
+			if d < bd and _clear(_skin(from, r), r):
+				bd = d
+				best = r
+		if best.is_empty():
+			break
+		if n == 0:
+			ctx.log["leapt"] = String(best.id)
+		_show("charge", "bolt", _mid(from), _mid(best))
+		_hit(ctx, best, _mid(best) - _mid(from), _mid(best), float(rule.get("leap_hurt", 0.0)))
+		from = best
+		n += 1
+	return n
 
 
 ## Fallen bones that wait to rise, within `reach` of a sanctity or heat spell: they do not.
@@ -874,6 +1037,11 @@ func _mend(slot: int, form: String, at: Vector3, reach: float) -> void:
 			_mend_one(m, hp)
 
 
+## A burn of his own making (Overcast): the field tends it, and a save keeps it.
+func ember(a: RigActor, s: float, hp_per_s: float) -> void:
+	_embers.burn(a, s, hp_per_s)
+
+
 static func _mend_one(a: RigActor, hp: float) -> void:
 	if a.vitals != null and not a.is_down() and a.vitals.hp > 0.0:
 		a.vitals.hp = minf(a.vitals.max_hp, a.vitals.hp + hp)
@@ -899,9 +1067,12 @@ func has_status(id: String, status: String) -> bool:
 
 
 func _entry(row: Dictionary, slot: int) -> Dictionary:
-	for e: Dictionary in _st:
+	for i in range(_st.size() - 1, -1, -1):
+		var e: Dictionary = _st[i]
 		if e.host == row.host and String(e.id) == String(row.id):
-			return e
+			if is_same(e.rec, row.rec):
+				return e
+			_st.remove_at(i)                     # another body of the same name: what lay on the one before is no matter of this one
 	while _st.size() >= maxi(1, int(rules().get("max_bodies", 0))):
 		_clear_fields((_st.pop_front() as Dictionary).rec)
 	var n := {"host": row.host, "id": String(row.id), "rec": row.rec, "slot": slot, "on": {}, "guard": 0.0, "calm": 0.0}
@@ -963,7 +1134,7 @@ func _tick_bodies(dt: float) -> void:
 	for i in range(_st.size() - 1, -1, -1):
 		var e: Dictionary = _st[i]
 		var rec: Dictionary = e.rec
-		if not is_instance_valid(e.host) or not bool(rec.get("alive", false)) or not bool(rec.get("present", true)):
+		if not is_instance_valid(e.host) or not bool(rec.get("alive", false)) or not bool(rec.get("present", true)) or _gone(rec):
 			_clear_fields(rec)
 			_st.remove_at(i)
 			continue
@@ -995,6 +1166,11 @@ func _tick_bodies(dt: float) -> void:
 			_st.remove_at(i)
 
 
+## Its body was taken off the field while something still lay on it.
+static func _gone(rec: Dictionary) -> bool:
+	return typeof(rec.get("actor")) == TYPE_OBJECT and not is_instance_valid(rec["actor"])      # (a post has no `actor`)
+
+
 static func _fighting(e: Dictionary) -> bool:
 	var rec: Dictionary = e.rec
 	if e.host is DungeonBestiary:
@@ -1007,7 +1183,7 @@ func _burn(e: Dictionary) -> void:
 	var r := status_rule("burning")
 	if row.is_empty() or float(r.get("raw", 0.0)) <= 0.0:
 		return
-	_show("heat", "touch", _mid(row), _mid(row))
+	_show("heat", "touch", _mid(row), _mid(row), false)      # (flame and smoke: the ring is the spell's, at its own moment)
 	_hurt(row, int(e.slot), "heat", float(r.get("raw", 0.0)), Vector3.FORWARD, _mid(row), SRC_TICK, 0.0, false, float(r.get("pierce", 0.0)))
 
 
@@ -1128,6 +1304,7 @@ func _journey() -> void:
 			_clear_fields(e.rec)
 		_st.clear()
 		_flights.clear()
+		_town_due.clear()
 		_auras.clear()
 		_ward_again.clear()
 		_embers._touches.clear()
@@ -1202,6 +1379,8 @@ func tick(dt: float) -> void:
 		_runes_out = []
 	if not _embers._touches.is_empty():
 		_embers.tick_touches(dt)
+	if not _town_due.is_empty():
+		_town_step()
 	if not stands and _st.is_empty() and _flights.is_empty() and _auras.is_empty():
 		return
 	if dt <= 0.0 or lv() == null:
@@ -1244,7 +1423,7 @@ func _tick_auras(dt: float) -> void:
 func _burst(ctx: Dictionary, at: Vector3, eye: Vector3, reach: float) -> void:
 	ctx["hit"] = {}
 	ctx["leapt"] = false
-	for row: Dictionary in _rows(at, reach):
+	for row: Dictionary in _rows(at, reach, true):
 		if (ctx.hit as Dictionary).has(row.id) or not _in_area(row, {}):
 			continue
 		if _flat(row.pos, at) > float(row.r) + 0.9 and not _clear(eye, row):   # (whoever stands on it is struck, on a steep bank too)
@@ -1321,6 +1500,8 @@ func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 			break
 	if not foot or br.spring_rune(int(r.id)).is_empty():
 		return
+	if _town() != null:
+		_town().rune_sprung(int(r.id))
 	var recipe: Dictionary = rec.get("recipe", {})
 	var ctx := _ctx(int(rec.get("caster_slot", 0)), recipe)
 	last = {"slot": int(ctx.slot), "school": String(ctx.school), "form": "rune", "hits": [], "bones": 0, "leapt": "", "rune": int(r.id)}
@@ -1350,6 +1531,10 @@ func _hold(br: ValleyM9SpellBridge, w: Dictionary) -> void:
 			var gap := half + float(row.r) - d.length()
 			if _is_dead(row) and gap > 0.0:
 				row.host.call(&"nudge_target", String(row.id), (d.normalized() if d.length() > 0.01 else -n) * gap)
+				var again := "%d:%s" % [int(w.id), String(row.id)]
+				if not _ward_again.has(again):            # spec P44: he is seen to recoil, and his bar says so
+					_ward_again[again] = float(s.get("again_s", 0.0))
+					_put(row, int(br.get_ward(int(w.id)).get("caster_slot", 0)), "awed", 1.0)
 			continue
 		var off := d.dot(n)
 		var thick := float(s.get("thick_m", 0.0)) + float(row.r)
@@ -1495,10 +1680,10 @@ static func _covers(w: Dictionary, point: Vector3, from: Vector3) -> bool:
 # ------------------------------------------------------------------ seen and said
 
 ## Drawn on a body, in the air: nothing of it lies on the ground (each tick of a burn left a scorch hanging at his chest for 14 seconds).
-func _show(school: String, form: String, from: Vector3, to: Vector3) -> void:
+func _show(school: String, form: String, from: Vector3, to: Vector3, ring := true) -> void:
 	var host := lv()
 	if host != null and host.has_method(&"spell_form_vfx"):
-		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7, "marks": false})
+		(host.call(&"spell_form_vfx") as SpellFormVfx).play(school, form, from, to, {"quiet": true, "speed": 60.0, "scale": 0.7, "marks": false, "ring": ring})
 
 
 static func _word(id: String, section := "") -> String:

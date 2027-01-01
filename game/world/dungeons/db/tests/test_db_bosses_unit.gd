@@ -20,6 +20,8 @@ extends SceneTree
 ##   BU13 every boss asks for a parry with one stroke and forbids it with another, and says which; the tier's band keeps
 ##        a rat's body a fight and a wyrm's winnable; planted: a boss without a parry stroke, without a dodge stroke, an
 ##        unknown second signature, a second signature without words
+##   BU19 no stroke of any lord, plain or named, in any part, in the dark and on the hardest delve, falls sooner than it can be read
+##        (`tell_s`: LordShow stands clear 0.4 s in it); planted: the band as it was lets some through
 ##   BU9  names: a named boss's name is the plan's (same seed, same name), an unnamed one is titled by its body
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bosses_unit.gd
 
@@ -93,6 +95,28 @@ class FakeSession:
 		return recs.size()
 
 
+## [how many strokes, those that land within `least` seconds of their sign], from the quickest base a body has on the hardest delve.
+func _too_quick(least: float) -> Array:
+	var n := 0
+	var out: Array = []
+	var all: Array = (DbBossBook.data().bosses as Array).duplicate()
+	for b: Dictionary in DbBossBook.data().bosses:                    # (and in the halls made for them)
+		if b.has("hall"):
+			all.append(DbBossBook.in_hall(b).merged({id = String(b.id) + "@hall"}, true))
+	for b: Dictionary in all:
+		var f := DbBossFight.new(b)
+		for dark: bool in [false, true]:
+			f.dark = dark
+			for p in f.phases().size():
+				f.phase = p
+				for k in range(0, 13):
+					var w := f.windup(k, 0.35 * 0.75, false)
+					n += 1
+					if float(w.s) < least - 1e-6:
+						out.append("%s part %d %s%s: %.2f" % [b.id, p + 1, w.sig, w.stroke, w.s])
+	return [n, out]
+
+
 func _initialize() -> void:
 	var D := DbBossBook.data()
 	var T := DbBossBook.text()
@@ -120,6 +144,8 @@ func _initialize() -> void:
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
+		"namesake": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.blight_source.names as Array).append("Physician Maud Harrow"),
+		"said_twice": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.blight_source.names as Array).append("Physician Ibb Tansley"),
 		"named_without_names": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king["names"] = [],
 		"text_ending_rest_no_prompt": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.endings.rest as Dictionary).erase("prompt"),
 		"text_cues_count": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.cues as Array).pop_back(),
@@ -207,6 +233,16 @@ func _initialize() -> void:
 	_ok(String(w1.sig) == "" and String(w3.sig) == "heavy" and is_equal_approx(float(w3.s), 0.6 * sig_k) and float(w3k.s) > float(w3.s) + 0.29
 			and float(w3d.s) < float(w3.s) and float(wbig.s) <= float((R.tell_s as Array)[1]) + 1e-6 and float(w3.deal_k) > 1.5,
 		"BU4 the 3rd wind-up is the signature (%.2f s vs %.2f), known %.2f s, dark %.2f s, a 9 s base clamped to %.2f; it lands x%.2f" % [float(w3.s), float(w1.s), float(w3k.s), float(w3d.s), float(wbig.s), float(w3.deal_k)])
+
+	# ---------------------------------------------------------------- BU19
+	var least_s := LordShow.CLEAR_S + LordShow.QUICKEST_S * 0.5 + OccupantBody.STRIKE_S
+	var quick := _too_quick(least_s)
+	var was_band: Array = R.tell_s
+	R["tell_s"] = [0.45, was_band[1]]
+	var quick_was := _too_quick(least_s)
+	R["tell_s"] = was_band
+	_ok(int(quick[0]) > 200 and (quick[1] as Array).is_empty() and (quick_was[1] as Array).size() > 10,
+		"BU19 %d strokes of all lords, none under %.2f s %s (planted: %d)" % [quick[0], least_s, (quick[1] as Array).slice(0, 5), (quick_was[1] as Array).size()])
 
 	# ---------------------------------------------------------------- BU5
 	var f4 := DbBossFight.new(bk)
@@ -364,6 +400,42 @@ func _initialize() -> void:
 	var bg1 := fnt.windup(3, 0.6, false)
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
+	# ---------------------------------------------------------------- BU42: learn, use, change
+	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall") and (b.hall as Dictionary).has("phases"))      # (the barrow king fights in his hall by his own parts)
+	var odd: Array = []
+	for b: Dictionary in lords:
+		odd.append_array(DbBossBook.learn_use_change(b))
+	var bad_one: Dictionary = (lords[0] as Dictionary).duplicate(true)
+	bad_one.hall.phases[0]["own"] = "sings"
+	bad_one.hall.phases[1]["shows"] = 1
+	bad_one.hall.phases[2].erase("own")
+	var named := DbBossBook.learn_use_change(bad_one)
+	_ok(lords.size() >= 3 and odd.is_empty(), "BU42 every part of the %d fights in a hall has a move of its own, twice shown, and the next part another: %s" % [lords.size(), odd])
+	_ok(["cannot_do_it_there", "shown_only_once", "no_move_of_its_own"].all(func(w: String) -> bool: return named.any(func(x: String) -> bool: return x.begins_with(w))), "BU42 planted: one that sings, one shown once, one with none are named: %s" % [named])
+	# ---------------------------------------------------------------- BU41: no blow is shown for less than a man needs to answer it
+	for loose: bool in [false, true]:
+		var R0 := DbBossBook.rules().duplicate(true)
+		if loose:
+			R0["tell_s"] = [0.45, 2.6]
+			R0["tell_dark_min_s"] = 0.45
+		var short: Array[String] = []
+		var asked := 0
+		for b_v: Variant in DbBossBook.data().get("bosses", []):
+			for def: Dictionary in ([b_v, DbBossBook.in_hall(b_v)] if (b_v as Dictionary).has("hall") else [b_v]):
+				var ff := DbBossFight.new(def, R0)
+				for ph in ff.phases().size():
+					ff.phase = ph
+					for in_dark: bool in [false, true]:
+						ff.dark = in_dark
+						for n in range(1, 7):
+							asked += 1
+							var s := float(ff.windup(n, 0.2, false).s)
+							if s < (0.55 if in_dark else 0.51) - 0.001:
+								short.append("%s/%d%s %.2f" % [String(def.id), ph + 1, " dark" if in_dark else "", s])
+		if loose:
+			_ok(not short.is_empty(), "BU41 planted: with 0.45 s allowed it is found: %d blows" % short.size())
+		else:
+			_ok(short.is_empty() and asked > 300, "BU41 no blow is shown for less than 0.51 s, none in the dark for less than 0.55: %d asked, %s" % [asked, short.slice(0, 4)])
 	var short_gaze: Array[String] = []
 	for b_v: Variant in D.bosses:
 		var gf := DbBossFight.new(b_v)
@@ -565,6 +637,34 @@ func _initialize() -> void:
 	(less.heavy["4"] as Array).append("redcap")
 	_ok(heavy_wrong(less).size() == 2, "BU18 planted: one missing and one too many are told")
 	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
+	_once()
+
+
+## BU20: a lord's fall is told by his own card and by nothing else: what he had on him is only what you take, and the page of it goes to the journal.
+func _once() -> void:
+	var loot := {"ok": true, "commodities": [{"id": "blight_ichor", "count": 2}]}
+	var lord := DungeonBestiary._loot_text({"display_name": "Ibb Tansley", "db_boss": "blight_source"}, loot)
+	var poor := DungeonBestiary._loot_text({"display_name": "Ibb Tansley", "db_boss": "blight_source"}, {"ok": true})
+	var foe := DungeonBestiary._loot_text({"display_name": "Ghoul"}, loot)
+	_ok(lord == "You take: 2 × blight ichor." and poor == "" and foe.begins_with("The ghoul falls. You take"), "BU20 what a lord had on him is told without his fall: \"%s\", \"%s\"; a dweller's with it: \"%s\"" % [lord, poor, foe])
+	var heap := DungeonBestiary._loot_text({"display_name": "Golem"}, {"ok": true, "commodities": [{"id": "resonant_shard", "count": 2}, {"id": "resonant_shard", "count": 2}, {"id": "quartz"}]})
+	_ok(heap == "The golem falls. You take: 4 × resonant shard, quartz.", "BU20 the same thing twice over is one number: \"%s\"" % heap)
+	var twice: Array = []
+	var lords := 0
+	var silent := 0
+	for kind: String in ["blight", "crypt", "cave"]:
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "once_" + kind, seed = 4131, kind = kind, tier = 2}), DungeonRoster.resolve_knobs({}))
+		var page := DbBossBook.fallen_page(p, {})
+		var ops: Array = (SiteDungeonStory.hooks(p, {}).deeds as Dictionary).boss_slain
+		lords += int(page != "")
+		if page != "" and ops.any(func(o: Dictionary) -> bool: return String(o.call).begins_with("push_") if o.has("call") else false):
+			twice.append(kind)
+		silent += int(not ops.any(func(o: Dictionary) -> bool: return str(o).contains(page)))
+	_ok(lords > 0 and twice.is_empty() and silent == 0, "BU20 the page of a lord's fall goes to the journal (%d lords) and on no second card %s" % [lords, str(twice)])
+	var none := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "once_none", seed = 4131, kind = "cave", tier = 2}), DungeonRoster.resolve_knobs({}))
+	(none.occupants as Dictionary).packs = []
+	var bare: Array = (SiteDungeonStory.hooks(none, {}).deeds as Dictionary).boss_slain
+	_ok(bare.size() == 2, "BU20 planted: where no lord's page is, the card still tells it (%d ops)" % bare.size())
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -604,9 +704,12 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 ## Who stands wrongly in site_rules tier_rules.crowd.heavy, or is missing there ("3 -fire_elemental").
 static func heavy_wrong(C: Dictionary) -> Array:
 	var out: Array = []
+	var lords: Array = (DbBossBook.data().bosses as Array).map(func(b: Dictionary) -> String: return String(b.get("body", "")))      # one body for one lord: they come alone, never as a pack
 	for tier in range(2, 7):
 		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
 		for sp: String in DelveDanger.monsters().species:
+			if lords.has(sp) and not l.has(sp):
+				continue
 			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
 				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
 	return out

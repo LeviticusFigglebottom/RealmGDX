@@ -43,6 +43,9 @@ func needed_by(key: String) -> String:
 	var lv := _tf.valley()
 	if planted_unneeded or lv == null or lv.session == null or lv.session.quest_log == null:
 		return ""
+	var ts := lv.get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites      # B5: who keeps a place of a theme's town has nobody to follow them there
+	if ts != null and ts.keeps(key):
+		return ts.kept_by(key)
 	return needs(lv.session, key)
 
 
@@ -59,8 +62,8 @@ static func needs(s: ValleySession, key: String) -> String:
 	var line := OrientationLine.of(s)
 	if key == EVENING_KEY and line != null and not line.is_gone(key):
 		for slot: int in line.slot_ids():
-			if line.is_active(slot) and bool(OrientationLine.step_def(line.current_step_id(slot)).get("evening", false)):
-				var title := String(s.quest_log.get_entry(slot, OrientationLine.QUEST_PREFIX + line.current_step_id(slot)).get("title", ""))
+			if line.is_active(slot) and line.current_step_id(slot) in WilkinLine.EVENING:
+				var title := String(s.quest_log.get_entry(slot, line.entry_id(slot)).get("title", ""))
 				return title if title != "" else line.current_step_id(slot)
 	var name := s.deeds.store.first_name(s.deeds.person_by_key(key)) as String
 	for slot: int in s.quest_log.slot_ids():
@@ -82,8 +85,8 @@ static func all_needed(s: ValleySession) -> Dictionary:
 	return out
 
 
-## The steps of the first evening (`evening` in orientation.json) want the one who keeps the house; the yard, the road, the stable and the barrow go on or are
-## closed with words when their giver is dead (OrientationLine.giver_gone), and so do the townspeople's errands (ValleyErrands).
+## The steps of the first evening (WilkinLine.EVENING) want the one who keeps the house; from the yard on the line goes on without its givers
+## (WilkinLine.step_of), and so do the townspeople's errands (ValleyErrands).
 const EVENING_KEY := "marta_quillfeather"
 
 
@@ -127,7 +130,7 @@ func died(r: Dictionary) -> void:
 	f["corpse_t"] = LIES_ON
 	bodies[a.key] = f
 	_tf.rows.erase(a.eid)
-	_tf._alarm(rec, a)
+	_tf._alarm(rec, a, true)
 	_home(a)
 
 
@@ -159,6 +162,7 @@ func tick(dt: float) -> void:
 			_tf._enc().remove_battle_fighter(String(f["id"]))
 			bodies.erase(key)
 	for key: String in there:
+		_in_the_book(key)
 		if bodies.has(key):
 			continue
 		var d: Dictionary = there[key]
@@ -166,6 +170,21 @@ func tick(dt: float) -> void:
 		if at.distance_to(lv.player_actor.global_position) <= DRAW_M:
 			_lay(key, d, at)
 			return                       # one in a look
+
+
+## One who died unentered, in a save of 30 December or before: a person of the town now, and dead, so that the morning takes them up.
+func _in_the_book(key: String) -> void:
+	var s := _tf._store()
+	var a := _tf._res().agent(key)
+	if a == null or int(s.call(&"person_by_key", StringName(key))) != 0 or TownFighters.planted_unentered:
+		return
+	var id := ValleyTalk.of(_tf.valley()).enter(a)
+	if id == 0:
+		return
+	var p: Dictionary = (s.get(&"persons") as Dictionary)[id]
+	p.flags = int(p.flags) & ~E.P_ALIVE
+	p.death_tick = int((fallen()[key] as Dictionary)["day"]) * TownLives.DAY
+	s.call(&"_touch", "persons", id)
 
 
 ## A body out of a save: the same person, lying as they lay.
@@ -260,6 +279,7 @@ func search(key: String) -> bool:
 		return false
 	d["searched"] = true
 	var lv := _tf.valley()
+	WorldAudioBridge.told(lv, "hand.takes")
 	var s := _tf._store()
 	var pid := int(s.call(&"person_by_key", StringName(key)))
 	var coin := int(s.get(&"persons")[pid].wealth) / E.FX_ONE if pid != 0 else 0

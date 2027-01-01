@@ -5,12 +5,13 @@ extends SceneTree
 ##   DQ1  the errands in hand: none stays open that nobody can end; where one way is left it can be walked to its end
 ##   DQ2  the errands done, their thanks still to come: paid by the house, not to the killer; the dead send no words
 ##   DQ3  an heir asks for no favour that was the dead one's, and hears no answer meant for them
-##   DQ5  The Road In: with its giver dead a step has words of its own and no keepsake from the dead; the yard and the road still
+##   DQ5  The first line: it leads past its dead to its end, with no keepsake from their hands; the yard and the road still
 ##        end; the stable has a new keeper within DAYS days, who is a woman of the house; an heir teaches nobody in Ser Aldric's name
 ##   DQ6  work in hand from the guild, the temple or the yard: a deputy or the heir settles it, and the days nobody held the post do
 ##        not count against him
 ##   DQ7  who may not die yet (TownDead.needs): the innkeeper till the first night is over; whoever a quest without an ending for it
 ##        names, for either of two players; nobody for a quest that has one. The list is printed with the quests' names
+##   DQ8  an older build's false killing in the Flagon (fire or shock, they only lay there): on loading the living one wins
 ##   DQ4  PLANTED: with deaths unnoticed the sweep finds errands that hang
 ##   godot --headless --path game --script res://tests/playtest3/test_dead_in_quests.gd
 
@@ -42,6 +43,40 @@ func _kill(s: ValleySession, key: String, by_him: bool) -> int:
 	st.persons[pid].flags = int(st.persons[pid].flags) & ~E.P_ALIVE
 	st.persons[pid].death_tick = int(st.tick)
 	return pid
+
+
+## DQ8: a journey in which an older build booked Marta as killed by his flame in the Flagon while she only lay there. After `days` days
+## it is saved and loaded: she lives and has her post, no grave, no charge of murder. By a blade as well (`blade`): she stays dead.
+func _booked_dead(days: int, blade: bool) -> void:
+	var s := _world()
+	var pid := int(s.deeds.person_by_key("marta_quillfeather"))
+	var burnt := {"kind": "Kill", "subkind": "spell.ember_dart", "magnitude": 1.0, "victim": {"name": s.deeds.store.display_name(pid)},
+		"witnesses": [{"name": "Harl Tenpenny"}]}
+	InnDeedsBridge.apply_to_valley(s, 0, [burnt])
+	if blade:
+		s.deeds.record(0, &"Kill", {"victim_key": "marta_quillfeather", "observers": [], "magnitude": 1.0})
+	for d in days:
+		s.deeds.advance_days(1)
+	var st: Object = s.deeds.store
+	var before := {"alive": int(st.persons[pid].flags) & E.P_ALIVE, "empty": (st.lives["empty"] as Dictionary).has("marta_quillfeather"),
+		"charges": ValleyLaw.of(s).open_charges(0).map(func(c: Dictionary) -> String: return String(c.kind))}
+	var path := "user://dq8_%d_%s.rsav" % [days, blade]
+	var wrote: Dictionary = s.save_valley(path)
+	var u := ValleySession.new()
+	u.boot({"seed": 11, "preset": "old_empire", "player_slots": [0]})
+	var got: Dictionary = u.load_valley(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	st = u.deeds.store
+	var alive := (int(st.persons[pid].flags) & E.P_ALIVE) != 0
+	var now := {"alive": alive, "key": st.extra[pid]["key"], "empty": (st.lives["empty"] as Dictionary).has("marta_quillfeather"),
+		"mourned": (st.lives["funerals"] as Array).size() + (st.lives["graves"] as Array).filter(func(g: Dictionary) -> bool: return String(g["key"]) == "marta_quillfeather").size(),
+		"charges": ValleyLaw.of(u).open_charges(0).map(func(c: Dictionary) -> String: return String(c.kind))}
+	_ok("DQ8", bool(wrote.get("ok", false)) and bool(got.get("ok", false)) and int(before.alive) == 0 and (days == 0 or bool(before.empty)), "the older build's book: dead after %d days" % days, [before, wrote.get("error"), got.get("error")])
+	if blade:
+		_ok("DQ8", not alive, "whom a blade killed as well stays dead", now)
+	else:
+		_ok("DQ8", alive and String(now.key) == "marta_quillfeather" and not now.empty and int(now.mourned) == 0 and not ("Kill" in now.charges),
+			"loaded, she lives, has her post and no grave, and nobody charges him with murder", now)
 
 
 ## One errand, taken in a fresh town, `asked` first or not, `key` killed: what is wrong with it after DAYS days ("" for nothing).
@@ -93,6 +128,13 @@ func _sweep() -> Dictionary:
 
 
 func _initialize() -> void:
+	for days: int in [0, 1, 2]:
+		_booked_dead(days, false)
+	_booked_dead(1, true)
+	if "booked" in OS.get_cmdline_user_args():
+		print("RESULT %d failed" % _failed)
+		quit(1 if _failed > 0 else 0)
+		return
 	var sw := _sweep()
 	_ok("DQ1", int(sw.n) >= 30 and (sw.bad as Array).is_empty(), "%d deaths in ten errands: each goes on or is closed with the name" % sw.n, sw.bad)
 
@@ -203,16 +245,15 @@ func _who_may_not_die() -> void:
 	l.begin(0)
 	var seen := {}
 	var bad: Array = []
-	for sid: String in OrientationLine.step_ids():
+	for f: String in ["spoke", "yes", "aldric", "gorm", "tally", "met", "sent", "home"]:
 		var at := l.current_step_id(0)
 		var g := _guarded(s)
 		seen[at] = g
-		if at == "" or g.keys() != (["marta_quillfeather"] if at in ["arrival", "welcome", "rest"] else []):
+		if at == "" or g.keys() != (["marta_quillfeather"] if at in ["flagon", "ask"] else []):
 			bad.append([at, g])
-		for c: String in l.needs(0, at):
-			l.record(0, c, int(l.needs(0, at)[c]))
+		l.set_fact(0, f)
 	print("INFO who may not die, by step of the road: ", seen)
-	_ok("DQ7", bad.is_empty() and seen.size() == OrientationLine.step_ids().size(), "the innkeeper till the first night is over, and nobody else for the road", bad)
+	_ok("DQ7", bad.is_empty() and seen.size() == WilkinLine.STEPS.size(), "the innkeeper until he has answered her, and nobody else for the first line", bad)
 
 	bad = []
 	for r: Dictionary in _world().quest_board.errand_book().rows():
@@ -242,19 +283,21 @@ func _road() -> void:
 	l.offer(0, "blade", "", 0, 0)
 	l.begin(0)
 	var bad: Array = []
-	for sid: String in OrientationLine.step_ids():
-		var d := OrientationLine.step_def(sid)
-		if d.has("giver_key") and String(d["giver_key"]) != "ser_aldric" or sid == "yard":
-			var key := String(d["giver_key"])
-			var plain := l.step_body(0, sid)
-			if int(st.person_by_key(StringName(key))) == 0:
-				st.add_person({"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder", "age_band": "adult", "sex": "f", "wealth": 40, "home": st.venue, "location": st.venue})
-			if l.giver_gone(sid):
-				bad.append([sid, "gone before the death"])
-			_kill(s, key, false)
-			if not l.giver_gone(sid) or l.step_body(0, sid) == plain or not l.step_body(0, sid).contains("is dead"):
-				bad.append([sid, "the words are the old ones", l.step_body(0, sid)])
-	_ok("DQ5", bad.is_empty(), "each step whose giver died says so", bad)
+	for f: String in ["at_flagon", "spoke", "heard", "yes"]:
+		l.set_fact(0, f)
+	if int(st.person_by_key(&"maud_harrow")) == 0:
+		st.add_person({"key": "maud_harrow", "name": "Maud Harrow", "first": "Maud", "role": "role.herder", "age_band": "adult", "sex": "f", "wealth": 40, "home": st.venue, "location": st.venue})
+	if l.current_step_id(0) != "aldric" or l.giver_gone("yard"):
+		bad.append(["gone before the death", l.current_step_id(0)])
+	for key: String in ["ser_aldric", "maud_harrow", "marta_quillfeather"]:
+		_kill(s, key, false)
+	if l.current_step_id(0) != "crag" or not l.giver_gone("yard"):
+		bad.append(["he is sent to the dead", l.current_step_id(0)])
+	for f: String in ["gorm", "crag", "tally", "met", "sent"]:
+		l.set_fact(0, f)
+	if l.current_step_id(0) != "home" or String(WilkinLine.PLACE["home"]) != "flagon":
+		bad.append(["the way home", l.current_step_id(0)])
+	_ok("DQ5", bad.is_empty(), "the first line leads past its dead to the end", bad)
 	for _d in DAYS + 1:
 		s.deeds.advance_days(1)
 	var h := TownLives.holder(st.lives, "maud_harrow")

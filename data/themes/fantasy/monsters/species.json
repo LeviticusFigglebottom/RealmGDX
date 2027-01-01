@@ -24,6 +24,15 @@
     "They won't touch a grave that's had the words said over it."
    ]
   },
+  "wild_boar": {
+   "name": "Wild Boar",
+   "plural": "Wild Boars",
+   "collective": "sounder",
+   "blurb": "The ridge of hair goes up before the head goes down.",
+   "rumours": [
+    "Striped piglets by the oak ride. Where they are, she is."
+   ]
+  },
   "dire_boar": {
    "name": "Dire Boar",
    "plural": "Dire Boars",
@@ -32,6 +41,15 @@
    "rumours": [
     "The boars have rooted up half of {settlement}'s fields.",
     "There's to be a boar hunt at {settlement}; the lord's paying in ale."
+   ]
+  },
+  "brown_bear": {
+   "name": "Brown Bear",
+   "plural": "Brown Bears",
+   "collective": "sloth",
+   "blurb": "Stands up to look at you. Back away now, slowly.",
+   "rumours": [
+    "A sow with two cubs by the berry slope. Give her the road."
    ]
   },
   "cave_bear": {
@@ -244,6 +262,18 @@
     "{person} went into the hollow and didn't come out. The spiders keep them alive, you know. For a while."
    ]
   },
+  "giant_scorpion": {
+   "name": "Gardenback",
+   "plural": "Gardenbacks",
+   "collective": "patch",
+   "blurb": "A scorpion longer than a cart that lies buried by day, with a cactus patch growing on its back. At night the patch gets up and goes hunting. Blades slide off it; hammers do not.",
+   "rumours": [
+    "Never camp by a cactus patch you cannot remember. Ours got up at dusk and took the mule.",
+    "It does not see you by day. It feels you walk. So do not run, whatever you do, and do not stamp.",
+    "Her seams shine blue in the moon. The children say it is pretty. The children are kept in.",
+    "My father broke one with a sledge. He had tried the axe first, and that is why it is his left arm he shakes hands with."
+   ]
+  },
   "griffin": {
    "name": "Griffin",
    "plural": "Griffins",
@@ -262,6 +292,18 @@
    "rumours": [
     "The harpies of {lair} took every spoon off the drying line.",
     "Keep away from the cliff edge when they're about."
+   ]
+  },
+  "harpy_flock": {
+   "name": "Snatcher",
+   "plural": "Snatchers",
+   "collective": "flock",
+   "blurb": "A vulture as tall as a man's chest with an old woman's face, which it keeps perfectly still. They come down together, and the one you are looking at is never the one that comes first.",
+   "rumours": [
+    "Up on the terraces they eat indoors now. It was the wedding that settled it.",
+    "Never look for the one that is looking at you. The other two are behind.",
+    "They do not come down in a gale. Hang your washing then, and marry your daughters.",
+    "They have a new one among them this year. My wife says she knows the face."
    ]
   },
   "roc": {
@@ -544,6 +586,24 @@
     "They freeze the wet. Keep dry."
    ]
   },
+  "vrykolakas": {
+   "name": "Vrykolakas",
+   "plural": "Vrykolakes",
+   "collective": "household",
+   "first": "He cannot abide fire. My father stood him off till cockcrow, a torch in one hand and his axe in the other. Set him alight and he backs away like any man.",
+   "blurb": "A dead man who would not go to dust. He has swollen tight as a drum, and he walks home at night with the knocker off his own front door in his fist.",
+   "rumours": [
+    "He knocks once. A living man knocks twice. That is all you need to know to sleep here.",
+    "We buried my uncle thin. We opened the grave on Saturday, and the lid had split.",
+    "If it is one knock, sit still. He listens a little, and then he goes on to the next house.",
+    "He was a good neighbour. He still goes round to every house in turn, you must give him that.",
+    "If you must stand up to him, take an axe. A hammer only settles him, and he comes on.",
+    "He may not come in under a roof. Get behind a door, any door, and let him knock.",
+    "When the sky goes grey he walks home, whatever he was about. You need only last that long.",
+    "By day he lies where we put him, and he cannot help it. Take fire to him there, and he will not get up again.",
+    "Listen for the dogs. They whine and go quiet, and you never hear him walk."
+   ]
+  },
   "ice_wight": {
    "name": "Ice Wight",
    "plural": "Ice Wights",
@@ -612,6 +672,18 @@
    "rumours": [
     "The black dog was at the crossroads again. Who's sick?",
     "It sits on the grave of someone buried wrong."
+   ]
+  },
+  "bone_coyote": {
+   "name": "Bone Coyote",
+   "plural": "Bone Coyotes",
+   "collective": "chorus",
+   "blurb": "A coyote's bones, tied with red yarn, with a man's jaw to talk with and a man's hands to beckon. It speaks in the voices of those whose keepsakes hang in its ribs.",
+   "rumours": [
+    "If my late wife calls you from the dark, sir, you are not to go. She was never one to call.",
+    "It stood up like a man and waved me over. I waved back. God forgive me, I waved back.",
+    "Keep a torch lit if you must be out. It will not come close to one, or not for a good while.",
+    "They found his spectacles, in the end. They were hanging in it."
    ]
   },
   "moor_hound": {
@@ -742,6 +814,18 @@
    "rumours": [
     "Travellers vanish around the ruined tower at {lair}.",
     "Iron doesn't hurt it. Holy words do."
+   ]
+  },
+  "satyr_band": {
+   "name": "Satyr",
+   "plural": "Satyrs",
+   "collective": "revel",
+   "blurb": "Goat to the hip, vintner's ruin above it. One pipes, one carries the skin, one dances behind a laughing mask, and none of them will tell you whose wedding it was.",
+   "rumours": [
+    "They drank my cousin's whole pressing and left a dance in the yard. You can still see it in the dust.",
+    "If you hear of pipes in the olives, count your casks.",
+    "When one tips his head back to drink, get out from in front of him. That is not thirst.",
+    "There is so much in them by now that they burn like a lamp. I do not say try it. I say it has been seen."
    ]
   },
   "huldra": {
@@ -934,6 +1018,18 @@
     "Keep away from edges."
    ]
   },
+  "dust_devil": {
+   "name": "Dust Devil",
+   "plural": "Dust Devils",
+   "collective": "dance",
+   "blurb": "A pillar of red grit that walks the flats at noon, with everything it ever picked up going round in it. Water ends it.",
+   "rumours": [
+    "It had a steer's skull going round and round in it. Then the skull stopped, and looked at me.",
+    "Throw water on it. A bucket, a spell, what you have. It will not hold together wet, and it is never out in the rain.",
+    "Old Teo's hat is in one of them. Nobody has gone to ask after Old Teo.",
+    "If it comes at you against the wind, that is no wind."
+   ]
+  },
   "crystal_golem": {
    "name": "Crystal Golem",
    "plural": "Crystal Golems",
@@ -1044,6 +1140,18 @@
     "Cheap brandy at the {settlement} inn. Don't ask."
    ]
   },
+  "charcoal_outlaws": {
+   "name": "Charcoal Outlaw",
+   "plural": "Charcoal Outlaws",
+   "collective": "clamp",
+   "blurb": "Burners who stopped paying the crown for its wood. They live behind their own smoke, wear the forest on their backs, and swing the fire they carry.",
+   "rumours": [
+    "Smoke that does not rise is somebody's. In the laurels it is theirs.",
+    "They took my cousin's cart and left the cousin. They even tied the wet cloth on him, so that he should not cough.",
+    "The old Collier has not let that fire go out in thirty years. She took it with her when they burned her roof.",
+    "Hurt one of them and they throw wet leaves on the fire. After that, do not look at the smoke. Look behind you."
+   ]
+  },
   "wreckers": {
    "name": "Wrecker",
    "plural": "Wreckers",
@@ -1082,6 +1190,204 @@
    "rumours": [
     "Hoof-churned grass in a wide arc near {settlement}.",
     "Deal honestly with them. They remember."
+   ]
+  },
+  "boss_barrow_king": {
+   "name": "Barrow King",
+   "plural": "Barrow Kings",
+   "collective": "hall",
+   "blurb": "The king the mound was raised over. He has not finished being king.",
+   "rumours": [
+    "A barrow whose door is swept. Leave it be."
+   ]
+  },
+  "boss_bone_lich": {
+   "name": "Bone Lich",
+   "plural": "Bone Liches",
+   "collective": "hall",
+   "blurb": "A scholar with nothing left on the bones but the reading.",
+   "rumours": [
+    "Candles burning in a room nobody has entered. Leave it be."
+   ]
+  },
+  "boss_goblin_warchief": {
+   "name": "Goblin Warchief",
+   "plural": "Goblin Warchiefs",
+   "collective": "hall",
+   "blurb": "Broad as three of his kind, crowned with a cooking pot, and he keeps every shield he ever took.",
+   "rumours": [
+    "Shields missing from a watch house. Leave it be."
+   ]
+  },
+  "boss_pillar_troll": {
+   "name": "Pillar Troll",
+   "plural": "Pillar Trolls",
+   "collective": "hall",
+   "blurb": "It carries what used to hold the roof up.",
+   "rumours": [
+    "A hall with one pillar fewer than it needs. Leave it be."
+   ]
+  },
+  "boss_forge_thrall": {
+   "name": "Forge Thrall",
+   "plural": "Forge Thralls",
+   "collective": "hall",
+   "blurb": "Bound to a hearth that nobody has told to stop.",
+   "rumours": [
+    "Hammering from below at the same hour. Leave it be."
+   ]
+  },
+  "boss_obsidian_warden": {
+   "name": "Obsidian Warden",
+   "plural": "Obsidian Wardens",
+   "collective": "hall",
+   "blurb": "Black glass with a light in it, and a keyhole where the heart would be.",
+   "rumours": [
+    "Glass splinters swept into a line. Leave it be."
+   ]
+  },
+  "boss_deep_serpent": {
+   "name": "Deep Serpent",
+   "plural": "Deep Serpents",
+   "collective": "hall",
+   "blurb": "It swallowed a lantern long ago. The lantern is still lit.",
+   "rumours": [
+    "A light moving under black water. Leave it be."
+   ]
+  },
+  "boss_den_mother": {
+   "name": "Den Mother",
+   "plural": "Den Mothers",
+   "collective": "hall",
+   "blurb": "One ear, three broken spears in her hump, and something behind her she will not let you near.",
+   "rumours": [
+    "Snapped spear shafts at a cave mouth. Leave it be."
+   ]
+  },
+  "boss_bog_hag": {
+   "name": "Hag of the Drowned Bell",
+   "plural": "Hags of the Drowned Bell",
+   "collective": "hall",
+   "blurb": "She stood so long in one place that it grew into her, and now it walks for her.",
+   "rumours": [
+    "A bell under the water. Leave it be."
+   ]
+  },
+  "boss_naga_oracle": {
+   "name": "Naga Oracle",
+   "plural": "Naga Oracles",
+   "collective": "hall",
+   "blurb": "She bound her own eyes. The ones on her hood stay open.",
+   "rumours": [
+    "Eyes painted on a wall, all looking at one spot. Leave it be."
+   ]
+  },
+  "boss_basilisk": {
+   "name": "Old Basilisk",
+   "plural": "Old Basilisks",
+   "collective": "hall",
+   "blurb": "Eight legs, two eyes, and a field of men who looked.",
+   "rumours": [
+    "Stone men in the old hall, and nobody ever carved them. Leave it be."
+   ]
+  },
+  "boss_cult_hierophant": {
+   "name": "Cult Hierophant",
+   "plural": "Cult Hierophants",
+   "collective": "hall",
+   "blurb": "Three faces, and he turns the one you deserve.",
+   "rumours": [
+    "They sing down there to a mask with three faces. Leave it be."
+   ]
+  },
+  "boss_flood_spirit": {
+   "name": "Flood Spirit",
+   "plural": "Flood Spirits",
+   "collective": "hall",
+   "blurb": "The river came in one night, and it kept what it took.",
+   "rumours": [
+    "Low water, and still you hear a bell under it. Whatever the flood took is ringing it."
+   ]
+  },
+  "boss_grey_lady": {
+   "name": "Grey Lady",
+   "plural": "Grey Ladys",
+   "collective": "hall",
+   "blurb": "Dressed for a wedding that nobody came to.",
+   "rumours": [
+    "She still wears the wreath. Do not take her hand, and if she lifts the veil, look at your boots."
+   ]
+  },
+  "boss_house_founder": {
+   "name": "House Founder",
+   "plural": "House Founders",
+   "collective": "hall",
+   "blurb": "He laid the first stone, and he has not put down the last.",
+   "rumours": [
+    "The old man's stone is gone from his grave. It was not stolen. He took it with him."
+   ]
+  },
+  "boss_rat_king": {
+   "name": "Rat King",
+   "plural": "Rat Kings",
+   "collective": "hall",
+   "blurb": "Nine rats, one knot, one crown.",
+   "rumours": [
+    "They came up tied together by the tails, and the one in the middle wore something."
+   ]
+  },
+  "boss_thorn_queen": {
+   "name": "Thorn Queen",
+   "plural": "Thorn Queens",
+   "collective": "hall",
+   "blurb": "She sat down to wait, and the chair grew.",
+   "rumours": [
+    "There is a chair down there with a woman asleep in it. If the red ones shut, get out of the way."
+   ]
+  },
+  "boss_ember_wyrm": {
+   "name": "Ember Wyrm",
+   "plural": "Ember Wyrms",
+   "collective": "hall",
+   "blurb": "A hill of slag, until it opens its eyes.",
+   "rumours": [
+    "The old smelter never went cold. Something lies in the vent and keeps it warm."
+   ]
+  },
+  "boss_rime_wight": {
+   "name": "Rime Wight",
+   "plural": "Rime Wights",
+   "collective": "hall",
+   "blurb": "A dead king in a bell of ice, and the ice walks.",
+   "rumours": [
+    "They never found the last king of the ice. The crown froze, and he froze under it."
+   ]
+  },
+  "boss_hive_queen": {
+   "name": "Hive Queen",
+   "plural": "Hive Queens",
+   "collective": "hall",
+   "blurb": "She has not walked in years. She is carried.",
+   "rumours": [
+    "When the hum stops, get out from under her."
+   ]
+  },
+  "boss_roost_dragon": {
+   "name": "Roost Dragon",
+   "plural": "Roost Dragons",
+   "collective": "hall",
+   "blurb": "Old, torn in one wing, and at home.",
+   "rumours": [
+    "Cattle gone and no tracks. Leave it be."
+   ]
+  },
+  "boss_bandit_captain": {
+   "name": "Bandit Captain",
+   "plural": "Bandit Captains",
+   "collective": "hall",
+   "blurb": "One ear, one good knee, and somebody else's fine coat.",
+   "rumours": [
+    "He limps. Remember that when he lifts the blade."
    ]
   }
  }

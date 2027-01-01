@@ -30,6 +30,7 @@ if HERE not in sys.path:
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_fronts  # noqa: E402
+import aip_lair  # noqa: E402
 import aip_mounts  # noqa: E402
 import aip_places  # noqa: E402
 import aip_prides  # noqa: E402
@@ -64,6 +65,7 @@ SHEETS = [
     ("wagon", "Four-wheel wagon with canvas tilt (wagon_body + 2 x cart_wheel + 2 x wagon_wheel_front)", [("wagon, wheels on", "wagon"), "wagon_wheel_front"]),
     ("furniture", "Bench, trestle table, stool", ["bench", "table", "stool"]),
     ("goods", "Market crate, basket of goods, barrel", ["crate", "basket_goods", "barrel", "bedroll"]),
+    ("goods_stall", "What lies on a stall of his own (TownStand)", ["grain_sack", "cloth_bolts", "iron_bars", "tool_box", "finery_box", "goods_cover"]),
     ("tools", "Held tools (origin = the fist, +z out of the fist)", ["hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe"]),
     ("tools_other", "Other held props the game asks for", ["tankard", "poker", "sack", "waster", "spear", "ledger", "pail", "staff"]),
     ("tools_small", "What people take out while the panel says so (SaidGestures)", ["knife_small", "carving", "flask", "cards", "candle", "morsel"]),
@@ -89,6 +91,8 @@ SHEETS = [
     *aip_places.SHEETS,
     # What a square holds because of the world it lies in (aip_squares.py, cloud PR).
     *aip_squares.SHEETS,
+    # The land about a great dragon (aip_lair.py, cloud DB).
+    *aip_lair.SHEETS,
     # The one thing each town is proud of (aip_prides.py, cloud CT).
     *aip_prides.SHEETS,
     # What stands before a business's door: its sign and its front (aip_fronts.py, cloud CT).
@@ -106,6 +110,7 @@ def build_all():
     models.update(aip_stations.build())
     models.update(aip_places.build())
     models.update(aip_squares.build())
+    models.update(aip_lair.build())
     models.update(aip_prides.build())
     models.update(aip_fronts.build())
     models.update(aip_table.build())

@@ -73,4 +73,5 @@ static func mount(scene: Node, local_slot: int, actor_id: int, automated: bool) 
 	})
 	if hud.onboarding_overlay != null:
 		hud.onboarding_overlay.set_suppressed_reason(&"automated_test", automated)
+		hud.onboarding_overlay.put_away(local_slot)
 	return {"hud": hud, "session": session, "quest_log": quest_log, "ledger": ledger, "crafting_data": crafting}

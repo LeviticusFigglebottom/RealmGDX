@@ -8,7 +8,7 @@ extends RefCounted
 ##             horse shies; going down, or crouching clear of trees, sends the bolt into the hill beside him. It hurts and
 ##             staggers and always leaves him standing. The bolts' minutes are the seed's: a load brings the same one.
 ##   GALE      against a full gale he and his horse go slower (ValleyWeRoads takes it into their pace).
-##   SIGNS     the name and weather of the land he comes into, once; what stands over the land ahead (WeLandCap draws
+##   SIGNS     the name and weather of the land he comes into, once; what stands over the land ahead (ValleyFront draws
 ##             it); what is coming, as the land shows it: all read off the sim that will bring it.
 ## Nothing here is saved but the heat, which is NeedsSim's.
 
@@ -16,6 +16,8 @@ const NAME := "open_sky"
 const READ_S := 0.25
 const SLOW_S := 1.0
 const QUIET_S := 9.0                 # so long after one sign the next waits: they are read, not rattled off
+const PICTURE_S := 240.0              # a sign that asks nothing of him: one in so many seconds of play, whatever it shows
+const DANGERS := ["storm", "blizzard", "sandstorm"]      # these are told each time they come: he should be under a roof then
 const LATE_MIN := 20                 # a bolt whose minute the clock leapt over by more than this fell while he slept
 
 var _land_snow := WeLandSnow.new()
@@ -28,12 +30,14 @@ var danger: StringName = &""
 var pending := {}                    # the bolt that is coming: {at, warned, left, spot}
 var strikes: Array[Dictionary] = []  # {at, hit, where} of this sitting (tests)
 var ahead := {}                      # {land, m, at, state} of the land he goes toward, when its weather can be seen
-var cap: WeLandCap = null
 var road := ValleyRoadAhead.new()     # how the road before him lies, and the river
 
 var _acc := 0.0
 var _slow := SLOW_S
 var _quiet := 0.0
+var _play := 0.0                    # seconds of play, and when he was last told something that asks nothing of him
+var _picture_at := -INF
+static var planted_chatty := false  # tests: true = every sign once a turn of the weather, as it was (QA, AUDIT_14 row 11)
 var planted_over := false          # tests: true = the sky speaks over everybody, as it did
 var _done := -1                      # the last bolt that fell
 var _told := {}                      # sign -> when it was told (a day, or a turn of the weather)
@@ -125,6 +129,7 @@ func on_loaded(_lv: Node) -> void:
 	_done = -1
 	_land = ""
 	_told.clear()
+	_picture_at = -INF
 	_over.clear()
 	road.on_loaded()
 	_quiet = 0.0
@@ -134,6 +139,7 @@ func on_loaded(_lv: Node) -> void:
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_quiet = maxf(0.0, _quiet - dt)
+	_play += dt
 	if not pending.is_empty() and bool(pending["warned"]):
 		pending["left"] = float(pending["left"]) - dt
 	_acc += dt
@@ -162,6 +168,17 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_heat(lv, s, a)
 		_signs(lv, s, w, a, design, open)
 	_storm(lv, s, w, a, open)
+
+
+## After hours that passed behind a card (LivingValley.wake_settles): the snow on every land, before the card goes. True when
+## the clock had leapt; the next look finds it done.
+func settle_hour(lv: Node) -> bool:
+	var s := lv.get(&"session") as ValleySession
+	var w := lv.get(&"world") as ValleyWorld
+	if s == null or s.weather_sim == null or w == null or w.region == null or w.region.look == null or not _land_snow.leapt(w.region.look, s.weather_sim):
+		return false
+	_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), WeLandSnow.SEND_S, s.home_biome())
+	return true
 
 
 func _rest(a: RigActor) -> void:
@@ -245,11 +262,32 @@ func _others_speak(lv: Node) -> bool:
 	return h is ValleyHUD and is_instance_valid(h) and ((h as ValleyHUD)._status_toast_timer > 0.0 or (h as ValleyHUD)._location_timer > 0.0)
 
 
+## Under which name and for how long a sign counts as told: [key, when]. A danger each time it comes (`when`), one roof for each turn of the weather
+## and not every roof he passes in it, all else once a day.
+static func told_as(key: String, when: int, day: int) -> Array:
+	if key.begins_with("roof:"):
+		return ["roof", when]
+	return [key, when if key.get_slice(":", 1) in DANGERS else day]
+
+
+## Whether a sign only paints the weather: it changes nothing he does. (Mud with its way round, a flood, a roof, heat, sleet, danger do.)
+static func is_picture(key: String) -> bool:
+	var what := key.get_slice(":", 0)
+	return key in ["gale", "mist", "heat_morning"] or what in ["ahead", "coming", "front"] and not key.get_slice(":", 1) in DANGERS + ["sleet", "heatwave"]
+
+
 ## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.
 func _sign(lv: Node, key: String, when: int, text: String) -> bool:
-	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or _others_speak(lv):
+	if not planted_chatty:
+		var as_told := told_as(key, when, ValleyOrientation.visible_minute(lv) / 1440)
+		key = as_told[0]
+		when = as_told[1]
+	var picture := not planted_chatty and is_picture(key)
+	if text == "" or _quiet > 0.0 or int(_told.get(key, -1)) == when or picture and _play - _picture_at < PICTURE_S or _others_speak(lv):
 		return false
 	_told[key] = when
+	if picture:
+		_picture_at = _play
 	_quiet = QUIET_S
 	_hud_say(lv, text)
 	return true
@@ -405,7 +443,6 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		@warning_ignore("integer_division")
 		_sign(lv, "gale", now / 360, word("gale_ride" if a.carrier is HorseBody else "gale"))
 	if WeatherActs.strength(ws) <= 0.0 or not open:
-		_show_cap(lv, {})
 		return
 	var day := now / 1440
 	var turn := now / 360
@@ -416,8 +453,13 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	var land := ws.surface_land()
 	if land != _land and land == ground:             # (its weather follows him over the border some seconds late)
 		var st := "sleet" if WeatherActs.state(ws) == "rain" and WeatherActs.sleet(ws) else WeatherActs.state(ws)
-		if int(_told.get("land:" + land, -1)) == day or _sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))])):
+		var sky := String(_row("sky").get(st, st))
+		var named := word("enter").format([String(ws.get_biome_meta(land).get("name", land)), "" if int(_told.get("sky:" + st, -1)) == day and not planted_chatty else sky]).strip_edges()      # he sees that it rains: the same sky over the next land is no news
+		if int(_told.get("land:" + land, -1)) == day:
 			_land = land
+		elif _sign(lv, "land:" + land, day, named):
+			_land = land
+			_told["sky:" + st] = day
 	# What stands over the land he goes toward.
 	var hb := a.carrier as HorseBody
 	var way := hb.velocity() if hb != null else a.velocity
@@ -440,18 +482,20 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		ahead = next
 		ahead["state"] = over                        # (once a turn for each kind of weather: where four lands meet, one fog was told four times)
 		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
-	_show_cap(lv, ahead)
 	road.look(lv, self, p, way)                      # how the road lies there, and the river
 	if WeatherActs.sleet(ws):                        # the wettest cold there is: said before he is chilled through
 		_sign(lv, "sleet", day, word("sleet"))
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
-	if not c.is_empty():
+	var sl := WeatherActs.sleet_in_h(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
+	if sl > 0.0:                                     # before any other: it is what he should be under a roof for
+		_sign(lv, "coming:sleet", roundi((float(now) + sl * 60.0) / 360.0), String(_row("coming").get("sleet", "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), sl)]))
+	elif not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
-	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
+	elif DayLight.sun_hour(hour) >= 17.0 and WeOpenSky.mist_ahead(ws):      # an evening and a morning are the light's
 		_sign(lv, "mist", day, word("mist_evening"))
-	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
+	elif DayLight.sun_hour(hour) >= 5.0 and DayLight.sun_hour(hour) < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
 		_sign(lv, "heat_morning", day, word("heat_morning"))
 
 
@@ -459,19 +503,3 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 static func noon_heat(ws: WeatherClimateSim) -> float:
 	var t := float(ws.get_biome_seasonal_profile(ws.surface_land(), ws.season_index)["mean_day_temp_dc"]) / 10.0
 	return maxf(t, 36.0) if ws.weather_state == "heatwave" else t
-
-
-## The cloud, mist or dark line over the land ahead, drawn far off (none headless).
-func _show_cap(lv: Node, row: Dictionary) -> void:
-	if row.is_empty():
-		if cap != null and is_instance_valid(cap):
-			cap.put(Vector3.ZERO, "")
-		return
-	if cap == null or not is_instance_valid(cap):
-		cap = WeLandCap.new()
-		cap.name = "WeLandCap"
-		lv.add_child(cap)
-	var at: Vector3 = row["at"]
-	var design := _design(lv)
-	at.y = design.sample_height(at.x, at.z) if design != null else 0.0
-	cap.put(at, String(row["state"]))

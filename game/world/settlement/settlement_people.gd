@@ -383,6 +383,25 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	return out
 
 
+## Lane N: resident `r` lives in the house `building` from now on, and by their own day sleeps there; "" is the house they were laid in. Their work,
+## their household and what the town's hours hang on (CityDay.context: whose house a shop is) stay theirs. True when that changed something.
+static func rehouse(r: Dictionary, building: String) -> bool:
+	var laid := String(r.get("laid_home", r["home"]))
+	var to := building if building != "" else laid
+	var from := String(r["home"])
+	if from == to:
+		return false
+	r["home"] = to
+	if to == laid:
+		r.erase("laid_home")
+	else:
+		r["laid_home"] = laid
+	for e: Array in r["schedule"]:
+		if String(e[1]) == "home" and String(e[2]) == from:
+			e[2] = to
+	return true
+
+
 static func _stands(b: Dictionary) -> bool:
 	return String(b.get("role", "")) != "ruin"
 

@@ -50,6 +50,8 @@ var _session_ref: WeakRef = null
 var _rows: Array = []
 var _loaded := false
 var _words: Dictionary = {}
+var sky := Callable()               # the minute by the sky (ValleyFirstHour.now_min): the Chronicle goes by whole hours. Not saved
+var _waits: Dictionary = {}       # "rules": how long the residents keep their errands back (`too_early`)
 
 var session: Object:
 	get:
@@ -71,6 +73,7 @@ func rows() -> Array:
 		var doc: Variant = DataRoot.load_json(REL)
 		if doc is Dictionary:
 			_words = (doc as Dictionary).get("words", {})
+			_waits = (doc as Dictionary).get("rules", {})
 			for r: Variant in (doc as Dictionary).get("errands", []):
 				if r is Dictionary and String((r as Dictionary).get("id", "")) != "" \
 						and (r as Dictionary).get("goal") is Dictionary and (r as Dictionary).get("reward") is Dictionary:
@@ -92,10 +95,10 @@ static func giver_word(key: String) -> String:
 	return String((giver_doc().get("words", {}) as Dictionary).get(key, ""))
 
 
-## The work of giver_work.json alone: a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
+## The work of giver_work.json alone (a row nobody gives is the board's, a mod's among them: it is no townsman's to offer or to let lapse): a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
 func _giver_rows(giver: String) -> Array:
 	var for_him := acting_for(giver)
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in [giver, for_him] and not r.has("ways"))
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" and not planted_nobodys else [giver, for_him]) and not r.has("ways"))
 
 
 ## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
@@ -151,6 +154,17 @@ func _said(giver: String, how: String, t: String) -> String:
 		return t
 	var words := _name_of(giver).split(" ", false)
 	return w.replace("{first}", words[maxi(0, words.size() - 2)] if not words.is_empty() else "").replace("{offer}", t)
+
+
+## The work as its giver speaks of it in a talk: `first` what it is about, `reply` what he may ask then, `ask` the work itself. A deputy
+## says first whose list it is.
+func asked_aloud(giver: String, quest_id: String) -> Dictionary:
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	var whose := _said(String(r["giver"]), away(String(r["giver"])), "").strip_edges()
+	var out := {"first": (whose.trim_prefix("\"").trim_suffix("\"") + " " + String(r.get("first", ""))).strip_edges(), "ask": String(r["offer"])}
+	if r.has("reply"):                   # (a pack's row may leave both out: the common words stand for them)
+		out["reply"] = String(r["reply"])
+	return out
 
 
 ## Whether `giver` (a cast key) has work of their own to give, now or ever.
@@ -239,12 +253,14 @@ func quest_of(r: Dictionary) -> Dictionary:
 	var giver := String(r.get("giver", ""))
 	var who := _name_of(stands_for(giver))
 	var offer := _said(giver, away(giver), String(r.get("offer", "")))
+	if r.has("ways"):                                   # a resident's errand: the journal keeps why they asked, in their words
+		offer = named(String(r.get("ask", "")))
 	var objective := String(r.get("objective", "")).replace(_name_of(giver), who) if who != "" else String(r.get("objective", ""))
 	return {
 		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
 		"situation_kind": QUEST_KIND, "settlement_id": _settlement_of(r), "template_id": String(r["id"]),
-		"surfaces": {"title": String(r.get("title", r["id"])), "notice": offer,
-			"objective": objective, "journal_full": offer if offer != "" else objective},
+		"surfaces": {"title": named(String(r.get("title", r["id"]))), "notice": named(offer),      # the card tells it the moment it is taken
+			"objective": named(objective), "journal_full": named(offer if offer != "" else objective)},
 		"clock": {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))) if not r.has("until") else maxi(0, int(r["until"]) - _tick() / TICKS_PER_DAY), "stage": "simmer", "clock_kind": "standard"},
 		"goal": {"good": String(goal.get("good", "")), "count": maxi(0, int(goal.get("count", 0)))},
 	}
@@ -314,6 +330,48 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
 
 
+## The good that the errand behind the journal entry `quest_id` still wants bought, "" when none.
+func still_wanted(slot: int, quest_id: String) -> String:
+	if not is_errand_quest(quest_id):
+		return ""
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	if r.is_empty() or kind_of(r) != BRING or goal_met(slot, String(r["id"])):
+		return ""
+	return String((r["goal"] as Dictionary).get("good", ""))
+
+
+## How many of `good` the errands in `slot`'s hands want together: at the counter he is told what he has of it.
+func asked_of(slot: int, good: String) -> int:
+	var n := 0
+	for e: Dictionary in session.quest_log.get_entries(slot, "active"):
+		var qid := String(e.get("quest_id", ""))
+		var r := row(qid.trim_prefix(ERRAND_PREFIX)) if is_errand_quest(qid) else {}
+		if not r.is_empty() and kind_of(r) == BRING and String((r["goal"] as Dictionary).get("good", "")) == good:
+			n += maxi(0, int((r["goal"] as Dictionary).get("count", 0)))
+	return n
+
+
+## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
+## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
+func line_now(slot: int, errand_id: String) -> String:
+	var r := row(errand_id)
+	if r.is_empty() or planted_notice_line:
+		return ""
+	if r.has("giver") and not r.has("ways"):               # done but for telling whoever gave it: the mark is theirs, and so is the line
+		return giver_word("goal_told" if (r["goal"] as Dictionary).has("tell") else "goal_give").format({"name": _name_of(stands_for(String(r["giver"])))}) if goal_met(slot, errand_id) else ""
+	if not bool(r.get("town", false)):
+		return ""
+	var good := String((r["goal"] as Dictionary).get("good", ""))
+	var n := int((r["goal"] as Dictionary).get("count", 0))
+	var met := goal_met(slot, errand_id)
+	var doc := ThemeData.table(TOWN_REL)
+	for w: Dictionary in doc.get("work", []):
+		if String(w["good"]) == good:
+			var left := n if met else n - int(session.surfaces.goods_of(slot, StringName(good)))
+			return String((doc["words"] as Dictionary).get("goal_hand" if met else "goal_buy", "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
+	return ""
+
+
 static func kind_of(r: Dictionary) -> String:
 	return String((r["goal"] as Dictionary).get("kind", BRING))
 
@@ -362,7 +420,13 @@ func accept(slot: int, errand_id: String) -> Dictionary:
 		return {"ok": false, "error": "no session"}
 	if not _entry(slot, errand_id).is_empty():
 		return {"ok": false, "error": "already taken", "quest_id": quest_id_of(errand_id)}
-	var ok: bool = s.quest_log.accept_quest(slot, quest_of(r), _tick())
+	var q := quest_of(r)
+	var ok: bool = s.quest_log.accept_quest(slot, q, _tick())
+	if ok:
+		var of_town := bool(r.get("town", false))
+		s.quest_log.set_task(slot, quest_id_of(errand_id), {"who": String(q["giver_name"]) if String(q["giver_name"]) != "" else String(s.settlement_name(int(q["settlement_id"]))), "why": String(q["surfaces"]["journal_full"]),
+			"scale": PlayerQuestLog.SCALE_TOWN if of_town else PlayerQuestLog.SCALE_ERRAND, "due": _tick() / TICKS_PER_DAY + int(q["clock"]["days_remaining"]),
+			"if_late": String((ThemeData.table(TOWN_REL).get("words", {}) as Dictionary).get("if_late", "")) if of_town else (words("if_late") if r.has("ways") else giver_word("if_late"))})
 	return {"ok": ok, "quest_id": quest_id_of(errand_id), "error": "" if ok else "the journal refused it"}
 
 
@@ -440,6 +504,7 @@ func town_rows() -> Array:
 ## draw (another save). Rows somebody has taken stay until they are done or due; an overdue one is closed in the journal.
 func refresh() -> void:
 	_tend_asked()
+	_tend_asleep()
 	var s := session
 	if s == null or s.get(&"chronicle") == null or s.get(&"quest_board") == null or not s.has_method(&"price_board") or _rules().is_empty():
 		return
@@ -489,6 +554,8 @@ func _draw(day: int, keep: Array) -> Array:
 			if g.is_empty() or keep.any(func(r: Dictionary) -> bool: return String((r["goal"] as Dictionary)["good"]) == String(w["good"])):
 				continue
 			var days := _days_of(g)
+			if not planted_no_stock and int(s.surfaces.market.stock.get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
+				continue                                  # the stalls have not so many: nobody could bring them (S32)
 			if (cap and int(g["shop_buy_cp"]) > int(rules["price_max"])) or (bool(w.get("only_short", false)) and days >= int(rules["short_days"])):
 				continue
 			defs.append(w)
@@ -512,16 +579,19 @@ static func _days_of(g: Dictionary) -> int:
 	return int(float(g["stock"]) * 30.0 / need) if need > 0.0 else 9999
 
 
+func _count_at(price: int) -> int:
+	for step: Array in _rules()["count_by_price"]:
+		if price <= int(step[0]):
+			return int(step[1])
+	return 1
+
+
 func _town_row(doc: Dictionary, w: Dictionary, g: Dictionary, day: int) -> Dictionary:
 	var s := session
 	var rules: Dictionary = doc["rules"]
 	var words: Dictionary = doc["words"]
 	var price := int(g["shop_buy_cp"])
-	var n := 1
-	for step: Array in rules["count_by_price"]:
-		if price <= int(step[0]):
-			n = int(step[1])
-			break
+	var n := _count_at(price)
 	var cost := price * n
 	var fee := maxi(int(rules["fee_min"]), cost * int(rules["fee_pct"]) / 100)
 	var pay: int = cost + int(s.quest_director.scale_reward_coin(fee))  # theme-lint: ok (QuestDirector API name)
@@ -600,6 +670,10 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_undying := false
+static var planted_all_at_once := false       # tests: as it was, whoever he came to see for another asked him something of their own first
+static var planted_nobodys := false           # tests: as it was, a notice nobody gives was everybody's own work
+static var planted_no_stock := false          # tests: as it was, it asked for what no stall has
+static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
 
 
 ## Is this one dead since he took the errand?
@@ -633,8 +707,27 @@ func dead_end(st: Dictionary, r: Dictionary) -> String:
 	return ""
 
 
+## Does the town still leave him alone with its errands (the lead, 1 January)? A newcomer on the first line until his first evening is done (he has
+## spoken with Marta or slept in her house, and it is morning) or two days have gone by, whichever comes first: Wilkin's matter must not shut the
+## town's mouth for whoever goes his own way. Everybody else for the first ten minutes alone.
+func too_early(slot: int) -> bool:
+	var l := OrientationLine.of(session)
+	if l == null or not l.has_slot(slot) or OrientationLine.planted_all_at_once:
+		return false
+	rows()                                           # (reads the numbers)
+	var began := int(l.state(slot).get("offered_tick", 0))
+	if not l.holds_others(slot):
+		return (int(sky.call()) if sky.is_valid() else _tick()) - began < int(_waits.get("first_minutes", 0))
+	var dawn := began - posmod(began - WilkinLine.LATE_UNTIL, TICKS_PER_DAY) + TICKS_PER_DAY
+	var evening_over := _tick() >= dawn and l.marta_knows(slot) != OrientationLine.MARTA_NEW
+	return not evening_over and _tick() - began < int(_waits.get("newcomer_days", 0)) * TICKS_PER_DAY
+
+
 ## The errand resident `key` would ask of `slot` now, {} when none.
 func asks(slot: int, key: String) -> Dictionary:
+	if too_early(slot):
+		return {}
+	var most := 1 if OrientationLine.holds(session, slot) else MAX_ASKED      # while Wilkin is still missing one at a time
 	var open := 0
 	var out := {}
 	for r: Dictionary in asked_rows():
@@ -643,7 +736,9 @@ func asks(slot: int, key: String) -> Dictionary:
 			open += 1
 		elif st.is_empty() and String(r["giver"]) == key and people_of(r).all(_as_ever):
 			out = r
-	return out if open < MAX_ASKED else {}
+	if not planted_all_at_once and not sayings(slot, key).is_empty():
+		return {}                                        # he has come with somebody else's business: one thing at a time
+	return out if open < most else {}
 
 
 ## Is this resident alive and the one the errands were written of, not an heir under the same key?
@@ -744,6 +839,26 @@ func sequel(slot: int, key: String, late := 0) -> Dictionary:
 					"title": String(r["title"]), "way": String(w["id"])}
 			return {"id": String(r["id"]), "who": String(a["who"]), "text": named(String(a["text"]), st), "title": String(r["title"]), "way": String(w["id"])}
 	return {}
+
+
+## An errand in the journal that no row here knows came with a mod that is off now: it waits, and the journal says so. With the
+## mod on again it has its own words back and goes on.
+func _tend_asleep() -> void:
+	var s := session
+	if s == null or s.quest_log == null:
+		return
+	rows()
+	var asleep := words("asleep")
+	for slot: int in s.quest_log.slot_ids():
+		for e: Dictionary in s.quest_log.get_entries(slot, "active"):
+			var qid := String(e.get("quest_id", ""))
+			if String(e.get("quest_kind", "")) != QUEST_KIND or not is_errand_quest(qid):
+				continue
+			var r := row(qid.trim_prefix(ERRAND_PREFIX))
+			if r.is_empty():
+				s.quest_log.set_objective(slot, qid, asleep)
+			elif String(e.get("objective", "")) == asleep:
+				s.quest_log.set_objective(slot, qid, String(quest_of(r)["surfaces"]["objective"]))
 
 
 ## Once a day: an errand left too long is over; what came of one is sent after him when he has not been by to hear it.

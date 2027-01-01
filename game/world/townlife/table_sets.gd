@@ -32,7 +32,8 @@ static func meal_at(h: float) -> Array:
 	return ["", 0.0]
 
 
-static func dark(h: float) -> bool:
+static func dark(at_hour: float) -> bool:
+	var h := DayLight.sun_hour(at_hour)
 	return h >= rule("dark_from") or h < rule("dark_to")
 
 
@@ -44,8 +45,9 @@ static func half_of(model: String) -> float:
 ## `sitters` [{key, pos (Vector3, the floor under him), yaw}]; `top_at` (Vector2 x, z) -> the height of what is highest there under a man's
 ## chest, NAN for none. [{model, pos, yaw, key ("" for what is shared)}].
 ## `day`: nobody eats today what he ate yesterday, nor what his neighbour at the table has, as long as the kitchen knows two dishes.
+## `heaped`: a house that sets a full board in the middle of each table while they eat (the Flagon where its hall is worked).
 ## `small`: the small tables that stand in the room (stands(), InnRoom.measure).
-static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, day := 0, small: Array = []) -> Array:
+static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, day := 0, small: Array = [], heaped := false) -> Array:
 	var f := fare(people)
 	var wide := float((doc()["stands"] as Dictionary)["half"])
 	var top_at := func(p: Vector2) -> float:
@@ -78,7 +80,7 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 		var draw := func(n: int) -> float: return RealmRng.draw_f01(seed, id, RealmRng.STREAM_TWN_LIFE, SALT + int(h) * 16 + day * 512, n)
 		var empty: bool = draw.call(0) < (0.75 if late else 0.2)
 		var ware: String = (f["mugs"] as Array)[mini(w, (f["mugs"] as Array).size() - 1)]
-		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.05, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
+		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.1, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
 		if meal[0] != "" and draw.call(1) < rule("eats"):
 			var menu: Array = f[meal[0]]
 			var card: Array = []
@@ -106,7 +108,9 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 		if dark(h):
 			things.append("candle_lit")
 		if meal[0] != "":
-			things.append_array((f["shared"] as Array).slice(0, 1 if w < 2 else 2))
+			if heaped:
+				things.append("dish_feast")
+			things.append_array((f["shared"] as Array).slice(0, 1 if w < 2 and not heaped else 2))
 		if int(t2["n"]) >= 2 and not late:
 			things.append(f["jug"])
 		if int(t2["n"]) >= 2 and h >= rule("games_from") and meal[0] == "" or (int(t2["n"]) >= 2 and late and draw2.call(0) < 0.7):

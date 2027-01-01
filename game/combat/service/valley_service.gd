@@ -38,6 +38,7 @@ var log_lines: Array = []            # {t, slot, kind, text}: every line told, n
 var post: Node3D = null
 var serjeant: EncounterActor = null
 var _post_town := 0
+var _coming := {}                    # the serjeant of `_post_town` while a worker works out who stands there: {task, out, at, face}
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _card_kind := ""                 # post | call | notice
@@ -293,6 +294,7 @@ func tick(dt: float) -> void:
 	if now != _last_tick:
 		_last_tick = now
 		poll()
+		_to_tasks(local_slot())
 	_show_next()
 
 
@@ -999,6 +1001,60 @@ func _journal(slot: int, title: String, body: String) -> void:
 	(sf as Object).call(&"flush")
 
 
+# ------------------------------------------------------------------ his service as a task (PlayerQuestLog.TASK)
+
+const TASK := "service:"
+static var planted_no_day := false      # op_lint: static ok, tests only (test_enlist_serve TASK): the record has no day, as until 1 January
+
+
+## The service stands in the journal while it lasts: what is asked of him next, by when, and what it costs to stay away.
+func _to_tasks(slot: int) -> void:
+	var ql := _session().get(&"quest_log") as PlayerQuestLog
+	if ql == null:
+		return
+	var st := state(slot)
+	var serving := String(st.status) == ServiceTerms.SERVING
+	var mine := "%s%d:%d:%d" % [TASK, int(st.realm), int(st.start), int(st.end)] if serving else ""
+	for e: Dictionary in ql.get_entries(slot, "active"):
+		var qid := String(e["quest_id"])
+		if qid.begins_with(TASK) and qid != mine:
+			if String(st.status) == ServiceTerms.DESERTER:
+				ql.fail_quest(slot, qid, _now(), W("task.struck"))
+			else:
+				ql.complete_quest(slot, qid, _now(), W("task.over"))
+	if not serving:
+		return
+	var t := task_of(st)
+	if ql.accepted_entry(slot, mine).is_empty():
+		ql.accept_quest(slot, {"quest_id": mine, "state": "active", "state_token": "open", "quest_kind": "muster", "settlement_id": int(_session().get(&"active_settlement_id")), "giver_name": serjeant_name(),
+			"player_linked": true, "surfaces": {"title": W("journal") % String(st.realm_name), "objective": String(t["aim"]), "journal_full": String(t["why"])}}, _now())
+	ql.set_objective(slot, mine, String(t["aim"]))
+	ql.set_task(slot, mine, t)
+
+
+## What is asked of him now: in the line, at the drum's hour, his discharge, or the roll.
+func task_of(st: Dictionary) -> Dictionary:
+	var mult := _mult()
+	var t := {"who": W("task.who") % [serjeant_name(), String(st.realm_name)], "why": W("task.why") % PlayerWords.day_words(int(st.end)), "scale": PlayerQuestLog.SCALE_REALM,
+		"gain": W("task.gain") % ServiceTerms.wage(int(st.rank), mult), "loss": W("task.loss") % _desert_fine(int(st.realm), int(st.bounty), mult), "due": -1, "due_hour": -1, "due_what": "", "if_late": ""}
+	var call: Dictionary = st.call
+	if not (st.march as Dictionary).is_empty():
+		t["aim"] = W("task.line")
+		t["if_late"] = W("task.line_late")
+	elif not call.is_empty():
+		t["aim"] = W("task.drum") % _hour_text(int(call.due))
+		t.merge({"due": int(call.due) / TICKS_PER_DAY, "due_hour": posmod(int(call.due), TICKS_PER_DAY) / 60, "due_what": W("task.drum_what"),
+			"if_late": W("task.drum_late_again" if int(st.missed) + 1 >= int(ServiceTerms.doc().get("miss_limit", 2)) else "task.drum_late")}, true)
+	elif today() >= int(st.end):
+		t["aim"] = W("task.discharge")
+	else:
+		t["aim"] = W("task.roll")
+		t.merge({"due": int(st.roll) + int(ServiceTerms.doc().get("absent_after_days", 6)), "due_what": W("task.roll_what"), "if_late": W("task.roll_late")}, true)
+	if planted_no_day:
+		t["due"] = -1
+	return t
+
+
 # ------------------------------------------------------------------ the post
 
 func post_pos() -> Vector3:
@@ -1030,7 +1086,9 @@ func _sync_post() -> void:
 	var s := _session()
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	if sid == _post_town and post != null:
+		_serjeant_step()
 		return
+	_no_serjeant_coming()
 	if post != null:
 		post.queue_free()
 	_post_town = sid
@@ -1049,8 +1107,46 @@ func _sync_post() -> void:
 	bp.y = _ground(bp.x, bp.z, at.y)
 	ValleySiegeProps.camp_banner(post, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "PostBanner")
 	var kit: Dictionary = pd.get("kit", {})
-	serjeant = ValleySiegeProps.figure(post, "RecruitingSerjeant", (sid & 0xFFFF) * 31 + 7, String(kit.get("gear_kit", "sergeant")),
-		String(kit.get("archetype", "arming_sword")), String(kit.get("tier", "iron")), String(kit.get("shield", "")), at, face)
+	# Banner, look and body came in one frame at the edge of every town he rode into (24 to 36 ms). He is hundreds of metres off:
+	# who stands there is worked out on a worker, and he is set down at a later look, a frame of his own.
+	serjeant = null
+	var out: Array = [{}]
+	var who := (sid & 0xFFFF) * 31 + 7
+	var gear := String(kit.get("gear_kit", "sergeant"))
+	_coming = {"out": out, "at": at, "face": face, "who": who, "gear": gear, "task": WorkerThreadPool.add_task(func() -> void:
+		out[0] = ValleySiegeProps.figure_desc(who, gear), false, "serjeant")}
+	_serjeant_step(not CrowdRigFactory.primed)
+
+
+## So near nobody may be seen to appear (a journey that begins by the post): then he is set down at once.
+const AT_ONCE_M := 60.0
+
+
+func _serjeant_step(now := false) -> void:
+	if _coming.is_empty():
+		return
+	var a: Node3D = host.get(&"player_actor") as Node3D if host != null else null
+	now = now or (is_instance_valid(a) and ValleyBattle._flat(a.global_position, _coming["at"]) < AT_ONCE_M)
+	if not (now or WorkerThreadPool.is_task_completed(int(_coming["task"]))):
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_coming["task"]))
+	var c := _coming
+	_coming = {}
+	var kit: Dictionary = ServiceTerms.sub("post").get("kit", {})
+	serjeant = ValleySiegeProps.figure(post, "RecruitingSerjeant", int(c["who"]), String(c["gear"]), String(kit.get("archetype", "arming_sword")),
+		String(kit.get("tier", "iron")), String(kit.get("shield", "")), c["at"], float(c["face"]), (c["out"] as Array)[0])
+
+
+func _no_serjeant_coming() -> void:
+	if not _coming.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_coming["task"]))
+	_coming = {}
+
+
+func _exit_tree() -> void:
+	if not _coming.is_empty():
+		_no_serjeant_coming()
+		_post_town = 0                          # hung up again, it asks anew
 
 
 func near_post() -> bool:
@@ -1058,7 +1154,7 @@ func near_post() -> bool:
 	if a == null or not is_instance_valid(a) or _in_dungeon():
 		return false
 	var d := ValleyBattle._flat(a.global_position, post_pos())
-	return d <= float(ServiceTerms.sub("post").get("reach_m", 2.4)) and not ValleyKeyGate.yields(host, d)
+	return d <= float(ServiceTerms.sub("post").get("reach_m", 2.4)) and not ValleyKeyGate.yields(host, d, "", false, ValleyKeyGate.looks_at(host, post_pos()))
 
 
 func _sync_prompt() -> void:

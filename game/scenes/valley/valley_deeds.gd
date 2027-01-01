@@ -747,6 +747,9 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
 	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
 	var ev_id := _last_deed_event(named if named != 0 else victim, E.deed_kind(kind))   # (with no agent its victim is its first actor)
+	if victim == 0 and ev_id != 0 and String(opts.get("whom", "")) != "" and not store.names.has(ev_id):      # done to somebody the store has no person for
+		var whom := String(opts["whom"])
+		store.names[ev_id] = {"name": whom, "first": whom.get_slice(" ", 0)}
 	barks.on_deed(d)
 	_tell(String(opts.get("report_to", "")), ev_id, agent)
 	var ch_kind := String(opts.get("chronicle", ""))
@@ -884,7 +887,7 @@ func _tell(told_key: String, ev_id: int, teller: int) -> void:
 func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -> Dictionary:
 	var ch_res := {}
 	if ch_kind != "" and session != null:
-		var popts := {"advance_days": 0}
+		var popts := {"advance_days": 0, "caller_syncs": true}      # once, below: the world has taken the deed in only then
 		# One wanted record (AUDIT_1 item 9): in the walked valley the law charges the deed from its own witnesses
 		# (ValleyLaw.on_deed, record() above), so perform_deed's ripple must not post a second, witness-less crime.
 		if ValleyLaw.of(session) != null:
@@ -909,7 +912,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
 			take_in_deed()
-			session.sync_all()
+			session.sync_deed(csid)
 			sync()
 			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.
 			ch_res["consequences"] = ValleyDeedConsequences.note(session, slot, ch_kind, csid, before, ev_id)
@@ -1219,12 +1222,17 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		sheet = law.charges_here(slot)
 		if not sheet.is_empty():
 			fine = maxi(1, law.fine_due(slot, sheet))
+	var let_off := TalkStakes.fine(session, slot, int(g.cause), fine)
+	var pleaded := let_off != fine
+	fine = let_off
 	var sheet_fine := fine
 	var words := law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""
 	if words == "":                              # no sheet: the warrant's own crime
 		words = Judge.charge_word(store, store.event(int(g.cause)))
-	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
+	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() or pleaded else Callable()
 	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
+	var life := law != null and law.past_fining(slot, sheet)
+	dialogue.arrest_life = life
 	var own: Dictionary = store.settlement_info
 	if law != null and law.here_sid() != 0:                      # "we don't draw steel in ...": the guard's own town, and its law
 		store.settlement_info = own.merged({"name": law.here_name(), "ruler": ScreenWords.w("valley.deeds.the_law_of", {"town": law.here_name()})}, true)
@@ -1232,6 +1240,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	store.settlement_info = own
 	dialogue.arrest_fine_fn = Callable()
 	dialogue.arrest_charge_fn = Callable()
+	dialogue.arrest_life = false
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
@@ -1243,7 +1252,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		"lines": (r.get("lines", []) as Array).map(func(l): return BarkLabel.spoken(String(l.text))).filter(func(t: String) -> bool: return t != ""),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
 		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
-		"affordable": have >= fine, "paid": paid, "charges": sheet,
+		"affordable": have >= fine, "life": life, "paid": paid, "charges": sheet,
 		"charge_words": words}
 
 

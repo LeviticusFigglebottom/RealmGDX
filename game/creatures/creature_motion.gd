@@ -50,6 +50,7 @@ class Clip extends RefCounted:
 	var contact := PackedFloat32Array()
 	var leg_lift := PackedFloat32Array()
 	var feet: Array[Vector3] = []       # a steady offset per foot
+	var even := false                   # its keys are close and timed (tools/creatures/falls.py): straight from one to the next
 	var keys: Array = []                # [t, {bone: [rot, off]}, [foot offset + pitch per leg]]
 	var attach := 0.0                   # 1: the feet hang from the body (flight, a fall), 0: they stand on the ground
 
@@ -99,6 +100,14 @@ func _init(spec: Dictionary) -> void:
 		clips[String(n)] = c
 	begin()
 	solve()
+
+
+## Where each bone is at rest, in metres.
+func rest_m() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i in local.size():
+		out.append(local[i] * S + (out[parent[i]] if parent[i] >= 0 else Vector3.ZERO))      # (a parent stands before its child)
+	return out
 
 
 func _add_leg(d: Dictionary) -> void:
@@ -167,6 +176,7 @@ func _clip(n: String, d: Dictionary) -> Clip:
 	c.stride = float(d.get("stride", 0.0)) * size
 	c.cycle_s = float(d.get("cycle_s", 1.0))
 	c.attach = float(d.get("attach", 0.0))
+	c.even = bool(d.get("even", false))
 	c.pose = _pose_list(d.get("pose", {}) as Dictionary)
 	for o: Dictionary in (d.get("osc", []) as Array):
 		for bn: Variant in (o["bones"] as Array if o.has("bones") else [o["bone"]]):
@@ -274,7 +284,9 @@ func _add_keys(c: Clip, t: float, w: float) -> float:
 		i += 1
 	var a: Array = c.keys[i]
 	var b: Array = c.keys[mini(i + 1, c.keys.size() - 1)]
-	var u := smoothstep(0.0, 1.0, clampf((t - float(a[0])) / maxf(1e-4, float(b[0]) - float(a[0])), 0.0, 1.0))
+	var u := clampf((t - float(a[0])) / maxf(1e-4, float(b[0]) - float(a[0])), 0.0, 1.0)
+	if not c.even:
+		u = smoothstep(0.0, 1.0, u)
 	for side: Array in [[a, (1.0 - u) * w], [b, u * w]]:
 		var k: Array = side[0]
 		var kw: float = side[1]
@@ -303,7 +315,7 @@ func solve() -> void:
 		var low := 0.0
 		for i in legs.size():
 			low = maxf(low, _short_of(legs[i], foot[i], pitch[i]))
-		low = minf(low, SETTLE) * (1.0 - attach * 2.0)
+		low = _settled(minf(low, SETTLE) * (1.0 - attach * 2.0))
 		if low > 0.0:
 			for i in xf.size():
 				if leg_bone[i] == 0:
@@ -315,6 +327,23 @@ func solve() -> void:
 		xf[i].origin *= k
 		if size != 1.0:
 			xf[i].basis = xf[i].basis.scaled(Vector3.ONE * size)
+
+
+## So far she is let down. While she steps (`step_dt` over 0, CreatureRig.advance) it is one height for the whole stride: a hoof that came
+## down at full stretch pulled her back down by its three or four centimetres in a thirtieth of a second, with whoever sat on it, at
+## every step.
+var step_dt := 0.0
+var _low := 0.0
+static var kicks := false          # tests: true = as it was
+
+func _settled(low: float) -> float:
+	if step_dt <= 0.0 or kicks:
+		_low = low
+	elif low > _low:
+		_low += (low - _low) * (1.0 - exp(-12.0 * step_dt))
+	else:
+		_low = maxf(low, _low - 0.6 * step_dt)
+	return _low
 
 
 func _hip(l: Leg, f: Vector3) -> Vector3:

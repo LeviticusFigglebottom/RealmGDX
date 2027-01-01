@@ -8,6 +8,8 @@ extends SceneTree
 ##   PG4  the market: today's place and today's stock; the Buy button buys (coin and stock move, once)
 ##   PG5  every button on show has somebody listening
 ##   PG6  planted: the market page bound to another hamlet's slate is told apart by PG2's and PG4's comparisons
+##   PG7  the ground dries and turns to mud with no new day and no journey between: the map's words of the ways are those of
+##        the hour it is opened in; planted: without MapScreen.way_source they stay those of the last filling
 ##   godot --headless --path game --script res://tests/saves/test_pages_after_load.gd   (exit = failures)
 const LIB := preload("res://tests/saves/save_memory_lib.gd")
 
@@ -56,6 +58,48 @@ func _show(host: PlayerScreensHost, sid: StringName, p: Object) -> PackedStringA
 	return _words(host.get_screen(sid), PackedStringArray())
 
 
+func _heard(host: PlayerScreensHost) -> Array:
+	return (host.get_screen(&"journal").call(&"get_rumour_notice_items") as Array).map(func(r: Dictionary) -> String:
+		return "%s | %s | %s" % [r.get("source", ""), r.get("title", ""), String(r.get("text", "")).left(90)])
+
+
+## What the map says of the ways out of here, opened while the ground is dry and again while it is deep in mud.
+func _ways_told(v: LivingValley, host: PlayerScreensHost, p: Object) -> Array[String]:
+	var ws := v.session.weather_sim
+	var out: Array[String] = []
+	for soak: int in [0, 10000]:
+		ws.ground_soak_bps = soak
+		await _show(host, &"map", p)
+		var said := ""
+		for s: Dictionary in (host.get_screen(&"map") as MapScreen).get_sites():
+			said += String(s.get("way", ""))
+		out.append(said)
+		host.close()
+		await p.frames(2)
+	return out
+
+
+func _ways(v: LivingValley, host: PlayerScreensHost, p: Object) -> void:
+	var ws := v.session.weather_sim
+	var kept := [ws.ground_soak_bps, ws.ground_ice_bps, ws.ground_snow_bps, ws.ground_pass_bps]
+	ws.ground_ice_bps = 0
+	ws.ground_snow_bps = 0
+	ws.ground_pass_bps = 0
+	host.close()
+	var told: Array[String] = await _ways_told(v, host, p)
+	var page := host.get_screen(&"map") as MapScreen
+	var asks := page.way_source
+	page.way_source = Callable()
+	var old: Array[String] = await _ways_told(v, host, p)
+	page.way_source = asks
+	ws.ground_soak_bps = kept[0]
+	ws.ground_ice_bps = kept[1]
+	ws.ground_snow_bps = kept[2]
+	ws.ground_pass_bps = kept[3]
+	_ok(told[0] == "" and told[1] != "", "PG7 the map's words of the ways are those of the hour: dry '%s', then in mud '%s'" % [told[0].left(80), told[1].left(80)])
+	_ok(old[0] == old[1], "PG7 planted: filled once and not asked again, they stay as they were: '%s', '%s'" % [old[0].left(60), old[1].left(60)])
+
+
 func _run() -> void:
 	var p := LIB.new(self)
 	if not await p.boot(OS.get_user_data_dir().path_join("pages_%d" % OS.get_process_id()), 11, true):
@@ -81,12 +125,27 @@ func _run() -> void:
 	var prebuilt_cap := PlayerScreensHost.PREBUILD_FIRST.size()
 	_ok(saved and loaded and here != start and third != here and v.session.active_settlement_id == here and built <= prebuilt_cap,
 		"PG1 three journeys (%d, %d, %d) and one F9 back to %d; pages built so far: %d (cap %d)" % [start, here, third, v.session.active_settlement_id, built, prebuilt_cap])
-	if v.living_clock != null:
-		v.living_clock.set_process(false)             # the same minute for both looks
+	# A line that waits for its turn on the screen is not in the journal yet (NoticeFeed: one toast in so many seconds). The
+	# run hurried, the refugees of the first morning still waited at the first look and were told at the second: all out first.
+	var feed: NoticeFeed = v.session.notice_feed
+	var at := 0
+	for _i in 200:
+		if feed.get_pending_toasts(v.local_slot).is_empty():
+			break
+		at = maxi(at, int((feed.get_pending_toasts(v.local_slot)[0] as Dictionary)["first_ms"])) + feed.toast_min_interval_ms
+		feed.flush_pending_toasts(v.local_slot, at)
+	_ok(feed.get_pending_toasts(v.local_slot).is_empty(), "PG2 no line of the HUD waits for its turn while the pages are compared")
+	# The same minute for both looks: the world stands still, not only its clock. He stood in the rain between the two, and the
+	# character page rightly said the second time that he is soaked. The pages themselves live on.
+	v.process_mode = Node.PROCESS_MODE_DISABLED
+	v.hud_orchestrator.process_mode = Node.PROCESS_MODE_ALWAYS
 	# --- each page's first opening, then the same page bound again while it is there
 	var first := {}
+	var heard: Array = []                       # the journal's lines at the first look, to name the one that came between
 	for sid: StringName in PlayerScreensHost.SCREEN_ORDER:
 		first[sid] = await _show(host, sid, p)
+		if sid == &"journal":
+			heard = _heard(host)
 	host.close()
 	await p.frames(4)
 	v._bind_hud_orchestrator()
@@ -101,8 +160,15 @@ func _run() -> void:
 				if again[i] != first[sid][i]:
 					why = "'%s' then '%s'" % [first[sid][i].left(80), again[i].left(80)]
 					break
+			if sid == &"journal":
+				why += "; came between: %s" % str(_heard(host).filter(func(t: String) -> bool: return not heard.has(t)))
 			differ.append("%s: %s" % [sid, why])
 	_ok(differ.is_empty() and first.size() == 10, "PG2 %d pages read the same on their first opening as bound anew %s" % [first.size(), str(differ)])
+	await _ways(v, host, p)
+	v.hud_orchestrator.process_mode = Node.PROCESS_MODE_INHERIT
+	v.process_mode = Node.PROCESS_MODE_INHERIT
+	if v.living_clock != null:
+		v.living_clock.set_process(false)
 	# --- whose world they show
 	var wrong: Array = []
 	var know := 0
