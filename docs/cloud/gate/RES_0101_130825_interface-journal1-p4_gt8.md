@@ -1,4 +1,4 @@
-# Result 0101_130825_interface-journal1-p4_gt8 (FINAL, 14:45 UTC, by GT8)
+# Result 0101_130825_interface-journal1-p4_gt8 (FINAL, 14:55 UTC, by GT8)
 - branch: claude/prod-interface-journal-p4@678d0fa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -64,4 +64,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 **test_ui_strings on 678d0fa8: 168 of 172, the same eleven keys as on 70737cf8** (ten `sheet.page.deed.*` with a capital: Build, Escort, Extinguish, Free, Gift, Heal, Mediate, Repair, Rescue, Spared; `sheet.page.note.horse_none` is empty). Nothing of the journal's own is red in it.
 
 **test_war_presets on 678d0fa8 (1603 s, the first time GT8 ran it whole): one row red, BOUND, "the card says before the start that no war can be declared", and it is an old one:** GT3 had the same row red on 30 December (RES_1230_idle_z-r29-reds_gt3), there with another realm on the card. The card offered is the Holy See of Rosilias, "A war between you could go either way", while the decrees page shuts every bound neighbour with its reason. Either the search finds no seed whose card says it any more and takes its first, or card and decrees disagree; not looked into. The rows this lane's commit touches (battles won and lost in words) are green, as are FRONTIER and CALL, red on that day.
+
+**test_collector_absent on 678d0fa8: green (632 s). All seven have run: five green, ui_strings and war_presets each red by rows that are not new.**
 
