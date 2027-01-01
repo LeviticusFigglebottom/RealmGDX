@@ -24,7 +24,17 @@ So it was true, by day and by night, and at the camp fires too.
 | Belorgard's own road traffic (`RoadTraffic`), the country's travellers (`RoadsideTravellerView`) | the time they lose (`RoadFright`) | no, as nothing of theirs is |
 | whoever stands on the road for him (`WildEncounters`) | they run, and the meeting is over; not while he has their card open; highwaymen and their like stay | no |
 
-**Not yet:** the scenes beside the road (`WaysideLife`: fields, rests, a shrine) and the people of places (`PoiPeopleView`). They stand on spots and have no way to go; `StandIns.frighten` gives a figure the fright and the legs.
+**Since 1 January, 10:00 UTC, `claude/cloud-we-fear2`:** those who have a spot and no road (`StayingFright`, one file for three keepers).
+
+| Who | Where | What they do |
+| --- | --- | --- |
+| the scenes beside the road: camp, fields, fold, washing, fair, funeral | `WaysideLife` | the whole scene takes fright together, each runs his own way; the watch at a hanging stands, its crowd runs |
+| the person a place is kept by (woodcutter, hermit ...) | `PoiPeopleView` | the same |
+| who works at a place (the weir's fisher ...) | `PoiBodyStand` | the same |
+
+They run to a door near by, else up to 30 m along ground one can walk with nothing in the way, and on if it comes nearer; where there is no way out they stay, afraid. When it has been gone for 12 s they **walk back the way they ran** and take up their work. While they are away the key finds nobody there. Nobody starts while he talks to them. Nothing is saved: after a load they stand at their spot, and take fright again if it is still there. Who got away is told of, as the road's people are (U's `BeastAlarm.told_of`). No notice on the screen: he sees it.
+
+**Not taken:** whoever stands in a town's or hamlet's own scenes (`StandIns` of the other lanes) and who has come in under a roof from the weather. `StandIns.lead(id, StayingFright.at(...), home, yaw)` does it in one line for whoever wants it.
 
 ## Proved
 `test_we_beast_fear` 7 of 7 (2442 flights of ten kinds at seven hours go on from where they stopped, to the metre, a second flight too; planted) and `test_we_beast_fear_e2e` 20 of 20 (by day, over F5 and F9, a patrol, a house between, a door, pilgrims on the road, Belorgard's traffic, a cart, a pedlar out in the country; planted for the three ways of asking). **One look costs 6 us with no beast about and 22 us with one,** four times a second for each group near him.
