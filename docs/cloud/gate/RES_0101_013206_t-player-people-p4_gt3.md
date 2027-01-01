@@ -1,4 +1,4 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 7 to come, 02:18 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 7 to come, 02:19 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: MY_COPY_baker.new, MY_COPY_baker.old, test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,6 +7,8 @@
 
 **test_town_dead, read while its second run waits (02:12 UTC):** seven of its nine reds are one: TD10 wants to strike the one grown person who is in no book yet, the baker Berta Lowe, and waits up to 40 hours of the game until she is about (at work or on her way). In this run she never was: "the save is made with baker at phase indoors, minute 420". Indoors no blow reaches her, and every TD10 row after it falls. **The second run answers it (02:16 UTC): on this very tree with REALM_TEST_AS_BEFORE=1 she is at work, "the save is made with baker at phase at, minute 660", and the TD10 rows are green as far as that run has come. So it looks as if the new beginning keeps the baker at home.** One run each, and the test kills people before it comes to her, so a town in fear may be the reason as well: a copy that follows her for thirty hours in an untouched town runs now, both ways.
 For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231_204319_people-dead-p4_gt3, old beginning): "the save is made with baker at phase at, minute 660", at (-5.5, 3.25, -10.75), and all nine TD10 rows green. Here she is at (-17.0, 3.0, 17.6), indoors, and forty hours later still.
+
+**test_struck_people swings, and the new beginning is not shown to be the cause:** red once and green once as a player begins (the second by a copy with one print more), green once with REALM_TEST_AS_BEFORE=1. In the red run something opened a talk while he stood beside the guard with his arrest paid (`input false, keys ["talk panel"]`); no second page of the arrest came. All three reds are that one thing: with the talk open his fifty blows do nothing. Who spoke to him the run does not say, and the second run did not repeat it. Other pages have SP9 red now and then from long before the new hall.
 
 **test_struck_people: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
