@@ -18,6 +18,7 @@ const BOLD_BY_ROLE := {"guard": 85, "blacksmith": 80, "farmer": 65, "baker": 60,
 const HOME_BONUS := 15
 
 const CALL_S := 2.0
+static var planted_walks_on := false       # tests: as it was, who sees the fire goes on with his day for the twenty seconds before he acts
 static var planted_once := false       # tests: only who was near as the house woke, as until 30 December
 
 ## The heat of a burning house has had this much of somebody's hundred: he is no helper any more, he is burnt (`burnt` says what follows).
@@ -25,6 +26,7 @@ const BURNT_AT := 30.0
 var burnt := Callable()                # (ValleyResidents.Agent, harm) -> void
 var _heat := {}                        # resident id -> harm taken from the fire so far
 var _call_t := 0.0
+var called := Callable()               # (ValleyResidents.Agent) -> void: who is in a talk is wanted at the fire
 var caster: ValleySpellCaster
 var residents: ValleyResidents
 var _was := {}                      # resident id -> where the crew's brain had them a step ago
@@ -82,6 +84,8 @@ func _call(site: ValleyMatterSite, burning := false) -> void:
 			continue
 		if caster.residents.has(a.eid) and (not burning or String((caster.residents[a.eid] as Dictionary).site) == site.site_id):
 			continue
+		if burning and called.is_valid() and a.pos.distance_to(site.xf.origin) <= ValleySpellCaster.RESIDENT_REACH_M:
+			called.call(a)
 		if burning and (a.hidden_as_duelist or residents.external_hold.has(a.eid)):
 			continue
 		if a.phase != ValleyResidents.PH_WALK and a.phase != ValleyResidents.PH_AT:
@@ -132,6 +136,11 @@ func sync(_c: ValleySpellCaster) -> void:
 			residents.glide(a, to, Vector2(to.x - was.x, to.z - was.z).length() / ValleySpellCaster.STEP_DT, yaw)
 			a.pose_kind = &""
 			_carry(eid, a, st)
+		elif (st.looks as Vector3).is_finite() and not planted_walks_on:
+			residents.external_hold[eid] = true
+			residents.glide(a, a.pos, 0.0, atan2((st.looks as Vector3).x - a.pos.x, (st.looks as Vector3).z - a.pos.z))
+			a.pose_kind = &""
+			caster.set_resident_position(eid, a.pos)
 		else:
 			_carry(eid, a, {})
 			if residents.external_hold.has(eid):

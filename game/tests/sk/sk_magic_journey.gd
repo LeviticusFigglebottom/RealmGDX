@@ -283,6 +283,12 @@ static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
 			if ml.card() != null:
 				return true
 			if talk.is_open():
+				print("INFO the tutor %s has no row for it: %s" % [key, talk.panel.choice_buttons().map(func(b: Button) -> String: return String(b.get_meta(&"choice_id", "")))])
+				for b: Button in talk.panel.choice_buttons():      # a matter of their own comes first: put off, as a player does
+					if String(b.get_meta(&"choice_id", "")) in ["scene:row:later", "scene:row:refuse"]:
+						b.pressed.emit()
+						await frames(tree, 5)
+						break
 				talk.close()
 			LJ.press_card(v, "leave")
 			await frames(tree, 2)

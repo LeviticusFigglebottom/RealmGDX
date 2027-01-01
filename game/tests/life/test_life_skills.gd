@@ -316,6 +316,8 @@ func _run() -> void:
 	await LJ.walk_to(self, v, fdoor + fod * 2.0, 0.0)
 	LJ.face(v, fdoor + fod * 9.0)
 	await _frames(2)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(10)

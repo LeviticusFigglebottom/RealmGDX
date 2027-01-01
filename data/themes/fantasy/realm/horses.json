@@ -74,7 +74,7 @@
   },
   "maud": {
     "not_mine": "That's {owner}'s {name}. I've shod her. I'll not have her in my yard, and you'll not want her in the street.",
-    "topic_breeds": "What do people ride, other places?", "topic_rails": "Whose horses stand about the town?",
+    "topic_breeds": "What do people ride in other places?", "topic_rails": "Whose horses stand about the town?",
     "rails": "{owner} has {name}, {mark}: {breed}.", "rails_all": "I know all of them, and so do their owners. Coat, mark and the way she stands. You could not hide one from me.",
     "warn": "And don't leave her out at night. There's a man been asking what your mare is worth, and he didn't want to buy.",
     "topic_gone": "My horse is gone.", "gone": "Out all night, was she? I heard a horse go by after midnight, {dir}. One man leading, on foot. {far}. I'll swear to her before anybody you like: I know every nail in her.",

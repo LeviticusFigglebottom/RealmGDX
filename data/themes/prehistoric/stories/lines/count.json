@@ -6,6 +6,7 @@
  "summary": "At dusk {home} counts who has come in, by the logs on the fire. The count came out right, and {lost} is not there. Offered only where the dark is hungry.",
  "lead": {
   "notice": {
+   "matter": "{lost} hasn't been seen since the count at dusk.",
    "title": "One short at the count: who saw {lost} last?",
    "text": "Three dusks we wait, and then a board goes up. Whoever saw something and hasn't liked to say so may say it to {counter}, by the watch fire. Nobody will be shouted at.",
    "objective": "Hear about the count from {counter}, by the watch fire."
