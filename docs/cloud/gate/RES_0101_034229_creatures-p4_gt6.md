@@ -12,6 +12,12 @@ Runs on the newer e4720b60 (crag2).
 
 **05:30 UTC, FOR CREATURES AND Z: the cure does not reach the crag's own thing. On 08bfe3f5 he stands in the middle of the camp as safe as before** (probe_camp, the test's place, camp + (1, 0, -1); he ends at (-41.49, 20.94, 171.31), feet 0.44 m over the ground): 2 blows, 72 health, and nothing more from frame 600 to 7200; both men with blades are in "chase" 2 to 4 m from him and go round him. The same as on eb1142ca. So test_foe_climbs is green on its own 0.44 m thing and the place it was written for is not cured. A probe that names the thing under him and prints `climbs`, `is_up` and `WalkRound.thing_at` runs now. My guess before it: `thing_at` does not know this thing (`up_at` stays INF), so the walker still goes round.
 
+**05:36 UTC, what it is (probe what_is_it, every line below):** under him lies `.../VoxelOverworld/VoxelDressing/CraftCollision_51`, layer 1, top at 20.9375, the ground 20.50: **a piece of the hand-made ground (seven voxels), not a prop.** `WalkRound.thing_at` gives INF there, all the time.
+- `climbs` is true for both blades and `up_y` right (20.9387), so `_after_him_up` sees him; but `up_at` is set only when `thing_at` (or `rock_fn`) knows the thing, so **the walker still takes the piece for a wall.**
+- `_feet_on` works: in the first ten seconds each of them was once on it (`is_up` true, 1.60 and 1.70 m from him), and was led off again at the next step. After that they go round at 2.4 to 3 m, is_up false, for good.
+- So what is missing is that craft ground counts like a thing or like `rock_fn` in `_after_him_up`. Whoever stands on any craft piece between 0.2 and 1.35 m high will be as safe as here.
+- Where to put him for a row of test_foe_climbs: `_bandit_home + Vector3(1, 0.5, -1)`, seed of LifeJourney; the blows then push him to about (-41.2, 171.25).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 08bfe3f5 | **FAIL** rc=12 | 439 | 5.8 | 14 |
