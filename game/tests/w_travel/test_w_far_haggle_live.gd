@@ -66,7 +66,7 @@ func _ware(only := "") -> Array:
 	for id: String in _card_ids(v):
 		if id.begins_with("buy:") and (only == "" or id == only):
 			var words := String(StallHand.row(v, id).get("text", "")) if StallHand.is_open(v) else (_card_button(v, id).text if _card_button(v, id) != null else "")
-			var rx := RegEx.create_from_string("(\\d+)").search(words)
+			var rx := RegEx.create_from_string("(\\d+)(?!.*\\d)").search(words)
 			var w: Array = [id.trim_prefix("buy:"), int(rx.get_string(1)) if rx != null else -1, id]
 			if int(w[1]) > int(best[1]):
 				best = w

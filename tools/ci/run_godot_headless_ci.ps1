@@ -1336,6 +1336,7 @@ $godotSuites = @(
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
     @{ Name = "test_first_page"; Script = "res://tests/perf/test_first_page.gd" },
     @{ Name = "test_hurt_on_the_way"; Script = "res://tests/prod_quest/test_hurt_on_the_way.gd" },
+    @{ Name = "test_counter_deal"; Script = "res://items/tests/test_counter_deal.gd" },
     @{ Name = "test_talk_after_a_farewell"; Script = "res://tests/ui/test_talk_after_a_farewell.gd" },
     @{ Name = "test_save_over_a_card"; Script = "res://tests/saves/test_save_over_a_card.gd" },
     @{ Name = "test_trade_and_talk_small"; Script = "res://tests/ui/test_trade_and_talk_small.gd" },

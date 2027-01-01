@@ -1022,25 +1022,11 @@ func buy_grain() -> String:
 ## Cloud PR: where the roads are walked by night and food is dear, a stranger gets so much of it a day and no more; the
 ## rest is the town's (HungryNight's data, `food`). What he had today is kept with the journey.
 func spoken_for(good: StringName) -> bool:
-	var s := _session()
-	var f: Dictionary = HungryNight.doc().get("food", {})
-	if s == null or not String(good) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty():
-		return false
-	if int((s.surfaces.market.price_mult_bp as Dictionary).get(good, 0)) < int(f.get("dear_at_bp", 15000)):
-		return false
-	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
-	return int(had.get("day", -1)) == _today() and int(had.get(String(good), 0)) >= int(f.get("a_day", 2))
+	return HungryNight.food_left(_session(), good) == 0
 
 
 func _count_food(good: StringName) -> void:
-	var s := _session()
-	if HungryNight.kinds_for(HungryNight.JK.overrides_of(s)).is_empty() or not String(good) in ((HungryNight.doc().get("food", {}) as Dictionary).get("goods", []) as Array):
-		return
-	var had: Dictionary = s.journey.get("food_had", {}) if s.journey.get("food_had") is Dictionary else {}
-	if int(had.get("day", -1)) != _today():
-		had = {"day": _today()}
-	had[String(good)] = int(had.get(String(good), 0)) + 1
-	s.journey["food_had"] = had
+	HungryNight.food_taken(_session(), good)
 
 
 func _today() -> int:
