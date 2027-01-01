@@ -568,6 +568,7 @@ static func _read_sources() -> String:
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
 		_collect(data.path_join(sub), ".json", files)
+	files.append(data.path_join("combat/voxel_gear_volumes.json"))         # the arms on a yard's rack (VoxelCraft.Pen.arm)
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)

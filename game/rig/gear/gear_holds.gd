@@ -16,7 +16,7 @@ const ROWS := {
 	"club": [&"none"], "flail": [&"none"], "warhammer": [&"one", &"roll", &"turn"], "maul": [&"two", &"roll"], "quarterstaff": [&"none"],
 	"boar_spear": [&"two", &"roll"], "glaive": [&"one", &"roll"], "pitchfork": [&"none"], "billhook": [&"one", &"roll"], "knuckles": [&"none"],
 	"shortbow": [&"none"], "longbow": [&"none"], "crossbow": [&"none"], "sling": [&"none"], "throwing_knife": [&"two"],
-	"javelin": [&"none"], "throwing_axe": [&"one", &"roll"], "sling_stone": [&"none"], "oil_flask": [&"none"], "casting_net": [&"none"],
+	"javelin": [&"none"], "throwing_axe": [&"one", &"roll"], "sling_stone": [&"none"], "oil_flask": [&"none"], "casting_net": [&"none"], "waster": [&"two"],
 }
 
 
@@ -66,6 +66,8 @@ static func every_weapon() -> Array:
 			out.append([m, WeaponMeshFactory.map_weapon_id_to_archetype(id)])
 	if VoxelGear.has_item("quarterstaff"):
 		out.append(["quarterstaff", "ash_spear"])
+	if VoxelGear.has_item("waster"):
+		out.append(["waster", "flanged_mace"])          # the hero's loan (ValleyGear.lend_practice_arms): a club's weight
 	return out
 
 

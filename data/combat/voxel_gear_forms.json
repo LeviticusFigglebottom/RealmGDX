@@ -592,6 +592,26 @@
  ]
 },
 
+"waster": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.arming", "hands": 1, "length_vox": 14, "family": "blade", "cell_m": 0.0104166667,
+ "doc": "The practice sword of every drill yard: one stave shaved to a sword's width, its edges left round, a pegged oak guard, a grip wound with raw hide and a knob of a pommel. Weathered dark by the hand, pale and dented where it is struck. In no catalogue of arms: who is lent one fights with its weight.",
+ "markers": {"pivot": [0, 15.625], "Base": [0, 27.5], "Tip": [0, 87.5]},
+ "bounds": [[-4, -12, 3], [4, 12, 88]],
+ "parts": [
+  {"name": "tang", "op": "loft", "role": "wood", "r": [[9, 1.0, 1.3], [24, 1.0, 1.3]], "s": 2.4},
+  {"name": "pommel", "op": "ball", "role": "oak", "at": [0, 0, 7.3], "r": [2.0, 2.8, 2.9], "p": 2.4, "sides": 10, "s": {"k": "lit", "s": [0.8, 1.5, 2.3], "dir": 1}},
+  {"name": "grip", "op": "loft", "role": "pad", "r": [[10.0, 1.12, 1.42], [14.6, 1.3, 1.55], [21.0, 1.14, 1.44]], "smooth": true, "s": {"k": "wrap", "pitch": 2.1, "s": [1.4, 2.8]}, "tiers": ["iron", "bronze"]},
+  {"name": "grip of hide", "op": "loft", "role": "leather", "r": [[10.0, 1.12, 1.42], [14.6, 1.3, 1.55], [21.0, 1.14, 1.44]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}, "not": ["iron", "bronze"]},
+  {"name": "guard", "op": "tube", "role": "oak", "pts": [[0, -10.6, 23.9], [0, -5, 23.3], [0, 0, 23.1], [0, 5, 23.3], [0, 10.6, 23.9]], "smooth": true, "r": [[0, 1.15], [0.1, 1.35], [0.5, 1.75], [0.9, 1.35], [1, 1.15]], "s": [[0, 0.8], [0.3, 1.5], [0.7, 1.9], [1, 0.9]]},
+  {"name": "peg", "op": "tube", "role": "yew", "pts": [[-2.15, 0, 23.1], [2.15, 0, 23.1]], "smooth": false, "r": [[0, 0.55], [1, 0.55]], "sides": 6, "s": 0.2},
+  {"name": "blade by the guard", "op": "loft", "role": "yew", "r": [[24.0, 1.05, 2.5], [27, 1.0, 2.75], [34, 0.98, 2.71]], "sides": 12, "s": {"k": "grain", "rate": 0.6, "s": [1.5, 1.8, 2.2], "len": 12, "cols": 12}},
+  {"name": "blade worn paler", "op": "loft", "role": "yew", "r": [[34, 0.98, 2.71], [43, 0.96, 2.66]], "sides": 12, "s": {"k": "grain", "rate": 0.7, "s": [1.1, 1.4, 1.7], "len": 6, "cols": 12}},
+  {"name": "blade where it is struck", "op": "loft", "role": "yew", "r": [[43, 0.96, 2.66], [47.6, 0.95, 2.64], [48.6, 0.95, 2.34], [49.6, 0.95, 2.62], [55.2, 0.94, 2.58], [56.4, 0.94, 2.2], [57.8, 0.94, 2.56], [63.4, 0.92, 2.5], [64.2, 0.92, 2.28], [65.2, 0.92, 2.48], [71, 0.9, 2.42]], "path": [[43, 0, 0], [47.6, 0, 0], [48.6, 0, 0.3], [49.6, 0, 0], [55.2, 0, 0], [56.4, 0, 0.34], [57.8, 0, 0], [63.4, 0, 0], [64.2, 0, -0.2], [65.2, 0, 0], [71, 0, 0]], "sides": 12, "s": {"k": "grain", "rate": 0.66, "s": [0.5, 0.2, 0.9], "len": 7, "cols": 12}},
+  {"name": "blade past the blows", "op": "loft", "role": "yew", "r": [[71, 0.9, 2.42], [77, 0.875, 2.34]], "sides": 12, "s": {"k": "grain", "rate": 0.7, "s": [0.9, 1.2, 1.5], "len": 5, "cols": 12}},
+  {"name": "blade to the point", "op": "loft", "role": "yew", "r": [[77, 0.875, 2.34], [80, 0.86, 2.3], [84.2, 0.82, 1.95], [86.4, 0.74, 1.35], [87.5, 0.55, 0.6]], "sides": 12, "s": {"k": "grain", "rate": 0.6, "s": [1.3, 1.6, 2.0], "len": 9, "cols": 12}}
+ ]
+},
+
 "flail": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blunt.flail", "hands": 1, "length_vox": 14, "hang_cm": 24.9, "family": "blunt", "cell_m": 0.0104166667,
  "doc": "A short haft, five links and a spiked ball that never lands where it was sent. At rest the head hangs before the haft; its reach is haft and chain stretched out.",

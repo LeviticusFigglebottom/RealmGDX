@@ -21,6 +21,7 @@ WEAPONS = {"arming_sword", "bastard_longsword", "falchion", "battle_axe", "great
 ARMOURY = {"great_sword", "rapier", "chopper", "belt_knife", "stiletto", "sickle", "parrying_dagger", "hatchet", "war_pick", "woodaxe",
            "club", "flail", "warhammer", "maul", "quarterstaff", "boar_spear", "glaive", "pitchfork", "billhook", "knuckles",
            "shortbow", "longbow", "crossbow", "sling", "throwing_knife", "javelin", "throwing_axe", "sling_stone", "oil_flask", "casting_net"}
+YARD = {"waster"}                 # no row of its own: what a drill yard lends (ValleyGear.lend_practice_arms, AiProps)
 SHIELDS = {"buckler", "heater_shield", "kite_shield", "round_shield", "tower_shield", "barrel_lid", "plank_door"}
 BOWS = ("recurve_bow", "shortbow", "longbow")
 
@@ -130,7 +131,7 @@ def test_earclip_covers_a_concave_outline():
 # --- the shipped forms ---
 
 def test_all_items_present(data):
-    assert set(data["items"]) == WEAPONS | ARMOURY | SHIELDS | {"arrow", "bolt", "quiver"}
+    assert set(data["items"]) == WEAPONS | ARMOURY | YARD | SHIELDS | {"arrow", "bolt", "quiver"}
 
 
 def test_every_row_has_a_model(data):
@@ -167,7 +168,7 @@ def test_a_flail_is_as_long_as_haft_and_chain(data):
 
 
 def test_new_items_say_how_they_are_held(data, volumes):
-    for name in ARMOURY:
+    for name in ARMOURY | YARD:
         it = volumes["items"][name]
         assert it["family"] and it["hands"] in (1, 2), name
         assert ("GripL" in it["markers"]) == (it["hands"] == 2 and it["kind"] != "bow" and name != "crossbow"), name
@@ -199,7 +200,7 @@ def test_axe_bits_thin_to_the_edge(data):
 
 def test_tiers_look_different(data):
     resolve = gg.load_palettes()
-    for name in WEAPONS | ARMOURY | SHIELDS:
+    for name in WEAPONS | ARMOURY | YARD | SHIELDS:
         looks = set()
         for tier in data["role_ramps"]["tiers"]:
             m, _ = gg.cut_item(data["items"][name], tier)

@@ -362,11 +362,29 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	var key := "%s|%s|%d|%d" % [name, tier, frame, posmod(heraldry_seed, HERALDRY.size()) if heraldry_seed != 0 else -1]
 	if _mesh_cache.has(key):
 		return _mesh_cache[key]
+	var arr := arrays(name, tier, frame, heraldry_seed)
+	if arr.is_empty():
+		return null
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.surface_set_name(0, "voxel")
+	mesh.surface_set_material(0, RigBake.material())
+	mesh.set_meta(&"triangles", (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+	var mk: Dictionary = item(name).get("markers", {})
+	if mk.has("Base") and mk.has("Tip"):
+		mesh.set_meta(&"steel", _steel(arr[Mesh.ARRAY_VERTEX], arr[Mesh.ARRAY_TEX_UV], _v3(mk["Base"]).z, _v3(mk["Tip"]).z))
+	_mesh_cache[key] = mesh
+	return mesh
+
+
+## An item's faces alone ([] when it has none), in the form's own axes (FORM_TO_ITEM stands them up). No mesh and no cache,
+## so a worker may ask: a rack in a yard is drawn with the yard (VoxelCraft.Pen.arm).
+static func arrays(name: String, tier: String, frame := 0, heraldry_seed := 0) -> Array:
 	var it := item(name)
 	var tiers: Dictionary = it.get("tiers", {})
 	var keys: Array = tiers.get(tier, tiers.get(DEFAULT_TIER, []))
 	if keys.is_empty():
-		return null
+		return []
 	frame = clampi(frame, 0, keys.size() - 1)
 	var src: Dictionary = (it.get("meshes", {}) as Dictionary).get(keys[frame], {})
 	var cell := float(it.get("cell_m", S))
@@ -490,8 +508,11 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 				normals[v + j] = nn
 				colors[v + j] = scol
 				uvs[v + j] = suv
+			var turn: Array[int] = [0, 2, 1, 0, 3, 2]
+			if cw:
+				turn = [0, 1, 2, 0, 2, 3]
 			for j in 6:
-				idx[t + j] = v + ([0, 1, 2, 0, 2, 3] if cw else [0, 2, 1, 0, 3, 2])[j]
+				idx[t + j] = v + turn[j]
 			v += 4
 			t += 6
 	idx.resize(t)
@@ -502,16 +523,7 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	arr[Mesh.ARRAY_COLOR] = colors
 	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	mesh.surface_set_name(0, "voxel")
-	mesh.surface_set_material(0, RigBake.material())
-	mesh.set_meta(&"triangles", t / 3)
-	var mk: Dictionary = it.get("markers", {})
-	if mk.has("Base") and mk.has("Tip"):
-		mesh.set_meta(&"steel", _steel(verts, uvs, _v3(mk["Base"]).z, _v3(mk["Tip"]).z))
-	_mesh_cache[key] = mesh
-	return mesh
+	return arr
 
 
 ## Where its blade is, in the mesh's own axes (z along it, -y the edge), for the blood on it (blood.gdshaderinc): how far

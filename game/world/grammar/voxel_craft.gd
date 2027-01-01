@@ -50,6 +50,7 @@ class Pen:
 	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
 	var plants: Array = []              # [kind, at, scale, yaw]: plant()
+	var arms: Array = []                # RackArms rows: arm()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
@@ -168,6 +169,11 @@ class Pen:
 	## One of the meadow's own plants (PlantMeshes.KINDS), rooted at `at` (prop coords), `k` times its size.
 	func plant(kind: String, at: Vector3, k := 1.0, yaw := 0.0) -> void:
 		plants.append([kind, at, k, yaw])
+
+	## A weapon leaning in the rack (RackArms.lean), in prop coords: no collision.
+	func arm(item: String, foot: Vector3, over: Vector3, face: Vector3, rest: Vector3i, point := true, tier := "iron") -> void:
+		var o := Vector3(float(cx) + 0.5, float(gy), float(cz) + 0.5)
+		arms.append(RackArms.lean(item, foot + o, over + o, face, rest + Vector3i(cx, gy, cz), point, tier))
 
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
 	## With `foot` set (a pen that has its own things below the ground) it goes that deep, and only under what has none.
@@ -316,7 +322,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	solid_slices(p.vol, off, col)
 	if not p.poles.is_empty():
 		_add_poles(p, made, col)
-	if not (p.hung.is_empty() and p.plants.is_empty()):
+	if not (p.hung.is_empty() and p.plants.is_empty() and p.arms.is_empty()):
 		_add_fine(p, made)
 	if is_instance_valid(p.fine):
 		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
@@ -430,6 +436,7 @@ func _add_fine(p: Pen, made: Dictionary) -> void:
 			for q in 3:
 				fm.n[o + q] = soft
 	_plants_into(p.plants, fm)
+	_arms_into(p.arms, p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S, fm)
 	_add_surface(made, fm.result()["arrays"])
 
 
@@ -439,6 +446,28 @@ func _add_plants(list: Array, mesh: ArrayMesh, fm: FineMesh) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fm.result()["arrays"])
 	if mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
+
+
+## The arms of a volume's racks (RackArms rows), `off` from it to the prefab's own space.
+func _arms_into(list: Array, vol: VoxelVolume, off: Vector3, fm: FineMesh) -> void:
+	for row: Array in list:
+		var a := VoxelGear.arrays(String(row[0]), String(row[1]))
+		if a.is_empty() or not RackArms.stands(row, vol):
+			continue
+		var at := Transform3D(Basis.IDENTITY, off) * RackArms.place(row)
+		var o := fm.v.size()
+		var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var an: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var ac: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var au: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		for i in av.size():
+			fm.v.append(at * av[i])
+			fm.n.append(at.basis * an[i])
+			fm.c.append(ac[i])
+			fm.uv.append(Vector2(0.0, au[i].y))
+			fm.uv2.append(Vector2.ZERO)
+		for i2: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			fm.ix.append(o + i2)
 
 
 func _plants_into(list: Array, fm: FineMesh) -> void:
@@ -644,6 +673,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				var hi_p := Vector3i((op as Dictionary)["max_p"])
 				vol.fill_box(Vector3i(lo_p.x, 0, lo_p.z), hi_p, 0)
 				meta["wheel"] = [lo_p.x, lo_p.y, lo_p.z, hi_p.x, hi_p.y, hi_p.z]
+		var arms: Array = []
+		for op2: Variant in res.get("ops_placed", []):
+			if op2 is Dictionary:
+				arms.append_array((op2 as Dictionary).get("arms", []))
+		if not arms.is_empty():
+			meta["arms"] = arms
 		for l: Variant in res.get("lights", []):
 			if l is Dictionary and (l as Dictionary).has("pos"):
 				var lp: Variant = (l as Dictionary)["pos"]
@@ -702,6 +737,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	var rack: Array = (pf.c as CottageBuilder).anchors.get(&"arms", [])
+	if not rack.is_empty():
+		meta2["arms"] = rack
 	if not home.is_empty():
 		meta2["looks"] = (pf.c as CottageBuilder).anchors.get(&"looks", [])
 	if cctx.has("wealth"):
@@ -805,6 +843,21 @@ func _window_boxes(vol: VoxelVolume, meta: Dictionary) -> Array:
 	return out
 
 
+## A building's racks (meta "arms") as one more surface, as _plant_boxes adds its flowers.
+func _rack_arms(out: Dictionary, g: Dictionary, off: Vector3) -> void:
+	var rows: Array = (g["meta"] as Dictionary).get("arms", [])
+	if rows.is_empty():
+		return
+	var fm := FineMesh.new()
+	_arms_into(rows, g["vol"], off, fm)
+	if fm.v.is_empty():
+		return
+	if out.get("mesh") is ArrayMesh:
+		_add_plants([], out["mesh"], fm)
+	elif out.has("surfaces"):
+		(out["surfaces"] as Array).append([fm.result()["arrays"], false])
+
+
 func _plant_boxes(out: Dictionary, boxes: Array, off: Vector3) -> void:
 	if boxes.is_empty():
 		return
@@ -846,6 +899,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		_plant_boxes(out, boxes, off)
+		_rack_arms(out, g, off)
 		if meta.has("flames"):
 			out["flames"] = (meta["flames"] as Array).map(func(f: Array) -> Dictionary:
 				return {"pos": Vector3(float(f[0]), float(f[1]), float(f[2])) * S + off, "size": float(f[3])})
@@ -867,6 +921,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _smoke_top(vol, meta, off2)})
 	_plant_boxes(out2, boxes, off2)
+	_rack_arms(out2, g, off2)
 	_inside_of(meta, off2, out2)
 	return out2
 
@@ -2014,12 +2069,7 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"oak", x - 8, 20, -52, x + 10, 22, -50)
 		p.slab(&"straw", x - 2, 10, -54, x + 4, 26, -48, 4)
 		p.box(&"canvas", x - 1, 27, -53, x + 3, 31, -49)
-	p.box(&"oak", 50, 0, 70, 51, 26, 71)
-	p.box(&"oak", 76, 0, 70, 77, 26, 71)
-	p.box(&"oak", 50, 22, 70, 77, 23, 71)
-	p.box(&"oak", 50, 8, 70, 77, 9, 71)
-	for k in 4:
-		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
+	_yard_rack(p)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
 	p.box(&"oak", 2, 0, 68, 4, 7, 74)
@@ -2027,6 +2077,22 @@ func _training_yard(sd: int) -> Dictionary:
 	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
+
+
+## The drill yard's rack, to be taken from: practice swords on their points against the lower rail, staves against the upper one.
+func _yard_rack(p: Pen) -> void:
+	p.box(&"oak", 50, 0, 70, 51, 26, 71)
+	p.box(&"oak", 76, 0, 70, 77, 26, 71)
+	p.box(&"oak", 50, 22, 70, 77, 23, 71)
+	p.box(&"oak", 50, 12, 70, 77, 13, 71)
+	p.box(&"oak", 50, 2, 67, 77, 3, 71)
+	for k in 3:
+		var at := 54.6 + 4.6 * float(k)
+		var slip := (p.r(40 + k) - 0.5) * 1.6
+		p.arm("waster", Vector3(at + slip, 4.0, 67.9), Vector3(at, 14.0, 69.2), Vector3.BACK, Vector3i(int(at), 13, 70))
+	for k2 in 2:
+		var at2 := 68.8 + 4.4 * float(k2)
+		p.arm("quarterstaff", Vector3(at2 + p.r(50 + k2), 4.0, 67.4), Vector3(at2, 24.0, 69.05), Vector3.BACK, Vector3i(int(at2), 23, 70), false)
 
 
 func _lamp_post(sd: int) -> Dictionary:
