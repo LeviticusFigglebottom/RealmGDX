@@ -785,6 +785,11 @@ void fragment() {
 			alb = mix(alb, vec3(0.052, 0.088, 0.024) * (0.45 + 1.1 * tuft), mossy * 0.85);
 			alb *= 1.0 - 0.42 * wet;
 			falls_wet = wet * (1.0 - mossy * 0.7);
+		} else if (mat < 4 && world_nrm.y > 0.04 && world_pos.z > falls_at.y + 5.0) {
+			// Turf on the shelf before the pool: moss runs on through it, or its squares lay on the rock like mats.
+			vec3 grit = floor(world_pos * 16.0 + 0.002) / 16.0;
+			float tuft = mix(0.5, vnoise3(grit * 5.3 - 7.0) * 0.6 + h2(grit.xz * 16.0 + grit.y * 97.0) * 0.4, 1.0 - smoothstep(0.06, 0.25, px));
+			alb = mix(alb, vec3(0.056, 0.092, 0.024) * (0.45 + 1.1 * tuft), 0.8 * (1.0 - smoothstep(9.0, 15.0, length(to) + (vnoise(grit.xz * 0.9) - 0.5) * 4.0)) * (1.0 - white));
 		}
 		if ((mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS) && world_nrm.y > 0.04 && world_pos.z < falls_at.y - 4.0 && length(to) < 70.0) {
 			// The banks of the stream above: of one green from the wood to the water they were a cloth. Earth lies bare where the water works

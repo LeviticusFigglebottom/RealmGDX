@@ -1060,7 +1060,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			rects.append(rc)
 	var let_near: Array = []
 	var let: Dictionary = _grass_to if home else {}      # a wild place keeps the trees off; the grass comes up to it (ValleySight)
+	var shelf := home and not (fld is RegionPageField)
 	for kc: Vector3 in src[1]:
+		if shelf and fld.shelf_grows(kc.x, kc.y):
+			continue                                     # the shelf before the falls: no trees in the view of them, but grass
 		var kg := Vector3(kc.x, kc.y, float(let.get(kc, kc.z)))
 		if near.grow(kg.z).has_point(Vector2(kg.x, kg.y)):
 			circles.append(kg)

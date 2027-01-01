@@ -14,7 +14,8 @@ extends SceneTree
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
 ##   FR7 the cliff's foot is rock down into the pool: no gravel and no silt lies on it out of the water. Planted: the ground as it was
 ##   FR8 the rock does not stand out of the falls' sheet in teeth at the foot of its drops. Planted: the sheet as it ran at its right side
-##   FR9 on the shelf before the pool grass and plants stand. Planted: all of it rock, as it was
+##   FR9 on the shelf before the pool there is turf, and grass and plants stand on it. Planted: all of it rock, as it was; turf that the
+##       falls' pads keep bare
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -264,6 +265,26 @@ func _on_shelf(f: VoxelTerrainField, bald: VoxelTerrainField) -> Array:
 	return [green, all]
 
 
+## The grass and plants the carpet sets where that shelf was bare rock.
+func _grow_on_shelf(lv: LivingValley, f: VoxelTerrainField, bald: VoxelTerrainField) -> int:
+	var cp := G.new()
+	cp.setup(lv.world.overworld, lv.world.region, lv.world.region.seed_val, "", 1.0)
+	var n := 0
+	for ring: String in ["near", "mid"]:
+		for cz in range(-21, -18):
+			for cx in range(-14, -7):
+				var got := cp.cell_plants(ring, Vector2i(cx, cz), f, true, 1.0)
+				for kind: String in got:
+					if kind.begins_with("fly_") or kind == G.SHAFT:
+						continue
+					var a: PackedFloat32Array = got[kind]
+					for k in range(0, a.size(), FROM):
+						n += int(F._pool_shore(a[k + 3], a[k + 11]) and a[k + 7] > f.water_level + 0.3 and bald.mat_at(a[k + 3], a[k + 11]) in [F.Mat.ROCK, F.Mat.WET, F.Mat.MOSS, F.Mat.SCREE])
+	cp._exit_tree()                            # (never in the tree: its workers are waited for)
+	cp.free()
+	return n
+
+
 func _loose(f: VoxelTerrainField) -> int:
 	var n := 0
 	for j in 24:
@@ -310,7 +331,10 @@ func _run() -> void:
 	bald.prepare(1)
 	var shelf := _on_shelf(f, bald.voxel_field)
 	var shelf_was := _on_shelf(bald.voxel_field, bald.voxel_field)
+	var kept := _grow_on_shelf(lv, f, bald.voxel_field)          # (turf, but the pads keep it bare)
 	F.green_shelf = true
+	var grow := _grow_on_shelf(lv, f, bald.voxel_field)
+	_ok(grow > 500 and kept * 3 < grow, "FR9 %d plants and tufts on it; planted, kept bare by the falls' pads as it was: %d" % [grow, kept])
 	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 4 < shelf[1], "FR9 turf on %d of the %d cells of the shelf before the pool that were bare rock; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
 	var teeth := _teeth(lv.world.overworld, f)
 	VoxelOverworld.sheet_rides = false
