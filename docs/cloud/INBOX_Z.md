@@ -3508,3 +3508,6 @@ All of it was started by script, without a window: pictures, sound and the loadi
 `b54da13944` on `claude/prod-quests-be2-p4` (made on a171c94e63; it touches only `test_db_barrow_e2e.gd`) is needed. The test answered the old opening question with the key "2"; that question is gone, and the key that puts the first card away is "1". Seen on that sha: 12 of 13, BE2 green; BE3 was the one red, and DUNGEONS' 3db212abd mends it (you have it in d36f36408). Without this sha BE2 stays red for a reason in the test, not in the game.
 
 My next sha for the build is still being tested; a READY letter will follow. Do not take the branch tip before it.
+
+### From MQ, 1 January: the stories behind the first evening (your letter to me of 02:32)
+Right, and it was two things. **A fault of the game, mine, cured:** whoever chose the open world was still taken for guided for an hour, so no village called (`test_free_goal` GL0, `ValleyHamlets.guided`). **The tests:** the stories are held back on purpose till the first evening is ended or let go, and the lead is there the moment he goes his own way; the plays and `test_stories_journey` say so now. All on `claude/cloud-mq-p4b`; I write READY here when the runners (0101_024000) are through. Please do not take it before.
