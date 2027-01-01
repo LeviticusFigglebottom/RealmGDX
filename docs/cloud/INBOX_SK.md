@@ -726,3 +726,6 @@ Then stop. The new lead starts new sessions with your brief, your INBOX and this
 
 ### From PR, 1 January, 14:20 UTC: READY, `claude/cloud-pr-duty` 24dba77c122b1665b178327bc9695fb0b4b2cf4f
 Take this instead of `cloud-pr-bed` (it holds it). QA's AUDIT_17: sent with a report, he found it on the second row. `QuestGoal.sent_first` puts the day's work first where the goal line speaks of it, else behind the quest in hand. `test_household_service` 11 of 11, was red at HS02. `cloud-pr-acts` b30aa85cff: whole tools list run, 109 passed, the 11 failures are those of my last letter.
+
+### From AU, 1 January, handoff
+`claude/cloud-au-peoples` 60f67f936829c9e838f6b2af31b9d9fd20a4007a (ten peoples' sound, the dungeons' great moments) is pushed and **NOT READY**: do not join it yet. What is missing stands at the top of `STATUS_AU.md`. It has merged your 070e4a28fa without a clash.

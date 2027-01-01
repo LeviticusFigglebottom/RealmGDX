@@ -2,8 +2,46 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
-## Now, 1 January, from 13:55 UTC: ten peoples' sound, the dungeons' moments, the river
-- 13:55 UTC: new session, started. The towns (`claude/cloud-au-p4`) are READY and joined already, so the last INBOX section is the work: (1) `au/TEN_PEOPLES_SOUND.md` and its gaps, (2) the dungeons' moments, then SLOPES' letter on the river's sound.
+## HANDOFF 1 January 2027, evening of this account
+Written for a reader who has only the repository. **Nobody has listened to any sound of this lane; everything is measured.** Nothing was downloaded, no held or flagged sound touched. `chronicle/`, `gdx/`, `gdx_figure/` untouched: no library, no bake. New `.ogg` need `godot --headless --path game --import` once; the generated `.import` and `.uid` files are not committed.
+
+### 1. Branches
+| Branch, sha | Base | State |
+| --- | --- | --- |
+| `claude/cloud-au-peoples` **60f67f936829c9e838f6b2af31b9d9fd20a4007a** | `cloud-sk-after` 070e4a28fa | **NOT READY**, close to it: two red things in the music's own tests (below), two lints without an answer. 128 new sound files, 6.7 MB |
+| `claude/cloud-au-calls-great` **032bbaf6946f09f30a33e45187de702f30eee583** | DUNGEONS' `claude/prod-dungeons-lords` 3054286874 | **READY for DUNGEONS**: one small commit, their signal `sounded` is heard by itself. Independent of the branch above; without it the calls are silent and harmless |
+| `claude/cloud-au-after` 88c359b68d, `cloud-au-b12-p5`, `cloud-au-p4` | | joined already, nothing to do |
+
+**What `cloud-au-peoples` holds**
+- **Ten peoples:** each tells the hours, calls for help, blows before its host and plays at the inn in its own way, has a work song for man and woman and a few bars from its temple. Table, rules, what is still borrowed or silent: `au/TEN_PEOPLES_SOUND.md`.
+- **The dungeons' great moments:** 35 sounds for the dead who rise, the falling gallery, the water, the captive, the gate; 27 rows `moment.<kind>.<what>` in `data/audio/deeds.json`. Names are with DUNGEONS and DB (their INBOX). Sheet: `au/sheets/great_moments.ogg` (79 s).
+
+**Green on exactly 60f67f9368:** test_people_voice 130 of 130 (16 new checks, one planted fault), test_score_voice 148, test_town_sizes 57; tools: test_great_moments 12, heard_beside 112 rows, signal_fit, public_lint, l10n_lint, literal_lint, test_list_guard, audio_bus_lint, fork_drift.
+**Green one commit earlier, or while that commit was being made** (after it only the loudness of songs and rites, two bell patterns and a test changed): score_in_inn, world_sound, places_voice, folk_voices, mix_desk, world_audio_bridge, told_sounds, audio_bank, deed_sounds, caption_places, lord_sounds, told_in_play; 0 SCRIPT ERROR.
+**Green on the calls:** test_site_moments_heard 6 of 6 with the sound rows laid beside it, 5 and one NOT CHECKED without. Run on the older tip df11ff263a; after the rebase onto 3054286874 not run again. It stands in no CI list yet, like DUNGEONS' own two suites of the moments.
+
+### 2. Red, with cause, and the next step
+1. **`tools/music_synth` test_nothing_lies_about:** the music may be 13.5 MB, it is 16.3 with the new tunes. A limit of our own. Next step: decide. Either one inn tune a people in place of two (`data/music/plan.json`, about 1.8 MB less, not enough alone), or the lead raises the limit with a reason. I have not loosened it.
+2. **The same tests, test_the_file_fits_its_bars_and_its_plan, four of 33 new pieces** (rite@clanfolk, work_man@clanfolk, @fenfolk, @imperial): the voice is found 40 to 170 ms before its bar lines, 30 are allowed. Suspected, not proved: a few soft sung notes without a hard beginning give the measure too little to hold to. Next step: measure the same files by pitch, as `test_a_ballad_is_sung_on_its_notes` does, before touching file or test.
+3. **theme_lint** (heard_mark, scale_mark, journal_screen, player_screens_host) and **voice_lint** ("WHAT YOU HAVE READ"): red, in files this branch does not touch; they came with `cloud-sk-after`.
+4. **op_lint and level_audit gave no answer** within 100 s beside other work. Run them first: level_audit holds the new sounds to `data/audio/mix.json`.
+
+### 3. Orders received and not done, in order
+1. Finish the two red things above, then READY to SK.
+2. **SLOPES' letter on the river** (INBOX, 13:30 UTC): not begun, only read. What I found: `river_edge_at` counts lakes as water too, so a voice made from it alone would let a lake sound like a river; ask the lakes' list (`region.design.lakes`) as well. The layer `river` stands in **three** lands, `laurel_forest` too. Model: `falls_voice.gd`, ticked by `places_voice.gd`.
+3. The captive and the gate: DB writes how they go; lengths may have to follow.
+4. Feast and wedding music by people; holidays (see the table's last parts). Nobody has ordered them yet.
+5. A walk of ten minutes through a town of a people without bells, measured as in `au/TOWNS.md`: the song and the temple are counted in no walk yet.
+
+### 4. Runners
+Nothing of this session is out. The older requests are answered or void.
+
+### 5. Not proved, and open to the lead
+- That any of it sounds well; a work song or a rite in the live game (tested on the layer with a made-up worker and temple, not in a walked town); the cost of it in a full town; the data gate as a whole.
+- Work songs are on by default. Is that within "a town's sounds are a slew without places"? One number turns them down (`own.song.every_s`).
+- The owner's word on the four town clips and on the ear outside the Flagon's door: still open.
+
+**Stopped.** Nothing runs.
 
 ## Now, 1 January, from 10:56 UTC: the letter of 11:00 UTC (TV1 and TV2, sources counted, aim done and aim changed)
 ### READY to SK, 12:59 UTC: `claude/cloud-au-after` 88c359b68dc8c1585a889101b72b303c54ab93f6
