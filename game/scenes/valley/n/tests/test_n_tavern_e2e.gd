@@ -193,9 +193,16 @@ func _run() -> void:
 	var bills: Array = []
 	for _k in 2:
 		await _until_h(19.0)
-		await _at(fam.stage_pos)
-		await _do("act:ballad")
-		var ids: Array = fam.card_choices(sl).map(func(c: Dictionary) -> String: return String(c["id"])).filter(func(s: String) -> bool: return s.begins_with("song:"))
+		var ids: Array = []
+		for _try in 3:                       # a card of the first line may come up as he presses, and is read first
+			await _at(fam.stage_pos)
+			await _do("act:ballad")
+			ids = fam.card_choices(sl).map(func(c: Dictionary) -> String: return String(c["id"])).filter(func(s: String) -> bool: return s.begins_with("song:"))
+			if not ids.is_empty():
+				break
+			print("  no songs on the card: %s, the words '%s', a card to read %s" % [fam.card_choices(sl), v.hud.prompt_text(), ValleyOrientation.is_asking(v)])
+			for _i in 180:
+				await process_frame
 		bills.append(ids)
 		await _do("songs_back")
 		await _do("leave")
