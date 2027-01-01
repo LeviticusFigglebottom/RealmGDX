@@ -39,3 +39,4 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 ## Notes
 - test_home_cast does not load, so it says nothing of the game: test_home_cast.gd:90, a one-line `func ... return ...` goes on with `and` on the next line, and the parser ends it at the line break. Put lines 90 and 91 on one line (or a backslash at the end of 90).
 - GT7 had them first
+- test_talk_menu and test_followups (exit -15): stopped by me unfinished, GT7 had claimed them two minutes before. No verdict here; see GT7's page.
