@@ -22,6 +22,16 @@ In that copy's own run (the third as a player begins) she was free at eleven the
 **What is firm by now about test_town_dead:** TD1 is red in all three runs as a player begins and green with the old beginning. Cause: Pip and the guard Torwald Reed sit in the new hall and come at him when he strikes Marta down; with two at him the key rightly offers no helping hand. That is the game behaving well, and the test wants the hall empty of fighters, or the fight over, before it asks for the key. TD10 is red in two of three; in the third the killing of TD4 had not come off, so it may hang on that death.
 With REALM_TEST_AS_BEFORE=1 test_life_bond is red in LB1 in the same way (approval -999), seen before GT3 broke that run off for the trade window's list; so Alden does not join with the old beginning either, and the hall is not the cause. The whole second run follows.
 
+**What holds her (02:53 UTC): the town's alarm, `{"town_fight": true}` (TownFighters), and not her alone.** People of the town held by it after the killings of this test, hour by hour, each way once:
+
+```
+hour of the day          15 16 17 18 19 20 21 22 23  0  1 ...  6  7 ... 11 ... 13 ... 20 ... 22 ...  6
+as a player begins        2  3  7 12 15 15 15 15 13 13 13 ... 13 13 ... 13 ... 12 ... 12 ... 11 ... 11     the baker held from 19 h to the end
+REALM_TEST_AS_BEFORE=1    0  0  3  9 11 11 11  8  7  3  3 ...  3  3 ... free at 11, the test goes on
+```
+
+With the old beginning the alarm dies down to three by midnight; with the new one it does not. So TD10 finds nobody free, and that is the seven reds. Two things to weigh: the test lets only GAME time pass there (`pass_minutes(60)` and sixty ticks, about a second of play to each hour), so this is some forty seconds of play and not forty hours on a player's clock; and the new beginning starts with two at him (Pip and the guard) whom nobody has settled. Whether the alarm also fails to end for a player who walks away is not tried. For PEOPLE (town_fighters.gd), with T.
+
 **test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
 As a player begins:
