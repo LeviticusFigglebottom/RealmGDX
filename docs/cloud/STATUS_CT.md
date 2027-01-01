@@ -1,14 +1,35 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
-**2027-01-01 11:00 UTC: new CT session started** (the lead's letter of 11:00: SLOPES' brown shed, then a table of every outbuilding of the open country, the worst ten first). **If another CT session still runs, write it here.** Branch `claude/cloud-ct-sheds`, on `cloud-sk-after` 662c16fbd1. Z's letter of 10:38 names no red row for CT.
+## 1 January, 13:13 UTC: every people, every use; the sheds (newest; it wins over everything below)
+**Session of 11:00 UTC, still running.** The lead's letters of 11:00 (sheds) and 11:31 UTC ("the recipe goes first").
 
-**12:50 UTC, WIP.** The lead's later letter ("the recipe goes first") is taken.
 | Part | Branch | State |
 | --- | --- | --- |
-| **The recipe on number 5's newest join** | `claude/cloud-ct-recipe` 9173a41228a3bb945af6610073df336d5ec465d6 | joined with `prod-worldgen-five` 7ed3198aef (six conflicts settled; the door asks `HomeVisits.answers`, N's letter). Green here: the recipe's own test, parts of `test_house_fill`. The long list is asked of the runners (`ct-recipe-p4`). **Not READY** |
-| **ROOMS' field: where each piece stands** | the same | done, `meta["set"]`, HF12 with its planted fault |
-| **The sheds and the other small buildings** | `claude/cloud-ct-sheds` b37c1896bd88ab60d9dfdc1849815abe7f80c50f, on `cloud-sk-after` 662c16fbd1 | built before the later letter came; `test_outbuildings` 16 of 16, CT's and W's bodies, place_sod, one_mark, materials, hamlet_sky, valley_ground green. Long suites asked of the runners (`ct-sheds`). Not READY before them. Table: next |
-Now: every people, every use, every wealth (rows for the older builders' houses, means, guest rooms), then the table of ten peoples by eight uses.
+| **The recipe**, for ten peoples, eight uses, poor and rich | `claude/cloud-ct-recipe` 04d6c84a039996b4575f395f41987d114d75dca4, with `prod-worldgen-five` 19b49d40fc | **Green here: `test_house_fill` whole and `test_house_kinds` whole on ac8ee1a1b3; `test_house_recipe` and every script loads on the join after it. Not READY:** its long list is asked of the runners (`ct-recipe2-p4`), and number 5 itself is not READY |
+| **The sheds and the other small buildings** | `claude/cloud-ct-sheds` 1df7eb2db2ae0ccf05b4857bf6ef87c8b478a9f3, on `cloud-sk-after` 662c16fbd1 | **Built, table written. Not READY:** the long suites of the places are with the runners (`ct-sheds`) |
+| Houses by their use, the governor, staples | as in the handoff below | insides are inside the recipe; the governor waits for number 5; the staples are in SK's join |
+
+**For the lead: the two tables you asked for**
+- **Ten peoples by eight uses, misses first:** `docs/cloud/ct/PEOPLES.md` on the recipe's branch. Every people has a house for every use. Barest: palaces, the hearthfolk's and the wellfolk's inns (they stand round an open court, a plan is asked of ROOMS), the tree house, the hat house.
+- **The outbuildings, graded, the worst ten first:** `docs/cloud/ct/OUTBUILDINGS.md` on the sheds' branch.
+
+**New in the recipe today**
+- Poor and rich of one people live in other rooms; of six homes of a form no two are the same to the piece. Both with a planted fault.
+- A house used as an inn, a shop, a hall has no bed and chest of its builder's any more: first the use, then the form.
+- 31 kinds of houses the table did not reach are furnished (apothecary, bakery, temple, chapel, manor, tenement, stores, weaver ...).
+- An inn of more floors than one: two guest rooms with a door. Only the insula and the clans' tall house have such floors.
+- ROOMS' field `set`: where each piece stands and the way it faces.
+- N's letter: the door asks `HomeVisits.answers` alone.
+
+**In the sheds, worth knowing for everybody:** the hen house of every farm yard had its roof in the air, and its hens too; cured. `PoiWorked` takes a post or a board on end for one piece (it read as a stack of bricks): every place has that. **The shipped caches want a bake after this join** (`voxel_craft.gd`).
+
+**Not proved, not done**
+- No picture from a real window of any of it. Software pictures in both branches, NOT GPU-verified.
+- The cottages (hearthfolk's own homes) are not reached by the table: there means and use change little.
+- `test_town_towns_journey` TTaA, TTcB (chance, from this morning's handoff): no cure yet.
+- **Lints on `cloud-sk-after` 662c16fbd1, not mine:** theme_lint (`heard_mark.gd`, `scale_mark.gd`, `journal_screen.gd`, `player_screens_host.gd`), voice_lint (`en_ui.json` 6029), client_prefs (50 settings, its test says 49). audio_audit wants scipy, which this box lacks.
+
+**Next, in order:** 1. what the runners find. 2. READY of the sheds to SK; READY of the recipe when number 5 is. 3. ROOMS' plans for the four court houses. 4. The governor onto number 5.
 
 <!-- ct-0101 -->
 ## 1 January, 06:30 UTC, handoff: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
