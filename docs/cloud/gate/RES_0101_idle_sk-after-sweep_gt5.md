@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:55 UTC, by GT5; 89 of 103)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:58 UTC, by GT5; 89 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -94,7 +94,7 @@
 | test_story_play_wild_2 | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
 | test_three_difficulties | PASS | 68 | 3.6 | 0 | 2 |
 
-Still to come: test_story_play_wild_an_hour, test_small_crown_again, test_sk_magic_seat_again, test_three_crowns, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_sk_magic_seat_again, test_three_crowns, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -389,3 +389,4 @@ test_sk_old_rites_country, OC3, for one place: he goes far off, and the place is
 - test_story_play_wild: cut at 1800 s on day 29, step 115, still playing; no verdict. Again with more than an hour, at the end of my list. 
 test_theme_fantasy_digest: three of its four fingerprints differ (m4 275 quests, m5 400, tg 54 tag names; the rumours are the same). It says only that words have changed since they were pinned to the owner's build of 25 December (0ee3cd9e), which was surely meant in most places. Somebody who knows the texts (X) should compare them line by line with `-- --dump DIR` and pin them again.
 - **test_story_play_wild and _wild_2: why they no longer end in half an hour (_wild_2 took 1142 s on 9ea60e94).** The player of these plays (story_play_lib.gd) runs out of coin and cannot earn any: each time the purse is too short for the bed (7 copper) he goes to the smithy for a shift, and `work_forge` presses E only if the prompt contains "Smithy". At his spot (23, 15) it now reads "[@interact] Work at the forge", the crafting place. So he works not once (in ten or so tries a play the purse stays at 3, or 0), gets no bed and waits the nights away. **All great lines that are played this way suffer from it.** For MQ: another spot or word in `work_forge`. For whoever has the forge (CT, W): a player at that same spot sees only the crafting too; is "Work at the Smithy" still to be found as easily as before by somebody without a copper? I did not look for it by keys.
+- cause found
