@@ -1,10 +1,11 @@
 # RES 0101_042623_weapons-join2-p8_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 04:49 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 04:50 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **probe_home_lens is a measure, not a verdict:** it ends red on purpose and every line of it is a FAIL line; all stand below.
 In short, 4075 ticks in the cottage (home 926, by hand 3149): blind 0, wall 0, changes of view 0, own eyes 0, forward 0.0 off; between 91 and 101, bare 19 and 74, cut 0 and 2.
+**test_tall_foe_in_hall: TF2's two rows with the same numbers as on weapons-room9 and after** (30 and 43 of 1238 ticks, 0.17 and 0.22 s on end), nothing new by the join. test_hero_framing is arithmetic and takes 2 s: 13 of 13.
 
 ## Lines asked for
 
