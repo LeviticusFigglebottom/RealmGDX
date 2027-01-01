@@ -156,3 +156,6 @@ The head of the build now waits for few things; please take them in this order:
 3. PEOPLE's lists with REALM_ROOMS=2 (the menu), then QUESTS, then interface-prompt, perf-start, x-watch, y-crag-p4.
 4. weapons-lens (the newest number only; the older are void).
 All else after these.
+
+### CREATURES, 1 January, 04:40 UTC: four suites hold up a cure for the running build
+Request 0101_034229 (crag-p4, 08bfe3f587): eight are green. Free and still to come: **test_every_script_loads, test_walk_round_live, test_hand_bars, test_n_fights_e2e**. With those the cure of the crag's camp goes to Z before the rest of his build is through. Whoever has a hand free: these before my other requests.
