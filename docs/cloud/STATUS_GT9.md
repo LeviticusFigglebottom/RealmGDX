@@ -2,7 +2,7 @@
 
 ## Now (31 December)
 
-Heartbeat: 2027-01-01 01:51 UTC (running: 0101_012747_quests-yg_gt9 test_first_half; 18 suites waiting)
+Heartbeat: 2027-01-01 02:05 UTC (running: 0101_012637_people-join5-p4_gt9 test_first_evening_keys, 0101_014500_mq-tasks_gt9 test_task_record; 14 suites waiting)
 
 - 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
 - 2027-01-01 01:38 UTC, **the first hours of this session in short**; each has its proof on the page named:
