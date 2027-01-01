@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 29 to come, 23:34 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 27 to come, 23:39 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,7 +10,9 @@
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_old_deeds_live | **FAIL** | 1 | 177 | 0 | 0 |
+| test_old_deeds_live_probe | **FAIL** | 1 | 172 | 0 | 0 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
+| test_sellsword_muster_journey | PASS | 0 | 365 | 0 | 0 |
 | test_w_craft_live | PASS | 0 | 232 | 0 | 1 |
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
@@ -63,8 +65,28 @@ CHECK ok   no script errors
 TEST old_deeds_live FAIL (17 checks, 1 failed)
 ```
 
+**test_old_deeds_live_probe** (rc=1, 172 s)
+```
+CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
+TEST old_deeds_live FAIL (17 checks, 1 failed)
+(tail)
+CHECK ok   loaded 
+CHECK ok   still the same day, so the two looks can be compared 
+  differs after the load: tales
+    ["You'll not pay for bread at my table. Not after the grain, ten years ago."]
+    []
+CHECK FAIL the same marks after a save and load ["[@interact] Hilde\'s Granary", []]
+CHECK ok   no script errors 
+TEST old_deeds_live FAIL (17 checks, 1 failed)
+```
+
 **test_plot_live** (rc=0, 151 s)
 ```
+```
+
+**test_sellsword_muster_journey** (rc=0, 365 s)
+```
+SUMMARY 36/36
 ```
 
 **test_w_craft_live** (rc=0, 232 s)
@@ -94,4 +116,6 @@ The second part of GT8's idle work on SK's join 070e4a28, behind every request (
 **Reds, one by one:**
 
 **test_dg_bot_e2e RED in HUT, SLEPT and SEASON: the same cause as test_dg_works_e2e (RES_0101_idle_sk-after-sweep_gt8), on which it is built.** The same wall at (24.48, -34.50) is refused, "Something stands there already": a plant of the country has grown on the test's plot; so no house, no bed, and the hut of 12 pieces after a season. That one is red on the named head too: older than the join. One cure for both: choose the plot by asking, not by fixed numbers. Ore, sale, tools and the season of his diggings are green.
+
+**test_old_deeds_live RED in one row of 17, "the same marks after a save and load": the test's, proved; the save is right.** (Not the old cause of 29 December, which is mended: `s.sync_all()` stands there now.) The test greets the residents before the save and after the load, on the same day, and compares what they tell of his old deed. Before: "You'll not pay for bread at my table. Not after the grain, ten years ago." After: nothing. By a probe a second look right after the first, **without any save between**, hears nothing either: whoever has said it today does not say it again (the talk menu's rule). Cure: compare the second look before the save with the one after the load, or let a day pass. On the named head the row is red too, and with it "residents tell of it, nine years on" (nobody told it there at all; green here).
 
