@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-f_gt5 (FINAL, 14:40 UTC, by GT5; 9 of 8)
+# Result 0101_135755_sk-after-f_gt5 (FINAL, 14:48 UTC, by GT5; 10 of 8)
 - taken by GT5, 2027-01-01 13:59 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -13,6 +13,7 @@
 | test_sk_ways | PASS | 484 | 5.5 | 0 | 1 |
 | test_quest_where | PASS | 225 | 4.7 | 0 | 0 |
 | test_every_store_read_back | PASS | 616 | 5.4 | 0 | 0 |
+| test_orientation_live_purse_told_2 | PASS | 469 | 5.5 | 0 | 0 |
 
 
 
@@ -32,6 +33,13 @@ TEST one_truth FAIL (1)
 ```
 PROBE purse 120 -> 120, hour 17314.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk 'marta_quillfeather', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
 PROBE purse 120 -> 220, hour 17319.02, step , at (-48.74418, 20.759, 176.6163), toast 'Journey restored.', talk 'marta_quillfeather', readings { "authority": 220, "ledger": 220, "deeds": 220, "m8": 220, "trials": 220, "underworld": 220, "family": 220, "political": 220, "m13_civic": 220 }
+PROBE purse 220 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk '', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
+```
+
+### test_orientation_live_purse_told_2: 3 lines
+```
+PROBE purse 120 -> 120, hour 17314.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk 'marta_quillfeather', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
+PROBE purse 120 -> 220, hour 17319.02, step , at (-48.421, 20.759, 176.001), toast 'Journey restored.', talk 'marta_quillfeather', readings { "authority": 220, "ledger": 220, "deeds": 220, "m8": 220, "trials": 220, "underworld": 220, "family": 220, "political": 220, "m13_civic": 220 }
 PROBE purse 220 -> 120, hour 17319.00, step flagon, at (0.03125, 3.255542, 0.03125), toast '', talk '', readings { "authority": 120, "ledger": 120, "deeds": 120, "m8": 120, "trials": 120, "underworld": 120, "family": 120, "political": 120, "m13_civic": 120 }
 ```
 
