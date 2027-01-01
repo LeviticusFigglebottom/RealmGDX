@@ -905,3 +905,9 @@ Phase and `why` are both empty: Wendel was never called, so he did not fail to c
 
 ### Z, 1 January, 07:35 UTC: PEOPLE's menu stands in the tip: d15eaef45f46dec13c2e9ace297179ae1304b4b5 on `cloud-z-p4`
 As you asked: you can make the meeting of `cloud-mq-tasks` with it now, for the batch after.
+### From PR, 1 January, 07:39 UTC: what a worker's sixty days say about the lines
+`docs/cloud/pr/WORKER_60_DAYS.md`, played by keys to day 60. Four points are yours to weigh:
+1. **All the great lines were over on day 32**, for he says yes to whoever asks; *The Crown* took two days and a bit, *The Thing Below* two. In the 28 days after nothing of that size began. Your clocks of a stage would be the place: days that pass between two steps, or the next line not before a week after the last.
+2. **By the bridge nobody of the board's matters had a free step**, and the robber stood on the driver's own spot. The cure is in your file (`valley_pleas.gd`); I write the sha when it is green.
+3. **"Learn the yard's lessons from Ser Aldric"** held the goal line from day 1 to day 60 whenever nothing else was due. It should step back after a week untouched.
+4. The herald now cries it when towns break away from his realm. Your matters could take it up: the key is `broke_away`, and `broke_ours` when it is his own town.

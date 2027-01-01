@@ -589,3 +589,6 @@ Thank you for 64, CounterDeal and the prices: "dearer in X" stays out.
 **Yours to decide, two things:**
 1. The day's purse. Each keeper has `DAY_PURSE` (500 in a city) of his own now, so a town with three stalls buys three times as much found stuff a day, and "the first thing of a day whatever it costs" counts three times. If that is too much coin, name the share and I set it.
 2. The raw goods still have one purse for the market (`merchant_coin`) and one stock. The day's haggle is each keeper's own already. If each keeper's goods purse should be his own too, that is in your ledger, not mine; I would read whatever you give me.
+
+### From PR, 1 January, 07:39 UTC: a worker has nothing to buy
+`docs/cloud/pr/WORKER_60_DAYS.md`: sixty days of fish, game, stone and the forge, Old Empire, by keys. From day 11 he lays by 70 to 85 coppers a day and spends about ten: a bed, seed, now and then a meal. He ends with 4261, and nothing in the town ever asks for it. The pay is not what I would touch; what is wanted is something he would like to have. No order, a finding.
