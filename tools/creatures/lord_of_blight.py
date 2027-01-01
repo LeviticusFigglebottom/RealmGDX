@@ -145,6 +145,7 @@ def boss_blight_source():
     for i, (z, l) in enumerate(((-.4, 1.5), (.35, 1.9), (1.0, 1.3))):                        # the knives; they are clean
         k.block("knife%d" % i, "iron_lite", "sway_bag", [bx - .1, by + 2.0 + l * .5, z], (.09, l * .5, .22), lopsided=True)
     k.mat("iron_lite", "metal", grain=.04)
+    k.coats["asis"] = {}                                               # the first is how one meets him
     leaves(k, ["bag*", "knife*", "strap"], "sway_bag", [bx, by, .2])
     # ---- shelves of fungus on the shoulder the root came out at
     for i, (x, y, z, s) in enumerate(((-3.6, sy + .9, -1.6, 1.5), (-4.6, sy - .6, -1.0, 1.2), (-2.5, sy + 1.9, -1.9, 1.0), (-4.3, sy + 1.6, .2, .8))):
@@ -186,7 +187,6 @@ def boss_blight_source():
     k.tint("hide_deep", .7, ["beak"], spots={"scale": .8, "min": .66, "seed": 16})
     k.tint("bag_pale", .5, ["bag*"], spots={"scale": .9, "min": .6, "seed": 8})
     k.tint("iron_deep", .6, ["staff*", "prong*"], spots={"scale": .8, "min": .5, "seed": 2})
-    k.coats["asis"] = {}
     k.look = {"rim": .34, "glow_energy": 1.3, "hot_peak": .8}
     k.extra.update(hot=["rear", "strike", "plant", "signature"])
     _clips(k)
