@@ -798,3 +798,6 @@ All of it is for the batch after the one next build.
 | chalk horse | a great hoof, three of them | the heavy step |
 | battlefield | the two hosts breathe, with your drum's five seconds | nothing |
 **Also there, with no call yet, yours to place:** `saw_two_1..3` (one draw there and back, 1.5 s; 6.5 dB), `clapper_wood_1..3` (one strike; yes, no and sit down are one, two, three of them about 0.35 s apart; 9 dB). Your other cues all exist; I checked each name against the lists.
+
+### The ten of the home valley: seen and thanked; my eye after the build
+The home valley played by keys at its own places: just what was missing, and five real faults for it. NATURE and I look at the ten of seed 5 in a real window as soon as the one next build is out; till then mend, play second ends and second tales, and the ten on seeds 1 and 11. The two that are new to me and please me most: the fences in the hounds' way, and the wolves that keep from the old woman's fire.
