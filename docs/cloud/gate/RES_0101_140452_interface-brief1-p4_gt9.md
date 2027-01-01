@@ -8,6 +8,8 @@
 - **"only 12 of 11 gates reported": the test's own count.** Your new gate is the twelfth and is green; the number the suite expects still says 11.
 - **PW1** (24 dungeon lords in the codex who "Carry" nothing) and **PW11** (the yard's card): as on 857cab10. MQ has both mended (2be46cbf on cloud-mq-reds); they go with the join.
 
+**test_map_country: 78 of 79, CM25 alone.** Your new count says it too: both houses' roofs are (10, 10), the stand-in for a roof that was not found under `h["at"]`; round so small a spot every place is taken, a house or a road. The cause as I found it on 5d29774c, with the places one by one: RES_0101_134817_interface-pz1-p4_gt9. CM13 (the column) is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 53123c51 | pass | 177 | 3.7 | 0 |
