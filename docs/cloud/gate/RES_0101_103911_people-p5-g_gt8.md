@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 11:17 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:23 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_life_regard_probe | **FAIL** | 1 | 949 | 0 | 2 |
 | test_story_scene | PASS | 0 | 41 | 0 | 0 |
 | test_talk_stays | PASS | 0 | 310 | 0 | 1 |
+| test_valley_matters_3_probe | PASS | 0 | 223 | 0 | 1 |
 
 **test_first_evening_hall** (rc=0, 339 s)
 ```
@@ -51,6 +52,11 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 **test_talk_stays** (rc=0, 310 s)
 ```
 SUMMARY 0/0
+```
+
+**test_valley_matters_3_probe** (rc=0, 223 s)
+```
+VALLEY MATTERS 3: 12/12 passed
 ```
 
 **Taken by GT8, 10:40 UTC: test_talk_stays, test_life_regard, test_first_evening_hall, test_story_scene.** What is not named here is free.
