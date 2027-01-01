@@ -1,9 +1,10 @@
-# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 1 to come, 14:21 UTC, by GT8)
+# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (FINAL, 14:34 UTC, by GT8)
 - branch: claude/prod-people-cast@c134ac1e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_home_cast_old_saves | no verdict (killed) | 143 | 1183 | 0 | 0 |
+| test_home_cast_old_saves_mended | **FAIL** | 1 | 710 | 0 | 0 |
 | test_save_released_formats | PASS | 0 | 59 | 0 | 0 |
 
 **test_home_cast_old_saves** (rc=143, 1183 s)
@@ -19,6 +20,17 @@
   [ok] CO4 playtest-2026-12-18_valley: a day goes by
   [ok] CO4 playtest-2026-12-18_valley: it is saved
 Terminated
+```
+
+**test_home_cast_old_saves_mended** (rc=1, 710 s)
+```
+  [FAIL] CO2 playtest-2026-12-18_valley: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO2 playtest-2026-12-18_valley opened again: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO2 playtest-2026-12-21_valley: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO2 playtest-2026-12-21_valley opened again: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO2 playtest-2026-12-23_slopes: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+  [FAIL] CO2 playtest-2026-12-23_slopes opened again: so do the store and their faces -- [["orin_forge", "Mastersmith Orin Forge"], ["maelis_coin", "Factor Maelis Coin"], ["vela_loom", "Mistress Vela Loom"], ["dain_copper", "Broker Dain Copper"], ["tessa_road", "Caravaner Tessa Road"]]
+TEST home_cast_old_saves FAIL (69 of 75)
 ```
 
 **test_save_released_formats** (rc=0, 59 s)
