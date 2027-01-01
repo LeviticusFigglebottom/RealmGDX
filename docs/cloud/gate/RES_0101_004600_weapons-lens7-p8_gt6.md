@@ -6,6 +6,8 @@ GT6 ran only test_room_lens here (it had begun). test_whole_or_gone, test_tight_
 
 **test_room_lens on 99102909: new red RL9 "the leaf of a door on its wall gives way"**, green on every commit before (0faa0538's own line of commits up to b4e7b856). The commit's subject is that very thing ("nor into a door with the open behind it"). RL2 in the small house as before (191 and 198 of 1522 ticks, the same numbers). Whether 0cc82517 has RL9 too comes in 0101_010559_weapons-lens8-p8.
 
+**RL9 is the test's stage, not the lens:** see 0101_010559_weapons-lens8-p8_gt6.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | 99102909 | **FAIL** rc=3 | 209 | 3.6 | 0 |
