@@ -145,6 +145,7 @@ func step(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vecto
 		rec["fw_look"] = LOOK_S
 		rec["fw_ice"] = world.ice.version if world.ice != null else 0
 		rec["fw_way"] = way(Vector2(was.x, was.z), Vector2(goal.x, goal.z))
+		rec["fw_round"] = (rec.fw_way as Vector2).distance_to(Vector2(goal.x, goal.z)) > 0.01   # a way round, asked of the place he was sought at THEN
 	var to: Vector2 = rec.fw_way
 	var far := Vector2(goal.x - was.x, goal.z - was.z).length()
 	var shoots := bool(rec.get("ranged", false)) or rec.has("caster")
@@ -153,7 +154,7 @@ func step(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vecto
 			rec["fw_cut"] = float(rec.get("fw_cut", 0.0)) + dt
 	else:
 		rec.erase("fw_cut")
-		if to != Vector2(goal.x, goal.z) and to.distance_to(Vector2(goal.x, goal.z)) > 0.01 and _went(rec) and not (shoots and far < SHOOT_M):
+		if bool(rec.get("fw_round", false)) and _went(rec) and not (shoots and far < SHOOT_M):
 			var d := to - Vector2(was.x, was.z)
 			if d.length() > 0.3:
 				var s := d.normalized() * minf(d.length(), speed * dt)
