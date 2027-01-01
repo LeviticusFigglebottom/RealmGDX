@@ -17,18 +17,21 @@ uniform bool look_home_only = false;                  // Belorgard's own chunks:
 uniform float look_dither = 0.55;
 uniform float look_grain = 1.5;
 
-// The lattice is wrapped at 1024 cells before the sine: far out in the country a fine pattern asked it for the sine of millions,
-// which no card promises to know, and the finest grain and frayed rims went flat there.
+// Whole numbers, as the water's (voxel_water.gdshader): of the sine of a great number two neighbours had two answers for the corner they
+// share, and the noise jumped along its own lattice. A drift of fallen petals ended on a ruled line, rock and moss in straight bands.
 float lk_h(vec2 p) {
-	p -= 1024.0 * floor(p / 1024.0);
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	uvec2 u = uvec2(ivec2(round(p * 10.0)));
+	uint n = u.x * 1597334673u ^ u.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) >> 8u) / 16777216.0;
 }
 
 float lk_n(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
+	ivec2 c = ivec2(i);
 	return mix(mix(lk_h(vec2(c)), lk_h(vec2(c + ivec2(1, 0))), f.x), mix(lk_h(vec2(c + ivec2(0, 1))), lk_h(vec2(c + ivec2(1, 1))), f.x), f.y);
 }
 
