@@ -8,7 +8,7 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 ##   HD5 HIS      the empty house is barred to him until he has bought it; then it gives way to him at any hour
 ##   HD6 WITHIN   whoever is in a house at night is not shut in
 ##   HD7 HOURS    the day told beforehand is the day as it comes
-## Planted: N_DOORS_PLANT=wide (every door stands open, as it was): HD1, HD2 red. =locked_out (nobody is seen going through, his own door does not know him): HD4, HD6 red.
+## Planted: N_DOORS_PLANT=wide (every door stands open, as it was): HD1, HD2, HD3, HD5, HD6 red. =locked_out (nobody is seen going through, his own door does not know him): HD4, HD6 red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_house_doors.gd [-- seed=1]
 
 const DAY_SHOP := {"biz": "smith", "trade_open": true, "day": true}
