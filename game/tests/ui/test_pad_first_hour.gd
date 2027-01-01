@@ -817,12 +817,12 @@ func _toast() -> String:
 func _save() -> void:
 	var path := v.quick_save_path()
 	var had := FileAccess.file_exists(path)
+	var p0 := v.player_actor.global_position      # where he is saved: a moment later he may have been moved a metre (by what, H11 does not ask), and the load is true to this
 	await _chord(JOY_BUTTON_BACK, JOY_BUTTON_START)
 	await _frames(10)
 	_ok("H11", FileAccess.file_exists(path) and not v.pause_menu.visible, "View + Menu quick saves (%s; '%s'), the pause menu stays shut" % [path.get_file(), _toast()],
 		"file before %s" % str(had))
 	var c0 := _coin()
-	var p0 := v.player_actor.global_position
 	_axis(JOY_AXIS_LEFT_Y, -1.0)
 	for _i in 60:
 		await physics_frame
