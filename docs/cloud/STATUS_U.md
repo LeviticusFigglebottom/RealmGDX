@@ -1,20 +1,22 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## 1 January, 01:34 UTC: new U session (this one counts; kept true)
+## 1 January, 02:03 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 00:55 UTC.** If an older U session still runs, it yields to this one.
 
 | Branch | State | What |
 | --- | --- | --- |
-| `claude/cloud-u-after` 8d12ff0cf0 | **WIP, joined; its 25 suites are asked of the gate** (REQ_0101_010655_u-after), no verdict yet | cloud-z-p4 fd4e5e7851 + cloud-u-killing eb2943dc94 + cloud-u-standard 6eac9c3018; two conflicts, both sides kept (`road_life_view.gd`, `FORK_DRIFT.md`) |
-| `claude/cloud-u-tasks` 9c0e719b15 | **WIP, its own suites green** | the same + cloud-mq-tasks 4708d2d367. The plot against a ruler writes its record (`set_task`: who, why, a realm's matter, the day and hour, what if he does not come, gain, loss); `test_siege_own_town` in a world where the town falls |
-| `claude/cloud-u-fear` | **WIP** | the same as u-after + CREATURES' b13 6e7ac136a0 + WE's `BeastFear`: residents run from a beast (`game/world/killing/beast_alarm.gd`) |
+| `claude/cloud-u-after` 97a9d082b6 | **WIP until the gate has spoken** (REQ_0101_010655_u-after, 27 suites and data_tools; nobody has taken it yet, -p4 goes first) | U's one branch for the batch after: cloud-u-killing eb2943dc94, cloud-u-standard 6eac9c3018, MQ's cloud-mq-tasks 4708d2d367, the plot's record, the siege whose town falls; all on cloud-z-p4 d36f36408d |
+| `claude/cloud-u-tasks` 4fc9e18eff | **WIP, one commit past u-after, not run yet** | the service under the serjeant stands in the journal as a task: the roll's last day, the drum's day and hour, what staying away costs |
+| `claude/cloud-u-fear` 06242d6d7b | **WIP, nearly green** | on u-after + CREATURES' b13 6e7ac136a0 + WE's `BeastFear` faed638406: villages, towns and Belorgard run from a beast. Page: `docs/cloud/u/BEASTS.md` there |
 
 **Run here on Linux, headless, no picture looked at:**
-- `test_plot_join` 29 of 29 on cloud-u-tasks 13e40f2dde; a row with a planted fault came after it and has not run yet.
-- `test_siege_own_town` **18 of 18, FALL for the first time since 25 December**: the finder looked for its world without the player in it, and let realms besiege that were at their land's limit, which sack a town and go. Now he is joined first and only a realm with room has the strong host (shattered_provinces, seed 4; the town falls after 445 hours). `test_siege_own_town_faults` green on it too. No game code changed for this.
-- 12 lints on both trees. Red, not U's: `signal_fit` (`valley_orientation.gd` 1296 and 1304 call `tell_task`, which nobody has; by the code it comes with cloud-z-p4), `theme_lint` on b13 (written to CREATURES).
+- On 97a9d082b6: every_script_loads (4021). One merge before it: `test_plot_join` 30 of 30 with its planted fault.
+- `test_siege_own_town` **18 of 18, FALL for the first time since 25 December** (9c0e719b15), and its faults' suite: the finder looked for its world without the player in it, and let realms besiege that were at their land's limit, which sack a town and go. Now he is joined first and only a realm with room has the strong host (shattered_provinces, seed 4; the town falls after 445 hours). No game code changed for this.
+- On cloud-u-fear 6e42091bcd: every_script_loads (4032), land_horn; `test_beast_alarm` 21 of 22. The red one is the row for Belorgard, which counted the watchman among those who should have run; changed, not run again yet.
+- Lints on both trees. Red and not U's: `signal_fit` (`valley_orientation.gd` 1296 and 1304 call `tell_task`, which nobody has; it comes with cloud-z-p4). `theme_lint` on b13 is mended by CREATURES (c0a0dd415e), not taken in here yet.
 
-**Nobody runs from a beast, tried first as the lead asked:** it is so. By day a wolf set down ten metres from people, in a village with 48 out of doors near him: not one of them took notice (row BA1 keeps that as the planted fault).
+**Nobody ran from a beast, tried first as the lead asked:** by day a wolf set down ten metres from people, in a village with 48 out of doors near him: not one of them took notice (kept as the planted row BA1). Now ten start back, nine get behind doors within 13 s, a watchman stands six metres before it, those further than 45 m go on with their day; the look round costs 0.4 ms, 1.5 ms at the worst, every 0.35 s with 201 people near (two games on the box).
+**One thing for the lead to know:** the watch stands before the beast and does not fight it, since beasts of the wild strike at the player only. Shall they fight? That is CREATURES' and mine together, and a piece of its own.
 
 ## 31 December, 18:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
