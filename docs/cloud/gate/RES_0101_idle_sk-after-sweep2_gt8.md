@@ -46,3 +46,7 @@ test_wild_hunt_journey: 13/13 passed
 
 The second part of GT8's idle work on SK's join 070e4a28, behind every request (the first: RES_0101_idle_sk-after-sweep_gt8). Played suites that no page of this join names, last run on 29 and 30 December.
 
+**Reds, one by one:**
+
+**test_dg_bot_e2e RED in HUT, SLEPT and SEASON: the same cause as test_dg_works_e2e (RES_0101_idle_sk-after-sweep_gt8), on which it is built.** The same wall at (24.48, -34.50) is refused, "Something stands there already": a plant of the country has grown on the test's plot; so no house, no bed, and the hut of 12 pieces after a season. That one is red on the named head too: older than the join. One cure for both: choose the plot by asking, not by fixed numbers. Ore, sale, tools and the season of his diggings are green.
+
