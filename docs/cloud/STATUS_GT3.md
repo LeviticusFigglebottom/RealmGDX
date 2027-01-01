@@ -1475,3 +1475,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:36 UTC: GT3 takes of 0101_003525_people-menu13-p4 (b45dc289): test_followups test_talk_scenes test_sk_teachers_live test_town_voices_live test_fallen_ruler_told. Results in RES_0101_003525_people-menu13-p4_gt3.md.
 - 2027-01-01 00:38 UTC: GT3 takes of 0101_003809_people-menu14-p4 (5686cd1d): test_talk_stays test_life_companions test_talk_face_valley. Results in RES_0101_003809_people-menu14-p4_gt3.md.
 - 2027-01-01 00:39 UTC: GT3 takes of 0101_003827_quests-yy (8b686a23): test_hurt_on_the_way. Results in RES_0101_003827_quests-yy_gt3.md.
+- 2027-01-01 00:39 UTC: GT3 takes of 0101_003909_quests-zz (a171c94e): test_db_barrow_e2e. Results in RES_0101_003909_quests-zz_gt3.md.
