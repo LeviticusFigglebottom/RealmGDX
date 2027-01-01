@@ -4,7 +4,7 @@
 
 **Taken by GT9, 10:46 UTC: test_every_script_loads, test_kin_greets_2, test_kin_greets_refused, test_kin_greets_ruler, test_kin_greets_servant, test_orientation_live, test_z_one_on_the_way.** What is not named here is free.
 
-**test_kin_greets_2 and _refused are green; test_kin_greets_ruler has one red: KG01, seed 23, "the evening after": nobody comes, and the record stays empty.** It is the only ruler of the three who is wed to somebody here, so the only one for whom the new row is played. By the code (TownKin._begin, line 104) nobody comes when the one he is wed to "stood at his bed already", or while there is no record of the life taken over (line 101). Which of the two it is, a copy of the test for seed 23 alone prints (test_kin_greets_gt9); the answer comes here.
+**test_kin_greets_2 and _refused are green; test_kin_greets_ruler has one red: KG01, seed 23, "the evening after": nobody comes, and the record stays empty.** **The test's own condition, not the game** (test_kin_greets_gt9, seed 23 alone): this ruler is wed to Sigurd of Galemund, a noble who lives here, and it was Sigurd who stood at the bed that morning: the record of the life taken over has the same pid (72057594037928239). TownKin._begin, line 104, then sends nobody the evening after and empties `journey.kin`, as its comment says ("they stood at his bed already"). `_life` asks only whether `_wed_to` is empty. Cure in the test: take the branch "nobody comes the evening after" also when `_wed_to(...).pid` is the `pid` of `ValleyOwnLife.record(v)`. Then no seed of the three plays a spouse's call any more: a world where somebody else stands at the bed is still needed for that row.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
