@@ -23,6 +23,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Out.dog_box(c, dx, dz + 5)
 	B.at(c, "beast:dog", c.cx + dx, c.gy, c.cz + dz + 16)
 	Y.about(c, spec, c.rint(2, 5), ["trough", "hayrick", "hurdles", "woodpile", "stump", "boulder", "thorn", "line", "shed", "butt", "fence", "cairn", "bench"])
+	Y.terrace(c, spec)
 
 
 static func _hut(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:

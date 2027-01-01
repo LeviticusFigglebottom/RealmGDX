@@ -80,6 +80,25 @@ static func beside(spec: Dictionary, at: Vector2i, a: int, b: int, off := 5, asi
 	return Vector2i(int(p.x), int(p.y))
 
 
+## On land that falls, a level floor of turf under all that stands here, its edge wavering: without it every post and plank goes down to the land
+## on a footing of its own, and they look out of the slope (SLOPES, 1 January; the waterhole's cure). Flat land stays as it is. Call it last.
+static func terrace(c: PoiCanvas, spec: Dictionary) -> void:
+	var low := 0.0
+	for v: float in spec.get("relief", PackedFloat32Array()):
+		low = minf(low, v)
+	if low > -0.5 or bool(spec.get("no_terrace", false)):
+		return
+	var hx := c.half.x - 0.4
+	var hz := c.half.y - 0.4
+	for k in range(c.vk(-hz), c.vk(hz)):
+		for i in range(c.vi(-hx), c.vi(hx)):
+			var p := c.at_m(i, c.gy, k)
+			var wave := (VoxelVolume.value_noise(float(i) / 15.0, float(k) / 15.0, c.seed_v + 23) - 0.5) * 1.2
+			var out := Vector2(maxf(absf(p.x) - hx + 3.0, 0.0), maxf(absf(p.z) - hz + 3.0, 0.0)).length()
+			if out + wave < 2.9 and c.vol.get_voxel(i, c.gy, k) == 0:
+				c.fill("ground", i, c.gy, k, i, c.gy, k)
+
+
 ## The ground he walks, and what is carved there already: strips from the spot to what is done here, along the way in, round each person.
 static func ways(c: PoiCanvas, spec: Dictionary) -> Array:
 	var out: Array = (c.get_meta(CARVED_AT, []) as Array).duplicate()

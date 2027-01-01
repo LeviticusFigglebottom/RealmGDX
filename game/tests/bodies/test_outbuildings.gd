@@ -10,6 +10,8 @@ extends SceneTree
 ##   OB7  at the farms: a hen house is one piece from its legs to its ridge (until today its roof hung in the air), a winter's wood shows its
 ##        billets' ends; no two of two yards are the same; planted: the roof lifted off again, and the trunks it was before
 ##   OB8  the miller's and the woodcutters' lean-to, log heap and haystack are these too, on the same ground
+##   OB9  the shepherd's place on land that falls two metres: few footings look out of the slope, and he still walks to all it offers; on flat
+##        land not a voxel is another; planted: without its floor of turf there are many times more
 ## Run: godot --headless --path game --script res://tests/bodies/test_outbuildings.gd
 
 const One := preload("res://world/pois/bodies/ct/tools/one_outbuilding.gd")
@@ -72,6 +74,7 @@ func _run() -> void:
 	_uprights()
 	_farms()
 	_others()
+	_slope()
 	print("OUTBUILDINGS: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -272,3 +275,49 @@ func _others() -> void:
 				if t.begins_with("ct_"):
 					seen[t] = int(seen.get(t, 0)) + 1
 	_gate("OB8", seen.has("ct_rick") and seen.has("ct_logs") and seen.has("ct_litter"), "the mill's and the woodcutters' are built so too", str(seen))
+
+
+func _slope() -> void:
+	var fall := PoiBody.relief("shepherd_hut", Vector2.ZERO, 0.0, 0.0, func(x: float, z: float) -> float: return 0.9 * sin(x * 0.21 + 1.0) * cos(z * 0.17) - 0.9)
+	var with := 0
+	var bare := 0
+	var far: Array = []
+	var walk: GDScript = load("res://tests/bodies/test_ct_bodies.gd")
+	for s in [1, 2, 3]:
+		for off: bool in [false, true]:
+			var spec := PoiBody.spec_of("shepherd_hut", s, "temperate_meadow", "hearthfolk", {"state": "occupied", "only_canvas": true, "relief": fall, "no_terrace": off})
+			var c: PoiCanvas = PoiBody.make(spec, false)["canvas"]
+			if off:
+				bare += footings(c, spec)
+				continue
+			with += footings(c, spec)
+			var seen: Variant = walk.call(&"walk", c)
+			for h: Dictionary in c.hooks:
+				if String(h["kind"]).get_slice(":", 0) in ["act", "stand", "person", "enter"] and not bool(walk.call(&"reached", c, seen, h["pos"])):
+					far.append("%d %s" % [s, h["kind"]])
+	_gate("OB9", with * 4 < bare, "the shepherd's place stands on a floor of turf where the land falls", "%d faces of footings look out, without it %d" % [with, bare])
+	_gate("OB9", far.is_empty(), "... and he walks to all it offers", str(far))
+	var flat: Array = [false, true].map(func(off: bool) -> String: return (PoiBody.make(PoiBody.spec_of("shepherd_hut", 1, "temperate_meadow", "hearthfolk", {"only_canvas": true, "no_terrace": off}), false)["canvas"] as PoiCanvas).voxel_digest())
+	_gate("OB9", flat[0] == flat[1], "... and on flat land not a voxel is another")
+
+
+## Faces of what stands there that look out of the ground under its floor; its turf and earth are no footing.
+static func footings(c: PoiCanvas, spec: Dictionary) -> int:
+	var d := c.vol.get_data()
+	var up := c.sx * c.sz
+	var earth := {}
+	for role: String in PoiBody.EARTH:
+		for id: int in c.ids(role):
+			earth[id] = true
+	var n := 0
+	for k in range(1, c.sz - 1):
+		for i in range(1, c.sx - 1):
+			for y in c.gy:
+				var at := i + k * c.sx + y * up
+				if d[at] == 0 or earth.has(d[at]):
+					continue
+				for s: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if d[at + s.x + s.y * c.sx] == 0:
+						var p := c.at_m(i + s.x, 0, k + s.y)
+						n += int(float(y + 1 - c.gy) * PoiCanvas.S > PoiBody.land_at(spec, p.x, p.z) + 0.06)
+	return n
