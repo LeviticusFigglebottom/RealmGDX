@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:14 UTC, by GT5; 96 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:15 UTC, by GT5; 97 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -100,8 +100,9 @@
 | test_town_blessing | PASS | 55 | 3.6 | 0 | 0 |
 | test_town_brew_live | PASS | 146 | 4.9 | 0 | 0 |
 | test_town_council_session | PASS | 63 | 3.6 | 0 | 0 |
+| test_town_credit | **red** (exit 0, but 7 SCRIPT ERRORs) | 58 | 3.6 | 7 | 1 |
 
-Still to come: test_small_crown_again, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -375,6 +376,17 @@ FAIL MS2 his Fan and his Flame are slot 1's: his Will, his fire on the posts  [s
 FAIL [PICK] seed 2: 3 crowns of the living world, distinct or with a reason  (beset's neighbour sends 0 to its 0)
 FAIL [MIDDLE] seed 2: nobody much outweighs the great crown
 FAIL [MIDDLE] seed 2: the middling crown stands between: one neighbour outweighs it, less heavily than the beset one  (men 0 / 0 / 0, outweighed by 1 (435.0x) and 1 (435.0x))
+```
+
+### test_town_credit: failing lines
+```
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 ```
 
 ## Notes
