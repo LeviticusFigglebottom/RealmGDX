@@ -218,7 +218,7 @@ func _tell(lv: Node, s: ValleySession, now: float) -> void:
 	if st == "rain" and float(ws.warmth_ahead_dc(maxi(0, int(front["at"]) - ws.current_tick), st)) < float(WeatherActs.rules().get("sleet_c", 3.0)) * 10.0:
 		st = "sleet"                             # half ice: it has a name of its own
 	var text := String(rows.get(st, "")).format([way_word(front["from"] as Vector3)])
-	if sky._sign(lv, "front", int(front["at"]), text):
+	if sky._sign(lv, "front:" + st, int(front["at"]), text):
 		_told_at = int(front["at"])
 		said.append(text)
 

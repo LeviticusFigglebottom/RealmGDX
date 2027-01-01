@@ -4120,6 +4120,17 @@
    ]
   },
   {
+   "id": "surfacing.road_weather",
+   "match": "surfacing/road_weather.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.nature_acts",
    "match": "surfacing/nature_acts.json",
    "collections": []

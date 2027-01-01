@@ -580,6 +580,7 @@ func take_after(book: LandDead) -> void:
 			a.drawn = false
 			a.held = false
 			a.elsewhere = false
+			a.roomed = Vector3.INF
 			a.synced = false
 
 

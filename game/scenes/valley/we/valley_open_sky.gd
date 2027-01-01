@@ -273,7 +273,7 @@ static func told_as(key: String, when: int, day: int) -> Array:
 ## Whether a sign only paints the weather: it changes nothing he does. (Mud with its way round, a flood, a roof, heat, sleet, danger do.)
 static func is_picture(key: String) -> bool:
 	var what := key.get_slice(":", 0)
-	return key in ["gale", "mist", "heat_morning"] or what in ["ahead", "coming"] and not key.get_slice(":", 1) in DANGERS + ["sleet", "heatwave"]
+	return key in ["gale", "mist", "heat_morning"] or what in ["ahead", "coming", "front"] and not key.get_slice(":", 1) in DANGERS + ["sleet", "heatwave"]
 
 
 ## A sign, once for each `when` (a day, a turn of the weather); none on the heels of another, nor over anybody else's word. True when it was told.

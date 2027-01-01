@@ -50,7 +50,7 @@ func _run() -> void:
 func _rules() -> void:
 	var O := ValleyOpenSky
 	_gate("SG1", O.told_as("coming:rain", 7, 1) == ["coming:rain", 1] and O.told_as("coming:storm", 7, 1) == ["coming:storm", 7] and O.told_as("roof:mill_3", 7, 1) == ["roof", 7]
-		and O.told_as("road:mud:fen", 7, 1) == ["road:mud:fen", 1] and O.is_picture("coming:rain") and O.is_picture("ahead:fog") and O.is_picture("gale")
+		and O.told_as("road:mud:fen", 7, 1) == ["road:mud:fen", 1] and O.is_picture("coming:rain") and O.is_picture("ahead:fog") and O.is_picture("gale") and O.is_picture("front:rain") and not O.is_picture("front:storm")
 		and not O.is_picture("coming:blizzard") and not O.is_picture("coming:sleet") and not O.is_picture("road:mud:fen") and not O.is_picture("roof") and not O.is_picture("land:fen")
 		and not O.is_picture("heat_heavy"), "what counts as told, and what only paints the weather")
 
