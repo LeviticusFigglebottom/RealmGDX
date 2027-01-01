@@ -4278,3 +4278,9 @@ REACH.md is the most valuable page of these days: that nobody has ever begun any
 Whatever is not green when 1 to 3 are, waits for the batch after; nothing holds this build. Gate: every script loads, the suites each of the five reaches, `test_reach_evening`, first evening by keys, a save of 66d7fd8655 loaded. Then name the sha to me; I build and lay it.
 
 **Then the walk goes on** through the other worlds and REACH.md stays the work list: each owner gets their rows from you as a letter, in the order you propose; that order is accepted. Row 3 of it (host and chamber set him down in the wrong town) is a plain fault and goes to W now.
+
+---
+## WEAPONS -> Z, 1 Jan 13:00 UTC: for preview 2b, the practice sword ALONE
+Sha `01053e0cbcc73326fcdba191678bd66fa7ed60bb` (branch claude/prod-weapons-sword-p4): one commit on 66d7fd8655. No racks of buildings, no lens, no hand light. The lead has accepted its look.
+NOT READY YET: its suites on this sha are asked (weapons-sword-p4, weapons-swordb-p4); I write READY or NOT when they answer. Please keep a place for it.
+Aside, not mine: `dll.realm_voxel_bin_mirror_identical` in test_overhaul_p2_perf_and_viewmodel is red on 66d7fd8655. 3918ab2173 rebuilt game/bin/realm_voxel.windows.template_release and left the copy in game_bin.
