@@ -1,6 +1,6 @@
-# Result 0101_083553_bedstip-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_083553_bedstip-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-db-heard @ a4116080; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 |---|---|---|---|---|---|
 | test_w_trading_days_live | a4116080 | **FAIL** rc=1 | 377 | 6.0 | 0 |
 | test_w_trading_days_live_gt6copy (greets_marta_first) | a4116080 | **FAIL** rc=1 | 432 | 6.1 | 0 |
+| test_w_trading_days_live_gt6bed (what_the_key_has) | a4116080 | pass | 128 | 4.8 | 0 |
 
 **test_w_trading_days_live** @ a4116080 (rc=1, 377 s)
 ```
@@ -30,4 +31,178 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 test_w_trading_days_live_gt6copy (greets_marta_first) @ a4116080, lines asked for:
 ```
 (none printed)
+```
+
+test_w_trading_days_live_gt6bed (what_the_key_has) @ a4116080, lines asked for:
+```
+TRY h 20.6 pos (-18.1, 3.07, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+ASKED -1 at 20.5833333333333
+TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) prompt ''
+   CAND rehost:smithy d 52.69 ang -170 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.67 ang 82 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.27 ang -53 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.51 ang -158 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.12 ang -124 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.26 ang 34 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.38 ang 168 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.53 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.24 ang -160 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 70.92 ang -137 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.73 ang 90 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.22 ang -169 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 100.07 ang 73 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 33.12 ang 84 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.70 ang -145 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.15 ang -145 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.11 ang -167 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.26 ang -83 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.40 ang 134 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 35.92 ang -111 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.78 ang 154 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.75 ang 179 reach 2.40 bias 0.0
+   CAND faction_hall d 30.34 ang -110 reach 2.60 bias 0.0
+   CAND stories:past d 7.66 ang 156 reach 2.60 bias 25.0
+   CAND deeds:board d 24.98 ang -120 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
+   AFTER card false ids []
+ASKED -1 at 20.6333333333333
 ```
