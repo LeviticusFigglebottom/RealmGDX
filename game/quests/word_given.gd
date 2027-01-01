@@ -63,14 +63,6 @@ static func _enter(s: ValleySession, slot: int, qid: String, kind: String, sid: 
 		e["days_remaining"] = left
 		if String(e["objective"]) != objective:
 			s.quest_log.set_objective(slot, qid, objective)
-		@warning_ignore("integer_division")
-		task(s.quest_log, slot, qid, {"aim": objective, "who": word(kind, "who", a), "why": word(kind, "why", a), "scale": 0, "due": now / TPD + left if kind == "loan" else -1, "if_late": word(kind, "if_late", a)})
-
-
-## The one record every kind of quest has (cloud MQ, PlayerQuestLog.set_task); a log that has none yet does without.
-static func task(ql: PlayerQuestLog, slot: int, qid: String, fields: Dictionary) -> void:
-	if ql.has_method(&"set_task"):
-		ql.call(&"set_task", slot, qid, fields)
 
 
 static func _open(s: ValleySession, slot: int, qid: String) -> bool:
