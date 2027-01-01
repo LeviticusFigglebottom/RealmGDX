@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 3 to come, 12:28 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (part, 3 to come, 12:29 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -55,4 +55,11 @@ TALL FOE IN HALL: 7 checks, 1 failed
 **test_room_lens on 081c7f1d: green (403 s), without a script error; this is its first true verdict of this version** (on 3f0d66a2 its helper file did not parse). big_foe_camera and lock_choice: green.
 
 **test_tall_foe_in_hall on 081c7f1d: one row red, TF1 for the host without a view of its own:** one place of 24, the corner at 3.0 m with a foe 2.1 m tall, his crest 6 % past the side of the picture (30 % on 3f0d66a2). The host with its own view is whole in all 24 (13 % past on 3f0d66a2).
+
+**test_room_lens_places on 081c7f1d: 36 of 38 rows green, two red.** First whole run of this version of the lens (on 3f0d66a2 the suite did not parse).
+
+- **RP2, the delve:** the picture changes 8 times between him and his own eyes (5 allowed); his own eyes 4 % of the ticks (5 allowed). Cottage, home and the Flagon: 0; the home by hand: 2.
+- **RP8, the Flagon, between the settle and the window:** on 1 of 12 looks (yaw 760) he is not to be seen; he stood 0.20 m from the wanted spot. Behind the settle: seen on all 12.
+
+On cf0649ba (GT7, 10:18 request, another branch, without the rule of this morning for big foes) the suite was green.
 
