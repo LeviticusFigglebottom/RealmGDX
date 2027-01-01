@@ -12,7 +12,7 @@ extends SceneTree
 ## Planted: DrillYard.planted "empty" (DY1), "always" (DY2), "no_lead" (DY1), "twice" (DY3): each is found red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_drill.gd [-- preset=old_empire seed=1 rev=5]
 
-const Cost := preload("res://world/region/tools/wide_cost.gd")
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const CityTest := preload("res://scenes/valley/n/tests/test_n_city_day.gd")
 const RAIL := Vector2(5.4, 5.2)
 const GAP_X := [-3.5, -1.0]
@@ -30,6 +30,7 @@ func _ok(c: bool, what: String, detail := "") -> void:
 
 
 func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 
@@ -119,7 +120,7 @@ func _run() -> void:
 	var preset := String(args.get("preset", "old_empire"))
 	var seed_v := int(args.get("seed", "1"))
 	var t0 := Time.get_ticks_msec()
-	var dz: RegionDesign = Cost.lay(preset, seed_v, int(args.get("rev", "5")))["design"]
+	var dz: RegionDesign = JourneyCountry.lay(seed_v, preset, int(args.get("rev", str(RegionSwitch.TOWNED))))
 	var w := CityTest.FakeWorld.new()
 	var rg := CityTest.FakeRegion.new()
 	rg.design = dz

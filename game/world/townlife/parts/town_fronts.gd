@@ -89,6 +89,16 @@ static func _free(rec: Dictionary, own: Dictionary, p: Vector2, r: float, taken:
 	return true
 
 
+## `plan` for the town `t` (TownLife.towns) as it stands: its pride and its other things count as taken ground.
+static func of_place(d: RegionDesign, t: Dictionary, rec: Dictionary, bs: Array) -> Array:
+	var solids := TownPride.solids_of(d, rec)
+	var pr := TownPride.of_town(t)
+	var sp := TownPride.spot(rec, float(pr["thing"]["half"]), solids, float(pr["thing"].get("deep", 0.0))) if not pr.is_empty() else {}
+	if not sp.is_empty():
+		solids.append(Vector3(sp["pos"].x, sp["pos"].y, float(pr["thing"]["half"])))
+	return plan(rec, bs, int(t.get("wealth", 1)), solids)
+
+
 func tick(tl: Object, lv: Node, dt: float) -> void:
 	_t -= dt
 	if _t > 0.0 or not StandIns.shown():
@@ -128,12 +138,7 @@ func _make(lv: Node, d: RegionDesign, t: Dictionary, bs: Array) -> void:
 	for rec: Dictionary in d.settlement_recs:
 		if "s%d" % int(rec.get("settlement_id", 0)) != String(t["sid"]):
 			continue
-		var solids := TownPride.solids_of(d, rec)
-		var pr := TownPride.of_town(t)
-		var sp := TownPride.spot(rec, float(pr["thing"]["half"]), solids, float(pr["thing"].get("deep", 0.0))) if not pr.is_empty() else {}
-		if not sp.is_empty():
-			solids.append(Vector3(sp["pos"].x, sp["pos"].y, float(pr["thing"]["half"])))
-		for x: Dictionary in plan(rec, bs, int(t.get("wealth", 1)), solids):
+		for x: Dictionary in of_place(d, t, rec, bs):
 			var n := _bodies.prop(x["model"], StandIns.low_ground(lv.get(&"world"), Vector3(x["pos"].x, 0.0, x["pos"].y), 0.6), float(x["yaw"]), true)
 			if n != null and bool(x["counter"]):
 				_counters.append([by[x["bid"]], n])

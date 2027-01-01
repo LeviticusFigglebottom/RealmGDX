@@ -4,6 +4,9 @@ extends SceneTree
 ##   CD1 TRADES   at every hour a house of business has somebody of its own there while its card says open, and nobody when shut
 ##   CD10 OPENS   at the very minute a door opens somebody is behind it, wherever in the town he lives
 ##   CD2 NIGHT    between two and four only the watch is out of doors (and who goes to a house about to open), all of it, and it goes round the gates and the square
+##   CD11 HANDS   at ten in the morning whoever works before his house has his trade's tool and motion, the first hand at the bench, counter or
+##                anvil that stands there (TownFronts), none in it nor in another. Planted: "idle"
+##   CD12 LIGHT   one of each two of the night's watch carries the lantern, the other the spear
 ##   CD3 MARKET   a market day fills the square; true people of the nearest villages come in by the gate, and are missed at home
 ##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch;
 ##                news: a crier on the square and people round him
@@ -204,6 +207,48 @@ func late(st: Dictionary) -> Array:
 	return out
 
 
+## Who works out of doors at ten, with what, and where: {work, busy, at_front, bad, none}.
+func _hands(fronts: Dictionary, st: Dictionary) -> Dictionary:
+	var ctx := CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
+	ctx["fronts"] = fronts
+	sc.day_of_town(tw.idx, st, ctx)
+	sc._rebuild_all([Vector3.ZERO])
+	var out := {"work": 0, "busy": 0, "at_front": 0, "bad": [], "none": {}}
+	var stood: Array = []
+	for x: Dictionary in at(10.5 * 60.0):
+		if x["kind"] != "work" or x["phase"] != "at":
+			continue
+		var a := sc.agent(x["key"])
+		var s: Dictionary = a.spots[a.hours[10]]
+		var wid := CityDay.work_of(a.r, tw.ctx)
+		out["work"] += 1
+		if String(s.get("does", "")) != "":
+			out["busy"] += 1
+			if not ResidentPoses.is_known(StringName(String(s["does"]))) or String(s["tool"]) != "" and not _is_tool(StringName(String(s["tool"]))):
+				(out["bad"] as Array).append("%s with %s" % [s["does"], s["tool"]])
+		else:
+			out["none"][String(shops.get(wid, wid))] = true
+		if fronts.has(wid):
+			var q := (s["pt"] as Vector2) - (fronts[wid]["pos"] as Vector2)
+			var yaw := float(fronts[wid]["yaw"])
+			var l := Vector2(q.dot(Vector2(cos(yaw), -sin(yaw))), q.dot(Vector2(sin(yaw), cos(yaw))))
+			out["at_front"] += int(absf(l.x) < 1.25 and l.y > 0.65 and l.y < 1.3)
+			if absf(l.x) < 1.25 and absf(l.y) < 0.65:
+				(out["bad"] as Array).append("%s in the thing before his house" % a.name)
+		for p: Array in stood:
+			if (s["pt"] as Vector2).distance_to(p[0]) < 0.6:
+				(out["bad"] as Array).append("%s and %s in one place" % [a.name, p[1]])
+		stood.append([s["pt"], a.name])
+	return out
+
+
+func _is_tool(t: StringName) -> bool:
+	var n := AiProps.make_prop(t)
+	if n != null:
+		n.free()
+	return n != null
+
+
 func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
@@ -259,6 +304,34 @@ func _run() -> void:
 	var tardy0 := late(st_on(pd))
 	CityDay.planted = ""
 	_ok(tardy.is_empty() and tardy0.size() >= 3, "CD10 whoever opens a house is behind its door when its card says open, however long his way", "late: %s; planted, each at his own minute: %s" % [str(tardy), str(tardy0)])
+
+	# ---- CD11
+	var bs := TownModel.plan_town(seed_v, town)
+	var fronts := {}
+	for x0: Dictionary in TownFronts.of_place(dz, town, tw.rec, bs):
+		if bool(x0["counter"]):
+			for b0: Dictionary in bs:
+				if b0["bid"] == x0["bid"]:
+					fronts[String(b0["building_id"])] = {"pos": x0["pos"], "yaw": x0["yaw"]}
+	var busy := _hands(fronts, st_on(pd))
+	CityDay.planted = "idle"
+	var idle := _hands(fronts, st_on(pd))
+	CityDay.planted = ""
+	_ok(int(busy["work"]) > 15 and int(busy["busy"]) * 10 >= int(busy["work"]) * 9 and int(busy["at_front"]) >= 4 and (busy["bad"] as Array).is_empty() and int(idle["busy"]) == 0,
+		"CD11 %d of %d at work before their houses have their trade in their hands, %d at its bench or anvil (%d stand there)" % [busy["busy"], busy["work"], busy["at_front"], fronts.size()],
+		"%s; none: %s; planted: %d" % [str(busy["bad"]), str(busy["none"]), idle["busy"]])
+
+	# ---- CD12: of each two of the watch one has the lantern and one the spear, all night, and by day there is no light
+	give(st_on(pd))
+	var lit := [0, 0, 0]
+	for when: Array in [[23.5, 0], [12.5, 2]]:
+		at(when[0] * 60.0)
+		clock.set_minute(when[0] * 60.0)
+		for a12: SettlementCrowd.Agent in tw.agents:
+			lit[when[1]] += int(sc.has_lantern(a12))
+			lit[1] += int(when[1] == 0 and a12.phase != &"indoors" and CityDay.bears(a12.r, a12.place_kind) == &"spear")
+	clock.set_minute(300.0)
+	_ok(lit[0] >= 2 and lit[0] == lit[1] and lit[2] == 0, "CD12 the night's watch goes two and two, one with the lantern, one with the spear", "%d lanterns, %d spears; by day %d lanterns" % lit)
 
 	# ---- CD2
 	give(st_on(pd))

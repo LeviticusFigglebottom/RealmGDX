@@ -23,7 +23,7 @@ const INN := "inn"      # theme-lint: ok (the schedule's place kind, SettlementP
 
 ## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
 ## "no_market" (a market day like any other), "blind" (no crisis is seen), "alone" (a house's one keeper goes to the square, to his
-## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was), "shut_stall" (a matter keeps a stallholder in the house).
+## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was), "idle" (at work with empty hands, as it was until 1 January), "shut_stall" (a matter keeps a stallholder in the house).
 static var planted := ""
 
 
@@ -346,11 +346,43 @@ static func work_of(r: Dictionary, ctx: Dictionary) -> String:
 	return w if w != "" else String((ctx.get("keeps", {}) as Dictionary).get(String(r["id"]), ""))
 
 
+## What the hands of `r` do at his work before the house `bid`, {does, tool}, and where he stands for it, {pt, yaw}, when the trade's own bench,
+## counter or anvil stands there (ctx.fronts, TownFronts) and he is its first hand. {} for a trade the table does not know.
+static func hands_at(ctx: Dictionary, bid: String, r: Dictionary) -> Dictionary:
+	var rows: Array = (_r("hands").get("kinds", {}) as Dictionary).get(String((ctx.get("shops", {}) as Dictionary).get(bid, "")), [])
+	if rows.is_empty() or r.is_empty() or planted == "idle" or work_of(r, ctx) != bid:
+		return {}
+	var n := int((ctx.get("hand", {}) as Dictionary).get(String(r["id"]), 0))
+	var row: Array = rows[n % rows.size()]
+	var out := {"does": String(row[0]), "tool": String(row[1])}
+	var fr: Dictionary = (ctx.get("fronts", {}) as Dictionary).get(bid, {})
+	if n == 0 and not fr.is_empty():
+		var yaw := float(fr["yaw"])
+		var o := Vector2(sin(yaw), cos(yaw))
+		var at := _r("hands")["at"] as Array
+		out["pt"] = (fr["pos"] as Vector2) + Vector2(o.y, -o.x) * (float(row[2]) if row.size() > 2 else float(at[0])) + o * float(at[1])
+		out["yaw"] = atan2(-o.x, -o.y)
+	return out
+
+
 # ------------------------------------------------------------------ the day
 
 ## The one of the watch who cries the news: the first of the second half of its roll.
 static func is_crier(r: Dictionary, rec: Dictionary) -> bool:
 	return r.has("watch") and int(r["watch"]) == int((_r("watch").get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
+
+
+## What one of a town's watch carries at his post and between two of them: of each pair one the lantern, the other the spear. "" for anybody else.
+static func bears(r: Dictionary, kind: String) -> StringName:
+	if kind != "post" or not r.has("watch") or planted == "idle":
+		return &""
+	return &"lantern" if int(r["watch"]) % 2 == 0 else &"spear"
+
+
+## The hours of the night's watch.
+static func is_night(hour: float) -> bool:
+	var w := _r("watch")
+	return _in(int(hour), int(w.get("from", 20)), int(w.get("until", 6)))
 
 
 static func _in(h: int, from: int, until: int) -> bool:

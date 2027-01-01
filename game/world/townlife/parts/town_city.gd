@@ -154,6 +154,7 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	var ctx := {}
 	if not _ctx.has(tw.idx):
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
+		_ctx[tw.idx]["fronts"] = fronts_of(tl, lv, sid, tw.rec)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
 	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day,
@@ -189,6 +190,21 @@ static func shops_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 		if String((t["town"] as Dictionary)["sid"]) == sid:
 			for b: Dictionary in t["businesses"]:
 				out[String(b["building_id"])] = String(b["kind"])
+	return out
+
+
+## building id -> {pos, yaw} of the counter, the bench or the anvil that stands before it (TownFronts): who works there works at it.
+static func fronts_of(tl: TownLife, lv: Node, sid: String, rec: Dictionary) -> Dictionary:
+	var out := {}
+	var d := SettlementServices.design_of(lv)
+	var t := tl.town_of(lv, sid)
+	var bs := TownBoard._houses(tl, lv, sid) if d != null and not t.is_empty() else []
+	var house := {}
+	for b: Dictionary in bs:
+		house[b["bid"]] = String(b["building_id"])
+	for x: Dictionary in TownFronts.of_place(d, t, rec, bs) if not bs.is_empty() else []:
+		if bool(x["counter"]):
+			out[house[x["bid"]]] = {"pos": x["pos"], "yaw": x["yaw"]}
 	return out
 
 

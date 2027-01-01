@@ -418,6 +418,7 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 	else:
 		var tmp := Town.new()                                                    # as he would be placed; nobody's room is taken by it
 		tmp.rec = tw.rec
+		tmp.cast = tw.cast
 		tmp.ctx = tw.ctx
 		tmp.keeps = tw.keeps
 		tmp.doors = tw.doors
@@ -728,6 +729,7 @@ func _threads() -> bool:
 func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 	var mine := Town.new()
 	mine.rec = tw.rec
+	mine.cast = tw.cast
 	mine.doors = tw.doors
 	mine.arms = tw.arms.duplicate()
 	mine.ctx = tw.ctx
@@ -1171,6 +1173,8 @@ func _busy_with(a: Agent) -> StringName:
 		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
+	if not is_nan(a.talk_look) and a.tool_held == &"spear" and not a.ill:
+		return &"guard_talk"                 # the spear out to the side, the face kept for whoever speaks
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
 		return &""
 	match a.place_kind:
@@ -1178,7 +1182,8 @@ func _busy_with(a: Agent) -> StringName:
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
 		"yard": return (a.spots[a.entry] as Dictionary).get("does", &"")
-		"part": return StringName(String((a.spots[a.entry] as Dictionary).get("does", "")))
+		"post": return &"guard" if CityDay.bears(a.r, a.place_kind) != &"" else &""
+		"part", "work": return StringName(String((a.spots[a.entry] as Dictionary).get("does", "")))
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1189,8 +1194,10 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
-	elif a.place_kind == "part" and a.phase == PH_AT and not a.held and a.entry < a.spots.size():
+	elif a.place_kind in ["part", "work"] and a.phase == PH_AT and not a.held and a.entry < a.spots.size():
 		want = StringName(String((a.spots[a.entry] as Dictionary).get("tool", "")))
+	elif CityDay.bears(a.r, a.place_kind) == &"spear" and a.phase != PH_INDOORS:      # the watch on its round, standing and walking
+		want = &"spear"
 	elif has_lantern(a):
 		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
@@ -1215,6 +1222,8 @@ func _take_tool(a: Agent) -> void:
 
 ## Whether `a` is out with the village's lantern now: on his round, and on the way home from it.
 func has_lantern(a: Agent) -> bool:
+	if CityDay.bears(a.r, a.place_kind) == &"lantern" and not a.town.ctx.has("village"):      # one of each two of a town's watch, in the dark hours
+		return a.phase != PH_INDOORS and CityDay.is_night(clock.minute_f() / 60.0)
 	if String(a.town.ctx.get("lantern", "")) != a.key or a.phase == PH_INDOORS or a.held and a.place_kind != "post":
 		return false
 	return a.place_kind == "post" or clock.minute_f() / 60.0 < float(VillageDay._r("round")["until"]) + 1.0
@@ -1866,6 +1875,10 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
 	var door: Vector2 = b["door"]
 	if kind == "work" and (String(b.get("role", "")) == "work" or (tw.ctx.get("shops", {}) as Dictionary).has(id)):
+		var hands := CityDay.hands_at(tw.ctx, id, tw.cast["residents"][ri] if ri < (tw.cast.get("residents", []) as Array).size() else {})
+		if hands.has("pt") and _room(tw, "b:" + id, hands["pt"]):
+			_stand(tw, "b:" + id, hands["pt"])
+			return hands.merged({"anchor": "b:" + id, "apt": door, "indoors": false, "kind": kind})
 		var out := door - Vector2(b["pos"])
 		out = out.normalized() if out.length() > 0.01 else Vector2(0, 1)
 		var side := Vector2(-out.y, out.x)
@@ -1877,7 +1890,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			lat = fposmod(lat + 1.4 + 0.95, 2.8) - 1.4
 			pt = door + out * (1.6 + 0.9 * float(turn2 / 3)) + side * lat
 		_stand(tw, "b:" + id, pt)
-		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind, "does": hands.get("does", ""), "tool": hands.get("tool", "")}
 	if kind == "step":                      # lane N: before his own door, where a small child plays
 		var sf := door - Vector2(b["pos"])
 		sf = sf.normalized() if sf.length() > 0.01 else Vector2(0, 1)
