@@ -1954,30 +1954,23 @@ func _vb(o: Vector3i, a: Vector3i, d: Vector3i, lo: Vector3i, hi: Vector3i, g: S
 				_v(o, a, d, i, j, k, g, shade)
 
 
-## Arms on the wall (20 x 4 x 29): a spear, two swords point down between two rails, a round shield.
+## Arms on the wall (20 x 4 x 29): two rails, and on them (RackArms) a staff, a sword point down and a buckler.
 func _weapon_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 	for k: int in [8, 20]:
 		_vb(o, a, d, Vector3i(0, 3, k), Vector3i(19, 3, k + 1), &"dtimber", 1)
 	for i: int in [0, 19]:
 		_vb(o, a, d, Vector3i(i, 3, 0), Vector3i(i, 3, 23), &"dtimber", 2)
-	_vb(o, a, d, Vector3i(2, 2, 0), Vector3i(2, 2, 24), &"dplank", 2)        # the spear
-	_vb(o, a, d, Vector3i(2, 2, 25), Vector3i(2, 2, 28), METAL, 0)
-	for i: int in [1, 3]:
-		_v(o, a, d, i, 2, 25, METAL, 1)
-	for i: int in [5, 9]:
-		_vb(o, a, d, Vector3i(i, 2, 3), Vector3i(i, 2, 18), METAL, 0)
-		_vb(o, a, d, Vector3i(i + 1, 2, 5), Vector3i(i + 1, 2, 18), METAL, 1)
-		_vb(o, a, d, Vector3i(i - 1, 2, 19), Vector3i(i + 2, 2, 19), BRASS, 1)      # guard
-		_vb(o, a, d, Vector3i(i, 2, 20), Vector3i(i, 2, 22), &"belt", 0)
-		_v(o, a, d, i, 2, 23, BRASS, 0)
-	for dk in range(-3, 4):                                                  # the shield, quartered
-		for di in range(-3, 4):
-			var r2 := di * di + dk * dk
-			if r2 > 12:
-				continue
-			var g: StringName = METAL if r2 > 7 or r2 == 0 else &"rug"
-			_v(o, a, d, 15 + di, 1, 13 + dk, g, 0 if g == METAL else (0 if (di > 0) == (dk > 0) else 1))
-			_v(o, a, d, 15 + di, 2, 13 + dk, &"dplank", 1)
+	for i: int in [4, 7]:                                                    # the sword hangs by its guard between two pegs
+		_v(o, a, d, i, 2, 21, &"dtimber", 1)
+	var at := func(i: float, j: float, k: float) -> Vector3:
+		return Vector3(o) + Vector3(0.5, k, 0.5) + Vector3(a) * i + Vector3(d) * j
+	var rest := o + a * 9 + d * 3 + Vector3i(0, 21, 0)
+	var face := -Vector3(d)
+	var rack: Array = c.anchors.get_or_add(&"arms", [])
+	rack.append_array([
+		RackArms.lean("quarterstaff", at.call(1.1, 0.0, 0.0), at.call(1.1, 2.1, 22.0), face, rest, false),
+		RackArms.lean("arming_sword", at.call(5.5, 2.0, 10.85), at.call(5.5, 2.0, 20.0), face, rest),
+		RackArms.hang("buckler", at.call(14.2, 1.55, 14.0), face, rest)])
 
 
 ## A harness on its stand (13 x 8 x 34), facing the room: legs, breastplate, shoulders, a plumed helmet.

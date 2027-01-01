@@ -97,6 +97,7 @@ class _Ctx:
 	var max_p := Vector3i(-(1 << 20), -(1 << 20), -(1 << 20))
 	var count := 0
 	var anchors := {}
+	var arms: Array = []          # RackArms rows: drawn with the building, no voxels
 	var use_points: Array = []
 
 	func _init(v: VoxelVolume, p: VoxelPalette, o: Vector3i, opts: Dictionary) -> void:
@@ -124,6 +125,10 @@ class _Ctx:
 
 	func lp(lx: int, ly: int, lz: int) -> Vector3i:
 		return origin + r * lx + Vector3i(0, ly, 0) + f * lz
+
+	## The same for a point that is not a voxel: lx and lz from the middle of the voxel at 0, ly from its foot.
+	func at(lx: float, ly: float, lz: float) -> Vector3:
+		return Vector3(origin) + Vector3(0.5, ly, 0.5) + Vector3(r) * lx + Vector3(f) * lz
 
 	func grp(role: StringName, fallbacks: Array) -> StringName:
 		if mats.has(role):
@@ -243,6 +248,7 @@ class _Ctx:
 			max_p = max_p,
 			use_points = use_points,
 			anchors = anchors,
+			arms = arms,
 			voxels = count,
 		}
 
@@ -590,14 +596,11 @@ static func gaol_cell_bars(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i
 
 # ===================================================================== 9. weapon_rack
 
-## Heavy garrison oak weapon rack holding vertical iron spears/halberds, broadswords & round shields.
+## Heavy garrison oak weapon rack; the swords, the long axe and the shield in it are RackArms rows.
 static func weapon_rack(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
 	var c := _Ctx.new(vol, pal, origin, opts)
 	var timber_g := c.grp(&"timber", [&"oak", &"dtimber", &"wood"])
 	var plank_g := c.grp(&"plank", [&"plank", &"wood"])
-	var iron_g := c.grp(&"iron", [&"iron", &"dstone"])
-	var brass_g := c.grp(&"brass", [&"brass", &"gold"])
-	var shield_g := c.grp(&"rpaint", [&"rpaint", &"rug", &"dpaint"])
 
 	# Grounded A-frame end cheeks (lx = -10..-9 and 9..10, lz = -3..3, y = -1..22)
 	for sx: int in [-10, 9]:
@@ -608,31 +611,23 @@ static func weapon_rack(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	c.box_t(Vector3i(-9, 1, -2), Vector3i(9, 2, 2), false, plank_g)
 	c.box_t(Vector3i(-9, 12, -2), Vector3i(9, 13, 0), false, timber_g)
 	c.box_t(Vector3i(-9, 20, -2), Vector3i(9, 21, -1), false, timber_g)
-	# 3 upright polearms / spears (lx = -7, -4, -1) reaching y = 30
-	for px: int in [-7, -4, -1]:
-		for y in range(2, 25):
-			c.put_g(px, y, 0, plank_g, 1)
-		for y in range(25, 31):
-			c.put_g(px, y, 0, iron_g, 1 if y >= 28 else 0)
-		if px == -4:
-			c.put_g(px + 1, 26, 0, iron_g, 1)
-			c.put_g(px + 1, 27, 0, iron_g, 1)
-	# 2 upright iron broadswords (lx = 3, 6) with brass crossguards
-	for sx: int in [3, 6]:
-		for y in range(3, 18):
-			c.put_g(sx, y, 0, iron_g, 1)
-		for gx in range(sx - 1, sx + 2):
-			c.put_g(gx, 18, 0, brass_g, 1)
-		for y in range(19, 22):
-			c.put_g(sx, y, 0, timber_g, 0)
-		c.put_g(sx, 22, 0, brass_g, 0)
-	# Round heraldic shield leaning solidly on right front foot (lx = 4..8, y = 2..9, lz = 2)
-	for dy in range(0, 8):
-		for dx in range(0, 5):
-			if Vector2(dx - 2.0, dy - 3.5).length() <= 3.3:
-				var rim := dx == 0 or dx == 4 or dy == 0 or dy == 7
-				c.put_g(4 + dx, 2 + dy, 2, iron_g if rim else shield_g, 0)
-	c.put_g(6, 5, 3, brass_g, 1)
+	# What stands in it (the same arms people carry) leans on the rails: a long axe on both, swords on the lower one, a shield before them.
+	var face := Vector3(c.f)
+	var tier := "steel" if posmod(c.seed_val, 3) == 0 else "iron"
+	var swords: Array = []
+	match posmod(c.seed_val, 97) % 3:
+		0:
+			c.arms.append(RackArms.lean("great_dane_axe", c.at(-7.4, 3.0, 2.2), c.at(-7.4, 14.0, 0.85), -face, c.lp(-7, 13, 0), false, tier))
+			swords = [["arming_sword", -0.4], ["falchion", 5.5]]
+		1:
+			c.arms.append(RackArms.lean("quarterstaff", c.at(6.9, 3.0, 2.2), c.at(6.9, 14.0, 0.97), face, c.lp(7, 13, 0), false, tier))
+			swords = [["arming_sword", -5.5], ["bastard_longsword", 0.9]]
+		2:
+			c.arms.append(RackArms.hang("heater_shield", c.at(-2.4, 14.0, 1.75), face, c.lp(-2, 13, 0), tier))
+			swords = [["arming_sword", 5.8]]
+	for sw: Array in swords:
+		var x := float(sw[1])
+		c.arms.append(RackArms.lean(String(sw[0]), c.at(x, 3.0, 1.9), c.at(x, 14.0, 0.82), face, c.lp(roundi(x), 13, 0), true, tier))
 	c.use_points.append(c.lp(0, 0, 7))
 	return c.result(&"weapon_rack")
 

@@ -80,7 +80,18 @@ func _main() -> void:
 				r.hold(&"weapon_r", AiProps.make_prop(&"waster"))
 			await _wait(3)
 			var held := r.held(&"weapon_r")
-			await _look(hand + f * 0.9 - s * 0.45 + Vector3(0, 0.25, 0), held.global_position, "%s_recruit" % ["before", "after"][pass_no])
+			var was := 0.0
+			for i in 400:                                 # the moment of his drill when the fist stands before his chest
+				await process_frame
+				hand = (r.bones[&"hand_r"] as Node3D).global_position
+				var up := hand.y - r.global_position.y
+				if up > 0.95 and up < 1.2 and up < was:
+					break
+				was = up
+			paused = true
+			var c := held.global_transform * (Vector3(0, 0.3, 0) if pass_no == 1 else Vector3(0, 0, 0.3))
+			await _look(c + f * 0.95 - s * 0.5 + Vector3(0, 0.2, 0), c, "%s_recruit" % ["before", "after"][pass_no], 6)
+			paused = false
 		var mid := Vector3.ZERO
 		for q: Node in recruits:
 			mid += (q as Node3D).global_position / float(recruits.size())
@@ -104,9 +115,11 @@ func _main() -> void:
 			g.equip(it.item_id)
 	await _wait(90)
 	print("PRACTICE held ", GearHolds.model(hero.weapon))
+	hero.fsm.set_block(true)
+	await _wait(50)
 	if is_instance_valid(hero.weapon):
 		var c := hero.weapon.global_position
-		await _look(c + hero.global_basis.z * 1.2 - hero.global_basis.x * 0.6 + Vector3(0, 0.3, 0), c, "after_loan_body")
+		await _look(c + hero.global_basis.z * 2.0 - hero.global_basis.x * 0.9 + Vector3(0, 0.3, 0), c, "after_loan_body")
 	_cam.clear_current(true)
 	pc.set_view(&"fp")
 	await _wait(60)

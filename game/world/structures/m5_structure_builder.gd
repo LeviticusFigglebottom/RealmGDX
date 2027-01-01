@@ -1388,17 +1388,19 @@ static func weapon_rack(st: _BuildState, lx: int, fy: int, lz: int, along_x := t
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 1, fy + 16, lz + 2), true, tim_g)
 		st.fill_timber_box(Vector3i(lx + 12, fy, lz), Vector3i(lx + 13, fy + 16, lz + 2), true, tim_g)
 		st.fill_timber_box(Vector3i(lx, fy + 10, lz + 1), Vector3i(lx + 13, fy + 11, lz + 1), false, tim_g)
-		for px: int in [lx + 3, lx + 6, lx + 9]:
-			st.fill_box_g(Vector3i(px, fy, lz + 1), Vector3i(px, fy + 15, lz + 1), &"plank", 0)
-			st.fill_box_g(Vector3i(px, fy + 16, lz + 1), Vector3i(px, fy + 19, lz + 1), &"iron", 1)
 	else:
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 2, fy + 16, lz + 1), true, tim_g)
 		st.fill_timber_box(Vector3i(lx, fy, lz + 12), Vector3i(lx + 2, fy + 16, lz + 13), true, tim_g)
 		st.fill_timber_box(Vector3i(lx + 1, fy + 10, lz), Vector3i(lx + 1, fy + 11, lz + 13), false, tim_g)
-		for pz: int in [lz + 3, lz + 6, lz + 9]:
-			st.fill_box_g(Vector3i(lx + 1, fy, pz), Vector3i(lx + 1, fy + 15, pz), &"plank", 0)
-			st.fill_box_g(Vector3i(lx + 1, fy + 16, pz), Vector3i(lx + 1, fy + 19, pz), &"iron", 1)
 	st.host.close()
+	# A staff and a sword lean on the rail from the room's side, the same things people carry (RackArms).
+	var o := Vector3(st.wp(lx, fy, lz))
+	var along := Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1)
+	var out := Vector3(0, 0, 1) if along_x else Vector3(1, 0, 0)
+	var rest := st.wp(lx + 8, fy + 11, lz + 1) if along_x else st.wp(lx + 1, fy + 11, lz + 8)
+	st.ops_placed.append({op = &"weapon_rack", origin = st.wp(lx, fy, lz), arms = [
+		RackArms.lean("quarterstaff", o + along * 3.4 + out * 3.6, o + along * 3.4 + out * 2.35 + Vector3.UP * 12.0, out, rest, false),
+		RackArms.lean("arming_sword", o + along * 8.8 + out * 3.2, o + along * 8.8 + out * 2.32 + Vector3.UP * 12.0, out, rest)]})
 
 
 # ===================================================================== 1. WATCHTOWER
