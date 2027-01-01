@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-b_gt10 (part, 2 to come, by GT10)
+# Result 0101_094651_sk-after-b_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 suites green, 4 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **10 suites green, 4 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 **Taken by GT10, 09:54 UTC: test_road_life_journey, test_rumours_journey, test_land_killed, test_land_inn, test_road_killed_country, test_beast_alarm, test_we_beast_fear_e2e, test_we_way_meets_e2e, test_we_front_e2e, test_old_lairs, test_wild_arts, test_sk_magic_soaked, test_sk_perks_felt, test_struck_people.** What is not named here is free.
 **test_rumours_journey is older than this join:** the rows RJ4, RJ5 and RJ6 are red in the same way on claude/prod-dungeons-lords 7b42c92862 (RES_0101_084528_dungeons-mound2_gt10, twice). RJ12 and RJ13 I have seen only here. (I may not write in INBOX_SK; the reds stand here and in the table.)
@@ -23,6 +23,7 @@
 | test_struck_people | 64174805 | pass | 189 | 5.5 | 0 |
 | test_rumours_journey (once more) | 64174805 | **FAIL** rc=1 | 201 | 5.2 | 0 |
 | test_land_inn (once more) | 64174805 | **FAIL** rc=1 | 353 | 5.8 | 0 |
+| test_we_front_e2e (once more) | 64174805 | **FAIL** rc=1 | 341 | 5.8 | 0 |
 
 **test_rumours_journey** @ 64174805 (rc=1, 168 s)
 ```
@@ -71,4 +72,9 @@ FAIL LI2 killed, and the body lies on the inn's floor  [down false, now idle, bo
 FAIL LI4 the next evening others sit there, the dead one does not  [2 there]
 LAND INN: 3 FAILED
 SUMMARY 3/6
+```
+
+**test_we_front_e2e (once more)** @ 64174805 (rc=1, 341 s)
+```
+FAIL FJ4c whoever is sent in is under a roof when it is here  [["most on the way at once", 6, "sent and still on the way at the hour", [8, 3], { "wendel_marsh": "wendel_marsh browsing to homes (at_home, then indoors), 65 m to go, 1.5 m/s, step 0 of 2", "odile_vane": "odile_vane kneeling_prayer to inn_tables (seated_drinking, then at), 9 m to go, 1.5 m/s, step 2 of 7", "ser_aldric": "ser_aldric bench_sitting to homes (at_home, then indoors), 10 m to go, 1.8 m/s, step 2 of 3" }, [[0, 0], [0, 0], [7, 6], [7, 6], [7, 6], [7, 6], [7, 6], [7, 6], [7, 5]]]]
 ```
