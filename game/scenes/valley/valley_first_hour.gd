@@ -512,6 +512,9 @@ func bind() -> void:
 			_start_known = true
 		elif start_min < 0:
 			start_min = now_min()
+	var vs := host.get(&"session") as ValleySession if host != null else null
+	if vs != null and vs.quest_board != null:
+		vs.quest_board.errand_book().sky = now_min
 	var h := _hud()
 	if h != null and (_hud_ref == null or _hud_ref.get_ref() != h):
 		_hud_ref = weakref(h)

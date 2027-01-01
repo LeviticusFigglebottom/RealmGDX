@@ -2,7 +2,7 @@ class_name TalkMenu
 extends RefCounted
 ## What a talk's page shows: the one rule between whoever adds rows and lines to a talk and the panel that draws them. Hosts
 ## and their helpers go on offering rows (`menu`, which stays as it is for whoever answers a choice); TalkMenu makes the page:
-##   first page     their matter (two at most), their service, what is at stake, "I have some questions", Goodbye: six rows
+##   first page     what he was sent for, their matter (two at most), their service, what is at stake, "I have some questions", Goodbye: six rows
 ##   second page    the questions that still have an answer he has not had today; "Never mind" goes back
 ##   as a talk opens   a greeting and one thing more, the most pressing; the rest waits for the next talk
 ##   names          nobody is asked about whom he has not met, been told of or read of (`names`: how, by whom, on which day)
@@ -48,11 +48,12 @@ const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
-static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again)
+static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn)
 
 var _slots: Dictionary = {}           # slot -> {names, words, asked, said, kept}
 var _now: Dictionary = {}             # slot -> {key, view, skip, follow, offers}: the talk going on; not saved
-var unknown: Dictionary = {}          # ids the table does not know (the test reads it)
+var unknown: Dictionary = {}          # ids the table does not know, and kinds of line a talk opened with that have no rank (the test reads them)
+var unranked: Dictionary = {}
 
 
 # ------------------------------------------------------------------ the session's own
@@ -138,8 +139,14 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
-		if by.has(String(ru["class"])) and _holds(ctx, now, r, ru):
-			(by[ru["class"]] as Array).append(_worded(ctx, now, r, ru))
+		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
+		if by.has(String(ru["class"])) and (sent or _holds(ctx, now, r, ru)):
+			var w := _worded(ctx, now, r, ru)
+			var cl := String(ru["class"])
+			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
+				w["order"] = -1
+				cl = "matter" if cl != "answer" else cl
+			(by[cl] as Array).append(w)
 	if not (by["answer"] as Array).is_empty():
 		now["view"] = "first"
 		return ((by["answer"] as Array) + TalkStakes.rows(self, ctx, menu)).map(_plain) + ([] if ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) else [_bye(menu)])
@@ -449,6 +456,8 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		if (sf["greets"] as Array).has(k):
 			greets.append(l)
 			continue
+		if not rank.has(k):                  # it would wait behind all idle talk, and mostly never be said (the condolences, a deed at a far place)
+			unranked[k] = String(l["text"])
 		if bool(l.get("fresh", false)) and not planted_stale:
 			k = FRESH
 		elif bool(l.get("voice", false)) and not planted_stale:
@@ -456,12 +465,12 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
 			if String(l["kind"]) == "deed_consequence":
 				k = HIS if not said.has(HIS) else k
-			elif planted_thanks or day - int(said.get(HIS + String(l.get("deed", "")), -9)) > KEEP_DAYS:
+			elif planted_thanks or day - int(said.get(_deed(l), -9)) > KEEP_DAYS:
 				k = HIS                      # (the town's word for it is another each time: by each of them once, and not again while something may wait)
 		var h := str(String(l["text"]).hash())
 		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
 			continue
-		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
+		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k and (k != HIS or _deed(pieces[-1]["lines"][0]) == _deed(l)) or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)
 			continue
 		pieces.append({"kind": k, "lines": [l], "day": day, "rank": int(rank.get(k, 50))})
@@ -500,7 +509,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	if not pieces.is_empty() and String(pieces[0]["kind"]) == HIS:
 		var told_him: Dictionary = (me["said"] as Dictionary).get_or_add(who, {})
 		told_him[HIS] = day
-		told_him[HIS + String((pieces[0]["lines"][0] as Dictionary).get("deed", ""))] = day
+		told_him[_deed(pieces[0]["lines"][0])] = day
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
@@ -524,6 +533,11 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 
 static var planted_asks_again := false   # planted fault: the same wish in the same words each time he comes by
 static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
+
+
+## What of his a line speaks of: the deed it names, else its kind (what came of an errand, of a village).
+static func _deed(l: Dictionary) -> String:
+	return HIS + String(l.get("deed", l.get("kind", "")))
 
 
 ## Yes and no to what somebody asks of him (ValleyRegard.ask_for) are the whole page: so the question is said now, whatever else had to come first.

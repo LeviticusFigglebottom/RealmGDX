@@ -107,6 +107,7 @@ func _end(r: Dictionary, log: Array) -> bool:
 
 func _run() -> void:
 	p = Play.new(self, "errands")
+	p.own_way = false                                 # (EW0 lets the first evening go)
 	if not await p.boot(11):
 		_ok("EW1", false, "New Journey", "")
 		return
@@ -114,6 +115,7 @@ func _run() -> void:
 	# for the open world, and nobody asks him anything before that is said.
 	var early: Array = ABOUT.filter(func(k: String) -> bool: return not p.v.session.quest_board.errand_book().asks(0, k).is_empty())
 	ValleyOrientation.of(p.v).choose("skip")
+	ValleyOrientation.pass_minutes(p.v, 12)            # (ten minutes the town leaves everybody alone: test_errands_wait)
 	await p.idle(1.0)
 	_ok("EW0", early.is_empty() and not OrientationLine.holds(p.v.session, 0), "while the first evening has him nobody asks an errand of him; the open world lets them", early)
 	var taken: Array = []
@@ -175,6 +177,7 @@ func _run() -> void:
 	p.v.living_clock.flush_jobs()
 	await p.frames(10)
 	var told := ""
+	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	for hour in 4:
 		told = await _greet(String(a["who"]))
 		await p.close_all()
@@ -183,7 +186,6 @@ func _run() -> void:
 		p.v.living_clock.advance_minutes(150)             # not about just now
 		p.v.living_clock.flush_jobs()
 		await p.frames(10)
-	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	var talks := 1
 	while told != "" and not told.contains(want) and talks < 3:      # the most pressing thing is said first, the rest the next time he is spoken to (TalkMenu)
 		print("  talk %d, not yet: %s" % [talks, told.left(260)])

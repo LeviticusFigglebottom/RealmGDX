@@ -677,6 +677,7 @@ static func away(hours: Array) -> bool:
 
 
 static var planted_both_ends := false     # tests: as it was, the other ends stood open while his own work waited
+static var planted_says_nothing := false  # tests: as it was, the journal learnt nothing
 static var planted_all_know := false      # tests: as it was, a stranger's first talk in the village had a question about it
 
 
@@ -689,6 +690,27 @@ static func heard_of(run: Dictionary) -> bool:
 
 const WEALTH := ["poor", "rich"]             # what the village is, marked as the matter begins: nobody told him that
 static var planted_wealth_tells := false     # tests only: as it was, he knew of every matter of a rich or a poor village
+
+
+## What the journal keeps of it: what was said of the village, then each thing he has learnt there, in the order he learnt it (QA AUDIT_14: the
+## page said "Something is wrong" from the first step to the last).
+static func learnt(run: Dictionary) -> Array[String]:
+	var m := def(run)
+	var out: Array[String] = [String(m["breath"]).left(1).to_upper() + String(m["breath"]).substr(1) + "."]
+	if planted_says_nothing:
+		return out
+	for k: String in run["marks"]:
+		if (m["learnt"] as Dictionary).has(k):
+			out.append(fill(run, String(m["learnt"][k])))
+	return out
+
+
+## Who spoke to him of it first, by their whole name; before anybody has, the one with whom it begins.
+static func asker(run: Dictionary) -> String:
+	for k: String in run["marks"]:
+		if k.begins_with("met_") and (run["people"] as Dictionary).has(k.trim_prefix("met_")):
+			return String(run["people"][k.trim_prefix("met_")]["name"])
+	return String((run["people"].get(first_of(run), {}) as Dictionary).get("name", ""))
 
 
 ## Every text of a matter that gives the mark `k`: [[who says it ("trace": the thing outside), the words]].
@@ -771,6 +793,12 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var rows: Array = (m["ways"] as Array) + (m["goal"] as Array) + [{"if": (m["trace"] as Dictionary)["needs"]}]
 		for role: String in m["says"]:
 			rows.append_array(m["says"][role])
+		for k: String in given:
+			if not (k in ["poor", "rich"]) and String((m.get("learnt", {}) as Dictionary).get(k, "")) == "":
+				errs.append("%s: the journal does not say what he has learnt with %s" % [id, k])
+		for k: String in m.get("learnt", {}):
+			if not given.has(k):
+				errs.append("%s: the journal knows a mark nobody gives: %s" % [id, k])
 		for r: Dictionary in rows:
 			for k: String in (r.get("if", []) as Array) + (r.get("not", []) as Array):
 				if not given.has(k):

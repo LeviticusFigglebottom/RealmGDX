@@ -252,6 +252,9 @@ func _run() -> void:
 	if part != "town":
 		await _country()
 	_ok("MU8", TalkMenu.register(c.v.session).unknown.is_empty(), "the table knows every row", TalkMenu.register(c.v.session).unknown)
+	_ok("MU8", TalkMenu.register(c.v.session).unranked.is_empty(), "every kind of line a talk opened with has its rank", TalkMenu.register(c.v.session).unranked)
+	var ranks: Dictionary = TalkMenu.doc()["said_first"]["rank"]
+	_ok("MU8", ["family", "remembrance", "horse", "keepsake", "villain_word", "place_word", "lives"].all(func(k: String) -> bool: return int(ranks.get(k, 50)) < int(ranks["voice"])), "what concerns him, his house or the dead goes before idle talk")
 	print("TALK MENU: %s (%d checks, %d failed; %d talks, %d pages, %d rows at most)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed, met, pages, most])
 	print("THE LONGEST PAGE: ", longest)
 	await c.end("TALK MENU")
@@ -427,6 +430,14 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 			came.append(at)
 	TalkMenu.planted_thanks = false
 	_ok("MU21", came[0].slice(0, 2) == ["gift", "errand"] and came[1].slice(0, 2) == ["gift", "errand"], "thanked for a gift, he hears by the second talk what came of his errand, the same day or the next", came.slice(0, 2))
+	talk.menus().from_dict(0, {})              # as the game gives it, the errand's word is his too: each of the two alone, both by the second talk
+	var both: Array = []
+	for visit in 2:
+		var lines: Array = [{"who": npc, "text": "You gave when it mattered %d." % visit, "kind": "town", "his": true, "deed": "gave"}]
+		if visit == 0:
+			lines.append({"who": npc, "text": "You never said a word about the oats.", "kind": "errand", "his": true})
+		both.append(said(talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": lines, "menu": [{"id": "farewell", "label": "Goodbye."}]}, true)))
+	_ok("MU21", both.all(func(x: Array) -> bool: return x.size() == 1) and both[0][0] != both[1][0] and str(both).contains("oats") and str(both).contains("gave"), "the gift and the errand, one at a time", both)
 	_ok("MU21", not came[2].has("errand") and not came[3].has("errand"), "planted: the thanks go first every time, and it is never said", came.slice(2))
 	var home: Array = []                       # the one he is wed to, with two matters, a bed, goods and something at stake beside: and as one who cannot stand him
 	for behind: bool in [false, true]:
