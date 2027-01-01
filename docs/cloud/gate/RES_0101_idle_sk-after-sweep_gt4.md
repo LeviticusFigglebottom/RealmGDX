@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 20:16 UTC, 3 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 39 pass, 6 not green; SCRIPT ERROR 1
+- 39 pass, 4 not green; SCRIPT ERROR 1
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -8,6 +8,7 @@
 **Reds, one by one:**
 - **test_journey_continuity.** JC15: old (known since 24 December, red with the country off too, the same kind of hash). JC07: the test's: whom he is tied to is one of the town's own people now (Sister Odile Vane, Marta Quillfeather), told by `partner_key` with `partner_id` 0 on purpose (journey_start.gd:207); the row still asks for a number that is not 0. Let it ask for the key or the name.
 - **test_m9_magic_combat_integrated: 89 of 89 green, then it dies at the end, "corrupted size vs. prev_size" (exit -6), every time. Cause proven, for AU:** `SoundBank.warm()` (called by `WorldAudioBridge.setup` for the deeds' sounds) starts a job on a worker, and only the bank's `_process` or `_exit_tree` fetches it. This test's bank never stands in the tree, so nobody does, and Godot leaves with a broken heap. With `_take_warm(true)` called, or the bank in the tree, it ends clean (a small script of mine, seven ways). **The game itself looks safe:** the valley's bank stands in the tree and waits on its way out. Cure for all cases: in SoundBank, `_notification(NOTIFICATION_PREDELETE)` waits for `_warm_task` too; or the test puts its bank in the tree. Besides, its line 399 frees the bank while it still calls: `queue_free()`.
+- **test_m_economy_live E1, 7 of 8 (iron): the test's, by the printed row and the code.** Iron is dear on the Chronicle's raw board, which the row asks (`view().prices(hub)`), and not on the town's own (`session.price_board`, by what its land bears, LandWorth), by which the game chooses its words; so the market rightly gives no reason for it. Let the row ask `want_behind(session.price_board(hub).goods, gid)`. Green on 8622dc8d of December.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -54,8 +55,6 @@
 | test_n_heirs_e2e | - | PASS | 478 | 5.2 | 0 | - | 070e4a28 |
 | test_royal_apiaries_integrated | - | PASS | 64 | 3.7 | 0 | - | 070e4a28 |
 | test_royal_armoury_integrated | - | PASS | 70 | 3.7 | 0 | - | 070e4a28 |
-| probe: economy E1 | - | RED (exit 1) | 131 | 4.8 | 0 | - | 070e4a28 |
-| probe: economy E1 b | - | RED (exit 1) | 125 | 4.8 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -89,30 +88,6 @@ test_measured_ride, the failing lines:
 region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
 region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
 region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
-```
-
-probe: economy E1, the failing lines:
-```
-  [FAIL][E1] cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (6 by a shock, 7/8 right)
-  [FAIL][E1] cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (6 by a shock, 7/8 right)
-```
-
-probe: economy E1 b, the failing lines:
-```
-  [FAIL][E1] cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (6 by a shock, 7/8 right)
-  [FAIL][E1] cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (6 by a shock, 7/8 right)
-```
-
-probe: economy E1 b, the lines asked for:
-```
-PROBE grain: row 'dear since hunger in Belorgard'; own ''; shock 648518346341351735; behind 'grain'; change -1.68%
-PROBE meat_fish: row 'dear since hunger in Belorgard'; own ''; shock 648518346341351735; behind 'meat_fish'; change 1.80%
-PROBE timber: row 'dear since the great fire of Belorgard: 1 homes in ashes'; own ''; shock 648518346341351732; behind 'timber'; change -2.18%
-PROBE stone: row 'cheap since the great fire of Belorgard: 1 homes in ashes'; own ''; shock 648518346341351732; behind ''; change 0.92%
-PROBE iron: row ''; own ''; shock 0; behind 'iron'; change -5.28%
-PROBE tools_weapons: row ''; own ''; shock 0; behind ''; change 3.82%
-PROBE cloth: row 'cheap since the great fire of Belorgard: 1 homes in ashes'; own ''; shock 648518346341351732; behind ''; change -2.95%
-PROBE luxury: row 'dear since the great fire of Belorgard: 1 homes in ashes'; own ''; shock 648518346341351732; behind 'iron'; change 8.62%
 ```
 
 To come: test_n_country_family_e2e, test_n_estate_home_e2e, test_measured_ride (again, with room)
