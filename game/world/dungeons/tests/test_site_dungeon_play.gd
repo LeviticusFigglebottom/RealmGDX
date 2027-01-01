@@ -137,6 +137,11 @@ static func play(p: Dictionary) -> Dictionary:
 		for li in nl:
 			print("  SHUT level %d: %s reached of %s; points %s; links %s" % [li, str(((last[li] as Dictionary).reached_rooms as Dictionary).keys()) if last.has(li) else "-", str(((p.levels[li] as Dictionary).rooms as Dictionary).keys()),
 				str((last[li] as Dictionary).get("reached_points", [])) if last.has(li) else "-", str((last[li] as Dictionary).get("reached_links", [])) if last.has(li) else "-"])
+		for l: Dictionary in p.links:
+			var on := int(l.from_level)
+			if not last.has(on) or ((last[on] as Dictionary).get("reached_links", []) as Array).has(String(l.id)) or not (built[on].link_points as Dictionary).has(String(l.id)):
+				continue
+			_show_link(built[on], p, on, l, last[on])
 		print("  SHUT links %s" % str((p.links as Array).map(func(l: Dictionary) -> Array: return [l.id, l.kind, l.from_level, l.from_room, l.to_level, l.to_room])))
 	# then the secrets: every room
 	var secret_missed: Array = []
@@ -176,6 +181,17 @@ static func told(p: Dictionary, pz: Dictionary, walks: Dictionary) -> bool:
 		if not walks.has(lv) or int(((walks[lv] as Dictionary).reached_rooms as Dictionary).get(rid, 0)) == 0:
 			return false
 	return true
+
+
+## What stands at the foot of link `l` on level `on`, which the walk did not come to: the room as built and as planned, and what the walk
+## complained of.
+static func _show_link(b: Dictionary, p: Dictionary, on: int, l: Dictionary, w: Dictionary) -> void:
+	var at: Vector3i = b.link_points[String(l.id)]
+	print("  SHUT %s (%s) in %s at %s, room %s" % [l.id, l.kind, l.from_room, at, str((b.rooms as Dictionary).get(String(l.from_room), {})).left(900)])
+	print("  SHUT the room in the plan: %s" % str(((p.levels[on] as Dictionary).rooms as Dictionary).get(String(l.from_room), {})).left(1500))
+	print("  SHUT with every door open: %s" % str(SiteDungeonWalk.lint(b, p, on).violations))
+	print("  SHUT its steps: %s" % str((b.get("stair_links", []) as Array).filter(func(st: Dictionary) -> bool: return str(st.id).contains(String(l.id)))))
+	print("  SHUT the walk reached %d cells of the room; built keys %s" % [int((w.reached_rooms as Dictionary).get(String(l.from_room), 0)), str(b.keys())])
 
 
 ## The walk through level `li`, made anew only when its doors stand otherwise than at the last one: it would be the same.
