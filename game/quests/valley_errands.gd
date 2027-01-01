@@ -74,8 +74,9 @@ func rows() -> Array:
 		if doc is Dictionary:
 			_words = (doc as Dictionary).get("words", {})
 			_waits = (doc as Dictionary).get("rules", {})
+			var ids: Array = ((doc as Dictionary).get("errands", []) as Array).map(func(e: Variant) -> String: return String((e as Dictionary).get("id", "")) if e is Dictionary else "")
 			for r: Variant in (doc as Dictionary).get("errands", []):
-				if r is Dictionary and String((r as Dictionary).get("id", "")) != "" \
+				if r is Dictionary and HomeCast.plays(String((r as Dictionary).get("id", "")), ids) and String((r as Dictionary).get("id", "")) != "" \
 						and (r as Dictionary).get("goal") is Dictionary and (r as Dictionary).get("reward") is Dictionary:
 					_rows.append((r as Dictionary).duplicate(true))
 		for g: Variant in (giver_doc().get("errands", []) as Array):      # work one person gives in talk, never on the board

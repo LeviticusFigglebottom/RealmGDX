@@ -104,6 +104,9 @@ func _words() -> void:
 	_check(got == want, "HC7 a sentence with four names", [got, want])
 	_check(HomeCast.told("Old Wendel, Captain Reed and Matron Edyth cross the marsh. Reed beds and Marsh lights.").ends_with("cross the marsh. Reed beds and Marsh lights."),
 		"HC7 a name that is a word besides is left alone", HomeCast.told("Old Wendel, Captain Reed and Matron Edyth cross the marsh. Reed beds and Marsh lights."))
+	var ids: Array = (DataRoot.load_json(ValleyErrands.REL)["errands"] as Array).map(func(e: Dictionary) -> String: return e["id"])
+	var mine := ids.filter(func(i: String) -> bool: return HomeCast.plays(i, ids))
+	_check(mine.size() == int(HomeCast.cfg()["errands"]["of_ten"]), "HC8 half of the written errands are this world's", mine)
 	var left: Array = []
 	var re := RegEx.new()
 	re.compile("\\b(Marta|Quillfeather|Orin|Hartley|Maelis|Vela|Dain|Tessa|Wendel|Harl|Odile|Aldric|Torwald|Garren|Lyra|Edyth|Maud|Gorm|Ketil|Sabe|Brannoc|Mags|Tobble|Flagon)\\b")

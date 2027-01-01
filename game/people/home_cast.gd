@@ -152,7 +152,7 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 		for f: String in ["speaker", "name"]:
 			k[f] = String(k[f]).trim_suffix(String(k["family"])) + String(of["family"])
 		k["family"] = of["family"]
-	return {"v": 1, "culture": culture, "town": town, "people": people, "ties": ties, "inn": _inn(seed)}
+	return {"v": 1, "seed": seed, "culture": culture, "town": town, "people": people, "ties": ties, "inn": _inn(seed)}
 
 
 ## A name of the same make as the written one: "Ser Alden of Oakhaven" -> "Ser Torvi of Oakhaven", "Wilkin" -> "Eskil",
@@ -176,6 +176,19 @@ static func _inn(seed: int) -> String:
 static func _hand_family(full: String) -> bool:
 	var last := full.get_slice(" ", full.get_slice_count(" ") - 1)
 	return (ValleyNames.canon().get("people", []) as Array).any(func(p: Variant) -> bool: return String(p).ends_with(" " + last))
+
+
+## Whether the written errand `id`, one of `ids`, is one of this journey's: all of them in the preset's.
+static func plays(id: String, ids: Array) -> bool:
+	if not on():
+		return true
+	var rule: Dictionary = cfg()["errands"]
+	var could: Array = ids.filter(func(x: String) -> bool:
+		var two: Array = (rule["not_kin"] as Dictionary).get(x, [])
+		return two.is_empty() or holder(String(two[0])).get("family") != holder(String(two[1])).get("family"))
+	could.sort_custom(func(a: String, b: String) -> bool:
+		return _draw(int(_now["seed"]), "errand:" + a, 0, 0, 1 << 30) < _draw(int(_now["seed"]), "errand:" + b, 0, 0, 1 << 30))
+	return id in could.slice(0, int(rule["of_ten"]))
 
 
 ## What lies between the two, as a townsman tells it; "" where the tie came with the work, or in the preset's town.
