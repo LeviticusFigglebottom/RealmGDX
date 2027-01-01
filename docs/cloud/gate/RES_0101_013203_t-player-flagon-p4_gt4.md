@@ -1,4 +1,4 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:23 UTC, 3 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:24 UTC, 3 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 2 not green; SCRIPT ERROR 0
 
@@ -9,6 +9,8 @@
 By the code FD01 is not the hall's doing: since 6bb5f6e359 (X, 31 December, "his past has one person and one sum") `ValleyOpening` marks the tie's line as said already when the journey itself names the partner, "TownKin has their words" (valley_opening.gd:90). The row asks the dialogue service and `enrich` directly, where TownKin does not speak, so it gets the plain greeting. The run as before agrees with that. To mend it, the row should open the talk as a player does (ValleyTalk) and look for TownKin's line there.
 
 test_killing_in_the_hall is green in the new hall (1483 s).
+
+From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_night_counts, test_martas_room. The last column says the commit.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
