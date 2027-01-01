@@ -285,7 +285,7 @@ static func plan(rec: Dictionary, seed_v: int) -> Array:
 		if not matches(rule.get("when", {}) as Dictionary, rec):
 			continue
 		var sp := String(rule["species"])
-		if not species.has(sp) and species.size() >= cap_sp:
+		if not species.has(sp) and species.size() >= cap_sp or species.has(sp) and bool(rule.get("else", false)):
 			continue
 		var pen: Dictionary = rule.get("pen", {}) as Dictionary
 		var spots := _spots(rec, pen, crot, seed_v, ent, ri)
@@ -335,6 +335,9 @@ static func matches(when: Dictionary, rec: Dictionary) -> bool:
 			"core":                                       # the middle of a village of quarters (Quarter)
 				if not (rec.get("quarters", []) as Array).any(func(q: Dictionary) -> bool: return bool(q.get("core", false))):
 					return false
+			"quartered":                                  # a place made of quarters at all
+				if (rec.get("quarters", []) as Array).is_empty() == bool(when[k]):
+					return false
 			"wealth_min":
 				if int(rec.get("wealth", 0)) < int(when[k]):
 					return false
@@ -374,6 +377,12 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 				if String(p["type"]) != String(pen.get("piece", "")):
 					continue
 				var av: Array = []
+				if not (rec.get("quarters", []) as Array).is_empty():      # a quarter's things stand each its own way round
+					for a9: Array in pen.get("avoid", []):
+						var q9 := (p["pos"] as Vector2) + SettlementPlanner.in_world(p, Vector2(float(a9[0]), float(a9[1])))
+						av.append(Vector3(q9.x, q9.y, float(a9[2])))
+					out.append({"c": (p["pos"] as Vector2) + SettlementPlanner.in_world(p, AiData.v2(pen.get("offset", [0, 0]))), "dirs": [], "avoid": av, "own": p["pos"]})
+					continue
 				for a: Array in pen.get("avoid", []):
 					var q := (p["pos"] as Vector2) + SitePlan.turn(crot, Vector2(float(a[0]), float(a[1])))
 					av.append(Vector3(q.x, q.y, float(a[2])))
@@ -445,7 +454,11 @@ static func clear_of(rec: Dictionary) -> Dictionary:
 	var cl: Dictionary = data().get("clear", {}) as Dictionary
 	var wall_m := float(cl.get("wall_m", 0.35))
 	var walls: Array = []
+	var turned := not (rec.get("quarters", []) as Array).is_empty()
 	for b: Dictionary in rec.get("buildings", []):
+		if turned and b.has("dir"):                      # as it stands, not the square round it
+			walls.append_array(SettlementCity.foot_of(b, wall_m))
+			continue
 		var h: Vector2 = b["half"]
 		walls.append(Rect2((b["pos"] as Vector2) - h, h * 2.0).grow(wall_m))
 	var sts: Array = []

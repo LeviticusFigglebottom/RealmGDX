@@ -51,7 +51,7 @@ func _list() -> Array:
 
 
 func _count() -> int:
-	return 24
+	return 26
 
 
 func _run() -> void:

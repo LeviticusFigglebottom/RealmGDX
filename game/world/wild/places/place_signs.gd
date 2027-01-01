@@ -63,7 +63,7 @@ static func way_of(t: WildCountry.CountryTerrain, roads: Array, at: Vector3, sal
 	for i in n + 1:
 		var f := float(i) / float(n)
 		var p := from.lerp(to, f) + side * sin(f * PI)
-		if _in_tilled(t, p):
+		if _in_tilled(t, p) or t.pool_at(p):
 			return _far_way(t, roads, to, salt)
 		if t.river_edge(p.x, p.y) < WET_M:
 			return PackedVector2Array()
@@ -112,13 +112,19 @@ static func _far_way(t: WildCountry.CountryTerrain, roads: Array, to: Vector2, s
 			cost += float(FAR_STEP) + absf(h - y) * 4.0
 			y = h
 		if cost < least:
-			least = cost
-			best = PackedVector2Array()
+			var way := PackedVector2Array()
+			var dry := true
 			for i in n + 1:
 				var f2 := float(i) / float(n)
 				var p2 := a.lerp(to, f2) + side * sin(f2 * PI)
-				if best.size() > 0 or t.road_edge(p2.x, p2.y) > -0.3:
-					best.append(p2)
+				if way.size() > 0 or t.road_edge(p2.x, p2.y) > -0.3:
+					way.append(p2)
+				if t.pool_at(p2):
+					dry = false
+					break
+			if dry:
+				least = cost
+				best = way
 	return best
 
 

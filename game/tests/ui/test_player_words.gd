@@ -175,7 +175,9 @@ func _places(menu: MainMenu) -> void:
 	# The region's hamlets, as the plan lists them: the hub, one of the Chronicle's settlements, one it does not know.
 	var other: Dictionary = roster[1]
 	var plan := func() -> Array:
-		return [{"id": "hub", "hub": true, "settlement_id": int(roster[0]["id"])}, {"id": "hamlet_1", "settlement_id": int(other["id"]), "biome": "birch_hills"}, {"id": "hamlet_2", "settlement_id": 0}]
+		return [{"id": "hub", "hub": true, "settlement_id": int(roster[0]["id"])}, {"id": "hamlet_1", "settlement_id": int(other["id"]), "biome": "birch_hills"},
+			{"id": "hamlet_3", "settlement_id": int(other["id"]), "of": "hamlet_1"},      # of its parish, without an inn: not offered
+			{"id": "hamlet_2", "settlement_id": 0}]
 	var q := JourneyPlaces.new()
 	q.plan_hamlets = plan
 	var ch: Object = menu.watch_mode.ch

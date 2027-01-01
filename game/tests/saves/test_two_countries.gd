@@ -35,7 +35,7 @@ func _ok(c: bool, what: String) -> void:
 
 ## What a journey begun from now on gets.
 func _rule(wide: bool) -> void:
-	OS.set_environment("REALM_COUNTRY", "wide" if wide else "")
+	OS.set_environment("REALM_COUNTRY", "wide" if wide else "near")
 
 
 func _run() -> void:
@@ -112,7 +112,7 @@ func _begin(wide: bool) -> LivingValley:
 
 func _save(lv: LivingValley, to: String) -> bool:
 	if plant:
-		lv.session.country_rev = RegionSwitch.NEW_JOURNEYS if lv.session.country_rev == RegionSwitch.WIDE else RegionSwitch.WIDE
+		lv.session.country_rev = RegionSwitch.GROUNDED if lv.session.country_rev == RegionSwitch.WIDE else RegionSwitch.WIDE
 	var ok := bool(lv.action_quick_save().get("ok", false))
 	DirAccess.copy_absolute(lv.quick_save_path(), to)
 	return ok
@@ -133,7 +133,7 @@ func _kept(name: String, wide: bool) -> void:
 	var was := _facts(lv)
 	var city := (lv.session.valley_map.hamlets as Array).any(func(h: Dictionary) -> bool: return String(h.get("part", "")) == "city")
 	var at := Vector2((was["hero"] as Vector3).x, (was["hero"] as Vector3).z).length()
-	_ok(was["rev"] == (RegionSwitch.WIDE if wide else RegionSwitch.NEW_JOURNEYS) and was["wide"] == wide and city == wide and (was["size"] > 4000.0) == wide and at > (1000.0 if wide else 400.0),
+	_ok(was["rev"] == (RegionSwitch.WIDE if wide else RegionSwitch.GROUNDED) and was["wide"] == wide and city == wide and (was["size"] > 4000.0) == wide and at > (1000.0 if wide else 400.0),
 		"TC1 %s: begun as number %d, %.0f m of land, a city: %s; he stands %.0f m from home" % [name, was["rev"], was["size"], str(city), at])
 	var p := tmp.path_join(name + ".rlmsav")
 	_ok(_save(lv, p), "TC1 %s: saved" % name)

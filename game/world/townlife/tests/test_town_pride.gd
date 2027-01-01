@@ -83,7 +83,8 @@ func _run() -> void:
 	var middle := 0
 	for s in range(1, 13):
 		var d := RegionDesign.new()
-		d.setup(bel, s, D.make_plan(s, [], 0, {}), true)
+		d.country_rev = RegionSwitch.GROUNDED         # near countries, whatever a journey begun today gets
+		d.setup(bel, s, D.make_plan(s, [], 0, {}, "?", RegionSwitch.GROUNDED), true)
 		var rows := rows_of(d, s)
 		TownIdentity.decorate(rows, s)
 		var ids := prides(rows)

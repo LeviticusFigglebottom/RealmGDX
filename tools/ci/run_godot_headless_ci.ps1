@@ -1555,6 +1555,12 @@ $godotSuites = @(
     # Cloud CT (the owner, 25 December): no two peoples and no two villages with one list of public houses, a bank in its own house, no arena in a home.
     @{ Name = "test_place_works"; Script = "res://world/settlement/tests/test_place_works.gd" },
     @{ Name = "test_journey_countries"; Script = "res://world/settlement/tests/test_journey_countries.gd" },
+    # WORLDGEN's ground for the wild places, which came in with the common ground (30 December): it was in no list.
+    @{ Name = "test_place_ground"; Script = "res://world/region/tests/test_place_ground.gd" },
+    @{ Name = "test_place_room"; Script = "res://world/region/tests/test_place_room.gd" },
+    # Cloud CT (the lead, 30 December): each people's seat of a realm, its wall closed but for its gates, every door reached.
+    @{ Name = "test_seat_in_reach"; Script = "res://world/region/tests/test_seat_in_reach.gd" },
+    @{ Name = "test_seats"; Script = "res://world/settlement/tests/test_seats.gd" },
     @{ Name = "test_small_village"; Script = "res://world/settlement/tests/test_small_village.gd" },
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
@@ -1566,10 +1572,9 @@ $godotSuites = @(
     @{ Name = "test_snow_cover"; Script = "res://world/grammar/tests/test_snow_cover.gd" },
     @{ Name = "test_one_mark"; Script = "res://world/grammar/tests/test_one_mark.gd" },
     @{ Name = "test_no_lawn"; Script = "res://world/grammar/tests/test_no_lawn.gd" },
+    @{ Name = "test_wall_grain"; Script = "res://world/grammar/tests/test_wall_grain.gd" },
     @{ Name = "test_lay_work"; Script = "res://world/region/tests/test_lay_work.gd" },
     @{ Name = "test_pass_pages_kept"; Script = "res://world/region/tests/test_pass_pages_kept.gd" },
-    @{ Name = "test_place_ground"; Script = "res://world/region/tests/test_place_ground.gd" },
-    @{ Name = "test_place_room"; Script = "res://world/region/tests/test_place_room.gd" },
     @{ Name = "test_parish"; Script = "res://world/settlement/tests/test_parish.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
@@ -2112,6 +2117,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_two_countries"; Script = "res://tests/saves/test_two_countries.gd" },
         @{ Name = "test_city_hours"; Script = "res://world/region/tests/test_city_hours.gd" },
         @{ Name = "test_hamlet_hours"; Script = "res://world/region/tests/test_hamlet_hours.gd" },
+        @{ Name = "test_who_stands_where"; Script = "res://world/region/tests/test_who_stands_where.gd" },
         @{ Name = "test_hamlet_day_e2e"; Script = "res://world/region/tests/test_hamlet_day_e2e.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },

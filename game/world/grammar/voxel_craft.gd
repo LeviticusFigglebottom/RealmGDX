@@ -551,6 +551,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var kn := StringName(kind)
 	if ThemeTown.is_theme_type(kind):
 		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
+	if PeopleWalls.has(kn):
+		return PeopleWalls.raise(kn, seed_v, ctx)      # a people's town wall
+	if PeopleHalls.has(kn):
+		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
 		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
@@ -660,6 +664,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			OwnRoom.fit(vol, meta, res["palette"], pieces)
 		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
+		if int(ctx.get("grain", 0)) > 0:
+			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -715,6 +721,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		meta2["uses"] = uses
 	if _owned(ctx):
 		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
 
 
@@ -1003,7 +1011,13 @@ func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
+		_:
+			if not CultureProps.has(kind):
+				push_error("VoxelCraft.build_prop: nobody makes a '%s', a camp fire stands in its place" % kind)
+				out = _campfire(seed_v)
+				out["unknown"] = kind
+			else:
+				out = CultureProps.build(self, kind, seed_v)
 	return out
 
 

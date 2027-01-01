@@ -28,6 +28,7 @@ const LOT_SIZES := {
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
 	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
 	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
+	&"wynd_house": Vector3i(94, 194, 122), &"land_house": Vector3i(150, 182, 126),      # StreetHouses: theme-lint: ok, ids of forms
 	&"chief_blackhouse": Vector3i(224, 82, 112), &"chief_mead_hall": Vector3i(216, 122, 128), &"water_court": Vector3i(184, 108, 172),      # CultureHalls; theme-lint: ok, ids of forms
 	&"village_hall": Vector3i(184, 122, 112), &"polder_hall": Vector3i(184, 128, 144), &"council_longhouse": Vector3i(204, 138, 132),      # theme-lint: ok, ids of forms
 	&"bank_house": Vector3i(136, 126, 132), &"argentaria": Vector3i(140, 92, 146), &"money_court": Vector3i(144, 84, 132),
@@ -52,7 +53,7 @@ const THING_SIZES := {
 	&"sack_hoist": Vector3i(80, 116, 92), &"slag_heap": Vector3i(116, 48, 108), &"dye_vats": Vector3i(148, 60, 88), &"shearing_floor": Vector3i(112, 54, 96),
 	&"weigh_house": Vector3i(100, 106, 108), &"great_pens": Vector3i(232, 40, 220), &"fruit_press": Vector3i(108, 92, 96),      # QuarterThings
 	&"long_table": Vector3i(100, 48, 96), &"candle_stand": Vector3i(76, 54, 60), &"stockade_gate": Vector3i(136, 88, 64), &"stall_posts": Vector3i(116, 40, 120),
-	&"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
+	&"harbour_crane": Vector3i(92, 172, 164), &"net_loft": Vector3i(84, 124, 100), &"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
 	&"lamp_string": Vector3i(136, 100, 34),
 	&"village_cross": Vector3i(88, 118, 88), &"well_house": Vector3i(80, 88, 84), &"wash_stage": Vector3i(120, 44, 88), &"stray_pound": Vector3i(120, 44, 124),
 	&"village_stocks": Vector3i(72, 54, 66), &"bench_tree": Vector3i(140, 146, 140), &"notice_post": Vector3i(56, 64, 44), &"bier_house": Vector3i(80, 84, 88),
@@ -61,6 +62,8 @@ const THING_SIZES := {
 	&"corner_stone": Vector3i(40, 34, 40), &"wall_lamp": Vector3i(20, 76, 32), &"toll_court": Vector3i(172, 68, 104), &"old_steps": Vector3i(84, 66, 124),
 	&"terrace_garden": Vector3i(104, 50, 96), &"gutter_mouth": Vector3i(48, 26, 44),      # CommonThings
 }
+
+const STREETS := "res://world/structures/street_houses.gd"      # what stands wall to wall in a town: the same strokes again
 
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
@@ -108,13 +111,19 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		f = (load(THINGS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(COMMONS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(STREETS) as GDScript).new() as CultureForms
+	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx)
+
+
+## The form `f` draws under the name `t` (its method `_<t>`), in a volume of `lot`.
+static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
 	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t))
-	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -170,6 +179,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(f.vol, f.pal)
 	return {"vol": f.vol, "meta": meta}
 
 

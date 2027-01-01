@@ -2,6 +2,7 @@
  "format": "realm-quarter-ground",
  "schema_version": 1,
  "doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; houses: the fewest and the most there, one more for a rich place; souls: how many of the Chronicle's people make the fewest and the most; asked, where nobody is counted: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house; free_m: a cart's way round the common thing. reasons: by kind of quarter, what makes its form, the first whose lie is there (a third of them the next). lays: each reason. when: spans of the lie (VillageShape.lie: water metres, slope, knoll; ways: how many roads go out). open: the side where no house stands, towards the water, the hill, the fields across the way or the wood. long, wide: times the ground's own. back, gap: metres a house stands back, and from its neighbour, least and most. row: metres of the lane up the hill on which the homes stand. alehouse: only there an inn has a house of its own; elsewhere the bed is in one of the homes. region: laid over the region's rules in such a country: hamlets are founded on a bank, a slope and under a hill as villages are, with less of the land levelled, and through_share of home's own lie on a road that goes on. acres: fields of a kind of quarter, laid from its open side in long strips; core_acres: a village's, by its work, 2 where none is named. by_shore: what of a landing's things stands by its jetty. else_kinds: [kind, trade] a hamlet turns to when its village or a hamlet beside it does its work already, the first its ground allows. (How many houses a village has and which it must have: sizes in quarters.json.) beside: what else lies about on its ground. trades: digging trades belong to land whose economy has at least ore_from of stone or iron; elsewhere they are worth so much of it, and one place in the country has one; neighbour_m: how near two places of one trade are too many.",
+ "centre_of": {"shepherd_fold": "fold", "forge_yard": "forge_yard", "log_pile": "timber_yard", "saw_pit": "timber_yard", "hitching_rail": "market", "market_cross": "market", "market_fountain": "market", "wayside_shrine": "shrine_close", "tree_ring": "green", "village_well": "green", "": "well_square"},
  "by_shore": ["boat", "net_poles", "drying_rack", "fish_barrels", "barrels"],
  "else_kinds": [["farmyard", "grain"], ["landing", "fish"], ["saw_yard", "timber"], ["fold", "cloth"], ["mill_yard", "grain"], ["posting_yard", "trade"]],
  "core_acres": {"farmyard": 8, "mill_yard": 6, "landing": 1, "pit_head": 1, "posting_yard": 3, "fold": 2},
@@ -287,6 +288,7 @@
    "through_share": 0.34
   }
  },
+ "region_towns": {"far": {"on_river": {"why": {"city": {"ford": 0.34, "harbour": 0.26, "mill": 0.1, "crossroads": 0.1, "spring": 0.1, "shrine": 0.05, "pass": 0.05}, "town": {"ford": 0.12, "harbour": 0.14, "mill": 0.18, "crossroads": 0.14, "pass": 0.14, "mine": 0.12, "spring": 0.08, "shrine": 0.08}}, "told": {"mine": {"mine": 12}, "quarry": {"mine": 12}, "crossroads": {"crossroads": 6, "pass": 2}, "harbour": {"harbour": 6, "ford": 2}, "fields": {"mill": 1.5}, "pasture": {"pass": 1.5, "spring": 1.5}, "woods": {"mill": 1.5}}, "pad_share": 0.72, "gap_m": [14, 40], "above_m": 11, "bridge_m": 260, "head_m": 24, "on_m": 3200, "join_m": 170}, "seat": {"reach_k": 1.6, "outline_m": 260, "great_outline_m": 300, "great_share": 0.6, "relief_m": 27, "edge_m": 520}}},
  "names": {
   "farmyard": ["%s Grange", "%s Crofts", "Nether %s"],
   "mill_yard": ["%s Mill", "%s Mill End"],
@@ -329,5 +331,87 @@
    "cloth": {"base": 0.4, "fit": {"open": 0.6, "relief": 0.15}},
    "trade": {"base": 0.35, "fit": {"roads": 1.7}}
   }
- }
+ },
+  "town_cultures": {
+   "hearthfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hearthfolk", "gatehouse": "gate_hearthfolk", "wall_tower": "tower_hearthfolk"}}, "swap_from": {"town": {"council_hall": "council_hearthfolk", "moot_hall": "council_hearthfolk"}}},
+   "fjordfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fjordfolk", "gatehouse": "gate_fjordfolk", "wall_tower": "tower_fjordfolk", "palisade": "wall_fjordfolk", "palisade:town": "gate_fjordfolk", "wall_post": "tower_fjordfolk"}}},
+   "clanfolk": {"district_homes_from": {"town": {"market": [["land_house", 3], ["wynd_house", 3], ["blackhouse", 1]], "craft": [["wynd_house", 3], ["land_house", 1], ["blackhouse", 1]], "noble": [["land_house", 2], ["broch", 1]], "palace": [["land_house", 2], ["broch", 1]],
+    "docks": [["wynd_house", 2], ["blackhouse", 2]], "slum": [["blackhouse", 2], ["wynd_house", 1], ["roundhouse", 1]], "edge": [["roundhouse", 3], ["blackhouse", 2]]}}, "wall_swap_from": {"town": {"curtain_wall": "wall_clanfolk", "gatehouse": "gate_clanfolk", "wall_tower": "tower_clanfolk"}}},
+   "fenfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fenfolk", "gatehouse": "gate_fenfolk", "wall_tower": "tower_fenfolk", "palisade": "wall_fenfolk", "palisade:town": "gate_fenfolk", "wall_post": "tower_fenfolk"}}},
+   "wellfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_wellfolk", "gatehouse": "gate_wellfolk", "wall_tower": "tower_wellfolk"}}},
+   "steppe_riders": {"wall_swap_from": {"town": {"curtain_wall": "wall_steppe", "gatehouse": "gate_steppe", "wall_tower": "tower_steppe", "palisade": "wall_steppe", "palisade:town": "gate_steppe", "wall_post": "tower_steppe"}}, "swap_from": {"town": {"council_hall": "council_steppe", "moot_hall": "council_steppe"}}},
+   "canopy_kin": {"wall_swap_from": {"town": {"curtain_wall": "wall_canopy", "gatehouse": "gate_canopy", "wall_tower": "tower_canopy", "palisade": "wall_canopy", "palisade:town": "gate_canopy", "wall_post": "tower_canopy"}}},
+   "hedgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hedgefolk", "gatehouse": "gate_hedgefolk", "wall_tower": "tower_hedgefolk", "palisade": "wall_hedgefolk", "palisade:town": "gate_hedgefolk", "wall_post": "tower_hedgefolk"}}},
+   "forgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_forgefolk", "gatehouse": "gate_forgefolk", "wall_tower": "tower_forgefolk"}}}
+  },
+  "town_compounds": {
+  "temple_close": {"half": [14.5, 12.5], "items": [["cathedral|temple", 0.0, -7.0, 0, "need"], ["almshouse|library|chapel", -10.5, 2.5, 1, "add"], ["library|columbarium|pilgrim_hospice", 10.5, 2.5, 3, "add"]], "props": [["flower_tubs", -4.0, -2.2], ["flower_tubs", 4.0, -2.2], ["tree_ring", -10.5, 9.0], ["bench", -3.5, 7.0, 1], ["bench", 3.5, 7.0, 3], ["lamp_post", -3.25, 10.5, 1]]},
+  "cloister": {"half": [14.5, 13.0], "items": [["monastery", 0.0, -7.5, 0, "need"], ["pilgrim_hospice|inn", -10.5, 3.0, 1, "add"], ["brewery|almshouse", 10.5, 3.0, 3, "add"]], "props": [["garden", 9.0, -8.5], ["garden", -9.0, -8.5], ["roadside_well", 5.5, 9.5, 3], ["bench", -3.75, 8.0, 1]]}
+ },
+ "town_whys": {
+  "doc": "What a town has because of why it lies there (RegionPlanner._whys; country 5): the quarters it is not without, after its market, and how much longer than wide it is along its road; over: the sizes that have a quarter beyond the bridge, so that the river runs through them.",
+  "ford": {"quarters": ["landing", "posting_yard"], "over": ["city", "capital"]}, "harbour": {"quarters": ["landing", "stores"], "aspect": 1.5}, "mill": {"quarters": ["mill_yard"]},
+  "crossroads": {"quarters": ["posting_yard", "inns", "stores"], "aspect": 1.6}, "pass": {"quarters": ["garrison", "posting_yard"], "aspect": 2.0},
+  "mine": {"quarters": ["pit_head", "forge_yard"], "aspect": 1.4}, "spring": {"quarters": ["old_core", "clan", "garrison"]}, "shrine": {"quarters": ["temple", "inns"]},
+  "market": {"quarters": ["inns", "pens"], "aspect": 1.4}
+ },
+ "town_grounds": {
+  "doc": "How a quarter lies in a town (TownQuarters; country 5). half: the half sizes of its common ground in metres; form: its outline (TownQuarters.outline); town_compounds beside this: the closes of a town as its own houses fill them; aim: where it looks for its place [how, share of the way out]: gate, trade_gate and behind go by the main road, water, low, high and foul (below the town's water, else down the wind) by the land, ring where nobody is yet; district: which of the town's districts it carries with it; by: the ground of its own a town lays for it already (rules compounds).",
+  "market": {"by": ["square"], "aim": ["centre", 0.0], "district": "market"},
+  "castle": {"by": ["seat", "castle"], "aim": ["high", 0.7], "district": ""},
+  "temple": {"by": ["temple_close", "cloister"], "half": [10, 9], "form": "court", "aim": ["high", 0.5], "district": "temple"},
+  "noble": {"by": ["palace_court"], "half": [11, 9], "form": "steps", "aim": ["high", 0.6], "district": "noble"},
+  "inns": {"half": [11, 9], "form": "triangle", "aim": ["gate", 0.42], "district": ""},
+  "old_core": {"half": [8.5, 8], "form": "crooked", "aim": ["ring", 0.36], "district": ""},
+  "craft": {"half": [15, 5], "form": "long", "aim": ["behind", 0.4], "district": "craft"},
+  "stores": {"half": [13, 5.5], "form": "long", "aim": ["gate", 0.74], "district": ""},
+  "garrison": {"half": [11, 9.5], "form": "court", "aim": ["gate", 0.8], "district": "garrison"},
+  "industry": {"half": [12, 7], "form": "long", "aim": ["foul", 0.82], "district": ""},
+  "homes": {"half": [8, 7], "form": "crooked", "aim": ["ring", 0.62], "district": ""},
+  "clan": {"half": [10, 9], "form": "green", "aim": ["ring", 0.66], "district": ""},
+  "foreign": {"half": [8.5, 10], "form": "court", "aim": ["trade_gate", 0.72], "district": ""},
+  "poor": {"half": [7.5, 6], "form": "crooked", "aim": ["low", 0.88], "district": "slum"},
+  "games": {"half": [12, 11], "form": "green", "aim": ["ring", 0.84], "district": ""},
+  "landing": {"half": [15, 5.5], "form": "quay", "alone": true, "common": ["harbour_crane", "net_loft", "net_poles", "fish_barrels", "crates"], "aim": ["water", 0.0], "district": "docks"},
+  "posting_yard": {"half": [17, 6.5], "form": "long", "aim": ["gate", 0.6], "district": ""},
+  "pens": {"half": [17, 7.5], "form": "long", "aim": ["ring", 0.8], "district": ""},
+  "fold": {"half": [11, 9.5], "form": "green", "aim": ["ring", 0.72], "district": ""},
+  "orchard_yard": {"half": [11, 9.5], "form": "green", "aim": ["ring", 0.72], "district": ""},
+  "forge_yard": {"half": [10, 8], "form": "crooked", "aim": ["foul", 0.72], "district": ""},
+  "mill_yard": {"half": [11, 8], "form": "triangle", "aim": ["water", 0.0], "district": ""},
+  "default": {"half": [10, 8.5], "form": "crooked", "aim": ["ring", 0.8], "district": ""}
+ },
+ "plan_words": {"doc": "What is raised for a word of the Chronicle's plan (data/structures/settlements.json) that is no builder's own name; the data says most of them itself: \"customs (toll_house variant)\".", "customs": "toll_house", "lofts": "fishery", "walk": "cooperage", "chapel_of_drowned": "chapel", "row": "mausoleum", "stable": "posting_house", "assay": "exchange", "housing": "tenement", "loot_heap": "market_cross"},
+  "plan_elsewhere": {
+   "doc": "Words of the plan that are not raised as a plot of their own, and who sees to them. A line that begins with OWED is a building nobody raises yet: plan_kinds_lint.py prints it every time.",
+   "curtain_wall": "the wall ring",
+   "palisade": "the wall ring",
+   "gatehouse": "the wall ring",
+   "wall_tower": "the wall ring",
+   "earthwork": "the wall ring",
+   "well": "the centre's own well",
+   "cottage": "the homes",
+   "croft": "the homes",
+   "longhouse": "the homes; as a chief's seat OWED: a hall that is his",
+   "townhouse": "the homes",
+   "shop_house": "the homes with a shop",
+   "smithy_house": "the homes with a forge",
+   "farmstead": "the homes, with their fields",
+   "craft": "the workshops of the craft quarter (SettlementCity._works)",
+   "tier": "'everything at city tier': the tier's own works",
+   "style": "'a grid of cottages in home style': the homes",
+   "wayside_shrine": "OWED: a hamlet's shrine by the road, which the table of quarters does not ask for yet",
+   "N": "OWED: \"farmstead x N\" and \"herder_camp x N\" are read as a word N by the Chronicle; to be mended with its data, for new countries only",
+   "sea_wall": "OWED: the harbour's quay and mole",
+   "quarter": "OWED: the native quarter of a colony",
+   "quarters": "OWED: a camp's winter quarters (no camp is planned yet)",
+   "nearby": "OWED: the kurgan by a camp",
+   "lines": "OWED: a camp's horse lines",
+   "ring": "OWED: a camp's wrestling ring",
+   "cairn": "OWED: a camp's rag cairn",
+   "farm": "OWED: a warren's fungus farm (no warren is planned yet)",
+   "pen": "OWED: a warren's rat pen",
+   "pole": "OWED: a warren's lookout pole",
+   "barn": "the farms, with their fields"
+  }
 }

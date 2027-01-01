@@ -290,7 +290,7 @@ func _planted() -> void:
 	var inputs := Inputs.build(1, rows, 0, {}, "?", 1)
 	var plan := Planner.plan(inputs)
 	_ok(String(Planner.plan(inputs)["digest"]) == String(plan["digest"]), "made twice, the same country to the bit")
-	var near := Planner.plan(Inputs.build(1, rows, 0, {}))
+	var near := Planner.plan(Inputs.build(1, rows, 0, {}, "?", 0))
 	var path := Shelf.path_of(inputs)
 	DirAccess.remove_absolute(path)
 	var made := Shelf.plan(inputs)
@@ -308,7 +308,7 @@ func _planted() -> void:
 	f.store_buffer(bytes)
 	f.close()
 	_ok(Shelf.read(path).is_empty() and String(Shelf.plan(inputs)["digest"]) == String(plan["digest"]), "planted: one bit turned on disk, and it is made anew")
-	_ok(String(near["digest"]) == String(D.make_plan(1, rows)["digest"]) and float(near["bounds"]["size_m"]) == 2000.0, "a journey begun before keeps the near country")
+	_ok(String(near["digest"]) == String(D.make_plan(1, rows, 0, {}, "?", 0)["digest"]) and float(near["bounds"]["size_m"]) == 2000.0, "a journey begun before keeps the near country")
 	_ok(not faults(near, inputs).is_empty(), "planted: a country chosen by nearness alone is caught", "; ".join(faults(near, inputs)))
 	var city := ""
 	for h: Dictionary in plan["hamlets"]:
