@@ -2045,6 +2045,10 @@ func query_water_y(w_pos: Vector3) -> float:
 				if reach > -INF:
 					return reach
 		var vf := landscape.voxel_field
+		if vf != null and wz < -176.0 and vf.land_rev >= VoxelTerrainField.SPRAY_REV and overworld != null and absf(wx - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+			# Above the falls: who swims, wades, steps or rides there asks the very cells that are drawn (from ground 4 on).
+			var still := overworld.water_top_at(wx, wz)
+			return still if still > -999.0 and vf.surface_at(wx, wz) < still - 0.05 else -INF
 		if vf != null and not vf.d_river.is_empty():
 			if vf.d_river[int(wz + 256.0) * 513 + int(wx + 256.0)] > 3.5:
 				return -INF

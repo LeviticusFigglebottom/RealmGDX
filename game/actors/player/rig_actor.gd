@@ -167,6 +167,7 @@ static var steps_ask := true  # _step_up takes only ground he can stand on (test
 static var bank_asks := true   # ... but the side of a low bank is a step all the same (tests set it false: he stood before two dungeon mouths in twelve)
 const BANK_M := 1.15           # so high a bank's side may be ...
 const BANK_REACH_M := 1.5      # ... and so far off its top
+static var others_ask := true  # ... and so does he who is no player (tests set it false: he leapt his way up a cleft)
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -1033,6 +1034,8 @@ func _move(dt: float) -> void:
 		way = _way.step(self, move_dir, move_speed, dt)
 	else:
 		_way.bend = 0.0
+		if _shun_t > 0.0:
+			way = _past_notch(dt)
 	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
@@ -1134,6 +1137,7 @@ func _move(dt: float) -> void:
 	if was_floor and not is_swimming and not leaping():
 		_slip_out(before, want, dt)
 	if not is_swimming:
+		_work_free(vy_before, dt)
 		_fall_guard(before)
 	if fsm.state == ActionFSM.State.DODGE and anim.dodge_as != &"roll":   # how far it has carried him and how far it will: his feet are set by it
 		var along := _dodge_v.normalized()
@@ -1769,6 +1773,149 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 	global_position += along * step.length()
 
 
+## Between two faces both too steep to stand on (a notch in a crag) nothing bears him and nothing lets him fall: not on a floor he cannot
+## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
+## down lower than he hangs, or stands; hand over hand, not in a leap. Never over a lip higher than a jump from where he last stood: out of a true
+## pit it is no way, and no way up a crag.
+const WEDGE_S := 0.5                 # so long he hangs, touching the faces that hold him, before he does something (longer than a jump up a wall)
+const WEDGE_PLAYER_S := 0.9          # a player presses into walls on purpose: longer than a jump up one
+var wedge_wait := 0.0                # tests: another wait
+var wedge_again := 0.0               # after a look that found nothing he looks again so soon (0: he waits the whole time anew)
+const WEDGE_ROOM := 0.35             # m: who twitches and hops within it, never on a floor, hangs (pressed against a wall he never lay still)
+const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
+const WEDGE_FAR := [0.3, 0.6, 1.0, 1.4]
+const WEDGE_V := 1.4                 # m/s
+const WEDGE_FOOT_S := 0.15           # so long he has a floor under him before he stands: in a notch it comes and goes by the tick
+var freed := 0                       # how often he worked himself out (tests)
+static var works_free := true        # tests plant the fault with it
+var _wedge_at := Vector3.INF
+var _wedge_t := 0.0
+var _wedge_fell := 0.0               # m/s: how fast he truly fell before something held him
+var _floor_t := 0.0
+var _wedge_low := INF                # the lowest his feet were in this hanging
+var _wedge_way: Array[Vector3] = []
+var _stood_y := INF
+const SHUN_S := 2.0
+var _shun_t := 0.0                   # so long yet he keeps out of the notch he left
+var _shun := Vector3.ZERO
+
+func _work_free(vy: float, dt: float) -> void:
+	if works_free and (leaping() or climbing()):
+		_wedge_way.clear()
+		_wedge_at = Vector3.INF
+		return
+	var on_ground := is_on_floor()
+	# Pressed against one of the two faces he "has a floor" (their pushes add up to one that stands upright), and hung there all the same.
+	if on_ground and works_free and move_dir.length_squared() > 0.01 and get_position_delta().length() < 0.2 * dt and not _ground_about():
+		on_ground = false
+	_floor_t = _floor_t + dt if on_ground else 0.0
+	if not works_free or in_water or saddle != null or sitting != &"" or _floor_t > WEDGE_FOOT_S:
+		if _floor_t > WEDGE_FOOT_S or in_water:
+			_stood_y = global_position.y
+		_wedge_at = Vector3.INF
+		_wedge_way.clear()
+		return
+	if not _wedge_way.is_empty():
+		var to: Vector3 = _wedge_way[0]
+		var step := (to - global_position).limit_length(WEDGE_V * dt)
+		if test_move(global_transform, step, null, 0.001):           # something has come into his way since
+			_wedge_way.clear()
+			return
+		global_position += step
+		velocity = Vector3.ZERO
+		_peak_fall_speed = 0.0
+		if global_position.distance_to(to) < 0.01:
+			_wedge_way.remove_at(0)
+			if _wedge_way.is_empty() and slot < 0:
+				_shun_t = SHUN_S
+		return
+	# He hangs who gets neither aside nor down, whatever he does upward: every jump out of a notch that fell back into it had begun it anew.
+	if not _wedge_at.is_finite() or Vector2(_wedge_at.x - global_position.x, _wedge_at.z - global_position.z).length() > WEDGE_ROOM or global_position.y < _wedge_low - WEDGE_ROOM:
+		_wedge_at = global_position
+		_wedge_low = global_position.y
+		_wedge_t = 0.0
+		_wedge_fell = _peak_fall_speed
+		return
+	if get_slide_collision_count() > 0:
+		_wedge_t += dt
+		# What holds him has taken his fall: it went on growing to 15 m/s while he hung, and drove him down into the rock itself.
+		if _wedge_t > 0.1 and velocity.y < -1.0 and get_position_delta().y > velocity.y * dt * 0.25:
+			velocity.y = -1.0
+			_peak_fall_speed = minf(_peak_fall_speed, _wedge_fell)      # nor does he land with a speed he never had
+	elif _wedge_t == 0.0:
+		_wedge_fell = _peak_fall_speed
+	_wedge_low = minf(_wedge_low, global_position.y)
+	var wait := wedge_wait if wedge_wait > 0.0 else (WEDGE_PLAYER_S if slot >= 0 else WEDGE_S)
+	if _wedge_t < wait or vy > 0.0:
+		return
+	_wedge_t = wait - wedge_again if wedge_again > 0.0 else 0.0
+	var firm := cos(floor_max_angle)
+	var best := -0.08                                                # so much lower at least, or it is no way out
+	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, _wedge_low) - global_position.y      # (he never stood: he was let down here)
+	var kc := KinematicCollision3D.new()
+	# One who jumps against a wall, or stays pressed to it, touches no floor for long either, but he comes down on ground: he hangs nowhere.
+	if _firm_under(global_position, firm, WEDGE_ROOM + WEDGE_LIFT[-1]):
+		_wedge_at = Vector3.INF
+		return
+	for step_up: float in WEDGE_LIFT:
+		var lift := minf(step_up, most)                                  # (a lip a finger under the most he may was refused: he had sunk by that much)
+		var up := Vector3.UP * lift
+		if lift < 0.05 or test_move(global_transform, up, null, 0.001):
+			break
+		for k in 16:
+			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 16.0)
+			for far: float in WEDGE_FAR:
+				if test_move(global_transform.translated(up), dir * far, null, 0.001):
+					break
+				var ends := global_transform.translated(up + dir * far)
+				var lands := test_move(ends, Vector3.DOWN * 2.5, kc)
+				if not lands:                                                # over a drop: he may walk off it, nobody sets him there
+					continue
+				var dy := lift + kc.get_travel().y + global_position.y - _wedge_low
+				var worth := dy + far * 0.1
+				if kc.get_normal().y > firm:                                # where he can stand is out: the nearest such place; else what lies lower
+					worth = (-100.0 if _firm_under(ends.origin + kc.get_travel(), firm) else -50.0) + far + absf(dy) * 0.5
+				if worth < best:
+					best = worth
+					_wedge_way = [global_position + up, ends.origin]
+		if not _wedge_way.is_empty():
+			freed += 1
+			_shun = global_position
+			return                                                   # the lowest lip that serves
+		if lift >= most:
+			break
+
+
+## A townsman whose way leads on over the notch he has just left does not walk back into it at once: a step away from it, and he goes along it.
+func _past_notch(dt: float) -> Vector3:
+	_shun_t -= dt
+	var off := Vector3(global_position.x - _shun.x, 0.0, global_position.z - _shun.z)
+	if off.length() < 0.01 or off.length() > 1.5 or move_dir.dot(off) >= 0.0:
+		return move_dir
+	var out := off.normalized()
+	if off.length() < 0.75:
+		return out * 0.6 if _firm_under(global_position + out * 0.35, cos(floor_max_angle)) else Vector3.ZERO
+	return move_dir - out * move_dir.dot(out)
+
+
+## Whether anything he could stand on lies under him: under his middle, or under the round of his foot (on a rim, on a beam).
+func _ground_about() -> bool:
+	var firm := cos(floor_max_angle)
+	if _firm_under(global_position, firm):
+		return true
+	for k in 8:
+		if _firm_under(global_position + Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0) * RADIUS * 0.9, firm):
+			return true
+	return false
+
+
+## Whether there is ground to stand on under his middle: on a lip's edge his round foot holds as well, with him over the notch yet.
+func _firm_under(foot: Vector3, firm: float, deep := 0.3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.3, foot + Vector3.DOWN * deep, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and (hit["normal"] as Vector3).y > firm
+
+
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	if flat.length() < 0.05 or not is_on_wall():
@@ -1827,6 +1974,11 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 			global_position = was
 			continue
 		if player and landed and steps_ask and not _could_stand(kc, flat.normalized()):
+			global_position = was
+			continue
+		# Everybody else keeps the reference step (above), but he too wants ground under the foot he sets: a leap against a wall came
+		# down on nothing, or on a face nobody stands on, and the next one began there. So he went up a cleft of 66 degrees.
+		if not player and others_ask and (not landed and not was_floor or landed and not _could_stand(kc, flat.normalized())):
 			global_position = was
 			continue
 		if rise > 0.0:
