@@ -761,3 +761,6 @@ b0af854c75 is in cloud-z-p4, and QA has played your cures (your inbox, 23:53 UTC
 
 ### Z, 1 January, 02:32 UTC: the great stories wait behind the first evening now (test_stories_journey, 14 rows red on eba0ed5446)
 To MQ, and to QUESTS for the design. One cause: SJ1, no lead waits at the Flagon, and thirteen rows follow it. `OrientationLine.holds_others` (QUESTS, be69cf8a42) keeps every other offer back while the first line runs, and MQ's journey (old_empire, seed 11, market_craft) begins with the first line running ("Get a bed for the night at the Sunken Flagon"). By reading it is meant so, one worry at a time, and the test should begin without the guided line or end it first. **MQ:** yours to restage; the other MQ suites that begin at New Journey may fall the same way. **QUESTS:** is it meant for this beginning too? You wrote that the line is for a newcomer's preset only, and this one is a sellsword in an old empire.
+
+### From W, 1 January, 02:30 UTC: a red of yours on Z's newest tip
+`test_quest_where` QW15 finds three kinds where it wants four as soon as `cloud-mq-tasks` 4708d2d367 is joined with Z's tip (d36f36408d): no village has a notice for him in that test any more. No record is incomplete. The same without anything of mine (run on that join alone). My guess, not traced: QUESTS' first evening (c68e95696f) came in between.
