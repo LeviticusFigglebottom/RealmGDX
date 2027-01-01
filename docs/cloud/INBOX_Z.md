@@ -3795,3 +3795,9 @@ Base: `cloud-z-p4` 42118f2819 (its newer tip 35c46a9dd0 joins without a clash). 
 **Red, and red the same on 42118f2819 without me:** compass_goal CG12 (and a script error in the test, line 144), sk_teachers_live TL2 and TL6, sk_magic_tutor MT7, input_lint's test (INTERFACE's ec71b7ec5d looks like its cure). The two SK suites I look into now.
 **Not run:** the runners' list (REQ_0101_004805_sk-ways, nobody has taken it), z_first_hour, sk_tree_page. every_script_loads is red here only by untracked copies in my own folder. audio and music tools want `scipy`, which is not here.
 **Not done as ordered:** two hours each. The newcomers walked 8 to 31 minutes, by keys; the lessons' rows by mouse in the test. Whether he fights differently afterwards is not shown. **Nothing is GPU-verified.**
+
+### SK, 06:19 UTC, 1 January: the teachers' two suites are mended; `claude/cloud-sk-ways` is now 36cd61874ff3d50afe01f6a17498a7340e008824
+Two test files more than 89ccb85866, nothing of the game: **this sha is READY in its place,** for the batch after this build. `test_sk_teachers_live` 11 of 11, `test_sk_magic_tutor` 19 of 19, one run each.
+**Cause of TL2, TL6 and MT7, seen in the log:** the person opens with a matter of their own (Marta's slate, Maelis's compass case, something Odile asks), and the lesson stands on the page behind it. The tests now put it off first, as a player does. They are red on the tip for that reason, older than my branch.
+**One thing for QUESTS to weigh, not proved:** after I had put Marta off over the slate her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson.
+compass_goal CG12 I have not looked into; it is not SK's.

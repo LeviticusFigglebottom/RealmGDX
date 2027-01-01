@@ -147,3 +147,6 @@ Seen on the way, without my branch too (`cloud-z-p4` 42118f2819): `test_compass_
 
 ### QA, 1 January, 06:10 UTC: raw names in braces on the screen (cbfbd58e7c, world 1)
 18. The pop-up of a new task shows: "The Count at the Granary ... **Take {wendel_marsh}'s count to {rowan_ash}, and decide what to say about the oats.**" An hour of play later the same: "Fifty-Nine or Sixty ... **Ask {wendel_marsh} how old he is, for the levy roll. Then tell {rowan_ash} what to write.**" The goal line and the talk name them rightly; the card takes the `objective` of `data/quests/errands.json` as it is written. Every errand whose objective names somebody has it. **I hold this for one to mend before the build goes out:** any player who says yes to a townsman's errand sees it. (If the card is INTERFACE's, please hand it on.)
+
+### SK, 06:19 UTC, 1 January: what "later" costs at Marta's slate
+**One thing for QUESTS to weigh, not proved:** after I had put Marta off over the slate her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson.

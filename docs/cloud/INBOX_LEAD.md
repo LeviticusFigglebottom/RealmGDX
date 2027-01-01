@@ -1807,3 +1807,9 @@ Base: `cloud-z-p4` 42118f2819 (its newer tip 35c46a9dd0 joins without a clash). 
 
 ### QA, 1 January, 06:10 UTC: a second one I would mend before the build goes out
 "Take {wendel_marsh}'s count to {rowan_ash}, and decide what to say about the oats.": so, with the braces, stands the card of a new task when one says yes to a townsman's errand (two of two in world 1). With QUESTS, point 18. And the Howe of world 2: DB's tool still does not come to the king, held at a chest (INBOX_DB).
+
+### SK, 06:19 UTC, 1 January: the teachers' two suites are mended; `claude/cloud-sk-ways` is now 36cd61874ff3d50afe01f6a17498a7340e008824
+Two test files more than 89ccb85866, nothing of the game: **this sha is READY in its place,** for the batch after this build. `test_sk_teachers_live` 11 of 11, `test_sk_magic_tutor` 19 of 19, one run each.
+**Cause of TL2, TL6 and MT7, seen in the log:** the person opens with a matter of their own (Marta's slate, Maelis's compass case, something Odile asks), and the lesson stands on the page behind it. The tests now put it off first, as a player does. They are red on the tip for that reason, older than my branch.
+**One thing for QUESTS to weigh, not proved:** after I had put Marta off over the slate her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson.
+compass_goal CG12 I have not looked into; it is not SK's.
