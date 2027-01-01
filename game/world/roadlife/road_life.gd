@@ -547,13 +547,20 @@ func errands() -> Dictionary:
 	return _errands
 
 
-## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met.
+static var planted_hear_at_once := false      # test plant: no first evening's quiet, and no one a day
+
+## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met: one
+## such notice a day, and none before ValleyFirstHour.road_news_open.
 func _hear(lv: Node, pos: Vector3, T: float) -> void:
 	var r: Dictionary = WorldErrands.doc().get("hear", {})
 	var h := fposmod(T, 1440.0) / 60.0
 	if (_errands.is_empty() and _trades.is_empty()) or h < float(r.get("from_h", 8)) or h >= float(r.get("to_h", 19)) or not _somebody_by(lv, pos, float(r.get("reach_m", 9.0))):
 		return
+	var fh := ValleyFirstHour.of(lv)
 	var log := RoadLifeLog.of(lv.get(&"session"))
+	var today := "trade:heard:%d" % floori(T / 1440.0)
+	if not planted_hear_at_once and (fh != null and not fh.road_news_open() or not log.memory_of(_slot(lv), today).is_empty()):
+		return
 	for id: int in _errands:
 		var recs: Array = _errands[id]
 		var told := (recs[0] as Dictionary).duplicate()
@@ -562,10 +569,11 @@ func _hear(lv: Node, pos: Vector3, T: float) -> void:
 		if on.is_empty() or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
 			continue
 		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
+		told["sid"] = today
+		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
 		ValleyFirstHour.tell(lv, _errand_word(on, "hear"), "story")
 		return
 	# A day without strangers: who brings what to this very town, or takes what it makes (one a day, each carter once).
-	var today := "trade:heard:%d" % floori(T / 1440.0)
 	var hr: Dictionary = TradeRuns.doc().get("hear", {})
 	if h < float(hr.get("from_h", 9)) or h >= float(hr.get("to_h", 17)) or not log.memory_of(_slot(lv), today).is_empty():
 		return
