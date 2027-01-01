@@ -100,6 +100,7 @@ $godotSuites = @(
     @{ Name = "test_foe_climbs"; Script = "res://scenes/valley/tests/test_foe_climbs.gd" },
     @{ Name = "test_foe_climbs_camp"; Script = "res://scenes/valley/tests/test_foe_climbs_camp.gd" },
     @{ Name = "test_foe_doors"; Script = "res://scenes/valley/tests/test_foe_doors.gd" },
+    @{ Name = "test_foe_doors_life"; Script = "res://scenes/valley/tests/test_foe_doors_life.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
