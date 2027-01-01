@@ -1765,3 +1765,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 19:35 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_gauge_depth, 0101_idle_sk-after-sweep_gt3 test_headgear, 0101_idle_sk-after-sweep_gt3 test_home_roads_ridden; 378 waiting)
 - 2027-01-01 19:42 UTC: GT3, Y and Z please: the crash at place_moment.gd:515 comes again: test_every_place_stands_b aborts there too (signal 11), so it is no chance. Preview 2b is not concerned (it has no place_moment.gd); the batch after (070e4a28fa) is.
 - 2027-01-01 19:53 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_country_year, 0101_idle_sk-after-sweep_gt3 test_config_live_wave12_rng_salts; 370 waiting)
+- 2027-01-01 20:11 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_riddle_reach, 0101_idle_sk-after-sweep_gt3 test_home_land_climate; 313 waiting)
