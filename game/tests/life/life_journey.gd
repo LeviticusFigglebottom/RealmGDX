@@ -41,7 +41,7 @@ const READ_FRAMES := 60
 
 static func _read_on(tree: SceneTree, launcher: RealmLauncher) -> void:
 	var stood := [0]
-	var at := weakref(launcher)                 # (a freed launcher in a lambda is an error every frame)
+	var at: WeakRef = weakref(launcher)                 # (a freed launcher in a lambda is an error every frame)
 	var look := func() -> void:
 		var la := at.get_ref() as RealmLauncher
 		var w: Variant = la.active_world if la != null else null
