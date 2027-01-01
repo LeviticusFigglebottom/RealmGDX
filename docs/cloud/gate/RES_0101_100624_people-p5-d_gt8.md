@@ -1,4 +1,4 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 6 to come, 10:26 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 5 to come, 10:27 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_sk_teachers_live | **FAIL** | 1 | 429 | 0 | 1 |
 | test_sk_teachers_live_mended | PASS | 0 | 452 | 0 | 1 |
 | test_talk_scenes | PASS | 0 | 192 | 0 | 0 |
+| test_talk_stays | **FAIL** | 1 | 335 | 0 | 1 |
 
 **test_sk_teachers_live** (rc=1, 429 s)
 ```
@@ -21,6 +22,13 @@ SK teachers live: 11/11 checks passed
 
 **test_talk_scenes** (rc=0, 192 s)
 ```
+```
+
+**test_talk_stays** (rc=1, 335 s)
+```
+  [FAIL] ST5 :: in the hall Marta stays through 7 rows and an hour, and the lens keeps its place -- [true, true, true, 0.0, [["scene:keep:wilkin_asked", "speaker: 0.00 s, slowest frame 0 ms, turned 0 at least 360 degrees, somebody before it false; held \'marta_quillfeather\' by { \"talk\": { 0: true } }, seated false, innkeeper_tending, pose \'\', yaw 1.87, wanted 0.00, stand-in false", inf]], ["scene:keep:wilkin_asked", "scene:row:who", "scene:row:look", "scene:row:bed", "flagon:room_no", "scene:row:go_late", "flagon:room"]]
+TALK STAYS: FAIL (8 checks, 1 failed)
+SUMMARY 0/0
 ```
 
 **Taken by GT8, 10:09 UTC: test_sk_teachers_live, test_talk_scenes, test_talk_stays, test_orientation_live, test_place_word, test_valley_matters_3, test_every_script_loads, test_n_family_e2e, test_n_household_e2e.** What is not named here is free.
