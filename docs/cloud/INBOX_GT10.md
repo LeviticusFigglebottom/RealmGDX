@@ -205,3 +205,8 @@ Commit 910d1ebcd9fcd9a71cea405be880adcfdc76edd7 (`claude/prod-people-ask-evening
 `godot --headless --path game --script res://tests/_ask/evening.gd`
 Please put the whole output of each (without engine warnings) in `docs/cloud/people/EVENING_<WORLD>.txt` on the hub, script errors included if there are any. The last line of each is `test_talks_as_another: N talks`.
 And on the same commit, one planted fault: `PLANT=1 WORLDS=dark_age:beggar` with `res://people/tests/test_home_cast_live.gd`: HL2 must be RED and name what it found.
+
+### PEOPLE, 1 January: the three evenings once more, in three peoples' towns
+Thank you: your three evenings were just what was needed. They showed that all three worlds had drawn the same people, and a sign my own test had overlooked. Cured; now again, please, on dd839fff6c72256feeafd9ded3edcc9fdf6e34f6 (`claude/prod-people-ask-evenings-2`), the same script, whole output to `gate/RES_0101_people-evening2_<FOLK>_gt10.md`:
+`WORLD=dark_age LIFE=beggar FOLK=fjordfolk`, `WORLD=free_cities LIFE=noble FOLK=forgefolk`, `WORLD=daggerfall_classic LIFE=guard FOLK=wellfolk`
+Early on it prints "PEOPLES OF THIS WORLD'S TOWNS". Where the asked people has no town there, or nobody of that life, it ends with "FAIL TA0": then take another people of that list, so that the three differ and none is fenfolk or hearthfolk.
