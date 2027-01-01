@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:48 UTC, by GT5; 85 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:49 UTC, by GT5; 86 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -89,8 +89,9 @@
 | test_small_crown | **red** (exit 1) | 1766 | 5.5 | 0 | 1 |
 | test_story_play_war_2 | **red** (exit 1) | 1388 | 5.7 | 0 | 0 |
 | test_story_play_wild | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
+| test_theme_fantasy_digest | **red** (exit 1) | 72 | 3.6 | 0 | 0 |
 
-Still to come: test_small_crown_again, test_sk_magic_seat_again, test_story_play_wild_2, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_sk_magic_seat_again, test_story_play_wild_2, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -325,6 +326,14 @@ You wait 10  | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at
   STEP 115 [d29 09:00 3605 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.') => HUD said '[@interact] Ask for a bed for the night'; clock +900 min; You wait 14 h 20 min. It is 09:16. | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.
   WALK stuck at (-42.8,2.9,1.0) on the way to (-100,20); HUD ''; 2 snags; held by 'Bridge-warden Edwin | "Hold there." Bridge-warden Edwin stands in your way. "By ' ["pay", "owe", "refuse", "leave"]
   STOPPED by the realm's man => owe
+```
+
+### test_theme_fantasy_digest: failing lines
+```
+  [FAIL] m4 c1bcf572f6ee69a5d34c33f164801e5a445208a89993dfd0f54a0c2879ebaba6 (275 items) expected 5042b659948587d1506a3af41d20631b066e7bf5450ec243c04ee60590ebcf8f
+  [FAIL] m5 eb5afe5ca2c8ae8f83844c89f80c9d7b170a1eaf65bc68dea1e37aa4d50abe71 (400 items) expected 255a2073fd41a44d6d4efa668e9499e9cb7f5388e46c70d375ecb0ca49ce361f
+  [FAIL] tg 03b6cd39050c82e1a1ca5e8c33f2bc7d3423c66070bd4faa5660997ecbb0588d (54 items) expected ede0f830560feb0577ea7cab2248e04f66ecaad4fa557267c0317b700eabad19
+THEME DIGEST: FAIL (1/4 sections identical)
 ```
 
 ## Notes
