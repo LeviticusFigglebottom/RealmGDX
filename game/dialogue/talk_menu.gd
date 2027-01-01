@@ -459,9 +459,15 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
 		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time
 		pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
+	# What they remember of him is said once only (TownMemory): it is never cut for length, and what else there is waits for the next talk.
+	var recalled := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "remember")
+	if not recalled.is_empty():
+		greets = recalled
+		if not pieces.is_empty() and String(pieces[0]["kind"]) != "personal_tie" and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
+			pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# News that one person of the place tells, and a word of their own: both, and the greeting gives way. So nobody is only a crier.
 	var told := pieces.find_custom(func(p: Dictionary) -> bool: return String(p["kind"]) == "news") if not pieces.is_empty() and String(pieces[0]["kind"]) == VOICE else -1
-	if told > 0 and _words(pieces[told]["lines"]) + _words(pieces[0]["lines"]) <= int(sf["most_words"]) + 10:
+	if told > 0 and recalled.is_empty() and _words(pieces[told]["lines"]) + _words(pieces[0]["lines"]) <= int(sf["most_words"]) + 10:
 		greets = []
 		pieces[0]["lines"] = (pieces[told]["lines"] as Array).slice(0, 1) + (pieces[0]["lines"] as Array)
 		pieces.remove_at(told)
