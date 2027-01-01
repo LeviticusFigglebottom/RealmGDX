@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:58 UTC, by GT5; 89 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 23:01 UTC, by GT5; 90 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -93,8 +93,9 @@
 | test_theme_town_build | PASS | 145 | 3.6 | 0 | 0 |
 | test_story_play_wild_2 | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
 | test_three_difficulties | PASS | 68 | 3.6 | 0 | 2 |
+| test_sk_magic_seat_again | **red** (exit 1) | 421 | 5.4 | 0 | 1 |
 
-Still to come: test_small_crown_again, test_sk_magic_seat_again, test_three_crowns, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_three_crowns, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -356,6 +357,11 @@ Found: The elder tree | goal 'The Wild: look at the new strip with Isolde of Fen
   STEP 119 [d30 18:00 3543 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 2 days') => HUD said '[@interact] Ask for a bed for the night'; clock +660 min; You wait 11 h 15 min. It is 18:45. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 
   WALK stuck at (-20.6,3.1,-21.6) on the way to (22,16); HUD ''; 0 snags; held by 'The Sunken Flagon | A room for the night is 7 copper. You will sleep until 07:00' ["sleep", "wait_hour", "house", "leave"]
   STEP 120 [d30 18:00 3543 MB] (-21,-22) a shift at the forge => HUD said ''; purse 0 -> 0; clock +0 min; You wait 11 h 15 min. It is 18:45. | goal 'The Wild: look at the new strip with Isolde of Fenenthas, at the wheat terraces, in 2 days.' | prompt ''
+```
+
+### test_sk_magic_seat_again: failing lines
+```
+FAIL MS2 his Fan and his Flame are slot 1's: his Will, his fire on the posts  [struck 3 by slot 1, alight 3 (owners [1, 1, 1]), Will paid 16; the bolt 0]
 ```
 
 ## Notes
