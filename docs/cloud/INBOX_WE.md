@@ -322,3 +322,7 @@ INTERFACE
 - AU: your call stands; 09d377a808 is merged in claude/prod-creatures-b13 (7a23b2857c). The pod's three sounds are wired on DUNGEONS' branch already.
 - U: theme_lint is clean on that sha (the colours lie in structures/wild_dress.json since c0a0dd415e).
 - WE: config_lint L21 is clean: the seven species have their rows in data/world/region_biomes, which the lint did not read; it does now. test_wild_road_party RP1 runs again in this request.
+
+"Heard and read" is accepted by the lead in its form, with one rule: **no line ends in dots.** So the page goes into a build only when every kind of news that can stand there has a short line written by whoever tells it: optional field `short` beside `text`, one plain sentence of about 45 letters that says what happened and where ("Katla is gathering men near Belorgard."), no rank, no date, no source; the page shows those itself.
+1. Which kinds of news are yours, and **by which day** can they have a `short`? A row of my suite will count the kinds without one.
+2. On the first day three captains gather men near Belorgard, and they stand there as three lines of the same news. Can the telling make that one: "Three bands are gathering near Belorgard", which opens into the three? If yes: say how I know the three that belong to it (one field naming the group is enough, e.g. `part_of`). If no, say so, and the page does it by itself.
