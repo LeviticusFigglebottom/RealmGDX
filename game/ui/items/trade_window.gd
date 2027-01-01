@@ -38,7 +38,7 @@ var _balance: Label
 var _purse_hdr: Label
 var _pack_hdr: Label
 var _leaf: PanelContainer
-var _lines := 0                        # how many lines both lists have, before any search
+var _lines := 0                        # how many lines there are to look through, before any search
 var _kind_btn: Button                 # small screens: the kinds on one button, and the two lists behind another
 var _side_btn: Button
 var _bar: Page.WordRow
@@ -410,7 +410,7 @@ func _relist() -> void:
 			c.queue_free()
 	var all_theirs := _their_piles()
 	var all_mine := _my_piles()
-	_lines = all_theirs.size() + all_mine.size()
+	_lines = all_theirs.size() + (0 if shop.one_at_a_time() else all_mine.size())      # at a stall his wares alone count: one sack of grain needs no leaves, however much the other carries
 	_draw_tabs(all_theirs, all_mine)
 	_their_rows = _show(_theirs, all_theirs, ScreenWords.w("items.exchange_window.nothing_more"))
 	_my_rows = _show(_mine, all_mine, ScreenWords.w("items.trade_window.nothing_of_that_kind"))
@@ -466,7 +466,7 @@ func _draw_tabs(a: Array[Dictionary], b: Array[Dictionary]) -> void:
 	for id: String in KINDS.keys() + ["back"]:
 		if id != "all" and (a + b).any(func(p: Dictionary) -> bool: return _in_tab(p["items"][0], id)):
 			here.append(id)
-	if here.size() == 2 and shop.one_at_a_time():      # nothing but goods: no leaves to turn
+	if shop.one_at_a_time() and (here.size() == 2 or _lines < LONG_LIST):      # nothing but goods, or few of them: no leaves to turn
 		here = ["all"]
 	if not tab in here:
 		tab = "all"

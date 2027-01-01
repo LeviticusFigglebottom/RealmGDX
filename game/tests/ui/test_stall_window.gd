@@ -168,6 +168,8 @@ func _go() -> void:
 	for few: bool in [false, true]:       # his other wares lie here too: a long list has its search, a short one does not
 		if few:
 			n._lines = 5
+			n.call(&"_draw_tabs", n.call(&"_their_piles"), n.call(&"_my_piles"))
+			h.ok((n._tabs.get_meta(&"here") as Array) == ["all"], "SW10 and no leaves to turn over five wares")
 			n.call(&"_furnish")
 		var long: bool = n._lines >= n.LONG_LIST
 		h.ok(n._find.is_visible_in_tree() == long and n._sort_btn.is_visible_in_tree() == long and long != few, "SW10 %s over %d lines" % ["a search and an order" if long else "no search and no order", n._lines])

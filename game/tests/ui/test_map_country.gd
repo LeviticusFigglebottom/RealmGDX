@@ -572,7 +572,8 @@ func _go() -> void:
 	page.call(&"_render_all")
 	await _frames(4)
 	var said := " ".join(PackedStringArray(page.find_child("InspectorBody", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
-	u.check(said.contains("Your quest leads here: Down the Meadow Road.") and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
+	var leads := String(((page.get(&"_chart") as Dictionary).get("goal", {}) as Dictionary).get("title", ""))      # (the chart may have been read anew meanwhile, with the quest he really has)
+	u.check(leads != "" and said.contains("Your quest leads here: %s." % leads) and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
 	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
 		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
