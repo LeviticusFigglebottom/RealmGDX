@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-f_gt4 (part, 16:34 UTC, 2 to come)
+# Result 0101_135755_sk-after-f_gt4 (part, 16:35 UTC, 1 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 5 pass, 0 not green; SCRIPT ERROR 0
+- 6 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -9,5 +9,6 @@
 | test_orientation_live | - | PASS | 358 | 5.2 | 0 | - | 070e4a28 |
 | test_one_truth | - | PASS | 207 | 5.0 | 0 | - | 070e4a28 |
 | test_talk_scenes | - | PASS | 210 | 6.3 | 0 | - | 070e4a28 |
+| test_first_lesson | --fixed-fps 60 | PASS | 340 | 5.2 | 0 | - | 070e4a28 |
 
-To come: test_first_lesson, test_talk_stays
+To come: test_talk_stays
