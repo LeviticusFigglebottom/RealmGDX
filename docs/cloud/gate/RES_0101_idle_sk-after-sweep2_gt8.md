@@ -1,10 +1,11 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 29 to come, 23:33 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 29 to come, 23:34 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_b5_second_theme_journey | PASS | 0 | 128 | 0 | 0 |
 | test_dg_bot_e2e | **FAIL** | 1 | 335 | 0 | 2 |
+| test_dg_country_build_e2e | PASS | 0 | 283 | 0 | 2 |
 | test_dg_hamlet_e2e | PASS | 0 | 326 | 0 | 2 |
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
 | test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
@@ -25,6 +26,11 @@
   [FAIL] SLEPT :: he sleeps the night in his own bed (holds false, with the fault false) -- 0 hours waited; 'The bed stands under the open sky. Close it in with walls, a door and a roof, and you can sleep in it.'
   [FAIL] SEASON :: and so is the hut (holds false, with the fault false) -- 12 pieces
 DG_WORKS_E2E_SUMMARY: passed=7 failed=3 total=10
+```
+
+**test_dg_country_build_e2e** (rc=0, 283 s)
+```
+DG_COUNTRY_BUILD_SUMMARY: passed=35 failed=0 total=35
 ```
 
 **test_dg_hamlet_e2e** (rc=0, 326 s)
