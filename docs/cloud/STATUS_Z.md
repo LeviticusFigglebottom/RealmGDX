@@ -24,7 +24,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | suite, rows | owner | cause in one line | where a cure lies |
 |---|---|---|---|
 | **NEW in this build** | | | |
-| place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY |
+| place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`; **DB's `site_after` is not in it yet at 451cd7995e**, DB has asked), Y's newer `cloud-y-heard-p4` after its READY; DB: 22 of 22 on `cloud-db-heard` c3f7738513 |
 | pad_first_hour H09 | T | RB + A is lost in a corner by (15, 32); the walker gets stuck on the way | T |
 | town_life_journey, six rows; first_evening_keys and eight more | T | the test's: they ask for the old rooms | T, first |
 | sk_teachers_live TL2, TL6 | SK, PEOPLE | the test's: Marta's lesson stands behind her own matter | none named |
@@ -50,7 +50,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | player_words PW1 | MQ | not written that I find | to be seen on `cloud-mq-tasks` |
 | map_country CM16 | INTERFACE | not written that I find; INTERFACE's since December | INTERFACE: b135b75da3 has map_country green |
 | first_looks FL1 | PERF | a file with a drawing of its own stands in no list | PERF's `prod-perf-looks-p4` 658322bbbc, green |
-| site_presets P6a | DB | the test's: it asks composed places for a list only hand-made ones have | `cloud-db-heard` |
+| site_presets P6a | DB | the test's: it asks composed places for a list only hand-made ones have (DB confirms) | `cloud-db-heard` c3f7738513, green |
 | unified_playable_audit MENU_UX | INTERFACE, T | the test's: it wants exactly 43 settings | none named |
 | unified_playable_audit BOOT without data | T | `main_menu.gd` 394 makes a String of nothing where the data folder is missing; no player has that | none named |
 | the rare death at the start | T | a notice to /root from another thread, then signal 11; which, not known | T traces it |
