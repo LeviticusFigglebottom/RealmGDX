@@ -1,6 +1,6 @@
-# Result 0101_032502_t-player5-nights-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_032502_t-player5-nights-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ 7250ded8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 03:16 UTC: test_hungry_night, test_inn_purse, test_key_as_told, test_n_fix_barrel_dog, test_n_tavern_e2e, test_n_time_e2e, test_night_in_the_hall, test_sleep_frame.** What is not named here is free.
 
@@ -10,6 +10,7 @@
 Cure: call the helper at the end of `_boot` too (it is static: `LJ._read_on(self, launcher)`). **The same `_boot` serves or is copied in fourteen suites of scenes/valley/n/tests:** angling, bread_eases, cold, fights, hands, home_inside, horse, hunt, mixed_week, month, orders, tavern, upland, week. Any of them that plays into a second evening can meet the card.
 
 **test_n_time_e2e: TM07 alone, as on 8e61c48b** (0101_025802_t-player3-more-p4_gt9 has the reason: no second room is let, as the rule wants, but by no card at all where the row asks for one).
+On this sha TM07 is red with REALM_TEST_AS_BEFORE=1 too (on 8e61c48b it was green so): since every suite asks at the bar now, the old beginning gives no card either. **test_night_in_the_hall is green.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -20,6 +21,7 @@ Cure: call the helper at the end of `_boot` too (it is static: `LJ._read_on(self
 | test_n_tavern_e2e [--fixed-fps 60] | 7250ded8 | **FAIL** rc=7 | 181 | 5.1 | 0 |
 | test_n_time_e2e | 7250ded8 | **FAIL** rc=1 | 277 | 5.2 | 0 |
 | test_night_in_the_hall | 7250ded8 | pass | 243 | 5.6 | 0 |
+| test_sleep_frame | 7250ded8 | pass | 279 | 5.4 | 0 |
 | test_n_tavern_e2e (AS_BEFORE=1) [--fixed-fps 60] | 7250ded8 | **FAIL** rc=7 | 213 | 5.1 | 0 |
 | test_n_time_e2e (AS_BEFORE=1) | 7250ded8 | **FAIL** rc=1 | 257 | 5.2 | 0 |
 
