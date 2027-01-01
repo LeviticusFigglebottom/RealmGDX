@@ -648,6 +648,8 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 		TownMemory.note(_session(), slot, int(rec.get("settlement_id", 0)), seller, "bought" if op == "buy" else "sold", TownMemory.thing(ValleySurfaces.display_name(good).to_lower()))
 	var dear: int = int(sf.risk_bp.get(slot, 0))
 	close_card()                          # (the card forgets, as it goes, that he is wanted and what they struck: both hold in the window too)
+	if (host.get(&"valley_gear") as ValleyGear).is_exchange_open():      # one that is still up goes first, for the same reason
+		(host.get(&"valley_gear") as ValleyGear)._exchange.close()
 	if dear > 0:
 		sf.risk_bp[slot] = dear
 	if keeper != 0:

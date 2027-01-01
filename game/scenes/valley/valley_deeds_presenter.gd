@@ -983,7 +983,12 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 		shop.set(&"papers", ValleyRumours.stall_papers.bind(valley))
 		shop.set(&"buy_paper", func(id: String) -> String: return ValleyRumours.stall_buy(valley, id))
 		shop.call(&"_lay_out")
+	var dear: int = int(_session().surfaces.risk_bp.get(player_slot, 0))      # what a wanted man pays more holds in the window too, and ends with it
 	close_card()
+	if (valley.get("valley_gear") as ValleyGear).is_exchange_open():      # one that is still up goes first: as it shuts it forgets what they struck
+		(valley.get("valley_gear") as ValleyGear)._exchange.close()
+	if dear > 0:
+		_session().surfaces.risk_bp[player_slot] = dear
 	_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())      # (the card forgets it as it goes) what they struck holds in the window too
 	var w := (valley.get("valley_gear") as ValleyGear).open_goods(shop, good, mine)
 	w.changed.connect(func() -> void: _deeds().reconcile_purse(player_slot))
@@ -997,10 +1002,13 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 			return
 		_card_kind = "stall"
 		_card_ctx = {"keeper": keeper}
+		if dear > 0:
+			_session().surfaces.risk_bp[player_slot] = dear
 		_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())
 		_on_choice(id))
 	w.closed.connect(func() -> void:
 		_session().surfaces.counters.erase(player_slot)
+		_session().surfaces.risk_bp.erase(player_slot)
 		if not stall_straight and _player_pos().distance_to(stall_front_at(maxi(0, shut_stall_near(_player_pos())), _player_pos().y)) <= STALL_REACH_M:
 			open_stall.call_deferred(keeper))
 	return w

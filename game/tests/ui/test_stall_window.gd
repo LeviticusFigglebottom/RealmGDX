@@ -13,6 +13,7 @@ extends SceneTree
 ##   SW12 a press on Steal takes nothing: it says who sees him and what it may cost, leaving is the first choice; the second press does it
 ##   SW13 what is sold out keeps its line and says so; it cannot be laid on the counter
 ##   SW15 his other wares lie on the same counter; a thing of his pays for grain in one deal, each out of its own purse; refused, nothing has moved
+##   SW16 a struck price and a wanted man's hold in the window, also when it opens over itself, and end with it
 ##   SW14 three stalls, three counters: every ware of the market at exactly one of them, each with its own memory and purse; an old journey's things are not lost
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
@@ -164,7 +165,13 @@ func _go() -> void:
 	await h.settle(4)
 	z = _all(&"grain")
 	h.ok(z[0] == a[0] - cost and not n.shop.stock.any(func(i: ItemModel) -> bool: return i.base_id == "paper.rumours:map"), "SW9 bought once for %d, and it is gone from the counter: %s -> %s" % [cost, a, z])
-	h.ok(not n._find.is_visible_in_tree() and not n._sort_btn.is_visible_in_tree(), "SW10 no search and no order over %d lines" % n._lines)
+	for few: bool in [false, true]:       # his other wares lie here too: a long list has its search, a short one does not
+		if few:
+			n._lines = 5
+			n.call(&"_furnish")
+		var long: bool = n._lines >= n.LONG_LIST
+		h.ok(n._find.is_visible_in_tree() == long and n._sort_btn.is_visible_in_tree() == long and long != few, "SW10 %s over %d lines" % ["a search and an order" if long else "no search and no order", n._lines])
+	n.refresh()
 	h.ok(n.win.subtitle_label.text.length() > 4 and n.win.subtitle_label.is_visible_in_tree(), "SW10 his word on top: %s" % n.win.subtitle_label.text)
 	var named: Array = ["haggle", "steal"].map(func(i: String) -> String: return (n.find_child("Also_" + i, true, false) as Button).text if n.find_child("Also_" + i, true, false) != null else "")
 	h.ok(not "" in named, "SW8 what else can be done has its name on a button: %s" % [named])
@@ -181,20 +188,31 @@ func _go() -> void:
 		h.ok(room.encloses(n.win.get_global_rect()) and room.encloses(_act(n).get_global_rect()) and (n._socks[n._focus] as Control).size.y > 20.0, "SW11 whole in the window of %s at %.2f: %s" % [row[1], row[0], n.win.get_global_rect()])
 		var out: Array = []
 		for bt: Button in n.find_children("*", "Button", true, false):
-			if bt.is_visible_in_tree() and not n.win.get_global_rect().encloses(bt.get_global_rect()):
+			if bt.is_visible_in_tree() and not bt in n._socks.values() and not n.win.get_global_rect().encloses(bt.get_global_rect()):
 				out.append(bt.name)
 		h.ok(out.is_empty(), "SW11 and every button in it %s" % [out])
 		n.call(&"frame", String((n._their_rows[-1]["items"][0] as ItemModel).base_id))
-		await h.settle(16)
+		var turns: Array = []
+		for _f in 40:
+			await h.settle(1)
+			var at: Node = (n._socks[n._focus] as Control).get_parent()
+			while not at is ScrollContainer:
+				at = at.get_parent()
+			var bar := (at as ScrollContainer).get_v_scroll_bar()
+			var now := [(at as ScrollContainer).scroll_vertical, bar.max_value, bar.page, (n._socks[n._focus] as Control).size.y]
+			if turns.is_empty() or turns[-1] != now:
+				turns.append(now)
 		var last := n._socks[n._focus] as Control
 		var well: Node = last.get_parent()
 		while not well is ScrollContainer:
 			well = well.get_parent()
-		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s, turned %s of %s, page %s" % [last.get_global_rect(), (well as Control).get_global_rect(), (well as ScrollContainer).scroll_vertical, (well as ScrollContainer).get_v_scroll_bar().max_value, (well as ScrollContainer).get_v_scroll_bar().page])
+		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s, [turned, of, page, line] %s" % [last.get_global_rect(), (well as Control).get_global_rect(), turns.slice(-8)])
 		n.close()
 		await h.settle(3)
 	dp.close_card()
 	var keeper := int(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	await _holds_in_the_window(dp, keeper)
+	await _goods_for_things(dp, keeper)
 	var deeds0: int = v.session.deeds.log.size()
 	var grain0 := int(_sf().market.stock[&"grain"])
 	_sf().market.stock[&"grain"] = 0
@@ -226,13 +244,38 @@ func _go() -> void:
 	await h.settle(4)
 	h.ok(v.session.deeds.log.size() == deeds0 + 1, "SW12 the second press does it")
 	dp.close_card()
-	await _goods_for_things(dp, keeper)
 	_three_stalls()
 	quit(await h.finish("test_stall_window"))
 
 
+## What stands at the counter when its window opens: what they struck, and what a wanted man pays more. Opened a second time over itself too.
+func _holds_in_the_window(dp: ValleyDeedsPresenter, keeper: int) -> void:
+	var sf := _sf()
+	var slot: int = v.local_slot
+	var plain := sf.buy_price_for(slot, &"iron")
+	sf.strike_deal(slot, keeper, dp._haggle_day(), "buy", 8000)
+	dp._ensure_card()
+	for again: bool in [false, true]:
+		sf.risk_bp[slot] = 20000
+		dp.open_counter(keeper, &"grain")
+		await h.settle(3)
+		var got := sf.buy_price_for(slot, &"iron")
+		h.ok(sf.deal_at_counter(slot, "buy") == 8000 and int(sf.risk_bp.get(slot, 0)) == 20000 and got > plain, "SW16 struck price and the wanted man's both hold%s: %d, plainly %d" % [", opened over itself" if again else "", got, plain])
+	v.valley_gear._exchange.close()
+	await h.settle(3)
+	h.ok(sf.buy_price_for(slot, &"iron") == plain, "SW16 and neither goes with him from the stall: %d of %d" % [sf.buy_price_for(slot, &"iron"), plain])
+	(sf._players[slot]["deals"] as Dictionary).erase(str(keeper))
+
+
 func _loaf(t: ItemTrade) -> ItemModel:
-	return ItemSources.make_all([{"base": "torch", "opts": {}, "salt": 0}], t.ledger().data, GearMaker.context(v.session, 7))[0]
+	return _his_own("torch", t)
+
+
+## A new thing that is honestly the player's (the maker's mark off it: else no keeper takes it).
+func _his_own(base: String, t: ItemTrade) -> ItemModel:
+	var it := ItemSources.make_all([{"base": base, "opts": {}, "salt": 0}], t.ledger().data, GearMaker.context(v.session, 7))[0] as ItemModel
+	it.owner_of_record = 0
+	return it
 
 
 func _three_stalls() -> void:
@@ -240,6 +283,9 @@ func _three_stalls() -> void:
 	var slot := v.local_slot
 	var lines: Array = ValleyDeedsPresenter.stall_cfg()["lines"]
 	var names := func(t: ItemTrade) -> Array: return t.stock.map(func(i: ItemModel) -> String: return i.base_id)
+	var rec := ItemTrade.open(s, slot, "market")._record()      # no stall of this market has been opened yet
+	rec.erase("stalls")
+	rec["bought"] = []
 	var one := ItemTrade.open(s, slot, "market")
 	var loaf := PlayerGear.of(s, slot).take_new(_loaf(one), false)
 	var iid := int(loaf.get("item_id", 0))
@@ -272,7 +318,7 @@ func _goods_for_things(dp: ValleyDeedsPresenter, keeper: int) -> void:
 	var n: ExchangeWindow = v.valley_gear._exchange
 	var shop: ItemTrade = n.shop
 	h.ok(shop.stock.any(func(i: ItemModel) -> bool: return i.base_id.begins_with("good.")) and shop.stock.any(func(i: ItemModel) -> bool: return not i.base_id.begins_with("good.") and not i.base_id.begins_with("paper.")), "SW15 raw goods and his other wares on one counter: %d lines" % n._lines)
-	var knife := ItemSources.make_all([{"base": "wpn.short.dagger", "opts": {}, "salt": 0}], shop.ledger().data, GearMaker.context(v.session, 7))[0] as ItemModel
+	var knife := _his_own("wpn.short.dagger", shop)
 	var iid := int(PlayerGear.of(v.session, slot).take_new(knife, false).get("item_id", 0))
 	_sf().credit_coin(slot, -_sf().coin_of(slot))
 	v.session.purse.reconcile(slot)

@@ -665,7 +665,8 @@ func frame(base_id: String, mine := false) -> bool:
 
 ## A framed line stands whole in its list.
 func _bring_up(key: String) -> void:
-	for _i in 14:                    # (the list has its height only when the columns are fitted, and a line with a long name grows when it is drawn)
+	var stands := 0
+	for _i in 40:                    # (the list has its height only when the columns are fitted, and a line with a long name grows when it is drawn)
 		if not is_inside_tree():
 			return
 		await get_tree().process_frame
@@ -675,6 +676,9 @@ func _bring_up(key: String) -> void:
 		while at != null and not at is ScrollContainer:
 			at = at.get_parent()
 		if at != null:
+			stands = stands + 1 if (at as Control).get_global_rect().grow(0.5).encloses((_socks[key] as Control).get_global_rect()) else 0
+			if stands > 3:              # it has stood whole for some frames: the list is his again
+				return
 			(at as ScrollContainer).ensure_control_visible(_socks[key])
 
 
