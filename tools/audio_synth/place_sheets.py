@@ -57,7 +57,7 @@ def render(d: dict, place: str, seconds: float, now: Callable[[float], dict], se
         t = i * STEP - warm
         x = m.facts(d, now(max(t, 0.0)), t0 + t)
         shut[i] = x["shut"]
-        for name, a in m.heard(d, m.gains(d, place, x, season, weather)).items():
+        for name, a in m.heard(d, m.gains(d, place, x, season, weather), x["town"]).items():
             lines.setdefault(name, np.zeros(steps))[i] = a
         acts.append((m.calls(d, place, x, season, weather), x))
     k1 = 1.0 - math.exp(-STEP / rule["follow_s"])

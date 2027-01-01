@@ -315,10 +315,12 @@ def lordly(sid, doc, colors, looks, H=30.0, style="stiff", attacks=("chop", "swe
 
 @monster
 def barrow_wight():
-    return lordly("barrow_wight", "A barrow-wight: a dead king's man, tall and dry, cold lamps in his sockets, gold on his brow and at his belt, mail gone to rust and a cloak the worms have had. Looks: king in his crown, champion helmed with a shield, thane bareheaded with an axe.",
+    k = lordly("barrow_wight", "A barrow-wight: a dead king's man, tall and dry, cold lamps in his sockets, gold on his brow and at his belt, mail gone to rust and a cloak the worms have had. Looks: king in his crown, champion helmed with a shield, thane bareheaded with an axe.",
                   dict(skin="#7b7a6d", deep="#45443c", light="#a5a391", glow="#69c8f2", rag="#33394a", rag_deep="#1c202b", hair="#8d897b", hair_deep="#58554b", fur="#4b443b", gold="#b08c3c"),
                   {"king": {"parts": ["crown*", "cloak*", "sword_*", "hair", "beard", "belt*"]}, "champion": {"parts": ["helm*", "shield*", "sword_*", "beard", "belt*"], "colors": {"rag": "#4a2c2a", "rag_deep": "#291716"}},
                    "thane": {"parts": ["hair", "beard", "axe_*", "cloak*", "belt*"], "colors": {"hair": "#6b5236", "hair_deep": "#3e2f1f", "rag": "#3a4032", "rag_deep": "#20241b"}}}, H=30.5)
+    guard_clips(k, {"upper_arm_*": [4, 0, 8], "chest": [2, 0, 0]})
+    return k
 
 
 @monster

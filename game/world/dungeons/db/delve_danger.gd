@@ -13,7 +13,22 @@ extends RefCounted
 ## Pure: no nodes, no session. Words from the theme (delve_text.json); core code holds no theme nouns.
 
 
-## {band, ratio, threat, might, size, levels, rooms, bodies, signs: [String], size_line, danger_line, line, rumour,
+static var planted_mumbled := false        # tests: one long row, the danger last of all, as it was
+
+
+static func _cap(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
+## What stands under the mouth's prompt, a row each: the danger, one sign, the size. (The prompt grows to the left: what was too long in one
+## row lost its beginning off the picture.)
+static func told(danger: String, mark: String, size: String) -> String:
+	if planted_mumbled:
+		return "%s: %s; %s" % [_cap(mark), size, danger]
+	return DelveSettings.fill(String(DelveSettings.text().get("prompt_reading", "{danger}.\n{sign}.\n{size}")), {danger = _cap(danger), sign = _cap(mark), size = _cap(size)})
+
+
+## {band, ratio, threat, might, size, levels, rooms, bodies, signs: [String], calm (nothing to warn of), size_row, size_line, danger_line, line, rumour,
 ## setting, setting_name}. `players` who go down together, `skill` the reader's best weapon skill level, `arm` how the weapon in his hand wounds.
 static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill := 0, site_name := "", arm := "") -> Dictionary:
 	var D: Dictionary = DelveSettings.doc().get("danger", {})
@@ -58,12 +73,12 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	var fs := String((T.get("faction_signs", {}) as Dictionary).get(String(plan.get("faction", "")), T.get("faction_sign_default", "")))
 	if fs != "":
 		signs.append(fs)
-	var sig := ", ".join(signs)
-	sig = sig.left(1).to_upper() + sig.substr(1)
+	var calm := band < int(D.get("signs_from", 2))
 	var sid := String(profile.get("id", ""))
-	var line := DelveSettings.fill(String(T.get("prompt_reading", "{signs}: {size}; {danger}")), {signs = sig, size = size_line, danger = danger_line})
+	var size_row := size_line
 	if not bool(profile.get("is_default", true)):
-		line += " " + DelveSettings.fill(String(T.get("setting_word", "({name})")), {name = DelveSettings.name_of(sid)})
+		size_row += " " + DelveSettings.fill(String(T.get("setting_word", "({name})")), {name = DelveSettings.name_of(sid)})
+	var line := told(danger_line, ", ".join(signs) if planted_mumbled else fs if calm and fs != "" else ds, size_row)
 	var rsize := SiteSize.label(plan)              # "an ice cavern, a delve" reads in a rumour; the mouth line is longer
 	rsize = rsize.left(1).to_lower() + rsize.substr(1) if rsize != "" else size_line
 	var rumour := DelveSettings.fill(String(T.get("rumour", "")), {site = site_name, size = rsize, danger_plain = _at(T.get("danger_plain", []), band)}) \
@@ -75,7 +90,7 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	return {
 		band = band, ratio = snappedf(ratio, 0.001), threat = snappedf(threat, 0.001), might = snappedf(might, 0.001),
 		size = size, levels = levels, rooms = rooms, bodies = DelveNumbers.bodies_top(DelveNumbers.packs_for(plan, profile, n)),
-		signs = signs, size_line = size_line, danger_line = danger_line, line = line, rumour = rumour,
+		signs = signs, calm = calm, size_row = size_row, size_line = size_line, danger_line = danger_line, line = line, rumour = rumour,
 		weakness = weak, setting = sid, setting_name = DelveSettings.name_of(sid),
 	}
 

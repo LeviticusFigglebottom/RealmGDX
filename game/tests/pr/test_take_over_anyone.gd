@@ -85,7 +85,9 @@ func _shown() -> Array:
 func _menu(tag: String) -> void:
 	var tmp := OS.get_user_data_dir().path_join("pr_anyone_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	la = FD.make_launcher(self, tmp, tag)
+	FlagonDoor.one_verb = true
 	await _frames(3)
 	menu = la.menu_node
 	view = root
@@ -184,8 +186,8 @@ func _meet(n: int, skip: Array = []) -> Dictionary:
 			if out.size() >= n:
 				return out
 			var key := String(c["key"])
-			if out.has(key) or key in skip:
-				continue
+			if out.has(key) or key in skip or (TownDuty._residents(v) as ValleyResidents).agent(key) == null:
+				continue                                         # a story's figure stands where the story put him: no townsman to walk up to
 			for off: Vector3 in [Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
 				var a := (TownDuty._residents(v) as ValleyResidents).agent(key)
 				LJ.stand(v, a.pos + off, a.pos)
@@ -214,7 +216,7 @@ func _to_hour(h: float) -> void:
 func _card_words() -> String:
 	var o := ValleyOrientation.of(v)
 	var l := o.line()
-	return "%s | %s | %s" % [str(o.road_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
+	return "%s | %s | %s" % [str(o.way_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
 
 
 func _leave() -> void:

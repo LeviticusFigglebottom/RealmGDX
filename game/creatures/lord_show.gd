@@ -16,10 +16,13 @@ static func is_lord(spec: Dictionary) -> bool:
 	return spec.has("trophy")
 
 
-## How bloody a hide is drawn that has bled `blood` (0..1). A few cuts turn a wolf red; a great body shows them and stays what it is.
+## How bloody a hide is drawn that has bled `blood` (0..1). A few cuts turn a wolf red; a great body shows each wound where it was struck
+## (LordWounds, `cuts` of them) and is clean between; one struck where nobody saw it has a little on it.
 const BLOOD_ON_THE_GREAT := 0.42
 
-static func blood_on(spec: Dictionary, blood: float) -> float:
+static func blood_on(spec: Dictionary, blood: float, cuts := 0) -> float:
+	if cuts > 0:
+		return 0.0
 	return clampf(blood, 0.0, 1.0) * (BLOOD_ON_THE_GREAT if is_lord(spec) else 1.0)
 
 
@@ -47,6 +50,35 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	if clips.has("blow"):
 		return ["blow", phase * 0.5 if clip == "rear" else 0.5 + phase * 0.5]
 	return [clip, phase]
+
+
+## A quick blow is told by the body alone: no word on the screen can be read in that time. So where the wind-up is short the body goes
+## up at once, the whole way, and stands there, clear, CLEAR_S before it strikes; the blow falls when it always did. As far as there is
+## time: it is never up in less than QUICKEST_S, or it would jump. A longer wind-up is played as it was made. `wind_s`: the wind-up
+## without the stroke itself. The false strokes keep their own time (`stroke`).
+const CLEAR_S := 0.4
+const QUICKEST_S := 0.14
+const WINDS := {"rear": 1.0, "rear2": 1.0, "rear_2h": 1.0, "rear_c": 1.0, "rear2_c": 1.0, "blow": 0.5, "gaze": 0.8}      # how far of the clip it is
+static var planted_slow := false         # (test: every wind-up spread over its time, as it was)
+
+## (He is as good as up a little after the middle of it, so it may last longer than what CLEAR_S leaves.)
+static func raise_s(wind_s: float) -> float:
+	return maxf(1.7 * (wind_s - CLEAR_S), QUICKEST_S)
+
+
+static func wound(clip: String, phase: float, wind_s: float) -> float:
+	if planted_slow or not WINDS.has(clip) or wind_s < 0.05:
+		return phase
+	var top := float(WINDS[clip])
+	var quick := raise_s(wind_s)
+	if wind_s <= quick:
+		return phase
+	return top * (1.0 - pow(1.0 - clampf(phase / top * wind_s / quick, 0.0, 1.0), 3.0))
+
+
+## By which part of a wind-up a blow from a side has turned the body.
+static func turned_by(wind_s: float) -> float:
+	return 0.5 if planted_slow else minf(0.5, raise_s(wind_s) / maxf(wind_s, 0.05))
 
 
 ## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
@@ -110,6 +142,20 @@ static func maimed(spec: Dictionary, rec: Dictionary, clip: String, phase: float
 static func face(spec: Dictionary, now: int, n: int) -> int:
 	var i := (spec.get("coats", {}) as Dictionary).keys().find(["", "second", "third"][clampi(n, 0, 2)])
 	return i if n > 0 and i >= 0 else now
+
+
+## A hall had `figure` show a clip that neither his body's file nor the people's acts have: he stands there in his common pose. Said once
+## for each, so that it is not lost in silence again (the smugglers' queen had none of her acts for weeks).
+static var undrawn := {}                 # "figure: clip" -> true
+
+static func nobody_draws(spec: Dictionary, figure: String, clip: String) -> bool:
+	if clip == "" or (is_lord(spec) and (spec.get("clips", {}) as Dictionary).has(clip)) or PersonActs.has(clip) and PersonFoe.rows().has(figure):
+		return false
+	var k := "%s: %s" % [figure, clip]
+	if not undrawn.has(k):
+		undrawn[k] = true
+		push_warning("LordShow: nobody draws " + k)
+	return true
 
 
 ## What the hall makes of him besides his blows: `show` {clip, from, s} in his record is played before everything, once over `s`

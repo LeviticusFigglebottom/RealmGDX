@@ -42,13 +42,36 @@ static func ware_of(rec: Dictionary, good: String) -> String:
 	return String(wares[0])
 
 
+## A village and its outlying hamlets (`of`: the village's hamlet_id) are one settlement, one name and one market: the village's own record, with
+## what its hamlets make beside what it makes itself, and without what it need not send away for.
+static func parishes(recs: Array) -> Array:
+	var out: Array = []
+	for r: Dictionary in recs:
+		if r.has("of"):
+			continue
+		var own := recs.filter(func(o: Dictionary) -> bool: return o.has("of") and int(o["settlement_id"]) == int(r["settlement_id"]))
+		if own.is_empty():
+			out.append(r)
+			continue
+		var p := r.duplicate()
+		var makes: Array = (r.get("makes", []) as Array).duplicate()
+		for o: Dictionary in own:
+			for g: Variant in o.get("makes", []):
+				if not makes.has(g):
+					makes.append(g)
+		p["makes"] = makes
+		p["lacks"] = (r.get("lacks", []) as Array).filter(func(l: Dictionary) -> bool: return not makes.has(l["good"]))
+		out.append(p)
+	return out
+
+
 ## `recs`: the settlement records of the country ({settlement_id, name, pos, makes, wares, lacks}); `home` {settlement_id, name, pos}: the
 ## journey's home, which has no niche: it sells what `doc.home` says and sends to the nearest for what they live by.
 static func pairs(recs: Array, home: Dictionary) -> Array:
 	if planted == "none":
 		return []
 	var by := {}
-	for r: Dictionary in recs:
+	for r: Dictionary in (recs if planted == "last_hamlet" else parishes(recs)):
 		if int(r.get("settlement_id", 0)) != 0 and not (r.get("makes", []) as Array).is_empty():
 			by[int(r["settlement_id"])] = r
 	var keys: Array = by.keys()

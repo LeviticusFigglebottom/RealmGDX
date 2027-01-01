@@ -230,6 +230,7 @@ func _notification(what: int) -> void:
 ## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
 func _rebake() -> void:
 	_heads.clear()
+	TickSmooth.carries_anew(get_parent())        # (the new skin moves with what hangs on it from its first frame)
 	for sk in skins:
 		if is_instance_valid(sk):
 			remove_child(sk)
@@ -2121,6 +2122,7 @@ func _stow_step() -> void:
 				shell.set_meta(&"for_stow", true)
 				it.add_child(shell)
 				it.transform = ArmsWorn.seated(self, it, &"arms_back" if ArmsWorn.on_back(it) else &"arms_hip")
+			seat_board()
 		else:
 			it.get_parent().remove_child(it)
 			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
@@ -2131,6 +2133,7 @@ func _stow_step() -> void:
 			if shell != null and shell.has_meta(&"for_stow"):
 				it.remove_child(shell)
 				shell.queue_free()
+			seat_board()
 
 
 ## The sculpture has come, or he is dressed anew: what hangs on him is laid against the body he has now (GearSeat).
@@ -2139,6 +2142,7 @@ func _seat_gear() -> void:
 	var sh := held(&"weapon_l")
 	if sh != null and sh.get_parent() != null and sh.get_parent().name in ["shield_back", "buckler_belt"]:
 		sh.transform = _sling_place(sh, StringName(sh.get_parent().name))
+		_seat_over_board()
 	var q := (bones[&"hips"] as Node3D).get_node_or_null(^"Quiver") as Node3D
 	if q != null:
 		_seat_quiver(q)
@@ -2340,10 +2344,8 @@ func _swing_hung() -> void:
 		return
 	var t := _body.transform * _body_space(bones[&"torso"] as Node3D)
 	var beneath := Vector2(-9.0, 0.0)
-	for name in OVER_CLOAK:                  # (the board last: it lies over the others)
+	for name in _back_order():
 		var at := sockets.get(name) as Node3D
-		if at == null or at.get_child_count() == 0:
-			continue
 		if name == &"stow_back" and _shares(&"arms_back"):
 			at.transform = (sockets[&"arms_back"] as Node3D).transform
 			continue
@@ -2353,8 +2355,8 @@ func _swing_hung() -> void:
 		var low := (t * (base * _foot_of(at))).y
 		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
-		if name == &"shield_back" and up > SHORT:           # he sits: a long board lies aslant behind him rather than over his head
-			var most := SLANT * smoothstep(SHORT, 0.3, up)
+		if up > SHORT and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2373,6 +2375,11 @@ func _swing_hung() -> void:
 
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
+const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
+
+
+func _is_bow(at: Node3D) -> bool:
+	return at.get_child_count() > 0 and String(at.get_child(0).get_meta(&"archetype", "")) == "recurve_bow"
 
 
 ## `base` with what hangs at `at` turned about its own middle, flat to his back.
@@ -2478,6 +2485,37 @@ func sling(stance: StringName) -> void:
 	at.add_child(sh)
 	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
+	_seat_over_board()
+
+
+## What hangs under the board on his back has changed: it is laid anew, and what lies over it.
+func seat_board() -> void:
+	var sh := held(&"weapon_l")
+	if sh != null and sh.get_parent() != null and sh.get_parent().name == &"shield_back":
+		sh.transform = _sling_place(sh, &"shield_back")
+		_seat_over_board()
+
+
+func _seat_over_board() -> void:
+	for pair: Array in [[&"arms_back", &"arms_back"], [&"stow_back", &"arms_back"], [&"arms_back_l", &"arms_back_l"]]:
+		var at := sockets.get(pair[0]) as Node3D
+		if at != null and is_instance_valid(at):
+			for it in at.get_children():
+				if ArmsWorn.lies_flat(it) and not it.is_queued_for_deletion():
+					(it as Node3D).transform = ArmsWorn.seated(self, it as Node3D, pair[1])
+
+
+## The things on his back in the order they lie, from his skin out: the board over what is long, a crossbow over the board.
+func _back_order() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var last: Array[StringName] = []
+	for name in OVER_CLOAK:
+		var at := sockets.get(name) as Node3D
+		if at == null or not is_instance_valid(at) or at.get_child_count() == 0:
+			continue
+		(last if at.get_children().any(func(n: Node) -> bool: return ArmsWorn.lies_flat(n)) else out).append(name)
+	out.append_array(last)
+	return out
 
 
 ## In the sling socket's axes: the shield turned across by its SLING_TILT (on the back), its back against the socket
@@ -2511,7 +2549,8 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
 	var lie := Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
 	# ... and that is against him as he is drawn and dressed (GearSeat), over whatever hangs there already.
-	var here := Transform3D((sockets[to] as Node3D).basis, (sockets[to] as Node3D).get_meta(&"seat", (sockets[to] as Node3D).position))
+	# (its place as it was made: the socket itself leans and turns with him from frame to frame, _swing_hung)
+	var here := Transform3D(Basis(Vector3.UP, PI) if back else (sockets[to] as Node3D).basis, (sockets[to] as Node3D).get_meta(&"seat", (sockets[to] as Node3D).position))
 	if back:
 		return here.inverse() * GearSeat.against(self, &"torso", sh, here * lie, Vector3.FORWARD, here.origin, 0.0, 0.5, 0.5, -0.05, ArmsWorn.on_his_back(self))
 	return here.inverse() * GearSeat.against(self, &"hips", sh, here * lie, Vector3.RIGHT, here.origin, 0.0, 0.35, 0.0)

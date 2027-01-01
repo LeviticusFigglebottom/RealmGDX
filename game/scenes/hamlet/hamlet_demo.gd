@@ -505,6 +505,7 @@ func _setup_world_hud() -> void:
 	world_hud.modal_state_changed.connect(_on_world_hud_modal_state_changed)
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+		world_hud.onboarding_overlay.put_away(local_slot)
 
 
 func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
@@ -919,6 +920,7 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 	HamletTalk.of(self).bind_people()  # WS3: the hamlet's own people to talk to, bound like the ledger above
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+		world_hud.onboarding_overlay.put_away(local_slot)
 
 
 ## Registers a rectangular water volume (voxel coords) into HamletDemo's live SwimController WaterField.
@@ -1369,7 +1371,7 @@ func use_interact_target(t: Dictionary) -> bool:
 		ValleyUplandPlace.SPEC_KIND:
 			return upland_place.open(String(t.get("ref", "")))
 		"talk":
-			return HamletTalk.of(self).talk_to_key(String(t.get("key", "")))
+			return HamletTalk.of(self).use_key(String(t["key"]))
 		"station":
 			return hamlet_stations != null and is_instance_valid(hamlet_stations) \
 				and bool(hamlet_stations.open_station(String(t.get("site_id", "")), local_slot).get("ok", false))

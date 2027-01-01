@@ -249,8 +249,40 @@ func subjects(lv: Node) -> Array:
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
 	out.append_array(_trade_subjects(lv))
+	out.append_array(_made_subjects(lv, rds, near))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
+	return out
+
+
+## The places under the ground that SiteComposer laid out (SiteMade), at their mouths. The one of topics.made.first is what an innkeeper
+## speaks of before anything else. Quiet ones (cleared) are no news.
+func _made_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w := lv.get(&"world") as Object
+	var region: Object = w.get(&"region") if w != null else null
+	var design: Object = region.get(&"design") if region != null else null
+	if design == null:
+		return out
+	var mt: Dictionary = _words("topics").get("made", {})
+	var words: Dictionary = {}
+	for e: Dictionary in design.get(&"entrances"):
+		if not e.has("made"):
+			continue
+		if words.is_empty():
+			words = SiteComposer.data().get("words", {})
+		var idea := String(e["made"]).trim_prefix(SiteComposer.HEAD)
+		idea = idea.left(idea.rfind("_"))
+		var topic := String((mt.get("ideas", {}) as Dictionary).get(idea, ""))
+		var name := String((words.get(idea, {}) as Dictionary).get("name", ""))
+		if topic == "" or name == "":
+			continue
+		var m: Vector2 = e["mouth"]
+		var at := Vector3(m.x, 0.0, m.y)
+		var save := ValleySiteDungeons.save_of(_session(lv))
+		var done := save != null and int(save.site_state(String(e["plan_site"])).get("cleared", 0)) == 1
+		out.append({"id": "made:" + String(e["plan_site"]), "topic": topic, "level": 0 if done else 2, "name": name, "pos": at,
+			"road": nearest_road(rds, at, near), "source": "made", "first": idea == String(mt.get("first", ""))})
 	return out
 
 
@@ -831,14 +863,22 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		var resp: Dictionary = svc.call(&"choose", pid, npc, choice)
 		lines = (resp.get("lines", []) as Array).duplicate(true)
 		menu = resp.get("menu", [])
-		if not teller.is_empty():
+		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer. What finds no
+		# room is not told yet; he hears it when he asks again.
+		var room := news_room(lines)
+		if not teller.is_empty() and room > 0:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
+				room -= 1
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 else ""      # who wants the realm's chair, by name: after this he can ask what others think of them
+		if claim != "":
+			lines.append({"who": npc, "text": claim, "kind": "rumour"})
+			room -= 1
 		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
 		var sess := _session(host)
 		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,
-			String(teller.get("id", "talk:%d" % npc))) if sess != null else {}
+			String(teller.get("id", "talk:%d" % npc))) if sess != null and room > 0 else {}
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
@@ -881,6 +921,13 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 
 
 const OTHER_BOOK := "other_side"
+const NEWS_MOST := 3
+static var planted_all_at_once := false      # op_lint: static ok, tests only (test_news_asked_for NA1): everything there is, in one breath
+
+
+## How much more news goes into an answer that has these lines already.
+static func news_room(lines: Array) -> int:
+	return 9 if planted_all_at_once else maxi(0, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
 
 
 ## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.

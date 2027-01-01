@@ -5,6 +5,7 @@ extends RefCounted
 ## was sold off a board this week stays sold, and what the player sold stands there to be bought back: both live in the
 ## journey record, so they are saved with it.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SHOP_ASKS := 1.2
 const SHOP_PAYS := 0.55
 const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap to be used, and nobody buys it on (lane N)
@@ -26,6 +27,7 @@ var place := 0
 var stock: Array[ItemModel] = []          # what stands on the boards now
 var _tags := {}                           # item instance -> {"n": plan index} | {"back": index}
 var _key := ""
+var _back_cp := {}                        # item id -> what he gave for it while this window stood open: he lets it go again for that
 
 
 static func open(p_session: ValleySession, p_slot: int, p_keeper: String, p_place := 0) -> ItemTrade:
@@ -116,15 +118,23 @@ func ledger() -> ItemLedger:
 
 
 func ask(it: ItemModel) -> int:
+	if _back_cp.has(it.item_id) and (_tags.get(it, {}) as Dictionary).has("back"):
+		return int(_back_cp[it.item_id])
 	return maxi(1, ceili(float(GearCatalog.price_cp(it)) * SHOP_ASKS * _index_for(it)))
 
 
-func pays(it: ItemModel) -> int:
+## `more`: how many of its make lie on the counter before it.
+func pays(it: ItemModel, more := 0) -> int:
 	var st := _own_work(it)
 	if st != "":
 		return int(StationCraft.of(session).quote(session, slot, st, it).get("price", 1))
-	var had := int((_record().get("makes", {}) as Dictionary).get(it.base_id, 0))
+	var had := bought_alike(it) + more
 	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX) * maxf(SAME_LEAST, 1.0 - SAME_OFF * float(had))))
+
+
+## Pieces of this make he has bought of the player this week.
+func bought_alike(it: ItemModel) -> int:
+	return int((_record().get("makes", {}) as Dictionary).get(it.base_id, 0))
 
 
 ## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it
@@ -135,8 +145,29 @@ func _own_work(it: ItemModel) -> String:
 	return StationCraft.station_for_kind(String(it.template_kind)) if w is Dictionary else ""
 
 
-## "" when this keeper would take it, else why not, in his words.
-func refuses(it: ItemModel) -> String:
+## "" when this keeper would take it, else why not, in his words. `barter`: it lies on the counter with other things, and
+## what he can lay out is reckoned for all of it together (offer).
+## Why he will not have `it`, in a word or two for a line of a list ("" = he takes it); the whole sentence is refuses().
+func refuses_short(it: ItemModel, barter := false) -> String:
+	if refuses(it, barter) == "":
+		return ""
+	var why := "paid_out"
+	if it.craft_spec.has(ValleyGear.LOAN_KEY):
+		why = "lent"
+	elif it.craft_spec.has(MARK_KEY):
+		why = "marked"
+	elif it.is_stolen():
+		why = "stolen"
+	elif keeper == "smith" and not GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"]:
+		why = "not_his_trade"
+	elif TableRules.spoilt(ledger(), it, int(session.chronicle.call(&"get_tick"))):
+		why = "spoilt"
+	elif GearCatalog.kind(it) == &"curio" and _own_work(it) == "":
+		why = "unknown"
+	return ScreenWords.w("items.trade_window.no." + why)
+
+
+func refuses(it: ItemModel, barter := false) -> String:
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		return "That is %s's. Give it back to him." % String(it.craft_spec[ValleyGear.LOAN_KEY])
 	if it.craft_spec.has(MARK_KEY):
@@ -155,7 +186,7 @@ func refuses(it: ItemModel) -> String:
 			return "I have paid out all I can for your work today. Bring it another morning."
 	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
-	if st == "" and k != &"curio" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
+	if not barter and st == "" and k != &"curio" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
 		return "I have laid out all I can today. Bring it another morning."
 	return ""
 
@@ -168,6 +199,17 @@ func day_purse() -> int:
 func paid_today() -> int:
 	var p: Array = _record().get("paid", [])
 	return int(p[1]) if p.size() == 2 and int(p[0]) == _day() else 0
+
+
+## What is left in this keeper's purse for the player's finds today.
+func left_today() -> int:
+	return maxi(0, day_purse() - paid_today())
+
+
+## He would take `it`, but what he has left today does not reach for it: only against wares of his. (The first thing of a day he takes
+## whatever it costs; work of his own hand and curios are paid out of another purse.)
+func past_purse(it: ItemModel) -> bool:
+	return paid_today() > 0 and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
 
 
 func _day() -> int:
@@ -226,3 +268,140 @@ func sell(iid: int) -> Dictionary:
 		(rec["bought"] as Array).remove_at(0)
 	_lay_out()
 	return {"ok": true, "got_cp": got}
+
+
+# ------------------------------------------------------------------------------------------ the counter: goods against goods
+
+## What stands between the two piles: the player gives `give` (ledger ids), takes `take` (things of `stock`).
+## {ok, get_cp, cost_cp, net_cp (> 0: he pays the player), out_cp (coin out of his day's purse), error}
+func offer(give: Array[int], take: Array[ItemModel]) -> Dictionary:
+	var got := 0
+	var own := 0                         # sold on at once by another purse (StationCraft)
+	var curio := 0                       # no part of the day's purse
+	var alike := {}
+	var own_n := {}
+	var loose := 0
+	var no := ""
+	for iid: int in give:
+		var it := ledger().get_item(slot, iid)
+		if it == null or ledger().is_away(slot, iid):
+			return {"ok": false, "error": "You do not have it on you."}
+		no = refuses(it, true) if no == "" else no
+		var cp := pays(it, int(alike.get(it.base_id, 0)))
+		alike[it.base_id] = int(alike.get(it.base_id, 0)) + 1
+		got += cp
+		var st := _own_work(it)
+		if st != "":
+			own += cp
+			var row: Array = own_n.get_or_add(st, [0, 0])
+			row[0] = int(row[0]) + 1
+			row[1] = int(row[1]) + cp
+			var q := StationCraft.of(session).quote(session, slot, st, it)
+			if no == "" and (int(q["sold_today"]) + int(row[0]) > int(q["sales_cap"]) or int(row[1]) > int(q["purse_left"])):
+				no = "I have paid out all I can for your work today. Bring it another morning."
+		elif GearCatalog.kind(it) == &"curio":
+			curio += cp
+		else:
+			loose += 1
+	var cost := 0
+	for it: ItemModel in take:
+		if not _tags.has(it):
+			return {"ok": false, "error": "It is no longer for sale."}
+		cost += ask(it)
+	var net := got - cost
+	var out := maxi(0, net - own - curio)
+	var purse := session.purse.reconcile(slot)
+	if no == "" and purse + net < 0:
+		no = "You are %s short." % VoiceWords.money(-(purse + net))
+	# (as over the counter one by one: the first thing of a day he takes whatever it costs)
+	if no == "" and out > 0 and paid_today() + out > day_purse() and (paid_today() > 0 or loose > 1):
+		no = "I can lay out %s more today. Take something of mine for the rest." % VoiceWords.money(left_today()) if left_today() > 0 else "I have laid out all I can today. Take something of mine for it."
+	return {"ok": no == "" and not (give.is_empty() and take.is_empty()), "get_cp": got, "cost_cp": cost, "net_cp": net, "out_cp": out, "error": no}
+
+
+## Hands over both piles and what coin is left between them, all of it or nothing.
+func deal(give: Array[int], take: Array[ItemModel]) -> Dictionary:
+	var r := offer(give, take)
+	if not bool(r["ok"]):
+		return r
+	var led := ledger()
+	var rec := _record()
+	var coin := -int(r["cost_cp"])
+	var sold: Array[ItemModel] = []
+	var gave: Array[int] = []
+	for iid: int in give:
+		var it := led.get_item(slot, iid)
+		var st := _own_work(it)
+		if st != "":
+			StationCraft.of(session).sell_item(session, slot, st, iid)
+			continue
+		gave.append(pays(it))
+		coin += gave[-1]
+		var makes: Dictionary = rec.get("makes", {})
+		makes[it.base_id] = int(makes.get(it.base_id, 0)) + 1
+		rec["makes"] = makes
+		sold.append(it)
+	session.purse.reconcile(slot)
+	var me := int(led.slot_state(slot).get("person_id", 0))
+	var back: Array[int] = []
+	var back_sum := 0
+	for it: ItemModel in take:
+		var cost := ask(it)
+		var tag: Dictionary = _tags[it]
+		if tag.has("n"):
+			(rec["sold"] as Array).append(int(tag["n"]))
+		else:
+			back.append(int(tag["back"]))
+			if _back_cp.has(it.item_id):          # taken back before he left: as if it had never been sold
+				back_sum += cost if GearCatalog.kind(it) != &"curio" else 0
+				_back_cp.erase(it.item_id)
+				(rec["makes"] as Dictionary)[it.base_id] = maxi(0, int((rec["makes"] as Dictionary).get(it.base_id, 0)) - 1)
+		it.owner_of_record = me
+		it.holder_id = me
+		it.record_event("traded", led.current_tick, led.current_year, me, "you", session.recorded_name(place), "Bought for %s" % VoiceWords.money(cost))
+	back.sort()
+	back.reverse()
+	for i: int in back:
+		(rec["bought"] as Array).remove_at(i)
+	session.surfaces.credit_coin(slot, coin)
+	session.purse.adopt(slot)
+	rec["paid"] = [_day(), maxi(0, paid_today() + int(r["out_cp"]) - mini(back_sum, maxi(0, -int(r["net_cp"]))))]
+	for i in sold.size():
+		var it := sold[i]
+		led.remove_item(slot, it.item_id)
+		it.owner_of_record = 0
+		it.holder_id = 0
+		_back_cp[it.item_id] = gave[i]
+		(rec["bought"] as Array).append(it.to_save_dict())
+	while (rec["bought"] as Array).size() > maxi(KEEP_BOUGHT, _back_cp.size()):
+		(rec["bought"] as Array).remove_at(0)
+	var gear := PlayerGear.of(session, slot)
+	for it: ItemModel in take:
+		gear.take_new(it)
+	_lay_out()
+	return r
+
+
+## Did the player sell him this one?
+func was_mine(it: ItemModel) -> bool:
+	return (_tags.get(it, {}) as Dictionary).has("back")
+
+
+## In one line, why it costs what it costs. `mine`: the player offers it.
+func why(it: ItemModel, mine: bool) -> String:
+	if mine and _own_work(it) != "":
+		return "Your own work. It goes for what such work fetches here."
+	if not mine and _back_cp.has(it.item_id):
+		return "You sold him this just now. He lets it go again for the same coin."
+	var had := bought_alike(it)
+	if mine and had > 0:
+		return "He has bought %s like it from you this week, and gives less for each." % VoiceWords.count(had, "piece")
+	var st := String(it.condition.get("state", "sound"))
+	if st in ["damaged", "broken"]:
+		return "It is %s, and that takes most of its worth away." % ("broken" if st == "broken" else "badly worn")
+	var dear := _index_for(it, mine)
+	if dear >= 1.12:
+		return "Such things are dear here this week."
+	if dear <= 0.88:
+		return "Such things are cheap here this week."
+	return "He has to sell it on, so he gives about half its worth." if mine else "Its fair worth, and a fifth for the keeper."

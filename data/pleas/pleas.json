@@ -16,8 +16,10 @@
   "prompt_after": "[@interact] Hear what {who} has to say",
   "from": "from {town}",
   "bound": "bound for {town}",
-  "see": "Ask for {who}: {where}, by day.",
+  "see": "Ask for {who}, {where}, by day.",
   "grain_here": "Buy grain at the market and give it at the tithe granary.",
+  "grain_notice": "{town} is running out of grain, and asks whoever has any to spare. {way}",
+  "grain_line": "Grain for {town}: {way}",
   "take": "I'll see what I can do",
   "take_hint": "It goes in your journal.",
   "taken": "You have given your word.",
@@ -28,8 +30,8 @@
   "fact_money": "Your purse",
   "fact_where": "Where",
   "fact_time": "Time left",
-  "objective": "{who}, {where}. {why}",
-  "objective_day": "{who}, {where}, by day. {why}",
+  "objective": "{who}, {where}: {why}",
+  "objective_day": "{who}, {where}, by day: {why}",
   "pin": "{who} ({title})",
   "pin_asks": "{who} asks for help ({title})",
   "pin_after": "{who} has a word for you ({title})",
@@ -46,6 +48,7 @@
  },
  "kinds": {
   "debt": {
+   "notice": "{a} owes {b} {sum}, and {b} will have it, or the loom. Somebody with a cool head is asked for.",
    "whom": "a",
    "money": {
     "sum": [
@@ -93,11 +96,11 @@
       "met_a"
      ],
      "who": "b",
-     "why": "{a} owes {sum}. {b} wants it now."
+     "why": "hear why {b} wants the {sum} now."
     },
     {
      "who": "a",
-     "why": "A debt of {sum} to {b}, and a door with a number chalked on it."
+     "why": "hear how {a} came to owe {b} {sum}."
     }
    ],
    "says": {
@@ -211,6 +214,7 @@
    }
   },
   "feud": {
+   "notice": "{a} says {b} moved the boundary stone. {b} says it moved by itself. Would somebody please go and look at it.",
    "whom": "a",
    "money": {
     "pay": [
@@ -255,18 +259,18 @@
       "met_b"
      ],
      "who": "a",
-     "why": "You have heard them both. Settle it."
+     "why": "settle it, now you have heard them both."
     },
     {
      "if": [
       "met_a"
      ],
      "who": "b",
-     "why": "Hear the other side."
+     "why": "hear the other side."
     },
     {
      "who": "a",
-     "why": "A boundary stone, and two houses that both moved it."
+     "why": "hear about the boundary stone that moves."
     }
    ],
    "says": {
@@ -361,6 +365,7 @@
    }
   },
   "missing_person": {
+   "notice": "{x} has not been home for three nights. {k} asks anybody going out of the gate to look.",
    "whom": "x",
    "variants": [
     "left",
@@ -431,25 +436,25 @@
       "word"
      ],
      "who": "k",
-     "why": "Tell {k} what you found."
+     "why": "tell {k} what you found."
     },
     {
      "if": [
       "met_x"
      ],
      "who": "h",
-     "why": "{h} is holding {x}."
+     "why": "get {x} back."
     },
     {
      "if": [
       "met_k"
      ],
      "who": "x",
-     "why": "{x} was last seen there."
+     "why": "speak to {x}, and see what is wrong."
     },
     {
      "who": "k",
-     "why": "{x} has not come home."
+     "why": "ask when {x} was last seen."
     }
    ],
    "says": {
@@ -637,6 +642,7 @@
    }
   },
   "caravan_missing": {
+   "notice": "Two wagons of {good}, {haul}, are four days late. {g} pays whoever gets them in.",
    "whom": "g",
    "variants": [
     "stuck",
@@ -712,18 +718,18 @@
       "met_d"
      ],
      "who": "h",
-     "why": "{h} is holding the wagons."
+     "why": "get the wagons back."
     },
     {
      "if": [
       "met_g"
      ],
      "who": "d",
-     "why": "The wagons were last seen there."
+     "why": "speak to {d} about the wagons."
     },
     {
      "who": "g",
-     "why": "Wagons {haul}, days late."
+     "why": "ask about the wagons {haul}, days late."
     }
    ],
    "says": {
@@ -875,6 +881,7 @@
    }
   },
   "threat": {
+   "notice": "There is a band on the road, living off whoever uses it. {w} will pay to see the end of it.",
    "whom": "s",
    "variants": [
     "band"
@@ -929,11 +936,11 @@
       "met_w"
      ],
      "who": "s",
-     "why": "The one who speaks for the band."
+     "why": "get the band to leave."
     },
     {
      "who": "w",
-     "why": "Somebody out there is living off this town."
+     "why": "ask who is living off this town."
     }
    ],
    "says": {
@@ -1003,6 +1010,7 @@
    }
   },
   "lost_item": {
+   "notice": "Lost: {item}. It was {g}'s mother's. {g} will pay to have it back, and will not ask where it was.",
    "whom": "g",
    "money": {
     "sum": [
@@ -1054,18 +1062,18 @@
       "have"
      ],
      "who": "g",
-     "why": "You have what was lost."
+     "why": "give back what was lost."
     },
     {
      "if": [
       "met_g"
      ],
      "who": "h",
-     "why": "{h} has been seen with it."
+     "why": "ask {h} for the lost thing."
     },
     {
      "who": "g",
-     "why": "Something is gone from the shelf."
+     "why": "ask what is gone from the shelf."
     }
    ],
    "says": {
@@ -1167,6 +1175,7 @@
    }
   },
   "ambition_blocked": {
+   "notice": "{a} offers a fair price for the lease of the mill, for the third time. {b} says no, for the third time.",
    "whom": "b",
    "money": {
     "cost": [
@@ -1211,18 +1220,18 @@
       "met_b"
      ],
      "who": "b",
-     "why": "You have heard them both. Settle it."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
      "if": [
       "met_a"
      ],
      "who": "b",
-     "why": "{b} will not sell."
+     "why": "ask why {b} will not sell the mill lease."
     },
     {
      "who": "a",
-     "why": "{a} wants the lease on the mill, and {b} will not sell it."
+     "why": "hear why {a} wants the lease on the mill."
     }
    ],
    "says": {
@@ -1309,6 +1318,7 @@
    }
   },
   "threat_wolves": {
+   "notice": "Wolves, seven sheep so far. {w} has money from the common chest for whoever puts a stop to it.",
    "whom": "w",
    "money": {
     "pay": [
@@ -1356,11 +1366,11 @@
       "met_w"
      ],
      "who": "s",
-     "why": "The flock the wolves have been at."
+     "why": "keep the wolves off the flock."
     },
     {
      "who": "w",
-     "why": "Wolves have been in among the sheep."
+     "why": "ask about the wolves among the sheep."
     }
    ],
    "says": {

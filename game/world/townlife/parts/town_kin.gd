@@ -8,12 +8,18 @@ extends RefCounted
 ## Whoever takes over a life that answers to a lord meets the one they are wed to, else the one their household owes.
 ## Words and numbers: the theme's `towns/kin.json`. The body is KinCaller; the card is the shared interaction card.
 ##
+## A past made in the creator is with one of the walked town's own (`own` in kin.json; JourneyStart.own_town_tie): nobody calls
+## him in the street, for his past is no first errand. He may speak of it to them from the first day (a kept row in their talk),
+## and once his first line is over they speak of it themselves. Their words are the talks past_*.json, whose owner this is; the
+## sum is the tie's own (`sum`), the same in the creator, on the card, in the journal and in the talk.
+##
 ## Per player slot: TownLifeLog.part(slot, "kin"): {v, sid, kind, pid (String: ids are 64 bits), key (a resident standing
 ## in, else ""), caller, role, op (-100..100), state (due | asked | taken | done | refused | late | over), step (0 | 1
 ## done), world (whose words of `by_world`, "" the plain ones; absent in older saves), start (day it was made), day (day of the last word), quiet (minute it may begin)}. Made once, on a fresh journey
 ## (`journey.kin`, ValleySession.boot); an older save has neither and plays on without it. No draws: which greeting is told
 ## follows from the world's seed and the person. MULTIPLAYER_READY.
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const _ThemeData = preload("res://themes/theme_data.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _PlayerWords = preload("res://ui/kit/player_words.gd")
@@ -87,14 +93,16 @@ func _begin(lv: Node) -> void:
 	if planted_nobody or not (j is Dictionary) or String((j as Dictionary).get("kin", "")) == "":
 		return
 	var who := caller_of(s, lv)
-	if who.is_empty():
-		return                                  # nobody lives here yet: next tick
+	if who.is_empty() or not who.has("own") and OneVoice.held(lv):
+		return                                  # nobody lives here yet: next tick; or he has his first worry still, and is called by nobody
 	(j as Dictionary)["kin"] = ""
 	var today := TownLife.today(lv)
 	TownLifeLog.of(s).slot(TownLife._slot(lv))["parts"][PART] = {"v": VERSION, "sid": str(int(s.get(&"active_settlement_id"))), "kind": who["kind"],
 		"pid": str(int(who.get("pid", 0))), "key": String(who.get("key", "")), "caller": String(who["name"]), "role": String(who["role"]), "world": world_of(s, String(who["kind"])),
 		"op": int(((doc()["kinds"] as Dictionary)[who["kind"]] as Dictionary).get("op", 0)), "state": "due", "step": 0,
 		"start": today, "day": today, "quiet": int(TownLife.now_min(lv)) + int(doc().get("start_quiet_min", 30))}
+	if who.has("own"):
+		TownLifeLog.of(s).slot(TownLife._slot(lv))["parts"][PART].merge({"own": true, "sum": int(who["sum"])})
 
 
 ## Who comes: {kind, pid, name, role, key}. The opening tie's own person where they live here and may walk a street; the
@@ -112,6 +120,10 @@ static func caller_of(s: Object, lv: Node) -> Dictionary:
 		if n is Dictionary and int((n as Dictionary).get("id", 0)) == me:
 			spouse = int((n as Dictionary).get("spouse", 0))
 			high = String((n as Dictionary).get("role", "")) in (doc().get("high_roles", []) as Array)
+	if String(op.get("partner_key", "")) != "" and kinds.has(kind):
+		var r0 := TownDuty._residents(lv)
+		var a0: Object = r0.agent(String(op["partner_key"])) if r0 != null else null
+		return {} if a0 == null else {"kind": kind, "pid": 0, "key": String(op["partner_key"]), "name": String(a0.get(&"speaker")), "role": "", "own": true, "sum": int(op.get("sum_cp", 0))}
 	var folk: Array = LostPeople.without(s.get(&"chronicle"), _JourneyStart.settlement_residents(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), me)).filter(
 		func(p: Dictionary) -> bool: return not String(p.get("role", "")) in ["ruler", "child"] and int(p.get("age", 0)) >= 16)
 	if not kinds.has(kind):                       # a lord's own (liege), or a tie this part has no words for
@@ -153,10 +165,21 @@ static func say(lv: Node, rec: Dictionary, text: String) -> String:
 	var full := full_name(lv)
 	var role := String(rec["role"]).replace("_", " ")
 	var v := {"full": full, "name": full.get_slice(" ", 0), "caller": String(rec["caller"]), "who": String(rec["caller"]) + (" the " + role if role != "" else ""),
-		"sum": VoiceWords.money(int(k.get("pay", 0))), "gift": VoiceWords.money(int(k.get("gift", 0)))}
+		"where": String((doc().get("own", {}) as Dictionary).get(String(rec.get("kind", "")), {}).get("where", "")) if is_own(rec) else String((doc().get("words", {}) as Dictionary).get("where", "")),
+		"sum": VoiceWords.money(sum_of(rec)), "gift": VoiceWords.money(int(k.get("gift", 0)))}
 	for t: String in v:
 		text = text.replace("{%s}" % t, String(v[t]))
 	return text
+
+
+## Is the one of his past a person of the walked town, spoken to in their own talk?
+static func is_own(rec: Dictionary) -> bool:
+	return bool(rec.get("own", false))
+
+
+## What is asked of him, in coppers: the tie's own sum, else its kind's.
+static func sum_of(rec: Dictionary) -> int:
+	return int(rec["sum"]) if int(rec.get("sum", 0)) > 0 else int(kind_doc(rec).get("pay", 0))
 
 
 static func word(lv: Node, rec: Dictionary, key: String) -> String:
@@ -182,6 +205,17 @@ static func goal(lv: Node) -> String:
 	return word(lv, rec, "goal_report") if int(rec["step"]) > 0 else say(lv, rec, String((kind_doc(rec)["step"] as Dictionary)["goal"]))
 
 
+## Where that line sends him: the step's own place, else the caller, or the well they wait by. INF when there is none.
+static func goal_pos(lv: Node) -> Vector3:
+	var rec := record(lv)
+	if goal(lv) == "":
+		return Vector3.INF
+	if not open_step(rec).is_empty() and not kind_doc(rec).has("pay"):
+		return _spot(lv, open_step(rec)["at"])
+	var p := where(lv, rec)
+	return p if p.is_finite() else _spot(lv, doc().get("spot", []))
+
+
 # ------------------------------------------------------------------ the day
 
 func tick(tl: Object, lv: Node, dt: float) -> void:
@@ -199,6 +233,8 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		if rec.is_empty():
 			return
 		_settle(lv, rec, TownLife.today(lv))
+		if is_own(rec):
+			_in_their_talk(lv, rec)
 		_want = wanted(lv, rec)
 		if _on_foot(lv, rec) and _step_near(lv, rec, "pass", float(doc().get("pass_reach_m", 6.0))):
 			_step_done(lv, rec)
@@ -222,7 +258,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 ## What the caller does now: "come" to the player, wait at the "spot", or "" (at home). It keeps clear of a card, of the
 ## question a journey begins with, of a messenger and of a fight: those first.
 static func wanted(lv: Node, rec: Dictionary) -> String:
-	if not here(lv, rec) or String(rec["state"]) == "over" or lost(lv, rec):
+	if is_own(rec) or not here(lv, rec) or String(rec["state"]) == "over" or lost(lv, rec):
 		return ""
 	var h := TownLife.hour_of(lv)
 	var today := TownLife.today(lv)
@@ -277,6 +313,8 @@ func _settle(lv: Node, rec: Dictionary, today: int) -> void:
 			rec["day"] = today
 		return
 	var since := today - int(rec["day"])
+	if is_own(rec) and String(rec["state"]) != "done":
+		return                                  # they live here, and it keeps
 	match String(rec["state"]):
 		"due", "asked":
 			if today - int(rec["start"]) >= int(doc().get("wait_days", 3)):
@@ -393,7 +431,7 @@ func _choices(lv: Node, rec: Dictionary) -> Array:
 	var st := String(rec["state"])
 	if st in ["asked", "taken", "refused", "late"]:
 		if k.has("pay"):
-			var can := _purse(lv) >= int(k["pay"])
+			var can := _purse(lv) >= sum_of(rec)
 			out.append({"id": "pay", "text": line(lv, rec, "pay_word"), "hint": "" if can else word(lv, rec, "short"), "enabled": can})
 			if st == "asked":
 				out.append({"id": "later", "text": line(lv, rec, "later_word"), "hint": "", "enabled": true})
@@ -452,6 +490,7 @@ func answer(lv: Node, rec: Dictionary, id: String) -> String:
 			rec["state"] = "taken"
 			rec["step"] = 0
 			rec["day"] = TownLife.today(lv)
+			QuestGoal.word_given(lv, TownLife._slot(lv))
 			return line(lv, rec, "later_said" if id == "later" else "remind")
 		"refuse":
 			if not st in ["asked", "taken"]:
@@ -459,9 +498,9 @@ func answer(lv: Node, rec: Dictionary, id: String) -> String:
 			_close(lv, rec, "refused", int(doc().get("op_refused", -30)), int(k.get("fame_refused", 0)))
 			return line(lv, rec, "refused")
 		"pay":
-			if not k.has("pay") or not st in ["asked", "taken", "refused", "late"] or _purse(lv) < int(k["pay"]):
+			if not k.has("pay") or not st in ["asked", "taken", "refused", "late"] or _purse(lv) < sum_of(rec):
 				return ""
-			_tl.call(&"pay", lv, -int(k["pay"]))
+			_tl.call(&"pay", lv, -sum_of(rec))
 			if k.has("item"):
 				_give_item(lv, k["item"])
 			_toast(word(lv, rec, "bought" if k.has("item") else "paid"))
@@ -474,8 +513,10 @@ func answer(lv: Node, rec: Dictionary, id: String) -> String:
 		_:
 			return ""
 	_close(lv, rec, "done", int(doc().get("op_done", 30)), int(k.get("fame_done", 0)))
-	if not made_good:
-		_kindness(lv, rec)
+	if id == "pay":
+		_deed(lv, rec, &"Trade")                 # what was owed is paid, or a thing bought back: no gift, and no knight hears of it
+	elif not made_good:
+		_deed(lv, rec, &"Gift")
 	return line(lv, rec, "thanks")
 
 
@@ -512,11 +553,11 @@ func _met(lv: Node, rec: Dictionary) -> int:
 	return id
 
 
-## A thing done for one of the town is a deed of kindness there, like any other: it is told on.
-func _kindness(lv: Node, rec: Dictionary) -> void:
+## What was done for one of the town is a deed there like any other, and is told on: an errand is a kindness, money owed is not.
+func _deed(lv: Node, rec: Dictionary, kind: StringName) -> void:
 	var id := _met(lv, rec)
 	if id != 0:
-		lv.get(&"session").get(&"deeds").call(&"record", TownLife._slot(lv), &"Gift", {"victim": id, "magnitude": 0.5, "subkind": "town_kin", "pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": []})
+		lv.get(&"session").get(&"deeds").call(&"record", TownLife._slot(lv), kind, {"victim": id, "magnitude": 0.5, "subkind": "town_kin", "pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": []})
 
 
 func _give_item(lv: Node, row: Dictionary) -> void:
@@ -533,3 +574,69 @@ func _give_item(lv: Node, row: Dictionary) -> void:
 func _toast(text: String) -> void:
 	if _lv != null and is_instance_valid(_lv):
 		TownDuty._toast(_lv, text)
+
+
+# ------------------------------------------------------------------ the talk with one of the walked town (data/quests/talks/past_*.json)
+
+const OWNER := "past"
+
+## A row of their own page while there is something between them: opened by it, the talk stands where the matter stands.
+func _in_their_talk(lv: Node, rec: Dictionary) -> void:
+	var ts := TalkScenes.of(lv.get(&"session"))
+	if ts == null:
+		return
+	ts.own(OWNER, self)
+	var slot := TownLife._slot(lv)
+	var own: Dictionary = (doc()["own"] as Dictionary)[String(rec["kind"])]
+	if ts.running(slot, String(rec["key"])) == String(own["scene"]) and not (is_instance_valid(ValleyTalk.of(lv).panel) and ValleyTalk.of(lv).panel.visible):
+		ts.finish(slot, String(own["scene"]))      # he walked off in the middle of it: they have beds and bread to sell him, and the row waits
+	var node := "" if String(rec["state"]) in ["done", "over"] else ("start" if String(rec["state"]) == "due" else "again")
+	var now := ts.kept(slot, String(rec["key"])).any(func(r: Dictionary) -> bool: return String(r["id"]) == TalkScenes.KEPT + OWNER)
+	if node == "":
+		_square(lv)
+		if now:
+			ts.drop_row(slot, OWNER)
+	elif not now or _node != node:
+		ts.keep_row(slot, String(rec["key"]), OWNER, String(own["row"]), String(own["scene"]), node)
+	_node = node
+
+## What the town's people hold to be open between the two is over when it is settled (a store built anew after a load has it again).
+func _square(lv: Node) -> void:
+	var st: Object = lv.get(&"session").get(&"deeds").get(&"store")
+	var sit: Dictionary = st.call(&"situation", int((ValleyOpening.of(lv).result_for(TownLife._slot(lv)).get("tie", {}) as Dictionary).get("situation", 0))) if st != null else {}
+	if not sit.is_empty() and int(sit["state"]) == PeopleEnums.S_OPEN:
+		sit["state"] = PeopleEnums.S_CLOSED
+
+
+var _node := ""                       # where the kept row opens their talk
+
+
+## What their talk asks: where the matter stands, what is in his purse, and the names in the sentences.
+func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
+	var lv := _lv
+	if lv == null or not is_instance_valid(lv) or slot != TownLife._slot(lv):
+		return null
+	var rec := record(lv)
+	if not is_own(rec):
+		return null
+	match String(name):
+		"raised": return String(rec["state"]) == "due" and not OneVoice.held(lv)      # they speak of it once his first worry is over
+		"open": return String(rec["state"]) in ["due", "asked", "taken", "refused", "late"]
+		"taken": return String(rec["state"]) == "taken"
+		"found": return String(rec["state"]) == "taken" and int(rec["step"]) > 0
+		"can_pay": return _purse(lv) >= sum_of(rec)
+		"boy_home": return WilkinLine.has(OrientationLine.of(lv.get(&"session")).facts(slot), "home")
+		"sum": return String(((doc()["own"] as Dictionary)[String(rec["kind"])] as Dictionary).get("sum_words", ""))
+		"gift", "name", "full": return say(lv, rec, "{%s}" % name)
+	return null
+
+
+func talk_act(slot: int, name: StringName, _person_key: String) -> Dictionary:
+	var lv := _lv
+	var rec := record(lv) if lv != null and is_instance_valid(lv) and slot == TownLife._slot(lv) else {}
+	if not is_own(rec):
+		return {"ok": false}
+	_met(lv, rec)
+	if String(rec["state"]) == "due":
+		rec["state"] = "asked"
+	return {"ok": answer(lv, rec, String(name)) != ""}

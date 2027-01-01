@@ -305,7 +305,7 @@ func _wear(it: ItemModel, broke: String) -> void:
 	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": 1})
 	if String(r.get("state", "")) == "broken" and String(r.get("prev_state", "")) != "broken":
 		gear.unequip(gear.slot_of(it.item_id))
-		_say(broke % it.display_name)
+		_say(broke % GearCatalog.plain(it))
 	elif String(r.get("state", "")) != String(r.get("prev_state", "")):
 		_hand_sig = ""
 
@@ -375,10 +375,12 @@ func disarmed() -> void:
 	var it := gear.in_hand() if gear != null else null
 	if it != null:
 		drop(it.item_id)
-		_say("Your %s is struck from your hand!" % it.display_name)
+		_say("Your %s is struck from your hand!" % GearCatalog.plain(it))
 
 
 # ------------------------------------------------------------------------------------------- bodies, chests, shops
+
+const TradeWindow := preload("res://ui/items/trade_window.gd")
 
 var _exchange: ExchangeWindow
 
@@ -439,7 +441,9 @@ func open_found(id: String, fill: Callable) -> Dictionary:
 
 
 func open_shop(keeper: String, place := 0) -> ExchangeWindow:
-	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place)
+	return _open(w._start(self, host.get("session"), slot, _text_scale()))
 
 
 func open_chest(place: int) -> ExchangeWindow:
@@ -551,6 +555,8 @@ func settle_heaps(settled: Callable) -> void:
 			continue
 		var place: Dictionary = (h["place"] as Dictionary).duplicate(true)
 		place["mm"] = _place(to)["mm"]
+		place.erase("turn")                      # it lies there now, it does not hang in what it was thrown into
+		place.erase("stuck")
 		for it: ItemModel in h["items"]:         # all up first: a heap keeps the place it was begun at
 			gear.take_up(it.item_id)
 		for it: ItemModel in h["items"]:
@@ -678,7 +684,7 @@ func take_heap(heap_id: String) -> int:
 	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
 		if bool(gear.take_up(it.item_id).get("ok", false)):
 			n += 1
-			what = "the %s" % it.display_name
+			what = "the %s" % GearCatalog.plain(it)
 			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
 				gear.equip(it.item_id)
 			if _is_thrown(it) and not _on_a_key(it.base_id):      # the last of them left its key empty as it flew: it is thrown from there again

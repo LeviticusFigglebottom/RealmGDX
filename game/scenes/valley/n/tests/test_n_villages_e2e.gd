@@ -88,6 +88,7 @@ func _run() -> void:
 	var plant := OS.get_environment("N_VILLAGE_PLANT")
 	VillageDay.planted = plant if plant == "idle" else ""
 	SettlementStall.planted = plant if plant == "lit" else ""
+	CityDay.planted = plant if plant == "shut_stall" else ""      # a matter that calls the keeper to his work has him in the house, and the stall stays shut: VE1 red
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
@@ -144,6 +145,7 @@ func _stall() -> void:
 	await D.press(&"interact")
 	await D.frames(5)
 	var ids := Array(D.card_ids())
+	print("NOTE a matter calls him: %s; the card can start a talk: %s" % [tw().called.get(k.key, []), ids.has("talk")])
 	var buy := ""
 	for id: String in ids:
 		if buy == "" and id.begins_with("buy:"):
@@ -162,7 +164,7 @@ func _stall() -> void:
 	await D.press(&"interact")
 	await D.frames(5)
 	var card: Control = v.hud_orchestrator.interaction_card
-	_ok("VE2", not b.laid and not lit and not bool(card.call(&"is_open")) and line.contains(k.name), "at half past eight the cloth lies over it, its lantern is out, and E says whose it is", "\"%s\", laid %s, lit %s" % [line, b.laid, lit])
+	_ok("VE2", not b.laid and not lit and not (card != null and bool(card.call(&"is_open"))) and line.contains(k.name), "at half past eight the cloth lies over it, its lantern is out, and E says whose it is", "\"%s\", laid %s, lit %s" % [line, b.laid, lit])
 
 
 func _field() -> void:
