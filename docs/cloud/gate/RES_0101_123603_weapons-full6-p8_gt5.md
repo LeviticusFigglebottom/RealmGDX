@@ -16,3 +16,4 @@
 
 ## Notes
 - f53def45 (0101_124617) is newer
+- test_tall_foe_in_hall, 6 of 7: both TF2 rows are green. The red one is TF1 without a view of its own, one place of 24: corner, 3.0 m, 2.1 tall, "his crest" at -1.06, so 6 % out at the side (-1.30 on bc1598be). test_big_foe_camera is green. The others go on the newer f53def45 (0101_124617).
