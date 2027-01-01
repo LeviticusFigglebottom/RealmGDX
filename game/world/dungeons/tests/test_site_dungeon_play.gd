@@ -173,6 +173,17 @@ static func play(p: Dictionary) -> Dictionary:
 	return {ok = why.is_empty(), why = why, levels = nl, locks = locks.size(), opened = opened, iterations = it, riddles = riddles, leaks = lock_leaks.size(), checked = checked}
 
 
+## Two stones on the lip of a stair shut a lava depth of four levels (1 January 2027): they are swept away, and planted they shut it again.
+func _litter(knobs: Dictionary, RU: Dictionary, TH: Dictionary) -> void:
+	var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "p23021", seed = 23021, kind = "lava_depth", tier = 4, biome = "mixed_forest"}), knobs, RU, TH)
+	p["rev"] = SitePuzzles.REV
+	var left: Array = SiteDungeonWalk.lint(SiteDungeonBuilder.build_level(p, 2), p, 2).violations
+	SiteDungeonBuilder.planted_litter = true
+	var shut: Array = SiteDungeonWalk.lint(SiteDungeonBuilder.build_level(p, 2), p, 2).violations
+	SiteDungeonBuilder.planted_litter = false
+	_ok("P:litter", left.is_empty() and shut.has("STAIR_FOOT_UNREACHABLE:K03:down"), "no litter shuts the head of a stair (planted: it does)", "%s; planted %s" % [str(left), str(shut)])
+
+
 ## The clue points of a riddle that lie in other rooms stand in the voxels where a body has been (`walks`: level -> its
 ## last walk lint): the room is reached with every other door still shut that is shut.
 static func told(p: Dictionary, pz: Dictionary, walks: Dictionary) -> bool:
@@ -307,6 +318,8 @@ func _run() -> void:
 		tot += res.size()
 		_ok("P:%s" % kind, bad == 0, "%d plans solved in the voxels without secrets, every lock real, every room with secrets" % SEEDS,
 			first if bad > 0 else "%d locks opened (%d with their far room checked shut off until then), %d riddles over a key worked after their clue was in reach, at most %d rounds, %.1f s" % [locks, chk, rid, its, (Time.get_ticks_msec() - tk) / 1000.0])
+	if KINDS.is_empty() or KINDS.has("lava_depth"):
+		_litter(knobs, RU, TH)
 	_refusals()
 	print("plans played: %d, time %.1f s" % [tot, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])

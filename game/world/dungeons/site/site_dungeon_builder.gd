@@ -34,6 +34,7 @@ const RUNES := [["#.#", "##.", "#..", "#..", "#.."], ["#..", "##.", "#.#", "##."
 
 static var _data_cache := {}
 static var _data_mutex := Mutex.new()
+static var planted_litter := false         # (test: what lies on the lip of a stair stays there)
 static var planted_loose := false          # (test: the stair to the daylight stands where a draw puts it)
 
 
@@ -153,6 +154,7 @@ class _B extends RefCounted:
 	var mission_points := {}
 	var blockers: Array = []
 	var water_pools: Array = []
+	var swept := 0                             # stairs whose head had to be cleared (_sweep_stairs)
 	var dark_anchors: Array = []
 	var columns: Array = []          # [lo, hi] cells of every pillar: what the lens lets go whole (InteriorView.blocks)
 	var corr_boxes: Array = []
@@ -513,6 +515,7 @@ class _B extends RefCounted:
 		_tick("_life")
 		_gore()
 		_tick("_gore")
+		_sweep_stairs()
 		var d := vol.get_data()
 		var sol := PackedByteArray()
 		sol.resize(256)
@@ -1583,6 +1586,51 @@ class _B extends RefCounted:
 		rm.erase("_annex")
 		_lane_to_centre(rm, access, 14)           # (an annex's throat runs from its middle, not from the stair's foot)
 		return pt
+
+	## Litter on the lip of a stair may leave no way past it: two stones and the parapets shut one of lava_depth 23021 (1 January 2027). Where no
+	## strip a body fits through is free at its head, one is swept through the middle. A stair that has one is not touched, to the voxel.
+	const LIP := [4, 4, 3, 2]                  # how far to either side a body reaches 1 to 4 voxels behind its middle (SiteDungeonWalk's disc)
+
+	func _sweep_stairs() -> void:
+		if SiteDungeonBuilder.planted_litter:
+			return
+		for st: Dictionary in stairs:
+			if not String(st.id).ends_with(":down"):       # (behind the head of the others stands a wall)
+				continue
+			var ax := int(st.axis)
+			var across := 2 - ax
+			var lo: Vector3i = st.lo
+			var hi: Vector3i = st.hi
+			var top: Vector3i = st.top
+			var onward := signi((st.foot as Vector3i)[ax] - top[ax])
+			if onward == 0:
+				continue
+			var lip := lo[ax] if onward > 0 else hi[ax] - 1                # the first tread
+			var from := lo[across] + 5
+			var till := hi[across] - 6
+			var free := false
+			for c in range(from, till + 1):
+				if _lip(ax, lip, onward, c, top.y, false):
+					free = true
+					break
+			if not free and till >= from:
+				_lip(ax, lip, onward, (from + till) / 2, top.y, true)
+				swept += 1
+
+	## Is there room for a body about `c` across, on the first tread, over the floor at `y` behind it (`sweep`: it is made, a hand wider)?
+	func _lip(ax: int, lip: int, onward: int, c: int, y: int, sweep: bool) -> bool:
+		for k in range(1, 9 if sweep else 5):
+			var w := 5 if sweep else int(LIP[k - 1])
+			for b in range(c - w, c + w + 1):
+				var x := lip - onward * k if ax == 0 else b
+				var z := b if ax == 0 else lip - onward * k
+				for h in range(y, y + 22):
+					if not inb(x, h, z) or air(x, h, z):
+						continue
+					if not sweep:
+						return false
+					vol.set_voxel(x, h, z, 0)
+		return true
 
 	## Records a lane from p to the centre and carves its air (a prop-free, rock-free way at floor height), never
 	## through a structure already standing (link wells, stairs, shafts are props).
@@ -4004,7 +4052,7 @@ class _B extends RefCounted:
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
-			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
+			doors = dr, stair_links = st, swept = swept, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
 			ladders = ladders,
 			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof, columns = columns,
 		}

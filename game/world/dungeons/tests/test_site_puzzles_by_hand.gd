@@ -522,6 +522,9 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 				if not save.is_puzzle_solved(p.site_id, String(z.id)):
 					for lv: Variant in bot.mem:
 						var on := SiteDungeonBuilder.build_level(p, int(lv))
+						SitePuzzlePieces.lay(on, p, int(lv))
+						var walked := SiteDungeonWalk.lint(on, p, int(lv))
+						print("    WALK level %s: %s" % [str(lv), str(walked.violations)])
 						for wk: Dictionary in on.get("works", []):
 							for pc: Dictionary in wk.get("pieces", []):
 								if String(wk.id) == String(z.id):
