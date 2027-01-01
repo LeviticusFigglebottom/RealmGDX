@@ -601,3 +601,6 @@ PEOPLE: an outlaw or a wolf who comes into the Flagon or a house after him: who 
 `test_town_services_gate`, part 1, on `cloud-z-p4` 42118f2819 with N's branches; 70 of the 72 rows it reached in its time were green. One run, not repeated:
 - **Evorias, witness:** two saw it, one said so.
 - **Dunewick, gaol** (The Keys of Dunewick): jailed false, there false, out false.
+
+### Z, 1 January, 08:47 UTC: test_town_life_journey is traced
+The test asks for the bed where the new hall has its dice table, so he never sleeps and finds the shops shut; T has it. A player gets his bed at the bar. `cloud-x-own-life` stands at 33fe03f62a on my list for the batch after.
