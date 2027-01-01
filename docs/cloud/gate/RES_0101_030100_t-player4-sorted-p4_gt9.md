@@ -7,6 +7,8 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 
 **test_news_asked_for NA1: not the hall** (GT10 has it red on eb1142ca with REALM_TEST_AS_BEFORE=1 as well). Somebody asked for news answers in five lines where the talk's page holds four, so the last one runs off. Katla's answer begins with "Sit a moment. It's better sitting down.", a line before the news itself; that is the kind of line to look at. The row "base" says whether batch 11 has it.
 
+**test_n_family_e2e: the "Go on" card was not the cause, the same ten rows are red as on eb1142ca (GT6).** One thing makes all ten: he stands in the bandit camp for two minutes and does not fall, so there is no heir, no death and nothing of it in the save. PERFORM and CHILD are green. The base is green (GT6). GT6 measures the camp's three outlaws; the repeat with the old beginning runs here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | b4500646 | **FAIL** rc=10 | 449 | 6.6 | 0 |
