@@ -1,6 +1,6 @@
-# Result 1231_233713_interface-build4-p4_gt9 (part, 6 to come, by GT9)
+# Result 1231_233713_interface-build4-p4_gt9 (part, 5 to come, by GT9)
 - branch: claude/prod-interface-build @ cf3875d6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 23:48 UTC: test_map_country, test_ten_screens_host, test_text_fit_in_world, test_every_place_page, test_player_screens, test_hub_window_rule, test_every_script_loads, test_mouse_every_page.** What is not named here is free.
 
@@ -11,6 +11,7 @@
 | test_map_country | cf3875d6 | **FAIL** rc=1 | 297 | 5.4 | 0 |
 | test_ten_screens_host [--fixed-fps 30] | cf3875d6 | pass | 48 | 3.3 | 0 |
 | test_text_fit_in_world | cf3875d6 | pass | 269 | 5.1 | 0 |
+| test_player_screens [--fixed-fps 30] | cf3875d6 | pass | 46 | 3.3 | 0 |
 
 **test_map_country** @ cf3875d6 (rc=1, 297 s)
 ```
