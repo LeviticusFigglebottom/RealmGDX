@@ -1,0 +1,5 @@
+# Request 0101_020749_interface-head2-p4
+- lane: interface-head2-p4
+- branch: claude/prod-interface-p4
+- commit: 10e9f3431b4b0449527bff8808cd77319d6fb17f
+- suites: test_every_script_loads test_loot_by_hand test_hub_window_rule test_ten_screens_host test_extra_screens test_press_every_button test_pages_after_load test_release_dev_gate test_site_readings test_pages_ahead test_pad_first_hour test_pad_reach_in_world test_mouse_every_page test_every_place_page test_map_country test_room_words test_quests_integrated test_one_event_one_notice test_settings_window test_l10n_pseudo_screens test_camp_e2e test_known_land_journey
