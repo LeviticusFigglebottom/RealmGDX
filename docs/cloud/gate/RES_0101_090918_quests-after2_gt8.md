@@ -1,4 +1,4 @@
-# Result 0101_090918_quests-after2_gt8 (FINAL, 09:26 UTC, by GT8)
+# Result 0101_090918_quests-after2_gt8 (FINAL, 09:33 UTC, by GT8)
 - branch: claude/prod-quests-after@bbfeca0c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -66,6 +66,8 @@ TEST orientation_line FAIL (23 checks, 1 failed)
 ```
   [PASS] RU2 paid, the key is his, and no night has passed
 ```
+
+**GT8 is through with bbfeca0c. Green: room_upstairs, bed_at_the_bar, orientation_live, first_evening_hall. Red: one_truth OT13 (its plant only), orientation_line WL11 (a rule to decide, two code lines named below), and every_script_loads by the two names declared twice. GT3 has compass_goal, fix_companions and task_card_live.**
 
 **GT8 plays them in this order: every_script_loads, room_upstairs, one_truth, bed_at_the_bar, orientation_live, first_evening_hall, task_card_live, fix_companions, compass_goal.**
 
