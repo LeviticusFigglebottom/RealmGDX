@@ -53,6 +53,10 @@ func _hall(words: Dictionary) -> void:
 	vt.talking_key = ""
 	var opened: bool = vt.use_key(m.key)
 	await c.seconds(1.0)
+	for _w in 300:                            # (on a busy machine the first picture can come later than that; what is measured is whether it stays)
+		if vt.shot.has("at"):
+			break
+		await process_frame
 	var from := m.pos
 	var at: Vector3 = vt.shot.get("at", Vector3.INF)
 	var moves: Array = []       # [when, why, how far]: it goes elsewhere only when somebody has come to stand before it

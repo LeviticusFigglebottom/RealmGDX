@@ -468,7 +468,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			elif planted_thanks or day - int(said.get(_deed(l), -9)) > KEEP_DAYS:
 				k = HIS                      # (the town's word for it is another each time: by each of them once, and not again while something may wait)
 		var h := str(String(l["text"]).hash())
-		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
+		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k in ["hook", "errand"] and not planted_asks_again):      # he has heard it from them today; what they want has its row
 			continue
 		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k and (k != HIS or _deed(pieces[-1]["lines"][0]) == _deed(l)) or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)

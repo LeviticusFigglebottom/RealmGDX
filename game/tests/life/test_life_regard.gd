@@ -530,10 +530,10 @@ func _run() -> void:
 	var body := String((v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("body", ""))
 	await _press("leave")
 	_credit(700, 400, 6)
-	var rec0 := _told("holds a")
+	var rec0 := _told("What was shut to you is open")      # (other news "holds a" feast)
 	for _n in 2:
 		await _night()
-	var rec := _told("holds a") - rec0
+	var rec := _told("What was shut to you is open") - rec0
 	_gate("RG10", fell == 1 and rec == 1 and rate_f == full and String(g10n.get("news", "")) == "fall" and String(g10.get("regard", "")) == "fallen"
 		and _in("talk", "fallen", kind, g10.get("text", "")), "a fall is told once and heard in the talk, its door shuts; the way back is told once",
 		"told %d and %d; room %d; news: %s | %s: %s | hall: %s" % [fell, rec, rate_f, g10n.get("text", ""), same, g10.get("text", ""), body.left(80)])
@@ -557,6 +557,8 @@ func _run() -> void:
 	var heard12 := await _hear_as_played()
 	_gate("RG12", int(heard12["talks"]) >= 12 and int(heard12["mute"]) == 0 and int(heard12["repeats"]) == 0 and int(heard12["known"]) >= 1,
 		"as the player hears it, the menu's own rules on: twelve talks, each opens with a word, none of them said twice", str(heard12))
+	await _night()                            # (a day's greetings of his rank are few, and those twelve talks have used them up)
+	await _until_about("common", 2)
 	var r12 := await _hear_twelve()
 	_gate("RG12", int(r12["known"]) >= 3 and int(r12["repeats"]) == 0 and int(r12["grammar"]) >= 1, "no greeting twice in a day; when they are spent the old words serve", str(r12))
 	LineMemory.planted_off = true
