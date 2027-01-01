@@ -374,6 +374,7 @@ func state_of(lv: Node, biz: Dictionary) -> Dictionary:
 	var slot := _slot(lv)
 	var day := today(lv)
 	var crises := crises_at(lv, String(biz["sid"]))
+	WePeopleSeasons.tell(s, biz)                 # cloud WE: a dish and a garment of the season
 	var st := log.biz(slot, String(biz["bid"]))
 	if st.is_empty():
 		st = TownModel.fresh_state(_seed(s), biz, day, crises)

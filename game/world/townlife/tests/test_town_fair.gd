@@ -51,7 +51,7 @@ func _ok(id: String, ok: bool, what: String, detail := "") -> void:
 ## Whether a fair stands where its name says: the feast's on the first day the feast is kept, the season's on a market day.
 func _in_its_place(cid: String, f: Dictionary, off: int) -> bool:
 	var d := int(f["day"])
-	if String(f["name"]) == String((TownFair.doc()["seasons"] as Array)[int(f["season"])]):
+	if String(f["name"]) == TownFair.season_name(cid, int(f["season"])):
 		return posmod(d, 7) == off
 	var h := TownFeast._on(cid, d)
 	return not h.is_empty() and int(h["first"]) == d and String(f["name"]).to_lower().contains(String(h["name"]).to_lower().trim_prefix("the "))
@@ -147,7 +147,7 @@ func _run() -> void:
 	var feasts := 0
 	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial", "clanfolk", "wellfolk", "forgefolk", "steppe_riders", "canopy_kin", "hedgefolk"]:
 		for f: Dictionary in TownFair.fairs_of_year(11, TOWN, cid, 361):
-			var season := String((TownFair.doc()["seasons"] as Array)[int(f["season"])])
+			var season := TownFair.season_name(cid, int(f["season"]))
 			feasts += int(String(f["name"]) != season)
 			var dark := TownFair.as_kept(f, "dark")
 			if String(dark.get("name", "")) != season or int(dark.get("day", -1)) != int(f["day"]) or not bool(dark.get("dark", false)):

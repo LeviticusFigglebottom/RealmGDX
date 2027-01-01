@@ -1,0 +1,1748 @@
+{
+ "format": "realm-people-seasons",
+ "schema_version": 1,
+ "doc": "How each people lives its year (cloud WE, docs/cloud/we/peoples_seasons.md), by people and season. Read by game/scenes/valley/we/we_people_seasons.gd. eats, wears, fears, feasts: what one of them says of it, asked what the weather will do, after the answer: each line once a day. weather: said instead while that weather stands or is coming (weather_of: which row each state of the sky has; a state without a row is passed over). dish, wear: a row as in the files of towns/kinds, sold in that season alone by the houses in dish_at and wear_at of that people's towns, and in none of the troubles in not_in. fair: what the season's fair is called where the people has no feast of its own to hold it on (a season without the word has such a feast, or the name all share, towns/fair.json). feasts names the holidays of the people's own file (holidays.*.name) and no other: a season without one says so. A people without a row has nothing of this.",
+ "dish_at": [
+  "cookshop",
+  "tavern",
+  "inn"
+ ],
+ "wear_at": [
+  "tailor",
+  "general_shop"
+ ],
+ "not_in": {
+  "dish": [
+   "famine",
+   "siege"
+  ],
+  "wear": [
+   "siege"
+  ]
+ },
+ "weather_of": {
+  "rain": "rain",
+  "sleet": "rain",
+  "storm": "storm",
+  "fog": "fog",
+  "snow": "snow",
+  "blizzard": "snow",
+  "heatwave": "heat",
+  "sandstorm": "sand"
+ },
+ "peoples": {
+  "hearthfolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_nettle_pie",
+     "words": "a nettle and egg pie with a lamb's-tail crust",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0,
+       "buff": {
+        "id": "fed_full",
+        "label": "Nettle pie inside you",
+        "hours": 4,
+        "stamina": 0.06,
+        "warmth": 0.06
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_hedging_gaiters",
+     "words": "canvas gaiters for muddy lanes",
+     "price": 7,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "good_boots",
+       "label": "Dry to the knee",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "The bacon's done and the beans aren't up, so it's nettle pie. Pick the tops, and wear gloves.",
+    "wears": "Gaiters till the lanes dry, and a clean apron for the plough's blessing. You don't meet a holy thing in a dirty apron.",
+    "fears": "A late frost on the blossom. One clear night in spring can empty the cider barrels of next winter.",
+    "feasts": "Plough Monday first, when the plough goes to church before we do. Then Mayfeast, with ribbons on the pole."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_cold_ham_peas",
+     "words": "cold ham with new peas and mint",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 45.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_straw_hat",
+     "words": "a plaited straw hat with a good wide brim",
+     "price": 4,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A straw hat against the sun",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Cold ham, new peas, and nobody lights the oven before the sun goes down.",
+    "wears": "A straw hat and your sleeves rolled. My mother's hat has done thirty hays and smells of every one.",
+    "fears": "Thunder while the hay's down. We've all stood at a window and watched a winter's fodder go black.",
+    "feasts": "Nothing in the church book till the harvest. So we have the Midsummer Fair, and we make it do."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_goose_apple",
+     "words": "goose with apples and a heel of the new loaf",
+     "price": 7,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 65.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Goose and new bread",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.1
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_gleaners_shawl",
+     "words": "a crossed wool shawl that ties behind",
+     "price": 9,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A gleaner's shawl",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Goose, apples, and bread from this year's flour. You can taste which field it came off. My father could, anyway.",
+    "wears": "A shawl crossed and tied behind, so your hands are free. Nobody ever gleaned a field holding their clothes shut.",
+    "fears": "Rain in the last week. The sheaves sprout where they stand, and then you count children against sacks.",
+    "feasts": "Harvest Home when the last sheaf's in, and Bonfire Night after it. Be civil this month; they're choosing whose face to burn."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_pease_bacon",
+     "words": "pease pudding with a thick slice of bacon",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Pease pudding, hot",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.15
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_two_coats",
+     "words": "a quilted under-coat, stuffed with fleece",
+     "price": 16,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A quilted under-coat",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Pease pudding and the pig. By the end of winter you're on terms with every part of that pig.",
+    "wears": "Two of everything and the good coat over it. Vanity's for people with chimneys in every room.",
+    "fears": "The old folk going quietly in the long cold. We knock on doors of a morning. Most mornings somebody answers.",
+    "feasts": "Wassail Eve. Open your door when they sing, and have something in the jug, or your apples will hear of it."
+   },
+   "weather": {
+    "rain": "Rain's only thatch weather. You mended it in the dry, or you've got a bucket in every room and a wife who's stopped talking.",
+    "storm": "In a storm we ring the church bell. The priest says it's for the lost. My gran said it's to tell the thunder we're in.",
+    "fog": "Stay by the hedge in fog and it'll see you home. It's the green that loses people. They walk round the pump till morning.",
+    "snow": "When it snows we dig to the next door before we dig to the road. That's the rule, and nobody wrote it down.",
+    "heat": "When it's this hot the butter goes down the well in a bucket. So does the baby's milk. So did our cat, once, after it."
+   }
+  },
+  "fjordfolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_fresh_cod_liver",
+     "words": "fresh cod boiled in sea water, with its liver",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "The first fresh fish",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.1
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_ice_spikes",
+     "words": "iron spikes to tie under your boots",
+     "price": 6,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "good_boots",
+       "label": "Spikes for rotten ice",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Fresh cod, after five months of dry. Grown men go quiet at the table. We don't speak of it after.",
+    "wears": "Still fur, and spikes under the boots. The ice looks the same the day before it lets you through.",
+    "fears": "Rotten ice, and the snow letting go above the farm. Spring kills more of us than winter does. It smiles first.",
+    "feasts": "Sun's Return, the first day it clears the ridge. Fires on every headland. Some of the old ones weep, and we let them.",
+    "fair": "the Sled Fair"
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_gull_eggs_sourmilk",
+     "words": "gull's eggs with sour milk and chives",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_sea_shirt",
+     "words": "a thin wool shirt for the oar",
+     "price": 9,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A shirt for the oar",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Gull's eggs and sour milk, standing up. There's light to work by all night, so who sits?",
+    "wears": "One layer of wool and no boots. You'll see my cousins with no shirt at all, telling everyone they aren't cold.",
+    "fears": "Sails we don't know. The sea is open to us in summer, and so it's open to everybody.",
+    "feasts": "The Thing, when the free folk meet and the quarrels are judged. Bring your witnesses and a full sack; it goes three days."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_blood_barley",
+     "words": "blood sausage with barley and juniper",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Slaughter-month sausage",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.12
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_slaughter_apron",
+     "words": "a sealskin apron and sleeves",
+     "price": 11,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Sealskin to the elbow",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "It's the slaughter month. Blood sausage now, and what we can't eat we hang, salt or smoke.",
+    "wears": "Sealskin over the wool. It's wet work, killing, and then it's wet weather.",
+    "fears": "Counting the beasts and counting the hay, and knowing by the numbers which ones won't see the spring. Some years you count people.",
+    "feasts": "Winternights. We open the barrow a hand's width and pour ale in. They were fond of ale. They were fond of us, mostly."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_stockfish_butter",
+     "words": "beaten stockfish with butter",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Stockfish and butter",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.15
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_reindeer_mitts",
+     "words": "fur mitts, hair inside and out",
+     "price": 10,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "Fur mitts to the elbow",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Stockfish. You beat it with a hammer, you soak it, you beat it again, and then it's nearly food. Butter helps.",
+    "wears": "Everything we own, and a cloth over the mouth. If your spit cracks before it lands, go home.",
+    "fears": "The dark, more than the cold. By midwinter a man can sit at his own fire and hear someone call him from outside. We bar the door.",
+    "feasts": "The Midwinter Blot. One log, two nights, and the ring goes round. Think before you swear; you'll be sober when it's due."
+   },
+   "weather": {
+    "rain": "Rain? That's the fjord asking if you're in. Turf drinks it. A roof here weighs more in autumn than the house does.",
+    "storm": "Thundvald's driving his goats. We count the boats, and if the count's short we light the headland and we don't go to bed.",
+    "fog": "In fog we blow the horn from the landing, one long, till every boat answers. I've heard it blown three nights for one boat.",
+    "snow": "Snow is good. Snow's a road. You can haul a barn across the fjord when it lies right. It's thaw I can't forgive.",
+    "heat": "I don't know what to do in this. None of us do. The dogs are lying in the sea."
+   }
+  },
+  "imperial": {
+   "spring": {
+    "dish": {
+     "id": "spring_lettuce_egg_garum",
+     "words": "lettuce, soft egg and fish sauce, the first course only",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 30.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_white_mantle",
+     "words": "a mantle chalked white for the festival",
+     "price": 18,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Chalked white for the City",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Lettuce, egg, a little fish sauce. The physicians advise a light table until the blood has thinned.",
+    "wears": "White, and freshly chalked. On the City's birthday the ward-clerk notes who came in grey.",
+    "fears": "The dead, for three nights. One is an educated person, one does not believe it, and one throws the beans regardless.",
+    "feasts": "Natalis Urbis, with games at the public cost. Then Lemuria, which is not a feast, and about which you will please not joke."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_snow_wine_figs",
+     "words": "figs and white cheese, with wine cooled in the cistern",
+     "price": 6,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0
+      },
+      "drink": 25.0
+     }
+    },
+    "wear": {
+     "id": "summer_linen_tunic",
+     "words": "a short linen tunic, unbordered",
+     "price": 12,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "clean_linen",
+       "label": "Linen, unbordered, in the heat",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Figs, white cheese, wine from the bottom of the cistern. Nobody of sense eats a hot dish before the tenth hour.",
+    "wears": "Linen. An unbordered tunic is permitted in the street from noon until the baths close. There was a debate.",
+    "fears": "Fever, when the drains run low. The good families have gone to the hills already. They call it visiting.",
+    "feasts": "Census Day falls in summer. It is not a feast, but the cookshops treat it as one, and I have seen clerks smile.",
+    "fair": "the Census Fair"
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_must_cake",
+     "words": "a must-cake baked on bay leaves",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0,
+       "buff": {
+        "id": "fed_full",
+        "label": "Must-cake",
+        "hours": 3,
+        "stamina": 0.06,
+        "warmth": 0.04
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_travel_cape",
+     "words": "a hooded travelling cape in undyed wool",
+     "price": 22,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A hooded cape for the post road",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Must-cake on bay leaves, and the new oil, which is green and bites the throat. We date our letters by it.",
+    "wears": "The hooded cape, for the road. It is a carter's garment, and every magistrate owns one and explains why.",
+    "fears": "The grain ships. If the last of them is not in before the seas close, the price of bread becomes a matter for the watch.",
+    "feasts": "There is no day for it in the calendar, which I consider an oversight. We have the Vintage Fair, and purple feet.",
+    "fair": "the Vintage Fair"
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_lentil_chestnut",
+     "words": "lentils and chestnuts with coriander",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Lentils and chestnuts",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.12
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_felt_hat_of_misrule",
+     "words": "a soft felt cap, such as freed men wear",
+     "price": 6,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A cap for Misrule",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Lentils and chestnuts, and pork for the three days when nobody can tell you not to.",
+    "wears": "Two tunics, and socks. Yes, with sandals. The legions conquered the north in socks.",
+    "fears": "That the furnace under the baths should fail. You may laugh. I was here the year it did, and we learned what our neighbours are like.",
+    "feasts": "The Days of Misrule. I serve my cook at table, she criticises my carrying, and for three days there is no law against it."
+   },
+   "weather": {
+    "rain": "The street drains were built by my grandfather's legion. Stand on the crown of the road and watch. It is rather beautiful.",
+    "storm": "Lightning from the left is favourable. From the right, one postpones. I have never met a man who could say which way he was facing.",
+    "fog": "The watch lights the lamps at noon in fog and bills the ward for the oil. I have written about it twice.",
+    "snow": "Snow is not provided for in the regulations. Somebody will sweep it into somebody else's gutter and there will be a case.",
+    "heat": "Business closes at noon and the law closes with it. Find a colonnade, traveller. The dead of this season are mostly foreigners.",
+    "sand": "There is a form for losses by blown sand. It asks for three witnesses who could see."
+   }
+  },
+  "clanfolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_kale_brose",
+     "words": "oat brose with the last kale",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Brose",
+        "hours": 4,
+        "stamina": 0.06,
+        "warmth": 0.1
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_lambing_plaid",
+     "words": "an old plaid, for lambing in",
+     "price": 12,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A lambing plaid",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Brose, and the last of the kale. We bleed no cattle now. My grandmother did, in a bad spring, and mixed it with oats.",
+    "wears": "The old plaid, the one that's been lambed in. It'll have to be burned one day, and it'll not go quietly.",
+    "fears": "The Blue Hag washing her shawl late. Snow on the lambs in blossom time. She does it to see our faces.",
+    "feasts": "Beltane. Every fire in the glen goes out, and we light them all from the one. Then the cattle go between, and the young after them.",
+    "fair": "the Shieling Fair"
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_crowdie_oatcake",
+     "words": "soft crowdie cheese on oatcakes, with blaeberries",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_bare_legged_kilt",
+     "words": "a light kilt of one thickness",
+     "price": 15,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A light kilt",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Crowdie and blaeberries up at the shielings. The lasses go up with the cattle in June and come down knowing all the songs.",
+    "wears": "One thickness of plaid and your legs bare. Mind, it's not the heat we dress for. It's the bogs.",
+    "fears": "Somebody else's cattle among ours, or ours among somebody's. The nights are short for lifting beasts, but there's always one who tries.",
+    "feasts": "The Gathering. Stones, cabers, hill races. We put the swords in one heap at the gate, and nobody looks at the heap. Everybody looks at the heap."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_mutton_hotch",
+     "words": "mutton and barley hotch-potch",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 60.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Hotch-potch",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.14
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_drovers_plaid",
+     "words": "a drover's double plaid that is also his bed",
+     "price": 26,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A drover's double plaid",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Mutton hotch-potch, because the wethers that won't winter have to go somewhere, and better us than the low country.",
+    "wears": "The double plaid. You walk in it, you sleep in it on the hill, and you'll be carried home in it if it comes to that.",
+    "fears": "Him that walks at Hollowmass wearing a face you know. Say nothing, leave the plate, and count the guisers as they go out.",
+    "feasts": "Hollowmass, and it's no laughing matter for all the masks. The door's off the latch and there's a place laid.",
+    "fair": "the Drovers' Fair"
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_sheepshead_broth",
+     "words": "sheep's-head broth, singed the old way",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Sheep's-head broth",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.18
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_sheepskin_hood",
+     "words": "a sheepskin hood with the wool in",
+     "price": 9,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "A sheepskin hood",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Sheep's-head broth. Singe it, split it, boil it half the day. The eye goes to the guest. You'll take it and say it's grand.",
+    "wears": "The plaid wetted and wrung, so the wool swells and the wind can't find a way in. I know how it sounds. Try it.",
+    "fears": "The drifts over the door, and the beasts under the same roof as ourselves getting through the hay. You hear them chewing all night.",
+    "feasts": "First-Footing. A dark man with a coal in his hand, that's luck. A redhead at my step and I'll be polite till spring, and no longer."
+   },
+   "weather": {
+    "rain": "This? This is only a wet sort of air. I'll tell you when it rains.",
+    "storm": "Never shelter under the lone tree, and never in the lone house. There's a reason each of them is alone.",
+    "fog": "Mist on the hill, so stay off it. If you hear the pipes up there, they're not for you. Sit down till they stop.",
+    "snow": "We tie a rope from the door to the byre. My uncle thought he knew the way. It's thirty steps. We found him at the thaw.",
+    "heat": "A dry hill's a wicked thing. One pipe knocked out on the heather and the glen has nothing to graze till next year."
+   }
+  },
+  "fenfolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_plover_eggs_cress",
+     "words": "plover's eggs with watercress",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_thigh_boots",
+     "words": "greased boots that come to the thigh",
+     "price": 17,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "good_boots",
+       "label": "Dike boots to the thigh",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Plover's eggs and cress. First one to find an egg gets a silver penny from the dike-reeve, and is hated until summer.",
+    "wears": "Boots to the thigh, and a whistle on a cord. If the bank goes, you blow. Nobody hears you shout over water.",
+    "fears": "High water on a spring tide with the wind behind it. We don't say the word for it. We say, she's looking over.",
+    "feasts": "Drowning the Hag, and then Dike Night, which is a feast where nobody eats, nobody sits, and everyone holds a lantern.",
+    "fair": "the Spade Fair"
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_samphire_shrimp",
+     "words": "samphire and brown shrimps in butter",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_reed_hat",
+     "words": "a reed hat with a smoking-rim against midges",
+     "price": 5,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Smoke round your hat",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Samphire and shrimps. You eat them with your fingers on the dike and you don't get up for two hours.",
+    "wears": "A reed hat with a smoulder of moss in the brim. You'll cough. The midges cough more.",
+    "fears": "The ague. It comes off the ditches in the evening with the nice cool air. Everyone here shakes one week in the year.",
+    "feasts": "Lantern Water, at the end of it. One for each of this year's dead, down the channel in the dark. You don't count them aloud.",
+    "fair": "the Reed Fair"
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_silver_eel_smoked",
+     "words": "a silver eel, smoked this morning",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Smoked eel, fat as butter",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.1
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_oilcloth_cape",
+     "words": "an oilcloth cape in dike-father's black",
+     "price": 14,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "An oilcloth cape",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Silver eel. They run on the first dark wet night, and go we don't know where. They taste of having decided.",
+    "wears": "Oilcloth over wool over linen. Then you take it all off at the door, in the right order, or my wife will speak to you.",
+    "fears": "The eels not running. My father saw it once. They put something in the bog that year, and the next year they ran.",
+    "feasts": "The Eel Fair. Two days of smoke, and a prize for the longest. Measure it yourself; they stretch them."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_pea_soup_trotter",
+     "words": "pea soup with a trotter, so thick the spoon stands",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 60.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Soup a spoon stands up in",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.17
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_bone_skates",
+     "words": "bone skates with a strap and a pole",
+     "price": 8,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "good_boots",
+       "label": "Bone skates on your belt",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Pea soup with a trotter. If the spoon falls over, send it back. We sell it on the ice, and the steam brings people in.",
+    "wears": "Every skirt or shirt you have, one on the other, and skates. We're a slow people from March to November.",
+    "fears": "A thaw under the fair. You hear it before you see it. Like someone drawing a cork, a long way down.",
+    "feasts": "The Ice Fair. Three days, the whole market on the mere. Keep off where the reeds stand dark. That's breath."
+   },
+   "weather": {
+    "rain": "It's water. We have arrangements with it. Is your floor dry? Then why are we talking?",
+    "storm": "In a storm you'll find us on the dike and not in bed. If you want to be useful, take a spade and don't say anything.",
+    "fog": "Come in before the mist does. When you can't see your own feet, stand still and ring. We ring back. Mostly it's us.",
+    "snow": "Snow on ice hides the bad places. Put the lightest in front on a rope. It's usually the priest.",
+    "heat": "The ditches smell, the peat can burn under your feet, and it burns downward. Don't knock your pipe out. Don't even look at it."
+   }
+  },
+  "steppe_riders": {
+   "spring": {
+    "dish": {
+     "id": "spring_mare_curd",
+     "words": "fresh curd with the first butter of the year",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_wind_scarf",
+     "words": "a long silk scarf to tie over nose and mouth",
+     "price": 9,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A scarf against the spring wind",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Curd and the first butter. The herds are bones in spring, and so are we, so nobody kills, and everybody milks.",
+    "wears": "A scarf over the face. The spring wind has the whole winter's dust in it, and somebody's tent.",
+    "fears": "The iron frost. It thaws, it freezes, the grass is under glass, and the herds stand on their food and starve. We call it the white death.",
+    "feasts": "First Milk, thrown to the sky before a child may taste it. Then the Moving. If you blink at the Moving, we are gone."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_airag_mutton",
+     "words": "cold boiled mutton and a bowl of kumis",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0
+      },
+      "drink": 25.0
+     }
+    },
+    "wear": {
+     "id": "summer_silk_riding_shirt",
+     "words": "a raw-silk riding shirt",
+     "price": 20,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Raw silk, cool in the saddle",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "White food in summer: milk, curd, kumis. Meat only for guests. You are a guest, so you will eat meat, and we will watch.",
+    "wears": "Silk, next to the skin. It is cool, and if an arrow goes in, the silk goes in with it and you draw both out. My aunt has a shirt like that.",
+    "fears": "Fire in the dry grass. It runs faster than a good horse. So we never curse a lazy horse in summer, only in front of him.",
+    "feasts": "The Sky Feast at the cairn, and the Three Games after. My niece is seven. She'll race thirty miles and be angry to come second."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_borts_broth",
+     "words": "shaved dried mutton in salt tea",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Salt tea and dried mutton",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.14
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_new_felt_cloak",
+     "words": "a cloak of this year's felt, still smelling of sheep",
+     "price": 18,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A new felt cloak",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Now we kill, and hang it in strips in the wind. One sheep, dried, goes in a bag the size of a hat. That bag is the winter.",
+    "wears": "New felt. We roll it behind a horse for a day, wet, and the whole camp sings so the horse won't stop. It holds the song, they say.",
+    "fears": "Wolves learning the young horses. And other clans, learning ours. Autumn is when horses are fat enough to steal.",
+    "feasts": "No feast has a day now; there's too much to beat, cut and hang. We hold the Felt Fair, trade what we can't carry, and go.",
+    "fair": "the Felt Fair"
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_mutton_dumplings_frozen",
+     "words": "dumplings carried frozen and boiled while you wait",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 60.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "A bowlful of dumplings",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.2
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_wolf_hat",
+     "words": "a wolf-fur hat with flaps to the chin",
+     "price": 16,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "A wolf-fur hat",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Dumplings. We make a thousand, throw them outside, and they're stones by night. Hungry? Boil a handful of stones.",
+    "wears": "Sheepskin with the wool in, belted hard, and a wolf on your head. You sleep in it. Your horse should still know you by smell.",
+    "fears": "The stove going out. Dung burns hot and fast, so the youngest sits up and feeds it. We all remember our turn at it.",
+    "feasts": "White Month. You go to the eldest first, then the next. Miss one out and she'll tell the whole plain, from her bed."
+   },
+   "weather": {
+    "rain": "Rain's the sky giving. Put a bowl out, drink what it gives you, and don't you dare wash your feet in the stream.",
+    "storm": "When it thunders, get off your horse and sit in a low place. The sky looks for whoever's tallest. It's a matter of manners.",
+    "fog": "In fog, drop the reins. He knows. You only think you know.",
+    "snow": "Snow, good, if it's soft: the horses dig. If it crusts, take your axe and go out with them. Every mouthful, you and the axe.",
+    "heat": "Go up to the wind and lift the tent's skirts to let it through. A house that can't lift its skirts, how do you bear it?",
+    "sand": "Yellow sky. Put the horses' tails to it, lie down behind your saddle, cover your face. It passes over what is humble."
+   }
+  },
+  "wellfolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_lamb_apricot",
+     "words": "lamb stewed with green apricots",
+     "price": 6,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_full",
+        "label": "Lamb and green apricots",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.06
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_striped_cloak",
+     "words": "a light striped cloak for cold mornings",
+     "price": 16,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A striped morning cloak",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Lamb with green apricots, sour enough to wake the dead. The desert is green for nineteen days. We eat as many of them as we can.",
+    "wears": "A striped cloak at dawn, over your arm by noon, lost by evening. The tailors pray for spring.",
+    "fears": "Water, yes, water. It rains in hills you can't see, and the dry river stands up and comes down the valley. Never sleep in a dry river.",
+    "feasts": "No feast of ours is set in spring. We have the Almond Fair, when the trees flower on bare wood, and the poets are unbearable.",
+    "fair": "the Almond Fair"
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_cucumber_yoghurt_dates",
+     "words": "cold yoghurt with cucumber and mint, and seven dates",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0
+      },
+      "drink": 20.0
+     }
+    },
+    "wear": {
+     "id": "summer_indigo_veil",
+     "words": "an indigo head-cloth, nine yards of it",
+     "price": 12,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Nine yards of indigo",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Dates and cold yoghurt, after sunset. In the Dry Month, not one crumb before it. You may eat, traveller. Be kind, and do it indoors.",
+    "wears": "More cloth, not less. Look at a stranger with bare arms and you can hear him cooking.",
+    "fears": "The level of the well. The keeper lowers the cord each evening and ties a knot. We all pretend not to watch his face.",
+    "feasts": "The Dry Month is a fast, and the market wakes at night. Then the Night of Wells, when even my enemy drinks at my door."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_pomegranate_chickpea",
+     "words": "chickpeas in pomegranate syrup with flatbread",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_caravan_coat",
+     "words": "a padded caravan coat with a pocket for letters",
+     "price": 24,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A padded caravan coat",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Chickpeas and pomegranate. Whoever finds the most seeds in one fruit pays for the table. Nobody has ever agreed on the count.",
+    "wears": "A padded coat with a letter pocket. All autumn we mend for other people, so that they come home looking cared for.",
+    "fears": "An empty road. The Return has a day, and if the day goes by and no dust has risen in the east, nobody says so aloud.",
+    "feasts": "The Return. You'll hear the bells on the lead camel first. Stand clear of the gate; the wives run."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_harira_lamb",
+     "words": "lentil and lamb soup with cinnamon",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 55.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Soup with cinnamon",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.15
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_camel_wool_mantle",
+     "words": "a mantle of brown camel's wool",
+     "price": 28,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A camel-wool mantle",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Lentil soup with cinnamon, and sit close to the brazier. Strangers think the sand is always hot. Strangers sleep badly.",
+    "wears": "Camel's wool, two thicknesses. The night takes back everything the day lent you, and it wants it at once.",
+    "fears": "The long wind that moves the dunes. Wells have been lost under one night of it. Each child here learns three ways to find ours blind.",
+    "feasts": "The Falling Stars. All of us on the roofs, in blankets. The star-reader has named the hour, and I have never seen a man so pale.",
+    "fair": "the Star Fair"
+   },
+   "weather": {
+    "rain": "Rain! Leave the shop, leave the door, go and stand in it. Afterwards, the sand remembers. You'll see flowers by the week's end.",
+    "storm": "Off the roofs, and out of the dry river. The old road is the river's bed. We only borrow it.",
+    "fog": "The First Spring breathes out, we say. Hang your cloths on the line. By noon you can wring a cupful from them.",
+    "snow": "Snow? My grandfather said he had seen it. We all nodded. We owe him an apology.",
+    "heat": "Sleep now. Trade after dark. A man who walks at noon has either a fever or a wife in the next town.",
+    "sand": "Count your people in, hang wet cloth at the door, turn the lamps low. Leave one lit in the tower. Someone may still be walking."
+   }
+  },
+  "canopy_kin": {
+   "spring": {
+    "dish": {
+     "id": "spring_mango_rice",
+     "words": "sticky rice with the first mangoes",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 40.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_rain_paint",
+     "words": "blue clay to paint your shoulders for the rain",
+     "price": 2,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Painted for the rain",
+       "hours": 24
+      }
+     }
+    },
+    "eats": "First mangoes. Ask the tree, take the low ones, and leave the top for Kelo. He shouts your name all day if you forget.",
+    "wears": "Less, and painted. What is the use of a dry cloth in spring? Skin dries before you reach the ladder.",
+    "fears": "Old Frog staying silent. He should call before the moon's half. If he doesn't, the yams crack in the ground and the young ones are sent to sing to him.",
+    "feasts": "Rain-Welcome. Two days, and nobody may stand under a roof. The very old are carried out and set down in it, laughing."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_river_prawn_leaf",
+     "words": "river prawns with sour fruit in a leaf",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 45.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_leaf_cape",
+     "words": "a rain cape of fresh-cut leaves, good for three days",
+     "price": 3,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A cape of green leaves",
+       "hours": 72
+      }
+     }
+    },
+    "eats": "River prawns, sour fruit, chillies. The water's in the trees, so supper swims up to the house posts. It's the lazy season.",
+    "wears": "A leaf cape, and throw it in the river when it browns. Cloth in the high rains grows a beard.",
+    "fears": "What comes in with the flood. We pull up the lower ladder at dusk and count the children twice. The water has long patience and eyes on top.",
+    "feasts": "The Canoe Race, and we won't be cooking for the losers' side this year. Then Firefly Night. Don't carry a lamp. You'll be hated by every pair on the walkway."
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_yam_coconut",
+     "words": "new yam roasted in its skin with coconut",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0,
+       "buff": {
+        "id": "fed_full",
+        "label": "New yam",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.05
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_ancestor_yellow",
+     "words": "a length of yellow cloth for your own dead",
+     "price": 13,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Yellow cloth over your arm",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "New yam. The eldest eats first, then the eldest's empty place is served, and then you. It gets cold. It's the best food of the year.",
+    "wears": "New barkcloth, beaten for weeks. But the best piece isn't to wear. It goes to somebody in the cave.",
+    "fears": "A bone missed. When we wash them, we count them, and one aunt calls the count and another answers. If the count's wrong, no one sleeps.",
+    "feasts": "The Turning. We bring grandmother down, wash her, dress her in yellow and dance. I may not tell you her name. She was very funny."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_smoked_river_fish",
+     "words": "river fish smoked over mangrove wood",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 45.0,
+       "buff": {
+        "id": "fed_full",
+        "label": "Smoked river fish",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.06
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_feather_shawl",
+     "words": "a shawl of moulted feathers, for the cool nights",
+     "price": 20,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "A feather shawl",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Smoked fish and sago. The water's low and the fish are crowded in the pools, so even my brother can catch one.",
+    "wears": "A feather shawl in the evening. You smile, but the wind comes down the dry river and my knees aren't used to it.",
+    "fears": "Fire. Eleven dry weeks, and we live in wood, tied with fibre, under leaves. Every house keeps its bamboo full and hung by the door.",
+    "feasts": "No feast in the dry season. We meet on the sandbanks for the Low Water Fair, mend boats, and argue about who cheated in summer.",
+    "fair": "the Low Water Fair"
+   },
+   "weather": {
+    "rain": "Of course it's raining. That's what the roofs are for. Sit on the rail, put your feet out, and tell me something.",
+    "storm": "Come in from the walkway and hold on to the house post, the carved one. She has held this family up in worse.",
+    "fog": "The trees are talking low. We don't call out names in the mist. Something up the river is learning to say them.",
+    "snow": "What is it? No, truly, what is it? Is it ash? Put it down, you don't know where it's been.",
+    "heat": "When the birds stop, we stop. Lie in the hammock, wet the mat, and let the fool who owns the day get on with it."
+   }
+  },
+  "hedgefolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_primrose_cheesecake",
+     "words": "a soft cheese tart with primroses on it",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_inside_out_coat",
+     "words": "a green coat made to be worn inside out",
+     "price": 17,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "A coat worn inside out",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Cheese tart with primroses. Eat it, say it was good, and there stop. You know which word I mean. Don't.",
+    "wears": "Coat inside out till the blossom's down. They look for your face, you see, and a wrong-way coat hasn't got one.",
+    "fears": "A cradle too quiet. In spring we lay copper under the pillow and we look at the ears in the morning. You get to know ears.",
+    "feasts": "First Blossom, with petals for you and petals for the cat. Then Bargain Night, and on that one I'd be somewhere else, if I were you."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_elderflower_fritters",
+     "words": "elderflower fritters with a spoon of honey",
+     "price": 3,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 30.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_moth_gloves",
+     "words": "long gloves of grey moth-silk, for the hives",
+     "price": 14,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "Gloves for the hives",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Elderflower fritters. Leave three heads on each bush and ask out loud. We don't ask because we're polite, dearie.",
+    "wears": "Thin sleeves, down to the wrist, and a sprig of rowan. The evenings are lovely. That's the trouble with them.",
+    "fears": "Music after supper when nobody's playing. Stop your ears with wax and go on with the washing-up. My sister only went to the gate.",
+    "feasts": "Nothing's owed in summer, so nothing's feasted. There's the Honey Fair. We tell the bees who died, and then we sell the honey.",
+    "fair": "the Honey Fair"
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_cep_barley_pie",
+     "words": "a pie of brown ceps and barley",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "A mushroom pie",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.1
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_pocketed_apron",
+     "words": "an apron with eleven pockets, for gathering",
+     "price": 8,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "An apron of eleven pockets",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Ceps and barley. I've been picking sixty years and I've never been wrong. Well. You'd not meet the ones who were.",
+    "wears": "Brown, and an apron with pockets. Salt in the left, always. If you don't know why, keep it in the left anyhow.",
+    "fears": "A lantern going out on the step. There are seven on mine. I get up every hour of that night, and I've never yet found out who blows.",
+    "feasts": "Mushroom Moon, out by lantern and home by the same number. Then Hollow Eve. Leave sweets, and don't look who takes them."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_plum_dumpling_cider",
+     "words": "a suet dumpling with hedge plums and hot cider",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "A plum dumpling",
+        "hours": 5,
+        "stamina": 0.06,
+        "warmth": 0.15
+       }
+      },
+      "drink": 15.0
+     }
+    },
+    "wear": {
+     "id": "winter_hedgehog_muff",
+     "words": "a round muff lined with thistledown",
+     "price": 11,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "A thistledown muff",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Plum dumpling and hot cider. Bottled in autumn, every jar with its name on. Don't touch the jar that has yours.",
+    "wears": "Patches on patches, thistledown inside. My coat's older than I am. It came with two secrets sewn in, and I've added one.",
+    "fears": "The Lady's hunt going over on a still night. It sounds like geese. Be indoors, and be sure that it's geese.",
+    "feasts": "We keep no feast till the blossom. The house sleeps, and They sleep, and we'd none of us want to wake the other. There's the Holly Fair, at noon, quietly.",
+    "fair": "the Holly Fair"
+   },
+   "weather": {
+    "rain": "The hedge is drinking. Good. When she's drunk she doesn't listen so hard. We might talk a little, if you like.",
+    "storm": "That's never thunder. That's furniture, under the hill. They're moving rooms. Don't offer to help.",
+    "fog": "If the mist has a path in it, a clear, neat one, that wasn't there last night, you walk in the mud beside it.",
+    "snow": "Look for the tracks that start in the middle of the white and go to somebody's door. Then sweep them. It's kinder not to say.",
+    "heat": "Butter won't come, milk turns, everyone's cross. Granny Copperkettle's kettle is on the boil. Put a pinch of salt on the sill for her."
+   }
+  },
+  "forgefolk": {
+   "spring": {
+    "dish": {
+     "id": "spring_goat_cheese_ashbread",
+     "words": "young goat's cheese in ash, on forge bread",
+     "price": 4,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 45.0
+      }
+     }
+    },
+    "wear": {
+     "id": "spring_quench_cape",
+     "words": "an oiled cape against hot spray",
+     "price": 15,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "cloaked",
+       "label": "An oiled quenching cape",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Young cheese rolled in ash, and bread off the forge plate. The ash is clean. We know whose ash it is. I mean which furnace.",
+    "wears": "An oiled cape for the quenching. Meltwater, steam, and two hundred people leaning in. Somebody always goes home boiled.",
+    "fears": "Meltwater in the lower galleries. It makes no noise. A lamp goes out below, and then the next one up.",
+    "feasts": "Quenching Day. Every smith's best blade in one trough. You hear a true one. You hear the other kind too, and nobody turns round."
+   },
+   "summer": {
+    "dish": {
+     "id": "summer_cold_smoked_goat",
+     "words": "cold smoked goat with pickled stone-mushrooms",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 50.0
+      }
+     }
+    },
+    "wear": {
+     "id": "summer_half_apron",
+     "words": "a short apron and arm-guards, for the hot months",
+     "price": 10,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "spark_proof",
+       "label": "Half an apron, twice the scars",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Cold goat and pickled mushrooms. We eat by the cave mouth, where there's a draught, and insult one another's hammers.",
+    "wears": "Leather in front and nothing much behind. If that offends you, don't walk round the back of a forge in summer.",
+    "fears": "The mountain turning over. The goats know first. If you see goats going down with nobody behind them, pick up your child and follow the goats.",
+    "feasts": "Wyrm's Day. No forge lit, no food taken, no loud word. It isn't worship. You don't worship a neighbour, you let him sleep.",
+    "fair": "the Ore Fair"
+   },
+   "autumn": {
+    "dish": {
+     "id": "autumn_black_ale_marrow",
+     "words": "marrow bones and black ale bread",
+     "price": 6,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 60.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Marrow and black bread",
+        "hours": 6,
+        "stamina": 0.06,
+        "warmth": 0.12
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "autumn_mourning_badge",
+     "words": "a soot-black band with a maker's mark on it",
+     "price": 5,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "presentable",
+       "label": "A band for the year's dead",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Marrow bones. You split them with your own hammer, at table, and clean it after. Lending a hammer for it is how fights start.",
+    "wears": "Good wool, black, and a band with the mark of whoever you lost. I wear two. One of them was better at this than me.",
+    "fears": "The mason's list. The year's dead get read out from it, and you listen for your shaft, and you find you've stopped breathing.",
+    "feasts": "Ancestor's Hammer. New names cut in the pillar, deep, and everybody brings a chip of the stone home. Then we drink till we can say them."
+   },
+   "winter": {
+    "dish": {
+     "id": "winter_ember_turnip_stew",
+     "words": "turnip and goat stew, left overnight in the embers",
+     "price": 5,
+     "qty": [
+      6,
+      14
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 65.0,
+       "buff": {
+        "id": "fed_warm",
+        "label": "Stew out of the embers",
+        "hours": 7,
+        "stamina": 0.06,
+        "warmth": 0.2
+       }
+      }
+     }
+    },
+    "wear": {
+     "id": "winter_double_wool_hood",
+     "words": "a wool hood lined with felt, scorched at the edge",
+     "price": 13,
+     "qty": [
+      1,
+      4
+     ],
+     "use": {
+      "buff": {
+       "id": "warmed",
+       "label": "A scorched wool hood",
+       "hours": 168
+      }
+     }
+    },
+    "eats": "Stew that's stood in the embers all night. Nobody cooks it. You put the pot in and you leave it be, like a sensible person.",
+    "wears": "Not much, indoors. We have the mountain's own fire under the floor. Go out, though, and it's wool and felt and short sentences.",
+    "fears": "Bad air when the doors are shut for the cold. So there's a bird in every sleeping hall. We name them. We shouldn't.",
+    "feasts": "The Night of Embers. Every fire out, every one, and we sit in the black and wait for the priest. You learn a deal about your neighbours' breathing.",
+    "fair": "the Coal Fair"
+   },
+   "weather": {
+    "rain": "Rain on hot stone. That's the smell of home, that is. Shut the vents on the weather side and mind the steam.",
+    "storm": "The peaks take it for us. Count from the flash, and if you don't get to two, put down whatever you're holding. It'll be iron.",
+    "fog": "Is it mist or is it vent-breath? Hold a light low. If the flame sinks, so will you. Walk uphill, and don't stop to fetch anything.",
+    "snow": "Grey snow's ash. White snow's snow. If it's warm, run. That's the whole lesson, and we teach it in one day.",
+    "heat": "You call this hot? Come down and stand by the third furnace. We'll put your name on something."
+   }
+  }
+ }
+}

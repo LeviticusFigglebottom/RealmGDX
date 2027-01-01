@@ -396,8 +396,13 @@ static func talk_choice(talk: ResidentTalk, host: Object, old: bool) -> Dictiona
 	var pid := talk._player_person()
 	var c: Dictionary = Ctx.build(talk._store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	var lines: Array = [{"who": npc, "text": we.answer(npc, old), "kind": "topic"}]
+	if String((c.get("speaker", {}) as Dictionary).get("age_band", "")) != CHILD:      # how their people live this season, or this sky
+		var own := WePeopleSeasons.line(host, WePeopleSeasons.people_of(talk, host), npc, LineMemory.of(host.get(&"session") as Object), _slot(host))
+		if own != "":
+			lines.append({"who": npc, "text": own, "kind": "topic"})
 	return {"npc": npc, "player": pid, "speaker": String(talk._store().call(&"display_name", npc)),
-		"closed": false, "outcome": "", "lines": [{"who": npc, "text": we.answer(npc, old), "kind": "topic"}],
+		"closed": false, "outcome": "", "lines": lines,
 		"menu": svc.call(&"_menu", pid, npc, c, sess)}
 
 

@@ -456,6 +456,8 @@ $godotSuites = @(
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
     # Cloud WE: the season chosen in New Journey is the season the journey opens in.
     @{ Name = "test_we_start_season"; Script = "res://tests/we/test_we_start_season.gd" },
+    # Cloud WE: how the ten peoples eat, dress, fear and feast by the season, out of the game's own readers.
+    @{ Name = "test_we_peoples_seasons"; Script = "res://tests/we/test_we_peoples_seasons.gd" },
     @{ Name = "test_we_sickness_unit"; Script = "res://scenes/valley/we/tests/test_we_sickness_unit.gd" },
     @{ Name = "test_we_sickness_journey"; Script = "res://scenes/valley/we/tests/test_we_sickness_journey.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },

@@ -137,7 +137,7 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 	var out: Array = []
 	for si in 4:
 		var target := si * dps + roundi(dps * float(my.get("middle", 0.5)))
-		var title := String((doc().get("seasons", []) as Array)[si])
+		var title := season_name(cid, si)
 		var feast := ""
 		var found := false
 		for act: Variant in (my.get("activities", []) as Array):
@@ -164,7 +164,15 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 		# A feast in a season's last days (the fjordfolk's winter nights, day 86 of 90) may have its fair in the first days of the next
 		# season; it stays that feast's own.
 		out.append({"day": d + off, "season": si, "name": title})
+	for f: Dictionary in out:
+		f["plain"] = season_name(cid, int(f["season"]))
 	return out
+
+
+## What a season's fair is called where no feast names it: the people's own word (cloud WE: WePeopleSeasons), else the one all share.
+static func season_name(cid: String, si: int) -> String:
+	var own := WePeopleSeasons.fair(cid, si)
+	return own if own != "" else String((doc().get("seasons", []) as Array)[si])
 
 
 ## The first fair on or after `day`: {day, season, name}.
@@ -254,7 +262,7 @@ static func as_kept(f: Dictionary, year: String) -> Dictionary:
 	if year != "dark":
 		return {}
 	var out := f.duplicate()
-	out["name"] = String((doc().get("seasons", []) as Array)[int(f["season"])])
+	out["name"] = String(f.get("plain", (doc().get("seasons", []) as Array)[int(f["season"])]))
 	out["dark"] = true
 	return out
 

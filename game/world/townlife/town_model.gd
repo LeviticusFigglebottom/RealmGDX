@@ -448,7 +448,7 @@ static func is_open(biz: Dictionary, hour: float, crises: Array = [], rhythm: Di
 # ------------------------------------------------------------------ stock and prices
 
 ## The rows a business sells today: the kind's stock, its wealth row's add/drop, its culture's (by culture id, then
-## style family) add/drop, each crisis's drop. {id: row}, in order.
+## style family) add/drop, its people's row of the season where the season is told (`season`), each crisis's drop. {id: row}, in order.
 static func rows_of(biz: Dictionary, crises: Array = []) -> Array:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
 	var rows: Array = (k.get("stock", []) as Array).duplicate(true)
@@ -461,6 +461,7 @@ static func rows_of(biz: Dictionary, crises: Array = []) -> Array:
 	var cu := _culture_row(k, biz)
 	rows.append_array((cu.get("add", []) as Array).duplicate(true))
 	drops.append_array(cu.get("drop", []) as Array)
+	rows.append_array(WePeopleSeasons.wares(biz, crises))      # cloud WE: the season's own, last, so that nothing else's draw moves
 	for c: String in crises:
 		drops.append_array(((k.get("crisis", {}) as Dictionary).get(c, {}) as Dictionary).get("drop", []) as Array)
 	var out: Array = []

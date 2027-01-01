@@ -1,0 +1,7 @@
+{
+ "format": "realm-people-seasons",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "The camp's own year is not written yet. This file stands here so that no farm's pies and holidays are told of in it: without a row nobody says anything of the season (docs/cloud/we/peoples_seasons.md).",
+ "peoples": {}
+}
