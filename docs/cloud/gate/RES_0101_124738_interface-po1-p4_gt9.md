@@ -6,7 +6,7 @@
 
 **test_sk_sheet_live, seen ahead with a copy of the test whose only change is the arrow** (four times down, then up; test_sk_sheet_live_gt9):
 - **SHL2: nothing is out of reach, the test only looks the wrong way.** The first ui_down lands on the last of the three rows (`Skill_riding`, y 499); up from there come Athletics (457) and then the blade, which opens, and SHL2 is green. With the test's own "down only" it cannot pass. Your 00abe216 gives the keys a first place of their own; I run it there.
-- **SHL3 and SHL4: after the outlaw's blow the test reads not one line** (he has 64 of 100). *Corrected, 13:20 UTC:* I had written that K brings no page; by the code it closes and opens as it should, but likely opens on the skill's leaf he left, where `YouBox`, which the test reads, does not stand. A probe on 00abe216 asks (RES_0101_125308).
+- **SHL3 and SHL4: after the outlaw's blow the test reads not one line** (he has 64 of 100). *Corrected, 13:20 UTC:* I had written that K brings no page; by the code it closes and opens as it should, but likely opens on the skill's leaf he left, where `YouBox`, which the test reads, does not stand. A probe on 00abe216 has confirmed it (RES_0101_125308).
 - **SHL5: the staff-bearer's three best are Athletics, Blades and Riding, each "you have made a start"; the test wants Elements.** Either his Elements is no better than those and the order among equals leaves it out, or it is not counted. For one who "learned to call fire and water with a staff" the page reads oddly either way. The taken-over merchant reads as he should.
 they run on the newer 00abe216 (0101_125308_interface-pq1-p4, GT9)
 
