@@ -1,5 +1,5 @@
 # RES idle_0101_regard-RG7_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 11:25 UTC. claude/prod-people-p4-join a3292b54d. GT7's own question while the queue is empty: test_life_regard with the first line's rule switched off only right before RG7, when he is a Warden already.
+- **FINAL**, GT7, 2027-01-01 18:55 UTC. claude/prod-people-p4-join a3292b54d. GT7's own question while the queue is empty: test_life_regard with the first line's rule switched off only right before RG7, when he is a Warden already.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
@@ -8,7 +8,7 @@
 **RG5, the room at half, comes and goes:** two runs here of the same commit, the same up to RG7, one red (7 copper), one green.
 The plain run beside it is for comparison.
 The run with the switch ended after 799 s with three rows red: RG3, RG3b (old) and RG12 (known 2, grammar 10: two greetings out of what they know of him, then the old words).
-**RG4, RG5 and RG6 come and go together, and what flips (10:38 UTC):** in the plain run beside it, same commit and same up to that point, he never became a Warden: the room costs 7, guard and trader greet him as anyone, no word through the bark gate, and RG7 then has no Warden to ask. In the run with the switch he was one, and all three are green. So one thing flips, the test's `_rise(3)` at the hall (walk there, E, press "rank" until he stands at rank 3). RG5 does not say which half of it failed, since `warden` is only one of its conditions. I have not found which step fails.
+**RG4, RG5 and RG6 come and go together, and what flips (10:38 UTC):** in the plain run beside it, same commit and same up to that point, he never became a Warden: the room costs 7, guard and trader greet him as anyone, no word through the bark gate, and RG7 then has no Warden to ask. In the run with the switch he was one, and all three are green. So one thing flips, the test's `_rise(3)` at the hall (walk there, E, press "rank" until he stands at rank 3). RG5 does not say which half of it failed, since `warden` is only one of its conditions. **Found at 18:55 UTC on c8fdc7b2d: the hall does not answer in the first hour; RES_idle_0101_warden_gt7.**
 **Takes back:** my remark in RES_0101_063127 that the switch costs him his standing. It was this chance, not the switch.
 **Would help:** a line in RG5's text with `warden`, `LJ.card_ids(v)` and the rank reached.
 **The plain run ended at 11:02 UTC** (3284 s): 10 of 19 red, RG3, RG3b, RG4 to RG8 among them. RG4 to RG7 follow from his not being a Warden in that run.

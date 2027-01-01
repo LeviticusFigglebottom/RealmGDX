@@ -10,6 +10,8 @@
 - test_wild_hunt_journey: the first run was killed for memory after 360 s by a check of my own beside it; no verdict, it runs again.
 - test_wild_road_party RP1, by reading: **the test's.** At the waystone the realm's man has stepped up to him (the card shows "pay", "refuse", "leave", a toll or a tithe), so the suite finds no trip on it and stops. The life suites have `LifeJourney.answer_official` for just this; `test_wild_road_party` does not use it. It runs once more here, and on batch 11.
 - test_wild_road_party: red in RP1 twice in the same words here.
+- test_life_regard, 10 of 19 red: RG3b is old; RG3 and RG4 to RG7 hang on the realm's hall, which does not answer in a newcomer's first hour (the cause, with a mend for the test: RES_idle_0101_warden_gt7); RG8 follows from RG7.
+- test_wild_hunt_journey HJ6 to HJ9: seven shots at the deer, none hit, and the three rows after it need that deer. Other runners have had HJ6 come and go, but with the deer shot. It runs again here and on batch 11.
 
 ## Red
 - `test_pad_first_hour` rc 2, 642 s, 0 SCRIPT ERROR, peak 5831 MB, 1 beside at start
