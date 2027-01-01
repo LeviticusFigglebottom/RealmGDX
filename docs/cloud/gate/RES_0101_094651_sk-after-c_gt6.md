@@ -1,6 +1,6 @@
 # Result 0101_094651_sk-after-c_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 9 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **19 pass, 10 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -74,6 +74,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_gt6_cost (where_the_time_goes) | f6866677 | pass | 257 | 4.9 | 0 |
 | test_gt6_cost2 (by_kinds_of_node) | 64174805 | **FAIL** rc=-9 | 664 | 5.7 | 0 |
 | test_gt6_cost3 (inside_the_traps) | 64174805 | **FAIL** rc=-9 | 496 | 5.4 | 0 |
+| test_gt6_cost4 (godots_own_profiler) | 64174805 | **FAIL** rc=137 | 760 | 5.7 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -362,4 +363,43 @@ GT6 turn 3, realm_arrivals_view.gd: working 107.5 ms, standing 126.4 ms
 GT6 turn 4, realm_arrivals_view.gd: working 201.5 ms, standing 142.8 ms
 GT6 turn 5, realm_arrivals_view.gd: working 190.2 ms, standing 190.5 ms
 GT6 at the end: engine says process 696.0 ms, physics 2.1 ms; 3979 physics steps in 1969 frames
+```
+
+**test_gt6_cost4 (godots_own_profiler)** @ 64174805 (rc=137, 760 s)
+```
+... last lines:
+2126:res://combat/warband/valley_war_band.gd::1325::ValleyWarBand._flat
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+2127:res://combat/vfx/weapon_trail_vfx.gd::347::WeaponTrailVfx.get_sparks_multimesh
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+2128:res://combat/warband/valley_battle.gd::891::ValleyBattle._flat
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+2129:res://scenes/valley/valley_world.gd::2308::ValleyWorld.pump_streamer
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+GT6 MARK frames 225: 244.6 ms each
+GT6 MARK end
+bash: line 1: 15012 Broken pipe             yes c
+     15013 Killed                  | ~/.cache/realmgdx-cloud/godot/godot --headless -d --profiling --path game --script res://tests/war/test_gt6_cost4.gd
+```
+
+test_gt6_cost4 (godots_own_profiler) @ 64174805, lines asked for:
+```
+GT6 MARK begin
+GT6 MARK frames 0: 44.0 ms each
+GT6 MARK frames 15: 253.6 ms each
+GT6 MARK frames 30: 237.7 ms each
+GT6 MARK frames 45: 311.0 ms each
+GT6 MARK frames 60: 307.3 ms each
+GT6 MARK frames 75: 292.6 ms each
+GT6 MARK frames 90: 251.9 ms each
+GT6 MARK frames 105: 304.7 ms each
+GT6 MARK frames 120: 286.8 ms each
+GT6 MARK frames 135: 249.0 ms each
+GT6 MARK frames 150: 238.1 ms each
+GT6 MARK frames 165: 231.6 ms each
+GT6 MARK frames 180: 301.3 ms each
+GT6 MARK frames 195: 310.6 ms each
+GT6 MARK frames 210: 302.1 ms each
+GT6 MARK frames 225: 244.6 ms each
+GT6 MARK end
 ```
