@@ -164,12 +164,12 @@ func _run() -> void:
 	await _frames(60)
 	var again := await _marta_says()
 	# Since 31 December Wilkin's matter is her first word to whoever has slept there; the words for a guest stand behind it.
-	var watching := str(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))
+	var watching := "\n".join(PackedStringArray(_strings(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))))
 	_ok("FN3", (first[0] in guest or watching.contains(first[0])) and not (second[0] in guest) and [first[0], second[0], again[0]].all(func(w: String) -> bool: return not _as_a_stranger(w)) and first[0] != second[0] and not third.is_empty(),
-		"she speaks of the night or of what she watches her door for, once, and knows him after a load", [first, second[0], again[0]])
+		"she speaks of the night or of what she watches her door for, once, and knows him after a load", [first, second, third, again])
 	la.return_to_menu()
 	await _frames(6)
-	la.load_world_from_save(path)
+	print("  Continue: %s" % str(la.load_world_from_save(path)).left(200))
 	await _frames(90)
 	for _i in 3600:                     # the new hall's valley takes longer to stand than the old one's did
 		v = la.active_world as LivingValley
@@ -245,3 +245,13 @@ func _by_the_hall() -> void:
 		"the same after F9, and she knows him before and after it", [m2, first, again])
 	la.queue_free()
 	await _frames(4)
+
+
+## Every sentence in a file of a talk.
+func _strings(d: Variant) -> Array:
+	if d is String:
+		return [d]
+	var out: Array = []
+	for x: Variant in (d.values() if d is Dictionary else (d if d is Array else [])):
+		out.append_array(_strings(x))
+	return out
