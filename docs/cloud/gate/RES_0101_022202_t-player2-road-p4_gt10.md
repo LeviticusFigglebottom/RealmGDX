@@ -3,6 +3,7 @@
 - **3 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 02:25 UTC: test_first_look, test_own_past, test_news_asked_for, test_story_anchor_reach.** What is not named here is free.
+**test_news_asked_for NA1: not the beginning,** the same row red both ways.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
