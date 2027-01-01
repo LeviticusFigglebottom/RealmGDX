@@ -1,8 +1,9 @@
-# Result 0101_135953_creatures-p4_gt10 (FINAL, complete, by GT10)
+# Result 0101_135953_creatures-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-creatures-arrows-p4 @ bba58764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **4 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 14:04 UTC: test_arrow_comes_to_rest, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_every_foe_hurts, test_first_evening_hall, test_every_script_loads.** What is not named here is free.
+**test_arrow_comes_to_rest AR1 and test_overhaul_p6b_live_combat P6B-03 are red twice, the same row each time.** The latter runs once on the named head 66d7fd8655 to say whose it is.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
