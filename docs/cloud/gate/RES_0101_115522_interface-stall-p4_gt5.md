@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_every_script_loads
+
+## Notes
+- test_stall_window: not run: green on 53176197, nothing that reaches it changed. test_awareness_eye: not run: green on 53176197, nothing that reaches it changed. test_life_stealth: not run: green on 53176197, nothing that reaches it changed. 
