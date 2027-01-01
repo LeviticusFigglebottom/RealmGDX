@@ -37,6 +37,7 @@ func _boot(days: int) -> ValleySession:
 	s.sync_all()
 	s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 120)
 	s.set_meta(&"valley_service", weakref(RefCounted.new()))      # (nobody serves here)
+	s.ensure_hub_models(0)                                        # the full game has them from its first pages on: the deed is not to pay for them
 	s.deeds.ensure()
 	return s
 

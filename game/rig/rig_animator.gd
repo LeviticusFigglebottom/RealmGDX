@@ -202,6 +202,7 @@ var _fell := false
 var _beat_windup_id := -1     # swing_id whose windup_full beat went out
 var _beat_heavy_id := -1
 var _dodge_kind := &"hop"
+var dodge_as := &""                 # what this one is (RigActor.dodge_how): roll, quick, step, hop; &"" the table's
 var dodge_gone := 0.0                # m this dodge has carried him, and what is still to come (RigActor._move)
 var dodge_left := 0.0
 var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
@@ -315,6 +316,21 @@ func hit_react(from_dir: Vector3, strength: float) -> void:
 	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
 
 
+## He would, and has no breath for it: for a tenth of a second his knees give and his head sinks, and he has himself again.
+const SAGS := Vector3(0.08, 0.13, 0.36)    # s: down by then, till then, up again by then
+const SAG_DEEP := 2.3                      # voxels
+var _sag_t := INF
+
+
+func sag() -> void:
+	_sag_t = 0.0
+
+
+## 0 .. 1: how far he sags now.
+func sagging() -> float:
+	return smoothstep(0.0, SAGS.x, _sag_t) * (1.0 - smoothstep(SAGS.y, SAGS.z, _sag_t)) if _sag_t < SAGS.z else 0.0
+
+
 ## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
 func block_impact(strength: float) -> void:
 	_block_kick_v += clampf(strength, 0.2, 2.0) * 9.0
@@ -330,6 +346,10 @@ func begin_dodge(local_dir: Vector3) -> void:
 
 ## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
 func dodge_kind() -> StringName:
+	return dodge_as if dodge_as != &"" else table_dodge()
+
+
+func table_dodge() -> StringName:
 	if fsm != null and fsm.tuning.has("dodge"):
 		return StringName(String((fsm.tuning["dodge"] as Dictionary).get("kind", "hop")))
 	return &"hop"
@@ -603,6 +623,18 @@ func evaluate(dt: float) -> Dictionary:
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
+	_sag_t += dt
+	var sags := sagging()
+	if sags > 0.0:
+		var bend := rad_to_deg(acos(1.0 - SAG_DEEP * sags / 6.0))      # (over his soles, as he squats)
+		_add(p, &"hips_offset", Vector3(0.0, -SAG_DEEP * sags * S, 0.0))
+		_add(p, &"torso", Vector3(20.0 * sags, 0.0, 0.0))
+		_add(p, &"head", Vector3(24.0 * sags, 0.0, 0.0))
+		for sfx: String in ["_r", "_l"]:
+			_add(p, StringName("upper_leg" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("lower_leg" + sfx), Vector3(2.0 * bend, 0.0, 0.0))
+			_add(p, StringName("foot" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("upper_arm" + sfx), Vector3(16.0 * sags, 0.0, 0.0))
 	var amp := style.t(&"hit_amp", 24.0) * 1.25
 	var hm := hit.length()
 	if hm > 0.0001:
@@ -1443,7 +1475,7 @@ func _tele_hold(c: Dictionary) -> float:
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
 func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
-	var u := clampf(fsm.clip_t / maxf(float(c.get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var db := RigCombatMotion.dodge_body(_dodge_kind, dodge_dir, u)
 	var pose: Dictionary = db.get("pose", {})
 	for b in pose:
@@ -1458,6 +1490,7 @@ func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
 	if db.has("root_rot"):
 		p[&"root_rot"] = db.root_rot
 		p[&"root_pivot"] = db.root_pivot
+		p[&"cloak_rolls"] = Vector3(float(db.get("cloak_rolls", 0.0)), 0.0, 0.0)
 
 
 ## A step to the side (or a hop back) is two steps: the foot on that side goes out first, the other pushes, comes off the
@@ -1466,7 +1499,7 @@ const DODGE_LIFT := 0.10               # m a foot comes off the ground on its wa
 func _dodge_legs(p: Dictionary) -> void:
 	if p.has(&"root_rot"):
 		return                                 # (the roll has its legs under it by its own keys)
-	var u := clampf(fsm.clip_t / maxf(float(style.clip(&"dodge").get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var lead := _dodge_foot(0, smoothstep(0.02, 0.50, u), clampf((u - 0.02) / 0.54, 0.0, 1.0), 0.0)
 	var after := _dodge_foot(1, smoothstep(0.12, 0.74, u), clampf((u - 0.10) / 0.70, 0.0, 1.0), 30.0 * smoothstep(0.0, 0.2, u))
 	var left := dodge_dir.x >= 0.0
@@ -3011,7 +3044,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy" or b == &"cloak_rolls":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
