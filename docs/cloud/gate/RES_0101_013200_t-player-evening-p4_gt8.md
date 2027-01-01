@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 4 to come, 02:05 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 3 to come, 02:05 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_first_evening_keys | **FAIL** | 1 | 154 | 0 | 0 |
 | test_first_evening_keys_again | **FAIL** | 1 | 160 | 0 | 0 |
 | test_first_evening_keys_as_before | PASS | 0 | 303 | 0 | 0 |
+| test_first_half | PASS | 0 | 863 | 0 | 0 |
 | test_first_ten_minutes | **FAIL** | 1 | 185 | 0 | 0 |
 
 **test_evening_by_mouse** (rc=0, 321 s)
@@ -61,6 +62,10 @@ FIRST EVENING: 0/1 passed
 **test_first_evening_keys_as_before** (rc=0, 303 s)
 ```
 FIRST EVENING: 15/15 passed
+```
+
+**test_first_half** (rc=0, 863 s)
+```
 ```
 
 **test_first_ten_minutes** (rc=1, 185 s)
