@@ -1,6 +1,6 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:16 UTC, 5 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:18 UTC, 4 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 25 pass, 2 not green; SCRIPT ERROR 0
+- 26 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has the whole list, house_fill in four parts.** Whoever is free may take from its end: name it, and I drop it.
 
@@ -37,6 +37,7 @@
 | test_settlement_tiers | - | PASS | 412 | 3.8 | 0 | - | 04d6c84a |
 | test_town_towns_journey | - | RED (exit 1) | 892 | 6.0 | 0 | 2 | 04d6c84a |
 | test_town_variants | - | PASS | 74 | 4.0 | 0 | - | 04d6c84a |
+| test_small_village | - | PASS | 181 | 3.7 | 0 | - | 04d6c84a |
 
 test_town_every_house, the failing lines:
 ```
@@ -53,4 +54,4 @@ FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are wa
 SUMMARY 16/18
 ```
 
-To come: test_small_village, test_town_sizes, test_settlement_planner, test_hamlet_hours, test_n_village_day
+To come: test_town_sizes, test_settlement_planner, test_hamlet_hours, test_n_village_day
