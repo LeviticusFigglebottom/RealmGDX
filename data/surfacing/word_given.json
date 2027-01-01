@@ -30,6 +30,26 @@
     "kept": "It is yours.",
     "left": "You think no more of it."
   },
+  "envoy": {
+    "title": "The envoy of {realm}",
+    "aim_demand": "Answer the envoy of {realm}: {coin} coin, or send him home. He waits until {when}.",
+    "aim_offer": "Answer the envoy of {realm}: take the pact, or send him home. He waits until {when}.",
+    "why_demand": "{ruler} asks {coin} coin of your realm, and an army stands behind the asking.",
+    "why_offer": "{ruler} offers a pact: no war between you, and each comes when the other is attacked.",
+    "if_late_demand": "He goes home with nothing, and that is an answer too.",
+    "if_late_offer": "He goes home, and there is no pact.",
+    "kept": "He has his answer."
+  },
+  "war": {
+    "title": "War with {realm}",
+    "aim_theirs": "At war with {realm}. The war council's map table says how it stands.",
+    "aim_ours": "At war with {realm}. The war council's map table says how it stands.",
+    "why_theirs": "{realm} made this war. {why}",
+    "why_ours": "You made this war on {realm}.",
+    "if_late_theirs": "The hosts march without you.",
+    "if_late_ours": "The hosts march without you.",
+    "kept": "There is peace."
+  },
   "escort": {
     "aim": "Stay beside the cart until it is past the bad stretch, on its way to {to}.",
     "aim_on": "Stay beside the cart until it is past the bad stretch."

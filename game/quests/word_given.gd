@@ -7,6 +7,8 @@ extends RefCounted
 ##   loan    in the journal from the day he borrows: how much, where, by which day, and what comes after it; paid or broken there
 ##   order   what is made for him, by whom, when it is ready and what is still to pay
 ##   wish    the thing he has set his heart on (TownSavedFor): what it costs, where it hangs, how much is wanting
+##   envoy   a ruler let a neighbour's envoy wait for his answer: what he asks, and the day he goes home with none
+##   war     a ruler's realm is at war and he has been told: against whom, why, when the hosts march; over with the peace
 ##   escort  a minute and a half beside a cart: the goal line and the mark while it lasts, no journal entry
 ## Per player slot; nothing saved here (the journal saves its entries). Words: data/surfacing/word_given.json.
 
@@ -50,6 +52,7 @@ static func sync(lv: Node) -> void:
 	_loans(s, slot, now)
 	_orders(s, slot, now)
 	_wish(lv, s, slot, now)
+	_realm(lv, s, slot, now)
 
 
 static func _enter(s: ValleySession, slot: int, qid: String, kind: String, sid: int, a: Dictionary, left: int, now: int, aim := "aim") -> void:
@@ -143,6 +146,62 @@ static func _wish(lv: Node, s: ValleySession, slot: int, now: int) -> void:
 				s.quest_log.mark_moot(slot, q, now, "", word("wish", "left"))
 
 
+static func _active(s: ValleySession, slot: int, part: String) -> Array:
+	return s.quest_log.get_entries(slot, "active").map(func(e: Dictionary) -> String: return String(e["quest_id"])).filter(func(q: String) -> bool: return q.begins_with(QUEST + part))
+
+
+## What a ruler has before him from other realms (ValleyWarCampaign, EnvoyDesk): cloud MQ's word of 1 January, rows of the realm's size.
+static func _realm(lv: Node, s: ValleySession, slot: int, now: int) -> void:
+	var c := lv.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
+	var desk := c._desk() if c != null else null
+	if desk == null:
+		return
+	var home := int(s.active_settlement_id)
+	var keep := {}
+	for k: Dictionary in desk.embassies(slot):
+		var key := EnvoyDesk._key(k)
+		var qid := QUEST + "envoy_" + key
+		if not (c.slot_state(slot)["told"] as Dictionary).has("embassy_wait|" + key) and not _open(s, slot, qid):
+			continue                                        # he has not heard him yet, or answers him now
+		keep[qid] = true
+		var way := "demand" if bool(k.demand) else "offer"
+		var a := {"realm": String(k.realm_name), "ruler": String(k.ruler_name), "coin": int(k.coin), "when": ValleyWarCampaign.when(int(k.until), now)}      # theme-lint: ok (the Chronicle's own key)
+		_realm_row(s, slot, qid, "envoy", way, home, a, int(k.until), now)
+	for q: String in _active(s, slot, "envoy_"):
+		if not keep.has(q):
+			s.quest_log.complete_quest(slot, q, now, word("envoy", "kept"))
+	var line := ValleyFirstHour.crown_goal(lv, slot)           # "" until their herald has been heard
+	var wars: Array = desk.wars(slot)
+	for w: Dictionary in wars if line != "" else []:
+		var foe := QUEST + "war_%d_" % int(w["realm"])
+		var had := _active(s, slot, foe.trim_prefix(QUEST))
+		var qid := String(had[0]) if not had.is_empty() else foe + str(now)
+		keep[qid] = true
+		var theirs := int(w.get("declared_by", 0)) == int(w["realm"])
+		var marches := int(w.get("march_tick", 0))
+		_realm_row(s, slot, qid, "war", "theirs" if theirs else "ours", home, {"realm": String(w["realm_name"]), "why": ValleyWarCampaign.why_war(w) if theirs else "",
+			"aim": line if w == wars[0] else ""}, marches if now < marches else -1, now)
+		if had.is_empty():
+			s.quest_log.pin_quest(slot, qid)
+	for q: String in _active(s, slot, "war_"):
+		if not keep.has(q) and not wars.any(func(w: Dictionary) -> bool: return q.begins_with(QUEST + "war_%d_" % int(w["realm"]))):
+			s.quest_log.complete_quest(slot, q, now, word("war", "kept"))
+
+
+## One row of the realm's size: `way` picks the sentences, `due` a tick or -1.
+@warning_ignore("integer_division")
+static func _realm_row(s: ValleySession, slot: int, qid: String, kind: String, way: String, sid: int, a: Dictionary, due: int, now: int) -> void:
+	var aim := String(a.get("aim", ""))
+	if aim == "":
+		aim = word(kind, "aim_" + way, a)
+	if s.quest_log.accepted_entry(slot, qid).is_empty():
+		s.quest_log.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "realm", "settlement_id": sid, "settlement_name": s.settlement_name(sid),
+			"player_linked": true, "surfaces": {"title": word(kind, "title", a), "objective": aim, "journal_full": word(kind, "why_" + way, a)}}, now)
+	s.quest_log.set_objective(slot, qid, aim)
+	s.quest_log.set_task(slot, qid, {"aim": aim, "who": String(a["realm"]), "why": word(kind, "why_" + way, a), "scale": PlayerQuestLog.SCALE_REALM,
+		"due": due / TPD if due >= 0 else -1, "due_hour": due % TPD / 60 if due >= 0 else -1, "if_late": word(kind, "if_late_" + way, a) if due >= 0 else ""})
+
+
 static func order_args(o: Dictionary) -> Dictionary:
 	return {"piece": ValleyCraftStations._piece_of(String((o["spec"] as Dictionary)["recipe"])), "smith": String(o.get("master_name", "")), "sum": VoiceWords.money(int(o["due_cp"]))}
 
@@ -176,7 +235,7 @@ static func goal(lv: Node) -> String:
 static func quest_at(lv: Node, qid: String, sid: int) -> Vector3:
 	var s := lv.get(&"session") as ValleySession
 	var w := lv.get(&"world") as ValleyWorld
-	if w == null or sid != int(s.active_settlement_id):
+	if w == null or sid != int(s.active_settlement_id) or qid.begins_with(QUEST + "war_") or qid.begins_with(QUEST + "envoy_"):
 		return Vector3.INF
 	if qid.begins_with(QUEST + "owed_"):
 		var at: Variant = ValleyTravelPlaces.ensure(lv).use_point(word("owed", "point"))

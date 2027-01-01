@@ -124,6 +124,15 @@ func _folk(words: Array) -> Array:
 	return hit
 
 
+## The open row of the journal whose quest begins so (PlayerQuestLog.tasks), {} for none.
+func _row(part: String) -> Dictionary:
+	WordGiven.sync(v)
+	for q: Dictionary in v.session.quest_log.tasks(v.local_slot):
+		if String(q["quest_id"]).begins_with(WordGiven.QUEST + part):
+			return q
+	return {}
+
+
 # ------------------------------------------------------------------ the journey
 
 func _journey_small() -> void:
@@ -154,6 +163,8 @@ func _journey_small() -> void:
 	_ok("SM1", "told by a person, with who, how much, by when, and what may come of a no", bool(came.ok) and text.contains(String(asked[0].ruler_name)) and text.contains("%d coin" % int(asked[0].coin))
 		and text.contains("days from now") and text.contains("host"), String(came.detail))
 	await _click("embassy_later")
+	var row := _row("envoy_")
+	_ok("SM11", "the envoy let wait stands in the journal, the realm's size, with his last day", int(row.get("scale", -1)) == 2 and int(row.get("due", -1)) * 1440 <= int(asked[0].until) and int(row.get("due", -1)) >= int(ch.call(&"get_tick")) / 1440 and String(row.get("if_late", "")) != "", str(row))
 	came = await _again()
 	var eve := await _town("on the eve, the envoy waiting")
 	var got := await _click("send_home:")
@@ -175,6 +186,9 @@ func _journey_small() -> void:
 	_ok("SM7", "and not before the herald is heard", not early.contains(ValleyFirstHour.short_realm(String(asked[0].realm_name))) and not early.to_lower().contains("war"), early)
 	var goal_word := String(p.v.hud.goal_text())
 	_ok("SM7", "the goal line speaks of the war, and of the hour it marches", goal_word.contains(ValleyFirstHour.short_realm(String(asked[0].realm_name))) and goal_word.contains("08:00"), goal_word)
+	_ok("SM11", "who was answered is out of the journal", _row("envoy_").is_empty())
+	row = _row("war_")
+	_ok("SM11", "the war stands there: who, why, the day and the hour of the march", int(row.get("scale", -1)) == 2 and int(row.get("due_hour", -1)) == 8 and why.call(String(row.get("why", ""))) and bool(row.get("tracked", false)), str(row))
 	_ok("SM8", "no scouts before the hosts have marched", _told("warning").is_empty(), str(_told("warning")))
 	await _table()
 	_screen("5 the map table")
@@ -212,6 +226,7 @@ func _journey_small() -> void:
 	await _close_cards()
 	_ok("SM5", "the war is over, he is told, and the board has it", int(_pol().get("wars", 0)) == 0 and not _told("peace").is_empty()
 		and (v.session.quest_board.get(&"proclamations") as Array).any(func(b: Dictionary) -> bool: return String(b.get("text", "")).contains("Peace with")), str(_told("peace")).left(400))
+	_ok("SM11", "with the peace its row is closed", _row("war_").is_empty())
 	for _d in WEEK:
 		v.living_clock.advance_minutes(1440)
 		await _frames(20)
