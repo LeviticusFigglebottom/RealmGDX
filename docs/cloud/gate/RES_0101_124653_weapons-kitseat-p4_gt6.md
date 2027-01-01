@@ -1,6 +1,6 @@
-# Result 0101_124653_weapons-kitseat-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_124653_weapons-kitseat-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-motion-kitseat-p8 @ 96d9333e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, 12:49 UTC. **What is not named here is free.**
 
@@ -24,6 +24,7 @@ So where the kit is lifted off the horse it also goes off his back, most of all 
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 96d9333e | **FAIL** rc=1 | 207 | 3.9 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 96d9333e | **FAIL** rc=1 | 60 | 3.9 | 0 |
+| test_board_air [--fixed-fps 60] | 96d9333e | **FAIL** rc=2 | 72 | 3.9 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 96d9333e (rc=1, 207 s)
 ```
@@ -99,4 +100,11 @@ GEAR ON BACK: 1295 checks, 41 failed
   [FAIL] GB2 :: kite_tall_plate, gallop, shield_back kite_shield: its middle 14.6 cm off (tick 5), socket (0.0, 0.26, 0.04)
   [FAIL] GB2 :: bow_short, gallop, stow_back recurve_bow: its middle 13.9 cm off (tick 15), socket (0.0, 0.25, 0.04)
 GEAR ON BACK: 132 checks, 2 failed
+```
+
+**test_board_air [--fixed-fps 60]** @ 96d9333e (rc=2, 72 s)
+```
+  [FAIL] BA2 :: heater_shield +cloak, halt: 6.9 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 6.9 cm of it in what is beneath
+BOARD AIR: 91 checks, 2 failed, 13 open and known
 ```
