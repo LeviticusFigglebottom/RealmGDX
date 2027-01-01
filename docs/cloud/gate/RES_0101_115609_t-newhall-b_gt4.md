@@ -1,6 +1,10 @@
-# Result 0101_115609_t-newhall-b_gt4 (part, 12:17 UTC, 4 to come)
+# Result 0101_115609_t-newhall-b_gt4 (part, 12:19 UTC, 4 to come)
 - branch: claude/cloud-t-newhall; run on 706bb134; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
+
+**test_first_evening_keys on 706bb134: FE4 and Ser Aldric's FE3 are green now. Three rows are red.**
+- **FE3, twice: there is no picture without a screen.** `lens_seen` is 0 in all 14 pages, so neither the one place nor the planted one can be seen here; the two rows want the window.
+- **FE5, he strikes at the baker for 90 s and the baker lives (hp 0, floored, then up again with 16 and gone).** Your printing shows it: he lies 1.19 to 1.20 m off and **thirty swings in a row meet nothing**; the two that met him came from 1.16 m and 0.95 m. The play only steps nearer from 1.35 m on. At the end he lies 2.06 m off and the play no longer gets nearer (something stands between). So nearer to one who lies (0.9 m), and round the table, should do it. For the lead's ear: a player who stands 1.2 m from a man on the floor strikes past him too.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
