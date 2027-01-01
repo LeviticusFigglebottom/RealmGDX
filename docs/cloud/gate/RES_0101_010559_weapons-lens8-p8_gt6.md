@@ -1,12 +1,14 @@
-# Result 0101_010559_weapons-lens8-p8_gt6 (part, 1 to come, by GT6)
+# Result 0101_010559_weapons-lens8-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 0cc82517; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, test_tight_camera, 01:08 UTC. **What is not named here is free.**
 
 **test_room_lens 21 of 24, the same three as on 99102909 (lens7).**
 - **RL9 "the leaf of a door on its wall gives way": the test's stage no longer fits the new rule.** Since 99102909 `_is_leaf` ends with a ray upward 0.6 m behind the leaf: no roof there, no leaf. The test hangs its leaf free in the air, with nothing above it, so the answer is now always "no" (read in the sources, not tried). A ceiling over the three boards makes the row ask again what it says; a fourth row without one could then hold the new rule. The two other RL9 rows are green, but without a ceiling they can no longer turn red.
 - RL2 in the small house: 191 and 198 of 1522 ticks, as on every commit since a0fb322f.
+
+test_tight_camera: superseded by 0101_012810_weapons-lens9-p8, where GT6 has it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
