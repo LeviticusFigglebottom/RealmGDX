@@ -13,6 +13,8 @@ test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8
 
 **test_life_regard: stopped at my 3000 seconds, not finished; its red rows are older than T's work.** The base fab4e31a and the menu branch have the same kind (RG3b, RG4, RG5, RG6 to RG9; 1231_224201_people-menu7-p4_gt10 and 1231_212019_people-menu6b2a-p4_gt7). No repeat with the old beginning: it would take most of an hour and the base has said it.
 
+test_news_asked_for is not on fab4e31a, so the base cannot say whose NA1 is.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | b4500646 | **FAIL** rc=10 | 449 | 6.6 | 0 |
