@@ -3681,7 +3681,7 @@ func _water_top(li: int, lj: int, beyond := false) -> float:
 	if ground_lo < field.water_level - 0.1:
 		return field.water_level
 	# The bank before the falls bends (F.soft_pads): the pool goes on to where it rises out of it. By its steps it ended in squares, short of it.
-	return field.water_level if F.soft_pads and field.shelf_grows(x, z) and drawn_low(field, li, lj) < field.water_level - 0.01 else -1000.0
+	return field.water_level if F.soft_pads and F.grown_cliff and field.land_rev >= F.SPRAY_REV and F._pool_shore(x, z) and drawn_low(field, li, lj) < field.water_level - 0.01 else -1000.0
 
 
 ## The bank under the road beside the mill (ValleySitePlan.ROAD_BANK): turf from the road's edge to the water.

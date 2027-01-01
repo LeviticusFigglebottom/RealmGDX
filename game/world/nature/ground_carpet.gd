@@ -946,6 +946,8 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if flush:
 					if u < (0.07 if to_rock else 0.45):       # (beside grown rock few: one at every hand's breadth, they lay there like a string of dice)
 						var size := lerpf(0.8, 2.1, fposmod(u * 57.0, 1.0))
+						if to_rock and not wade.is_empty() and _water_over(fld, home, x, z, y - 0.12 * size) > WET_M:
+							continue                           # sunk so far it would lie in the pool
 						var tone := M.top_color(int(F.Mat.ROCK if to_rock else F.Mat.WET) * 4 + int(u * 7.0))
 						_put(out, "rim_stones", x, y - (0.12 * size if to_rock else 0.0), z, yaw, size, size, tone.darkened(0.42) if to_rock else tone, u)      # (sunk in the turf and as dark as the wall: they lay there like boxes)
 					elif u < (0.42 if to_rock else 0.62):

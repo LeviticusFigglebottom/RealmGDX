@@ -4,6 +4,7 @@ extends SceneTree
 ##   OG1 each sum is as it was
 ##   OG2 planted: one cell raised by a quarter of a metre, one cover changed: each is told
 ##   OG3 on the newest ground what may be switched (VoxelTerrainField.rock_foot, green_shelf) changes covers by the falls alone, and no height
+##   OG4 the bank of the falls' pool bends (VoxelTerrainField.soft_pads): no cell and no cover moves, and what is walked on only there
 ## godot --headless --path game --script res://world/grammar/tests/test_old_ground.gd [-- sums]
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
@@ -97,3 +98,19 @@ func _switches() -> void:
 			var z := now.z0 + float((t / F.TILES) * F.TILE + k / F.TILE) * 0.25
 			far += int(Vector2(x + 82.0, z + 165.0).length() > 48.0)
 	_ok(now.tiles_h == was.tiles_h and now.collision_heights() == was.collision_heights() and other > 50 and far == 0, "OG3 the newest ground: no height changed, %d covers by the falls, %d elsewhere" % [other, far])
+	# The pool's bank bends (soft_pads): its cells keep their heights, and what is walked on changes there alone.
+	F.soft_pads = false
+	var hard := _field(1, F.NEWEST_REV)
+	F.soft_pads = true
+	var walked := now.collision_heights()
+	var walked_was := hard.collision_heights()
+	var by_pool := 0
+	var off := 0
+	var most := 0.0
+	for k in walked.size():
+		if absf(walked[k] - walked_was[k]) < 0.001:
+			continue
+		by_pool += 1
+		most = maxf(most, absf(walked[k] - walked_was[k]))
+		off += int(not Rect2(-108.0, -166.0, 52.0, 20.0).has_point(Vector2(now.x0 + float(k % 1025) * 0.5, now.z0 + float(k / 1025) * 0.5)))
+	_ok(now.tiles_h == hard.tiles_h and now.tiles_m == hard.tiles_m and by_pool > 10 and off == 0, "OG4 the pool's bank: no cell and no cover changed, what is walked on at %d places by it (at most %.2f m), at %d elsewhere" % [by_pool, most, off])
