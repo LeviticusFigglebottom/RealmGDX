@@ -237,7 +237,7 @@
     "church": {
       "title": "The New Church",
       "text": "You kneel, and {home} kneels with you. {zealot} opens the granary with a word, and {merchant}, white to the lips, does not argue with a thousand hungry believers. Bread goes round. So do the rules.",
-      "later": "A year on, the shrine has a roof and a bell. Bread is cheap. Fast days are kept, and the names of those who don't keep them are read out on the green. {cleric} sweeps the old steps and says nothing, very loudly.",
+      "later": "A year on, the shrine has a roof and a bell. Bread is cheap. Fast days are kept, and the names of those who don't keep them are read out on the green. {cleric} sweeps the old steps and says nothing, very loudly.", "later_short": "The shrine has a roof now, and bread is cheap.",
       "after": {"at": "shrine", "who": "farmer", "title": "Good Bread",
         "body": "{farmer} has a loaf under each arm. \"Fed. All four of mine, every day. I'd kiss the saint's feet, and I have.\" A lower voice. \"My eldest fell asleep at second prayers. They read the name out on the green. Nine years old.\" The loaves are shifted, carefully. \"It's good bread. I want you to know I know it's good bread.\""},
       "town": ["Bread, every day! And you knelt first, they say. My knees are killing me. Don't repeat that.", "Fast day tomorrow. You'll keep it, won't you? They look in at the windows."],
@@ -255,7 +255,7 @@
     "broken": {
       "title": "The Cult Broken",
       "text": "The guard take {zealot} off the stone with sticks. The crowd go for the guard. By nightfall there are broken shutters down the whole lane and two in the healer's house who won't walk again. {zealot} goes to the cells singing.",
-      "later": "A year on, the quarry hollow is empty but for a ring of burned-down candles that somebody keeps relighting. Bread is dear. The granary has a guard now. Nobody in {home} says the saint's name aloud. The children know it anyway.",
+      "later": "A year on, the quarry hollow is empty but for a ring of burned-down candles that somebody keeps relighting. Bread is dear. The granary has a guard now. Nobody in {home} says the saint's name aloud. The children know it anyway.", "later_short": "Bread is dear, and the granary has a guard now.",
       "after": {"at": "shrine", "who": "cleric", "title": "What They Sing",
         "body": "{cleric} is picking bits of shutter out of the shrine's ditch. \"I prayed for the crowd to go home. One should be careful.\" A splinter is looked at, and pocketed. \"They sing in the cells now. Not only {zealot}. All of them. Last week the gaoler asked me for wool to put in his ears. Yesterday he asked me for the words.\""},
       "town": ["You called the guard on {zealot}. My shutters went that night. I'm not sure which I mind more.", "You can hear them singing in the cells when the wind's right. It's rather good. That's what's wrong with it."],
@@ -273,7 +273,7 @@
     "absorbed": {
       "title": "The Old Faith's Miracle",
       "text": "{cleric} takes {zealot}'s hands in front of everyone and calls it a blessing come home. The basket goes on the old altar. {merchant}, seeing which way the wind blows, discovers some grain that was not spoken for after all.",
-      "later": "A year on, bread is still given at the shrine, under {cleric}'s eye, on the old days, in the old words. {zealot} sits at the back now, barefoot and very quiet. Some say the basket is not as full as it was. Some say it never was.",
+      "later": "A year on, bread is still given at the shrine, under {cleric}'s eye, on the old days, in the old words. {zealot} sits at the back now, barefoot and very quiet. Some say the basket is not as full as it was. Some say it never was.", "later_short": "Bread is still given at the shrine, under {cleric}.",
       "after": {"at": "shrine", "who": "zealot", "title": "The Broom",
         "body": "{zealot} is sweeping the shrine steps, barefoot, badly. \"They gave me a broom. And a stool. There's soup at noon.\" The sweeping stops. \"People touch the altar now, and not my sleeve. I sleep right through the night.\" Bare toes curl on the stone. \"Nobody has asked me for a miracle in seven days. I keep reaching for one. Like a tooth that's gone.\""},
       "town": ["There's bread at the shrine on the old days, with the old words. Tastes the same. I was hoping it would.", "That was neat, giving the saint to {cleric}. Nobody shouted. I'd come out specially."],
@@ -290,7 +290,7 @@
     "opened": {
       "title": "The Doors Came Down",
       "text": "You put your shoulder to the door and a hundred hands come after it. Grain pours into the lane like water. {merchant} stands in the ruin of the store and gives your name to the guard, carefully, twice.",
-      "later": "A year on, nobody in {home} went hungry that winter, and {realm} has a price on your head for it. People buy you drinks and watch the door. {merchant} has new locks and a long memory.",
+      "later": "A year on, nobody in {home} went hungry that winter, and {realm} has a price on your head for it. People buy you drinks and watch the door. {merchant} has new locks and a long memory.", "later_short": "{realm} has put a price on your head.",
       "after": {"at": "granary", "who": "merchant", "title": "A New Lock",
         "body": "{merchant} is fitting a lock the size of a loaf. \"Forty sacks. Eleven of them were seed, for spring. Nobody shouted about the seed, did they? It isn't a good word to shout.\" A nail goes in. \"They'll have eaten well. When the thaw comes they'll ask me what they're to plant, and I shall give them your name. I've given it to everyone else.\""},
       "town": ["I didn't see who broke the granary door. I was standing right behind you at the time.", "Bread for next to nothing! My gran says to eat slowly. She remembers what comes after."],
@@ -307,7 +307,7 @@
     "fraud": {
       "title": "The Saint Unmasked",
       "text": "You tell it plain: the cart, the sacks, the colours. {zealot} neither denies it nor confesses. 'The bread was real. You ate it.' The crowd turns away a few at a time until there is no crowd. By morning {zealot} is gone down the highroad, barefoot.",
-      "later": "A year on, {home} remembers the winter after. The granary stayed shut, bread stayed dear, and three small graves were dug before spring. {doubter} was right, and nobody gives thanks for it. At the shrine somebody still leaves an empty basket, just in case.",
+      "later": "A year on, {home} remembers the winter after. The granary stayed shut, bread stayed dear, and three small graves were dug before spring. {doubter} was right, and nobody gives thanks for it. At the shrine somebody still leaves an empty basket, just in case.", "later_short": "The granary stayed shut, and three graves were dug.",
       "after": {"at": "fountain", "who": "doubter", "title": "Right",
         "body": "{doubter} is alone at the fountain, where there used to be company. \"I was right.\" It doesn't sound like winning. \"I went down the back lane this morning to say so. They had a pot on, with a belt in it. A belt.\" The water runs. \"Every word we told them was true. I keep going back over it, looking for the mistake.\""},
       "town": ["You told us the truth. I know you did, I was there. I'd just as soon you didn't come to supper.", "What's a loaf today? No, don't. You've told us enough things."],
@@ -324,7 +324,7 @@
     "martyred": {
       "title": "The Martyr",
       "text": "{zealot} is dead. Before the body is cold, {home} has decided how it happened, and who did it, and that the bread was holy after all.",
-      "later": "A year on, there is a chapel where the shrine stood, built by hands that had nothing to give but work. Bread is sold cheap there on the saint's day. {cleric} preaches in it, because somebody must. Nobody asks any more whether the miracle was real. Martyrs settle that kind of question.",
+      "later": "A year on, there is a chapel where the shrine stood, built by hands that had nothing to give but work. Bread is sold cheap there on the saint's day. {cleric} preaches in it, because somebody must. Nobody asks any more whether the miracle was real. Martyrs settle that kind of question.", "later_short": "A chapel stands where the shrine stood.",
       "after": {"at": "shrine", "who": "cleric", "title": "Two Hundred Candles",
         "body": "There are two hundred candles at the shrine, and {cleric} is trying to put some of them out before the roof goes. \"They've cut up the robe for keepsakes. There's enough of that robe about by now to dress a regiment.\" A pinched wick. \"A woman asked was I there at the end. I said no. She kissed my hand for being modest.\" One candle is left burning. \"I'll have to preach it. The worst is, I'll preach it well.\""},
       "town": ["I've got a bit of the robe. Do you want to see? My sister's got a bit too. It's not the same colour.", "I called the saint a fraud, once. Out loud. You didn't hear me. All right?"],
@@ -340,7 +340,7 @@
     "starved": {
       "title": "A Hungry Winter",
       "text": "Nobody opens anything. Nobody blesses anything. The crowd goes home, and so do you.",
-      "later": "A year on, {home} remembers a winter of thin soup and small graves. {merchant} sold the grain in spring, at a very good price. The basket at the shrine is empty, and nobody remembers who left it there.",
+      "later": "A year on, {home} remembers a winter of thin soup and small graves. {merchant} sold the grain in spring, at a very good price. The basket at the shrine is empty, and nobody remembers who left it there.", "later_short": "{merchant} sold the grain in spring at a good price.",
       "after": {"at": "green", "who": "farmer", "title": "Nettles",
         "body": "{farmer} is boiling something on the green, where the firewood is anyone's. \"Nettles. You get used to them.\" A spoon goes round the pot. \"I'm not here to shame you. You did nothing. So did I. So did {merchant}, with the door shut and forty sacks behind it.\" The smallest child looks at you without much interest. \"That's what I can't get over. How easy it was.\""},
       "town": ["It's water, with a turnip shown to it. I'm not blaming. We all went home.", "The granary's full. You can smell it when the wind's that way. So we shut the window."],

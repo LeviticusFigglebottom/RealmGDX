@@ -21,7 +21,8 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
-##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on
+##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on; `later_short` a
+##        year after an ending the same; the notice feed keeps it, also in the save
 ##   SE18 the Crown is offered only where somebody wears one
 ##   SE17 the War is offered only while there is one
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
@@ -202,13 +203,19 @@ class Stand extends Node:
 ## SE19: a `short` too long or with a name nobody knows is refused, and the journal, the notices and the board get it with its names filled in.
 func _shorts(s: ValleySession, snap: Dictionary) -> void:
 	var errs: Array = []
+	var later_errs: Array = []
 	var edge := "{home}" + "x".repeat(StoryEngine.SHORT_MAX - StoryEngine.SHORT_NAME)
 	for sh: String in [edge, edge + "x", "{nobody} paid off an old debt."]:       # the last two are planted
 		var def: Dictionary = StoryEngine.line("past").duplicate(true)
 		(def["endings"]["reckoned"]["effects"] as Array).append({"do": "rumour", "text": "Someone in {home} paid.", "short": sh})
 		errs.append(StoryEngine.validate_line(def))
+		var dl: Dictionary = StoryEngine.line("past").duplicate(true)
+		dl["endings"]["reckoned"]["later_short"] = sh
+		later_errs.append(StoryEngine.validate_line(dl))
 	_gate("SE19a", (errs[0] as Array).is_empty() and (errs[1] as Array).size() == 1 and String(errs[1][0]).contains("short over") and (errs[2] as Array).size() == 1 and String(errs[2][0]).contains("{nobody}"),
 		"a short of just the length is sound; planted: one letter more, and an unknown name, are refused", errs)
+	_gate("SE19c", (later_errs[0] as Array).is_empty() and (later_errs[1] as Array).size() == 1 and String(later_errs[1][0]).contains("later_short over") and (later_errs[2] as Array).size() == 1 and String(later_errs[2][0]).contains("{nobody}"),
+		"the same of a later_short", later_errs)
 	var e := StoryEngine.new()
 	e.join(0)
 	e.advance(snap)
@@ -228,9 +235,47 @@ func _shorts(s: ValleySession, snap: Dictionary) -> void:
 	for r: Dictionary in s.quest_log.get_rumors(0) + s.quest_board.proclamations:
 		if String(r["text"]).begins_with("SE19"):
 			got.append([String(r["text"]).get_slice(":", 0), r.get("short")])
+	s.notice_feed.flush_pending_toasts(0, 9000000000000000)
+	var noted := s.notice_feed.get_journal(0).filter(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("SE19"))
 	lv.free()
 	_gate("SE19b", done == [true, true, true, true] and not want.contains("{") and got == [["SE19 rumour", want], ["SE19 plain", null], ["SE19 proclaim", want]],
 		"the journal and the board get the short with its names filled in; planted: where nobody wrote one there is none", got)
+	# a year after the end: the talk and the notice of it carry the line's later_short; planted: a line without one
+	var def0 := StoryEngine.line("past")
+	var bare: Dictionary = def0.duplicate(true)
+	(bare["endings"]["named"] as Dictionary).erase("later_short")
+	var year: Array = []
+	for d: Dictionary in [def0, bare]:
+		StoryEngine.inject(d)
+		var ey := StoryEngine.new()
+		ey.join(0)
+		ey.advance(snap)
+		var ry := ey.run_of(0, "past")
+		ey._finish(0, ry, "named", ey.day)
+		ey.drain(0)
+		ey.advance(_at(snap, int(ry["ended"]) + StoryEngine.LATER_DAYS))
+		var line_said := ey.fmt(0, ry, String(def0["endings"]["named"]["later_short"]))
+		for o: Dictionary in ey.drain(0).filter(func(x: Dictionary) -> bool: return String(x["line"]) == "past"):
+			for ef: Dictionary in o["effects"]:
+				year.append([ef["do"], ef.get("short") == line_said and not line_said.contains("{"), ef.has("short")])
+	StoryEngine.inject(def0)
+	_gate("SE19d", year == [["rumour", true, true], ["notice", true, true], ["rumour", false, false], ["notice", false, false]], "a year on the talk and the notice carry the later_short; planted: none written, none there", year)
+	# the notice feed: the journal's rows and the town's board keep it, told now or waiting for his next visit, also after a save
+	var kept: Array = []
+	for sh: String in ["A debt is paid.", ""]:       # planted: none given
+		var f := NoticeFeed.new()
+		f.register_slot(0)
+		var c := {"text": "Someone paid off an old debt.", "settlement_id": 7, "tick": 100}
+		if sh != "":
+			c["short"] = sh
+		f.push_notice(0, "event.Story", c)
+		f._route_entry(0, {"key": "event.Story", "urgency": "next_visit", "channels": ["notice_board"]}, c)
+		var g := NoticeFeed.new()
+		var back := g.from_dict(0, f.to_dict(0))
+		g.pop_arrival_digest(0, 7)
+		kept.append([back["ok"], g.get_journal(0).map(func(r: Dictionary) -> Variant: return r.get("short")), g.get_notice_board(0, 7).map(func(r: Dictionary) -> Variant: return r.get("short"))])
+	_gate("SE19e", noted.size() == 1 and noted[0].get("short") == want and kept == [[true, ["A debt is paid.", "A debt is paid."], ["A debt is paid.", "A debt is paid."]], [true, [null, null], [null, null]]],
+		"the notice feed keeps the short in the journal's rows and on the board, now or at the next visit, also after a save; planted: none given, none there", [noted.map(func(r: Dictionary) -> Variant: return r.get("short")), kept])
 
 
 ## SE17: the War is offered while his realm is at war and at no other time (the lead, 1 January); a peace before he has signed takes the call back.

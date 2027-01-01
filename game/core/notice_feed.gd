@@ -404,6 +404,7 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	var player_caused := bool(ctx.get("player_caused", false))
 	var now_ms := int(ctx.get("now_ms", tick * 1000))
 	var text := extract_notice_line(entry, String(ctx.get("text", "")))
+	var short := String(ctx.get("short", ""))       # the teller's own line for a list (the journal); kept only where one was given
 
 	if urgency == "background":
 		return {"ok": true, "routed": "background", "entry_key": entry_key}
@@ -416,9 +417,9 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	if urgency == "now":
 		var tw := String(entry.get("toast_when", ""))
 		if evaluate_toast_when(tw, ctx):
-			var toast_res := _enqueue_toast(st, entry_key, event_id, settlement_id, tick, importance, player_caused, text, now_ms, channels, bool(ctx.get("told", false)))
+			var toast_res := _enqueue_toast(st, entry_key, event_id, settlement_id, tick, importance, player_caused, text, now_ms, channels, bool(ctx.get("told", false)), short)
 			if "notice_board" in channels and settlement_id != 0:
-				_post_notice_board(st, settlement_id, entry_key, event_id, tick, text)
+				_post_notice_board(st, settlement_id, entry_key, event_id, tick, text, short)
 			return toast_res
 		# Fall through to next_visit when toast_when is false (docs/SURFACING.md §Urgency)
 
@@ -435,6 +436,8 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 		"urgency": urgency,
 		"channels": channels.duplicate(),
 	}
+	if short != "":
+		item["short"] = short
 	st["next_seq"] = int(st["next_seq"]) + 1
 
 	var queues: Dictionary = st["arrival_queues"]
@@ -444,7 +447,7 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	_trim(queues[settlement_id], ARRIVAL_KEEP)
 
 	if "notice_board" in channels and settlement_id != 0:
-		_post_notice_board(st, settlement_id, entry_key, event_id, tick, text)
+		_post_notice_board(st, settlement_id, entry_key, event_id, tick, text, short)
 
 	return {"ok": true, "routed": "next_visit", "entry_key": entry_key, "settlement_id": settlement_id, "item": item}
 
@@ -460,7 +463,8 @@ func _enqueue_toast(
 	text: String,
 	now_ms: int,
 	channels: Array,
-	told := false          # said already on a card of its own (the journal's pop-up): it is written down, no toast comes up
+	told := false,         # said already on a card of its own (the journal's pop-up): it is written down, no toast comes up
+	short := ""
 ) -> Dictionary:
 	var merge_key := "%s|%d|%s" % [entry_key, settlement_id, text]
 	var toasts: Array = st["toasts"]
@@ -503,6 +507,8 @@ func _enqueue_toast(
 		"last_ms": now_ms,
 		"channels": channels.duplicate(),
 	}
+	if short != "":
+		toast["short"] = short
 
 	if told:
 		_append_journal(st, toast, "now")
@@ -542,7 +548,7 @@ func flush_pending_toasts(player_slot: int, now_ms: int) -> Array[Dictionary]:
 	return released
 
 
-func _post_notice_board(st: Dictionary, settlement_id: int, entry_key: String, event_id: int, tick: int, text: String) -> void:
+func _post_notice_board(st: Dictionary, settlement_id: int, entry_key: String, event_id: int, tick: int, text: String, short := "") -> void:
 	var boards: Dictionary = st["notice_boards"]
 	if not boards.has(settlement_id):
 		boards[settlement_id] = []
@@ -553,6 +559,8 @@ func _post_notice_board(st: Dictionary, settlement_id: int, entry_key: String, e
 		"tick": tick,
 		"text": text,
 	})
+	if short != "":
+		((boards[settlement_id] as Array)[-1] as Dictionary)["short"] = short
 	_trim(boards[settlement_id], BOARD_KEEP)
 
 
@@ -580,6 +588,8 @@ func _append_journal(st: Dictionary, item: Dictionary, source: String) -> void:
 		"text": String(item.get("text", "")),
 		"count": int(item.get("count", 1)),
 	})
+	if item.has("short"):
+		(j[-1] as Dictionary)["short"] = String(item["short"])
 	_trim(j, JOURNAL_KEEP)
 
 

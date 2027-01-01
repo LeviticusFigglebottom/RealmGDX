@@ -209,7 +209,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "short", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "short", "hint", "result", "later", "later_short", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
@@ -555,7 +555,10 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if String(e.get(k, "")) == "":
 				errs.append("%s: ending %s has no %s" % [id, en, k])
 			check_text.call("ending %s" % en, String(e.get(k, "")))
-		check_text.call("ending %s" % en, String(e.get("later", "")))
+		for k: String in ["later", "later_short"]:
+			check_text.call("ending %s" % en, String(e.get(k, "")))
+		if short_length(String(e.get("later_short", ""))) > SHORT_MAX:
+			errs.append("%s: ending %s has a later_short over %d letters" % [id, en, SHORT_MAX])
 		var af: Dictionary = e.get("after", {})
 		if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
 			errs.append("%s: ending %s has no after with a known at and who (a word a week later)" % [id, en])
@@ -1164,7 +1167,10 @@ func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 		run["later_told"] = true
 		var en: Dictionary = (line(String(run["line"])).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if String(en.get("later", "")) != "":
-			_queue(s, run, [{"do": "rumour", "text": String(en["later"])}, {"do": "notice", "text": String(en["later"])}], d)
+			var said := {"text": String(en["later"])}
+			if String(en.get("later_short", "")) != "":
+				said["short"] = String(en["later_short"])
+			_queue(s, run, [{"do": "rumour"}.merged(said), {"do": "notice"}.merged(said)], d)
 
 
 ## The player has heard the word somebody had for them a week after the ending. False when nobody waits.
