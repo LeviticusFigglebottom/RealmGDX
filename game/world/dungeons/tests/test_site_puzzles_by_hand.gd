@@ -518,6 +518,11 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 			if not been.has(room):
 				miss.append("never in %s" % room)
 		if not miss.is_empty() and OS.get_environment("REALM_PZ_QUICK") == "1":
+			for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
+				if not save.is_puzzle_solved(p.site_id, String(z.id)):
+					var read: Array = save.slot_state(0, p.site_id).get("clues_read", [])
+					print("    UNSOLVED %s: clues %s; read %s; told %s; was in %s" % [str(z).left(1600), str(z.get("clues", [])), str(read), str(SiteLive.told(z, read)),
+						str((z.get("clues", []) as Array).map(func(c: Dictionary) -> String: return "%s:%s" % [c.room, (bot.mem.get(int(c.level), {}) as Dictionary).get("visited", {}).has(String(c.room))]))])
 			print("    ended %s; %s" % [String(r.ended), "\n      ".join(PackedStringArray((r.notes as Array).map(func(x: Variant) -> String: return str(x).left(700))))])
 		_ok(miss.is_empty() and int(r.rooms_seen) > 0, "PH6 %s %s: %d puzzles, %d rooms, %.0f min" % [name, String(p.get("kind", "")), int(r.puzzles_solved), int(r.rooms_seen), float(r.minutes)],
 			"%s %s (%d ms)" % [str(miss.slice(0, 8)), str((r.notes as Array).filter(func(x: String) -> bool: return x.contains("puzzle") or x.contains("got at") or x.contains("words")).slice(0, 6)) if not miss.is_empty() else "", Time.get_ticks_msec() - t0])
