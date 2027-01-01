@@ -1,4 +1,4 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 7 to come, 15:03 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (part, 7 to come, 15:04 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_loot_rules, test_db_loot_ten, test_site_deal, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -8,6 +8,16 @@
 **No SCRIPT ERROR in the loads, test_db_posts (both green) and test_site_moments.**
 
 **test_site_moments RED in MO4 alone (6 of 7):** "an older country has none; what is dealt goes through a save". The row joins two things and does not print which failed. GT3 reads it so, not proved by a run: `kept` compares `JSON.stringify(JSON.parse_string(JSON.stringify(m)))` with `JSON.stringify(m)`. JSON knows no whole numbers, so each int of `m` comes back a float and is written `1.0` instead of `1`; with one int in the moment the two can never be alike. Then it is the row, unless the game itself compares these numbers by type after a load. Two rows instead of one would tell it from the older country.
+
+**The gallery played (kinds=gallery), no SCRIPT ERROR, 11 of 17, RED in GG3 and GG4, each in all three ways (behind, walk, strike), by one and the same thing: THE RUBBLE DOES NOT STOP HIM.** The rows want his body to stay before it (`stuck` below -RUN/2), and it reads 36, which GP1 gives as the whole way through ("36 of 36"). So he walks through the fallen roof, before the save and after it. The rest of both rows holds as far as it is printed: a way round is found (40 to 42 m) and the way out is open (101 to 236 cells). Green: the sign is read, the roof groans 2.2 to 2.9 s and comes down, he stands beside it alive, and a strike brings it down where it does not fall by itself.
+```
+[FAIL] GG3 behind: he does not pass (36), the way round is 42 m, and the way out is open -- round 137, out 101
+[FAIL] GG4 behind: loaded, it lies there -- 36
+[FAIL] GG3 walk: he does not pass (36), the way round is 41 m, and the way out is open -- round 140, out 236
+[FAIL] GG4 walk: loaded, it lies there -- 36
+[FAIL] GG3 strike: he does not pass (36), the way round is 40 m, and the way out is open -- round 133, out 133
+[FAIL] GG4 strike: loaded, it lies there -- 36
+```
 
 2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_site_moments_played_kinds_gallery
 
