@@ -2814,7 +2814,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					st["granary_condition"] = 55
 		"kill_bandit_captain":
 			var target_id := int(opts.get("target_id", 0))
-			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
+			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log, true)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
 		"clear_lair":
