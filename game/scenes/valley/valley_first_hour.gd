@@ -533,7 +533,7 @@ const HURT_KEY := "hint:hurt"
 
 
 func _hurt_hint(h: ValleyHUD) -> void:
-	var sess := host.get(&"session") as GameSession
+	var sess := host.get(&"session") as ValleySession
 	var log: PlayerQuestLog = sess.quest_log if sess != null else null
 	var slot := int(host.get(&"local_slot"))
 	if log == null or log.was_hinted(slot, HURT_KEY) or h.in_the_thick() or not h.visible:
