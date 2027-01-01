@@ -1,7 +1,7 @@
-# Result 0101_055407_people-ready4-p4_gt3 (FINAL, 06:08 UTC, by GT3)
+# Result 0101_055407_people-ready4-p4_gt3 (FINAL, 06:09 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ fa30e14ee; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_talk_stays on fa30e14eeb: red in ST5 alone, 7 of 8 (one run, one other game beside it).** test_one_truth and test_talk_scenes follow. Every ST row whole:
+**test_talk_stays on fa30e14eeb: red in ST5 alone, 7 of 8 (one run, one other game beside it).** test_talk_scenes green, test_one_truth red in OT8 (below). FINAL here. Every ST row whole:
 ```
 [PASS] ST5 :: in the hall Marta stays through 10 rows and an hour, and the lens keeps its place -- [true, true, true, 0.0, [], ["scene:row:pay", "scene:row:later", "scene:row:refuse", "scene:keep:wilkin_asked", "scene:row:who", "scene:row:look", "scene:row:bed", "flagon:room_no", "scene:row:go_late", "flagon:room"]]
 [FAIL] ST5 :: one slow frame as she turns to him does not move the lens; planted: it does -- [[0, "0.42 m turned: 0.71 s, slowest frame 73 ms, turned 67 at least 50 degrees, somebody before it false; "], [300, ""], [900, "0.15 m turned: 0.72 s, slowest frame 77 ms, turned 67 at least 54 degrees, somebody before it false; "], [0, ""], [300, "0.08 m turned: 0.71 s, slowest frame 76 ms, turned 60 at least 54 degrees, somebody before it false; 0.09 m turned: 0.71 s, slowest frame 30 ms, turned 62 at least 59 degrees, somebody before it false; "], [900, ""]]
