@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 11:59 UTC (running: 0101_114029_people-p5-sk3_gt6 test_errands_walked, 0101_103000_mq-join_gt6 test_stories_journey; 10 suites waiting)
+Heartbeat: 2027-01-01 12:13 UTC (running: 0101_115609_t-newhall-b_gt6 test_door_parking, 0101_103000_mq-join_gt6 test_errands_by_screen; 9 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 12:05 UTC: **test_war_recall on SK's join: the early waking is PROVED to be the cause** (green with that one line put back; test_siege_town is green on the base, its proof run follows). PEOPLE a8291402 (2 suites) and b42a4fa4, the join with SK (4 of 5 so far: orientation_live, n_family_e2e, take_over_anyone, followups) green. T 8fabf5d2: the trading days green whole, he earns 30.9 a day; the stars in test_z_audit2 were the season's light, mended by T in 706bb134. Given back: four suites of NATURE's 0101_091031.
