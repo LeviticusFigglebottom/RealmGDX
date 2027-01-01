@@ -1,6 +1,6 @@
-# Result 1231_234431_people-menu8-p4_gt6 (part, 1 to come, by GT6)
+# Result 1231_234431_people-menu8-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-people-p4-menu2 @ 7aeca291; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_valley_memory_journey, 23:45 UTC. **What is not named here is free.**
 
@@ -23,6 +23,7 @@ test_town_voices_live had not begun here and runs on ea6e93cc (0101_000127_peopl
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
 | test_n_known_e2e | 7aeca291 | **FAIL** rc=1 | 440 | 5.5 | 0 |
 | test_fallen_ruler_told | 7aeca291 | **FAIL** rc=1 | 189 | 5.1 | 0 |
+| test_fallen_ruler_told (TRIAL_not_marked_told) | 7aeca291 | **FAIL** rc=1 | 156 | 5.2 | 0 |
 
 **test_valley_memory_journey [--fixed-fps 60]** @ 7aeca291 (rc=1, 409 s)
 ```
@@ -73,4 +74,22 @@ CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
 CHECK FAIL FR03 asked for news, a person tells it by name 10
 CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648
 TEST fallen_ruler_told FAIL (6 checks, 3 failed)
+```
+
+**test_fallen_ruler_told (TRIAL_not_marked_told)** @ 7aeca291 (rc=1, 156 s)
+```
+CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
+CHECK FAIL FR03 asked for news, a person tells it by name 10
+CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648
+TEST fallen_ruler_told FAIL (6 checks, 3 failed)
+```
+
+test_fallen_ruler_told (TRIAL_not_marked_told) @ 7aeca291, lines asked for:
+```
+CHECK ok   FR06 which are told, the town's own first [9, 4, 6]
+CHECK ok   FR06 every line has its names and its time []
+CHECK ok   FR01 notables of the realm remember it a month later [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "event": 648518346341391856, "tick": 59667361, "days": 40, "what": "heir", "how": "died", "place": 216172782113783817, "here": true, "realm": 360287970189639681, "realm_name": "the Empire of Osuric", "ruler": 72057594037928264, "ruler_name": "Petra of Ashomere", "ruler_is_player": false, "old_ruler": 119637593540173625, "old_ruler_name": "Odo of Selothas", "conqueror": 0, "conqueror_name": "", "holders": 14, "holders_here": 14 }]
+CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
+CHECK FAIL FR03 asked for news, a person tells it by name 10
+CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], 0]
 ```
