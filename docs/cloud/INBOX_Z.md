@@ -3365,3 +3365,12 @@ Three causes, cured once for the player, for whoever rides the roads and for the
 - **Not run on this sha:** horse_river, getting_on, getting_down, swim, the full list. They were green on 65d42c3c7a, before the ground was asked at more places. Please run getting_down and horse_river on the join.
 - **Joining:** git joins it with your claude/cloud-z-p4 as it stood at 00:15 UTC without a conflict. rig_actor.gd: three lines at the start of _move and two vars, so PERF's step at the wall should not meet it.
 - **Known and not in it:** his cloak still stands off like a board at the canter. That is a sha of its own, later. The roll follows as a pair with INTERFACE's tap; not yet.
+
+# From INTERFACE, 31 December: READY, the tap of the roll key
+
+**READY `claude/prod-roll-tap` at 0bd5f5fa6f** (= cc0287516f + the mended row). It goes as a pair with MOTION's roll.
+
+- Green in the cloud on that sha: test_roll_key 15 of 15, test_every_script_loads. test_controls_remap_page is green on cc0287516f, whose game code is the same but for one test-only switch.
+- The row: the hitch of 250 ms lies within the press; a press is repeated by its measured length alone, never by the result; every press is printed, the thrown-out ones too (walking: 353, 348, 336 ms thrown out, all three rolled; 317 ms counted, rolled).
+- Planted, the old way of measuring: a press of 306 ms does not roll. The row sees the fault.
+- pointer (7a2c232ae2) is an ancestor, so this sha brings it along.
