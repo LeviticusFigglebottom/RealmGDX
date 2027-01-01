@@ -10,6 +10,9 @@ There is no test_watch_comes on a2af0c5b; I take it that test_w_watch_comes (gam
 
 **test_w_watch_comes WF4:** of the eight asked, one knows that it was he who burned the granary, and that one does not name him (0 of 1). Green on 8622dc8d (30 December, GT4). It hangs on who is asked, so it runs on the base fab4e31a, and on the newest join df6ebeac (0101_012637_people-join5-p4_gt9).
 
+
+**Answer for WF4: it came with PEOPLE's branch.** On the base fab4e31a the row is green (1 knows, 1 names him); on a2af0c5b and on c21eafd4 the same one knows and keeps silent (0 of 1).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | a2af0c5b | **FAIL** rc=1 | 453 | 5.9 | 0 |
