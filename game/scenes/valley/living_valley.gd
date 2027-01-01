@@ -1701,6 +1701,21 @@ func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragr
 		n["paragraph"] = paragraph
 
 
+static var planted_said_again := false        # tests only: the card repeats what the talk on the page has just said
+
+
+## Whether these very words stand in the talk that is open: whoever gave the task has said them to his face, and the card then only says
+## that it is done (the journal keeps them).
+func _was_just_said(paragraph: String) -> bool:
+	if planted_said_again or paragraph.strip_edges() == "":
+		return false
+	var bare := func(t: String) -> String: return t.strip_edges().trim_prefix("\"").trim_suffix("\"")
+	for t: ResidentTalk in [ValleyTalk.of(self), SettlementTalk.of(self)]:
+		if t != null and t.is_open() and (t.last_response.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return bare.call(String(l.get("text", ""))) == bare.call(paragraph)):
+			return true
+	return false
+
+
 ## What a talk or a page has just said to him is not said again: then only the aim at the left changes. A task that has grown always
 ## says so, and so does one that is over.
 func _tell_task_news() -> void:
@@ -1718,7 +1733,7 @@ func _tell_task_news() -> void:
 		if told_him and kind in [&"begun", &"moved"]:
 			continue
 		var aim := String(task.get("aim", ""))
-		hud_orchestrator.tell_task(String(entry.get("title", "")), String(n["paragraph"]), (aim if aim != "" else String(entry.get("objective", ""))) if open else "", kind,
+		hud_orchestrator.tell_task(String(entry.get("title", "")), "" if _was_just_said(String(n["paragraph"])) else String(n["paragraph"]), (aim if aim != "" else String(entry.get("objective", ""))) if open else "", kind,
 			{"scale": int(task.get("scale", 0)), "due": TaskWords.due_line(task, today)} if open else {})
 
 
