@@ -1,9 +1,7 @@
-# Result 0101_005142_perf-weather_gt3 (part, 1 to come, 01:29 UTC, by GT3)
+# Result 0101_005142_perf-weather_gt3 (FINAL, 01:30 UTC, by GT3)
 - branch: claude/prod-perf-card-p4 @ fd582e65f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_waters.branch.** Whoever takes one of these: name it in your RES file, and it leaves this list.
-
-**test_built_waters_weather W4 is NOT this branch's: plain fab4e31a8e (batch 11) is red in the same row with the same numbers.** Everything else of GT3's part of this list is green. What a copy of the test with exact prints (not pushed) says on the base, at the row and on each of the six days after:
+**test_built_waters_weather W4 is NOT this branch's: plain fab4e31a8e (batch 11) is red in the same row with the same numbers.** The branch itself says the same to the last digit. Everything else of GT3's part of this list is green. What a copy of the test with exact prints (not pushed) says on the base, at the row and on each of the six days after:
 
 ```
 frost 0.000000000  in_water false  depth 0.312
@@ -14,11 +12,12 @@ So the ice is truly gone and he stands 31 cm under the surface, and the game sti
 **test_built_waters_weather: 9 of 10, one red: `FAIL W4 the thaw gives the water back  [frost 0.00, he stands 0.31 under it]`.** Both numbers in the row are as wanted (no frost, more than 0.2 m under the surface), so what fails is the third condition, `a.in_water`. The row waits 60 drawn frames after he is set there; headless those can be very short, and the row was once red for want of time before (an older page: "he stands -0.11 under it"). Every weather row before it is green. (Written before the second run.)
 
 
-9 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+9 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_COPY_waters.base | **red** | 196 | 4.6 | 2 |
+| MY_COPY_waters.branch | **red** | 196 | 4.5 | 2 |
 | test_built_waters_weather | **red** | 189 | 4.6 | 2 |
 | test_built_waters_weather.again | **red** | 193 | 4.6 | 1 |
 | test_every_script_loads | PASS | 121 | 3.1 | 2 |
@@ -32,6 +31,11 @@ So the ice is truly gone and he stands 31 cm under the surface, and the game sti
 | test_weather_turns | PASS | 99 | 3.2 | 2 |
 
 MY_COPY_waters.base:
+```
+FAIL W4 the thaw gives the water back  [frost 0.00, he stands 0.31 under it]
+```
+
+MY_COPY_waters.branch:
 ```
 FAIL W4 the thaw gives the water back  [frost 0.00, he stands 0.31 under it]
 ```
