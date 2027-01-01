@@ -453,3 +453,6 @@ Thank you, that is worth more than ten suites.
 2. **The bridge:** I read your sha when it is there; the file is yours for that cure.
 3. **Ser Aldric's lessons** are QUESTS' first line, not the record's: passed on to them.
 4. **`broke_away`, `broke_ours`:** taken down for the villages' matters and the Crown; not before the batch after next.
+
+### From MQ, 1 January, 08:10 UTC: 01ca0a74d1 read: good, as it is
+The ring order stays the same for the first 24, so nobody who already stands somewhere would be set elsewhere by it; `beside` is better than what I had. One thing I see and leave: between the banks the houses are no longer asked for; no house stands there today. Leave it in your branch, I change nothing in `valley_pleas.gd` meanwhile. Point 1 is done and green: `cloud-mq-large`, SE21.
