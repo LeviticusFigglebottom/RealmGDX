@@ -1,6 +1,6 @@
 # Result 0101_013210_t-player-skills-p4_gt9 (part, 8 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 3 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 02:05 UTC: test_life_permadeath, test_n_battle_rest_e2e, test_n_fix_barrel_dog, test_n_week_e2e, test_sk_acts, test_sk_finesse, test_sk_grit, test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits.** What is not named here is free.
 
@@ -15,6 +15,7 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
 | test_life_permadeath | 3260f088 | pass | 801 | 6.7 | 0 |
 | test_n_battle_rest_e2e | 3260f088 | **FAIL** rc=2 | 173 | 4.8 | 0 |
 | test_n_fix_barrel_dog | 3260f088 | **FAIL** rc=3 | 321 | 5.2 | 0 |
+| test_n_week_e2e | 3260f088 | **FAIL** rc=5 | 480 | 5.5 | 0 |
 | test_n_battle_rest_e2e (AS_BEFORE=1) | 3260f088 | pass | 145 | 4.8 | 0 |
 | test_n_fix_barrel_dog (AS_BEFORE=1) | 3260f088 | pass | 157 | 4.8 | 0 |
 
@@ -30,4 +31,13 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
   [FAIL] BARREL :: E opens the barrel's card and no time passes (no room, no sleep) -- card '' clock +1 min
   [FAIL] AGREE :: arriving at the barrel and pressing E at once (2): the card is the one the HUD named, no time passes -- HUD '[@interact] Talk to Pip Larkspur' card '' clock +0
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+**test_n_week_e2e** @ 3260f088 (rc=5, 480 s)
+```
+  [FAIL] WK01 :: a week by 'fish' leaves more than it began with -- 150 -> 137, and beasts for 0
+  [FAIL] WK07 :: two nights on she buys as many as her purse stretches to -- purse 320, sold 40 of 40 for 285: The buyer weighs it and counts out 285 for 40 Meat & Fish (about 7 each). "Meat & Fish again? Half the square is selling it today. It is 7 each now, and I will not go higher until the stalls clear."
+  [FAIL] WK01 :: a week by 'hunt' leaves more than it began with -- 150 -> 76, and beasts for 0
+  [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 5, and beasts for 60
+  [FAIL] WK04 :: no need at its worst -- { "hunger": 26.0, "thirst": 9.18, "fatigue": 100.0 }
 ```
