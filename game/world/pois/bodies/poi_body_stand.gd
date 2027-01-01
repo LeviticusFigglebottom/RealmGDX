@@ -335,6 +335,12 @@ func _start(id: String, spec: Dictionary) -> void:
 		PoiBody.RockBody.M.ensure_tables()
 		spec["yaw"] = float(lie["yaw"])
 		spec["country_rock"] = _ground_material(lie["mid"]) != null
+	var mid: Vector2 = lie["mid"]
+	var yaw := float(lie["yaw"])
+	var under := float(r["floor"]) + LIFT_M
+	spec["land_fn"] = func(x: float, z: float) -> float:          # the ground itself, not its relief (workers may ask it: ValleyWorld.ground_y_at)
+		var q := mid + PoiBody.turn(Vector2(x, z), yaw)
+		return _y(q.x, q.y) - under
 	r["relief"] = spec["relief"]
 	r["tint"] = spec.get("tint", PackedColorArray())
 	r["settled"] = _all_live(r)
@@ -440,6 +446,10 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 			ri.visibility_range_end = maxf(PoiBody.seen_m(String(r["kind"])), NEAR_M + 1.0)
 			ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(ri)
+	if visuals and made.has("worn"):
+		var wn := PoiBody.WornGround.node(made["worn"], _earth(mid), maxf(PoiBody.seen_m(String(r["kind"])), NEAR_M))
+		if wn != null:
+			node.add_child(wn)
 	for p: Dictionary in u["parts"]:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
@@ -503,6 +513,16 @@ func _lift(a: Node3D, own: OwnGround, land: Callable) -> void:
 	if not own.world_under(at) and at.y < y - 0.02 and at.y > float(land.call(at.x, at.z)) - 0.6:
 		a.global_position.y = y + 0.03
 		stats["lifted"] = int(stats.get("lifted", 0)) + 1
+
+
+## The land's bare earth as its ground is lit there (linear), as the trodden way to the place has it (PlaceSigns._earth).
+func _earth(p: Vector2) -> Color:
+	var region: Variant = world.get(&"region") if is_instance_valid(world) else null
+	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
+	if not is_instance_valid(look):
+		return Color(0.145, 0.105, 0.07)
+	var c := look.ground_colour(p.x, _y(p.x, p.y), p.y, VoxelTerrainField.Mat.DIRT * 4 + 1, false)
+	return Color(c.r, c.g, c.b) * VoxelOverworld.ALBEDO_GAIN
 
 
 ## The ground's own material where a body stands: the country's, or Belorgard's.

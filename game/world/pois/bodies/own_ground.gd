@@ -42,6 +42,7 @@ var z0 := 0.0
 var h := PackedFloat32Array()            # (nx + 1) * (nz + 1) heights over the floor, GONE where it has none
 var m := PackedByteArray()               # a cell's material, 254 the land's own, NONE no skin
 var held := PackedByteArray()            # a cell: 1 where the body itself stands (nothing grows there)
+var pool := PackedByteArray()            # a cell: 1 where the body's own pool lies level with its floor
 var under := PackedFloat32Array()        # the land at the nodes
 var hollow := PackedFloat32Array()       # a cell: the floor of what one walks in UNDER the skin there, GONE where it is earth; empty for none
 var land_mat := 0                        # the land's material there
@@ -85,6 +86,7 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 	g.m.fill(NONE)
 	g.old_top.resize(cells)
 	g.old_top.fill(GONE)
+	g.pool.resize(cells)
 	var data := c.vol.get_data()
 	var lay := c.sx * c.sz
 	var full := PackedByteArray()        # a cell the body itself stands in at its floor
@@ -108,6 +110,8 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 					var t := c.vol.get_column_top(ic * W + di, kc * W + dk)
 					if t < 0:
 						continue
+					if t == c.gy - 1 and what[data[t * lay + at]] == wet_id:
+						g.pool[kc * g.nx + ic] = 1
 					# The uppermost earth of the column that goes down to the land without a gap.
 					var e := -1
 					var y := t
@@ -604,6 +608,21 @@ func world_y(x: float, z: float) -> float:
 	var q := PoiBody.turn(Vector2(x, z) - mid, -yaw)
 	var y := local_y(q.x, q.y)
 	return y + floor_y if y > GONE else GONE
+
+
+## Does the body's own pool lie there, does the body itself stand there (its own metres)?
+func pool_at(x: float, z: float) -> bool:
+	return _told(pool, x, z)
+
+
+func held_at(x: float, z: float) -> bool:
+	return _told(held, x, z)
+
+
+func _told(of_cells: PackedByteArray, x: float, z: float) -> bool:
+	var a := int(floor((x - x0) / CELL))
+	var b := int(floor((z - z0) / CELL))
+	return not of_cells.is_empty() and a >= 0 and b >= 0 and a < nx and b < nz and of_cells[b * nx + a] == 1
 
 
 ## Is a point down in a passage under this skin?

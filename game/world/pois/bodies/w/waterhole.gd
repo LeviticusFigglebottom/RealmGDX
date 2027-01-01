@@ -7,17 +7,22 @@ extends RefCounted
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 const EDGE := 0.5
+static var floored := true                # tests only: false as it was, every thing on a block of its own
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
+	var drinks := PackedFloat32Array()
 	if is_nan(D.water(spec)):
-		D.pond(c, -12.6, -11.4, 12.6, EDGE)
-	_mud(c)
+		D.pond(c, -11.7, -10.5, 11.7, EDGE)
+	if floored:
+		_floor(c)
+	c.worn.append({"shore": 3.1, "back": 0.7})                        # the mud, as wide as they stand to drink
 	for q in 5:
 		var a := lerpf(-1.1, 1.1, float(q) / 4.0) + c.rrange(-0.12, 0.12)
 		_run(c, Vector2(sin(a) * 3.0, EDGE + 0.6), Vector2(sin(a) * 11.0, EDGE + 1.0 + cos(a) * 7.0))
 		D.beast(c, "drink%d" % q, sin(a) * 5.4, EDGE + 1.1, PI)
+		drinks.append(sin(a) * 5.4)
 	_tree(c, side * 8.6, 4.4, c.rrange(5.6, 7.2))
 	if c.r01() < 0.7:
 		_tree(c, side * 10.6, 7.6, c.rrange(4.4, 5.6))
@@ -26,49 +31,42 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if c.r01() < 0.6:
 		D.hitch(c, -side * 5.4, 8.4, 3.0)
 	_hide(c, side * 5.2, 9.2)
-	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 11.4, 10.4), Vector2(-side * 11.4, 2.4), Vector2(-side * 2.2, 10.6)])
+	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 10.0, 9.2), Vector2(-side * 10.8, 2.6), Vector2(-side * 2.2, 10.6)])
 	_bones(c, -side * 9.6, 5.8)
-	for q2 in 22:
-		var x := c.rrange(-12.0, 12.0)
-		_reeds(c, x, EDGE + c.rrange(-1.6, 0.2) - absf(x) * 0.03)
+	_reeds(c, drinks)
 	c.hook("lurk", Vector3(side * 10.4, 0.0, 2.2))
 	D.act(c, "help", -side * 3.4, 5.0)
 	D.act(c, "buy", -side * 1.0, EDGE + 0.9, PI)
 	if D.did(spec, "buy"):                                             # where he knelt to fill his skin
 		D.box(c, "water", -side * 1.0 - 0.25, 0.0, EDGE + 0.1, -side * 1.0 + 0.25, 0.125, EDGE + 0.35)
 		D.box(c, "stone", -side * 1.0 + 0.5, 0.0, EDGE + 0.2, -side * 1.0 + 0.875, 0.25, EDGE + 0.5)
-	D.way(c, spec)
+	var spot := PoiBody.spot_of(String(spec["kind"]))
+	c.worn.append({"a": Vector2(spot.x, EDGE + 1.0), "b": Vector2(spot.x, c.half.y), "ra": 1.0, "rb": 0.6})      # his own way in, as broad as the trodden one that brings him
 
 
-static func _mud(c: PoiCanvas) -> void:
-	for k in range(c.vk(EDGE - 0.6), c.vk(EDGE + 4.2)):
-		for i in range(c.vi(-11.5), c.vi(11.5)):
+## Level earth under all that stands on this shore, round at its corners: on falling land a bone, a stone or a trough beside it stood on a
+## block of itself that hung out of the bank.
+static func _floor(c: PoiCanvas) -> void:
+	var z0 := EDGE - 0.6
+	var z1 := c.half.y - 0.5
+	for k in range(c.vk(z0), c.vk(z1)):
+		for i in range(c.vi(-12.4), c.vi(12.4)):
 			var p := c.at_m(i, c.gy, k)
-			var d := (p.z - EDGE) / 4.2 + absf(p.x) / 26.0
-			var n := VoxelVolume.value_noise(float(i) / 8.0, float(k) / 8.0, c.seed_v + 23)
-			if d + (n - 0.5) * 0.6 > 0.75:
-				continue
-			# Hoof by hoof: pairs of prints, some holding water.
-			var print_ := posmod(i + (k / 5) * 3, 6) < 2 and posmod(k, 5) < 2 and c.h(i / 6, k / 5, 24) < 0.5
-			if print_:
-				if d < 0.25:
-					c.fill("water", i, c.gy, k, i, c.gy, k)
-				continue
-			c.fill("soil" if n < 0.6 else "path", i, c.gy, k, i, c.gy, k)
+			var wave := (VoxelVolume.value_noise(float(i) / 15.0, float(k) / 15.0, c.seed_v + 23) - 0.5) * 1.2
+			var out := Vector2(maxf(absf(p.x) - 8.4, 0.0), maxf(p.z - (z1 - 4.0), 0.0)).length()
+			if out + wave < 3.9 and c.vol.get_voxel(i, c.gy, k) == 0:
+				c.fill("ground", i, c.gy, k, i, c.gy, k)
 
 
 ## A path worn by feet that always came this way.
 static func _run(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
 	var bend := Vector2(-(b - a).y, (b - a).x).normalized() * c.rrange(-1.4, 1.4)
-	var n := int(a.distance_to(b) * 4.0)
-	for s in n + 1:
-		var t := float(s) / float(n)
+	var was := a
+	for s in range(1, 7):
+		var t := float(s) / 6.0
 		var p := a.lerp(b, t) + bend * sin(t * PI)
-		var w := lerpf(0.55, 0.3, t) + c.h(s, 25) * 0.1
-		for k in range(c.vk(p.y - w), c.vk(p.y + w) + 1):
-			for i in range(c.vi(p.x - w), c.vi(p.x + w) + 1):
-				if c.vol.get_voxel(i, c.gy, k) == 0 and c.h(i, k, 26) < 0.86:
-					c.fill("path", i, c.gy, k, i, c.gy, k)
+		c.worn.append({"a": was, "b": p, "ra": lerpf(0.65, 0.3, t - 1.0 / 6.0), "rb": lerpf(0.65, 0.3, t)})
+		was = p
 
 
 ## A tree of the land by the water; a dead one in a ruin.
@@ -129,6 +127,18 @@ static func _bones(c: PoiCanvas, x: float, z: float) -> void:
 	c.take(x, z, 1.2, 0.7)
 
 
-static func _reeds(c: PoiCanvas, x: float, z: float) -> void:
-	for q in 4:
-		Green.small(c, "reed", x + c.rrange(-0.4, 0.4), z + c.rrange(-0.3, 0.3), c.rrange(0.8, 1.25), -0.15, q + int(x * 5.0))
+## The rivers' own reeds and cattails, in clumps along the shore: the tall ones in the middle, leaning outward, none where they come to drink.
+static func _reeds(c: PoiCanvas, drinks: PackedFloat32Array) -> void:
+	for q in 11:
+		var x := lerpf(-11.6, 11.6, (float(q) + c.rrange(0.15, 0.85)) / 11.0)
+		var near := 99.0
+		for d in drinks:
+			near = minf(near, absf(x - d))
+		if near < 1.0:
+			continue
+		var wide := c.rrange(0.45, 1.25)
+		var over := c.rrange(0.0, 0.5)
+		for r in c.rint(4, 9):
+			var at := Vector2(c.rrange(-1.0, 1.0), c.rrange(-1.0, 1.0))
+			c.reeds.append({"n": q * 20 + r, "x": x + at.x * wide, "over": over + at.y * wide * 0.55,
+				"h": lerpf(1.12, 0.55, minf(at.length(), 1.0)) * c.rrange(0.85, 1.12), "lean": at * 0.16 + Vector2(c.rrange(-0.09, 0.09), c.rrange(-0.09, 0.09)), "yaw": c.rrange(0.0, TAU)})

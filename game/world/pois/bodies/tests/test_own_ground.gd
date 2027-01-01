@@ -9,6 +9,7 @@ extends SceneTree
 
 const LANDS := [["temperate_meadow", "hearthfolk"], ["taiga", "fjordfolk"], ["desert_dunes", "wellfolk"]]
 const SOME_M2 := 1.0
+const Waterhole := preload("res://world/pois/bodies/w/waterhole.gd")
 
 
 func _initialize() -> void:
@@ -337,6 +338,119 @@ func _waves(kind: String) -> int:
 	return int(not ok)
 
 
+## OG12: nothing of a kind shows its footing: no voxel under its floor looks out of the ground beside it. Planted for the waterhole: without its
+## level floor its bones and stones stand on blocks of themselves that hang out of the bank.
+static func _hanging(kind: String, sd: int) -> Dictionary:
+	var spec := PoiBody.spec_of(kind, 501 + sd, LANDS[0][0], LANDS[0][1], {"keep_canvas": true})
+	spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, z: float) -> float: return 0.9 * sin(x * 0.21 + 1.0) * cos(z * 0.17) - 0.9)
+	var m := PoiBody.make(spec, false)
+	var c: PoiCanvas = m["canvas"]
+	var g: OwnGround = m["own"]
+	var role_of := {}
+	for role: String in c.roles:
+		for id_v: int in c.ids(role):
+			if not role_of.has(id_v):
+				role_of[id_v] = role
+	var out := {}
+	for k in range(1, c.sz - 1):
+		for i in range(1, c.sx - 1):
+			for y in range(0, c.gy):
+				var v := c.vol.get_voxel(i, y, k)
+				if v == 0:
+					continue
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if c.vol.get_voxel(i + d.x, y, k + d.y) != 0:
+						continue
+					var p := c.at_m(i + d.x, 0, k + d.y)
+					if float(y + 1 - c.gy) * PoiCanvas.S > maxf(PoiBody.land_at(spec, p.x, p.z), g.local_y(p.x, p.z) if g != null else -99.0) + 0.06:
+						var r := String(role_of.get(v, v))
+						if not out.has(r):
+							out[r] = [0, p.snappedf(0.1)]
+						out[r][0] += 1
+	return out
+
+
+func _footings(kind: String) -> int:
+	var seen: Array = []
+	for sd in 3:
+		seen.append(_hanging(kind, sd))
+	var ok := seen.all(func(d: Dictionary) -> bool: return d.is_empty())
+	var told := ""
+	if kind == "waterhole":
+		Waterhole.floored = false
+		var was := _hanging(kind, 0)
+		Waterhole.floored = true
+		ok = ok and not was.is_empty()
+		told = "; planted, without its floor: %s" % was
+	print("%s OG12 %s: faces of footings that look out of the ground, by role: %s%s" % ["PASS" if ok else "FAIL", kind, seen, told])
+	return int(not ok)
+
+
+## OG13 the waterhole's mud is a skin and no voxels: where beasts come to drink the ground is mud, wet, and nothing grows there; it ends before
+##      the body's ground does. OG14 its reeds are the rivers': of many heights, leaning, in clumps, none where beasts drink, none deep in water.
+static func _shore() -> int:
+	var bad := 0
+	for native: bool in [false, true]:
+		var spec := PoiBody.spec_of("waterhole", 502, LANDS[0][0], LANDS[0][1], {"keep_canvas": true})
+		var bed := func(_x: float, z: float) -> float: return 0.0 if z > 0.0 else maxf(z * 0.16, -1.2)
+		if native:
+			spec["water"] = -0.1
+			spec["relief"] = PoiBody.relief("waterhole", Vector2.ZERO, 0.0, 0.0, bed)
+		var m := PoiBody.make(spec)
+		var g: OwnGround = m["own"]
+		var w: Dictionary = m["worn"]
+		var f: RefCounted = w["field"]
+		var dry := 0
+		var drinks: Array[float] = []
+		for h: Dictionary in m["hooks"]:
+			if String(h["kind"]).begins_with("beast:drink"):
+				var p: Vector3 = h["pos"]
+				drinks.append(p.x)
+				var a := int(floor((p.x - g.x0) / OwnGround.CELL))
+				var b := int(floor((p.z - g.z0) / OwnGround.CELL))
+				dry += int(g.m[b * g.nx + a] not in [OwnGround.F.Mat.WET, OwnGround.F.Mat.DIRT] or float(f.call(&"at_node", f.get(&"rim"), p.x, p.z)) < 0.3)
+		var off: PackedFloat32Array = f.get(&"off")
+		var rim: PackedFloat32Array = f.get(&"rim")
+		var nx := int(f.get(&"nx"))
+		var nz := int(f.get(&"nz"))
+		var cut := 0
+		for i in nx + 1:
+			cut += int(rim[nz * (nx + 1) + i] > 0.0 and absf(float(i - nx / 2)) * 0.25 > 1.6)          # (his way in goes on to the front)
+		for j in nz + 1:
+			cut += int(rim[j * (nx + 1)] > 0.0) + int(rim[j * (nx + 1) + nx] > 0.0)
+		var mesh: ArrayMesh = w["mesh"]
+		var tris := (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if mesh != null else 0
+		var ok := drinks.size() == 5 and dry == 0 and cut == 0 and tris > 400
+		print("%s OG13 waterhole, %s: %d of %d drink off the mud, %d nodes of it at the ground's end, %d triangles, %.1f ms" % ["PASS" if ok else "FAIL", "the country's water" if native else "its own pool", dry, drinks.size(), cut, tris, w["ms"]])
+		bad += int(not ok)
+		var n := 0
+		var lo := 9.0
+		var hi := 0.0
+		var straight := 0
+		var by_drink := 0
+		var drowned := 0
+		for e: Dictionary in w["reeds"]:
+			var t: Transform3D = e["at"]
+			n += 1
+			lo = minf(lo, t.basis.y.length())
+			hi = maxf(hi, t.basis.y.length())
+			straight += int(t.basis.y.normalized().angle_to(Vector3.UP) < 0.02)
+			by_drink += int(drinks.any(func(x: float) -> bool: return absf(x - t.origin.x) < 0.35))
+			if native:
+				drowned += int(-0.1 - t.origin.y > 0.62)
+			bad += int(not preload("res://world/nature/plant_meshes.gd").KINDS.has(String(e["kind"]).trim_prefix("g:")))
+		var posts := 0
+		var c: PoiCanvas = m["canvas"]
+		for id_l: int in c.ids("leaf"):
+			for k in range(c.vk(-3.0), c.vk(0.5)):
+				for i in range(c.vi(-12.0), c.vi(12.0)):
+					posts += int(c.vol.get_voxel(i, c.gy + 3, k) == id_l)
+		var ok2 := n >= 20 and hi / maxf(lo, 0.01) > 1.6 and straight < n / 5 and by_drink <= n / 20 and drowned == 0 and posts == 0
+		print("%s OG14 waterhole, %s: %d reeds %.2f to %.2f high, %d bolt upright, %d where they drink, %d drowned, %d voxels of square posts" % ["PASS" if ok2 else "FAIL", "the country's water" if native else "its own pool", n, lo, hi, straight, by_drink, drowned, posts])
+		bad += int(not ok2)
+	return bad
+
+
 func _run() -> void:
 	var only: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
@@ -375,6 +489,9 @@ func _run() -> void:
 	for kind: String in skins:
 		fails += await _skin(kind)
 		fails += _waves(kind)
+		fails += _footings(kind)
+	if "waterhole" in skins:
+		fails += _shore()
 	print("%s OG in all %d kinds: %d lay earth in voxels, %d water, %d a bank" % ["FAIL" if fails > 0 else "PASS", n[0], n[1], n[2], n[3]])
 	print("SUMMARY test_own_ground: %d failed" % fails)
 	quit(0 if fails == 0 else 1)

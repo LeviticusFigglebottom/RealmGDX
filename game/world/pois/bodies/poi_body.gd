@@ -18,6 +18,7 @@ const Water := preload("res://world/pois/bodies/poi_water.gd")
 const Roof := preload("res://world/pois/bodies/poi_roof.gd")
 const Gem := preload("res://world/pois/bodies/poi_gem.gd")
 const RockBody := preload("res://world/nature/rock_body.gd")
+const WornGround := preload("res://world/pois/bodies/worn_ground.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
@@ -630,6 +631,10 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if r.has("tents"):
 			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn, PackedStringArray(r["tents"] as Array), true))
 		_wet(c, out, r)
+	if not c.worn.is_empty():                                    # the ground that feet and water wore, and the reeds of its shore
+		var worn := WornGround.make(c, own, spec, spec.get("land_fn", func(x: float, z: float) -> float: return land_at(spec, x, z)), visuals)
+		out["worn"] = worn
+		c.plants.append_array(worn["reeds"])
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "plants": c.plants, "ribbons": c.ribbons, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if bool(spec.get("cover", false)):
@@ -757,6 +762,8 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 ## No lawn before a place: where a kind laid turf, feet have been. Trodden earth in patches, most of it about the spot he comes to, and the
 ## turf between them of more than one shade. Colour only: nothing is higher or lower for it.
 static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
+	if not c.worn.is_empty():                                    # it has told itself where feet go
+		return
 	var turf := {}
 	for id_v: int in c.ids("ground"):
 		turf[id_v] = true
