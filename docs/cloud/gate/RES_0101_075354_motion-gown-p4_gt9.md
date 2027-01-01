@@ -1,6 +1,6 @@
-# Result 0101_075354_motion-gown-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_075354_motion-gown-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-motion-board-p4 @ 83268718; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -19,6 +19,7 @@
 | test_cloak_under_board [--fixed-fps 60] | 83268718 | **FAIL** rc=1 | 357 | 3.8 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 83268718 | pass | 58 | 3.6 | 0 |
 | test_roll_cloak | 83268718 | pass | 62 | 3.7 | 0 |
+| test_shoulder_closed | 83268718 | pass | 413 | 3.9 | 0 |
 | test_statures | 83268718 | **NOT RUN** | 0 |  | 0 |
 | test_every_script_loads | 83268718 | pass | 142 | 3.6 | 0 |
 
