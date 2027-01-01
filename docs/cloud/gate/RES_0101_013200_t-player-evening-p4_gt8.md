@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 2 to come, 02:07 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 1 to come, 02:11 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_first_evening_keys_as_before | PASS | 0 | 303 | 0 | 0 |
 | test_first_half | PASS | 0 | 863 | 0 | 0 |
 | test_first_ten_minutes | **FAIL** | 1 | 185 | 0 | 0 |
+| test_first_ten_minutes_as_before | **FAIL** | 1 | 440 | 0 | 0 |
 | test_orientation_card_moves_on | PASS | 0 | 150 | 0 | 1 |
 
 **test_evening_by_mouse** (rc=0, 321 s)
@@ -74,6 +75,21 @@ FIRST EVENING: 15/15 passed
   [FAIL] [TM02] the Flagon's door takes the player in -- scene=valley
   [FAIL] [TM02] the Flagon's door takes the player in -- scene=valley
 SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=3 failed=2 total=5
+```
+
+**test_first_ten_minutes_as_before** (rc=1, 440 s)
+```
+  [FAIL] [TM09] the two runs from New Journey give the same state hash -- A=4fce4144e24648fd B=1d211ba3f796f851
+SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=9 failed=1 total=10
+(tail)
+  [FAIL] [TM09] the two runs from New Journey give the same state hash -- A=4fce4144e24648fd B=1d211ba3f796f851
+  differs: director A="24efc919e8cea68e1ae05c8d603c929cf551d6a7083130ab160ae51c095f03b3" B="4494f28c556c6e185ea24698174ba3228e4828c386d15d023861f70b270d3226"
+  people hold let go on host frame A=4 B=4; stream late A=0 B=0, lockstep builds A=0 B=0
+  director slot 0 elapsed_s: A=130.249999999996 B=130.316666666663
+==========================================================================
+SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=9 failed=1 total=10
+==========================================================================
+  FAILURE: [TM09] the two runs from New Journey give the same state hash -- A=4fce4144e24648fd B=1d211ba3f796f851
 ```
 
 **test_orientation_card_moves_on** (rc=0, 150 s)
