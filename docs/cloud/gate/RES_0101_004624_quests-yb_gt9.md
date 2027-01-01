@@ -4,6 +4,8 @@
 
 **Taken by GT9, 00:49 UTC: test_hurt_on_the_way.** What is not named here is free.
 
+**The planted fault bites:** this is a branch of planted faults (plant3), and the new CALL row, and only that one, goes red, as it should. The gap found in 0101_002123_quests-vv_gt9 is closed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hurt_on_the_way | 2f035b29 | **FAIL** rc=1 | 144 | 4.7 | 0 |
