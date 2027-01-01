@@ -122,12 +122,36 @@ func _bout() -> bool:
 			await _look(f["pos"])
 			await _press(&"interact")
 			await _frames(5)
+			if not bool(f["spar_active"]) and ValleyTalk.of(v).is_open():      # his key is his talk since 31 December, and the bout a row of it
+				await _ask_for_the_bout()
 			if bool(f["spar_active"]):
 				return true
 		else:
 			await _to_hour((int(v.session.chronicle.call(&"get_tick")) % 1440) / 60 + 1)
 		await create_timer(1.0).timeout
 	return bool(_aldric()["spar_active"])
+
+
+## The row of his talk that asks for a bout, where it stands: on the first page, among what is only asked, or behind "something else".
+func _ask_for_the_bout() -> void:
+	var t := ValleyTalk.of(v)
+	for turn: String in ["", "scene:row:later", TalkMenu.QUESTIONS, TalkMenu.MORE, TalkMenu.MORE, TalkMenu.MORE]:
+		if turn != "" and not await _press_row(turn):
+			continue
+		if await _press_row("scene:keep:aldric_bout"):
+			break
+	if t.is_open():
+		t.close()
+	await _frames(30)                      # (the bout begins once no page stands open)
+
+
+func _press_row(id: String) -> bool:
+	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
+		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
+			b.pressed.emit()
+			await _frames(6)
+			return true
+	return false
 
 
 ## Up to the man and the shove key, till it does something or `tries` are spent; what the act reported last.
