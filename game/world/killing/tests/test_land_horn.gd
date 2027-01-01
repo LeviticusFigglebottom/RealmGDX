@@ -124,7 +124,10 @@ func _run() -> void:
 	var ev := int(book.dead[a.key]["ev"]) if a != null and book.dead.has(a.key) else 0
 	var home_asks := law.asked_here(ev)
 	var tick0 := int((c.v.session.deeds.store.events[ev] as Dictionary)["tick"]) if c.v.session.deeds.store.events.has(ev) else 0
-	c.gate("LH4", said.contains("sends to") and home_asks and tick0 > 0, "the oldest sends to the seat", said)
+	c.gate("LH4", words.contains("I send there tonight") and words.contains("by tomorrow") and home_asks and tick0 > 0, "the oldest says that the seat will know, and by when", words.left(300))
+	c.gate("LH4", not said.contains("sends to"), "and no notice says it again", said)
+	lf.horn._toast("sends", {"speaker": "", "place": "", "seat": ""})
+	c.gate("LH4p", lf.horn.last_said.contains("sends to"), "planted: a notice that says it again is caught by that row")
 	var mem := TownMemory.of(c.v.session)
 	var now := TownMemory.tick_of(c.v.session)
 	var here: Array = mem.to_tell(0, sid, "Somebody", now).map(func(r: Dictionary) -> String: return "%s:%s" % [r["kind"], r["what"]])

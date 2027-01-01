@@ -201,10 +201,10 @@ func _run() -> void:
 	_ok("SW4", "a day of relief, once", relief() == rl1 + 1 and EarthWaysSiege.fallen(v.session) == 3, "%d to %d" % [rl1, relief()])
 
 	# ---- SW5
-	var lines := ValleySiege.of(v).lines_pos()
+	var works := ValleySiege.of(v).asks.post()           # the serjeant of the watch asks for the town's side (SiegeWatch)
 	await to_hour(9)
 	await close_all()
-	await go(lines, 0.8)
+	await go(works, 1.4)
 	for _i in 5:
 		await key(KEY_E)
 		await frames(3)

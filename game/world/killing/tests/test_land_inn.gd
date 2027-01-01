@@ -44,12 +44,36 @@ func _inside() -> bool:
 	return false
 
 
+## HARNESS: they are given a bold heart (TownFighters' own measure): whoever is timid is out of the door and far down the street before the
+## second cut, and what is asked here is a death in the room.
+func _embolden(a: ValleyResidents.Agent) -> void:
+	lf._enter(a)
+	var tr: Array = lf._store().persons[lf._pid(a)].traits
+	for i in PeopleEnums.TRAIT_POLES.size():
+		if StringName(PeopleEnums.TRAIT_POLES[i][0]) == &"bold":
+			tr[i] = 60
+		elif StringName(PeopleEnums.TRAIT_POLES[i][1]) == &"bold":
+			tr[i] = -60
+
+
+## The guest with the most room round them: a cut is an arm's length wide, and on a full bench it met the neighbour.
 func _guest() -> ValleyResidents.Agent:
+	var best: ValleyResidents.Agent = null
+	var most := -1.0
 	for a: ValleyResidents.Agent in lf.folk.agents:
 		var f: SettlementCrowd.Agent = lf.folk.figures[a.key]
-		if ev.seated.has(a.key) and String(f.r.get("role", "")) != "innkeep" and not a.age in ["child", "youth"] and int(f.r.get("person", 0)) == 0 and a.phase == ValleyResidents.PH_AT:
-			return a
-	return null
+		if not ev.seated.has(a.key) or String(f.r.get("role", "")) == "innkeep" or a.age in ["child", "youth"] or int(f.r.get("person", 0)) != 0 or a.phase != ValleyResidents.PH_AT:
+			continue
+		var near := 9.0
+		for o: ValleyResidents.Agent in lf.folk.agents:
+			if o != a and ev.seated.has(o.key):
+				near = minf(near, o.pos.distance_to(a.pos))
+		if near > most:
+			most = near
+			best = a
+	if best != null:
+		print("INFO %s is chosen, the next one sits %.1f m off" % [best.key, most])
+	return best
 
 
 func _run() -> void:
@@ -87,8 +111,12 @@ func _run() -> void:
 	lf.folk._read(a, lf.folk.figures[a.key])
 	var key := a.key
 	var most: int = ev.seated.size()
-	await _before(a.pos, 1.1)
-	await _blow()
+	_embolden(a)
+	for _i in 4:                                 # (a first cut may still meet whoever gets up beside them)
+		await _before(a.pos, 1.1)
+		await _blow()
+		if not lf.row_of(key).is_empty():
+			break
 	c.gate("LI1", not lf.row_of(key).is_empty() and lf.warnings > 0, "a cut at the one on the bench frightens them up", "%s, %s, he at %s, they at %s" % [_state(key), str(lf.said), _hero().global_position, a.pos])
 	var down := await _fell(a)
 	await _finish(a)
