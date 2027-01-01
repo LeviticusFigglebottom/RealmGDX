@@ -6,6 +6,8 @@
 
 **test_map_country: 77 of 79, CM18 and CM21 are mended.** Left are CM25 (neither of the two houses of trade is told) and CM15's planted half (31 pixels lost, more than 40 wanted), as read in RES_0101_133315; 5d29774c runs next (0101_134817).
 
+**test_map_quarters broke off on this commit** (Out of bounds get index '0', line 74: no quarter on the sheet) and then only waited, so I ended it by hand. 5d29774c ("a town's quarters are on every near sheet again") is its cure; it runs there (0101_134817).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | 2136619e | **FAIL** rc=1 | 385 | 5.7 | 0 |
