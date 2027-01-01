@@ -4,6 +4,10 @@
 
 **Taken by GT9, 12:57 UTC: test_every_script_loads, test_pad_first_hour, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
+**test_pad_first_hour, eight red rows; five of them are one thing: the pad test does not know the stall window.** (Read from the log's notes and the code, no copy run.)
+- **H06 twice and H07 three times.** At stall 4 he stands 0.6 m off, the prompt says "Trade at the stall" and X is pressed. The test then asks `_card()`, which is null, and goes on to the next stall; but he no longer moves (11 to 24 m left at the other five). So something has taken his sticks, by all appearance the new window at the stall, which opened and stays open. It also swallows RB + L3, RT, RB + RT and LT. The next key, B, closes it (written down as "B dodges"), and from there on everything fights as it should: RT strikes in the other style. Cure in the test: `_stall` and `_buy_at_a_kept_stall` have to know the window, buy in it with the pad and leave it with B. Until then **nobody has shown that a pad can buy at a stall**, which is what H06 is for.
+- **H12 (the road question), H09 (the horse), H11 (quick load 1.1 m off): older than your work.** They were red on QUESTS' joins of 31 Dec (0101_033434, 0101_042737). Your branch stands on a4116080 and has this test as it was before; cloud-z-p4 has H09 and H11 mended in it (fe5396de, 6cde182c).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 00abe216 | pass | 146 | 3.7 | 0 |
