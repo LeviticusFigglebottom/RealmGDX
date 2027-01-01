@@ -73,6 +73,10 @@ public:
 	PackedFloat64Array node_values(double x, double z) const;
 	double height_at(double x, double z) const;
 	PackedFloat64Array height_values(double x, double z) const;
+	// RegionBiomeLook.texel_at over the rows j0..j1 of its map, 4 bytes a texel. `k`: its LK_* numbers; `homes`: its tilled, 4 numbers
+	// each; `ones`: for every `block` texels along the row the one land they are, or -1.
+	void weights(double x, double z, int basin, float *out) const;
+	PackedByteArray look_rows(const PackedFloat64Array &k, const PackedFloat64Array &homes, const PackedInt32Array &ones, int block, int n, int j0, int j1) const;
 };
 
 } // namespace godot

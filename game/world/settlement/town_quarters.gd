@@ -511,14 +511,14 @@ static func grown(poly: PackedVector2Array, m: float) -> PackedVector2Array:
 	return all[0] if not all.is_empty() else poly
 
 
-## The line outside a seat's own wall, two metres from it.
+## The line outside a seat's own wall, two metres from it; where its people build none (a khan's tents), the line round its ground.
 static func rim_of(cp: Dictionary) -> PackedVector2Array:
 	if cp.has("mound"):                       # round its mound's foot
 		return SeatPlan.foot_of(cp["mound"])
 	var out := PackedVector2Array()
 	for q: Array in (cp["rule"] as Dictionary)["ring"]:
 		out.append((cp["pos"] as Vector2) + SitePlan.turn(int(cp["rot"]), Vector2(float(q[0]), float(q[1]))))
-	return grown(out, 2.5)
+	return grown(out if not out.is_empty() else _corners(cp["rect"]), 2.5)
 
 
 const UP_MOST_M := 48.0

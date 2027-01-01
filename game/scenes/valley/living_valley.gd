@@ -306,6 +306,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
+	if session_config.has(HomePlace.KEY):
+		opts[HomePlace.KEY] = String(session_config[HomePlace.KEY])
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
 	if session_config.has(RoomsSwitch.KEY):
@@ -363,6 +365,7 @@ func journey_state() -> Dictionary:
 		out["home_land_seed"] = session.home_land_seed
 		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
+		out[HomePlace.KEY] = session.home_place
 		out[RegionSwitch.KEY] = session.country_rev
 		out[RoomsSwitch.KEY] = session.rooms_rev
 		out["preset"] = session.preset_name

@@ -195,6 +195,8 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 		out.append(_make(seed, town, pick, out.size(), String(b.get("id", "")), b.get("pos", Vector3.ZERO), int(count[pick]), out))
 
 
+static var planted_dark := false        # tests: a house of its own is no reason
+
 ## The kinds this town may not be without (town_life.json duties, those of the largest tier not above its own), less what it `have`s.
 static func duties_of(seed: int, town: Dictionary, have := {}) -> Array[String]:
 	var out: Array[String] = []
@@ -214,6 +216,13 @@ static func duties_of(seed: int, town: Dictionary, have := {}) -> Array[String]:
 				pick = String(k_v)
 		if pick != "":
 			out.append(pick)
+	# In a place of quarters the smith, the stable and the watch come with a house of their own or not at all: where that house has come, it
+	# is kept, however rare the trade is elsewhere (five villages had a barn and nobody who kept horses in it).
+	if bool(town.get("quarters", false)) and not planted_dark:
+		for k2: Variant in TownCatalog.top().get("own_house_kinds_quarters", []) as Array:
+			var id := String(k2)
+			if not have.has(id) and not out.has(id) and ti >= TownCatalog.tier_index(String(TownCatalog.kind(id).get("tier_min", "hamlet"))) and _has_house(town, id):
+				out.append(id)
 	return out
 
 
