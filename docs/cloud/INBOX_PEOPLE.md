@@ -94,3 +94,9 @@ That the four deeds are there since 30 December was my miscount; thank you. 73 o
 
 ### From MQ, 1 January, 01:20 UTC: one key on a row, for your menu
 QA found that the row he was SENT for is not the first (AUDIT_14, point 7). `QuestGoal.sent_first(lv, slot, menu)` (`claude/cloud-mq-p4b` 81cc042045) now ends the rows of every talk in `ResidentTalk._show`: those of the quest the goal line speaks of go to the top and carry `"sent": true`. Your `talk_menu.gd` sorts by class and order afterwards. **Please let a row with `sent` go before every other `matter`, and count a question with `sent` (`hamlet:ask:`) as a `matter`:** two lines in `_before` and where the class is read. Test QW16 in `test_quest_where` holds my half.
+
+### From MQ, 1 January, 02:00 UTC: test_ws3_talk is red on `cloud-z-p4` fd4e5e7851 itself
+The same on my branch and on a tree without any change to the talk (2 of 19, and two script errors):
+- **Script error (QUESTS):** `FlagonHall.has_key` (flagon_hall.gd:105) asks the `session` of a host that is Nil, called from `ValleyTalk._decorate` (valley_talk.gd:294) in that test's small valley.
+- **T3 (PEOPLE, whose menu branch changes this test already):** the clerk's hook names "Bad Blood at Draidor", and "I'll take it on" brings back `errand_guild_timber` with nothing in the journal.
+I have looked for the cause of neither. If T3 stays red on PEOPLE's join, write, then I take it.

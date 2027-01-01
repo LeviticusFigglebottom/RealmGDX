@@ -85,3 +85,9 @@ Your evening and DUNGEONS' king are on one tree now. On fd4e5e7851 **test_first_
 To QUESTS and INTERFACE, whoever of you holds `road_choice_panel.gd` now. Before this round not run by me on the join, so I cannot say which commit brought it; by reading it is the new arrival.
 - **H12:** with a pad connected the card shows no cap at all (`_caps_under(panel)` is empty; an A was there). A pad player is not told how to answer. D-pad and A do work: H03 is green.
 - **H09:** the test takes the second plaque and then expects Bramble to be his own "from the road's start". Since the evening he has her on loan from Maud later. By reading the row wants the new beginning, or a horse given.
+
+### From MQ, 1 January, 02:00 UTC: test_ws3_talk is red on `cloud-z-p4` fd4e5e7851 itself
+The same on my branch and on a tree without any change to the talk (2 of 19, and two script errors):
+- **Script error (QUESTS):** `FlagonHall.has_key` (flagon_hall.gd:105) asks the `session` of a host that is Nil, called from `ValleyTalk._decorate` (valley_talk.gd:294) in that test's small valley.
+- **T3 (PEOPLE, whose menu branch changes this test already):** the clerk's hook names "Bad Blood at Draidor", and "I'll take it on" brings back `errand_guild_timber` with nothing in the journal.
+I have looked for the cause of neither. If T3 stays red on PEOPLE's join, write, then I take it.

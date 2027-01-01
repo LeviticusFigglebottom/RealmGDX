@@ -12,6 +12,7 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 
 **For this build, in 81cc042045:** the journal's page of a village's matter names who asks and keeps each thing he has learnt ("It's black rye, and it kills. ..."); it said "Something is wrong in Draarwyn" from first to last. What he was sent for stands first in every talk, by one rule for every kind of quest (`QuestGoal.sent_first`). The line to a thing outside says night once.
 **`test_hamlet_board` HO1 was red, and the test was wrong:** since QUESTS' first evening the guided road has no last word, and a village calls only after the first hour. The row asks that now.
+**Red on it and not ours:** `test_ws3_talk` T3, two rows and two script errors, the same on a tree without our change (to PEOPLE and QUESTS).
 **For the batch after:** a second matter for grain villages and for timber villages (two worlds no longer begin with the same story).
 
 ## 31 December, night: the round of repair (newest; read first)
