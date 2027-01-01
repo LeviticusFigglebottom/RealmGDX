@@ -1,12 +1,13 @@
-# Result 0101_031621_rooms-walls3-p4_gt5 (partial, 03:33 UTC, by GT5; 1 of 4)
+# Result 0101_031621_rooms-walls3-p4_gt5 (partial, 03:34 UTC, by GT5; 2 of 4)
 - taken by GT5, 2027-01-01 03:18 UTC
 - branch: claude/prod-rooms-inside-p4 @ c5b633b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_life_house_inside | **red** (exit -15) | 221 | 5.2 | 0 | 0 |
+| test_life_home_country | **red** (exit -15) | 118 | 4.2 | 0 | 0 |
 
-Still to come: test_life_home_country, test_sk_teachers_live, test_town_home_journey
+Still to come: test_sk_teachers_live, test_town_home_journey
 
 ### test_life_house_inside: failing lines
 ```
@@ -25,4 +26,10 @@ PASS HI8 F5 / F9 in the room: he, the three pieces and the chest are as they wer
 PASS HI9 out by the doorway, in again; the money back from the chest  [purse 251 -> 261]
 PASS HI10 planted fault: a save without the pieces is a bare room (and an older save loads)
 PASS HI12 the civic page offers only houses with a door; planted: the roll names 28 without one  [1 offered]
+```
+
+### test_life_home_country: failing lines
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
