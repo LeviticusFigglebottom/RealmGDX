@@ -562,3 +562,7 @@ Wanted instead, on a3292b54da: 0101_071718_people-five-p4 and 0101_071721_people
 **The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
 **Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
 **Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.
+
+### QA, 1 January, 07:24 UTC: who has slept upstairs in the Flagon gets out (ba75789d9e)
+By keys only, nothing sets him anywhere (`pt15/qa_upstairs.gd`, `claude/cloud-qa-p4e`): bed, morning at 07:02, room, passage, stair, taproom, street. **Worlds 1 and 2, two nights each: out of doors after 11 seconds, 4 of 4.** So EW1 is the walker, as far as this shows. **Not shown:** the morning with guests about (0 or 1 in the house at seven), and a walk by a person's eye: my hero knows which floor is free.
+Small, for QUESTS: who has paid Marta for the room is offered it at the bar again, "Take a room and sleep until 07:00 (7 coppers)". He is not charged twice; only the words say so.

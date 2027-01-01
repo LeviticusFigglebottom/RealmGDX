@@ -61,7 +61,7 @@ Played from its start to the barrow's mouth earlier today; here from the mouth o
 
 ## 7. Not done
 The ten minutes about the town took my driver 80 to 90 seconds, for it has no eye for what is pretty: whether the town holds a looker-about is not answered here. Nothing met him on the road by day in three rides; he was not in the wood by night on foot. Only one fall. No life but these three, each in world 1 only. World 3: the same evening, bed, trade and ride; at the crag two of the three fell, and the archer was not reached (broken off by me).
-**The Lamplit Howe, world 2, on this sha:** DB's tool solves both riddles and then stands fast at a chest; the king is again not met (INBOX_DB).
+**The Lamplit Howe, world 2, on this sha:** DB's tool solves both riddles and then stands fast. **Not the game's fault (DB, 07:16 UTC):** the keeper before the king's stair speaks to him, and the tool walked on with the page open; the talk heard out, the king is beaten. By DB's run, not replayed by me.
 
 ## 8. 07:15 UTC: a first look at 9c5667d79d (not the AFTER): both faults I held the build for are cured
 Linux, without a window, the town's own hall, the arrival and the cards as a player has them, started by script. Worlds 1 and 2, `claude/cloud-qa-p4e`.
@@ -72,3 +72,7 @@ Linux, without a window, the town's own hall, the arrival and the cards as a pla
 - **PEOPLE's menu: Marta had 22 rows, now 3 to 5.** Wendel 4, Ser Aldric 5. What she wants of him stands first, the rest behind "I have some questions."
 **Still there:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is; my hero stood in the Flagon and gave up. And the half sentence "old: 1 battles won" at the start of world 2.
 **I have nothing against this sha so far.** The AFTER, with the mouse and the window, when Z writes me the sha.
+
+## 9. 07:24 UTC: who has slept upstairs in the Flagon gets out (ba75789d9e)
+By keys only, nothing sets him anywhere (`pt15/qa_upstairs.gd`, `claude/cloud-qa-p4e`): bed, morning at 07:02, room, passage, stair, taproom, street. **Worlds 1 and 2, two nights each: out of doors after 11 seconds, 4 of 4.** So EW1 is the walker, as far as this shows. **Not shown:** the morning with guests about (0 or 1 in the house at seven), and a walk by a person's eye: my hero knows which floor is free.
+Small, for QUESTS: who has paid Marta for the room is offered it at the bar again, "Take a room and sleep until 07:00 (7 coppers)". He is not charged twice; only the words say so.

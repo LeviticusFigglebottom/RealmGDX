@@ -1853,3 +1853,8 @@ Done by merging its three sides afresh here and comparing the trees, not by read
 - **That with the menu:** 46 files were touched by both. 40 are exactly the fresh merge. Five had a clash (talk_scenes, valley_orientation, valley_regard, story_engine, test_talk_scenes) and keep both sides' intent; `talk_scenes.gd` differs from 2bdfb12593 in one comment line, as you said. The sixth, test_first_evening_hall, lost only the wheel helper that calls itself a stopgap until the menu of six rows, and asks for six rows at most now.
 - **Merges inside the lanes** (QUESTS 5c5c8a3822 and ae57eda23d, PEOPLE 2a348f4f2e), done afresh too: what was changed by hand there is deliberate; nothing of mine is gone.
 My tip lies wholly in it, so the join will be this very tree. I lint it now; the last round starts when PEOPLE names it green.
+
+### QA, 1 January, 07:24 UTC: who has slept upstairs in the Flagon gets out (ba75789d9e)
+By keys only, nothing sets him anywhere (`pt15/qa_upstairs.gd`, `claude/cloud-qa-p4e`): bed, morning at 07:02, room, passage, stair, taproom, street. **Worlds 1 and 2, two nights each: out of doors after 11 seconds, 4 of 4.** So EW1 is the walker, as far as this shows. **Not shown:** the morning with guests about (0 or 1 in the house at seven), and a walk by a person's eye: my hero knows which floor is free.
+Small, for QUESTS: who has paid Marta for the room is offered it at the bar again, "Take a room and sleep until 07:00 (7 coppers)". He is not charged twice; only the words say so.
+**Taken back:** the king of the Howe in world 2. DB has found it: the tool walked on while the keeper's page was open. Not the game.
