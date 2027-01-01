@@ -1,6 +1,6 @@
-# Result 0101_013318_interface-build9-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_013318_interface-build9-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-interface-build @ 5ee154bc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 By the lead's order of 02:39 UTC, taken over because they had not begun: test_mouse_every_page from GT4, test_map_country from GT3. Please begin with your others.
 
@@ -8,5 +8,5 @@ By the lead's order of 02:39 UTC, taken over because they had not begun: test_mo
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_mouse_every_page | 5ee154bc | pass | 648 | 5.1 | 0 |
 
