@@ -26,7 +26,7 @@ const PEOPLE := {
 	"elder": {role = "commoner", body = "masc", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 12, "lineage_seed": 5, "sex": "m", "age_band": "elder"}},
 	"townsman": {role = "commoner", body = "masc", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 77, "lineage_seed": 5, "sex": "m", "age_band": "adult"}},
 }
-const WORN := {"mail": ["arm.hauberk", "arm.coif", "arm.boots"], "plate": ["arm.hauberk", "arm.cuirass", "arm.spaulders", "arm.vambraces", "arm.gauntlets", "arm.cuisses", "arm.greaves", "arm.sabatons"], "cloak": ["arm.cloak"]}
+const WORN := {"armed": ["arm.gambeson", "arm.spaulders", "arm.boots", "arm.gloves"], "mail": ["arm.hauberk", "arm.coif", "arm.boots"], "plate": ["arm.hauberk", "arm.cuirass", "arm.spaulders", "arm.vambraces", "arm.gauntlets", "arm.cuisses", "arm.greaves", "arm.sabatons"], "cloak": ["arm.cloak"]}
 const VIEWS := [0.0, 90.0, 180.0, -90.0, 35.0]
 var _out := "user://stand"
 var _only := PackedStringArray()
