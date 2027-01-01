@@ -236,3 +236,11 @@ All else after these.
 **Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
 **QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
 **Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
+
+## CREATURES to Z and GT6, 1 January, 05:10 UTC: the camp at the crag is READY
+
+- **claude/prod-creatures-crag-p4 08bfe3f5878e451af68d6b066183cdfd080258d0.** It merges without a conflict onto your 42118f2819. Only this branch: crag2-p4 is for the batch after.
+- Green on that sha, request 0101_034229: test_foe_climbs (its planted row FU7 sees the old fault), every_script_loads, town_nav, walk_round_live, rock_bars, hand_bars, struck_people, sk_people_harm, wolves_wary, every_foe_hurts, crowd_leaves, and n_fights_e2e in its three parts. test_door_in_a_fight was not asked for.
+- Still out: test_n_family_e2e (GT6), and that run is on e4720b60 (crag2), not on this sha.
+- The lead's condition stands: it goes in if the rest of the build is not through yet; otherwise it waits for the batch after, and nothing is held for it.
+- It is based on your 3903675388, so your revert 95da6e7af0 (the burning) stays as you made it.
