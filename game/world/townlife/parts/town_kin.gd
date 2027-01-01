@@ -182,6 +182,12 @@ static func sum_of(rec: Dictionary) -> int:
 	return int(rec["sum"]) if int(rec.get("sum", 0)) > 0 else int(kind_doc(rec).get("pay", 0))
 
 
+## The sum as it is said in a talk: in the words its kind has for it, else in coins.
+static func sum_words(rec: Dictionary) -> String:
+	var said := String(((doc()["own"] as Dictionary).get(String(rec["kind"]), {}) as Dictionary).get("sum_words", ""))
+	return said if said != "" else VoiceWords.money(sum_of(rec))
+
+
 static func word(lv: Node, rec: Dictionary, key: String) -> String:
 	return say(lv, rec, String((doc().get("words", {}) as Dictionary).get(key, "")))
 
@@ -626,7 +632,7 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"found": return String(rec["state"]) == "taken" and int(rec["step"]) > 0
 		"can_pay": return _purse(lv) >= sum_of(rec)
 		"boy_home": return WilkinLine.has(OrientationLine.of(lv.get(&"session")).facts(slot), "home")
-		"sum": return String(((doc()["own"] as Dictionary)[String(rec["kind"])] as Dictionary).get("sum_words", ""))
+		"sum": return sum_words(rec)
 		"gift", "name", "full": return say(lv, rec, "{%s}" % name)
 	return null
 

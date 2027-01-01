@@ -4019,16 +4019,26 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
-	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
-		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
-	return out
+	return out if planted_bout_first else _aldric_is_spoken_to(out)
+
+
+## Ser Aldric in his yard: the key beside him is for his talk, whoever else stands near, and a bout is a row in it. Where the town's
+## people are not about (a theme's yard), the bout stays what the key does.
+func _aldric_is_spoken_to(out: Array) -> Array:
+	var ald: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) == "combat:duelist_ser_aldric")
+	if ald.is_empty():
+		return out
+	var him := ValleyTalk.of(self).candidate(OrientationLine.ALDRIC)
+	if him.is_empty():
+		return out
+	var left: Array = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
+	if not left.any(func(c: Dictionary) -> bool: return String(c["id"]) == "talk:" + OrientationLine.ALDRIC):
+		left.append({"id": "talk:" + OrientationLine.ALDRIC, "kind": "talk", "key": OrientationLine.ALDRIC, "name": String(him.get("name", "")),
+			"pos": him.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	return left
 
 
 static var planted_bout_first := false     # tests: the bout goes before his words
-
-
-func _has_to_say(c: Dictionary) -> bool:
-	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
