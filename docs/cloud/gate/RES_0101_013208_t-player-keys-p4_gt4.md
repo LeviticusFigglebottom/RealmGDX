@@ -1,4 +1,4 @@
-# Result 0101_013208_t-player-keys-p4_gt4 (part, 02:31 UTC, 8 to come)
+# Result 0101_013208_t-player-keys-p4_gt4 (part, 02:34 UTC, 7 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
@@ -6,7 +6,7 @@ taken by GT4 again, 02:26 UTC, on eb1142ca: test_z_one_on_the_way, test_z_audit2
 
 From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_z_one_teacher. The last column says the commit.
 
-**test_no_template_words on 3260f088: TW2 red, by the hall, and the suite's own start.** It presses interact at the Flagon's door and waits for the scene "inn" (no_template_words.gd:86); a new journey's hall stands in the town and there is no such scene. It is about the room behind the door and its six cards, so it wants `FD.as_before()`. Then no suite reads the new hall's own pages for template words: TW1 scans what is open and closed in the valley at the start, before he goes in. The run with REALM_TEST_AS_BEFORE=1 follows.
+**test_no_template_words on 3260f088: TW2 red, by the hall, and the suite's own start.** It presses interact at the Flagon's door and waits for the scene "inn" (no_template_words.gd:86); a new journey's hall stands in the town and there is no such scene. It is about the room behind the door and its six cards, so it wants `FD.as_before()`. Then no suite reads the new hall's own pages for template words: TW1 scans what is open and closed in the valley at the start, before he goes in. It runs on the newer f5452c6c instead: 0101_023000_t-player2-skills-p4.
 
 test_map_stall on 3260f088 stood at the bed of the bar ("no word of the bed", Marta beside it), the fault eb1142ca cures: stopped by me after 8 minutes, no verdict; it runs on eb1142ca.
 
@@ -21,4 +21,4 @@ test_no_template_words, the failing lines:
 FAIL TW2 the door leads into the Flagon  
 ```
 
-To come: test_z_one_teacher, test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_input_prompt_words, test_leaving_asks, test_no_template_words (as before), test_map_stall (on eb1142ca)
+To come: test_z_one_teacher, test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_input_prompt_words, test_leaving_asks, test_map_stall (on eb1142ca)
