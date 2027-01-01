@@ -1,6 +1,6 @@
-# Result 0101_084523_creatures-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_084523_creatures-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-creatures-cragz-p4 @ 6fee4b1f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_n_family_e2e, 08:48 UTC. **What is not named here is free.**
 
@@ -13,8 +13,19 @@ taken by GT6: suites test_n_family_e2e, 08:48 UTC. **What is not named here is f
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 6fee4b1f | **FAIL** rc=1 | 291 | 6.5 | 0 |
+| test_n_family_e2e_gt6copy (her_rows) | 6fee4b1f | **FAIL** rc=1 | 299 | 6.6 | 0 |
 
 **test_n_family_e2e** @ 6fee4b1f (rc=1, 291 s)
 ```
   [FAIL] CHILD :: the spouse's talk has the family's row
+```
+
+**test_n_family_e2e_gt6copy (her_rows)** @ 6fee4b1f (rc=1, 299 s)
+```
+  [FAIL] CHILD :: the spouse's talk has the family's row
+```
+
+test_n_family_e2e_gt6copy (her_rows) @ 6fee4b1f, lines asked for:
+```
+GT6ROWS [{ "id": "scene:row:accept", "label": "I\'ll read it for you." }, { "id": "scene:row:refuse", "label": "Ask somebody else." }, { "id": "scene:row:vow", "label": "I made a promise at a grave." }, { "id": "farewell", "label": "Goodbye." }] | scene past_teacher | lines ["Stand in the light. Yes. Maren. I taught you your letters, and you held the pen like a spade.", "You can do something for me with them. My eyes are going, and the board at the granary has my name on it for sacks I never had. Would you read it, and tell me the number?"] keys ["npc", "player", "speaker", "lines", "menu", "closed", "outcome", "scene", "page"]
 ```
