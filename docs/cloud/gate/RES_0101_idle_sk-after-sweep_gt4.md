@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 22:48 UTC, 60 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 22:51 UTC, 60 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 91 pass, 18 not green; SCRIPT ERROR 771
 
@@ -24,6 +24,7 @@
 - **test_voice_slips VS1: the suite's; proven.** In a journey's first hour the town's new things come one at a time (ValleyFirstHour), so of its five spots the yard, the sellswords and the stable have no word yet. With the first line let go and the first hour behind him all five show the key and their words. Cure, before VS1: `ValleyOrientation.of(v).choose("skip")` and `ValleyFirstHour.of(v).start_min -= 60`.
 - **test_w_dear_morning DM3, for W: the suite's; printed.** It looks for a text with "Deals in", the old card's; a stall opens the trade window now. What it asks is there: at 48 coppers the window of Marta's stall says "I know what I am asking for grain.", at 3 coppers "Look as long as you like. It costs nothing." Cure: take the window's words. It ends after this row, the others were not played.
 - **test_walked_valley_soak, 48 of 49: the living town is sound in every band (three months, with and without a player); red is a planted town.** P-sim: with the people's schedules cut the town should stand "far stiller" than a living one, on at most half as many days; its mood moves on 13 of 19 days (68 %), the living town's on 78 of 90 (87 %). It still misses S1, as it should (mean -61.2). Green on 6cde8006: more of the world's news reaches the people now (the test's own comment says that this moves them). For N or U: another measure of stillness, or the news cut too.
+- **test_onward_journey OJ2: the suite's (Y's); proven.** The first evening's own matter holds the roads' threads back, so none waits after the first night. With `ValleyOrientation.of(p.v).choose("skip")` before OJ1 it plays on to its end, 13 of 14. **OJ7 is red then, "a townsman speaks of it in an ordinary talk":** the next day nobody whom its player asks has the word of it; not looked into further. It is the third row of this kind today beside VM9 and VM13 (a word that has to wait behind another since the talk's menu).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
