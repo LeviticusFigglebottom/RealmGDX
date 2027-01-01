@@ -23,6 +23,7 @@ if a.sha is None:
     head=subprocess.run(['git','-C',R,'rev-parse','origin/'+br],capture_output=True,text=True).stdout.strip()
     if head!=sha: print('NOTE head of',br,'is',head[:9],'not',sha[:9])
 su=(a.suites if a.suites else re.search(r'suites: (.*)',t)[1]).replace(',',' ').split()
+if set(su)&named and os.environ.get('TAKEOVER'): print('TAKEN OVER from others:',*sorted(set(su)&named)); named=set()      # TAKEOVER=1: by the lead's word only
 if set(su)&named: print('LEFT OUT, named by others:',*sorted(set(su)&named)); su=[x for x in su if x not in named]
 if not su: raise SystemExit('nothing free')
 tree=sha[:8]

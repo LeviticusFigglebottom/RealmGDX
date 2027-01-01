@@ -8,7 +8,9 @@ exec 9>/home/user/w/hub.lock; flock 9
 cd /home/user/w/hub || exit 1
 m="$1"; shift; for f in "$@"; do case "$f" in *RES_*) sed -i -E "1s/\((final|closed)\)/(FINAL)/" "$f";; esac; done; git add -- "$@"
 ci() { # commit whatever has changed, a page may be rewritten while we wait
-  git add -u; git diff --cached --quiet && return
+  # only GT4's own pages: a pull cut short leaves the others' files old in the index, and a commit of them would undo the others' work
+  git reset -q; git add -- docs/cloud/STATUS_GT4.md docs/cloud/gate/RES_*_gt4.md
+  git diff --name-only | xargs -r git checkout -q -- ; git diff --cached --quiet && return
   printf '%s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01UPFyE8zCcVGbGDnH3UDgUw\n' "$m" |
     git -c user.name=LeviticusFigglebottom -c user.email=LeviticusFigglebottom@users.noreply.github.com commit -q -F -
 }

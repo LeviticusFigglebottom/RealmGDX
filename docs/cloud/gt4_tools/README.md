@@ -17,19 +17,9 @@ Traps: a suite that starts a second game (test_region_close) needs 10 GB and lea
 - For a core list shared by many: `core.py` (part 2 of 6: change the numbers and the sha), `helpers.py` (drops rows that another runner names), `redo.py ROW` (once more, and on the old build), `red.py old|new|open "text" ROW` (writes the red at the top of the page and drops its repeats), `olds SUITE` (what the hub knows of a suite's reds: ask it first).
 - Only scripts differ between two shas? Copy `game/.godot` and `game/bin/*.so` from an imported tree and touch `.go`: no import.
 
-## 31 December
-- **The box allows 13.35 GB, not the 15 it shows** (`dmesg | grep limit`). `run_new.py` now counts what each game really uses and keeps to 12.3; at most three beside each other.
-- `borrow.py FROM TO`: gives a new checkout the import of an old one in seconds and mends the list of classes. It refuses where an imported asset or native source differs. `OWNLIB=1` after `cloud_linux_toolchain.sh --no-import`, where only the native library or baked `.res` files differ.
-- `follow.py OLD NEW PRIO BASE [more suites]`: a lane has asked anew before you began: what waits moves to the newer request.
-- `NOIMP=1 take.py ...` when you borrow: else the import loop takes the tree at the same moment and leaves half an import.
-- `restart.sh`: after `hold.py on 0`; the runner cannot be restarted while games run, it loses them. `clean.sh`: finished checkouts go (2 GB each).
-- `dueltable.py`: the dungeons lane's table out of duel2's DUEL lines.
-- A run stopped with SIGTERM is dropped and never published; one stopped with SIGKILL goes again with 2.5 GB more.
-- Prio under 0.01 is not overtaken by smaller jobs. Never put `timeout` before `hub`: cut off, it leaves a lock and a half rebase.
-- Never start a second game by hand beside the runner: a hung smoke game cost two long suites.
-
-### 1 January
-- `borrow.py`: `.tres` counts as a script (read from source, never imported); `ALSO=TREE` takes differing pictures, imported, from a second tree when the source is the same; untracked `.import` files come along; a folder without a checkout is refused.
-- `before.py` (in a loop of 45 s): every red suite of a `t-player` request runs once more with `REALM_TEST_AS_BEFORE=1`.
-- `autoclean.sh`: runs `clean.sh` when less than 12 GB are free.
-- A probe is a copy of the suite beside it (`<suite>_probe.gd`, `git add -N`, a job with `keep`), removed afterwards; it is no verdict and its row goes out of the page.
+## 1 January, afternoon
+- `hub` stages only GT4's own pages (docs/cloud/STATUS_GT4.md, docs/cloud/gate/RES_*_gt4.md). Before, `git add -u` took whatever had changed: a pull cut short would have put the other lanes' files back. Pull the hub with `hubpull` only (same lock).
+- `share.py`: identical large files of finished trees become one file (hard links); 34 trees went from 62 to 46 GB. Tracked scripts are not shared, so an edit in one tree stays there; replace a shared file, never write into it.
+- `borrow.py` links the imported pictures instead of copying them; `ALSO=TREE` supplies pictures that differ, `SCENEONLY=1` passes over project.godot.
+- `tailnote.py REQ LABEL [N]`: the last lines of a log into the request's note.
+- A red gets its cause tried before it is called one: a copy of the suite (`git add -N`), a job with `keep`, its row out of the page afterwards.

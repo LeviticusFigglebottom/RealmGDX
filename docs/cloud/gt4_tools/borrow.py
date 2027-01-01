@@ -2,8 +2,9 @@
 """borrow.py FROM TO: give tree TO the import of FROM. Only when no asset, no native source differs; new and removed class_names are put into the class list."""
 import re,subprocess,sys,shutil,glob,os
 os.chdir('/home/user/w');A,B=sys.argv[1:3];g=lambda t,*a:subprocess.run(['git','-C',t,*a],capture_output=True,text=True).stdout
-d=[x for x in g(B,'diff','--name-only',A,B,'--','game','gdx','gdx_figure','chronicle').split('\n') if x and not re.search(r'\.(gd|md|json|py|tres|gdshader|gdshaderinc|gd\.uid)$',x)]
+d=[x for x in g(B,'diff','--name-only',A,B,'--','game','gdx','gdx_figure','chronicle').split('\n') if x and not re.search(r'\.(gd|md|json|py|tres|tscn|res|gdshader|gdshaderinc|gd\.uid)$|shipped_cache/.*\.bin$',x)]
 if not os.path.exists(B+'/.git'): sys.exit('no checkout: '+B)
+if os.environ.get('SCENEONLY'): d=[x for x in d if x!='game/project.godot']      # SCENEONLY=1: looked at, project.godot changes no import setting
 own=os.environ.get('OWNLIB')      # OWNLIB=1: B has its own libraries built (toolchain --no-import); baked .res, dlls and project.godot are not import's
 if own: d=[x for x in d if not re.search(r'\.(res|dll|godot)$|^(gdx|gdx_figure|chronicle)/',x)]
 also=os.environ.get('ALSO')     # ALSO=TREE: pictures that differ are taken, imported, from TREE, when source and .import there are the same as in B
@@ -16,7 +17,7 @@ def cl(t):
         f,x=l.split(':',1); o[x.split()[1].rstrip(':')]=f
     return o
 a,b=cl(A),cl(B)
-if not os.path.isdir(B+'/game/.godot'): shutil.copytree(A+'/game/.godot',B+'/game/.godot')
+if not os.path.isdir(B+'/game/.godot'): shutil.copytree(A+'/game/.godot',B+'/game/.godot',copy_function=lambda a,b:os.link(a,b) if '/imported/' in a else shutil.copy2(a,b))
 for f in [] if own else glob.glob(A+'/game/bin/*.so'): shutil.copy2(f,B+'/game/bin/')
 p=B+'/game/.godot/global_script_class_cache.cfg';s=open(p).read()
 for c in [c for c in a if b.get(c)!=a[c]]:
@@ -34,5 +35,5 @@ for x in pics:
     if not os.path.exists(B+'/'+x+'.import'): shutil.copy2(also+'/'+x+'.import',B+'/'+x+'.import')
     for f in re.findall(r'res://(\.godot/imported/[^"]+)',open(B+'/'+x+'.import').read()):
         for y in {f,re.sub(r'\.[a-z0-9]+$','.md5',f)}:
-            if os.path.exists(also+'/game/'+y): shutil.copy2(also+'/game/'+y,B+'/game/'+y); print('picture',y)
+            if os.path.exists(also+'/game/'+y): os.path.exists(B+'/game/'+y) and os.remove(B+'/game/'+y); shutil.copy2(also+'/game/'+y,B+'/game/'+y); print('picture',y)
 open(B+'/.go','w').close();print('ready',B)

@@ -1,0 +1,4 @@
+#!/bin/bash
+# the hub's newest, under the same lock as the pushes
+exec 9>/home/user/w/hub.lock; flock 9
+cd /home/user/w/hub && git pull -q --rebase --autostash origin claude/cloud-hub; git log --format='%h %ad %s' --date=format:%H:%M -${1:-10}

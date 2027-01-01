@@ -9,7 +9,9 @@ D={(r['req'],r['label']) for f in('results.jsonl','drop.jsonl') for r in map(jso
 mv=[j['label'] for j in map(json.loads,open(W+'jobs.jsonl')) if j['req']==oq and (oq,j['label']) not in D and f"{oq}|{j['label']} " not in st and j['label'] in ask]
 S=mv+[s for s in sys.argv[5:] if s in ask and s not in mv]; print('moves:',mv,'adds:',S[len(mv):])
 if not S: sys.exit()
-print(subprocess.run(f'NOIMP=1 bin/take.py {n} {pr} --suites "{" ".join(S)}" | grep -E "^- taken|LEFT|NOTE|already|nothing"; bin/borrow.py {base} {sha[:8]}',shell=True,cwd=W,capture_output=True,text=True).stdout)
+out=subprocess.run(f'NOIMP=1 bin/take.py {n} {pr} --suites "{" ".join(S)}" | grep -E "^- taken|LEFT|NOTE|already|nothing"; bin/borrow.py {base} {sha[:8]}',shell=True,cwd=W,capture_output=True,text=True).stdout
+print(out)
+if 'taken by GT4' not in out: sys.exit('NOT MOVED: '+', '.join(S)+' stay where they are (named by others there?)')
 if mv:
     open(W+'drop.jsonl','a').write(''.join(json.dumps(dict(req=oq,label=l))+'\n' for l in mv))
     open(W+f'req/{oq}.note','a').write(f"\n{', '.join(mv)}: superseded by {n}, see there ({sha[:8]}).\n")
