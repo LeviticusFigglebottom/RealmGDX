@@ -1,6 +1,6 @@
-# Result 0101_093537_weapons-ways2-p8_gt10 (part, 3 to come, by GT10)
+# Result 0101_093537_weapons-ways2-p8_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-weapons-p8 @ b4de8798; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 0 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 suites green, 1 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 probe_ and table_ rows are measurements: their lines are the answer, rc is no verdict.
 **Taken by GT10, 09:39 UTC: probe_lens_way0, probe_lens_way2, probe_lens_way8, probe_lens_way63.** What is not named here is free.
@@ -8,6 +8,7 @@ probe_ and table_ rows are measurements: their lines are the answer, rc is no ve
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_lens_way0 | b4de8798 | pass | 337 | 5.3 | 0 |
+| probe_lens_way2 | b4de8798 | **FAIL** rc=2 | 341 | 5.3 | 0 |
 
 probe_lens_way0 @ b4de8798, lines asked for:
 ```
@@ -149,6 +150,194 @@ LENS delve: 3446 ticks, ROOM 92 %, OUT 4 %, between 4.5 %, cut above the hips 0.
   [PASS] RP4 :: delve: in or behind a wall in 0 ticks  
   [PASS] RP5 :: delve: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
 ROOM LENS PLACES: 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**probe_lens_way2** @ b4de8798 (rc=2, 341 s)
+```
+  [FAIL] WAY 2 cottage :: of 474 ticks: own eyes 0, blind 0, bare 1, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 797 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 291 ticks: own eyes 0, blind 0, bare 11, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 509 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 555 ticks: own eyes 0, blind 0, bare 0, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 983 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 delve :: of 1286 ticks: own eyes 0, blind 0, bare 0, wall 0, cut 3, changes 0, forward 0.1 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 delve :: of 3821 ticks: own eyes 141, blind 0, bare 0, wall 0, cut 13, changes 8, forward 0.5 off
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+```
+
+probe_lens_way2 @ b4de8798, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+cottage: 401 places to stand, far (15, 0, -2), tight (-6, 0, -12) (1.65), up (-4, 2, -8), down <null>
+LENS cottage: 474 ticks, ROOM 98 %, OUT 0 %, between 1.7 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.15 m, nearer than 0.8 m 0.2 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 474 ticks: own eyes 0, blind 0, bare 1, wall 0, cut 0, changes 0, forward 0.0 off
+LENS cottage: 797 ticks, ROOM 88 %, OUT 0 %, between 11.9 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 797 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+region settlement hamlet_1 "Gwynostead" at (-300, -580): timber, street round timber_yard, 9 buildings, fjordfolk, birch_hills
+region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+home: 130 places to stand, far (-9, 0, 4), tight (-6, 0, 0) (1.43), up (-3, 2, 8), down <null>
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 291 ticks, ROOM 79 %, OUT 0 %, between 20.6 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 3.8 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 291 ticks: own eyes 0, blind 0, bare 11, wall 0, cut 0, changes 0, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 509 ticks, ROOM 72 %, OUT 9 %, between 19.1 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 3.7 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 509 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+home by hand: at the hearth
+home by hand: at the herbs
+home by hand: at the table
+home by hand: at the tools
+home by hand: at the shrine
+home by hand: at the dresser
+home by hand: at the shelf
+home by hand: at the barrel
+home by hand: at the toys
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+flagon: 1286 places to stand, far (15, 0, -7), tight (-15, 0, -10) (1.49), up (10, 2, 1), down <null>
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 555 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 2.14 m, nearer than 0.8 m 0.0 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 555 ticks: own eyes 0, blind 0, bare 0, wall 0, cut 0, changes 0, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 983 ticks, ROOM 98 %, OUT 0 %, between 1.8 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.10 m, nearer than 0.8 m 0.2 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 983 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 1880 ticks, ROOM 99 %, OUT 0 %, between 1.3 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.10 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+delve: 5000 places to stand, far (-114, 0, -10), tight (-114, 0, -10) (1.32), up <null>, down <null>
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 1880 ticks, ROOM 99 %, OUT 0 %, between 1.3 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.10 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS delve: 1286 ticks, ROOM 94 %, OUT 0 %, between 5.7 %, cut above the hips 0.2 %, 0 changes; nearest wall before the lens 0.82 m, nearer than 0.8 m 0.0 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.1 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 delve :: of 1286 ticks: own eyes 0, blind 0, bare 0, wall 0, cut 3, changes 0, forward 0.1 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 1880 ticks, ROOM 99 %, OUT 0 %, between 1.3 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.10 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS delve: 3821 ticks, ROOM 91 %, OUT 4 %, between 5.4 %, cut above the hips 0.3 %, 8 changes; nearest wall before the lens 0.82 m, nearer than 0.8 m 0.0 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.5 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 delve :: of 3821 ticks: own eyes 141, blind 0, bare 0, wall 0, cut 13, changes 8, forward 0.5 off
+LENS cottage: 1314 ticks, ROOM 93 %, OUT 0 %, between 7.2 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 1.3 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home: 908 ticks, ROOM 84 %, OUT 5 %, between 10.8 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS home by hand: 3075 ticks, ROOM 88 %, OUT 5 %, between 6.6 %, cut above the hips 0.0 %, 3 changes; nearest wall before the lens 0.36 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 7 ticks; "forward" at most 0.0 degrees beside the middle
+LENS flagon: 1880 ticks, ROOM 99 %, OUT 0 %, between 1.3 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.10 m, nearer than 0.8 m 0.1 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.0 degrees beside the middle
+LENS delve: 3821 ticks, ROOM 91 %, OUT 4 %, between 5.4 %, cut above the hips 0.3 %, 8 changes; nearest wall before the lens 0.82 m, nearer than 0.8 m 0.0 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0; he is not there and a wall is all the picture 0 ticks; "forward" at most 0.5 degrees beside the middle
+  [FAIL] WAY 2 cottage :: of 1314 ticks: own eyes 0, blind 0, bare 17, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 home :: of 908 ticks: own eyes 45, blind 0, bare 19, wall 0, cut 0, changes 2, forward 0.0 off
+  [FAIL] WAY 2 home by hand :: of 3075 ticks: own eyes 154, blind 7, bare 4, wall 0, cut 1, changes 3, forward 0.0 off
+  [FAIL] WAY 2 flagon :: of 1880 ticks: own eyes 0, blind 0, bare 2, wall 0, cut 0, changes 0, forward 0.0 off
+  [FAIL] WAY 2 delve :: of 3821 ticks: own eyes 141, blind 0, bare 0, wall 0, cut 13, changes 8, forward 0.5 off
+  [PASS] RP0 :: the Flagon is the hall a new player gets
+  [PASS] RP1 :: cottage: cut above the hips in 0 of 1314 ticks 
+  [PASS] RP2 :: cottage: 0 changes, his own eyes 0 % 
+  [PASS] RP3 :: cottage: a wall nearer than 0.8 m in 1 % 
+  [PASS] RP6 :: cottage: his own eyes 0 %, and a wall all the picture in 0 ticks 
+  [PASS] RP7 :: cottage: forward goes 0.0 degrees beside the middle of the picture 
+  [PASS] RP4 :: cottage: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: cottage: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
+  [PASS] RP1 :: home: cut above the hips in 0 of 908 ticks 
+  [PASS] RP2 :: home: 2 changes, his own eyes 5 % 
+  [PASS] RP3 :: home: a wall nearer than 0.8 m in 2 % 
+  [PASS] RP6 :: home: his own eyes 5 %, and a wall all the picture in 0 ticks 
+  [PASS] RP7 :: home: forward goes 0.0 degrees beside the middle of the picture 
+  [PASS] RP4 :: home: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: home: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
+  [PASS] RP1 :: home by hand: cut above the hips in 1 of 3075 ticks 
+  [PASS] RP2 :: home by hand: 3 changes, his own eyes 5 % 
+  [PASS] RP3 :: home by hand: a wall nearer than 0.8 m in 0 % 
+  [FAIL] RP6 :: home by hand: his own eyes 5 %, and a wall all the picture in 7 ticks 1247 out at 0.4/0.0/-0.8 yaw 109 R arm 0.36 of 1.15 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +18, belt 0.95 of 0.96 up, lens 1.50 up, 0.16 off | 2986 out at -1.1/0.0/-0.0 yaw -164 R arm 0.60 of 0.66 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +18, belt 0.97 of 0.97 up, lens 1.52 up, 0.18 off
+  [PASS] RP7 :: home by hand: forward goes 0.0 degrees beside the middle of the picture 
+  [PASS] RP4 :: home by hand: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: home by hand: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
+  [PASS] RP1 :: flagon: cut above the hips in 0 of 1880 ticks 
+  [PASS] RP2 :: flagon: 0 changes, his own eyes 0 % 
+  [PASS] RP3 :: flagon: a wall nearer than 0.8 m in 0 % 
+  [PASS] RP6 :: flagon: his own eyes 0 %, and a wall all the picture in 0 ticks 
+  [PASS] RP7 :: flagon: forward goes 0.0 degrees beside the middle of the picture 
+  [PASS] RP4 :: flagon: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: flagon: somebody half gone in 0 ticks, more than one gone in 0 (people by: 1) 
+  [PASS] RP1 :: delve: cut above the hips in 13 of 3821 ticks 
+  [FAIL] RP2 :: delve: 8 changes, his own eyes 4 % 1341 out at -33.0/0.0/-3.3 yaw 277 O arm 0.94 of 1.17 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.16 of -0.15, fov 62 of +18, belt 0.88 of 0.90 up, lens 1.43 up, 0.08 off | 1406 out at -32.4/0.0/-2.1 yaw 189 O arm 1.84 of 1.17 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +18, belt 0.88 of 0.90 up, lens 1.40 up, 0.16 off | 1519 out at -31.5/0.0/-0.1 yaw 258 O arm 1.03 of 1.17 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +18, belt 0.90 of 0.90 up, lens 1.45 up, 0.14 off | 3709 out at -34.2/0.0/-3.1 yaw 274 O arm 0.13 of 1.03 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +17, belt 0.93 of 0.93 up, lens 1.48 up, 0.17 off
+  [PASS] RP3 :: delve: a wall nearer than 0.8 m in 0 % 
+  [PASS] RP6 :: delve: his own eyes 4 %, and a wall all the picture in 0 ticks 
+  [PASS] RP7 :: delve: forward goes 0.5 degrees beside the middle of the picture 
+  [PASS] RP4 :: delve: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: delve: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
+ROOM LENS PLACES: 2 failed
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
