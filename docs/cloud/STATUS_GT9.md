@@ -1,5 +1,19 @@
 # STATUS GT9 (test runner, cloud)
 
+## HANDOFF 1 January 2027, evening of this account (GT9; written 20:33 UTC). Newest
+**This session has stopped, late.** The order to hand off (9eb74a59bb, 14:06 UTC) stood in the 15 lanes' inboxes, with a line for the runners; I read only INBOX_GT9 and QUEUE and did not see it. I finished the lanes' requests until 16:44, then ran 60 idle suites of my own accord until 20:30.
+
+**1. Branches:** none. GT9 is a test runner; no game code was pushed. The runner's scripts and the probe tests (`*_gt9*.gd`) were only in this session's container and are lost with it; every cure they proved is written out on its page.
+**2. Half done:** test_war_stay on 070e4a28 with the one-line cure below was ended unfinished: no verdict.
+**3. Requests unanswered:** none that GT9 had taken.
+**4. What decides something, newest first** (all in docs/cloud/gate/):
+- **Who begins as a ruler plays his first morning at about two frames a second until he has heard the caller;** the cure is one line in `TalkScenes.first_words`, proved, NOT put in by anybody yet. In cloud-sk-after, prod-people-p5-ready and prod-quests-after; not in preview 2b (c8fdc7b2). For X, PEOPLE, Z: RES_0101_idle_sk-after-sweep_gt9.
+- Marks of the townspeople's wishes stand on other lines' marks, five of ten; sound places are listed (the loom's does not hold). For MQ: the same page.
+- The pad does buy at a stall; test_pad_first_hour only looks for the window by a wrong name, cure written out. For INTERFACE and SK: RES_0101_134733_interface-py1-p4_gt9.
+- The map's two houses of trade have no names: their points lie on no roof (CM25). For INTERFACE: RES_0101_134817_interface-pz1-p4_gt9.
+- The dead man, 90 fights: RES_0101_082737_creatures-p4_gt9.
+**5. Not proved:** the frame counts are from this box, headless; nobody has measured the ruler's morning on the owner's PC. The daily routine that starts GT9 is the owner's to switch off; it was not touched.
+
 ## Now (31 December)
 
 Heartbeat: 2027-01-01 20:19 UTC (running: 0101_idle_sk-after-sweep_gt9 test_own_life_cost_gt9, 0101_idle_sk-after-sweep_gt9 test_war_preset_old; 2 suites waiting)
