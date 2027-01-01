@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 7 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 3 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **44 suites green, 3 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 1 name(s) not on the commit asked, not run.
 
@@ -78,6 +78,7 @@ test_town_services_gate runs a seed at a time: whole, it outgrew the memory afte
 | test_leaving_early (once more) | c8fdc7b2 | **FAIL** rc=1 | 670 | 9.6 | 0 |
 | test_mouse_business (once more) | c8fdc7b2 | **FAIL** rc=1 | 211 | 5.0 | 0 |
 | test_mouse_business (base) | 66d7fd86 | **FAIL** rc=1 | 191 | 4.9 | 0 |
+| test_map_country (once more) | c8fdc7b2 | **FAIL** rc=1 | 401 | 5.7 | 0 |
 
 **test_leaving_early** @ c8fdc7b2 (rc=1, 767 s)
 ```
@@ -1196,4 +1197,13 @@ FAIL LE3: left with the pool full: exit code 134, 3351 ms after it was told
 **test_mouse_business (base)** @ 66d7fd86 (rc=1, 191 s)
 ```
   FAIL: MB7 farewell by a click ends the talk not there
+```
+
+**test_map_country (once more)** @ c8fdc7b2 (rc=1, 401 s)
+```
+CHECK FAIL CM16: no town is without its name [["Belorgard", (450.0, 370.0), 1.5]]
+CHECK FAIL CM16: on the smallest frame 16 moved; planted: names placed by what he knows alone go about 20 times 
+CHECK FAIL CM13: the column stands at the beginning of the chosen place, at both text sizes and written anew [[true, 0], [true, 0], [true, 461], [true, 461]]
+CHECK FAIL CM13: the town is told in words, with the quest that leads there Where you stand Belorgard. 20 paces north-west of The Smithy. Your quest A Bed for the Night 40 paces north-west of you. Find a bed for the night at the Sunken Flagon. You can see for 60 paces from here. You have seen little of the country yet. Mark this spot Belorgard A quiet town. Your quest leads here: A Bed for the Night. Temperate Meadow · Hearthfolk · 3,020 souls · you are here Word from the road The roads are quiet; no word from this place. Charted places
+TEST map_country FAIL (73 checks, 4 failed)
 ```
