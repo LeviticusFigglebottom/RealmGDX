@@ -9,3 +9,4 @@ Nothing to come here.
 
 ## Notes
 - test_talk_after_a_farewell, test_trade_and_talk_small, test_first_evening_hall, test_talk_scenes, test_followups, test_fallen_ruler_told, test_town_pride_journey: GT7 claimed them first.
+- All runs here with REALM_ROOMS=2, as the lead asks for PEOPLE's lists.
