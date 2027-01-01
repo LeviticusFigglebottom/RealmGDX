@@ -1769,7 +1769,8 @@ func _pan_for(lens: Vector3, feet: Vector3, yaw: float) -> float:
 	var lim := _lock_half_h() * WALL_PAN_AT
 	var low := maxf(a, b) - lim
 	var high := minf(a, b) + lim
-	return (clampf(0.0, low, high) if low <= high else (a + b) * 0.5) * _big
+	# (one of 2.1 m is only half a big foe and got half the turn: in a corner his head stood outside the picture)
+	return (clampf(0.0, low, high) if low <= high else (a + b) * 0.5) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
 
 
 ## The locked view's shoulder for the foe he is at.
